@@ -105,8 +105,8 @@ function contrastProblems(colours, contrast) {
 		if (ratio < minimum) problems.push(`${front} on ${back} is ${ratio.toFixed(2)}:1`);
 	};
 	for (const ground of GROUNDS) {
-		for (const text of ['ink', 'muted', 'accent']) hold(text, ground, TEXT_AAA);
-		hold('edge', ground, CONTROL_MIN);
+		for (const text of ['ink', 'muted', 'accent', 'good', 'bad']) hold(text, ground, TEXT_AAA);
+		for (const drawn of ['edge', 'good-mark', 'bad-mark']) hold(drawn, ground, CONTROL_MIN);
 	}
 	hold('on-action', 'action', TEXT_AAA);
 	// A hovered button turns to the ink with the page's ground as its text.
@@ -228,7 +228,7 @@ async function main() {
 	const apart = tokens.hues.neutral - tokens.hues.accent;
 	for (let accent = 0; accent < 360; accent += HUE_STEP)
 		for (const theme of ['light', 'dark']) {
-			const hues = { accent, neutral: (accent + apart + 360) % 360 };
+			const hues = { ...tokens.hues, accent, neutral: (accent + apart + 360) % 360 };
 			const problems = contrastProblems(palette(tokens, theme, hues), contrast);
 			assert.deepEqual(problems, [], `${theme} theme at hue ${accent}`);
 		}

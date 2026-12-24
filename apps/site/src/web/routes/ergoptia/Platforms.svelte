@@ -412,7 +412,7 @@ under another configuration path.
 				{/if}
 			</p>
 			<p class="cta-foot">
-				<a href={resolve('/ergopti/installation')} class="cta-link"
+				<a href={resolve('/fr/download') + '#layout'} class="cta-link"
 					>{@html t(
 						'Vous tapez déjà en Ergopti&nbsp;? Installez la disposition pour le combo complet →'
 					)}</a

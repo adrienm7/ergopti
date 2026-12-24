@@ -49,4 +49,7 @@ longer finger is two or more rows below the shorter (middle, then ring, index,
 pinky). A one-row case is a [half scissor](term:half-scissor), and every
 scissor is also a [row jump](term:row-jump).
 
+Other tools count other moves under this name: [Scissors: one word, four
+definitions](post:scissors-four-definitions) puts them side by side.
+
 ::demo{name="scissor-visualiser"}

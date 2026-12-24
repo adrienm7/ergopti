@@ -8,10 +8,9 @@
  * year of days, one column per week, and the hours of the seven weekdays.
  *
  * FEATURES & RATIONALE:
- * 1. A cell wears one of six tints of its view's hue (answer_page.css); the
- *    square root keeps one exceptional day from flattening the others.
- * 2. Each cell's words are its tooltip and an entry of the list a keyboard or a
- *    screen reader opens (MET-16).
+ * 1. A cell wears one of six tints of its view (answer_page.css); the square
+ *    root keeps one exceptional day from flattening the others.
+ * 2. A cell's words are its tooltip and an entry of the list read aloud (MET-16).
  * ==============================================================================
  */
 
@@ -42,8 +41,8 @@ function map_label(x, y, words, anchor = 'start') {
 /**
  * Writes a map into its card: its title, a line about it, the drawing.
  * @param {HTMLElement} container
- * @param {{id: string, title: string, subtitle?: string, note?: string, actions?: string}} words -
- *     `actions` is the markup of the map's own choices.
+ * @param {{id: string, title: string, subtitle?: string, note?: string, from?: string, actions?: string}} words -
+ *     `actions` is the markup of its choices, `from` its note's source.
  * @param {{width: number, height: number, marks: string, tips: string[]}} drawing
  */
 function write_map(container, words, drawing) {
@@ -52,8 +51,8 @@ function write_map(container, words, drawing) {
 		`<figure class="page-card is-drawing"><figcaption>` +
 		`<h3 id="${words.id}_caption">${escapeHtml(words.title)}` +
 		(words.subtitle ? ` <small>— ${escapeHtml(words.subtitle)}</small>` : '') +
-		`</h3>${words.note ? `<p>${escapeHtml(words.note)}</p>` : ''}${words.actions || ''}</figcaption>` +
-		`<svg viewBox="0 0 ${drawing.width} ${drawing.height}" role="img" aria-labelledby="${words.id}_caption"${values.attribute} xmlns="http://www.w3.org/2000/svg">` +
+		`</h3>${words.note ? `<p${words.from || ''}>${escapeHtml(words.note)}</p>` : ''}${words.actions || ''}</figcaption>` +
+		`<svg viewBox="0 0 ${drawing.width} ${drawing.height}" role="img" aria-labelledby="${words.id}_caption"${values.attribute}>` +
 		`${drawing.marks}</svg>${values.html}</figure>`;
 }
 

@@ -2,7 +2,7 @@
 type: post
 slug: generated-or-hand-made-layouts
 locale: fr
-translates: 'fec2d78ab908'
+translates: '54063c310825'
 title: 'Calculées ou faites à la main ? Halmak, Graphite et Gallium'
 summary: Certaines dispositions sortent d’un calcul, d’autres sont faites à la main, et la plupart mêlent les deux. Halmak vient d’un algorithme génétique, Graphite d’un analyseur puis de mois de retouches, Gallium d’un travail sur les colonnes. Le calcul place bien les lettres, l’humain décide du reste.
 description: Quelle part de Halmak, de Graphite et de Gallium vient d’un optimiseur, où le travail à la main l’emporte, et ce que l’optimiseur d’Ergopti laisse choisir.
@@ -27,11 +27,11 @@ intervienne.
 
 ## Ce que fait vraiment un générateur
 
-Un [optimiseur de dispositions](term:layout-optimiser) est un programme de
+Un [optimiseur de dispositions](term:layout-optimizer) est un programme de
 recherche. Il part d’un arrangement, échange des touches, mesure le résultat sur
-un [corpus](term:corpus) avec un [analyseur](term:layout-analyser) et garde les
+un [corpus](term:corpus) avec un [analyseur](term:layout-analyzer) et garde les
 échanges qui améliorent la note. L’article sur [l’optimisation des dispositions
-de clavier](article:what-is-keyboard-layout-optimisation) présente les méthodes,
+de clavier](article:what-is-keyboard-layout-optimization) présente les méthodes,
 comme le [recuit simulé](term:simulated-annealing) et les algorithmes
 génétiques.
 

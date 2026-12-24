@@ -115,11 +115,13 @@ setInterval(() => apply(emulator.tick(performance.now())), 20); // tap-hold thre
     repeated character.
 - The emulator: `keydown(event)`, `keyup(event)`, `tick(at)`, `pointer(kind, at)`
   (a click: the typed buffer and a pending dead key are forgotten, CapsWord may end),
-  `toggleCapsWord(at)`, `reset()`, `buffer`, `layer`. Each call returns operations
-  (`OPS`): `insert {text}`, `delete {count}`, `pass {code}` (a key the browser
-  handles: Backspace, Enter, arrows), `key {key, mods}` (a navigation keystroke),
-  `shortcut {mods, char}`, `action {action, labelKey?}`, `layer {layer, active}`,
-  `caps_word {active, reason}`. Times never go back; a bad part throws.
+  `toggleCapsWord(at)`, `reset()`, `buffer`, `layer`. Times never go back; a bad part throws. Each
+  call returns operations (`OPS`):
+  - `insert {text}` and `delete {count}`: the text to change;
+  - `pass {code}`: a key the browser handles, such as Backspace, Enter or an arrow;
+  - `key {key, mods}`: a navigation keystroke;
+  - `shortcut {mods, char}`, `action {action, labelKey?}`, `layer {layer, active}`
+    and `caps_word {active, reason}`: what the page performs or shows.
 - `fromKeyboardEvent(event)`: the emulator's event of a browser `KeyboardEvent`
   (AltGraph read as the layout's AltGr).
 - `applyOps(state, ops)`: applies the operations to `{value, start, end}` as a
@@ -132,10 +134,10 @@ setInterval(() => apply(emulator.tick(performance.now())), 20); // tap-hold thre
 ### The demo page
 
 `src/web/demo/` is the smallest working assembly of every adapter, without a
-framework. Run it from the repository root with `npm run demo:emulator` (Vite,
+framework. Run it from the repository root with `npm run demo:emulator`. Vite,
 already a repository tool, resolves the workspace packages and compiles
-`@ergopti/hotstrings-web`'s TypeScript; `vite.config.js` holds the aliases the
-site needs too). Its words come from `catalog/languages/english/demo.json`, its
+`@ergopti/hotstrings-web`'s TypeScript. `vite.config.js` holds the aliases the
+site needs too. The demo's words come from `catalog/languages/english/demo.json`, its
 look from the custom properties at the top of `demo.css`, which a page maps to
 its own design tokens.
 
@@ -171,17 +173,19 @@ Run the module's tests from the repository root:
 npm test --workspace @ergopti/emulator
 ```
 
-`tests/web/integration/` types through the emulator with every real adapter
-(Ergopti+, the shipped tap-hold preset, the recommended layer, CapsWord, the
-repeat key, the typography rules, the shipped hotstrings through `@ergopti/hotstrings-web`'s sources,
-loaded with Node's type stripping). It pins the routing; each adapter's parity
+`tests/web/integration/` types through the emulator with every real adapter.
+They are Ergopti+, the shipped tap-hold preset, the recommended layer, CapsWord,
+the repeat key, the typography rules and the shipped hotstrings. The hotstrings
+come from `@ergopti/hotstrings-web`'s sources, loaded with Node's type stripping. The tests
+pin the routing; each adapter's parity
 with the drivers is its own package's test.
 
 ## How to add…
 
 - How to add a feature to the emulation: give it a web adapter in its own
-  module (with its corpus parity test), then route its events in
-  `src/web/emulator.js` (or `src/web/typing.js` when it changes the text typed) and add a scenario to `tests/web/integration/`.
+  module, with its corpus parity test. Then route its events in
+  `src/web/emulator.js`, or in `src/web/typing.js` when it changes the text typed.
+  Last, add a scenario to `tests/web/integration/`.
 - How to add a demo language: add `catalog/languages/<language>/demo.json`
   with the same keys as `english/demo.json`.
 - How to record a new browser limit: add it to `src/web/browser_limits.js` and

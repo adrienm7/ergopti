@@ -8,6 +8,10 @@
 # goes red, its summary names the test, and the printed seed replays the same
 # rounds (skill verify-change, references/unstable-tests.md).
 #
+# A second job reloads the Windows driver on a real Windows while a key is pressed at a
+# typing pace, each key made slow to serve as on a loaded PC. No press may be lost:
+# before the fix of 2026-12-24, one reload in three lost one there.
+#
 # It blocks no push and no release: the change that runs beside it did not cause
 # what it finds.
 
@@ -116,3 +120,33 @@ jobs:
             ${{ runner.temp }}/unstable-${{ matrix.suite }}.log
           if-no-files-found: ignore
           retention-days: 30
+
+  windows-reload:
+    name: 'Windows reload loses no key (prepared ${{ matrix.prepared }})'
+    runs-on: windows-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        prepared: ['off', 'on']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'schedule' && 'dev' || github.ref }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.node-version'
+          cache: 'npm'
+
+      - run: npm ci
+
+      - name: Install the authenticated AutoHotkey runtime
+        uses: ./.github/actions/install-autohotkey
+
+      - name: Reload 50 times while typing, with slow keys
+        shell: pwsh
+        run: |
+          $options = @('--reloads=50', '--every=120', '--slow-keys', '--trace', '--no-loss')
+          if ('${{ matrix.prepared }}' -eq 'on') { $options += '--prepared' }
+          node tools/dev/bench-ahk-reload.cjs @options

@@ -2,7 +2,7 @@
 type: term
 slug: ukelele
 locale: fr
-translates: '63a29c4b0b20'
+translates: 'f1d957b5bc6c'
 title: Ukelele
 term: Ukelele
 aliases:

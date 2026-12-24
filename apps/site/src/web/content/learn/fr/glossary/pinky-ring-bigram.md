@@ -2,7 +2,7 @@
 type: term
 slug: pinky-ring-bigram
 locale: fr
-translates: '04738264988f'
+translates: '94d160877e6e'
 title: Bigramme auriculaire-annulaire
 term: Bigramme auriculaire-annulaire
 aliases:

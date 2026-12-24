@@ -496,7 +496,7 @@ const PROGRAMS = {
 		}
 	),
 	xdotool: recommendedByDeb('xdotool', 'focused window and screen geometry on X11', DRIVER_HOST),
-	wmctrl: recommendedByDeb('wmctrl', 'window list on X11'),
+	wmctrl: recommendedByDeb('wmctrl', 'window list on X11', DRIVER_HOST),
 	'wl-copy': why(`clipboard on Wayland; declared by ${DEB_RECIPE} Depends`, DRIVER_HOST, {
 		proof: { file: DEB_RECIPE, token: 'Depends:.*\\bwl-clipboard\\b' },
 		probed: true
@@ -521,6 +521,9 @@ const PROGRAMS = {
 	wpctl: optionalTool('PipeWire mute metric, read when pactl does not answer'),
 	amixer: optionalTool('ALSA mute metric when neither PulseAudio nor PipeWire answers'),
 	nmcli: optionalTool('network metric'),
+	kreadconfig6: optionalTool('the do not disturb setting of KDE Plasma 6'),
+	kreadconfig5: optionalTool('the do not disturb setting of KDE Plasma 5'),
+	kwriteconfig5: optionalTool('the do not disturb setting of KDE Plasma 5'),
 	tesseract: optionalTool('OCR of the screen vision text targets'),
 	iwgetid: optionalTool('Wi-Fi metric'),
 	'gnome-extensions': optionalTool('AppIndicator extension on GNOME'),
@@ -553,26 +556,10 @@ const PROGRAMS = {
 	dolphin: optionalTool('a file manager the proof must refuse by name', HOST),
 	xterm: optionalTool('the terminal open_terminal_here starts in the proof', HOST),
 	xwininfo: optionalTool(
-		'action picker window switching, the menu row is disabled with a reason when absent'
+		'action picker window switching, the menu row is disabled with a reason when absent; the desktop actions proof exits 2 without it',
+		DRIVER_HOST
 	),
-	'gnome-control-center': optionalTool(
-		'opens the system settings, the first of several applications that is present'
-	),
-	systemsettings: optionalTool(
-		'opens the system settings, the first of several applications that is present'
-	),
-	'xfce4-settings-manager': optionalTool(
-		'opens the system settings, the first of several applications that is present'
-	),
-	'cinnamon-settings': optionalTool(
-		'opens the system settings, the first of several applications that is present'
-	),
-	'mate-control-center': optionalTool(
-		'opens the system settings, the first of several applications that is present'
-	),
-	'lxqt-config': optionalTool(
-		'opens the system settings, the first of several applications that is present'
-	),
+	stdbuf: optionalTool('the desktop actions proof reads each event as xev prints it', HOST),
 	qdbus: optionalTool(
 		'KDE workspace switching, the first present of several binaries',
 		DRIVER_HOST

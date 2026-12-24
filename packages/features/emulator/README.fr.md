@@ -30,7 +30,7 @@ que tape un pilote.
 
 ## API publique
 
-<!-- translates: bf24db821493 -->
+<!-- translates: bf59d4125375 -->
 
 Le point d’entrée public est `src/web/index.js`.
 
@@ -77,13 +77,16 @@ facultatifs, pour qu’une page ne charge que ce qu’elle montre :
 Le reste de l’API :
 
 - L’émulateur renvoyé : `keydown(event)`, `keyup(event)`, `tick(at)`, `pointer(kind, at)`
-  (un clic : le texte tapé en mémoire et une touche morte en attente sont oubliés, et
-  CapsWord peut s’arrêter), `toggleCapsWord(at)`, `reset()`, `buffer`, `layer`. Chaque
-  appel renvoie des opérations (`OPS`) : `insert {text}`, `delete {count}`,
-  `pass {code}` (une touche que gère le navigateur : Retour arrière, Entrée,
-  flèches), `key {key, mods}` (une frappe de navigation), `shortcut {mods, char}`,
-  `action {action, labelKey?}`, `layer {layer, active}`, `caps_word {active, reason}`.
-  Le temps ne recule jamais, et un élément invalide lève une erreur.
+  (un clic), `toggleCapsWord(at)`,
+  `reset()`, `buffer`, `layer`. Un clic fait oublier le texte tapé en mémoire et une touche
+  morte en attente, et peut arrêter CapsWord. Le temps ne recule jamais, et un élément
+  invalide lève une erreur. Chaque appel renvoie des opérations (`OPS`) :
+  - `insert {text}` et `delete {count}` : le texte à changer ;
+  - `pass {code}` : une touche que gère le navigateur, comme Retour arrière, Entrée ou une
+    flèche ;
+  - `key {key, mods}` : une frappe de navigation ;
+  - `shortcut {mods, char}`, `action {action, labelKey?}`, `layer {layer, active}` et
+    `caps_word {active, reason}` : ce que la page exécute ou affiche.
 - `fromKeyboardEvent(event)` : convertit un `KeyboardEvent` du navigateur en événement
   de l’émulateur (AltGraph est lu comme l’AltGr de la disposition).
 - `applyOps(state, ops)` : applique les opérations à `{value, start, end}` comme le ferait un
@@ -134,7 +137,7 @@ adaptateurs ont leurs propres données.
 
 ## Tests
 
-<!-- translates: 936a6c2be3f5 -->
+<!-- translates: 672239df92f1 -->
 
 Les tests du module se lancent depuis la racine du dépôt :
 
@@ -151,7 +154,7 @@ tests de son propre paquet.
 
 ## Comment ajouter…
 
-<!-- translates: bac9db562a9e -->
+<!-- translates: c3736278e6f2 -->
 
 - Une fonctionnalité à l’émulation : lui écrire un adaptateur web dans son propre module, avec son
   test de parité sur le corpus. Il faut ensuite lui transmettre ses événements dans

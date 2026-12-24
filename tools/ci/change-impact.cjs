@@ -68,6 +68,7 @@ const SITE_CHAIN_JOBS = Object.freeze([
 	'common-build',
 	'common-site-a11y',
 	'common-testbuild',
+	'common-site-geometry',
 	'common-site-judge'
 ]);
 // The names a persisted plan field keeps, below publication-plan's bound.

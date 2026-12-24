@@ -1,5 +1,75 @@
 {
 	"schema": 1,
+	"ergopti": [
+		{
+			"key": "in-browser",
+			"support": "yes",
+			"fact": "Runs in the browser, with nothing to install.",
+			"source": "{analyzer}/docs/layout-analysis.md"
+		},
+		{
+			"key": "own-text",
+			"support": "yes",
+			"fact": "Measures a text the user provides.",
+			"source": "{analyzer}/docs/layout-analysis.md"
+		},
+		{
+			"key": "dead-keys",
+			"support": "yes",
+			"fact": "Types a character through a dead key when the layout does.",
+			"source": "{analyzer}/docs/layout-analysis.md"
+		},
+		{
+			"key": "modifier-cost",
+			"support": "yes",
+			"fact": "Counts Shift and AltGr as key presses.",
+			"source": "{analyzer}/docs/layout-analysis.md"
+		},
+		{
+			"key": "french-text",
+			"support": "yes",
+			"fact": "Ships French text or French letter counts.",
+			"source": "{analyzer}/docs/layout-analysis.md"
+		},
+		{
+			"key": "layout-editing",
+			"support": "yes",
+			"fact": "The keys of a layout can be moved in it.",
+			"source": "{analyzer}/docs/layout-analysis.md"
+		},
+		{
+			"key": "tunable-weights",
+			"support": "yes",
+			"fact": "The weights of its score can be changed.",
+			"source": "{analyzer}/docs/layout-analysis.md"
+		},
+		{
+			"key": "single-score",
+			"support": "yes",
+			"fact": "Gives one number per layout.",
+			"source": "{analyzer}/docs/layout-analysis.md"
+		},
+		{
+			"key": "share-link",
+			"support": "yes",
+			"fact": "A link carries the layout or the result.",
+			"source": "{analyzer}/docs/layout-analysis.md"
+		}
+	],
+	"ours": {
+		"description": "Our own analyzer, on this site and inside {@app}.",
+		"strengths": [
+			"Follows a layout as it is really typed: Shift, AltGr and chained dead keys included.",
+			"Shows the scores of other analyzers beside its own.",
+			"Imports many formats and exports layouts for Windows, macOS and Linux."
+		],
+		"weaknesses": [
+			"The weights of its score were chosen by the author of the Ergopti layout, which it also ranks.",
+			"It does not say where a figure stands among all layouts, as the Layouts Wiki does.",
+			"Its many panels and settings take time to learn."
+		],
+		"best_for": "Measuring a complete layout, in French or English, then installing it."
+	},
 	"competitors": [
 		{
 			"id": "genkey",
@@ -14,7 +84,23 @@
 				"spdx": "GPL-3.0-or-later",
 				"price": "free",
 				"source": "https://raw.githubusercontent.com/semilin/genkey/main/README.md",
-				"checked": "2026-12-21"
+				"checked": "2026-12-21",
+				"category": "layout-analyzer",
+				"activity": {
+					"when": "2024-07",
+					"source": "https://github.com/semilin/genkey",
+					"checked": "2026-11-19"
+				},
+				"description": "A command-line analyzer and generator that introduced finger speed as a measure.",
+				"strengths": [
+					"Fast, with weights that can be changed and a picture of the heat map.",
+					"Suggests the swaps that improve a given layout."
+				],
+				"weaknesses": [
+					"Its author no longer develops it and points to Oxeylyzer.",
+					"It covers thirty letter keys and English text, without layers, thumbs or scissors."
+				],
+				"best_for": "Reproducing results published with it."
 			},
 			"features": [
 				{
@@ -42,6 +128,62 @@
 					"fact": "Space and newline reset the history, so no n-gram crosses a word boundary.",
 					"source": "https://github.com/semilin/genkey",
 					"version": "genkey @f1f4173 (2024-07-03)"
+				},
+				{
+					"key": "in-browser",
+					"support": "no",
+					"fact": "Has to be installed or run from its source.",
+					"source": "https://github.com/semilin/genkey",
+					"version": "genkey @f1f4173 (2024-07-03)",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "own-text",
+					"support": "yes",
+					"fact": "Measures a text the user provides.",
+					"source": "https://github.com/semilin/genkey",
+					"version": "genkey @f1f4173 (2024-07-03)",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "dead-keys",
+					"support": "no",
+					"fact": "Has no model of dead keys.",
+					"source": "https://github.com/semilin/genkey",
+					"version": "genkey @f1f4173 (2024-07-03)",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "modifier-cost",
+					"support": "no",
+					"fact": "Does not count Shift and AltGr as key presses.",
+					"source": "https://github.com/semilin/genkey",
+					"version": "genkey @f1f4173 (2024-07-03)",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "french-text",
+					"support": "no",
+					"fact": "Ships no French text.",
+					"source": "https://github.com/semilin/genkey",
+					"version": "genkey @f1f4173 (2024-07-03)",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "tunable-weights",
+					"support": "yes",
+					"fact": "The weights of its score can be changed.",
+					"source": "https://github.com/semilin/genkey",
+					"version": "genkey @f1f4173 (2024-07-03)",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "single-score",
+					"support": "yes",
+					"fact": "Gives one number per layout.",
+					"source": "https://github.com/semilin/genkey",
+					"version": "genkey @f1f4173 (2024-07-03)",
+					"checked": "2026-11-19"
 				}
 			],
 			"better": [],
@@ -61,7 +203,24 @@
 				"spdx": "MIT",
 				"price": "free",
 				"source": "https://github.com/patorjk/keyboard-layout-analyzer",
-				"checked": "2026-12-21"
+				"checked": "2026-12-21",
+				"category": "layout-analyzer",
+				"activity": {
+					"when": "2019-12",
+					"source": "https://github.com/patorjk/keyboard-layout-analyzer",
+					"checked": "2026-11-19"
+				},
+				"description": "Types a text on several layouts and compares the distance, the fingers and the hands.",
+				"strengths": [
+					"Up to five layouts side by side, on any text.",
+					"A clear editor for the finger of each key, and a link that shares the result."
+				],
+				"weaknesses": [
+					"Its score counts every key typed by the same hand as a cost, so comfortable rolls lower it.",
+					"It does not measure scissors, redirects or stretches, and has no dead keys.",
+					"Its three sample texts are in English."
+				],
+				"best_for": "A first look at well-known layouts on a text of one’s own."
 			},
 			"features": [
 				{
@@ -69,6 +228,78 @@
 					"support": "yes",
 					"fact": "Compares layouts such as QWERTY, Dvorak, Colemak, AZERTY, Workman and Neo 2.",
 					"source": "https://patorjk.com/keyboard-layout-analyzer/"
+				},
+				{
+					"key": "in-browser",
+					"support": "yes",
+					"fact": "Runs in the browser, with nothing to install.",
+					"source": "https://github.com/patorjk/keyboard-layout-analyzer",
+					"version": "patorjk/keyboard-layout-analyzer @7ef2fe6 (2019-12)",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "own-text",
+					"support": "yes",
+					"fact": "Measures a text the user provides.",
+					"source": "https://github.com/patorjk/keyboard-layout-analyzer",
+					"version": "patorjk/keyboard-layout-analyzer @7ef2fe6 (2019-12)",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "dead-keys",
+					"support": "no",
+					"fact": "Has no model of dead keys.",
+					"source": "https://github.com/patorjk/keyboard-layout-analyzer",
+					"version": "patorjk/keyboard-layout-analyzer @7ef2fe6 (2019-12)",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "modifier-cost",
+					"support": "yes",
+					"fact": "Counts Shift and AltGr as key presses.",
+					"source": "https://github.com/patorjk/keyboard-layout-analyzer",
+					"version": "patorjk/keyboard-layout-analyzer @7ef2fe6 (2019-12)",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "french-text",
+					"support": "no",
+					"fact": "Ships no French text.",
+					"source": "https://github.com/patorjk/keyboard-layout-analyzer",
+					"version": "patorjk/keyboard-layout-analyzer @7ef2fe6 (2019-12)",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "layout-editing",
+					"support": "yes",
+					"fact": "The keys of a layout can be moved in it.",
+					"source": "https://github.com/patorjk/keyboard-layout-analyzer",
+					"version": "patorjk/keyboard-layout-analyzer @7ef2fe6 (2019-12)",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "tunable-weights",
+					"support": "no",
+					"fact": "The weights of its score cannot be changed.",
+					"source": "https://github.com/patorjk/keyboard-layout-analyzer",
+					"version": "patorjk/keyboard-layout-analyzer @7ef2fe6 (2019-12)",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "single-score",
+					"support": "yes",
+					"fact": "Gives one number per layout.",
+					"source": "https://github.com/patorjk/keyboard-layout-analyzer",
+					"version": "patorjk/keyboard-layout-analyzer @7ef2fe6 (2019-12)",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "share-link",
+					"support": "yes",
+					"fact": "A link carries the layout or the result.",
+					"source": "https://github.com/patorjk/keyboard-layout-analyzer",
+					"version": "patorjk/keyboard-layout-analyzer @7ef2fe6 (2019-12)",
+					"checked": "2026-11-19"
 				}
 			],
 			"better": [],
@@ -111,7 +342,23 @@
 				"licence": "open-source",
 				"price": "free",
 				"source": "https://github.com/Apsu/cmini",
-				"checked": "2026-12-21"
+				"checked": "2026-12-21",
+				"category": "layout-analyzer",
+				"activity": {
+					"when": "2026-08",
+					"source": "https://github.com/Apsu/cmini",
+					"checked": "2026-11-19"
+				},
+				"description": "A Discord bot that gives the figures of thousands of layouts shared by their authors.",
+				"strengths": [
+					"A very large library: more than four thousand layouts.",
+					"Many texts to choose from, French included."
+				],
+				"weaknesses": [
+					"It works only inside Discord.",
+					"It knows the finger of a key but not its row: it does not see scissors or stretches."
+				],
+				"best_for": "Looking up a layout discussed in the layout community."
 			},
 			"features": [
 				{
@@ -125,6 +372,62 @@
 					"support": "no",
 					"fact": "Has no scissor or LSB stat and uses only each key's finger, not its row, so Colemak and Colemak-DH score the same.",
 					"source": "https://github.com/Apsu/cmini"
+				},
+				{
+					"key": "in-browser",
+					"support": "no",
+					"fact": "Has to be installed or run from its source.",
+					"source": "https://github.com/Apsu/cmini",
+					"version": "cmini @0db088e (2026-08-23)",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "own-text",
+					"support": "no",
+					"fact": "Measures its own texts only.",
+					"source": "https://github.com/Apsu/cmini",
+					"version": "cmini @0db088e (2026-08-23)",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "dead-keys",
+					"support": "no",
+					"fact": "Has no model of dead keys.",
+					"source": "https://github.com/Apsu/cmini",
+					"version": "cmini @0db088e (2026-08-23)",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "modifier-cost",
+					"support": "no",
+					"fact": "Does not count Shift and AltGr as key presses.",
+					"source": "https://github.com/Apsu/cmini",
+					"version": "cmini @0db088e (2026-08-23)",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "french-text",
+					"support": "yes",
+					"fact": "Ships French text or French letter counts.",
+					"source": "https://github.com/Apsu/cmini",
+					"version": "cmini @0db088e (2026-08-23)",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "tunable-weights",
+					"support": "no",
+					"fact": "The weights of its score cannot be changed.",
+					"source": "https://github.com/Apsu/cmini",
+					"version": "cmini @0db088e (2026-08-23)",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "single-score",
+					"support": "no",
+					"fact": "Gives separate measures and no overall number.",
+					"source": "https://github.com/Apsu/cmini",
+					"version": "cmini @0db088e (2026-08-23)",
+					"checked": "2026-11-19"
 				}
 			],
 			"better": ["The analyzer the AKL community quotes on Discord, with 18 pre-built corpora."],
@@ -144,7 +447,24 @@
 				"spdx": "Apache-2.0",
 				"price": "free",
 				"source": "https://github.com/O-X-E-Y/oxeylyzer",
-				"checked": "2026-12-21"
+				"checked": "2026-12-21",
+				"category": "layout-analyzer",
+				"activity": {
+					"when": "2026-11",
+					"source": "https://github.com/O-X-E-Y/oxeylyzer",
+					"checked": "2026-11-19"
+				},
+				"description": "An analyzer and generator with a desktop app, many languages and very fast scoring.",
+				"strengths": [
+					"Scores millions of arrangements a second, from the real position of the keys.",
+					"Text in 13 languages and a library of about eight hundred layouts.",
+					"Click a pair of letters to see its keys; compare two layouts line by line."
+				],
+				"weaknesses": [
+					"It reads the base layer only: no layers, dead keys, Shift or AltGr.",
+					"Its weights were set by hand by its author."
+				],
+				"best_for": "Designing the letters of a layout, then generating variants."
 			},
 			"features": [
 				{
@@ -152,6 +472,1148 @@
 					"support": "yes",
 					"fact": "Analyzes and generates layouts from a command-line REPL or a desktop app; keys can be pinned.",
 					"source": "https://github.com/O-X-E-Y/oxeylyzer"
+				},
+				{
+					"key": "in-browser",
+					"support": "no",
+					"fact": "Has to be installed or run from its source.",
+					"source": "https://github.com/O-X-E-Y/oxeylyzer",
+					"version": "oxeylyzer @5a85ca0 (2026-11-12)",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "own-text",
+					"support": "yes",
+					"fact": "Measures a text the user provides.",
+					"source": "https://github.com/O-X-E-Y/oxeylyzer",
+					"version": "oxeylyzer @5a85ca0 (2026-11-12)",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "dead-keys",
+					"support": "no",
+					"fact": "Has no model of dead keys.",
+					"source": "https://github.com/O-X-E-Y/oxeylyzer",
+					"version": "oxeylyzer @5a85ca0 (2026-11-12)",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "modifier-cost",
+					"support": "no",
+					"fact": "Does not count Shift and AltGr as key presses.",
+					"source": "https://github.com/O-X-E-Y/oxeylyzer",
+					"version": "oxeylyzer @5a85ca0 (2026-11-12)",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "french-text",
+					"support": "yes",
+					"fact": "Ships French text or French letter counts.",
+					"source": "https://github.com/O-X-E-Y/oxeylyzer",
+					"version": "oxeylyzer @5a85ca0 (2026-11-12)",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "layout-editing",
+					"support": "yes",
+					"fact": "The keys of a layout can be moved in it.",
+					"source": "https://github.com/O-X-E-Y/oxeylyzer",
+					"version": "oxeylyzer @5a85ca0 (2026-11-12)",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "tunable-weights",
+					"support": "yes",
+					"fact": "The weights of its score can be changed.",
+					"source": "https://github.com/O-X-E-Y/oxeylyzer",
+					"version": "oxeylyzer @5a85ca0 (2026-11-12)",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "single-score",
+					"support": "yes",
+					"fact": "Gives one number per layout.",
+					"source": "https://github.com/O-X-E-Y/oxeylyzer",
+					"version": "oxeylyzer @5a85ca0 (2026-11-12)",
+					"checked": "2026-11-19"
+				}
+			],
+			"better": [],
+			"taken": [],
+			"differences": []
+		},
+		{
+			"id": "kla-stevep",
+			"product": {
+				"name": "KLA, SteveP’s version",
+				"url": "https://stevep99.github.io/keyboard-layout-analyzer/",
+				"version": "web, no version",
+				"vendor": "SteveP",
+				"platforms": ["web"],
+				"price": "free",
+				"source": "https://stevep99.github.io/keyboard-layout-analyzer/",
+				"checked": "2026-12-23",
+				"category": "layout-analyzer",
+				"activity": {
+					"when": "2021-05",
+					"source": "https://github.com/stevep99/keyboard-layout-analyzer",
+					"checked": "2026-11-19"
+				},
+				"description": "Patorjk’s analyzer with an effort model in place of the plain distance.",
+				"strengths": ["Sideways movements and weaker fingers cost more, as they do in the hand."],
+				"weaknesses": [
+					"No change to its code since May 2021.",
+					"It keeps the limits of the original: no scissors, redirects or dead keys."
+				],
+				"best_for": "Comparing layouts of the Colemak-DH family."
+			},
+			"features": [
+				{
+					"key": "in-browser",
+					"support": "yes",
+					"fact": "Runs in the browser, with nothing to install.",
+					"source": "https://github.com/stevep99/keyboard-layout-analyzer",
+					"version": "stevep99/keyboard-layout-analyzer @945fe9f (2021-05)",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "own-text",
+					"support": "yes",
+					"fact": "Measures a text the user provides.",
+					"source": "https://github.com/stevep99/keyboard-layout-analyzer",
+					"version": "stevep99/keyboard-layout-analyzer @945fe9f (2021-05)",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "dead-keys",
+					"support": "no",
+					"fact": "Has no model of dead keys.",
+					"source": "https://github.com/stevep99/keyboard-layout-analyzer",
+					"version": "stevep99/keyboard-layout-analyzer @945fe9f (2021-05)",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "layout-editing",
+					"support": "yes",
+					"fact": "The keys of a layout can be moved in it.",
+					"source": "https://github.com/stevep99/keyboard-layout-analyzer",
+					"version": "stevep99/keyboard-layout-analyzer @945fe9f (2021-05)",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "single-score",
+					"support": "yes",
+					"fact": "Gives one number per layout.",
+					"source": "https://github.com/stevep99/keyboard-layout-analyzer",
+					"version": "stevep99/keyboard-layout-analyzer @945fe9f (2021-05)",
+					"checked": "2026-11-19"
+				}
+			],
+			"better": [],
+			"taken": [],
+			"differences": []
+		},
+		{
+			"id": "klanext",
+			"product": {
+				"name": "KLAnext",
+				"url": "https://klanext.keyboard-design.com/",
+				"version": "KLAnext v0.06",
+				"vendor": "Ian Douglas",
+				"platforms": ["web"],
+				"licence": "proprietary",
+				"price": "free",
+				"source": "https://klanext.keyboard-design.com/",
+				"checked": "2026-12-23",
+				"category": "layout-analyzer",
+				"description": "A larger version of the same analyzer, with twelve layouts and about 85 texts.",
+				"strengths": [
+					"A wide choice of texts, with their size shown.",
+					"One readable ranking, and a picture of any keyboard."
+				],
+				"weaknesses": [
+					"Its source code is not public.",
+					"Its score uses the distance, the same-finger bigrams and the change of hand; stretches and scissors stay out.",
+					"It reads the whole text again for each layout, which takes a few seconds."
+				],
+				"best_for": "Ranking a dozen layouts on long texts or code."
+			},
+			"features": [
+				{
+					"key": "in-browser",
+					"support": "yes",
+					"fact": "Runs in the browser, with nothing to install.",
+					"source": "https://klanext.keyboard-design.com/",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "own-text",
+					"support": "yes",
+					"fact": "Measures a text the user provides.",
+					"source": "https://klanext.keyboard-design.com/",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "dead-keys",
+					"support": "no",
+					"fact": "Has no model of dead keys.",
+					"source": "https://klanext.keyboard-design.com/",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "modifier-cost",
+					"support": "yes",
+					"fact": "Counts Shift and AltGr as key presses.",
+					"source": "https://klanext.keyboard-design.com/",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "layout-editing",
+					"support": "yes",
+					"fact": "The keys of a layout can be moved in it.",
+					"source": "https://klanext.keyboard-design.com/",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "tunable-weights",
+					"support": "no",
+					"fact": "The weights of its score cannot be changed.",
+					"source": "https://klanext.keyboard-design.com/",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "single-score",
+					"support": "yes",
+					"fact": "Gives one number per layout.",
+					"source": "https://klanext.keyboard-design.com/",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "share-link",
+					"support": "no",
+					"fact": "Has no link that carries a layout.",
+					"source": "https://klanext.keyboard-design.com/",
+					"checked": "2026-11-19"
+				}
+			],
+			"better": [],
+			"taken": [],
+			"differences": []
+		},
+		{
+			"id": "kla-spray",
+			"product": {
+				"name": "KLA, Spray’s version",
+				"url": "https://nsuspray.github.io/keyboard-layout-analyzer/",
+				"version": "web, no version",
+				"vendor": "Spray",
+				"platforms": ["web"],
+				"price": "free",
+				"source": "https://nsuspray.github.io/keyboard-layout-analyzer/",
+				"checked": "2026-12-23",
+				"category": "layout-analyzer",
+				"description": "Patorjk’s analyzer with every weight open to change.",
+				"strengths": [
+					"Weights, angles of the hands and effort of each finger on one page, with presets.",
+					"Rates how hard it is to leave QWERTY, beside the comfort."
+				],
+				"weaknesses": ["Its many settings are hard to choose without knowing the model."],
+				"best_for": "Testing how much a ranking depends on the weights."
+			},
+			"features": [
+				{
+					"key": "in-browser",
+					"support": "yes",
+					"fact": "Runs in the browser, with nothing to install.",
+					"source": "https://nsuspray.github.io/keyboard-layout-analyzer/",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "own-text",
+					"support": "yes",
+					"fact": "Measures a text the user provides.",
+					"source": "https://nsuspray.github.io/keyboard-layout-analyzer/",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "layout-editing",
+					"support": "yes",
+					"fact": "The keys of a layout can be moved in it.",
+					"source": "https://nsuspray.github.io/keyboard-layout-analyzer/",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "tunable-weights",
+					"support": "yes",
+					"fact": "The weights of its score can be changed.",
+					"source": "https://nsuspray.github.io/keyboard-layout-analyzer/",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "single-score",
+					"support": "yes",
+					"fact": "Gives one number per layout.",
+					"source": "https://nsuspray.github.io/keyboard-layout-analyzer/",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "share-link",
+					"support": "no",
+					"fact": "Has no link that carries a layout.",
+					"source": "https://nsuspray.github.io/keyboard-layout-analyzer/",
+					"checked": "2026-11-19"
+				}
+			],
+			"better": [],
+			"taken": [],
+			"differences": []
+		},
+		{
+			"id": "ergo-l-analyzer",
+			"product": {
+				"name": "Ergo-L analyzer",
+				"url": "https://ergol.org/stats/",
+				"version": "web, no version",
+				"vendor": "Ergo-L",
+				"platforms": ["web"],
+				"price": "free",
+				"source": "https://ergol.org/stats/",
+				"checked": "2026-12-23",
+				"category": "layout-analyzer",
+				"activity": {
+					"when": "2026-09",
+					"source": "https://github.com/Nuclear-Squid/ergol",
+					"checked": "2026-11-19"
+				},
+				"description": "The analyzer used to design Ergo-L, in French; Kalamine includes the same one.",
+				"strengths": [
+					"Follows dead keys exactly, even when one leads to another.",
+					"Lists the letter pairs behind each figure, and explains how to read them.",
+					"Refuses a single score on purpose, to avoid a misleading ranking."
+				],
+				"weaknesses": [
+					"Its texts are fixed: French, English or both.",
+					"Capitals, digits and the Shift key are not counted."
+				],
+				"best_for": "Judging a French layout with dead keys, figure by figure."
+			},
+			"features": [
+				{
+					"key": "in-browser",
+					"support": "yes",
+					"fact": "Runs in the browser, with nothing to install.",
+					"source": "https://github.com/Nuclear-Squid/ergol",
+					"version": "Nuclear-Squid/ergol @03c6c7c (2026-09-22)",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "own-text",
+					"support": "no",
+					"fact": "Measures its own texts only.",
+					"source": "https://github.com/Nuclear-Squid/ergol",
+					"version": "Nuclear-Squid/ergol @03c6c7c (2026-09-22)",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "dead-keys",
+					"support": "yes",
+					"fact": "Types a character through a dead key when the layout does.",
+					"source": "https://github.com/Nuclear-Squid/ergol",
+					"version": "Nuclear-Squid/ergol @03c6c7c (2026-09-22)",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "modifier-cost",
+					"support": "no",
+					"fact": "Does not count Shift and AltGr as key presses.",
+					"source": "https://github.com/Nuclear-Squid/ergol",
+					"version": "Nuclear-Squid/ergol @03c6c7c (2026-09-22)",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "french-text",
+					"support": "yes",
+					"fact": "Ships French text or French letter counts.",
+					"source": "https://github.com/Nuclear-Squid/ergol",
+					"version": "Nuclear-Squid/ergol @03c6c7c (2026-09-22)",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "layout-editing",
+					"support": "no",
+					"fact": "Shows known layouts without a way to move a key.",
+					"source": "https://github.com/Nuclear-Squid/ergol",
+					"version": "Nuclear-Squid/ergol @03c6c7c (2026-09-22)",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "single-score",
+					"support": "no",
+					"fact": "Gives separate measures and no overall number.",
+					"source": "https://github.com/Nuclear-Squid/ergol",
+					"version": "Nuclear-Squid/ergol @03c6c7c (2026-09-22)",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "share-link",
+					"support": "yes",
+					"fact": "A link carries the layout or the result.",
+					"source": "https://github.com/Nuclear-Squid/ergol",
+					"version": "Nuclear-Squid/ergol @03c6c7c (2026-09-22)",
+					"checked": "2026-11-19"
+				}
+			],
+			"better": [],
+			"taken": [],
+			"differences": []
+		},
+		{
+			"id": "cyanophage",
+			"product": {
+				"name": "Cyanophage playground",
+				"url": "https://cyanophage.github.io/playground.html",
+				"version": "web, no version",
+				"vendor": "cyanophage",
+				"platforms": ["web"],
+				"price": "free",
+				"source": "https://cyanophage.github.io/playground.html",
+				"checked": "2026-12-23",
+				"category": "layout-analyzer",
+				"activity": {
+					"when": "2026-06",
+					"source": "https://github.com/cyanophage/cyanophage.github.io",
+					"checked": "2026-11-19"
+				},
+				"description": "A one-page board: move a key and every figure changes at once.",
+				"strengths": [
+					"The whole result is visible beside the keyboard, with the worst pairs of each measure.",
+					"Word lists in 14 languages, French included.",
+					"The address of the page holds the layout, so copying it shares the work."
+				],
+				"weaknesses": [
+					"No dead keys and no layers beyond the main one.",
+					"Keys move with the mouse only, and there is no light theme.",
+					"Its code is visible but has no license."
+				],
+				"best_for": "Designing the letters of a layout and seeing each effect."
+			},
+			"features": [
+				{
+					"key": "in-browser",
+					"support": "yes",
+					"fact": "Runs in the browser, with nothing to install.",
+					"source": "https://cyanophage.github.io/playground.html",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "own-text",
+					"support": "yes",
+					"fact": "Measures a text the user provides.",
+					"source": "https://cyanophage.github.io/playground.html",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "dead-keys",
+					"support": "no",
+					"fact": "Has no model of dead keys.",
+					"source": "https://cyanophage.github.io/playground.html",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "french-text",
+					"support": "yes",
+					"fact": "Ships French text or French letter counts.",
+					"source": "https://cyanophage.github.io/playground.html",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "layout-editing",
+					"support": "yes",
+					"fact": "The keys of a layout can be moved in it.",
+					"source": "https://cyanophage.github.io/playground.html",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "tunable-weights",
+					"support": "no",
+					"fact": "The weights of its score cannot be changed.",
+					"source": "https://cyanophage.github.io/playground.html",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "share-link",
+					"support": "yes",
+					"fact": "A link carries the layout or the result.",
+					"source": "https://cyanophage.github.io/playground.html",
+					"checked": "2026-11-19"
+				}
+			],
+			"better": [],
+			"taken": [],
+			"differences": []
+		},
+		{
+			"id": "oxey-playground",
+			"product": {
+				"name": "Oxey’s Layout Playground",
+				"url": "https://oxey.dev/playground",
+				"version": "web, no version",
+				"vendor": "O-X-E-Y",
+				"platforms": ["web"],
+				"price": "free",
+				"source": "https://oxey.dev/playground",
+				"checked": "2026-12-23",
+				"category": "layout-analyzer",
+				"description": "A small web page that measures thirty letter keys in many languages.",
+				"strengths": [
+					"A choice of 38 languages and variants, French included.",
+					"Results change as soon as a key moves."
+				],
+				"weaknesses": [
+					"Results are lists of figures without charts or explanations.",
+					"No layers, dead keys or text of one’s own."
+				],
+				"best_for": "Measuring the same letters in several languages."
+			},
+			"features": [
+				{
+					"key": "in-browser",
+					"support": "yes",
+					"fact": "Runs in the browser, with nothing to install.",
+					"source": "https://oxey.dev/playground",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "own-text",
+					"support": "no",
+					"fact": "Measures its own texts only.",
+					"source": "https://oxey.dev/playground",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "dead-keys",
+					"support": "no",
+					"fact": "Has no model of dead keys.",
+					"source": "https://oxey.dev/playground",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "french-text",
+					"support": "yes",
+					"fact": "Ships French text or French letter counts.",
+					"source": "https://oxey.dev/playground",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "layout-editing",
+					"support": "yes",
+					"fact": "The keys of a layout can be moved in it.",
+					"source": "https://oxey.dev/playground",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "tunable-weights",
+					"support": "no",
+					"fact": "The weights of its score cannot be changed.",
+					"source": "https://oxey.dev/playground",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "share-link",
+					"support": "no",
+					"fact": "Has no link that carries a layout.",
+					"source": "https://oxey.dev/playground",
+					"checked": "2026-11-19"
+				}
+			],
+			"better": [],
+			"taken": [],
+			"differences": []
+		},
+		{
+			"id": "layouts-wiki",
+			"product": {
+				"name": "Layouts Wiki playground",
+				"url": "https://layouts.wiki/playground/",
+				"version": "web, no version",
+				"vendor": "Layouts Wiki",
+				"platforms": ["web"],
+				"price": "free",
+				"source": "https://layouts.wiki/playground/",
+				"checked": "2026-12-23",
+				"category": "layout-analyzer",
+				"description": "A workbench to browse hundreds of layouts and compare two of them.",
+				"strengths": [
+					"Shows where each figure stands among all known layouts.",
+					"Covers layers, combos and magic keys.",
+					"Usable with the keyboard alone, in a light or a dark theme."
+				],
+				"weaknesses": ["Small, dense text and many panels to learn.", "No text of one’s own."],
+				"best_for": "Finding out whether a figure is good or bad."
+			},
+			"features": [
+				{
+					"key": "in-browser",
+					"support": "yes",
+					"fact": "Runs in the browser, with nothing to install.",
+					"source": "https://layouts.wiki/playground/",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "own-text",
+					"support": "no",
+					"fact": "Measures its own texts only.",
+					"source": "https://layouts.wiki/playground/",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "dead-keys",
+					"support": "yes",
+					"fact": "Types a character through a dead key when the layout does.",
+					"source": "https://layouts.wiki/playground/",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "french-text",
+					"support": "yes",
+					"fact": "Ships French text or French letter counts.",
+					"source": "https://layouts.wiki/playground/",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "layout-editing",
+					"support": "partial",
+					"fact": "A layout can be changed as text or for a part of its keys.",
+					"source": "https://layouts.wiki/playground/",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "tunable-weights",
+					"support": "partial",
+					"fact": "Offers presets or a part of its weights.",
+					"source": "https://layouts.wiki/playground/",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "single-score",
+					"support": "no",
+					"fact": "Gives separate measures and no overall number.",
+					"source": "https://layouts.wiki/playground/",
+					"checked": "2026-11-19"
+				}
+			],
+			"better": [],
+			"taken": [],
+			"differences": []
+		},
+		{
+			"id": "alt-alpha",
+			"product": {
+				"name": "Alt Alpha",
+				"url": "https://altalpha.timvink.nl/",
+				"version": "web, no version",
+				"vendor": "Tim Vink",
+				"platforms": ["web"],
+				"price": "free",
+				"source": "https://altalpha.timvink.nl/",
+				"checked": "2026-12-23",
+				"category": "layout-analyzer",
+				"activity": {
+					"when": "2026-11",
+					"source": "https://github.com/timvink/alt_alpha_ranker",
+					"checked": "2026-11-19"
+				},
+				"description": "A ranking of layouts, by family, with a drill to try one.",
+				"strengths": [
+					"Presets with plain names: balanced, comfort, light on the little finger.",
+					"A typing exercise shows what another layout feels like, without installing it."
+				],
+				"weaknesses": [
+					"A key cannot be moved: it ranks layouts that already exist.",
+					"Each score is relative to QWERTY and to the preset chosen."
+				],
+				"best_for": "Choosing an existing layout, then trying it."
+			},
+			"features": [
+				{
+					"key": "in-browser",
+					"support": "yes",
+					"fact": "Runs in the browser, with nothing to install.",
+					"source": "https://altalpha.timvink.nl/",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "own-text",
+					"support": "no",
+					"fact": "Measures its own texts only.",
+					"source": "https://altalpha.timvink.nl/",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "dead-keys",
+					"support": "no",
+					"fact": "Has no model of dead keys.",
+					"source": "https://altalpha.timvink.nl/",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "french-text",
+					"support": "yes",
+					"fact": "Ships French text or French letter counts.",
+					"source": "https://altalpha.timvink.nl/",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "layout-editing",
+					"support": "no",
+					"fact": "Shows known layouts without a way to move a key.",
+					"source": "https://altalpha.timvink.nl/",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "tunable-weights",
+					"support": "partial",
+					"fact": "Offers presets or a part of its weights.",
+					"source": "https://altalpha.timvink.nl/",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "single-score",
+					"support": "yes",
+					"fact": "Gives one number per layout.",
+					"source": "https://altalpha.timvink.nl/",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "share-link",
+					"support": "yes",
+					"fact": "A link carries the layout or the result.",
+					"source": "https://altalpha.timvink.nl/",
+					"checked": "2026-11-19"
+				}
+			],
+			"better": [],
+			"taken": [],
+			"differences": []
+		},
+		{
+			"id": "layerbench",
+			"product": {
+				"name": "LayerBench",
+				"url": "https://layerbench.github.io/",
+				"version": "web, no version",
+				"vendor": "Rafael Romão",
+				"platforms": ["web"],
+				"licence": "open-source",
+				"spdx": "MIT",
+				"price": "free",
+				"source": "https://layerbench.github.io/",
+				"checked": "2026-12-23",
+				"category": "layout-analyzer",
+				"activity": {
+					"when": "2026-11",
+					"source": "https://github.com/rafaelromao/layerbench",
+					"checked": "2026-11-19"
+				},
+				"description": "Measures whole keymaps of small keyboards: layers, combos and adaptive keys.",
+				"strengths": [
+					"Simulates how a small keyboard types a text, layers included.",
+					"Has texts of code as well as prose, French included."
+				],
+				"weaknesses": ["A layout has to be described with all its layers, which takes longer."],
+				"best_for": "Comparing complete keymaps of a small split keyboard."
+			},
+			"features": [
+				{
+					"key": "in-browser",
+					"support": "yes",
+					"fact": "Runs in the browser, with nothing to install.",
+					"source": "https://layerbench.github.io/",
+					"checked": "2026-12-23"
+				},
+				{
+					"key": "own-text",
+					"support": "yes",
+					"fact": "Measures a text the user provides.",
+					"source": "https://layerbench.github.io/",
+					"checked": "2026-12-23"
+				},
+				{
+					"key": "modifier-cost",
+					"support": "yes",
+					"fact": "Counts Shift and AltGr as key presses.",
+					"source": "https://layerbench.github.io/",
+					"checked": "2026-12-23"
+				},
+				{
+					"key": "french-text",
+					"support": "yes",
+					"fact": "Ships French text or French letter counts.",
+					"source": "https://layerbench.github.io/",
+					"checked": "2026-12-23"
+				},
+				{
+					"key": "layout-editing",
+					"support": "yes",
+					"fact": "The keys of a layout can be moved in it.",
+					"source": "https://layerbench.github.io/",
+					"checked": "2026-12-23"
+				}
+			],
+			"better": [],
+			"taken": [],
+			"differences": []
+		},
+		{
+			"id": "colemak-dh-analyzer",
+			"product": {
+				"name": "Colemak-DH analysis tool",
+				"url": "https://colemakmods.github.io/mod-dh/analyze.html",
+				"version": "web, no version",
+				"vendor": "SteveP",
+				"platforms": ["web"],
+				"price": "free",
+				"source": "https://colemakmods.github.io/mod-dh/analyze.html",
+				"checked": "2026-12-23",
+				"category": "layout-analyzer",
+				"activity": {
+					"when": "2026-10",
+					"source": "https://github.com/ColemakMods/mod-dh",
+					"checked": "2026-11-19"
+				},
+				"description": "A simple effort model: how hard each key is, and which pairs are awkward.",
+				"strengths": [
+					"The effort of each key and each penalty can be changed on the page.",
+					"The model is explained in a few paragraphs."
+				],
+				"weaknesses": ["Two factors only: rolls, redirects and longer sequences are not measured."],
+				"best_for": "Understanding why Colemak-DH moved its keys."
+			},
+			"features": [
+				{
+					"key": "in-browser",
+					"support": "yes",
+					"fact": "Runs in the browser, with nothing to install.",
+					"source": "https://colemakmods.github.io/mod-dh/analyze.html",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "french-text",
+					"support": "yes",
+					"fact": "Ships French text or French letter counts.",
+					"source": "https://colemakmods.github.io/mod-dh/analyze.html",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "layout-editing",
+					"support": "yes",
+					"fact": "The keys of a layout can be moved in it.",
+					"source": "https://colemakmods.github.io/mod-dh/analyze.html",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "tunable-weights",
+					"support": "yes",
+					"fact": "The weights of its score can be changed.",
+					"source": "https://colemakmods.github.io/mod-dh/analyze.html",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "single-score",
+					"support": "yes",
+					"fact": "Gives one number per layout.",
+					"source": "https://colemakmods.github.io/mod-dh/analyze.html",
+					"checked": "2026-11-19"
+				}
+			],
+			"better": [],
+			"taken": [],
+			"differences": []
+		},
+		{
+			"id": "keysolve",
+			"product": {
+				"name": "Keysolve",
+				"url": "https://github.com/GalileoBlues/keysolve-web",
+				"version": "no version found",
+				"platforms": ["web"],
+				"licence": "open-source",
+				"spdx": "GPL-3.0-only",
+				"price": "free",
+				"source": "https://github.com/GalileoBlues/keysolve-web",
+				"checked": "2026-11-19",
+				"category": "layout-analyzer",
+				"activity": {
+					"when": "2025-06",
+					"source": "https://github.com/GalileoBlues/keysolve-web",
+					"checked": "2026-11-19"
+				},
+				"description": "A web analyzer with a heat map whose keys can be swapped.",
+				"strengths": [
+					"Measures stretches, scissors and rolls separately, with a library of about two hundred layouts."
+				],
+				"weaknesses": ["English text only, and no layers."],
+				"best_for": "Looking at the detail of English letter pairs."
+			},
+			"features": [
+				{
+					"key": "in-browser",
+					"support": "yes",
+					"fact": "Runs in the browser, with nothing to install.",
+					"source": "https://github.com/GalileoBlues/keysolve-web"
+				},
+				{
+					"key": "french-text",
+					"support": "no",
+					"fact": "Ships no French text.",
+					"source": "https://github.com/GalileoBlues/keysolve-web"
+				},
+				{
+					"key": "layout-editing",
+					"support": "yes",
+					"fact": "The keys of a layout can be moved in it.",
+					"source": "https://github.com/GalileoBlues/keysolve-web"
+				},
+				{
+					"key": "single-score",
+					"support": "no",
+					"fact": "Gives separate measures and no overall number.",
+					"source": "https://github.com/GalileoBlues/keysolve-web"
+				}
+			],
+			"better": [],
+			"taken": [],
+			"differences": []
+		},
+		{
+			"id": "trialyzer",
+			"product": {
+				"name": "trialyzer",
+				"url": "https://github.com/samuelxyz/trialyzer",
+				"version": "trialyzer @1e70d55 (2023-06)",
+				"platforms": ["windows", "macos", "linux"],
+				"licence": "open-source",
+				"spdx": "MIT",
+				"price": "free",
+				"source": "https://github.com/samuelxyz/trialyzer",
+				"checked": "2026-11-14",
+				"category": "layout-analyzer",
+				"activity": {
+					"when": "2023-06",
+					"source": "https://github.com/samuelxyz/trialyzer",
+					"checked": "2026-11-14"
+				},
+				"description": "Measures one’s own typing times, then rates layouts from them.",
+				"strengths": ["No chosen weights: the cost of a sequence is the time it really takes."],
+				"weaknesses": [
+					"It says nothing before one’s own typing times are recorded.",
+					"A command-line tool, without a change since June 2023."
+				],
+				"best_for": "Finding the sequences that are slow for one person."
+			},
+			"features": [
+				{
+					"key": "in-browser",
+					"support": "no",
+					"fact": "Has to be installed or run from its source.",
+					"source": "https://github.com/samuelxyz/trialyzer"
+				},
+				{
+					"key": "dead-keys",
+					"support": "no",
+					"fact": "Has no model of dead keys.",
+					"source": "https://github.com/samuelxyz/trialyzer"
+				},
+				{
+					"key": "tunable-weights",
+					"support": "no",
+					"fact": "The weights of its score cannot be changed.",
+					"source": "https://github.com/samuelxyz/trialyzer"
+				}
+			],
+			"better": [],
+			"taken": [],
+			"differences": []
+		},
+		{
+			"id": "keymui",
+			"product": {
+				"name": "keymui",
+				"url": "https://github.com/semilin/keymui",
+				"version": "keymui @2f8d518",
+				"vendor": "semilin",
+				"platforms": ["windows", "macos", "linux"],
+				"licence": "open-source",
+				"spdx": "GPL-3.0-only",
+				"price": "free",
+				"source": "https://github.com/semilin/keymui",
+				"checked": "2026-11-19",
+				"category": "layout-analyzer",
+				"activity": {
+					"when": "2024-12",
+					"source": "https://github.com/semilin/keymui",
+					"checked": "2026-11-19"
+				},
+				"description": "A desktop app whose measures are data files that anyone can add to.",
+				"strengths": [
+					"Its measures come from a file, so one more needs no change to the app.",
+					"Several shapes of keyboard, and chords."
+				],
+				"weaknesses": ["No overall score, and no web version."],
+				"best_for": "Defining a new measure."
+			},
+			"features": [
+				{
+					"key": "in-browser",
+					"support": "no",
+					"fact": "Has to be installed or run from its source.",
+					"source": "https://github.com/semilin/keymui"
+				},
+				{
+					"key": "single-score",
+					"support": "no",
+					"fact": "Gives separate measures and no overall number.",
+					"source": "https://github.com/semilin/keymui"
+				}
+			],
+			"better": [],
+			"taken": [],
+			"differences": []
+		},
+		{
+			"id": "keycraft",
+			"product": {
+				"name": "keycraft",
+				"url": "https://github.com/rbscholtus/keycraft",
+				"version": "no version found",
+				"platforms": ["windows", "macos", "linux"],
+				"licence": "open-source",
+				"spdx": "BSD-3-Clause",
+				"price": "free",
+				"source": "https://github.com/rbscholtus/keycraft",
+				"checked": "2026-11-19",
+				"category": "layout-analyzer",
+				"activity": {
+					"when": "2026-11",
+					"source": "https://github.com/rbscholtus/keycraft",
+					"checked": "2026-11-19"
+				},
+				"description": "A command-line analyzer with 29 measures, after the community’s definitions.",
+				"strengths": ["One of the widest sets of measures, and an active project."],
+				"weaknesses": [
+					"Its score is relative to its own set of layouts: adding one changes the others."
+				],
+				"best_for": "Ranking many layouts from a terminal."
+			},
+			"features": [
+				{
+					"key": "in-browser",
+					"support": "no",
+					"fact": "Has to be installed or run from its source.",
+					"source": "https://github.com/rbscholtus/keycraft"
+				},
+				{
+					"key": "single-score",
+					"support": "yes",
+					"fact": "Gives one number per layout.",
+					"source": "https://github.com/rbscholtus/keycraft"
+				}
+			],
+			"better": [],
+			"taken": [],
+			"differences": []
+		},
+		{
+			"id": "perky",
+			"product": {
+				"name": "perky",
+				"url": "https://github.com/csmclaren/perky",
+				"version": "no version found",
+				"platforms": ["windows", "macos", "linux"],
+				"licence": "open-source",
+				"spdx": "MIT",
+				"price": "free",
+				"source": "https://github.com/csmclaren/perky",
+				"checked": "2026-11-19",
+				"category": "layout-analyzer",
+				"activity": {
+					"when": "2025-09",
+					"source": "https://github.com/csmclaren/perky",
+					"checked": "2026-11-19"
+				},
+				"description": "A command-line tool that tries every arrangement of the keys chosen.",
+				"strengths": [
+					"Exhaustive: nothing is missed among the keys chosen.",
+					"Sorts, filters and writes its results as data."
+				],
+				"weaknesses": ["No overall score, and the search grows very fast with the number of keys."],
+				"best_for": "Settling the last few keys of a layout."
+			},
+			"features": [
+				{
+					"key": "in-browser",
+					"support": "no",
+					"fact": "Has to be installed or run from its source.",
+					"source": "https://github.com/csmclaren/perky"
+				},
+				{
+					"key": "single-score",
+					"support": "no",
+					"fact": "Gives separate measures and no overall number.",
+					"source": "https://github.com/csmclaren/perky"
+				}
+			],
+			"better": [],
+			"taken": [],
+			"differences": []
+		},
+		{
+			"id": "klayan",
+			"product": {
+				"name": "klayan",
+				"url": "https://github.com/Lysquid/klayan",
+				"version": "no version found",
+				"platforms": ["windows", "macos", "linux"],
+				"licence": "open-source",
+				"spdx": "MIT",
+				"price": "free",
+				"source": "https://github.com/Lysquid/klayan",
+				"checked": "2026-11-19",
+				"category": "layout-analyzer",
+				"activity": {
+					"when": "2025-08",
+					"source": "https://github.com/Lysquid/klayan",
+					"checked": "2026-11-19"
+				},
+				"description": "The Ergo-L analyzer as a command-line tool, for Kalamine layouts.",
+				"strengths": ["Dead keys inside dead keys, on any text file."],
+				"weaknesses": ["Reads Kalamine layouts only."],
+				"best_for": "Measuring a Kalamine layout on one’s own files."
+			},
+			"features": [
+				{
+					"key": "in-browser",
+					"support": "no",
+					"fact": "Has to be installed or run from its source.",
+					"source": "https://github.com/Lysquid/klayan"
+				},
+				{
+					"key": "own-text",
+					"support": "yes",
+					"fact": "Measures a text the user provides.",
+					"source": "https://github.com/Lysquid/klayan"
+				},
+				{
+					"key": "dead-keys",
+					"support": "yes",
+					"fact": "Types a character through a dead key when the layout does.",
+					"source": "https://github.com/Lysquid/klayan"
+				},
+				{
+					"key": "single-score",
+					"support": "no",
+					"fact": "Gives separate measures and no overall number.",
+					"source": "https://github.com/Lysquid/klayan"
 				}
 			],
 			"better": [],

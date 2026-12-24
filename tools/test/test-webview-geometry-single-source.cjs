@@ -248,6 +248,7 @@ const MACOS_MODULES = {
 	config_cleanup: 'settings/ui/cleanup.lua',
 	emulation_picker: 'layouts/ui/emulation_picker.lua',
 	hotstring_palette: 'hotstrings/ui/hotstring_palette.lua',
+	keyboards_editor: 'tap_hold/ui/keyboards_editor.lua',
 	shortcut_sequences_editor: 'shortcuts/ui/sequences_editor.lua',
 	action_picker: 'shortcuts/ui/action_picker/init.lua',
 	hotstrings_config_window: 'hotstrings/ui/hotstrings_config_window/init.lua',
@@ -448,14 +449,14 @@ const WINDOWS_APPS = {
 };
 
 // Same contract as MACOS_EXCLUSIONS: a reason, or a check.
+const ADAPTIVE = 'KLWV_Open sizes it to 70 % of the work area, capped 1300x800, by design';
 const WINDOWS_EXCLUSIONS = {
+	keyboards_editor: 'no Windows host — its menu row is greyed there, with the reason',
 	permission_dialog:
 		'no Windows host — it walks through a macOS privacy grant (System Settings > ' +
 		'Privacy & Security), which Windows does not have',
-	metrics_apps:
-		'KLWV_Open sizes the dashboard to 70 % of the work area, capped 1300x800 — deliberately adaptive, ignores the manifest',
-	metrics_typing:
-		'KLWV_Open sizes the dashboard to 70 % of the work area, capped 1300x800 — deliberately adaptive, ignores the manifest',
+	metrics_apps: ADAPTIVE,
+	metrics_typing: ADAPTIVE,
 	token_prompt:
 		'no Windows host — the token dialog is a native InputBox, which has no manifest geometry',
 	numeric_prompt:

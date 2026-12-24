@@ -639,6 +639,14 @@ try {
 		assert.equal(offered.outputs.tag, 'v1.2.1-dev.1');
 	});
 
+	check('the fast number follows a dev series that a request moved to a higher version', () => {
+		const major = repository('major', ['v1.2.0', 'v1.2.1-dev.7', 'v2.0.0-dev.1', 'v1.2.1']);
+		assert.equal(nextDevTag(major), 'v2.0.0-dev.2');
+		assert.equal(plan(major, {}).outputs.tag, 'v2.0.0-dev.1.fast.1');
+		const offered = plan(major, { FAST_OFFER: 'true', FAST_OS: 'windows+linux' });
+		assert.equal(offered.outputs.tag, 'v2.0.0-dev.2');
+	});
+
 	check('a taken tag is refused, never reused', () => {
 		const taken = repository('taken', ['v1.1.5', 'v1.1.6-dev.1']);
 		const head2 = git(taken, 'rev-parse', 'HEAD');

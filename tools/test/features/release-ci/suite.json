@@ -472,7 +472,7 @@
 		{
 			"id": "check-scans",
 			"always": true,
-			"ordinal": 972,
+			"ordinal": 973,
 			"name": "a new file runs every JS check that reads its whole folder, though none names it",
 			"cmd": "node",
 			"args": ["tools/test/test-check-scans.cjs"],
@@ -481,7 +481,7 @@
 		{
 			"id": "package-changesets",
 			"always": true,
-			"ordinal": 973,
+			"ordinal": 974,
 			"name": "a change to a published package comes with a changeset, and the pinned tool turns it into a version and a changelog entry",
 			"cmd": "node",
 			"args": ["tools/test/test-package-changesets.cjs"],
@@ -489,7 +489,7 @@
 		},
 		{
 			"id": "release-changelog",
-			"ordinal": 974,
+			"ordinal": 975,
 			"name": "the changelog opens with the hand-written highlights the previous release did not have, in English, whatever order a merge left them in",
 			"cmd": "node",
 			"args": ["tools/test/test-release-changelog.cjs"],
@@ -498,7 +498,7 @@
 		},
 		{
 			"id": "js-managed-ollama-reuse",
-			"ordinal": 978,
+			"ordinal": 979,
 			"name": "outside a release, Build packages the Apple silicon Ollama of an earlier run for the very same sources only",
 			"cmd": "node",
 			"args": ["tools/test/test-managed-ollama-reuse.cjs"],
@@ -506,7 +506,7 @@
 		},
 		{
 			"id": "js-macos-apple-verdict",
-			"ordinal": 979,
+			"ordinal": 980,
 			"name": "the Apple silicon cells of an unpublished run hold no stage, and one no Mac ran is named, never green",
 			"cmd": "node",
 			"args": ["tools/test/test-macos-apple-verdict.cjs"],
@@ -515,7 +515,7 @@
 		},
 		{
 			"id": "dev-site-publication",
-			"ordinal": 980,
+			"ordinal": 981,
 			"name": "a dev run publishes the site it tested as soon as Common is green, without waiting for the other lanes",
 			"cmd": "node",
 			"args": ["tools/test/test-dev-site-publication.cjs"],

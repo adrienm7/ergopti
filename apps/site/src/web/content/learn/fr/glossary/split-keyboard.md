@@ -33,4 +33,4 @@ L’OSHA note que la recherche ne montre pas de façon concluante que les clavie
 alternatifs évitent la gêne ou les blessures. Si taper fait mal, mieux vaut donc en
 parler à un professionnel de santé. Les articles
 [Claviers orthogonaux, à colonnes décalées et en deux parties](article:what-are-ortholinear-and-split-keyboards)
-et [Ergonomie du clavier et RSI : que disent les études ?](article:typing-ergonomics-and-rsi) vont plus loin.
+et [Mal au poignet et TMS au clavier](article:typing-ergonomics-and-rsi) vont plus loin.

@@ -1221,6 +1221,22 @@
 			"cmd": "node",
 			"args": ["tools/test/test-site-reference-layouts.cjs"],
 			"repro": "npm run test:site-reference-layouts"
+		},
+		{
+			"id": "site-compared-pairs",
+			"ordinal": 985,
+			"name": "the site's layout comparisons type no figure by hand, claim nothing the data contradicts and never share a sentence",
+			"cmd": "node",
+			"args": ["tools/test/test-site-compared-pairs.cjs"],
+			"repro": "npm run test:site-compared-pairs"
+		},
+		{
+			"id": "visual-geometry",
+			"ordinal": 986,
+			"name": "every rule of the visual geometry gate has its planted page and its list only names walked screens",
+			"cmd": "node",
+			"args": ["tools/test/test-visual-geometry.cjs"],
+			"repro": "npm run test:visual-geometry"
 		}
 	]
 }

@@ -93,6 +93,10 @@ footer {
 	justify-content: space-between;
 	padding: calc(var(--palette-space) / 2) var(--palette-space);
 }
+/* The hint wraps, the button keeps its words whole. */
+footer button {
+	flex: none;
+}
 /* A window this short (a 400 % zoom) has no room for the search above the
    results and the hint below them: the whole page scrolls. */
 @media (max-height: 20rem) {

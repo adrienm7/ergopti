@@ -69,6 +69,7 @@ IDS = {
     "hotstrings_web": "packages/features/hotstrings-web",
     "hotstrings": "packages/features/hotstrings",
     "hotstrings.catalog": "packages/features/hotstrings/catalog",
+    "actions.catalog": "packages/features/actions/catalog",
     "keyviz": "packages/layout/keyviz",
     "format": "packages/layout/format",
     "generator": "packages/layout/generator",
@@ -89,6 +90,9 @@ IDS = {
     "layouts.windows_installers": "packages/layout/layouts/catalog/platforms/windows",
     "layouts.macos_bundles": "packages/layout/layouts/catalog/platforms/macos/bundles",
     "layouts.macos_archive": "packages/layout/layouts/catalog/platforms/macos/archive",
+    "dictionary.package": "packages/features/dictionary",
+    "apps.package": "packages/features/apps",
+    "clipboard.package": "packages/services/clipboard",
 }
 
 PRODUCTS = {

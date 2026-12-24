@@ -68,6 +68,8 @@ const ENTRY_POINTS = [
 const LOAD_TIMEOUT_MS = 60000;
 // Loading the suite costs about 6 s, so a batch must hold clearly more work.
 const BATCH_FILES = 60;
+// Runs the tests given to runFiles in the order given.
+const LISTED = 'listed';
 const POLL_MS = 250;
 // The files of a menu change and every meta test take 450 s on 4 idle cores; the
 // Lua suites that run beside them in a pre-push check took them past 600 s.
@@ -186,6 +188,7 @@ async function loadCheck(session, driver) {
  * Runs some test files in one AutoHotkey process. The end-to-end runner is its
  * own single file and takes no --files list.
  * @param {object[]|null} only The tests to run; null runs every test of the files.
+ * @param {number|string} [shuffle] The seed of the order, or LISTED for the order of only.
  * @returns {Promise<{tests: object[], empty: boolean, stopped: string|null, status: number|null, output: string}>}
  */
 async function runFiles(session, desktop, tests, files, only, deadline, shuffle) {
@@ -203,7 +206,7 @@ async function runFiles(session, desktop, tests, files, only, deadline, shuffle)
 				: [RUNNER, `--files=${wine.windowsPath(at('files.txt'))}`]),
 			`--dump-plan=${wine.windowsPath(at('plan.tsv'))}`,
 			...(only ? [`--list=${wine.windowsPath(at('names.txt'))}`] : []),
-			...(shuffle ? [`--shuffle=${shuffle}`] : [])
+			...(shuffle === LISTED ? ['--list-order'] : shuffle ? [`--shuffle=${shuffle}`] : [])
 		],
 		{
 			cwd: tests,
@@ -402,7 +405,7 @@ async function main() {
 	}
 }
 
-module.exports = { allFiles };
+module.exports = { BATCH_FILES, LISTED, allFiles, runFiles };
 
 if (require.main === module)
 	main().then(

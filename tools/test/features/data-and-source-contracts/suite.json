@@ -1355,6 +1355,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-social-preview.cjs"],
 			"repro": "npm run test:social-preview"
+		},
+		{
+			"id": "key-use",
+			"ordinal": 972,
+			"name": "key use: a capital presses Shift too, a dead key is a press, and a character the layout lacks is reported",
+			"cmd": "node",
+			"args": ["tools/test/test-key-use.cjs"],
+			"repro": "npm run test:key-use"
 		}
 	]
 }

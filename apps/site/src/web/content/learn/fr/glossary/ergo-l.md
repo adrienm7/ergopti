@@ -2,7 +2,7 @@
 type: term
 slug: ergo-l
 locale: fr
-translates: '561f48a39c67'
+translates: 'd99256b77398'
 title: Ergo-L
 term: Ergo-L
 aliases: [Ergo‑L, ErgoL, disposition Ergo-L, clavier Ergo-L]

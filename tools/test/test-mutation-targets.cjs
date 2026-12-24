@@ -2204,6 +2204,9 @@ suite('14/ Update Channel Registry', () => {
 				'major_to_oldest_supported',
 				'major_to_last_stable',
 				'major_to_dev_of_former_series',
+				'dev_of_former_series_to_major_dev',
+				'major_dev_to_its_stable',
+				'major_dev_never_to_former_hotfix',
 				'former_stable_never_to_major',
 				'same_channel_newer',
 				'same_channel_equal',
@@ -2228,6 +2231,8 @@ suite('14/ Update Channel Registry', () => {
 			vectors.pick.map((vector) => vector.id),
 			[
 				'dev_major_stable_over_former_series',
+				'dev_major_dev_over_former_series',
+				'dev_major_dev_over_a_later_hotfix',
 				'main_highest_semver',
 				'dev_counter_not_text',
 				'dev_release_core_after_legacy',

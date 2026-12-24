@@ -2,7 +2,7 @@
 type: term
 slug: azerty
 locale: fr
-translates: 'c1974f09f8cb'
+translates: '1d8ba0b83f07'
 title: AZERTY
 term: AZERTY
 aliases: [clavier AZERTY, disposition AZERTY, clavier français]
@@ -31,3 +31,5 @@ l’ancien AZERTY français.
 
 La norme française de 2019 a ajouté une version modernisée,
 l’[AZERTY AFNOR](term:afnor-azerty), et décrit aussi le [bépo](term:bepo).
+
+L’article [sur l’origine de l’AZERTY et du QWERTY](article:why-is-the-keyboard-qwerty) raconte d’où vient son modèle.

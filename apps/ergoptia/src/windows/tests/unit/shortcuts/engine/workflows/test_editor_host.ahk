@@ -37,6 +37,7 @@ _TWFE_Host(Files, Picks := 0, Reads := 0) {
 		"push", (Name, Json) => World.Pushed.Push(Map("name", Name, "json", Json)),
 		"strings", () => Map("workflows.editor.save", "Save"),
 		"actions", () => [Map("id", "select_all", "label", "Select all")],
+		"pick_parameter", (Action, Value, Done) => Done.Call(Action . " after " . Value),
 		"menu_items", () => [Map("value", "debug_menu/open_logs", "label", "Debug › Open logs", "type", "command")],
 		"catalogue_json", () => '{"schema_version":1}', "vocabulary_json", () => '{"keys":[]}',
 		"pick_save_file", (Name) => (Picks is Map) ? Picks.Get("save", "") : "",
@@ -80,6 +81,7 @@ _TWFE_ReadySendsTheFirstData() {
 	AssertTrue(Data["approved"]["wf_1"] == JSON_FALSE, "an unapproved import shows as such, as a JSON boolean")
 	AssertEqual("Save", Data["strings"]["workflows.editor.save"], "the page gets its strings")
 	AssertEqual("select_all", Data["actions"][1]["id"], "the page gets the actions a step can run")
+	AssertEqual("windows", Data["executable_syntax"], "a program path is a Windows one")
 	AssertEqual("debug_menu/open_logs", Data["menu_items"][1]["value"], "and the tray rows a menu command step can run")
 	AssertEqual(600000, Data["timings"]["wait_max_ms"], "the page gets the wait bound of the registry")
 	AssertEqual(1, Data["catalogue"]["schema_version"], "the catalogue is the shared file, verbatim")
@@ -125,7 +127,7 @@ _TWFE_ApprovalIsTheDigest() {
 	Saved := _TWFE_Last(T.World, "onSaved")
 	AssertTrue(Saved["approved"]["wf_1"] == JSON_TRUE, "the approved workflow shows as approved")
 	Workflow := T.Owner.Store.Find("wf_1")
-	AssertEqual(WorkflowShellDigest(Workflow), T.Owner.Store.Approval("wf_1"), "the approval is the shell digest")
+	AssertEqual(WorkflowShellDigest(Workflow, WorkflowCatalogue()), T.Owner.Store.Approval("wf_1"), "the approval is the shell digest")
 	AssertFalse(InStr(T.World.Files["C:\cfg\workflows.json"], "approv"), "workflows.json carries no approval")
 }
 Test("workflows editor: an approval is the shell digest, kept apart (workflow-editor-host)", _TWFE_ApprovalIsTheDigest)
@@ -183,3 +185,22 @@ _TWFE_CreationBinds() {
 }
 Test("workflows: a workflow created after « New workflow… » is bound once (workflow-create-and-bind)",
 	_TWFE_CreationBinds)
+
+_TWFE_ValueOfAStep() {
+	T := _TWFE_Host(Map())
+	T.Host.OnMessage(_TWFE_Message('{"action":"pick_parameter","target":"open_url","value":"old"}'))
+	Picked := _TWFE_Last(T.World, "onParameterPicked")
+	AssertEqual("open_url", Picked["target"])
+	AssertEqual("open_url after old", Picked["value"])
+	Count := T.World.Pushed.Length
+	T.Host.OnMessage(_TWFE_Message('{"action":"pick_parameter","target":"select_all","value":""}'))
+	T.Host.OnMessage(_TWFE_Message('{"action":"pick_parameter","target":"open_url"}'))
+	AssertEqual(Count, T.World.Pushed.Length, "an action without a value asks nothing")
+	Kinds := Map()
+	for Choice in _WorkflowEditorActions()
+		Kinds[Choice["id"]] := Choice.Get("parameter", "")
+	AssertEqual("", Kinds["select_all"])
+	AssertEqual("command", Kinds["run_command"], "an action with a value is offered with its kind")
+	AssertFalse(Kinds.Has("run_apple_shortcut"), "an action of another system is not offered")
+}
+Test("workflows editor: the host asks for the value of a step's action (workflow-parameters)", _TWFE_ValueOfAStep)

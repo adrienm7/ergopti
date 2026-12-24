@@ -10,6 +10,7 @@ demo: layout-compare
 summary: Workman is an English keyboard layout published by OJ Bucao in 2010. It tries to keep frequent keys within the natural range of motion of each finger and to limit sideways finger movement.
 description: What the Workman layout is, why its author designed it after trying Colemak, and the trade-offs he lists.
 related_terms: [colemak, dvorak, qwerty, lateral-stretch-bigram, finger-load]
+related: ['layout:workman']
 sources:
   - title: The Workman Keyboard Layout Philosophy
     url: https://workmanlayout.org/
@@ -19,13 +20,13 @@ last_reviewed: 2026-12-22
 ---
 
 OJ Bucao, a programmer, published Workman on 6 September 2010, Labor Day in
-the United States, and named it in honour of people who type for a living. He
+the United States, and named it in honor of people who type for a living. He
 writes that he suffered from wrist pain, tried [Dvorak](term:dvorak) and
 [Colemak](term:colemak), and found that Colemak made his index fingers move
-sideways to the centre columns too often.
+sideways to the center columns too often.
 
 Workman's answer is to weight keys by how easy they are to reach, not only by
-row. Frequent letters avoid the centre columns. The author lists reduced
+row. Frequent letters avoid the center columns. The author lists reduced
 sideways movement, low finger travel, a lighter right pinky and a better
 balance between hands among its strengths.
 

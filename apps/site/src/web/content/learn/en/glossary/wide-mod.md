@@ -21,7 +21,7 @@ last_reviewed: 2026-12-22
 Standard keyboards are narrow. Both hands meet near the middle, which can
 make you hunch a little. The wide mod widens the gap by one key: the right
 hand's home position moves one place to the right. A few bracket and symbol
-keys move to the centre of the keyboard to make room.
+keys move to the center of the keyboard to make room.
 
 The people who documented it list several benefits. Your posture may feel
 more open. Keys on the far right, like Backspace and Enter, become easier to

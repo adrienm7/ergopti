@@ -2,7 +2,7 @@
 type: article
 slug: what-is-a-hotstring
 locale: en
-title: What is a hotstring?
+title: What is a hotstring, and what does a text expander do?
 summary: A hotstring is a short abbreviation that a program replaces with longer text as you type. Type "brb" and a space, and "be right back" appears. Hotstrings save keystrokes, fix typos and insert snippets, but the program that runs them reads everything you type.
 description: 'Hotstrings and text expansion explained: abbreviations, trigger characters, case, autocorrection, snippets, OS text replacement, tools and privacy.'
 sources:
@@ -64,6 +64,9 @@ related:
   - article:what-are-keyboard-layers
   - article:how-to-type-french-on-a-keyboard
 keywords:
+  - what is a text expander
+  - text replacement windows
+  - text replacement mac
   - what is a hotstring
   - hotstring meaning
   - text expansion
@@ -172,7 +175,7 @@ Espanso's documentation lists variable types such as `date`, `shell`,
 `script`, `echo` and `form`. TextExpander describes snippets with
 "fill-in-the-blank fields". Placeholders turn a fixed text into a template.
 
-## Do Windows and macOS have hotstrings built in?
+## Do Windows and macOS have text replacement built in?
 
 **macOS** has a built-in feature called Text Replacements. Apple's guide
 places it in System Settings, under Keyboard, then Text Replacements: you type
@@ -193,7 +196,7 @@ such as espanso.
 Built-in replacement is simple and safe, but it only expands fixed text, only
 in the apps that support it, and offers few options for triggers and case.
 
-## Which tools offer hotstrings?
+## Which text expanders work on Windows, Mac and Linux?
 
 - [AutoHotkey](term:autohotkey) (Windows, free, open source) is a scripting
   language where a hotstring is one line, such as `::brb::be right back`. Its
@@ -235,7 +238,7 @@ one, ask:
 
 A text expander only knows what it has seen you type, so it can lose track.
 
-- **You clicked or moved the cursor.** AutoHotkey resets its recogniser on a
+- **You clicked or moved the cursor.** AutoHotkey resets its recognizer on a
   mouse click, and when the active window changes. TextExpander says that a
   click or the arrow keys stop an abbreviation from expanding.
 - **Secure Input is stuck (macOS).** Espanso's documentation says this mode can

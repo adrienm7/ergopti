@@ -45,6 +45,17 @@ async function exerciseLargeText(browser, origin) {
 		document.documentElement.dataset.a11yText = '200';
 		window.dispatchEvent(new Event('resize'));
 	});
+	// An open explanation follows its page: it once stayed past the right edge.
+	await page.locator('#la-table thead .la-info').first().click();
+	await page.setViewportSize({ width: 390, height: 900 });
+	await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => setTimeout(done))));
+	const popover = await page.evaluate(() => {
+		const box = document.querySelector('#la-popover').getBoundingClientRect();
+		return { left: box.left, over: box.right - document.documentElement.clientWidth };
+	});
+	assert.ok(popover.left >= 0 && popover.over <= 0, `popover: ${JSON.stringify(popover)}`);
+	await page.keyboard.press('Escape');
+	await page.setViewportSize({ width: 768, height: 900 });
 	await openView(page, 'overview');
 	const large = await page.evaluate(() => ({
 		page: document.documentElement.scrollWidth - document.documentElement.clientWidth,

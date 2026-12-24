@@ -353,3 +353,38 @@ _CRC_ProductionCodeIdentity() {
 }
 Test("registry cache: the production parser identity reads every owner it fences (registry-cache-code-identity)",
 	_CRC_ProductionCodeIdentity)
+
+; registry-cache-executable-identity-2026-12-24: the compiled driver hashed its own
+; 28 MB at every launch to know which parser it holds.
+_CRC_ExecutableIdentity() {
+	global BUNDLE_VERSION, BUNDLE_COMMIT
+	Saved := [BUNDLE_VERSION, BUNDLE_COMMIT]
+	Path := A_Temp . "\registry_identity_" . A_ScriptHwnd . "_" . A_TickCount . ".bin"
+	Hour := DateAdd(A_Now, -1, "Hours")
+	Rebuild(Text, Written) {
+		if FileExist(Path)
+			FileDelete(Path)
+		FileAppend(Text, Path, "UTF-8-RAW")
+		FileSetTime(Written, Path)
+		return _ConfigRegistryExecutableIdentity(Path)
+	}
+	try {
+		BUNDLE_VERSION := "1.0.0", BUNDLE_COMMIT := "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		Built := Rebuild("build", Hour)
+		AssertTrue(RegExMatch(Built, "^[0-9a-f]{64}$") > 0)
+		AssertEqual(Built, _ConfigRegistryExecutableIdentity(Path), "one executable keeps its identity")
+		AssertEqual(Built, Rebuild("BUILD", Hour), "known by its build, without its bytes")
+		AssertTrue(Built != Rebuild("build", DateAdd(Hour, 1, "Seconds")), "a later local build of the commit is another")
+		AssertTrue(Built != Rebuild("builds", Hour), "so is one of another size")
+		BUNDLE_COMMIT := "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+		AssertTrue(Built != Rebuild("build", Hour), "and another commit")
+		BUNDLE_COMMIT := "__" . "BUNDLE_COMMIT__"
+		AssertTrue(Rebuild("build", Hour) != Rebuild("BUILD", Hour), "an unstamped build is known by its bytes")
+	} finally {
+		BUNDLE_VERSION := Saved[1], BUNDLE_COMMIT := Saved[2]
+		if FileExist(Path)
+			FileDelete(Path)
+	}
+}
+Test("registry cache: a stamped executable is known without reading it (registry-cache-executable-identity)",
+	_CRC_ExecutableIdentity)

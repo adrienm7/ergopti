@@ -111,7 +111,7 @@
 	<p>
 		Attention toutefois, car ces fréquences vont varier selon le texte analysé et la langue de
 		celui-ci. Vous trouverez plus de détails sur la page <a
-			href={resolve('/ergopti/benchmarks')}
+			href={resolve('/fr/compare')}
 			class="link">Benchmarks</a
 		>.
 	</p>

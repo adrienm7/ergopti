@@ -51,6 +51,19 @@ This file lists features and fixes. The checks only real hardware can answer are
 - [ ] **One layout name of `/fr/compare`** comes from the analyzer's library in English: « QWERTY French (US with dead
       keys) ».
 
+## Requests of 2026-12-24 (comparison pages)
+
+- [ ] **Shortcuts of another layout in one choice.** An emulated layout can already keep the Ctrl, Alt and Win or Cmd
+      shortcuts of AZERTY or QWERTY: the layout editor fills those levels from another layout, and Base, Shift, AltGr and
+      Shift+AltGr stay (`shortcuts` of the composition, `packages/layout/editor/docs/layout-composer.md`). It takes a
+      composed layout. Offer it directly in the « Layouts and emulation » menu, on the three systems: « Shortcuts of: this
+      layout / AZERTY / QWERTY », which changes no typing layer. Then say so on `/compare/optimot-vs-ergopti`.
+- [ ] **What the « Ergopti or Bépo » page must say:** Bépo's strength is to be a French standard (NF Z71-300, April 2019)
+      and to come with Windows 11. Neither Ergopti nor Optimot has either, and they probably never will: the process is
+      long. The improved AZERTY is in the same standard. Sources: `packages/layout/layouts/competitors.json`.
+- [ ] **Propose Ergopti to xkeyboard-config**, so that Linux includes it, as it does Bépo and Ergo-L. The MIT license
+      allows it.
+
 ## Handover 2026-12-08 (Windows session, read first; checked 2026-12-09 09:40 Paris)
 
 State: v1.1.3 is the latest release (published 2026-12-09 02:07 Paris). Branch `a11y/tool-limits-plain-language` holds
@@ -268,66 +281,16 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
 
 ## Carried over from the 1.0.9 requests
 
-- [ ] **Slowness, Windows boot.** The passes of 17 to 22 November cut the configuration, AI catalogue, JSON,
-      InputHook table and logger redaction stages (`tools/dev/bench-ahk-startup.cjs`; each pass's figures are in
-      `git log -p -- TODO.md`). The tray menu is built before readiness by decision (« Windows boot: keyboard before
-      tray » in `docs/memory/maintainer-decisions.md`). 2026-12-12: AutoHotkey re-manifests every hotkey after each
-      enabled `Hotkey()` call, so the layout stage's ~1,500 dynamic variants cost the square of their number; the
-      stage now creates them suspended and lifts the suspension once (`BootHotkeyWindowOpen`). Live reloads on the
-      maintainer's PC (loaded, interleaved): `layout_and_remaps` 1,578-1,719 ms → 657-735 ms, the 517 emulation
-      variants 200-314 ms → 51-56 ms, boot 7.8-8.0 s → 5.9-6.7 s. The isolated bench and the startup smoke boot
-      quarantined (suspended), so they never saw this cost: read layout figures from a live reload. The ★ broker now
-      starts inside the window too (`StarSlotPaused` does not read the window's own suspension as a pause): its 36
-      activations 31-78 ms → 9-43 ms, the whole `StarSlotStart` 95-110 → 68-90 ms quiet and 221-270 → 173-220 ms
-      loaded; the rest is its source probe and the registrar's per-variant bookkeeping and DEBUG lines. Measured and
-      left, largest first: the script parse, 1.3-1.9 s quiet and 3.3-4.3 s loaded to the auto-execute, linear in
-      code volume (about 0.18 ms per KB; dead code is about 46 KB). Of the 12.2 MB of production `.ahk`,
-      `modules/` holds 2.3 MB, `ai/` 2.0 MB, `core/` 1.8 MB, `hotstrings/` 1.4 MB: 2026-12-13: measured by
-      `tools/dev/bench-ahk-parse.cjs` (`/validate` without one include group, interleaved), the AI runtime (83 files,
-      1.8 MB, now behind `ai/graph.ahk`) costs 300 ms quiet, a fifth of the parse; `modules/`, `ui/`, `hotstrings/` and
-      `vendor/` 220-280 ms each. Design in `apps/ergoptia/docs/design/windows-ai-parse-split.md`: a worker process is rejected for the
-      keyboard path (synchronous Tab criterion and bridge calls); the chosen cut is an include variant without the AI
-      runtime when the AI is off (`#Include *i` of a generated folder; environment variables do not expand in
-      `#Include`). The catalogue now loads before the graph (`ai/catalogue.ahk`); the graph alone is 1.15 MB of code
-      and 277 ms of the parse (paired median, 12 rounds). Its boundary is frozen by
-      `test-ahk-ai-runtime-boundary.cjs`. The maintainer decided on 2026-12-13
-      (off variant, reload on enabling, greyed submenus from a snapshot; the second compiled exe was dropped on 2026-12-14, so the release keeps one exe with the full graph). Steps 3-5 landed on
-      2026-12-13 for source runs (`ai/graph_off.ahk` answers all 66 references, `ai/off_variant.ahk` writes the IA menu
-      snapshot and selects the variant; the smoke's `ai-and-agent-off` fixture boots both graphs and compares their menus).
-      Step 6 (the compiled AI-off exe) was built on 2026-12-13 and removed on 2026-12-14; step 7, the live reload timing on a source run and the field run, is `ai_off_variant_reload` in TODO-tests-windows.md. Hotstring registration, 0.7-1.5 s (HSE, no AutoHotkey
-      hotkeys): generated loaders, so no TOML parse, and the cost is spread over `HSE_Register` (« Trimming per-row
-      work in the Windows hotstring registrars » and « Typed disk caches for decoded boot data » in
-      `docs/memory/rejected_proposals.md`); the French circumflex section alone takes about 240 ms. The emoji and
-      symbol sections (1,573 rows) register after ready at their boot rank (`HSE_DeferRegistration`), and since
-      2026-12-12 the autocorrection too (maintainer decision: about a second without it after each load; table
-      equality pinned by `(autocorrection-deferred)`). Live reloads on the maintainer's PC: the `hotstrings` stage
-      750-1,484 ms → 359-625 ms, the autocorrection complete 1.0-1.2 s after ready, the longest slice 16.8-19.1 ms
-      (it was 40-50 ms: the clock was read every 32 rows and each spec registered after ready refreshed the input
-      watcher's projection; the 26 elision guards were one 130-spec item). Emoji and autocorrection together cost
-      670-724 ms of slice work, against 1,775-2,493 ms for the emoji alone before. One reload of that series ended
-      with an AutoHotkey 2.0.26 access violation (0xc0000005, offset 0xdbbd) while registering the Shift layer,
-      before the hotstring stage: not reproduced on 6 further reloads (`reload_access_violation` in TODO-tests-windows.md). The reload handover, 300-500 ms from the old instance's last log line to the
-      successor's first: the old OnExit 79-148 ms (keystats final ingest about 23 ms, the 14 mouse hotkeys turned
-      off one by one in `HookDispatcher.Stop` about 15 ms, the WebView warm-up controller close about 18 ms, the
-      exit counters about 18 ms); then AutoHotkey itself: the old process releases every global and static object
-      before it destroys its window, and the successor polls that window every 20 ms then sleeps a fixed 100 ms
-      before its auto-execute (230-377 ms from the old last line to the successor's auto-execute; the hotkey count
-      does not change the old exit, measured). The two
-      `.keylayout` parses, about 130 ms; each additional personal hotstring file, a full `TOML_ParseDocument` at
-      discovery (60-120 ms for 37 KB) and about 140 ms of registration; the boot full save just after the ready
-      line (`_SaveFullConfigDeferred`); the AI catalogue (deferring it means a lazy accessor for its 184 readers).
-      The PC timings and the macOS field points `rerun_2026_11_02` and `main_thread_holds` are in the TODO-tests
-      files. Also left from the 2026-12-04 handover: the config-transition journal check (needs the guarded file
-      access owner's review); the metrics-stage wait; the reload gap (the successor boots paused and takes over at
-      ready; two-writer and hook-order risks noted).
-      2026-12-16, maintainer's configuration in the startup-smoke profile (loaded PC, 1 warm-up + 3 boots): process
-      start to auto-execute 4.3-5.9 s (the parse), then pre-logger 1.0 s without the smoke's 650 ms pump (the
-      configuration chain about 780 ms of CPU: schema source 156, migration 141, snapshot 109, the tray icon reveal 110
-      and the menu manifest's first decode 140), then the stages 2.4 s (layout 840, hotstrings 700-1,400, tray 250-330, configuration 230,
-      metrics 110-220). Fixed: the layer vocabulary was parsed twice at every boot with a layers.toml (18 ms). The
-      maintainer's boot also re-parses three texts no smoke fixture produces, so `BOOT_WORK_OWNERS` never judged them:
-      `_HotstringsOverrideReadDocument<_ParseOverrides`, `_TapHold_ParseFileInto<LoadTapHoldToml`,
-      `TOML_ParseDocumentShared<ConfigTomlSourceDocument` (small files, a few ms each); next, a fixture with those files.
+- **Windows boot, what is left (2026-12-24, hosted Windows).** Every hotstring family, the metrics and three personal
+  files on, a source run is ready 1.4 s after its start and a compiled reload answers its first key in 0.7 to 1.3 s
+  (`bench-ahk-startup --profile`, `bench-ahk-reload --compiled`). Reading the script is the largest step, 0.45 to 0.6 s
+  compiled and 1.3 to 1.9 s from the sources on the maintainer's PC: it follows the volume of code, and the exe keeps
+  the whole AI runtime by decision (2026-12-14, about 90 ms). Before the first key, no other step is above 100 ms: the
+  layout's hotkeys 80 to 95 ms, checking the bundled programs 30 to 50 ms, the schema registry 26 to 37 ms, the menu
+  manifest decoded for the category gates 25 ms, the locale 18 to 24 ms, asked by the gestures while they load. The
+  hotstrings (100 ms, 260 ms with the personal files) register once the layout answers. What hides all of it is
+  `script.prepared_reload` (« What is left of the keys around a reload »): 0.17 to 0.25 s. To time on the maintainer's
+  PC: these stages, with his files.
 
 ## Remaining code work
 
@@ -378,16 +341,19 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
 ### Windows
 
 - **What is left of the keys around a reload (2026-12-23, hosted Windows).** The first key of a prepared reload is
-  served within 0.3 s (66 compiled reloads, no press that gave two characters). The first ordinary reload after a cold
-  start takes 1.7 to 2.9 s, against 3.6 to 9.3 s while the suspend watchdog still paused a driver that was ending. A
-  press can still give two characters about 2 s after a boot (2 of 91 compiled reloads): the main thread is held longer
-  than the 300 ms Windows allows. One cause has a name: `KL.NetWifi`, the Wi-Fi read of the metrics, held it 0.33 and
-  1.42 s (`_NI_QueryWlan`, a blocking call repeated every 15 s): it needs a thread of its own. Another stall, right
-  after « Hotstring collisions », has none yet. An error window opened for a stall holds the thread again. Not
-  explained: two earlier prepared reloads whose previous driver took 2.0 and 4.4 s to release its keys. The same key
-  pressed again within 15 ms while the thread is busy can be dropped once: AutoHotkey runs one thread per hotkey. A
-  press at the very instant of a Quit is lost: only a reload waits for it.
-  Before `script.prepared_reload` can be on by default: the maintainer's own PC, with his log.
+  served within 0.2 to 0.3 s, 0.63 s at worst (143 compiled reloads, one press that gave two characters). The first
+  ordinary reload takes 1.2 to 2.9 s, against 3.6 to 9.3 s while the suspend watchdog still paused a driver that was
+  ending. A press still gives two characters when the main thread is held longer than the 300 ms Windows allows: 4 of
+  203 compiled reloads. Since the Wi-Fi read of the metrics has its own thread, no stall names it (3 machines, 153
+  reloads, 2 presses doubled). The stalls left name nothing and use no processor: a blocking call or a pause of the
+  hosted machine, which only a real PC can tell apart. Not explained: two earlier prepared reloads whose previous driver
+  took 2.0 and 4.4 s to release its keys. The same key pressed again within 15 ms while the thread is busy can be
+  dropped once: AutoHotkey runs one thread per hotkey. A press at the very instant of a Quit is lost: only a reload
+  waits for it. At a typing pace a reload loses none (0 in 1600, 2026-12-24, half of them with keys that took 100 ms;
+  224 in 1450 before), prepared or not. Not explained: the bench once in a while finds one reload more than it asked (3
+  runs of 50 in about 100, and one prepared reload under Wine); its error now names that reload. Linux may open its
+  error window while its daemon stops, as Windows did: not measured. Before `script.prepared_reload` can be on by
+  default: the maintainer's own PC, with his log.
 - **Keyboard hook stalls on a PC out of memory (maintainer's field report, 2026-12-17, dev 04cdc7ca9).** The errors log
   of the day holds 203 « Keyboard hook stall » lines (9 errors, up to 8.8 s), 175 naming no segment, mostly « it waited
   rather than computed: paging » with 92-98 % of memory in use. Fixed: the one named culprit, « UIA.SelectionPoll
@@ -398,24 +364,14 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
   the 1.1 GB reader image each time (copy of the store: 1234 → 734 MB peak working set, 160 → 95 s). The stall line now
   names the network, sensor and ingest timers, says when the slowest segment covers less than half of the hold, and
   counts the window events dispatched over the gap. Left: (a) stalls came 15 s apart (71 of 179 gaps, 7 expected by
-  chance), the Wi-Fi poll's cadence: once the next report names `KL.NetWifi` as the culprit (`stall_memory_pressure`
-  in TODO-tests-windows.md), move that poll off the hook's thread (`WlanOpenHandle` is an RPC there); (b) the warm-up worker still maps the whole reader image (734 MB of
+  chance), the Wi-Fi poll's cadence: that poll has its own
+  thread since 2026-12-23 (`stall_memory_pressure` in TODO-tests-windows.md tells whether they stop); (b) the warm-up worker still maps the whole reader image (734 MB of
   working set, 1.7 GB of commit on a 1.13 GB image): the historical half of the projection could read the read-only
   image through its bounded page cache (199 MB when no new ledger byte exists) whenever the refresh touched today only.
+  Simpler and without its risk: give the worker a low memory priority, so Windows takes its pages before the driver's.
+  Either needs a PC short of memory to be measured.
   The exported diagnostics report of that day still opened with the former product name: the heading now comes from
   the products manifest on the three OS.
-- **Tray submenu builds of 474 to 668 ms (maintainer's logs, 2026-12-14).** Every slow `Menu.deferred_build` of the
-  day was a `navigation` build at the first open of a submenu after a rebuild. Done 2026-12-15 on the maintainer's
-  configuration (startup-smoke profile): `keyboard_slots` 186 → 8 ms and the `personal_shortcuts` frame 215 → about
-  90 ms. 2026-12-16, same profile, deferred builds probed after the boot settled: `shortcuts_menu` 352 ms → 83-113 ms
-  (median 86): the personal frame counts as foreign only its provider and a replaced Fill (232 → 30 ms; its own
-  pinned calls had re-run the deep checks eight times), and the key-combination group is a deferred child built at its
-  own open (66-75 ms there). macOS and Linux have no frame guard; Linux fills a submenu at activation. Left, toward no
-  build over about 50 ms: `hotstrings_menu` 384 ms, `layout_menu` 187 ms, `tap_holds_menu` 126 ms (one probe, during
-  the deferred hotstring registration); make `MenuRenderer_Build` resumable per manifest row and prewarm the deferred
-  submenus in the background after each rebuild, stopping between rows while input is pending (GetQueueStatus). A
-  yield inside WM_INITMENUPOPUP itself stays excluded: it would pump the menu loop's own key messages from a nested
-  loop.
 - **Ergopti+ ★ key (maintainer, 2026-12-09).** Fixed: the emulated Ergopti+ typed Ergopti's j on its ★ key since
   the ★ remap was removed on 2026-11-22; its base level now comes from `ergopti_plus.keylayout` too (★ on KeyC, j on
   the ¨ key, ¨ on AltGr+Shift).
@@ -558,11 +514,10 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
       probe `_shared/build_stamp.txt` in what they download: the 2.0.0 packages keep that one file at its old place, and
       an update from each published version is proven on the real packages. It then ends the one exception to the
       `src/common` of the module template.
-- [ ] **Site package imports, once the app batch empties the root** (maintainer, 2026-12-19; site batch 0ae6cb8e).
-      `apps/site/package.json` opens a package scope over the site, so it declares `#lib/*` (also kept in the root
-      `package.json`, which the mover rewrites and the rename drill needs when it moves the site out of `apps/site`)
-      and `#manifest/*` with a `../../manifest/*` target that Vite accepts but Node's spec refuses. Settle both: one
-      declaration of `#lib/*`, and a manifest import that stays inside the package.
+- [ ] **Site package imports that stay inside a package** (maintainer, 2026-12-19). `#lib/*` is declared once, by
+      `apps/site/package.json`, since 2026-12-24. Left: its `#manifest/*`, `#site-seo/*` and `#layouts-registry/*` target
+      `../../…`, which Vite accepts and Node refuses. Node accepts a package name there, so `manifest/`,
+      `tools/site-seo/` and the layout catalogue each need to be reachable as a workspace package; no import changes.
 - [ ] **Runtime module roots through the module mount** (maintainer, 2026-12-19; restructure plan section 9.8). The
       `hotstrings`, `ai`, `updater`, `i18n` and `lab.ui` anchors are clear of tool literals but stay out of `movable`:
       the drivers reach them as `_shared/<name>` through Lua module names, AHK includes and page URL hops. Once the
@@ -601,15 +556,7 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
        touch code.
   - [ ] 9. `docs/howto/` short recipes: add a language, add a layout, publish a package, debug a Windows keyboard
        stall.
-- [ ] **Expand the OS actions catalogue** (maintainer, 2026-12-17; restructure plan section 9.6). Move today's actions
-      data (`_shared/shortcuts/data/actions/`) to `packages/features/actions` (`@ergopti/actions`): catalogue in the
-      nested `catalog/` package, `src/common/` for the shared action ids and schema, `src/windows/`, `src/macos/`,
-      `src/linux/` for the implementations. Then add as many native actions per OS as possible (brightness, volume,
-      media, scrolling, window management, …): every action of the macOS Shortcuts app and the equivalent Windows and
-      Linux sources. Make it ultra rich beyond OS actions: send a key, a key combination or shortcut, a text, run a
-      workflow, emit a gesture, open an app, URL or file, run a script or command, chain actions. One action model
-      (`src/common/` schema and ids) used by every binding: shortcuts, tap-holds, gestures, the magic key, hotstrings
-      and menus.
+
 - [ ] **Universal module template** (maintainer, 2026-12-18; restructure plan section 9.9). Every package and app uses
       `catalog/{common,languages/<lang>,platforms/<os>}/` and `defaults.toml`, `schema/`, `locales/`,
       `src/{common,windows,macos,linux,web}/` (pure `common`, per-OS `locales/` allowed), `tests/`, `module.json`,
@@ -702,22 +649,14 @@ Each names the default kept meanwhile; an answer moves into the item or into
 - [ ] **Where a tray setting shows its help (2026-12-16).** Each of the 17 tray settings that needed a help text
       says its effect in its own label in the 21 locales (`docs/audits/accessibility/tray-settings-help-review.json`,
       `npm run test:menu-settings-help-review`). Review that choice. Meanwhile: the labels carry the help.
-- [ ] **Menu commands and workflow steps still unbound (2026-12-20).** The `menu_command` action and workflow step
-      name a tray row by its manifest reference (`<menu_key>/<row>`, « Several actions on one binding are a
-      workflow » in the decisions). Not bindable yet: rows drawn by `list` providers (each hotstring feature check,
-      the LLM model rows…), `letter_picker` and `native_content` rows, and template rows drawn once per entry (listed
-      in `_shared/tests/corpus/menu/menu_item_ref_untagged.json`, refused with « per_entry »). Parameterised actions
-      with no workflow step (`run_action` takes parameterless ids only): `run_program`, `run_workflow`,
-      `run_apple_shortcut`, `search_web`, `wrap_selection`, `llm_prompt_prediction`, `llm_screen_region`,
-      `llm_screen_full`, `llm_screen_error`, `llm_live_prompt_toggle`, `llm_translate_context`,
-      `llm_translate_selection`. Decide whether these become steps (a `run_action` parameter, or one step each).
-      Meanwhile: they stay unbindable.
 - [ ] **108. Per-keyboard bindings** (decided on 2026-12-23, for 2.0.0; branch `v2-per-device`). Any key of a chosen
       keyboard runs any action, on Linux and macOS; Windows cannot (`docs/memory/maintainer-decisions.md`). Done: the
-      file's shape for every key, and the Tap-Hold keys on Linux, set in `tap_hold.toml`. Left, each landing complete:
-      the same keys on macOS (`device_if` rules; measure about a hundred more rules), every other key and the chords, then
-      the editor and its menu rows. Checks on real machines: two keyboards on Linux and on a Mac, and
-      `keyboard_device_windows_probe.ps1 -Physical` on a PC with two keyboards.
+      file's shape, every key and the chords on Linux and macOS, the ones known only by their HID usage included, their
+      editor (Tap-Holds menu) and, on macOS, the shared actions Karabiner has no keys for. Left, checks on real machines:
+      play/pause and a screenshot from a pad on a Mac (they go through F17, `relayed_actions.lua`); a key with no name,
+      by its number, on a Mac and by pressing it on Linux; the media keys of a USB keyboard on Linux; two keyboards on
+      Linux; two on a Mac, one of them the built-in one, with the typing delay measured while every tap-hold key is set
+      apart (71 rules more per keyboard); and `keyboard_device_windows_probe.ps1 -Physical` on a PC with two keyboards.
 - [ ] **Windows audit item 36, the updater's first trusted PowerShell host** ([2026-10-28 audit](docs/audits/windows-2026-10-28/README.md)).
       The inactive « original23 » collector (`tools/ci/run-windows-updater-original-diagnostic-cohort.cjs`) needs a
       first trusted PowerShell host, which a PowerShell script cannot acquire for itself before it runs: a native

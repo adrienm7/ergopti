@@ -719,7 +719,7 @@ check('dev: a line inside prose or any other value is not a silent request', () 
 	git(wrong, 'tag', 'v1.0.10-dev.170', commit(wrong, 'chore: last dev'));
 	refuses(
 		plan(wrong, commit(wrong, 'fix: one\n\nDev-Prerelease: true'), 'refs/heads/dev'),
-		/::error::Dev-Prerelease 'true' is not 'yes'/
+		/::error::Dev-Prerelease 'true' is neither 'yes' nor MAJOR\.MINOR\.PATCH/
 	);
 });
 
@@ -793,6 +793,18 @@ check('dev: a minor stable release restarts the counter on the core after it', (
 		plan(minor, commit(minor, 'fix: second request' + REQUEST), 'refs/heads/dev'),
 		'v1.2.1-dev.2'
 	);
+});
+
+require('./fixtures/dev-version-requests.cjs')({
+	check,
+	repository,
+	commit,
+	git,
+	plan,
+	releases,
+	refuses,
+	mainBump,
+	REQUEST
 });
 
 const main = repository('main', 'main');
@@ -1027,7 +1039,7 @@ check('dev: a Release-As, even a malformed one, is ignored with a notice', () =>
 	assert.equal(result.outputs.prerelease, 'true');
 	assert.match(
 		result.stdout,
-		/::notice::Release-As '1\.2\.4' in commit [0-9a-f]{12} applies to main only: dev keeps v0\.0\.0-dev\.1\./
+		/::notice::Release-As '1\.2\.4' in commit [0-9a-f]{12} applies to main only: dev names its version with Dev-Prerelease\./
 	);
 	git(work, 'tag', 'v0.0.0-dev.1', 'HEAD');
 	const malformed = plan(

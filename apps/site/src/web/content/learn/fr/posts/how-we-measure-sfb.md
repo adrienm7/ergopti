@@ -2,7 +2,7 @@
 type: post
 slug: how-we-measure-sfb
 locale: fr
-translates: '775539466045'
+translates: 'd59162986d6c'
 title: Comment l’analyseur d’Ergopti compte les SFB et les SFS
 summary: L’analyseur d’Ergopti compte les lettres, paires et triplets d’un texte une fois, puis les reporte sur les touches de chaque disposition. Deux touches différentes de suite sous un doigt forment un SFB. Les touches mortes comptent, pas les modificateurs maintenus. D’autres règles donnent d’autres chiffres.
 description: Comment notre analyseur compte les bigrammes et skipgrammes de même doigt, touches mortes comprises, et pourquoi d’autres outils trouvent autre chose.
@@ -20,7 +20,7 @@ pressées d’affilée par le même doigt. En QWERTY, taper `ed` sollicite deux 
 majeur gauche : une fois sur la rangée du haut, une fois sur la rangée de repos. Le
 doigt doit se déplacer entre les deux appuis, et rien d’autre ne peut se faire en
 parallèle. C’est pourquoi presque tous les
-[analyseurs de disposition](term:layout-analyser) donnent un pourcentage de SFB.
+[analyseurs de disposition](term:layout-analyzer) donnent un pourcentage de SFB.
 
 L’idée est simple, mais le comptage ne l’est pas. Ce billet explique étape par étape
 comment l’analyseur d’[Ergopti Lab](page:lab) compte les SFB et les

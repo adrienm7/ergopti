@@ -15,6 +15,7 @@ local Logger = require("core.logger.engine.shim")
 local TextPrompt = require("core.ui.ui.text_prompt")
 local PrivacyPolicy = require("ai.engine.policy.trigger_policy")
 local LlmBackendRows = require("ai.ui.menu.backend_rows")
+local RowEntries = require("menu.engine.rows.row_entries")
 local COMMAND = require("settings.engine.keys").COMMAND
 local KeyNames = require("platform.input.keycodes.key_names")
 local ok_mm, ManifestMenu = pcall(require, "menu.engine.manifest_menu")
@@ -515,13 +516,13 @@ local function _build_llm(ctx)
 					effective_label = label
 					active_builtin = profile
 				end
-				rows[#rows + 1] = {
+				rows[#rows + 1] = RowEntries.mark({
 					label = label,
 					checked = effective == profile_id,
 					action = function()
 						select_profile(profile_id)
 					end,
-				}
+				}, profile_id)
 			end
 			return rows
 		end
@@ -546,7 +547,7 @@ local function _build_llm(ctx)
 					end
 					return matches == 1
 				end
-				rows[#rows + 1] = {
+				rows[#rows + 1] = RowEntries.mark({
 					label = label,
 					items = ManifestMenu.template_rows("llm_custom_profile_controls", {
 						[require("settings.engine.keys").COMMAND.LLM_PROFILE_USE] = function() return select_profile(profile_id) end,
@@ -580,7 +581,7 @@ local function _build_llm(ctx)
 						end,
 						["llm_custom_profile_ready"] = child_ready,
 					}, {}) or {},
-				}
+				}, profile_id)
 			end
 			return rows
 		end

@@ -1,0 +1,32 @@
+{
+	"schema": 1,
+	"name": "clipboard",
+	"kind": "package",
+	"description": "Reads, writes and gives back the clipboard on each system, so a function can borrow it without losing what the user had copied.",
+	"entry": "src/linux/adapters/clipboard.lua",
+	"test": "npm run test:port-compliance",
+	"platforms": {
+		"windows": true,
+		"macos": true,
+		"linux": true,
+		"web": "A web page reaches the clipboard through the browser, and only on a user's gesture."
+	},
+	"where": [
+		{
+			"task": "Change how the clipboard is read or given back on Windows",
+			"path": "src/windows/adapters/clipboard.ahk"
+		},
+		{
+			"task": "Change how the clipboard is read or given back on macOS",
+			"path": "src/macos/adapters/clipboard.lua"
+		},
+		{
+			"task": "Change how the clipboard is read or given back on Linux",
+			"path": "src/linux/adapters/clipboard.lua"
+		},
+		{
+			"task": "Let another macOS function borrow the clipboard",
+			"path": "src/macos/borrowers.lua"
+		}
+	]
+}

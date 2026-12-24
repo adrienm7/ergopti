@@ -8,7 +8,7 @@ aliases: ['SFS', 'same finger skipgram', 'DSFB']
 category: metrics
 demo: sfs-highlighter
 summary: 'A same-finger skipgram is a sequence of three keys in which the first and the third key are different keys pressed by the same finger.'
-description: 'What a same-finger skipgram (SFS) is, how it differs from an SFB, and how analysers weigh it.'
+description: 'What a same-finger skipgram (SFS) is, how it differs from an SFB, and how analyzers weigh it.'
 related_terms: [same-finger-bigram, skipgram, trigram, same-finger-travel]
 sources:
   - title: 'Chapter 4: SFBs, SFSs and distance'
@@ -44,7 +44,7 @@ Tools weigh skipgrams differently. Oxeylyzer calls them dSFBs and counts
 weaker versions with up to three keys in between. genkey divides the distance
 by the length of the gap in its finger speed metric.
 
-In Ergopti's analyser, `sfs` is the share of key [trigrams](term:trigram) without the space
+In Ergopti's analyzer, `sfs` is the share of key [trigrams](term:trigram) without the space
 whose first and third keys are different keys on one finger. Half of their
 travel also counts in [same-finger travel](term:same-finger-travel).
 

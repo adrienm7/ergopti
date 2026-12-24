@@ -2,7 +2,7 @@
 type: post
 slug: how-the-ergopti-layout-was-built
 locale: fr
-translates: '037c5cc79cd8'
+translates: '91e1aa8b5e45'
 title: Comment la disposition Ergopti a été construite, en trois étapes
 summary: Ergopti a été construite en trois étapes. Toutes les voyelles sont allées à gauche, pour que les mains alternent. Les lettres les plus utilisées ont ensuite rejoint la rangée de repos. Enfin, des échanges de lettres ont réduit les paires de même doigt et les ciseaux, en gardant le plus de roulements possible.
 description: Les trois étapes de conception de la disposition de clavier Ergopti, la raison des voyelles à gauche et ce que ce choix coûte pour les raccourcis.

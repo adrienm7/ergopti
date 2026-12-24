@@ -41,7 +41,7 @@ ou en le collant, et chaque abréviation est une chose de plus à apprendre. Un
 [hotstring](term:hotstring) identique à un vrai mot se déclenche par accident : c’est la
 raison d’être des [caractères déclencheurs](term:trigger-character).
 
-L’article [Qu’est-ce qu’un hotstring ?](article:what-is-a-hotstring) en dit plus, et la
+L’article [sur le remplacement de texte](article:what-is-a-hotstring) en dit plus, et la
 page des [abréviations d’Ergoptia](page:ergoptia-hotstrings) en montre une réalisation.
 
 ::demo{name="hotstring-demo"}

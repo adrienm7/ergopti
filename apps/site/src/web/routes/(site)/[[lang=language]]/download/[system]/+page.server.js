@@ -2,9 +2,11 @@
 
 import { error } from '@sveltejs/kit';
 import {
+	BREW_COMMAND,
 	DOWNLOADS,
 	INSTALL_COMMAND,
 	OS_COMMAND,
+	UNINSTALL_COMMAND,
 	distributionStyle,
 	latestRelease,
 	linuxMethods
@@ -19,7 +21,9 @@ const COMMANDS = {
 	unverified: 'xattr -dr com.apple.quarantine /Applications/Ergopti*.app',
 	appimage: `chmod +x ${DOWNLOADS.linux.appFiles[0]}`,
 	keyboard: 'sudo usermod -aG input "$USER"',
+	homebrew: BREW_COMMAND,
 	command: INSTALL_COMMAND,
+	uninstall: UNINSTALL_COMMAND,
 	diagnose: `${INSTALL_COMMAND} -s -- --diagnose`
 };
 

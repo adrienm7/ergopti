@@ -53,7 +53,7 @@ local Perf       = require("core.logger.engine.perf")
 local HotPath    = require("metrics.engine.perf.hotpath_profiler")
 local KeystrokeIntegrity = require("core.logger.engine.keystroke_integrity")
 local KeyEventHealth = require("core.logger.engine.key_event_health")
-local UnicodeCarrier = require("clipboard.adapters.unicode_carrier")
+local UnicodeCarrier = require("platform.input.unicode_carrier")
 local EventClock = require("core.events.clock")
 local CapsLockChordEvidence = require("keyboard.engine.keys.capslock_chord_evidence")
 local HidDiagnosticMailbox = require("diagnostics.engine.hid_diagnostic_mailbox")
@@ -2339,7 +2339,7 @@ local AUTOREPEAT_PROPERTY = eventtap.event.properties.keyboardEventAutorepeat
 
 --- Feeds one physical key event to the session's pairing counters
 --- (core/logger/engine/key_event_health.lua) and to the held keys synthetic text avoids
---- (clipboard/adapters/unicode_carrier.lua). Never changes what the key does: every read
+--- (platform/input/unicode_carrier.lua). Never changes what the key does: every read
 --- is protected and both only write tables.
 --- @param e table Physical keyDown or keyUp event.
 --- @param phase string "down" or "up".
@@ -2782,6 +2782,37 @@ local function observe_pointer_activity(e, type_name)
 	return false
 end
 
+--- Forgets the typed word and quarantines the predictions after a click: the
+--- caret moved somewhere unobservable. The mouse tap calls it for a physical
+--- click, a pointer action for its own, which that tap skips.
+function M.note_click()
+	-- Close the runtime in O(1): Canvas, AX, task cancellation and logging run
+	-- only after Quartz received the original mouse event.
+	CoreState.undoable = nil
+	TypedWordOwner.empty(CoreState, "elsewhere", CoreState.click_resets_word == true)
+	-- hotstrings.click_resets_word: the caret moved somewhere unobservable;
+	-- by default the next run is a new word, as on the other drivers.
+	_last_input_navigated = CoreState.click_resets_word == true
+	cancel_action_preview_recovery()
+	LLMBridge.set_runtime_quarantined(true)
+	local scheduled = SyntheticInput.defer_after_callback("keymap mouse reset",
+		function()
+			local reset_ok, reset_err = xpcall(function()
+				LLMBridge.check_nav_reset()
+				LLMBridge.reconcile_observation_gap()
+			end, debug.traceback)
+			if reset_ok then return end
+			-- Reuse the retained outage retry if a downstream reset fails. This
+			-- stays off CGEventTap and leaves the runtime closed meanwhile.
+			invalidate_observed_context()
+			error(reset_err, 0)
+		end)
+	if not scheduled then
+		-- A failed timer allocation must not reopen stale prediction state.
+		invalidate_observed_context()
+	end
+end
+
 -- Clicks reset the word: the caret moved somewhere unobservable. The other
 -- pointer types only cancel a pending prediction (observe_pointer_activity).
 mouse_tap = eventtap.new(
@@ -2811,32 +2842,7 @@ mouse_tap = eventtap.new(
 			invalidate_observed_context()
 			return false, fence_events
 		end
-		-- Close the runtime in O(1) before returning the focus-changing click.
-		-- Canvas, AX, task cancellation and logging run only after Quartz receives
-		-- the older fence payload and the original mouse event.
-		CoreState.undoable = nil
-		TypedWordOwner.empty(CoreState, "elsewhere", CoreState.click_resets_word == true)
-		-- hotstrings.click_resets_word: the caret moved somewhere unobservable;
-		-- by default the next run is a new word, as on the other drivers.
-		_last_input_navigated = CoreState.click_resets_word == true
-		cancel_action_preview_recovery()
-		LLMBridge.set_runtime_quarantined(true)
-		local scheduled = SyntheticInput.defer_after_callback("keymap mouse reset",
-			function()
-				local reset_ok, reset_err = xpcall(function()
-					LLMBridge.check_nav_reset()
-					LLMBridge.reconcile_observation_gap()
-				end, debug.traceback)
-				if reset_ok then return end
-				-- Reuse the retained outage retry if a downstream reset fails. This
-				-- stays off CGEventTap and leaves the runtime closed meanwhile.
-				invalidate_observed_context()
-				error(reset_err, 0)
-			end)
-		if not scheduled then
-			-- A failed timer allocation must not reopen stale prediction state.
-			invalidate_observed_context()
-		end
+		M.note_click()
 		return false, fence_events
 	end
 )

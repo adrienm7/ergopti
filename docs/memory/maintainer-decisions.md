@@ -1220,12 +1220,14 @@ open until the maintainer confirms or changes it.
   empty), never by regular expression — decided by the agent on 2026-11-25,
   to review by the maintainer: Lua patterns, PCRE (AHK) and JavaScript regular
   expressions disagree, and the three drivers must take the same branch.
-- **An « Ergopti action » step runs a parameterless action** — decided by
-  the agent on 2026-11-25, to review by the maintainer. The drivers read an
-  action's parameter from the binding that fired it (`get_action_parameter`),
-  so a workflow step has no binding to carry one; text and key combinations
-  have their own steps (`type_text`, `send_keys`), and a parameter field is
-  refused as an unknown key rather than silently ignored.
+- **An « Ergopti action » step carries the value of its action** (maintainer,
+  2026-12-23, replacing the parameterless rule of 2026-11-25): one optional
+  `parameter`, checked with the action's own rule, on every system that has the
+  action. `run_workflow` is a step too when no workflow comes back to itself
+  (refused at the save, bounded at the run). A program, command or shortcut in
+  an imported workflow waits for the same approval as a shell step; an action
+  that sends text to an online AI keeps its consent and notice; logging out,
+  restarting and shutting down always ask first, also inside a workflow.
 - **A hotstring's action picker offers the parameterless actions this OS
   runs, plus the user's workflows** — decided by the agent on 2026-11-25, to
   review by the maintainer. A hotstring entry has no field for an action's
@@ -2370,7 +2372,7 @@ would turn on by default there.
 ## Yubico Authenticator is a secure application (2026-11-19)
 
 Decided by the maintainer on 2026-11-19 (SFC-04): the `yubikey_manager` row of
-`_shared/data/secure_apps.json` names Yubico Authenticator on Windows and
+`packages/features/apps/catalog/common/secure_apps.json` names Yubico Authenticator on Windows and
 macOS too, because it ships there and holds one-time codes. Windows lists its
 process images: `authenticator.exe` (the Flutter build 6 and later, in
 `C:\Program Files\Yubico\Yubico Authenticator\`) and `yubioath-desktop.exe`
@@ -2621,7 +2623,7 @@ repeat). Regression `hse-004-magic-key-case`.
 
 Decided by the maintainer on 2026-11-12 (BAP-004): a VSCodium or VS Code
 Insiders clone links its own settings and passes its own extensions folder,
-not VS Code's. `_shared/apps/data/app_cloner/families.json` vscode `user_folders`
+not VS Code's. `packages/features/apps/catalog/common/app_cloner/families.json` vscode `user_folders`
 names them per executable (`settings` under the platform's configuration
 folder, `extensions` under `{home}`) and marks the replaced argument
 `user_folder: "extensions"`; the change is additive, so the current AHK reader
@@ -2633,7 +2635,7 @@ Regressions `bap-004-vscode-variants`.
 
 Decided by the maintainer on 2026-11-12 (BAP-008): Linux writes two Encryptor
 desktop entries. The visible one opens the dedicated type of
-`_shared/apps/data/encryptor/format.json` `mime_type`
+`packages/features/apps/catalog/common/encryptor/format.json` `mime_type`
 (`application/x-ergopti-encrypted`, declared on `*.enc` by a shared-mime-info
 package) and is made its default opener with `xdg-mime`; a `NoDisplay=true`
 entry declares `application/octet-stream` and is never made a default, so «
@@ -2801,7 +2803,7 @@ xdotool route without the native transport); the kernel cuts it to 15 bytes
 `gnome-terminal-`. Saved lists (`metrics.disabled_apps`,
 `llm.trigger.disabled_apps`, `llm.agent_disabled_apps`) are converted once at
 boot by `core/lifecycle/engine/app_identity_migration.lua` through
-`_shared/data/linux_app_identities.json` (`aliases` comm to class, `same`
+`packages/features/apps/catalog/common/linux_app_identities.json` (`aliases` comm to class, `same`
 for names that do not change); an unknown entry is kept and logged at INFO,
 never dropped, and the `migrations.linux_app_identity` marker in
 storage.json is written only after every list is persisted. The conversion
@@ -2814,14 +2816,14 @@ Regressions `add3-app-identity`.
 ## A password manager is a secure field as a whole, from one list (2026-11-11)
 
 Decided by the maintainer on 2026-11-11 (ADD-1): every application of
-`_shared/data/secure_apps.json` (1Password, Bitwarden, KeePassXC, KeePass,
+`packages/features/apps/catalog/common/secure_apps.json` (1Password, Bitwarden, KeePassXC, KeePass,
 LastPass, Dashlane, RoboForm, Authy, the system keychains and authenticators)
 is a secure field as a whole on the three drivers, so hotstrings, keymap
 output, AI requests, clipboard borrowers and metrics stay inert there. The
 file holds one row per application with its `windows` process names (no case),
 `macos` display names (exact) and `linux` lowercase fragments of the WM class
 or Wayland app_id (substring, so `org.keepassxc.KeePassXC` matches); the rule
-is `_shared/apps/engine/secure_apps.lua`. macOS `adapters/secure_field_detector.lua`
+is `packages/features/apps/src/common/engine/secure_apps.lua`. macOS `adapters/secure_field_detector.lua`
 `isSecureApp` reads it; Linux reads it once in `infra/secure_apps.lua`, used by
 `secure_field_detector.isSecureApp` and the metrics' `_SECURE_APPS` (still
 behind the metrics secure filter for recording), and
@@ -4161,11 +4163,26 @@ dev prerelease' --trailer 'Dev-Prerelease: yes'`); the maintainer did not want
 one release per commit. The publication path stays push-only (the persisted
 plan, the qualification policies and the changelog all bind to `push`), so the
 request is a trailer, not a `workflow_dispatch` input. Any other value fails
-the plan; `main` ignores the line. The request carries until a dev tag exists,
+the plan, except a version (next decision); `main` ignores the line. The request carries until a dev tag exists,
 so a red or cancelled requested run is published by the next push. Action: ask
 for a prerelease before the complete field report, which installs one
 (`collect-macos-field-report.sh --installed`); keep the opt-in pinned by
 `test-ci-release-reruns.cjs`.
+
+## A dev prerelease can name a higher version (2026-12-24)
+
+The maintainer wanted a prerelease called 2.0.0, which the "next patch" rule
+could never number. `Dev-Prerelease: 2.0.0` requests one: the tag is
+`v2.0.0-dev.1`, and later `yes` requests stay on the highest core the series
+reached (`v2.0.0-dev.2`) until a stable release reaches it (after `v2.0.0`:
+`v2.0.1-dev.1`). The version is `MAJOR.MINOR.PATCH`, strictly greater than the
+last stable tag and never lower than the newest dev core; anything else fails
+the plan until a newer commit names a valid one. `Release-As` stays `main`'s
+only. Consequence: people on the dev channel then run `2.0.0-dev.N`, so a
+stable 1.2.x hotfix published later is older to all three updaters and never
+reaches them (the `major_dev_*` vectors of `channel_vectors.json`). Action: name
+a version only when `main` will release at least it, and publish a dev
+prerelease beside any hotfix of the former series.
 
 ## The field report tests the branch; --installed adds Karabiner (2026-11-08)
 
@@ -4420,7 +4437,7 @@ The maintainer answered the agent decisions pending on 2026-11-25.
   answered « Oui, comme Linux ». The probe
   (`hotstrings/engine/expander/utils.lua`) then keeps the window classified
   and concludes the mode `window` (reason `focus_unreadable`), unless the
-  application is a password manager (`_shared/data/secure_apps.json`), the
+  application is a password manager (`packages/features/apps/catalog/common/secure_apps.json`), the
   title marks a private window (`metrics/engine/view/private_window.lua`), an
   ignored-window rule matches, or a password field was the last field read
   (`password_field_latched`). `is_secure_field` still answers nil there, so
@@ -4820,6 +4837,11 @@ or `=<value>`) and one workflow step (`menu_command`, fields `item`, `switch`, `
 tray's own handler (the published row on macOS and Linux, the reload-replay identity on Windows), never a copy of its
 logic. Action: never add an action list to a binding; extend the workflow steps instead, and name a tray row by its
 manifest reference, never by its label or its position.
+
+A row drawn once per entry takes « @<entry> » after the row (maintainer, 2026-12-23): the stable key its provider marks
+it with (`menu/engine/rows/row_entries.lua`, `row_entries.ahk`), an id or a file name, never a label. An entry that is gone
+refuses with « entry_gone ». Rows whose entry has no such key stay out, as do the letter pickers and the
+native-content rows (reasons in `packages/features/actions/catalog/README.md`).
 
 ## The WPM widget sits beside the Dock, never over it (2026-12-20)
 

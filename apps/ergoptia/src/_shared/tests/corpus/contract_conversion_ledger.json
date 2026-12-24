@@ -1628,7 +1628,7 @@
 		},
 		{
 			"contract": "apps/ergoptia/src/_shared/tests/lua/menu/item_ref_contract.lua",
-			"lua_sites": 6,
+			"lua_sites": 7,
 			"data_driven": [
 				{
 					"case": "resolves every shared vector to its key or its closed refusal",
@@ -1650,6 +1650,10 @@
 				},
 				{
 					"case": "executes a reference end to end, notifying each refusal in the user's words",
+					"reason": "ordered_callbacks"
+				},
+				{
+					"case": "names a row drawn once per entry with its entry (menu-row-entries)",
 					"reason": "ordered_callbacks"
 				},
 				{

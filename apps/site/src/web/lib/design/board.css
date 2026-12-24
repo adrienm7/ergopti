@@ -95,6 +95,15 @@
 		fill: var(--glow, var(--edge));
 	}
 
+	/* A key a figure points at, whatever it does: Enter and Shift are plain otherwise. */
+	.board .keyviz-told:where(.keyviz-key) :where(.keyviz-cap) {
+		fill: var(--face);
+	}
+
+	.board .keyviz-told:where(.keyviz-key) :where(.keyviz-shadow) {
+		fill: var(--glow);
+	}
+
 	/* A key that gives nothing here is an outline; the one that starts the shown dead key stands out. */
 	.board .keyviz-blank:where(.keyviz-key) :where(.keyviz-cap) {
 		fill: transparent;
@@ -168,7 +177,6 @@
 		margin: 1.25rem auto 0;
 		max-inline-size: 32rem;
 		text-align: center;
-		text-wrap: pretty;
 	}
 
 	@media (max-width: 47.99rem) {

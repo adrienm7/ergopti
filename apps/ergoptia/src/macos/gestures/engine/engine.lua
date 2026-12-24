@@ -23,6 +23,7 @@ local Manifest = require("menu.engine.manifest_reader")
 local FrameClock = require("gestures.engine.frame_clock")
 local AccessibilityPermission = require("onboarding.adapters.accessibility_permission")
 local MouseControl = require("shortcuts.adapters.mouse_control")
+local EventProvenance = require("diagnostics.adapters.event_provenance")
 local TimerScheduler = require("core.events.timer_scheduler")
 local LOG      = "gestures.engine"
 
@@ -1482,13 +1483,12 @@ function M.init(core_state, actions_mod)
 				local blocking = scrollBlocker == candidate
 					and scrollBlockerCommitted == true
 					and isBlockingScroll == true
+					-- A scroll action of this very gesture is not the fingers' scroll.
+					and not EventProvenance.is_owned(event)
 				-- A scroll this tap lets through is the user's native scroll or its
 				-- momentum: a multi-finger gesture landing on it must not fire.
-				if not blocking and scrollBlocker == candidate then
-					noteNativeScroll(event, evProperties)
-				elseif blocking then
-					noteSwallowedScroll(event, evProperties)
-				end
+				if blocking then noteSwallowedScroll(event, evProperties)
+				elseif scrollBlocker == candidate then noteNativeScroll(event, evProperties) end
 				return blocking
 			end
 		)

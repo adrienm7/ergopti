@@ -37,11 +37,10 @@ end
 
 --- Parses charset.txt.
 --- @param path string Absolute path of charset.txt.
+--- @param read_file function read_file(path): string|nil, the driver's file reader.
 --- @return table The charset: lower, upper and base maps, and `order`.
-function M.load(path)
-	local handle = assert(io.open(path, "rb"), "dictionary charset missing: " .. tostring(path))
-	local text = handle:read("*a")
-	handle:close()
+function M.load(path, read_file)
+	local text = assert(read_file(path), "dictionary charset missing: " .. tostring(path))
 	local set = { to_lower = {}, to_upper = {}, base = {}, order = {} }
 	for line in text:gmatch("[^\n]+") do
 		if line:sub(1, 1) ~= "#" then

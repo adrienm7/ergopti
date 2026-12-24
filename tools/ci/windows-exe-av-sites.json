@@ -216,6 +216,10 @@
 				"reason": "A gesture recognises PowerShell as a terminal foreground.",
 				"sites": ["_GestureIsTerminalForeground"]
 			},
+			"gestures/engine/radio_actions.ahk": {
+				"reason": "The Wi-Fi and Bluetooth switches reach the Windows radio API from a PowerShell worker, and log one that did not start.",
+				"sites": ["GestureSysRadioToggle"]
+			},
 			"gestures/engine/system_actions.ahk": {
 				"reason": "Emptying the Recycle Bin runs a PowerShell worker and logs its failure.",
 				"sites": ["GestureSysEmptyTrash", "_GestureSysEmptyTrashDone"]
@@ -513,10 +517,6 @@
 					"input_probe.hook_changed_yes",
 					"input_probe.hook_rehook_no"
 				]
-			},
-			"{ergoptia.shared}/menu/data/menu.toml": {
-				"reason": "A menu comment names the input probe rows that exercise SendInput.",
-				"sites": ["[[menu.debug_tests_menu]]"]
 			}
 		},
 		"powershell_mentions": {
@@ -527,10 +527,6 @@
 			"{ergoptia.shared}/hotstrings/data/catalogue/autocorrection.toml": {
 				"reason": "The autocorrection writes the brand name PowerShell with its capitals.",
 				"sites": ["[[brands_dev]]", "[[brands_dev]] #2"]
-			},
-			"{ergoptia.shared}/settings/data/features/requirements.toml": {
-				"reason": "A comment names PowerShell 5.1 among the system requirement rows.",
-				"sites": ["(top level)"]
 			},
 			"{ergoptia.shared}/shortcuts/data/actions/program_providers.json": {
 				"reason": "A script shortcut runs a .ps1 file through PowerShell.",

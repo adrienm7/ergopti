@@ -451,7 +451,7 @@ local ADAPTER_SPECS = {
 		wired    = true,
 	},
 	{
-		id       = "clipboard.adapters.accessibility_copies",
+		id       = "onboarding.adapters.accessibility_copies",
 		contract = { "parse", "find" },
 		-- The Accessibility wait asks it for the other copies before any reset.
 		wired    = true,
@@ -746,7 +746,7 @@ local ADAPTER_SPECS = {
 		wired    = true,
 	},
 	{
-		id       = "clipboard.adapters.unicode_carrier",
+		id       = "platform.input.unicode_carrier",
 		contract = { "note_physical_key", "keycode" },
 		-- The keymap taps report held keys; every synthetic text event asks it.
 		wired    = true,

@@ -31,7 +31,7 @@ local function load_fixture()
 			or name == "platform.input.synthetic_input"
 			or name == "diagnostics.adapters.event_provenance"
 			or name == "core.events.clock"
-			or name == "clipboard.adapters.unicode_carrier"
+			or name == "platform.input.unicode_carrier"
 			or name == "core.logger.engine.key_event_health"
 		) then
 			package.loaded[name] = nil
@@ -173,7 +173,7 @@ helpers.describe("replacement text never rides a held key (hsfix-held-carrier)",
 
 	helpers.it("forgets a held key whose key-up was lost once it stops repeating", function()
 		load_fixture()
-		local Carrier = require("clipboard.adapters.unicode_carrier")
+		local Carrier = require("platform.input.unicode_carrier")
 		local KeyEventHealth = require("core.logger.engine.key_event_health")
 		local clock = require("core.events.timer_scheduler")
 		local saved = clock.now_ns

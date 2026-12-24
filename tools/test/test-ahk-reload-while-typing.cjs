@@ -13,7 +13,10 @@
  *    exit was slow: a fast machine hid it, and a loaded one lost two.
  * 2. The second run therefore holds the exit back where it asks its gates. The driver
  *    that kept its hook there loses a press at every reload of that run.
- * 3. Wine has no WebView2, so the crash that once left no driver is not covered here.
+ * 3. The third run makes each key slow to serve, as a loaded PC does: the successor's
+ *    request then interrupts the hotkey of a press, which an exit accepted at once
+ *    would end. One reload in three lost it (2026-12-24).
+ * 4. Wine has no WebView2, so the crash that once left no driver is not covered here.
  * ==============================================================================
  */
 
@@ -23,6 +26,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { runReloads } = require('../dev/bench-ahk-reload.cjs');
+const { SLOW_KEY_MS, slowKeys } = require('../dev/ahk-reload-trace.cjs');
 const { reportNotExecuted } = require('./lib/host-capabilities.cjs');
 const wine = require('./lib/wine-host.cjs');
 
@@ -33,6 +37,8 @@ const EVERY_MS = 120;
 const LIFECYCLE = 'core/lifecycle/engine/lifecycle.ahk';
 const FIRST_GATE = '\t\tLeftHoldReleased := false\n';
 const SLOW_GATES_MS = 600;
+// The request falls between two keys now and then.
+const SLOW_KEY_RELOADS = 6;
 
 /**
  * Makes the exit of a private copy of the driver slow, before its first gate.
@@ -55,12 +61,13 @@ async function main() {
 	const session = wine.openSession(1);
 	Object.assign(process.env, session.desktops[0].env, { ERGOPTI_AHK_EXE: session.ahk });
 	try {
-		for (const [exit, alter] of [
+		for (const [exit, alter, reloads = RELOADS] of [
 			['as shipped', undefined],
-			[`held back ${SLOW_GATES_MS} ms`, slowGates]
+			[`held back ${SLOW_GATES_MS} ms`, slowGates],
+			[`with keys served in ${SLOW_KEY_MS} ms`, slowKeys, SLOW_KEY_RELOADS]
 		]) {
 			const { gaps, served } = await runReloads(
-				{ reloads: RELOADS, every: EVERY_MS, prepared: false, wine: true },
+				{ reloads, every: EVERY_MS, prepared: false, wine: true },
 				alter
 			);
 			const report = gaps.map((gap) => JSON.stringify(gap)).join('\n');
@@ -75,7 +82,7 @@ async function main() {
 				`AutoHotkey asked whether to wait for the previous driver:\n${report}`
 			);
 			assert(served, 'the last driver must serve the keys');
-			console.log(`[OK] ${LABEL}, exit ${exit}: ${RELOADS} reloads, ${lost} press(es) lost.`);
+			console.log(`[OK] ${LABEL}, exit ${exit}: ${reloads} reloads, ${lost} press(es) lost.`);
 		}
 	} finally {
 		session.dispose();

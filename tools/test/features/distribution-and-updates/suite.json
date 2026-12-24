@@ -826,6 +826,15 @@
 			"args": ["tools/test/test-scratch-copies.cjs"],
 			"repro": "npm run test:scratch-copies",
 			"requires": ["python3"]
+		},
+		{
+			"id": "bundle-trusted-types",
+			"ordinal": 978,
+			"name": "a compiled boot trusts on size and date no bundled file Windows runs, and every type shipped is classed",
+			"cmd": "node",
+			"args": ["tools/test/test-bundle-trusted-types.cjs"],
+			"repro": "npm run test:bundle-trusted-types",
+			"requires": ["python3"]
 		}
 	]
 }

@@ -1,0 +1,23 @@
+# .github/actions/install-autohotkey/action.yml
+#
+# Installs the pinned AutoHotkey on a real Windows and names it in ERGOPTI_AHK_EXE,
+# which the benchmarks of tools/dev read. Under Wine, use install-wine.
+
+name: Install the pinned AutoHotkey
+description: 'Downloads the AutoHotkey of the Windows release, checks its digest and sets ERGOPTI_AHK_EXE'
+
+runs:
+  using: composite
+  steps:
+    - name: Install the authenticated AutoHotkey runtime
+      shell: pwsh
+      run: |
+        $shared = node -p "require('./tools/lib/repo-paths.cjs').abs('ergoptia.shared')"
+        $contract = Get-Content -Raw (Join-Path $shared 'updater/data/windows_release_toolchain.json') | ConvertFrom-Json
+        $archive = Join-Path $env:RUNNER_TEMP 'ahk-bench-runtime.zip'
+        Invoke-WebRequest -Uri $contract.runtime.url -OutFile $archive
+        $actual = (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant()
+        if ($actual -cne $contract.runtime.sha256) { throw 'AutoHotkey archive digest mismatch.' }
+        $directory = Join-Path $env:RUNNER_TEMP 'ahk-bench-runtime'
+        Expand-Archive -LiteralPath $archive -DestinationPath $directory
+        "ERGOPTI_AHK_EXE=$(Join-Path $directory 'AutoHotkey64.exe')" >> $env:GITHUB_ENV

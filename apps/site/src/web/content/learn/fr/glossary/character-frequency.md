@@ -2,7 +2,7 @@
 type: term
 slug: character-frequency
 locale: fr
-translates: '3d0b220634c4'
+translates: 'b49ed251e15c'
 title: Fréquence des caractères
 term: Fréquence des caractères
 aliases: [fréquence des lettres, lettres les plus fréquentes, character frequency, letter frequency]
@@ -30,5 +30,8 @@ sont {{data:examples.top_letters.fr_wikipedia_1m}}.
 La fréquence ne suffit pourtant pas à faire une disposition. Ce sont les lettres
 qui se suivent, les [bigrammes](term:bigram), qui décident des roulements et des
 bigrammes de même doigt, où un doigt tape deux touches de suite.
+
+L’article [sur les touches qui servent le plus](article:most-used-keys-on-a-keyboard)
+compte les frappes plutôt que les lettres, avec la barre d’espace et Maj.
 
 ::demo{name="ngram-counter"}

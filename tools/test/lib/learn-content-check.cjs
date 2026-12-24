@@ -4,8 +4,8 @@
  * ==============================================================================
  * MODULE: Learn Content Checker
  * DESCRIPTION:
- * Judges one Markdown file of the site's Learn section (article, glossary term
- * or post) against the contract test-site-learn-content.cjs documents, and
+ * Judges one Markdown file of the site's Learn section (article, glossary term,
+ * post or layout) against the contract test-site-learn-content.cjs documents, and
  * returns every problem found. It reads no file: the caller hands it the text
  * and what exists around it, so the gate can feed it broken fixtures.
  * ==============================================================================
@@ -14,15 +14,19 @@
 'use strict';
 
 const YAML = require('yaml');
-const { checkTranslation } = require('./learn-translation-check.cjs');
+const {
+	WRITTEN_ALONE,
+	checkFrenchPage,
+	checkTranslation
+} = require('./learn-translation-check.cjs');
 
 // =================================
 // ======= 1/ Limits of a page =======
 // =================================
 
 // The folder of each content type, and the link scheme naming it.
-const KINDS = { articles: 'article', glossary: 'term', posts: 'post' };
-const SCHEME_KIND = { article: 'articles', term: 'glossary', post: 'posts' };
+const KINDS = { articles: 'article', glossary: 'term', posts: 'post', layouts: 'layout' };
+const SCHEME_KIND = { article: 'articles', term: 'glossary', post: 'posts', layout: 'layouts' };
 const TERM_CATEGORIES = new Set([
 	'metrics',
 	'ergonomics',
@@ -43,7 +47,10 @@ const REQUIRED = [
 	'sources',
 	'last_reviewed'
 ];
-const REQUIRED_TERM = ['term', 'category'];
+/** What a page needs besides, by its type. */
+const REQUIRED_OF = { term: ['term', 'category'], layout: ['layout', 'made_for', 'measured'] };
+/** `measured` of a layout our analyzer's keyboard cannot type, whose page says why. */
+const UNMEASURED = 'none';
 const SUMMARY_MAX = 320;
 // Typed dates: a post's date is computed at build from the Git history of its
 // `history` entries and the changelog, so no page may spell one.
@@ -108,7 +115,7 @@ function isBadList(value, accepts) {
 /** Problems of the keys that say what the file is and where it sits. */
 function identityProblems(data, { file, type, slug }) {
 	const problems = [];
-	const required = type === 'term' ? REQUIRED.concat(REQUIRED_TERM) : REQUIRED;
+	const required = REQUIRED.concat(REQUIRED_OF[type] ?? []);
 	for (const key of required)
 		if (data[key] === undefined || data[key] === null || data[key] === '')
 			problems.push(`missing ${key}`);
@@ -193,8 +200,11 @@ function termProblems(data, { type, known }) {
 
 /** The problem of one `history` entry, null when its phrase is in its file. */
 function historyEntryProblem(entry, number, known) {
-	const { path, text } = entry ?? {};
+	const { path, text, removed } = entry ?? {};
 	const content = typeof path === 'string' ? known.readRepoFile(path) : null;
+	// The build reads a removed file in the Git history, and stops when no commit held the phrase.
+	if (removed === true && content === null && typeof path === 'string' && text) return null;
+	if (removed !== undefined) return `history ${number} says ${path} is removed`;
 	if (content === null) return `history ${number} names no repository file`;
 	if (typeof text !== 'string' || !text || !content.includes(text))
 		return `history ${number} text is not in ${path}`;
@@ -221,6 +231,18 @@ function postProblems(data, { type, known }) {
 	return problems;
 }
 
+/** Problems of the keys only a layout's page has. */
+function layoutProblems(data, { type, known }) {
+	if (type !== 'layout') return [];
+	const problems = [];
+	if (isBadList(data.made_for, (language) => known.languages.has(language)))
+		problems.push('made_for is not a list of languages the measures cover');
+	const measurable = data.measured === UNMEASURED || known.measured.has(data.measured);
+	if (data.measured !== undefined && !measurable)
+		problems.push(`measured ${data.measured} is not in layout_metrics_selection.json`);
+	return problems;
+}
+
 /** Problems of the terms, pages and articles the front matter names. */
 function relationProblems(data, { type, slug, known }) {
 	const problems = [];
@@ -243,10 +265,27 @@ function relationProblems(data, { type, slug, known }) {
 // ======= 4/ Body =======
 // ========================
 
-/** Problems of the links, data keys and demo lines of the body. */
+/** Problems of one line that draws a keyboard: its name and exactly the options it takes. */
+function figureProblems(line, known) {
+	const attributes = /^::figure\{((?:\w+="[^"]+" ?)+)\}$/.exec(line.trim());
+	if (!attributes) return [`malformed figure line ${line}`];
+	const given = new Map(
+		[...attributes[1].matchAll(/(\w+)="([^"]+)"/g)].map(([, key, value]) => [key, value])
+	);
+	const name = given.get('name');
+	const options = known.figures.get(name);
+	if (!options) return [`unknown figure ${name}`];
+	given.delete('name');
+	const same = given.size === options.length && options.every((option) => given.has(option));
+	return same ? [] : [`figure ${name} takes ${options.join(', ')}`];
+}
+
+/** Problems of the links, data keys, demo and figure lines of the body. */
 function bodyReferenceProblems(body, known) {
 	const problems = [];
-	for (const [, scheme, target] of body.matchAll(/\]\((term|article|post|page):([^)\s#]*)/g)) {
+	for (const [, scheme, target] of body.matchAll(
+		/\]\((term|article|post|layout|page):([^)\s#]*)/g
+	)) {
 		const exists =
 			scheme === 'page' ? known.pages.has(target) : linkable(known, SCHEME_KIND[scheme], target);
 		if (!exists) problems.push(`link ${scheme}:${target} does not exist`);
@@ -258,6 +297,8 @@ function bodyReferenceProblems(body, known) {
 		if (!name) problems.push(`malformed demo line ${line}`);
 		else if (!known.demos.has(name[1])) problems.push(`unknown demo ${name[1]}`);
 	}
+	for (const [line] of body.matchAll(/^::figure.*$/gm))
+		problems.push(...figureProblems(line, known));
 	return problems;
 }
 
@@ -276,13 +317,23 @@ function headingProblems(body, type) {
 // ======= 5/ Checker =======
 // ===========================
 
+/** Problems of a page written for its own language: only an article may be, in another than English. */
+function writtenAloneProblems(data, { type, file }) {
+	if (data.translates !== WRITTEN_ALONE) return [];
+	return type === 'article' && file.locale !== 'en'
+		? []
+		: [`translates: ${WRITTEN_ALONE} is for an article written in another language than English`];
+}
+
 /** The front-matter checks, in the order their problems are listed. */
 const FRONT_MATTER_CHECKS = [
 	identityProblems,
+	writtenAloneProblems,
 	textProblems,
 	evidenceProblems,
 	termProblems,
 	postProblems,
+	layoutProblems,
 	relationProblems
 ];
 
@@ -290,8 +341,8 @@ const FRONT_MATTER_CHECKS = [
  * Checks one content file.
  * @param {object} file `{kind, locale, name, text, english}`; `english` is the text of the English
  *   page a translation follows, whose facts complete it.
- * @param {object} known `{slugs, planned, pages, demos, dataKeys, today, readRepoFile}`: the
- *   slugs written and planned per content folder, the registries, today's date and the reader
+ * @param {object} known `{slugs, planned, pages, demos, figures, dataKeys, languages, measured,
+ *   today, readRepoFile}`: the slugs written and planned per content folder, the registries, today's date and the reader
  *   of a repository file.
  * @returns {string[]} The problems found, empty when the file is valid.
  */
@@ -311,7 +362,7 @@ function checkFile(file, known) {
 		...FRONT_MATTER_CHECKS.flatMap((check) => check(data, context)),
 		...bodyReferenceProblems(body, known),
 		...headingProblems(body, type),
-		...(english ? checkTranslation(english, parts) : [])
+		...(english ? checkTranslation(english, parts) : checkFrenchPage(parts))
 	];
 }
 

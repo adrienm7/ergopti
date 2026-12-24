@@ -517,7 +517,8 @@ for (const [name, before, after] of [
 		'relax replay metadata admission',
 		'Type(Row[ReplayField]) != "String"',
 		'Type(Row[ReplayField]) != "Integer"'
-	]
+	],
+	['relax menu entry admission', '!(Row["entry"] is MenuRowEntry)', '!IsObject(Row["entry"])']
 ]) {
 	assert.equal(
 		shortcutRendererSource.split(before).length - 1,

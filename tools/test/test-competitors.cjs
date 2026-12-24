@@ -21,7 +21,9 @@
  *    names its version;
  * 6. our own « we differ » notes hold no typed figure, and the layouts and
  *    corpora the site's metrics cover follow their JSON Schema.
- * 7. the French of the sentences the site shows follows them: a missing, an
+ * 7. a described product says its strengths, its weaknesses and its best use,
+ *    and the age of its last known activity is checked;
+ * 8. the French of the sentences the site shows follows them: a missing, an
  *    unused, a diverging or an empty translation and another figure are refused.
  * The repository's files also name only measured analyzer layouts.
  * Links are checked for their form only, because CI has no network; the
@@ -41,6 +43,8 @@ const modules = require('../lib/modules.cjs');
 const { siteProducts } = require('../lib/competitors-site.cjs');
 const { translate, translatedSection } = require('../lib/competitors-translation.cjs');
 const { figuresOf } = require('../lib/figures.cjs');
+const { checkJudgements } = require('./lib/competitors-judged.cjs');
+const { checkSelection } = require('./lib/layout-metrics-selection-checks.cjs');
 const productNames = require('../lib/products.cjs');
 const { expectedReadmes } = require('../codegen/codegen-competitors-readme.cjs');
 
@@ -361,7 +365,10 @@ run([
 	}
 ]);
 
-// 7. The translations of the sentences the site shows.
+// 7. What the page of a family needs of each product.
+checkJudgements({ run, refused, file, entry, product: PRODUCT, dir: ALPHA_DIR });
+
+// 8. The translations of the sentences the site shows.
 {
 	assert.deepEqual(figuresOf('2,500 keys, 69.2 m, $6 and $6'), ['2500', '6', '69.2']);
 	assert.deepEqual(figuresOf('1,167 fois', 'fr'), figuresOf('1.167 times'));
@@ -438,35 +445,8 @@ run([
 	assert.doesNotMatch(markdown, /<!--/u);
 }
 
-// The metrics selection names its schema and follows it; every layout the
-// site's metrics measure is named by the analyzer's id.
-{
-	const selection = repoPaths.abs('site', 'content/data/catalog/layout_metrics_selection.json');
-	const data = JSON.parse(fs.readFileSync(selection, 'utf8'));
-	const selectionSchema = JSON.parse(
-		fs.readFileSync(path.resolve(path.dirname(selection), data.$schema), 'utf8')
-	);
-	const problems = (value) => modules.validateManifest(value, selectionSchema);
-	assert.deepEqual(problems(data), [], 'layout_metrics_selection.json breaks its schema');
-	for (const [label, planted] of [
-		['a missing list', { ...data, corpora: undefined }],
-		['an empty list', { ...data, layouts: [] }],
-		['a layout that is no text', { ...data, layouts: [1] }],
-		['another version', { ...data, schema_version: 2 }],
-		['an unknown key', { ...data, layout: [] }]
-	])
-		assert.notDeepEqual(
-			problems(JSON.parse(JSON.stringify(planted))),
-			[],
-			`the schema accepts ${label}`
-		);
-	const measured = data.layouts;
-	for (const row of siteProducts(competitors.loadCompetitors()))
-		assert.ok(
-			row.metrics_layout === undefined || measured.includes(row.metrics_layout),
-			`${row.id}: metrics_layout ${row.metrics_layout} is not measured`
-		);
-}
+// The metrics selection follows its schema, and measures every layout a product names.
+checkSelection();
 
 // The repository itself. Stale facts warn; --strict-staleness makes them fail.
 (async () => {

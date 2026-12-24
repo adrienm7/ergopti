@@ -20,7 +20,7 @@ last_reviewed: 2026-12-21
 Kanata runs on the computer, between the keyboard and the rest of the system.
 It reads each key press, applies your configuration, and sends new key events.
 Its README lists "multiple layers of key functionality" and advanced
-behaviours such as [tap-hold](term:tap-hold), macros and Unicode output. That
+behaviors such as [tap-hold](term:tap-hold), macros and Unicode output. That
 makes it a way to get many features of [QMK](term:qmk) or [ZMK](term:zmk)
 firmware on a laptop or any keyboard that cannot be reflashed.
 
@@ -39,3 +39,6 @@ the system. Other software options include
 [AutoHotkey](term:autohotkey) on Windows and
 [Karabiner-Elements](term:karabiner-elements) on macOS. The Ergoptia app does
 similar work with its own drivers; see [Ergoptia](page:ergoptia).
+
+It can also read a kanata configuration, as [How to move key
+remaps](article:how-to-import-key-remaps) explains.

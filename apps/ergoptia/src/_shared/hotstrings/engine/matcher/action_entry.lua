@@ -28,9 +28,6 @@ local InjectionPlan = require("hotstrings.engine.matcher.injection_plan")
 
 local M = {}
 
---- Whether the trigger is erased when the entry does not say.
-M.ERASE_TRIGGER_DEFAULT = true
-
 --- The action that runs one of the user's workflows; it alone takes a value
 --- (the workflow field), every other action of an entry is parameterless.
 M.WORKFLOW_ACTION = "run_workflow"

@@ -40,6 +40,7 @@ const JOBS = [
 	[CI_COMMON, 'common-build', null],
 	[CI_COMMON, 'common-site-a11y', null],
 	[CI_COMMON, 'common-testbuild', null],
+	[CI_COMMON, 'common-site-geometry', null],
 	[CI_COMMON, 'common-site-judge', null],
 	[
 		`${repoPaths.rel('github.workflows')}/ci.yml`,

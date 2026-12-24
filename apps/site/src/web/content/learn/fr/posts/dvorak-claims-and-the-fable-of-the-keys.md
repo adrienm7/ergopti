@@ -2,10 +2,10 @@
 type: post
 slug: dvorak-claims-and-the-fable-of-the-keys
 locale: fr
-translates: 'a32cd99370e6'
-title: Les promesses du Dvorak, la Navy et « The Fable of the Keys »
-summary: Dvorak a construit sa disposition sur des comptages soigneux, mais ses promesses de vitesse reposent sur des études fragiles. Un test de la Navy lié à Dvorak (1944), une étude officielle (1956) et un article d’économie (1990) arrivent à des conclusions très différentes. Que retenir, et que peut-on affirmer ?
-description: Ce que l’étude de la Navy (1944), celle de la GSA (1956) et « The Fable of the Keys » disent de la vitesse du Dvorak. Ce que l’on peut promettre à la place.
+translates: '6984e15ffde3'
+title: 'Dvorak est-il plus rapide que QWERTY ? Ce que disent les études'
+summary: 'Aucune étude solide ne montre que le Dvorak fait taper beaucoup plus vite. La disposition repose sur des comptages soigneux, mais ses promesses de vitesse viennent d’un test de la Navy lié à Dvorak lui-même (1944). Une étude officielle (1956) et un article d’économie (1990) concluent tout autrement.'
+description: Ce que disent de la vitesse du Dvorak l’étude de la Navy (1944), celle de la GSA (1956) et l’article de Liebowitz et Margolis (1990).
 keywords:
   - dvorak plus rapide que qwerty
   - disposition dvorak vitesse

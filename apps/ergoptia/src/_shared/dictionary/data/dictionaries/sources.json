@@ -3,7 +3,7 @@
 	"dictionaries": [
 		{
 			"language": "fr",
-			"path": "apps/ergoptia/src/_shared/dictionary/data/dictionaries/fr.txt",
+			"path": "{dictionary.package}/catalog/common/dictionaries/fr.txt",
 			"title": "French word forms and subtitle frequencies of Lexique 4.10",
 			"spdx": "CC-BY-SA-4.0",
 			"attribution": "Lexique 4 by B. New, C. Pallier, G. Schalchli, J. Bourgin and M. Gimenes, www.lexique.org (CC BY-SA 4.0); adapted by Ergopti (single-word forms, Zipf frequencies, accent and completion indexes)",
@@ -25,7 +25,7 @@
 		},
 		{
 			"language": "en",
-			"path": "apps/ergoptia/src/_shared/dictionary/data/dictionaries/en.txt",
+			"path": "{dictionary.package}/catalog/common/dictionaries/en.txt",
 			"title": "English words of 12dicts 2of12inf ranked by OpenSubtitles 2018 frequencies",
 			"spdx": "CC-BY-SA-4.0",
 			"attribution": "12dicts by Alan Beale (public domain) with AGID inflections by Kevin Atkinson (notice in en_agid_licence.txt); frequencies from Hermit Dave's FrequencyWords (CC BY-SA 4.0), from OpenSubtitles2018 via OPUS (P. Lison and J. Tiedemann, 2016)",

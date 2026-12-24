@@ -125,6 +125,116 @@ _BundleSkip_IntegrityRejectsAlteredBytesAndInvalidInventory() {
 Test("compiled bundle verifies exact asset bytes and inventory shape (bundle-asset-integrity)",
 	_BundleSkip_IntegrityRejectsAlteredBytesAndInvalidInventory)
 
+; bundle-receipt-2026-12-24: every compiled launch read and hashed the 800 files of
+; the bundle before serving a key. The receipt of a complete verification now
+; stands for them while the folders still say the same.
+_BundleReceipt_Run(Body) {
+	global BUNDLE_VERSION, BUNDLE_COMMIT, _BundleUnread, _BundleAdmission
+	Saved := [BUNDLE_VERSION, BUNDLE_COMMIT, _BundleUnread, _BundleAdmission]
+	; Its doubled separator stands for any folder Windows would spell otherwise.
+	Root := _BundleSkip_TestRoot()
+	; Declared data, unlike the fixture's own name.
+	Inventory := _BundleSkip_AssetFixture(Root)
+	Asset := Root . "\static\asset.json"
+	FileMove(Root . "\static\asset.bin", Asset)
+	Inventory[1][1] := StrReplace(Inventory[1][1], ".bin", ".json")
+	try {
+		BUNDLE_VERSION := "bundle-receipt-test", BUNDLE_COMMIT := "dddddddddddddddddddddddddddddddddddddddd"
+		_BundleUnread := 0
+		AssertTrue(_Bundle_WriteMarker(Root))
+		Body.Call(Root, Inventory, Asset, (*) => _Bundle_LiveTreeCanSkip(Root, _Bundle_ReadMarker(Root), Inventory))
+	} finally {
+		BUNDLE_VERSION := Saved[1], BUNDLE_COMMIT := Saved[2], _BundleUnread := Saved[3], _BundleAdmission := Saved[4]
+		DirDelete(Root, true)
+	}
+}
+
+; Replaces the asset by other bytes, under the size and write time it had.
+_BundleReceipt_AlterUnseen(Asset, Text) {
+	Written := FileGetTime(Asset)
+	FileDelete(Asset)
+	FileAppend(Text, Asset, "UTF-8-RAW")
+	FileSetTime(Written, Asset)
+}
+
+_BundleReceipt_ReadsFoldersOnly(Root, Inventory, Asset, Skips) {
+	global _BundleUnread, _BundleAdmission
+	AssertTrue(Skips.Call(), "control: the shipped bytes verify")
+	AssertFalse(FileExist(_Bundle_ReceiptPath(Root)), "a tree written this very second gets no receipt")
+	FileSetTime(DateAdd(A_Now, -1, "Hours"), Asset)
+	AssertTrue(Skips.Call())
+	AssertTrue(FileExist(_Bundle_ReceiptPath(Root)) != "", "a complete verification leaves its receipt")
+	AssertEqual(0, _BundleUnread, "the boot that read every file leaves none to read")
+	_BundleReceipt_AlterUnseen(Asset, "assets!")
+	AssertTrue(Skips.Call(), "the next boot reads the folders, not the files")
+	AssertTrue(_BundleAdmission.Trusted, "which the log says")
+	AssertTrue(IsObject(_BundleUnread), "and leaves the files to the check after it")
+	Bundle_ArmDeferredCheck()
+	SetTimer(_Bundle_CheckSlice, 0)
+	_Bundle_CheckSlice()
+	AssertEqual(0, _BundleUnread, "the check ends at the altered file")
+	AssertFalse(FileExist(_Bundle_ReceiptPath(Root)), "which voids the receipt")
+	AssertFalse(Skips.Call(), "so the boot after it repairs the bundle")
+}
+Test("compiled bundle: a boot trusts the receipt and the check after it reads the bytes (bundle-receipt)",
+	(*) => _BundleReceipt_Run(_BundleReceipt_ReadsFoldersOnly))
+
+; A file Windows runs, or of a type nobody declared, is read in full before each boot
+; uses it, whatever the receipt.
+_BundleReceipt_ReadsWhatRuns(Root, Inventory, Asset, Skips) {
+	global _BundleUnread
+	Shipped := Inventory[1].Clone()
+	for Name in ["helper.exe", "library.DLL", "worker.ps1", "script.ahk", "layout.kbe", "unheard.of"] {
+		Runnable := Root . "\static\" . Name
+		FileAppend("runtime", Runnable, "UTF-8-RAW")
+		FileSetTime(DateAdd(A_Now, -1, "Hours"), Runnable)
+		FileSetTime(DateAdd(A_Now, -1, "Hours"), Asset)
+		Inventory.Push(["static/" . Name, Shipped[2], Shipped[3]])
+		AssertTrue(Skips.Call(), "control: the shipped " . Name . " verifies")
+		_BundleUnread := 0
+		AssertTrue(Skips.Call() && IsObject(_BundleUnread), "control: and the receipt is trusted")
+		_BundleUnread := 0
+		_BundleReceipt_AlterUnseen(Runnable, "assets!")
+		AssertTrue(_Bundle_ReceiptHolds(Root, Inventory), "control: the folders do not show the change")
+		AssertFalse(Skips.Call(), "an altered " . Name . " is repaired before the boot goes on")
+		AssertEqual(0, _BundleUnread, "never left to the check after it")
+		Inventory.Pop()
+		FileDelete(Runnable)
+	}
+}
+Test("compiled bundle: a boot reads in full every file outside the declared types (bundle-receipt)",
+	(*) => _BundleReceipt_Run(_BundleReceipt_ReadsWhatRuns))
+
+_BundleReceipt_SeesEveryVisibleChange(Root, Inventory, Asset, Skips) {
+	global _BundleUnread, BUNDLE_COMMIT
+	Hour := DateAdd(A_Now, -1, "Hours")
+	FileSetTime(Hour, Asset)
+	AssertTrue(Skips.Call())
+	Receipt := FileRead(_Bundle_ReceiptPath(Root), "UTF-8")
+	FileSetTime(DateAdd(Hour, 1, "Seconds"), Asset)
+	AssertTrue(Skips.Call(), "a file written since is read again, and these bytes are the shipped ones")
+	AssertEqual(0, _BundleUnread, "by this boot, not after it")
+	AssertTrue(FileRead(_Bundle_ReceiptPath(Root), "UTF-8") != Receipt, "whose receipt replaces the former one")
+	AssertTrue(Skips.Call())
+	AssertTrue(IsObject(_BundleUnread), "control: this receipt is trusted in turn")
+	_Bundle_CheckSlice()
+	AssertTrue(FileExist(_Bundle_ReceiptPath(Root)) != "", "the check keeps the receipt of the shipped bytes")
+	FileDelete(Asset)
+	AssertFalse(Skips.Call(), "a deleted file forces the repair, whatever the receipt")
+	FileAppend("run", Asset, "UTF-8-RAW")
+	FileSetTime(DateAdd(Hour, 1, "Seconds"), Asset)
+	AssertFalse(Skips.Call(), "so does a truncated one under its former write time")
+	FileDelete(Asset)
+	FileAppend("runtime", Asset, "UTF-8-RAW")
+	FileSetTime(DateAdd(Hour, 1, "Seconds"), Asset)
+	AssertTrue(Skips.Call())
+	BUNDLE_COMMIT := "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+	AssertTrue(_Bundle_WriteMarker(Root))
+	AssertFalse(_Bundle_ReceiptHolds(Root, Inventory), "the receipt of another build is not this one's")
+}
+Test("compiled bundle: a file deleted, truncated or written since is read before the boot goes on (bundle-receipt)",
+	(*) => _BundleReceipt_Run(_BundleReceipt_SeesEveryVisibleChange))
+
 ; The fixtures reserve their own parent before any recursive cleanup. They call
 ; real allocation/restoration owners without extracting or starting a driver.
 _BundleAcquire_Fixture() {

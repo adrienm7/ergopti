@@ -20,6 +20,7 @@ const { spawnSync } = require('child_process');
 const { createHash } = require('crypto');
 const { bashExecutable, bashPath } = require('../lib/git-bash.cjs');
 const { pythonExecutable } = require('../lib/python.cjs');
+const { LOST_STATUS } = require('./lib/bash-lost-status.cjs');
 const { provideShellMessages } = require('./lib/shell-messages-fixture.cjs');
 const AppDirs = require('./lib/app-dirs.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
@@ -89,6 +90,7 @@ try {
 			timeout: HANG_BOUND_MS,
 			env: {
 				HOME: bashPath(home),
+				...LOST_STATUS,
 				PATH: `${bashPath(stubs)}:/usr/bin:/bin`,
 				...(configHome ? { XDG_CONFIG_HOME: bashPath(configHome) } : {})
 			}
