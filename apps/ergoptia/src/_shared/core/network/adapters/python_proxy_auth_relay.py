@@ -151,10 +151,10 @@ class ProxyAuthRelay:
         refused = ("refused", UNAVAILABLE)
         if type(exit_code) is not int or type(stdout) is not str:
             return refused
-        match = re.fullmatch(r'(\{"schema":1,"status":"([a-z_]+)"(.*)\})\r?\n?', stdout, re.DOTALL)
-        if match is None or match.group(2) not in self.statuses or "\n" in match.group(1):
+        match = re.fullmatch(r'\{"schema":1,"status":"([a-z_]+)"(.*)\}\r?\n?', stdout)
+        if match is None or match.group(1) not in self.statuses:
             return refused
-        status, rest = match.group(2), match.group(3)
+        status, rest = match.group(1), match.group(2)
         if status == "refused":
             reason = re.fullmatch(r',"reason":"([a-z_]+)"', rest)
             if exit_code not in (self.exits["refused"], self.exits["invalid_arguments"]):
