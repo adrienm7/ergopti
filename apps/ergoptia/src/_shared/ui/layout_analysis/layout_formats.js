@@ -1710,11 +1710,14 @@ var LAYOUT_FORMATS = (function () {
 		const seen = new Map();
 		rows.slice(0, ROW_CODES.length).forEach((row, r) => {
 			if (!Array.isArray(row) && typeof row !== 'string') fail('format_invalid', `rows[${r}]`);
+			// Trimmed first: an indented row is still one key per character, and a tab
+			// separates keys as a space does.
+			const text = Array.isArray(row) ? '' : row.trim();
 			const chars = Array.isArray(row)
 				? row
-				: row.includes(' ')
-					? row.trim().split(/\s+/)
-					: Array.from(row.trim());
+				: /\s/.test(text)
+					? text.split(/\s+/)
+					: Array.from(text);
 			chars.forEach((char, c) => {
 				if (char === undefined || char === '' || char === '~' || char === '*') return;
 				once(seen, char, { row: r + 1, column: c + 1 });
