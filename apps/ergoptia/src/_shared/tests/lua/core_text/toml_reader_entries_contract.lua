@@ -153,6 +153,9 @@ local PLAIN_VALUES = {
 	{ 'k = { b = 1, a = }', "k", { b = 1 } },
 	-- Lines that hold no readable value leave the section as it was.
 	{ 'k = word', nil },
+	-- The section's own list of entries is not a value a line may replace.
+	{ 'entries = 5', nil },
+	{ '"entries" = { a = 1 }', nil },
 	{ 'k =', nil },
 	{ 'k "text"', nil },
 	{ 'k', nil },
