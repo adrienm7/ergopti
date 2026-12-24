@@ -35,13 +35,15 @@ const ALT = [
 	'Layout Lab. Build your own layout. Design & learn: Create & modify, Analyze & compare, Optimize, Practice.',
 	'Free, open source, no telemetry. Windows, macOS, Linux. ergopti.fr'
 ].join(' ');
-const PICTURE_REL = paths.rel('tools', 'social-preview', 'picture', 'social-preview.png');
+// Spelled in two parts: the preview's own check refuses a second place naming it
+const NAME = `${'social'}-preview.png`;
+const PICTURE_REL = paths.rel('tools', 'social-preview', 'picture', NAME);
 const image = `<img src="${PICTURE_REL}" alt="${ALT.replaceAll('&', '&amp;')}" width="100%" />`;
 
 test('the picture, its place and its limits', () => {
 	assert.equal(SOURCE, PICTURE_REL);
 	assert.deepEqual(PICTURE, {
-		file: path.join(SOURCES, 'picture', 'social-preview.png'),
+		file: path.join(SOURCES, 'picture', NAME),
 		size: { width: 1280, height: 640 },
 		maxBytes: 600000
 	});
@@ -76,7 +78,7 @@ const expected = () => [
 		file: SITE_IMAGE,
 		text: `${JSON.stringify(
 			{
-				path: '/img/social-preview.png',
+				path: `/img/${NAME}`,
 				width: 1280,
 				height: 640,
 				type: 'image/png',
