@@ -494,6 +494,23 @@ function M.register(helpers)
 			end
 		end)
 
+		it("appends after an opaque last record whose line is not ended", function()
+			local bad = HEADER .. "backend = 'x'\nname = ''"
+			local n = HEADER .. 'backend = "n"\nname = "N"\n'
+			for index, case in ipairs({
+				{ bad, {}, bad .. "\n" .. n }, { block("a") .. bad, { 1 }, block("a") .. bad .. "\n" .. n },
+				{ block("a") .. bad, {}, bad .. "\n" .. n },
+			}) do
+				local desired = pick_list(rows_of(case[1]), case[2])
+				desired[#desired + 1] = fresh("n", "N")
+				eq(edit(case[1], desired, "reclist-opaque-end"), case[3], "unended opaque record " .. index)
+			end
+			eq(edit(bad, {}, "reclist-opaque-end"), bad, "nothing follows, so the record keeps its exact end")
+			eq(edit(block("a") .. bad, {}, "reclist-opaque-end"), bad, "a removal before it adds no line end")
+			local returned = bad .. "\r[zone]\n"
+			eq(edit(returned, {}, "reclist-opaque-end"), returned, "a line ended by a lone carriage return is left alone")
+		end)
+
 		it("removes and appends plain array elements between opaque ones", function()
 			local before, after = "[llm]\nmodels.user_models = ", " # keep\n"
 			local n, m = '{ backend = "n", name = "N" }', '{ backend = "m", name = "say \\"M\\"" }'

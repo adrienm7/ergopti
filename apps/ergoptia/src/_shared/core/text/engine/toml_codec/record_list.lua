@@ -325,6 +325,14 @@ local function render(capture, desired, mapping, removed)
 	local fragments = {}; for _, element in ipairs(kept) do fragments[#fragments + 1] = element.raw end
 	local replacement
 	if capture.kind == "aot" then
+		-- Only the end of the file can leave a record's last line unended, and a
+		-- record written after it needs that line ended.
+		for position, entry in ipairs(kept) do
+			local following = kept[position + 1]
+			if entry.original and following and not following.original and entry.raw:sub(-1) ~= "\n" then
+				entry.raw, entry.ending = entry.raw .. "\n", "\n"
+			end
+		end
 		local edits = {}
 		for index, element in ipairs(capture.elements) do
 			local value = ""
@@ -345,7 +353,6 @@ local function render(capture, desired, mapping, removed)
 				edits[1] = { first = capture.insert, last = capture.insert - 1, value = "" }
 			end
 			local final = edits[#edits]
-			if final.value ~= "" and final.value:sub(-1) ~= "\n" then final.value = final.value .. "\n" end
 			final.value = final.value .. table.concat(appended)
 		end
 		return splice(capture.source, edits), kept
@@ -396,7 +403,7 @@ local function validate_rendered(content, kept, desired, mapping, original)
 				and capture.rows[index].name == wanted.name and extras(capture.rows[index]) == extras(wanted),
 				"saved model candidate differs from its requested owned fields or source kinds")
 		else
-			assert(not capture.elements[index].valid and capture.elements[index].raw == original.elements[element.original].raw,
+			assert(not capture.elements[index].valid and capture.elements[index].raw == original.elements[element.original].raw .. (element.ending or ""),
 				"saved model candidate changed an opaque invalid record")
 		end
 	end
