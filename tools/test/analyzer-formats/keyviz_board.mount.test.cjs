@@ -149,6 +149,10 @@ module.exports = async () => {
 	board.draw(box, { model, geometry, options: {} });
 	board.mark(box, { KeyQ: { classes: ['hit'] } });
 	assert.deepStrictEqual(drawn.updates.at(-1).options.keys, { KeyQ: { classes: ['hit'] } });
+	// A board drawn without any options, as mount() allows, can be marked too.
+	board.draw(box, { model, geometry });
+	board.mark(box, { KeyQ: { classes: ['hit'] } });
+	assert.deepStrictEqual(drawn.updates.at(-1).options.keys, { KeyQ: { classes: ['hit'] } });
 	assert.throws(() => board.mark(document.createElement('div'), null), {
 		message: 'layout keyboards: mark on a container draw() never filled'
 	});
