@@ -20,11 +20,11 @@
 ; ==============================
 
 _NBW_PercentTexts() {
-	for Row in [["", ""], [0, ""], [45, ""], ["none", ""], ["0%", 0], ["100%", 100], ["101%", ""], ["7% 101%", 7], ["1000%", ""],
+	for Row in [["", ""], [0, ""], [45, ""], [Map(), ""], ["none", ""], ["0%", 0], ["100%", 100], ["101%", ""], ["7% 101%", 7], ["1000%", ""],
 			["7%8%", 8], ["10% 20%", 20], ["1.5%", ""], ["12 %", ""], ["99% 3%", 3]]
 		AssertEqual(Row[2], LLM_OllamaPullPercent(Row[1]), "pull text " . A_Index)
 	Line := (Bytes, Total) => '{"phase":"transfer","bytes":' . Bytes . ',"total":' . Total . "}"
-	for Row in [["", ""], [0, ""], [Line(0, 1000), 0], [Line(9, 1000), 0], [Line(10, 1000), 1], [Line(989, 1000), 98], [Line(990, 1000), 99],
+	for Row in [["", ""], [0, ""], [Map(), ""], [Line(0, 1000), 0], [Line(9, 1000), 0], [Line(10, 1000), 1], [Line(989, 1000), 98], [Line(990, 1000), 99],
 			[Line(1000, 1000), 99], [Line(1, 1), 99], [Line(1, 3), 33], [Line(500, 1000) . Line(100, 1000), 10], ['{"phase":"transfer"}', ""]]
 		AssertEqual(Row[2], LLM_OllamaArchivePercent(Row[1]), "archive text " . A_Index)
 	AssertEqual("A runtime download transfer line names no total.",
@@ -32,10 +32,17 @@ _NBW_PercentTexts() {
 }
 Test("managed window: a percentage is read whole, last and never past its end", _NBW_PercentTexts)
 
+/** Lengthens a JSON file with trailing spaces to an exact size. */
+_NBW_PadTo(Path, Bytes) {
+	Missing := Bytes - FileGetSize(Path)
+	FileAppend(Format("{:" . Missing . "}", ""), Path, "UTF-8-RAW")
+	AssertEqual(Bytes, FileGetSize(Path))
+}
+
 _NBW_ErrorLines() {
 	for Row in [[0, ""], ["", ""], ["no closing line", ""], ["Error:", "other"], ["error: manifest", ""],
 			["Error: manifest`nError: timeout", "timeout"], ["Error: odd`rmanifest", "other"], ["Error: odd`nmanifest", "other"],
-			["manifest`nError: odd", "other"], ["Error: MANIFEST", "manifest"], ["Error: manifest", "manifest"]]
+			["manifest`nError: odd", "other"], ["Error: MANIFEST", "manifest"], ["Error: broken tls`n", "certificate"], ["Error: manifest", "manifest"]]
 		AssertEqual(Row[2], LLM_OllamaPullErrorClass(Row[1]), "error text " . A_Index)
 	Refused := "Managed model pull refused: proxy_relay "
 	for Row in [[0, "network.failure.proxy_windows_login"], ["", "network.failure.proxy_windows_login"],
@@ -46,6 +53,11 @@ _NBW_ErrorLines() {
 		FileAppend('{"refusals":{"own":"key.own","relay_unavailable":"key.none"}}', Path, "UTF-8-RAW")
 		AssertEqual("key.own", LLM_OllamaPullRefusalKey(Refused . "own", Path))
 		AssertEqual("key.none", LLM_OllamaPullRefusalKey(Refused . "other", Path))
+		; The contract is read up to 8192 bytes.
+		_NBW_PadTo(Path, 8192)
+		AssertEqual("key.own", LLM_OllamaPullRefusalKey(Refused . "own", Path))
+		_NBW_PadTo(Path, 8193)
+		AssertThrows(() => LLM_OllamaPullRefusalKey(Refused . "own", Path), "a longer contract is refused")
 	} finally
 		if FileExist(Path)
 			FileDelete(Path)
@@ -73,6 +85,13 @@ _NBW_RelayManifest() {
 				AssertEqual(Row[2], _NFP_Caught(() => LLM_OllamaProxyRelayDigest(Path), "manifest " . A_Index).Message)
 			FileDelete(Path)
 		}
+		; The manifest is read up to 4096 bytes.
+		FileAppend('{"exe_sha256":"' . _NBF_DIGEST . '"}', Path, "UTF-8-RAW")
+		_NBW_PadTo(Path, 4096)
+		AssertEqual(_NBF_DIGEST, LLM_OllamaProxyRelayDigest(Path))
+		_NBW_PadTo(Path, 4097)
+		AssertEqual("The bundled proxy relay has no readable manifest.",
+			_NFP_Caught(() => LLM_OllamaProxyRelayDigest(Path), "a longer manifest").Message)
 	} finally
 		if FileExist(Path)
 			FileDelete(Path)
