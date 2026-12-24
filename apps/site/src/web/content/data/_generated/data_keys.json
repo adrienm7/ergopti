@@ -70863,7 +70863,7 @@
 			"unit": null
 		},
 		"counts.tests.shared_lua_files": {
-			"value": 2,
+			"value": 3,
 			"unit": null
 		},
 		"counts.tests.windows_ahk_files": {

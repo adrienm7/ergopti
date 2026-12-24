@@ -50510,7 +50510,7 @@
 			"windows_ahk_files": 2112,
 			"macos_lua_files": 2505,
 			"linux_lua_files": 1157,
-			"shared_lua_files": 2
+			"shared_lua_files": 3
 		}
 	},
 	"gaps": {
