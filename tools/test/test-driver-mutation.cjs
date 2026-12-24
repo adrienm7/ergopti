@@ -32,7 +32,7 @@ const { REPO_ROOT, rel } = require('../lib/repo-paths.cjs');
 const { CONFIG_SUFFIX, readConfig } = require('../mutation/config.cjs');
 const { LuaLane } = require('../mutation/lua-lane.cjs');
 const { holds } = require('../mutation/verdicts.cjs');
-const { instrument, readReached, recording } = require('../mutation/ahk-coverage.cjs');
+const { instrument, readReached, recording, share } = require('../mutation/ahk-coverage.cjs');
 const { judging, readSteps, refusedLine } = require('../mutation/ahk-batch.cjs');
 const { stagesOf } = require('../mutation/ahk-lane.cjs');
 const { openRunner } = require('../mutation/ahk-runner.cjs');
@@ -225,6 +225,17 @@ assert.match(
 	recording('#Include unit/a.ahk\nTEST_STATE_PUT_BACK := ProcessStatePutBack'),
 	/MutationWrite\("loading"\)\n#Include unit\/a\.ahk\nMutationWrite\("unit\/a\.ahk"\)/,
 	'what a test file enters as it loads is told apart from the driver around it'
+);
+assert.deepEqual(
+	share({ ids: [11, 12] }, [{ reached: [12, 40] }, { reached: [40] }, { reached: [11] }], [40, 11]),
+	{
+		reached: [
+			[0, [1]],
+			[2, [0]]
+		],
+		loading: [0]
+	},
+	'the coverage kept of a source names its own functions only'
 );
 const reached = readReached('loading\t7\nunit/a.ahk\t3\n1\t4\n1\t5\n2\t4\n');
 assert.deepEqual(reached.loading, [7]);

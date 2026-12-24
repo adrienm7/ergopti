@@ -28,7 +28,7 @@ const RECEIVER = 'MutationReached';
 // Test files of one coverage process, and how long it may take.
 const COVERAGE_FILES = 12;
 const COVERAGE_LIMIT_MS = 600000;
-const COVERAGE_FORMAT = 2;
+const COVERAGE_FORMAT = 3;
 const QUOTED_OUTPUT = 2000;
 
 const digest = (value) => createHash('sha256').update(value).digest('hex').slice(0, 16);
@@ -116,6 +116,20 @@ function readReached(log) {
 	return { tests, files, loading };
 }
 
+/**
+ * What some tests enter in one source, by the ordinals of its functions: the
+ * numbers they report change with the selection of sources.
+ */
+function share({ ids }, tests, loading) {
+	const ordinals = new Map(ids.map((id, index) => [id, index]));
+	const own = (list) => list.filter((id) => ordinals.has(id)).map((id) => ordinals.get(id));
+	const reached = tests.map((test, at) => [at, own(test.reached)]);
+	return {
+		reached: reached.filter(([, functions]) => functions.length > 0),
+		loading: own(loading)
+	};
+}
+
 /** Measures which functions each test enters. */
 class Coverage {
 	/** @param {object} parts session, roots, suite, runner, hashes, cache and each of the lane. */
@@ -126,23 +140,49 @@ class Coverage {
 		this.loading = new Set();
 	}
 
-	/** Reads or measures the coverage of every test file for the sources given. */
+	/**
+	 * Reads or measures the coverage of every test file for the sources given.
+	 * Each pair is kept apart, so another selection of sources reuses it.
+	 */
 	async measure(files, sources) {
-		const texts = [...sources].map(([file, { source }]) => [file, digest(source)]);
-		const stamp = digest(JSON.stringify([COVERAGE_FORMAT, ...texts]));
-		const key = (file) => `coverage:${stamp}:${file}:${this.hashes.get(file)}`;
-		const left = files.filter((file) => !this.cache.get(key(file)));
-		if (left.length > 0) await this.fill(left, [...sources.values()], key);
-		for (const { tests, loading } of files.map((file) => this.cache.get(key(file)))) {
-			loading.forEach((id) => this.loading.add(id));
+		const wanted = [...sources].map(([file, entry]) => ({
+			file,
+			hash: digest(entry.source),
+			...entry
+		}));
+		const own = (file) => `coverage:${COVERAGE_FORMAT}:${file}:${this.hashes.get(file)}`;
+		const pair = (file, source) => `${own(file)}:${source.file}:${source.hash}`;
+		const known = (file) =>
+			this.cache.get(own(file)) && wanted.every((source) => this.cache.get(pair(file, source)));
+		const left = files.filter((file) => !known(file));
+		if (left.length > 0)
+			await this.fill(left, wanted, (file, tests, loading) => {
+				const mine = tests.filter((test) => test.file === file);
+				const list = mine.map(({ test, ms }) => ({ file, test, ms }));
+				for (const source of wanted)
+					this.cache.set(pair(file, source), share(source, mine, loading));
+				this.cache.set(own(file), list);
+			});
+		for (const file of files) {
+			const tests = this.cache.get(own(file));
 			this.all.push(...tests);
-			for (const test of tests)
-				for (const id of test.reached) this.tests.set(id, [...(this.tests.get(id) || []), test]);
+			for (const source of wanted) this.read(source, tests, this.cache.get(pair(file, source)));
 		}
 	}
 
-	/** Measures the files the cache knows nothing of. */
-	async fill(left, sources, key) {
+	/** Takes what the tests of one file enter in one source. */
+	read({ ids }, tests, { reached, loading }) {
+		for (const index of loading) this.loading.add(ids[index]);
+		for (const [at, functions] of reached)
+			for (const index of functions) {
+				const id = ids[index];
+				if (!this.tests.has(id)) this.tests.set(id, []);
+				this.tests.get(id).push(tests[at]);
+			}
+	}
+
+	/** Measures the files the cache does not know, and hands over each one's tests. */
+	async fill(left, sources, keep) {
 		console.log(`  windows: measuring what ${left.length} test file(s) reach`);
 		const batches = [];
 		for (let index = 0; index < left.length; index += COVERAGE_FILES)
@@ -151,8 +191,7 @@ class Coverage {
 		try {
 			await this.each(batches, async (batch, worker) => {
 				const { tests, loading } = await this.run(batch, worker);
-				for (const file of batch)
-					this.cache.set(key(file), { tests: tests.filter((test) => test.file === file), loading });
+				for (const file of batch) keep(file, tests, loading);
 			});
 		} finally {
 			this.writeSources(sources, ({ source }) => source);
@@ -220,4 +259,4 @@ class Coverage {
 	}
 }
 
-module.exports = { Coverage, digest, instrument, readReached, recording };
+module.exports = { Coverage, digest, instrument, readReached, recording, share };
