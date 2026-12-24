@@ -495,6 +495,22 @@
 			"cmd": "node",
 			"args": ["tools/test/test-package-api.cjs"],
 			"repro": "npm run test:package-api"
+		},
+		{
+			"id": "package-units",
+			"ordinal": 979,
+			"name": "the packages npm receives pass their own unit tests",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": [
+				"--test",
+				"packages/analysis/corpus/tests/common/unit/*.test.js",
+				"packages/features/ergotype-engine/tests/common/unit/*.test.js",
+				"packages/layout/format/tests/common/unit/*.test.cjs",
+				"packages/layout/generator/tests/common/unit/*.test.cjs",
+				"packages/services/ai/tests/common/integration/*.test.js",
+				"packages/services/i18n/tests/common/unit/*.test.js"
+			],
+			"repro": "npm run test:package-units"
 		}
 	]
 }

@@ -2,9 +2,44 @@
 
 # @ergopti/ai
 
-Runs local and remote language models for text prediction: the model
-catalogue, the Ollama and MLX servers it installs, and the request engine of
-each driver.
+A catalogue that lets your users choose a language model.
+
+- **Remote providers**: over fifty, with the address of their API, its dialect and a sensible first model.
+- **Local servers**: Ollama's neighbours, from LM Studio to llama.cpp, with the address each listens on.
+- **Open models**: who made each one, and the disk and memory it needs with Ollama or MLX, so you offer only what the
+  computer can run.
+
+It is data and three functions, without a dependency or a request: calling the model stays yours.
+
+```sh
+npm install @ergopti/ai
+```
+
+<!-- example -->
+
+```js
+import { listLocalServers, listModels, listProviders } from '@ergopti/ai';
+
+const mistral = listProviders().find(({ id }) => id === 'mistral');
+console.log(mistral?.label, mistral?.baseUrl, mistral?.format);
+
+const lmStudio = listLocalServers().find(({ id }) => id === 'lmstudio');
+console.log(lmStudio?.baseUrl);
+
+const fits = listModels({ engine: 'ollama', maxRamGb: 8 });
+console.log(fits.every(({ memory }) => memory.ollama && memory.ollama.ramGb <= 8));
+```
+
+It prints:
+
+```text
+Mistral https://api.mistral.ai/v1 openai
+http://127.0.0.1:1234/v1
+true
+```
+
+The 0.x versions may still change their API; the [changelog](CHANGELOG.md) says how. The package comes from
+[Ergopti](https://github.com/adrienm7/ergopti), an ergonomic layout and its apps.
 
 ## Purpose
 
@@ -30,6 +65,9 @@ size, memory estimate, engine compatibility). `src/common/engine/` is the
 shared Lua engine (request plans, prediction, policies, local servers, the
 API clients) and `src/common/adapters/python/` the managed Ollama helpers;
 `src/<os>/engine/` and `src/<os>/adapters/` hold each driver's side.
+
+npm receives `src/common/index.js` (`listProviders`, `listLocalServers`,
+`listModels`) and the three files it reads.
 
 ## Data
 
