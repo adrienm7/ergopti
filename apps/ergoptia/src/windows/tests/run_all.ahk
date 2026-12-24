@@ -2178,6 +2178,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/ai/nav_event_owner/test_lifecycle_replay.ahk
 #Include unit/ai/nav_event_owner/test_shutdown_preflight.ahk
 #Include unit/ai/nav_event_owner/test_recovery_admission.ahk
+#Include unit/ai/nav_event_owner/test_stop_receipts.ahk
 #Include unit/ai/nav_event_owner/test_start_publication.ahk
 #Include unit/ai/nav_event_owner/test_profile_swap_receipts.ahk
 #Include unit/ai/nav_event_owner/test_profile_order_admission.ahk
@@ -2943,6 +2944,8 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/ai/servers/test_ollama_managed_install_steps.ahk
 #Include unit/ai/servers/test_ollama_managed_session.ahk
 #Include unit/ai/servers/test_ollama_managed_custody.ahk
+#Include unit/ai/servers/test_ollama_managed_window.ahk
+#Include unit/ai/servers/test_ollama_managed_plan.ahk
 #Include unit/ai/servers/test_ollama_runtime_uninstall.ahk
 #Include unit/ai/servers/test_ollama_uninstall_ports.ahk
 #Include unit/ai/servers/test_ollama_window_session.ahk
