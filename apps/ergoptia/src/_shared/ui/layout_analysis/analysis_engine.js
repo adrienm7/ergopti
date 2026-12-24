@@ -111,6 +111,7 @@ var LAYOUT_ANALYSIS = (function () {
 	 * shows it in the reader's language (layout_analysis.error.<code>).
 	 */
 	class AnalysisError extends Error {
+		/** @param {string} code @param {Record<string, unknown>} values @param {string} message */
 		constructor(code, values, message) {
 			super(`layout_analysis: ${message}`);
 			this.name = 'AnalysisError';
@@ -828,7 +829,8 @@ var LAYOUT_ANALYSIS = (function () {
 
 	/**
 	 * Checks and returns a layout in the library shape.
-	 * @param {object} layout - {id, name, rows: code → [base, shift, altgr,
+	 * @template {object} Layout
+	 * @param {Layout} layout - {id, name, rows: code → [base, shift, altgr,
 	 *   shift_altgr, ...its own levels], dead?: state → {typed: output |
 	 *   {dead: state}} (typed is a character, or « dead:<state> » for the dead
 	 *   key entering <state>), command?: code → letter, fingering?: 'standard'
@@ -838,7 +840,7 @@ var LAYOUT_ANALYSIS = (function () {
 	 *   context? and magic? (checkContext): code → [null | {repeat: 1|2} |
 	 *   {magic: id} per level] and id → {rules: [{after, types}], fallback?}.
 	 *   A cell is a string, null, or {dead: state}.
-	 * @returns {object} The same layout, with empty dead/command maps filled in.
+	 * @returns {Layout} The same layout, with empty dead/command maps filled in.
 	 * @throws {Error} On a malformed layout.
 	 */
 	function layoutFromRows(layout) {
@@ -1023,7 +1025,14 @@ var LAYOUT_ANALYSIS = (function () {
 		return data().model.mod_tap_thumb_keys.slice();
 	}
 
-	/** The layouts of the shared library, in the library shape. */
+	/**
+	 * The layouts of the shared library, in the library shape (layoutFromRows says each part).
+	 * @returns {Array<{id: string, name: string, language: string, origin: string,
+	 *   source: string, authors: string[], year?: number, url: string, licence: string,
+	 *   fingering: string, family: string, geometry: string,
+	 *   rows: Record<string, Array<string|{dead: string}|null>>, command: Record<string, string>,
+	 *   dead: Record<string, Record<string, string|{dead: string}>>}>}
+	 */
 	function libraryLayouts() {
 		return data().layouts.map(layoutFromRows);
 	}
@@ -2950,11 +2959,16 @@ var LAYOUT_ANALYSIS = (function () {
 	 *   'best' (the default) types each character the way that costs least in
 	 *   its context and uses the multi-character outputs that save keystrokes
 	 *   (planTyping); 'fixed' types each its cheapest way out of context.
-	 * @returns {{layout: object, keyboard: string, metrics: Object<string, number>, incomplete: boolean,
+	 * @returns {{layout: {id: string, name: string}, keyboard: string,
+	 *   metrics: Object<string, number>, incomplete: boolean,
 	 *   score: {total: number, reference: number, mark: number, contributions: Object<string, number>},
-	 *   [part: string]: any}} Also parts, fingers, fingerShares, idealLoad, hands, rows, coverage,
-	 *   trigramClasses, keys, typing, simplicity and referenceBasis (QWERTY's measures on the same
-	 *   table and options, which the mark reads the score against: score()).
+	 *   parts: Record<string, Record<string, number>>, fingers: Record<string, number>,
+	 *   fingerShares: Record<string, number>, idealLoad: Record<string, number>,
+	 *   fingerDistance: Record<string, number>, hands: {left: number, right: number},
+	 *   rows: Record<string, number>, trigramClasses: Record<string, number>,
+	 *   keys: Record<string, object>, coverage: object, typing: object, simplicity: object,
+	 *   referenceBasis: object}} referenceBasis: QWERTY's measures on the same table and
+	 *   options, which the mark reads the score against (score()).
 	 */
 	function analyse(layoutInput, ngrams, options) {
 		const opts = options || {};
@@ -4816,7 +4830,8 @@ var LAYOUT_ANALYSIS = (function () {
 	 * @param {object} layoutInput - Library shape (see layoutFromRows).
 	 * @param {object} ngrams - Counts or prepareNgrams() output.
 	 * @param {{keyboard?: string, profile?: object, typing?: string}} [options] - As analyse().
-	 * @returns {{board: object, chords: string[], ways: Map, choose: function}}
+	 * @returns {{board: object, chords: string[], ways: Map<string, object[]>,
+	 *   choose: (before: string|null, token: string, after: string|null) => number}}
 	 *   choose(before, token, after) → index in ways.get(token); before and
 	 *   after are tokens the layout types, or null at an edge.
 	 */
@@ -5341,7 +5356,8 @@ var LAYOUT_ANALYSIS = (function () {
 		);
 	}
 
-	/** The bounded word table of a text: wordTable(countWords(text)). */
+	/** The bounded word table of a text: wordTable(countWords(text)). @param {string} text @returns {Record<string, number>} */
+
 	function wordsFromText(text) {
 		return wordTable(countWords(text));
 	}
@@ -5356,7 +5372,7 @@ var LAYOUT_ANALYSIS = (function () {
 	 * ways of typing chosen the same way (typing option included). A word with
 	 * a character the layout cannot type is listed apart.
 	 * @param {object} layoutInput - Library shape (see layoutFromRows).
-	 * @param {object|Array} words - word → count, or [[word, count], ...].
+	 * @param {Record<string, number>|Array<[string, number]>} words - word → count, or [[word, count], ...].
 	 * @param {{keyboard?: string, profile?: object, weights?: object, grades?: object,
 	 *   typing?: string}} [options]
 	 *   - As analyse().
@@ -6123,7 +6139,7 @@ var LAYOUT_ANALYSIS = (function () {
 	 * character its cheapest way out of context (the ways compiled once), and
 	 * kept when the given codes follow each other in its keys.
 	 * @param {object} layoutInput - Library shape (see layoutFromRows).
-	 * @param {object|Array} words - word → count, or [[word, count], ...].
+	 * @param {Record<string, number>|Array<[string, number]>} words - word → count, or [[word, count], ...].
 	 * @param {string[]} codes - Two or three KeyboardEvent codes, in order.
 	 * @param {{keyboard?: string, profile?: object, limit?: number}} [options] - limit: at most
 	 *   this many words (all when absent).
@@ -6240,6 +6256,7 @@ var LAYOUT_ANALYSIS = (function () {
 
 	/** A values query that does not read: a stable code and where, for the page's words. */
 	class QueryError extends Error {
+		/** @param {string} code @param {number} at @param {string} [token] */
 		constructor(code, at, token) {
 			super(`${code} at ${at}${token ? `: ${token}` : ''}`);
 			this.name = 'QueryError';
@@ -6549,7 +6566,8 @@ var LAYOUT_ANALYSIS = (function () {
 		}));
 	}
 
-	/** The format a keyboard has when nothing chose one. */
+	/** The format a keyboard has when nothing chose one. @returns {string} A keyboard_formats id. */
+
 	function defaultKeyboardFormat() {
 		return data().model.default_keyboard_format;
 	}
@@ -6942,7 +6960,10 @@ var LAYOUT_ANALYSIS = (function () {
 		return digits.size * 10;
 	}
 
-	/** A copy of the model's shortcut table: each letter's usefulness, each key's ease. */
+	/**
+	 * A copy of the model's shortcut table: each letter's usefulness, each key's ease.
+	 * @returns {{letters: Record<string, number>, ease: Record<string, number>}}
+	 */
 	function defaultShortcuts() {
 		const { model } = data();
 		return {
@@ -6984,7 +7005,7 @@ var LAYOUT_ANALYSIS = (function () {
 		return { letters: Object.assign({}, table.letters), ease: Object.assign({}, table.ease) };
 	}
 
-	/** A copy of the compact form factors' weights (analysis_model.json form_factors). */
+	/** A copy of the compact form factors' weights (form_factors). @returns {Record<string, number>} */
 	function defaultFormFactorWeights() {
 		return Object.fromEntries(
 			Object.entries(data().model.form_factors).map(([id, form]) => [id, form.weight])
@@ -7024,7 +7045,8 @@ var LAYOUT_ANALYSIS = (function () {
 		return Object.assign({}, weights);
 	}
 
-	/** A copy of the default ideal finger load (analysis_model.json). */
+	/** A copy of the default ideal finger load (analysis_model.json). @returns {Record<string, number>} Finger → %. */
+
 	function defaultIdealLoad() {
 		return Object.assign({}, data().model.ideal_finger_load);
 	}
@@ -8819,7 +8841,8 @@ var LAYOUT_ANALYSIS = (function () {
 	// ======= 8/ Score ======
 	// =======================
 
-	/** A copy of the default weights (score_weights.json). */
+	/** A copy of the default weights (score_weights.json). @returns {Record<string, number>} */
+
 	function defaultWeights() {
 		return Object.assign({}, data().weights);
 	}
@@ -9491,7 +9514,7 @@ var LAYOUT_ANALYSIS = (function () {
 	/**
 	 * Reads a score settings file, whole or not at all: every entry present,
 	 * none unknown, each value checked, so a partial file is never applied.
-	 * @param {*} value - The file's parsed JSON.
+	 * @param {unknown} value - The file's parsed JSON.
 	 * @returns {{weights: object, floors: object, grades: object, idealLoad: object,
 	 *   shortcuts: object, formWeights: object}} The settings, ready for analyse().
 	 * @throws {AnalysisError} config_not_object, config_unknown_key,
@@ -9505,24 +9528,19 @@ var LAYOUT_ANALYSIS = (function () {
 			throw new AnalysisError('config_not_object', {}, 'a score settings file is a JSON object');
 		// Its format and version first: a file of an older version says so, not
 		// that it lacks the entries that version did not have.
-		if (value.format !== SCORE_CONFIG_FORMAT)
-			throw new AnalysisError(
-				'config_format',
-				{ found: String(value.format) },
-				`format ${value.format} is not ${SCORE_CONFIG_FORMAT}`
-			);
-		if (value.schema_version !== SCORE_CONFIG_VERSION)
-			throw new AnalysisError(
-				'config_version',
-				{ found: String(value.schema_version), expected: String(SCORE_CONFIG_VERSION) },
-				`score settings version ${value.schema_version} is not ${SCORE_CONFIG_VERSION}`
-			);
-		if (value.analyser !== SCORE_CONFIG_ANALYSER)
-			throw new AnalysisError(
-				'config_analyser',
-				{ found: String(value.analyser), expected: SCORE_CONFIG_ANALYSER },
-				`score settings for ${value.analyser}, not ${SCORE_CONFIG_ANALYSER}`
-			);
+		for (const [key, code, expected] of [
+			['format', 'config_format', SCORE_CONFIG_FORMAT],
+			['schema_version', 'config_version', SCORE_CONFIG_VERSION],
+			['analyser', 'config_analyser', SCORE_CONFIG_ANALYSER]
+		]) {
+			const found = value[key];
+			if (found !== expected)
+				throw new AnalysisError(
+					code,
+					{ found: String(found), expected: String(expected) },
+					`score settings ${key} ${found} is not ${expected}`
+				);
+		}
 		for (const key of Object.keys(value))
 			if (!SCORE_CONFIG_KEYS.includes(key))
 				throw new AnalysisError(
@@ -9533,58 +9551,8 @@ var LAYOUT_ANALYSIS = (function () {
 		for (const key of SCORE_CONFIG_KEYS)
 			if (!(key in value))
 				throw new AnalysisError('config_missing', { key }, `the score settings lack ${key}`);
-		if (!isObject(value.weights))
-			throw new AnalysisError('config_weight_type', { key: 'weights' }, 'weights is not an object');
-		const defaults = data().weights;
-		for (const id of Object.keys(value.weights))
-			if (!(id in defaults))
-				throw new AnalysisError(
-					'config_unknown_key',
-					{ key: `weights.${id}` },
-					`unknown weight ${id}`
-				);
-		const weights = {};
-		for (const id of Object.keys(defaults)) {
-			const key = `weights.${id}`;
-			if (!(id in value.weights))
-				throw new AnalysisError('config_missing', { key }, `the score settings lack ${key}`);
-			const weight = value.weights[id];
-			if (typeof weight !== 'number')
-				throw new AnalysisError('config_weight_type', { key }, `${key} is not a number`);
-			if (!Number.isFinite(weight) || weight < 0)
-				throw new AnalysisError(
-					'config_weight_range',
-					{ key, value: weight },
-					`${key} must be a finite number >= 0`
-				);
-			weights[id] = weight;
-		}
-		if (!isObject(value.floors))
-			throw new AnalysisError('config_weight_type', { key: 'floors' }, 'floors is not an object');
-		const defaultFloorsOf = data().floors;
-		for (const id of Object.keys(value.floors))
-			if (!(id in defaultFloorsOf))
-				throw new AnalysisError(
-					'config_unknown_key',
-					{ key: `floors.${id}` },
-					`unknown floor ${id}`
-				);
-		const floors = {};
-		for (const id of Object.keys(defaultFloorsOf)) {
-			const key = `floors.${id}`;
-			if (!(id in value.floors))
-				throw new AnalysisError('config_missing', { key }, `the score settings lack ${key}`);
-			const floor = value.floors[id];
-			if (typeof floor !== 'number')
-				throw new AnalysisError('config_weight_type', { key }, `${key} is not a number`);
-			if (!Number.isFinite(floor) || floor < 0)
-				throw new AnalysisError(
-					'config_weight_range',
-					{ key, value: floor },
-					`${key} must be a finite number >= 0`
-				);
-			floors[id] = floor;
-		}
+		const weights = readConfigNumbers('weights', value.weights, data().weights, isObject);
+		const floors = readConfigNumbers('floors', value.floors, data().floors, isObject);
 		const grades = readConfigGrades(value.grades, isObject);
 		for (const key of ['ideal_load', 'shortcuts', 'form_weights'])
 			if (!isObject(value[key]))
@@ -9597,6 +9565,42 @@ var LAYOUT_ANALYSIS = (function () {
 			shortcuts: shortcuts(value.shortcuts),
 			formWeights: formFactorWeights(value.form_weights)
 		};
+	}
+
+	/**
+	 * One table of numbers of a score settings file: every entry of the defaults
+	 * present, none unknown, each a finite number >= 0.
+	 * @param {string} name - The table's name in the file.
+	 * @param {unknown} value - The table.
+	 * @param {Record<string, number>} defaults - The model's.
+	 * @param {function(*): boolean} isObject - readScoreConfig's object test.
+	 * @returns {Record<string, number>} A checked copy, in the defaults' order.
+	 * @throws {AnalysisError} As readScoreConfig.
+	 */
+	function readConfigNumbers(name, value, defaults, isObject) {
+		const refuse = (code, values, reason) => {
+			throw new AnalysisError(code, values, reason);
+		};
+		if (!isObject(value)) refuse('config_weight_type', { key: name }, `${name} is not an object`);
+		for (const id of Object.keys(value))
+			if (!(id in defaults))
+				refuse('config_unknown_key', { key: `${name}.${id}` }, `unknown entry ${name}.${id}`);
+		return Object.fromEntries(
+			Object.keys(defaults).map((id) => {
+				const key = `${name}.${id}`;
+				const number = value[id];
+				if (!(id in value)) refuse('config_missing', { key }, `the score settings lack ${key}`);
+				if (typeof number !== 'number')
+					refuse('config_weight_type', { key }, `${key} is not a number`);
+				if (!Number.isFinite(number) || number < 0)
+					refuse(
+						'config_weight_range',
+						{ key, value: number },
+						`${key} must be a finite number >= 0`
+					);
+				return [id, number];
+			})
+		);
 	}
 
 	/**
@@ -9620,30 +9624,22 @@ var LAYOUT_ANALYSIS = (function () {
 				);
 		const out = {};
 		for (const [metric, ids] of Object.entries(GRADES)) {
-			const tableKey = `grades.${metric}`;
+			const at = `grades.${metric}`;
 			if (!(metric in value))
-				throw new AnalysisError(
-					'config_missing',
-					{ key: tableKey },
-					`the score settings lack ${tableKey}`
-				);
+				throw new AnalysisError('config_missing', { key: at }, `the score settings lack ${at}`);
 			const table = value[metric];
 			if (!isObject(table))
-				throw new AnalysisError(
-					'config_weight_type',
-					{ key: tableKey },
-					`${tableKey} is not an object`
-				);
+				throw new AnalysisError('config_weight_type', { key: at }, `${at} is not an object`);
 			for (const grade of Object.keys(table))
 				if (!ids.includes(grade))
 					throw new AnalysisError(
 						'config_unknown_key',
-						{ key: `${tableKey}.${grade}` },
-						`unknown grade ${tableKey}.${grade}`
+						{ key: `${at}.${grade}` },
+						`unknown grade ${at}.${grade}`
 					);
 			out[metric] = {};
 			for (const grade of ids) {
-				const key = `${tableKey}.${grade}`;
+				const key = `${at}.${grade}`;
 				if (!(grade in table))
 					throw new AnalysisError('config_missing', { key }, `the score settings lack ${key}`);
 				const factor = table[grade];

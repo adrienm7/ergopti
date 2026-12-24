@@ -545,13 +545,13 @@
 						"params": [
 							{
 								"name": "layout",
-								"type": "object",
+								"type": "Layout",
 								"optional": false,
 								"description": "{id, name, rows: code → [base, shift, altgr, shift_altgr, ...its own levels], dead?: state → {typed: output | {dead: state}} (typed is a character, or « dead:<state> » for the dead key entering <state>), command?: code → letter, fingering?: 'standard' | 'angle', levels? and modifiers? (checkLevels): [{id, shift?, hold?: modifier names}] and name → {label, for_left_hand, for_right_hand, tap_keys?: those of its keys that also type when tapped (tap-holds)}}, context? and magic? (checkContext): code → [null | {repeat: 1|2} | {magic: id} per level] and id → {rules: [{after, types}], fallback?}. A cell is a string, null, or {dead: state}."
 							}
 						],
 						"returns": {
-							"type": "object",
+							"type": "Layout",
 							"description": "The same layout, with empty dead/command maps filled in."
 						},
 						"throws": [
@@ -851,7 +851,7 @@
 						"name": "defaultKeyboardFormat",
 						"kind": "function",
 						"signature": "defaultKeyboardFormat()",
-						"description": "The format a keyboard has when nothing chose one.",
+						"description": "The format a keyboard has when nothing chose one. @returns {string} A keyboard_formats id.",
 						"params": [],
 						"returns": null,
 						"throws": [],
@@ -885,9 +885,12 @@
 						"name": "libraryLayouts",
 						"kind": "function",
 						"signature": "libraryLayouts()",
-						"description": "The layouts of the shared library, in the library shape.",
+						"description": "The layouts of the shared library, in the library shape (layoutFromRows says each part).",
 						"params": [],
-						"returns": null,
+						"returns": {
+							"type": "Array<{id: string, name: string, language: string, origin: string, source: string, authors: string[], year?: number, url: string, licence: string, fingering: string, family: string, geometry: string, rows: Record<string, Array<string|{dead: string}|null>>, command: Record<string, string>, dead: Record<string, Record<string, string|{dead: string}>>}>",
+							"description": ""
+						},
 						"throws": [],
 						"deprecated": false,
 						"source": "packages/analysis/analyzer/src/common/analysis_engine.js"
@@ -984,7 +987,7 @@
 							}
 						],
 						"returns": {
-							"type": "{board: object, chords: string[], ways: Map, choose: function}",
+							"type": "{board: object, chords: string[], ways: Map<string, object[]>, choose: (before: string|null, token: string, after: string|null) => number}",
 							"description": "choose(before, token, after) → index in ways.get(token); before and after are tokens the layout types, or null at an edge."
 						},
 						"throws": [],
@@ -1179,8 +1182,8 @@
 							}
 						],
 						"returns": {
-							"type": "{layout: object, keyboard: string, metrics: Object<string, number>, incomplete: boolean, score: {total: number, reference: number, mark: number, contributions: Object<string, number>}, [part: string]: any}",
-							"description": "Also parts, fingers, fingerShares, idealLoad, hands, rows, coverage, trigramClasses, keys, typing, simplicity and referenceBasis (QWERTY's measures on the same table and options, which the mark reads the score against: score())."
+							"type": "{layout: {id: string, name: string}, keyboard: string, metrics: Object<string, number>, incomplete: boolean, score: {total: number, reference: number, mark: number, contributions: Object<string, number>}, parts: Record<string, Record<string, number>>, fingers: Record<string, number>, fingerShares: Record<string, number>, idealLoad: Record<string, number>, fingerDistance: Record<string, number>, hands: {left: number, right: number}, rows: Record<string, number>, trigramClasses: Record<string, number>, keys: Record<string, object>, coverage: object, typing: object, simplicity: object, referenceBasis: object}",
+							"description": "referenceBasis: QWERTY's measures on the same table and options, which the mark reads the score against (score())."
 						},
 						"throws": [],
 						"deprecated": false,
@@ -1618,7 +1621,7 @@
 						"name": "wordsFromText",
 						"kind": "function",
 						"signature": "wordsFromText(text)",
-						"description": "The bounded word table of a text: wordTable(countWords(text)).",
+						"description": "The bounded word table of a text: wordTable(countWords(text)). @param {string} text @returns {Record<string, number>}",
 						"params": [],
 						"returns": null,
 						"throws": [],
@@ -1639,7 +1642,7 @@
 							},
 							{
 								"name": "words",
-								"type": "object|Array",
+								"type": "Record<string, number>|Array<[string, number]>",
 								"optional": false,
 								"description": "word → count, or [[word, count], ...]."
 							},
@@ -2029,7 +2032,7 @@
 							},
 							{
 								"name": "words",
-								"type": "object|Array",
+								"type": "Record<string, number>|Array<[string, number]>",
 								"optional": false,
 								"description": "word → count, or [[word, count], ...]."
 							},
@@ -2192,7 +2195,7 @@
 						"name": "defaultWeights",
 						"kind": "function",
 						"signature": "defaultWeights()",
-						"description": "A copy of the default weights (score_weights.json).",
+						"description": "A copy of the default weights (score_weights.json). @returns {Record<string, number>}",
 						"params": [],
 						"returns": null,
 						"throws": [],
@@ -2335,7 +2338,7 @@
 						"params": [
 							{
 								"name": "value",
-								"type": "*",
+								"type": "unknown",
 								"optional": false,
 								"description": "The file's parsed JSON."
 							}
@@ -2354,7 +2357,7 @@
 						"name": "defaultIdealLoad",
 						"kind": "function",
 						"signature": "defaultIdealLoad()",
-						"description": "A copy of the default ideal finger load (analysis_model.json).",
+						"description": "A copy of the default ideal finger load (analysis_model.json). @returns {Record<string, number>} Finger → %.",
 						"params": [],
 						"returns": null,
 						"throws": [],
@@ -2390,7 +2393,10 @@
 						"signature": "defaultShortcuts()",
 						"description": "A copy of the model's shortcut table: each letter's usefulness, each key's ease.",
 						"params": [],
-						"returns": null,
+						"returns": {
+							"type": "{letters: Record<string, number>, ease: Record<string, number>}",
+							"description": ""
+						},
 						"throws": [],
 						"deprecated": false,
 						"source": "packages/analysis/analyzer/src/common/analysis_engine.js"
@@ -2422,7 +2428,7 @@
 						"name": "defaultFormFactorWeights",
 						"kind": "function",
 						"signature": "defaultFormFactorWeights()",
-						"description": "A copy of the compact form factors' weights (analysis_model.json form_factors).",
+						"description": "A copy of the compact form factors' weights (form_factors). @returns {Record<string, number>}",
 						"params": [],
 						"returns": null,
 						"throws": [],
@@ -3016,7 +3022,7 @@
 			],
 			"readme": {
 				"title": "@ergopti/optimizer",
-				"summary": "Search for a better keyboard layout on your own texts.\n\nIt moves keys, scores each arrangement with [`@ergopti/analyzer`](https://www.npmjs.com/package/@ergopti/analyzer) and\nkeeps the best, within the limits you set: keys that must stay (the Ctrl + Z X C V shortcuts), letters only or\npunctuation too, digits, the AltGr level. The same seed gives the same layout on every machine, in Node or in a Web\nWorker.\n\n```sh\nnpm install @ergopti/optimizer @ergopti/analyzer\n```\n\n<!-- example -->\n\n```js\nimport * as analyzer from '@ergopti/analyzer';\nimport { incrementalObjective, problem, run } from '@ergopti/optimizer';\n\nconst text = 'The quick brown fox jumps over the lazy dog, then the others follow it there.';\nconst ngrams = analyzer.prepareNgrams(analyzer.ngramsFromText(text));\n\n// Start from QWERTY; Z, X, C and V keep their place for the shortcuts.\nconst [qwerty] = analyzer.libraryLayouts();\nconst search = problem(analyzer, qwerty, { pinnedCodes: ['KeyZ', 'KeyX', 'KeyC', 'KeyV'] });\nconst { layout } = run(search, {\n\tobjective: incrementalObjective(analyzer, ngrams),\n\tseed: 1,\n\titerations: 2000,\n\trestarts: 1\n});\n\nfor (const [name, candidate] of [\n\t['QWERTY', qwerty],\n\t['Found', layout]\n]) {\n\tconst { score } = analyzer.analyse(candidate, ngrams);\n\tconsole.log(`${name}: mark ${Math.round(score.mark)}`);\n}\nconsole.log(\n\t['KeyA', 'KeyS', 'KeyD', 'KeyF'].map((code) => layout.rows[code][0]).join(' '),\n\t'under the left hand'\n);\n```\n\nIt prints:\n\n```text\nQWERTY: mark 100\nFound: mark 229\nk r o l under the left hand\n```\n\nOne sentence is only an example, and the search fits it too closely. Use a long text in the languages you type, and\nseveral restarts. The result is the best arrangement for the analyzer's weights, not the best layout for everybody.\n\nThe 0.x versions may still change their API; the [changelog](CHANGELOG.md) says how. The package comes from\n[Ergopti](https://github.com/adrienm7/ergopti), an ergonomic layout and its apps.",
+				"summary": "Search for a better keyboard layout on your own texts.\n\nIt moves keys, scores each arrangement with [`@ergopti/analyzer`](https://www.npmjs.com/package/@ergopti/analyzer) and\nkeeps the best, within the limits you set: keys that must stay (the Ctrl + Z X C V shortcuts), letters only or\npunctuation too, digits, the AltGr level. The same seed gives the same layout on every machine, in Node or in a Web\nWorker.\n\n```sh\nnpm install @ergopti/optimizer @ergopti/analyzer\n```\n\n<!-- example -->\n\n```js\nimport * as analyzer from '@ergopti/analyzer';\nimport { incrementalObjective, problem, run } from '@ergopti/optimizer';\n\nconst text = 'The quick brown fox jumps over the lazy dog, then the others follow it there.';\nconst ngrams = analyzer.prepareNgrams(analyzer.ngramsFromText(text));\n\n// Start from QWERTY; Z, X, C and V keep their place for the shortcuts.\nconst [qwerty] = analyzer.libraryLayouts();\nconst search = problem(analyzer, qwerty, { pinnedCodes: ['KeyZ', 'KeyX', 'KeyC', 'KeyV'] });\nconst { layout } = run(search, {\n\tobjective: incrementalObjective(analyzer, ngrams),\n\tseed: 1,\n\titerations: 2000,\n\trestarts: 1\n});\n\nfor (const [name, candidate] of Object.entries({ QWERTY: qwerty, Found: layout })) {\n\tconst { score } = analyzer.analyse(candidate, ngrams);\n\tconsole.log(`${name}: mark ${Math.round(score.mark)}`);\n}\nconsole.log(\n\t['KeyA', 'KeyS', 'KeyD', 'KeyF'].map((code) => layout.rows[code][0]).join(' '),\n\t'under the left hand'\n);\n```\n\nIt prints:\n\n```text\nQWERTY: mark 100\nFound: mark 229\nk r o l under the left hand\n```\n\nOne sentence is only an example, and the search fits it too closely. Use a long text in the languages you type, and\nseveral restarts. The result is the best arrangement for the analyzer's weights, not the best layout for everybody.\n\nThe 0.x versions may still change their API; the [changelog](CHANGELOG.md) says how. The package comes from\n[Ergopti](https://github.com/adrienm7/ergopti), an ergonomic layout and its apps.",
 				"sections": [
 					{
 						"heading": "Purpose",
@@ -3052,7 +3058,7 @@
 					{
 						"section": "",
 						"language": "js",
-						"code": "import * as analyzer from '@ergopti/analyzer';\nimport { incrementalObjective, problem, run } from '@ergopti/optimizer';\n\nconst text = 'The quick brown fox jumps over the lazy dog, then the others follow it there.';\nconst ngrams = analyzer.prepareNgrams(analyzer.ngramsFromText(text));\n\n// Start from QWERTY; Z, X, C and V keep their place for the shortcuts.\nconst [qwerty] = analyzer.libraryLayouts();\nconst search = problem(analyzer, qwerty, { pinnedCodes: ['KeyZ', 'KeyX', 'KeyC', 'KeyV'] });\nconst { layout } = run(search, {\n\tobjective: incrementalObjective(analyzer, ngrams),\n\tseed: 1,\n\titerations: 2000,\n\trestarts: 1\n});\n\nfor (const [name, candidate] of [\n\t['QWERTY', qwerty],\n\t['Found', layout]\n]) {\n\tconst { score } = analyzer.analyse(candidate, ngrams);\n\tconsole.log(`${name}: mark ${Math.round(score.mark)}`);\n}\nconsole.log(\n\t['KeyA', 'KeyS', 'KeyD', 'KeyF'].map((code) => layout.rows[code][0]).join(' '),\n\t'under the left hand'\n);"
+						"code": "import * as analyzer from '@ergopti/analyzer';\nimport { incrementalObjective, problem, run } from '@ergopti/optimizer';\n\nconst text = 'The quick brown fox jumps over the lazy dog, then the others follow it there.';\nconst ngrams = analyzer.prepareNgrams(analyzer.ngramsFromText(text));\n\n// Start from QWERTY; Z, X, C and V keep their place for the shortcuts.\nconst [qwerty] = analyzer.libraryLayouts();\nconst search = problem(analyzer, qwerty, { pinnedCodes: ['KeyZ', 'KeyX', 'KeyC', 'KeyV'] });\nconst { layout } = run(search, {\n\tobjective: incrementalObjective(analyzer, ngrams),\n\tseed: 1,\n\titerations: 2000,\n\trestarts: 1\n});\n\nfor (const [name, candidate] of Object.entries({ QWERTY: qwerty, Found: layout })) {\n\tconst { score } = analyzer.analyse(candidate, ngrams);\n\tconsole.log(`${name}: mark ${Math.round(score.mark)}`);\n}\nconsole.log(\n\t['KeyA', 'KeyS', 'KeyD', 'KeyF'].map((code) => layout.rows[code][0]).join(' '),\n\t'under the left hand'\n);"
 					},
 					{
 						"section": "",
@@ -3211,7 +3217,7 @@
 						"name": "restartSeed",
 						"kind": "function",
 						"signature": "restartSeed(seed, k)",
-						"description": "The seed of restart k: the run's seed mixed with k, so restarts differ.",
+						"description": "The seed of restart k: the run's mixed with k. @param {number} seed @param {number} k @returns {number}",
 						"params": [],
 						"returns": null,
 						"throws": [],
@@ -3223,7 +3229,14 @@
 						"kind": "function",
 						"signature": "kindOf(cells)",
 						"description": "What kind of unit a pair of cells is, the first that matches of: empty,\nspace, digit, letter (on the base level), dead, punctuation, symbol.",
-						"params": [],
+						"params": [
+							{
+								"name": "cells",
+								"type": "Array<string|{dead: string}|null>",
+								"optional": false,
+								"description": "The cells, base level first."
+							}
+						],
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
@@ -3581,7 +3594,14 @@
 						"kind": "function",
 						"signature": "bestOf(results)",
 						"description": "The best of several partial results (one per worker): highest score, then\nlowest restart, so the split between workers never changes the winner.",
-						"params": [],
+						"params": [
+							{
+								"name": "results",
+								"type": "Result[]",
+								"optional": false,
+								"description": "@returns {Result|undefined}"
+							}
+						],
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
@@ -4341,7 +4361,7 @@
 							}
 						],
 						"returns": {
-							"type": "object",
+							"type": "KeyInput",
 							"description": ""
 						},
 						"throws": [],
@@ -8613,8 +8633,24 @@
 						"kind": "function",
 						"signature": "selectIndex(canonical, pressed)",
 						"description": "The keyMap index the modifierMap selects when exactly `pressed` are down.",
-						"params": [],
-						"returns": null,
+						"params": [
+							{
+								"name": "canonical",
+								"type": "object",
+								"optional": false,
+								"description": "The canonical form of a layout."
+							},
+							{
+								"name": "pressed",
+								"type": "string[]|Set<string>",
+								"optional": false,
+								"description": "The modifiers down."
+							}
+						],
+						"returns": {
+							"type": "number",
+							"description": ""
+						},
 						"throws": [],
 						"deprecated": false,
 						"source": "packages/layout/keyviz/src/common/keylayout.js"
@@ -8799,7 +8835,7 @@
 							}
 						],
 						"returns": {
-							"type": "object",
+							"type": "Readonly<import('../geometry.js').Geometry>",
 							"description": "The geometry."
 						},
 						"throws": [
@@ -9175,7 +9211,7 @@
 						"name": "format",
 						"kind": "function",
 						"signature": "format(template, values)",
-						"description": "Replaces {name} placeholders.",
+						"description": "Replaces {name} placeholders. @param {string} template @param {Record<string, string|number>} values @returns {string}",
 						"params": [],
 						"returns": null,
 						"throws": [],
@@ -9231,7 +9267,38 @@
 						"kind": "function",
 						"signature": "fitLegend(entry, room, unit, scale = TYPE_SCALE, width)",
 						"description": "The font size of a legend, shrunk until it fits the room it has, and the\nforced length when even the smallest size would overflow. The scale is\nTYPE_SCALE, or CLASSIC_TYPE_SCALE for the classic look; `width` measures it.",
-						"params": [],
+						"params": [
+							{
+								"name": "entry",
+								"type": "object",
+								"optional": false,
+								"description": "The legend, from the view model."
+							},
+							{
+								"name": "room",
+								"type": "number",
+								"optional": false,
+								"description": "Pixels it may take across."
+							},
+							{
+								"name": "unit",
+								"type": "number",
+								"optional": false,
+								"description": "Pixels of one key unit."
+							},
+							{
+								"name": "scale",
+								"type": "object",
+								"optional": true,
+								"description": ""
+							},
+							{
+								"name": "width",
+								"type": "(entry: object) => (number|undefined)",
+								"optional": true,
+								"description": "Its width in ems, when measured."
+							}
+						],
 						"returns": {
 							"type": "{size: number, length: number|null, step: string}",
 							"description": "Sizes in pixels."
@@ -9293,8 +9360,18 @@
 						"kind": "function",
 						"signature": "textEms(text)",
 						"description": "The width of a text in ems, from the kind of each character.",
-						"params": [],
-						"returns": null,
+						"params": [
+							{
+								"name": "text",
+								"type": "string",
+								"optional": false,
+								"description": ""
+							}
+						],
+						"returns": {
+							"type": "number",
+							"description": ""
+						},
 						"throws": [],
 						"deprecated": false,
 						"source": "packages/layout/keyviz/src/common/render.js"

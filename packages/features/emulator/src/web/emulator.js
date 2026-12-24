@@ -122,6 +122,20 @@ function clock(state, at) {
 // ============================
 
 /**
+ * @typedef {object} KeyInput
+ * @property {string} code - KeyboardEvent.code.
+ * @property {number} at - The time, in ms.
+ * @property {string} [key] - What the visitor's own layout types.
+ * @property {boolean} [repeat]
+ * @property {boolean} [shift]
+ * @property {boolean} [caps]
+ * @property {boolean} [option]
+ * @property {boolean} [ctrl]
+ * @property {boolean} [alt]
+ * @property {boolean} [win]
+ */
+
+/**
  * The physical side of a key press, which every event it causes shares.
  * @typedef {object} Press
  * @property {Record<string, boolean>} modifiers - The modifiers the hand holds.
@@ -270,8 +284,7 @@ const releasedAt = (at) => ({ modifiers: {}, native: undefined, at });
 /**
  * A physical key went down.
  * @param {EmulatorState} state
- * @param {{code: string, key?: string, at: number, repeat?: boolean, shift?: boolean,
- *   caps?: boolean, option?: boolean, ctrl?: boolean, alt?: boolean, win?: boolean}} event
+ * @param {KeyInput} event
  * @returns {object[]} The operations to apply.
  */
 function keydown(state, event) {
@@ -377,9 +390,13 @@ export function createEmulator(parts) {
 		layer: null
 	};
 	return Object.freeze({
+		/** A physical key went down. @param {KeyInput} event @returns {object[]} */
 		keydown: (event) => keydown(state, event),
+		/** A physical key went up. @param {KeyInput} event @returns {object[]} */
 		keyup: (event) => keyup(state, event),
+		/** Lets time pass: thresholds and timeouts. @param {number} at @returns {object[]} */
 		tick: (at) => tick(state, at),
+		/** A pointer event. @param {string|null} kind @param {number} at @returns {object[]} */
 		pointer: (kind, at) => pointer(state, kind, at),
 		/** Switches CapsWord (a menu or a tap action). @param {number} at @returns {object[]} */
 		toggleCapsWord(at) {
@@ -411,7 +428,7 @@ export function createEmulator(parts) {
 /**
  * The emulator's event of a browser KeyboardEvent.
  * @param {KeyboardEvent} event
- * @returns {object}
+ * @returns {KeyInput}
  */
 export function fromKeyboardEvent(event) {
 	const altGraph = event.getModifierState('AltGraph');
