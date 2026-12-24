@@ -480,6 +480,8 @@
 		"test:gui-title-audit": "node ./tools/test/test-gui-title-audit.cjs",
 		"test:error-dialog-page": "node ./tools/test/test-error-dialog-page.cjs",
 		"test:update-check-dialog": "node ./tools/test/test-update-check-dialog.cjs",
+		"test:ui-pages-behaviour": "node ./tools/test/test-ui-pages-behaviour.cjs",
+		"test:svelte-site-behaviour": "node ./tools/test/test-svelte-site-behaviour.cjs",
 		"test:config-cleanup-page": "node ./tools/test/test-config-cleanup-page.cjs",
 		"test:emulation-picker-page": "node ./tools/test/test-emulation-picker-page.cjs",
 		"test:hotstring-editor-palette-intent": "node ./tools/test/test-hotstring-editor-palette-intent.cjs",
