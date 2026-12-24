@@ -578,18 +578,14 @@ async function exerciseOtherLayoutKeyboard(page, origin, basePath) {
 					?.textContent === expected,
 			[id, visibleText(model.keys[id].base.text)]
 		);
-	const options = await page
-		.locator('#keyboard-layer-presentation option')
-		.evaluateAll((nodes) => nodes.map((node) => node.value));
 	const circumflex = Object.entries(model.keys).find(
 		([, cells]) => cells.base?.kind === 'dead' && cells.base.terminator === '^'
 	);
 	assert.ok(circumflex, 'bépo has its circumflex dead key on the base layer');
-	assert.ok(
-		options.includes('dead:' + circumflex[1].base.state),
-		"The layer select offers bépo's circumflex"
-	);
-	assert.ok(!options.includes('Layer'), 'bépo has no Ergopti+ layer');
+	// The drawing and the select's layers are not rendered in one step.
+	const offered = (value) => page.locator(`#keyboard-layer-presentation option[value="${value}"]`);
+	await offered('dead:' + circumflex[1].base.state).waitFor({ state: 'attached' });
+	assert.equal(await offered('Layer').count(), 0, 'bépo has no Ergopti+ layer');
 	await board.locator(`[data-key-id="${circumflex[0]}"]`).click();
 	const outputs = model.deadKeys[circumflex[1].base.state].keys;
 	for (const id of ['KeyA', 'KeyF']) await assertDeadKeyOutput(board, outputs, id);
