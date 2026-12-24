@@ -243,14 +243,14 @@ function readDll(bytes, options = {}) {
 	const b = img.b;
 	const trace = options.trace ? [] : null;
 	const targets = new Map();
-	let tracing = true;
 	const traced = (value) => {
-		if (trace && tracing) trace.push(value);
+		if (trace) trace.push(value);
 		return value;
 	};
 	const u8 = (rva) => traced(b[img.offset(rva, 1)]);
 	const u16 = (rva) => traced(b.readUInt16LE(img.offset(rva, 2)));
-	const u32 = (rva) => traced(b.readUInt32LE(img.offset(rva, 4)));
+	const untraced32 = (rva) => b.readUInt32LE(img.offset(rva, 4));
+	const u32 = (rva) => traced(untraced32(rva));
 	const tablesRva = target.rva;
 	// A 32-bit image's own pointer width: SysWOW64 tables are 64 bits wide.
 	const width = img.plus ? 8 : b.readUInt32LE(img.offset(tablesRva + 4, 4)) === 0 ? 8 : 4;
@@ -265,7 +265,7 @@ function readDll(bytes, options = {}) {
 	const checked = new Set();
 	/** A pointer slot: null, or the RVA it names, after every check. */
 	const pointer = (slot, align, what) => {
-		const rva = slotTarget(slot, align, what);
+		const rva = checkedSlot(slot, align, what);
 		if (trace) {
 			if (rva !== null && !targets.has(rva)) targets.set(rva, targets.size + 1);
 			trace.push(rva === null ? 'null' : `@${targets.get(rva)}`);
@@ -273,25 +273,17 @@ function readDll(bytes, options = {}) {
 		return rva;
 	};
 	/** The pointer slot's checked target, read without tracing its address. */
-	const slotTarget = (slot, align, what) => {
-		tracing = false;
-		try {
-			return checkedSlot(slot, align, what);
-		} finally {
-			tracing = true;
-		}
-	};
 	const checkedSlot = (slot, align, what) => {
 		let va;
 		if (width === 8) {
-			const lo = u32(slot);
-			const hi = u32(slot + 4);
+			const lo = untraced32(slot);
+			const hi = untraced32(slot + 4);
 			if (img.plus) va = Number(b.readBigUInt64LE(img.offset(slot, 8)));
 			else {
 				if (hi !== 0) refuse('high word of a wow64 pointer is not zero', what);
 				va = lo;
 			}
-		} else va = u32(slot);
+		} else va = untraced32(slot);
 		if (va === 0) {
 			if (img.relocs.has(slot)) refuse('relocation on a null pointer', what);
 			return null;
@@ -456,8 +448,8 @@ function readDll(bytes, options = {}) {
 			if (!dead.has(accent)) dead.set(accent, []);
 			dead.get(accent).push(rule);
 		}
+	/** The text at an address pointer() already checked, alignment included. */
 	const readString = (rva, what) => {
-		if (rva % 2) refuse('misaligned string', what);
 		let out = '';
 		for (let at = rva; ; at += 2) {
 			const u = u16(at);
@@ -508,6 +500,9 @@ function readDll(bytes, options = {}) {
 		for (const cell of key.cells)
 			if (cell && cell.dead !== undefined && !dead.has(cell.dead))
 				refuse('dead cell without rules');
+	// Read before the result: their pointers are part of its checks.
+	const keyNames = nameList(t.names, 'pKeyNames');
+	const keyNamesExt = nameList(t.namesExt, 'pKeyNamesExt');
 	return {
 		machine: img.machine,
 		pointer: width,
@@ -531,8 +526,8 @@ function readDll(bytes, options = {}) {
 				if (deadNames.has(unit)) entry.name = deadNames.get(unit);
 				return entry;
 			}),
-			key_names: nameList(t.names, 'pKeyNames'),
-			key_names_ext: nameList(t.namesExt, 'pKeyNamesExt'),
+			key_names: keyNames,
+			key_names_ext: keyNamesExt,
 			scancodes: scan,
 			e0: vscList(t.e0),
 			e1: vscList(t.e1)
