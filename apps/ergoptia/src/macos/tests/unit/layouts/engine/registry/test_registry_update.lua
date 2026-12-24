@@ -67,7 +67,9 @@ local function precondition_cases()
 			helpers.assert_contains(answer[3], "verification is unavailable")
 		end)
 	end)
+end
 
+local function changed_file_cases()
 	helpers.it("starts nothing over a record or a copy that is not what it left", function()
 		local function inspected(path, attributes, status)
 			return function(deps)
@@ -140,7 +142,6 @@ local function precondition_cases()
 			helpers.assert_eq(mac.files[LOCAL_COPY], NEW)
 		end)
 	end)
-
 end
 
 --- The real compensation module and writer with one function replaced.
@@ -224,19 +225,19 @@ local function owner_cases()
 	end)
 end
 
-local function rollback_cases()
-	--- Refuses the write of one path, once.
-	local function refuse(deps, path, answer)
-		local replace, refusals = deps.replace_exact, 0
-		deps.replace_exact = function(target, text, expected)
-			if target == path and refusals == 0 then
-				refusals = 1
-				return answer(target, text)
-			end
-			return replace(target, text, expected)
+--- Refuses the write of one path, once.
+local function refuse(deps, path, answer)
+	local replace, refusals = deps.replace_exact, 0
+	deps.replace_exact = function(target, text, expected)
+		if target == path and refusals == 0 then
+			refusals = 1
+			return answer(target, text)
 		end
+		return replace(target, text, expected)
 	end
+end
 
+local function rollback_cases()
 	helpers.it("undoes the steps before the one that refused and answers its code", function()
 		for path, code in pairs({ [LOCAL_COPY] = "write_failed", [COPY] = "write_failed", [Fixture.RECORD] = "record_failed" }) do
 			for _, missing in ipairs({ false, true }) do
@@ -281,7 +282,9 @@ local function rollback_cases()
 			end)
 		end
 	end)
+end
 
+local function late_change_cases()
 	helpers.it("sees a copy that appeared where there was none", function()
 		with_installed(function(update, deps, mac)
 			mac.files[LOCAL_COPY] = nil
@@ -318,5 +321,7 @@ local function rollback_cases()
 end
 
 helpers.describe("layout registry (macOS): what an update may start over", precondition_cases)
+helpers.describe("layout registry (macOS): files changed since the installation", changed_file_cases)
 helpers.describe("layout registry (macOS): the owner of an update's undo", owner_cases)
 helpers.describe("layout registry (macOS): undoing an update", rollback_cases)
+helpers.describe("layout registry (macOS): files changed during an update", late_change_cases)
