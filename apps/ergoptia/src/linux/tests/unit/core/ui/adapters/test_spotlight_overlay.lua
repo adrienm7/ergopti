@@ -12,6 +12,9 @@
 --- ==============================================================================
 
 local h = require("tests.helpers")
+local Canvas = require("tests.support.core.ui.cairo_canvas")
+local GtkWindow = require("tests.support.core.ui.gtk_window_double")
+local RecordingLogger = require("tests.support.core.ui.recording_logger")
 
 local MODULE = "core.ui.adapters.spotlight_overlay"
 local LOGGER = "core.logger.engine.shim"
@@ -37,118 +40,31 @@ local CROSS = { kind = "cross", x = 900, y = 101, size = 131, style = STYLE }
 -- ===================================
 -- ===================================
 
---- A cairo context that records what each drawing operation leaves on its
---- surface, with the state a real context would use for it.
---- @return table cr, table drawn Array of { op, operator, colour, width?, path }.
-local function canvas()
-	local cr, drawn = {}, {}
-	local state = { operator = "OVER", x = 0, y = 0, angle = 0, path = {} }
-
-	--- Records one operation, with its path when it uses one.
-	local function record(op, path)
-		drawn[#drawn + 1] = { op = op, operator = state.operator, colour = state.colour,
-			width = op == "stroke" and state.width or nil, path = path }
-	end
-	--- Adds one figure to the path, where the transform puts it.
-	local function add(figure)
-		figure.at = { state.x, state.y, state.angle }
-		state.path[#state.path + 1] = figure
-	end
-
-	function cr:set_operator(operator) state.operator = operator end
-	function cr:set_source_rgba(r, g, b, a) state.colour = { r, g, b, a } end
-	function cr:set_line_width(width) state.width = width end
-	function cr:translate(x, y) state.x, state.y = state.x + x, state.y + y end
-	function cr:rotate(angle) state.angle = state.angle + angle end
-	function cr:arc(x, y, radius, from, to) add({ "arc", x, y, radius, from, to }) end
-	function cr:rectangle(x, y, w, height) add({ "rectangle", x, y, w, height }) end
-	function cr:paint() record("paint") end
-	function cr:fill_preserve() record("fill", state.path) end
-	function cr:stroke() record("stroke", state.path); state.path = {} end
-	return cr, drawn
-end
-
---- A GTK window. Like a real one it has no GDK window until it is mapped, and
---- `mapped` is its state at that moment, what the window manager acts on.
---- @param options table { visual?, composited? }
---- @param params table The constructor's parameters.
---- @return table window
-local function gtk_window(options, params)
-	local seen = { type = params.type }
-	local window = { seen = seen, destroyed = 0, redraws = 0 }
-	for _, name in ipairs({ "app_paintable", "decorated", "skip_taskbar_hint", "skip_pager_hint",
-		"keep_above", "accept_focus", "focus_on_map" }) do
-		window["set_" .. name] = function(_, value) seen[name] = value end
-	end
-	function window:set_visual(visual) seen.visual = visual or "none" end
-	function window:get_screen()
-		return {
-			get_rgba_visual = function() return options.visual end,
-			is_composited = function() return options.composited end,
-		}
-	end
-	function window:resize(w, height) seen.size = { w, height } end
-	function window:move(x, y) seen.position = { x, y } end
-	function window:get_accessible()
-		return {
-			set_role = function(_, role) seen.role = role end,
-			set_name = function(_, name) seen.name = name end,
-		}
-	end
-	function window:show_all()
-		self.mapped = {}
-		for key, value in pairs(seen) do self.mapped[key] = value end
-	end
-	function window:get_window()
-		if not self.mapped then return nil end
-		return {
-			input_shape_combine_region = function(_, region, x, y) self.input_region = { region, x, y } end,
-			shape_combine_region = function(_, region, x, y) self.shape_region = { region, x, y } end,
-		}
-	end
-	function window:queue_draw() self.redraws = self.redraws + 1 end
-	function window:destroy()
-		self.destroyed = self.destroyed + 1
-		if options.destroy_fails then error("already gone") end
-	end
-	return window
-end
-
---- The GTK, GDK, cairo and Atk namespaces over the doubles above.
---- @param options table { visual?, composited?, destroy_fails?, fail_at?, pointer? }
---- @return table binding, table windows Every window opened, in order.
+--- The namespaces the overlay draws with.
+--- @param options table { visual?, composited?, raises?, no_display?, pointer?, fail_at? }
+--- @return table binding
+--- @return table windows Every window opened, in order.
 local function namespaces(options)
-	local windows = {}
+	local binding, gtk = GtkWindow.namespaces(options)
+	local open = binding.Gtk.Window
+	binding.Gtk.Window = function(params)
+		if options.fail_at == #gtk.windows + 1 then error("GTK refused the window") end
+		return open(params)
+	end
 	local seat = { get_pointer = function()
 		return { get_position = function()
 			if not options.pointer then error("no pointer device") end
 			return "screen", options.pointer[1], options.pointer[2]
 		end }
 	end }
-	return {
-		Gtk = { Window = function(params)
-			if options.fail_at == #windows + 1 then error("GTK refused the window") end
-			windows[#windows + 1] = gtk_window(options, params)
-			return windows[#windows]
+	binding.Gdk = {
+		Display = { get_default = function()
+			if options.no_display then return nil end
+			return { get_default_seat = function() return seat end }
 		end },
-		Gdk = {
-			Display = { get_default = function()
-				if options.no_display then return nil end
-				return { get_default_seat = function() return seat end }
-			end },
-			cairo_region_create_from_surface = function(surface) return { of = surface } end,
-		},
-		cairo = {
-			Region = { create = function() return { empty = true } end },
-			ImageSurface = { create = function(format, w, height) return { format = format, w = w, h = height } end },
-			Context = { create = function(surface)
-				local cr, drawn = canvas()
-				surface.drawn = drawn
-				return cr
-			end },
-		},
-		Atk = { Role = { NOTIFICATION = "notification" } },
-	}, windows
+		cairo_region_create_from_surface = function(surface) return { of = surface } end,
+	}
+	return binding, gtk.windows
 end
 
 --- Loads the overlay with its collaborators replaced.
@@ -156,14 +72,7 @@ end
 --- @return table overlay, table log { started, reports }
 local function load_overlay(options)
 	options = options or {}
-	local log = { started = 0, reports = {} }
-	local logger = h.make_logger_stub()
-	for _, level in ipairs({ "warn", "error" }) do
-		logger[level] = function(source, message, ...)
-			log.reports[#log.reports + 1] = { level = level, source = source, text = message:format(...) }
-		end
-	end
-	package.loaded[LOGGER] = logger
+	local log = { started = 0, reports = RecordingLogger.install(MODULE) }
 	package.loaded[I18N] = { get = function(key) return "<" .. key .. ">" end }
 	package.loaded[A11Y] = nil
 	local real = require(A11Y)
@@ -176,24 +85,13 @@ local function load_overlay(options)
 	return require(MODULE), log
 end
 
---- An lgi double that knows GTK 3 only, and refuses what `missing` names.
+--- Serves the overlay's namespaces as lgi, refusing what `missing` names.
 --- @param options table As for namespaces, plus missing = { [namespace] = error }.
 --- @return table asked Every namespace required, by name.
 --- @return table windows
 local function install_lgi(options)
 	local binding, windows = namespaces(options)
-	local asked, versions = {}, { Gtk = "3.0", Gdk = "3.0" }
-	package.loaded["lgi"] = {
-		cairo = binding.cairo,
-		require = function(name, version)
-			asked[name] = (asked[name] or 0) + 1
-			local refusal = (options.missing or {})[name]
-			if refusal then error(refusal, 0) end
-			if versions[name] ~= version then error(name .. " has no version " .. tostring(version)) end
-			return assert(binding[name], "unknown namespace " .. name)
-		end,
-	}
-	return asked, windows
+	return GtkWindow.install_lgi(binding, options.missing), windows
 end
 
 
@@ -242,7 +140,7 @@ h.describe("the spotlight overlay binds GTK 3 once", function()
 			h.assert_eq({ select("#", overlay.pointer()), (overlay.pointer()) }, { 2, nil }, name)
 			h.assert_eq(asked.Gdk, probes, name .. ": GTK aborts on a second try, so none is made")
 			h.assert_eq({ #windows, log.started, #log.reports }, { 0, 0, 1 }, name)
-			h.assert_eq({ log.reports[1].level, log.reports[1].source }, { "warn", MODULE }, name)
+			h.assert_eq(log.reports[1].level, "warn", name)
 		end
 	end)
 end)
@@ -271,7 +169,7 @@ local function expected_drawing(colour, path)
 end
 
 local RING_DRAWING = expected_drawing({ 1, 0.85, 0.25 },
-	{ { "arc", 75, 75, 60, 0, 2 * math.pi, at = { 0, 0, 0 } } })
+	{ { "arc", 75, 75, 60, 0, 2 * math.pi} })
 local EIGHTH_TURN = math.pi / 4
 local CROSS_DRAWING = expected_drawing({ 0.9, 0.1, 0.05 }, {
 	{ "rectangle", -50, -7, 100, 14, at = { 65.5, 65.5, EIGHTH_TURN } },
@@ -294,10 +192,10 @@ h.describe("the spotlight overlay draws its shapes", function()
 	h.it("(spotlight-overlay) a yellow ring and a red cross, each centred in its own window", function()
 		local overlay, windows = shown({ RING, CROSS }, { composited = true })
 		for index, expected in ipairs({ RING_DRAWING, CROSS_DRAWING }) do
-			local cr, drawn = canvas()
+			local cr, drawn = Canvas.new()
 			h.assert_eq(windows[index].on_draw(windows[index], cr), true, "GTK paints nothing over it")
 			h.assert_eq(drawn, expected)
-			h.assert_eq(windows[index].redraws, 1, "a first paint is asked for")
+			h.assert_eq(windows[index].calls.queue_draw, 1, "a first paint is asked for")
 		end
 		overlay.hide()
 	end)
@@ -330,21 +228,24 @@ h.describe("the spotlight overlay draws its shapes", function()
 	end)
 end)
 
+--- How often a window was destroyed.
+local function destroyed(window) return window.calls.destroy or 0 end
+
 h.describe("the spotlight overlay replaces and removes its shapes", function()
 	h.it("(spotlight-overlay) a new spotlight takes the first one off, hiding takes off the rest", function()
 		local overlay, windows = shown({ RING, CROSS }, { composited = true })
 		h.assert_eq(overlay.show({ RING }), true)
-		h.assert_eq({ windows[1].destroyed, windows[2].destroyed, windows[3].destroyed }, { 1, 1, 0 })
+		h.assert_eq({ destroyed(windows[1]), destroyed(windows[2]), destroyed(windows[3]) }, { 1, 1, 0 })
 		overlay.hide()
 		overlay.hide()
-		h.assert_eq({ windows[1].destroyed, windows[2].destroyed, windows[3].destroyed }, { 1, 1, 1 },
+		h.assert_eq({ destroyed(windows[1]), destroyed(windows[2]), destroyed(windows[3]) }, { 1, 1, 1 },
 			"a window is destroyed once")
 	end)
 
 	h.it("(spotlight-overlay) a window that refuses to go does not keep the others up", function()
-		local overlay, windows = shown({ RING, CROSS }, { composited = true, destroy_fails = true })
+		local overlay, windows = shown({ RING, CROSS }, { composited = true, raises = { destroy = "already gone" } })
 		overlay.hide()
-		h.assert_eq({ windows[1].destroyed, windows[2].destroyed }, { 1, 1 })
+		h.assert_eq({ destroyed(windows[1]), destroyed(windows[2]) }, { 1, 1 })
 	end)
 
 	h.it("(spotlight-overlay) a shape that cannot be drawn takes the drawn ones back", function()
@@ -352,7 +253,7 @@ h.describe("the spotlight overlay replaces and removes its shapes", function()
 		local binding, windows = namespaces({ composited = true, fail_at = 2 })
 		overlay._set_binding_for_test(binding)
 		h.assert_eq(overlay.show({ RING, CROSS }), false)
-		h.assert_eq({ #windows, windows[1].destroyed }, { 1, 1 }, "no half of a spotlight stays")
+		h.assert_eq({ #windows, destroyed(windows[1]) }, { 1, 1 }, "no half of a spotlight stays")
 		h.assert_eq({ #log.reports, log.reports[1].level }, { 1, "error" })
 		h.assert_true(log.reports[1].text:find("GTK refused the window", 1, true) ~= nil, "the report says why")
 	end)

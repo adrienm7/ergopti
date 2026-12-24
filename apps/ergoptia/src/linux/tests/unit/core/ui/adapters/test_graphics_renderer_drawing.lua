@@ -10,6 +10,7 @@
 --- ==============================================================================
 
 local h = require("tests.helpers")
+local Canvas = require("tests.support.core.ui.cairo_canvas")
 
 local MODULE = "core.ui.adapters.graphics_renderer"
 
@@ -83,43 +84,6 @@ local function namespaces()
 	}
 end
 
---- A cairo context that records what each drawing operation leaves on its
---- surface. A text of no character leaves nothing.
---- @return table cr, table ops
-local function canvas()
-	local cr, ops = {}, {}
-	local state = { operator = "OVER", path = {} }
-	--- Records one use of the path.
-	local function record(op, keeps_path)
-		ops[#ops + 1] = { op = op, operator = state.operator, colour = state.colour,
-			width = op == "stroke" and state.width or nil, path = op ~= "paint" and state.path or nil }
-		if not keeps_path then state.path = {} end
-	end
-	--- Adds one figure to the path.
-	local function add(...) state.path[#state.path + 1] = { ... } end
-
-	function cr:set_operator(operator) state.operator = operator end
-	function cr:set_source_rgba(r, g, b, a) state.colour = { r, g, b, a } end
-	function cr:set_line_width(width) state.width = width end
-	function cr:new_sub_path() add("start") end
-	function cr:arc(...) add("arc", ...) end
-	function cr:close_path() add("close") end
-	function cr:rectangle(...) add("rectangle", ...) end
-	function cr:move_to(x, y) state.x, state.y = x, y end
-	function cr:line_to(x, y) add("line", state.x, state.y, x, y) end
-	function cr:text_path(text, font, size) add("text", text, state.x, state.y, font, size) end
-	function cr:paint() record("paint", true) end
-	function cr:fill() record("fill", false) end
-	function cr:fill_preserve() record("fill", true) end
-	function cr:stroke() record("stroke", false) end
-	function cr:text(text, font, size, limit)
-		if text == "" then return end
-		ops[#ops + 1] = { op = "text", text = text, x = state.x, y = state.y, font = font, size = size,
-			colour = state.colour, limit = limit }
-	end
-	return cr, ops
-end
-
 --- Runs a body over the renderer bound to the doubles.
 --- @param body function Receives the renderer.
 local function with_renderer(body)
@@ -137,7 +101,7 @@ local function painted(rows, style)
 	with_renderer(function(renderer)
 		size, metrics = renderer.measure_rows(rows, style, pango_layout())
 		local cr
-		cr, ops = canvas()
+		cr, ops = Canvas.new()
 		renderer._paint_for_test(cr, rows, metrics, style, size, BACKGROUND)
 	end)
 	for index = 1, 3 do panel[index] = table.remove(ops, 1) end
@@ -200,6 +164,18 @@ h.describe("the preview's hotstring rows", function()
 		end
 	end)
 
+	h.it("(preview-drawing) give an empty trigger no room, and the thinnest one its gap", function()
+		local style = style_with()
+		style.sizes.hint = 15
+		local _, size = painted({ { text = "a", label = "" } }, style)
+		h.assert_eq(size, { w = 30, h = 32 }, "the trigger's taller font does not count")
+		style.sizes.hint = 1
+		_, size = painted({ { text = "a", label = "x" } }, style)
+		h.assert_eq(size, { w = 39, h = 32 }, "text, gap and one pixel of trigger")
+	end)
+end)
+
+h.describe("the preview's hotstring rows on their panel", function()
 	h.it("(preview-drawing) stand on a cleared, rounded and outlined panel", function()
 		local _, _, _, panel = painted(ROWS, style_with())
 		local quarter = math.pi / 2
@@ -319,6 +295,22 @@ h.describe("the preview's prediction rows", function()
 		})
 	end)
 
+	h.it("(preview-drawing) take no room when empty, and are drawn from their first pixel", function()
+		local _, size, metrics = painted({ { segments = {} } }, style_with())
+		h.assert_eq({ size, metrics[1].height }, { { w = 20, h = 12 }, 0 })
+		local ops = painted({ { prefix_color = RED, segments = { { text = "a", color = BLUE } } } }, style_with())
+		h.assert_eq(ops, { text("a", 10, 6, 10, { 0, 0, 1, 1 }) }, "a colour without a prefix draws nothing")
+		local style = style_with()
+		style.sizes = { main = 1, hint = 1 }
+		ops = painted({ { prefix = ">", prefix_color = RED, label = "x", label_color = GREEN,
+			segments = { { text = "a", color = BLUE } } } }, style)
+		h.assert_eq(ops, {
+			text(">", 10, 6, 1, { 1, 0, 0, 1 }), text("a", 11, 6, 1, { 0, 0, 1, 1 }), text("x", 20, 6, 1, { 0, 1, 0, 1 }),
+		})
+	end)
+end)
+
+h.describe("the preview's prediction rows beside their shortcut column", function()
 	h.it("(preview-drawing) cut a line that meets the shortcut column, and drop what is past it", function()
 		local row = { prefix = ">", label = "xy", label_color = GREEN, segments = {
 			{ text = "ab", color = BLUE }, { text = "cdef", color = RED }, { text = "gh", color = RED } } }
@@ -335,6 +327,8 @@ h.describe("the preview's prediction rows", function()
 			text("ab", 20, 6, 10, { 0, 0, 1, 1 }),
 			text("xy", 48, 12, 7, { 0, 1, 0, 1 }),
 		}, "a piece without a pixel of room is not drawn")
+		ops = painted({ row }, style_with({ llm_max_content_width = 53 }))
+		h.assert_eq(ops[2], text("cdef", 40, 6, 10, { 1, 0, 0, 1 }, { 1024, "END" }), "one pixel of room is used")
 	end)
 
 	h.it("(preview-drawing) widen to the panel's widest row, their shortcut column kept", function()
