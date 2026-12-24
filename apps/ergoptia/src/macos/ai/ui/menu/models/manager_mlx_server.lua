@@ -1161,7 +1161,9 @@ function M.install(ctx)
 						and launched_lifecycle.readiness_revoked ~= true
 					release_readiness_task(launched_lifecycle, task_owner)
 					if not authorized then
-						if launched_lifecycle.settled == true then
+						-- The banner revokes a probe still in flight: its end is then the
+						-- last chance to release the requests of a ready server.
+						if startup_confirmed or launched_lifecycle.settled == true then
 							settle_server_requirement_requests(launched_lifecycle)
 						end
 						return true
