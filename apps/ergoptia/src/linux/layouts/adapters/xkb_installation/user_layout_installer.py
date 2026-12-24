@@ -326,7 +326,7 @@ def publish_shared_files(
     composes = [layout_paths(root, layout_id)["compose"] for layout_id in sorted(layouts)]
     texts = [(path, path.read_text(encoding="utf-8")) for path in composes if path.exists()]
     lines = kept + inline_xcompose_block(XCOMPOSE_MARKER, texts)
-    content = "\n".join(lines) + ("\n" if lines else "")
+    content = "\n".join(lines) + "\n"
     if content.strip():
         if content != existing:
             write_text(xcompose, content)
@@ -450,7 +450,7 @@ def install(
     sibling = live_slots(layout_id)[1]
     if source_id is None and sibling in installed:
         # An update reaches the live copy too (apply_wayland keeps both alike).
-        mirrored = install(
+        return install(
             sibling,
             display_name,
             source_dir,
@@ -461,8 +461,6 @@ def install(
             allow_xorg,
             source_id=layout_id,
         )
-        if not mirrored["ok"]:
-            return mirrored
     return {"ok": True, "verified": verified, "detail": "installed in %s" % root}
 
 
@@ -664,7 +662,7 @@ def _live_refusal(code: str, detail: str) -> dict:
     return {"ok": False, "verified": False, "code": code, "detail": detail}
 
 
-def parse_arguments(argv: List[str]) -> argparse.Namespace:
+def parse_arguments(argv: Optional[List[str]]) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Install registry layouts in the user XKB tree.")
     commands = parser.add_subparsers(dest="command", required=True)
     install_parser = commands.add_parser("install")
@@ -687,7 +685,7 @@ def parse_arguments(argv: List[str]) -> argparse.Namespace:
 
 
 def main(argv: Optional[List[str]] = None) -> int:
-    args = parse_arguments(sys.argv[1:] if argv is None else argv)
+    args = parse_arguments(argv)
     if not LAYOUT_ID_RE.fullmatch(args.layout_id):
         print(json.dumps({"ok": False, "verified": None, "detail": "invalid layout id"}))
         return EXIT_ARGUMENTS
