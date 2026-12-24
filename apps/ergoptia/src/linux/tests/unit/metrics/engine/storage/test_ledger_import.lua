@@ -14,10 +14,9 @@
 local helpers = require("tests.helpers")
 local it = helpers.it
 
-local HAS_SQLITE = (function()
-	local status = os.execute("command -v sqlite3 >/dev/null 2>&1")
-	return status == true or status == 0
-end)()
+local Store = require("tests.support.metrics.ledger_store")
+local HAS_SQLITE = Store.available
+local sqlite, schema_sql = Store.sqlite, Store.schema_sql
 
 local Import = require("metrics.engine.ledger_import")
 local Rebuild = require("metrics.engine.ledger_rebuild")
@@ -37,27 +36,6 @@ local function shared_sql(name)
 	local text = handle:read("*a")
 	handle:close()
 	return text
-end
-
-local function schema_sql()
-	local handle = assert(io.open(helpers.driver_root() .. "/../_shared/metrics/data/db/schema.sql", "rb"))
-	local text = handle:read("*a")
-	handle:close()
-	return text
-end
-
-local function sqlite(db, script)
-	local input = os.tmpname()
-	local handle = assert(io.open(input, "wb"))
-	handle:write(script)
-	handle:close()
-	local pipe = assert(io.popen("sqlite3 -bail -noheader " .. quote(db) .. " < " .. quote(input) .. " 2>&1; echo \"#$?\""))
-	local output = pipe:read("*a")
-	pipe:close()
-	os.remove(input)
-	local body, status = output:match("^(.*)#(%d+)\n$")
-	if status ~= "0" then return nil, body end
-	return body
 end
 
 local function write(path, text, mode)
