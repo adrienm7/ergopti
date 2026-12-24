@@ -34,6 +34,9 @@
  *    and the macOS update proof. They start only when their files change, so
  *    their newest run on dev is followed, whichever push started it, by the wait
  *    of the newest push alone: two waits would each count their own tries.
+ * 10. The Deploy site run of the ended attempt goes first. It publishes from a
+ *    completed run only, and a re-run puts the run back to queued: on 2026-12-24
+ *    one Mac nobody had held a tested site for the whole re-run.
  *
  * USAGE (rerun-unstarted.yml): SOURCE_SHA=<pushed commit> node <this file>
  * ==============================================================================
@@ -67,6 +70,12 @@ const POLL_MILLISECONDS = 120000;
 const APPEAR_POLLS = 10;
 // Enough to see every push newer than the one followed.
 const RECENT_RUNS = 30;
+// The workflow that publishes the site of each CI attempt once it ended.
+const DEPLOY = 'deploy-site.yml';
+// GitHub starts it within seconds of that end: past this, there is none.
+const DEPLOY_APPEAR_POLLS = 2;
+// Its two jobs may take 20 minutes each, and wait for another publication.
+const DEPLOY_POLLS = 30;
 // GitHub ends a hosted job after six hours; this stops before, with its reason.
 const WAIT_POLLS = 165;
 // Runs GitHub has not started: they hold the one waiting place of their group.
@@ -191,6 +200,27 @@ function jobsOf(prefix, id, read) {
 	}
 }
 
+/**
+ * Whether the site of an ended attempt may still be on its way out. GitHub
+ * labels a Deploy site run with main and names no CI run in it, so every one
+ * created since the attempt ended counts.
+ * @param {string} prefix API prefix of the repository.
+ * @param {object[]} jobs Jobs of the ended attempt.
+ * @param {number} poll Polls already waited.
+ * @param {(endpoint: string) => object} read
+ * @returns {boolean}
+ */
+function isPublishing(prefix, jobs, poll, read) {
+	const ended = Math.max(...jobs.map((job) => Date.parse(job.completed_at)));
+	if (!Number.isFinite(ended)) throw new Error('A job of the ended run has no end time.');
+	const since = read(
+		`${prefix}/actions/workflows/${DEPLOY}/runs?event=workflow_run&per_page=${RECENT_RUNS}`
+	).workflow_runs.filter((one) => Date.parse(one.created_at) >= ended);
+	return since.length === 0
+		? poll < DEPLOY_APPEAR_POLLS
+		: since.some((one) => one.status !== 'completed');
+}
+
 /** The newest runs of a workflow on dev, the newest first. */
 const newestRuns = (prefix, workflow, read) =>
 	read(`${prefix}/actions/workflows/${workflow}/runs?branch=dev&event=push&per_page=${RECENT_RUNS}`)
@@ -208,6 +238,41 @@ function othersBusiness(run, newestPush, sha) {
 }
 
 /**
+ * Decides, and decides again after each wait: for the spacing between two tries,
+ * for the pushes that are queued, and for the site of the ended attempt.
+ * @param {object} attempt { run, jobs, prefix, workflow, decide, refusals }: the
+ *   ended attempt, and decide(runs), its plan beside the newest runs.
+ * @param {{read: Function, summary: Function, pause: Function}} io
+ * @returns {Promise<object>} The plan to carry out now.
+ */
+async function planInTurn(attempt, { read, summary, pause }) {
+	const { run, jobs, prefix, workflow, decide, refusals } = attempt;
+	let runs = newestRuns(prefix, workflow, read);
+	let plan = decide(runs);
+	const again =
+		workflow === CI
+			? plan.jobs.some((job) => refusals.get(job.name)?.size > 1)
+			: run.run_attempt > 1;
+	const spacing = again ? SPACING_POLLS : 0;
+	const isQueued = () => runs.some((one) => one.id !== run.id && QUEUED.has(one.status));
+	const lastDeployPoll = workflow === CI ? DEPLOY_POLLS : 0;
+	const isSiteDue = (poll) => poll < lastDeployPoll && isPublishing(prefix, jobs, poll, read);
+	let poll = 0;
+	for (; plan.kind !== 'none'; poll += 1) {
+		if (poll >= spacing && !isQueued() && !isSiteDue(poll)) break;
+		await pause();
+		runs = newestRuns(prefix, workflow, read);
+		plan = decide(runs);
+	}
+	const isOutOfPatience = lastDeployPoll > 0 && poll >= lastDeployPoll;
+	if (isOutOfPatience && plan.kind !== 'none' && isPublishing(prefix, jobs, poll, read))
+		summary(
+			`${DEPLOY} has not ended after ${(poll * POLL_MILLISECONDS) / 60000} minutes: run again without it.\n`
+		);
+	return plan;
+}
+
+/**
  * Reads the run, decides and asks GitHub for the re-run.
  * @param {{repository: string, runId: string, workflow?: string, sha?: string}} target
  *   sha is the push this wait belongs to; CI's run belongs to it already.
@@ -220,7 +285,7 @@ async function rerunUnstarted({ repository, runId, workflow = CI, sha }, io, ref
 	if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repository || ''))
 		throw new Error('Invalid repository.');
 	if (!/^[1-9][0-9]{0,19}$/.test(runId || '')) throw new Error('Invalid run id.');
-	const { read, post, summary, pause } = io;
+	const { read, post, summary } = io;
 	const prefix = `/repos/${repository}`;
 	const run = read(`${prefix}/actions/runs/${runId}`);
 	const jobs = jobsOf(prefix, runId, read);
@@ -238,24 +303,7 @@ async function rerunUnstarted({ repository, runId, workflow = CI, sha }, io, ref
 			refusals
 		);
 	};
-	let runs = newestRuns(prefix, workflow, read);
-	let plan = decide(runs);
-	const again =
-		workflow === CI
-			? plan.jobs.some((job) => refusals.get(job.name)?.size > 1)
-			: run.run_attempt > 1;
-	const spacing = again ? SPACING_POLLS : 0;
-	// Everything may have changed after a wait, so it decides again.
-	for (
-		let poll = 0;
-		plan.kind !== 'none' &&
-		(poll < spacing || runs.some((one) => one.id !== run.id && QUEUED.has(one.status)));
-		poll += 1
-	) {
-		await pause();
-		runs = newestRuns(prefix, workflow, read);
-		plan = decide(runs);
-	}
+	const plan = await planInTurn({ run, jobs, prefix, workflow, decide, refusals }, io);
 	summary(describe(run, plan));
 	if (plan.kind === 'failed-jobs') post(`${prefix}/actions/runs/${runId}/rerun-failed-jobs`);
 	if (plan.kind === 'job') post(`${prefix}/actions/jobs/${plan.jobs[0].id}/rerun`);
