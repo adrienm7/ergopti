@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Linux Test Modules, diagnostics
 --- DESCRIPTION:
---- Test modules added for diagnostics. test_manifest.lua joins them after its own.
+--- Test modules added for diagnostics.
 --- ==============================================================================
 
 return {}
