@@ -311,7 +311,8 @@
 			},
 			"metrics": {
 				"title": "Typing metrics",
-				"text": "Speed, accuracy and tired fingers, on a private dashboard. Off until you turn it on."
+				"text": "Speed, accuracy and tired fingers, on a private dashboard. Off until you turn it on.",
+				"link": "Open the dashboards"
 			}
 		},
 		"taphold": {
@@ -1599,6 +1600,79 @@
 		"own_part": "{@app}: {part}",
 		"sliding": "Swipes that follow the finger",
 		"sticky": "Sticky modifier: Shift, Ctrl, Alt or several, for the next key"
+	},
+	"statistics": {
+		"name": "Statistics",
+		"title": "Typing statistics: speed, errors, fingers and time per app | {@app}",
+		"description": "Try the typing dashboards of {@app} on example data: words per minute, errors, finger load, keys saved, time per application. Everything stays on your computer.",
+		"heading": "See how you really type.",
+		"lead": "{@app} can measure your typing, on your own computer. It is off until you turn it on.",
+		"live": {
+			"kicker": "Try it here",
+			"title": "The real windows, on example data.",
+			"lead": "These are the two dashboards of the app, not pictures of them. Change the period, open the tabs, search for a measure.",
+			"name": "The open dashboard",
+			"typing": "Open the typing dashboard",
+			"apps": "Open the time per application",
+			"loading": "Loading…",
+			"opened": "The dashboard is open below.",
+			"failed": "The dashboard could not be loaded. Check your connection and try again.",
+			"noscript": "The live dashboards need JavaScript. The text below does not.",
+			"note": "The person, the text and the figures are made up. A few buttons need the app and do nothing here."
+		},
+		"measures": {
+			"kicker": "What it measures",
+			"title": "From one key to a whole day.",
+			"items": {
+				"speed": {
+					"title": "Your speed",
+					"text": "Words per minute, day by day and app by app. Your records and your longest streak too."
+				},
+				"errors": {
+					"title": "Your errors",
+					"text": "The share of keys you correct, the pairs of keys you miss most, and the time each slip costs."
+				},
+				"fingers": {
+					"title": "Your fingers",
+					"text": "The load and the distance of each finger, on a drawing of the keyboard. Awkward sequences and long sessions are counted."
+				},
+				"saved": {
+					"title": "What you did not type",
+					"text": "The keys and the time that abbreviations and local AI saved you, and the ones you forget to use."
+				},
+				"sequences": {
+					"title": "Your most typed words",
+					"text": "Tables of characters, sequences of keys, words and shortcuts, sorted as you like."
+				},
+				"apps": {
+					"title": "Your days",
+					"text": "The time spent in each application, by hour and by category, and how often you switch."
+				}
+			},
+			"widget": "While you type, a small floating window can show your speed. You choose its place, its size and its colors."
+		},
+		"privacy": {
+			"kicker": "Privacy",
+			"title": "Your keystrokes are nobody else’s business.",
+			"items": {
+				"off": {
+					"title": "Off by default",
+					"text": "Nothing is measured before you turn it on in the menu."
+				},
+				"local": {
+					"title": "On your computer",
+					"text": "The measures are files on your disk. The app sends them to nobody."
+				},
+				"skipped": {
+					"title": "Private moments are skipped",
+					"text": "Password fields, private browsing and system sign-in are ignored from the start. You can add the apps of your choice."
+				},
+				"encrypted": {
+					"title": "Encrypted, if you want",
+					"text": "An option encrypts the typed text on the disk. It can no longer be read back: only the totals remain."
+				}
+			}
+		}
 	},
 	"ai": {
 		"name": "Local AI",

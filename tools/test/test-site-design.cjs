@@ -130,6 +130,7 @@ function checkScripts() {
 	assert.deepEqual(
 		scripts,
 		[
+			'site/Dashboards.svelte: <script type="module" src={asset(\'js/dashboards.js\')}>',
 			'site/Downloads.svelte: <script type="module" src={asset(\'js/downloads.js\')}>',
 			'site/EntryFinder.svelte: <script type="module" src={asset(\'js/find.js\')}>',
 			'site/FileSteps.svelte: <script type="module" src={asset(\'js/downloads.js\')}>',
@@ -144,7 +145,7 @@ function checkScripts() {
 			'playground/+page.svelte: <script type="module" src={asset(\'js/playground.js\')}>',
 			'search/+page.svelte: <script type="module" src={asset(\'js/search.js\')}>'
 		],
-		'the frame, the downloads, the abbreviations and their variables, the layered keyboard, the tap-hold keys, the keyboard package, the search page and the playground have the only scripts'
+		'the frame, the dashboards, the downloads, the abbreviations and their variables, the layered keyboard, the tap-hold keys, the keyboard package, the search page and the playground have the only scripts'
 	);
 }
 

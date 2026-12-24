@@ -311,7 +311,8 @@
 			},
 			"metrics": {
 				"title": "Statistiques de frappe",
-				"text": "Vitesse, précision et doigts fatigués, sur un tableau de bord privé. Il reste éteint tant que personne ne l’active."
+				"text": "Vitesse, précision et doigts fatigués, sur un tableau de bord privé. Il reste éteint tant que personne ne l’active.",
+				"link": "Ouvrir les tableaux de bord"
 			}
 		},
 		"taphold": {
@@ -1599,6 +1600,79 @@
 		"own_part": "{@app} : {part}",
 		"sliding": "Glissements qui suivent le doigt",
 		"sticky": "Modificateur rémanent : Maj, Ctrl, Alt ou plusieurs, pour la touche suivante"
+	},
+	"statistics": {
+		"name": "Statistiques",
+		"title": "Statistiques de frappe : vitesse, erreurs, doigts et temps par application | {@app}",
+		"description": "Les tableaux de bord d’{@app} à essayer sur des données d’exemple : mots par minute, erreurs, charge des doigts, temps par application. Tout reste sur l’ordinateur.",
+		"heading": "Voir sa frappe telle qu’elle est.",
+		"lead": "{@app} peut mesurer la frappe, sur l’ordinateur même. La mesure reste éteinte tant que personne ne l’active.",
+		"live": {
+			"kicker": "À essayer ici",
+			"title": "Les vraies fenêtres, sur des données d’exemple.",
+			"lead": "Ce sont les deux tableaux de bord de l’application, et non des images. La période se change, les onglets s’ouvrent et chaque mesure se cherche.",
+			"name": "Le tableau de bord ouvert",
+			"typing": "Ouvrir le tableau de bord de frappe",
+			"apps": "Ouvrir le temps par application",
+			"loading": "Chargement…",
+			"opened": "Le tableau de bord est ouvert plus bas.",
+			"failed": "Le tableau de bord n’a pas pu être chargé. Il faut vérifier la connexion, puis réessayer.",
+			"noscript": "Les tableaux de bord demandent JavaScript. Pas le texte plus bas.",
+			"note": "La personne, le texte et les chiffres sont inventés. Quelques boutons ont besoin de l’application et ne font rien ici."
+		},
+		"measures": {
+			"kicker": "Ce qui est mesuré",
+			"title": "D’une seule touche à une journée entière.",
+			"items": {
+				"speed": {
+					"title": "La vitesse",
+					"text": "Les mots par minute, jour par jour et application par application. Avec les records et la plus longue série de jours."
+				},
+				"errors": {
+					"title": "Les erreurs",
+					"text": "La part des touches corrigées, les paires de touches les plus souvent ratées et le temps que coûte chaque faute."
+				},
+				"fingers": {
+					"title": "Les doigts",
+					"text": "La charge et la distance de chaque doigt, sur un dessin du clavier. Les enchaînements pénibles et les longues séances sont comptés."
+				},
+				"saved": {
+					"title": "Ce qui n’a pas été tapé",
+					"text": "Les touches et le temps économisés par les abréviations et l’IA locale, et les abréviations oubliées."
+				},
+				"sequences": {
+					"title": "Les mots les plus tapés",
+					"text": "Des tableaux de caractères, de suites de touches, de mots et de raccourcis, à trier librement."
+				},
+				"apps": {
+					"title": "Les journées",
+					"text": "Le temps passé dans chaque application, par heure et par catégorie, et le nombre de passages de l’une à l’autre."
+				}
+			},
+			"widget": "Pendant la frappe, une petite fenêtre flottante peut afficher la vitesse. Sa place, sa taille et ses couleurs se choisissent."
+		},
+		"privacy": {
+			"kicker": "Confidentialité",
+			"title": "Ce qui est tapé ne regarde personne d’autre.",
+			"items": {
+				"off": {
+					"title": "Éteintes par défaut",
+					"text": "Rien n’est mesuré avant d’activer les statistiques dans le menu."
+				},
+				"local": {
+					"title": "Sur l’ordinateur",
+					"text": "Les mesures sont des fichiers sur le disque. L’application ne les envoie à personne."
+				},
+				"skipped": {
+					"title": "Les moments privés sont ignorés",
+					"text": "Les mots de passe, la navigation privée et les authentifications du système sont ignorés dès le départ. D’autres applications peuvent s’y ajouter."
+				},
+				"encrypted": {
+					"title": "Chiffrées, au choix",
+					"text": "Une option chiffre le texte tapé sur le disque. Il ne peut plus être relu : seuls les totaux restent."
+				}
+			}
+		}
 	},
 	"ai": {
 		"name": "IA locale",

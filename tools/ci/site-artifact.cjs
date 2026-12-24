@@ -37,6 +37,7 @@ const APP_PAGES = [
 	'text-expansion/variables',
 	'actions',
 	'ai',
+	'statistics',
 	'settings',
 	'help'
 ].map((page) => `/${products.name('app', 'route')}/${page}`);

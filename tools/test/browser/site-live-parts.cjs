@@ -7,8 +7,9 @@
  * The small live parts of the product pages: the tap-hold keys answer a tap and
  * a hold as the app does, each download button says what its file weighs in the
  * release GitHub describes and keeps its link when GitHub does not answer, and
- * the address of a question opens its answer. The footer leads to
- * the legal pages only once their facts say the publisher approved them.
+ * the address of a question opens its answer. The windows of statistics open on
+ * a click. The footer leads to the legal pages only once their facts say the
+ * publisher approved them.
  * site-structure.playwright.cjs runs these.
  * ==============================================================================
  */
@@ -326,6 +327,47 @@ async function exerciseFilm(page, address) {
 	assert.notEqual(await page.locator('.film [role=status]').textContent(), '', 'The lack is said');
 }
 
+/** Both windows of statistics open on a click, in the page's language, and fetch nothing before. */
+async function exerciseDashboards(page, address) {
+	const asked = [];
+	const errors = [];
+	page.on('request', (request) => {
+		if (/_prefetch\.json$|\/metrics_/.test(new URL(request.url()).pathname))
+			asked.push(request.url());
+	});
+	page.on('pageerror', (error) => errors.push(error.message));
+	/** The window took the focus and came on screen; `:focus` does not match a frame in Chromium. */
+	const focused = (name) =>
+		page.waitForFunction((id) => {
+			const { activeElement } = document;
+			const { top } = activeElement.getBoundingClientRect();
+			return activeElement.src?.includes(id) && top >= 0 && top < innerHeight;
+		}, name);
+	for (const [language, heading] of [
+		['', /words per minute/],
+		['/fr', /mots par minute/]
+	]) {
+		asked.length = 0;
+		await page.goto(`${address}${language}${APP}/statistics`, { waitUntil: 'networkidle' });
+		assert.deepEqual(asked, [], 'Nothing of the dashboards is fetched before a click');
+		const box = page.locator('[data-dashboards]');
+		const shown = page.frameLocator('[data-window] iframe');
+		await box.locator('button[value=typing]').click();
+		await shown.getByRole('heading', { name: heading }).waitFor();
+		await focused('metrics_typing');
+		assert.notEqual(await box.locator('[role=status]').textContent(), '', 'The opening is said');
+		await box.locator('button[value=apps]').click();
+		await focused('metrics_apps');
+		assert.equal(await box.locator('iframe').count(), 1, 'One window takes the place of the other');
+		assert.equal(
+			await box.locator('button[aria-pressed=true]').getAttribute('value'),
+			'apps',
+			'The button of the open window is marked'
+		);
+	}
+	assert.deepEqual(errors, [], 'The windows open without an error');
+}
+
 async function exerciseLiveParts(page, origin, basePath) {
 	const address = origin + basePath;
 	await exerciseTapHold(page, address);
@@ -339,6 +381,7 @@ async function exerciseLiveParts(page, origin, basePath) {
 	}
 	await exerciseQuestions(page, address);
 	await exerciseTemplateField(page, address);
+	await exerciseDashboards(page, address);
 	await exerciseJustification(page, address);
 	await exerciseFrequency(page, address);
 	await exerciseRolls(page, address);
