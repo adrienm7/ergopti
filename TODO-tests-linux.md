@@ -417,6 +417,12 @@ yet; the first run also proves the field run without a click (53c1766514), the r
 - [ ] <!-- field-point: optimot_download --> **Optimot, a layout the app only downloads:** « Autres… » greys Optimot and says to install it first; the
       layout manager shows its author and licence, then downloads it; « Utiliser » then types it, its dead keys included.
       A dead key pressed twice (its locked mode) works for one character only through XKB: say whether the emulation keeps it on.
+- [ ] <!-- field-point: metrics_vault --> **Metrics vault on GNOME Keyring, KWallet and without a store:** with statistics recorded by 1.2.0, update and
+      type for two minutes: a notification asks to note the recovery code, `metrics/vault.key` exists, and no typed text is
+      readable in `data.sql` once the log says that the vault pass is finished. With the store locked, then without
+      `secret-tool`: no password question opens, the menu says « not encrypted », the statistics go on; unlock it: the
+      line leaves within two minutes. Then the same without a store after an update from
+      1.2.0 with its encryption on: the menu says « former encryption », and no typed text is readable in `data.sql`.
 
 ## Layout matrix plan (code work)
 

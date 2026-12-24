@@ -5077,6 +5077,13 @@ Action: never promise it on Windows without a new system interface, and never ke
 - An update from any former version seals what is already written, in clear or in version 1, and recording goes on.
 - Linux without a system key store goes on recording in clear behind a visible warning, and seals as soon as a store is
   there: losing statistics is the one thing that is never acceptable.
+- One exception (orchestrator, 2026-12-24): whoever had turned encryption on before never ends up in clear. The update
+  sets `metrics.never_clear` for them; while the vault cannot open, the former encryption goes on, and without its key
+  the rows wait in memory.
+- The same rule holds wherever the vault cannot open: a Keychain or a DPAPI key that refuses, a folder another computer
+  sealed. A row no key opens leaves the totals and the day's journal whole for the others, and counts once a key is added.
+- No dialog opens by itself: a recovery code must not appear on a screen being shared. A notification and the menu say
+  that one is to be noted.
 - One rule cuts the ledger's rows on the three systems (`packages/services/metrics/catalog/common/ledger_rows.json`),
   with a bound on the bytes a keystroke may cost.
 
