@@ -21,10 +21,13 @@ const { AUDITED_ROUTES } = require('../../browser/site-accessibility.playwright.
 const { APP_SERVE_ROOT, serveStatic } = require('../app-window-host.cjs');
 const { sizeOf, statesOf, withFilledWindow } = require('../app-window-visit.cjs');
 const { loadSitePage, openSitePage, withSite, withSiteContext } = require('../site-visit.cjs');
-const { LANGUAGES, VIEWS, inFrame, showView, stillness } = require('./views.cjs');
+const { LANGUAGES, VIEWS, inFrame, settleView, showView, stillness } = require('./views.cjs');
 
 // Longest a frame may stay busy (aria-busy="true") before the walk fails.
 const BUSY_TIMEOUT_MS = 60000;
+// Longest one page may take: ten times the slowest one here. A frozen page
+// answers nothing and has no limit of its own.
+const JOB_TIMEOUT_MS = 600000;
 // Time a click is given to leave its page before the page is looked at.
 const LEAVE_MS = 200;
 // The language of the site's pages is in their address; their frames alone
@@ -63,31 +66,48 @@ function appJobs(languages, only) {
 	);
 }
 
-/** Opens one window in one state and looks at it in every view, its own size first. */
+/**
+ * Opens one window in one state and looks at it in every view, its own size
+ * first. A state placed as it opens (`placed` in its fixture: a tooltip picks its
+ * side then) is entered again in a larger text, set before it as a reader's is.
+ */
 async function walkWindow(browser, origin, job, look) {
 	const { target, state, language } = job;
 	const own = { viewport: sizeOf(target), scheme: 'light', text: null };
 	const where = `${target.id} (${state.name}, ${language})`;
-	await withFilledWindow(
-		browser,
-		origin,
-		target,
-		{ locale: language, context: { viewport: own.viewport }, where },
-		async (page) => {
-			if (state.enter) await state.enter(page);
-			for (const [view, settings] of Object.entries({ window: own, ...VIEWS })) {
-				await showView(page, settings);
-				await look({
-					page,
-					frame: page.mainFrame(),
-					screen: target.id,
-					state: state.name,
-					language,
-					view
-				});
-			}
+	const open = (visit) =>
+		withFilledWindow(
+			browser,
+			origin,
+			target,
+			{ locale: language, context: { viewport: own.viewport }, where },
+			visit
+		);
+	const lookAt = (page, view) =>
+		look({
+			page,
+			frame: page.mainFrame(),
+			screen: target.id,
+			state: state.name,
+			language,
+			view
+		});
+	const views = Object.entries({ window: own, ...VIEWS });
+	const enteredAgain = ([, settings]) => Boolean(state.placed && settings.text);
+	await open(async (page) => {
+		if (state.enter) await state.enter(page);
+		for (const [view, settings] of views.filter((each) => !enteredAgain(each))) {
+			await showView(page, settings);
+			await lookAt(page, view);
 		}
-	);
+	});
+	for (const [view, settings] of views.filter(enteredAgain))
+		await open(async (page) => {
+			await showView(page, settings);
+			await state.enter(page);
+			await settleView(page);
+			await lookAt(page, view);
+		});
 }
 
 /** The name of a framed screen: its folder, as the app's windows are named. */
@@ -297,18 +317,31 @@ async function walkPage(context, inflight, address, job, look) {
 const labelOf = ({ route, target, state, language }) =>
 	[route || target.id, state?.name, language].filter(Boolean).join(', ');
 
+/** Runs something and fails when it is not over in time, whatever it waits for. */
+async function inTime(run, limitMs) {
+	let timer;
+	const late = new Promise((_, reject) => {
+		timer = setTimeout(() => reject(new Error(`no answer in ${limitMs} ms`)), limitMs);
+	});
+	try {
+		return await Promise.race([run(), late]);
+	} finally {
+		clearTimeout(timer);
+	}
+}
+
 /**
  * Runs jobs side by side, each worker taking the next one.
  * @returns {Promise<Array<{job: string, ms: number}>>} How long each one took.
  */
-async function together(jobs, workers, run) {
+async function together(jobs, workers, run, limitMs = JOB_TIMEOUT_MS) {
 	let next = 0;
 	const times = [];
 	const worker = async () => {
 		while (next < jobs.length) {
 			const job = jobs[next++];
 			const begun = Date.now();
-			await run(job).catch((error) => {
+			await inTime(() => run(job), limitMs).catch((error) => {
 				throw new Error(`Walk of ${labelOf(job)}: ${error.message}`, { cause: error });
 			});
 			times.push({ job: labelOf(job), ms: Date.now() - begun });
@@ -368,4 +401,4 @@ async function walkSite({ browser, languages, only, workers, site, basePath }, l
 	);
 }
 
-module.exports = { walkApp, walkSite };
+module.exports = { together, walkApp, walkSite };

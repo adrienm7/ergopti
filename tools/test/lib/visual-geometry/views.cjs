@@ -120,6 +120,11 @@ async function showView(page, view) {
 	if (page.viewportSize().width === viewport.width)
 		await resize(page, { ...viewport, width: viewport.width - 1 });
 	await resize(page, viewport);
+	await settleView(page);
+}
+
+/** Shows a page from its start and waits until what it draws and moves has arrived. */
+async function settleView(page) {
 	for (const frame of page.frames()) await inFrame(frame, unscroll);
 	// Scripts that fit a drawing to its box answer a resize a frame later, and
 	// draw on the next one.
@@ -179,6 +184,7 @@ module.exports = {
 	VIEWS,
 	inFrame,
 	measureDocument,
+	settleView,
 	showView,
 	stillness
 };
