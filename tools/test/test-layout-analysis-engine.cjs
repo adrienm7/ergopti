@@ -2225,9 +2225,10 @@ for (const id of ['qwerty', 'azerty']) {
 			best.metrics[metric] === fixed.metrics[metric],
 			`ways: ${id} ${metric} moved without a choice`
 		);
+	// AZERTY types à, è and ù with its dead grave accent too, dearer than their own keys.
 	check(
-		best.typing.changed === 0 && best.typing.alternatives === 0,
-		`ways: ${id} has no alternative`
+		best.typing.changed === 0 && best.typing.alternatives > 0 === (id === 'azerty'),
+		`ways: ${id} changes nothing (${best.typing.alternatives} alternatives)`
 	);
 }
 let refused = false;
