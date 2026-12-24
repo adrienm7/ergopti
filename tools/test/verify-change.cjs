@@ -1216,6 +1216,9 @@ function driverTestScope(files, changedText) {
 		for (const driver of drivers) {
 			const selected = tests.get(driver);
 			for (const test of readers.scanningTests(driver)) selected.add(test);
+			if (driver === 'windows')
+				for (const test of readers.testsExtracting(file, changedText?.(file) ?? ''))
+					selected.add(test);
 			for (const domain of fileDomains)
 				for (const test of featureTestsWithSupport(
 					driver,
