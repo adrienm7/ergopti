@@ -29,10 +29,12 @@ const path = require('node:path');
 const FOLDERS = Object.freeze(
 	['liberation', 'freefont', 'noto'].map((name) => '/usr/share/fonts/truetype/' + name)
 );
+const DEFAULT_FAMILY = 'Liberation Sans';
 /** The families a page may ask for, by the one that answers. */
 const ANSWERS = Object.freeze({
-	'Liberation Sans': [
+	[DEFAULT_FAMILY]: [
 		'sans-serif',
+		'sans',
 		'system-ui',
 		'-apple-system',
 		'BlinkMacSystemFont',
@@ -81,6 +83,9 @@ async function withMeasuredFonts(use) {
 			...Object.entries(ANSWERS).flatMap(([answer, asked]) =>
 				asked.map((family) => matchOf(family, answer))
 			),
+			// What no family above answers, system-ui among it: Chromium asks for the
+			// host's default font without naming one.
+			`<match target="pattern"><edit name="family" mode="append_last"><string>${DEFAULT_FAMILY}</string></edit></match>`,
 			'</fontconfig>'
 		];
 		fs.writeFileSync(file, lines.join('\n') + '\n');
@@ -90,4 +95,33 @@ async function withMeasuredFonts(use) {
 	}
 }
 
-module.exports = { withMeasuredFonts };
+/**
+ * Fails unless every family a page may ask for is drawn in the one meant for
+ * it: « system-ui » once fell to a serif font, and a site measured in it looks
+ * measured all the same.
+ * @param {object} browser - A browser launched with these fonts.
+ */
+async function proveFonts(browser) {
+	if (process.platform !== 'linux') return;
+	const page = await browser.newPage();
+	try {
+		const wrong = await page.evaluate((answers) => {
+			const pen = document.createElement('canvas').getContext('2d');
+			const width = (family) => {
+				pen.font = `100px ${family}`;
+				return pen.measureText('Raccourcis, 1234 mots par minute').width;
+			};
+			const generic = /^(sans-serif|serif|monospace|system-ui|ui-monospace)$/;
+			return Object.entries(answers).flatMap(([answer, asked]) =>
+				asked.filter(
+					(family) => width(generic.test(family) ? family : `"${family}"`) !== width(`"${answer}"`)
+				)
+			);
+		}, ANSWERS);
+		assert.deepEqual(wrong, [], 'Families drawn in another font than the measured one');
+	} finally {
+		await page.close();
+	}
+}
+
+module.exports = { proveFonts, withMeasuredFonts };

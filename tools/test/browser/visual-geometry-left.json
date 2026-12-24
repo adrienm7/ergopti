@@ -8,6 +8,7 @@
 	"lists": {
 		"app": {
 			"metrics_apps": [
+				"half-empty | section#view_typing > section.page-card",
 				"text-clipped | dt > button.tooltip > small.tooltiptext",
 				"two-looks | button#app_modal_close",
 				"two-looks | button#btn-compare-prev",
@@ -38,6 +39,8 @@
 		"site-fr": {
 			"/": ["two-looks | main#content > div.hero.wrap > div.actions > a.button"],
 			"/compare": [
+				"cut-word | table.matrix > thead > tr > th",
+				"narrow-column | table.matrix > tbody > tr > th",
 				"narrow-column | table.matrix > thead > tr > th",
 				"table-column | table.matrix > tbody > tr > td"
 			],
@@ -59,9 +62,16 @@
 			],
 			"/ergopti/presentation": [
 				"narrow-column | section.bloc-introduction > section > ul.cards.space-before-tiny > li.card",
+				"shared-edge | div#keyboard_controle > div > div.keyviz-root > div.keyviz-board",
+				"shared-edge | div#keyboard_frequences > div > div.keyviz-root > div.keyviz-board",
+				"shared-edge | div#keyboard_raccourcis_ergodox > div > div.keyviz-root > div.keyviz-board",
+				"shared-edge | div#keyboard_rangee_milieu > div > div.keyviz-root > div.keyviz-legend-host",
+				"shared-edge | div#keyboard_rangee_milieu_azerty > div > div.keyviz-root > div.keyviz-legend-host",
+				"shared-edge | div#keyboard_roulements",
+				"shared-edge | div#keyboard_symboles > div > div.keyviz-root > div.keyviz-board",
 				"text-overlap | div.keyviz-table-host > table.keyviz-table > caption ↔ strong.no-gradient.text-white > span.min-width-400 > label.selection-label",
+				"tight-text | details.keyviz-key-legend > div.keyviz-legend-items > div.keyviz-legend-item > span",
 				"tight-text | div.keyviz-root > div.keyviz-legend-host > details.keyviz-key-legend > p.keyviz-legend-title",
-				"tight-text | div#orb > p.text-orange-gradient.text-center",
 				"two-looks | div > div.keyviz-root > div.keyviz-toolbar > button.keyviz-export.keyviz-export-png",
 				"two-looks | div > div.keyviz-root > div.keyviz-toolbar > button.keyviz-export.keyviz-export-svg",
 				"two-looks | div#controls_reference > div.keyboard-control-plus > button",
@@ -76,6 +86,7 @@
 				"narrow-column | div#ep-dash-panel > div.frame-shell.ep-window.os-linux > div.chrome > span.chrome-title",
 				"narrow-column | div#ep-dash-panel > div.frame-shell.ep-window.os-linux.reveal > div.chrome > span.chrome-title",
 				"narrow-column | section.widget-live.ep-card.reveal > div.live > figure.live-widget > figcaption.live-hint",
+				"narrow-column | ul.cap-grid > li.cap-item > article.ep-card.ep-card--hover.cap-card.reveal > p",
 				"orphan-card | section#ep-tapholds > div.ep-wrap > div.power-grid > article.ep-card.power-card.reveal",
 				"shared-edge | div.ep-wrap > div.tap-grid > article.ep-card.ep-card--hover.tap-card.reveal > p.tap-note",
 				"tight-text | article.ep-card.ep-card--hover.tap-card.reveal > dl.tap-rows > div.tap-row > dt.tap-pill",
@@ -86,10 +97,12 @@
 			],
 			"/ergoptia/installation": [
 				"narrow-column | div.ep-wrap > ol.steps-grid > li.ep-card.step-card.reveal > p",
+				"narrow-column | tbody > tr > td > small.behavior-note",
 				"two-looks | h3#vous-utilisez-linux-on-vous-cherche"
 			],
 			"/ergoptia/presentation": [
 				"empty-room | details#ep-film-transcript",
+				"narrow-column | div.ep-wrap > div.bigram-grid > article.ep-card.bigram-card.reveal > p.bigram-lead",
 				"narrow-column | div.ep-wrap > div.super-grid > article.ep-card.super-card.reveal > p",
 				"orphan-card | section#ep-ergopti > div.ep-wrap > div.bigram-grid > article.ep-card.bigram-card.reveal",
 				"two-looks | div > div.keyviz-root > div.keyviz-toolbar > button.keyviz-export.keyviz-export-png",
@@ -100,11 +113,9 @@
 				"empty-room | main#content > details.wrap.part",
 				"shared-edge | main#content > details.wrap.part > summary > small"
 			],
-			"/fr": [
-				"shared-edge | section.band.alt > div.wrap > article.chart > p.honest",
-				"two-looks | main#content > div.hero.wrap > div.actions > a.button"
-			],
+			"/fr": ["two-looks | main#content > div.hero.wrap > div.actions > a.button"],
 			"/fr/compare": [
+				"cut-word | table.matrix > thead > tr > th",
 				"narrow-column | table.matrix > thead > tr > th",
 				"table-column | table.matrix > tbody > tr > td"
 			],
@@ -119,12 +130,20 @@
 				"empty-room | main#content > details.wrap.part",
 				"shared-edge | main#content > details.wrap.part > summary > small"
 			],
-			"/fr/learn/what-are-home-row-mods": ["narrow-column | details > ol > li > a"],
+			"/fr/learn/what-are-home-row-mods": [
+				"cut-word | summary#contents",
+				"narrow-column | article.reading.wrap > div.prose > ul > li",
+				"narrow-column | details > ol > li > a"
+			],
 			"/learn/blog/rolls-or-alternation": [
+				"cut-word | summary#contents",
 				"narrow-column | details > ol > li > a",
 				"table-column | table > tbody > tr > td"
 			],
-			"/learn/what-are-home-row-mods": ["narrow-column | details > ol > li > a"],
+			"/learn/what-are-home-row-mods": [
+				"cut-word | summary#contents",
+				"narrow-column | details > ol > li > a"
+			],
 			"development ribbon": [
 				"text-overlap | div.dev-banner-content > span.banner-line > span.banner-label ↔ tbody > tr > th"
 			],
@@ -146,6 +165,7 @@
 				"empty-room | section#view_rows > section.page-card",
 				"empty-room | section#view_trace > section.page-card",
 				"empty-room | section#view_trigrams > section.page-card",
+				"figure-line | ol#la-ngrams-list-redirect_bad-list > li > button.la-ngram > data.la-ngram-share",
 				"figure-line | ol#la-ngrams-list-sfs-list > li > button.la-ngram > data.la-ngram-share",
 				"half-empty | div#la-weight-list > section.la-weight-group.la-accent-2 > ul.la-weight-list > li.la-weight-card",
 				"half-empty | div#la-weight-list > section.la-weight-group.la-accent-4 > ul.la-weight-list > li.la-weight-card",
@@ -170,6 +190,7 @@
 				"reflow | div#la-ngrams-list > section.la-ngram-card.la-ngram-scissors > button#la-ngrams-list-scissors-list-more",
 				"reflow | div#la-ngrams-list > section.la-ngram-card.la-ngram-sfb > button#la-ngrams-list-sfb-list-more",
 				"reflow | div#la-ngrams-list > section.la-ngram-card.la-ngram-sfs > button#la-ngrams-list-sfs-list-more",
+				"reflow | html",
 				"reflow | nav.page-tabs > ul#la-tabs > li.subject-red",
 				"reflow | nav.page-tabs > ul#la-tabs > li.subject-teal",
 				"reflow | ol#la-ngrams-list-lsb-list > li > button.la-ngram",
@@ -182,7 +203,6 @@
 				"reflow | ol#la-ngrams-list-sfb-list > li > button.la-ngram-words",
 				"reflow | ol#la-ngrams-list-sfs-list > li > button.la-ngram",
 				"reflow | ol#la-ngrams-list-sfs-list > li > button.la-ngram-words",
-				"row-middle | tr > th.la-sortable.la-th-metric > span.la-th-head > button.la-sort",
 				"shared-edge | div#la-trace-out > section.la-figure > section.la-table-wrap",
 				"shared-edge | div#la-weight-list",
 				"shared-edge | section#la-frame-diff-wrap",
@@ -192,6 +212,7 @@
 				"shared-edge | section#view_figures > section.page-card > section.la-table-wrap",
 				"shared-edge | section#view_pareto > section.page-card > section.la-table-wrap",
 				"shared-edge | section#view_typing > section.page-card > section.la-table-wrap",
+				"shared-edge | small#la-table-count",
 				"shared-edge | table#la-simplicity",
 				"shared-edge | table#la-standing",
 				"table-column | table#la-matrix-pairs > thead > tr > th.la-sortable",
@@ -228,7 +249,10 @@
 			],
 			"layout_editor": [
 				"empty-room | details#la-live-panel > div.la-panel-body > div.la-panel-column > section.la-panel-swaps.la-swaps",
+				"figure-line | ol#la-panel-ngrams-lsb-list > li > button.la-ngram > data.la-ngram-share",
+				"figure-line | ol#la-panel-ngrams-redirect_bad-list > li > button.la-ngram > data.la-ngram-share",
 				"figure-line | ol#la-panel-ngrams-sfs-list > li > button.la-ngram > data.la-ngram-share",
+				"narrow-column | div.la-panel-column > table.la-panel-metrics.la-panel-analysers > tr > td",
 				"reflow | dialog#la-popover",
 				"shared-edge | details#la-live-panel > div.la-panel-body > div.la-panel-column > table.la-panel-metrics",
 				"shared-edge | div.la-panel-body > div.la-panel-column > section.la-panel-fingering > p.la-fingering-row.la-fingering-key-line",
@@ -245,7 +269,6 @@
 				"empty-room | section#lo-swaps",
 				"reflow | dialog#la-popover",
 				"text-overlap | dialog#la-popover > div.la-popover-texts > p.la-popover-text ↔ section.page-card.is-half > ul#lo-settings-list > li",
-				"text-overlap | dialog#la-popover > div.la-popover-texts > p.la-popover-text ↔ section#lo-view_prepare > section.page-card.is-half > button#lo-settings-edit",
 				"two-looks | button#lo-run",
 				"two-looks | button#lo-settings-edit",
 				"two-looks | button#lo-swaps-run",
@@ -338,6 +361,7 @@
 				"table-column | table#la-table-rows > thead > tr > th.la-sortable",
 				"table-column | table#la-table-trigrams > thead > tr > th.la-sortable",
 				"text-clipped | li.la-layout-item.la-picked > label.la-layout > b.la-layout-name",
+				"tight-text | button#la-group-measures",
 				"tight-text | button#la-group-optimize",
 				"tight-text | h4#la-ngrams-list-sfb",
 				"tight-text | h4#la-ngrams-list-sfs",
@@ -351,6 +375,7 @@
 				"tight-text | ol#la-ngrams-list-sfb-list > li > button.la-ngram-words",
 				"tight-text | ol#la-ngrams-list-sfs-list > li > button.la-ngram > data.la-ngram-share",
 				"tight-text | ol#la-ngrams-list-sfs-list > li > button.la-ngram-words",
+				"tight-text | table#la-standing > tr.la-chart-row > td.la-chart-value",
 				"two-looks | button#la-undo",
 				"two-looks | h3#la-presets-title",
 				"two-looks | h4#la-bigram-classes-label"
@@ -373,7 +398,7 @@
 			"layout_optimizer": [
 				"empty-room | section#lo-swaps",
 				"reflow | dialog#la-popover",
-				"text-overlap | dialog#la-popover > div.la-popover-texts > p.la-popover-text ↔ section.page-card.is-half > fieldset.lo-radios > label",
+				"text-overlap | dialog#la-popover > div.la-popover-texts > p.la-popover-text ↔ section.page-card.is-half > ul#lo-settings-list > li",
 				"text-overlap | dialog#la-popover > div.la-popover-texts > p.la-popover-text ↔ section#lo-view_prepare > section.page-card.is-half > button#lo-settings-edit",
 				"two-looks | button#lo-run",
 				"two-looks | button#lo-settings-edit",
@@ -407,7 +432,7 @@
 				"empty-room | section#view_rows > section.page-card",
 				"empty-room | section#view_trace > section.page-card",
 				"empty-room | section#view_trigrams > section.page-card",
-				"figure-line | ol#la-ngrams-list-sfs-list > li > button.la-ngram > data.la-ngram-share",
+				"figure-line | ol#la-ngrams-list-lsb-list > li > button.la-ngram > data.la-ngram-share",
 				"half-empty | div#la-weight-list > section.la-weight-group.la-accent-2 > ul.la-weight-list > li.la-weight-card",
 				"half-empty | div#la-weight-list > section.la-weight-group.la-accent-4 > ul.la-weight-list > li.la-weight-card",
 				"half-empty | div#la-weight-list > section.la-weight-group.la-accent-6 > ul.la-weight-list > li.la-weight-card",
@@ -465,8 +490,11 @@
 				"table-column | table#la-words > tbody > tr > td",
 				"table-column | table#la-worst > tbody > tr > td",
 				"text-clipped | li.la-layout-item.la-picked > label.la-layout > b.la-layout-name",
+				"tight-text | button#la-group-measures",
 				"tight-text | button#la-group-optimize",
+				"tight-text | h4#la-ngrams-list-redirect_bad",
 				"tight-text | h4#la-ngrams-list-sfb",
+				"tight-text | h4#la-ngrams-list-sfs",
 				"tight-text | ol#la-ngrams-list-lsb-list > li > button.la-ngram > data.la-ngram-share",
 				"tight-text | ol#la-ngrams-list-lsb-list > li > button.la-ngram-words",
 				"tight-text | ol#la-ngrams-list-redirect_bad-list > li > button.la-ngram > data.la-ngram-share",
@@ -477,6 +505,7 @@
 				"tight-text | ol#la-ngrams-list-sfb-list > li > button.la-ngram-words",
 				"tight-text | ol#la-ngrams-list-sfs-list > li > button.la-ngram > data.la-ngram-share",
 				"tight-text | ol#la-ngrams-list-sfs-list > li > button.la-ngram-words",
+				"tight-text | table#la-standing > tr.la-chart-row > td.la-chart-value",
 				"two-looks | button#la-undo",
 				"two-looks | h3#la-presets-title",
 				"two-looks | h4#la-bigram-classes-label"
@@ -484,6 +513,8 @@
 			"layout_editor": [
 				"empty-room | details#la-live-panel > div.la-panel-body > div.la-panel-column > section.la-panel-swaps.la-swaps",
 				"figure-line | ol#la-panel-ngrams-lsb-list > li > button.la-ngram > data.la-ngram-share",
+				"figure-line | ol#la-panel-ngrams-redirect_bad-list > li > button.la-ngram > data.la-ngram-share",
+				"figure-line | ol#la-panel-ngrams-scissors-list > li > button.la-ngram > data.la-ngram-share",
 				"figure-line | ol#la-panel-ngrams-sfs-list > li > button.la-ngram > data.la-ngram-share",
 				"reflow | dialog#la-popover",
 				"shared-edge | details#la-live-panel > div.la-panel-body > div.la-panel-column > table.la-panel-metrics",
@@ -500,7 +531,7 @@
 			"layout_optimizer": [
 				"empty-room | section#lo-swaps",
 				"reflow | dialog#la-popover",
-				"text-overlap | dialog#la-popover > button.la-popover-close ↔ section#lo-view_prepare > section.page-card.is-half > p#lo-method-help",
+				"text-overlap | dialog#la-popover > div.la-popover-texts > p.la-popover-text ↔ section.page-card.is-half > fieldset.lo-radios > label",
 				"text-overlap | dialog#la-popover > div.la-popover-texts > p.la-popover-text ↔ section.page-card.is-half > ul#lo-settings-list > li",
 				"text-overlap | dialog#la-popover > div.la-popover-texts > p.la-popover-text ↔ section#lo-view_prepare > section.page-card.is-half > button#lo-settings-edit",
 				"two-looks | button#lo-run",
