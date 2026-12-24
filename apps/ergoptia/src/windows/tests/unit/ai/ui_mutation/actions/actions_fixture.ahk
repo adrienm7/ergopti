@@ -120,7 +120,7 @@ _AMA_Open(Extra := "") {
 	_LOGGER_INFO_ENABLED := true
 	_LOGGER_DEDUP_KEY := ""
 	_ConfigFullSaveCoordinator(_AMA_FreshCoordinator())
-	LoggerSetTestSink((Line) => H.Logs.Push(Line))
+	LoggerSetTestSink(_AMA_StaleCheckSink.Bind(H))
 	; Every dialog is recorded and answered No.
 	TestMsgBoxResponder((Text, Title, *) => (H.Dialogs.Push({Text: Text, Title: Title}), "No"))
 	NotifierSetDisplaySink((Message, Title, Flag) =>
@@ -198,6 +198,20 @@ _AMA_Close(H) {
 	LLM_HEALTH_PROBE_THROTTLE_MS := H.HadThrottle ? H.Throttle : unset
 	Critical(Saved["critical"])
 	try DirDelete(H.Root, true)
+}
+
+
+
+
+
+; The install check is a 50 ms timer that pings the daemon. Staling its epoch on
+; the line logged just before it is armed means no worker can ever start,
+; however long the host takes.
+_AMA_StaleCheckSink(H, Line) {
+	global _LLM_Deps_Epoch
+	H.Logs.Push(Line)
+	if InStr(Line, "Scheduling async Ollama reachability check")
+		_LLM_Deps_Epoch += 1
 }
 
 

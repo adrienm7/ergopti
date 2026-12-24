@@ -190,12 +190,16 @@ _AMA_ApiEntriesTail() {
 	H := _AMA_Open()
 	try {
 		for Item in [[true, "api", 1], [true, "ollama", 0], [false, "api", 0], [false, "ollama", 0]] {
+			; No timer may run between the reset and the counts, so only this
+			; call's own lifecycle and repaint are counted.
+			Critical("On")
 			_AMA_Forget(H)
 			Epoch := _AMA_Epoch()
 			AssertEqual(true, _LLM_Menu_ApplyApiEntriesCommitted(Map("enabled", Item[1], "backend", Item[2])))
 			AssertEqual(Epoch + Item[3], _AMA_Epoch(), Item[2] . " " . Item[1])
 			AssertEqual(1, H.Builds.Length)
 			AssertEqual("standard_committed", H.Builds[1])
+			Critical("Off")
 		}
 	} finally _AMA_Close(H)
 }

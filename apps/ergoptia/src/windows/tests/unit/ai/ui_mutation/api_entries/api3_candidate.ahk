@@ -117,6 +117,10 @@ _API3_CandidateIssue(World, Durable) {
 	Owner.DefineProp("_ImagesCurrent", { Call: (This, Args*) => _LSP_RaisePrivateError() })
 	AssertEqual(false, _API3_IssueCandidate(World, Durable), "an error while reading back refuses the candidate")
 	Owner.DeleteProp("_ImagesCurrent")
+	Checks := Map("count", 0)
+	Owner.DefineProp("_NativeCurrent", { Call: (This, Args*) => (Checks["count"] += 1) == 1 })
+	AssertEqual(false, _API3_IssueCandidate(World, Durable), "a state changed while the images are prepared refuses the candidate")
+	Owner.DeleteProp("_NativeCurrent")
 	AssertTrue(_API3_IssueCandidate(World, Durable) is LLM_Menu_ApiPrivateCandidateReceipt, "all is back")
 }
 Test("api3 candidate: issued for the bound receipt, lease and exact new files",
