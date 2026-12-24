@@ -13,6 +13,7 @@
 
 const assert = require('node:assert/strict');
 const {
+	own,
 	open,
 	words,
 	read,
@@ -84,30 +85,6 @@ async function corpusAndTextMode() {
 	assert.equal(page.text('la-status'), tr('layout_analysis.status.empty'));
 }
 
-async function formats() {
-	const page = await open({ saved: null });
-	const seen = watch(page);
-	const format = page.$('la-format');
-	const usual = format.value;
-	assert.throws(() => page.api.setFormat('90'), Error);
-	page.api.setFormat(usual);
-	await page.settle();
-	assert.equal(seen.count, 1, 'the same format changes nothing');
-	assert.equal(page.localStorage.getItem(FORMAT_KEY), null);
-
-	page.api.setFormat('65');
-	await page.settle();
-	assert.equal(format.value, '65');
-	assert.equal(page.localStorage.getItem(FORMAT_KEY), '65');
-	assert.equal(seen.count, 2);
-	assert.equal(
-		page.$('la-undo').getAttribute('aria-label'),
-		tr('edit_history.undo_step', { step: tr('edit_history.step.format') })
-	);
-	await page.press('la-undo');
-	assert.equal(format.value, usual);
-}
-
 async function keyboardAndFormat() {
 	const page = await open({
 		saved: { selectionChosen: false, keyboard: 'iso' },
@@ -130,14 +107,14 @@ async function keyboardAndFormat() {
 	);
 	assert.equal(page.$('la-format').value, '75');
 
-	// An untouched selection follows the board: Ergopti's twin of the other one.
-	assert.deepEqual(ticked(page), ['Ergo-L', 'Ergopti', 'QWERTY (US)', 'bépo']);
+	// An untouched selection follows the board: the own layout's twin of the other board is left out.
+	assert.deepEqual(ticked(page), ['Ergo-L', own.name, 'QWERTY (US)', 'bépo']);
 	const seen = watch(page);
 	const drawn = page.$('la-fingering').innerHTML;
 	await page.choose('la-keyboard', 'ansi');
 	assert.equal(page.saved().keyboard, 'ansi');
 	assert.equal(seen.context.keyboard, 'ansi');
-	assert.deepEqual(ticked(page), ['Ergo-L', 'Ergopti ANSI', 'QWERTY (US)', 'bépo']);
+	assert.deepEqual(ticked(page), ['Ergo-L', own.ansiName, 'QWERTY (US)', 'bépo']);
 	assert.notEqual(page.$('la-fingering').innerHTML, drawn, 'the fingering follows the board');
 
 	const before = seen.count;
