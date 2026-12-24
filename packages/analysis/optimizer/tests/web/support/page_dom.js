@@ -25,7 +25,17 @@
 const VOID_TAGS = new Set(['input', 'br', 'hr', 'img', 'meta', 'link', 'col', 'path', 'circle']);
 const BOOLEAN_ATTRIBUTES = ['hidden', 'disabled', 'open', 'multiple', 'readonly', 'required'];
 // Properties a browser reflects in the attribute of the same name.
-const TEXT_ATTRIBUTES = ['id', 'title', 'name', 'type', 'placeholder', 'scope', 'min', 'max', 'step'];
+const TEXT_ATTRIBUTES = [
+	'id',
+	'title',
+	'name',
+	'type',
+	'placeholder',
+	'scope',
+	'min',
+	'max',
+	'step'
+];
 const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', nbsp: '\u00a0', '#039': "'", '#39': "'" };
 
 const decode = (text) =>
@@ -89,8 +99,7 @@ function steps(text) {
 const compiled = new Map();
 /** Whether a node matches a selector list, read from `scope` (:scope). */
 function matches(node, selector, scope) {
-	if (!compiled.has(selector))
-		compiled.set(selector, selector.split(/,(?![^[]*\])/).map(steps));
+	if (!compiled.has(selector)) compiled.set(selector, selector.split(/,(?![^[]*\])/).map(steps));
 	const from = (at, chain, i) => {
 		if (!chain[i].test(at, scope)) return false;
 		if (i === chain.length - 1) return true;
@@ -210,7 +219,9 @@ class Element extends Target {
 		};
 		this.dataset = new Proxy(this, {
 			get: (node, name) =>
-				typeof name === 'string' ? (node.getAttribute(`data-${kebab(name)}`) ?? undefined) : undefined,
+				typeof name === 'string'
+					? (node.getAttribute(`data-${kebab(name)}`) ?? undefined)
+					: undefined,
 			set: (node, name, value) => {
 				node.setAttribute(`data-${kebab(name)}`, value);
 				return true;
@@ -453,11 +464,13 @@ class Element extends Target {
 	set value(value) {
 		if (this.localName === 'select') {
 			this.picked = this.options.find((option) => option.value === String(value)) || 'none';
+			this.refusedOptions = undefined;
 		} else if (this.localName === 'output') this.textContent = value;
 		else if (this.localName === 'progress' || this.localName === 'meter') {
 			if (!Number.isFinite(Number(value))) throw new TypeError(`page_dom: value ${value}`);
 			this.setAttribute('value', value);
-		} else if (['option', 'button', 'li'].includes(this.localName)) this.setAttribute('value', value);
+		} else if (['option', 'button', 'li'].includes(this.localName))
+			this.setAttribute('value', value);
 		else if (this.type === 'checkbox' || this.type === 'radio') this.setAttribute('value', value);
 		else this.typed = this.clean(String(value));
 	}
@@ -555,7 +568,8 @@ class Element extends Target {
 
 	/** A canvas measures a text as half an em a character, at the font size it is given. */
 	getContext(kind) {
-		if (this.localName !== 'canvas' || kind !== '2d') throw new Error(`page_dom: no ${kind} context`);
+		if (this.localName !== 'canvas' || kind !== '2d')
+			throw new Error(`page_dom: no ${kind} context`);
 		return {
 			font: '10px sans-serif',
 			measureText(text) {
@@ -601,7 +615,8 @@ for (const name of TEXT_ATTRIBUTES)
 // ======= 4/ Markup ==========
 // ============================
 
-const TOKEN = /<!--[\s\S]*?-->|<!doctype[^>]*>|<(\/?)([a-zA-Z][\w-]*)((?:\s+[\w:-]+(?:="[^"]*")?)*)\s*(\/?)>/gi;
+const TOKEN =
+	/<!--[\s\S]*?-->|<!doctype[^>]*>|<(\/?)([a-zA-Z][\w-]*)((?:\s+[\w:-]+(?:="[^"]*")?)*)\s*(\/?)>/gi;
 const ATTRIBUTE = /([\w:-]+)(?:="([^"]*)")?/g;
 
 /** Parses a fragment whose elements are all closed; anything else is refused. */

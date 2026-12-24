@@ -218,7 +218,16 @@ function openPage(options = {}) {
 	const clock = new Clock();
 	const window = new Target();
 	const logs = { error: [], warn: [] };
-	const page = { document, clock, window, logs, workers: [], posted: [], observers: [], frames: [] };
+	const page = {
+		document,
+		clock,
+		window,
+		logs,
+		workers: [],
+		posted: [],
+		observers: [],
+		frames: []
+	};
 	page.local = new Storage(options.local);
 	page.session = new Storage(options.session);
 	page.local.blocked = Boolean(options.blocked);

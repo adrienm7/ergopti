@@ -199,6 +199,14 @@ test('the change weight is taken off the final score, for what the result change
 	assert.equal(result.score, result.engineScore - 0.01 * result.change.share);
 });
 
+test('a request with no change weight scores the result as the engine does', () => {
+	const { seen } = start({ changeWeight: undefined });
+	drain();
+
+	const { result } = seen.at(-1);
+	assert.equal(result.score, result.engineScore);
+});
+
 test('a slice runs steps of four swaps until 40 ms have passed, then yields', () => {
 	const { seen } = start({ iterations: 1000 }, { step: 10 });
 	slice();
@@ -505,6 +513,9 @@ test('every complete layout ranks before an incomplete one, whatever the order',
 
 	assert.equal(summary([half, full], -50).best.id, 'full');
 	assert.equal(summary([full, half], -50).best.id, 'full');
+	const low = entry('low', -95, 0, 0);
+	assert.equal(summary([full, low], -50).best.id, 'full');
+	assert.equal(summary([low, full], -50).best.id, 'full');
 	const other = entry('other', -20, 0, 0, true);
 	assert.equal(summary([other, half], -50).best.id, 'half');
 });
