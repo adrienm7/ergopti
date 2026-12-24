@@ -230,7 +230,8 @@ class LuaLane {
 		for (const chunk of chunks.filter((part) => part.length > 0)) {
 			const usual = chunk.reduce((sum, file) => sum + this.coverage.get(file).ms, 0);
 			const timeoutMs = Math.max(MIN_TIMEOUT_MS, usual * TIMEOUT_FACTOR);
-			const result = await this.launch(worker, chunk, {}, timeoutMs);
+			const hook = { LUA_INIT: `@${path.join(__dirname, 'failfast.lua')}` };
+			const result = await this.launch(worker, chunk, hook, timeoutMs);
 			if (result.timedOut) return { state: 'timeout', tests: chunk };
 			if (result.status !== 0) return { state: 'killed', tests: chunk };
 		}
