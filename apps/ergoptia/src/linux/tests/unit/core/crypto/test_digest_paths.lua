@@ -23,7 +23,11 @@ local QUOTED = "'" .. OPENSSL .. "'"
 local function with_crypto(native, exec, body)
 	local restore, Logger = helpers.keep_loaded({ MODULE, NATIVE, COMMAND, PROGRAMS }), require("core.logger.engine.shim")
 	local native_error, native_warn, log, asked = Logger.error, Logger.warn, { error = {}, warn = {} }, {}
-	Logger.error = function(_, format, ...) log.error[#log.error + 1] = string.format(format, ...) end
+	Logger.error = function(tag, format, ...)
+		-- Recorded, not asserted: a failure here would be caught and become the "".
+		log.tag = tag
+		log.error[#log.error + 1] = string.format(format, ...)
+	end
 	Logger.warn = function(_, format, ...) log.warn[#log.warn + 1] = string.format(format, ...) end
 	package.loaded[NATIVE] = native
 	package.loaded[COMMAND] = { exec = function(command, input, options)
@@ -62,7 +66,7 @@ helpers.describe("sha256: native binding", function()
 		}) do
 			with_crypto({ available = true, sha256 = sha256_port }, nil, function(sha256, log, asked)
 				helpers.assert_eq(sha256("abc"), "")
-				helpers.assert_eq({ #asked, #log.error }, { 0, 1 })
+				helpers.assert_eq({ #asked, #log.error, log.tag }, { 0, 1, MODULE })
 				helpers.assert_contains(log.error[1], "EVP refused")
 			end)
 		end
