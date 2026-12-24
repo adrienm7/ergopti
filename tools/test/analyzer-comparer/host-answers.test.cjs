@@ -12,7 +12,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { open, read, corpusOf, libraryEntry, tr, watch, input } = require('./host-helpers.cjs');
+const { own, open, read, corpusOf, libraryEntry, tr, watch, input } = require('./host-helpers.cjs');
 
 const wait = () => new Promise((done) => setTimeout(done, 5));
 
@@ -213,7 +213,7 @@ async function answers() {
 	const metric = (id, name, query) => ({ id, name, window: 'bigram', query });
 	const page = await open({
 		saved: {
-			selected: ['bepo', 'ergol', 'ergopti'],
+			selected: ['bepo', 'ergol', own.id],
 			heats: { count: 2 },
 			userMetrics: [metric('m1', 'Broken', 'nonsense <'), metric('m2', 'Same', 'same_finger')]
 		}
