@@ -5,7 +5,7 @@
  * MODULE: Layout Editor Source I/O Export Fixtures
  * DESCRIPTION:
  * The sources, the archive reader and the page globals the export checks of
- * test-editor-mutation-sourceio-*.cjs share. Loading it adds the two scripts an
+ * editor-package/sourceio-*.cjs share. Loading it adds the two scripts an
  * export needs to those of the package.
  * ==============================================================================
  */

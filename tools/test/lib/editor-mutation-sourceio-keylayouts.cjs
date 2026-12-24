@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Layout Editor Source I/O Import Fixtures
  * DESCRIPTION:
- * The .keylayout files the import checks of test-editor-mutation-sourceio-*.cjs
+ * The .keylayout files the import checks of editor-package/sourceio-*.cjs
  * read, small enough to say by hand what each key and each dead key must do in
  * the converted source.
  * ==============================================================================

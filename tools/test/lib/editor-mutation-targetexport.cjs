@@ -5,7 +5,7 @@
  * MODULE: Layout Source Target Export Test Harness
  * DESCRIPTION:
  * Loads LayoutTargetExport from the package and holds the refusal assertion and
- * the Windows document the test-editor-mutation-targetexport-*.cjs files share.
+ * the Windows document the editor-package/targetexport-*.cjs files share.
  * ==============================================================================
  */
 

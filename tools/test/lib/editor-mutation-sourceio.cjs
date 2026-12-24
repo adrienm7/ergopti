@@ -5,7 +5,7 @@
  * MODULE: Layout Editor Source I/O Test Harness
  * DESCRIPTION:
  * The check runner, the refusal assertion and the fixtures the
- * test-editor-mutation-sourceio-*.cjs files share.
+ * editor-package/sourceio-*.cjs files share.
  * ==============================================================================
  */
 
