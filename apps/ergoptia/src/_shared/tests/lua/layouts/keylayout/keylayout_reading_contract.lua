@@ -1,4 +1,4 @@
---- _shared/tests/lua/layouts/keylayout_reading_contract.lua
+--- _shared/tests/lua/layouts/keylayout/keylayout_reading_contract.lua
 
 --- ==============================================================================
 --- MODULE: Keylayout Reading Contract

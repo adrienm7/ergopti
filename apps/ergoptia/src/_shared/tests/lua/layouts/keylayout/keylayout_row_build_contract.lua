@@ -1,4 +1,4 @@
---- _shared/tests/lua/layouts/keylayout_row_build_contract.lua
+--- _shared/tests/lua/layouts/keylayout/keylayout_row_build_contract.lua
 
 --- ==============================================================================
 --- MODULE: Keylayout Row Build Contract
@@ -12,7 +12,7 @@
 local M = {}
 
 local Rows = require("layouts.engine.composer.keylayout_rows")
-local Fixture = require("tests.lua.layouts.keylayout_rows_fixture")
+local Fixture = require("tests.lua.layouts.keylayout.keylayout_rows_fixture")
 
 local DIGITS_FIRST = { order = "digits", edges = false }
 

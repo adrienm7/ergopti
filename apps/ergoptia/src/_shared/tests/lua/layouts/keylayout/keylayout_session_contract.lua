@@ -1,4 +1,4 @@
---- _shared/tests/lua/layouts/keylayout_session_contract.lua
+--- _shared/tests/lua/layouts/keylayout/keylayout_session_contract.lua
 
 --- ==============================================================================
 --- MODULE: Keylayout Session Contract
@@ -12,7 +12,7 @@
 local M = {}
 
 local Emulation = require("layouts.engine.composer.keylayout_emulation")
-local Fixture = require("tests.lua.layouts.keylayout_emulation_fixture")
+local Fixture = require("tests.lua.layouts.keylayout.keylayout_emulation_fixture")
 
 --- Decides one press written "Code modifier modifier".
 local function press(live, text, native)

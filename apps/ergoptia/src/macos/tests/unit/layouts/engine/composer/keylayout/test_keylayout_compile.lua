@@ -1,12 +1,12 @@
---- tests/unit/layouts/engine/composer/test_keylayout_session.lua
+--- tests/unit/layouts/engine/composer/keylayout/test_keylayout_compile.lua
 
 --- ==============================================================================
---- MODULE: Shared Keylayout Session
+--- MODULE: Shared Keylayout Compilation
 --- DESCRIPTION:
---- Runs the key-press decision contract of the layout emulation
+--- Runs the compilation contract of the layout emulation
 --- this driver and Linux share.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
 
-require("tests.lua.layouts.keylayout_session_contract").register(helpers)
+require("tests.lua.layouts.keylayout.keylayout_compile_contract").register(helpers)

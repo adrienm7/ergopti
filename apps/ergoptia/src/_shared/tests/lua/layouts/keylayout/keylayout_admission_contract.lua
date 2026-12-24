@@ -1,4 +1,4 @@
---- _shared/tests/lua/layouts/keylayout_admission_contract.lua
+--- _shared/tests/lua/layouts/keylayout/keylayout_admission_contract.lua
 
 --- ==============================================================================
 --- MODULE: Keylayout Admission Contract

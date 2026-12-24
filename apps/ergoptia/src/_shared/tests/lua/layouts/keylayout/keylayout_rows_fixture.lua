@@ -1,4 +1,4 @@
---- _shared/tests/lua/layouts/keylayout_rows_fixture.lua
+--- _shared/tests/lua/layouts/keylayout/keylayout_rows_fixture.lua
 
 --- ==============================================================================
 --- MODULE: Keylayout Rows Fixture

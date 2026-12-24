@@ -1,4 +1,4 @@
---- _shared/tests/lua/layouts/keylayout_row_cells_contract.lua
+--- _shared/tests/lua/layouts/keylayout/keylayout_row_cells_contract.lua
 
 --- ==============================================================================
 --- MODULE: Keylayout Row Cells Contract
@@ -12,7 +12,7 @@
 local M = {}
 
 local Rows = require("layouts.engine.composer.keylayout_rows")
-local Fixture = require("tests.lua.layouts.keylayout_rows_fixture")
+local Fixture = require("tests.lua.layouts.keylayout.keylayout_rows_fixture")
 
 --- The plain cell of one <key> element in an otherwise empty layout.
 local function cell(key, more)
@@ -109,7 +109,7 @@ end
 local function name_cases(helpers)
 	helpers.it("derives the keyboard id of the composer from the name's characters", function()
 		-- FNV-1a over the code points, computed outside this module.
-		for name, id in pairs({ [""] = -2736261, ["a"] = -2702220, ["Minimal 2"] = -2750470, ["é"] = -2787940, ["À"] = -2760799, ["★"] = -2703296, ["😀"] = -2748959, ["Ergo‑L 1"] = -2763006,
+		for name, id in pairs({ [""] = -2736261, ["a"] = -2702220, ["Minimal 2"] = -2750470, ["é"] = -2787940, ["À"] = -2760799, ["★"] = -2703296, ["😀"] = -2748959, ["Sample‑L 1"] = -2737117,
 			["д"] = -2798915, ["ߊ"] = -2727485, ["ก"] = -2787052, ["！"] = -2731820 }) do helpers.assert_eq(Rows.keyboard_id(name), id, name) end
 		helpers.assert_eq(Rows.keyboard_id("\195"), Rows.keyboard_id("\195\128"), "a cut character reads its missing byte as empty")
 		-- Bytes no character starts with: a lone C0 reads as a cut character, a lone BF as itself.
