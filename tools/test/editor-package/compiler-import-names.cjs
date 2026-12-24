@@ -74,4 +74,41 @@ const dead = (id, terminator, keys = [], actions = [], extra = {}) =>
 	assert.deepEqual(actionIds(source, 'ansi'), ['dead_circ']);
 }
 
+// ===================================
+// ======= 3/ Names in conflict ======
+// ===================================
+
+{
+	// A text action may hold the very name a dead key would be given by default.
+	const text = action('dead_circ', 'state="none" output="x"', 'state="circ" output="y"');
+	const source = dead('mine', '^^', [act(0, 'dead_circ')], [text]);
+	assert.equal(source.dead_keys[0].action_id, 'mine');
+	assert.deepEqual(actionIds(source), ['dead_circ', 'mine']);
+}
+{
+	// The states only another dead key enters have no action in the file, but the
+	// source names them: "dead_s" and "dead_s_2" are texts, "^" is a dead key.
+	const taken = ['dead_s', 'dead_s_2'];
+	const source = dead(
+		'^',
+		'´',
+		taken.map((id, index) => act(index, id)),
+		[
+			action('a', 'state="none" output="a"', 'state="circ" next="s"', 'state="s" next="t"'),
+			...taken.map((id) => action(id, 'state="none" output="x"', 'state="s" output="y"'))
+		],
+		{ terminators: { s: '', t: '^', circ: '´' } }
+	);
+	assert.deepEqual(
+		source.dead_keys.map((record) => [record.id, record.action_id]),
+		[
+			['s', 'dead_s_3'],
+			['t', 'dead_t'],
+			['circ', '^']
+		]
+	);
+	for (const variant of ['iso', 'ansi'])
+		assert.deepEqual(actionIds(source, variant).sort(), ['^', 'a', ...taken].sort());
+}
+
 console.log('layout source compiler import names: ok');

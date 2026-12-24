@@ -261,21 +261,19 @@ var LayoutSourceCompiler = (function () {
 		return identities;
 	}
 
-	/**
-	 * The .keylayout action id of every dead key: an explicit action_id, else its
-	 * terminator when that is one free character, else dead_<state>.
-	 */
+	/** A dead key's action id when it names none: its terminator when that is one free character, else dead_<state>. */
+	function derivedActionId(dead, taken) {
+		return scalars(dead.terminator) === 1 && !taken.has(dead.terminator)
+			? dead.terminator
+			: `dead_${dead.state || dead.id}`;
+	}
+
+	/** The .keylayout action id of every dead key: an explicit action_id, else the derived one. */
 	function deadActionIds(source, identities) {
 		const ids = new Map();
 		const taken = new Set(identities);
 		for (const dead of source.dead_keys || []) {
-			const state = dead.state || dead.id;
-			let id = dead.action_id;
-			if (id === undefined)
-				id =
-					scalars(dead.terminator) === 1 && !taken.has(dead.terminator)
-						? dead.terminator
-						: `dead_${state}`;
+			const id = dead.action_id === undefined ? derivedActionId(dead, taken) : dead.action_id;
 			if (taken.has(id)) fail('source_action_conflict', `dead_keys.${dead.id}.action_id`);
 			taken.add(id);
 			ids.set(dead.id, id);
@@ -1161,21 +1159,33 @@ var LayoutSourceCompiler = (function () {
 	}
 
 	/**
-	 * Drop each action_id the compiler derives anyway in every variant, so the
-	 * TOML stays short.
+	 * Leave each dead key the action_id the compiler needs: one it derives anyway in
+	 * every variant is dropped, so the TOML stays short, and a state the file has no
+	 * action for gets a free one when the derived name is another action's. The names
+	 * taken grow in source order, as deadActionIds takes them.
 	 */
-	function dropDerivedActionIds(source, table) {
+	function settleActionIds(source, table) {
 		const deadKeys = source.dead_keys || [];
 		const ruleInputs = ruleInputsOf(source);
-		const unnamed = { dead_keys: deadKeys.map(({ action_id, ...rest }) => rest) };
-		const derived = VARIANTS.map((variant) => {
+		const declared = new Set(deadKeys.map((record) => record.action_id));
+		const taken = VARIANTS.map((variant) => {
 			const keyTables = source.layers.map((layer) =>
 				layerKeys(source, layer, 'macos', variant, table)
 			);
-			return deadActionIds(unnamed, composeIdentities(ruleInputs, keyTables));
+			return composeIdentities(ruleInputs, keyTables);
 		});
-		for (const record of deadKeys)
-			if (derived.every((ids) => ids.get(record.id) === record.action_id)) delete record.action_id;
+		const isTaken = (id) => declared.has(id) || taken.some((ids) => ids.has(id));
+		for (const record of deadKeys) {
+			const derived = taken.map((ids) => derivedActionId(record, ids));
+			if (record.action_id === undefined && derived.some(isTaken)) {
+				const base = `dead_${record.state || record.id}`;
+				record.action_id = base;
+				for (let n = 2; isTaken(record.action_id); n++) record.action_id = `${base}_${n}`;
+			}
+			const ids = derived.map((id) => (record.action_id === undefined ? id : record.action_id));
+			if (derived.every((id) => id === record.action_id)) delete record.action_id;
+			taken.forEach((names, index) => names.add(ids[index]));
+		}
 	}
 
 	/**
@@ -1340,7 +1350,7 @@ var LayoutSourceCompiler = (function () {
 		if (model.keyboardId !== '' && Number.isSafeInteger(keyboardId))
 			source.exports.macos.keyboard_id = keyboardId;
 		LayoutSource.validate(source);
-		dropDerivedActionIds(source, table);
+		settleActionIds(source, table);
 		return LayoutSource.validate(source);
 	}
 
