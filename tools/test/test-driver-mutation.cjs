@@ -153,6 +153,22 @@ const applied = (source, replaced) =>
 assert.equal(applied('local v = x+-z', '+'), 'local v = x- -z');
 assert.equal(applied('return-x', '-'), 'return x');
 
+// A condition and a value go on over the lines their operators join.
+assert.deepEqual(
+	swaps(
+		'F(A*) {\n\tif A\n\t\t&& B {\n\t\tN := N.%A%\n\t}\n\tG(A*)\n\treturn A\n\t\t. B\n}\n',
+		'ahk'
+	),
+	[
+		'A\n\t\t&& B -> (true)',
+		'A\n\t\t&& B -> (false)',
+		'&& -> ||',
+		'N := N.%A% -> ',
+		'G(A*) -> ',
+		'A\n\t\t. B -> ""'
+	]
+);
+
 const functions = [
 	'\uFEFFglobal A := 1',
 	'/** One line. */',

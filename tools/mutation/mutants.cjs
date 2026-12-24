@@ -20,6 +20,7 @@
 
 'use strict';
 
+const { expressionEnd, headEnd } = require('./ahk-syntax.cjs');
 const { listPythonMutants } = require('./python-mutants.cjs');
 const { tokenize } = require('./tokens.cjs');
 
@@ -160,22 +161,6 @@ function luaConditionEnd(tokens, start) {
 	return -1;
 }
 
-/** The token index after an AutoHotkey condition: its parentheses, else its line. */
-function ahkConditionEnd(tokens, start) {
-	if (tokens[start]?.text === '(') {
-		const close = closing(tokens, start);
-		const next = tokens[close + 1];
-		if (close !== -1 && (!next || next.text === '{' || next.line > tokens[close].line))
-			return close + 1;
-	}
-	let index = start;
-	while (tokens[index]?.line === tokens[start]?.line && index < tokens.length) {
-		if (tokens[index].text === '{') return index;
-		index += 1;
-	}
-	return index;
-}
-
 /** The token index ending the expression a return opens, staying on its line. */
 function returnEnd(tokens, start) {
 	const line = tokens[start - 1].line;
@@ -210,13 +195,20 @@ function inAttribute(tokens, index) {
 	);
 }
 
+/** Whether a sign computes in AutoHotkey: `%` only reads a name, and `Args*` spreads a list. */
+function isAhkArithmetic(tokens, index) {
+	const { text } = tokens[index];
+	return text !== '%' && !(text === '*' && [')', ']', ','].includes(tokens[index + 1]?.text));
+}
+
 /** Mutants of an operator: comparisons, arithmetic, a sign or a negation. */
 function operatorMutants({ tokens, rules, language, add }, index) {
 	const { text } = tokens[index];
 	if (language === 'lua' && inAttribute(tokens, index)) return;
 	for (const swap of rule(rules.swaps, text) || []) add(index, index, swap, 'comparison');
 	const binary = endsValue(tokens[index - 1]);
-	const opposite = rule(ARITHMETIC, text);
+	const opposite =
+		language === 'ahk' && !isAhkArithmetic(tokens, index) ? null : rule(ARITHMETIC, text);
 	if (opposite && binary) add(index, index, opposite, 'arithmetic');
 	if (text === '-' && !binary) add(index, index, '', 'sign');
 	if (rules.negation.has(text)) add(index, index, '', 'negation');
@@ -247,17 +239,20 @@ function wordMutants({ tokens, rules, language, add }, index, word) {
 /** A whole condition forced: a loop only to false, since true never ends. */
 function conditionMutants({ tokens, language, add }, index, word) {
 	if (!['if', 'elseif', 'while'].includes(word)) return;
-	const end = (language === 'lua' ? luaConditionEnd : ahkConditionEnd)(tokens, index + 1);
+	const end =
+		language === 'lua' ? luaConditionEnd(tokens, index + 1) : headEnd(tokens, index + 1) + 1;
 	if (end <= index + 1) return;
 	for (const forced of word === 'while' ? ['false'] : ['true', 'false'])
 		add(index + 1, end - 1, language === 'ahk' ? `(${forced})` : forced, 'condition');
 }
 
 /** A returned value replaced by nothing. */
-function returnMutants({ tokens, rules, add }, index, word) {
+function returnMutants({ tokens, rules, language, add }, index, word) {
 	const value = tokens[index + 1];
 	if (word !== 'return' || value?.line !== tokens[index].line) return;
-	const end = returnEnd(tokens, index + 1);
+	// AutoHotkey joins the next line to a value by its operators.
+	const end =
+		language === 'ahk' ? expressionEnd(tokens, index + 1) + 1 : returnEnd(tokens, index + 1);
 	const plain = end === index + 2 && /^(?:nil|true|false|"")$/i.test(value.text);
 	if (end > index + 1 && !plain) add(index + 1, end - 1, rules.nothing, 'return');
 }
