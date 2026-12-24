@@ -1,4 +1,4 @@
---- tests/unit/ai/engine/mlx/test_mlx_fetch_sequential.lua
+--- tests/unit/ai/engine/mlx/inference/test_mlx_fetch_sequential.lua
 
 --- ==============================================================================
 --- MODULE: MLX dispatcher — one request per prediction
@@ -190,7 +190,9 @@ helpers.describe("MLX sequential attempts", function()
 			helpers.assert_eq(world.successes[#world.successes], { n = 3, { A }, 0, true })
 		end)
 	end)
+end)
 
+helpers.describe("MLX sequential retry policy", function()
 	for _, case in ipairs({
 		{ name = "no multiplier", policy = { nil, 0.18, 5 }, sent = 1 },
 		{ name = "a multiplier of 1", policy = { 1, 0.18, 5 }, sent = 1 },

@@ -1,4 +1,4 @@
---- tests/unit/ai/engine/mlx/test_mlx_inference_callback_containment.lua
+--- tests/unit/ai/engine/mlx/inference/test_mlx_inference_callback_containment.lua
 
 --- ==============================================================================
 --- MODULE: MLX request path — callbacks that raise
@@ -38,8 +38,21 @@ end
 -- ====================================
 -- ====================================
 
+--- Registers one containment case for each way a request can end.
+--- @param cases table Name to { run, callback, uninitialised }.
+local function contains(cases)
+	for name, case in pairs(cases) do
+		helpers.it("contains it after " .. name, function()
+			World.inference(function(world)
+				case.run(world)
+				assert_contained(world, case.callback or "on_fail")
+			end, { uninitialised = case.uninitialised })
+		end)
+	end
+end
+
 helpers.describe("MLX request engine with a raising caller", function()
-	for name, case in pairs({
+	contains({
 		["a request before initialisation"] = { uninitialised = true, run = function(world) world.post(RAISING) end },
 		["a payload that does not encode"] = { run = function(world)
 			world.encode_outcomes = { "fail" }
@@ -73,6 +86,11 @@ helpers.describe("MLX request engine with a raising caller", function()
 		["a raw answer"] = { callback = "on_raw", run = function(world)
 			world.post({ on_raw = raising }).answer(200, World.body({ text = "hello" }))
 		end },
+	})
+end)
+
+helpers.describe("MLX stream with a raising caller", function()
+	contains({
 		["a stream before initialisation"] = { uninitialised = true, run = function(world) world.stream(RAISING) end },
 		["a stream behind an owned one"] = { run = function(world)
 			world.ctx.stream.task = {}
@@ -115,14 +133,7 @@ helpers.describe("MLX request engine with a raising caller", function()
 		["a streamed prediction"] = { callback = "on_success", run = function(world)
 			world.stream(RAISING).exit(0, HELLO, "")
 		end },
-	}) do
-		helpers.it("contains it after " .. name, function()
-			World.inference(function(world)
-				case.run(world)
-				assert_contained(world, case.callback or "on_fail")
-			end, { uninitialised = case.uninitialised })
-		end)
-	end
+	})
 end)
 
 

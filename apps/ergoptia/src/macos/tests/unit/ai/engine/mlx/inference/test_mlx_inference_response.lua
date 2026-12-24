@@ -1,4 +1,4 @@
---- tests/unit/ai/engine/mlx/test_mlx_inference_response.lua
+--- tests/unit/ai/engine/mlx/inference/test_mlx_inference_response.lua
 
 --- ==============================================================================
 --- MODULE: MLX request engine — reading the answer of a plain POST
@@ -9,6 +9,7 @@
 
 local helpers = require("tests.helpers")
 local World = require("tests.support.ai.engine.mlx_inference_world")
+local Cases = require("tests.support.ai.engine.mlx_prediction_cases")
 
 
 
@@ -164,38 +165,7 @@ helpers.describe("MLX predictions of one answer", function()
 		end)
 	end)
 
-	helpers.it("corrects against the tail it was given", function()
-		World.inference(function(world)
-			helpers.assert_eq(predictions(world, { system = "REWRITE:", full = "Hi. jd", tail = "jd" },
-				"REWRITE: jeudi"), { "jeudi" })
-			helpers.assert_eq(world.successes[1][1][1].deletes, 2)
-		end)
-	end)
-
-	helpers.it("keeps one prediction of a separated answer that is not a batch", function()
-		World.inference(function(world)
-			local typed, stats = predictions(world, { count = 3 }, "one\n===\ntwo")
-			helpers.assert_eq(typed, { " one" })
-			helpers.assert_eq(stats, { candidates = 1, kept = 1 })
-		end)
-	end)
-
-	helpers.it("splits a batch, skips an unusable block and drops a repeated one", function()
-		World.inference(function(world)
-			local typed, stats = predictions(world, { batch = true, count = 3 }, "one===http://x===one===two")
-			helpers.assert_eq(typed, { " one", " two" })
-			helpers.assert_eq(stats, { candidates = 3, kept = 2, duplicates = 1 })
-			helpers.assert_true(world.logged_exactly("debug", "[short-name] #1 PARSED -> 2 result(s)"))
-		end)
-	end)
-
-	helpers.it("stops at the requested count", function()
-		World.inference(function(world)
-			local typed, stats = predictions(world, { batch = true, count = 2 }, "one===two===three")
-			helpers.assert_eq(typed, { " one", " two" })
-			helpers.assert_eq(stats.candidates, 2)
-		end)
-	end)
+	Cases.reading(predictions, "[short-name] #1 PARSED -> 2 result(s)")
 
 	helpers.it("delivers one list and nothing else, once", function()
 		World.inference(function(world)
@@ -211,10 +181,7 @@ helpers.describe("MLX predictions of one answer", function()
 		World.inference(function(world)
 			world.post({ model = "m", system = "Go {n} REWRITE:", full = "jd", tail = "jd" })
 				.answer(200, World.body({ message = { content = "REWRITE: jeudi" } }))
-			local entry = world.metrics[1]
-			helpers.assert_eq({ #world.metrics, entry.n, entry[1], entry[3] }, { 1, 4, "jd", nil })
-			helpers.assert_true(rawequal(entry[2], world.successes[1][1]))
-			helpers.assert_eq(entry[4],
+			helpers.assert_eq(Cases.recorded_prompt(world),
 				{ backend = "mlx", model = "m", system_prompt = "Go {n} REWRITE:", user_prompt = "jd" })
 		end)
 	end)

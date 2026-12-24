@@ -1,4 +1,4 @@
---- tests/unit/ai/engine/mlx/test_mlx_inference_request_payload.lua
+--- tests/unit/ai/engine/mlx/inference/test_mlx_inference_request_payload.lua
 
 --- ==============================================================================
 --- MODULE: MLX request engine — what each request asks the server

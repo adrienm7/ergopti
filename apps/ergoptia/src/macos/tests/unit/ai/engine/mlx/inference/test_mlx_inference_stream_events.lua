@@ -1,4 +1,4 @@
---- tests/unit/ai/engine/mlx/test_mlx_inference_stream_events.lua
+--- tests/unit/ai/engine/mlx/inference/test_mlx_inference_stream_events.lua
 
 --- ==============================================================================
 --- MODULE: MLX request engine — reading the events of a stream
@@ -134,6 +134,13 @@ helpers.describe("MLX stream framing", function()
 		end)
 	end
 
+	helpers.it("joins an empty data line to its event", function()
+		World.inference(function(world)
+			deliver(world, World.event({ content = "hello" }) .. "data\ndata: [DONE]\n\n")
+			helpers.assert_eq({ #world.successes, world.failures }, { 0, 1 }, "the event is no bare completion marker")
+		end)
+	end)
+
 	helpers.it("removes one space after the colon, not two", function()
 		World.inference(function(world)
 			deliver(world, World.event({ content = "hello" }) .. "data:[DONE]\n\n")
@@ -207,6 +214,23 @@ helpers.describe("MLX stream abandoned by its server", function()
 			end)
 		end)
 	end
+
+	for name, case in pairs({
+		["malformed JSON"] = { event = "data: {broken\n\n", text = "process_sse_payload: JSON parse failed — rejecting stream." },
+		["a scalar"] = { event = "data: 5\n\n", text = "[short-name] #1 SSE decode fail: type_obj=number" },
+		["an answer without choices"] = { event = "data: {}\n\n", text = "[short-name] #1 SSE decode fail: type_obj=table" },
+	}) do
+		helpers.it("names " .. name .. " in the log", function()
+			World.inference(function(world)
+				world.stream().chunk(case.event)
+				helpers.assert_true(world.logged_exactly("debug", case.text))
+			end)
+		end)
+	end
+end)
+
+helpers.describe("MLX stream that ends incomplete", function()
+	local HELLO = World.event({ content = "hello" })
 
 	helpers.it("fails when a chunk is lost, not when one is empty", function()
 		World.inference(function(world)

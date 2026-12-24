@@ -71,12 +71,13 @@ end
 --- @return table logger
 local function make_logger(world)
 	local logger = helpers.make_logger_stub()
-	for _, level in ipairs({ "debug", "info", "warn", "error" }) do
-		logger[level] = function(channel, message, ...)
+	local function recorder(level)
+		return function(channel, message, ...)
 			local text = select("#", ...) > 0 and string.format(message, ...) or tostring(message)
 			world.lines[#world.lines + 1] = { level = level, channel = channel, text = text }
 		end
 	end
+	for _, level in ipairs({ "debug", "info", "warn", "error" }) do logger[level] = recorder(level) end
 	logger.callback = function(channel, name, fn, ...)
 		local outcome = table.pack(xpcall(fn, debug.traceback, ...))
 		if not outcome[1] then logger.error(channel, "%s raised: %s", name, outcome[2]) end
@@ -172,6 +173,8 @@ local function make_runner(world)
 			if settled then observer() else observers[#observers + 1] = observer end
 			return true
 		end
+		--- Settles without a business completion, as after a refused start.
+		task.settle = settle
 		--- Delivers the native exit: the business completion, then the observers.
 		function task.exit(code, remaining, stderr)
 			settled = true
@@ -234,26 +237,9 @@ end
 -- ========================
 -- ========================
 
---- Builds the mutable world the ports read.
---- @return table world
-local function new_world()
-	local world = {
-		now = 100, lines = {}, timers = {}, cancels = {}, posts = {}, tasks = {}, paths = {},
-		metrics = {}, encoded = {}, removals = 0, observations = 0, cancel_calls = 0,
-		after_outcomes = {}, cancel_outcomes = {}, spawn_outcomes = {}, start_outcomes = {},
-		terminate_outcomes = {}, observe_outcomes = {}, encode_outcomes = {},
-		successes = {}, failures = 0, partials = {}, raws = {},
-	}
-	world.ctx = {
-		stream = { generation = 0, has_chunks = false },
-		cancel_streaming = function() world.cancel_calls = world.cancel_calls + 1; return true end,
-		completions_endpoint = function() return M.COMPLETIONS_URL end,
-		chat_endpoint = function() return M.CHAT_URL end,
-		read_active_model_arg = function() return world.active_model end,
-		server_model_id = function() return world.server_model end,
-		model_hf_path = function() return world.hf_path end,
-	}
-
+--- Adds the readers of the armed timers.
+--- @param world table
+local function attach_timers(world)
 	--- Lists the timers of one delay, fired and cancelled ones included.
 	function world.timers_of(delay)
 		local list = {}
@@ -274,7 +260,11 @@ local function new_world()
 		if not stop_refused then timer.handle.timer = nil end
 		timer.fn()
 	end
+end
 
+--- Adds the readers of the recorded log lines.
+--- @param world table
+local function attach_log_readers(world)
 	--- Counts the lines of one level holding one literal fragment.
 	function world.logged(level, needle)
 		local count = 0
@@ -302,7 +292,11 @@ local function new_world()
 		end
 		return false
 	end
+end
 
+--- Adds the recording callbacks of the caller.
+--- @param world table
+local function attach_callbacks(world)
 	function world.on_success(...) world.successes[#world.successes + 1] = table.pack(...) end
 	function world.on_fail() world.failures = world.failures + 1 end
 	function world.on_partial(...) world.partials[#world.partials + 1] = (...) end
@@ -316,6 +310,37 @@ local function new_world()
 		end
 		return list
 	end
+end
+
+--- Builds the scripted state the ports read and the contexts they are given.
+--- @return table world
+local function new_state()
+	local world = {
+		now = 100, lines = {}, timers = {}, cancels = {}, posts = {}, tasks = {}, paths = {},
+		metrics = {}, encoded = {}, removals = 0, observations = 0, cancel_calls = 0,
+		after_outcomes = {}, cancel_outcomes = {}, spawn_outcomes = {}, start_outcomes = {},
+		terminate_outcomes = {}, observe_outcomes = {}, encode_outcomes = {},
+		successes = {}, failures = 0, partials = {}, raws = {},
+	}
+	world.ctx = {
+		stream = { generation = 0, has_chunks = false },
+		cancel_streaming = function() world.cancel_calls = world.cancel_calls + 1; return true end,
+		completions_endpoint = function() return M.COMPLETIONS_URL end,
+		chat_endpoint = function() return M.CHAT_URL end,
+		read_active_model_arg = function() return world.active_model end,
+		server_model_id = function() return world.server_model end,
+		model_hf_path = function() return world.hf_path end,
+	}
+	return world
+end
+
+--- Builds the mutable world the ports read.
+--- @return table world
+local function new_world()
+	local world = new_state()
+	attach_timers(world)
+	attach_log_readers(world)
+	attach_callbacks(world)
 	return world
 end
 
@@ -384,6 +409,20 @@ local function run(module_name, scenario, prepare, retry_policy)
 	if not ok then error(detail, 0) end
 end
 
+--- Completes one request with the defaults; a field left nil keeps its default.
+--- @param world table
+--- @param request table|nil Overrides; false removes a callback.
+--- @return table arguments
+local function arguments(world, request)
+	local args = {
+		model = "short-name", system = "", full = "typed context", tail = "", temperature = 0.2, tokens = 8,
+		count = 1, batch = false, stats = {},
+		on_success = world.on_success, on_fail = world.on_fail, on_partial = world.on_partial,
+	}
+	for key, value in pairs(request or {}) do args[key] = value end
+	return args
+end
+
 --- Runs one scenario on the request engine, already initialised unless asked not to.
 --- @param scenario function Receives (world, engine).
 --- @param options table|nil { uninitialised, prepare }.
@@ -397,27 +436,17 @@ function M.inference(scenario, options)
 
 		--- Sends one non-streaming request; `request` overrides the defaults.
 		function world.post(request)
-			request = request or {}
-			engine.post_and_parse(request.model or "short-name", request.system == nil and "" or request.system,
-				request.full == nil and "typed context" or request.full, request.tail == nil and "" or request.tail,
-				request.temperature or 0.2, request.tokens == nil and 8 or request.tokens,
-				request.count or 1, request.batch or false,
-				request.on_success == nil and world.on_success or request.on_success,
-				request.on_fail == nil and world.on_fail or request.on_fail,
-				request.stats or {}, request.line_mode, request.on_raw, request.chat)
+			local a = arguments(world, request)
+			engine.post_and_parse(a.model, a.system, a.full, a.tail, a.temperature, a.tokens, a.count, a.batch,
+				a.on_success, a.on_fail, a.stats, a.line_mode, a.on_raw, a.chat)
 			return world.posts[#world.posts]
 		end
 
 		--- Starts one stream; `request` overrides the defaults.
 		function world.stream(request)
-			request = request or {}
-			engine.post_and_parse_streaming(request.model or "short-name", request.system == nil and "" or request.system,
-				request.full == nil and "typed context" or request.full, request.tail == nil and "" or request.tail,
-				request.temperature or 0.2, request.tokens == nil and 8 or request.tokens,
-				request.count or 1, request.batch or false,
-				request.on_success == nil and world.on_success or request.on_success,
-				request.on_fail == nil and world.on_fail or request.on_fail,
-				request.stats or {}, request.on_partial == nil and world.on_partial or request.on_partial)
+			local a = arguments(world, request)
+			engine.post_and_parse_streaming(a.model, a.system, a.full, a.tail, a.temperature, a.tokens, a.count,
+				a.batch, a.on_success, a.on_fail, a.stats, a.on_partial)
 			return world.tasks[#world.tasks]
 		end
 		scenario(world, engine)

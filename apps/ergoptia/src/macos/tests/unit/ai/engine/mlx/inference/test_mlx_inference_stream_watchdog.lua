@@ -1,4 +1,4 @@
---- tests/unit/ai/engine/mlx/test_mlx_inference_stream_watchdog.lua
+--- tests/unit/ai/engine/mlx/inference/test_mlx_inference_stream_watchdog.lua
 
 --- ==============================================================================
 --- MODULE: MLX request engine — idle deadline of a stream
@@ -152,7 +152,9 @@ helpers.describe("MLX stream idle expiry", function()
 			helpers.assert_eq(world.observations, 2, "one exit is observed once by each owner")
 		end)
 	end)
+end)
 
+helpers.describe("MLX stream expiry around its exit", function()
 	for _, outcome in ipairs({ "false", "throw" }) do
 		helpers.it("observes the exit again after an observation answering " .. outcome, function()
 			World.inference(function(world)
@@ -257,12 +259,26 @@ helpers.describe("MLX stream without a committed deadline", function()
 				world.after_outcomes = { outcome }
 				helpers.assert_eq(task.chunk(World.event({ content = "lost" })), false)
 				helpers.assert_eq({ task.terminations, world.failures, #world.partials }, { 1, 0, 0 })
+				helpers.assert_nil(world.ctx.stream.timeout, "the revoked deadline is not kept as if it were live")
 				helpers.assert_eq(world.logged("error", "retained"), 0)
 				task.exit(15, "", "")
 				helpers.assert_eq(world.failures, 1)
 			end)
 		end)
 	end
+end)
+
+helpers.describe("MLX stream whose refused deadline it cannot settle at once", function()
+	helpers.it("removes the payload itself when the exit could not be observed", function()
+		World.inference(function(world)
+			world.after_outcomes = { "ok", "refuse" }
+			world.observe_outcomes = { "false" }
+			world.terminate_outcomes = { "settle" }
+			local task = world.stream()
+			helpers.assert_eq(world.failures, 1)
+			helpers.assert_nil(World.read_file(task.path))
+		end)
+	end)
 
 	helpers.it("waits for the exit of a curl it had just started", function()
 		World.inference(function(world)

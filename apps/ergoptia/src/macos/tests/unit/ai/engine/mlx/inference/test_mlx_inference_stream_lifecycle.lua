@@ -1,4 +1,4 @@
---- tests/unit/ai/engine/mlx/test_mlx_inference_stream_lifecycle.lua
+--- tests/unit/ai/engine/mlx/inference/test_mlx_inference_stream_lifecycle.lua
 
 --- ==============================================================================
 --- MODULE: MLX request engine — start, exit and leftovers of a stream
@@ -9,6 +9,7 @@
 
 local helpers = require("tests.helpers")
 local World = require("tests.support.ai.engine.mlx_inference_world")
+local Cases = require("tests.support.ai.engine.mlx_prediction_cases")
 
 local HELLO = World.event({ content = "hello" }) .. World.DONE
 
@@ -148,6 +149,17 @@ helpers.describe("MLX stream whose curl does not start", function()
 		end)
 	end)
 
+	helpers.it("reports a curl that settles without any completion", function()
+		World.inference(function(world)
+			world.start_outcomes = { "false" }
+			local task = world.stream()
+			task.settle()
+			helpers.assert_eq(world.failures, 1)
+			helpers.assert_nil(world.ctx.stream.task)
+			helpers.assert_nil(World.read_file(task.path))
+		end)
+	end)
+
 	helpers.it("tolerates a caller without callbacks", function()
 		World.inference(function(world)
 			local silent = { on_success = false, on_fail = false, on_partial = false }
@@ -186,7 +198,7 @@ helpers.describe("MLX stream exit", function()
 				at_delivery = { stream.task == nil, stream.timeout == nil, stream.has_chunks, World.read_file(task.path) == nil }
 				world.successes[#world.successes + 1] = table.pack(...)
 			end
-			-- The request captured the recorder above only from the next stream on
+			-- This stream already captured the plain recorder; the next one gets the observing one
 			task.exit(0, "", "")
 			helpers.assert_eq({ #world.successes, world.successes[1].n, world.failures }, { 1, 1, 0 })
 			helpers.assert_true(rawequal(world.cancels[#world.cancels], deadline.handle))
@@ -227,7 +239,9 @@ helpers.describe("MLX stream exit", function()
 			end)
 		end)
 	end
+end)
 
+helpers.describe("MLX stream exit beside a successor", function()
 	helpers.it("leaves a successor's state alone", function()
 		World.inference(function(world)
 			local stream = world.ctx.stream
@@ -286,7 +300,8 @@ helpers.describe("MLX stream exit", function()
 		World.inference(function(world)
 			world.on_start = function(task) task.exit(0, HELLO, "") end
 			local task = world.stream()
-			helpers.assert_eq({ world.typed(), #world.timers, task.terminations }, { { " hello" }, 0, 0 })
+			helpers.assert_eq({ world.typed(), #world.timers, #world.cancels, task.terminations },
+				{ { " hello" }, 0, 0, 0 })
 			helpers.assert_nil(world.ctx.stream.task)
 			helpers.assert_eq(world.logged("debug", "STREAM task started"), 0)
 		end)
@@ -357,35 +372,7 @@ helpers.describe("MLX stream predictions", function()
 		return world.typed(), request.stats
 	end
 
-	helpers.it("corrects against the tail it was given", function()
-		World.inference(function(world)
-			helpers.assert_eq(predictions(world, { system = "REWRITE:", full = "Hi. jd", tail = "jd" },
-				"REWRITE: jeudi"), { "jeudi" })
-			helpers.assert_eq(world.successes[1][1][1].deletes, 2)
-		end)
-	end)
-
-	helpers.it("keeps one prediction of a separated answer that is not a batch", function()
-		World.inference(function(world)
-			local typed, stats = predictions(world, { count = 3 }, "one\n===\ntwo")
-			helpers.assert_eq({ typed, stats }, { { " one" }, { candidates = 1, kept = 1 } })
-		end)
-	end)
-
-	helpers.it("splits a batch, skips an unusable block and drops a repeated one", function()
-		World.inference(function(world)
-			local typed, stats = predictions(world, { batch = true, count = 3 }, "one===http://x===one===two")
-			helpers.assert_eq({ typed, stats }, { { " one", " two" }, { candidates = 3, kept = 2, duplicates = 1 } })
-			helpers.assert_true(world.logged_exactly("debug", "[short-name] #1 STREAM: 2 result(s)."))
-		end)
-	end)
-
-	helpers.it("stops at the requested count", function()
-		World.inference(function(world)
-			local typed, stats = predictions(world, { batch = true, count = 2 }, "one===two===three")
-			helpers.assert_eq({ typed, stats.candidates }, { { " one", " two" }, 2 })
-		end)
-	end)
+	Cases.reading(predictions, "[short-name] #1 STREAM: 2 result(s).")
 
 	for _, batch in ipairs({ false, true }) do
 		helpers.it("fails when nothing can be typed, batch = " .. tostring(batch), function()
@@ -409,11 +396,8 @@ helpers.describe("MLX stream predictions", function()
 	helpers.it("records the parsed answer with the whole prompt", function()
 		World.inference(function(world)
 			predictions(world, { model = "m", system = "Go {n} REWRITE:", full = "jd", tail = "jd" }, "REWRITE: jeudi")
-			local entry = world.metrics[1]
-			helpers.assert_eq({ #world.metrics, entry.n, entry[1], entry[3] }, { 1, 4, "jd", nil })
-			helpers.assert_true(rawequal(entry[2], world.successes[1][1]))
-			helpers.assert_eq(entry[4], { backend = "mlx", model = "m", system_prompt = "Go {n} REWRITE:",
-				user_prompt = "Go 1 REWRITE:\n\njd" })
+			helpers.assert_eq(Cases.recorded_prompt(world), { backend = "mlx", model = "m",
+				system_prompt = "Go {n} REWRITE:", user_prompt = "Go 1 REWRITE:\n\njd" })
 		end)
 	end)
 end)

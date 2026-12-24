@@ -1,4 +1,4 @@
---- tests/unit/ai/engine/mlx/test_mlx_inference_deadline.lua
+--- tests/unit/ai/engine/mlx/inference/test_mlx_inference_deadline.lua
 
 --- ==============================================================================
 --- MODULE: MLX request engine — deadline of a plain POST
@@ -121,36 +121,36 @@ end)
 -- ==============================
 -- ==============================
 
-helpers.describe("MLX POST after a deadline that is not proven stopped", function()
-	-- Each way one native timer outlives its request
-	local ORIGINS = {
-		["refused at scheduling"] = function(world)
-			world.after_outcomes = { "debt" }
-			world.post()
-			return world.timers[1]
-		end,
-		["still live when it fired"] = function(world)
-			world.post()
-			world.fire(world.timers[1], true)
-			return world.timers[1]
-		end,
-		["cancellation answered false"] = function(world)
-			world.cancel_outcomes = { "false" }
-			world.post().answer(200, HELLO)
-			return world.timers[1]
-		end,
-		["cancellation answered nothing"] = function(world)
-			world.cancel_outcomes = { "nil" }
-			world.post().answer(200, HELLO)
-			return world.timers[1]
-		end,
-		["cancellation raised"] = function(world)
-			world.cancel_outcomes = { "throw" }
-			world.post().answer(200, HELLO)
-			return world.timers[1]
-		end,
-	}
+-- Each way one native timer outlives its request
+local ORIGINS = {
+	["refused at scheduling"] = function(world)
+		world.after_outcomes = { "debt" }
+		world.post()
+		return world.timers[1]
+	end,
+	["still live when it fired"] = function(world)
+		world.post()
+		world.fire(world.timers[1], true)
+		return world.timers[1]
+	end,
+	["cancellation answered false"] = function(world)
+		world.cancel_outcomes = { "false" }
+		world.post().answer(200, HELLO)
+		return world.timers[1]
+	end,
+	["cancellation answered nothing"] = function(world)
+		world.cancel_outcomes = { "nil" }
+		world.post().answer(200, HELLO)
+		return world.timers[1]
+	end,
+	["cancellation raised"] = function(world)
+		world.cancel_outcomes = { "throw" }
+		world.post().answer(200, HELLO)
+		return world.timers[1]
+	end,
+}
 
+helpers.describe("MLX POST after a deadline that is not proven stopped", function()
 	for name, origin in pairs(ORIGINS) do
 		helpers.it("waits for the exact timer: " .. name, function()
 			World.inference(function(world)

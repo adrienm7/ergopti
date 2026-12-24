@@ -1,4 +1,4 @@
---- tests/unit/ai/engine/mlx/test_mlx_inference_admission.lua
+--- tests/unit/ai/engine/mlx/inference/test_mlx_inference_admission.lua
 
 --- ==============================================================================
 --- MODULE: MLX request engine — injected state and request admission
@@ -107,6 +107,8 @@ helpers.describe("MLX request that cannot be prepared", function()
 		{ name = "no identity", allocation = { "/fixture/none", "FULL", nil } },
 		{ name = "no device", allocation = { "/fixture/none", "FULL", { ino = 2 } } },
 		{ name = "a fractional device", allocation = { "/fixture/none", "FULL", { dev = 1.5, ino = 2 } } },
+		{ name = "a textual device", allocation = { "/fixture/none", "FULL", { dev = "1", ino = 2 } } },
+		{ name = "a textual inode", allocation = { "/fixture/none", "FULL", { dev = 1, ino = "2" } } },
 		{ name = "no inode", allocation = { "/fixture/none", "FULL", { dev = 1 } } },
 		{ name = "a fractional inode", allocation = { "/fixture/none", "FULL", { dev = 1, ino = 2.5 } } },
 	}) do

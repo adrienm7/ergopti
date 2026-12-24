@@ -1,4 +1,4 @@
---- tests/unit/ai/engine/mlx/test_mlx_fetch_batch.lua
+--- tests/unit/ai/engine/mlx/inference/test_mlx_fetch_batch.lua
 
 --- ==============================================================================
 --- MODULE: MLX dispatcher — one request for several predictions
