@@ -17,14 +17,16 @@ from pathlib import Path
 from unittest import mock
 
 TESTS_DIR = Path(__file__).resolve().parent
+INSTALLER_DIR = TESTS_DIR.parents[1]
 sys.path.insert(0, str(TESTS_DIR))
-sys.path.insert(0, str(TESTS_DIR.parent))
+sys.path.insert(0, str(INSTALLER_DIR))
 
 import test_legacy_installer_sandbox as shipped  # noqa: E402
 import xkb_files_installer_legacy as legacy  # noqa: E402
 from desktop_activation import CleanupStatus, CompileResult, XkbcompProbe  # noqa: E402
 from fake_commands import errors_of, output_of  # noqa: E402
 from layout_package import InstallerRoots, LayoutSpec  # noqa: E402
+from product_names import PLUS_LABEL  # noqa: E402
 
 TYPE = "ERGOPTI_SEVEN_LEVEL"
 SPEC = LayoutSpec("fr", "Ergopti_v9")
@@ -43,7 +45,7 @@ TYPES = (
     "    };\n"
     "};\n"
 ) % TYPE
-SCRIPT = str(TESTS_DIR.parent / "xkb_files_installer_legacy.py")
+SCRIPT = str(INSTALLER_DIR / "xkb_files_installer_legacy.py")
 
 
 class Lines(logging.Handler):
@@ -229,7 +231,7 @@ class BackupTests(LegacyTestCase):
         with mock.patch.object(os, "link", link):
             legacy.backup_file(target)
         self.assertEqual(seen[0].parent, target.parent)
-        self.assertTrue(seen[0].name.startswith(".fr.ergopti-backup-"), seen[0].name)
+        self.assertTrue(seen[0].name.startswith("." + "fr" + ".ergopti-backup-"), seen[0].name)
         self.assertEqual(len(os.listdir("/proc/self/fd")), opened, "no descriptor is left open")
 
     def test_a_number_taken_meanwhile_is_skipped(self):
@@ -1237,7 +1239,7 @@ class CommandLineTests(LegacyTestCase):
             self.said(),
             [
                 "ERROR Ergopti++ is no longer installable (it saturates XCompose). Choose Ergopti "
-                "or Ergopti+ instead."
+                f"or {PLUS_LABEL} instead."
             ],
         )
         empty = self.write("in/empty.txt", "")

@@ -15,10 +15,13 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 from unittest import mock
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+TESTS_DIR = Path(__file__).resolve().parent
+sys.path.insert(0, str(TESTS_DIR))
+sys.path.insert(0, str(TESTS_DIR.parents[1]))
 
 import layout_package as package  # noqa: E402
 from layout_package import LayoutSpec  # noqa: E402
+from product_names import PLUS  # noqa: E402
 
 ERGOPTI = LayoutSpec("ergopti")
 FRENCH = LayoutSpec("fr")
@@ -48,7 +51,7 @@ class PublishedConstantsTests(unittest.TestCase):
 
     def test_the_names_shared_with_other_programs(self):
         self.assertEqual(package.PACKAGE_NAME, "ergopti")
-        self.assertEqual(package.SUPPORTED_VARIANTS, ("ergopti", "ergopti_plus"))
+        self.assertEqual(package.SUPPORTED_VARIANTS, ("ergopti", PLUS))
         self.assertEqual(package.ERGOPTI_TYPE_NAME, "ERGOPTI_SEVEN_LEVEL")
         self.assertEqual(package.MAX_XKB_LAYOUTS, 4)
         self.assertEqual(
@@ -224,21 +227,21 @@ class LocalectlTests(unittest.TestCase):
                 self.assertIsNone(package.parse_localectl_x11(text))
 
     def test_only_another_ergopti_install_is_stale(self):
-        plus = LayoutSpec("ergopti", "ergopti_plus")
+        plus = LayoutSpec("ergopti", PLUS)
         for layout, variant, installed, stale in (
             ("fr", "Ergopti_v2_2_1", ERGOPTI, True),
             ("Ergopti_old", "", ERGOPTI, True),
             ("ergopti", "", ERGOPTI, False),
-            ("ergopti", "ergopti_plus", plus, False),
+            ("ergopti", PLUS, plus, False),
             ("ergopti", "ergopti", plus, True),
-            ("ergopti_plus", "ergopti", LayoutSpec("ergopti", "ergopti"), True),
+            (PLUS, "ergopti", LayoutSpec("ergopti", "ergopti"), True),
             ("fr", "bepo", ERGOPTI, False),
             ("us", "", ERGOPTI, False),
             # The package also publishes its variants under fr.
-            ("fr", "ergopti_plus", plus, False),
+            ("fr", PLUS, plus, False),
             ("fr", "ergopti", plus, True),
-            ("us", "ergopti_plus", plus, True),
-            ("fr", "ergopti_plus", LayoutSpec("other", "ergopti_plus"), True),
+            ("us", PLUS, plus, True),
+            ("fr", PLUS, LayoutSpec("other", PLUS), True),
             ("fr", "ergopti_9", LayoutSpec("ergopti", "ergopti_9"), True),
         ):
             with self.subTest(layout=layout, variant=variant, installed=installed):
@@ -323,18 +326,18 @@ class SymbolsTextTests(unittest.TestCase):
         content = 'xkb_symbols "default" { };'
         expected_alias = (
             "partial alphanumeric_keys\n"
-            'xkb_symbols "ergopti_plus" {\n'
+            f'xkb_symbols "{PLUS}" {{\n'
             '    include "ergopti(default)"\n'
             "};\n"
         )
-        once = package.add_variant_alias(content, "ergopti_plus")
+        once = package.add_variant_alias(content, PLUS)
         self.assertEqual(once, content + "\n\n" + expected_alias)
         self.assertEqual(
-            package.add_variant_alias(content + "\n", "ergopti_plus"),
+            package.add_variant_alias(content + "\n", PLUS),
             once,
             "a final line break is not doubled",
         )
-        self.assertEqual(package.add_variant_alias(once, "ergopti_plus"), once)
+        self.assertEqual(package.add_variant_alias(once, PLUS), once)
 
     def test_alias_refusals(self):
         with self.assertRaises(ValueError):
@@ -386,13 +389,11 @@ class RulesAndRegistryTextTests(unittest.TestCase):
             "! layout[%d]\t=\ttypes\n  ergopti\t=\t+ergopti\n" % group for group in (1, 2, 3, 4)
         )
         self.assertEqual(package.build_evdev_post("ergopti"), layout_rules)
-        variant_rules = "! layout variant\t=\ttypes\n  fr ergopti_plus\t=\t+ergopti\n" + "".join(
-            "! layout[%d] variant[%d]\t=\ttypes\n  fr ergopti_plus\t=\t+ergopti\n" % (group, group)
+        variant_rules = f"! layout variant\t=\ttypes\n  fr {PLUS}\t=\t+ergopti\n" + "".join(
+            f"! layout[%d] variant[%d]\t=\ttypes\n  fr {PLUS}\t=\t+ergopti\n" % (group, group)
             for group in (1, 2, 3, 4)
         )
-        self.assertEqual(
-            package.build_evdev_post("ergopti", "ergopti_plus"), layout_rules + variant_rules
-        )
+        self.assertEqual(package.build_evdev_post("ergopti", PLUS), layout_rules + variant_rules)
         for arguments in (("a b",), ("ergopti", "a b")):
             with self.assertRaises(ValueError):
                 package.build_evdev_post(*arguments)
@@ -494,10 +495,10 @@ class LayoutValidationTests(unittest.TestCase):
 
     def test_basenames(self):
         self.assertIsNone(package.variant_for_filename("ERGOPTI_V2_PLUS_PLUS.xkb"))
-        self.assertEqual(package.variant_for_filename("ERGOPTI_V2_PLUS.xkb"), "ergopti_plus")
+        self.assertEqual(package.variant_for_filename("ERGOPTI_V2_PLUS.xkb"), PLUS)
         for variant, plain, ansi in (
             ("ergopti", "Ergopti_v2", "Ergopti_v2_ansi"),
-            ("ergopti_plus", "Ergopti_v2_plus", "Ergopti_v2_plus_ansi"),
+            (PLUS, "Ergopti_v2_plus", "Ergopti_v2_plus_ansi"),
         ):
             self.assertEqual(package.base_name_for_variant("v2", variant), plain)
             self.assertEqual(package.ansi_base_name_for_variant("v2", variant), ansi)

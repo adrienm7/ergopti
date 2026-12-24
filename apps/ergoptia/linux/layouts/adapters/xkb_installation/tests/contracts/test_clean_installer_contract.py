@@ -17,14 +17,16 @@ from pathlib import Path
 from unittest import mock
 
 TESTS_DIR = Path(__file__).resolve().parent
+INSTALLER_DIR = TESTS_DIR.parents[1]
 sys.path.insert(0, str(TESTS_DIR))
-sys.path.insert(0, str(TESTS_DIR.parent))
+sys.path.insert(0, str(INSTALLER_DIR))
 
 import layout_package as package  # noqa: E402
 import xkb_files_installer_clean as clean  # noqa: E402
 from desktop_activation import CleanupStatus, XkbcompProbe  # noqa: E402
 from fake_commands import errors_of, output_of  # noqa: E402
 from layout_package import InstallerRoots, LayoutSpec  # noqa: E402
+from product_names import PLUS, PLUS_LABEL  # noqa: E402
 
 TYPE = "ERGOPTI_SEVEN_LEVEL"
 SYMBOLS = (
@@ -42,7 +44,7 @@ TYPES = (
     "    };\n"
     "};\n"
 ) % TYPE
-SCRIPT = str(TESTS_DIR.parent / "xkb_files_installer_clean.py")
+SCRIPT = str(INSTALLER_DIR / "xkb_files_installer_clean.py")
 MARKER = "# Ergopti managed XCompose"
 
 
@@ -217,12 +219,12 @@ class StepTests(CleanTestCase):
         ):
             status.return_value = output
             self.assertEqual(
-                output_of(clean.warn_stale_system_keymap, "ergopti_plus")[1],
+                output_of(clean.warn_stale_system_keymap, PLUS)[1],
                 "   ⚠️  Le clavier système pointe encore sur une ancienne installation Ergopti "
                 "(%s).\n"
                 "       Ses couches Shift/AltGr sont mortes : si vous la sélectionnez, le bug "
                 "revient.\n"
-                "       Corrigez avec : sudo localectl set-x11-keymap ergopti pc105 ergopti_plus\n"
+                f"       Corrigez avec : sudo localectl set-x11-keymap ergopti pc105 {PLUS}\n"
                 % pair,
             )
         status.assert_called_with(["localectl", "status"])
@@ -274,13 +276,13 @@ class CompilationTests(CleanTestCase):
         run = lambda *more: output_of(  # noqa: E731
             clean.compile_validation, root, "ergopti", *more
         )
-        names = ["ergopti", "ergopti(ergopti_plus)", "fr(ergopti_plus)"]
+        names = ["ergopti", f"ergopti({PLUS})", f"fr({PLUS})"]
         specs = [
             LayoutSpec("ergopti"),
-            LayoutSpec("ergopti", "ergopti_plus"),
-            LayoutSpec("fr", "ergopti_plus"),
+            LayoutSpec("ergopti", PLUS),
+            LayoutSpec("fr", PLUS),
         ]
-        self.assertEqual(run("ergopti_plus"), (True, "".join(map(self.label, names))))
+        self.assertEqual(run(PLUS), (True, "".join(map(self.label, names))))
         self.assertEqual(
             self.verify.call_args_list,
             [mock.call(spec, TYPE, extensions_root=root, xkbcomp_probe=probe) for spec in specs],
@@ -293,14 +295,14 @@ class CompilationTests(CleanTestCase):
         self.verify.return_value = None
         self.assertEqual(run(), (True, self.label("ergopti") + unverified))
         self.verify.side_effect = [None, True, None]
-        self.assertEqual(run("ergopti_plus"), (True, "".join(map(self.label, names))))
+        self.assertEqual(run(PLUS), (True, "".join(map(self.label, names))))
         self.verify.side_effect = [None, False]
         self.assertEqual(
-            run("ergopti_plus"),
+            run(PLUS),
             (
                 False,
                 "".join(map(self.label, names[:2]))
-                + "   ❌ Le paquet ne fournit pas ses couches pour ergopti(ergopti_plus) ; "
+                + f"   ❌ Le paquet ne fournit pas ses couches pour ergopti({PLUS}) ; "
                 "installation annulée, rien n'a été modifié.\n",
             ),
         )
@@ -531,7 +533,7 @@ class InstallTests(CleanTestCase):
         self.addCleanup(os.umask, umask)
         for variant, description, compose in (
             ("ergopti", "Français — Ergopti", None),
-            ("ergopti_plus", "Français — Ergopti+", self.compose),
+            (PLUS, f"Français — {PLUS_LABEL}", self.compose),
             ("ergopti", "Français — Ergopti", None),
         ):
             self.write("cache/x")
@@ -588,13 +590,13 @@ class InstallTests(CleanTestCase):
         version.assert_not_called()
         real = InstallerRoots(*self.roots.__dict__.values())
         object.__setattr__(real, "sandboxed", False)
-        output_of(self.install, None, "ergopti_plus", real)
-        warned.assert_called_once_with("ergopti_plus")
+        output_of(self.install, None, PLUS, real)
+        warned.assert_called_once_with(PLUS)
         version.assert_called_once_with()
 
     def test_refusals_before_any_write(self):
         self.leaves(
-            "Erreur : variante non prise en charge. Choisissez 'ergopti' ou 'ergopti_plus'.",
+            f"Erreur : variante non prise en charge. Choisissez 'ergopti' ou '{PLUS}'.",
             self.install,
             variant="other",
         )
@@ -615,7 +617,7 @@ class InstallTests(CleanTestCase):
         output_of(self.install)
         before = self.files()
         self.verify.return_value = False
-        self.leaves(3, self.install, None, "ergopti_plus")
+        self.leaves(3, self.install, None, PLUS)
         self.assertEqual(self.files(), before)
         self.assertEqual(self.activate.call_count, 1)
 
@@ -728,7 +730,7 @@ CHECKING = "🔎 Vérification du paquet installé…\n"
 class PhaseTests(CleanTestCase):
     def test_activation(self):
         phase = lambda roots=self.roots: self.printed(  # noqa: E731
-            clean.run_activation_phase, "ergopti_plus", roots
+            clean.run_activation_phase, PLUS, roots
         )
         self.assertEqual(phase(), (0, CHECKING))
         self.activate.assert_called_once_with([LayoutSpec("ergopti")])
@@ -783,9 +785,9 @@ class PhaseTests(CleanTestCase):
         self.deactivate.assert_not_called()
 
     def test_activation_as_root(self):
-        arguments = ["--activate-only", "--variant", "ergopti_plus"]
+        arguments = ["--activate-only", "--variant", PLUS]
         self.as_root(
-            lambda: clean.run_activation_phase("ergopti_plus", self.roots),
+            lambda: clean.run_activation_phase(PLUS, self.roots),
             arguments,
             (0, 4, 4),
             "   ❌ Activation impossible en root et aucun utilisateur de bureau identifié. "
@@ -888,12 +890,12 @@ class CommandLineTests(CleanTestCase):
                 {"deactivate_only": True, "skip_activation": True},
             ),
             (
-                "--xkb a --types b --xcompose c --variant ergopti_plus",
+                f"--xkb a --types b --xcompose c --variant {PLUS}",
                 {
                     "xkb": Path("a"),
                     "types": Path("b"),
                     "xcompose": Path("c"),
-                    "variant": "ergopti_plus",
+                    "variant": PLUS,
                 },
             ),
         ):
@@ -913,7 +915,7 @@ class CommandLineTests(CleanTestCase):
             "--xkb XKB Fichier .xkb de la disposition",
             "--types TYPES Fichier de types complet (obligatoire sauf --uninstall)",
             "--xcompose XCOMPOSE Fichier .XCompose optionnel",
-            "--variant {ergopti,ergopti_plus} Variante installée",
+            f"--variant {{ergopti,{PLUS}}} Variante installée",
             "--skip-activation Installer le paquet sans toucher à la session de bureau.",
             "--activate-only Activer le paquet déjà installé dans la session de bureau courante.",
             "--deactivate-only Retirer la disposition de la session de bureau, sans toucher aux "
@@ -929,16 +931,14 @@ class CommandLineTests(CleanTestCase):
 
     def test_the_whole_program(self):
         compose = str(self.write("in/compose", '<a> : "é"\n'))
-        code, printed, errors = self.main(
-            *self.given, "--xcompose", compose, "--variant", "ergopti_plus"
-        )
+        code, printed, errors = self.main(*self.given, "--xcompose", compose, "--variant", PLUS)
         self.assertEqual((code, errors), (0, ""))
         self.assertTrue(
             printed.endswith(
                 "\n✨ Installation terminée. Redémarrez la session pour tout prendre en compte.\n"
             )
         )
-        self.assertIn("ergopti_plus", self.files(self.package)["symbols/fr"])
+        self.assertIn(PLUS, self.files(self.package)["symbols/fr"])
         self.assertIn(MARKER, self.files("home")[".XCompose"])
         self.activate.assert_called_once_with([LayoutSpec("ergopti")])
         self.assertEqual(self.main(*self.given, "--skip-activation")[0], 0)
@@ -952,8 +952,8 @@ class CommandLineTests(CleanTestCase):
     def test_the_phases_keep_the_chosen_variant_and_need_no_privilege(self):
         checked = self.replace("check_root")
         self.root_user.return_value = True
-        self.main("--activate-only", "--variant", "ergopti_plus")
-        self.assertEqual(self.rerun.call_args[0][0][-1], "ergopti_plus")
+        self.main("--activate-only", "--variant", PLUS)
+        self.assertEqual(self.rerun.call_args[0][0][-1], PLUS)
         self.rerun.return_value = 3
         self.assertEqual(self.main("--deactivate-only")[0], 4)
         checked.assert_not_called()
