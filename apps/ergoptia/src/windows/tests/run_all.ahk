@@ -143,6 +143,7 @@ _TestResultsBeginRun()
 #Include support/core/native_cli_diagnostics.ahk
 #Include support/core/process_residue.ahk
 #Include support/core/fixed_focus.ahk
+#Include support/core/idle_child.ahk
 #Include support/ai/provider_listings.ahk
 #Include support/raw_callback_fixture.ahk
 #Include support/receiving_profile.ahk
