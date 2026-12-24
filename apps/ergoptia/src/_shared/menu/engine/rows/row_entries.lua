@@ -19,6 +19,8 @@
 
 local M = {}
 
+local percent_encode = require("core.text.engine.utils_core").percent_encode
+
 local entries = setmetatable({}, { __mode = "k" })
 
 --- What separates the entry of a row from the entry of a row of its submenu.
@@ -33,7 +35,8 @@ M.SEPARATOR = "/"
 function M.mark(row, key, switch)
 	assert(type(key) == "string" and key ~= "", "a menu row entry needs its stable key")
 	if type(row) == "table" then
-		key = key:gsub("[^%w_.%-]", function(byte) return string.format("%%%02X", byte:byte()) end)
+		-- A reference has no « ~ », which percent-encoding leaves as it is.
+		key = percent_encode(key):gsub("~", "%%7E")
 		entries[row] = { key = key, switch = switch == true }
 	end
 	return row

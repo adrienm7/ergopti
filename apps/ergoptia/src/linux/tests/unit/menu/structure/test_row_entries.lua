@@ -55,4 +55,11 @@ helpers.describe("menu rows named by their entry (menu-row-entries)", function()
 		helpers.assert_eq(offered["shortcuts_menu/wrap_symbols_menu" .. group .. "/%28"].type, "check")
 		helpers.assert_eq(offered["wrap_symbols_group_controls/wrap_symbols_disable_group" .. group].type, "command")
 	end)
+
+	helpers.it("a key keeps one spelling, with only the characters a reference holds", function()
+		local RowEntries = require("menu.engine.rows.row_entries")
+		local row = {}
+		RowEntries.mark(row, "a~b é-_.Z/")
+		helpers.assert_eq(RowEntries.of(row), "a%7Eb%20%C3%A9-_.Z%2F")
+	end)
 end)
