@@ -90,7 +90,9 @@ helpers.describe("API active entry Test", function()
 			end)
 		end
 	end)
+end)
 
+helpers.describe("API active entry Test (2)", function()
 	helpers.it("greys Test and Remove without an active entry or while busy or unpaused-unknown", function()
 		world_lib.run({ entries = { E("a") } }, function(w)
 			local rows = world_lib.build(w)
@@ -126,9 +128,9 @@ helpers.describe("API active entry Test", function()
 	end)
 end)
 
-helpers.describe("API active entry Remove", function()
-	local function remove(w) return row(world_lib.build(w), REMOVE).action() end
+local function remove(w) return row(world_lib.build(w), REMOVE).action() end
 
+helpers.describe("API active entry Remove", function()
 	helpers.it("asks to confirm, removes, activates the next entry and deletes its key", function()
 		world_lib.run(two(), function(w)
 			w.alert_choice = "first"
@@ -198,7 +200,9 @@ helpers.describe("API active entry Remove", function()
 			helpers.assert_eq(w.updates, 1)
 		end)
 	end)
+end)
 
+helpers.describe("API active entry Remove (2)", function()
 	helpers.it("restores entries, selection and model on a refused removal", function()
 		world_lib.run(two(), function(w)
 			w.alert_choice, w.persist_mode = "first", "fail"
@@ -234,12 +238,15 @@ helpers.describe("API active entry Remove", function()
 	end)
 end)
 
-helpers.describe("API System 1-only entry rows", function()
-	local function jevs()
-		return { entries = { E("a", "openai", "m-a"), E("j", "jev", "jm") }, active = "a" }
-	end
-	local J = "jev/jm"
+local function jevs()
+	return { entries = { E("a", "openai", "m-a"), E("j", "jev", "jm") }, active = "a" }
+end
 
+local J = "jev/jm"
+
+local function remove(w) return row(world_lib.build(w), REMOVE .. " (" .. J).action() end
+
+helpers.describe("API System 1-only entry rows", function()
 	helpers.it("appends its own Test and Remove after a separator, never a picker row", function()
 		world_lib.run(jevs(), function(w)
 			local rows = world_lib.build(w)
@@ -290,8 +297,6 @@ helpers.describe("API System 1-only entry rows", function()
 		end
 	end)
 
-	local function remove(w) return row(world_lib.build(w), REMOVE .. " (" .. J).action() end
-
 	helpers.it("confirms and removes it, keeping the backend and warming it again", function()
 		world_lib.run(jevs(), function(w)
 			w.alert_choice = "first"
@@ -310,7 +315,9 @@ helpers.describe("API System 1-only entry rows", function()
 			helpers.assert_eq(w.warmups, {})
 		end)
 	end)
+end)
 
+helpers.describe("API System 1-only entry rows (2)", function()
 	helpers.it("does nothing when cancelled, unreset or busy", function()
 		world_lib.run(jevs(), function(w)
 			helpers.assert_nil(remove(w))
@@ -360,14 +367,15 @@ helpers.describe("API System 1-only entry rows", function()
 	end)
 end)
 
-helpers.describe("API add of a System 1-only provider", function()
-	local function add(w)
-		w.answers = { "https://jev.test/v1", "k", "jm" }
-		local rows = world_lib.build(w)
-		return add_row(rows, "Jev").action()
-	end
-	local function prior() return { order = { "openai", "jev" }, entries = { E("a", "openai", "m-a") }, active = "a" } end
+local function add(w)
+	w.answers = { "https://jev.test/v1", "k", "jm" }
+	local rows = world_lib.build(w)
+	return add_row(rows, "Jev").action()
+end
 
+local function prior() return { order = { "openai", "jev" }, entries = { E("a", "openai", "m-a") }, active = "a" } end
+
+helpers.describe("API add of a System 1-only provider", function()
 	helpers.it("probes first, then saves, warms the kept backend and announces", function()
 		world_lib.run(prior(), function(w)
 			helpers.assert_eq(add(w), true)
@@ -428,7 +436,9 @@ helpers.describe("API add of a System 1-only provider", function()
 			helpers.assert_true(logged(w, "error"):find("committed with cleanup debt: cleanup", 1, true) ~= nil)
 		end)
 	end)
+end)
 
+helpers.describe("API add of a System 1-only provider (2)", function()
 	helpers.it("returns false and restores when the probe is refused or raises", function()
 		world_lib.run(prior(), function(w)
 			w.test_dispatched = false

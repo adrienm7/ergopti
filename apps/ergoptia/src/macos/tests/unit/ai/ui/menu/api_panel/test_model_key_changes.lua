@@ -17,9 +17,9 @@ local function two()
 	return { entries = { E("a", "openai", "m-a"), E("b", "anth", "m-b") }, active = "b" }
 end
 
-helpers.describe("API panel entry model change", function()
-	local function set(w, id, model) return w.panel.set_entry_model(w.ctx, id, model) end
+local function set(w, id, model) return w.panel.set_entry_model(w.ctx, id, model) end
 
+helpers.describe("API panel entry model change", function()
 	helpers.it("copies the entry with the trimmed model, activates it and saves", function()
 		world_lib.run(two(), function(w)
 			local original = w.entries[1]
@@ -94,9 +94,9 @@ helpers.describe("API panel entry model change", function()
 	end)
 end)
 
-helpers.describe("API panel entry key change", function()
-	local function set(w, id, token) return w.panel.set_entry_token(w.ctx, id, token) end
+local function set(w, id, token) return w.panel.set_entry_token(w.ctx, id, token) end
 
+helpers.describe("API panel entry key change", function()
 	helpers.it("copies the entry with the new key, saves and warms up without selecting it", function()
 		world_lib.run(two(), function(w)
 			local original = w.entries[1]
@@ -166,6 +166,21 @@ helpers.describe("API panel entry key change", function()
 			w.persists[1].done(false, "late", false)
 			helpers.assert_eq(w.entries[1].token, "k2")
 			helpers.assert_eq(w.updates, 1)
+		end)
+	end)
+end)
+
+
+helpers.describe("API panel mutation generations", function()
+	helpers.it("does not let a settled change's late answer settle the next one", function()
+		world_lib.run(two(), function(w)
+			w.persist_mode = "hold"
+			w.panel.set_entry_token(w.ctx, "a", "k2")
+			w.persists[1].done(true, nil, true)
+			helpers.assert_eq(w.panel.set_entry_token(w.ctx, "a", "k3"), true)
+			w.persists[1].done(false, "late", false)
+			helpers.assert_eq(w.entries[1].token, "k3", "the pending change is not rolled back")
+			helpers.assert_eq(w.panel.set_entry_token(w.ctx, "a", "k4"), false, "it still holds the lease")
 		end)
 	end)
 end)

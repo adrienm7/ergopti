@@ -62,6 +62,7 @@ helpers.describe("AI switch on", function()
 				{ "Toggling LLM: false -> true", "AI runtime armed at the switch-on." })
 			helpers.assert_true(world.has_log("debug", "Prediction preference true settlement -> true"))
 			helpers.assert_eq(world.logged("error"), {})
+			helpers.assert_eq(world.has_log("debug", "Invalidated LLM health status."), false)
 			helpers.assert_eq(world.idle(), true, "the activation is over")
 			helpers.assert_eq(world.count("probe.request"), 0)
 			helpers.assert_eq(world.count("install.select"), 0)
@@ -78,7 +79,9 @@ helpers.describe("AI switch on", function()
 				"pcall 'notifications.notify' failed: no center" })
 		end)
 	end)
+end)
 
+helpers.describe("AI switch on: refused gate", function()
 	helpers.it("gives the position back when the prediction gate refuses", function()
 		for _, case in ipairs({ { "maybe", {} },
 			{ raising("no gate"), { "pcall 'prediction preference settlement' failed: no gate" } } }) do
@@ -114,7 +117,9 @@ helpers.describe("AI switch on", function()
 				"Prediction preference rollback after runtime settlement refusal did not commit." })
 		end)
 	end)
+end)
 
+helpers.describe("AI switch on: refused preference", function()
 	helpers.it("gives the position back when the preference is not stored", function()
 		for _, case in ipairs({ { false, {} },
 			{ raising("disk full"), { "pcall 'save_prefs during LLM preference commit' failed: disk full" } } }) do
@@ -152,6 +157,12 @@ helpers.describe("AI switch on", function()
 			helpers.assert_eq(world.state.llm_enabled, false)
 			helpers.assert_eq(world.count("save_prefs"), 0)
 			helpers.assert_eq(world.logged("warn"), { "Prediction preference settlement is unavailable." })
+		end)
+		with_api(true, function(world)
+			world.locks.apply_preference = nil
+			helpers.assert_eq(world.toggle(), false)
+			helpers.assert_eq(world.state.llm_enabled, true)
+			helpers.assert_eq(world.count("notify"), 0)
 		end)
 	end)
 end)
@@ -340,7 +351,10 @@ helpers.describe("AI switch refusals", function()
 			world.build()
 			package.preload["menu.engine.manifest_menu"] = nil
 			helpers.assert_eq(world.item.submenu, {})
-			helpers.assert_eq(world.logged("error"),
+			package.loaded["menu.engine.manifest_menu"] = {}
+			helpers.assert_eq(world.build().submenu, {})
+			helpers.assert_eq(#world.logged("error"), 2)
+			helpers.assert_eq({ world.logged("error")[1] },
 				{ "Manifest renderer unavailable — the IA submenu has no settings row." })
 		end)
 	end)

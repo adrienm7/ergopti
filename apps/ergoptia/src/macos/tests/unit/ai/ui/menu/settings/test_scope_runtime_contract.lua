@@ -26,27 +26,8 @@ local function copy(v)
 	return out
 end
 
---- Builds a runtime over recording native owners.
-local function world(setup)
-	setup = setup or {}
-	local w = { logs = {}, labels = {}, events = {}, enabled = setup.enabled ~= false, values = {}, queried = {}, idle = true, control = {} }
-	local function event(...) w.events[#w.events + 1] = table.concat({ ... }, ":") end
-	w.event = event
-	local state = {}
-	for _, row in ipairs(Manifest.scope_operations("llm", "clear")) do
-		local path = row.section .. "." .. row.key
-		local key = Preferences.flat_key_for(path)
-		state[key] = copy(Preferences.state_value_for(path, Manifest.default_for(path)))
-		w.values[key] = copy(state[key])
-	end
-	state.llm_enabled = setup.wanted ~= false
-	state.llm_model, state.llm_model_power = "old", 2
-	state.llm_profile_shortcuts = { basic = { mods = { "ctrl" }, key = "B" } }
-	w.values.llm_model, w.values.llm_display_model_name, w.values.llm_backend_name = "old", "Old", "Old backend"
-	w.state = state
-	w.core = { backend = setup.backend or "ollama", llm_model_ollama = "o", llm_model_mlx = "m",
-		active_profile_id = "p", keep = "core" }
-	w.shortcuts = { llm_profile_shortcuts = { basic = { mods = { "ctrl" }, key = "B" }, other = { key = "K" } } }
+--- Installs the recording keymap owner of a world.
+local function fake_keymap(w, state, event)
 	local keymap = {
 		get_llm_enabled = function()
 			if w.control.get_enabled then return w.control.get_enabled() end
@@ -81,6 +62,30 @@ local function world(setup)
 	end
 	keymap.set_llm_model = function() event("set", "forbidden_model_setter") end
 	w.keymap = keymap
+end
+
+--- Builds a runtime over recording native owners.
+local function world(setup)
+	setup = setup or {}
+	local w = { logs = {}, labels = {}, events = {}, enabled = setup.enabled ~= false, values = {}, queried = {}, idle = true, control = {} }
+	local function event(...) w.events[#w.events + 1] = table.concat({ ... }, ":") end
+	w.event = event
+	local state = {}
+	for _, row in ipairs(Manifest.scope_operations("llm", "clear")) do
+		local path = row.section .. "." .. row.key
+		local key = Preferences.flat_key_for(path)
+		state[key] = copy(Preferences.state_value_for(path, Manifest.default_for(path)))
+		w.values[key] = copy(state[key])
+	end
+	state.llm_enabled = setup.wanted ~= false
+	state.llm_model, state.llm_model_power = "old", 2
+	state.llm_profile_shortcuts = { basic = { mods = { "ctrl" }, key = "B" } }
+	w.values.llm_model, w.values.llm_display_model_name, w.values.llm_backend_name = "old", "Old", "Old backend"
+	w.state = state
+	w.core = { backend = setup.backend or "ollama", llm_model_ollama = "o", llm_model_mlx = "m",
+		active_profile_id = "p", keep = "core" }
+	w.shortcuts = { llm_profile_shortcuts = { basic = { mods = { "ctrl" }, key = "B" }, other = { key = "K" } } }
+	fake_keymap(w, state, event)
 	w.core_owner = {}
 	w.shortcut_owner = {}
 	local logger = package.loaded["core.logger.engine.logger"]
@@ -90,7 +95,7 @@ local function world(setup)
 	end
 	w.runtime = require("ai.ui.menu.scope_runtime").new({
 		state = state,
-		keymap = keymap,
+		keymap = w.keymap,
 		core = setmetatable(w.core_owner, { __index = {
 			configuration_snapshot = function()
 				if w.control.snapshot then return w.control.snapshot() end
@@ -261,7 +266,9 @@ helpers.describe("LLM scope runtime apply", function()
 			helpers.assert_eq(w.enabled, case[3])
 		end
 	end)
+end)
 
+helpers.describe("LLM scope runtime apply, part 2", function()
 	case("applies deleted rows as manifest defaults and profile rows to shortcuts", function()
 		local w = world()
 		w.state.llm_debounce = 2.5

@@ -148,7 +148,9 @@ helpers.describe("native Python offer dialog", function()
 			end)
 		end
 	end
+end)
 
+helpers.describe("native Python offer dialog and scheduling", function()
 	helpers.it("opens no second dialog over an open one, until reset", function()
 		with_offer(function(w)
 			w.on_dialog = function()

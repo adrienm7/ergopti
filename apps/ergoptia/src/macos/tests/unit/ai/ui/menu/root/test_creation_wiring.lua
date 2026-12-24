@@ -84,7 +84,9 @@ helpers.describe("AI menu creation: collaborator ports", function()
 			helpers.assert_true(world.deps.active_tasks == tasks)
 		end)
 	end)
+end)
 
+helpers.describe("AI menu creation: replayed settings and entry points", function()
 	helpers.it("gives the driver the entry points of its owners", function()
 		with_root({}, function(world)
 			local handler = world.handler
@@ -272,7 +274,9 @@ helpers.describe("AI menu creation: manual profile choice", function()
 			end)
 		end
 	end)
+end)
 
+helpers.describe("AI menu creation: retained profile override", function()
 	helpers.it("refuses while the live override stays or cannot be read", function()
 		local message = "Manual profile selection refused: its temporary override did not retire."
 		for _, answers in ipairs({

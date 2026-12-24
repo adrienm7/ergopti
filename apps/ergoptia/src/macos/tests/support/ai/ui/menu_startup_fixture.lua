@@ -4,8 +4,7 @@
 --- MODULE: AI Menu Startup Fixture
 --- DESCRIPTION:
 --- Builds the real startup controller, activation pause owner or warmup
---- controller behind scripted ports, for the suites under
---- tests/unit/ai/ui/menu/startup.
+--- controller behind scripted ports, for the startup suites of the AI menu.
 ---
 --- FEATURES & RATIONALE:
 --- 1. One journal: every port call lands in `calls`, in order and with its
@@ -14,7 +13,7 @@
 ---    by a value or by a function, which may refuse, raise or re-enter.
 --- 3. Real timer semantics: a native delivery fences and stops the timer before
 ---    it runs the callback, and a refused stop keeps the timer live, exactly as
----    core/events/timer_scheduler.lua does.
+---    the production scheduler does.
 --- ==============================================================================
 
 local M = {}
@@ -258,113 +257,211 @@ end
 -- ======================================
 -- ======================================
 
+--- Scripts the ports of the startup controller and its healthy context.
+local function install_ports(fixture)
+	local port = fixture.port
+	fixture.engine = {
+		BUILTIN_PROFILES = {},
+		DEFAULT_STATE = { llm_ollama_owned_port = 12345, llm_ollama_port = 11434 },
+	}
+	package.loaded["ai.engine"] = fixture.engine
+	fixture.state = { llm_enabled = true, llm_backend = "mlx", llm_model = "model-a" }
+	fixture.requirement_owner = {}
+	fixture.models = {
+		create_requirement_owner = port("create_owner", fixture.requirement_owner),
+		pause_requirements = port("pause_requirements", true),
+		get_installed_models = port("installed", { ["model-a"] = true }),
+		force_mlx_check = port("mlx_check", true),
+		check_requirements = port("check", true),
+		reattach_download = port("reattach", true),
+		has_reattached_download = port("has_reattached", true),
+		pause_reattached_download = port("pause_reattached", true),
+		resume_reattached_download = port("resume_reattached", true),
+	}
+	fixture.models.when_requirements_settled = function(owner, retired)
+		fixture.calls[#fixture.calls + 1] = "observe"
+		fixture.arguments.observe = { owner, retired }
+		fixture.retired = retired
+		local answer = fixture.answers.observe
+		if answer ~= nil then return answer(owner, retired) end
+		return { cancel = port("unobserve", true) }, true
+	end
+	fixture.locks = {
+		acquire = port("lock.acquire", true),
+		release = port("lock.release", true),
+		ensure_locked = port("lock.ensure", true),
+		apply_preference = port("lock.preference", true),
+	}
+	fixture.ctx = {
+		state = fixture.state,
+		keymap = { set_llm_backend_name = port("backend_name", true) },
+		models_mgr = fixture.models,
+		save_prefs = port("save", true),
+		update_menu = port("menu", true),
+		apply_llm_profile_shortcut = port("apply", true),
+		activate_hotkey = port("activate", true),
+		runtime_installed = port("runtime", true),
+		offer_unreachable_ollama = port("offer", true),
+		deps = { script_control = fixture.script_control, update_menu = port("deps.menu", true) },
+		set_startup_silence = port("silence", true),
+		get_profile_hks = port("hotkeys", {}),
+		disarm_shortcuts = port("disarm", true),
+		prediction_locks = fixture.locks,
+	}
+end
+
+--- Adds the moves a scenario makes: build, boot, fire, pause and resume.
+local function install_moves(fixture)
+	--- Builds the real controller from the current `ctx`.
+	function fixture.build()
+		local Startup = helpers.load_with_stubs("ai.ui.menu.startup_controller")
+		fixture.check, fixture.idle, fixture.switch = Startup.new(fixture.ctx)
+		return fixture
+	end
+	--- Builds, boots, and forgets the journal of that healthy boot.
+	function fixture.boot()
+		fixture.build()
+		helpers.assert_eq(fixture.check(), true, "the fixture boots")
+		fixture.forget()
+		return fixture
+	end
+	--- Delivers the newest timer of this delay.
+	--- @param delay number
+	function fixture.fire(delay)
+		local handle = fixture.timer(delay)
+		assert(handle ~= nil, "no timer was armed with delay " .. tostring(delay))
+		fixture.deliver(handle)
+	end
+	--- Pauses as ScriptControl does: a new epoch, then the owner, then the bit.
+	function fixture.pause()
+		fixture.epoch = fixture.epoch + 1
+		local settled = fixture.owner.pause()
+		fixture.paused = true
+		return settled
+	end
+	--- Resumes as ScriptControl does: the public bit clears after the owner.
+	function fixture.resume()
+		fixture.epoch = fixture.epoch + 1
+		local committed = fixture.owner.resume()
+		if committed == true then fixture.paused = false end
+		return committed
+	end
+end
+
+--- Serves the session file of an interrupted download from the fixture.
+--- @return function restore Gives the real io.open back.
+local function install_session(fixture)
+	-- The interrupted-download session file; false means it is absent
+	fixture.session = '{"log_path":"/tmp/fixture.log"}'
+	local saved_open = io.open
+	io.open = function(path, ...)
+		if path ~= SESSION_PATH then return saved_open(path, ...) end
+		fixture.calls[#fixture.calls + 1] = "session.open " .. tostring((...))
+		local text = fixture.session
+		if type(text) == "function" then text = text() end
+		if text == false then return nil end
+		return {
+			read = function(_, format) return format == "*a" and text or nil end,
+			close = fixture.port("session.close", true),
+		}
+	end
+	return function() io.open = saved_open end
+end
+
 --- Runs a body over a startup controller it builds itself with fixture.build().
 --- Before that call the body may change `state`, `models`, `ctx` and `answers`.
 --- @param body function Receives the fixture.
 function M.with_startup(body)
 	M.with_ports(function(fixture)
-		local port = fixture.port
-		fixture.engine = {
-			BUILTIN_PROFILES = {},
-			DEFAULT_STATE = { llm_ollama_owned_port = 12345, llm_ollama_port = 11434 },
-		}
-		package.loaded["ai.engine"] = fixture.engine
-		fixture.state = { llm_enabled = true, llm_backend = "mlx", llm_model = "model-a" }
-		fixture.requirement_owner = {}
-		fixture.models = {
-			create_requirement_owner = port("create_owner", fixture.requirement_owner),
-			pause_requirements = port("pause_requirements", true),
-			get_installed_models = port("installed", { ["model-a"] = true }),
-			force_mlx_check = port("mlx_check", true),
-			check_requirements = port("check", true),
-			reattach_download = port("reattach", true),
-			has_reattached_download = port("has_reattached", true),
-			pause_reattached_download = port("pause_reattached", true),
-			resume_reattached_download = port("resume_reattached", true),
-		}
-		fixture.models.when_requirements_settled = function(owner, retired)
-			fixture.calls[#fixture.calls + 1] = "observe"
-			fixture.arguments.observe = { owner, retired }
-			fixture.retired = retired
-			local answer = fixture.answers.observe
-			if answer ~= nil then return answer(owner, retired) end
-			return { cancel = port("unobserve", true) }, true
-		end
-		fixture.locks = {
-			acquire = port("lock.acquire", true),
-			release = port("lock.release", true),
-			ensure_locked = port("lock.ensure", true),
-			apply_preference = port("lock.preference", true),
-		}
-		fixture.ctx = {
-			state = fixture.state,
-			keymap = { set_llm_backend_name = port("backend_name", true) },
-			models_mgr = fixture.models,
-			save_prefs = port("save", true),
-			update_menu = port("menu", true),
-			apply_llm_profile_shortcut = port("apply", true),
-			activate_hotkey = port("activate", true),
-			runtime_installed = port("runtime", true),
-			offer_unreachable_ollama = port("offer", true),
-			deps = { script_control = fixture.script_control, update_menu = port("deps.menu", true) },
-			set_startup_silence = port("silence", true),
-			get_profile_hks = port("hotkeys", {}),
-			disarm_shortcuts = port("disarm", true),
-			prediction_locks = fixture.locks,
-		}
+		install_ports(fixture)
+		install_moves(fixture)
+		local restore = install_session(fixture)
+		local ok, err = xpcall(body, debug.traceback, fixture)
+		restore()
+		if not ok then error(err, 0) end
+	end)
+end
 
-		--- Builds the real controller from the current `ctx`.
-		function fixture.build()
-			local Startup = helpers.load_with_stubs("ai.ui.menu.startup_controller")
-			fixture.check, fixture.idle, fixture.switch = Startup.new(fixture.ctx)
-			return fixture
+--- Builds a controller whose reattachment owns nothing beyond the download.
+function M.boot_reattachment(f)
+	f.state.llm_model = nil
+	return f.boot()
+end
+
+--- Appends lists of calls into one journal.
+function M.join(...)
+	local all = {}
+	for _, list in ipairs({ ... }) do
+		for _, call in ipairs(list) do all[#all + 1] = call end
+	end
+	return all
+end
+
+--- Boots, then fires the primary check up to its dispatch.
+--- @param backend string
+--- @return table check { on_ok, on_fail, opts }
+function M.dispatch_check(f, backend)
+	f.state.llm_backend = backend
+	f.boot()
+	f.fire(1)
+	f.forget()
+	local arguments = f.arguments[backend == "mlx" and "mlx_check" or "check"]
+	return { on_ok = arguments[2], on_fail = arguments[3], opts = arguments[4] }
+end
+
+
+
+
+
+-- ==========================================
+-- ==========================================
+-- ======= 3/ Activation Pause Owner ========
+-- ==========================================
+-- ==========================================
+
+--- Builds the real owner over scripted ports.
+--- @param options table|nil Changes to the options given to new().
+--- @param body function Receives the fixture.
+function M.with_owner(options, body)
+	M.with_ports(function(f)
+		local Owner = helpers.load_with_stubs("ai.ui.menu.activation_pause_owner")
+		f.join = { true, false }
+		local given = {
+			script_control = f.script_control,
+			pause_join = function()
+				f.calls[#f.calls + 1] = "join"
+				if type(f.join) == "function" then return f.join() end
+				return f.join[1], f.join[2]
+			end,
+		}
+		for key, value in pairs(options or {}) do given[key] = value end
+		f.module = Owner
+		f.controller = Owner.new(given)
+		f.resumes = {}
+		f.outcome = true
+		--- The continuation of the enable action.
+		function f.continue(token, from_pause)
+			f.resumes[#f.resumes + 1] = { token.serial, from_pause }
+			if type(f.outcome) == "function" then return f.outcome() end
+			return f.outcome
 		end
-		--- Builds, boots, and forgets the journal of that healthy boot.
-		function fixture.boot()
-			fixture.build()
-			helpers.assert_eq(fixture.check(), true, "the fixture boots")
-			fixture.forget()
-			return fixture
-		end
-		--- Delivers the newest timer of this delay.
-		--- @param delay number
-		function fixture.fire(delay)
-			local handle = fixture.timer(delay)
-			assert(handle ~= nil, "no timer was armed with delay " .. tostring(delay))
-			fixture.deliver(handle)
-		end
-		--- Pauses as ScriptControl does: a new epoch, then the owner, then the bit.
-		function fixture.pause()
-			fixture.epoch = fixture.epoch + 1
-			local settled = fixture.owner.pause()
-			fixture.paused = true
+		function f.begin() return f.controller.begin(f.continue) end
+		--- Commits a pause: the owner first, then the public bit.
+		function f.pause()
+			f.epoch = f.epoch + 1
+			local settled = f.owner.pause()
+			f.paused = true
 			return settled
 		end
-		--- Resumes as ScriptControl does: the public bit clears after the owner.
-		function fixture.resume()
-			fixture.epoch = fixture.epoch + 1
-			local committed = fixture.owner.resume()
-			if committed == true then fixture.paused = false end
+		--- Resumes: the owner stages its work while the public bit is still set.
+		function f.stage()
+			f.epoch = f.epoch + 1
+			local committed = f.owner.resume()
+			f.paused = false
 			return committed
 		end
-
-		-- The interrupted-download session file; false means it is absent
-		fixture.session = '{"log_path":"/tmp/fixture.log"}'
-		local saved_open = io.open
-		io.open = function(path, ...)
-			if path ~= SESSION_PATH then return saved_open(path, ...) end
-			fixture.calls[#fixture.calls + 1] = "session.open " .. tostring((...))
-			local text = fixture.session
-			if type(text) == "function" then text = text() end
-			if text == false then return nil end
-			return {
-				read = function(_, format) return format == "*a" and text or nil end,
-				close = port("session.close", true),
-			}
-		end
-		local ok, err = xpcall(body, debug.traceback, fixture)
-		io.open = saved_open
-		if not ok then error(err, 0) end
+		f.take_calls()
+		body(f)
 	end)
 end
 

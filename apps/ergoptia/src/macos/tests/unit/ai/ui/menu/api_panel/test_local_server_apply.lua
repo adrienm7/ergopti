@@ -107,7 +107,9 @@ helpers.describe("API panel local server settings", function()
 			helpers.assert_eq(w.done, { true })
 		end)
 	end)
+end)
 
+helpers.describe("API panel local server settings (2)", function()
 	helpers.it("updates the existing entry in place and keeps its other fields", function()
 		local o = stored()
 		o.entries[2].extra = "kept"
@@ -171,7 +173,9 @@ helpers.describe("API panel local server settings", function()
 			end)
 		end
 	end)
+end)
 
+helpers.describe("API panel local server settings (3)", function()
 	helpers.it("admits only an unpaused owner and a true admission", function()
 		local faults = {
 			function(w) w.ctx.is_paused = nil end,
@@ -239,7 +243,9 @@ helpers.describe("API panel local server settings", function()
 			helpers.assert_true(logged(w, "error"):find("committed with cleanup debt: cleanup", 1, true) ~= nil)
 		end)
 	end)
+end)
 
+helpers.describe("API panel local server settings (4)", function()
 	helpers.it("discards a completion whose native identity changed", function()
 		run({}, function(w)
 			w.persist_mode = "hold"

@@ -13,9 +13,9 @@ local lib = require("tests.support.ai.ui.local_server_world")
 local logged = lib.logged
 local HEADER = "menu.llm.local_servers.header"
 
-helpers.describe("Local server address prompt", function()
-	local function prompt(w) return w.panel.prompt_address(w.ctx, "lm") end
+local function prompt(w) return w.panel.prompt_address(w.ctx, "lm") end
 
+helpers.describe("Local server address prompt", function()
 	helpers.it("asks with the current address and stores the normalized one", function()
 		lib.run(function(w)
 			w.targets.lm.base_url = "http://cur.test/v1"
@@ -85,7 +85,9 @@ helpers.describe("Local server address prompt", function()
 			helpers.assert_true(logged(w, "warn"):find("retry expired", 1, true) ~= nil)
 		end)
 	end)
+end)
 
+helpers.describe("Local server address prompt (2)", function()
 	helpers.it("sweeps and reports once the address is committed", function()
 		lib.run(function(w)
 			w.answers = { "http://new.test" }
@@ -190,7 +192,6 @@ helpers.describe("Local server search report", function()
 		for _, down in ipairs({ "down", "none" }) do
 			lib.run(function(w)
 				if down == "none" then w.verdicts.lm = nil else w.verdicts.lm.status = "down" end
-				w.rows_skip = true
 				w.detected = {}
 				w.rows()
 				w.panel.report_sweep("lm")
@@ -229,7 +230,9 @@ helpers.describe("Local server search report", function()
 			helpers.assert_eq(#w.scans, 0)
 		end)
 	end)
+end)
 
+helpers.describe("Local server search report (2)", function()
 	helpers.it("expires a click once the server's identity changed", function()
 		lib.run(function(w)
 			w.verdicts.lm.status = "needs_key"
@@ -253,13 +256,13 @@ helpers.describe("Local server search report", function()
 	end)
 end)
 
-helpers.describe("Local server failure fixes", function()
-	local function fail(w, kind, detail)
-		w.rows()
-		w.handler("lm", kind, detail or {})
-		return w.notices[1]
-	end
+local function fail(w, kind, detail)
+	w.rows()
+	w.handler("lm", kind, detail or {})
+	return w.notices[1]
+end
 
+helpers.describe("Local server failure fixes", function()
 	helpers.it("offers to search when the server stopped answering", function()
 		lib.run(function(w)
 			local n = fail(w, "not_running")
@@ -308,19 +311,19 @@ helpers.describe("Local server failure fixes", function()
 	end)
 end)
 
+local function entry(model) return { id = "e1", provider = "lm", model = model } end
+
+--- Raises the missing-model notice and clicks it, answering the model prompt.
+local function repair(w, answer, detail, before_sweep)
+	w.rows()
+	w.handler("lm", "model_missing", detail or { model = "gone" })
+	w.answers = { answer }
+	helpers.assert_eq(w.notices[1].on_click(), true)
+	if before_sweep then before_sweep(w) end
+	w.scans[1](false)
+end
+
 helpers.describe("Local server missing model", function()
-	local function entry(model) return { id = "e1", provider = "lm", model = model } end
-
-	--- Raises the missing-model notice and clicks it, answering the model prompt.
-	local function repair(w, answer, detail, before_sweep)
-		w.rows()
-		w.handler("lm", "model_missing", detail or { model = "gone" })
-		w.answers = { answer }
-		helpers.assert_eq(w.notices[1].on_click(), true)
-		if before_sweep then before_sweep(w) end
-		w.scans[1](false)
-	end
-
 	helpers.it("searches, asks with the served models and replaces the entry's model", function()
 		lib.run(function(w)
 			w.entries.lm = entry("gone")
@@ -395,7 +398,9 @@ helpers.describe("Local server missing model", function()
 			helpers.assert_eq(w.notices[1].on_click(), true, "a key fix does not depend on the agent menu")
 		end)
 	end)
+end)
 
+helpers.describe("Local server missing model (2)", function()
 	helpers.it("keeps everything for a cancelled or empty answer", function()
 		for _, answer in ipairs({ false, "   " }) do
 			lib.run(function(w)

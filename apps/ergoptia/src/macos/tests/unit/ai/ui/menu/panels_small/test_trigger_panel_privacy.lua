@@ -31,6 +31,29 @@ local function greyed(row)
 	return row.disabled == true and row.fn == nil
 end
 
+local BROKEN = {
+	{ "a menu that does not say it is enabled", function(_, ctx) ctx.is_disabled = "unknown" end },
+	{ "a blocked engine", function(world) world.core.blocked = true end },
+	{ "an engine that does not say it is free", function(world) world.core.blocked = "unknown" end },
+	{ "a pending settings recovery", function(world) world.idle = false end },
+	{ "an absent runtime owner", function(world) world.runtime[URL.key] = false end },
+	{ "a foreign runtime owner", function(world) world.runtime[URL.key] = { owner = {} } end },
+	{ "a runtime holding another value", function(world) world.runtime[URL.key] = { value = true } end },
+	{ "an engine with another master", function(world) world.core.enabled = false end },
+	{ "an engine with another backend", function(world) world.core.backend = "mlx" end },
+	{ "a file that changed under the view", function(world) world.view_content = "bytes-2" end },
+	{ "a saved filter that differs", function(world) world.canonical[URL.key] = true end },
+	{ "a saved master that differs", function(world) world.canonical.llm_enabled = false end },
+	{ "a saved backend that differs", function(world) world.canonical.llm_backend = "mlx" end },
+}
+
+local RETIRED = {
+	{ "the file was rewritten", function(world) world.content = "bytes-2" end },
+	{ "the engine was replaced", function(world) world.core.generation = 6 end },
+	{ "the value already flipped", function(world) world.set(URL.key, true) end },
+	{ "the filter became unavailable", function(world) world.idle = false end },
+}
+
 helpers.describe("trigger panel field filters", function()
 	for _, filter in ipairs({ URL, SECURE }) do
 		helpers.it("publishes " .. filter.key .. " under a guard on the rendered source", function()
@@ -63,21 +86,9 @@ helpers.describe("trigger panel field filters", function()
 		end)
 	end
 
-	local BROKEN = {
-		{ "a menu that does not say it is enabled", function(_, ctx) ctx.is_disabled = "unknown" end },
-		{ "a blocked engine", function(world) world.core.blocked = true end },
-		{ "an engine that does not say it is free", function(world) world.core.blocked = "unknown" end },
-		{ "a pending settings recovery", function(world) world.idle = false end },
-		{ "an absent runtime owner", function(world) world.runtime[URL.key] = false end },
-		{ "a foreign runtime owner", function(world) world.runtime[URL.key] = { owner = {} } end },
-		{ "a runtime holding another value", function(world) world.runtime[URL.key] = { value = true } end },
-		{ "an engine with another master", function(world) world.core.enabled = false end },
-		{ "an engine with another backend", function(world) world.core.backend = "mlx" end },
-		{ "a file that changed under the view", function(world) world.view_content = "bytes-2" end },
-		{ "a saved filter that differs", function(world) world.canonical[URL.key] = true end },
-		{ "a saved master that differs", function(world) world.canonical.llm_enabled = false end },
-		{ "a saved backend that differs", function(world) world.canonical.llm_backend = "mlx" end },
-	}
+end)
+
+helpers.describe("trigger panel unprovable filters", function()
 	for _, case in ipairs(BROKEN) do
 		helpers.it("greys the URL filter for " .. case[1], function()
 			Fixture.run(function(world)
@@ -133,6 +144,9 @@ helpers.describe("trigger panel field filters", function()
 		end)
 	end)
 
+end)
+
+helpers.describe("trigger panel retired filter clicks", function()
 	helpers.it("counts the runtime generation into the revision", function()
 		Fixture.run(function(world)
 			world.core.generation = 1
@@ -145,12 +159,6 @@ helpers.describe("trigger panel field filters", function()
 		end)
 	end)
 
-	local RETIRED = {
-		{ "the file was rewritten", function(world) world.content = "bytes-2" end },
-		{ "the engine was replaced", function(world) world.core.generation = 6 end },
-		{ "the value already flipped", function(world) world.set(URL.key, true) end },
-		{ "the filter became unavailable", function(world) world.idle = false end },
-	}
 	for _, case in ipairs(RETIRED) do
 		helpers.it("refuses a held URL click after " .. case[1], function()
 			Fixture.run(function(world)

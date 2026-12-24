@@ -71,7 +71,9 @@ helpers.describe("model browser selector actions", function()
 			helpers.assert_eq(successor.builds, 1)
 		end)
 	end)
+end)
 
+helpers.describe("model browser other page messages", function()
 	helpers.it("ignores unknown messages and keeps non-selector actions from the owner", function()
 		with_browser(function(browser, h)
 			local context, received = selector(browser, h, true)
@@ -110,14 +112,15 @@ helpers.describe("model browser selector actions", function()
 	end)
 end)
 
-helpers.describe("model browser direct selection", function()
-	local function open(browser, h, on_select)
-		assert(browser.open(h.context("a", { on_select = on_select })))
-	end
-	local function choose(h, name, session)
-		h.post({ action = "select_model", name = name, session = session or 1 })
-	end
+--- Opens a browser whose context selects through one callback.
+local function open(browser, h, on_select)
+	assert(browser.open(h.context("a", { on_select = on_select })))
+end
+local function choose(h, name, session)
+	h.post({ action = "select_model", name = name, session = session or 1 })
+end
 
+helpers.describe("model browser direct selection", function()
 	helpers.it("selects a named model, logs it and closes on an accepted choice", function()
 		with_browser(function(browser, h)
 			local chosen = {}
@@ -183,7 +186,9 @@ helpers.describe("model browser direct selection", function()
 			helpers.assert_eq(browser.is_open(), true)
 		end)
 	end)
+end)
 
+helpers.describe("model browser selection ownership", function()
 	for _, by_user in ipairs({ true, false }) do
 		helpers.it("frees the selection when its window closes, user=" .. tostring(by_user), function()
 			with_browser(function(browser, h)

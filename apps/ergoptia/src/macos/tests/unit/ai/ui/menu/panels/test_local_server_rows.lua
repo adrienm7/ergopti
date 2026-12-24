@@ -84,7 +84,9 @@ helpers.describe("Local server panel rows", function()
 			helpers.assert_eq(#w.deferred, 2, "the next stale build queues again")
 		end)
 	end)
+end)
 
+helpers.describe("Local server panel rows (2)", function()
 	helpers.it("queues nothing when fresh, paused, off, or unreadable", function()
 		for _, case in ipairs({ "fresh", "paused", "off", "unreadable" }) do
 			lib.run(function(w)
@@ -187,11 +189,21 @@ helpers.describe("Local server panel rescan", function()
 	end)
 end)
 
-helpers.describe("Local server panel model choice", function()
-	local function choose(w, on_selected)
-		return w.panel.select_model(w.ctx, "lm", "m1", on_selected)
-	end
+local function choose(w, on_selected)
+	return w.panel.select_model(w.ctx, "lm", "m1", on_selected)
+end
 
+local function finish(w, committed)
+	local selected
+	choose(w, function(v) selected = v end)
+	local entry = { id = "e1", provider = "lm", model = "m1" }
+	w.entries.lm, w.active = entry, entry
+	if w.before_done then w.before_done(entry) end
+	w.applies[1].done(committed)
+	return selected
+end
+
+helpers.describe("Local server panel model choice", function()
 	helpers.it("stores the model under the pause-free configuration context", function()
 		lib.run(function(w)
 			helpers.assert_eq(choose(w), true)
@@ -210,16 +222,6 @@ helpers.describe("Local server panel model choice", function()
 			helpers.assert_true(logged(w, "info"):find("'lm' model 'm1' chosen", 1, true) ~= nil)
 		end)
 	end)
-
-	local function finish(w, committed)
-		local selected
-		choose(w, function(v) selected = v end)
-		local entry = { id = "e1", provider = "lm", model = "m1" }
-		w.entries.lm, w.active = entry, entry
-		if w.before_done then w.before_done(entry) end
-		w.applies[1].done(committed)
-		return selected
-	end
 
 	helpers.it("switches to the API backend once stored and reports the selection", function()
 		lib.run(function(w)
@@ -275,7 +277,9 @@ helpers.describe("Local server panel model choice", function()
 			helpers.assert_eq(#w.applies, 0)
 		end)
 	end)
+end)
 
+helpers.describe("Local server panel model choice (2)", function()
 	helpers.it("admits a model outside the list without a receipt, not through a menu row", function()
 		lib.run(function(w)
 			helpers.assert_eq(w.panel.select_model(w.ctx, "lm", "typed"), true)
@@ -296,13 +300,13 @@ helpers.describe("Local server panel model choice", function()
 	end)
 end)
 
-helpers.describe("Local server panel row views", function()
-	local function act(w, mutate)
-		local action = w.item("m1").action
-		mutate(w)
-		return action()
-	end
+local function act(w, mutate)
+	local action = w.item("m1").action
+	mutate(w)
+	return action()
+end
 
+helpers.describe("Local server panel row views", function()
 	helpers.it("stores through a row whose view is unchanged", function()
 		lib.run(function(w)
 			helpers.assert_eq(act(w, function() end), true)

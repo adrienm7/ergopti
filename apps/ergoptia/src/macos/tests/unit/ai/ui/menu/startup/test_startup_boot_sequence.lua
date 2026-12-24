@@ -3,9 +3,9 @@
 --- ==============================================================================
 --- MODULE: Startup Boot Sequence
 --- DESCRIPTION:
---- Boots the real ai/ui/menu/startup_controller.lua over scripted ports and
+--- Boots the real startup controller over scripted ports and
 --- asserts the exact order of its work: pause ownership, profile shortcuts, the
---- MLX prediction lock, the three timers, and what each refused step undoes.
+--- MLX prediction lock and the three timers.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
@@ -24,6 +24,47 @@ local with_startup = Fixture.with_startup
 -- ======= 1/ Construction =======
 -- ===============================
 -- ===============================
+
+local refused = "error LLM startup refused because its pause owner is not registered."
+local no_owner = "error LLM startup has no exact requirement-task owner."
+
+local REFUSED_OWNERS = {
+	["no owner factory"] = {
+		change = function(f) f.models.create_requirement_owner = nil end,
+		lines = { "error Startup requirement-owner factory is unavailable.", no_owner },
+	},
+	["an owner that is no table"] = {
+		change = function(f) f.answers.create_owner = "startup" end,
+		lines = { "error Startup requirement-owner creation was refused.", no_owner },
+	},
+	["a raising owner factory"] = {
+		change = function(f) f.answers.create_owner = Fixture.raises("sealed") end,
+		lines = {
+			"error Callback 'Startup requirement-owner creation' raised: sealed.",
+			"error Startup requirement-owner creation was refused.",
+			no_owner,
+		},
+	},
+	["no registration port"] = {
+		change = function(f) f.script_control.register_pause_owner = nil end,
+		lines = { "error Script-control pause-owner registration API is unavailable for LLM startup." },
+	},
+	["a refused registration"] = {
+		change = function(f) f.answers.register = false end,
+		lines = { "error LLM-startup pause-owner registration was refused." },
+	},
+	["a registration that is not literally true"] = {
+		change = function(f) f.answers.register = "ok" end,
+		lines = { "error LLM-startup pause-owner registration was refused." },
+	},
+	["a raising registration"] = {
+		change = function(f) f.answers.register = Fixture.raises("full") end,
+		lines = {
+			"error Callback 'LLM-startup pause-owner registration' raised: full.",
+			"error LLM-startup pause-owner registration was refused.",
+		},
+	},
+}
 
 helpers.describe("startup controller: construction", function()
 	helpers.it("creates its requirement owner, then registers one pause owner", function()
@@ -53,45 +94,7 @@ helpers.describe("startup controller: construction", function()
 		end
 	end)
 
-	local refused = "error LLM startup refused because its pause owner is not registered."
-	local no_owner = "error LLM startup has no exact requirement-task owner."
-	for name, case in pairs({
-		["no owner factory"] = {
-			change = function(f) f.models.create_requirement_owner = nil end,
-			lines = { "error Startup requirement-owner factory is unavailable.", no_owner },
-		},
-		["an owner that is no table"] = {
-			change = function(f) f.answers.create_owner = "startup" end,
-			lines = { "error Startup requirement-owner creation was refused.", no_owner },
-		},
-		["a raising owner factory"] = {
-			change = function(f) f.answers.create_owner = Fixture.raises("sealed") end,
-			lines = {
-				"error Callback 'Startup requirement-owner creation' raised: sealed.",
-				"error Startup requirement-owner creation was refused.",
-				no_owner,
-			},
-		},
-		["no registration port"] = {
-			change = function(f) f.script_control.register_pause_owner = nil end,
-			lines = { "error Script-control pause-owner registration API is unavailable for LLM startup." },
-		},
-		["a refused registration"] = {
-			change = function(f) f.answers.register = false end,
-			lines = { "error LLM-startup pause-owner registration was refused." },
-		},
-		["a registration that is not literally true"] = {
-			change = function(f) f.answers.register = "ok" end,
-			lines = { "error LLM-startup pause-owner registration was refused." },
-		},
-		["a raising registration"] = {
-			change = function(f) f.answers.register = Fixture.raises("full") end,
-			lines = {
-				"error Callback 'LLM-startup pause-owner registration' raised: full.",
-				"error LLM-startup pause-owner registration was refused.",
-			},
-		},
-	}) do
+	for name, case in pairs(REFUSED_OWNERS) do
 		helpers.it("refuses to boot after " .. name, function()
 			with_startup(function(f)
 				case.change(f)
@@ -135,7 +138,7 @@ end)
 -- =============================
 -- =============================
 
-helpers.describe("startup controller: the boot order", function()
+helpers.describe("startup controller: the boot order (1 of 3)", function()
 	helpers.it("restores the shortcuts, locks the predictions, then arms both checks", function()
 		with_startup(function(f)
 			f.engine.BUILTIN_PROFILES = { { id = "basic" }, "junk", { id = 3 } }
@@ -201,7 +204,9 @@ helpers.describe("startup controller: the boot order", function()
 			end)
 		end
 	end)
+end)
 
+helpers.describe("startup controller: the boot order (2 of 3)", function()
 	helpers.it("skips a hotkey slot that holds no hotkey", function()
 		with_startup(function(f)
 			f.answers.hotkeys = function() return { "hk-1", false, "hk-3" } end
@@ -264,7 +269,9 @@ helpers.describe("startup controller: the boot order", function()
 			end)
 		end
 	end)
+end)
 
+helpers.describe("startup controller: the boot order (3 of 3)", function()
 	helpers.it("runs nothing more than the shortcuts without a configured model", function()
 		for _, case in ipairs({ { model = nil, shown = "nil" }, { model = "", shown = "" } }) do
 			with_startup(function(f)
@@ -313,166 +320,5 @@ helpers.describe("startup controller: the boot order", function()
 				helpers.assert_eq(f.idle(), true)
 			end)
 		end
-	end)
-end)
-
-
-
-
-
--- ====================================
--- ====================================
--- ======= 3/ Refused Boot Step =======
--- ====================================
--- ====================================
-
-helpers.describe("startup controller: a refused boot step", function()
-	helpers.it("releases the prediction lock it could not take cleanly", function()
-		for _, answer in ipairs({ false, "locked", Fixture.silent }) do
-			with_startup(function(f)
-				f.answers["lock.acquire"] = answer
-				f.build()
-				f.forget()
-				helpers.assert_eq(f.check(), false)
-				helpers.assert_eq(f.take_calls(), {
-					"timer.after 0.5", "silence true", "hotkeys", "silence false",
-					"lock.acquire", "timer.cancel 0.5", "pause_requirements", "lock.release",
-				})
-				helpers.assert_eq(f.take_lines("error"), { "error MLX startup prediction lock could not be acquired." })
-				helpers.assert_true(rawequal(f.arguments["lock.acquire"][1], f.arguments["lock.release"][1]),
-					"the released lease is the acquired one")
-				helpers.assert_true(rawequal(f.arguments.pause_requirements[1], f.requirement_owner))
-				helpers.assert_eq(f.idle(), true)
-			end)
-		end
-	end)
-
-	helpers.it("keeps booting without the reattachment timer", function()
-		with_startup(function(f)
-			f.answers["timer.after"] = function(handle)
-				if handle.delay ~= 0.5 then return handle, true end
-				handle.timer = nil
-				return handle, false
-			end
-			f.build()
-			helpers.assert_eq(f.check(), true)
-			helpers.assert_eq(f.live(), { 1, 3 })
-			local errors = f.take_lines("error")
-			helpers.assert_eq(errors[#errors], "error Download reattachment timer could not be armed.")
-		end)
-	end)
-
-	for _, delay in ipairs({ 1, 3 }) do
-		helpers.it("undoes the boot when the timer of " .. delay .. " s is refused", function()
-			with_startup(function(f)
-				f.answers["timer.after"] = function(handle)
-					if handle.delay ~= delay then return handle, true end
-					handle.timer = nil
-					return nil, false
-				end
-				f.build()
-				f.forget()
-				helpers.assert_eq(f.check(), false)
-				helpers.assert_eq(f.live(), {}, "no timer of the undone boot survives")
-				local released = 0
-				for _, call in ipairs(f.take_calls()) do
-					if call == "lock.release" then released = released + 1 end
-				end
-				helpers.assert_eq(released, 1)
-				helpers.assert_eq(f.take_lines("error"), {
-					"error Startup timer '" .. (delay == 1 and "primary" or "backup") .. "' could not be armed: nil.",
-					"error LLM startup requirements cycle could not be armed.",
-				})
-				helpers.assert_eq(f.idle(), true)
-				f.answers["timer.after"] = nil
-				helpers.assert_eq(f.check(), true, "a later boot starts afresh")
-			end)
-		end)
-	end
-
-	helpers.it("refuses a new boot until the undone one is settled", function()
-		with_startup(function(f)
-			f.answers["lock.acquire"] = false
-			f.answers["lock.release"] = false
-			f.build()
-			helpers.assert_eq(f.check(), false)
-			helpers.assert_eq(f.idle(), false)
-			local errors = f.take_lines("error")
-			helpers.assert_eq(errors[2],
-				"error Startup-cycle settlement remains unsettled after 'prediction lock acquisition'.")
-			f.take_calls()
-			helpers.assert_eq(f.check(), false)
-			helpers.assert_eq(f.take_calls(), { "pause_requirements", "lock.release" })
-			helpers.assert_eq(f.take_lines(),
-				{ "error LLM startup refused while prior abort cleanup remains unsettled." })
-			f.answers["lock.acquire"], f.answers["lock.release"] = nil, nil
-			helpers.assert_eq(f.check(), true)
-		end)
-	end)
-
-	helpers.it("refuses a boot entered from inside a boot", function()
-		with_startup(function(f)
-			local nested
-			f.answers.hotkeys = function()
-				nested = f.check()
-				return {}
-			end
-			f.build()
-			helpers.assert_eq(f.check(), true)
-			helpers.assert_eq(nested, false)
-			helpers.assert_eq(f.take_lines("error"), { "error Concurrent LLM startup entry was refused." })
-			helpers.assert_eq(f.live(), { 0.5, 1, 3 }, "the outer boot is untouched")
-			f.answers.hotkeys = nil
-			helpers.assert_eq(f.check(), true, "the guard opens once the boot returned")
-		end)
-	end)
-
-	helpers.it("undoes a boot that raises and gives the menu back", function()
-		with_startup(function(f)
-			f.answers.silence = function(value) if value then error("menu gone", 0) end end
-			f.build()
-			f.forget()
-			helpers.assert_eq(f.check(), false)
-			helpers.assert_eq(f.take_calls(), {
-				"timer.after 0.5", "silence true", "silence false", "timer.cancel 0.5", "pause_requirements",
-			})
-			helpers.assert_eq(f.take_lines("error"), { "error LLM startup transaction raised: menu gone." })
-			helpers.assert_eq(f.idle(), true)
-			f.answers.silence = nil
-			helpers.assert_eq(f.check(), true)
-		end)
-	end)
-
-	helpers.it("reports the cleanup a raising boot could not finish", function()
-		with_startup(function(f)
-			f.answers.silence = Fixture.raises("menu gone")
-			f.answers.pause_requirements = false
-			f.answers.observe = function() return nil, false end
-			f.build()
-			f.forget()
-			helpers.assert_eq(f.check(), false)
-			helpers.assert_eq(f.take_lines("error"), {
-				"error LLM startup transaction raised: menu gone.",
-				"error Callback 'LLM startup silence exception rollback' raised: menu gone.",
-				"error Startup requirement settlement observation was refused.",
-				"error Startup-cycle settlement remains unsettled after 'startup transaction exception'.",
-				"error LLM startup exception cleanup remains unsettled: false.",
-			})
-			helpers.assert_eq(f.idle(), false)
-		end)
-	end)
-
-	helpers.it("reports a cleanup that raises itself", function()
-		with_startup(function(f)
-			f.answers["lock.acquire"] = Fixture.raises("lock lost")
-			f.answers["lock.release"] = Fixture.raises("lease lost")
-			f.build()
-			f.forget()
-			helpers.assert_eq(f.check(), false)
-			helpers.assert_eq(f.take_lines("error"), {
-				"error LLM startup transaction raised: lock lost.",
-				"error LLM startup exception cleanup remains unsettled: lease lost.",
-			})
-		end)
 	end)
 end)

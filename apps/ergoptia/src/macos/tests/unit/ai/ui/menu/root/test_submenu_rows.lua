@@ -108,7 +108,9 @@ helpers.describe("AI submenu", function()
 			helpers.assert_eq(asked[8], { "llm_model", false, false })
 		end)
 	end)
+end)
 
+helpers.describe("AI submenu guards and panels", function()
 	helpers.it("greys the submenus that write config.toml with the file's cause", function()
 		with_root({ state = { llm_enabled = true }, answers = { ["migrate.read_only_reason"] = "refused",
 			["migrate.read_only_status"] = "newer" } }, function(world)
@@ -241,7 +243,9 @@ helpers.describe("AI generation submenu", function()
 			helpers.assert_eq(world.last("settings.apply_setting_transaction")[1].value, true)
 		end)
 	end)
+end)
 
+helpers.describe("AI generation submenu: limits and greying", function()
 	helpers.it("shows unusable word limits as one word and unlimited", function()
 		with_root({ state = { llm_enabled = true, llm_min_words = 0, llm_max_words = 0 } }, function(world)
 			local rows = submenu(world, GENERATION)
@@ -361,13 +365,13 @@ end)
 
 
 
--- ===================================
--- ===================================
--- ======= 4/ Ergopti's Ollama =======
--- ===================================
--- ===================================
+-- =================================
+-- =================================
+-- ======= 4/ Managed Ollama =======
+-- =================================
+-- =================================
 
-helpers.describe("Ergopti's Ollama submenu", function()
+helpers.describe("AI managed Ollama submenu", function()
 	helpers.it("offers the install only without a runtime, the rest only with one", function()
 		with_root({ state = { llm_enabled = true } }, function(world)
 			local rows = submenu(world, OLLAMA)
@@ -430,7 +434,9 @@ helpers.describe("Ergopti's Ollama submenu", function()
 			end)
 		end
 	end)
+end)
 
+helpers.describe("AI managed Ollama uninstall", function()
 	helpers.it("uninstalls through the shared sequence with this menu's dialogs", function()
 		with_root({ state = { llm_enabled = true } }, function(world)
 			local uninstall = submenu(world, OLLAMA)[6].fn

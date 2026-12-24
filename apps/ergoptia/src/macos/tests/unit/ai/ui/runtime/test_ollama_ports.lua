@@ -136,12 +136,15 @@ helpers.describe("managed Ollama uninstall ports", function()
 			helpers.assert_eq(w.done, { true })
 		end)
 	end)
+end)
 
+helpers.describe("managed Ollama removal port", function()
 	helpers.it("removes exactly the managed folder with one rm child", function()
 		with_runtime(function(w)
 			w.runtime.ports(w.deps).remove_files(false, w.answer)
 			helpers.assert_eq(w.spawns, { { "/bin/rm", { "-R", "--", "/managed/ollama" } } })
 			helpers.assert_eq(w.done, { true })
+			helpers.assert_eq(#w.logs, 0)
 			w.code = 1
 			w.runtime.ports(w.deps).remove_files(false, w.answer)
 			helpers.assert_eq(w.done, { true, false })
@@ -242,6 +245,21 @@ helpers.describe("managed Ollama uninstall production owners", function()
 			w.runtime.uninstall(w.ui, nil, function(r) w.results[#w.results + 1] = r end)
 			helpers.assert_eq(deleted, { "a", "b" })
 			helpers.assert_eq(w.spawns, { { "/bin/rm", { "-R", "--", "/managed/ollama" } } })
+			helpers.assert_eq(w.results[1].ok, true)
+		end)
+	end)
+
+	helpers.it("waits for the answer of an accepted deletion", function()
+		with_runtime(function(w)
+			local settle
+			local models = {
+				ollama_installed_model_names = function() return { "a" } end,
+				delete_ollama_model = function(_, done) settle = done; return true end,
+			}
+			production(w, { active_models_manager = function() return models end })
+			w.runtime.uninstall(w.ui, nil, function(r) w.results[#w.results + 1] = r end)
+			helpers.assert_eq(#w.results, 0)
+			settle(true)
 			helpers.assert_eq(w.results[1].ok, true)
 		end)
 	end)

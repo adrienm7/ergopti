@@ -45,6 +45,32 @@ local function greyed(rows)
 	}
 end
 
+-- Each case: the broken fact, then which of info bar / tokens / indentation grey.
+local BROKEN = {
+	{ "a blocked engine", function(w) w.core.blocked = true end, { true, true, true } },
+	{ "a disabled menu", function(_, ctx) ctx.is_disabled = true end, { true, true, true } },
+	{ "no pause owner", function(_, ctx) ctx.is_paused = nil end, { true, true, true } },
+	{ "no progressive owner", function(w) w.runtime.llm_streaming_multi = false end, { false, true, true } },
+	{ "a runtime progressive drift", function(w) w.runtime.llm_streaming_multi = { value = false } end, { false, true, true } },
+	{ "no info bar owner", function(w) w.runtime.llm_show_info_bar = false end, { true, false, false } },
+	{ "a runtime info bar drift", function(w) w.runtime.llm_show_info_bar = { value = false } end, { true, false, false } },
+	{ "a rewritten file", function(w) w.view_content = "bytes-2" end, { true, true, true } },
+	{ "a saved master drift", function(w) w.canonical.llm_enabled = false end, { true, true, true } },
+	{ "a saved streaming drift", function(w) w.canonical.llm_streaming = false end, { false, true, true } },
+	{ "a saved progressive drift", function(w) w.canonical.llm_streaming_multi = false end, { false, true, true } },
+	{ "a saved info bar drift", function(w) w.canonical.llm_show_info_bar = false end, { true, false, false } },
+	{ "a saved backend drift", function(w) w.canonical.llm_backend = "mlx" end, { true, true, true } },
+	{ "an engine master drift", function(w) w.core.enabled = false end, { true, true, true } },
+	{ "an engine backend drift", function(w) w.core.backend = "mlx"; w.canonical.llm_backend = "mlx" end, { true, true, true } },
+	{ "an engine streaming drift", function(w) w.core.streaming = false; w.canonical.llm_streaming = false end, { false, true, true } },
+	{ "no indentation owner", function(w) w.runtime.llm_pred_indent = false end, { false, false, true } },
+	{ "a runtime indentation drift", function(w) w.runtime.llm_pred_indent = { value = 3 } end, { false, false, true } },
+	{ "no count owner", function(w) w.runtime.llm_num_predictions = false end, { false, false, true } },
+	{ "a runtime count drift", function(w) w.runtime.llm_num_predictions = { value = 4 } end, { false, false, true } },
+	{ "a saved indentation drift", function(w) w.canonical.llm_pred_indent = 3 end, { false, false, true } },
+	{ "a saved count drift", function(w) w.canonical.llm_num_predictions = 4 end, { false, false, true } },
+}
+
 helpers.describe("streaming panel display rows", function()
 	helpers.it("draws the live values in declaration order", function()
 		Fixture.run(function(world)
@@ -103,31 +129,9 @@ helpers.describe("streaming panel display rows", function()
 		end)
 	end)
 
-	-- Each case: the broken fact, then which of info bar / tokens / indentation grey.
-	local BROKEN = {
-		{ "a blocked engine", function(w) w.core.blocked = true end, { true, true, true } },
-		{ "a disabled menu", function(_, ctx) ctx.is_disabled = true end, { true, true, true } },
-		{ "no pause owner", function(_, ctx) ctx.is_paused = nil end, { true, true, true } },
-		{ "no progressive owner", function(w) w.runtime.llm_streaming_multi = false end, { false, true, true } },
-		{ "a runtime progressive drift", function(w) w.runtime.llm_streaming_multi = { value = false } end, { false, true, true } },
-		{ "no info bar owner", function(w) w.runtime.llm_show_info_bar = false end, { true, false, false } },
-		{ "a runtime info bar drift", function(w) w.runtime.llm_show_info_bar = { value = false } end, { true, false, false } },
-		{ "a rewritten file", function(w) w.view_content = "bytes-2" end, { true, true, true } },
-		{ "a saved master drift", function(w) w.canonical.llm_enabled = false end, { true, true, true } },
-		{ "a saved streaming drift", function(w) w.canonical.llm_streaming = false end, { false, true, true } },
-		{ "a saved progressive drift", function(w) w.canonical.llm_streaming_multi = false end, { false, true, true } },
-		{ "a saved info bar drift", function(w) w.canonical.llm_show_info_bar = false end, { true, false, false } },
-		{ "a saved backend drift", function(w) w.canonical.llm_backend = "mlx" end, { true, true, true } },
-		{ "an engine master drift", function(w) w.core.enabled = false end, { true, true, true } },
-		{ "an engine backend drift", function(w) w.core.backend = "mlx"; w.canonical.llm_backend = "mlx" end, { true, true, true } },
-		{ "an engine streaming drift", function(w) w.core.streaming = false; w.canonical.llm_streaming = false end, { false, true, true } },
-		{ "no indentation owner", function(w) w.runtime.llm_pred_indent = false end, { false, false, true } },
-		{ "a runtime indentation drift", function(w) w.runtime.llm_pred_indent = { value = 3 } end, { false, false, true } },
-		{ "no count owner", function(w) w.runtime.llm_num_predictions = false end, { false, false, true } },
-		{ "a runtime count drift", function(w) w.runtime.llm_num_predictions = { value = 4 } end, { false, false, true } },
-		{ "a saved indentation drift", function(w) w.canonical.llm_pred_indent = 3 end, { false, false, true } },
-		{ "a saved count drift", function(w) w.canonical.llm_num_predictions = 4 end, { false, false, true } },
-	}
+end)
+
+helpers.describe("streaming panel readiness", function()
 	for _, case in ipairs(BROKEN) do
 		helpers.it("greys exactly the rows that depend on " .. case[1], function()
 			Fixture.run(function(world)
@@ -185,6 +189,13 @@ helpers.describe("streaming panel display rows", function()
 	end)
 end)
 
+local CLICKS = {
+	{ "info bar", function(rows) return row_of(rows, INFO).fn() end, "llm_show_info_bar" },
+	{ "token streaming", function(rows) return row_of(rows, TOKENS).fn() end, "llm_streaming_multi" },
+	{ "grouped display", function(rows) return row_of(rows, ALL).fn() end, "llm_streaming_multi" },
+	{ "indentation", function(rows) return offset(rows, 4).fn() end, "llm_streaming_multi" },
+}
+
 helpers.describe("streaming panel clicks", function()
 	helpers.it("publishes each admitted click under a guard on the live source", function()
 		Fixture.run(function(world)
@@ -205,12 +216,9 @@ helpers.describe("streaming panel clicks", function()
 		end)
 	end)
 
-	local CLICKS = {
-		{ "info bar", function(rows) return row_of(rows, INFO).fn() end, "llm_show_info_bar" },
-		{ "token streaming", function(rows) return row_of(rows, TOKENS).fn() end, "llm_streaming_multi" },
-		{ "grouped display", function(rows) return row_of(rows, ALL).fn() end, "llm_streaming_multi" },
-		{ "indentation", function(rows) return offset(rows, 4).fn() end, "llm_streaming_multi" },
-	}
+end)
+
+helpers.describe("streaming panel retired clicks", function()
 	for _, click in ipairs(CLICKS) do
 		local retirements = {
 			{ "a rewritten file", function(w) w.content = "bytes-2" end },
@@ -225,7 +233,7 @@ helpers.describe("streaming panel clicks", function()
 				Fixture.run(function(world)
 					local rows = build(world)
 					case[2](world)
-					helpers.assert_eq(click[2](rows) == "committed", false)
+					helpers.assert_eq(click[2](rows), false)
 					helpers.assert_eq(world.transactions, {})
 				end)
 			end)

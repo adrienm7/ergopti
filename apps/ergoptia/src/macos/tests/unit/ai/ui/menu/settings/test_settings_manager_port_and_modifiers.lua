@@ -89,7 +89,9 @@ helpers.describe("MLX port prompt", function()
 			end)
 		end
 	end)
+end)
 
+helpers.describe("MLX port prompt, part 2", function()
 	helpers.it("reports a refused port write or redraw and never writes twice", function()
 		port({ raw = "9001", set_result = function() return false end }, function(env, ports)
 			local commit
@@ -254,7 +256,9 @@ helpers.describe("modifier pickers", function()
 			helpers.assert_eq(env.labels[1], "Modifier menu pause-state read")
 		end)
 	end)
+end)
 
+helpers.describe("modifier pickers, part 2", function()
 	helpers.it("publishes nothing without the declared frame, and drops false checks", function()
 		H.run({ manifest_menu = { template_rows = function() return nil end } }, function(env)
 			local rows = env.manager.build_nav_modifier_menu()
@@ -276,8 +280,11 @@ end)
 helpers.describe("modifier array edges and reset settlement", function()
 	helpers.it("refuses a non-integer or non-positive index even when the count matches the length", function()
 		for _, extra in ipairs({ 1.5, 0, -1 }) do
-			local stored = { "cmd", nil, "shift" }
+			-- The hole is cut after the odd key lands, so the border stays at 3.
+			local stored = { "cmd", "ctrl", "shift" }
 			stored[extra] = "alt"
+			stored[2] = nil
+			helpers.assert_eq(#stored, 3)
 			picker("build_nav_modifier_menu", { storage = { llm_nav_modifiers = stored } }, function(env, rows)
 				helpers.assert_eq(checked_indexes(rows), "5=true", tostring(extra))
 				helpers.assert_eq(#env.logs, 1)
