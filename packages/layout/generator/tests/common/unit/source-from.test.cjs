@@ -407,3 +407,15 @@ test('the mappings of Windows alone replace those of every system, key by key', 
 		]
 	);
 });
+
+test('every Windows flag of the source reaches the model, altgr once', () => {
+	const flags = (windows, required = []) =>
+		convert({
+			windows,
+			layers: [layer('base', []), layer('other', required)].slice(0, required.length + 1)
+		}).model.flags;
+	assert.deepEqual(flags({ flags: ['shiftlock', 'lrm_rlm'] }), ['shiftlock', 'lrm_rlm']);
+	assert.deepEqual(flags({ flags: ['altgr', 'shiftlock'] }, ['alt_right']), ['altgr', 'shiftlock']);
+	assert.deepEqual(flags({ flags: ['shiftlock'] }, ['alt_right']), ['shiftlock', 'altgr']);
+	assert.deepEqual(flags(undefined), []);
+});
