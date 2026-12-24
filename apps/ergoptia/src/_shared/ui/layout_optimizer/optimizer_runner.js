@@ -118,10 +118,8 @@ var LAYOUT_OPTIMIZER_RUNNER = (function () {
 				const result = search.result(request.identity);
 				result.searchScore = result.score;
 				result.engineScore = full(result.layout);
-				result.score =
-					request.changeWeight > 0
-						? result.engineScore - request.changeWeight * result.change.share
-						: result.engineScore;
+				// No weight given: what moves costs nothing.
+				result.score = result.engineScore - (request.changeWeight || 0) * result.change.share;
 				post({ type: 'done', result });
 			} catch (error) {
 				post({
@@ -268,8 +266,8 @@ var LAYOUT_OPTIMIZER_RUNNER = (function () {
 			const percent = LAYOUT_ANALYSIS.markPercent(gap, top.mark);
 			return Object.assign({}, entry, { gap, percent });
 		});
+		const best = rows.find((row) => row.id === top.id);
 		const alike = rows
-			.slice()
 			.sort(
 				(a, b) =>
 					b.similarity.weighted.sameKey - a.similarity.weighted.sameKey ||
@@ -277,7 +275,6 @@ var LAYOUT_OPTIMIZER_RUNNER = (function () {
 					b.score - a.score
 			)
 			.slice(0, closest);
-		const best = rows.find((row) => row.id === top.id);
 		const verdict =
 			best.percent < 0
 				? 'existing_better'
