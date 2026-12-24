@@ -1,4 +1,4 @@
---- _shared/tests/lua/hotstrings/matcher_key_cost_contract.lua
+--- _shared/tests/lua/hotstrings/matcher/key_cost_contract.lua
 
 --- ==============================================================================
 --- MODULE: Hotstring Matcher Key Cost Contract
