@@ -104,6 +104,13 @@ local function with_world(run)
 			end,
 		}
 		stub_native(world)
+		-- The real bridge, keeping the collaborators the window hands it.
+		local bridge = require("layouts.engine.manager_bridge")
+		local handle_studio = bridge.handle_studio
+		bridge.handle_studio = function(deps, ...)
+			world.seen.deps = deps
+			return handle_studio(deps, ...)
+		end
 		world.send = function(body) world.channels[#world.channels].callback({ body = body }) end
 		world.scripts = function(index) return world.views[index or #world.views].scripts end
 		run(require("layouts.ui.ergotype"), world)
@@ -292,6 +299,29 @@ helpers.describe("typing trainer window (macOS): corpus answers and refused push
 			local before = world.errors
 			world.seen.corpus_done(true, "window.X=1")
 			helpers.assert_true(world.errors - before >= 2, "the refused script and the refused answer")
+		end)
+	end)
+
+	helpers.it("answers the corpus bridge whether each push reached the page", function()
+		with_world(function(window, world)
+			window.open()
+			world.send({ action = "studio_corpus", request = 1, id = "fr" })
+			local deps = world.seen.deps
+			helpers.assert_eq(deps.push("f", { a = 1 }), true)
+			helpers.assert_eq(world.scripts()[1], 'if(window.f)window.f({"a":1})')
+			helpers.assert_eq(deps.run_script("window.X=1"), true)
+			helpers.assert_eq(deps.push("f", { a = print }), false, "an unencodable payload")
+			helpers.assert_eq(world.errors, 1)
+			world.seen.refuse_script = true
+			helpers.assert_eq(deps.push("f", {}), false)
+			helpers.assert_eq(deps.run_script("y"), false)
+			helpers.assert_eq(world.errors, 3)
+			world.seen.refuse_script = false
+			window.close()
+			helpers.assert_eq(deps.push("f", {}), false, "a closed window")
+			helpers.assert_eq(deps.run_script("z"), false)
+			helpers.assert_eq(#world.scripts(1), 2)
+			helpers.assert_eq(world.errors, 3, "a closed window is no failure")
 		end)
 	end)
 
