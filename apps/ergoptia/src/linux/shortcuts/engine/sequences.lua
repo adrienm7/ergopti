@@ -63,8 +63,8 @@ local ID_OF_MODIFIER_CODE = {
 
 -- The combo_emitter name of each native modifier, for the replay.
 local COMBO_MODIFIER = { ctrl = "ctrl", alt = "alt", super = "super", shift = "shift" }
--- The combo_emitter name of the named keys a step can carry.
-local COMBO_KEY = { space = "space", enter = "Return", period = "period", comma = "comma" }
+-- The combo_emitter name of a step's key where it is not the step's own name.
+local COMBO_KEY = { enter = "Return" }
 
 local KEY_DOWN, KEY_UP = 1, 0
 
