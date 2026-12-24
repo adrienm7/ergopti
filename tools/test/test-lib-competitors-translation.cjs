@@ -130,6 +130,9 @@ for (const [version, words, expected] of [
 	['no version is published', 'no version is published', 'MOTS'],
 	['Planted beta', 'Planted beta', 'MOTS'],
 	['Planted tag', 'Planted tag', 'MOTS'],
+	['Planted 2.1 (tag) more', 'Planted 2.1 (tag) more', 'MOTS 2,1'],
+	['Planted 2b (git tag)', 'git tag', 'Planted 2b (MOTS)'],
+	['Planted null 2', null, 'Planted null 2'],
 	['Planted versions', null, 'Planted versions'],
 	['Nothing 3', null, 'Nothing 3'],
 	['Alphabeta 3', null, 'Alphabeta 3']
@@ -138,7 +141,7 @@ for (const [version, words, expected] of [
 		file('apps/beta', entry('one', { product: product({ version, price: undefined }) }))
 	];
 	assert.deepEqual(problems(files), words ? missing('apps/beta', words) : [], version);
-	const texts = words ? { [words]: 'MOTS' } : {};
+	const texts = words ? { [words]: /\d/.test(words) ? 'MOTS 2,1' : 'MOTS' } : {};
 	const all = translation.translate(files, new Map([['apps/beta', texts]]), 'fr');
 	assert.equal(all[version], expected, version);
 }
@@ -199,6 +202,13 @@ for (const [text, problem] of [
 assert.deepEqual(problems(one, { 'apps/beta': { free: 'gratuit', more: 'plus' } }), [
 	'apps/beta/competitors.fr.json: « more » translates nothing the site shows'
 ]);
+assert.deepEqual(
+	problems([file('apps/beta', entry('one', { product: product({ price: '12 euros' }) }))], {
+		'apps/beta': { '12 euros': '1 ou 2 euros' }
+	}),
+	['apps/beta/competitors.fr.json: « 12 euros » says « 1 2 » where the English says « 12 »'],
+	'two figures are not one'
+);
 const both = [
 	file('apps/beta', entry('one', { product: product() })),
 	file('apps/gamma', entry('two', { product: product() }))
