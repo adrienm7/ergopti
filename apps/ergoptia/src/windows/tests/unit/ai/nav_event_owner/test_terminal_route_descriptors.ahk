@@ -76,6 +76,7 @@ _LNQD_LimitCase() {
 Test("terminal route descriptor: each field stops at its native width", _LNQD_LimitCase)
 
 _LNQD_TypeCase() {
+	AssertTrue(_LNQF_Route().Has("kind") && _LNQF_Route().Has("recipe_id"), "the loop below reads a real route")
 	for Name in _LNQF_Route() {
 		_LNQD_AssertRefused(_LNQD_TYPED(), _LNQF_Without(_LNQF_Route(), Name), "without " . Name)
 		_LNQD_AssertRefused(_LNQD_TYPED(), _LNQF_Route(Name, "1"), Name . " as text")

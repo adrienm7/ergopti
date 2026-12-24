@@ -149,6 +149,8 @@ _LNQW_Observe(Target) {
 }
 
 _LNQW_MalformedRetainCase() {
+	Cells := _LNQW_Frame()["recipes"]
+	AssertTrue(Cells.Has(17) && Cells.Has(18), "the two cells spoiled below exist in a sound frame")
 	_LNQW_AssertRetain("A retained terminal recipe cell is malformed.", (F) => F["recipes"][17] := 5, "no cell")
 	_LNQW_AssertRetain("A retained terminal route is not a plain Map.", (F) => F["recipes"][17]["route"] := 5, "no route")
 	Binding := "A direct-digit admission lost its retained binding fields."
