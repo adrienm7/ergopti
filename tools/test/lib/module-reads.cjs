@@ -12,9 +12,9 @@
  * 1. An entry is recorded under the check's own source, and a program it starts
  *    is not part of it. On 2026-12-24 one line added to rerun-unstarted.cjs left
  *    a check of the planner incomplete, and only the push told so.
- * 2. Only a module the script did not load where the branch left dev counts. Some
- *    checks read a script as text and never load what it does: an entry made since
- *    then names such a module as unread, so that it is complete.
+ * 2. Only a module the script did not load where the branch left dev counts. It joins
+ *    the entry without a new observation, which strace makes slow: a check that reads
+ *    the script as text and never loads the module runs once too often, no more.
  * 3. Only the modules loaded at the start of a line count: one loaded inside a
  *    function may never be.
  * ==============================================================================
@@ -72,13 +72,12 @@ function createAddedModules() {
 
 /**
  * The modules an entry leaves out although a script it holds loads them.
- * @param {{scans: string[], unread?: string[]}} entry What a check reads, and the
- *   modules it was seen not to load, since it reads the script as text.
+ * @param {{scans: string[]}} entry What a check reads.
  * @param {{source: string}[]} sources Sources of its check, which pick a file they name.
  * @param {(file: string) => string[]} addedModules From createAddedModules.
  * @returns {string[]} Repo-relative paths.
  */
-function unrecordedModules({ scans, unread = [] }, sources, addedModules) {
+function unrecordedModules({ scans }, sources, addedModules) {
 	const held = new Coverage();
 	for (const scan of scans) held.add(scan);
 	const isNamed = (file) =>
@@ -90,10 +89,7 @@ function unrecordedModules({ scans, unread = [] }, sources, addedModules) {
 			.flatMap((scan) => addedModules(expand(scan)))
 	);
 	for (const file of added) for (const module of addedModules(file)) added.add(module);
-	return [...added].filter(
-		(file) =>
-			held.ownersOf(file) === null && !isNamed(file) && !unread.some((one) => expand(one) === file)
-	);
+	return [...added].filter((file) => held.ownersOf(file) === null && !isNamed(file));
 }
 
 module.exports = { createAddedModules, modulesOf, unrecordedModules };
