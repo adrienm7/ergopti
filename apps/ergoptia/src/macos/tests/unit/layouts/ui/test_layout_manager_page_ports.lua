@@ -47,6 +47,7 @@ helpers.describe("layout manager page ports: pushes", function()
 			helpers.assert_nil(manager.run_script, "the manager runs no corpus")
 			helpers.assert_eq(editor.run_script("window.X=1"), true)
 			helpers.assert_eq(world.views[2].scripts[1], "window.X=1")
+			helpers.assert_eq(#world.errors, 0)
 			world.refuse.script = true
 			helpers.assert_eq(editor.run_script("window.X=2"), false)
 			helpers.assert_eq(#world.errors, 1)
