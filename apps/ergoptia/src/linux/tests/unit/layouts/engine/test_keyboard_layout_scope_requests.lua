@@ -261,7 +261,9 @@ local function participant_release()
 			end)
 		end
 	end)
+end
 
+local function participant_retry()
 	helpers.it("retries a pending rollback of the rows before anything else", function()
 		Stage.run(function(Scope, stage)
 			local participant = applied(Scope, stage)
@@ -331,3 +333,4 @@ helpers.describe("keyboard layout scope: direct requests", direct_requests)
 helpers.describe("keyboard layout scope: participant apply", participant_apply)
 helpers.describe("keyboard layout scope: participant revert", participant_revert)
 helpers.describe("keyboard layout scope: participant release and retry", participant_release)
+helpers.describe("keyboard layout scope: participant retry", participant_retry)
