@@ -211,7 +211,7 @@ ReloadTakeOver("tests")
 #Include ../core/ui/engine/style.ahk
 #Include ../_generated/app_dirs.ahk
 #Include ../_generated/log_export_data.ahk
-#Include ../apps/engine/folders.ahk
+#Include ../core/fs/engine/app_folders.ahk
 #Include ../settings/engine/migration/legacy_folder_migration.ahk
 #Include ../core/logger/engine/logger.ahk
 ; The logs folder every logger test writes to: a private temp folder, never the
