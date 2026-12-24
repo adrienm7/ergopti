@@ -854,10 +854,15 @@
 			},
 			"ours": "{@layout} est notre disposition : son auteur a fait ce site. Les chiffres viennent de notre propre analyseur. Là où l’autre disposition est meilleure, la page le dit.",
 			"choose": "Choisir {name}",
+			"facts": {
+				"title": "En un coup d’œil",
+				"fact": "Critère",
+				"caption": "L’essentiel des deux dispositions ; la meilleure est en gras et en vert"
+			},
 			"uses": {
 				"french": "Écrire en français",
 				"english": "Écrire en anglais",
-				"both": "Les deux langues",
+				"license": "Licence et code source",
 				"code": "Écrire du code",
 				"learning": "L’apprentissage",
 				"shortcuts": "Les raccourcis",

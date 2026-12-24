@@ -36,6 +36,14 @@
 			</li>
 		{/each}
 	</ul>
+	<h3 class="part">{t('compare.pair.facts.title')}</h3>
+	<PairTable
+		caption={t('compare.pair.facts.caption')}
+		corner={t('compare.pair.facts.fact')}
+		columns={names}
+		rows={data.facts}
+		worded
+	/>
 	<p class="column small ours">{t('compare.pair.ours')}</p>
 </Section>
 

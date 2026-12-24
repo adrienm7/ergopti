@@ -17,9 +17,12 @@ import {
 	MAIN_TEXTS,
 	NEAR_TIE,
 	aheadOn,
+	averageMark,
+	checkAverages,
 	checkClaims,
 	checkHalves,
 	measured,
+	percentFewer,
 	winsIn,
 	withFigures
 } from '../compare/figures.js';
@@ -101,6 +104,9 @@ function printer(language) {
 	};
 }
 
+/** A licence's identifier as its publisher writes it. */
+const licenceOf = ({ facts }) => facts.licence.replace(CREATIVE_COMMONS, 'CC $1 $2');
+
 /** The keys of the letters of any layout with a file here: the registry's, or a usual one's. */
 const letterKeysOf = (id) =>
 	letterKeys(
@@ -168,6 +174,16 @@ function figuresOf(pair, layouts, language) {
 	};
 	const families = {
 		ahead: (slug, of) => print.plain(winsIn(metrics, of, layouts)[slug]),
+		average: (id, of) =>
+			print.measure(averageMark(metrics, of, catalogue.layouts[id]?.metrics ?? id)),
+		fewer: (text, measure, slug) => {
+			const other = layouts.find((layout) => layout.slug !== slug).metrics;
+			return (
+				print.plain(percentFewer(metrics, text, measure, metricsOf(slug), other)) +
+				UNITS['%'][language]
+			);
+		},
+		license: (slug) => licenceOf(layouts.find((layout) => layout.slug === slug)),
 		finger: (text, finger, slug) => {
 			const corpus = metrics.corpora.find(({ id }) => id === MAIN_TEXTS[text]);
 			const { finger_shares } = corpus.results.find(({ layout }) => layout === metricsOf(slug));
@@ -213,6 +229,24 @@ function cells(text, measure, layouts, print) {
 	}));
 }
 
+/** The rows of the table of facts: the better cell marked, a real lack marked too. */
+function factRows(pair, words) {
+	return Object.entries(pair.facts).map(([id, { ahead, lack = false }]) => {
+		const fact = words.facts[id];
+		if (!fact) throw new Error(`layout comparison: no words for the fact ${id}`);
+		return {
+			id,
+			name: fact.name,
+			cells: pair.layouts.map((slug) => ({
+				slug,
+				value: fact[slug],
+				best: slug === ahead,
+				good: lack ? slug === ahead : undefined
+			}))
+		};
+	});
+}
+
 /** The keys of a layout as a drawing, those of the shared letters marked. */
 function drawingOf({ slug, model }, shared) {
 	const marks = Object.fromEntries(shared.map((code) => [code, { classes: [SAME_KEY] }]));
@@ -245,20 +279,23 @@ export function pairPage(lang, address) {
 	const layouts = pair.layouts.map(layoutOf);
 	checkClaims(metrics, pair.claims, layouts);
 	checkHalves(metrics, pair.half ?? {}, layouts);
+	checkAverages(metrics, pair.averages ?? {});
 	checkFiles(pair.files, layouts);
+	const words = wordsOf(pair, layouts, language);
 	const [first, second] = layouts.map(({ registry }) => letterKeysOf(registry));
 	const shared = sharedLetters(first, second);
 	const ids = layouts.map((layout) => layout.metrics);
 	return {
 		path: `${ROUTES.compare}/${address}`,
 		reviewed: pair.reviewed,
-		words: wordsOf(pair, layouts, language),
+		words,
+		facts: factRows(pair, words),
 		layouts: layouts.map((layout) => ({
 			slug: layout.slug,
 			name: layout.facts.name,
 			version: layout.facts.version,
 			author: layout.facts.author,
-			licence: layout.facts.licence.replace(CREATIVE_COMMONS, 'CC $1 $2'),
+			licence: licenceOf(layout),
 			homepage: layout.facts.homepage,
 			ours: layout.catalogue === null,
 			svg: drawingOf(

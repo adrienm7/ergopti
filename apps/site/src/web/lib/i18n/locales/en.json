@@ -854,10 +854,15 @@
 			},
 			"ours": "{@layout} is our layout: its author made this site. The figures come from our own analyzer. Where the other layout is better, the page says so.",
 			"choose": "Choose {name}",
+			"facts": {
+				"title": "At a glance",
+				"fact": "Fact",
+				"caption": "The main facts of the two layouts; the better one is in bold and green"
+			},
 			"uses": {
 				"french": "Writing in French",
 				"english": "Writing in English",
-				"both": "Both languages",
+				"license": "License and source code",
 				"code": "Writing code",
 				"learning": "Learning it",
 				"shortcuts": "Shortcuts",

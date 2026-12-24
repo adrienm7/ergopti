@@ -95,6 +95,51 @@ export function winsIn(data, language, pair) {
 }
 
 /**
+ * The mean score of a layout over the texts of a language.
+ * @param {object} data The generated measures.
+ * @param {string} language The language of the texts.
+ * @param {string} layout The layout's id in the measures.
+ * @returns {{value: number, digits: number, unit: null}} The value and how to print it.
+ */
+export function averageMark(data, language, layout) {
+	const texts = data.corpora.filter((corpus) => corpus.language === language);
+	const sum = texts.reduce((total, { id }) => total + measured(data, id, MARK.id, layout).value, 0);
+	return { value: sum / texts.length, digits: MARK.digits, unit: MARK.unit };
+}
+
+/**
+ * Check which layouts the words call better on the mean score of a language.
+ * @param {object} data The generated measures.
+ * @param {Record<string, string[]>} claims A language to layouts of the measures, best first.
+ * @throws {Error} When one does not beat the next by more than a near tie.
+ */
+export function checkAverages(data, claims) {
+	for (const [language, order] of Object.entries(claims))
+		for (const [i, worse] of order.slice(1).entries()) {
+			const gap =
+				averageMark(data, language, order[i]).value - averageMark(data, language, worse).value;
+			if (gap <= MARK_BASE * NEAR_TIE)
+				throw new Error(`layout comparison: in ${language}, ${order[i]} does not beat ${worse}`);
+		}
+}
+
+/**
+ * By how much of the other's value a layout is lower, in percent.
+ * @param {object} data The generated measures.
+ * @param {string} text A corpus or a language.
+ * @param {string} measure A measure's id.
+ * @param {string} low The layout said to be lower.
+ * @param {string} high The other one.
+ * @returns {number} A whole number of percent.
+ * @throws {Error} When it is not lower.
+ */
+export function percentFewer(data, text, measure, low, high) {
+	const [small, large] = [low, high].map((id) => measured(data, text, measure, id).value);
+	if (small >= large) throw new Error(`layout comparison: ${low} is not lower on ${measure}`);
+	return Math.round((1 - small / large) * 100);
+}
+
+/**
  * Check what the words claim about the measures.
  * @param {object} data The generated measures.
  * @param {Record<string, string>} claims « text.measure » to the slug ahead, or LEVEL.

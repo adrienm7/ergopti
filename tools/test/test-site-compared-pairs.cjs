@@ -102,6 +102,14 @@ function checkClaims(figures, metrics, pair, layouts) {
 	const both = pair.layouts.map((slug) => ({ slug, ...layouts[slug] }));
 	figures.checkClaims(metrics, pair.claims, both);
 	figures.checkHalves(metrics, pair.half ?? {}, both);
+	figures.checkAverages(metrics, pair.averages);
+	for (const [language, order] of Object.entries(pair.averages))
+		assert.throws(
+			() => figures.checkAverages(metrics, { [language]: [...order].reverse() }),
+			/does not beat/
+		);
+	for (const { ahead } of Object.values(pair.facts))
+		assert.ok(pair.layouts.includes(ahead), `${ahead} is one of the two`);
 	const [claim, ahead] = Object.entries(pair.claims).find(([, slug]) => slug !== figures.LEVEL);
 	const other = pair.layouts.find((slug) => slug !== ahead);
 	assert.throws(
@@ -138,6 +146,17 @@ function checkNearTies(figures) {
 	assert.equal(ahead(195.4, 192.6, 'mark'), 'a', 'two scores apart');
 }
 
+/** « A quarter fewer » is computed, and refused when it is not fewer. */
+function checkFewer(figures) {
+	const results = [
+		{ layout: 'a', metrics: { sfb: 1.5 } },
+		{ layout: 'b', metrics: { sfb: 2 } }
+	];
+	const data = { metrics: [{ id: 'sfb' }], corpora: [{ id: 'text', results }] };
+	assert.equal(figures.percentFewer(data, 'text', 'sfb', 'a', 'b'), 25);
+	assert.throws(() => figures.percentFewer(data, 'text', 'sfb', 'b', 'a'), /not lower/);
+}
+
 /** No sentence on two pages of a language. */
 function checkOwnWords(pages) {
 	for (const language of LANGUAGES) {
@@ -160,6 +179,7 @@ async function main() {
 		pathToFileURL(path.join(repoPaths.abs('site.lib'), 'compare', 'figures.js')).href
 	);
 	checkNearTies(figures);
+	checkFewer(figures);
 	const { layouts, pairs } = readJson(CONTENT, 'pairs.json');
 	const metrics = readJson(repoPaths.abs('site'), 'content/data/_generated/layout_metrics.json');
 	assert.ok(pairs.length > 0, 'the site compares at least one pair');
