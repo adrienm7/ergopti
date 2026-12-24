@@ -20,7 +20,7 @@ const TRAINER_ROUTE = `/lab/${products.name('trainer', 'route')}`;
 const TRAINER_FIELD = '#tr-input';
 const TRAINER_FRAME = '**/ergotype/index.html*';
 /** The visitor's own stop, before the trainer is there. */
-const VISITOR_STOP = '.skip-link';
+const VISITOR_STOP = '.skip';
 /** Longer than the trainer takes to be ready. */
 const READY_TIMEOUT_MS = 15000;
 
