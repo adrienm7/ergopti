@@ -24,7 +24,10 @@ import { fileURLToPath } from 'node:url';
 import repoPaths from '../../lib/repo-paths.cjs';
 
 const harness = path
-	.relative(repoPaths.REPO_ROOT, fileURLToPath(new URL('editor.harness.cjs', import.meta.url)))
+	.relative(
+		repoPaths.REPO_ROOT,
+		fileURLToPath(new URL('../../test/test-editor-package.cjs', import.meta.url))
+	)
 	.split(path.sep)
 	.join('/');
 

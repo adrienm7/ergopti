@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Layout Source Model Test Fixtures
  * DESCRIPTION:
- * The documents and assertions the test-editor-mutation-sourcemodel-*.cjs files
+ * The documents and assertions the editor-package/sourcemodel-*.cjs files
  * share: FULL uses every record of the layout source format
  * ({layout.format}/schema/layout-source-format.md), MINIMAL only the required
  * ones.
