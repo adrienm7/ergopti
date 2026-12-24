@@ -1,4 +1,4 @@
---- _shared/tests/lua/menu/native_caption_parent_contract.lua
+--- _shared/tests/lua/menu_renderer/native_caption_parent_contract.lua
 
 --- ==============================================================================
 --- MODULE: Native Caption Parent Contract

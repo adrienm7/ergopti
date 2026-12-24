@@ -1,4 +1,4 @@
---- _shared/tests/lua/menu/renderer_mut_a_fixture.lua
+--- _shared/tests/lua/menu_renderer/renderer_mut_a_fixture.lua
 
 --- ==============================================================================
 --- MODULE: Renderer Contract Fixture
