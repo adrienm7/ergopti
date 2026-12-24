@@ -55,7 +55,9 @@ moves toward the rule, never away from it.
   token file per UI surface is the single source of its scales.
 
 - Blocks of one column share their edge, a control stands level with its label,
-  gaps and paddings of one kind are equal, numbers line up. The visual geometry
+  gaps and paddings of one kind are equal, numbers line up. A lone drawing or
+  main action stands in the middle of a wide row or fills it; a greyed button
+  or an empty progress bar with nothing to say is not shown. The visual geometry
   gate (`visual-geometry.playwright.cjs`, `npm run test:browser:app-geometry`
   and `test:browser:site-geometry`) measures it on every window and page;
   `--only=<screen> --shots=<folder>` shows one screen's defects framed. Write a
