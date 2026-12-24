@@ -221,9 +221,12 @@ helpers.describe("MLX sequential attempts", function()
 				world.calls[1].succeed({ A })
 				world.calls[2].succeed({ { to_type = " a" } })
 				helpers.assert_eq(#world.calls, dedup and 3 or 2)
-				helpers.assert_eq(world.calls[1].stats,
-					{ candidates = 2, duplicates = dedup and 1 or 0, kept = dedup and 1 or 2 })
-				helpers.assert_true(rawequal(world.calls[1].stats, world.calls[2].stats))
+				if dedup then world.calls[3].succeed({ { to_type = " b" } }) end
+				local requested = "[sequential]: demandées=2, "
+				helpers.assert_eq(world.logged("info", requested .. (dedup
+					and "candidates=3, doublons=1, retenues=2" or "candidates=2, doublons=0, retenues=2")), 1)
+				-- Each request tallies for itself: a shared table counted every answer twice.
+				helpers.assert_true(not rawequal(world.calls[1].stats, world.calls[2].stats))
 			end, { dedup = dedup })
 		end)
 	end

@@ -2529,10 +2529,10 @@ function M.fetch_parallel(full_text, tail_text, model_name, temperature,
 
 		if stream_attempt then
 			post_and_parse_streaming(model_name, system_prompt, full_text, tail_text,
-				temp, tokens, 1, false, on_answer, on_failure, dedup_stats, candidate_partial, group)
+				temp, tokens, 1, false, on_answer, on_failure, ApiCommon.new_dedup_stats(), candidate_partial, group)
 		else
 			post_and_parse(model_name, system_prompt, full_text, tail_text,
-				temp, tokens, 1, false, on_answer, on_failure, dedup_stats, nil, nil, candidate_client(slot))
+				temp, tokens, 1, false, on_answer, on_failure, ApiCommon.new_dedup_stats(), nil, nil, candidate_client(slot))
 		end
 	end
 
@@ -2670,7 +2670,7 @@ function M.fetch_sequential(full_text, tail_text, model_name, temperature,
 					end
 					do_next()
 				end,
-				dedup_stats,
+				ApiCommon.new_dedup_stats(),
 				variant_partial)
 		end
 

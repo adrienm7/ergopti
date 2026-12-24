@@ -284,7 +284,7 @@ function M.fetch_sequential(full_text, tail_text, model_name, temperature,
 					end
 					do_next()
 				end,
-				dedup_stats,
+				ApiCommon.new_dedup_stats(),
 				variant_partial)
 		end
 
