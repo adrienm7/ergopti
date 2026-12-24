@@ -1301,7 +1301,7 @@
 		},
 		{
 			"id": "lib-codegen-startup-tray",
-			"ordinal": 1027,
+			"ordinal": 1056,
 			"name": "tools/lib startup tray projection: three commands, one title, in every language or not at all",
 			"cmd": "node",
 			"args": ["tools/test/test-lib-codegen-startup-tray.cjs"],
@@ -1309,7 +1309,7 @@
 		},
 		{
 			"id": "lib-config-template-projection",
-			"ordinal": 1028,
+			"ordinal": 1057,
 			"name": "tools/lib config template projection: each driver gets back its own view, byte for byte",
 			"cmd": "node",
 			"args": ["tools/test/test-lib-config-template-projection.cjs"],
@@ -1317,7 +1317,7 @@
 		},
 		{
 			"id": "lib-feature-requirements",
-			"ordinal": 1029,
+			"ordinal": 1058,
 			"name": "tools/lib feature requirements: every use is credited, and every disagreement is named",
 			"cmd": "node",
 			"args": ["tools/test/test-lib-feature-requirements.cjs"],
@@ -1325,7 +1325,7 @@
 		},
 		{
 			"id": "lib-generator",
-			"ordinal": 1030,
+			"ordinal": 1059,
 			"name": "tools/lib generator binding: both conversions receive the key registry of the repository",
 			"cmd": "node",
 			"args": ["tools/test/test-lib-generator.cjs"],
@@ -1333,7 +1333,7 @@
 		},
 		{
 			"id": "lib-git-bash",
-			"ordinal": 1031,
+			"ordinal": 1060,
 			"name": "tools/lib spawned bash: the right one on each system, and the way a script ended",
 			"cmd": "node",
 			"args": ["tools/test/test-lib-git-bash.cjs"],
@@ -1341,7 +1341,7 @@
 		},
 		{
 			"id": "lib-git-paths",
-			"ordinal": 1032,
+			"ordinal": 1061,
 			"name": "tools/lib git path inventories: complete to the last NUL, or refused",
 			"cmd": "node",
 			"args": ["tools/test/test-lib-git-paths.cjs"],
@@ -1349,7 +1349,7 @@
 		},
 		{
 			"id": "lib-hotstring-catalogue",
-			"ordinal": 1033,
+			"ordinal": 1062,
 			"name": "tools/lib hotstring catalogue paths: each path leads to the package, or is refused",
 			"cmd": "node",
 			"args": ["tools/test/test-lib-hotstring-catalogue.cjs"],
@@ -1357,7 +1357,7 @@
 		},
 		{
 			"id": "lib-hotstring-import-file",
-			"ordinal": 1034,
+			"ordinal": 1063,
 			"name": "tools/lib hotstring import file: every other line is kept and a later edit is never undone",
 			"cmd": "node",
 			"args": ["tools/test/test-lib-hotstring-import-file.cjs"],
@@ -1365,7 +1365,7 @@
 		},
 		{
 			"id": "lib-hotstring-template-locales",
-			"ordinal": 1035,
+			"ordinal": 1064,
 			"name": "tools/lib hotstring template locale shapes: the formats of eight languages as published",
 			"cmd": "node",
 			"args": ["tools/test/test-lib-hotstring-template-locales.cjs"],
@@ -1373,7 +1373,7 @@
 		},
 		{
 			"id": "lib-hotstring-web-replay",
-			"ordinal": 1036,
+			"ordinal": 1065,
 			"name": "tools/lib shipped catalogue replay: each rule keeps its switches, each key is typed once",
 			"cmd": "node",
 			"args": ["tools/test/test-lib-hotstring-web-replay.cjs"],
@@ -1381,7 +1381,7 @@
 		},
 		{
 			"id": "lib-hotstring-word-lists",
-			"ordinal": 1037,
+			"ordinal": 1066,
 			"name": "tools/lib hotstring word lists: both formats, their forms and their masks",
 			"cmd": "node",
 			"args": ["tools/test/test-lib-hotstring-word-lists.cjs"],
@@ -1389,7 +1389,7 @@
 		},
 		{
 			"id": "lib-identifiers",
-			"ordinal": 1038,
+			"ordinal": 1067,
 			"name": "tools/lib tooling identifiers: complete and frozen, or refused at load",
 			"cmd": "node",
 			"args": ["tools/test/test-lib-identifiers.cjs"],
@@ -1397,7 +1397,7 @@
 		},
 		{
 			"id": "lib-key-names",
-			"ordinal": 1039,
+			"ordinal": 1068,
 			"name": "tools/lib key names: every spelling has one key, and each platform its name",
 			"cmd": "node",
 			"args": ["tools/test/test-lib-key-names.cjs"],
@@ -1405,7 +1405,7 @@
 		},
 		{
 			"id": "lib-keyboard-forms",
-			"ordinal": 1040,
+			"ordinal": 1069,
 			"name": "tools/lib keyboard forms: a derived board is its base, minus and plus its own keys",
 			"cmd": "node",
 			"args": ["tools/test/test-lib-keyboard-forms.cjs"],
@@ -1413,7 +1413,7 @@
 		},
 		{
 			"id": "lib-keymap-layers",
-			"ordinal": 1041,
+			"ordinal": 1070,
 			"name": "tools/lib keymap layers: the bounds of the format, of each binding and of each system",
 			"cmd": "node",
 			"args": ["tools/test/test-lib-keymap-layers.cjs"],
@@ -1421,7 +1421,7 @@
 		},
 		{
 			"id": "lib-layout-composer",
-			"ordinal": 1042,
+			"ordinal": 1071,
 			"name": "tools/lib layout composer: every layout and reference is a source of its own",
 			"cmd": "node",
 			"args": ["tools/test/test-lib-layout-composer.cjs"],
@@ -1429,7 +1429,7 @@
 		},
 		{
 			"id": "lib-layout-source",
-			"ordinal": 1043,
+			"ordinal": 1072,
 			"name": "tools/lib layout source exports: each target compiles, or gives its reason",
 			"cmd": "node",
 			"args": ["tools/test/test-lib-layout-source.cjs"],
@@ -1437,7 +1437,7 @@
 		},
 		{
 			"id": "lib-literal-ratchet",
-			"ordinal": 1044,
+			"ordinal": 1073,
 			"name": "tools/lib literal ratchet: a rise and an unwritten fall fail, and a baseline only shrinks",
 			"cmd": "node",
 			"args": ["tools/test/test-lib-literal-ratchet.cjs"],
@@ -1445,7 +1445,7 @@
 		},
 		{
 			"id": "lib-load-cjs-module",
-			"ordinal": 1045,
+			"ordinal": 1074,
 			"name": "tools/lib CommonJS loader: the exports as written, or a refusal",
 			"cmd": "node",
 			"args": ["tools/test/test-lib-load-cjs-module.cjs"],
@@ -1453,7 +1453,7 @@
 		},
 		{
 			"id": "lib-lua-manifest-view",
-			"ordinal": 1046,
+			"ordinal": 1075,
 			"name": "tools/lib Lua manifest view: each driver reads its own manifest",
 			"cmd": "node",
 			"args": ["tools/test/test-lib-lua-manifest-view.cjs"],
@@ -1461,7 +1461,7 @@
 		},
 		{
 			"id": "menu-declaration-rules",
-			"ordinal": 1047,
+			"ordinal": 1076,
 			"name": "Menu declarations: what each row may declare, and each refusal in its words",
 			"cmd": "node",
 			"args": ["tools/test/test-menu-declaration-rules.cjs"],
@@ -1469,7 +1469,7 @@
 		},
 		{
 			"id": "menu-delegation-evidence",
-			"ordinal": 1048,
+			"ordinal": 1077,
 			"name": "Shared menu evidence: the calls, renders and wirings that count, lookalikes refused",
 			"cmd": "node",
 			"args": ["tools/test/test-menu-delegation-evidence.cjs"],
@@ -1477,7 +1477,7 @@
 		},
 		{
 			"id": "lib-linux-menu-parts",
-			"ordinal": 1049,
+			"ordinal": 1078,
 			"name": "tools/lib Linux menu wiring: a faithful split composes as written, and any other is refused",
 			"cmd": "node",
 			"args": ["tools/test/test-lib-linux-menu-parts.cjs"],
@@ -1485,7 +1485,7 @@
 		},
 		{
 			"id": "menu-template-ports",
-			"ordinal": 1050,
+			"ordinal": 1079,
 			"name": "Menu template ports: which call and table bind a row to a real handler",
 			"cmd": "node",
 			"args": ["tools/test/test-menu-template-ports.cjs"],
@@ -1493,7 +1493,7 @@
 		},
 		{
 			"id": "menu-parent-source-gate",
-			"ordinal": 1051,
+			"ordinal": 1080,
 			"name": "Menu parent source gate: one line changed in the shared module, a driver or a reader is refused",
 			"cmd": "node",
 			"args": ["tools/test/test-menu-parent-source-gate.cjs"],
@@ -1501,7 +1501,7 @@
 		},
 		{
 			"id": "menu-caption-rules",
-			"ordinal": 1052,
+			"ordinal": 1081,
 			"name": "Menu captions: which captions a row may declare, and each refusal in its words",
 			"cmd": "node",
 			"args": ["tools/test/test-menu-caption-rules.cjs"],
@@ -1509,7 +1509,7 @@
 		},
 		{
 			"id": "menu-include-and-policy-rules",
-			"ordinal": 1053,
+			"ordinal": 1082,
 			"name": "Menu includes and fixed policies: what each accepts, and each refusal in its words",
 			"cmd": "node",
 			"args": ["tools/test/test-menu-include-and-policy-rules.cjs"],
@@ -1517,7 +1517,7 @@
 		},
 		{
 			"id": "module-tree-rules",
-			"ordinal": 1054,
+			"ordinal": 1083,
 			"name": "Module tree: reads between modules, README sections and allowed folders",
 			"cmd": "node",
 			"args": ["tools/test/test-module-tree-rules.cjs"],
@@ -1525,7 +1525,7 @@
 		},
 		{
 			"id": "platform-parity-gate",
-			"ordinal": 1055,
+			"ordinal": 1084,
 			"name": "Platform parity gate: each refusal of a planted table in its words",
 			"cmd": "node",
 			"args": ["tools/test/test-platform-parity-gate.cjs"],
@@ -1533,7 +1533,7 @@
 		},
 		{
 			"id": "lib-feature-requirements-sources",
-			"ordinal": 1056,
+			"ordinal": 1086,
 			"name": "tools/lib feature requirements sources: comments, tables and selectors read as written",
 			"cmd": "node",
 			"args": ["tools/test/test-lib-feature-requirements-sources.cjs"],
@@ -1541,7 +1541,7 @@
 		},
 		{
 			"id": "menu-native-owner-routes",
-			"ordinal": 1057,
+			"ordinal": 1088,
 			"name": "Native owners of a menu row: the committed owner accepted, any line lost or misspelt refused",
 			"cmd": "node",
 			"args": ["tools/test/test-menu-native-owner-routes.cjs"],

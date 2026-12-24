@@ -1,0 +1,35 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "node",
+			"mutate": ["{tools.lib}/[a-l]*.cjs"],
+			"tests": [
+				"{tools.test}/test-lib-*.cjs",
+				"{tools.test}/test-app-metadata.cjs",
+				"{tools.test}/test-commit-scopes.cjs",
+				"{tools.test}/test-competitors.cjs",
+				"{tools.test}/test-config-key-tokens.cjs",
+				"{tools.test}/test-config-template-shared.cjs",
+				"{tools.test}/test-corpus-table-pack.cjs",
+				"{tools.test}/test-derived-cache.cjs",
+				"{tools.test}/test-feature-requirements.cjs",
+				"{tools.test}/test-git-paths.cjs",
+				"{tools.test}/test-hotstring-import.cjs",
+				"{tools.test}/test-hotstring-import-choices.cjs",
+				"{tools.test}/test-hotstring-import-command-line.cjs",
+				"{tools.test}/test-hotstring-template-locales.cjs",
+				"{tools.test}/test-html-scan.cjs",
+				"{tools.test}/test-keymap-layers-corpus.cjs",
+				"{tools.test}/test-layout-composer-model.cjs",
+				"{tools.test}/test-layout-source.cjs",
+				"{tools.test}/test-layout-source-compiler.cjs",
+				"{tools.test}/test-layout-source-emulation.cjs",
+				"{tools.test}/test-linux-menu-parts.cjs",
+				"{tools.test}/test-log-vocabulary-scan.cjs",
+				"{tools.test}/test-logger-lifecycle-pairing.cjs"
+			]
+		}
+	],
+	"equivalents": []
+}
