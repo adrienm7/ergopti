@@ -101,9 +101,7 @@ _LAKC_NamesEveryBrokenText() {
 		"source_kinds.selection", "source_kinds.command", "source_kinds.typing", "ics.prodid"]
 		_LAKC_Refuse(Field, ["absent", "5", '""', "[]"], ": " . Field . " must be a non-empty string.")
 	_LAKC_Refuse("default_models", ["absent", "5", "[]"], ": default_models.local must be a non-empty string.")
-	_LAKC_Refuse("default_models.local", ["5", '""', "[]"], ": default_models.local must be a non-empty string.")
-	AssertThrows(() => _LLM_Agent_ValidateConfig(_LAKC_Damaged("default_models.local", "absent"), "cfg"),
-		"a missing local default is refused")
+	_LAKC_Refuse("default_models.local", ["absent", "5", '""', "[]"], ": default_models.local must be a non-empty string.")
 }
 Test("LLM agent config: a missing, mistyped or empty text is refused by its name", _LAKC_NamesEveryBrokenText)
 
@@ -124,8 +122,7 @@ _LAKC_ChecksEveryFieldRule() {
 	for Field in ["at", "body", "to", "via"]
 		_LAKC_Refuse("actions.mail." . Field, ["5", '{"type":"colour"}', '{"type":5}', '{"type":""}'],
 			": mail." . Field . " must name a known field type.")
-	AssertThrows(() => _LLM_Agent_ValidateConfig(_LAKC_Damaged("actions.mail.at.type", "absent"), "cfg"),
-		"a rule without a type is refused")
+	_LAKC_Refuse("actions.mail.at.type", ["absent"], ": mail.at must name a known field type.")
 	for Field in ["body", "to"]
 		_LAKC_Refuse("actions.mail." . Field . ".max", ["absent", "0", '"9"'],
 			": mail." . Field . ".max must be a positive integer.")
