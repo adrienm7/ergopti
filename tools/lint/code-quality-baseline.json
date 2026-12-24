@@ -1,10 +1,10 @@
 {
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
-		"files": 4195,
-		"total": 18471,
+		"files": 4194,
+		"total": 18460,
 		"complex_function": 3172,
-		"dead_export": 873,
+		"dead_export": 862,
 		"long_function": 4941,
 		"duplicate_block": 3369,
 		"long_file": 5798,
@@ -1413,7 +1413,6 @@
 		},
 		"apps/ergoptia/src/linux/ai/ui/menu/backend_rows.lua": {
 			"complex_function": 3,
-			"dead_export": 1,
 			"duplicate_block": 3,
 			"import_cycle": 1,
 			"long_file": 2,
@@ -2038,9 +2037,6 @@
 		"apps/ergoptia/src/linux/menu/ui/builder/rebuild_owner.lua": {
 			"complex_function": 2,
 			"long_function": 1
-		},
-		"apps/ergoptia/src/linux/menu/ui/builder/shortcut_hint.lua": {
-			"dead_export": 1
 		},
 		"apps/ergoptia/src/linux/menu/ui/command.lua": {
 			"import_cycle": 1
@@ -12430,7 +12426,6 @@
 		},
 		"packages/services/ai/src/linux/engine/prediction/engine.lua": {
 			"complex_function": 29,
-			"dead_export": 7,
 			"import_cycle": 1,
 			"long_file": 43,
 			"long_function": 12
@@ -12479,7 +12474,6 @@
 		},
 		"packages/services/ai/src/linux/engine/settings/profile_settings.lua": {
 			"complex_function": 4,
-			"dead_export": 1,
 			"duplicate_block": 1,
 			"import_cycle": 1,
 			"long_file": 4
@@ -13059,7 +13053,7 @@
 		},
 		"packages/services/updater/src/linux/engine/appimage_update.lua": {
 			"complex_function": 1,
-			"dead_export": 2,
+			"dead_export": 1,
 			"long_function": 2
 		},
 		"packages/services/updater/src/linux/engine/archive_output.lua": {
