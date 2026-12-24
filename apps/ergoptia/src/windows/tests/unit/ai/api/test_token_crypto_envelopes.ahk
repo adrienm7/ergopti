@@ -81,7 +81,9 @@ _LTCE_Sealed() {
 		Envelope := LLM_ApiToken_Encrypt(Token)
 		AssertEqual("dpapi:", SubStr(Envelope, 1, 6), Token . ": the marker")
 		AssertTrue(RegExMatch(Envelope, "^dpapi:[A-Za-z0-9+/]+={0,2}$"), Token . ": one line of Base64")
-		AssertEqual(0, InStr(Envelope, Token, true), Token . " is not in it")
+		; One letter turns up in any Base64 text by chance; the longer tokens hold a dash, which Base64 never does.
+		if (StrLen(Token) > 1)
+			AssertEqual(0, InStr(Envelope, Token, true), Token . " is not in it")
 		Opened := CryptoDpapiUnprotect(CryptoBase64Decode(SubStr(Envelope, 7)), _LTCE_PURPOSE)
 		AssertTrue(Opened is Buffer, Token . ": the adapter opens it under the same purpose")
 		AssertEqual(_LTE_Hex(_LTCE_Bytes(Token)), _LTE_Hex(Opened), Token . ": the token's bytes and nothing more")

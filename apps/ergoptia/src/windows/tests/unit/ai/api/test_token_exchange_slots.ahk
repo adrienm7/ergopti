@@ -297,7 +297,8 @@ _LTES_Answers() {
 		AssertEqual(true, Heard[1][1])
 		AssertEqual(0, Heard[1][2])
 		AssertEqual("fixture-access-token", Slot["token"])
-		Left := Slot["expires_at"] - _LLM_TokenExchange_Now()
+		; To the millisecond: adding and removing the clock leaves a rounding error above 900
+		Left := Round(Slot["expires_at"] - _LLM_TokenExchange_Now(), 3)
 		AssertTrue(Left > 890 && Left <= 900, "its lifetime runs from now")
 		AssertTrue(_LVS_LinesMentioning(Lines, "(valid 900 s)") == 1, "and is logged")
 
