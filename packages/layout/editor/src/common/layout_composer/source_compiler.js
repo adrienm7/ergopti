@@ -1300,7 +1300,8 @@ var LayoutSourceCompiler = (function () {
 			...(deadKeys.length ? { dead_keys: deadKeys } : {}),
 			exports: { macos: { format: 'bundle' } }
 		};
-		if (model.name !== id) source.exports.macos.internal_name = model.name;
+		// A file without a name is named by the source id, which is the default.
+		if (source.layout.name !== id) source.exports.macos.internal_name = model.name;
 		const keyboardId = Number(model.keyboardId);
 		if (model.keyboardId !== '' && Number.isSafeInteger(keyboardId))
 			source.exports.macos.keyboard_id = keyboardId;
