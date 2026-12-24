@@ -1,11 +1,11 @@
 {
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.",
 	"totals": {
-		"files": 2415,
-		"total": 14422,
-		"app": 13780,
+		"files": 2414,
+		"total": 14419,
+		"app": 13778,
 		"reverse_dns": 226,
-		"lab": 416
+		"lab": 415
 	},
 	"files": {
 		".github/ISSUE_TEMPLATE/bug_report.yml": {
@@ -1226,9 +1226,6 @@
 			"app": 1
 		},
 		"apps/ergoptia/src/macos/apps/ui/menu/apps.lua": {
-			"app": 1
-		},
-		"apps/ergoptia/src/macos/clipboard/adapters/clipboard.lua": {
 			"app": 1
 		},
 		"apps/ergoptia/src/macos/core/crypto/crypto.lua": {
@@ -3824,8 +3821,7 @@
 			"lab": 1
 		},
 		"packages/analysis/optimizer/src/web/optimizer_page.js": {
-			"app": 5,
-			"lab": 1
+			"app": 5
 		},
 		"packages/analysis/optimizer/src/web/style.css": {
 			"app": 1
@@ -4042,6 +4038,9 @@
 		},
 		"packages/services/ai/tests/common/unit/remote_formats_vectors.json": {
 			"app": 2
+		},
+		"packages/services/clipboard/src/macos/adapters/clipboard.lua": {
+			"app": 1
 		},
 		"packages/services/i18n/locales/ar.json": {
 			"app": 2
@@ -4314,9 +4313,6 @@
 			"app": 3
 		},
 		"tools/build/build-proxy-relay.sh": {
-			"app": 1
-		},
-		"tools/build/build_changelog.py": {
 			"app": 1
 		},
 		"tools/build/build_macos_app.sh": {
@@ -5299,7 +5295,6 @@
 			"lab": 2
 		},
 		"tools/test/browser/layout-optimizer.playwright.cjs": {
-			"app": 1,
 			"lab": 1
 		},
 		"tools/test/browser/model-browser-draft.playwright.cjs": {

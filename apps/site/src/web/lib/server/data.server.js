@@ -60,6 +60,15 @@ export function dataValue(key) {
 }
 
 /**
+ * Whether the value of a data key is a share, printed with its sign.
+ * @param {string} key A dotted key of data_keys.json.
+ * @returns {boolean} False too while no generator emits it.
+ */
+export function isPercentage(key) {
+	return dataKeys.keys[key]?.unit === '%';
+}
+
+/**
  * The value of a data key a page cannot do without.
  * @param {string} key A dotted key of data_keys.json.
  * @returns {string|number} The value.

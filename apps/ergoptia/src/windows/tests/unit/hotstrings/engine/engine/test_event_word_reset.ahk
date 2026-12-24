@@ -515,7 +515,10 @@ _HEWR_OneModifierReadingPerKey() {
 		Held.Clear()
 		_OnPrefixKeyDown(0, 0x25, 0x14B)
 		AssertEqual(0, Reads.Count, "an arrow does not read the modifiers")
-	} finally _PrefixModifierIsDown := Saved
+	} finally {
+		_PrefixModifierIsDown := Saved
+		_PrefixInvalidateDeferredEffects()
+	}
 }
 
 Test("event word reset: one reading of the modifiers decides a key (keydown-single-modifier-read)",

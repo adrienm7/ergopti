@@ -38,6 +38,18 @@ _I18nTestReset() {
 	_I18nActiveCacheIdentity := false
 }
 
+; Runs a case and gives the real language and catalogues back, also when it fails:
+; a one-entry cache left loaded made every later test read raw keys.
+_I18nCase(Body) {
+	global _I18nLocale
+	SavedLocale := _I18nLocale
+	try Body()
+	finally {
+		_I18nLocale := SavedLocale
+		_I18nTestReset()
+	}
+}
+
 ; Pause/suspend regression for i18n (locales must load even if script paused; t() fallback must work)
 TestI18n_PauseSafe() {
 	_I18nTestReset()
@@ -47,7 +59,7 @@ TestI18n_PauseSafe() {
 	AssertEqual("valeur", t("test.key"))
 	_I18nTestReset()
 }
-Test("i18n: pause/suspend must not break locale loading or t() fallback", TestI18n_PauseSafe)
+Test("i18n: pause/suspend must not break locale loading or t() fallback", _I18nCase.Bind(TestI18n_PauseSafe))
 
 ; I18W-001: a system language without a catalogue falls back to the shared
 ; locales.system_fallback of identifiers.json, as the Lua drivers read it.
@@ -59,7 +71,7 @@ TestI18n_SystemFallbackIsShared() {
 	AssertEqual(Shared, _I18nDetectSystemLocale({Ui: (*) => ""}), "an unavailable language takes it")
 	AssertEqual("fr", _I18nDetectSystemLocale({Ui: (*) => "fr-FR"}), "a supported language keeps its own")
 }
-Test("i18n: the system language fallback is the shared one (I18W-001)", TestI18n_SystemFallbackIsShared)
+Test("i18n: the system language fallback is the shared one (I18W-001)", _I18nCase.Bind(TestI18n_SystemFallbackIsShared))
 
 _I18nTmpJson(Content) {
 	Path := A_Temp . "\i18n_test_locale.json"
@@ -92,7 +104,7 @@ TestI18n_JsonLongPlainRun() {
 	_I18nTestReset()
 }
 Test("i18n/json: long no-escape run decodes verbatim (batched fast-path)",
-	TestI18n_JsonLongPlainRun)
+	_I18nCase.Bind(TestI18n_JsonLongPlainRun))
 
 TestI18n_JsonRunEndsAtQuote() {
 	_I18nTestReset()
@@ -100,7 +112,7 @@ TestI18n_JsonRunEndsAtQuote() {
 	AssertEqual("abc", t("k"))
 	_I18nTestReset()
 }
-Test("i18n/json: plain run ending exactly at closing quote", TestI18n_JsonRunEndsAtQuote)
+Test("i18n/json: plain run ending exactly at closing quote", _I18nCase.Bind(TestI18n_JsonRunEndsAtQuote))
 
 TestI18n_JsonNewlineEscape() {
 	_I18nTestReset()
@@ -108,7 +120,7 @@ TestI18n_JsonNewlineEscape() {
 	AssertEqual("line1`nline2 with a longer tail", t("k"))
 	_I18nTestReset()
 }
-Test("i18n/json: escape then plain run resumes correctly", TestI18n_JsonNewlineEscape)
+Test("i18n/json: escape then plain run resumes correctly", _I18nCase.Bind(TestI18n_JsonNewlineEscape))
 
 TestI18n_JsonLeadingEscape() {
 	_I18nTestReset()
@@ -116,7 +128,7 @@ TestI18n_JsonLeadingEscape() {
 	AssertEqual("`tindented run of plain text", t("k"))
 	_I18nTestReset()
 }
-Test("i18n/json: leading escape before a plain run", TestI18n_JsonLeadingEscape)
+Test("i18n/json: leading escape before a plain run", _I18nCase.Bind(TestI18n_JsonLeadingEscape))
 
 TestI18n_JsonBackslashRuns() {
 	_I18nTestReset()
@@ -124,7 +136,7 @@ TestI18n_JsonBackslashRuns() {
 	AssertEqual("path\to\some file", t("k"))
 	_I18nTestReset()
 }
-Test("i18n/json: backslash escapes between plain runs", TestI18n_JsonBackslashRuns)
+Test("i18n/json: backslash escapes between plain runs", _I18nCase.Bind(TestI18n_JsonBackslashRuns))
 
 TestI18n_JsonUnicodeEscape() {
 	_I18nTestReset()
@@ -136,7 +148,7 @@ TestI18n_JsonUnicodeEscape() {
 	AssertEqual("café creme et plus", t("k"))
 	_I18nTestReset()
 }
-Test("i18n/json: unicode escape then plain run decodes correctly", TestI18n_JsonUnicodeEscape)
+Test("i18n/json: unicode escape then plain run decodes correctly", _I18nCase.Bind(TestI18n_JsonUnicodeEscape))
 
 
 
@@ -156,7 +168,7 @@ _I18nLoadFileMissingLeavesEmpty() {
 	AssertFalse(_I18nCacheLoaded)
 	AssertEqual(0, _I18nCache.Count)
 }
-Test("i18n _I18nLoadFile: missing file leaves cache empty and unloaded", _I18nLoadFileMissingLeavesEmpty)
+Test("i18n _I18nLoadFile: missing file leaves cache empty and unloaded", _I18nCase.Bind(_I18nLoadFileMissingLeavesEmpty))
 
 _I18nLoadFileParsesFlat() {
 	_I18nTestReset()
@@ -168,7 +180,7 @@ _I18nLoadFileParsesFlat() {
 	AssertEqual("Bonjour",    _I18nCache["hello"])
 	AssertEqual("Au revoir",  _I18nCache["bye"])
 }
-Test("i18n _I18nLoadFile: parses flat JSON object", _I18nLoadFileParsesFlat)
+Test("i18n _I18nLoadFile: parses flat JSON object", _I18nCase.Bind(_I18nLoadFileParsesFlat))
 
 _I18nLoadFileSubstitutesMagicKey() {
 	_I18nTestReset()
@@ -180,7 +192,7 @@ _I18nLoadFileSubstitutesMagicKey() {
 	AssertTrue(_I18nCacheLoaded)
 	AssertEqual("Press " . Chr(0x2605) . " to continue", _I18nCache["magic_hint"])
 }
-Test("i18n _I18nLoadFile: substitutes magic key placeholder", _I18nLoadFileSubstitutesMagicKey)
+Test("i18n _I18nLoadFile: substitutes magic key placeholder", _I18nCase.Bind(_I18nLoadFileSubstitutesMagicKey))
 
 _I18nLoadFileLeavesUnloadedOnInvalidJson() {
 	_I18nTestReset()
@@ -190,7 +202,7 @@ _I18nLoadFileLeavesUnloadedOnInvalidJson() {
 	FileDelete(Path)
 	AssertFalse(_I18nCacheLoaded)
 }
-Test("i18n _I18nLoadFile: leaves cache unloaded on invalid JSON", _I18nLoadFileLeavesUnloadedOnInvalidJson)
+Test("i18n _I18nLoadFile: leaves cache unloaded on invalid JSON", _I18nCase.Bind(_I18nLoadFileLeavesUnloadedOnInvalidJson))
 
 _I18nLoadFileHandlesEmptyObject() {
 	_I18nTestReset()
@@ -201,7 +213,7 @@ _I18nLoadFileHandlesEmptyObject() {
 	AssertTrue(_I18nCacheLoaded)
 	AssertEqual(0, _I18nCache.Count)
 }
-Test("i18n _I18nLoadFile: handles empty JSON object", _I18nLoadFileHandlesEmptyObject)
+Test("i18n _I18nLoadFile: handles empty JSON object", _I18nCase.Bind(_I18nLoadFileHandlesEmptyObject))
 
 
 ; --- Self-healing .tsv cache regressions ---
@@ -228,7 +240,7 @@ _I18nLazyCacheRegeneratesAndRoundTrips() {
 	FileDelete(TsvPath)
 	_I18nTestReset()
 }
-Test("i18n cache: regenerates .tsv on a miss and round-trips", _I18nLazyCacheRegeneratesAndRoundTrips)
+Test("i18n cache: regenerates .tsv on a miss and round-trips", _I18nCase.Bind(_I18nLazyCacheRegeneratesAndRoundTrips))
 
 _I18nLazyCacheRoundTripsEscapes() {
 	_I18nTestReset()
@@ -247,7 +259,7 @@ _I18nLazyCacheRoundTripsEscapes() {
 	FileDelete(TsvPath)
 	_I18nTestReset()
 }
-Test("i18n cache: backslash + newline round-trip through the .tsv", _I18nLazyCacheRoundTripsEscapes)
+Test("i18n cache: backslash + newline round-trip through the .tsv", _I18nCase.Bind(_I18nLazyCacheRoundTripsEscapes))
 
 ; perf-i18n-tsv-keys-2026-11-17: every key of the boot's 4,830-key locale went
 ; through the per-character unescape, most of the 360 ms i18n stage. A key is
@@ -273,7 +285,7 @@ _I18nTsvUnescapesOnlyEscapedKeys() {
 	AssertEqual(Calls, Guarded,
 		"every field unescape of the TSV parse must sit behind its backslash check")
 }
-Test("i18n cache: the .tsv parse unescapes only the fields that hold a backslash", _I18nTsvUnescapesOnlyEscapedKeys)
+Test("i18n cache: the .tsv parse unescapes only the fields that hold a backslash", _I18nCase.Bind(_I18nTsvUnescapesOnlyEscapedKeys))
 
 _I18nLazyCacheStoresRawStar() {
 	_I18nTestReset()
@@ -297,7 +309,7 @@ _I18nLazyCacheStoresRawStar() {
 		_I18nTestReset()
 	}
 }
-Test("i18n cache: .tsv stores the raw ★ placeholder, not the MagicKey", _I18nLazyCacheStoresRawStar)
+Test("i18n cache: .tsv stores the raw ★ placeholder, not the MagicKey", _I18nCase.Bind(_I18nLazyCacheStoresRawStar))
 
 _I18nLazyCacheStaleJsonRegenerates() {
 	_I18nTestReset()
@@ -318,7 +330,7 @@ _I18nLazyCacheStaleJsonRegenerates() {
 	FileDelete(TsvPath)
 	_I18nTestReset()
 }
-Test("i18n cache: stale .tsv (older than .json) is regenerated", _I18nLazyCacheStaleJsonRegenerates)
+Test("i18n cache: stale .tsv (older than .json) is regenerated", _I18nCase.Bind(_I18nLazyCacheStaleJsonRegenerates))
 
 _I18nLazyCacheEqualSecondRegenerates() {
 	global _I18nCache, _I18nActiveCacheIdentity
@@ -353,7 +365,7 @@ _I18nLazyCacheEqualSecondRegenerates() {
 	}
 }
 Test("i18n cache: a cold same-second edit regenerates the complete cache (locale-equal-second)",
-	_I18nLazyCacheEqualSecondRegenerates)
+	_I18nCase.Bind(_I18nLazyCacheEqualSecondRegenerates))
 
 
 _I18nLazyCacheFreshTsvServedWithoutJson() {
@@ -377,7 +389,7 @@ _I18nLazyCacheFreshTsvServedWithoutJson() {
 	FileDelete(TsvPath)
 	_I18nTestReset()
 }
-Test("i18n cache: a fresh .tsv is served without re-parsing the .json", _I18nLazyCacheFreshTsvServedWithoutJson)
+Test("i18n cache: a fresh .tsv is served without re-parsing the .json", _I18nCase.Bind(_I18nLazyCacheFreshTsvServedWithoutJson))
 
 _I18nLazyCacheRejectsFreshPartialTsv() {
 	_I18nTestReset()
@@ -406,7 +418,7 @@ _I18nLazyCacheRejectsFreshPartialTsv() {
 	}
 }
 Test("i18n cache: fresh partial .tsv rebuilds from canonical JSON",
-	_I18nLazyCacheRejectsFreshPartialTsv)
+	_I18nCase.Bind(_I18nLazyCacheRejectsFreshPartialTsv))
 
 
 
@@ -457,7 +469,7 @@ _I18nFallbackWarmupRetriesAfterTransientFailure() {
 	}
 }
 Test("i18n fallback: failed warmup retries when locale files become available",
-	_I18nFallbackWarmupRetriesAfterTransientFailure)
+	_I18nCase.Bind(_I18nFallbackWarmupRetriesAfterTransientFailure))
 
 _I18nTFallbackWhenEmpty() {
 	_I18nTestReset()
@@ -468,7 +480,7 @@ _I18nTFallbackWhenEmpty() {
 	Result := t("some.missing.key")
 	AssertEqual("some.missing.key", Result)
 }
-Test("i18n t(): returns key as fallback when cache is empty", _I18nTFallbackWhenEmpty)
+Test("i18n t(): returns key as fallback when cache is empty", _I18nCase.Bind(_I18nTFallbackWhenEmpty))
 
 _I18nTReturnsValueFromPrimary() {
 	_I18nTestReset()
@@ -477,7 +489,7 @@ _I18nTReturnsValueFromPrimary() {
 	_I18nCacheLoaded        := true
 	AssertEqual("Salut", t("greeting"))
 }
-Test("i18n t(): returns value from primary cache", _I18nTReturnsValueFromPrimary)
+Test("i18n t(): returns value from primary cache", _I18nCase.Bind(_I18nTReturnsValueFromPrimary))
 
 _I18nTFallsBackToEnglish() {
 	_I18nTestReset()
@@ -488,7 +500,7 @@ _I18nTFallsBackToEnglish() {
 	_I18nCacheEn["en_only"] := "English value"
 	AssertEqual("English value", t("en_only"))
 }
-Test("i18n t(): falls back to English cache when key absent from primary", _I18nTFallsBackToEnglish)
+Test("i18n t(): falls back to English cache when key absent from primary", _I18nCase.Bind(_I18nTFallsBackToEnglish))
 
 _I18nTFallsBackToFrench() {
 	_I18nTestReset()
@@ -501,7 +513,7 @@ _I18nTFallsBackToFrench() {
 	_I18nCacheFr["fr_only"] := "Valeur française"
 	AssertEqual("Valeur française", t("fr_only"))
 }
-Test("i18n t(): falls back to French cache when key absent from primary and English", _I18nTFallsBackToFrench)
+Test("i18n t(): falls back to French cache when key absent from primary and English", _I18nCase.Bind(_I18nTFallsBackToFrench))
 
 _I18nTPrimaryTakesPriority() {
 	_I18nTestReset()
@@ -513,7 +525,7 @@ _I18nTPrimaryTakesPriority() {
 	_I18nCacheEn["key"] := "English"
 	AssertEqual("Primary", t("key"))
 }
-Test("i18n t(): primary cache takes priority over fallbacks", _I18nTPrimaryTakesPriority)
+Test("i18n t(): primary cache takes priority over fallbacks", _I18nCase.Bind(_I18nTPrimaryTakesPriority))
 
 
 
@@ -534,7 +546,7 @@ _I18nInitAcceptsKnownLocale() {
 	I18nInit(Cache)
 	AssertEqual("de", _I18nLocale)
 }
-Test("i18n I18nInit: accepts known locale code from cache", _I18nInitAcceptsKnownLocale)
+Test("i18n I18nInit: accepts known locale code from cache", _I18nCase.Bind(_I18nInitAcceptsKnownLocale))
 
 ; AHK v2 forbids `break` inside a for-loop nested in a fat-arrow lambda.
 ; Extract both the locale lookup and the locale read into named helpers.
@@ -561,7 +573,7 @@ _I18nInitIgnoresSentinel() {
 	I18nInit(Cache)
 	AssertTrue(_I18nIsKnownLocale(_I18nGetCurrentLocale()), "I18nInit with sentinel _ should set a known locale code")
 }
-Test("i18n I18nInit: ignores sentinel value underscore", _I18nInitIgnoresSentinel)
+Test("i18n I18nInit: ignores sentinel value underscore", _I18nCase.Bind(_I18nInitIgnoresSentinel))
 
 _I18nInitResetsCacheLoadedFlag() {
 	_I18nTestReset()
@@ -571,7 +583,7 @@ _I18nInitResetsCacheLoadedFlag() {
 	I18nInit(Cache)
 	AssertFalse(_I18nCacheLoaded)
 }
-Test("i18n I18nInit: resets cache loaded flag", _I18nInitResetsCacheLoadedFlag)
+Test("i18n I18nInit: resets cache loaded flag", _I18nCase.Bind(_I18nInitResetsCacheLoadedFlag))
 
 _I18nInitRetainsVerifiedCache() {
 	global _SharedDir, _I18nLocale, _I18nCache, _I18nCacheLoaded, ScriptInformation
@@ -613,7 +625,7 @@ _I18nInitRetainsVerifiedCache() {
 		DirDelete(Directory, true)
 	}
 }
-Test("i18n I18nInit: verified cache survives glyph changes and rejects exact source changes", _I18nInitRetainsVerifiedCache)
+Test("i18n I18nInit: verified cache survives glyph changes and rejects exact source changes", _I18nCase.Bind(_I18nInitRetainsVerifiedCache))
 
 
 
@@ -631,7 +643,7 @@ _I18nSortedReturnsAll() {
 	Sorted := _I18nSortedLocales()
 	AssertEqual(I18N_LOCALES.Length, Sorted.Length)
 }
-Test("i18n _I18nSortedLocales: returns all locales", _I18nSortedReturnsAll)
+Test("i18n _I18nSortedLocales: returns all locales", _I18nCase.Bind(_I18nSortedReturnsAll))
 
 _I18nSortedIsAlphabetical() {
 	Sorted := _I18nSortedLocales()
@@ -644,7 +656,7 @@ _I18nSortedIsAlphabetical() {
 		i++
 	}
 }
-Test("i18n _I18nSortedLocales: result is alphabetically ordered by Name", _I18nSortedIsAlphabetical)
+Test("i18n _I18nSortedLocales: result is alphabetically ordered by Name", _I18nCase.Bind(_I18nSortedIsAlphabetical))
 
 _I18nSortedDoesNotMutateOriginal() {
 	global I18N_LOCALES
@@ -652,7 +664,7 @@ _I18nSortedDoesNotMutateOriginal() {
 	_I18nSortedLocales()
 	AssertEqual(OrigFirst, I18N_LOCALES[1].Code)
 }
-Test("i18n _I18nSortedLocales: does not mutate original I18N_LOCALES", _I18nSortedDoesNotMutateOriginal)
+Test("i18n _I18nSortedLocales: does not mutate original I18N_LOCALES", _I18nCase.Bind(_I18nSortedDoesNotMutateOriginal))
 
 
 
@@ -680,7 +692,7 @@ _I18nSLP_SetLocaleOmitsStart() {
 	AssertTrue(InStr(Body, "LoggerStart") == 0,
 		"I18nSetLocale must not call LoggerStart directly - it used to fire once per call regardless of debounce coalescing, leaving intermediate switches with an unpaired START")
 }
-Test("i18n I18nSetLocale: no longer logs LoggerStart at the call site (F51)", _I18nSLP_SetLocaleOmitsStart)
+Test("i18n I18nSetLocale: no longer logs LoggerStart at the call site (F51)", _I18nCase.Bind(_I18nSLP_SetLocaleOmitsStart))
 
 _I18nSLP_DoReloadLogsPair() {
 	Body := _DriverFuncBody("_I18nDoReload")
@@ -694,7 +706,7 @@ _I18nSLP_DoReloadLogsPair() {
 	AssertTrue(InStr(Ready, "LoggerSuccess") > 0,
 		"the successful reload callback must complete the Start/Success pair immediately before Reload")
 }
-Test("i18n _I18nDoReload: logs a matched Start/Success pair (F51)", _I18nSLP_DoReloadLogsPair)
+Test("i18n _I18nDoReload: logs a matched Start/Success pair (F51)", _I18nCase.Bind(_I18nSLP_DoReloadLogsPair))
 
 ; Two rapid I18nSetLocale calls must not emit any "[i18n]" log line
 ; synchronously - both the log AND the reload are now entirely deferred to
@@ -724,7 +736,7 @@ _I18nSLP_RapidSwitchLogsNothingSynchronously() {
 		"two rapid I18nSetLocale calls must not log any [i18n] line synchronously - logging is deferred to the debounce timer (F51)")
 	_I18nTestReset()
 }
-Test("i18n I18nSetLocale: rapid switches log nothing synchronously (F51)", _I18nSLP_RapidSwitchLogsNothingSynchronously)
+Test("i18n I18nSetLocale: rapid switches log nothing synchronously (F51)", _I18nCase.Bind(_I18nSLP_RapidSwitchLogsNothingSynchronously))
 
 ; Actual locale JSON, parser, lazy public accessor and fast-cache ownership.
 ; Invalid shape is source failure, not a partial catalogue or a thrown menu.
@@ -986,7 +998,7 @@ _IDN_UiLanguageNotRegion() {
 	AssertEqual(1, Result.Calls, "one native locale port was reached")
 	AssertEqual(Expected, Result.Locale, "initial UI language follows the Windows UI language")
 }
-Test("i18n: initial UI language is independent of regional formats (i18n-native-ui-region)", _IDN_UiLanguageNotRegion)
+Test("i18n: initial UI language is independent of regional formats (i18n-native-ui-region)", _I18nCase.Bind(_IDN_UiLanguageNotRegion))
 
 
 _IDN_RealUserUiControl() {
@@ -1008,6 +1020,6 @@ _IDN_RealUserUiControl() {
 	AssertEqual(0, Result.Calls, "the genuine default adapter is used")
 	AssertEqual(Expected, Result.Locale, "real I18nInit follows the current user UI language")
 }
-Test("i18n: default native path follows current user UI language (i18n-native-ui-default)", _IDN_RealUserUiControl)
+Test("i18n: default native path follows current user UI language (i18n-native-ui-default)", _I18nCase.Bind(_IDN_RealUserUiControl))
 
 #Include test_cache_stage_custody.ahk

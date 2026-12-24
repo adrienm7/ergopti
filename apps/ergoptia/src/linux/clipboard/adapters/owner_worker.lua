@@ -22,7 +22,10 @@
 ---    the user had copied, and nothing else needs it.
 --- 3. X11 answers TARGETS and TIMESTAMP, refuses MULTIPLE, and sends a payload
 ---    larger than one request through ICCCM INCR.
---- 4. Exit codes: 0 selection taken (or probe passed), 64 usage, 65 bad
+--- 4. For a pasted payload it writes each format an application took to a
+---    private report file (paste_report.lua reads it). On X11 only the client
+---    with the keyboard focus counts; Wayland tells the owner no reader.
+--- 5. Exit codes: 0 selection taken (or probe passed), 64 usage, 65 bad
 ---    snapshot, 69 no display, library or data-control, 70 ownership refused.
 --- ==============================================================================
 
@@ -37,6 +40,9 @@ local SELECTION_NOTIFY = 31
 local PROPERTY_CHANGE_MASK = 4194304 -- 1 << 22
 local PROP_MODE_REPLACE, PROP_MODE_APPEND = 0, 2
 local PROPERTY_DELETE = 1
+
+-- open(2): O_WRONLY | O_CREAT | O_EXCL | O_APPEND, readable by the user alone.
+local REPORT_FLAGS, REPORT_MODE = 1 + 64 + 128 + 1024, 384 -- 0600
 local NONE = 0
 local XA_ATOM, XA_INTEGER = 4, 19
 
@@ -123,7 +129,8 @@ local INHERITED_FD_CEILING = 4096
 --- daemon's receipt that the selection is taken.
 --- @param ffi table
 --- @param keep_fd integer The display connection the child serves on.
-local function detach(ffi, keep_fd)
+--- @param report_fd integer|nil The report file of a pasted payload.
+local function detach(ffi, keep_fd, report_fd)
 	local C = ffi.C
 	local pid = C.fork()
 	if pid < 0 then os.exit(EXIT_SOFTWARE) end
@@ -136,7 +143,7 @@ local function detach(ffi, keep_fd)
 		if null > 2 then C.close(null) end
 	end
 	for fd = 3, INHERITED_FD_CEILING do
-		if fd ~= keep_fd then C.close(fd) end
+		if fd ~= keep_fd and fd ~= report_fd then C.close(fd) end
 	end
 end
 
@@ -154,6 +161,14 @@ local function write_all(ffi, fd, data)
 		end
 	end
 	return true
+end
+
+
+
+--- Creates the report file of a pasted payload; nil without one.
+local function open_report(ffi, path)
+	local fd = path and ffi.C.open(path, REPORT_FLAGS, ffi.cast("int", REPORT_MODE)) or -1
+	return fd >= 0 and fd or nil
 end
 
 
@@ -192,13 +207,30 @@ local X11_DECLARATIONS = {
 		.. " atom, time; int state; } ErgoptiOwnerProperty;",
 	"typedef int (*ErgoptiOwnerErrorHandler)(struct _XDisplay *, void *);",
 	"ErgoptiOwnerErrorHandler XSetErrorHandler(ErgoptiOwnerErrorHandler handler);",
+	"int XGetInputFocus(struct _XDisplay *, unsigned long *focus, int *revert_to);",
+	-- The public head of Display (_XPrivDisplay in Xlib.h), whose private3 and
+	-- private4 are the connection's resource base and mask.
+	"typedef struct { void *ext_data, *private1; int fd, private2, proto_major, proto_minor; char *vendor;"
+		.. " unsigned long resource_base, resource_mask; } ErgoptiOwnerDisplay;",
 }
+
+--- How many resource ids the server gives each client, which tells the client
+--- a window belongs to. Read from Xlib's own record and checked against this
+--- connection's window; any other layout gives nil and nothing is reported.
+local function client_id_span(ffi, x11, display, window)
+	local record = ffi.cast("ErgoptiOwnerDisplay *", display)
+	if record.fd ~= x11.XConnectionNumber(display) then return nil end
+	local base, span = tonumber(record.resource_base), tonumber(record.resource_mask) + 1
+	if span < 2 or select(1, math.frexp(span)) ~= 0.5 or base % span ~= 0 then return nil end
+	return tonumber(window) - tonumber(window) % span == base and span or nil
+end
 
 --- Serves the snapshot as the X11 CLIPBOARD owner until another client copies.
 --- @param soname string libX11's soname.
 --- @param targets table|nil nil probes the display only.
+--- @param report_path string|nil Report file of a pasted payload.
 --- @return integer exit code (only on failure or probe; serving never returns).
-local function run_x11(soname, targets)
+local function run_x11(soname, targets, report_path)
 	local ffi = require("ffi")
 	declare(ffi, PROCESS_DECLARATIONS)
 	declare(ffi, X11_DECLARATIONS)
@@ -220,11 +252,11 @@ local function run_x11(soname, targets)
 	local window = x11.XCreateSimpleWindow(display, x11.XDefaultRootWindow(display), 0, 0, 1, 1, 0, 0, 0)
 	x11.XSelectInput(display, window, PROPERTY_CHANGE_MASK)
 
-	local by_atom, served = {}, {}
+	local by_atom, name_of, served = {}, {}, {}
 	for _, target in ipairs(targets) do
 		local id = atom(target.name)
 		if id ~= atom_targets and id ~= atom_timestamp and id ~= atom_multiple then
-			by_atom[tonumber(id)] = target.data
+			by_atom[tonumber(id)], name_of[tonumber(id)] = target.data, target.name
 			served[#served + 1] = id
 		end
 	end
@@ -244,7 +276,22 @@ local function run_x11(soname, targets)
 	x11.XSetSelectionOwner(display, clipboard, window, acquired_at)
 	if x11.XGetSelectionOwner(display, clipboard) ~= window then return EXIT_SOFTWARE end
 	x11.XFlush(display)
-	detach(ffi, x11.XConnectionNumber(display))
+	local span = report_path and client_id_span(ffi, x11, display, window) or nil
+	local report_fd = span and open_report(ffi, report_path) or nil
+	detach(ffi, x11.XConnectionNumber(display), report_fd)
+
+	--- Reports a format answered to the focused client. XGetInputFocus waits for
+	--- the server, which has then queued the answer to the application: any key
+	--- pressed later reaches it after the text.
+	local focus, revert_to = ffi.new("unsigned long[1]"), ffi.new("int[1]")
+	local function report_answer(request)
+		if not report_fd then return end
+		x11.XGetInputFocus(display, focus, revert_to)
+		local requestor, focused = tonumber(request.requestor), tonumber(focus[0])
+		if requestor - requestor % span == focused - focused % span then
+			write_all(ffi, report_fd, name_of[tonumber(request.target)] .. "\n")
+		end
+	end
 
 	-- One property change per request: a larger payload goes through INCR in
 	-- chunks of what the server accepts (XMaxRequestSize counts 4-byte words).
@@ -283,7 +330,8 @@ local function run_x11(soname, targets)
 		local kind = target == atom_text and atom_utf8 or target
 		if #data <= chunk then
 			x11.XChangeProperty(display, request.requestor, property, kind, 8, PROP_MODE_REPLACE, data, #data)
-			return answer(request, property)
+			answer(request, property)
+			return report_answer(request)
 		end
 		x11.XSelectInput(display, request.requestor, PROPERTY_CHANGE_MASK)
 		local size = ffi.new("long[1]", #data)
@@ -409,8 +457,9 @@ end
 --- Serves the snapshot as the Wayland selection until another client copies.
 --- @param soname string libwayland-client's soname.
 --- @param targets table|nil nil probes the display and data-control only.
+--- @param report_path string|nil Report file of a pasted payload.
 --- @return integer exit code (only on failure or probe; serving never returns).
-local function run_wayland(soname, targets)
+local function run_wayland(soname, targets, report_path)
 	local ffi = require("ffi")
 	declare(ffi, PROCESS_DECLARATIONS)
 	declare(ffi, WAYLAND_DECLARATIONS)
@@ -470,6 +519,7 @@ local function run_wayland(soname, targets)
 	if source == nil or device == nil then return EXIT_SOFTWARE end
 
 	local by_mime, cancelled = {}, false
+	local report_fd = nil
 	for _, target in ipairs(targets) do
 		by_mime[target.name] = target.data
 		local mime = ffi.new("char[?]", #target.name + 1, target.name)
@@ -479,9 +529,11 @@ local function run_wayland(soname, targets)
 		wl.wl_proxy_marshal_array(source, 0, offer)
 	end
 	local on_send = ffi.cast("void (*)(void *, void *, const char *, int32_t)", function(_, _, mime, fd)
-		local data = by_mime[ffi.string(mime)]
-		if data then write_all(ffi, fd, data) end
+		local name = ffi.string(mime)
+		local data = by_mime[name]
+		local written = data ~= nil and write_all(ffi, fd, data)
 		ffi.C.close(fd)
+		if written and report_fd then write_all(ffi, report_fd, name .. "\n") end
 	end)
 	local on_cancelled = ffi.cast("void (*)(void *, void *)", function() cancelled = true end)
 	local source_listener = ffi.new("void *[2]", { ffi.cast("void *", on_send), ffi.cast("void *", on_cancelled) })
@@ -492,7 +544,8 @@ local function run_wayland(soname, targets)
 	selection[0].o = source
 	wl.wl_proxy_marshal_array(device, 0, selection)
 	if wl.wl_display_roundtrip(display) < 0 or cancelled then return EXIT_SOFTWARE end
-	detach(ffi, wl.wl_display_get_fd(display))
+	report_fd = open_report(ffi, report_path)
+	detach(ffi, wl.wl_display_get_fd(display), report_fd)
 	while not cancelled do
 		if wl.wl_display_dispatch(display) < 0 then break end
 	end
@@ -509,12 +562,13 @@ end
 -- ===============================================
 
 --- Runs the owner.
---- @param argv table { "probe"|"own", "x11"|"wayland", soname, snapshot_path (own only) }.
+--- @param argv table { "probe"|"own", "x11"|"wayland", soname, snapshot_path (own only), report_path (own, optional) }.
 --- @return integer exit code
 function M.run(argv)
-	local mode, backend, soname, path = argv[1], argv[2], argv[3], argv[4]
+	local mode, backend, soname, path, report_path = argv[1], argv[2], argv[3], argv[4], argv[5]
 	if (mode ~= "probe" and mode ~= "own") or (backend ~= "x11" and backend ~= "wayland")
-		or type(soname) ~= "string" or soname == "" or (mode == "own") ~= (type(path) == "string") then
+		or type(soname) ~= "string" or soname == "" or (mode == "own") ~= (type(path) == "string")
+		or (report_path ~= nil and mode ~= "own") then
 		return EXIT_USAGE
 	end
 	local has_ffi, ffi = pcall(require, "ffi")
@@ -534,8 +588,8 @@ function M.run(argv)
 		targets = M.decode(blob)
 		if not targets then return EXIT_DATA end
 	end
-	if backend == "x11" then return run_x11(soname, targets) end
-	return run_wayland(soname, targets)
+	if backend == "x11" then return run_x11(soname, targets, report_path) end
+	return run_wayland(soname, targets, report_path)
 end
 
 if type(arg) == "table" and type(arg[0]) == "string"

@@ -97,16 +97,7 @@ var LAYOUT_ANALYSIS_SWAPS = (function () {
 		/** The layout with two keys' base and Shift cells traded; the rest shared. */
 		const swapped = (a, b) => moved([a, b]);
 		/** The layout with each unit's base and Shift cells on the next one's key. */
-		const moved = (units) => {
-			const codes = units.map((u) => p.slots[slotOf[u]].code);
-			const rows = Object.assign({}, base.rows);
-			codes.forEach((code, i) => {
-				const to = codes[(i + 1) % codes.length];
-				// The other levels (AltGr, a layout's own) stay on their key.
-				rows[to] = [base.rows[code][0], base.rows[code][1]].concat(base.rows[to].slice(2));
-			});
-			return Object.assign({}, base, { rows });
-		};
+		const moved = (units) => applyMove(base, codesOf(units));
 		const codesOf = (units) => units.map((u) => p.slots[slotOf[u]].code);
 		const charsOf = (units) => units.map((u) => p.units[u].cells[0]);
 		const order = (x, y) => y.gain - x.gain || (x.codes.join() < y.codes.join() ? -1 : 1);
@@ -174,6 +165,22 @@ var LAYOUT_ANALYSIS_SWAPS = (function () {
 		};
 	}
 
+	/**
+	 * A layout with one move made: each key's base and Shift characters on the
+	 * next one's key, the last on the first's; the other levels stay.
+	 * @param {object} layout - Library shape.
+	 * @param {string[]} codes - The keys of a swap (two) or a cycle (three).
+	 * @returns {object} A new layout.
+	 */
+	function applyMove(layout, codes) {
+		const rows = Object.assign({}, layout.rows);
+		codes.forEach((code, i) => {
+			const to = codes[(i + 1) % codes.length];
+			rows[to] = [layout.rows[code][0], layout.rows[code][1]].concat(layout.rows[to].slice(2));
+		});
+		return Object.assign({}, layout, { rows });
+	}
+
 	function el(tag, className, text) {
 		const node = document.createElement(tag);
 		if (className) node.className = className;
@@ -185,41 +192,50 @@ var LAYOUT_ANALYSIS_SWAPS = (function () {
 	 * The « Best swaps » block: a button that searches, a progress bar, a stop
 	 * button, then the best swaps, each with its gain and « Apply ».
 	 * @param {HTMLElement} box - Where it draws (emptied).
-	 * @param {{context: function(): (object|null), onApply: function(string[]): void}} options
+	 * @param {{context: function(): (object|null|Promise<object>), onApply: function(string[]): void,
+	 *   prefix?: string, onFound?: function({swaps: object[], total: number}): void}} options
 	 *   context gives what to rank now ({layout, tables, analysis}, null when
-	 *   nothing is analysed); onApply receives the two keys of a swap.
+	 *   nothing is analysed), at once or once loaded; onApply receives the two
+	 *   keys of a swap; prefix starts the ids, « la » when absent; onFound
+	 *   receives the best swaps, each with its `keys` as shown.
 	 * @returns {{stale: function(): void, label: function(): void}} stale()
 	 *   clears the list (a new analysis); label() redraws the words.
 	 */
 	function mount(box, options) {
 		const t = window.LAYOUT_ANALYSIS_INFO.t;
 		const format = window.LAYOUT_ANALYSIS_INFO.format;
+		const prefix = options.prefix || 'la';
 		const title = el('h3', 'la-swaps-title');
-		title.id = 'la-swaps-title';
+		title.id = `${prefix}-swaps-title`;
 		const note = el('p', 'la-panel-note');
 		const run = el('button', 'la-swaps-run');
 		run.type = 'button';
-		run.id = 'la-swaps-run';
+		run.id = `${prefix}-swaps-run`;
 		const stop = el('button', 'la-swaps-stop');
 		stop.type = 'button';
 		stop.hidden = true;
 		const bar = el('progress', 'la-swaps-progress');
-		bar.id = 'la-swaps-progress';
+		bar.id = `${prefix}-swaps-progress`;
 		bar.hidden = true;
 		const status = el('p', 'la-panel-note la-swaps-status');
 		status.setAttribute('role', 'status');
 		const list = el('ol', 'la-swaps-list');
-		list.id = 'la-swaps-list';
+		list.id = `${prefix}-swaps-list`;
 		// The two kinds of move, each under its own heading once found.
 		const swapsTitle = el('h4', 'la-swaps-subtitle');
 		swapsTitle.hidden = true;
 		const cycleTitle = el('h4', 'la-swaps-subtitle');
 		cycleTitle.hidden = true;
 		const cycleList = el('ol', 'la-swaps-list la-cycles-list');
-		cycleList.id = 'la-cycles-list';
+		cycleList.id = `${prefix}-cycles-list`;
 		const actions = el('p', 'la-swaps-actions');
 		actions.append(run, stop);
-		box.replaceChildren(title, note, actions, bar, status, swapsTitle, list, cycleTitle, cycleList);
+		// The swaps and the cycles, side by side where the block is wide enough.
+		const pairs = el('section', 'la-swaps-kind');
+		pairs.append(swapsTitle, list);
+		const loops = el('section', 'la-swaps-kind');
+		loops.append(cycleTitle, cycleList);
+		box.replaceChildren(title, note, actions, bar, status, pairs, loops);
 		box.classList.add('la-swaps');
 		box.setAttribute('aria-labelledby', title.id);
 		let job = 0;
@@ -249,9 +265,12 @@ var LAYOUT_ANALYSIS_SWAPS = (function () {
 			status.textContent = text;
 		}
 
+		/** A move's characters as the page shows them. */
+		const keysOf = (swap) => swap.chars.map((char) => KEY_LEGEND.visibleText(char || ''));
+
 		/** One move of a list: its keys, its gain and « Apply ». */
 		function moveItem(swap) {
-			const keys = swap.chars.map((char) => KEY_LEGEND.visibleText(char || ''));
+			const keys = keysOf(swap);
 			const gain = `+${format(swap.gain, GAIN_DIGITS)}`;
 			const cycle = keys.length === 3;
 			const item = el('li', cycle ? 'la-swap la-cycle' : 'la-swap');
@@ -275,7 +294,7 @@ var LAYOUT_ANALYSIS_SWAPS = (function () {
 			score.value = String(swap.gain);
 			const mark = el('span', 'la-panel-verdict', '▲');
 			mark.setAttribute('aria-hidden', 'true');
-			score.append(mark, ` ${gain}`, el('span', 'la-sr-only', ` ${verdict}`));
+			score.append(mark, ` ${gain}`, el('span', `${prefix}-sr-only`, ` ${verdict}`));
 			score.title = verdict;
 			const apply = el('button', 'la-swap-apply', t('layout_analysis.swaps.apply'));
 			apply.type = 'button';
@@ -284,15 +303,28 @@ var LAYOUT_ANALYSIS_SWAPS = (function () {
 			const named = t(`layout_analysis.swaps.${cycle ? 'cycle_named' : 'apply_named'}`, values);
 			apply.setAttribute('aria-label', named);
 			if (cycle)
-				item.prepend(el('span', 'la-sr-only', t('layout_analysis.swaps.cycle_text', values)));
+				item.prepend(
+					el('span', `${prefix}-sr-only`, t('layout_analysis.swaps.cycle_text', values))
+				);
 			apply.addEventListener('click', () => options.onApply(swap.codes.slice()));
 			item.append(pair, score, apply);
 			return item;
 		}
 
-		function show(ranking, cycles) {
-			const best = ranking.best();
-			const loops = cycles.best();
+		/** The moves with their gain in points of the mark, the scale the page shows. */
+		function marked(moves, context) {
+			const { reference } = window.LAYOUT_ANALYSIS.analyse(
+				context.layout,
+				context.tables,
+				context.analysis
+			).score;
+			const mark = (total) => window.LAYOUT_ANALYSIS.markIndex(total, reference);
+			return moves.map((move) => ({ ...move, gain: mark(move.gain) - mark(0) }));
+		}
+
+		function show(ranking, cycles, context) {
+			const best = marked(ranking.best(), context);
+			const loops = marked(cycles.best(), context);
 			list.replaceChildren(...best.map(moveItem));
 			cycleList.replaceChildren(...loops.map(moveItem));
 			swapsTitle.hidden = best.length === 0;
@@ -306,11 +338,16 @@ var LAYOUT_ANALYSIS_SWAPS = (function () {
 					? t('layout_analysis.swaps.cycles_found', { count: loops.length, total: cycles.total })
 					: t('layout_analysis.swaps.cycles_none', { total: cycles.total });
 			finish(`${swapsText} ${cyclesText}`);
+			if (options.onFound)
+				options.onFound({
+					swaps: best.map((swap) => ({ keys: keysOf(swap), gain: swap.gain })),
+					total: ranking.total
+				});
 		}
 
 		run.addEventListener('click', () => {
-			const context = options.context();
-			if (!context) return;
+			const asked = options.context();
+			if (!asked) return;
 			const mine = ++job;
 			clearLists();
 			run.hidden = true;
@@ -319,10 +356,13 @@ var LAYOUT_ANALYSIS_SWAPS = (function () {
 			bar.removeAttribute('value');
 			status.textContent = t('layout_analysis.swaps.preparing');
 			// The first full score of the layout: after a paint, so the page shows it is busy.
-			setTimeout(() => {
+			setTimeout(async () => {
 				if (mine !== job) return;
 				let ranking;
+				let context;
 				try {
+					context = await asked;
+					if (mine !== job) return;
 					ranking = createRanking(
 						window.LAYOUT_OPTIMIZER,
 						window.LAYOUT_ANALYSIS,
@@ -352,7 +392,7 @@ var LAYOUT_ANALYSIS_SWAPS = (function () {
 						return;
 					}
 					if (cycles) {
-						show(ranking, cycles);
+						show(ranking, cycles, context);
 						return;
 					}
 					cycles = ranking.cycles();
@@ -384,5 +424,5 @@ var LAYOUT_ANALYSIS_SWAPS = (function () {
 		};
 	}
 
-	return { createRanking, mount, LIMIT, MIN_GAIN, CYCLE_KEYS, CYCLE_LIMIT };
+	return { createRanking, applyMove, mount, LIMIT, MIN_GAIN, CYCLE_KEYS, CYCLE_LIMIT };
 })();

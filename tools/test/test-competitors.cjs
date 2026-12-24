@@ -36,9 +36,10 @@ const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const competitors = require('../lib/competitors.cjs');
+const readmeSection = require('../lib/competitors-readme.cjs');
 const modules = require('../lib/modules.cjs');
 const { siteProducts } = require('../lib/competitors-site.cjs');
-const { translate } = require('../lib/competitors-translation.cjs');
+const { translate, translatedSection } = require('../lib/competitors-translation.cjs');
 const { figuresOf } = require('../lib/figures.cjs');
 const productNames = require('../lib/products.cjs');
 const { expectedReadmes } = require('../codegen/codegen-competitors-readme.cjs');
@@ -309,18 +310,18 @@ assert.deepEqual(
 {
 	const [beta, alpha] = run([OWNER, REFERENCE]);
 	const byId = competitors.products([alpha, beta]);
-	const section = competitors.renderReadmeSection(beta, byId);
+	const section = readmeSection.renderReadmeSection(beta, byId);
 	assert.match(
 		section,
 		/\[Planted\]\(https:\/\/planted\.example\.org\/\)\*\*, compared with Planted 2\.1 on 2026-12-21/u
 	);
 	assert.match(section, /\.\.\/packages\/features\/alpha\/competitors\.json/u);
-	const readme = `# Beta\n\n## Competitors\n\n${competitors.README_BEGIN}\nold\n${competitors.README_END}\n`;
+	const readme = `# Beta\n\n## Competitors\n\n${readmeSection.README_BEGIN}\nold\n${readmeSection.README_END}\n`;
 	assert.equal(
-		competitors.replaceReadmeSection(readme, section),
+		readmeSection.replaceReadmeSection(readme, section),
 		`# Beta\n\n## Competitors\n\n${section}\n`
 	);
-	assert.throws(() => competitors.replaceReadmeSection('# Beta\n', section), /exactly once/u);
+	assert.throws(() => readmeSection.replaceReadmeSection('# Beta\n', section), /exactly once/u);
 }
 
 // 5. Only a layout may omit its price, and the site projection carries each
@@ -363,7 +364,8 @@ run([
 // 7. The translations of the sentences the site shows.
 {
 	assert.deepEqual(figuresOf('2,500 keys, 69.2 m, $6 and $6'), ['2500', '6', '69.2']);
-	assert.deepEqual(figuresOf('2 500 touches, 69,2 m et 6 $'), ['2500', '6', '69.2']);
+	assert.deepEqual(figuresOf('1,167 fois', 'fr'), figuresOf('1.167 times'));
+	assert.deepEqual(figuresOf('2 500 touches, 69,2 m et 6 $', 'fr'), ['2500', '6', '69.2']);
 	const shown = entry({
 		product: { ...PRODUCT, category: 'remapper', version: 'Planted 2.1 (git tag)' },
 		summary: '{@app} moves 17 keys.',
@@ -393,6 +395,7 @@ run([
 			{ ...french, '{@app} moves 17 keys.': '{@app} déplace 18 touches.' },
 			/says « 18 » where the English says « 17 »/u
 		],
+		['a text to the reader', { ...french, 'Small.': 'Votre petit.' }, /addresses the reader/u],
 		['an empty text', { ...french, 'Small.': ' ' }, /« Small\. » is empty/u]
 	])
 		assert.throws(() => translated(texts), pattern, label);
@@ -413,7 +416,26 @@ run([
 	const [hidden] = run([
 		{ dir: 'apps/beta', text: file([entry({ product: PRODUCT, better: ['Small.'] })]) }
 	]);
-	assert.deepEqual(translate([hidden], new Map(), 'fr'), {});
+	assert.deepEqual(translate([hidden], new Map(), 'fr'), { 'Planted 2.1': 'Planted 2.1' });
+	// Unless a package compares with it: its README is on the site, references included.
+	const references = [{ label: 'Manual', url: 'https://planted.example.org/manual' }];
+	const [packaged] = run([
+		{ dir: ALPHA_DIR, text: file([entry({ product: { ...PRODUCT, references } })]) }
+	]);
+	const inPackage = (texts) => translate([packaged], new Map([[ALPHA_DIR, texts]]), 'fr');
+	assert.throws(() => inPackage({ free: 'gratuit' }), /« Manual » is missing/u);
+	const { markdown } = translatedSection(
+		packaged,
+		competitors.products([packaged]),
+		'fr',
+		inPackage({ Manual: 'Mode d’emploi', free: 'gratuit' })
+	);
+	assert.match(
+		markdown,
+		/comparé dans sa version Planted 2\.1, le 2026-12-21 \(macOS ; propriétaire, gratuit\)/u
+	);
+	assert.match(markdown, / {2}- \[Mode d’emploi\]\(https:/u);
+	assert.doesNotMatch(markdown, /<!--/u);
 }
 
 // The metrics selection names its schema and follows it; every layout the
@@ -465,7 +487,7 @@ run([
 	assert.deepEqual(
 		staleReadmes,
 		[],
-		`stale Competitors README sections; run ${competitors.REGENERATE}`
+		`stale Competitors README sections; run ${readmeSection.REGENERATE}`
 	);
 	console.log(
 		`competitors: ${loaded.length} module files, ${competitors.products(loaded).size} products, README sections current`

@@ -439,30 +439,35 @@ for +102 points, 1 moves 71 % for +95, 3 moves 8 % for +36.
 
 ## Page
 
-Four numbered step cards; on a wide screen the run card stays beside the
-first two (sticky), on a phone everything is one column:
+A tab of the analyser: its bar is the Comparer's (`comparer/tabs_markup.js`),
+whose other tabs open the Comparer on the same text and keyboard, and back
+(`comparer/shared_view.js`: the app's window through its host, the site through
+the tab's storage). The bar also holds the corpus and the keyboard. The page
+has four views, « Prepare », « Result », « Other options » and « Small swaps »,
+each opening on its answer: one sentence, one figure and one chart computed
+from the search on screen (`optimizer_answers.js`). « Optimize », « Stop », the
+progress and the status stay under it in every view; a run opens « Result ».
 
-1. **Corpus and start**: language, corpus (the built-in corpora of the
+1. **Corpus and start** (« Prepare »): corpus (the built-in corpora of the
    Comparer, or « your own text »: pasted, or a file the Comparer's reader
    opens — text, HTML, .docx, .odt, PDF — counted on the device; a text needs
    200 to 5 000 000 characters and a file at most 50 MB, each refusal said
    under the box), start layout (the library, and the layouts open in
    « Éditer »), keyboard, « this layout » or « a random arrangement of its
    keys ».
-2. **What may move**: the switches, each explained, in a grid; then one
+2. **What may move** (« Prepare »): the switches, each explained, in a grid; then one
    segmented sub-tab at a time: keys kept in place (click them on the start
    layout's board), Ctrl shortcuts (letters on the QWERTY board or the presets
    « Ctrl Z X C V » and « Ctrl A S », and whether the letter itself stays on
    its QWERTY key or only its Ctrl/Cmd shortcut does), zones (choose a
    character, then click the keys it may sit on; its start key outlined,
    every zone summed up under the board).
-3. **Run**: the score settings the run uses, each « default » or « your
-   own » (the Comparer's, never a copy: « Change them in Compare » opens its
-   « Réglages du score », the app's window unfolds it), the search method
+3. **Run** (« Prepare »): the score settings the run uses, each « default » or « your
+   own » (the Comparer's, never a copy: « Change them in Analyse » opens
+   its sheet of score settings), the search method
    (a list, best first, the default marked, the chosen method's short
    explanation under it and an « i » that says how it searches), the budget folded
-   (seconds, swaps per restart, restarts, seed, accuracy), « Optimize » and
-   « Stop », the progress and the status.
+   (seconds, swaps per restart, restarts, seed, accuracy).
 4. **Result**: the start, best and gain as three tiles; the start and the
    best layout side by side, each changed key outlined in dashes on both,
    and how many changed; the main metrics against the start in two tables
@@ -470,9 +475,13 @@ first two (sticky), on a phone everything is one column:
    the layout to « Éditer », which opens it in a new tab
    (`LAYOUT_ANALYSIS_FILES.handOffToEditor`, editor `openLayout`); « Compare
    with other layouts » hands it to « Comparer » the way the editor does.
-   Under them, the library card ([Existing layouts](#existing-layouts)).
+5. **Other options**: the library card ([Existing layouts](#existing-layouts)),
+   then the shelf of the best distinct layouts the run met.
+6. **Small swaps**: the single swaps and three-key cycles that help the result,
+   or the start before a run, the most (`best_swaps.js`, the editor's own block);
+   « Apply » opens the changed layout in « Éditer ».
 
-**Changes from the start** (step 2, [Change penalty](#change-penalty)): the
+**Changes from the start** (« Prepare », [Change penalty](#change-penalty)): the
 presets as radio buttons (their weight in their name), a slider of the weight
 whose value is said in words (an `<output>` and the slider's
 `aria-valuetext`), a value of the reader's own ticking no preset, and « at most
@@ -521,9 +530,8 @@ and offers « Try again »; a refused constraint or a missing text is said
 without it.
 
 **In Ergopti+.** The Studio window of the app
-(`_shared/ui/layout_editor_window`, on Windows, macOS and Linux) has a third
-tab, « Optimiser », that mounts the page the first time it opens, with the
-window as host: « Open in the editor » opens the layout in a new tab of its
+(`_shared/ui/layout_editor_window`, on Windows, macOS and Linux) mounts the page
+the first time the analyser's « Optimiser » tab opens, with the window as host: « Open in the editor » opens the layout in a new tab of its
 « Éditer » (`openLayout`) and « Compare with other layouts » adds it in its
 « Comparer ». The keystats n-grams the window reads (`studio-ngrams`) become
 the corpus « My typing », listed first and chosen, even when they arrive

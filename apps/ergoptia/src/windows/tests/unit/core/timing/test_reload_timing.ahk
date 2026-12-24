@@ -118,7 +118,8 @@ _RTM_KeysServedBody(Lines) {
 		"the line the field log analyser pairs with the previous driver's exit request")
 	AssertEqual("", ReloadTimingKeysServed("", 1900, 2600), "an ordinary start says nothing")
 	AssertEqual("", ReloadTimingKeysServed("12ab", 1900, 2600), "a malformed stamp is reported once, at boot completion")
-	AssertEqual(1, Lines.Length, "neither adds a line")
+	; Its own lines only: the log also holds what the rest of the driver says meanwhile.
+	AssertEqual(1, _RTM_Count(Lines, "[Lifecycle]"), "neither adds a line")
 }
 Test("reload timing: the log says when a reload serves the keys again (reload-key-gap)", _RTM_KeysServed)
 

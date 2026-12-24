@@ -67,9 +67,12 @@ _TED_Reset(Enabled := true) {
 }
 
 _TED_Restore() {
-	global _ED_TimerFn, _ED_Policy
+	global _ED_TimerFn, _ED_Policy, _ED_Busy, _ED_PendingRecord
 	_ED_TimerFn := SetTimer
 	_ED_Policy := 0
+	; The captured timer never runs, so the window it announced stays pending.
+	_ED_Busy := false
+	_ED_PendingRecord := 0
 }
 
 _TED_LoggerReachesTheWindowWithTheTemplate() {

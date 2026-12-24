@@ -112,6 +112,10 @@ def gtk(root):
                 entries[0].grab_focus()
             elif action in ("focus1", "focus2"):
                 entries[int(action[-1])].grab_focus()
+            elif action == "silent0":
+                # The role changes and no event leaves the application, as in Chromium.
+                entries[0].get_accessible().freeze_notify()
+                entries[0].set_visibility(False)
             elif action == "hide0":
                 entries[0].set_visibility(False)
             elif action != "status":
@@ -293,6 +297,14 @@ def session(root):
             assert hidden["path"] == first_path, (
                 "role change must preserve the exact control identity"
             )
+            focus("reset")
+            command("normal")
+            command("reset")
+            # Last of the role changes: its events stay frozen from here on.
+            assert focus("silent0") == {"field": 0, "visible": False}
+            assert command("notice")["notified"]
+            sample("same native object changes to password role without an event", 0)
+            assert command("password")["path"] == first_path, "the control keeps its identity"
             focus("reset")
             command("normal")
             command("reset")

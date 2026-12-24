@@ -11,7 +11,9 @@
  * trainer reads keyviz through this bundle on every host (site, Lab, the
  * three app windows), so there is one path. A page that draws a board of its
  * own and mounts nothing loads the drawing alone, half the weight: the same
- * global, the same functions, no shipped geometry (keyviz_drawing.js).
+ * global, the same functions, no shipped geometry (keyviz_drawing.js), with
+ * the package's rules for what it draws (keyviz_drawing.css), without those of
+ * the magnifier, the legend and the toolbar it cannot write.
  *
  * FEATURES & RATIONALE:
  * 1. A projection, not a fork: a bundle is one of the package's entries
@@ -51,9 +53,15 @@ const BUNDLES = Object.freeze([
 		entry: './drawing',
 		output: repoPaths.rel('lab.ui', '_generated', 'keyviz_drawing.js'),
 		required: ['buildViewModel', 'renderSvg', 'validateGeometry', 'nearestKey', 'rowEdge'],
-		absent: ['mountKeyviz', 'getGeometry', 'parseKeylayout']
+		absent: ['mountKeyviz', 'getGeometry', 'parseKeylayout'],
+		style: repoPaths.rel('lab.ui', '_generated', 'keyviz_drawing.css')
 	}
 ]);
+
+// The package's stylesheet, and the two classes of a board that the page which
+// draws it writes itself, as mountKeyviz does.
+const STYLESHEET = Object.freeze(['src', 'web', 'keyviz.css']);
+const PAGE_CLASSES = Object.freeze(['keyviz-root', 'keyviz-board']);
 
 /** The global a bundle defines; a page loads one of them. */
 const GLOBAL = 'KEYVIZ';
@@ -93,6 +101,75 @@ async function render({ entry, output: file }) {
 	}
 }
 
+/** The generated notice of a file, in its own comment marks. */
+function notice(file, source, open, close) {
+	const shown = path.relative(path.dirname(shared()), path.join(repoPaths.REPO_ROOT, file));
+	return [
+		shown.split(path.sep).join('/'),
+		'',
+		'==========================================',
+		'AUTO-GENERATED — do not edit manually',
+		`Source: ${source}`,
+		'Run: npm run gen',
+		'=========================================='
+	]
+		.map((line) => (line === '' ? '' : `${open}${line}${close}`))
+		.join('\n');
+}
+
+/**
+ * The package's stylesheet for a bundle that does not carry every part: a
+ * selector goes when it names a class the whole bundle writes and this one
+ * does not, or one of a family it alone builds.
+ * @param {string} script - The bundle's text.
+ * @param {string} whole - The text of the bundle that carries every part.
+ * @param {{style: string}} target - One of BUNDLES.
+ * @returns {string} The stylesheet's text, header included.
+ */
+function renderStyle(script, whole, { style }) {
+	// Read here, like rolldown: the lint reads this module without the packages.
+	const postcss = require('postcss');
+	const names = (text) => new Set(text.match(/keyviz-[a-z0-9-]+/g));
+	const written = names(script);
+	const absent = names(whole);
+	for (const name of [...written, ...PAGE_CLASSES]) absent.delete(name);
+	// A name cut at its last dash is built with a value after it (keyviz-mag-<area>).
+	const families = [...absent].filter((name) => name.endsWith('-'));
+	const missing = (name) => absent.has(name) || families.some((family) => name.startsWith(family));
+	const root = postcss.parse(fs.readFileSync(repoPaths.abs('keyviz', ...STYLESHEET), 'utf8'));
+	let dropped = 0;
+	root.walkComments((comment) => comment.remove());
+	root.walkRules((rule) => {
+		if (rule.parent.type === 'atrule' && rule.parent.name.endsWith('keyframes')) return;
+		const kept = rule.selectors.filter((selector) =>
+			(selector.match(/\.keyviz-[a-z0-9-]+/g) || []).every((name) => !missing(name.slice(1)))
+		);
+		dropped += rule.selectors.length - kept.length;
+		if (kept.length === 0) rule.remove();
+		else if (kept.length < rule.selectors.length) rule.selectors = kept;
+	});
+	root.walkAtRules((rule) => {
+		if (rule.nodes && rule.nodes.length === 0) rule.remove();
+	});
+	if (dropped === 0) throw new Error(`${style}: the drawing leaves out no rule of the package`);
+	const source = `${repoPaths.rel('keyviz', ...STYLESHEET)} (@ergopti/keyviz)`;
+	return `${notice(style, source, '/* ', ' */')}\n\n${root.toString().trim()}\n`;
+}
+
+/** Writes a generated file, or refuses one that differs from its source. */
+function settle(output, text, check) {
+	const file = path.join(repoPaths.REPO_ROOT, output);
+	if (check) {
+		const current = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null;
+		if (current !== text) throw new Error(`${output} is stale: run this generator`);
+		console.log(`[OK] ${output} is current.`);
+		return;
+	}
+	fs.mkdirSync(path.dirname(file), { recursive: true });
+	fs.writeFileSync(file, text, 'utf8');
+	console.log(`wrote ${output}`);
+}
+
 /** Checks that a bundle defines the global with the exports pages use, and no other part. */
 function verify(text, { output, required, absent }) {
 	const context = vm.createContext({});
@@ -106,19 +183,15 @@ function verify(text, { output, required, absent }) {
 }
 
 async function main(args = process.argv.slice(2)) {
+	// The first bundle carries every part of the package.
+	let whole = null;
 	for (const target of BUNDLES) {
 		const text = await render(target);
 		verify(text, target);
-		const file = path.join(repoPaths.REPO_ROOT, target.output);
-		if (args.includes('--check')) {
-			const current = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null;
-			if (current !== text) throw new Error(`${target.output} is stale: run this generator`);
-			console.log(`[OK] ${target.output} is current.`);
-			continue;
-		}
-		fs.mkdirSync(path.dirname(file), { recursive: true });
-		fs.writeFileSync(file, text, 'utf8');
-		console.log(`wrote ${target.output}`);
+		settle(target.output, text, args.includes('--check'));
+		if (!whole) whole = text;
+		if (target.style)
+			settle(target.style, renderStyle(text, whole, target), args.includes('--check'));
 	}
 }
 

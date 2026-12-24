@@ -4,9 +4,10 @@
  * ==============================================================================
  * MODULE: Isolated AutoHotkey Startup Benchmark
  * DESCRIPTION:
- * Runs the real entry under a unique wrapper and copies the chosen configuration
- * into a private temporary fixture for each sample. The live driver is preserved.
- * Prints startup timing lines only, never configuration or general log content.
+ * Runs the real entry under a unique wrapper and copies the chosen configuration,
+ * or that of a used driver (lib/ahk-used-config.cjs), into a private temporary
+ * fixture for each sample. The live driver is preserved. Prints startup timing
+ * lines only, never configuration or general log content.
  *
  * FEATURES & RATIONALE:
  * 1. Comparable workload: default samples retain the correctness smoke's 650 ms
@@ -28,6 +29,9 @@
  *    (ai/off_variant.ahk writes its menu snapshot and forwarder in the private
  *    copy), then every sample boots the full graph and the variant, in
  *    alternating order, and the summary pairs them.
+ * 7. --profile: the functions the boot spends its time in, by total and by own
+ *    time (lib/ahk-boot-profile.cjs). The warm-up boot counts the calls. It
+ *    implies --menu-latency, so the measured boots find their caches.
  * ==============================================================================
  */
 
@@ -44,8 +48,11 @@ const {
 	STARTUP_SCRATCH_REMOVAL
 } = require('../test/lib/ahk-startup-fixture.cjs');
 const AppDirs = require('../test/lib/app-dirs.cjs');
+const Profile = require('./lib/ahk-boot-profile.cjs');
+const { writeUsedConfiguration } = require('./lib/ahk-used-config.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
+const PROFILE_LINES = 100;
 const WINDOWS = path.join(ROOT, 'apps/ergoptia/src/windows');
 
 /**
@@ -63,13 +70,14 @@ function benchmarkFixturePaths(fixture) {
 /**
  * Reads the command line.
  * @param {string[]} args The arguments after the script name.
- * @returns {{configArg: string|undefined, samples: number, warmup: number, menuLatency: boolean, webviewWarmup: boolean, aiOffInterleave: boolean}}
+ * @returns {{configArg: string|undefined, samples: number, warmup: number, menuLatency: boolean, webviewWarmup: boolean, aiOffInterleave: boolean, profile: boolean}}
  */
 function parseArgs(args) {
 	const configArg = args.find((arg) => arg.startsWith('--config-dir='));
 	const samplesArg = args.find((arg) => arg.startsWith('--samples='));
 	const warmupArg = args.find((arg) => arg.startsWith('--warmup='));
-	const menuLatency = args.includes('--menu-latency');
+	const profile = args.includes('--profile');
+	const menuLatency = profile || args.includes('--menu-latency');
 	const webviewWarmup = args.includes('--webview-warmup');
 	const aiOffInterleave = args.includes('--ai-off-interleave');
 	if (
@@ -78,13 +86,14 @@ function parseArgs(args) {
 				arg !== configArg &&
 				arg !== samplesArg &&
 				arg !== warmupArg &&
+				arg !== '--profile' &&
 				arg !== '--menu-latency' &&
 				arg !== '--webview-warmup' &&
 				arg !== '--ai-off-interleave'
 		)
 	)
 		throw new Error(
-			'Usage: --config-dir=<existing configuration folder> [--samples=3] [--warmup=1] [--menu-latency] [--webview-warmup] [--ai-off-interleave]'
+			'Usage: [--config-dir=<existing configuration folder>] [--samples=3] [--warmup=1] [--menu-latency] [--webview-warmup] [--ai-off-interleave] [--profile]'
 		);
 	const samples = samplesArg ? Number(samplesArg.slice('--samples='.length)) : 3;
 	if (!Number.isInteger(samples) || samples < 1 || samples > 100)
@@ -92,7 +101,9 @@ function parseArgs(args) {
 	const warmup = warmupArg ? Number(warmupArg.slice('--warmup='.length)) : 1;
 	if (!Number.isInteger(warmup) || warmup < 0 || warmup > 10)
 		throw new Error('--warmup must be an integer from 0 to 10.');
-	return { configArg, samples, warmup, menuLatency, webviewWarmup, aiOffInterleave };
+	if (profile && (aiOffInterleave || !warmup))
+		throw new Error('--profile needs a warm-up boot, and one version of the driver.');
+	return { configArg, samples, warmup, menuLatency, webviewWarmup, aiOffInterleave, profile };
 }
 
 /**
@@ -116,16 +127,16 @@ function summarizeSamples(results) {
 
 async function main() {
 	if (process.platform !== 'win32') throw new Error('This benchmark requires Windows.');
-	const { configArg, samples, warmup, menuLatency, webviewWarmup, aiOffInterleave } = parseArgs(
-		process.argv.slice(2)
-	);
-	if (!configArg) throw new Error('--config-dir is required; the live configuration is read only.');
-	const configSource = path.resolve(configArg.slice('--config-dir='.length));
-	if (!fs.statSync(configSource).isDirectory())
-		throw new Error('The configuration folder is missing.');
+	const { configArg, samples, warmup, menuLatency, webviewWarmup, aiOffInterleave, profile } =
+		parseArgs(process.argv.slice(2));
 	const ahk = process.env.ERGOPTI_AHK_EXE || 'C:/Program Files/AutoHotkey/v2/AutoHotkey64.exe';
 	if (!fs.existsSync(ahk)) throw new Error('AutoHotkey v2 is missing; set ERGOPTI_AHK_EXE.');
 	const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-startup-benchmark-'));
+	// A configuration folder is only read; without one, a used driver's stands for it.
+	const configSource = configArg
+		? path.resolve(configArg.slice('--config-dir='.length))
+		: path.join(scratch, 'used-config');
+	if (!configArg) writeUsedConfiguration(configSource, WINDOWS);
 	const code = createStartupCodeFixture(path.join(scratch, 'code'), WINDOWS);
 	const wrapper = path.join(code.windows, `.ergopti_startup_benchmark_${process.pid}.ahk`);
 	const results = [];
@@ -154,7 +165,17 @@ async function main() {
 				throw new Error('The private browser warm-up seam changed; refusing misleading timings.');
 			fs.writeFileSync(entry, source.replace(guard, 'WebView_BeginBrowserWarmup()'));
 		}
-		fs.writeFileSync(wrapper, `\uFEFF#Requires AutoHotkey v2.0+\n#Include ${app.ahk}\n`);
+		const report = path.join(scratch, 'profile.tsv');
+		// The smoke calls this at ready, before it ends the process.
+		const inspect = profile ? `_DriverStartupSmokeInspect := (*) => ${Profile.MARK}.Write()\n` : '';
+		const runtime = profile ? Profile.profileRuntime(report) : '';
+		fs.writeFileSync(
+			wrapper,
+			`\uFEFF#Requires AutoHotkey v2.0+\n${inspect}#Include ${app.ahk}\n${runtime}`
+		);
+		const marked = profile && Profile.createProfile(code.windows);
+		const profiles = [];
+		if (marked) marked.mark(new Set());
 		const variantDir = path.join(code.windows, '_generated', 'ai_off');
 		let forwarder = null;
 		if (aiOffInterleave) {
@@ -186,6 +207,10 @@ async function main() {
 					fs.writeFileSync(path.join(variantDir, 'ai', 'graph.ahk'), forwarder);
 				}
 				results.push(await bootOnce(sample, graph));
+				if (!marked) continue;
+				const seen = Profile.readProfile(fs.readFileSync(report, 'utf8'));
+				if (sample < warmup) marked.mark(Profile.busyFunctions(seen));
+				else profiles.push(seen);
 			}
 		}
 		if (aiOffInterleave) {
@@ -209,6 +234,13 @@ async function main() {
 				})
 			);
 		} else console.log(JSON.stringify(summarizeSamples(results)));
+		for (const figure of marked ? ['total', 'own'] : [])
+			console.log(
+				[
+					`Costliest functions, ${figure} time:`,
+					...Profile.costliest(profiles, figure, PROFILE_LINES)
+				].join('\n')
+			);
 	} finally {
 		code.close();
 		fs.rmSync(wrapper, { force: true });

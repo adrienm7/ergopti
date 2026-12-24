@@ -91,9 +91,13 @@ select {
 	margin: 0.5rem 0 0;
 }
 
-.message:empty,
-.missing:empty,
-.found:empty {
+/* What is said aloud stays in the page while empty: a reader announces a change only in
+ * a line it already holds. */
+.message:empty {
+	margin: 0;
+}
+
+.missing:empty {
 	display: none;
 }
 

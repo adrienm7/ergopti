@@ -382,6 +382,31 @@ helpers.describe("error window bridge (linux): policy and deferral (error-dialog
 		end)
 	end)
 
+	for _, cause in ipairs({ "shutdown", "restart" }) do
+		helpers.it("(error-dialog-ending) a window due during a requested " .. cause .. " stays closed", function()
+			with_bridge(nil, function(bridge, context)
+				local restarter = require("updater.engine.restarter")
+				local original, ending = restarter.own_stop_requested, false
+				local function answer() return ending end
+				if cause == "shutdown" then bridge.shutdown_requested = answer else restarter.own_stop_requested = answer end
+				local ok, err = pcall(function()
+					bridge.init()
+					bridge.on_error("reload", "Refused: %s", "Refused: busy")
+					ending = true
+					run_deferred(context)
+					helpers.assert_eq(context.shown, 0, "no window opens in a process that is ending")
+					helpers.assert_eq(#context.notified, 0, "nor is it announced: the log keeps the error")
+					ending = false
+					bridge.on_error("menu", "Other", "Other")
+					run_deferred(context)
+					helpers.assert_eq(context.shown, 1, "the policy is free when the process lives on")
+				end)
+				restarter.own_stop_requested = original
+				if not ok then error(err, 0) end
+			end)
+		end)
+	end
+
 	helpers.it("the same signature opens once; errors while pending or open are folded (error-dialog-linux)", function()
 		with_bridge(nil, function(bridge, context)
 			bridge.init()

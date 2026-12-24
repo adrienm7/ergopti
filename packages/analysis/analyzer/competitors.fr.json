@@ -1,3 +1,8 @@
 {
-	"The only analyzer found that models French dead keys, which matters for Ergopti's accented letters.": "Le seul analyseur trouvé qui tienne compte des touches mortes françaises, ce qui compte pour les lettres accentuées d’Ergopti."
+	"The only analyzer found that models French dead keys, which matters for Ergopti's accented letters.": "Le seul analyseur trouvé qui tienne compte des touches mortes françaises, ce qui compte pour les lettres accentuées d’Ergopti.",
+	"On the same MonkeyRacer text Colemak scores 1.53% SFB in cmini and 1.20% in genkey because of the denominator; a regression test must pin the tool commit, the corpus hash, the fingering and the denominator.": "Sur le même texte de MonkeyRacer, Colemak obtient 1,53 % de SFB dans cmini et 1,20 % dans genkey, à cause du dénominateur. Un test de non-régression doit fixer le commit de l’outil, l’empreinte du corpus, le doigté et le dénominateur.",
+	"git tag": "tag git",
+	"free": "gratuit",
+	"web, no version": "site web, sans version",
+	"The analyzer the AKL community quotes on Discord, with 18 pre-built corpora.": "L’analyseur que cite la communauté AKL sur Discord, avec 18 corpus déjà préparés."
 }

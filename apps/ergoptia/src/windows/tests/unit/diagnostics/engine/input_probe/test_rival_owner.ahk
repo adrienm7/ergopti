@@ -124,4 +124,5 @@ _IPR_Case(Mode) {
 
 
 Test("Input probe rival: current owned repetition emits its actual native rival (input-probe-rival-owner)", _IPR_Case.Bind("current"))
+Test("Input probe rival: a text that arrives late is waited for, not judged garbled (input-probe-rival-late)", _IPR_Case.Bind("late"))
 Test("Input probe rival: native pause after target admission refuses rival emission (input-probe-rival-owner)", _IPR_Case.Bind("pause"))

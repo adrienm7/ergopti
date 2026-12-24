@@ -721,8 +721,8 @@ const GENERATORS = [
 	{
 		script: 'codegen/codegen-keyviz-bundle.cjs',
 		precommitInputs: ['{keyviz}/src/', '{tools}/codegen/codegen-keyviz-bundle.cjs'],
-		outputs: ['bundle', 'drawing'].map(
-			(part) => `{ergoptia.shared}/ui/_generated/keyviz_${part}.js`
+		outputs: ['bundle.js', 'drawing.js', 'drawing.css'].map(
+			(part) => `{ergoptia.shared}/ui/_generated/keyviz_${part}`
 		)
 	},
 	{

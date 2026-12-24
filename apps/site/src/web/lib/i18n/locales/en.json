@@ -378,6 +378,13 @@
 		"terms": "Words used here",
 		"related": "Read next",
 		"sources": "Sources",
+		"percentage": "{value}%",
+		"quotes": {
+			"title": "Quotations translated from English",
+			"first": "translated from English, {count}",
+			"next": "transl. {count}",
+			"back": "Back to quotation {count}"
+		},
 		"accessed": "read on {date}",
 		"pending": "value pending",
 		"table": "Table {count}",
@@ -633,6 +640,8 @@
 			"title": "{name}: reference",
 			"install": "Not published to npm yet",
 			"where": "Where to change what",
+			"from_code": "Written from the comments of the code.",
+			"from_commits": "Written from the commits.",
 			"reference": "Reference",
 			"changelog": "Changes",
 			"source": "Source code",

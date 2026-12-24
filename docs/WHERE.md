@@ -64,6 +64,16 @@ App Cloner and Encryptor, and the way the application lists, chooses, opens and 
 - Change App Cloner or Encryptor on Windows: [`packages/features/apps/src/windows`](../packages/features/apps/src/windows)
 - Change App Cloner or Encryptor on Linux: [`packages/features/apps/src/linux`](../packages/features/apps/src/linux)
 
+### clipboard
+
+Reads, writes and gives back the clipboard on each system, so a function can borrow it without losing what the user had copied. (package, `@ergopti/clipboard`)
+
+- The module: [`packages/services/clipboard`](../packages/services/clipboard)
+- Change how the clipboard is read or given back on Windows: [`packages/services/clipboard/src/windows/adapters/clipboard.ahk`](../packages/services/clipboard/src/windows/adapters/clipboard.ahk)
+- Change how the clipboard is read or given back on macOS: [`packages/services/clipboard/src/macos/adapters/clipboard.lua`](../packages/services/clipboard/src/macos/adapters/clipboard.lua)
+- Change how the clipboard is read or given back on Linux: [`packages/services/clipboard/src/linux/adapters/clipboard.lua`](../packages/services/clipboard/src/linux/adapters/clipboard.lua)
+- Let another macOS function borrow the clipboard: [`packages/services/clipboard/src/macos/borrowers.lua`](../packages/services/clipboard/src/macos/borrowers.lua)
+
 ### corpus
 
 The text corpus the layout analysis counts: texts, word frequency lists and count tables per language, with their licence register. (package, `@ergopti/corpus`)
@@ -179,7 +189,7 @@ Loads the user-facing strings of every locale with their fallback cascade, for t
 
 ### keyboard-web
 
-The browser adapters of the keyboard features: CapsWord, the navigation layer and the repeat and magic keys, replaying the drivers shared corpora. (package, `@ergopti/keyboard-web`)
+The browser adapters of the keyboard features: CapsWord, the navigation layer and the repeat and magic keys, replaying the drivers' shared corpora. (package, `@ergopti/keyboard-web`)
 
 - The module: [`packages/features/keyboard-web`](../packages/features/keyboard-web)
 

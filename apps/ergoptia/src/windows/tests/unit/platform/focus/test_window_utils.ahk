@@ -74,15 +74,25 @@ Test("window_utils: system window class blacklist works with || membership", _WU
 ; window in front three times. It must still name the window AutoHotkey's own
 ; lookups name, or a verdict would be read for another control.
 _TWU_PasswordGateNamesTheFocusedControl() {
-	Expected := 0
-	try Expected := ControlGetHwnd(ControlGetFocus("A"), "A")
-	if !Expected
-		try Expected := WinGetID("A")
+	Lookup() {
+		Hwnd := 0
+		try Hwnd := ControlGetHwnd(ControlGetFocus("A"), "A")
+		if !Hwnd
+			try Hwnd := WinGetID("A")
+		return Hwnd
+	}
+	; The answers are of one moment only when the focus did not move meanwhile.
+	Started := A_TickCount
+	loop {
+		Expected := Lookup()
+		Metrics := KL_FocusedHostHwnd(), Ai := SFD_FocusedHwnd(), Token := WIGetFocusedControlToken()
+		Settled := Lookup() == Expected
+	} until Settled || TickElapsed(Started) >= TEST_NATIVE_SETTLE_TIMEOUT_MS
+	AssertTrue(Settled, "the focus of the desktop never stayed still for one comparison")
 	; A desktop with no window in front has nothing to compare: both answer 0.
-	AssertEqual(Expected, KL_FocusedHostHwnd(), "the metrics gate judges the focused control")
-	AssertEqual(Expected, SFD_FocusedHwnd(), "the AI gate judges the same control")
-	AssertEqual(WIGetFocusedControlToken(), KL_FocusedHostHwnd(),
-		"the gate and the context its worker answers for share one identity")
+	AssertEqual(Expected, Metrics, "the metrics gate judges the focused control")
+	AssertEqual(Expected, Ai, "the AI gate judges the same control")
+	AssertEqual(Token, Metrics, "the gate and the context its worker answers for share one identity")
 }
 Test("focus: both password gates name the focused control (password-gate-focus)",
 	_TWU_PasswordGateNamesTheFocusedControl)

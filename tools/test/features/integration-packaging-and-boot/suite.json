@@ -368,6 +368,22 @@
 			"cmd": "node",
 			"args": ["tools/test/test-macos-update-proof.cjs"],
 			"repro": "npm run test:macos-update-proof"
+		},
+		{
+			"id": "linux-update-proof",
+			"ordinal": 968,
+			"name": "the published Linux releases update themselves to the package of the run",
+			"cmd": "node",
+			"args": ["tools/test/test-linux-update-proof.cjs"],
+			"repro": "npm run test:linux-update-proof"
+		},
+		{
+			"id": "windows-update-proof",
+			"ordinal": 969,
+			"name": "the published Windows applications update themselves to the application of the run",
+			"cmd": "node",
+			"args": ["tools/test/test-windows-update-proof.cjs"],
+			"repro": "npm run test:windows-update-proof"
 		}
 	]
 }

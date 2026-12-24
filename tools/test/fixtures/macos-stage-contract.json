@@ -893,7 +893,7 @@
 					"if": "${{ always() }}"
 				},
 				{
-					"name": "Refuse an update key or certificate the installed copies do not know",
+					"name": "Refuse a release the installed copies would not take for an update",
 					"if": "${{ inputs.release == 'true' }}",
 					"shell": "bash"
 				},

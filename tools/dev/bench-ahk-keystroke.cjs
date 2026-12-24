@@ -33,7 +33,7 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 const { app } = require('../lib/identifiers.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
-const ConfigKeys = require('../lib/_generated/config_keys.cjs');
+const { usedConfiguration } = require('./lib/ahk-used-config.cjs');
 const { benchmarkFixturePaths } = require('./bench-ahk-startup.cjs');
 const {
 	createStartupCodeFixture,
@@ -55,8 +55,6 @@ const POWERSHELL_CHECK = 'SetTimer(ShellRunner_CheckWinPsAtStart, -1)';
 
 // The switches a benchmark turns on: what a keystroke crosses. The AI stays off,
 // since it would start a model server.
-const CATEGORIES = ConfigKeys.KEY.CATEGORY_ENABLED;
-const BENCHED_SECTIONS = new RegExp(`^(${CATEGORIES}|hotstrings|metrics)(\\.|$)`);
 
 /**
  * Reads the command line.
@@ -71,27 +69,6 @@ function parseArgs(args) {
 	if (!Number.isInteger(rounds) || rounds < 1 || rounds > MAX_ROUNDS)
 		throw new Error(`--rounds must be an integer from 1 to ${MAX_ROUNDS}.`);
 	return { rounds, wine: args.includes('--wine') };
-}
-
-/**
- * The shipped configuration with every switch a keystroke crosses turned on.
- * @param {string} template The text of _generated/config_template.toml.
- * @returns {string}
- */
-function benchmarkConfig(template) {
-	let section = '';
-	return template
-		.replace(/^\uFEFF/, '')
-		.split('\n')
-		.map((line) => {
-			const header = /^\[([^\]]+)\]/.exec(line);
-			if (header) section = header[1];
-			const isSwitch = section === CATEGORIES ? /^\w+ = false/ : /^(enabled|\w+_enabled) = false/;
-			return BENCHED_SECTIONS.test(section) && isSwitch.test(line)
-				? line.replace('= false', '= true')
-				: line;
-		})
-		.join('\n');
 }
 
 /**
@@ -117,7 +94,7 @@ function writeConfiguration(fixture, wine) {
 	const template = path.join(WINDOWS, '_generated', 'config_template.toml');
 	fs.writeFileSync(
 		path.join(config, 'autohotkey', 'config.toml'),
-		benchmarkConfig(fs.readFileSync(template, 'utf8'))
+		usedConfiguration(fs.readFileSync(template, 'utf8'))
 	);
 	const { pathsFile } = benchmarkFixturePaths(fixture);
 	fs.mkdirSync(path.dirname(pathsFile), { recursive: true });
@@ -239,7 +216,6 @@ if (require.main === module) {
 
 module.exports = {
 	DEFAULT_AHK,
-	benchmarkConfig,
 	interpreterPath,
 	launchCommand,
 	parseArgs,

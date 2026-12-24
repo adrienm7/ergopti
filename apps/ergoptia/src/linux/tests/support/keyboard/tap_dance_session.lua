@@ -19,9 +19,10 @@ M.HEAD = '[tap_hold]\nenabled = true\ninherit_defaults = false\ntime_activation_
 --- keyboard, "a" by default) and returns what the desktop receives as
 --- "code:value" rows, the actions run, and both in the order they left.
 --- `config` is the user's config.toml, for the key combinations.
-function M.with_session(text, body, config)
+--- `keyboards` names the keyboard of each source, { b = "046d_c31c" }.
+function M.with_session(text, body, config, keyboards)
 	local Fixture = require("tests.support.core.input_owner_fixture")
-	Fixture.with_manager_session({ tap_hold_text = text, nav_fixture = true, public_chords = config ~= nil,
+	Fixture.with_manager_session({ tap_hold_text = text, nav_fixture = true, keyboards = keyboards, public_chords = config ~= nil,
 		before_manager = config and function(s) s.bytes = config end or nil,
 		action_names = { "caps_word", "copy", "cut", "paste", "paste_plain", "select_all", "ctrl_backspace" } }, function(s)
 		-- Each action keeps how many keys had left when it ran.

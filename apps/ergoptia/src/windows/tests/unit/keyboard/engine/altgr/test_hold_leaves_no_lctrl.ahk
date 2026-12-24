@@ -89,6 +89,8 @@ _AHNL_With(World, Kana, AltGrLevel, Body) {
 	try
 		return Body.Call(World)
 	finally {
+		; A sent Backspace edits the word, which asks for a new suggestion.
+		_PrefixInvalidateDeferredEffects()
 		_AHK_SendBatch := Saved.Send
 		_AHK_SendEvent := Saved.SendEvent
 		_TapHoldKeyIsDown := Saved.KeyIsDown

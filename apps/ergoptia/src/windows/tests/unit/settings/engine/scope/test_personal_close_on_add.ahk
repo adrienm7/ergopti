@@ -54,6 +54,9 @@ _PCAP_Case(Mode, Logs) {
 	SavedCounts := IsSet(_FmtCountCache) ? _FmtCountCache : unset
 	SavedDefault := IsSet(_PrevDefaultLabel) ? _PrevDefaultLabel : unset
 	State := MasterGateState(), SavedState := State.Clone()
+	; Rows of menus that earlier tests released are dead: the rebuild below drops them,
+	; and they read here as registrations this case had lost (dispatch-owner-leak).
+	MenuDispatcher_PruneMenu(Menu())
 	Tables := [_MenuDispatchCallbacks, _MenuDispatchLastFire, _MenuDispatchTokens,
 		_MenuDispatchClickSequences, _MenuDispatchOwnerHandles], Before := []
 	for Table in Tables

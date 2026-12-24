@@ -4,12 +4,13 @@
  * ==============================================================================
  * MODULE: Layout Optimizer Page
  * DESCRIPTION:
- * The « Optimiser » tab of Ergopti Studio, in four steps: pick a corpus and
- * a start layout (or a random arrangement of its keys); say what may move;
- * run with the Comparer's score settings and a budget; watch the best layout
- * found so far beside the start, its score and its metrics against the
- * start; stop at any time; open the result in « Éditer » or compare it in
- * « Comparer ». Everything runs in the page.
+ * The « Optimiser » tab of the Lab's analyser, in four views: prepare (the
+ * start layout or a random arrangement of its keys, what may move, the
+ * search), the result (the best layout found so far beside the start, its
+ * score and its metrics against it), the other options (the layouts that
+ * exist, the next best ones found) and the small swaps. A run stops at any
+ * time; its layout opens in « Éditer » or in « Comparer ». Everything runs in
+ * the page.
  *
  * FEATURES & RATIONALE:
  * 1. Responsive: the search runs in Web Workers (optimizer_worker.js), one
@@ -71,9 +72,12 @@
  *    run's time above the start's score, with the evaluations per second, the
  *    same said in words and as a table (the drawing is hidden from assistive
  *    technology, its text is not).
- * 18. The result in sight: a run that ends on its own scrolls the page to the
- *    best layout found, smoothly unless motion is reduced; a stopped or
- *    failed run leaves the scroll alone.
+ * 18. The result in sight: a run opens the result's view, and one that ends on
+ *    its own scrolls to its answer if the reader is still there, smoothly
+ *    unless motion is reduced; a stopped or failed run leaves the scroll alone.
+ * 20. The frame of the analyser (answer_page.js): each view opens on its answer
+ *    (optimizer_answers.js). Its other tabs open the Comparer on the text and
+ *    the keyboard chosen here, and the Comparer opens this page the same way.
  * ==============================================================================
  */
 
@@ -145,6 +149,8 @@
 	const LIBRARY_CLOSEST = 5;
 	// The best layout's metrics are measured again at most this often (ms).
 	const METRICS_MS = 500;
+	// The start layout is scored for the first answer this long after the page (ms).
+	const MEASURE_MS = 100;
 	const HEIGHT_MESSAGE = 'ergopti-layout-optimizer:height';
 	// The progress chart: its width when its box is not laid out yet and its
 	// height (px, drawn at the box's width so the text keeps its size), its
@@ -189,289 +195,6 @@
 	const lang = new URLSearchParams(location.search).get('lang');
 	if (lang && /^[a-z]{2}$/.test(lang)) window._i18n_locale = lang;
 
-	// The page's markup; data-i18n attributes are filled by applyStrings(). Four
-	// numbered steps (corpus and start, what may move, run, result); the
-	// position constraints are sub-tabs, the search budget is folded. The task
-	// help under the header (an idea seen in the Layouts Wiki playground's Docs
-	// pane) is folded too, its title the disclosure's own heading.
-	const MARKUP = `<header class="lo-header">
-	<h1 data-i18n="layout_optimizer.title"></h1>
-	<p class="lo-muted lo-lead" data-i18n="layout_optimizer.intro"></p>
-</header>
-<details id="lo-help" class="lo-card lo-help">
-	<summary><h2 id="lo-help-title" data-i18n="layout_optimizer.help.title"></h2></summary>
-	<p class="lo-muted" data-i18n="layout_optimizer.help.intro"></p>
-	<section class="lo-help-topic" aria-labelledby="lo-help-setup">
-		<h3 id="lo-help-setup" data-i18n="layout_optimizer.help.setup_title"></h3>
-		<p data-i18n="layout_optimizer.help.setup_text"></p>
-	</section>
-	<section class="lo-help-topic" aria-labelledby="lo-help-move">
-		<h3 id="lo-help-move" data-i18n="layout_optimizer.help.move_title"></h3>
-		<p data-i18n="layout_optimizer.help.move_text"></p>
-	</section>
-	<section class="lo-help-topic" aria-labelledby="lo-help-run">
-		<h3 id="lo-help-run" data-i18n="layout_optimizer.help.run_title"></h3>
-		<p data-i18n="layout_optimizer.help.run_text"></p>
-	</section>
-	<section class="lo-help-topic" aria-labelledby="lo-help-result">
-		<h3 id="lo-help-result" data-i18n="layout_optimizer.help.result_title"></h3>
-		<p data-i18n="layout_optimizer.help.result_text"></p>
-	</section>
-	<section class="lo-help-topic" aria-labelledby="lo-help-get">
-		<h3 id="lo-help-get" data-i18n="layout_optimizer.help.get_title"></h3>
-		<p data-i18n="layout_optimizer.help.get_text"></p>
-	</section>
-	<section class="lo-help-topic" aria-labelledby="lo-help-shelf">
-		<h3 id="lo-help-shelf" data-i18n="layout_optimizer.help.shelf_title"></h3>
-		<p data-i18n="layout_optimizer.help.shelf_text"></p>
-	</section>
-	<p class="lo-muted" data-i18n="layout_optimizer.help.credit"></p>
-</details>
-<div class="lo-steps">
-<section class="lo-card lo-step lo-step-setup" aria-labelledby="lo-setup-title">
-	<h2 id="lo-setup-title" data-i18n="layout_optimizer.setup.title"></h2>
-	<div class="lo-fields">
-		<p class="lo-field"><label for="lo-corpus" data-i18n="layout_optimizer.corpus.label"></label>
-			<select id="lo-corpus"></select></p>
-		<p class="lo-field"><label for="lo-start" data-i18n="layout_optimizer.start.label"></label>
-			<select id="lo-start"></select></p>
-		<p class="lo-field"><label for="lo-keyboard" data-i18n="layout_optimizer.keyboard"></label>
-			<select id="lo-keyboard"></select></p>
-	</div>
-	<fieldset id="lo-custom" class="lo-field lo-custom" hidden>
-		<legend class="lo-sr-only" data-i18n="layout_optimizer.corpus.custom"></legend>
-		<textarea id="lo-text" rows="4" data-i18n-placeholder="layout_optimizer.corpus.paste_placeholder" data-i18n-aria-label="layout_optimizer.corpus.paste_placeholder"></textarea>
-		<p class="lo-file"><label for="lo-file" data-i18n="layout_optimizer.corpus.file"></label>
-			<input id="lo-file" type="file" accept=".txt,.md,.csv,.tsv,.html,.htm,.json,.tex,.docx,.odt,.pdf" /></p>
-		<p id="lo-text-status" class="lo-muted" role="status" aria-live="polite"></p>
-	</fieldset>
-	<div id="lo-shortcuts-box" class="lo-field lo-shortcuts">
-		<p id="lo-shortcuts-magic" class="lo-muted" hidden></p>
-	</div>
-	<fieldset class="lo-radios">
-		<legend data-i18n="layout_optimizer.start.mode"></legend>
-		<input type="radio" name="lo-start-mode" id="lo-start-mode-layout" value="layout" checked />
-		<label for="lo-start-mode-layout" data-i18n="layout_optimizer.start.mode_layout"></label>
-		<input type="radio" name="lo-start-mode" id="lo-start-mode-random" value="random" />
-		<label for="lo-start-mode-random" data-i18n="layout_optimizer.start.mode_random"></label>
-	</fieldset>
-</section>
-<section class="lo-card lo-step lo-step-move" aria-labelledby="lo-move-title">
-	<h2 id="lo-move-title" data-i18n="layout_optimizer.constraints.title"></h2>
-	<p class="lo-muted" data-i18n="layout_optimizer.constraints.fixed"></p>
-	<ul id="lo-switches" class="lo-switches"></ul>
-	<fieldset id="lo-change" class="lo-change">
-		<legend data-i18n="layout_optimizer.change.title"></legend>
-		<p class="lo-muted" data-i18n="layout_optimizer.change.help"></p>
-		<fieldset id="lo-change-presets" class="lo-radios lo-change-presets">
-			<legend data-i18n="layout_optimizer.change.presets"></legend>
-		</fieldset>
-		<p class="lo-change-row">
-			<label for="lo-change-weight" data-i18n="layout_optimizer.change.weight"></label>
-			<input id="lo-change-weight" type="range" min="0" step="0.1" aria-describedby="lo-change-weight-help" />
-			<output id="lo-change-weight-value" for="lo-change-weight"></output>
-		</p>
-		<p id="lo-change-weight-help" class="lo-muted lo-note" data-i18n="layout_optimizer.change.weight_help"></p>
-		<p class="lo-change-row">
-			<input id="lo-change-limit" type="checkbox" />
-			<label id="lo-change-limit-label" for="lo-change-limit" data-i18n="layout_optimizer.change.limit"></label>
-			<input id="lo-change-max" type="number" min="0" max="200" step="1"
-				aria-labelledby="lo-change-limit-label lo-change-max-unit" />
-			<label id="lo-change-max-unit" for="lo-change-max" data-i18n="layout_optimizer.change.limit_unit"></label>
-		</p>
-		<p class="lo-muted lo-note" data-i18n="layout_optimizer.change.limit_help"></p>
-	</fieldset>
-	<h3 id="lo-place-title" data-i18n="layout_optimizer.place.title"></h3>
-	<div class="lo-tabs" role="tablist" aria-labelledby="lo-place-title">
-		<button type="button" role="tab" id="lo-tab-pins" aria-controls="lo-panel-pins" data-i18n="layout_optimizer.pins.title"></button>
-		<button type="button" role="tab" id="lo-tab-shortcuts" aria-controls="lo-panel-shortcuts" data-i18n="layout_optimizer.shortcuts.tab"></button>
-		<button type="button" role="tab" id="lo-tab-zones" aria-controls="lo-panel-zones" data-i18n="layout_optimizer.zones.title"></button>
-	</div>
-	<section id="lo-panel-pins" class="lo-tab-panel" role="tabpanel" aria-labelledby="lo-tab-pins">
-		<p class="lo-muted" data-i18n="layout_optimizer.pins.help"></p>
-		<div class="lo-board-box"><div id="lo-pin-board" class="lo-board lo-pin-board"></div></div>
-	</section>
-	<section id="lo-panel-shortcuts" class="lo-tab-panel" role="tabpanel" aria-labelledby="lo-tab-shortcuts" hidden>
-		<p class="lo-muted" data-i18n="layout_optimizer.qwerty.help"></p>
-		<fieldset class="lo-radios">
-			<legend data-i18n="layout_optimizer.qwerty.mode"></legend>
-			<input type="radio" name="lo-shortcut-mode" id="lo-shortcut-mode-letter" value="letter" checked />
-			<label for="lo-shortcut-mode-letter" data-i18n="layout_optimizer.qwerty.mode_letter"></label>
-			<input type="radio" name="lo-shortcut-mode" id="lo-shortcut-mode-shortcut" value="shortcut" />
-			<label for="lo-shortcut-mode-shortcut" data-i18n="layout_optimizer.qwerty.mode_shortcut"></label>
-		</fieldset>
-		<div class="lo-buttons" id="lo-qwerty-presets"></div>
-		<div class="lo-board-box"><div id="lo-qwerty-board" class="lo-board"></div></div>
-		<p class="lo-muted lo-note" data-i18n="layout_optimizer.qwerty.scored"></p>
-	</section>
-	<section id="lo-panel-zones" class="lo-tab-panel" role="tabpanel" aria-labelledby="lo-tab-zones" hidden>
-		<p class="lo-muted" data-i18n="layout_optimizer.zones.help"></p>
-		<div class="lo-buttons">
-			<p class="lo-field lo-inline"><label for="lo-zone-char" data-i18n="layout_optimizer.zones.char"></label>
-				<select id="lo-zone-char"></select></p>
-			<button type="button" id="lo-zone-clear" data-i18n="layout_optimizer.zones.clear"></button>
-			<button type="button" id="lo-zones-clear" data-i18n="layout_optimizer.zones.clear_all"></button>
-		</div>
-		<div class="lo-board-box"><div id="lo-zone-board" class="lo-board"></div></div>
-		<p id="lo-zones-summary" class="lo-muted" role="status"></p>
-	</section>
-</section>
-<section class="lo-card lo-step lo-step-run" aria-labelledby="lo-run-title">
-	<h2 id="lo-run-title" data-i18n="layout_optimizer.run_title"></h2>
-	<section class="lo-settings" aria-labelledby="lo-settings-title">
-		<h3 id="lo-settings-title" data-i18n="layout_optimizer.settings.title"></h3>
-		<p class="lo-muted" data-i18n="layout_optimizer.settings.help"></p>
-		<ul id="lo-settings-list" class="lo-settings-list"></ul>
-		<button type="button" id="lo-settings-edit" data-i18n="layout_optimizer.settings.edit"></button>
-	</section>
-	<p class="lo-method">
-		<label for="lo-method" data-i18n="layout_optimizer.method.label"></label>
-		<select id="lo-method" aria-describedby="lo-method-help"></select>
-	</p>
-	<p id="lo-method-help" class="lo-muted lo-method-help"></p>
-	<details class="lo-advanced">
-		<summary data-i18n="layout_optimizer.budget.advanced"></summary>
-		<div class="lo-row">
-			<p class="lo-field"><label for="lo-seconds" data-i18n="layout_optimizer.budget.seconds"></label>
-				<input id="lo-seconds" type="number" min="1" max="3600" step="1" /></p>
-			<p class="lo-field"><label for="lo-iterations" data-i18n="layout_optimizer.budget.iterations"></label>
-				<input id="lo-iterations" type="number" min="10" max="1000000" step="10" /></p>
-			<p class="lo-field"><label for="lo-restarts" data-i18n="layout_optimizer.budget.restarts"></label>
-				<input id="lo-restarts" type="number" min="1" max="64" step="1" /></p>
-			<p class="lo-field"><label for="lo-seed" data-i18n="layout_optimizer.budget.seed"></label>
-				<input id="lo-seed" type="number" min="0" max="4294967295" step="1" /></p>
-			<p class="lo-field"><label for="lo-accuracy" data-i18n="layout_optimizer.budget.accuracy"></label>
-				<select id="lo-accuracy" data-i18n-option-prefix="layout_optimizer.accuracy">
-					<option value="full"></option>
-					<option value="fast"></option>
-				</select></p>
-		</div>
-		<p class="lo-muted" data-i18n="layout_optimizer.budget.help"></p>
-	</details>
-	<div class="lo-buttons lo-run-buttons">
-		<button type="button" id="lo-run" class="lo-primary" data-i18n="layout_optimizer.run"></button>
-		<button type="button" id="lo-stop" data-i18n="layout_optimizer.stop" disabled></button>
-	</div>
-	<progress id="lo-progress" max="1" value="0" aria-labelledby="lo-status"></progress>
-	<p id="lo-status" class="lo-muted" role="status" aria-live="polite"></p>
-	<button type="button" id="lo-retry" data-i18n="layout_optimizer.retry" hidden></button>
-</section>
-<section id="lo-result" class="lo-card lo-step lo-step-result" aria-labelledby="lo-result-title" hidden>
-	<h2 id="lo-result-title" data-i18n="layout_optimizer.result.title"></h2>
-	<p id="lo-result-method" class="lo-muted"></p>
-	<dl id="lo-score" class="lo-tiles">
-		<div class="lo-tile"><dt class="lo-tile-label" data-i18n="layout_optimizer.result.start"></dt>
-			<dd class="lo-tile-value"><output id="lo-score-start"></output></dd></div>
-		<div class="lo-tile lo-tile-best"><dt class="lo-tile-label" data-i18n="layout_optimizer.result.best"></dt>
-			<dd class="lo-tile-value"><output id="lo-score-best"></output></dd></div>
-		<div id="lo-score-change" class="lo-tile"><dt class="lo-tile-label" data-i18n="layout_optimizer.result.change"></dt>
-			<dd class="lo-tile-value"><output id="lo-score-gain"></output></dd></div>
-	</dl>
-	<figure id="lo-chart" class="lo-chart" aria-labelledby="lo-chart-title" hidden>
-		<figcaption id="lo-chart-title" data-i18n="layout_optimizer.chart.title"></figcaption>
-		<div class="lo-chart-box">
-			<svg id="lo-chart-svg" class="lo-chart-svg" aria-hidden="true" focusable="false"></svg>
-			<p id="lo-chart-tip" class="lo-chart-tip" aria-hidden="true" hidden></p>
-		</div>
-		<p id="lo-chart-summary" class="lo-chart-summary"></p>
-		<details class="lo-chart-details">
-			<summary data-i18n="layout_optimizer.chart.table"></summary>
-			<div class="lo-table-box"><table class="lo-table lo-chart-table">
-				<thead><tr>
-					<th scope="col" data-i18n="layout_optimizer.chart.time"></th>
-					<th scope="col" data-i18n="layout_optimizer.chart.best"></th>
-					<th scope="col" data-i18n="layout_optimizer.chart.gain"></th>
-				</tr></thead>
-				<tbody id="lo-chart-rows"></tbody>
-			</table></div>
-		</details>
-	</figure>
-	<div class="lo-boards">
-		<figure class="lo-figure">
-			<figcaption data-i18n="layout_optimizer.start.label"></figcaption>
-			<div class="lo-board-box"><div id="lo-start-board" class="lo-board"></div></div>
-		</figure>
-		<figure class="lo-figure">
-			<figcaption data-i18n="layout_optimizer.result.best_board"></figcaption>
-			<div class="lo-board-box"><div id="lo-result-board" class="lo-board"></div></div>
-		</figure>
-	</div>
-	<p id="lo-changed" class="lo-muted"></p>
-	<section id="lo-tradeoff" class="lo-tradeoff" aria-labelledby="lo-tradeoff-title">
-		<h3 id="lo-tradeoff-title" data-i18n="layout_optimizer.tradeoff.title"></h3>
-		<dl id="lo-tradeoff-facts" class="lo-tradeoff-facts"></dl>
-		<meter id="lo-tradeoff-meter" class="lo-tradeoff-meter" min="0" max="100" value="0" aria-hidden="true"></meter>
-		<h4 id="lo-tradeoff-moved-title" data-i18n="layout_optimizer.tradeoff.moved_title"></h4>
-		<ol id="lo-tradeoff-list" class="lo-tradeoff-list" aria-labelledby="lo-tradeoff-moved-title"></ol>
-	</section>
-	<details id="lo-board-table" class="lo-chart-details lo-board-table">
-		<summary id="lo-board-table-title" data-i18n="layout_optimizer.result.table"></summary>
-		<section class="lo-table-box lo-board-table-box" tabindex="0"
-			aria-labelledby="lo-board-table-title"><table class="lo-table">
-			<thead><tr>
-				<th scope="col" data-i18n="layout_editor.board.table_key"></th>
-				<th scope="col" data-i18n="layout_optimizer.start.label"></th>
-				<th scope="col" data-i18n="layout_optimizer.result.best_board"></th>
-				<th scope="col" data-i18n="layout_optimizer.result.table_changed"></th>
-			</tr></thead>
-			<tbody id="lo-board-rows"></tbody>
-		</table></section>
-	</details>
-	<h3 data-i18n="layout_optimizer.result.metrics"></h3>
-	<div class="lo-metric-tables">
-	<div class="lo-table-box"><table class="lo-table">
-		<thead><tr>
-			<th data-i18n="layout_optimizer.result.metric"></th>
-			<th data-i18n="layout_optimizer.result.start"></th>
-			<th data-i18n="layout_optimizer.result.best"></th>
-			<th data-i18n="layout_optimizer.result.change"></th>
-		</tr></thead>
-		<tbody id="lo-metrics"></tbody>
-	</table></div>
-	<div class="lo-table-box"><table class="lo-table">
-		<thead><tr>
-			<th data-i18n="layout_optimizer.result.metric"></th>
-			<th data-i18n="layout_optimizer.result.start"></th>
-			<th data-i18n="layout_optimizer.result.best"></th>
-			<th data-i18n="layout_optimizer.result.change"></th>
-		</tr></thead>
-		<tbody id="lo-metrics-more"></tbody>
-	</table></div>
-	</div>
-	<div class="lo-buttons">
-		<button type="button" id="lo-open-editor" class="lo-primary" data-i18n="layout_optimizer.result.open_editor" disabled></button>
-		<button type="button" id="lo-open-comparer" data-i18n="layout_optimizer.result.open_comparer" disabled></button>
-	</div>
-	<section id="lo-get" class="lo-get" aria-labelledby="lo-get-title">
-		<h3 id="lo-get-title" data-i18n="layout_optimizer.get.title"></h3>
-		<p class="lo-muted" data-i18n="layout_optimizer.get.help"></p>
-		<p class="lo-buttons">
-			<label for="lo-get-format" data-i18n="layout_editor.export.format"></label>
-			<select id="lo-get-format"></select>
-			<button type="button" id="lo-get-download" class="lo-primary" data-i18n="layout_editor.export.download" disabled></button>
-		</p>
-		<p class="lo-buttons">
-			<button type="button" id="lo-get-install" data-i18n="layout_editor.btn.install" aria-describedby="lo-get-install-note" disabled></button>
-			<button type="button" id="lo-get-emulate" data-i18n="layout_editor.btn.emulate" aria-describedby="lo-get-emulate-note" disabled></button>
-		</p>
-		<p id="lo-get-install-note" class="lo-muted lo-note"></p>
-		<p id="lo-get-emulate-note" class="lo-muted lo-note"></p>
-	</section>
-	<section id="lo-shelf" class="lo-shelf" aria-labelledby="lo-shelf-title" hidden>
-		<h3 id="lo-shelf-title" data-i18n="layout_optimizer.shelf.title"></h3>
-		<p class="lo-muted" data-i18n="layout_optimizer.shelf.help"></p>
-		<ol id="lo-shelf-list" class="lo-shelf-list"></ol>
-	</section>
-	<section id="lo-library" class="lo-library" aria-labelledby="lo-library-title" hidden>
-		<h3 id="lo-library-title" data-i18n="layout_optimizer.library.title"></h3>
-		<p class="lo-muted" data-i18n="layout_optimizer.library.help"></p>
-		<progress id="lo-library-progress" max="1" value="0" aria-labelledby="lo-library-status"></progress>
-		<p id="lo-library-status" class="lo-muted" role="status" aria-live="polite"></p>
-		<div id="lo-library-body" class="lo-library-content"></div>
-	</section>
-</section>
-</div>`;
-
 	/**
 	 * The language the page writes its numbers in: info_popover.js locale(),
 	 * the one language of every Studio page's numbers.
@@ -488,10 +211,9 @@
 
 	/**
 	 * The card that compares the optimized layout with the library: the
-	 * verdict in words, the best-scoring existing layout with a gauge of how
-	 * alike it is, and the most alike layouts as bars, each with its score
+	 * verdict in words, the best-scoring existing layout with its score, and the most alike layouts as bars, each with its score
 	 * gap and its buttons to open it in « Comparer » or « Éditer ». Every
-	 * visual repeats its number in text (the bars and the gauge are hidden
+	 * visual repeats its number in text (the bars are hidden
 	 * from assistive technology, their text is not).
 	 * @param {Document} doc - The document that makes the nodes.
 	 * @param {object} summary - LAYOUT_OPTIMIZER_RUNNER.librarySummary().
@@ -559,10 +281,13 @@
 			}
 			return row;
 		};
-		const facts = (entry) => {
+		const facts = (entry, scored) => {
 			const list = el('ul', 'lo-library-facts');
+			if (!scored)
+				list.append(
+					el('li', '', t('layout_optimizer.library.score', { score: number(entry.mark, 2) }))
+				);
 			list.append(
-				el('li', '', t('layout_optimizer.library.score', { score: number(entry.mark, 2) })),
 				el(
 					'li',
 					'',
@@ -583,23 +308,25 @@
 			return list;
 		};
 
-		// The best-scoring existing layout: a gauge of how alike it is.
+		// The best-scoring existing layout: its score first, how alike it is after.
 		const bestBox = el('section', 'lo-library-best');
 		const alike = best.similarity.weighted.sameKey;
-		const gauge = el('div', 'lo-gauge');
-		gauge.style.setProperty('--lo-gauge', String(Math.max(0, Math.min(100, alike))));
-		gauge.setAttribute('aria-hidden', 'true');
-		gauge.append(el('span', 'lo-gauge-value', percent(alike)));
+		const score = el('p', 'lo-library-score');
+		score.append(
+			el('strong', '', number(best.mark, 1)),
+			' ',
+			el('small', '', t('layout_analysis.table.score'))
+		);
 		const bestText = el('div', 'lo-library-best-text');
 		bestText.append(
 			el('p', 'lo-library-kicker', t('layout_optimizer.library.best_title')),
 			el('h4', 'lo-library-name', best.name),
 			el('p', 'lo-library-alike', t('layout_optimizer.library.alike', { value: percent(alike) })),
 			gapChip(best),
-			facts(best),
+			facts(best, true),
 			buttons(best)
 		);
-		bestBox.append(gauge, bestText);
+		bestBox.append(score, bestText);
 		box.push(bestBox);
 
 		// The most alike layouts: a bar each, same key over same finger and row.
@@ -687,7 +414,7 @@
 		const CHANGE = E.changePenalty();
 		root.classList.add('layout-optimizer');
 		// A constant of this script, no user data: safe as markup.
-		root.innerHTML = MARKUP;
+		root.innerHTML = window.LAYOUT_OPTIMIZER_MARKUP;
 		const $ = (id) => root.querySelector(`#${id}`);
 
 		// ============================
@@ -745,6 +472,9 @@
 		// ============================
 
 		const library = E.libraryLayouts();
+		// One collator for the 800 names: localeCompare makes one per comparison.
+		const byName = new Intl.Collator(undefined, { sensitivity: 'base' });
+		const libraryByName = library.slice().sort((a, b) => byName.compare(a.name, b.name));
 		const qwerty = library.find((layout) => layout.id === 'qwerty');
 		const state = {
 			editorLayouts: [],
@@ -773,6 +503,11 @@
 			bestLayout: null,
 			// The run's last layout, once it has ended: what « get it » hands on.
 			finalLayout: null,
+			// The best layout's total, and the start's mark on the text chosen before any run.
+			bestTotal: null,
+			preparedMark: null,
+			// How the library compares, once a run has ended (librarySummary()).
+			librarySummary: null,
 			// The change weight the run uses (score points per % moved).
 			weightInUse: 0,
 			lastMetrics: 0,
@@ -982,15 +717,12 @@
 				}
 				return node;
 			};
-			const sorted = library
-				.slice()
-				.sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
 			const groups = [];
 			if (state.editorLayouts.length)
 				groups.push(
 					group(t(`${PREFIX}start.editor_group`), state.editorLayouts.map(E.layoutFromRows))
 				);
-			groups.push(group(t(`${PREFIX}start.library_group`), sorted));
+			groups.push(group(t(`${PREFIX}start.library_group`), libraryByName));
 			select.replaceChildren(...groups);
 			select.value = startLayouts().some((layout) => layout.id === kept) ? kept : DEFAULT_START;
 			// The layout the editor handed over, once listed: chosen, and said in words.
@@ -1007,6 +739,7 @@
 		function sayHanded() {
 			setStatus(t(`${PREFIX}start.handed`, { name: state.handedName }));
 			$('lo-status').dataset.handed = 'true';
+			root.querySelector('.lo-launch').classList.add('is-ready');
 		}
 
 		/**
@@ -1048,7 +781,8 @@
 			const kept = select.value || O.DEFAULT_METHOD;
 			select.replaceChildren(
 				...O.METHODS.map((id) => {
-					const name = t(`${PREFIX}method.${id}.label`);
+					// What it is good for; its technical name is in its « i ».
+					const name = t(`${PREFIX}method.${id}.plain`);
 					const option = el(
 						'option',
 						'',
@@ -1074,7 +808,7 @@
 			why.id = 'lo-method-info';
 			const old = $('lo-method-info');
 			if (old) old.replaceWith(why);
-			else $('lo-method').after(why);
+			else root.querySelector('label[for="lo-method"]').after(why);
 		}
 
 		function fillSwitches() {
@@ -1222,7 +956,7 @@
 					label.append(
 						input,
 						document.createTextNode(
-							t(`${PREFIX}change.preset.${id}`, { weight: pointsPer(CHANGE.presets[id]) })
+							t(`${PREFIX}change.preset.${id}`, { weight: number(CHANGE.presets[id], 1) })
 						)
 					);
 					return label;
@@ -1231,10 +965,7 @@
 			syncChange();
 		}
 
-		/** A change weight in words: its number and the points unit, tied by a no-break space. */
-		const pointsPer = (weight) => withUnit(number(weight, 1), t('layout_analysis.unit.points'));
-
-		/** The change weight the slider holds: score points per % of the characters moved. */
+		/** The change weight the slider holds: a cost per % of the characters moved, on the engine's own scale. */
 		function changeWeight() {
 			const value = Number($('lo-change-weight').value);
 			if (!(Number.isFinite(value) && value >= 0 && value <= CHANGE.maxWeight))
@@ -1248,7 +979,7 @@
 		 */
 		function syncChange() {
 			const weight = changeWeight();
-			const text = t(`${PREFIX}change.weight_value`, { weight: pointsPer(weight) });
+			const text = t(`${PREFIX}change.weight_value`, { weight: number(weight, 1) });
 			$('lo-change-weight-value').value = text;
 			$('lo-change-weight').setAttribute('aria-valuetext', text);
 			for (const input of root.querySelectorAll('input[name="lo-change-preset"]'))
@@ -1373,7 +1104,14 @@
 
 		function drawPinBoards() {
 			const start = startLayout();
-			if (start)
+			// A zone of a character the start lacks would be refused: it goes.
+			const chars = start ? zoneChars(start) : [];
+			for (const char of [...state.zones.keys()])
+				if (!chars.includes(char)) state.zones.delete(char);
+			// Only the board on screen: showPlaceTab draws another when it opens.
+			if (state.placeTab === 'shortcuts') drawQwertyBoard();
+			else if (start && state.placeTab === 'zones') drawZones(start);
+			else if (start)
 				drawBoard($('lo-pin-board'), start, {
 					marked: (code) => state.pinnedCodes.has(code),
 					onKey: (code) => {
@@ -1383,7 +1121,11 @@
 						drawPinBoards();
 					}
 				});
-			// The QWERTY board: only its letters can be held at their place.
+			save();
+		}
+
+		/** The QWERTY board: only its letters can be held at their place. */
+		function drawQwertyBoard() {
 			const letterAt = (code) => {
 				const cell = (qwerty.rows[code] || [])[0];
 				return typeof cell === 'string' && /^[a-z]$/.test(cell) ? cell : '';
@@ -1399,8 +1141,6 @@
 					drawPinBoards();
 				}
 			});
-			if (start) drawZones(start);
-			save();
 		}
 
 		/** The characters a zone can hold: each one on a base level of the start layout's keys. */
@@ -1418,9 +1158,6 @@
 		function drawZones(start) {
 			const select = $('lo-zone-char');
 			const chars = zoneChars(start);
-			// A zone of a character the start lacks would be refused: it goes.
-			for (const char of [...state.zones.keys()])
-				if (!chars.includes(char)) state.zones.delete(char);
 			const kept = select.value;
 			select.replaceChildren(
 				...chars.map((char) => {
@@ -1505,7 +1242,30 @@
 			return value;
 		}
 
+		/**
+		 * The one button of the search: it starts, stops or tries again. The
+		 * focus follows it when the button that had it goes.
+		 * @param {string} id - lo-run, lo-stop or lo-retry.
+		 */
+		function showLaunch(id) {
+			const buttons = ['lo-run', 'lo-stop', 'lo-retry'];
+			const held = buttons.some((other) => document.activeElement === $(other));
+			for (const other of buttons) $(other).hidden = other !== id;
+			$('lo-run').disabled = id === 'lo-stop';
+			$('lo-stop').disabled = id !== 'lo-stop';
+			if (held) $(id).focus();
+		}
+
+		/** Before a search, the line under its button says how long it takes at most. */
+		function sayReady() {
+			const launch = root.querySelector('.lo-launch');
+			if (!launch.classList.contains('is-ready') || $('lo-status').dataset.handed) return;
+			const seconds = Number($('lo-seconds').value) || DEFAULT_SECONDS;
+			$('lo-status').textContent = t(`${PREFIX}status.ready`, { seconds: number(seconds, 0) });
+		}
+
 		function setStatus(text, error) {
+			root.querySelector('.lo-launch').classList.remove('is-ready');
 			delete $('lo-status').dataset.handed;
 			$('lo-status').textContent = text;
 			$('lo-status').classList.toggle('lo-error', Boolean(error));
@@ -1597,7 +1357,7 @@
 		 */
 		async function run() {
 			if (state.running || state.loading) return;
-			$('lo-retry').hidden = true;
+			if (!$('lo-retry').hidden) showLaunch('lo-run');
 			let stage = 'start';
 			state.loading = true;
 			try {
@@ -1674,6 +1434,7 @@
 			state.analysisInUse = analysis;
 			state.startInUse = start;
 			endLibrary();
+			frame.show('result');
 			$('lo-result').hidden = false;
 			$('lo-result-method').textContent = '';
 			$('lo-open-editor').disabled = true;
@@ -1703,8 +1464,7 @@
 			}
 			const running = { shares, runners: [], finished: 0, stopped: false };
 			state.running = running;
-			$('lo-run').disabled = true;
-			$('lo-stop').disabled = false;
+			showLaunch('lo-stop');
 			shares.forEach((part) => {
 				const runner = makeRunner((message) => receive(running, part, message, began, iterations));
 				running.runners.push(runner);
@@ -1748,8 +1508,6 @@
 						console.error('[layout_optimizer] a runner could not be ended:', failure);
 					}
 				}
-			$('lo-run').disabled = false;
-			$('lo-stop').disabled = true;
 			const message = error && error.message ? error.message : String(error);
 			const strings = window._i18n_strings || {};
 			// A refusal the Optimiser or the engine words (the mark's, on settings
@@ -1766,7 +1524,7 @@
 					: t(`${PREFIX}error.stage.${stage}`, { message }),
 				true
 			);
-			$('lo-retry').hidden = false;
+			showLaunch('lo-retry');
 		}
 
 		/** A runner's message; one the page cannot show ends the run (failRun). */
@@ -1805,8 +1563,10 @@
 				chartProgress(running, began, true);
 				const winner = O.bestOf(running.shares.map((entry) => entry.result));
 				// The method the search itself reports, not the list's value: what really ran.
+				const plain = t(`${PREFIX}method.${winner.method}.plain`);
+				const technical = t(`${PREFIX}method.${winner.method}.label`);
 				$('lo-result-method').textContent = t(`${PREFIX}result.method`, {
-					name: t(`${PREFIX}method.${winner.method}.label`)
+					name: `${plain} (${technical})`
 				});
 				showBest(winner.layout, winner.engineScore, true, true, winner.change);
 				finish(running, began, null);
@@ -1854,8 +1614,7 @@
 		function finish(running, began, error) {
 			for (const runner of running.runners) runner.end();
 			state.running = null;
-			$('lo-run').disabled = false;
-			$('lo-stop').disabled = true;
+			showLaunch(error ? 'lo-retry' : 'lo-run');
 			$('lo-progress').value = 1;
 			const values = {
 				evaluations: number(evaluations(running), 0),
@@ -1863,7 +1622,6 @@
 			};
 			if (error) {
 				setStatus(error, true);
-				$('lo-retry').hidden = false;
 			} else {
 				setStatus(t(`${PREFIX}status.${running.stopped ? 'stopped' : 'done'}`, values));
 				if (!running.stopped) revealResult();
@@ -1877,8 +1635,11 @@
 		 * scroll where the reader put it.
 		 */
 		function revealResult() {
+			if (frame.current() !== 'result') return;
 			const instant = window.ErgoptiA11yPrefs.reducedMotion();
-			$('lo-result').scrollIntoView({ behavior: instant ? 'auto' : 'smooth', block: 'start' });
+			root
+				.querySelector('.answer')
+				.scrollIntoView({ behavior: instant ? 'auto' : 'smooth', block: 'start' });
 		}
 
 		function stop() {
@@ -1893,6 +1654,7 @@
 			const scan = state.library;
 			state.library = null;
 			if (scan) scan.runner.end();
+			state.librarySummary = null;
 			$('lo-library').hidden = true;
 			$('lo-library-body').replaceChildren();
 		}
@@ -1971,6 +1733,8 @@
 			$('lo-library-body').replaceChildren(
 				...libraryCard(document, summary, { t, number, onOpen: openLibraryLayout })
 			);
+			state.librarySummary = summary;
+			frame.refresh();
 		}
 
 		/** Opens a library layout of the card in « Comparer » or « Éditer ». */
@@ -1989,16 +1753,18 @@
 		 */
 		function showBest(layout, score, better, final, moved) {
 			state.bestLayout = layout;
+			state.bestTotal = score;
 			drawResultBoards();
+			frame.refresh();
 			drawTradeoff(score, moved);
 			const startScore = state.startResult.score.total;
-			const change = score - startScore;
-			// The tiles show marks, the gain stays in points. The tiles' outputs
+			const change = markGain(score - startScore);
+			// Marks everywhere, the gain included: the tiles add up. Their outputs
 			// stay in place and only their text changes, so a screen reader says
 			// each new best score (an <output> is a live status).
 			$('lo-score-start').value = number(state.startResult.score.mark, 2);
 			$('lo-score-best').value = number(markOf(score), 2);
-			$('lo-score-gain').value = signed(change, 2);
+			$('lo-score-gain').value = gainText(change);
 			$('lo-score-change').classList.toggle('lo-tile-good', change > 0);
 			$('lo-score-change').classList.toggle('lo-tile-bad', change < 0);
 			if (!final && Date.now() - state.lastMetrics < METRICS_MS) return;
@@ -2010,6 +1776,9 @@
 				$('lo-open-comparer').disabled = false;
 				state.finalLayout = layout;
 				drawGet();
+				// The small swaps are the result's from now on.
+				foundSwaps = null;
+				swapsView.stale();
 			}
 		}
 
@@ -2042,7 +1811,7 @@
 		 */
 		function drawTradeoff(score, change) {
 			if (!change) return;
-			const gain = score - state.startResult.score.total;
+			const gain = markGain(score - state.startResult.score.total);
 			const percent = (value) => t(`${PREFIX}library.percent`, { value: number(value, 1) });
 			const points = (value) => withUnit(signed(value, 2), t('layout_analysis.unit.points'));
 			const fact = (term, value) => [el('dt', '', term), el('dd', '', value)];
@@ -2054,7 +1823,10 @@
 			// The penalty paid, only when the run made changes cost.
 			if (state.weightInUse > 0)
 				facts.push(
-					...fact(t(`${PREFIX}tradeoff.penalty`), points(-state.weightInUse * change.share))
+					...fact(
+						t(`${PREFIX}tradeoff.penalty`),
+						points(markGain(-state.weightInUse * change.share))
+					)
 				);
 			$('lo-tradeoff-facts').replaceChildren(...facts);
 			$('lo-tradeoff-meter').value = Math.max(0, Math.min(100, change.share));
@@ -2232,7 +2004,9 @@
 		/** A number of seconds and its unit, tied by a no-break space. */
 		const secondsText = (value, digits) =>
 			withUnit(number(value, digits), t(`${PREFIX}unit.seconds`));
-		/** A gain in score points and its unit, signed. */
+		/** A gain of the engine's total as points of the mark, the one scale shown. */
+		const markGain = (total) => markOf(total) - markOf(0);
+		/** A gain in points of the mark and its unit, signed. */
 		const gainText = (value) => withUnit(signed(value, 2), t('layout_analysis.unit.points'));
 		/**
 		 * A layout's total as its mark (E.markIndex), on the start's QWERTY
@@ -2353,7 +2127,7 @@
 			$('lo-chart-summary').textContent = t(`${PREFIX}chart.summary`, {
 				best: number(last.best, 2),
 				at: secondsText(lastGain.seconds, 1),
-				gain: gainText(last.total - chart.startTotal),
+				gain: gainText(markGain(last.total - chart.startTotal)),
 				rate: number(last.seconds > 0 ? last.evaluations / last.seconds : 0, 0)
 			});
 			const every = Math.max(1, Math.ceil(points.length / CHART_TABLE_ROWS));
@@ -2365,7 +2139,7 @@
 						el('td', 'lo-num', secondsText(point.seconds, 1)),
 						// A mark, an index on QWERTY: no unit (studio-numbers.cjs).
 						el('td', 'lo-num la-cell-mark', number(point.best, 2)),
-						el('td', 'lo-num', gainText(point.total - chart.startTotal))
+						el('td', 'lo-num', gainText(markGain(point.total - chart.startTotal)))
 					);
 					return tr;
 				})
@@ -2436,7 +2210,7 @@
 			const start = state.startInUse;
 			// The shelf keeps totals, the chart marks and the start's total.
 			const from = state.chart.startTotal;
-			const top = Math.max(...state.shelf.map((entry) => entry.score - from), 0);
+			const top = Math.max(...state.shelf.map((entry) => markGain(entry.score - from)), 0);
 			list.replaceChildren(
 				...state.shelf.map((entry, i) => {
 					const rank = i + 1;
@@ -2450,7 +2224,7 @@
 					const badge = el('span', 'lo-shelf-rank', `#${number(rank, 0)}`);
 					badge.setAttribute('aria-hidden', 'true');
 					head.append(badge, el('h4', 'lo-shelf-name', layout.name));
-					const gain = entry.score - from;
+					const gain = markGain(entry.score - from);
 					const bar = el('span', 'lo-shelf-bar');
 					bar.setAttribute('aria-hidden', 'true');
 					bar.style.setProperty('--lo-shelf', `${top > 0 ? (Math.max(0, gain) / top) * 100 : 0}%`);
@@ -2484,6 +2258,104 @@
 					return item;
 				})
 			);
+		}
+
+		// ============================
+		// ======= 5d/ The frame ======
+		// ============================
+
+		// The page's frame (answer_page.js), once wired: its views and answers.
+		let frame = null;
+		// The best swap last found for the layout of « Small swaps »: {swaps, total}.
+		let foundSwaps = null;
+		let swapsView = null;
+		// What the start's score and the swaps were asked on (save()).
+		let answered = null;
+
+		/** The layout whose small swaps are looked for: the result, else the start. */
+		const swapsLayout = () => state.finalLayout || startLayout();
+
+		function wireFrame() {
+			swapsView = window.LAYOUT_ANALYSIS_SWAPS.mount($('lo-swaps'), {
+				prefix: 'lo',
+				context: swapsContext,
+				onApply: (codes) =>
+					openInEditor(window.LAYOUT_ANALYSIS_SWAPS.applyMove(swapsLayout(), codes)),
+				onFound: (found) => {
+					foundSwaps = found;
+					frame.refresh();
+				}
+			});
+			frame = AnswerPage.wire({
+				root,
+				answer: window.LAYOUT_OPTIMIZER_ANSWERS.create({
+					state,
+					t,
+					number,
+					markOf,
+					swaps: () => foundSwaps
+				}),
+				// A board and a chart are drawn at the width of their box, none while hidden.
+				onShow: (view) => {
+					if (view === 'prepare') drawPinBoards();
+					if (view !== 'result') return;
+					drawResultBoards();
+					if (state.chart) drawChart();
+				}
+			});
+			window.LAYOUT_ANALYSIS_SHARED_VIEW.wire(
+				root,
+				'comparer',
+				() => ({ corpus: $('lo-corpus').value, keyboard: $('lo-keyboard').value }),
+				HOST.openAnalyser
+			);
+			frame.refresh();
+		}
+
+		/** What the small swaps are ranked on: the run's corpus, or the one chosen. */
+		async function swapsContext() {
+			const layout = swapsLayout();
+			const { tables } = await runTables($('lo-corpus').value, layout);
+			return { layout, tables, analysis: analysisOptions() };
+		}
+
+		/** Another start or corpus: the swaps found and the start's score are stale. */
+		function staleAnswers() {
+			foundSwaps = null;
+			if (swapsView) swapsView.stale();
+			state.preparedMark = null;
+			measureStart();
+		}
+
+		/**
+		 * Scores the start layout on the text chosen, once the page is idle, for
+		 * the answer of « Prepare ». A text not given yet, or refused, leaves the
+		 * answer without a figure: the run says why.
+		 */
+		let measuring = 0;
+		function measureStart() {
+			const mine = ++measuring;
+			// After the page has been painted: the answer's figure waits, not the page.
+			setTimeout(async () => {
+				const layout = startLayout();
+				if (mine !== measuring || !layout || state.running) return;
+				try {
+					const { tables } = await runTables($('lo-corpus').value, layout);
+					if (mine !== measuring || state.running) return;
+					const { score } = E.analyse(layout, tables, analysisOptions());
+					state.preparedMark = { name: layout.name, mark: score.mark };
+				} catch (error) {
+					console.warn('[layout_optimizer] the start layout has no score yet:', error.message);
+					return;
+				}
+				frame.refresh();
+			}, MEASURE_MS);
+		}
+
+		/** Takes the text and the keyboard the analyser's other tabs were on. */
+		function useShared(shared) {
+			if (shared)
+				window.LAYOUT_ANALYSIS_SHARED_VIEW.choose($('lo-corpus'), $('lo-keyboard'), shared);
 		}
 
 		// ============================
@@ -2586,7 +2458,9 @@
 			$('lo-get-install').disabled = !ready || !offers.install;
 			$('lo-get-emulate').disabled = !ready || !offers.emulate;
 			$('lo-get-install-note').textContent = offers.installNote;
+			// One reason for both is said once.
 			$('lo-get-emulate-note').textContent = offers.emulateNote;
+			$('lo-get-emulate-note').hidden = offers.emulateNote === offers.installNote;
 		}
 
 		/**
@@ -2689,6 +2563,15 @@
 				exportFormat: $('lo-get-format').value
 			});
 			// Every change of a setting passes here (the fields, the switches, the boards).
+			const asked = JSON.stringify([
+				$('lo-corpus').value,
+				$('lo-start').value,
+				$('lo-keyboard').value,
+				state.plusTyping && state.plusSections,
+				state.custom && state.custom.hash
+			]);
+			if (frame && asked !== answered) staleAnswers();
+			answered = asked;
 			if (historyStarted) history.record();
 		}
 
@@ -2922,7 +2805,10 @@
 					if (input.checked) state.shortcutMode = input.value;
 				});
 			$('lo-settings-edit').addEventListener('click', openScoreSettings);
-			SCORE_SETTINGS.onChange(drawSettings);
+			SCORE_SETTINGS.onChange(() => {
+				drawSettings();
+				if (frame) staleAnswers();
+			});
 			$('lo-zone-char').addEventListener('change', drawPinBoards);
 			$('lo-zone-clear').addEventListener('click', () => {
 				state.zones.delete($('lo-zone-char').value);
@@ -2939,6 +2825,7 @@
 			$('lo-get-install').addEventListener('click', () => getLayout('install'));
 			$('lo-get-emulate').addEventListener('click', () => getLayout('emulate'));
 			$('lo-run').addEventListener('click', run);
+			$('lo-seconds').addEventListener('input', sayReady);
 			$('lo-retry').addEventListener('click', run);
 			$('lo-stop').addEventListener('click', stop);
 			$('lo-open-editor').addEventListener('click', openEditor);
@@ -2983,6 +2870,9 @@
 			if (state.chart) drawChart();
 			drawShelf();
 			if (historyControls) historyControls.refresh();
+			sayReady();
+			if (swapsView) swapsView.label();
+			if (frame) frame.refresh();
 		}
 
 		// Saving waits until the saved choices are back, or the defaults would replace them.
@@ -3003,9 +2893,11 @@
 		restored = true;
 		// Every field and switch saves on change; the boards save as they redraw.
 		root.addEventListener('change', save);
-		drawPinBoards();
+		save();
 		historyControls = window.ERGOPTI_EDIT_HISTORY.controls(history, t, 'lo');
 		root.querySelector('.lo-header').append(historyControls.node);
+		wireFrame();
+		measureStart();
 		window.ERGOPTI_EDIT_HISTORY.bindKeys(document, historyControls.run, () => {
 			const focused = document.activeElement;
 			const inside = !focused || focused === document.body || focused === document.documentElement;
@@ -3021,8 +2913,9 @@
 			state.handedStart = handed;
 		}
 		FILES.onEditorLayouts((layouts) => {
+			const none = state.editorLayouts.length === 0 && !state.handedStart;
 			state.editorLayouts = Array.isArray(layouts) ? layouts : [];
-			fillStarts();
+			if (!none || state.editorLayouts.length > 0) fillStarts();
 		});
 		document.addEventListener('i18n:applied', () => {
 			refreshStrings();
@@ -3065,7 +2958,8 @@
 				default: true
 			});
 		if (lastNgrams) onNgrams(lastNgrams);
-		mounted = { setCorpus, setStart };
+		useShared(window.LAYOUT_ANALYSIS_SHARED_VIEW.take('optimizer'));
+		mounted = { setCorpus, setStart, useShared };
 		return mounted;
 	}
 

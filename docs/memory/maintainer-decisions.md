@@ -4485,7 +4485,12 @@ reading the last receipt typed into it (secure focus e2e). Re-landed on
 `object:property-change:accessible-role` and treats a role change of the
 focused control as a focus event (unknown at once, then a fresh receipt). The
 receipt carries only the control's role, its focus and its frame's activation,
-each now an event. The original text follows.
+each now an event. Completed on 2026-12-24: Chromium (Brave, Discord) sends no
+role event when a page turns the focused field into a password field, so the
+worker, never the key path, asks the held field its role again on each caret
+move it reads and at most once per receipt lease. The cost accepted is the one
+key typed before the worker hears of a silent change. The original text
+follows.
 
 Maintainer decision (Arch, KDE Plasma Wayland field report: Brave and Discord
 answer a fresh AT-SPI query in about 20 ms, and each key waited for one):
@@ -5033,3 +5038,26 @@ such a licence has `distribution = "download"` in its `meta.toml`; the index bui
 the site's emulation data and `@ergopti/layouts` leave the file out, and the layout manager names the author and the licence
 before the download. The Lab's analysis data is another matter: it holds our re-encoded, credited Optimot arrangement
 since the decision of 2026-11-19.
+
+## The site's French addresses nobody (2026-12-23)
+
+The French of the website (pages, Learn, comparisons, package pages, legal pages) says neither « vous » nor « tu », and
+no imperative, in whole sentences that flow read aloud, never telegraphic: « Taper « rdv » fait apparaître « rendez-vous ». » « Tap-hold » stays the word, explained at its
+first use on a page. A quotation is translated, marked « traduit de l'anglais », its original listed at the end of the
+page. The code reference and the changelogs of the package pages stay in English, marked as such. The app's own texts
+are not concerned. The privacy, contact and licences pages keep « vous », on purpose: where a page speaks of a person's
+rights, naming that person is clearer. Action: write a French text of the site by
+[TRANSLATING.md](../../apps/site/src/web/content/learn/TRANSLATING.md), which holds the voice, the typography and one
+word per idea; `tools/lib/french-voice.cjs` is the check.
+
+## A key can do something else on one keyboard, not on Windows (2026-12-23)
+
+- Any key of a chosen keyboard runs any catalogue action, so that a small second keyboard serves as a shortcut pad.
+  Linux and macOS have it; the Windows menu says plainly why it cannot. Measured on Windows Server 2022 and 2025
+  (`tools/diagnostics/keyboard_device_windows_probe.ps1`): a key the low-level hook swallows never reaches Raw Input, the
+  only thing that names the keyboard, and one it holds back reaches it only after the hook answered. No wait joins the
+  two. A kernel driver, a library injected into every application and a guess from the last keyboard used are refused.
+- Two keyboards of one model are one entry. The keyboard's setting replaces the whole key, never a mix of fields.
+- Out of 2.0: a whole layout, hotstrings and gestures per keyboard.
+
+Action: never promise it on Windows without a new system interface, and never key an entry on a port or a serial number.

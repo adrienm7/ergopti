@@ -49,6 +49,8 @@ _SBE_FeedFrom(Start, Payload) {
 	HSE_Buffer := Start
 	_PrefixSetBuffer(Start)
 	HS_DeclareSyntheticEffect(Payload)
+	; The edited word asks for a new suggestion; no case here draws it.
+	_PrefixInvalidateDeferredEffects()
 	return { engine: HSE_Buffer, preview: _PrefixBuffer }
 }
 

@@ -140,7 +140,7 @@ var AnswerCharts = (function () {
 			return point.name;
 		});
 		// A long name goes above its bar, whole, rather than beside it and cut.
-		var beside = roomFor(names, scale) + AXIS_GAP;
+		var beside = roomFor(names, scale) + AXIS_GAP * 2;
 		var above = beside > size.width * ROW_NAMES;
 		var left = above ? 0 : beside;
 		var right = size.width - roomFor(values.map(chart.format), scale) - AXIS_GAP;
@@ -196,6 +196,7 @@ var AnswerCharts = (function () {
 	 * @param {function(number): string} [chart.axis] - Writes one value of the axis.
 	 * @param {{name: string, values: number[]}} [chart.target] - A mark over each column.
 	 * @param {boolean} [chart.every] - Whether each column carries its value.
+	 * @param {boolean} [chart.rows] - Rows at any width.
 	 * @param {boolean} [chart.ordered] - Whether the names follow an order (days,
 	 *     hours) and may be thinned out; the names of categories are all written, and
 	 *     become rows where their columns are too narrow for them.
@@ -219,7 +220,7 @@ var AnswerCharts = (function () {
 		var names = chart.ordered
 			? thinned(chart.points, left, step, size.width, scale)
 			: wrapped(chart.points, step, scale);
-		if (!names) return rows(chart, size);
+		if (chart.rows || !names) return rows(chart, size);
 		var lines = Math.max.apply(
 			null,
 			names.map(function (name) {

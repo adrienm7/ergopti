@@ -78,7 +78,7 @@
 			<key code="42" output="*"/>
 			<key code="43" output=";"/>
 			<key code="44" output="!"/>
-			<key code="45" output="n"/>
+			<key code="45" action="c_006e"/>
 			<key code="46" output=","/>
 			<key code="47" output=":"/>
 			<key code="48" output="&#x0009;"/>
@@ -190,7 +190,7 @@
 			<key code="42" output="µ"/>
 			<key code="43" output="."/>
 			<key code="44" output="§"/>
-			<key code="45" output="N"/>
+			<key code="45" action="c_004e"/>
 			<key code="46" output="?"/>
 			<key code="47" output="/"/>
 			<key code="48" output="&#x0009;"/>
@@ -302,7 +302,7 @@
 			<key code="42" output="*"/>
 			<key code="43" output=";"/>
 			<key code="44" output="!"/>
-			<key code="45" output="N"/>
+			<key code="45" action="c_004e"/>
 			<key code="46" output=","/>
 			<key code="47" output=":"/>
 			<key code="48" output="&#x0009;"/>
@@ -388,14 +388,14 @@
 			<key code="16" output="&#x0010;"/>
 			<key code="17" output="&#x0010;"/>
 			<key code="18" output="&#x0010;"/>
-			<key code="19" output="~"/>
+			<key code="19" action="azerty__dead_tilde"/>
 			<key code="20" output="#"/>
 			<key code="21" output="{"/>
 			<key code="22" output="|"/>
 			<key code="23" output="["/>
 			<key code="24" output="}"/>
 			<key code="25" output="^"/>
-			<key code="26" output="`"/>
+			<key code="26" action="azerty__dead_grave"/>
 			<key code="27" output="]"/>
 			<key code="28" output="\"/>
 			<key code="29" output="@"/>
@@ -930,6 +930,12 @@
 		</keyMap>
 	</keyMapSet>
 	<actions>
+		<action id="azerty__dead_tilde">
+			<when state="none" next="azerty__tilde"/>
+		</action>
+		<action id="azerty__dead_grave">
+			<when state="none" next="azerty__grave"/>
+		</action>
 		<action id="azerty__dead_circumflex">
 			<when state="none" next="azerty__circumflex"/>
 		</action>
@@ -938,56 +944,80 @@
 		</action>
 		<action id="c_0020">
 			<when state="none" output=" "/>
+			<when state="azerty__tilde" output="~"/>
+			<when state="azerty__grave" output="`"/>
 			<when state="azerty__circumflex" output="^"/>
 			<when state="azerty__diaeresis" output="¨"/>
 		</action>
 		<action id="c_0041">
 			<when state="none" output="A"/>
+			<when state="azerty__tilde" output="Ã"/>
+			<when state="azerty__grave" output="À"/>
 			<when state="azerty__circumflex" output="Â"/>
 			<when state="azerty__diaeresis" output="Ä"/>
 		</action>
 		<action id="c_0045">
 			<when state="none" output="E"/>
+			<when state="azerty__grave" output="È"/>
 			<when state="azerty__circumflex" output="Ê"/>
 			<when state="azerty__diaeresis" output="Ë"/>
 		</action>
 		<action id="c_0049">
 			<when state="none" output="I"/>
+			<when state="azerty__grave" output="Ì"/>
 			<when state="azerty__circumflex" output="Î"/>
 			<when state="azerty__diaeresis" output="Ï"/>
 		</action>
+		<action id="c_004e">
+			<when state="none" output="N"/>
+			<when state="azerty__tilde" output="Ñ"/>
+		</action>
 		<action id="c_004f">
 			<when state="none" output="O"/>
+			<when state="azerty__tilde" output="Õ"/>
+			<when state="azerty__grave" output="Ò"/>
 			<when state="azerty__circumflex" output="Ô"/>
 			<when state="azerty__diaeresis" output="Ö"/>
 		</action>
 		<action id="c_0055">
 			<when state="none" output="U"/>
+			<when state="azerty__grave" output="Ù"/>
 			<when state="azerty__circumflex" output="Û"/>
 			<when state="azerty__diaeresis" output="Ü"/>
 		</action>
 		<action id="c_0061">
 			<when state="none" output="a"/>
+			<when state="azerty__tilde" output="ã"/>
+			<when state="azerty__grave" output="à"/>
 			<when state="azerty__circumflex" output="â"/>
 			<when state="azerty__diaeresis" output="ä"/>
 		</action>
 		<action id="c_0065">
 			<when state="none" output="e"/>
+			<when state="azerty__grave" output="è"/>
 			<when state="azerty__circumflex" output="ê"/>
 			<when state="azerty__diaeresis" output="ë"/>
 		</action>
 		<action id="c_0069">
 			<when state="none" output="i"/>
+			<when state="azerty__grave" output="ì"/>
 			<when state="azerty__circumflex" output="î"/>
 			<when state="azerty__diaeresis" output="ï"/>
 		</action>
+		<action id="c_006e">
+			<when state="none" output="n"/>
+			<when state="azerty__tilde" output="ñ"/>
+		</action>
 		<action id="c_006f">
 			<when state="none" output="o"/>
+			<when state="azerty__tilde" output="õ"/>
+			<when state="azerty__grave" output="ò"/>
 			<when state="azerty__circumflex" output="ô"/>
 			<when state="azerty__diaeresis" output="ö"/>
 		</action>
 		<action id="c_0075">
 			<when state="none" output="u"/>
+			<when state="azerty__grave" output="ù"/>
 			<when state="azerty__circumflex" output="û"/>
 			<when state="azerty__diaeresis" output="ü"/>
 		</action>
@@ -997,6 +1027,8 @@
 		</action>
 	</actions>
 	<terminators>
+		<when state="azerty__tilde" output="~"/>
+		<when state="azerty__grave" output="`"/>
 		<when state="azerty__circumflex" output="^"/>
 		<when state="azerty__diaeresis" output="¨"/>
 	</terminators>

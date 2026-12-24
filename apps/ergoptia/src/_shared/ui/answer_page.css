@@ -472,6 +472,7 @@
 	cursor: pointer;
 	display: flex;
 	font-size: 0.9375rem;
+	margin-bottom: -0.75rem;
 	min-height: 2.75rem;
 	text-decoration: underline;
 	text-underline-offset: 0.22em;
@@ -782,6 +783,7 @@ h2 > .stat-inline-tooltip {
 
 	.page-filters-toggle {
 		display: block;
+		margin-bottom: 0.75rem;
 		order: 3;
 	}
 

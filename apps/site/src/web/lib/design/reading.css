@@ -247,6 +247,10 @@
 		overflow-wrap: anywhere;
 	}
 
+	.prose .original {
+		font-size: var(--text-small);
+	}
+
 	.prose table {
 		border-collapse: collapse;
 		font-size: var(--text-small);

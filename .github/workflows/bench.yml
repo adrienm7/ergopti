@@ -186,6 +186,9 @@ jobs:
           node tools/dev/bench-ahk-startup.cjs "--config-dir=$config" --samples=5
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
+      - name: Name the functions a used driver's boot spends its time in
+        run: node tools/dev/bench-ahk-startup.cjs --profile --samples=5
+
       - name: Split the load between opening files and parsing each subsystem
         run: node tools/dev/bench-ahk-parse.cjs --rounds=10
 
@@ -298,6 +301,23 @@ jobs:
 
       - name: Reload the compiled driver while typing
         run: node tools/dev/bench-ahk-reload.cjs --reloads=5 --every=120 --compiled
+
+      - name: Checkout the baseline
+        if: inputs.baseline != ''
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.baseline }}
+          path: baseline
+
+      # The archive is this version's: only the driver differs.
+      - name: Reload the baseline's compiled driver while typing
+        if: inputs.baseline != ''
+        working-directory: baseline
+        shell: pwsh
+        run: |
+          npm ci
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node tools/dev/bench-ahk-reload.cjs --reloads=5 --every=120 --compiled
 
       - name: Reload it with the next one prepared
         if: ${{ !cancelled() }}

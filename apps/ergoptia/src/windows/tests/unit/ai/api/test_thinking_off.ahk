@@ -257,13 +257,9 @@ Test("LLM thinking off: a malformed table is refused whole (thinking-off-everywh
 ; listing: with the process-wide cache still empty, these payload checks armed a
 ; real HTTP request whose owner and poll outlived them.
 _LTO_WithoutListingFetch(Body) {
-	global LLM_THINKING_FAMILIES, _LLM_RemoteCapabilities
+	global _LLM_RemoteCapabilities
 	Saved := _LLM_RemoteCapabilities
-	Fresh := Map()
-	for Provider in LLM_THINKING_FAMILIES.Capability["providers"]
-		LLM_ModelCapsFinish(Fresh, Provider, "", _LLMRemoteEpochNow())
-	AssertTrue(Fresh.Count > 0, "the shared table must name the providers that publish a listing")
-	_LLM_RemoteCapabilities := Fresh
+	_LLM_RemoteCapabilities := TestProviderListingsRead()
 	try Body.Call()
 	finally _LLM_RemoteCapabilities := Saved
 }

@@ -45,6 +45,15 @@ const FOCUS_RETRY_MS = 500;
 // Orca's document) holds the page as loaded.
 const TOP_MARKER_TEXT = 'Screen reader walk start';
 
+// How the dry reader says a role whose name is not a reader's own words for it
+// (NVDA's), so that ROLE_WORDS judges it as it judges the real readers.
+const DRY_ROLE_SPEECH = Object.freeze({
+	textbox: 'edit',
+	searchbox: 'search edit',
+	checkbox: 'check box',
+	combobox: 'combo box'
+});
+
 const delay = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
 const { createTranscript, pollSpeech, tapClient } = require('./transcript.cjs');
 
@@ -465,8 +474,8 @@ function dryReader() {
 			if (control.expanded === false) states.push('collapsed');
 			if (control.pressed === true) states.push('pressed');
 			if (control.disabled === true) states.push('unavailable');
-			const role = { textbox: 'edit', checkbox: 'check box', combobox: 'combo box' }[control.role];
-			return [[control.name, role || control.role, ...states].join(', ')];
+			const role = DRY_ROLE_SPEECH[control.role] || control.role;
+			return [[control.name, role, ...states].join(', ')];
 		},
 		async during(action) {
 			await page.evaluate(() => {
@@ -555,4 +564,4 @@ function openReader(name) {
 	throw new Error('Unknown screen reader: ' + name);
 }
 
-module.exports = { LIVE_REGION_WAIT_MS, focusedControl, openReader };
+module.exports = { DRY_ROLE_SPEECH, LIVE_REGION_WAIT_MS, focusedControl, openReader };

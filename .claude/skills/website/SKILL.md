@@ -18,7 +18,9 @@ like any other.
 - GitHub Pages at `https://ergopti.fr` (CNAME kept in the build output): static
   files, no custom headers, no server redirects. Old URLs keep working through
   generated static redirect pages, with a test that every old route is covered.
-- English at the root (x-default); French later under `/fr/`. Every string
+- English at the root (x-default); French under `/fr/`, which
+  addresses nobody and follows `apps/site/src/web/content/learn/TRANSLATING.md`
+  (voice, typography, one word per idea). Every string
   comes from one i18n file per locale; examples come from per-locale data.
 - Search is Pagefind with our own accessible UI; no third-party service.
 

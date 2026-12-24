@@ -50,8 +50,9 @@ const MENU = Object.freeze([
 // and the typing try (maintainer, 2026-11-21).
 const STUDIO_TABS = Object.freeze([
 	['/lab', 'Éditer'],
-	['/lab/comparer', 'Comparer'],
-	['/lab/optimiser', 'Optimiser'],
+	['/lab/comparer', 'Analyser'],
+	// A tab of the analyser's own bar: the Lab's bar shows the analyser there.
+	['/lab/optimiser', 'Analyser'],
 	['/lab/essayer', 'Essayer'],
 	// The typing trainer's tab shows its product name (manifest/products.json).
 	['/lab/ergotype', products.name('trainer', 'display')]
@@ -319,7 +320,10 @@ async function exerciseSections(page, origin, basePath) {
 			);
 		assert.deepEqual(
 			tabs,
-			STUDIO_TABS.map(([, label]) => [label, label === current]),
+			[...new Set(STUDIO_TABS.map(([, label]) => label))].map((label) => [
+				label,
+				label === current
+			]),
 			'Studio tabs on ' + route
 		);
 	}
@@ -614,6 +618,8 @@ async function exerciseDeadKeyLegends(page, origin, basePath) {
  */
 async function exerciseStudioHandoff(page, origin, basePath) {
 	await visit(page, origin, basePath, '/lab');
+	// A visitor without a tab of their own yet: the views they last chose stay shown.
+	await page.evaluate(() => window.localStorage.removeItem('ergopti.layout_analysis.v1'));
 	const editor = page.frameLocator('iframe.studio-frame');
 	await editor.locator('#le-board .keyviz-legend.keyviz-kind-dead').first().waitFor();
 	await editor.locator('#le-board-format').selectOption('65');

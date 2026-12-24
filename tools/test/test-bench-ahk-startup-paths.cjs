@@ -44,6 +44,8 @@ const Keystroke = require('../dev/bench-ahk-keystroke.cjs');
 const Compare = require('../dev/bench-ahk-compare.cjs');
 const Reload = require('../dev/bench-ahk-reload.cjs');
 const Report = require('../dev/ahk-reload-report.cjs');
+const { usedConfiguration } = require('../dev/lib/ahk-used-config.cjs');
+const Profile = require('../dev/lib/ahk-boot-profile.cjs');
 const { mergeIncludes } = require('../lib/ahk-include-merge.cjs');
 
 const fixture = path.join('C:', 'private', 'fixture');
@@ -136,7 +138,7 @@ const template = fs.readFileSync(
 	),
 	'utf8'
 );
-const benched = parseToml(Keystroke.benchmarkConfig(template));
+const benched = parseToml(usedConfiguration(template));
 assert.equal(benched.metrics.enabled, true, 'the metrics capture is on');
 assert.ok(
 	Object.values(benched.category_enabled).every((value) => value === true),
@@ -197,7 +199,11 @@ const boot = (warmup) =>
 		timing: [
 			'x [INFO] [BootProfile] Pre-logger initialization (including script parse + load): ~900 ms.',
 			'x [INFO] [BootProfile] Prefix watcher started: +47 ms (total 250 ms).',
-			'x [INFO] [BootProfile] Boot complete in 1300 ms (since process start).'
+			'x [INFO] [BootProfile] Boot complete in 1300 ms (since process start).',
+			"x [INFO] [BootProfile] Pre-logger phase 'Bundle extracted' resources: wall=2.500 ms, process_cpu=0.000 ms.",
+			"x [INFO] [BootProfile] Boot stage 'metrics' step 'mouse': wall=0.500 ms, process_cpu=0.000 ms.",
+			"x [INFO] [BootProfile] Boot stage 'metrics' resources: wall=7.250 ms, process_cpu=0.000 ms.",
+			"x [INFO] [BootProfile] Boot stage 'menu row about' resources: wall=9.000 ms, process_cpu=0.000 ms."
 		]
 	});
 const figures = Compare.readFigures(
@@ -208,6 +214,9 @@ const figures = Compare.readFigures(
 assert.deepEqual(figures, [
 	['boot to first key ms', 1150],
 	['boot to ready ms', 1300],
+	['Bundle extracted ms', 2.5],
+	['metrics, mouse ms', 0.5],
+	['metrics ms', 7.25],
 	['whole_key median us', 400],
 	['whole_key p99 us', 700]
 ]);
@@ -225,6 +234,51 @@ assert.equal(Compare.parseArgs(['x', '--rounds=2']).rounds, 2);
 assert.throws(() => Compare.parseArgs([]), /Usage/);
 assert.throws(() => Compare.parseArgs(['x', '--rounds=0']), /Usage/);
 console.log('[OK] two versions are compared by the medians of their measured boots.');
+
+// A profiled boot marks each braced function once, except the busy ones and those
+// that make every variable global; a mark changes no other line.
+const unmarked = [
+	'Alone() {',
+	'\treturn 1',
+	'}',
+	'class Owner {',
+	'\tstatic Method(Value) {',
+	'\t}',
+	'\t__New() {',
+	'\t}',
+	'}',
+	'Busy() {',
+	'}',
+	'Everywhere() {',
+	'\tglobal',
+	'}',
+	'if (Ready) {',
+	'}'
+];
+const marked = Profile.markSource(unmarked.join('\n'), new Set(['Busy'])).split('\n');
+const marks = marked.filter((line) => line.startsWith(Profile.MARK));
+assert.deepEqual(
+	marks.map((line) => /"(.+)"/.exec(line)[1]),
+	['Alone', 'Owner.Method']
+);
+assert.equal(marked.indexOf(marks[0]), 1, 'a mark opens its function');
+assert.deepEqual(
+	marked.filter((line) => !marks.includes(line)),
+	unmarked
+);
+const profiled = [30, 10, 20].map((total) =>
+	Profile.readProfile(`Slow\t${total}\t5\t2\nBusy\t1\t1\t9999\n`)
+);
+assert.deepEqual([...Profile.busyFunctions(profiled[0])], ['Busy']);
+assert.deepEqual(Profile.costliest(profiled, 'total', 1), ['    20.0 ms      2 call(s)  Slow']);
+assert.equal(
+	parseArgs(['--profile']).configArg,
+	undefined,
+	'the used configuration is the default'
+);
+assert.equal(parseArgs(['--config-dir=x', '--profile']).menuLatency, true);
+assert.throws(() => parseArgs(['--config-dir=x', '--profile', '--warmup=0']), /--profile/);
+console.log('[OK] a profiled boot names its costliest functions and changes nothing else.');
 
 // A reload is judged by the keys that came out: transformed (232) while a driver
 // serves them, plain (113) or never otherwise.

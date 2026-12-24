@@ -21,6 +21,7 @@
 
 'use strict';
 
+const { exerciseFrame, exerciseLaunch, exerciseResize, launch } = require('./optimizer-frame.cjs');
 const { fillCatalogue } = require('../../lib/products.cjs');
 
 const assert = require('node:assert/strict');
@@ -122,6 +123,22 @@ async function open(browser, origin, how) {
 /** The visible text of the page's status line under the text box. */
 const textStatus = (page) => page.locator('#lo-text-status').textContent();
 
+// What a host inlines between the runner and the page: the swaps, the frame, the views.
+const PAGE_PARTS = [
+	'layout_analysis/board/best_swaps.js',
+	'dom_utils.js',
+	'answer_drawing.js',
+	'answer_charts.js',
+	'answer_page.js',
+	'layout_analysis/comparer/tabs_markup.js',
+	'layout_analysis/comparer/shared_view.js',
+	'layout_optimizer/optimizer_markup.js',
+	'layout_optimizer/optimizer_answers.js'
+];
+
+/** Shows a view of the Optimiser: prepare, result, others or swaps. */
+const showView = (page, view) => page.click(`#lo-step-${view}`);
+
 /** Sets a short budget: one restart of a few swaps, so a run ends in seconds. */
 async function shortBudget(page) {
 	// The budget is folded under « Search budget and seed ».
@@ -170,6 +187,7 @@ async function runToEnd(page) {
  * @returns {Promise<string>} The verdict's words.
  */
 async function libraryToEnd(page) {
+	await showView(page, 'others');
 	await page.waitForFunction(
 		() =>
 			document.querySelector('#lo-library-body .lo-library-verdict') ||
@@ -493,9 +511,10 @@ async function exerciseSearchMethod(browser, origin) {
 	);
 	await shortBudget(page);
 	for (const [method, name] of [
-		['tabu', 'Tabu search'],
-		['genetic', 'Genetic algorithm']
+		['tabu', 'No going back (Tabu search)'],
+		['genetic', 'By mixing layouts (Genetic algorithm)']
 	]) {
+		await showView(page, 'prepare');
 		await page.selectOption('#lo-method', method);
 		assert.match(await runToEnd(page), /^Done/, `a ${method} run ends`);
 		assert.equal(
@@ -556,6 +575,7 @@ async function exerciseResultsShelf(browser, origin) {
 			throw Object.assign(new Error('kept'), { code: 'studio_handoff_failed' });
 		};
 	});
+	await showView(page, 'others');
 	await page.click('#lo-shelf-list .lo-shelf-item[data-rank="2"] button[data-shelf="editor"]');
 	const handed = await page.evaluate(() => window.__handed);
 	assert.equal(handed.name, items[1].name);
@@ -584,14 +604,14 @@ async function exerciseChangePenalty(browser, origin) {
 	assert.equal(await page.inputValue('#lo-change-weight'), '0');
 	assert.equal(
 		await page.textContent('#lo-change-weight-value'),
-		'0.0\u00a0points per % of the typed characters moved'
+		'0.0\u00a0per % of the typed characters moved'
 	);
 	assert.equal(await page.isDisabled('#lo-change-max'), true, 'the limit waits for its switch');
 	await page.check('input[name="lo-change-preset"][value="few"]');
 	assert.equal(await page.inputValue('#lo-change-weight'), '3', 'a preset sets the slider');
 	assert.equal(
 		await page.getAttribute('#lo-change-weight', 'aria-valuetext'),
-		'3.0\u00a0points per % of the typed characters moved'
+		'3.0\u00a0per % of the typed characters moved'
 	);
 	// A value of its own ticks no preset.
 	await page.$eval('#lo-change-weight', (input) => {
@@ -787,31 +807,6 @@ async function exerciseKeyboard(browser, origin) {
 	await context.close();
 }
 
-/**
- * The page opened on its own (the app's Ergopti+ window) and resized: the
- * boards and the chart are redrawn on the next frame, never inside the
- * ResizeObserver, which raised « ResizeObserver loop completed with
- * undelivered notifications » until 2026-11-22.
- */
-async function exerciseResize(browser, origin) {
-	const { page, errors, context } = await open(browser, origin);
-	await shortBudget(page);
-	assert.match(await runToEnd(page), /^Done/);
-	const nextFrames = () =>
-		page.evaluate(
-			() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
-		);
-	const boards = () => page.locator('#lo-result-board svg.keyviz [data-code]').count();
-	assert.ok((await boards()) > 0, 'the result board is drawn before the resize');
-	for (const width of [1100, 900, 720, 560, 420, 375, 1280]) {
-		await page.setViewportSize({ width, height: 900 });
-		await nextFrames();
-	}
-	assert.ok((await boards()) > 0, 'the result board is drawn again after the resize');
-	assert.deepEqual(errors, [], 'resizing the page raises no error');
-	await context.close();
-}
-
 async function main() {
 	const server = await serve();
 	const origin = `http://127.0.0.1:${server.address().port}`;
@@ -954,7 +949,15 @@ async function main() {
 				`e ends in its zone: J ${legends.KeyJ}, K ${legends.KeyK}`
 			);
 			// Clearing the zone empties the summary.
+			await showView(page, 'prepare');
 			await page.click('#lo-zone-clear');
+			// (optimizer-lost-zone) A zone of a character the next start lacks goes with
+			// the old start, though another sub-tab shows: it refused the run.
+			await page.selectOption('#lo-zone-char', 'é');
+			await page.click('#lo-zone-board [data-code="KeyJ"]');
+			await page.click('#lo-tab-pins');
+			await page.selectOption('#lo-start', 'qwerty');
+			await page.click('#lo-tab-zones');
 			assert.match(await page.locator('#lo-zones-summary').textContent(), /No zone/);
 			assert.deepEqual(errors, []);
 			await context.close();
@@ -984,18 +987,20 @@ async function main() {
 			assert.equal(await page.inputValue('#lo-text'), TEXT, 'the text is kept');
 			assert.equal(await page.isChecked('#lo-switch-altgr'), true, 'a switch is kept');
 			assert.equal(await page.inputValue('#lo-seed'), '7', 'the seed is kept');
+			assert.match(await page.locator('#lo-zones-summary').textContent(), /e: 1\skeys/);
+			assert.equal(
+				await page.locator('#lo-tab-zones').getAttribute('aria-selected'),
+				'true',
+				'the sub-tab is kept'
+			);
+			// Each board is drawn when its sub-tab opens.
+			await page.click('#lo-tab-pins');
 			assert.equal(
 				await page
 					.locator('#lo-pin-board [data-code="KeyA"] > .keyviz-button')
 					.getAttribute('aria-pressed'),
 				'true',
 				'a pinned key is kept'
-			);
-			assert.match(await page.locator('#lo-zones-summary').textContent(), /e: 1\skeys/);
-			assert.equal(
-				await page.locator('#lo-tab-zones').getAttribute('aria-selected'),
-				'true',
-				'the sub-tab is kept'
 			);
 			assert.deepEqual(errors, []);
 			await context.close();
@@ -1064,6 +1069,7 @@ async function main() {
 					'layout_analysis/score_settings.js',
 					'layout_optimizer/optimizer_core.js',
 					'layout_optimizer/optimizer_runner.js',
+					...PAGE_PARTS,
 					'layout_optimizer/optimizer_page.js'
 				]
 					.map((file) => `<script>${inline(file)}</script>`)
@@ -1206,6 +1212,7 @@ async function main() {
 					'layout_analysis/score_settings.js',
 					'layout_optimizer/optimizer_core.js',
 					'layout_optimizer/optimizer_runner.js',
+					...PAGE_PARTS,
 					'layout_optimizer/optimizer_page.js'
 				]
 					.map((file) => `<script>${inline(file)}</script>`)
@@ -1248,7 +1255,7 @@ async function main() {
 				`a failing stage says so: ${status}`
 			);
 			assert.equal(await page.locator('#lo-retry').isVisible(), true, '« Try again » shows');
-			assert.equal(await page.locator('#lo-run').isDisabled(), false, 'Optimize is back');
+			assert.deepEqual((await launch(page)).shown, ['lo-retry'], 'in the place of Optimize');
 			await page.evaluate(() => {
 				document.querySelector('#lo-status').textContent = '';
 			});
@@ -1267,15 +1274,20 @@ async function main() {
 		// A built-in corpus that cannot load says so, with « Try again ».
 		{
 			const { page, errors, context } = await open(browser, origin);
-			const script = await page.evaluate(
-				(id) => window.LAYOUT_ANALYSIS_DATA.corpora.find((corpus) => corpus.id === id).script,
+			// Another text than the one on screen, which the page has read for its answer.
+			const other = await page.evaluate(
+				(id) => {
+					const corpus = window.LAYOUT_ANALYSIS_DATA.corpora.find((entry) => entry.id !== id);
+					return { id: corpus.id, script: corpus.script };
+				},
 				await page.inputValue('#lo-corpus')
 			);
-			const blocked = `**/${path.posix.basename(script)}`;
+			const blocked = `**/${path.posix.basename(other.script)}`;
 			await page.route(blocked, (route) => route.abort());
+			await page.selectOption('#lo-corpus', other.id);
 			await shortBudget(page);
 			const status = await runToEnd(page);
-			assert.match(status, /^The corpus could not be loaded: /, `a corpus failure: ${status}`);
+			assert.match(status, /^The text could not be loaded: /, `a corpus failure: ${status}`);
 			assert.equal(await page.locator('#lo-retry').isVisible(), true, '« Try again » shows');
 			assert.deepEqual(errors, [], 'a corpus failure raises no page error');
 			await context.close();
@@ -1379,6 +1391,8 @@ async function main() {
 		}
 
 		// ======= 4e/ The search's progress as a live chart =======
+		await exerciseLaunch({ open }, browser, origin);
+		console.log('ok - one-launch-button');
 		await exerciseProgressChart(browser, origin);
 
 		// ======= 4f/ The thumb keys' switch =======
@@ -1396,7 +1410,10 @@ async function main() {
 		await exerciseKeyboard(browser, origin);
 
 		// ======= 4j/ Resized on its own, no ResizeObserver loop =======
-		await exerciseResize(browser, origin);
+		await exerciseResize({ open, shortBudget, runToEnd }, browser, origin);
+
+		// ======= 4k/ The frame: answers, and the analyser's other tabs =======
+		await exerciseFrame({ open, showView, shortBudget, runToEnd, libraryToEnd }, browser, origin);
 
 		// ======= 5/ Light and dark at phone width, every locale =======
 		for (const colorScheme of ['light', 'dark']) {
@@ -1404,16 +1421,23 @@ async function main() {
 				viewport: PHONE,
 				colorScheme
 			});
-			// With a result and its library card on the page.
+			// With a result and its library card on the page; a phone folds the filters.
+			await page.click('#lo-filters-toggle');
 			await page.selectOption('#lo-corpus', 'custom');
 			await page.fill('#lo-text', TEXT.repeat(2));
 			await shortBudget(page);
 			assert.match(await runToEnd(page), /^Done/, `${colorScheme}: the phone run ends`);
 			await libraryToEnd(page);
-			const overflow = await page.evaluate(
-				() => document.documentElement.scrollWidth - document.documentElement.clientWidth
-			);
-			assert.ok(overflow <= 0, `${colorScheme}: the page scrolls sideways by ${overflow}px`);
+			for (const view of ['prepare', 'result', 'others', 'swaps']) {
+				await showView(page, view);
+				const overflow = await page.evaluate(
+					() => document.documentElement.scrollWidth - document.documentElement.clientWidth
+				);
+				assert.ok(
+					overflow <= 0,
+					`${colorScheme}: the view ${view} scrolls sideways by ${overflow}px`
+				);
+			}
 			const background = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
 			const ink = await page.evaluate(() => getComputedStyle(document.body).color);
 			assert.notEqual(background, ink, `${colorScheme}: text and background differ`);

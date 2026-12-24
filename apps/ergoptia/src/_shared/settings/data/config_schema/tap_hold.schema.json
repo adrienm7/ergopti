@@ -39,6 +39,14 @@
 				"keys": { "$ref": "#/$defs/keys_map" }
 			}
 		},
+		"keyboards": {
+			"type": "object",
+			"additionalProperties": false,
+			"description": "The keyboards whose keys do something else than on the others, by model (USB or Bluetooth vendor and product ids) or built_in. Windows cannot tell keyboards apart and leaves this table as it is.",
+			"patternProperties": {
+				"^(?:[0-9a-f]{4}_[0-9a-f]{4}|built_in)$": { "$ref": "#/$defs/keyboard" }
+			}
+		},
 		"karabiner": {
 			"type": "object",
 			"additionalProperties": false,
@@ -62,6 +70,35 @@
 	},
 
 	"$defs": {
+		"keyboard": {
+			"description": "One keyboard model set apart. A key it names is the whole key there: nothing of [tap_hold.keys] is laid under it.",
+			"type": "object",
+			"additionalProperties": false,
+			"properties": {
+				"name": { "type": "string", "description": "What the menu calls it." },
+				"keys": {
+					"type": "object",
+					"additionalProperties": false,
+					"description": "Its keys, by W3C KeyboardEvent.code, or by HID usage page and id for a key that has none.",
+					"patternProperties": {
+						"^(?:[A-Z][A-Za-z0-9]*|usage_[0-9a-f]{4}_[0-9a-f]{4})$": {
+							"$ref": "#/$defs/key_definition"
+						}
+					}
+				},
+				"chords": {
+					"type": "object",
+					"additionalProperties": false,
+					"description": "An action per modifiers + key: ctrl, alt, shift, super in this order, then the key.",
+					"patternProperties": {
+						"^(?:ctrl_)?(?:alt_)?(?:shift_)?(?:super_)?(?:[A-Z][A-Za-z0-9]*|usage_[0-9a-f]{4}_[0-9a-f]{4})$": {
+							"type": "string",
+							"minLength": 1
+						}
+					}
+				}
+			}
+		},
 		"keys_map": {
 			"description": "Map of physical-key names to tap-hold configuration.",
 			"type": "object",

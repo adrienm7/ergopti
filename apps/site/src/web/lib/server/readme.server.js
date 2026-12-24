@@ -5,13 +5,16 @@
  * MODULE: README Renderer
  * DESCRIPTION:
  * Renders a passage of a module's README or changelog for the developer pages.
- * HTML written in the Markdown is shown as text, and a relative link opens the
+ * HTML written in the Markdown is shown as text, its comments left out, and a relative link opens the
  * file in the repository, since the site does not serve it.
  * ==============================================================================
  */
 
 import { Marked } from 'marked';
+import { withFrenchSpaces } from '../i18n/core.js';
 
+/** A note for the generators and the authors of the file. */
+const COMMENT = /<!--[\s\S]*?-->/g;
 const ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
 const escape = (text) => text.replace(/[&<>"]/g, (char) => ESCAPES[char]);
 /** The page heads each README section with an h2, so what is inside starts at level three. */
@@ -21,12 +24,17 @@ const FIRST_LEVEL = 3;
  * Render a Markdown passage.
  * @param {string} markdown The passage.
  * @param {(href: string) => string} link Maps a link's target to the URL to open.
+ * @param {string} [language] The language of the passage.
  * @returns {string} HTML.
  */
-export function renderReadme(markdown, link) {
+export function renderReadme(markdown, link, language) {
 	const marked = new Marked({
+		walkTokens(token) {
+			if (language === 'fr' && token.type === 'text' && !token.tokens)
+				token.text = withFrenchSpaces(token.text);
+		},
 		renderer: {
-			html: ({ text }) => escape(text),
+			html: ({ text }) => escape(text.replace(COMMENT, '')),
 			heading({ tokens, depth }) {
 				const level = Math.max(FIRST_LEVEL, depth);
 				return `<h${level}>${this.parser.parseInline(tokens)}</h${level}>\n`;

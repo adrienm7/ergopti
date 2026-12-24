@@ -56,6 +56,10 @@ body:has(> main.layout-analysis) {
 	--la-accent-soft: var(--subject-tint);
 	--la-gain: var(--subject-accent);
 	--la-loss: var(--scale-muted);
+	/* Under a figure, the deepest gain and loss that still read at AAA: the end
+	   of the tab's own scale, and a grey as deep. */
+	--la-gain-ground: var(--subject-heat-5);
+	--la-loss-ground: color-mix(in oklab, var(--scale-border) 45%, var(--la-surface-2));
 	--la-load: var(--subject-accent);
 	--la-heat-1: var(--subject-heat-0);
 	--la-heat-2: var(--subject-heat-1);
@@ -1006,11 +1010,11 @@ body:has(> main.layout-analysis) {
 /* Against another layout: the tab's hue where this one puts more, grey where
    less, mixed into the neutral surface. */
 .la-heatmap .keyviz-key.la-key-more {
-	--keyviz-key-bg: color-mix(in oklab, var(--la-gain) var(--la-share), var(--la-surface-2));
+	--keyviz-key-bg: color-mix(in oklab, var(--la-gain-ground) var(--la-share), var(--la-surface-2));
 }
 
 .la-heatmap .keyviz-key.la-key-less {
-	--keyviz-key-bg: color-mix(in oklab, var(--la-loss) var(--la-share), var(--la-surface-2));
+	--keyviz-key-bg: color-mix(in oklab, var(--la-loss-ground) var(--la-share), var(--la-surface-2));
 }
 
 .la-heatmap .keyviz-key.la-key-same {
@@ -1038,11 +1042,11 @@ body:has(> main.layout-analysis) {
 }
 
 .la-swatch-more {
-	background: var(--la-gain);
+	background: var(--la-gain-ground);
 }
 
 .la-swatch-less {
-	background: var(--la-loss);
+	background: var(--la-loss-ground);
 }
 
 /* The details' other figures fold, so the phone page stays short. */
@@ -1112,13 +1116,13 @@ body:has(> main.layout-analysis) {
 	color: var(--la-heat-fill-ink);
 }
 
-/* Points: blue gained, orange lost, mixed into the neutral surface. */
+/* Points: the tab's hue gained, grey lost, mixed into the neutral surface. */
 .la-matrix .la-cell-gain {
-	background: color-mix(in oklab, var(--la-gain) var(--la-share), var(--la-surface-2));
+	background: color-mix(in oklab, var(--la-gain-ground) var(--la-share), var(--la-surface-2));
 }
 
 .la-matrix .la-cell-loss {
-	background: color-mix(in oklab, var(--la-loss) var(--la-share), var(--la-surface-2));
+	background: color-mix(in oklab, var(--la-loss-ground) var(--la-share), var(--la-surface-2));
 }
 
 /* The ranking table's column choices and row filters. */
@@ -1623,11 +1627,11 @@ body:has(> main.layout-analysis) {
 }
 
 .la-heat-table .la-cell-over {
-	background: color-mix(in oklab, var(--la-gain) var(--la-share), var(--la-surface-2));
+	background: color-mix(in oklab, var(--la-gain-ground) var(--la-share), var(--la-surface-2));
 }
 
 .la-heat-table .la-cell-under {
-	background: color-mix(in oklab, var(--la-loss) var(--la-share), var(--la-surface-2));
+	background: color-mix(in oklab, var(--la-loss-ground) var(--la-share), var(--la-surface-2));
 }
 
 /* Each finger's gap to the ideal, written under its share. */

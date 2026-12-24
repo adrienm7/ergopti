@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * The one step the site build runs after prerendering: it reads the output and
  * writes the share images, sitemap.xml, sitemap-images.xml, robots.txt,
- * llms.txt, llms-full.txt, the IndexNow key file, the release feeds when a
+ * llms.txt, a llms-full.txt per language, the IndexNow key file, the release feeds when a
  * releases snapshot is given, and optionally the meta CSP of every page.
  *
  * FEATURES & RATIONALE:
@@ -21,7 +21,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { injectCsp } from './csp.js';
 import { buildAtom, buildRss } from './feed.js';
-import { buildLlmsFullTxt, buildLlmsTxt } from './llms.js';
+import { buildLlmsFullTxt, buildLlmsTxt, llmsFullFile, llmsFullLocales } from './llms.js';
 import { missingShareCards, renderShareCard } from './share-image.js';
 import { readSite } from './site-pages.js';
 import { buildImageSitemap, buildRobots, buildSitemap } from './sitemap.js';
@@ -72,7 +72,8 @@ export async function generate(
 	write('sitemap-images.xml', buildImageSitemap(config, site.pages));
 	write('robots.txt', buildRobots(config));
 	write('llms.txt', buildLlmsTxt(config, site.pages));
-	write('llms-full.txt', buildLlmsFullTxt(config, site.pages));
+	for (const locale of llmsFullLocales(config, site.pages))
+		write(llmsFullFile(locale), buildLlmsFullTxt(config, site.pages, locale));
 	write(`${config.indexnow.key}.txt`, `${config.indexnow.key}\n`);
 	if (releases !== null) {
 		write('changelog.xml', buildRss(config, releases));

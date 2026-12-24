@@ -6,8 +6,8 @@
  * DESCRIPTION:
  * Loads the competitors.json of every module folder, validates each one
  * against manifest/competitors.schema.json and the cross-file rules, and
- * projects them for the README Competitors sections and the site comparison
- * tables. The maintainer decided on 2026-12-21 that competitors are tracked
+ * projects them for the site comparison tables; competitors-readme.cjs writes
+ * the README sections from them. The maintainer decided on 2026-12-21 that competitors are tracked
  * per module, so this registry is the only place they are read from.
  *
  * FEATURES & RATIONALE:
@@ -51,13 +51,6 @@ const SCHEMA_REL = path.posix.join(
 	'competitors.schema.json'
 );
 
-/** The markers around the generated Competitors section of a README. */
-const README_BEGIN = '<!-- competitors:begin (generated from competitors.json) -->';
-const README_END = '<!-- competitors:end -->';
-
-/** The command that rewrites every README section. */
-const REGENERATE = `node ${repoPaths.rel('tools.codegen', 'codegen-competitors-readme.cjs')}`;
-
 /**
  * Module folders with no module.json that still face users. The desktop app
  * is not a module yet (restructure in progress) but owns tap-hold, remapping,
@@ -74,6 +67,7 @@ const INTERNAL_MODULES = Object.freeze({
 	corpus: 'Internal text corpora the analyzer and optimizer read; the analysis modules compare.',
 	format: 'The internal layout file format; the layouts and editor modules compare.',
 	generator: 'The build step that emits driver layout files; the layouts module compares.',
+	clipboard: 'The clipboard access the functions of the app share; nothing to choose instead.',
 	i18n: 'The internal translation tables of every surface; nothing to choose instead.',
 	'hotstrings-web': 'The browser adapter of the hotstrings engine; {hotstrings} compares.',
 	emulator:
@@ -440,77 +434,6 @@ function ownRevision(root = repoPaths.REPO_ROOT) {
 }
 
 /**
- * States a product's licence and price as far as they are known.
- * @param {object} product The product block.
- * @returns {string} The licence, then the price when stated.
- */
-function terms(product) {
-	const licence = product.licence || 'licence not stated';
-	return product.price ? `${licence}, ${product.price}` : licence;
-}
-
-/**
- * Renders the Competitors section of one module's README.
- * @param {ReturnType<typeof validateCompetitors>[number]} module The module's file.
- * @param {Map<string, object>} byId The product blocks by id.
- * @returns {string} The Markdown between the markers, markers included.
- */
-function renderReadmeSection(module, byId) {
-	const lines = [README_BEGIN, ''];
-	lines.push(
-		'Facts, sources and dates live in [competitors.json](competitors.json); edit it, then',
-		`run \`${REGENERATE}\`.`,
-		''
-	);
-	for (const entry of module.file.competitors) {
-		const p = byId.get(entry.id);
-		const platforms = p.platforms
-			.map((k) => {
-				if (!Object.hasOwn(PLATFORM_NAMES, k))
-					throw new Error(`renderReadmeSection: platform « ${k} » has no display name`);
-				return PLATFORM_NAMES[k];
-			})
-			.join(', ');
-		lines.push(
-			`- **[${p.name}](${p.url})**, compared with ${p.version} on ${p.checked} (${platforms}; ${terms(p)}).`
-		);
-		if (entry.summary) lines.push(`  - ${entry.summary}`);
-		if (entry.product_ref !== undefined)
-			lines.push(
-				`  Shared facts: [${entry.product_ref}](${path.posix.relative(module.dir, entry.product_ref)}/${COMPETITORS_FILE}).`
-			);
-		for (const r of p.references || [])
-			lines.push(`  - [${r.label}](${r.url})${r.why ? `: ${r.why}` : ''}`);
-		for (const b of entry.better) lines.push(`  - Does better: ${b}`);
-		for (const t of entry.taken) lines.push(`  - Taken: ${t.what} (${t.ref.replace(':', ' ')})`);
-		for (const d of entry.differences) lines.push(`  - Deliberate difference: ${d}`);
-		if (entry.notes) lines.push(`  - ${entry.notes}`);
-	}
-	lines.push('', README_END);
-	return lines.join('\n');
-}
-
-/**
- * Replaces the generated section of a README, which must hold the markers once.
- * @param {string} readme The README text.
- * @param {string} section The rendered section.
- * @returns {string} The README with the section replaced.
- * @throws {Error} When the markers are missing or repeated.
- */
-function replaceReadmeSection(readme, section) {
-	const begin = readme.indexOf(README_BEGIN);
-	const end = readme.indexOf(README_END);
-	if (
-		begin < 0 ||
-		end < begin ||
-		readme.indexOf(README_BEGIN, begin + 1) >= 0 ||
-		readme.indexOf(README_END, end + 1) >= 0
-	)
-		throw new Error(`the README must hold « ${README_BEGIN} » … « ${README_END} » exactly once`);
-	return readme.slice(0, begin) + section + readme.slice(end + README_END.length);
-}
-
-/**
  * Builds a comparison table for the site: one column per product, one row per
  * feature key, each cell carrying its fact and source.
  * @param {ReturnType<typeof validateCompetitors>} files The parsed files.
@@ -565,9 +488,6 @@ function comparisonTable(files, request) {
 module.exports = Object.freeze({
 	COMPETITORS_FILE,
 	SCHEMA_REL,
-	README_BEGIN,
-	README_END,
-	REGENERATE,
 	STALE_AFTER_DAYS,
 	EXTRA_MODULE_DIRS,
 	INTERNAL_MODULES,
@@ -580,7 +500,5 @@ module.exports = Object.freeze({
 	factContext,
 	staleFacts,
 	ownRevision,
-	renderReadmeSection,
-	replaceReadmeSection,
 	comparisonTable
 });

@@ -30,7 +30,7 @@
  *    run's corpus and settings in slices (the worker too), each score and
  *    similarity the engine's; the summary's verdict reads the best existing
  *    layout's gap, in % of its mark, against the small gap; the library card renders its
- *    verdict, the gauge and bars with their numbers in words, a score gap
+ *    verdict, the best score and bars with their numbers in words, a score gap
  *    per layout and labelled buttons that open each layout.
  * ==============================================================================
  */
@@ -82,6 +82,16 @@ const SCRIPTS = [
 	'../layout_analysis/score_settings.js',
 	'optimizer_core.js',
 	'optimizer_runner.js',
+	// « Small swaps », then the frame of tabs and answers the analyser shares.
+	'../layout_analysis/board/best_swaps.js',
+	'../dom_utils.js',
+	'../answer_drawing.js',
+	'../answer_charts.js',
+	'../answer_page.js',
+	'../layout_analysis/comparer/tabs_markup.js',
+	'../layout_analysis/comparer/shared_view.js',
+	'optimizer_markup.js',
+	'optimizer_answers.js',
 	'optimizer_page.js'
 ];
 const WORKER_SCRIPTS = [
@@ -179,9 +189,10 @@ const O = vm.runInContext('LAYOUT_OPTIMIZER', sandbox);
 const DATA = vm.runInContext('LAYOUT_ANALYSIS_DATA', sandbox);
 const RUNNER = vm.runInContext('LAYOUT_OPTIMIZER_RUNNER', sandbox);
 const page = read(path.join(PAGE_DIR, 'optimizer_page.js'));
+const markup = read(path.join(PAGE_DIR, 'optimizer_markup.js'));
 const keys = new Set();
-for (const m of page.matchAll(/data-i18n(?:-placeholder)?="([^"]+)"/g)) keys.add(m[1]);
-for (const m of page.matchAll(/data-i18n-option-prefix="([^"]+)"[^>]*>([\s\S]*?)<\/select>/g))
+for (const m of markup.matchAll(/data-i18n(?:-placeholder)?="([^"]+)"/g)) keys.add(m[1]);
+for (const m of markup.matchAll(/data-i18n-option-prefix="([^"]+)"[^>]*>([\s\S]*?)<\/select>/g))
 	for (const option of m[2].matchAll(/value="([^"]+)"/g)) keys.add(`${m[1]}.${option[1]}`);
 for (const m of page.matchAll(/t\(`\$\{PREFIX\}([a-z_.]+)`/g)) keys.add(PREFIX + m[1]);
 for (const m of page.matchAll(/\bt\('([a-z_.]+)'/g)) keys.add(m[1]);
@@ -378,8 +389,12 @@ check(
 		'../layout_analysis/analysis_engine.js',
 		'../layout_analysis/pdf_text.js',
 		'../layout_analysis/corpus_files.js',
+		'../layout_analysis/comparer/tabs_markup.js',
+		'../layout_analysis/comparer/shared_view.js',
 		'../layout_optimizer/optimizer_core.js',
 		'../layout_optimizer/optimizer_runner.js',
+		'../layout_optimizer/optimizer_markup.js',
+		'../layout_optimizer/optimizer_answers.js',
 		'../layout_optimizer/optimizer_page.js',
 		'script.js'
 	];
@@ -392,15 +407,12 @@ check(
 		'layout_editor_window: no optimizer stylesheet'
 	);
 	check(
-		windowHtml.includes('id="studio-tab-optimize"') &&
-			windowHtml.includes('data-i18n="layout_editor.studio.tab.optimize"') &&
-			windowHtml.includes('id="studio-optimizer"'),
-		'layout_editor_window: no « Optimiser » tab'
-	);
-	const windowStrings = JSON.parse(read(path.join(windowDir, 'strings.json'))).keys;
-	check(
-		windowStrings.includes('layout_editor.studio.tab.optimize'),
-		'layout_editor_window/strings.json: no tab label'
+		windowHtml.includes('aria-controls="studio-comparer studio-optimizer"') &&
+			windowHtml.includes('id="studio-optimizer"') &&
+			read(shared('ui', 'layout_analysis', 'comparer', 'tabs_markup.js')).includes(
+				"id: 'optimize', hue: 'teal', view: 'prepare', name: 'layout_editor.studio.tab.optimize'"
+			),
+		"layout_editor_window: no « Optimiser » in the analyser's bar"
 	);
 	for (const file of locales)
 		check(
@@ -411,7 +423,7 @@ check(
 		);
 	const windowScript = read(path.join(windowDir, 'script.js'));
 	check(
-		/LAYOUT_OPTIMIZER_PAGE\.mount\(optimizer, \{\s*host: \{\s*openEditor: editOptimized,\s*openComparer: compareEdited,\s*openScoreSettings: showScoreSettings,[\s\S]{0,200}?exportLayout: editOptimized,[\s\S]{0,200}?emulates: function \(\) \{\s*return _hostEmulates;\s*\}/.test(
+		/LAYOUT_OPTIMIZER_PAGE\.mount\(optimizer, \{\s*host: \{\s*openEditor: editOptimized,\s*openComparer: compareEdited,\s*openAnalyser: openAnalyser,\s*openScoreSettings: showScoreSettings,[\s\S]{0,200}?exportLayout: editOptimized,[\s\S]{0,200}?emulates: function \(\) \{\s*return _hostEmulates;\s*\}/.test(
 			windowScript
 		),
 		'layout_editor_window: the tab mounts the optimizer with the window as host, « get it » included'
@@ -738,12 +750,11 @@ if (typeof RUNNER.librarySummary === 'function') {
 			Boolean(verdict) && textOf(verdict).includes(best.name),
 			'library card: the verdict names the best existing layout'
 		);
-		const gauge = all.find((node) => node.className === 'lo-gauge');
+		// Its score is its large figure: a ring that read « 0.0 % » alike drew the eye to a zero.
+		const score = all.find((node) => node.className === 'lo-library-score');
 		check(
-			Boolean(gauge) &&
-				gauge.style.props['--lo-gauge'] === String(best.similarity.weighted.sameKey) &&
-				gauge.attributes['aria-hidden'] === 'true',
-			'library card: the gauge shows the best layout’s similarity, hidden from assistive technology'
+			Boolean(score) && textOf(score).includes(best.mark.toFixed(1)),
+			'library card: the best layout shows its score first'
 		);
 		check(
 			text.includes(
@@ -752,7 +763,7 @@ if (typeof RUNNER.librarySummary === 'function') {
 					best.similarity.weighted.sameKey.toFixed(1)
 				)
 			),
-			'library card: the gauge’s value is also in words'
+			'library card: how alike it is comes in words'
 		);
 		const items = all.filter((node) => hasClass(node, 'lo-library-item'));
 		check(
@@ -821,13 +832,13 @@ check(
 	'the worker scores the library'
 );
 
-// (optimizer-run-card-in-place) The « Run the search » card stays in its
-// grid cell: pinned (position: sticky), it floated over the best layout found
+// (optimizer-run-card-in-place) The search's controls stay in their place
+// under the answer: pinned (position: sticky), it floated over the best layout found
 // and its score chart below it once the page scrolled (maintainer, 2026-11-23).
 {
 	const style = fs.readFileSync(path.join(PAGE_DIR, 'style.css'), 'utf8');
-	const runRules = [...style.matchAll(/([^{}]*\.lo-step-run[^{}]*)\{([^}]*)\}/g)];
-	check(runRules.length > 0, 'run card: style.css lost its .lo-step-run rule');
+	const runRules = [...style.matchAll(/([^{}]*\.lo-launch[^{}]*)\{([^}]*)\}/g)];
+	check(runRules.length > 0, 'run card: style.css lost its .lo-launch rule');
 	for (const [, selector, body] of runRules)
 		check(
 			!/position:\s*(sticky|fixed)/.test(body),
@@ -845,7 +856,7 @@ check(
 		check(at >= 0, `reveal: the page lost ${name}`);
 		return at >= 0 ? page.slice(at, page.indexOf('\n\t\t}\n', at) + 4) : '';
 	};
-	const finishWith = ({ stopped, error, reduced }) => {
+	const finishWith = ({ stopped, error, reduced, view = 'result' }) => {
 		const scrolls = [];
 		const elements = {};
 		const element = (id) =>
@@ -856,10 +867,13 @@ check(
 			});
 		const context = {
 			$: element,
+			root: { querySelector: element },
+			frame: { current: () => view },
 			state: { running: {} },
 			number: String,
 			evaluations: () => 0,
 			setStatus() {},
+			showLaunch() {},
 			t: (key) => key,
 			PREFIX: 'layout_optimizer.',
 			window: { ErgoptiA11yPrefs: { reducedMotion: () => reduced } }
@@ -872,10 +886,14 @@ check(
 	const done = finishWith({ stopped: false, error: null, reduced: false });
 	check(
 		done.length === 1 &&
-			done[0].id === 'lo-result' &&
+			done[0].id === '.answer' &&
 			done[0].behavior === 'smooth' &&
 			done[0].block === 'start',
 		`reveal: a finished run does not scroll smoothly to the result (${JSON.stringify(done)})`
+	);
+	check(
+		finishWith({ stopped: false, error: null, reduced: false, view: 'swaps' }).length === 0,
+		'reveal: a finished run takes the scroll from another view'
 	);
 	const still = finishWith({ stopped: false, error: null, reduced: true });
 	check(

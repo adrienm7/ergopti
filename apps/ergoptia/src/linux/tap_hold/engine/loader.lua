@@ -56,8 +56,8 @@ local ConfigKeys = require("settings.engine.keys")
 local LoneTap = require("tap_hold.engine.lone_tap")
 local ValueCheck = require("settings.engine.value_check")
 local DanceConfig = require("tap_hold.engine.dance_config")
+local KeyboardsApart = require("tap_hold.engine.keyboards_apart")
 
--- Loaded when a notice needs it: most files earn none.
 local function translate(key) return require("core.i18n.engine.i18n").get(key) end
 
 -- The shared value schema declarations of the global and per-key delays.
@@ -65,7 +65,7 @@ local GLOBAL_DELAY_KEY = ValueCheck.KEY.TAP_HOLD_TIME_ACTIVATION_SECONDS
 local KEY_DELAY_KEY = ValueCheck.KEY.TAP_HOLD_KEYS_ANY_TIME_ACTIVATION_SECONDS
 
 local LOG = "tap_hold.engine.loader"
-local TIME_FIELD = require("settings.engine.keys").LEAF.TIME_ACTIVATION_SECONDS
+local TIME_FIELD = ConfigKeys.LEAF.TIME_ACTIVATION_SECONDS
 
 -- The global default: the timing registry's. The bounds of
 -- time_activation_seconds are the shared value schema's, pinned to the
@@ -115,17 +115,17 @@ local CONFIG_OWNED_FIELDS = { "enabled", LONE_TAP_FIELD, ONE_SHOT_TIMEOUT_FIELD 
 -- key on the PC key at its position (maintainer decision TCL-004).
 local shared_spec = nil
 
+--- Reads one shipped file whole; path is relative to the shared root.
+local function read_shared(path)
+	local text, status = Writer.read_classified(require("core.fs.engine.paths").shared(path))
+	return status == "ok" and type(text) == "string" and text or error("shared tap-hold file unreadable: " .. path, 0)
+end
+
 --- The shared file's spec (_shared/tap_hold/data/shared_file.toml).
 --- @return table See tap_hold.shared_file.parse_spec.
 local function shared_file_spec()
-	if shared_spec == nil then
-		local path = require("core.fs.engine.paths").shared("tap_hold/data/shared_file.toml")
-		local text, status = Writer.read_classified(path)
-		if status ~= "ok" or type(text) ~= "string" then
-			error("the shared tap-hold file spec is unreadable: " .. tostring(path), 0)
-		end
-		shared_spec = require("tap_hold.engine.shared_file").parse_spec(TomlCodec.decode(text))
-	end
+	shared_spec = shared_spec
+		or require("tap_hold.engine.shared_file").parse_spec(TomlCodec.decode(read_shared("tap_hold/data/shared_file.toml")))
 	return shared_spec
 end
 
@@ -192,19 +192,20 @@ local HOLD_FIELDS = {
 --- warned once, naming the file, never an ERROR. The same value in the shipped
 --- defaults is a shipped-data bug, and stays an ERROR.
 --- @param key_id string
+--- @param key_path table Where the user's file keeps the key.
 --- @param fields table
 --- @param hold_picker table|nil The shared `[tap_hold.hold_picker]` catalogue.
 --- @param origin function origin(field) -> the file the field's value came
 ---   from, and whether that file is the user's.
 --- @param global_seconds number The delay of a key that has none of its own.
 --- @return table
-local function validated(key_id, fields, hold_picker, origin, global_seconds)
+local function validated(key_id, key_path, fields, hold_picker, origin, global_seconds)
 	local key = {}
 	for field, value in pairs(fields) do key[field] = value end
 	local function outdated(field, detail)
 		local file, from_user = origin(field)
 		if from_user then
-			Outdated.report_in_file(file, { "tap_hold", "keys", key_id, field }, detail)
+			Outdated.report_in_file(file, KeyboardsApart.path_to(key_path, field), detail)
 		else
 			Logger.error(LOG, "Shipped tap-hold defaults '%s': [tap_hold.keys.%s] %s — %s.", file, key_id, field, detail)
 		end
@@ -526,7 +527,7 @@ function M.load_document(defaults_path, user, user_err, user_path, shapes, confi
 	end
 	for key_id, fields in pairs(keys) do
 		local set_by_user = user_fields[key_id] or {}
-		keys[key_id] = validated(key_id, fields, hold_picker, function(field)
+		keys[key_id] = validated(key_id, { "tap_hold", "keys", key_id }, fields, hold_picker, function(field)
 			if set_by_user[field] then return user_file, true end
 			return defaults_path, false
 		end, global_seconds)
@@ -534,6 +535,8 @@ function M.load_document(defaults_path, user, user_err, user_path, shapes, confi
 	end
 
 	return {
+		keyboards = KeyboardsApart.read(user, shapes, user_file, { fields = KEY_FIELDS, validated = validated,
+			hold_picker = hold_picker, global_seconds = global_seconds, dance_fields = dance_fields, translate = translate, read_shared = read_shared }),
 		enabled = global.enabled == true or (global.enabled == nil and Manifest.default_for(ConfigKeys.KEY.TAP_HOLDS_ENABLED)),
 		keys = keys,
 		global_seconds = global_seconds,

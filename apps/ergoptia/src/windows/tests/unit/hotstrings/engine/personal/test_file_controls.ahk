@@ -840,3 +840,35 @@ for _PFC_SemanticShape in ["dotted", "inline", "quoted"]
 	for _PFC_SemanticMode in ["file-off", "section-off", "all-on"]
 		Test("personal-file-controls: " . _PFC_SemanticShape . " " . _PFC_SemanticMode . " reaches registration and preview (personal-semantic-activation)",
 			_PFC_SemanticActivation.Bind(_PFC_SemanticShape, _PFC_SemanticMode))
+
+; personal-source-identity-once-2026-12-24: every personal hotstring carries its own
+; copy of its file's identity, and each copy encoded the path again, byte by byte,
+; twice: a sixth of the time a file took to register.
+_PFC_IdentityEncodedOnce() {
+	Known := _PersonalFileIdentities()
+	Components := ["Folder", "identity-once.toml"], Path := "Folder/identity-once.toml/"
+	AssertFalse(Known.Has(Path), "control: this file was never met")
+	First := PersonalFileDescribe(Components)
+	AssertEqual("personal-file:466f6c646572:6964656e746974792d6f6e63652e746f6d6c", First["id"])
+	AssertEqual("Folder / identity-once", First["label"])
+	AssertTrue(PersonalFileDescriptorValid(First), "the first answer is a valid descriptor")
+	try {
+		Known[Path].label := "kept"
+		AssertEqual("kept", PersonalFileDescribe(Components)["label"], "a known file is not encoded again")
+		AssertFalse(PersonalFileDescriptorValid(First), "a descriptor is judged against the kept identity")
+	} finally Known.Delete(Path)
+	; Each copy stays its owner's: a change in one reaches neither the next nor the store.
+	Copy := PersonalFileDescriptorCopy(First)
+	Copy["components"][1] := "Other", Copy["id"] := "forged"
+	Components[1] := "Moved"
+	Again := PersonalFileDescribe(["Folder", "identity-once.toml"])
+	AssertEqual(First["id"], Again["id"])
+	AssertEqual("Folder", Again["components"][1])
+	AssertFalse(PersonalFileDescriptorValid(Copy), "a forged copy is still refused")
+	AssertTrue(PersonalFileDescribe(["folder", "identity-once.toml"])["id"] != Again["id"],
+		"two paths that differ by case stay two files")
+	AssertThrows(() => PersonalFileDescribe(["Folder/identity-once.toml"]), "a joined path is not a component")
+	AssertThrows(() => PersonalFileDescribe(["Folder", "identity-once.txt"]), "another extension is refused")
+	AssertThrows(() => PersonalFileDescribe(["Folder", "identity-once.txt"]), "and refused again")
+}
+Test("personal-file-controls: a file's identity is encoded once (personal-source-identity-once)", _PFC_IdentityEncodedOnce)

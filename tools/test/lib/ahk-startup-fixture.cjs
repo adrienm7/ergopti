@@ -105,8 +105,27 @@ function prepareStartupPersonalInclude(windows, config) {
 	);
 }
 
+/**
+ * One personal hotstrings file shaped like a long-lived user file: _meta,
+ * section descriptions and several sections of inline-table entries.
+ * @param {number} file Index used to keep triggers distinct across files.
+ * @returns {string} TOML source of about 35 KB.
+ */
+function realisticPersonalHotstrings(file) {
+	const sections = ['autocorrection', 'code', 'email', 'vocabulary', 'test'];
+	let toml = `[_meta]\ndescription = "Personal ${file}"\nsections_order = [${sections.map((s) => `"${s}"`).join(', ')}]\n\n[_meta.sections]\n`;
+	for (const section of sections) toml += `${section} = "Section ${section}"\n`;
+	for (const section of sections) {
+		toml += `\n[[${section}]]\n`;
+		for (let entry = 0; entry < 53; entry += 1)
+			toml += `"p${file}${section.slice(0, 3)}${entry}" = { output = "Personal output ${file} ${section} ${entry}", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }\n`;
+	}
+	return toml;
+}
+
 module.exports = {
 	createStartupCodeFixture,
 	prepareStartupPersonalInclude,
+	realisticPersonalHotstrings,
 	STARTUP_SCRATCH_REMOVAL
 };

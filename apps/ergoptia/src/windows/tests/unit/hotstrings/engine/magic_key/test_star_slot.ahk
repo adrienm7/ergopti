@@ -305,6 +305,36 @@ _MET_BaseTablesOncePerProbe() {
 Test("★ key slot: one probe builds the Ergopti base tables once (magic-probe-base-tables-once)",
 	_MET_BaseTablesOncePerProbe)
 
+; star-probe-one-layout-2026-12-23: every key of the catalogue asked Windows for
+; the foreground layout, twice on a native number row. A layout that changed
+; between two of those answers mixed the characters of two layouts.
+_MET_OneLayoutPerProbe() {
+	global Features, ScriptInformation, KLE_Model, TapHold
+	Saved := [Features, ScriptInformation, KLE_Model, TapHold]
+	Port := _ForegroundLayoutPort(), Window := Port["foreground"], Asked := 0
+	Counted() {
+		Asked += 1
+		return Window.Call()
+	}
+	try {
+		Features := Map("layout", Map("ergopti_base", false, "direct_access_digits", "native", "emulated_layout", ""))
+		ScriptInformation := Map("MagicKey", Chr(0x2605))
+		KLE_Model := 0, TapHold := Map("keys", Map())
+		Full := StarSlotPhysicalCatalogue(_SharedDir)
+		AssertTrue(Full["keys"].Length > 40, "control: the probe covers the whole keyboard")
+		Port["foreground"] := Counted
+		_StarSlotCurrentSource(1, Full, _MET_Layout("00000409"))
+		AssertEqual(1, Asked, "one probe reads the foreground layout once, for all its keys")
+		_StarSlotCurrentSource(2, Full, _MET_Layout("00000409"))
+		AssertEqual(2, Asked, "the next probe reads it again")
+	} finally {
+		Port["foreground"] := Window
+		Features := Saved[1], ScriptInformation := Saved[2], KLE_Model := Saved[3], TapHold := Saved[4]
+	}
+}
+Test("★ key slot: one probe reads the foreground layout once (star-probe-one-layout-2026-12-23)",
+	_MET_OneLayoutPerProbe)
+
 _MET_CohortRefusals() {
 	for Refuse in ["", "reserve", "disable", "activate", "retire"]
 		_MET_CohortRefusal(Refuse)

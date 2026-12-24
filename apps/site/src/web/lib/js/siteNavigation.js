@@ -31,7 +31,7 @@ export const PRODUCTS = Object.freeze([
 		name: 'Ergoptia',
 		icon: 'img/logo/logo_simple.svg',
 		summary:
-			'Le logiciel qui accélère votre frappe : expansions de texte, touches à double fonction, raccourcis, statistiques de frappe et IA locale.'
+			'Le logiciel qui accélère la frappe : expansions de texte, touches tap-hold, raccourcis, statistiques de frappe et IA locale.'
 	}),
 	Object.freeze({
 		id: 'lab',
@@ -39,7 +39,7 @@ export const PRODUCTS = Object.freeze([
 		menuLabel: 'Lab',
 		name: 'Ergopti Lab',
 		icon: 'img/logo/studio.svg',
-		summary: 'L’éditeur pour créer, modifier et exporter votre propre disposition clavier.'
+		summary: 'L’éditeur pour créer, modifier et exporter sa propre disposition de clavier.'
 	})
 ]);
 
@@ -112,12 +112,15 @@ export const LAB_PAGES = Object.freeze([
 	}),
 	Object.freeze({
 		route: '/lab/comparer',
-		label: 'Comparer',
+		label: 'Analyser',
 		icon: 'M4 20V11M10 20V4M16 20v-7M2 20h20'
 	}),
 	Object.freeze({
 		route: '/lab/optimiser',
 		label: 'Optimiser',
+		// A tab of the analyser's own bar, inside the frame: the Lab's bar shows
+		// the analyser as the current tab on this address, which stays its own.
+		within: '/lab/comparer',
 		icon: 'M11 3l1.8 4.7L17.5 9.5l-4.7 1.8L11 16l-1.8-4.7L4.5 9.5l4.7-1.8zM18 14l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z'
 	}),
 	Object.freeze({

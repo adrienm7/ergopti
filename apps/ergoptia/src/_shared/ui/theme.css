@@ -42,10 +42,7 @@
 	--theme-gray5-dark: #2c2c2e;
 	--theme-gray6-dark: #1c1c1e;
 
-	/* White and the neutral greys that three or more page sheets spelled. They are
-	   static, like the rest of the palette: a page that wants a grey in one
-	   appearance only writes it in the matching rule. Added because no Apple
-	   system colour holds these exact values. */
+	/* White and the neutral greys no Apple system colour holds. */
 	--theme-white: #ffffff;
 	--theme-black: #000000;
 	--theme-grey-555: #555555;
@@ -65,9 +62,8 @@
 	--theme-hue-5ac8fa: #5ac8fa;
 	--theme-hue-f87171: #f87171;
 
-	/* The colours a single page or script spelled before the palette held every page
-	   colour (PAR-81). Named after their value, like the hues above: no system colour
-	   holds them, and the name keeps a reader from mistaking one for a role. */
+	/* The colours of a single page or script (PAR-81), named after their value so
+	   that none is mistaken for a role. */
 	--theme-grey-131313: #131313;
 	--theme-grey-242424: #242424;
 	--theme-grey-f1f1f1: #f1f1f1;
@@ -443,7 +439,8 @@
 
 /* The system's reduced motion setting, and the website's own setting carried
    into the Studio frames by a11y_prefs.js: no animation, no smooth scrolling,
-   instant transitions (WCAG 2.3.3). */
+   no transition (WCAG 2.3.3). Zero, not nearly: each element would start its own
+   once its parent's has ended, and keep its old colour for some frames. */
 @media (prefers-reduced-motion: reduce) {
 	*,
 	*::before,
@@ -451,7 +448,7 @@
 		animation-duration: 0.01ms !important;
 		animation-iteration-count: 1 !important;
 		scroll-behavior: auto !important;
-		transition-duration: 0.01ms !important;
+		transition-duration: 0s !important;
 	}
 }
 
@@ -461,7 +458,7 @@
 	animation-duration: 0.01ms !important;
 	animation-iteration-count: 1 !important;
 	scroll-behavior: auto !important;
-	transition-duration: 0.01ms !important;
+	transition-duration: 0s !important;
 }
 
 /* The website's reading settings (a11y_prefs.js). The pages size their text

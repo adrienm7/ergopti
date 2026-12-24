@@ -288,8 +288,20 @@ async function optimizerBypasses(browser, origin, lang) {
 	await page.fill('#lo-iterations', '30');
 	await page.fill('#lo-restarts', '1');
 	await page.click('#lo-run');
-	await page.waitForSelector('#lo-library-body .lo-library-verdict', { timeout: 180000 });
+	await page.waitForSelector('#lo-library-body .lo-library-verdict', {
+		state: 'attached',
+		timeout: 180000
+	});
 	const problems = await readView(page, `${lang} optimiser`, ['.layout-optimizer']);
+	// Each view has an answer of its own.
+	for (const view of ['prepare', 'others', 'swaps']) {
+		await page.click(`#lo-step-${view}`);
+		if (view === 'swaps') {
+			await page.click('#lo-swaps-run');
+			await page.waitForSelector('#lo-swaps-list li', { timeout: 180000 });
+		}
+		problems.push(...(await readView(page, `${lang} optimiser ${view}`, ['.answer', '#lo-swaps'])));
+	}
 	assert.deepEqual(errors, [], `${lang}: no page error in the optimiser`);
 	await context.close();
 	return problems;

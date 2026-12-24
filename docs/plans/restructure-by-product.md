@@ -740,9 +740,13 @@ package. This is the one exception to the `src/common` of the template (9.9).
 Renaming only the checkout's folder was rehearsed first and dropped: the same
 sources run from a checkout and from a package, so every resolver in Lua,
 Python, shell, Go and AutoHotkey would have to accept both names for ever.
-The rename to `common` is one later change that touches the packages too, after
-v2.0 (TODO.md): installed Linux updaters still probe `_shared/build_stamp.txt`
-in what they download.
+The rename to `common` is one later change, the last one before 2.0
+(maintainer, 2026-12-23; it was planned after the next release until then):
+the repository, the Windows and the macOS packages say `common`, while the
+Linux package keeps writing that one folder as `_shared`. The Linux updaters
+already installed accept a package only when its top level is exactly `linux`,
+`_shared`, `bin` and `install.sh`, so another name would block every one of
+them. The exception ends when updates from 1.x are no longer supported.
 
 Drill readiness of the runtime modules (2026-12-19). The shared
 `hotstrings`, `ai`, `updater` and `i18n` folders have their own anchors and,
@@ -992,3 +996,27 @@ at the relative path the hosts resolve.
 - A mount is removed when its consumers read the package directly: the site
   through an npm workspace import or a public-map entry, the app once
   `apps/<app>` assembles its tree at build time.
+
+### 9.13 What stays in the application (maintainer, 2026-12-23)
+
+A folder of `apps/ergoptia/src/` becomes a package when it is a function of the
+product that has its own rules and data. These stay in the application, since
+they hold it together and mean nothing without it:
+
+| Folder        | Why it stays                                                            |
+| ------------- | ----------------------------------------------------------------------- |
+| `core`        | Logger, files, processes, network and start, which every module uses    |
+| `ui`          | The windows, their theme and the bridge to each system                  |
+| `settings`    | One configuration file, its schema and its migrations                   |
+| `menu`        | One menu, assembled from the rows the modules declare                   |
+| `tray`        | The icon and its states                                                 |
+| `platform`    | Input devices, focus and the system calls of each OS                    |
+| `diagnostics` | Reports and health checks that read the whole application               |
+| `onboarding`  | The first start, which presents every function                          |
+| `launcher`    | The macOS application that owns the permissions, the engine and Sparkle |
+| `install`     | The Linux installation and its permissions                              |
+
+Everything else moves, one module per batch, behind a mount: `dictionary`,
+`clipboard` and `apps` first, then the rest of `hotstrings`, `tap_hold`,
+`gestures`, `shortcuts` with its workflows, `keyboard` and `layouts`, each once
+the work in progress on it has landed.

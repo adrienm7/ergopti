@@ -1,9 +1,9 @@
 {
 	"_comment": "Literal repository paths left outside manifest/paths.json, per file and kind (slash, backslash, piecewise, hop). Counts may only go down; after migrating a file run node tools/test/test-repo-path-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains each kind.",
 	"totals": {
-		"files": 2209,
-		"total": 10395,
-		"slash": 8936,
+		"files": 2208,
+		"total": 10393,
+		"slash": 8934,
 		"hop": 954,
 		"piecewise": 466,
 		"backslash": 39
@@ -935,9 +935,6 @@
 		"apps/ergoptia/src/macos/ai/ui/menu/models/manager.lua": {
 			"slash": 1
 		},
-		"apps/ergoptia/src/macos/clipboard/adapters/clipboard.lua": {
-			"slash": 1
-		},
 		"apps/ergoptia/src/macos/core/crypto/crypto.lua": {
 			"slash": 1
 		},
@@ -1806,9 +1803,6 @@
 		"apps/ergoptia/src/windows/tests/unit/settings/engine/migration/test_legacy_folder_migration_receiving.ahk": {
 			"slash": 1
 		},
-		"apps/ergoptia/src/windows/tests/unit/settings/engine/transition/test_temporal_custody.ahk": {
-			"slash": 1
-		},
 		"apps/ergoptia/src/windows/tests/unit/test_updater.ahk": {
 			"slash": 1
 		},
@@ -2388,6 +2382,9 @@
 		"packages/services/ai/tests/common/unit/prompt_editor_save_vectors.json": {
 			"slash": 1
 		},
+		"packages/services/clipboard/src/macos/adapters/clipboard.lua": {
+			"slash": 1
+		},
 		"packages/services/i18n/catalog/common/locale_order.json": {
 			"slash": 1
 		},
@@ -2694,8 +2691,7 @@
 			"slash": 3
 		},
 		"tools/build/build_changelog.py": {
-			"hop": 1,
-			"slash": 1
+			"hop": 1
 		},
 		"tools/build/build_installed_source_module.py": {
 			"slash": 1

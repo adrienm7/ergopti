@@ -16,7 +16,8 @@
  *    before its answer is believed.
  * 2. Files are cut into small batches served to one desktop per worker. A batch
  *    that aborts or stalls keeps the results it wrote; the file that ended it is
- *    replayed alone and the others without it, so one crash hides no neighbour.
+ *    replayed alone and the others without it, so one crash hides no neighbour. The tests of that
+ *    file that never started then run without the test that ended it.
  * 3. A test Wine cannot pass is listed with its cause in ahk-wine-ledger.json.
  *    A red outside the ledger fails the run; a listed test that passes fails it
  *    too, so the ledger only shrinks.
@@ -48,10 +49,15 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const wine = require('./lib/wine-host.cjs');
 const ledger = require('./lib/ahk-wine-ledger.cjs');
 const { seeded, shuffled } = require('./lib/stress-plan.cjs');
-const { NOT_EXECUTED_MARKER } = require('./validate-ahk-suite-manifest.cjs');
+const {
+	E2E_RUNNER,
+	STALL_MS,
+	abortedFile,
+	joinResults,
+	sortBatch
+} = require('./lib/wine-batch-results.cjs');
 
 const RUNNER = 'run_all.ahk';
-const E2E_RUNNER = 'e2e/run_e2e.ahk';
 const ENTRY_POINTS = [
 	`${require('#products').name('app', 'file_stem')}.ahk`,
 	`tests/${RUNNER}`,
@@ -60,15 +66,10 @@ const ENTRY_POINTS = [
 const LOAD_TIMEOUT_MS = 60000;
 // Loading the suite costs about 6 s, so a batch must hold clearly more work.
 const BATCH_FILES = 60;
-// The slowest passing test, a real encrypted file exchange, took 160 s on a loaded
-// host; a test silent for longer than this waits for something that never comes.
-const STALL_MS = 200000;
 const POLL_MS = 250;
 // The files of a menu change and every meta test take 450 s on 4 idle cores; the
 // Lua suites that run beside them in a pre-push check took them past 600 s.
 const DEFAULT_BUDGET_S = 900;
-// How much of a crashed process's last output a report quotes.
-const OUTPUT_TAIL = 400;
 
 // ==================================================
 // ==================================================
@@ -180,54 +181,17 @@ async function loadCheck(session, driver) {
 // ==================================================
 
 /**
- * Joins a run's plan (file and name of each ordinal) and its TAP results.
- * @param {string} plan --dump-plan text.
- * @param {string} tap TAP text.
- * @returns {{file: string, test: string, status: string, detail: string, ms: number|null}[]}
- *   status is pass, fail, skip, or unfinished for a test without a result.
- */
-function joinResults(plan, tap) {
-	const tests = plan
-		.replace(/^\uFEFF/, '')
-		.split(/\r?\n/)
-		.filter(Boolean)
-		.map((line) => {
-			const [, file, ...name] = line.split('\t');
-			const relative = file.replace(/\\/g, '/').replace(/^.*\/windows\/tests\//i, '');
-			return {
-				file: relative,
-				test: name.join('\t'),
-				status: 'unfinished',
-				detail: '',
-				ms: null
-			};
-		});
-	for (const line of tap.split(/\r?\n/)) {
-		const result = /^(ok|not ok) (\d+) - (.*)$/.exec(line);
-		const entry = result && tests[Number(result[2]) - 1];
-		if (entry) {
-			entry.detail = result[3].slice(entry.test.length).trim();
-			if (result[1] === 'not ok') entry.status = 'fail';
-			else entry.status = result[3].includes(NOT_EXECUTED_MARKER) ? 'skip' : 'pass';
-			continue;
-		}
-		const duration = /^# duration_ms (\d+) ([\d.]+)$/.exec(line);
-		if (duration && tests[Number(duration[1]) - 1])
-			tests[Number(duration[1]) - 1].ms = Number(duration[2]);
-	}
-	return tests;
-}
-
-/**
  * Runs some test files in one AutoHotkey process. The end-to-end runner is its
  * own single file and takes no --files list.
+ * @param {object[]|null} only The tests to run; null runs every test of the files.
  * @returns {Promise<{tests: object[], empty: boolean, stopped: string|null, status: number|null, output: string}>}
  */
-async function runFiles(session, desktop, tests, files, deadline, shuffle) {
+async function runFiles(session, desktop, tests, files, only, deadline, shuffle) {
 	const dir = fs.mkdtempSync(path.join(session.root, 'batch-'));
 	const at = (name) => path.join(dir, name);
 	const alone = files[0] === E2E_RUNNER;
 	fs.writeFileSync(at('files.txt'), `${files.join('\n')}\n`);
+	if (only) fs.writeFileSync(at('names.txt'), `${only.map(({ test }) => test).join('\n')}\n`);
 	const result = await runAhk(
 		session,
 		desktop,
@@ -236,6 +200,7 @@ async function runFiles(session, desktop, tests, files, deadline, shuffle) {
 				? [E2E_RUNNER.replace(/\//g, '\\')]
 				: [RUNNER, `--files=${wine.windowsPath(at('files.txt'))}`]),
 			`--dump-plan=${wine.windowsPath(at('plan.tsv'))}`,
+			...(only ? [`--list=${wine.windowsPath(at('names.txt'))}`] : []),
 			...(shuffle ? [`--shuffle=${shuffle}`] : [])
 		],
 		{
@@ -251,61 +216,6 @@ async function runFiles(session, desktop, tests, files, deadline, shuffle) {
 	const joined = joinResults(read('plan.tsv'), tap);
 	fs.rmSync(dir, { recursive: true, force: true });
 	return { ...result, tests: joined, empty: /^1\.\.0$/m.test(tap) && result.status === 1 };
-}
-
-/**
- * Separates what a batch settled from what it left open.
- * @param {string[]} batch Its files.
- * @param {{tests: object[], status: number|null, stopped: string|null, output: string}} result
- * @returns {{complete: object[], lost: string[], culprit: string|null, reason: string}}
- *   The results of the files that finished, the files that did not, and the one
- *   whose test ended the process.
- */
-function sortBatch(batch, result) {
-	const reason = result.stopped
-		? `no progress for ${STALL_MS / 1000} s`
-		: `AutoHotkey exited ${result.status} before the end: ${result.output.trim().slice(-OUTPUT_TAIL)}`;
-	const key = (file) => file.toLowerCase();
-	const open = result.tests
-		.filter((test) => test.status === 'unfinished')
-		.map((test) => key(test.file));
-	// A process that wrote no plan ran nothing. The runner also exits 1 without a
-	// plan entry when no listed file registers a test, and says so in its TAP.
-	const lost =
-		result.tests.length === 0
-			? result.empty
-				? []
-				: batch
-			: batch.filter((file) => open.includes(key(file)));
-	const lostKeys = new Set(lost.map(key));
-	return {
-		complete: result.tests.filter((test) => !lostKeys.has(key(test.file))),
-		lost,
-		culprit: lost.find((file) => key(file) === open[0]) || lost[0] || null,
-		reason
-	};
-}
-
-/**
- * The results of a file that did not finish even alone.
- * @param {string} file Test file.
- * @param {object[]} tests What its run recorded.
- * @param {string} reason Why the run ended.
- * @returns {object[]} Its results; the first test without one is the culprit.
- */
-function abortedFile(file, tests, reason) {
-	if (tests.length === 0)
-		return [{ file, test: ledger.WHOLE_FILE, status: 'abort', detail: reason, ms: null }];
-	const culprit = tests.find((test) => test.status === 'unfinished');
-	return tests.map((test) =>
-		test.status === 'unfinished'
-			? {
-					...test,
-					status: 'abort',
-					detail: test === culprit ? reason : `never started: « ${culprit.test} » ended the process`
-				}
-			: test
-	);
 }
 
 /**
@@ -325,11 +235,11 @@ async function runSuite(session, driver, files, deadline, { isolate, shuffle } =
 	const size = isolate ? 1 : Math.max(1, share);
 	const queue = [];
 	for (let index = 0; index < files.length; index += size)
-		queue.push(files.slice(index, index + size));
+		queue.push({ files: files.slice(index, index + size), only: null });
 	const tests = [];
 	const notRun = [];
 	let done = 0;
-	const accept = (batch, result) => {
+	const accept = ({ files: batch }, result) => {
 		const { complete, lost, culprit, reason } = sortBatch(batch, result);
 		tests.push(...complete);
 		if (lost.length === 0) return;
@@ -338,23 +248,29 @@ async function runSuite(session, driver, files, deadline, { isolate, shuffle } =
 			return;
 		}
 		if (batch.length === 1) {
-			tests.push(...abortedFile(lost[0], result.tests, reason));
+			const { results, unreached } = abortedFile(lost[0], result.tests, reason);
+			tests.push(...results);
+			// One test fewer each time, so this ends.
+			if (unreached.length > 0) queue.unshift({ files: batch, only: unreached });
 			return;
 		}
 		console.log(`  replaying ${culprit} alone: ${reason}`);
 		// The culprit alone, then its neighbours together without it.
-		queue.unshift([culprit]);
+		queue.unshift({ files: [culprit], only: null });
 		const others = lost.filter((file) => file !== culprit);
-		if (others.length > 0) queue.unshift(others);
+		if (others.length > 0) queue.unshift({ files: others, only: null });
 	};
 	await Promise.all(
 		session.desktops.map(async (desktop) => {
 			for (let batch = queue.shift(); batch; batch = queue.shift()) {
 				if (Date.now() > deadline) {
-					notRun.push(...batch);
+					notRun.push(...batch.files);
 					continue;
 				}
-				accept(batch, await runFiles(session, desktop, testsDir, batch, deadline, shuffle));
+				accept(
+					batch,
+					await runFiles(session, desktop, testsDir, batch.files, batch.only, deadline, shuffle)
+				);
 				done += 1;
 				if (process.stdout.isTTY || done % 5 === 0)
 					console.log(`  ${tests.length} tests done, ${queue.length} batch(es) waiting`);
@@ -482,13 +398,7 @@ async function main() {
 	}
 }
 
-module.exports = {
-	E2E_RUNNER,
-	joinResults,
-	sortBatch,
-	abortedFile,
-	allFiles
-};
+module.exports = { allFiles };
 
 if (require.main === module)
 	main().then(

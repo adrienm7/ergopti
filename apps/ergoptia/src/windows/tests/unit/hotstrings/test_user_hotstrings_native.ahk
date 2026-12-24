@@ -38,7 +38,7 @@ _UCHDeferredPublicationFences() {
 	Assert(_HSE_BeginOwnedTerminalTransaction(Owner, _THTO_Schedule) is Map)
 	AssertEqual(false, _THTO_Runner.Call())
 	AssertEqual(0, _THTO_Payloads.Length, "Recheck at the actual sender after the native key-delay boundary")
-	OutputHostResolverConfigure()
+	_Stub_ResetOutputHost()
 }
 Test("programmable hotstrings: actual deferred terminal owner fences source control enable and late publication", _UCHDeferredPublicationFences)
 

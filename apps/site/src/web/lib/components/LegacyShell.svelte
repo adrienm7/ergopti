@@ -259,7 +259,7 @@
 	{:else}
 		<a href={resolve('/ergopti/informations') + '#changelog'}>
 			<span class="banner-line">NOUVEAU : Ergopti v2.2.1</span>
-			<span class="banner-line subtitle">découvrez les nouveautés</span>
+			<span class="banner-line subtitle">voir les nouveautés</span>
 		</a>
 	{/if}
 </aside>

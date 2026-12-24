@@ -27,6 +27,10 @@ end
 --- A caret move in the focused field ("object:text-caret-moved") sends its caret
 --- rectangle, geometry read from character extents: the tooltip follows the
 --- caret from these events instead of asking AT-SPI on each render.
+--- Chromium sends no role event when a page turns the focused field into a
+--- password field: the worker asks the field its role again on each caret move
+--- it reads, so from the first character typed there, and at the latest one
+--- receipt lease after its last answer.
 --- The session's lock and sleep signals (session_signals.lua) come by the same pipe.
 --- ==============================================================================
 
@@ -157,6 +161,7 @@ function M.run(pipe_path, parent_pid, heartbeat_ms, control_path)
 	local dbus = ffi.load("libdbus-1.so.3")
 	local Focus = require("platform.focus.atspi_focus")
 	local AtspiCaret = require("platform.focus.atspi_caret")
+	local FieldState = require("platform.focus.atspi.field_state")
 	local ObjectName = require("platform.focus.atspi.object_name")
 	local MAX_TITLE_BYTES = require("platform.focus.compositor_focus").MAX_TITLE_BYTES
 	local Json = require("core.text.engine.json")
@@ -213,6 +218,8 @@ function M.run(pipe_path, parent_pid, heartbeat_ms, control_path)
 	end
 	-- The request that asked the selected length too ("S<n>"), nil for none.
 	local selection_request = nil
+	-- When the held field last answered its role.
+	local role_read_at = 0
 	--- Adds the selected length to the answer of a selection request only.
 	--- Read before the caller's generation check: the text interface may
 	--- deliver callbacks synchronously, as GetState does.
@@ -232,7 +239,12 @@ function M.run(pipe_path, parent_pid, heartbeat_ms, control_path)
 				handles, needs_scan, dirty = nil, true, true
 				return
 			end
-			if conclusive == true then emit("snapshot", snapshot); return end
+			if conclusive == true then
+				-- The title message and the next role check read the held field.
+				handles.snapshot.role, role_read_at = snapshot.role, Monotonic.now_ms()
+				emit("snapshot", snapshot)
+				return
+			end
 			Focus._release_native_watch_focus(handles)
 			handles = nil
 			needs_scan = true
@@ -247,6 +259,7 @@ function M.run(pipe_path, parent_pid, heartbeat_ms, control_path)
 			return
 		end
 		handles = retained
+		role_read_at = Monotonic.now_ms()
 		needs_scan = false
 		-- "absent": the focused window is on no application of the bus, a fact
 		-- the daemon reports, unlike a walk that failed or found two fields.
@@ -269,6 +282,18 @@ function M.run(pipe_path, parent_pid, heartbeat_ms, control_path)
 			idle_source = glib.g_idle_add(idle_callback, nil)
 			assert(idle_source ~= 0, "native focus refresh scheduling failed")
 		end
+	end
+	--- Asks the held field its role again and withdraws its receipt when it
+	--- changed without an event. An application too busy to answer within one
+	--- heartbeat keeps its receipt: silence is no news of the field.
+	--- @return boolean unchanged
+	local function confirm_role()
+		role_read_at = Monotonic.now_ms()
+		local role = FieldState.role_of(handles.focus, heartbeat_ms)
+		if role == nil or role == handles.snapshot.role then return true end
+		focus_generation = focus_generation + 1
+		emit("unknown"); schedule()
+		return false
 	end
 	-- A caret move is read from an idle callback, off the event callback: the
 	-- extents calls may deliver further callbacks synchronously, as GetState does.
@@ -328,7 +353,7 @@ function M.run(pipe_path, parent_pid, heartbeat_ms, control_path)
 		caret_callback = ffi.cast("int (*)(void *)", function()
 			caret_source = nil
 			local accepted = pcall(function()
-				if publishing or not handles then return end
+				if publishing or not handles or not confirm_role() then return end
 				local caret = AtspiCaret.native_rect(handles)
 				if caret then emit("caret", nil, caret) end
 			end)
@@ -402,7 +427,13 @@ function M.run(pipe_path, parent_pid, heartbeat_ms, control_path)
 				local bus = atspi.atspi_get_a11y_bus()
 				assert(tonumber(ffi.C.getppid()) == parent_pid and bus ~= nil
 					and dbus.dbus_connection_get_is_connected(bus) ~= 0, "focus listener authority ended")
-				if dirty then dirty = false; publish_and_locate() else emit("heartbeat") end
+				if dirty then
+					dirty = false
+					publish_and_locate()
+				else
+					emit("heartbeat")
+					if handles and Monotonic.now_ms() - role_read_at >= timeout_ms then confirm_role() end
+				end
 				if needs_scan then schedule() end
 			end)
 			if not accepted then abort(); timer = nil; return 0 end

@@ -1433,14 +1433,14 @@ var KEYVIZ = (function(exports) {
 	/**
 	* The font size of a legend, shrunk until it fits the room it has, and the
 	* forced length when even the smallest size would overflow. The scale is
-	* TYPE_SCALE, or CLASSIC_TYPE_SCALE for the classic look.
+	* TYPE_SCALE, or CLASSIC_TYPE_SCALE for the classic look; `width` measures it.
 	* @returns {{size: number, length: number|null, step: string}} Sizes in pixels.
 	*/
-	function fitLegend(entry, room, unit, scale = TYPE_SCALE) {
+	function fitLegend(entry, room, unit, scale = TYPE_SCALE, width) {
 		const step = scaleStep(entry, scale);
 		const wanted = (scale.legends?.[entry.legend] ?? scale[step]) * unit;
 		const minimum = scale.minimum * unit;
-		const ems = textEms(entry.text);
+		const ems = width?.(entry) ?? textEms(entry.text);
 		const size = Math.max(minimum, Math.min(wanted, room / ems));
 		return {
 			size,
@@ -1712,7 +1712,7 @@ var KEYVIZ = (function(exports) {
 			const tx = boxX + position.x * boxW;
 			let ty = boxY + position.y * boxH;
 			const half = entry.slot === "single" || entry.slot === "tap" || entry.slot === "hold";
-			const fit = fitLegend(entry, entry.corner ? boxW * .4 - pad / 2 : half ? boxW - 2 * pad : boxW / 2 - pad, unit, scale);
+			const fit = fitLegend(entry, entry.corner ? boxW * .4 - pad / 2 : half ? boxW - 2 * pad : boxW / 2 - pad, unit, scale, drawing.width);
 			if (whole && key.h < 1) fit.size = Math.min(fit.size, boxH * SHORT_KEY_LEGEND);
 			const place = entry.stack ? stackPlaces?.get(entry.stack) : void 0;
 			if (place) {
@@ -1784,12 +1784,13 @@ var KEYVIZ = (function(exports) {
 	/**
 	* The keyboard as one SVG element.
 	* @param {object} view - From buildViewModel.
-	* @param {{unit?: number, gap?: number, radius?: number, margin?: number, focusId?: string, id?: string, look?: string, keyRole?: string, ink?: Function, actionLegend?: Function}} [options] -
+	* @param {{unit?: number, gap?: number, radius?: number, margin?: number, focusId?: string, id?: string, look?: string, keyRole?: string, ink?: Function, width?: Function, actionLegend?: Function}} [options] -
 	*   Drawing sizes, the focused key, the id prefix, the look (LOOKS, `contrast` by default),
 	*   the role of the keys (`button` by default, `img` for a board that only shows),
 	*   and, in a browser, `ink(text,
 	*   weight)` → {centre, height}: a glyph's ink in em of the legend font, centre above the
-	*   em box's middle, which places the classic look's stacked marks on their ink; and
+	*   em box's middle, which places the classic look's stacked marks on their ink;
+	*   `width(legend)`, a legend's width in em, null to estimate it; and
 	*   `actionLegend`, renderActionLegend, for a view whose keys run actions.
 	* @returns {string} The SVG markup.
 	*/

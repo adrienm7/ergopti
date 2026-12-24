@@ -320,7 +320,8 @@ _LMH_LayoutChangeFallsBackToReload() {
 		}
 		Pack(Dir) => ({id: "ergol", name: "Ergo-L", dir: Dir, toml_files: [{path: Dir . "\hotstrings\a.toml"}], bound_files: []})
 		Options := Map("local_dir", LocalDir, "selected", (*) => "ergol", "packs", (*) => [], "scan", (*) => Scan([]),
-			"reload", Reload, "reload_emulation", (Id) => (Emulations += 1, false), "rebuild", (*) => Rebuilds += 1)
+			"reload", Reload, "reload_emulation", (Id) => (Emulations += 1, false), "rebuild", (*) => Rebuilds += 1,
+			"apply_packs", (*) => false)
 		AssertTrue(_LayMgrWeb_After("ergol", "install", (Ok) => Result := Ok, Options))
 		AssertEqual(0, Scans, "a layout without packs or an extension never scans the packs")
 		AssertEqual(1, Emulations)
@@ -333,7 +334,7 @@ _LMH_LayoutChangeFallsBackToReload() {
 		Result := "pending"
 		AssertTrue(_LayMgrWeb_After("ergol", "update", (Ok) => Result := Ok, Options))
 		AssertEqual(1, Scans, "a layout whose packs were loaded scans them again")
-		AssertEqual(2, Reloads, "a new installed generation of the packs reloads the driver")
+		AssertEqual(2, Reloads, "packs only a boot can apply reload the driver")
 		AssertEqual(1, Emulations, "a changed pack list never tries the emulation alone")
 		AssertEqual(true, Result)
 		Options["scan"] := (*) => Scan([Pack("C:\X\GEN1")])
@@ -341,10 +342,21 @@ _LMH_LayoutChangeFallsBackToReload() {
 		AssertTrue(_LayMgrWeb_After("ergol", "install", (Ok) => Result := Ok, Options))
 		AssertEqual(2, Reloads, "the same packs, folders and files need no reload")
 		AssertEqual(true, Result)
+		Options["scan"] := (*) => Scan([Pack("C:\x\gen2")])
+		Options["apply_packs"] := (Found) => (Applied := Found, true)
+		Applied := [], Result := "pending"
+		AssertTrue(_LayMgrWeb_After("ergol", "update", (Ok) => Result := Ok, Options))
+		AssertEqual(2, Reloads, "packs applied live keep the driver, and its window")
+		AssertEqual("C:\x\gen2", Applied[1].dir, "with the generation found on disk")
+		AssertEqual(true, Result)
+		Options["apply_packs"] := (*) => _LMH_ThrowScan()
+		Result := "pending"
+		AssertTrue(_LayMgrWeb_After("ergol", "update", (Ok) => Result := Ok, Options))
+		AssertEqual(3, Reloads, "an error while applying them reloads")
 		Options["scan"] := (*) => _LMH_ThrowScan()
 		Result := "pending"
 		AssertTrue(_LayMgrWeb_After("ergol", "install", (Ok) => Result := Ok, Options))
-		AssertEqual(3, Reloads, "an unreadable pack catalogue reloads, and the boot reports it")
+		AssertEqual(4, Reloads, "an unreadable pack catalogue reloads, and the boot reports it")
 	} finally DirDelete(Directory, true)
 }
 Test("layout manager: a layout change the process cannot apply reloads the driver (layout-change-in-place)",
