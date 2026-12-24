@@ -127,7 +127,8 @@ function M.case(name, body)
 	helpers.it(name, function()
 		local folder = os.tmpname()
 		os.remove(folder)
-		assert(os.execute(helpers.program("mkdir") .. " -p '" .. folder .. "'") == 0)
+		local made = os.execute(helpers.program("mkdir") .. " -p '" .. folder .. "'")
+		assert(made == true or made == 0, "the scratch folder was not created")
 		local world = { folder = folder, path = folder .. "/api_keys.json", secrets = {}, lookups = {}, stores = {}, cleared = {},
 			prewarmed = {}, reports = {} }
 		add_file_helpers(world)
