@@ -43,27 +43,32 @@ _LTCE_Envelope(Bytes, Purpose) {
 
 ; Runs Body(Lines), Lines receiving what is logged meanwhile.
 _LTCE_WithLog(Body) {
-	global _LOGGER_TEST_SINK, _LOGGER_DEDUP_KEY, _LOGGER_DEDUP_COUNT
+	global _LOGGER_TEST_SINK, _LOGGER_DEDUP_KEY
 	Saved := _LOGGER_TEST_SINK, Lines := []
 	try {
 		; The logger folds a line repeated within seconds: each run starts afresh
-		_LOGGER_DEDUP_KEY := "", _LOGGER_DEDUP_COUNT := 0
-		; The logger may add a line of its own, such as a full queue late in a long run
-		LoggerSetTestSink((Line) => InStr(Line, "[ApiTokenCrypto]", true) ? Lines.Push(Line) : 0)
+		_LOGGER_DEDUP_KEY := ""
+		LoggerSetTestSink((Line) => Lines.Push(Line))
 		Body(Lines)
 	} finally
 		_LOGGER_TEST_SINK := Saved
 }
 
-; The bytes this process alone has committed.
-_LTCE_PrivateBytes() {
-	; PROCESS_MEMORY_COUNTERS_EX: PrivateUsage is its last pointer-sized field
-	Size := 8 + 9 * A_PtrSize
-	Counters := Buffer(Size, 0)
-	NumPut("UInt", Size, Counters, 0)
-	AssertTrue(DllCall("Kernel32\K32GetProcessMemoryInfo", "Ptr", DllCall("Kernel32\GetCurrentProcess", "Ptr"), "Ptr", Counters,
-		"UInt", Size, "Int"), "the process reports its memory")
-	return NumGet(Counters, Size - A_PtrSize, "UPtr")
+; How many blocks of at least this many bytes the process heap holds, which is where
+; DPAPI allocates its answers.
+_LTCE_HeldBlocks(Bytes) {
+	Heap := DllCall("Kernel32\GetProcessHeap", "Ptr"), Count := 0
+	; PROCESS_HEAP_ENTRY: the block, its size, then its flags, of which 4 says "in use"
+	Entry := Buffer(A_PtrSize * 2 + 24, 0)
+	AssertTrue(DllCall("Kernel32\HeapLock", "Ptr", Heap, "Int"), "the heap is held still")
+	try {
+		while DllCall("Kernel32\HeapWalk", "Ptr", Heap, "Ptr", Entry, "Int") {
+			if (NumGet(Entry, A_PtrSize, "UInt") >= Bytes && NumGet(Entry, A_PtrSize + 6, "UShort") & 4)
+				Count += 1
+		}
+	} finally
+		DllCall("Kernel32\HeapUnlock", "Ptr", Heap, "Int")
+	return Count
 }
 
 
@@ -105,15 +110,18 @@ _LTCE_Opened() {
 Test("api token crypto: an envelope sealed elsewhere for the same purpose opens", _LTCE_Opened)
 
 _LTCE_Written() {
-	Never := (*) => Assert(false, "nothing is to be sealed")
+	Good := CryptoBase64Encode(CryptoDpapiProtect(_LTCE_Bytes("sk-clear"), _LTCE_PURPOSE))
+	; The writer catches what a sealer throws, so an unwanted call is counted instead
+	Unwanted := []
+	Never := (Text) => (Unwanted.Push(Text), Good)
 	AssertEqual("", LLM_ApiToken_Encrypt("", Never), "no token stays no token")
 	for Value in [12, 1.5, [], Map()]
 		AssertEqual(false, LLM_ApiToken_Encrypt(Value, Never), "a " . Type(Value) . " is no token")
 	AssertEqual(false, LLM_ApiToken_Encrypt("dpapi:not base64!", Never), "a marker with no envelope behind it")
 	AssertEqual(false, LLM_ApiToken_Encrypt(_LTCE_Envelope(_LTCE_Bytes("x"), "another.purpose"), Never),
 		"an envelope this driver cannot open")
+	AssertEqual(0, Unwanted.Length, "none of these is sealed")
 	Given := []
-	Good := CryptoBase64Encode(CryptoDpapiProtect(_LTCE_Bytes("sk-clear"), _LTCE_PURPOSE))
 	AssertEqual("dpapi:" . Good, LLM_ApiToken_Encrypt("sk-clear", (Text) => (Given.Push(Text), Good)), "what the sealer answers")
 	AssertEqual(1, Given.Length, "asked once")
 	AssertEqual("sk-clear", Given[1], "for the token itself")
@@ -125,7 +133,7 @@ _LTCE_Written() {
 Test("api token crypto: what the writer seals, keeps or refuses", _LTCE_Written)
 
 _LTCE_SealerFaults() {
-	for Row in [["", "an empty answer"], [0, "a number"], [12, "another number"], ["QQ==", "Base64 that DPAPI did not make"],
+	for Row in [["", "an empty answer"], [0, "a number"], [12, "another number"], [Map(), "an object"], ["QQ==", "Base64 that DPAPI did not make"],
 			["not base64!", "no Base64"]]
 		AssertEqual(false, LLM_ApiToken_Encrypt("sk-clear", _LTCE_Answer.Bind(Row[1])), Row[2] . " seals nothing")
 	_LTCE_WithLog(_Body)
@@ -194,6 +202,20 @@ _LTCE_Predicates() {
 		AssertEqual(Row[2], LLM_ApiToken_Unusable(Row[1]), "row " . A_Index . ": a loaded token still sealed is unusable")
 	}
 }
+
+; The purpose is no text for a moment, so that opening the envelope faults.
+_LTCE_OpeningFaults() {
+	global LLM_API_TOKEN_DPAPI_ENTROPY, _LTCE_PURPOSE
+	Good := _LTCE_Envelope(_LTCE_Bytes("x"), _LTCE_PURPOSE)
+	Saved := LLM_API_TOKEN_DPAPI_ENTROPY
+	try {
+		LLM_API_TOKEN_DPAPI_ENTROPY := Map()
+		AssertEqual(false, LLM_ApiToken_IsValidEnvelope(Good))
+	} finally
+		LLM_API_TOKEN_DPAPI_ENTROPY := Saved
+	AssertEqual(true, LLM_ApiToken_IsValidEnvelope(Good), "the same envelope opens again")
+}
+Test("api token crypto: a fault while opening leaves no envelope valid", _LTCE_OpeningFaults)
 Test("api token crypto: an envelope, one that opens and an unusable token are told apart", _LTCE_Predicates)
 
 _LTCE_Codec() {
@@ -210,17 +232,22 @@ Test("api token crypto: the Base64 of an envelope", _LTCE_Codec)
 ; DPAPI allocates each answer: one the driver keeps is a copy of a secret, or of its
 ; envelope, that stays in memory until it quits.
 _LTCE_Memory() {
-	Megabyte := 1 << 20, Rounds := 16
+	Megabyte := 1 << 20, Rounds := 8
 	Token := Format("{:0" . Megabyte . "}", 0)
 	Envelope := _LLM_DPAPI_Protect(Token)
 	AssertTrue(_LLM_DPAPI_Unprotect(Envelope) == Token, "a token of a megabyte comes back")
+	Before := _LTCE_HeldBlocks(Megabyte)
+	Kept := DllCall("Kernel32\LocalAlloc", "UInt", 0, "UPtr", Megabyte, "Ptr")
+	Seen := _LTCE_HeldBlocks(Megabyte) - Before
+	DllCall("Kernel32\LocalFree", "Ptr", Kept)
+	AssertEqual(1, Seen, "positive control: a block that is kept is counted")
 	for Name, Work in Map("sealing", () => _LLM_DPAPI_Protect(Token), "opening", () => _LLM_DPAPI_Unprotect(Envelope)) {
 		Work()
-		Before := _LTCE_PrivateBytes()
+		Before := _LTCE_HeldBlocks(Megabyte)
 		loop Rounds
 			Work()
-		Grown := _LTCE_PrivateBytes() - Before
-		AssertTrue(Grown < Rounds * Megabyte // 2, Name . " " . Rounds . " times keeps nothing (kept " . Grown . " bytes)")
+		Kept := _LTCE_HeldBlocks(Megabyte) - Before
+		AssertTrue(Kept < Rounds // 2, Name . " " . Rounds . " times keeps nothing (kept " . Kept . " blocks)")
 	}
 }
 Test("api token crypto: sealing and opening free what DPAPI allocated", _LTCE_Memory)
