@@ -322,7 +322,7 @@ FEATURES & RATIONALE:
 		font-weight: 800;
 		line-height: 1;
 		/* Three digits keep clear of the sides at a larger text. */
-		padding: 14px 0.15em 10px;
+		padding: 14px 0.2em 10px;
 	}
 
 	.pill-unit {
