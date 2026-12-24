@@ -185,6 +185,23 @@ test('an address becomes a file offset only inside initialized data', () => {
 	refuses(() => pe.offset(0x50), 'address outside every section', 'rva 0x50');
 });
 
+test('the data a section declares is in the file', () => {
+	const image = small('x64');
+	const { sections } = parse(image);
+	const { raw, rva } = sections.at(-1);
+	const [page] = parse(image).relocs.keys();
+	assert.ok(page > 0);
+	// The relocations are read first, and their section is the file's last one.
+	for (const kept of [0, 4, 7])
+		refuses(
+			() => parsePe(image.bytes.subarray(0, raw + kept)),
+			'truncated section data',
+			`rva 0x${rva.toString(16)}`
+		);
+	const block = image.bytes.readUInt32LE(raw + 4);
+	assert.equal(parsePe(image.bytes.subarray(0, raw + block)).relocs.size, parse(image).relocs.size);
+});
+
 test('a table may end with its section, not after it', () => {
 	const layout = { ...smallLayout(), scan: [0, 0x1b] };
 	const image = () => build('x64', layout, { last: 'pusVSCtoVK' });
