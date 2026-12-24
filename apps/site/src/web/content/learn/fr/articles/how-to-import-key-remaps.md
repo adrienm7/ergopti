@@ -2,7 +2,7 @@
 type: article
 slug: how-to-import-key-remaps
 locale: fr
-translates: 'a16ad99fc957'
+translates: '735108606526'
 title: Comment reprendre ses remappages de touches dans Ergoptia ?
 summary: Ergoptia lit les remappages de Karabiner-Elements, Kanata, KMonad, keyd, xremap, AutoHotkey, PowerToys, QMK et ZMK. Il indique lesquels ses réglages tap-hold peuvent reproduire, et donne ces réglages à copier. Il ne modifie rien tout seul, et ne peut pas tout reproduire.
 description: Ce que deviennent les remappages de Karabiner, Kanata, keyd ou QMK en passant à Ergoptia. Ceux qui peuvent être reproduits, et ceux qui ne le peuvent pas.

@@ -2,7 +2,7 @@
 type: article
 slug: typing-ergonomics-and-rsi
 locale: en
-title: 'Keyboard ergonomics and RSI: what does the evidence say?'
+title: 'Wrist pain and RSI from typing: what does the evidence say?'
 summary: RSI is a name for pain from repeated movements, such as typing. Health agencies list repetition, awkward posture, force and long work without breaks as risk factors. Good desk set-up and short, frequent breaks are standard advice. Evidence that ergonomic keyboards or layouts prevent pain is limited and mixed.
 description: What RSI and carpal tunnel syndrome are, the risk factors health agencies list, workstation advice, and what studies say about ergonomic keyboards.
 sources:
@@ -79,6 +79,7 @@ related:
 keywords:
   - keyboard ergonomics RSI
   - typing wrist pain
+  - can typing cause carpal tunnel
   - ergonomic typing
   - does an ergonomic keyboard prevent RSI
   - carpal tunnel from typing
@@ -98,7 +99,7 @@ keyboards or layouts prevent RSI is limited.
 > tingling or weakness that does not go away or gets worse, see a doctor or another qualified health
 > professional.
 
-## What is RSI?
+## What is RSI, and why can typing hurt?
 
 The UK National Health Service (NHS) describes [repetitive strain injury](term:repetitive-strain-injury)
 as "a term sometimes used for pain caused by repeated movement of part of the body". It can affect
@@ -119,7 +120,7 @@ Institute for Occupational Safety and Health (NIOSH) speaks of **work-related mu
 disorders**: musculoskeletal disorders "that can be attributed to the work environment and the
 performance of work".
 
-## What is carpal tunnel syndrome, and is it caused by typing?
+## Can typing cause carpal tunnel syndrome?
 
 [Carpal tunnel syndrome](term:carpal-tunnel-syndrome) is a specific condition. The NHS describes it
 as "pressure on a nerve in your wrist". That nerve, the median nerve, runs through a narrow passage
@@ -132,7 +133,7 @@ with repeated wrist bending or hard gripping, such as using vibrating tools. It 
 keyboards. MedlinePlus, from the US National Library of Medicine, says it directly: "Researchers
 aren't sure whether long-term typing or computer use leads to carpal tunnel syndrome."
 
-## What are the risk factors for typing-related pain?
+## What makes wrist and hand pain from typing more likely?
 
 Health and safety agencies agree on a short list. HSE names these causes of upper limb disorders:
 
