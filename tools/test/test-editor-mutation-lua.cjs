@@ -17,6 +17,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { shared } = require('../lib/paths.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
+const { createSuite } = require('./lib/editor-mutation-workspace-suite.cjs');
 const { runScript, SRC } = require('./lib/layout-editor-package.cjs');
 
 // Run as a page script: its UMD wrapper then assigns `window.fengari`.
@@ -28,8 +30,7 @@ const { fengari } = globalThis;
 runScript(path.join(SRC, 'common', 'layout_editor', 'lua_runner.js'));
 const Runner = globalThis.LayoutLuaRunner;
 
-const tests = [];
-const test = (name, fn) => tests.push([name, fn]);
+const { test, run } = createSuite('layout editor Lua runner behaviour tests');
 
 const sharedSources = () =>
 	Object.fromEntries(
@@ -72,8 +73,7 @@ test('the listed modules are all the shared adapter needs', () => {
 	assert.equal(answer.ok, false);
 	assert.equal(typeof answer.reason, 'string');
 	const xml = fs.readFileSync(
-		path.join(__dirname, '..', '..', 'packages', 'layout', 'layouts', 'catalog', 'common') +
-			'/ergopti/ergopti.keylayout',
+		path.join(repoPaths.abs('layouts'), 'catalog', 'common', 'ergopti', 'ergopti.keylayout'),
 		'utf8'
 	);
 	const read = runner.call('read', { xml });
@@ -192,18 +192,4 @@ test('the export assets hold a runner over the sources and the converter data', 
 	assert.throws(() => Runner.assets({}, data, generator), unavailable);
 });
 
-// =========================
-// =========================
-// ======= 4/ Runner =======
-// =========================
-// =========================
-
-for (const [name, fn] of tests) {
-	try {
-		fn();
-	} catch (error) {
-		console.error(`not ok - ${name}`);
-		throw error;
-	}
-}
-console.log(`ok - ${tests.length} layout editor Lua runner behaviour tests`);
+run();
