@@ -62,7 +62,8 @@
 		display: flex;
 		flex: 1;
 		flex-direction: column;
-		min-block-size: 0;
+		/* Zoomed to 400 %, the header alone fills the screen: the page then scrolls to the tool. */
+		min-block-size: min(20rem, 100dvh);
 	}
 
 	.top {
