@@ -140,8 +140,8 @@ test('the first column is the unmodified one', () => {
 
 test('a column is a combination of the six modifier bits', () => {
 	accepts(baseModel({ columns: [0, 1, 2, 4, 8, 16, 32, 63] }));
-	// -(2 ** 32) has no bit inside 32 bits: only the sign check refuses it.
-	for (const bits of [64, -1, -(2 ** 32), 1.5, '1'])
+	// Neither 2 ** 32 nor its opposite has a bit inside the 32 a mask test sees.
+	for (const bits of [64, 2 ** 32, -1, -(2 ** 32), 1.5, '1'])
 		refuses(baseModel({ columns: [0, bits] }), 'kbd_column_bits', 'columns[1]');
 });
 
@@ -278,7 +278,7 @@ test('attributes are a mask of the four known ones', () => {
 	for (const attributes of [0, 1, 4, 8, 13]) accepts(withKey({ attributes }));
 	const sgcaps = { attributes: 15, caps_cells: [null, null] };
 	accepts(withKey(sgcaps));
-	for (const attributes of [16, 1.5, '1', undefined])
+	for (const attributes of [16, 2 ** 32, -1, -(2 ** 32), 1.5, '1', undefined])
 		refuses(withKey({ attributes }), 'kbd_attributes', 'keys[0].attributes');
 });
 
