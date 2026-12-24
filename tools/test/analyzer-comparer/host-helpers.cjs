@@ -13,11 +13,27 @@
 
 const harness = require('../lib/comparer-mount.cjs');
 
-const LIBRARY = ['bepo', 'ergol', 'ergopti', 'ergopti_ansi', 'qwerty'];
+const OTHERS = ['bepo', 'ergol', 'qwerty'];
+
+// The product's own layout, the one family with a twin per board, as the
+// library names it; filled when the first page opens.
+const own = {};
+
+/** Reads the two layouts of that family from the library. */
+function findOwn(library) {
+	const iso = library.find(
+		(layout) =>
+			layout.id === layout.family &&
+			layout.geometry === 'iso' &&
+			library.some((other) => other.family === layout.family && other.geometry === 'ansi')
+	);
+	const ansi = library.find((other) => other.family === iso.family && other.geometry === 'ansi');
+	Object.assign(own, { id: iso.id, name: iso.name, ansiId: ansi.id, ansiName: ansi.name });
+}
 
 let whole = null;
 
-/** harness.mount, on the five layouts of LIBRARY. */
+/** harness.mount, on the five layouts kept. */
 function open(options = {}) {
 	return harness.mount({
 		...options,
@@ -25,7 +41,9 @@ function open(options = {}) {
 			const E = harness.read('LAYOUT_ANALYSIS');
 			if (!whole) {
 				whole = E.libraryLayouts();
-				E.libraryLayouts = () => whole.filter((layout) => LIBRARY.includes(layout.id));
+				findOwn(whole);
+				const kept = OTHERS.concat([own.id, own.ansiId]);
+				E.libraryLayouts = () => whole.filter((layout) => kept.includes(layout.id));
 			}
 			indexIds(page.document);
 			if (options.before) options.before(page);
@@ -96,6 +114,7 @@ const libraryEntry = (id) => whole.find((layout) => layout.id === id);
 
 module.exports = {
 	...harness,
+	own,
 	open,
 	words,
 	tr,
