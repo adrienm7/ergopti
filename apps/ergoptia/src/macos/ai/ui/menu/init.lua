@@ -1798,6 +1798,9 @@ local function create_menu(deps)
 										activation_terminal = true
 										return activation_controller.complete(token) == true
 								end
+								if attempt.phase == "durable" then
+										return finish_activation(state.llm_backend == "ollama")
+								end
 								if attempt.phase == "preflight" then return request_admission() end
 								if attempt.phase == "repair" then
 									if attempt.install_result == false then return refuse_admission("installation refused") end
@@ -1848,6 +1851,8 @@ local function create_menu(deps)
 										activation_controller.cancel()
 										return false
 								end
+								-- A pause delivered by that save finishes the activation on resume
+								attempt.phase = "durable"
 
 								-- MLX retains its explicit runtime selection after durable enable.
 								-- Ollama already proved readiness and never dispatches an installer here.
