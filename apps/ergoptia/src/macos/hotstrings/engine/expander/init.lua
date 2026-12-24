@@ -53,7 +53,7 @@ local Perf       = require("core.logger.engine.perf")
 local HotPath    = require("metrics.engine.perf.hotpath_profiler")
 local KeystrokeIntegrity = require("core.logger.engine.keystroke_integrity")
 local KeyEventHealth = require("core.logger.engine.key_event_health")
-local UnicodeCarrier = require("clipboard.adapters.unicode_carrier")
+local UnicodeCarrier = require("platform.input.unicode_carrier")
 local EventClock = require("core.events.clock")
 local CapsLockChordEvidence = require("keyboard.engine.keys.capslock_chord_evidence")
 local HidDiagnosticMailbox = require("diagnostics.engine.hid_diagnostic_mailbox")
@@ -2339,7 +2339,7 @@ local AUTOREPEAT_PROPERTY = eventtap.event.properties.keyboardEventAutorepeat
 
 --- Feeds one physical key event to the session's pairing counters
 --- (core/logger/engine/key_event_health.lua) and to the held keys synthetic text avoids
---- (clipboard/adapters/unicode_carrier.lua). Never changes what the key does: every read
+--- (platform/input/unicode_carrier.lua). Never changes what the key does: every read
 --- is protected and both only write tables.
 --- @param e table Physical keyDown or keyUp event.
 --- @param phase string "down" or "up".
