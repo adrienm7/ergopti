@@ -85,7 +85,9 @@ helpers.describe("file watchers without inotify: hotstrings", function()
 			helpers.assert_eq(polled(world), 1)
 		end)
 	end)
+end)
 
+helpers.describe("file watchers without inotify: when it polls", function()
 	helpers.it("reads no date while keys arrive, and fires a reload already due", function()
 		on_each_host(function(world, host)
 			world.mkdir("h"); world.write("h/a.toml"); world.write("h/b.toml")
@@ -147,34 +149,34 @@ helpers.describe("file watchers without inotify: project and developer sources",
 
 	helpers.it("restarts for an edited source at any depth", function()
 		on_each_host(function(world, host)
-			world.mkdir("src"); world.mkdir("src/deep"); world.write("src/deep/b.lua"); world.write("src/deep/c.txt")
-			world.date("src/deep", 100); world.date("src", 100)
-			world.start({ source_dirs = { world.at("src") }, base_dir = world.at("absent"),
+			world.mkdir("code"); world.mkdir("code/deep"); world.write("code/deep/b.lua"); world.write("code/deep/c.txt")
+			world.date("code/deep", 100); world.date("code", 100)
+			world.start({ source_dirs = { world.at("code") }, base_dir = world.at("absent"),
 				on_source_change = function() world.sources = world.sources + 1 end })
 			helpers.assert_contains(world.logged("success")[1], "3 handle(s)")
 			helpers.assert_eq(polled(world), 0, host)
-			world.date("src/deep/b.lua", 200)
+			world.date("code/deep/b.lua", 200)
 			helpers.assert_eq({ polled(world), world.sources }, { 0, 1 }, host)
-			world.date("src/deep/c.txt", 200)
+			world.date("code/deep/c.txt", 200)
 			helpers.assert_eq({ polled(world), world.sources }, { 0, 1 }, host)
-			world.date("src/deep", 200)
+			world.date("code/deep", 200)
 			helpers.assert_eq({ polled(world), world.sources }, { 1, 1 }, host .. ": a folder is no source file")
 		end)
 	end)
 end)
 
-helpers.describe("file watchers without inotify: partial native bindings", function()
-	--- Starts on a hotstrings folder with replaced luaposix calls.
-	--- @param posix table Calls to replace; false removes one.
-	--- @param body function Receives the started world.
-	local function with_posix(posix, body)
-		Tree.run({ backend = "posix", posix = posix }, function(world)
-			world.mkdir("h"); world.write("h/a.toml", 100)
-			world.start({ hotstrings_dir = world.at("h") })
-			body(world)
-		end)
-	end
+--- Starts on a hotstrings folder with replaced luaposix calls.
+--- @param posix table Calls to replace; false removes one.
+--- @param body function Receives the started world.
+local function with_posix(posix, body)
+	Tree.run({ backend = "posix", posix = posix }, function(world)
+		world.mkdir("h"); world.write("h/a.toml", 100)
+		world.start({ hotstrings_dir = world.at("h") })
+		body(world)
+	end)
+end
 
+helpers.describe("file watchers without inotify: partial native bindings", function()
 	helpers.it("reads the whole date elsewhere when luaposix gives none, a scalar or half of it", function()
 		for index, mtime in ipairs({ 100, { sec = 100 }, { nsec = 5 }, { sec = "x", nsec = 0 }, false }) do
 			with_posix({ stat = function(path)
@@ -223,7 +225,9 @@ helpers.describe("file watchers without inotify: partial native bindings", funct
 			helpers.assert_contains(world.logged("success")[2], "0 handle(s)", "a file is no folder")
 		end)
 	end)
+end)
 
+helpers.describe("file watchers without inotify: which binding answers", function()
 	helpers.it("lists the folder with ls when luaposix cannot", function()
 		for index, dir in ipairs({ false, function() error("refused") end, function() return nil, "refused" end }) do
 			with_posix({ dir = dir }, function(world)

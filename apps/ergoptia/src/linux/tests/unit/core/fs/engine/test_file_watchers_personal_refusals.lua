@@ -87,7 +87,9 @@ helpers.describe("file watchers: a watch that is refused", function()
 			helpers.assert_eq({ world.settle(), world.settle() }, { 0, 0 }, "the sources were covered all along")
 		end)
 	end)
+end)
 
+helpers.describe("file watchers: a parent watch that is refused", function()
 	helpers.it("treats a handle libuv cannot make as a refusal", function()
 		for index, allocate in ipairs({ function() return nil end, function() error("ENOMEM") end }) do
 			with_personal({ luv = { new_fs_event = allocate } }, function(world)
@@ -205,28 +207,28 @@ helpers.describe("file watchers: a tree that moves while it is read", function()
 	end)
 end)
 
+--- The names luaposix would list.
+local function listing_of(path)
+	local names, request = { ".", ".." }, assert(luv.fs_scandir(path))
+	for name in luv.fs_scandir_next, request do names[#names + 1] = name end
+	return names
+end
+
+--- Reads once with a refusal, then once without, and asserts both coverages.
+local function assert_repairs(options, refuse, label)
+	with_personal(options, function(world)
+		helpers.assert_eq(world.armed(), WHOLE, label)
+		refuse(true)
+		helpers.assert_eq(read_again(world), 1, label)
+		helpers.assert_eq({ world.armed(), made(world) }, { WHOLE, 5 }, label)
+		refuse(false)
+		world.write("p/z.toml")
+		world.pump(500)
+		helpers.assert_eq(#world.armed(), 6, label)
+	end)
+end
+
 helpers.describe("file watchers: a tree that cannot be read", function()
-	--- The names luaposix would list.
-	local function listing_of(path)
-		local names, request = { ".", ".." }, assert(luv.fs_scandir(path))
-		for name in luv.fs_scandir_next, request do names[#names + 1] = name end
-		return names
-	end
-
-	--- Reads once with a refusal, then once without, and asserts both coverages.
-	local function assert_repairs(options, refuse, label)
-		with_personal(options, function(world)
-			helpers.assert_eq(world.armed(), WHOLE, label)
-			refuse(true)
-			helpers.assert_eq(read_again(world), 1, label)
-			helpers.assert_eq({ world.armed(), made(world) }, { WHOLE, 5 }, label)
-			refuse(false)
-			world.write("p/z.toml")
-			world.pump(500)
-			helpers.assert_eq(#world.armed(), 6, label)
-		end)
-	end
-
 	helpers.it("refuses a luaposix listing that failed or holds an impossible name", function()
 		for index, listing in ipairs({ { "a.toml", "a.toml" }, { "" }, { "x/a.toml" }, { 7 }, "text", "raise" }) do
 			local refused = false
@@ -260,7 +262,9 @@ helpers.describe("file watchers: a tree that cannot be read", function()
 			helpers.assert_eq(world.armed(), { ".", "p", "p/.hidden", "p/.hidden/it's\nx.toml", "p/a.toml", "p/empty", "p/sub", "p/sub/b.toml" })
 		end)
 	end)
+end)
 
+helpers.describe("file watchers: metadata that cannot be read", function()
 	helpers.it("refuses metadata without an identity, whichever binding gives it", function()
 		local function replaced(stat, path, answer)
 			if not path:find("/p/sub$") then return stat(path) end
@@ -328,7 +332,9 @@ helpers.describe("file watchers: native handles of the personal folder", functio
 			end
 		end
 	end)
+end)
 
+helpers.describe("file watchers: a personal session that stops", function()
 	helpers.it("answers false until libuv confirms every close", function()
 		with_personal(nil, function(world)
 			local confirm = {}

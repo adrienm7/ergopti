@@ -23,6 +23,9 @@ local M = {}
 
 local MODULE = "core.fs.engine.file_watchers"
 local LEVELS = { "debug", "trace", "done", "info", "start", "success", "warn", "error" }
+local DEPENDENCIES = { "core.fs.adapters.file_system", "core.fs.engine.native_directory", "core.fs.engine.source_tree",
+	"core.process.adapters.shell_runner", "core.lifecycle.engine.reload.gate", "diagnostics.engine.runtime_log",
+	"core.logger.engine.monotonic" }
 
 --- A parent folder the .lua filter does not treat as system noise.
 --- @return string
@@ -106,15 +109,9 @@ local function luv_port(world)
 	return port
 end
 
---- Opens a world, runs a case in it and removes everything it made.
---- @param options table { backend, luv?, posix?, modules?, tmp? }: extra or
----   replaced native calls (false removes one) and replaced modules.
---- @param body function Receives the world.
-function M.run(options, body)
-	local parent = options.tmp and "/tmp" or outside_tmp()
-	local world = { now = 1000, quiet = true, reloads = 0, sources = 0, handles = {}, records = {} }
-	world.root = assert(luv.fs_mkdtemp(parent .. "/ergopti_watched_XXXXXX"))
-
+--- Adds the file calls of a world: each names its path from the world's root.
+--- @param world table
+local function add_files(world)
 	function world.at(name) return name == "" and world.root or world.root .. "/" .. name end
 	function world.mkdir(name) assert(luv.fs_mkdir(world.at(name), 448)); return world.at(name) end
 	--- Sets a file's own timestamp, so no case waits for the clock to move.
@@ -128,37 +125,55 @@ function M.run(options, body)
 	function world.link(target, name) assert(luv.fs_symlink(target, world.at(name))); return world.at(name) end
 	function world.rename(from, to) assert(luv.fs_rename(world.at(from), world.at(to))) end
 	function world.remove(name) remove_tree(world.at(name)) end
+end
 
-	--- Watch handles that were started and not closed, by path relative to the root.
+--- A path as the armed lists name it: from the root, "." for the root itself.
+--- @param world table
+--- @param path string
+--- @return string
+local function relative(world, path)
+	if path == world.root then return "." end
+	local inside = world.root .. "/"
+	if path:sub(1, #inside) == inside then return path:sub(#inside + 1) end
+	return path
+end
+
+--- Adds the reading and the delivery of the native watch handles.
+--- @param world table
+local function add_watches(world)
+	local function is_live(handle) return handle.started and not handle.closed end
+	--- Watch handles that were started and not closed.
 	function world.armed()
 		local paths = {}
 		for _, handle in ipairs(world.handles) do
-			if handle.started and not handle.closed then
-				local path = handle.path
-				paths[#paths + 1] = path == world.root and "." or path:sub(1, #world.root + 1) == world.root .. "/"
-					and path:sub(#world.root + 2) or path == world.root:match("^(.*)/[^/]+$") and ".." or path
-			end
+			if is_live(handle) then paths[#paths + 1] = relative(world, handle.path) end
 		end
 		table.sort(paths)
 		return paths
 	end
+	--- Every live handle on a path.
+	local function live_on(name)
+		local found = {}
+		for _, handle in ipairs(world.handles) do
+			if handle.path == world.at(name) and is_live(handle) then found[#found + 1] = handle end
+		end
+		assert(#found > 0, "no live handle on " .. world.at(name))
+		return found
+	end
 	--- The last live handle on a path.
 	function world.handle(name)
-		for index = #world.handles, 1, -1 do
-			local handle = world.handles[index]
-			if handle.path == world.at(name) and not handle.closed then return handle end
-		end
-		error("no live handle on " .. world.at(name))
+		local found = live_on(name)
+		return found[#found]
 	end
 	--- Delivers one event to every live handle on a path.
 	function world.emit(name, filename, events, err)
-		local reached = {}
-		for _, handle in ipairs(world.handles) do
-			if handle.path == world.at(name) and handle.started and not handle.closed then reached[#reached + 1] = handle end
-		end
-		assert(#reached > 0, "no live handle on " .. world.at(name))
-		for _, handle in ipairs(reached) do handle.fire(err, filename, events) end
+		for _, handle in ipairs(live_on(name)) do handle.fire(err, filename, events) end
 	end
+end
+
+--- Adds the start, the clock and the log of a world.
+--- @param world table
+local function add_session(world)
 	--- Moves the clock and runs the daemon's periodic step.
 	function world.pump(milliseconds)
 		world.now = world.now + (milliseconds or 0)
@@ -183,14 +198,27 @@ function M.run(options, body)
 		for _, record in ipairs(world.records) do if record.level == level then texts[#texts + 1] = record.text end end
 		return texts
 	end
+end
 
+--- A logger that keeps each record of a world.
+--- @param world table
+--- @return table logger
+local function recording_logger(world)
 	local logger = {}
 	for _, level in ipairs(LEVELS) do
 		logger[level] = function(owner, format, ...)
 			world.records[#world.records + 1] = { level = level, owner = owner, text = string.format(format, ...) }
 		end
 	end
-	local replaced = { ["core.logger.engine.shim"] = logger, luv = false, posix = false }
+	return logger
+end
+
+--- The modules a world replaces; false makes one impossible to require.
+--- @param world table
+--- @param options table See M.run.
+--- @return table replaced
+local function replacements(world, options)
+	local replaced = { ["core.logger.engine.shim"] = recording_logger(world), luv = false, posix = false }
 	if options.backend == "luv" then replaced.luv = luv_port(world) end
 	if options.backend == "posix" then replaced.posix = posix_port() end
 	for _, name in ipairs({ "luv", "posix" }) do
@@ -198,10 +226,16 @@ function M.run(options, body)
 		for method, native in pairs(options[name] or {}) do replaced[name][method] = native or nil end
 	end
 	for name, module in pairs(options.modules or {}) do replaced[name] = module end
+	return replaced
+end
+
+--- Loads a private watchers module on the replaced ones, then puts them back.
+--- @param replaced table
+--- @return boolean loaded
+--- @return any watcher The module, or the error.
+local function load_watcher(replaced)
 	-- Loaded on the real bindings first: only the watchers meet the replaced ones.
-	for _, name in ipairs({ "core.fs.adapters.file_system", "core.fs.engine.native_directory", "core.fs.engine.source_tree",
-		"core.process.adapters.shell_runner", "core.lifecycle.engine.reload.gate", "diagnostics.engine.runtime_log",
-		"core.logger.engine.monotonic" }) do require(name) end
+	for _, name in ipairs(DEPENDENCIES) do require(name) end
 	local names, preloads = {}, {}
 	for name in pairs(replaced) do names[#names + 1] = name; preloads[name] = package.preload[name] end
 	local restore = helpers.keep_loaded(names)
@@ -212,13 +246,26 @@ function M.run(options, body)
 	local loaded, watcher = pcall(helpers.fresh_module, MODULE)
 	for _, name in ipairs(names) do package.preload[name] = preloads[name] end
 	restore()
+	return loaded, watcher
+end
 
-	local ok, err = loaded, watcher
-	if loaded then
-		world.watcher = watcher
+--- Opens a world, runs a case in it and removes everything it made.
+--- @param options table { backend, luv?, posix?, modules?, tmp? }: extra or
+---   replaced native calls (false removes one) and replaced modules.
+--- @param body function Receives the world.
+function M.run(options, body)
+	local parent = options.tmp and "/tmp" or outside_tmp()
+	local world = { now = 1000, quiet = true, reloads = 0, sources = 0, handles = {}, records = {} }
+	world.root = assert(luv.fs_mkdtemp(parent .. "/watched_tree_XXXXXX"))
+	add_files(world)
+	add_watches(world)
+	add_session(world)
+	local ok, err = load_watcher(replacements(world, options))
+	if ok then
+		world.watcher = err
 		ok, err = xpcall(function() body(world) end, function(message) return debug.traceback(message, 2) end)
 		world.on_start, world.on_stop, world.on_close = nil, nil, nil
-		pcall(watcher.stop)
+		pcall(world.watcher.stop)
 	end
 	remove_tree(world.root)
 	if not ok then error(err, 0) end

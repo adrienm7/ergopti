@@ -40,6 +40,7 @@ local function window_props(overrides)
 	for _, name in ipairs({ "_GTK_APPLICATION_ID", "_GTK_UNIQUE_BUS_NAME", "_GTK_WINDOW_OBJECT_PATH" }) do
 		lines[#lines + 1] = values[name] and (name .. ' = "' .. values[name] .. '"') or (name .. ":  not found.")
 	end
+	if values.WM_CLASS then lines[#lines + 1] = 'WM_CLASS = "main", "' .. values.WM_CLASS .. '"' end
 	return table.concat(lines, "\n") .. "\n"
 end
 
@@ -123,7 +124,8 @@ end)
 helpers.describe("file manager folder: GVariant text", function()
 	helpers.it("accepts the spacing and the escapes GVariant text allows", function()
 		local cases = {
-			{ "(<{ }>,)", {} }, { "(<{}  >,)", {} },
+			{ "(<{ }>,)", {} }, { "(<{}  >,)", {} }, { "(<@a{sas} {}>,)", {} },
+			{ "(<{'/w': @as []}>,)", { ["/w"] = {} } }, { "(<{'/w': @as ['a']}>,)", { ["/w"] = { "a" } } },
 			{ "  (<  {  '/w/1'  :  @as  [  ]  ,  '/w/2'  :  [  'a'  ,  'b'  ]  }  >,)  ",
 				{ ["/w/1"] = {}, ["/w/2"] = { "a", "b" } } },
 			{ [[(<{'/w': ['\\', '\'', '\"', 'a\nb', 'a\tb', 'a\rb']}>,)]],
@@ -140,6 +142,7 @@ helpers.describe("file manager folder: GVariant text", function()
 			"['/w': ['a']}", "'/w': ['a']}", "{/w: ['a']}", "{x/wx: ['a']}", "{'/w', ['a']}", "{'/w': {'a']}", "{'/w': [xax]}",
 			"{'/w': ['a';'b']}", "{'/w': ['a'];'/v': ['b']}", "{'/w': ['a", "{'/w", "{'/w'", "{'/w': ['a',]}",
 			"{}x", "{} x", "{'/w': ['a']}x", "{'/w': []}x", "{'/w': ['a'],}", "{", "",
+			"{'/w': ['a\\u0041']}", "{'/w': ['a'], '/w': ['b']}",
 		}) do
 			helpers.assert_nil(Folder.parse_windows_with_locations("(<" .. body .. ">,)"), body)
 		end
@@ -202,6 +205,24 @@ helpers.describe("file manager folder: the active window", function()
 		end
 	end)
 
+	helpers.it("names a known file manager that publishes no folder, by its application or its class", function()
+		for _, case in ipairs({
+			{ { _GTK_APPLICATION_ID = "org.xfce.Thunar", WM_CLASS = "other" }, "Thunar" },
+			{ { _GTK_APPLICATION_ID = false, WM_CLASS = "dolphin" }, "Dolphin" },
+			{ { _GTK_APPLICATION_ID = "org.example.app", WM_CLASS = "Nemo" }, "Nemo" },
+		}) do
+			local calls, folder, reason, name = on_desktop(Folder, { nautilus({ props = window_props(case[1]) }) }, Folder.read_active_folder)
+			helpers.assert_eq({ folder or false, reason, name, #calls }, { false, "unsupported_file_manager", case[2], 2 })
+		end
+	end)
+
+	helpers.it("passes on why the window's tabs name no folder", function()
+		for _, case in ipairs({ { { "file:///a", "file:///b" }, "ambiguous_tabs" }, { { "trash:///" }, "not_local" } }) do
+			local _, folder, reason = on_desktop(Folder, { nautilus({ locations = reply(case[1]) }) }, Folder.read_active_folder)
+			helpers.assert_eq({ folder or false, reason }, { false, case[2] })
+		end
+	end)
+
 	helpers.it("refuses a D-Bus query that failed or answered something else", function()
 		for _, locations in ipairs({ false, "()", reply({ "file:///a" }, "/other/window") }) do
 			local _, folder, reason = on_desktop(Folder, { nautilus({ locations = locations }) }, Folder.read_active_folder)
@@ -209,7 +230,9 @@ helpers.describe("file manager folder: the active window", function()
 			helpers.assert_eq(reason, "query_failed", tostring(locations))
 		end
 	end)
+end)
 
+helpers.describe("file manager folder: a window that changes", function()
 	helpers.it("refuses when any part of the window's identity or tabs changed between the reads", function()
 		local other_path = "/org/gnome/Nautilus/window/2"
 		local two = { "file:///home/ana/a", "file:///home/ana/a" }
@@ -220,6 +243,7 @@ helpers.describe("file manager folder: the active window", function()
 				locations = reply({ "file:///home/ana/a" }, other_path) }) },
 			{ "tab opened", nautilus(), nautilus({ locations = reply(two) }) },
 			{ "tab closed", nautilus({ locations = reply(two) }), nautilus() },
+			{ "window closed", nautilus(), nautilus({ xid = false }) },
 			{ "navigation", nautilus(), nautilus({ locations = reply({ "file:///home/ana/b" }) }) },
 		}
 		for _, change in ipairs(changes) do
@@ -247,6 +271,12 @@ helpers.describe("file manager folder: the active window", function()
 			local _, active = on_desktop(Folder, { case[2] }, function() return Folder.still_active(folder) end)
 			helpers.assert_eq(active, case[3], case[1])
 		end
+	end)
+
+	helpers.it("asks the window's own process to reveal a file, whatever the file is called", function()
+		helpers.assert_eq(Folder.reveal_command({ bus = ":1.9" }, "/home/ana/l'été.txt"),
+			"/usr/bin/gdbus call --session --timeout 2 --dest ':1.9' --object-path /org/freedesktop/FileManager1"
+				.. " --method org.freedesktop.FileManager1.ShowItems '['\\''file:///home/ana/l%27%C3%A9t%C3%A9.txt'\\'']' ''")
 	end)
 
 	helpers.it("records its reads under its own module name", function()
@@ -297,7 +327,9 @@ helpers.describe("file manager folder: availability and native ports", function(
 		Display.kind = kind
 		if not ok then error(err, 0) end
 	end)
+end)
 
+helpers.describe("file manager folder: the native reads", function()
 	helpers.it("takes a command's output only when the command succeeded, and a real folder only", function()
 		local Shell = require("core.process.adapters.shell_runner")
 		local root = assert(luv.fs_mkdtemp((os.getenv("TMPDIR") or "/tmp") .. "/ergopti-folder-XXXXXX"))

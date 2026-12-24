@@ -132,7 +132,9 @@ helpers.describe("file system: which binding answers", function()
 			with_bindings(bindings, function(Files) helpers.assert_eq(Files.path_status("/a/b"), "error") end)
 		end
 	end)
+end)
 
+helpers.describe("file system: the kind of an entry", function()
 	helpers.it("names a kind from either binding's field, and refuses to guess without one", function()
 		for _, case in ipairs({
 			{ { type = "file" }, "file" }, { { type = "directory" }, "dir" }, { { type = "fifo" }, "other" },

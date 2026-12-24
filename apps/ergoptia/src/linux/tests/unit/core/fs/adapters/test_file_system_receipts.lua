@@ -138,6 +138,8 @@ helpers.describe("file system: reads", function()
 	helpers.it("closes a bounded read once and says which native step failed", function()
 		local cases = {
 			{ { read = { "abcd" }, close = { true } }, { nil, "too_large" } },
+			{ { read = { nil }, close = { true } }, { "", "ok" } },
+			{ { read = { nil, "EIO", 5 }, close = { true } }, { nil, "error", "EIO" } },
 			{ { read = "raise", close = { true } }, { nil, "error", "native raise" } },
 			{ { read = { 7, "odd read" }, close = { true } }, { nil, "error", "odd read" } },
 			{ { read = { "abc" }, close = { nil, "EIO" } }, { nil, "error", "EIO" } },
@@ -198,7 +200,9 @@ helpers.describe("file system: writes", function()
 			helpers.assert_eq(records, { "error", "error", "error", "error", "error" })
 		end
 	end)
+end)
 
+helpers.describe("file system: new files", function()
 	helpers.it("creates a file once and says why it refused to replace one", function()
 		with_file(function(path)
 			local files = load_files()
@@ -269,7 +273,9 @@ helpers.describe("file system: writes", function()
 			helpers.assert_eq(calls, { "close" })
 		end
 	end)
+end)
 
+helpers.describe("file system: deletions", function()
 	helpers.it("deletes a file, and reports a refusal only when the file is still there", function()
 		with_file(function(path, root)
 			local files, records = load_files()

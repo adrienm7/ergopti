@@ -96,7 +96,9 @@ helpers.describe("file watchers: which edits reload", function()
 			helpers.assert_contains(world.logged("warn")[1], "EMFILE")
 		end)
 	end)
+end)
 
+helpers.describe("file watchers: which folders are watched", function()
 	helpers.it("watches the project folder for .lua files that are not temporary", function()
 		for _, case in ipairs({ { "init.lua", 1 }, { "a.toml", 0 }, { "a.luac", 0 }, { "hs_hf_token_1.lua", 0 }, { "hs_hf_login_1.lua", 0 } }) do
 			Tree.run({ backend = "luv" }, function(world)
@@ -189,7 +191,9 @@ helpers.describe("file watchers: when a reload fires", function()
 			helpers.assert_eq(world.pump(500), 1)
 		end)
 	end)
+end)
 
+helpers.describe("file watchers: what a stop or a failure leaves", function()
 	helpers.it("says when it stops during a Git hold, and forgets that hold and its tree", function()
 		Tree.run({ backend = "luv" }, function(world)
 			world.mkdir(".git"); world.write(".git/HEAD"); world.write(".git/index.lock")
@@ -231,25 +235,25 @@ helpers.describe("file watchers: when a reload fires", function()
 	end)
 end)
 
-helpers.describe("file watchers: developer source trees", function()
-	--- Starts a developer run over src/ (with a deep folder and tests) beside base/.
-	local function with_sources(body)
-		Tree.run({ backend = "luv" }, function(world)
-			for _, name in ipairs({ "src", "src/deep", "src/tests", "srcx", "h" }) do world.mkdir(name) end
-			world.write("src/deep/b.lua")
-			world.start({ hotstrings_dir = world.at("h"), base_dir = world.at("srcx"), source_dirs = { world.at("src") },
-				on_source_change = function() world.sources = world.sources + 1 end })
-			body(world)
-		end)
-	end
+--- Starts a developer run over code/ (with a deep folder and tests) beside codex/.
+local function with_sources(body)
+	Tree.run({ backend = "luv" }, function(world)
+		for _, name in ipairs({ "code", "code/deep", "code/tests", "codex", "h" }) do world.mkdir(name) end
+		world.write("code/deep/b.lua")
+		world.start({ hotstrings_dir = world.at("h"), base_dir = world.at("codex"), source_dirs = { world.at("code") },
+			on_source_change = function() world.sources = world.sources + 1 end })
+		body(world)
+	end)
+end
 
+helpers.describe("file watchers: developer source trees", function()
 	helpers.it("restarts for a saved source file, and reloads for anything else", function()
 		for _, case in ipairs({
-			{ "src/deep", "b.lua", 1, 0 }, { "src", "a.lua", 1, 0 }, { "src", "a.txt", 0, 0 },
-			{ "srcx", "a.lua", 0, 1 }, { "h", "a.toml", 0, 1 },
+			{ "code/deep", "b.lua", 1, 0 }, { "code", "a.lua", 1, 0 }, { "code", "a.txt", 0, 0 },
+			{ "codex", "a.lua", 0, 1 }, { "h", "a.toml", 0, 1 },
 		}) do
 			with_sources(function(world)
-				helpers.assert_eq(world.armed(), { "h", "src", "src/deep", "srcx" })
+				helpers.assert_eq(world.armed(), { "code", "code/deep", "codex", "h" })
 				world.emit(case[1], case[2], EDIT)
 				world.pump(500)
 				helpers.assert_eq({ world.sources, world.reloads }, { case[3], case[4] }, case[1] .. "/" .. case[2])
@@ -261,27 +265,29 @@ helpers.describe("file watchers: developer source trees", function()
 
 	helpers.it("restarts once when a burst holds a source file, and not for a file in a tests folder", function()
 		with_sources(function(world)
-			world.emit("h", "a.toml", EDIT); world.emit("src", "a.lua", EDIT)
+			world.emit("h", "a.toml", EDIT); world.emit("code", "a.lua", EDIT)
 			world.pump(500)
 			helpers.assert_eq({ world.sources, world.reloads }, { 1, 0 })
-			world.emit("src", "tests/a.lua", EDIT)
+			world.emit("code", "tests/a.lua", EDIT)
 			world.pump(500)
 			helpers.assert_eq({ world.sources, world.reloads }, { 1, 1 })
 		end)
 	end)
+end)
 
+helpers.describe("file watchers: end and refusal of a developer run", function()
 	helpers.it("contains a failing restart, and forgets the trees when it stops", function()
 		with_sources(function(world)
 			world.watcher.stop()
-			world.start({ hotstrings_dir = world.at("h"), source_dirs = { world.at("src") },
+			world.start({ hotstrings_dir = world.at("h"), source_dirs = { world.at("code") },
 				on_source_change = function() error("restart failure") end })
-			world.emit("src", "a.lua", EDIT)
+			world.emit("code", "a.lua", EDIT)
 			world.pump(500)
 			helpers.assert_eq({ world.reloads, #world.logged("error") }, { 0, 1 })
 			helpers.assert_contains(world.logged("error")[1], "restart failure")
 			world.watcher.stop()
-			world.start({ base_dir = world.at("src") })
-			world.emit("src", "a.lua", EDIT)
+			world.start({ base_dir = world.at("code") })
+			world.emit("code", "a.lua", EDIT)
 			helpers.assert_eq(world.settle(), 1)
 		end)
 	end)
@@ -291,9 +297,9 @@ helpers.describe("file watchers: developer source trees", function()
 			local callback = function() end
 			assert_refuses("already armed", function() world.start({ base_dir = world.at("h"), source_dirs = {}, on_source_change = callback }) end)
 			world.watcher.stop()
-			assert_refuses("needs a list", function() world.start({ base_dir = world.at("h"), source_dirs = { world.at("src") } }) end)
+			assert_refuses("needs a list", function() world.start({ base_dir = world.at("h"), source_dirs = { world.at("code") } }) end)
 			world.watcher.stop()
-			assert_refuses("needs a list", function() world.start({ base_dir = world.at("h"), source_dirs = "src", on_source_change = callback }) end)
+			assert_refuses("needs a list", function() world.start({ base_dir = world.at("h"), source_dirs = "code", on_source_change = callback }) end)
 			world.watcher.stop()
 			assert_refuses("is not a folder: " .. world.at("gone"), function()
 				world.start({ base_dir = world.at("h"), source_dirs = { world.at("gone") }, on_source_change = callback })
@@ -358,7 +364,9 @@ helpers.describe("file watchers: native watch handles", function()
 			helpers.assert_eq({ first.closes, #world.handles }, { 1, 4 })
 		end)
 	end)
+end)
 
+helpers.describe("file watchers: closes libuv has not confirmed", function()
 	helpers.it("answers false until libuv confirms each close, and asks a refused close again", function()
 		with_hotstrings(nil, function(world)
 			local confirm = {}
