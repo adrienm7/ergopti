@@ -735,6 +735,13 @@
 			}
 		}
 
+		/** Whether an id is one « Éditer » publishes its layouts under. */
+		const isEditorLayout = (id) => typeof id === 'string' && id.startsWith('editor_');
+
+		/** Whether the saved start, a layout of « Éditer », is not listed yet. */
+		const startAwaited = () =>
+			state.savedStart !== null && $('lo-start').value !== state.savedStart;
+
 		/** Says where the search starts; the locale's arrival says it again. */
 		function sayHanded() {
 			setStatus(t(`${PREFIX}start.handed`, { name: state.handedName }));
@@ -750,7 +757,7 @@
 		 * @throws {Error} On an id that is not an editor layout's.
 		 */
 		function setStart(id) {
-			if (typeof id !== 'string' || !id.startsWith('editor_'))
+			if (!isEditorLayout(id))
 				throw new Error(`layout_optimizer: ${id} is not a layout of the editor`);
 			if ($('lo-start').value !== id) state.pinnedCodes.clear();
 			state.savedStart = id;
@@ -1106,8 +1113,10 @@
 			const start = startLayout();
 			// A zone of a character the start lacks would be refused: it goes.
 			const chars = start ? zoneChars(start) : [];
+			// While the saved start is not listed yet, its zones wait for it.
+			const awaited = startAwaited();
 			for (const char of [...state.zones.keys()])
-				if (!chars.includes(char)) state.zones.delete(char);
+				if (!awaited && !chars.includes(char)) state.zones.delete(char);
 			// Only the board on screen: showPlaceTab draws another when it opens.
 			if (state.placeTab === 'shortcuts') drawQwertyBoard();
 			else if (start && state.placeTab === 'zones') drawZones(start);
@@ -1375,6 +1384,11 @@
 		async function runStages(enter) {
 			const start = startLayout();
 			if (!start) return;
+			// A run starts from the layout shown: the zones of a saved one still awaited go.
+			if (startAwaited()) {
+				state.savedStart = null;
+				drawPinBoards();
+			}
 			const opts = problemOptions();
 			const analysis = analysisOptions();
 			const seconds = readInteger('lo-seconds', 1, 3600, DEFAULT_SECONDS);
@@ -2540,7 +2554,8 @@
 			for (const id of SWITCHES.concat(THUMB_SWITCH)) switches[id] = $(`lo-switch-${id}`).checked;
 			writeStored(STORAGE_KEY, {
 				corpus: $('lo-corpus').value,
-				start: $('lo-start').value,
+				// A layout of « Éditer » not listed yet stays the reader's choice.
+				start: state.savedStart || $('lo-start').value,
 				startMode: root.querySelector('input[name="lo-start-mode"]:checked').value,
 				keyboard: $('lo-keyboard').value,
 				switches,
@@ -2565,7 +2580,8 @@
 			// Every change of a setting passes here (the fields, the switches, the boards).
 			const asked = JSON.stringify([
 				$('lo-corpus').value,
-				$('lo-start').value,
+				// Its keys too: « Éditer » may change them under the same name.
+				startLayout(),
 				$('lo-keyboard').value,
 				state.plusTyping && state.plusSections,
 				state.custom && state.custom.hash
@@ -2709,7 +2725,7 @@
 			shortcutView.label();
 			showShortcuts(null);
 			// A layout open in « Éditer » may arrive after the mount: it is chosen then.
-			state.savedStart = typeof saved.start === 'string' ? saved.start : null;
+			state.savedStart = isEditorLayout(saved.start) ? saved.start : null;
 			choose('lo-start', saved.start);
 			if (saved.startMode === 'layout' || saved.startMode === 'random')
 				root.querySelector(`input[name="lo-start-mode"][value="${saved.startMode}"]`).checked =
@@ -2889,6 +2905,19 @@
 		$('lo-seed').value = String(DEFAULT_SEED);
 		bind();
 		restore();
+		// « Optimize this layout » of the site's editor: its id waits in this tab's storage.
+		const handed = FILES.takeOptimizerHandoff();
+		if (handed) {
+			if (handed !== (state.savedStart || $('lo-start').value)) state.pinnedCodes.clear();
+			state.savedStart = handed;
+			state.handedStart = handed;
+		}
+		// Before the first board and the history: both begin on the start chosen.
+		FILES.onEditorLayouts((layouts) => {
+			state.editorLayouts = Array.isArray(layouts) ? layouts : [];
+			fillStarts();
+			if (restored) drawPinBoards();
+		});
 		showPlaceTab(state.placeTab);
 		restored = true;
 		// Every field and switch saves on change; the boards save as they redraw.
@@ -2905,18 +2934,6 @@
 		});
 		history.start();
 		historyStarted = true;
-		// « Optimize this layout » of the site's editor: its id waits in this tab's storage.
-		const handed = FILES.takeOptimizerHandoff();
-		if (handed) {
-			if (handed !== $('lo-start').value) state.pinnedCodes.clear();
-			state.savedStart = handed;
-			state.handedStart = handed;
-		}
-		FILES.onEditorLayouts((layouts) => {
-			const none = state.editorLayouts.length === 0 && !state.handedStart;
-			state.editorLayouts = Array.isArray(layouts) ? layouts : [];
-			if (!none || state.editorLayouts.length > 0) fillStarts();
-		});
 		document.addEventListener('i18n:applied', () => {
 			refreshStrings();
 			drawPinBoards();

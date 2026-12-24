@@ -180,10 +180,8 @@ test('the next visit opens on every choice kept, shown as it was left', () => {
 test('a layout of the editor kept as the start is chosen once the editor lists it', () => {
 	const page = visit({ start: 'editor_mine' });
 	assert.equal(page.$('lo-start').value, 'azerty');
-	const { rows } = page.E.libraryLayouts()[0];
-	page.window.LAYOUT_ANALYSIS_FILES.publishEditorLayouts([
-		{ id: 'editor_mine', name: 'Mine', rows }
-	]);
+	const mine = { ...page.E.libraryLayouts()[0], id: 'editor_mine', name: 'Mine' };
+	page.window.LAYOUT_ANALYSIS_FILES.publishEditorLayouts([mine]);
 	assert.equal(page.$('lo-start').value, 'editor_mine');
 });
 

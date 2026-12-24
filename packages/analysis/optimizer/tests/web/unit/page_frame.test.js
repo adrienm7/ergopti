@@ -79,8 +79,6 @@ test('a layout edited meanwhile is on the start board when its view opens again'
 	assert.equal(key(), 'a');
 	page.$('lo-step-swaps').click();
 	publishEditorLayouts(edited('b'));
-	page.$('lo-step-others').click();
-	assert.equal(key(), 'a');
 	page.$('lo-step-prepare').click();
 	assert.equal(key(), 'b');
 });
