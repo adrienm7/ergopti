@@ -38,7 +38,8 @@ end
 local function last_list_start(scan, path)
 	local start = nil
 	for _, header in ipairs(path and scan.headers or {}) do
-		if names(header.segments, path) then start = start or header.index else start = nil end
+		-- A header no path can be read from is another table.
+		if header.segments and names(header.segments, path) then start = start or header.index else start = nil end
 	end
 	if not start then return nil end
 	-- A line of a value may look like a comment: only lines below it are one.
