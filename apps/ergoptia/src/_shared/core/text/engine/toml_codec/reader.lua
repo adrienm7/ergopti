@@ -67,9 +67,6 @@ local PARSE_ERROR = {}
 --- @param i number The starting index.
 --- @return string|nil, number Returns parsed string and next index.
 local function parse_dq_string(s, i)
-	if type(s) ~= "string" or type(i) ~= "number" then return nil, i end
-	if s:sub(i, i) ~= "\"" then return nil, i end
-
 	-- Most strings hold no escape: the first quote or backslash is their end.
 	local close = s:find('[\\"]', i + 1)
 	if close == nil then return nil, i end
@@ -130,7 +127,6 @@ end
 --- @param i number The starting index.
 --- @return number The index after skipping whitespace.
 local function skip_ws(s, i)
-	if type(s) ~= "string" or type(i) ~= "number" then return i end
 	if i > #s then return i end
 	return s:find("%S", i) or (#s + 1)
 end
@@ -140,11 +136,8 @@ end
 --- @return table A list of strings.
 local function parse_string_array(s)
 	local result = {}
-	if type(s) ~= "string" then return result end
 
 	local i = skip_ws(s, 1)
-	if s:sub(i, i) ~= "[" then return result end
-
 	i = skip_ws(s, i + 1)
 	while i <= #s do
 		if s:sub(i, i) == "]" then break end
@@ -215,8 +208,6 @@ local QUOTE, OPENING_BRACKET = string.byte("\"[", 1, 2)
 --- @param hotstring boolean|nil Whether the line belongs to a hotstring section.
 --- @return table|nil Returns a structured table, PARSE_ERROR, or nil.
 local function parse_entry(line, hotstring)
-	if type(line) ~= "string" then return nil end
-
 	local i = skip_ws(line, 1)
 	local trigger, j
 	if line:sub(i, i) == "\"" then
@@ -338,7 +329,6 @@ end
 --- @param i number The starting index (must point at '{').
 --- @return table|nil, number Returns parsed table and next index, or nil on failure.
 local function parse_inline_table(s, i)
-	if type(s) ~= "string" or s:sub(i, i) ~= "{" then return nil, i end
 	local result = {}
 	local seen = {}
 	i = skip_ws(s, i + 1)
@@ -396,8 +386,6 @@ end
 --- @param line string The line to parse.
 --- @return string|nil, string|table|nil Returns key and value.
 local function parse_kv_string(line)
-	if type(line) ~= "string" then return nil, nil end
-
 	local i = skip_ws(line, 1)
 	local key, j
 	local quoted_key = line:sub(i, i) == "\""
@@ -436,8 +424,6 @@ end
 --- @param line string The line to parse.
 --- @return string|nil, any Returns key and typed value.
 local function parse_kv_value(line)
-	if type(line) ~= "string" then return nil, nil end
-
 	local i = skip_ws(line, 1)
 	local key, j
 	local quoted_key = line:sub(i, i) == "\""
