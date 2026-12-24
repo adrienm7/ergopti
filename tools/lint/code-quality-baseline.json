@@ -1,10 +1,10 @@
 {
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
-		"files": 4195,
-		"total": 18471,
+		"files": 4194,
+		"total": 18463,
 		"complex_function": 3172,
-		"dead_export": 873,
+		"dead_export": 865,
 		"long_function": 4941,
 		"duplicate_block": 3369,
 		"long_file": 5798,
@@ -12085,12 +12085,8 @@
 		"packages/layout/editor/src/web/layout_editor/workspace.js": {
 			"complex_function": 2
 		},
-		"packages/layout/generator/src/common/kbd-dll/constants.cjs": {
-			"dead_export": 1
-		},
 		"packages/layout/generator/src/common/kbd-dll/emit-c.cjs": {
 			"complex_function": 1,
-			"dead_export": 1,
 			"duplicate_block": 1,
 			"long_function": 1
 		},
@@ -12101,23 +12097,19 @@
 		},
 		"packages/layout/generator/src/common/kbd-dll/klc.cjs": {
 			"complex_function": 1,
-			"dead_export": 1,
 			"long_function": 2
 		},
 		"packages/layout/generator/src/common/kbd-dll/model.cjs": {
 			"complex_function": 1,
-			"dead_export": 2,
 			"long_function": 1
 		},
 		"packages/layout/generator/src/common/kbd-dll/pe-writer.cjs": {
-			"dead_export": 1,
 			"duplicate_block": 1,
 			"long_file": 2,
 			"long_function": 2
 		},
 		"packages/layout/generator/src/common/kbd-dll/reader.cjs": {
 			"complex_function": 4,
-			"dead_export": 1,
 			"long_file": 1,
 			"long_function": 2
 		},
@@ -12128,7 +12120,6 @@
 		},
 		"packages/layout/generator/src/common/windows-keyboard-layout.cjs": {
 			"complex_function": 2,
-			"dead_export": 1,
 			"long_file": 6,
 			"long_function": 2
 		},
