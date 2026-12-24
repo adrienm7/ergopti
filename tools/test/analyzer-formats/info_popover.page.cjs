@@ -35,9 +35,9 @@ const SOURCES = {
 	},
 	references: {
 		paper: { title: 'The paper', url: 'https://example.test/paper', checked: true },
-		doc: { title: 'The doc', path: 'docs/a.md', checked: true },
+		doc: { title: 'The doc', path: 'notes-a.md', checked: true },
 		study: { title: 'The study', url: 'https://example.test/study', checked: false },
-		section: { title: 'The section', path: 'docs/b.md', anchor: 'angle', checked: true }
+		section: { title: 'The section', path: 'notes-b.md', anchor: 'angle', checked: true }
 	}
 };
 

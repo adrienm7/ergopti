@@ -140,7 +140,7 @@ function metricContents() {
 		anchors.map((a) => [a.href, a.target, a.rel]),
 		[
 			['https://example.test/paper', '_blank', 'noopener'],
-			['https://forge.test/me/layouts/blob/main/docs/a.md', '_blank', 'noopener']
+			['https://forge.test/me/layouts/blob/main/notes-a.md', '_blank', 'noopener']
 		]
 	);
 	assert.equal(anchors[0].onclick, undefined, 'the browser opens it');
@@ -169,7 +169,7 @@ function otherContents(p) {
 	assert.equal(formula.textContent, '');
 	assert.equal(
 		p.part('ul').querySelector('a').href,
-		'https://forge.test/me/layouts/blob/main/docs/b.md#angle'
+		'https://forge.test/me/layouts/blob/main/notes-b.md#angle'
 	);
 
 	// The score's popover: its name and formula, the figures from the data.
