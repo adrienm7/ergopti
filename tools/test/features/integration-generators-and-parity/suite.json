@@ -119,7 +119,7 @@
 		},
 		{
 			"id": "tools-codegen-behaviour",
-			"ordinal": 990,
+			"ordinal": 991,
 			"name": "every generator and repository tool writes what its unit tests state and refuses bad input",
 			"cmd": "node",
 			"args": ["tools/test/test-tools-codegen-behaviour.cjs"],

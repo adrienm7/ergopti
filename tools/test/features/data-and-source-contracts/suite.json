@@ -1391,7 +1391,7 @@
 		},
 		{
 			"id": "svelte-site-behaviour",
-			"ordinal": 1009,
+			"ordinal": 1011,
 			"name": "the website and the promo film logic behave as their tests state",
 			"cmd": "node",
 			"args": ["tools/test/test-svelte-site-behaviour.cjs"],
@@ -1399,7 +1399,7 @@
 		},
 		{
 			"id": "js-ci-jobs-install-packages",
-			"ordinal": 1010,
+			"ordinal": 1012,
 			"name": "every CI job installs the npm packages its scripts load before it starts them",
 			"cmd": "node",
 			"args": ["tools/test/test-ci-jobs-install-packages.cjs"],
@@ -1408,7 +1408,7 @@
 		},
 		{
 			"id": "js-stress-conditions",
-			"ordinal": 1011,
+			"ordinal": 1013,
 			"name": "a stress round without network keeps its environment behind a sudo that drops it",
 			"cmd": "node",
 			"args": ["tools/test/test-stress-conditions.cjs"],
