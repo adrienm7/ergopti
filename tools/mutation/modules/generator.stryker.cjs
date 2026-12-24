@@ -27,7 +27,7 @@ const common = paths.rel('generator', 'src', 'common');
 const mutate = SOURCE ? [`${common}/**/${SOURCE}`] : [`${common}/**/*.cjs`, `${common}/**/*.js`];
 
 /** @type {import('@stryker-mutator/core').PartialStrykerOptions} */
-module.exports = {
+const config = {
 	testRunner: 'command',
 	commandRunner: { command: `node ${modules}/generator.harness.cjs ${SOURCE}`.trim() },
 	mutate,
@@ -48,3 +48,5 @@ module.exports = {
 	timeoutMS: 20000,
 	thresholds: { high: 100, low: 100, break: 100 }
 };
+
+module.exports = config;
