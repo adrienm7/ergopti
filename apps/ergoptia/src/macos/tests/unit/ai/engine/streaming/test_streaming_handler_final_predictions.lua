@@ -308,6 +308,9 @@ helpers.describe("streaming handler: the view of an answer", function()
 		end)
 	end)
 
+end)
+
+helpers.describe("streaming handler: the spinner, shortcut and selection of an answer", function()
 	for _, case in ipairs({
 		{ epoch = 0, frame = "◐" }, { epoch = 0.2, frame = "◓" }, { epoch = 0.34, frame = "◑" },
 		{ epoch = 0.5, frame = "◒" }, { epoch = 0.7, frame = "◐" }, { epoch = 1, frame = "◑" },

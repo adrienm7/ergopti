@@ -91,6 +91,9 @@ helpers.describe("streaming handler: concurrent candidates", function()
 		end)
 	end)
 
+end)
+
+helpers.describe("streaming handler: finished answers beside concurrent candidates", function()
 	helpers.it("shows finished answers beside the rows still streaming", function()
 		Fixture.with_handler(nil, function(f)
 			local first, second, third = stream(), stream(), stream()
@@ -131,17 +134,7 @@ helpers.describe("streaming handler: withdrawing a failed concurrent stream", fu
 			eq(#f.shows, 3)
 			local view = f.last_show()
 			eq(view.predictions, f.pending.value)
-			eq(view.current_index, 2)
-			eq(view.enabled, "preview")
-			eq(view.info_bar, "streaming bar")
-			eq(view.shortcut_modifier, nil)
-			eq(view.indent, 4)
-			eq(view.navigation_modifiers, f.context.navigation_mods)
-			eq(view.background_color, "tint:ai_prediction")
-			eq(view.loading_text, "…")
-			eq(view.reserved_count, 3)
-			eq(view.session_id, 7)
-			eq(view.commit_guard(), true)
+			Fixture.assert_streaming_view(f, view, 2)
 			eq(f.visible.value, true)
 			f.partial("two more", second)
 			eq(texts(f.pending.value), " done| two more", "the withdrawn stream must not come back")
@@ -243,6 +236,9 @@ helpers.describe("streaming handler: withdrawing a failed sequential stream", fu
 		end)
 	end)
 
+end)
+
+helpers.describe("streaming handler: a withdrawal that must leave the surface alone", function()
 	helpers.it("repaints nothing when the stream had no row", function()
 		Fixture.with_handler(nil, function(f)
 			f.pending.value = { prediction(" done") }

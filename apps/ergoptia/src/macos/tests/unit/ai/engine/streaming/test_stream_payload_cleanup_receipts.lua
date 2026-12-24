@@ -150,6 +150,9 @@ helpers.describe("stream payload cleanup: the exact unlink", function()
 		end)
 	end
 
+end)
+
+helpers.describe("stream payload cleanup: inspection and admission of the unlink", function()
 	for _, case in ipairs({
 		{ name = "a raising inspection", classify = function() error("PRIVATE") end },
 		{ name = "a contradictory absence", classify = function() return { mode = "file", dev = 1, ino = 2 }, "absent" end },
@@ -264,6 +267,9 @@ helpers.describe("stream payload cleanup: a refused unlink with a release", func
 		end)
 	end
 
+end)
+
+helpers.describe("stream payload cleanup: a release already spent or unusable", function()
 	helpers.it("spends the release once although the next unlink is refused too", function()
 		with_files(function(s)
 			local releases = 0

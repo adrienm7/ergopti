@@ -43,17 +43,7 @@ helpers.describe("streaming handler: the view of a partial frame", function()
 				to_type = " answer", deletes = 3, rewrite = "span", chunks = {}, nw = "answer",
 				has_corrections = false, disable_bold = true, _is_stream_placeholder = true,
 			}), true)
-			eq(view.current_index, 1)
-			eq(view.enabled, "preview")
-			eq(view.info_bar, "streaming bar")
-			eq(view.shortcut_modifier, nil)
-			eq(view.indent, 4)
-			eq(view.navigation_modifiers, f.context.navigation_mods)
-			eq(view.background_color, "tint:ai_prediction")
-			eq(view.loading_text, "…")
-			eq(view.reserved_count, 3)
-			eq(view.session_id, 7)
-			eq(view.commit_guard(), true)
+			Fixture.assert_streaming_view(f, view, 1)
 			f.runtime = false
 			eq(view.commit_guard(), false, "a runtime closed after the paint started must refuse the commit")
 			f.runtime = true
@@ -124,6 +114,9 @@ helpers.describe("streaming handler: which blocks become rows", function()
 		end)
 	end
 
+end)
+
+helpers.describe("streaming handler: how rows are combined", function()
 	helpers.it("skips a raising block and a noise block but keeps their neighbour", function()
 		Fixture.with_handler(nil, function(f)
 			f.hooks.parse = function(block)
