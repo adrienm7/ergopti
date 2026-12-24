@@ -100,6 +100,7 @@ class HelperTests(ReportTestCase):
         self.assertEqual(run(["tool"]), (3, "out\nerr"))
         self.assertEqual(self.machine.options[-1]["timeout"], 15)
         self.assertEqual(self.machine.options[-1]["errors"], "replace")
+        self.assertEqual(self.machine.options[-1]["encoding"], "utf-8")
         run(["tool"], 4)
         self.assertEqual(self.machine.options[-1]["timeout"], 4)
         self.machine.answer("tool", error=OSError("denied"))
@@ -374,6 +375,8 @@ class FileTests(ReportTestCase):
             ]
             + [(name, "v%d" % n) for n, name in enumerate(self.VARIABLES)],
         )
+        (self.roots.package_dir / "rules/evdev.post").write_bytes(b"caf\xe9\n")
+        self.assertIn("     caf\ufffd\n", self.tree())
         (self.roots.package_dir / "rules/evdev.post").unlink()
         self.assertNotIn("rules/evdev.post", self.tree())
 
@@ -421,6 +424,8 @@ class FileTests(ReportTestCase):
             "xkb/symbols/fr",
             'xkb_symbols "Ergopti_a" {\nxkb_symbols  "Ergopti_b" {\nxkb_symbols "c"',
         )
+        with (self.system / "symbols/fr").open("ab") as symbols:
+            symbols.write(b" // caf\xe9")
         for name in ("fr.1", "fr.2", "fr.old", "Ergopti_v2_0_0", "Ergopti_v2_0_1"):
             self.write("xkb/symbols/" + name)
         self.write("xkb/rules/evdev.lst", "none")
@@ -530,6 +535,8 @@ class SettingsTests(ReportTestCase):
         size, kept = report().split("\n", 1)
         self.assertEqual(size.strip(), ": fichier de 36 octets")
         self.assertEqual(kept, rows(("  ", 'include "%L"'), ("  ", "# Ergopti x")))
+        (self.home / ".XCompose").write_bytes(b"# Ergopti caf\xe9\n")
+        self.assertEqual(report().split("\n", 1)[1], row("  ", "# Ergopti caf\ufffd"))
 
 
 # ==========================
@@ -658,6 +665,7 @@ class CompilationTests(ReportTestCase):
         )
         self.assertEqual(self.machine.options[-1]["timeout"], 30)
         self.assertEqual(self.machine.options[-1]["errors"], "replace")
+        self.assertEqual(self.machine.options[-1]["encoding"], "utf-8")
         self.registry(InstallerRoots(self.roots.extensions_root, self.system, self.folder, False))
         self.assertIsNone(self.machine.options[-1]["env"])
         self.machine.answer("xkbcli list", "other", 1)
@@ -714,6 +722,9 @@ class ProgramTests(ReportTestCase):
         )
         for name in given:
             getattr(diagnose, name).assert_called_once_with(self.roots)
+        self.assertEqual(
+            output_of(diagnose.main, ["--other"]), output_of(diagnose.main, []), "no other option"
+        )
 
 
 if __name__ == "__main__":
