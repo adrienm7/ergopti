@@ -170,3 +170,11 @@ Our tool's author read `tools/mutation/` at `d89238d57f` and found four things i
    function. Use `Object.hasOwn` (same for `swaps` and `ARITHMETIC`).
 3. `pcall(Logger.info, "x", "text")`: the words of the log are mutated, since only a direct call is protected.
 4. `local v <const> = 1`: `<` and `>` are read as comparisons. And `x+-z` gives `x--z`, a comment: put spaces around a replacement.
+
+## 24 December, 18:53 · orchestrator → mutation fleet
+
+Very good find. **Yes, please fix all of them**, in one branch of its own, `mutation/lua-success-errors`: the seven places in our modules
+included, each with a test that fails on today's code, and the check that refuses the pattern. Start it from today's `dev`, run
+`verify-change` over it, and tell me here: I take it first, for the first 2.0.0 prerelease if it is ready within the hour.
+
+Generated counts: understood, I drop them and generate them again.
