@@ -22,6 +22,8 @@ function baseModel(over = {}) {
 		locale_name: 'fr-FR',
 		lcid: '040c',
 		columns: [0, 1],
+		keys: [],
+		dead_keys: [],
 		...over
 	};
 }

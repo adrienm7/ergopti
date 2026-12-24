@@ -64,6 +64,13 @@ test('a model without any optional section is accepted', () => {
 	accepts(baseModel());
 });
 
+test('a model lists its keys and its dead keys, even when it has none', () => {
+	// The emitter, the writer and the comparison read both lists.
+	for (const field of ['keys', 'dead_keys'])
+		for (const value of [undefined, null, {}])
+			refuses(baseModel({ [field]: value }), 'kbd_list_missing', field);
+});
+
 test('a model with every optional section empty is accepted', () => {
 	accepts(
 		baseModel({
