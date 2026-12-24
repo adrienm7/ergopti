@@ -641,7 +641,7 @@ var LayoutEditorModel = (function () {
 	/**
 	 * The preview's typist: the source's emulation table for one OS, performed
 	 * by the shared web engine (LayoutSourceEmulation) on top of the native
-	 * typing `simulate` replays, as the ErgoptiPlus drivers perform it on top of
+	 * typing `simulate` replays, as the app's drivers perform it on top of
 	 * the installed .keylayout. Each call returns the entries the preview appends:
 	 * a native press `{code, held}`, an emulated `{text}`, or a shortcut `{label}`.
 	 * @param {object} doc - A structured source.
