@@ -259,14 +259,18 @@ helpers.describe("configured navigation reservations share actual remap settings
 		end)
 	end)
 
-	helpers.it("nav-configured remap recognizes the real layer_on action", function()
+	for name, keys in pairs({ ["the real layer_on action"] = '[tap_hold.keys.left_shift]\ntap_action = "layer_on"\n',
+		["a layer only one keyboard reaches (keyboards-apart)"] = '[tap_hold.keys.left_shift]\nhold_modifier = ""\n'
+			.. '[keyboards.046d_c31c.keys.ShiftLeft]\nhold_layer = "nav"\n' }) do
+	helpers.it("nav-configured remap recognizes " .. name, function()
 		with_navigation_case(function(remap)
 			local capture = remap.capture_configured_navigation_inventory()
 			helpers.assert_type(capture, "table")
 			helpers.assert_eq(capture.codes, { 38 })
 			helpers.assert_eq(capture.current(), true)
-		end, '[karabiner]\nintegration_enabled = true\n[tap_hold]\nenabled = true\n[tap_hold.keys.left_shift]\ntap_action = "layer_on"\n')
+		end, '[karabiner]\nintegration_enabled = true\n[tap_hold]\nenabled = true\n' .. keys)
 	end)
+	end
 
 	helpers.it("nav-configured remap cannot activate a layer action absent from its actual catalogue", function()
 		with_navigation_case(function(remap)

@@ -50,6 +50,7 @@ local KePaths = require("keyboard.adapters.karabiner.ke_paths")
 local TableUtil = require("core.text.engine.table_util")
 local ConfigKeys = require("settings.engine.keys")
 local TapHoldFile = require("tap_hold.engine.file")
+local KeyboardsApart = require("tap_hold.engine.keyboards_apart")
 -- Resolved at use, as before: the shared writer binds its native admission when loaded.
 local function writer() return require("core.text.engine.toml_codec.writer") end
 -- Declared here, above the readers below: section 1 declares its own TomlCodec later.
@@ -1031,6 +1032,7 @@ function M.load_user_config(tap_hold_keys, mod_combos, user_config_path)
 		key_combinations_enabled  = key_combinations_enabled,
 		mod_combos_enabled        = mod_combos_enabled,
 		tap_hold_config           = tap_hold_config,
+		keyboards_apart           = KeyboardsApart.read(data, shapes, tap_hold_keys, user_config_path),
 		mod_combos_config         = combos_config,
 		tap_hold_timeout_ms       = timeout_ms,
 		lone_modifier_tap_max_ms  = lone_tap_ms,
