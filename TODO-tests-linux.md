@@ -55,7 +55,9 @@ of them in `docs/field-reports/linux-<stamp>/todo_summary.md` (probe steps read 
 gestures in the terminal): coverage table, verdicts and what no run can test in
 [docs/tooling/linux-field-report-coverage.md](docs/tooling/linux-field-report-coverage.md). No machine is available
 yet; the first run also proves the field run without a click (53c1766514), the report marks, and `driver_reload`
-(one daemon restart under a real user manager). Container and CI proofs are not physical evidence.
+(one daemon restart under a real user manager). A container or CI run
+closes a point when it covers the whole of it; a run that covers a part only shortens its text
+([decision](docs/memory/maintainer-decisions.md), 2026-12-24).
 
 - [ ] <!-- field-point: new_catalogue_actions --> **New actions of the catalogue (2026-12-23):** on GNOME and KDE Plasma
       under X11, bind each from the action picker. (1) Scrolls and clicks from a Ctrl shortcut: the page scrolls, never

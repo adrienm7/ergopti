@@ -24,7 +24,7 @@ This file lists features and fixes. The checks only real hardware can answer are
       run 51370923366) and Windows too (run 51348244415); the macOS job was skipped in every `dev` run from 2026-12-22 to
       2026-12-24, a macOS end-to-end or build job being red before it.
 
-## After 2.0: what works without the Accessibility permission (2026-12-23)
+## For the first 2.0 prerelease: what works without the Accessibility permission (2026-12-23)
 
 - [ ] **[macOS] Start everything that does not need Accessibility before it is granted.** Since 2026-12-23 the app keeps
       a menu-bar icon that names the missing permission and never closes by itself, but the rest of the boot

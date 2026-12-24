@@ -15,6 +15,19 @@ delays the release). The Ergopti layout keeps its own number,
 2.2.2: a text that shows both says which is the app's. Action: set the number with a `Release-As: 2.0.0` commit (skill
 `release-to-main`) only when the maintainer asks for the release.
 
+## A container or CI run closes a manual check when it covers the whole point (2026-12-24)
+
+A box of `TODO-tests-linux.md`, `TODO-tests-macos.md` or `TODO-tests-windows.md` closes on a container proof or a CI
+run that covers everything the box asks. A run that covers a part only shortens the text, and what is left (a real
+key, a real screen, a permission a hosted machine cannot give) stays for a person. This widens the 2026-11-10 decision
+below to the three systems and replaces the sentence « container and CI proofs are not physical evidence » of the
+Linux file. Which box a machine could take: [audit of 2026-12-24](../audits/todo-tests-2026-12-24/README.md).
+
+## Without the Accessibility permission: for the first 2.0 prerelease (2026-12-24)
+
+On macOS, everything that does not need Accessibility starts before it is granted. This lands for the first prerelease
+of 2.0.0, not after the release.
+
 ## Every action is a workflow step, and shortcuts per keyboard come with 2.0.0 (2026-12-23)
 
 Every parameterised action (run a program, search the web, wrap the selection, the AI ones…) can be a step of a
