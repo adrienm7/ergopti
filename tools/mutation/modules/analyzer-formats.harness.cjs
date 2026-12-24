@@ -56,7 +56,9 @@ async function main() {
 	}
 }
 
-if (require.main === module)
+if (require.main === module) {
+	// A promise a mutant leaves unsettled drains the event loop: that is not a pass.
+	process.exitCode = 1;
 	main().then(
 		() => process.exit(0),
 		(error) => {
@@ -64,3 +66,4 @@ if (require.main === module)
 			process.exit(1);
 		}
 	);
+}

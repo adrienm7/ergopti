@@ -40,8 +40,13 @@ async function run(files) {
 if (require.main === module) {
 	const files = testFiles();
 	if (files.length === 0) throw new Error(`no test file in ${DIR}`);
+	// A promise a test never sees settle drains the event loop: that is not a pass.
+	process.exitCode = 1;
 	run(files).then(
-		(count) => console.log(`analyzer formats behaviour: ${count} files OK`),
+		(count) => {
+			process.exitCode = 0;
+			console.log(`analyzer formats behaviour: ${count} files OK`);
+		},
 		(error) => {
 			console.error(error);
 			process.exit(1);

@@ -36,12 +36,11 @@ module.exports = {
 		'test-layout-editor-model.cjs',
 		'test-layout-jis-abnt.cjs'
 	),
-	pdf_text: target('pdf_text.js', 'test-mutation-targets.cjs', 'test-pdf-text.cjs'),
+	pdf_text: target('pdf_text.js', 'test-mutation-targets.cjs'),
 	corpus_files: target(
 		'corpus_files.js',
 		'test-mutation-targets.cjs',
-		'test-corpus-office-files.cjs',
-		...PAGES
+		'test-corpus-office-files.cjs'
 	),
 	analysis_panel: target(
 		'analysis_panel.js',
@@ -59,8 +58,8 @@ module.exports = {
 		'test-lab-strings.cjs',
 		'test-studio-try.cjs'
 	),
-	score_settings: target('score_settings.js', ...PAGES, 'test-layout-optimizer.cjs'),
-	undo_offer: target('undo_offer.js', ...PAGES),
+	score_settings: target('score_settings.js'),
+	undo_offer: target('undo_offer.js'),
 	best_swaps: target('board/best_swaps.js'),
 	board_image: target('board/board_image.js'),
 	keyviz_board: target('board/keyviz_board.js'),

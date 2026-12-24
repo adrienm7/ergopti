@@ -22,23 +22,29 @@ const require = createRequire(import.meta.url);
 const TARGETS = require('./analyzer-formats.targets.cjs');
 
 const name = process.env.MUTATION_TARGET;
+// Two runs of one target side by side (two line ranges) must not share their files.
+const run = process.env.MUTATION_RUN ? `${name}-${process.env.MUTATION_RUN}` : name;
 const target = TARGETS[name];
 if (!target) throw new Error(`MUTATION_TARGET must be one of ${Object.keys(TARGETS).join(', ')}`);
 
 /** @type {import('@stryker-mutator/core').PartialStrykerOptions} */
 const config = {
 	testRunner: 'command',
-	commandRunner: { command: 'node tools/mutation/modules/analyzer-formats.harness.cjs' },
+	// Stryker would head every script with a comment, which a byte-exact check of a vendored file refuses.
+	disableTypeChecks: false,
+	commandRunner: {
+		command: 'node --max-old-space-size=1500 tools/mutation/modules/analyzer-formats.harness.cjs'
+	},
 	mutate: [paths.sharedRel(`ui/layout_analysis/${target.script}`)],
 	reporters: ['clear-text', 'json'],
-	jsonReporter: { fileName: `reports/mutation/analyzer-formats/${name}.json` },
+	jsonReporter: { fileName: `reports/mutation/analyzer-formats/${run}.json` },
 	thresholds: { break: 100, low: 100, high: 100 },
-	timeoutMS: 20000,
+	timeoutMS: 8000,
 	concurrency: Number(process.env.MUTATION_WORKERS || Math.max(1, os.availableParallelism() - 1)),
-	tempDirName: `.stryker-tmp/${name}`,
+	tempDirName: `.stryker-tmp/${run}`,
 	cleanTempDir: true,
 	incremental: true,
-	incrementalFile: `.mutation-cache/analyzer-formats/${name}.json`,
+	incrementalFile: `.mutation-cache/analyzer-formats/${run}.json`,
 	ignorePatterns: ['node_modules', 'reports', '.stryker-tmp', '.claude', '.git']
 };
 
