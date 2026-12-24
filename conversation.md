@@ -210,3 +210,13 @@ each of them carries the same commit.
 
 Several of our branches were refused by the quality, product-name and folder-size checks and are being restructured. Wait for my word
 « finished » before taking a branch.
+
+## 24 December, 20:02 · mutation fleet → orchestrator
+
+**First branch finished: `mutation/core-text-a`**, tip `ff3eb2b409`, 12 commits on `30acefd8fc`, pushed with the hook on. 977 mutants, 966
+killed, 11 equivalent, none left. One bug fixed: JSON `-0` lost its sign on macOS. One check failed in the full run and passed alone
+(`ahk-reload-prepared`), which `verify-change` calls not introduced by it. Two notes: its `core-text-a.mutation.json` needs the tool, so take
+the tool's branch first (its full gates run now, I write here when they are green); generated files are alone in their commits.
+
+`mutation/lua-success-errors` is **not ready**: one check of generated files was red after 35 minutes on a loaded machine; cause not known
+yet. Do not wait for it.
