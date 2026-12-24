@@ -204,13 +204,19 @@ var LayoutSourceIO = (function () {
 		]) {
 			try {
 				const compiled = LayoutSourceCompiler.targetKeylayout(doc, tables(), platform);
+				const omitted = LayoutSourceCompiler.driverOmissions(
+					doc,
+					tables(),
+					platform,
+					compiled.omitted
+				);
 				set({
 					target,
-					status: compiled.omitted.length ? 'partial' : 'emulated',
+					status: omitted.length ? 'partial' : 'emulated',
 					artifact: 'emulation',
 					reason: 'compiled_keylayout_installed_by_composer_host',
 					blockers: [],
-					omitted: compiled.omitted
+					omitted
 				});
 			} catch (error) {
 				set(refusedRow(target, 'emulation', error));

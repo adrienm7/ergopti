@@ -818,6 +818,23 @@ var LayoutSourceCompiler = (function () {
 		windows: {}
 	};
 
+	// The .keylayout omissions the emulation table takes over: what it cannot
+	// perform of them comes back in its own not_emulated list.
+	const EMULATED_REASONS = new Set([
+		'custom_modifier_not_in_keylayout',
+		'modifier_not_in_keylayout',
+		'sided_modifier_not_in_linux',
+		'kana_level_taken_by_alt',
+		'shortcut_output_not_in_keylayout',
+		'shortcut_key_types_nothing_in_keylayout',
+		'shortcut_level_types_text_in_keylayout',
+		'tap_hold_not_in_keylayout',
+		'system_or_modifier_key_remap',
+		'key_chord_not_in_keylayout',
+		'action_not_in_keylayout',
+		'context_key_not_in_keylayout'
+	]);
+
 	/** A mapping the engine can perform, or the reason it cannot. */
 	function emulatedMapping(mapping, sendable) {
 		// A magic key with a text of its own: the rule when one applies, else the text.
@@ -1114,6 +1131,22 @@ var LayoutSourceCompiler = (function () {
 		}
 		emulation.dead_keys = emulatedDeadKeys(source, startedDead);
 		return emulation;
+	}
+
+	/**
+	 * What a driver omits of a structured source: the omissions of its compiled
+	 * .keylayout the emulation table does not take over, then what that table
+	 * cannot perform. The page's report and the repository tool's both use it.
+	 * @param {object} source - A validated structured source.
+	 * @param {object} tables - {macKeycodes, physicalKeys, hidUsages}.
+	 * @param {'macos'|'linux'} platform
+	 * @param {{path: string, reason: string}[]} omitted - targetKeylayout's, for that platform.
+	 * @returns {{path: string, reason: string}[]}
+	 */
+	function driverOmissions(source, tables, platform, omitted) {
+		return omitted
+			.filter((entry) => !EMULATED_REASONS.has(entry.reason))
+			.concat(compileEmulation(source, tables, { platform }).not_emulated);
 	}
 
 	// ========================
@@ -1573,6 +1606,7 @@ var LayoutSourceCompiler = (function () {
 		compileKeylayout,
 		compileCanonical,
 		compileEmulation,
+		driverOmissions,
 		usesAlt,
 		importStructured,
 		exportMacos,

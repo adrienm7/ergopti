@@ -643,9 +643,10 @@ omissions. Either denotes the artifact format, not native execution evidence. Th
 reason. The pure browser model reports `tooling_export_required` for Linux and Windows;
 other unfinished routes report `exporter_not_implemented`. The preservation
 route names edits it cannot compile. These are tool limitations, not claims that
-the operating system cannot express a feature. The CLI reports `driver_macos` and
-`driver_linux` from the composer host route above (`emulated`, or `partial` with
-the omissions); Windows and web stay `unavailable` until they consume the source.
+the operating system cannot express a feature. The CLI and the editor's export
+panel report `driver_macos` and `driver_linux` from the composer host route above
+(`emulated`, or `partial` with the omissions: `driverOmissions` of the compiler, the
+one list both use); Windows and web stay `unavailable` until they consume the source.
 
 Next consumers must replace these conservative reports with measured per-feature
 native/emulated/impossible results and golden vectors before enabling export.
