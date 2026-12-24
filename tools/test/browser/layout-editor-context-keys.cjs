@@ -300,7 +300,7 @@ async function navBoardReads(page, strings) {
 		page.$$eval(`${key(code)} .keyviz-action-${part}`, (nodes) => nodes.map((n) => n.textContent));
 	const words = strings['layer_short.sel_doc_start'].replace(/\u00AD/g, '');
 	assert.equal((await texts('KeyQ', 'words')).join(' '), words);
-	assert.deepEqual(await texts('KeyQ', 'sign'), ['✎⤒']);
+	assert.deepEqual(await texts('KeyQ', 'sign'), ['⬚⤒']);
 	assert.equal(
 		await page.locator('#le-board .keyviz-legend[textLength]').count(),
 		0,
