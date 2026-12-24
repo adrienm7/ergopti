@@ -46,10 +46,13 @@ local function new_view(world)
 	view.delete = function(self)
 		self.deletions = self.deletions + 1
 		if world.on_delete then world.on_delete() end
+		-- A native window loses its methods' table once the system consumed it.
+		if world.consume then setmetatable(self, nil) end
 		if world.refuse.delete == "throw" then error("native delete refused") end
 		if world.refuse.delete then return false end
 	end
 	world.views[#world.views + 1] = view
+	if world.native_like then setmetatable(view, {}) end
 	return view
 end
 

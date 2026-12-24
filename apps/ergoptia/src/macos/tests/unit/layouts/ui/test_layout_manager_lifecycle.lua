@@ -143,6 +143,7 @@ helpers.describe("layout manager window: pending and repeated retirements", func
 					host[window.open]()
 					world.refuse[refusal] = how
 					helpers.assert_eq(host[window.close](), false, window.name .. " " .. refusal)
+					helpers.assert_true(#world.errors >= 1, "the pending cleanup is reported")
 					helpers.assert_nil(host[window.view](), "the window loses its authority at once")
 					helpers.assert_eq(host[window.open](), false, "no successor while it is pending")
 					helpers.assert_eq(#world.views, 1)
@@ -178,6 +179,9 @@ helpers.describe("layout manager window: pending and repeated retirements", func
 			helpers.assert_eq(host[window.close](), true)
 			helpers.assert_eq(world.views[1].deletions, 1, window.name)
 			helpers.assert_eq(world.leases[1].released, 1)
+			host[window.open]()
+			helpers.assert_eq(world.leases[1].released, 1, "a settled channel is not released again")
+			helpers.assert_eq(world.views[1].deletions, 1)
 		end)
 	end)
 end)
@@ -255,6 +259,96 @@ helpers.describe("layout manager window: late callbacks", function()
 			helpers.assert_eq(controller.on_message({ action = "ready" }), false,
 				"another message that fails does not reopen readiness")
 			helpers.assert_eq(controller.on_message(nil), "answered")
+		end)
+	end)
+end)
+
+helpers.describe("layout manager window: windows the system consumed", function()
+	helpers.it("does not delete a window again while its channel is pending", function()
+		each_window(function(window, host, world)
+			host[window.open]()
+			world.refuse.release = true
+			helpers.assert_eq(host[window.close](), false)
+			world.refuse = {}
+			helpers.assert_eq(host[window.open](), true)
+			helpers.assert_eq(world.views[1].deletions, 1, window.name)
+		end)
+	end)
+
+	helpers.it("counts a refused delete as done when the window is already gone", function()
+		each_window(function(window, host, world)
+			world.native_like = true
+			host[window.open]()
+			world.consume, world.refuse.delete = true, true
+			helpers.assert_eq(host[window.close](), true, window.name)
+			helpers.assert_eq(world.leases[1].released, 1)
+		end)
+	end)
+
+	helpers.it("never calls a window the system consumed between two attempts", function()
+		each_window(function(window, host, world)
+			world.native_like = true
+			host[window.open]()
+			world.refuse.delete = true
+			helpers.assert_eq(host[window.close](), false, window.name)
+			setmetatable(world.views[1], nil)
+			helpers.assert_eq(host[window.open](), true)
+			helpers.assert_eq(world.views[1].deletions, 1)
+		end)
+	end)
+
+	helpers.it("settles a consumed candidate of a failed build", function()
+		each_window(function(window, host, world)
+			world.native_like, world.consume = true, true
+			world.refuse.show, world.refuse.delete = "after", true
+			helpers.assert_eq(host[window.open](), false, window.name)
+			helpers.assert_eq(world.leases[1].released, 1, "nothing is left pending")
+		end)
+	end)
+end)
+
+--- Runs `run` while the window factory module cannot be loaded.
+local function without_factory(run)
+	local loaded, preload = package.loaded["core.ui.ui.builder"], package.preload["core.ui.ui.builder"]
+	package.loaded["core.ui.ui.builder"] = nil
+	package.preload["core.ui.ui.builder"] = function() error("factory unavailable") end
+	local ok, detail = xpcall(run, debug.traceback)
+	package.loaded["core.ui.ui.builder"], package.preload["core.ui.ui.builder"] = loaded, preload
+	if not ok then error(detail, 0) end
+end
+
+helpers.describe("layout manager window: unusual native answers", function()
+	helpers.it("stays closed, quietly for a link, without a window factory", function()
+		each_window(function(window, host, world)
+			without_factory(function()
+				helpers.assert_eq(host[window.open](), false, window.name)
+				helpers.assert_eq(#world.errors, 1)
+				host._controller_for({}).deps.open_url("https://example.test")
+				helpers.assert_eq(#world.urls, 0)
+			end)
+		end)
+	end)
+
+	helpers.it("takes a focus with no answer as done", function()
+		each_window(function(window, host, world)
+			host[window.open]()
+			world.focus_result = nil
+			helpers.assert_eq(host[window.open](), true, window.name)
+		end)
+	end)
+
+	helpers.it("falls back to the standard window style", function()
+		each_window(function(window, host, world)
+			hs.webview.windowMasks = {}
+			host[window.open]()
+			helpers.assert_eq(world.options.style_masks, 11, window.name)
+		end)
+	end)
+
+	helpers.it("keeps a navigation layer asked for before any editor window", function()
+		Fixture.with_host(function(host, world)
+			helpers.assert_eq(host.open_editor_on_nav({}), true)
+			helpers.assert_eq(world.controllers[1].shown_nav, 0)
 		end)
 	end)
 end)
