@@ -50,10 +50,8 @@
 		"to_replay": {
 			"why": "The OS named implements the rule and does not replay the table yet.",
 			"tables": {
-				"healthcheck/snapshot_vectors.json": ["linux"],
 				"keystats/wpm_vectors.json": ["windows"],
 				"llm/ollama_pull_error_vectors.json": ["macos"],
-				"llm/prompt_messages_vectors.json": ["macos"],
 				"metrics/live_wpm_produced_text_vectors.json": ["macos"]
 			}
 		},
