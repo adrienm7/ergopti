@@ -101,7 +101,8 @@ _RUN = (
 # The import contract of the script, rebuilt in a throwaway tree: the marker file
 # that names a repository root and the package its path resolver is imported from.
 MARKER_FOLDER, MARKER_NAME = "manifest", "paths.json"
-PACKAGE, SUBPACKAGE = "tools", "lib"
+PACKAGE = "tools"
+SUBPACKAGE = "lib"
 
 
 class ScriptImportTests(unittest.TestCase):
@@ -109,7 +110,7 @@ class ScriptImportTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             top = Path(folder).resolve()
             root = top / "root"
-            scripts = root / "scripts"
+            scripts = root / "beside"
             self._write(root / MARKER_FOLDER / MARKER_NAME, "{}")
             for base, origin in ((root, "root"), (scripts, "beside")):
                 package = base / PACKAGE
