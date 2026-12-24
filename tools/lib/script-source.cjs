@@ -35,14 +35,8 @@ function scan(source, extension) {
 			// open a language string and hide the following statement/comment.
 			at += include[0].length;
 			while (at < source.length && source[at] !== '\n' && source[at] !== '\r') {
+				// An escaped `; follows a backtick, never a space, so it opens no comment.
 				if (source[at] === ';' && /\s/.test(source[at - 1])) break;
-				if (
-					source[at] === '`' &&
-					at + 1 < source.length &&
-					source[at + 1] !== '\n' &&
-					source[at + 1] !== '\r'
-				)
-					at += 1;
 				at += 1;
 			}
 			tokens.push({
