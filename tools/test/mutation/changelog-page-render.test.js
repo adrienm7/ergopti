@@ -252,6 +252,21 @@ test('the host’s answer settles the banner', () => {
 	assert.deepEqual(banner(page), DIFFERS);
 });
 
+test('an unknown channel from the host leaves the followed one as it was', () => {
+	const page = elsewhere();
+	page.g.setSubscribedChannel('nope', true);
+	assert.deepEqual(banner(page), DIFFERS);
+});
+
+test('an empty list says so in its own list item', () => {
+	const page = listing([]);
+	assert.equal(
+		markup(page.$('release-list')),
+		'<ul id="release-list" class="release-list">' +
+			'<li class="release-list-empty">No release</li></ul>'
+	);
+});
+
 test('a date is written short, and an absent one not at all', () => {
 	const page = loadPage();
 	assert.equal(page.g._formatDate(ISO), DATE);
