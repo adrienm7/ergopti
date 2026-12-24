@@ -26,6 +26,7 @@
 
 local M = {}
 
+local FileSystem = require("core.fs.adapters.file_system")
 local Logger = require("core.logger.engine.shim")
 local Monotonic = require("core.logger.engine.monotonic")
 local GameKeys = require("layouts.engine.emulation.game_keys")
@@ -63,14 +64,6 @@ local _offer = nil
 -- ===================================
 -- ===================================
 
---- Reads a whole file.
-local function read_file(path)
-	local handle = assert(io.open(path, "rb"), "dictionary file missing: " .. path)
-	local text = handle:read("*a")
-	handle:close()
-	return text
-end
-
 --- Initialises the layer. The dictionaries are not read here: apply_settings()
 --- schedules them when a switch is on.
 --- @param ports table {
@@ -97,10 +90,11 @@ function M.init(ports)
 	if type(ports.data_dir) ~= "string" or ports.data_dir == "" then error("the dictionary layer needs its data_dir", 2) end
 	if type(ports.dry_run) ~= "boolean" then error("the dictionary layer needs the dry_run flag", 2) end
 	Logger.start(LOG, "Dictionary layer initialising…")
-	_constants = ports.decode_toml(read_file(ports.data_dir .. "/constants.toml"))
+	_constants = ports.decode_toml(assert(FileSystem.read(ports.data_dir .. "/constants.toml"),
+		"dictionary constants.toml missing"))
 	assert(type(_constants) == "table", "dictionary constants.toml is malformed")
-	_available = ports.dictionary.available_languages(ports.data_dir)
-	_excluded = ports.dictionary.excluded_app_matcher(ports.data_dir, "linux")
+	_available = ports.dictionary.available_languages(ports.data_dir, FileSystem.read)
+	_excluded = ports.dictionary.excluded_app_matcher(ports.data_dir, "linux", FileSystem.read)
 	_ports = ports
 	Logger.success(LOG, "Dictionary layer initialised (shipped languages: %s; overlay %s).",
 		table.concat(_available, ","), ports.overlay and "available" or "unavailable — no completion shown")
@@ -140,7 +134,8 @@ local function load(languages, key)
 	Logger.start(LOG, "Loading the dictionaries (%s)…", key)
 	local started = Monotonic.now_ms()
 	local loaded, engine = pcall(_ports.dictionary.new,
-		{ data_dir = _ports.data_dir, languages = languages, constants = _constants })
+		{ data_dir = _ports.data_dir, languages = languages, constants = _constants,
+			read_file = FileSystem.read })
 	if not loaded then
 		_engine, _loaded_key = nil, nil
 		Logger.error(LOG, "The dictionaries (%s) were not loaded; the layer stays off: %s.", key, tostring(engine))
