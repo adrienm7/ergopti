@@ -73,21 +73,41 @@ local function shutdown()
 		end
 	end)
 
-	helpers.it("lets a stop inside a write end the operation there", function()
-		for _, path in ipairs({ Stage.DIR .. "ergol.keylayout", Stage.DIR .. "ergol/ergol.xkb", Stage.RECORD }) do
-			local R, deps, stage = machine({})
-			local write = deps.write
-			deps.write = function(target, content)
-				if target == path then R.shutdown() end
-				return write(target, content)
+	helpers.it("ends an operation at the change the stop happened in, whichever it was", function()
+		--- Runs an operation that is stopped inside its nth change of the disk.
+		--- @return boolean reached False when it makes fewer changes.
+		local function stopped_at(nth, name, session)
+			local R, deps, stage = machine({ session = session, on_stop = function() return false end })
+			local changes, traced = 0, nil
+			for _, change in ipairs({ "write", "delete" }) do
+				local perform = deps[change]
+				deps[change] = function(...)
+					changes = changes + 1
+					if changes == nth then R.shutdown(); traced = #stage.trace + 1 end
+					return perform(...)
+				end
 			end
-			local outcome = Stage.ask(function(done) return R.install("ergol", done, deps) end)
-			helpers.assert_eq(outcome.answers, {}, path)
-			local last = nil
-			for _, step in ipairs(stage.trace) do if step:match("^write ") or step:match("^run ") then last = step end end
-			helpers.assert_eq(last, "write " .. path, "nothing follows the write that saw the stop")
+			local outcome = Stage.ask(function(done) return OPERATIONS[name](R, done, deps) end)
+			if traced == nil then return false end
+			local step = name .. " " .. session .. ", change " .. nth
+			helpers.assert_eq({ outcome.answers, #stage.trace }, { {}, traced }, step)
+			-- A half removed layout is a fact worth its log line; nothing else is.
+			if name ~= "uninstall" then
+				helpers.assert_eq(#stage.logged.error, 0, step)
+				helpers.assert_true(R.snapshot(deps).busy ~= nil, step .. ": its child may still run")
+			end
+			return true
 		end
+		local stops = 0
+		for _, name in ipairs({ "install", "install_local", "uninstall", "select", "apply_rows" }) do
+			for _, session in ipairs({ "wayland", "x11" }) do
+				local nth = 1
+				while stopped_at(nth, name, session) do nth, stops = nth + 1, stops + 1 end
+			end
+		end
+		helpers.assert_true(stops > 20, "every kind of change was stopped in")
 	end)
+
 end
 
 local function shutdown_owners()
@@ -169,15 +189,23 @@ local function slot()
 	end)
 
 	helpers.it("reports why nothing was installed for all users", function()
+		local function absent(name) return function(deps) deps[name] = nil end end
 		for name, case in pairs({
-			unlisted = { "ergol", {}, function() end, "warn" }, no_pkexec = { "ergopti", {}, function(deps) deps.has_program = function() return false end end, "error" },
-			failed = { "ergopti", { answers = { { exit_code = 1 } } }, function() end, "error" },
+			unlisted = { "ergol", function() end, "warn", { false, "unsupported_platform", "'ergol' cannot be installed for all users here" } },
+			no_script = { "ergopti", absent("system_installer"), nil,
+				{ false, "helpers_missing", "the system XKB installer is not shipped with this driver" } },
+			no_pkexec = { "ergopti", function(deps) deps.has_program = function() return false end end, "error",
+				{ false, "pkexec_missing", "pkexec is not installed" } },
 		}) do
-			local R, deps, stage = machine(case[2])
-			case[3](deps)
+			local R, deps, stage = machine({})
+			case[2](deps)
 			local outcome = Stage.ask(function(done) return R.install_system(case[1], done, deps) end)
-			helpers.assert_eq({ #outcome.answers, outcome.answers[1][1], #stage.logged[case[4]] }, { 1, false, 1 }, name)
+			helpers.assert_eq({ outcome.dispatched, outcome.answers, #stage.runs }, { false, { case[4] }, 0 }, name)
+			if case[3] then helpers.assert_eq(#stage.logged[case[3]], 1, name) end
 		end
+		local R, deps, stage = machine({ answers = { { exit_code = 1 } } })
+		local outcome = Stage.ask(function(done) return R.install_system("ergopti", done, deps) end)
+		helpers.assert_eq({ outcome.dispatched, outcome.answers[1][2], #stage.logged.error }, { true, "system_install_failed", 1 })
 	end)
 
 	helpers.it("names the operation under way", function()
@@ -251,10 +279,12 @@ local function next_start()
 		end
 		local R, deps = machine({ desktop = "hyprland" })
 		local started = 0
-		Logged.with({ ["layouts.engine.hyprland_reload_watch"] = { start = function() started = started + 1; return true end } }, function()
+		deps.desktop_is = nil
+		Logged.with({ ["layouts.engine.hyprland_reload_watch"] = { start = function() started = started + 1; return true end },
+			["core.ui.engine.display_server"] = { desktop_is = function(name) return name == "hyprland" end } }, function()
 			helpers.assert_eq(R.watch_session_reloads(deps), true)
 		end)
-		helpers.assert_eq(started, 1, "the shipped watch by default")
+		helpers.assert_eq(started, 1, "the shipped watch and the session's own desktop by default")
 	end)
 
 	helpers.it("reads the session's type and desktop as the environment declares them", function()
