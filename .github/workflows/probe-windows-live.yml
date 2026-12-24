@@ -31,10 +31,14 @@ jobs:
         with:
           python-version: '3.13'
 
+      - name: Install the dependencies
+        run: npm ci
+
       - name: Install the authenticated AutoHotkey runtime
         shell: pwsh
         run: |
-          $contract = Get-Content -Raw apps/ergoptia/src/_shared/updater/data/windows_release_toolchain.json | ConvertFrom-Json
+          $shared = node -p "require('./tools/lib/repo-paths.cjs').abs('ergoptia.shared')"
+          $contract = Get-Content -Raw (Join-Path $shared 'updater/data/windows_release_toolchain.json') | ConvertFrom-Json
           $archive = Join-Path $env:RUNNER_TEMP 'ahk-live-runtime.zip'
           Invoke-WebRequest -Uri $contract.runtime.url -OutFile $archive
           $actual = (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant()
@@ -50,11 +54,9 @@ jobs:
           ./tools/build/build_windows_screen_vision.ps1
           ./tools/build/build_windows_script_assemblies.ps1
 
-      - name: Install and generate the driver's inputs
+      - name: Generate the driver's inputs
         shell: pwsh
         run: |
-          npm ci
-          if ($LASTEXITCODE -ne 0) { throw 'npm ci failed.' }
           npm run build:manifest
           if ($LASTEXITCODE -ne 0) { throw 'The manifest was not generated.' }
           Set-MpPreference -DisableRealtimeMonitoring $true -ErrorAction SilentlyContinue
@@ -74,5 +76,5 @@ jobs:
           retention-days: 3
           path: |
             ~/AppData/Local/Temp/ergopti-live-checks-report.json
-            ~/AppData/Local/Temp/ergopti-live-*/*/Ergoptia/logs/**
-            ~/AppData/Local/Temp/ergopti-live-*/*/live/**
+            ~/AppData/Local/Temp/ergopti-live-*/**/logs/**
+            ~/AppData/Local/Temp/ergopti-live-*/**/live/**
