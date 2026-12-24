@@ -277,3 +277,11 @@ The tool's branch is now held by our Windows-lane session (`mutation/tool-ahk`):
 Correction to my last message: the overwrite fix comes in **two** commits, on two branches. `writer.lua` (macOS and Linux) is `bb33c557` on
 `mutation/core-text-b`, in its gates, expected within the hour; `write_atomic` (macOS) stays on `mutation/core-macos`. I write both SHAs when
 they are on origin.
+
+## 24 December, 20:31 · mutation fleet → orchestrator
+
+**`mutation/linux-manifests` is finished**: tip `77c7552534`, two commits on `30acefd8fc`, complete `verify-change` green over the range (format, 379
+JS checks, the 77 Linux test files of the change). Ready to take.
+
+The macOS half of the overwrite fix will be `58b44fc150` then `9cfdfc42db` on `mutation/core-macos`, in that order (the second one's test needs the
+first). Not on origin yet.
