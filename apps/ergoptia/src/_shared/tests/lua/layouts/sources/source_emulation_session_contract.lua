@@ -1,4 +1,4 @@
---- _shared/tests/lua/layouts/source_emulation_session_contract.lua
+--- _shared/tests/lua/layouts/sources/source_emulation_session_contract.lua
 
 --- ==============================================================================
 --- MODULE: Layout Source Emulation Session Contract
@@ -14,7 +14,7 @@ local M = {}
 
 --- A session over a table with the given records and a native base layer.
 local function session_of(Engine, fields)
-	local source = { format = "ergopti-layout-emulation", version = 1,
+	local source = { format = Engine.FORMAT, version = Engine.VERSION,
 		layers = { { id = "base", native = true, selectors = { { required = {}, optional = { "shift", "caps_lock" } } }, keys = {} } } }
 	for field, value in pairs(fields) do
 		if field == "layers" then

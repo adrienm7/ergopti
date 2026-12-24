@@ -1,4 +1,4 @@
---- _shared/tests/lua/layouts/source_store_operations_contract.lua
+--- _shared/tests/lua/layouts/sources/source_store_operations_contract.lua
 
 --- ==============================================================================
 --- MODULE: Layout Source Store Operations Contract
@@ -11,7 +11,7 @@
 
 local M = {}
 
-local Fixture = require("tests.lua.layouts.source_store_fixture")
+local Fixture = require("tests.lua.layouts.sources.source_store_fixture")
 
 local FOLDER = "/config/sources/"
 

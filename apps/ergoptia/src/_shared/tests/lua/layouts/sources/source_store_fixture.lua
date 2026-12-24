@@ -1,4 +1,4 @@
---- _shared/tests/lua/layouts/source_store_fixture.lua
+--- _shared/tests/lua/layouts/sources/source_store_fixture.lua
 
 --- ==============================================================================
 --- MODULE: Layout Source Store Fixture
