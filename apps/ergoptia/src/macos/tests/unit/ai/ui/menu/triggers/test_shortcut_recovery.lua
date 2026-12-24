@@ -192,6 +192,19 @@ helpers.describe("shortcut rollback", function()
 		end)
 	end)
 
+	helpers.it("retries the old chord before the candidate and repeats no settled step", function()
+		with_orchestrator({}, function(fixture)
+			fixture.seed("user_p", {"ctrl"}, "a")
+			fixture.plan("menu", false)
+			fixture.plan("enable", true, false)
+			fixture.plan("unbind", false)
+			helpers.assert_eq(apply(fixture, "b"), false)
+			fixture.forget()
+			helpers.assert_eq(apply(fixture, "a"), true)
+			helpers.assert_eq(fixture.calls(), {"enable h1", "disable h2", "unbind h2"})
+		end)
+	end)
+
 	helpers.it("names the missing publisher and stays closed", function()
 		for _, case in ipairs({
 			{"save_prefs", " preference commit", "preference"},
@@ -239,7 +252,9 @@ helpers.describe("shortcut release refusal", function()
 
 			helpers.assert_eq(apply(fixture, "b"), false)
 			helpers.assert_eq(fixture.calls(), {"disable h1", "unbind h1"})
-			helpers.assert_eq(only(fixture.logs(), "warn"), {}, "a completion is not a rollback")
+			helpers.assert_eq(only(fixture.logs(), "error", "warn"), {
+				"error: " .. LABEL .. " prior-owner release delete refused: false.",
+			}, "an unfinished completion is neither a rollback nor a new request")
 
 			helpers.assert_eq(apply(fixture, "b"), true)
 			helpers.assert_eq(fixture.calls(), {"disable h1", "unbind h1", "publish user_p h2"})

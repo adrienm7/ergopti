@@ -57,7 +57,9 @@ helpers.describe("profile shortcut transitions", function()
 			})
 			helpers.assert_eq(fixture.state.llm_profile_shortcuts, {user_p = {mods = {"ctrl"}, key = "b"}})
 			helpers.assert_eq(fixture.press(old), false)
-			helpers.assert_eq(fixture.owner.activate_hotkey(old), false, "the released handle is forgotten")
+			fixture.logs()
+			helpers.assert_eq(fixture.owner.activate_hotkey(old), false)
+			helpers.assert_eq(fixture.logs(), {"error: Cannot activate an unowned LLM hotkey handle."})
 		end)
 	end)
 
@@ -73,6 +75,18 @@ helpers.describe("profile shortcut transitions", function()
 			helpers.assert_eq(fixture.state.llm_profile_shortcuts, {})
 			helpers.assert_eq(fixture.owner.apply_llm_profile_shortcut("user_p", nil, nil), true)
 			helpers.assert_eq(fixture.calls(), {}, "removing an absent shortcut writes nothing")
+		end)
+	end)
+
+	helpers.it("releases a bound chord whose preference is already gone", function()
+		with_orchestrator({}, function(fixture)
+			fixture.seed("user_p", {"ctrl"}, "a")
+			fixture.state.llm_profile_shortcuts = {}
+			helpers.assert_eq(fixture.owner.apply_llm_profile_shortcut("user_p", nil, nil, {persist = false}), true)
+			helpers.assert_eq(fixture.calls(), {"disable h1", "disable h1", "unbind h1", "publish user_p none"})
+			fixture.state.llm_profile_shortcuts = 7
+			helpers.assert_eq(fixture.owner.apply_llm_profile_shortcut("user_p", nil, nil), true)
+			helpers.assert_eq(fixture.calls(), {}, "an unreadable collection holds no shortcut to remove")
 		end)
 	end)
 
@@ -127,6 +141,7 @@ helpers.describe("profile shortcut transitions", function()
 			{mods = {"alt", "ctrl", "shift"}, key = "a"},
 			{mods = {"alt", "shift"}, key = "a"},
 			{mods = "ctrl", key = "a"},
+			{mods = 7, key = "a"},
 			7,
 		}) do
 			with_orchestrator({}, function(fixture)
@@ -200,6 +215,23 @@ helpers.describe("refused profile shortcut requests", function()
 				helpers.assert_eq(fixture.logs(), {case[4]})
 			end)
 		end
+	end)
+
+	helpers.it("commits nothing when even a silent chord cannot be bound", function()
+		with_orchestrator({}, function(fixture)
+			fixture.plan("bind", false)
+			helpers.assert_eq(fixture.owner.apply_llm_profile_shortcut("user_p", {"ctrl"}, "a", {silent = true}), false)
+			helpers.assert_eq(fixture.calls(), {"bind Ctrl+A"})
+			helpers.assert_nil(fixture.state.llm_profile_shortcuts)
+		end)
+	end)
+
+	helpers.it("answers false when the registrar cannot silence the bound chord", function()
+		with_orchestrator({}, function(fixture)
+			fixture.seed("user_p", {"ctrl"}, "a")
+			package.loaded["platform.input.hotkey_registrar"].setEnabled = nil
+			helpers.assert_eq(fixture.owner.apply_llm_profile_shortcut("user_p", {"ctrl"}, "a", {silent = true}), false)
+		end)
 	end)
 
 	helpers.it("refuses to replace a handle it does not own", function()

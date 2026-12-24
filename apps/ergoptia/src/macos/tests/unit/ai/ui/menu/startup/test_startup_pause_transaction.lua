@@ -119,7 +119,12 @@ helpers.describe("startup pause: a boot asked for while paused", function()
 	end)
 
 	helpers.it("replays a boot a pause interrupted at each of its steps", function()
-		for _, port in ipairs({ "silence", "apply", "hotkeys", "activate" }) do
+		for port, reached in pairs({
+			silence = { apply = 0, hotkeys = 0, activate = 0 },
+			apply = { apply = 1, hotkeys = 0, activate = 0 },
+			hotkeys = { apply = 1, hotkeys = 1, activate = 1 },
+			activate = { apply = 1, hotkeys = 1, activate = 1 },
+		}) do
 			with_startup(function(f)
 				f.engine.BUILTIN_PROFILES = { { id = "basic" } }
 				f.state.llm_profile_shortcuts = { basic = { mods = { "cmd" }, key = "b" } }
@@ -137,13 +142,14 @@ helpers.describe("startup pause: a boot asked for while paused", function()
 				f.forget()
 				helpers.assert_eq(f.check(), false, port)
 				local calls = f.take_calls()
-				local last = ({
-					silence = "silence false", apply = "silence false", activate = "silence false", hotkeys = "silence false",
-				})[port]
-				helpers.assert_eq(calls[#calls], last, port .. ": the menu redraws again, and nothing else starts")
-				local activated = 0
-				for _, call in ipairs(calls) do if call:match("^activate") then activated = activated + 1 end end
-				helpers.assert_eq(activated, (port == "activate" or port == "hotkeys") and 1 or 0, port)
+				helpers.assert_eq(calls[#calls], "silence false",
+					port .. ": the menu redraws again, and nothing else starts")
+				local counted = { apply = 0, hotkeys = 0, activate = 0 }
+				for _, call in ipairs(calls) do
+					local name = call:match("^%a+")
+					if counted[name] then counted[name] = counted[name] + 1 end
+				end
+				helpers.assert_eq(counted, reached, port .. ": the boot stops at the step the pause interrupted")
 				helpers.assert_eq(f.live(), {}, port)
 				helpers.assert_eq(f.take_lines("error"), {}, port)
 				helpers.assert_eq(f.resume(), true, port)
@@ -428,6 +434,28 @@ helpers.describe("startup settlement: a requirement task that retires later", fu
 			helpers.assert_eq(f.take_calls(), { "timer.cancel 0", "pause_requirements", "lock.release" })
 			helpers.assert_eq(f.take_lines(),
 				{ "error Startup timer 'settlement' callback failed: lease lost." })
+		end)
+	end)
+
+	helpers.it("postpones the switch-off of a pause that lands in the lock release", function()
+		with_startup(function(f)
+			f.boot()
+			f.fire(1)
+			f.forget()
+			f.answers["lock.release"] = function()
+				f.owner.pause()
+				return true
+			end
+			helpers.assert_eq(f.arguments.mlx_check[3]("exit 3"), false)
+			for _, call in ipairs(f.take_calls()) do
+				helpers.assert_true(call ~= "save" and call ~= "lock.preference false", "nothing is published under a pause")
+			end
+			f.answers["lock.release"] = nil
+			helpers.assert_eq(f.owner.resume(), true)
+			local saved = 0
+			for _, call in ipairs(f.take_calls()) do if call == "save" then saved = saved + 1 end end
+			helpers.assert_eq(saved, 1)
+			helpers.assert_eq(f.idle(), true)
 		end)
 	end)
 
@@ -810,6 +838,8 @@ helpers.describe("startup timers: exact custody", function()
 				f.forget()
 				helpers.assert_eq(f.check(), false)
 				helpers.assert_eq(during, false, "an acquisition in flight cannot be settled")
+				helpers.assert_eq(f.take_calls(), { "timer.after 0.5", "pause_requirements", "timer.cancel 0.5" },
+					"no shortcut is restored under the pause")
 				helpers.assert_eq(f.live(), stop and {} or { 0.5 })
 				f.answers["timer.cancel"] = nil
 				helpers.assert_eq(f.owner.pause(), true)
