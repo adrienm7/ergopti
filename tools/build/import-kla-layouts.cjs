@@ -57,7 +57,9 @@ const SOURCE = {
 	url: `https://${identifiers.hosts.github}/patorjk/keyboard-layout-analyzer/tree/c4f2f9bb43ca8de98c8cb0cd28a78043602c7dcb/layouts`,
 	commit: 'c4f2f9bb43',
 	licence:
-		'MIT (repository, « Copyright (C) 2015-present Patrick Gillespie and other contributors »); arrangements re-encoded'
+		'MIT (repository, « Copyright (C) 2015-present Patrick Gillespie and other contributors »); arrangements re-encoded',
+	licence_id: 'MIT',
+	reencoded: true
 };
 const CREDIT_BASIS = 'collection';
 // The origin the codegen gives an imported layout (registry and reference
@@ -496,4 +498,4 @@ function main(klaDir) {
 
 if (require.main === module) main(process.argv[2]);
 
-module.exports = { classify, importInto, signature, loadReaders };
+module.exports = { SOURCE, classify, importInto, signature, loadReaders };

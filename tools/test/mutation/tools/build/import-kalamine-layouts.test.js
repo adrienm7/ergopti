@@ -120,12 +120,11 @@ test('every duplicate is a committed entry left out', () => {
 	}
 });
 
-test('every source is the committed one, less the licence fields the library adds', () => {
+test('every source is the committed one, licence fields included', () => {
 	const { SOURCES } = load().exports;
 	assert.equal(Object.keys(SOURCES).length, 8);
 	for (const [id, source] of Object.entries(SOURCES)) {
-		const { licence_id: _id, reencoded: _reencoded, ...rest } = COMMITTED.sources[id];
-		assert.deepEqual(source, rest, id);
+		assert.deepEqual(source, COMMITTED.sources[id], id);
 	}
 });
 
