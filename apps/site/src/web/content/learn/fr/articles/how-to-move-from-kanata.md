@@ -4,7 +4,7 @@ slug: how-to-move-from-kanata
 locale: fr
 translates: '25e356fe6426'
 title: Faut-il passer de Kanata à Ergoptia ?
-summary: Souvent, non. Kanata change toute touche, avec autant de couches que voulu. Ergoptia règle les touches autour des lettres, toute touche d’un clavier choisi sur macOS et Linux, et une couche de navigation. Elle convient quand Kanata sert pour Verr. Maj, Espace ou les pouces.
+summary: Souvent, non. Kanata change n’importe quelle touche, avec autant de couches que l’on veut. Ergoptia règle les touches autour des lettres et une couche de navigation. Sur macOS et Linux, elle règle aussi toutes les touches d’un clavier choisi. Elle suffit quand Kanata sert pour Verr. Maj, Espace ou les pouces.
 description: 'Kanata ou Ergoptia : ce qu’Ergoptia peut reprendre d’un fichier .kbd, ce qu’elle ne peut pas reprendre, et à qui Kanata convient mieux.'
 keywords:
   - alternative à kanata
@@ -33,8 +33,8 @@ Rien n’est modifié automatiquement. Le rapport est décrit dans
 
 ## Que perdrait-on ?
 
-- Des [modificateurs sur les lettres](article:what-are-home-row-mods) utilisables à
-  pleine vitesse. Sur macOS et Linux, une lettre peut devenir un modificateur sur un
+- Les [modificateurs sur les lettres](article:what-are-home-row-mods), tels qu’on peut
+  s’en servir à pleine vitesse. Sur macOS et Linux, une lettre peut devenir un modificateur sur un
   clavier choisi, mais sans règle pour chaque main. Sur Windows, aucune lettre ne peut
   changer.
 - Les [couches](article:what-are-keyboard-layers) autres que la navigation.
