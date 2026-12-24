@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Logged Module Loader
 --- DESCRIPTION:
---- Loads a fresh copy of a module whose warnings and errors are kept, so a test
+--- Loads a fresh copy of a module whose notices and failures are kept, so a test
 --- can say that a failure was reported, at which level, and that a success was
 --- not. The module cache is left as it was found.
 --- ==============================================================================
@@ -29,9 +29,9 @@ end
 --- @param name string Dotted module name.
 --- @param doubles table|nil Other modules replaced while it loads.
 --- @return table module
---- @return table logged { warn, error } -> the lines of that level, formatted.
+--- @return table logged { info, warn, error } -> the lines of that level, formatted.
 function M.load(name, doubles)
-	local logged, logger = { warn = {}, error = {} }, helpers.make_logger_stub()
+	local logged, logger = { info = {}, warn = {}, error = {} }, helpers.make_logger_stub()
 	for level, lines in pairs(logged) do
 		logger[level] = function(_, format, ...) lines[#lines + 1] = string.format(format, ...) end
 	end
