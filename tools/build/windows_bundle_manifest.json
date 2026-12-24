@@ -209,6 +209,20 @@
 			"why": "Version-control placeholders and ignore files."
 		}
 	],
+	"compact": {
+		"why": "Comments were 0.8 MB of the compressed executable and no driver code nor page reads one. A copyright or licence comment stays, and every line keeps its number. Third-party folders ship as published; so do the TOML files a user may meet as their own configuration (hotstrings, layouts, layers, tap-holds, extension packs).",
+		"globs": [
+			"**/*.js",
+			"**/*.css",
+			"**/_shared/core/**/*.toml",
+			"**/_shared/dictionary/**/*.toml",
+			"**/_shared/menu/**/*.toml",
+			"**/_shared/metrics/**/*.toml",
+			"**/_shared/settings/**/*.toml",
+			"**/_shared/shortcuts/**/*.toml"
+		],
+		"except": ["**/vendor/**", "**/*.min.js"]
+	},
 	"not_shipped": [
 		{
 			"path": "apps/ergoptia/src/windows/_generated",
