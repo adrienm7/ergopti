@@ -26,6 +26,7 @@ const { WINDOWS } = require('./browser/app-windows-fixtures.cjs');
 const { AUDITED_ROUTES } = require('./browser/site-accessibility.playwright.cjs');
 const { RULES } = require('./lib/visual-geometry/index.cjs');
 const { PROOFS, ruleOf } = require('./lib/visual-geometry/proofs.cjs');
+const { settleRequests } = require('./lib/site-visit.cjs');
 const { LANGUAGES, TEXT_CHECKS } = require('./lib/visual-geometry/views.cjs');
 const {
 	REPEATED,
@@ -162,6 +163,34 @@ function checkWrittenExceptions() {
 		}
 }
 
+/** A walk waits for its page while requests move, and fails when none does. */
+async function checkSettling() {
+	const page = {};
+	const ask = (name, { on = page, gone = false } = {}) => ({
+		url: () => name,
+		isNavigationRequest: () => false,
+		frame: () => ({ page: () => on, isDetached: () => gone, url: () => '' })
+	});
+	const limits = { quietMs: 60, stallMs: 400 };
+	const slow = new Set([ask('0')]);
+	// Each request ends well before a stall; together they last longer than one.
+	let count = 0;
+	const feed = setInterval(() => {
+		slow.clear();
+		if (++count < 7) slow.add(ask(String(count)));
+		else clearInterval(feed);
+	}, 120);
+	const begun = Date.now();
+	await settleRequests(page, slow, limits);
+	assert.ok(Date.now() - begun > limits.stallMs, 'A slow page that moves is waited for');
+	const others = [ask('another page', { on: {} }), ask('a removed frame', { gone: true })];
+	await settleRequests(page, new Set(others), limits);
+	await assert.rejects(
+		() => settleRequests(page, new Set([ask('stuck.js')]), limits),
+		/No request moved .*stuck\.js/
+	);
+}
+
 for (const check of [
 	checkProofs,
 	checkGathering,
@@ -172,4 +201,11 @@ for (const check of [
 	checkWrittenExceptions
 ])
 	check();
-console.log(`Visual geometry: ${ALL_RULES.length} rules, their proofs and the list hold.`);
+checkSettling()
+	.then(() =>
+		console.log(`Visual geometry: ${ALL_RULES.length} rules, their proofs and the list hold.`)
+	)
+	.catch((error) => {
+		console.error(error);
+		process.exitCode = 1;
+	});
