@@ -14,3 +14,8 @@
 #Include transactions/transactions_commit.ahk
 #Include transactions/transactions_api.ahk
 #Include transactions/transactions_retained.ahk
+#Include transactions/lifecycle_fixture.ahk
+#Include transactions/lifecycle_build_coordinator.ahk
+#Include transactions/lifecycle_aux_ownership.ahk
+#Include transactions/lifecycle_backend_lifecycle.ahk
+#Include transactions/lifecycle_enable_admission.ahk
