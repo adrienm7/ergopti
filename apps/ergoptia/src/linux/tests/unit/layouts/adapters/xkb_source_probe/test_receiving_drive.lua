@@ -126,10 +126,28 @@ local function unusable_cases()
 		end
 	end)
 
+	helpers.it("ends when any node is undecided, even after a match elsewhere", function()
+		helpers.assert_eq(verdict(function(x)
+			x.on["writer.acquire_path"] = function(default, path)
+				if path == Receiving.OTHER_PATH then return nil, "unresolved" end
+				return default(path)
+			end
+		end), false)
+	end)
+
+	helpers.it("shows the writer no keyboard without a node", function()
+		Receiving.captured(function(ports, x)
+			x.nodes[OTHER] = nil
+			helpers.assert_eq(Receiving.settle(ports), true)
+			helpers.assert_eq(x.count["writer.acquire_path"], 1)
+		end)
+	end)
+
 	helpers.it("gives back a node acquired under another disposition", function()
 		helpers.assert_eq(verdict(function(x)
-			x.on["writer.acquire_path"] = function(default)
-				return default(Receiving.PATH), "ambiguous"
+			x.on["writer.acquire_path"] = function(default, path)
+				local node, disposition = default(path)
+				return node, node and "ambiguous" or disposition
 			end
 		end), false)
 	end)

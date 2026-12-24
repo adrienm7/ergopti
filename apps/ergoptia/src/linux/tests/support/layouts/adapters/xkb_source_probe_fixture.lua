@@ -242,7 +242,8 @@ local function xkbcommon(x)
 	local lib = {}
 	local function define(name, default) lib[name] = M.port(x, name, default) end
 	define("xkb_context_new", function(flags)
-		return M.own(x, "context", { flags = flags, paths = { "system" } })
+		if flags ~= 0 then return nil end
+		return M.own(x, "context", { paths = { "system" } })
 	end)
 	define("xkb_context_unref", function(context) M.release(x, "context", context) end)
 	define("xkb_context_set_log_level", function(context, level) context.log_level = level end)
@@ -278,8 +279,9 @@ local function xkbcommon_x11(x)
 		end),
 		xkb_x11_get_core_keyboard_device_id = M.port(x, "xkb_x11_get_core_keyboard_device_id",
 			function() return CORE_DEVICE end),
-		xkb_x11_keymap_new_from_device = M.port(x, "xkb_x11_keymap_new_from_device", function(context, _, device)
+		xkb_x11_keymap_new_from_device = M.port(x, "xkb_x11_keymap_new_from_device", function(context, _, device, flags)
 			M.owned(x, "context", context)
+			if flags ~= 0 then return nil end
 			read_wire(x)
 			return M.own(x, "keymap", { text = (x.device_maps or {})[device] or x.keymap })
 		end),
