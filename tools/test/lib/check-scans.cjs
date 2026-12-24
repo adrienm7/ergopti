@@ -85,6 +85,17 @@ function isValid(entry, sources) {
 	);
 }
 
+/**
+ * Whether the record still says what a check reads. A stale check is picked by its
+ * source, for more files than it scans.
+ * @param {object} check Inventory check.
+ * @param {(check: object) => {source: string, depth: number}[]} sourcesOf Sources of a check.
+ * @param {ReturnType<typeof readRecord>} [record]
+ * @returns {boolean}
+ */
+const isRecorded = (check, sourcesOf, record = readRecord()) =>
+	isValid(record.checks[check.id], sourcesOf(check));
+
 let recorded = null;
 /**
  * A selection over one record. The planner asks about one file at a time, thousands
@@ -159,6 +170,7 @@ module.exports = {
 	checksScanning,
 	covering,
 	createSelection,
+	isRecorded,
 	readRecord,
 	sourceHash
 };

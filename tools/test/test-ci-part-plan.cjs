@@ -28,6 +28,8 @@ const Ledger = require('../ci/job-ledger.cjs');
 const UnitScope = require('../ci/unit-scope.cjs');
 const UnitVerdict = require('../ci/unit-verdict.cjs');
 const Verify = require('./verify-change.cjs');
+const Scans = require('./lib/check-scans.cjs');
+const { checkSources } = require('./lib/check-sources.cjs');
 
 const ROOT = require('../lib/repo-paths.cjs').REPO_ROOT;
 const DEV = 'refs/heads/dev';
@@ -131,9 +133,21 @@ held(() => {
 	const run = after(HOTSTRINGS);
 	assert.deepEqual(run.lanes, {});
 	assert.equal(run.common.lots['hotstrings-format'], CommonScope.FULL);
-	const names = INVENTORY.checks.filter((check) => check.args.some((arg) => arg.endsWith('.cjs')));
-	const selected = Object.values(run.common.lots).flat();
-	assert.ok(selected.length > 0 && selected.length < names.length / 10, 'a few checks, not all');
+	// A check edited since its scans were recorded is picked for more files until the
+	// next record, so counting it would turn this red by the number of edited checks.
+	const record = Scans.readRecord();
+	const names = INVENTORY.checks.filter(
+		(check) =>
+			check.args.some((arg) => arg.endsWith('.cjs')) &&
+			Scans.isRecorded(check, checkSources, record)
+	);
+	const picked = new Set(Object.values(run.common.lots).flat());
+	const selected = names.filter(({ id }) => picked.has(id));
+	assert.ok(names.length > INVENTORY.checks.length / 2, 'most checks have a record');
+	assert.ok(
+		selected.length > 0 && selected.length < names.length / 10,
+		`a few checks, not all: ${selected.length} of ${names.length}`
+	);
 });
 // A site page and the site's content: the site chain alone.
 for (const file of [
