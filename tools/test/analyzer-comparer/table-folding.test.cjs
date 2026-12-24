@@ -134,6 +134,7 @@ async function foldWithPins(page, all, { best, others, pair }) {
 	await page.press(nextFold);
 	const members = page.all('.la-row-member').map(nameOf);
 	assert.ok(members.includes(last) && !members.includes(next));
+	assert.ok(!members.includes(best), 'the pinned row on top is no family member');
 	await page.press(rowOf(page, next).querySelector('.la-fold'));
 	// Pinned down to one member, a family has nothing to fold.
 	await page.press(page.$('la-table-fold'));

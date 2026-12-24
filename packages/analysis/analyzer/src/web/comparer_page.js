@@ -3281,7 +3281,12 @@
 				mark(tr, result) {
 					if (pinned.has(result.layout.id)) tr.classList.add('la-row-pinned');
 					const family = familyOf(result);
-					if (state.table.fold && expandedFamilies.has(family) && best.get(family) !== result)
+					if (
+						state.table.fold &&
+						!pinned.has(result.layout.id) &&
+						expandedFamilies.has(family) &&
+						best.get(family) !== result
+					)
 						tr.classList.add('la-row-member');
 				},
 				controls(result) {
