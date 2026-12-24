@@ -2,10 +2,10 @@
 type: article
 slug: what-is-a-hotstring
 locale: fr
-translates: 'c72c8775d03c'
-title: Qu’est-ce qu’un hotstring ?
+translates: '85380fb64322'
+title: Remplacement de texte au clavier, qu’est-ce qu’un hotstring ?
 summary: Un hotstring est une abréviation qu’un programme remplace par un texte plus long. Taper « rdv » fait apparaître « rendez-vous ». C’est autant de frappes et de fautes en moins, mais le programme voit passer tout ce qui est tapé.
-description: 'Hotstrings et abréviations expliqués : caractère déclencheur, majuscules, autocorrection, extraits, outils de Windows et de macOS, vie privée.'
+description: 'Remplacement de texte et abréviations : caractère déclencheur, majuscules, autocorrection, extraits, outils de Windows et de macOS, vie privée.'
 keywords:
   - qu’est-ce qu’un hotstring
   - hotstring définition
@@ -124,7 +124,7 @@ La documentation d’Espanso cite par exemple les types `date`, `shell`, `script
 remplir »{en: fill-in-the-blank fields}. Grâce à ces variables, un texte figé
 devient un modèle.
 
-## Windows et macOS ont-ils des hotstrings ?
+## Windows et macOS ont-ils un remplacement de texte ?
 
 **macOS** en a une version intégrée, les remplacements de texte. D’après le guide
 d’Apple, ils se trouvent dans Réglages Système, sous Clavier, puis Remplacements
@@ -148,7 +148,7 @@ Le remplacement intégré a pour lui d’être simple et sûr. En revanche, il n
 que des textes figés et ne fonctionne que dans les applications qui l’acceptent.
 Il laisse aussi peu de choix sur le déclenchement et les majuscules.
 
-## Quels outils proposent des hotstrings ?
+## Quel logiciel d’abréviations sur Windows, Mac ou Linux ?
 
 - [AutoHotkey](term:autohotkey) (Windows, gratuit et libre) est un langage de
   script où un hotstring tient en une ligne, comme `::rdv::rendez-vous`. Des
