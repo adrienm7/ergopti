@@ -424,9 +424,9 @@ input[type='date']::-webkit-datetime-edit-year-field {
 .sfb-toggle-btn {
 	background: transparent;
 	border-color: var(--subject-accent);
-	border-radius: 0.25rem;
+	border-radius: 0.625rem;
 	color: var(--subject-accent);
-	margin-top: 0.75rem;
+	margin-block: -0.75rem;
 	padding: 0 0.75rem;
 }
 
@@ -612,7 +612,7 @@ input[type='date']::-webkit-datetime-edit-year-field {
 .tab-btn {
 	background: var(--panel-bg);
 	border: 0.0625rem solid var(--border);
-	border-radius: 0.375rem;
+	border-radius: 0.625rem;
 	color: var(--text-color);
 	cursor: pointer;
 	font-family: inherit;
