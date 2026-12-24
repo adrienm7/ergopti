@@ -112,7 +112,8 @@
 			"name": "Linux portable network packages retain native ABI and command ownership",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-portable-network-runtime.cjs"],
-			"repro": "npm run test:linux-portable-network-runtime"
+			"repro": "npm run test:linux-portable-network-runtime",
+			"requires": ["python3"]
 		},
 		{
 			"id": "js-0186",
@@ -265,7 +266,8 @@
 			"name": "Ollama server command preserves exact process ownership",
 			"cmd": "node",
 			"args": ["tools/test/test-ollama-server-command.cjs"],
-			"repro": "npm run test:ollama-server-command"
+			"repro": "npm run test:ollama-server-command",
+			"requires": ["lua"]
 		},
 		{
 			"id": "js-macos-python-system-compat",
@@ -361,7 +363,8 @@
 			"name": "managed fixture late accepted clients retain exact retirement ownership",
 			"cmd": "node",
 			"args": ["tools/test/test-managed-remote-retirement.cjs"],
-			"repro": "npm run test:managed-remote-retirement"
+			"repro": "npm run test:managed-remote-retirement",
+			"requires": ["pwsh"]
 		},
 		{
 			"id": "js-0380",
@@ -369,7 +372,8 @@
 			"name": "model browser actions retain their operation session across native reuse",
 			"cmd": "node",
 			"args": ["tools/test/test-model-browser-session.cjs"],
-			"repro": "npm run test:model-browser-session"
+			"repro": "npm run test:model-browser-session",
+			"requires": ["lua"]
 		},
 		{
 			"id": "js-0448",
@@ -441,7 +445,8 @@
 			"name": "model selector page greys unavailable backends, downloads missing models and keeps keyboard access",
 			"cmd": "node",
 			"args": ["tools/test/test-model-selector-page.cjs"],
-			"repro": "npm run test:model-selector-page"
+			"repro": "npm run test:model-selector-page",
+			"requires": ["lua"]
 		},
 		{
 			"id": "js-llm-backend-brands-single-source",
@@ -596,7 +601,8 @@
 			"name": "Windows takes an interrupted download up again where it stopped (Ollama and the app's update)",
 			"cmd": "node",
 			"args": ["tools/test/test-windows-download-resume.cjs"],
-			"repro": "npm run test:windows-download-resume"
+			"repro": "npm run test:windows-download-resume",
+			"requires": ["pwsh"]
 		}
 	]
 }

@@ -978,7 +978,8 @@
 			"name": "a key's shortcut key is carried by the .keylayout, XKB, KLC and DLL goldens",
 			"cmd": "node",
 			"args": ["tools/test/test-layout-shortcut-keys.cjs"],
-			"repro": "npm run test:layout-shortcut-keys"
+			"repro": "npm run test:layout-shortcut-keys",
+			"requires": ["lua"]
 		},
 		{
 			"id": "windows-lua-export-identity",
@@ -1275,7 +1276,8 @@
 			"name": "the Lua runners run production commands with poisoned fakes first on PATH and fail on a bare name",
 			"cmd": "node",
 			"args": ["tools/test/test-poisoned-path-runner.cjs"],
-			"repro": "npm run test:poisoned-path-runner"
+			"repro": "npm run test:poisoned-path-runner",
+			"requires": ["lua"]
 		},
 		{
 			"id": "user-facing-runtime-names",

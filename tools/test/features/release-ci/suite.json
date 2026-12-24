@@ -112,7 +112,8 @@
 			"name": "native Swift XCTest evidence preserves failures and original pipeline statuses",
 			"cmd": "node",
 			"args": ["tools/test/test-swift-xctest-evidence.cjs"],
-			"repro": "npm run test:swift-xctest-evidence"
+			"repro": "npm run test:swift-xctest-evidence",
+			"requires": ["python"]
 		},
 		{
 			"id": "js-0187",
@@ -136,7 +137,8 @@
 			"name": "Linux native window receipts retain mandatory npm, planner and CI owners",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-window-switch-registration.cjs"],
-			"repro": "npm run test:linux-window-switch-registration"
+			"repro": "npm run test:linux-window-switch-registration",
+			"requires": ["python"]
 		},
 		{
 			"id": "js-0190",
@@ -152,7 +154,8 @@
 			"name": "Linux native runtime prerequisite gate retains both ABIs and mandatory receipts",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-runtime-native-registration.cjs"],
-			"repro": "npm run test:linux-runtime-native-registration"
+			"repro": "npm run test:linux-runtime-native-registration",
+			"requires": ["python3"]
 		},
 		{
 			"id": "js-0192",
@@ -160,7 +163,8 @@
 			"name": "Desktop verdicts and parallel shared-core gates",
 			"cmd": "node",
 			"args": ["tools/test/test-desktop-ci-evidence.cjs"],
-			"repro": "npm run test:desktop-ci-evidence"
+			"repro": "npm run test:desktop-ci-evidence",
+			"requires": ["python3"]
 		},
 		{
 			"id": "js-0193",
@@ -208,7 +212,8 @@
 			"name": "CI pipeline wiring (one root, plan outputs, lane callers, secrets and permissions, no skippable job or gate step, release preflight before any side effect)",
 			"cmd": "node",
 			"args": ["tools/test/test-ci-pipeline-wiring.cjs"],
-			"repro": "npm run test:ci-pipeline-wiring"
+			"repro": "npm run test:ci-pipeline-wiring",
+			"requires": ["python3"]
 		},
 		{
 			"id": "js-0205",
@@ -216,7 +221,8 @@
 			"name": "CI release re-runs (plan never republishes a tagged commit and bumps from every subject; the preflight resumes a half-published release or stops; the release and its feed publish what was gated)",
 			"cmd": "node",
 			"args": ["tools/test/test-ci-release-reruns.cjs"],
-			"repro": "npm run test:ci-release-reruns"
+			"repro": "npm run test:ci-release-reruns",
+			"requires": ["python3"]
 		},
 		{
 			"id": "js-0208",
@@ -305,7 +311,8 @@
 			"name": "a keyboard-source refusal after an unanswered com.apple.tsm.uiserver message is named tsm_uiserver_unanswered",
 			"cmd": "node",
 			"args": ["tools/test/test-macos-tsm-refusal.cjs"],
-			"repro": "npm run test:macos-tsm-refusal"
+			"repro": "npm run test:macos-tsm-refusal",
+			"requires": ["python3"]
 		},
 		{
 			"id": "js-0519",
@@ -502,7 +509,8 @@
 			"name": "the Apple silicon cells of an unpublished run hold no stage, and one no Mac ran is named, never green",
 			"cmd": "node",
 			"args": ["tools/test/test-macos-apple-verdict.cjs"],
-			"repro": "npm run test:macos-apple-verdict"
+			"repro": "npm run test:macos-apple-verdict",
+			"requires": ["python3"]
 		}
 	]
 }

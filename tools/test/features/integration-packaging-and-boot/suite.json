@@ -8,7 +8,8 @@
 			"name": "Linux install.sh leaves a working first install (sandboxed real run, share 1 of 4)",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-install-sandbox.cjs", "--part=1/4"],
-			"repro": "node tools/test/test-linux-install-sandbox.cjs --part=1/4"
+			"repro": "node tools/test/test-linux-install-sandbox.cjs --part=1/4",
+			"requires": ["cc"]
 		},
 		{
 			"id": "js-0102",
@@ -16,7 +17,8 @@
 			"name": "Linux uninstall preserves personal data and rejects unrelated installations",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-uninstall-sandbox.cjs"],
-			"repro": "npm run test:linux-uninstall-sandbox"
+			"repro": "npm run test:linux-uninstall-sandbox",
+			"requires": ["python"]
 		},
 		{
 			"id": "js-0108",
@@ -40,7 +42,8 @@
 			"name": "macOS bundle payload ships every path the runtime reads and no excluded group",
 			"cmd": "node",
 			"args": ["tools/test/test-macos-bundle-payload.cjs"],
-			"repro": "npm run test:macos-bundle-payload"
+			"repro": "npm run test:macos-bundle-payload",
+			"requires": ["python3"]
 		},
 		{
 			"id": "js-0184",
@@ -48,7 +51,8 @@
 			"name": "Linux bundle copies tracked bytes without per-file shell processes",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-tracked-copy.cjs"],
-			"repro": "node tools/test/test-linux-tracked-copy.cjs"
+			"repro": "node tools/test/test-linux-tracked-copy.cjs",
+			"requires": ["luajit"]
 		},
 		{
 			"id": "js-0198",
@@ -80,7 +84,8 @@
 			"name": "Windows exe bundle ships every file the driver and its pages read, and no test, Lua, doc or dev-only group",
 			"cmd": "node",
 			"args": ["tools/test/test-windows-bundle-manifest.cjs"],
-			"repro": "npm run test:windows-bundle-manifest"
+			"repro": "npm run test:windows-bundle-manifest",
+			"requires": ["python"]
 		},
 		{
 			"id": "js-0263",
@@ -97,7 +102,8 @@
 			"cmd": "node",
 			"args": ["tools/test/test-linux-arch-package.cjs"],
 			"repro": "node tools/test/test-linux-arch-package.cjs",
-			"platforms": ["linux"]
+			"platforms": ["linux"],
+			"requires": ["cc", "go", "luajit", "python3"]
 		},
 		{
 			"id": "js-linux-deb-package-owner",
@@ -106,7 +112,8 @@
 			"cmd": "node",
 			"args": ["tools/test/test-linux-deb-package-owner.cjs"],
 			"repro": "node tools/test/test-linux-deb-package-owner.cjs",
-			"platforms": ["linux"]
+			"platforms": ["linux"],
+			"requires": ["cc", "dpkg-deb", "go", "luajit", "python3"]
 		},
 		{
 			"id": "js-linux-package-version",
@@ -115,7 +122,8 @@
 			"cmd": "node",
 			"args": ["tools/test/test-linux-package-version.cjs"],
 			"repro": "node tools/test/test-linux-package-version.cjs",
-			"platforms": ["linux"]
+			"platforms": ["linux"],
+			"requires": ["cc", "dpkg-deb", "go", "luajit", "python3"]
 		},
 		{
 			"id": "js-linux-flatpak-icon",
@@ -124,7 +132,8 @@
 			"cmd": "node",
 			"args": ["tools/test/test-linux-flatpak-icon.cjs"],
 			"repro": "node tools/test/test-linux-flatpak-icon.cjs",
-			"platforms": ["linux"]
+			"platforms": ["linux"],
+			"requires": ["cc", "go", "luajit", "python3"]
 		},
 		{
 			"id": "js-linux-package-options",
@@ -133,7 +142,8 @@
 			"cmd": "node",
 			"args": ["tools/test/test-linux-package-options.cjs"],
 			"repro": "node tools/test/test-linux-package-options.cjs",
-			"platforms": ["linux"]
+			"platforms": ["linux"],
+			"requires": ["cc", "go", "luajit", "python3"]
 		},
 		{
 			"id": "js-linux-rpm-publish",
@@ -142,7 +152,8 @@
 			"cmd": "node",
 			"args": ["tools/test/test-linux-rpm-publish.cjs"],
 			"repro": "node tools/test/test-linux-rpm-publish.cjs",
-			"platforms": ["linux"]
+			"platforms": ["linux"],
+			"requires": ["cc", "go", "luajit", "python3"]
 		},
 		{
 			"id": "js-linux-distro-native-prerequisites",
@@ -150,7 +161,8 @@
 			"name": "Distribution unit preparation installs native GLib and SQLite before executing unchanged groups",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-distro-native-prerequisites.cjs"],
-			"repro": "npm run test:linux-distro-native-prerequisites"
+			"repro": "npm run test:linux-distro-native-prerequisites",
+			"requires": ["python3"]
 		},
 		{
 			"id": "js-0506",
@@ -201,7 +213,8 @@
 			"cmd": "node",
 			"args": ["tools/test/test-layout-extension-payload.cjs"],
 			"repro": "npm run test:layout-extension-payload",
-			"platforms": ["linux", "darwin"]
+			"platforms": ["linux", "darwin"],
+			"requires": ["python"]
 		},
 		{
 			"id": "js-linux-legacy-update-probes",
@@ -319,7 +332,8 @@
 			"cmd": "node",
 			"args": ["tools/test/test-compact-lua-payload.cjs"],
 			"repro": "npm run test:compact-lua-payload",
-			"platforms": ["linux", "darwin"]
+			"platforms": ["linux", "darwin"],
+			"requires": ["lua5.4"]
 		},
 		{
 			"id": "js-recompress-zip",
@@ -327,7 +341,8 @@
 			"name": "the recompressed Windows bundle keeps every member and byte",
 			"cmd": "node",
 			"args": ["tools/test/test-recompress-zip.cjs"],
-			"repro": "npm run test:recompress-zip"
+			"repro": "npm run test:recompress-zip",
+			"requires": ["python"]
 		},
 		{
 			"id": "js-package-size-budgets",
@@ -351,7 +366,8 @@
 			"name": "the swap scripts of the published macOS releases check, restore and retire around the application this checkout builds",
 			"cmd": "node",
 			"args": ["tools/test/test-macos-published-update-probes.cjs"],
-			"repro": "npm run test:macos-published-update-probes"
+			"repro": "npm run test:macos-published-update-probes",
+			"requires": ["python3"]
 		},
 		{
 			"id": "macos-update-identity",
@@ -367,7 +383,8 @@
 			"name": "a macOS release waits until the published applications have updated to it",
 			"cmd": "node",
 			"args": ["tools/test/test-macos-update-proof.cjs"],
-			"repro": "npm run test:macos-update-proof"
+			"repro": "npm run test:macos-update-proof",
+			"requires": ["python3"]
 		},
 		{
 			"id": "linux-update-proof",
@@ -375,7 +392,8 @@
 			"name": "the published Linux releases update themselves to the package of the run",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-update-proof.cjs"],
-			"repro": "npm run test:linux-update-proof"
+			"repro": "npm run test:linux-update-proof",
+			"requires": ["python3"]
 		},
 		{
 			"id": "windows-update-proof",
@@ -383,7 +401,8 @@
 			"name": "the published Windows applications update themselves to the application of the run",
 			"cmd": "node",
 			"args": ["tools/test/test-windows-update-proof.cjs"],
-			"repro": "npm run test:windows-update-proof"
+			"repro": "npm run test:windows-update-proof",
+			"requires": ["python3"]
 		},
 		{
 			"id": "js-compact-bundle-sources",

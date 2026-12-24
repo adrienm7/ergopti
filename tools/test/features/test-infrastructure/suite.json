@@ -98,7 +98,8 @@
 			"name": "tools spawn the Git for Windows bash through one resolver, never the WSL launcher",
 			"cmd": "node",
 			"args": ["tools/test/test-bash-resolution.cjs"],
-			"repro": "npm run test:bash-resolution"
+			"repro": "npm run test:bash-resolution",
+			"requires": ["lua"]
 		},
 		{
 			"id": "js-0029",
@@ -730,7 +731,8 @@
 			"name": "concurrent JS checks share the host's cores and keep every red of a sequential run",
 			"cmd": "node",
 			"args": ["tools/test/test-parallel-runners.cjs"],
-			"repro": "npm run test:parallel-runners"
+			"repro": "npm run test:parallel-runners",
+			"requires": ["lua", "pwsh"]
 		},
 		{
 			"id": "js-lua-shards",
@@ -738,7 +740,8 @@
 			"name": "the sharded Lua suites run every listed file and name each red one",
 			"cmd": "node",
 			"args": ["tools/test/test-lua-shards.cjs"],
-			"repro": "npm run test:lua-shards"
+			"repro": "npm run test:lua-shards",
+			"requires": ["lua"]
 		},
 		{
 			"id": "js-derived-cache",

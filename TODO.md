@@ -456,17 +456,12 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
 
 - [ ] **Local gates catch what CI catches (maintainer, 2026-12-16: « c'est pas normal qu'à chaque fois on se rende
       compte des problèmes que quand on lance la CI »).** Done: the pre-push hook runs verify-change over the pushed
-      range; 14 `"always": true` checks run for every change; a feature folder change runs the three driver suites
-      and the feature's JS checks; Windows sources select the exe antivirus surface. Left: (a) the Windows
-      driver-startup smoke and the macOS-only Swift/Brew lanes have no local gate (CI only). Done on 2026-12-17: the
-      runners take `--files=<list>` and verify-change runs only the touched features' tests on the three OS (a
-      tap-hold change: 458 AHK tests in 4 min instead of 20,536), the JS checks that read a changed file instead of
-      the whole `test:js`, the format of the changed files only, the Lua suites in WSL in the background, and an
-      interrupted run aborts the push (the Lua e2e runners stay CI-only on Windows: 10 to 52 min through WSL). Left:
+      range and its own reds block; the driver suites, their JS checks and the format run on what the change touches;
+      a Windows PC boots the driver to ready (`full AHK startup smoke`), a Mac builds and tests the launcher
+      (`swift-launcher`); each check names the tools it cannot run without (`requires`, 2026-12-24). Left:
+      (a) on a Linux host, where Wine already runs the AutoHotkey suite, the startup smoke is still skipped;
       (b) the Lua suites through WSL read the checkout over the slow Windows file bridge (Linux tap-hold: 25 modules
-      in 13 min, macOS: 16 in 11 min on this PC); find a fast path that keeps no repository copy in WSL. (d) Done on 2026-12-17: a red
-      blocks only when the change introduced it (prerequisite probes, re-run alone, re-run on the base); declare
-      `"requires"` on the other host-dependent checks (the Ahk2Exe resource check, the AppleEvent Homebrew fixtures).
+      in 13 min, macOS: 16 in 11 min on this PC); find a fast path that keeps no repository copy in WSL.
 - [ ] **Every app-meaning « Ergopti » takes the application's name** (maintainer, 2026-12-17: check every
       occurrence of the layout's name in the code base; about 90 % of them should name the application).
       `node tools/audit/product-name-occurrences.cjs` classifies each occurrence with the data rules of
