@@ -43,10 +43,12 @@ _HomeRowModifierKeys() {
 }
 
 ; "machine" is "" while nothing is on. "sent" is whether a key left since the
-; last wait for the emulation. "real" holds the keys the native ledger saw pressed.
+; last wait for the emulation. "released" is when each modifier last went up,
+; "due" when each event was taken whose hotkey has not started yet. "real" holds the
+; keys the native ledger saw pressed.
 _HomeRowState() {
 	static State := Map("machine", "", "queue", [], "running", false, "timer", 0, "watch", 0,
-		"owners", Map(), "sent", false, "real", Map(), "trace", 0)
+		"owners", Map(), "released", Map(), "due", Map(), "sent", false, "real", Map(), "trace", 0)
 	return State
 }
 
@@ -125,6 +127,30 @@ _HomeRowScanCode(Code) {
 ; @param HotkeyName {String} "*$SC021" or "*$SC021 up".
 ; @returns {Boolean}
 HomeRowTakes(HotkeyName) {
+	Taken := _HomeRowTakesNow(HotkeyName)
+	if Taken
+		_HomeRowState()["due"][_HomeRowEventOf(HotkeyName)] := _HomeRowTickNow.Call()
+	return Taken
+}
+
+; The event of a hotkey, whatever modifiers its name has.
+_HomeRowEventOf(HotkeyName) => _HomeRowKeyOf(HotkeyName) . (SubStr(HotkeyName, -3) == " up" ? " up" : "")
+
+; Whether an event was taken whose hotkey has not started: Windows asks for the
+; next key before it runs the hotkey of the last one.
+_HomeRowIsDue() {
+	Due := _HomeRowState()["due"]
+	if (Due.Count == 0)
+		return false
+	Now := _HomeRowTickNow.Call(), Limit := TimingsGet("tap_hold", "home_row_hotkey_backlog_ms")
+	for , At in Due
+		if (Now - At <= Limit)
+			return true
+	Due.Clear()
+	return false
+}
+
+_HomeRowTakesNow(HotkeyName) {
 	global TAPHOLD_ROLL_REPLAY_SEND_LEVEL
 	State := _HomeRowState(), Machine := State["machine"]
 	; The first letters can be struck before the replay's own constant is assigned.
@@ -137,7 +163,7 @@ HomeRowTakes(HotkeyName) {
 		return false
 	; An event under way may still have a modifier to let go: a key struck meanwhile
 	; waits its turn, though the machine is already done with it.
-	if State["running"]
+	if State["running"] || _HomeRowIsDue()
 		return true
 	return !Machine.IsUntouched(Sc) && !_HomeRowStandsDown()
 }
@@ -163,17 +189,24 @@ _HomeRowKeyOf(HotkeyName) {
 ; A key goes down or comes up (home_row_keys.ahk).
 HomeRowKey(HotkeyName) {
 	Sc := _HomeRowKeyOf(HotkeyName), IsUp := SubStr(HotkeyName, -3) == " up"
-	_HomeRowPost(IsUp ? "up" : "down", Sc, IsUp ? 0
-		: _HomeRowNotOwn(TapHoldRollHeldModifiers() | TapHoldRollHotkeyModifiers(HotkeyName)))
+	Struck := IsUp ? 0
+		: _HomeRowNotOwn(TapHoldRollHeldModifiers()) | _HomeRowNotOwn(TapHoldRollHotkeyModifiers(HotkeyName), true)
+	_HomeRowPost(IsUp ? "up" : "down", Sc, Struck, _HomeRowEventOf(HotkeyName))
 }
 
 ; Modifier bits without the ones this module holds: a key struck as its own Shift
 ; goes up was not struck under a Shift.
-_HomeRowNotOwn(Bits) {
+; @param JustReleased {Boolean} Also without the ones let go a moment ago: the hook
+;        chose the hotkey while they were down, and its thread runs after.
+_HomeRowNotOwn(Bits, JustReleased := false) {
 	global TAPHOLD_ROLL_MODIFIER_BITS
-	for Modifier in TAPHOLD_ROLL_MODIFIER_BITS
-		if _HomeRowState()["owners"].Has(_HomeRowModifierOf(Modifier[3]))
+	State := _HomeRowState()
+	for Modifier in TAPHOLD_ROLL_MODIFIER_BITS {
+		Name := _HomeRowModifierOf(Modifier[3])
+		if State["owners"].Has(Name) || (JustReleased && State["released"].Has(Name)
+				&& _HomeRowTickNow.Call() - State["released"][Name] <= TimingsGet("tap_hold", "home_row_hotkey_backlog_ms"))
 			Bits &= ~Modifier[1]
+	}
 	return Bits
 }
 
@@ -219,10 +252,13 @@ HomeRowOnPointer() {
 ; ======================================
 ; ======================================
 
-_HomeRowPost(Op, Sc := 0, Struck := 0) {
+; @param Taken {String} The taken event this is, no longer due once it is in the queue.
+_HomeRowPost(Op, Sc := 0, Struck := 0, Taken := "") {
 	State := _HomeRowState()
 	PreviousCritical := Critical("On")
 	State["queue"].Push([Op, Sc, Struck, _HomeRowTickNow.Call()])
+	if State["due"].Has(Taken)
+		State["due"].Delete(Taken)
 	First := !State["running"]
 	State["running"] := true
 	Critical(PreviousCritical)
@@ -371,13 +407,18 @@ _HomeRowSendModifier(Name, Value, Unused) {
 	_HomeRowLetTheKeysOut()
 	if (Value == HomeRowMachine.DOWN) {
 		Owner := TapHoldNewOwner()
-		if _HomeRowPressKey.Call(Key, Owner)
+		if TextSenderKeepingHook(() => _HomeRowPressKey.Call(Key, Owner))
 			State["owners"][Name] := Owner
 		return
 	}
 	if !State["owners"].Has(Name)
 		return
-	_HomeRowReleaseKey.Call(Key, State["owners"].Delete(Name), Unused)
+	; Its own until it is up: a key struck meanwhile was not struck under it.
+	try TextSenderKeepingHook(() => _HomeRowReleaseKey.Call(Key, State["owners"][Name], Unused))
+	finally {
+		State["released"][Name] := _HomeRowTickNow.Call()
+		State["owners"].Delete(Name)
+	}
 }
 
 ; Lets the hotkeys the last keys started run to their end, before a modifier
