@@ -116,11 +116,10 @@ var LAYOUT_ANALYSER_TAB = (function () {
 		view.id = 'la-analysers-view';
 		viewField.append(viewName, view);
 		const viewCaption = el('p', 'la-muted');
-		// The scrolling box is the region named by the tab's title.
+		// The scrolling box is a region named by what it shows (render()): the tab's
+		// title alone is also the page's name while the scores are computed.
 		const wrap = el('section', 'la-table-wrap');
 		wrap.tabIndex = 0;
-		title.id = 'la-analysers-title';
-		wrap.setAttribute('aria-labelledby', title.id);
 		const table = el('table', 'la-table la-heat-table la-analysers-table');
 		wrap.append(table);
 		section.append(title, intro, viewField, viewCaption, status, wrap);
@@ -283,6 +282,7 @@ var LAYOUT_ANALYSER_TAB = (function () {
 				})
 			);
 			view.value = state.view;
+			wrap.setAttribute('aria-label', `${title.textContent} · ${VIEW_LABEL[state.view]()}`);
 			viewCaption.textContent =
 				state.view === 'ranks' ? t('layout_analysis.analysers.ranks_caption') : '';
 			const byRank = state.view === 'ranks' ? ranks() : null;

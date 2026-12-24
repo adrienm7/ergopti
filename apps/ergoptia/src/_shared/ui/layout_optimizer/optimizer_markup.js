@@ -144,11 +144,11 @@ window.LAYOUT_OPTIMIZER_MARKUP = (function () {
 		<section class="page-card" aria-labelledby="lo-change-title">
 			<h3 id="lo-change-title" data-i18n="layout_optimizer.change.title"></h3>
 			<p class="lo-muted" data-i18n="layout_optimizer.change.help"></p>
-			<fieldset id="lo-change" class="lo-change" aria-labelledby="lo-change-title">
+			<div id="lo-change" class="lo-change">
 				<fieldset id="lo-change-presets" class="lo-radios lo-change-presets">
 					<legend data-i18n="layout_optimizer.change.presets"></legend>
 				</fieldset>
-				<fieldset class="lo-change-exact" aria-labelledby="lo-change-weight-label">
+				<div class="lo-change-exact" role="group" aria-labelledby="lo-change-weight-label">
 				<p class="lo-change-row">
 					<label id="lo-change-weight-label" for="lo-change-weight" data-i18n="layout_optimizer.change.weight"></label>
 					<input id="lo-change-weight" type="range" min="0" step="0.1" aria-describedby="lo-change-weight-help" />
@@ -163,8 +163,8 @@ window.LAYOUT_OPTIMIZER_MARKUP = (function () {
 					<label id="lo-change-max-unit" for="lo-change-max" data-i18n="layout_optimizer.change.limit_unit"></label>
 				</p>
 				<p class="lo-muted lo-note" data-i18n="layout_optimizer.change.limit_help"></p>
-				</fieldset>
-			</fieldset>
+				</div>
+			</div>
 		</section>
 		<details id="lo-help" class="page-card lo-help">
 			<summary><h3 id="lo-help-title" data-i18n="layout_optimizer.help.title"></h3></summary>

@@ -30,6 +30,7 @@ const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
 const { shared } = require('../../lib/paths.cjs');
+const { collectOutline, outlineProblems } = require('../lib/heading-landmarks.cjs');
 const { openSheet, openTable, openView } = require('./comparer-frame.cjs');
 
 const LANGS = ['fr', 'en'];
@@ -320,6 +321,11 @@ async function checkAnalysersScoring(browser, origin) {
  */
 async function checkScoringKeepsPlace(browser, origin) {
 	const { context, page, errors } = await openUnscored(browser, origin);
+	assert.deepEqual(
+		outlineProblems(await page.evaluate(collectOutline)),
+		[],
+		'the unscored page and its table have two names'
+	);
 	const place = () =>
 		page.evaluate(() => Math.round(document.activeElement.getBoundingClientRect().left));
 	const sorts = page.locator('#la-analysers thead .la-sort');
