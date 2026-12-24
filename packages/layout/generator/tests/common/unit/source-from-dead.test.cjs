@@ -199,3 +199,15 @@ test('a dead key without a Windows rule types its terminator with Space', () => 
 		}
 	);
 });
+
+test('a private dead character is never one of the three units kbd.h reserves', () => {
+	// U+E000 to U+EFFF are taken, and U+F000 to U+F002 are WCH_NONE, WCH_DEAD, WCH_LGTR.
+	const rules = [{ input: 'a', text: 'b' }];
+	const taken = Array.from({ length: 0x1000 }, (_, i) => ({
+		id: `taken_${i}`,
+		terminator: String.fromCharCode(0xe000 + i),
+		rules
+	}));
+	const { model } = convert({ dead_keys: [...taken, { id: 'chained', terminator: '', rules }] });
+	assert.equal(model.dead_keys.at(-1).dead, 0xf003);
+});

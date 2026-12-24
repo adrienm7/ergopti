@@ -1576,10 +1576,12 @@ function fromSource(source, options) {
 			takenUnits.add(units[0]);
 		}
 	}
+	// The units a cell stores as a mark (WCH_NONE…) are no character to give.
+	const marks = Object.values(C.WCH);
 	let privateUnit = PRIVATE_DEAD_FIRST;
 	for (const dead of source.dead_keys || []) {
 		if (deadUnit.has(dead.id)) continue;
-		while (takenUnits.has(privateUnit)) privateUnit++;
+		while (takenUnits.has(privateUnit) || marks.includes(privateUnit)) privateUnit++;
 		if (privateUnit > PRIVATE_DEAD_LAST) fail('source_dead_private_units', `dead_keys.${dead.id}`);
 		deadUnit.set(dead.id, privateUnit);
 		takenUnits.add(privateUnit);
