@@ -290,8 +290,8 @@ function M.with(options, body)
 
 	local logger = {}
 	for _, level in ipairs({ "debug", "trace", "done", "info", "start", "success", "warn", "error" }) do
-		logger[level] = function(_, format, ...)
-			native.log[#native.log + 1] = { level = level, text = string.format(format, ...) }
+		logger[level] = function(source, format, ...)
+			native.log[#native.log + 1] = { level = level, source = source, text = string.format(format, ...) }
 		end
 	end
 	local real_host = require(HOST)
