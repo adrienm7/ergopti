@@ -376,8 +376,7 @@ function versionNode(key, value, type, children) {
 
 /** The keyboard-driver version resource emitRc describes. */
 function versionResource(model) {
-	const v = (model.version_string || '1.0').split('.').map(Number);
-	while (v.length < 4) v.push(0);
+	const v = Model.versionParts(model);
 	const fixed = Bytes.alloc(52);
 	const words = [
 		0xfeef04bd,
