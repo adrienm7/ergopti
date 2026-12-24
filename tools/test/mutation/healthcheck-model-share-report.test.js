@@ -10,9 +10,13 @@
  * ==============================================================================
  */
 
+import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { loadModel } from './lib/healthcheck-scripts.js';
+
+const require = createRequire(import.meta.url);
+const APP = require('../../lib/products.cjs').manifest.products.app.current.file_stem;
 
 const model = loadModel();
 
@@ -127,7 +131,7 @@ function pageTranslator() {
 	throw new Error("the report used the page's language");
 }
 
-const FRAME = '# Ergoptia diagnostics\n\nthe.notice\n\n';
+const FRAME = `# ${APP} diagnostics\n\nthe.notice\n\n`;
 
 /**
  * The readable part of a report, between its notice and its JSON.

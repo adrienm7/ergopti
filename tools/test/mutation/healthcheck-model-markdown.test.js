@@ -10,16 +10,20 @@
  * ==============================================================================
  */
 
+import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { loadModel, t } from './lib/healthcheck-scripts.js';
+
+const require = createRequire(import.meta.url);
+const APP = require('../../lib/products.cjs').manifest.products.app.current.file_stem;
 
 const model = loadModel();
 
 /** The lines of the identity table that opens a report. */
 function identity({ version, commit, os, driver, generated, schema, details }) {
 	return [
-		'# Ergoptia — menu.debug.healthcheck',
+		`# ${APP} — menu.debug.healthcheck`,
 		'',
 		'| | |',
 		'| --- | --- |',
