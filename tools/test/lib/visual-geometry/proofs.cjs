@@ -118,6 +118,33 @@ const PROOFS = Object.freeze({
 		good: 'right',
 		page: (side) =>
 			`<table><tbody>${[9, 1250, 37].map((value, index) => `<tr><th>Row ${value}</th><td ${index ? '' : 'id="planted"'} style="width:120px;text-align:${side}">${value}</td></tr>`).join('')}</tbody></table>`
+	},
+	// The Optimiser's keyboard, at the left of a card (2026-12-24).
+	'lone-group': {
+		bad: '',
+		good: 'margin:auto',
+		page: (style) =>
+			`<section class="card"><p>Click a key to pin it.</p><div><svg id="planted" width="260" height="120" style="display:block;${style}"></svg></div></section>`
+	},
+	// Its main action, under a card as wide as the page.
+	'lone-group (action)': {
+		bad: 'flex-start',
+		good: 'center',
+		page: (place) =>
+			`<div>${card('Corpus and start')}<div class="row" style="justify-content:${place}"><button id="planted" type="button" style="background:#0050b0;color:#fff">Optimize</button><p id="status"></p><progress max="1" value="0" aria-labelledby="status" style="flex:${place === 'center' ? 'none' : 1}"></progress></div></div>`
+	},
+	// The « Stop » greyed beside it, and its progress bar before any run.
+	'idle-control': {
+		bad: '',
+		good: 'hidden',
+		page: (state) =>
+			`<div class="row"><button type="button" style="background:#0050b0;color:#fff">Optimize</button><button id="planted" type="button" disabled ${state}>Stop</button></div>`
+	},
+	'idle-control (progress)': {
+		bad: '',
+		good: 'Trying layouts',
+		page: (status) =>
+			`<div class="row"><button type="button">Optimize</button><p id="status">${status}</p><progress id="planted" max="1" value="0" aria-labelledby="status"></progress></div>`
 	}
 });
 
