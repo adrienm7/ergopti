@@ -202,6 +202,10 @@ const GENERATORS = [
 		]
 	},
 	{
+		script: 'codegen/codegen-home-row-hotkeys.cjs',
+		outputs: ['{ergoptia.windows}/_generated/home_row_hotkeys.ahk']
+	},
+	{
 		script: 'codegen/codegen-hotstring-template-registry.cjs',
 		outputs: ['{ergoptia.shared}/ui/_generated/hotstring_template_registry.js']
 	},

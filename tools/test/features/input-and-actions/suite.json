@@ -1145,7 +1145,7 @@
 		},
 		{
 			"id": "keyboard-map-view",
-			"ordinal": 989,
+			"ordinal": 990,
 			"name": "« My keyboard » shows each view its own settings and draws no link over a label",
 			"cmd": "node",
 			"args": ["tools/test/test-keyboard-map-view.cjs"],
@@ -1153,7 +1153,7 @@
 		},
 		{
 			"id": "scroll-notches-single-source",
-			"ordinal": 990,
+			"ordinal": 991,
 			"name": "one scroll action turns the wheel by the same number of notches on every system",
 			"cmd": "node",
 			"args": ["tools/test/test-scroll-notches-single-source.cjs"],
@@ -1161,7 +1161,7 @@
 		},
 		{
 			"id": "home-row-single-source",
-			"ordinal": 991,
+			"ordinal": 992,
 			"name": "home row modifiers: one board of keys, hands, orders and bounds, and a schema that says the same",
 			"cmd": "node",
 			"args": ["tools/test/test-home-row-single-source.cjs"],

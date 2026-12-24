@@ -864,6 +864,14 @@
 			"args": ["tools/test/test-letters-in-every-language.cjs"],
 			"repro": "npm run test:letters-in-every-language",
 			"always": true
+		},
+		{
+			"id": "ahk-home-row-live",
+			"ordinal": 986,
+			"name": "the home row modifiers of the real Windows driver type timed streams right, on the system layout and the emulated one",
+			"cmd": "node",
+			"args": ["tools/test/test-ahk-home-row-live.cjs"],
+			"repro": "npm run test:ahk-home-row-live"
 		}
 	]
 }

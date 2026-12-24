@@ -1110,6 +1110,15 @@ one_shot_shift_timeout_ms = 2000
 # the time is for a Hammerspoon that is busy between two of them.
 relayed_action_digit_ms = 500
 
+# macOS: the limit Karabiner puts on a lone press where the press has none (a
+# one-shot modifier of the home row, keyboard/engine/runtime/home_row_rules.lua).
+karabiner_unlimited_ms = 3600000
+
+# Windows: how often a key held as a home row modifier is checked against the native
+# press ledger, for a release a lock screen or an elevated window took
+# (tap_hold/engine/home_row_input.ahk).
+home_row_watch_ms = 1000
+
 # How long a tap-hold copy (Cmd+C / Ctrl+C) waits before reading the
 # clipboard's change counter, for the copy and again for its one retry. A busy
 # application publishes its selection within the 200 ms the clipboard settle
