@@ -46,6 +46,7 @@ const newPages = require('./site-new-pages.cjs');
 const reading = require('./site-reading.cjs');
 const { checkLineCount } = require('./site-reading-check.cjs');
 const cognitive = require('../lib/cognitive-checks.cjs');
+const { runScenarios } = require('../lib/browser-scenarios.cjs');
 const { assertFrameLanguage, frameLanguage, withSiteContext } = require('../lib/site-visit.cjs');
 const { SITE_ROUTES } = require('../../ci/site-artifact.cjs');
 // WCAG 2.2 level AAA is the target: the tags axe runs (A, AA and AAA).
@@ -836,14 +837,14 @@ async function exerciseLanguageSwitch(context, origin, basePath, inflight) {
 async function withContext(browser, origin, locale, options, visit) {
 	assert.ok(Object.hasOwn(SCAN_LOCALES, locale), 'Unknown scan locale ' + locale);
 	const settings = { locale: SCAN_LOCALES[locale], viewport: { ...VIEWPORT }, ...options };
-	await withSiteContext(browser, origin, settings, async (context, inflight) => {
+	return withSiteContext(browser, origin, settings, async (context, inflight) => {
 		// Records each notice a timer hides (lib/cognitive-checks.cjs), in the
 		// pages and their frames.
 		await context.addInitScript(cognitive.observeDismissals, {
 			selector: cognitive.NOTICE_SELECTOR,
 			minTimedMs: cognitive.MIN_TIMED_MS
 		});
-		await visit(context, inflight);
+		return visit(context, inflight);
 	});
 }
 
@@ -1039,6 +1040,79 @@ function shardCoverageProblems(shards, whole) {
 	return problems;
 }
 
+/** Scans one page in a context of its own; what it found, in the raw result's shape. */
+function scanInContext(browser, { origin, basePath, route, scheme, sources, locale }) {
+	return withContext(browser, origin, locale, {}, async (context, inflight) => {
+		await frameLanguage(context, locale);
+		const { navigation, ...scanned } = await scanRoute(
+			context,
+			origin,
+			basePath,
+			route,
+			scheme,
+			inflight,
+			sources,
+			locale
+		);
+		return { ...scanned, navigation: navigation ? [{ locale, route, regions: navigation }] : [] };
+	});
+}
+
+/**
+ * The behaviour checks, in a context whose frames keep the language their page gives
+ * them. The states they walk settle the hidden elements of their frames' scans
+ * (lib/htmlcs.cjs), in every language (scanGroup).
+ */
+function exerciseSite(browser, { origin, basePath, sources }) {
+	return withContext(browser, origin, EXERCISE_LOCALE, {}, async (context, inflight) => {
+		const walked = { htmlcsSource: sources.htmlcs, scans: [] };
+		const { axe } = sources;
+		await exerciseKeyboardAndSettings(context, origin, basePath, inflight, axe, walked);
+		await exerciseStudio(context, origin, basePath, inflight, axe, walked);
+		await newPages.exerciseStillness(context, origin, basePath, inflight, FRAME_QUIET_MS);
+		await exerciseLanguageSwitch(context, origin, basePath, inflight);
+		return { htmlcsScans: walked.scans };
+	});
+}
+
+/**
+ * The scenarios of some work (siteWork), for several browsers at once. What each one
+ * found keeps its place in the parts, so the counts do not depend on their order.
+ * @param {{scans: object[], exercise: boolean, reading: object[]}} work
+ * @param {{origin: string, basePath: string, sources: object}} site
+ * @returns {{scenarios: Function[], parts: object[]}}
+ */
+function siteScenarios(work, { origin, basePath, sources }) {
+	const scenarios = [];
+	const parts = [];
+	const add = (name, act) => {
+		const place = parts.push({}) - 1;
+		const scenario = async (browser) => {
+			parts[place] = (await act(browser)) ?? {};
+		};
+		scenarios.push(Object.defineProperty(scenario, 'name', { value: name }));
+	};
+	// The pixel measure must still fail low contrast on a long page before its counts
+	// are trusted (no false green); the behaviour checks count HTML_CodeSniffer errors
+	// of the states they walk too.
+	if (work.scans.length || work.exercise)
+		add('pixel measure', (browser) => htmlcs.checkPixelMeasure(browser, sources.htmlcs));
+	if (work.reading.length) add('line count', checkLineCount);
+	for (const { route, scheme, locale } of work.scans)
+		add(`${locale} ${scheme} ${route}`, (browser) =>
+			scanInContext(browser, { origin, basePath, route, scheme, sources, locale })
+		);
+	if (work.exercise) {
+		add('behaviour checks', (browser) => exerciseSite(browser, { origin, basePath, sources }));
+		add('Studio bar', (browser) => exerciseStudioBar(browser, origin, basePath));
+	}
+	for (const { locale, mode, route } of work.reading)
+		add(`reading ${locale} ${mode} ${route}`, async (browser) => ({
+			reading: await scanReading(browser, origin, basePath, [route], mode, locale)
+		}));
+	return { scenarios, parts };
+}
+
 /**
  * Serve the built site on loopback and do the given work in Chromium (siteWork,
  * or one shard of it): axe and HTML_CodeSniffer per page, language and
@@ -1050,8 +1124,10 @@ function shardCoverageProblems(shards, whole) {
  * @returns {Promise<{findings: object[], navigation: object[], htmlcsScans: object[], htmlcsOthers: object[], reading: object[]}>}
  */
 async function collectSite(site, basePath, chromium, work, progress = () => {}) {
-	const axeSource = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
-	const sources = { axe: axeSource, htmlcs: htmlcs.htmlcsSource() };
+	const sources = {
+		axe: fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8'),
+		htmlcs: htmlcs.htmlcsSource()
+	};
 	// Resource integrity is the artifact smoke and structure gates' job; this
 	// scan only answers. The loopback host also makes isDev.js probe absent
 	// version.json files (apps/site/src/web/lib/js/isDev.js), which must not fail the scan.
@@ -1062,66 +1138,22 @@ async function collectSite(site, basePath, chromium, work, progress = () => {}) 
 		server.once('error', reject);
 		server.listen(0, '127.0.0.1', resolve);
 	});
-	const timed = async (what, act) => {
-		const started = Date.now();
-		const result = await act();
-		progress(what + ' in ' + ((Date.now() - started) / 1000).toFixed(1) + ' s');
-		return result;
-	};
 	try {
 		const origin = 'http://127.0.0.1:' + server.address().port;
-		return await smoke.withBrowser(chromium, async (browser) => {
-			const raw = { findings: [], navigation: [], htmlcsScans: [], htmlcsOthers: [], reading: [] };
-			// The states the exercises walk settle the hidden elements of their
-			// frames' scans (lib/htmlcs.cjs), in every language (scanGroup).
-			const exercise = (context, inflight) =>
-				timed('behaviour checks', async () => {
-					const walked = { htmlcsSource: sources.htmlcs, scans: raw.htmlcsScans };
-					await exerciseKeyboardAndSettings(context, origin, basePath, inflight, axeSource, walked);
-					await exerciseStudio(context, origin, basePath, inflight, axeSource, walked);
-					await newPages.exerciseStillness(context, origin, basePath, inflight, FRAME_QUIET_MS);
-					await exerciseLanguageSwitch(context, origin, basePath, inflight);
-				});
-			// The pixel measure must still fail low contrast on a long page
-			// before its counts are trusted (no false green); the behaviour
-			// checks count HTML_CodeSniffer errors of the states they walk too.
-			if (work.scans.length || work.exercise)
-				await htmlcs.checkPixelMeasure(browser, sources.htmlcs);
-			if (work.reading.length) await checkLineCount(browser);
-			const scanLocales = [...new Set(work.scans.map((scan) => scan.locale))];
-			for (const locale of scanLocales)
-				await withContext(browser, origin, locale, {}, async (context, inflight) => {
-					await frameLanguage(context, locale);
-					for (const { route, scheme } of work.scans.filter((scan) => scan.locale === locale)) {
-						const scanned = await timed(locale + ' ' + scheme + ' ' + route, () =>
-							scanRoute(context, origin, basePath, route, scheme, inflight, sources, locale)
-						);
-						raw.findings.push(...scanned.findings);
-						if (scanned.navigation)
-							raw.navigation.push({ locale, route, regions: scanned.navigation });
-						raw.htmlcsScans.push(...scanned.htmlcsScans);
-						raw.htmlcsOthers.push(...scanned.htmlcsOthers);
-					}
-				});
-			if (work.exercise) {
-				// In a context of its own, whose frames keep the language their page gives them.
-				await withContext(browser, origin, EXERCISE_LOCALE, {}, exercise);
-				await timed('Studio bar', () => exerciseStudioBar(browser, origin, basePath));
-			}
-			const readingGroups = new Map();
-			for (const { locale, mode, route } of work.reading) {
-				const key = locale + ' ' + mode;
-				if (!readingGroups.has(key)) readingGroups.set(key, { locale, mode, routes: [] });
-				readingGroups.get(key).routes.push(route);
-			}
-			for (const [key, { locale, mode, routes }] of readingGroups)
-				raw.reading.push(
-					...(await timed('reading ' + key, () =>
-						scanReading(browser, origin, basePath, routes, mode, locale)
-					))
-				);
-			return raw;
-		});
+		const { scenarios, parts } = siteScenarios(work, { origin, basePath, sources });
+		if (scenarios.length > 0)
+			await runScenarios(scenarios, {
+				launch: () => chromium.launch({ headless: true }),
+				origin,
+				log: progress
+			});
+		const of = (kind) => parts.flatMap((part) => part[kind] ?? []);
+		return Object.fromEntries(
+			['findings', 'navigation', 'htmlcsScans', 'htmlcsOthers', 'reading'].map((kind) => [
+				kind,
+				of(kind)
+			])
+		);
 	} finally {
 		await new Promise((resolve, reject) =>
 			server.close((error) => (error ? reject(error) : resolve()))
