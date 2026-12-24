@@ -500,7 +500,7 @@ function readDll(bytes, options = {}) {
 	const scan = [];
 	for (let i = 0; i < t.scanCount; i++) scan.push(u16(t.scan + 2 * i));
 	// Every key a dead cell names must have its table, as Windows looks it up.
-	for (const key of keys)
+	for (const key of [...keys, ...extra])
 		for (const cell of key.cells)
 			if (cell && cell.dead !== undefined && !dead.has(cell.dead))
 				refuse('dead cell without rules');
