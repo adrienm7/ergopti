@@ -457,15 +457,75 @@ helpers.describe("AI switch work across a pause", function()
 		end)
 	end)
 
-	helpers.it("forgets the work of an AI that was turned off during the pause", function()
+	helpers.it("forgets the work of an AI that was turned off or moved to another backend", function()
+		for key, value in pairs({ llm_enabled = false, llm_backend = "mlx" }) do
+			with_backend("api", function(world)
+				world.toggle()
+				world.pause()
+				world.state[key] = value
+				helpers.assert_eq(world.resume(), true)
+				helpers.assert_eq(world.count("models.check_requirements"), 1)
+				helpers.assert_eq(world.count("save_prefs"), 1)
+				helpers.assert_eq(world.idle(), true)
+			end)
+			with_backend("api", function(world)
+				world.toggle()
+				world.pause_owner.pause()
+				world.state[key] = value
+				helpers.assert_eq(world.pause_owner.resume(), true, "a pause given up accepts it too")
+				helpers.assert_eq(world.idle(), true)
+			end)
+		end
+	end)
+
+	helpers.it("checks again when a pause arrives inside a refused check", function()
+		for _, committed in ipairs({ true, false }) do
+			with_backend("api", function(world)
+				world.answers["models.check_requirements"] = function(_, on_success)
+					on_success()
+					if committed then world.pause() else world.pause_owner.pause() end
+					return false
+				end
+				helpers.assert_eq(world.toggle(), true)
+				helpers.assert_eq(world.count("notify"), 0)
+				helpers.assert_eq(world.state.llm_enabled, true)
+				world.answers["models.check_requirements"] = nil
+				helpers.assert_eq(committed and world.resume() or world.pause_owner.resume(), true)
+				helpers.assert_eq(world.count("models.check_requirements"), 2, "a refused check never counts")
+				assert_published(world)
+			end)
+		end
+	end)
+
+	helpers.it("starts no check when the pause arrives while the switch is stored", function()
 		with_backend("api", function(world)
-			world.toggle()
-			world.pause()
-			world.state.llm_enabled = false
-			helpers.assert_eq(world.resume(), true)
-			helpers.assert_eq(world.count("models.check_requirements"), 1)
-			helpers.assert_eq(world.count("save_prefs"), 1)
-			helpers.assert_eq(world.idle(), true)
+			world.answers["save_prefs"] = function() world.pause(); return true end
+			helpers.assert_eq(world.toggle(), false)
+			helpers.assert_eq(world.count("models.check_requirements"), 0)
+			helpers.assert_eq(world.count("notify"), 0)
+			helpers.assert_true(world.has_log("debug", "Discarding stale LLM activation completion."))
 		end)
+	end)
+
+	helpers.it("answers a pause given up with the state of the work it kept", function()
+		with_backend("mlx", function(world)
+			world.toggle()
+			world.pause_owner.pause()
+			helpers.assert_eq(world.pause_owner.resume(), true, "the runtime still installs")
+			world.pause_owner.pause()
+			world.last("install.select")[2](true)
+			helpers.assert_eq(world.pause_owner.resume(), true)
+			helpers.assert_eq(world.count("models.check_requirements"), 1)
+		end)
+		for _, settle in ipairs({ function(check) check[2]() end, function(check) check[3]("declined") end,
+			function(check) check[3]("ollama-unreachable") end }) do
+			with_backend("api", function(world)
+				world.toggle()
+				world.pause_owner.pause()
+				settle(world.last("models.check_requirements"))
+				helpers.assert_eq(world.pause_owner.resume(), true)
+				helpers.assert_eq(world.idle(), true)
+			end)
+		end
 	end)
 end)

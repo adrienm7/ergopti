@@ -99,13 +99,15 @@ helpers.describe("profile prediction trigger", function()
 
 	helpers.it("admits one profile transaction at a time", function()
 		with_orchestrator({}, function(fixture)
-			local nested, snapshot = nil, "unread"
+			local nested, snapshot, reset_snapshot = nil, "unread", "unread"
+			fixture.plan("reset", function() reset_snapshot = fixture.owner.configuration_snapshot() end)
 			fixture.plan("predict", function()
 				nested = fixture.owner.trigger_prediction_with_profile("advanced")
 				snapshot = fixture.owner.configuration_snapshot()
 			end)
 			helpers.assert_eq(fixture.owner.trigger_prediction_with_profile("basic"), true)
 			helpers.assert_eq(nested, false)
+			helpers.assert_nil(reset_snapshot)
 			helpers.assert_nil(snapshot, "no configuration is captured under a transient profile")
 			helpers.assert_eq(fixture.calls(), {"reset", "profile basic", "predict true Basic", "profile basic"})
 			helpers.assert_eq(only(fixture.logs(), "warn"), {

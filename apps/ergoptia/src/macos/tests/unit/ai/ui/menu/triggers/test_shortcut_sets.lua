@@ -73,14 +73,14 @@ end)
 helpers.describe("disarming profile shortcuts", function()
 	helpers.it("releases every chord in id order and keeps the saved ones", function()
 		with_orchestrator({}, function(fixture)
-			fixture.seed("basic", {"ctrl"}, "a")
+			fixture.seed("basic", {"alt"}, "c")
 			fixture.seed("advanced", {"ctrl"}, "b")
 			helpers.assert_eq(fixture.owner.disarm_shortcuts(), true)
 			helpers.assert_eq(fixture.calls(), {
 				"disable h2", "disable h2", "unbind h2", "publish advanced none",
 				"disable h1", "disable h1", "unbind h1", "publish basic none",
 			})
-			helpers.assert_eq(fixture.state.llm_profile_shortcuts, {basic = A, advanced = B})
+			helpers.assert_eq(fixture.state.llm_profile_shortcuts, {basic = C, advanced = B})
 			helpers.assert_eq(only(fixture.logs(), "info"), {"info: AI profile shortcuts disarmed: 2 released."})
 			helpers.assert_eq(fixture.owner.disarm_shortcuts(), true)
 			helpers.assert_eq(fixture.logs(), {"info: AI profile shortcuts disarmed: 0 released."})
