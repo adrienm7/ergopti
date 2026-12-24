@@ -56,6 +56,11 @@ const NO_BREAK_SPACE = '\u00a0';
 function source(language, name) {
 	const text = files[`../../content/legal/${language}/${name}.md`];
 	if (text === undefined) throw new Error(`legal: no ${name} in ${language}`);
+	return text;
+}
+
+/** A filled text with the spaces of its language, wherever each sentence came from. */
+function typeset(language, text) {
 	return language === 'fr' ? text.replace(DOUBLE_SIGNS, NO_BREAK_SPACE) : text;
 }
 
@@ -125,7 +130,7 @@ const marked = new Marked({
  *   `updated` is the date of the last commit that changed its file.
  */
 export function legalPage(language, name) {
-	const text = fill(source(language, name), valuesOf(language));
+	const text = typeset(language, fill(source(language, name), valuesOf(language)));
 	const front = FRONT_MATTER.exec(text);
 	if (!front) throw new Error(`legal: ${language}/${name} has no title and description`);
 	const file = repoPaths.rel('site', `content/legal/${language}/${name}.md`);
