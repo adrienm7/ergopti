@@ -39,15 +39,6 @@
 		".signpath/artifact-configuration.xml": {
 			"slash": 1
 		},
-		"apps/ergoptia/src/_shared/apps/data/app_cloner/families.json": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/_shared/apps/data/encryptor/format.json": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/_shared/apps/engine/secure_apps.lua": {
-			"slash": 1
-		},
 		"apps/ergoptia/src/_shared/core/fs/data/paths/app_dirs.toml": {
 			"slash": 5
 		},
@@ -109,12 +100,6 @@
 			"slash": 14
 		},
 		"apps/ergoptia/src/_shared/core/ui/data/native_theme.toml": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/_shared/data/linux_app_identities.json": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/_shared/data/secure_apps.json": {
 			"slash": 1
 		},
 		"apps/ergoptia/src/_shared/diagnostics/data/control/driver_control.json": {
@@ -298,9 +283,6 @@
 			"slash": 1
 		},
 		"apps/ergoptia/src/_shared/tests/corpus/diagnostics/issue_report_vectors.json": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/_shared/tests/corpus/encryptor/vectors.json": {
 			"slash": 1
 		},
 		"apps/ergoptia/src/_shared/tests/corpus/healthcheck/form_identity_vectors.json": {
@@ -568,9 +550,6 @@
 			"slash": 1
 		},
 		"apps/ergoptia/src/linux/ai/ui/menu/llm.lua": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/linux/apps/encryptor_core.lua": {
 			"slash": 1
 		},
 		"apps/ergoptia/src/linux/core/crypto/crypto.lua": {
@@ -954,27 +933,6 @@
 			"slash": 1
 		},
 		"apps/ergoptia/src/macos/ai/ui/menu/models/manager.lua": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/macos/apps/App Cloner.app/Contents/Info.plist": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/macos/apps/App Cloner.app/Contents/MacOS/AppCloner": {
-			"slash": 2
-		},
-		"apps/ergoptia/src/macos/apps/App Cloner.app/Contents/Resources/clone_app.sh": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/macos/apps/App Cloner.app/Contents/Resources/tint_icon.py": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/macos/apps/Encryptor.app/Contents/Info.plist": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/macos/apps/Encryptor.app/Contents/Resources/encryptor_convert.sh": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/macos/apps/adapters/launcher.lua": {
 			"slash": 1
 		},
 		"apps/ergoptia/src/macos/clipboard/adapters/clipboard.lua": {
@@ -1414,12 +1372,6 @@
 		},
 		"apps/ergoptia/src/windows/ai/ui/model_browser/init.ahk": {
 			"slash": 2
-		},
-		"apps/ergoptia/src/windows/apps/adapters/bundled_apps_native.ahk": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/windows/apps/encryptor_core.ahk": {
-			"slash": 1
 		},
 		"apps/ergoptia/src/windows/core/crypto/crypto.ahk": {
 			"slash": 2
@@ -2042,6 +1994,54 @@
 		},
 		"packages/analysis/optimizer/src/common/optimizer_core.js": {
 			"slash": 2
+		},
+		"packages/features/apps/catalog/common/app_cloner/families.json": {
+			"slash": 1
+		},
+		"packages/features/apps/catalog/common/encryptor/format.json": {
+			"slash": 1
+		},
+		"packages/features/apps/catalog/common/linux_app_identities.json": {
+			"slash": 1
+		},
+		"packages/features/apps/catalog/common/secure_apps.json": {
+			"slash": 1
+		},
+		"packages/features/apps/src/common/engine/secure_apps.lua": {
+			"slash": 1
+		},
+		"packages/features/apps/src/linux/encryptor_core.lua": {
+			"slash": 1
+		},
+		"packages/features/apps/src/macos/App Cloner.app/Contents/Info.plist": {
+			"slash": 1
+		},
+		"packages/features/apps/src/macos/App Cloner.app/Contents/MacOS/AppCloner": {
+			"slash": 2
+		},
+		"packages/features/apps/src/macos/App Cloner.app/Contents/Resources/clone_app.sh": {
+			"slash": 1
+		},
+		"packages/features/apps/src/macos/App Cloner.app/Contents/Resources/tint_icon.py": {
+			"slash": 1
+		},
+		"packages/features/apps/src/macos/Encryptor.app/Contents/Info.plist": {
+			"slash": 1
+		},
+		"packages/features/apps/src/macos/Encryptor.app/Contents/Resources/encryptor_convert.sh": {
+			"slash": 1
+		},
+		"packages/features/apps/src/macos/adapters/launcher.lua": {
+			"slash": 1
+		},
+		"packages/features/apps/src/windows/adapters/bundled_apps_native.ahk": {
+			"slash": 1
+		},
+		"packages/features/apps/src/windows/encryptor_core.ahk": {
+			"slash": 1
+		},
+		"packages/features/apps/tests/common/unit/encryptor/vectors.json": {
+			"slash": 1
 		},
 		"packages/features/dictionary/catalog/common/charset.txt": {
 			"slash": 1

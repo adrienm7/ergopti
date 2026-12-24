@@ -336,8 +336,8 @@ const GENERATORS = [
 	{
 		script: 'codegen/codegen-secure-apps.cjs',
 		outputs: [
-			'{ergoptia.shared}/apps/engine/secure_apps_data.lua',
-			'{ergoptia.shared}/apps/engine/linux_app_identities_data.lua'
+			'{apps.package}/_generated/engine/secure_apps_data.lua',
+			'{apps.package}/_generated/engine/linux_app_identities_data.lua'
 		]
 	},
 	{
