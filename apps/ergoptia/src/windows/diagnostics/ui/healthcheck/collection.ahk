@@ -267,6 +267,8 @@ class DiagnosticCollectionWindows {
 				LoggerWarn("DiagnosticsCollection", "Diagnostic archive acknowledgement was refused.")
 			}
 		}
+		; && hands back its last operand, "" for an archive that is not there.
+		Committed := Committed ? true : false
 		this.Result["phase"] := ExitCode == 0 && Committed && !this.ProgressFault ? "completed" : "failed"
 		this.Result["archive_created"] := Committed
 		this.Result["owner_pending"] := false

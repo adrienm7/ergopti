@@ -61,6 +61,20 @@ for _HCSB_Kind in ["at the bound", "over the bound", "after a fault", "silent", 
 	Test("diagnostics session: the archive acknowledgement is exact, " . _HCSB_Kind . " (healthcheck-collection-session)",
 		_HCSB_Session.Bind(_HCSB_AckRules.Bind(_HCSB_Kind)))
 
+; AHK's && hands back its last operand: a missing archive gave "", which the page
+; reads in JSON as a text and the exit receipt repeats.
+_HCSB_ArchiveFlag(Variant, D) {
+	Stdout := Variant == "silent" ? "" : _HCSB_Acknowledged(D, Variant == "bad digest" ? Map("sha256", "x") : 0)
+	if Variant == "no archive"
+		FileDelete(D.Archive)
+	Sent := _HCSB_Published(D, () => AssertTrue(D.Completed(0, Stdout, "")))
+	for Flag in [D.Result["archive_created"], Sent[1]["archive_created"]]
+		Assert(Flag is Integer && Flag == (Variant == "committed" ? 1 : 0), Variant . ": the flag is a boolean, not a " . Type(Flag))
+}
+for _HCSB_Kind in ["committed", "no archive", "bad digest", "silent"]
+	Test("diagnostics session: archive_created is a boolean, " . _HCSB_Kind . " (archive-created-boolean-2026-12-24)",
+		_HCSB_Session.Bind(_HCSB_ArchiveFlag.Bind(_HCSB_Kind)))
+
 _HCSB_PartialArchive(Variant, D) {
 	Failure := Map("session_id", Variant == "foreign" ? "x" : D.Id, "reason", Variant == "reason" ? "other" : "archive_creation_failed",
 		"partial_retained", Variant == "nothing kept" ? 0 : 1)
