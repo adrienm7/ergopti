@@ -117,9 +117,11 @@ function checkArguments() {
 
 /** The committed list names only screens that are walked and rules that exist. */
 function checkCommittedList() {
-	const left = JSON.parse(fs.readFileSync(LEFT_PATH, 'utf8'));
+	const { lists: left, renderings } = JSON.parse(fs.readFileSync(LEFT_PATH, 'utf8'));
 	const parts = ['app', ...Object.keys(LANGUAGES).map((language) => 'site-' + language)];
 	assert.deepEqual(Object.keys(left).sort(), parts.sort(), 'One list per judged walk');
+	assert.deepEqual(Object.keys(renderings).sort(), parts, 'and the renderings it was judged on');
+	for (const count of Object.values(renderings)) assert.ok(count > 0, 'A walk sees something');
 	const windows = new Set(WINDOWS.map((target) => target.id));
 	const pages = fs.readdirSync(path.join(ROOT, 'apps/ergoptia/src/_shared/ui'));
 	const known = new Set([...windows, ...pages, ...AUDITED_ROUTES, ...Object.values(REPEATED)]);

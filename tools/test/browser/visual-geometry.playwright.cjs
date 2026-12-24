@@ -124,10 +124,14 @@ function withBrowser(chromium, use) {
 const describeRow = (row) =>
 	`${nameOf(row)}\n      ${row.detail}${row.text ? ` « ${row.text} »` : ''}\n      in ${row.seen.slice(0, 4).join(', ')}${row.seen.length > 4 ? ` and ${row.seen.length - 4} more` : ''}`;
 
-/** Compares with the committed list; with --shrink, rewrites it when nothing is new. */
-function judge(rows, stale, { list, shrink }) {
+/**
+ * Compares with the committed list; with --shrink, rewrites it when nothing is
+ * new. A walk that saw fewer renderings than the list was written from is
+ * refused too: a tab it no longer reaches would read as a defect fixed.
+ */
+function judge({ rows, stale, renderings }, { list, shrink }) {
 	const left = JSON.parse(fs.readFileSync(LEFT_PATH, 'utf8'));
-	const { added, fixed } = compareWithList(rows, left[list]);
+	const { added, fixed } = compareWithList(rows, left.lists[list]);
 	for (const row of rows.filter((each) => added.includes(nameOf(each))))
 		console.error('  new: ' + describeRow(row));
 	for (const name of stale) console.error('  exception that excuses nothing: ' + name);
@@ -138,10 +142,16 @@ function judge(rows, stale, { list, shrink }) {
 	);
 	assert.deepEqual(stale, [], 'Remove the exceptions that excuse nothing');
 	if (shrink) {
-		left[list] = listOf(rows);
+		left.lists[list] = listOf(rows);
+		left.renderings[list] = renderings;
 		fs.writeFileSync(LEFT_PATH, JSON.stringify(left, null, '\t') + '\n');
 		return;
 	}
+	const least = left.renderings[list];
+	assert.ok(
+		renderings >= least,
+		`Only ${renderings} renderings of ${least}: a view was not reached; if it is gone, use --shrink`
+	);
 	assert.deepEqual(fixed, [], 'Fixed: remove them from the list with --shrink');
 }
 
@@ -165,7 +175,7 @@ async function main(args = process.argv.slice(2)) {
 		return;
 	}
 	console.log(`Visual geometry of the ${options.part}: ${total}.`);
-	judge(rows, defects.staleExcuses(), options);
+	judge({ rows, stale: defects.staleExcuses(), renderings }, options);
 }
 
 module.exports = { LEFT_PATH, main, readArguments };

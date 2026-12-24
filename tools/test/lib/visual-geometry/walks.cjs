@@ -20,11 +20,13 @@ const { WINDOWS } = require('../../browser/app-windows-fixtures.cjs');
 const { AUDITED_ROUTES } = require('../../browser/site-accessibility.playwright.cjs');
 const { APP_SERVE_ROOT, serveStatic } = require('../app-window-host.cjs');
 const { sizeOf, statesOf, withFilledWindow } = require('../app-window-visit.cjs');
-const { openSitePage, withSite, withSiteContext } = require('../site-visit.cjs');
+const { loadSitePage, openSitePage, withSite, withSiteContext } = require('../site-visit.cjs');
 const { LANGUAGES, VIEWS, inFrame, showView } = require('./views.cjs');
 
 // Longest a frame may stay busy (aria-busy="true") before the walk fails.
 const BUSY_TIMEOUT_MS = 60000;
+// Time a click is given to leave its page before the page is looked at.
+const LEAVE_MS = 200;
 // The language of the site's pages is in their address; their frames alone
 // follow the browser, so a page without one is walked in one language.
 const PAGE_LANGUAGE = 'fr';
@@ -50,6 +52,9 @@ async function assertLanguage({ frame, name }) {
 	const shown = await frame.evaluate(() => document.documentElement.lang);
 	assert.equal(shown.slice(0, 2), asked, name + ' in the walked language');
 }
+
+/** Whether a screen is a window of the app. */
+const isWindow = (name) => WINDOWS.some((target) => target.id === name);
 
 /** The app's jobs: one per window, state and language. */
 function appJobs(languages, only) {
@@ -168,34 +173,69 @@ async function lookAround(page, documents, context, look) {
 	for (const [view, settings] of Object.entries(VIEWS)) {
 		await showView(page, settings);
 		for (const { frame, name } of documents) {
-			await inFrame(frame, async () => {
+			const lookAt = async () => {
 				await settled(frame);
 				await look({ page, frame, screen: name || context.route, ...context, view });
-			});
+			};
+			// A page swaps its demos of the app's windows, which have their own walk;
+			// any other document that goes away is a hole in this one.
+			await (isWindow(name) ? inFrame(frame, lookAt) : lookAt());
 		}
 	}
 	await showView(page, VIEWS.computer);
 }
 
-/** Looks at a document on each of its views, in each panel it opens, then unfolded. */
-async function openEverything(page, shown, where, look) {
-	const { frame } = shown;
+/** Marks a document, so that another one in its place is told apart from it. */
+const mark = (frame) => frame.evaluate(() => (window.__geometryWalked = true));
+
+/** Whether the marked document is still there once a click had time to leave it. */
+async function stayed(page, frame) {
+	await page.waitForTimeout(LEAVE_MS);
+	await page.waitForLoadState();
+	const marked = await inFrame(frame, () => frame.evaluate(() => window.__geometryWalked === true));
+	return marked === true;
+}
+
+/**
+ * Looks at a document on each of its views, then unfolded, then in each panel
+ * it opens.
+ * @param {object} page - The page that shows it.
+ * @param {{frame: object, name: string|null}} document - The document.
+ * @param {object} where - The route, the language and the share of the walk.
+ * @param {function(object): Promise<void>} look - Called on each rendering.
+ * @param {function(): Promise<void>} reopen - Loads the page again.
+ */
+async function openEverything(page, document, where, look, reopen) {
 	const { share, ...context } = where;
+	let shown = document;
 	let states = 0;
 	const lookNow = async (state) => {
 		if (states++ % share.of === share.part)
 			await lookAround(page, [shown], { ...context, state }, look);
 	};
-	const clicked = [];
-	for (let name; (name = await clickNext(frame, TABS, clicked)) !== null; clicked.push(name))
-		await lookNow('tab-' + name);
-	if (await unfold(frame)) await lookNow('unfolded');
-	const seen = [];
-	for (let name; (name = await clickNext(frame, OPENERS, seen)) !== null; ) {
-		seen.push(name);
-		await lookNow('open-' + name);
-		await closeOpened(frame, name);
-	}
+	// A tab can open another page (the Comparer's « Optimise »): that page has
+	// its own walk, and this one goes on from where it was.
+	const comeBack = async () => {
+		await reopen();
+		shown = documentsOf(page).find(({ name }) => name === document.name);
+		assert.ok(shown, `${document.name || where.route} is shown again`);
+		await settled(shown.frame);
+		await mark(shown.frame);
+	};
+	const openEach = async (selector, state, close) => {
+		const names = [];
+		for (let name; (name = await clickNext(shown.frame, selector, names)) !== null; ) {
+			names.push(name);
+			if (await stayed(page, shown.frame)) {
+				await lookNow(state + name);
+				if (close) await closeOpened(shown.frame, name);
+			} else await comeBack();
+		}
+	};
+	await mark(shown.frame);
+	await openEach(TABS, 'tab-', false);
+	if (await unfold(shown.frame)) await lookNow('unfolded');
+	await openEach(OPENERS, 'open-', true);
 }
 
 /**
@@ -204,7 +244,7 @@ async function openEverything(page, shown, where, look) {
  * has its own walk.
  */
 function firstShown(name, { route, opened, language }) {
-	if (WINDOWS.some((target) => target.id === name)) return false;
+	if (isWindow(name)) return false;
 	const owner = Object.keys(SPLIT).find((each) => SPLIT[each].screen === name);
 	if (owner) return route === owner;
 	const key = `${name} ${language}`;
@@ -225,8 +265,8 @@ async function walkPage(context, inflight, address, job, look) {
 		if (share.part === 0)
 			await lookAround(page, documents, { route, language, state: 'loaded' }, look);
 		for (const shown of documents.filter(({ name }) => !name || firstShown(name, job)))
-			await inFrame(shown.frame, () =>
-				openEverything(page, shown, { route, language, share }, look)
+			await openEverything(page, shown, { route, language, share }, look, () =>
+				loadSitePage(page, inflight, address)
 			);
 	} finally {
 		await page.close();
