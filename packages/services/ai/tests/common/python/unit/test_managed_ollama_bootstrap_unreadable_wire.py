@@ -1,3 +1,5 @@
+# packages/services/ai/tests/common/python/unit/test_managed_ollama_bootstrap_unreadable_wire.py
+
 """An unreadable session wire is refused as the session, not as the policy.
 
 Root cause encoded: the JSON reader raises a policy refusal, which authenticate()

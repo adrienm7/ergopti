@@ -1,4 +1,5 @@
-# packages/services/ai/tests/common/unit/python/test_managed_ollama_bootstrap_mutation.py
+# packages/services/ai/tests/common/python/unit/test_managed_ollama_bootstrap_mutation.py
+
 """Pin the private bootstrap envelope, its contract admission and the capture."""
 
 import base64
@@ -12,7 +13,7 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
-SOURCE = Path(__file__).resolve().parents[4] / "src/common/adapters/python"
+SOURCE = Path(__file__).resolve().parents[4] / "src" / "common" / "adapters" / "python"
 SPEC = importlib.util.spec_from_file_location(
     "bootstrap_mutation_subject", SOURCE / "managed_ollama_bootstrap.py"
 )
