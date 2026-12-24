@@ -11418,25 +11418,8 @@
 			"complex_function": 1,
 			"dead_export": 1
 		},
-		"apps/site/src/web/lib/js/getGitHubRelease.js": {
-			"complex_function": 1
-		},
-		"apps/site/src/web/lib/js/wrapKbdWithPunctuation.js": {
-			"complex_function": 1
-		},
 		"apps/site/src/web/lib/keyboard/keyLegend.js": {
 			"dead_export": 1
-		},
-		"apps/site/src/web/lib/keyboard/siteKeyboard.js": {
-			"complex_function": 1,
-			"dead_export": 3,
-			"long_file": 3
-		},
-		"apps/site/src/web/lib/stores_infos.js": {
-			"dead_export": 1
-		},
-		"apps/site/src/web/routes/ergoptia/locales/en.js": {
-			"long_file": 3
 		},
 		"apps/video/src/common/lib/data.ts": {
 			"dead_export": 3
@@ -13823,11 +13806,6 @@
 			"dead_export": 3,
 			"long_function": 1
 		},
-		"tools/test/browser/site-keyboard-board.cjs": {
-			"dead_export": 1,
-			"long_file": 4,
-			"long_function": 1
-		},
 		"tools/test/browser/site-reading.cjs": {
 			"complex_function": 3,
 			"duplicate_block": 2,
@@ -13835,9 +13813,7 @@
 			"long_function": 1
 		},
 		"tools/test/browser/site-structure.playwright.cjs": {
-			"dead_export": 8,
-			"long_file": 5,
-			"long_function": 1
+			"dead_export": 3
 		},
 		"tools/test/browser/studio-controls.cjs": {
 			"duplicate_block": 6,
@@ -14449,9 +14425,6 @@
 			"duplicate_block": 1
 		},
 		"tools/test/test-emulation-picker-page.cjs": {
-			"duplicate_block": 1
-		},
-		"tools/test/test-ergopti-plus-languages.cjs": {
 			"duplicate_block": 1
 		},
 		"tools/test/test-error-dialog-page.cjs": {
@@ -15200,18 +15173,14 @@
 			"long_function": 1
 		},
 		"tools/test/test-site-accessibility-ratchet.cjs": {
-			"long_file": 5,
+			"long_file": 4,
 			"long_function": 3
 		},
-		"tools/test/test-site-former-routes.cjs": {
-			"long_function": 1
-		},
-		"tools/test/test-site-github-release.cjs": {
-			"long_file": 7,
+		"tools/test/test-site-build-identity.cjs": {
+			"long_file": 4,
 			"long_function": 4
 		},
-		"tools/test/test-site-hotstring-overlays.cjs": {
-			"duplicate_block": 1,
+		"tools/test/test-site-former-routes.cjs": {
 			"long_function": 1
 		},
 		"tools/test/test-site-image-alternatives.cjs": {
@@ -15219,9 +15188,6 @@
 		},
 		"tools/test/test-site-keyboard-no-typed-characters.cjs": {
 			"complex_function": 1
-		},
-		"tools/test/test-site-languages.cjs": {
-			"duplicate_block": 1
 		},
 		"tools/test/test-site-learn-content.cjs": {
 			"long_function": 1
@@ -15234,9 +15200,6 @@
 		},
 		"tools/test/test-site-seo-gate.cjs": {
 			"long_function": 1
-		},
-		"tools/test/test-site-tap-hold-legends.cjs": {
-			"duplicate_block": 1
 		},
 		"tools/test/test-site-video-captions.cjs": {
 			"complex_function": 1,

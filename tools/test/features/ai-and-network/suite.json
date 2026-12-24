@@ -557,7 +557,7 @@
 		},
 		{
 			"id": "js-ai-keystroke-bench",
-			"ordinal": 761,
+			"ordinal": 760,
 			"name": "AI keystroke benchmark sends the app's prediction request and measures what it claims, against its mock server",
 			"cmd": "node",
 			"args": ["tools/test/test-ai-keystroke-bench.cjs"],
@@ -565,7 +565,7 @@
 		},
 		{
 			"id": "download-sites",
-			"ordinal": 766,
+			"ordinal": 764,
 			"name": "every driver download is registered with the user action, consent or enabled AI that admits it, and no AI download is reachable with AI off and the default configuration",
 			"cmd": "node",
 			"args": ["tools/test/test-download-sites.cjs"],
@@ -573,7 +573,7 @@
 		},
 		{
 			"id": "windows-relay-hop-socks-methods",
-			"ordinal": 769,
+			"ordinal": 767,
 			"name": "the Windows relay hop offers the SOCKS username method only with credentials and goes on only with a method it offered (RFC 1928), refusing 0xFF and any other answer",
 			"cmd": "node",
 			"args": ["tools/test/test-windows-relay-hop-socks-methods.cjs"],
@@ -581,7 +581,7 @@
 		},
 		{
 			"id": "ahk-ai-runtime-boundary",
-			"ordinal": 774,
+			"ordinal": 773,
 			"name": "every reference the Windows driver makes into its AI runtime (ai/graph.ahk) without an IsSet guard is in the ledger, which only shrinks",
 			"cmd": "node",
 			"args": ["tools/test/test-ahk-ai-runtime-boundary.cjs"],
@@ -589,7 +589,7 @@
 		},
 		{
 			"id": "js-0571",
-			"ordinal": 899,
+			"ordinal": 893,
 			"name": "docs/network-connections.md names every external host the code declares",
 			"cmd": "node",
 			"args": ["tools/test/test-network-connections-document.cjs"],
@@ -597,7 +597,7 @@
 		},
 		{
 			"id": "js-windows-download-resume",
-			"ordinal": 953,
+			"ordinal": 947,
 			"name": "Windows takes an interrupted download up again where it stopped (Ollama and the app's update)",
 			"cmd": "node",
 			"args": ["tools/test/test-windows-download-resume.cjs"],

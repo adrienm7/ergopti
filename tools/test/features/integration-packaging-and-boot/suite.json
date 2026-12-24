@@ -236,7 +236,7 @@
 		},
 		{
 			"id": "native-missing-acl-is-empty",
-			"ordinal": 828,
+			"ordinal": 827,
 			"name": "every native owned-runtime ACL check reads a missing ACL as the empty ACL",
 			"cmd": "node",
 			"args": ["tools/test/test-native-missing-acl-is-empty.cjs"],
@@ -261,7 +261,7 @@
 		},
 		{
 			"id": "macos-engine-names",
-			"ordinal": 839,
+			"ordinal": 838,
 			"name": "the macOS build names the application, never Hammerspoon, in the embedded engine's names and permission prompts",
 			"cmd": "node",
 			"args": ["tools/test/test-macos-engine-names.cjs"],
@@ -287,7 +287,7 @@
 		},
 		{
 			"id": "js-linux-install-sandbox-2",
-			"ordinal": 898,
+			"ordinal": 896,
 			"name": "Linux install.sh leaves a working first install (sandboxed real run, share 2 of 4)",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-install-sandbox.cjs", "--part=2/4"],
@@ -295,7 +295,7 @@
 		},
 		{
 			"id": "js-linux-install-sandbox-3",
-			"ordinal": 901,
+			"ordinal": 898,
 			"name": "Linux install.sh leaves a working first install (sandboxed real run, share 3 of 4)",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-install-sandbox.cjs", "--part=3/4"],
@@ -303,7 +303,7 @@
 		},
 		{
 			"id": "js-linux-install-sandbox-4",
-			"ordinal": 905,
+			"ordinal": 902,
 			"name": "Linux install.sh leaves a working first install (sandboxed real run, share 4 of 4)",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-install-sandbox.cjs", "--part=4/4"],
@@ -311,7 +311,7 @@
 		},
 		{
 			"id": "js-linux-ownership-receipt",
-			"ordinal": 914,
+			"ordinal": 911,
 			"name": "the Linux ownership receipt lists a readable payload every time and refuses any other",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-ownership-receipt.cjs"],
@@ -319,7 +319,7 @@
 		},
 		{
 			"id": "js-linux-bundle-payload",
-			"ordinal": 923,
+			"ordinal": 920,
 			"name": "Linux bundle payload",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-bundle-payload.cjs"],
@@ -327,7 +327,7 @@
 		},
 		{
 			"id": "js-compact-lua-payload",
-			"ordinal": 924,
+			"ordinal": 921,
 			"name": "packaged Lua without comments compiles to the same chunks",
 			"cmd": "node",
 			"args": ["tools/test/test-compact-lua-payload.cjs"],
@@ -337,7 +337,7 @@
 		},
 		{
 			"id": "js-recompress-zip",
-			"ordinal": 926,
+			"ordinal": 923,
 			"name": "the recompressed Windows bundle keeps every member and byte",
 			"cmd": "node",
 			"args": ["tools/test/test-recompress-zip.cjs"],
@@ -346,7 +346,7 @@
 		},
 		{
 			"id": "js-package-size-budgets",
-			"ordinal": 927,
+			"ordinal": 924,
 			"name": "each package is weighed against its size budget before upload",
 			"cmd": "node",
 			"args": ["tools/test/test-package-size-budgets.cjs"],
@@ -354,7 +354,7 @@
 		},
 		{
 			"id": "js-corpus-table-pack",
-			"ordinal": 928,
+			"ordinal": 925,
 			"name": "packed corpus tables read back unchanged and hold no scanned word",
 			"cmd": "node",
 			"args": ["tools/test/test-corpus-table-pack.cjs"],
@@ -371,7 +371,7 @@
 		},
 		{
 			"id": "macos-update-identity",
-			"ordinal": 963,
+			"ordinal": 960,
 			"name": "a macOS release keeps the update key and the certificate of the published applications",
 			"cmd": "node",
 			"args": ["tools/test/test-macos-update-identity.cjs"],
@@ -379,7 +379,7 @@
 		},
 		{
 			"id": "macos-update-proof",
-			"ordinal": 964,
+			"ordinal": 961,
 			"name": "a macOS release waits until the published applications have updated to it",
 			"cmd": "node",
 			"args": ["tools/test/test-macos-update-proof.cjs"],
@@ -388,7 +388,7 @@
 		},
 		{
 			"id": "linux-update-proof",
-			"ordinal": 968,
+			"ordinal": 966,
 			"name": "the published Linux releases update themselves to the package of the run",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-update-proof.cjs"],
@@ -397,7 +397,7 @@
 		},
 		{
 			"id": "windows-update-proof",
-			"ordinal": 969,
+			"ordinal": 968,
 			"name": "the published Windows applications update themselves to the application of the run",
 			"cmd": "node",
 			"args": ["tools/test/test-windows-update-proof.cjs"],
@@ -406,7 +406,7 @@
 		},
 		{
 			"id": "js-compact-bundle-sources",
-			"ordinal": 994,
+			"ordinal": 991,
 			"name": "bundled scripts, styles and data without comments keep their code and lines",
 			"cmd": "node",
 			"args": ["tools/test/test-compact-bundle-sources.cjs"],
@@ -414,7 +414,7 @@
 		},
 		{
 			"id": "linux-public-names",
-			"ordinal": 995,
+			"ordinal": 992,
 			"name": "a standalone Linux installation takes the application's command, unit and login entry, its start at login neither lost nor doubled",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-public-names.cjs"],
@@ -422,7 +422,7 @@
 		},
 		{
 			"id": "macos-applescripts",
-			"ordinal": 996,
+			"ordinal": 993,
 			"name": "the bundled macOS apps run AppleScript the build compiled from their source, and none is committed",
 			"cmd": "node",
 			"args": ["tools/test/test-macos-applescripts.cjs"],

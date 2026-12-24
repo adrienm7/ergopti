@@ -21,11 +21,11 @@ driver or the site shows up at the next render with no synchronisation step:
 | Hotstring editor, model catalogue, dashboards | The driver's real windows (`apps/ergoptia/src/_shared/ui/`), rendered live                     |
 | Data those windows show                       | `apps/site/src/web/lib/js/driverWindowHost.js`, the host module the website uses too           |
 | Dashboard demo data                           | `<site_demo>/*_prefetch.json` (`tools/dev/gen-demo-metrics.cjs`)                               |
-| Figures (2,994 hotstrings, 110 models…)       | The sales page's build-time loader, `apps/site/src/web/routes/ergoptia/+page.server.js`        |
+| Figures (2,994 hotstrings, 110 models…)       | `src/common/scripts/driver-facts.mjs`, from the driver's files                                 |
 | Hotstring outputs (`pex★` → `par exemple`)    | The driver's hotstring TOML files; only the triggers live in `catalog/common/demo-script.json` |
 | Tap-holds, action labels, gesture count       | `_shared/tap_hold/data/defaults.toml`, `actions.toml`, `en.json`, the menu manifest            |
 | Tooltip look and AI line colours              | `_shared/core/ui/data/tooltip/constants.toml`                                                  |
-| Colours, gradients, radii, fonts              | The site's CSS (`global.css`, `ergopti_name.css`, `ergoptia.css`), imported                    |
+| Colours, gradients, radii, fonts              | `src/common/styles/theme.css`                                                                  |
 | Music and interface sounds                    | Synthesised by `src/common/scripts/make-audio.mjs`; no licensed asset                          |
 
 `src/common/scripts/prepare.mjs` runs before every studio session and render. It fails

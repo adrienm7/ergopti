@@ -183,7 +183,7 @@
 		{
 			"id": "js-0156",
 			"ordinal": 168,
-			"name": "showcase page lists each catalogue action on exactly its declared drivers",
+			"name": "the film counts each catalogue action on exactly its declared drivers",
 			"cmd": "node",
 			"args": ["tools/test/test-showcase-action-platforms.cjs"],
 			"repro": "npm run test:showcase-action-platforms"
@@ -823,7 +823,7 @@
 		},
 		{
 			"id": "hotstring-bare-colon-catalogue",
-			"ordinal": 711,
+			"ordinal": 710,
 			"name": "a bare colon ends a trigger and no shipped catalogue rule rewrites text a bare colon follows",
 			"cmd": "node",
 			"args": ["tools/test/test-hotstring-bare-colon-catalogue.cjs"],
@@ -832,7 +832,7 @@
 		},
 		{
 			"id": "chord-refused-actions-single-source",
-			"ordinal": 712,
+			"ordinal": 711,
 			"name": "key-combination chords refuse one list of actions: the shared one-shot Shift ids and the Windows and Linux copies",
 			"cmd": "node",
 			"args": ["tools/test/test-chord-refused-actions-single-source.cjs"],
@@ -840,7 +840,7 @@
 		},
 		{
 			"id": "js-user-workflow-model",
-			"ordinal": 731,
+			"ordinal": 730,
 			"name": "a user workflow file is accepted and refused alike by the editor's JS check and the shared Lua model, which both Lua suites replay with its interpreter and runner",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-workflow-model-vectors.cjs"],
@@ -848,7 +848,7 @@
 		},
 		{
 			"id": "js-hotstring-editor-action-entry",
-			"ordinal": 732,
+			"ordinal": 731,
 			"name": "hotstring editor stores an entry's action and its erase-trigger option",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-hotstring-editor-action-entry.cjs"],
@@ -856,7 +856,7 @@
 		},
 		{
 			"id": "js-hotstring-editor-trigger-capture",
-			"ordinal": 733,
+			"ordinal": 732,
 			"name": "hotstring editor: only the trigger field records raw keys; every other Ergopti field keeps the emulation and the hotstrings",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-hotstring-editor-trigger-capture.cjs"],
@@ -864,7 +864,7 @@
 		},
 		{
 			"id": "auto-click-resize-vectors",
-			"ordinal": 734,
+			"ordinal": 733,
 			"name": "auto-click library images are resized by the exact rational ratio of two display scales, identically in every driver",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-auto-click-resize-vectors.cjs"],
@@ -872,7 +872,7 @@
 		},
 		{
 			"id": "keyboard-hook-guard-contract",
-			"ordinal": 735,
+			"ordinal": 734,
 			"name": "Windows keyboard hook guard: shared timings, forced reinstall, skipped under a held key or an input transaction, boot and shutdown own the lifecycle",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-keyboard-hook-guard-contract.cjs"],
@@ -880,7 +880,7 @@
 		},
 		{
 			"id": "hotstring-template-vectors",
-			"ordinal": 736,
+			"ordinal": 735,
 			"name": "the hotstring template corpus replays through the JavaScript engine port and covers every registry variable, filter and refusal",
 			"cmd": "node",
 			"args": ["tools/test/test-hotstring-template-vectors.cjs"],
@@ -896,7 +896,7 @@
 		},
 		{
 			"id": "hotstring-template-windows-gate",
-			"ordinal": 754,
+			"ordinal": 753,
 			"name": "until Windows has a template executor, the editor disables the template box and panel with a reason, keeps a flagged entry's flag, and the AutoHotkey personal path keeps and refuses it",
 			"cmd": "node",
 			"args": ["tools/test/test-hotstring-template-windows-gate.cjs"],
@@ -904,7 +904,7 @@
 		},
 		{
 			"id": "hotstring-conflicts",
-			"ordinal": 758,
+			"ordinal": 757,
 			"name": "every bundled hotstring entry carries the conflicts tag its word lists give, and a missing, stale, misplaced or unknown tag fails",
 			"cmd": "node",
 			"args": ["tools/test/test-hotstring-conflicts.cjs"],
@@ -912,7 +912,7 @@
 		},
 		{
 			"id": "hotstring-catalogue-regressions",
-			"ordinal": 759,
+			"ordinal": 758,
 			"name": "the shipped hotstring catalogue types its regression sentences as expected: no rule fires inside another word",
 			"cmd": "node",
 			"args": ["tools/test/test-hotstring-catalogue-regressions.cjs"],
@@ -920,7 +920,7 @@
 		},
 		{
 			"id": "hotstring-catalogue-collisions",
-			"ordinal": 762,
+			"ordinal": 761,
 			"name": "no two shipped hotstring sections claim one trigger with different outputs unless the collision allowlist says why, and the drivers' collision report vectors hold",
 			"cmd": "node",
 			"args": ["tools/test/test-hotstring-catalogue-collisions.cjs"],
@@ -928,7 +928,7 @@
 		},
 		{
 			"id": "dictionaries",
-			"ordinal": 763,
+			"ordinal": 762,
 			"name": "the dictionary layer's data are current, attributed and pinned, and a changed dictionary fails the check",
 			"cmd": "node",
 			"args": ["tools/test/test-dictionaries.cjs"],
@@ -944,7 +944,7 @@
 		},
 		{
 			"id": "action-catalogue-word-line-deletion",
-			"ordinal": 829,
+			"ordinal": 828,
 			"name": "word and line deletions are offered on every OS, found by the picker search and send each OS's keys",
 			"cmd": "node",
 			"args": ["tools/test/test-action-catalogue-word-line-deletion.cjs"],
@@ -952,7 +952,7 @@
 		},
 		{
 			"id": "wrap-symbol-catalogue-policy",
-			"ordinal": 835,
+			"ordinal": 834,
 			"name": "the wrap catalogue keeps its groups, ASCII coverage, default-off replacements and dash labels",
 			"cmd": "node",
 			"args": ["tools/test/test-wrap-symbol-catalogue-policy.cjs"],
@@ -960,7 +960,7 @@
 		},
 		{
 			"id": "action-catalogue-copilot",
-			"ordinal": 841,
+			"ordinal": 840,
 			"name": "the Copilot action is offered on Windows, explained on macOS and Linux and presses the Copilot key chord",
 			"cmd": "node",
 			"args": ["tools/test/test-action-catalogue-copilot.cjs"],
@@ -968,7 +968,7 @@
 		},
 		{
 			"id": "hotstring-quote-word-boundaries-single-source",
-			"ordinal": 842,
+			"ordinal": 841,
 			"name": "a curly double quote opens a word for word-start hotstrings on Windows, macOS and Linux alike",
 			"cmd": "node",
 			"args": ["tools/test/test-hotstring-quote-word-boundaries-single-source.cjs"],
@@ -976,7 +976,7 @@
 		},
 		{
 			"id": "tap-hold-web",
-			"ordinal": 849,
+			"ordinal": 848,
 			"name": "the browser tap-hold engine replays the shared tap-hold decision and thumb Backspace corpora and its generated data is fresh",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": [
@@ -988,7 +988,7 @@
 		},
 		{
 			"id": "keyboard-web-corpora",
-			"ordinal": 850,
+			"ordinal": 849,
 			"name": "keyboard-web replays the CapsWord, repeat-key, magic-key and recommended-layer corpora",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-keyboard-web-corpora.cjs"],
@@ -996,7 +996,7 @@
 		},
 		{
 			"id": "keyboard-web-generated",
-			"ordinal": 852,
+			"ordinal": 851,
 			"name": "keyboard-web projections equal their generators, the layer loader and the layer editor labels",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-keyboard-web-generated.cjs"],
@@ -1004,7 +1004,7 @@
 		},
 		{
 			"id": "keyboard-web-unit",
-			"ordinal": 854,
+			"ordinal": 853,
 			"name": "keyboard-web CapsWord session, layer repeat count and repeat rule units",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": [
@@ -1017,7 +1017,7 @@
 		},
 		{
 			"id": "hotstring-import",
-			"ordinal": 856,
+			"ordinal": 855,
 			"name": "the shared hotstring import reads every corpus format to its expected rows, plans new, duplicate and conflicting triggers, applies and reverts an import, reports unknown files by structure only, and the editor loads the readers in the command line's order",
 			"cmd": "node",
 			"args": ["tools/test/test-hotstring-import.cjs"],
@@ -1025,7 +1025,7 @@
 		},
 		{
 			"id": "hotstring-import-command-line",
-			"ordinal": 857,
+			"ordinal": 856,
 			"name": "npm run migrate edits personal_hotstrings.toml losslessly and undoes it, finds the installed tools the drivers find, and reports both the hotstrings and the remaps of one script",
 			"cmd": "node",
 			"args": ["tools/test/test-hotstring-import-command-line.cjs"],
@@ -1033,7 +1033,7 @@
 		},
 		{
 			"id": "hotstring-import-choices",
-			"ordinal": 900,
+			"ordinal": 897,
 			"name": "the shared hotstring import brings each new row on, turned off or not at all as the user chose, advises on triggers another entry has already, keeps the editor's order and reads the editor's own export back",
 			"cmd": "node",
 			"args": ["tools/test/test-hotstring-import-choices.cjs"],
@@ -1041,7 +1041,7 @@
 		},
 		{
 			"id": "hotstring-template-locales",
-			"ordinal": 902,
+			"ordinal": 899,
 			"name": "hotstring template dates and numbers equal Unicode CLDR in every driver language",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-hotstring-template-locales.cjs"],
@@ -1049,7 +1049,7 @@
 		},
 		{
 			"id": "hotstring-choice-page",
-			"ordinal": 903,
+			"ordinal": 900,
 			"name": "hotstring choice list at the caret: written order, arrows, digits, Enter or Tab, one answer, 21 locales",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-hotstring-choice-page.cjs"],
@@ -1057,7 +1057,7 @@
 		},
 		{
 			"id": "hotstring-editor-results",
-			"ordinal": 904,
+			"ordinal": 901,
 			"name": "hotstring editor: other results in order, errors as typed, and functions added to the variable at the caret",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-hotstring-editor-results.cjs"],
@@ -1065,7 +1065,7 @@
 		},
 		{
 			"id": "hotstring-forgotten-accents",
-			"ordinal": 922,
+			"ordinal": 919,
 			"name": "forgotten accents are repaired and correct French, English and code are left alone",
 			"cmd": "node",
 			"args": ["tools/test/test-hotstring-forgotten-accents.cjs"],
@@ -1073,7 +1073,7 @@
 		},
 		{
 			"id": "hotstring-english-words",
-			"ordinal": 929,
+			"ordinal": 926,
 			"name": "with English among the typed languages no recommended hotstring changes a common English word, and every rule that would carries the tag that stops it",
 			"cmd": "node",
 			"args": ["tools/test/test-hotstring-english-words.cjs"],
@@ -1081,7 +1081,7 @@
 		},
 		{
 			"id": "terminal-copy-never-interrupts",
-			"ordinal": 930,
+			"ordinal": 927,
 			"name": "Copy never sends Ctrl+C to a terminal, and every terminal a driver knows has its own keys",
 			"cmd": "node",
 			"args": ["tools/test/test-terminal-copy-never-interrupts.cjs"],
@@ -1089,7 +1089,7 @@
 		},
 		{
 			"id": "shortcut-sequences-corpus",
-			"ordinal": 931,
+			"ordinal": 928,
 			"name": "double taps, chord sequences and the leader key decide the same in the page twin as on the drivers, and their defaults have one source",
 			"cmd": "node",
 			"args": ["tools/test/test-shortcut-sequences-corpus.cjs"],
@@ -1097,7 +1097,7 @@
 		},
 		{
 			"id": "shortcut-sequences-recorder",
-			"ordinal": 933,
+			"ordinal": 930,
 			"name": "the trigger recorder writes a double tap, a chord sequence or a leader sequence the way it is pressed, on each platform",
 			"cmd": "node",
 			"args": ["tools/test/test-shortcut-sequences-recorder.cjs"],
@@ -1105,7 +1105,7 @@
 		},
 		{
 			"id": "recommended-settings-agree",
-			"ordinal": 950,
+			"ordinal": 948,
 			"name": "no recommended setting hides another one: pairs, script chords, the CapsWord rule and the navigation layer agree on every OS",
 			"cmd": "node",
 			"args": ["tools/test/test-recommended-settings-agree.cjs"],
@@ -1113,7 +1113,7 @@
 		},
 		{
 			"id": "layer-key-words",
-			"ordinal": 952,
+			"ordinal": 950,
 			"name": "every layer action reads on a drawn key, on two lines and uncut, in every language",
 			"cmd": "node",
 			"args": ["tools/test/test-layer-key-words.cjs"],
@@ -1121,7 +1121,7 @@
 		},
 		{
 			"id": "tap-dance-fields-single-source",
-			"ordinal": 967,
+			"ordinal": 964,
 			"name": "the maximum of a tap dance and its fields are declared once, and both corpus replays pin its size",
 			"cmd": "node",
 			"args": ["tools/test/test-tap-dance-fields-single-source.cjs"],
@@ -1129,7 +1129,7 @@
 		},
 		{
 			"id": "hotstring-english-misspellings",
-			"ordinal": 976,
+			"ordinal": 973,
 			"name": "common English misspellings are corrected and correct English, French and code are left alone",
 			"cmd": "node",
 			"args": ["tools/test/test-hotstring-english-misspellings.cjs"],
@@ -1137,7 +1137,7 @@
 		},
 		{
 			"id": "keyboard-map-model",
-			"ordinal": 977,
+			"ordinal": 974,
 			"name": "« My keyboard » reads every row the drivers send, finds the settings that hide one another and refuses a snapshot it cannot read whole",
 			"cmd": "node",
 			"args": ["tools/test/test-keyboard-map-model.cjs"],
@@ -1145,7 +1145,7 @@
 		},
 		{
 			"id": "keyboard-map-view",
-			"ordinal": 1000,
+			"ordinal": 997,
 			"name": "« My keyboard » shows each view its own settings and draws no link over a label",
 			"cmd": "node",
 			"args": ["tools/test/test-keyboard-map-view.cjs"],
@@ -1153,7 +1153,7 @@
 		},
 		{
 			"id": "scroll-notches-single-source",
-			"ordinal": 1001,
+			"ordinal": 998,
 			"name": "one scroll action turns the wheel by the same number of notches on every system",
 			"cmd": "node",
 			"args": ["tools/test/test-scroll-notches-single-source.cjs"],
@@ -1161,7 +1161,7 @@
 		},
 		{
 			"id": "home-row-single-source",
-			"ordinal": 1002,
+			"ordinal": 999,
 			"name": "home row modifiers: one board of keys, hands, orders and bounds, and a schema that says the same",
 			"cmd": "node",
 			"args": ["tools/test/test-home-row-single-source.cjs"],

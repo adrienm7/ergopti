@@ -6,7 +6,7 @@
 	</defs>
 	<rect width="1240" height="636" fill="#ffffff"/>
 	<text x="30" y="34" font-size="18" font-weight="600" fill="#1f2328">Module dependencies</text>
-	<text x="30" y="56" font-size="12" fill="#59636e">28 modules, 19 edges; an arrow points from a module to the module it imports.</text>
+	<text x="30" y="56" font-size="12" fill="#59636e">28 modules, 18 edges; an arrow points from a module to the module it imports.</text>
 	<text x="30" y="84" font-size="13" font-weight="600" fill="#59636e">apps</text>
 	<text x="280" y="84" font-size="13" font-weight="600" fill="#59636e">analysis</text>
 	<text x="530" y="84" font-size="13" font-weight="600" fill="#59636e">features</text>
@@ -58,5 +58,4 @@
 	<path d="M210,209 C495,209 495,257 780,257" fill="none" stroke="#59636e" stroke-width="1.4" stroke-opacity="0.85" marker-end="url(#arrow)"><title>site -&gt; keyviz (apps/site/src/web/lib/islands/keyviz/index.js: @ergopti/keyviz)</title></path>
 	<path d="M210,209 C495,209 495,353 780,353" fill="none" stroke="#59636e" stroke-width="1.4" stroke-opacity="0.85" marker-end="url(#arrow)"><title>site -&gt; layouts (apps/site/src/web/lib/islands/playground/Playground.svelte: @ergopti/layouts)</title></path>
 	<path d="M210,209 C370,209 370,545 530,545" fill="none" stroke="#59636e" stroke-width="1.4" stroke-opacity="0.85" marker-end="url(#arrow)"><title>site -&gt; tap-hold (apps/site/src/web/lib/islands/playground/engine.js: @ergopti/tap-hold)</title></path>
-	<path d="M210,257 C250,257 250,209 210,209" fill="none" stroke="#59636e" stroke-width="1.4" stroke-opacity="0.85" marker-end="url(#arrow)"><title>video -&gt; site (apps/video/src/common/styles.ts: ../../../site/src/web/lib/css/global.css)</title></path>
 </svg>

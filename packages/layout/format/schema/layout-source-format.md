@@ -672,8 +672,7 @@ schema change if they cannot fit the declared records.
 ## The site's keyboard drawings
 
 The keyboards of ergopti.fr no longer read this model: they draw each layout's
-`.keylayout` with `@ergopti/keyviz` (`packages/layout/keyviz`), through the site's
-customization `apps/site/src/web/lib/keyboard/siteKeyboard.js` (maintainer request,
+`.keylayout` with `@ergopti/keyviz` (`packages/layout/keyviz`; maintainer request,
 2026-12-17). A layout source reaches the site through the `.keylayout` it
 compiles to.
 

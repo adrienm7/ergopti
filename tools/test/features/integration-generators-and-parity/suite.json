@@ -103,7 +103,7 @@
 		},
 		{
 			"id": "js-module-graph",
-			"ordinal": 888,
+			"ordinal": 882,
 			"name": "the module dependency graph has no cycle and no forbidden edge, and docs/architecture.svg draws it",
 			"cmd": "node",
 			"args": ["tools/test/test-module-graph.cjs"],
@@ -111,7 +111,7 @@
 		},
 		{
 			"id": "js-0569",
-			"ordinal": 889,
+			"ordinal": 884,
 			"name": "generated files are replaced whole, and only when they change",
 			"cmd": "node",
 			"args": ["tools/test/test-generated-writes.cjs"],
@@ -119,7 +119,7 @@
 		},
 		{
 			"id": "tools-codegen-behaviour",
-			"ordinal": 991,
+			"ordinal": 988,
 			"name": "every generator and repository tool writes what its unit tests state and refuses bad input",
 			"cmd": "node",
 			"args": ["tools/test/test-tools-codegen-behaviour.cjs"],

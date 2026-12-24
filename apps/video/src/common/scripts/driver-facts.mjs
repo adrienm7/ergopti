@@ -1,32 +1,32 @@
-// apps/site/src/web/routes/ergoptia/site-data.server.js
+// apps/video/src/common/scripts/driver-facts.mjs
 
 /**
  * ==============================================================================
- * MODULE: Ergoptia Pages — Build-Time Data Loader
+ * MODULE: Driver Facts
  * DESCRIPTION:
- * Parses the REAL driver data files under apps/ergoptia/src/_shared/ at build
- * time and exposes compact summaries to the Ergoptia pages; each sub-page's
- * +page.server.js takes only the summaries its sections show. Nothing on the page is
- * hand-maintained: add a model, a provider, a profile or a hotstring to the
- * driver and the page refreshes itself on the next deploy.
+ * Parses the REAL driver data files under apps/ergoptia/src/_shared/ and gives the
+ * film the summaries its scenes show. Nothing is hand-maintained: add a model or a
+ * hotstring to the driver and the next render counts it.
  *
  * FEATURES & RATIONALE:
  * 1. Single Source of Truth: the drivers read these same JSON/TOML files at
- *    boot, so the page can never drift from what users actually install.
- * 2. Build-Time Only: the raw catalogs weigh hundreds of KB; parsing them here
- *    keeps the client bundle small — only trimmed summaries are serialized.
+ *    boot, so the film can never drift from what users actually install.
  * ==============================================================================
  */
 
 import { readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { parse as parseToml } from 'smol-toml';
-import { aiModelCount } from '#lib/server/ai-catalogue.server.js';
-import { readJson, readLocale, repoPaths } from '#lib/server/driver-files.server.js';
-import { HOTSTRINGS_ROOT } from '#lib/server/hotstring-catalogue.server.js';
+import { repoPaths } from './repo-paths.mjs';
 
-// Repo-rooted paths (process.cwd() is the repo root at build time).
-const SHARED_ROOT = resolve(process.cwd(), 'apps/ergoptia/src/_shared');
+/** What the site's own server modules read, so that the film says what the pages say. */
+const siteModule = (file) => import(pathToFileURL(repoPaths.abs('site.lib', 'server', file)).href);
+const { aiModelCount } = await siteModule('ai-catalogue.server.js');
+const { readJson, readLocale } = await siteModule('driver-files.server.js');
+const { HOTSTRINGS_ROOT } = await siteModule('hotstring-catalogue.server.js');
+
+const SHARED_ROOT = repoPaths.abs('ergoptia.shared');
 // The Ergopti layout extension carries the hotstrings written for its key
 // positions (SFB reduction, rolls, repeat corrections), bound to their
 // historical categories by its manifest; every driver ships it installed.
@@ -234,62 +234,6 @@ function loadActionGroups() {
 	return groups;
 }
 
-// ====================================================
-// ====================================================
-// ======= 6/ macOS Bundled Apps — Descriptions =======
-// ====================================================
-// ====================================================
-
-const MACOS_APPS_ROOT = resolve(process.cwd(), 'apps/ergoptia/src/macos/apps');
-
-/**
- * Extract the value of a top-level plist string key.
- * @param {string} xml
- * @param {string} key
- * @returns {string}
- */
-function plistString(xml, key) {
-	const m = xml.match(new RegExp(`<key>${key}</key>\\s*<string>([^<]*)</string>`));
-	return m ? m[1] : '';
-}
-
-/**
- * List the extra .app bundles shipped with the macOS driver, with the pitch
- * each bundle carries in its own Info.plist (ErgoptiDescription dict) and its
- * icon inlined as SVG (the bundles ship a web-friendly AppIcon.svg).
- * Fully automated: drop a described .app into macos/apps/ and it appears on
- * the page at the next deploy.
- * @returns {Array<{id: string, name: string, description: string, descriptionEn: string, icon: string|null}>}
- */
-function loadMacosApps() {
-	return readdirSync(MACOS_APPS_ROOT, { withFileTypes: true })
-		.filter((e) => e.isDirectory() && e.name.endsWith('.app'))
-		.map((e) => {
-			const xml = readFileSync(resolve(MACOS_APPS_ROOT, e.name, 'Contents/Info.plist'), 'utf-8');
-			const descBlock = xml.match(/<key>ErgoptiDescription<\/key>\s*<dict>([\s\S]*?)<\/dict>/)?.[1];
-			// Inline the bundle's own icon; small hand-authored SVGs, so this
-			// stays cheap and needs no extra asset request or URL-encoding of
-			// the space-containing .app path.
-			let icon = null;
-			try {
-				icon = readFileSync(
-					resolve(MACOS_APPS_ROOT, e.name, 'Contents/Resources/AppIcon.svg'),
-					'utf-8'
-				).replace(/<\?xml[^>]*\?>\s*/, '');
-			} catch (_) {
-				/* No SVG icon shipped — the card falls back to a monogram. */
-			}
-			return {
-				id: e.name.replace(/\.app$/, ''),
-				name: plistString(xml, 'CFBundleDisplayName') || plistString(xml, 'CFBundleName') || e.name,
-				description: descBlock ? plistString(descBlock, 'fr') : '',
-				descriptionEn: descBlock ? plistString(descBlock, 'en') : '',
-				icon
-			};
-		})
-		.sort((a, b) => a.name.localeCompare(b.name, 'fr'));
-}
-
 // ==========================================
 // ==========================================
 // ======= 7/ Driver UI — Webviews ==========
@@ -316,46 +260,25 @@ function loadWebviews() {
 	});
 }
 
-// ===============================
-// ===============================
-// ======= 8/ Page Load ==========
-// ===============================
-// ===============================
+// ==============================
+// ==============================
+// ======= 8/ The facts =========
+// ==============================
+// ==============================
 
 /**
- * SvelteKit build-time load — every number the page displays is measured
- * here from the driver's own data files.
- * @returns {object}
+ * Everything the scenes show of the driver.
+ * @returns {object} The hotstring categories and their total, the numbers of models and of
+ *   languages, the actions as the pickers group them and the shared windows.
  */
-/** Window geometry and ids of the embedded driver frames, shared by several sub-pages. */
-function frames() {
-	return { webviews: loadWebviews() };
-}
-
-/** Overview: the key figures of the KPI strip. */
-export function overviewData() {
-	return {
-		hotstringTotal: loadHotstringCategories().total,
-		aiTotalModels: aiModelCount(),
-		localesCount: loadLocales().length
-	};
-}
-
-/** The catalogue's categories and their total, for the promotional film. */
-export function hotstringsData() {
+export function driverFacts() {
 	const hotstrings = loadHotstringCategories();
 	return {
 		hotstringCategories: hotstrings.categories,
-		hotstringTotal: hotstrings.total
+		hotstringTotal: hotstrings.total,
+		aiTotalModels: aiModelCount(),
+		localesCount: loadLocales().length,
+		actionGroups: loadActionGroups(),
+		webviews: loadWebviews()
 	};
-}
-
-/** Features sub-page: the dispatchable actions and the metrics frames. */
-export function featuresData() {
-	return { actionGroups: loadActionGroups(), ...frames() };
-}
-
-/** Installation sub-page: the bundled macOS apps of the platform list. */
-export function installationData() {
-	return { macosApps: loadMacosApps() };
 }

@@ -61,19 +61,16 @@ const { compared, openSheet, openView, shownView, viewNames } = require('./compa
 const APP_ROUTE = products.name('app', 'route');
 
 // Pages audited: every real page of the site, plus the pages the artifact
-// smoke list does not carry (the Optimiser tab, the accessibility statement).
+// smoke list does not carry (the Optimiser tab, the page of a system, an article).
 const AUDITED_ROUTES = Object.freeze([
 	...SITE_ROUTES,
 	'/lab/optimiser',
-	'/accessibilite',
 	'/404',
 	'/download/windows',
 	'/download/linux',
 	'/learn/blog/rolls-or-alternation',
 	'/learn/glossary/same-finger-bigram'
 ]);
-// A page of the former frame, for the checks of its menu.
-const FORMER_PAGE = '/ergoptia/installation';
 const COLOR_SCHEMES = Object.freeze(['light', 'dark']);
 const VIEWPORT = Object.freeze({ width: 1440, height: 900 });
 // The site's languages, each scanned with its own baselines: the browser
@@ -88,8 +85,6 @@ const EXERCISE_LOCALE = 'en';
 // of the page (the text replacements' thousands of cells too, since the pixel
 // measure hit-tests only the texts in view, lib/htmlcs.cjs).
 const UNFOLDED_DISCLOSURES = Object.freeze({
-	// The drawing's table and its legend, which a reader unfolds under the board.
-	'/ergopti/presentation': 'details.keyviz-details, details.keyviz-key-legend',
 	'/download/windows': 'details.fold',
 	'/download/linux': 'details.fold, details.unsure',
 	[`/${APP_ROUTE}/ai`]: 'details.providers',
@@ -102,11 +97,11 @@ const PHONE_VIEWPORT = Object.freeze({ width: 320, height: 800 });
 const STUDIO_BAR_WIDTHS = Object.freeze([320, 375, 768]);
 // The site's repeated navigation regions (WCAG 3.2.3, 3.2.4): the header
 // and, but on the Studio pages, the footer.
-// Each in the former frame (LegacyShell) and in the new one (SiteHeader, SiteFooter): the
+// The
 // check compares pages of one language, so the French and the English frame each with itself.
 const NAVIGATION_REGIONS = Object.freeze({
-	header: '#page > header, header.top',
-	footer: '#page > footer, footer.foot'
+	header: 'header.top',
+	footer: 'footer.foot'
 });
 // The three ratchets of each language: axe and the behaviour checks (nodes
 // per page, scheme, frame and rule), the reading checks (site-reading.cjs:
@@ -462,20 +457,8 @@ function navigationFindings(pages, locale) {
 	}));
 }
 
-/** The reference keyboard of the layout pages, opened by its button, with its legend and table. */
-async function noteReferenceKeyboard(page, origin, basePath, walked) {
-	const route = '/ergopti/presentation';
-	await page.goto(origin + basePath + route, { waitUntil: 'networkidle' });
-	await page.locator('#afficher-clavier-reference').click();
-	await page.locator('#clavier-ref .keyviz-key').first().waitFor({ state: 'visible' });
-	for (const details of await page.locator('#clavier-ref details').all())
-		await details.evaluate((node) => (node.open = true));
-	await noteRendered(walked, route, page.mainFrame(), page, origin, basePath);
-}
-
 /**
- * What a scan cannot see: the keyboard reaches the skip link first and opens
- * the narrow-screen menu, the settings dialog has no violation of its own, and
+ * What a scan cannot see: the keyboard reaches the skip link first, the settings dialog has no violation of its own, and
  * a setting reaches the Studio frame, survives a reload and resets.
  */
 async function exerciseKeyboardAndSettings(context, origin, basePath, inflight, axeSource, walked) {
@@ -510,16 +493,8 @@ async function exerciseKeyboardAndSettings(context, origin, basePath, inflight, 
 		await page.locator('.settings [type=reset]').click();
 		await page.waitForFunction(() => !document.documentElement.hasAttribute('data-a11y-contrast'));
 		await page.keyboard.press('Escape');
-		// A narrow screen: the menu opens from the keyboard and hides its links when closed.
+		// A narrow screen: the menu is behind its button there.
 		await page.setViewportSize({ width: 390, height: 844 });
-		await page.goto(origin + basePath + FORMER_PAGE, { waitUntil: 'networkidle' });
-		const firstLink = page.locator('#menu-pages > a').first();
-		assert.equal(await firstLink.isVisible(), false, 'A closed menu hides its links');
-		await page.focus('#menu-btn');
-		await page.keyboard.press('Space');
-		await firstLink.waitFor({ state: 'visible' });
-		await noteRendered(walked, FORMER_PAGE, page.mainFrame(), page, origin, basePath);
-		await noteReferenceKeyboard(page, origin, basePath, walked);
 		await newPages.exerciseFrame(page, origin, basePath, () =>
 			noteRendered(walked, '/', page.mainFrame(), page, origin, basePath)
 		);
@@ -807,21 +782,6 @@ async function exerciseStudio(context, origin, basePath, inflight, axeSource, wa
 	}
 }
 
-/** The former app pages say the language they are read in, and switch it (WCAG 3.1.1). */
-async function exerciseLanguageSwitch(context, origin, basePath, inflight) {
-	const page = await context.newPage();
-	try {
-		await page.goto(origin + basePath + FORMER_PAGE, { waitUntil: 'networkidle' });
-		await smoke.settleNetwork(inflight, { quietMs: FRAME_QUIET_MS });
-		for (const lang of ['fr', 'en', 'fr']) {
-			await page.getByRole('button', { name: lang.toUpperCase(), exact: true }).click();
-			await page.waitForFunction((code) => document.documentElement.lang === code, lang);
-		}
-	} finally {
-		await page.close();
-	}
-}
-
 /**
  * Open a browser context on the served site, with the same inert fixtures as
  * the structure gate (the scan never depends on the network), and track its
@@ -1070,7 +1030,6 @@ function exerciseSite(browser, { origin, basePath, sources }) {
 		await exerciseKeyboardAndSettings(context, origin, basePath, inflight, axe, walked);
 		await exerciseStudio(context, origin, basePath, inflight, axe, walked);
 		await newPages.exerciseStillness(context, origin, basePath, inflight, FRAME_QUIET_MS);
-		await exerciseLanguageSwitch(context, origin, basePath, inflight);
 		return { htmlcsScans: walked.scans };
 	});
 }
@@ -1129,8 +1088,7 @@ async function collectSite(site, basePath, chromium, work, progress = () => {}) 
 		htmlcs: htmlcs.htmlcsSource()
 	};
 	// Resource integrity is the artifact smoke and structure gates' job; this
-	// scan only answers. The loopback host also makes isDev.js probe absent
-	// version.json files (apps/site/src/web/lib/js/isDev.js), which must not fail the scan.
+	// scan only answers.
 	const server = http.createServer((request, response) =>
 		smoke.serveRequest(site, basePath, request, response, [])
 	);
