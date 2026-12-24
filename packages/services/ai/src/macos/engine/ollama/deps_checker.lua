@@ -1083,12 +1083,12 @@ function M.check_and_install_deps(on_complete, replay_token, native_choice)
 		_bootstrap_state = "failed"
 		_last_failure_message = message
 		_terminal_outcome = false
-		if fire_pending_callbacks(false, owner_is_current) ~= true then
-			discard_pending_callbacks()
-		else
+		-- A caller may pause the script from its own answer: the others stay queued
+		-- and the resume answers them, as after an ordinary failure.
+		if fire_pending_callbacks(false, owner_is_current) == true then
 			_terminal_outcome = nil
+			_pause_controller.complete(token)
 		end
-		_pause_controller.complete(token)
 		terminate_task_owner(owner, "Ollama dependency bootstrap timeout")
 		return true
 	end, "Ollama dependency bootstrap deadline")
@@ -1159,7 +1159,8 @@ function M.check_and_install_deps(on_complete, replay_token, native_choice)
 		else
 			terminate_task_owner(owner, "Ollama bootstrap commit rollback")
 		end
-		if not _pause_controller.is_committed(token) then
+		-- No pause replays a committed intent whose choice lapsed: it ends here.
+		if not _pause_controller.is_committed(token) or _pause_controller.is_current(token, authorization) then
 			_pause_controller.complete(token)
 			discard_pending_callbacks()
 		end

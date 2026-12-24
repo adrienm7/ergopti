@@ -286,7 +286,7 @@ helpers.describe("A resumed MLX bootstrap", function()
 		world.resume()
 		World.start(world, checker).finish(0)
 		helpers.assert_eq(checker.get_state(), "ready")
-		for _, verdict in ipairs(verdicts) do helpers.assert_eq(verdict, false) end
+		helpers.assert_eq(verdicts, { false })
 	end))
 
 	helpers.it("keeps a ready runtime ready when only its window's closing is lost", World.scoped(function(world, checker)

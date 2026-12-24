@@ -100,19 +100,12 @@ helpers.describe("MLX task deadline", function()
 		helpers.assert_true(world.checker.is_ready())
 	end))
 
-	helpers.it("drops the callers left when one of them pauses", scenario(nil, function(world)
-		local late = {}
+	helpers.it("stops the process even when one of its callers pauses", scenario(nil, function(world)
 		helpers.assert_true(world.select())
-		helpers.assert_true(world.checker.install_for_selection(function(ok) late[#late + 1] = ok end))
-		world.on.callback = function() world.on.callback = nil; world.transition = true end
+		world.on.callback = function() world.on.callback = nil; world.pause() end
 		world.timers[1]:fire()
 		helpers.assert_eq(world.results, { false })
-		helpers.assert_eq(world.tasks[1].terminations, 1, "the process is stopped whatever the callers do")
-		world.tasks[1].finish(143)
-		world.transition = false
-		helpers.assert_true(world.select())
-		world.tasks[2].finish(0)
-		helpers.assert_eq(late, {}, "a dropped caller never receives another install's result")
+		helpers.assert_eq(world.tasks[1].terminations, 1)
 	end))
 end)
 
