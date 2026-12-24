@@ -1,4 +1,4 @@
---- tools/mutation/loads.lua
+-- tools/mutation/loads.lua
 
 --- ==============================================================================
 --- MODULE: Mutant Load Check

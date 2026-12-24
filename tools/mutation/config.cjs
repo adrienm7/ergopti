@@ -13,7 +13,7 @@
  * 2. An equivalent mutant is named one by one with the reason nothing can
  *    observe it. An entry matching no surviving mutant fails the run, so the
  *    list never hides a test that came later.
- * 3. The files live together in tools/mutation/modules/ rather than at each
+ * 3. The files live together in the modules folder beside this one rather than at each
  *    module root: a driver folder is shipped to users as it stands.
  * ==============================================================================
  */
