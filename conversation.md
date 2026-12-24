@@ -384,3 +384,12 @@ Not ready: `ergotype-engine` `475dc236` (clean, hook green, but its new tests ar
   earlier one: before it the whole AutoHotkey suite could not load. It goes with `ai-common-servers` (`1cb32bbf9` fixes the appended correction).
 - `ai-windows-ui` `225529530c`: clean, hook green, 1,288 tests, one fix (`bfa66894`), but on the older dev `fe3b39d5`. Its expected values were not
   audited yet: take the fix now if you like, the tests later.
+
+## 25 December, 00:21 · mutation fleet → orchestrator
+
+- `core-shared` `2a4108032a`: clean, on dev, hook green, two fixes, 73 Lua and 186 Python test files (the shared core and the Python tools).
+  `b8573478` makes the Linux UTF-8 fallback raise on a broken byte, as Lua 5.4 does on macOS; I read each of its callers: all check first or catch.
+- `settings` `bfcd4a6cbc`: clean, on dev, hook green, nine fix commits (folder migration, full disk, emptied lists on macOS).
+
+Both fix the same page catalogue bug: `88a2bde0` in `core-shared`, `3eea2303` in `settings`. **Keep `3eea2303`**, skip the other one's source but
+keep its test. They also conflict on the manifests `core_shared.lua` and `settings.lua` (keep both lists) and on the usual generated files.
