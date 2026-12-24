@@ -131,11 +131,12 @@ local function register_paths(helpers, Layers)
 	end)
 end
 
-local function register_file(helpers, Layers)
-	--- Loads the decoded document `doc`.
-	local function load(doc)
-		return Layers.load("a = 1", "linux", Fixture.context(Layers), Fixture.decoder(doc))
-	end
+--- Loads the decoded document `doc` on Linux.
+local function load_document(Layers, doc)
+	return Layers.load("a = 1", "linux", Fixture.context(Layers), Fixture.decoder(doc))
+end
+
+local function register_rejections(helpers, Layers)
 	helpers.describe("layer file: what rejects the whole file", function()
 		local valid = { nav = { all = { KeyA = "once" } } }
 		local rows = {
@@ -150,7 +151,7 @@ local function register_file(helpers, Layers)
 		}
 		for _, row in ipairs(rows) do
 			helpers.it(row[1], function()
-				helpers.assert_eq(load(row[2]), { ok = false, layers = {}, written = {}, errors = { row[3] } })
+				helpers.assert_eq(load_document(Layers, row[2]), { ok = false, layers = {}, written = {}, errors = { row[3] } })
 			end)
 		end
 		helpers.it("a decoder that raises, with its message", function()
@@ -174,7 +175,10 @@ local function register_file(helpers, Layers)
 			end, THIS_FILE, PREFIX .. "the layer file text must be a string, or nil when the file is absent, not a boolean")
 		end)
 	end)
+end
 
+local function register_reports(helpers, Layers)
+	local function load(doc) return load_document(Layers, doc) end
 	helpers.describe("layer file: what it reports and loads around", function()
 		helpers.it("an absent file, an empty one and a version alone are no layer", function()
 			local empty = { ok = true, errors = {}, layers = {}, written = {} }
@@ -224,7 +228,8 @@ function M.register(helpers)
 	local Layers = require("layouts.engine.layers.layers")
 	register_context(helpers, Layers)
 	register_paths(helpers, Layers)
-	register_file(helpers, Layers)
+	register_rejections(helpers, Layers)
+	register_reports(helpers, Layers)
 end
 
 return M
