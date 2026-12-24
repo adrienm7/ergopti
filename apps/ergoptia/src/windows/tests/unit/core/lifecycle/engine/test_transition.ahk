@@ -351,3 +351,44 @@ Test("lifecycle transition: real programmable cancellation debt gates suspend ac
 
 #Include test_keepawake_suspend_owner.ahk
 #Include test_uia_suspend_worker_debt.ahk
+
+; The complete suspend and resume reactors run in a private child, with the real
+; reset of the typed word. Only the unrelated teardown ports are passive.
+_LT_PauseForgetsTypedWord() {
+	global _DriverDir
+	Source := _TNLC_Source()
+	Footer := "#Include " . _DriverDir . "\tests\fixtures\takenote_pause_lifecycle_owner_body.ahk`n"
+	AssertEqual(Footer, SubStr(Source, -StrLen(Footer)))
+	Source := SubStr(Source, 1, StrLen(Source) - StrLen(Footer))
+	Reset := _DriverFuncBody("HSE_HardReset")
+	Assert(Reset != "", "the real engine reset must exist")
+	Source .= Reset . "`n#Include " . _DriverDir . "\tests\fixtures\core\pause_typed_word_body.ahk`n"
+	State := { Calls: 0, Code: -1, Output: "", ErrorText: "" }
+	Script := A_Temp . "\ergopti_pause_typed_word_" . A_ScriptHwnd . "_" . A_TickCount . ".ahk"
+	Handle := 0
+	PreviousCritical := Critical("Off")
+	try {
+		AssertTrue(FSWriteCreateDurable(Script, Chr(0xFEFF) . Source))
+		Handle := ShellRunner_SpawnTreeOwned(A_AhkPath,
+			["/ErrorStdOut=UTF-8", Script, _DriverDir . "\..\_shared"], _LCPC_Done.Bind(State))
+		AssertTrue(Handle.start())
+		Started := A_TickCount
+		while !State.Calls && TickElapsed64(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
+			_SR_TreePoll()
+			Sleep(10)
+		}
+		AssertEqual(1, State.Calls, "the private child must settle")
+		; The included sources print load warnings first: report the child's verdict.
+		Verdict := RegExMatch(State.Output, "m)^(PASS|FAIL) pause-typed-word.*$", &Line)
+			? Line[0] : State.Output . State.ErrorText
+		AssertEqual("PASS pause-typed-word", RTrim(Verdict, "`r"))
+		AssertEqual(0, State.Code)
+	} finally {
+		if IsObject(Handle)
+			Handle.terminate()
+		Critical(PreviousCritical)
+		if FileExist(Script)
+			FileDelete(Script)
+	}
+}
+Test("lifecycle transition: a pause forgets the word being typed (F07)", _LT_PauseForgetsTypedWord)
