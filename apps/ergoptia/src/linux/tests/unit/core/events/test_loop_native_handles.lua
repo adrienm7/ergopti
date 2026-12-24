@@ -117,7 +117,9 @@ helpers.describe("event loop handles: cleanup", function()
 			end)
 		end
 	end
+end)
 
+helpers.describe("event loop handles: pending closes", function()
 	helpers.it("does not turn libuv when both closes were delivered at once", function()
 		with_loop({ turns = no_turns }, function(loop, state)
 			state.uv.close = function(_, callback) callback() end
@@ -160,7 +162,9 @@ helpers.describe("event loop handles: cleanup", function()
 			helpers.assert_eq(refused(loop, { onIdle = noop }), PENDING)
 		end)
 	end)
+end)
 
+helpers.describe("event loop handles: handles another owner closes", function()
 	helpers.it("a handle whose state cannot be read is neither stopped nor closed", function()
 		with_loop({ turns = no_turns }, function(loop, state)
 			state.uv.is_closing = function() error("bad handle", 0) end

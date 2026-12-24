@@ -83,7 +83,9 @@ helpers.describe("timer scheduler: admission", function()
 			end)
 		end)
 	end
+end)
 
+helpers.describe("timer scheduler: refused schedules", function()
 	for _, method in ipairs({ "after", "every" }) do
 		helpers.it(method .. "() refuses a callback that is not a function before it allocates", function()
 			for _, callback in ipairs({ "name", 7, {}, false }) do
@@ -119,7 +121,11 @@ helpers.describe("timer scheduler: admission", function()
 				helpers.assert_eq(scheduler.cancelAll(), true, "nothing is owned, so shutdown is complete")
 			end)
 		end)
+	end
+end)
 
+helpers.describe("timer scheduler: refused starts", function()
+	for _, method in ipairs({ "after", "every" }) do
 		helpers.it(method .. "() reports a libuv that has no timer to give", function()
 			local backend = native()
 			backend.new_timer = function() return nil end
@@ -261,7 +267,9 @@ helpers.describe("timer scheduler: cancellation", function()
 			end)
 		end)
 	end
+end)
 
+helpers.describe("timer scheduler: refused closes", function()
 	local CLOSE_REFUSALS = {
 		{ name = "false", answer = function() return false end, reason = "false" },
 		{ name = "a message", answer = function() return nil, "EINVAL" end, reason = "EINVAL" },
@@ -326,7 +334,9 @@ helpers.describe("timer scheduler: cancellation", function()
 			helpers.assert_eq(scheduler.cancelAll(), true)
 		end)
 	end)
+end)
 
+helpers.describe("timer scheduler: what cancellation retires", function()
 	helpers.it("a refused close leaves no pending close behind for a token the registry does not hold", function()
 		local backend = native()
 		backend.close = function() return false end
@@ -373,7 +383,9 @@ helpers.describe("timer scheduler: cancellation", function()
 			end
 		end)
 	end)
+end)
 
+helpers.describe("timer scheduler: the reach of a cancellation", function()
 	helpers.it("cancel() answers true and touches nothing for a value that owns no timer", function()
 		local backend, state = native()
 		with_scheduler(backend, function(scheduler, errors)
