@@ -1,4 +1,4 @@
---- clipboard/adapters/unicode_carrier.lua
+--- platform/input/unicode_carrier.lua
 
 --- ==============================================================================
 --- MODULE: Unicode Text Carrier Key
@@ -48,9 +48,9 @@ end
 --- @param keycode number Physical key code.
 function M.note_physical_key(phase, keycode)
 	assert(phase == "down" or phase == "up",
-		"adapters.unicode_carrier.note_physical_key: phase must be 'down' or 'up'")
+		"platform.input.unicode_carrier.note_physical_key: phase must be 'down' or 'up'")
 	assert(type(keycode) == "number",
-		"adapters.unicode_carrier.note_physical_key: keycode must be a number")
+		"platform.input.unicode_carrier.note_physical_key: keycode must be a number")
 	if phase == "up" then
 		_held_since_ms[keycode] = nil
 		return
@@ -81,7 +81,7 @@ function M.keycode()
 	for index, keycode in ipairs(M.CARRIER_KEYCODES) do
 		if not is_held(keycode, now_ms) then return keycode, index > 1 end
 	end
-	error("adapters.unicode_carrier.keycode: every carrier key is held", 0)
+	error("platform.input.unicode_carrier.keycode: every carrier key is held", 0)
 end
 
 return M

@@ -201,7 +201,6 @@ graph TD
         MACOS_tooltip_renderer["TooltipRenderer.lua"]
         MACOS_topology_watcher["TopologyWatcher.lua"]
         MACOS_transfer_host["TransferHost.lua"]
-        MACOS_unicode_carrier["UnicodeCarrier.lua"]
         MACOS_update_launcher["UpdateLauncher.lua"]
         MACOS_volumes["Volumes.lua"]
         MACOS_webview_channel["WebviewChannel.lua"]

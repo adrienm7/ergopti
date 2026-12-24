@@ -1,4 +1,4 @@
---- clipboard/adapters/accessibility_copies.lua
+--- onboarding/adapters/accessibility_copies.lua
 
 --- ==============================================================================
 --- MODULE: Accessibility Copies Adapter

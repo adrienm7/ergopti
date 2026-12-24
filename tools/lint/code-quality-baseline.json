@@ -5566,7 +5566,7 @@
 		"apps/ergoptia/src/macos/clipboard/adapters/clipboard.lua": {
 			"complex_function": 1
 		},
-		"apps/ergoptia/src/macos/clipboard/adapters/unicode_carrier.lua": {
+		"apps/ergoptia/src/macos/platform/input/unicode_carrier.lua": {
 			"dead_export": 1
 		},
 		"apps/ergoptia/src/macos/core/events/timer_scheduler.lua": {
