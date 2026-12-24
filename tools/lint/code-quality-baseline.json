@@ -5490,7 +5490,6 @@
 			"complex_function": 2,
 			"duplicate_block": 2,
 			"import_cycle": 1,
-			"long_file": 1,
 			"long_function": 1
 		},
 		"apps/ergoptia/src/macos/core/fs/adapters/file_system.lua": {
@@ -5502,7 +5501,6 @@
 			"complex_function": 3
 		},
 		"apps/ergoptia/src/macos/core/fs/adapters/legacy_folder_migration.lua": {
-			"dead_export": 2,
 			"long_function": 1
 		},
 		"apps/ergoptia/src/macos/core/fs/adapters/storage.lua": {
@@ -5556,7 +5554,6 @@
 		},
 		"apps/ergoptia/src/macos/core/logger/engine/logger.lua": {
 			"complex_function": 7,
-			"dead_export": 1,
 			"import_cycle": 1,
 			"long_file": 16,
 			"long_function": 1
@@ -5569,15 +5566,11 @@
 		"apps/ergoptia/src/macos/core/network/adapters/info.lua": {
 			"complex_function": 1
 		},
-		"apps/ergoptia/src/macos/core/network/adapters/managed_http_worker.lua": {
-			"dead_export": 1
-		},
 		"apps/ergoptia/src/macos/core/network/engine/http_header_policy.lua": {
 			"complex_function": 1
 		},
 		"apps/ergoptia/src/macos/core/network/engine/managed_http_protocol.lua": {
-			"complex_function": 1,
-			"dead_export": 2
+			"complex_function": 1
 		},
 		"apps/ergoptia/src/macos/core/network/engine/vscode_bridge.lua": {
 			"complex_function": 2,
@@ -5618,9 +5611,6 @@
 		"apps/ergoptia/src/macos/core/timing/engine/timings.lua": {
 			"import_cycle": 1
 		},
-		"apps/ergoptia/src/macos/core/ui/adapters/system_accessibility.lua": {
-			"dead_export": 1
-		},
 		"apps/ergoptia/src/macos/core/ui/engine/dialog_util.lua": {
 			"dead_export": 1,
 			"long_file": 1
@@ -5632,7 +5622,6 @@
 		},
 		"apps/ergoptia/src/macos/core/ui/ui/builder.lua": {
 			"complex_function": 5,
-			"dead_export": 1,
 			"duplicate_block": 2,
 			"long_file": 8,
 			"long_function": 3
@@ -5657,7 +5646,7 @@
 		},
 		"apps/ergoptia/src/macos/core/ui/ui/tooltip/renderer.lua": {
 			"complex_function": 2,
-			"dead_export": 5,
+			"dead_export": 1,
 			"long_file": 6,
 			"long_function": 4
 		},
