@@ -50,6 +50,30 @@ export function referenceLayout(id) {
 }
 
 /**
+ * A layout as keyviz reads it, from the keys our analyzer measures.
+ * @param {string} name Its name.
+ * @param {Object<string, string|{dead: string}>} keys What each key types alone (layout_metrics.json).
+ * @returns {object} The keyviz model, with that layer only.
+ */
+export function modelOfKeys(name, keys) {
+	const legend = (typed) =>
+		typeof typed === 'string'
+			? { kind: 'text', text: typed }
+			: { kind: 'dead', state: 'dead', terminator: typed.dead };
+	return {
+		name,
+		convention: 'iso',
+		layers: ['base'],
+		combinations: {},
+		deadKeys: {},
+		unmappedCodes: [],
+		keys: Object.fromEntries(
+			Object.entries(keys).map(([code, typed]) => [code, { base: legend(typed) }])
+		)
+	};
+}
+
+/**
  * The key each letter is on.
  * @param {object} model A layout, as keyviz reads it.
  * @returns {Map<string, string>} Letter to key code.

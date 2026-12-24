@@ -937,11 +937,50 @@
 				"sources": "Sources"
 			},
 			"ours": "{@layout} is our layout: its author made this site. The figures come from our own analyzer. Where the other layout is better, the page says so.",
+			"neither": "Neither layout is ours, but the figures come from our own analyzer. Our layout is {@layout}.",
 			"choose": "Choose {name}",
 			"facts": {
 				"title": "At a glance",
 				"fact": "Fact",
-				"caption": "The main facts of the two layouts; the better value is in bold and green"
+				"caption": "The main facts of the two layouts; the better value is in bold and green",
+				"rows": {
+					"english_mark": "Score in English, average of five texts",
+					"french_mark": "Score in French, average of five texts",
+					"english_sfb": "Two letters in a row with one finger, in English",
+					"french_sfb": "Two letters in a row with one finger, in French",
+					"english_lsb": "Index in the middle of the keyboard, in English",
+					"french_lsb": "Index in the middle of the keyboard, in French",
+					"english_alternation": "Hands taking turns, in English",
+					"english_rolls": "Rolls toward the index, in English",
+					"french_redirect": "One hand changing direction, in French",
+					"french_home": "Keys of the home row, in French",
+					"english_home": "Keys of the home row, in English",
+					"english_distance": "Finger travel per character, in English",
+					"english_pinky": "Work of the little fingers, in English",
+					"french_pinky": "Work of the little fingers, in French",
+					"pinky_ring": "Little finger then ring finger, or the reverse, in French",
+					"kept": "Letters in the same place as on QWERTY",
+					"kept_azerty": "Letters in the same place as on AZERTY",
+					"shortcuts": "Ctrl with Z, X, C, V in the left hand",
+					"accents": "French accents",
+					"capitals": "Accented capitals without a code",
+					"punctuation": "Period without Shift",
+					"characters": "Characters",
+					"year": "First version",
+					"license": "License",
+					"open_source": "Open source",
+					"commercial": "Selling the layout",
+					"digits": "Digits without Shift",
+					"columns": "Version for column keyboards",
+					"compact": "Compact keyboard",
+					"dead_key": "Dead keys, per hundred characters",
+					"windows": "Comes with Windows",
+					"macos": "Comes with macOS",
+					"linux": "Comes with Linux",
+					"standard": "Official standard",
+					"printed": "Printed on the keyboards sold",
+					"community": "Community"
+				}
 			},
 			"uses": {
 				"french": "Writing in French",
@@ -951,7 +990,10 @@
 				"learning": "Learning it",
 				"shortcuts": "Shortcuts",
 				"systems": "Systems and support",
-				"community": "Community and history"
+				"community": "Community and history",
+				"speed": "Speed",
+				"accents": "Accents and signs",
+				"keyboards": "The keyboard"
 			},
 			"strong": "Does well",
 			"weak": "Does less well",
@@ -999,18 +1041,20 @@
 			"lab": "Open both layouts in {@lab}",
 			"scoring": "How we score a layout",
 			"drawing": "The keys of {name}, without Shift",
-			"credit": "{name} {version}, by {author}, {licence}.",
+			"credit": "{credit}, by {author}.",
 			"site": "Website of {name}",
+			"about": "{name} on Wikipedia",
 			"texts_used": "The texts and their licenses",
 			"read_on": "read on {date}",
 			"all": "All the layouts compared",
 			"index": {
 				"kicker": "Two by two",
+				"pair": "{first} or {second}",
 				"title": "Torn between two?",
 				"lead": "One page for each pair: the short answer, then the figures and the sources."
 			},
 			"page": "The page of {name}",
-			"near": "Bold marks the better value. A gap under {gap} stays plain: it is nearly a tie."
+			"near": "Bold and green mark the better value. A gap under {gap} stays plain: it is nearly a tie."
 		}
 	},
 	"developers": {

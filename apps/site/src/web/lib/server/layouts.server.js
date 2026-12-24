@@ -12,7 +12,7 @@
 
 import { buildViewModel, getGeometry, renderSvg } from '@ergopti/keyviz';
 import { measuredLayout, metricTable } from './data.server.js';
-import { pictureOf } from './layout-keys.server.js';
+import { modelOfKeys, pictureOf } from './layout-keys.server.js';
 
 /** The text each language is measured on, and the layout most people type it with. */
 const MEASURED_ON = {
@@ -46,22 +46,7 @@ export function layoutBoard({ measured, measuredVersion }) {
 	if (!measured) return undefined;
 	const { name, language, keys } = measuredLayout(measured);
 	const geometry = language === 'fr' ? 'iso' : 'ansi';
-	const legend = (typed) =>
-		typeof typed === 'string'
-			? { kind: 'text', text: typed }
-			: { kind: 'dead', state: 'dead', terminator: typed.dead };
-	const model = {
-		name,
-		convention: 'iso',
-		layers: ['base'],
-		combinations: {},
-		deadKeys: {},
-		unmappedCodes: [],
-		keys: Object.fromEntries(
-			Object.entries(keys).map(([code, typed]) => [code, { base: legend(typed) }])
-		)
-	};
-	const view = buildViewModel(model, getGeometry(geometry), { single: 'base' });
+	const view = buildViewModel(modelOfKeys(name, keys), getGeometry(geometry), { single: 'base' });
 	const signs = (row) => row.map((code) => keys[code]?.dead ?? keys[code]).filter(Boolean);
 	return {
 		svg: pictureOf(renderSvg(view, { keyRole: 'img', id: 'layout' })),

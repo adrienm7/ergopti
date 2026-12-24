@@ -937,11 +937,50 @@
 				"sources": "Sources"
 			},
 			"ours": "{@layout} est notre disposition : son auteur a fait ce site. Les chiffres viennent de notre propre analyseur. Là où l’autre disposition est meilleure, la page le dit.",
+			"neither": "Aucune de ces deux dispositions n’est la nôtre, mais les chiffres viennent de notre propre analyseur. Notre disposition est {@layout}.",
 			"choose": "Choisir {name}",
 			"facts": {
 				"title": "En un coup d’œil",
 				"fact": "Critère",
-				"caption": "L’essentiel des deux dispositions ; la meilleure valeur est en gras et en vert"
+				"caption": "L’essentiel des deux dispositions ; la meilleure valeur est en gras et en vert",
+				"rows": {
+					"english_mark": "Note en anglais, moyenne de cinq textes",
+					"french_mark": "Note en français, moyenne de cinq textes",
+					"english_sfb": "Deux lettres de suite avec le même doigt, en anglais",
+					"french_sfb": "Deux lettres de suite avec le même doigt, en français",
+					"english_lsb": "L’index au milieu du clavier, en anglais",
+					"french_lsb": "L’index au milieu du clavier, en français",
+					"english_alternation": "Alternance des mains, en anglais",
+					"english_rolls": "Roulements vers l’index, en anglais",
+					"french_redirect": "Changements de sens d’une même main, en français",
+					"french_home": "Touches de la rangée de repos, en français",
+					"english_home": "Touches de la rangée de repos, en anglais",
+					"english_distance": "Distance des doigts par caractère, en anglais",
+					"english_pinky": "Travail des auriculaires, en anglais",
+					"french_pinky": "Travail des auriculaires, en français",
+					"pinky_ring": "Auriculaire puis annulaire, ou l’inverse, en français",
+					"kept": "Lettres à la même place qu’en QWERTY",
+					"kept_azerty": "Lettres à la même place qu’en AZERTY",
+					"shortcuts": "Ctrl et Z, X, C, V de la main gauche",
+					"accents": "Accents du français",
+					"capitals": "Majuscules accentuées sans code",
+					"punctuation": "Point sans Maj",
+					"characters": "Caractères",
+					"year": "Première version",
+					"license": "Licence",
+					"open_source": "Open source",
+					"commercial": "Vente de la disposition",
+					"digits": "Chiffres sans Maj",
+					"columns": "Version pour les claviers en colonnes",
+					"compact": "Clavier compact",
+					"dead_key": "Touches mortes, sur cent caractères",
+					"windows": "Fournie avec Windows",
+					"macos": "Fournie avec macOS",
+					"linux": "Fournie avec Linux",
+					"standard": "Norme officielle",
+					"printed": "Gravée sur les claviers vendus",
+					"community": "Communauté"
+				}
 			},
 			"uses": {
 				"french": "Écrire en français",
@@ -951,7 +990,10 @@
 				"learning": "L’apprentissage",
 				"shortcuts": "Les raccourcis",
 				"systems": "Systèmes et prise en charge",
-				"community": "Communauté et histoire"
+				"community": "Communauté et histoire",
+				"speed": "La vitesse",
+				"accents": "Accents et signes",
+				"keyboards": "Le clavier"
 			},
 			"strong": "Ce qu’elle fait bien",
 			"weak": "Ce qu’elle fait moins bien",
@@ -999,18 +1041,20 @@
 			"lab": "Ouvrir les deux dans {@lab}",
 			"scoring": "Comment nous notons une disposition",
 			"drawing": "Les touches de la disposition {name}, sans Maj",
-			"credit": "{name} {version}, par {author}, {licence}.",
+			"credit": "{credit}, par {author}.",
 			"site": "Site de la disposition {name}",
+			"about": "{name} sur Wikipédia",
 			"texts_used": "Les textes et leurs licences",
 			"read_on": "lu le {date}",
 			"all": "Toutes les dispositions comparées",
 			"index": {
 				"kicker": "Deux à deux",
+				"pair": "{first} ou {second}",
 				"title": "Une hésitation entre deux dispositions ?",
 				"lead": "Une page par paire : la réponse courte, puis les chiffres et les sources."
 			},
 			"page": "La page de la disposition {name}",
-			"near": "En gras, la meilleure valeur. Un écart de moins de {gap} reste en maigre : c’est presque une égalité."
+			"near": "En gras et en vert, la meilleure valeur. Un écart de moins de {gap} reste en maigre : c’est presque une égalité."
 		}
 	},
 	"developers": {

@@ -22,58 +22,31 @@
 		}
 	},
 	"facts": {
-		"english": {
-			"name": "Score in English, average of {ahead.texts.en} texts",
-			"optimot": "{average.optimot.en}",
-			"ergopti": "{average.ergopti.en}"
-		},
-		"english_sfb": {
-			"name": "Two letters in a row with one finger, in English",
-			"optimot": "{en.sfb.optimot}",
-			"ergopti": "{en.sfb.ergopti}"
-		},
-		"french": {
-			"name": "Score in French, average of {ahead.texts.fr} texts",
-			"optimot": "{average.optimot.fr}",
-			"ergopti": "{average.ergopti.fr}"
-		},
 		"license": {
-			"name": "License",
 			"optimot": "{license.optimot}",
 			"ergopti": "{license.ergopti}"
 		},
 		"open_source": {
-			"name": "Open source",
 			"optimot": "No",
 			"ergopti": "Yes"
 		},
 		"commercial": {
-			"name": "Selling the layout",
 			"optimot": "With its author’s agreement",
 			"ergopti": "Allowed"
 		},
 		"digits": {
-			"name": "Digits without Shift",
 			"optimot": "No",
 			"ergopti": "Yes"
 		},
-		"pinky_ring": {
-			"name": "Little finger then ring finger, or the reverse, in French",
-			"optimot": "{fr.pinky_ring.optimot}",
-			"ergopti": "{fr.pinky_ring.ergopti}"
-		},
 		"characters": {
-			"name": "Characters",
 			"optimot": "{fr.distinct_chars.optimot}",
 			"ergopti": "{fr.distinct_chars.ergopti}"
 		},
 		"columns": {
-			"name": "Version for column keyboards",
 			"optimot": "Yes",
 			"ergopti": "No"
 		},
 		"community": {
-			"name": "Community",
 			"optimot": "{quoted.optimot_members} members on Discord",
 			"ergopti": "A few dozen users"
 		}

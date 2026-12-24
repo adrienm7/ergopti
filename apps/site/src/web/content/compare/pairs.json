@@ -1,5 +1,5 @@
 {
-	"_description": "The pages that compare two layouts. `layouts`: each layout's address, then its name in the measures (layout_metrics.json), in the sourced catalogue (competitors.json) and in the glossary, and the registry layout its drawing comes from. `pairs`: one page each, in the order of its address; its words are in <first>-vs-<second>/<language>.json and hold no number: `claims` lists what they say of the measures, `half` where they say one layout has at most half of the other's value, `files` what they say of the layouts' files, `averages` which layouts it ranks by their mean score in a language, best first, `facts` the rows of its table of facts with the layout ahead (`lack`: the other does not have it), `quoted` the figures and days read elsewhere. The build stops when the data contradicts one of them.",
+	"_description": "The pages that compare two layouts. `layouts`: each layout's address, then its name in the measures (layout_metrics.json), in the sourced catalogue (competitors.json) and in the glossary, and the registry layout its drawing comes from; `facts` says what the registry does not, all of it for a layout it does not hold, whose keys are those the analyzer measures. `pairs`: one page each, in the order of its address; its words are in <first>-vs-<second>/<language>.json and hold no number: `claims` lists what they say of the measures, `half` where they say one layout has at most half of the other's value, `files` what they say of the layouts' files, `averages` which layouts it ranks by their mean score in a language, best first, `facts` the rows of its table of facts, a mean score (`average`), a measure, or its own words with the layout ahead (`lack`: the other does not have it), `quoted` the figures and days read elsewhere. The build stops when the data contradicts one of them.",
 	"layouts": {
 		"optimot": {
 			"metrics": "optimot",
@@ -12,6 +12,113 @@
 			"catalogue": null,
 			"term": "ergopti",
 			"registry": "ergopti"
+		},
+		"dvorak": {
+			"metrics": "dvorak",
+			"catalogue": "dvorak",
+			"term": "dvorak",
+			"facts": {
+				"name": "Dvorak",
+				"author": {
+					"en": "August Dvorak and William Dealey",
+					"fr": "August Dvorak et William Dealey"
+				},
+				"about": {
+					"en": "https://en.wikipedia.org/wiki/Dvorak_keyboard_layout",
+					"fr": "https://fr.wikipedia.org/wiki/Disposition_Dvorak"
+				}
+			}
+		},
+		"qwerty": {
+			"metrics": "qwerty",
+			"catalogue": "qwerty-us",
+			"term": "qwerty",
+			"facts": {
+				"name": "QWERTY",
+				"author": "Christopher Latham Sholes",
+				"about": {
+					"en": "https://en.wikipedia.org/wiki/QWERTY",
+					"fr": "https://fr.wikipedia.org/wiki/QWERTY"
+				}
+			}
+		},
+		"colemak": {
+			"metrics": "colemak",
+			"catalogue": "colemak",
+			"term": "colemak",
+			"facts": {
+				"name": "Colemak",
+				"author": "Shai Coleman",
+				"licence": {
+					"en": "public domain",
+					"fr": "domaine public"
+				},
+				"homepage": "https://colemak.com/"
+			}
+		},
+		"colemak-dh": {
+			"metrics": "colemak_dh",
+			"catalogue": "colemak-dh",
+			"term": "colemak-dh",
+			"facts": {
+				"name": "Colemak-DH",
+				"author": "SteveP",
+				"licence": {
+					"en": "public domain",
+					"fr": "domaine public"
+				},
+				"homepage": "https://colemakmods.github.io/mod-dh/"
+			}
+		},
+		"azerty": {
+			"metrics": "azerty",
+			"catalogue": "azerty",
+			"term": "azerty",
+			"facts": {
+				"name": "AZERTY",
+				"author": {
+					"en": "an unknown author",
+					"fr": "un auteur inconnu"
+				},
+				"about": {
+					"en": "https://en.wikipedia.org/wiki/AZERTY",
+					"fr": "https://fr.wikipedia.org/wiki/AZERTY"
+				}
+			}
+		},
+		"azerty-afnor": {
+			"metrics": "azerty_afnor",
+			"catalogue": "azerty-afnor",
+			"term": "afnor-azerty",
+			"facts": {
+				"name": {
+					"en": "AFNOR AZERTY",
+					"fr": "AZERTY Afnor"
+				},
+				"author": {
+					"en": "the AFNOR committee",
+					"fr": "la commission de l’Afnor"
+				},
+				"homepage": "https://norme-azerty.fr/"
+			}
+		},
+		"ergo-l": {
+			"metrics": "ergol",
+			"catalogue": "ergo-l",
+			"term": "ergo-l",
+			"registry": "ergol"
+		},
+		"bepo": {
+			"metrics": "bepo",
+			"catalogue": "bepo",
+			"term": "bepo",
+			"registry": "bepo",
+			"facts": {
+				"author": {
+					"en": "the bépo community",
+					"fr": "la communauté du bépo"
+				}
+			}
 		}
 	},
 	"pairs": [
@@ -41,14 +148,14 @@
 				"en": ["ergopti", "dvorak", "optimot"]
 			},
 			"facts": {
-				"english": {
-					"ahead": "ergopti"
+				"english_mark": {
+					"average": "en"
 				},
 				"english_sfb": {
-					"ahead": "ergopti"
+					"measure": "en.sfb"
 				},
-				"french": {
-					"ahead": "ergopti"
+				"french_mark": {
+					"average": "fr"
 				},
 				"license": {
 					"ahead": "ergopti"
@@ -66,7 +173,7 @@
 					"lack": true
 				},
 				"pinky_ring": {
-					"ahead": "optimot"
+					"measure": "fr.pinky_ring"
 				},
 				"characters": {
 					"ahead": "optimot"

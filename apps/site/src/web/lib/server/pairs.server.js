@@ -17,6 +17,7 @@ import {
 	MAIN_TEXTS,
 	NEAR_TIE,
 	aheadOn,
+	aheadOnAverage,
 	averageMark,
 	checkAverages,
 	checkClaims,
@@ -39,7 +40,7 @@ import {
 	handOf,
 	isOnLetterRows,
 	letterKeys,
-	referenceLayout,
+	modelOfKeys,
 	registryLayout,
 	sharedLetters,
 	stillBoard,
@@ -104,21 +105,42 @@ function printer(language) {
 	};
 }
 
-/** A licence's identifier as its publisher writes it. */
-const licenceOf = ({ facts }) => facts.licence.replace(CREATIVE_COMMONS, 'CC $1 $2');
+/** A text, or the text of a language where they differ. */
+const inLanguage = (value, language) =>
+	value !== null && typeof value === 'object' ? value[language] : value;
 
-/** The keys of the letters of any layout with a file here: the registry's, or a usual one's. */
-const letterKeysOf = (id) =>
-	letterKeys(
-		content.layouts.some((layout) => layout.id === id) ? registryLayout(id) : referenceLayout(id)
+/** Any measured layout as keyviz reads it: the registry's file, or the keys of the measures. */
+function modelOf(id) {
+	if (content.layouts.some((layout) => layout.id === id)) return registryLayout(id);
+	const found = metrics.layouts.find((layout) => layout.id === id);
+	if (!found) throw new Error(`layout comparison: ${id} is not measured`);
+	return modelOfKeys(found.name, found.keys);
+}
+
+/** The keys of the letters of any measured layout. */
+const letterKeysOf = (id) => letterKeys(modelOf(id));
+
+/** What is known of a layout: from its registry file, completed or replaced by what is declared. */
+function factsOf({ registry, facts = {} }, language) {
+	const declared = Object.fromEntries(
+		Object.entries(facts).map(([key, value]) => [key, inLanguage(value, language)])
 	);
+	const file = content.layouts.find(({ id }) => id === registry) ?? {};
+	const known = { ...file, ...declared };
+	return {
+		...known,
+		// A name is never cut at its hyphen.
+		name: known.name.replaceAll('-', '\u2011'),
+		licence: known.licence?.replace(CREATIVE_COMMONS, 'CC $1 $2')
+	};
+}
 
-/** A layout of a pair: its names in every source, its file read. */
-function layoutOf(slug) {
+/** A layout of a pair: its names in every source, its keys read. */
+function layoutOf(slug, language) {
 	const entry = catalogue.layouts[slug];
 	if (!entry) throw new Error(`layout comparison: no layout ${slug}`);
-	const facts = content.layouts.find(({ id }) => id === entry.registry);
-	return { slug, ...entry, facts, model: registryLayout(entry.registry) };
+	const facts = factsOf(entry, language);
+	return { slug, ...entry, facts, model: modelOf(entry.registry ?? entry.metrics) };
 }
 
 /** Check what the words say of the layouts' files. */
@@ -137,9 +159,9 @@ function checkFiles(
 		for (const digit of DIGITS)
 			need(wayToType(model(slug), digit)?.layer === layer, `${slug} (${digit})`);
 	if (nothing_kept_from)
-		for (const { slug, registry } of layouts)
+		for (const { slug, model: read } of layouts)
 			need(
-				sharedLetters(letterKeysOf(nothing_kept_from), letterKeysOf(registry)).length === 0,
+				sharedLetters(letterKeysOf(nothing_kept_from), letterKeys(read)).length === 0,
 				`${slug} (${nothing_kept_from})`
 			);
 	for (const slug of symbols_on_letter_rows)
@@ -154,9 +176,7 @@ const symbolWays = (model) =>
 /** What the slots of the words are worth. */
 function figuresOf(pair, layouts, language) {
 	const print = printer(language);
-	const letters = Object.fromEntries(
-		layouts.map(({ slug, registry }) => [slug, letterKeysOf(registry)])
-	);
+	const letters = Object.fromEntries(layouts.map(({ slug, model }) => [slug, letterKeys(model)]));
 	const [first, second] = layouts.map(({ slug }) => letters[slug]);
 	const metricsOf = (slug) => {
 		const layout = layouts.find((candidate) => candidate.slug === slug);
@@ -183,7 +203,7 @@ function figuresOf(pair, layouts, language) {
 				UNITS['%'][language]
 			);
 		},
-		license: (slug) => licenceOf(layouts.find((layout) => layout.slug === slug)),
+		license: (slug) => layouts.find((layout) => layout.slug === slug).facts.licence,
 		finger: (text, finger, slug) => {
 			const corpus = metrics.corpora.find(({ id }) => id === MAIN_TEXTS[text]);
 			const { finger_shares } = corpus.results.find(({ layout }) => layout === metricsOf(slug));
@@ -229,19 +249,38 @@ function cells(text, measure, layouts, print) {
 	}));
 }
 
-/** The rows of the table of facts: the better cell marked, a real lack marked too. */
-function factRows(pair, words) {
-	return Object.entries(pair.facts).map(([id, { ahead, lack = false }]) => {
-		const fact = words.facts[id];
-		if (!fact) throw new Error(`layout comparison: no words for the fact ${id}`);
+/** What a row of the table of facts shows: a mean score, a measure, or the pair's own words. */
+function factOf({ average, measure, ahead }, id, layouts, words, print) {
+	if (average)
+		return {
+			ahead: aheadOnAverage(metrics, average, layouts),
+			valueOf: ({ metrics: layout }) => print.measure(averageMark(metrics, average, layout))
+		};
+	if (measure) {
+		const [text, name] = measure.split('.');
+		return {
+			ahead: aheadOn(metrics, text, name, layouts),
+			valueOf: ({ metrics: layout }) => print.measure(measured(metrics, text, name, layout))
+		};
+	}
+	if (!words.facts[id]) throw new Error(`layout comparison: no words for the fact ${id}`);
+	return { ahead, valueOf: ({ slug }) => words.facts[id][slug] };
+}
+
+/** The table of facts: the better cell marked, a real lack marked too. */
+function factRows(pair, layouts, words, language) {
+	const print = printer(language);
+	const { t } = translator(language);
+	return Object.entries(pair.facts).map(([id, fact]) => {
+		const { ahead, valueOf } = factOf(fact, id, layouts, words, print);
 		return {
 			id,
-			name: fact.name,
-			cells: pair.layouts.map((slug) => ({
-				slug,
-				value: fact[slug],
-				best: slug === ahead,
-				good: lack ? slug === ahead : undefined
+			name: t(`compare.pair.facts.rows.${id}`),
+			cells: layouts.map((layout) => ({
+				slug: layout.slug,
+				value: valueOf(layout),
+				best: layout.slug === ahead,
+				good: fact.lack ? layout.slug === ahead : undefined
 			}))
 		};
 	});
@@ -256,12 +295,14 @@ function drawingOf({ slug, model }, shared) {
 /**
  * The pages of the pairs, for a list of links.
  * @param {string|undefined} lang The language of the page's address, none for the default one.
- * @returns {{path: string, heading: string}[]} One per pair.
+ * @returns {{path: string, names: string[]}[]} One per pair.
  */
 export const pairLinks = (lang) =>
 	catalogue.pairs.map((pair) => ({
 		path: `${ROUTES.compare}/${addressOf(pair)}`,
-		heading: wordsOf(pair, pair.layouts.map(layoutOf), lang ?? DEFAULT_LANGUAGE).heading
+		names: pair.layouts.map(
+			(slug) => factsOf(catalogue.layouts[slug], lang ?? DEFAULT_LANGUAGE).name
+		)
 	}));
 
 /**
@@ -276,27 +317,27 @@ export function pairPage(lang, address) {
 	if (!pair) return null;
 	const language = lang ?? DEFAULT_LANGUAGE;
 	const print = printer(language);
-	const layouts = pair.layouts.map(layoutOf);
+	const layouts = pair.layouts.map((slug) => layoutOf(slug, language));
 	checkClaims(metrics, pair.claims, layouts);
 	checkHalves(metrics, pair.half ?? {}, layouts);
 	checkAverages(metrics, pair.averages ?? {});
 	checkFiles(pair.files, layouts);
 	const words = wordsOf(pair, layouts, language);
-	const [first, second] = layouts.map(({ registry }) => letterKeysOf(registry));
+	const [first, second] = layouts.map(({ model }) => letterKeys(model));
 	const shared = sharedLetters(first, second);
 	const ids = layouts.map((layout) => layout.metrics);
 	return {
 		path: `${ROUTES.compare}/${address}`,
 		reviewed: pair.reviewed,
 		words,
-		facts: factRows(pair, words),
+		facts: factRows(pair, layouts, words, language),
 		layouts: layouts.map((layout) => ({
 			slug: layout.slug,
 			name: layout.facts.name,
-			version: layout.facts.version,
-			author: layout.facts.author,
-			licence: licenceOf(layout),
-			homepage: layout.facts.homepage,
+			credit: [layout.facts.name, layout.facts.version].filter(Boolean).join(' '),
+			author: [layout.facts.author, layout.facts.licence].filter(Boolean).join(', '),
+			homepage: layout.facts.homepage ?? null,
+			about: layout.facts.about ?? null,
 			ours: layout.catalogue === null,
 			svg: drawingOf(
 				layout,

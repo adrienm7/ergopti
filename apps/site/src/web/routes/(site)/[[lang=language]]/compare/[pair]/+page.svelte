@@ -44,7 +44,9 @@
 		rows={data.facts}
 		worded
 	/>
-	<p class="column small ours">{t('compare.pair.ours')}</p>
+	<p class="column small ours">
+		{t(data.layouts.some(({ ours }) => ours) ? 'compare.pair.ours' : 'compare.pair.neither')}
+	</p>
 </Section>
 
 <Section tone="alt" kicker={kicker('uses')} title={words.uses.title} lead={words.uses.lead}>
@@ -75,18 +77,20 @@
 
 <Section tone="alt" kicker={kicker('boards')} title={words.boards.title} lead={words.boards.lead}>
 	<ul class="boards">
-		{#each data.layouts as { slug, name, version, author, licence, homepage, ours, svg } (slug)}
+		{#each data.layouts as { slug, name, credit, author, homepage, about, ours, svg } (slug)}
 			<li>
 				<h3>{name}</h3>
 				<Board
 					{svg}
 					label={t('compare.pair.drawing', { name })}
-					caption={t('compare.pair.credit', { name, version, author, licence })}
+					caption={t('compare.pair.credit', { credit, author })}
 				/>
 				{#if ours}
 					<a class="more" {...link(ROUTES.layout)}>{t('compare.pair.page', { name })}</a>
-				{:else}
+				{:else if homepage}
 					<a class="more" href={homepage} rel="external">{t('compare.pair.site', { name })}</a>
+				{:else}
+					<a class="more" href={about} rel="external">{t('compare.pair.about', { name })}</a>
 				{/if}
 			</li>
 		{/each}

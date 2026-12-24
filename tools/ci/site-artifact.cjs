@@ -46,6 +46,10 @@ const APP_PAGES = [
 const LEGAL_ROUTES = require(repoPaths.abs('site', 'content/legal/facts.json')).reviewed
 	? ['/legal/notice', '/legal/privacy', '/legal/connections', '/legal/licences']
 	: [];
+/** The pages that compare two layouts. */
+const PAIR_ROUTES = require(repoPaths.abs('site', 'content/compare/pairs.json')).pairs.map(
+	({ layouts }) => `/compare/${layouts.join('-vs-')}`
+);
 /** The pages that exist in every language, in English. */
 const TRANSLATED_ROUTES = Object.freeze([
 	'/',
@@ -55,7 +59,7 @@ const TRANSLATED_ROUTES = Object.freeze([
 	'/compare',
 	'/compare/apps',
 	'/compare/trainers',
-	'/compare/optimot-vs-ergopti',
+	...PAIR_ROUTES,
 	'/compare/analyzers',
 	'/compare/optimizers',
 	'/compare/editors',
