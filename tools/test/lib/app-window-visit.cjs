@@ -42,6 +42,28 @@ function statesOf(target) {
 }
 
 /**
+ * Loads a window behind its fake host and waits until its data is drawn.
+ * @param {object} page - A new page, its other init scripts already added.
+ * @param {string} address - The window's page.
+ * @param {object} target - The window's fixture.
+ * @param {{locale: string, family?: string}} options - The interface language
+ *   and the driver family whose bridge the page finds.
+ */
+async function fillWindow(page, address, target, { locale, family = 'windows' }) {
+	await page.addInitScript(installFakeHost, {
+		bridge: target.bridge,
+		family,
+		locale,
+		host: target.host ? target.host.toString() : null
+	});
+	if (target.seed) await page.addInitScript(target.seed.script, target.seed.arg);
+	await page.goto(address);
+	if (target.fill) await target.fill(page);
+	await page.locator(target.ready).first().waitFor({ state: 'visible' });
+	await page.waitForFunction(() => !document.querySelector('[aria-busy="true"]'));
+}
+
+/**
  * Opens a filled window, hands its page over and closes it.
  * @param {object} browser - A Playwright browser.
  * @param {string} origin - The origin serving APP_SERVE_ROOT.
@@ -74,17 +96,7 @@ async function withFilledWindow(
 			errors.push('native dialog: ' + dialog.message());
 			dialog.dismiss().catch(() => {});
 		});
-		await page.addInitScript(installFakeHost, {
-			bridge: target.bridge,
-			family: 'windows',
-			locale,
-			host: target.host ? target.host.toString() : null
-		});
-		if (target.seed) await page.addInitScript(target.seed.script, target.seed.arg);
-		await page.goto(origin + UI + target.id + '/index.html');
-		if (target.fill) await target.fill(page);
-		await page.locator(target.ready).first().waitFor({ state: 'visible' });
-		await page.waitForFunction(() => !document.querySelector('[aria-busy="true"]'));
+		await fillWindow(page, origin + UI + target.id + '/index.html', target, { locale });
 		const result = await visit(page);
 		assert.deepEqual(errors, [], where + ': page errors');
 		return result;
@@ -93,4 +105,4 @@ async function withFilledWindow(
 	}
 }
 
-module.exports = { LOAD_TIMEOUT_MS, sizeOf, statesOf, withFilledWindow };
+module.exports = { LOAD_TIMEOUT_MS, fillWindow, sizeOf, statesOf, withFilledWindow };

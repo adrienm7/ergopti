@@ -143,10 +143,11 @@ function checkWrittenExceptions() {
 		.filter(Boolean)
 		.flatMap((file) =>
 			Array.from(
+				// In a page (="…") or in the code that builds one (': '…').
 				fs
 					.readFileSync(path.join(ROOT, file), 'utf8')
-					.matchAll(/data-geometry-intended="([^"]*)"/g),
-				([, written]) => ({ file, written })
+					.matchAll(/data-geometry-intended(?:="([^"]*)"|':\s*'([^']*)')/g),
+				([, inPage, inCode]) => ({ file, written: inPage ?? inCode })
 			)
 		);
 	assert.ok(found.length > 0, 'The search reads the source');
