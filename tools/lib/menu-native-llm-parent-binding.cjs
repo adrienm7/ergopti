@@ -711,6 +711,7 @@ function closedModuleExport(unit, lex, rootPositions) {
 		MenuCounts: 'shortcuts.engine.menu_counts',
 		RowDialect: 'menu.engine.row_dialect',
 		RowIcons: 'menu.engine.row_icons',
+		RowEntries: 'menu.engine.rows.row_entries',
 		Logger: 'core.logger.engine.shim',
 		Extensions: 'hotstrings.engine.extensions',
 		PersonalFiles: 'hotstrings.engine.catalogue.personal_files',

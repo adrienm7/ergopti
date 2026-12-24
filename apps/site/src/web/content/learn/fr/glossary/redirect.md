@@ -2,7 +2,7 @@
 type: term
 slug: redirect
 locale: fr
-translates: 'ac8dcdb64259'
+translates: '16b22ae5afbe'
 title: Redirection
 term: Redirection
 aliases: [changement de direction, redirect, redir]
@@ -30,5 +30,8 @@ Dans l’analyseur d’Ergopti, `redirect` est la part des
 direction change. Aucun doigt ne doit y servir deux fois de suite. Plus la
 valeur est basse, mieux c’est. Quand les doigts gardent la même direction, le
 trigramme est un [roulement à trois touches](term:three-key-roll).
+
+Les redirections qui se passent de l’index ont leur propre histoire, racontée dans [Redirections
+et mauvaises redirections](post:redirects-and-bad-redirects-sturdy).
 
 ::demo{name="roll-visualiser"}

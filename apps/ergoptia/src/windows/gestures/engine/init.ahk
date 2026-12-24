@@ -115,6 +115,10 @@ global GESTURE_SHORTCUT_LABELS := GestureShortcutLabels()
 
 #Include actions.ahk
 #Include system_actions.ahk
+#Include window_placement.ahk
+#Include power_actions.ahk
+#Include radio_actions.ahk
+#Include speech_actions.ahk
 
 ; Incremental swipes: the shared direction and step rules, the tracker, the
 ; Precision Touchpad report parser and the raw input owner that feeds them.

@@ -2,7 +2,7 @@
 type: term
 slug: wide-mod
 locale: fr
-translates: 'a8073ccc8557'
+translates: 'c7c31ee39076'
 title: Wide Mod
 term: Wide Mod
 aliases: [wide-mod]

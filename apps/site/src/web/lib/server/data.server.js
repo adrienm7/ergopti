@@ -10,31 +10,21 @@
  * ==============================================================================
  */
 
-import { readFileSync } from 'node:fs';
-import {
-	buildViewModel,
-	getGeometry,
-	layerStateChoices,
-	layerStateOptions,
-	mergeLabels,
-	parseKeylayout,
-	renderSvg
-} from '@ergopti/keyviz';
+import { layerStateChoices, layerStateOptions, mergeLabels, parseKeylayout } from '@ergopti/keyviz';
 import keylayout from '#layouts-registry/ergopti/ergopti.keylayout?raw';
 import content from '../../content/data/_generated/site_content.json';
 import dataKeys from '../../content/data/_generated/data_keys.json';
 import metrics from '../../content/data/_generated/layout_metrics.json';
 
-import { REFERENCE_CONVENTION, referenceFile } from '../keyboard/referenceLayouts.js';
-import { SITE_GEOMETRY } from '../keyboard/siteGeometry.js';
-import { appText, repoPaths } from './driver-files.server.js';
+import { appText } from './driver-files.server.js';
 import { hotstringFamilies } from './hotstring-catalogue.server.js';
+import { HOME_KEYS, referenceLayout, stillBoard } from './layout-keys.server.js';
 
 export { content };
 
 const LAYOUT = 'ergopti';
-/** The physical keys the eight fingers rest on, left to right. */
-const HOME_KEYS = ['KeyA', 'KeyS', 'KeyD', 'KeyF', 'KeyJ', 'KeyK', 'KeyL', 'Semicolon'];
+/** The layouts of the comparison table; the others are measured for their own page. */
+const COMPARED = metrics.layouts.filter(({ compared }) => compared).map(({ id }) => id);
 
 /**
  * Find an entry by its id.
@@ -57,6 +47,40 @@ function byId(list, id) {
  */
 export function dataValue(key) {
 	return dataKeys.keys[key]?.value;
+}
+
+/** A measure of a layout on a text, as its data key names it. */
+const MEASURE_KEY = /^analysis\.[^.]+\.([^.]+)\.[^.]+$/;
+/** Where the other families of measures name theirs, after the family. */
+const MEASURE_PART = Object.freeze({ alphabet: 1, code: 2, first: 1 });
+/** The key families that hold shares, with the decimals each is printed with. */
+const SHARE_DIGITS = Object.freeze({
+	capitals: 1,
+	chance: 1,
+	chance_rank: 0,
+	code_symbols: 1,
+	common_words: 0,
+	exchange: 2,
+	key_use: 2,
+	letter_pairs: 1,
+	letters: 0,
+	one_hand: 2,
+	pinky: 0,
+	rolls: 1,
+	same_finger: 2,
+	word_length: 1
+});
+
+/**
+ * How many decimals a data key is printed with, so that a column of figures lines up.
+ * @param {string} key A dotted key of data_keys.json.
+ * @returns {number|undefined} The decimals, undefined for a value printed as it is.
+ */
+export function dataDigits(key) {
+	const [family, ...rest] = key.split('.');
+	const [, measure] =
+		MEASURE_KEY.exec(key) ?? (family in MEASURE_PART ? [key, rest[MEASURE_PART[family]]] : []);
+	return metrics.metrics.find((metric) => metric.id === measure)?.digits ?? SHARE_DIGITS[family];
 }
 
 /**
@@ -136,12 +160,15 @@ export function betterOn(corpusId, metric, ids) {
  * @param {string|undefined} lang The language of the page's address, none for the default one.
  * @param {string} corpusId The corpus.
  * @param {string[]} metricIds The measures to show after the score.
+ * @param {string[]} [ids] The layouts to compare, those of the comparison table without it.
  * @returns {object} The corpus, its metrics and a row per layout, best values marked.
  */
-export function metricTable(lang, corpusId, metricIds) {
+export function metricTable(lang, corpusId, metricIds, ids = COMPARED) {
 	const corpus = byId(metrics.corpora, corpusId);
 	const shown = metricIds.map((id) => byId(metrics.metrics, id));
-	const complete = corpus.results.filter((result) => !result.incomplete);
+	const complete = corpus.results.filter(
+		(result) => !result.incomplete && ids.includes(result.layout)
+	);
 	const best = (read, better) => Math[better === 'lower' ? 'min' : 'max'](...complete.map(read));
 	const columns = [
 		{ read: (r) => r.mark, better: 'higher', digits: 1 },
@@ -252,16 +279,26 @@ export function homeRow() {
 }
 
 /**
+ * A layout our analyzer measures.
+ * @param {string} id Its id in the analyzer's library.
+ * @returns {{name: string, language: string, keys: Object<string, string|{dead: string}>}} Its name,
+ *   the language it is made for and what each key types alone.
+ * @throws {Error} On a layout the site does not measure.
+ */
+export function measuredLayout(id) {
+	return byId(metrics.layouts, id);
+}
+
+/**
  * The letters under the resting fingers on a usual layout.
  * @param {string} id The layout, as the layout editor names it.
  * @returns {string[]} Eight characters, left pinky to right pinky.
  * @throws {Error} When a resting key of that layout types no character.
  */
 export function referenceHomeRow(id) {
-	const text = readFileSync(repoPaths.abs('layouts.reference', referenceFile(id)), 'utf8');
-	const reference = parseKeylayout(text, { convention: REFERENCE_CONVENTION });
+	const { keys } = referenceLayout(id);
 	return HOME_KEYS.map((code) => {
-		const { base } = reference.keys[code];
+		const { base } = keys[code];
 		if (base?.kind !== 'text') throw new Error(`site data: ${id} types nothing on ${code}`);
 		return base.text;
 	});
@@ -290,16 +327,7 @@ export function keysTyping(layer, characters) {
  * @returns {string} SVG.
  */
 export function board(layers, id = 'board') {
-	const view = buildViewModel(model, getGeometry(SITE_GEOMETRY), layers);
-	return (
-		renderSvg(view, { keyRole: 'img', id })
-			.replace(/<desc[\s\S]*?<\/desc>/g, '')
-			.replace(/ (?:tabindex|role|aria-[a-z]+|data-code|data-key-id)="[^"]*"/g, '')
-			// Attributes any stylesheet overrides: without one, a key is an outline, not a black block.
-			.replace(/class="keyviz-cap"/g, '$& fill="white" stroke="black"')
-			.replace(/class="keyviz-(?:shadow|top|dead-hatch)"/g, '$& fill="none"')
-			.replace('<svg ', '<svg aria-hidden="true" focusable="false" ')
-	);
+	return stillBoard(model, layers, id);
 }
 
 /**

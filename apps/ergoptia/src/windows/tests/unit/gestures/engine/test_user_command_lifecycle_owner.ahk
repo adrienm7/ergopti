@@ -11,7 +11,7 @@ _UCLC_Source() {
 	AssertEqual(Footer, SubStr(Source, -StrLen(Footer)))
 	Source := SubStr(Source, 1, StrLen(Source) - StrLen(Footer))
 	Seen := Map()
-	for Symbol in ["UserActions_RunCommand", "JsonParse", "SendKeysVocabulary", "TimerSetCallback",
+	for Symbol in ["UserActions_RunCommand", "JsonParse", "SendKeysVocabulary", "TimerSetCallback", "WorkflowStepIsBinding",
 		"PLC_CreateProcessWithInheritedHandles"] {
 		Owner := _DriverProductionFileForSymbol(Symbol, _DriverDir)
 		AssertTrue(Owner != "", "The real command composition needs its production owner: " . Symbol)
@@ -20,7 +20,7 @@ _UCLC_Source() {
 			Source .= "#Include " . Owner . "`n"
 		}
 	}
-	for Symbol in ["HTTPIsValidUtf8", "GestureActionParameterKey", "GestureGetActionParameter"] {
+	for Symbol in ["HTTPIsValidUtf8", "GestureBindingId", "GestureActionParameterKey", "GestureGetActionParameter"] {
 		Body := _DriverFuncBody(Symbol)
 		AssertTrue(Body != "", "The actual command graph needs its genuine function: " . Symbol)
 		Source .= Body . "`n"

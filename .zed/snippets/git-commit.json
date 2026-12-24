@@ -1,7 +1,7 @@
 {
 	"Conventional Commit subject": {
 		"prefix": "cc",
-		"body": "${1|feat,fix,perf,refactor,style,docs,test,chore|}(${2|agents,ai,analysis,analyzer,apps,audit,bench,build,ci,clipboard,codegen,control,core,corpus,crypto,data,deploy,deps,dev,diagnostics,dictionary,docs,editor,emulator,ergotype,ergotype-engine,features,format,fs,generator,gestures,hotstrings,hotstrings-catalog,hotstrings-web,i18n,install,keyboard,keyboard-web,keyviz,lab,launcher,layout,layout-optimot,layouts,lib,lifecycle,lint,linux,locale,logger,macos,maintainer,menu,metrics,migrate,mutation,network,onboarding,optimizer,packages,platform,ports,process,release,repo,rtk,services,settings,shortcuts,site,site-seo,social-preview,tap-hold,test,tests,text,timing,tools,tray,ui,updater,vendor,video,windows|}): ${3:subject}",
+		"body": "${1|feat,fix,perf,refactor,style,docs,test,chore|}(${2|actions-catalog,agents,ai,analysis,analyzer,apps,audit,bench,build,ci,clipboard,codegen,control,core,corpus,crypto,data,deploy,deps,dev,diagnostics,dictionary,docs,editor,emulator,ergotype,ergotype-engine,features,format,fs,generator,gestures,hotstrings,hotstrings-catalog,hotstrings-web,i18n,install,keyboard,keyboard-web,keyviz,lab,launcher,layout,layout-optimot,layouts,lib,lifecycle,lint,linux,locale,logger,macos,maintainer,menu,metrics,migrate,network,onboarding,optimizer,packages,platform,ports,process,release,repo,rtk,services,settings,shortcuts,site,site-seo,social-preview,tap-hold,test,tests,text,timing,tools,tray,ui,updater,vendor,video,windows|}): ${3:subject}",
 		"description": "A commit subject with a scope of the closed list (up to 3, comma-separated, alphabetical)."
 	}
 }

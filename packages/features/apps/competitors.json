@@ -1,0 +1,105 @@
+{
+	"schema": 1,
+	"ergopti": [
+		{
+			"key": "app-instances",
+			"support": "yes",
+			"fact": "Makes a second copy of an application with its own name and icon, and its own data where the application allows it, on Windows, macOS and Linux.",
+			"source": "{apps.package}/catalog/common/app_cloner"
+		},
+		{
+			"key": "file-encryption",
+			"support": "yes",
+			"fact": "Encrypts one file with a password; it opens on the two other systems.",
+			"source": "{apps.package}/catalog/common/encryptor"
+		},
+		{
+			"key": "free",
+			"support": "yes",
+			"fact": "Free and open source under the MIT licence.",
+			"source": "LICENSE"
+		}
+	],
+	"competitors": [
+		{
+			"id": "parall",
+			"product": {
+				"name": "Parall",
+				"url": "https://parall.app",
+				"version": "current release, no version shown",
+				"version_source": "https://parall.app",
+				"platforms": ["macos"],
+				"licence": "proprietary",
+				"price": "$10.99 on the US App Store",
+				"source": "https://parall.app",
+				"checked": "2026-12-24"
+			},
+			"features": [
+				{
+					"key": "app-instances",
+					"support": "yes",
+					"fact": "Runs several instances of a supported app, each with its own name and icon in the Dock.",
+					"source": "https://parall.app"
+				},
+				{
+					"key": "separate-data",
+					"support": "yes",
+					"fact": "Gives an instance its own accounts, profiles and data folder where the app supports them.",
+					"source": "https://parall.app"
+				},
+				{
+					"key": "web-shortcuts",
+					"support": "yes",
+					"fact": "Turns any website address into an app shortcut.",
+					"source": "https://parall.app"
+				}
+			],
+			"better": [
+				"It publishes a table of the apps it was tested with, and what each one supports."
+			],
+			"taken": [],
+			"differences": ["It runs on macOS only; App Cloner runs on the three systems."]
+		},
+		{
+			"id": "veracrypt",
+			"product": {
+				"name": "VeraCrypt",
+				"url": "https://www.veracrypt.fr/en/Home.html",
+				"version": "VeraCrypt 1.26.31",
+				"version_source": "https://www.veracrypt.fr/en/Downloads.html",
+				"vendor": "AM Crypto",
+				"platforms": ["windows", "macos", "linux"],
+				"licence": "open-source",
+				"price": "free",
+				"released": "2026-11-02",
+				"source": "https://www.veracrypt.fr/en/Home.html",
+				"checked": "2026-12-24"
+			},
+			"features": [
+				{
+					"key": "encrypted-disk",
+					"support": "yes",
+					"fact": "Creates a virtual encrypted disk inside a file and mounts it as a real disk.",
+					"source": "https://www.veracrypt.fr/en/Home.html"
+				},
+				{
+					"key": "full-disk",
+					"support": "yes",
+					"fact": "Encrypts a whole partition, a USB drive, or the drive where Windows is installed.",
+					"source": "https://www.veracrypt.fr/en/Home.html"
+				},
+				{
+					"key": "hidden-volume",
+					"support": "yes",
+					"fact": "Offers a hidden volume for plausible deniability.",
+					"source": "https://www.veracrypt.fr/en/Home.html"
+				}
+			],
+			"better": ["It encrypts whole disks, in real time."],
+			"taken": [],
+			"differences": [
+				"Encryptor turns one file into one encrypted file, with no disk to create or mount."
+			]
+		}
+	]
+}

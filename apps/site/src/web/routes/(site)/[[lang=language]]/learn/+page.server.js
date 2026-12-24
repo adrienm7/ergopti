@@ -21,6 +21,7 @@ export function load({ params }) {
 		}),
 		articles: slugs(language, 'articles').map((slug) => card(language, 'articles', slug)),
 		posts: posts(language).slice(0, RECENT),
+		layouts: slugs(language, 'layouts').length,
 		terms: slugs(language, 'glossary').length
 	};
 }

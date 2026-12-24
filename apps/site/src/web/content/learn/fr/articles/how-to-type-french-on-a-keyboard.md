@@ -2,7 +2,7 @@
 type: article
 slug: how-to-type-french-on-a-keyboard
 locale: fr
-translates: 'af2e34ae4aff'
+translates: '980e6b8f280f'
 title: Comment taper les accents français au clavier ?
 summary: 'Sur un clavier AZERTY, é, è, à, ç et ù ont leur touche, et une touche morte ajoute ^ ou ¨. Mais É, Ç, œ et les guillemets « » sont difficiles à taper ou absents de l’ancienne disposition. Une touche morte, AltGr, une touche Compose ou une disposition conçue pour le français comblent ces manques.'
 description: 'Taper é, è, ç, œ et « » sur Windows, macOS et Linux : touches mortes, AltGr, Compose, AZERTY de l’AFNOR et dispositions conçues pour le français.'
@@ -24,6 +24,22 @@ Le français a besoin d’une douzaine de lettres que l’anglais n’a pas : é
 particulière. Sur un clavier AZERTY français, les minuscules accentuées courantes
 ont leur propre touche. Pour le reste, il faut passer par une touche morte, la
 touche AltGr, une touche Compose ou une disposition conçue pour le français.
+
+## Quelles touches tapent É, œ et « » ?
+
+| Caractère | Mac, disposition « Français »   | Linux, variante « oss » | AZERTY AFNOR (Windows 11, Linux) | Ancien AZERTY sous Windows |
+| --------- | ------------------------------- | ----------------------- | -------------------------------- | -------------------------- |
+| É         | Verr. Maj, puis é               | AltGr + Maj + é         | AltGr + Maj + é                  | aucune                     |
+| È         | Option + K, ou Verr. Maj puis è | AltGr + Maj + è         | AltGr + Maj + è                  | AltGr + è, puis Maj + E    |
+| À         | Verr. Maj, puis à               | AltGr + Maj + à         | AltGr + Maj + à                  | AltGr + è, puis Maj + A    |
+| Ç         | Option + ç                      | AltGr + Maj + ç         | AltGr + Maj + C                  | aucune                     |
+| œ         | Option + O                      | AltGr + O               | AltGr + O                        | aucune                     |
+| æ         | Option + A                      | AltGr + A               | AltGr + A                        | aucune                     |
+| «         | Option + è                      | AltGr + W               | sa propre touche                 | aucune                     |
+| »         | Option + Maj + è                | AltGr + X               | sa propre touche                 | aucune                     |
+
+Chaque touche porte ici le nom imprimé sur ce clavier. « Aucune » veut dire que la disposition n’a pas de
+touche pour ce caractère : les moyens décrits plus bas, ou un logiciel, prennent alors le relais.
 
 ## Quelles lettres accentuées trouve-t-on en français, et à quelle fréquence ?
 

@@ -16,7 +16,7 @@ related:
   - post:how-ergopti-began
   - post:why-ergopti-puts-e-where-it-is
   - post:ergopti-known-compromises-in-key-placement
-  - article:what-is-keyboard-layout-optimisation
+  - article:what-is-keyboard-layout-optimization
 keywords:
   - how to design a keyboard layout
   - vowels on the left hand keyboard layout
@@ -28,9 +28,10 @@ pages:
 history:
   - path: apps/site/src/web/routes/ergopti/informations/genese_sources.svelte
     text: 'Comment la disposition a été développée'
+    removed: true
 sources:
   - title: Genèse et inspirations (Ergopti information page source)
-    url: https://github.com/adrienm7/ergopti/blob/dev/apps/site/src/web/routes/ergopti/informations/genese_sources.svelte
+    url: https://github.com/adrienm7/ergopti/blob/e258df37b171ae289a60f52f60546f036ebba7be/apps/site/src/web/routes/ergopti/informations/genese_sources.svelte
     publisher: Ergopti repository
     accessed: 2026-12-21
 last_reviewed: 2026-12-21
@@ -108,5 +109,5 @@ Others are compromises the author lists openly, in
 [Ergopti's known compromises in key placement](post:ergopti-known-compromises-in-key-placement).
 
 If you want to try this kind of search yourself, with a computer doing the
-swapping, [Optimise a layout in Ergopti Lab](page:lab-optimise) searches key
-arrangements for a corpus and keeps the one the analyser scores best.
+swapping, [Optimize a layout in Ergopti Lab](page:lab-optimise) searches key
+arrangements for a corpus and keeps the one the analyzer scores best.

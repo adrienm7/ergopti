@@ -88,6 +88,18 @@ module.exports = function verifyPersonalSectionOwner(base, manifest) {
 		['local ready = group_enabled', 'local ready = true'],
 		['if type(row) ~= "table" then return false end', 'if false then return false end'],
 		['if not ready then row.action = nil end', 'if false then row.action = nil end'],
+		['RowEntries.mark(row, sec.name)', 'Foreign.mark(row, sec.name)'],
+		['RowEntries.mark(row, sec.name)', 'RowEntries.mark(row, lbl)'],
+		['RowEntries.mark(row, sec.name)', 'RowEntries.mark(row, sec.name, Foreign(row))'],
+		[
+			'RowEntries.mark(row, sec.name)',
+			'local RowEntries = Foreign\n\t\t\t\tRowEntries.mark(row, sec.name)'
+		],
+		['RowEntries.mark(row, sec.name)', ''],
+		[
+			'local RowEntries = require("menu.engine.rows.row_entries")',
+			'local RowEntries = require("foreign.row_entries")'
+		],
 		[
 			'if row.checked == false then row.checked = nil end',
 			'if row.checked == false then row.checked = false end'
@@ -298,7 +310,7 @@ module.exports = function verifyPersonalSectionOwner(base, manifest) {
 	const original = source.slice(0, at) + ORIGINAL_SECTION_ROW + source.slice(last + end.length);
 	assert.equal(
 		createHash('sha256').update(original).digest('hex'),
-		'39fa0cff17e45385c8ed04c9b6658994472c689b17850dc81befadb423d5d99c',
+		'bc30f957231cd43671a263c5549e6bf2f65400f981ef8a95418bc5356147640b',
 		'independent captured current V2 original producer, not a regenerated oracle'
 	);
 	assert.equal(

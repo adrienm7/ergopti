@@ -2,7 +2,7 @@
 type: term
 slug: finger-load
 locale: fr
-translates: 'ebaa699fb055'
+translates: 'fde8f266d491'
 title: Charge des doigts
 term: Charge des doigts
 aliases: [répartition des frappes par doigt, utilisation des doigts, finger load, finger usage]

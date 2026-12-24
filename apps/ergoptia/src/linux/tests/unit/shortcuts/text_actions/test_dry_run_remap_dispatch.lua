@@ -9,6 +9,8 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+-- The model of the keyboard the controlled source reports.
+local APART = "046d_c31c"
 
 --- Evaluates actual Main initialization without executing the daemon.
 --- @param source string Exact source excerpt.
@@ -21,8 +23,21 @@ local function evaluate(source, environment)
 	return compiled()
 end
 
+--- The tap_hold.toml of a route: its key, set apart on one keyboard or not.
+--- @return string text
+local function tap_text(route, action, hold)
+	local tap = '[tap_hold]\ninherit_defaults = false\n'
+	if route == "apart" then return tap .. '[keyboards.' .. APART .. '.keys.Tab]\ntap_action = "' .. action .. '"\n' end
+	if route ~= "single" then return tap end
+	return tap .. '[tap_hold.keys.tab]\ntap_action = "' .. action .. '"\n'
+		.. 'hold_modifier = "' .. (hold and "ctrl" or "") .. '"\n' .. (hold and "" or 'hold_layer = ""\n') .. 'time_activation_seconds = 0.2\n'
+end
+
+--- Whether a route is one key alone, and the binding its parameter is stored under.
+local ALONE = { single = "tap_hold__tab", apart = "tap_hold__" .. APART .. "__Tab" }
+
 --- Runs a configured physical binding under controlled original native consumers.
---- @param route string Single tap, ordered pair or buffered chord.
+--- @param route string Single tap, the same key set apart on its keyboard (apart), ordered pair or buffered chord.
 --- @param dry boolean Actual CLI dry-run option.
 --- @param action string Catalogue action.
 --- @param hold boolean Whether to keep an independent native Ctrl hold.
@@ -49,17 +64,14 @@ local function with_remap(route, dry, action, hold, body, revoke)
 		helpers.assert_eq(environment.opts.tray, false)
 		-- The Tap-Holds switch is a config.toml row; tap_hold.toml holds the keys.
 		local config = '[shortcuts]\nenabled = true\n[gestures]\nenabled = false\n'
-			.. '[tap_holds]\nenabled = ' .. tostring(route == "single") .. '\n'
-			.. '[gesture_parameters]\ntap_hold__tab__send_text = "ok"\ncombination__caps_lock_then_tab__send_text = "ok"\ncombination__tab_then_caps_lock__send_text = "ok"\n'
+			.. '[tap_holds]\nenabled = ' .. tostring(ALONE[route] ~= nil) .. '\n'
+			.. '[gesture_parameters]\n' .. (ALONE[route] or ALONE.single) .. '__send_text = "ok"\ncombination__caps_lock_then_tab__send_text = "ok"\ncombination__tab_then_caps_lock__send_text = "ok"\n'
 		if route == "ordered" then config = config .. '[shortcuts.key_combination_taps]\ncaps_lock_then_tab = "' .. action .. '"\n'
 			.. (hold and '[shortcuts.key_combination_holds]\ncaps_lock_then_tab = "ctrl"\n' or "")
 		elseif route == "buffered" then config = config .. '[mod_combos]\nenabled = true\nsimultaneous_threshold_ms = 50\nsymmetric = true\n'
 			.. '[mod_combos.config.tab_then_caps_lock]\ncombo = "' .. action .. '"\n' end
 		file = assert(io.open(config_path, "wb")); assert(file:write(config)); assert(file:close())
-		local tap = '[tap_hold]\ninherit_defaults = false\n'
-		if route == "single" then tap = tap .. '[tap_hold.keys.tab]\ntap_action = "' .. action .. '"\n'
-			.. 'hold_modifier = "' .. (hold and "ctrl" or "") .. '"\n' .. (hold and "" or 'hold_layer = ""\n') .. 'time_activation_seconds = 0.2\n' end
-		file = assert(io.open(tap_path, "wb")); assert(file:write(tap)); assert(file:close())
+		file = assert(io.open(tap_path, "wb")); assert(file:write(tap_text(route, action, hold))); assert(file:close())
 		local routes = require("settings.engine.paths")
 		local original_route = routes.config
 		routes.config = function(name)
@@ -81,7 +93,7 @@ local function with_remap(route, dry, action, hold, body, revoke)
 					process = function(code, value) if code == 58 and value == 1 then caps_locked = not caps_locked end end,
 				}
 			end
-			require("tests.support.core.input_owner_fixture").with_session({ public_chords = true, source_ids = { "a" }, keys = {}, capture = capture }, function(session)
+			require("tests.support.core.input_owner_fixture").with_session({ public_chords = true, source_ids = { "a" }, keys = {}, capture = capture, keyboards = { a = APART } }, function(session)
 				assert(session.hook.set_remapper(nil))
 				local world = { reads = 0, writes = 0, lifecycle = 0, resets = 0, errors = {} }
 				local logger = assert(dofile(require("core.fs.engine.paths").shared("core/logger/engine/init.lua")))
@@ -119,7 +131,7 @@ local function with_remap(route, dry, action, hold, body, revoke)
 				evaluate(assert(source:match("return (TapHold%.init%b())")), environment)
 
 				session.rows = {}
-				if route ~= "single" then session.edge("a", 58, 1, 1000) end
+				if not ALONE[route] then session.edge("a", 58, 1, 1000) end
 				world.first_rows = #session.rows
 				if revoke then
 					local changed = config:gsub('combo = "' .. action .. '"', 'combo = "none"')
@@ -131,7 +143,7 @@ local function with_remap(route, dry, action, hold, body, revoke)
 					session.edge("a", 30, 1, 1020); session.edge("a", 30, 0, 1030)
 				end
 				session.edge("a", 15, 0, 1100)
-				if route ~= "single" then session.edge("a", 58, 0, 1110) end
+				if not ALONE[route] then session.edge("a", 58, 0, 1110) end
 				world.caps_word_active = environment.shortcuts.is_caps_word_active()
 				world.caps_locked = caps_locked
 				if world.caps_word_active then environment.shortcuts.cancel_caps_word("dry-run fixture completed") end
@@ -176,7 +188,7 @@ helpers.describe("dry-run physical remaps", function()
 		helpers.assert_eq(trace, { "init", "shutdown", "wait" })
 	end)
 	end
-	for _, route in ipairs({ "single", "ordered", "buffered" }) do
+	for _, route in ipairs({ "single", "apart", "ordered", "buffered" }) do
 		for _, action in ipairs({ "send_text", "paste_plain" }) do
 			for _, dry in ipairs({ false, true }) do
 				helpers.it("dry-run-remaps " .. route .. " " .. action .. " " .. tostring(dry), function()
@@ -185,7 +197,7 @@ helpers.describe("dry-run physical remaps", function()
 							helpers.assert_eq(world.text, {})
 							helpers.assert_eq(world.reads, 0)
 							helpers.assert_eq(world.writes, 0)
-							helpers.assert_eq(world.rows, route == "single" and { { 15, 1 }, { 15, 0 } }
+							helpers.assert_eq(world.rows, ALONE[route] and { { 15, 1 }, { 15, 0 } }
 								or { { 58, 1 }, { 15, 1 }, { 15, 0 }, { 58, 0 } }, "Refused payload uses original native events")
 							if route == "buffered" then helpers.assert_eq(world.first_rows, 1, "Refused chord must not buffer its first physical press") end
 						else

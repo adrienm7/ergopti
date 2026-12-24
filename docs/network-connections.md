@@ -16,8 +16,8 @@ reports stay in files on your computer. It does use the network, as follows.
 | `github.com`     | Same check, only when `api.github.com` does not answer.                                                                        | Same.                                                                                        |
 
 Any HTTPS request can also make the system contact your proxy's configuration
-address (PAC or WPAD), if you use one, and, on Windows, the certificate
-authority of the site to check that its certificate was not revoked.
+address (PAC or WPAD), if you use one. On Windows, it can also contact the
+certificate authority of the site, to check that its certificate was not revoked.
 
 ## When you use a feature
 
@@ -44,32 +44,71 @@ is reachable. Only the name is asked for; nothing is sent to that host. The
 metrics themselves are not sent anywhere.
 
 **Remote AI** (off by default). A local model runs on your computer. If you add
-a remote provider, Ergoptia sends it your key, the model name and the request:
-the text you are typing (up to the context length you set) for predictions, the
-selected text for actions, the application name and window title for the
-assistant, a screenshot for screen reading. Predictions are sent on their own
-after a typing pause. Only the provider you chose is contacted:
+a remote provider, Ergoptia sends it your key, the model name and the request.
+Depending on the feature, the request holds:
 
-- `api.openai.com`, `api.anthropic.com`, `generativelanguage.googleapis.com`,
-  `api.x.ai`, `api.mistral.ai`, `api.deepseek.com`, `api.cohere.ai`,
-  `api.cerebras.ai`, `openrouter.ai`, `api.groq.com`, `api.together.xyz`,
-  `api.fireworks.ai`, `api.perplexity.ai`, `api.moonshot.ai`,
-  `dashscope-intl.aliyuncs.com`, `api.z.ai`, `api.minimax.io`,
-  `api.siliconflow.com`, `api.deepinfra.com`, `api.sambanova.ai`,
-  `router.huggingface.co`, `integrate.api.nvidia.com`,
-  `api.tokenfactory.nebius.com`, `api.novita.ai`, `api.hyperbolic.ai`,
-  `api.scaleway.ai`, `oai.endpoints.kepler.ai.cloud.ovh.net`,
-  `api.upstage.ai`, `api.ai21.com`, `api.venice.ai`, `ai-gateway.vercel.sh`,
-  `api.poe.com`, `api.featherless.ai`, `api.inceptionlabs.ai`,
-  `llm.chutes.ai`, `router.requesty.ai`, `inference.baseten.co`,
-  `api.reka.ai`, `api.stepfun.ai`, `ark.cn-beijing.volces.com`,
-  `qianfan.baidubce.com`, `spark-api-open.xf-yun.com`, `api.baichuan-ai.com`,
-  `api.cloudflare.com`, `app.backboard.io`, `api.typesafe.ai`.
-- With your own address: `{resource}.openai.azure.com`,
-  `bedrock-runtime.{region}.amazonaws.com`, `{workspace}` (Databricks),
-  `{account}.snowflakecomputing.com`, `{region}.ml.cloud.ibm.com` (signs in at
-  `iam.cloud.ibm.com`), `aiplatform.googleapis.com` (signs in at
-  `oauth2.googleapis.com`).
+- for predictions, the text you are typing, up to the context length you set;
+- for actions, the selected text;
+- for the assistant, the application name and window title;
+- for screen reading, a screenshot.
+
+Predictions are sent on their own after a typing pause. Only the provider you
+chose is contacted:
+
+- At its own address:
+  - `api.openai.com`
+  - `api.anthropic.com`
+  - `generativelanguage.googleapis.com`
+  - `api.x.ai`
+  - `api.mistral.ai`
+  - `api.deepseek.com`
+  - `api.cohere.ai`
+  - `api.cerebras.ai`
+  - `openrouter.ai`
+  - `api.groq.com`
+  - `api.together.xyz`
+  - `api.fireworks.ai`
+  - `api.perplexity.ai`
+  - `api.moonshot.ai`
+  - `dashscope-intl.aliyuncs.com`
+  - `api.z.ai`
+  - `api.minimax.io`
+  - `api.siliconflow.com`
+  - `api.deepinfra.com`
+  - `api.sambanova.ai`
+  - `router.huggingface.co`
+  - `integrate.api.nvidia.com`
+  - `api.tokenfactory.nebius.com`
+  - `api.novita.ai`
+  - `api.hyperbolic.ai`
+  - `api.scaleway.ai`
+  - `oai.endpoints.kepler.ai.cloud.ovh.net`
+  - `api.upstage.ai`
+  - `api.ai21.com`
+  - `api.venice.ai`
+  - `ai-gateway.vercel.sh`
+  - `api.poe.com`
+  - `api.featherless.ai`
+  - `api.inceptionlabs.ai`
+  - `llm.chutes.ai`
+  - `router.requesty.ai`
+  - `inference.baseten.co`
+  - `api.reka.ai`
+  - `api.stepfun.ai`
+  - `ark.cn-beijing.volces.com`
+  - `qianfan.baidubce.com`
+  - `spark-api-open.xf-yun.com`
+  - `api.baichuan-ai.com`
+  - `api.cloudflare.com`
+  - `app.backboard.io`
+  - `api.typesafe.ai`
+- With your own address:
+  - `{resource}.openai.azure.com`
+  - `bedrock-runtime.{region}.amazonaws.com`
+  - `{workspace}` (Databricks)
+  - `{account}.snowflakecomputing.com`
+  - `{region}.ml.cloud.ibm.com` (signs in at `iam.cloud.ibm.com`)
+  - `aiplatform.googleapis.com` (signs in at `oauth2.googleapis.com`)
 - Any other address you type yourself.
 
 ## Pages opened in your browser

@@ -1,23 +1,25 @@
 # .github/workflows/deploy-site.yml
 #
 # Publish the exact production bytes tested by a completed main/dev CI run:
-# a green one for main, one whose site jobs all succeeded for dev. A dev run
+# a green one for main, one whose site jobs all succeeded for dev. GitHub reads a
+# workflow_run workflow from main alone, whose older tools cannot read dev's
+# tree: dev's runs are sent here by tools/ci/dev-site-publication.cjs. A dev run
 # whose persisted plan skipped the site chain (no site input changed since
 # the green run the plan names) publishes that run's tested site instead.
 # Every completed source change is eligible, including domain-only changes.
 # The read-only receiver must finish before publication receives write permission.
 
 name: Deploy site
-# GitHub labels every workflow_run with the default branch (main), so a dev
-# producer used to read as a main deployment. Name the producer's branch.
+# GitHub labels every run with the branch its workflow was read from. Name the
+# producer instead.
 run-name: >-
-  Deploy site (${{ github.event_name == 'workflow_dispatch' && format('manual, run {0}', inputs.run_id) || github.event.workflow_run.head_branch }})
+  Deploy site (${{ github.event_name == 'workflow_dispatch' && format('run {0}', inputs.run_id) || github.event.workflow_run.head_branch }})
 
 on:
   workflow_run:
     workflows: [CI]
     types: [completed]
-    branches: [main, dev]
+    branches: [main]
   workflow_dispatch:
     inputs:
       run_id:
@@ -33,10 +35,10 @@ jobs:
   preflight:
     name: Receive tested site without write permission
     # A cancelled or dispatched CI run has no site to publish. main publishes
-    # only from a green run; dev also from a red one, whose site jobs the
-    # admission below requires to have succeeded (maintainer, 2026-11-14), so a
-    # red lane elsewhere no longer freezes ergopti.fr/dev.
-    if: ${{ github.event_name == 'workflow_dispatch' || (github.event.workflow_run.event == 'push' && (github.event.workflow_run.conclusion == 'success' || (github.event.workflow_run.head_branch == 'dev' && github.event.workflow_run.conclusion == 'failure'))) }}
+    # only from a green run; a dev run comes by dispatch, even a red one, whose
+    # site jobs the admission below requires to have succeeded (maintainer,
+    # 2026-11-14), so a red lane elsewhere no longer freezes ergopti.fr/dev.
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success') }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     outputs:
@@ -60,14 +62,20 @@ jobs:
 
       # The plan decides whether the producer tested its own site or reuses
       # the site of the green run it names (site-deploy-admission.cjs).
+      # Read with gh, which pages through the whole list: download-artifact
+      # matches a name against the newest hundred artifacts only, and the plan
+      # is the first of a run that keeps more (run 51574593557 kept 156, so its
+      # tested site could not be published).
       - name: Receive the producer's persisted plan
-        uses: actions/download-artifact@v4
-        with:
-          pattern: ci-publication-plan-*
-          merge-multiple: true
-          run-id: ${{ github.event_name == 'workflow_dispatch' && inputs.run_id || github.event.workflow_run.id }}
-          github-token: ${{ github.token }}
-          path: ${{ runner.temp }}/producer-plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PRODUCER_RUN_ID: ${{ github.event_name == 'workflow_dispatch' && inputs.run_id || github.event.workflow_run.id }}
+        run: |
+          set -euo pipefail
+          [[ "$PRODUCER_RUN_ID" =~ ^[1-9][0-9]*$ ]]
+          sha="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$PRODUCER_RUN_ID" --jq .head_sha)"
+          [[ "$sha" =~ ^[0-9a-f]{40}$ ]]
+          gh run download "$PRODUCER_RUN_ID" --repo "$GITHUB_REPOSITORY" --name "ci-publication-plan-$sha-$PRODUCER_RUN_ID" --dir "$RUNNER_TEMP/producer-plan"
 
       - name: Admit exact completed producer
         id: admit

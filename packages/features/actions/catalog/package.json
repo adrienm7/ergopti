@@ -1,0 +1,7 @@
+{
+	"name": "@ergopti/actions-catalog",
+	"version": "0.0.0",
+	"private": true,
+	"description": "The actions any Ergopti binding can run on each system: their ids, menu order, emitted keys, values and confirmations, and the slots and chords that carry them.",
+	"license": "MIT"
+}

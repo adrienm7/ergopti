@@ -2,7 +2,7 @@
 type: term
 slug: colemak
 locale: fr
-translates: '417e5f78760a'
+translates: '620e416f4c8d'
 title: Colemak
 term: Colemak
 aliases: [disposition Colemak, clavier Colemak, Colemak layout]

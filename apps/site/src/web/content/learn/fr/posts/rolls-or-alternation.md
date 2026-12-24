@@ -2,7 +2,7 @@
 type: post
 slug: rolls-or-alternation
 locale: fr
-translates: '8af4ca6ed79f'
+translates: '489763ab87a2'
 title: Roulements ou alternance ? Ce que disent les mesures
 summary: Le Dvorak a été pensé pour changer de main presque à chaque lettre. D’autres, de Lillian Malt en 1977 aux dispositions actuelles qui misent sur les roulements, ont soutenu que certaines suites d’une même main sont aussi rapides. Les rares mesures sont modestes et contrastées ; ce billet les passe en revue.
 description: L’alternance du Dvorak face aux mesures de Malt et de Dickens et aux dispositions à roulements, avec ce que ces données montrent ou non.
@@ -131,7 +131,7 @@ montre ce qui arrive quand un générateur pousse très loin les roulements.
 
 Ergopti prend une voie médiane, selon les mots de son auteur. D’après le site de la
 disposition, elle a été « pensée dès le départ pour maximiser les roulements, mais sans
-sacrifier l’alternance des mains »{fr: designed from the start to maximise rolls, but
+sacrifier l’alternance des mains »{fr: designed from the start to maximize rolls, but
 without sacrificing hand alternation}. Ses voyelles sont à gauche, comme en bépo et en
 Optimot, dont elle garde donc le niveau d’alternance. Sa rangée de repos à droite,
 `S N T R`, a été choisie pour que `NT`, la paire de consonnes la plus fréquente en

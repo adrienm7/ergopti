@@ -508,7 +508,7 @@ queues. Every native lane is strictly sequential (Unit, Integration, E2E, Build,
 Install and launch, Verdict): a failure skips every later stage and no stage
 runs beside another. Common alone runs its E2E jobs beside Integration, and
 its Build waits for both. The macOS Build used to start after Integration beside
-E2E and wait in `managed-ollama-handoff.cjs await-qualified` for both
+E2E and wait in `managed-ollama-reuse.cjs await-qualified` for both
 qualified native inputs (measured 2026-10-20: the lane was bound by the runner
 budget and by long cells, not by test time). It now needs `e2e-hs`, so the wait
 is satisfied on its first poll and is kept only as the proof that both inputs
@@ -536,9 +536,25 @@ setup) for a critical path about 7 to 10 minutes shorter.
 On a push E2E holds seven macOS cells for five runners, two builds then five
 cells, so neither of its jobs queues a macOS cell. The Intel
 managed native role still runs its XCTest cohorts in a second cell, and the
-test build runs four launch lots (scenarios in turn, a proved fresh runner
-between them via `macos_launch_reset.py`) beside the cold cell: five macOS
-jobs. The last Apple silicon lot runs on macOS 26 instead of macOS 15 and, after
+test build runs four launch lots, two for each processor (scenarios in turn, a
+proved fresh runner between them via `macos_launch_reset.py`), beside the cold
+cell: five macOS jobs.
+
+GitHub had no Apple silicon Mac for 41 of the 80 jobs that asked for one on
+2026-12-22 and 23, while `macos-26-intel` (same macOS, Xcode 26.6 and SDK 26.5)
+was served within 15 s in the four tries of a trial. That image only builds:
+Hammerspoon, `NSOpenPanel` and the application switcher never answer there (run
+51506311593). A run that publishes nothing therefore builds on it and launches on
+`macos-15-intel`, and its Apple silicon cells, the launcher XCTest of macOS 26 among them, stand beside the stages in the
+`apple-*` jobs (`applePlan` of `macos-stage-roles.cjs`), which run the stage jobs'
+own steps through a YAML anchor and which no stage needs. « Verdict (Apple
+silicon) » is red both for a cell that failed and for one GitHub never started,
+and names the second « not proven on Apple silicon ». Build packages the Apple
+silicon Ollama an earlier dev run qualified for the same sources
+(`managed-ollama-reuse.cjs`), and waits for its own only when there is none. A
+release keeps every cell in its stage, on Apple silicon, and reuses nothing.
+
+The last Apple silicon lot runs on macOS 26 instead of macOS 15 and, after
 its scenarios, receives the cold MLX bootstrap Build used to run before signing,
 from an application it builds itself (the receiver needs the build tree's pinned
 Hammerspoon archive): Install and launch covers macOS 15 and 26 without a sixth
@@ -755,6 +771,17 @@ capture, structured parser, hash, generator, or test assertion invokes the
 child directly. The launcher may install only the pinned, checksum-verified
 user-local binary and never modifies persistent `PATH` or global hooks. CI
 must retain the raw-command fallback and never download RTK.
+
+### project-a-walk-in-a-language-must-prove-it
+
+The site pins its Lab frames to `?lang=fr`, and the typing trainer reads only
+the locale its host seeds (`window._i18n_locale`). A browser context in another
+language therefore measures the framed screens in French again: the visual
+geometry gate gave the same 77 defects in English and German before it set
+both. Action: a walk that claims a language changes the frame's address and the
+seeded locale, then asserts `document.documentElement.lang`. The fixtures of
+the app windows also receive the catalogue as it is on disk, so `{@app}` shows
+there though every real host fills it.
 
 ### project-structure-step-runner
 

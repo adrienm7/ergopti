@@ -401,13 +401,13 @@ function browserRunnerProblems(text, rel) {
 const browserRunners = browserRunnerProblems(coreWorkflow, coreOwner.file);
 assert.equal(
 	browserRunners.jobs,
-	4,
-	'the two shared UI E2E jobs, the site accessibility shard and site install jobs install the browsers'
+	5,
+	'the two shared UI E2E jobs, the site accessibility shard, site geometry and site install jobs install the browsers'
 );
 assert.deepEqual(browserRunners.errors, []);
 const floatingRunner = coreWorkflow.replace(/runs-on: ubuntu-24\.04\b/g, 'runs-on: ubuntu-latest');
 assert.notEqual(floatingRunner, coreWorkflow, 'the runner mutation changes the workflow');
-assert.equal(browserRunnerProblems(floatingRunner, coreOwner.file).errors.length, 4);
+assert.equal(browserRunnerProblems(floatingRunner, coreOwner.file).errors.length, 5);
 
 const result = spawnSync(
 	process.platform === 'win32' ? 'python' : 'python3',

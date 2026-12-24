@@ -11,7 +11,9 @@
 ---   1. empty_trash, whose question is cancelled, leaves a real gio trash as
 ---      it was; confirmed, it empties it (files trashed with `gio trash`);
 ---   2. center_mouse moves the real X pointer to the centre of its monitor;
----   3. toggle_dark_mode flips the real GSettings color-scheme key, and two
+---   3. the window actions place, raise and minimize a real window, which
+---      then receives every click and wheel notch of the pointer actions;
+---   4. toggle_dark_mode flips the real GSettings color-scheme key, and two
 ---      overlapping toggles end where they started (LDS-002 serialization).
 --- Exit 0 = every check held.
 --- ==============================================================================
@@ -21,7 +23,8 @@ local uv = require("luv")
 require("tests.support.core.system_commands_init")
 local Shell = require("core.process.adapters.shell_runner")
 
-for _, program in ipairs({ "gio", "xdotool", "gsettings", "luajit" }) do
+for _, program in ipairs({ "gio", "xdotool", "gsettings", "luajit", "wmctrl", "xprop", "xwininfo", "xev",
+	"stdbuf" }) do
 	assert(Shell.exec_checked("command -v " .. program), program .. " is required")
 end
 
@@ -107,7 +110,68 @@ end
 check(settle(function() return idle() and at_centre() end, 20), "the X pointer sits at the monitor centre: "
 	.. output("xdotool getmouselocation --shell"):gsub("\n", " "))
 
--- 3) toggle_dark_mode
+-- 3) The window and pointer actions, on a real window under a real window
+-- manager. xev prints each button it receives and takes any size.
+local events = os.getenv("HOME") .. "/xev.log"
+Shell.run("(stdbuf -oL xev -name ergopti-live -geometry 300x200+120+90 -event button >" .. Shell.quote(events) .. " 2>&1 &)")
+local window = nil
+check(settle(function()
+	window = output("xdotool search --onlyvisible --name '^ergopti-live$' 2>/dev/null"):match("%d+")
+	return window ~= nil
+end, 20), "the test window is shown")
+Shell.run("xdotool windowactivate --sync " .. window)
+
+--- What the user sees of the window: xwininfo measures inside the title bar,
+--- whose size the window manager publishes.
+local function seen()
+	local text = output("xwininfo -id " .. window)
+	local x, y = text:match("Absolute upper%-left X:%s+(%-?%d+)"), text:match("Absolute upper%-left Y:%s+(%-?%d+)")
+	local w, h = text:match("\n%s*Width:%s+(%d+)"), text:match("\n%s*Height:%s+(%d+)")
+	local left, right, top, bottom = output("xprop -id " .. window .. " _NET_FRAME_EXTENTS")
+		:match("= (%d+), (%d+), (%d+), (%d+)")
+	if not (x and h and left) then return "unreadable" end
+	return string.format("%d,%d,%d,%d", x - left, y - top, w + left + right, h + top + bottom)
+end
+local function area_text(x, y, w, h) return string.format("%d,%d,%d,%d", x, y, w, h) end
+local half_w, half_h = math.floor(width / 2), math.floor(height / 2)
+for _, case in ipairs({
+	{ "snap_top_left", area_text(0, 0, half_w, half_h) },
+	{ "snap_bottom_right", area_text(half_w, half_h, width - half_w, height - half_h) },
+	{ "snap_bottom", area_text(0, half_h, width, height - half_h) },
+}) do
+	Manager.execute_action(case[1], "phys")
+	check(settle(function() return seen() == case[2] end, 10), case[1] .. " fills " .. case[2] .. ": " .. seen())
+end
+Shell.run("wmctrl -i -r " .. window .. " -b add,maximized_vert,maximized_horz")
+settle(function() return output("xprop -id " .. window .. " _NET_WM_STATE"):find("MAXIMIZED", 1, true) ~= nil end, 10)
+Manager.execute_action("snap_top", "phys")
+check(settle(function() return seen() == area_text(0, 0, width, half_h) end, 10),
+	"snap_top places a maximized window too: " .. seen())
+Manager.execute_action("always_on_top_toggle", "phys")
+check(settle(function() return output("xprop -id " .. window .. " _NET_WM_STATE"):find("ABOVE", 1, true) ~= nil end, 10),
+	"always_on_top_toggle keeps the window above")
+
+local x, y, w, h = seen():match("(%-?%d+),(%-?%d+),(%d+),(%d+)")
+Shell.run(string.format("xdotool mousemove %d %d", x + w / 2, y + h / 2))
+for _, action in ipairs({ "left_click", "middle_click", "right_click", "double_click",
+	"scroll_up", "scroll_down", "scroll_left", "scroll_right" }) do Manager.execute_action(action, "phys") end
+local function pressed()
+	local out = {}
+	local fh = io.open(events, "rb")
+	if not fh then return "" end
+	for block in fh:read("*a"):gmatch("ButtonPress event.-\n\n") do out[#out + 1] = block:match("button (%d+)") end
+	fh:close()
+	return table.concat(out, " ")
+end
+local expected = "1 2 3 1 1 4 4 4 5 5 5 6 6 6 7 7 7"
+check(settle(function() return pressed() == expected end, 10), "the window received every click and wheel notch: " .. pressed())
+
+Manager.execute_action("minimize_window", "phys")
+check(settle(function() return output("xwininfo -id " .. window):find("IsUnMapped", 1, true) ~= nil end, 10),
+	"minimize_window hides the window")
+Shell.run("xdotool windowkill " .. window)
+
+-- 4) toggle_dark_mode
 local KEY = "org.gnome.desktop.interface color-scheme"
 local function scheme() return output("gsettings get " .. KEY):gsub("%s+$", "") end
 Shell.run("gsettings set " .. KEY .. " default")

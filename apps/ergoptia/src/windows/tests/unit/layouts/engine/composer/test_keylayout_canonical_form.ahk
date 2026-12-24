@@ -213,3 +213,21 @@ _KCF_EntityScalarDomain(Hex) {
 }
 for _KCF_ScalarHex in [false, true]
  Test("Keylayout numeric entity enforces scalar bounds: " . (_KCF_ScalarHex ? "hexadecimal" : "decimal") . " (keylayout-entity-scalar-domain)", _KCF_EntityScalarDomain.Bind(_KCF_ScalarHex))
+
+; keylayout-plain-tags-2026-12-24: the common spelling of a key is read in one match,
+; every other one by the attribute walk. Both must read a layout into one form.
+_KCF_PlainTagsReadAlike() {
+	Folder := LayoutRegistry_BundledDir(), Index := LayoutRegistry_ReadBundledIndex(Folder)
+	Compared := 0
+	for Entry in Index["layouts"] {
+		Plain := LayoutRegistry_ReadBundled(Entry["id"], Folder, Index)["Text"]
+		Spaced := RegExReplace(Plain, '<(key|when) (code|state)="', '<$1  $2 = "', &Rewritten)
+		if Rewritten < 100
+			continue
+		Compared += 1
+		AssertEqual("", _KCF_Difference(Keylayout_ParseCanonical(Plain), Keylayout_ParseCanonical(Spaced), Entry["id"]),
+			"both spellings of " . Entry["id"] . " read alike")
+	}
+	AssertTrue(Compared >= 2, "control: the shipped layouts are written in the common spelling, " . Compared . " of them")
+}
+Test("Keylayout reader: the common spelling and any other read alike (keylayout-plain-tags)", _KCF_PlainTagsReadAlike)

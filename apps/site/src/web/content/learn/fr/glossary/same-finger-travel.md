@@ -2,7 +2,7 @@
 type: term
 slug: same-finger-travel
 locale: fr
-translates: '34de80fa9d60'
+translates: 'c5d23d16eb57'
 title: Trajet d’un même doigt
 term: Trajet d’un même doigt
 aliases: [distance des SFB, vitesse des doigts, same-finger travel, finger speed, fspeed]

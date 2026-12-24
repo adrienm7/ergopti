@@ -51,4 +51,7 @@ it may deserve its own key. On Ergopti's French Wikipedia corpus, the most frequ
 Frequency alone does not make a layout: which letters follow each other, the
 [bigrams](term:bigram), decides same-finger bigrams and rolls.
 
+[The most used keys on a keyboard](article:most-used-keys-on-a-keyboard) counts presses
+instead of letters, with the space bar and Shift.
+
 ::demo{name="ngram-counter"}

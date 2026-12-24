@@ -32,7 +32,7 @@ The Keyboard Layouts Doc describes the trade-off: layouts that roll more have
 Optimizer has related metrics, such as how often no hand switch happens within
 a [trigram](term:trigram).
 
-Most analysers only look at bigrams and trigrams, so they cannot see a run of
+Most analyzers only look at bigrams and trigrams, so they cannot see a run of
 six keys directly. Ergopti's `hand_run` metric gives each keystroke a
 multiplier from the length of the run it is in (1 for a perfect alternation,
 then growing with the length) and reports 100 times the mean multiplier minus

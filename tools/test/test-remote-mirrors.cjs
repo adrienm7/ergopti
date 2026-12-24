@@ -89,18 +89,14 @@ assert.equal(
 );
 
 // 3. The pasted Linux layout command and the folder its script clones.
-const page = fs.readFileSync(
-	repoPaths.abs('site.routes', 'ergopti', 'installation', 'installation_linux.svelte'),
-	'utf8'
-);
+const page = fs.readFileSync(repoPaths.abs('site.lib', 'server', 'downloads.server.js'), 'utf8');
 // The command spells the installer's folder through a manifest id.
 const pasted =
-	/raw\.githubusercontent\.com\/[^/]+\/[^/]+\/\$\{branch\}\/\$\{installer\}\/([^"'`\s]+)/.exec(
+	/raw\.githubusercontent\.com\/[^/]+\/[^/]+\/\$\{BRANCH\}\/\$\{repoPaths\.rel\('([\w.]+)'\)\}\/([^"'`\s]+)/.exec(
 		page
 	);
-const pastedId = /const installer = manifestPath\(repoPaths, '([\w.]+)'\);/.exec(page);
-assert.ok(pasted && pastedId, 'the Linux installation page names no raw install.sh URL');
-const installer = `${repoPaths.rel(pastedId[1])}/${pasted[1]}`;
+assert.ok(pasted, 'the download page names no raw install.sh URL');
+const installer = `${repoPaths.rel(pasted[1])}/${pasted[2]}`;
 assert.ok(
 	trackedSet.has(installer),
 	`the pasted command fetches ${installer}, which is not tracked`

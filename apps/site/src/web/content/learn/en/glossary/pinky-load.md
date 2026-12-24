@@ -34,14 +34,14 @@ most of the punctuation keys to their right, plus Enter, Backspace and Shift.
 Many tools try to keep it low. Carpalx lists limited use of weak fingers among
 the agreed properties of a good layout. Oxeylyzer's "max finger use" exists to
 cap columns that look good on paper but put too much on one finger, like a
-heavy pinky column. The Ergo-L analyser asks for a finger load that spares the
+heavy pinky column. The Ergo-L analyzer asks for a finger load that spares the
 pinkies.
 
 Pinky load counts key presses only. How awkward the pinky's work is shows in
 other metrics, such as [pinky–ring bigrams](term:pinky-ring-bigram) and
 [same-finger bigrams](term:same-finger-bigram) on the pinky.
 
-In Ergopti's analyser, `pinky_load` is both pinkies' share of the non-thumb
+In Ergopti's analyzer, `pinky_load` is both pinkies' share of the non-thumb
 presses. A separate metric, `outer_column`, counts presses on the farthest
 right-hand column.
 

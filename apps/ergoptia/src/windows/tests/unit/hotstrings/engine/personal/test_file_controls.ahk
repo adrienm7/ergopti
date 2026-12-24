@@ -739,7 +739,7 @@ for _PFC_MetadataVector in JsonParse(FileRead(_SharedDir . "\tests\corpus\hotstr
  */
 _PFC_FileRowRendersWithoutReparsing() {
 	Fixture := _PFC_Fixture()
-	Row := 0, ContentReads := 0, Owner := 0, Retained := ""
+	Row := 0, ContentReads := 0, Owner := 0, Retained := "", Walks := 0
 	try {
 		Sections := 12, Entries := 60
 		Content := '[_meta]`ndescription = "Large"`ndelay = 0.25`n[_meta.sections]`n'
@@ -757,6 +757,9 @@ _PFC_FileRowRendersWithoutReparsing() {
 		PersonalFileControls.Refresh()
 		Owner := PersonalFileControls.ForPath(FilePath)
 		Assert(Owner is PersonalFileAdoptedOwner, "the large source is a genuine adopted owner")
+		Entry := Owner.parsed["records"]
+		AssertTrue(Entry.Length > Sections * Entries, "control: the retained parse holds every hotstring")
+		Entry.DefineProp("__Enum", {Call: (List, Count) => (Walks += 1, Array.Prototype.__Enum.Call(List, Count))})
 		AssertTrue(Owner.MetadataAvailable("", "delay"), "the retained parse still answers the real question")
 		Retained := Owner.content
 		Owner.DefineProp("content", {Get: (*) => (ContentReads += 1, Retained)})
@@ -764,6 +767,7 @@ _PFC_FileRowRendersWithoutReparsing() {
 		Assert(Row is Map && Row["submenu"] is Menu, "the large file row is rendered")
 		AssertTrue(TrayMenuItemCount(Row["submenu"]) >= Sections, "every section row is rendered")
 		AssertEqual(0, ContentReads, "a file row never reparses its owner's source (perf-personal-metadata-2026-10-17)")
+		AssertEqual(1, Walks, "nor walks its hotstrings for each field of each section (personal-metadata-paths-2026-12-24)")
 	} finally {
 		if Owner is PersonalFileAdoptedOwner && Retained != ""
 			Owner.DefineProp("content", {Value: Retained})

@@ -211,7 +211,7 @@ that code becomes, which matters for accents. See
 
 They can improve some postures. Whether they prevent pain is far less clear.
 
-> This section summarises research. It is not medical advice. If you have pain that lasts, see a
+> This section summarizes research. It is not medical advice. If you have pain that lasts, see a
 > health professional.
 
 **Postures.** In a 2007 laboratory study by Rempel and colleagues, 100 people typed on six keyboard
@@ -239,13 +239,17 @@ covers the wider evidence.
 Note that these studies tested split and tented boards, not ortholinear or column-staggered boards
 on their own.
 
-## What are the trade-offs?
+## Is a split or ortholinear keyboard worth it?
+
+It is worth trying if your hands feel cramped side by side, or if you want to decide what every key
+does and can give yourself time to adapt. Keep a standard keyboard if you move between computers all
+day, or if you expect a cure for pain: the studies above do not promise one.
 
 | Question                 | Standard row-staggered       | Ortholinear or column-staggered | Split and tented                    |
 | ------------------------ | ---------------------------- | ------------------------------- | ----------------------------------- |
 | Learning                 | None if you use one already  | Some keys are in new places     | Each hand must keep to its side     |
 | Laptops and shared desks | Built in                     | Extra device to carry           | Two halves to carry and place       |
-| Customising              | Through the operating system | Often programmable firmware     | Often programmable firmware         |
+| Customizing              | Through the operating system | Often programmable firmware     | Often programmable firmware         |
 | Posture evidence         | Reference                    | Not tested in the studies above | Some posture benefits, pain unclear |
 
 Switching board and [layout](article:how-to-learn-a-new-keyboard-layout) at the same time doubles
@@ -261,7 +265,7 @@ Shift + AltGr layer. But Ergopti's analysis notes are blunt: on a board that lac
 characters on those keys are missing, and "Ergopti has no « z » on a Corne". On such a board, a user has
 to move the missing characters to a layer in the firmware.
 
-Ergopti's analyser therefore measures layouts on several boards: row-staggered ISO, ANSI, JIS and
+Ergopti's analyzer therefore measures layouts on several boards: row-staggered ISO, ANSI, JIS and
 ABNT, a plain ortholinear grid, and boards such as the Corne, Planck, ErgoDox, Moonlander and
 Kinesis Advantage. Its benchmark page warns against comparing an ISO layout with an ErgoDox one,
 because the ErgoDox version will score better just from shorter distances. To compare fairly,

@@ -120,6 +120,9 @@ async function slots() {
 // A planted check that is red when another one runs beside it.
 const EXCLUSIVE = 'exclusive-check';
 
+// A tracked file no selection would run its reader for.
+const UNSEEN = 'unseen.txt';
+
 /** The planted checks: what each does, and whether the suite must call it red. */
 const PLANTED = [
 	['passes', 'console.log("fine")', false],
@@ -130,6 +133,8 @@ const PLANTED = [
 	['late-red', 'setTimeout(() => process.exit(3), 300)', true],
 	['reads-stdin', 'process.stdin.resume().on("end", () => process.exit(0))', false],
 	['also-passes', '', false],
+	// The record is made on Linux, where alone the runner holds the checks to it.
+	['reads-unseen', `require("fs").readFileSync("${UNSEEN}")`, process.platform === 'linux'],
 	...['a', 'b', 'c'].map((id) => [
 		`busy-${id}`,
 		`const fs = require("fs"); fs.writeFileSync("busy-${id}.txt", ""); setTimeout(() => fs.rmSync("busy-${id}.txt"), 400)`,
@@ -154,6 +159,23 @@ function plantedCheckout() {
 	copy('tools.test', 'run-js-suite.cjs');
 	copy('tools.test', 'unit-durations.json');
 	copy('tools.test', 'lib');
+	// The guard of the files a check reads: its paths, a repository, and a planner
+	// that would run nothing for any of them.
+	copy('tools.lib', 'repo-paths.cjs');
+	for (const file of ['package.json', 'manifest/paths.json']) {
+		fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
+		fs.copyFileSync(path.join(ROOT, file), path.join(root, file));
+	}
+	fs.writeFileSync(path.join(root, UNSEEN), '');
+	for (const args of [
+		['init', '-q'],
+		['add', UNSEEN]
+	])
+		assert.equal(spawnSync('git', args, { cwd: root }).status, 0);
+	fs.writeFileSync(
+		path.join(tests, 'verify-change.cjs'),
+		'exports.changeCheckIds = () => new Set();'
+	);
 	fs.copyFileSync(path.join(ROOT, '.node-version'), path.join(root, '.node-version'));
 	const folder = path.join(tests, 'features', 'planted');
 	fs.mkdirSync(folder, { recursive: true });

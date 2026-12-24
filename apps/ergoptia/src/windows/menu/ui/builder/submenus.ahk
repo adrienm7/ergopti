@@ -79,7 +79,7 @@ InitSubMenus() {
 					if EntryBySectionId.Has(SecId) {
 						Row := MenuRowFromManifest(EntryBySectionId[SecId], V1Cat)
 						if (Row != "") {
-							Rows.Push(Row)
+							Rows.Push(MenuRowEntry_Switch(Row, StrLower(SecId)))
 							_PrevWasSep := false
 						}
 					}
@@ -94,7 +94,7 @@ InitSubMenus() {
 					}
 					Row := MenuRowFromManifest(Entry, V1Cat)
 					if (Row != "") {
-						Rows.Push(Row)
+						Rows.Push(MenuRowEntry_Switch(Row, StrLower(Parts[Parts.Length])))
 					}
 				}
 			}
@@ -184,10 +184,10 @@ _HS_LanguageRows() {
 			; The family rule of the neutral categories (HS_FamilyChecked): the gate
 			; alone drew « Autocorrection (0) » checked in a language whose every
 			; section is off, as the English pack after a restore (hotstrings-restore-ticks).
-			Categories.Push(Map(
+			Categories.Push(MenuRowEntry_Mark(Map(
 				"label",   GetCategoryTitle(V1Cat) . " (" . FmtCount(Total) . ")",
 				"checked", HS_FamilyChecked(IsCategoryGated(V1Cat), Total),
-				"submenu", SubMenus[V1Cat]))
+				"submenu", SubMenus[V1Cat]), Cat["v2"]))
 		}
 		; The flag is an icon here, as in the language selector: Win32 menus
 		; cannot render the flag emoji the Lua drivers put in the label.
@@ -203,7 +203,7 @@ _HS_LanguageRows() {
 			Map("hotstring_language_children", Items))
 		if Parents is Array
 			for Parent in Parents
-				Rows.Push(Parent)
+				Rows.Push(MenuRowEntry_Mark(Parent, Pack["id"]))
 	}
 	return Rows
 }
@@ -246,7 +246,7 @@ _BuildDynamicHotstringsSubmenu(Options := unset, TargetMenu := unset) {
 		}
 		Row := MenuRowFromManifest(Entry, "DynamicHotstrings")
 		if (Row != "")
-			Rows.Push(Row)
+			Rows.Push(MenuRowEntry_Switch(Row, V2Id))
 		if (V1Id == "TextExpansionPersonalInformation") {
 			Rows.Push(Map(
 				"label",  t("menu.shortcuts.edit_personal_info"),

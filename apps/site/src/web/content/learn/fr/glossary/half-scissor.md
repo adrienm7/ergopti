@@ -2,7 +2,7 @@
 type: term
 slug: half-scissor
 locale: fr
-translates: '3b77da16dce5'
+translates: '708918ef9243'
 title: Demi-ciseau
 term: Demi-ciseau
 aliases: [demi ciseau, bigramme en demi-ciseau, half scissor, HSB]

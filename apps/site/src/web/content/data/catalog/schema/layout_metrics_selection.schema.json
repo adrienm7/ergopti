@@ -1,9 +1,9 @@
 {
 	"$schema": "https://json-schema.org/draft/2020-12/schema",
 	"title": "Layout metrics selection",
-	"description": "The layouts (analyzer library ids) and built-in corpora the generated layout metrics cover. Run npm run gen after an edit.",
+	"description": "The compared layouts, those measured for their own page alone (analyzer library ids) and built-in corpora the generated layout metrics cover. Run npm run gen after an edit.",
 	"type": "object",
-	"required": ["schema_version", "layouts", "corpora"],
+	"required": ["schema_version", "layouts", "page_only", "corpora"],
 	"properties": {
 		"$schema": {
 			"type": "string"
@@ -15,6 +15,13 @@
 			"const": 1
 		},
 		"layouts": {
+			"type": "array",
+			"minItems": 1,
+			"items": {
+				"type": "string"
+			}
+		},
+		"page_only": {
 			"type": "array",
 			"minItems": 1,
 			"items": {

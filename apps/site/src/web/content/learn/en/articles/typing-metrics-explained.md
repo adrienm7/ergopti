@@ -3,7 +3,7 @@ type: article
 slug: typing-metrics-explained
 locale: en
 title: What do typing metrics like SFB and rolls mean?
-summary: Layout analysers count how your fingers move over a text. Same-finger bigrams (SFB) are two keys in a row on one finger; rolls are smooth same-hand movements. Scissors and stretches pull fingers apart; finger load shows who does the work. Each is a percentage, and its weight in a score is a judgement call.
+summary: Layout analyzers count how your fingers move over a text. Same-finger bigrams (SFB) are two keys in a row on one finger; rolls are smooth same-hand movements. Scissors and stretches pull fingers apart; finger load shows who does the work. Each is a percentage, and its weight in a score is a judgement call.
 description: Plain definitions of every keyboard layout metric (SFB, SFS, rolls, redirects, scissors, LSB, finger load, distance, WPM) with QWERTY examples.
 sources:
   - title: Observations on Typing from 136 Million Keystrokes (Dhakal, Feit, Kristensson, Oulasvirta, CHI 2018)
@@ -67,7 +67,7 @@ related_terms:
   - travel-distance
   - words-per-minute
 related:
-  - article:what-is-keyboard-layout-optimisation
+  - article:what-is-keyboard-layout-optimization
   - article:how-to-choose-a-keyboard-layout
   - post:how-we-measure-sfb
   - post:how-ergopti-scores-a-layout
@@ -95,7 +95,7 @@ text, and how much each one matters is a choice.
 
 ## Where do typing metrics come from?
 
-An analyser takes a [corpus](term:corpus), a large sample of text, and counts
+An analyzer takes a [corpus](term:corpus), a large sample of text, and counts
 its [bigrams](term:bigram) (pairs of characters in a row),
 [trigrams](term:trigram) (triples) and [skipgrams](term:skipgram) (pairs with
 one character between). It places every character on a key and a finger, then
@@ -119,7 +119,7 @@ index), `ol` (right ring), and `rt` or `gr` (left index).
 
 **Why it matters.** With two fingers, the second can get ready while the first
 is still pressing. With one finger, nothing can overlap: press, move, press. A
-study of 136 million keystrokes summarises older research showing that letter
+study of 136 million keystrokes summarizes older research showing that letter
 pairs on the same finger are about 80 ms slower than pairs on different hands.
 The site of Ergopti makes the same point in plain words: you cannot type an
 SFB "in parallel".
@@ -129,8 +129,8 @@ letters, like E, combine with almost every other letter. Pressing the same key
 twice (`ll`, `ee`) is a [same-key repeat](term:same-key-repeat), counted apart,
 because the finger does not move.
 
-**The judgement call.** Analysers also differ on whether an SFB that jumps from
-the bottom row to the top row should cost more than one between neighbouring
+**The judgement call.** Analyzers also differ on whether an SFB that jumps from
+the bottom row to the top row should cost more than one between neighboring
 keys. Some weigh by distance ([same-finger travel](term:same-finger-travel)).
 Ergopti Lab grades SFBs by the rows crossed and adds a distance term. The post
 [How we measure SFB](post:how-we-measure-sfb) goes into detail.
@@ -143,7 +143,7 @@ A [same-finger skipgram](term:same-finger-skipgram) is the same problem one
 letter apart: the first and third keys of a trigram on the same finger, with a
 different finger in the middle. On QWERTY, `r_g` in "rage" is one (R and G are
 both left index). The finger has a little more time than in an SFB, so most
-analysers weigh it less. QWERTY's SFS on English Wikipedia:
+analyzers weigh it less. QWERTY's SFS on English Wikipedia:
 {{data:analysis.qwerty.sfs.en_wikipedia_1m}}.
 
 ## What are rolls, alternation and redirects?
@@ -154,7 +154,7 @@ These metrics look at the order of hands and fingers.
   QWERTY, T is left, H right, E left. While one hand presses, the other gets
   ready. Ergopti's site describes it as "parallelising" typing across the two
   hands. The same keystroke study found that pairs typed by different hands are
-  30 to 60 ms faster than pairs on the same hand, again summarising earlier
+  30 to 60 ms faster than pairs on the same hand, again summarizing earlier
   work.
 - **[Roll](term:roll)**: two keys on the same hand, with different fingers,
   often so fast that the second key goes down before the first comes up. An
@@ -173,7 +173,7 @@ These metrics look at the order of hands and fingers.
 
 **How to read them.** More alternation and more rolls are usually good; fewer
 redirects are better. But rolls and alternation compete: a layout cannot
-maximise both. The Ergopti site notes that the best rolls are on two adjacent
+maximize both. The Ergopti site notes that the best rolls are on two adjacent
 fingers and never more than one row apart, because skipping a finger makes the
 movement slower and errors more likely.
 
@@ -188,20 +188,20 @@ Some same-hand pairs force fingers into awkward shapes.
   `ct` (in "across" and "fact") press C with the middle finger on the bottom
   row, then R or T with the index on the top row. A
   [half scissor](term:half-scissor) is the same over one row, like `dr` in
-  "drive". Definitions vary: some analysers count any two-row jump between
+  "drive". Definitions vary: some analyzers count any two-row jump between
   adjacent fingers.
 - **[Lateral stretch bigram](term:lateral-stretch-bigram) (LSB)**: two adjacent
-  fingers where one reaches sideways, usually the index to the centre columns
+  fingers where one reaches sideways, usually the index to the center columns
   (T, G, B, Y, H, N on QWERTY) or the pinky to the outer keys. `be` and `ge`
   on QWERTY stretch the left index sideways next to the middle finger; `hi`
   does the same on the right. Workman and Colemak-DH were both designed partly
-  to reduce sideways moves to the centre columns.
-- **[Pinky–ring bigram](term:pinky-ring-bigram)**: the two weakest neighbouring
+  to reduce sideways moves to the center columns.
+- **[Pinky–ring bigram](term:pinky-ring-bigram)**: the two weakest neighboring
   fingers working in a row, like `pl` in "apple".
 - **[Row jump](term:row-jump)**: two fingers of one hand on different rows.
   Ergopti Lab grades it by how far apart the fingers and rows are.
 
-**How to read them.** Lower is better. The Ergo-L analyser recommends keeping
+**How to read them.** Lower is better. The Ergo-L analyzer recommends keeping
 scissors and LSBs as low as possible and treats them among its five main
 criteria.
 
@@ -215,7 +215,7 @@ criteria.
   Wikipedia. Shift, Enter and Backspace add more pinky work that a letter-only
   count can miss.
 - **[Finger imbalance](term:finger-imbalance)**: how far the loads are from an
-  ideal share. Who sets the ideal? The analyser does; it is another choice.
+  ideal share. Who sets the ideal? The analyzer does; it is another choice.
 - **[Hand balance](term:hand-balance)**: left versus right. Dvorak's 1936
   patent already aimed at "more evenly distributed labor for the individual
   fingers and the two hands".
@@ -230,14 +230,14 @@ criteria.
 ## How is travel distance measured?
 
 [Travel distance](term:travel-distance) is how far fingers move from their home
-keys to the keys they press. Ergopti Lab measures it in millimetres per typed
+keys to the keys they press. Ergopti Lab measures it in millimeters per typed
 character, with one key width as 19.05 mm, and counts modifier keys too.
 QWERTY's figure on English Wikipedia is
 {{data:analysis.qwerty.distance.en_wikipedia_1m}} mm per character.
 
 Distance is simple to understand but easy to over-trust. Moving the index one
 key is cheap; moving the pinky the same distance is not. That is why Ergopti
-Lab grades distance by finger, and why many analysers combine distance with
+Lab grades distance by finger, and why many analyzers combine distance with
 finger strength in an [effort model](term:effort-model).
 
 ## What does it cost to reach accents and symbols?
@@ -251,7 +251,7 @@ French AZERTY, `ê` is typed with the circumflex key and then E.
 - **Dead key usage**: the share typed through a dead key. On French AZERTY and
   French Wikipedia, {{data:analysis.azerty.dead_key_usage.fr_wikipedia_1m}}.
 - **Unsupported characters**: characters the layout cannot type at all. A good
-  analyser shows them, because a skipped character costs nothing and can make a
+  analyzer shows them, because a skipped character costs nothing and can make a
   layout look better than it is.
 
 These metrics matter most for French and for code, and they explain why an
@@ -269,7 +269,7 @@ disagree:
 - [genkey](https://github.com/semilin/genkey),
   [Oxeylyzer](https://github.com/O-X-E-Y/oxeylyzer) and
   [keycraft](https://github.com/rbscholtus/keycraft) let you adjust the weights.
-- The [Ergo-L analyser](https://ergol.org/stats/) gives no global score at all
+- The [Ergo-L analyzer](https://ergol.org/stats/) gives no global score at all
   and judges a layout by its worst criterion. It quotes Goodhart's law: when a
   metric becomes a target, it stops being a good metric.
 
@@ -298,7 +298,7 @@ These measure the typist, not the layout.
   still counts.
 
 A [typing test](term:typing-test) gives these numbers for one person on one
-day. Analysers estimate effort for any typist. The two answer different
+day. Analyzers estimate effort for any typist. The two answer different
 questions.
 
 ## What should you remember?

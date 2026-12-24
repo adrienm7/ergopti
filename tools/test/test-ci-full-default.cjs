@@ -74,7 +74,8 @@ function nativeReceiptHandoffProblems(text) {
 		JSON.stringify(receive[0]) !==
 			JSON.stringify({
 				name: 'Receive the source-bound native qualification receipts',
-				if: macRole.condition('package-macos'),
+				// Only a release holds the launcher cell in its stage, and publishes.
+				if: macRole.condition('package-macos', '${{ inputs.release }}'),
 				uses: 'actions/download-artifact@v4',
 				with: { name: NATIVE_HANDOFF, path: '${{ runner.temp }}/native-qualification' }
 			})
@@ -339,12 +340,13 @@ check('every scoped full body remains owned; all other product scripts remain ex
 			'common-build',
 			'common-site-a11y',
 			'common-testbuild',
+			'common-site-geometry',
 			'common-site-judge',
 			'common-verdict'
 		],
 		'Common preserves every unit and integration lot and browser E2E before production Build and Testbuild'
 	);
-	assert.equal(jobs, 45);
+	assert.equal(jobs, 51);
 	assert.equal(
 		source
 			.flatMap((entry) => Raw.jobsOfText(entry.text, entry.rel))
@@ -570,9 +572,10 @@ for (const entry of source) {
 			assert.throws(() => Full.fromFiles(changed(entry.rel, job.body, body)), /full job condition/);
 		});
 		check(`${job.id} cannot forgive its failure`, () => {
+			const forgiven =
+				'    continue-on-error: true\n' + job.body.replace(/^ {4}continue-on-error: .*\n/m, '');
 			assert.throws(
-				() =>
-					Full.fromFiles(changed(entry.rel, job.body, '    continue-on-error: true\n' + job.body)),
+				() => Full.fromFiles(changed(entry.rel, job.body, forgiven)),
 				/failure must remain fatal/
 			);
 		});
@@ -1227,7 +1230,10 @@ check('v101 retains the full dispatch-only Item36 cohort and public Brew receipt
 	}
 	const build = Raw.jobsOfText(entry.text, MAC).find((row) => row.id === 'package-macos');
 	const retain = Raw.step(build.body, 'Retain source-bound package native qualification receipt');
-	assert.equal(Raw.stepField(retain, 'if'), macRole.condition('package-macos'));
+	assert.equal(
+		Raw.stepField(retain, 'if'),
+		macRole.condition('package-macos', '${{ inputs.release }}')
+	);
 	assert.ok(retain.includes('name: assets-qualification-package-macos'));
 	assert.ok(
 		retain.includes('path: ${{ runner.temp }}/native-qualification/stable-macos-brew-archive.json')
@@ -1564,7 +1570,10 @@ check('v101 Shortcuts keeps portable/full work and publishes its validated exact
 		(candidate) => candidate.id === 'package-macos'
 	);
 	const upload = Raw.step(build.body, 'Retain source-bound Shortcuts native qualification receipt');
-	assert.equal(Raw.stepField(upload, 'if'), macRole.condition('package-macos'));
+	assert.equal(
+		Raw.stepField(upload, 'if'),
+		macRole.condition('package-macos', '${{ inputs.release }}')
+	);
 	assert(upload.includes('name: assets-qualification-shortcuts-macos'));
 	assert(
 		upload.includes(

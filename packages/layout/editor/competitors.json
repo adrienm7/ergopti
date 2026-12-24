@@ -1,5 +1,57 @@
 {
 	"schema": 1,
+	"ergopti": [
+		{
+			"key": "windows-layout",
+			"support": "yes",
+			"fact": "Writes a .klc file and the Windows keyboard files.",
+			"source": "{editor}/README.md"
+		},
+		{
+			"key": "macos-layout",
+			"support": "yes",
+			"fact": "Writes .keylayout files and a macOS bundle.",
+			"source": "{editor}/README.md"
+		},
+		{
+			"key": "linux-layout",
+			"support": "yes",
+			"fact": "Writes XKB files.",
+			"source": "{editor}/README.md"
+		},
+		{
+			"key": "dead-keys",
+			"support": "yes",
+			"fact": "Has a tool for dead keys.",
+			"source": "{editor}/README.md"
+		},
+		{
+			"key": "gui-configuration",
+			"support": "yes",
+			"fact": "Every key is set on a drawing of the keyboard.",
+			"source": "{editor}/README.md"
+		},
+		{
+			"key": "phone-layout",
+			"support": "no",
+			"fact": "Writes no layout for phones.",
+			"source": "{editor}/README.md"
+		}
+	],
+	"ours": {
+		"description": "The layout editor of {@lab}, on this site and in our app.",
+		"strengths": [
+			"One layout is written for Windows, macOS and Linux.",
+			"The score changes while the keys are moved, with better swaps suggested.",
+			"Runs in the browser, with nothing to install."
+		],
+		"weaknesses": [
+			"The site gives files: only our app installs a layout by itself.",
+			"No layout for phones.",
+			"What a system cannot hold is left out of its file, and the page lists it."
+		],
+		"best_for": "Improving a layout and measuring it at the same time."
+	},
 	"competitors": [
 		{
 			"id": "keyboard-layout-editor",
@@ -12,7 +64,15 @@
 				"licence": "source-available",
 				"price": "free",
 				"source": "https://github.com/ijprest/keyboard-layout-editor",
-				"checked": "2026-12-21"
+				"checked": "2026-12-21",
+				"description": "A web page that draws keyboards key by key.",
+				"strengths": [
+					"Draws any shape of keyboard, with its colors and legends.",
+					"Nothing to install."
+				],
+				"weaknesses": ["Makes pictures and data, not a layout to type with."],
+				"best_for": "Drawing a keyboard or a set of keycaps.",
+				"category": "layout-editor"
 			},
 			"features": [
 				{
@@ -31,6 +91,30 @@
 					"key": "installable-output",
 					"support": "no",
 					"fact": "Produces layout pictures and JSON, not an installable keyboard driver.",
+					"source": "https://github.com/ijprest/keyboard-layout-editor"
+				},
+				{
+					"key": "windows-layout",
+					"support": "no",
+					"fact": "Produces layout pictures and JSON, not an installable keyboard driver.",
+					"source": "https://github.com/ijprest/keyboard-layout-editor"
+				},
+				{
+					"key": "macos-layout",
+					"support": "no",
+					"fact": "Produces layout pictures and JSON, not an installable keyboard driver.",
+					"source": "https://github.com/ijprest/keyboard-layout-editor"
+				},
+				{
+					"key": "linux-layout",
+					"support": "no",
+					"fact": "Produces layout pictures and JSON, not an installable keyboard driver.",
+					"source": "https://github.com/ijprest/keyboard-layout-editor"
+				},
+				{
+					"key": "gui-configuration",
+					"support": "yes",
+					"fact": "Edited in the browser.",
 					"source": "https://github.com/ijprest/keyboard-layout-editor"
 				}
 			],
@@ -53,12 +137,19 @@
 				"category": "layout-editor",
 				"released": "2024-07-15",
 				"strengths": [
-					"Produces real, installable Windows keyboard layouts.",
-					"Official Microsoft tool, used as the installer back end by Kalamine."
+					"Makes a layout that Windows runs by itself, with its installer.",
+					"Free, and made by Microsoft."
 				],
 				"notes": [
 					"System requirements still list .NET Framework 1.0/1.1 and old Windows versions alongside Windows 10."
-				]
+				],
+				"description": "Microsoft’s own editor of Windows layouts.",
+				"weaknesses": [
+					"Its page names Windows 10 and older, not Windows 11.",
+					"Needs a very old version of .NET.",
+					"Windows only."
+				],
+				"best_for": "A simple Windows layout, made for free."
 			},
 			"features": [
 				{
@@ -90,6 +181,24 @@
 					"support": "yes",
 					"fact": "Packages layouts 'for subsequent deployment and installation'.",
 					"source": "https://www.microsoft.com/en-us/download/details.aspx?id=102134"
+				},
+				{
+					"key": "windows-layout",
+					"support": "yes",
+					"fact": "Creates layouts from scratch or from a .KLC file and packages them for installation.",
+					"source": "https://www.microsoft.com/en-us/download/details.aspx?id=102134"
+				},
+				{
+					"key": "macos-layout",
+					"support": "no",
+					"fact": "Its layouts are for Windows.",
+					"source": "https://www.microsoft.com/en-us/download/details.aspx?id=102134"
+				},
+				{
+					"key": "linux-layout",
+					"support": "no",
+					"fact": "Its layouts are for Windows.",
+					"source": "https://www.microsoft.com/en-us/download/details.aspx?id=102134"
 				}
 			],
 			"better": ["Produces native, installable Windows layouts with an official tool."],
@@ -114,9 +223,14 @@
 				"category": "layout-editor",
 				"released": "2026-12-01",
 				"strengths": [
-					"The reference GUI editor for native macOS .keylayout files, including dead keys."
+					"Characters are dropped onto the keys with the mouse.",
+					"Dead keys, and several characters on one key.",
+					"Free, and still updated."
 				],
-				"notes": ["Developed by John Brownie at SIL; supports dead keys."]
+				"notes": ["Developed by John Brownie at SIL; supports dead keys."],
+				"description": "The best-known editor of Mac layouts.",
+				"weaknesses": ["Runs on Mac only, for Mac layouts."],
+				"best_for": "A layout for a Mac, made with the mouse."
 			},
 			"features": [
 				{
@@ -148,6 +262,24 @@
 					"support": "yes",
 					"fact": "Can move layouts into and out of the installation folders (Keyboard Juggler functionality merged since 3.3).",
 					"source": "https://software.sil.org/ukelele/"
+				},
+				{
+					"key": "macos-layout",
+					"support": "yes",
+					"fact": "Produces .keylayout files.",
+					"source": "https://software.sil.org/ukelele/"
+				},
+				{
+					"key": "windows-layout",
+					"support": "no",
+					"fact": "Its layouts are for macOS.",
+					"source": "https://software.sil.org/ukelele/"
+				},
+				{
+					"key": "linux-layout",
+					"support": "no",
+					"fact": "Its layouts are for macOS.",
+					"source": "https://software.sil.org/ukelele/"
 				}
 			],
 			"better": ["The most complete editor for macOS .keylayout files, dead keys included."],
@@ -164,19 +296,26 @@
 				"platforms": ["windows", "macos", "linux"],
 				"licence": "open-source",
 				"spdx": "MIT",
-				"price": "Free",
+				"price": "free",
 				"source": "https://github.com/OneDeadKey/kalamine",
 				"checked": "2026-12-21",
 				"category": "layout-editor",
 				"released": "2026-04-19",
 				"version_source": "https://pypi.org/pypi/kalamine/json",
 				"strengths": [
-					"One text source generates native layouts for Windows, macOS, Linux and the web.",
-					"Free and MIT-licensed, with a Linux installer command built in."
+					"One file gives layouts for Windows, macOS and Linux.",
+					"The keys are drawn in the text file, so it can be read at a glance.",
+					"Free and open source."
 				],
 				"notes": [
 					"Outputs .ahk, .klc, .keylayout, XKB keymap/symbols, JSON and SVG from one TOML file."
-				]
+				],
+				"description": "A tool that turns one text file into a layout for each system.",
+				"weaknesses": [
+					"No window: everything is written in a text file.",
+					"Its installers for Windows need Microsoft’s editor."
+				],
+				"best_for": "People at ease with text files, who want the same layout everywhere."
 			},
 			"features": [
 				{
@@ -196,6 +335,24 @@
 					"support": "yes",
 					"fact": "xkalamine installs XKB layouts on Linux; on Windows wkalamine builds MSKLC setup packages (MSKLC required); macOS .keylayout output is installed by copying.",
 					"source": "https://raw.githubusercontent.com/OneDeadKey/kalamine/main/README.rst"
+				},
+				{
+					"key": "windows-layout",
+					"support": "yes",
+					"fact": "Generates native layouts for Windows, macOS and Linux from one TOML file.",
+					"source": "https://raw.githubusercontent.com/OneDeadKey/kalamine/main/README.rst"
+				},
+				{
+					"key": "macos-layout",
+					"support": "yes",
+					"fact": "Generates native layouts for Windows, macOS and Linux from one TOML file.",
+					"source": "https://raw.githubusercontent.com/OneDeadKey/kalamine/main/README.rst"
+				},
+				{
+					"key": "linux-layout",
+					"support": "yes",
+					"fact": "Generates native layouts for Windows, macOS and Linux from one TOML file.",
+					"source": "https://raw.githubusercontent.com/OneDeadKey/kalamine/main/README.rst"
 				}
 			],
 			"better": [
@@ -204,6 +361,76 @@
 			"taken": [],
 			"differences": ["{@lab} adds visual editing, analysis on real corpora and optimisation."],
 			"summary": "A cross-platform layout generator from one text source."
+		},
+		{
+			"id": "keyman-developer",
+			"product": {
+				"name": "Keyman Developer",
+				"url": "https://keyman.com/developer/",
+				"version": "Keyman Developer 18.0",
+				"version_source": "https://keyman.com/developer/download",
+				"platforms": ["windows"],
+				"licence": "open-source",
+				"price": "free",
+				"source": "https://keyman.com/developer/features",
+				"checked": "2026-12-24",
+				"category": "layout-editor",
+				"released": "2026-11-06",
+				"description": "A tool that makes keyboards for the Keyman app.",
+				"strengths": [
+					"Makes keyboards for phones and web pages too.",
+					"Its rules can depend on the letters typed before.",
+					"Free and open source."
+				],
+				"weaknesses": [
+					"Each person who types needs the Keyman app.",
+					"Its window runs on Windows only."
+				],
+				"best_for": "Languages that the systems do not support well."
+			},
+			"features": [
+				{
+					"key": "windows-layout",
+					"support": "partial",
+					"fact": "Its keyboards run on Windows through the Keyman app.",
+					"source": "https://keyman.com/developer/features"
+				},
+				{
+					"key": "macos-layout",
+					"support": "partial",
+					"fact": "Its keyboards run on Mac through the Keyman app.",
+					"source": "https://keyman.com/developer/features"
+				},
+				{
+					"key": "linux-layout",
+					"support": "partial",
+					"fact": "Its keyboards run on Linux through the Keyman app.",
+					"source": "https://keyman.com/developer/features"
+				},
+				{
+					"key": "dead-keys",
+					"support": "yes",
+					"fact": "Rules can define dead keys.",
+					"source": "https://keyman.com/developer/features"
+				},
+				{
+					"key": "gui-configuration",
+					"support": "yes",
+					"fact": "A layout page with drag and drop, beside the source.",
+					"source": "https://keyman.com/developer/features"
+				},
+				{
+					"key": "phone-layout",
+					"support": "yes",
+					"fact": "Creates touch layouts for iPhone, iPad and Android.",
+					"source": "https://keyman.com/developer/features"
+				}
+			],
+			"better": ["Makes keyboards for phones, tablets and web pages as well as for computers."],
+			"taken": [],
+			"differences": [
+				"Its keyboards run inside the Keyman app; {@lab} writes layouts that the system runs by itself."
+			]
 		}
 	]
 }

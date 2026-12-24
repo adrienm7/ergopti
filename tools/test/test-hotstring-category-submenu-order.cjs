@@ -122,7 +122,7 @@ const CATEGORY_REGIONS = [
 		driver: 'linux',
 		file: 'linux/menu/ui/builder/builder.lua',
 		from: 'local render_ctx = { commands = {\n\t\t\t["hotstring_category_enable_all"]',
-		to: '\n\t\treturn {'
+		to: '\n\t\treturn RowEntries.mark({'
 	}
 ];
 

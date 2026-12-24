@@ -18,6 +18,7 @@
 			2,
 			"always",
 			[
+				"actions-catalog",
 				"agents",
 				"ai",
 				"analysis",
@@ -73,7 +74,6 @@
 				"menu",
 				"metrics",
 				"migrate",
-				"mutation",
 				"network",
 				"onboarding",
 				"optimizer",

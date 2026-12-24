@@ -2,7 +2,7 @@
 type: term
 slug: hand-balance
 locale: fr
-translates: '821e44b106c0'
+translates: '1a621b47ec43'
 title: Équilibre des mains
 term: Équilibre des mains
 aliases: [équilibre main gauche main droite, déséquilibre des mains, hand balance, hand imbalance]

@@ -35,7 +35,7 @@ Balance is not the same as [alternation](term:alternation). A layout can split
 the presses 50/50 and still type long one-hand stretches; see
 [same-hand run](term:same-hand-run).
 
-In Ergopti's analyser, `hand_imbalance` is the gap between the left and right
+In Ergopti's analyzer, `hand_imbalance` is the gap between the left and right
 hands' shares of the non-thumb presses, in percentage points; lower is better.
 The thumbs are left out because the space bar would otherwise dominate.
 

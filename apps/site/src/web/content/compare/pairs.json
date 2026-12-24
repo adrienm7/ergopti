@@ -1,0 +1,212 @@
+{
+	"_description": "The pages that compare two layouts. `layouts`: each layout's address, then its name in the measures (layout_metrics.json), in the sourced catalogue (competitors.json) and in the glossary, and the registry layout its drawing comes from. `pairs`: one page each, in the order of its address; its words are in <first>-vs-<second>/<language>.json and hold no number: `claims` lists what they say of the measures, `half` where they say one layout has at most half of the other's value, `files` what they say of the layouts' files, `averages` which layouts it ranks by their mean score in a language, best first, `facts` the rows of its table of facts with the layout ahead (`lack`: the other does not have it), `quoted` the figures and days read elsewhere. The build stops when the data contradicts one of them.",
+	"layouts": {
+		"optimot": {
+			"metrics": "optimot",
+			"catalogue": "optimot",
+			"term": "optimot",
+			"registry": "optimot"
+		},
+		"ergopti": {
+			"metrics": "ergopti",
+			"catalogue": null,
+			"term": "ergopti",
+			"registry": "ergopti"
+		}
+	},
+	"pairs": [
+		{
+			"layouts": ["optimot", "ergopti"],
+			"reviewed": "2026-12-24",
+			"kept_from": ["bepo"],
+			"claims": {
+				"fr.mark": "ergopti",
+				"fr_books_words.mark": "level",
+				"fr_subtitles_words.mark": "optimot",
+				"fr.sfb": "ergopti",
+				"en.sfb": "ergopti",
+				"fr.scissors": "optimot",
+				"en.scissors": "optimot",
+				"fr.pinky_ring": "optimot",
+				"en.pinky_ring": "optimot",
+				"fr.roll_in": "optimot",
+				"en.roll_in": "ergopti",
+				"fr.shortcut_left": "ergopti"
+			},
+			"half": {
+				"fr.pinky_ring": "optimot"
+			},
+			"averages": {
+				"fr": ["ergopti", "optimot"],
+				"en": ["ergopti", "dvorak", "optimot"]
+			},
+			"facts": {
+				"english": {
+					"ahead": "ergopti"
+				},
+				"english_sfb": {
+					"ahead": "ergopti"
+				},
+				"french": {
+					"ahead": "ergopti"
+				},
+				"license": {
+					"ahead": "ergopti"
+				},
+				"open_source": {
+					"ahead": "ergopti",
+					"lack": true
+				},
+				"commercial": {
+					"ahead": "ergopti",
+					"lack": true
+				},
+				"digits": {
+					"ahead": "ergopti",
+					"lack": true
+				},
+				"pinky_ring": {
+					"ahead": "optimot"
+				},
+				"characters": {
+					"ahead": "optimot"
+				},
+				"columns": {
+					"ahead": "optimot",
+					"lack": true
+				},
+				"community": {
+					"ahead": "optimot"
+				}
+			},
+			"files": {
+				"right_hand": {
+					"optimot": "cvxz",
+					"ergopti": "cvxz"
+				},
+				"nothing_kept_from": "azerty",
+				"digits": {
+					"optimot": "shift",
+					"ergopti": "base"
+				},
+				"symbols_on_letter_rows": ["ergopti"]
+			},
+			"quoted": {
+				"poll_votes": 2264,
+				"poll_optimot": 4,
+				"pinky_ergol": 11.2,
+				"pinky_author": 10.3,
+				"characters_author": 2500,
+				"optimot_site": "2023-06-16",
+				"optimot_last": "2024-03-24",
+				"ergopti_start": "2022",
+				"ergopti_public": "2024-10",
+				"optimot_members": 165
+			},
+			"sources": [
+				{
+					"title": "Optimot, présentation",
+					"url": "https://optimot.fr/presentation.html",
+					"language": "fr",
+					"read": "2026-12-23"
+				},
+				{
+					"title": "Optimot, notes de conception",
+					"url": "https://optimot.fr/notes-conception.html",
+					"language": "fr",
+					"read": "2026-12-23"
+				},
+				{
+					"title": "Optimot, comparaison de performances",
+					"url": "https://optimot.fr/compare.html",
+					"language": "fr",
+					"read": "2026-12-23"
+				},
+				{
+					"title": "Optimot, pilotes pour Windows",
+					"url": "https://optimot.fr/win.html",
+					"language": "fr",
+					"read": "2026-12-23"
+				},
+				{
+					"title": "Optimot, pilotes pour Mac",
+					"url": "https://optimot.fr/mac.html",
+					"language": "fr",
+					"read": "2026-12-23"
+				},
+				{
+					"title": "Optimot, pilotes pour Linux",
+					"url": "https://optimot.fr/linux.html",
+					"language": "fr",
+					"read": "2026-12-23"
+				},
+				{
+					"title": "Optimot, mises à jour",
+					"url": "https://optimot.fr/release-notes.html",
+					"language": "fr",
+					"read": "2026-12-23"
+				},
+				{
+					"title": "Optimot, licence",
+					"url": "https://optimot.fr/licence.html",
+					"language": "fr",
+					"read": "2026-12-23"
+				},
+				{
+					"title": "Ergo‑L ou Bépo ?",
+					"url": "https://ergol.org/bepo/",
+					"language": "fr",
+					"read": "2026-12-23"
+				},
+				{
+					"title": "LinuxFr.org, sondage « Votre disposition de clavier »",
+					"url": "https://linuxfr.org/sondages/votre-disposition-de-clavier",
+					"language": "fr",
+					"read": "2026-12-23"
+				},
+				{
+					"title": {
+						"en": "xkeyboard-config, the list of layouts Linux ships",
+						"fr": "xkeyboard-config, la liste des dispositions livrées avec Linux"
+					},
+					"url": "https://gitlab.freedesktop.org/xkeyboard-config/xkeyboard-config/-/blob/master/rules/base.xml",
+					"language": "en",
+					"read": "2026-12-23"
+				},
+				{
+					"title": {
+						"en": "Optimot’s Discord server, number of members",
+						"fr": "Serveur Discord d’Optimot, nombre de membres"
+					},
+					"url": "https://discord.com/invite/j5BNDMzqwj",
+					"language": "fr",
+					"read": "2026-12-24"
+				},
+				{
+					"title": {
+						"en": "xkeyboard-config, the license of the layouts Linux ships",
+						"fr": "xkeyboard-config, la licence des dispositions livrées avec Linux"
+					},
+					"url": "https://gitlab.freedesktop.org/xkeyboard-config/xkeyboard-config/-/blob/master/COPYING",
+					"language": "en",
+					"read": "2026-12-24"
+				},
+				{
+					"title": "The Open Source Definition",
+					"url": "https://opensource.org/osd",
+					"language": "en",
+					"read": "2026-12-24"
+				},
+				{
+					"title": {
+						"en": "GitHub, our source code",
+						"fr": "GitHub, notre code source"
+					},
+					"url": "https://github.com/adrienm7/ergopti",
+					"language": "en",
+					"read": "2026-12-24"
+				}
+			]
+		}
+	]
+}

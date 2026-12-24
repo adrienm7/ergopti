@@ -866,7 +866,7 @@ var LayoutSourceCompiler = (function () {
 
 	/**
 	 * The records a platform's compiled .keylayout leaves out, as the table the
-	 * ErgoptiPlus drivers and the web emulation perform on top of it: custom
+	 * app's drivers and the web emulation perform on top of it: custom
 	 * modifiers and their layers, key-chord mappings, shortcuts sending another
 	 * key, tap-holds and the remaps of system keys. What even the emulation
 	 * cannot perform is listed in not_emulated with its path and reason.

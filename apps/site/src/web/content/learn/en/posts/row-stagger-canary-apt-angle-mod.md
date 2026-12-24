@@ -3,7 +3,7 @@ type: post
 slug: row-stagger-canary-apt-angle-mod
 locale: en
 title: 'Row stagger is not a bug: Canary, APT and the Angle Mod'
-summary: Most keyboards have shifted rows. Some layouts treat that shift as a flaw to fix with the Angle Mod; Canary also uses it, putting letters on keys the shift brings closer. Our analyser shows a layout and its mirror only measure the same on a grid board, so a layout made for one board may not suit another.
+summary: Most keyboards have shifted rows. Some layouts treat that shift as a flaw to fix with the Angle Mod; Canary also uses it, putting letters on keys the shift brings closer. Our analyzer shows a layout and its mirror only measure the same on a grid board, so a layout made for one board may not suit another.
 description: How Canary and APT design for row-staggered keyboards, what the Angle Mod changes, and why a layout scores differently on ISO and ortholinear boards.
 related_terms:
   - row-stagger
@@ -14,9 +14,9 @@ related_terms:
   - travel-distance
 related:
   - post:why-colemak-dh-moved-d-and-h
-  - post:testing-a-layout-analyser
+  - post:testing-a-layout-analyzer
   - article:what-are-ortholinear-and-split-keyboards
-  - article:what-is-keyboard-layout-optimisation
+  - article:what-is-keyboard-layout-optimization
 keywords:
   - angle mod keyboard layout
   - canary keyboard layout
@@ -67,7 +67,7 @@ Almost every laptop and desktop keyboard has rows that slide to the right as
 you go down. That [row stagger](term:row-stagger) comes from typewriters. Some
 layout designers see it as a flaw and fix it with a change of fingering. Others
 also use it: a few keys end up closer to your fingers than on a grid. This post
-looks at two English layouts that do both, and at what our analyser sees when
+looks at two English layouts that do both, and at what our analyzer sees when
 you change the board.
 
 ## Two ways to read the stagger
@@ -81,7 +81,7 @@ There are two honest reactions:
 
 1. **Undo the problem.** Change which finger presses which bottom-left key, so
    the left hand gets back a straighter wrist. That is the idea of the
-   [Angle Mod](term:angle-mod), popularised by Colemak users.
+   [Angle Mod](term:angle-mod), popularized by Colemak users.
 2. **Use the shape.** If the stagger brings some keys closer, put useful
    letters on them.
 
@@ -151,7 +151,7 @@ do the [same-finger bigrams](term:same-finger-bigram). What changes is how far,
 and in which direction, the hand moves to reach them.
 
 That is the elegant part of the Angle Mod. It is a fix for the wrist that costs
-nothing in the same-finger statistics. It is also why an analyser must know the
+nothing in the same-finger statistics. It is also why an analyzer must know the
 fingering. Read with the old fingering, an angle-modded layout looks broken.
 
 ## Other designers publish one variant per board
@@ -165,20 +165,20 @@ versions for row-staggered ANSI boards.
 None of this answers "which board is best". It answers a narrower question:
 which board was this layout tuned for? A good README says so.
 
-## What our analyser sees when the board changes
+## What our analyzer sees when the board changes
 
 The analysis engine behind [Ergopti Lab](page:lab-compare) places every key on
 the real geometry of a board. It knows an ISO board, an ANSI board, an
 `ortho` board (the ISO geometry with the stagger removed) and an `iso_angle`
 fingering: `Z` by the ring finger, `X` by the middle, `C` by the index. A
-library layout made for the Angle Mod, such as Canary, is analysed with that
+library layout made for the Angle Mod, such as Canary, is analyzed with that
 fingering when you pick ISO.
 
 ::demo{name="keyboard-geometry-switcher"}
 
 The engine's property tests include two checks that show what stagger really
 changes. They are described in the post on
-[testing a layout analyser](post:testing-a-layout-analyser).
+[testing a layout analyzer](post:testing-a-layout-analyzer).
 
 - **The mirror test.** Flip a 30-key layout left to right. On the ortholinear
   board, the layout and its mirror measure the same on every metric except the
@@ -223,7 +223,7 @@ practical points follow from their READMEs and from the tests:
 1. **Check which board a layout was tuned for.** Canary row-stagger expects the
    Angle Mod; its ortho version is a different arrangement.
 2. **Check the fingering.** An angle-modded layout typed with the old fingering
-   loses what it was optimised for, according to Canary's README.
+   loses what it was optimized for, according to Canary's README.
 3. **Do not compare distances across boards.** The same layout travels
    differently on ISO and on a grid, as the mirror test shows.
 4. **Expect finger-class metrics to travel well.** Same-finger bigrams, rolls

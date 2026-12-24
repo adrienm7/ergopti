@@ -8,7 +8,7 @@ CapsWord, une couche de navigation et une touche de répétition pour le navigat
 
 ## Rôle
 
-<!-- translates: 94953a0f8090 -->
+<!-- translates: f597ce377d32 -->
 
 L’émulateur du site (`@ergopti/emulator`) permet d’essayer Ergoptia dans la page. Ce paquet lui
 fournit les règles du clavier qu’appliquent les pilotes, sous forme de modules ES purs qui
@@ -148,7 +148,7 @@ généré correspond à son générateur et à ses sources.
 
 ## Comment ajouter…
 
-<!-- translates: 464eae0406a8 -->
+<!-- translates: 6f60b676cd2c -->
 
 - **Un délimiteur, une valeur par défaut de CapsWord ou une famille de la touche magique** :
   modifier la source commune (`Terminators.spec.js`, `manifest.toml`, `magic_key.json`), puis
