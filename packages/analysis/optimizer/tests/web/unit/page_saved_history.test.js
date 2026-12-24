@@ -17,18 +17,14 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { TEXT, change, fire, openPage, said } = require('../support/optimizer_page.js');
+const { press } = require('../support/boards.js');
+const { storedKeys } = require('../support/stored_keys.js');
 
-const CHOICES = 'ergopti.layout_optimizer.v1';
-
-/** Presses the key of a board that shows a character. */
-function press(page, board, char) {
-	const key = page
-		.$(board)
-		.querySelectorAll('.keyviz-button')
-		.find((button) => button.getAttribute('aria-label').startsWith(`${char}, `));
-	assert.ok(key, `${board} has no key ${char}`);
-	key.click();
-}
+// The names of what the page and the Studio store, read from a page that writes them.
+let keys;
+test.before(async () => {
+	keys = await storedKeys();
+});
 
 /** The box of a section of hotstrings. */
 const section = (page, id) => page.$('lo-shortcuts-list').querySelector(`input[value="${id}"]`);
@@ -57,10 +53,10 @@ test('every change of a setting is a step named after what it changed', () => {
 		['start', click('lo-start-mode-random')],
 		['keyboard', set('lo-keyboard', 'corne')],
 		['moves', click('lo-switch-altgr')],
-		['pins', () => press(page, 'lo-pin-board', 'u')],
-		['pins', tab('shortcuts', () => press(page, 'lo-qwerty-board', 'z'))],
+		['pins', () => press(page, 'lo-pin-board', 'KeyS')],
+		['pins', tab('shortcuts', () => press(page, 'lo-qwerty-board', 'KeyZ'))],
 		['pins', click('lo-shortcut-mode-shortcut')],
-		['pins', tab('zones', () => press(page, 'lo-zone-board', 'u'))],
+		['pins', tab('zones', () => press(page, 'lo-zone-board', 'KeyS'))],
 		['search', set('lo-seconds', '45')],
 		['search', set('lo-iterations', '250')],
 		['search', set('lo-restarts', '12')],
@@ -90,8 +86,8 @@ test('undoing every step gives the first settings back, redoing them the last on
 		zones: { u: ['KeyS'] },
 		plusSections: ['rolls.sx']
 	};
-	const page = openPage({ local: { [CHOICES]: JSON.stringify(first) } });
-	const kept = () => page.local.json(CHOICES);
+	const page = openPage({ local: { [keys.choices]: JSON.stringify(first) } });
+	const kept = () => page.local.json(keys.choices);
 	const before = kept();
 	// What a browser fills in at once is one step, with the change that follows it.
 	const filled = {
@@ -111,17 +107,17 @@ test('undoing every step gives the first settings back, redoing them the last on
 	for (const id of ['start-mode-random', 'change-limit', 'switch-altgr', 'switch-thumbKeys'])
 		page.$(`lo-${id}`).checked = true;
 	const acts = [
-		() => press(page, 'lo-pin-board', 'a'),
+		() => press(page, 'lo-pin-board', 'KeyQ'),
 		() => page.$('lo-shortcuts').click(),
 		() => section(page, 'rolls.hc').click(),
 		() => {
 			page.$('lo-tab-shortcuts').click();
-			press(page, 'lo-qwerty-board', 'c');
+			press(page, 'lo-qwerty-board', 'KeyC');
 		},
 		() => page.$('lo-shortcut-mode-shortcut').click(),
 		() => {
 			page.$('lo-tab-zones').click();
-			press(page, 'lo-zone-board', 'a');
+			press(page, 'lo-zone-board', 'KeyA');
 		}
 	];
 	for (const act of acts) act();

@@ -23,28 +23,18 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { change, openPage, plain, said } = require('../support/optimizer_page.js');
+const { startRun, traded } = require('../support/answered_run.js');
 
 const ORIGIN = 'http://studio.test';
 const EDITOR_PAGE = `${ORIGIN}/ui/layout_editor/index.html?lang=fr`;
 const COMPARER_PAGE = `${ORIGIN}/ui/layout_analysis/index.html?lang=fr`;
-const EDITOR_LAYOUT = 'ergopti.studio.editor_handoff.v1';
-const EDITOR_INTENT = 'ergopti.studio.editor_intent.v1';
-const COMPARER_LAYOUT = 'ergopti.studio.compare_handoff.v1';
-const OPEN_EDITOR = { message: { type: 'ergopti-studio:open-editor' }, origin: ORIGIN };
-const OPEN_COMPARER = { message: { type: 'ergopti-studio:open-comparer' }, origin: ORIGIN };
 const GET_BUTTONS = ['lo-get-download', 'lo-get-install', 'lo-get-emulate'];
 
 /** Runs a search to its end: the worker answers the start with Q and W exchanged. */
 async function finish(page) {
-	page.$('lo-run').click();
-	await page.clock.advance(1);
-	const { start, identity } = page.workers[0].sent[0].request;
-	const rows = Object.assign({}, start.rows, { KeyQ: start.rows.KeyW, KeyW: start.rows.KeyQ });
-	page.result = Object.assign({}, start, identity, { rows });
-	const result = { layout: page.result, engineScore: 0, score: 0, restart: 0, evaluations: 9 };
-	result.method = 'late_acceptance';
-	result.change = { share: 0, count: 0, units: [] };
-	page.workers[0].onmessage({ data: { type: 'done', result } });
+	await startRun(page);
+	page.result = traded(page.start, ['KeyQ', 'KeyW']);
+	page.done(105, { layout: page.result });
 	return page;
 }
 
@@ -68,6 +58,12 @@ const notes = (page) =>
 	['lo-get-install-note', 'lo-get-emulate-note']
 		.filter((id) => !page.$(id).hidden)
 		.map((id) => page.$(id).textContent);
+
+/** The shared scripts, which name the messages and read what a page hands over. */
+const files = (page) => page.window.LAYOUT_ANALYSIS_FILES;
+const opens = (page, tab) => [
+	{ message: { type: files(page)[`OPEN_${tab}_MESSAGE`] }, origin: ORIGIN }
+];
 
 /** Clicks a button and gives what the framing site was told by it. */
 function told(page, id) {
@@ -136,13 +132,13 @@ test('an app whose driver does not emulate says so, and still installs', async (
 
 test('the framed page hands its result over and asks the site to open the other tab', async () => {
 	const page = await framed();
-	assert.deepEqual(told(page, 'lo-open-editor'), [OPEN_EDITOR]);
-	assert.deepEqual(page.session.json(EDITOR_LAYOUT), page.result);
-	assert.equal(page.session.json(EDITOR_INTENT), null);
+	assert.deepEqual(told(page, 'lo-open-editor'), opens(page, 'EDITOR'));
+	assert.deepEqual(plain(files(page).takeEditorHandoff()), page.result);
+	assert.equal(plain(files(page).takeEditorIntent()), null);
 
-	assert.deepEqual(told(page, 'lo-open-comparer'), [OPEN_COMPARER]);
-	assert.deepEqual(page.session.json(COMPARER_LAYOUT), page.result);
-	assert.deepEqual(told(page, 'lo-settings-edit'), [OPEN_COMPARER]);
+	assert.deepEqual(told(page, 'lo-open-comparer'), opens(page, 'COMPARER'));
+	assert.deepEqual(plain(files(page).takeHandoff()), page.result);
+	assert.deepEqual(told(page, 'lo-settings-edit'), opens(page, 'COMPARER'));
 	assert.equal(page.window.location.href, `${ORIGIN}/ui/layout_optimizer/index.html?lang=fr`);
 });
 
@@ -153,9 +149,9 @@ test('the site downloads only, in the format chosen, and says once that the app 
 
 	page.session.entries.clear();
 	change(page.$('lo-get-format'), 'xkb');
-	assert.deepEqual(told(page, 'lo-get-download'), [OPEN_EDITOR]);
-	assert.deepEqual(page.session.json(EDITOR_LAYOUT), page.result);
-	assert.deepEqual(page.session.json(EDITOR_INTENT), { action: 'download', format: 'xkb' });
+	assert.deepEqual(told(page, 'lo-get-download'), opens(page, 'EDITOR'));
+	assert.deepEqual(plain(files(page).takeEditorHandoff()), page.result);
+	assert.deepEqual(plain(files(page).takeEditorIntent()), { action: 'download', format: 'xkb' });
 });
 
 test('a site that knows a driver emulates still cannot emulate without the export of the app', async () => {

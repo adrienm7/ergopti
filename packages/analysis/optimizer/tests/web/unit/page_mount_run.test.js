@@ -15,6 +15,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { openPage, plain, said } = require('../support/optimizer_page.js');
+const { startRun, traded } = require('../support/answered_run.js');
 
 const SVG = 'http://www.w3.org/2000/svg';
 const POINTS = said('layout_analysis.unit.points');
@@ -24,31 +25,8 @@ let started = null;
 async function firstRun() {
 	if (started) return started;
 	started = openPage({ workers: true, threads: 2 });
-	started.$('lo-run').click();
-	await started.clock.advance(1);
+	await startRun(started);
 	return started;
-}
-
-/** The run a worker was sent. */
-const requestOf = (page) => page.workers[0].sent[0].request;
-
-/** The start layout with its Q and W keys exchanged, as a search would report it. */
-function swapped(page) {
-	const { start, identity } = requestOf(page);
-	const rows = Object.assign({}, start.rows, { KeyQ: start.rows.KeyW, KeyW: start.rows.KeyQ });
-	return Object.assign({}, start, identity, { rows });
-}
-
-/** Tells the page the worker's best layout so far, `gain` over the start's total. */
-function report(page, gain) {
-	const request = requestOf(page);
-	const from = page.E.analyse(request.start, request.tables, request.analysis).score.total;
-	const progress = { best: from + gain, bestEngine: from + gain, startScore: from };
-	Object.assign(progress, { evaluations: 7, restart: 0, iteration: 1 });
-	const moved = { share: 0, count: 0, units: [] };
-	page.workers[0].onmessage({
-		data: { type: 'progress', progress, layout: swapped(page), change: moved }
-	});
 }
 
 // ====================================
@@ -59,7 +37,7 @@ test('a run of a new page sends its worker the default search on the start layou
 	const page = await firstRun();
 	assert.equal(page.workers.length, 1);
 	assert.equal(page.workers[0].url, 'http://studio.test/ui/layout_optimizer/optimizer_worker.js');
-	const { start, tables, analysis, ...search } = requestOf(page);
+	const { start, tables, analysis, ...search } = page.workers[0].sent[0].request;
 	assert.equal(start.id, 'azerty');
 	assert.deepEqual(tables, plain(page.window.LAYOUT_ANALYSIS_CORPORA.fr_swann));
 	assert.deepEqual([analysis.keyboard, analysis.format], ['iso', 'tkl']);
@@ -98,8 +76,9 @@ test('a run of a new page sends its worker the default search on the start layou
 test('a run says its gain with a sign only when it gained', async () => {
 	const page = await firstRun();
 	assert.equal(page.$('lo-score-gain').value, `0.00\u00a0${POINTS}`);
-	report(page, 5);
-	assert.match(page.$('lo-score-gain').value, new RegExp(`^\\+\\d+\\.\\d\\d\u00a0${POINTS}$`));
+	page.progress(105, traded(page.start, ['KeyQ', 'KeyW']));
+	// 105 less the 99.87 of the start.
+	assert.equal(page.$('lo-score-gain').value, `+5.13\u00a0${POINTS}`);
 });
 
 test('a run compares its fifteen metrics with the start, in the order of the Comparer', async () => {
@@ -120,7 +99,7 @@ test('a run compares its fifteen metrics with the start, in the order of the Com
 test('the progress chart keeps room for its axes and is drawn as SVG', async () => {
 	const page = await firstRun();
 	page.clock.now += 2000;
-	report(page, 5);
+	page.progress(110, traded(page.start, ['KeyQ', 'KeyE']));
 	const chart = page.$('lo-chart-svg');
 	const axis = chart.querySelector('.lo-chart-axis');
 	const at = (node, names) => names.map((name) => Math.round(Number(node.getAttribute(name))));

@@ -21,28 +21,19 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { TEXT, change, fire, openPage, said } = require('../support/optimizer_page.js');
+const { startRun, traded } = require('../support/answered_run.js');
+const { press, pressedOn } = require('../support/boards.js');
+const { storedKeys } = require('../support/stored_keys.js');
 
-const CHOICES = 'ergopti.layout_optimizer.v1';
+// The names of what the page and the Studio store, read from a page that writes them.
+let keys;
+test.before(async () => {
+	keys = await storedKeys();
+});
 
 let opened = null;
 const shared = () => (opened = opened || openPage());
-const kept = (page) => page.local.json(CHOICES);
-
-/** The characters of a board's pressed keys. */
-const pressed = (page, board) =>
-	page
-		.$(board)
-		.querySelectorAll('[aria-pressed="true"]')
-		.map((key) => key.getAttribute('aria-label').split(', ')[0]);
-
-/** Presses the key of a board that shows a character. */
-function press(page, board, char) {
-	page
-		.$(board)
-		.querySelectorAll('.keyviz-button')
-		.find((key) => key.getAttribute('aria-label').startsWith(`${char}, `))
-		.click();
-}
+const kept = (page) => page.local.json(keys.choices);
 
 const ready = (chars) => said('layout_optimizer.corpus.text_ready', { chars });
 
@@ -96,12 +87,12 @@ test('another search method explains itself', () => {
 
 test('another start frees the keys fixed on the one before and shows its own board', () => {
 	const page = shared();
-	press(page, 'lo-pin-board', 'z');
-	assert.deepEqual(pressed(page, 'lo-pin-board'), ['z']);
+	press(page, 'lo-pin-board', 'KeyW');
+	assert.deepEqual(pressedOn(page, 'lo-pin-board'), ['KeyW']);
 	change(page.$('lo-start'), 'colemak');
-	assert.deepEqual(pressed(page, 'lo-pin-board'), []);
+	assert.deepEqual(pressedOn(page, 'lo-pin-board'), []);
 	assert.deepEqual(kept(page).pinnedCodes, []);
-	press(page, 'lo-pin-board', 'f');
+	press(page, 'lo-pin-board', 'KeyE');
 	assert.deepEqual(kept(page).pinnedCodes, ['KeyE']);
 });
 
@@ -187,18 +178,18 @@ test('the zone board shows the keys of the character chosen, cleared alone or al
 	const choose = (char) => change(page.$('lo-zone-char'), char);
 	const zones = () => Object.keys(kept(page).zones);
 	choose('a');
-	press(page, 'lo-zone-board', 't');
+	press(page, 'lo-zone-board', 'KeyF');
 	choose('e');
-	press(page, 'lo-zone-board', 's');
-	press(page, 'lo-zone-board', 'n');
+	press(page, 'lo-zone-board', 'KeyD');
+	press(page, 'lo-zone-board', 'KeyJ');
 	choose('a');
-	assert.deepEqual(pressed(page, 'lo-zone-board'), ['t']);
+	assert.deepEqual(pressedOn(page, 'lo-zone-board'), ['KeyF']);
 	assert.deepEqual(zones(), ['a', 'e']);
 	page.$('lo-zone-clear').click();
-	assert.deepEqual(pressed(page, 'lo-zone-board'), []);
+	assert.deepEqual(pressedOn(page, 'lo-zone-board'), []);
 	assert.deepEqual(zones(), ['e']);
 	choose('i');
-	press(page, 'lo-zone-board', 't');
+	press(page, 'lo-zone-board', 'KeyF');
 	page.$('lo-zones-clear').click();
 	assert.deepEqual(zones(), []);
 	assert.equal(page.$('lo-zones-summary').textContent, said('layout_optimizer.zones.none'));
@@ -207,17 +198,6 @@ test('the zone board shows the keys of the character chosen, cleared alone or al
 // ====================================
 // ======= 3/ The search ==============
 // ====================================
-
-/** Tells the page the worker's best layout so far, `gain` over the start. */
-function report(page, gain) {
-	const { start, tables, analysis, identity } = page.workers[0].sent[0].request;
-	const from = page.E.analyse(start, tables, analysis).score.total;
-	const progress = { best: from + gain, bestEngine: from + gain, startScore: from };
-	Object.assign(progress, { evaluations: 7, restart: 0, iteration: 1 });
-	const layout = Object.assign({}, start, identity);
-	const moved = { share: 0, count: 0, units: [] };
-	page.workers[0].onmessage({ data: { type: 'progress', progress, layout, change: moved } });
-}
 
 let searching = null;
 /** A page whose search has reported its first layout, two seconds in. */
@@ -229,10 +209,9 @@ async function search() {
 		searching.$('lo-status').textContent,
 		said('layout_optimizer.status.ready', { seconds: 12 })
 	);
-	searching.$('lo-run').click();
-	await searching.clock.advance(1);
+	await startRun(searching);
 	searching.clock.now += 2000;
-	report(searching, 5);
+	searching.progress(105, traded(searching.start, ['KeyQ', 'KeyW']));
 	return searching;
 }
 

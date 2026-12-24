@@ -15,11 +15,16 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { TEXT, change, openPage, said } = require('../support/optimizer_page.js');
+const { storedKeys } = require('../support/stored_keys.js');
 
 const ORIGIN = 'http://studio.test';
-const CHOICES = 'ergopti.layout_optimizer.v1';
+// The names of what the page and the Studio store, read from a page that writes them.
+let keys;
+test.before(async () => {
+	keys = await storedKeys();
+});
 
-const kept = (page) => page.local.json(CHOICES);
+const kept = (page) => page.local.json(keys.choices);
 
 // ====================================
 // ======= 1/ Corpora of the app ======
@@ -85,11 +90,13 @@ test('the typing the app counted is the default corpus, before and after the pag
 // ======= 2/ Frame and start =========
 // ====================================
 
-/** What a frame is told of a page 700 px high. */
-const height = (value) => ({
-	message: { type: 'ergopti-layout-optimizer:height', height: value },
-	origin: ORIGIN
-});
+/** The heights a frame was told, each in the message the site listens to. */
+const heights = (page) =>
+	page.posted.map(({ message, origin }) => {
+		assert.match(message.type, /-layout-optimizer:height$/);
+		assert.equal(origin, ORIGIN);
+		return message.height;
+	});
 
 test('the page of the site starts in its own element and tells its frame how high it is', () => {
 	const page = openPage({ mount: false, framed: true });
@@ -99,12 +106,12 @@ test('the page of the site starts in its own element and tells its frame how hig
 	page.document.documentElement.scrollHeight = 700;
 	page.document.dispatchEvent({ type: 'DOMContentLoaded' });
 	assert.equal(main.querySelector('#lo-start').value, 'azerty');
-	assert.deepEqual(page.posted, [height(700)]);
+	assert.deepEqual(heights(page), [700]);
 
 	page.document.documentElement.scrollHeight = 900;
 	const observer = page.observers.find(({ node }) => node === page.document.body);
 	observer.callback();
-	assert.deepEqual(page.posted, [height(700), height(900)]);
+	assert.deepEqual(heights(page), [700, 900]);
 });
 
 test('a script that runs after the page has loaded starts at once', () => {
@@ -143,7 +150,7 @@ test('a browser that cannot watch a size opens the page and says its height once
 		}
 	});
 	assert.equal(page.$('lo-start').value, 'azerty');
-	assert.deepEqual(page.posted, [height(0)]);
+	assert.deepEqual(heights(page), [0]);
 });
 
 // ====================================

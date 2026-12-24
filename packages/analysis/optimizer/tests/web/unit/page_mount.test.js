@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * What the Optimiser shows and refuses as it opens: the language asked for in
  * its address, the element it is mounted in, its words, its first choices, and
- * where it reads the Ergopti+ hotstrings from. page_mount_run.test.js reads the
+ * where it reads the user's hotstrings from. page_mount_run.test.js reads the
  * defaults a run starts from.
  * ==============================================================================
  */
@@ -16,8 +16,13 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { change, openPage, said } = require('../support/optimizer_page.js');
+const { storedKeys } = require('../support/stored_keys.js');
 
-const COMPARER_SETTINGS = 'ergopti.layout_analysis.v1';
+// The names of what the page and the Studio store, read from a page that writes them.
+let keys;
+test.before(async () => {
+	keys = await storedKeys();
+});
 
 let opened = null;
 /** One new page for the tests that only read it, or change what no other reads. */
@@ -149,12 +154,12 @@ test('the zone board marks the keys that hold the character chosen', () => {
 });
 
 // ====================================
-// ======= 3/ Ergopti+ shortcuts ======
+// ======= 3/ Hotstrings ===============
 // ====================================
 
 test('the shortcuts option wears the classes of the page and starts from the sections of the Comparer', () => {
 	const page = openPage({
-		local: { [COMPARER_SETTINGS]: JSON.stringify({ plusSections: ['rolls.sx', 'gone'] }) }
+		local: { [keys.scoreSettings]: JSON.stringify({ plusSections: ['rolls.sx', 'gone'] }) }
 	});
 	const ticked = () =>
 		page
@@ -174,7 +179,7 @@ test('the shortcuts option wears the classes of the page and starts from the sec
 	// The list is written again with the language: what is ticked stays.
 	page.document.dispatchEvent({ type: 'i18n:applied' });
 	assert.deepEqual(ticked(), ['rolls.hc', 'rolls.sx']);
-	const saved = page.local.json('ergopti.layout_optimizer.v1');
+	const saved = page.local.json(keys.choices);
 	assert.deepEqual([saved.plusTyping, saved.plusSections], [true, ['rolls.hc', 'rolls.sx']]);
 });
 

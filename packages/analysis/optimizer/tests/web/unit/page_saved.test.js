@@ -15,11 +15,13 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { TEXT, change, openPage, said } = require('../support/optimizer_page.js');
+const { storedKeys } = require('../support/stored_keys.js');
 
-const CHOICES = 'ergopti.layout_optimizer.v1';
-const OWN_TEXT = 'ergopti.layout_optimizer.text.v1';
-const COMPARER_SETTINGS = 'ergopti.layout_analysis.v1';
-const EDITOR_LAYOUTS = 'ergopti.studio.editor_layouts.v1';
+// The names of what the page and the Studio store, read from a page that writes them.
+let keys;
+test.before(async () => {
+	keys = await storedKeys();
+});
 
 const SWITCHES_OFF = {
 	moveDigits: false,
@@ -86,7 +88,7 @@ const EVERY_CHOICE = {
 const visit = (choices, options) =>
 	openPage(
 		Object.assign({}, options, {
-			local: Object.assign({ [CHOICES]: JSON.stringify(choices) }, options && options.local)
+			local: Object.assign({ [keys.choices]: JSON.stringify(choices) }, options && options.local)
 		})
 	);
 
@@ -102,8 +104,11 @@ const ticked = (page, name) => {
 
 test('a first visit keeps the choices it opens on', () => {
 	const page = openPage();
-	assert.deepEqual(page.local.json(CHOICES), FIRST_VISIT);
-	assert.deepEqual([...page.local.entries.keys()], [CHOICES]);
+	assert.deepEqual(page.local.json(keys.choices), FIRST_VISIT);
+	assert.deepEqual([...page.local.entries.keys()], [keys.choices]);
+	// Another version of either name would lose what the readers have kept.
+	assert.match(keys.choices, /\.layout_optimizer\.v1$/);
+	assert.match(keys.text, /\.layout_optimizer\.text\.v1$/);
 });
 
 test('the restarts offered follow the threads of the machine, from one to eight', () => {
@@ -119,10 +124,10 @@ test('a text cleared from its box is forgotten', async () => {
 	change(page.$('lo-corpus'), 'custom');
 	change(page.$('lo-text'), `${TEXT}\n`);
 	await page.clock.advance(400);
-	assert.deepEqual(page.local.json(OWN_TEXT), { text: TEXT });
+	assert.deepEqual(page.local.json(keys.text), { text: TEXT });
 	change(page.$('lo-text'), '');
 	await page.clock.advance(400);
-	assert.equal(page.local.entries.has(OWN_TEXT), false);
+	assert.equal(page.local.entries.has(keys.text), false);
 });
 
 test('a browser that refuses its storage gives the same page and forgets it', async () => {
@@ -146,9 +151,9 @@ test('a browser that refuses its storage gives the same page and forgets it', as
 test('the next visit opens on every choice kept, shown as it was left', () => {
 	// The end of line was not written by the page: a visit leaves the entry alone.
 	const kept = JSON.stringify({ text: `${TEXT}\n` });
-	const page = visit(EVERY_CHOICE, { local: { [OWN_TEXT]: kept } });
-	assert.deepEqual(page.local.json(CHOICES), EVERY_CHOICE);
-	assert.equal(page.local.entries.get(OWN_TEXT), kept);
+	const page = visit(EVERY_CHOICE, { local: { [keys.text]: kept } });
+	assert.deepEqual(page.local.json(keys.choices), EVERY_CHOICE);
+	assert.equal(page.local.entries.get(keys.text), kept);
 
 	assert.equal(page.$('lo-corpus').value, 'custom');
 	assert.equal(page.$('lo-custom').hidden, false);
@@ -184,9 +189,9 @@ test('a layout of the editor kept as the start is chosen once the editor lists i
 
 test('the sections ticked here win over those of the Comparer, which serve until then', () => {
 	const local = {
-		[COMPARER_SETTINGS]: JSON.stringify({ plusSections: ['rolls.cx'] })
+		[keys.scoreSettings]: JSON.stringify({ plusSections: ['rolls.cx'] })
 	};
-	const sections = (choices) => visit(choices, { local }).local.json(CHOICES).plusSections;
+	const sections = (choices) => visit(choices, { local }).local.json(keys.choices).plusSections;
 	assert.deepEqual(sections({}), ['rolls.cx']);
 	assert.deepEqual(sections({ plusSections: [] }), []);
 });
@@ -220,7 +225,7 @@ test('each kept value the page cannot use is skipped, and only that one', () => 
 		plusSections: ['gone', 'rolls.hc'],
 		exportFormat: 'nav'
 	});
-	assert.deepEqual(page.local.json(CHOICES), {
+	assert.deepEqual(page.local.json(keys.choices), {
 		...FIRST_VISIT,
 		switches: { ...SWITCHES_OFF, moveSymbols: true },
 		pinnedCodes: ['KeyQ'],
@@ -244,7 +249,7 @@ test('a change cost or a limit that is no text of digits in its range is skipped
 				}
 			}
 		);
-		const saved = page.local.json(CHOICES);
+		const saved = page.local.json(keys.choices);
 		return [saved.changeWeight, saved.changeMax];
 	};
 	// Both ends of the range are costs the slider can hold.
@@ -258,8 +263,8 @@ test('a change cost or a limit that is no text of digits in its range is skipped
 test('choices or a text that cannot be read open the page as a first visit does', () => {
 	const text = JSON.stringify({ text: TEXT });
 	const opened = (choices, own) => {
-		const page = openPage({ local: { [CHOICES]: choices, [OWN_TEXT]: own } });
-		assert.deepEqual(page.local.json(CHOICES), FIRST_VISIT);
+		const page = openPage({ local: { [keys.choices]: choices, [keys.text]: own } });
+		assert.deepEqual(page.local.json(keys.choices), FIRST_VISIT);
 		return page.$('lo-text').value;
 	};
 	assert.equal(opened('{"seed":', text), '');

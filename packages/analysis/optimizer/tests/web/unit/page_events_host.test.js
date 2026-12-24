@@ -15,13 +15,16 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { change, openPage, said } = require('../support/optimizer_page.js');
+const { startRun } = require('../support/answered_run.js');
+const { storedKeys } = require('../support/stored_keys.js');
 
-const CHOICES = 'ergopti.layout_optimizer.v1';
-const COMPARER_SETTINGS = 'ergopti.layout_analysis.v1';
-const EDITOR_LAYOUTS = 'ergopti.studio.editor_layouts.v1';
-const HANDED = 'ergopti.studio.optimizer_handoff.v1';
+// The names of what the page and the Studio store, read from a page that writes them.
+let keys;
+test.before(async () => {
+	keys = await storedKeys();
+});
 
-const kept = (page) => page.local.json(CHOICES);
+const kept = (page) => page.local.json(keys.choices);
 const figure = (page) => page.root.querySelector('.answer-figure').textContent.trim();
 
 /** A layout of the editor: bépo under a name of its own. */
@@ -46,7 +49,7 @@ test('score settings saved in the Comparer are named here and score the start ag
 	const weights = () => page.$('lo-settings-list').children[0].textContent;
 	const label = said('layout_analysis.weights.title');
 	assert.equal(weights(), said('layout_optimizer.settings.default', { label }));
-	page.local.setItem(COMPARER_SETTINGS, JSON.stringify({ weights: { sfb: 50 } }));
+	page.local.setItem(keys.scoreSettings, JSON.stringify({ weights: { sfb: 50 } }));
 	page.window.LAYOUT_ANALYSIS_SCORE_SETTINGS.notify();
 	assert.equal(weights(), said('layout_optimizer.settings.custom', { label }));
 	await page.clock.advance(100);
@@ -71,13 +74,8 @@ test('a new language is written everywhere, on the chart of a run too', async ()
 		page.$('lo-status').textContent,
 		said('layout_optimizer.status.ready', { seconds: 30 })
 	);
-	page.$('lo-run').click();
-	await page.clock.advance(1);
-	const { start, tables, analysis } = page.workers[0].sent[0].request;
-	const from = page.E.analyse(start, tables, analysis).score.total;
-	const progress = { best: from, bestEngine: from, startScore: from, evaluations: 1 };
-	Object.assign(progress, { restart: 0, iteration: 1 });
-	page.workers[0].onmessage({ data: { type: 'progress', progress, layout: null, change: null } });
+	await startRun(page);
+	page.report(100, 1);
 	const chartLabel = () => page.$('lo-chart-svg').querySelector('.lo-chart-label').textContent;
 	assert.equal(chartLabel(), said('layout_optimizer.result.start'));
 
@@ -117,22 +115,22 @@ test('the start list follows the layouts open in the editor', () => {
 });
 
 test('a stored list of the editor that is no list counts as none', () => {
-	const page = openPage({ local: { [EDITOR_LAYOUTS]: '{}' } });
+	const page = openPage({ local: { [keys.editorLayouts]: '{}' } });
 	assert.equal(page.$('lo-start').children.length, 1);
 });
 
 test('the layout the editor hands over is the start, said in words, without the keys fixed before', () => {
 	const page = openPage({
 		local: {
-			[EDITOR_LAYOUTS]: editorList(),
-			[CHOICES]: JSON.stringify({ start: 'colemak', pinnedCodes: ['KeyQ'] })
+			[keys.editorLayouts]: editorList(),
+			[keys.choices]: JSON.stringify({ start: 'colemak', pinnedCodes: ['KeyQ'] })
 		},
-		session: { [HANDED]: 'editor_mine' }
+		session: { [keys.handOff]: 'editor_mine' }
 	});
 	const handed = said('layout_optimizer.start.handed', { name: 'Mine' });
 	assert.equal(page.$('lo-start').value, 'editor_mine');
 	assert.equal(page.$('lo-status').textContent, handed);
-	assert.equal(page.session.entries.has(HANDED), false);
+	assert.equal(page.session.entries.has(keys.handOff), false);
 	translate(page);
 	assert.equal(page.$('lo-status').textContent, `fr ${handed}`);
 	assert.deepEqual(kept(page).pinnedCodes, []);
@@ -141,8 +139,8 @@ test('the layout the editor hands over is the start, said in words, without the 
 
 test('the start in use, handed over again, keeps its fixed keys', () => {
 	const page = openPage({
-		local: { [CHOICES]: JSON.stringify({ start: 'bepo', pinnedCodes: ['KeyQ'] }) },
-		session: { [HANDED]: 'bepo' }
+		local: { [keys.choices]: JSON.stringify({ start: 'bepo', pinnedCodes: ['KeyQ'] }) },
+		session: { [keys.handOff]: 'bepo' }
 	});
 	change(page.$('lo-seed'), '3');
 	assert.deepEqual([kept(page).start, kept(page).pinnedCodes], ['bepo', ['KeyQ']]);
@@ -150,8 +148,8 @@ test('the start in use, handed over again, keeps its fixed keys', () => {
 
 test('a layout handed over that the editor no longer lists leaves the default start', () => {
 	const page = openPage({
-		local: { [CHOICES]: JSON.stringify({ start: 'colemak' }) },
-		session: { [HANDED]: 'editor_closed' }
+		local: { [keys.choices]: JSON.stringify({ start: 'colemak' }) },
+		session: { [keys.handOff]: 'editor_closed' }
 	});
 	assert.equal(page.$('lo-start').value, 'azerty');
 });
