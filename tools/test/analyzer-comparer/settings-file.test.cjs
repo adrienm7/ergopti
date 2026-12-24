@@ -77,13 +77,13 @@ async function hostExport() {
 	const writes = [];
 	HOST.saveFile = async (name, text) => {
 		writes.push([name, text]);
-		return '/home/me/score.json';
+		return '/exports/score.json';
 	};
 	await press('la-config-export');
 	assert.equal(writes.length, 1);
 	assert.match(writes[0][0], FILE_NAME);
 	assert.equal(writes[0][1], exported);
-	assert.equal(status().textContent, 'Settings saved: /home/me/score.json');
+	assert.equal(status().textContent, 'Settings saved: /exports/score.json');
 	assert.equal(status().className, 'la-muted');
 	assert.equal(page.blobs.length, 1, 'the host saves, the browser does not');
 	for (const [thrown, code] of [
