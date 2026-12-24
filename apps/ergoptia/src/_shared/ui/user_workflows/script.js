@@ -256,11 +256,21 @@ function renderList() {
 	document.getElementById('btn-stop').disabled = !_running;
 }
 
+/** Cancels the deletion the first press of Delete asked for. */
+function disarmDelete() {
+	const button = document.getElementById('btn-delete');
+	button.dataset.armed = 'false';
+	button.textContent = _t('workflows.editor.delete');
+}
+
 /**
- * Selects a workflow and draws its editor.
+ * Selects a workflow and draws its editor. A pending deletion names the
+ * workflow it was asked for, so it ends here: WebKit gives a clicked button no
+ * focus, and the blur that cancels it elsewhere may never come.
  * @param {number} index
  */
 function select(index) {
+	disarmDelete();
 	_selected = index;
 	renderList();
 	renderEditor();
@@ -658,16 +668,11 @@ function bindButtons() {
 			deleteButton.textContent = _fill(_t('workflows.editor.confirm_delete'), [workflow.name]);
 			return;
 		}
-		deleteButton.dataset.armed = 'false';
-		deleteButton.textContent = _t('workflows.editor.delete');
 		_doc.workflows.splice(_selected, 1);
 		select(Math.min(_selected, _doc.workflows.length - 1));
 		showStatus(_fill(_t('workflows.editor.deleted'), [workflow.name]), false);
 	});
-	deleteButton.addEventListener('blur', function () {
-		deleteButton.dataset.armed = 'false';
-		deleteButton.textContent = _t('workflows.editor.delete');
-	});
+	deleteButton.addEventListener('blur', disarmDelete);
 	document.getElementById('input-name').addEventListener('input', function (event) {
 		current().name = event.target.value;
 		renderList();
