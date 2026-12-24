@@ -142,13 +142,12 @@ local function register_overlaps(helpers)
 		{ "finds an overlap of forty characters", "/" .. FORTY, 0, FORTY .. "/", 40, FORTY .. "/" },
 		{ "finds none past forty characters", "/%" .. FORTY, 0, "%" .. FORTY .. "/", 0, "%" .. FORTY .. "/" },
 	}
-	for accented, plain in pairs({
-		["à"] = "a", ["â"] = "a", ["ä"] = "a", ["é"] = "e", ["è"] = "e", ["ê"] = "e", ["ë"] = "e",
-		["î"] = "i", ["ï"] = "i", ["ô"] = "o", ["ö"] = "o", ["ù"] = "u", ["û"] = "u", ["ü"] = "u",
-		["ç"] = "c", ["œ"] = "oe", ["æ"] = "ae",
-	}) do
-		cases[#cases + 1] = { "takes a typed " .. accented .. " for " .. plain,
-			"z" .. accented, 0, plain .. "z", 1, plain .. "z" }
+	local accents = { a = "à â ä", e = "é è ê ë", i = "î ï", o = "ô ö", u = "ù û ü", c = "ç", oe = "œ", ae = "æ" }
+	for plain, accented_letters in pairs(accents) do
+		for accented in accented_letters:gmatch("%S+") do
+			cases[#cases + 1] = { "takes a typed " .. accented .. " for " .. plain,
+				"z" .. accented, 0, plain .. "z", 1, plain .. "z" }
+		end
 	end
 	register_predictions(helpers, "predictions that replay the typed end (shared contract)", cases)
 end
