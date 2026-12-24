@@ -1,0 +1,100 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "linux",
+			"mutate": ["{ergoptia.shared}/core/text/engine/[a-m]*.lua"],
+			"tests": [
+				"{ergoptia.linux}/tests/unit/core/text/**/*.lua",
+				"{ergoptia.linux}/tests/unit/settings/test_json_unicode_round_trip.lua"
+			]
+		},
+		{
+			"lane": "macos",
+			"mutate": ["{ergoptia.shared}/core/text/engine/[a-m]*.lua"],
+			"tests": [
+				"{ergoptia.macos}/tests/unit/core/text/**/*.lua",
+				"{ergoptia.macos}/tests/unit/core/fs/adapters/storage/test_json_codec_decode_contract.lua"
+			]
+		}
+	],
+	"equivalents": [
+		{
+			"file": "{ergoptia.shared}/core/text/engine/fold_collation.lua",
+			"source": "if ka[1] ~= kb[1] then return ka[1] < kb[1] end",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The line compares two keys it has just found different, so < and <= agree."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/fold_collation.lua",
+			"source": "if ka[2] ~= kb[2] then return ka[2] < kb[2] end",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The line compares two keys it has just found different, so < and <= agree."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/json.lua",
+			"source": "if type(raw) ~= \"string\" then return nil end",
+			"original": "type(raw) ~= \"string\"",
+			"replacement": "false",
+			"reason": "Any other value has no find method: the parser raises on it inside its pcall and the answer is nil all the same."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/json.lua",
+			"source": "if stop > pos then",
+			"original": "stop > pos",
+			"replacement": "true",
+			"reason": "The guard spares an empty piece: stop is never below pos, and an empty run passes every check and adds nothing to the joined text."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/json.lua",
+			"source": "if stop > pos then",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "The guard spares an empty piece: stop is never below pos, and an empty run passes every check and adds nothing to the joined text."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/json.lua",
+			"source": "or (run:find(\"[\\128-\\255]\") and not strict_utf8.len(run))) then return nil end",
+			"original": "\"[\\128-\\255]\"",
+			"replacement": "\"\"",
+			"reason": "The search only spares ASCII runs the slower UTF-8 check, which accepts every one of them."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/json.lua",
+			"source": "if not code then return nil end",
+			"original": "not code",
+			"replacement": "false",
+			"reason": "Without it the next line compares nil with a number, which raises inside the parser's pcall and gives the same nil."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/json.lua",
+			"source": "if recording then skip_ws() end",
+			"original": "recording",
+			"replacement": "true",
+			"reason": "The value parser skips the same whitespace first, so skipping it here twice moves nothing; only a recorded span reads the position in between."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/json.lua",
+			"source": "if s == pos then",
+			"original": "s == pos",
+			"replacement": "true",
+			"reason": "The pattern is anchored at pos, so s is pos or nil; with nil the next line raises inside the parser's pcall and gives the same nil."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/json.lua",
+			"source": "if val == math.floor(val) and math.abs(val) < 1e15 then return string.format(\"%.0f\", val) end",
+			"original": "val == math.floor(val) and math.abs(val) < 1e15",
+			"replacement": "false",
+			"reason": "A fast path for integers: below 1e15 the shortest round-trip text (%.15g) holds the same digits and the same sign."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/json.lua",
+			"source": "if k > max_idx then max_idx = k end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "A key equal to the highest one seen would be assigned to itself."
+		}
+	]
+}
