@@ -128,19 +128,26 @@ local function new_state(options)
 	local state = {
 		trace = {}, on = {}, answer = {}, count = M.FLOOR, offset = 0, native = M.TEXT, probes = 0,
 		tools = {}, probed = {}, answers = {}, commands = {}, files = {}, opened = {}, closed = 0,
-		env = { HOME = "/nonexistent-home" }, logged = { warn = 0, error = 0 },
+		env = { HOME = "/nonexistent-home" }, logged = { warn = 0, error = 0 }, levels = {},
 	}
 	for key, value in pairs(options) do state[key] = value end
 	return state
 end
 
---- A logger double counting what the user would be told.
+--- A logger double recording the level of each of the adapter's own lines,
+--- never its wording: the parser it calls has a log of its own.
 local function logger_double(state)
 	local logger = helpers.make_logger_stub()
-	for level in pairs(state.logged) do
-		logger[level] = function() state.logged[level] = state.logged[level] + 1 end
+	for _, level in ipairs({ "debug", "start", "success", "warn", "error" }) do
+		logger[level] = function(source)
+			if source ~= MODULE then return end
+			state.levels[#state.levels + 1] = level
+			state.logged[level] = (state.logged[level] or 0) + 1
+		end
 	end
-	logger.success = function()
+	local success = logger.success
+	logger.success = function(source)
+		success(source)
 		local hook = state.on.logged_success
 		state.on.logged_success = nil
 		if hook then hook() end
