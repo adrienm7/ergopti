@@ -33,7 +33,8 @@
 (function (global) {
 	'use strict';
 
-	var FENCE = /^ {0,3}(`{3,}|~{3,})/;
+	// The info string of a backtick fence holds no backtick: ```a``` is inline code.
+	var FENCE = /^ {0,3}(`{3,}(?!.*`)|~{3,})/;
 	var HEADING = /^ {0,3}(#{1,6})(?:[ \t]+(.*?))?(?:[ \t]+#+)?[ \t]*$/;
 	var THEMATIC_BREAK = /^ {0,3}([-*_])(?:[ \t]*\1){2,}[ \t]*$/;
 	var BLOCKQUOTE = /^ {0,3}> ?(.*)$/;
@@ -357,6 +358,18 @@
 	}
 
 	/**
+	 * True when a line closes a fenced block: the fence character alone, at least
+	 * as many times as in the opening run. A line with an info string is content.
+	 * @param {string} line
+	 * @param {string} marker - Opening fence run.
+	 * @return {boolean}
+	 */
+	function _closesFence(line, marker) {
+		var run = line.trim();
+		return run.indexOf(marker) === 0 && run === marker.charAt(0).repeat(run.length);
+	}
+
+	/**
 	 * Returns the index of the fenced block's last line (its closing fence, or
 	 * the last line when the fence never closes), mirroring _renderBlocks.
 	 * @param {string[]} lines
@@ -366,7 +379,7 @@
 	 */
 	function _fenceEnd(lines, start, marker) {
 		var i = start + 1;
-		while (i < lines.length && lines[i].trim().indexOf(marker) !== 0) i++;
+		while (i < lines.length && !_closesFence(lines[i], marker)) i++;
 		return Math.min(i, lines.length - 1);
 	}
 
@@ -457,7 +470,7 @@
 				var marker = fence[1];
 				var codeLines = [];
 				i++;
-				while (i < lines.length && lines[i].trim().indexOf(marker) !== 0) {
+				while (i < lines.length && !_closesFence(lines[i], marker)) {
 					codeLines.push(lines[i]);
 					i++;
 				}
