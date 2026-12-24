@@ -31,7 +31,7 @@ for (const table of [
 	{ abcd: 2, efgh: 1 },
 	{ a: 5, bc: 3 },
 	{ word: 7, a: 7, bc: 9 },
-	{ ab: 1, cd: 0.5 },
+	{ ab: 1, cd: 0.1 },
 	{ ab: 0.1, cd: 0.7 },
 	{ ab: 2 ** 53, cd: 1 },
 	{ ' ': 4, '"': 2, '\\': 1 }

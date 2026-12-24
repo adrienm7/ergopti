@@ -55,6 +55,12 @@ try {
 	assert.ok(entries().includes('998.json'), 'only the excess goes');
 	assert.ok(fs.existsSync(path.join(folder, 'note.txt')), 'a file that is no entry stays');
 
+	// Below the bound nothing is dropped, however full the folder is.
+	fill();
+	for (const name of ['999', '998', '997']) fs.rmSync(path.join(folder, `${name}.json`));
+	ask('a');
+	assert.equal(entries().length, MAX_ENTRIES - 3);
+
 	// Another process removes an entry between the listing and its reading.
 	fill();
 	ask('a');

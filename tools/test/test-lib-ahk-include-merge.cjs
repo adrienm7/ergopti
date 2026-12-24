@@ -86,7 +86,9 @@ try {
 	);
 
 	assert.deepEqual(lines({ 'main.ahk': 'a\n#Include *i   absent.ahk ; why\nb' }), ['a', 'b']);
-	assert.deepEqual(lines({ 'main.ahk': '#Include *i there.ahk', 'there.ahk': 'there' }), ['there']);
+	assert.deepEqual(lines({ 'main.ahk': '#Include *i   there.ahk', 'there.ahk': 'there' }), [
+		'there'
+	]);
 	assert.throws(() => lines({ 'main.ahk': '#Include absent.ahk' }), /missing: .*absent\.ahk/);
 	for (const [written, read] of [
 		['a<b.ahk', 'a<b.ahk'],
