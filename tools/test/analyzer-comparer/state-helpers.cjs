@@ -60,7 +60,17 @@ async function typeText(p, content) {
 	await p.settle();
 }
 
+/** The layouts of the one family drawn once per board: its ISO and its ANSI one. */
+function twins() {
+	const all = read('LAYOUT_ANALYSIS').libraryLayouts();
+	const ansi = all.find((l) => l.geometry === 'ansi');
+	const iso = all.find((l) => l.geometry === 'iso' && l.family === ansi.family);
+	assert.ok(iso, 'the family has a layout for each board');
+	return [iso, ansi];
+}
+
 module.exports = {
+	twins,
 	IDLE,
 	say,
 	value,

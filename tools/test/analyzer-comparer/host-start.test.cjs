@@ -13,6 +13,7 @@
 
 const assert = require('node:assert/strict');
 const {
+	own,
 	open,
 	words,
 	strings,
@@ -146,7 +147,7 @@ async function hostStore() {
 	await until(page, () => names(page).includes('Kept'), 'the stored layout is listed');
 	assert.ok(item(page, 'Kept').classList.contains('la-own'), 'it is the user’s to manage');
 	assert.ok(item(page, 'Kept').querySelector('input').checked);
-	assert.ok(!item(page, 'Ergopti').classList.contains('la-own'));
+	assert.ok(!item(page, own.name).classList.contains('la-own'));
 
 	const failed = await open({
 		host: { store: { list: () => Promise.reject(new Error('disk')) } }

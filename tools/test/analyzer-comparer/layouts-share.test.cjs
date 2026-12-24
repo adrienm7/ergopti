@@ -18,8 +18,8 @@ const assert = require('node:assert/strict');
 const { mount, read } = require('../lib/comparer-mount.cjs');
 const { say, trim, layout, keepImported, item, run } = require('./layouts-helpers.cjs');
 
-const OWN_ADDRESS = 'https://ergopti.test/studio/comparer/index.html';
-const SITE = 'https://ergopti.fr/lab/comparer';
+/** The address the mounted page is served from. */
+const ownAddress = (page) => `${page.location.origin}${page.location.pathname}`;
 const status = (page) => page.text('la-share-status');
 
 /** Waits until the page says how the copy went. */
@@ -44,7 +44,7 @@ async function ownInFragment(page) {
 	const [url, fragment] = (await copied(page)).split('#');
 	assert.equal(
 		url,
-		`${OWN_ADDRESS}?corpus=fr_swann&keyboard=iso&format=${format}` +
+		`${ownAddress(page)}?corpus=fr_swann&keyboard=iso&format=${format}` +
 			'&layouts=bepo,qwerty&details=bepo&versus=qwerty&tab=details&lang=fr'
 	);
 	const carried = await read('window.LAYOUT_FORMATS').fromLink(
@@ -102,7 +102,7 @@ async function clipboardOutcomes(page) {
 	await page.press('la-share');
 	await announced(page);
 	assert.equal(status(page), say('share.failed', { url: offered }));
-	assert.ok(offered.startsWith('https://ergopti.test/'));
+	assert.ok(offered.startsWith(`${ownAddress(page)}?`), offered);
 	navigator.clipboard.writeText = writeText;
 }
 
@@ -110,11 +110,8 @@ const shownBase = async (page) => (await copied(page)).split('?')[0];
 
 /** The site frames the page: the link is the framing page's, when readable. */
 async function framedAddress(page) {
-	const framing = {
-		origin: 'https://ergopti.test',
-		protocol: 'https:',
-		pathname: '/lab/framing'
-	};
+	const origin = page.location.origin;
+	const framing = { origin, protocol: 'https:', pathname: '/lab/framing' };
 	const framedBy = async (top) => {
 		globalThis.top = top;
 		try {
@@ -123,29 +120,31 @@ async function framedAddress(page) {
 			globalThis.top = globalThis;
 		}
 	};
-	assert.equal(await framedBy({ location: framing }), 'https://ergopti.test/lab/framing');
+	assert.equal(await framedBy({ location: framing }), `${origin}/lab/framing`);
 	const other = { ...framing, origin: 'https://other.test' };
-	assert.equal(await framedBy({ location: other }), OWN_ADDRESS);
+	assert.equal(await framedBy({ location: other }), ownAddress(page));
 	const closed = {
 		get location() {
 			throw new Error('cross-origin');
 		}
 	};
-	assert.equal(await framedBy(closed), OWN_ADDRESS);
+	assert.equal(await framedBy(closed), ownAddress(page));
 }
 
 /** A page with no web address of its own (the app's window) shares the site's. */
 async function noWebAddress(page) {
 	const protocol = page.location.protocol;
-	for (const [scheme, base] of [
-		['http:', OWN_ADDRESS],
-		['file:', SITE],
-		['app+https:', SITE],
-		['https:x', SITE]
-	]) {
+	const shared = async (scheme) => {
 		page.location.protocol = scheme;
-		assert.equal(await shownBase(page), base, scheme);
-	}
+		return shownBase(page);
+	};
+	assert.equal(await shared('http:'), ownAddress(page));
+	const site = await shared('file:');
+	const address = new URL(site);
+	assert.equal(address.protocol, 'https:');
+	assert.equal(address.pathname, '/lab/comparer');
+	assert.notEqual(address.host, page.location.host);
+	for (const scheme of ['app+https:', 'https:x']) assert.equal(await shared(scheme), site, scheme);
 	page.location.protocol = protocol;
 }
 
