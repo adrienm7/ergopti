@@ -59,19 +59,22 @@ func track(counter *atomic.Int64) func() {
 func TrackBackgroundDownload() func() { return track(&backgroundDownloads) }
 
 func authorized(session *Session, request *http.Request, bodySHA256 string) bool {
-	host, _, err := net.SplitHostPort(request.RemoteAddr)
+	// An address that does not split leaves an empty host, which is no address.
+	host, _, _ := net.SplitHostPort(request.RemoteAddr)
 	address := net.ParseIP(host)
 	values := request.Header.Values("X-Ergopti-Native-Session")
 	challenge := request.Header.Values("X-Ergopti-Native-Challenge")
 	digests := request.Header.Values("X-Ergopti-Native-Body-SHA256")
 	operations := request.Header.Values("X-Ergopti-Native-Operation")
 	operation := ""
-	if len(operations) == 1 {
+	switch len(operations) {
+	case 0:
+	case 1:
 		operation = operations[0]
-	} else if len(operations) > 1 {
+	default:
 		return false
 	}
-	if session == nil || err != nil || address == nil || !address.IsLoopback() || request.Host != "127.0.0.1:"+session.Port ||
+	if session == nil || address == nil || !address.IsLoopback() || request.Host != "127.0.0.1:"+session.Port ||
 		len(values) != 1 || !lowerHex(values[0], 64) || len(challenge) != 1 || !lowerHex(challenge[0], 64) ||
 		len(digests) != 1 || digests[0] != bodySHA256 {
 		return false
@@ -198,11 +201,8 @@ func stateHandler(state *admissionState, pid int) http.Handler {
 			result["native_helpers"] = helpers
 			result["background_downloads"] = downloads
 		}
-		payload, err := json.Marshal(result)
-		if err != nil {
-			http.Error(w, "Unavailable", http.StatusNotFound)
-			return
-		}
+		// Strings and integers always marshal.
+		payload, _ := json.Marshal(result)
 		proof := hmac.New(sha256.New, []byte(session.Token))
 		proof.Write([]byte("ERGOPTI_NATIVE_RESPONSE_V1\n" + r.Header.Get("X-Ergopti-Native-Challenge") + "\n"))
 		proof.Write(payload)

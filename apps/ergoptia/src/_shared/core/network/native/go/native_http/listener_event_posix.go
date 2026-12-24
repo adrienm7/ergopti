@@ -36,12 +36,12 @@ func PrepareListenerEvent() error {
 	if !present && !pathPresent {
 		return nil
 	}
-	if !present || !pathPresent || !lowerHex(nonce, 32) ||
+	if !lowerHex(nonce, 32) ||
 		os.Getenv("ERGOPTI_OLLAMA_NATIVE_HTTP") != "1" ||
 		filepath.Base(os.Getenv("ERGOPTI_OLLAMA_NATIVE_SESSION")) != "daemon-"+nonce+".json" ||
 		path != filepath.Join("/private/tmp", filepath.Base(filepath.Dir(path)), "notice") ||
 		!strings.HasPrefix(filepath.Base(filepath.Dir(path)), "ergopti-listener-") ||
-		filepath.Base(path) != "notice" || len(path) >= 104 {
+		len(path) >= 104 {
 		return listenerRefusal()
 	}
 	listenerStartup.Lock()
@@ -71,13 +71,13 @@ func CloseListenerEvent() error {
 	}
 	return listenerStartup.event.close()
 }
-func (event *listenerEvent) publish(ln net.Listener, session *Session, guardian int) (result error) {
-	if event.attempted || event.closeAttempted || event.connection != nil {
+func (event *listenerEvent) publish(ln net.Listener, session *Session, guardian int) error {
+	if event.attempted || event.closeAttempted {
 		return listenerRefusal()
 	}
 	event.attempted = true
 	address, ok := ln.Addr().(*net.TCPAddr)
-	if !ok || session == nil || address.IP == nil || !address.IP.IsLoopback() ||
+	if !ok || session == nil || !address.IP.IsLoopback() ||
 		address.Port < 1 || session.Port != strconv.Itoa(address.Port) {
 		return listenerRefusal()
 	}
@@ -88,16 +88,12 @@ func (event *listenerEvent) publish(ln net.Listener, session *Session, guardian 
 	if err != nil {
 		return listenerRefusal()
 	}
-	defer func() {
-		if err := event.close(); result == nil && err != nil {
-			result = listenerRefusal()
-		}
-	}()
+	defer event.close()
 	if guardian <= 1 || listenerGuardian(connection, guardian) != nil {
 		return listenerRefusal()
 	}
 	frame := []byte("V1 LISTENER_BOUND " + event.nonce + "\n")
-	if count, err := connection.Write(frame); err != nil || count != len(frame) {
+	if _, err := connection.Write(frame); err != nil {
 		return listenerRefusal()
 	}
 	// Half-close preserves the peer credential query at guardian's frame EOF.

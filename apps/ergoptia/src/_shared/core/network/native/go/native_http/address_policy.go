@@ -64,7 +64,8 @@ var lookupAddresses = func(ctx context.Context, host string) ([]net.IP, error) {
 
 // publicAddress mirrors upstream isPublicIP, including 4-in-6 mapped forms.
 func publicAddress(address net.IP) bool {
-	if !address.IsGlobalUnicast() || address.IsLoopback() || address.IsPrivate() || address.IsLinkLocalUnicast() || address.IsLinkLocalMulticast() || address.IsUnspecified() {
+	// A global unicast address is no loopback, link-local, multicast or unspecified one.
+	if !address.IsGlobalUnicast() || address.IsPrivate() {
 		return false
 	}
 	if v4 := address.To4(); v4 != nil {

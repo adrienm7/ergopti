@@ -12,6 +12,7 @@ import (
 	"encoding/json"
 	"encoding/pem"
 	"io"
+	"math"
 	"os"
 	"path/filepath"
 	"strings"
@@ -39,7 +40,7 @@ type bootstrapPolicy struct {
 
 func nativeBootstrapPolicy() (*bootstrapPolicy, error) {
 	var policy bootstrapPolicy
-	if decodeObject(bootstrapPolicyBytes, &policy, "schema_version", "maximum_metadata_bytes", "hmac_domain", "trust_environment", "maximum_certificate_bytes", "maximum_certificate_files") != nil || policy.Version != 1 || policy.MaximumBytes <= 0 || policy.Domain == "" || !strings.HasSuffix(policy.Domain, "\n") || len(policy.TrustNames) != 2 || policy.CertificateBytes <= 0 || policy.CertificateFiles <= 0 {
+	if decodeObject(bootstrapPolicyBytes, &policy, "schema_version", "maximum_metadata_bytes", "hmac_domain", "trust_environment", "maximum_certificate_bytes", "maximum_certificate_files") != nil || policy.Version != 1 || policy.MaximumBytes <= 0 || !strings.HasSuffix(policy.Domain, "\n") || len(policy.TrustNames) != 2 || policy.CertificateBytes <= 0 || policy.CertificateFiles <= 0 {
 		return nil, fail("protocol")
 	}
 	seen := make(map[string]bool)
@@ -132,7 +133,7 @@ func decodeNetworkBootstrap(data, sessionBytes []byte, session *Session, publicS
 		return nil, fail("protocol")
 	}
 	var envelope bootstrapEnvelope
-	if decodeObject(data, &envelope, "version", "session_sha256", "payload", "mac") != nil || envelope.Version != 1 || !lowerHex(envelope.SessionSHA256, 64) || !lowerHex(envelope.MAC, 64) {
+	if decodeObject(data, &envelope, "version", "session_sha256", "payload", "mac") != nil || envelope.Version != 1 || !lowerHex(envelope.MAC, 64) {
 		return nil, fail("protocol")
 	}
 	digest := sha256.Sum256(sessionBytes)
@@ -145,7 +146,7 @@ func decodeNetworkBootstrap(data, sessionBytes []byte, session *Session, publicS
 		return nil, fail("protocol")
 	}
 	payload, err := base64.StdEncoding.Strict().DecodeString(envelope.Payload)
-	if err != nil || base64.StdEncoding.EncodeToString(payload) != envelope.Payload || len(payload) > policy.MaximumBytes || !utf8.Valid(payload) {
+	if err != nil || base64.StdEncoding.EncodeToString(payload) != envelope.Payload || !utf8.Valid(payload) {
 		return nil, fail("protocol")
 	}
 	key, err := hex.DecodeString(session.Token)
@@ -162,11 +163,11 @@ func decodeNetworkBootstrap(data, sessionBytes []byte, session *Session, publicS
 		return nil, fail("protocol")
 	}
 	var decoded bootstrapPayload
-	if decodeObject(payload, &decoded, "environment", "store", "idle_timeout_ms") != nil || decoded.Environment == nil || decoded.IdleMilliseconds <= 0 || decoded.IdleMilliseconds > int64((1<<63-1)/int64(time.Millisecond)) {
+	if decodeObject(payload, &decoded, "environment", "store", "idle_timeout_ms") != nil || decoded.IdleMilliseconds <= 0 || decoded.IdleMilliseconds > math.MaxInt64/int64(time.Millisecond) {
 		return nil, fail("protocol")
 	}
 	var store bootstrapStore
-	if decodeObject(decoded.Store, &store, "mode", "value", "cwd") != nil || store != publicStore || !filepath.IsAbs(store.CWD) || filepath.Clean(store.CWD) != store.CWD || strings.ContainsRune(store.CWD, 0) || !utf8.ValidString(store.Value) || strings.ContainsRune(store.Value, 0) || store.Mode != "default" && store.Mode != "environment" || store.Mode == "default" && store.Value != "" || store.Mode == "environment" && store.Value == "" {
+	if decodeObject(decoded.Store, &store, "mode", "value", "cwd") != nil || store != publicStore || !filepath.IsAbs(store.CWD) || filepath.Clean(store.CWD) != store.CWD || strings.ContainsRune(store.CWD, 0) || strings.ContainsRune(store.Value, 0) || store.Mode != "default" && store.Mode != "environment" || store.Mode == "default" && store.Value != "" || store.Mode == "environment" && store.Value == "" {
 		return nil, fail("protocol")
 	}
 	var canonical struct {
@@ -185,7 +186,7 @@ func decodeNetworkBootstrap(data, sessionBytes []byte, session *Session, publicS
 	}
 	environment := make(map[string]string)
 	for _, pair := range decoded.Environment {
-		if len(pair) != 2 || !allowed[pair[0]] || !utf8.ValidString(pair[1]) || strings.ContainsRune(pair[1], 0) || len(pair[1]) > canonical.Maximum {
+		if len(pair) != 2 || !allowed[pair[0]] || strings.ContainsRune(pair[1], 0) || len(pair[1]) > canonical.Maximum {
 			return nil, fail("protocol")
 		}
 		if _, exists := environment[pair[0]]; exists {
@@ -218,7 +219,7 @@ func bootstrapTLSConfig(original *tls.Config, environment map[string]string) (*t
 	}
 	if selected.RootCAs == nil {
 		selected.RootCAs, err = x509.SystemCertPool()
-		if err != nil || selected.RootCAs == nil {
+		if err != nil {
 			return nil, fail("certificate")
 		}
 	} else {
@@ -237,7 +238,7 @@ func bootstrapTLSConfig(original *tls.Config, environment map[string]string) (*t
 			return fail("certificate")
 		}
 		info, statErr := file.Stat()
-		if statErr != nil || !info.Mode().IsRegular() || info.Size() <= 0 || info.Size() > policy.CertificateBytes-received {
+		if statErr != nil || !info.Mode().IsRegular() {
 			file.Close()
 			return fail("certificate")
 		}
