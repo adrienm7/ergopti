@@ -44,7 +44,8 @@ function run(failure, options = {}) {
 							'./lib/host-capabilities.cjs',
 							'./lib/job-slots.cjs',
 							'./lib/unit-durations.cjs',
-							'./lib/bound-measurements.cjs'
+							'./lib/bound-measurements.cjs',
+							'./lib/read-guard.cjs'
 						].includes(name)
 					)
 						return require(name);
