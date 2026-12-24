@@ -17,13 +17,13 @@ une catégorie de [hotstrings](term:hotstring).
 
 ## Comment exporter ses extraits ?
 
-- Dans l’application web ou de bureau de TextExpander 6 et des versions suivantes,
-  la page d’import et d’export sert à télécharger chaque groupe. Le fichier se
-  termine par `.textexpander`. Un groupe partagé demande le droit de le modifier.
+- Dans l’application web ou de bureau de TextExpander 6 et des versions suivantes, la
+  page d’import et d’export sert à télécharger chaque groupe. Le fichier se termine par
+  `.textexpander`. Pour un groupe partagé, il faut avoir le droit de le modifier.
 - Un groupe s’exporte aussi en CSV. Un CSV ne dit pas d’où il vient : le format
   TextExpander se choisit alors dans la fenêtre d’import.
-- Les versions plus anciennes gardent tout dans
-  `~/Library/Application Support/TextExpander/Settings.textexpander`.
+- Les versions plus anciennes gardent tout dans `~/Library/Application
+Support/TextExpander/Settings.textexpander`.
 
 Les étapes dans Ergoptia sont les mêmes pour tous les outils : elles sont décrites
 dans [l’article sur l’import des extraits](article:how-to-import-snippets).
@@ -34,7 +34,7 @@ dans [l’article sur l’import des extraits](article:how-to-import-snippets).
 - Le presse-papiers, la position du curseur et les touches spéciales.
 - Les dates et les heures, avec leur format et leur décalage, par exemple sept jours
   plus tard.
-- Un extrait sensible à la casse le reste.
+- La sensibilité à la casse d’un extrait.
 
 ## Qu’est-ce qui n’est pas repris ?
 
@@ -45,7 +45,7 @@ majuscules est signalé, car Ergoptia applique ses propres règles.
 ## Quand mieux vaut-il garder TextExpander ?
 
 TextExpander reste le bon choix pour partager des textes en équipe, pour remplir des
-formulaires ou pour retrouver ses extraits sur un téléphone : Ergoptia ne fait aucun
-des trois. Ergoptia convient à une personne seule, qui écrit sur Windows, macOS ou
-Linux {{data:platforms.ergoptia.linux.badge}} et cherche une application gratuite. Les
-fichiers exportés sont à conserver : ils servent de sauvegarde en cas de retour.
+formulaires ou pour retrouver ses extraits sur un téléphone.
+Ergoptia ne propose rien de tout cela. Ergoptia s’adresse plutôt à un usage individuel, sur Windows, macOS ou
+Linux {{data:platforms.ergoptia.linux.badge}}, et elle est gratuite. Mieux vaut
+conserver les fichiers exportés : ils servent de sauvegarde en cas de changement d’avis.

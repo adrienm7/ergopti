@@ -13,8 +13,8 @@ keywords:
 ---
 
 Kanata et Ergoptia changent tous deux ce que fait une touche, sur Windows, macOS et
-Linux {{data:platforms.ergoptia.linux.badge}}. Ils ne vont pas aussi loin l’un que l’autre :
-mieux vaut donc lire ce qui serait perdu avant de changer.
+Linux {{data:platforms.ergoptia.linux.badge}}. Ils ne vont pas aussi loin l’un que
+l’autre : mieux vaut donc savoir ce que l’on perdrait avant de changer.
 
 ## Quelle partie d’un fichier Ergoptia peut-elle reprendre ?
 
@@ -42,7 +42,7 @@ Rien n’est modifié automatiquement. Le rapport est décrit dans
 
 ## Qui devrait garder Kanata ?
 
-Toute personne dont les mains comptent sur l’un de ces points. Kanata a des règles pour
+Toute personne qui a pris l’habitude d’une de ces fonctions. Kanata a des règles pour
 distinguer les deux mains, ce qui rend les modificateurs sur les lettres utilisables, et
 Ergoptia n’a rien de tel.
 

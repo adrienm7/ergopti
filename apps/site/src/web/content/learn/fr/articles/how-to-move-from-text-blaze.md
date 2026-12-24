@@ -12,8 +12,9 @@ keywords:
   - importer text blaze
 ---
 
-Text Blaze garde les extraits en ligne. Les exporter donne un fichier à soi, dont
-Ergoptia fait des [hotstrings](term:hotstring) conservés sur l’ordinateur.
+Text Blaze garde les extraits en ligne. Une fois exportés, ils tiennent dans un fichier
+à soi, qu’Ergoptia transforme en [hotstrings](term:hotstring) conservés sur
+l’ordinateur.
 
 ## Comment exporter ses dossiers ?
 
@@ -33,7 +34,7 @@ dans [l’article sur l’import des extraits](article:how-to-import-snippets).
 ## Qu’est-ce qui n’est pas repris ?
 
 Les formulaires, les formules, les conditions et un extrait placé dans un autre.
-L’aperçu cite chacun d’eux.
+L’aperçu les signale un par un.
 
 ## Que faire si le fichier n’est pas lu ?
 
@@ -44,6 +45,6 @@ textes. Ce rapport peut être envoyé pour demander la prise en charge du format
 ## Quand mieux vaut-il garder Text Blaze ?
 
 Text Blaze reste le bon choix quand les textes reposent sur des formulaires ou des
-règles, ou pour écrire uniquement dans le navigateur. Passer à Ergoptia a un intérêt
-pour retrouver ses textes dans toutes les applications de l’ordinateur, sur Windows,
-macOS et Linux {{data:platforms.ergoptia.linux.badge}}.
+règles, ou quand on n’écrit que dans le navigateur. Passer à Ergoptia devient
+intéressant pour retrouver ses textes dans toutes les applications de l’ordinateur, sur
+Windows, macOS et Linux {{data:platforms.ergoptia.linux.badge}}.

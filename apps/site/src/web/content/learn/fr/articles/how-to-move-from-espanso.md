@@ -43,16 +43,16 @@ sauf si un mot entier est demandé. Les hotstrings importés font de même.
 
 ## Qu’est-ce qui n’est pas repris ?
 
-Les expressions régulières, les formulaires, les choix, les commandes shell, les
-scripts, les images et les abréviations contenues dans d’autres. Les règles par
+Les expressions régulières, les formulaires, les listes de choix, les commandes shell,
+les scripts, les images et les abréviations contenues dans d’autres. Les règles par
 application ne sont pas gardées, et Ergoptia applique ses propres règles pour les
-majuscules. L’aperçu cite chaque cas.
+majuscules. L’aperçu signale chaque cas.
 
 ## Quand mieux vaut-il garder Espanso ?
 
-Espanso reste le bon choix quand le travail repose sur des formulaires ou des
-scripts dans un texte, ou sur les paquets partagés d’Espanso Hub. Il est gratuit,
-libre et fonctionne sur les trois mêmes systèmes. Ergoptia apporte autre chose : une
-fenêtre de réglages, des corrections et des [tap-holds](term:tap-hold) dans la même
-application. Pour essayer les deux, il faut d’abord couper l’un d’eux, sinon chaque
+Espanso reste le bon choix quand le travail repose sur des formulaires ou des scripts
+dans un texte, ou sur les paquets partagés d’Espanso Hub. Il est gratuit, libre et
+fonctionne sur les trois mêmes systèmes. Ergoptia apporte autre chose : une fenêtre de
+réglages, des corrections et des [tap-holds](term:tap-hold) dans la même application.
+Pour les comparer, mieux vaut n’en laisser tourner qu’un à la fois : sinon, chaque
 déclencheur risque d’agir deux fois.

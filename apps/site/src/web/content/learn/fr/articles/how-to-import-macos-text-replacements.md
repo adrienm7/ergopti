@@ -18,7 +18,7 @@ remplacements sous forme de [hotstrings](term:hotstring), sans avoir à les reta
 ## Comment les sortir de macOS ?
 
 1. Ouvrir les Réglages Système, puis Clavier et Remplacements de texte.
-2. Sélectionner les remplacements, ou tous à la fois avec Commande et A.
+2. Sélectionner les remplacements, ou tous à la fois avec Commande + A.
 3. Glisser la sélection sur le bureau. macOS écrit un fichier nommé
    `Text Substitutions.plist`.
 
@@ -29,7 +29,7 @@ tous les outils : elle est décrite dans
 ## Qu’est-ce qui est repris ?
 
 Tout, car ces remplacements sont du texte simple. Ils agissent après une espace ou une
-ponctuation, comme sur macOS. Un remplacement sans raccourci est seulement cité,
+ponctuation, comme sur macOS. Un remplacement sans raccourci est seulement signalé,
 puisque rien ne pourrait le déclencher.
 
 ## Que gagne-t-on ?
@@ -42,8 +42,8 @@ de macOS ne font pas.
 ## Faut-il supprimer ceux de macOS ?
 
 Mieux vaut les couper ou les supprimer une fois l’import vérifié, sinon les deux
-risquent de répondre. Ils sont à garder s’ils servent aussi sur un iPhone ou un iPad :
-Ergoptia n’a pas de version pour téléphone.
+risquent de se déclencher. Mieux vaut les garder s’ils servent aussi sur un iPhone ou un
+iPad : Ergoptia n’a pas de version pour téléphone.
 
 ## Quand ceux de macOS suffisent-ils ?
 

@@ -27,8 +27,8 @@ modifié.
 
 - Les lignes comme `::btw::by the way`, et les textes écrits sur plusieurs lignes.
 - Les appels comme `Hotstring("::btw", "by the way")`.
-- Les options pour agir tout de suite, à l’intérieur d’un mot, ou seulement avec les
-  mêmes majuscules.
+- Les options pour agir tout de suite, à l’intérieur d’un mot, ou en respectant la
+  casse.
 - Les touches spéciales, comme Entrée, Tab ou une flèche pressée trois fois.
 
 Un hotstring qui lance du code est laissé de côté. Quelques options n’ont pas
@@ -36,21 +36,21 @@ d’équivalent, et l’aperçu les signale.
 
 ## Que deviennent les remappages de touches ?
 
-Le remappage d’une seule touche, comme `CapsLock::Esc`, est cité avec le réglage à
-copier quand Ergoptia connaît cette touche. Les raccourcis comme `^j::` et tout ce qui
-lance du code sont cités aussi, avec la raison pour laquelle ils ne peuvent pas être
-repris. Les détails sont dans
-[l’article sur l’import des remappages](article:how-to-import-key-remaps).
+Le remappage d’une seule touche, comme `CapsLock::Esc`, figure dans le rapport, avec le
+réglage à copier, quand Ergoptia connaît cette touche. Les raccourcis comme `^j::` et
+tout ce qui lance du code y figurent aussi, avec la raison qui empêche de les reprendre.
+Les détails sont dans [l’article sur l’import des
+remappages](article:how-to-import-key-remaps).
 
 ## Les deux peuvent-ils tourner ensemble ?
 
 Oui, tant qu’ils ne se partagent ni hotstring ni touche. Il faut donc retirer du script
 ce qui a été importé, et garder le reste : les fenêtres, les fichiers et les fonctions
-personnelles restent le travail d’AutoHotkey.
+personnelles restent le domaine d’AutoHotkey.
 
 ## Quand mieux vaut-il rester sur AutoHotkey ?
 
-Mieux vaut y rester pour qui aime écrire du code, ou quand l’essentiel du script fait
-plus que taper un texte. Ergoptia a un intérêt pour des corrections prêtes à l’emploi,
-pour des réglages sans code, ou pour retrouver les mêmes hotstrings sur macOS et Linux
-{{data:platforms.ergoptia.linux.badge}}.
+AutoHotkey reste le bon choix pour qui aime écrire du code, ou quand l’essentiel du
+script fait plus que taper un texte. Ergoptia devient intéressante pour ses corrections
+prêtes à l’emploi, pour ses réglages sans code, ou pour retrouver les mêmes hotstrings
+sur macOS et Linux {{data:platforms.ergoptia.linux.badge}}.

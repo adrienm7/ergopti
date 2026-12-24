@@ -27,29 +27,29 @@ outils : elles sont décrites dans
 
 ## Qu’est-ce qui est repris ?
 
-- Le presse-papiers et son historique, le texte sélectionné et la position du
-  curseur.
+- Le presse-papiers et son historique, le texte sélectionné et la position du curseur.
 - Les dates et les heures, avec leur format et leur décalage.
-- Un nouvel identifiant unique, et les changements comme la mise en majuscules ou le
-  retrait des espaces.
+- La création d’un identifiant unique, et les transformations, comme la mise en
+  majuscules ou le retrait des espaces.
 
-Raycast développe un mot-clé dès qu’il est tapé, et le [hotstring](term:hotstring)
+Raycast remplace un mot-clé dès qu’il est tapé, et le [hotstring](term:hotstring)
 importé fait de même.
 
 ## Qu’est-ce qui n’est pas repris ?
 
-Un argument, qui demande une valeur avant d’écrire le texte. Un extrait contenu dans un
-autre. Un extrait sans mot-clé, qui se colle seulement depuis la liste de Raycast.
+- Les arguments, qui demandent une valeur avant d’écrire le texte.
+- Les extraits contenus dans d’autres.
+- Les extraits sans mot-clé, qui se collent seulement depuis la liste de Raycast.
 
-## Faut-il couper le développement automatique dans Raycast ?
+## Faut-il couper le remplacement automatique dans Raycast ?
 
 Oui, une fois l’import vérifié. Sinon les deux applications voient le même mot-clé, et
-toutes deux risquent de répondre. Le reste de Raycast n’est pas touché.
+risquent de le remplacer toutes les deux. Le reste de Raycast n’est pas touché.
 
 ## Quand mieux vaut-il garder les extraits de Raycast ?
 
 Ils restent le bon choix quand les textes demandent des valeurs, ou quand Raycast sert
-déjà toute la journée : sa formule gratuite les comprend. Passer à Ergoptia a un
-intérêt pour Linux {{data:platforms.ergoptia.linux.badge}} ou pour corriger le
-texte pendant la frappe. Sur Windows, elle développe aussi une abréviation à
-l’intérieur d’un mot, ce que Raycast ne fait pas.
+déjà toute la journée : sa formule gratuite les comprend. Passer à Ergoptia devient
+intéressant sur Linux {{data:platforms.ergoptia.linux.badge}}, ou pour corriger le texte
+pendant la frappe. Sur Windows, Ergoptia remplace aussi une abréviation à l’intérieur
+d’un mot, ce que Raycast ne fait pas.
