@@ -52,12 +52,14 @@ export function dataValue(key) {
 /** A measure of a layout on a text, as its data key names it. */
 const MEASURE_KEY = /^analysis\.[^.]+\.([^.]+)\.[^.]+$/;
 /** Where the other families of measures name theirs, after the family. */
-const MEASURE_PART = Object.freeze({ code: 2, first: 1 });
+const MEASURE_PART = Object.freeze({ alphabet: 1, code: 2, first: 1 });
 /** The key families that hold shares, with the decimals each is printed with. */
 const SHARE_DIGITS = Object.freeze({
+	capitals: 1,
 	chance: 1,
 	chance_rank: 0,
 	code_symbols: 1,
+	common_words: 0,
 	exchange: 2,
 	key_use: 2,
 	letter_pairs: 1,

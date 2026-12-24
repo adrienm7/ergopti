@@ -46,6 +46,7 @@ const toml = require('smol-toml');
 const products = require('../lib/products.cjs');
 const { putKeyboardFacts } = require('../lib/site-keyboard-facts.cjs');
 const { CODE_CORPORA, putLayoutFacts } = require('../lib/site-layout-facts.cjs');
+const { putReaderFacts } = require('../lib/site-reader-facts.cjs');
 const { ANALYZER_ENGINE, loadAnalyzer } = require('../lib/site-analyzer-data.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;
@@ -287,6 +288,7 @@ function buildKeys() {
 	for (const id of corpusIds) putCorpus(put, id, tables[id]);
 	putKeyboardFacts(put, engine, tables);
 	putLayoutFacts(put, engine, tables);
+	putReaderFacts(put, engine, tables);
 	putScoreDefaults(put, engine);
 	putModel(put, engine, data.model);
 	putDriverData(put, slug);

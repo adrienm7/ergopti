@@ -634,6 +634,8 @@ const GENERATORS = [
 			'{tools.lib}/letter-places.cjs',
 			'{tools.lib}/site-keyboard-facts.cjs',
 			'{tools.lib}/site-layout-facts.cjs',
+			'{tools.lib}/site-reader-facts.cjs',
+			'{tools.lib}/text-use.cjs',
 			'{tools.lib}/site-analyzer-data.cjs'
 		],
 		outputs: ['{site}/content/data/_generated/data_keys.json']

@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Key Use Test
  * DESCRIPTION:
- * Holds key-use.cjs, hand-use.cjs, letter-chance.cjs, letter-places.cjs and layout-ranks.cjs to counts worked out by hand.
+ * Holds key-use.cjs, hand-use.cjs, letter-chance.cjs, letter-places.cjs, layout-ranks.cjs and text-use.cjs to counts worked out by hand.
  *
  * ROOT CAUSE ENCODED:
  * A letter's share of a text is not its key's share of the presses: a capital
@@ -22,6 +22,7 @@ const { letterPairs, oneHandWords, pinkyAtRest, rolls } = require('../lib/hand-u
 const { LETTERS, againstChance } = require('../lib/letter-chance.cjs');
 const { ranks } = require('../lib/layout-ranks.cjs');
 const { letterPlaces } = require('../lib/letter-places.cjs');
+const { capitals, commonWords } = require('../lib/text-use.cjs');
 const { keyUse } = require('../lib/key-use.cjs');
 
 {
@@ -131,6 +132,15 @@ const { keyUse } = require('../lib/key-use.cjs');
 		first: { sfb: { name: 'low', value: 1 }, rolls: { name: 'high', value: 9 } }
 	});
 	assert.throws(() => ranks(layouts, [{ id: 'sfb', better: 'none' }]), /neither/);
+}
+
+{
+	const words = { the: 3, of: 5, rare: 1 };
+	assert.equal(commonWords(words, 16, 2), 50);
+	assert.throws(() => commonWords(words, 16, 4), /fewer/);
+	const chars = { A: 3, É: 1, b: 15, ' ': 1 };
+	assert.deepEqual(capitals(chars, { AÉ: 1, Ab: 2, ' A': 1 }), { share: 20, after_capital: 25 });
+	assert.throws(() => capitals({ a: 1 }, {}), /no capital/);
 }
 
 console.log('key use: Shift, dead keys, curly apostrophes and missing characters are counted');

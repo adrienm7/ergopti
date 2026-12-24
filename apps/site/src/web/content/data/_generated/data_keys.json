@@ -2,6 +2,62 @@
 	"schema_version": 1,
 	"generator": "tools/codegen/codegen-site-data-keys.cjs",
 	"keys": {
+		"alphabet.en_wikipedia_1m.distance": {
+			"value": 14.5,
+			"unit": null
+		},
+		"alphabet.en_wikipedia_1m.hand_change": {
+			"value": 49.91,
+			"unit": "%"
+		},
+		"alphabet.en_wikipedia_1m.home_row": {
+			"value": 36.36,
+			"unit": "%"
+		},
+		"alphabet.en_wikipedia_1m.sfb": {
+			"value": 14.07,
+			"unit": "%"
+		},
+		"alphabet.fr_wikipedia_1m.distance": {
+			"value": 13.8,
+			"unit": null
+		},
+		"alphabet.fr_wikipedia_1m.hand_change": {
+			"value": 46.91,
+			"unit": "%"
+		},
+		"alphabet.fr_wikipedia_1m.home_row": {
+			"value": 44.88,
+			"unit": "%"
+		},
+		"alphabet.fr_wikipedia_1m.sfb": {
+			"value": 13.15,
+			"unit": "%"
+		},
+		"alphabet_pairs.en_wikipedia_1m.pair_1": {
+			"value": "on",
+			"unit": null
+		},
+		"alphabet_pairs.en_wikipedia_1m.pair_2": {
+			"value": "at",
+			"unit": null
+		},
+		"alphabet_pairs.en_wikipedia_1m.pair_3": {
+			"value": "en",
+			"unit": null
+		},
+		"alphabet_pairs.fr_wikipedia_1m.pair_1": {
+			"value": "de",
+			"unit": null
+		},
+		"alphabet_pairs.fr_wikipedia_1m.pair_2": {
+			"value": "en",
+			"unit": null
+		},
+		"alphabet_pairs.fr_wikipedia_1m.pair_3": {
+			"value": "on",
+			"unit": null
+		},
 		"analysis.aptv3.alternation.en_books_words": {
 			"value": 36.43,
 			"unit": "%"
@@ -52118,6 +52174,22 @@
 			"value": 3.05,
 			"unit": "%"
 		},
+		"capitals.en_wikipedia_1m.after_capital": {
+			"value": 9.3,
+			"unit": "%"
+		},
+		"capitals.en_wikipedia_1m.share": {
+			"value": 2.9,
+			"unit": "%"
+		},
+		"capitals.fr_wikipedia_1m.after_capital": {
+			"value": 6.4,
+			"unit": "%"
+		},
+		"capitals.fr_wikipedia_1m.share": {
+			"value": 2.3,
+			"unit": "%"
+		},
 		"chance.azerty.fr_wikipedia_1m.distance": {
 			"value": 3.6,
 			"unit": null
@@ -52528,6 +52600,22 @@
 		},
 		"code_symbols.rust": {
 			"value": 16,
+			"unit": "%"
+		},
+		"common_words.en_wikipedia_1m.first_10": {
+			"value": 24,
+			"unit": "%"
+		},
+		"common_words.en_wikipedia_1m.first_100": {
+			"value": 43,
+			"unit": "%"
+		},
+		"common_words.fr_wikipedia_1m.first_10": {
+			"value": 25,
+			"unit": "%"
+		},
+		"common_words.fr_wikipedia_1m.first_100": {
+			"value": 47,
 			"unit": "%"
 		},
 		"corpus.en_books_words.bigram_share_with.a": {
@@ -72046,6 +72134,22 @@
 			"value": 0,
 			"unit": "%"
 		},
+		"moves.en.count": {
+			"value": 682,
+			"unit": null
+		},
+		"moves.en.in_line": {
+			"value": 16,
+			"unit": null
+		},
+		"moves.fr.count": {
+			"value": 43,
+			"unit": null
+		},
+		"moves.fr.in_line": {
+			"value": 3,
+			"unit": null
+		},
 		"one_hand.azerty.fr_wikipedia_1m.share": {
 			"value": 5.5,
 			"unit": "%"
@@ -74756,15 +74860,19 @@
 		}
 	},
 	"sources": {
+		"alphabet": "packages/analysis/analyzer/src/common/analysis_engine.js",
+		"alphabet_pairs": "packages/analysis/analyzer/src/common/analysis_engine.js",
 		"analysis.<layout>.<metric>.<corpus>": "apps/site/src/web/content/data/_generated/layout_metrics.json",
 		"analysis.grades": "packages/analysis/analyzer/_generated/analysis_data.js",
 		"analysis.model": "packages/analysis/analyzer/_generated/analysis_data.js",
 		"analysis.model.sfs_distance_share": "packages/analysis/analyzer/src/common/analysis_engine.js",
 		"analysis.weights": "packages/analysis/analyzer/_generated/analysis_data.js",
+		"capitals": "packages/analysis/analyzer/src/common/analysis_engine.js",
 		"chance": "packages/analysis/analyzer/src/common/analysis_engine.js",
 		"chance_rank": "packages/analysis/analyzer/src/common/analysis_engine.js",
 		"code": "packages/analysis/analyzer/src/common/analysis_engine.js",
 		"code_symbols": "packages/analysis/analyzer/src/common/analysis_engine.js",
+		"common_words": "packages/analysis/analyzer/src/common/analysis_engine.js",
 		"corpus.en_books_words": "packages/analysis/analyzer/_generated/corpus_en_books_words.js",
 		"corpus.en_news_1m": "packages/analysis/analyzer/_generated/corpus_en_news_1m.js",
 		"corpus.en_subtitles_words": "packages/analysis/analyzer/_generated/corpus_en_subtitles_words.js",
@@ -74793,6 +74901,7 @@
 		"layout": "packages/layout/layouts/catalog/common/index.json",
 		"letter_pairs": "packages/analysis/analyzer/src/common/analysis_engine.js",
 		"letters": "packages/analysis/analyzer/catalog/common/layout_library.json",
+		"moves": "packages/analysis/analyzer/src/common/analysis_engine.js",
 		"one_hand": "packages/analysis/analyzer/src/common/analysis_engine.js",
 		"pinky": "packages/analysis/analyzer/src/common/analysis_engine.js",
 		"platforms": "apps/site/src/web/content/data/_generated/site_content.json",
