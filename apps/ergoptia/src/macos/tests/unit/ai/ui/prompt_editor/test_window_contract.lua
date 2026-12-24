@@ -8,7 +8,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local Fixture = require("tests.support.ai.ui.prompt_editor.editor_fixture")
+local Fixture = require("tests.support.ai.ui.prompt_editor_fixture")
 
 local with_editor, publish, post, messages = Fixture.with_editor, Fixture.publish, Fixture.post, Fixture.messages
 
@@ -92,6 +92,7 @@ helpers.describe("prompt editor window contract", function()
 			editor.open({ id = "p1" }, function(profile) saved = profile end)
 			post(state, publish(state, hs_stub), { action = "save", name = " N ", prompt = " p ", batch = false })
 			helpers.assert_eq(saved, { id = "p1", label = "N", batch = false, raw_prompt = " p " })
+			helpers.assert_eq(state.labels, { { "prompt_editor", "Prompt editor save" } })
 			editor.open(nil, function(profile) saved = profile end)
 			post(state, publish(state, hs_stub), { action = "save", name = "N", prompt = "p", batch = true })
 			helpers.assert_true(saved.id:match("^custom_%d+_%d%d%d%d$") ~= nil, saved.id)
@@ -189,6 +190,8 @@ helpers.describe("prompt editor window contract", function()
 			editor.open({ id = "A" }, function() saves = saves + 1 end)
 			local context = publish(state, hs_stub)
 			local callback = state.bridges[1].callback
+			callback(nil)
+			callback(7)
 			callback("save")
 			callback({ body = "save" })
 			callback({})
@@ -322,6 +325,12 @@ helpers.describe("prompt editor window contract", function()
 			editor.close()
 			editor.open({ id = "A" }, function() end)
 			context = publish(state, hs_stub)
+			local saves = 0
+			editor.open({ id = "A" }, function() saves = saves + 1 end)
+			context = publish(state, hs_stub)
+			first({ body = { action = "save", edit_id = context.edit_id, epoch = context.epoch,
+				name = "N", prompt = "p", batch = false } })
+			helpers.assert_eq(saves, 0, "the old page must not write the new target")
 			first({ body = { action = "cancel", edit_id = context.edit_id, epoch = context.epoch } })
 			helpers.assert_eq(editor.scope_idle(), false)
 			helpers.assert_eq(state.deletes, 1)

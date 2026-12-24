@@ -309,9 +309,9 @@ end
 -- ===============================
 -- ===============================
 
--- The renderer reads the whole manifest: one real instance serves every world
--- of a test file, over an i18n and a logger that hold no state
-local shared_renderer
+-- The renderer and the reader of the defaults each parse the whole manifest: one
+-- real instance of each serves every world of a test file, for neither holds state
+local shared_renderer, shared_defaults
 
 --- Builds the real renderer once, over the echoing catalogue.
 --- @return table renderer
@@ -322,6 +322,13 @@ local function renderer()
 		shared_renderer = require("menu.engine.manifest_menu")
 	end
 	return shared_renderer
+end
+
+--- Loads the real reader of the manifest's defaults once.
+--- @return table reader
+local function defaults_reader()
+	shared_defaults = shared_defaults or require("menu.engine.manifest_reader")
+	return shared_defaults
 end
 
 --- Copies the real renderer for one world, keeping what the AI submenu hands to
@@ -346,6 +353,12 @@ local function add_operations(world)
 	--- Creates the menu; the handler is kept on the world.
 	function world.create()
 		world.handler = world.menu.create(world.deps)
+		local scopes = world.calls("scope.new")
+		if #scopes > 0 then
+			-- Whether a settings scope finds every AI owner idle
+			world.idle = scopes[#scopes][1].idle
+			world.startup = world.last("startup.new")[1]
+		end
 		return world.handler
 	end
 
@@ -390,9 +403,6 @@ local function add_operations(world)
 		end
 		return staged
 	end
-
-	--- Whether a settings scope finds every AI owner idle.
-	function world.idle() return world.last("scope.new")[1].idle() end
 
 	--- The texts the menu logged at one level.
 	function world.logged(level)
@@ -478,6 +488,8 @@ return function(options, callback)
 		world.runtime = { backend = "previous-backend", model = "previous-model" }
 		install_services(world, port)
 		package.loaded["menu.engine.manifest_menu"] = renderer_port(world)
+		package.loaded["menu.engine.manifest_reader"] = defaults_reader()
+		helpers.provide_timings()
 		install_engine(world, port)
 		install_menu_owners(world, port)
 		install_deps(world, port, options)

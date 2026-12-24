@@ -8,7 +8,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local Fixture = require("tests.support.ai.ui.prompt_editor.editor_fixture")
+local Fixture = require("tests.support.ai.ui.prompt_editor_fixture")
 
 local with_editor, publish, post, messages = Fixture.with_editor, Fixture.publish, Fixture.post, Fixture.messages
 
@@ -257,6 +257,87 @@ helpers.describe("prompt editor construction", function()
 			helpers.assert_eq(state.deletes, 0, "only save or cancel retry the close")
 			post(state, context, { action = "cancel" })
 			helpers.assert_eq(editor.scope_idle(), true)
+		end)
+	end)
+
+	helpers.it("refuses a nested close while the native delete is running", function()
+		with_editor(nil, function(editor, state)
+			editor.open({ id = "A" }, function() end)
+			local view = state.views[1]
+			local delete, nested = view.delete, nil
+			function view:delete()
+				if nested == nil then nested = editor.close() end
+				delete(self)
+			end
+			helpers.assert_eq(editor.close(), true)
+			helpers.assert_eq(nested, false)
+			helpers.assert_eq(state.deletes, 1)
+			helpers.assert_eq(#messages(state, "info"), 2)
+		end)
+	end)
+
+	helpers.it("answers false to a close requested during construction", function()
+		local holder, nested = {}, nil
+		with_editor({ during_show = function() nested = holder.editor.close() end }, function(editor, state)
+			holder.editor = editor
+			helpers.assert_eq(editor.open({ id = "A" }, function() end), false)
+			helpers.assert_eq(nested, false)
+			helpers.assert_eq(state.deletes, 1, "the deferred close releases the finished window")
+			helpers.assert_eq(editor.scope_idle(), true)
+		end)
+	end)
+
+	helpers.it("publishes nothing to a page that loads before its window is known", function()
+		with_editor({ before_created = function(_, spec) spec.on_navigation("didFinishNavigation") end },
+			function(editor, state)
+				helpers.assert_eq(editor.open({ id = "A" }, function() end), true)
+				helpers.assert_eq(#messages(state, "error"), 0)
+				helpers.assert_eq(#state.views[1].scripts, 0)
+			end)
+	end)
+
+	helpers.it("keeps the returned window when the factory skips the creation notice", function()
+		with_editor({ skip_created = true }, function(editor, state)
+			helpers.assert_eq(editor.open({ id = "A" }, function() end), true)
+			helpers.assert_eq(editor.close(), true)
+			helpers.assert_eq(state.deletes, 1)
+		end)
+	end)
+
+	helpers.it("submits only the newest context when a rebind happens during encoding", function()
+		with_editor(nil, function(editor, state, hs_stub)
+			editor.open({ id = "A" }, function() end)
+			local encode, nested = hs_stub.json.encode, false
+			hs_stub.json.encode = function(value)
+				if not nested then
+					nested = true
+					editor.open({ id = "C" }, function() end)
+				end
+				return encode(value)
+			end
+			helpers.assert_eq(editor.open({ id = "B" }, function() end), false)
+			helpers.assert_eq(#state.views[1].scripts, 1)
+			helpers.assert_eq(hs_stub.json.decode(state.views[1].scripts[1]:match("^init%((.*)%)$")).edit_id, "C")
+			helpers.assert_eq(#state.focuses, 1)
+		end)
+	end)
+
+	helpers.it("refuses a rebind whose context cannot be encoded", function()
+		with_editor(nil, function(editor, state, hs_stub)
+			editor.open({ id = "A" }, function() end)
+			hs_stub.json.encode = function() return nil end
+			helpers.assert_eq(editor.open({ id = "B" }, function() end), false)
+			helpers.assert_eq(#state.focuses, 0)
+		end)
+	end)
+
+	helpers.it("withdraws the factory's currency while a refused close is retained", function()
+		with_editor(nil, function(editor, state)
+			editor.open({ id = "A" }, function() end)
+			local view = state.views[1]
+			function view:delete() error("stuck") end
+			helpers.assert_eq(editor.close(), false)
+			helpers.assert_eq(view.options.is_current(), false)
 		end)
 	end)
 end)
