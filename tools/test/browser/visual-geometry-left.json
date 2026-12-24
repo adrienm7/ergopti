@@ -236,6 +236,8 @@
 			"row-middle | input#lo-start-mode-random",
 			"shared-edge | details#lo-help",
 			"shared-edge | fieldset#lo-change > legend",
+			"shared-edge | p#lo-thumb-help",
+			"shared-edge | ul#lo-switches > li.lo-switch-item > p.lo-muted.lo-help",
 			"two-looks | h2#lo-help-title",
 			"two-looks | h3#lo-place-title"
 		],
@@ -361,6 +363,8 @@
 			"row-middle | input#lo-start-mode-random",
 			"shared-edge | details#lo-help",
 			"shared-edge | fieldset#lo-change > legend",
+			"shared-edge | p#lo-thumb-help",
+			"shared-edge | ul#lo-switches > li.lo-switch-item > p.lo-muted.lo-help",
 			"two-looks | h2#lo-help-title",
 			"two-looks | h3#lo-place-title"
 		],
@@ -486,6 +490,8 @@
 			"row-middle | input#lo-start-mode-random",
 			"shared-edge | details#lo-help",
 			"shared-edge | fieldset#lo-change > legend",
+			"shared-edge | p#lo-thumb-help",
+			"shared-edge | ul#lo-switches > li.lo-switch-item > p.lo-muted.lo-help",
 			"two-looks | h2#lo-help-title",
 			"two-looks | h3#lo-place-title"
 		],

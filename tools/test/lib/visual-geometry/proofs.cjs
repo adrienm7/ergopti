@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Visual Geometry Proofs
  * DESCRIPTION:
- * Two small pages per rule of the visual geometry gate: one planted with the
+ * Two small pages, or more, per rule of the visual geometry gate: one planted with the
  * defect, which must be found once on the marked element, and the same page
  * put right, which must be found clean. The gate runs them before it trusts
  * its own silence. Sizes are written in pixels on purpose: a proof states the
@@ -15,7 +15,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { RULES, measureGeometry } = require('./index.cjs');
+const { measureGeometry } = require('./index.cjs');
 
 const SHEET = `body{margin:20px;font:16px/1.4 sans-serif;width:700px} *{box-sizing:border-box}
 p,h2,h3,ul,figure,fieldset{margin:0;padding:0;border:0} ul{list-style:none}
@@ -35,6 +35,13 @@ const PROOFS = Object.freeze({
 		good: '',
 		page: (style) =>
 			`${card('Search')}${card('How to use it', style, 'planted')}<div><div>${card('Corpus')}</div></div>`
+	},
+	// The descriptions of its options, between the box and the text of their titles.
+	'shared-edge (description)': {
+		bad: 'margin-left:12px',
+		good: 'margin-left:24px',
+		page: (style) =>
+			`<div><label style="display:flex;gap:8px"><input type="checkbox" style="margin:0;width:16px">Move the digits</label><p id="planted" style="${style}">The keys that type a digit may change place</p></div>`
 	},
 	'row-middle': {
 		bad: 'align-items:flex-start',
@@ -114,19 +121,23 @@ const PROOFS = Object.freeze({
 	}
 });
 
+/** The rule a proof is for: its name, a second case of one rule named in brackets. */
+const ruleOf = (name) => name.split(' ')[0];
+
 const documentOf = (body) =>
 	`<!doctype html><html lang="en"><head><style>${SHEET}</style></head><body>${body}</body></html>`;
 
 /** Fails unless the rule finds its defect, on the planted element alone, and nothing once fixed. */
-async function proveRule(page, rule) {
-	const { bad, good, page: build } = PROOFS[rule];
+async function proveRule(page, name) {
+	const { bad, good, page: build } = PROOFS[name];
+	const rule = ruleOf(name);
 	await page.setContent(documentOf(build(bad)));
 	const planted = (await measureGeometry(page, [rule])).found;
-	assert.equal(planted.length, 1, `${rule} on its planted page: ${JSON.stringify(planted)}`);
-	assert.match(planted[0].element, /#planted/, rule + ' names the planted element');
+	assert.equal(planted.length, 1, `${name} on its planted page: ${JSON.stringify(planted)}`);
+	assert.match(planted[0].element, /#planted/, name + ' names the planted element');
 	await page.setContent(documentOf(build(good)));
 	const clean = (await measureGeometry(page, [rule])).found;
-	assert.deepEqual(clean, [], rule + ' on its page put right');
+	assert.deepEqual(clean, [], name + ' on its page put right');
 }
 
 /** Fails unless an exception with a reason excuses its rule alone, and an empty one nothing. */
@@ -155,11 +166,11 @@ async function proveRules(browser) {
 	const context = await browser.newContext({ viewport: { width: 1000, height: 900 } });
 	try {
 		const page = await context.newPage();
-		for (const rule of RULES) await proveRule(page, rule);
+		for (const name of Object.keys(PROOFS)) await proveRule(page, name);
 		await proveExceptions(page);
 	} finally {
 		await context.close();
 	}
 }
 
-module.exports = { PROOFS, proveRules };
+module.exports = { PROOFS, proveRules, ruleOf };

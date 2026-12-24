@@ -16,7 +16,9 @@
  * 2. A text beside a box may line up with the box or with the text the box
  *    holds; a text beside a text, with it. Between them, a shift smaller
  *    than MAX_TEXT_SHIFT_EM is no indent a reader can recognize.
- * 3. A centred block and an indented structure (list, quote, definition)
+ * 3. A description under a box to tick follows the box or its label; between
+ *    the two, it follows nothing.
+ * 4. A centred block and an indented structure (list, quote, definition)
  *    explain their own edge.
  * ==============================================================================
  */
@@ -51,18 +53,28 @@
 		return next ? drawer(next) : element;
 	}
 
+	/** Whether a part is led by a box to tick. */
+	const ticks = (part) => model.isToggle(drawer(part.element));
+
+	/** Where the label of a box to tick starts: a text under it may follow it. */
+	function labelEdges(part) {
+		if (!ticks(part)) return [];
+		const beside = model.lines(part.element).filter((line) => line.left > part.box.left);
+		return beside.length ? [beside[0].left] : [];
+	}
+
 	/** The left edges a reader can line a block up with: its box and what it holds. */
 	function edgesOf(part) {
 		const source = drawer(part.element);
-		const inner = model.content(source);
-		return inner && model.painted(source) ? [part.box.left, inner.left] : [part.box.left];
+		const inner = model.painted(source) ? model.content(source) : null;
+		return [part.box.left, ...(inner ? [inner.left] : [])];
 	}
 
 	/** The distance of a part's edge to the nearest edge its neighbour offers. */
 	function shiftBetween(part, other) {
 		let nearest = Infinity;
 		for (const mine of edgesOf(part))
-			for (const theirs of edgesOf(other))
+			for (const theirs of [...edgesOf(other), ...(ticks(part) ? [] : labelEdges(other))])
 				if (Math.abs(mine - theirs) < Math.abs(nearest)) nearest = mine - theirs;
 		return nearest;
 	}
