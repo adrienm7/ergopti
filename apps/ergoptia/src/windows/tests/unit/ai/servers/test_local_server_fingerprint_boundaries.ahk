@@ -131,6 +131,8 @@ _LSFB_Repeats() {
 		Assert(Parsed["identities"]["a"]["rule"] is Map, "a distinct rule is kept")
 		AssertEqual(Other is Map ? 0 : 1, Parsed["errors"].Length)
 	}
+	Parsed := _LSFB_Parse(["a", "http://h:1", _LSFB_Rule()], ["A", "http://h:1", _LSFB_Rule()])
+	AssertEqual("a.fingerprint repeats the one of A", _LSFB_Joined(Parsed["errors"]), "row ids are told apart by case")
 	Parsed := _LSFB_Parse(["a", "http://h:1", _LSFB_Rule()], ["x", "http://h:2"], ["b", "http://h:2", _LSFB_Rule()])
 	Assert(Parsed["identities"]["b"]["rule"] is Map, "the same rule on another address is no repeat")
 }
