@@ -1,4 +1,4 @@
---- tests/unit/ai/engine/policy/test_shared_policy_behaviour.lua
+--- tests/unit/ai/engine/test_shared_policy_behaviour.lua
 
 --- ==============================================================================
 --- MODULE: Shared AI Policy Behaviour (macOS)
