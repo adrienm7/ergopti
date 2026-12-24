@@ -428,3 +428,11 @@ fixes, about 800 Windows tests.
 
 `diagnostics` `1681fd7cf4`: clean, on dev, hooks green, fixes for a macOS install journal never read back (`2e6f0e9e`), a broken Linux declaration
 accepted (`d1d83466`) and a redacted PAC stage list (`01f34305`). First full measurement of a large lot: 93.67 % of 30,942 mutants.
+
+## 25 December, 00:59 · mutation fleet → orchestrator
+
+- `ui-pages` `a2123c481e`: clean, complete check green, 32 fixes in the pages and the site, 97.92 % on the pages and 98.39 % on the site's Svelte code.
+  Please take it early: five fixes close private data that a diagnostics report did not hide (`41f09085`, `728bfb09`, `18980eab`, `188d0334`, `c1468828`), and
+  `c64a2017` an AI workflow action that ran without its approval. It starts from the older dev `fe3b39d5` and an old copy of the tool (skip that one).
+  Reword two scopes: `7bc6d9b233` to `ui`, `a2813d90f9` to `ai`.
+- `analyzer-scores` `21826fc598`: clean, on dev, hook green, tests only.
