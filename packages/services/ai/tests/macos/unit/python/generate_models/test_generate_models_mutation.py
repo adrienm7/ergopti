@@ -43,6 +43,15 @@ class LoadingTests(unittest.TestCase):
                 shared = script.parents[3] / "_shared" / "core" / "text" / "data"
                 self.assertEqual([p.name for p in shared.iterdir()], ["identifiers.py"])
 
+    def test_the_shared_identifiers_win_over_a_namesake_already_on_the_path(self):
+        with tempfile.TemporaryDirectory() as root, tempfile.TemporaryDirectory() as other:
+            script, _ = stage(root)
+            namesake = 'HOSTS = {"huggingface": "namesake.example"}\n'
+            (Path(other) / "identifiers.py").write_text(namesake, encoding="utf-8")
+            with mock.patch.object(sys, "path", [other, *sys.path]):
+                module, _ = load(script, dont_write_bytecode=True)
+            self.assertEqual(module.HOSTS["huggingface"], "huggingface.co")
+
 
 # ===================================
 # ===================================
@@ -63,6 +72,7 @@ class RepoIdTests(GeneratorCase):
             (f"{HF}/org/model/", "org/model"),
             (f"{HF}//org/model", "org/model"),
             (f"{HF}/Xorg/modelX", "Xorg/modelX"),
+            (f"{HF}/proxy/{HF}/org/model", "org/model"),
         ]
         for url, expected in cases:
             with self.subTest(url=url):
@@ -148,6 +158,8 @@ class MetadataTests(GeneratorCase):
         cases = [
             ({"total": 9_000_000_000}, "9B"),
             ({"total": 30_532_000_000}, "30.53B"),
+            # A whole count is written out, never in exponent form.
+            ({"total": 10**15}, "1000000B"),
             ({"total": 7_500_000_000}, "7.5B"),
             ({"total": 1_235_000_001}, "1.24B"),
             ({"total": 1_234_999_999}, "1.23B"),

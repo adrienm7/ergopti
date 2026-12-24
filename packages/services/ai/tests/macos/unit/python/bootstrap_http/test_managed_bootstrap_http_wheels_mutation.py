@@ -143,6 +143,11 @@ class LockedWheels(InstallCase):
         )
         self.assertEqual(self.synced["requirements.txt"], self.requirements.encode())
 
+    def test_a_continued_line_separates_its_two_halves(self):
+        self.requirements = "tool==3\\\n--hash=sha256:aa\n"
+        self.sync()
+        self.assertEqual(self.downloads, [PACKAGING_WHEEL, "tool-3-py2.py3-none-any.whl"])
+
     def test_the_first_of_two_equally_good_wheels_is_taken(self):
         rebuilt = "mlx_core-1.2-1-cp311-cp311-macos.whl"
         self.packages[1] = package("mlx-core", "1.2", CORE_WHEELS[0], rebuilt, CORE_WHEELS[1])
@@ -235,6 +240,7 @@ class LockReading(InstallCase):
             with self.subTest(filename=filename):
                 url = {"url": "https://f.example/x/" + filename}
                 self.refuses("integrity", self.module._wheel_name, url)
+        self.refuses("integrity", self.module._wheel_name, {"url": "https://f.example"})
 
 
 if __name__ == "__main__":

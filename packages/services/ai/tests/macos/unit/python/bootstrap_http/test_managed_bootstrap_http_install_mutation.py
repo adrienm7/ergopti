@@ -66,6 +66,22 @@ class UvChild(InstallCase):
         self.assertEqual(len(self.run_child(code % 0)), 16 * 1024 * 1024)
         self.refuses("dependency", self.run_child, code % 1)
 
+    def test_no_read_is_wider_than_a_pipe_or_reaches_past_the_bound(self):
+        limit = 16 * 1024 * 1024
+        asked, served = [], [0]
+
+        def read(_descriptor, size):
+            asked.append((size, served[0]))
+            served[0] += size
+            return b"x" * size
+
+        with mock.patch.object(self.module, "os", mock.Mock(read=read)):
+            self.refuses("dependency", self.run_child, "pass")
+        for size, before in asked:
+            self.assertLessEqual(size, 64 * 1024)
+            self.assertLessEqual(before + size, limit + 1)
+        self.assertEqual(served[0], limit + 1)
+
     def test_a_silent_child_is_killed_at_the_deadline(self):
         self.refuses("deadline", self.run_child, "import time; time.sleep(60)", 0.3)
         self.assert_retired(-signal.SIGKILL)
@@ -261,6 +277,14 @@ class PinnedPython(InstallCase):
         ):
             with self.subTest(name=name, url=record["url"]):
                 self.release((name, record), python_entry("x86_64"))
+                self.assert_refused()
+
+    def test_an_architecture_that_is_not_a_word_is_an_integrity_refusal(self):
+        for family in (None, 64):
+            with self.subTest(family=family):
+                key, entry = python_entry("aarch64")
+                arch = {"family": family, "variant": None}
+                self.release((key, entry | {"arch": arch}), python_entry("x86_64"))
                 self.assert_refused()
 
     def test_the_architecture_not_asked_for_is_checked_too(self):

@@ -266,6 +266,14 @@ class BlobVerdicts(CheckCase):
                     self.module.blob_redirect_verdict(status, location, planned), expected
                 )
 
+    def test_a_location_without_a_host_is_never_planned(self):
+        for planned in ({"cdn.example"}, {"mutated"}):
+            with self.subTest(planned=planned):
+                self.assertEqual(
+                    self.module.blob_redirect_verdict(302, "https:///x", planned),
+                    ("fail", "unplanned_host"),
+                )
+
     def test_only_an_https_origin_requires_https(self):
         def verdict(origin):
             return self.module.blob_redirect_verdict(

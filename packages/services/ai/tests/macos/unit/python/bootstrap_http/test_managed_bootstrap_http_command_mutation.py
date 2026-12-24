@@ -452,7 +452,7 @@ class ExitStatus(CommandCase):
 
     def test_any_other_failure_is_unavailable(self):
         line = "Managed bootstrap request failed: unavailable."
-        for failure in (self.failure("private"), RuntimeError("private text")):
+        for failure in (self.failure("private"), self.failure(""), RuntimeError("private text")):
             with self.subTest(failure=failure):
                 self.assertEqual(self.run_script(failure), (74, line))
         self.assertNotIn("private", self.stderr.getvalue())
