@@ -119,6 +119,8 @@ function parsePe(bytes) {
 		if (!s) refuse('address outside every section', `rva 0x${rva.toString(16)}`);
 		const off = rva - s.rva;
 		if (off + size > s.rawSize) refuse('read past initialized data', `rva 0x${rva.toString(16)}`);
+		if (s.raw + off + size > b.length)
+			refuse('truncated section data', `rva 0x${rva.toString(16)}`);
 		return s.raw + off;
 	};
 	const relocs = new Map();
