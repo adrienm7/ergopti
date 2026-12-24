@@ -844,6 +844,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-driver-mutation.cjs"],
 			"repro": "npm run test:driver-mutation-tool"
+		},
+		{
+			"id": "js-node-mutation",
+			"ordinal": 979,
+			"name": "the Node mutation lane lists every mutant and gives the right verdict on a small repository",
+			"cmd": "node",
+			"args": ["tools/test/test-node-mutation.cjs"],
+			"repro": "node tools/test/test-node-mutation.cjs"
 		}
 	]
 }
