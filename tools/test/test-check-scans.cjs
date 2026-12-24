@@ -207,6 +207,17 @@ assert.deepEqual(lacks([program, rel('tools.ci', '*.cjs')]), [], 'recorded by it
 assert.deepEqual(lacks([program], 'runs added.cjs'), [], 'named by the check');
 assert.deepEqual(lacks([program], '', loaded), [], 'seen not to load it');
 assert.deepEqual(lacks([rel('tools.ci', 'other.cjs')]), [], 'a script the check never opened');
+const [first, second] = [loaded[0], rel('tools.lib', 'second.cjs')];
+const chain = { [program]: [first], [first]: [second], [second]: [first] };
+assert.deepEqual(
+	Modules.unrecordedModules(
+		{ scans: [program] },
+		[{ source: 'names added.cjs' }],
+		(name) => chain[name] ?? []
+	),
+	[second],
+	'what a module of this branch loads, though the check names the module'
+);
 // So is no entry of this branch, or the guard of the whole suite says it much later.
 const addedModules = Modules.createAddedModules();
 const lacking = checks.flatMap((check) =>
