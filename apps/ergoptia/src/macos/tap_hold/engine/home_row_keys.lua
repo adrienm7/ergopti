@@ -11,7 +11,7 @@ local Codec = require("core.text.engine.toml_codec")
 local Json = require("core.text.engine.json")
 local Outdated = require("settings.engine.migration.outdated")
 local Settings = require("tap_hold.engine.home_row_settings")
-local SharedFile = require("tap_hold.adapters.shared_file")
+local SharedFile = require("core.fs.adapters.shared_file")
 
 local M = {}
 

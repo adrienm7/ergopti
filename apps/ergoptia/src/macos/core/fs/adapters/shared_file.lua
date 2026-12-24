@@ -1,11 +1,11 @@
---- tap_hold/adapters/shared_file.lua
+--- core/fs/adapters/shared_file.lua
 
 --- ==============================================================================
---- MODULE: Tap-Hold Shared File Reader (macOS)
+--- MODULE: Shipped File Reader (macOS)
 --- DESCRIPTION:
---- Reads a data file the application ships for its tap-holds. The user's own files
---- go through core.fs.adapters.file_system, which reports what it could not read;
---- a shipped file that is missing is a broken installation, and stops the caller.
+--- Reads a data file the application ships. The user's own files go through
+--- file_system.lua beside it, which reports what it could not read; a shipped
+--- file that is missing is a broken installation, and stops the caller.
 --- ==============================================================================
 
 local Paths = require("core.fs.engine.paths")
