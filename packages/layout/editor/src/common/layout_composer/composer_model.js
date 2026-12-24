@@ -202,6 +202,7 @@ var LayoutComposer = (function () {
 		/<\/?(?:keyboard|layouts|layout|modifierMap|keyMapSelect|modifier|keyMapSet|keyMap|key|actions|action|when|terminators)(?=[\s/>])/g;
 	const ENTITY_PATTERN = /&(#x[0-9A-Fa-f]+|#[0-9]+|lt|gt|amp|quot|apos);/g;
 	const NAMED_ENTITIES = { lt: '<', gt: '>', amp: '&', quot: '"', apos: "'" };
+	const INTEGER_PATTERN = /^\s*([+-]?)(0x[0-9a-f]+|[0-9]+)\s*$/i;
 	const CONTROL_PATTERN = /[\u0000-\u001F\u007F-\u009F]/;
 
 	const hasOwn = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
@@ -243,6 +244,20 @@ var LayoutComposer = (function () {
 		while ((match = ATTRIBUTE_PATTERN.exec(raw)) !== null)
 			out[match[1]] = decodeEntities(match[2] !== undefined ? match[2] : match[3]);
 		return out;
+	}
+
+	/**
+	 * An integer attribute in the spellings the Windows and Lua readers take. A
+	 * missing or unreadable number is refused: read as NaN, its key vanished.
+	 * @param {string|undefined} value - The attribute.
+	 * @param {string} code - The refusal of this attribute.
+	 * @returns {number}
+	 */
+	function readInteger(value, code) {
+		const match = INTEGER_PATTERN.exec(value === undefined ? '' : value);
+		const number = match ? Number(match[2]) * (match[1] === '-' ? -1 : 1) : NaN;
+		if (!Number.isSafeInteger(number)) throw new ComposerError(code, value);
+		return number;
 	}
 
 	function readModifierKeys(keys) {
@@ -362,15 +377,17 @@ var LayoutComposer = (function () {
 			} else if (tag === 'layout') {
 				layouts.push(attrs);
 			} else if (tag === 'modifierMap') {
+				const { defaultIndex = '0' } = attrs;
 				currentModifierMap = attrs.id;
 				modifierMaps.set(currentModifierMap, {
-					defaultIndex: parseInt(attrs.defaultIndex || '0', 10),
+					defaultIndex: readInteger(defaultIndex, 'keylayout_default_index'),
 					selects: []
 				});
 			} else if (tag === 'keyMapSelect') {
 				if (currentModifierMap !== '') {
 					// `keys` keeps the unfolded tokens: the source import tells left from right.
-					currentSelect = { index: parseInt(attrs.mapIndex, 10), modifiers: [], keys: [] };
+					const index = readInteger(attrs.mapIndex, 'keylayout_map_index');
+					currentSelect = { index, modifiers: [], keys: [] };
 					modifierMaps.get(currentModifierMap).selects.push(currentSelect);
 				}
 			} else if (tag === 'modifier') {
@@ -383,21 +400,20 @@ var LayoutComposer = (function () {
 				if (!model.keyMapSets.has(currentSet)) model.keyMapSets.set(currentSet, new Map());
 			} else if (tag === 'keyMap') {
 				if (currentSet !== '') {
-					currentKeyMap = parseInt(attrs.index, 10);
+					currentKeyMap = readInteger(attrs.index, 'keylayout_key_map_index');
 					const sets = model.keyMapSets.get(currentSet);
 					if (!sets.has(currentKeyMap)) sets.set(currentKeyMap, new Map());
 					if (attrs.baseIndex !== undefined) {
 						if (!model.bases.has(currentSet)) model.bases.set(currentSet, new Map());
-						model.bases
-							.get(currentSet)
-							.set(currentKeyMap, [attrs.baseMapSet || currentSet, parseInt(attrs.baseIndex, 10)]);
+						const base = readInteger(attrs.baseIndex, 'keylayout_base_index');
+						model.bases.get(currentSet).set(currentKeyMap, [attrs.baseMapSet || currentSet, base]);
 					}
 					if (selfClosing) currentKeyMap = null;
 				}
 			} else if (tag === 'key') {
 				if (currentSet !== '' && currentKeyMap !== null) {
 					const keys = model.keyMapSets.get(currentSet).get(currentKeyMap);
-					const code = parseInt(attrs.code, 10);
+					const code = readInteger(attrs.code, 'keylayout_key_code');
 					if (keys.has(code)) continue;
 					if (attrs.output !== undefined) keys.set(code, { kind: 'output', value: attrs.output });
 					else if (attrs.action !== undefined)
