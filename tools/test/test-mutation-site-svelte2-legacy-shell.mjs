@@ -12,12 +12,7 @@
  */
 
 import assert from 'node:assert/strict';
-import {
-	componentStub,
-	elements,
-	openSite,
-	run
-} from '../mutation/modules/svelte-site/index.mjs';
+import { componentStub, elements, openSite, run } from '../mutation/modules/svelte-site/index.mjs';
 
 const COMPONENT = 'lib/components/LegacyShell.svelte';
 
@@ -209,7 +204,8 @@ await run('site legacy frame', async () => {
 		const OPEN = ['80', 'block', 'true', 'none', 'block'];
 		/** The keyboard state without the focus. */
 		const shown = async () => (await state()).slice(0, -1);
-		const click = () => page.evaluate(() => document.querySelector('#afficher-clavier-reference').click());
+		const click = () =>
+			page.evaluate(() => document.querySelector('#afficher-clavier-reference').click());
 
 		await page.keyboard.press('Escape');
 		assert.deepEqual(await state(), [...CLOSED, false], 'Escape opens nothing');
@@ -230,10 +226,7 @@ await run('site legacy frame', async () => {
 		const site = siteAt('/dev/ergopti');
 		const view = await site.mount(COMPONENT, {}, { init: globals(false), url: '/dev/ergopti' });
 		const { page } = view;
-		assert.equal(
-			await page.getAttribute('head meta[name=robots]', 'content'),
-			'noindex, nofollow'
-		);
+		assert.equal(await page.getAttribute('head meta[name=robots]', 'content'), 'noindex, nofollow');
 		assert.equal(await page.getAttribute('head link[rel=canonical]', 'href'), '/');
 		assert.equal(await page.locator('.dev-banner-content').count(), 1);
 		for (const [pathname, href] of STABLE) {

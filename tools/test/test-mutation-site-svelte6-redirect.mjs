@@ -35,6 +35,9 @@ async function markup() {
 /** The mount fallback: its target by anchor, and silence when the inline script ran. */
 async function fallback() {
 	const replace = { replaceState: true };
+	// A client mount also inserts the refresh meant for visitors without script:
+	// answered « no content », it leaves the page and its noted calls in place.
+	const stay = { status: 204, body: '' };
 	for (const [url, forwarded, expected] of [
 		['/utilisation', false, [['/ergopti/installation', replace]]],
 		['/utilisation#input-text', false, [['/lab/essayer?layout=ergopti#input-text', replace]]],
@@ -46,6 +49,7 @@ async function fallback() {
 			{ from: '/utilisation' },
 			{
 				url,
+				routes: { '/ergopti/installation': stay },
 				init: forwarded ? () => (window.__ergoptiLegacyRedirect = true) : undefined
 			}
 		);

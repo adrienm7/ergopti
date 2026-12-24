@@ -81,7 +81,10 @@ async function catalogue(site) {
 	]);
 	const sides = ['compare.better', 'compare.differ', 'compare.source'];
 	assert.deepEqual(texts(html, 'h4'), [...sides, ...sides]);
-	assert.deepEqual(texts(html, 'p').filter((text) => !text.includes('compare.')), ['Sum']);
+	assert.deepEqual(
+		texts(html, 'p').filter((text) => !text.includes('compare.')),
+		['Sum']
+	);
 	assert.deepEqual(texts(html, 'h3'), ['Name b', 'Name d', 'Name a', 'Name c']);
 	assert.deepEqual(attributes(html, 'a', 'href'), [
 		'https://b.test/1',
@@ -217,7 +220,10 @@ async function linuxChooser(site) {
 		elements(html, 'a').map(({ attributes: a, text }) => [a.href, a['data-files'], text]),
 		[['https://files.test/a.deb', 'a.deb b.deb', 'download.linux.methods.deb.action']]
 	);
-	const card = (id) => [`download.linux.methods.${id}.update`, `download.linux.methods.${id}.tested`];
+	const card = (id) => [
+		`download.linux.methods.${id}.update`,
+		`download.linux.methods.${id}.tested`
+	];
 	// The second paragraph is the select and the third the empty live region.
 	assert.deepEqual(
 		texts(html, 'p').filter((_, index) => index !== 1),

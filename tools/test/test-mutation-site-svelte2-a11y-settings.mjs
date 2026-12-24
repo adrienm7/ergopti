@@ -50,7 +50,11 @@ function fakeStore() {
 		}
 	};
 	// The statement link must not leave the page under test.
-	document.addEventListener('click', (event) => event.target.closest?.('a') && event.preventDefault(), true);
+	document.addEventListener(
+		'click',
+		(event) => event.target.closest?.('a') && event.preventDefault(),
+		true
+	);
 }
 
 /** The same store, holding every checkbox's second value before the page starts. */
@@ -77,7 +81,9 @@ await run('site accessibility settings', async () => {
 	const view = await site.mount(COMPONENT, {}, { init });
 	const { page } = view;
 	const checked = () =>
-		page.evaluate(() => [...document.querySelectorAll('input[type=checkbox]')].map((i) => i.checked));
+		page.evaluate(() =>
+			[...document.querySelectorAll('input[type=checkbox]')].map((i) => i.checked)
+		);
 	const values = () =>
 		page.evaluate(() => [...document.querySelectorAll('select')].map((s) => s.value));
 	const isOpen = () => page.evaluate(() => document.querySelector('dialog').matches(':modal'));
