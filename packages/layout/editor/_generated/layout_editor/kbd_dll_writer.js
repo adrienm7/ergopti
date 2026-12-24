@@ -1333,7 +1333,7 @@ const keypad = (sc) => Boolean(C.DEFAULT_SCANCODES[sc] & C.SC_FLAGS.NUMPAD);
 
 /** The virtual key of a scan code in the standard table (0: none), keypad keys under Num Lock. */
 function defaultVk(sc) {
-	if (keypad(sc) && NUM_LOCK_VK.has(sc)) return NUM_LOCK_VK.get(sc);
+	if (NUM_LOCK_VK.has(sc)) return NUM_LOCK_VK.get(sc);
 	const vk = C.DEFAULT_SCANCODES[sc] & 0xff;
 	return vk === C.VK_FOLLOW_ROW ? 0 : vk;
 }
@@ -1416,7 +1416,7 @@ function toSource(model, options) {
 	const unplacedNames = {};
 	model.keys.forEach((key, index) => {
 		const sc = scOfVk.get(key.vk);
-		const code = sc === undefined ? undefined : bySc.get(sc);
+		const code = bySc.get(sc);
 		if (code === undefined) fail('source_key_unplaced', `keys[${index}]`);
 		if (key.attributes & C.ATTRIBUTES.sgcaps) fail('source_sgcaps_unsupported', `keys[${index}]`);
 		if (key.attributes & C.ATTRIBUTES.kanalok) fail('source_kanalok_unsupported', `keys[${index}]`);
@@ -1531,9 +1531,9 @@ function fromSource(source, options) {
 		keys: { ...layer.keys, ...(layer.platform_keys || {}).windows }
 	}));
 	const flags = (source.windows && source.windows.flags) || [];
-	const altgr =
-		flags.includes('altgr') ||
-		layers.some((layer) => layer.required.includes('alt_right') || layer.required.includes('alt'));
+	const altgr = layers.some(
+		(layer) => layer.required.includes('alt_right') || layer.required.includes('alt')
+	);
 	const { byCode } = scanTable(options.physicalKeys);
 	const omitted = [];
 	const columns = [];
@@ -1611,8 +1611,7 @@ function fromSource(source, options) {
 	const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 	const placedCodes = [...byCode.keys()].filter((c) => codes.has(c));
 	// An E0 key (keypad divide, keypad Enter…) keeps its standard virtual key.
-	const e0Of = (sc) =>
-		sc >= 0x100 ? C.DEFAULT_E0.find(([low]) => low === (sc & 0xff)) : undefined;
+	const e0Of = (sc) => C.DEFAULT_E0.find(([low]) => (low | 0x100) === sc);
 	const ownVk = new Map();
 	for (const code of placedCodes) {
 		const sc = byCode.get(code);
@@ -1633,7 +1632,7 @@ function fromSource(source, options) {
 	// with its own row can move; two keys of one virtual key share one row.
 	const movable = placedCodes.filter((code) => {
 		const sc = byCode.get(code);
-		return sc < 0x100 && !keypad(sc);
+		return e0Of(sc) === undefined && !keypad(sc);
 	});
 	const firstOfVk = new Map();
 	for (const code of movable)
@@ -1674,44 +1673,42 @@ function fromSource(source, options) {
 		const cells = columnLayers.map(cellOf);
 		let attributes = 0;
 		let capsCells;
-		if (capsLayers.size) {
-			const cellAt = (mask) => (columns.includes(mask) ? cells[columns.indexOf(mask)] : null);
-			// Read once: a mapping that is no character is listed once in `omitted`.
-			const capsCell = new Map([...capsLayers].map(([mask, layer]) => [mask, cellOf(layer)]));
-			const capsAt = (mask) => (capsCell.has(mask) ? capsCell.get(mask) : cellAt(mask));
-			// Each pair of a column and its Shift: unchanged, swapped (CAPLOK for the
-			// base pair, CAPLOKALTGR for the AltGr pair), or anything else, which only
-			// a Caps Lock row (SGCAPS) holds: Kana has no Caps Lock attribute of its own.
-			const swapped = (low) => {
-				const high = low | C.MOD_BITS.shift;
-				return (
-					same(capsAt(low), cellAt(high)) &&
-					same(capsAt(high), cellAt(low)) &&
-					!same(cellAt(low), cellAt(high))
-				);
-			};
-			const unchanged = (mask) => same(capsAt(mask), cellAt(mask));
-			const pairs = [...new Set(columns.map((mask) => mask & ~C.MOD_BITS.shift))];
-			const kinds = pairs.map((low) =>
-				unchanged(low) && unchanged(low | C.MOD_BITS.shift)
-					? 'same'
-					: swapped(low) && (low === 0 || (altgr && low === ALTGR))
-						? 'swap'
-						: 'row'
+		const cellAt = (mask) => (columns.includes(mask) ? cells[columns.indexOf(mask)] : null);
+		// Read once: a mapping that is no character is listed once in `omitted`.
+		const capsCell = new Map([...capsLayers].map(([mask, layer]) => [mask, cellOf(layer)]));
+		const capsAt = (mask) => (capsCell.has(mask) ? capsCell.get(mask) : cellAt(mask));
+		// Each pair of a column and its Shift: unchanged, swapped (CAPLOK for the
+		// base pair, CAPLOKALTGR for the AltGr pair), or anything else, which only
+		// a Caps Lock row (SGCAPS) holds: Kana has no Caps Lock attribute of its own.
+		const swapped = (low) => {
+			const high = low | C.MOD_BITS.shift;
+			return (
+				same(capsAt(low), cellAt(high)) &&
+				same(capsAt(high), cellAt(low)) &&
+				!same(cellAt(low), cellAt(high))
 			);
-			if (kinds.includes('row')) {
-				attributes |= C.ATTRIBUTES.sgcaps;
-				capsCells = columns.map((mask) => capsAt(mask));
-				if (capsCells.some((cell) => cell && (own(cell, 'dead') || own(cell, 'ligature'))))
-					fail('source_caps_lock_row_dead_or_ligature', `keys.${code}`);
-				if (cells.some((cell) => cell && own(cell, 'dead')))
-					fail('source_caps_lock_row_beside_dead_key', `keys.${code}`);
-			} else
-				pairs.forEach((low, i) => {
-					if (kinds[i] !== 'swap') return;
-					attributes |= low === 0 ? C.ATTRIBUTES.caplok : C.ATTRIBUTES.caplokaltgr;
-				});
-		}
+		};
+		const unchanged = (mask) => same(capsAt(mask), cellAt(mask));
+		const pairs = [...new Set(columns.map((mask) => mask & ~C.MOD_BITS.shift))];
+		const kinds = pairs.map((low) =>
+			unchanged(low) && unchanged(low | C.MOD_BITS.shift)
+				? null
+				: swapped(low) && (low === 0 || (altgr && low === ALTGR))
+					? 'swap'
+					: 'row'
+		);
+		if (kinds.includes('row')) {
+			attributes |= C.ATTRIBUTES.sgcaps;
+			capsCells = columns.map((mask) => capsAt(mask));
+			if (capsCells.some((cell) => cell && (own(cell, 'dead') || own(cell, 'ligature'))))
+				fail('source_caps_lock_row_dead_or_ligature', `keys.${code}`);
+			if (cells.some((cell) => cell && own(cell, 'dead')))
+				fail('source_caps_lock_row_beside_dead_key', `keys.${code}`);
+		} else
+			pairs.forEach((low, i) => {
+				if (kinds[i] !== 'swap') return;
+				attributes |= low === 0 ? C.ATTRIBUTES.caplok : C.ATTRIBUTES.caplokaltgr;
+			});
 		if (fields.caps_lock === 'shift') attributes |= C.ATTRIBUTES.caplok;
 		if (fields.caps_lock === 'separate') fail('source_sgcaps_unsupported', `keys.${code}`);
 		if (fields.caps_altgr) attributes |= C.ATTRIBUTES.caplokaltgr;
