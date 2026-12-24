@@ -55,6 +55,33 @@ helpers.describe("error notification template (notification-template-transport)"
 			end
 		end)
 	end)
+end)
+
+helpers.describe("error notification preparation", function()
+	helpers.it("spends no scan budget on a template equal to its message, and still delivers it", function()
+		TransportFixture.with_fixture(function()
+			local message = string.rep("m", 25000)
+			for _, case in ipairs({
+				-- The line and the message take 50000 of the tick's 65536 bytes.
+				{ template = message, ticks = 1 },
+				{ template = string.rep("t", 25000), ticks = 2 },
+			}) do
+				local context = TransportFixture.new_context({ batch_records = 64 })
+				TransportFixture.configure(context)
+				context.transport.enqueue(message, "error").notification =
+					{ module_name = "m", message = message, template = case.template }
+				local ticks = 0
+				repeat
+					ticks = ticks + 1
+					context.state.pump()
+				until #context.state.sends > 1 or ticks == 5
+				helpers.assert_eq(ticks, case.ticks)
+				context:ack(context.state.sends[2].tag)
+				local delivered = context.state.delivered[#context.state.delivered].notification
+				helpers.assert_eq({ delivered.message == message, delivered.template == case.template }, { true, true })
+			end
+		end)
+	end)
 
 	helpers.it("reports a field that cannot become text without publishing the line", function()
 		TransportFixture.with_fixture(function()
