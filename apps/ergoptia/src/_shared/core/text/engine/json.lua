@@ -256,6 +256,8 @@ local function decode(raw, lossless, source_members)
 					or mantissa:match("^%-?0%.%d+$") or mantissa:match("^%-?[1-9]%d*%.%d+$")) then return nil end
 				if not number or number == math.huge or number == -math.huge then return nil end
 			end
+			-- Lua 5.4 reads this text as the integer 0, which holds no sign.
+			if token == "-0" then return -0.0 end
 			return number
 		end
 

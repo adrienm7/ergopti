@@ -6,3 +6,4 @@ local Json = require("core.text.engine.json")
 
 require("tests.lua.core_text.json_values_contract").register(helpers, Json)
 require("tests.lua.core_text.json_edit_contract").register(helpers, Json)
+require("tests.lua.core_text.json_negative_zero_contract")(helpers, Json)
