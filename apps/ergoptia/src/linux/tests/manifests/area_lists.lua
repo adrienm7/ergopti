@@ -1,4 +1,4 @@
---- tests/manifests/all.lua
+--- tests/manifests/area_lists.lua
 
 --- ==============================================================================
 --- MODULE: Linux Test Modules By Area
