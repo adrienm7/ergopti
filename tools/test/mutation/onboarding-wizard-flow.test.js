@@ -467,7 +467,11 @@ test('loaded values are taken only for the pending request and folder', () => {
 	page.el('config-input').fire('input');
 	page.window.applyCurrentValues({ request: 1, values });
 	assert.equal(page.el('config-input').value, '/other');
+	page.el('config-input').value = '/new';
+	page.el('config-input').fire('input');
+	page.taken();
 	page.next();
+	assert.equal(page.taken()[0].action, 'loadExistingConfig', 'the dropped reply loaded nothing');
 	assert.equal(page.el('page-yes').checked, false);
 });
 
@@ -573,6 +577,12 @@ test('the question radios do nothing away from a page', () => {
 	const page = open();
 	answer(page, true);
 	assert.deepEqual(page.taken(), []);
+	toPage(page);
+	assert.equal(page.el('page-yes').checked, false);
+});
+
+test('a host with no configuration in force may send null', () => {
+	const page = open({ data: { current: null } });
 	toPage(page);
 	assert.equal(page.el('page-yes').checked, false);
 });
