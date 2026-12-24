@@ -1133,14 +1133,16 @@ var KEYVIZ = (function(exports) {
 		if (custom.badge !== void 0 && (typeof custom.badge !== "string" || custom.badge === "" || Array.from(custom.badge).length > BADGE_MAX)) throw new Error(`${where}.badge must be a text of 1 to ${BADGE_MAX} characters`);
 	}
 	/**
-	* The legends a keycap prints: a letter whose Shift output is its capital shows
-	* the capital alone, centred; any other key keeps its slots.
+	* The legends a keycap prints: a letter whose Shift output is its capital shows it
+	* alone, centred; any other key keeps its slots. A Turkish İ lowers to i and a dot.
 	*/
 	function keycap(legends) {
 		const base = legends.find((entry) => entry.slot === "base");
 		const shift = legends.find((entry) => entry.slot === "shift");
 		if (!base || !shift || base.kind !== "text" || shift.kind !== "text") return legends;
-		if (!(Array.from(base.value).length === 1 && /\p{L}/u.test(base.value)) || base.value.toLocaleUpperCase() !== shift.value || base.value === shift.value) return legends;
+		const letter = Array.from(base.value).length === 1 && /\p{L}/u.test(base.value);
+		const isCapital = base.value.toUpperCase() === shift.value || shift.value.toLowerCase().startsWith(base.value);
+		if (!letter || !isCapital || base.value === shift.value) return legends;
 		const others = legends.filter((entry) => entry !== base && entry !== shift);
 		return others.length ? [shift, ...others] : [{
 			...shift,

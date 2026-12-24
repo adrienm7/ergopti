@@ -18,7 +18,8 @@
  *    the messages and the programs a script starts keep the user's language.
  * 2. [:alnum:] is no way out: it accepts é.
  * 3. A page folds with toLowerCase: toLocaleLowerCase made « Insert » « ınsert » in
- *    Turkish, and a search for « insert » found nothing.
+ *    Turkish, and a search for « insert » found nothing. toLocaleUpperCase names its
+ *    language: without one the i key of a French layout read « İ ».
  * 4. « case x in [a-z] » stays allowed: Bash reads the ranges of a glob as ASCII.
  * ==============================================================================
  */
@@ -43,7 +44,8 @@ const FUNCTION = /^[ \t]*(?:function[ \t]+)?[\w-]+[ \t]*\(\)[ \t]*\{/;
 
 const PAGES = /^(?:apps|packages)\/.*\.js$/;
 const GENERATED_PAGE = /\/(?:_generated|vendor)\//;
-const LANGUAGE_FOLD = 'toLocaleLowerCase(';
+// Without a language they take the browser's, whatever the page or the layout is in.
+const LANGUAGE_FOLD = /toLocaleLowerCase\(|toLocaleUpperCase\(\)/;
 
 const lineOf = (source, index) => source.slice(0, index).split('\n').length;
 
@@ -130,8 +132,9 @@ assert(
 );
 for (const file of pages) {
 	const source = read(file);
-	const at = source.indexOf(LANGUAGE_FOLD);
-	if (at >= 0) refused.push(`${file}:${lineOf(source, at)}  ${LANGUAGE_FOLD}) (use toLowerCase)`);
+	const at = source.search(LANGUAGE_FOLD);
+	if (at >= 0)
+		refused.push(`${file}:${lineOf(source, at)}  a case change by the browser's language`);
 }
 assert.deepEqual(refused, [], `these follow the user's language:\n  ${refused.join('\n  ')}`);
 console.log(
