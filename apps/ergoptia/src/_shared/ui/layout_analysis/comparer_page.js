@@ -575,6 +575,8 @@
 		// The layouts the user keeps (imported here, in the host's store or this
 		// browser's storage): the ones « Rename », « Duplicate » and « Remove » manage.
 		const own = new Set(imported.map((layout) => layout.id));
+		// Whether the host's store has yet to hand over the layouts it keeps.
+		let storePending = Boolean(HOST.store);
 		// Whether the presets' lists are drawn (wirePresets), so a save can mark the one in use.
 		let presetsReady = false;
 		const layouts = E.libraryLayouts()
@@ -2902,8 +2904,13 @@
 				})
 			);
 			const families = Array.from(new Set(layouts.map((l) => l.family).filter(Boolean))).sort();
-			state.table.family = fillSelect(
-				$('la-row-family'),
+			// Until the host's store answers, a saved choice it may still offer holds.
+			const choose = (id, entries, value) => {
+				const shown = fillSelect($(id), entries, value);
+				return storePending ? value : shown;
+			};
+			state.table.family = choose(
+				'la-row-family',
 				[[ALL, t('layout_analysis.table.family_all')]].concat(
 					// A family is named by its first layout's name (Ergopti, Bépo…).
 					families.map((family) => [family, layouts.find((l) => l.family === family).name])
@@ -2917,14 +2924,10 @@
 			const languageEntries = [[ALL, t('layout_analysis.filter.language_all')]].concat(
 				languages.map((id) => [id, languageName(id)])
 			);
-			state.table.origin = fillSelect($('la-row-origin'), originEntries, state.table.origin);
-			state.table.language = fillSelect(
-				$('la-row-language'),
-				languageEntries,
-				state.table.language
-			);
-			state.pick.origin = fillSelect($('la-pick-origin'), originEntries, state.pick.origin);
-			state.pick.language = fillSelect($('la-pick-language'), languageEntries, state.pick.language);
+			state.table.origin = choose('la-row-origin', originEntries, state.table.origin);
+			state.table.language = choose('la-row-language', languageEntries, state.table.language);
+			state.pick.origin = choose('la-pick-origin', originEntries, state.pick.origin);
+			state.pick.language = choose('la-pick-language', languageEntries, state.pick.language);
 			$('la-row-complete').value = state.table.complete;
 			$('la-row-name').value = state.table.name;
 			$('la-row-min').value = state.table.min === null ? '' : String(state.table.min);
@@ -8189,10 +8192,16 @@
 			if (HOST.store)
 				HOST.store.list().then(
 					(list) => {
+						storePending = false;
 						for (const layout of list) own.add(layout.id);
 						addLayouts(list);
 					},
-					() => showStatus(t('layout_analysis.status.store_failed'))
+					() => {
+						storePending = false;
+						fillTableOptions();
+						render();
+						showStatus(t('layout_analysis.status.store_failed'));
+					}
 				);
 		}
 
