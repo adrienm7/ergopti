@@ -1237,6 +1237,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-visual-geometry.cjs"],
 			"repro": "npm run test:visual-geometry"
+		},
+		{
+			"id": "analyzer-comparer-behaviour",
+			"ordinal": 989,
+			"name": "the Comparer's real page shows, saves and hands over what its reader asks",
+			"cmd": "node",
+			"args": ["tools/test/test-analyzer-comparer-behaviour.cjs"],
+			"repro": "npm run test:analyzer-comparer-behaviour"
 		}
 	]
 }
