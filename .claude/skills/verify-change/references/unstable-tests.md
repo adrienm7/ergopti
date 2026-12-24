@@ -32,6 +32,7 @@ the order.
   window, language…). « Test LEFT process state behind (…) » names the test to
   repair, never the ones after it. State nobody owns (the application in front,
   an expansion to undo) is put back before each test by `ProcessStatePutBack`.
+  The Wine list excuses what Wine cannot do, never what a listed test leaves.
 - macOS and Linux: production modules and test helpers are loaded again for each
   file (`_shared/tests/lua/core_lifecycle/module_isolation.lua`).
 - The desktop is shared: a case that is not about the focus runs its typing in
