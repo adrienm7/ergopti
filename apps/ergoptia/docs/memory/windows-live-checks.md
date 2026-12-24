@@ -30,6 +30,14 @@ the close with a one-shot timer and wait on the main thread. No timer runs while
 a native popup menu is open (the key-combination pair menu): build it through
 its test seam and post the chosen row instead of showing it.
 
+### project-live-checks-serve-below-the-lowest-timer
+
+The command loop is a thread that never ends, and AutoHotkey runs no timer whose
+priority is below the running thread's. The hotstring bubble is drawn by a timer
+of priority -1 (`PREVIEW_RENDER_TIMER_PRIORITY`), so at the normal priority it
+was computed and never drawn, which read as a defect of the driver (2026-12-24).
+The loop takes that priority: lower it again if a timer goes lower.
+
 ### project-live-checks-real-keys-need-send-event-and-a-quiet-desktop
 
 Input a separate process sends with `SendInput` at level 0 reaches hotkeys but

@@ -149,8 +149,11 @@ const CHECKS = [
 			const measured = session
 				.logLines('Reload completed in ')
 				.map((line) => Number(/Reload completed in (\d+) ms/.exec(line)?.[1]));
-			if (measured.length !== 3 || measured.some((ms) => !Number.isFinite(ms)))
-				return fail(`TIM-01: ${measured.length} reload measures for 3 reloads`);
+			// A source run whose saved AI menus were recorded in the other pause state
+			// restarts once more by itself, into the whole AI graph (ai/off_variant.ahk).
+			const reloads = 3 + session.logLines('reloading into the full graph').length;
+			if (measured.length !== reloads || measured.some((ms) => !Number.isFinite(ms)))
+				return fail(`TIM-01: ${measured.length} reload measures for ${reloads} reloads`);
 			const budget = Number(
 				/^driver_reload_ms\s*=\s*(\d+)/m.exec(
 					fs.readFileSync(
