@@ -16,6 +16,7 @@
 
 const assert = require('node:assert/strict');
 const sr = require('./screen-reader/phrases.cjs');
+const { DRY_ROLE_SPEECH } = require('./screen-reader/readers.cjs');
 
 let checks = 0;
 const check = (condition, label) => {
@@ -205,6 +206,23 @@ check(
 		null,
 	'a disabled state not said'
 );
+for (const spoken of [
+	'Chercher, search edit, blank',
+	'Chercher, search text field',
+	'Chercher, entry'
+])
+	check(
+		sr.controlMismatch(spoken, { role: 'searchbox', name: 'Chercher' }) === null,
+		'search field accepted: ' + spoken
+	);
+check(
+	sr.controlMismatch('Chercher, button', { role: 'searchbox', name: 'Chercher' }) !== null,
+	'a search field said as a button refused'
+);
+// The dry reader says each role in words a real reader uses, or a page with
+// that role (a search field) fails the walk for a word no reader says.
+for (const [role, words] of Object.entries(sr.ROLE_WORDS))
+	check(words.test(DRY_ROLE_SPEECH[role] || role), 'the dry reader names the role ' + role);
 
 // Live regions.
 check(
