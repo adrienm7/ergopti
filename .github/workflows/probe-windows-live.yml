@@ -1,0 +1,62 @@
+# .github/workflows/probe-windows-live.yml
+#
+# A trial on the branch fix-ci-reds-b24 alone, never merged: which of the checks
+# of tools/maintainer/windows-live-checks.cjs, written for the maintainer's PC,
+# pass on a hosted Windows desktop. Second trial.
+
+name: Probe the Windows live checks
+
+on:
+  push:
+    branches: [fix-ci-reds-b24]
+    paths: [.github/workflows/probe-windows-live.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  live:
+    name: Live checks
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.node-version'
+          cache: 'npm'
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Install the dependencies
+        run: npm ci
+
+      - name: Install the authenticated AutoHotkey runtime
+        uses: ./.github/actions/install-autohotkey
+
+      - name: Build what the driver loads
+        shell: pwsh
+        run: |
+          ./tools/build/build_windows_nav_owner.ps1
+          ./tools/build/build_windows_screen_vision.ps1
+          ./tools/build/build_windows_script_assemblies.ps1
+          npm run build:manifest
+          if ($LASTEXITCODE -ne 0) { throw 'The manifest was not generated.' }
+
+      - name: Run every live check
+        shell: pwsh
+        run: node tools/maintainer/windows-live-checks.cjs --keep --strict
+
+      - name: Keep the report and the logs of the drivers
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-live-checks-${{ github.run_id }}-${{ github.run_attempt }}
+          retention-days: 3
+          path: |
+            ~/AppData/Local/Temp/ergopti-live-checks-report.json
+            ~/AppData/Local/Temp/ergopti-live-*/**/logs/**
+            ~/AppData/Local/Temp/ergopti-live-*/**/live/**
