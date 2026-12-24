@@ -2,15 +2,15 @@
 	"title": "Optimot ou {@layout} : quelle disposition de clavier choisir ?",
 	"description": "Optimot et {@layout} sur les mêmes textes français et anglais : confort, code, raccourcis, apprentissage, systèmes, et ce que chacune fait mieux.",
 	"heading": "Optimot ou {@layout} : quelle disposition choisir ?",
-	"lead": "Deux dispositions pour le français et l’anglais, et l’une est née de l’autre. Optimot tape bien plus de caractères et a une version pour les claviers en colonnes. Avec {@layout}, un même doigt tape moins souvent deux lettres de suite, et les chiffres viennent sans Maj.",
+	"lead": "Deux dispositions pour le français et l’anglais, et l’une est née de l’autre. Optimot tape bien plus de caractères et a une version pour les claviers en colonnes. Avec {@layout}, un même doigt tape moins souvent deux lettres de suite, et les chiffres se tapent sans Maj. {@layout} est notre disposition.",
 	"choose": {
 		"title": "La réponse courte.",
-		"lead": "En français, les deux sont proches : c’est souvent le reste qui décide.",
+		"lead": "Selon notre propre note, les deux sont proches en français : c’est souvent le reste qui décide.",
 		"items": {
 			"optimot": [
 				"Pour les caractères rares : sciences, phonétique, grec, cyrillique ou autres langues d’Europe.",
-				"Sur un clavier en colonnes, d’un bloc ou en deux parties : ses pilotes ont une version faite pour eux.",
-				"Pour des symboles de code sans AltGr : elle en tape {keys.optimot.base} sur les {keys.symbols} comptés avec une seule touche, contre {keys.ergopti.base} pour {@layout}.",
+				"Sur un clavier orthogonal ou à colonnes décalées, d’un bloc ou en deux parties : ses pilotes en ont une version à part.",
+				"Pour des symboles de code sans AltGr : sur les {keys.symbols} que nous avons comptés, elle en tape {keys.optimot.base} avec une seule touche, contre {keys.ergopti.base} pour {@layout}.",
 				"Pour garder les raccourcis de l’AZERTY ou du QWERTY : ses pilotes pour Windows et macOS proposent les deux."
 			],
 			"ergopti": [
@@ -27,11 +27,11 @@
 		"items": {
 			"french": {
 				"verdict": "{@layout}, de peu",
-				"text": "Notre note place {@layout} devant sur {ahead.ergopti.fr} textes français sur {ahead.texts.fr}. Optimot gagne sur les sous-titres de films, et les livres les donnent à égalité. Avec {@layout}, un seul doigt tape {fr.sfb.ergopti} des paires de lettres, contre {fr.sfb.optimot}. Optimot répond par moins de grands écarts entre la rangée du haut et celle du bas, et par plus de roulements vers l’intérieur de la main."
+				"text": "Notre note place {@layout} devant sur {ahead.ergopti.fr} textes français sur {ahead.texts.fr}. Optimot gagne sur les sous-titres de films, et les livres les donnent à égalité. Avec {@layout}, {fr.sfb.ergopti} des paires de lettres sont tapées par un même doigt, contre {fr.sfb.optimot} avec Optimot. Celle-ci répond par moins de grands écarts entre la rangée du haut et celle du bas, et par plus de roulements vers l’intérieur de la main."
 			},
 			"english": {
 				"verdict": "{@layout}",
-				"text": "Elle est devant sur {ahead.ergopti.en} textes anglais sur {ahead.texts.en} : {en.mark.ergopti} contre {en.mark.optimot} sur Wikipédia. L’auteur d’Optimot le dit clairement : le français passe d’abord, l’anglais ensuite. Même en anglais, Optimot garde moins de grands écarts entre les rangées."
+				"text": "Selon la même note, elle est devant sur {ahead.ergopti.en} textes anglais sur {ahead.texts.en} : {en.mark.ergopti} contre {en.mark.optimot} sur Wikipédia. L’auteur d’Optimot le dit clairement : le français passe en premier, l’anglais ensuite. Même en anglais, Optimot garde moins de grands écarts entre les rangées."
 			},
 			"both": {
 				"verdict": "{@layout} pour deux langues, Optimot au-delà",
@@ -39,11 +39,11 @@
 			},
 			"code": {
 				"verdict": "Deux choix opposés",
-				"text": "Pas de note ici : nous n’avons mesuré aucun texte de code. Les fichiers montrent deux idées. Optimot donne {keys.optimot.base} symboles sur {keys.symbols} avec une seule touche, comme ( ) / = et \", et met les chiffres sous Maj. {@layout} donne les chiffres avec une seule touche et place {keys.ergopti.option} symboles sous AltGr, tous sur les trois rangées de lettres, près des doigts au repos. L’auteur d’Optimot a mesuré un texte anglais plein de symboles et voit Optimot devant les dispositions anglaises ; {@layout} n’est pas dans cette comparaison."
+				"text": "Pas de note ici : nous n’avons mesuré aucun texte de code. Les fichiers des deux dispositions montrent deux idées opposées. Optimot donne {keys.optimot.base} symboles sur {keys.symbols} avec une seule touche, comme ( ) / = et \", et met les chiffres sous Maj. {@layout} donne les chiffres avec une seule touche et place {keys.ergopti.option} symboles sous AltGr, tous sur les trois rangées de lettres, près des doigts au repos. L’auteur d’Optimot a mesuré un texte anglais plein de symboles et voit Optimot devant les dispositions anglaises ; {@layout} n’est pas dans cette comparaison."
 			},
 			"learning": {
 				"verdict": "Pas encore de réponse",
-				"text": "Nous n’avons trouvé aucune étude, ni sur l’une ni sur l’autre. Depuis l’AZERTY, aucune lettre ne garde sa place, ni sur l’une ni sur l’autre. Depuis le bépo, {kept.bepo.optimot} lettres sur {kept.letters} restent en place avec Optimot, et {kept.bepo.ergopti} avec {@layout}. Pour qui tape déjà en bépo, le chemin vers Optimot est plus court. Bépoète propose des leçons pour Optimot, et {@trainer} enseigne les deux dans le navigateur."
+				"text": "Nous n’avons trouvé aucune étude sur l’une ou sur l’autre. Aucune des deux ne laisse une lettre de l’AZERTY à sa place. Depuis le bépo, {kept.bepo.optimot} lettres sur {kept.letters} restent en place avec Optimot, et {kept.bepo.ergopti} avec {@layout}. Pour qui tape déjà en bépo, le chemin vers Optimot est plus court. Bépoète propose des leçons pour Optimot, et {@trainer} enseigne les deux dans le navigateur."
 			},
 			"shortcuts": {
 				"verdict": "Selon l’habitude",
@@ -51,7 +51,7 @@
 			},
 			"systems": {
 				"verdict": "Égalité sur les systèmes, Optimot pour les claviers",
-				"text": "Les deux ont des pilotes pour Windows, macOS et Linux, et Linux n’inclut ni l’une ni l’autre. Optimot a une version pour les claviers en colonnes ; {@layout} a besoin de toutes les touches d’un clavier complet. Sur Windows, l’auteur d’Optimot prévient que le pilote standard peut mal s’entendre avec des logiciels comme Firefox, et en propose deux autres. {@app}, notre application, n’est pas encore signée : Windows peut demander de confirmer son premier démarrage."
+				"text": "Les deux ont des pilotes pour Windows, macOS et Linux, mais Linux ne fournit d’origine ni l’une ni l’autre. Optimot a une version pour les claviers en colonnes ; {@layout} a besoin de toutes les touches d’un clavier complet. Sur Windows, l’auteur d’Optimot prévient que le pilote standard peut poser problème avec des logiciels comme Firefox, et en propose deux autres. {@app}, notre application, n’est pas encore signée : Windows peut demander de confirmer son premier démarrage."
 			},
 			"community": {
 				"verdict": "Petite des deux côtés",
@@ -71,14 +71,14 @@
 					"Une seconde touche d’effacement au milieu du clavier, pour l’un ou l’autre index."
 				],
 				"weak": [
-					"L’auriculaire droit tape {finger.fr.rp.optimot} des touches, contre {finger.fr.rp.ergopti}. L’équipe d’Ergo‑L trouve {quoted.pinky_ergol} %, l’auteur d’Optimot {quoted.pinky_author} %.",
+					"L’auriculaire droit tape {finger.fr.rp.optimot} des touches, contre {finger.fr.rp.ergopti}. L’équipe d’Ergo‑L trouve, pour ce doigt, {quoted.pinky_ergol} %, et l’auteur d’Optimot {quoted.pinky_author} %.",
 					"Les chiffres demandent Maj. Son auteur l’a choisi : d’après ses comptes, le français utilise davantage les symboles de cette rangée que la plupart des chiffres.",
 					"Vendre la disposition, ou ce qui en est tiré, demande l’accord de son auteur. L’usage personnel et professionnel est libre."
 				]
 			},
 			"ergopti": {
 				"strong": [
-					"Moins de paires tapées par un seul doigt : {fr.sfb.ergopti} contre {fr.sfb.optimot}, et {en.sfb.ergopti} contre {en.sfb.optimot} en anglais.",
+					"Moins de paires tapées par un même doigt : {fr.sfb.ergopti} contre {fr.sfb.optimot}, et {en.sfb.ergopti} contre {en.sfb.optimot} en anglais.",
 					"Les chiffres avec une seule touche, et copier, coller, couper et annuler sous la main gauche.",
 					"La licence MIT : tout le monde peut l’utiliser, la modifier et la vendre."
 				],
@@ -93,7 +93,7 @@
 	},
 	"figures": {
 		"title": "Dix textes, une seule méthode.",
-		"lead": "QWERTY vaut {reference.fr} sur chaque texte ; plus haut est mieux. Nous avons choisi les poids de cette note : les mesures comptent donc plus que le total."
+		"lead": "QWERTY vaut {reference.fr} sur chaque texte, et une note plus haute est meilleure. Nous avons choisi les poids de cette note : les mesures comptent donc plus que le total."
 	},
 	"boards": {
 		"title": "Presque la même main gauche, une autre main droite.",
@@ -103,7 +103,7 @@
 	"story": {
 		"title": "L’une vient de l’autre.",
 		"text": [
-			"{@layout} existe grâce à Optimot. En {quoted.ergopti_start}, son auteur tape en bépo et découvre Optimot : bien moins de paires sur un seul doigt, et des lettres mieux placées pour l’anglais. Les premières versions d’{@layout} s’appellent Optim7 et sont des variantes d’Optimot.",
+			"{@layout} existe grâce à Optimot. En {quoted.ergopti_start}, son auteur tape en bépo et découvre Optimot : bien moins de paires sur un même doigt, et des lettres mieux placées pour l’anglais. Les premières versions d’{@layout} s’appellent Optim7 et sont des variantes d’Optimot.",
 			"Puis les chemins se séparent. Optimot garde ses nombreuses touches mortes et ses symboles sur la rangée du haut. {@layout} en retire la plupart, rend cette rangée aux chiffres et déplace les consonnes pour gagner des roulements."
 		]
 	},
@@ -128,7 +128,7 @@
 			},
 			{
 				"question": "Peut-on essayer les deux sans rien installer ?",
-				"answer": "Oui. {@trainer} imite les deux dans le navigateur, et Bépoète imite Optimot."
+				"answer": "Oui. {@trainer} émule les deux dans le navigateur, et Bépoète émule Optimot."
 			}
 		]
 	},

@@ -725,7 +725,7 @@
 				"questions": "Questions",
 				"sources": "Sources"
 			},
-			"ours": "{@layout} is our layout: its author made this site. The figures come from our own analyser. Where the other layout is better, the page says so.",
+			"ours": "{@layout} is our layout: its author made this site. The figures come from our own analyzer. Where the other layout is better, the page says so.",
 			"choose": "Choose {name}",
 			"uses": {
 				"french": "Writing in French",
@@ -768,11 +768,11 @@
 				"sfb": "Two letters in a row with the same finger. Lower is better.",
 				"sfs": "The same finger again, one key later. Lower is better.",
 				"lsb": "The index reaches the middle of the keyboard, next to the middle finger. Lower is better.",
-				"scissors": "Two neighbouring fingers, one on the top row and one on the bottom row. Lower is better.",
+				"scissors": "Two neighboring fingers, one on the top row and one on the bottom row. Lower is better.",
 				"pinky_ring": "Two keys in a row for the little finger and the ring finger. Lower is better.",
 				"redirect": "Three keys of one hand that change direction. Lower is better.",
-				"roll_in": "Two keys that roll towards the index. Higher is better.",
-				"roll_out": "Two keys that roll towards the little finger. Higher is better.",
+				"roll_in": "Two keys that roll toward the index. Higher is better.",
+				"roll_out": "Two keys that roll toward the little finger. Higher is better.",
 				"alternation": "One hand, the other, then the first again. Higher is better.",
 				"home_row": "Keys typed where the fingers rest. Higher is better.",
 				"pinky_load": "The work of the two little fingers. Lower is better.",
@@ -785,7 +785,7 @@
 			"drawing": "The keys of {name}, without Shift",
 			"credit": "{name} {version}, by {author}, {licence}.",
 			"site": "Website of {name}",
-			"texts_used": "The texts and their licences",
+			"texts_used": "The texts and their licenses",
 			"read_on": "read on {date}",
 			"all": "All the layouts compared",
 			"index": {

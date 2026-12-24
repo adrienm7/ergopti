@@ -2,22 +2,22 @@
 	"title": "Optimot vs {@layout}: which keyboard layout to choose?",
 	"description": "Optimot and {@layout} on the same French and English texts: comfort, code, shortcuts, learning and systems, and what each layout does better.",
 	"heading": "Optimot or {@layout}: which layout to choose?",
-	"lead": "Two layouts for French and English, and one grew out of the other. Optimot types far more characters and has a version for column keyboards. {@layout} types fewer pairs of letters with one finger and gives the digits without Shift.",
+	"lead": "Two layouts for French and English, and one grew out of the other. Optimot types far more characters and has a version for column keyboards. {@layout} types fewer pairs of letters with one finger and gives the digits without Shift. {@layout} is our own layout.",
 	"choose": {
 		"title": "The short answer.",
-		"lead": "In French the two are close: the rest often decides.",
+		"lead": "By our own score, the two are close in French: the rest often decides.",
 		"items": {
 			"optimot": [
 				"For rare characters: sciences, phonetics, Greek, Cyrillic, or other languages of Europe.",
 				"On a column keyboard, split or not: its drivers have a version for them.",
-				"For code symbols without AltGr: it types {keys.optimot.base} of the {keys.symbols} we counted with one key, {@layout} {keys.ergopti.base}.",
+				"For code symbols without AltGr: of the {keys.symbols} we counted, it types {keys.optimot.base} with one key, against {keys.ergopti.base} for {@layout}.",
 				"To keep QWERTY or AZERTY shortcuts: its drivers for Windows and macOS offer both."
 			],
 			"ergopti": [
 				"For a lot of English: its score is higher on {ahead.ergopti.en} of {ahead.texts.en} English texts.",
 				"For digits without Shift.",
 				"For copy and paste with the left hand while the right one holds the mouse.",
-				"For the app that goes with it, or for a licence without limits on commercial use."
+				"For the app that goes with it, or for a license without limits on commercial use."
 			]
 		}
 	},
@@ -27,15 +27,15 @@
 		"items": {
 			"french": {
 				"verdict": "{@layout}, by a little",
-				"text": "Our score puts {@layout} first on {ahead.ergopti.fr} of {ahead.texts.fr} French texts. Optimot wins on film subtitles, and the two are level on books. With {@layout}, one finger types {fr.sfb.ergopti} of the pairs of letters, against {fr.sfb.optimot}. Optimot answers with fewer stretches between the top and bottom rows, and with more rolls towards the inside of the hand."
+				"text": "Our score puts {@layout} first on {ahead.ergopti.fr} of {ahead.texts.fr} French texts. Optimot wins on film subtitles, and the two are level on books. With {@layout}, one finger types {fr.sfb.ergopti} of the pairs of letters, against {fr.sfb.optimot}. Optimot answers with fewer stretches between the top and bottom rows, and with more rolls toward the inside of the hand."
 			},
 			"english": {
 				"verdict": "{@layout}",
-				"text": "It comes first on {ahead.ergopti.en} of {ahead.texts.en} English texts: {en.mark.ergopti} against {en.mark.optimot} on Wikipedia. Optimot’s author says it plainly: French comes first, English second. Optimot still keeps fewer stretches between rows in English."
+				"text": "By the same score, it comes first on {ahead.ergopti.en} of {ahead.texts.en} English texts: {en.mark.ergopti} against {en.mark.optimot} on Wikipedia. Optimot’s author says it plainly: French comes first, English second. Optimot still keeps fewer stretches between rows in English."
 			},
 			"both": {
 				"verdict": "{@layout} for two languages, Optimot for more",
-				"text": "Switching between French and English favours {@layout}, because the gap opens in English. With a third language, the answer turns around: Optimot covers the languages of Europe with one dead key, while {@layout} was only designed for French and English."
+				"text": "Switching between French and English favors {@layout}, because the gap opens in English. With a third language, the answer turns around: Optimot covers the languages of Europe with one dead key, while {@layout} was only designed for French and English."
 			},
 			"code": {
 				"verdict": "Two opposite choices",
@@ -80,7 +80,7 @@
 				"strong": [
 					"Fewer pairs typed by one finger: {fr.sfb.ergopti} against {fr.sfb.optimot}, and {en.sfb.ergopti} against {en.sfb.optimot} in English.",
 					"Digits with one key, and copy, paste, cut and undo under the left hand.",
-					"The MIT licence: everyone may use it, change it and sell it."
+					"The MIT license: everyone may use it, change it and sell it."
 				],
 				"weak": [
 					"More stretches between rows, and more pairs for the little finger and the ring finger, in both languages.",
@@ -124,7 +124,7 @@
 			},
 			{
 				"question": "Is Optimot free?",
-				"answer": "Yes, at home and at work. Its licence, CC BY-NC-SA, asks to name its author, to share changes under the same licence, and to ask before any commercial use."
+				"answer": "Yes, at home and at work. Its license, CC BY-NC-SA, asks to name its author, to share changes under the same license, and to ask before any commercial use."
 			},
 			{
 				"question": "Can both be tried without installing anything?",

@@ -776,24 +776,24 @@
 				"alternation": "Une main, l’autre, puis de nouveau la première. Plus haut est mieux.",
 				"home_row": "Les touches tapées là où les doigts se reposent. Plus haut est mieux.",
 				"pinky_load": "Le travail des deux auriculaires. Plus bas est mieux.",
-				"distance": "Le chemin des doigts pour chaque caractère. Plus bas est mieux."
+				"distance": "La distance que parcourent les doigts pour chaque caractère. Plus bas est mieux."
 			},
-			"fingers": "En français, sans compter les pouces. Un doigt qui travaille moins se repose plus, et les auriculaires sont les plus faibles.",
-			"limits": "Calculés par {@lab}, avec ses réglages habituels : un clavier ISO aux rangées décalées, et pour chaque touche le doigt des cours de dactylographie. Ces chiffres comptent des mouvements. Ils ne mesurent ni la vitesse ni la douleur, et une autre note, avec d’autres poids, pourrait renverser un résultat serré.",
+			"fingers": "En français, sans compter les pouces. Mieux vaut ménager les auriculaires, qui sont les doigts les plus faibles.",
+			"limits": "Ces chiffres sont calculés par {@lab} avec ses réglages habituels : un clavier ISO aux rangées décalées, et pour chaque touche le doigt qu’enseignent les cours de dactylographie. Ils comptent des mouvements. Ils ne mesurent ni la vitesse ni la douleur, et une autre note, avec d’autres poids, pourrait renverser un résultat serré.",
 			"lab": "Ouvrir les deux dans {@lab}",
 			"scoring": "Comment nous notons une disposition",
-			"drawing": "Les touches d’{name}, sans Maj",
+			"drawing": "Les touches de la disposition {name}, sans Maj",
 			"credit": "{name} {version}, par {author}, {licence}.",
-			"site": "Site d’{name}",
+			"site": "Site de la disposition {name}",
 			"texts_used": "Les textes et leurs licences",
 			"read_on": "lu le {date}",
 			"all": "Toutes les dispositions comparées",
 			"index": {
 				"kicker": "Deux à deux",
-				"title": "Hésiter entre deux ?",
+				"title": "Une hésitation entre deux dispositions ?",
 				"lead": "Une page par paire : la réponse courte, puis les chiffres et les sources."
 			},
-			"page": "La page d’{name}",
+			"page": "La page de la disposition {name}",
 			"near": "En gras, la meilleure valeur. Un écart de moins de {gap} reste en maigre : c’est presque une égalité."
 		}
 	},
