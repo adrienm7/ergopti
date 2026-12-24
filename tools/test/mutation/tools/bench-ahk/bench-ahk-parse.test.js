@@ -134,8 +134,8 @@ test('each group removes exactly its top-level includes', (t) => {
 	const all = [...KEPT, ...Object.values(INCLUDED).flat()];
 	const groups = { ...INCLUDED };
 	// The folder groups also take the lines another group names.
-	// The AI group reads its own folder with forward slashes, as the entry writes it.
-	groups.ai = INCLUDED.ai.concat(INCLUDED.ai_graph[0], INCLUDED.ai_graph[2]);
+	// The entry writes one AI include with a backslash: the AI group takes it too.
+	groups.ai = INCLUDED.ai.concat(INCLUDED.ai_graph);
 	groups.vendor = INCLUDED.vendor.concat(INCLUDED.uia);
 	for (const [group, removed] of Object.entries(groups)) {
 		assert.equal(
