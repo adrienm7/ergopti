@@ -218,3 +218,38 @@ test('a Caps Lock mapping that types no character is listed once', () => {
 	});
 	assert.deepEqual(omitted, [{ path: 'layers.caps.keys.KeyA', reason: 'not_a_character' }]);
 });
+
+test('two Caps Lock layers of one column are refused, as two plain layers are', () => {
+	// Option is AltGr on Windows, whichever side the source names.
+	const layers = [
+		base({ KeyA: 'a' }),
+		mapped('altgr', ['alt_right'], { KeyA: 'æ' }),
+		mapped('caps_altgr', ['caps_lock', 'alt_right'], { KeyA: 'æ' })
+	];
+	assert.equal(rows(layers).length, 1);
+	assertRefused(
+		() => rows([...layers, mapped('caps_alt', ['caps_lock', 'alt'], { KeyA: 'x' })]),
+		'source_column_duplicate',
+		'layers.caps_alt'
+	);
+});
+
+test('an alternative of a Caps Lock layer Windows has no column for is listed', () => {
+	const alternatives = [
+		{ required: ['caps_lock'], optional: ['shift'] },
+		{ required: ['caps_lock', 'command'], optional: [] },
+		{ required: ['caps_lock', 'shift'], optional: [] },
+		// Without Caps Lock it selects a plain column, not this layer's.
+		{ required: [], optional: [] }
+	];
+	const { omitted } = convert({
+		layers: [base({ KeyA: 'a' }), { ...caps({ KeyA: 'a' }), alternatives }]
+	});
+	assert.deepEqual(
+		omitted,
+		[1, 2, 3].map((i) => ({
+			path: `layers.caps.alternatives[${i}]`,
+			reason: 'alternative_selector_not_on_windows'
+		}))
+	);
+});

@@ -294,25 +294,31 @@ function fromSource(source, options) {
 	// A Caps Lock layer of the base or Shift column becomes the key's CAPLOK or
 	// SGCAPS row, as kbd.h holds Caps Lock: an attribute, not a column.
 	const capsLayers = new Map();
-	for (const layer of layers) {
-		if (!layer.required.includes('caps_lock')) continue;
-		const mask = selectorMask(
-			{ required: layer.required.filter((id) => id !== 'caps_lock'), optional: layer.optional },
-			altgr
-		);
-		if (mask !== null) capsLayers.set(mask, layer);
-	}
-	const capsLayerIds = new Set([...capsLayers.values()].map((layer) => layer.id));
-	for (const layer of layers) {
-		if (capsLayerIds.has(layer.id)) continue;
-		const mask = selectorMask(layer, altgr);
+	const listAlternatives = (layer, mask, maskOf) =>
 		(layer.alternatives || []).forEach((alternative, i) => {
-			if (selectorMask(alternative, altgr) !== mask)
+			if (maskOf(alternative) !== mask)
 				omitted.push({
 					path: `layers.${layer.id}.alternatives[${i}]`,
 					reason: 'alternative_selector_not_on_windows'
 				});
 		});
+	// The column Caps Lock changes under a selector, or null without Caps Lock.
+	const capsMask = (selector) =>
+		selector.required.includes('caps_lock')
+			? selectorMask({ required: selector.required.filter((id) => id !== 'caps_lock') }, altgr)
+			: null;
+	for (const layer of layers) {
+		const mask = capsMask(layer);
+		if (mask === null) continue;
+		if (capsLayers.has(mask)) fail('source_column_duplicate', `layers.${layer.id}`);
+		capsLayers.set(mask, layer);
+		listAlternatives(layer, mask, capsMask);
+	}
+	const capsLayerIds = new Set([...capsLayers.values()].map((layer) => layer.id));
+	for (const layer of layers) {
+		if (capsLayerIds.has(layer.id)) continue;
+		const mask = selectorMask(layer, altgr);
+		listAlternatives(layer, mask, (alternative) => selectorMask(alternative, altgr));
 		if (mask === null) {
 			omitted.push({ path: `layers.${layer.id}`, reason: 'no_windows_column' });
 			continue;
