@@ -31,13 +31,13 @@ const {
 
 // The shift states kbd.h numbers: 1 Shift, 2 Ctrl, 4 Alt (AltGr is Ctrl + Alt).
 const STANDARD_COLUMNS = [
-	{ name: 'base', klc: '0', mac: [] },
-	{ name: 'shift', klc: '1', mac: ['shift'] },
-	{ name: 'ctrl', klc: '2', mac: null },
-	{ name: 'shift_ctrl', klc: '3', mac: null },
-	{ name: 'altgr', klc: '6', mac: ['option'] },
-	{ name: 'shift_altgr', klc: '7', mac: ['option', 'shift'] }
-];
+	['base', '0', []],
+	['shift', '1', ['shift']],
+	['ctrl', '2', null],
+	['shift_ctrl', '3', null],
+	['altgr', '6', ['option']],
+	['shift_altgr', '7', ['option', 'shift']]
+].map(([name, klc, mac]) => ({ name, klc, mac }));
 
 const KANA_COLUMNS = [
 	{ name: 'kana', klc: '8', mac: ['kana'] },
