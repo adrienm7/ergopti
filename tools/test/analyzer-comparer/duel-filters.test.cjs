@@ -12,7 +12,8 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { page$, t, copy, partial, awful, openEight, run } = require('./duel-helpers.cjs');
+const { name } = require('../../lib/products.cjs');
+const { HOUSE, page$, t, copy, partial, awful, openEight, run } = require('./duel-helpers.cjs');
 
 /** Every layout the page lists: the library and the three added. */
 const all = () => page$.E.libraryLayouts().length + 3;
@@ -37,7 +38,7 @@ async function checkFilters(page) {
 	const mark = page.of('ergol').score.mark;
 	const cases = [
 		['la-row-name', '  WERT ', ids((r) => r.layout.name.includes('WERT')), ''],
-		['la-row-family', 'ergopti', ['ergopti'], ''],
+		['la-row-family', HOUSE, [HOUSE], ''],
 		['la-row-origin', 'user', ids((r) => r.layout.id.startsWith('u_')), ''],
 		['la-row-origin', 'oxeylyzer', ['colemak'], ''],
 		['la-row-language', 'de', ['u_copy'], ''],
@@ -47,7 +48,7 @@ async function checkFilters(page) {
 		['la-row-max', String(mark), ids((r) => r.score.mark <= mark), ''],
 		['la-row-query', 'mine', ids((r) => r.layout.id.startsWith('u_')), ''],
 		['la-row-query', '!complete', ids((r) => r.incomplete), ''],
-		['la-row-query', `complete & mark > ${mark}`, ['ergopti'], ''],
+		['la-row-query', `complete & mark > ${mark}`, [HOUSE], ''],
 		['la-row-query', 'sfb > 20', ids((r) => r.metrics.sfb > 20), '']
 	];
 	for (const [field, value, expected, reset] of cases) {
@@ -120,7 +121,7 @@ function checkFacets(page) {
 	assert.equal(page.labels('la-row-family')[0], t('layout_analysis.table.family_all'));
 	assert.deepEqual(families.slice(1), Array.from(new Set(families.slice(1))).sort());
 	const familyName = (id) => page.labels('la-row-family')[families.indexOf(id)];
-	assert.equal(familyName('ergopti'), 'Ergopti');
+	assert.equal(familyName(HOUSE), name('layout', 'display'));
 	assert.equal(familyName('bepo'), 'bépo');
 
 	const listed = page$.E.libraryLayouts().concat(
