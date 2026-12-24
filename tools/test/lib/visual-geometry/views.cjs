@@ -68,6 +68,21 @@ async function inFrame(frame, act) {
 	}
 }
 
+/**
+ * Waits until what moves in a document has arrived: a panel that slides in is
+ * measured where it stops. An endless animation has no such place.
+ */
+const stillness = (frame) =>
+	frame.evaluate(async () => {
+		const ends = (animation) => animation.effect?.getComputedTiming().endTime !== Infinity;
+		await Promise.all(
+			document
+				.getAnimations()
+				.filter((animation) => ends(animation) && animation.playState === 'running')
+				.map((animation) => animation.finished.catch(() => null))
+		);
+	});
+
 /** Shows a page in a view; the frames of the page follow its text size. */
 async function showView(page, view) {
 	const { viewport, scheme, text } = view;
@@ -89,6 +104,7 @@ async function showView(page, view) {
 		await document.fonts.ready;
 		for (let frame = 0; frame < 4; frame++) await new Promise(requestAnimationFrame);
 	});
+	for (const frame of page.frames()) await inFrame(frame, stillness);
 }
 
 // The class a build gives a component's elements, different at each change of it.
