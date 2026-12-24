@@ -117,14 +117,15 @@
 	/** A short text made of a number and its unit, sign or slash. */
 	const isFigure = (element) => geometry.selectors.FIGURE.test(model.textOf(element));
 
-	/** The first figure of a tile; a table's own lines are the table rule's. */
+	/** The first figure of a tile; a table's lines and a chart's axis have their own order. */
 	function figureOf(tile) {
+		const elsewhere = `td, th, ${geometry.selectors.DRAWINGS}`;
 		return [tile, ...tile.querySelectorAll('*')].find(
 			(element) =>
+				!element.closest(elsewhere) &&
 				model.visible(element) &&
 				model.ownLines(element).length &&
-				isFigure(element) &&
-				!element.closest('td, th')
+				isFigure(element)
 		);
 	}
 

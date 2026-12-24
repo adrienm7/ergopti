@@ -35,6 +35,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { withMeasuredFonts } = require('../lib/measured-fonts.cjs');
 const { LANGUAGES, measureDocument } = require('../lib/visual-geometry/views.cjs');
 const { proveRules } = require('../lib/visual-geometry/proofs.cjs');
 const { walkApp, walkSite } = require('../lib/visual-geometry/walks.cjs');
@@ -93,25 +94,31 @@ function readArguments(args) {
 	};
 }
 
-/** Walks one part of the product and gathers its defects. */
-async function measure(options, chromium) {
+/** Walks one part of the product in an open browser and gathers its defects. */
+async function measure(options, browser) {
 	const defects = collector();
-	const executablePath = process.env.CHROMIUM_EXECUTABLE;
-	const browser = await chromium.launch({ ...(executablePath && { executablePath }) });
 	let renderings = 0;
-	let times;
-	try {
-		await proveRules(browser);
-		const walk = options.part === 'app' ? walkApp : walkSite;
-		times = await walk({ ...options, browser, workers: WORKERS }, async (rendering) => {
-			renderings++;
-			const added = defects.add(rendering, await measureDocument(rendering.frame));
-			if (options.shots) await shoot(rendering, added, options.shots);
-		});
-	} finally {
-		await browser.close();
-	}
+	await proveRules(browser);
+	const walk = options.part === 'app' ? walkApp : walkSite;
+	const times = await walk({ ...options, browser, workers: WORKERS }, async (rendering) => {
+		renderings++;
+		const added = defects.add(rendering, await measureDocument(rendering.frame));
+		if (options.shots) await shoot(rendering, added, options.shots);
+	});
 	return { defects, renderings, times };
+}
+
+/** Opens a browser with the same fonts on every Linux host while a function uses it. */
+function withBrowser(chromium, use) {
+	return withMeasuredFonts(async (env) => {
+		const executablePath = process.env.CHROMIUM_EXECUTABLE;
+		const browser = await chromium.launch({ env, ...(executablePath && { executablePath }) });
+		try {
+			return await use(browser);
+		} finally {
+			await browser.close();
+		}
+	});
 }
 
 const describeRow = (row) =>
@@ -141,7 +148,10 @@ function judge(rows, stale, { list, shrink }) {
 async function main(args = process.argv.slice(2)) {
 	const options = readArguments(args);
 	const started = Date.now();
-	const { defects, renderings, times } = await measure(options, require('playwright').chromium);
+	const { defects, renderings, times } = await withBrowser(
+		require('playwright').chromium,
+		(browser) => measure(options, browser)
+	);
 	const rows = defects.rows();
 	const seconds = ((Date.now() - started) / 1000).toFixed(0);
 	const total = `${rows.length} defect(s) in ${renderings} renderings (${seconds} s)`;
