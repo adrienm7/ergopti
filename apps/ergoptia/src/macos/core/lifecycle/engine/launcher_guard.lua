@@ -410,19 +410,19 @@ local function arm_quit_watcher()
 		return false
 	end
 	local name = require("core.text.engine.identifiers").macos_notifications.launcher_quit_request
-	local ok, watcher_or_err = xpcall(function()
-		local watcher = notifications.new(function(...)
+	local ok, start_err = xpcall(function()
+		-- Owned before its start: one that turns it on and then raises must still be
+		-- stopped by release_resources().
+		_quit_watcher = notifications.new(function(...)
 			local guarded_ok, err = xpcall(handle_quit_request, debug.traceback, ...)
 			if not guarded_ok then Logger.error(LOG, "Launcher quit request raised: %s", tostring(err)) end
 		end, name)
-		watcher:start()
-		return watcher
+		_quit_watcher:start()
 	end, debug.traceback)
 	if not ok then
-		Logger.error(LOG, "Launcher quit request watcher could not start: %s", tostring(watcher_or_err))
+		Logger.error(LOG, "Launcher quit request watcher could not start: %s", tostring(start_err))
 		return false
 	end
-	_quit_watcher = watcher_or_err
 	return true
 end
 
