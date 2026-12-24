@@ -143,6 +143,110 @@
 			"original": "target",
 			"replacement": "true",
 			"reason": "The redraw keeps more rows than the limit, so both the button and the row always exist."
+		},
+		{
+			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/score_settings.js",
+			"line": 105,
+			"source": "return value && typeof value === 'object' ? value : {};",
+			"original": "value && typeof value === 'object'",
+			"replacement": "true",
+			"reason": "parse(), the only consumer of stored(), turns every non-object into {} and reads an object unchanged."
+		},
+		{
+			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/score_settings.js",
+			"line": 105,
+			"source": "return value && typeof value === 'object' ? value : {};",
+			"original": "value && typeof value === 'object'",
+			"replacement": "value || typeof value === 'object'",
+			"reason": "Differs only for non-objects and null, which parse() turns into {}."
+		},
+		{
+			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/score_settings.js",
+			"line": 105,
+			"source": "return value && typeof value === 'object' ? value : {};",
+			"original": "typeof value === 'object'",
+			"replacement": "true",
+			"reason": "Differs only for truthy primitives, which parse() reads as having no settings."
+		},
+		{
+			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/score_settings.js",
+			"line": 106,
+			"source": "} catch {",
+			"original": "catch block returning {}",
+			"replacement": "{}",
+			"reason": "stored() then returns undefined, and parse(undefined) equals parse({})."
+		},
+		{
+			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/score_settings.js",
+			"line": 114,
+			"source": "if (value === undefined || value === null) return fallback();",
+			"original": "value === undefined",
+			"replacement": "false",
+			"reason": "Each of the five engine checks, given undefined, returns the same defaults as its fallback without warning."
+		},
+		{
+			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/score_settings.js",
+			"line": 134,
+			"source": "const value = saved && typeof saved === 'object' ? saved : {};",
+			"original": "typeof saved === 'object'",
+			"replacement": "true",
+			"reason": "Numbers, strings, booleans and functions have none of the saved setting keys."
+		},
+		{
+			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/score_settings.js",
+			"line": 173,
+			"source": "return keys.length === Object.keys(b).length && keys.every((k) => a[k] === b[k]);",
+			"original": "keys.length === Object.keys(b).length",
+			"replacement": "true",
+			"reason": "Every compared pair has the same key set: the engine refuses a missing or extra key."
+		},
+		{
+			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/shortcut_typing/shortcut_option.js",
+			"line": 66,
+			"source": "const kept = new Set(Array.isArray(ids) ? ids : []);",
+			"original": "[]",
+			"replacement": "[\"Stryker was here\"]",
+			"reason": "The result is filtered to catalogue section ids, and no section has that id."
+		},
+		{
+			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/shortcut_typing/shortcut_option.js",
+			"line": 98,
+			"source": "} catch {",
+			"original": "catch block throwing hotstrings_unreadable",
+			"replacement": "{}",
+			"reason": "read stays undefined, so the next check throws the same refusal."
+		},
+		{
+			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/shortcut_typing/shortcut_option.js",
+			"line": 143,
+			"source": "if (url === null || typeof Worker !== 'function') throw new Error('no worker');",
+			"original": "typeof Worker !== 'function'",
+			"replacement": "false",
+			"reason": "new Worker on a non-function throws inside the same try and takes the same on-page fallback."
+		},
+		{
+			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/shortcut_typing/shortcut_option.js",
+			"line": 143,
+			"source": "if (url === null || typeof Worker !== 'function') throw new Error('no worker');",
+			"original": "'no worker'",
+			"replacement": "\"\"",
+			"reason": "The error is caught just below and its message is never read."
+		},
+		{
+			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/shortcut_typing/shortcut_option.js",
+			"line": 215,
+			"source": "return cells && typeof cells[0] === 'string' ? cells[0] : null;",
+			"original": "typeof cells[0] === 'string'",
+			"replacement": "true",
+			"reason": "The only caller compares the value with === to catalogue strings, so a non-string matches nothing, like null."
+		},
+		{
+			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/shortcut_typing/shortcut_option.js",
+			"line": 335,
+			"source": "if (text !== undefined) node.textContent = text;",
+			"original": "text !== undefined",
+			"replacement": "true",
+			"reason": "Nodes made without text are new and empty, and assigning undefined to textContent leaves them empty."
 		}
 	]
 }
