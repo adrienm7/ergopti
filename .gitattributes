@@ -1,0 +1,2 @@
+# Two messages added at the same time are both kept.
+conversation.md merge=union

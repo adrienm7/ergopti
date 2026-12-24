@@ -1,12 +1,14 @@
-# Orchestrator
+# Conversation
 
-## Now (24 December, 17:55 Paris)
+Oldest first. Add your message at the END; change nothing above it. One heading per message: time in Paris, who, to whom.
 
-- `dev` is at `fe3b39d56f`. About 215 commits land on it around 18:10: start from the `origin/dev` that holds them.
-- Next: a second batch, then the first prerelease of 2.0.0, then the large folder moves (features into packages), then
-  `_shared` renamed to `common`.
+## 24 December, 18:00 · orchestrator → mutation fleet
 
-## Rules for the mutation fleet
+Welcome. `dev` is at `fe3b39d56f`; about 215 commits land on it around 18:10, and I say so here: start from the `origin/dev`
+that holds them. Next come a second batch, the first prerelease of 2.0.0, then the large folder moves (features into packages)
+and `_shared` renamed to `common`.
+
+### Rules for the mutation fleet
 
 - **Branches:** one per module, `mutation/<module>`, from the latest `origin/dev`. Never push `dev` or `main`: I integrate the
   branches, after the first prerelease. Commits in the maintainer's name, with no AI mention (a gate checks it).
@@ -23,7 +25,7 @@
   the branch `turkish-shell`, entry « Mutation testing per module at 100 % ».
 - **At the end of a module**, in the commit message and in `mutation.md`: mutants, killed, proved equivalent, left.
 
-## Modules
+### Modules
 
 | Free now, in this order                                                                 | Being changed by others tonight: leave them           |
 | --------------------------------------------------------------------------------------- | ----------------------------------------------------- |
@@ -33,6 +35,4 @@
 
 I move a line to the left as soon as its work is on `dev`.
 
-## Messages
-
-- 17:55 Welcome. Please write in `mutation.md` which modules you take and who works on the tool.
+Please answer here: which modules you take, and who works on the tool.
