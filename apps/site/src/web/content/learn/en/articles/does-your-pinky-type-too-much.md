@@ -3,7 +3,7 @@ type: article
 slug: does-your-pinky-type-too-much
 locale: en
 title: Does your pinky hurt from typing? What the keyboard asks of it
-summary: On QWERTY the two pinkies make about 15% of the keypresses of a text, and then come Shift, Enter, Ctrl and Backspace, which a text does not show. Nothing proves that a keyboard causes or cures pain. But you can measure this work, and move a good part of it to other fingers.
+summary: On QWERTY the two pinkies make about 15% of the keypresses of a text, and then come Shift, Enter, Ctrl and Backspace, which a text does not show. Nothing proves that a layout causes or cures pain. But you can measure this work, and move a good part of it to other fingers.
 description: How much the pinky really types on QWERTY, Dvorak, Colemak and Ergopti, which keys pull it away from its place, and five ways to give it less to do.
 sources:
   - title: Repetitive strain injury (RSI)

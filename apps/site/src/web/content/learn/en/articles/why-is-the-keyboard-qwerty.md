@@ -75,7 +75,8 @@ On the second line it does better than {{data:chance_rank.qwerty.en_wikipedia_1m
 goal: typing with eight fingers was first taught around 1882, when the letters were already in place. It may be
 luck, or a side effect of choices nobody wrote down.
 
-One limit: this looks at the keys, not at the bars inside the machine, whose order was different.
+Two limits. This looks at the keys, not at the bars inside the machine, whose order was different. And it
+counts pairs of letters only, where our other articles count every key, so the figures differ a little.
 
 ## So is QWERTY a good layout?
 

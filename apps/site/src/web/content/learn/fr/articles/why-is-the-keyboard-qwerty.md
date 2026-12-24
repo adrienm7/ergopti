@@ -48,7 +48,7 @@ par le modèle.
 
 Deux chercheurs de l’université de Kyoto, Koichi et Motoko Yasuoka, ont suivi son histoire dans les
 machines, les brevets et les journaux de l’époque. En 1868, la première machine de Christopher Latham
-Sholes part chez le directeur d’une école de télégraphie de Chicago. Ses 28 touches sont rangées dans
+Sholes est envoyée au directeur d’une école de télégraphie de Chicago. Ses 28 touches sont rangées dans
 l’ordre alphabétique, comme celles d’un petit piano.
 
 Les lettres bougent ensuite à plusieurs reprises, en partie selon les besoins des télégraphistes. Remington met la machine
@@ -61,7 +61,7 @@ Non, et c’est pourtant l’histoire la plus répétée. Les premiers clients r
 écrire aussi vite que les messages arrivaient. Un clavier qui les aurait ralentis n’aurait servi à rien.
 
 L’autre version veut que les lettres fréquentes aient été éloignées pour que les tiges ne se coincent pas.
-Elle résiste mal aussi. À l’intérieur de la machine de 1874, les tiges du E et du R étaient voisines. Ces deux lettres
+Elle ne tient pas mieux. À l’intérieur de la machine de 1874, les tiges du E et du R étaient voisines. Ces deux lettres
 forment pourtant l’une des paires les plus courantes de l’anglais.
 
 ## Qu’a changé l’AZERTY ?
@@ -79,19 +79,22 @@ l’auriculaire, {{data:key_use.azerty.fr_wikipedia_1m.KeyA}}.
 
 ## L’AZERTY est-il adapté au français ?
 
-Guère plus que le hasard. Pour le vérifier, ses 26 lettres ont été redistribuées au hasard sur les mêmes
+Guère plus qu’un clavier tiré au hasard. Pour le vérifier, ses 26 lettres ont été redistribuées au hasard sur les mêmes
 touches, 4 000 fois de suite. Chaque clavier a ensuite tapé le même million de phrases de Wikipédia en
 français.
 
-| Mesure                                             | AZERTY                                             | Moyenne des claviers tirés au hasard                      |
-| -------------------------------------------------- | -------------------------------------------------- | --------------------------------------------------------- |
-| Distance entre deux lettres à la suite, en touches | {{data:chance.azerty.fr_wikipedia_1m.distance}}    | {{data:chance.azerty.fr_wikipedia_1m.distance_random}}    |
-| Paires de lettres tapées par un même doigt         | {{data:chance.azerty.fr_wikipedia_1m.same_finger}} | {{data:chance.azerty.fr_wikipedia_1m.same_finger_random}} |
+| Mesure                                              | AZERTY                                             | Moyenne des claviers tirés au hasard                      |
+| --------------------------------------------------- | -------------------------------------------------- | --------------------------------------------------------- |
+| Distance entre deux lettres successives, en touches | {{data:chance.azerty.fr_wikipedia_1m.distance}}    | {{data:chance.azerty.fr_wikipedia_1m.distance_random}}    |
+| Paires de lettres tapées par un même doigt          | {{data:chance.azerty.fr_wikipedia_1m.same_finger}} | {{data:chance.azerty.fr_wikipedia_1m.same_finger_random}} |
 
 Pour la distance, l’AZERTY fait un tout petit peu moins bien que la moyenne. Pour les
-[suites d’un même doigt](article:how-to-avoid-same-finger-bigrams), il bat
+[suites d’un même doigt](article:how-to-avoid-same-finger-bigrams), ou [bigrammes de même doigt](term:same-finger-bigram), il bat
 {{data:chance_rank.azerty.fr_wikipedia_1m.same_finger_beaten}} des claviers tirés au sort. C’est honnête, sans plus : les
-dispositions conçues pour le français descendent entre un et deux et demi pour cent.
+dispositions conçues pour le français descendent entre 1 et 2,5 %.
+
+Ce tableau ne compte que les paires de lettres. Les autres articles comptent toutes les touches, ponctuation
+comprise, d’où des chiffres un peu différents.
 
 ## La France a-t-elle essayé d’en changer ?
 

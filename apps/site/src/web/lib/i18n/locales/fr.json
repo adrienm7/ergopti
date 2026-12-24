@@ -439,28 +439,28 @@
 				"en_wikipedia_1m": "un million de phrases de Wikipédia en anglais"
 			},
 			"key_use": {
-				"label": "Clavier de {layout}, chaque touche colorée selon son usage",
+				"label": "Clavier avec {layout}, chaque touche colorée selon son usage",
 				"caption": "Usage des touches avec {layout}, pour écrire {text}. Plus une touche est colorée, plus elle sert. Les {count} premières reçoivent {share} des frappes.",
 				"table": "Les touches les plus tapées avec {layout}"
 			},
 			"changes": {
-				"label": "Clavier portant les lettres de {printed}, avec celles qui changent quand l’ordinateur suit {active}",
-				"caption": "Le clavier porte les lettres de {printed}, l’ordinateur suit {active}. Les touches colorées écrivent une autre lettre, notée dans leur coin : {keys}."
+				"label": "Clavier dont les lettres suivent {printed}. En couleur, celles qui changent quand l’ordinateur suit {active}",
+				"caption": "Les lettres du clavier suivent {printed}, l’ordinateur suit {active}. Les touches colorées écrivent une autre lettre, notée dans leur coin : {keys}."
 			},
 			"pair": "Paire",
 			"pair_share": "Part de toutes les paires de touches",
 			"same_finger": {
-				"label": "Clavier de {layout}, avec en couleur les lettres des paires de même doigt les plus fréquentes : {pairs}",
+				"label": "Clavier avec {layout}, avec en couleur les lettres des paires de même doigt les plus fréquentes : {pairs}",
 				"caption": "Avec {layout}, les lettres colorées forment les paires de même doigt les plus fréquentes : {pairs}.",
 				"table": "Les paires de même doigt les plus fréquentes avec {layout}"
 			},
 			"vowels": {
-				"label": "Clavier de {layout}, avec les voyelles en couleur. Main gauche : {left}. Main droite : {right}.",
+				"label": "Clavier avec {layout}, avec les voyelles en couleur. Main gauche : {left}. Main droite : {right}.",
 				"caption": "Les voyelles avec {layout}. Main gauche : {left}. Main droite : {right}.",
 				"none": "aucune"
 			},
 			"fingers": {
-				"label": "Clavier de {layout}, chaque touche ayant la couleur du doigt qui la tape",
+				"label": "Clavier avec {layout}, chaque touche ayant la couleur du doigt qui la tape",
 				"caption": "Le doigté avec {layout}. Chaque couleur désigne un doigt ; les pouces se partagent la barre d’espace.",
 				"table": "Les touches de chaque doigt avec {layout}",
 				"finger": "Doigt",

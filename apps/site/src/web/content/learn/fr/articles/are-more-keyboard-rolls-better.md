@@ -3,8 +3,8 @@ type: article
 slug: are-more-keyboard-rolls-better
 locale: fr
 translates: none
-title: 'Roulements au clavier : faut-il en vouloir le plus possible ?'
-summary: Un roulement, ce sont deux touches tapées à la suite par deux doigts de la même main. L’AZERTY en compte plus que le bépo ou Ergopti, et n’en est pas plus agréable, car la plupart obligent à changer de rangée ou à s’étirer. Mieux vaut chercher de bons roulements que beaucoup de roulements.
+title: 'Roulements au clavier : faut-il en chercher le plus possible ?'
+summary: Un roulement, ce sont deux touches tapées à la suite par deux doigts de la même main. L’AZERTY en compte plus que le bépo ou Ergopti, sans être plus agréable, car la plupart obligent à changer de rangée ou à s’étirer. Mieux vaut chercher de bons roulements que beaucoup de roulements.
 description: Ce qu’est un roulement au clavier, ce qui en fait un bon, combien en compte chaque disposition, et comment en placer de meilleurs, mesures à l’appui.
 sources:
   - title: Observations on Typing from 136 Million Keystrokes (Dhakal, Feit, Kristensson et Oulasvirta, CHI 2018)
@@ -64,28 +64,26 @@ Les deux premières colonnes sont des parts de toutes les paires de touches, sur
 Wikipédia en français. Un roulement est compté « à plat » quand les deux touches sont sur la même rangée,
 sans étirement vers le centre et sans réunir l’auriculaire et l’annulaire.
 
-L’AZERTY roule presque autant qu’Ergo-L, mais près des trois quarts de ses roulements échouent à ce test. Le plus
-fréquent, « es », descend d’une rangée. Ergo-L tient plus de la moitié des siens à plat, et c’est la
-disposition du tableau qui en offre le plus.
+L’AZERTY roule presque autant qu’Ergo-L, mais près des trois quarts de ses roulements ne sont pas à plat. Le plus
+fréquent, « es », descend d’une rangée. Plus de la moitié de ceux d’Ergo-L sont à plat, et aucune autre disposition du tableau n’en offre autant.
 
 ## Quel est le prix des roulements ?
 
-La dernière colonne. Une [redirection](term:redirect) oblige la main à changer de sens au milieu de trois
+Il se lit dans la dernière colonne. Une [redirection](term:redirect) oblige la main à changer de sens au milieu de trois
 lettres, comme dans « sera » avec l’AZERTY. Plus une disposition garde de lettres sur une même main, plus
 elle roule, et plus elle risque ces demi-tours.
 
 Le bépo, Optimot et Ergopti roulent moins, parce qu’ils [réunissent les
 voyelles](article:why-put-the-vowels-on-one-side) d’un seul côté. En échange, ils n’ont presque plus de
 redirections. Ergo-L accepte l’inverse. Aucune mesure sérieuse ne départage ces deux familles : le
-[débat](post:rolls-or-alternation) est ancien, et les données sont minces.
+[débat](post:rolls-or-alternation) est ancien, et les données restent rares.
 
 ## Qu’est-ce qui fait un bon roulement ?
 
 1. **Deux touches de la même rangée**, ou un doigt long sur la rangée du haut.
 2. **Des doigts forts** : l’index, le majeur et l’annulaire plutôt que l’auriculaire.
 3. **Pas d’étirement** vers les colonnes du centre.
-4. **Un changement de main juste après.** Une paire qui roule, puis l’autre main, évite toute
-   redirection.
+4. **Un changement de main juste après.** Quand l’autre main prend le relais, il n’y a pas de redirection.
 
 Le premier critère est strict, et changer de rangée n’est pas toujours désagréable. Il a surtout
 l’avantage de compter de la même façon pour tout le monde.
@@ -97,8 +95,8 @@ l’avantage de compter de la même façon pour tout le monde.
 2. **Donner la rangée de repos à ces lettres.** C’est là que les roulements restent à plat.
 3. **Ordonner les lettres d’une main** pour que les paires fréquentes aillent vers l’index, dans la mesure
    du possible.
-4. **Vérifier que les gains ne cachent rien** : des suites d’un même doigt, un auriculaire surchargé, des
+4. **Vérifier que les gains ne cachent rien** : des suites d’un même doigt, ou [bigrammes de même doigt](term:same-finger-bigram), un auriculaire surchargé, des
    redirections.
 
 Le [Comparer](page:lab-compare) du Lab donne toutes ces mesures pour n’importe quelle disposition.
-L’[Optimiser](page:lab-optimise) permet de choisir combien compte chacune d’elles.
+L’[Optimiser](page:lab-optimise) permet de régler le poids de chacune.

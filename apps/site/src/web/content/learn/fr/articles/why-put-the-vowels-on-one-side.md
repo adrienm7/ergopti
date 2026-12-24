@@ -45,16 +45,14 @@ place des voyelles.
 ## Pourquoi faire alterner les mains ?
 
 Pendant qu’une main appuie, l’autre se place déjà sur la touche suivante. À l’époque des machines à
-écrire, les paires tapées par deux mains allaient plus vite de 30 à 60 millisecondes que celles d’une
-seule main. Une étude de 2018, sur 136 millions de frappes, trouve encore un avantage aujourd’hui, mais
+écrire, les paires tapées à deux mains étaient plus rapides de 30 à 60 millisecondes que celles d’une seule main. Une étude de 2018, sur 136 millions de frappes, trouve encore un avantage aujourd’hui, mais
 de 5 à 20 millisecondes seulement. Chez les personnes qui tapent lentement, il s’inverse même.
 
 Deux doigts d’une même main peuvent donc aller presque aussi vite, et le débat entre
-[roulements et alternance](post:rolls-or-alternation) reste ouvert. Un point fait moins discuter : les
-longues suites d’une seule main. Lillian Malt, qui défendait pourtant les enchaînements d’une même main,
-conseillait dès 1977 de les éviter.
+[roulements et alternance](post:rolls-or-alternation) reste ouvert. Un point fait moins débat : mieux vaut éviter les longues suites d’une seule main. Lillian Malt, qui défendait pourtant les enchaînements d’une même main,
+conseillait déjà de le faire en 1977.
 
-## Qu’est-ce que les voyelles viennent faire là ?
+## Quel rapport avec les voyelles ?
 
 Une langue ne mélange pas ses lettres au hasard : une consonne appelle une voyelle, et inversement.
 Sur un million de phrases de Wikipédia en français, {{data:letter_pairs.fr_wikipedia_1m.mixed}} des
@@ -71,7 +69,7 @@ Ergopti les réunit sous la main gauche, comme le bépo et Optimot avant elle.
 
 ## Que donnent les dispositions en français ?
 
-| Disposition | Changements de main                                   | Mots écrits d’une seule main                    | Même doigt                                    |
+| Disposition | Changements de main                                   | Mots écrits d’une seule main                    | Suites d’un même doigt                        |
 | ----------- | ----------------------------------------------------- | ----------------------------------------------- | --------------------------------------------- |
 | AZERTY      | {{data:analysis.azerty.hand_change.fr_wikipedia_1m}}  | {{data:one_hand.azerty.fr_wikipedia_1m.share}}  | {{data:analysis.azerty.sfb.fr_wikipedia_1m}}  |
 | Ergo-L      | {{data:analysis.ergol.hand_change.fr_wikipedia_1m}}   | {{data:one_hand.ergol.fr_wikipedia_1m.share}}   | {{data:analysis.ergol.sfb.fr_wikipedia_1m}}   |
@@ -88,7 +86,7 @@ l’AZERTY, elle compte « {{data:one_hand.azerty.fr_wikipedia_1m.word_1}} »,
 
 Ergo-L garde des voyelles de chaque côté. Il alterne moins, tape davantage de
 [roulements](term:roll), et obtient les meilleurs chiffres du tableau pour les
-[suites d’un même doigt](article:how-to-avoid-same-finger-bigrams). C’est un autre
+[suites d’un même doigt](article:how-to-avoid-same-finger-bigrams), ou [bigrammes de même doigt](term:same-finger-bigram). C’est un autre
 compromis, et il se défend.
 
 ## Peut-on corriger l’AZERTY en déplaçant une seule voyelle ?
@@ -110,9 +108,8 @@ deux les suites d’un même doigt, de {{data:analysis.azerty.sfb.fr_wikipedia_1
 - **Les consonnes qui se suivent restent d’un seul côté.** Elles forment
   {{data:letter_pairs.fr_wikipedia_1m.consonants}} des paires, comme NT, ST ou TR. Il faut alors les
   poser sur des doigts différents, de préférence voisins, pour en faire des roulements.
-- **Les voyelles qui se suivent aussi.** Avec {{data:letter_pairs.fr_wikipedia_1m.vowels}} des paires,
-  « ou », « ai » ou « ie » pèsent lourd en français. Deux d’entre elles sur un même doigt se paient
-  immédiatement.
+- **Les voyelles qui se suivent aussi restent d’un seul côté.** Avec {{data:letter_pairs.fr_wikipedia_1m.vowels}} des paires,
+  « ou », « ai » ou « ie » pèsent lourd en français. En placer deux sous le même doigt se paie tout de suite.
 - **Les roulements se font plus rares**, puisqu’ils demandent deux touches d’une même main.
 - **Des voyelles voisines peuvent se confondre plus facilement.** Lillian Malt citait un décompte où
   près de la moitié des fautes portaient sur elles, et conseillait de les séparer. L’AZERTY les
@@ -125,7 +122,7 @@ deux les suites d’un même doigt, de {{data:analysis.azerty.sfb.fr_wikipedia_1
 ## Comment s’y prendre pour sa propre disposition ?
 
 1. **Choisir la main des voyelles.** À gauche, elles prennent la place des raccourcis Ctrl + C et
-   Ctrl + V, et il faut [trancher](post:keeping-shortcuts-on-the-left).
+   Ctrl + V, et il faut [choisir entre les deux](post:keeping-shortcuts-on-the-left).
 2. **Répartir A, E, I, O et U sur au moins quatre doigts**, en évitant de réunir deux voyelles qui se
    suivent souvent.
 3. **Placer en face les consonnes les plus fréquentes** : S, N, T, R et L.
@@ -138,6 +135,5 @@ les mesures à la fois.
 
 ## Faut-il viser l’alternance parfaite ?
 
-Non, et la langue l’interdit de toute façon : un quart des paires reste entre voyelles ou entre
-consonnes. Les trois dispositions du tableau qui réunissent leurs voyelles tournent autour de 70 % de
+Non, et la langue l’interdit de toute façon : un quart des paires réunit deux voyelles ou deux consonnes. Les trois dispositions du tableau qui réunissent leurs voyelles tournent autour de 70 % de
 changements de main. Ce qui les départage, c’est ce qu’elles font des paires restantes.

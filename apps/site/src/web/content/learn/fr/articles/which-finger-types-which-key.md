@@ -34,7 +34,7 @@ pages:
   - lab-try
 ---
 
-Les huit doigts longs se posent sur la [rangée de repos](term:home-row) : Q, S, D et F à gauche, J, K, L
+Les huit doigts, pouces mis à part, se posent sur la [rangée de repos](term:home-row) : Q, S, D et F à gauche, J, K, L
 et M à droite. De là, chacun monte ou descend pour atteindre les touches de sa colonne, puis revient. Les
 petits reliefs du F et du J servent à retrouver la position sans regarder.
 
@@ -44,7 +44,7 @@ petits reliefs du F et du J servent à retrouver la position sans regarder.
 
 C’est le doigté avec lequel ce site fait toutes ses mesures. Deux points surprennent souvent. Les index
 s’occupent de deux colonnes chacun, si bien que le B revient à l’index gauche et le N à l’index droit. Et
-les colonnes suivent la pente du clavier : le doigt descend vers la droite, monte vers la gauche.
+les colonnes suivent la pente du clavier : le doigt part vers la droite en descendant, et vers la gauche en montant.
 
 ## Et la touche Maj ?
 
@@ -64,7 +64,7 @@ bien ses propres touches.
 
 ## Le doigté change-t-il avec une autre disposition ?
 
-Non. Un doigt garde les mêmes touches physiques ; seules les lettres dessous changent. Avec Ergopti, les
+Non. Un doigt garde les mêmes touches physiques ; seules les lettres changent. Avec Ergopti, les
 doigts se posent au même endroit et trouvent A, I, E et U à gauche, S, N, T et R à droite.
 
 ::figure{name="fingers" layout="ergopti"}

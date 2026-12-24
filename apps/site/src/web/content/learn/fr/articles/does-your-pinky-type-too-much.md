@@ -4,7 +4,7 @@ slug: does-your-pinky-type-too-much
 locale: fr
 translates: none
 title: 'Douleur au petit doigt : le clavier lui en demande-t-il trop ?'
-summary: Sur un AZERTY, les deux auriculaires reçoivent près d’une frappe sur cinq, et leurs lettres tombent rarement sous eux. S’y ajoutent Maj, Entrée, Ctrl et Retour arrière. Rien ne prouve qu’un clavier cause ou soigne une douleur, mais ce travail peut se mesurer, et souvent se déplacer.
+summary: Sur un AZERTY, les deux auriculaires reçoivent près d’une frappe sur cinq, et leurs lettres tombent rarement sous eux. S’y ajoutent Maj, Entrée, Ctrl et Retour arrière. Rien ne prouve qu’une disposition cause ou soigne une douleur, mais ce travail peut se mesurer, et souvent se déplacer.
 description: Ce que l’auriculaire tape vraiment, avec l’AZERTY et d’autres dispositions, les touches qui l’éloignent de sa place, et comment lui en retirer.
 sources:
   - title: Repetitive strain injury (RSI)
@@ -41,7 +41,8 @@ L’auriculaire est le plus petit doigt de la main, et le clavier lui confie ses
 tape A, P et M sur un AZERTY, mais aussi Maj, Verr. Maj, Tab, Entrée, Ctrl et Retour arrière.
 
 > **Cette page n’est pas un avis médical.** Elle mesure ce que le clavier demande à un doigt, pas ce qui
-> fait mal. Une douleur qui dure ou qui s’aggrave se montre à un médecin.
+> fait mal. Si une douleur dure ou
+> s’aggrave, il faut voir un médecin.
 
 ## Que tape vraiment l’auriculaire ?
 
@@ -61,7 +62,7 @@ Mais il les fait presque toujours bouger. Le A, l’une des lettres les plus cou
 au-dessus de l’auriculaire gauche, qui se repose sur le Q. Les autres dispositions lui confient un A qu’il
 trouve sur place.
 
-Ergo-L fait mieux que tous dans les deux colonnes : moins de frappes, et le moins de déplacements.
+Ergo-L fait mieux que les autres dans les deux colonnes : le moins de frappes et le moins de déplacements.
 
 ## Et tout ce qui n’est pas une lettre ?
 
@@ -77,7 +78,7 @@ raccourcis ne se verra donc pas dans une note de disposition.
 
 ## Changer de disposition soulage-t-il l’auriculaire ?
 
-On ne peut pas le promettre. Aucune étude trouvée ne mesure l’effet d’une disposition sur la douleur
+On ne peut pas le promettre. Nous n’avons trouvé aucune étude qui mesure l’effet d’une disposition sur la douleur
 d’un doigt. L’article [sur le mal au poignet et les TMS](article:typing-ergonomics-and-rsi) résume ce que
 l’on sait des claviers. La frappe fait partie des gestes répétés que le service de santé britannique (NHS)
 associe aux douleurs, avec bien d’autres causes possibles.
@@ -86,14 +87,14 @@ Ce qui est sûr, c’est que ce travail se mesure et se déplace.
 
 ## Comment lui retirer du travail ?
 
-1. **Taper Maj avec l’autre main**, au lieu de tordre la même pour une majuscule.
+1. **Taper Maj avec l’autre main**, plutôt que d’étirer la même main pour une majuscule.
 2. **Donner un second rôle à Verr. Maj.** La touche est juste à côté de l’auriculaire et ne sert presque
-   jamais. Avec un [tap-hold](term:tap-hold), elle peut faire Ctrl en appui long et Retour arrière en appui bref.
-3. **Essayer une [touche à usage unique](term:one-shot-key).** Un appui bref sur Maj suffit alors pour la lettre
+   jamais. Avec un [tap-hold](term:tap-hold), elle donne Ctrl sur un appui long et Retour arrière sur un appui bref.
+3. **Essayer une [touche rémanente](term:one-shot-key).** Un appui bref sur Maj suffit alors pour la lettre
    suivante, sans rien maintenir.
 4. **Confier Maj et Ctrl à des doigts forts**, avec les [modificateurs sur la rangée de
    repos](article:what-are-home-row-mods). Ils demandent quelques semaines d’habitude.
 5. **Utiliser les pouces**, si le clavier leur offre [plusieurs touches](term:thumb-cluster).
 
-[Ergoptia](page:ergoptia) propose les deuxième et troisième par logiciel, sur un clavier ordinaire. Le
+[Ergoptia](page:ergoptia) apporte la deuxième et la troisième solution par logiciel, sur un clavier ordinaire. Le
 [Comparer](page:lab-compare) du Lab montre la charge de chaque doigt pour n’importe quelle disposition.
