@@ -275,7 +275,7 @@ test('the same model gives the same bytes and is left unchanged', () => {
 });
 
 test('an architecture Windows layouts have no image for is refused by name', () => {
-	for (const arch of ['ia64', 'X64', '', undefined])
+	for (const arch of ['ia64', 'X64', '', undefined, 'constructor', 'toString'])
 		assert.throws(() => Writer.writeImage(minimalModel(), arch), {
 			name: 'ModelError',
 			code: 'kbd_arch_unknown',

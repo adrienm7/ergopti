@@ -2369,8 +2369,8 @@ function peChecksum(bytes, checksumOffset) {
  * @returns {Uint8Array}
  */
 function writeImage(model, arch) {
+	if (!Object.keys(IMAGES).includes(arch)) throw new Model.ModelError('kbd_arch_unknown', arch);
 	const image = IMAGES[arch];
-	if (!image) throw new Model.ModelError('kbd_arch_unknown', arch);
 	const codeRva = SECTION_ALIGN;
 	const codeSize =
 		image.machine === 0x014c ? (image.width === 8 ? 7 : 6) : image.machine === 0x8664 ? 8 : 12;
