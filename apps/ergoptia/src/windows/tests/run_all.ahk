@@ -1042,6 +1042,7 @@ _LLM_Deps_State := "ready"
 #Include unit/ai/prediction/test_engine_keystroke_timing.ahk
 #Include unit/ai/prediction/test_engine_settings_ownership.ahk
 #Include unit/ai/prediction/test_concurrent_candidates.ahk
+#Include unit/ai/prediction/test_prediction_summary_counts.ahk
 #Include unit/ai/prediction/test_engine_pointer_dismiss.ahk
 #Include unit/ai/prediction/test_pointer_watch_pause.ahk
 #Include unit/ai/api/test_semantic_config_identity.ahk
