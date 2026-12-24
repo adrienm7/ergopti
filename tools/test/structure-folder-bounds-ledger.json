@@ -52,7 +52,6 @@
 			"macos/tests/stubs",
 			"macos/tests/support/apps",
 			"macos/tests/support/core/lifecycle",
-			"macos/tests/support/core/network",
 			"macos/tests/support/keymap",
 			"macos/tests/support/network",
 			"macos/tests/support/platform",
@@ -76,7 +75,6 @@
 		"entries": [
 			"linux/tests/hardware/fixtures/wayland",
 			"linux/tests/hardware/keyboard",
-			"linux/tests/support/core/network",
 			"linux/tests/support/e2e",
 			"linux/tests/support/fixtures",
 			"linux/tests/support/platform"
