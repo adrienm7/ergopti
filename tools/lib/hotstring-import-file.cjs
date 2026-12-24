@@ -95,7 +95,7 @@ function personalFile(options = {}) {
 		const spec = APP_DIRS.config[system];
 		const root = resolveBase(spec.base, null, env, home);
 		configDir = join(root, ...spec.segments.map(fillSegment));
-		const pathsFile = join(system === 'macos' ? home : root, ...spec.paths_file.map(fillSegment));
+		const pathsFile = join(root, ...spec.paths_file.map(fillSegment));
 		if (fs.existsSync(pathsFile)) {
 			const override = TOML.parse(fs.readFileSync(pathsFile, 'utf8'))[APP_DIRS.config.override_key];
 			if (typeof override === 'string' && override.trim()) configDir = override.trim();
