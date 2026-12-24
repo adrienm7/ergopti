@@ -2229,8 +2229,10 @@ local function write_atomic(path, content, expected_source, on_error, admission,
 
 		if type(expected_source) == "table" then
 			local current, current_status, current_detail = M.read_with_status(path, on_error)
+			-- Two failed reads are equal states but prove nothing: replacing the file
+			-- then would lose bytes nobody has seen.
 			local source_unchanged = current_status == expected_source.status
-				and (current_status ~= "ok" or current == expected_source.content)
+				and (current_status == "absent" or current_status == "ok" and current == expected_source.content)
 			if not source_unchanged then
 				local reason = tostring(current_detail or current_status or "source changed before publication")
 				report("publication", "error",
