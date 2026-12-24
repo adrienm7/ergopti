@@ -219,6 +219,7 @@ class KeysymChoiceTests(unittest.TestCase):
         self.assertEqual(self.trigger("s1", "∞", "∞"), "fiveeighths")
         self.assertEqual(self.trigger("s1", "★"), "fiveeighths", "★ has no named keysym")
         self.assertEqual(self.trigger("s1", "∞∞"), "fiveeighths")
+        self.assertEqual(self.trigger("s1", "w\u0302"), "fiveeighths", "two characters")
         self.assertEqual(self.trigger("s1", ""), "fiveeighths")
 
     def test_two_states_never_share_a_trigger(self):

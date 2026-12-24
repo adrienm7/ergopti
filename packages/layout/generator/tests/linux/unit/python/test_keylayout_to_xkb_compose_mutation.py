@@ -126,22 +126,34 @@ class ComposeTests(unittest.TestCase):
         # Both levels of the second key send "a": one sequence enters s2 and s3.
         result = convert(
             [
-                [action("dead"), action("a1"), action("b")],
-                [action("dead"), action("a2"), action("b")],
+                [action("dead"), action("a1"), action("b"), output("c"), action("d")],
+                [action("dead"), action("a2"), action("b"), output("c"), action("d")],
             ],
             {
                 "dead": dead("s1"),
                 "a1": {"none": ("a", None), "s1": (None, "s2"), "s2": ("2", None)},
                 "a2": {"none": ("a", None), "s1": (None, "s3")},
-                "b": {"none": ("b", None), "s3": ("!", None)},
+                "b": {"none": ("b", None), "s3": ("!", None), "s4": ("?", None)},
+                "d": {"none": ("d", None), "s3": (None, "s4")},
             },
-            {"s1": "^", "s2": "=", "s3": "+"},
+            {"s1": "^", "s2": "=", "s3": "+", "s4": "~"},
             SHIFT_MAP,
         )
-        sequence = "<dead_circumflex> <a> <b>"
-        self.assertEqual(result.conflicts, [(sequence, "=b", "!")])
-        written = [line for line in compose_lines(result) if line.startswith(sequence)]
-        self.assertEqual(written, [sequence + '\t: "=b"'])
+        entered = "<dead_circumflex> <a>"
+        self.assertEqual(result.conflicts, [(entered + " <b>", "=b", "!")])
+        written = {
+            key: [line for line in compose_lines(result) if line.startswith(entered + key)]
+            for key in (" <b>\t", " <c>\t", " <d>\t")
+        }
+        self.assertEqual(
+            written,
+            {
+                " <b>\t": [entered + ' <b>\t: "=b"'],
+                " <c>\t": [entered + ' <c>\t: "=c"'],
+                " <d>\t": [entered + ' <d>\t: "~"'],
+            },
+            "the key d enters s4 from s3, so s2 writes no fallback over it",
+        )
 
     def test_a_terminator_typing_nothing_gives_no_fallback(self):
         for terminators in ({}, {"s1": "&#x10;"}):
@@ -152,6 +164,26 @@ class ComposeTests(unittest.TestCase):
                     terminators,
                 )
                 self.assertEqual(compose_lines(result)[1:], ['<fiveeighths> <a>\t: "â"'])
+
+    def test_every_sequence_of_a_state_without_terminator_is_written(self):
+        result = convert(
+            [[action("one"), action("two"), action("a")]],
+            {
+                "one": dead("s1"),
+                "two": {"none": (None, "acute"), "s1": (None, "acute")},
+                "a": {"none": ("a", None), "acute": ("á", None)},
+            },
+            {"s1": "^"},
+        )
+        self.assertEqual(
+            compose_lines(result),
+            [
+                '<dead_acute>\t: ""',
+                '<dead_acute> <a>\t: "á"',
+                '<dead_circumflex> <dead_acute>\t: ""',
+                '<dead_circumflex> <dead_acute> <a>\t: "á"',
+            ],
+        )
 
     def test_a_chained_dead_key_composes_from_both_keys(self):
         result = convert(
