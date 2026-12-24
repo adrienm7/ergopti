@@ -68,6 +68,8 @@ function skeletonAndWaiting() {
 	assert.equal(view.one('table').className, 'la-table la-heat-table la-analysers-table');
 	assert.equal(view.one('select').id, 'la-analysers-view');
 	assert.equal(view.one('table').children.length, 0);
+	// Until a comparison arrives the label says nothing.
+	assert.equal(view.one('label').textContent, '');
 	assert.ok(view.entry.observer.targets.has(section), 'the view watches when it is shown');
 
 	// Not on screen: drawn, nothing scored.
@@ -86,6 +88,10 @@ function skeletonAndWaiting() {
 		]
 	);
 	assert.equal(view.one('select').value, 'scores');
+	assert.deepEqual(
+		view.all('option').map((o) => o.hasAttribute('class')),
+		[false, false]
+	);
 	assert.equal(
 		view.one('section.la-table-wrap').getAttribute('aria-label'),
 		`${word('title')} · ${word('view_scores')}`
@@ -106,10 +112,12 @@ function header() {
 	const [top, sub] = view.all('thead tr');
 	const [corner, ...groups] = top.children;
 	assert.deepEqual([corner.textContent, corner.scope], [word('layout'), 'col']);
+	assert.equal(corner.localName, 'th');
 	assert.equal(corner.hasAttribute('class'), false);
 	const fidelities = ['exact', 'close', 'approximate'];
 	const better = ['higher', 'lower', 'none'];
 	groups.forEach((th, i) => {
+		assert.equal(th.localName, 'th');
 		assert.equal(th.className, 'la-analyser');
 		assert.equal(th.scope, 'colgroup');
 		assert.equal(th.colSpan, 2);
