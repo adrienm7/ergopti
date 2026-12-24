@@ -153,12 +153,18 @@ FEATURES & RATIONALE:
 </script>
 
 <div class="live">
-	<div class="live-editor ep-window os-macos">
+	<div
+		class="live-editor ep-window os-macos"
+		data-geometry-intended="empty-room: keeps the height of the whole message while it is being typed"
+	>
 		<div class="le-chrome">
 			<span class="dot"></span><span class="dot"></span><span class="dot"></span>
 			<span class="le-title">{t('~/courriel/brouillon.txt')}</span>
 		</div>
-		<div class="le-body">
+		<div
+			class="le-body"
+			data-geometry-intended="shared-edge: the drawn window sets its text in from its title bar's buttons"
+		>
 			<span class="le-text" lang="fr">{typed}</span><span class="le-caret"></span>
 			{#if flashTag}
 				<span class="le-tag" style="--tag: {pillColor};">{tagLabels[flashTag]}</span>
@@ -315,7 +321,8 @@ FEATURES & RATIONALE:
 		font-variant-numeric: tabular-nums;
 		font-weight: 800;
 		line-height: 1;
-		padding: 14px 0 10px;
+		/* Three digits keep clear of the sides at a larger text. */
+		padding: 14px 0.15em 10px;
 	}
 
 	.pill-unit {
