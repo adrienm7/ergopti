@@ -29,6 +29,20 @@ local function with_fields(changes, body)
 	if not ok then error(err, 0) end
 end
 
+--- Reads a malformed store for the first time. A search for a free name that never
+--- ends is stopped after a few names: the case then fails instead of hanging.
+--- @param storage table
+--- @return any value What the store answers for "a".
+local function first_read(storage)
+	local exec_checked, asked, value = Shell.exec_checked, 0, nil
+	with_fields({ { Shell, "exec_checked", function(...)
+		asked = asked + 1
+		if asked > 20 then error("the search for a free name does not end") end
+		return exec_checked(...)
+	end } }, function() value = storage.get("a", "d") end)
+	return value
+end
+
 --- Asserts that the store refuses every write and still answers reads as empty.
 --- @param storage table
 local function assert_blocked(storage)
@@ -87,7 +101,7 @@ helpers.describe("storage load: a malformed store", function()
 	helpers.it("is moved aside, and an empty store takes its place", function()
 		for _, text in ipairs({ "", "broken", '{"a":', "[1,2]", " [1]", '"{}"', "12", "null", '{"a":1} x' }) do
 			with_store(text, function(storage, _, path, _, _, read)
-				helpers.assert_eq(storage.get("a", "d"), "d", text)
+				helpers.assert_eq(first_read(storage), "d", text)
 				helpers.assert_eq(storage.recovery_status(), { reason = "invalid_json", path = path .. ".corrupt", preserved = true })
 				helpers.assert_eq({ read(path .. ".corrupt"), read(path) }, { text, nil })
 				helpers.assert_eq(storage.set("a", 1), true)
@@ -106,7 +120,7 @@ helpers.describe("storage load: a malformed store", function()
 
 	helpers.it("gives a report the caller cannot change", function()
 		with_store("broken", function(storage)
-			storage.get("a")
+			first_read(storage)
 			local status = storage.recovery_status()
 			status.reason, status.preserved = "changed", false
 			helpers.assert_eq(storage.recovery_status().reason, "invalid_json")
@@ -119,7 +133,7 @@ helpers.describe("storage load: a malformed store", function()
 			write(path .. ".corrupt", "older")
 			assert(require("luv").fs_symlink(path .. ".none", path .. ".corrupt.1"))
 			assert(require("luv").fs_mkdir(path .. ".corrupt.2", 448))
-			storage.get("a")
+			first_read(storage)
 			helpers.assert_eq(storage.recovery_status().path, path .. ".corrupt.3")
 			helpers.assert_eq({ read(path .. ".corrupt.3"), read(path .. ".corrupt") }, { "broken", "older" })
 		end)
@@ -134,7 +148,7 @@ helpers.describe("storage load: a malformed store that another writer disturbs",
 				tried[#tried + 1] = target
 				if #tried < 3 then write(target, "theirs") end
 				return move(source, target)
-			end } }, function() storage.get("a") end)
+			end } }, function() first_read(storage) end)
 			helpers.assert_eq(tried, { path .. ".corrupt", path .. ".corrupt.1", path .. ".corrupt.2" })
 			helpers.assert_eq(storage.recovery_status().path, path .. ".corrupt.2")
 			helpers.assert_eq({ read(path .. ".corrupt"), read(path .. ".corrupt.2") }, { "theirs", "broken" })
@@ -156,7 +170,7 @@ helpers.describe("storage load: a malformed store that another writer disturbs",
 		}
 		for name, changes in pairs(cases) do
 			with_store("broken", function(storage, _, path, _, _, read)
-				with_fields(changes, function() helpers.assert_eq(storage.get("a", "d"), "d") end)
+				with_fields(changes, function() helpers.assert_eq(first_read(storage), "d") end)
 				helpers.assert_eq(storage.recovery_status(), { reason = "invalid_json", path = path, preserved = false }, name)
 				assert_blocked(storage)
 				helpers.assert_eq({ read(path), read(path .. ".corrupt") }, { "broken", nil }, name)
@@ -171,7 +185,7 @@ helpers.describe("storage load: a malformed store that another writer disturbs",
 				asked[#asked + 1] = candidate
 				if #asked == 1 then return nil, "not regular", 22 end
 				return open_source(candidate)
-			end } }, function() storage.get("a") end)
+			end } }, function() first_read(storage) end)
 			helpers.assert_eq(asked, { path .. ".corrupt", path .. ".corrupt.1" })
 			helpers.assert_eq(storage.recovery_status().path, path .. ".corrupt.1")
 		end)

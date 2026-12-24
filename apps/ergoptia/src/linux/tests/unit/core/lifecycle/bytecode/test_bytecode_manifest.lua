@@ -147,7 +147,9 @@ helpers.describe("bytecode manifest: rendering and parsing", function()
 				{ nil, "manifest was compiled for another root" }, root)
 		end
 	end)
+end)
 
+helpers.describe("bytecode manifest: malformed chunks", function()
 	helpers.it("refuses a malformed chunk and names its position", function()
 		local text = rendered()
 		for label, case in pairs({
