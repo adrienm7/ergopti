@@ -462,8 +462,9 @@
 			// gate reads the family it builds.
 			if (typeof strings[`${PREFIX}error.${code}`] === 'string')
 				return t(`${PREFIX}error.${code}`, values);
+			// The engine's own words, which write a refused fraction as every number shown.
 			if (typeof strings[`layout_analysis.error.${code}`] === 'string')
-				return t(`layout_analysis.error.${code}`, values);
+				return window.LAYOUT_ANALYSIS_INFO.refusal({ name: 'AnalysisError', code, values });
 			return t(`${PREFIX}error.failed`, { message });
 		}
 
