@@ -37,7 +37,7 @@ local function label_of(karabiner)
 	return function(name)
 		local id = action_id(name)
 		for _, action in ipairs(karabiner.AVAILABLE_ACTIONS or {}) do if action.id == id then return action.label end end
-		return name
+		return require("gestures.engine").get_action_label(id) or name
 	end
 end
 
@@ -55,7 +55,7 @@ end
 local function picker(karabiner)
 	return function(target, current, on_picked)
 		return require("tap_hold.ui.slot_picker").pick_tap(karabiner, {
-			suffix = target.name, current = action_id(current),
+			suffix = target.name, current = action_id(current), named = current,
 		}, function(id) return on_picked(TapHoldFile.context().shared_of_action[id] or id) end)
 	end
 end

@@ -2672,14 +2672,16 @@ function M.build_karabiner_json(
 	end
 	-- The keys some keyboards set apart come after the capture too: no older
 	-- release had them. They follow the Tap-Holds switch.
-	local apart_keys, apart_combinations = KeyboardRules.build(state.tap_holds_enabled ~= false and state.keyboards_apart or nil,
+	local keyboards_apart = state.tap_holds_enabled ~= false and state.keyboards_apart or nil
+	local apart_ctx = keyboards_apart and KeyboardRules.context(key_ctx) or nil
+	local apart_keys, apart_combinations = KeyboardRules.build(keyboards_apart,
 		tap_hold_keys, { rules = key_rule_of, held = key_held_state, combinations = combo_builds }, {
-			build_key = function(key_def, binding, rank) return build_key_rule(key_ctx, key_def, binding, "_k" .. rank) end,
+			build_key = function(key_def, binding, rank) return build_key_rule(apart_ctx, key_def, binding, "_k" .. rank) end,
 			build_combination = function(build, first_held, held)
 				return build_combo_rules(build.combo_def, build.tap_action, build.hold_action, build.combo_action,
 					first_held and held_flag_keys(first_held), state.combo_symmetric, held)
 			end,
-			action = function(id, name) return action_of(key_ctx, id, "chord", name) end,
+			action = function(id, name) return action_of(apart_ctx, id, "chord", name) end,
 			marked_tap = marked_tap, ledger = physical_kc_ledger_event })
 	for _, entry in ipairs(apart_combinations) do key_combination_rules[entry.rule] = true end
 	all_rules = KeyboardRules.place_combinations(all_rules, apart_combinations)

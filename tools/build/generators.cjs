@@ -530,6 +530,7 @@ const GENERATORS = [
 		script: 'codegen/codegen-action-catalogue.cjs',
 		outputs: [
 			'{ergoptia.shared}/shortcuts/engine/actions/catalogue_data.lua',
+			'{ergoptia.shared}/shortcuts/engine/actions/refused_actions.lua',
 			'{ergoptia.shared}/shortcuts/data/actions/README.md',
 			'{ergoptia.macos}/_generated/action_catalogue.lua',
 			'{ergoptia.linux}/_generated/action_catalogue.lua',

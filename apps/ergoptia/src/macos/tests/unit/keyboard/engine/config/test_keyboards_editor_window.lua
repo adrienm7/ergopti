@@ -12,7 +12,12 @@ local helpers = require("tests.helpers")
 local PAD = "046d_c31c"
 local MODULES = { "tap_hold.ui.keyboards_editor", "keyboard.engine.runtime.connected_keyboards", "core.ui.ui.session_window",
 	"shortcuts.ui.action_picker", "keyboard.ui.typed_layout", "core.fs.adapters.file_system", "settings.engine.paths",
-	"tap_hold.ui.slot_picker" }
+	"tap_hold.ui.slot_picker", "gestures.engine", "layouts.ui.menu.keyboard_slots", "shortcuts.ui.menu.utils" }
+
+-- What the shared picker offers on macOS, in short: one action of each kind.
+local OFFERED = { { type = "action", id = "lookup", label = "Look up" }, { type = "action", id = "paste_plain", label = "Paste plain" },
+	{ type = "action", id = "track_play", label = "Play" }, { type = "action", id = "enter", label = "Enter" },
+	{ type = "action", id = "open_url", label = "Open a link" } }
 
 --- Runs body(host) with the editor opened over a document held in memory.
 local function with_editor(document, body)
@@ -31,6 +36,16 @@ local function with_editor(document, body)
 			host.spec = spec
 			return { open = function(_, create) host.owner = create(); return true end, send = function(_, _, state) host.pushed = state end }
 		end }
+		package.loaded["gestures.engine"] = {
+			get_action_parameter_spec = function(id) return id == "open_url" and "url" or nil end,
+			get_action_label = function(id) return "gesture " .. id end,
+		}
+		package.loaded["layouts.ui.menu.keyboard_slots"] = { build_action_items = function()
+			local items = {}
+			for index, item in ipairs(OFFERED) do items[index] = { type = item.type, id = item.id, label = item.label } end
+			return items
+		end }
+		package.loaded["shortcuts.ui.menu.utils"] = { picker_parameter_fields = function() return {} end }
 		package.loaded["tap_hold.ui.keyboards_editor"], package.loaded["tap_hold.ui.slot_picker"] = nil, nil
 		local karabiner = {
 			AVAILABLE_ACTIONS = { { id = "none", label = "None" }, { id = "return", label = "Enter" }, { id = "copy", label = "Copy" },
@@ -61,14 +76,40 @@ helpers.describe("the window of the keyboards editor (keyboards-editor-window)",
 		end)
 	end)
 
+	helpers.it("offers every shared action, the ones Karabiner has no keys for included (keyboards-editor-every-action)", function()
+		with_editor({ keyboards = { [PAD] = { keys = { KeyA = { tap_action = "track_play" } } } } }, function(host)
+			helpers.assert_eq(host.first.keyboards[1].keys[1].label, "gesture track_play")
+			host.send({ action = "assign", keyboard = PAD, key = "KeyA" })
+			local by_id, place = {}, {}
+			for index, item in ipairs(host.picker.options.items) do
+				if item.type == "action" then
+					helpers.assert_nil(by_id[item.id], item.id .. " is listed twice")
+					by_id[item.id], place[item.id] = item, index
+				end
+			end
+			helpers.assert_eq(host.picker.options.current, "track_play")
+			helpers.assert_true(not by_id.track_play.disabled)
+			helpers.assert_true(not by_id.copy.disabled, "Karabiner copies, though no shortcut slot can")
+			helpers.assert_true(place.copy < place.paste_plain, "at its place in the shared order")
+			helpers.assert_nil(by_id["return"], "Enter is listed once, under the shared name")
+			helpers.assert_true(by_id.open_url.disabled and by_id.open_url.hint ~= nil)
+			helpers.assert_true(by_id.app_switcher.disabled and #by_id.app_switcher.hint > 0, "an action of the other systems says why")
+			helpers.assert_eq(host.picker.confirm("app_switcher"), false)
+			helpers.assert_eq(host.picker.confirm("open_url"), false)
+			helpers.assert_eq(host.picker.confirm("track_play"), true)
+			helpers.assert_eq(host.picker.confirm("enter"), true)
+			helpers.assert_eq(host.document.keyboards[PAD].keys.KeyA.tap_action, "enter")
+		end)
+	end)
+
 	helpers.it("writes the file's name of what the picker returns, through the menu's commit", function()
 		with_editor({ keyboards = { [PAD] = { keys = { KeyA = { tap_action = "enter" } } } } }, function(host)
 			host.send({ action = "assign", keyboard = PAD, key = "KeyA" })
-			helpers.assert_eq(host.picker.options.current, "return", "the picker names actions as the catalogue does")
+			helpers.assert_eq(host.picker.options.current, "enter")
 			helpers.assert_eq(host.picker.confirm("ctrl"), false, "a hold is no tap")
 			helpers.assert_eq(host.picker.confirm("copy"), true)
 			host.send({ action = "assign", keyboard = PAD, key = "ctrl_KeyB" })
-			helpers.assert_eq(host.picker.confirm("return"), true)
+			helpers.assert_eq(host.picker.confirm("enter"), true)
 			helpers.assert_eq(host.document.keyboards[PAD], { keys = { KeyA = { tap_action = "copy" } }, chords = { ctrl_KeyB = "enter" } })
 			helpers.assert_eq(host.commits, 2)
 			helpers.assert_eq(host.pushed.notice, "saved")

@@ -56,6 +56,7 @@ const toml = require('smol-toml');
 const KeyNames = require('../lib/key-names.cjs');
 const { escapeTableCell: cell } = require('../lib/text-escape.cjs');
 const { appPath } = require('../lib/paths.cjs');
+const { renderRefused } = require('../lib/refused-actions.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const CATALOGUE = appPath('_shared', 'shortcuts', 'data', 'actions', 'actions.toml');
@@ -905,11 +906,13 @@ module.exports = {
 if (require.main === module) {
 	let generated;
 	let shared;
+	let refused;
 	let readme;
 	try {
 		const source = fs.readFileSync(CATALOGUE, 'utf8');
 		generated = generate(source);
 		shared = generateShared(source);
+		refused = renderRefused(parseRegistry(source));
 		readme = generateReadme(
 			source,
 			fs.readFileSync(path.join(ROOT, README_OUTPUT), 'utf8'),
@@ -919,8 +922,10 @@ if (require.main === module) {
 		console.error(`[ERROR] ${err.message}`);
 		process.exit(1);
 	}
-	fs.writeFileSync(path.join(ROOT, shared.path), shared.text, 'utf8');
-	console.log(`  wrote ${shared.path}`);
+	for (const { path: rel, text } of [shared, refused]) {
+		fs.writeFileSync(path.join(ROOT, rel), text, 'utf8');
+		console.log(`  wrote ${rel}`);
+	}
 	for (const platform of PLATFORMS) {
 		const { path: rel, text, model } = generated[platform];
 		const abs = path.join(ROOT, rel);
