@@ -97,4 +97,15 @@ function M.started(options)
 	return session, w
 end
 
+--- A resume file of the timed reload, with `change` applied over its fields.
+--- @param change table
+--- @return string
+function M.resume_file(change)
+	local resume = { schema = 1, request_id = "r", index = 1, step = "driver_reload", steps = { "driver_reload" },
+		deadline_seconds = 100, started_at = "s", elapsed_ms = 0, verdicts = {}, order = Json.array({}),
+		codes = Json.array({}) }
+	for key, value in pairs(change) do resume[key] = value end
+	return Json.encode(resume)
+end
+
 return M

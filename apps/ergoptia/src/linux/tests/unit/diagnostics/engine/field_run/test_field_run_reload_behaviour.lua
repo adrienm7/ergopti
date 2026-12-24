@@ -9,7 +9,6 @@
 local helpers = require("tests.helpers")
 local World = require("tests.support.diagnostics.field_run_world")
 
-local Json = require("core.text.engine.json")
 local FieldRun = require("diagnostics.engine.field_run.field_run")
 
 local shipped = World.shipped
@@ -54,11 +53,8 @@ helpers.describe("field run reload step behaviour", function()
 	end)
 
 	local function resume_file(change)
-		local resume = { schema = 1, request_id = "r", index = 1, step = "driver_reload", steps = { "driver_reload" },
-			deadline_seconds = 100, started_at = "s", elapsed_ms = 0, verdicts = {}, order = Json.array({}),
-			codes = Json.array({}) }
-		for key, value in pairs(change) do resume[key] = value end
-		return Json.encode(resume)
+		local resume = World.resume_file(change)
+		return resume
 	end
 
 	local function successor(change, running, reload_ms)
