@@ -49,7 +49,13 @@ const names = new Set(['@ergopti/zz']);
 const WAITING = `${Changesets.FOLDER}/a.md`;
 const read = (text) => Changesets.readChangeset(WAITING, text, names);
 const GOOD = '---\n"@ergopti/zz": minor\n---\n\nDraw the numeric keypad.\n';
-assert.deepEqual(read(GOOD), { file: WAITING, packages: ['@ergopti/zz'], problems: [] });
+assert.deepEqual(read(GOOD), {
+	file: WAITING,
+	packages: ['@ergopti/zz'],
+	majors: [],
+	problems: []
+});
+assert.deepEqual(read(GOOD.replace('minor', 'major')).majors, ['@ergopti/zz']);
 for (const [text, reason] of [
 	['Draw it.\n', /no front matter/],
 	[GOOD.replace('minor', 'big'), /a line is not/],

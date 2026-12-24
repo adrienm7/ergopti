@@ -64,7 +64,10 @@ jobs:
       matrix:
         package: ${{ fromJSON(needs.plan.outputs.npm) }}
     steps:
+      # The released versions are packed again from the history.
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-node@v4
         with:
@@ -78,6 +81,11 @@ jobs:
       # The packer needs TypeScript, from the lockfile; no package script runs.
       - name: Install the pinned tools
         run: npm ci --ignore-scripts
+
+      - name: Refuse a breaking change no major version announces
+        env:
+          PACKAGE_DIR: ${{ matrix.package.dir }}
+        run: npm run ci:package-api-release -- "$PACKAGE_DIR"
 
       # The same tarball the gate test-package-tarballs.cjs installs and runs.
       - name: Publish with provenance

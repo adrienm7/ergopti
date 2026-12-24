@@ -686,8 +686,9 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
         scopes are allowed, comma-separated (`feat(ci,docs,hotstrings): …`), each from the list, at most 3 and in
         alphabetical order (gate); atomic commits stay the rule. Generate from the same source a commitlint
         configuration and the VS Code and Zed conventional-commit scope lists, so editors offer a dropdown.
-  - [ ] 3. A controlled public API: published types (TypeScript or typed JSDoc) and breaking-change detection that
-       forces a major bump.
+  - [x] 3. (done 2026-12-24: `tools/lib/package-api.cjs`, `npm run ci:package-api-release`, gate
+       `test-package-api.cjs`) A controlled public API: published types (typed JSDoc, no `any` in a prepared
+       package) and breaking-change detection that forces a major bump.
   - [ ] 4. Versioned formats (the Ergopti source format, the metrics journal, the catalogs) with written evolution and
        migration rules.
   - [ ] 5. A generated dependency graph, `docs/architecture.svg`, and a gate that refuses cycles and forbidden edges.
@@ -696,8 +697,8 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
        symlink rights).
   - [ ] 7. (first) Shared lint, format and TypeScript configuration at the root, which every module extends.
   - [ ] 8. A generated documentation site (ergopti.fr/docs) built from the module READMEs and how-tos.
-  - [ ] 9. Supply chain: npm provenance, an SBOM per release, Dependabot grouped per module, the OpenSSF Scorecard
-       badge.
+  - [x] 9. (done, checked 2026-12-24 by `test-supply-chain.cjs` and `test-package-publication.cjs`) Supply chain: npm
+       provenance, an SBOM per release, Dependabot grouped per module, the OpenSSF Scorecard badge.
   - [ ] 10. Contributor onboarding: issue and PR templates with module labels, good-first-issue, CODEOWNERS.
   - [ ] 11. A deprecation policy (a warning for at least one major version before removal), checked by a gate.
 - [ ] **Rename drill on every root and every OS** (maintainer, 2026-12-15). `tools/ci/rename-drill.cjs` runs in

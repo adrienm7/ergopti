@@ -35,6 +35,12 @@ commit. `npm run test:package-changesets`, part of every push, refuses one witho
    changeset into a new version and a `CHANGELOG.md` entry, and moves the packages
    that depend on it. Review and commit the result; it is published from `main`.
 
+A change that breaks a program written against the released version needs a major
+changeset. `npm run test:package-api`, part of every push, packs the released version
+again from Git, compares the types of both and names what is gone or no longer fits;
+the workflow asks again before it publishes. The same check refuses `any` in the public
+API of a prepared package: it hides such changes, so give the name a type in its JSDoc.
+
 A private package needs none: its first publication sets its version. Until
 `packages/features/hotstrings-web` is a workspace of the root `package.json`, the tool
 does not see it: bump its version and write its `CHANGELOG.md` entry by hand.

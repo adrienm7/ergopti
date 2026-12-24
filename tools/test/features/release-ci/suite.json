@@ -487,6 +487,14 @@
 			"args": ["tools/test/test-release-changelog.cjs"],
 			"repro": "npm run test:release-changelog",
 			"requires": ["python3"]
+		},
+		{
+			"id": "package-api",
+			"ordinal": 978,
+			"name": "packages type their whole public API and break it only in a major version",
+			"cmd": "node",
+			"args": ["tools/test/test-package-api.cjs"],
+			"repro": "npm run test:package-api"
 		}
 	]
 }
