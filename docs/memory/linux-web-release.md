@@ -474,6 +474,14 @@ are common to every keyboard, but the first key's hold lives under the code of t
 lookup by code in the engine goes through `native`, and a new read of the base engine's state from outside through
 `key_code`; `keyboards-apart` plays both keyboards through the real hook.
 
+A chord of such a keyboard is one more entry, and `event_code` gives a press its entry from the modifiers held at that
+instant, then keeps it in `pressed_as` until the release: Ctrl may come up first, and a letter struck before Ctrl must
+still be released as the letter. The other keys follow Ctrl+Tab's rule, themselves while a modifier is held.
+
+Someone who sets no keyboard apart pays nothing, measured (627 and 628 ns an event, before and after): `keyboards` is
+`false`, since an absent field is also looked up in the class table, and the path of an ordinary key compares its code
+with `FIRST_OWN_CODE` instead of calling `native`. Without these two it cost 25 ns an event.
+
 ### project-linux-script-chords-decide-in-the-consumption-callback
 
 The Linux script chords (`shortcuts/engine/script_chords.lua`) decide in the
