@@ -1127,7 +1127,7 @@
 		},
 		{
 			"id": "keyboard-map-model",
-			"ordinal": 979,
+			"ordinal": 977,
 			"name": "« My keyboard » reads every row the drivers send, finds the settings that hide one another and refuses a snapshot it cannot read whole",
 			"cmd": "node",
 			"args": ["tools/test/test-keyboard-map-model.cjs"],
