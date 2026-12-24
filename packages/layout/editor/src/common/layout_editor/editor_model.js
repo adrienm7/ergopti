@@ -562,8 +562,12 @@ var LayoutEditorModel = (function () {
 	// ======= 5/ Preview ==========
 	// =============================
 
-	/** The either-side modifier a sided one belongs to (shift_left -> shift). */
-	const family = (id) => id.replace(/_(left|right)$/, '');
+	/**
+	 * The either-side modifier a sided one belongs to (shift_left -> shift). A
+	 * custom modifier is its own family, whatever its name ends with.
+	 */
+	const family = (id) =>
+		LayoutSource.BUILTIN_MODIFIERS.includes(id) ? id.replace(/_(left|right)$/, '') : id;
 
 	/** Whether one selector (required, optional) accepts the held modifiers. */
 	function accepts(selector, held) {
