@@ -119,6 +119,11 @@ class OllamaTests(native_wire.WireTestCase):
                 '"port":%d,"timeout_ms":%d}\n' % (port, milliseconds),
             )
 
+    def test_a_discovery_has_no_http_response(self):
+        with api.NativeOllamaResponse(EXECUTABLE, DEVICE, INODE, 11434, 30, 30) as response:
+            self.assertEqual((response.status, response.headers), (None, []))
+            self.assertEqual(response.listener, IDENTITY)
+
     def test_invalid_discoveries_start_nothing(self):
         over = LONGEST + 0.001
         for options in (
