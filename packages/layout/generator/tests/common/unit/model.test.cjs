@@ -128,6 +128,7 @@ test('a version is one to four decimal parts of 16 bits, completed with zeros', 
 	assert.deepEqual(parts(undefined), [1, 0, 0, 0]);
 	assert.deepEqual(parts(''), [1, 0, 0, 0]);
 	assert.deepEqual(parts('3'), [3, 0, 0, 0]);
+	assert.deepEqual(parts('12.34'), [12, 34, 0, 0]);
 	assert.deepEqual(parts('2.05.65535.7'), [2, 5, 65535, 7]);
 	const refused = [
 		'1.2.3.4.5',

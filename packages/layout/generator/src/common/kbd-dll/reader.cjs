@@ -308,7 +308,7 @@ function readDll(bytes, options = {}) {
 	if (tablesRva % width) refuse('misaligned KBDTABLES');
 	const ligOffset = Math.ceil((field(10) + 6) / width) * width;
 	const t = {
-		modifiers: pointer(tablesRva + field(0), width, 'pCharModifiers'),
+		modifiers: pointer(tablesRva, width, 'pCharModifiers'),
 		wchTables: pointer(tablesRva + field(1), width, 'pVkToWcharTable'),
 		dead: pointer(tablesRva + field(2), 4, 'pDeadKey'),
 		names: pointer(tablesRva + field(3), width, 'pKeyNames'),
@@ -381,6 +381,7 @@ function readDll(bytes, options = {}) {
 	if (width0 > columns.length) refuse('more cells than columns');
 
 	// Ligatures.
+	// Stryker disable next-line ArrayDeclaration: a string in the list has no vk, so no cell finds it.
 	const ligatures = [];
 	if (t.lig !== null) {
 		if (t.lgSize !== 4 + 2 * t.lgMax) refuse('cbLgEntry does not match nLgMax');

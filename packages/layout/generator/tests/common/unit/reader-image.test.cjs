@@ -189,8 +189,6 @@ test('the data a section declares is in the file', () => {
 	const image = small('x64');
 	const { sections } = parse(image);
 	const { raw, rva } = sections.at(-1);
-	const [page] = parse(image).relocs.keys();
-	assert.ok(page > 0);
 	// The relocations are read first, and their section is the file's last one.
 	for (const kept of [0, 4, 7])
 		refuses(
@@ -199,6 +197,12 @@ test('the data a section declares is in the file', () => {
 			`rva 0x${rva.toString(16)}`
 		);
 	const block = image.bytes.readUInt32LE(raw + 4);
+	// Half of the block's last entry.
+	refuses(
+		() => parsePe(image.bytes.subarray(0, raw + block - 1)),
+		'truncated section data',
+		`rva 0x${(rva + block - 2).toString(16)}`
+	);
 	assert.equal(parsePe(image.bytes.subarray(0, raw + block)).relocs.size, parse(image).relocs.size);
 });
 
