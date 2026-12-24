@@ -336,6 +336,7 @@ function readDll(bytes, options = {}) {
 
 	// Modifiers: VK_TO_BIT list, then wMaxModBits and its ModNumber bytes.
 	const toBit = pointer(t.modifiers, 1, 'pVkToBit');
+	if (toBit === null) refuse('a mandatory table is missing', 'pVkToBit');
 	const bits = [];
 	for (let at = toBit; ; at += 2) {
 		const vk = u8(at);
