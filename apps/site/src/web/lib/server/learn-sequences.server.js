@@ -17,6 +17,7 @@
  * ==============================================================================
  */
 
+import products from '#manifest/products.json' with { type: 'json' };
 import { hotstring, requiredValue } from './data.server.js';
 import { readJson, repoPaths } from './driver-files.server.js';
 import {
@@ -31,7 +32,9 @@ import {
 } from './learn-keyboards.server.js';
 
 /** The delay after which a pressed key counts as held, in milliseconds. */
-const HOLD_DELAY = requiredValue('tap_hold.ergoptia.default_activation_ms');
+const HOLD_DELAY = requiredValue(
+	`tap_hold.${products.products.app.current.slug}.default_activation_ms`
+);
 /** How far a timeline goes past its last event, so that the mark of the delay stands clear. */
 const TIMELINE_MARGIN = 1.15;
 /** The characters a typing test counts as one word. */
