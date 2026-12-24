@@ -110,7 +110,8 @@ const UNCOUNTED = [
 	`| ${words(40)} |`,
 	`${words(29)} - & — ...`,
 	`- ${words(29)}`,
-	`  12. ${words(29)}`,
+	`  12. ${words(29, 'word')}`,
+	`# T\n${words(29, 'word')}`,
 	`> ${words(29)}`,
 	`${words(28)} <a title="more words than one">link</a>`
 ];
@@ -127,6 +128,7 @@ assert.deepEqual(
 	'the reported start has no mark and one space between words'
 );
 assert.deepEqual(lengths(`2. ${words(30)}`), [30], 'the number of an item is no word');
+assert.deepEqual(lengths(`Pre- ${words(29, 'word')}`), [30], 'a word ending in a dash is no item');
 assert.deepEqual(lengths(`   ${words(30)}  `)[0], 30);
 assert.equal(longSentences(`   ${words(30)}  `)[0].start.startsWith('Word'), true);
 assert.deepEqual(
