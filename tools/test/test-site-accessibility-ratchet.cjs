@@ -169,7 +169,7 @@ function checkHtmlcs() {
 	);
 	assert.match(
 		fs.readFileSync(path.join(__dirname, 'browser', 'site-accessibility.playwright.cjs'), 'utf8'),
-		/await htmlcs\.checkPixelMeasure\(browser, sources\.htmlcs\);/,
+		/add\('pixel measure', \(browser\) => htmlcs\.checkPixelMeasure\(browser, sources\.htmlcs\)\)/,
 		'The site scan proves the pixel measure fails low contrast before trusting it'
 	);
 }
