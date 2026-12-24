@@ -150,7 +150,7 @@ helpers.describe("window_info under Wayland: identities and processes", function
 		for _, pid in ipairs({ "1", '"1"', "2147483647" }) do
 			local session = niri("5", pid, { ["/comm"] = "app\n" })
 			helpers.assert_eq(session.window.getFocused().appId, "app", pid)
-			helpers.assert_eq(session.ran[2], "/usr/bin/cat '/proc/" .. pid:gsub('"', "") .. "/comm'")
+			helpers.assert_eq(session.ran[2], helpers.program("cat") .. " '/proc/" .. pid:gsub('"', "") .. "/comm'")
 		end
 		for _, pid in ipairs({ "0", "-1", "1.5", "2147483648", '"1a"', "null", "true", "[1]" }) do
 			local session = niri("5", pid, { ["/comm"] = "app\n" })

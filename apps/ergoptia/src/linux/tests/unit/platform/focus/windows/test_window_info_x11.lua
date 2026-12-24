@@ -54,7 +54,7 @@ helpers.describe("window_info under X11: the native query", function()
 			local session = WindowSession.open({ kind = "x11", commands = { ["cat '/proc/77/comm'"] = "editor\n" },
 				x11 = showing({ id = "12", title = "Notes", pid = "77", class = class or nil }) })
 			helpers.assert_eq(session.window.getFocused(), info("editor", "Notes"))
-			helpers.assert_eq(session.ran, { "/usr/bin/cat '/proc/77/comm'" })
+			helpers.assert_eq(session.ran, { helpers.program("cat") .. " '/proc/77/comm'" })
 		end
 	end)
 

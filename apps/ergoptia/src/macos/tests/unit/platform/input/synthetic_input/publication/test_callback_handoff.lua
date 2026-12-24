@@ -176,7 +176,9 @@ helpers.describe("leave_callback validates its collector before handing off", fu
 				world.api.authorize_collected_paced(owner)
 				world.api.commit_collected_paced(owner)
 				case.change(owner.batch)
-				helpers.assert_eq(pcall(world.api.leave_callback, true), case.accepted == true)
+				local returned, failure = pcall(world.api.leave_callback, true)
+				helpers.assert_eq(returned or failure, case.accepted or LEAVE .. "collector batch already handed off",
+					"only paced output still bound to its collector is kept")
 			end)
 		end
 	end)

@@ -16,7 +16,8 @@ local Timings = require("core.timing.engine.timings")
 local LARGEST = require("ai.engine.policy.process_limits").defaults().max_output_bytes
 local FIELD = { bus = ":1.7", path = "/field", role = 61 }
 local LONGEST = Timings.ms("privacy", "atspi_probe_timeout_ms")
-local WORKER = Paths.driver_root() .. "/platform/focus/atspi_context_worker.lua"
+local Files = require("tests.support.platform.module_files")
+local WORKER = Paths.driver_root() .. Files.below_driver("platform.focus.atspi_context_worker")
 
 local function authorized() return true end
 local function ignore() end

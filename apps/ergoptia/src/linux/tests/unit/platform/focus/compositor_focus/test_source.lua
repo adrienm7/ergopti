@@ -9,6 +9,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local Files = require("tests.support.platform.module_files")
 local Focus = helpers.fresh_module("platform.focus.compositor_focus")
 
 local READY = '{"kind":"ready"}\n'
@@ -173,9 +174,9 @@ helpers.describe("focus source: the worker it starts", function()
 	local INSTALLED = { executable = "/bin/luajit", shared = "/opt/shared", wayland = "libwayland-client.so.9" }
 
 	for _, case in ipairs({
-		{ "gnome", { ROOT .. "/platform/focus/compositor_focus_worker.lua", "org.gnome.Shell", "4321", "/opt/shared", "6000" } },
-		{ "kde", { ROOT .. "/platform/focus/compositor_focus_worker.lua", "org.kde.KWin", "4321", "/opt/shared", "6000" } },
-		{ "cosmic", { ROOT .. "/platform/focus/cosmic_toplevel_worker.lua", "libwayland-client.so.9", "4321",
+		{ "gnome", { ROOT .. Files.below_driver("platform.focus.compositor_focus_worker"), "org.gnome.Shell", "4321", "/opt/shared", "6000" } },
+		{ "kde", { ROOT .. Files.below_driver("platform.focus.compositor_focus_worker"), "org.kde.KWin", "4321", "/opt/shared", "6000" } },
+		{ "cosmic", { ROOT .. Files.below_driver("platform.focus.cosmic_toplevel_worker"), "libwayland-client.so.9", "4321",
 			"/opt/shared" } },
 	}) do
 		helpers.it("(wayland-desktop-focus) " .. case[1] .. ": the driver's own interpreter and worker", function()

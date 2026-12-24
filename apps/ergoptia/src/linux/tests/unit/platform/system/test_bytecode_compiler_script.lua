@@ -9,6 +9,9 @@
 --- compile ends it with one record and a failure status, never a package.
 --- ==============================================================================
 
+-- Only LuaJIT, which the driver runs on, has the native calls this file models.
+if not pcall(require, "ffi") then return end
+
 local helpers = require("tests.helpers")
 local Shell = require("core.process.adapters.shell_runner")
 local ffi = require("ffi")
