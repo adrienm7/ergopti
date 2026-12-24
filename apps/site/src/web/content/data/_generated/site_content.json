@@ -3591,6 +3591,380 @@
 			}
 		},
 		{
+			"name": "dictionary",
+			"package_name": "@ergopti/dictionary",
+			"kind": "package",
+			"group": "features",
+			"parent": null,
+			"dir": "packages/features/dictionary",
+			"description": "Corrects a finished word that no typed language knows and completes the word being typed, offline, from the French and English word lists every driver shares.",
+			"version": "0.0.0",
+			"published": false,
+			"install": {
+				"npm": null,
+				"reason": "Private: not published to npm yet (package.json \"private\")."
+			},
+			"platforms": {
+				"windows": {
+					"available": true,
+					"reason": null
+				},
+				"macos": {
+					"available": true,
+					"reason": null
+				},
+				"linux": {
+					"available": true,
+					"reason": null
+				},
+				"web": {
+					"available": false,
+					"reason": "The site has no typing engine that corrects words; its hotstring pages show the catalogue only."
+				}
+			},
+			"entry": "packages/features/dictionary/src/common/engine/init.lua",
+			"test": "npm run test:dictionaries",
+			"where": [
+				{
+					"task": "Tune a threshold or an edit cost",
+					"path": "catalog/common/constants.toml"
+				},
+				{
+					"task": "Change where the layer stays silent",
+					"path": "catalog/common/excluded_apps.json"
+				},
+				{
+					"task": "Read a word list's source and licence",
+					"path": "catalog/common/dictionaries/sources.json"
+				},
+				{
+					"task": "Change how a word is corrected or completed (macOS and Linux)",
+					"path": "src/common/engine"
+				},
+				{
+					"task": "Change how a word is corrected or completed (Windows)",
+					"path": "src/windows/engine"
+				},
+				{
+					"task": "Add a case every driver replays",
+					"path": "tests/common/unit/dictionary_vectors.json"
+				}
+			],
+			"readme": {
+				"title": "@ergopti/dictionary",
+				"summary": "Corrects a finished word that no typed language knows and completes the word\nbeing typed, offline, from the French and English word lists every driver shares.",
+				"sections": [
+					{
+						"heading": "Purpose",
+						"markdown": "The dictionary is the third text layer of the application, behind the\nhand-written hotstrings and before the AI predictions. It restores a missing\naccent, repairs one mistyped letter and offers the most frequent word that\nstarts with the letters typed. It never changes a word that exists in a language\nthe user types, and it is off by default on Windows, macOS and Linux. The design\npage (`{ergoptia.docs}/design/dictionary-autocorrect.md`) gives the rules, the\nsources of the words and the measures.\n\nThe drivers still load these files from the app tree, under `dictionary/` of the\nshared and per-driver folders: each is a generated mount of this package\n(manifest/paths.json `mounts`, restructure plan section 9.12), byte-identical,\nso the Lua module names, the AutoHotkey includes and the bundles are unchanged.\nEdit the files here, never a mount; `npm run gen` and the pre-commit hook rewrite\nit. The menu rows stay in the application, with the menu."
+					},
+					{
+						"heading": "Public API",
+						"markdown": "The public entry is `src/common/engine/init.lua`, the engine macOS and Linux run:\nit takes a word and the languages in use, and answers a correction or a\ncompletion. `src/windows/engine/dictionary.ahk` is its AutoHotkey port, held to\nthe same vectors. `src/<os>/engine/` also holds each driver's layer, which\ndecides when the engine is asked: after the hotstrings, outside the applications\nwhere the user wants nothing corrected."
+					},
+					{
+						"heading": "Data",
+						"markdown": "- `catalog/common/constants.toml`: every threshold and edit cost, read by the\n  build and by the three drivers.\n- `catalog/common/charset.txt`: the letters, their capitals and their base form.\n- `catalog/common/excluded_apps.json`: where the layer stays silent.\n- `catalog/common/dictionaries/`: the word lists with their sources, licences and\n  notices. `node tools/build/build-dictionaries.cjs` writes `fr.txt`, `en.txt` and\n  `catalog/common/keyboard_neighbours.txt`; never edit those three by hand."
+					},
+					{
+						"heading": "Tests",
+						"markdown": "Run the module's test from the repository root:\n\n```sh\nnpm run test:dictionaries\n```\n\nIt rebuilds the lists and refuses a changed byte. `tests/common/unit/` holds the\nvectors every driver replays; each driver's own tests still live in its `tests/`\nfolder and run on its own system."
+					},
+					{
+						"heading": "How to add…",
+						"markdown": "- A language: add its source and licence to\n  `catalog/common/dictionaries/sources.json`, teach\n  `tools/build/build-dictionaries.cjs` to read it, then rebuild.\n- A rule: change `src/common/engine/` and `src/windows/engine/dictionary.ahk`\n  together, with its cases in `tests/common/unit/dictionary_vectors.json`."
+					},
+					{
+						"heading": "Competitors",
+						"markdown": "<!-- competitors:begin (generated from competitors.json) -->\n\nFacts, sources and dates live in [competitors.json](competitors.json); edit it, then\nrun `node tools/codegen/codegen-competitors-readme.cjs`.\n\n- **[aText](https://www.trankynam.com/atext/)**, compared with aText 3.21 (macOS), 1.41 (Windows) on 2026-12-21 (macOS, Windows; proprietary, 21-day free trial; $4.99/year or $29.99 lifetime).\n  Shared facts: [packages/features/hotstrings](../hotstrings/competitors.json).\n  - [aText documentation](https://trankynam.com/atext/doc/): Expansion, boundary, clipboard and Secure Input behaviour\n  - [aText site](https://www.trankynam.com/atext/): Auto-correction and sync features\n  - [Third-party listing](https://techyorker.com/products/atext/): Price figures\n  - Deliberate difference: Our layer looks every word up in a word list and corrects a letter or an accent.\n- **[AutoHotkey (hotstrings)](https://www.autohotkey.com/)**, compared with AutoHotkey v2.0.35 (git tag) on 2026-12-21 (Windows; open-source, free).\n  Shared facts: [packages/features/hotstrings](../hotstrings/competitors.json).\n  - [Hotstrings](https://www.autohotkey.com/docs/v2/Hotstrings.htm): End characters, options, case conformity and reset rules\n  - [Hotstring function](https://www.autohotkey.com/docs/v2/lib/Hotstring.htm): Runtime options such as EndChars and MouseReset\n  - [Changelog](https://www.autohotkey.com/docs/v2/ChangeLog.htm): Hotstring fixes useful as test cases\n  - [Buffered hotstrings (forum)](https://www.autohotkey.com/boards/viewtopic.php?p=549479): Community workaround for keys typed during expansion\n  - [TapHoldManager](https://github.com/evilC/TapHoldManager): Community tap-hold library used by the remapper entry\n  - Deliberate difference: An AutoHotkey correction is a pair written by hand; ours also corrects mistakes nobody listed.\n\n<!-- competitors:end -->"
+					}
+				],
+				"examples": [
+					{
+						"section": "Tests",
+						"language": "sh",
+						"code": "npm run test:dictionaries"
+					}
+				]
+			},
+			"translations": {
+				"fr": {
+					"description": "Corrige un mot terminé qu’aucune des langues tapées ne connaît, et complète le mot en cours de frappe. Tout se passe hors ligne, avec les listes de mots français et anglais que partagent tous les pilotes.",
+					"sections": [
+						{
+							"heading": "Rôle",
+							"markdown": "Le dictionnaire est la troisième couche de texte de l’application : il passe après les hotstrings écrits à la\nmain et avant les prédictions de l’IA. Il remet un accent oublié, corrige une lettre mal tapée et propose le mot\nle plus fréquent qui commence par les lettres déjà tapées. Il ne change jamais un mot qui existe dans une langue\nque l’utilisateur tape, et il est désactivé par défaut sur Windows, macOS et Linux. La page de conception\n(`{ergoptia.docs}/design/dictionary-autocorrect.md`) donne les règles, l’origine des mots et les mesures.\n\nLes pilotes chargent encore ces fichiers depuis l’arborescence de l’application, dans le dossier `dictionary/`\nde la partie partagée et de chaque pilote. Chacun de ces dossiers est un montage généré à partir de ce paquet\n(`mounts` dans manifest/paths.json, plan de restructuration, section 9.12). Comme il est identique à l’octet\nprès, les noms des modules Lua, les inclusions AutoHotkey et les bundles n’ont pas changé. Les modifications se\nfont ici, jamais dans un montage, que `npm run gen` et le hook pre-commit réécrivent. Les lignes de menu restent\ndans l’application, avec le menu."
+						},
+						{
+							"heading": "API publique",
+							"markdown": "Le point d’entrée public est `src/common/engine/init.lua`, le moteur de macOS et de Linux. Il reçoit un mot et les\nlangues utilisées, et répond par une correction ou une complétion. Sa version AutoHotkey est\n`src/windows/engine/dictionary.ahk`, tenue de donner les mêmes réponses aux mêmes vecteurs. La couche de chaque\npilote se trouve aussi dans `src/<os>/engine/` : elle décide quand interroger le moteur : après les hotstrings, et jamais dans les\napplications où l’utilisateur ne veut aucune correction."
+						},
+						{
+							"heading": "Données",
+							"markdown": "- `catalog/common/constants.toml` : tous les seuils et le coût de chaque correction, lus à la construction et par\n  les trois pilotes.\n- `catalog/common/charset.txt` : les lettres, leurs majuscules et leur forme sans accent.\n- `catalog/common/excluded_apps.json` : les applications où la couche se tait.\n- `catalog/common/dictionaries/` : les listes de mots, avec leurs sources et leurs licences. La\n  commande `node tools/build/build-dictionaries.cjs` écrit `fr.txt`, `en.txt` et\n  `catalog/common/keyboard_neighbours.txt` ; ces trois fichiers ne se modifient jamais à la main."
+						},
+						{
+							"heading": "Tests",
+							"markdown": "Le test du module se lance depuis la racine du dépôt :\n\n```sh\nnpm run test:dictionaries\n```\n\nIl reconstruit les listes et refuse le moindre octet différent. `tests/common/unit/` contient les vecteurs que\ntous les pilotes rejouent. Les tests propres à chaque pilote se trouvent encore dans son dossier `tests/` et\ns’exécutent sur son propre système."
+						},
+						{
+							"heading": "Comment ajouter…",
+							"markdown": "- Une langue : ajouter sa source et sa licence à `catalog/common/dictionaries/sources.json`, apprendre à\n  `tools/build/build-dictionaries.cjs` à la lire, puis reconstruire.\n- Une règle : modifier ensemble `src/common/engine/` et `src/windows/engine/dictionary.ahk`, avec ses cas dans\n  `tests/common/unit/dictionary_vectors.json`."
+						},
+						{
+							"heading": "Concurrents",
+							"markdown": "Les faits, leurs sources et leurs dates sont dans [competitors.json](competitors.json), et leur traduction dans [competitors.fr.json](competitors.fr.json).\n\n- **[aText](https://www.trankynam.com/atext/)**, comparé dans sa version aText 3.21 (macOS), 1.41 (Windows), le 2026-12-21 (macOS, Windows ; propriétaire, essai gratuit de 21 jours ; 4,99 $ par an ou 29,99 $ à vie).\n  Faits communs : [packages/features/hotstrings](../hotstrings/competitors.json).\n  - [Documentation d’aText](https://trankynam.com/atext/doc/) : Développement, début des mots, presse-papiers et saisie sécurisée\n  - [Site d’aText](https://www.trankynam.com/atext/) : Correction automatique et synchronisation\n  - [Fiche d’un site tiers](https://techyorker.com/products/atext/) : Prix\n  - Différence voulue : Notre correction vérifie chaque mot dans une liste de mots et corrige une lettre ou un accent.\n- **[AutoHotkey (hotstrings)](https://www.autohotkey.com/)**, comparé dans sa version AutoHotkey v2.0.35 (tag git), le 2026-12-21 (Windows ; libre, gratuit).\n  Faits communs : [packages/features/hotstrings](../hotstrings/competitors.json).\n  - [Hotstrings](https://www.autohotkey.com/docs/v2/Hotstrings.htm) : Caractères de fin, options, respect de la casse et règles de remise à zéro\n  - [Fonction Hotstring](https://www.autohotkey.com/docs/v2/lib/Hotstring.htm) : Options réglables pendant l’exécution, comme EndChars et MouseReset\n  - [Journal des versions](https://www.autohotkey.com/docs/v2/ChangeLog.htm) : Corrections des hotstrings, utiles comme cas de test\n  - [Hotstrings avec mémoire tampon (forum)](https://www.autohotkey.com/boards/viewtopic.php?p=549479) : Solution de la communauté pour les touches tapées pendant le développement\n  - [TapHoldManager](https://github.com/evilC/TapHoldManager) : Bibliothèque de tap-hold de la communauté, utilisée par la fiche de l’outil de remappage\n  - Différence voulue : Une correction AutoHotkey est une règle écrite à la main ; la nôtre corrige aussi des fautes que personne n’a listées."
+						}
+					]
+				}
+			},
+			"changelog": [
+				{
+					"version": "Unreleased",
+					"date": null,
+					"entries": [
+						"Moved out of the application: the shared engine, the word lists and each driver's layer."
+					]
+				}
+			],
+			"api": {
+				"style": "lua",
+				"items": [
+					{
+						"name": "new",
+						"kind": "function",
+						"signature": "new(opts)",
+						"description": "Creates an engine over the dictionaries of `languages`.\n  read_file = function(path): string|nil, the driver's file reader }",
+						"params": [
+							{
+								"name": "opts",
+								"type": "table",
+								"optional": false,
+								"description": "{ data_dir = \"<_shared>/dictionary/data\", languages = {...}, constants = table,"
+							}
+						],
+						"returns": {
+							"type": "table",
+							"description": ""
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/dictionary/src/common/engine/init.lua"
+					},
+					{
+						"name": "available_languages",
+						"kind": "function",
+						"signature": "available_languages(data_dir, read_file)",
+						"description": "The languages whose dictionary file ships.",
+						"params": [
+							{
+								"name": "data_dir",
+								"type": "string",
+								"optional": false,
+								"description": ""
+							},
+							{
+								"name": "read_file",
+								"type": "function",
+								"optional": false,
+								"description": "read_file(path): string|nil, the driver's file reader."
+							}
+						],
+						"returns": {
+							"type": "table",
+							"description": "Sorted language codes."
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/dictionary/src/common/engine/init.lua"
+					},
+					{
+						"name": "excluded_app_matcher",
+						"kind": "function",
+						"signature": "excluded_app_matcher(data_dir, platform, read_file)",
+						"description": "The matcher of the shipped exclusions (terminals, code editors) on one\nplatform: excluded_apps.json has the schema of _shared/data/secure_apps.json\nand the same identities, so it reuses that matcher and its validation.",
+						"params": [
+							{
+								"name": "data_dir",
+								"type": "string",
+								"optional": false,
+								"description": ""
+							},
+							{
+								"name": "platform",
+								"type": "string",
+								"optional": false,
+								"description": "\"windows\", \"macos\" or \"linux\"."
+							},
+							{
+								"name": "read_file",
+								"type": "function",
+								"optional": false,
+								"description": "read_file(path): string|nil, the driver's file reader."
+							}
+						],
+						"returns": {
+							"type": "function",
+							"description": "matches(identity): boolean"
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/dictionary/src/common/engine/init.lua"
+					},
+					{
+						"name": "active_languages",
+						"kind": "function",
+						"signature": "active_languages(selected, typed, available)",
+						"description": "The languages the layer works with in the window in front.",
+						"params": [
+							{
+								"name": "selected",
+								"type": "table",
+								"optional": false,
+								"description": "The layer's languages (`hotstrings.dictionary.languages`)."
+							},
+							{
+								"name": "typed",
+								"type": "table",
+								"optional": false,
+								"description": "The languages typed in that window (`typed_languages`)."
+							},
+							{
+								"name": "available",
+								"type": "table",
+								"optional": false,
+								"description": "Languages with a dictionary."
+							}
+						],
+						"returns": {
+							"type": "table",
+							"description": "{ candidates, guards, autocorrect, reason }"
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/dictionary/src/common/engine/init.lua"
+					},
+					{
+						"name": "_read",
+						"kind": "function",
+						"signature": "_read(typed)",
+						"description": "Splits and classifies a typed word.",
+						"params": [],
+						"returns": {
+							"type": "table|nil,",
+							"description": "string|nil { chars, lower, word, shape } or nil and a reason."
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/dictionary/src/common/engine/init.lua"
+					},
+					{
+						"name": "_exists",
+						"kind": "function",
+						"signature": "_exists(word, languages)",
+						"description": "Whether a word exists in any of `languages`.",
+						"params": [
+							{
+								"name": "word",
+								"type": "table",
+								"optional": false,
+								"description": "Read word (its `lower` characters and `word`)."
+							}
+						],
+						"returns": {
+							"type": "boolean",
+							"description": ""
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/dictionary/src/common/engine/init.lua"
+					},
+					{
+						"name": "_frequency",
+						"kind": "function",
+						"signature": "_frequency(word, languages)",
+						"description": "The highest zipf10 of a frequent word among `languages`, and its language.",
+						"params": [],
+						"returns": {
+							"type": "number|nil,",
+							"description": "string|nil"
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/dictionary/src/common/engine/init.lua"
+					},
+					{
+						"name": "_edits",
+						"kind": "function",
+						"signature": "_edits(lower, alphabet)",
+						"description": "Every candidate one edit away, with the cheapest cost of reaching it.",
+						"params": [],
+						"returns": {
+							"type": "table",
+							"description": "word → cost"
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/dictionary/src/common/engine/init.lua"
+					},
+					{
+						"name": "correct",
+						"kind": "function",
+						"signature": "correct(typed, active)",
+						"description": "The correction of a finished word, or nil and the reason there is none.",
+						"params": [
+							{
+								"name": "typed",
+								"type": "string",
+								"optional": false,
+								"description": "The word as typed, without its end character."
+							},
+							{
+								"name": "active",
+								"type": "table",
+								"optional": false,
+								"description": "Result of M.active_languages."
+							}
+						],
+						"returns": {
+							"type": "table|nil,",
+							"description": "string|nil { output, erase, kind, language, category, section }"
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/dictionary/src/common/engine/init.lua"
+					},
+					{
+						"name": "complete",
+						"kind": "function",
+						"signature": "complete(typed, active)",
+						"description": "The completion of a word being typed, or nil and the reason there is none.",
+						"params": [
+							{
+								"name": "typed",
+								"type": "string",
+								"optional": false,
+								"description": "The letters typed so far."
+							},
+							{
+								"name": "active",
+								"type": "table",
+								"optional": false,
+								"description": "Result of M.active_languages."
+							}
+						],
+						"returns": {
+							"type": "table|nil,",
+							"description": "string|nil { output, erase, suffix, language, category, section, accept_label_key }"
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/dictionary/src/common/engine/init.lua"
+					}
+				]
+			}
+		},
+		{
 			"name": "emulator",
 			"package_name": "@ergopti/emulator",
 			"kind": "package",
@@ -36736,6 +37110,23 @@
 			],
 			"modules": [
 				{
+					"module": "dictionary",
+					"features": [
+						{
+							"key": "autocorrection",
+							"support": "yes",
+							"fact": "Auto-correction capitalises sentences and fixes doubled capitals at the start of a word.",
+							"source": "https://www.trankynam.com/atext/",
+							"version": "aText 3.21 (macOS), 1.41 (Windows)",
+							"checked": "2026-12-21"
+						}
+					],
+					"they_do_better": [],
+					"we_differ": [
+						"Our layer looks every word up in a word list and corrects a letter or an accent."
+					]
+				},
+				{
 					"module": "hotstrings",
 					"summary": "A very low-cost text expander.",
 					"features": [
@@ -36956,6 +37347,23 @@
 					"they_do_better": [],
 					"we_differ": [
 						"It is Ergoptia's own Windows engine; a low-level hook that exceeds the system timeout is removed silently, so tap-hold timers must not block the callback."
+					]
+				},
+				{
+					"module": "dictionary",
+					"features": [
+						{
+							"key": "autocorrection",
+							"support": "yes",
+							"fact": "Hotstrings expand abbreviations and autocorrect as you type.",
+							"source": "https://www.autohotkey.com/docs/v2/Hotstrings.htm",
+							"version": "AutoHotkey v2.0.35 (git tag)",
+							"checked": "2026-12-21"
+						}
+					],
+					"they_do_better": [],
+					"we_differ": [
+						"An AutoHotkey correction is a pair written by hand; ours also corrects mistakes nobody listed."
 					]
 				},
 				{
@@ -45255,6 +45663,7 @@
 			"Advanced functions": "Fonctions avancées",
 			"Alfred 6": "Alfred 6",
 			"Already on every keyboard and computer in France: nothing to learn or install.": "Déjà sur tous les claviers et tous les ordinateurs de France : rien à apprendre ni à installer.",
+			"An AutoHotkey correction is a pair written by hand; ours also corrects mistakes nobody listed.": "Une correction AutoHotkey est une règle écrite à la main ; la nôtre corrige aussi des fautes que personne n’a listées.",
 			"An English layout that penalises lateral stretches.": "Une disposition pour l’anglais qui pénalise les extensions latérales.",
 			"An all-in-one input customiser for macOS.": "Un outil tout-en-un pour personnaliser clavier, souris et pavé tactile sur macOS.",
 			"An application-aware remapper for Linux.": "Un outil de remappage pour Linux qui tient compte de l’application.",
@@ -45609,6 +46018,7 @@
 			"Original Engram v2.0": "Engram v2.0 d’origine",
 			"Original post": "Billet d’origine",
 			"Other hooking applications can break it until it is toggled.": "D’autres applications qui interceptent le clavier peuvent le bloquer, jusqu’à ce qu’on le coupe et le relance.",
+			"Our layer looks every word up in a word list and corrects a letter or an accent.": "Notre correction vérifie chaque mot dans une liste de mots et corrige une lettre ou un accent.",
 			"Output methods and licensing (search extract)": "Méthodes d’écriture et licences (extrait de recherche)",
 			"Oxeylyzer v0.2.0 (git tag)": "Oxeylyzer v0.2.0 (tag git)",
 			"PCWorld review": "Test de PCWorld",

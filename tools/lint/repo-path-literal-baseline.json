@@ -2,10 +2,10 @@
 	"_comment": "Literal repository paths left outside manifest/paths.json, per file and kind (slash, backslash, piecewise, hop). Counts may only go down; after migrating a file run node tools/test/test-repo-path-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains each kind.",
 	"totals": {
 		"files": 2203,
-		"total": 10387,
-		"slash": 8927,
+		"total": 10384,
+		"slash": 8925,
 		"hop": 954,
-		"piecewise": 467,
+		"piecewise": 466,
 		"backslash": 39
 	},
 	"files": {
@@ -131,30 +131,6 @@
 		},
 		"apps/ergoptia/src/_shared/diagnostics/engine/snapshot.lua": {
 			"slash": 2
-		},
-		"apps/ergoptia/src/_shared/dictionary/data/charset.txt": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/_shared/dictionary/data/constants.toml": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/_shared/dictionary/data/dictionaries/NOTICE.txt": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/_shared/dictionary/data/dictionaries/en.txt": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/_shared/dictionary/data/dictionaries/fr.txt": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/_shared/dictionary/data/dictionaries/sources.json": {
-			"slash": 4
-		},
-		"apps/ergoptia/src/_shared/dictionary/data/keyboard_neighbours.txt": {
-			"slash": 2
-		},
-		"apps/ergoptia/src/_shared/dictionary/engine/store.lua": {
-			"slash": 1
 		},
 		"apps/ergoptia/src/_shared/gestures/engine/sensitivity.lua": {
 			"slash": 1
@@ -2048,6 +2024,30 @@
 		},
 		"packages/analysis/optimizer/src/common/optimizer_core.js": {
 			"slash": 2
+		},
+		"packages/features/dictionary/catalog/common/charset.txt": {
+			"slash": 1
+		},
+		"packages/features/dictionary/catalog/common/constants.toml": {
+			"slash": 1
+		},
+		"packages/features/dictionary/catalog/common/dictionaries/NOTICE.txt": {
+			"slash": 1
+		},
+		"packages/features/dictionary/catalog/common/dictionaries/en.txt": {
+			"slash": 1
+		},
+		"packages/features/dictionary/catalog/common/dictionaries/fr.txt": {
+			"slash": 1
+		},
+		"packages/features/dictionary/catalog/common/dictionaries/sources.json": {
+			"slash": 2
+		},
+		"packages/features/dictionary/catalog/common/keyboard_neighbours.txt": {
+			"slash": 2
+		},
+		"packages/features/dictionary/src/common/engine/store.lua": {
+			"slash": 1
 		},
 		"packages/features/hotstrings/catalog/common/catalogue/collision_allowlist.json": {
 			"slash": 1
@@ -5130,7 +5130,7 @@
 		},
 		"tools/test/test-dictionaries.cjs": {
 			"hop": 1,
-			"piecewise": 3,
+			"piecewise": 2,
 			"slash": 1
 		},
 		"tools/test/test-doc-paths.cjs": {

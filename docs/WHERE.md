@@ -70,6 +70,18 @@ The text corpus the layout analysis counts: texts, word frequency lists and coun
 - Record a corpus text's source and licence: [`packages/analysis/corpus/catalog/common/register.json`](../packages/analysis/corpus/catalog/common/register.json)
 - Pin a corpus text or count table to its download: [`packages/analysis/corpus/catalog/common`](../packages/analysis/corpus/catalog/common)
 
+### dictionary
+
+Corrects a finished word that no typed language knows and completes the word being typed, offline, from the French and English word lists every driver shares. (package, `@ergopti/dictionary`)
+
+- The module: [`packages/features/dictionary`](../packages/features/dictionary)
+- Tune a threshold or an edit cost: [`packages/features/dictionary/catalog/common/constants.toml`](../packages/features/dictionary/catalog/common/constants.toml)
+- Change where the layer stays silent: [`packages/features/dictionary/catalog/common/excluded_apps.json`](../packages/features/dictionary/catalog/common/excluded_apps.json)
+- Read a word list's source and licence: [`packages/features/dictionary/catalog/common/dictionaries/sources.json`](../packages/features/dictionary/catalog/common/dictionaries/sources.json)
+- Change how a word is corrected or completed (macOS and Linux): [`packages/features/dictionary/src/common/engine`](../packages/features/dictionary/src/common/engine)
+- Change how a word is corrected or completed (Windows): [`packages/features/dictionary/src/windows/engine`](../packages/features/dictionary/src/windows/engine)
+- Add a case every driver replays: [`packages/features/dictionary/tests/common/unit/dictionary_vectors.json`](../packages/features/dictionary/tests/common/unit/dictionary_vectors.json)
+
 ### editor
 
 Edits an Ergopti layout source and compiles it to every target (macOS keylayout, Windows KLC and DLL, Linux XKB). It holds the model, the per-layer composer and the layer editor the Lab assembles. (package, `@ergopti/editor`)

@@ -89,7 +89,8 @@ class RepoPaths {
 		"ergopti.linux.xkb_installation", "apps/ergoptia/src/linux/layouts/adapters/xkb_installation",
 		"layouts.windows_installers", "packages/layout/layouts/catalog/platforms/windows",
 		"layouts.macos_bundles", "packages/layout/layouts/catalog/platforms/macos/bundles",
-		"layouts.macos_archive", "packages/layout/layouts/catalog/platforms/macos/archive"
+		"layouts.macos_archive", "packages/layout/layouts/catalog/platforms/macos/archive",
+		"dictionary.package", "packages/features/dictionary"
 	)
 
 	static Products := Map(
