@@ -83,7 +83,8 @@ function M.idle_handle(state)
 end
 
 --- Runs a case over a private loop.
---- @param options table { luv = false for the pump loop, turns = function(state) played by luv.run() }
+--- @param options table { luv = false for the pump loop, turns = function(state) played by luv.run(),
+---   bindable = false when nothing native can sleep, next_after_ms = the scheduler's answer }
 --- @param body function Called with (loop, state). state holds:
 ---   uv the double; handles, calls, closing what it was asked; now the clock in
 ---   milliseconds; naps the native sleeps in seconds; counts and spans the
@@ -107,6 +108,7 @@ function M.with(options, body)
 	Monotonic.resolution_ms = function() return state.resolution end
 	package.loaded[REPLACED.sleep] = { bind = function(ffi)
 		state.bound_to = ffi
+		if options.bindable == false then return nil end
 		return function(seconds)
 			state.naps[#state.naps + 1] = seconds
 			if state.nap then state.nap(seconds) end
@@ -119,7 +121,7 @@ function M.with(options, body)
 		maybe_flush = function() state.flushes[#state.flushes + 1] = "counters" end,
 	}
 	package.loaded[REPLACED.phases] = { maybe_flush = function() state.flushes[#state.flushes + 1] = "phases" end }
-	package.loaded[REPLACED.scheduler] = { next_after_ms = function(longest) return longest end }
+	package.loaded[REPLACED.scheduler] = { next_after_ms = options.next_after_ms or function(longest) return longest end }
 	local ok, failure = pcall(function()
 		body(helpers.load_module_with_dependency(LOOP, "luv", state.uv), state)
 	end)

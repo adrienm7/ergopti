@@ -54,6 +54,9 @@ helpers.describe("PAC engine calls: what is evaluated", function()
 		local text = "PROXY " .. string.rep("a", 20) .. ":1"
 		helpers.assert_not_nil((Ports.evaluate(function() return text end, { limits = { max_output_bytes = #text } })))
 		helpers.assert_nil((Ports.evaluate(function() return text end, { limits = { max_output_bytes = #text - 1 } })))
+		for _, neighbour in ipairs({ 0, 2 ^ 40 }) do
+			helpers.assert_eq((Ports.evaluate(function() return text end, { world = { neighbour = neighbour } })), { "http://" .. string.rep("a", 20) .. ":1" })
+		end
 		helpers.assert_not_nil((Ports.evaluate(function() return "DIRECT;DIRECT" end, { limits = { max_selections = 2 } })))
 		helpers.assert_nil((Ports.evaluate(function() return "DIRECT;DIRECT" end, { limits = { max_selections = 1 } })))
 	end)

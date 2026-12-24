@@ -236,6 +236,33 @@ helpers.describe("event loop tick: the length of the wait", function()
 		end
 	end)
 
+	helpers.it("goes back to the short wait on input alone", function()
+		for _, case in ipairs({
+			{ "a key", { true, true }, SHORT_MS },
+			{ "a wait that cannot tell", { true }, SHORT_MS },
+			{ "a socket or a child", { true, false }, QUIET_MS },
+			{ "nothing", { false }, QUIET_MS },
+		}) do
+			local asked = waits(3, { advance = QUIET_AFTER_MS, answers = function(call)
+				if call < 2 then return false end
+				return (table.unpack or unpack)(case[2])
+			end })
+			-- The clock stands past the quiet delay at each wait: only the input
+			-- noted by the second one can shorten the third.
+			helpers.assert_eq(asked, { SHORT_MS, QUIET_MS, case[3] }, case[1])
+		end
+	end)
+
+	helpers.it("never sleeps past the scheduler's next one-shot", function()
+		local asked = {}
+		with_loop({ turns = function(state) state.handles[1].fire() end, next_after_ms = function() return 3 end }, function(loop)
+			loop.run({ onIdle = noop, idleWait = function(timeout_ms) asked[1] = timeout_ms; return false end })
+			helpers.assert_eq(asked, { 3 })
+		end)
+	end)
+end)
+
+helpers.describe("event loop tick: what a wait shares with a run", function()
 	helpers.it("a new run starts on the short wait", function()
 		local asked = {}
 		idle_turns(2, nil, function(_, state)
@@ -305,6 +332,13 @@ helpers.describe("event loop tick: the periodic callback", function()
 		end)
 	end)
 
+	helpers.it("a value that is not a function is never called nor counted", function()
+		with_loop({ turns = function(state) state.handles[2].fire() end }, function(loop, state)
+			loop.run({ onIdle = noop, onPeriodic = "name" })
+			helpers.assert_eq({ state.counts["loop.periodic_ticks"] == nil, #state.errors }, { true, 0 })
+		end)
+	end)
+
 	helpers.it("defaults to four times a second", function()
 		with_loop({ turns = noop }, function(loop, state)
 			loop.run({ onPeriodic = noop })
@@ -343,6 +377,20 @@ helpers.describe("event loop without luv", function()
 		helpers.assert_eq((pump({ iterations = 501, step = 0 })), { 250, 500 }, "the default period")
 	end)
 
+	helpers.it("ticks every iteration for a period of nothing, even under a coarse clock", function()
+		helpers.assert_eq((pump({ period = 0, iterations = 3, step = 0, resolution = 5 })), { 1, 2, 3 })
+	end)
+
+	helpers.it("runs the handlers and the due work of each iteration", function()
+		with_loop({ luv = false }, function(loop)
+			local order = {}
+			loop.add_idle_handler(function() order[#order + 1] = "handler" end)
+			loop.defer(function() order[#order + 1] = "deferred"; loop.stop() end)
+			loop.run({ onIdle = function() order[#order + 1] = "idle" end })
+			helpers.assert_eq(order, { "idle", "handler", "deferred" })
+		end)
+	end)
+
 	helpers.it("sleeps a millisecond after each iteration that did not stop, even when the sleep fails", function()
 		local _, state = pump({ period = 1, iterations = 4, step = 0 })
 		helpers.assert_eq(state.naps, { 0.001, 0.001, 0.001, 0.001 })
@@ -368,7 +416,60 @@ helpers.describe("event loop without luv", function()
 	end)
 end)
 
+helpers.describe("event loop trace", function()
+	--- The debug lines a case writes.
+	--- @param options table The fixture's options.
+	--- @param body function Called with (loop, state).
+	--- @return string[] lines
+	local function traced(options, body)
+		local Logger, lines = require("core.logger.engine.shim"), {}
+		local native_debug = Logger.debug
+		Logger.debug = function(tag, format, ...)
+			if tag == "core.events.loop" then lines[#lines + 1] = string.format(format, ...) end
+		end
+		local ok, failure = pcall(with_loop, options, body)
+		Logger.debug = native_debug
+		if not ok then error(failure, 0) end
+		return lines
+	end
+
+	helpers.it("a debug log shows each run's start with its period, its stop and its end", function()
+		for _, luv in ipairs({ true, false }) do
+			for _, case in ipairs({ { nil, "0.25s" }, { 0.5, "0.50s" } }) do
+				local loop_under_test
+				local lines = traced({ luv = luv, turns = function() loop_under_test.stop() end }, function(loop)
+					loop_under_test = loop
+					loop.run({ onIdle = loop.stop, onPeriodic = noop, periodSec = case[1] })
+				end)
+				helpers.assert_eq(#lines, 3, "start, stop and end")
+				helpers.assert_contains(lines[1], case[2])
+			end
+		end
+	end)
+
+	helpers.it("a debug log shows a registered handler and a run with nothing to call", function()
+		helpers.assert_eq(#traced({ turns = noop }, function(loop) loop.add_idle_handler(noop) end), 1)
+		helpers.assert_eq(#traced({ turns = noop }, function(loop) loop.run({}) end), 1)
+	end)
+end)
+
 helpers.describe("event loop sleep", function()
+	helpers.it("falls back to the sleep command, and believes its status, where nothing native can wait", function()
+		local native_execute, commands, status = os.execute, {}, nil
+		local ok, failure = pcall(with_loop, { turns = noop, bindable = false }, function(loop)
+			os.execute = function(command) commands[#commands + 1] = command; return status end
+			-- LuaJIT answers the status number, a 5.2-compatible build true or nil.
+			for _, case in ipairs({ { 0, true }, { true, true }, { 256, false }, { nil, false }, { false, false } }) do
+				status = case[1]
+				helpers.assert_eq(loop.sleep_ms(1500), case[2], "status " .. tostring(status))
+			end
+			helpers.assert_eq(commands[1], helpers.program("sleep") .. " 1.500")
+			helpers.assert_eq(#commands, 5)
+		end)
+		os.execute = native_execute
+		if not ok then error(failure, 0) end
+	end)
+
 	helpers.it("waits the milliseconds asked for and says whether it did", function()
 		with_loop({ turns = noop }, function(loop, state)
 			helpers.assert_eq({ loop.sleep_ms(250), loop.sleep_ms(0) }, { true, true })

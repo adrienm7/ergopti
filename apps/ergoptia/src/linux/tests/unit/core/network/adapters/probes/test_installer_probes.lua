@@ -3,11 +3,13 @@
 --- ==============================================================================
 --- MODULE: Installer Probe Children
 --- DESCRIPTION:
---- The installer starts runtime_probe.lua and digest_probe.lua as plain LuaJIT
---- children and reads their output and exit status. Each script runs here in
+--- The installer starts core/network/adapters/runtime_probe.lua and
+--- core/network/adapters/digest_probe.lua as plain LuaJIT children and reads
+--- their output and exit status. Each script runs here in
 --- process, over doubles of the process ports it touches:
 --- 1. a packaged AppDir path that Lua's search templates cannot hold goes
----    through the literal loader, for these two and for the proxy lookup child;
+---    through the literal loader, for these two and for the lookup child,
+---    core/network/adapters/system_proxy_probe.lua;
 --- 2. the runtime probe prints one closed receipt and exits with its verdict;
 --- 3. the digest probe admits only its own installed copy and a complete
 ---    OpenSSL 3.

@@ -39,10 +39,22 @@ helpers.describe("event loop handles: start", function()
 		end)
 	end)
 
-	helpers.it("arms no timer when nothing is periodic", function()
+	helpers.it("arms no timer when nothing is periodic, whatever the unused period says", function()
 		with_loop({ turns = no_turns }, function(loop, state)
-			loop.run({ onIdle = noop })
+			loop.run({ onIdle = noop, periodSec = math.huge })
 			helpers.assert_eq(state.calls, { "start idle", "stop idle", "close idle", "turn" })
+		end)
+	end)
+
+	helpers.it("arms at least one millisecond and refuses a period no timer can hold", function()
+		with_loop({ turns = no_turns }, function(loop, state)
+			loop.run({ onPeriodic = noop, periodSec = 0 })
+			helpers.assert_eq({ state.handles[2].timeout, state.handles[2].interval }, { 1, 1 })
+			for _, period in ipairs({ math.huge, 0 / 0 }) do
+				helpers.assert_eq(refused(loop, { onPeriodic = noop, periodSec = period }),
+					"Event loop periodic duration must be finite and within the timer ceiling")
+			end
+			helpers.assert_eq(#state.handles, 2, "a refused period takes nothing from libuv")
 		end)
 	end)
 
@@ -120,6 +132,25 @@ helpers.describe("event loop handles: cleanup", function()
 end)
 
 helpers.describe("event loop handles: pending closes", function()
+	helpers.it("a finished run holds neither its handles nor its wait, and never lists libuv's handles", function()
+		with_loop({ turns = no_turns }, function(loop, state)
+			local walks = 0
+			state.uv.walk = function() walks = walks + 1 end
+			local held = setmetatable({}, { __mode = "v" })
+			do
+				local anchor = {}
+				held.wait = function() return anchor end
+				loop.run({ onIdle = noop, onPeriodic = noop, idleWait = held.wait })
+				held.idle, held.timer = state.handles[1], state.handles[2]
+			end
+			state.handles = {}
+			collectgarbage("collect")
+			collectgarbage("collect")
+			helpers.assert_eq({ held.wait == nil, held.idle == nil, held.timer == nil }, { true, true, true })
+			helpers.assert_eq(walks, 0)
+		end)
+	end)
+
 	helpers.it("does not turn libuv when both closes were delivered at once", function()
 		with_loop({ turns = no_turns }, function(loop, state)
 			state.uv.close = function(_, callback) callback() end
@@ -197,10 +228,14 @@ helpers.describe("event loop handles: handles another owner closes", function()
 	end)
 
 	helpers.it("a handle someone else is closing stays owned while libuv cannot list its handles", function()
-		for _, walk in ipairs({ false, function() error("walk refused", 0) end }) do
+		for _, case in ipairs({
+			{ walk = nil, calls = { "start idle" } },
+			{ walk = function() error("walk refused", 0) end, calls = { "start idle", "turn" } },
+		}) do
 			with_loop({ turns = no_turns }, function(loop, state)
-				state.uv.is_closing, state.uv.walk = function() return true end, walk or nil
+				state.uv.is_closing, state.uv.walk = function() return true end, case.walk
 				helpers.assert_eq(refused(loop, { onIdle = noop }), PENDING)
+				helpers.assert_eq(state.calls, case.calls, "libuv is only turned for a close it can report")
 				helpers.assert_eq(refused(loop, { onIdle = noop }), PENDING)
 				helpers.assert_eq(#state.handles, 1)
 			end)

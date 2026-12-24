@@ -18,7 +18,7 @@ local eq = helpers.assert_eq
 local MODULE = "core.network.engine.fd_sha256"
 local ABC = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
 local MILLION = "cdc76e5c9914fb9281a1c7e284d73e67f1809a48a497200e046d39ccc7112cd0"
-local UNKNOWN = { stage = "file_read", backend = "native_fs", native_errno_domain = "posix", failure_provenance = "unknown" }
+local UNKNOWN = require("tests.support.core.fd_digest_fixture").UNKNOWN
 -- The bound only ends a hang: every case ends on its own delivery.
 local HANG_MS = 60000
 
@@ -147,6 +147,11 @@ helpers.describe("native descriptor digest construction", function()
 			descriptor({ schema_version = 1 }), { ffi = setmetatable({ os = "BSD" }, { __index = ffi }) },
 			{ ["core.network.engine.openssl_library"] = { declare = function() return false, "refused" end } } }) do
 			eq(pcall(backend, doubles), false)
+		end
+		for message, doubles in pairs({ ["Generated FD digest runtime descriptor unavailable"] = descriptor(nil),
+			["FD digest requires Linux"] = { ffi = setmetatable({ os = "BSD" }, { __index = ffi }) } }) do
+			local _, err = pcall(backend, doubles)
+			assert(tostring(err):find(message, 1, true), tostring(err))
 		end
 	end)
 	helpers.it("declares every function it calls through the library owner", function()
