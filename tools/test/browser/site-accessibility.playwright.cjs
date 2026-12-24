@@ -45,6 +45,7 @@ const newPages = require('./site-new-pages.cjs');
 const reading = require('./site-reading.cjs');
 const { checkLineCount } = require('./site-reading-check.cjs');
 const cognitive = require('../lib/cognitive-checks.cjs');
+const { withSiteContext } = require('../lib/site-visit.cjs');
 const { SITE_ROUTES } = require('../../ci/site-artifact.cjs');
 // WCAG 2.2 level AAA is the target: the tags axe runs (A, AA and AAA).
 const { WCAG_TAGS } = require('../lib/wcag-tags.cjs');
@@ -833,43 +834,16 @@ async function exerciseLanguageSwitch(context, origin, basePath, inflight) {
  */
 async function withContext(browser, origin, locale, options, visit) {
 	assert.ok(Object.hasOwn(SCAN_LOCALES, locale), 'Unknown scan locale ' + locale);
-	const context = await browser.newContext({
-		serviceWorkers: 'block',
-		locale: SCAN_LOCALES[locale],
-		viewport: { ...VIEWPORT },
-		...options
-	});
-	try {
+	const settings = { locale: SCAN_LOCALES[locale], viewport: { ...VIEWPORT }, ...options };
+	await withSiteContext(browser, origin, settings, async (context, inflight) => {
 		// Records each notice a timer hides (lib/cognitive-checks.cjs), in the
 		// pages and their frames.
 		await context.addInitScript(cognitive.observeDismissals, {
 			selector: cognitive.NOTICE_SELECTOR,
 			minTimedMs: cognitive.MIN_TIMED_MS
 		});
-		context.setDefaultTimeout(30000);
-		const inflight = new Set();
-		context.on('request', (request) => {
-			if (new URL(request.url()).origin === origin) inflight.add(request);
-		});
-		for (const settled of ['requestfinished', 'requestfailed'])
-			context.on(settled, (request) => inflight.delete(request));
-		await context.route('**/*', async (route) => {
-			const url = route.request().url();
-			if (new URL(url).origin === origin) return route.continue();
-			const fixture = smoke.githubFixture(url);
-			if (fixture !== null)
-				return route.fulfill({
-					status: 200,
-					contentType: 'application/json',
-					headers: { 'Access-Control-Allow-Origin': '*' },
-					body: JSON.stringify(fixture)
-				});
-			return route.abort();
-		});
 		await visit(context, inflight);
-	} finally {
-		await context.close();
-	}
+	});
 }
 
 /**

@@ -55,12 +55,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('playwright');
-const {
-	APP_FOLDER,
-	APP_SERVE_ROOT,
-	serveStatic,
-	installFakeHost
-} = require('../lib/app-window-host.cjs');
+const { APP_FOLDER, APP_SERVE_ROOT, serveStatic } = require('../lib/app-window-host.cjs');
+const { fillWindow } = require('../lib/app-window-visit.cjs');
 const { WINDOWS } = require('./app-windows-fixtures.cjs');
 const reading = require('./site-reading.cjs');
 
@@ -178,21 +174,14 @@ async function openWindow(browser, origin, target, preferences, delivery) {
 	const page = await context.newPage();
 	const errors = [];
 	page.on('pageerror', (error) => errors.push(error.message));
-	await page.addInitScript(installFakeHost, {
-		bridge: target.bridge,
-		family: delivery === 'linked' ? 'windows' : 'webkit',
-		locale: 'fr',
-		host: target.host ? target.host.toString() : null
-	});
 	if (delivery === 'linked')
 		await page.addInitScript((seed) => {
 			window.__ergopti_reading = seed;
 		}, seedOf(preferences));
-	if (target.seed) await page.addInitScript(target.seed.script, target.seed.arg);
-	await page.goto(origin + UI + target.id + '/index.html');
-	if (target.fill) await target.fill(page);
-	await page.locator(target.ready).first().waitFor({ state: 'visible' });
-	await page.waitForFunction(() => !document.querySelector('[aria-busy="true"]'));
+	await fillWindow(page, origin + UI + target.id + '/index.html', target, {
+		locale: 'fr',
+		family: delivery === 'linked' ? 'windows' : 'webkit'
+	});
 	await page.evaluate(() => document.fonts.ready);
 	return { context, page, errors };
 }

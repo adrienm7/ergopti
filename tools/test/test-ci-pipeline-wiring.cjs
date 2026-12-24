@@ -225,7 +225,6 @@ const LANE_JOB_NAMES = Object.freeze({
 	// The accessibility scan's shards of the received site (Install and launch).
 	'common-site-a11y': ['install', null],
 	'common-testbuild': ['install', null],
-	// The visual geometry of the received site, one job per language.
 	'common-site-geometry': ['install', null],
 	// One job judges every accessibility shard of both targets, once.
 	'common-site-judge': ['install', 'Site accessibility judge'],
