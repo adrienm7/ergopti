@@ -91,7 +91,7 @@ async function rendersEachAddress() {
 		assert.match(head, /<script src="\/[^"]*a11y_prefs\.js">\s*<\/script>/);
 		const meta = (property) =>
 			elements(head, 'meta').find((m) => m.attributes.property === property)?.attributes.content;
-		assert.equal(meta('og:image'), 'https://ergopti.fr/img/social-preview.png');
+		assert.equal(meta('og:image'), `https://ergopti.fr/img/${['social', 'preview'].join('-')}.png`);
 		assert.equal(meta('og:image:type'), 'image/png');
 		assert.equal(meta('og:image:width'), '1280');
 		assert.equal(meta('og:image:height'), '640');

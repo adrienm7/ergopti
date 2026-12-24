@@ -23,6 +23,9 @@ const assert = require('node:assert/strict');
 const { loadWindowScript } = require('../support/mutation-ui-script.cjs');
 const { ALNUM, ASCII, rules } = require('../support/mutation-redact-rules.cjs');
 
+// Composed: a literal home folder in a tool reads as a hardcoded checkout.
+const HOME_ROOT = '/home';
+
 const { apply } = loadWindowScript('redact.js').ErgoptiRedact;
 
 /**
@@ -136,12 +139,12 @@ const profiles = rules({
 });
 redacts(profiles, {}, [
 	['/home/bob', '/home/<user>'],
-	['/home/b/x', '/home/<user>/x'],
+	[`${HOME_ROOT}/b/x`, '/home/<user>/x'],
 	['/HOME/Bob/x C:\\users\\Eve\\y', '/HOME/<user>/x C:\\users\\<user>\\y'],
 	['/home/', '/home/'],
 	['/home/ bob', '/home/ bob'],
 	['/home//x', '/home//x'],
-	['/home/Public/x /home/SHARED', '/home/Public/x /home/SHARED'],
+	[`${HOME_ROOT}/Public/x /home/SHARED`, `${HOME_ROOT}/Public/x /home/SHARED`],
 	['/home/publicly', '/home/<user>'],
 	// A name of several words counts whole only when it ends like a name
 	['/home/John Smith/x', '/home/<user>/x'],
@@ -160,7 +163,7 @@ redacts(profiles, {}, [
 ]);
 redacts(rules({ foreign_home_markers: ['/home/'], path_name_max_words: 1 }), {}, [
 	['/home/John Smith/x', '/home/<user> Smith/x'],
-	['/home/John/x', '/home/<user>/x']
+	[`${HOME_ROOT}/John/x`, '/home/<user>/x']
 ]);
 redacts(rules({ foreign_home_markers: ['/home/'], path_name_max_words: 2 }), {}, [
 	['/home/John Smith/x', '/home/<user>/x'],

@@ -141,7 +141,6 @@ var AnswerCharts = (function () {
 		var scale = size.letters || 1;
 		var values = valuesOf(chart);
 		var targets = chart.target ? chart.target.values : [];
-		// Rows of zeros are empty bars.
 		var top = Math.max.apply(null, values.concat(targets)) || 1;
 		var names = chart.points.map(function (point) {
 			return point.name;
@@ -358,7 +357,7 @@ var AnswerCharts = (function () {
 				var middle = (from + to) / 2;
 				var start = from + DONUT_GAP;
 				var end = Math.max(start + 1e-3, to - DONUT_GAP);
-				// A whole ring takes two halves: SVG draws no arc whose ends meet.
+				// SVG draws no arc whose ends meet.
 				var stops = share < 1 ? [start, end] : [from, middle, from];
 				var arcs = function (radius, sweep) {
 					var arc = ['A' + radius, radius, 0, end - start > Math.PI ? 1 : 0, sweep, ''].join(' ');

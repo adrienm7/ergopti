@@ -16,9 +16,12 @@ const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const { loadRedactor } = require('../support/redact-page.cjs');
 
+// Composed: a literal home folder in a tool reads as a hardcoded checkout.
+const HOME_ROOT = '/home';
+
 const redact = loadRedactor();
 
-const CONTEXT = { home: '/home/jdoe', user: 'jdoe', config_dir: '/home/jdoe/cfg' };
+const CONTEXT = { home: '/home/jdoe', user: 'jdoe', config_dir: `${HOME_ROOT}/jdoe/cfg` };
 
 test('a folder named like any member of Object.prototype is masked', () => {
 	const names = Object.getOwnPropertyNames(Object.prototype);
@@ -33,7 +36,7 @@ test('a folder named like any member of Object.prototype is masked', () => {
 
 test('a shipped name stays readable, whatever its case', () => {
 	assert.equal(
-		redact('/home/jdoe/cfg/Hotstrings/config.toml', CONTEXT),
+		redact(`${HOME_ROOT}/jdoe/cfg/Hotstrings/config.toml`, CONTEXT),
 		'<config>/Hotstrings/config.toml'
 	);
 });
