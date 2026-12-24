@@ -35,6 +35,7 @@ _LRFM_SplitModelEdges() {
 		AssertEqual(Row[2], (Split is Map) ? Split["provider"] . "|" . Split["name"] : Split, "model <" . Row[1] . ">")
 	}
 	AssertEqual("", LLM_RemoteFormats_BackboardSplitModel(7), "a number is no model id")
+	AssertEqual("", LLM_RemoteFormats_BackboardSplitModel(Map("id", "a/b")), "neither is an object")
 	AssertEqual("", LLM_RemoteFormats_BackboardMessageRequest("https://b.invalid", Map("text", "x")),
 		"a message without a model is refused")
 	AssertEqual("", LLM_RemoteFormats_BackboardMessageRequest("https://b.invalid", Map("text", "x", "model", "m")),
