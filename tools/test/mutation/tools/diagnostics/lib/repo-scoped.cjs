@@ -9,6 +9,7 @@
  */
 'use strict';
 
+const { rel } = require('#paths');
 const r = require('./repo.cjs');
 
 // Independent copy of the item 36 inventory the underlying receipt verifies.
@@ -49,7 +50,7 @@ const ITEM36 = {
 function item36Files() {
 	const files = {
 		[r.LAUNCHER + '/Package.swift']: 'package\n',
-		'tools/build/b.cjs': 'b\n'
+		[rel('tools.build', 'b.cjs')]: 'b\n'
 	};
 	for (const [suite, methods] of Object.entries(ITEM36))
 		files[`${r.TESTS}/${suite}.swift`] = r.swiftClass(suite, methods);
@@ -63,4 +64,4 @@ function checkout(t, inputs, files = {}) {
 	return r.repository(t, { ...all, ...files });
 }
 
-module.exports = { checkout, item36Files, ITEM36 };
+module.exports = { checkout, ITEM36 };
