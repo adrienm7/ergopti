@@ -215,6 +215,8 @@ input[type='text'].is-default {
 	align-items: center;
 	display: flex;
 	flex-shrink: 0;
+	/* Long labels take a second row rather than being cut. */
+	flex-wrap: wrap;
 	gap: 0.4375rem;
 	justify-content: flex-end;
 	margin-top: 0.75rem;
