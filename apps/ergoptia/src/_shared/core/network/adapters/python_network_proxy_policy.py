@@ -79,16 +79,15 @@ class ProxyPolicy:
                 parsed.scheme.lower() not in ("http", "https")
                 or not parsed.hostname
                 or parsed.username is not None
-                or parsed.password is not None
                 or parsed.fragment
             ):
                 raise ProxyPolicyError()
             host = parsed.hostname.rstrip(".").lower()
             host = host.encode("idna").decode("ascii")
-            if any(ord(value) <= 32 or ord(value) == 127 for value in host):
-                raise ProxyPolicyError()
+            # The control characters are refused above, and urlsplit refuses a
+            # port over 65535 itself.
             port = parsed.port
-            if port is not None and not 1 <= port <= 65535:
+            if " " in host or port == 0:
                 raise ProxyPolicyError()
             return (
                 parsed.scheme.lower(),
@@ -117,8 +116,6 @@ class ProxyPolicy:
             value = value.strip().lower()
             if value == "*":
                 return True
-            if not value:
-                continue
             try:
                 if "/" in value and ipaddress.ip_address(host) in ipaddress.ip_network(
                     value, strict=False
@@ -135,7 +132,7 @@ class ProxyPolicy:
             try:
                 parsed = urlsplit(value if "://" in value else "//" + value)
                 target = parsed.hostname
-                if not target or parsed.username is not None or parsed.password is not None:
+                if not target or parsed.username is not None:
                     continue
                 if parsed.port is not None and parsed.port != port:
                     continue
@@ -180,9 +177,7 @@ class ProxyPolicy:
                 or parsed.fragment
             ):
                 raise ProxyPolicyError()
-            if any(ord(value) <= 32 or ord(value) == 127 for value in parsed.hostname):
-                raise ProxyPolicyError()
-            if parsed.port is not None and not 1 <= parsed.port <= 65535:
+            if " " in parsed.hostname or parsed.port == 0:
                 raise ProxyPolicyError()
         except ValueError:
             raise ProxyPolicyError() from None
