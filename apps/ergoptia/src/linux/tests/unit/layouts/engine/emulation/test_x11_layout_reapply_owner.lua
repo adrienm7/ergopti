@@ -186,17 +186,21 @@ local function worker_lines()
 	end)
 
 	helpers.it("says why the worker ended", function()
-		for name, case in pairs({ stderr = { { stderr = "X gone \n" }, "X gone" }, silent = { { stderr = "" } },
-			lost = { "killed" }, odd = { { stderr = 7 } } }) do
+		--- The reason given for a worker that ended with this result.
+		local function reason_of(result, name)
 			local stage = watching()
 			stage.settled = true
-			stage.spawned[1].exit(case[1])
-			assert_stopped(stage, case[2], name)
-			local reason = stage.logged.warn[1]:match("%((.*)%)%.$")
-			if case[2] then helpers.assert_eq(reason:sub(-#case[2]), case[2], "the worker's words, without their last blank")
-			else helpers.assert_nil(reason:find(":", 1, true), name .. ": a silent worker is given no words") end
-			stage.spawned[1].exit(case[1])
+			stage.spawned[1].exit(result)
+			assert_stopped(stage, nil, name)
+			stage.spawned[1].exit(result)
 			helpers.assert_eq({ #stage.logged.warn, stage.cancels }, { 1, 0 }, name)
+			return stage.logged.warn[1]:match("%((.*)%)%.$")
+		end
+		-- The worker's own words stand apart, without their last blank.
+		local ended = reason_of({ stderr = "X gone \n" }, "worded"):match("^(.*%a)%W+X gone$")
+		helpers.assert_type(ended, "string")
+		for name, result in pairs({ silent = { stderr = "" }, lost = "killed", odd = { stderr = 7 } }) do
+			helpers.assert_eq(reason_of(result, name), ended, name .. ": a silent worker is given no words")
 		end
 	end)
 
@@ -325,9 +329,9 @@ end
 
 --- Runs the production owner over a fake libuv and process adapter.
 local function with_native(body)
-	local seen = { timers = {}, spawned = {} }
+	local seen = { timers = {}, spawned = {}, interpreter = "/opt/luajit" }
 	local uv = {
-		exepath = function() return "/opt/luajit" end, os_getpid = function() return 4242 end,
+		exepath = function() return seen.interpreter end, os_getpid = function() return 4242 end,
 		new_timer = function()
 			local timer = { events = {}, closing = false }
 			function timer:start(ms, again, fn) self.ms, self.again, self.fire = ms, again, fn end
@@ -385,6 +389,16 @@ local function production()
 			helpers.assert_eq(Reapply._shared_status(), "stopped")
 			Reapply._reset_for_test()
 			helpers.assert_eq(Reapply._shared_status(), "idle")
+		end)
+	end)
+
+	helpers.it("runs no worker without its own interpreter", function()
+		with_native(function(Reapply, seen)
+			seen.interpreter = nil
+			local logger, logged = Logged.logger()
+			Logged.with({ ["core.logger.engine.shim"] = logger }, function() helpers.assert_eq(Reapply.arm("bepo"), false) end)
+			helpers.assert_eq(#seen.spawned, 0)
+			helpers.assert_contains(logged.warn[1], "interpreter")
 		end)
 	end)
 

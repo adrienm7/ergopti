@@ -37,6 +37,10 @@ local function answered(options, call, expected, name)
 	local outcome = Stage.ask(function(done) return call(R, done, deps) end)
 	Stage.assert_answer(R, deps, outcome, expected, name)
 	stage.dispatched = outcome.dispatched
+	if expected[1] then
+		helpers.assert_true(#stage.logged.start > 0, "the operation says it started")
+		helpers.assert_eq(#stage.logged.success, #stage.logged.start, "and each start its end")
+	end
 	return stage, R, deps
 end
 
@@ -306,6 +310,7 @@ local function rows()
 		}) do
 			local stage = answered(case[1], apply(case[2]), case[3], name)
 			helpers.assert_eq({ stage.dispatched, stage.trace, stage.converted }, { false, {} }, name)
+			helpers.assert_eq(#stage.logged.warn, case[3][2] == "session_unsupported" and 1 or 0, name)
 		end
 	end)
 
