@@ -25,7 +25,7 @@ local OWNED_MODULES = {
 }
 
 M.PACE_SEC = 0.02
-M.PACE_US = 20000
+local PACE_US = 20000
 
 local MAX_TURNS = 300
 local SAME_DELAY = 0.000001
@@ -147,7 +147,7 @@ function World:prepare_paced(spec)
 	local collector = self.api.enter_callback()
 	local tx = self:collect(spec)
 	local owner = self.api.prepare_collected_paced(tx, spec.deletes or 1,
-		spec.delay_us or M.PACE_US, spec.app or { id = "terminal" }, spec.settle_us)
+		spec.delay_us or PACE_US, spec.app or { id = "terminal" }, spec.settle_us)
 	return owner, tx, collector
 end
 

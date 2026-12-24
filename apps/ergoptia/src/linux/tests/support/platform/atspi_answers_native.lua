@@ -1,4 +1,4 @@
---- tests/support/atspi_answers_native.lua
+--- tests/support/platform/atspi_answers_native.lua
 
 --- ==============================================================================
 --- MODULE: Scripted Native Libraries for the AT-SPI Adapters

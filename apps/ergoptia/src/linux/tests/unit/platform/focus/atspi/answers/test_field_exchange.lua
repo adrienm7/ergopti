@@ -9,9 +9,9 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local Bus = require("tests.support.atspi_answers_bus")
-local Library = require("tests.support.atspi_answers_library")
-local Native = require("tests.support.atspi_answers_native")
+local Bus = require("tests.support.platform.atspi_answers_bus")
+local Library = require("tests.support.platform.atspi_answers_library")
+local Native = require("tests.support.platform.atspi_answers_native")
 
 local ACCESSIBLE = "org.a11y.atspi.Accessible"
 local ACTIVE, FOCUSED = 2 ^ 1, 2 ^ 12

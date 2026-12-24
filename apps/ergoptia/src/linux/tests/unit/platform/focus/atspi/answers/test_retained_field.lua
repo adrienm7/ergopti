@@ -9,8 +9,8 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local Bus = require("tests.support.atspi_answers_bus")
-local Library = require("tests.support.atspi_answers_library")
+local Bus = require("tests.support.platform.atspi_answers_bus")
+local Library = require("tests.support.platform.atspi_answers_library")
 local Timings = require("core.timing.engine.timings")
 
 --- A focused text field.

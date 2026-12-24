@@ -136,22 +136,22 @@ helpers.describe("a refused paced post keeps its exact ordinal", function()
 	end)
 end)
 
-helpers.describe("paced output follows its publication authority", function()
-	--- Runs paced output whose authority changes at one scripted moment.
-	--- @param arrange function Receives world, authority.
-	--- @param check function Receives world, tx, owner.
-	local function revoke(arrange, check)
-		with_world(nil, function(world)
-			local authority = Publication.authority()
-			local owner, tx = world:paced({ authority = authority, deletes = 2, effect = "action" })
-			arrange(world, authority, tx)
-			world:settle()
-			check(world, tx, owner)
-			world:assert_quiet("revoked paced output")
-			helpers.assert_eq(world.api.stats().records, #world.journal, "unposted provenance is discarded")
-		end)
-	end
+--- Runs paced output whose authority changes at one scripted moment.
+--- @param arrange function Receives world, authority.
+--- @param check function Receives world, tx, owner.
+local function revoke(arrange, check)
+	with_world(nil, function(world)
+		local authority = Publication.authority()
+		local owner, tx = world:paced({ authority = authority, deletes = 2, effect = "action" })
+		arrange(world, authority, tx)
+		world:settle()
+		check(world, tx, owner)
+		world:assert_quiet("revoked paced output")
+		helpers.assert_eq(world.api.stats().records, #world.journal, "unposted provenance is discarded")
+	end)
+end
 
+helpers.describe("paced output follows its publication authority", function()
 	for _, case in ipairs({
 		{ name = "a full check that says no", set = function(a) a.full = false end },
 		{ name = "a full check that raises", set = function(a) a.on_full = function() error("gone") end end },

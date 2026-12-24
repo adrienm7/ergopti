@@ -1,4 +1,4 @@
---- tests/support/atspi_answers_library.lua
+--- tests/support/platform/atspi_answers_library.lua
 
 --- ==============================================================================
 --- MODULE: Scripted Accessibility Library
@@ -10,7 +10,7 @@
 
 local M = {}
 
-local Native = require("tests.support.atspi_answers_native")
+local Native = require("tests.support.platform.atspi_answers_native")
 
 -- AtspiStateType.
 local ACTIVE, FOCUSED = 1, 12

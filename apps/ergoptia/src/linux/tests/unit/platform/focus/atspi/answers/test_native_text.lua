@@ -9,7 +9,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local Library = require("tests.support.atspi_answers_library")
+local Library = require("tests.support.platform.atspi_answers_library")
 
 local UNAVAILABLE = "selection_unavailable"
 -- The largest text one capture may carry (the shared process limit).

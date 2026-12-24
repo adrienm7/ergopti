@@ -116,7 +116,9 @@ helpers.describe("leave_callback returns what the callback emitted", function()
 			helpers.assert_eq(world:logged("error", "implicit transaction"), 1)
 		end)
 	end)
+end)
 
+helpers.describe("leave_callback returns what the callback emitted, part 2", function()
 	helpers.it("drops only the output whose authority is gone", function()
 		with_world(nil, function(world)
 			local authority = Publication.authority()
@@ -242,6 +244,21 @@ helpers.describe("a bookkeeping fault never vetoes authorized output", function(
 	end)
 end)
 
+--- Commits paced output, then fails its callback.
+--- @param authority table|nil Publication authority.
+--- @param check function Receives world, tx, consume.
+local function abort_committed(authority, check)
+	with_world(nil, function(world)
+		local owner, tx = world:prepare_paced({ authority = authority })
+		world.api.seal(tx)
+		world.api.authorize_collected_paced(owner)
+		world.api.commit_collected_paced(owner)
+		local _, consume = world.api.abort_callback()
+		world:settle()
+		check(world, tx, consume)
+	end)
+end
+
 helpers.describe("abort_callback withdraws what a failed callback built", function()
 	helpers.it("has nothing to withdraw without a collector", function()
 		with_world(nil, function(world)
@@ -286,21 +303,6 @@ helpers.describe("abort_callback withdraws what a failed callback built", functi
 			helpers.assert_eq(world:logged("error", "aborted callback"), 1)
 		end)
 	end)
-
-	--- Commits paced output, then fails its callback.
-	--- @param authority table|nil Publication authority.
-	--- @param check function Receives world, tx, consume.
-	local function abort_committed(authority, check)
-		with_world(nil, function(world)
-			local owner, tx = world:prepare_paced({ authority = authority })
-			world.api.seal(tx)
-			world.api.authorize_collected_paced(owner)
-			world.api.commit_collected_paced(owner)
-			local _, consume = world.api.abort_callback()
-			world:settle()
-			check(world, tx, consume)
-		end)
-	end
 
 	helpers.it("keeps the original consumed behind committed paced output", function()
 		abort_committed(nil, function(world, tx, consume)

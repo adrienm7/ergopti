@@ -1,4 +1,4 @@
---- tests/support/atspi_answers_bus.lua
+--- tests/support/platform/atspi_answers_bus.lua
 
 --- ==============================================================================
 --- MODULE: Scripted Accessibility Bus

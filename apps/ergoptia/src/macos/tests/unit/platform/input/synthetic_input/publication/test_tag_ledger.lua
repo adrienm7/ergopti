@@ -190,7 +190,9 @@ helpers.describe("each consumer claims an event once", function()
 			helpers.assert_eq(world.api.stats().stale_context_tags, 1)
 		end)
 	end)
+end)
 
+helpers.describe("each consumer claims an event once, part 2", function()
 	helpers.it("keeps a loopback record until its own consumer saw that edge", function()
 		with_world(nil, function(world)
 			world.api.RECORD_LIMIT = 6

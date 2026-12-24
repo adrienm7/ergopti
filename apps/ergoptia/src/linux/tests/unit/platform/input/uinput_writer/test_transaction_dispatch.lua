@@ -91,7 +91,9 @@ helpers.describe("uinput_writer: a dispatched event", function()
 		helpers.assert_eq(sent, true)
 		helpers.assert_eq(writer.commit_transaction(token, { 30 }), true, "its owner commits it afterwards")
 	end)
+end)
 
+helpers.describe("uinput_writer: a dispatched event, part 2", function()
 	helpers.it("holds the channel until the adapter returns, even over an ended reservation", function()
 		local session, token = reserved()
 		local writer, inside = session.writer, nil

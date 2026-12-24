@@ -9,7 +9,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local Library = require("tests.support.atspi_answers_library")
+local Library = require("tests.support.platform.atspi_answers_library")
 
 local LARGEST = require("ai.engine.policy.process_limits").defaults().max_output_bytes
 local ASKED = { bus = ":1.9", path = "/field", role = 61 }

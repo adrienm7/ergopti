@@ -92,7 +92,9 @@ helpers.describe("uinput_writer: what may be captured", function()
 			helpers.assert_eq(session.writer.close(), true, "an uncaptured channel still works")
 		end)
 	end
+end)
 
+helpers.describe("uinput_writer: what may be captured, part 2", function()
 	helpers.it("counts each opened device as a new generation", function()
 		local session = Channel.new()
 		local function unavailable() return { session.writer.unavailable_for_output() } end
