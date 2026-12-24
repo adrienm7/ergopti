@@ -10,6 +10,10 @@
 
 #Requires AutoHotkey v2.0
 
+; What the error child answers when asked for a reload: it never does one. A child
+; that includes the reload's own files removes this line (test_changelog_restore_authority.ahk).
+global _EDOT_NEVER_RELOADS := "ReloadTerminalHandoffActive() => false"
+
 _EDOT_Quote(Text) {
 	return Chr(34) . StrReplace(StrReplace(Text, Chr(96), Chr(96) . Chr(96)), Chr(34), Chr(96) . Chr(34)) . Chr(34)
 }
@@ -36,7 +40,7 @@ _EDOT_Generated(Symbol) {
 }
 
 _EDOT_Source(Root, LogOpeners := false) {
-	global _DriverDir, _SharedDir
+	global _DriverDir, _SharedDir, _EDOT_NEVER_RELOADS
 	Source := "#Requires AutoHotkey v2.0`n#NoTrayIcon`n#SingleInstance Off`n#Warn All, StdOut`n#Warn VarUnset, Off`n"
 		. "OnError(_EDOS_BootError)`n" . '_EDOS_Phase("autoexecute-entry")' . "`n"
 		. "global _EDOS_Root := " . _EDOT_Quote(Root) . "`n"
@@ -46,8 +50,7 @@ _EDOT_Source(Root, LogOpeners := false) {
 		. "global _LogsDir := " . _EDOT_Quote(Root . "\logs\") . "`n"
 		. "global ConfigurationFile := " . _EDOT_Quote(Root . "\config\absent.toml") . "`n"
 		. 'global _AhkSubDir := "autohotkey\", _ALTGR_KANA_FIXUP := false' . "`n"
-		; This child never reloads.
-		. "ReloadTerminalHandoffActive() => false`n"
+		. _EDOT_NEVER_RELOADS . "`n"
 	; The logger observes the real constructor journal even before admission.
 	; Whole configuration owners keep this isolated graph faithful and inert.
 	for Vendor in ["Promise.ahk", "ComVar.ahk", "WebView2.ahk"] {

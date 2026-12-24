@@ -143,11 +143,15 @@ _CRAW_AssertLoggerLevel(Path, ExpectedLevel) {
 }
 
 _CRAW_LifecycleSource(Root) {
-	global _DriverDir
+	global _DriverDir, _EDOT_NEVER_RELOADS
 	Source := _EDOT_Source(Root)
 	Footer := "#Include " . _DriverDir . "\tests\fixtures\error_dialog_startup_owner_body.ahk`n"
 	AssertTrue(SubStr(Source, StrLen(Source) - StrLen(Footer) + 1) == Footer)
 	Source := SubStr(Source, 1, StrLen(Source) - StrLen(Footer))
+	; This child does reload: it takes the genuine owner below, not the stub.
+	Stub := _EDOT_NEVER_RELOADS . "`n"
+	AssertTrue(InStr(Source, Stub) > 0, "the error child names its reload stub")
+	Source := StrReplace(Source, Stub, "")
 	Source := StrReplace(Source, "OnError(_EDOS_BootError)", "OnError(_CRAWC_Error)")
 	Source := RegExReplace(Source, "m)^_EDOS_Phase\([^\r\n]*\)\r?\n", "")
 	for Symbol in ["ConfigBackup_Restore", "ReleaseInstall_Busy", "_ConfigFullSaveSettleTerminal", "TimerArmOneShotMs", "ProgramActions_Stop", "ReloadPreservingSuspend", "NotifierSend", "_CLW_RestoreBackup"] {
