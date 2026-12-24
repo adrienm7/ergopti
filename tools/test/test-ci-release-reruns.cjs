@@ -1255,22 +1255,26 @@ function uploadMatrixPaths(listedPath, entry, job, candidate) {
 	assert(
 		producer.includes('      testbuild_matrix: ${{ steps.stage-plan.outputs.testbuild_matrix }}')
 	);
-	const rows = MacRoles.plan('testbuild', {
+	const context = {
 		source_sha: 'a'.repeat(40),
 		run_id: '1',
 		event_name: 'push',
 		release: true,
 		scenarios: ['clean', 'karabiner_config', 'upgraded']
-	}).filter((row) => row.role === 'launch');
+	};
+	// The Apple silicon lots run these very steps, in the job beside the stage.
+	const rows = ['plan', 'applePlan']
+		.flatMap((plan) => MacRoles[plan]('testbuild', context))
+		.filter((row) => row.role === 'launch');
 	// The AppleEvent scenarios stay on the macOS 15 runners their receipts name;
 	// the last Apple silicon lot, which holds neither, runs on macOS 26.
 	assert.deepEqual(
 		rows.map((row) => [row.runner, row.scenario]),
 		[
-			['macos-15', 'clean__karabiner_config'],
-			['macos-latest', 'upgraded'],
 			['macos-15-intel', 'clean__karabiner_config'],
-			['macos-15-intel', 'upgraded']
+			['macos-15-intel', 'upgraded'],
+			['macos-15', 'clean__karabiner_config'],
+			['macos-latest', 'upgraded']
 		]
 	);
 
@@ -2404,10 +2408,10 @@ check('actual AppleEvent upload expands four closed matrix receipt paths', () =>
 	assert.deepEqual(
 		listed.flatMap((path) => uploadMatrixPaths(path, entry, job, candidate)),
 		[
-			'${{ runner.temp }}/stable-macos-launch-appleevents-clean-macos-15.json',
 			'${{ runner.temp }}/stable-macos-launch-appleevents-clean-macos-15-intel.json',
-			'${{ runner.temp }}/stable-macos-launch-appleevents-karabiner_config-macos-15.json',
-			'${{ runner.temp }}/stable-macos-launch-appleevents-karabiner_config-macos-15-intel.json'
+			'${{ runner.temp }}/stable-macos-launch-appleevents-clean-macos-15.json',
+			'${{ runner.temp }}/stable-macos-launch-appleevents-karabiner_config-macos-15-intel.json',
+			'${{ runner.temp }}/stable-macos-launch-appleevents-karabiner_config-macos-15.json'
 		]
 	);
 	for (const [changedPath, changedEntry, changedJob, changedCandidate] of [

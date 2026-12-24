@@ -64,6 +64,11 @@ const PACKAGE_JOB = {
 	[LINUX_BOX]: 'package-linux',
 	[MACOS_BOX]: 'package-macos'
 };
+// The steps that start a package rather than build one, and their job.
+const LAUNCH_STEPS = {
+	'Smoke test compiled Ergoptia.exe (crash-on-launch guard)': 'launch-windows',
+	'Start the release archive as an installation (crash-on-launch guard)': 'launch'
+};
 const releaseSteps = new Map();
 
 /**
@@ -76,10 +81,7 @@ const releaseSteps = new Map();
  */
 function releaseStep(name, rel) {
 	if (releaseSteps.has(name)) return releaseSteps.get(name);
-	const job =
-		name === 'Smoke test compiled Ergoptia.exe (crash-on-launch guard)'
-			? 'launch-windows'
-			: PACKAGE_JOB[rel];
+	const job = LAUNCH_STEPS[name] ?? PACKAGE_JOB[rel];
 	let body = null;
 	try {
 		const found = pipeline.findStep(name);
@@ -1180,17 +1182,20 @@ if (linuxMetadataStep !== null) {
 	}
 }
 
-const macosSmokeStep = releaseStep(
-	'Smoke test built Ergoptia.app (crash-on-launch guard)',
-	MACOS_BOX
-);
-if (macosSmokeStep !== null) {
+// The guard of the shared build action, for a caller that starts the archive on its
+// build host, and the one every launch lot of a release runs.
+for (const [guard, application] of [
+	['Smoke test built Ergoptia.app (crash-on-launch guard)', '/Applications/Ergoptia.app'],
+	['Start the release archive as an installation (crash-on-launch guard)', '"/Applications/$app"']
+]) {
+	const macosSmokeStep = releaseStep(guard, MACOS_BOX);
+	if (macosSmokeStep === null) continue;
 	for (const token of [
 		`node ${repoPaths.rel('tools.build')}/macos-release-archives.cjs --ci-install`,
-		`python3 ${repoPaths.rel('tools')}/diagnostics/macos-release-launch.py /Applications/Ergoptia.app`
+		`python3 ${repoPaths.rel('tools')}/diagnostics/macos-release-launch.py ${application}`
 	]) {
 		if (!macosSmokeStep.includes(token)) {
-			errors.push(`the macOS smoke test must exercise the extracted package: ${token}`);
+			errors.push(`${guard} must exercise the extracted package: ${token}`);
 		}
 	}
 }
@@ -1461,12 +1466,13 @@ if (
 }
 
 // package-macos builds on every run and adds these steps on a release. Each
-// must run on every release: the smoke is the only macOS 26 launch, and a
-// skipped keylayout step drops Ergopti_macOS.zip without any upload error. The
-// startup evidence is kept even when the smoke fails, which is when it matters.
+// must run on every release: a skipped keylayout step drops Ergopti_macOS.zip
+// without any upload error. The smoke runs for a caller whose build host answers a
+// panel (launch_check), and its startup evidence is kept even when it fails.
+const LAUNCH_CHECK = "inputs.launch_check == 'true'";
 const MACOS_RELEASE_CONDITIONS = [
-	['Smoke test built Ergoptia.app (crash-on-launch guard)', 'inputs.release'],
-	['Retain packaged application startup evidence', 'always() && inputs.release'],
+	['Smoke test built Ergoptia.app (crash-on-launch guard)', `inputs.release && ${LAUNCH_CHECK}`],
+	['Retain packaged application startup evidence', `always() && inputs.release && ${LAUNCH_CHECK}`],
 	['Install Sparkle signing tool', 'inputs.release'],
 	['Sign declared archives with Sparkle EdDSA key', 'inputs.release'],
 	['Generate Sparkle appcast', 'inputs.release'],

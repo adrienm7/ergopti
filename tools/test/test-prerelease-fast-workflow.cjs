@@ -186,8 +186,8 @@ check('the full CI keeps its admissions, its three OSes and no fast notice', () 
 		);
 		assert.match(steps[build].body, /^ {10}release: \$\{\{ inputs\.release \}\}$/m);
 	}
-	// package-macos builds only once its E2E stage was admitted and the native
-	// qualification receipts and the qualified managed Ollama inputs arrived.
+	// package-macos builds only once its E2E stage was admitted and the qualified
+	// managed Ollama inputs arrived.
 	const macos = pipeline.steps(pipeline.job('package-macos'));
 	const at = (predicate, what) => {
 		const index = macos.findIndex(predicate);
@@ -201,10 +201,6 @@ check('the full CI keeps its admissions, its three OSes and no fast notice', () 
 			),
 		'E2E stage admission'
 	);
-	const receipts = at(
-		(step) => step.name === 'Admit the received native qualification receipts',
-		'receipt admission'
-	);
 	const qualified = at(
 		(step) =>
 			(pipeline.runOf(step.body) ?? []).includes(
@@ -216,7 +212,7 @@ check('the full CI keeps its admissions, its three OSes and no fast notice', () 
 		(step) => pipeline.stepField(step.body, 'uses') === ACTIONS.macos,
 		'build action call'
 	);
-	assert.ok(admitted < receipts && receipts < qualified && qualified < built);
+	assert.ok(admitted < qualified && qualified < built);
 	assert.equal(
 		pipeline.stepField(macos[built].body, 'if'),
 		"${{ steps.stage-admission.outcome == 'success' }}"

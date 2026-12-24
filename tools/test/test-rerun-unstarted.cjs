@@ -159,6 +159,28 @@ async function moreDecisions() {
 			'a real red beside a missing machine is left'
 		);
 
+	// Build waits for the archive that cell hands over: red at that very step, it goes
+	// with the missing Mac; red anywhere else, or with every Mac served, it is a red.
+	const awaits = 'Await both source-qualified native producer inputs';
+	const lane = YAML.parse(fs.readFileSync(abs('github.workflows', 'ci-macos.yml'), 'utf8'));
+	assert.ok(lane.jobs['package-macos'].steps.some(({ name }) => name === awaits));
+	const packaging = (name) => ({
+		...job(`macOS / ${lane.jobs['package-macos'].name}`, 'failure'),
+		steps: [{ name, conclusion: 'failure' }]
+	});
+	const waiting = packaging(awaits);
+	const unqualified = unstarted(receiving.name);
+	for (const jobs of [
+		[build, receiving, waiting],
+		[unqualified, waiting]
+	])
+		assert.equal((await judge({ jobs })).kind, 'failed-jobs');
+	for (const jobs of [
+		[build, packaging('Build, sign and upload the application')],
+		[macA, waiting]
+	])
+		assert.equal((await judge({ jobs })).kind, 'none');
+
 	// Whatever is not exactly that runs nothing again.
 	for (const [why, options] of [
 		['a pull request', { run: { event: 'pull_request' }, jobs: [macA] }],

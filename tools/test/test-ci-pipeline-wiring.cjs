@@ -4452,7 +4452,8 @@ const MACOS_BUILD_NEEDS =
 	'      actions: read\n' +
 	MACOS_BUILD_NEEDS_BLOCK +
 	'    # Outside a release a red cell never hides whether the application starts';
-const MACOS_LAUNCH_NEEDS = `    needs:\n      - package-macos\n    if: ${START.launch}\n`;
+// The Apple silicon launches beside the stage have the same needs, after another key.
+const MACOS_LAUNCH_NEEDS = `    name: Install and launch\n    needs:\n      - package-macos\n    if: ${START.launch}\n`;
 const MACOS_INTEGRATION_NEEDS = '    needs:\n      - test-hs\n    outputs:\n';
 for (const [what, rel, from, to] of [
 	[

@@ -469,6 +469,15 @@ def source_outputs(repository: Path, source: Path, contract, inputs: Inputs, go:
     return fingerprint, hooks, capability_hash
 
 
+def admit_reuse(options):
+    """Return the commit whose Apple silicon archive this build packages, if any."""
+    commit = options.reused_arm64_commit
+    is_stable = options.release and options.release_channel != "dev"
+    if commit and (is_stable or not SOURCE_COMMIT.fullmatch(commit)):
+        raise ValueError("A stable release never reuses the archive of an earlier commit")
+    return commit
+
+
 def admit_asset(
     repository,
     contract,
@@ -496,7 +505,7 @@ def admit_asset(
     if host not in contract["assets"]:
         raise ValueError("The receipt has an unsupported native host")
     binding = contract["assets"][host]
-    # A build that publishes nothing may package the Apple silicon archive an
+    # Any build but a stable release may package the Apple silicon archive an
     # earlier commit built from the very same sources, which the fingerprint
     # below compares; the caller names that commit.
     producer_commit = (
@@ -636,9 +645,7 @@ def stage(options):
     repository_commit = run(["git", "-C", str(repository), "rev-parse", "HEAD"])
     if not SOURCE_COMMIT.fullmatch(repository_commit):
         raise ValueError("The source repository commit is unavailable")
-    reused_commit = options.reused_arm64_commit
-    if reused_commit and (options.release or not SOURCE_COMMIT.fullmatch(reused_commit)):
-        raise ValueError("Only an unpublished build may reuse the archive of a named commit")
+    reused_commit = admit_reuse(options)
     fingerprint, hooks, capability_hash = source_outputs(
         repository, source, contract, inputs, options.go
     )

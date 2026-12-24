@@ -640,6 +640,10 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
       item 31's lane runs once its runtime build is green. The Developer ID signed run of item 40 is
       `karabiner_variants_signed` in TODO-tests-macos.md.
 
+- [ ] **(2026-12-24, maintainer) Make macOS 26 on Apple silicon required again once GitHub serves it reliably.** It
+      runs beside every run and holds none back: a real failure is red, « no machine » reads « not proven » with the last
+      day it was proven (`macos-apple-verdict.cjs`, `OPTIONAL_HOST`). Criterion: served in 10 complete runs in a row.
+
 ## Maintainer decisions pending
 
 Each names the default kept meanwhile; an answer moves into the item or into

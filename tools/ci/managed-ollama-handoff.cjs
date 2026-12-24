@@ -554,6 +554,7 @@ async function main(args) {
 module.exports = {
 	EVERY_ARCHITECTURE,
 	LABELS,
+	api,
 	awaitArtifact,
 	contractOf,
 	fetchArtifact,

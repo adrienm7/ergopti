@@ -55,7 +55,14 @@ const env = (release, event, ref) => ({
 	GITHUB_REF_NAME: ref
 });
 assert.equal(Reuse.mayReuse(env('false', 'push', 'dev')), true);
-assert.equal(Reuse.mayReuse(env('true', 'push', 'dev')), false, 'a release qualifies its own');
+const prerelease = { ERGOPTI_DEV_RELEASE_PRERELEASE: 'true' };
+const stable = { ERGOPTI_DEV_RELEASE_PRERELEASE: 'false' };
+assert.equal(Reuse.mayReuse({ ...env('true', 'push', 'dev'), ...prerelease }), true);
+assert.equal(
+	Reuse.mayReuse({ ...env('true', 'push', 'dev'), ...stable }),
+	false,
+	'a stable release qualifies its own'
+);
 assert.equal(Reuse.mayReuse(env('false', 'push', 'main')), false);
 assert.equal(Reuse.mayReuse(env('false', 'pull_request', '12/merge')), false);
 assert.throws(() => Reuse.mayReuse(env(undefined, 'push', 'dev')), /release profile/);
