@@ -34,6 +34,8 @@ local LOG    = "ai.engine.api.parser_core"
 -- Maximum combined token-comparison scans and dynamic-programming cells per
 -- prediction. Beyond this, refuse the prediction rather than freeze input.
 local MAX_ALIGNMENT_WORK = 65536
+-- Cost of putting one token in the place of another it does not resemble.
+local UNRELATED_COST = 1000
 local native_utf8 = rawget(_G, "utf8")
 local utf8_lib = (type(native_utf8) == "table" and native_utf8.len
 	and native_utf8.offset and native_utf8.codes and native_utf8.char)
@@ -460,7 +462,7 @@ local function token_sub_cost(t1, t2, budget, c1, c2)
 	local type1 = (is_spacing_only(t1) and 2) or (t1:match("[%w’']") and 1) or 3
 	local type2 = (is_spacing_only(t2) and 2) or (t2:match("[%w’']") and 1) or 3
 	
-	if type1 ~= type2 then return 1000 end
+	if type1 ~= type2 then return UNRELATED_COST end
 	
 	local max_len = math.max(#c1, #c2)
 	local prefix = 0
@@ -489,7 +491,7 @@ local function token_sub_cost(t1, t2, budget, c1, c2)
 	local dist = matrix[#c1][#c2]
 	local threshold = math.max(1, math.floor(max_len * 0.4))
 	
-	if dist > threshold then return 1000 end
+	if dist > threshold then return UNRELATED_COST end
 	return dist
 end
 
@@ -524,12 +526,142 @@ local function intra_word_diff(w1, w2)
 	return chunks
 end
 
---- Computes a semi-global semantic diff ops array between origin and correction.
---- Free prefix deletion on orig allows perfect overlapping without math artifacts.
+--- Tests whether a token is a word, by its first character.
+--- @param token string|nil
+--- @return boolean is_word
+local function is_word_token(token)
+	return token ~= nil and is_word_character(utils.utf8_sub(token, 1, 1))
+end
+
+--- Prices the text a correction leaves out before it starts.
+--- The model was asked to repeat the tail, so leaving out a part of the tail costs
+--- as much as erasing it; the text before the tail is always kept, at no cost.
+--- @param tokens table Tokens of the text.
+--- @param lengths table Characters of each token.
+--- @param tail string End of the text the model was asked to correct; "" for all of it.
+--- @return table prices Price by the number of tokens kept before the correction.
+local function kept_text_prices(tokens, lengths, tail)
+	-- Spacing is not compared: the caller rebuilds the tail from its words
+	local tail_tokens = tail == "" and math.huge or 0
+	for _, token in ipairs(tokenize(tail)) do
+		if not is_spacing_only(token) then tail_tokens = tail_tokens + 1 end
+	end
+	local tail_start = #tokens
+	while tail_start > 0 and tail_tokens > 0 do
+		if not is_spacing_only(tokens[tail_start]) then tail_tokens = tail_tokens - 1 end
+		tail_start = tail_start - 1
+	end
+	if tail_tokens > 0 then tail_start = 0 end
+
+	local prices = { [0] = 0 }
+	for kept, length in ipairs(lengths) do
+		prices[kept] = prices[kept - 1] + (kept > tail_start and length or 0)
+	end
+	return prices
+end
+
+--- Lists the places where the correction may start with a token the text does not
+--- hold there: not where its first word would stick to a typed word, and not after
+--- the last word, where it would repeat that word instead of correcting it.
+--- @param tokens table Tokens of the text.
+--- @param first_corrected string First token of the correction.
+--- @return table places Set of numbers of tokens kept before the correction.
+local function insertion_places(tokens, first_corrected)
+	local last_text = #tokens
+	while last_text > 0 and is_spacing_only(tokens[last_text]) do last_text = last_text - 1 end
+	if last_text == 0 then return { [#tokens] = true } end
+	local places = {}
+	for kept = 0, last_text - 1 do
+		places[kept] = not (is_word_token(first_corrected)
+			and (is_word_token(tokens[kept]) or is_spacing_only(tokens[kept + 1])))
+	end
+	return places
+end
+
+--- Tests whether a typed token proves that the correction starts on it.
+--- @param typed string Token of the text.
+--- @param corrected string First token of the correction.
+--- @param cost number Cost of replacing one by the other.
+--- @return boolean anchors
+local function anchors_correction(typed, corrected, cost)
+	return typed == corrected
+		or (cost < UNRELATED_COST and is_word_token(typed) and is_word_token(corrected))
+end
+
+--- Fills the alignment table of two token lists.
+--- Each cell holds cost * unit - kept, where kept counts the tokens left untouched
+--- before the correction: at equal cost, the alignment that keeps the most text wins.
+--- @param grid table { tokens1, tokens2, lengths1, lengths2, unit, starts, places, sub_cost }.
+--- @return table|nil d Cells by typed then corrected token, or nil over the work budget.
+local function fill_alignment(grid)
+	local d, unit = {}, grid.unit
+	for i = 0, #grid.tokens1 do
+		local start = grid.places[i] and grid.starts[i] or math.huge
+		local erased = i > 0 and d[i - 1][0] + grid.lengths1[i] * unit or math.huge
+		d[i] = { [0] = math.min(start, erased) }
+	end
+	for j = 1, #grid.tokens2 do d[0][j] = d[0][j - 1] + grid.lengths2[j] * unit end
+	for i = 1, #grid.tokens1 do
+		for j = 1, #grid.tokens2 do
+			local cost_sub = grid.sub_cost(d, i, j)
+			if cost_sub == nil then return nil end
+			d[i][j] = math.min(d[i - 1][j] + grid.lengths1[i] * unit,
+				d[i][j - 1] + grid.lengths2[j] * unit, cost_sub)
+		end
+	end
+	return d
+end
+
+--- Walks the alignment table back from its end to the start of the correction.
+--- @param grid table See fill_alignment.
+--- @param d table Filled table.
+--- @return table|nil ops Operations in reading order, or nil over the work budget.
+--- @return number|nil kept Tokens of the text left untouched before them.
+--- @return boolean|nil anchored Whether the correction starts on a token of the text.
+local function walk_alignment(grid, d)
+	local i, j = #grid.tokens1, #grid.tokens2
+	local unit, ops = grid.unit, {}
+	while true do
+		local typed, corrected = grid.tokens1[i], grid.tokens2[j]
+		if j == 0 and grid.places[i] and d[i][0] == grid.starts[i] then return ops, i, false end
+		if j == 0 then
+			table.insert(ops, 1, { type = "del", t1 = typed })
+			i = i - 1
+		elseif i == 0 then
+			table.insert(ops, 1, { type = "ins", t2 = corrected })
+			j = j - 1
+		else
+			local cost_sub, starts_here = grid.sub_cost(d, i, j)
+			if cost_sub == nil then return nil end
+			if d[i][j] == cost_sub then
+				table.insert(ops, 1, { type = typed == corrected and "equal" or "sub", t1 = typed, t2 = corrected })
+				i, j = i - 1, j - 1
+				if starts_here then return ops, i, true end
+			elseif d[i][j] == d[i - 1][j] + grid.lengths1[i] * unit then
+				table.insert(ops, 1, { type = "del", t1 = typed })
+				i = i - 1
+			else
+				table.insert(ops, 1, { type = "ins", t2 = corrected })
+				j = j - 1
+			end
+		end
+	end
+end
+
+--- Aligns the end of a text with its correction.
+--- The correction may leave out the start of the text, which is then kept. The place
+--- where it starts is part of the alignment, so a replaced word is always reported
+--- as erased, never mistaken for text the model left out.
 --- @param orig string The original text.
 --- @param corr string The corrected text.
---- @return table Raw diff operations.
-local function token_diff_ops(orig, corr, budget)
+--- @param budget table Remaining work.
+--- @param tail string End of the text the model was asked to correct; "" for all of it.
+--- @param is_rewrite boolean True when the whole text is replaced: the start is free.
+--- @return table|nil ops Operations after the kept text, or nil when refused.
+--- @return table|nil kept Tokens of the kept text.
+--- @return boolean|nil ambiguous True when the correction left out a part of the tail
+---         and starts with a word that tells nowhere where it belongs.
+local function token_diff_ops(orig, corr, budget, tail, is_rewrite)
 	local tokens1 = tokenize(orig)
 	local tokens2 = tokenize(corr)
 	if not tokens1 or not tokens2 then return nil end
@@ -537,66 +669,37 @@ local function token_diff_ops(orig, corr, budget)
 	local cells = len1 * len2
 	if cells > budget.remaining then return nil end
 	budget.remaining = budget.remaining - cells
+	if len2 == 0 then return {}, tokens1 end
 
-	local chars1, chars2 = {}, {}
-	for i, token in ipairs(tokens1) do chars1[i] = get_chars(token) end
-	for i, token in ipairs(tokens2) do chars2[i] = get_chars(token) end
-	local d = {}
-	for i = 0, len1 do d[i] = {[0] = 0} end
-	
-	local sum2 = 0
-	for j = 1, len2 do
-		sum2 = sum2 + #chars2[j]
-		d[0][j] = sum2
+	local chars1, chars2, lengths1, lengths2 = {}, {}, {}, {}
+	for i, token in ipairs(tokens1) do chars1[i] = get_chars(token); lengths1[i] = #chars1[i] end
+	for j, token in ipairs(tokens2) do chars2[j] = get_chars(token); lengths2[j] = #chars2[j] end
+	local unit, starts, places = len1 + 1, {}, {}
+	local prices = kept_text_prices(tokens1, lengths1, tail)
+	if is_rewrite then
+		for i = 0, len1 do starts[i], places[i] = 0, true end
+	else
+		places = insertion_places(tokens1, tokens2[1])
+		for i = 0, len1 do starts[i] = prices[i] * unit - i end
+	end
+	local grid = { tokens1 = tokens1, tokens2 = tokens2, lengths1 = lengths1, lengths2 = lengths2,
+		unit = unit, starts = starts, places = places }
+	--- Prices the replacement of a typed token, and tells whether the correction starts there.
+	function grid.sub_cost(d, i, j)
+		local cost = token_sub_cost(tokens1[i], tokens2[j], budget, chars1[i], chars2[j])
+		if cost == nil then return nil end
+		local before = d[i - 1][j - 1]
+		local starts_here = j == 1 and starts[i - 1] <= before and anchors_correction(tokens1[i], tokens2[1], cost)
+		return (starts_here and starts[i - 1] or before) + cost * unit, starts_here
 	end
 
-	for i = 1, len1 do
-		for j = 1, len2 do
-			local cost_del = d[i-1][j] + #chars1[i]
-			local cost_ins = d[i][j-1] + #chars2[j]
-			local sub_cost = token_sub_cost(tokens1[i], tokens2[j], budget, chars1[i], chars2[j])
-			if sub_cost == nil then return nil end
-			local cost_sub = d[i-1][j-1] + sub_cost
-			d[i][j] = math.min(cost_del, cost_ins, cost_sub)
-		end
-	end
-
-	local i, j = len1, len2
-	local ops = {}
-	while i > 0 or j > 0 do
-		if j == 0 then
-			table.insert(ops, 1, {type="del", t1=tokens1[i]})
-			i = i - 1
-		elseif i == 0 then
-			table.insert(ops, 1, {type="ins", t2=tokens2[j]})
-			j = j - 1
-		else
-			if tokens1[i] == tokens2[j] then
-				table.insert(ops, 1, {type="equal", t1=tokens1[i], t2=tokens2[j]})
-				i, j = i - 1, j - 1
-			else
-				local cost_del = d[i-1][j] + #chars1[i]
-				local cost_ins = d[i][j-1] + #chars2[j]
-				local sub_cost = token_sub_cost(tokens1[i], tokens2[j], budget, chars1[i], chars2[j])
-				if sub_cost == nil then return nil end
-				local cost_sub = d[i-1][j-1] + sub_cost
-
-				local min_cost = math.min(cost_del, cost_ins, cost_sub)
-
-				if min_cost == cost_sub then
-					table.insert(ops, 1, {type="sub", t1=tokens1[i], t2=tokens2[j]})
-					i, j = i - 1, j - 1
-				elseif min_cost == cost_del then
-					table.insert(ops, 1, {type="del", t1=tokens1[i]})
-					i = i - 1
-				else
-					table.insert(ops, 1, {type="ins", t2=tokens2[j]})
-					j = j - 1
-				end
-			end
-		end
-	end
-	return ops
+	local d = fill_alignment(grid)
+	if not d then return nil end
+	local ops, kept_count, anchored = walk_alignment(grid, d)
+	if not ops then return nil end
+	local kept = {}
+	for i = 1, kept_count do kept[i] = tokens1[i] end
+	return ops, kept, not is_rewrite and not anchored and prices[kept_count] > 0
 end
 
 
@@ -861,21 +964,29 @@ function M.process_prediction(full_text, tail_text, block, opts)
 			Logger.warn(LOG, "Prediction refused: normalized correction exceeds the shared diff resource limits.")
 			return nil
 		end
-		local ops = token_diff_ops(orig_context, tc_norm, budget)
+		-- A no-break space the model put before its correction corrects nothing
+		local correction = is_rewrite and tc_norm or strip_leading_spacing(tc_norm)
+		local ops, kept_tokens, ambiguous = token_diff_ops(orig_context, correction, budget, tail_text, is_rewrite)
 		if not ops then
 			Logger.error(LOG, "Prediction parser refused invalid UTF-8 or excessive work during token alignment.")
 			return nil
 		end
+		if ambiguous then
+			Logger.warn(LOG, "Prediction refused: nothing tells which typed words the correction replaces.")
+			return nil
+		end
 
-		-- 2. Strip leading context but keep a trace of it for dynamic anchor resolution
-		-- A rewrite keeps its leading deletions: the span starts where the sentence
-		-- starts, so a replaced first word must really be erased.
-		local stripped_ops = {}
-		while not is_rewrite and #ops > 0 and ops[1].type == "del" do 
-			table.insert(stripped_ops, table.remove(ops, 1))
+		-- 2. The kept tokens are the context the model did not repeat: they stay on
+		-- screen and only serve to resolve the anchor.
+		-- A rewrite keeps nothing: the span starts where the sentence starts, so a
+		-- replaced first word must really be erased.
+		if is_rewrite then
+			for index = #kept_tokens, 1, -1 do
+				table.insert(ops, 1, { type = "del", t1 = table.remove(kept_tokens, index) })
+			end
 		end
 		while #ops > 0 and ops[1].type == "ins" and is_spacing_only(ops[1].t2) do
-			table.insert(stripped_ops, table.remove(ops, 1))
+			table.remove(ops, 1)
 		end
 		
 		-- 3. Append NEXT_WORDS strictly as downstream insertions
@@ -973,11 +1084,11 @@ function M.process_prediction(full_text, tail_text, block, opts)
 		local visual_ops = {}
 		
 		-- Recover anchor from outside the TC window if it was stripped
-		if needs_anchor and first_change_idx == 1 and #stripped_ops > 0 then
+		if needs_anchor and first_change_idx == 1 and #kept_tokens > 0 then
 			local anchor_parts = {}
-			for i = #stripped_ops, 1, -1 do
-				table.insert(anchor_parts, 1, stripped_ops[i].t1)
-				if stripped_ops[i].t1:match("[%w’']") or stripped_ops[i].t1:byte() >= 128 then
+			for i = #kept_tokens, 1, -1 do
+				table.insert(anchor_parts, 1, kept_tokens[i])
+				if kept_tokens[i]:match("[%w’']") or kept_tokens[i]:byte() >= 128 then
 					break
 				end
 			end
@@ -1013,20 +1124,22 @@ function M.process_prediction(full_text, tail_text, block, opts)
 		local nw_start_idx = #visual_ops + 1
 		if last_anchor_idx > 0 then
 			local anchor_op = visual_ops[last_anchor_idx]
-			if anchor_op.type == "del" then
+			local replacement = visual_ops[last_anchor_idx - 1]
+			local already_replaced = replacement ~= nil and replacement.type == "ins"
+			if anchor_op.type == "del" and not already_replaced then
 				-- Replacement scenario: NW starts after the first inserted word (Green)
 				local found_word = false
 				for j = last_anchor_idx + 1, #visual_ops do
 					if visual_ops[j].type == "ins" and visual_ops[j].t2:match("[%w’']") then
 						found_word = true
-					elseif found_word and not visual_ops[j].t2:match("[%w’']") then
+					elseif found_word and not (visual_ops[j].t2 or ""):match("[%w’']") then
 						nw_start_idx = j
 						break
 					end
                 end
 				if not found_word then nw_start_idx = #visual_ops + 1 end
 			else
-				-- Equal or Sub: NW starts immediately after the anchor.
+				-- Equal, Sub, or a word erased after its replacement: NW starts immediately after it.
 				-- Skip any trailing space-only equal ops that belong to tc_norm context
 				-- rather than to NW (e.g. orig trailing space propagated into visual_ops).
 				nw_start_idx = last_anchor_idx + 1
@@ -1046,7 +1159,8 @@ function M.process_prediction(full_text, tail_text, block, opts)
 
 		local display_nw = ""
 		for k = nw_start_idx, #visual_ops do
-			display_nw = display_nw .. visual_ops[k].t2
+			-- An erased space has no text to show
+			display_nw = display_nw .. (visual_ops[k].t2 or "")
 		end
 		
 		-- Remove NW operations from visual_ops chunks
