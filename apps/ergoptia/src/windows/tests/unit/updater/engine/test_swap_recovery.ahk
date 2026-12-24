@@ -228,10 +228,7 @@ _USTX_TerminationRefusalRetainsExactSwapProcessHandle() {
 	CleanupHandle := 0
 	ProcessId := 0
 	try {
-		PowerShell := A_WinDir
-			. "\System32\WindowsPowerShell\v1.0\powershell.exe"
-		Run('"' . PowerShell . '" -NoProfile -NonInteractive '
-			. '-Command "Start-Sleep -Seconds 30"', , "Hide", &ProcessId)
+		Run(TestIdleChildCommand(), , "Hide", &ProcessId)
 		AssertEqual(ProcessId, ProcessWait(ProcessId, TEST_NATIVE_SETTLE_TIMEOUT_MS / 1000),
 			"the exact swap-cleanup fixture process must be alive")
 		CleanupHandle := DllCall("Kernel32\OpenProcess", "UInt",
