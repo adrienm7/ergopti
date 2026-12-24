@@ -4,12 +4,12 @@
  * ==============================================================================
  * MODULE: Site Mutation Harness
  * DESCRIPTION:
- * Runs the site's real sources (apps/site/src/web) in plain `node` tests, so
+ * Runs the site's real sources (the path id `site`) in plain `node` tests, so
  * Stryker can measure them: it instruments `.js`, `.svelte.js` and `.svelte`
  * files, and this harness compiles what stands on the disk and switches the
  * active mutant on, in Node and in Chromium.
  *
- * A test is `tools/test/test-mutation-site-<name>.mjs`:
+ * A test is `test-mutation-site-<name>.mjs`, among the tests of the tools:
  *
  *   import assert from 'node:assert/strict';
  *   import { run, openSite, snippet, recorder, componentStub, elements }
@@ -57,7 +57,7 @@
  * A component is a path of the site, or `{ source: '<script>import X from
  * "#lib/…"</script><X>…</X>' }` to wrap one (slots, bind:, context).
  *
- * open({ modules, html }) runs plain page scripts (static/js/*.js) on markup;
+ * open({ modules, html }) runs plain page scripts (the site's public js/*.js) on markup;
  * see browser.mjs for the page options and the view. Each openSite() has its
  * own instance of every module of the site: open a new one for a fresh state.
  *
@@ -68,7 +68,7 @@
  */
 
 import { pathToFileURL } from 'node:url';
-import { SCOPE_CLASS } from './compile.mjs';
+import { cleanHtml } from './markup.mjs';
 import { SITE, siteFile } from './paths.mjs';
 import { addStub, addVirtual, sites } from './hooks.mjs';
 import { liveStub, namedStubs } from './stubs.mjs';
@@ -77,6 +77,7 @@ import { InfrastructureError } from './infrastructure.mjs';
 
 export { snippet, recorder, svelteStub, componentStub } from './values.mjs';
 export { InfrastructureError } from './infrastructure.mjs';
+export { cleanHtml, elements } from './markup.mjs';
 
 globalThis.__siteHosts = {};
 globalThis.__siteStubs = {};
@@ -99,67 +100,32 @@ function pageOf(given = {}) {
 }
 
 /**
- * Leaves out of rendered markup what Svelte adds for itself.
- * @param {string} raw The markup.
- * @returns {string} Without comments, scope classes and outer blanks.
- */
-export function cleanHtml(raw) {
-	return raw
-		.replace(/<!--[\s\S]*?-->/g, '')
-		.replace(/ class="([^"]*)"/g, (whole, names) => {
-			const kept = names.replace(SCOPE_CLASS, '').trim();
-			if (kept === names) return whole;
-			return kept ? ` class="${kept}"` : '';
-		})
-		.trim();
-}
-
-const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'", nbsp: '\u00a0' };
-const decode = (text) => text.replace(/&([#\w]+);/g, (whole, name) => ENTITIES[name] ?? whole);
-
-/**
- * The elements of some markup, in order: enough for assertions on render()'s
- * output. Anything finer is a job for mount().
- * @param {string} html The markup.
- * @param {string} name The tag name.
- * @returns {{attributes: Record<string, string>, inner: string, text: string}[]}
- *   A flag attribute is ''. `text` is the text inside, entities decoded and
- *   blanks collapsed.
- */
-export function elements(html, name) {
-	const tags = new RegExp(`<(/?)${name}((?:\\s+[^\\s=>/]+(?:="[^"]*")?)*)\\s*(/?)>`, 'g');
-	const found = [];
-	const open = [];
-	for (const match of html.matchAll(tags)) {
-		if (match[1]) {
-			const element = open.pop();
-			if (!element) throw new Error(`A </${name}> closes nothing`);
-			element.inner = html.slice(element.from, match.index);
-			continue;
-		}
-		const attributes = {};
-		for (const [, key, value = ''] of match[2].matchAll(/([^\s=>/]+)(?:="([^"]*)")?/g))
-			attributes[key] = decode(value);
-		const element = { attributes, inner: '', from: match.index + match[0].length };
-		found.push(element);
-		if (!match[3]) open.push(element);
-	}
-	return found.map(({ attributes, inner }) => ({
-		attributes,
-		inner,
-		text: decode(inner.replace(/<!--[\s\S]*?-->|<[^>]*>/g, ''))
-			.replace(/[ \t\r\n]+/g, ' ')
-			.trim()
-	}));
-}
-
-/**
  * Opens an instance of the site's modules.
  * @param {object} [options] See the header.
  * @returns {object} The site.
  */
 export function openSite({ stubs = {}, page, base = '', env = {}, client = false } = {}) {
 	return setUp(String((opened += 1)), { stubs, page, base, env, client });
+}
+
+/** The markup of a component rendered in Node: what render() of a site answers. */
+async function renderMarkup({ componentOf, record }, component, props, { context } = {}) {
+	const [{ render }, { createRawSnippet }] = await Promise.all([
+		import('svelte/server'),
+		import('svelte')
+	]);
+	const given = Object.fromEntries(
+		Object.entries(props).map(([name, value]) => {
+			if (kindOf(value) === 'snippet')
+				return [name, createRawSnippet(() => ({ render: () => value.html }))];
+			return [name, kindOf(value) === 'recorder' ? record(value) : value];
+		})
+	);
+	const { body, head } = render(await componentOf(component), {
+		props: given,
+		...(context && { context: new Map(Object.entries(context)) })
+	});
+	return { html: cleanHtml(body), head: cleanHtml(head), raw: body };
 }
 
 function setUp(id, { stubs, page, base, env, client }) {
@@ -207,24 +173,9 @@ function setUp(id, { stubs, page, base, env, client }) {
 	return {
 		calls,
 		import: load,
-		async render(component, props = {}, { context } = {}) {
+		async render(component, props = {}, options) {
 			if (client) throw new Error('render() needs a site opened without client: true');
-			const [{ render }, { createRawSnippet }] = await Promise.all([
-				import('svelte/server'),
-				import('svelte')
-			]);
-			const given = Object.fromEntries(
-				Object.entries(props).map(([name, value]) => {
-					if (kindOf(value) === 'snippet')
-						return [name, createRawSnippet(() => ({ render: () => value.html }))];
-					return [name, kindOf(value) === 'recorder' ? record(value) : value];
-				})
-			);
-			const { body, head } = render(await componentOf(component), {
-				props: given,
-				...(context && { context: new Map(Object.entries(context)) })
-			});
-			return { html: cleanHtml(body), head: cleanHtml(head), raw: body };
+			return renderMarkup({ componentOf, record }, component, props, options);
 		},
 		setPage(next) {
 			host.page = pageOf(next);

@@ -12,6 +12,9 @@
 
 import assert from 'node:assert/strict';
 import { componentStub, elements, openSite, run } from '../mutation/modules/svelte-site/index.mjs';
+import siteNames from './support/site-names.cjs';
+
+const { APP_ROUTE } = siteNames;
 
 const COMPONENT = 'lib/components/Header.svelte';
 const STORES = 'lib/stores_infos.js';
@@ -114,7 +117,7 @@ async function serverMarkup() {
 	const { html } = await site.render(COMPONENT);
 	const links = elements(html, 'a').map(({ attributes }) => attributes.href);
 	assert.deepEqual(links.slice(0, 3), ['/', '/', '/ergopti/informations#changelog']);
-	assert.deepEqual(links.slice(3, 6), ['/ergopti', '/ergoptia', '/lab']);
+	assert.deepEqual(links.slice(3, 6), ['/ergopti', `/${APP_ROUTE}`, '/lab']);
 	assert.deepEqual(
 		elements(html, 'img').map(({ attributes }) => attributes.src),
 		[
@@ -133,7 +136,7 @@ async function sections() {
 	for (const [url, current, selectors] of [
 		['/ergopti', 'disposition', 2],
 		['/ergopti/installation', 'disposition', 2],
-		['/ergoptia', 'ergoptia', 0],
+		[`/${APP_ROUTE}`, APP_ROUTE, 0],
 		['/', null, 0]
 	]) {
 		const view = await open(url, '');

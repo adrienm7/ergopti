@@ -13,9 +13,8 @@
 
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
-const { API, MLX, OLLAMA, PAGE_IDS, loadPage, pageWith } = require('./support/mutation-model-browser-page.cjs');
+const { API2, API, MLX, OLLAMA, PAGE_IDS, loadPage, pageWith, open } = require('./support/mutation-model-browser-page.cjs');
 
-const API2 = { id: 'api2', brand: 'Other', kind: 'remote', available: true };
 
 /** One header cell of the column head, as the page writes it. */
 function th(cls, sort, label, sorted = 'none') {

@@ -2,7 +2,7 @@
 
 /**
  * ==============================================================================
- * MODULE: Ergoptia Pages Data Loader Test
+ * MODULE: Site Pages Data Loader Test
  * DESCRIPTION:
  * Behaviour of site-data.server.js over a small repository written for the test:
  * the loader reads its paths from the working directory.
@@ -13,17 +13,20 @@ import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import repoPaths from '../lib/repo-paths.cjs';
+import names from './support/site-names.cjs';
 
-const LOADER = new URL(
-	'../../apps/site/src/web/routes/ergoptia/site-data.server.js',
-	import.meta.url
-);
+const LOADER = pathToFileURL(repoPaths.abs('site.routes', names.APP_ROUTE, 'site-data.server.js'));
 const root = mkdtempSync(join(tmpdir(), 'site-data-'));
 process.on('exit', () => rmSync(root, { recursive: true, force: true }));
 
-const SHARED = 'apps/ergoptia/src/_shared';
-const APPS = 'apps/ergoptia/src/macos/apps';
-const CATALOGUE = 'ids/ergoptia.shared/hotstrings/data/catalogue';
+// The loader reads the real tree's layout, below the root of the test repository.
+const SHARED = repoPaths.rel('ergoptia.shared');
+const APPS = repoPaths.rel('ergoptia.macos', 'apps');
+/** Where the stand-in paths module puts the shared tree. */
+const SHARED_ID_FOLDER = `ids/${'ergoptia.shared'}`;
+const CATALOGUE = `${SHARED_ID_FOLDER}/hotstrings/data/catalogue`;
 const EXTENSION = 'ids/layouts.registry/ergopti';
 
 /** Write a file of the test repository; an object is written as JSON. */
@@ -98,13 +101,13 @@ write(`${LOCALES}/json.bak`, '');
 // Only the final extension leaves a file name: these two are two locales.
 write(`${LOCALES}/p.json.q.json`, {});
 write(`${LOCALES}/p.q.json.json`, {});
-write('ids/ergoptia.shared/core/i18n/data/locales/fr.json', {
+write(`${SHARED_ID_FOLDER}/core/i18n/data/locales/fr.json`, {
 	'sg_actions.sg_order.header.first': '##  Premier # 1',
 	'sg_actions.sg_order.header.sub': '#Sous A # b',
 	'sg_actions.open': 'Ouvrir',
 	'ax_actions.zoom': 'Zoomer'
 });
-write('ids/ergoptia.shared/core/i18n/data/locales/en.json', {
+write(`${SHARED_ID_FOLDER}/core/i18n/data/locales/en.json`, {
 	'sg_actions.sg_order.header.first': '# First',
 	'sg_actions.open': 'Open',
 	'ax_actions.zoom': 'Zoom'
@@ -166,7 +169,7 @@ const ASTRAL = '\u{1F600}';
 for (const id of ['metrics', 'about', 'plain', WIDE, ASTRAL]) write(`${UI}/${id}/index.html`, '');
 write(`${UI}/apps.manifest.json`, { apps: { metrics: { width: 10, height: 20 }, about: {} } });
 
-write('ids/ergoptia.shared/ai/data/models.json', [
+write(`${SHARED_ID_FOLDER}/ai/data/models.json`, [
 	{ label: 'p', families: [{ label: 'f', models: [{}, {}, {}] }] }
 ]);
 

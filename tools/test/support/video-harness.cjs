@@ -263,15 +263,8 @@ function expandComponent({ type, props, key }, frame, instances, at) {
 const expandList = (list, frame, instances, at) =>
 	list.flatMap((child, i) => expand(child, frame, instances, `${at}.${child?.key ?? i}`));
 
-/** Turns elements into a tree of host nodes, running every component. */
-function expand(node, frame, instances, at) {
-	if (node === null || node === undefined || typeof node === 'boolean') return [];
-	if (typeof node === 'string' || typeof node === 'number') return [String(node)];
-	if (Array.isArray(node)) return expandList(node, frame, instances, at);
-	if (!node.$el) throw new Error(`Not an element at ${at}: ${String(node)}`);
-	const { type, props, key } = node;
-	if (type === Fragment) return expand(props.children, frame, instances, `${at}/f`);
-	if (typeof type === 'function' && !type.host) return expandComponent(node, frame, instances, at);
+/** One host node and the trees of its children. */
+function expandHost({ type, props, key }, frame, instances, at) {
 	const name = typeof type === 'string' ? type : type?.host;
 	if (!name) throw new Error(`Unknown element type at ${at}`);
 	// A Sequence shifts the frame its children see.
@@ -284,6 +277,18 @@ function expand(node, frame, instances, at) {
 			children: expand(props.children, inner, instances, `${at}/${name}:${key ?? ''}`)
 		}
 	];
+}
+
+/** Turns elements into a tree of host nodes, running every component. */
+function expand(node, frame, instances, at) {
+	if (node === null || node === undefined || typeof node === 'boolean') return [];
+	if (typeof node === 'string' || typeof node === 'number') return [String(node)];
+	if (Array.isArray(node)) return expandList(node, frame, instances, at);
+	if (!node.$el) throw new Error(`Not an element at ${at}: ${String(node)}`);
+	const { type, props, key } = node;
+	if (type === Fragment) return expand(props.children, frame, instances, `${at}/f`);
+	if (typeof type === 'function' && !type.host) return expandComponent(node, frame, instances, at);
+	return expandHost(node, frame, instances, at);
 }
 
 /**

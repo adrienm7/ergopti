@@ -11,6 +11,9 @@
 
 import assert from 'node:assert/strict';
 import { componentStub, elements, openSite, run } from '../mutation/modules/svelte-site/index.mjs';
+import siteNames from './support/site-names.cjs';
+
+const { APP_ROUTE } = siteNames;
 
 const PAGE_WORDS = '#lib/i18n/page.js';
 
@@ -78,7 +81,7 @@ async function entryFinder() {
 /** The menu's entries, in the header's order, with their address. */
 const MENU = [
 	['layout', '/ergopti'],
-	['app', '/ergoptia'],
+	['app', `/${APP_ROUTE}`],
 	['lab', '/lab'],
 	['learn', '/learn'],
 	['compare', '/compare'],
@@ -89,7 +92,7 @@ const MENU = [
 const CURRENT = [
 	['/(site)/[[lang=language]]', null],
 	['/(site)/[[lang=language]]/ergopti', 'layout'],
-	['/(site)/[[lang=language]]/ergoptia/help', 'app'],
+	[`/(site)/[[lang=language]]/${APP_ROUTE}/help`, 'app'],
 	['/lab', 'lab'],
 	['/lab/optimiser', 'lab'],
 	['/(site)/[[lang=language]]/learn/blog', 'learn'],

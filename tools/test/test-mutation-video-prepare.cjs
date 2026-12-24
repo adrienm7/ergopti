@@ -116,7 +116,10 @@ function checkTables(full) {
 		'prepare: menu keys missing from en.json (shown in French): row.french, desc.fr',
 		'prepare: best-of triggers absent from the driver: missing★'
 	]);
+}
 
+function checkContent(full) {
+	const { data } = full;
 	assert.deepEqual(data.wrapSymbols, {
 		label: 'Wrap',
 		groups: [{ label: 'Brackets', pairs: [{ left: '(', right: ')' }] }]
@@ -257,6 +260,7 @@ async function main() {
 	checkMirrors(full);
 	checkFacts(data);
 	checkTables(full);
+	checkContent(full);
 	await checkRuns(data);
 	await checkRefusals();
 }

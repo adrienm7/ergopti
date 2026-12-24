@@ -13,20 +13,10 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { chartMaker, loadAnswerCharts } = require('./support/mutation-answer-charts.cjs');
+const { chartMaker, kind, loadAnswerCharts, one, same } = require('./support/mutation-answer-charts.cjs');
 
 const A = loadAnswerCharts();
 const chart = chartMaker((value) => `${Math.round(value * 1000) / 10}%`);
-const one = () => 'a';
-
-/** The drawing without its table, one tag per line. */
-const drawn = (markup) =>
-	markup.replace(/<details>[\s\S]*?<\/details>/, '[T]').replace(/></g, '>\n<');
-/** Asserts a whole drawing, tag by tag. */
-const same = (markup, expected, message) =>
-	assert.equal(drawn(markup), expected.join('\n'), message);
-const kind = (markup) => /class="is-([a-z]+)"/.exec(markup)[1];
-
 assert.equal(A.COLUMN_SHARE, 0.62);
 assert.equal(A.COLUMN_WIDEST, 40);
 assert.equal(A.PLOT_TOP, 20);

@@ -11,6 +11,7 @@
 
 'use strict';
 
+const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
@@ -48,4 +49,14 @@ function chartMaker(share) {
 	});
 }
 
-module.exports = { chartMaker, loadAnswerCharts };
+const one = () => 'a';
+
+/** The drawing without its table, one tag per line. */
+const drawn = (markup) =>
+	markup.replace(/<details>[\s\S]*?<\/details>/, '[T]').replace(/></g, '>\n<');
+/** Asserts a whole drawing, tag by tag. */
+const same = (markup, expected, message) =>
+	assert.equal(drawn(markup), expected.join('\n'), message);
+const kind = (markup) => /class="is-([a-z]+)"/.exec(markup)[1];
+
+module.exports = { chartMaker, drawn, kind, loadAnswerCharts, one, same };

@@ -37,6 +37,7 @@ import sandbox from '../../../test/support/mutant-sandbox.cjs';
 import { InfrastructureError } from './infrastructure.mjs';
 import { bundle } from './bundle.mjs';
 import { toSource } from './values.mjs';
+import { cleanHtml } from './markup.mjs';
 
 const ORIGIN = 'https://site.test';
 const BUNDLE = '/@bundle/';
@@ -159,7 +160,6 @@ export async function openPage(site, options) {
 		errors,
 		requests,
 		html: async (selector = component ? target : 'body') => {
-			const { cleanHtml } = await import('./index.mjs');
 			return cleanHtml(await page.locator(selector).innerHTML());
 		},
 		calls: async (name) => {

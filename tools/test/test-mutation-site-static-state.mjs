@@ -2,7 +2,7 @@
 
 /**
  * ==============================================================================
- * MODULE: Ergoptia Page State Test
+ * MODULE: Site Page State Test
  * DESCRIPTION:
  * Behaviour of i18n.svelte.js and state.svelte.js, with the $state rune as the
  * plain object it holds: no component reads these values here.
@@ -10,8 +10,14 @@
  */
 
 import assert from 'node:assert/strict';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+import repoPaths from '../lib/repo-paths.cjs';
+import names from './support/site-names.cjs';
 
-const ROUTES = new URL('../../apps/site/src/web/routes/ergoptia/', import.meta.url);
+const ROUTES = pathToFileURL(repoPaths.abs('site.routes', names.APP_ROUTE) + path.sep);
+const LANG_KEY = `${names.FORMER_SLUG}.lang`;
+const OS_KEY = `${names.FORMER_SLUG}.osStyle`;
 globalThis.$state = (value) => value;
 
 const store = new Map();
@@ -53,7 +59,7 @@ assert.equal(localized('Oui', 'Yes'), 'Oui');
 
 setLang('en');
 assert.equal(i18n.lang, 'en');
-assert.equal(store.get('ergoptiplus.lang'), 'en');
+assert.equal(store.get(LANG_KEY), 'en');
 assert.equal(t(source), translation);
 assert.equal(t('Jamais traduit {n}', { n: 1 }), 'Jamais traduit 1');
 assert.equal(localized('Oui', 'Yes'), 'Yes');
@@ -67,7 +73,7 @@ assert.equal(localized('Oui', 'Yes'), 'Oui');
 
 setLang('de');
 assert.equal(i18n.lang, 'fr');
-assert.equal(store.get('ergoptiplus.lang'), 'fr');
+assert.equal(store.get(LANG_KEY), 'fr');
 refuse = true;
 setLang('en');
 assert.equal(i18n.lang, 'en');
@@ -76,7 +82,7 @@ refuse = false;
 /** The language restored for a kept choice and a browser. */
 const restored = (kept, navigator) => {
 	store.clear();
-	if (kept !== undefined) store.set('ergoptiplus.lang', kept);
+	if (kept !== undefined) store.set(LANG_KEY, kept);
 	browser(navigator);
 	i18n.lang = 'untouched';
 	restoreLang();
@@ -101,7 +107,7 @@ assert.deepEqual(ui, { osStyle: 'windows', release: null, repo: null });
 /** The chrome style restored for a kept choice and a user agent. */
 const system = (kept, navigator) => {
 	store.clear();
-	if (kept !== undefined) store.set('ergoptiplus.osStyle', kept);
+	if (kept !== undefined) store.set(OS_KEY, kept);
 	browser(navigator);
 	ui.osStyle = 'untouched';
 	restoreOS();
@@ -125,6 +131,6 @@ assert.equal(system(undefined, undefined), 'windows');
 refuse = true;
 assert.equal(system('windows', mac), 'macos');
 refuse = false;
-assert.ok(reads.includes('ergoptiplus.osStyle'));
+assert.ok(reads.includes(OS_KEY));
 
 console.log('[OK] passed');

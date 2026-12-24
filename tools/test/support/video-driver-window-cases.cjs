@@ -20,14 +20,15 @@ const { load, chromeHeight } = require('./video-component-loader.cjs');
 const windowLog = [];
 const hosted = { fail: null };
 const driver = load('DriverWindow', {
-	[h.specifier('components/DriverWindow.tsx', repoPaths.rel('site.lib', 'js/driverWindowHost.js'))]: {
-		driverWindowSrc: (id, asset) => `${id}|${asset('x')}`,
-		hostDriverWindow: async (win, id, options) => {
-			if (hosted.fail) throw new Error(hosted.fail);
-			windowLog.push(['host', id, options.locale, options.animate, options.asset('y')]);
+	[h.specifier('components/DriverWindow.tsx', repoPaths.rel('site.lib', 'js/driverWindowHost.js'))]:
+		{
+			driverWindowSrc: (id, asset) => `${id}|${asset('x')}`,
+			hostDriverWindow: async (win, id, options) => {
+				if (hosted.fail) throw new Error(hosted.fail);
+				windowLog.push(['host', id, options.locale, options.animate, options.asset('y')]);
+			},
+			settleDriverWindow: async (win, id) => windowLog.push(['settle', id])
 		},
-		settleDriverWindow: async (win, id) => windowLog.push(['settle', id])
-	},
 	remotion: {
 		...h.remotion,
 		delayRender: (label) => (windowLog.push(['delay', label]), label),
@@ -168,12 +169,7 @@ function checkTheme({ win }) {
 	assert.equal(group.cssRules[0].media.mediaText, '(prefers-color-scheme: dark)');
 	assert.equal(bare.media.mediaText, '(prefers-color-scheme: dark)');
 	assert.deepEqual(
-		[
-			dark.media.mediaText,
-			win.inner.media.mediaText,
-			light.media.mediaText,
-			print.media.mediaText
-		],
+		[dark.media.mediaText, win.inner.media.mediaText, light.media.mediaText, print.media.mediaText],
 		['all', 'not all', 'not all', 'print']
 	);
 	win.matchMedia('(prefers-color-scheme: dark)');

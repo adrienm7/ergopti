@@ -20,8 +20,8 @@ const translator = (locale) => ({
 	'lib/i18n/page.js': { pageTranslator: () => ({ t: (key) => `[${key}]`, locale }) }
 });
 
-await run('site small components', async () => {
-	const plain = openSite();
+/** The beta warning and the keycap sequence. */
+async function warnsAndSpells(plain) {
 	for (const [props, words] of [
 		[{}, 'Le code suivant est encore'],
 		[{ tool: 'Python' }, 'Le code Python suivant est encore']
@@ -35,7 +35,10 @@ await run('site small components', async () => {
 		elements(keys.html, 'kbd').map(({ text }) => text),
 		['aba', 'a', 'b', 'a']
 	);
+}
 
+/** The legal article and the folded problems. */
+async function datesTheArticle() {
 	// 23:30 UTC on 31 March is already 1 April in Paris.
 	for (const [locale, updated, day] of [
 		['en-GB', '2026-03-31T23:30:00Z', '1 April 2026'],
@@ -81,7 +84,10 @@ await run('site small components', async () => {
 			}
 		]
 	);
+}
 
+/** The section tabs on the server. */
+async function rendersTheTabs(plain) {
 	const items = [
 		{ href: '/a', label: 'Alpha', current: false },
 		{ href: '/b', label: 'Beta', current: true, icon: 'M1 2h3' }
@@ -105,8 +111,14 @@ await run('site small components', async () => {
 		['M1 2h3']
 	);
 	const compact = await plain.render(SUBNAV, { label: 'Parts', items, compact: true });
-	assert.deepEqual(elements(compact.html, 'nav')[0].attributes.class.split(/\s+/), ['subnav', 'compact']);
+	assert.deepEqual(elements(compact.html, 'nav')[0].attributes.class.split(/\s+/), [
+		'subnav',
+		'compact'
+	]);
+}
 
+/** The section tabs in Chromium. */
+async function centresTheCurrentTab() {
 	// Narrow screen: the tabs scroll sideways and the current one is centred.
 	const many = (current) =>
 		Array.from({ length: 12 }, (unused, index) => ({
@@ -156,4 +168,12 @@ await run('site small components', async () => {
 		}),
 		[0, []]
 	);
+}
+
+await run('site small components', async () => {
+	const plain = openSite();
+	await warnsAndSpells(plain);
+	await datesTheArticle();
+	await rendersTheTabs(plain);
+	await centresTheCurrentTab();
 });

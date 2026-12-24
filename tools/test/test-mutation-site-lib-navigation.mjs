@@ -20,6 +20,13 @@ import products from '../lib/products.cjs';
 const navigation = await load('navigation.js');
 const APP = products.name('app', 'route');
 
+/** Each system's own download page. */
+const DOWNLOAD_PAGES = {
+	windows: '/download/windows',
+	macos: '/download/macos',
+	linux: '/download/linux'
+};
+
 /** The pages as every link must find them. */
 const EXPECTED = {
 	ROUTES: {
@@ -41,9 +48,9 @@ const EXPECTED = {
 		compareApps: '/compare/apps',
 		compareTrainers: '/compare/trainers',
 		download: '/download',
-		downloadWindows: '/download/windows',
-		downloadMacos: '/download/macos',
-		downloadLinux: '/download/linux',
+		downloadWindows: DOWNLOAD_PAGES.windows,
+		downloadMacos: DOWNLOAD_PAGES.macos,
+		downloadLinux: DOWNLOAD_PAGES.linux,
 		developers: '/developers',
 		accessibility: '/accessibility',
 		notice: '/legal/notice',
@@ -55,11 +62,7 @@ const EXPECTED = {
 		notFor: '/learn/blog/what-ergopti-is-not-built-for',
 		scoring: '/learn/blog/how-ergopti-scores-a-layout'
 	},
-	DOWNLOAD_PAGES: {
-		windows: '/download/windows',
-		macos: '/download/macos',
-		linux: '/download/linux'
-	},
+	DOWNLOAD_PAGES,
 	HEADER: ['layout', 'app', 'lab', 'learn', 'compare', 'search'],
 	FOOTER: [
 		'layout',

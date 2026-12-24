@@ -12,6 +12,9 @@
 
 import assert from 'node:assert/strict';
 import { componentStub, elements, openSite, run } from '../mutation/modules/svelte-site/index.mjs';
+import siteNames from './support/site-names.cjs';
+
+const { FORMER_FOLDER } = siteNames;
 
 const SITE_DIR = 'lib/components/site';
 
@@ -143,7 +146,11 @@ async function readingSettings() {
 	];
 	for (const [language, id, former] of cases) {
 		const { html } = await siteIn(language, { route: { id } }).render(component);
-		assert.equal(elements(html, 'dialog')[0].attributes['data-former'], former, `${language} ${id}`);
+		assert.equal(
+			elements(html, 'dialog')[0].attributes['data-former'],
+			former,
+			`${language} ${id}`
+		);
 	}
 
 	const { html } = await siteIn('en', { route: { id: HOME } }).render(component);
@@ -152,7 +159,7 @@ async function readingSettings() {
 	assert.deepEqual(dialog, {
 		'aria-labelledby': 'settings-title',
 		closedby: 'any',
-		'data-owner': '/ergopti_plus/_shared/ui/a11y_prefs.js',
+		'data-owner': `/${FORMER_FOLDER}/_shared/ui/a11y_prefs.js`,
 		'data-prefix': 'data-a11y-',
 		'data-refused': 'reading.refused',
 		'data-missing': 'reading.missing',
@@ -164,10 +171,7 @@ async function readingSettings() {
 			elements(select.inner, 'option').map((o) => [o.attributes.value, o.text])
 		]),
 		[
-			[
-				'font',
-				['default', 'hyperlegible', 'dyslexic'].map((v) => [v, `reading.font.${v}`])
-			],
+			['font', ['default', 'hyperlegible', 'dyslexic'].map((v) => [v, `reading.font.${v}`])],
 			['text', ['100', '125', '150', '200'].map((v) => [v, `reading.text.${v}`])]
 		]
 	);

@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Site Preferences Script Test
  * DESCRIPTION:
- * Behaviour of static/js/site.js: theme, reading settings, former anchors and
+ * Behaviour of the page script site.js: theme, reading settings, former anchors and
  * the entrance motion it asks for.
  * ==============================================================================
  */
@@ -17,25 +17,9 @@ const { Element, plain, settle, run, check } = require('./support/site-static-pa
 const OWNER = '/lib/a11y_prefs.js';
 const QUERY = '(prefers-reduced-motion: reduce)';
 
-/** A page with site.js run on it. */
-function page({
-	kept = null,
-	refuse = false,
-	attributes = [],
-	hash = '',
-	former = '/former/',
-	ids = [],
-	still = false,
-	motion,
-	idle = true,
-	saves = true,
-	settings = {},
-	load = true
-} = {}) {
-	const root = new Element('html', { getAttributeNames: () => attributes });
-	if (motion !== undefined) root.dataset.a11yMotion = motion;
+/** The theme's radio group: ticking one box unticks the others. */
+function themeChoice() {
 	let ticked = null;
-	// A radio group: ticking one box unticks the others.
 	const radios = ['auto', 'light', 'dark'].map((value) => ({
 		value,
 		get checked() {
@@ -53,6 +37,11 @@ function page({
 		assert.ok(value, `Unexpected selector: ${selector}`);
 		return radios.find((radio) => radio.value === value[1]) ?? null;
 	};
+	return { radios, themes };
+}
+
+/** The form of the reading settings and its status line. */
+function settingsForm() {
 	const elements = [
 		{ name: '', type: 'submit', value: 'keep me' },
 		{ name: 'contrast', type: 'checkbox', value: 'high', checked: false },
@@ -72,43 +61,11 @@ function page({
 	];
 	const form = new Element('form', { elements });
 	const status = new Element('p', { text: 'before' });
-	const dataset = { owner: OWNER, prefix: 'data-a11y-', refused: 'refused', missing: 'missing' };
-	if (former) dataset.former = former;
-	const dialog = new Element('dialog', { dataset, opened: 0 })
-		.on('form', form)
-		.on('[role=status]', status);
-	dialog.showModal = () => dialog.opened++;
-	const button = new Element('button');
-	const scripts = [];
-	const saved = [];
-	const applied = [];
-	const head = new Element('head');
-	const prefs = {
-		read: () => settings,
-		save: (value) => {
-			saved.push(plain(value));
-			return saves;
-		},
-		apply: (value) => applied.push(value)
-	};
-	const window = {};
-	head.append = (script) => {
-		scripts.push(script);
-		setImmediate(() => {
-			if (!load) return script.onerror();
-			window.ErgoptiA11yPrefs = prefs;
-			script.onload();
-		});
-	};
-	const document = new Element('document', {
-		documentElement: root,
-		head,
-		createElement: (tag) => new Element(tag),
-		getElementById: (id) => (ids.includes(id) ? {} : null)
-	})
-		.on('.themes', themes)
-		.on('.settings', dialog)
-		.on('.settings-button', button);
+	return { elements, form, status };
+}
+
+/** The browser's store of the theme, which `refuse` closes. */
+function themeStorage(kept, refuse) {
 	const stored = [];
 	let theme = kept;
 	const localStorage = {
@@ -122,6 +79,72 @@ function page({
 			stored.push([key, value]);
 		}
 	};
+	return { stored, localStorage, keep: (value) => (theme = value) };
+}
+
+/** The head, whose appended script gives the page the owner of the settings. */
+function settingsOwner(window, { settings, saves, load }) {
+	const scripts = [];
+	const saved = [];
+	const applied = [];
+	const head = new Element('head');
+	const prefs = {
+		read: () => settings,
+		save: (value) => {
+			saved.push(plain(value));
+			return saves;
+		},
+		apply: (value) => applied.push(value)
+	};
+	head.append = (script) => {
+		scripts.push(script);
+		setImmediate(() => {
+			if (!load) return script.onerror();
+			window.ErgoptiA11yPrefs = prefs;
+			script.onload();
+		});
+	};
+	return { head, scripts, saved, applied };
+}
+
+/** A page with site.js run on it. */
+function page({
+	kept = null,
+	refuse = false,
+	attributes = [],
+	hash = '',
+	former = '/former/',
+	ids = [],
+	still = false,
+	motion,
+	idle = true,
+	saves = true,
+	settings = {},
+	load = true
+} = {}) {
+	const root = new Element('html', { getAttributeNames: () => attributes });
+	if (motion !== undefined) root.dataset.a11yMotion = motion;
+	const { radios, themes } = themeChoice();
+	const { elements, form, status } = settingsForm();
+	const dataset = { owner: OWNER, prefix: 'data-a11y-', refused: 'refused', missing: 'missing' };
+	if (former) dataset.former = former;
+	const dialog = new Element('dialog', { dataset, opened: 0 })
+		.on('form', form)
+		.on('[role=status]', status);
+	dialog.showModal = () => dialog.opened++;
+	const button = new Element('button');
+	const window = {};
+	const { head, scripts, saved, applied } = settingsOwner(window, { settings, saves, load });
+	const document = new Element('document', {
+		documentElement: root,
+		head,
+		createElement: (tag) => new Element(tag),
+		getElementById: (id) => (ids.includes(id) ? {} : null)
+	})
+		.on('.themes', themes)
+		.on('.settings', dialog)
+		.on('.settings-button', button);
+	const { stored, localStorage, keep } = themeStorage(kept, refuse);
 	const replaced = [];
 	const location = { hash, replace: (url) => replaced.push(url) };
 	const scheduled = [];
@@ -168,11 +191,12 @@ function page({
 		selected,
 		script,
 		window: script.window,
-		keep: (value) => (theme = value)
+		keep
 	};
 }
 
-check(async () => {
+/** The theme kept, shown in the footer and on the page. */
+async function showsTheKeptTheme() {
 	// The kept theme is shown in the footer and on the page.
 	for (const [kept, choice, onRoot] of [
 		['dark', 'dark', 'dark'],
@@ -194,7 +218,10 @@ check(async () => {
 	assert.equal(refused.root.dataset.theme, 'dark');
 	await refused.window.emit('storage', { key: 'ergopti-theme' });
 	assert.equal(refused.root.dataset.theme, undefined);
+}
 
+/** What is applied and loaded as the page opens. */
+async function appliesAtLoad() {
 	// At load, the kept theme is applied.
 	const opened = page({ kept: 'dark' });
 	assert.equal(opened.root.dataset.theme, 'dark');
@@ -215,7 +242,10 @@ check(async () => {
 	assert.equal(settled.scripts.length, 1);
 	assert.equal(settled.scripts[0].tagName, 'SCRIPT');
 	assert.equal(settled.scripts[0].src, OWNER);
+}
 
+/** The settings dialog and its owner. */
+async function editsTheSettings() {
 	// Opening the settings fills the form; the owner loads once.
 	const filled = page({ settings: { contrast: 'high', links: 'other', size: 'large' } });
 	await filled.button.emit('click');
@@ -251,7 +281,10 @@ check(async () => {
 	assert.equal(missing.status.textContent, 'missing');
 	assert.equal(missing.script.errors.length, 1);
 	assert.equal(missing.script.errors[0][0].message, `The reading settings did not load: ${OWNER}`);
+}
 
+/** Anchors of the former page. */
+async function leavesForFormerAnchors() {
 	// Former anchors leave for the former page, without asking for more.
 	const gone = page({ hash: '#old%20part', attributes: ['data-a11y-size'], kept: 'dark' });
 	await settle();
@@ -280,7 +313,10 @@ check(async () => {
 		}
 	});
 	await assert.rejects(broken.script.done, /broken address/);
+}
 
+/** The entrance motion. */
+async function asksForEntrances() {
 	// The entrances are asked for once idle, unless less motion is wanted.
 	const moving = page();
 	assert.deepEqual(moving.queries, [QUERY]);
@@ -298,7 +334,10 @@ check(async () => {
 	);
 	assert.equal(page({ still: true }).scheduled.length, 0);
 	assert.equal(page({ motion: 'reduce' }).scheduled.length, 0);
+}
 
+/** Changes made elsewhere, and a page brought back. */
+async function followsOtherTabs() {
 	// Another tab's change: the theme is shown, anything else loads the settings.
 	const tab = page();
 	tab.keep('dark');
@@ -319,4 +358,13 @@ check(async () => {
 	await back.window.emit('pageshow', { persisted: true });
 	assert.equal(back.root.dataset.theme, 'light');
 	assert.deepEqual(back.applied, [{ size: 'large' }]);
+}
+
+check(async () => {
+	await showsTheKeptTheme();
+	await appliesAtLoad();
+	await editsTheSettings();
+	await leavesForFormerAnchors();
+	await asksForEntrances();
+	await followsOtherTabs();
 });

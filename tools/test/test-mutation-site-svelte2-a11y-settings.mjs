@@ -13,6 +13,9 @@
 
 import assert from 'node:assert/strict';
 import { openSite, run } from '../mutation/modules/svelte-site/index.mjs';
+import siteNames from './support/site-names.cjs';
+
+const { APP_ROUTE, LAB_NAME } = siteNames;
 
 const COMPONENT = 'lib/components/A11ySettings.svelte';
 
@@ -27,6 +30,9 @@ const BOXES = [
 ];
 const REFUSED =
 	'«Ce navigateur refuse l’enregistrement : les réglages valent pour cette page seulement.»';
+
+/** One value for every checkbox. */
+const all = (value) => BOXES.map(() => value);
 
 /** The fake store: what the component reads and what it saves. */
 function fakeStore() {
@@ -71,26 +77,8 @@ function fullStore() {
 	};
 }
 
-await run('site accessibility settings', async () => {
-	const site = openSite({
-		stubs: {
-			'routes/ergoptia/i18n.svelte.js': { i18n: { lang: 'xx' }, t: (key) => `«${key}»` }
-		}
-	});
-	const init = `(${fullStore})(); (${fakeStore})(); window.__store = { ...window.__initial };`;
-	const view = await site.mount(COMPONENT, {}, { init });
-	const { page } = view;
-	const checked = () =>
-		page.evaluate(() =>
-			[...document.querySelectorAll('input[type=checkbox]')].map((i) => i.checked)
-		);
-	const values = () =>
-		page.evaluate(() => [...document.querySelectorAll('select')].map((s) => s.value));
-	const isOpen = () => page.evaluate(() => document.querySelector('dialog').matches(':modal'));
-	const status = async () => (await page.textContent('[role=status]')).trim();
-	const lastSaved = () => page.evaluate(() => window.__saved.at(-1));
-	const all = (value) => BOXES.map(() => value);
-
+/** The stored choices and the words. */
+async function showsTheStore(page, checked, values, isOpen, status) {
 	// What the store holds is shown as soon as the component is there.
 	assert.deepEqual(await checked(), all(true));
 	assert.deepEqual(await values(), ['dyslexic', '150']);
@@ -107,7 +95,7 @@ await run('site accessibility settings', async () => {
 	assert.equal(await page.textContent('h2'), '«Réglages d’accessibilité»');
 	assert.equal(
 		(await page.textContent('.a11y-intro')).trim(),
-		'«Ces réglages s’appliquent à tout le site et à Ergopti Lab, et sont retenus par ce navigateur.»'
+		`«Ces réglages s’appliquent à tout le site et à ${LAB_NAME}, et sont retenus par ce navigateur.»`
 	);
 	const options = (id) =>
 		page.$$eval(`#${id} option`, (nodes) => nodes.map((o) => [o.value, o.textContent]));
@@ -166,7 +154,11 @@ await run('site accessibility settings', async () => {
 	await page.click('.a11y-close');
 	await page.evaluate(() => (window.__store = {}));
 	await page.click('#a11y-settings-button');
+}
 
+/** Saving, refusals and reset. */
+async function savesEachChange(page, checked, values, status) {
+	const lastSaved = () => page.evaluate(() => window.__saved.at(-1));
 	// Each change saves the whole preferences, earlier choices kept.
 	const expected = {};
 	for (const [id, name, off, on] of BOXES) {
@@ -204,7 +196,10 @@ await run('site accessibility settings', async () => {
 	await page.evaluate(() => (window.__accept = false));
 	await page.click('.a11y-actions button[type=button]');
 	assert.equal(await status(), REFUSED);
+}
 
+/** What closes the dialog. */
+async function closesTheDialog(page, isOpen) {
 	// Only a click on the dialog itself, its backdrop, closes it.
 	await page.click('h2');
 	assert.equal(await isOpen(), true);
@@ -215,4 +210,27 @@ await run('site accessibility settings', async () => {
 	await page.click('#a11y-settings-button');
 	await page.click('a');
 	assert.equal(await isOpen(), false);
+}
+
+await run('site accessibility settings', async () => {
+	const site = openSite({
+		stubs: {
+			[`routes/${APP_ROUTE}/i18n.svelte.js`]: { i18n: { lang: 'xx' }, t: (key) => `«${key}»` }
+		}
+	});
+	const init = `(${fullStore})(); (${fakeStore})(); window.__store = { ...window.__initial };`;
+	const view = await site.mount(COMPONENT, {}, { init });
+	const { page } = view;
+	const checked = () =>
+		page.evaluate(() =>
+			[...document.querySelectorAll('input[type=checkbox]')].map((i) => i.checked)
+		);
+	const values = () =>
+		page.evaluate(() => [...document.querySelectorAll('select')].map((s) => s.value));
+	const isOpen = () => page.evaluate(() => document.querySelector('dialog').matches(':modal'));
+	const status = async () => (await page.textContent('[role=status]')).trim();
+
+	await showsTheStore(page, checked, values, isOpen, status);
+	await savesEachChange(page, checked, values, status);
+	await closesTheDialog(page, isOpen);
 });

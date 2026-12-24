@@ -167,6 +167,12 @@ class Element {
 			? this.attributes[name]
 			: null;
 	}
+	addEventListener(type, fn) {
+		(this.listeners[type] = this.listeners[type] || []).push(fn);
+	}
+	dispatch(type, event) {
+		for (const fn of this.listeners[type] || []) fn(event || { target: this });
+	}
 	appendChild(child) {
 		child.parentNode = this;
 		this.children.push(child);
@@ -175,12 +181,6 @@ class Element {
 	removeChild(child) {
 		this.children = this.children.filter((c) => c !== child);
 		child.parentNode = null;
-	}
-	addEventListener(type, fn) {
-		(this.listeners[type] = this.listeners[type] || []).push(fn);
-	}
-	dispatch(type, event) {
-		for (const fn of this.listeners[type] || []) fn(event || { target: this });
 	}
 	focus() {
 		this.focusCount++;
@@ -311,6 +311,8 @@ const OLLAMA = { id: 'ollama', brand: 'Ollama', emoji: '🦙', kind: 'local', av
 const MLX = { id: 'mlx', brand: 'MLX', emoji: '🍎', kind: 'local', available: true };
 const API = { id: 'api', brand: 'API', emoji: '☁', kind: 'remote', available: true };
 
+const API2 = { id: 'api2', brand: 'Other', kind: 'remote', available: true };
+
 /** Loads a page and injects one payload over the three backends. */
 function pageWith(payload, options) {
 	const page = loadPage(options);
@@ -325,6 +327,24 @@ function quietPage(payload, options) {
 	return page;
 }
 
+const expanded = (toggle) => toggle.getAttribute('aria-expanded') === 'true';
+const open = (page, id) => expanded(page.toggle(id));
+
+/** A local backend with two provider sections, opened. */
+function sectionPage(payload = {}) {
+	const page = quietPage({
+		models: [
+			{ name: 'a1', backend: 'ollama', provider: 'a', installed: true },
+			{ name: 'b1', backend: 'ollama', provider: 'b', installed: true }
+		],
+		...payload
+	});
+	page.toggle('ollama').onclick();
+	const a = () => page.sectionToggle('ollama\u0000a');
+	const b = () => page.sectionToggle('ollama\u0000b');
+	return { page, a, b };
+}
+
 const LOCAL = { id: 'ollama', brand: 'Ollama', emoji: '🦙', kind: 'local', available: true };
 const REMOTE = { id: 'api', brand: 'API', emoji: '☁', kind: 'remote', available: true };
 
@@ -335,4 +355,4 @@ function pageOfRows(models, extra = {}) {
 	return page;
 }
 
-module.exports = { LOCAL, REMOTE, pageOfRows, quietPage, API, MLX, OLLAMA, pageWith, Element, STRINGS, PAGE_IDS, loadPage, event, plain };
+module.exports = { LOCAL, REMOTE, pageOfRows, open, expanded, sectionPage, quietPage, API, API2, MLX, OLLAMA, pageWith, Element, STRINGS, PAGE_IDS, loadPage, event, plain };

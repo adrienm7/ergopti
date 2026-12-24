@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Site Linux Distribution And Download Sizes Test
  * DESCRIPTION:
- * Behaviour of static/js/distribution.js and static/js/downloads.js.
+ * Behaviour of the page scripts distribution.js and downloads.js.
  * ==============================================================================
  */
 
@@ -76,7 +76,8 @@ async function downloads(respond, files) {
 
 const asset = (name, size) => ({ name, size, browser_download_url: `https://dl.test/${name}` });
 
-check(async () => {
+/** The distribution chosen and the processor. */
+async function checksDistribution() {
 	// The list is set to the distribution the head's script kept, else to none.
 	assert.equal((await distribution({ dataset: { distribution: 'fedora' } })).list.value, 'fedora');
 	const fresh = await distribution();
@@ -116,7 +117,10 @@ check(async () => {
 	assert.equal(await system({ dataset: linux, userAgentData: hinting(undefined) }), 'linux');
 	assert.equal(await system({ dataset: linux, userAgentData: {} }), 'linux');
 	assert.equal(await system({ dataset: linux }), 'linux');
+}
 
+/** The sizes and addresses of the download buttons. */
+async function checksDownloadSizes() {
 	// Download sizes.
 	const assets = [
 		asset('App-old.dmg', 2e6),
@@ -171,4 +175,9 @@ check(async () => {
 		assert.equal(silent.buttons[0].children.length, 1);
 	}
 	await settle();
+}
+
+check(async () => {
+	await checksDistribution();
+	await checksDownloadSizes();
 });

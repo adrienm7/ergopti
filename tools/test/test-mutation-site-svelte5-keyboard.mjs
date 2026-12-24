@@ -109,11 +109,45 @@ async function open(props, pageOptions = {}) {
 				[STORES, id]
 			),
 		root: (name, value) =>
-			page.evaluate(([key, given]) => (document.documentElement.dataset[key] = given), [name, value])
+			page.evaluate(
+				([key, given]) => (document.documentElement.dataset[key] = given),
+				[name, value]
+			)
 	};
 }
 
 const names = (log) => log.map(([name]) => name);
+
+/** Redraws asked by the board, then the component gone. */
+async function redrawsAndLeaves(kb, host, stored) {
+	// The board's own selectors write to the store, which draws again.
+	await kb.view.page.evaluate(() => window.kb.drawn.onLayerState('shift'));
+	assert.deepEqual(await kb.stored('presentation'), { ...stored, layer: 'stored:shift' });
+	assert.deepEqual(names(await kb.log()), ['options', 'update']);
+	await kb.view.page.evaluate(() => window.kb.drawn.onGeometry('ergodox'));
+	assert.deepEqual(await kb.stored('presentation'), {
+		...stored,
+		layer: 'stored:shift',
+		type: 'ergodox'
+	});
+	assert.deepEqual(names(await kb.log()), ['options', 'update']);
+	assert.equal(await host.getAttribute('data-colors'), 'colors-ergodox');
+
+	// Models taken away draw nothing.
+	await kb.models(undefined);
+	assert.deepEqual(await kb.log(), []);
+	await kb.models(MODELS);
+	await kb.log();
+
+	// Gone: unregistered, destroyed, and deaf to the stores and the page.
+	await kb.view.unmount();
+	assert.deepEqual(await kb.log(), [['unregister', 'presentation'], ['destroy']]);
+	await kb.change('presentation', { layer: 'Shift' });
+	await kb.models(MODELS);
+	await kb.root('a11yContrast', 'default');
+	assert.deepEqual(await kb.log(), []);
+	assert.deepEqual(await kb.errors(), []);
+}
 
 async function drawsAndUpdates() {
 	const kb = await open({ id: 'presentation' });
@@ -177,33 +211,7 @@ async function drawsAndUpdates() {
 	for (const [key, value] of Object.entries({ ...drawing, look: 'look:high' }))
 		assert.equal(sent[key], value, key);
 
-	// The board's own selectors write to the store, which draws again.
-	await kb.view.page.evaluate(() => window.kb.drawn.onLayerState('shift'));
-	assert.deepEqual(await kb.stored('presentation'), { ...stored, layer: 'stored:shift' });
-	assert.deepEqual(names(await kb.log()), ['options', 'update']);
-	await kb.view.page.evaluate(() => window.kb.drawn.onGeometry('ergodox'));
-	assert.deepEqual(await kb.stored('presentation'), {
-		...stored,
-		layer: 'stored:shift',
-		type: 'ergodox'
-	});
-	assert.deepEqual(names(await kb.log()), ['options', 'update']);
-	assert.equal(await host.getAttribute('data-colors'), 'colors-ergodox');
-
-	// Models taken away draw nothing.
-	await kb.models(undefined);
-	assert.deepEqual(await kb.log(), []);
-	await kb.models(MODELS);
-	await kb.log();
-
-	// Gone: unregistered, destroyed, and deaf to the stores and the page.
-	await kb.view.unmount();
-	assert.deepEqual(await kb.log(), [['unregister', 'presentation'], ['destroy']]);
-	await kb.change('presentation', { layer: 'Shift' });
-	await kb.models(MODELS);
-	await kb.root('a11yContrast', 'default');
-	assert.deepEqual(await kb.log(), []);
-	assert.deepEqual(await kb.errors(), []);
+	await redrawsAndLeaves(kb, host, stored);
 }
 
 async function options() {

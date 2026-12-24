@@ -68,6 +68,34 @@ function functionSource(value) {
 	throw new TypeError(`This function cannot be sent to a page: ${text}`);
 }
 
+/** The source that rebuilds each value of this module in a page. */
+const OWN_SOURCES = {
+	snippet: (value) => `__site.snippet(${JSON.stringify(value.html)})`,
+	recorder: (value) => `__site.recorder(${JSON.stringify(value.name)}, ${toSource(value.result)})`
+};
+
+/** The source that rebuilds each instance of a built-in class in a page. */
+const CLASS_SOURCES = [
+	[URL, (value) => `new URL(${JSON.stringify(value.href)})`],
+	[Date, (value) => `new Date(${value.getTime()})`],
+	[Map, (value) => `new Map(${toSource([...value])})`],
+	[Set, (value) => `new Set(${toSource([...value])})`]
+];
+
+/** An object's source: a value of this module, a list, a built-in or a plain object. */
+function objectSource(value) {
+	// A stub in Svelte is compiled, not sent: it falls through as the plain object it is.
+	const own = OWN_SOURCES[kindOf(value)];
+	if (own) return own(value);
+	if (Array.isArray(value)) return `[${value.map(toSource).join(', ')}]`;
+	const built = CLASS_SOURCES.find(([type]) => value instanceof type);
+	if (built) return built[1](value);
+	const entries = Object.entries(value).map(
+		([key, item]) => `[${JSON.stringify(key)}]: ${toSource(item)}`
+	);
+	return `({ ${entries.join(', ')} })`;
+}
+
 /**
  * The source text that rebuilds a value in a page. A function is sent as its
  * source: it must use nothing of the test around it.
@@ -81,16 +109,5 @@ export function toSource(value) {
 	if (typeof value === 'number') return Object.is(value, -0) ? '-0' : String(value);
 	if (value === undefined) return 'undefined';
 	if (value === null || typeof value !== 'object') return JSON.stringify(value);
-	if (kindOf(value) === 'snippet') return `__site.snippet(${JSON.stringify(value.html)})`;
-	if (kindOf(value) === 'recorder')
-		return `__site.recorder(${JSON.stringify(value.name)}, ${toSource(value.result)})`;
-	if (Array.isArray(value)) return `[${value.map(toSource).join(', ')}]`;
-	if (value instanceof URL) return `new URL(${JSON.stringify(value.href)})`;
-	if (value instanceof Date) return `new Date(${value.getTime()})`;
-	if (value instanceof Map) return `new Map(${toSource([...value])})`;
-	if (value instanceof Set) return `new Set(${toSource([...value])})`;
-	const entries = Object.entries(value).map(
-		([key, item]) => `[${JSON.stringify(key)}]: ${toSource(item)}`
-	);
-	return `({ ${entries.join(', ')} })`;
+	return objectSource(value);
 }

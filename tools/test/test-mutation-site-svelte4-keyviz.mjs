@@ -96,10 +96,10 @@ const drawing = (look) => ({
 await run('site keyboard illustration', async () => {
 	// 1. Nothing before the layout; then mounted once and updated on contrast only.
 	const view = await mounted();
-	assert.deepEqual(
-		await view.page.$eval('.site-keyboard', (box) => [box.id, { ...box.dataset }]),
-		['keyboard_home', { theme: 'dark', colors: 'none' }]
-	);
+	assert.deepEqual(await view.page.$eval('.site-keyboard', (box) => [box.id, { ...box.dataset }]), [
+		'keyboard_home',
+		{ theme: 'dark', colors: 'none' }
+	]);
 	assert.equal(await view.page.evaluate(() => window.__layout), 'azerty');
 	await attribute(view, 'data-a11y-contrast', 'early');
 	assert.deepEqual(await drawings(view), []);

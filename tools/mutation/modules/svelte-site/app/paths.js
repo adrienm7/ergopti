@@ -10,7 +10,7 @@
  * ==============================================================================
  */
 
-import { resolve_route } from '../../../../../node_modules/@sveltejs/kit/src/utils/routing.js';
+import { resolve_route } from '#kit-routing';
 import { hostOf } from './host.js';
 
 export const base = hostOf(import.meta.url).base;

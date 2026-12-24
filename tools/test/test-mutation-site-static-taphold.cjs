@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Site Tap-hold Try-out Test
  * DESCRIPTION:
- * Behaviour of static/js/taphold.js with a stand-in clock.
+ * Behaviour of the page script taphold.js with a stand-in clock.
  * ==============================================================================
  */
 
@@ -34,7 +34,11 @@ function card() {
 	return { element, drawing, tap, hold };
 }
 
-check(async () => {
+const TAP = 'tap key → tap does';
+const HOLD = 'hold key → hold does';
+
+/** Two cards with taphold.js run on them, and what drives the first key. */
+function tryOut() {
 	const cards = [card(), card()];
 	const list = new Element('ul', {
 		dataset: { threshold: '180' },
@@ -75,13 +79,31 @@ check(async () => {
 		timers.delete(id);
 		timer.task();
 	};
-	const TAP = 'tap key → tap does';
-	const HOLD = 'hold key → hold does';
 	const clear = () => {
 		answer.textContent = '';
 		delete tap.dataset.active;
 		delete hold.dataset.active;
 	};
+	return {
+		cards,
+		answer,
+		timers,
+		drawing,
+		tap,
+		hold,
+		button,
+		captured,
+		fire,
+		active,
+		elapse,
+		clear
+	};
+}
+
+check(async () => {
+	const keys = tryOut();
+	const { cards, timers, drawing, button, captured, fire, active } = keys;
+	const { answer, clear, elapse } = keys;
 
 	// A short press is the tap.
 	cards[1].hold.dataset.active = '';
@@ -127,6 +149,11 @@ check(async () => {
 	assert.equal(answer.textContent, '');
 	assert.deepEqual(active(), [undefined, undefined, undefined, undefined]);
 
+	await pressesWithoutPointer(keys);
+});
+
+/** Keys, the context menu and clicks. */
+async function pressesWithoutPointer({ answer, timers, fire, clear }) {
 	// Space and Enter press; other keys are left to the page.
 	for (const key of [' ', 'Enter']) {
 		clear();
@@ -154,4 +181,4 @@ check(async () => {
 	await fire('keydown', { key: ' ' });
 	await fire('click', { detail: 0 });
 	assert.equal(answer.textContent, '');
-});
+}

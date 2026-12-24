@@ -23,7 +23,7 @@ process.on('unhandledRejection', (error) => {
 });
 
 const source = fs.readFileSync(
-	repoPaths.abs('i18n.package', 'src/web/i18n.js'),
+	repoPaths.abs('i18n.package', 'src', 'web', 'i18n.js'),
 	'utf8'
 );
 const SCRIPT = 'file:///app/_shared/ui/i18n.js';

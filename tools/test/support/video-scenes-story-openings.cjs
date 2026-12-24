@@ -13,13 +13,9 @@
 const assert = require('node:assert/strict');
 const repoPaths = require('../../lib/repo-paths.cjs');
 const h = require('./video-harness.cjs');
-const { driverData, clips, sceneStubs } = require('./video-fixtures.cjs');
+const { clips } = require('./video-fixtures.cjs');
 const { props, lerp, placed } = require('./video-scene-tools.cjs');
-
-const data = driverData();
-const stubs = sceneStubs(data);
-const scene = (name, extra = {}) =>
-	h.load(`scenes/${name}.tsx`, { stubs: { ...stubs, ...extra } })[name];
+const { data, stubs, scene } = require('./video-story-scene.cjs');
 
 const finalText = (typing) =>
 	typing.keyframes
@@ -35,7 +31,8 @@ const realModule = (list) =>
 	h.load('scenes/Real.tsx', {
 		stubs: {
 			...stubs,
-			[h.specifier('scenes/Real.tsx', repoPaths.rel('video', 'catalog/common/real/clips.json'))]: list
+			[h.specifier('scenes/Real.tsx', repoPaths.rel('video', 'catalog/common/real/clips.json'))]:
+				list
 		}
 	});
 const real = realModule(clips());

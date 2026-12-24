@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Site Search Page Test
  * DESCRIPTION:
- * Behaviour of static/js/search.js with a stand-in Pagefind index and clock.
+ * Behaviour of the page script search.js with a stand-in Pagefind index and clock.
  * ==============================================================================
  */
 
@@ -23,8 +23,8 @@ function element(tag, focused) {
 	return made;
 }
 
-/** The search page at `href`, with an index answering `search`. */
-function page({ href = 'https://s.test/dev/search/', search, failImports = 0 } = {}) {
+/** The stand-in elements of the search page, and the list of the links given the focus. */
+function searchPage() {
 	const form = new Element('form');
 	const input = new Element('input', { value: 'untouched' });
 	const status = new Element('p', { text: 'before' });
@@ -45,13 +45,17 @@ function page({ href = 'https://s.test/dev/search/', search, failImports = 0 } =
 		.on('ol', list)
 		.on(':scope > button', more);
 	const focused = [];
-	const parsed = [];
 	const document = new Element('document', {
 		baseURI: 'https://s.test/dev/search/',
 		createElement: (tag) => element(tag, focused),
 		createDocumentFragment: () => new Element('fragment')
 	}).on('search[data-index]', root);
-	class DOMParser {
+	return { form, input, status, list, more, focused, document };
+}
+
+/** A parser of the stand-in excerpts, which notes the type it is asked for. */
+const parserNoting = (parsed) =>
+	class {
 		parseFromString(html, type) {
 			parsed.push(type);
 			const childNodes = JSON.parse(html).map(([nodeName, textContent]) => ({
@@ -60,7 +64,12 @@ function page({ href = 'https://s.test/dev/search/', search, failImports = 0 } =
 			}));
 			return { body: { childNodes } };
 		}
-	}
+	};
+
+/** The search page at `href`, with an index answering `search`. */
+function page({ href = 'https://s.test/dev/search/', search, failImports = 0 } = {}) {
+	const { form, input, status, list, more, focused, document } = searchPage();
+	const parsed = [];
 	const timers = new Map();
 	let timer = 0;
 	const addresses = [];
@@ -71,7 +80,7 @@ function page({ href = 'https://s.test/dev/search/', search, failImports = 0 } =
 	const script = run('search.js', {
 		document,
 		location,
-		DOMParser,
+		DOMParser: parserNoting(parsed),
 		history: { replaceState: (state, title, url) => addresses.push([state, title, url.href]) },
 		setTimeout: (task, delay) => {
 			timers.set(++timer, { task, delay });
@@ -130,7 +139,8 @@ const hits = (count) =>
 		})
 	}));
 
-check(async () => {
+/** The query of the address, or nothing. */
+async function loadsTheAddressQuery() {
 	// No query in the address: nothing is loaded.
 	const idle = page({ search: () => hits(1) });
 	await settle();
@@ -161,7 +171,10 @@ check(async () => {
 	assert.deepEqual(linked.parsed, ['text/html']);
 	assert.equal(linked.more.hidden, true);
 	assert.deepEqual(linked.focused, []);
+}
 
+/** Typing, paging, submitting and emptying. */
+async function typesAndPages() {
 	// Typing waits for a pause; each letter restarts it.
 	const typed = page({ search: (query) => hits(query === 'none' ? 0 : 25) });
 	typed.input.value = '  ab ';
@@ -222,7 +235,10 @@ check(async () => {
 	emptied.input.value = '';
 	await emptied.submit();
 	assert.equal(emptied.addresses.at(-1)[2], 'https://s.test/dev/search/?l=fr');
+}
 
+/** A full page, a blocked index and a last .html. */
+async function limitsAndFailures() {
 	// Exactly one page of results needs no button.
 	const exact = page({ href: 'https://s.test/?q=x', search: () => hits(10) });
 	await settle();
@@ -240,6 +256,19 @@ check(async () => {
 	assert.equal(blocked.imports.length, 2);
 	assert.equal(blocked.status.textContent, '1 result');
 
+	// Only a final .html leaves the address of a result.
+	const odd = page({
+		href: 'https://s.test/?q=x',
+		search: () => [
+			{ data: async () => ({ url: '/a.html/b', meta: { title: 't' }, excerpt: '[]' }) }
+		]
+	});
+	await settle();
+	assert.equal(odd.links()[0][0], '/a.html/b');
+}
+
+/** Answers that a newer search makes stale. */
+async function dropsStaleAnswers() {
 	// An answer to an older search is dropped, whether results or pages.
 	const releases = [];
 	const raced = page({ search: () => new Promise((resolve) => releases.push(resolve)) });
@@ -278,14 +307,11 @@ check(async () => {
 	slow.input.value = 'slow';
 	await slow.submit();
 	assert.equal(slow.more.hidden, true);
+}
 
-	// Only a final .html leaves the address of a result.
-	const odd = page({
-		href: 'https://s.test/?q=x',
-		search: () => [
-			{ data: async () => ({ url: '/a.html/b', meta: { title: 't' }, excerpt: '[]' }) }
-		]
-	});
-	await settle();
-	assert.equal(odd.links()[0][0], '/a.html/b');
+check(async () => {
+	await loadsTheAddressQuery();
+	await typesAndPages();
+	await limitsAndFailures();
+	await dropsStaleAnswers();
 });

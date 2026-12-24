@@ -22,8 +22,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const { withMutant } = require('./mutant-sandbox.cjs');
+const repoPaths = require('../../lib/repo-paths.cjs');
 
-const SCRIPTS = path.resolve(__dirname, '../../../apps/site/src/web/static/js');
+const SCRIPTS = repoPaths.abs('site.assets', 'js');
 
 /** One element of the stand-in page. */
 class Element {
@@ -116,7 +117,7 @@ async function settle() {
 
 /**
  * Run a page script.
- * @param {string} name File name under static/js.
+ * @param {string} name File name in the site's folder of page scripts.
  * @param {object} globals The globals the page gives the script.
  * @returns {{sandbox: object, done: Promise<void>, window: Element, errors: unknown[][]}}
  */

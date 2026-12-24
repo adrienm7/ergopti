@@ -5,7 +5,7 @@
  * MODULE: Site Mutation Harness Tests
  * DESCRIPTION:
  * Holds the harness the site's mutation tests run on
- * (tools/mutation/modules/svelte-site) to what those tests rely on: the source
+ * (svelte-site, a module of the mutation tooling) to what those tests rely on: the source
  * on the disk is the one compiled, a mutant reaches Node and the page, stubs
  * and state stay in their own site, and a glob follows its mutated arguments.
  * ==============================================================================
@@ -26,8 +26,12 @@ import {
 } from '../mutation/modules/svelte-site/index.mjs';
 import { compileFile } from '../mutation/modules/svelte-site/compile.mjs';
 import { wrapObjects } from '../mutation/modules/svelte-site/instrumenter.mjs';
+import siteNames from './support/site-names.cjs';
+
+const { APP_ROUTE } = siteNames;
 
 const VARIABLE = '__STRYKER_ACTIVE_MUTANT__';
+const STATE = `routes/${APP_ROUTE}/state.svelte.js`;
 /** A button that says what Stryker's own switch reads: the id of the active mutant. */
 const SWITCH = '{globalThis.__stryker__?.activeMutant ?? "none"}';
 
@@ -41,7 +45,8 @@ async function withActive(id, body) {
 	}
 }
 
-await run('site mutation harness', async () => {
+/** The source on the disk is the one compiled. */
+async function compilesTheDisk() {
 	// The disk is the source: the same path compiled again after an edit is the new text.
 	const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'svelte-site-harness-'));
 	try {
@@ -53,7 +58,10 @@ await run('site mutation harness', async () => {
 	} finally {
 		fs.rmSync(folder, { recursive: true });
 	}
+}
 
+/** State, pages and stubs stay in their own site. */
+async function isolatesEachSite() {
 	// Each site has its own modules, page and stubs.
 	const probe = {
 		source:
@@ -72,8 +80,8 @@ await run('site mutation harness', async () => {
 	assert.throws(() => openSite({ stubs: { 'lib/js/none.js': {} } }), /Stub of no file/);
 
 	// Runes are live in Node when the site is opened as a browser's.
-	const { ui } = await openSite({ client: true }).import('routes/ergoptia/state.svelte.js');
-	const { ui: other } = await openSite({ client: true }).import('routes/ergoptia/state.svelte.js');
+	const { ui } = await openSite({ client: true }).import(STATE);
+	const { ui: other } = await openSite({ client: true }).import(STATE);
 	ui.osStyle = 'linux';
 	assert.equal(other.osStyle, 'windows');
 
@@ -84,7 +92,10 @@ await run('site mutation harness', async () => {
 	const child = openSite({ stubs: { '#lib/components/site/Bar.svelte': componentStub('bar') } });
 	const [stub] = elements((await child.render(parent)).html, 'site-stub');
 	assert.deepEqual(stub.attributes, { 'data-stub': 'bar', 'data-props': '{"share":2}' });
+}
 
+/** Globs and the parser of the instrumenter. */
+async function followsMutatedGlobs() {
 	// A glob answers for its arguments as they are under each mutant.
 	const glob =
 		'export const files = import.meta.glob(stryMutAct_1("7") ? "" : (stryCov_1("7"), "./*/try*.js"),' +
@@ -107,7 +118,10 @@ await run('site mutation harness', async () => {
 
 	// Stryker's parser is given no template object it would read as a block.
 	assert.equal(wrapObjects('<A b={{ c: 1 }} d={[{}]} />'), '<A b={(0, { c: 1 })} d={[{}]} />');
+}
 
+/** A page: its props, events, mutant and errors. */
+async function drivesAPage() {
 	// In a page: props, events, bind:, children, and the active mutant.
 	const site = openSite();
 	const button = {
@@ -140,4 +154,11 @@ await run('site mutation harness', async () => {
 	});
 	await thrown;
 	await assert.rejects(broken.close(), /uncaught error/);
+}
+
+await run('site mutation harness', async () => {
+	await compilesTheDisk();
+	await isolatesEachSite();
+	await followsMutatedGlobs();
+	await drivesAPage();
 });

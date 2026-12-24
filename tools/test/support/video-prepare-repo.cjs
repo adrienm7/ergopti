@@ -154,6 +154,41 @@ function featureManifest() {
 	return features;
 }
 
+/** What the site's build-time loaders answer. */
+function siteSources() {
+	return {
+		site: {
+			hotstringTotal: 2994,
+			hotstringCategories: [
+				{ id: 'magic', count: 5, color: 'red', extra: 1 },
+				{ id: 'words', count: 2, color: 'blue' }
+			],
+			aiTotalModels: 110,
+			aiTotalProviders: 12,
+			apiProviders: [1, 2, 3],
+			localesCount: 21,
+			llmDefaults: { debounceMs: 4 },
+			webviews: [{ id: 'w' }],
+			actionGroups: [
+				{
+					sections: [
+						{ actions: [action('one', ['ahk', 'hs']), action('two', ['ahk'])] },
+						{ actions: [action('_hidden', ['ahk', 'hs']), action('gone', ['hs'])] }
+					]
+				},
+				{ sections: [{ actions: [action('axis', ['ahk'], { axis: true })] }] }
+			]
+		},
+		families: [
+			{
+				category: 'magickey',
+				sections: [{ entries: [['ab★'], ['zz★'], ['missing★']] }, { entries: [['😀★'], ['ab★']] }]
+			},
+			{ category: 'other', sections: [{ entries: [['fr★']] }] }
+		]
+	};
+}
+
 /** Every source the script reads, as values. */
 function fixture() {
 	const { rows, en } = catalogue();
@@ -223,35 +258,7 @@ function fixture() {
 			}
 		},
 		tooltip: { layout: { pad_x: 1 } },
-		site: {
-			hotstringTotal: 2994,
-			hotstringCategories: [
-				{ id: 'magic', count: 5, color: 'red', extra: 1 },
-				{ id: 'words', count: 2, color: 'blue' }
-			],
-			aiTotalModels: 110,
-			aiTotalProviders: 12,
-			apiProviders: [1, 2, 3],
-			localesCount: 21,
-			llmDefaults: { debounceMs: 4 },
-			webviews: [{ id: 'w' }],
-			actionGroups: [
-				{
-					sections: [
-						{ actions: [action('one', ['ahk', 'hs']), action('two', ['ahk'])] },
-						{ actions: [action('_hidden', ['ahk', 'hs']), action('gone', ['hs'])] }
-					]
-				},
-				{ sections: [{ actions: [action('axis', ['ahk'], { axis: true })] }] }
-			]
-		},
-		families: [
-			{
-				category: 'magickey',
-				sections: [{ entries: [['ab★'], ['zz★'], ['missing★']] }, { entries: [['😀★'], ['ab★']] }]
-			},
-			{ category: 'other', sections: [{ entries: [['fr★']] }] }
-		]
+		...siteSources()
 	};
 }
 

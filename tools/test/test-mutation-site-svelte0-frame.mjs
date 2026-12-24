@@ -146,10 +146,7 @@ async function community() {
 		);
 		assert.deepEqual(
 			elements(html, 'p').map(({ text }) => text),
-			['github', 'discord'].flatMap((id) => [
-				t(`community.${id}.text`),
-				t(`community.${id}.note`)
-			])
+			['github', 'discord'].flatMap((id) => [t(`community.${id}.text`), t(`community.${id}.note`)])
 		);
 		assert.deepEqual(links(html), [
 			[REPOSITORY, t('community.github.source')],
@@ -196,7 +193,13 @@ async function pageTitle() {
 	for (const [props, inside] of table) {
 		const { html } = await site.render(`${LIB}/site/PageTitle.svelte`, props);
 		const [header] = elements(html, 'header');
-		assert.equal(header.inner.replace(/<!--[\s\S]*?-->/g, '').replace(/>\s*</g, '> <').trim(), inside);
+		assert.equal(
+			header.inner
+				.replace(/<!--[\s\S]*?-->/g, '')
+				.replace(/>\s*</g, '> <')
+				.trim(),
+			inside
+		);
 	}
 }
 
@@ -213,7 +216,9 @@ async function keyboardControls() {
 			'lib/keyboard/controls/KeyboardControls.css': ''
 		}
 	});
-	const { html } = await site.render('lib/keyboard/controls/KeyboardControls.svelte', { id: 'ref' });
+	const { html } = await site.render('lib/keyboard/controls/KeyboardControls.svelte', {
+		id: 'ref'
+	});
 	assert.equal(elements(html, 'div')[0].attributes.id, 'controls_ref');
 	assert.deepEqual(
 		elements(html, 'site-stub').map(({ attributes }) => [

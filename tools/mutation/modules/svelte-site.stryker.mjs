@@ -4,12 +4,11 @@
  * ==============================================================================
  * MODULE: Stryker Configuration of the Site
  * DESCRIPTION:
- * Measures the site's modules and components (apps/site/src/web) with the
- * tests tools/test/test-mutation-site-*, through the harness of
- * svelte-site/index.mjs.
+ * Measures the site's modules and components with the tests
+ * test-mutation-site-*, through the harness of svelte-site/index.mjs.
  *
- * USAGE, from the repository root:
- *   npx stryker run tools/mutation/modules/svelte-site.stryker.mjs
+ * USAGE, from the repository root, with this file as the configuration:
+ *   npx stryker run <path of svelte-site.stryker.mjs>
  *   …the same with --mutate "<file>,<file>" for some files only.
  *   SITE_MUTATION_TESTS="try-link control-type" limits the tests by name.
  *

@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Site Template Try-out Test
  * DESCRIPTION:
- * Behaviour of static/js/variables.js with stand-in engine files and clock.
+ * Behaviour of the page script variables.js with stand-in engine files and clock.
  * ==============================================================================
  */
 

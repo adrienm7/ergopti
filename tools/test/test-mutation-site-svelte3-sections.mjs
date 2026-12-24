@@ -12,6 +12,9 @@
 
 import assert from 'node:assert/strict';
 import { componentStub, elements, openSite, run } from '../mutation/modules/svelte-site/index.mjs';
+import siteNames from './support/site-names.cjs';
+
+const { APP_PACKAGE } = siteNames;
 
 /** A word of the fake catalogue: its key, then its values when it has some. */
 const t = (key, values) => (values === undefined ? key : `${key}${JSON.stringify(values)}`);
@@ -160,8 +163,8 @@ async function homeRows(site) {
 	]);
 }
 
-/** Linux chooser: every distribution once, and one card for each way to install. */
-async function linuxChooser(site) {
+/** One way to install for two distributions, one by command and one for the others. */
+function linuxMethods() {
 	const method = (id, more) => ({
 		id,
 		names: [],
@@ -171,26 +174,31 @@ async function linuxChooser(site) {
 		distributions: [],
 		...more
 	});
+	return [
+		method('deb', {
+			names: ['a.deb', 'b.deb'],
+			href: 'https://files.test/a.deb',
+			answers: ['debian', 'ubuntu'],
+			distributions: [
+				{ id: 'debian', name: 'Debian' },
+				{ id: 'ubuntu', name: 'Ubuntu' }
+			]
+		}),
+		method('aur', {
+			command: `yay -S ${APP_PACKAGE}`,
+			answers: ['arch'],
+			distributions: [{ id: 'arch', name: 'Arch' }]
+		}),
+		method('image', { answers: ['other', 'spare'] })
+	];
+}
+
+/** Linux chooser: every distribution once, and one card for each way to install. */
+async function linuxChooser(site) {
 	const { html, head } = await site.render('lib/components/site/LinuxChooser.svelte', {
 		style: '<style id="chosen">a{}</style>',
 		find: 'cat /etc/os-release',
-		methods: [
-			method('deb', {
-				names: ['a.deb', 'b.deb'],
-				href: 'https://files.test/a.deb',
-				answers: ['debian', 'ubuntu'],
-				distributions: [
-					{ id: 'debian', name: 'Debian' },
-					{ id: 'ubuntu', name: 'Ubuntu' }
-				]
-			}),
-			method('aur', {
-				command: 'yay -S ergoptia',
-				answers: ['arch'],
-				distributions: [{ id: 'arch', name: 'Arch' }]
-			}),
-			method('image', { answers: ['other', 'spare'] })
-		]
+		methods: linuxMethods()
 	});
 	assert.deepEqual(scripts(head), ['/asset(js/downloads.js)', '/asset(js/distribution.js)']);
 	assert.deepEqual(attributes(head, 'style', 'id'), ['chosen']);
@@ -242,7 +250,7 @@ async function linuxChooser(site) {
 	);
 	assert.deepEqual(texts(html, 'strong'), ['download.linux.question']);
 	assert.deepEqual(texts(html, 'summary'), ['download.linux.unsure']);
-	assert.deepEqual(texts(html, 'code'), ['cat /etc/os-release', 'yay -S ergoptia']);
+	assert.deepEqual(texts(html, 'code'), ['cat /etc/os-release', `yay -S ${APP_PACKAGE}`]);
 	assert.deepEqual(attributes(html, 'p', 'data-shown').filter(Boolean), [
 		'download.linux.shown{"name":"%"}'
 	]);

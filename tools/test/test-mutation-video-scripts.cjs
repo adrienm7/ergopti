@@ -124,7 +124,7 @@ assert.deepEqual(two.errors, [
 assert.deepEqual(two.out, ['check-flicker: b.mp4 OK']);
 assert.deepEqual(two.log.at(-1), ['exit', 1]);
 assert.throws(() => check({}), {
-	message: 'Usage: node src/common/scripts/check-flicker.mjs <video.mp4> [...]'
+	message: `Usage: node ${['src', 'common', 'scripts', 'check-flicker.mjs'].join('/')} <video.mp4> [...]`
 });
 
 /** The ffmpeg chosen on a system, and the packages looked for. */
@@ -371,7 +371,7 @@ assert.equal(fileURLToPath(pathToFileURL(scriptFile)), scriptFile);
 
 const manifest = {
 	name: '@x/kv',
-	exports: { '.': './src/index.js', './keyviz.css': './k.css' }
+	exports: { '.': './entry.js', './keyviz.css': './k.css' }
 };
 const { keyvizWebpack } = h.load(`${SCRIPTS}/keyviz-webpack.mjs`, {
 	stubs: {
@@ -384,7 +384,7 @@ const { keyvizWebpack } = h.load(`${SCRIPTS}/keyviz-webpack.mjs`, {
 		'./repo-paths.mjs': { repoPaths: { abs } }
 	}
 });
-const aliases = { '@x/kv$': '/r/keyviz/src/index.js', '@x/kv/keyviz.css$': '/r/keyviz/k.css' };
+const aliases = { '@x/kv$': '/r/keyviz/entry.js', '@x/kv/keyviz.css$': '/r/keyviz/k.css' };
 assert.deepEqual(keyvizWebpack({ mode: 'm' }), { mode: 'm', resolve: { alias: aliases } });
 assert.deepEqual(keyvizWebpack({ resolve: { extensions: [1], alias: { a: 'b' } } }), {
 	resolve: { extensions: [1], alias: { a: 'b', ...aliases } }

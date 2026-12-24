@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Site Starters Test
  * DESCRIPTION:
- * Behaviour of static/js/keyviz.js, playground.js and motion.js: what they
+ * Behaviour of the page scripts keyviz.js, playground.js and motion.js: what they
  * load, when, and what they animate.
  * ==============================================================================
  */

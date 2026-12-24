@@ -23,6 +23,15 @@ export const ROOT = fs.realpathSync(repoPaths.REPO_ROOT);
 export const SITE = path.join(ROOT, repoPaths.rel('site'));
 /** The folder of this harness. */
 export const HARNESS = path.dirname(fileURLToPath(import.meta.url));
+/** The name the `$app/paths` stand-in gives SvelteKit's router, which its package does not export. */
+export const KIT_ROUTING = '#kit-routing';
+/** The file that name stands for. */
+export const KIT_ROUTING_FILE = path.join(
+	path.dirname(findPackageJSON('@sveltejs/kit', import.meta.url)),
+	'src',
+	'utils',
+	'routing.js'
+);
 /** The files Vite serves by address: its own image and font types, and the site's assetsInclude. */
 export const ASSET =
 	/\.(?:png|jpe?g|gif|svg|ico|webp|avif|woff2?|ttf|otf|mp4|webm|zip|toml|keylayout|kbe|exe|ahk)$/;

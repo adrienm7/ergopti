@@ -54,4 +54,4 @@ const A = { key: 'edit_history.step.a' };
 const B = { key: 'edit_history.step.b', values: { name: 'x' } };
 const exactly = (message) => ({ message });
 
-module.exports = { A, B, H, element, exactly, plain };
+module.exports = { A, B, H, SOURCE, element, exactly, plain };

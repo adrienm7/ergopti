@@ -20,6 +20,7 @@ const host = await load('js/driverWindowHost.js');
 const PUBLIC = repoPaths.manifest.public.find((entry) => entry.path === 'src').url;
 const I18N = `${PUBLIC}/_shared/core/i18n/data/locales`;
 const MODELS = `${PUBLIC}/_shared/ai/data/models.json`;
+const UI = `/root/${PUBLIC}/_shared/ui`;
 
 let asset;
 let base = 0;
@@ -56,18 +57,12 @@ test('the windows are written in French and English', () => {
 
 test("a window's address; a dashboard names its demo data", () => {
 	const at = (file) => `/root/${file}`;
-	assert.equal(
-		host.driverWindowSrc('changelog', at),
-		`/root/${PUBLIC}/_shared/ui/changelog/index.html`
-	);
+	assert.equal(host.driverWindowSrc('changelog', at), `${UI}/changelog/index.html`);
 	assert.equal(
 		host.driverWindowSrc('metrics_apps', at),
-		`/root/${PUBLIC}/_shared/ui/metrics_apps/index.html#prefetch=/root/demo/metrics_apps_prefetch.json`
+		`${UI}/metrics_apps/index.html#prefetch=/root/demo/metrics_apps_prefetch.json`
 	);
-	assert.equal(
-		host.driverWindowSrc('x_metrics_', at),
-		`/root/${PUBLIC}/_shared/ui/x_metrics_/index.html`
-	);
+	assert.equal(host.driverWindowSrc('x_metrics_', at), `${UI}/x_metrics_/index.html`);
 });
 
 const entry = (trigger, output) => ({

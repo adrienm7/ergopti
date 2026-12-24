@@ -4,11 +4,11 @@
  * ==============================================================================
  * MODULE: Site Mutation Harness, Test Runner
  * DESCRIPTION:
- * Runs the site's mutation tests (tools/test/test-mutation-site-*), each in its
+ * Runs the site's mutation tests (test-mutation-site-*), each in its
  * own process, and fails when one fails. It is the command of
  * svelte-site.stryker.mjs, and works alone:
  *
- *   node tools/mutation/modules/svelte-site/run-tests.mjs [name part]…
+ *   node <path of run-tests.mjs> [name part]…
  *
  * FEATURES & RATIONALE:
  * 1. The run without a mutant notes which files of the site each test used. A

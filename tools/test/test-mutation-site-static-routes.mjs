@@ -2,7 +2,7 @@
 
 /**
  * ==============================================================================
- * MODULE: Ergoptia Page Actions Test
+ * MODULE: Site Page Actions Test
  * DESCRIPTION:
  * Behaviour of the page's count-up and reveal actions, tab keys and action
  * platform filter.
@@ -10,8 +10,12 @@
  */
 
 import assert from 'node:assert/strict';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+import repoPaths from '../lib/repo-paths.cjs';
+import names from './support/site-names.cjs';
 
-const ROUTES = new URL('../../apps/site/src/web/routes/ergoptia/', import.meta.url);
+const ROUTES = pathToFileURL(repoPaths.abs('site.routes', names.APP_ROUTE) + path.sep);
 let copy = 0;
 /** A module with fresh state: the shared observer lives in the module. */
 const fresh = (name) => import(new URL(`${name}?copy=${++copy}`, ROUTES).href);

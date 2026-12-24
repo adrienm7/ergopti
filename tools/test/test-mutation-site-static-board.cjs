@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Site Keyboard Layers Test
  * DESCRIPTION:
- * Behaviour of static/js/board.js on a stand-in figure.
+ * Behaviour of the page script board.js on a stand-in figure.
  * ==============================================================================
  */
 
@@ -36,8 +36,10 @@ function page() {
 	return { document, figure, list, drawings, chosen, caption };
 }
 
-check(async () => {
-	const { document, figure, list, drawings, chosen, caption } = page();
+/** board.js run on the figure, with its requests held for the test to answer. */
+function board() {
+	const parts = page();
+	const { document, list } = parts;
 	const requests = [];
 	const { window, errors } = run('board.js', {
 		document,
@@ -55,6 +57,13 @@ check(async () => {
 		list.selectedOptions = [option(value)];
 		return list.emit('change');
 	};
+
+	return { ...parts, requests, window, errors, answer, choose };
+}
+
+check(async () => {
+	const { figure, list, drawings, chosen, caption, requests, window, errors, answer, choose } =
+		board();
 
 	assert.equal(list.value, 'narrow', 'the list says what the stylesheet shows');
 	// Before any choice, a resize follows the stylesheet.

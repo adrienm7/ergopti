@@ -12,13 +12,8 @@
 
 const assert = require('node:assert/strict');
 const h = require('./video-harness.cjs');
-const { driverData, sceneStubs } = require('./video-fixtures.cjs');
 const { props, lerp, placed } = require('./video-scene-tools.cjs');
-
-const data = driverData();
-const stubs = sceneStubs(data);
-const scene = (name, extra = {}) =>
-	h.load(`scenes/${name}.tsx`, { stubs: { ...stubs, ...extra } })[name];
+const { scene } = require('./video-story-scene.cjs');
 
 const finalText = (typing) =>
 	typing.keyframes

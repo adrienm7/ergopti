@@ -13,6 +13,9 @@
 
 import assert from 'node:assert/strict';
 import { componentStub, elements, openSite, run } from '../mutation/modules/svelte-site/index.mjs';
+import siteNames from './support/site-names.cjs';
+
+const { APP_ROUTE } = siteNames;
 
 const COMPONENT = 'lib/components/LegacyShell.svelte';
 
@@ -55,7 +58,7 @@ const SECTIONS = [
 	['/ergopti', true, true],
 	['/ergopti/', true, true],
 	['/ergopti/benchmarks', true, true],
-	['/ergoptia', false, true],
+	[`/${APP_ROUTE}`, false, true],
 	['/lab', false, false],
 	['/lab/essayer', false, false],
 	['/laboratory', false, true]
@@ -68,7 +71,8 @@ const STABLE = [
 	['/x/dev/y', '/x/dev/y']
 ];
 
-await run('site legacy frame', async () => {
+/** The parts each address shows, its head and a copy under a base path. */
+async function rendersEachAddress() {
 	for (const [url, keyboard, footer] of SECTIONS) {
 		const { html } = await siteAt(url).render(COMPONENT);
 		assert.equal(html.includes('class="keyboard-reference"'), keyboard, url);
@@ -117,7 +121,10 @@ await run('site legacy frame', async () => {
 			'/copy/ergopti/informations#changelog'
 		);
 	}
+}
 
+/** The table of contents and the scroll effects. */
+async function setsUpThePage() {
 	// What the frame sets up in the page.
 	for (const reduced of [false, true]) {
 		const view = await siteAt('/ergopti').mount(
@@ -183,7 +190,10 @@ await run('site legacy frame', async () => {
 		);
 		await view.close();
 	}
+}
 
+/** The reference keyboard. */
+async function togglesTheKeyboard() {
 	// The reference keyboard opens and closes.
 	{
 		const view = await siteAt('/ergopti').mount(COMPONENT, {}, { init: globals(false) });
@@ -220,7 +230,10 @@ await run('site legacy frame', async () => {
 		assert.deepEqual(await shown(), CLOSED);
 		await view.close();
 	}
+}
 
+/** The development copy and its banner. */
+async function marksTheDevelopmentCopy() {
 	// The development copy: its banner leads to the same page of the stable site.
 	{
 		const site = siteAt('/dev/ergopti');
@@ -235,4 +248,11 @@ await run('site legacy frame', async () => {
 		}
 		await view.close();
 	}
+}
+
+await run('site legacy frame', async () => {
+	await rendersEachAddress();
+	await setsUpThePage();
+	await togglesTheKeyboard();
+	await marksTheDevelopmentCopy();
 });

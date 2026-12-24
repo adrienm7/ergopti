@@ -16,7 +16,16 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { HARNESS, ROOT, SITE, inSite, siteFile, splitQuery } from './paths.mjs';
+import {
+	HARNESS,
+	KIT_ROUTING,
+	KIT_ROUTING_FILE,
+	ROOT,
+	SITE,
+	inSite,
+	siteFile,
+	splitQuery
+} from './paths.mjs';
 import { cacheFile, compileFile, sha, writeCache } from './compile.mjs';
 import { envModule, specialFile, stubModule } from './stubs.mjs';
 
@@ -57,6 +66,7 @@ function sitePlugin({ virtual, stubs, env, globs }) {
 		async resolveId(specifier, importer, options) {
 			const [name, query] = splitQuery(specifier);
 			if (virtual.has(name)) return specifier;
+			if (specifier === KIT_ROUTING) return KIT_ROUTING_FILE;
 			const parent = importer ? splitQuery(importer)[0] : '';
 			if (!inSite(parent)) return null;
 			if (stubs.has(specifier)) return stubAddress(specifier);

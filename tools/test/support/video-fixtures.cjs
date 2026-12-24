@@ -50,18 +50,14 @@ const tooltip = () => ({
 });
 
 const shortcuts = () =>
-	[
-	'teleport_mouse',
-	'select_line',
-	'uppercase_selection',
-	'pick_color',
-	'copy_selected_path'
-].map((action, i) => ({
-	action,
-	label: `S:${action} [x]`,
-	windows: `Win + ${i}`,
-	macos: action === 'select_line' ? null : { keys: `Ctrl + ${i}`, label: `M${i}` }
-}));
+	['teleport_mouse', 'select_line', 'uppercase_selection', 'pick_color', 'copy_selected_path'].map(
+		(action, i) => ({
+			action,
+			label: `S:${action} [x]`,
+			windows: `Win + ${i}`,
+			macos: action === 'select_line' ? null : { keys: `Ctrl + ${i}`, label: `M${i}` }
+		})
+	);
 
 const hotstrings = () => ({
 	chatgpt: { output: 'ChatGPT', category: 'c', color: '#aa0000' },

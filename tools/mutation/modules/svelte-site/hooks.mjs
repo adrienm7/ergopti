@@ -15,7 +15,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { enableCompileCache, registerHooks } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { HARNESS, SITE, inSite, splitQuery } from './paths.mjs';
+import { HARNESS, KIT_ROUTING, KIT_ROUTING_FILE, SITE, inSite, splitQuery } from './paths.mjs';
 import { CACHE, compileFile } from './compile.mjs';
 import { envModule, specialFile, stubModule } from './stubs.mjs';
 
@@ -72,40 +72,54 @@ function resolveFile(specifier, context, next) {
 	}
 }
 
+/** The answer of the hook for a module it names itself. */
+const answer = (url) => ({ url, format: 'module', importAttributes: {}, shortCircuit: true });
+
+/** The stub that stands for an import a file of the site makes, if any. */
+function stubbedKey(specifier, parent, stubs) {
+	if (stubs.has(specifier)) return specifier;
+	const [name, query] = splitQuery(specifier);
+	if (!/^\.\.?\//.test(name)) return undefined;
+	// A stubbed file may be one that only a build writes, so it is looked for by its path.
+	const file = path.resolve(path.dirname(fileURLToPath(parent)), name) + query;
+	return stubs.has(file) ? file : undefined;
+}
+
+/** Where the specifier of a module of a site leads, unless it is a stand-in or a stub. */
+function resolveOnDisk(specifier, context, next, { site, id, fromSite }) {
+	const [name, query] = splitQuery(specifier);
+	const conditions = site.client ? [...context.conditions, 'browser'] : context.conditions;
+	const special = fromSite ? specialFile(name) : undefined;
+	const resolved = resolveFile(
+		special ? pathToFileURL(special).href : name,
+		{ ...context, conditions },
+		next
+	);
+	if (!resolved.url.startsWith('file:')) return resolved;
+	// The name may already carry a query when it is a whole address.
+	const [url, own] = splitQuery(resolved.url);
+	const file = fileURLToPath(url);
+	if (fromSite && site.stubs.has(file + query)) return answer(site.stubAddress(file + query));
+	return { ...resolved, url: addressOf(file, query || own, id), shortCircuit: true };
+}
+
 registerHooks({
 	resolve(specifier, context, next) {
 		const id = siteOf(context.parentURL);
 		const site = sites.get(id);
-		const [name, query] = splitQuery(specifier);
+		const [name] = splitQuery(specifier);
 		if (!site || specifier.startsWith('node:')) return next(specifier, context);
-		const answer = (url) => ({ url, format: 'module', importAttributes: {}, shortCircuit: true });
+		if (specifier === KIT_ROUTING) return next(pathToFileURL(KIT_ROUTING_FILE).href, context);
 
 		if (name.startsWith('file:') && virtual.has(fileURLToPath(name))) return answer(specifier);
 
 		const parent = context.parentURL ? splitQuery(context.parentURL)[0] : '';
 		const fromSite = parent.startsWith('file:') && inSite(fileURLToPath(parent));
-		if (fromSite && site.stubs.has(specifier)) return answer(site.stubAddress(specifier));
+		const stubbed = fromSite ? stubbedKey(specifier, parent, site.stubs) : undefined;
+		if (stubbed !== undefined) return answer(site.stubAddress(stubbed));
 		const env = envModule(name, site.host.env);
 		if (env !== undefined) return answer(addVirtual(`${name.replaceAll('/', '_')}.js`, env, id));
-
-		const conditions = site.client ? [...context.conditions, 'browser'] : context.conditions;
-		// A stubbed file may be one that only a build writes, so it is looked for by its path.
-		if (fromSite && /^\.\.?\//.test(name)) {
-			const file = path.resolve(path.dirname(fileURLToPath(parent)), name) + query;
-			if (site.stubs.has(file)) return answer(site.stubAddress(file));
-		}
-		const special = fromSite ? specialFile(name) : undefined;
-		const resolved = resolveFile(
-			special ? pathToFileURL(special).href : name,
-			{ ...context, conditions },
-			next
-		);
-		if (!resolved.url.startsWith('file:')) return resolved;
-		// The name may already carry a query when it is a whole address.
-		const [url, own] = splitQuery(resolved.url);
-		const file = fileURLToPath(url);
-		if (fromSite && site.stubs.has(file + query)) return answer(site.stubAddress(file + query));
-		return { ...resolved, url: addressOf(file, query || own, id), shortCircuit: true };
+		return resolveOnDisk(specifier, context, next, { site, id, fromSite });
 	},
 	load(url, context, next) {
 		if (!url.startsWith('file:')) return next(url, context);
