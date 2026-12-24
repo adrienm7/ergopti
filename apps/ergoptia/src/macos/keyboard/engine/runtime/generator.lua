@@ -53,6 +53,7 @@ local LoneTap = require("tap_hold.engine.lone_tap")
 local NavLayer = require("keyboard.engine.layers.nav_layer")
 local ScriptChordRules = require("keyboard.engine.layers.script_chord_rules")
 local Defaults = require("keyboard.engine.runtime.defaults")
+local KeyboardRules = require("keyboard.engine.runtime.keyboard_rules")
 local TapDanceBuilder = require("keyboard.engine.runtime.tap_dance_builder")
 local ReleasePartner = require("keyboard.engine.runtime.release_partner")
 local RuntimeVariables = require("keyboard.engine.runtime.runtime_variables")
@@ -104,6 +105,7 @@ M.REQUIREMENT_STATE_FEATURES = {
 	-- they live in tap_hold.toml and have no manifest row of their own.
 	-- A tap's command is led by the word-reset marker (tap_hold_marker).
 	tap_hold_config           = { "tap_holds.enabled", "hotstrings.tap_hold_resets_word" }, -- config-key-literal-ok: a manifest feature selector
+	keyboards_apart           = { "tap_holds.enabled" }, -- config-key-literal-ok: a manifest feature selector
 	tap_hold_timeout_ms       = { "tap_holds.enabled" }, -- config-key-literal-ok: a manifest feature selector
 	lone_modifier_tap_max_ms  = { "tap_holds.lone_modifier_tap_max_ms" }, -- config-key-literal-ok: a manifest feature selector
 	key_combinations_enabled  = { "category_enabled.key_combinations" }, -- config-key-literal-ok: a manifest feature selector
@@ -963,6 +965,15 @@ local _last_tap_waits = {}
 -- press would shift the next letter of a Shift held and let go unused.
 local LONE_TAP_EXCLUDED_TAPS = { none = true, sticky_shift = true }
 
+--- Whether a key is struck in the flow of text: a rollover key of the catalogue,
+--- or any key outside it that a keyboard sets apart.
+local function is_rollover(key_def) return key_def.typing or Defaults.rollover_keys[key_def.id] end
+
+--- The event a key sends by itself.
+--- @param from table Its definition's `from`.
+--- @return table event Fresh Karabiner event.
+local function native_event(from) return { key_code = from.key_code, consumer_key_code = from.consumer_key_code } end
+
 --- Whether a key's tap may take the lone modifier tap window: its hold is only
 --- modifier keys, taken at key-down, and it is no typing key (whose hold waits
 --- for its threshold, Defaults.rollover_keys).
@@ -971,7 +982,7 @@ local LONE_TAP_EXCLUDED_TAPS = { none = true, sticky_shift = true }
 --- @param hold_action table Resolved hold action.
 --- @return boolean
 local function is_lone_modifier_key(key_def, tap_action, hold_action)
-	if Defaults.rollover_keys[key_def.id] or LONE_TAP_EXCLUDED_TAPS[tap_action.id] then return false end
+	if is_rollover(key_def) or LONE_TAP_EXCLUDED_TAPS[tap_action.id] then return false end
 	if #(tap_action.karabiner_to or {}) == 0 then return false end
 	local hold_to = native_tap_only_hold(key_def.from.key_code, tap_action, hold_action).karabiner_to or {}
 	if #hold_to == 0 then return false end
@@ -1290,7 +1301,7 @@ local function build_tap_hold_rule(key_def, tap_action, hold_action, tap_timeout
 	hold_action = native_tap_only_hold(key_def.from.key_code, tap_action, hold_action)
 	local tap_to   = tap_action.karabiner_to  or {}
 	local hold_to  = hold_action.karabiner_to or {}
-	local key_code = key_def.from.key_code
+	local key_code = key_def.from.key_code or key_def.from.consumer_key_code
 	local var_name = held_var_name(key_code)
 
 	local manipulator = { type = "basic", from = key_def.from }
@@ -1303,7 +1314,7 @@ local function build_tap_hold_rule(key_def, tap_action, hold_action, tap_timeout
 		-- Both slots "none" — still track the variable, re-emit the original key
 		-- so the physical press is not consumed. No shell_command needed: HS will
 		-- see the original keycode directly and log it through the normal path.
-		to_events[#to_events + 1] = { key_code = key_code }
+		to_events[#to_events + 1] = native_event(key_def.from)
 		manipulator.to              = to_events
 		manipulator.to_after_key_up = after_key_up_tail
 
@@ -1342,7 +1353,7 @@ local function build_tap_hold_rule(key_def, tap_action, hold_action, tap_timeout
 	-- Where a tap typed at key_down sits in `to`, for the thumb Backspace variants.
 	local tap_in_to_from, tap_in_to_until
 	if dance_press and #hold_to == 0 then
-		local tap = (#tap_to > 0) and tap_to or { { key_code = key_code } }
+		local tap = (#tap_to > 0) and tap_to or { native_event(key_def.from) }
 		if dance_press.waits then
 			manipulator.to_if_alone = marked_tap(tap, marked)
 		else
@@ -1367,14 +1378,14 @@ local function build_tap_hold_rule(key_def, tap_action, hold_action, tap_timeout
 			to_events[#to_events + 1] = { key_code = "left_shift" }
 			held_shift_one_shot = true
 		end
-	elseif typing_priority ~= false and Defaults.rollover_keys[key_def.id] and
-		(dance_press or (same_output((#tap_to > 0) and tap_to or { { key_code = key_code } }, { { key_code = key_code } })
+	elseif typing_priority ~= false and is_rollover(key_def) and
+		(dance_press or (same_output((#tap_to > 0) and tap_to or { native_event(key_def.from) }, { native_event(key_def.from) })
 		and not same_output(tap_to, hold_to))) then
 		-- Karabiner cancels both timers at the next key-down. The canceled
 		-- branch emits the native tap first; a slow isolated hold still works.
 		rollover_hold_var = var_name .. "_rollover_hold"
 		to_events[#to_events + 1] = set_var_event(rollover_hold_var, 0)
-		local native_tap = dance_press and #tap_to > 0 and marked_tap(tap_to, marked) or { { key_code = key_code } }
+		local native_tap = dance_press and #tap_to > 0 and marked_tap(tap_to, marked) or { native_event(key_def.from) }
 		manipulator.to_if_alone = native_tap
 		-- The cancel outlives the key's own release (to_delayed_action.hpp), and
 		-- the release already typed the tap: only a key still down types here.
@@ -1389,7 +1400,7 @@ local function build_tap_hold_rule(key_def, tap_action, hold_action, tap_timeout
 		end
 	else
 		for _, ev in ipairs(marked_hold(key_code, hold_to, marked)) do to_events[#to_events + 1] = ev end
-		local effective_tap_to = (#tap_to > 0) and tap_to or { { key_code = key_code } }
+		local effective_tap_to = (#tap_to > 0) and tap_to or { native_event(key_def.from) }
 		-- to_if_alone only when tap output differs from hold output
 		if not same_output(effective_tap_to, hold_to) then
 			manipulator.to_if_alone = marked_tap(effective_tap_to, marked)
@@ -1536,6 +1547,7 @@ end
 local TAP_HOLD_PORTS = {
 	build_rule = build_tap_hold_rule, same_output = same_output, marked_tap = marked_tap,
 	held_var_name = held_var_name, flag_keys = FLAG_KEY_CODES,
+	native_event = native_event,
 	stands_down = function(manipulator) return STANDS_DOWN[manipulator] == true end,
 }
 
@@ -2302,6 +2314,72 @@ function M.game_bundle_patterns(apps)
 	return patterns
 end
 
+--- A key's own tap/hold threshold in whole milliseconds, nil to inherit the
+--- global one. A delay outside 0 < ms <= the bound was named when the file was
+--- read (config.lua) and inherits; one between whole milliseconds, which a delay
+--- in seconds can be, deploys to the nearest one Karabiner takes.
+--- @param cfg table The key's binding.
+--- @return number|nil ms
+local function own_delay_ms(cfg)
+	local ms = cfg.timeout_ms
+	if type(ms) ~= "number" or ms ~= ms or ms <= 0 or ms > Defaults.tap_hold_max_timeout_ms then return nil end
+	return is_integer(ms) and ms or math.max(1, math.floor(ms + 0.5))
+end
+
+--- An action of a key's binding, none when the catalogue has no such id.
+local function action_of(ctx, id, role, key_id)
+	local action = ctx.action_index[id]
+	if not action then Logger.warn(LOG, "Unknown %s action '%s' for key '%s' — falling back to none.", role, id, key_id) end
+	return action or ctx.none_action
+end
+
+--- Builds the rule of one tap-hold key as it is deployed.
+--- @param ctx table { state, action_index, none_action, lone_window_ms, release_partners }.
+--- @param key_def table Entry from TAP_HOLD_KEYS.
+--- @param cfg table Its binding.
+--- @param own_count string|nil Suffix of its tap-dance variables (tap_dance_builder.lua).
+--- @return table built { rule, dance = boolean, timeout_ms, wait_ms, held = its held_key_state,
+---   historical = the rule an older release deployed }
+local function build_key_rule(ctx, key_def, cfg, own_count)
+	local tap_action = action_of(ctx, cfg.tap or "none", "tap", key_def.id)
+	local hold_action = action_of(ctx, cfg.hold or "none", "hold", key_def.id)
+	-- A key outside the catalogue is a shortcut key: its action runs once a press.
+	if key_def.typing then tap_action = KeyboardRules.once(tap_action) end
+	local per_key_ms = own_delay_ms(cfg)
+	-- No key ships a delay: one without an override of its own carries no
+	-- per-manipulator threshold and follows the global parameter, so a change
+	-- of the global moves it and never moves a key that has its own.
+	-- A modifier key pressed alone still taps up to the lone tap window
+	-- (tap_holds.lone_modifier_tap_max_ms): Karabiner's to_if_alone already
+	-- needs the key alone, and its hold is taken at key-down, so only the tap
+	-- timeout of that manipulator grows. The historical graph keeps the key's
+	-- own delay, which is what older releases deployed.
+	local deployed_ms = per_key_ms
+	if ctx.lone_window_ms > 0 and is_lone_modifier_key(key_def, tap_action, hold_action) then
+		deployed_ms = LoneTap.tap_max_ms(per_key_ms or ctx.state.tap_hold_timeout_ms, true, ctx.lone_window_ms)
+		if deployed_ms == (per_key_ms or ctx.state.tap_hold_timeout_ms) then deployed_ms = per_key_ms end
+	end
+	local timeout_ms = deployed_ms or ctx.state.tap_hold_timeout_ms
+	local one_shot_cfg = ctx.state.tap_hold_config[THUMB_BACKSPACE_ONE_SHOT_KEY.key_code]
+	local rule = build_tap_hold_rule(key_def, tap_action, hold_action, deployed_ms, nil,
+		type(one_shot_cfg) == "table" and one_shot_cfg.tap == THUMB_BACKSPACE_ONE_SHOT_KEY.tap)
+	local wait_ms = nil
+	local dance = TapDanceBuilder.of(key_def, cfg, ctx.action_index)
+	if dance then
+		local term_ms = per_key_ms or ctx.state.tap_hold_timeout_ms
+		rule = TapDanceBuilder.build(TAP_HOLD_PORTS, key_def, dance, { tap = tap_action, hold = hold_action,
+			term_ms = term_ms, first_tap_max_ms = timeout_ms, own_count = own_count,
+			one_shot_key_taps_shift = type(one_shot_cfg) == "table" and one_shot_cfg.tap == THUMB_BACKSPACE_ONE_SHOT_KEY.tap })
+		wait_ms = TapDanceBuilder.wait_ms(term_ms)
+	end
+	if not dance then apply_tap_minimum(rule, Defaults.tap_min_duration_ms) end
+	ReleasePartner.apply(rule, key_def, ctx.release_partners, held_var_name)
+	return { rule = rule, dance = dance ~= nil, timeout_ms = timeout_ms, wait_ms = wait_ms,
+		held = held_key_state(key_def.from.key_code, tap_action, hold_action),
+		-- Historical ownership evidence must retain the pre-timer graph.
+		historical = build_tap_hold_rule(key_def, tap_action, hold_action, per_key_ms, false) }
+end
+
 ---
 --- @param state table Current module state (_state from ../init.lua); state.nav_layer
 ---   is { bindings, registry } from keyboard/engine/layers/nav_layer.lua, nil for none.
@@ -2551,69 +2629,20 @@ function M.build_karabiner_json(
 	end
 	local deployed_tap_timeouts = {}
 	local tap_dance_rules, deployed_tap_waits = {}, {}
-	local release_partners = ReleasePartner.partners(state.release_pairs)
+	local key_rule_of, tap_hold_rules = {}, {}
+	local key_ctx = { state = state, action_index = action_index, none_action = none_action,
+		lone_window_ms = lone_window_ms, release_partners = ReleasePartner.partners(state.release_pairs) }
 	for _, key_def in ipairs(tap_hold_keys) do
-		local cfg         = state.tap_hold_config[key_def.id] or {}
-		local tap_id      = cfg.tap  or "none"
-		local hold_id     = cfg.hold or "none"
-		local tap_action  = action_index[tap_id]
-		local hold_action = action_index[hold_id]
-
-		if not tap_action then
-			Logger.warn(LOG, "Unknown tap action '%s' for key '%s' — falling back to none.", tap_id, key_def.id)
-			tap_action = none_action
-		end
-		if not hold_action then
-			Logger.warn(LOG, "Unknown hold action '%s' for key '%s' — falling back to none.", hold_id, key_def.id)
-			hold_action = none_action
-		end
-
-		-- Per-key tap/hold threshold override (nil = inherit the global parameter).
-		-- A delay outside 0 < ms <= the bound was named when the file was read
-		-- (config.lua) and inherits; one between whole milliseconds, which a
-		-- delay in seconds can be, deploys to the nearest one Karabiner takes.
-		local per_key_ms = type(cfg.timeout_ms) == "number" and cfg.timeout_ms or nil
-		if per_key_ms and (per_key_ms ~= per_key_ms or per_key_ms <= 0 or per_key_ms > Defaults.tap_hold_max_timeout_ms) then
-			per_key_ms = nil
-		elseif per_key_ms and not is_integer(per_key_ms) then
-			per_key_ms = math.max(1, math.floor(per_key_ms + 0.5))
-		end
-		-- No key ships a delay: one without an override of its own carries no
-		-- per-manipulator threshold and follows the global parameter, so a change
-		-- of the global moves it and never moves a key that has its own.
-		-- A modifier key pressed alone still taps up to the lone tap window
-		-- (tap_holds.lone_modifier_tap_max_ms): Karabiner's to_if_alone already
-		-- needs the key alone, and its hold is taken at key-down, so only the tap
-		-- timeout of that manipulator grows. The historical graph keeps the key's
-		-- own delay, which is what older releases deployed.
-		local deployed_ms = per_key_ms
-		if lone_window_ms > 0 and is_lone_modifier_key(key_def, tap_action, hold_action) then
-			deployed_ms = LoneTap.tap_max_ms(per_key_ms or state.tap_hold_timeout_ms, true, lone_window_ms)
-			if deployed_ms == (per_key_ms or state.tap_hold_timeout_ms) then deployed_ms = per_key_ms end
-		end
-		deployed_tap_timeouts[key_def.id] = deployed_ms or state.tap_hold_timeout_ms
-		local one_shot_cfg = state.tap_hold_config[THUMB_BACKSPACE_ONE_SHOT_KEY.key_code]
-		local rule = build_tap_hold_rule(key_def, tap_action, hold_action, deployed_ms, nil,
-			type(one_shot_cfg) == "table" and one_shot_cfg.tap == THUMB_BACKSPACE_ONE_SHOT_KEY.tap)
-		local dance = TapDanceBuilder.of(key_def, cfg, action_index)
-		if dance then
-			local term_ms = per_key_ms or state.tap_hold_timeout_ms
-			rule = TapDanceBuilder.build(TAP_HOLD_PORTS, key_def, dance, { tap = tap_action, hold = hold_action,
-				term_ms = term_ms, first_tap_max_ms = deployed_tap_timeouts[key_def.id],
-				one_shot_key_taps_shift = type(one_shot_cfg) == "table" and one_shot_cfg.tap == THUMB_BACKSPACE_ONE_SHOT_KEY.tap })
-			tap_dance_rules[rule] = true
-			deployed_tap_waits[key_def.id] = TapDanceBuilder.wait_ms(term_ms)
-		end
-		if rule then
-			if not dance then apply_tap_minimum(rule, Defaults.tap_min_duration_ms) end
-			ReleasePartner.apply(rule, key_def, release_partners, held_var_name)
-			all_rules[#all_rules + 1] = rule
-			-- Historical ownership evidence must retain the pre-timer graph.
-			legacy_tap_hold_rules[rule] = build_tap_hold_rule(key_def, tap_action, hold_action, per_key_ms, false)
-			if key_def.from.key_code ~= SCRIPT_CONTROL_HOLDER_KEY then
-				tap_hold_feature_rules[rule] = true
-				tap_hold_rule_of[key_def.from.key_code] = { rule = rule, key_def = key_def }
-			end
+		local built = build_key_rule(key_ctx, key_def, state.tap_hold_config[key_def.id] or {})
+		local rule = built.rule
+		deployed_tap_timeouts[key_def.id], deployed_tap_waits[key_def.id] = built.timeout_ms, built.wait_ms
+		if built.dance then tap_dance_rules[rule] = true end
+		all_rules[#all_rules + 1] = rule
+		key_rule_of[key_def.id], tap_hold_rules[rule] = rule, true
+		legacy_tap_hold_rules[rule] = built.historical
+		if key_def.from.key_code ~= SCRIPT_CONTROL_HOLDER_KEY then
+			tap_hold_feature_rules[rule] = true
+			tap_hold_rule_of[key_def.from.key_code] = { rule = rule, key_def = key_def }
 		end
 	end
 
@@ -2641,13 +2670,41 @@ function M.build_karabiner_json(
 	for _, paused_rule in ipairs(build_raw_paused_script_control_rules()) do
 		legacy_rules[#legacy_rules + 1] = deep_copy(paused_rule)
 	end
+	-- The keys some keyboards set apart come after the capture too: no older
+	-- release had them. They follow the Tap-Holds switch.
+	local keyboards_apart = state.tap_holds_enabled ~= false and state.keyboards_apart or nil
+	local apart_ctx = keyboards_apart and KeyboardRules.context(key_ctx) or nil
+	local apart_keys, apart_combinations = KeyboardRules.build(keyboards_apart,
+		tap_hold_keys, { rules = key_rule_of, held = key_held_state, combinations = combo_builds }, {
+			build_key = function(key_def, binding, rank) return build_key_rule(apart_ctx, key_def, binding, "_k" .. rank) end,
+			build_combination = function(build, first_held, held)
+				return build_combo_rules(build.combo_def, build.tap_action, build.hold_action, build.combo_action,
+					first_held and held_flag_keys(first_held), state.combo_symmetric, held)
+			end,
+			action = function(id, name) return action_of(apart_ctx, id, "chord", name) end,
+			marked_tap = marked_tap, ledger = physical_kc_ledger_event })
+	for _, entry in ipairs(apart_combinations) do key_combination_rules[entry.rule] = true end
+	all_rules = KeyboardRules.place_combinations(all_rules, apart_combinations)
+	for _, key in ipairs(apart_keys) do
+		tap_hold_feature_rules[key.rule] = true
+		-- The copy watch knows a tap-hold key, not its keyboard: it waits for the longest.
+		if deployed_tap_timeouts[key.key_id or ""] then
+			deployed_tap_timeouts[key.key_id] = math.max(deployed_tap_timeouts[key.key_id], key.timeout_ms)
+			deployed_tap_waits[key.key_id] = key.wait_ms and math.max(deployed_tap_waits[key.key_id] or 0, key.wait_ms)
+				or deployed_tap_waits[key.key_id]
+		end
+	end
 	-- The combinations' tap minimum comes after the capture: older releases
 	-- deployed these rules without it (the tap-hold rules' historical graph is
 	-- built apart, by build_tap_hold_rule's historical reconstruction).
 	for rule in pairs(key_combination_rules) do apply_tap_minimum(rule, Defaults.tap_min_duration_ms) end
 	CapsWordRule.place_behind_pairs(all_rules, deployed_capsword, key_combination_rules)
 	apply_pair_press_order(all_rules, key_combination_rules)
-	all_rules = TapDanceBuilder.first(all_rules, tap_dance_rules, legacy_tap_hold_rules)
+	all_rules = KeyboardRules.place_keys(all_rules, apart_keys, tap_hold_rules)
+	for _, key in ipairs(apart_keys) do
+		tap_hold_rules[key.rule], tap_dance_rules[key.rule] = true, key.dance or nil
+	end
+	all_rules = KeyboardRules.chords_first(TapDanceBuilder.first(all_rules, tap_dance_rules, tap_hold_rules), apart_keys)
 
 	-- Only a script chord that runs an action keeps its sentinel rule: an
 	-- unassigned slot, or every slot while the chords' switch is off, leaves

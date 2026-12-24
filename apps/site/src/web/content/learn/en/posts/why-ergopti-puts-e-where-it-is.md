@@ -16,11 +16,10 @@ related:
   - post:how-we-measure-sfb
   - post:how-ergopti-scores-a-layout
   - article:how-to-choose-a-keyboard-layout
-  - article:what-is-keyboard-layout-optimisation
+  - article:what-is-keyboard-layout-optimization
   - post:how-the-ergopti-layout-was-built
   - post:ergopti-known-compromises-in-key-placement
   - post:how-ergopti-began
-  - post:ergopti-remaining-same-finger-bigrams
 keywords:
   - ergopti layout design
   - where to put e on a keyboard layout
@@ -34,15 +33,16 @@ pages:
 history:
   - path: apps/site/src/web/routes/ergopti/informations/autocritiques.svelte
     text: 'la mettre ailleurs permet'
+    removed: true
   - path: packages/layout/layouts/docs/research/blog-ideas.md
     text: 'Why Ergopti puts E where it is'
 sources:
   - title: Autocritiques (Ergopti information page source)
-    url: https://github.com/adrienm7/ergopti/blob/dev/apps/site/src/web/routes/ergopti/informations/autocritiques.svelte
+    url: https://github.com/adrienm7/ergopti/blob/e258df37b171ae289a60f52f60546f036ebba7be/apps/site/src/web/routes/ergopti/informations/autocritiques.svelte
     publisher: Ergopti repository
     accessed: 2026-12-21
   - title: Genèse et inspirations (Ergopti information page source)
-    url: https://github.com/adrienm7/ergopti/blob/dev/apps/site/src/web/routes/ergopti/informations/genese_sources.svelte
+    url: https://github.com/adrienm7/ergopti/blob/e258df37b171ae289a60f52f60546f036ebba7be/apps/site/src/web/routes/ergopti/informations/genese_sources.svelte
     publisher: Ergopti repository
     accessed: 2026-12-21
   - title: Distance des doigts aux touches (Ergopti presentation page source)
@@ -86,7 +86,7 @@ sources:
     publisher: Ergopti repository
     accessed: 2026-12-21
   - title: Changelog (Ergopti information page source)
-    url: https://github.com/adrienm7/ergopti/blob/dev/apps/site/src/web/routes/ergopti/informations/changelog.svelte
+    url: https://github.com/adrienm7/ergopti/blob/e258df37b171ae289a60f52f60546f036ebba7be/apps/site/src/web/routes/ergopti/informations/changelog.svelte
     publisher: Ergopti repository
     accessed: 2026-12-21
   - title: xkeyboard-config symbols/fr (variants bepo and bepo_afnor)
@@ -148,7 +148,7 @@ The fullest explanation is on the Ergopti site's "Autocritiques"
 E shows up in almost every text (except in the novel _La Disparition_, which
 manages never to use it). E is so frequent that the site's letter-frequency
 keyboard had to use a logarithmic scale, or E would have drowned out every
-other key and no colour scale could compare them. Then the page gives three
+other key and no color scale could compare them. Then the page gives three
 reasons.
 
 ### 1. Fewer same-finger bigrams
@@ -199,7 +199,7 @@ author judges that E on the middle finger is "not so bad in practice". The
 other placements the page lists as compromises are gathered in
 [Ergopti's known compromises in key placement](post:ergopti-known-compromises-in-key-placement).
 
-To see the load on each finger, the analyser reports the left index's share of
+To see the load on each finger, the analyzer reports the left index's share of
 the non-thumb presses as {{data:analysis.ergopti.finger_load_li.fr_wikipedia_1m}} and the
 left middle finger's as {{data:analysis.ergopti.finger_load_lm.fr_wikipedia_1m}}
 on the French sample. See [finger load](term:finger-load) for what these
@@ -240,10 +240,10 @@ special ★ key, and É moved to the left ring finger.
 
 ## What each step costs, measured
 
-The author's notes give reasons, not numbers. Our analyser can add numbers
+The author's notes give reasons, not numbers. Our analyzer can add numbers
 today. The table below measures each layout file on the same French and
 English Wikipedia samples. The archived Optim7 snapshots are not in the
-analyser's library, so they have no figures here. The load column is the left
+analyzer's library, so they have no figures here. The load column is the left
 index's share of the non-thumb presses.
 
 | Layout  | SFB, French                                   | SFB, English                                  | Inward rolls, French                              | Left index load, French                                  |
@@ -252,19 +252,19 @@ index's share of the non-thumb presses.
 | Optimot | {{data:analysis.optimot.sfb.fr_wikipedia_1m}} | {{data:analysis.optimot.sfb.en_wikipedia_1m}} | {{data:analysis.optimot.roll_in.fr_wikipedia_1m}} | {{data:analysis.optimot.finger_load_li.fr_wikipedia_1m}} |
 | Ergopti | {{data:analysis.ergopti.sfb.fr_wikipedia_1m}} | {{data:analysis.ergopti.sfb.en_wikipedia_1m}} | {{data:analysis.ergopti.roll_in.fr_wikipedia_1m}} | {{data:analysis.ergopti.finger_load_li.fr_wikipedia_1m}} |
 
-Read it with care. These are our analyser's numbers on our samples; another
+Read it with care. These are our analyzer's numbers on our samples; another
 tool, or another text, gives other values.
 
-## What the analysers miss
+## What the analyzers miss
 
 Numbers do not settle everything, and the changelog says so openly. Version
-2.1 swapped C and G. Every analyser scored it slightly worse: the
+2.1 swapped C and G. Every analyzer scored it slightly worse: the
 [SFB](term:same-finger-bigram) CT, on the ring finger, is more frequent than
 the old SC on the index. The author kept the swap anyway. C became easier to
 reach, CH became an inward roll, and `cd` lost its SFB. In daily use, the
 changelog says, CT turned out less annoying than SC. The other pairs Ergopti
 still has are listed in
-[Ergopti's remaining same-finger bigrams](post:ergopti-remaining-same-finger-bigrams).
+[Ergopti's known compromises](post:ergopti-known-compromises-in-key-placement).
 
 ## What the record does not say
 
@@ -279,10 +279,10 @@ Be clear about the limits of the record:
   author's reasoning. The table above is measured today, not the data the
   author used.
 - **No design document or decision record** in `docs/` covers the letter
-  layout itself. The engineering notes cover the analyser, the drivers and
+  layout itself. The engineering notes cover the analyzer, the drivers and
   the app.
 - **No typing study** shows that E on the middle finger is faster or more
-  comfortable for people. As with most layout design, the evidence is analyser
+  comfortable for people. As with most layout design, the evidence is analyzer
   numbers and the author's own experience.
 
 ## How to judge it yourself
@@ -314,5 +314,5 @@ documents their layout. Every layout trades one thing for another.
 - Archived files show E on the index was tried in Optim7 versions 27 to 29,
   then dropped; why exactly is not recorded.
 - The A I E U order itself came from Optimot; BÉPO has E on the index.
-- Analysers do not see everything: v2.1 accepted a slightly worse SFB score
+- Analyzers do not see everything: v2.1 accepted a slightly worse SFB score
   for a more comfortable C.

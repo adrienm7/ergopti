@@ -7,7 +7,7 @@
 
 	import { loadLayoutModels, setLayoutModels } from '#lib/keyboard/siteKeyboard.js';
 	import { version, layout, versionsList, layoutsList, discordLink } from '#lib/stores_infos.js';
-	import { PRODUCTS, isInSection } from '#lib/js/siteNavigation.js';
+	import { LAYOUT_VERSIONS, PRODUCTS, isInSection } from '#lib/js/siteNavigation.js';
 
 	// Whether the narrow-screen menu is open; the menu button's aria-expanded
 	// and the CSS that unfolds #menu both read it.
@@ -179,7 +179,7 @@
 							{/each}
 						</select>
 						<a
-							href={resolve('/ergopti/informations') + '#changelog'}
+							href={resolve(LAYOUT_VERSIONS)}
 							aria-label="Voir l’historique des versions de la Disposition Ergopti"
 							style="position:relative; left:-0.1em; top:-0.65em; font-size:0.8em"
 						>

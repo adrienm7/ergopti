@@ -469,7 +469,7 @@ function renderSessionBoxplots(aggData) {
 		.join('');
 	const values = window.ErgoptiChartValues.markup('session_boxplot_values', tips);
 	container.innerHTML =
-		`<svg class="box-plot" role="img" aria-label="${escapeHtml(_t('ui_apps.chart_session_durations'))}"${values.attribute} viewBox="0 0 ${WIDTH} ${rows.length * ROW}" xmlns="http://www.w3.org/2000/svg">${marks}</svg>${values.html}` +
+		`<svg class="box-plot" role="img" aria-label="${escapeHtml(_t('ui_apps.chart_session_durations'))}"${values.attribute} viewBox="0 0 ${WIDTH} ${rows.length * ROW}">${marks}</svg>${values.html}` +
 		`<p class="chart-caption">${escapeHtml(_t('ui_apps.boxplot_scale').replace('{max}', formatDuration(longest)))}</p>`;
 }
 
@@ -752,7 +752,7 @@ function renderSankey(aggData) {
 			.join('');
 	const values = window.ErgoptiChartValues.markup('sankey_values', pairs.map(words));
 	container.innerHTML =
-		`<svg class="flows" role="img" aria-label="${escapeHtml(_t('ui_apps.chart_app_switches'))}"${values.attribute} viewBox="0 0 ${WIDTH} ${Math.max(from.size, to.size) * ROW}" xmlns="http://www.w3.org/2000/svg">` +
+		`<svg class="flows" role="img" aria-label="${escapeHtml(_t('ui_apps.chart_app_switches'))}"${values.attribute} viewBox="0 0 ${WIDTH} ${Math.max(from.size, to.size) * ROW}">` +
 		bands +
 		nodes(from, LEFT, LEFT - 6, 'end') +
 		nodes(to, RIGHT - NODE, RIGHT + 6, 'start') +

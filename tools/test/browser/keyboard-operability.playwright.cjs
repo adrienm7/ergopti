@@ -33,19 +33,17 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const http = require('node:http');
 const path = require('node:path');
 const smoke = require('./site-artifact-smoke.playwright.cjs');
 const { TRAINER_ROUTE, focusProblems, visitorKeepsFocus } = require('./focus-on-open.cjs');
 const { SITE_ROUTES } = require('../../ci/site-artifact.cjs');
 const { walkProblems } = require('../lib/keyboard-walk.cjs');
 const operability = require('../lib/keyboard-operability.cjs');
+const { openSitePage, withSite, withSiteContext } = require('../lib/site-visit.cjs');
 
 const ROUTES = Object.freeze([...SITE_ROUTES, '/lab/optimiser', '/accessibilite']);
 const VIEWPORT = Object.freeze({ width: 1440, height: 900 });
 const PHONE_VIEWPORT = Object.freeze({ width: 390, height: 844 });
-// A frame that settles its scripts after load needs a quiet period.
-const FRAME_QUIET_MS = 500;
 
 /**
  * Page function: the focused element of the page's own document, with what
@@ -433,60 +431,20 @@ async function exerciseWidgets(frame, page) {
 	return operability.widgetProblems(results);
 }
 
-/** Opens one route and waits until its frames and requests settle. */
-async function openRoute(context, inflight, origin, basePath, route) {
-	const page = await context.newPage();
-	const errors = [];
-	page.on('pageerror', (error) => errors.push(error.message));
-	await page.emulateMedia({ reducedMotion: 'reduce' });
-	const response = await page.goto(origin + basePath + route, { waitUntil: 'networkidle' });
-	assert.ok(response?.ok(), 'Route refused: ' + route);
-	await page.locator('main').first().waitFor({ state: 'visible' });
-	await smoke.settleFrames(page);
-	// settleNetwork drops the requests of the previous, closed page: the frames
-	// the walk scrolled into view there never finish.
-	await smoke.settleNetwork(inflight, { quietMs: FRAME_QUIET_MS });
-	// Lazy frames load when scrolled to: loaded during the walk, they grew the
-	// page under a focused element and moved it out of the window. They are
-	// all loaded first, from the bottom of the page.
-	await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-	await smoke.settleFrames(page);
-	await smoke.settleNetwork(inflight, { quietMs: FRAME_QUIET_MS });
-	await page.evaluate(() => window.scrollTo(0, 0));
-	return { page, errors };
-}
-
-async function withContext(browser, origin, viewport, visit) {
-	const context = await browser.newContext({ serviceWorkers: 'block', viewport: { ...viewport } });
-	try {
-		context.setDefaultTimeout(30000);
-		await context.addInitScript(operability.instrumentListeners, {
-			pointer: operability.POINTER_EVENTS,
-			keys: operability.KEY_EVENTS
-		});
-		const inflight = new Set();
-		context.on('request', (request) => {
-			if (new URL(request.url()).origin === origin) inflight.add(request);
-		});
-		for (const settled of ['requestfinished', 'requestfailed'])
-			context.on(settled, (request) => inflight.delete(request));
-		await context.route('**/*', async (route) => {
-			const url = route.request().url();
-			if (new URL(url).origin === origin) return route.continue();
-			const fixture = smoke.githubFixture(url);
-			if (fixture !== null)
-				return route.fulfill({
-					status: 200,
-					contentType: 'application/json',
-					headers: { 'Access-Control-Allow-Origin': '*' },
-					body: JSON.stringify(fixture)
-				});
-			return route.abort();
-		});
-		await visit(context, inflight);
-	} finally {
-		await context.close();
-	}
+/** Opens a context whose pages record their event listeners (keyboard-operability.cjs). */
+function withContext(browser, origin, viewport, visit) {
+	return withSiteContext(
+		browser,
+		origin,
+		{ viewport: { ...viewport } },
+		async (context, inflight) => {
+			await context.addInitScript(operability.instrumentListeners, {
+				pointer: operability.POINTER_EVENTS,
+				keys: operability.KEY_EVENTS
+			});
+			await visit(context, inflight);
+		}
+	);
 }
 
 /**
@@ -494,20 +452,12 @@ async function withContext(browser, origin, viewport, visit) {
  * @returns {Promise<Map<string, string[]>>}
  */
 async function checkSite(site, basePath, chromium, routes = ROUTES) {
-	const server = http.createServer((request, response) =>
-		smoke.serveRequest(site, basePath, request, response, [])
-	);
-	await new Promise((resolve, reject) => {
-		server.once('error', reject);
-		server.listen(0, '127.0.0.1', resolve);
-	});
 	const results = new Map();
-	try {
-		const origin = 'http://127.0.0.1:' + server.address().port;
+	await withSite(site, basePath, async (origin) => {
 		await smoke.withBrowser(chromium, async (browser) => {
 			await withContext(browser, origin, VIEWPORT, async (context, inflight) => {
 				for (const route of routes) {
-					const { page, errors } = await openRoute(context, inflight, origin, basePath, route);
+					const { page, errors } = await openSitePage(context, inflight, origin + basePath + route);
 					try {
 						const problems = await focusProblems(page, route);
 						if (route === TRAINER_ROUTE)
@@ -528,7 +478,7 @@ async function checkSite(site, basePath, chromium, routes = ROUTES) {
 			// The narrow-screen menu and its button exist only on a phone.
 			await withContext(browser, origin, PHONE_VIEWPORT, async (context, inflight) => {
 				const route = '/';
-				const { page } = await openRoute(context, inflight, origin, basePath, route);
+				const { page } = await openSitePage(context, inflight, origin + basePath + route);
 				try {
 					const problems = await operabilityOf(page);
 					problems.push(...(await exerciseWidgets(page.mainFrame(), page)));
@@ -540,11 +490,7 @@ async function checkSite(site, basePath, chromium, routes = ROUTES) {
 				}
 			});
 		});
-	} finally {
-		await new Promise((resolve, reject) =>
-			server.close((error) => (error ? reject(error) : resolve()))
-		);
-	}
+	});
 	return results;
 }
 

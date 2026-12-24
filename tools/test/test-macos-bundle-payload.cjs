@@ -823,6 +823,7 @@ const MANAGED_CATALOGUE_RECIPE = [
 	'--go "${ERGOPTI_MANAGED_OLLAMA_GO:?absolute pinned Go is required}" \\',
 	'--release "${ERGOPTI_RELEASE:-false}" --release-tag "${ERGOPTI_RELEASE_TAG:-}" \\',
 	'--release-version "${ERGOPTI_RELEASE_VERSION:-}" --release-channel "$ERGOPTI_CHANNEL" \\',
+	'--reused-arm64-commit "${ERGOPTI_OLLAMA_REUSED_ARM64_COMMIT:-}" \\',
 	'--output "$app_root/_shared/ai/data/managed_ollama_release.json"'
 ];
 

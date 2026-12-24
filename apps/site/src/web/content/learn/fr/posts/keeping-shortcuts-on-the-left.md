@@ -2,7 +2,7 @@
 type: post
 slug: keeping-shortcuts-on-the-left
 locale: fr
-translates: '32c194e1b2eb'
+translates: '2d1e092eeea0'
 title: Garder Ctrl+Z, X, C et V sous la main gauche
 summary: Sur QWERTY, annuler, couper, copier et coller se font de la main gauche, et la droite reste sur la souris. Colemak et Ergo-L les y laissent, Halmak les déplace, Ergopti et Hands Down ont trouvé d’autres solutions. Garder ces raccourcis réduit la liberté de placer les lettres, et nous le mesurons.
 description: Comment Colemak, Halmak, Ergo-L, Hands Down et Ergopti traitent les raccourcis Ctrl+Z, X, C et V, ce que chacun y perd, et comment nous les notons.
@@ -151,7 +151,7 @@ Le poids de cette mesure dans la note globale est faible :
 doit faire pencher la balance entre deux dispositions proches, pas décider à
 elle seule. C’est aussi la seule mesure que nos tests de propriétés s’attendent
 à voir changer quand on inverse la gauche et la droite d’une disposition
-([comment nous testons l’analyseur](post:testing-a-layout-analyser)). Tout
+([comment nous testons l’analyseur](post:testing-a-layout-analyzer)). Tout
 l’intérêt est justement que la main gauche n’est pas la droite.
 
 ## Ce qu’il faut retenir

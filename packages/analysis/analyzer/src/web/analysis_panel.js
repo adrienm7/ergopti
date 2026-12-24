@@ -1095,12 +1095,19 @@ var LAYOUT_ANALYSIS_PANEL = (function () {
 			const customHead = el('th', '', t('layout_analysis.analysers.custom'));
 			officialHead.scope = 'col';
 			customHead.scope = 'col';
+			officialHead.setAttribute('role', 'columnheader');
+			customHead.setAttribute('role', 'columnheader');
 			const head = el('tr');
+			// Its rows are grids in a narrow column: written roles keep it a table there.
+			analysers.setAttribute('role', 'table');
+			head.setAttribute('role', 'row');
 			head.append(el('td'), officialHead, customHead);
 			const rows = SCORES.analysers().map((analyser) => {
 				const tr = el('tr');
+				tr.setAttribute('role', 'row');
 				const th = el('th', '', analyser.name);
 				th.scope = 'row';
+				th.setAttribute('role', 'rowheader');
 				th.append(
 					' ',
 					INFO.button(`analyser.${analyser.id}`),
@@ -1109,6 +1116,8 @@ var LAYOUT_ANALYSIS_PANEL = (function () {
 				);
 				const official = el('td', '', PENDING_TEXT);
 				const custom = el('td', '', PENDING_TEXT);
+				official.setAttribute('role', 'cell');
+				custom.setAttribute('role', 'cell');
 				tr.append(th, official, custom);
 				return { analyser, tr, official, custom };
 			});

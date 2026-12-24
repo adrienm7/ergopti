@@ -17,16 +17,12 @@
  * this architecture and the bridge sources of the receiving checkout. Nothing
  * is cached: the producer still builds from a fresh Go cache on every run.
  *
- * Commands (both read the GitHub Actions environment):
+ * Commands (both read the GitHub Actions environment; the application
+ * build waits for the qualified inputs through managed-ollama-reuse.cjs):
  *   seal <dir>      copy the build outputs into <dir> and write handoff.json
  *   receive <dir>   wait for this run's build artifact of the cell's
  *                   architecture, download it into the empty <dir>, verify it
  *                   and install its files where the receiving steps read them
- *   await-qualified in the application build, which runs after E2E, require
- *                   that both "Managed Ollama (<architecture>)" cells succeeded
- *                   and uploaded the qualified inputs the build packages; the
- *                   sequential stages satisfy it on the first poll, and it stays
- *                   as the explicit proof of those inputs
  * ============================================================================
  */
 
@@ -47,6 +43,8 @@ const MANIFEST = 'handoff.json';
 const LABELS = Object.freeze({ arm64: 'Apple silicon', amd64: 'Intel' });
 // The visible cell names, macOS version included, come from the stage plan owner.
 const { roleLot } = require('./macos-stage-roles.cjs');
+// In an artifact name, the pattern that downloads both architectures.
+const EVERY_ARCHITECTURE = '*';
 const POLL_MILLISECONDS = 15000;
 // Readings of one listing before a listing that keeps shifting is an error.
 const LISTING_ATTEMPTS = 5;
@@ -103,7 +101,10 @@ function qualifierJobSuffix(architecture) {
 
 /** The qualified native inputs one qualifying cell uploads for the application build. */
 function qualifiedArtifactName(context, architecture) {
-	assert.ok(Object.hasOwn(LABELS, architecture), 'Unknown handoff architecture');
+	assert.ok(
+		architecture === EVERY_ARCHITECTURE || Object.hasOwn(LABELS, architecture),
+		'Unknown handoff architecture'
+	);
 	return ['managed-ollama-inputs', architecture, context.sha, context.runId].join('-');
 }
 
@@ -387,13 +388,14 @@ function carriedHandoff(artifacts, context, before) {
  * @param {Array<{name: string, status: string, conclusion: string|null, run_attempt: number}>} jobs
  * @param {Array<{name: string, expired: boolean, id: number}>} artifacts
  * @param {{sha: string, runId: string, attempt: number}} context The build job's run.
+ * @param {string[]} [architectures] Those this run itself must qualify.
  * @returns {{state: 'wait', waiting: string[]}|{state: 'ready', names: string[]}}
  */
-function selectQualified(jobs, artifacts, context) {
+function selectQualified(jobs, artifacts, context, architectures = Object.keys(LABELS)) {
 	validateContext({ ...context, architecture: 'arm64' });
 	const waiting = [];
 	const names = [];
-	for (const architecture of Object.keys(LABELS)) {
+	for (const architecture of architectures) {
 		const suffix = qualifierJobSuffix(architecture);
 		const cells = jobs.filter(
 			(job) => job.name === suffix || String(job.name).endsWith(' / ' + suffix)
@@ -513,17 +515,6 @@ function fetchArtifact(id, directory) {
 
 async function main(args) {
 	const [command, directory] = args;
-	if (command === 'await-qualified') {
-		assert.equal(args.length, 1);
-		const run = {
-			sha: process.env.GITHUB_SHA,
-			runId: process.env.GITHUB_RUN_ID,
-			attempt: Number(process.env.GITHUB_RUN_ATTEMPT)
-		};
-		const choice = await awaitArtifact(run, 40, selectQualified, 'qualified inputs');
-		console.log('Qualified managed Ollama inputs ready: ' + choice.names.join(', '));
-		return;
-	}
 	const context = environmentContext();
 	if (command === 'seal') {
 		assert.equal(args.length, 2);
@@ -551,7 +542,15 @@ async function main(args) {
 }
 
 module.exports = {
+	EVERY_ARCHITECTURE,
+	LABELS,
+	awaitArtifact,
+	contractOf,
+	fetchArtifact,
+	fingerprint,
 	listAll,
+	regular,
+	sha256,
 	members,
 	artifactName,
 	producerJobSuffix,

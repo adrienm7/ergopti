@@ -33,7 +33,7 @@ finger reaches the top row while another finger of the same hand presses the
 bottom row. It notes that avoiding all such moves limits layout design, which
 is why scissors became the more common metric.
 
-In Ergopti's analyser, `row_jump` is the maintainer's own definition, called
+In Ergopti's analyzer, `row_jump` is the maintainer's own definition, called
 « skipgram » in the maintainer's notes: two different fingers of one hand on different logical
 rows. It is graded on two axes, the fingers (adjacent, one finger between, or
 index and pinky) and the rows (one, or two or more). One finger's move is an

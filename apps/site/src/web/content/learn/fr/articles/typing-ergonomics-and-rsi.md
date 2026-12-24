@@ -2,10 +2,10 @@
 type: article
 slug: typing-ergonomics-and-rsi
 locale: fr
-translates: '11774103cda9'
-title: 'Ergonomie du clavier et RSI : que disent les études ?'
+translates: 'c289dc99cfe6'
+title: 'Mal au poignet et TMS au clavier : que disent les études ?'
 summary: Les RSI sont des douleurs dues à des gestes répétés, comme la frappe. Répétition, mauvaise posture, force et manque de pauses sont les risques cités. On conseille un poste bien réglé et des pauses fréquentes. Les preuves qu’un clavier ou une disposition ergonomique évite la douleur sont limitées et mitigées.
-description: RSI, syndrome du canal carpien, facteurs de risque, réglage du poste de travail et pauses, et ce que disent les études sur les claviers ergonomiques.
+description: TMS et RSI, syndrome du canal carpien, facteurs de risque, réglage du poste de travail et pauses, et ce que disent les études sur les claviers ergonomiques.
 keywords:
   - tms clavier
   - douleur poignet clavier
@@ -31,7 +31,7 @@ limitées.
 > faiblesse qui ne passent pas ou qui s’aggravent, il faut consulter un médecin ou un
 > autre professionnel de santé qualifié.
 
-## Que désigne le mot RSI ?
+## Que sont les TMS et les RSI ?
 
 Le service de santé britannique (NHS) décrit
 [RSI](term:repetitive-strain-injury) comme « un terme parfois employé pour une douleur
@@ -54,11 +54,11 @@ Royaume-Uni, le <span lang="en">Health and Safety Executive</span> (HSE) parle d
 **troubles des membres supérieurs**. Ce sont « des douleurs dans les épaules, les bras, les
 poignets, les mains et les doigts, ainsi que dans le cou »{en: aches and pains in the shoulders, arms, wrists, hands and fingers, as well as in the neck}.
 Aux États-Unis, l’Institut national pour la sécurité et la santé au travail (NIOSH)
-parle de **troubles musculosquelettiques liés au travail**. Il désigne ainsi les troubles
+parle de **troubles musculosquelettiques (TMS) liés au travail**. Il désigne ainsi les troubles
 musculosquelettiques « qui peuvent être attribués à l’environnement de travail et à
 l’exécution du travail »{en: that can be attributed to the work environment and the performance of work}.
 
-## Le syndrome du canal carpien est-il causé par la frappe ?
+## La frappe au clavier peut-elle causer un syndrome du canal carpien ?
 
 Le [syndrome du canal carpien](term:carpal-tunnel-syndrome) est une affection bien
 précise. Le NHS la décrit comme « une pression sur un nerf du
@@ -76,7 +76,7 @@ le dit clairement. « Les chercheurs ne savent pas avec certitude si taper au cl
 utiliser un ordinateur pendant longtemps conduit au syndrome du canal
 carpien. »{en: Researchers aren't sure whether long-term typing or computer use leads to carpal tunnel syndrome.}
 
-## Quels sont les facteurs de risque des douleurs liées à la frappe ?
+## Qu’est-ce qui favorise le mal au poignet ou à la main au clavier ?
 
 Les organismes de santé et de sécurité s’accordent sur une courte liste. Le HSE cite ces
 causes de troubles des membres supérieurs :
@@ -135,7 +135,7 @@ L’idéal est que chacun choisisse le moment de ses pauses. On appelle parfois 
 arrêts des [micropauses](term:microbreak). Il suffit parfois de changer de tâche pour faire
 travailler d’autres muscles, le temps d’un appel téléphonique ou de quelques pas.
 
-## Les claviers ergonomiques préviennent-ils les RSI ?
+## Les claviers ergonomiques préviennent-ils les TMS ?
 
 C’est sur cette question qu’il faut être le plus honnête : les études sont limitées, et leurs résultats mitigés.
 

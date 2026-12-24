@@ -22,7 +22,7 @@ last_reviewed: 2026-12-21
 ---
 
 The name is a play on "Unicode Keyboard Layout Editor". John Brownie wrote it,
-and SIL Global distributes it. SIL provides it under a freeware licence and
+and SIL Global distributes it. SIL provides it under a freeware license and
 says future versions will be open source. Version 3.7.2, dated 1 December
 2026, needs macOS 12 or later.
 

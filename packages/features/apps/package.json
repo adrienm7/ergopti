@@ -1,0 +1,8 @@
+{
+	"name": "@ergopti/apps",
+	"version": "0.0.0",
+	"private": true,
+	"description": "App Cloner and Encryptor, and the way the application lists, chooses, opens and excludes the other applications of the computer.",
+	"license": "MIT",
+	"main": "catalog/common/app_cloner/families.json"
+}

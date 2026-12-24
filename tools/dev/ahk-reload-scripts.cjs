@@ -18,6 +18,8 @@ const PRESSED_KEY = 'sc01f';
 const SETTLE_MS = 4000;
 // The last press comes out within this.
 const LAST_PRESS_MS = 300;
+const QUIT_POLL_MS = 20;
+const QUIT_WAIT_S = 10;
 // Longer than a reload's boot, shorter than the time the last driver stays.
 const HOLD_MS = 3000;
 const HOLD_SETTLE_MS = 300;
@@ -50,14 +52,23 @@ _ReloadBenchTick() {
 	Ledger := EnvGet("ERGOPTI_RELOAD_BENCH_LEDGER")
 	Done := FileExist(Ledger) ? StrLen(FileRead(Ledger)) : 0
 	if Done >= ${reloads} {
-		FileAppend("done", Ledger . ".end")
-		ExitApp()
+		FileAppend(ProcessExist(), Ledger . ".end")
+		; A quit waits for no key: the typist's last one is served first.
+		SetTimer(() => FileExist(Ledger . ".typed") && ExitApp(), ${QUIT_POLL_MS})
+		return
 	}
 	FileAppend("r", Ledger)
 	ReloadPreservingSuspend()
 }
 `;
 }
+
+// The end of the typist: the last press comes out, then the driver quits. Its private copy
+// is deleted once the typist ends, and a driver still closing would miss a file then.
+const LAST_PRESS = `Sleep(${LAST_PRESS_MS})
+Flush()
+FileAppend("", Ledger . ".typed")
+ProcessWaitClose(FileRead(End), ${QUIT_WAIT_S})`;
 
 /**
  * The script that presses the key and writes each press and each character it
@@ -135,9 +146,7 @@ while !FileExist(End) {
 		Field.Value := ""
 	Sleep(${every})
 }
-; The last press still has to come out.
-Sleep(${LAST_PRESS_MS})
-Flush()
+${LAST_PRESS}
 Flush() {
 	global Lines
 	Text := ""

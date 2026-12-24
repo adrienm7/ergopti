@@ -36,11 +36,14 @@ On [QWERTY](term:qwerty), the home row is `A S D F` for the left hand and
 fingers can find their place without looking.
 
 Keys on the home row need no reach at all, so they are the cheapest keys to
-press. That is why optimised layouts such as [Dvorak](term:dvorak),
+press. That is why optimized layouts such as [Dvorak](term:dvorak),
 [Colemak](term:colemak) and [BÉPO](term:bepo) put their most frequent letters
 there: fewer trips up and down mean less [travel](term:travel-distance).
-Layout analysers measure this as [home-row usage](term:home-row-usage).
+Layout analyzers measure this as [home-row usage](term:home-row-usage).
 
 The home row is also prime real estate for other tricks, such as
 [home-row mods](term:home-row-mods), which turn these keys into modifiers when
 held.
+
+The place where the fingers wait between two keystrokes, thumbs included, is the [home
+position](term:home-position).

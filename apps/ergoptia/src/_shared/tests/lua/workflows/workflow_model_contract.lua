@@ -16,6 +16,7 @@
 
 local Json = require("core.text.engine.json")
 local Model = require("shortcuts.engine.workflows.model")
+local Approval = require("shortcuts.engine.workflows.approval")
 
 local M = {}
 
@@ -81,17 +82,25 @@ function M.register(helpers, shared_path)
 		helpers.it("workflows: a placeholder value is not expanded again", function()
 			helpers.assert_eq(Model.expand("{{a}}", { a = "{{b}}" }), "{{b}}")
 		end)
+		helpers.it("workflows: the digest covers the programs of action steps too (workflow-parameters)", function()
+			for _, row in ipairs(corpus.digests) do
+				local expected = row.digest
+				if Json.is_null(expected) then expected = nil end
+				helpers.assert_eq(Approval.digest(row.workflow, catalogue), expected, row.id)
+			end
+			helpers.assert_eq(#corpus.digests, 3)
+		end)
 		helpers.it("workflows: the shell digest covers the id and every command in order", function()
 			local workflow = { id = "wf_1", steps = {
 				{ kind = "shell", command = "echo a" },
 				{ kind = "if", condition = {}, ["then"] = { { kind = "shell", command = "echo b" } },
 					["else"] = { { kind = "repeat", count = 1, steps = { { kind = "shell", command = "echo c" } } } } },
 			} }
-			local digest = Model.shell_digest(workflow)
+			local digest = Approval.digest(workflow, catalogue)
 			helpers.assert_eq(digest, require("core.crypto.engine.sha256").hex("wf_1\0echo a\0echo b\0echo c"))
 			workflow.steps[1].command = "echo A"
-			helpers.assert_true(Model.shell_digest(workflow) ~= digest, "an edited command needs a new approval")
-			helpers.assert_eq(Model.shell_digest({ id = "wf_1", steps = { { kind = "wait", duration_ms = 1 } } }), nil)
+			helpers.assert_true(Approval.digest(workflow, catalogue) ~= digest, "an edited command needs a new approval")
+			helpers.assert_eq(Approval.digest({ id = "wf_1", steps = { { kind = "wait", duration_ms = 1 } } }, catalogue), nil)
 		end)
 	end)
 end

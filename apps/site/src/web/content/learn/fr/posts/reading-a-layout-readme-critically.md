@@ -2,7 +2,7 @@
 type: post
 slug: reading-a-layout-readme-critically
 locale: fr
-translates: 'ca94a5f376c5'
+translates: '9d71582d6acc'
 title: Lire le README d’une disposition de clavier avec un œil critique
 summary: Les pages des dispositions sont pleines de chiffres, dont beaucoup sont invérifiables. Un chiffre fiable donne son outil et sa version, son corpus et ce qu’il compte. De Colemak à Graphite, en passant par Halmak et Focal, on trouve de tout. Quatre questions suffisent pour faire le tri.
 description: Quels chiffres publiés sur les dispositions de clavier peut-on vérifier ? Quatre exemples et quatre questions sur l’outil, le corpus et la définition.
@@ -172,7 +172,7 @@ la définition de chaque mesure. Ses corpus intégrés sont indiqués avec leur 
 leur licence. Aucun chiffre de ces pages n’est saisi à la main : l’analyseur les
 produit, et ils changent donc avec le corpus ou la disposition. La
 [page de comparaison](page:ergopti-benchmarks) et le billet
-[Comment tester un analyseur de disposition](post:testing-a-layout-analyser) expliquent
+[Comment tester un analyseur de disposition](post:testing-a-layout-analyzer) expliquent
 comment le moteur est confronté à d’autres outils.
 
 Nos chiffres n’en deviennent pas comparables à ceux d’un autre analyseur. Ils

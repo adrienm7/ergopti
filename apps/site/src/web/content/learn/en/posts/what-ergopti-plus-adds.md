@@ -13,7 +13,6 @@ related_terms:
   - roll
   - autohotkey
 related:
-  - post:ergopti-remaining-same-finger-bigrams
   - post:ergopti-known-compromises-in-key-placement
   - post:how-ergopti-began
   - post:how-we-measure-sfb
@@ -28,9 +27,10 @@ pages:
 history:
   - path: apps/site/src/web/routes/ergopti/informations/genese_sources.svelte
     text: 'Atouts d'
+    removed: true
 sources:
   - title: Genèse et inspirations (Ergopti information page source)
-    url: https://github.com/adrienm7/ergopti/blob/dev/apps/site/src/web/routes/ergopti/informations/genese_sources.svelte
+    url: https://github.com/adrienm7/ergopti/blob/e258df37b171ae289a60f52f60546f036ebba7be/apps/site/src/web/routes/ergopti/informations/genese_sources.svelte
     publisher: Ergopti repository
     accessed: 2026-12-21
   - title: Boo layout
@@ -72,9 +72,8 @@ Two keys make this possible:
 - The **comma** key also helps reduce SFBs.
 
 The ★ key sits under the left index, in a spot chosen with Ergopti+ in mind;
-[Ergopti's known compromises in key placement](post:ergopti-known-compromises-in-key-placement)
-explains why. The SFBs that Ergopti+ removes are listed in
-[The same-finger bigrams Ergopti still has](post:ergopti-remaining-same-finger-bigrams).
+[Ergopti's known compromises](post:ergopti-known-compromises-in-key-placement)
+explains why, and lists the SFBs that Ergopti+ removes.
 
 ## Ideas borrowed from other layouts
 
@@ -85,7 +84,7 @@ Other ideas were borrowed too. One is the use of
 [AutoHotkey](term:autohotkey) (AHK) in the
 [Boo layout](https://ballerboo.github.io/boolayout/) to change what key
 combinations do. This lets you get even more [rolls](term:roll) on
-neighbouring keys whose pairs do not form usual bigrams.
+neighboring keys whose pairs do not form usual bigrams.
 
 ## CH, WH and OW as rolls
 

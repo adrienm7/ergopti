@@ -8,20 +8,20 @@ Pour taper avec les dispositions de clavier Ergopti, bépo et Ergo-L dans une pa
 
 ## Licences
 
-<!-- translates: b839b1cfd2f1 -->
+<!-- translates: 7935e246a7d7 -->
 
 Le code et les quatre dispositions Ergopti sont sous licence MIT. Deux dispositions sont l’œuvre d’autres
 personnes : leurs fichiers `.keylayout` sont repris tels quels, et chacune est accompagnée de sa licence dans le
 paquet. Les `sources/` du bépo le décrivent dans le format propre à Ergopti, sous la licence du bépo.
 
-| Disposition                 | Auteur             | Licence                                                                                   |
-| --------------------------- | ------------------ | ----------------------------------------------------------------------------------------- |
-| [bépo](https://bepo.fr)     | La communauté bépo | [CC BY-SA 3.0](catalog/common/bepo/LICENSE), voir sa [notice](catalog/common/bepo/NOTICE) |
-| [Ergo-L](https://ergol.org) | Léo Cazenave       | [WTFPL 2](catalog/common/ergol/LICENSE)                                                   |
+| Disposition                 | Auteur             | Licence                                     | Notice                               |
+| --------------------------- | ------------------ | ------------------------------------------- | ------------------------------------ |
+| [bépo](https://bepo.fr)     | La communauté bépo | [CC BY-SA 3.0](catalog/common/bepo/LICENSE) | [NOTICE](catalog/common/bepo/NOTICE) |
+| [Ergo-L](https://ergol.org) | Léo Cazenave       | [WTFPL 2](catalog/common/ergol/LICENSE)     | –                                    |
 
 ## Rôle
 
-<!-- translates: e1511ce57c40 -->
+<!-- translates: 6b744b3b3d7a -->
 
 Ce paquet contient les données des dispositions et leur adaptateur web. Les applications Windows, macOS et
 Linux téléchargent leur catalogue de dispositions depuis `catalog/common/`, et le site sert les exports KLA de
@@ -34,7 +34,7 @@ le format source d’Ergopti est le travail de `@ergopti/format` ; transformer u
 
 ## API publique
 
-<!-- translates: 42440078fb34 -->
+<!-- translates: fe5c81f0b555 -->
 
 Le point d’entrée du code est `src/web/index.js` (`@ergopti/layouts`), de simples modules ES qui n’accèdent ni au
 DOM ni à l’horloge :
@@ -113,7 +113,7 @@ d’extension. Les applications installées lisent ce dossier sur raw.githubuser
 
 ## Données
 
-<!-- translates: e8d5310e7b42 -->
+<!-- translates: b4c212ef5f57 -->
 
 - `catalog/common/<id>/` : un dossier par disposition du registre, décrit dans `catalog/common/README.md`.
   `<id>/sources/*.toml` est la disposition dans le format source d’Ergopti
@@ -145,7 +145,7 @@ Le site continue de servir ces trois dossiers à leurs anciennes URL, `/ergopti/
 
 ## Ce que le navigateur ne peut pas faire
 
-<!-- translates: 21c0b8de1371 -->
+<!-- translates: 71ac78211189 -->
 
 - Installer ou sélectionner une disposition du système : la page émule la disposition par-dessus celle du visiteur,
   comme le fait l’émulation des pilotes. Elle affiche le nom de la disposition et précise que rien n’est installé.
@@ -161,7 +161,7 @@ Le site continue de servir ces trois dossiers à leurs anciennes URL, `/ergopti/
 
 ## Tests
 
-<!-- translates: 7d9bbe8f82df -->
+<!-- translates: 0436abdd5abc -->
 
 Les tests du module se lancent depuis la racine du dépôt :
 
@@ -174,9 +174,9 @@ tapent tous les pilotes. Ce corpus (`_shared/tests/corpus/layouts/keylayout_vect
 `emulation_vectors.json`) est aussi rejoué par le contrat Lua sur macOS et Linux et par l’émulation Windows. Les
 tests de `tests/common/unit/` vérifient que le catalogue nomme exactement les dossiers de dispositions et que chaque
 dossier contient son `.keylayout` et son `meta.toml`. Toutes les sources et tous les exports KLA doivent aussi se
-lire sans erreur. Les vérifications plus poussées (une source reproduit son `.keylayout`, les pilotes tapent ce que dit la
-disposition) sont faites par les contrôles du dépôt sur les dispositions, comme
-`node tools/test/test-layout-sources.cjs`. Aucun de ces tests ne demande d’installer quoi que ce soit de propre à une
+lire sans erreur. Les contrôles du dépôt sur les dispositions vont plus loin, comme
+`node tools/test/test-layout-sources.cjs` : une source reproduit son `.keylayout`, et les pilotes tapent ce que dit la
+disposition. Aucun de ces tests ne demande d’installer quoi que ce soit de propre à une
 plateforme.
 
 ## Comment ajouter…

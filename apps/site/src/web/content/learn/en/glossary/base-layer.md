@@ -36,7 +36,7 @@ except the default one.
 
 Most of your typing happens on the base layer, so it holds the letters and the
 most common punctuation of your [keyboard layout](term:keyboard-layout). Layout
-analysers mostly score what happens there, with Shift and other levels counted
+analyzers mostly score what happens there, with Shift and other levels counted
 as extra presses.
 
 Without custom firmware, the base layer is simply level 1 of your layout: the

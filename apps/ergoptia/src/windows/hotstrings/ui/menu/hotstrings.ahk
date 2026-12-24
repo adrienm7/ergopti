@@ -476,10 +476,10 @@ _HS_WordExpanderRows(Commands := unset) {
 		; to say which it is.
 		if State.Consume
 			Lbl .= " " . t("menu.hotstrings.consumed_suffix")
-		Rows.Push(Map(
+		Rows.Push(MenuRowEntry_Switch(Map(
 			"label",   Lbl,
 			"action",  ((EntryKey, EntryLabel) => (*) => _HS_DelimToggleEntry(EntryKey, 0, 0, EntryLabel))(Key, Lbl),
-			"checked", State.Enabled ? true : false))
+			"checked", State.Enabled ? true : false), Key))
 		ConsumeRows.Push(Map(
 			"label",   t(D["label_key"]),
 			"action",  ((EntryKey, EntryLabel) => (*) => _HS_DelimToggleConsume(EntryKey, EntryLabel))(Key, t(D["label_key"])),
@@ -706,7 +706,7 @@ _HS_DelimGuiSubmit(G, EditCtrl, ChkCtrl, Result) {
 
 ; Dynamic handler: standard hotstring categories.
 _HS_CategoryRowsStandard() {
-	global HotstringCategoriesStd, SubMenus
+	global HotstringCategoriesStd, SubMenus, _V1CatToV2CatMap
 	Rows := []
 	IsGated := IsCategoryGated("Hotstrings")
 	; Section header is rendered by the manifest (section_header type), so we
@@ -724,10 +724,10 @@ _HS_CategoryRowsStandard() {
 		; Checked while its gate is open and one of its hotstrings is active:
 		; never « checked (0) » (maintainer, 2026-11-25); the gate itself is the
 		; submenu's own switch.
-		Rows.Push(Map(
+		Rows.Push(MenuRowEntry_Mark(Map(
 			"label",   Title,
 			"checked", HS_FamilyChecked(IsCategoryGated(Category), Total),
-			"submenu", SubMenus[Category]))
+			"submenu", SubMenus[Category]), _V1CatToV2CatMap.Get(Category, Category)))
 	}
 	return Rows
 }
@@ -765,10 +765,10 @@ _HS_CategoryRowsDynamic() {
 	; while every family was on, so « Hotstrings dynamiques (3) » with the dates
 	; alone read unchecked beside a partly ticked « Autocorrection » that read
 	; checked; macOS and Linux draw the shared rule (dynamic-family-check).
-	Rows.Push(Map(
+	Rows.Push(MenuRowEntry_Mark(Map(
 		"label",   DynTitle,
 		"checked", HS_FamilyChecked(IsGated, DynTotal),
-		"submenu", DynMenu))
+		"submenu", DynMenu), "dynamic"))
 	return Rows
 }
 
@@ -796,10 +796,10 @@ _HS_BoundCategoryRows(ExtensionId) {
 			; sections only, 0 when the master or this category's gate is off, and
 			; never « checked (0) ».
 			Total := _HS_GatedCount(IsGated and IsCategoryGated(Category), _CountEnabledForCategory(Category))
-			Result.rows.Push(Map(
+			Result.rows.Push(MenuRowEntry_Mark(Map(
 				"label",   GetCategoryTitle(Category) . " (" . FmtCount(Total) . ")",
 				"checked", HS_FamilyChecked(IsCategoryGated(Category), Total),
-				"submenu", SubMenus[Category]))
+				"submenu", SubMenus[Category]), Key))
 			Result.total += Total
 		}
 	}
@@ -827,6 +827,7 @@ _HS_BoundSectionRows(ExtensionId, Result) {
 				Row := MenuRowFromManifest(Entry, Category)
 				if (Row == "")
 					continue
+				MenuRowEntry_Switch(Row, StrLower(Section))
 				if (First && Result.rows.Length > 0) {
 					Boundary := MenuRenderer_TemplateRows("hotstrings_parameter_boundary", Map(), Map(), Map())
 					if !(Boundary is Array)
@@ -1116,7 +1117,7 @@ _HS_PersonalRows(Options := unset) {
 				; node (and config.toml section) key the lowercased TOML section name.
 				Row := MenuRowWithLabel("hotstrings.personal." . StrLower(SecName), SecLabel, "Hotstrings")
 				if (Row != "") {
-					SectionRows.Push(Row)
+					SectionRows.Push(MenuRowEntry_Switch(Row, SecName))
 				}
 			}
 		}
@@ -1148,10 +1149,10 @@ _HS_PersonalRows(Options := unset) {
 		; (personal-family-check).
 		PersonalTotal := _HS_GatedCount(IsGated and IsCategoryGated("Personal"), PersonalActiveCount)
 		PersonalTitle := GetCategoryTitle("Personal") . " (" . FmtCount(PersonalTotal) . ")"
-		Rows.Push(Map(
+		Rows.Push(MenuRowEntry_Mark(Map(
 			"label",   PersonalTitle,
 			"checked", HS_FamilyChecked(IsCategoryGated("Personal"), PersonalTotal),
-			"submenu", PersonalMenu))
+			"submenu", PersonalMenu), "personal"))
 	}
 
 	RootNode := false
@@ -1568,10 +1569,10 @@ _HS_ExtensionRows(Options := unset) {
 					} else {
 						for _, Sec in TF.sections {
 							SectionPath := "hotstrings.modules." . TF.category . "." . Sec["name"]
-							TFRows.Push(Map(
+							TFRows.Push(MenuRowEntry_Switch(Map(
 								"label",    Sec["description"] . " (" . FmtCount(Sec["count"]) . ")",
 								"checked", ReadFeatureStateV2(SectionPath)["enabled"],
-								"action", _HS_ExtensionToggle.Bind(SectionPath, Options)))
+								"action", _HS_ExtensionToggle.Bind(SectionPath, Options)), Sec["name"]))
 						}
 					}
 					if !(TFRows is Array)
@@ -1580,10 +1581,10 @@ _HS_ExtensionRows(Options := unset) {
 						(Targets, Enabled) => HotstringExtensions_SetCategoryEnabled(Targets[1], Enabled, Options))
 					OwnedMenus.Push(Child)
 					PackCount := HotstringExtensions_Count(Features, [{ toml_files: [TF] }], MasterOn)
-					PackRows.Push(Map(
+					PackRows.Push(MenuRowEntry_Mark(Map(
 						"label", TF.stem . " (" . FmtCount(PackCount) . ")",
 						"checked", HS_FamilyChecked(ReadFeatureStateV2(GroupPath)["enabled"], PackCount),
-						"submenu", Child))
+						"submenu", Child), TF.category))
 				}
 			}
 			if !(PackRows is Array)

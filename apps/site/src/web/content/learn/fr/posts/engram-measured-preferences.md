@@ -2,7 +2,7 @@
 type: post
 slug: engram-measured-preferences
 locale: fr
-translates: '07d0a92a2714'
+translates: '317fa164c617'
 title: Engram, une disposition née de préférences mesurées
 summary: En 2021, Engram reposait sur des pénalités que son auteur avait choisies à la main. En 2025, il l’a refaite à partir de données, en demandant quelles paires de touches on préfère taper et en cherchant les meilleurs compromis. Ce billet compare les deux méthodes, leurs critiques et leur portée pour d’autres langues.
 description: Comment Engram est passée de pénalités fixées à la main en 2021 à des préférences de frappe mesurées en 2025, et ce que cela change pour d’autres langues.

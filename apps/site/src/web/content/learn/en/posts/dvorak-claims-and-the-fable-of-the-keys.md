@@ -2,9 +2,9 @@
 type: post
 slug: dvorak-claims-and-the-fable-of-the-keys
 locale: en
-title: Dvorak's speed claims, the Navy study and the Fable of the Keys
-summary: Dvorak's layout was built on careful letter counts, but its famous speed claims rest on weak studies. A 1944 Navy test linked to Dvorak himself, a 1956 government study and a 1990 economics paper reached very different conclusions. This post sorts what the evidence shows and what a layout project should claim instead.
-description: What the 1944 Navy study, the 1956 GSA study and Liebowitz and Margolis's "Fable of the Keys" say about Dvorak's speed claims, and what to claim instead.
+title: 'Is Dvorak faster than QWERTY? What the studies show'
+summary: 'No solid study shows that Dvorak makes people type much faster. The layout was built on careful letter counts, but its speed claims rest on weak evidence: a 1944 Navy test linked to Dvorak himself. A 1956 government study and a 1990 economics paper reached very different conclusions.'
+description: 'Is Dvorak really faster than QWERTY? What the 1944 Navy study, the 1956 GSA study and the 1990 paper by Liebowitz and Margolis say, and what they cannot say.'
 related_terms:
   - dvorak
   - qwerty
@@ -97,7 +97,7 @@ well, and anyone can check it on a [corpus](term:corpus) today.
 
 The best-known evidence for Dvorak's speed is a US Navy study from 1944. Here
 is how Stan Liebowitz and Stephen Margolis, who later obtained a copy,
-summarise it in _Reason_
+summarize it in _Reason_
 ([Typing Errors](https://reason.com/archives/1996/06/01/typing-errors)):
 
 - 14 Navy typists retrained on Dvorak, two hours a day, for 83 hours. Their
@@ -121,7 +121,7 @@ is fast.
 In the mid-1950s, Earle Strong of the US General Services Administration ran
 another test. The report is on the
 [Internet Archive](https://archive.org/details/AComparativeExperimentInSimplifiedKeyboardRetrainingAndStandardKeyboardSupplementaryTraining).
-As _Reason_ summarises it, 10 government typists needed "well over 25 days"
+As _Reason_ summarizes it, 10 government typists needed "well over 25 days"
 of four-hour training to get back to their old QWERTY speed. Then a matched
 group of 10 QWERTY typists started a parallel training. The Dvorak group
 improved more slowly. Strong concluded that retraining would never pay for
@@ -166,7 +166,7 @@ pinky by putting L on QWERTY's P key, and makes the right hand do too much
 work ([Colemak FAQ](https://colemak.com/FAQ)). Those are claims anyone can
 test on a text.
 
-Here is our analyser on the same English Wikipedia sample:
+Here is our analyzer on the same English Wikipedia sample:
 
 | Metric                                         | QWERTY                                                  | Dvorak                                                  |
 | ---------------------------------------------- | ------------------------------------------------------- | ------------------------------------------------------- |
@@ -194,7 +194,7 @@ So a layout project, Ergopti included, should:
 1. **State its goals in measurable terms**, as Dvorak did with his digraph
    counts.
 2. **Publish the corpus, the tool and the definitions** behind every number.
-   That is why the numbers on this site come from the analyser, never typed
+   That is why the numbers on this site come from the analyzer, never typed
    by hand. Try them yourself in
    [Compare layouts in Ergopti Lab](page:lab-compare).
 3. **Not promise speed.** A new layout costs weeks of slow typing, and any

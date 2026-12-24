@@ -482,6 +482,7 @@ def admit_asset(
     capability_hash,
     repository_commit,
     license_hash,
+    reused_commit=None,
 ):
     receipt = inputs.read_json(receipt_path)
     exact_keys(receipt, RECEIPT_FIELDS)
@@ -495,6 +496,12 @@ def admit_asset(
     if host not in contract["assets"]:
         raise ValueError("The receipt has an unsupported native host")
     binding = contract["assets"][host]
+    # A build that publishes nothing may package the Apple silicon archive an
+    # earlier commit built from the very same sources, which the fingerprint
+    # below compares; the caller names that commit.
+    producer_commit = (
+        reused_commit if reused_commit and receipt["architecture"] == "arm64" else repository_commit
+    )
     for key in ("version", "source_commit", "capability", "go_version", "deployment_target"):
         if receipt[key] != contract[key]:
             raise ValueError("A native receipt/source policy field differs")
@@ -504,7 +511,7 @@ def admit_asset(
         or archive_path.name != binding["filename"]
         or receipt["cgo_ldflags"] != binding["cgo_ldflags"]
         or receipt["signing_mode"] not in contract["allowed_signing_modes"]
-        or receipt["repository_commit"] != repository_commit
+        or receipt["repository_commit"] != producer_commit
         or receipt["runtime_contract_sha256"] != inputs.admit(source_file(repository, CONTRACT))
         or receipt["repository_source_sha256"] != fingerprint
         or receipt["upstream_preimages"] != contract["upstream_preimages"]
@@ -629,6 +636,9 @@ def stage(options):
     repository_commit = run(["git", "-C", str(repository), "rev-parse", "HEAD"])
     if not SOURCE_COMMIT.fullmatch(repository_commit):
         raise ValueError("The source repository commit is unavailable")
+    reused_commit = options.reused_arm64_commit
+    if reused_commit and (options.release or not SOURCE_COMMIT.fullmatch(reused_commit)):
+        raise ValueError("Only an unpublished build may reuse the archive of a named commit")
     fingerprint, hooks, capability_hash = source_outputs(
         repository, source, contract, inputs, options.go
     )
@@ -649,6 +659,7 @@ def stage(options):
             capability_hash,
             repository_commit,
             inputs.admit(source_file(source, "LICENSE")),
+            reused_commit,
         )
         if host in assets:
             raise ValueError("A duplicate native host asset was refused")
@@ -711,6 +722,7 @@ def main():
     parser.add_argument("--release-tag", default="")
     parser.add_argument("--release-version", default="")
     parser.add_argument("--release-channel", required=True)
+    parser.add_argument("--reused-arm64-commit", default="")
     parser.add_argument("--output", type=Path, required=True)
     options = parser.parse_args()
     options.release = options.release == "true"

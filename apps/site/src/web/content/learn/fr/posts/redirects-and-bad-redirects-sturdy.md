@@ -2,7 +2,7 @@
 type: post
 slug: redirects-and-bad-redirects-sturdy
 locale: fr
-translates: 'a57fb7db7b14'
+translates: '20950f4d756a'
 title: 'Redirections et mauvaises redirections : le cas de Sturdy'
 summary: Une mauvaise redirection est un changement de direction d’une seule main, sans l’index. Oxey a inscrit cette règle dans un analyseur, a demandé au générateur d’en faire peu, et a obtenu la disposition Sturdy. Ce billet montre pourquoi une note ne va pas sans la définition de ses mesures.
 description: Comment la règle « sans l’index » des mauvaises redirections a façonné la disposition Sturdy, et pourquoi une note doit garder la définition de ses mesures.

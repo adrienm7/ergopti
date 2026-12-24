@@ -381,6 +381,7 @@ local BRIDGE_MODULES = {
 	metrics_typing        = "metrics.ui.metrics_typing.bridge",
 	model_browser         = "ai.ui.model_browser.bridge",
 	onboarding            = "onboarding.ui.bridge",
+	keyboards_editor      = "tap_hold.ui.keyboards_editor",
 	layout_manager        = "layouts.ui.layout_manager.bridge",
 	layout_editor_window  = "layouts.ui.layout_manager.editor_bridge",
 	paths_editor          = "settings.ui.paths_editor.bridge",

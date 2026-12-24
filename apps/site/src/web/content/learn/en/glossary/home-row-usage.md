@@ -33,7 +33,7 @@ layouts with the lowest [same-finger bigrams](term:same-finger-bigram) also
 tend to have lower home row use, and that pressing a home key can still need a
 move if the finger was elsewhere.
 
-In Ergopti's analyser, `home_row` is the share of the non-thumb, non-modifier
+In Ergopti's analyzer, `home_row` is the share of the non-thumb, non-modifier
 presses on the home row; a higher value is better. `top_row`, `bottom_row` and
 `number_row` give the other rows, for information only. Rows are logical: on a
 column-staggered keyboard a key's row is its rank in its column.

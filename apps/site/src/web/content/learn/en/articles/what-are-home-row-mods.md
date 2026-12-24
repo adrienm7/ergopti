@@ -89,7 +89,7 @@ character when tapped and acts as a [modifier key](term:modifier-key) when
 held. The QMK firmware documentation puts it simply: a mod-tap key "acts like
 a modifier when held, and a regular keycode when tapped". In QMK you write it
 as `MT(MOD_LCTL, KC_A)`, or with a shortcut such as `LCTL_T(KC_A)`. ZMK, another
-keyboard firmware, calls the same idea a hold-tap and ships a ready behaviour,
+keyboard firmware, calls the same idea a hold-tap and ships a ready behavior,
 `&mt`, written like `&mt LSHIFT A`.
 
 A close cousin is the [layer-tap](term:layer-tap), which switches to another
@@ -131,7 +131,11 @@ order read as a line (Shift, Ctrl, GUI, Alt) a poor choice that overloads the
 pinky. These are conventions, not rules: pick the order that puts the modifiers
 you use most on the fingers you trust most.
 
-## Why do people use home row mods?
+## Are home row mods worth it?
+
+They are worth a try if shortcuts fill your day, if your keyboard has few keys, or if you dislike
+reaching for its corners. They suit you less if you type fast and mostly prose, or if you want a
+setting that works without any tuning. People who keep them give three reasons.
 
 - **Less reaching.** Shortcuts no longer need a pinky stretched to a corner.
   Both hands stay on the home row.
@@ -145,7 +149,7 @@ you use most on the fingers you trust most.
 Some people choose them for comfort. There is no strong study showing that
 home row mods prevent pain or injury, so treat comfort claims as personal
 experience, not medical advice. If typing hurts, see a health professional;
-[Typing ergonomics and RSI](article:typing-ergonomics-and-rsi) summarises what
+[Typing ergonomics and RSI](article:typing-ergonomics-and-rsi) summarizes what
 medical sources say.
 
 ## Why do home row mods trigger by mistake?
@@ -192,7 +196,7 @@ With [permissive hold](term:permissive-hold), QMK chooses the hold as soon as
 another key is pressed _and released_ while the tap-hold key is still down,
 even before the tapping term ends. That matches a real shortcut: you hold F,
 tap C, then let go of F. A roll usually releases the first key first, so it
-stays a tap. ZMK's closest equivalent is the `balanced` flavour, and kanata's
+stays a tap. ZMK's closest equivalent is the `balanced` flavor, and kanata's
 is `tap-hold-release`. The guide says permissive hold helps with a high
 tapping term but can cause misfires with a low one.
 
@@ -202,7 +206,7 @@ tapping term but can cause misfires with a low one.
 moment any other key goes down. It makes shortcuts instant, which suits a
 thumb key or a dedicated modifier. On letters it turns every roll into a
 shortcut, which is why the guide calls it "strongly discouraged" for home row
-mods. QMK names it `HOLD_ON_OTHER_KEY_PRESS`; ZMK's `hold-preferred` flavour
+mods. QMK names it `HOLD_ON_OTHER_KEY_PRESS`; ZMK's `hold-preferred` flavor
 and kanata's `tap-hold-press` behave the same way.
 
 ### Quick tap
@@ -235,13 +239,13 @@ Several tools use that:
   other hand is pressed, using a `defhands` block that says which keys belong
   to which hand.
 - precondition's guide describes "bilateral combinations", a community
-  add-on by Manna Harbour built on the same idea.
+  add-on by Manna Harbor built on the same idea.
 
 Kanata has the same prior-idle idea, `require-prior-idle`, described in its
 configuration guide as equivalent to ZMK's.
 
 ZMK's own page includes a "timeless home row mods" example that combines the
-`balanced` flavour, `require-prior-idle-ms` and positional hold-taps.
+`balanced` flavor, `require-prior-idle-ms` and positional hold-taps.
 
 ## What else can go wrong with home row mods?
 
@@ -261,9 +265,9 @@ QMK's documentation says there is no single perfect configuration for home row
 mods. Its suggested starting point uses a 250 ms tapping term with permissive
 hold and opposite-hand rules.
 
-## Do you need a programmable keyboard?
+## Can you use home row mods on Windows or a Mac without a special keyboard?
 
-No, but it helps. There are two places where home row mods can live.
+Yes, with a program such as kanata or Karabiner-Elements, but a programmable keyboard helps. There are two places where home row mods can live.
 
 ### In the keyboard's firmware
 
@@ -286,7 +290,7 @@ it works with an ordinary laptop keyboard.
   from two parts of a rule. The part `to_if_alone` says what to send when the
   key is pressed alone. The part `to_if_held_down` says what to send when it is
   held.
-- [AutoHotkey](term:autohotkey) on Windows can script tap-hold behaviour, but
+- [AutoHotkey](term:autohotkey) on Windows can script tap-hold behavior, but
   you write the timing logic yourself.
 
 Software runs one step later than firmware, so it has to be careful not to
@@ -335,7 +339,7 @@ such as QMK or ZMK, or kanata, is the tool for that job.
 2. **Pick an order.** GACS on Windows and Linux, CAGS on macOS, is a common
    start. Mirror it on both hands.
 3. **Start safe.** Keep the default tapping term or a little more. Turn on the
-   options that favour taps while typing (flow tap or prior-idle, opposite-hand
+   options that favor taps while typing (flow tap or prior-idle, opposite-hand
    rules). Avoid hold on other key press on letters.
 4. **Use the other hand.** Hold the modifier on one hand and press the key on
    the other. It is the habit that makes misfires rare.

@@ -21,7 +21,9 @@ unseeded randomness; its counts only go down. Judge a cost by counting the work,
 or by a ratio on the same machine (`TestCostRatio`, `tools/test/lib/cost-ratio.cjs`).
 
 Every night `unstable-tests.yml` does this for the four suites on `dev` and names
-what varied in its summary. The seed it prints replays the same rounds here.
+what varied in its summary. The seed it prints replays the same rounds here. It also
+reloads the Windows driver on a real Windows while a key is pressed, with slow keys:
+one press lost turns it red, and its trace says where that press went.
 
 A test gives back what it takes, also when it fails: one failure that kept the
 configuration barrier turned twenty later tests red, and which ones depended on
@@ -32,14 +34,17 @@ the order.
   window, language…). « Test LEFT process state behind (…) » names the test to
   repair, never the ones after it. State nobody owns (the application in front,
   an expansion to undo) is put back before each test by `ProcessStatePutBack`.
+  The Wine list excuses what Wine cannot do, never what a listed test leaves.
 - macOS and Linux: production modules and test helpers are loaded again for each
   file (`_shared/tests/lua/core_lifecycle/module_isolation.lua`).
 - The desktop is shared: a case that is not about the focus runs its typing in
   `TestWithFixedFocus`, and the output host is the suite's fake one.
 
-To find who broke a test in one order, replay its batch with the printed seed and
-evaluate the broken condition after each test: the first test where it holds is
-the one that left it.
+To find who broke a Windows test in one order, give the red line and the seed:
+`npm run find:order-culprit -- --red="<file> - <test>" --shuffle=<seed>`. It runs
+smaller and smaller sets of the tests before it and prints the ones that are
+enough. For Lua, replay the batch with the printed seed and evaluate the broken
+condition after each test: the first test where it holds is the one that left it.
 
 A wait has one of three bounds:
 

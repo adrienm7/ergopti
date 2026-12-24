@@ -145,12 +145,31 @@ check(
 const swiftJob = withoutFullLineComments(pipeline.job('package-macos'));
 check(swiftJob.length > 100, '`package-macos` is absent or empty');
 check(
-	/^\s+runs-on:\s*macos-[A-Za-z0-9._-]+\s*$/m.test(swiftJob),
+	/^\s+runs-on:\s*\$\{\{ inputs\.release && 'macos-latest' \|\| 'macos-26-intel' \}\}\s*$/m.test(
+		swiftJob
+	),
 	'`package-macos` must build the launcher on a real macOS runner'
 );
-// The launcher cell is one E2E cell on the build host: the same macOS 26.
+// The launcher is tested on Apple silicon macOS 26, beside the stages of a run that
+// publishes nothing, whose Build runs on Intel.
+for (const release of [true, false]) {
+	const context = { source_sha: 'a'.repeat(40), run_id: '1', event_name: 'push', release };
+	const runners = ['e2e', 'build']
+		.flatMap((stage) =>
+			['plan', 'applePlan'].flatMap((plan) =>
+				macPlans[plan](stage, { ...context, scenarios: ['clean', 'upgraded'] })
+			)
+		)
+		.filter(({ role }) => ['launcher-native', 'package-macos'].includes(role))
+		.map(({ runner }) => runner);
+	check(
+		runners.join() === ['macos-latest', release ? 'macos-latest' : 'macos-26-intel'].join(),
+		`the launcher cell and Build run on their own machine (release: ${release})`
+	);
+}
+// The launcher cell is one E2E cell on macOS 26, the macOS Build uses.
 const LAUNCHER_CELLS = macPlans
-	.plan('e2e', {
+	.applePlan('e2e', {
 		source_sha: 'a'.repeat(40),
 		run_id: '1',
 		event_name: 'push',
@@ -161,15 +180,8 @@ const LAUNCHER_CELLS = macPlans
 check(
 	LAUNCHER_CELLS.length === 1 &&
 		/^macos-/.test(LAUNCHER_CELLS[0].runner) &&
-		LAUNCHER_CELLS[0].runner ===
-			macPlans.plan('build', {
-				source_sha: 'a'.repeat(40),
-				run_id: '1',
-				event_name: 'push',
-				release: false,
-				scenarios: ['clean']
-			})[0].runner,
-	'the launcher XCTest must run in exactly one E2E cell, on the real macOS host Build uses'
+		LAUNCHER_CELLS[0].architecture === 'host',
+	'the launcher XCTest must run in exactly one E2E cell, on a real Apple silicon Mac of the newest macOS'
 );
 const launcherJob = withoutFullLineComments(
 	macRole.body(pipeline.file(MACOS_BOX), 'launcher-native')
@@ -667,6 +679,8 @@ const ALLOWED_JOB_IFS = {
 	'macos-rows-ok': 'always() && !inputs.tail',
 	// Its cells wait for the native builds to end; Build still needs both jobs green.
 	'e2e-hs': require('./fixtures/macos-stage-source.cjs').E2E_CONDITION,
+	// The Apple silicon cells of a run that publishes nothing, and their verdict.
+	...require('./fixtures/macos-stage-source.cjs').APPLE_CONDITIONS,
 	'linux-rows-ok': 'always() && !inputs.tail',
 	'integration-ahk': 'inputs.tail',
 	'integration-hs': 'inputs.tail',
@@ -690,7 +704,8 @@ for (const rel of Object.values(BOX_FILES)) {
 					.join(' and ')} may`
 		);
 		check(
-			pipeline.field(boxJob.body, 'continue-on-error') === null,
+			pipeline.field(boxJob.body, 'continue-on-error') ===
+				require('./fixtures/macos-stage-source.cjs').toleranceOf(boxJob.id),
 			`${rel}: job \`${boxJob.id}\` must not set continue-on-error; its failure must fail the box`
 		);
 	}
@@ -873,25 +888,23 @@ for (const release of [false, true]) {
 			scenarios
 		})
 		.filter((cell) => cell.role === 'launch');
-	// Each processor family launches every scenario exactly once, in canonical
-	// order, across its lots; the last Apple silicon lot runs on macOS 26.
-	const appleSilicon = release
+	// Each processor launches every scenario exactly once, in canonical order. A
+	// release holds both, the last Apple silicon lot on macOS 26; any other run
+	// launches on Intel, its last lot on macOS 26, and on Apple silicon beside.
+	const expected = release
 		? [
 				['macos-15', 'clean'],
 				['macos-15', 'karabiner_config'],
 				['macos-latest', 'upgraded'],
-				['macos-latest', 'source_logs']
+				['macos-latest', 'source_logs'],
+				...scenarios.map((scenario) => ['macos-15-intel', scenario])
 			]
 		: [
-				['macos-15', 'clean'],
-				['macos-15', 'karabiner_config'],
-				['macos-15', 'upgraded'],
-				['macos-latest', 'source_logs']
+				['macos-15-intel', 'clean'],
+				['macos-15-intel', 'karabiner_config'],
+				['macos-15-intel', 'upgraded'],
+				['macos-15-intel', 'source_logs']
 			];
-	const expected = [
-		...appleSilicon,
-		...(release ? scenarios.map((scenario) => ['macos-15-intel', scenario]) : [])
-	];
 	check(
 		JSON.stringify(
 			cells.flatMap((cell) =>

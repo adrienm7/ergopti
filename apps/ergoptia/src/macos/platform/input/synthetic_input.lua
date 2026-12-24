@@ -669,7 +669,8 @@ end
 --- Ergopti gesture used a mouse button internally.
 --- @param owner string Stable producer/feature owner.
 --- @param event_type integer Native mouse event type.
---- @param position table Native mouse position.
+--- @param position table Native mouse position; for a turn of the wheel, its
+--- { horizontal, vertical } notches.
 --- @param options table|nil { phase, modifiers, source_state_id, click_state, button_number }.
 --- @param cleanup boolean Whether this is an already-owned release/compensation.
 --- @return table|nil prepared Opaque prepared event owner.
@@ -694,6 +695,9 @@ local function prepare_mouse_event(owner, event_type, position, options, cleanup
 	end
 
 	local constructed, event_or_error = xpcall(function()
+		if event_type == event_types.scrollWheel then
+			return event_api.newScrollEvent(position, options.modifiers, "line")
+		end
 		return new_mouse_event(event_type, position, options.modifiers)
 	end, debug.traceback)
 	if not constructed or event_or_error == nil or event_or_error == false then
@@ -791,6 +795,23 @@ end
 --- @return string|nil detail Construction/tagging refusal detail.
 function M.prepare_mouse_event(owner, event_type, position, options)
 	return prepare_mouse_event(owner, event_type, position, options, false)
+end
+
+
+--- Prepares one turn of the wheel, posted or discarded like a mouse event. It
+--- carries no modifier, whatever the hand holds: Ctrl or Cmd still down from
+--- the shortcut that asked for it would zoom instead of scrolling.
+--- @param owner string Stable producer/feature owner.
+--- @param horizontal integer Notches, positive to the left as Quartz counts them.
+--- @param vertical integer Notches, positive up.
+--- @return table|nil prepared Opaque prepared event owner.
+--- @return string|nil detail Construction/tagging refusal detail.
+function M.prepare_scroll_event(owner, horizontal, vertical)
+	if math.tointeger(horizontal) == nil or math.tointeger(vertical) == nil then
+		return nil, "scroll offsets must be integers"
+	end
+	return prepare_mouse_event(owner, event_types.scrollWheel, { horizontal, vertical },
+		{ phase = "down", modifiers = {} }, false)
 end
 
 
@@ -1482,7 +1503,7 @@ local function build_key_pair(batch, modifiers, key, unicode, loopback, selftest
 	local ordinal = tx.next_ordinal + 1
 	-- Unicode text rides a carrier key the user is not holding: a key-down of a
 	-- key still down is lost, and with it the replacement's first character.
-	local code = unicode and require("clipboard.adapters.unicode_carrier").keycode() or key
+	local code = unicode and require("platform.input.unicode_carrier").keycode() or key
 	local down = assert(new_key_event(modifiers, code, true),
 		"platform.input.synthetic_input: newKeyEvent returned nil for keyDown")
 	local up = assert(new_key_event(modifiers, code, false),
@@ -2238,7 +2259,7 @@ function M.keyStrokes(batch, value)
 	local observable_start = batch.has_observable_action
 	local first_observable_start = batch.first_observable_ordinal
 	local ok, err = xpcall(function()
-		if select(2, require("clipboard.adapters.unicode_carrier").keycode()) then
+		if select(2, require("platform.input.unicode_carrier").keycode()) then
 			defer_diagnostic("debug",
 				"Synthetic text moved off a held key (%d byte(s)); its first character would have been lost.",
 				#value)

@@ -112,9 +112,9 @@ helpers.describe("a key set apart among the engine's other rules (keyboards-apar
 			keys = { right_ctrl = { tap_action = "one_shot_shift", hold_modifier = "shift", time_activation_seconds = 0.2 },
 				caps_lock = { hold_layer = "nav", time_activation_seconds = 0.2 } },
 			nav_layer = { [TAB] = { mods = {}, keys = { KEY_LEFT } } },
-			keyboards = { [PAD] = {
-				space = { binding = "tap_hold__pad__Space", config = { enabled = false } },
-				tab = { binding = "tap_hold__pad__Tab", config = { tap_action = "copy", time_activation_seconds = 0.2 } } } },
+			keyboards = { [PAD] = { keys = {
+				space = { evdev = SPACE, binding = "tap_hold__pad__Space", config = { enabled = false } },
+				tab = { evdev = TAB, binding = "tap_hold__pad__Tab", config = { tap_action = "copy", time_activation_seconds = 0.2 } } } } },
 			keyboard_of = function(source) return source == "b" and PAD or nil end,
 			key_text = function(code) return code == SPACE and "z" or nil end,
 			plan_text = function() return { { keycode = SPACE, mods = { "shift" } } } end,
@@ -173,7 +173,7 @@ helpers.describe("what the manager says of a key set apart (keyboards-apart-mana
 
 	helpers.it("builds the engine it always built when no keyboard is set apart", function()
 		with_pad(GENERAL, function(drive, s)
-			helpers.assert_eq(s.engine.keyboards, nil)
+			helpers.assert_eq(s.engine.keyboards, false)
 			helpers.assert_eq(s.engine.keyboard_of, nil)
 			local _, actions = drive({ { CAPS, DOWN, 0, "b" }, { CAPS, UP, 60, "b" } })
 			helpers.assert_eq(actions, "copy")

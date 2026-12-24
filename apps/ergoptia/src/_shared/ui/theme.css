@@ -1,22 +1,20 @@
 /* _shared/ui/theme.css */
 
-/* =========================================================================== */
-/* Shared theme: the one place the shared pages write their recurring colours. */
-/* A page that uses a token links this stylesheet before its own. Windows      */
-/* serves it from the shared virtual host; macOS and Linux inline it like any  */
-/* other local stylesheet.                                                     */
-/*                                                                             */
-/* Two layers:                                                                 */
-/* 1. The palette names a colour once. Its tokens are static: a page that      */
-/*    wants the dark appearance's red writes var(--theme-red-dark) itself.     */
-/* 2. The semantic tokens flip with the appearance. They hold the three looks  */
-/*    the pages share today: the system look of the editors, the dialog look   */
-/*    of the error, diagnostics and update pages, and the metrics dashboards.  */
-/*    A page maps its own token names onto them, so its rules are unchanged.   */
-/*                                                                             */
-/* Every colour a page spells lives here, even one that a single page uses;    */
-/* tools/lint/hex-colours.cjs counts any literal a page types instead.         */
-/* =========================================================================== */
+/* Shared theme: the one place the shared pages write their recurring colours.
+   A page that uses a token links this stylesheet before its own. Windows
+   serves it from the shared virtual host; macOS and Linux inline it like any
+   other local stylesheet.
+
+   Two layers:
+   1. The palette names a colour once. Its tokens are static: a page that
+      wants the dark appearance's red writes var(--theme-red-dark) itself.
+   2. The semantic tokens flip with the appearance. They hold the three looks
+      the pages share today: the system look of the editors, the dialog look
+      of the error, diagnostics and update pages, and the metrics dashboards.
+      A page maps its own token names onto them, so its rules are unchanged.
+
+   Every colour a page spells lives here, even one that a single page uses;
+   tools/lint/hex-colours.cjs counts any literal a page types instead. */
 
 /* ========================= */
 /* ========================= */
@@ -347,6 +345,8 @@
 /* The smallest side of a pointer target, 44 px (WCAG 2.5.5). */
 :root {
 	--theme-target-min: 2.75rem;
+	/* Centers one line of text in a target. */
+	--theme-target-room: max(0rem, (var(--theme-target-min) - 1.5em) / 2);
 }
 
 /* Every pointer target is at least 44 by 44 px (WCAG 2.5.5, the maintainer's
@@ -396,25 +396,31 @@
 	min-inline-size: var(--theme-target-min);
 }
 
+/* A minimum size leaves a disclosure's title at the top of its target: the room
+   centers a line of 1.5, the alignment a shorter one. */
+:where(summary) {
+	align-content: center;
+	padding-block: var(--theme-target-room);
+}
+
+/* Browsers shift boxes to tick and group titles by 2 to 4 px: both start on the
+   edge of the texts around them. */
+:where(input[type='checkbox'], input[type='radio'], legend) {
+	margin-inline-start: 0;
+	padding-inline: 0;
+}
+
 /* Text a screen reader reads and the eye does not see: the h1 of a window
-   whose title is its title bar, so its outline starts at the top level. */
-.theme-sr-only {
+   whose title is its title bar, so its outline starts at the top level. And a
+   metrics chart's values for the keyboard (metrics_chart_values.js), until the
+   focus enters them: then a panel over the window's corner, so the dashboard's
+   layout never moves. */
+.theme-sr-only,
+.theme-chart-values:not([open]):not(:focus-within) {
 	clip-path: inset(50%);
 	height: 0.0625rem;
 	min-block-size: 0;
 	min-inline-size: 0;
-	overflow: hidden;
-	position: absolute;
-	white-space: nowrap;
-	width: 0.0625rem;
-}
-
-/* A metrics chart's values for the keyboard (metrics_chart_values.js): out
-   of sight until the focus enters it, then a panel over the window's corner
-   so the dashboard's layout never moves. */
-.theme-chart-values:not([open]):not(:focus-within) {
-	clip-path: inset(50%);
-	height: 0.0625rem;
 	overflow: hidden;
 	position: absolute;
 	white-space: nowrap;

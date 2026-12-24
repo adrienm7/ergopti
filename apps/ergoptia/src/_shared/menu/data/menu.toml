@@ -3891,6 +3891,17 @@ id = "edit_nav_layer"
 i18n = "menu.tapholds.edit_nav_layer"
 platforms = ["ahk", "hs", "linux"]
 
+# The keys one keyboard sets apart (tap_hold.toml [keyboards]), edited in their
+# own window (_shared/ui/keyboards_editor). Windows names a key's keyboard only
+# once the key is delivered, so its row is greyed with that reason.
+[[menu.tap_holds_menu]]
+type = "command"
+id = "keyboards_editor_open"
+i18n = "menu.tapholds.keyboards"
+platforms = ["hs", "linux"]
+unavailable = "grey"
+reason_key = "platform_reason.keyboards_apart_need_the_key_source"
+
 # word_delimiter_defs (20 entries) lived here and was read by nobody on any
 # driver — not a duplicate, simply unreferenced. Its i18n keys are still in the
 # locale files because the hotstrings config window uses them directly.

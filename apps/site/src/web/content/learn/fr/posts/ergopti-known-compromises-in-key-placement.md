@@ -2,13 +2,15 @@
 type: post
 slug: ergopti-known-compromises-in-key-placement
 locale: fr
-translates: '1741d17797d0'
-title: 'Ergopti : les compromis assumés dans la place des touches'
-summary: Aucune disposition ne peut gagner sur tous les critères à la fois, et l’auteur d’Ergopti dresse lui-même la liste de ses points faibles. K est loin sur un clavier ISO, Q et Z étirent l’auriculaire, J et W ont des places que d’autres lettres pourraient réclamer. L’échange de À et È a aussi coûté un peu de logique.
-description: Les touches que l’auteur d’Ergopti présente lui-même comme des compromis, K, Q, Z, J, W, À et È, et les raisons données pour chacune.
+translates: '8a35886fbefb'
+title: 'Ergopti : ses compromis assumés, place des touches et même doigt'
+summary: L’auteur d’Ergopti dresse lui-même la liste de ses points faibles. K est loin sur un clavier ISO, Q et Z étirent l’auriculaire, J et W ont des places que d’autres lettres pourraient réclamer. Un même doigt tape encore CT, PT et, en anglais, EO et OE. Ergopti+ résout ces paires.
+description: Ce que l’auteur d’Ergopti présente comme des compromis, la place de K, Q, Z, J, W, À et È, et les bigrammes de même doigt qui restent.
 keywords:
   - ergopti défauts
   - ergopti avis
+  - sfb ergopti
+  - bigrammes de même doigt ergopti
   - ergopti autocritiques
   - compromis disposition de clavier
 ---
@@ -21,11 +23,10 @@ des choix pour pousser chaque critère sans trop abîmer les autres.
 
 Parfois, tous les emplacements sont mauvais pour une touche, et il faut choisir le
 moins pire. Ergopti a donc des défauts, dont la page recense les principaux. Ce
-billet réunit ceux qui concernent **la place des touches**. Le plus visible, le E
+billet réunit ceux qui concernent **la place des touches**, et les paires qu’un même
+doigt tape encore. Le plus visible, le E
 sur le majeur, a son propre billet :
 [Pourquoi Ergopti place le E sur le majeur](post:why-ergopti-puts-e-where-it-is).
-Quant aux paires encore tapées d’un même doigt, elles sont dans
-[Les bigrammes de même doigt qui restent dans Ergopti](post:ergopti-remaining-same-finger-bigrams).
 
 ## Des distances qui ne sont pas idéales
 
@@ -83,6 +84,40 @@ fallait donc le mettre sous un doigt fort plutôt que sur l’auriculaire. Les
 symboles en [AltGr](term:altgr), eux, n’ont pas bougé, car `\` sert plus souvent
 que `` ` ``, en particulier en LaTeX. Résultat : sur ces deux touches, les
 caractères en AltGr sont placés de façon moins logique.
+
+## Les bigrammes de même doigt qui restent
+
+Toutes les dispositions ont des [bigrammes de même doigt](term:same-finger-bigram) :
+la question est de savoir lesquels. L’auteur énumère ceux que garde Ergopti seule.
+Leur part mesurée est de {{data:analysis.ergopti.sfb.fr_wikipedia_1m}} sur
+l’échantillon de Wikipédia en français et de
+{{data:analysis.ergopti.sfb.en_wikipedia_1m}} sur celui en anglais. La façon de les
+compter est expliquée dans [Comment l’analyseur d’Ergopti compte les SFB et les
+SFS](post:how-we-measure-sfb).
+
+### CT, le moins pire des choix pour C
+
+CT engendre beaucoup de SFB. Mais C forme de toute manière un SFB avec l’une des
+quatre consonnes de la [rangée de repos](term:home-row) droite : c’est inévitable. CT
+est l’une des combinaisons les moins pires, car en fréquence d’apparition, les quatre
+paires se classent ainsi : **NC > CR > CT > SC**.
+
+### PT, dans le mot « optimisée »
+
+PT se tape aussi avec un seul doigt. Comme le dit l’auteur, il est triste de penser
+que pour quelqu’un qui utilise une disposition o**pt**imisée, l’écriture même de ce
+mot ne l’est pas.
+
+### EO et OE en anglais
+
+EO et OE n’existent pas en français. Ils sont en revanche assez fréquents en anglais,
+comme dans <span lang="en">people</span> et <span lang="en">does</span>.
+
+### Avec Ergopti+, ils disparaissent
+
+Tous ces SFB sont résolus par [Ergopti+](post:what-ergopti-plus-adds), y compris de
+plus rares qui ne sont pas cités ici. C’est ce que rendent possible sa touche de
+répétition ★ et sa touche virgule.
 
 ## De quoi se faire sa propre idée
 

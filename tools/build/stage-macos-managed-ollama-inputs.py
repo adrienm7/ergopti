@@ -82,6 +82,7 @@ def main():
     parser.add_argument("--release-tag", default="")
     parser.add_argument("--release-version", default="")
     parser.add_argument("--release-channel", required=True)
+    parser.add_argument("--reused-arm64-commit", default="")
     parser.add_argument("--output", type=Path, required=True)
     options = parser.parse_args()
     options.release = options.release == "true"

@@ -14,10 +14,17 @@ every rule of this page.
 - `<locale>/glossary/<slug>.md`: one glossary term per file, served at
   `/learn/glossary/<slug>`.
 - `<locale>/posts/<slug>.md`: technical posts, served at `/learn/blog/<slug>`.
+- `drafts/<locale>/<slug>.md`: articles whose steps nobody has tried yet on a real
+  machine. The site does not read them; a tried article moves to `<locale>/articles/`.
+- `<locale>/layouts/<slug>.md`: one keyboard layout per file, served at
+  `/learn/layouts/<slug>`, with our analyzer's measures after its text.
 - `<locale>/glossary-set.json`: the name and description of the locale's
   glossary (the `DefinedTermSet`).
 - `pages.json`: the product pages a body may link to, by id.
 - `demos.json`: the interactive demo hooks a term or a body may name.
+- `demo-drawings.json`: what each demo draws at build time, by page and by language. A demo
+  without an entry draws nothing yet.
+- `figures.json`: the keyboards a body may draw, with the options each one takes.
 - `data-keys.json`: the values a body may show from generated data.
 - `statuses.json`: how each language writes a release status.
 - `planned.json`: slugs planned but not written yet; a link to one is valid
@@ -37,7 +44,7 @@ Every file starts with `---`, the YAML block, and `---`. Common keys:
 
 | Key             | Required | Meaning                                                                                                                      |
 | --------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `type`          | yes      | `article`, `term` or `post`; must match the folder.                                                                          |
+| `type`          | yes      | `article`, `term`, `post` or `layout`; must match the folder.                                                                |
 | `slug`          | yes      | The file name without `.md`; lowercase words joined by `-`.                                                                  |
 | `locale`        | yes      | The locale folder (`en`, `fr`).                                                                                              |
 | `title`         | yes      | The page title, at most 65 characters (an article's or a post's at least 10). An article's title is the question it answers. |
@@ -63,10 +70,30 @@ A term's `summary` is its one-sentence definition; the body adds the detail.
 
 A `post` also has:
 
-| Key         | Required | Meaning                                                                                      |
-| ----------- | -------- | -------------------------------------------------------------------------------------------- |
-| `history`   | yes      | `{path, text}` entries: a repository file and a phrase of it where the post's topic is told. |
-| `changelog` | no       | Versions of the layout's changelog that introduced the topic (`2.1`).                        |
+| Key         | Required | Meaning                                                                                                                                                                  |
+| ----------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `history`   | yes      | `{path, text}` entries: a repository file and a phrase of it where the post's topic is told `removed: true` when the file is gone since: the Git history still holds it. |
+| `changelog` | no       | Versions of the layout's changelog that introduced the topic (`2.1`).                                                                                                    |
+
+## Pages written for one language
+
+An article may be written for French readers rather than translated: other
+examples, other measures, other sources. Its French file says `translates: none`,
+carries every key an English page carries, and passes the same checks, plus the
+French ones of TRANSLATING.md.
+
+A `layout` also has:
+
+| Key                | Required | Meaning                                                                                                               |
+| ------------------ | -------- | --------------------------------------------------------------------------------------------------------------------- |
+| `layout`           | yes      | The layout's name.                                                                                                    |
+| `made_for`         | yes      | The languages it was designed for (`fr`, `en`), on which its measures are shown.                                      |
+| `measured`         | yes      | Its id in the analyzer's library, listed in `layout_metrics_selection.json`; `none` when our keyboard cannot type it. |
+| `measured_version` | no       | The version measured, when the page tells of a later one.                                                             |
+
+Its body has four headings, the same for every layout: where it comes from, the
+idea, what it does well, what it costs. The studies the pages are written from
+are in the layouts package, `docs/research`.
 
 ## Dates
 
@@ -95,6 +122,9 @@ dates would be the graft's. An article's and a term's `dateModified` is its
   measured number of Ergopti or of another layout by hand: the analyser's
   output changes with the corpus and the layout version.
 - Demos: a line `::demo{name="<id>"}` alone, with an id of `demos.json`.
+- Figures: a line `::figure{name="<id>" <option>="<value>"}` alone, with an id and the
+  options of `figures.json`. The keyboard is drawn at build time, without a script, from the
+  same table as the generated values.
 - Platforms: Ergoptia's maturity on an OS is never written in the text. A
   sentence that lists Linux with Windows and macOS follows « Linux » with
   `{{data:platforms.ergoptia.linux.badge}}`, the status generated from the

@@ -58,9 +58,12 @@ const FORMER = Object.freeze({
 	'/studio/optimiser': '/lab/optimiser',
 	'/studio/essayer': '/lab/essayer',
 	'/editeur': '/lab',
-	'/benchmarks': '/ergopti/benchmarks',
-	'/informations': '/ergopti/informations',
-	'/utilisation': '/ergopti/installation',
+	'/benchmarks': '/fr/compare',
+	'/ergopti/benchmarks': '/fr/compare',
+	'/informations': '/fr/learn/layouts/ergopti',
+	'/ergopti/informations': '/fr/learn/layouts/ergopti',
+	'/utilisation': '/fr/download#layout',
+	'/ergopti/installation': '/fr/download#layout',
 	'/ergopti/utilisation': '/lab/essayer?layout=ergopti'
 });
 
@@ -70,15 +73,30 @@ const OLD_LINK = /(?:['"`(=]|ergopti\.fr)\/(?:ergopti-plus|studio)(?![-\w])/;
 const read = (file) => fs.readFileSync(file, 'utf8');
 const routeDir = (route) => path.join(ROUTES, ...route.split('/').filter(Boolean));
 
+/** The written pages of Learn, by the start of their address, and the folder of their files. */
+const WRITTEN = { '/learn/blog/': 'posts', '/learn/layouts/': 'layouts' };
+
 /** Whether a route (query dropped) is a real page of the site, not a redirect. */
-function isRealPage(route) {
-	const parts = route.split('?')[0].split('/').filter(Boolean);
+function isRealPage(address) {
+	const [route] = address.split(/[?#]/);
+	// A French page has the file of the English one, and its own words when it is written.
+	const [, language = 'en', page = '/'] = /^(?:\/(fr)(?=\/|$))?(\/.*)?$/.exec(route);
+	const start = Object.keys(WRITTEN).find((prefix) => page.startsWith(prefix));
+	if (start) {
+		const file = `${page.slice(start.length)}.md`;
+		return fs.existsSync(repoPaths.abs('site', 'content/learn', language, WRITTEN[start], file));
+	}
+	// One file serves the page of each system.
+	const parts = page
+		.replace(/^\/download\/(?:windows|macos|linux)$/, '/download/[system]')
+		.split('/')
+		.filter(Boolean);
 	// A page of the new shell sits in the (site) route group, which no URL shows, most of them
 	// in the folder of the pages that exist in every language.
 	const group = path.join(ROUTES, '(site)');
 	return [ROUTES, group, path.join(group, '[[lang=language]]')].some((root) => {
-		const page = path.join(root, ...parts, '+page.svelte');
-		return fs.existsSync(page) && !read(page).includes('<LegacyRedirect');
+		const file = path.join(root, ...parts, '+page.svelte');
+		return fs.existsSync(file) && !read(file).includes('<LegacyRedirect');
 	});
 }
 
@@ -183,6 +201,37 @@ async function main() {
 		);
 		for (const base of ['', '/dev'])
 			assert.equal(forward(from, `https://x${base}${from}/`), base + target, `${base}${from}`);
+	}
+	assert.equal(
+		forward('/informations', 'https://x/dev/informations#changelog'),
+		'/dev/fr/learn/blog/what-changed-in-each-ergopti-version#changelog',
+		'the versions of the layout have their own page'
+	);
+	for (const from of ['/benchmarks', '/ergopti/benchmarks'])
+		assert.equal(
+			forward(from, `https://x/dev${from}?layouts=bepo,ergopti&corpus=en_news_1m#la-table`),
+			'/dev/lab/comparer?layouts=bepo,ergopti&corpus=en_news_1m&corpus=fr_nemolivier&keyboard=iso#la-table',
+			`a comparison shared from ${from} opens in the Comparer, its own settings first`
+		);
+	assert.equal(
+		forward('/ergopti/benchmarks', 'https://x/ergopti/benchmarks?source=forum'),
+		'/fr/compare?source=forum',
+		'a query that sets nothing follows the bare address'
+	);
+	assert.ok(isRealPage(nav.LEGACY_PAGES['/benchmarks'].shared.target));
+	for (const [visited, landed] of [
+		['', '/fr/download#layout'],
+		['?a=1', '/fr/download?a=1#layout'],
+		['#linux', '/fr/download#linux'],
+		['#linux-solutions', '/fr/download/linux#problems']
+	]) {
+		const hash = visited.startsWith('#') ? visited : '';
+		assert.equal(
+			forward('/ergopti/installation', `https://x/ergopti/installation${visited}`),
+			landed
+		);
+		if (!visited.startsWith('?'))
+			assert.equal(nav.legacyTarget(nav.LEGACY_PAGES['/ergopti/installation'], hash), landed);
 	}
 	assert.equal(
 		forward('/studio/essayer', 'https://x/dev/studio/essayer?layout=ergopti#input-text'),

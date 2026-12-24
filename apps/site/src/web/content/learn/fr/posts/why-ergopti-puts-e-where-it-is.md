@@ -2,7 +2,7 @@
 type: post
 slug: why-ergopti-puts-e-where-it-is
 locale: fr
-translates: 'ae3da744607d'
+translates: '2e8c908dc100'
 title: Pourquoi Ergopti place le E sur le majeur et non sur l’index
 summary: Le E est la lettre la plus fréquente en français et en anglais, mais Ergopti le place sous le majeur gauche, pas sous l’index, plus fort. L’auteur donne trois raisons, moins de paires de même doigt, de meilleurs roulements et un index moins chargé, et dit ce qu’il y perd. Ce billet distingue ce qui est écrit du reste.
 description: Pourquoi Ergopti met le E sous le majeur gauche et les voyelles à gauche, d’après les notes de l’auteur et les anciens fichiers de la disposition.
@@ -173,7 +173,7 @@ a interverti le C et le G, et tous les analyseurs l’ont notée un peu moins bi
 L’auteur a tout de même gardé l’échange. Le C est devenu plus accessible, CH est devenu un roulement
 vers l’intérieur et `cd` a perdu son SFB. À l’usage, d’après le journal, CT se révèle moins gênant que
 SC. Les autres paires qui restent sont dans
-[Les bigrammes de même doigt qui restent dans Ergopti](post:ergopti-remaining-same-finger-bigrams).
+[Les compromis assumés d’Ergopti](post:ergopti-known-compromises-in-key-placement).
 
 ## Ce que les archives ne disent pas
 

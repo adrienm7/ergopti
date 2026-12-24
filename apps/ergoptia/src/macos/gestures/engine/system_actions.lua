@@ -181,7 +181,7 @@ end
 --- @param label string What the command does, for the log.
 --- @param parent string|nil Action parent.
 --- @return boolean started
-local function run_logged(executable, args, label, parent)
+function M.run_logged(executable, args, label, parent)
 	Logger.start(LOG, "%s…", label)
 	local started = AuxOwner.run(executable, args, label, function(ok, _, stderr)
 		if ok then
@@ -200,7 +200,7 @@ end
 --- @param parent string|nil
 --- @return boolean started
 local function run_script_logged(script, label, parent)
-	return run_logged(M.OSASCRIPT_BIN, { "-e", script }, label, parent)
+	return M.run_logged(M.OSASCRIPT_BIN, { "-e", script }, label, parent)
 end
 
 
@@ -308,7 +308,7 @@ function M.open_app(value, parent)
 		Logger.error(LOG, "open_app refused an invalid application '%s'.", tostring(value))
 		return false
 	end
-	return run_logged(M.OPEN_BIN, args, "Open " .. value, parent)
+	return M.run_logged(M.OPEN_BIN, args, "Open " .. value, parent)
 end
 
 --- Asks the frontmost application to quit, as its own Quit command does.
@@ -330,7 +330,7 @@ end
 --- @return boolean started
 function M.force_quit_frontmost(parent, acted_from)
 	return with_frontmost("Force quit the frontmost application", function(pid, bundle_id)
-		return run_logged(M.KILL_BIN, { "-KILL", pid }, "Force quit " .. bundle_id, parent)
+		return M.run_logged(M.KILL_BIN, { "-KILL", pid }, "Force quit " .. bundle_id, parent)
 	end, parent, acted_from)
 end
 
@@ -427,7 +427,7 @@ end
 --- @param parent string|nil
 --- @return boolean started
 function M.sleep_displays(parent)
-	return run_logged(M.PMSET_BIN, { "displaysleepnow" }, "Sleep the displays", parent)
+	return M.run_logged(M.PMSET_BIN, { "displaysleepnow" }, "Sleep the displays", parent)
 end
 
 --- Switches the system appearance between light and dark.
@@ -534,7 +534,7 @@ end
 --- @return boolean started
 function M.remove_quarantine_selection(parent)
 	return with_finder_selection("Remove the quarantine", function(paths)
-		run_logged(M.XATTR_BIN, with_paths({ "-r", "-d", M.QUARANTINE_ATTRIBUTE }, paths),
+		M.run_logged(M.XATTR_BIN, with_paths({ "-r", "-d", M.QUARANTINE_ATTRIBUTE }, paths),
 			string.format("Remove the quarantine from %d item(s)", #paths), parent)
 	end, parent)
 end
@@ -544,7 +544,7 @@ end
 --- @return boolean started
 function M.make_executable_selection(parent)
 	return with_finder_selection("Make executable", function(paths)
-		run_logged(M.CHMOD_BIN, with_paths({ "+x" }, paths),
+		M.run_logged(M.CHMOD_BIN, with_paths({ "+x" }, paths),
 			string.format("Make %d item(s) executable", #paths), parent)
 	end, parent)
 end
@@ -554,7 +554,7 @@ end
 --- @return boolean started
 function M.open_terminal_here(parent)
 	return with_finder_folder("Open a terminal here", function(folder)
-		run_logged(M.OPEN_BIN, { "-a", M.TERMINAL_APPLICATION, folder }, "Open Terminal in the Finder folder", parent)
+		M.run_logged(M.OPEN_BIN, { "-a", M.TERMINAL_APPLICATION, folder }, "Open Terminal in the Finder folder", parent)
 	end, parent)
 end
 
@@ -585,7 +585,7 @@ function M.new_text_file_here(parent)
 		local path = M.create_new_text_file(folder)
 		if not path then return end
 		Logger.info(LOG, "Created the text file '%s'.", path)
-		run_logged(M.OPEN_BIN, { "-R", path }, "Reveal the new text file", parent)
+		M.run_logged(M.OPEN_BIN, { "-R", path }, "Reveal the new text file", parent)
 	end, parent)
 end
 

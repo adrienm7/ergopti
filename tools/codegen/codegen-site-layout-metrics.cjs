@@ -66,6 +66,55 @@ function round(value, digits) {
 	return Math.round(value * factor) / factor;
 }
 
+/** Every sign of a dead key's table is under a character, or under a second dead key, itself included. */
+const DEAD_TYPED = 'dead:';
+
+/**
+ * What each key types alone, for the drawing of the layout.
+ * @param {{rows: Object<string, Array>, dead?: Object<string, object>}} layout A layout of the library.
+ * @returns {Object<string, string|{dead: string}>} By key code: a character, or a dead key with the
+ *   sign it gives alone, empty when the layout names none.
+ */
+function keysAlone({ rows, dead }) {
+	const alone = ({ dead: state }) => {
+		const signs = [' ', DEAD_TYPED + state].map((key) => dead[state][key]);
+		return { dead: signs.find((sign) => typeof sign === 'string') ?? '' };
+	};
+	return Object.fromEntries(
+		Object.entries(rows)
+			.filter(([, [base]]) => base)
+			.map(([code, [base]]) => [code, typeof base === 'string' ? base : alone(base)])
+	);
+}
+
+/**
+ * What the site says of a layout beside its figures.
+ * @param {object} layout A layout of the library.
+ * @param {boolean} compared Whether it stands in the comparison table.
+ * @returns {object} Its entry in the dataset.
+ */
+function described(layout, compared) {
+	return {
+		id: layout.id,
+		name: layout.name,
+		language: layout.language,
+		origin: layout.origin,
+		source: layout.source,
+		authors: layout.authors || [],
+		licence: layout.licence || null,
+		url: layout.url || null,
+		compared,
+		keys: keysAlone(layout)
+	};
+}
+
+/**
+ * Every layout the site measures: the compared ones, then those only their own page shows.
+ * @param {{layouts: string[], page_only: string[]}} selection The committed selection.
+ * @returns {string[]} The layouts' ids.
+ */
+const measuredLayouts = ({ layouts, page_only: pageOnly }) => [...layouts, ...pageOnly];
+
 /**
  * Builds the dataset.
  * @returns {object} The dataset.
@@ -73,13 +122,14 @@ function round(value, digits) {
  */
 function buildDataset() {
 	const selection = JSON.parse(readText(SELECTION));
+	const measured = measuredLayouts(selection);
 	const en = products.fillCatalogue(
 		JSON.parse(readText(repoPaths.rel('i18n', 'data/locales/en.json')))
 	);
 	const { engine, data, tables } = loadAnalyzer(selection.corpora);
 	const library = new Map(engine.libraryLayouts().map((layout) => [layout.id, layout]));
 	const corpusMeta = new Map(data.corpora.map((corpus) => [corpus.id, corpus]));
-	for (const id of selection.layouts)
+	for (const id of measured)
 		if (!library.has(id)) throw new Error(`${SELECTION}: ${id} is not in the analyzer library`);
 	for (const id of selection.corpora)
 		if (!corpusMeta.has(id)) throw new Error(`${SELECTION}: ${id} is not a built-in corpus`);
@@ -103,7 +153,7 @@ function buildDataset() {
 			licence: meta.licence,
 			attribution: meta.attribution,
 			url: meta.url,
-			results: selection.layouts.map((layoutId) => {
+			results: measured.map((layoutId) => {
 				const result = engine.analyse(library.get(layoutId), table, {});
 				return {
 					layout: layoutId,
@@ -132,19 +182,7 @@ function buildDataset() {
 		engine: ANALYZER_ENGINE,
 		method:
 			'Each value is analyse() of the layout on the corpus n-gram table with the Comparer defaults (keyboard, weights, fingering). The mark is an index on the score where QWERTY reads 100 on that corpus: higher is better.',
-		layouts: selection.layouts.map((id) => {
-			const layout = library.get(id);
-			return {
-				id,
-				name: layout.name,
-				language: layout.language,
-				origin: layout.origin,
-				source: layout.source,
-				authors: layout.authors || [],
-				licence: layout.licence || null,
-				url: layout.url || null
-			};
-		}),
+		layouts: measured.map((id) => described(library.get(id), selection.layouts.includes(id))),
 		metrics,
 		corpora
 	};
@@ -160,4 +198,11 @@ function render() {
 
 if (require.main === module) writeOrCheck({ output: OUTPUT, script: SCRIPT, render });
 
-module.exports = Object.freeze({ OUTPUT, SELECTION, SCHEMA_VERSION, buildDataset, render });
+module.exports = Object.freeze({
+	OUTPUT,
+	SELECTION,
+	SCHEMA_VERSION,
+	buildDataset,
+	measuredLayouts,
+	render
+});

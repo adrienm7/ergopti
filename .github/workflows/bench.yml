@@ -31,6 +31,11 @@ on:
         description: 'Commit or branch to time beside this one, in turn, on the same Windows machine'
         required: false
         default: ''
+      reload_losses:
+        description: 'Count the presses lost over 200 reloads of this version and of the baseline'
+        type: boolean
+        required: false
+        default: false
       native_patch:
         description: 'Native source to publish with the pinned toolset: a git diff, gzip then base64'
         required: false
@@ -151,17 +156,7 @@ jobs:
         run: npm ci
 
       - name: Install the authenticated AutoHotkey runtime
-        shell: pwsh
-        run: |
-          $shared = node -p "require('./tools/lib/repo-paths.cjs').abs('ergoptia.shared')"
-          $contract = Get-Content -Raw (Join-Path $shared 'updater/data/windows_release_toolchain.json') | ConvertFrom-Json
-          $archive = Join-Path $env:RUNNER_TEMP 'ahk-bench-runtime.zip'
-          Invoke-WebRequest -Uri $contract.runtime.url -OutFile $archive
-          $actual = (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant()
-          if ($actual -cne $contract.runtime.sha256) { throw 'AutoHotkey archive digest mismatch.' }
-          $directory = Join-Path $env:RUNNER_TEMP 'ahk-bench-runtime'
-          Expand-Archive -LiteralPath $archive -DestinationPath $directory
-          "ERGOPTI_AHK_EXE=$(Join-Path $directory 'AutoHotkey64.exe')" >> $env:GITHUB_ENV
+        uses: ./.github/actions/install-autohotkey
 
       - name: Keep a dump of any driver that crashes
         shell: pwsh
@@ -195,9 +190,9 @@ jobs:
       - name: Count the keys a reload leaves unserved, pressed fast then at a typing pace
         run: |
           node tools/dev/bench-ahk-reload.cjs --reloads=5
-          node tools/dev/bench-ahk-reload.cjs --reloads=20 --every=120
+          node tools/dev/bench-ahk-reload.cjs --reloads=20 --every=120 --trace
           node tools/dev/bench-ahk-reload.cjs --reloads=5 --prepared
-          node tools/dev/bench-ahk-reload.cjs --reloads=5 --every=120 --prepared
+          node tools/dev/bench-ahk-reload.cjs --reloads=20 --every=120 --prepared --trace
 
       - name: End the driver while one of its windows opens
         if: ${{ !cancelled() }}
@@ -321,16 +316,67 @@ jobs:
 
       - name: Reload it with the next one prepared
         if: ${{ !cancelled() }}
-        run: node tools/dev/bench-ahk-reload.cjs --reloads=5 --every=120 --prepared --compiled
+        run: node tools/dev/bench-ahk-reload.cjs --reloads=5 --every=120 --prepared --compiled --trace
 
       - name: Repeat the first prepared reload of a fresh executable
         if: ${{ !cancelled() }}
         shell: pwsh
         run: |
           foreach ($try in 1..6) {
-            node tools/dev/bench-ahk-reload.cjs --reloads=1 --every=120 --prepared --compiled
+            node tools/dev/bench-ahk-reload.cjs --reloads=1 --every=120 --prepared --compiled --trace
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
+
+  windows-reload-losses:
+    name: Windows reload losses (${{ matrix.tree }}, prepared ${{ matrix.prepared }}, ${{ matrix.keys }} keys, ${{ matrix.part }})
+    # A press is lost once in many reloads: 200 of them for each driver, each setting and each speed.
+    if: github.event_name == 'workflow_dispatch' && inputs.reload_losses && inputs.baseline != ''
+    runs-on: windows-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        tree: [this, baseline]
+        prepared: ['off', 'on']
+        keys: [quick, slow]
+        part: [1, 2, 3, 4]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: '.node-version'
+          cache: 'npm'
+
+      - name: Install the authenticated AutoHotkey runtime
+        uses: ./.github/actions/install-autohotkey
+
+      - name: Checkout the baseline
+        if: matrix.tree == 'baseline'
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.baseline }}
+          path: baseline
+
+      # The same bench over both drivers: only the driver differs.
+      - name: Give the baseline this version's bench
+        if: matrix.tree == 'baseline'
+        shell: pwsh
+        run: Copy-Item tools/dev/bench-ahk-reload.cjs, tools/dev/ahk-reload-*.cjs baseline/tools/dev
+
+      - name: Count the presses 50 reloads lose
+        shell: pwsh
+        run: |
+          if ('${{ matrix.tree }}' -eq 'baseline') { Set-Location baseline }
+          npm ci
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $options = @('--reloads=50', '--every=120', '--trace')
+          if ('${{ matrix.prepared }}' -eq 'on') { $options += '--prepared' }
+          if ('${{ matrix.keys }}' -eq 'slow') { $options += '--slow-keys' }
+          node tools/dev/bench-ahk-reload.cjs @options
 
   macos-driver-bench:
     name: macOS booted driver (${{ matrix.runner }})

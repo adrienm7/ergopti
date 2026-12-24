@@ -2,7 +2,7 @@
 type: term
 slug: trigram
 locale: fr
-translates: '0e3553591b0a'
+translates: 'f0d2e0c2f43f'
 title: Trigramme
 term: Trigramme
 aliases: [3-gramme, suite de trois lettres, trigram, 3-gram]

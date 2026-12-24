@@ -2,7 +2,7 @@
 type: post
 slug: thumbs-that-type-letters
 locale: fr
-translates: '815792c4979c'
+translates: 'a5118c043fe2'
 title: Des lettres sous le pouce, de Maltron à Hands Down
 summary: Sur la plupart des claviers, les deux pouces se partagent la barre d’espace. Lillian Malt a mis le E sous un pouce en 1977, et des variantes de Hands Down y placent T, N, H ou R. Les autres doigts sont soulagés d’une lettre très utilisée, mais le pouce est lent, exige un clavier adapté et perd ses autres rôles.
 description: Pourquoi Maltron a mis le E sous un pouce, pourquoi Hands Down y préfère une consonne, et ce que cela change pour les doigts et les mains.

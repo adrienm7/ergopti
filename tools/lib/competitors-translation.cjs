@@ -28,6 +28,7 @@ const path = require('node:path');
 const repoPaths = require('./repo-paths.cjs');
 const competitors = require('./competitors.cjs');
 const readmeSection = require('./competitors-readme.cjs');
+const { judgement } = require('./competitors-judgement.cjs');
 const { figuresOf } = require('./figures.cjs');
 const { addressedWords } = require('./french-voice.cjs');
 
@@ -107,14 +108,15 @@ function shownTexts(files) {
 	for (const { dir, file } of files)
 		for (const { id, product } of file.competitors) if (product) owner.set(id, { dir, product });
 	const add = (dir, texts) => texts.filter(Boolean).forEach((text) => shown.get(dir).add(text));
-	for (const { dir, module, file } of files)
+	for (const { dir, module, file } of files) {
+		if (module !== NOT_SHOWN) add(dir, judgement(file.ours));
 		for (const entry of file.competitors) {
 			const { dir: held, product } = owner.get(entry.id);
 			const compared = Boolean(product.category) && module !== NOT_SHOWN;
 			const packaged = dir.startsWith(PACKAGES);
 			if (compared || packaged) {
 				add(dir, saidOf(entry));
-				add(held, [product.price, versionText(product.version)]);
+				add(held, [product.price, versionText(product.version), ...judgement(product)]);
 			}
 			if (packaged) {
 				add(dir, [entry.notes, ...entry.taken.map(({ what }) => what)]);
@@ -124,6 +126,7 @@ function shownTexts(files) {
 				);
 			}
 		}
+	}
 	return shown;
 }
 

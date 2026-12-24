@@ -38,6 +38,11 @@ function M.register(helpers)
 	end
 
 	helpers.describe("hotstring cascade net edit (shared contract)", function()
+		helpers.it("splits characters of every UTF-8 length", function()
+			helpers.assert_eq(table.concat(Cascade.codepoints("aé€😀b"), "|"), "a|é|€|😀|b")
+			helpers.assert_eq(table.concat(Cascade.codepoints("€€"), "|"), "€|€", "three bytes, never four")
+		end)
+
 		helpers.it("returns nil when the first step has no successor", function()
 			local net = resolve("xab", { key = "ab", backspace_count = 2, replacement = "cab" }, {})
 			helpers.assert_eq(net, nil, "no chain")

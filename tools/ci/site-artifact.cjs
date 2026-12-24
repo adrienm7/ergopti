@@ -44,7 +44,7 @@ const APP_PAGES = [
 // are redirects that site-structure.playwright.cjs exercises.
 /** The legal pages: in no build before their publisher approves them. */
 const LEGAL_ROUTES = require(repoPaths.abs('site', 'content/legal/facts.json')).reviewed
-	? ['/legal/notice', '/legal/privacy', '/legal/licences']
+	? ['/legal/notice', '/legal/privacy', '/legal/connections', '/legal/licences']
 	: [];
 /** The pages that exist in every language, in English. */
 const TRANSLATED_ROUTES = Object.freeze([
@@ -55,12 +55,23 @@ const TRANSLATED_ROUTES = Object.freeze([
 	'/compare',
 	'/compare/apps',
 	'/compare/trainers',
+	'/compare/optimot-vs-ergopti',
+	'/compare/analyzers',
+	'/compare/optimizers',
+	'/compare/editors',
+	'/compare/text-expanders',
+	'/compare/remappers',
 	'/learn',
 	'/learn/blog',
 	'/learn/glossary',
+	'/learn/layouts',
+	'/learn/layouts/bepo',
 	'/learn/what-are-home-row-mods',
 	'/developers',
 	'/developers/keyviz',
+	'/developers/emulator',
+	'/developers/keyboard-web',
+	'/developers/layouts',
 	'/download',
 	'/changelog',
 	'/accessibility',
@@ -69,36 +80,15 @@ const TRANSLATED_ROUTES = Object.freeze([
 	...LEGAL_ROUTES
 ]);
 const SITE_ROUTES = Object.freeze([
-	'/',
-	'/ergopti',
+	...TRANSLATED_ROUTES,
 	'/ergopti/presentation',
-	'/ergopti/installation',
-	'/ergopti/benchmarks',
-	'/ergopti/informations',
-	'/ergoptia',
 	'/ergoptia/presentation',
 	'/ergoptia/fonctionnalites',
 	'/ergoptia/installation',
-	...APP_PAGES,
 	'/lab',
 	'/lab/comparer',
 	'/lab/essayer',
 	'/lab/ergotype',
-	'/compare',
-	'/compare/apps',
-	'/compare/trainers',
-	'/developers',
-	'/developers/keyviz',
-	'/learn',
-	'/learn/blog',
-	'/learn/glossary',
-	'/learn/what-are-home-row-mods',
-	'/download',
-	'/changelog',
-	'/accessibility',
-	'/search',
-	'/playground',
-	...LEGAL_ROUTES,
 	...TRANSLATED_ROUTES.map((route) => (route === '/' ? '/fr' : `/fr${route}`))
 ]);
 const SITE_BROWSERS = Object.freeze(['chromium', 'webkit']);

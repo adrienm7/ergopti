@@ -2,7 +2,7 @@
 type: term
 slug: same-finger-skipgram
 locale: fr
-translates: '8b95b65e9fd1'
+translates: '9a0ca2513139'
 title: Skipgramme de même doigt
 term: Skipgramme de même doigt
 aliases: [skipgrammes de même doigt, same-finger skipgram, SFS, DSFB]

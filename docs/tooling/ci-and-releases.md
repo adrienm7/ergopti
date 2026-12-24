@@ -100,7 +100,10 @@ GitHub Pages (branch mode, `gh-pages`) whenever site-relevant paths change:
 | `dev`  | [ergopti.fr/dev/](https://ergopti.fr/dev/) |
 
 Each push rebuilds only the pushed branch's subdirectory, so the two stay
-independent.
+independent. A run of `main` starts the workflow by itself when it ends. GitHub
+reads that trigger from `main` alone, so a run of `dev` is sent by
+`rerun-unstarted.yml`, which follows it: it dispatches the workflow of `dev` as
+soon as every site job has passed, before it runs any missing job again.
 
 ## Package publication
 

@@ -162,7 +162,7 @@ resolve_selected_config_root() {
 # Cache only complete native directory catalogs during pre-mutation admission.
 # A failed stat cannot authorize absence, including below an external XDG root.
 catalog_directory() {
-	local directory="$1" entry scan_pid loop_status read_status
+	local directory="$1" entry scan_pid scan_status=0 loop_status read_status
 	local completed=false invalid=false
 	local -a entries=()
 	if [ -n "${DIRECTORY_CATALOGS["$directory"]:-}" ]; then return 0; fi
@@ -195,8 +195,13 @@ catalog_directory() {
 	# Consume the entire pipe and reap its exact producer before publishing data.
 	# Completion is mandatory even if process-substitution allocation was refused.
 	if [ -z "$scan_pid" ]; then return 1; fi
-	if wait "$scan_pid"; then :; else return "$?"; fi
-	if [ "$loop_status" -ne 0 ] || ! "$completed" || "$invalid"; then return 1; fi
+	wait "$scan_pid" || scan_status=$?
+	# The final NUL alone tells success: once in thousands of runs bash 5.2 answers
+	# -1 for a producer that has ended well. The status only says why one failed.
+	if [ "$loop_status" -ne 0 ] || ! "$completed" || "$invalid"; then
+		[ "$scan_status" -eq 0 ] || return "$scan_status"
+		return 1
+	fi
 	for entry in "${entries[@]}"; do DIRECTORY_ENTRIES["$entry"]=true; done
 	DIRECTORY_CATALOGS["$directory"]=true
 }

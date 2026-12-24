@@ -61,10 +61,13 @@ rm -f "$DESTINATION/bin/ergoptia"
 # copied prefix, where it will remain valid after the package is installed.
 IFS= read -r -d '' COPIED_PREFIX < <(CDPATH= cd -Pe -- "$DESTINATION" && printf '%s\0' "$PWD")
 {
-	# A process substitution's EOF does not acknowledge its producer. Retain
-	# this PID before per-link queries replace $! and require its actual status.
-	LINK_SCAN_PID=$!
+	# The end of a process substitution's output does not say that its producer
+	# succeeded, and `wait` cannot be asked: once in thousands of runs bash 5.2
+	# answers -1 for one that has ended well. The producer says it itself, with a
+	# last empty record that no path can be.
+	SCANNED=false
 	while IFS= read -r -d '' link; do
+		if [ -z "$link" ]; then SCANNED=true; break; fi
 		if ! IFS= read -r -d '' literal_target < <(readlink -z -- "$link"); then
 			echo "[ERR] Private runtime link cannot be read: $link" >&2
 			exit 1
@@ -81,11 +84,11 @@ IFS= read -r -d '' COPIED_PREFIX < <(CDPATH= cd -Pe -- "$DESTINATION" && printf 
 			*) echo "[ERR] Private runtime link leaves the copied prefix: $link" >&2; exit 1 ;;
 		esac
 	done
-	if ! wait "$LINK_SCAN_PID"; then
+	if ! "$SCANNED"; then
 		echo '[ERR] Private runtime link inventory could not be completed.' >&2
 		exit 1
 	fi
-} < <(find "$DESTINATION" -type l -print0)
+} < <(find "$DESTINATION" -type l -print0 && printf '\0')
 
 # Admission through the environment the installed launcher sources: every part
 # it requires must be in the copy.
