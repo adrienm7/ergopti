@@ -462,6 +462,7 @@ assert.throws(() => inFrame(1)({ type: 'label', id: 'x' }), {
 const TITLES = {
 	k: 'Name',
 	one: 'Name %s',
+	alone: '%s',
 	two: '%s of %s, 100 %%',
 	escaped: '100 %%s',
 	stray: '%s at 5 %',
@@ -505,6 +506,7 @@ holds(
 		...each('id', ...NO_NAME),
 		...each('i18n', ...NO_NAME),
 		...each('caption_count_policy', null, 'x', [], Object.create({ a: 1 })),
+		{ caption_count_policy: Object.assign(Object.create({ a: 1 }), COUNT.caption_count_policy) },
 		...[
 			...['caption_source', 'caption_format', 'caption_getter', 'caption_getters'],
 			...['caption_layout', 'caption_joiner', 'caption_count_getter', 'caption_count_format'],
@@ -585,7 +587,10 @@ for (const id of NO_NAME.slice(0, 2))
 	assert.throws(() => template(changed(LABEL, { id })), {
 		message: INERT.replace('"x"', '"label"')
 	});
-template({ ...LABEL, i18n: 'one', caption_getter: 'g' });
+for (const i18n of ['one', 'alone']) template({ ...LABEL, i18n, caption_getter: 'g' });
+assert.throws(() => template({ ...LABEL, i18n: 'stray', caption_getters: ['a'] }), {
+	message: INERT
+});
 holds(
 	template,
 	{ ...LABEL, i18n: 'one', caption_getter: 'g' },
@@ -801,6 +806,7 @@ const OMITTED = [
 for (const rows of OMITTED) assert.equal(omits(rows), true, JSON.stringify(rows));
 const KEPT = [
 	[],
+	...[null, 'x', []].map((row) => [row]),
 	[LINE, { type: 'command', id: 'y', i18n: 'k' }],
 	[{ ...LINE, id: 'y' }],
 	...each('unavailable', 'grey', 'no').flatMap((more) => [

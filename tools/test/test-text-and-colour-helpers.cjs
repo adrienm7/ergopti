@@ -149,10 +149,16 @@ const VECTORS = {
 	abcdefghijklmnopqrstuvwxyz: 'd79e1c308aa5bbcdeea8ed63df412da9',
 	ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789:
 		'043f8582f241db351ce627e153e7f0e4',
-	['1234567890'.repeat(8)]: 'e33b4ddc9c38f2199c3e7b164fcc0536'
+	['1234567890'.repeat(8)]: 'e33b4ddc9c38f2199c3e7b164fcc0536',
+	// The two sides of each padding limit, as OpenSSL digests them.
+	['a'.repeat(55)]: 'c889c81dd86c4d2e025778944ea02881',
+	['a'.repeat(56)]: 'd5f9a9e9257077a5f08b0b92f348b0ad',
+	['a'.repeat(64)]: '52f5076fabd22680234a3fa9f9dc5732',
+	['a'.repeat(119)]: 'e65dd227ccef97fa1d34d70189120f76',
+	['a'.repeat(120)]: 'b03ddbd470b47c013e0c7ab2ddd763db'
 };
 for (const [message, expected] of Object.entries(VECTORS))
-	assert.equal(md4(Buffer.from(message)).toString('hex'), expected, `RFC 1320: ${message}`);
+	assert.equal(md4(Buffer.from(message)).toString('hex'), expected, `MD4 of ${message}`);
 
 // ===========================
 // ======= 4/ Colours =======

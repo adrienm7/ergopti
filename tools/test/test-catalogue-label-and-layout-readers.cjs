@@ -29,6 +29,10 @@ const CANDIDATES = [
 	['', '', []],
 	['a_b', '', ['a_b']],
 	['menu.a_b', '', ['menu.a_b', 'a_b', 'ab']],
+	['menu.a', '', ['menu.a', 'a', 'a']],
+	['menu.hotstrings.a', '', ['menu.hotstrings.a', 'hotstrings.a', 'hotstrings.a', 'a', 'a']],
+	['', 'ahk.a', ['ahk.a', 'a', 'a']],
+	['', 'hotstrings.a', ['hotstrings.a', 'a', 'a']],
 	['menu.', '', ['menu.']],
 	['menus.a', '', ['menus.a']],
 	[
@@ -69,6 +73,11 @@ const RESOLVED = [
 ];
 for (const [catalogue, key] of RESOLVED)
 	assert.equal(labels.resolvedLabelKey(ROW, catalogue), key, JSON.stringify(catalogue));
+assert.equal(
+	labels.resolvedLabelKey({ key: '', path: '_' }, { '': 'x' }),
+	null,
+	'an empty name is no key'
+);
 
 {
 	const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-labels-'));
@@ -100,6 +109,13 @@ for (const [catalogue, key] of RESOLVED)
 				{ path: 'p0', key: 'k0', type: 'feature' }
 			]
 		);
+		assert.deepEqual(read(150, 'Map("path", "a", "description_key", "k", "type", "scalar"').at(0), {
+			path: 'a',
+			key: 'k',
+			type: 'scalar'
+		});
+		fs.appendFileSync(file, '\nMap("path", "a", "description_key", "k", "type", "last"');
+		assert.equal(labels.readManifestLabelRows(root).at(-1).type, 'last', 'no line end after it');
 		const all = read(150);
 		assert.equal(all.length, 150);
 		assert.deepEqual(all.at(-1), { path: 'p149', key: 'k149', type: 'feature' });
