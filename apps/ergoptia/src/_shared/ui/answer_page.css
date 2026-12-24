@@ -47,6 +47,10 @@
 	padding: 0;
 }
 
+.page-tabs ul {
+	flex-wrap: wrap;
+}
+
 .page-tabs button {
 	align-items: center;
 	background: none;
@@ -56,9 +60,10 @@
 	display: flex;
 	font: inherit;
 	gap: 0.45rem;
+	hyphens: auto;
 	min-height: 3.5rem;
+	overflow-wrap: anywhere;
 	padding: 0 0.75rem;
-	white-space: nowrap;
 }
 
 /* The hue of a tab sits beside its name, never instead of it. */
@@ -317,7 +322,7 @@
 .page-view {
 	display: grid;
 	gap: 1rem;
-	grid-template-columns: minmax(0, 1fr);
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 30rem), 1fr));
 }
 
 .page-steps,
@@ -366,6 +371,7 @@
 .answer-title {
 	font-size: clamp(1.5rem, 1.2rem + 1.1vw, 2.125rem);
 	font-weight: 650;
+	hyphens: auto;
 	letter-spacing: -0.018em;
 	line-height: 1.15;
 	margin: 0;
@@ -466,13 +472,17 @@
 	margin-top: 0.5rem;
 }
 
+/* Its target is taller than its words. */
+.answer-drawing details:not([open]) {
+	margin-bottom: -1rem;
+}
+
 .answer-drawing summary {
 	align-items: center;
 	color: var(--subject-block-mark);
 	cursor: pointer;
 	display: flex;
 	font-size: 0.9375rem;
-	margin-bottom: -0.75rem;
 	min-height: 2.75rem;
 	text-decoration: underline;
 	text-underline-offset: 0.22em;
@@ -634,17 +644,11 @@
 	margin-top: 0.375rem;
 }
 
-/* A wide window sets the cards two by two; a card alone on its line, or with a
-   wide table, keeps the whole width. */
-@media (min-width: 60em) {
-	.page-view {
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-	}
-
-	.page-card:where(:not(.is-half)),
-	.page-wide {
-		grid-column: 1 / -1;
-	}
+/* Two cards side by side where both have room for their text; a card alone on
+   its line, or with a wide table, keeps the whole width. */
+.page-card:where(:not(.is-half)),
+.page-wide {
+	grid-column: 1 / -1;
 }
 
 /* ================================ */
@@ -710,7 +714,7 @@ th .tooltip .tooltiptext {
 	top: 150%;
 }
 
-/* When the tooltip would overflow the right edge, anchor it to the right side instead */
+/* Held inside the right edge. */
 .tooltip:where(.tooltip-left) .tooltiptext {
 	left: auto;
 	right: 0;
@@ -772,16 +776,9 @@ h2 > .stat-inline-tooltip {
 
 	/* Nothing slides sideways (WCAG 1.4.10): the tabs wrap, and the filters
 	   fold so that the answer stays on the first screen. */
-	.page-tabs ul {
-		flex-wrap: wrap;
-	}
-
 	.page-tabs button {
-		hyphens: auto;
 		min-height: 2.75rem;
-		overflow-wrap: anywhere;
 		padding: 0 0.375rem;
-		white-space: normal;
 	}
 
 	.page-filters-toggle {
@@ -798,20 +795,18 @@ h2 > .stat-inline-tooltip {
 		overflow-y: visible;
 		padding: 1rem;
 	}
+}
 
-	.answer {
-		grid-template-columns: minmax(0, 1fr);
-		padding: 1.25rem;
-	}
+/* Set by answer_page.js: a large text narrows it too. */
+.answer.is-narrow {
+	display: block;
+}
 
-	.answer-figure {
-		grid-column: 1;
-		grid-row: auto;
-		margin-top: 0.5rem;
-	}
+.is-narrow > .answer-figure {
+	margin-top: 0.75rem;
+}
 
-	.answer-drawing > svg.is-donut {
-		float: none;
-		margin: 0 auto;
-	}
+.is-narrow svg.is-donut {
+	float: none;
+	margin: 0 auto;
 }

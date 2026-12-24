@@ -356,7 +356,7 @@ body:has(> main.layout-analysis) {
 .layout-analysis .la-frame {
 	align-items: end;
 	display: grid;
-	grid-template-columns: repeat(2, minmax(0, 14rem));
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 14rem));
 }
 
 .layout-analysis .la-frame[hidden] {
@@ -787,7 +787,6 @@ body:has(> main.layout-analysis) {
 .la-chart-value {
 	font-variant-numeric: tabular-nums;
 	text-align: right;
-	white-space: nowrap;
 }
 
 /* Every table scrolls inside its own box, never the page: with hundreds of
@@ -817,10 +816,16 @@ body:has(> main.layout-analysis) {
 	white-space: nowrap;
 }
 
+/* Numbers end on one line; words start on one: a table names its columns of
+   words after the first in data-words. */
 .la-table th[scope='row'],
 .la-table th:first-child,
-.la-table th:nth-child(2),
-.la-table td:nth-child(2) {
+.la-table .la-name-col,
+.la-table .la-keys,
+[data-words~='2'] :nth-child(2),
+[data-words~='3'] :nth-child(3),
+[data-words~='4'] :nth-child(4),
+[data-words~='5'] :nth-child(5) {
 	text-align: left;
 }
 
@@ -862,8 +867,16 @@ body:has(> main.layout-analysis) {
 }
 
 /* A table that stands in its card without a scrolling box wraps its words. */
-.page-card > .la-table th {
+.page-card > .la-table th,
+.page-card > .la-table td {
+	overflow-wrap: anywhere;
 	white-space: normal;
+}
+
+/* The words of the first column start under the card's title. */
+.page-card > .la-table,
+.page-card > .la-table-wrap {
+	margin-inline: -0.5rem;
 }
 
 .la-sortable {
@@ -922,12 +935,15 @@ body:has(> main.layout-analysis) {
 	font-size: 0.8em;
 }
 
+/* Out of the flow: the header still ends where its numbers end. */
 .la-sortable[aria-sort]::after {
-	content: ' ▾';
+	content: '▾';
+	font-size: 0.75em;
+	position: absolute;
 }
 
 .la-sortable[aria-sort='ascending']::after {
-	content: ' ▴';
+	content: '▴';
 }
 
 .la-table tbody tr {
@@ -1333,6 +1349,19 @@ body:has(> main.layout-analysis) {
 	list-style: none;
 	margin: 0.625rem 0 0;
 	padding: 0;
+}
+
+/* The weights' cards hold more or less text: they fill columns, one under the
+   other, so that none stretches to its neighbour's height. */
+.la-weight-groups .la-weight-list {
+	column-gap: 1rem;
+	columns: 15rem;
+	display: block;
+}
+
+.la-weight-groups .la-weight-list > li {
+	break-inside: avoid;
+	margin-bottom: 0.75rem;
 }
 
 /* A value list's item: its label fills the grid cell, as the cell's row is

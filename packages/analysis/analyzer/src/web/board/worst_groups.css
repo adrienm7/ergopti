@@ -131,20 +131,23 @@
 /* The Comparer's overview: its board beside the cards, stacked when narrow. */
 .la-ngrams-view {
 	align-items: start;
-	display: grid;
+	display: flex;
+	flex-wrap: wrap;
 	gap: 1rem;
-	grid-template-columns: minmax(0, 1fr);
 }
 
-@media (min-width: 68.75em) {
-	.la-ngrams-view {
-		/* The board whole, its keys at their full size: a fifteenth column was cut. */
-		grid-template-columns: minmax(0, 44rem) minmax(0, 1fr);
-	}
+.la-ngrams-view > * {
+	flex: 1 1 20rem;
+	min-width: 0;
+}
 
-	.la-ngrams-view .la-ngrams {
-		margin: 0;
-	}
+.la-ngrams-view .la-ngrams {
+	margin: 0;
+}
+
+/* The board whole, its keys at their full size: a fifteenth column was cut. */
+.la-ngrams-view > .la-ngrams-board {
+	flex: 0 1 44rem;
 }
 
 .la-ngrams-board {
