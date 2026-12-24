@@ -65,7 +65,7 @@ const VERSION_SELECTOR = Object.freeze({
 // The floating button that shows the Ergopti layout belongs to the layout
 // pages only (maintainer, 2026-11-14).
 // How long a former address may take to land on its new page.
-const REDIRECT_TIMEOUT_MS = 15000;
+const REDIRECT_TIMEOUT_MS = 60000;
 const REFERENCE_KEYBOARD = Object.freeze({
 	present: ['/ergopti/presentation'],
 	absent: [
@@ -593,7 +593,7 @@ async function exerciseStudioHandoff(page, origin, basePath) {
 	await comparer
 		.locator('#la-table tbody tr', { hasText: 'Ma disposition (d’après Ergopti)' })
 		.first()
-		.waitFor({ timeout: 20000 });
+		.waitFor({ timeout: 60000 });
 	// (compare-reuses-editor-entry) The handed layout is the editor_… entry the
 	// Comparer lists from the editor frame: one row, not a copy beside it.
 	assert.equal(

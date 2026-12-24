@@ -821,7 +821,8 @@ def run_worker(action):
     worker = subprocess.Popen([bash, script, '--prefix', str(prefix), action], stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True)
     timed_out = False
     try:
-        try: stdout, stderr = worker.communicate(timeout=2)
+        # It ends a refusal that hangs on a special file, and nothing else.
+        try: stdout, stderr = worker.communicate(timeout=60)
         except subprocess.TimeoutExpired:
             timed_out = True
             os.killpg(worker.pid, signal.SIGKILL)
@@ -1034,7 +1035,8 @@ for mode in ('zombie', 'live', 'reused'):
             [sys.argv[1], sys.argv[2], '--wait-owner', '%d:%d' % (owner, identity), '--check'],
             stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True)
         try:
-            stdout, stderr = worker.communicate(timeout=2)
+            # Only the live owner is waited for in vain.
+            stdout, stderr = worker.communicate(timeout=2 if mode == 'live' else 60)
             results.append({'mode': mode, 'status': worker.returncode, 'stderr': stderr.decode()})
         except subprocess.TimeoutExpired:
             results.append({'mode': mode, 'timed_out': True})

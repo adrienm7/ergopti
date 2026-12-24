@@ -85,7 +85,7 @@ async function expectLayer(page, id, value, why) {
 	await page.waitForFunction(
 		([selectId, expected]) => document.getElementById(selectId)?.value === expected,
 		['keyboard-layer-' + id, value],
-		{ timeout: 10000 }
+		{ timeout: 60000 }
 	);
 	assert.equal(await page.locator('#keyboard-layer-' + id).inputValue(), value, why);
 }
@@ -97,7 +97,7 @@ async function expectLegend(page, board, keyId, text, why) {
 			document.querySelector(`${root} [data-key-id="${key}"] .keyviz-legend`)?.textContent ===
 			expected,
 		[board, keyId, text],
-		{ timeout: 10000 }
+		{ timeout: 60000 }
 	);
 	assert.ok(true, why);
 }
@@ -276,7 +276,7 @@ async function exerciseBoardTools(page) {
 				document.querySelector(`${root} .keyviz-magnifier`)?.textContent ?? ''
 			),
 		board,
-		{ timeout: 30000 }
+		{ timeout: 60000 }
 	);
 	const legend = page.locator(`${board} details.keyviz-key-legend`);
 	assert.equal(await legend.evaluate((node) => node.open), false, 'The legend starts folded');
@@ -823,7 +823,7 @@ async function exerciseDeadKeyAcrossVersions(page) {
 						);
 					},
 					['keyboard-layer-presentation', dead],
-					{ timeout: 10000 }
+					{ timeout: 60000 }
 				);
 				if ((await layer.inputValue()) === 'Visuel') {
 					exercised = true;

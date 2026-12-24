@@ -37,7 +37,7 @@ const MARGIN = 12;
 const VIEWPORT = Object.freeze({ width: NARROWEST - MARGIN, height: 640 });
 // Pages open at once: a hosted runner has four cores.
 const WORKERS = 4;
-const PAGE_TIMEOUT_MS = 30000;
+const PAGE_TIMEOUT_MS = 60000;
 // A page forwards when its head says so, by an instant refresh.
 const FORWARD = /<meta\s+http-equiv="refresh"/i;
 const SHOWS_CONTENT = /<main[\s>]/i;

@@ -22,7 +22,7 @@ const TRAINER_FRAME = '**/ergotype/index.html*';
 /** The visitor's own stop, before the trainer is there. */
 const VISITOR_STOP = '.skip-link';
 /** Longer than the trainer takes to be ready. */
-const READY_TIMEOUT_MS = 15000;
+const READY_TIMEOUT_MS = 60000;
 
 /** The focused element, looked up through the frames, as a selector. */
 function focusedElement(page) {

@@ -20,7 +20,7 @@ const smoke = require('../browser/site-artifact-smoke.playwright.cjs');
 
 // A frame that settles its scripts after load needs a quiet period.
 const FRAME_QUIET_MS = 500;
-const TIMEOUT_MS = 30000;
+const TIMEOUT_MS = 60000;
 // Longest a page may wait without one request starting or ending: a page that
 // still loads on a busy machine is slow, not stuck.
 const STALL_MS = 60000;

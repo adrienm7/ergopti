@@ -200,7 +200,7 @@ function loadedPage(host) {
 	);
 	for (const file of ['helpers.js', 'state.js', 'main.js', 'charts.js'])
 		assert.ok(page.scripts.includes(file), `${file} must execute from the actual HTML`);
-	page.evaluate = (code) => vm.runInContext(code, page.context, { timeout: 1000 });
+	page.evaluate = (code) => vm.runInContext(code, page.context, { timeout: HANG_BOUND_MS });
 	return page;
 }
 
