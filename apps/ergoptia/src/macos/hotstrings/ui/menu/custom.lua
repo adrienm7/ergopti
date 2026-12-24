@@ -476,10 +476,11 @@ function M.build_custom(ctx, counts)
 					personal_section_ready = function() return ready end,
 				})
 				if type(row) ~= "table" then return false end
+				RowEntries.mark(row, sec.name)
 				-- Preserve the native nil fields of the original inert and unchecked leaves.
 				if not ready then row.action = nil end
 				if row.checked == false then row.checked = nil end
-				target[#target + 1] = RowEntries.mark(row, sec.name)
+				target[#target + 1] = row
 			end
 			::continue_sec::
 		end

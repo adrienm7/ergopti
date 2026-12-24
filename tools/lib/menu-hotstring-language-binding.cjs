@@ -1526,7 +1526,7 @@ function hotstringLanguagePublication(sources, manifest, platform, target) {
 				[
 					'Parents',
 					'Parents := MenuRenderer_TemplateRows("hotstring_language_parent_windows"',
-					'Rows.Push(Parent)',
+					'Rows.Push(MenuRowEntry_Mark(Parent, Pack["id"]))',
 					1
 				],
 				['Rows', 'Rows := []', 'return Rows', 0]
@@ -1548,7 +1548,7 @@ function hotstringLanguagePublication(sources, manifest, platform, target) {
 					['for _, Pack in HotstringsLanguageCategories() {'],
 					[bound + ' := _HS_LanguageSwitchRow(Pack)', 1],
 					[
-						'Categories.Push(Map("label", GetCategoryTitle(V1Cat) . " (" . FmtCount(Total) . ")", "checked", HS_FamilyChecked(IsCategoryGated(V1Cat), Total), "submenu", SubMenus[V1Cat]))',
+						'Categories.Push(MenuRowEntry_Mark(Map("label", GetCategoryTitle(V1Cat) . " (" . FmtCount(Total) . ")", "checked", HS_FamilyChecked(IsCategoryGated(V1Cat), Total), "submenu", SubMenus[V1Cat]), Cat["v2"]))',
 						2
 					],
 					[
@@ -1564,7 +1564,7 @@ function hotstringLanguagePublication(sources, manifest, platform, target) {
 						'Parents := MenuRenderer_TemplateRows("hotstring_language_parent_windows", Map(), Map("hotstring_language_name", HotstringsLanguageName.Bind(Pack["locale"]), "hotstring_language_count", (*) => FmtCount(LanguageTotal), "hotstring_language_icon", I18nFlagMenuIcon.Bind(Pack["locale"])), Map("hotstring_language_children", Items))',
 						1
 					],
-					['Rows.Push(Parent)', 1],
+					['Rows.Push(MenuRowEntry_Mark(Parent, Pack["id"]))', 1],
 					['return Rows']
 				]) &&
 				route(owner(sources[consumerFile], '_MI_StageHotstrings() {', '.ahk'), '.ahk', [
@@ -1653,7 +1653,10 @@ function hotstringLanguagePublication(sources, manifest, platform, target) {
 						'if items then local parents = ManifestMenu.template_rows("hotstring_language_parent_lua", {}, { hotstring_language_name = function() return language_label(pack.locale) end, hotstring_language_count = function() return fmt_grand(total) end, }, { hotstring_language_children = items })',
 						1
 					],
-					['for _, row in ipairs(parents or {}) do language_rows[#language_rows + 1] = row end', 2],
+					[
+						'for _, row in ipairs(parents or {}) do language_rows[#language_rows + 1] = require("menu.engine.rows.row_entries").mark(row, pack.id) end',
+						2
+					],
 					['["hotstring_languages"] = function() return language_rows end,'],
 					['local ok_mm, ManifestMenu = pcall(require, "menu.engine.manifest_menu")', 1],
 					[
@@ -1711,7 +1714,10 @@ function hotstringLanguagePublication(sources, manifest, platform, target) {
 					'local parents = ManifestMenu.template_rows("hotstring_language_parent_lua", {}, { hotstring_language_name = function() return language_label(pack.locale) end, hotstring_language_count = function() return string.format("%d", total) end, }, { hotstring_language_children = items })',
 					2
 				],
-				['for _, row in ipairs(parents or {}) do rows[#rows + 1] = row end', 2],
+				[
+					'for _, row in ipairs(parents or {}) do rows[#rows + 1] = RowEntries.mark(row, pack.id) end',
+					2
+				],
 				['return rows']
 			]) &&
 			route(outer, '.lua', [
@@ -2230,7 +2236,8 @@ function personalSectionChoicePublication(source, platform, manifest) {
 			PersonalFileScope: 'settings.engine.scope.personal_file_scope',
 			KeymapLifecycle: 'menu.ui.keyboard.keymap_lifecycle',
 			PersonalFiles: 'hotstrings.engine.catalogue.personal_files',
-			Labels: 'menu.engine.labels'
+			Labels: 'menu.engine.labels',
+			RowEntries: 'menu.engine.rows.row_entries'
 		};
 		for (const [name, path] of Object.entries(imports)) {
 			const record = luaLocal(moduleGraph, name);
@@ -2468,6 +2475,7 @@ function personalSectionChoicePublication(source, platform, manifest) {
 					2
 				],
 				['if type(row) ~= "table" then return false end', 2],
+				['RowEntries.mark(row, sec.name)', 2],
 				['if not ready then row.action = nil end', 2],
 				['if row.checked == false then row.checked = nil end', 2],
 				['target[#target + 1] = row', 2],
@@ -2666,6 +2674,18 @@ function personalSectionChoicePublication(source, platform, manifest) {
 		// The preceding physical-route checks require both actual target sinks and the actual main sink.
 		// Cardinality closes extra append-shaped writes that generic append retention permits.
 		if (targetWrites.length !== 2 || mainWrites.length !== 1) return false;
+		// The row carries its section's name as its entry: one handoff, to the imported owner.
+		const marks = section.nodes.filter(
+			(node) =>
+				luaCall(node, 'RowEntries', 'mark') &&
+				node.callee.object.binding === luaLocal(moduleGraph, 'RowEntries') &&
+				node.args.length === 2 &&
+				luaSame(node.args[0], row) &&
+				node.args[1]?.type === 'field' &&
+				node.args[1].key === 'name' &&
+				luaSame(node.args[1].object, actualSection)
+		);
+		if (marks.length !== 1) return false;
 		const scopeReturn = scope.body.at(-1);
 		if (
 			scopeReturn.type !== 'return' ||
@@ -2688,7 +2708,7 @@ function personalSectionChoicePublication(source, platform, manifest) {
 				section,
 				[parameters.target, row, boundary],
 				[...targetWrites, ...nilWrites],
-				[],
+				marks,
 				exactReads(section, [
 					['type', row],
 					['type', boundary],
