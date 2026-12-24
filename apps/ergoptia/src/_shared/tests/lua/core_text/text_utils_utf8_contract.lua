@@ -110,7 +110,9 @@ function M.register(helpers)
 					{ "abc", "abd", 2 }, { "ab", "abc", 2 }, { "abc", "ab", 2 }, { "éa", "éa", 2 },
 					-- é and è share their first byte, which is not a common character.
 					{ "aé", "aè", 1 }, { "x", "y", 0 }, { "", "a", 0 }, { "a", "", 0 }, { "", "", 0 },
-					{ "\255", "\255", 0 },
+					-- Malformed bytes end the walk; what already agreed still counts.
+					{ "\255", "\255", 0 }, { "aé\255", "aé\255", 2 }, { "aé\255", "aéb", 2 }, { "aéb", "aé\255", 2 },
+					{ "aé\128", "aé\128", 2 },
 				}) do
 					helpers.assert_eq(text.get_common_prefix_utf8(row[1], row[2]), row[3],
 						name .. ": " .. string.format("%q and %q", row[1], row[2]))
@@ -119,8 +121,8 @@ function M.register(helpers)
 				helpers.assert_eq(text.get_common_prefix_utf8("5", 5), 0, name .. ": a number on the right")
 				helpers.assert_eq(text.get_common_prefix_utf8(nil, nil), 0, name .. ": nil")
 			end)
-			helpers.assert_eq(load_under(host_library({ codes = raises })).get_common_prefix_utf8("ab", "ab"), 0,
-				"a failing iterator agrees on nothing")
+			helpers.assert_eq(load_under(host_library({ codes = raises })).get_common_prefix_utf8("ab", "ab"), 2,
+				"the count does not depend on the host iterator")
 		end)
 
 		helpers.it("contains_high_unicode starts right above the basic plane", function()
