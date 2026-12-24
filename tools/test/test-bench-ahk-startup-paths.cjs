@@ -44,6 +44,7 @@ const Keystroke = require('../dev/bench-ahk-keystroke.cjs');
 const Compare = require('../dev/bench-ahk-compare.cjs');
 const Reload = require('../dev/bench-ahk-reload.cjs');
 const Report = require('../dev/ahk-reload-report.cjs');
+const Trace = require('../dev/ahk-reload-trace.cjs');
 const { usedConfiguration } = require('../dev/lib/ahk-used-config.cjs');
 const Profile = require('../dev/lib/ahk-boot-profile.cjs');
 const { mergeIncludes } = require('../lib/ahk-include-merge.cjs');
@@ -391,14 +392,53 @@ assert.deepEqual(
 	[{ exit_ms: 600, boot_ms: 900 }],
 	'the last request is the one that ended the driver'
 );
+// The second press is the lost one: the third came out late, and the last with it.
+const WITH_A_LOSS = 'p 10\nc 12 113\np 130\np 250\nc 260 113\np 370\nc 371 113\n';
+assert.deepEqual(Trace.lostPresses(WITH_A_LOSS), [130]);
+assert.deepEqual(Trace.lostPresses('p 10\np 20\nc 25 113\nc 26 113\n'), [], 'a wait loses nothing');
+// The 10th press gives nothing and the 40th two characters: a count reads no loss.
+const HIDDEN_LOSS = Array.from({ length: 60 }, (_, index) => {
+	const character = `c ${index * 120 + 5} 113\n`;
+	return `p ${index * 120}\n${character.repeat({ 10: 0, 40: 2 }[index] ?? 1)}`;
+}).join('');
+assert.deepEqual(Trace.lostPresses(HIDDEN_LOSS), [1200], 'a doubled character hides no loss');
+assert.deepEqual(Trace.describeLosses(WITH_A_LOSS, '100 7 hooks go\n900 7 hooks go\n'), [
+	[
+		'-120 ms  typist p',
+		'-118 ms  typist c 113',
+		'-30 ms  driver 7 hooks go',
+		'0 ms  typist p',
+		'120 ms  typist p',
+		'130 ms  typist c 113',
+		'240 ms  typist p',
+		'241 ms  typist c 113'
+	].join('\n')
+]);
+const ASKED = '2026-12-23 10:00:00:000 [INFO] [Lifecycle] Reload requested by _ReloadBenchTick.';
+const FOREIGN = '2026-12-23 10:00:09:000 [INFO] [Lifecycle] Reload requested by LayoutPoll.';
+const BEFORE_FOREIGN = '2026-12-23 10:00:08:500 [INFO] [Layout] the layout changed';
+assert.deepEqual(
+	Report.unexpectedReloads([ASKED, BEFORE_FOREIGN, FOREIGN].join('\n')),
+	[BEFORE_FOREIGN, FOREIGN],
+	'a reload the bench did not ask for is named, with what came before it'
+);
+assert.deepEqual(
+	Report.unexpectedReloads(ASKED),
+	[ASKED],
+	'nothing foreign: the requests themselves'
+);
 assert.deepEqual(Reload.parseArgs(['--reloads=2', '--every=120']), {
 	reloads: 2,
 	every: 120,
 	prepared: false,
 	compiled: false,
+	slowKeys: false,
+	trace: false,
 	wine: false
 });
 assert.equal(Reload.parseArgs(['--prepared']).prepared, true);
+assert.equal(Reload.parseArgs(['--trace']).trace, true);
+assert.equal(Reload.parseArgs(['--slow-keys']).slowKeys, true);
 assert(Report.servesAtTheEnd('c 1 113\nc 2 232\nc 3 113\n'), 'served up to its own end');
 assert(!Report.servesAtTheEnd('c 1 113\nc 2 232\n' + 'c 3 113\n'.repeat(9)), 'held for good');
 for (const wrong of [['--reloads=0'], ['--every=5000'], ['x']])

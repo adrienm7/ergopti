@@ -117,6 +117,24 @@ function readPhases(log) {
 }
 
 /**
+ * What the drivers logged around each reload the bench did not ask for, or every request
+ * and hand-off when it asked for all of them.
+ * @param {string} log The driver's log.
+ * @returns {string[]}
+ */
+function unexpectedReloads(log) {
+	const lines = log.split(/\r?\n/).filter((line) => !Number.isNaN(loggedAt(line)));
+	const foreign = lines.filter(
+		(line) => /\] Reload requested by /.test(line) && !line.includes('by _ReloadBenchTick')
+	);
+	if (foreign.length === 0)
+		return lines.filter((line) => /\] (?:Reload|Exit) requested|\] Keys served again/.test(line));
+	return lines.filter((line) =>
+		foreign.some((request) => Math.abs(loggedAt(line) - loggedAt(request)) <= BEFORE_STALL_MS)
+	);
+}
+
+/**
  * What the typist saw around the longest wait of one reload, for a count that does not
  * match: « p120 c131 » is a press 120 ms after the request and its character, « C » a
  * transformed one.
@@ -224,5 +242,6 @@ module.exports = {
 	describeReload,
 	readGaps,
 	readPhases,
-	servesAtTheEnd
+	servesAtTheEnd,
+	unexpectedReloads
 };
