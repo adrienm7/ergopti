@@ -123,6 +123,7 @@ local function namespaces(desktop, options)
 		if desktop.pushed == 1 then desktop.queue[#desktop.queue + 1] = callback end
 	end
 	local bus, context = session_bus(desktop, options.reply, answer), main_context(desktop)
+	desktop.held = setmetatable({ bus = bus }, { __mode = "v" })
 	return {
 		Gtk = { Settings = { get_default = function() return not options.no_settings and desktop.settings or nil end } },
 		GLib = {
@@ -139,7 +140,10 @@ local function namespaces(desktop, options)
 			bus_get_finish = function(result)
 				assert(result == "bus", "another call's result")
 				if options.no_bus then return nil, "no session bus here" end
-				return bus
+				-- GIO keeps no reference of its own to the bus it hands over.
+				local given = bus
+				bus = nil
+				return given
 			end,
 		},
 	}
@@ -190,6 +194,15 @@ h.describe("the settings portal is asked without waiting", function()
 		h.assert_eq({ desktop.dark(), #desktop.deferred }, { true, 0 }, "answered: the daemon stops looking")
 		h.assert_eq({ #desktop.reports, desktop.reports[1].level }, { 1, "info" })
 		h.assert_true(desktop.reports[1].text:find("dark", 1, true) ~= nil, desktop.reports[1].text)
+	end)
+
+	h.it("(linux-system-appearance) keeps the bus it listens on, or the changes would stop coming", function()
+		local desktop = load_desktop({ own = false, reply = scheme(1) })
+		desktop.start()
+		desktop.turn()
+		collectgarbage()
+		collectgarbage()
+		h.assert_true(desktop.held.bus ~= nil, "GIO closes a connection nothing holds")
 	end)
 
 	h.it("(linux-system-appearance) looks again after the poll period until the portal has answered", function()
@@ -320,6 +333,7 @@ h.describe("the colour a window waits in", function()
 		h.assert_eq(#desktop.reports, 0)
 		h.assert_nil(painted(desktop, false), "a colour GDK refused is not used")
 		h.assert_eq({ #desktop.reports, desktop.reports[1].level }, { 1, "warn" })
+		h.assert_true(desktop.reports[1].text:find("GDK refused", 1, true) ~= nil, desktop.reports[1].text)
 	end)
 end)
 

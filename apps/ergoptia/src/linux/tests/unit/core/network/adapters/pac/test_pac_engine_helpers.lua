@@ -113,6 +113,11 @@ helpers.describe("PAC engine calls: native helpers", function()
 			world.interfaces = chain("ergopti_pac_ifaddrs", INTERFACES, keep)
 		end, "__ergoptiLocalAddresses", { true })
 		helpers.assert_eq({ code, answer }, { 1, "null" })
+		code, answer = helper(function(world, keep)
+			world.no_text_form = 1
+			world.interfaces = chain("ergopti_pac_ifaddrs", INTERFACES, keep)
+		end, "__ergoptiLocalAddresses", { false })
+		helpers.assert_eq({ code, answer }, { 1, "192.0.2.4" }, "an address without a text form is skipped")
 	end)
 
 	helpers.it("(pac-engine-calls) sorts IPv6 before IPv4 and refuses a list it cannot read", function()

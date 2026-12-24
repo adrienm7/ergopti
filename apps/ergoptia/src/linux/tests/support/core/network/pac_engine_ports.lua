@@ -28,11 +28,44 @@ function M.limits(overrides)
 	return value
 end
 
+--- The libc calls of one evaluation, each answered or failed by its world.
+--- @param world table
+--- @return table C
+local function libc(world)
+	return setmetatable({
+		malloc = function(size) world.requests[#world.requests + 1] = tonumber(size); if world.no_memory then return nil end; return ffi.C.malloc(size) end,
+		realloc = function(block, size) world.requests[#world.requests + 1] = tonumber(size); if world.no_memory then return nil end; return ffi.C.realloc(block, size) end,
+		free = function(block) world.frees = world.frees + 1; ffi.C.free(block) end,
+		_exit = function(status) world.exits[#world.exits + 1] = status end,
+		getaddrinfo = function(host, service, hints, result)
+			world.query = { host = host, service = service, family = hints.family, socktype = hints.socktype, flags = hints.flags }
+			if world.dns_status then return world.dns_status end
+			result[0] = world.addresses
+			return 0
+		end,
+		freeaddrinfo = function(list) helpers.assert_true(list == world.addresses); world.freed_lists = world.freed_lists + 1 end,
+		getifaddrs = function(result)
+			if world.native_fault then error("fixture native fault") end
+			if world.interface_status then return world.interface_status end
+			result[0] = world.interfaces
+			return 0
+		end,
+		freeifaddrs = function(list) helpers.assert_true(list == world.interfaces); world.freed_lists = world.freed_lists + 1 end,
+		-- An address text holds 46 bytes at most; a larger claim would let libc write past it.
+		inet_ntop = function(family, source, text, capacity)
+			helpers.assert_true(capacity <= 46)
+			world.texts = (world.texts or 0) + 1
+			if world.no_text_form == true or world.no_text_form == world.texts then return nil end
+			return ffi.C.inet_ntop(family, source, text, capacity)
+		end,
+	}, { __index = ffi.C })
+end
+
 --- Builds the engine and libc doubles.
 --- @param script function|nil Runs as FindProxyForURL(engine_world, url, host); returns the answer.
 --- @return table fake_ffi, table world
 function M.scripted(script)
-	local world = { globals = {}, evals = {}, stack = {}, events = {}, loads = {}, exits = {}, mallocs = 0, frees = 0,
+	local world = { globals = {}, evals = {}, stack = {}, events = {}, loads = {}, exits = {}, requests = {}, frees = 0,
 		pushed_functions = {}, freed_lists = 0 }
 	local context = ffi.new("char[1]")
 	local engine = {}
@@ -82,28 +115,15 @@ function M.scripted(script)
 		local answer = world.stack[#world.stack]
 		return code, code == 1 and (answer.null and "null" or answer.text) or nil
 	end
-	local C = setmetatable({
-		malloc = function(size) world.mallocs = world.mallocs + 1; if world.no_memory then return nil end; return ffi.C.malloc(size) end,
-		realloc = function(block, size) if world.no_memory then return nil end; return ffi.C.realloc(block, size) end,
-		free = function(block) world.frees = world.frees + 1; ffi.C.free(block) end,
-		_exit = function(status) world.exits[#world.exits + 1] = status end,
-		getaddrinfo = function(host, service, hints, result)
-			world.query = { host = host, service = service, family = hints.family, socktype = hints.socktype, flags = hints.flags }
-			if world.dns_status then return world.dns_status end
-			result[0] = world.addresses
-			return 0
-		end,
-		freeaddrinfo = function(list) helpers.assert_true(list == world.addresses); world.freed_lists = world.freed_lists + 1 end,
-		getifaddrs = function(result)
-			if world.native_fault then error("fixture native fault") end
-			if world.interface_status then return world.interface_status end
-			result[0] = world.interfaces
-			return 0
-		end,
-		freeifaddrs = function(list) helpers.assert_true(list == world.interfaces); world.freed_lists = world.freed_lists + 1 end,
-		inet_ntop = function(...) if world.no_text_form then return nil end; return ffi.C.inet_ntop(...) end,
-	}, { __index = ffi.C })
-	local fake = setmetatable({ C = C, load = function(name) world.loads[#world.loads + 1] = name; return engine end }, { __index = ffi })
+	local C = libc(world)
+	--- The one length slot has a neighbour here, so a read past it is seen.
+	local function new(kind, ...)
+		if kind ~= "size_t[1]" then return ffi.new(kind, ...) end
+		local slot = ffi.new("size_t[2]")
+		slot[1] = world.neighbour or 0
+		return slot
+	end
+	local fake = setmetatable({ C = C, new = new, load = function(name) world.loads[#world.loads + 1] = name; return engine end }, { __index = ffi })
 	return fake, world
 end
 
