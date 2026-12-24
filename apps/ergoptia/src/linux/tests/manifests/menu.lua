@@ -6,4 +6,6 @@
 --- Test modules added for the menu and the tray. test_manifest.lua joins them after its own.
 --- ==============================================================================
 
-return {}
+return {
+	"tests.unit.menu.renderer.test_renderer_malformed_entry",
+}
