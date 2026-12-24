@@ -69,6 +69,7 @@ assert.deepEqual(
 		'f"é𝄞{a - 1}" "x" -> ""',
 		'- -> +',
 		'1 -> 2',
+		'b += -1 -> pass',
 		'+= -> -=',
 		'- -> ',
 		'1 -> 2',
@@ -82,6 +83,24 @@ assert.deepEqual(
 		'n not in b -> False',
 		'not in -> in'
 	]
+);
+
+// An assignment is removed; the first one of a name stays, since it declares it.
+const assignments = text(
+	'A = 1',
+	'def f(a):',
+	'\tglobal A',
+	'\tb = a',
+	'\tb, a = a, b',
+	'\tA = b',
+	'\ta.c: int = b',
+	'\td: int',
+	'\ta[b] = b',
+	'\tb = lambda: a'
+);
+assert.deepEqual(
+	swaps(assignments).filter((swap) => swap.endsWith('pass')),
+	['b, a = a, b -> pass', 'A = b -> pass', 'a.c: int = b -> pass', 'a[b] = b -> pass']
 );
 
 const wide = 'a = "𝄞" + b\n';
