@@ -739,7 +739,10 @@ function scanTable(model) {
 
 /** The locale flags word: KLLF bits low, KBD_VERSION high. */
 function localeFlags(model) {
-	const bits = (model.flags || []).reduce((a, f) => a | C.LOCALE_FLAGS[f], 0);
+	const bits = Object.entries(C.LOCALE_FLAGS).reduce(
+		(word, [flag, bit]) => (model.flags && model.flags.includes(flag) ? word | bit : word),
+		0
+	);
 	return ((C.KBD_VERSION << 16) | bits) >>> 0;
 }
 
@@ -2527,13 +2530,10 @@ function layoutIni(model) {
 		'\r\n'
 	);
 	const bytes = new Uint8Array(2 + text.length * 2);
-	bytes[0] = 0xff;
-	bytes[1] = 0xfe;
-	for (let i = 0; i < text.length; i++) {
-		const unit = text.charCodeAt(i);
-		bytes[2 + i * 2] = unit & 0xff;
-		bytes[3 + i * 2] = unit >> 8;
-	}
+	// A DataView refuses a write past the end, which a byte array drops silently.
+	const view = new DataView(bytes.buffer);
+	view.setUint16(0, 0xfeff, true);
+	for (let i = 0; i < text.length; i++) view.setUint16(2 + i * 2, text.charCodeAt(i), true);
 	return bytes;
 }
 

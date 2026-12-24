@@ -258,7 +258,10 @@ function scanTable(model) {
 
 /** The locale flags word: KLLF bits low, KBD_VERSION high. */
 function localeFlags(model) {
-	const bits = (model.flags || []).reduce((a, f) => a | C.LOCALE_FLAGS[f], 0);
+	const bits = Object.entries(C.LOCALE_FLAGS).reduce(
+		(word, [flag, bit]) => (model.flags && model.flags.includes(flag) ? word | bit : word),
+		0
+	);
 	return ((C.KBD_VERSION << 16) | bits) >>> 0;
 }
 
