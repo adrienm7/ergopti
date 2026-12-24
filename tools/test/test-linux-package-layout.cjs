@@ -701,58 +701,41 @@ if (!/build\/linux\/\$\{\{ env\.LINUX_BUNDLE_ASSET \}\}\.sha256/.test(packageLin
 	errors.push(`${WORKFLOW}: the Linux checksum must be included in the release artifact upload.`);
 }
 
-// The documentation page must expose the one self-contained entrypoint. The
+// The download page must expose the one self-contained entrypoint. The
 // individual Python helpers import sibling modules and are not standalone
 // downloads; advertising them separately produces an installer that fails at
-// import time. Keep the uninstall command wired through Svelte interpolation,
-// not through a literal `${branch}` in markup.
-const LAYOUT_INSTALL_PAGE =
-	'apps/site/src/web/routes/ergopti/installation/installation_linux.svelte';
-const layoutInstallPageSrc = read(LAYOUT_INSTALL_PAGE);
-const scriptEnd = layoutInstallPageSrc.indexOf('</script>');
-const layoutInstallMarkup = layoutInstallPageSrc.slice(scriptEnd + '</script>'.length);
+// import time.
+const LAYOUT_COMMANDS = repoPaths.rel('site.lib', 'server/downloads.server.js');
+const layoutCommandsSrc = read(LAYOUT_COMMANDS);
 
-if (!/const uninstallCmd = `\$\{cmd\} -s -- --uninstall --yes`;/.test(layoutInstallPageSrc)) {
+if (
+	!layoutCommandsSrc.includes('UNINSTALL_COMMAND = `${INSTALL_COMMAND} -s -- --uninstall --yes`;')
+) {
 	errors.push(
-		`${LAYOUT_INSTALL_PAGE}: the uninstall command must reuse the self-contained install.sh ` +
+		`${LAYOUT_COMMANDS}: the uninstall command must reuse the self-contained install.sh ` +
 			`entrypoint and let it infer the installed method from owned artifacts.`
 	);
 }
-if (!layoutInstallMarkup.includes('{uninstallCmd}')) {
+if (!layoutCommandsSrc.includes('| env BRANCH="${BRANCH}" bash`')) {
 	errors.push(
-		`${LAYOUT_INSTALL_PAGE}: the uninstall command must be rendered as a Svelte expression.`
-	);
-}
-if (!layoutInstallPageSrc.includes('| env BRANCH="${branch}" bash`')) {
-	errors.push(
-		`${LAYOUT_INSTALL_PAGE}: the copy-paste command must pass BRANCH through env so it works ` +
+		`${LAYOUT_COMMANDS}: the copy-paste command must pass BRANCH through env so it works ` +
 			`in fish as well as POSIX shells.`
 	);
 }
-if (/branch="\$\{branch\}";/.test(layoutInstallPageSrc) || /\$branch/.test(layoutInstallPageSrc)) {
-	errors.push(
-		`${LAYOUT_INSTALL_PAGE}: the copy-paste command must not rely on a shell-local branch ` +
-			`assignment or expansion.`
-	);
-}
-if (layoutInstallMarkup.includes('${branch}')) {
-	errors.push(
-		`${LAYOUT_INSTALL_PAGE}: contains a literal \${branch} in markup; Svelte will not interpolate it.`
-	);
-}
-for (const staleSurface of [
-	'urlInstallSh',
-	'urlDetectSh',
-	'urlInstallerClean',
-	'urlInstallerLegacy',
-	'--user'
-]) {
-	if (layoutInstallPageSrc.includes(staleSurface)) {
-		errors.push(
-			`${LAYOUT_INSTALL_PAGE}: must not advertise stale surface "${staleSurface}"; ` +
-				`only install.sh is a supported standalone entrypoint.`
-		);
-	}
+const DOWNLOAD_ROUTES = repoPaths.rel('site.routes', '(site)/[[lang=language]]/download');
+const layoutPages = [
+	LAYOUT_COMMANDS,
+	...['', '[system]/'].map((folder) => `${DOWNLOAD_ROUTES}/${folder}+page.server.js`)
+];
+for (const page of layoutPages)
+	for (const helper of ['detect.sh', 'installer_clean', 'installer_legacy', '--user'])
+		if (read(page).includes(helper))
+			errors.push(
+				`${page}: must not advertise « ${helper} »; only install.sh is a supported standalone entrypoint.`
+			);
+const systemPageSrc = read(layoutPages[2]);
+if (!systemPageSrc.includes('uninstall: UNINSTALL_COMMAND')) {
+	errors.push(`${layoutPages[2]}: the Linux page must show the uninstall command.`);
 }
 
 // ─── 10. The .rpm asset is named after the architecture it is built for ─────

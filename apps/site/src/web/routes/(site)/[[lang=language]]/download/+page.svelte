@@ -7,6 +7,7 @@
 	import PageTitle from '#lib/components/site/PageTitle.svelte';
 	import MainDownload from '#lib/components/site/MainDownload.svelte';
 	import Section from '#lib/components/site/Section.svelte';
+	import { asset } from '$app/paths';
 	import { pageTranslator } from '#lib/i18n/page.js';
 	import { DOWNLOAD_PAGES } from '#lib/navigation.js';
 
@@ -41,16 +42,31 @@
 	lead={t('download.layout.lead')}
 >
 	<ul class="platforms">
-		{#each data.systems as { id, layout } (id)}
-			<li class="card">
+		{#each data.systems as { id, layout, command } (id)}
+			<li class="card" {id}>
 				<h3>{t(`platforms.${id}`)}</h3>
 				<ol>
 					{#each list(`download.steps.${id}`) as step (step)}<li>{step}</li>{/each}
 				</ol>
-				<a class="button" href={layout} data-files={layout.split('/').at(-1)}
-					>{t('download.file', { system: t(`platforms.${id}`) })}</a
-				>
+				{#if command}
+					<pre><code>{command}</code></pre>
+					<p class="files">
+						<a class="more" href={layout} data-files={layout.split('/').at(-1)}
+							>{t('download.files')}</a
+						>
+					</p>
+				{:else}
+					<a class="button" href={layout} data-files={layout.split('/').at(-1)}
+						>{t('download.file', { system: t(`platforms.${id}`) })}</a
+					>
+				{/if}
 			</li>
+		{/each}
+	</ul>
+	<h3 class="print">{t('download.print.title')}</h3>
+	<ul class="actions">
+		{#each data.printables as [id, path] (id)}
+			<li><a class="more" href={asset(path)} download>{t(`download.print.${id}`)}</a></li>
 		{/each}
 	</ul>
 </Section>
@@ -94,6 +110,26 @@
 		.phone {
 			flex-basis: 100%;
 			justify-content: center;
+			text-align: center;
+		}
+
+		pre {
+			background: var(--raised);
+			border: var(--hairline) solid var(--line);
+			border-radius: var(--radius-small);
+			overflow-wrap: anywhere;
+			padding: 0.75rem;
+			user-select: all;
+			white-space: pre-wrap;
+		}
+
+		.print {
+			margin-block: var(--gap-large) 0.5rem;
+			text-align: center;
+		}
+
+		.files {
+			margin-block-start: auto;
 			text-align: center;
 		}
 

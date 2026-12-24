@@ -77,7 +77,6 @@ const TRANSLATED_ROUTES = Object.freeze([
 const SITE_ROUTES = Object.freeze([
 	...TRANSLATED_ROUTES,
 	'/ergopti/presentation',
-	'/ergopti/installation',
 	'/ergoptia/presentation',
 	'/ergoptia/fonctionnalites',
 	'/ergoptia/installation',

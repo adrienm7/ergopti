@@ -1079,48 +1079,6 @@
 			"reason": "An aria-hidden fake window control of a drawn title bar."
 		},
 		{
-			"file": "apps/site/src/web/routes/ergopti/installation/+page.svelte",
-			"element": "div (none)",
-			"count": 2,
-			"kind": "layout",
-			"reason": "A 1rem spacer and the flex row of the two PDF links."
-		},
-		{
-			"file": "apps/site/src/web/routes/ergopti/installation/installation_macos.svelte",
-			"element": "div.download-buttons",
-			"count": 1,
-			"kind": "layout",
-			"reason": "A flex row of small items (tags or links) inside a card or a section; the items carry the meaning."
-		},
-		{
-			"file": "apps/site/src/web/routes/ergopti/installation/installation_macos.svelte",
-			"element": "div (none)",
-			"count": 5,
-			"kind": "layout",
-			"reason": "Margin spacers between the download blocks of the installation steps."
-		},
-		{
-			"file": "apps/site/src/web/routes/ergopti/installation/installation_macos.svelte",
-			"element": "span.nbsp",
-			"count": 1,
-			"kind": "styling-hook",
-			"reason": "Draws the narrow no-break space before a colon as a visible block inside the key (typography.css .nbsp), so the reader sees where it goes."
-		},
-		{
-			"file": "apps/site/src/web/routes/ergopti/installation/installation_windows.svelte",
-			"element": "div.download-buttons",
-			"count": 1,
-			"kind": "layout",
-			"reason": "A flex row of small items (tags or links) inside a card or a section; the items carry the meaning."
-		},
-		{
-			"file": "apps/site/src/web/routes/ergopti/installation/installation_windows.svelte",
-			"element": "div (none)",
-			"count": 3,
-			"kind": "layout",
-			"reason": "Margin spacers between the download blocks of the installation steps."
-		},
-		{
 			"file": "apps/site/src/web/routes/ergopti/presentation/ergopti_plus.svelte",
 			"element": "div (none)",
 			"count": 2,

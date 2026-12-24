@@ -25,6 +25,13 @@ const BRANCH = IS_COPY ? 'dev' : 'main';
 const INSTALLER = `https://raw.githubusercontent.com/adrienm7/ergopti/${BRANCH}/${repoPaths.rel('ergopti.linux.xkb_installation')}/install.sh`;
 /** What installs the layout alone on Linux. Written so that it also works in fish. */
 export const INSTALL_COMMAND = `curl -fsSL "${INSTALLER}" | env BRANCH="${BRANCH}" bash`;
+/** What removes it: the installer finds how it was installed, and undoes that alone. */
+export const UNINSTALL_COMMAND = `${INSTALL_COMMAND} -s -- --uninstall --yes`;
+/** The layout to print: its letters, then every character. */
+export const PRINTABLES = Object.freeze({
+	letters: 'documents/printable_layout_v2.2.pdf',
+	full: 'documents/printable_layout_v2.2_full.pdf'
+});
 /** What tells the name of a Linux distribution. */
 export const OS_COMMAND = 'grep PRETTY_NAME /etc/os-release';
 
@@ -80,6 +87,8 @@ export function appDownloads(language) {
 }
 
 const folder = app.toLowerCase();
+/** What installs the app on macOS through Homebrew, which then updates it. */
+export const BREW_COMMAND = `brew tap adrienm7/ergopti && brew install --cask ${folder}`;
 /** The name of a published file, from the names of the app. */
 const named = (pattern) => pattern.replace('{app}', app).replace('{archive}', folder);
 

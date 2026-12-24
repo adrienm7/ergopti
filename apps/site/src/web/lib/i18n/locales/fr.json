@@ -1006,12 +1006,13 @@
 				"Fermer la session et la rouvrir, puis ajouter {@layout} dans Réglages Système, Clavier, Méthodes de saisie."
 			],
 			"linux": [
-				"Télécharger les fichiers XKB, ou laisser {@app} installer la disposition.",
+				"Lancer cette commande dans un terminal. Elle demande la version voulue et le mot de passe d’administrateur.",
 				"Redémarrer la session une fois l’installation faite.",
-				"Choisir {@layout} dans les réglages de clavier du bureau."
+				"Choisir {@layout} dans les réglages de clavier du bureau, si la commande ne l’a pas déjà fait."
 			]
 		},
 		"file": "Télécharger pour {system}",
+		"files": "Les fichiers seuls",
 		"main": {
 			"any": "Télécharger {@app}",
 			"windows": "Télécharger pour Windows",
@@ -1208,8 +1209,25 @@
 				"deadkeys": {
 					"question": "Les touches mortes ne font rien dans certains programmes",
 					"answer": "Sous Wayland, certains programmes ne lisent pas le fichier qui décrit les touches mortes. Visual Studio Code en fait partie. Nous ne connaissons pas de remède complet : les lettres qui ont leur touche, comme é et ê, ne sont pas concernées."
+				},
+				"ansi": {
+					"question": "Mon Mac a un clavier américain",
+					"answer": "Il faut choisir une version dont le nom se termine par ANSI. Avec les autres, quelques touches échangeraient leur place sur ce clavier."
+				},
+				"homebrew": {
+					"question": "Peut-on installer l’application avec Homebrew ?",
+					"answer": "Oui, avec cette commande dans le Terminal. Homebrew la met ensuite à jour avec les autres programmes."
+				},
+				"uninstall": {
+					"question": "Comment retirer la disposition ?",
+					"answer": "Cette commande retrouve ce qu’elle a installé et ne retire que cela. Elle demande le mot de passe d’administrateur."
 				}
 			}
+		},
+		"print": {
+			"title": "À imprimer et à garder sous la main.",
+			"letters": "La disposition sur une page (PDF)",
+			"full": "La disposition avec tous ses caractères (PDF)"
 		}
 	},
 	"accessibility": {

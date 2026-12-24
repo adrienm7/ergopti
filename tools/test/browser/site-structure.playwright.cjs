@@ -59,7 +59,7 @@ const STUDIO_TABS = Object.freeze([
 ]);
 // Where the layout version selector must and must not be.
 const VERSION_SELECTOR = Object.freeze({
-	present: ['/ergopti/presentation', '/ergopti/installation'],
+	present: ['/ergopti/presentation'],
 	absent: ['/', '/ergopti', '/ergoptia', '/lab']
 });
 // The floating button that shows the Ergopti layout belongs to the layout
@@ -67,7 +67,7 @@ const VERSION_SELECTOR = Object.freeze({
 // How long a former address may take to land on its new page.
 const REDIRECT_TIMEOUT_MS = 15000;
 const REFERENCE_KEYBOARD = Object.freeze({
-	present: ['/ergopti/presentation', '/ergopti/installation'],
+	present: ['/ergopti/presentation'],
 	absent: [
 		'/',
 		'/ergopti',
@@ -106,8 +106,10 @@ const REDIRECTS = Object.freeze([
 	['/ergopti/informations', '/fr/learn/layouts/ergopti'],
 	['/informations#changelog', LAYOUT_VERSIONS + '#changelog'],
 	['/ergopti/informations/#changelog', LAYOUT_VERSIONS + '#changelog'],
-	['/utilisation', '/ergopti/installation'],
-	['/utilisation#linux', '/ergopti/installation#linux'],
+	['/utilisation', '/fr/download#layout'],
+	['/utilisation#linux', '/fr/download#linux'],
+	['/ergopti/installation', '/fr/download#layout'],
+	['/ergopti/installation#linux-solutions', '/fr/download/linux#problems'],
 	['/utilisation#keyboard_emulation', '/lab/essayer?layout=ergopti#keyboard_emulation'],
 	// The former « Essayer » page is the Studio's tab on Ergopti (maintainer, 2026-11-21).
 	['/ergopti/utilisation', '/lab/essayer?layout=ergopti'],
@@ -244,12 +246,6 @@ async function exerciseSections(page, origin, basePath) {
 	await visit(page, origin, basePath, '/ergopti/presentation');
 	const current = page.locator('nav.subnav a[aria-current="page"]');
 	assert.equal(await current.textContent(), 'Présentation');
-	await Promise.all([
-		page.waitForURL(origin + basePath + '/ergopti/installation'),
-		page.locator('nav.subnav a[href$="ergopti/installation"]').click()
-	]);
-	await page.locator('#linux').waitFor({ state: 'attached' });
-	assert.equal(await current.textContent(), 'Installation');
 
 	for (const [route, ids] of Object.entries(ERGOPTI_PLUS_SECTIONS)) {
 		await visit(page, origin, basePath, route);
@@ -520,7 +516,7 @@ async function exercisePhone(page, origin, basePath) {
 		await page.waitForLoadState('networkidle');
 
 		for (const [route] of STUDIO_TABS) await expectStudioWorkspace(page, origin, basePath, route);
-		for (const route of ['/ergopti/installation', '/ergoptia/installation']) {
+		for (const route of ['/ergopti/presentation', '/ergoptia/installation']) {
 			await visit(page, origin, basePath, route);
 			const tab = page.locator('nav.subnav a[aria-current="page"]');
 			await tab.waitFor({ state: 'visible' });

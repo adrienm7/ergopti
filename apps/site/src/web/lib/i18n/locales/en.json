@@ -1006,12 +1006,13 @@
 				"Log out and back in. Add {@layout} in System Settings, Keyboard, Input Sources."
 			],
 			"linux": [
-				"Download the XKB files, or let {@app} install the layout.",
+				"Open a terminal and run this command. It asks which version to install, and for your administrator password.",
 				"Restart the session once it is installed.",
-				"Choose {@layout} in the keyboard settings of your desktop."
+				"Choose {@layout} in the keyboard settings of your desktop, if the command has not already done it."
 			]
 		},
 		"file": "Download for {system}",
+		"files": "The files alone",
 		"main": {
 			"any": "Download {@app}",
 			"windows": "Download for Windows",
@@ -1208,8 +1209,25 @@
 				"deadkeys": {
 					"question": "Dead keys do nothing in some programs",
 					"answer": "Under Wayland, some programs do not read the file that describes dead keys. Visual Studio Code is one of them. We know no complete remedy: letters that have their own key, such as é and ê, are not affected."
+				},
+				"ansi": {
+					"question": "My Mac has an American keyboard",
+					"answer": "Choose a version whose name ends in ANSI. With the others, a few keys would trade places on that keyboard."
+				},
+				"homebrew": {
+					"question": "Can I install the app with Homebrew?",
+					"answer": "Yes, with this command in the Terminal. Homebrew then updates it with your other programs."
+				},
+				"uninstall": {
+					"question": "How do I remove the layout?",
+					"answer": "Run this command. It finds what it installed and removes only that. It asks for your administrator password."
 				}
 			}
+		},
+		"print": {
+			"title": "To print and keep at hand.",
+			"letters": "The layout on one page (PDF)",
+			"full": "The layout with every character (PDF)"
 		}
 	},
 	"accessibility": {

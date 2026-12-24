@@ -62,11 +62,6 @@ export const LAYOUT_PAGES = Object.freeze([
 		query: 'layout=ergopti',
 		label: 'Essayer',
 		summary: 'Taper avec la disposition dans le navigateur, dans Ergopti Lab.'
-	}),
-	Object.freeze({
-		route: '/ergopti/installation',
-		label: 'Installation',
-		summary: 'Télécharger et installer la disposition sur Windows, macOS et Linux.'
 	})
 ]);
 
@@ -186,9 +181,20 @@ const FORMER_INFORMATIONS = Object.freeze({
 	})
 });
 
+/** The former installation page: its systems are the cards of the layout on the download page. */
+const FORMER_INSTALLATION = Object.freeze({
+	target: '/fr/download#layout',
+	anchors: Object.freeze({
+		'windows-solutions': '/fr/download/windows#problems',
+		'macos-solutions': '/fr/download/macos#problems',
+		'linux-solutions': '/fr/download/linux#problems'
+	})
+});
+
 /**
  * Former top-level pages: the default target, then the anchors that moved to
- * another sub-page. An anchor not listed follows the default target. `shared` is where an
+ * another sub-page. An anchor not listed follows the default target. A target may name an anchor
+ * of its own: a moved anchor becomes it, any other visited anchor replaces it. `shared` is where an
  * address with one of these settings goes instead, its own settings before the defaults.
  */
 export const LEGACY_PAGES = Object.freeze({
@@ -198,9 +204,11 @@ export const LEGACY_PAGES = Object.freeze({
 	'/ergopti-plus-old': Object.freeze({ target: '/ergoptia', anchors: Object.freeze({}) }),
 	'/informations': FORMER_INFORMATIONS,
 	'/ergopti/informations': FORMER_INFORMATIONS,
+	'/ergopti/installation': FORMER_INSTALLATION,
 	'/utilisation': Object.freeze({
-		target: '/ergopti/installation',
+		target: FORMER_INSTALLATION.target,
 		anchors: Object.freeze({
+			...FORMER_INSTALLATION.anchors,
 			keyboard_emulation: '/lab/essayer?layout=ergopti',
 			'input-text': '/lab/essayer?layout=ergopti'
 		})
@@ -273,8 +281,9 @@ export function legacyForwardScript(from) {
 		',l=location,b=l.pathname.replace(/\\/+$/,"");b=b.slice(0,b.length-p.length);' +
 		sharedForward +
 		'var h=l.hash.slice(1),k=h;try{k=decodeURIComponent(h)}catch(e){}' +
-		'var d=h&&a[k]?a[k]:t,q=l.search;if(q&&d.indexOf("?")>=0)q="&"+q.slice(1);' +
-		'window.__ergoptiLegacyRedirect=true;l.replace(b+d+q+l.hash)})();</scr' +
+		'var m=h&&a[k],d=m||t,i=d.indexOf("#"),e=i<0?"":d.slice(i),q=l.search;if(e)d=d.slice(0,i);' +
+		'if(q&&d.indexOf("?")>=0)q="&"+q.slice(1);' +
+		'window.__ergoptiLegacyRedirect=true;l.replace(b+d+q+(m&&e||l.hash||e))})();</scr' +
 		'ipt>'
 	);
 }
@@ -310,5 +319,7 @@ export function isInSection(pathname, sectionPath) {
 export function legacyTarget(legacy, hash) {
 	const anchor = decodeURIComponent(String(hash).replace(/^#/, ''));
 	if (!anchor) return legacy.target;
-	return (legacy.anchors[anchor] ?? legacy.target) + '#' + encodeURIComponent(anchor);
+	const moved = legacy.anchors[anchor];
+	if (moved?.includes('#')) return moved;
+	return (moved ?? legacy.target).split('#')[0] + '#' + encodeURIComponent(anchor);
 }

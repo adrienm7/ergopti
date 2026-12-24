@@ -62,7 +62,8 @@ const FORMER = Object.freeze({
 	'/ergopti/benchmarks': '/fr/compare',
 	'/informations': '/fr/learn/layouts/ergopti',
 	'/ergopti/informations': '/fr/learn/layouts/ergopti',
-	'/utilisation': '/ergopti/installation',
+	'/utilisation': '/fr/download#layout',
+	'/ergopti/installation': '/fr/download#layout',
 	'/ergopti/utilisation': '/lab/essayer?layout=ergopti'
 });
 
@@ -77,7 +78,7 @@ const WRITTEN = { '/learn/blog/': 'posts', '/learn/layouts/': 'layouts' };
 
 /** Whether a route (query dropped) is a real page of the site, not a redirect. */
 function isRealPage(address) {
-	const [route] = address.split('?');
+	const [route] = address.split(/[?#]/);
 	// A French page has the file of the English one, and its own words when it is written.
 	const [, language = 'en', page = '/'] = /^(?:\/(fr)(?=\/|$))?(\/.*)?$/.exec(route);
 	const start = Object.keys(WRITTEN).find((prefix) => page.startsWith(prefix));
@@ -85,7 +86,11 @@ function isRealPage(address) {
 		const file = `${page.slice(start.length)}.md`;
 		return fs.existsSync(repoPaths.abs('site', 'content/learn', language, WRITTEN[start], file));
 	}
-	const parts = page.split('/').filter(Boolean);
+	// One file serves the page of each system.
+	const parts = page
+		.replace(/^\/download\/(?:windows|macos|linux)$/, '/download/[system]')
+		.split('/')
+		.filter(Boolean);
 	// A page of the new shell sits in the (site) route group, which no URL shows, most of them
 	// in the folder of the pages that exist in every language.
 	const group = path.join(ROUTES, '(site)');
@@ -214,6 +219,20 @@ async function main() {
 		'a query that sets nothing follows the bare address'
 	);
 	assert.ok(isRealPage(nav.LEGACY_PAGES['/benchmarks'].shared.target));
+	for (const [visited, landed] of [
+		['', '/fr/download#layout'],
+		['?a=1', '/fr/download?a=1#layout'],
+		['#linux', '/fr/download#linux'],
+		['#linux-solutions', '/fr/download/linux#problems']
+	]) {
+		const hash = visited.startsWith('#') ? visited : '';
+		assert.equal(
+			forward('/ergopti/installation', `https://x/ergopti/installation${visited}`),
+			landed
+		);
+		if (!visited.startsWith('?'))
+			assert.equal(nav.legacyTarget(nav.LEGACY_PAGES['/ergopti/installation'], hash), landed);
+	}
 	assert.equal(
 		forward('/studio/essayer', 'https://x/dev/studio/essayer?layout=ergopti#input-text'),
 		'/dev/lab/essayer?layout=ergopti#input-text',
