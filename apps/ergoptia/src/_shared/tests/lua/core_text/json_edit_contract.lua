@@ -15,33 +15,31 @@ local M = {}
 local INVALID_RECEIPT = "Invalid JSON source receipt"
 local INVALID_CELLS = "Invalid JSON source update cells"
 
---- Registers the contract on a driver's test helpers.
---- @param helpers table The driver's test helpers (describe/it/assert_*).
---- @param Json table The shared codec.
-function M.register(helpers, Json)
+local function set(value) return { present = true, value = value } end
+
+--- A private codec whose public functions a test may replace.
+local function private_codec(Json)
+	return assert(loadfile(debug.getinfo(Json.decode, "S").source:sub(2)))()
+end
+
+--- Splices `updates` in `raw` and asserts the refusal and its diagnostic.
+local function refuses(helpers, codec, raw, updates, diagnostic)
+	local _, receipt = codec.decode_root_object_source(raw)
+	local candidate, failure, fresh = codec.splice_root_object_source(receipt, updates)
+	helpers.assert_eq(candidate, nil)
+	helpers.assert_eq(failure, diagnostic)
+	helpers.assert_eq(fresh, nil)
+end
+
+--- Splices `updates` in `raw` and returns the candidate text and model.
+local function splice(codec, raw, updates)
+	local _, receipt = codec.decode_root_object_source(raw)
+	return codec.splice_root_object_source(receipt, updates)
+end
+
+--- What a receipt is, and what is none.
+local function receipts(helpers, Json)
 	local eq = helpers.assert_eq
-
-	local function set(value) return { present = true, value = value } end
-
-	--- A private codec whose public functions a test may replace.
-	local function private_codec()
-		return assert(loadfile(debug.getinfo(Json.decode, "S").source:sub(2)))()
-	end
-
-	--- Splices `updates` in `raw` and asserts the refusal and its diagnostic.
-	local function refuses(codec, raw, updates, diagnostic)
-		local _, receipt = codec.decode_root_object_source(raw)
-		local candidate, failure, fresh = codec.splice_root_object_source(receipt, updates)
-		eq(candidate, nil)
-		eq(failure, diagnostic)
-		eq(fresh, nil)
-	end
-
-	--- Splices `updates` in `raw` and returns the candidate text and model.
-	local function splice(raw, updates)
-		local _, receipt = Json.decode_root_object_source(raw)
-		return Json.splice_root_object_source(receipt, updates)
-	end
 
 	helpers.describe("JSON member edits: receipts", function()
 		helpers.it("names a source that is no strict root object", function()
@@ -73,6 +71,11 @@ function M.register(helpers, Json)
 			eq(failure, INVALID_RECEIPT)
 		end)
 	end)
+end
+
+--- Which update cells an edit accepts.
+local function update_cells(helpers, Json)
+	local eq = helpers.assert_eq
 
 	helpers.describe("JSON member edits: update cells", function()
 		helpers.it("refuses a malformed set of cells", function()
@@ -84,9 +87,9 @@ function M.register(helpers, Json)
 				{ x = 1 }, { x = {} }, { x = { present = 1, value = 1 } }, { x = array_cell },
 				{ x = setmetatable(set(1), {}) }, { x = { present = true, value = 1, extra = 1 } },
 				{ x = { present = false, value = 1 } }, { x = { present = false, value = false } }, { x = set(nil) } }) do
-				refuses(Json, '{"keep":1}', updates, INVALID_CELLS)
+				refuses(helpers, Json, '{"keep":1}', updates, INVALID_CELLS)
 			end
-			refuses(Json, '{"keep":1}', nil, INVALID_CELLS)
+			refuses(helpers, Json, '{"keep":1}', nil, INVALID_CELLS)
 		end)
 
 		helpers.it("refuses a value JSON cannot hold, at any depth", function()
@@ -96,21 +99,21 @@ function M.register(helpers, Json)
 			holed[2] = nil
 			for _, value in ipairs({ print, math.huge, -math.huge, 0 / 0, { [2] = 1 }, { [0] = 1 }, { 1, a = 2 }, holed, cycle,
 				setmetatable({}, {}) }) do
-				refuses(Json, "{}", { x = set(value) }, INVALID_CELLS)
-				refuses(Json, "{}", { x = set({ "first", { deep = value } }) }, INVALID_CELLS)
+				refuses(helpers, Json, "{}", { x = set(value) }, INVALID_CELLS)
+				refuses(helpers, Json, "{}", { x = set({ "first", { deep = value } }) }, INVALID_CELLS)
 			end
 		end)
 
 		helpers.it("accepts every value JSON holds, one table used twice included", function()
 			local null, shared = Json.decode_lossless("null"), { 1 }
-			local source, model = splice("{}", { x = set({ a = shared, b = shared, c = null, d = Json.array({ null }), e = "é" }) })
+			local source, model = splice(Json, "{}", { x = set({ a = shared, b = shared, c = null, d = Json.array({ null }), e = "é" }) })
 			eq(source, '{"x":{"a":[1],"b":[1],"c":null,"d":[null],"e":"é"}}')
 			eq(Json.is_array(model.x.a), true)
 			eq(Json.is_null(model.x.c), true)
-			eq(splice('{"x":1}', { x = set("text") }), '{"x":"text"}')
-			eq(splice('{"x":1}', { x = set(2.5) }), '{"x":2.5}')
-			eq(splice('{"x":1}', { x = set({}) }), '{"x":{}}')
-			eq(splice('{"x":1}', { x = set(0) }), '{"x":0}')
+			eq(splice(Json, '{"x":1}', { x = set("text") }), '{"x":"text"}')
+			eq(splice(Json, '{"x":1}', { x = set(2.5) }), '{"x":2.5}')
+			eq(splice(Json, '{"x":1}', { x = set({}) }), '{"x":{}}')
+			eq(splice(Json, '{"x":1}', { x = set(0) }), '{"x":0}')
 		end)
 
 		helpers.it("refuses an encoder that changed the value", function()
@@ -119,32 +122,35 @@ function M.register(helpers, Json)
 				{ { a = 1 }, "{}" }, { { a = 1 }, '{"a":2}' }, { { a = 1 }, '{"a":1,"b":2}' }, { { 1 }, "[1,2]" }, { { 1, 2 }, "[1]" },
 				{ { a = { b = 1 } }, '{"a":{"b":2}}' }, { true, "true false" }, { true, 1 }, { nil, "{" },
 			}) do
-				local codec = private_codec()
+				local codec = private_codec(Json)
 				codec.encode = function() return lie[2] end
-				refuses(codec, '{"keep":1}', { x = set(lie[1]) }, INVALID_CELLS)
+				refuses(helpers, codec, '{"keep":1}', { x = set(lie[1]) }, INVALID_CELLS)
 			end
-			local codec = private_codec()
+			local codec = private_codec(Json)
 			-- The text it raises is the very JSON of the value.
 			codec.encode = function() error("true", 0) end
-			refuses(codec, '{"keep":1}', { x = set(true) }, INVALID_CELLS)
+			refuses(helpers, codec, '{"keep":1}', { x = set(true) }, INVALID_CELLS)
 		end)
 	end)
+end
 
+--- What the strict reparse of the candidate refuses.
+local function reparse(helpers, Json)
 	helpers.describe("JSON member edits: the reparse of the candidate", function()
 		--- Refuses the edits when the codec quotes every new key as `quoted`.
 		local function refuses_quoting(quoted, updates, diagnostic)
-			local codec = private_codec()
+			local codec = private_codec(Json)
 			codec.quote = function() return quoted end
-			refuses(codec, '{"keep":1,"gone":2}', updates, diagnostic)
+			refuses(helpers, codec, '{"keep":1,"gone":2}', updates, diagnostic)
 		end
 
 		helpers.it("refuses a key that could not be quoted", function()
 			local failure = "JSON source key encoding failed"
 			refuses_quoting(nil, { x = set(true) }, failure)
 			refuses_quoting(1, { x = set(true) }, failure)
-			local codec = private_codec()
+			local codec = private_codec(Json)
 			codec.quote = function() error("the quoting failed") end
-			refuses(codec, "{}", { x = set(true) }, failure)
+			refuses(helpers, codec, "{}", { x = set(true) }, failure)
 		end)
 
 		helpers.it("refuses a candidate that is not strict JSON", function()
@@ -164,6 +170,15 @@ function M.register(helpers, Json)
 			refuses_quoting('"x":true,"foreign"', { x = set(true) }, "JSON source candidate introduced an unowned member")
 		end)
 	end)
+end
+
+--- Registers the contract on a driver's test helpers.
+--- @param helpers table The driver's test helpers (describe/it/assert_*).
+--- @param Json table The shared codec.
+function M.register(helpers, Json)
+	receipts(helpers, Json)
+	update_cells(helpers, Json)
+	reparse(helpers, Json)
 end
 
 return M
