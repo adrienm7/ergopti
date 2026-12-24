@@ -71,10 +71,20 @@ const known = (table, id) => {
 	return table[id];
 };
 const paths = {
-	rel: (id) => known({ 'studio.pages': 'apps/studio', gone: 'apps/gone', '_x.y': 'apps/x' }, id),
+	rel: (id) =>
+		known(
+			{ 'studio.pages': 'apps/studio', zoo: 'apps/zoo', gone: 'apps/gone', '_x.y': 'apps/x' },
+			id
+		),
 	expand: (template) => known({ '{app}': 'apps/app', '{gone}': 'apps/gone' }, template)
 };
-const files = ['apps/studio/a.js', 'apps/app/tap_hold/x.ahk', 'apps/app/_shared/y.lua', 'apps/x/z'];
+const files = [
+	'apps/zoo/a',
+	'apps/studio/a.js',
+	'apps/app/tap_hold/x.ahk',
+	'apps/app/_shared/y.lua',
+	'apps/x/z'
+];
 const transition = (block) => [...scopes.transitionScopes(block, files, paths)].sort();
 assert.deepEqual(transition({ paths: ['studio.pages', 'gone'] }), ['studio']);
 assert.deepEqual(transition({ areas: ['{app}', '{gone}'] }), ['app', 'tap-hold']);
@@ -85,17 +95,17 @@ const list = scopes.deriveScopes({
 	source: {
 		root: ['site', 'ci'],
 		max_scopes: 2,
-		transition: { paths: ['studio.pages'], areas: ['{app}'] }
+		transition: { paths: ['zoo', 'studio.pages'], areas: ['{app}'] }
 	},
 	files,
 	registry: [{ name: 'planted' }, { name: 'app' }],
 	paths
 });
 assert.deepEqual(list, {
-	scopes: ['app', 'ci', 'planted', 'site', 'studio', 'tap-hold'],
+	scopes: ['app', 'ci', 'planted', 'site', 'studio', 'tap-hold', 'zoo'],
 	root: ['ci', 'site'],
 	modules: ['planted', 'app'],
-	transition: ['studio', 'tap-hold'],
+	transition: ['studio', 'tap-hold', 'zoo'],
 	maxScopes: 2
 });
 assert.deepEqual(
