@@ -239,6 +239,28 @@ var LayoutSourceCompiler = (function () {
 		};
 	}
 
+	/** Every text a dead-key rule answers to. */
+	function ruleInputsOf(source) {
+		const inputs = new Set();
+		for (const dead of source.dead_keys || [])
+			for (const rule of dead.rules) if (own(rule, 'input')) inputs.add(rule.input);
+		return inputs;
+	}
+
+	/** Whether a text mapping needs an action: a rule answers to it, or it names one. */
+	const composes = (mapping, ruleInputs) =>
+		mapping.compose !== false && (own(mapping, 'compose_as') || ruleInputs.has(mapping.text));
+
+	/** The action ids texts take: every rule input, and every key text that composes. */
+	function composeIdentities(ruleInputs, keyTables) {
+		const identities = new Set(ruleInputs);
+		for (const keys of keyTables)
+			for (const mapping of Object.values(keys))
+				if (own(mapping, 'text') && composes(mapping, ruleInputs))
+					identities.add(own(mapping, 'compose_as') ? mapping.compose_as : mapping.text);
+		return identities;
+	}
+
 	/**
 	 * The .keylayout action id of every dead key: an explicit action_id, else its
 	 * terminator when that is one free character, else dead_<state>.
@@ -502,10 +524,7 @@ var LayoutSourceCompiler = (function () {
 		const omitted = omissions(source, table, platform, tokens, options.layerReason, format);
 		const stateOf = stateResolver(source);
 
-		// Every text a dead-key rule answers to, and every key text that composes.
-		const ruleInputs = new Set();
-		for (const dead of source.dead_keys || [])
-			for (const rule of dead.rules) if (own(rule, 'input')) ruleInputs.add(rule.input);
+		const ruleInputs = ruleInputsOf(source);
 		const layers = [];
 		for (const layer of source.layers || []) {
 			const selectors = [layer, ...(layer.alternatives || [])].map((selector) =>
@@ -514,13 +533,10 @@ var LayoutSourceCompiler = (function () {
 			if (selectors.includes(null)) continue;
 			layers.push({ layer, selectors, keys: layerKeys(source, layer, platform, variant, table) });
 		}
-		const identities = new Set(ruleInputs);
-		const composes = (mapping) =>
-			mapping.compose !== false && (own(mapping, 'compose_as') || ruleInputs.has(mapping.text));
-		for (const { keys } of layers)
-			for (const mapping of Object.values(keys))
-				if (own(mapping, 'text') && composes(mapping))
-					identities.add(own(mapping, 'compose_as') ? mapping.compose_as : mapping.text);
+		const identities = composeIdentities(
+			ruleInputs,
+			layers.map(({ keys }) => keys)
+		);
 		const deadActions = deadActionIds(source, identities);
 
 		// Actions in first-use order: keys by layer then position, then unbound rule inputs.
@@ -553,7 +569,7 @@ var LayoutSourceCompiler = (function () {
 					maxout = Math.max(maxout, scalars(mapping.text));
 					rows.set(
 						mac,
-						composes(mapping)
+						composes(mapping, ruleInputs)
 							? ['action', textAction(mapping.compose_as || mapping.text, mapping.text, path)]
 							: ['output', mapping.text]
 					);
@@ -1145,6 +1161,24 @@ var LayoutSourceCompiler = (function () {
 	}
 
 	/**
+	 * Drop each action_id the compiler derives anyway in every variant, so the
+	 * TOML stays short.
+	 */
+	function dropDerivedActionIds(source, table) {
+		const deadKeys = source.dead_keys || [];
+		const ruleInputs = ruleInputsOf(source);
+		const unnamed = { dead_keys: deadKeys.map(({ action_id, ...rest }) => rest) };
+		const derived = VARIANTS.map((variant) => {
+			const keyTables = source.layers.map((layer) =>
+				layerKeys(source, layer, 'macos', variant, table)
+			);
+			return deadActionIds(unnamed, composeIdentities(ruleInputs, keyTables));
+		});
+		for (const record of deadKeys)
+			if (derived.every((ids) => ids.get(record.id) === record.action_id)) delete record.action_id;
+	}
+
+	/**
 	 * Import a .keylayout into structured records that compile back to the same
 	 * behaviour. Refuses what the records cannot hold instead of approximating it.
 	 * @param {string} text - The .keylayout content.
@@ -1306,20 +1340,7 @@ var LayoutSourceCompiler = (function () {
 		if (model.keyboardId !== '' && Number.isSafeInteger(keyboardId))
 			source.exports.macos.keyboard_id = keyboardId;
 		LayoutSource.validate(source);
-		// Drop each action_id the compiler would derive anyway, so the TOML stays short.
-		const identities = new Set();
-		for (const layer of layers)
-			for (const mapping of Object.values(layer.keys))
-				if (own(mapping, 'text') && mapping.compose !== false)
-					identities.add(mapping.compose_as || mapping.text);
-		for (const record of deadKeys)
-			for (const rule of record.rules) if (rule.input) identities.add(rule.input);
-		const derived = deadActionIds(
-			{ dead_keys: deadKeys.map(({ action_id, ...rest }) => rest) },
-			identities
-		);
-		for (const record of deadKeys)
-			if (record.action_id === derived.get(record.id)) delete record.action_id;
+		dropDerivedActionIds(source, table);
 		return LayoutSource.validate(source);
 	}
 
