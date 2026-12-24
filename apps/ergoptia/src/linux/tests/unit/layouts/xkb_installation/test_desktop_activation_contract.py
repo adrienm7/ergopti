@@ -17,16 +17,14 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
-TESTS_DIR = Path(__file__).resolve().parent
-INSTALLER_DIR = TESTS_DIR.parents[1]
-sys.path.insert(0, str(TESTS_DIR))
-sys.path.insert(0, str(INSTALLER_DIR))
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from installer_checkout import BUS_ROOT  # noqa: E402
 import desktop_activation as activation  # noqa: E402
 from desktop_activation import CleanupStatus, CommandCaptureStatus  # noqa: E402
 from fake_commands import Commands, Settings, errors_of, output_of  # noqa: E402
 from layout_package import LayoutSpec  # noqa: E402
-from product_names import BUS_ROOT  # noqa: E402
 
 ERGOPTI = LayoutSpec("ergopti")
 LEGACY = LayoutSpec("fr", "Ergopti_v2_2_1")

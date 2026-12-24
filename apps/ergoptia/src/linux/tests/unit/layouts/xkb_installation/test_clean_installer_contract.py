@@ -16,17 +16,15 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-TESTS_DIR = Path(__file__).resolve().parent
-INSTALLER_DIR = TESTS_DIR.parents[1]
-sys.path.insert(0, str(TESTS_DIR))
-sys.path.insert(0, str(INSTALLER_DIR))
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from installer_checkout import INSTALLER_DIR, PLUS, PLUS_LABEL  # noqa: E402
 import layout_package as package  # noqa: E402
 import xkb_files_installer_clean as clean  # noqa: E402
 from desktop_activation import CleanupStatus, XkbcompProbe  # noqa: E402
 from fake_commands import errors_of, output_of  # noqa: E402
 from layout_package import InstallerRoots, LayoutSpec  # noqa: E402
-from product_names import PLUS, PLUS_LABEL  # noqa: E402
 
 TYPE = "ERGOPTI_SEVEN_LEVEL"
 SYMBOLS = (
