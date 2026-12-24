@@ -34,10 +34,16 @@ let latest = 0;
 /** The search engine, loaded once and told where the site starts (/dev/ on the development site). */
 function load() {
 	const index = new URL(words.index, document.baseURI);
-	engine ??= import(index.href).then(async (pagefind) => {
-		await pagefind.options({ baseUrl: new URL('..', index).pathname });
-		return pagefind;
-	});
+	engine ??= import(index.href)
+		.then(async (pagefind) => {
+			await pagefind.options({ baseUrl: new URL('..', index).pathname });
+			return pagefind;
+		})
+		.catch((error) => {
+			// The next search tries to load the index again.
+			engine = undefined;
+			throw error;
+		});
 	return engine;
 }
 
@@ -97,10 +103,12 @@ async function run() {
 		status.textContent = query ? text.replace('#', found.length) : '';
 		await show(search, false);
 	} catch (error) {
+		console.error('[search] The index did not answer:', error);
+		// A newer search has its own answer on the page.
+		if (search !== latest) return;
 		// The next search tries to load the index again.
 		engine = undefined;
 		status.textContent = words.failed;
-		console.error('[search] The index did not answer:', error);
 	}
 }
 

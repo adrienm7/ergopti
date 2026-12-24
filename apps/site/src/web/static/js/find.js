@@ -53,9 +53,13 @@ async function cells() {
 
 /** Every entry with its two compared texts, read once. */
 function entries() {
-	index ??= cells().then((rows) =>
-		rows.map((row) => ({ row, typed: plain(row[0]), written: plain(row[1]) }))
-	);
+	index ??= cells()
+		.then((rows) => rows.map((row) => ({ row, typed: plain(row[0]), written: plain(row[1]) })))
+		.catch((error) => {
+			// The next letter asks for the file again.
+			index = undefined;
+			throw error;
+		});
 	return index;
 }
 
@@ -98,15 +102,15 @@ async function find() {
 		results.tBodies[0].replaceChildren(...found.slice(0, SHOWN).map(drawn));
 		status.textContent = query ? summary(found.length) : '';
 	} catch (error) {
-		// The next letter asks for the file again.
-		index = undefined;
-		status.textContent = words.failed;
 		console.error('[find] The list did not come:', error);
+		// A newer search has its own answer on the page.
+		if (search === latest) status.textContent = words.failed;
 	}
 }
 
 // The entries are read when the visitor comes to the field, so the first letter does not wait.
-field.addEventListener('focus', () => entries().catch(() => (index = undefined)), { once: true });
+// A failure here is not said: the first letter asks again, and says its own.
+field.addEventListener('focus', () => entries().catch(() => {}), { once: true });
 field.addEventListener('input', find);
 finder.querySelector('ul').addEventListener('click', ({ target }) => {
 	if (!target.matches('button')) return;
