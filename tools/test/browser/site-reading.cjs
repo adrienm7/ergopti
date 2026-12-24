@@ -491,19 +491,23 @@ function measureReading(options) {
 				const block = node.parentElement.closest('p, li, dd, blockquote, figcaption, ul, ol, div');
 				// A hidden tooltip's words are not on the paragraph's lines.
 				if (block !== element || !visible(node.parentElement)) continue;
-				for (const match of node.data.matchAll(/\S+/g)) {
+				for (const { 0: word, index } of node.data.matchAll(/\S+/g)) {
 					const range = document.createRange();
-					range.setStart(node, match.index);
-					range.setEnd(node, match.index + match[0].length);
-					const rect = range.getBoundingClientRect();
-					if (rect.width === 0) continue;
-					const key = Math.round(rect.top + rect.height / 2);
-					const line = Array.from(lines.keys()).find(
-						(top) => Math.abs(top - key) < rect.height / 2
-					);
-					const at = line === undefined ? key : line;
-					// A word and the space after it.
-					lines.set(at, (lines.get(at) || 0) + match[0].length + 1);
+					range.setStart(node, index);
+					range.setEnd(node, index + word.length);
+					// A hyphenated word is on two lines: each counts the letters it holds.
+					const step = range.getClientRects().length > 1 ? 1 : word.length;
+					for (let at = 0; at < word.length; at += step) {
+						range.setStart(node, index + at);
+						range.setEnd(node, index + at + step);
+						const rect = range.getBoundingClientRect();
+						if (rect.width === 0) continue;
+						const key = Math.round(rect.top + rect.height / 2);
+						const near = (top) => Math.abs(top - key) < rect.height / 2;
+						const line = Array.from(lines.keys()).find(near) ?? key;
+						// A word's last letter brings the space after it.
+						lines.set(line, (lines.get(line) || 0) + step + (at + step === word.length ? 1 : 0));
+					}
 				}
 			}
 			const longest = Math.max(0, ...Array.from(lines.values(), (count) => count - 1));
