@@ -99,6 +99,8 @@ assert.equal(
 	'before <!-- a -->\n<!-- b --> after',
 	'only a line that is a comment and nothing else is left out'
 );
+assert.equal(readmeParts('# T\n```js  \na\n```', 'a').examples[0].code, 'a');
+assert.deepEqual(readmeParts('# T\n```js!', 'a').examples, []);
 assert.throws(() => readmeParts('# T\n```js\na\n~~~', 'a/R'), {
 	message: 'a/R: unterminated code fence'
 });
@@ -124,7 +126,7 @@ assert.deepEqual(
 			'',
 			'* Two',
 			'-Not an entry',
-			'text',
+			'text - no entry',
 			'```',
 			'## 9.9.9 in code',
 			'  code',
@@ -135,7 +137,8 @@ assert.deepEqual(
 			'## 1.2.0-beta.1 (2026-11-30)  ',
 			'## 1.1.0 — 2026-10-02',
 			'## 1.0.0',
-			'- Old'
+			'-   Old',
+			'## 0.9.0  (2026-01-02)'
 		),
 		'C'
 	),
@@ -144,7 +147,8 @@ assert.deepEqual(
 		release('v1.2.10', '2026-12-01'),
 		release('1.2.0-beta.1', '2026-11-30'),
 		release('1.1.0', '2026-10-02'),
-		release('1.0.0', null, 'Old')
+		release('1.0.0', null, 'Old'),
+		release('0.9.0', '2026-01-02')
 	]
 );
 assert.deepEqual(changelogReleases('## 1.0.0\r\n- A\r\n  b\r\n', 'C'), [
@@ -155,6 +159,7 @@ assert.deepEqual(changelogReleases('## 12.34.56 (2026-12-01)', 'C'), [
 ]);
 for (const heading of [
 	'## Notes',
+	'## ## 1.0.0',
 	'##  1.0.0',
 	'## 1.0',
 	'## 1.0.0 soon',
@@ -209,7 +214,12 @@ assert.deepEqual(
 			'\tb',
 			')',
 			'--- @return nil',
-			'function M.quiet() end'
+			'function M.quiet() end',
+			'local x = 1 --- A note on x.',
+			'---',
+			'--- Reads --- twice, not @param a b, nor @return c.',
+			'--- @param a  string  The a.',
+			'function M.quoted() end'
 		),
 		'm.lua'
 	),
@@ -222,7 +232,11 @@ assert.deepEqual(
 				returns: { type: 'boolean', description: 'Whether.' }
 			}),
 			item('method', 'method()'),
-			item('quiet', 'quiet()', { returns: { type: 'nil', description: '' } })
+			item('quiet', 'quiet()', { returns: { type: 'nil', description: '' } }),
+			item('quoted', 'quoted()', {
+				description: 'Reads --- twice, not @param a b, nor @return c.',
+				params: [param('a', 'string', 'The a.')]
+			})
 		]
 	}
 );
@@ -235,7 +249,7 @@ assert.deepEqual(luaApi('--- A.\r\nfunction M.a() end\r\n', 'm.lua').items, [
 // ==============================
 
 const english = readmeParts(
-	text('# X', '', 'What it is.', '', 'More, in English.', '', '## Use', 'So.') +
+	text('# X', '', 'What', 'it', 'is.', ' ', 'More, in English.', '', '## Use', 'So.') +
 		text('', '## Competitors', 'A table.', '## End', 'Done.'),
 	'README.md'
 );
@@ -250,9 +264,9 @@ assert.notEqual(print('User', 'So.'), print('Use', 'So.'));
 const french = text(
 	'# X',
 	'',
-	`<!-- translates: ${print('', 'What it is.')} -->`,
+	`<!-- translates: ${print('', 'What\nit\nis.')} -->`,
 	'',
-	'Ce que',
+	'Ce  que',
 	'c’est.',
 	'',
 	'## Usage',
@@ -265,8 +279,8 @@ const french = text(
 );
 assert.deepEqual(translation.pairReadme(english, french, 'README.fr.md'), [
 	{
-		english: { heading: '', markdown: 'What it is.' },
-		translated: { heading: '', markdown: 'Ce que\nc’est.', print: print('', 'What it is.') }
+		english: { heading: '', markdown: 'What\nit\nis.' },
+		translated: { heading: '', markdown: 'Ce  que\nc’est.', print: print('', 'What\nit\nis.') }
 	},
 	{
 		english: { heading: 'Use', markdown: 'So.' },
