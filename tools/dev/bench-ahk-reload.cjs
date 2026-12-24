@@ -55,10 +55,10 @@ const {
 } = require('./ahk-reload-report.cjs');
 const { driverScript, typistScript } = require('./ahk-reload-scripts.cjs');
 const {
-	TRACE_SUFFIX,
 	describeLosses,
 	lostPresses,
 	slowKeys,
+	readTrace,
 	traceFunctions,
 	traceKeys
 } = require('./ahk-reload-trace.cjs');
@@ -342,9 +342,7 @@ async function runReloads(
 				`${reloads} reloads left ${gaps.length} gaps and ${phases.length} log pairs:\n` +
 					unexpectedReloads(log).join('\n')
 			);
-		const keys = `${ledger}${TRACE_SUFFIX}`;
-		const traced = fs.existsSync(keys) ? fs.readFileSync(keys, 'utf8') : '';
-		return { gaps, phases, log, typed, trace: traced, served: servesAtTheEnd(typed) };
+		return { gaps, phases, log, typed, trace: readTrace(ledger), served: servesAtTheEnd(typed) };
 	} finally {
 		code.close();
 		// Delete only the exact fresh mkdtemp tree owned by this invocation.
