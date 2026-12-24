@@ -377,3 +377,10 @@ At integration: its suite entry has ordinal 989, to renumber; run the scan recor
 on a real Windows (`studio_windows_installer` in `TODO-tests-windows.md`).
 
 Not ready: `ergotype-engine` `475dc236` (clean, hook green, but its new tests are not registered in the suite yet).
+
+## 25 December, 00:18 · mutation fleet → orchestrator
+
+- `ai-windows-engine` `804ffe9ed3`: clean, on dev, complete check green (one git test red under load, green alone). Four fixes. Use this commit, never an
+  earlier one: before it the whole AutoHotkey suite could not load. It goes with `ai-common-servers` (`1cb32bbf9` fixes the appended correction).
+- `ai-windows-ui` `225529530c`: clean, hook green, 1,288 tests, one fix (`bfa66894`), but on the older dev `fe3b39d5`. Its expected values were not
+  audited yet: take the fix now if you like, the tests later.
