@@ -464,10 +464,6 @@ local function publish_failure_cause(cause)
 	})
 end
 
---- @return boolean True when the Lua-side knows a real sync ran (slow path).
-local function chunk_marked_real_sync(stdout)
-	return chunk_contains(stdout or "", SYNC_MARKER_LINE)
-end
 
 
 
@@ -521,7 +517,7 @@ local function release_window_claim()
 	_ui_session = nil
 end
 
-local function make_streaming_handler(is_current, record_output)
+local function make_streaming_handler(is_current, record_output, on_real_sync)
 	is_current = type(is_current) == "function" and is_current or function() return true end
 	-- Each marker may repeat, but only its first complete line transitions UI.
 	local shown = {}
@@ -556,6 +552,7 @@ local function make_streaming_handler(is_current, record_output)
 		if not shown[SYNC_MARKER_LINE] and chunk_contains(stdout_chunk, SYNC_MARKER_LINE) then
 			if not is_current() then return false end
 			shown[SYNC_MARKER_LINE] = true
+			on_real_sync()
 			Logger.debug(LOG, "Slow-path marker observed (real sync in progress).")
 			local already_visible = ui_already_visible()
 			if not is_current() then return false end
@@ -1146,14 +1143,16 @@ function M.check_and_install_deps(on_complete, replay_token)
 		owner.output_tail.push(stdout_chunk, "stdout")
 		owner.output_tail.push(stderr_chunk, "stderr")
 	end
-	local consume_stream = make_streaming_handler(owner_is_current, record_output)
+	-- The marker is the script's first line: the stream takes it long before the
+	-- completion, which then no longer holds it.
+	local ran_real_sync = false
+	local consume_stream = make_streaming_handler(owner_is_current, record_output,
+		function() ran_real_sync = true end)
 	local function process_terminal(exit_code, stdout, stderr)
 		-- Completion callback: fires when the process exits
 		-- Final pass: forward any residual lines the streaming callback may
 		-- have missed if the task ended before its final flush.
 		if not consume_stream(nil, stdout, stderr, true) then return false end
-
-		local ran_real_sync = chunk_marked_real_sync(stdout or "")
 
 		if exit_code == 0 then
 			if not owner_is_current() then return false end
