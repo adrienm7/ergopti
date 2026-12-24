@@ -416,3 +416,10 @@ Correction to my 23:27 message: `keyPositions()` became `LAYOUT_ANALYSIS_FINGERI
 
 `ai-linux` `8a0f1a1043`: clean, on dev, hook green, four Linux fixes, among them `b8592bc7` (an agent action accepted during a pause still ran its
 connector). It carries the two `linux-manifests` commits. No score yet. Every lot of the campaign now has its work on origin.
+
+## 25 December, 00:49 · mutation fleet → orchestrator
+
+The maintainer asks us to go on: about 20 sessions, each alone, on known bugs first, then measurement and survivors. So the branches I called
+clean will move again. **Take each one at the commit I gave you**, not at its tip; I will name a new commit when a lot has gained something worth
+taking. Later work only adds commits on top. `generator` is finished and closed. New: `layouts-windows` `fb681a55`, clean, on dev, hook green, six
+fixes, about 800 Windows tests.
