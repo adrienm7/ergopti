@@ -31,21 +31,6 @@
 ; ==============================
 ; ==============================
 
-; Runs Body with each [function, replacement] of Boundaries in place.
-_LTRO_With(Boundaries, Body) {
-	for Boundary in Boundaries
-		AssertFalse(Boundary[1].HasOwnProp("Call"), "boundary " . A_Index . " must be the real one before the fixture")
-	try {
-		for Boundary in Boundaries
-			Boundary[1].DefineProp("Call", { Call: Boundary[2] })
-		Body()
-	} finally {
-		for Boundary in Boundaries
-			if Boundary[1].HasOwnProp("Call")
-				Boundary[1].DeleteProp("Call")
-	}
-}
-
 ; Runs Body(World) with a translation into the interface language ready to run,
 ; its notices recorded and every generation put back after.
 _LTRO_Run(Body, Locale := "fr") {
@@ -63,7 +48,7 @@ _LTRO_Run(Body, Locale := "fr") {
 		; The logger drops a line equal to the one before it
 		_LOGGER_DEDUP_KEY := "", _LOGGER_DEDUP_COUNT := 0
 		World := { Screen: Screen, Calls: Calls, Lines: Lines, Sent: Sent, Notices: [] }
-		_LTRO_With([[_LLM_Menu_ShowManualPredictionNotice, (Self, Key) => (World.Notices.Push(Key), "told")]],
+		_LTSO_With([[_LLM_Menu_ShowManualPredictionNotice, (Self, Key) => (World.Notices.Push(Key), "told")]],
 			() => Body.Call(World))
 	}
 }
@@ -95,35 +80,13 @@ _LTRO_AssertUntouched(World, Message) {
 ; =====================================
 
 _LTRO_Refusals() {
-	for Row in [
-		{ Paused: true, Enabled: true, Ready: true, Reason: "paused" },
-		{ Paused: false, Enabled: false, Ready: true, Reason: "disabled", Probes: 0 },
-		{ Paused: false, Enabled: "absent", Ready: true, Reason: "disabled", Probes: 0 },
-		{ Paused: false, Enabled: true, Ready: false, Reason: "backend_not_ready", Probes: 1 },
-	]
+	for Row in _LTSO_RefusalRows()
 		_LTRO_Run(_Body.Bind(Row))
 	_Body(Row, World) {
-		global _LLM_Menu
-		if (Row.Enabled == "absent")
-			_LLM_Menu.Delete("enabled")
-		else
-			_LLM_Menu["enabled"] := Row.Enabled
-		Shown := []
-		State := { Probes: 0 }
-		Suspended := A_IsSuspended
-		try {
-			Suspend(Row.Paused)
-			_LTRO_With([
-				[_LLM_Menu_ShowManualPredictionRefusal, (Self, Args*) => Shown.Push(Args)],
-				[_LLM_Menu_BackendIsReadyForUse, (Self, Args*) => (State.Probes += 1, Row.Ready)],
-			], () => AssertEqual(false, LLM_Translate_Trigger("ui"), Row.Reason . ": refused"))
-		} finally Suspend(Suspended)
-		AssertEqual(1, Shown.Length, Row.Reason . ": the user is told once")
-		AssertEqual(Row.Reason, Shown[1][1], Row.Reason . ": why")
-		AssertEqual(0, Shown[1][2], Row.Reason . ": no selection was read")
+		AssertEqual(0, _LTSO_AssertRefused(Row,
+			() => AssertEqual(false, LLM_Translate_Trigger("ui"), Row.Reason . ": refused")),
+			Row.Reason . ": no selection was read")
 		AssertEqual(0, World.Screen.Reads, Row.Reason . ": nor will be")
-		if Row.HasOwnProp("Probes")
-			AssertEqual(Row.Probes, State.Probes, Row.Reason . ": the backend is asked only when the AI is on")
 	}
 }
 Test("LLM translate outcome: a refusal says why and reads nothing", _LTRO_Refusals)
@@ -150,7 +113,7 @@ Test("LLM translate outcome: without a language to name nothing is read", _LTRO_
 _LTRO_ExcludedApp() {
 	_LTRO_Run(_Body)
 	_Body(World) {
-		_LTRO_With([[_LLM_Engine_ShouldSuppressForDisabledApps, (Self, Args*) => true]],
+		_LTSO_With([[_LLM_Engine_ShouldSuppressForDisabledApps, (Self, Args*) => true]],
 			() => AssertEqual(false, LLM_Translate_Trigger("ui"), "an app excluded from the AI"))
 		AssertEqual(0, World.Screen.Reads, "keeps its selection")
 		AssertEqual(1, _LPP_LinesWith(World.Lines, "INFO", "the focused app is excluded from the AI"), "and it is logged")
@@ -190,7 +153,7 @@ _LTRO_Trigger() {
 		_LLM_Translate_SourceProbe := 0
 		Pending := []
 		_LLM_Tone_ReadSelection := (OnReady) => (Pending.Push(OnReady), true)
-		_LTRO_With([[_LLM_Engine_CaptureAcceptSource, (Self) => Map("hwnd", 31, "control", 32)]],
+		_LTSO_With([[_LLM_Engine_CaptureAcceptSource, (Self) => Map("hwnd", 31, "control", 32)]],
 			() => AssertEqual(true, LLM_Translate_Trigger("ui"), "a readable selection starts the translation"))
 		AssertEqual(6, _LLM_Translate_Generation, "under the next generation")
 		_LTRO_AssertUntouched(World, "until the selection is read")
@@ -244,7 +207,7 @@ _LTRO_Selections() {
 		AssertEqual(2, _LPP_LinesWith(World.Lines, "INFO", "ended before the selection arrived"), "is logged")
 	}
 	_NoEntry(World) {
-		_LTRO_With([[_LLM_Engine_GetActiveApiEntry, (Self) => ""]],
+		_LTSO_With([[_LLM_Engine_GetActiveApiEntry, (Self) => ""]],
 			() => _LLM_Translate_OnSelection(_LTRO_Flow(), LTR_SELECTION))
 		AssertEqual(0, World.Calls.Length, "an API without an entry sends nothing")
 		AssertEqual("llm.translate.failed", World.Notices[1], "the user is told")
@@ -273,7 +236,7 @@ _LTRO_Answers() {
 	_Offered(World) {
 		global _Stub_LlmTooltipCalls, _LLM_Translate_Generation
 		_LLM_Translate_Generation := 5
-		_LTRO_With([[_LLM_Engine_AppNameForAcceptSource, (Self, Source) => "app" . Source["hwnd"]]],
+		_LTSO_With([[_LLM_Engine_AppNameForAcceptSource, (Self, Source) => "app" . Source["hwnd"]]],
 			() => _LLM_Translate_OnAnswer(_LTRO_Flow(), "TRANSLATION: Salut"))
 		AssertEqual(1, _Stub_LlmTooltipCalls.Length, "the translation is offered once")
 		Shown := _Stub_LlmTooltipCalls[1]
@@ -311,7 +274,7 @@ _LTRO_Answers() {
 	}
 	; Looking for the application's name may let a newer event in
 	_WithdrawnWhileShown(World) {
-		_LTRO_With([[_LLM_Engine_AppNameForAcceptSource, _TypeMeanwhile]],
+		_LTSO_With([[_LLM_Engine_AppNameForAcceptSource, _TypeMeanwhile]],
 			() => _LLM_Translate_OnAnswer(_LTRO_Flow(), "TRANSLATION: Salut"))
 		_LTRO_AssertUntouched(World, "an answer overtaken by a key")
 		AssertEqual(1, _LPP_LinesWith(World.Lines, "INFO", "dropped before publication"), "is logged")

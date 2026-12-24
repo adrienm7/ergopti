@@ -8,7 +8,7 @@
 ; under, what makes a request local, and the budget each kind is judged against.
 ;
 ; ROOT CAUSE ENCODED:
-; tools/dev/field-log-analyse.py reads this line. A name outside the closed
+; The analyser of the field logs reads this line. A name outside the closed
 ; grammar could carry a user's own model or provider name into a field report,
 ; and a local request judged against the cloud budget hides a slow machine.
 ; ==============================================================================
