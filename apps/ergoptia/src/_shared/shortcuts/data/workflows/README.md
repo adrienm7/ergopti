@@ -121,4 +121,5 @@ driver without the service stops such a step with `screen_service_missing`.
   Approvals live in their own file of the config folder, never in
   `workflows.json`, so an export carries none.
 - The editor marks an imported workflow `origin = "import"`; its shell steps
-  are refused at run time until the user approves them in the editor.
+  are refused at run time until the user approves them in the editor. A
+  duplicate keeps the mark and needs its own approval.

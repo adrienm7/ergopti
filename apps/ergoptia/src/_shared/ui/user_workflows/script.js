@@ -642,7 +642,8 @@ function bindButtons() {
 		const copy = JSON.parse(JSON.stringify(current()));
 		copy.id = newId();
 		copy.name = _fill(_t('workflows.editor.copy_name'), [copy.name]);
-		copy.origin = 'local';
+		// The copy keeps its origin: a duplicate shows no command to the user, so it
+		// approves none. Its own approval is asked for, as it has its own id.
 		_doc.workflows.push(copy);
 		select(_doc.workflows.length - 1);
 	});
