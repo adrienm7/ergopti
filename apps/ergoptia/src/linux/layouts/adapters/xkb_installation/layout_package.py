@@ -197,9 +197,9 @@ class LayoutSpec:
         return self.variant
 
 
-def is_ergopti_source(identifier: str) -> bool:
+def is_ergopti_source(identifier: str | None) -> bool:
     """Whether a desktop layout identifier belongs to any Ergopti install."""
-    return "ergopti" in (identifier or "").lower()
+    return identifier is not None and "ergopti" in identifier.lower()
 
 
 def parse_localectl_x11(text: str | None) -> LayoutSpec | None:
@@ -661,9 +661,11 @@ def keymap_type_preserves(keymap: str, type_name: str, modifier: str) -> bool:
     )
 
 
-def parse_version(text: str) -> tuple[int, ...] | None:
+def parse_version(text: str | None) -> tuple[int, ...] | None:
     """Extract the first ``major.minor[.patch]`` version found in ``text``."""
-    match = re.search(r"(\d+)\.(\d+)(?:\.(\d+))?", text or "")
+    if text is None:
+        return None
+    match = re.search(r"(\d+)\.(\d+)(?:\.(\d+))?", text)
     if not match:
         return None
     return tuple(int(part or 0) for part in match.groups())
@@ -1056,8 +1058,11 @@ def session_input_method(environ: dict[str, str], running: set[str]) -> str | No
     Another input method wins over IBus: a session showing both is one where
     the user chose the other, and Ergopti must not compete with it.
     """
-    module = environ.get("GTK_IM_MODULE", "").strip().lower()
-    xmodifiers = environ.get("XMODIFIERS", "").strip().lower()
+
+    def value_of(name: str) -> str:
+        return environ.get(name, "").strip().lower()
+
+    module, xmodifiers = value_of("GTK_IM_MODULE"), value_of("XMODIFIERS")
     xim = xmodifiers[len("@im=") :] if xmodifiers.startswith("@im=") else ""
     for name in OTHER_INPUT_METHODS:
         if name in running:
@@ -1065,7 +1070,7 @@ def session_input_method(environ: dict[str, str], running: set[str]) -> str | No
     for value in (module, xim):
         if value and value not in GTK_BUILTIN_MODULES and value not in ("ibus", "none"):
             return value
-    desktops = environ.get("XDG_CURRENT_DESKTOP", "").lower().split(":")
+    desktops = value_of("XDG_CURRENT_DESKTOP").split(":")
     # GNOME Shell runs IBus itself and routes every toolkit's input through it.
     if module == "ibus" or xim == "ibus" or "ibus-daemon" in running or "gnome" in desktops:
         return "ibus"
