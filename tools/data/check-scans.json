@@ -7,6 +7,8 @@
 		"*.md",
 		"*.mjs",
 		"*.toml",
+		".changeset/*.json",
+		".changeset/*.md",
 		".claude/*.json",
 		".signpath/*.xml",
 		".vscode/*.json",
@@ -937,7 +939,7 @@
 			"scans": []
 		},
 		"js-0008": {
-			"source": "eac9c27abd445084",
+			"source": "0c781152129a4fa8",
 			"scans": []
 		},
 		"js-0009": {
@@ -2081,7 +2083,7 @@
 			]
 		},
 		"js-0095": {
-			"source": "0582ab90a6839a4a",
+			"source": "a96d12bde6b7d615",
 			"scans": []
 		},
 		"js-0096": {
@@ -2428,11 +2430,11 @@
 			"scans": []
 		},
 		"js-0124": {
-			"source": "fa95c1742135c29b",
+			"source": "627562d1d767a3fb",
 			"scans": ["{github}/actions/*.yml", "{tools.maintainer}/*.cjs"]
 		},
 		"js-0125": {
-			"source": "fb46fc4f37cc1247",
+			"source": "0d8d5b7057acaaec",
 			"scans": []
 		},
 		"js-0126": {
@@ -3209,7 +3211,7 @@
 			"scans": ["{ergoptia.macos}/launcher/Sources/*.swift"]
 		},
 		"js-0177": {
-			"source": "7128bb0e0bdf77b3",
+			"source": "a82c4d36edbd6571",
 			"scans": [
 				"apps/*.woff2",
 				"{ai}/*.json",
@@ -3294,7 +3296,7 @@
 			]
 		},
 		"js-0188": {
-			"source": "01150b8be3e7640d",
+			"source": "b99705a3c9694f0b",
 			"scans": ["{github}/actions/*.yml"]
 		},
 		"js-0189": {
@@ -3427,7 +3429,7 @@
 			]
 		},
 		"js-0192": {
-			"source": "315df9839efd421a",
+			"source": "578aba257aa7f729",
 			"scans": [
 				"{ergoptia.macos}/launcher/Tests/*.swift",
 				"{github}/actions/*.yml",
@@ -3439,16 +3441,12 @@
 			"scans": ["{github}/actions/*.yml"]
 		},
 		"js-0194": {
-			"source": "cb84f3666da2e92c",
+			"source": "b172386fbcdc1c38",
 			"scans": []
 		},
 		"js-0195": {
-			"source": "df5089b4f25e3526",
-			"scans": [
-				"{github}/actions/*.yml",
-				"{tools.test}/features/*.json",
-				"{tools.test}/support/*.cjs"
-			]
+			"source": "0b2712cd20b78ac1",
+			"scans": ["{github}/actions/*.yml", "{tools.test}/features/*.json"]
 		},
 		"js-0196": {
 			"source": "6ee9fe747cf759ed",
@@ -3504,7 +3502,7 @@
 			]
 		},
 		"js-0201": {
-			"source": "cc5aac2e5c16b3fb",
+			"source": "cc8a5344a466cd26",
 			"scans": ["{github.workflows}/*.yml", "{github}/actions/*.yml"]
 		},
 		"js-0202": {
@@ -3516,7 +3514,7 @@
 			"scans": ["{github}/actions/*.yml"]
 		},
 		"js-0204": {
-			"source": "032be5d8b4914928",
+			"source": "14c1279b7aae9cd2",
 			"scans": ["{github}/actions/*.yml"]
 		},
 		"js-0205": {
@@ -5249,7 +5247,7 @@
 			"scans": ["apps/*.ahk"]
 		},
 		"js-0290": {
-			"source": "c180fa72326da6e8",
+			"source": "81891c9940962081",
 			"scans": []
 		},
 		"js-0291": {
@@ -7870,7 +7868,7 @@
 			"scans": []
 		},
 		"js-0543": {
-			"source": "81f038b5772c7244",
+			"source": "4f8ddca66483a234",
 			"scans": []
 		},
 		"js-0544": {
@@ -10234,6 +10232,10 @@
 			"source": "c5240ff5b8b53efa",
 			"scans": []
 		},
+		"linux-update-proof": {
+			"source": "800b4abc1728418d",
+			"scans": []
+		},
 		"llm-prompt-keys-single-source": {
 			"source": "8d8c1a2a5e5006a8",
 			"scans": ["apps/*.ahk", "apps/*.json", "apps/*.lua", "apps/*.toml", "{ergoptia}/*.js"]
@@ -10291,11 +10293,11 @@
 			"scans": ["{github.workflows}/*.yml"]
 		},
 		"macos-update-identity": {
-			"source": "af505088a3e72da4",
+			"source": "fa9802c635c81076",
 			"scans": []
 		},
 		"macos-update-proof": {
-			"source": "ef042ef34275d3ca",
+			"source": "2cd9f57e0d356a5c",
 			"scans": []
 		},
 		"menu-capability-gating": {
@@ -10588,9 +10590,8 @@
 			"scans": []
 		},
 		"package-tarballs": {
-			"source": "2df117898c762889",
+			"source": "95a2b970ec9a9e44",
 			"scans": [
-				"{analyzer}/*.css",
 				"{analyzer}/*.json",
 				"{hotstrings_web}/src/*.ts",
 				"{keyviz}/src/*.js",
@@ -10602,10 +10603,13 @@
 				"{layouts}/catalog/*.toml",
 				"{layouts}/src/*.js",
 				"{packages}/*.XCompose",
+				"{packages}/*.css",
 				"{packages}/*.plist",
 				"{packages}/*.strings",
 				"{packages}/*.xkb",
 				"{packages}/analysis/*.js",
+				"{packages}/features/emulator/src/*.js",
+				"{packages}/features/keyboard-web/src/*.js",
 				"{packages}/features/tap-hold/src/*.js"
 			]
 		},
@@ -10680,6 +10684,10 @@
 			"source": "164d1dceaa612bb8",
 			"scans": []
 		},
+		"release-changelog": {
+			"source": "36066593ce3822e9",
+			"scans": []
+		},
 		"release-media": {
 			"source": "4f06d07722175dfb",
 			"scans": []
@@ -10705,7 +10713,7 @@
 			"scans": []
 		},
 		"screen-reader-phrases": {
-			"source": "d12709b86feef623",
+			"source": "344b03ce05a37bd5",
 			"scans": []
 		},
 		"screen-reader-transcript": {
@@ -10868,7 +10876,7 @@
 			]
 		},
 		"site-content-generators": {
-			"source": "04630946b5a4fc62",
+			"source": "9f808f81bb8ff9e7",
 			"scans": [
 				"{ai}/*.lua",
 				"{ergoptia.linux}/ai/*.lua",
@@ -10936,19 +10944,18 @@
 			]
 		},
 		"site-design": {
-			"source": "07794976551ef316",
+			"source": "17f835b3dd597526",
 			"scans": [
 				"apps/*.svelte",
 				"apps/site/*.js",
 				"apps/site/*.md",
-				"{site.learn}/*.json",
-				"{site.lib}/*.json",
-				"{site.lib}/design/*.css",
-				"{site.routes}/*.json"
+				"apps/site/src/*.json",
+				"{keyviz}/src/*.js",
+				"{site.lib}/design/*.css"
 			]
 		},
 		"site-directory-redirect": {
-			"source": "6c53dfdffa37991c",
+			"source": "13ad672c07aca6e7",
 			"scans": []
 		},
 		"site-downloads": {
@@ -10956,7 +10963,7 @@
 			"scans": []
 		},
 		"site-former-routes": {
-			"source": "1bbb3e3fca7d8d1a",
+			"source": "249c98b87d13d577",
 			"scans": ["apps/*.svelte", "apps/site/*.css", "apps/site/*.js", "apps/site/*.json"]
 		},
 		"site-hotstring-overlays": {
@@ -10972,7 +10979,7 @@
 			"scans": ["{keyviz}/src/common/geometries/*.js"]
 		},
 		"site-languages": {
-			"source": "fc0a02d3310c486e",
+			"source": "c1fe94794b7ada32",
 			"scans": ["apps/*.svelte"]
 		},
 		"site-layout-library": {
@@ -10980,7 +10987,7 @@
 			"scans": []
 		},
 		"site-learn-content": {
-			"source": "214db349b4f52540",
+			"source": "6f44444bedbcba08",
 			"scans": ["apps/site/*.md"]
 		},
 		"site-library-ranking": {
@@ -11029,7 +11036,7 @@
 			"scans": []
 		},
 		"site-seo-gate": {
-			"source": "a92c0dfc2074db2e",
+			"source": "5ae03758973b6786",
 			"scans": []
 		},
 		"site-tap-hold-legends": {
@@ -11039,6 +11046,28 @@
 		"site-video-captions": {
 			"source": "5816ef623e4fe1a5",
 			"scans": ["apps/*.svelte"]
+		},
+		"social-preview": {
+			"source": "ff452df859e0be1a",
+			"scans": [
+				"apps/*.jpg",
+				"apps/*.png",
+				"apps/*.tsx",
+				"{analyzer}/*.json",
+				"{analyzer}/docs/layout-analysers/benchmarks/0_old/optim7_v25/*.jpg",
+				"{analyzer}/docs/layout-analysers/benchmarks/0_old/optim7_v27/*.jpg",
+				"{analyzer}/docs/layout-analysers/benchmarks/0_old/optim7_v31/*.jpg",
+				"{analyzer}/src/*.js",
+				"{corpus.languages}/french/*.json",
+				"{docs}/design/*.md",
+				"{keyviz}/*.js",
+				"{metrics}/catalog/*.json",
+				"{packages}/*.png",
+				"{packages}/analysis/*.css",
+				"{packages}/layout/*.jpg",
+				"{site}/content/data/*.json",
+				"{tools}/social-preview/*.cjs"
+			]
 		},
 		"structure-keymap-registry": {
 			"source": "2021b4468d4e54d2",
@@ -11265,6 +11294,10 @@
 		},
 		"windows-stable-signing-retirement": {
 			"source": "a90a982917233794",
+			"scans": []
+		},
+		"windows-update-proof": {
+			"source": "e93cfed57667f251",
 			"scans": []
 		},
 		"wrap-symbol-catalogue-policy": {
