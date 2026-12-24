@@ -9,8 +9,8 @@
 ; language. The suite compares them before and after each test (test_framework.ahk),
 ; so the test that leaves one behind is red itself, in every order.
 ;
-; What nobody owns is simply put back before each test: an expansion the next
-; Backspace would undo, the time of the last key, the application in front, the
+; What nobody owns is simply put back before each test: the registered hotstrings,
+; an expansion the next Backspace would undo, the time of the last key, the application in front, the
 ; one the metrics time, the log's level and the lines it holds back.
 ; ==============================================================================
 
@@ -50,6 +50,8 @@ ProcessStatePutBack() {
 	global HSE_Undoable, _PrefixIdleForgotten, _PrefixLastKeyTick
 	global LOGGER_MIN_LEVEL, _LOGGER_DEDUP_KEY, _LOGGER_DEDUP_COUNT
 	static MinLevel := LOGGER_MIN_LEVEL
+	; An expansion may run through the rules another test registered.
+	HSE_RegistryClear()
 	HSE_Undoable := ""
 	_PrefixIdleForgotten := 0
 	; The key of an earlier test would read as a pause, which starts a new word.
@@ -57,6 +59,8 @@ ProcessStatePutBack() {
 	; The logger withholds a line equal to a recent one: a test that expects its line
 	; lost it to an earlier test, or received the summary of what that one repeated.
 	_LOGGER_DEDUP_KEY := "", _LOGGER_DEDUP_COUNT := 0
+	Actions := _LoggerLifecycles()
+	Actions.Open := Map(), Actions.Closed := []
 	_LoggerRepeatForget()
 	if LOGGER_MIN_LEVEL != MinLevel {
 		LOGGER_MIN_LEVEL := MinLevel
