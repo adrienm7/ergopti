@@ -25,6 +25,8 @@ const path = require('node:path');
 const { gitPaths } = require('../lib/git-paths.cjs');
 const { REPO_ROOT, rel } = require('../lib/repo-paths.cjs');
 const { CONFIG_SUFFIX, readConfig } = require('../mutation/config.cjs');
+const { LuaLane } = require('../mutation/lua-lane.cjs');
+const { holds } = require('../mutation/verdicts.cjs');
 const { applyMutant, listMutants } = require('../mutation/mutants.cjs');
 
 /** The mutated sources of one text, as « original -> replacement ». */
@@ -119,9 +121,78 @@ try {
 	fs.rmSync(directory, { recursive: true, force: true });
 }
 
+/** A lane over a small tree, whose only test runs a contract; `launches` counts the measures. */
+function smallLane(folder, cache) {
+	const root = rel('ergoptia.linux');
+	const test = `${root}/tests/unit/test_wrapper.lua`;
+	const contract = `${rel('ergoptia.shared')}/tests/lua/contract.lua`;
+	const sandbox = path.join(folder, 'boxes', '0');
+	const lane = new LuaLane({ driver: 'linux', files: [], roots: [sandbox], cache, repo: folder });
+	lane.launches = 0;
+	lane.launch = async (_worker, _files, { ERGOPTI_MUTATION_COVERAGE: out }) => {
+		lane.launches += 1;
+		const rows = [test, contract].map((file) => `${path.join(sandbox, file)}\t1`);
+		fs.writeFileSync(out, `${rows.join('\n')}\n`);
+		return { status: 0 };
+	};
+	return { lane, test, contract };
+}
+
+/** A verdict lasts until the code the test ran changes, a shared contract included. */
+async function checkVerdictLife() {
+	const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-mutation-lane-'));
+	try {
+		const cache = new Map();
+		const measure = async (contractText) => {
+			const { lane, test, contract } = smallLane(folder, cache);
+			for (const [file, text] of [
+				[test, 'run()'],
+				[contract, contractText]
+			]) {
+				fs.mkdirSync(path.join(folder, path.dirname(file)), { recursive: true });
+				fs.writeFileSync(path.join(folder, file), text);
+			}
+			fs.mkdirSync(lane.roots[0], { recursive: true });
+			await lane.measure(test, 0);
+			return { state: lane.hashOf(test), launches: lane.launches };
+		};
+		const first = await measure('return 1');
+		assert.equal(first.launches, 1);
+		assert.deepEqual(await measure('return 1'), { state: first.state, launches: 0 });
+		const changed = await measure('return 2');
+		assert.equal(changed.launches, 1);
+		assert.notEqual(changed.state, first.state);
+	} finally {
+		fs.rmSync(folder, { recursive: true, force: true });
+	}
+}
+
+// A new test replacing another at the same count must judge a survivor again.
+const states = { 'old.lua': '1', 'new.lua': '1' };
+const verdict = (state) => ({ state, tests: [['old.lua', '1']] });
+for (const [known, tests, expected] of [
+	[undefined, ['old.lua'], false],
+	[verdict('survived'), ['old.lua'], true],
+	[verdict('survived'), ['new.lua'], false],
+	[verdict('survived'), ['old.lua', 'new.lua'], false],
+	[verdict('killed'), ['new.lua'], true],
+	[{ state: 'killed', tests: [['old.lua', '0']] }, ['old.lua'], false]
+])
+	assert.equal(
+		holds(known, tests, (file) => states[file]),
+		expected
+	);
+
 const configs = gitPaths(REPO_ROOT, ['ls-files', '-z']).filter((file) =>
 	file.endsWith(CONFIG_SUFFIX)
 );
 for (const file of configs) readConfig(path.join(REPO_ROOT, file));
 
-console.log(`[OK] driver mutation: operators pinned, ${configs.length} configuration(s) read.`);
+checkVerdictLife().then(
+	() =>
+		console.log(`[OK] driver mutation: operators pinned, ${configs.length} configuration(s) read.`),
+	(error) => {
+		console.error(error);
+		process.exit(1);
+	}
+);
