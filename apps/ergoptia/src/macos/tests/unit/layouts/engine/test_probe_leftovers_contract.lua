@@ -54,7 +54,7 @@ local function new_world()
 	return {
 		kinds = { [FOLDER] = "directory", [FOLDER .. "/EPProbe1.keylayout"] = "file" },
 		errors = {}, lists = { [FOLDER] = { "EPProbe1.keylayout" } }, list_errors = {}, stuck = {},
-		removed = {}, edits = {}, levels = {},
+		removed = {}, edits = {}, levels = {}, callbacks = {},
 		edit = function(on_done)
 			on_done(true, "OK", nil)
 			return true
@@ -72,7 +72,12 @@ local function load(world)
 			helpers.assert_eq(component, "keymap.probe_leftovers", "the line names its component")
 			world.levels[#world.levels + 1] = level
 			world.last_line = string.format(message, ...)
+			if level == "info" then world.announced = world.last_line end
 		end
+	end
+	logger.callback = function(_, label, call, ...)
+		world.callbacks[#world.callbacks + 1] = label
+		return xpcall(call, debug.traceback, ...)
 	end
 	package.loaded["core.logger.engine.logger"] = logger
 	return helpers.load_with_stubs(MODULE)
@@ -160,6 +165,7 @@ local function register_ownership()
 		Leftovers.run()
 		helpers.assert_eq(world.removed, { FOLDER .. "/EPProbe1.keylayout" })
 		helpers.assert_eq(world.levels, { "start", "info", "success" })
+		helpers.assert_eq(#world.callbacks, 0, "no callback is reported as failed")
 	end)
 end
 
@@ -180,6 +186,7 @@ local function register_reading()
 		world.lists[FOLDER], world.kinds[FOLDER], world.kinds[MARKER] = nil, nil, "file"
 		helpers.assert_eq(clean(world), { { ok = true, removed = "" } })
 		helpers.assert_eq(world.removed, { MARKER })
+		helpers.assert_contains(world.announced, "no layout")
 		helpers.assert_eq(#world.edits, 1)
 	end)
 
@@ -253,6 +260,7 @@ local function register_list_edit()
 			return true
 		end
 		stops(world, "EPProbe1.keylayout", "process_failed")
+		helpers.assert_contains(world.announced, "EPProbe1.keylayout")
 		world = new_world()
 		world.edit = function() return false end
 		stops(world, "EPProbe1.keylayout", "not_started")
@@ -292,7 +300,9 @@ local function production(answers, calls)
 		calls[#calls + 1] = { ... }
 		return "accepted"
 	end }
-	return require(MODULE).production_deps()
+	-- No tail call: a refusal must name this line.
+	local deps = require(MODULE).production_deps()
+	return deps
 end
 
 local function register_production()
@@ -332,6 +342,7 @@ local function register_production()
 				helpers.assert_eq(ok, false)
 				message = tostring(err)
 				helpers.assert_contains(message, "HOME is not set")
+				helpers.assert_contains(message, "test_probe_leftovers_contract.lua")
 			end
 		end)
 	end)
