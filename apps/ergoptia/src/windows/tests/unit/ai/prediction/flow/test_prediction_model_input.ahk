@@ -1,4 +1,4 @@
-﻿; tests/unit/ai/prediction/test_prediction_model_input.ahk
+﻿; tests/unit/ai/prediction/flow/test_prediction_model_input.ahk
 
 ; ==============================================================================
 ; MODULE: What a Model Is Asked (Windows)

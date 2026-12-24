@@ -1,4 +1,4 @@
-﻿; tests/unit/ai/prediction/test_bridge_typing_privacy.ahk
+﻿; tests/unit/ai/prediction/bridge/test_bridge_typing_privacy.ahk
 
 ; ==============================================================================
 ; MODULE: LLM Bridge Typing Privacy

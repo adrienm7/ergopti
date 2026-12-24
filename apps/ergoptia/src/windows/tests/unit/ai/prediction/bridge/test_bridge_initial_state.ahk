@@ -1,4 +1,4 @@
-﻿; tests/unit/ai/prediction/test_bridge_initial_state.ahk
+﻿; tests/unit/ai/prediction/bridge/test_bridge_initial_state.ahk
 
 ; ==============================================================================
 ; MODULE: LLM Bridge Initial State and Fixture

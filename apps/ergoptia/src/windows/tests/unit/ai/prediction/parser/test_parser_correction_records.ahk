@@ -1,4 +1,4 @@
-﻿; apps/ergoptia/src/windows/tests/unit/ai/prediction/test_parser_correction_records.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/ai/prediction/parser/test_parser_correction_records.ahk
 
 ; ==============================================================================
 ; MODULE: LLM Parser Records of Corrections and Rewrites

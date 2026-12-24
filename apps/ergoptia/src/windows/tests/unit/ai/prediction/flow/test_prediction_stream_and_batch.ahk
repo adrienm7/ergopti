@@ -1,4 +1,4 @@
-﻿; tests/unit/ai/prediction/test_prediction_stream_and_batch.ahk
+﻿; tests/unit/ai/prediction/flow/test_prediction_stream_and_batch.ahk
 
 ; ==============================================================================
 ; MODULE: Streamed Answers, Batch Answers and Their Usage (Windows)

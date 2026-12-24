@@ -1,4 +1,4 @@
-﻿; tests/unit/ai/prediction/test_prediction_display_surface.ahk
+﻿; tests/unit/ai/prediction/flow/test_prediction_display_surface.ahk
 
 ; ==============================================================================
 ; MODULE: What the Prediction Tooltip Receives (Windows)

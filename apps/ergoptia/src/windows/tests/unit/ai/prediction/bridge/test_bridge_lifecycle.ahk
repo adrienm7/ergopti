@@ -1,4 +1,4 @@
-﻿; tests/unit/ai/prediction/test_bridge_lifecycle.ahk
+﻿; tests/unit/ai/prediction/bridge/test_bridge_lifecycle.ahk
 
 ; ==============================================================================
 ; MODULE: LLM Bridge Start, Stop and Fallback Hook

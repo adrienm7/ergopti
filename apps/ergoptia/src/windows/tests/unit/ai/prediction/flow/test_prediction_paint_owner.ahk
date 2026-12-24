@@ -1,4 +1,4 @@
-﻿; tests/unit/ai/prediction/test_prediction_paint_owner.ahk
+﻿; tests/unit/ai/prediction/flow/test_prediction_paint_owner.ahk
 
 ; ==============================================================================
 ; MODULE: Who Owns a Prediction Paint (Windows)
