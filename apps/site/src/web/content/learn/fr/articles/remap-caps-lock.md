@@ -3,7 +3,7 @@ type: article
 slug: remap-caps-lock
 locale: fr
 translates: none
-title: Transformer Verr. Maj en Ctrl, en Échap, ou en les deux
+title: Transformer Verr. Maj en Ctrl, en Échap, ou les deux à la fois
 summary: Sur Mac, un menu des réglages du clavier suffit. Sous Linux, c’est une option de la disposition. Sous Windows, PowerToys, un outil gratuit de Microsoft, s’en charge. Pour obtenir deux touches en une, Échap sur un appui bref et Ctrl sur un appui long, il faut un outil comme kanata, Karabiner-Elements ou Ergoptia.
 description: 'Donner à Verr. Maj le rôle de Ctrl, d’Échap, de Retour arrière ou de deux touches à la fois : les étapes sous Windows 11, sur Mac et sous Linux.'
 sources:

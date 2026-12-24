@@ -56,7 +56,8 @@ Attraper une fenêtre par sa barre de titre demande de viser. Au clavier, un seu
 | L’écran d’à côté           | Windows + Maj + ← ou →                  | rien par défaut        | Super + Maj + ← ou → |
 | Un quart de l’écran        | Windows + ← ou →, puis Windows + ↑ ou ↓ | menu Fenêtre           | rien par défaut      |
 
-Sous Windows, les flèches s’additionnent. Windows + ↑ occupe tout l’écran, et un second appui ne garde que la moitié haute. Après
+Sous Windows, les flèches s’additionnent. Windows + ↑ agrandit la fenêtre à tout l’écran, et un second appui la réduit à la
+moitié haute. Après
 Windows + ←, le même Windows + ↑ donne le quart en haut à gauche. Nous avons essayé ces touches sous Windows 11.
 
 ## Pourquoi le raccourci ne fait-il rien ?
@@ -75,7 +76,7 @@ de la fenêtre propose **Toujours au premier plan**.
 ## Peut-on choisir ses propres touches ?
 
 Oui, avec un outil qui attribue une action à une touche. [Ergoptia](page:ergoptia-features) range une fenêtre sur une moitié ou un quart de l’écran, la centre, la réduit ou l’envoie sur l’écran d’à côté. Une
-touche, un raccourci ou un geste du pavé tactile peut déclencher chacune de ces actions. Sous Linux, la plupart de ces actions demandent une session X11. Une [couche](article:what-are-keyboard-layers) leur convient bien :
+touche, un raccourci ou un geste du pavé tactile peut déclencher chacune de ces actions. Sous Linux, la plupart demandent une session X11. Une [couche](article:what-are-keyboard-layers) leur convient bien :
 les flèches y déplacent le curseur, et une touche de plus leur fait déplacer la fenêtre.
 
 ## Lesquels retenir en premier ?

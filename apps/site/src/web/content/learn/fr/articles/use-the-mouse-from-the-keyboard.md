@@ -48,7 +48,7 @@ Avec les **touches de la souris**, un réglage d’accessibilité présent sur c
 
 - **Windows 11** : Paramètres > Accessibilité > Souris, puis l’interrupteur des touches de la souris.
 - **Mac** : Réglages Système > Accessibilité > Contrôle du pointeur, puis Touches de la souris.
-- **GNOME** : Paramètres > Accessibilité > Pointage et clic de souris, puis Touches de la souris, avec Verr. Num. éteint.
+- **GNOME** : Paramètres > Accessibilité > Pointage et clic de souris, puis Touches de la souris, avec Verr. Num éteint.
 
 | Pour                 | Pavé numérique, partout   | Mac sans pavé numérique |
 | -------------------- | ------------------------- | ----------------------- |
