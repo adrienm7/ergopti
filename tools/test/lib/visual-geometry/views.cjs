@@ -173,4 +173,12 @@ async function measureDocument(frame, rules = RULES) {
 	return { found: [...found, ...textFindings(measured)], excuses };
 }
 
-module.exports = { LANGUAGES, inFrame, TEXT_CHECKS, VIEWS, measureDocument, showView };
+module.exports = {
+	LANGUAGES,
+	TEXT_CHECKS,
+	VIEWS,
+	inFrame,
+	measureDocument,
+	showView,
+	stillness
+};

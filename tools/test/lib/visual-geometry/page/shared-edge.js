@@ -18,7 +18,9 @@
  *    than MAX_TEXT_SHIFT_EM is no indent a reader can recognize.
  * 3. A description under a box to tick follows the box or its label; between
  *    the two, it follows nothing.
- * 4. A centred block and an indented structure (list, quote, definition)
+ * 4. A table is read by the texts of its cells: pulled out by the padding of
+ *    its cells, it puts them under its title.
+ * 5. A centred block and an indented structure (list, quote, definition)
  *    explain their own edge.
  * ==============================================================================
  */
@@ -63,11 +65,18 @@
 		return beside.length ? [beside[0].left] : [];
 	}
 
+	const isTablePart = (element) => element.matches('table, thead, tbody, tr, th, td');
+
 	/** The left edges a reader can line a block up with: its box and what it holds. */
 	function edgesOf(part) {
 		const source = drawer(part.element);
 		const inner = model.painted(source) ? model.content(source) : null;
-		return [part.box.left, ...(inner ? [inner.left] : [])];
+		const texts = isTablePart(source) ? model.lines(part.element).map(({ left }) => left) : [];
+		return [
+			part.box.left,
+			...(inner ? [inner.left] : []),
+			...(texts.length ? [Math.min(...texts)] : [])
+		];
 	}
 
 	/** The distance of a part's edge to the nearest edge its neighbour offers. */
@@ -82,7 +91,7 @@
 	/** A box to tick is a mark of its line, indented with it. */
 	const drawn = (part) => {
 		const source = drawer(part.element);
-		return model.painted(source) && !model.isToggle(source);
+		return model.painted(source) && !model.isToggle(source) && !isTablePart(source);
 	};
 	const fills = (part, container) =>
 		part.box.right - part.box.left > (container.right - container.left) / 2;
