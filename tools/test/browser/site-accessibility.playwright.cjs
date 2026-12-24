@@ -599,9 +599,11 @@ async function exerciseUndo(comparer, page) {
 			'The focus returns to the restore button'
 		);
 		assert.equal(await line.locator('button').count(), 0, 'An undo is used once');
+		await openSheet(comparer, 'board');
 		await fingering.locator('.la-undo button').click();
 		assert.equal(await fingerOfFirst(), other, 'Undo puts the fingering back');
 		await reset.click();
+		await openSheet(comparer, 'score');
 		await comparer.locator('#la-restore').click();
 	};
 }
@@ -749,12 +751,16 @@ async function exerciseStudio(context, origin, basePath, inflight, axeSource, wa
 		await openSheet(comparer, 'score');
 		assert.equal(await scrollsSideways(comparer), false, 'The settings fit a phone');
 		const undoBoth = await exerciseUndo(comparer, page);
-		await noteRendered(walked, '/lab/comparer', comparer, page, origin, basePath);
-		assert.deepEqual(
-			await scanFrame(comparer, axeSource, '#la-side-score'),
-			[],
-			'No violation in the score settings'
-		);
+		// Each offer stands in its own sheet: the fingering's, then the weights'.
+		for (const sheet of ['board', 'score']) {
+			await openSheet(comparer, sheet);
+			await noteRendered(walked, '/lab/comparer', comparer, page, origin, basePath);
+			assert.deepEqual(
+				await scanFrame(comparer, axeSource, '#la-side-' + sheet),
+				[],
+				'No violation in the sheet ' + sheet + ' with its undo offer'
+			);
+		}
 		await undoBoth();
 
 		await page.setViewportSize({ ...VIEWPORT });
