@@ -538,8 +538,8 @@ var LayoutComposer = (function () {
 			for (const state of Object.keys(action)) {
 				if (state === NEUTRAL_STATE) continue;
 				if (!hasOwn(compositions, state)) compositions[state] = {};
-				const previous = compositions[state][neutral.output];
-				if (previous !== undefined) {
+				if (hasOwn(compositions[state], neutral.output)) {
+					const previous = compositions[state][neutral.output];
 					if (previous.output !== action[state].output || previous.next !== action[state].next)
 						ambiguous.add(state + '\u0000' + neutral.output);
 					continue;
@@ -1039,7 +1039,7 @@ var LayoutComposer = (function () {
 			const source = sources[sourceId];
 			const renamed = renameState(sourceId, state);
 			if (hasOwn(source.terminators, state)) terminators[renamed] = source.terminators[state];
-			const entries = source.compositions[state] || {};
+			const entries = hasOwn(source.compositions, state) ? source.compositions[state] : {};
 			for (const text of typed) {
 				if (!hasOwn(entries, text)) continue;
 				if (source.ambiguous.has(state + '\u0000' + text)) {
