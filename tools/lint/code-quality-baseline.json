@@ -6270,9 +6270,6 @@
 		"apps/ergoptia/src/macos/platform/focus/secure_field_detector.lua": {
 			"complex_function": 1
 		},
-		"apps/ergoptia/src/macos/platform/focus/window_info.lua": {
-			"complex_function": 1
-		},
 		"apps/ergoptia/src/macos/platform/input/hotkey_registrar.lua": {
 			"complex_function": 3,
 			"dead_export": 1,
