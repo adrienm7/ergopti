@@ -7,6 +7,7 @@
 --- ==============================================================================
 
 return {
+	"tests.unit.ai.engine.prediction.test_parser_correction_start",
 	"tests.unit.ai.engine.local_servers.test_auth_keys_mutation",
 	"tests.unit.ai.engine.local_servers.test_auth_mutation",
 	"tests.unit.ai.engine.local_servers.test_discovery_lifecycle_mutation",
