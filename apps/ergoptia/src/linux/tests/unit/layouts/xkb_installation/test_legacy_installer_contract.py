@@ -20,6 +20,9 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from installer_checkout import INSTALLER_DIR, PLUS_LABEL  # noqa: E402
+
+sys.path.insert(0, str(INSTALLER_DIR / "tests"))
+
 import test_legacy_installer_sandbox as shipped  # noqa: E402
 import xkb_files_installer_legacy as legacy  # noqa: E402
 from desktop_activation import CleanupStatus, CompileResult, XkbcompProbe  # noqa: E402

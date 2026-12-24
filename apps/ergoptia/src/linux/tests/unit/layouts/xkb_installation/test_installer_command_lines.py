@@ -71,6 +71,10 @@ class ProgramTests(unittest.TestCase):
                 self.assertEqual(result.returncode, code, result.stderr)
                 self.assertNotEqual(result.stdout + result.stderr, "")
 
+    def test_the_diagnostic_program_reads_its_options(self):
+        result = self.run_python(str(INSTALLER_DIR / "xkb_diagnose.py"), "--help")
+        self.assertTrue(result.stdout.startswith("Usage"), result.stdout[:80])
+
     def test_the_legacy_installer_writes_its_steps(self):
         legacy = str(INSTALLER_DIR / "xkb_files_installer_legacy.py")
         self.assertEqual(
