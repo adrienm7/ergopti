@@ -43,6 +43,11 @@ for (const table of [
 	);
 assert.equal(tableText({}, []), '{}');
 
+// The packing is what the bundle ships: columns for equal lengths, differences for counts.
+assert.ok(tableText({ th: 9, he: 7 }, []).includes('"th"'), 'two columns of letters');
+assert.ok(tableText({ th: 9, he: 7 }, []).includes('-9,2'), 'the falls between whole counts');
+assert.ok(tableText({ th: 0.7, he: 0.1 }, []).includes('=0.7,0.1'), 'fractions as they are');
+
 // Words are split at spaces, so mixed lengths refuse what a split would lose.
 for (const table of [{ '': 1 }, { '': 1, ab: 1 }, { ab: 1, 'c d': 1 }, { 'four letters': 1 }])
 	assert.throws(() => tableText(table, []), /empty token or a space/, JSON.stringify(table));

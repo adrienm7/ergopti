@@ -60,7 +60,11 @@ for (const register of [
 	{ schema: 1, deprecations: {} },
 	{ schema: 1 }
 ])
-	assert.equal(check(register, {}).length, 1, JSON.stringify(register));
+	assert.match(
+		check(register, {}).join(' and '),
+		/^schema 1 with a [^&]*$/,
+		JSON.stringify(register)
+	);
 assert.deepEqual(check({ schema: 1, deprecations: [] }, {}), []);
 
 // The version that starts the deprecation is not ahead of itself.
