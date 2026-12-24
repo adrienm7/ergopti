@@ -621,8 +621,6 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
   - [ ] 9. Supply chain: built and gated (`test-supply-chain.cjs`: npm provenance, the release's SBOM, Dependabot
        grouped per lockfile, the Scorecard badge). Check once 2.0.0 is on main: `ergoptia-sbom.cdx.json` is among the
        release's files and the first Scorecard run fills the badge.
-  - [ ] 10. Contributor onboarding: CODEOWNERS and the pull request template are in place and gated. Left: a label
-        per module on issues and pull requests, and the first issues marked « good first issue ».
 - [ ] **Rename drill on every root and every OS** (maintainer, 2026-12-15). `tools/ci/rename-drill.cjs` runs in
       the Common integration lot and moves only the movable roots no file spells any more (`--list` shows which).
       Done on 2026-12-16: every Markdown file and the two bundle manifests are literal holders; `site_media`,
