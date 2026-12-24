@@ -502,10 +502,10 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
       compte des problèmes que quand on lance la CI »).** Done: the pre-push hook runs verify-change over the pushed
       range and its own reds block; the driver suites, their JS checks and the format run on what the change touches;
       a Windows PC boots the driver to ready (`full AHK startup smoke`), a Mac builds and tests the launcher
-      (`swift-launcher`); each check names the tools it cannot run without (`requires`, 2026-12-24). Left:
-      (a) on a Linux host, where Wine already runs the AutoHotkey suite, the startup smoke is still skipped;
-      (b) the Lua suites through WSL read the checkout over the slow Windows file bridge (Linux tap-hold: 25 modules
-      in 13 min, macOS: 16 in 11 min on this PC); find a fast path that keeps no repository copy in WSL.
+      (`swift-launcher`), a Linux host boots the driver to ready under Wine in three user states (`ahk-parse`); each
+      check names the tools it cannot run without (`requires`). The last two date from 2026-12-24. Left:
+      the Lua suites through WSL read the checkout over the slow Windows file bridge (Linux tap-hold: 25 modules in
+      13 min, macOS: 16 in 11 min on this PC); find a fast path that keeps no repository copy in WSL.
 - [ ] **Every app-meaning « Ergopti » takes the application's name** (maintainer, 2026-12-17: check every
       occurrence of the layout's name in the code base; about 90 % of them should name the application).
       `node tools/audit/product-name-occurrences.cjs` classifies each occurrence with the data rules of
@@ -652,8 +652,6 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
     - [x] Step 2b (2026-12-18): Common's site chain runs only when a changed file reaches a site page or a shared UI
           window, counted from the last green site judge; the Common verdict admits the skip against the persisted
           plan, and the site deployment publishes the site the named green run tested (`site-deploy-admission.cjs`).
-    - [ ] Measure the first narrowed dev runs after step 2 (docs-only, driver-only, hotstrings-only) and record them
-          in `docs/tooling/ci-timing.md`.
     - [ ] Step 3: Turborepo with a GitHub Actions cache once `keyviz`, `metrics` and `corpus` are packages.
   - [x] 2. (first, done 2026-12-24: `.changeset/`, `npm run changeset` and `npm run version:packages`, gate
        `test-package-changesets.cjs`) Per-package versions and changelogs with Changesets, published to npm and PyPI from
