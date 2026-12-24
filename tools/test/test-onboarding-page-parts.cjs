@@ -237,7 +237,10 @@ assert.equal(pageOptions.scopeOfPage('id', { scope: 'other' }), 'other');
 		return platforms.windows.practice;
 	};
 	const { readFileSync } = fs;
-	fs.readFileSync = (file, ...rest) => (file === catalogue ? planted : readFileSync(file, ...rest));
+	fs.readFileSync = (file, encoding) => {
+		if (file !== catalogue) return readFileSync(file, encoding);
+		return encoding ? planted : Buffer.from(planted);
+	};
 	try {
 		assert.deepEqual(practice('y', 'gg★'), {
 			page: 'second',
