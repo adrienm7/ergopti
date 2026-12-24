@@ -3,7 +3,6 @@
 <!-- Two layouts side by side: the short answer first, then each use, the figures and the sources. -->
 
 <script>
-	import { resolve } from '$app/paths';
 	import Board from '#lib/components/site/Board.svelte';
 	import CompareNav from '#lib/components/site/CompareNav.svelte';
 	import FingerLoads from '#lib/components/site/FingerLoads.svelte';
@@ -121,7 +120,7 @@
 	<FingerLoads {names} {...data.fingers} note={t('compare.pair.fingers')} even />
 	<p class="column limits">{t('compare.pair.limits')}</p>
 	<ul class="actions">
-		<li><a class="button" href={resolve(data.lab)}>{t('compare.pair.lab')}</a></li>
+		<li><a class="button" {...link(data.lab)}>{t('compare.pair.lab')}</a></li>
 		<li><a class="more" {...link(ROUTES.scoring)}>{t('compare.pair.scoring')}</a></li>
 	</ul>
 </Section>

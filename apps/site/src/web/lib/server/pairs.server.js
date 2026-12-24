@@ -326,7 +326,7 @@ export function pairPage(lang, address) {
 			...source,
 			title: typeof title === 'string' ? title : title[language]
 		})),
-		lab: `${ROUTES.lab}/comparer?${new URLSearchParams({
+		lab: `${ROUTES.labCompare}?${new URLSearchParams({
 			corpus: MAIN_TEXTS.fr,
 			layouts: ids.join(','),
 			details: ids[0],
