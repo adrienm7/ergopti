@@ -8,6 +8,8 @@
 --- ROOT CAUSE ENCODED:
 --- 1. The candidates climbed a ladder from a temperature already raised for their
 ---    number (0.30/0.48/0.66), while every driver sends 0.10/0.44/0.68.
+--- 2. A cancel stored the sample it interrupted, so a run stopped during the
+---    primer reported a median of 0 ms over one request.
 --- ==============================================================================
 
 local M = {}
@@ -76,6 +78,20 @@ function M.run(helpers)
 					helpers.assert_true(math.abs(request.temperatures[index] - expected) < 1e-9,
 						("candidate %d: got %s"):format(index, request.temperatures[index]))
 				end
+			end)
+		end
+
+		local whole = { first_ms = 10, all_ms = 20, tokens = 4 }
+		for _, case in ipairs({
+			{ "a cancel during the primer measures nothing", 1, {} },
+			{ "a cancel between two candidates measures nothing", 2, {} },
+			{ "a cancel during the last candidate keeps its sample", 3, { whole } },
+			{ "a cancel during a later sample keeps only the finished one", 5, { whole } },
+		}) do
+			helpers.it(case[1], function()
+				local run = sweep("a b c", case[2])
+				helpers.assert_eq({ #run.sent, run.cancelled }, { case[2], true })
+				helpers.assert_eq(run.cells[1] and run.cells[1].samples or {}, case[3])
 			end)
 		end
 	end)

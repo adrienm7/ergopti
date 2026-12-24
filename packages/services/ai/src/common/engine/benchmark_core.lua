@@ -21,7 +21,8 @@
 ---    previous prefix, so a server that reuses its prompt cache is measured as
 ---    the user's typing would use it.
 --- 3. Cancel between requests: a cancel ends the pair after the request in
----    flight; the partial cells are still reported.
+---    flight; the finished samples are still reported, the interrupted one is
+---    not a measure.
 --- 4. Admission first: a pair whose RAM need exceeds the share of memory the
 ---    plan allows, or with too little free disk for its report, is skipped
 ---    with its reason before anything starts.
@@ -253,12 +254,12 @@ function M.run_sweep(ports, session, data, hooks, on_done)
 			local variant = 0
 			local function next_variant()
 				variant = variant + 1
-				if variant > count or hooks.cancelled() then
+				if variant > count then
 					cell.samples[#cell.samples + 1] = result
 					done_count = done_count + 1
-					step()
-					return
 				end
+				-- A sample a cancel cut short is no measure: it is left out
+				if variant > count or hooks.cancelled() then return step() end
 				post(M.body(request, session.model_id, request.temperatures[variant]), function(ok, tokens, elapsed, err)
 					if not ok then result.error = result.error or err end
 					result.all_ms = result.all_ms + (elapsed or 0)
