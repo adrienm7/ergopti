@@ -23,7 +23,9 @@
  *    localStorage; another page of the same site follows through the
  *    'storage' event.
  * 3. Checked by the engine (fingeringProfile, keyboard) before it is kept: an
- *    invalid change is refused with its reason, never half applied.
+ *    invalid change is refused with its reason, never half applied, and the
+ *    controls go back to what is kept. A saved set that is refused is said by
+ *    every editor, those mounted afterwards too, until a set is used.
  * 4. Reset (with an « Undo » line, undo_offer.js), export and import as
  *    JSON, for the keyboard shown.
  * 5. Mounted where the user analyses: the Comparer and the editor's analysis
@@ -58,6 +60,9 @@ var LAYOUT_ANALYSIS_FINGERING = (function () {
 	// Told of every change the user made ({before, after} as stored), for the
 	// Studio's undo history (edit_history.js); a load or a restore is not one.
 	const editListeners = [];
+	// The words saying why the saved set was not used, until one is: the start
+	// runs before the pages mount an editor.
+	let unread = null;
 
 	function el(tag, className, text) {
 		const node = document.createElement(tag);
@@ -70,8 +75,11 @@ var LAYOUT_ANALYSIS_FINGERING = (function () {
 
 	/** A profile the engine accepts on its keyboard, or an error. */
 	function checked(keyboardId, candidate) {
-		if (!DATA.model.keyboards[keyboardId])
-			throw new Error(`layout_analysis: unknown keyboard ${keyboardId}`);
+		if (!DATA.model.keyboards[keyboardId]) {
+			const error = new Error(`layout_analysis: unknown keyboard ${keyboardId}`);
+			error.name = 'UnknownKeyboard';
+			throw error;
+		}
 		const clean = E.fingeringProfile(candidate);
 		E.keyboard(keyboardId, clean);
 		return clean;
@@ -130,6 +138,7 @@ var LAYOUT_ANALYSIS_FINGERING = (function () {
 	function commit(next, persist, keyboardId, quiet) {
 		const before = snapshot();
 		profiles = next;
+		unread = null;
 		if (persist) {
 			const store = host();
 			if (store && typeof store.saveProfile === 'function')
@@ -173,6 +182,24 @@ var LAYOUT_ANALYSIS_FINGERING = (function () {
 	const errorSinks = [];
 	function notifyError(key, values) {
 		for (const sink of errorSinks) sink(t(key, values));
+	}
+
+	/** Says, now and to later mounts, why the saved set was not used. */
+	function notRead(words) {
+		const text = words();
+		unread = words;
+		for (const sink of errorSinks) sink(text, true);
+	}
+
+	const loadFailed = () => t('layout_analysis.fingering.load_failed');
+
+	/**
+	 * A saved set that was refused: one for an unknown keyboard cannot be read,
+	 * another says the engine's reason (which rethrows a programming error).
+	 */
+	function refuseSaved(error) {
+		if (error.name === 'UnknownKeyboard') notRead(loadFailed);
+		else notRead(() => t('layout_analysis.fingering.invalid', { reason: INFO.refusal(error) }));
 	}
 
 	/**
@@ -267,10 +294,14 @@ var LAYOUT_ANALYSIS_FINGERING = (function () {
 		const status = el('p', 'la-muted');
 		status.setAttribute('role', 'status');
 		root.append(head, help, baseLabel, mapBox, keyLine, actions, undo.node, status);
-		errorSinks.push((text) => {
+		// Whether the line speaks of the saved set, then said again on a redraw.
+		let ofSavedSet = false;
+		const say = (text, saved) => {
 			status.textContent = text;
 			status.className = 'la-error';
-		});
+			ofSavedSet = Boolean(saved);
+		};
+		errorSinks.push(say);
 		const profile = () => profiles[keyboardId()] || null;
 
 		function draw() {
@@ -328,8 +359,9 @@ var LAYOUT_ANALYSIS_FINGERING = (function () {
 					draw();
 				}
 			});
-			keyLine.hidden = !selected;
-			if (selected) {
+			// Another keyboard may lack the selected key (IntlBackslash on ANSI).
+			keyLine.hidden = !drawn.has(selected);
+			if (!keyLine.hidden) {
 				const k = board.index.get(selected);
 				keyName.textContent = selected;
 				fingerSelect.replaceChildren(
@@ -342,22 +374,27 @@ var LAYOUT_ANALYSIS_FINGERING = (function () {
 				fingerSelect.value = DATA.model.fingers[board.finger[k]];
 				homeButton.disabled = board.homeOf[board.finger[k]] === k;
 			}
+			if (unread && (status.className !== 'la-error' || ofSavedSet)) say(unread(), true);
 			if (status.className !== 'la-error')
 				status.textContent = profile() ? t('layout_analysis.fingering.custom') : '';
 		}
 
+		// A refused change goes back to what is kept, under its reason.
+		const change = (apply) => {
+			if (!edit(keyboardId(), apply)) draw();
+		};
 		baseSelect.addEventListener('change', () =>
-			edit(keyboardId(), (next) => {
+			change((next) => {
 				next.base = baseSelect.value;
 			})
 		);
 		fingerSelect.addEventListener('change', () =>
-			edit(keyboardId(), (next) => {
+			change((next) => {
 				next.fingers[selected] = fingerSelect.value;
 			})
 		);
 		homeButton.addEventListener('click', () =>
-			edit(keyboardId(), (next) => {
+			change((next) => {
 				next.home[fingerSelect.value] = selected;
 			})
 		);
@@ -416,10 +453,10 @@ var LAYOUT_ANALYSIS_FINGERING = (function () {
 					try {
 						commit(checkedSet(saved || null), false, null);
 					} catch (error) {
-						notifyError('layout_analysis.fingering.invalid', { reason: INFO.refusal(error) });
+						refuseSaved(error);
 					}
 				},
-				() => notifyError('layout_analysis.fingering.load_failed')
+				() => notRead(loadFailed)
 			);
 			return;
 		}
@@ -427,14 +464,14 @@ var LAYOUT_ANALYSIS_FINGERING = (function () {
 			commit(checkedSet(readLocal()), false, null);
 		} catch (error) {
 			// A saved set the engine no longer accepts: said, and the defaults.
-			notifyError('layout_analysis.fingering.invalid', { reason: INFO.refusal(error) });
+			refuseSaved(error);
 		}
 		window.addEventListener('storage', (event) => {
 			if (event.key !== STORAGE_KEY) return;
 			try {
 				commit(checkedSet(readLocal()), false, null);
 			} catch (error) {
-				notifyError('layout_analysis.fingering.invalid', { reason: INFO.refusal(error) });
+				refuseSaved(error);
 			}
 		});
 	}

@@ -54,6 +54,88 @@ function memoryStorage(initial) {
 	};
 }
 
+/** KEYVIZ with a mount that keeps each board's configuration in `boards`. */
+function fakeKeyviz(document, boards) {
+	return {
+		...KEYVIZ,
+		mountKeyviz(container, config) {
+			const element = document.createElement('div');
+			container.append(element);
+			let state = { ...config };
+			const controller = {
+				element,
+				state: () => state,
+				view: () => KEYVIZ.buildViewModel(state.model, state.geometry, state.options),
+				update(change) {
+					state = { ...state, ...change, options: { ...state.options, ...change.options } };
+				},
+				destroy: () => element.remove()
+			};
+			boards.set(container, controller);
+			return controller;
+		}
+	};
+}
+
+/** The mounted editor's elements, by name. */
+function partsOf(root) {
+	const [head, help, baseLabel, mapBox, keyLine, actions, undoLine, status] = root.children;
+	const [keyName, fingerLabel, homeButton] = keyLine.children;
+	const [reset, exportButton, importLabel] = actions.children;
+	return {
+		head,
+		help,
+		baseLabel,
+		baseSelect: baseLabel.children[0],
+		mapBox,
+		keyLine,
+		keyName,
+		fingerLabel,
+		fingerSelect: fingerLabel.children[0],
+		homeButton,
+		reset,
+		exportButton,
+		importLabel,
+		importInput: importLabel.children[1],
+		undoLine,
+		status
+	};
+}
+
+/** The drawn board and what a reader does on the editor. */
+function handsOn({ mapBox, undoLine }, boards) {
+	const board = () => boards.get(mapBox.firstElementChild);
+	const view = () => board().view();
+	const key = (code) => view().keys.find((candidate) => candidate.source === code);
+	return {
+		board,
+		view,
+		key,
+		/** Presses a key of the drawn board. */
+		press(code) {
+			board()
+				.state()
+				.onKey({ key: key(code), view: view() });
+		},
+		choose(select, value) {
+			select.value = value;
+			select.fire('change');
+		},
+		undo() {
+			undoLine.querySelector('button').click();
+		}
+	};
+}
+
+/** A mounted editor and what a reader can reach in it. */
+function mountEditor({ FINGERING, document, boards }, mountOptions) {
+	const root = document.createElement('section');
+	document.body.append(root);
+	const api = FINGERING.mount(root, mountOptions);
+	const parts = { api, root, ...partsOf(root) };
+	return { ...parts, ...handsOn(parts, boards) };
+}
+
 /**
  * @param {object} [options] - saved: the storage's text; host: the page's host
  *   store; loading: the document is still being read.
@@ -88,25 +170,7 @@ function page(options = {}) {
 		window,
 		document
 	});
-	window.KEYVIZ = {
-		...KEYVIZ,
-		mountKeyviz(container, config) {
-			const element = document.createElement('div');
-			container.append(element);
-			let state = { ...config };
-			const controller = {
-				element,
-				state: () => state,
-				view: () => KEYVIZ.buildViewModel(state.model, state.geometry, state.options),
-				update(change) {
-					state = { ...state, ...change, options: { ...state.options, ...change.options } };
-				},
-				destroy: () => element.remove()
-			};
-			boards.set(container, controller);
-			return controller;
-		}
-	};
+	window.KEYVIZ = fakeKeyviz(document, boards);
 	window.LAYOUT_KEYVIZ = load('board/keyviz_board.js', 'LAYOUT_KEYVIZ', { window });
 	const FINGERING = load('fingering_editor.js', 'LAYOUT_ANALYSIS_FINGERING', {
 		window,
@@ -120,54 +184,7 @@ function page(options = {}) {
 		}
 	});
 
-	/** A mounted editor and what a reader can reach in it. */
-	function editor(mountOptions) {
-		const root = document.createElement('section');
-		document.body.append(root);
-		const api = FINGERING.mount(root, mountOptions);
-		const [head, help, baseLabel, mapBox, keyLine, actions, undoLine, status] = root.children;
-		const [keyName, fingerLabel, homeButton] = keyLine.children;
-		const [reset, exportButton, importLabel] = actions.children;
-		const board = () => boards.get(mapBox.firstElementChild);
-		const view = () => board().view();
-		const key = (code) => view().keys.find((candidate) => candidate.source === code);
-		return {
-			api,
-			root,
-			head,
-			help,
-			baseLabel,
-			baseSelect: baseLabel.children[0],
-			mapBox,
-			keyLine,
-			keyName,
-			fingerLabel,
-			fingerSelect: fingerLabel.children[0],
-			homeButton,
-			reset,
-			exportButton,
-			importLabel,
-			importInput: importLabel.children[1],
-			undoLine,
-			status,
-			board,
-			view,
-			key,
-			/** Presses a key of the drawn board. */
-			press(code) {
-				board()
-					.state()
-					.onKey({ key: key(code), view: view() });
-			},
-			choose(select, value) {
-				select.value = value;
-				select.fire('change');
-			},
-			undo() {
-				undoLine.querySelector('button').click();
-			}
-		};
-	}
+	const editor = (mountOptions) => mountEditor({ FINGERING, document, boards }, mountOptions);
 
 	return {
 		FINGERING,
