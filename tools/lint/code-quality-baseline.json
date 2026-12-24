@@ -1,10 +1,10 @@
 {
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
-		"files": 4195,
-		"total": 18471,
+		"files": 4182,
+		"total": 18430,
 		"complex_function": 3172,
-		"dead_export": 873,
+		"dead_export": 832,
 		"long_function": 4941,
 		"duplicate_block": 3369,
 		"long_file": 5798,
@@ -13190,12 +13190,8 @@
 			"complex_function": 3,
 			"long_function": 2
 		},
-		"tools/bench/ai-keystroke/lib/app-request.cjs": {
-			"dead_export": 1
-		},
 		"tools/bench/ai-keystroke/lib/client.cjs": {
 			"complex_function": 1,
-			"dead_export": 1,
 			"long_function": 1
 		},
 		"tools/bench/ai-keystroke/lib/mock-server.cjs": {
@@ -13203,16 +13199,13 @@
 			"long_function": 2
 		},
 		"tools/bench/ai-keystroke/lib/phases.cjs": {
-			"complex_function": 1,
-			"dead_export": 2
+			"complex_function": 1
 		},
 		"tools/bench/ai-keystroke/lib/strategies.cjs": {
 			"complex_function": 1,
-			"dead_export": 2,
 			"long_function": 1
 		},
 		"tools/bench/ai-keystroke/suite.cjs": {
-			"dead_export": 2,
 			"long_function": 1
 		},
 		"tools/bench/linux-input-dispatch.lua": {
@@ -13233,20 +13226,13 @@
 		},
 		"tools/build/build-layouts-index.cjs": {
 			"complex_function": 4,
-			"dead_export": 1,
 			"long_file": 2,
 			"long_function": 2
-		},
-		"tools/build/build-lua-export-host.cjs": {
-			"dead_export": 1
 		},
 		"tools/build/build-menu-manifest.js": {
 			"complex_function": 2,
 			"long_file": 1,
 			"long_function": 1
-		},
-		"tools/build/build-sbom.cjs": {
-			"dead_export": 1
 		},
 		"tools/build/check-appimage-update.cjs": {
 			"complex_function": 2,
@@ -13258,16 +13244,12 @@
 		"tools/build/generators.cjs": {
 			"long_file": 3
 		},
-		"tools/build/homebrew-cask.cjs": {
-			"dead_export": 1
-		},
 		"tools/build/import-corpus-texts.cjs": {
 			"complex_function": 1,
 			"duplicate_block": 1
 		},
 		"tools/build/import-count-tables.cjs": {
 			"complex_function": 1,
-			"dead_export": 1,
 			"duplicate_block": 1,
 			"long_file": 4
 		},
@@ -13285,17 +13267,7 @@
 		},
 		"tools/build/import-xkb-layouts.cjs": {
 			"complex_function": 2,
-			"dead_export": 1,
 			"long_file": 2
-		},
-		"tools/build/linux-release-aliases.cjs": {
-			"dead_export": 1
-		},
-		"tools/build/macos-bundle-payload.cjs": {
-			"dead_export": 2
-		},
-		"tools/build/macos-release-aliases.cjs": {
-			"dead_export": 2
 		},
 		"tools/build/macos-release-archives.cjs": {
 			"complex_function": 1,
@@ -13306,25 +13278,14 @@
 			"long_function": 1
 		},
 		"tools/build/pin-ollama-release.cjs": {
-			"complex_function": 1,
-			"dead_export": 2
+			"complex_function": 1
 		},
 		"tools/build/publish-linux-rpm.cjs": {
-			"complex_function": 1,
-			"dead_export": 1
+			"complex_function": 1
 		},
 		"tools/build/publish-verified-release.cjs": {
 			"complex_function": 1,
 			"long_function": 1
-		},
-		"tools/build/release-channel.cjs": {
-			"dead_export": 2
-		},
-		"tools/build/render-appimage-libc-preflight.cjs": {
-			"dead_export": 1
-		},
-		"tools/build/render-arch-pkgbuild.cjs": {
-			"dead_export": 2
 		},
 		"tools/build/tag-hotstring-conflicts.cjs": {
 			"complex_function": 1
@@ -13574,9 +13535,6 @@
 		},
 		"tools/codegen/new-driver.js": {
 			"long_function": 1
-		},
-		"tools/deploy/fix-ahk-encoding.cjs": {
-			"dead_export": 4
 		},
 		"tools/dev/bench-ahk-startup.cjs": {
 			"complex_function": 2,
@@ -13958,16 +13916,12 @@
 		"tools/site-seo/cli.js": {
 			"complex_function": 1
 		},
-		"tools/site-seo/lib/browser-budget.js": {
-			"dead_export": 2
-		},
 		"tools/site-seo/lib/config.js": {
 			"complex_function": 1,
 			"long_function": 1
 		},
 		"tools/site-seo/lib/gate.js": {
 			"complex_function": 1,
-			"dead_export": 1,
 			"long_function": 1
 		},
 		"tools/site-seo/lib/head.js": {
@@ -13978,19 +13932,13 @@
 			"complex_function": 1
 		},
 		"tools/site-seo/lib/jsonld.js": {
-			"complex_function": 1,
-			"dead_export": 3
+			"complex_function": 1
 		},
 		"tools/site-seo/lib/llms.js": {
-			"complex_function": 2,
-			"dead_export": 1
+			"complex_function": 2
 		},
 		"tools/site-seo/lib/site-pages.js": {
-			"dead_export": 2,
 			"long_function": 1
-		},
-		"tools/site-seo/lib/sitemap.js": {
-			"dead_export": 1
 		},
 		"tools/test/ahk-machine-lock.cjs": {
 			"dead_export": 2
