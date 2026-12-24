@@ -221,6 +221,7 @@ local function register_record()
 		told(world)
 		helpers.assert_eq(Pending.request_select("bepo"), false)
 		helpers.assert_eq(world.writes, 0)
+		helpers.assert_contains(world.logs[1].text, "it is not pending", "an absent request is no read failure")
 		helpers.assert_eq(told(world), "error")
 	end)
 end
