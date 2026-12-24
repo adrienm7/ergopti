@@ -23,6 +23,8 @@ import { HOME_KEYS, referenceLayout, stillBoard } from './layout-keys.server.js'
 export { content };
 
 const LAYOUT = 'ergopti';
+/** The layouts of the comparison table; the others are measured for their own page. */
+const COMPARED = metrics.layouts.filter(({ compared }) => compared).map(({ id }) => id);
 
 /**
  * Find an entry by its id.
@@ -143,12 +145,15 @@ export function betterOn(corpusId, metric, ids) {
  * @param {string|undefined} lang The language of the page's address, none for the default one.
  * @param {string} corpusId The corpus.
  * @param {string[]} metricIds The measures to show after the score.
+ * @param {string[]} [ids] The layouts to compare, those of the comparison table without it.
  * @returns {object} The corpus, its metrics and a row per layout, best values marked.
  */
-export function metricTable(lang, corpusId, metricIds) {
+export function metricTable(lang, corpusId, metricIds, ids = COMPARED) {
 	const corpus = byId(metrics.corpora, corpusId);
 	const shown = metricIds.map((id) => byId(metrics.metrics, id));
-	const complete = corpus.results.filter((result) => !result.incomplete);
+	const complete = corpus.results.filter(
+		(result) => !result.incomplete && ids.includes(result.layout)
+	);
 	const best = (read, better) => Math[better === 'lower' ? 'min' : 'max'](...complete.map(read));
 	const columns = [
 		{ read: (r) => r.mark, better: 'higher', digits: 1 },
@@ -256,6 +261,17 @@ export const layoutVersion = byId(content.layouts, LAYOUT).version;
  */
 export function homeRow() {
 	return HOME_KEYS.map((code) => model.keys[code].base.text);
+}
+
+/**
+ * A layout our analyzer measures.
+ * @param {string} id Its id in the analyzer's library.
+ * @returns {{name: string, language: string, keys: Object<string, string|{dead: string}>}} Its name,
+ *   the language it is made for and what each key types alone.
+ * @throws {Error} On a layout the site does not measure.
+ */
+export function measuredLayout(id) {
+	return byId(metrics.layouts, id);
 }
 
 /**

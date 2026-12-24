@@ -278,7 +278,7 @@ assert.ok(
 for (const corpus of metrics.corpora) {
 	assert.deepEqual(
 		corpus.results.map((result) => result.layout),
-		selection.layouts
+		layoutMetrics.measuredLayouts(selection)
 	);
 	const qwerty = corpus.results.find((result) => result.layout === 'qwerty');
 	if (qwerty) assert.equal(qwerty.mark, 100, `${corpus.id}: QWERTY is the mark's reference`);

@@ -10,6 +10,7 @@ demo: keyboard-geometry-switcher
 summary: Colemak-DH is a variant of Colemak that moves the D and H keys, and a few others, out of the hard-to-reach center columns. Each letter keeps its finger.
 description: What Colemak Mod-DH is, what it changes from Colemak, and why it has versions for ISO, ANSI and matrix keyboards.
 related_terms: [colemak, angle-mod, wide-mod, ortholinear-keyboard, lateral-stretch-bigram]
+related: ['layout:colemak-dh']
 sources:
   - title: Colemak Mod-DH
     url: https://colemakmods.github.io/mod-dh/

@@ -10,6 +10,7 @@ demo: layout-compare
 summary: The AFNOR AZERTY is the modernized AZERTY layout defined by the French voluntary standard NF Z71-300, published in 2019. It keeps the letters in place but makes every French character easy to type.
 description: What the AFNOR AZERTY of standard NF Z71-300 is, what it changes from classic AZERTY, and how it relates to BÉPO.
 related_terms: [azerty, bepo, guillemets, dead-key, keyboard-layout]
+related: ['layout:azerty-afnor']
 sources:
   - title: 'French keyboard: a voluntary standard to make it easier to enter all characters'
     url: https://www.afnor.org/en/news/electrotechnologies/french-keyboard-voluntary-standard/

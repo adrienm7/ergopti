@@ -10,6 +10,7 @@ demo: layout-compare
 summary: Colemak is an English keyboard layout released by Shai Coleman in 2006. It moves only a few keys from QWERTY while putting the most used letters on the home row.
 description: What the Colemak layout is, who created it, and why it changes fewer keys than Dvorak.
 related_terms: [qwerty, dvorak, colemak-dh, workman, home-row, angle-mod]
+related: ['layout:colemak']
 sources:
   - title: Colemak
     url: https://colemak.com/

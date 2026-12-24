@@ -529,6 +529,39 @@
 				"ortho_4x12": "{layout} on an ortholinear board, 4×12 keys",
 				"split_3x6_3": "{layout} on a split board, 3×6 keys and 3 thumb keys a side"
 			}
+		},
+		"layouts": {
+			"name": "Keyboard layouts",
+			"title": "Keyboard layouts explained: where each one comes from",
+			"description": "Where each keyboard layout comes from, the idea behind it, what it does well, what it costs, and the figures measured by our analyzer beside QWERTY or AZERTY.",
+			"heading": "Every layout has a story.",
+			"lead": "Where each layout comes from, its idea, its strengths and its weaknesses.",
+			"all": {
+				"one": "{count} layout explained",
+				"other": "{count} layouts explained"
+			},
+			"compare": "Compare the layouts, figure by figure",
+			"groups": {
+				"french": {
+					"title": "Made for French.",
+					"lead": "Often with English in mind too."
+				},
+				"english": {
+					"title": "Made for English.",
+					"lead": "English came first, not the accents of French."
+				}
+			},
+			"measures": {
+				"title": "What our analyzer measures",
+				"lead": "The same text for both layouts. We made the analyzer and the Ergopti layout, and we chose the weights of the score.",
+				"on": "Text: {language}",
+				"name": "Measure"
+			},
+			"board": {
+				"label": "{layout}, its rows of letters from top to bottom: {rows}",
+				"iso": "The {layout} layout, each key pressed alone, on a European keyboard.",
+				"ansi": "The {layout} layout, each key pressed alone, on an American keyboard."
+			}
 		}
 	},
 	"layout": {

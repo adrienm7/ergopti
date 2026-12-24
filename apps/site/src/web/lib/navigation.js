@@ -31,6 +31,7 @@ export const ROUTES = Object.freeze({
 	learn: '/learn',
 	glossary: '/learn/glossary',
 	blog: '/learn/blog',
+	layouts: '/learn/layouts',
 	compare: '/compare',
 	compareApps: '/compare/apps',
 	compareTrainers: '/compare/trainers',

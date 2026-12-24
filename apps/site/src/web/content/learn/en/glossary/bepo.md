@@ -10,6 +10,7 @@ demo: layout-compare
 summary: BÉPO is a free French keyboard layout, designed from statistics of the French language. It puts the most frequent letters on the home row and groups the vowels under the left hand.
 description: What the BÉPO layout is, how it was designed, and how it became part of the French keyboard standard in 2019.
 related_terms: [azerty, afnor-azerty, optimot, ergo-l, ergopti, home-row]
+related: ['layout:bepo']
 sources:
   - title: Disposition de clavier bépo
     url: https://bepo.fr/wiki/Accueil

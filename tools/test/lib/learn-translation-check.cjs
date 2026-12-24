@@ -38,6 +38,7 @@ const WORD_KEYS = Object.freeze([
 	'translates',
 	'title',
 	'term',
+	'layout',
 	'aliases',
 	'summary',
 	'description',

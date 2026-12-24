@@ -529,6 +529,39 @@
 				"ortho_4x12": "{layout} sur un clavier orthogonal de 4 rangées de 12 touches",
 				"split_3x6_3": "{layout} sur un clavier en deux parties, chacune de 3 rangées de 6 touches et 3 touches de pouce"
 			}
+		},
+		"layouts": {
+			"name": "Dispositions de clavier",
+			"title": "Les dispositions de clavier expliquées, une par une",
+			"description": "D’où vient chaque disposition de clavier, son idée, ce qu’elle fait bien, ce qu’elle coûte et les mesures de notre analyseur, à côté de QWERTY ou d’AZERTY.",
+			"heading": "Chaque disposition a son histoire.",
+			"lead": "D’où vient chaque disposition, son idée, ses forces et ses faiblesses.",
+			"all": {
+				"one": "{count} disposition expliquée",
+				"other": "{count} dispositions expliquées"
+			},
+			"compare": "Comparer les dispositions, chiffre par chiffre",
+			"groups": {
+				"french": {
+					"title": "Conçues pour le français.",
+					"lead": "Souvent en pensant aussi à l’anglais."
+				},
+				"english": {
+					"title": "Conçues pour l’anglais.",
+					"lead": "L’anglais d’abord, sans viser les accents du français."
+				}
+			},
+			"measures": {
+				"title": "Ce que mesure notre analyseur",
+				"lead": "Le même texte pour les deux dispositions. L’analyseur et la disposition Ergopti sont de nous, et nous avons choisi les poids de la note.",
+				"on": "Texte : {language}",
+				"name": "Mesure"
+			},
+			"board": {
+				"label": "{layout}, ses rangées de lettres de haut en bas : {rows}",
+				"iso": "Disposition {layout}, chaque touche frappée seule, sur un clavier européen.",
+				"ansi": "Disposition {layout}, chaque touche frappée seule, sur un clavier américain."
+			}
 		}
 	},
 	"layout": {

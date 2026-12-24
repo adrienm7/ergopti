@@ -377,6 +377,11 @@
 		padding-inline-start: 1.5rem;
 	}
 
+	/* The original of a quotation keeps the marks of its own language, not the page's. */
+	.sources q {
+		quotes: '“' '”';
+	}
+
 	.sources li {
 		padding-block: 0.375rem;
 	}

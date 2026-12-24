@@ -196,6 +196,13 @@ const DISPLAYS = Object.freeze([
 		page: []
 	},
 	{
+		id: 'site-layout-page',
+		file: `${SITE}/lib/server/layouts.server.js`,
+		mounts: /from '@ergopti\/keyviz';[\s\S]*\brenderSvg\(/,
+		pages: [],
+		page: []
+	},
+	{
 		id: 'site-playground',
 		file: `${SITE}/lib/islands/playground/Playground.svelte`,
 		mounts: /from '@ergopti\/keyviz';[\s\S]*\brenderSvg\(/,

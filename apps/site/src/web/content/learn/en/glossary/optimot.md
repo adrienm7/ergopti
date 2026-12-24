@@ -10,6 +10,7 @@ demo: layout-compare
 summary: Optimot is a keyboard layout by Patrick Jamet, optimized for French and English. It aims to limit finger movement and give easy access to a very large set of characters.
 description: What the Optimot layout is, who created it, and what it offers French and English typists.
 related_terms: [bepo, ergo-l, ergopti, ortholinear-keyboard, keyboard-layout]
+related: ['layout:optimot']
 sources:
   - title: Optimot
     url: https://optimot.fr/

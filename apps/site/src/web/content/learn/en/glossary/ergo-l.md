@@ -10,6 +10,7 @@ demo: layout-compare
 summary: Ergo-L is a free keyboard layout optimized for both French and English, and for code, made by members of the QWERTY-Lafayette and BÉPO projects.
 description: What the Ergo-L layout is, who made it, and what it tries to keep from QWERTY while optimizing for French and English.
 related_terms: [bepo, optimot, ergopti, colemak, dead-key, compact-keyboard]
+related: ['layout:ergo-l']
 sources:
   - title: Ergo-L
     url: https://ergol.org/

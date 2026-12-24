@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Site Learn Content Gate
  * DESCRIPTION:
- * The site's Learn section (articles, glossary terms, posts) is Markdown with
+ * The site's Learn section (articles, glossary terms, posts, layouts) is Markdown with
  * YAML front-matter that the site renders and turns into JSON-LD. Its contract
  * is the README of the content folder; this gate enforces it (the checker is
  * lib/learn-content-check.cjs) so a page cannot ship without a plain summary, a source, a review date, or with a link, a
@@ -39,6 +39,7 @@ const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 
 const repoPaths = require('../lib/repo-paths.cjs');
+const { measuredLayouts } = require('../codegen/codegen-site-layout-metrics.cjs');
 const { KINDS, checkFile, splitFrontMatter } = require('./lib/learn-content-check.cjs');
 const { addressedWords } = require('../lib/french-voice.cjs');
 const { WRITTEN_ALONE, checkTranslation, printOf } = require('./lib/learn-translation-check.cjs');
@@ -122,7 +123,7 @@ function plannedSets(planned) {
 
 /** The registries and slugs one locale's files are checked against. */
 function knownFor(files, locale, today) {
-	const slugs = { articles: new Set(), glossary: new Set(), posts: new Set() };
+	const slugs = Object.fromEntries(Object.keys(KINDS).map((kind) => [kind, new Set()]));
 	for (const file of files)
 		if (file.locale === locale) slugs[file.kind].add(file.name.replace(/\.md$/, ''));
 	const pages = new Set(Object.keys(readJson('pages.json')).filter((key) => !key.startsWith('$')));
@@ -134,16 +135,18 @@ function knownFor(files, locale, today) {
 	);
 	const dataKeys = new Set(Object.keys(readJson('data-keys.json').keys));
 	const planned = readJson('planned.json');
-	return {
-		slugs,
-		planned: plannedSets(planned),
-		pages,
-		demos,
-		figures,
-		dataKeys,
-		today,
-		readRepoFile
+	const selection = JSON.parse(
+		fs.readFileSync(
+			repoPaths.abs('site', 'content/data/catalog/layout_metrics_selection.json'),
+			'utf8'
+		)
+	);
+	const measured = {
+		measured: new Set(measuredLayouts(selection)),
+		languages: new Set(selection.corpora.map((id) => id.split('_')[0]))
 	};
+	const written = { slugs, planned: plannedSets(planned) };
+	return { ...written, ...measured, pages, demos, figures, dataKeys, today, readRepoFile };
 }
 
 /** The checker refuses each broken fixture and accepts a valid one. */
@@ -154,8 +157,11 @@ function selfTest(today) {
 		slugs: {
 			articles: new Set(['what-is-x']),
 			glossary: new Set(['roll', 'sfb']),
-			posts: new Set()
+			posts: new Set(),
+			layouts: new Set(['qwerty'])
 		},
+		languages: new Set(['en', 'fr']),
+		measured: new Set(['qwerty']),
 		pages: new Set(['lab']),
 		demos: new Set(['sfb-highlighter']),
 		figures: new Map([['changes', ['printed', 'active']]]),
@@ -289,6 +295,28 @@ function selfTest(today) {
 			.replace('demo: sfb-highlighter\n', '')
 			.replace('related: ["article:what-is-x"]\n', '')}${extra}\n---\nBody.\n`
 	});
+	const layout = (front) => ({
+		kind: 'layouts',
+		locale: 'en',
+		name: 'qwerty.md',
+		text: `---\n${front}\n---\nBody.\n`
+	});
+	const sheet = valid
+		.replace('type: term', 'type: layout')
+		.replace('slug: sfb', 'slug: qwerty')
+		.replace('demo: sfb-highlighter\n', 'layout: QWERTY\nmade_for: [en]\nmeasured: qwerty\n');
+	assert.deepEqual(checkFile(layout(sheet), known), []);
+	const unmeasured = sheet.replace('measured: qwerty', 'measured: none');
+	assert.deepEqual(checkFile(layout(unmeasured), known), []);
+	for (const [from, to, expected] of [
+		['measured: qwerty\n', '', 'missing measured'],
+		['measured: qwerty', 'measured: nope', 'measured nope is not in'],
+		['made_for: [en]', 'made_for: [xx]', 'made_for is not a list']
+	])
+		assert.ok(
+			checkFile(layout(sheet.replace(from, to)), known).some((p) => p.includes(expected)),
+			expected
+		);
 	const history = (file, text) => `\nhistory:\n  - path: ${file}\n    text: ${text}`;
 	assert.deepEqual(
 		checkFile(post(`${history('notes/a.md', 'topic starts')}\nchangelog: ["2.1"]`), known),

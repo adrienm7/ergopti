@@ -10,6 +10,7 @@ demo: layout-compare
 summary: Dvorak is an English keyboard layout patented in 1936 by August Dvorak and William Dealey. It puts the vowels on the left home row and the most common consonants on the right.
 description: What the Dvorak layout is, who designed it, its 1936 patent, and how it compares with QWERTY.
 related_terms: [qwerty, colemak, workman, home-row, alternation, keyboard-layout]
+related: ['layout:dvorak']
 sources:
   - title: Typewriter keyboard, US patent 2,040,248
     url: https://patents.google.com/patent/US2040248A/en

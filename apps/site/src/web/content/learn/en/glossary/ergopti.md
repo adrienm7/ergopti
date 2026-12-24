@@ -11,6 +11,7 @@ summary: Ergopti is a free, open-source keyboard layout designed for French, Eng
 description: What the Ergopti layout is, where it came from, the choices it makes, and how it relates to the Ergoptia app.
 related_terms: [optimot, bepo, ergo-l, same-finger-bigram, roll, symbol-layer]
 pages: [ergopti, ergopti-installation, ergopti-benchmarks, ergoptia]
+related: ['layout:ergopti']
 sources:
   - title: Ergopti
     url: https://ergopti.fr/

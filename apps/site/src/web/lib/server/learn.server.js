@@ -46,9 +46,14 @@ const glossarySets = import.meta.glob('../../content/learn/*/glossary-set.json',
 });
 
 /** The URL prefix of each content folder. */
-const PREFIX = { articles: '/learn', glossary: '/learn/glossary', posts: '/learn/blog' };
+const PREFIX = {
+	articles: '/learn',
+	glossary: '/learn/glossary',
+	posts: '/learn/blog',
+	layouts: '/learn/layouts'
+};
 /** The content folder each link scheme names. */
-const FOLDER = { article: 'articles', term: 'glossary', post: 'posts' };
+const FOLDER = { article: 'articles', term: 'glossary', post: 'posts', layout: 'layouts' };
 const WORDS_PER_MINUTE = 220;
 const FRONT_MATTER = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/;
 const DEMO_LINE = /^::demo\{name="([^"]+)"\}$/gm;
@@ -95,6 +100,9 @@ function entryOf(language, folder, slug) {
 	return { ...entry, data: { ...data, ...typeset(language, entry.data) } };
 }
 
+/** What a link or a list calls a page: its term, its layout, or its title. */
+const nameOf = ({ term, layout, title }) => term ?? layout ?? title;
+
 /**
  * The page a `scheme:slug` reference names.
  * @param {string} language The language of the page that names it.
@@ -105,7 +113,7 @@ function resolve(language, reference) {
 	const [scheme, slug] = reference.split(':');
 	if (scheme === 'page') return { href: pages[slug].route, title: pages[slug].title };
 	const entry = entryOf(language, FOLDER[scheme], slug);
-	return entry ? { href: entry.href, title: entry.data.term ?? entry.data.title } : null;
+	return entry ? { href: entry.href, title: nameOf(entry.data) } : null;
 }
 
 /**
@@ -227,7 +235,7 @@ function withDemo(demo, body) {
 /**
  * The slugs of a content folder in a language.
  * @param {string} language The language.
- * @param {'articles'|'glossary'|'posts'} folder The folder.
+ * @param {'articles'|'glossary'|'posts'|'layouts'} folder The folder.
  * @returns {string[]} The slugs, sorted.
  */
 export function slugs(language, folder) {
@@ -259,14 +267,16 @@ function publishedOn(folder, slug) {
  * @param {string} language The language.
  * @param {string} folder The content folder.
  * @param {string} slug The page.
- * @returns {{href: string, title: string, summary: string, published?: string, category?: string, aliases: string[]}} The card.
+ * @returns {{href: string, title: string, summary: string, published?: string, category?: string, aliases: string[], madeFor?: string[]}} The card.
+ *   `madeFor` is a layout's: the languages it was made for.
  */
 export function card(language, folder, slug) {
 	const { href, data } = entryOf(language, folder, slug);
 	return {
 		href,
-		title: data.term ?? data.title,
+		title: nameOf(data),
 		summary: data.summary,
+		madeFor: data.made_for,
 		category: data.category,
 		aliases: data.aliases ?? [],
 		published: publishedOn(folder, slug)
@@ -300,8 +310,11 @@ export function readPage(language, folder, slug) {
 	return {
 		href,
 		folder,
-		title: data.term ?? data.title,
+		title: nameOf(data),
 		pageTitle: data.title,
+		madeFor: data.made_for,
+		measured: data.measured === 'none' ? undefined : data.measured,
+		measuredVersion: data.measured_version,
 		aliases: data.aliases ?? [],
 		published: publishedOn(folder, slug),
 		summary: data.summary,
