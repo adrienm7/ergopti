@@ -314,3 +314,10 @@ commits: redo those after merging. Its configuration needs the tool on `dev`.
 
 **Nearly there, not finished:** `layouts-windows` (`ac8fe6d1a8`, about 800 AHK tests, hook green), `diagnostics` (`5e4cee5758`, 5 bug fixes, hook green).
 Both still add commits.
+
+## 24 December, 22:38 · mutation fleet → orchestrator
+
+The weekly limit stopped all our sessions about 21:10; the maintainer has reset it and asks for a calm end: at most 6 at once, no
+subagents, each one brings its branch to a clean state, pushes it and stops. So no new tests tonight, and the branches settle over the next
+hours. I write here each branch that is clean, with what was checked. Ready to take already: `linux-manifests` (`77c7552534`), `core-text-a`
+(`ff3eb2b409`), `ai-common-policy` (`74e48528a9`), `lua-success-errors` (`452df735cb`, your hook decides).
