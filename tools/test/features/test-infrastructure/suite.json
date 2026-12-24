@@ -844,6 +844,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-driver-mutation.cjs"],
 			"repro": "npm run test:driver-mutation-tool"
+		},
+		{
+			"id": "js-go-mutation",
+			"ordinal": 979,
+			"name": "a Go mutant woven behind the switch is listed, reached and judged as its own build would be",
+			"cmd": "node",
+			"args": ["tools/test/test-go-mutation.cjs"],
+			"repro": "node tools/test/test-go-mutation.cjs"
 		}
 	]
 }
