@@ -64,6 +64,12 @@ moves toward the rule, never away from it.
   departure made on purpose on its element, with its reason, as
   `data-geometry-intended="<rule>: <reason>"`. `visual-geometry-left.json`
   lists what is left to fix and only shrinks (`--shrink`).
+- A computed figure says what it is made of, and the same gate redoes the sum:
+  `data-figure-of="difference: .mine, .other"` (`difference`, `gap`, `total`,
+  `mean`, `same`), its selectors looked up in the nearest `[data-figures]`, or
+  `data-figure-of="data: <reason>"` for one made of nothing shown. It also
+  refuses the products' former names. `--fonts=wide` draws in DejaVu, as a
+  hosted runner does.
 
 ## Accessibility, performance and robustness
 

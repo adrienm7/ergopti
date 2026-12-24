@@ -15,6 +15,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const { wordsFor } = require('./words.cjs');
 
 const LIMITS = Object.freeze({
 	/** Pixels under which two edges are one: subpixel layout rounds each side once. */
@@ -93,7 +94,10 @@ const RULES = Object.freeze([
 	'figure-line',
 	'table-column',
 	'lone-group',
-	'idle-control'
+	'idle-control',
+	'former-name',
+	'figure-sum',
+	'figure-source'
 ]);
 
 const PAGE_FILES = Object.freeze([
@@ -106,12 +110,14 @@ const PAGE_FILES = Object.freeze([
 	'cards',
 	'tables',
 	'alone',
+	'words',
 	'report'
 ]);
 
 /** Sets up the page's side before its files run; receives plain data only. */
 const OPENING = `window.__visualGeometry = {
 	rules: {},
+	words: ${JSON.stringify(wordsFor(['fr', 'en', 'de']))},
 	limits: ${JSON.stringify(LIMITS)},
 	selectors: {
 		...${JSON.stringify(SELECTORS)},
