@@ -420,6 +420,18 @@ async function checkNoTravel() {
 	for (const bar of bars) assert.equal(bar.style.width, '0%');
 }
 
+/** Each number field of the score settings is one item of its value list. */
+function checkValueItems(page) {
+	const items = page.$('la-shortcut-letters').children;
+	assert.ok(items.length > 0);
+	for (const item of items) {
+		assert.equal(item.tagName, 'LI');
+		assert.equal(item.className, 'la-weight-item');
+		assert.equal(item.children.length, 1);
+		assert.equal(item.firstElementChild.tagName, 'LABEL');
+	}
+}
+
 async function main() {
 	await mount({ saved: { selected: ['qwerty'] } });
 	const page = await mount({
@@ -433,6 +445,7 @@ async function main() {
 	});
 	let results;
 	page.comparer.onResults((list) => (results = list));
+	checkValueItems(page);
 	checkSignedBars(page, results);
 	await page.choose('la-frame-main', 'bepo');
 	checkSignedBars(page, results);
