@@ -190,55 +190,55 @@ end)
 -- =====================================
 -- =====================================
 
+--- Builds a catalogue entry whose process name is its id.
+--- @param id string
+--- @param port number The catalogue port.
+--- @param extra table|nil More descriptor fields.
+--- @return table entry
+local function entry(id, port, extra)
+	local raw = { process_names = { id } }
+	for key, value in pairs(extra or {}) do raw[key] = value end
+	return { id = id, descriptor = assert(Ports.descriptor(id, raw)), base_url = "http://127.0.0.1:" .. port .. "/v1" }
+end
+
+--- Builds fake readers that record their calls and keep their callbacks.
+--- @return table world { ports, calls, logs, finished }.
+local function new_world()
+	local world = { calls = {}, logs = {}, finished = {} }
+	local logger = {}
+	for _, level in ipairs({ "trace", "debug", "info", "warn", "done" }) do
+		logger[level] = function(tag, format, ...)
+			helpers.assert_eq(tag, "tag")
+			world.logs[#world.logs + 1] = level .. ": " .. string.format(format, ...)
+		end
+	end
+	--- Records one reader call.
+	--- @param name string
+	--- @param argument any
+	--- @param callback function
+	local function record(name, argument, callback)
+		world.calls[#world.calls + 1] = { name = name, argument = argument }
+		world.answer = callback
+	end
+	world.ports = {
+		os = "linux", home = "/home/u", logger = logger, log = "tag",
+		read_file = function(path) return path == "/home/u/.b/s.json" and "8181" or nil end,
+		decode_json = function(raw) return { port = tonumber(raw) } end,
+		list_processes = function(pattern, callback) record("list_processes", pattern, callback) end,
+		list_listeners = function(pids, callback) record("list_listeners", pids, callback) end,
+		list_all_listeners = function(callback) record("list_all_listeners", nil, callback) end,
+		describe_processes = function(pids, callback) record("describe_processes", pids, callback) end,
+	}
+	world.on_done = function(results) world.finished[#world.finished + 1] = results end
+	return world
+end
+
+local configured = { config_files = { { os = { "linux" }, dir = "~/.b", file = "s.json", port_key = "port" } } }
+local lookup = "(^|/)a(\\.exe)?( |$)|(^|/)b(\\.exe)?( |$)"
+local WARNING = "warn: The process list is unreadable (%s): local servers are probed at the port of their "
+	.. "settings file, else of a listening process of their name, else of the catalogue."
+
 helpers.describe("Local server scan (ports-core-mutation)", function()
-	--- Builds a catalogue entry whose process name is its id.
-	--- @param id string
-	--- @param port number The catalogue port.
-	--- @param extra table|nil More descriptor fields.
-	--- @return table entry
-	local function entry(id, port, extra)
-		local raw = { process_names = { id } }
-		for key, value in pairs(extra or {}) do raw[key] = value end
-		return { id = id, descriptor = assert(Ports.descriptor(id, raw)), base_url = "http://127.0.0.1:" .. port .. "/v1" }
-	end
-
-	--- Builds fake readers that record their calls and keep their callbacks.
-	--- @return table world { ports, calls, logs, finished }.
-	local function new_world()
-		local world = { calls = {}, logs = {}, finished = {} }
-		local logger = {}
-		for _, level in ipairs({ "trace", "debug", "info", "warn", "done" }) do
-			logger[level] = function(tag, format, ...)
-				helpers.assert_eq(tag, "tag")
-				world.logs[#world.logs + 1] = level .. ": " .. string.format(format, ...)
-			end
-		end
-		--- Records one reader call.
-		--- @param name string
-		--- @param argument any
-		--- @param callback function
-		local function record(name, argument, callback)
-			world.calls[#world.calls + 1] = { name = name, argument = argument }
-			world.answer = callback
-		end
-		world.ports = {
-			os = "linux", home = "/home/u", logger = logger, log = "tag",
-			read_file = function(path) return path == "/home/u/.b/s.json" and "8181" or nil end,
-			decode_json = function(raw) return { port = tonumber(raw) } end,
-			list_processes = function(pattern, callback) record("list_processes", pattern, callback) end,
-			list_listeners = function(pids, callback) record("list_listeners", pids, callback) end,
-			list_all_listeners = function(callback) record("list_all_listeners", nil, callback) end,
-			describe_processes = function(pids, callback) record("describe_processes", pids, callback) end,
-		}
-		world.on_done = function(results) world.finished[#world.finished + 1] = results end
-		return world
-	end
-
-	local configured = { config_files = { { os = { "linux" }, dir = "~/.b", file = "s.json", port_key = "port" } } }
-	local lookup = "(^|/)a(\\.exe)?( |$)|(^|/)b(\\.exe)?( |$)"
-	local WARNING = "warn: The process list is unreadable (%s): local servers are probed at the port of their "
-		.. "settings file, else of a listening process of their name, else of the catalogue."
-
 	for _, name in ipairs({ "list_processes", "list_listeners", "list_all_listeners", "describe_processes" }) do
 		helpers.it("refuses to start without " .. name, function()
 			local world = new_world()
@@ -307,7 +307,9 @@ helpers.describe("Local server scan (ports-core-mutation)", function()
 		helpers.assert_eq(world.finished[1].a, { id = "a", running = true, pids = { 10 }, base_url = "http://127.0.0.1:8000/v1",
 			port = 8000, source = "default", detail = "listening ports unread" })
 	end)
+end)
 
+helpers.describe("Local server scan settings files and owners (ports-core-mutation)", function()
 	helpers.it("resolves the settings files against the driver's system and an absent home", function()
 		local world = new_world()
 		local read = {}

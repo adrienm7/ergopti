@@ -11,6 +11,7 @@
 local helpers = require("tests.helpers")
 
 local Formats = require("ai.engine.api.remote_formats")
+local PRODUCT = require("core.text.engine.identifiers").product_names.app
 
 local NULL = setmetatable({}, { __name = "json null" })
 
@@ -30,7 +31,7 @@ local function is_null(value) return value == NULL end
 helpers.describe("remote_formats backboard", function()
 	helpers.it("names its key header and assistant", function()
 		helpers.assert_eq(Formats.BACKBOARD_KEY_HEADER, "X-API-Key")
-		helpers.assert_eq(Formats.BACKBOARD_ASSISTANT_NAME, "Ergoptia")
+		helpers.assert_eq(Formats.BACKBOARD_ASSISTANT_NAME, PRODUCT)
 	end)
 
 	helpers.it("splits at the first slash and keeps inner spaces and dots", function()
@@ -57,7 +58,7 @@ helpers.describe("remote_formats backboard", function()
 
 	helpers.it("builds the assistant creation request", function()
 		helpers.assert_eq(Formats.backboard_assistant_request("u"),
-			{ url = "u/assistants", body = { name = "Ergoptia", system_prompt = "" } })
+			{ url = "u/assistants", body = { name = PRODUCT, system_prompt = "" } })
 	end)
 
 	helpers.it("reads only a non-empty string assistant id", function()

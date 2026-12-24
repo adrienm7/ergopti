@@ -113,7 +113,9 @@ helpers.describe("local fingerprint parsing", function()
 			helpers.assert_eq(identities.b.rule, second)
 		end
 	end)
+end)
 
+helpers.describe("local fingerprint comparison scope", function()
 	helpers.it("compares only rows of the same address", function()
 		local identities, errors = Fingerprint.parse({ servers = {
 			a = { base_url = URL, fingerprint = rule("x") }, b = { base_url = URL },

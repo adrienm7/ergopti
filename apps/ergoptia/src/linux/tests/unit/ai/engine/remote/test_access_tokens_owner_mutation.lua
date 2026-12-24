@@ -211,7 +211,9 @@ helpers.describe("Access token owner: an exchange that settles", function()
 			helpers.assert_eq(#seen.logs, 2)
 		end
 	end)
+end)
 
+helpers.describe("Access token owner: a settled failure or recovery", function()
 	helpers.it("a 200 without a token, or no status at all, is a failure without an HTTP status", function()
 		for _, case in ipairs({
 			{ { status = 200, body = "{}" }, "the token exchange answered no access_token" },
@@ -326,7 +328,9 @@ helpers.describe("Access token owner: an exchange that is not sent", function()
 			helpers.assert_eq(owner.slot("p", "k").token, case.token, label)
 		end
 	end)
+end)
 
+helpers.describe("Access token owner: a client that throws", function()
 	helpers.it("a client that throws leaves the slot uncertain for good", function()
 		for _, early in ipairs({ false, true }) do
 			local answer
@@ -428,7 +432,9 @@ helpers.describe("Access token owner: the token of a request", function()
 		helpers.assert_eq({ owner.token("p", AUTH, "k") }, { nil, FETCHING })
 		helpers.assert_eq(#seen.posts, 1)
 	end)
+end)
 
+helpers.describe("Access token owner: the signature schedule", function()
 	helpers.it("a signature is spread over the schedule port and dated by the wall clock", function()
 		local auth = assert(Exchange.parse({
 			kind = "token_exchange", token_url = "https://token.example/v1", body = { id = "{key.client_id}" },

@@ -235,7 +235,9 @@ helpers.describe("server_lifecycle — start outcomes", function()
 		helpers.assert_eq(w.timers[1].cancels, 1, "retired timers are not cancelled again")
 		helpers.assert_eq(w.timers[3].cancels, 1, "the grace timer is cancelled by the exit")
 	end)
+end)
 
+helpers.describe("server_lifecycle — start refusals and deadline", function()
 	helpers.it("survives a timer port whose cancel is absent or throws", function()
 		for _, cancel in ipairs({ "handle", function() error("cancel") end }) do
 			local w = world(nil, { cancel = cancel })
@@ -301,7 +303,9 @@ helpers.describe("server_lifecycle — start outcomes", function()
 		helpers.assert_eq(#w.signals, 0)
 		helpers.assert_eq(w.timers[1].cancels, 1)
 	end)
+end)
 
+helpers.describe("server_lifecycle — ready exit and callbacks", function()
 	helpers.it("a ready server that exits becomes failed, and stop is then immediate", function()
 		local w = world()
 		w.start()
@@ -407,7 +411,9 @@ helpers.describe("server_lifecycle — bounded stop", function()
 		helpers.assert_eq(#w.signals, 0)
 		helpers.assert_eq(#w.timers, 1, "no grace timer for a process that is gone")
 	end)
+end)
 
+helpers.describe("server_lifecycle — throwing termination ports", function()
 	helpers.it("keeps the grace period when terminate or kill throws", function()
 		local killed = 0
 		local w = world(nil, { handle = {

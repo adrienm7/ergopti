@@ -9,172 +9,12 @@
 
 local helpers = require("tests.helpers")
 
-local NAME = "ai.engine.local_servers.runtime_repair"
-local previous = package.loaded[NAME]
-local Repair = helpers.load_module(NAME)
-package.loaded[NAME] = previous
+local World = require("tests.support.ai.engine.runtime.repair_world")
 
-local ORIGIN = "http://127.0.0.1:11434"
-local BINARY = "/opt/ollama/bin/ollama"
-local TIMEOUT, POLL = 1000, 100
-
-
-
-
-
--- ===================================
--- ===================================
--- ======= 1/ Controlled Ports =======
--- ===================================
--- ===================================
-
-local function ready_receipt()
-	return { ok = true, status = 200, body = '{"version":"0.24.0"}' }
-end
-
---- A controller over manual ports. Every native operation stays open until the
---- case closes it, unless `w.hold[kind]` is unset and it is cancelled.
---- @param options table|nil Initial world fields.
---- @return table w
-local function world(options)
-	local w = { now = 0, source = true, app_source = true, runtime_source = true, installed = true,
-		hold = {}, ops = {}, seen = {}, completed = 0 }
-	for key, value in pairs(options or {}) do w[key] = value end
-	w.snapshot = { origin = ORIGIN }
-	w.proof = {}
-	w.runtime = {
-		current = function() return w.runtime_source end,
-		executable = function() return w.binary_path or BINARY end,
-	}
-
-	local function op(kind, done)
-		local result = { started = true, closed = false, listeners = {}, cancels = 0, done = done, kind = kind }
-		function result:is_settled() return self.closed end
-		function result:is_current()
-			if w.on_is_current then w.on_is_current(self) end
-			return not self.closed and self.current_answer ~= false
-		end
-		function result:is_running()
-			if w.on_is_running then w.on_is_running(self) end
-			return not self.closed and not self.exited
-		end
-		function result:on_settled(fn) self.listeners[#self.listeners + 1] = fn return true end
-		function result:close()
-			self.closed = true
-			local listeners = self.listeners
-			self.listeners = {}
-			for _, fn in ipairs(listeners) do fn() end
-		end
-		function result:cancel()
-			self.cancels = self.cancels + 1
-			if not w.hold[kind] then self:close() end
-			return self.closed
-		end
-		function result:answer(value)
-			self.done(value)
-			self:close()
-		end
-		if w.shape and w.shape[kind] then result = w.shape[kind](result) end
-		w.ops[kind] = w.ops[kind] or {}
-		table.insert(w.ops[kind], result)
-		return result
-	end
-	w.op = op
-
-	local ports = {}
-	function ports.current(snapshot)
-		if w.on_current then w.on_current(snapshot) end
-		if w.current_answer ~= nil then return w.current_answer end
-		return w.source
-	end
-	function ports.now_ms() return w.now end
-	function ports.after(ms, done)
-		local kind = w.ops.master and "retry" or "master"
-		local timer = op(kind, done)
-		timer.ms = ms
-		return timer
-	end
-	function ports.resolve(snapshot)
-		w.seen.resolve = snapshot
-		if w.on_resolve then w.on_resolve() end
-		if w.answer ~= nil then return w.answer end
-		return w.installed and { status = "installed", runtime = w.runtime } or { status = "missing" }
-	end
-	function ports.install(snapshot, budget, current, done)
-		w.seen.install = { snapshot, budget, current }
-		return op("install", done)
-	end
-	function ports.verify(runtime, budget, current, fresh, done)
-		w.seen.verify = { runtime, budget, current, fresh }
-		local verified = op("verify", done)
-		if not w.async_verify then verified:answer({ ok = true }) end
-		return verified
-	end
-	function ports.start_service(binary, args, service_options, done)
-		w.seen.service = { binary, args, service_options }
-		return op("service", done)
-	end
-	function ports.probe(url, budget, current, done)
-		w.seen.probe = { url, budget, current }
-		return op("probe", done)
-	end
-	if w.with_network then
-		function ports.network(budget, authorized, done)
-			w.seen.network = { budget, authorized }
-			return op("network", done)
-		end
-	end
-	function ports.publish(snapshot, accept)
-		w.seen.publish = snapshot
-		w.accept = accept
-		if w.publish then return w.publish(accept) end
-		w.source = false
-		return accept(w.proof)
-	end
-	function ports.app_capture(proof, snapshot, runtime, origin)
-		w.seen.capture = { proof, snapshot, runtime, origin }
-		if w.on_capture then w.on_capture() end
-		if w.capture_answer ~= nil then return w.capture_answer end
-		return proof
-	end
-	function ports.app_current(source, runtime, origin)
-		w.seen.app_current = { source, runtime, origin }
-		if w.on_app_current then w.on_app_current() end
-		return w.app_source
-	end
-	function ports.compensate(snapshot)
-		w.seen.compensate = snapshot
-		w.compensations = (w.compensations or 0) + 1
-		return w.restored
-	end
-	w.ports = ports
-	w.controller = Repair.new(ports, { bootstrap_timeout_ms = TIMEOUT, poll_ms = POLL })
-
-	function w:start(action, consent)
-		if action == nil then action = "start" end
-		if consent == nil then consent = true end
-		self.request = self.controller:start(self.snapshot, action, consent, function(result)
-			self.completed, self.result = self.completed + 1, result
-		end)
-		return self.request
-	end
-	function w:last(kind) return self.ops[kind] and self.ops[kind][#self.ops[kind]] end
-	function w:count(kind) return self.ops[kind] and #self.ops[kind] or 0 end
-	function w:ready() self:last("probe"):answer(ready_receipt()) end
-	--- A repair driven all the way to an acknowledged running application.
-	function w:running()
-		self:start()
-		self:ready()
-		helpers.assert_eq(self.request.result.ok, true)
-		return self.request
-	end
-	return w
-end
-
-local function refused(w, reason)
-	helpers.assert_eq(w.request.result.ok, false)
-	helpers.assert_eq(w.request.result.error, reason)
-end
+local Repair = World.Repair
+local ORIGIN = World.ORIGIN
+local world = World.world
+local refused = World.refused
 
 
 
@@ -182,7 +22,7 @@ end
 
 -- ===============================
 -- ===============================
--- ======= 2/ Construction =======
+-- ======= 1/ Construction =======
 -- ===============================
 -- ===============================
 
@@ -243,7 +83,7 @@ end)
 
 -- ===================================
 -- ===================================
--- ======= 3/ Request Receipts =======
+-- ======= 2/ Request Receipts =======
 -- ===================================
 -- ===================================
 
@@ -320,7 +160,9 @@ helpers.describe("runtime repair — busy and terminal request receipts", functi
 		helpers.assert_eq(request.result.ok, true)
 		helpers.assert_nil(request.observer_error)
 	end)
+end)
 
+helpers.describe("runtime repair — settled failures and cleanup", function()
 	helpers.it("reports a settled failure to the caller while its source is current", function()
 		local w = world({ answer = { status = "weird" } })
 		w:start()
@@ -369,7 +211,7 @@ end)
 
 -- =======================================
 -- =======================================
--- ======= 4/ Application Lifetime =======
+-- ======= 3/ Application Lifetime =======
 -- =======================================
 -- =======================================
 
@@ -443,7 +285,9 @@ helpers.describe("runtime repair — application lifetime", function()
 		helpers.assert_eq(other.controller:stop_app(), false)
 		helpers.assert_eq(other.controller:app_status(), "retiring")
 	end)
+end)
 
+helpers.describe("runtime repair — application retirement", function()
 	helpers.it("frees the owner as soon as the application's service settles", function()
 		local w = world()
 		w:running()

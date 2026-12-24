@@ -178,7 +178,9 @@ helpers.describe("model catalogue rows", function()
 		local payload = Catalogue.build({ { families = "x" }, { families = { { models = "x" } } } }, "mlx")
 		helpers.assert_eq(payload.models, {})
 	end)
+end)
 
+helpers.describe("model catalogue active identity", function()
 	helpers.it("resolves the active identity to the display name", function()
 		local models = { { name = "Display One", urls = { ollama = "https://ollama.com/library/tag1" } }, model("two") }
 		local function active(value) return Catalogue.build(presets(models), "ollama", value).active end

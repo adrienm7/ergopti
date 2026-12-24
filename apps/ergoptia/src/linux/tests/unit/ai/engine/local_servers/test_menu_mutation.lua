@@ -169,7 +169,9 @@ helpers.describe("local menu rows", function()
 		made.backend, made.active = "api", "one"
 		helpers.assert_eq(Menu.rows(made)[3].checked, false)
 	end)
+end)
 
+helpers.describe("local menu selection and sweep status", function()
 	helpers.it("matches the captured entry when a source owner supplies it", function()
 		local ids = { one = "e1", two = "" }
 		local made = options({ entry_id = function(id) return ids[id] end,

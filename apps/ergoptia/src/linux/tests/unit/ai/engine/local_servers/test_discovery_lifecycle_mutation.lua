@@ -238,7 +238,9 @@ helpers.describe("local discovery sweeping", function()
 		w.answer_all()
 		helpers.assert_eq(calls, { "old", "new" }, "waiters are consumed once")
 	end)
+end)
 
+helpers.describe("local discovery sweep waiters and failures", function()
 	helpers.it("keeps a waiter added by the publication hook for its own sweep", function()
 		local calls, later = 0, {}
 		local controller, reentered

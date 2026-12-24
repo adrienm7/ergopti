@@ -119,7 +119,9 @@ helpers.describe("Local server descriptor validation (ports-core-mutation)", fun
 				{ config }, key)
 		end
 	end)
+end)
 
+helpers.describe("Local server settings-file validation (ports-core-mutation)", function()
 	helpers.it("refuses each malformed field of a settings file and names its rank", function()
 		local malformed = {
 			{ "a number", 5 }, { "text", "settings.json" },
