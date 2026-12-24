@@ -27,10 +27,14 @@ local function loading(namespace, asked)
 	end
 end
 
+--- A WebKit namespace that answers version 2.44.7.
+local WEBKIT = { get_major_version = function() return 2 end, get_minor_version = function() return 44 end,
+	get_micro_version = function() return 7 end }
+
 --- Loaders of an lgi that cannot be used at all.
 local UNUSABLE = {
 	absent = function() return false, "module 'lgi' not found" end,
-	["absent with a table"] = function() return false, { require = function() return {} end } end,
+	["absent with a table"] = function() return false, { require = function() return WEBKIT end } end,
 	["no table"] = function() return true, "lgi" end,
 	["no require"] = function() return true, {} end,
 	["odd require"] = function() return true, { require = "WebKit2" } end,
@@ -101,9 +105,7 @@ helpers.describe("gui_stack: the libraries that load", function()
 
 	helpers.it("reads the installed WebKitGTK version, nil when it cannot", function()
 		local asked = {}
-		local webkit = { get_major_version = function() return 2 end, get_minor_version = function() return 44 end,
-			get_micro_version = function() return 7 end }
-		helpers.assert_eq(Stack.webkit_version(loading(webkit, asked)), "2.44.7")
+		helpers.assert_eq(Stack.webkit_version(loading(WEBKIT, asked)), "2.44.7")
 		helpers.assert_eq(asked, { { "WebKit2", "4.1" } })
 		for name, load_lgi in pairs(UNUSABLE) do helpers.assert_eq(Stack.webkit_version(load_lgi), nil, name) end
 		helpers.assert_eq(Stack.webkit_version(loading("raise")), nil)
@@ -111,11 +113,10 @@ helpers.describe("gui_stack: the libraries that load", function()
 	end)
 
 	helpers.it("asks the host's own lgi without a loader", function()
-		local _, lgi = loading({ get_major_version = function() return 2 end, get_minor_version = function() return 1 end,
-			get_micro_version = function() return 0 end })()
+		local _, lgi = loading(WEBKIT)()
 		with_lgi(lgi, function()
 			helpers.assert_eq(Stack.windows_missing(), nil)
-			helpers.assert_eq(Stack.webkit_version(), "2.1.0")
+			helpers.assert_eq(Stack.webkit_version(), "2.44.7")
 		end)
 		with_lgi("half loaded", function()
 			helpers.assert_eq(Stack.windows_missing(), Stack.LGI_COMPONENT)
@@ -132,7 +133,7 @@ helpers.describe("gui_stack: the libraries that load", function()
 		display = {}
 		helpers.assert_eq(Stack.display_absent(lgi), false)
 		helpers.assert_eq(Stack.display_absent({}), false, "an lgi without require")
-		for name, answer in pairs({ raising = "raise", text = "Gdk", empty = {} }) do
+		for name, answer in pairs({ raising = "raise", text = "Gdk", number = 3, empty = {} }) do
 			local _, other = loading(answer)()
 			helpers.assert_eq(Stack.display_absent(other), false, name)
 		end

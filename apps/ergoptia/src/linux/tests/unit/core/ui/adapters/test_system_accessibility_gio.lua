@@ -11,6 +11,7 @@
 --- ==============================================================================
 
 local h = require("tests.helpers")
+local RecordingLogger = require("tests.support.core.ui.recording_logger")
 
 local MODULE = "core.ui.adapters.system_accessibility"
 local LOOP = "core.events.loop"
@@ -62,7 +63,7 @@ end
 --- Loads the adapter over a loop the test turns and a recording logger.
 --- @return table module, table log { queue, reports, turn }
 local function load_settings()
-	local log = { queue = {}, reports = {} }
+	local log = { queue = {}, reports = RecordingLogger.install(MODULE) }
 	function log.turn()
 		local queue = log.queue
 		log.queue = {}
@@ -73,27 +74,12 @@ local function load_settings()
 		log.queue[#log.queue + 1] = callback
 		return true
 	end }
-	local logger = h.make_logger_stub()
-	for _, level in ipairs({ "debug", "info", "warn", "error" }) do
-		logger[level] = function(source, message, ...)
-			h.assert_eq(source, MODULE, "the log names its module")
-			log.reports[#log.reports + 1] = { level = level, text = message:format(...) }
-		end
-	end
-	package.loaded[LOGGER] = logger
 	package.loaded[MODULE] = nil
 	return require(MODULE), log
 end
 
 --- The reports of one level, and the last of them.
---- @return number count, string|nil text
-local function reported(log, level)
-	local count, text = 0, nil
-	for _, report in ipairs(log.reports) do
-		if report.level == level then count, text = count + 1, report.text end
-	end
-	return count, text
-end
+local function reported(log, level) return RecordingLogger.of_level(log.reports, level) end
 
 local UNREAD = { screen_reader = false, high_contrast = false, reduce_motion = false, text_scale = 1 }
 

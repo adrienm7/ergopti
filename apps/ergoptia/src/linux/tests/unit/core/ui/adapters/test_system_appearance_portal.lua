@@ -11,6 +11,7 @@
 --- ==============================================================================
 
 local h = require("tests.helpers")
+local RecordingLogger = require("tests.support.core.ui.recording_logger")
 
 local MODULE = "core.ui.adapters.system_appearance"
 local LOGGER = "core.logger.engine.shim"
@@ -45,23 +46,11 @@ end
 --- A portal's reply for one color-scheme.
 local function scheme(value) return variant("(v)", variant("v", variant("u", value))) end
 
---- Loads the adapter over a stand-in desktop, without starting it.
---- @param options table { own?, reply?, no_bus?, no_settings?, bus_get_fails?, per_poll? }
---- @return table desktop
-local function load_desktop(options)
-	local desktop = { queue = {}, reports = {}, deferred = {}, writes = {}, asked = {}, pushed = 0, iterations = 0 }
-	local logger = h.make_logger_stub()
-	for _, level in ipairs({ "info", "warn", "error" }) do
-		logger[level] = function(source, message, ...)
-			h.assert_eq(source, MODULE, "the log names its module")
-			desktop.reports[#desktop.reports + 1] = { level = level, text = message:format(...) }
-		end
-	end
-	package.loaded[LOGGER] = logger
-	package.loaded[MODULE] = nil
-	desktop.module = require(MODULE)
-
-	local dark = options.own
+--- GTK's settings, recording what is written to them.
+--- @param desktop table Its `writes` receives them.
+--- @param own boolean|nil GTK's initial setting.
+local function add_settings(desktop, own)
+	local dark = own
 	desktop.settings = setmetatable({}, {
 		__index = function(_, key)
 			assert(key == "gtk_application_prefer_dark_theme", "GTK has no setting " .. key)
@@ -73,17 +62,22 @@ local function load_desktop(options)
 			desktop.writes[#desktop.writes + 1] = value
 		end,
 	})
+	--- Whether GTK's windows are dark.
+	function desktop.dark() return dark end
+end
 
-	--- Queues one answer on the context that is the thread's default now; one
-	--- asked outside the private context would never be seen by the poll.
-	local function answer(callback)
-		if desktop.pushed == 1 then desktop.queue[#desktop.queue + 1] = callback end
-	end
-	local bus = {
+--- The session bus, and the portal behind it.
+--- @param desktop table Its `asked` receives the questions.
+--- @param reply table|nil The portal's answer; nil when no portal answers.
+--- @param answer function Queues an answer on the current context.
+--- @return table
+local function session_bus(desktop, reply, answer)
+	return {
 		signal_subscribe = function(_, sender, interface, member, path, first_argument, flags, callback)
 			desktop.asked.signal = { sender, path, interface, member, first_argument, flags }
+			--- Delivers one SettingChanged.
 			desktop.change = function(key, value)
-				local parts = { [0] = nil, { get_string = function() return key end }, value }
+				local parts = { { get_string = function() return key end }, value }
 				answer(function()
 					callback(nil, nil, nil, nil, nil, { get_child_value = function(_, index) return parts[index] end })
 				end)
@@ -96,10 +90,16 @@ local function load_desktop(options)
 		end,
 		call_finish = function(_, result)
 			assert(result == "reply", "another call's result")
-			return options.reply, not options.reply and "no such interface" or nil
+			return reply, not reply and "no such interface" or nil
 		end,
 	}
-	local context = {
+end
+
+--- The GLib main context the answers land on.
+--- @param desktop table
+--- @return table
+local function main_context(desktop)
+	return {
 		push_thread_default = function() desktop.pushed = desktop.pushed + 1 end,
 		pop_thread_default = function() desktop.pushed = desktop.pushed - 1 end,
 		iteration = function(_, may_block)
@@ -110,7 +110,20 @@ local function load_desktop(options)
 			return step ~= nil
 		end,
 	}
-	desktop.lgi = {
+end
+
+--- The lgi namespaces of a desktop.
+--- @param desktop table
+--- @param options table See load_desktop.
+--- @return table
+local function namespaces(desktop, options)
+	--- Queues one answer on the context that is the thread's default now; one
+	--- asked outside the private context would never be seen by the poll.
+	local function answer(callback)
+		if desktop.pushed == 1 then desktop.queue[#desktop.queue + 1] = callback end
+	end
+	local bus, context = session_bus(desktop, options.reply, answer), main_context(desktop)
+	return {
 		Gtk = { Settings = { get_default = function() return not options.no_settings and desktop.settings or nil end } },
 		GLib = {
 			MainContext = { new = function() return context end },
@@ -130,15 +143,26 @@ local function load_desktop(options)
 			end,
 		},
 	}
+end
+
+--- Loads the adapter over a stand-in desktop, without starting it.
+--- @param options table { own?, reply?, no_bus?, no_settings?, bus_get_fails?, per_poll? }
+--- @return table desktop
+local function load_desktop(options)
+	local desktop = { queue = {}, deferred = {}, writes = {}, asked = {}, pushed = 0, iterations = 0,
+		reports = RecordingLogger.install(MODULE) }
+	package.loaded[MODULE] = nil
+	desktop.module = require(MODULE)
+	add_settings(desktop, options.own)
+	desktop.lgi = namespaces(desktop, options)
 	desktop.loop = { defer = function(callback, delay_ms)
 		desktop.deferred[#desktop.deferred + 1] = { callback = callback, delay_ms = delay_ms }
 		return true
 	end }
+	local timings = { ["ui.system_appearance_poll_ms"] = 70, ["ui.system_appearance_events_per_poll"] = options.per_poll or 5 }
 	desktop.timings = {
-		ms = function(section, key) return assert(({ ["ui.system_appearance_poll_ms"] = 70 })[section .. "." .. key]) end,
-		count = function(section, key)
-			return assert(({ ["ui.system_appearance_events_per_poll"] = options.per_poll or 5 })[section .. "." .. key])
-		end,
+		ms = function(section, key) return assert(key:find("_ms$") and timings[section .. "." .. key]) end,
+		count = function(section, key) return assert(not key:find("_ms$") and timings[section .. "." .. key]) end,
 	}
 	--- Starts the adapter over this desktop.
 	function desktop.start() return desktop.module.ensure_started(desktop.lgi, desktop.loop, desktop.timings) end
@@ -148,8 +172,6 @@ local function load_desktop(options)
 		entry.callback()
 		return entry.delay_ms
 	end
-	--- Whether GTK's windows are dark.
-	function desktop.dark() return dark end
 	return desktop
 end
 

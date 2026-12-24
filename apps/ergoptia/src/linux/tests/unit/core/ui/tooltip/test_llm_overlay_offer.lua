@@ -10,18 +10,12 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local Fixture = require("tests.support.core.ui.llm_overlay_fixture")
 
 local OVERLAY = "core.ui.ui.tooltip.llm"
 local REPLACED = { OVERLAY, "core.events.timer_scheduler", "core.logger.engine.shim" }
 
---- Candidates typing the given texts.
---- @param ... string
---- @return table
-local function offer(...)
-	local candidates = {}
-	for index, text in ipairs({ ... }) do candidates[index] = { to_type = text } end
-	return candidates
-end
+local offer = Fixture.offer
 
 --- Runs a body over an initialised overlay whose renderer, scheduler and logger
 --- record what reaches them.
@@ -129,7 +123,9 @@ helpers.describe("AI offer: what is shown", function()
 			end)
 		end
 	end)
+end)
 
+helpers.describe("AI offer: what is no offer", function()
 	helpers.it("draws a loading placeholder without counting it as an offer", function()
 		with_offer({ on_expire = function() end }, function(overlay, scene)
 			helpers.assert_eq(overlay.show({}, { loading = true, active_index = 5 }), true)
@@ -179,7 +175,9 @@ helpers.describe("AI offer: what is shown", function()
 			helpers.assert_eq(overlay.shows(mine), false)
 		end)
 	end)
+end)
 
+helpers.describe("AI offer: whether it is visible", function()
 	helpers.it("is visible only while the renderer says so and an offer is held", function()
 		with_offer(nil, function(overlay, scene)
 			overlay.show(offer("a"))
@@ -340,7 +338,9 @@ helpers.describe("AI offer: its lifetime", function()
 			helpers.assert_eq({ #scene.timers, #scene.logged }, { 0, 0 })
 		end)
 	end)
+end)
 
+helpers.describe("AI offer: a lifetime that cannot be kept", function()
 	helpers.it("keeps the offer, warns, and tries again when no timer can be armed", function()
 		for _, arm in ipairs({ false, "yes", "throw" }) do
 			with_offer(expiring(), function(overlay, scene)
@@ -441,7 +441,9 @@ helpers.describe("AI offer: its end", function()
 			end)
 		end
 	end)
+end)
 
+helpers.describe("AI offer: the end of its window", function()
 	helpers.it("destroys the window once and draws no more until it is initialised again", function()
 		with_offer(nil, function(overlay, scene)
 			overlay.show(offer("a"))

@@ -10,56 +10,11 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local Fixture = require("tests.support.core.ui.llm_overlay_fixture")
 
 local OVERLAY = "core.ui.ui.tooltip.llm"
 
---- Candidates typing the given texts.
---- @param ... string
---- @return table
-local function offer(...)
-	local candidates = {}
-	for index, text in ipairs({ ... }) do candidates[index] = { to_type = text } end
-	return candidates
-end
-
---- Runs a body over an initialised overlay sharing its window with a companion.
---- @param companion table|nil The hotstring preview's stand-in.
---- @param body function Receives (overlay, scene): scene.draws holds the rows of each
----   draw, scene.on_show(count) and scene.on_hide(count) answer for the renderer when set,
----   scene.on_anchor(count) runs while the overlay asks where to draw.
-local function with_shared(companion, body)
-	local restore = helpers.keep_loaded({ OVERLAY, "core.logger.engine.shim" })
-	local scene = { draws = {}, hides = 0, anchors = 0, warnings = {} }
-	local logger = helpers.make_logger_stub()
-	logger.warn = function(_, text, ...) scene.warnings[#scene.warnings + 1] = string.format(text, ...) end
-	scene.renderer = {
-		show = function(rows)
-			scene.draws[#scene.draws + 1] = rows
-			if scene.on_show then return scene.on_show(#scene.draws) end
-			return true
-		end,
-		hide = function()
-			scene.hides = scene.hides + 1
-			if scene.on_hide then return scene.on_hide(scene.hides) end
-			return true
-		end,
-		destroy = function() scene.destroyed = true; return true end,
-	}
-	scene.options = { style = {}, renderer = scene.renderer, companion = companion, anchor_provider = function()
-		scene.anchors = scene.anchors + 1
-		if scene.on_anchor then scene.on_anchor(scene.anchors) end
-		return nil
-	end }
-	local ok, err = pcall(function()
-		package.loaded["core.logger.engine.shim"] = logger
-		package.loaded[OVERLAY] = nil
-		scene.overlay = require(OVERLAY)
-		assert(scene.overlay.init(scene.options) == true, "the fixture's overlay starts")
-		body(scene.overlay, scene)
-	end)
-	restore()
-	if not ok then error(err, 0) end
-end
+local offer, with_shared = Fixture.offer, Fixture.with_shared
 
 
 
@@ -139,7 +94,9 @@ helpers.describe("AI overlay: a preview that is not ready", function()
 			helpers.assert_eq(overlay.is_showing(), false)
 		end)
 	end)
+end)
 
+helpers.describe("AI overlay: a preview that says little", function()
 	helpers.it("keeps the offer of a preview that never says whether it is ready", function()
 		with_shared({ prepare = function() return true end }, function(overlay)
 			overlay.show(offer("a"))
@@ -300,7 +257,9 @@ helpers.describe("AI overlay: hiding asks who holds the window", function()
 			helpers.assert_eq({ overlay.is_showing(), scene.hides }, { false, 0 })
 		end)
 	end)
+end)
 
+helpers.describe("AI overlay: a preview that changes after the hide", function()
 	helpers.it("destroys nothing once the preview changes its answer after the hide", function()
 		for _, case in ipairs({ { "yes", false }, { true, true } }) do
 			local asked = 0
