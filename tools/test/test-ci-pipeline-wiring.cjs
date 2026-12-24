@@ -271,6 +271,21 @@ const releaseJobsContract = require('./lib/ci-release-jobs.cjs');
 const { RELEASE_NEEDS, RELEASE_ONLY_JOBS, UPDATE_PROOF_BOX } = releaseJobsContract;
 // ci.yml's caller of RELEASE_BOX: it alone needs the lanes and grants write.
 const PUBLICATION = 'publication';
+// The jobs of ci.yml beside the lanes: their names, what they need, and whether
+// Release waits for them. When each runs is in lane-start-conditions.cjs.
+const BESIDE = Object.freeze({
+	complete: { name: 'Complete checks', needs: ['validate'], awaited: true },
+	// A test red in some rounds only is no fault of the commit.
+	unstable: { name: 'Unstable tests', needs: ['validate'], awaited: false },
+	// It starts a watch that outlives the run, and must not hold it.
+	follow: { name: 'Watch for jobs GitHub never starts', needs: ['validate'], awaited: false },
+	'dev-site': {
+		name: 'Publish the development site',
+		needs: ['validate', 'core'],
+		awaited: false
+	}
+});
+const isBeside = (id) => Object.hasOwn(BESIDE, id);
 // The run graph's single root: the repository-wide checks, then the release
 // plan every lane and release read.
 const ROOT = 'validate';
@@ -1515,7 +1530,8 @@ for (const [key, value] of planOutputs) {
 					['windows', 'macos', 'linux'].map((os) => name + '_' + os)
 				),
 				'common_site',
-				'common_scope'
+				'common_scope',
+				'complete'
 			].includes(key)
 		) &&
 		!(
@@ -2380,7 +2396,7 @@ for (const [label, before, after] of [
 	assert.ok(publicationCallerProblems(altered).length > 0, label);
 }
 
-const callers = pipeline.calls().filter((call) => call.id !== PUBLICATION);
+const callers = pipeline.calls().filter((call) => call.id !== PUBLICATION && !isBeside(call.id));
 if (callers.length !== 4)
 	errors.push(`ci.yml must call Common and the three OS lanes, found ${callers.length} call(s)`);
 let gatedSecrets = 0;
@@ -4069,7 +4085,8 @@ while (pending.length > 0) {
 	pending.push(...(needsById.get(id) ?? []));
 }
 for (const candidate of topJobs) {
-	if (candidate.id !== PUBLICATION && !awaited.has(candidate.id)) {
+	const isExempt = candidate.id === PUBLICATION || BESIDE[candidate.id]?.awaited === false;
+	if (!isExempt && !awaited.has(candidate.id)) {
 		errors.push(`release can publish without waiting for ${candidate.id}`);
 	}
 }
@@ -4140,8 +4157,16 @@ function graphProblems(files) {
 		);
 	}
 	const lanes = topLevel.filter(
-		(candidate) => pipeline.field(candidate.body, 'uses') !== null && candidate.id !== PUBLICATION
+		(candidate) =>
+			pipeline.field(candidate.body, 'uses') !== null &&
+			candidate.id !== PUBLICATION &&
+			!isBeside(candidate.id)
 	);
+	for (const [id, { needs }] of Object.entries(BESIDE)) {
+		const beside = topLevel.find((candidate) => candidate.id === id);
+		if (!beside || JSON.stringify(pipeline.needsOf(beside.body)) !== JSON.stringify(needs))
+			problems.push(`${id} must need exactly [${needs.join(', ')}]`);
+	}
 	// The load check runs only when the plan runs the Windows lane it guards.
 	const load = topLevel.find((candidate) => candidate.id === 'windows-load');
 	if (!load || JSON.stringify(pipeline.needsOf(load.body)) !== JSON.stringify([ROOT]))
@@ -4189,14 +4214,15 @@ function graphProblems(files) {
 		!verdict ||
 		pipeline.field(verdict.body, 'uses') !== `./${RELEASE_BOX}` ||
 		JSON.stringify(pipeline.needsOf(verdict.body)) !==
-			JSON.stringify(['macos', 'windows', 'linux', 'core'])
+			JSON.stringify(['macos', 'windows', 'linux', 'core', 'complete'])
 	) {
 		problems.push('the release caller must wait for the shared core and every OS result');
 	}
 	if (
-		topLevel.length !== 8 ||
+		topLevel.length !== 8 + Object.keys(BESIDE).length ||
 		topLevel.some(
 			(job) =>
+				!isBeside(job.id) &&
 				![
 					'prepare-common',
 					'windows-load',
@@ -4210,7 +4236,7 @@ function graphProblems(files) {
 		)
 	) {
 		problems.push(
-			'ci.yml must contain only the two roots, the Windows load check, the four lane callers and Release'
+			'ci.yml must contain only the two roots, the Windows load check, the four lane callers, Release and the jobs beside them'
 		);
 	}
 	for (const rel of BOXES) {
@@ -4650,7 +4676,9 @@ function topJobProblems(files) {
 						: // The Windows caller needs it, and Release refuses a planned lane that is skipped.
 							candidate.file === ENTRY && candidate.id === 'windows-load'
 							? LANE_IF('windows')
-							: null;
+							: candidate.file === ENTRY && isBeside(candidate.id)
+								? START[candidate.id]
+								: null;
 		const condition = pipeline.field(candidate.body, 'if');
 		if (condition !== expected) {
 			problems.push(
@@ -4698,6 +4726,15 @@ function permissionProblems(files) {
 		// The release preflight reads the run's own jobs for the timing summary.
 		`${RELEASE_BOX}:publication-plan`
 	]);
+	// Each starts one workflow and runs no code of the commit with that token.
+	const dispatchers = new Set([`${ENTRY}:follow`, `${ENTRY}:dev-site`]);
+	const grantOf = (rel, id) => {
+		// The Release caller grants its preflight's actions: read too.
+		if (rel === ENTRY && id === PUBLICATION) return 'contents: write actions: read';
+		if (rel === RELEASE_BOX && id === 'release') return 'contents: write';
+		if (evidenceReaders.has(`${rel}:${id}`)) return 'contents: read actions: read';
+		return dispatchers.has(`${rel}:${id}`) ? 'actions: write' : null;
+	};
 	for (const entry of files) {
 		const lines = entry.text.split('\n');
 		const at = lines.findIndex((line) => /^permissions:/.test(line));
@@ -4718,15 +4755,9 @@ function permissionProblems(files) {
 		}
 		for (const candidate of pipeline.jobsOfText(entry.text, entry.rel)) {
 			const value = pipeline.field(candidate.body, 'permissions');
-			// The Release caller grants its preflight's actions: read too.
-			const expected =
-				entry.rel === ENTRY && candidate.id === PUBLICATION
-					? 'contents: write actions: read'
-					: entry.rel === RELEASE_BOX && candidate.id === 'release'
-						? 'contents: write'
-						: evidenceReaders.has(`${entry.rel}:${candidate.id}`)
-							? 'contents: read actions: read'
-							: null;
+			const expected = grantOf(entry.rel, candidate.id);
+			if (dispatchers.has(`${entry.rel}:${candidate.id}`) && /\buses:/.test(candidate.body))
+				problems.push(`${entry.rel} job ${candidate.id} must run no action with its token`);
 			if (value !== expected) {
 				problems.push(
 					`${entry.rel} job ${candidate.id} must ${expected ? `grant exactly ${expected}` : 'not widen the permissions'}, got: ${value}`
@@ -6251,25 +6282,27 @@ function namingProblems(files) {
 			const name = (pipeline.field(candidate.body, 'name') ?? '').replace(/^(['"])(.*)\1$/, '$2');
 			const caller = pipeline.field(candidate.body, 'uses') !== null;
 			const valid =
-				entry.rel === ENTRY
-					? caller
-						? {
-								core: 'Common',
-								macos: 'macOS',
-								windows: 'Windows',
-								linux: 'Linux',
-								[PUBLICATION]: 'Release'
-							}[candidate.id] === name
-						: {
-								'prepare-common': 'Check formatting and plan shared tests',
-								'windows-load': 'Load the Windows driver (Wine)',
-								validate: 'Release plan'
-							}[candidate.id] === name
-					: entry.rel === RELEASE_BOX
-						? releaseJobsContract.RELEASE_JOB_NAMES[candidate.id] === name
-						: entry.rel === UPDATE_PROOF_BOX
-							? releaseJobsContract.UPDATE_PROOF_JOB_NAMES[candidate.id] === name
-							: !name.includes('${{') && !name.includes(' / ') && laneJobName(candidate) === name;
+				entry.rel === ENTRY && isBeside(candidate.id)
+					? BESIDE[candidate.id].name === name
+					: entry.rel === ENTRY
+						? caller
+							? {
+									core: 'Common',
+									macos: 'macOS',
+									windows: 'Windows',
+									linux: 'Linux',
+									[PUBLICATION]: 'Release'
+								}[candidate.id] === name
+							: {
+									'prepare-common': 'Check formatting and plan shared tests',
+									'windows-load': 'Load the Windows driver (Wine)',
+									validate: 'Release plan'
+								}[candidate.id] === name
+						: entry.rel === RELEASE_BOX
+							? releaseJobsContract.RELEASE_JOB_NAMES[candidate.id] === name
+							: entry.rel === UPDATE_PROOF_BOX
+								? releaseJobsContract.UPDATE_PROOF_JOB_NAMES[candidate.id] === name
+								: !name.includes('${{') && !name.includes(' / ') && laneJobName(candidate) === name;
 			if (!valid)
 				problems.push(`${entry.rel} job ${candidate.id} has an invalid display name: ${name}`);
 			for (const found of pipeline.steps(candidate.body)) {
@@ -6561,32 +6594,23 @@ if (cancellationFor('true', { ref: 'refs/heads/dev', event_name: 'push' }) === f
 	errors.push('the original unconditional cancellation must fail the dev-release control');
 }
 
-// The VoiceOver walk holds one of the account's five macOS runners for most of
-// an hour: it walks main's candidates and manual runs, never a dev push, while
-// NVDA and Orca walk every push.
+// The screen reader walks take over an hour and used more machine time than any
+// other workflow beside every push (2026-12-24): a complete run makes them, whole.
 {
 	const readers = YAML.parse(
 		fs.readFileSync(path.join(__dirname, '../../.github/workflows/accessibility.yml'), 'utf8'),
 		{ uniqueKeys: true }
+	);
+	if (Object.keys(readers.on).join() !== 'workflow_call,workflow_dispatch')
+		errors.push('a screen reader walk must start from a complete run or by hand only');
+	for (const id of ['dry', 'nvda', 'voiceover', 'orca'])
+		if (!readers.jobs[id] || readers.jobs[id].if !== undefined)
+			errors.push(`the ${id} screen reader walk must run in every complete run`);
+	const complete = YAML.parse(
+		fs.readFileSync(path.join(__dirname, '../../.github/workflows/ci-complete.yml'), 'utf8')
 	).jobs;
-	const MAIN_ONLY =
-		"github.ref == 'refs/heads/main' || github.base_ref == 'main' || github.event_name == 'workflow_dispatch'";
-	if (readers.voiceover?.if !== MAIN_ONLY)
-		errors.push('the VoiceOver walk must run on main, pull requests to main and manual runs only');
-	for (const id of ['dry', 'nvda', 'orca'])
-		if (!readers[id] || readers[id].if !== undefined)
-			errors.push(`the ${id} screen reader walk must run on every push`);
-	const voiceOverRuns = (github) =>
-		require('node:vm').runInNewContext(readers.voiceover.if, { github }, BOUND);
-	for (const [github, expected] of [
-		[{ ref: 'refs/heads/main', base_ref: '', event_name: 'push' }, true],
-		[{ ref: 'refs/pull/7/merge', base_ref: 'main', event_name: 'pull_request' }, true],
-		[{ ref: 'refs/heads/dev', base_ref: '', event_name: 'workflow_dispatch' }, true],
-		[{ ref: 'refs/heads/dev', base_ref: '', event_name: 'push' }, false],
-		[{ ref: 'refs/pull/8/merge', base_ref: 'dev', event_name: 'pull_request' }, false]
-	])
-		if (voiceOverRuns(github) !== expected)
-			errors.push(`the VoiceOver walk condition is wrong for ${github.event_name} ${github.ref}`);
+	if (complete.readers?.uses !== './.github/workflows/accessibility.yml' || complete.readers.if)
+		errors.push('a complete run must walk every page with the real screen readers');
 }
 
 /** Requires real reporter subprocess regressions on each native host before product units. */

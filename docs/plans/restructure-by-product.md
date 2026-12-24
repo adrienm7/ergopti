@@ -257,7 +257,7 @@ A job that proves the principle on every run rather than once:
 The Linux job runs in the common stage of every CI run (target under 15
 minutes); a Windows job (AutoHotkey fast subset, PowerShell build scripts)
 and a macOS job (Lua runner, `swift build` of the native helpers) run
-nightly and on any change to `manifest/` or the mover.
+in every complete run and on any change to `manifest/` or the mover.
 
 ## 2. Current map
 
@@ -445,7 +445,7 @@ working.
    Playwright, hooks and lint configs, path-keyed ledgers. Each lowers the
    baseline.
 4. The mover and its documentation page.
-5. The rename drill (Linux in the common stage; Windows and macOS nightly).
+5. The rename drill (Linux in the common stage; Windows and macOS in a complete run).
 
 Phase 1 changes no path. It is done when the baseline is zero outside
 `literal_holders` and the drill is green on all three OS; only then does M1
@@ -754,7 +754,7 @@ like `lab.ui`, no literal left in the tools, tests and codegen beyond the
 ones each commit lists (workflows, frozen data, hash-pinned or fixture-run
 sources). None is in `movable`: the drivers still reach them relative to the
 app's shared folder (Lua `require` by module name, AHK `#Include
-../_shared/...`, page URL hops), so the nightly drill's Windows and macOS
+../_shared/...`, page URL hops), so the complete run's Windows and macOS drill
 gates would fail on a move. The drivers must resolve module roots through the
 module-mount mechanism before these ids join `movable`.
 
@@ -871,9 +871,8 @@ the pre-push hook, so there is no second map. A dev push measures each lane
 from that lane's last green verdict, a pull request from its base. Shared
 infrastructure (workflows, `manifest/`, `tools/ci`, `tools/lib`, the lockfile,
 toolchain pins) and every unclassified path run the full matrix; main, manual
-runs and every publishing run (dev prerelease included) keep every lane; a
-nightly dispatch (`ci-nightly.yml`) runs the full matrix on dev unless its
-head is already proven. The run summary gives the reason of every lane. Common
+runs and every publishing run (dev prerelease included) are complete runs and
+keep every lane; no timer starts one (maintainer, 2026-12-24). The run summary gives the reason of every lane. Common
 always runs.
 
 **Step 2, done (2026-12-18): narrow inside a lane and inside Common.**

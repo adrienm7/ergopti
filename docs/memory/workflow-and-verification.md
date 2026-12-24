@@ -433,7 +433,7 @@ lanes its changed files affect (`tools/ci/change-impact.cjs`, the one owner of
 the rule; verify-change prints the same plan in the pre-push hook). A dev push
 counts the changes of each part of the run (a Unit row, a lane's stages after
 Unit, a Common lot, the site chain) from the newest dev run that proved that
-part green (`job-ledger.cjs`; nightly and manual runs count). A part a newer run
+part green (`job-ledger.cjs`; manual runs count). A part a newer run
 left red runs again whole, whatever the push changes, until it is green; the run
 summary and the persisted plan name it. The stages after Unit run only when a
 change can reach a package or a launch. `impact-classes.cjs` names what breaks
@@ -446,10 +446,11 @@ lockfile, toolchain pins and unclassified paths run everything, and
 `test-ci-part-plan.cjs` fails on an unclassified tracked path. A tools file runs
 the lanes whose workflow closure reaches it; a docs, site or driver file another
 lane quotes keeps that lane. The Release preflight requires every lane the plan left out
-skipped. main, manual runs and every publishing run keep every lane, and
-`ci-nightly.yml` dispatches a full dev run each night unless the dev head is
-already proven on every lane. The run summary lists why each lane ran. The VoiceOver walk of
-`accessibility.yml` runs on main, pull requests to main and manual runs only.
+skipped. main, manual runs and every publishing run are complete:
+they keep every lane and add what `ci-complete.yml` holds (screen readers, rename
+drill, layout installer, macOS updates). No timer starts one (maintainer,
+2026-12-24: a full CI every night is computing for nothing). The run summary
+lists why each lane ran and what a push left out (`complete-only.cjs`).
 GitHub dispatches only a workflow file that exists on the default branch: to
 run a job that only a branch has (2026-10-24, the macOS Swift, Go and Karabiner
 header cells), push a throwaway `push`-triggered workflow to a

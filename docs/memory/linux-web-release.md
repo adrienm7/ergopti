@@ -1141,8 +1141,8 @@ active deployment mode.
 GitHub reads a `workflow_run` workflow from the default branch alone. The
 publication of ergopti.fr/dev therefore ran the tools of `main`, weeks older,
 which looked for `static/CNAME` where dev had moved it: the site stood still from
-18 to 24 December 2026 behind runs that looked like ordinary reds. A dev run is
-now sent by dispatch with dev's own workflow (`tools/ci/dev-site-publication.cjs`).
+18 to 24 December 2026 behind runs that looked like ordinary reds. A dev run now
+sends itself by dispatch, with dev's own workflow (`ci.yml`, job `dev-site`).
 Action: never give a dev task to a `workflow_run` or `schedule` trigger; start it
 from a workflow of the push.
 

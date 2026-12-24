@@ -336,7 +336,7 @@ held(() => {
 	assert.equal(run.values.carried_reds, '');
 	assert.match(run.summary, /No older red to carry/);
 });
-// The nightly run counts: a red it finds is carried by the next push.
+// A complete run counts: a red it finds is carried by the next push.
 held(() => {
 	const run = plan(
 		[
