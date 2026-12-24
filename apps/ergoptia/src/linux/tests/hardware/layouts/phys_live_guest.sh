@@ -185,7 +185,7 @@ request_reload() { # receipt file
 	as_user "sh ${SRC}/tools/control/request_driver_reload.sh ${RELOAD_TIMEOUT_SECONDS}" > "$1" 2>&1
 }
 json_field() { sed -n "s/.*\"$2\":\([0-9]*\).*/\1/p" "$1" | head -1; }
-json_state() { sed -n 's/.*"state":"\([a-z_]*\)".*/\1/p' "$1" | head -1; }
+json_state() { LC_ALL=C sed -n 's/.*"state":"\([a-z_]*\)".*/\1/p' "$1" | head -1; }
 
 section "systemd restart"
 request_reload "${RECEIPTS}/systemd-reload.json"

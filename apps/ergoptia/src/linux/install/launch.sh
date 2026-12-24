@@ -8,6 +8,12 @@ set -euo pipefail
 # The sentences this script prints, in the user's language (install/messages.sh).
 source "$(dirname -- "${BASH_SOURCE[0]}")/messages.sh"
 DRIVER_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"
+# Puts the program of a `missing-program NAME` line in BASH_REMATCH[1]. In Turkish,
+# [a-z] leaves the letter i out.
+names_missing_program() {
+	local LC_ALL=C
+	[[ "$1" =~ ^missing-program\ ([A-Za-z0-9._+-]+)$ ]]
+}
 unset ERGOPTI_LITERAL_DIRECT ERGOPTI_LITERAL_DAEMON
 case "$DRIVER_ROOT${ERGOPTI_RUNTIME_PREFIX:-}" in
 	*[\;\?]*)
@@ -119,7 +125,7 @@ for arg in "$@"; do
 				# yet, so the daemon (platform/input/access.lua) tells the user, in
 				# their language, which program to install.
 				last_line="${diagnostic##*$'\n'}"
-				if [ "$status" -eq 69 ] && [[ "$last_line" =~ ^missing-program\ ([A-Za-z0-9._+-]+)$ ]]; then
+				if [ "$status" -eq 69 ] && names_missing_program "$last_line"; then
 					export ERGOPTI_MISSING_PROGRAM="${BASH_REMATCH[1]}"
 					break
 				fi
