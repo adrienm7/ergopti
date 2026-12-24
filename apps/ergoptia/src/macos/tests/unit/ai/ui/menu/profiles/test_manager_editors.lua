@@ -103,7 +103,9 @@ helpers.describe("deferred editor scheduling", function()
 			end)
 		end
 	end)
+end)
 
+helpers.describe("deferred editor scheduling (2)", function()
 	helpers.it("refuses a scheduler that raises or returns no handle even when accepted", function()
 		for _, result in ipairs({ "raise", "none" }) do
 			run(nil, function(world)
@@ -161,7 +163,9 @@ helpers.describe("deferred editor scheduling", function()
 			end)
 		end
 	end)
+end)
 
+helpers.describe("deferred editor scheduling (3)", function()
 	helpers.it("needs a pause owner that stays readable while the gates run", function()
 		for _, opening in ipairs({ OPENINGS[1], OPENINGS[2] }) do
 			run(nil, function(world)
@@ -198,16 +202,16 @@ helpers.describe("deferred editor scheduling", function()
 	end)
 end)
 
-helpers.describe("create profile", function()
-	local function create(world, candidate)
-		world.plan.editor_open = { function(profile, save)
-			helpers.assert_eq(profile, nil)
-			world.saved = save(candidate)
-		end }
-		create_action(world)()
-		return world.fire()
-	end
+local function create(world, candidate)
+	world.plan.editor_open = { function(profile, save)
+		helpers.assert_eq(profile, nil)
+		world.saved = save(candidate)
+	end }
+	create_action(world)()
+	return world.fire()
+end
 
+helpers.describe("create profile", function()
 	helpers.it("publishes, activates, announces and logs the saved profile", function()
 		run(nil, function(world)
 			create(world, { id = "n1", label = "New {n}" })
@@ -265,15 +269,15 @@ helpers.describe("create profile", function()
 	end)
 end)
 
-helpers.describe("clone profile", function()
-	local function freeze_time(body)
-		local time = os.time
-		os.time = function() return 900 end
-		local ok, err = pcall(body)
-		os.time = time
-		if not ok then error(err, 0) end
-	end
+local function freeze_time(body)
+	local time = os.time
+	os.time = function() return 900 end
+	local ok, err = pcall(body)
+	os.time = time
+	if not ok then error(err, 0) end
+end
 
+helpers.describe("clone profile", function()
 	helpers.it("copies every field of the active built-in under a unique identity", function()
 		run({ state = state_with({}, "advanced") }, function(world)
 			freeze_time(function()
@@ -346,7 +350,9 @@ helpers.describe("clone profile", function()
 			helpers.assert_eq(world.state.llm_user_profiles[1].label, "v2")
 		end)
 	end)
+end)
 
+helpers.describe("clone profile (2)", function()
 	helpers.it("reports a refused activation and schedules nothing", function()
 		run(nil, function(world)
 			world.plan.set_llm_profile = { "false" }
@@ -362,16 +368,15 @@ helpers.describe("clone profile", function()
 			helpers.assert_eq(#world.timers, 0)
 		end)
 	end)
-
 end)
 
-helpers.describe("edit profile", function()
-	local function open(world)
-		edit_action(world)()
-		world.fire()
-		return world.editor[1]
-	end
+local function open(world)
+	edit_action(world)()
+	world.fire()
+	return world.editor[1]
+end
 
+helpers.describe("edit profile", function()
 	helpers.it("opens the stored profile and announces the saved edit", function()
 		run({ state = own() }, function(world)
 			local editor = open(world)

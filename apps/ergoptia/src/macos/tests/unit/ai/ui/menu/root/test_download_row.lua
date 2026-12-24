@@ -190,6 +190,9 @@ helpers.describe("AI menu download row: unusable renderer", function()
 			["proxied root"] = function(parts) setmetatable(parts.root, PROXY) end,
 			["text source"] = function(parts) parts.root[FRAME] = "row" end,
 			["proxied source"] = function(parts) setmetatable(parts.source, PROXY) end,
+			["another source"] = function(parts)
+				parts.renderer.get_array = function() return { parts.declaration } end
+			end,
 			["empty source"] = function(parts) parts.source[1] = nil end,
 			["keyed source"] = function(parts) parts.source[1], parts.source.row = nil, parts.declaration end,
 			["two rows"] = function(parts) parts.source[2] = {} end,
@@ -266,6 +269,17 @@ helpers.describe("AI menu download row: withdrawn while drawing", function()
 				refuses(world, name .. " in the source", function(parts) parts.at_array = damage end, "template")
 				refuses(world, name .. " in the template", function(parts) parts.at_template = damage end, "render")
 				refuses(world, name .. " in the drawing", function(parts) parts.at_render = damage end)
+			end
+		end)
+	end)
+
+	helpers.it("reads nothing more from a renderer the template withdrew", function()
+		with_download(function(world)
+			for name, damage in pairs(WITHDRAWN) do
+				local parts = install_renderer()
+				parts.at_template = damage
+				world.handler.build_download_item()
+				helpers.assert_eq(parts.seen, { "root", "array", "template" }, name)
 			end
 		end)
 	end)

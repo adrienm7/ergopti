@@ -97,7 +97,9 @@ helpers.describe("AI menu health probe", function()
 			end, { llm_backend = backend })
 		end
 	end)
+end)
 
+helpers.describe("AI menu health probe: rejected answers", function()
 	helpers.it("takes a missing, negative or textual status for no answer", function()
 		with_enabled(function(world)
 			for _, status in ipairs({ -1, 0, "200", false }) do
@@ -141,7 +143,9 @@ helpers.describe("AI menu health probe", function()
 			helpers.assert_eq(world.count("update_menu"), 0)
 		end, { llm_backend = "mlx" })
 	end)
+end)
 
+helpers.describe("AI menu health probe: forgotten health", function()
 	helpers.it("forgets the health of an address it no longer asks", function()
 		with_enabled(function(world)
 			answer_probe(world, 200)

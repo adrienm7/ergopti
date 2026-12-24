@@ -57,6 +57,96 @@ local function new_logger(h)
 	return logger
 end
 
+--- Replaces the scheduler and the WebView factory with recorders.
+--- @param h table Scenario observations.
+local function install_ports(h)
+	package.loaded["core.timing.engine.deferred_work"] = {
+		after = function(delay, callback, label)
+			h.deferred[#h.deferred + 1] = { delay = delay, run = callback, label = label }
+			return true
+		end,
+	}
+	package.loaded["core.ui.ui.builder"] = {
+		build_injected_html = function(dir) h.html_dirs[#h.html_dirs + 1] = dir; return "<html>" end,
+		get_app_geometry = function(id) h.geometry_ids[#h.geometry_ids + 1] = id; return h.geometry end,
+		get_centered_frame = function(width, height)
+			local frame = { w = width, h = height }
+			h.frames[#h.frames + 1] = frame
+			return frame
+		end,
+		force_focus = function(view, is_new, lifecycle)
+			h.focus[#h.focus + 1] = { view = view, is_new = is_new, lifecycle = lifecycle }
+			if h.on_focus then h.on_focus() end
+		end,
+		open_http_url = function(url) h.urls[#h.urls + 1] = url; return h.url_accepts end,
+		show_webview = function(options)
+			h.options[#h.options + 1] = options
+			if h.show then return h.show(options, new_view) end
+			local view = new_view(h)
+			assert(options.on_webview_created(view) == true)
+			return view
+		end,
+	}
+end
+
+--- Builds the recording usercontent controller and JSON encoder.
+--- @param h table Scenario observations.
+--- @return table hs_overrides
+local function native_ports(h)
+	return {
+		webview = { usercontent = { new = function(name)
+			if h.new_controller then return h.new_controller(name) end
+			local controller = { name = name, unbinds = 0 }
+			function controller:setCallback(callback)
+				if callback == nil then
+					self.unbinds = self.unbinds + 1
+					if h.on_unbind then return h.on_unbind(self) end
+				else
+					self.receive = callback
+					if h.on_bind then return h.on_bind(self) end
+				end
+				return self
+			end
+			h.controllers[#h.controllers + 1] = controller
+			return controller
+		end } },
+		json = { encode = function(value)
+			if h.encode then return h.encode(value) end
+			h.encoded[#h.encoded + 1] = value
+			return "J" .. #h.encoded
+		end },
+	}
+end
+
+--- Adds the message delivery and log probes a scenario reads.
+--- @param h table Scenario observations.
+local function attach_probes(h)
+	--- Delivers one page message through the latest controller.
+	function h.post(body) return h.controllers[#h.controllers].receive({ body = body }) end
+	--- A context whose payload names itself and counts its builds.
+	function h.context(name, extra)
+		local context = { active_backend = "mlx", builds = 0 }
+		context.build_payload = function()
+			context.builds = context.builds + 1
+			return { backend = name, models = {} }
+		end
+		for key, value in pairs(extra or {}) do context[key] = value end
+		return context
+	end
+	--- Returns the last deferred job carrying a label.
+	function h.job(label)
+		for index = #h.deferred, 1, -1 do
+			if h.deferred[index].label == label then return h.deferred[index] end
+		end
+	end
+	--- Counts the log lines equal to one expected line.
+	function h.logged(line)
+		local count = 0
+		for _, got in ipairs(h.logs) do if got == line then count = count + 1 end end
+		return count
+	end
+end
+
 --- Runs one scenario against a freshly loaded browser.
 --- @param scenario function Receives (browser, h).
 return function(scenario)
@@ -67,80 +157,9 @@ return function(scenario)
 			geometry = { width = 880, height = 560 }, url_accepts = true,
 		}
 		package.loaded["core.logger.engine.logger"] = new_logger(h)
-		package.loaded["core.timing.engine.deferred_work"] = {
-			after = function(delay, callback, label)
-				h.deferred[#h.deferred + 1] = { delay = delay, run = callback, label = label }
-				return true
-			end,
-		}
-		package.loaded["core.ui.ui.builder"] = {
-			build_injected_html = function(dir) h.html_dirs[#h.html_dirs + 1] = dir; return "<html>" end,
-			get_app_geometry = function(id) h.geometry_ids[#h.geometry_ids + 1] = id; return h.geometry end,
-			get_centered_frame = function(width, height)
-				local frame = { w = width, h = height }
-				h.frames[#h.frames + 1] = frame
-				return frame
-			end,
-			force_focus = function(view, is_new, lifecycle)
-				h.focus[#h.focus + 1] = { view = view, is_new = is_new, lifecycle = lifecycle }
-				if h.on_focus then h.on_focus() end
-			end,
-			open_http_url = function(url) h.urls[#h.urls + 1] = url; return h.url_accepts end,
-			show_webview = function(options)
-				h.options[#h.options + 1] = options
-				if h.show then return h.show(options, new_view) end
-				local view = new_view(h)
-				assert(options.on_webview_created(view) == true)
-				return view
-			end,
-		}
-		local browser = helpers.load_with_stubs("ai.ui.model_browser", {
-			webview = { usercontent = { new = function(name)
-				if h.new_controller then return h.new_controller(name) end
-				local controller = { name = name, unbinds = 0 }
-				function controller:setCallback(callback)
-					if callback == nil then
-						self.unbinds = self.unbinds + 1
-						if h.on_unbind then return h.on_unbind(self) end
-					else
-						self.receive = callback
-						if h.on_bind then return h.on_bind(self) end
-					end
-					return self
-				end
-				h.controllers[#h.controllers + 1] = controller
-				return controller
-			end } },
-			json = { encode = function(value)
-				if h.encode then return h.encode(value) end
-				h.encoded[#h.encoded + 1] = value
-				return "J" .. #h.encoded
-			end },
-		})
-		--- Delivers one page message through the latest controller.
-		function h.post(body) return h.controllers[#h.controllers].receive({ body = body }) end
-		--- A context whose payload names itself and counts its builds.
-		function h.context(name, extra)
-			local context = { active_backend = "mlx", builds = 0 }
-			context.build_payload = function()
-				context.builds = context.builds + 1
-				return { backend = name, models = {} }
-			end
-			for key, value in pairs(extra or {}) do context[key] = value end
-			return context
-		end
-		--- Returns the last deferred job carrying a label.
-		function h.job(label)
-			for index = #h.deferred, 1, -1 do
-				if h.deferred[index].label == label then return h.deferred[index] end
-			end
-		end
-		--- Counts the log lines equal to one expected line.
-		function h.logged(line)
-			local count = 0
-			for _, got in ipairs(h.logs) do if got == line then count = count + 1 end end
-			return count
-		end
+		install_ports(h)
+		local browser = helpers.load_with_stubs("ai.ui.model_browser", native_ports(h))
+		attach_probes(h)
 		scenario(browser, h)
 	end)
 end

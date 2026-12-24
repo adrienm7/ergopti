@@ -33,7 +33,7 @@ end
 -- ================================
 -- ================================
 
-helpers.describe("startup backup check", function()
+helpers.describe("startup backup check (1 of 3)", function()
 	helpers.it("forces the MLX check with its own exact options", function()
 		with_startup(function(f)
 			f.boot()
@@ -97,7 +97,9 @@ helpers.describe("startup backup check", function()
 			helpers.assert_eq(f.live(), { 0.5, 1 })
 		end)
 	end)
+end)
 
+helpers.describe("startup backup check (2 of 3)", function()
 	helpers.it("discards the terminals of a superseded cycle", function()
 		for _, change in ipairs({ function(f) f.epoch = 1 end, function(f) f.paused = true end }) do
 			with_startup(function(f)
@@ -151,7 +153,9 @@ helpers.describe("startup backup check", function()
 			end)
 		end
 	end)
+end)
 
+helpers.describe("startup backup check (3 of 3)", function()
 	helpers.it("ends the cycle when its dispatch is refused or raises", function()
 		for _, case in ipairs({
 			{ answer = false, errors = {} },
@@ -199,7 +203,7 @@ end)
 -- ===================================
 -- ===================================
 
-helpers.describe("startup dispatch: a terminal before the commit", function()
+helpers.describe("startup dispatch: a terminal before the commit (1 of 2)", function()
 	helpers.it("publishes a buffered success once the dispatch committed", function()
 		with_startup(function(f)
 			local accepted, repeated
@@ -269,7 +273,9 @@ helpers.describe("startup dispatch: a terminal before the commit", function()
 			end)
 		end
 	end)
+end)
 
+helpers.describe("startup dispatch: a terminal before the commit (2 of 2)", function()
 	helpers.it("names the primary dispatch and terminal that raise", function()
 		with_startup(function(f)
 			f.answers.mlx_check = Fixture.raises("no python")

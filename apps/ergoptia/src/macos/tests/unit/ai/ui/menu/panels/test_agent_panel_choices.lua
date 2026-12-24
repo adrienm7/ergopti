@@ -108,13 +108,13 @@ helpers.describe("AI agent backends", function()
 	end)
 end)
 
-helpers.describe("AI agent model prompt", function()
-	local function state_with(value)
-		local state = base_state()
-		state.llm_agent_system2 = value
-		return state
-	end
+local function state_with(value)
+	local state = base_state()
+	state.llm_agent_system2 = value
+	return state
+end
 
+helpers.describe("AI agent model prompt", function()
 	helpers.it("asks with the backend name and current model, storing a trimmed one", function()
 		with_panel(state_with("cerebras|old"), function(build, world)
 			world.dialog_answer = { "OK", "  new-m  " }
@@ -160,13 +160,13 @@ helpers.describe("AI agent model prompt", function()
 	end)
 end)
 
-helpers.describe("AI agent local model verification", function()
-	local function local_state()
-		local state = base_state()
-		state.llm_agent_system2 = "cerebras"
-		return state
-	end
+local function local_state()
+	local state = base_state()
+	state.llm_agent_system2 = "cerebras"
+	return state
+end
 
+helpers.describe("AI agent local model verification", function()
 	helpers.it("asks the server about a newly chosen local backend and offers the missing one", function()
 		with_panel(local_state(), function(build, world)
 			world.listed = { ["qwen2.5:7b"] = true }
@@ -182,16 +182,24 @@ helpers.describe("AI agent local model verification", function()
 	end)
 
 	helpers.it("logs an unknown verdict and refreshes on it", function()
-		with_panel(local_state(), function(build, world)
+		with_panel(local_state(), function(_, world)
 			local warnings = {}
-			package.loaded["core.logger.engine.logger"].warn = function(_, fmt, ...)
-				warnings[#warnings + 1] = string.format(fmt, ...)
+			local logger = helpers.make_logger_stub()
+			logger.warn = function(_, fmt, ...) warnings[#warnings + 1] = string.format(fmt, ...) end
+			package.loaded["core.logger.engine.logger"] = logger
+			package.loaded["ai.ui.menu.panels.agent_panel"] = nil
+			local Panel = require("ai.ui.menu.panels.agent_panel")
+			local state, updates = local_state(), 0
+			local mgr = { apply_setting_transaction = function(o) state[o.key] = o.value; return true end }
+			local function build()
+				return Panel.build({ state = state, settings_mgr = mgr, update_menu = function() updates = updates + 1 end })
 			end
 			world.listed = { ["qwen2.5:7b"] = true }
 			choose(build, "🧠", "Local")
 			world.verifications[1].on_result(nil, "timeout")
-			helpers.assert_eq(world.menu_updates, 1)
+			helpers.assert_eq(updates, 1)
 			helpers.assert_eq(#world.alerts, 0)
+			helpers.assert_eq(warnings, { "Whether local model 'qwen2.5:7b' is installed is unknown (timeout)." })
 		end)
 	end)
 
@@ -207,14 +215,14 @@ helpers.describe("AI agent local model verification", function()
 	end)
 end)
 
-helpers.describe("AI agent local listing", function()
-	local function local_state()
-		local state = base_state()
-		state.llm_agent_system1 = "local|a1"
-		state.llm_agent_system2 = "local|a2"
-		return state
-	end
+local function local_state()
+	local state = base_state()
+	state.llm_agent_system1 = "local|a1"
+	state.llm_agent_system2 = "local|a2"
+	return state
+end
 
+helpers.describe("AI agent local listing", function()
 	helpers.it("lists once per build of a local System and redraws only on a change", function()
 		with_panel(local_state(), function(build, world)
 			build()
@@ -346,7 +354,9 @@ helpers.describe("AI agent excluded apps, mode and build", function()
 			helpers.assert_nil(item)
 		end)
 	end)
+end)
 
+helpers.describe("AI agent excluded apps, mode and build (2)", function()
 	helpers.it("hands the local server notices the agent's context", function()
 		with_panel(base_state(), function(build)
 			local received

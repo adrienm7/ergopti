@@ -93,7 +93,9 @@ helpers.describe("AI menu creation: backend identity", function()
 				function(world) helpers.assert_eq(world.count("engine.set_backend"), 0) end)
 		end
 	end)
+end)
 
+helpers.describe("AI menu creation: refused backend", function()
 	helpers.it("gives the backend back when its setter commits then refuses", function()
 		for _, case in ipairs({ { false, "false" }, { "no", "no" } }) do
 			refuses({ answers = { ["engine.set_backend"] = nil }, prepare = function(world)
@@ -147,7 +149,9 @@ helpers.describe("AI menu creation: backend identity", function()
 		end }, { "LLM backend startup compensation did not commit: gone <traceback>", NO_BACKEND_COMMIT:format("false"),
 			"LLM backend startup rollback did not commit." }, { "ollama", "previous-model" })
 	end)
+end)
 
+helpers.describe("AI menu creation: unreadable backend", function()
 	helpers.it("says when the live backend can no longer be read", function()
 		for _, second in ipairs({ raising("unreadable"), function() return nil end }) do
 			local reads = 0
@@ -244,7 +248,9 @@ helpers.describe("AI menu creation: model identity", function()
 			{ "LLM menu creation refused: model identity setter is unavailable." },
 			{ "previous-backend", "previous-model" })
 	end)
+end)
 
+helpers.describe("AI menu creation: refused model", function()
 	helpers.it("gives both identities back when the model setter refuses", function()
 		refuses({ prepare = function(world)
 			world.answers["engine.set_llm_model_ollama"] = function(value)

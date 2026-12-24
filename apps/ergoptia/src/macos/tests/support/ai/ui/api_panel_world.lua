@@ -101,6 +101,90 @@ local function remote_for(world, options)
 	return remote
 end
 
+--- Installs the logger, locale, notice, dialog and engine doubles.
+local function install_ports(world, options)
+	local logger = helpers.make_logger_stub()
+	for _, level in ipairs({ "debug", "info", "warn", "error" }) do
+		logger[level] = function(tag, fmt, ...)
+			world.logs[#world.logs + 1] = { level = level, tag = tag,
+				text = select("#", ...) > 0 and string.format(fmt, ...) or fmt }
+		end
+	end
+	package.loaded["core.logger.engine.logger"] = logger
+	package.loaded["core.i18n.engine.i18n"] = { get = function(key) return TEMPLATES[key] or key end }
+	package.loaded["core.ui.engine.notifications"] = {
+		notify = function(title, body, level)
+			world.notices[#world.notices + 1] = { title = title, body = body, level = level }
+			return true
+		end,
+	}
+	package.loaded["core.ui.engine.dialog_util"] = {
+		-- answers: per prompt, a string (OK), false (cancel), or { swapped = text }
+		text_prompt = function(title, hint, default, ok_label, cancel_label, secret)
+			world.dialogs[#world.dialogs + 1] = { title = title, hint = hint, default = default,
+				ok = ok_label, cancel = cancel_label, secret = secret }
+			local answer = world.answers[#world.dialogs]
+			if world.on_prompt then world.on_prompt(#world.dialogs) end
+			if answer == nil or answer == false then return cancel_label, "ignored" end
+			if type(answer) == "table" then
+				if answer.raise then error("dialog exploded") end
+				return answer.swapped, ok_label
+			end
+			return ok_label, answer
+		end,
+		block_alert = function(title, message, first, second, style)
+			world.alerts[#world.alerts + 1] = { title = title, message = message, first = first, second = second,
+				style = style }
+			if world.alert_choice == "first" then return first end
+			return second
+		end,
+	}
+	package.loaded["ai.engine"] = {
+		api_remote = remote_for(world, options),
+		persist_api_entries = function(callback, persist_options)
+			world.persists[#world.persists + 1] = { done = callback, options = persist_options }
+			world.note("persist")
+			if world.persist_mode == "raise" then error("persist exploded") end
+			if world.persist_mode == "ok" then callback(true, nil, true)
+			elseif world.persist_mode == "fail" then callback(false, "disk", false)
+			elseif world.persist_mode == "debt" then callback(false, "cleanup", true)
+			end
+		end,
+	}
+end
+
+--- Installs the real manifest renderer over the fake locale.
+local function install_renderer()
+	local Renderer = require("menu.engine.renderer")
+	local translate = package.loaded["core.i18n.engine.i18n"].get
+	local manifest = helpers.shared("menu/data/menu_manifest.json")
+	local options = { platform = "hs", logger = helpers.make_logger_stub() }
+	options.i18n = { get = translate, section = function() return {} end }
+	options.json_decode = require("core.fs.adapters.json_codec").decode
+	options.manifest_path = function() return manifest end
+	local renderer = assert(Renderer.new(options))
+	local ports = { render_rows = function(rows) return rows end }
+	for _, name in ipairs({ "command_row", "template_rows", "get_array" }) do ports[name] = renderer[name] end
+	package.loaded["menu.engine.manifest_menu"] = ports
+end
+
+--- The menu context the panel reads.
+local function context_for(world)
+	return {
+		state = { llm_backend = "api", llm_model = "old-model" },
+		paused = false,
+		is_paused = function() return world.paused end,
+		runtime_is_paused = function() return world.paused end,
+		keymap = { reset_predictions_for_configuration = function()
+			world.resets = world.resets + 1
+			world.note("reset")
+			return world.reset_result
+		end },
+		update_menu = function() world.updates = world.updates + 1; world.note("update") end,
+		WarmupCtrl = { warmup = function(reason) world.warmups[#world.warmups + 1] = reason; world.note("warmup:" .. reason) end },
+	}
+end
+
 --- Runs one scenario over a fresh panel.
 --- @param options table { entries, active, order, key_absent, servers, server_entry_ids }.
 --- @param scenario function Receives the world.
@@ -115,80 +199,11 @@ function M.run(options, scenario)
 		}
 		function world.note(event) world.events[#world.events + 1] = event end
 
-		local logger = helpers.make_logger_stub()
-		for _, level in ipairs({ "debug", "info", "warn", "error" }) do
-			logger[level] = function(tag, fmt, ...)
-				world.logs[#world.logs + 1] = { level = level, tag = tag,
-					text = select("#", ...) > 0 and string.format(fmt, ...) or fmt }
-			end
-		end
-		package.loaded["core.logger.engine.logger"] = logger
-		package.loaded["core.i18n.engine.i18n"] = { get = function(key) return TEMPLATES[key] or key end }
-		package.loaded["core.ui.engine.notifications"] = {
-			notify = function(title, body, level)
-				world.notices[#world.notices + 1] = { title = title, body = body, level = level }
-				return true
-			end,
-		}
-		package.loaded["core.ui.engine.dialog_util"] = {
-			-- answers: per prompt, a string (OK), false (cancel), or { swapped = text }
-			text_prompt = function(title, hint, default, ok_label, cancel_label, secret)
-				world.dialogs[#world.dialogs + 1] = { title = title, hint = hint, default = default,
-					ok = ok_label, cancel = cancel_label, secret = secret }
-				local answer = world.answers[#world.dialogs]
-				if world.on_prompt then world.on_prompt(#world.dialogs) end
-				if answer == nil or answer == false then return cancel_label, "ignored" end
-				if type(answer) == "table" then
-					if answer.raise then error("dialog exploded") end
-					return answer.swapped, ok_label
-				end
-				return ok_label, answer
-			end,
-			block_alert = function(title, message, first, second, style)
-				world.alerts[#world.alerts + 1] = { title = title, message = message, first = first, second = second,
-					style = style }
-				if world.alert_choice == "first" then return first end
-				return second
-			end,
-		}
-		package.loaded["ai.engine"] = {
-			api_remote = remote_for(world, options),
-			persist_api_entries = function(callback, persist_options)
-				world.persists[#world.persists + 1] = { done = callback, options = persist_options }
-				world.note("persist")
-				if world.persist_mode == "raise" then error("persist exploded") end
-				if world.persist_mode == "ok" then callback(true, nil, true)
-				elseif world.persist_mode == "fail" then callback(false, "disk", false)
-				elseif world.persist_mode == "debt" then callback(false, "cleanup", true)
-				end
-			end,
-		}
-		local renderer = assert(require("menu.engine.renderer").new({
-			platform = "hs",
-			manifest_path = function() return helpers.driver_root() .. "../_shared/menu/data/menu_manifest.json" end,
-			json_decode = require("core.fs.adapters.json_codec").decode,
-			i18n = { get = package.loaded["core.i18n.engine.i18n"].get, section = function() return {} end },
-			logger = helpers.make_logger_stub(),
-		}))
-		package.loaded["menu.engine.manifest_menu"] = {
-			command_row = renderer.command_row, template_rows = renderer.template_rows,
-			get_array = renderer.get_array, render_rows = function(rows) return rows end,
-		}
+		install_ports(world, options)
+		install_renderer()
 		world.manifest = package.loaded["menu.engine.manifest_menu"]
 		world.panel = require("ai.ui.menu.panels.api_panel")
-		world.ctx = {
-			state = { llm_backend = "api", llm_model = "old-model" },
-			paused = false,
-			is_paused = function() return world.paused end,
-			runtime_is_paused = function() return world.paused end,
-			keymap = { reset_predictions_for_configuration = function()
-				world.resets = world.resets + 1
-				world.note("reset")
-				return world.reset_result
-			end },
-			update_menu = function() world.updates = world.updates + 1; world.note("update") end,
-			WarmupCtrl = { warmup = function(reason) world.warmups[#world.warmups + 1] = reason; world.note("warmup:" .. reason) end },
-		}
+		world.ctx = context_for(world)
 		scenario(world)
 	end)
 end

@@ -169,6 +169,9 @@ helpers.describe("trigger panel instant triggers", function()
 		end)
 	end)
 
+end)
+
+helpers.describe("trigger panel tooltip policy", function()
 	helpers.it("ticks the current tooltip policy and commits only another one", function()
 		Fixture.run(function(world)
 			local rows = build(world)

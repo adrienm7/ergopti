@@ -91,7 +91,9 @@ helpers.describe("API panel entry rows", function()
 			helpers.assert_nil(collect.remove_active)
 		end)
 	end)
+end)
 
+helpers.describe("API panel entry rows (2)", function()
 	helpers.it("lists only the providers of the order that the catalogue knows", function()
 		world_lib.run({ order = { "ghost", "anth", "openai" } }, function(w)
 			local collect = {}
@@ -134,12 +136,12 @@ helpers.describe("API panel entry rows", function()
 	end)
 end)
 
-helpers.describe("API panel entry selection", function()
-	local function select_a(w)
-		local rows = world_lib.build(w)
-		return row(rows, "openai/m-a").action()
-	end
+local function select_a(w)
+	local rows = world_lib.build(w)
+	return row(rows, "openai/m-a").action()
+end
 
+helpers.describe("API panel entry selection", function()
 	helpers.it("resets, stages the entry and its model, persists, warms up and redraws", function()
 		world_lib.run(two(), function(w)
 			helpers.assert_eq(select_a(w), true)
@@ -211,7 +213,9 @@ helpers.describe("API panel entry selection", function()
 			helpers.assert_eq(w.updates, 1)
 		end)
 	end)
+end)
 
+helpers.describe("API panel entry selection (2)", function()
 	helpers.it("refuses when the prediction identity cannot be reset", function()
 		for _, broken in ipairs({ "absent", "refused", "raised" }) do
 			world_lib.run(two(), function(w)

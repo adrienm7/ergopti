@@ -123,7 +123,9 @@ helpers.describe("API add prompts", function()
 			helpers.assert_eq(#w.dialogs, 0)
 		end)
 	end)
+end)
 
+helpers.describe("API add prompts (2)", function()
 	helpers.it("refuses a keyless entry on a remote address with a notice", function()
 		run({}, function(w)
 			helpers.assert_eq(add(w, "OpenAI", { "https://api.openai.test/v1", "", "m" }), false)
@@ -179,7 +181,9 @@ helpers.describe("API add prompts", function()
 			helpers.assert_eq(#w.notices, 0)
 		end)
 	end)
+end)
 
+helpers.describe("API add prompts (3)", function()
 	helpers.it("uses the optional address field, keeping the catalogue's when empty", function()
 		run({}, function(w)
 			add(w, "Dash", { "ws.maas.test", "k", "m" })
@@ -225,17 +229,18 @@ helpers.describe("API add prompts", function()
 	end)
 end)
 
+local PRIOR = { entries = { E("old", "openai", "old-m") }, active = "old" }
+
+local function prior() return { entries = { PRIOR.entries[1] }, active = "old" } end
+
+local function assert_rolled_back(w)
+	helpers.assert_eq(#w.entries, 1)
+	helpers.assert_eq(w.entries[1].id, "old")
+	helpers.assert_eq(w.active, "old")
+	helpers.assert_eq(w.ctx.state.llm_model, "old-model")
+end
+
 helpers.describe("API add verdicts", function()
-	local PRIOR = { entries = { E("old", "openai", "old-m") }, active = "old" }
-	local function prior() return { entries = { PRIOR.entries[1] }, active = "old" } end
-
-	local function assert_rolled_back(w)
-		helpers.assert_eq(#w.entries, 1)
-		helpers.assert_eq(w.entries[1].id, "old")
-		helpers.assert_eq(w.active, "old")
-		helpers.assert_eq(w.ctx.state.llm_model, "old-model")
-	end
-
 	helpers.it("saves, warms up, redraws, announces and offers the probe once the check passes", function()
 		run(prior(), function(w)
 			local check = staged(w)
@@ -302,7 +307,9 @@ helpers.describe("API add verdicts", function()
 				level = "error" } })
 		end)
 	end)
+end)
 
+helpers.describe("API add verdicts (2)", function()
 	helpers.it("names a refused key on 401 and 403 and an unreachable endpoint otherwise", function()
 		for _, case in ipairs({ { 401, "api_key_refused_", "openai/m-new refused the key" },
 			{ 403, "api_key_refused_", "openai/m-new refused the key" },
@@ -375,7 +382,9 @@ helpers.describe("API add verdicts", function()
 			helpers.assert_eq(row(world_lib.build(w), "openai/old-m").disabled, nil)
 		end)
 	end)
+end)
 
+helpers.describe("API add verdicts (3)", function()
 	helpers.it("refuses a retained Add while another change is in flight", function()
 		run(prior(), function(w)
 			local rows = world_lib.build(w)

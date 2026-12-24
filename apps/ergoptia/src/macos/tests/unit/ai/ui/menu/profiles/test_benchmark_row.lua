@@ -143,7 +143,9 @@ helpers.describe("benchmark row reasons and plan", function()
 			end)
 		end
 	end)
+end)
 
+helpers.describe("benchmark row reasons and plan (2)", function()
 	helpers.it("ends with the summary and opens the report only on request", function()
 		for _, case in ipairs({ { cancelled = false, body = "done_body", button = 1, opened = { "/f/report.md" } },
 			{ cancelled = true, body = "cancelled_body", button = 2, opened = {} } }) do
@@ -196,7 +198,9 @@ helpers.describe("benchmark row reasons and plan", function()
 			end)
 		end
 	end)
+end)
 
+helpers.describe("benchmark row reasons and plan (3)", function()
 	helpers.it("uses the native runner, dialog, banner, opener and timer by default", function()
 		with_row(function(row)
 			local calls = {}

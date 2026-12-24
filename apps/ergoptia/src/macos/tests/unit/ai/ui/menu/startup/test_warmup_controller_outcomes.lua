@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Warmup Controller Outcomes
 --- DESCRIPTION:
---- Drives both entry points of ai/ui/menu/warmup_controller.lua through every
+--- Drives both entry points of the menu warmup controller through every
 --- outcome and asserts the returned value, the exact warmup request and the
 --- log lines: a warmup nobody can see fail is why this module exists.
 --- ==============================================================================
@@ -94,7 +94,11 @@ for _, entry in ipairs({ "warmup", "warmup_model" }) do
 				helpers.assert_eq(f.run(entry, "model-b"), false, "a raise is no success, whatever it carries")
 			end)
 		end)
+	end)
+end
 
+for _, entry in ipairs({ "warmup", "warmup_model" }) do
+	helpers.describe("menu warmup controller: " .. entry .. "() skips", function()
 		helpers.it(entry .. " skips quietly while the AI is off", function()
 			with_warmup(function(f)
 				f.answers.enabled = false
@@ -124,7 +128,11 @@ for _, entry in ipairs({ "warmup", "warmup_model" }) do
 				end)
 			end
 		end)
+	end)
+end
 
+for _, entry in ipairs({ "warmup", "warmup_model" }) do
+	helpers.describe("menu warmup controller: " .. entry .. "() while paused", function()
 		helpers.it(entry .. " hands a paused request to resume and reports a refused hand-over", function()
 			for _, case in ipairs({ { true, true }, { false, false }, { "queued", false } }) do
 				with_warmup(function(f)

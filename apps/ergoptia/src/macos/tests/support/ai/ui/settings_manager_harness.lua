@@ -59,6 +59,115 @@ local function copy(value)
 	return out
 end
 
+--- Replaces the logger, translation, dialog, notification and storage ports.
+--- @param env table Scenario environment.
+--- @param options table Scenario options.
+--- @param event function Records a boundary crossing.
+--- @param log function Records a log line.
+local function fake_ports(env, options, event, log)
+	local logger = {
+		callback = function(module, label, fn, ...)
+			env.modules[module] = true
+			env.labels[#env.labels + 1] = label
+			return pcall(fn, ...)
+		end,
+	}
+	for _, level in ipairs({ "debug", "info", "warn", "error", "start", "success", "trace", "done" }) do
+		logger[level] = function(module, ...)
+			env.modules[module] = true
+			log(level, ...)
+		end
+	end
+	package.loaded["core.logger.engine.logger"] = logger
+	package.loaded["core.i18n.engine.i18n"] = {
+		get = options.i18n or function(key) return TEMPLATES[key] or key end,
+		section = function() return {} end,
+	}
+	package.loaded["core.ui.engine.dialog_util"] = {
+		text_prompt = function(title, message, default, ok, cancel)
+			env.prompts[#env.prompts + 1] = { title = title, message = message, default = default, ok = ok, cancel = cancel }
+			if env.behaviour.prompt then return env.behaviour.prompt() end
+			return env.button, env.raw
+		end,
+	}
+	package.loaded["core.ui.engine.notifications"] = {
+		notify = function(title, body_text, kind)
+			env.notes[#env.notes + 1] = { title = title, body = body_text, kind = kind }
+			if env.behaviour.notify then return env.behaviour.notify() end
+			return true
+		end,
+	}
+	package.loaded["core.fs.adapters.storage"] = {
+		-- Returned as stored: a copy would not preserve an array border.
+		get = function(key) return env.native[key] end,
+		read_exact = function(key)
+			event("read", key)
+			if env.behaviour.read then return env.behaviour.read(key) end
+			return true, copy(env.native[key])
+		end,
+		set = function(key, value)
+			event("set", key)
+			if env.behaviour.set then return env.behaviour.set(key, value) end
+			env.native[key] = copy(value)
+			return true
+		end,
+		delete_exact = function(key)
+			event("delete", key)
+			env.deleted[#env.deleted + 1] = key
+			if env.behaviour.delete then return env.behaviour.delete(key) end
+			env.native[key] = nil
+			return true
+		end,
+	}
+	if options.mlx then package.loaded["ai.engine.api.mlx"] = options.mlx end
+	if options.manifest_menu then package.loaded["menu.engine.manifest_menu"] = options.manifest_menu end
+end
+
+--- Builds the state, keymap and injected dependencies of the manager.
+--- @param env table Scenario environment.
+--- @param options table Scenario options.
+--- @param event function Records a boundary crossing.
+local function build_deps(env, options, event)
+	env.state = options.state or {
+		llm_context_length = 300, llm_debounce = 0.5, llm_min_request_interval = 0.25,
+		llm_max_words = 7, llm_min_words = 2, llm_temperature = 0.2,
+	}
+	env.runtime = options.runtime or copy(env.state)
+	env.runtime_calls = {}
+	local keymap = {
+		get_llm_runtime_setting = function(key)
+			if env.behaviour.get_runtime then return env.behaviour.get_runtime(key) end
+			return true, copy(env.runtime[key])
+		end,
+	}
+	for _, name in ipairs(RUNTIME_SETTERS) do
+		keymap[name] = function(value)
+			event(name)
+			env.runtime_calls[#env.runtime_calls + 1] = { name = name, value = value }
+			if env.behaviour[name] then return env.behaviour[name](value) end
+			env.runtime[(name:gsub("^set_", ""))] = copy(value)
+		end
+	end
+	env.keymap = keymap
+	env.saves = {}
+	env.deps = {
+		state = env.state,
+		keymap = keymap,
+		save_prefs = function()
+			event("save")
+			env.saves[#env.saves + 1] = copy(env.state)
+			if env.behaviour.save then return env.behaviour.save() end
+			return true
+		end,
+		update_menu = function()
+			event("menu")
+			if env.behaviour.menu then return env.behaviour.menu() end
+			return true
+		end,
+	}
+	for k, v in pairs(options.deps or {}) do env.deps[k] = v ~= false and v or nil end
+end
+
 --- Runs one scenario over a fresh manager.
 --- @param options table|nil state, defaults, keymap, deps, mlx, i18n, manifest_menu, storage.
 --- @param body function Receives the environment table.
@@ -81,101 +190,8 @@ function M.run(options, body)
 		env.defaults = defaults
 		package.loaded["ai.engine"] = { DEFAULT_STATE = defaults }
 
-		local logger = {
-			callback = function(module, label, fn, ...)
-				env.modules[module] = true
-				env.labels[#env.labels + 1] = label
-				return pcall(fn, ...)
-			end,
-		}
-		for _, level in ipairs({ "debug", "info", "warn", "error", "start", "success", "trace", "done" }) do
-			logger[level] = function(module, ...)
-				env.modules[module] = true
-				log(level, ...)
-			end
-		end
-		package.loaded["core.logger.engine.logger"] = logger
-		package.loaded["core.i18n.engine.i18n"] = {
-			get = options.i18n or function(key) return TEMPLATES[key] or key end,
-			section = function() return {} end,
-		}
-		package.loaded["core.ui.engine.dialog_util"] = {
-			text_prompt = function(title, message, default, ok, cancel)
-				env.prompts[#env.prompts + 1] = { title = title, message = message, default = default, ok = ok, cancel = cancel }
-				if env.behaviour.prompt then return env.behaviour.prompt() end
-				return env.button, env.raw
-			end,
-		}
-		package.loaded["core.ui.engine.notifications"] = {
-			notify = function(title, body_text, kind)
-				env.notes[#env.notes + 1] = { title = title, body = body_text, kind = kind }
-				if env.behaviour.notify then return env.behaviour.notify() end
-				return true
-			end,
-		}
-		package.loaded["core.fs.adapters.storage"] = {
-			-- Returned as stored: a copy would not preserve an array border.
-			get = function(key) return env.native[key] end,
-			read_exact = function(key)
-				event("read", key)
-				if env.behaviour.read then return env.behaviour.read(key) end
-				return true, copy(env.native[key])
-			end,
-			set = function(key, value)
-				event("set", key)
-				if env.behaviour.set then return env.behaviour.set(key, value) end
-				env.native[key] = copy(value)
-				return true
-			end,
-			delete_exact = function(key)
-				event("delete", key)
-				env.deleted[#env.deleted + 1] = key
-				if env.behaviour.delete then return env.behaviour.delete(key) end
-				env.native[key] = nil
-				return true
-			end,
-		}
-		if options.mlx then package.loaded["ai.engine.api.mlx"] = options.mlx end
-		if options.manifest_menu then package.loaded["menu.engine.manifest_menu"] = options.manifest_menu end
-
-		env.state = options.state or {
-			llm_context_length = 300, llm_debounce = 0.5, llm_min_request_interval = 0.25,
-			llm_max_words = 7, llm_min_words = 2, llm_temperature = 0.2,
-		}
-		env.runtime = options.runtime or copy(env.state)
-		env.runtime_calls = {}
-		local keymap = {
-			get_llm_runtime_setting = function(key)
-				if env.behaviour.get_runtime then return env.behaviour.get_runtime(key) end
-				return true, copy(env.runtime[key])
-			end,
-		}
-		for _, name in ipairs(RUNTIME_SETTERS) do
-			keymap[name] = function(value)
-				event(name)
-				env.runtime_calls[#env.runtime_calls + 1] = { name = name, value = value }
-				if env.behaviour[name] then return env.behaviour[name](value) end
-				env.runtime[(name:gsub("^set_", ""))] = copy(value)
-			end
-		end
-		env.keymap = keymap
-		env.saves = {}
-		env.deps = {
-			state = env.state,
-			keymap = keymap,
-			save_prefs = function()
-				event("save")
-				env.saves[#env.saves + 1] = copy(env.state)
-				if env.behaviour.save then return env.behaviour.save() end
-				return true
-			end,
-			update_menu = function()
-				event("menu")
-				if env.behaviour.menu then return env.behaviour.menu() end
-				return true
-			end,
-		}
-		for k, v in pairs(options.deps or {}) do env.deps[k] = v ~= false and v or nil end
+		fake_ports(env, options, event, log)
+		build_deps(env, options, event)
 
 		env.module = require("ai.ui.menu.settings_manager")
 		env.manager = env.module.new(env.deps)
@@ -193,7 +209,5 @@ function M.run(options, body)
 		body(env)
 	end)
 end
-
-M.copy = copy
 
 return M
