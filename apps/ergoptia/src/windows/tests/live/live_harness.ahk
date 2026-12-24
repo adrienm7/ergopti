@@ -105,6 +105,9 @@ LiveServe(*) {
 	global _LiveStopped
 	; This session outlives a smoke by design; its orchestrator owns its end.
 	SetTimer(StartupSmokeDeadlineExit, 0)
+	; A driver at rest runs no thread, and this one never ends: at the normal priority
+	; it held back every timer below it, and no hotstring bubble was ever drawn.
+	Thread("Priority", PREVIEW_RENDER_TIMER_PRIORITY)
 	Dir := LiveDir()
 	LiveWrite(Dir . "\alive.txt", ProcessExist() . "`n")
 	LiveTrace("serving")
