@@ -392,7 +392,7 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 		if missing_logo then
 			if not _missing_logos_reported[missing_logo] then
 				_missing_logos_reported[missing_logo] = true
-				Logger.error(LOG, "Menu-bar logo '%s' is missing; the warning sign is drawn instead. Reinstall Ergopti+.",
+				Logger.error(LOG, "Menu-bar logo '%s' is missing; the warning sign is drawn instead. Reinstall Ergoptia.",
 					missing_logo)
 			end
 		else

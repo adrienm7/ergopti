@@ -3,7 +3,7 @@
 # ==============================================================================
 # SCHEMA: Tooltip Visual Constants — Cross-Driver Canon
 # DESCRIPTION:
-# Single source of truth for every visual constant used by the Ergopti+
+# Single source of truth for every visual constant used by the Ergoptia
 # tooltip across all drivers (AutoHotkey, Hammerspoon, and future ports).
 # When a value changes here, the driver-side files must be updated to match.
 #

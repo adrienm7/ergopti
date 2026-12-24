@@ -87,7 +87,7 @@
 				{
 					"file": "apps/ergoptia/src/macos/hotstrings/engine/expander/init.lua",
 					"symbol": "hotstrings.shortcut_resets_word",
-					"sha256": "382d9f45eb7402f1e14bd7e2e4363b62cbeb213625b474a23d3821e47b5d8934"
+					"sha256": "5203e406eea72fce0e3f105a15f4597bd63d81a15cf05d42ce812b3efa63c1e8"
 				},
 				{
 					"file": "apps/ergoptia/src/macos/hotstrings/engine/expander/expander.lua",
@@ -142,7 +142,7 @@
 				{
 					"file": "apps/ergoptia/src/macos/hotstrings/engine/expander/init.lua",
 					"symbol": "hotstrings.shortcut_resets_word",
-					"sha256": "382d9f45eb7402f1e14bd7e2e4363b62cbeb213625b474a23d3821e47b5d8934"
+					"sha256": "5203e406eea72fce0e3f105a15f4597bd63d81a15cf05d42ce812b3efa63c1e8"
 				}
 			],
 			"linux": [
@@ -194,7 +194,7 @@
 				{
 					"file": "apps/ergoptia/src/macos/hotstrings/engine/expander/init.lua",
 					"symbol": "local chars = e:getCharacters(false)",
-					"sha256": "382d9f45eb7402f1e14bd7e2e4363b62cbeb213625b474a23d3821e47b5d8934"
+					"sha256": "5203e406eea72fce0e3f105a15f4597bd63d81a15cf05d42ce812b3efa63c1e8"
 				}
 			],
 			"linux": [
@@ -249,7 +249,7 @@
 				{
 					"file": "apps/ergoptia/src/macos/hotstrings/engine/expander/init.lua",
 					"symbol": "local chars = e:getCharacters(false)",
-					"sha256": "382d9f45eb7402f1e14bd7e2e4363b62cbeb213625b474a23d3821e47b5d8934"
+					"sha256": "5203e406eea72fce0e3f105a15f4597bd63d81a15cf05d42ce812b3efa63c1e8"
 				}
 			],
 			"linux": [
@@ -296,7 +296,7 @@
 				{
 					"file": "apps/ergoptia/src/macos/hotstrings/engine/expander/init.lua",
 					"symbol": "local chars = e:getCharacters(false)",
-					"sha256": "382d9f45eb7402f1e14bd7e2e4363b62cbeb213625b474a23d3821e47b5d8934"
+					"sha256": "5203e406eea72fce0e3f105a15f4597bd63d81a15cf05d42ce812b3efa63c1e8"
 				}
 			],
 			"linux": [
@@ -348,7 +348,7 @@
 				{
 					"file": "apps/ergoptia/src/macos/hotstrings/engine/expander/init.lua",
 					"symbol": "local chars = e:getCharacters(false)",
-					"sha256": "382d9f45eb7402f1e14bd7e2e4363b62cbeb213625b474a23d3821e47b5d8934"
+					"sha256": "5203e406eea72fce0e3f105a15f4597bd63d81a15cf05d42ce812b3efa63c1e8"
 				}
 			],
 			"linux": [
