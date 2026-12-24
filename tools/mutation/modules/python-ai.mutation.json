@@ -11,6 +11,7 @@
 			"mutate": [
 				"{generator}/src/**/*.py",
 				"!{generator}/src/**/tests/**",
+				"!{generator}/src/common/utilities/old/**",
 				"!{generator}/src/**/test_*.py"
 			],
 			"tests": ["{generator}/tests/**/test_*.py", "{generator}/src/**/tests/test*.py"]
