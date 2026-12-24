@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Linux Test Modules, menu
 --- DESCRIPTION:
---- Test modules added for the menu and the tray. test_manifest.lua joins them after its own.
+--- Test modules added for the menu and the tray.
 --- ==============================================================================
 
 return {}
