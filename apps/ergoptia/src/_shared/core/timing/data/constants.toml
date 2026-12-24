@@ -1087,13 +1087,17 @@ one_shot_shift_timeout_ms = 2000
 relayed_action_digit_ms = 500
 
 # macOS: the limit Karabiner puts on a lone press where the press has none (a
-# one-shot modifier of the home row, keyboard/engine/runtime/home_row_rules.lua).
+# one-shot modifier of the home row, tap_hold/engine/home_row_rules.lua).
 karabiner_unlimited_ms = 3600000
 
 # Windows: how often a key held as a home row modifier is checked against the native
 # press ledger, for a release a lock screen or an elevated window took
 # (tap_hold/engine/home_row_input.ahk).
 home_row_watch_ms = 1000
+
+# Windows: the shortest wait that lets the hotkeys of the keys just sent run to their
+# end before a home row modifier changes what they type (same module).
+home_row_yield_ms = 1
 
 # How long a tap-hold copy (Cmd+C / Ctrl+C) waits before reading the
 # clipboard's change counter, for the copy and again for its one retry. A busy
