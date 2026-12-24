@@ -99,8 +99,8 @@ local function builder(world)
 			return { id = id }
 		end,
 		get_app_frame = function(geometry) return { geometry = geometry } end,
-		force_focus = function(view, _, lifecycle)
-			world.focused, world.focus_owner = view, lifecycle.is_current
+		force_focus = function(view, minimized, lifecycle)
+			world.focused, world.focus_minimized, world.focus_owner = view, minimized, lifecycle.is_current
 			return world.focus_result
 		end,
 		open_http_url = function(url) world.urls[#world.urls + 1] = url end,

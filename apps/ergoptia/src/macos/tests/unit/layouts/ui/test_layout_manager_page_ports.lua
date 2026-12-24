@@ -171,9 +171,10 @@ helpers.describe("layout manager page ports: what waits for a page or a binding"
 		Fixture.with_host(function(host)
 			for _, setter in ipairs({ "set_nav_applier", "set_emulation_applier", "set_layout_change_handler",
 				"set_extension_applier", "set_extension_reloader" }) do
-				local ok, detail = pcall(host[setter], "not a function")
+				local ok, detail = pcall(function() host[setter]("not a function") end)
 				helpers.assert_eq(ok, false, setter)
 				helpers.assert_contains(tostring(detail), setter)
+				helpers.assert_contains(tostring(detail), "test_layout_manager_page_ports", "the caller is blamed")
 				host[setter](function() end)
 				host[setter](nil)
 			end
