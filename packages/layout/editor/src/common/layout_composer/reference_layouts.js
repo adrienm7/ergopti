@@ -58,6 +58,27 @@ var LAYOUT_COMPOSER_REFERENCE = (function () {
 				U: 'Ü',
 				' ': '¨'
 			}
+		},
+		// AltGr with 2 and with 7: the only way to type È and À on Windows' French layout.
+		tilde: {
+			terminator: '~',
+			compose: { a: 'ã', n: 'ñ', o: 'õ', A: 'Ã', N: 'Ñ', O: 'Õ', ' ': '~' }
+		},
+		grave: {
+			terminator: '`',
+			compose: {
+				a: 'à',
+				e: 'è',
+				i: 'ì',
+				o: 'ò',
+				u: 'ù',
+				A: 'À',
+				E: 'È',
+				I: 'Ì',
+				O: 'Ò',
+				U: 'Ù',
+				' ': '`'
+			}
 		}
 	};
 
@@ -118,12 +139,12 @@ var LAYOUT_COMPOSER_REFERENCE = (function () {
 		Space: [' ', ' ', null, null],
 		Backquote: ['²', null, null, null],
 		Digit1: ['&', '1', null, null],
-		Digit2: ['é', '2', '~', null],
+		Digit2: ['é', '2', { dead: 'tilde' }, null],
 		Digit3: ['"', '3', '#', null],
 		Digit4: ["'", '4', '{', null],
 		Digit5: ['(', '5', '[', null],
 		Digit6: ['-', '6', '|', null],
-		Digit7: ['è', '7', '`', null],
+		Digit7: ['è', '7', { dead: 'grave' }, null],
 		Digit8: ['_', '8', '\\', null],
 		Digit9: ['ç', '9', '^', null],
 		Digit0: ['à', '0', '@', null],
