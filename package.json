@@ -7,6 +7,8 @@
 		"!apps/video",
 		"!apps/video/**",
 		"packages/**",
+		"manifest",
+		"tools/site-seo",
 		"!packages/features/hotstrings-web",
 		"!packages/features/hotstrings-web/**"
 	],
@@ -1182,11 +1184,9 @@
 	"type": "module",
 	"imports": {
 		"#lib/*": "./apps/site/src/web/lib/*",
-		"#manifest/*": "./manifest/*",
 		"#paths": "./tools/lib/repo-paths.cjs",
 		"#products": "./tools/lib/products.cjs",
-		"#site-seo/*": "./tools/site-seo/*",
-		"#layouts-registry/*": "./packages/layout/layouts/catalog/common/*"
+		"#site-seo/*": "./tools/site-seo/*"
 	},
 	"dependencies": {
 		"aos": "^3.0.0-beta.6",
