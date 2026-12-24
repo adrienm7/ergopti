@@ -78,6 +78,11 @@ packages. The search is a plain form to the search page, so it needs no script h
 			margin-block-start: var(--gap-large);
 		}
 
+		/* Four cards make two rows of two, never three and one alone. */
+		ul:has(> :nth-child(4):last-child) {
+			grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+		}
+
 		li {
 			display: grid;
 			gap: 0.625rem;

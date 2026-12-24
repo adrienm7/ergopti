@@ -660,6 +660,11 @@ body:has(> main.layout-analysis) {
 	display: block;
 }
 
+/* Its names start under a sentence above: the rows' own padding stays outside. */
+.la-muted + .la-bars {
+	margin-inline: -0.25rem;
+}
+
 .la-chart-row > th,
 .la-chart-row > td {
 	padding: 0;

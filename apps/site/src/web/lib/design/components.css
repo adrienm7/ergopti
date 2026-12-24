@@ -308,6 +308,8 @@
 		align-items: center;
 		color: inherit;
 		display: flex;
+		/* The language mark goes under a word it does not fit beside. */
+		flex-wrap: wrap;
 		min-block-size: var(--target);
 		min-inline-size: var(--target);
 		text-decoration: none;
