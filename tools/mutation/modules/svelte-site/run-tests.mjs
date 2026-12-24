@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Site Mutation Harness, Test Runner
  * DESCRIPTION:
- * Runs the site's mutation tests (test-mutation-site-*), each in its
+ * Runs the site's mutation tests (the svelte-site tests folder), each in its
  * own process, and fails when one fails. It is the command of
  * svelte-site.stryker.mjs, and works alone:
  *
@@ -43,9 +43,9 @@ const SLOWDOWN = 5;
 
 /** The test files, those whose name has one of the given parts. */
 function testFiles(parts) {
-	const folder = path.join(ROOT, repoPaths.rel('tools.test'));
+	const folder = path.join(ROOT, repoPaths.rel('tools.test'), 'svelte-site');
 	return fs
-		.globSync('test-mutation-site-*.{mjs,cjs}', { cwd: folder })
+		.globSync('{components,fixes,lib,server,static}/*.test.{mjs,cjs}', { cwd: folder })
 		.filter((name) => !parts.length || parts.some((part) => name.includes(part)))
 		.sort()
 		.map((name) => path.join(folder, name));

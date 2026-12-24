@@ -9,7 +9,7 @@
  * files, and this harness compiles what stands on the disk and switches the
  * active mutant on, in Node and in Chromium.
  *
- * A test is `test-mutation-site-<name>.mjs`, among the tests of the tools:
+ * A test is `<group>/<name>.test.mjs` in the svelte-site folder of the tools' tests:
  *
  *   import assert from 'node:assert/strict';
  *   import { run, openSite, snippet, recorder, componentStub, elements }

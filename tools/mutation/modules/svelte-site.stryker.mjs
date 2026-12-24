@@ -5,7 +5,7 @@
  * MODULE: Stryker Configuration of the Site
  * DESCRIPTION:
  * Measures the site's modules and components with the tests
- * test-mutation-site-*, through the harness of svelte-site/index.mjs.
+ * the svelte-site tests folder, through the harness of svelte-site/index.mjs.
  *
  * USAGE, from the repository root, with this file as the configuration:
  *   npx stryker run <path of svelte-site.stryker.mjs>

@@ -34,7 +34,7 @@ const config = {
 	testRunner: 'command',
 	commandRunner: {
 		command: TESTS.map(
-			(name) => `node ${repoPaths.rel('tools.test')}/test-mutation-video-${name}.cjs`
+			(name) => `node ${repoPaths.rel('tools.test')}/svelte-site/video/video-${name}.test.cjs`
 		).join(' && ')
 	},
 
