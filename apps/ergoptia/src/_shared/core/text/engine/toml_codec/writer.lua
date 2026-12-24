@@ -1490,6 +1490,8 @@ local function prepare_batch_checked(path, updates, file_adapter, expected_sourc
 	-- assignments go (comments and blank lines stay) and the new value is one
 	-- line. An inline table or a root-level entry cannot be patched by line.
 	local pending = {}   -- section_original → list of update entries
+	-- The sections of `pending` in batch order: pairs() orders differ between runs.
+	local pending_sections = {}
 	for _, u in ipairs(updates) do
 		local sl = u.section:lower()
 		local kl = u.key:lower()
@@ -1532,7 +1534,10 @@ local function prepare_batch_checked(path, updates, file_adapter, expected_sourc
 			end
 		end
 		if not u.delete and not applied[identity] then
-			if not pending[u.section] then pending[u.section] = {} end
+			if not pending[u.section] then
+				pending[u.section] = {}
+				pending_sections[#pending_sections + 1] = u.section
+			end
 			pending[u.section][#pending[u.section] + 1] = u
 		end
 	end
@@ -1540,8 +1545,11 @@ local function prepare_batch_checked(path, updates, file_adapter, expected_sourc
 	local insertions = {}
 	for _, header in ipairs(scanned.headers) do
 		if header.section and not header.array and not removed[header.index] then
-			for section, entries in pairs(pending) do
-				if section:lower() == header.section:lower() then
+			-- Two spellings of one section share this header, so both keep their keys.
+			for _, section in ipairs(pending_sections) do
+				if pending[section] and section:lower() == header.section:lower() then
+					local entries = insertions[header.index] or {}
+					for _, u in ipairs(pending[section]) do entries[#entries + 1] = u end
 					insertions[header.index] = entries
 					pending[section] = nil
 				end
