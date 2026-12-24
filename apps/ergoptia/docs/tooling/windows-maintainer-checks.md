@@ -48,6 +48,10 @@ Run it when the machine is not busy: one driver needs about 400 MB, and under
 memory pressure the Versions window falls back to its native form, which is
 reported as "not executed".
 
+The checks are listed in `windows-live-checks-list.cjs`; those of the rows that
+must act without a restart are in `windows-live-checks-tray.cjs`, and what they
+share in `windows-live-checks-steps.cjs`.
+
 The complete CI runs every check with `--strict` on a hosted Windows Server
 desktop (job « Windows live checks » of `unstable-tests.yml`). A PC run still
 says more: Windows 11, a real keyboard, the user's own layout and scale.
@@ -96,7 +100,7 @@ single-owner mutex.
 | `quit-refused-during-write`             | Quit during a configuration write                              | `test_quit_admission.ahk`                                               |
 | `ai-agent-unavailable-row`              | AI agent submenu composed-menu qualification (121, 123, 137)   | `test_llm_agent.ahk`                                                    |
 | `autocorrection-family-alone`           | Each common autocorrection family alone (104, 105)             | `test_hotstrings_cache.ahk`, `test_corpus_hotstring_family_samples.ahk` |
-| `layout-emulation-row`                  | Layout emulation row: the list, the tick, None, a missing id   | `test_layout_manager_host.ahk`                                          |
+| `layout-emulation-row`                  | Layout emulation row: the list, the tick, None, a missing id   | `test_quick_picker.ahk`                                                 |
 | `gestures-info-row`                     | Tray > Gestures: one « Infos… » row that opens the dialog      | `test_gesture_menu_status.ahk`                                          |
 | `hotstring-preview-boundaries`          | Hotstring preview boundaries: punctuation, delimiter, ★        | `preview-word-opening`, `boundary-cache`                                |
 | `asa-space-fast`                        | `asa` then Space fast, 20 times                                | `test_text_carrier_avoids_held_key.lua` (macOS)                         |
@@ -104,6 +108,11 @@ single-owner mutex.
 | `cascade-fb-item-50`                    | Item 50: `fb` at 1, 2 and 3 arrows, consumed and not           | `cascade_vectors.json`, `test_hotstring_cascade.ahk`                    |
 | `backspace-undo-hosts`                  | Immediate-Backspace restoration: edit, Notepad, console        | `test_backspace_undo.ahk`, `test_hse_send_failure_transaction.ahk`      |
 | `backspace-restore-rules`               | Backspace restore: terminators, `c★`, late, Escape, option off | `backspace_restore_vectors.json`, `test_backspace_undo.ahk`             |
+| `hotstring-switches-live`               | Hotstring switches, restore and clear without a reload         | `test_hotstrings_scope.ahk`                                             |
+| `tap-holds-live`                        | Tap-Holds restore and clear without a reload                   | `test_live_apply.ahk`                                                   |
+| `shortcuts-live`                        | Shortcuts category, restore and clear without a reload         | `test_keyboard_slot_group_scope.ahk`                                    |
+| `emulation-live`                        | Emulation switch and Layout category without a reload          | `test_live_apply.ahk`                                                   |
+| `metrics-live`                          | Metrics master switch without a reload                         | none                                                                    |
 
 ## What stays manual
 
