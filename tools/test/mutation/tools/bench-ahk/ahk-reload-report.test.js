@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Reload Benchmark Report Tests
  * DESCRIPTION:
- * tools/dev/ahk-reload-report.cjs on written reports and logs: the gaps of each
+ * dev/ahk-reload-report.cjs on written reports and logs: the gaps of each
  * reload, the served state, the phases, timelines, waits, steps and stalls.
  * ==============================================================================
  */

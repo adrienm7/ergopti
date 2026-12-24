@@ -4,34 +4,35 @@
  * ==============================================================================
  * MODULE: Reload Benchmark Tests
  * DESCRIPTION:
- * tools/dev/bench-ahk-reload.cjs with fake processes and a fake private copy:
+ * dev/bench-ahk-reload.cjs with fake processes and a fake private copy:
  * the command line, the private driver it builds, the two scripts it starts, a
  * compiled build, the failures and the report main() prints.
  * ==============================================================================
  */
 
 import assert from 'node:assert/strict';
-import { EventEmitter } from 'node:events';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import loader from '../lib/load.cjs';
-import identifiers from '../../../../lib/identifiers.cjs';
 import repoPaths from '../../../../lib/repo-paths.cjs';
-import AppDirs from '../../../lib/app-dirs.cjs';
 import scripts from '../../../../dev/ahk-reload-scripts.cjs';
-import startup from '../../../../dev/bench-ahk-startup.cjs';
 import keystroke from '../../../../dev/bench-ahk-keystroke.cjs';
+import {
+	SCRIPT,
+	APP,
+	FILES,
+	BUNDLE,
+	ENTRY,
+	stamp,
+	healthyLog,
+	healthyReport,
+	harness,
+	run
+} from './lib/reload-machine.js';
 
 const { load, fakeProcess, until } = loader;
-const SCRIPT = 'dev/bench-ahk-reload.cjs';
-const APP = identifiers.app.ahk;
-const FILES = AppDirs.data.logs.files;
-const DIALOG = 'diagnostics/ui/error_dialog.ahk';
-const BUNDLE = 'core/lifecycle/engine/bundle.ahk';
-const TRAY = '\n\t\tA_IconHidden := false';
-const ENTRY = `a\n${keystroke.POWERSHELL_CHECK}\nKeyboardHookGuard_Start()\nif x {${TRAY}\n}\n`;
 const api = load(SCRIPT).exports;
 
 test('the command line', () => {
@@ -69,183 +70,6 @@ test('the command line', () => {
 	])
 		assert.throws(() => api.parseArgs([arg]), usage, arg);
 });
-
-const stamp = (second, ms) =>
-	`2026-12-24 10:00:${String(second).padStart(2, '0')}:${String(ms).padStart(3, '0')}`;
-
-/** The log of reloads that each end 1500 ms after their request, 400 of them booting. */
-function healthyLog(count, extra = []) {
-	const lines = [];
-	for (let index = 0; index < count; index++) {
-		const second = index * 10;
-		lines.push(
-			`${stamp(second, 0)} [INFO] Reload requested by menu`,
-			`${stamp(second, 10)} [INFO] Exit requested: reason=Reload`,
-			`${stamp(second + 1, 510)} [INFO] Keys served again now, 400 ms after the previous driver ended.`
-		);
-	}
-	return [...lines, ...extra].join('\n');
-}
-
-/** A report whose reloads lose nothing and answer fast. */
-function healthyReport(count) {
-	const lines = ['c 1 115'];
-	for (let index = 0; index < count; index++) {
-		const tick = (index + 1) * 10000;
-		lines.push(
-			`r ${tick} 2026-12-24T10:00:${String(index * 10).padStart(2, '0')}.000Z`,
-			`p ${tick + 10}`,
-			`c ${tick + 20} 233`
-		);
-	}
-	return lines.join('\n');
-}
-
-/**
- * A fake machine: the private copy, the interpreter and the compiler.
- * @param {object} t The test.
- * @param {object} [options]
- */
-function harness(t, options = {}) {
-	const {
-		reloads = 5,
-		platform = 'win32',
-		args = [],
-		log = healthyLog(reloads),
-		logs: logFiles,
-		report = healthyReport(reloads),
-		end = true,
-		entry = ENTRY,
-		dialog = '\n\t_ErrorDialog_Open(Record)\n',
-		module = 'v := "__BUNDLE_VERSION__" . "__BUNDLE_VERSION__"\nc := "__BUNDLE_COMMIT__" . "__BUNDLE_COMMIT__"\n',
-		compile = { status: 0 },
-		writes = true,
-		env,
-		driverExit = 7,
-		spawnFails = false,
-		bootstrap = null,
-		config = null,
-		isMain = false,
-		unsorted = false
-	} = options;
-	const home = fs.mkdtempSync(path.join(os.tmpdir(), 'reload-test-'));
-	t.after(() => fs.rmSync(home, { recursive: true, force: true }));
-	const ahk = path.join(home, 'ahk.exe');
-	const bundle = path.join(home, 'zip');
-	fs.writeFileSync(ahk, '');
-	fs.writeFileSync(bundle, 'zip-bytes');
-	fs.writeFileSync(path.join(home, 'bundle_inventory.ahk'), 'inventory');
-	const seen = { spawns: [], compiles: [], fixtures: [], prepared: [], closed: 0, files: {} };
-	const proc = fakeProcess({
-		argv: ['node', 'x', ...args],
-		platform,
-		env: env ?? {
-			ERGOPTI_AHK_EXE: ahk,
-			ERGOPTI_AHK2EXE: 'compiler.exe',
-			ERGOPTI_STATIC_BUNDLE: bundle,
-			KEPT: 'k'
-		}
-	});
-	const read = (folder, file) => fs.readFileSync(path.join(folder, file), 'utf8');
-	const stubs = {
-		'../test/lib/ahk-startup-fixture.cjs': {
-			STARTUP_SCRATCH_REMOVAL: { recursive: true, force: true },
-			createStartupCodeFixture: (container, source, extra) => {
-				seen.fixtures.push([container, source, extra]);
-				const windows = path.join(container, 'windows');
-				for (const [file, text] of [
-					[APP, entry],
-					[DIALOG, dialog],
-					[BUNDLE, module]
-				]) {
-					fs.mkdirSync(path.dirname(path.join(windows, file)), { recursive: true });
-					fs.writeFileSync(path.join(windows, file), text);
-				}
-				seen.windows = windows;
-				seen.scratch = path.dirname(container);
-				return { windows, close: () => seen.closed++ };
-			},
-			prepareStartupPersonalInclude: (...all) => seen.prepared.push(all)
-		},
-		'node:child_process': {
-			spawnSync: (command, argv, spawnOptions) => {
-				seen.compiles.push({ command, argv, options: spawnOptions });
-				const folder = path.dirname(path.join(seen.windows, '.ergopti_reload_benchmark.ahk'));
-				seen.files.build = fs
-					.readdirSync(path.join(folder, 'build'))
-					.sort()
-					.map((name) => [name, read(path.join(folder, 'build'), name)]);
-				seen.files.module = read(folder, BUNDLE);
-				if (writes) fs.writeFileSync(path.join(folder, '.ergopti_reload_benchmark.exe'), 'exe');
-				return compile;
-			},
-			spawn: (command, argv, spawnOptions) => {
-				const child = new EventEmitter();
-				const index = seen.spawns.push({ command, argv, options: spawnOptions }) - 1;
-				const fixture = path.join(seen.scratch, 'fixture');
-				const { logDir } = startup.benchmarkFixturePaths(fixture);
-				if (index === 0) {
-					seen.files.entry = read(seen.windows, APP);
-					seen.files.dialog = read(seen.windows, DIALOG);
-					seen.files.driver = read(seen.windows, '.ergopti_reload_benchmark.ahk');
-					seen.files.typist = read(seen.scratch, 'typist.ahk');
-					seen.files.config = read(fixture, 'config/autohotkey/config.toml');
-					seen.files.paths = [
-						read(seen.windows, '_generated/paths.toml'),
-						read(path.dirname(logDir), 'paths.toml')
-					];
-					if (driverExit !== null) queueMicrotask(() => child.emit('exit', driverExit));
-					return child;
-				}
-				if (logFiles !== null) {
-					fs.mkdirSync(logDir, { recursive: true });
-					for (const [name, text] of Object.entries(
-						logFiles ?? { [`${FILES.unified_prefix}1.log`]: log }
-					))
-						fs.writeFileSync(path.join(logDir, name), text);
-				}
-				if (bootstrap !== null) {
-					fs.mkdirSync(logDir, { recursive: true });
-					fs.writeFileSync(path.join(logDir, FILES.bootstrap_log), bootstrap);
-				}
-				fs.writeFileSync(path.join(seen.scratch, 'report.txt'), report);
-				if (end) fs.writeFileSync(path.join(seen.scratch, 'ledger.end'), 'done');
-				setImmediate(() =>
-					spawnFails ? child.emit('error', new Error('no spawn')) : child.emit('exit', 0)
-				);
-				return child;
-			}
-		}
-	};
-	if (config) {
-		stubs['./bench-ahk-keystroke.cjs'] = {
-			...keystroke,
-			writeConfiguration: (fixture) => {
-				fs.mkdirSync(path.join(fixture, 'config', 'autohotkey'), { recursive: true });
-				fs.writeFileSync(path.join(fixture, 'config', 'autohotkey', 'config.toml'), config);
-				return 'CONFIG';
-			}
-		};
-	}
-	// A folder listing in no particular order, as some file systems give it.
-	if (unsorted)
-		stubs['node:fs'] = { ...fs, readdirSync: (...all) => fs.readdirSync(...all).reverse() };
-	const logs = [];
-	const errors = [];
-	const loaded = () =>
-		load(SCRIPT, {
-			stubs,
-			process: proc,
-			isMain,
-			globals: { console: { log: (line) => logs.push(line), error: (error) => errors.push(error) } }
-		});
-	return { seen, proc, ahk, bundle, logs, errors, load: loaded };
-}
-
-const run = (machine, options = {}, alter) =>
-	machine
-		.load()
-		.exports.runReloads({ reloads: 5, every: 15, prepared: false, wine: false, ...options }, alter);
 
 test('a run starts the driver then the typist and reports every reload', async (t) => {
 	const machine = harness(t);

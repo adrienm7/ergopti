@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: AI Benchmark Report Tests
  * DESCRIPTION:
- * tools/bench/ai-keystroke/lib/report.cjs on written results: quantiles, the
+ * bench/ai-keystroke/lib/report.cjs on written results: quantiles, the
  * acceptance ratio, the three summaries and the exact Markdown.
  * ==============================================================================
  */
@@ -67,41 +67,44 @@ const cell = (words, strategy, samples, extra = {}) => ({
 	...extra
 });
 
+/** One cell of three samples with a multi-candidate request, one of one sample. */
+const TWO_STRATEGIES = {
+	cells: [
+		cell(1, 'single', [
+			sample({ firstCandidateMs: 40, candidates: 0, completionTokens: 7, requests: 1 })
+		]),
+		cell(1, 'n', [
+			sample({
+				ttftMs: 10.4,
+				allCandidatesMs: 100,
+				decodeRates: [10, 20.44],
+				error: 'x',
+				spec: { draft_n: 4, draft_n_accepted: 1 }
+			}),
+			sample({
+				ttftMs: 30,
+				allCandidatesMs: 200,
+				firstCandidateMs: 50,
+				decodeRates: [30],
+				completionTokens: 10,
+				unsupported: 'no n',
+				reasoningDeltas: 2,
+				spec: { draft_n: 4, draft_n_accepted: 2 }
+			}),
+			sample({
+				ttftMs: 20,
+				allCandidatesMs: 300,
+				firstCandidateMs: 30,
+				decodeRates: [],
+				completionTokens: 11,
+				tokenSource: 'deltas'
+			})
+		])
+	]
+};
+
 test('a sweep cell is reduced to medians, p95 and counts', () => {
-	const rows = summariseSweep({
-		cells: [
-			cell(1, 'single', [
-				sample({ firstCandidateMs: 40, candidates: 0, completionTokens: 7, requests: 1 })
-			]),
-			cell(1, 'n', [
-				sample({
-					ttftMs: 10.4,
-					allCandidatesMs: 100,
-					decodeRates: [10, 20.44],
-					error: 'x',
-					spec: { draft_n: 4, draft_n_accepted: 1 }
-				}),
-				sample({
-					ttftMs: 30,
-					allCandidatesMs: 200,
-					firstCandidateMs: 50,
-					decodeRates: [30],
-					completionTokens: 10,
-					unsupported: 'no n',
-					reasoningDeltas: 2,
-					spec: { draft_n: 4, draft_n_accepted: 2 }
-				}),
-				sample({
-					ttftMs: 20,
-					allCandidatesMs: 300,
-					firstCandidateMs: 30,
-					decodeRates: [],
-					completionTokens: 11,
-					tokenSource: 'deltas'
-				})
-			])
-		]
-	});
+	const rows = summariseSweep(TWO_STRATEGIES);
 	assert.deepEqual(rows[1], {
 		words: 1,
 		strategy: 'n',
@@ -298,7 +301,8 @@ test('a report without a phase is its heading alone', () => {
 	assert.equal(renderMarkdown({ meta, summary: {} }), head.join('\n'));
 });
 
-test('every section is rendered with dashes for missing figures', () => {
+/** A summary with every section, some figures missing. */
+function everySection() {
 	const row = (fields) => ({
 		words: 1,
 		maxTokens: 16,
@@ -319,43 +323,44 @@ test('every section is rendered with dashes for missing figures', () => {
 		thinking: false,
 		...fields
 	});
-	const markdown = renderMarkdown({
-		meta,
-		summary: {
-			replay: {
-				triggers: 1,
-				abortedShare: 2,
-				firstInTimeShare: 3,
-				allInTimeShare: 4,
-				ttftMs: 5,
-				ttftP95Ms: 6,
-				firstCandidateMs: 7,
-				allCandidatesMs: 8,
-				windowMs: null,
-				wastedTokens: 10,
-				wastedMs: undefined
-			},
-			sweep: [
-				row({}),
-				row({
-					strategy: 'n',
-					tokenSource: 'deltas',
-					unsupported: 'why',
-					errors: 2,
-					thinking: true,
-					maxTokens: null
-				}),
-				row({ strategy: 'branch', errors: 2 })
-			],
-			cache: {
-				samples: 1,
-				coldTtftMs: 2,
-				extendedTtftMs: 3,
-				identicalTtftMs: null,
-				extendedOverCold: 1.5
-			}
+	return {
+		replay: {
+			triggers: 1,
+			abortedShare: 2,
+			firstInTimeShare: 3,
+			allInTimeShare: 4,
+			ttftMs: 5,
+			ttftP95Ms: 6,
+			firstCandidateMs: 7,
+			allCandidatesMs: 8,
+			windowMs: null,
+			wastedTokens: 10,
+			wastedMs: undefined
+		},
+		sweep: [
+			row({}),
+			row({
+				strategy: 'n',
+				tokenSource: 'deltas',
+				unsupported: 'why',
+				errors: 2,
+				thinking: true,
+				maxTokens: null
+			}),
+			row({ strategy: 'branch', errors: 2 })
+		],
+		cache: {
+			samples: 1,
+			coldTtftMs: 2,
+			extendedTtftMs: 3,
+			identicalTtftMs: null,
+			extendedOverCold: 1.5
 		}
-	});
+	};
+}
+
+test('every section is rendered with dashes for missing figures', () => {
+	const markdown = renderMarkdown({ meta, summary: everySection() });
 	assert.equal(
 		markdown,
 		[

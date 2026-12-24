@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Used Driver Configuration Tests
  * DESCRIPTION:
- * Which switches tools/dev/lib/ahk-used-config.cjs turns on in the shipped
+ * Which switches dev/lib/ahk-used-config.cjs turns on in the shipped
  * template, and the folder it writes for a benchmarked driver.
  * ==============================================================================
  */

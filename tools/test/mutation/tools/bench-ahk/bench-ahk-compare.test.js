@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Two-Checkout Benchmark Tests
  * DESCRIPTION:
- * tools/dev/bench-ahk-compare.cjs with fake child processes: its command line,
+ * dev/bench-ahk-compare.cjs with fake child processes: its command line,
  * the figures it reads, the order of its runs and the comparison it prints.
  * ==============================================================================
  */

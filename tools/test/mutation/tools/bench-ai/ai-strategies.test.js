@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: AI Benchmark Variant Strategy Tests
  * DESCRIPTION:
- * tools/bench/ai-keystroke/lib/strategies.cjs with a fake streamed request and
+ * bench/ai-keystroke/lib/strategies.cjs with a fake streamed request and
  * clock: the bodies each strategy sends, the times re-based on the trigger and
  * the summary of its records.
  * ==============================================================================

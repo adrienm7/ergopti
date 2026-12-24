@@ -22,6 +22,7 @@ import {
 	serveBuild
 } from '../../../../site-seo/lib/browser-budget.js';
 import { config, folder } from './lib/fixtures.js';
+import { fakeBrowser } from './lib/fake-browser.js';
 
 /**
  * One raw request, the body as sent.
@@ -122,98 +123,6 @@ test('paths map like Pages, under the base, else the 404 page', async (t) => {
 	assert.equal(missing.status, 404);
 	assert.equal(missing.body.length, 0);
 });
-
-/**
- * A browser whose page runs the callbacks in this process.
- * @param {object} [plan] What the page answers.
- * @returns {{browser: object, log: unknown[][]}}
- */
-function fakeBrowser({
-	requests = [],
-	finished = [],
-	tasks = [],
-	paint,
-	lcp = 0,
-	cls = 0,
-	now = () => 1e9
-} = {}) {
-	const log = [];
-	const window = { __siteSeoBudget: { lcp, cls, shifts: [], longTasks: tasks } };
-	const run = (callback) => {
-		const saved = [globalThis.window, globalThis.performance];
-		Object.defineProperty(globalThis, 'window', {
-			value: window,
-			configurable: true,
-			writable: true
-		});
-		Object.defineProperty(globalThis, 'performance', {
-			value: {
-				now,
-				getEntriesByName: (name) =>
-					name === 'first-contentful-paint' && paint !== undefined ? [{ startTime: paint }] : []
-			},
-			configurable: true,
-			writable: true
-		});
-		try {
-			return callback();
-		} finally {
-			Object.defineProperty(globalThis, 'window', {
-				value: saved[0],
-				configurable: true,
-				writable: true
-			});
-			Object.defineProperty(globalThis, 'performance', {
-				value: saved[1],
-				configurable: true,
-				writable: true
-			});
-		}
-	};
-	let onFinished;
-	const cdp = {
-		send: async (...args) => log.push(['send', ...args]),
-		on: (name, handler) => {
-			log.push(['on', name]);
-			onFinished = handler;
-		}
-	};
-	let router;
-	const page = {
-		route: async (pattern, handler) => {
-			log.push(['route', pattern]);
-			router = handler;
-		},
-		addInitScript: async (script) => log.push(['init', script]),
-		goto: async (url, options) => {
-			log.push(['goto', url, options]);
-			for (const url of requests)
-				router({
-					request: () => ({ url: () => url }),
-					continue: () => log.push(['continue', url]),
-					abort: (reason) => log.push(['abort', url, reason])
-				});
-			for (const encodedDataLength of finished) onFinished({ encodedDataLength });
-		},
-		evaluate: async (callback) => run(callback),
-		waitForTimeout: async (ms) => log.push(['wait', ms])
-	};
-	const browser = {
-		newContext: async (options) => {
-			log.push(['context', options]);
-			return {
-				newPage: async () => page,
-				newCDPSession: async (given) => {
-					assert.equal(given, page);
-					return cdp;
-				},
-				close: async () => log.push(['closeContext'])
-			};
-		},
-		close: async () => log.push(['closeBrowser'])
-	};
-	return { browser, log };
-}
 
 const PROFILE = {
 	latency_ms: 40,

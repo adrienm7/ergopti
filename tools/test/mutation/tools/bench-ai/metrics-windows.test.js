@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Metrics Windows Speed Measure Tests
  * DESCRIPTION:
- * tools/bench/metrics-windows.cjs with a fake browser and generator: its static
+ * bench/metrics-windows.cjs with a fake browser and generator: its static
  * server on 127.0.0.1, the page probe, the alternating runs, the medians it
  * prints and when a slowdown fails it.
  * ==============================================================================
@@ -41,40 +41,10 @@ function get(origin, target) {
 	});
 }
 
-/**
- * Runs the whole measure with a fake browser.
- * @param {object} t The test.
- * @param {{argv?: string[], env?: object, figures?: (tree: string, app: string, run: number) => object,
- *   pageError?: boolean, probe?: (origin: string) => Promise<void>, broken?: string}} [world]
- */
-async function measure(t, world = {}) {
-	const {
-		argv = [],
-		env = {},
-		figures = () => ({ first: 10, longest: 5, elements: 3 }),
-		pageError = false,
-		probe,
-		broken,
-		servers = [],
-		refuse = Infinity
-	} = world;
-	const seen = {
-		opened: [],
-		contexts: [],
-		launches: [],
-		generated: null,
-		closed: 0,
-		closedContexts: 0,
-		scripts: [],
-		waits: [],
-		origins: [],
-		data: null
-	};
-	const proc = fakeProcess({ argv: ['node', 'measure', ...argv], env, execPath: '/node' });
-	const logs = [];
-	const errors = [];
+/** A browser whose pages record what they are asked and answer the figures. */
+function fakeBrowser(seen, { figures, pageError, probe, broken }) {
 	const counts = {};
-	const browser = {
+	return {
 		close: async () => seen.closed++,
 		newContext: async (settings) => {
 			seen.contexts.push(settings);
@@ -107,6 +77,41 @@ async function measure(t, world = {}) {
 			return { newPage: async () => page, close: async () => seen.closedContexts++ };
 		}
 	};
+}
+
+/**
+ * Runs the whole measure with a fake browser.
+ * @param {object} t The test.
+ * @param {{argv?: string[], env?: object, figures?: (tree: string, app: string, run: number) => object,
+ *   pageError?: boolean, probe?: (origin: string) => Promise<void>, broken?: string}} [world]
+ */
+async function measure(t, world = {}) {
+	const {
+		argv = [],
+		env = {},
+		figures = () => ({ first: 10, longest: 5, elements: 3 }),
+		pageError = false,
+		probe,
+		broken,
+		servers = [],
+		refuse = Infinity
+	} = world;
+	const seen = {
+		opened: [],
+		contexts: [],
+		launches: [],
+		generated: null,
+		closed: 0,
+		closedContexts: 0,
+		scripts: [],
+		waits: [],
+		origins: [],
+		data: null
+	};
+	const proc = fakeProcess({ argv: ['node', 'measure', ...argv], env, execPath: '/node' });
+	const logs = [];
+	const errors = [];
+	const browser = fakeBrowser(seen, { figures, pageError, probe, broken });
 	let created = 0;
 	const stubs = {
 		'node:http': {
@@ -305,28 +310,24 @@ test('a page that raised fails the measure, after closing everything', async (t)
 	assert.deepEqual(logs, []);
 });
 
-test('the probe in the page times the first figure and the longest task', async (t) => {
-	const { seen } = await measure(t, { argv: ['--runs=0'] });
-	const [ready] = seen.waits[0];
-	const frames = [];
-	let observer;
-	let observed;
-	const node = (text, { visible = true, chrome = false } = {}) => ({
-		data: text,
-		parentElement: {
-			getClientRects: () => (visible ? [1] : []),
-			closest: (selector) => {
-				assert.equal(
-					selector,
-					'form, nav, header:not(main header), button, select, label, script, style'
-				);
-				return chrome ? {} : null;
-			}
+/** A text node of the fake page. */
+const node = (text, { visible = true, chrome = false } = {}) => ({
+	data: text,
+	parentElement: {
+		getClientRects: () => (visible ? [1] : []),
+		closest: (selector) => {
+			assert.equal(
+				selector,
+				'form, nav, header:not(main header), button, select, label, script, style'
+			);
+			return chrome ? {} : null;
 		}
-	});
-	let nodes = [];
-	let content = null;
-	const walked = [];
+	}
+});
+
+/** The page the probe runs in: its frames, text nodes and performance observer. */
+function fakeDocument() {
+	const page = { frames: [], nodes: [], content: null, walked: [] };
 	const window = {};
 	const context = vm.createContext({
 		window,
@@ -334,53 +335,65 @@ test('the probe in the page times the first figure and the longest task', async 
 		performance: { now: () => 77 },
 		PerformanceObserver: class {
 			constructor(callback) {
-				observer = callback;
+				page.observer = callback;
 			}
 			observe(options) {
-				observed = options;
+				page.observed = options;
 			}
 		},
-		requestAnimationFrame: (callback) => frames.push(callback),
+		requestAnimationFrame: (callback) => page.frames.push(callback),
 		document: {
-			querySelector: (selector) => (assert.equal(selector, 'main'), content),
+			querySelector: (selector) => (assert.equal(selector, 'main'), page.content),
 			get body() {
 				return this.fallback;
 			},
 			fallback: null,
 			createTreeWalker: (root, what) => {
 				assert.equal(what, 4);
-				walked.push(root);
+				page.walked.push(root);
 				let at = -1;
 				return {
-					nextNode: () => ++at < nodes.length,
+					nextNode: () => ++at < page.nodes.length,
 					get currentNode() {
-						return nodes[at];
+						return page.nodes[at];
 					}
 				};
 			},
 			querySelectorAll: (selector) => (assert.equal(selector, '*'), [1, 2, 3])
 		}
 	});
+	return { page, window, context };
+}
+
+test('the probe in the page times the first figure and the longest task', async (t) => {
+	const { seen } = await measure(t, { argv: ['--runs=0'] });
+	const [ready] = seen.waits[0];
+	const { page, window, context } = fakeDocument();
 	vm.runInContext(`(${seen.scripts[0]})()`, context);
 	assert.deepEqual({ ...window.__speed }, { longest: 0, first: 0 });
-	assert.deepEqual([...observed.entryTypes], ['longtask']);
-	observer({ getEntries: () => [{ duration: 12 }, { duration: 80 }, { duration: 40 }] });
+	assert.deepEqual([...page.observed.entryTypes], ['longtask']);
+	page.observer({ getEntries: () => [{ duration: 12 }, { duration: 80 }, { duration: 40 }] });
 	assert.equal(window.__speed.longest, 80);
-	const frame = () => frames.shift()();
+	const frame = () => page.frames.shift()();
 	frame();
 	assert.equal(window.__speed.first, 0, 'no content yet');
-	assert.equal(frames.length, 1);
+	assert.equal(page.frames.length, 1);
 	context.document.fallback = {};
-	nodes = [node('0 %'), node('abc'), node('12', { visible: false }), node('13', { chrome: true })];
+	page.nodes = [
+		node('0 %'),
+		node('abc'),
+		node('12', { visible: false }),
+		node('13', { chrome: true })
+	];
 	frame();
 	assert.equal(window.__speed.first, 0);
-	assert.equal(frames.length, 1);
-	content = {};
-	nodes = [...nodes, node('a 5')];
+	assert.equal(page.frames.length, 1);
+	page.content = {};
+	page.nodes = [...page.nodes, node('a 5')];
 	frame();
-	assert.equal(walked.at(-1), content, 'the main region is read before the body');
+	assert.equal(page.walked.at(-1), page.content, 'the main region is read before the body');
 	assert.equal(window.__speed.first, 77);
-	assert.equal(frames.length, 0, 'the search ends');
+	assert.equal(page.frames.length, 0, 'the search ends');
 	const probe = (script) => vm.runInContext(`(${script})()`, context);
 	assert.equal(probe(ready), true);
 	assert.deepEqual({ ...probe(seen.evaluate) }, { longest: 80, first: 77, elements: 3 });

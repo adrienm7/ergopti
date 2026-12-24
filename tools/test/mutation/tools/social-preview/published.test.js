@@ -35,10 +35,11 @@ const ALT = [
 	'Layout Lab. Build your own layout. Design & learn: Create & modify, Analyze & compare, Optimize, Practice.',
 	'Free, open source, no telemetry. Windows, macOS, Linux. ergopti.fr'
 ].join(' ');
-const image = `<img src="tools/social-preview/picture/social-preview.png" alt="${ALT.replaceAll('&', '&amp;')}" width="100%" />`;
+const PICTURE_REL = paths.rel('tools', 'social-preview', 'picture', 'social-preview.png');
+const image = `<img src="${PICTURE_REL}" alt="${ALT.replaceAll('&', '&amp;')}" width="100%" />`;
 
 test('the picture, its place and its limits', () => {
-	assert.equal(SOURCE, 'tools/social-preview/picture/social-preview.png');
+	assert.equal(SOURCE, PICTURE_REL);
 	assert.deepEqual(PICTURE, {
 		file: path.join(SOURCES, 'picture', 'social-preview.png'),
 		size: { width: 1280, height: 640 },

@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: AI Benchmark Streaming Client Tests
  * DESCRIPTION:
- * tools/bench/ai-keystroke/lib/client.cjs with a fake fetch, clock and timers:
+ * bench/ai-keystroke/lib/client.cjs with a fake fetch, clock and timers:
  * the request it sends, how it reads the stream, its timing record, aborts and
  * timeouts, the metrics scrape and the counter delta.
  * ==============================================================================

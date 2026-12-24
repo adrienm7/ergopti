@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: AI Benchmark Command Line Tests
  * DESCRIPTION:
- * tools/bench/ai-keystroke/bench.cjs with fake phases, mock and machine: every
+ * bench/ai-keystroke/bench.cjs with fake phases, mock and machine: every
  * option, the refusals, the run and its report, the files and the command line.
  * ==============================================================================
  */
@@ -17,7 +17,7 @@ import test from 'node:test';
 import loader from '../lib/load.cjs';
 import repoPaths from '../../../../lib/repo-paths.cjs';
 
-const { load, fakeProcess, until } = loader;
+const { load, fakeProcess, assertScriptFailure, until } = loader;
 const SCRIPT = 'bench/ai-keystroke/bench.cjs';
 const APP = { defaults: { llm_active_profile: 'basic', llm_num_predictions: 3, llm_max_words: 7 } };
 const STRATEGIES = ['single', 'sequential', 'parallel', 'n', 'branch'];
@@ -181,32 +181,8 @@ test('an incoherent option set is refused with its reason', () => {
 		);
 });
 
-/**
- * The benchmark over fake phases.
- * @param {object} t The test.
- * @param {{warm?: object, cpus?: object[], argv?: string[], isMain?: boolean}} [settings]
- */
-function harness(
-	t,
-	{ warm = { error: null }, cpus = [{ model: 'CPU' }], argv = [], isMain = false } = {}
-) {
-	const home = fs.mkdtempSync(path.join(os.tmpdir(), 'ai-bench-'));
-	t.after(() => fs.rmSync(home, { recursive: true, force: true }));
-	const sentences = path.join(home, 's.json');
-	fs.writeFileSync(
-		sentences,
-		JSON.stringify({ sentences: [{ language: 'fr', text: 'abcdefghijklmnopqrstuvwxyz' }] })
-	);
-	const seen = {
-		built: [],
-		warm: [],
-		phases: [],
-		mocks: [],
-		closed: 0,
-		clock: 1000,
-		made: [],
-		written: []
-	};
+/** The modules the benchmark requires, recording what it asks of them. */
+function fakeModules(seen, { home, cpus, warm }) {
 	const mock = {
 		url: 'http://mock',
 		stats: { requests: 7, aborted: 2 },
@@ -252,6 +228,36 @@ function harness(
 			renderMarkdown: (report) => `md ${report.meta?.label}`
 		}
 	};
+	return { mock, stubs };
+}
+
+/**
+ * The benchmark over fake phases.
+ * @param {object} t The test.
+ * @param {{warm?: object, cpus?: object[], argv?: string[], isMain?: boolean}} [settings]
+ */
+function harness(
+	t,
+	{ warm = { error: null }, cpus = [{ model: 'CPU' }], argv = [], isMain = false } = {}
+) {
+	const home = fs.mkdtempSync(path.join(os.tmpdir(), 'ai-bench-'));
+	t.after(() => fs.rmSync(home, { recursive: true, force: true }));
+	const sentences = path.join(home, 's.json');
+	fs.writeFileSync(
+		sentences,
+		JSON.stringify({ sentences: [{ language: 'fr', text: 'abcdefghijklmnopqrstuvwxyz' }] })
+	);
+	const seen = {
+		built: [],
+		warm: [],
+		phases: [],
+		mocks: [],
+		closed: 0,
+		clock: 1000,
+		made: [],
+		written: []
+	};
+	const { mock, stubs } = fakeModules(seen, { home, cpus, warm });
 	const proc = fakeProcess({ argv: ['node', 'bench', ...argv], env: {} });
 	const errors = [];
 	const loaded = () =>
@@ -462,12 +468,8 @@ test('an output folder is used as given, and SIGINT cancels after the request', 
 });
 
 test('run as a script, an error is written with its stack and fails the process', async (t) => {
-	const bad = harness(t, { argv: ['zz'], isMain: true });
-	bad.loaded();
-	await until(() => bad.proc.exitCode === 1);
-	assert.match(bad.proc.err[0], /^\nError: Unexpected argument: zz\n {4}at [^]*\n$/);
-	const idle = harness(t, { argv: ['zz'] });
-	idle.loaded();
-	await new Promise((resolve) => setTimeout(resolve, 5));
-	assert.deepEqual(idle.proc.err, []);
+	await assertScriptFailure(
+		(world) => harness(t, world),
+		/^\nError: Unexpected argument: zz\n {4}at [^]*\n$/
+	);
 });

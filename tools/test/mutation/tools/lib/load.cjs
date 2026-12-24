@@ -12,6 +12,7 @@
 
 'use strict';
 
+const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
@@ -51,8 +52,8 @@ function fakeProcess(fields = {}) {
 }
 
 /**
- * Loads a script below tools/.
- * @param {string} relative Path below tools/.
+ * Loads a script of the tools folder.
+ * @param {string} relative Path below the tools folder.
  * @param {{stubs?: object, process?: object, isMain?: boolean, globals?: object}} [options]
  *   `stubs` answers require() by specifier; `isMain` makes `require.main === module`;
  *   `globals` shadows names such as console, fetch or setTimeout.
@@ -100,4 +101,22 @@ async function until(ready, limit = 1000) {
 	}
 }
 
-module.exports = { TOOLS, fakeProcess, load, until };
+/**
+ * Runs a script as the main module with an argument it refuses, then loads it
+ * again as a library: only the first fails its process and writes the error.
+ * @param {(world: object) => {loaded: Function, proc: object}} harness Builds one run.
+ * @param {RegExp} written What the failing run writes on stderr.
+ * @returns {Promise<void>}
+ */
+async function assertScriptFailure(harness, written) {
+	const bad = harness({ argv: ['zz'], isMain: true });
+	bad.loaded();
+	await until(() => bad.proc.exitCode === 1);
+	assert.match(bad.proc.err[0], written);
+	const idle = harness({ argv: ['zz'] });
+	idle.loaded();
+	await new Promise((resolve) => setTimeout(resolve, 5));
+	assert.deepEqual(idle.proc.err, []);
+}
+
+module.exports = { TOOLS, assertScriptFailure, fakeProcess, load, until };
