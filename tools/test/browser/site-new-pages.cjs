@@ -51,7 +51,16 @@ const APP_SECTIONS = Object.freeze([
 	'community'
 ]);
 /** The pages about the app, which each of them lists. */
-const APP_PAGES = Object.freeze(['', '/text-expansion', '/ai', '/settings', '/help']);
+const APP_PAGES = Object.freeze([
+	'',
+	'/text-expansion',
+	'/keys',
+	'/actions',
+	'/ai',
+	'/statistics',
+	'/settings',
+	'/help'
+]);
 // The new pages this check visits: the home page and those of the header.
 const NEW_PAGES = ['/', ...NEW_HEADER.map(([, route]) => route)].filter(isNewPage);
 // New pages checked for motion, and how long each is watched.
