@@ -60,6 +60,7 @@ return {
 	"tests.unit.ai.engine.prediction.engine_output.test_engine_b_enable",
 	"tests.unit.ai.engine.prediction.engine_output.test_engine_b_managed_runtime",
 	"tests.unit.ai.engine.prediction.engine_output.test_engine_b_models",
+	"tests.unit.ai.engine.prediction.engine_output.test_engine_b_paused_accept",
 	"tests.unit.ai.engine.prediction.engine_output.test_engine_b_repair",
 	"tests.unit.ai.engine.prediction.engine_output.test_engine_b_tooltip_keys",
 	"tests.unit.ai.engine.prediction.engine_output.test_engine_b_translation",
