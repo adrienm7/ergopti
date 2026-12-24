@@ -20,6 +20,7 @@ const { pathToFileURL } = require('node:url');
 const repoPaths = require('../../lib/repo-paths.cjs');
 const products = require('../../lib/products.cjs');
 const { isNewPage } = require('../lib/site-frames.cjs');
+const drawings = require('./site-drawings.cjs');
 const smoke = require('./site-artifact-smoke.playwright.cjs');
 
 const ROUTE = Object.freeze(
@@ -387,51 +388,10 @@ async function exercisePhone(page, origin, basePath, viewport) {
 	await Promise.all([page.waitForURL(origin + basePath + ROUTE.lab), lab.click()]);
 	// A new page opens the former frame as a document: it settles before it is left.
 	await page.waitForLoadState('networkidle');
-	await expectWholeKeyboard(page, origin, basePath);
-	await expectSketches(page, origin, basePath);
+	const open = (route) => visit(page, origin, basePath, route);
+	await drawings.expectWholeKeyboard(page, open, ['/', ROUTE.layout]);
+	await drawings.expectSketches(page, open);
 	await expectWholeNames(page, origin, basePath);
-}
-
-/** A drawn keyboard is whole on a phone; one to tap keeps finger-wide keys and scrolls. */
-async function expectWholeKeyboard(page, origin, basePath) {
-	// The faces: a dead key's hatch is longer than its key and clipped by it.
-	const faces = () =>
-		page.locator('.board .keyviz-key .keyviz-cap').evaluateAll((nodes) =>
-			nodes.map((node) => {
-				const { left, right, width } = node.getBoundingClientRect();
-				return { left, right, width };
-			})
-		);
-	for (const route of ['/', ROUTE.layout]) {
-		await visit(page, origin, basePath, route);
-		const drawn = await faces();
-		const { width } = page.viewportSize();
-		assert.ok(drawn.length > 0, `${route} draws a keyboard`);
-		assert.deepEqual(
-			drawn.filter((key) => key.left < 0 || key.right > width),
-			[],
-			`${route} shows every key within the screen`
-		);
-	}
-	await visit(page, origin, basePath, '/playground');
-	const reach = await page.locator('.board .scroll').evaluate((box) => {
-		box.scrollLeft = box.scrollWidth;
-		return box.getBoundingClientRect().right;
-	});
-	const tapped = await faces();
-	const left = Math.max(...tapped.map((key) => key.right)) - reach;
-	const narrowest = Math.min(...tapped.map((key) => key.width));
-	assert.ok(left <= 1, `The keyboard's box scrolls to its last key: ${left} px left`);
-	assert.ok(narrowest >= 44, `A key is a finger wide: ${narrowest} px`);
-}
-
-/** Every bar of the home page's small drawings has a surface. */
-async function expectSketches(page, origin, basePath) {
-	await visit(page, origin, basePath, '/');
-	const bars = await page
-		.locator('.sketch [style*="--share"]')
-		.evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().width));
-	assert.ok(bars.length > 0 && Math.min(...bars) > 1, `The bars are drawn: ${bars.join(', ')} px`);
 }
 
 /**
