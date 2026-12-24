@@ -551,6 +551,14 @@
 				"packages/services/i18n/tests/common/unit/*.test.js"
 			],
 			"repro": "npm run test:package-units"
+		},
+		{
+			"id": "package-python",
+			"ordinal": 986,
+			"name": "the Python package runs on its own and converts as the repository does",
+			"cmd": "node",
+			"args": ["tools/test/test-package-python.cjs"],
+			"repro": "npm run test:package-python"
 		}
 	]
 }

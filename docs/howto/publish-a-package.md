@@ -12,7 +12,8 @@ repository licence inside; no token is stored. The details live in
    last commit, just before [its first version](#the-first-version-of-a-package)) and
    give it a SemVer `version`, a `license`, `"README.md"` in `files` and
    `publishConfig` with `access: "public"` and `provenance: true`. A PyPI
-   package needs a `pyproject.toml` with its name and SemVer version, without
+   package needs a `pyproject.toml` with its name, its SemVer version and its files
+   (`[tool.ergopti.files]`, see `tools/ci/pack-python.cjs`), without
    the `Private :: Do Not Upload` classifier.
 3. Once per package, the maintainer links the trusted publisher: the
    `@ergopti` npm organisation with this repository and

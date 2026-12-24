@@ -33,7 +33,7 @@ prochaine étape (plan de restructuration, section 9.8).
 
 ## API publique
 
-<!-- translates: 58566d5a20b6 -->
+<!-- translates: 0ee5dd695d2d -->
 
 Le point d’entrée public est `src/common/index.js`. Il exporte `windowsKeyboardLayout` (`buildModel`,
 `generate`, `encodeKlc` et les autres) et `kbdDll`. Celui-ci contient un objet par module d’écriture des DLL
@@ -45,6 +45,10 @@ fichiers au moyen de son générateur de code.
 
 npm reçoit `src/node/index.js` : la partie Windows, liée à une copie du registre (`readKlc`,
 `readDll`, `buildDlls`, `checkLayout`, `fromSource`, `toSource`).
+
+PyPI reçoit le convertisseur pour Linux sous le nom `ergopti` (`pip install "ergopti[xkb]"`). Ses fichiers sont
+listés dans `pyproject.toml`, son point d’entrée est `src/linux/xkb_package/` et sa page est
+[docs/pypi.md](docs/pypi.md).
 
 Le générateur pour macOS est `src/macos/generate_keylayouts.py` : sa fonction `main()` prend le dossier des
 exports KbdEdit et le dossier où écrire le bundle. Dans ce dépôt,

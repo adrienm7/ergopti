@@ -53,7 +53,9 @@ const ROOT_FILES = Object.freeze([
 	'README.md',
 	'competitors.json',
 	MODULE_FILE,
-	'package.json'
+	'package.json',
+	// The module's Python part, as pip installs it (pack-python.cjs).
+	'pyproject.toml'
 ]);
 
 /** What the site shows of the module in another language, beside its English file. */
