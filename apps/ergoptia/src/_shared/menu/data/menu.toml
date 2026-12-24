@@ -2828,6 +2828,19 @@ id = "layout_features_base"
 type = "list"
 id = "layout_features_altgr"
 
+# Whose Ctrl, Alt, Win or Cmd shortcuts the emulated layout sends: its own, or
+# those of AZERTY or QWERTY, typing layers unchanged (layout.shortcut_layout,
+# _shared/layouts/data/shortcut_layouts.json). Like the two rows above, it does
+# nothing under « None ».
+[[menu.layout_menu]]
+type = "choice"
+id = "shortcut_layout"
+path = "layout.shortcut_layout"
+i18n = "menu.layout.shortcut_layout"
+choice_label_prefix = "menu.layout.shortcut_layout_"
+show_current_choice = true
+current_choice_label_value = true
+
 # The rows the emulation types, one checkbox each (the layout.emulate_<row>
 # switches), in their own submenu: switching rows on one by one is how a user
 # learns the layout progressively, the OS layout typing the others. The same

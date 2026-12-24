@@ -1234,6 +1234,9 @@ M.features = {
 		path = "layout.ergopti_alt_gr", id = "ergopti_alt_gr", section = "layout", default = true, type = "boolean", description_key = "menu.layout.ergopti_alt_gr", platforms = { "ahk", "hs", "linux" }, recommended = true, family = "feature",
 	},
 	{
+		path = "layout.shortcut_layout", id = "shortcut_layout", section = "layout", default = "own", type = "enum", description_key = "menu.layout.shortcut_layout", platforms = { "ahk", "hs", "linux" }, recommended = "own", family = "setting", enum_values = { "own", "azerty", "qwerty" },
+	},
+	{
 		path = "layout.ergopti_variant", id = "ergopti_variant", section = "layout", default = "none", type = "enum", description_key = "menu.layout.ergopti_plus", platforms = { "ahk", "hs", "linux" }, recommended = "ergopti_plus", family = "feature", enum_values = { "none", "ergopti", "ergopti_plus" },
 	},
 	{

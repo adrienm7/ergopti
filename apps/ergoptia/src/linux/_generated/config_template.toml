@@ -923,6 +923,7 @@ ergopti_base = true
 direct_access_digits = "native"
 number_row_reorder_edges = false
 ergopti_alt_gr = true
+shortcut_layout = "own"
 ergopti_variant = "none"
 emulate_number_row = true
 emulate_top_row = true

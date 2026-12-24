@@ -133,6 +133,9 @@ yet; the first run also proves the field run without a click (53c1766514), the r
       ([receipts](docs/audits/linux-container-proofs/2026-11-10-layouts/README.md)). With Neo 2 emulated
       (2026-11-20), Caps Lock holds Mod3 and AltGr Mod4, also with a user tap-hold or remap on either key: the
       tap-hold engine runs before the hook's `onHeldModifierKey`.
+      « Disposition des raccourcis » (2026-12-24), on AZERTY then on QWERTY, Ergopti emulated: Ctrl+C,
+      V, X, Z are on the keys of that keyboard in a GTK and a Qt window, Super+L locks on its L; the keys type Ergopti;
+      « Cette disposition » gives its own shortcuts back.
 - [ ] <!-- field-point: owned_gtk_host --> Owned GTK host: tap delay row and every tray dialog (ca680655d7), group
       restore and clear, open target, Backspace word start.
 - [ ] <!-- field-point: physical_shortcut_delivery --> Physical shortcut delivery (LIN-004): on a real keyboard under

@@ -189,6 +189,8 @@ local CANONICAL_LAYOUT_MENU = {
 	-- « The layout menu regrouped: emulation keeps its layers »).
 	"list:layout_features_base",
 	"list:layout_features_altgr",
+	-- 2026-12-24: whose shortcuts the emulated layout sends (keyboard_layout.lua registers its command).
+	"choice:shortcut_layout",
 	"group:layout_emulated_rows",
 	"---",
 	"section_header:menu.layout.header_tuning",

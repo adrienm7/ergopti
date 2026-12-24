@@ -297,6 +297,13 @@ _FeatureLetterFollow(V2Path, RebuildFn) {
 
 global _TrayTitleCache := Map()
 
+; Forgets every cached title: a change of the emulated layout's shortcuts
+; renames the accented letters' rows.
+MenuTitlesForget() {
+	global _TrayTitleCache
+	_TrayTitleCache := Map()
+}
+
 ; Retrieve a feature title by its canonical v2 path. The label is sourced from
 ; the manifest entry's ``description_key`` (resolved against the current i18n
 ; locale via ``TryMenuLabelFromManifestEntry``), with the live letter suffix

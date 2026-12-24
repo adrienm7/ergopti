@@ -1371,6 +1371,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-format-versions.cjs"],
 			"repro": "npm run test:format-versions"
+		},
+		{
+			"id": "shortcut-layouts",
+			"ordinal": 990,
+			"name": "the shortcuts of QWERTY and AZERTY an emulated layout can send are those of the reference keyboards, on the same keys and choices everywhere",
+			"cmd": "node",
+			"args": ["tools/test/test-shortcut-layouts.cjs"],
+			"repro": "npm run test:shortcut-layouts"
 		}
 	]
 }
