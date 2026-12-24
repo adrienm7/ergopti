@@ -49422,17 +49422,18 @@
 			"description": "Tap-holds and a navigation layer inside Ergoptia, our own app.",
 			"strengths": [
 				"Works with any keyboard, and is set from a menu.",
+				"Letters of the home row can be Ctrl or Shift when held, with a rule for each hand.",
 				"On macOS and Linux, any key of one chosen keyboard can do something else, letters included.",
 				"The same settings on Windows, macOS and Linux, free and open source.",
 				"Text expansion, corrections and typing statistics come in the same app."
 			],
 			"weaknesses": [
-				"On all keyboards at once, only the keys around the letters can change.",
+				"On all keyboards at once, a letter can only hold a modifier.",
 				"On Windows, one keyboard cannot have settings of its own.",
 				"One navigation layer, where other tools allow as many as needed.",
 				"A tap-hold cannot differ from one application to another."
 			],
-			"best_for": "Better use of the thumbs and of Caps Lock, without writing a file.",
+			"best_for": "Better use of the thumbs, of Caps Lock and of the home row, without writing a file.",
 			"features": [
 				{
 					"key": "key-remapping",
@@ -49802,7 +49803,7 @@
 			"Beeftext 16.0 (git tag)": "Beeftext 16.0 (tag git)",
 			"Beeftext wiki": "Wiki de Beeftext",
 			"Beginner-friendly course with certificates and classroom integration.": "Un cours facile à suivre pour débuter, avec des certificats et des outils pour la classe.",
-			"Better use of the thumbs and of Caps Lock, without writing a file.": "Mieux utiliser les pouces et Verr. Maj, sans écrire de fichier.",
+			"Better use of the thumbs, of Caps Lock and of the home row, without writing a file.": "Mieux utiliser les pouces, Verr. Maj et la rangée de repos, sans écrire de fichier.",
 			"BetterTouchTool 6.1247": "BetterTouchTool 6.1247",
 			"Beyond simple swaps, a rule is written as JSON.": "Au-delà des simples échanges, une règle s’écrit en JSON.",
 			"Both keep the left-hand shortcuts, but Colemak does it by staying close to QWERTY.": "Les deux gardent les raccourcis de la main gauche, mais Colemak y arrive en restant proche du QWERTY.",
@@ -50191,6 +50192,7 @@
 			"Letters and digits stay in place, so switching costs almost nothing; built into Windows 11 and Linux.": "Les lettres et les chiffres restent en place : en changer ne coûte presque rien ; présent d’origine dans Windows 11 et Linux.",
 			"Letters can be Shift or Ctrl when held, with rules for each hand.": "Une lettre maintenue peut devenir Maj ou Ctrl, avec des règles pour chaque main.",
 			"Letters can be Shift or Ctrl when held, with rules for fast typing.": "Une lettre maintenue peut devenir Maj ou Ctrl, avec des règles pour la frappe rapide.",
+			"Letters of the home row can be Ctrl or Shift when held, with a rule for each hand.": "Une lettre de la rangée de repos maintenue peut devenir Ctrl ou Maj, avec une règle pour chaque main.",
 			"Letters only, without a window; no license is stated.": "Lettres uniquement, sans fenêtre ; aucune licence n’est indiquée.",
 			"Letters that are Shift or Ctrl when held need many rules written by hand.": "Pour qu’une lettre maintenue devienne Maj ou Ctrl, il faut écrire beaucoup de règles à la main.",
 			"Licensed CC BY-NC-SA 4.0; the latest code archive dates from 2015.": "Sous licence CC BY-NC-SA 4.0 ; la dernière archive du code date de 2015.",
@@ -50299,7 +50301,7 @@
 			"On Windows, Win+L locks before its hook can act, and the issue was closed as not planned.": "Sur Windows, Win+L verrouille la session avant que Kanata puisse agir ; le problème signalé a été fermé, sans correction prévue.",
 			"On Windows, nothing expands inside a word.": "Sur Windows, rien n’est remplacé à l’intérieur d’un mot.",
 			"On Windows, one keyboard cannot have settings of its own.": "Sur Windows, un clavier ne peut pas avoir ses propres réglages.",
-			"On all keyboards at once, only the keys around the letters can change.": "Pour tous les claviers à la fois, seules les touches autour des lettres peuvent changer.",
+			"On all keyboards at once, a letter can only hold a modifier.": "Pour tous les claviers à la fois, une lettre ne peut que devenir un modificateur.",
 			"On macOS and Linux, any key of one chosen keyboard can do something else, letters included.": "Sur macOS et Linux, toutes les touches d’un clavier choisi peuvent changer, lettres comprises.",
 			"On the same MonkeyRacer text Colemak scores 1.53% SFB in cmini and 1.20% in genkey because of the denominator; a regression test must pin the tool commit, the corpus hash, the fingering and the denominator.": "Sur le même texte de MonkeyRacer, Colemak obtient 1,53 % de SFB dans cmini et 1,20 % dans genkey, à cause du dénominateur. Un test de non-régression doit fixer le commit de l’outil, l’empreinte du corpus, le doigté et le dénominateur.",
 			"One YAML config and a public package hub (Espanso Hub) for sharing snippet sets.": "Une configuration YAML et une bibliothèque publique de paquets (Espanso Hub) pour partager ses extraits.",
