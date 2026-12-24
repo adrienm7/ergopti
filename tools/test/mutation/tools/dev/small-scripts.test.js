@@ -374,6 +374,8 @@ test('generators run in order, then their changed outputs are staged', () => {
 	});
 	assert.equal(run.code, -1);
 	assert.deepEqual(run.ran, ['first', 'chained']);
+	for (const call of run.git.slice(1, -1))
+		assert.deepEqual(call, ['git', ['diff', '--name-only', '-z'], { cwd: REPO, encoding: 'utf8' }]);
 	assert.deepEqual(run.git[1].slice(0, 2), ['git', ['diff', '--name-only', '-z']]);
 	assert.deepEqual(run.git.at(-1), ['git', ['add', '--', 'out/x'], { cwd: REPO }]);
 	assert.deepEqual(run.lines, [

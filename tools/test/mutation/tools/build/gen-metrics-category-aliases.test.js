@@ -34,7 +34,10 @@ const FILES = {
 	'aa.json': { [KEY]: 7, metrics_apps: { general_category: 'Nested' } },
 	'xa.json': { metrics_apps: { general_category: 3 } },
 	'xb.json': { other: 'x' },
-	'xc.json': { [KEY]: '' }
+	'xc.json': { [KEY]: '' },
+	// Only the extension is cut from the code.
+	'xd.jsonc.json': { other: 'x' },
+	'zz.json5.json': { [KEY]: 'General' }
 };
 
 /**
@@ -67,7 +70,8 @@ const BY_LOCALE = {
 	ca: 'General',
 	de: 'Allgemein',
 	en: 'General',
-	fr: 'Général'
+	fr: 'Général',
+	'zz.json5': 'General'
 };
 const ALIASES = ['Allgemein', 'General', 'Général', 'Nested'];
 const SCRIPT = [
@@ -92,7 +96,7 @@ test('collect reads both shapes in locale order and skips missing labels', () =>
 	const { api, fs } = generator();
 	const got = api.collect();
 	assert.deepEqual(got, BY_LOCALE);
-	assert.deepEqual(Object.keys(got), ['aa', 'ca', 'de', 'en', 'fr']);
+	assert.deepEqual(Object.keys(got), ['aa', 'ca', 'de', 'en', 'fr', 'zz.json5']);
 	assert.equal(api.KEY, KEY);
 	assert.equal(api.OUT, OUT);
 	assert.equal(api.SCRIPT_OUT, SCRIPT_OUT);
@@ -124,6 +128,6 @@ test('the command line writes the document and the page script', () => {
 	assert.equal(fs.files.get(OUT), JSON.stringify(doc, null, '\t') + '\n');
 	assert.equal(fs.files.get(SCRIPT_OUT), api.renderScript({ aliases: ALIASES }));
 	assert.deepEqual(console.logs, [
-		'[gen] 4 distinct spelling(s) across 5 locale(s) → out/metrics/_generated/metrics_general_category_aliases.json'
+		'[gen] 4 distinct spelling(s) across 6 locale(s) → out/metrics/_generated/metrics_general_category_aliases.json'
 	]);
 });

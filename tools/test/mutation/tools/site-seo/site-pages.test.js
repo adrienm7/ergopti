@@ -26,15 +26,15 @@ import { folder, rawConfig } from './lib/fixtures.js';
 const C = rawConfig();
 
 test('listFiles is recursive, relative and sorted', (t) => {
-	const root = folder(t, { 'b.txt': '', 'a/z.txt': '', 'a/b/c.txt': '', 'c.txt': '' });
-	assert.deepEqual(listFiles(root), ['a/b/c.txt', 'a/z.txt', 'b.txt', 'c.txt']);
+	const root = folder(t, { 'b.txt': '', 'a/z.txt': '', 'a/b/c.txt': '', 'c.txt': '', 'a.txt': '' });
+	assert.deepEqual(listFiles(root), ['a.txt', 'a/b/c.txt', 'a/z.txt', 'b.txt', 'c.txt']);
 });
 
 test('URL paths follow GitHub Pages', () => {
 	assert.equal(urlPathOf('index.html'), '/');
 	assert.equal(urlPathOf('a/index.html'), '/a/');
 	assert.equal(urlPathOf('a/b.html'), '/a/b');
-	assert.equal(urlPathOf('a.html.html'), '/a.html');
+	assert.equal(urlPathOf('a.html.b.html'), '/a.html.b');
 	assert.equal(urlPathOf('xindex.html'), '/xindex');
 });
 
@@ -43,6 +43,7 @@ test('fileForPath finds what would be served', () => {
 	assert.equal(fileForPath(files, '/'), 'index.html');
 	assert.equal(fileForPath(files, ''), 'index.html');
 	assert.equal(fileForPath(files, '//a'), 'a.html');
+	assert.equal(fileForPath(files, 'b/index.html'), 'b/index.html');
 	assert.equal(fileForPath(files, '/b'), 'b/index.html');
 	assert.equal(fileForPath(files, '/b/'), 'b/index.html');
 	assert.equal(fileForPath(files, '/a/'), null);
@@ -66,6 +67,8 @@ test('resolveLink', () => {
 	for (const href of ['mailto:x', 'TEL:1', 'javascript:x', 'data:,', 'blob:x'])
 		assert.equal(resolve(href), null, href);
 	assert.deepEqual(resolve('a-mailto:x'), null);
+	// A blob URL has the origin of the page that made it, yet is no page
+	assert.equal(resolve('blob:https://seo.test/a'), null);
 	assert.deepEqual(resolve('/x-data:'), { path: '/x-data:', fragment: '' });
 	assert.deepEqual(resolve('c?q=1#d%20e'), { path: '/a/c', fragment: 'd e' });
 	assert.deepEqual(resolve('#f'), { path: '/a/b', fragment: 'f' });
@@ -93,6 +96,8 @@ const FULL = `<!doctype html><html lang="en"><head>
 <meta property="og:url" content="ou">
 <meta name="twitter:card" content="tc">
 <meta property="article:modified_time" content="2026">
+<link rel="icon" href="i.ico">
+<a rel="canonical" href="not-a-link"></a>
 <link REL="Canonical" href="https://seo.test/a">
 <link rel="Alternate" hreflang="fr" href="h1">
 <link rel="alternate" hreflang="de">
@@ -103,7 +108,7 @@ const FULL = `<!doctype html><html lang="en"><head>
 </head><body>
 <a href="/out" id="one">  Out  link </a><a name="old">no href</a><span name="not-anchor"></span>
 <main><h2 id="h">Two</h2><p>Read <svg>no</svg> me</p><img src="i.png"></main>
-<h1>One</h1><div id="d"></div></body></html>`;
+<h1>One</h1><div id="d"></div><h1x>no</h1x><ah1>no</ah1></body></html>`;
 
 test('a page record has every field', (t) => {
 	const root = folder(t, { 'a.html': FULL, 'x.css': '' });
@@ -160,6 +165,15 @@ test('a bare page record falls back to empty values', (t) => {
 	assert.equal(page.scope.type, 'root');
 	assert.equal(page.text, 'hi');
 	assert.equal(page.indexable, true);
+});
+
+test('head metadata is read from the head only', (t) => {
+	const root = folder(t, {
+		'a.html': '<head></head><body><title>body</title><meta name="description" content="d"></body>'
+	});
+	const [page] = readSite(C, root).pages;
+	assert.equal(page.title, null);
+	assert.equal(page.description, null);
 });
 
 test('head-less and empty attributes', (t) => {

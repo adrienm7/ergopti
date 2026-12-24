@@ -85,7 +85,7 @@ test('the work between the markers is trimmed, keeping indentation', () => {
 		),
 		'  a\ufeffz\n\nb\n'
 	);
-	assert.equal(api.gutenbergText(ebook('a')), 'a\n');
+	assert.equal(api.gutenbergText(ebook('a\ufeffz')), 'a\ufeffz\n');
 });
 
 test('closing lines of Project Gutenberg go, only at the end', () => {

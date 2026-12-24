@@ -128,5 +128,7 @@ test('a page with a policy or an inline handler is refused', () => {
 	assert.throws(() => injectCsp(simple, '<head></head><a onclick="x()">'), {
 		message: 'site-seo CSP: <a> has an inline event handler, which the policy would block'
 	});
-	assert.doesNotThrow(() => injectCsp(simple, '<head><a on="1" data-onx="2" on-x="3" xon="4">'));
+	assert.doesNotThrow(() =>
+		injectCsp(simple, '<head><a on="1" data-onx="2" on-x="3" xon="4" onx-y="5">')
+	);
 });

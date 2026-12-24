@@ -98,6 +98,12 @@ test('every type is served, and text is gzipped when accepted', async (t) => {
 	}
 });
 
+test('the server listens on the loopback address only', async (t) => {
+	const listen = t.mock.method(http.Server.prototype, 'listen');
+	await serve(t, {});
+	assert.deepEqual(listen.mock.calls[0].arguments.slice(0, 2), [0, '127.0.0.1']);
+});
+
 test('paths map like Pages, under the base, else the 404 page', async (t) => {
 	const files = { 'index.html': 'home', 'a.html': 'A', 'é.html': 'E', '404.html': 'lost' };
 	const server = await serve(t, files, '/dev');

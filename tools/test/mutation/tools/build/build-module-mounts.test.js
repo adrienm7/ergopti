@@ -217,6 +217,24 @@ test('writing copies bytes and mode, keeps equal files and removes strays', (t) 
 	assert.deepEqual(api.writeMounts(root, all), { written: [], removed: [] });
 });
 
+test('strays are removed in path order, however they are listed', (t) => {
+	for (const git of [
+		noGit,
+		(_, args) => ({
+			status: 0,
+			stdout: args.at(-1) === 'm' ? 'm/b\0m/a/x\0m/a.txt\0' : 'src/keep\0'
+		})
+	]) {
+		const root = tree(t, { 'src/keep': '', 'm/b': '', 'm/a/x': '', 'm/a.txt': '' });
+		const { api } = mounts({ root, git });
+		assert.deepEqual(api.writeMounts(root, [mount('m', ['src'])]).removed, [
+			'm/a.txt',
+			'm/a/x',
+			'm/b'
+		]);
+	}
+});
+
 test('a file mount owns its file only and an absent mount folder is left alone', (t) => {
 	const root = tree(t, { 'one.js': '1', 'js/other.js': '2', 'empty/.keep': '' });
 	const { api } = mounts({ root });

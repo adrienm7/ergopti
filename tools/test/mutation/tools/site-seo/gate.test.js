@@ -167,6 +167,17 @@ test('under a base path the image and links are read without it', async (t) => {
 	const links = '<a href="/dev/">h</a><a href="/dev/a">a</a>';
 	const files = { 'index.html': page('/', links), 'a.html': page('/a', links), 'i.png': 'x' };
 	assert.deepEqual(await gate(t, files, { base: '/dev' }), []);
+	// A hreflang naming the base itself is the home page
+	const set = alt('en', `${O}/`) + alt('fr', `${O}/dev`) + alt('x-default', `${O}/`);
+	const translated = {
+		...files,
+		'index.html': html('/', {
+			head: set,
+			body: `<h1>H</h1>${links}`,
+			image: `<meta property="og:image" content="${O}/dev/i.png">`
+		})
+	};
+	assert.deepEqual(await gate(t, translated, { base: '/dev' }), []);
 });
 
 test('JSON-LD: present, parsed, valid and its questions visible', async (t) => {
@@ -191,7 +202,7 @@ test('JSON-LD: present, parsed, valid and its questions visible', async (t) => {
 		})
 	);
 	assert.deepEqual(
-		await broken(t, { jsonld: faq, body: `<h1>H</h1><p>so why not? yes</p>${LINKS}` }),
+		await broken(t, { jsonld: faq, body: `<main><p>Why NOT? yes</p><h1>H</h1></main>${LINKS}` }),
 		[['/a', 'faq-visible', 'FAQ question is not visible on the page: "Gone?"']]
 	);
 });
@@ -325,7 +336,9 @@ test('pageBudget counts what loads and weighs text gzipped', (t) => {
 		'<iframe src="/i.map"></iframe><audio src="/j.html"></audio>',
 		'<video src="/k.bin" poster="/l.css.bin"></video>',
 		'<div src="/no6" href="/no7"><img src="/gone"></div>',
-		'<img src="https://cdn.test/x"><img src="https://cdn.test/x"><img src="/k.bin?v=2">'
+		'<img src="https://cdn.test/x"><img src="https://cdn.test/x"><img src="/k.bin?v=2">',
+		// Not a request to another host, though its text holds two slashes
+		'<script src="blob:https://cdn.test/b"></script>'
 	].join('');
 	const files = Object.fromEntries(textNames.map((name) => [name, text]));
 	const root = folder(t, { ...files, 'k.bin': binary, 'l.css.bin': zeros, 'p.html': source });

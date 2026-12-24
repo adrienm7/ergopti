@@ -148,6 +148,7 @@ test('end tags recover like a browser', () => {
 
 test('a lone < is text', () => {
 	assert.deepEqual(tree('1 < 2'), ['1 ', '<', ' 2']);
+	assert.deepEqual(tree('< <b>x'), ['<', ' ', ['b', {}, 'x']]);
 	assert.deepEqual(tree('<'), ['<']);
 	assert.deepEqual(tree('</ a>'), ['<', '/ a>']);
 	assert.deepEqual(tree('<a b="x>'), ['<', 'a b="x>']);
@@ -161,7 +162,7 @@ test('raw text elements keep their content', () => {
 	]);
 	assert.deepEqual(tree('<style>&gt;<b></style>'), [['style', {}, '&gt;<b>']]);
 	assert.deepEqual(tree('<title>a &amp; <b></title>'), [['title', {}, 'a & <b>']]);
-	assert.deepEqual(tree('<textarea>&lt;</textarea>'), [['textarea', {}, '<']]);
+	assert.deepEqual(tree('<textarea>&lt;<b></textarea>'), [['textarea', {}, '<<b>']]);
 	assert.deepEqual(tree('<script></script>x'), [['script', {}], 'x']);
 	assert.deepEqual(tree('<script>a<b>'), [['script', {}, 'a<b>']]);
 	assert.deepEqual(tree('<script>a</script'), [['script', {}, 'a']]);

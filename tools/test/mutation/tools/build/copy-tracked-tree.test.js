@@ -217,6 +217,24 @@ test('a source parent replaced by a link is refused', (t) => {
 	assert.equal(fs.existsSync(at(root, 'out/d/a')), false);
 });
 
+test('a source parent that is a file is refused', (t) => {
+	const root = tree(t, { 'src/d': 'file' });
+	assert.throws(() => copy([root, at(root, 'src'), at(root, 'out')], { tracked: ['src/d/a'] }), {
+		message: `Unsafe copy source directory: ${at(root, 'src/d')}`
+	});
+});
+
+test('an inventory path that climbs out of its tree is refused', (t) => {
+	const root = tree(t, { 'src/a': '', secret: '' });
+	const run = (tracked) => () =>
+		copy([root, at(root, 'src'), at(root, 'x/out')], { tracked: [tracked] });
+	const outside = (child) => ({ message: `Copy path is not strictly inside its owner: ${child}` });
+	// The source side leaves its tree.
+	assert.throws(run('src/../secret'), outside(at(root, 'secret')));
+	// The source side comes back inside, the destination side does not.
+	assert.throws(run('src/y/../../src/a'), outside(at(root, 'x/src/a')));
+});
+
 test('a tracked folder is neither a file nor a link', (t) => {
 	const root = tree(t, { 'src/d/a': '' });
 	assert.throws(() => copy([root, at(root, 'src'), at(root, 'out')], { tracked: ['src/d'] }), {

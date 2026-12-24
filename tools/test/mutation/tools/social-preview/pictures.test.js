@@ -43,6 +43,13 @@ test('the digest goes right after the header, as a text chunk', () => {
 	assert.deepEqual(readPicture(made), { width: 70000, height: 3, digest: 'abc' });
 });
 
+test('the chunk is written and read in Latin-1', () => {
+	const made = withDigest(png(end), 'é');
+	const note = Buffer.from('Source-SHA256\0é', 'latin1');
+	assert.deepEqual(made, png(chunk('tEXt', note), end));
+	assert.equal(readPicture(made).digest, 'é');
+});
+
 test('a picture of another origin has no digest', () => {
 	assert.deepEqual(readPicture(png(end)), { width: 70000, height: 3, digest: null });
 	const other = png(

@@ -39,7 +39,7 @@ async function measure(args, answer) {
 		}),
 		fakes: {
 			fs,
-			'../lib/repo-paths.cjs': { rel: () => 'up' },
+			'../lib/repo-paths.cjs': { rel: (key) => (key === 'updater' ? 'up' : 'wrong') },
 			'../lib/identifiers.cjs': { hosts: { github: 'gh.test' } }
 		},
 		globals: {

@@ -93,6 +93,14 @@ test('versions are read from the needs section only', () => {
 	assert.deepEqual(elf.parseVersionNeeds('File: a  Cnt: 1\nName: X  Flags: none'), []);
 });
 
+test('a line merely quoting a needs heading keeps the current file', () => {
+	const output = needsOutput('a.so', 'V1').replace(
+		'\n  0x0010',
+		'\nx Version needs section\n  0x0010'
+	);
+	assert.deepEqual(elf.parseVersionNeeds(output), [{ file: 'a.so', name: 'V1' }]);
+});
+
 test('the file of a previous section does not carry over', () => {
 	const first = needsOutput('a.so', 'V1');
 	const headerless = "Version needs section '.x'\n   0x1: Name: V2  Flags: none  ";
@@ -128,6 +136,8 @@ test('the ceiling admits up to 2.35 and refuses what it cannot prove', () => {
 	assert.equal(elf.exceedsCeiling('GLIBC_2.35.1', '2.35.1'), false);
 	assert.equal(elf.exceedsCeiling('GLIBC_2.35.2', '2.35.1'), true);
 	assert.equal(elf.exceedsCeiling('GLIBC_2.4', '3'), false);
+	assert.equal(elf.exceedsCeiling('GLIBC_11.0', '12'), false);
+	assert.equal(elf.exceedsCeiling('GLIBC_2.35.10', '2.35.20'), false);
 	assert.equal(elf.exceedsCeiling('GLIBC_3.1', '3'), true);
 });
 
@@ -143,6 +153,25 @@ test('only four magic bytes make an ELF file', (t) => {
 	assert.equal(elf.isElf(path.join(dir, 'exact')), true);
 	for (const name of ['short', 'text', 'empty'])
 		assert.equal(elf.isElf(path.join(dir, name)), false, name);
+});
+
+test('the descriptor of an inspected file is closed', (t) => {
+	const file = path.join(tmp(t, { elf: ELF }), 'elf');
+	const open = [];
+	const closed = [];
+	const got = load('check-elf-glibc-ceiling.cjs', {
+		main: false,
+		fakes: {
+			'node:fs': {
+				...fs,
+				openSync: (...args) => (open.push(fs.openSync(...args)), open.at(-1)),
+				closeSync: (fd) => (closed.push(fd), fs.closeSync(fd))
+			}
+		}
+	});
+	got.exports.isElf(file);
+	assert.deepEqual(closed, open);
+	assert.equal(closed.length, 1);
 });
 
 test('files are listed sorted, links only on request and never followed', (t) => {
@@ -238,12 +267,13 @@ test('the glibc group of the recipient list names the reserved files', () => {
 	const data = {
 		groups: [
 			{ id: 'other', sonames: ['no.so'], prefixes: ['no-'] },
-			{ id: 'glibc', sonames: ['only.so'], prefixes: ['pre-'] }
+			{ id: 'glibc', sonames: ['only.so'], prefixes: ['pre-', 'second-'] }
 		]
 	};
 	const { isHostLibcFile } = cli([], { data, main: false }).exports;
 	assert.equal(isHostLibcFile('only.so'), true);
 	assert.equal(isHostLibcFile('pre-x'), true);
+	assert.equal(isHostLibcFile('second-x'), true);
 	assert.equal(isHostLibcFile('x-pre-'), false);
 	assert.equal(isHostLibcFile('no.so'), false);
 });

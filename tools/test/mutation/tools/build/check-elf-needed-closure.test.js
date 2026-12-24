@@ -263,6 +263,32 @@ test('the byte order decides how the type is read', (t) => {
 	assert.equal(got.violations.length, 1);
 });
 
+test('a header of unknown byte order provides nothing, whatever its bytes', (t) => {
+	const unknown = header({ order: 2 });
+	unknown[5] = 3;
+	const dir = tmp(t, { 'unknown.so': unknown, app: header({ type: 2 }) });
+	assert.equal(run([dir], { app: dynamic(['unknown.so']) }).violations.length, 1);
+});
+
+test('the descriptor of an inspected header is closed', (t) => {
+	const dir = tmp(t, { 'a.so': header() });
+	const open = [];
+	const closed = [];
+	const got = load('check-elf-needed-closure.cjs', {
+		main: false,
+		fakes: {
+			'node:fs': {
+				...fs,
+				openSync: (...args) => (open.push(fs.openSync(...args)), open.at(-1)),
+				closeSync: (fd) => (closed.push(fd), fs.closeSync(fd))
+			}
+		}
+	});
+	got.exports.checkClosure([dir], () => '', NONE);
+	assert.deepEqual(closed, open);
+	assert.equal(closed.length, 1);
+});
+
 test('a link to a shared object outside the walked roots is followed safely', (t) => {
 	const dir = tmp(t, { 'tree/lib.so': header(), 'tree/app': header({ type: 2 }), 'out/x': '' });
 	const tree = path.join(dir, 'tree');

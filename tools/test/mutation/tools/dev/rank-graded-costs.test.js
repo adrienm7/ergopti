@@ -230,3 +230,9 @@ test('bad --top, unknown corpus and rankings of two sizes are refused', () => {
 		message: 'rank-graded-costs: the two rankings differ in size'
 	});
 });
+
+test('an unmoved layout shows « = » and the flat top includes its last rank', () => {
+	const { out } = run({ args: ['--corpora=one'] });
+	assert.match(out, /^\| 6 \| N-f \| 94\.0 \| 6 \| 93\.8 \| = \|$/m);
+	assert.match(run({ args: ['--corpora=one', '--top=5'] }).out, /5 of the flat top 5 stay/);
+});

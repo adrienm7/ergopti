@@ -79,6 +79,9 @@ test('other rows and tables are left alone', () => {
 	builder.projectChoices(menu, MODE);
 	assert.deepEqual(menu.main.slice(0, 3), [null, 'choice', { type: 'label', path: 'nowhere' }]);
 	assert.deepEqual(menu.table, { type: 'choice' });
+	// Only a table is a row: anything else is left to the availability rules.
+	const other = Object.assign(() => {}, { type: 'choice' });
+	assert.equal(builder.projectChoices({ main: [other] }, MODE), undefined);
 	assert.equal(menu.main[3].choices.length, 3);
 });
 

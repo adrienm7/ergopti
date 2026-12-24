@@ -48,7 +48,7 @@ const hashes = (root, relatives) =>
  * @param {(file: string) => boolean} admitted Reads the file, true when accepted.
  * @param {number} maximum Largest admitted byte count.
  */
-function boundedReader(t, admitted, maximum) {
+function boundedReader(t, admitted, maximum, { utf8 = true, windows = true } = {}) {
 	const directory = tmp(t);
 	const file = write(directory, 'capture', 'bytes\n');
 	const link = directory + '/link';
@@ -60,7 +60,8 @@ function boundedReader(t, admitted, maximum) {
 	assert.equal(admitted(over), false, 'one byte over');
 	assert.equal(admitted(link), false, 'symbolic link');
 	assert.equal(admitted(directory), false, 'directory');
-	assert.equal(admitted(write(directory, 'bad', Buffer.from([0x61, 0xff]))), false, 'not UTF-8');
+	const binary = write(directory, 'binary', Buffer.from([0x61, 0xff]));
+	assert.equal(admitted(binary), !utf8, 'not UTF-8');
 
 	const real = { fstatSync: fs.fstatSync, lstatSync: fs.lstatSync, closeSync: fs.closeSync };
 	/** Alters the Nth stat of the probed file, then reads it. */
@@ -92,15 +93,32 @@ function boundedReader(t, admitted, maximum) {
 		'zero device elsewhere'
 	);
 
-	const closed = [];
-	const spy = t.mock.method(fs, 'closeSync', (fd) => {
-		closed.push(fd);
+	const both = t.mock.method(fs, 'fstatSync', (fd) => {
+		const stat = real.fstatSync.call(fs, fd);
+		if (stat.ino !== fs.statSync(file).ino) return stat;
+		return Object.assign(Object.create(Object.getPrototypeOf(stat)), stat, { size: stat.size + 1 });
+	});
+	assert.equal(admitted(file), false, 'fewer bytes than both stats announce');
+	both.mock.restore();
+
+	const open = new Set();
+	const openSync = fs.openSync;
+	const opening = t.mock.method(fs, 'openSync', (...args) => {
+		const fd = openSync.apply(fs, args);
+		if (args[0] === over) open.add(fd);
+		return fd;
+	});
+	const closing = t.mock.method(fs, 'closeSync', (fd) => {
+		open.delete(fd);
 		real.closeSync.call(fs, fd);
 	});
 	assert.equal(admitted(over), false);
-	assert.equal(closed.length >= 1, true, 'the descriptor is closed after a refusal');
-	spy.mock.restore();
+	assert.equal(opening.mock.calls.filter((call) => call.arguments[0] === over).length, 1);
+	assert.equal(open.size, 0, 'the descriptor is closed after a refusal');
+	opening.mock.restore();
+	closing.mock.restore();
 
+	if (!windows) return;
 	// On Windows the path stat leaves the device at zero: the inode carries identity.
 	patch(t, process, { platform: 'win32' });
 	assert.equal(
