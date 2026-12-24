@@ -871,7 +871,7 @@
 			"facts": {
 				"title": "En un coup d’œil",
 				"fact": "Critère",
-				"caption": "L’essentiel des deux dispositions ; la meilleure est en gras et en vert"
+				"caption": "L’essentiel des deux dispositions ; la meilleure valeur est en gras et en vert"
 			},
 			"uses": {
 				"french": "Écrire en français",

@@ -871,7 +871,7 @@
 			"facts": {
 				"title": "At a glance",
 				"fact": "Fact",
-				"caption": "The main facts of the two layouts; the better one is in bold and green"
+				"caption": "The main facts of the two layouts; the better value is in bold and green"
 			},
 			"uses": {
 				"french": "Writing in French",
