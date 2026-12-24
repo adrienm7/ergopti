@@ -59,7 +59,7 @@ end
 --- hear: the navigation layer's F20 and F19 and the script chords' keys.
 --- @return integer count
 local function signal_rules()
-	local path = os.getenv("HOME") .. "/.config/karabiner/karabiner.json"
+	local path = require("tests.e2e.boot.installed_runtime").config_file(os.getenv("HOME"))
 	local file = assert(io.open(path, "rb"), "no karabiner.json is deployed")
 	local rules = file:read("*a")
 	file:close()

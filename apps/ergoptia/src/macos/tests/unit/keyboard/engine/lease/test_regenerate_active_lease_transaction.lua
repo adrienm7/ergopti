@@ -83,7 +83,6 @@ local function load_active_remap(options)
 		compute_non_canonical_combos = function() return {} end,
 		load_user_config = function()
 			return {
-				runtime = "shared",
 				enabled = true,
 				tap_hold_config = {},
 				mod_combos_config = {},
@@ -118,7 +117,7 @@ local function load_active_remap(options)
 			append("build")
 			return {}, nil, {}, {}
 		end,
-		merge_and_deploy_config = function()
+		deploy_owned_config = function()
 			calls.deploys = calls.deploys + 1
 			calls.deploy_phases[#calls.deploy_phases + 1] = calls.phase
 			append("deploy")
@@ -127,7 +126,6 @@ local function load_active_remap(options)
 		KE_PHYSICAL_KC_LOG = nil,
 	}
 	package.loaded["keyboard.adapters.karabiner.ke_lifecycle"] = {
-		open_gui = function() return true end,
 		stop = function() return true end,
 		notify_ready = noop,
 	}
@@ -247,6 +245,7 @@ local function load_active_remap(options)
 			usleep = noop,
 		},
 	})
+	require("tests.support.keyboard.engine.admitted_runtime").bind(remap)
 	remap.init({
 		expand_path = function(path) return path end,
 		read = function() return nil end,

@@ -36,7 +36,7 @@ helpers.describe("karabiner.regenerate: resolves against the live layout", funct
 		-- Selected by a declaration unique to keyboard/engine/init.lua rather than
 		-- by path: a `git mv` of the module must fail this test on its ASSERTION,
 		-- not on a missing file. The repo ratchets these reads for that reason.
-		local src = helpers.read_driver_source("local KARABINER_KE_TILDE_PATH")
+		local src = helpers.read_driver_source("local KARABINER_OUT = nil")
 		helpers.assert_true(src ~= nil, "keyboard/engine/init.lua source must be locatable")
 
 		local regen_at = src:find("function M.regenerate(", 1, true)
@@ -62,7 +62,7 @@ helpers.describe("karabiner.regenerate: resolves against the live layout", funct
 		-- guard: « pause = tout éteint » means a paused script deploys nothing, and
 		-- the guard sits in the function that performs the deploy precisely so
 		-- every path into it is covered.
-		local src = helpers.read_driver_source("local KARABINER_KE_TILDE_PATH")
+		local src = helpers.read_driver_source("local KARABINER_OUT = nil")
 		helpers.assert_true(src ~= nil, "keyboard/engine/init.lua source must be locatable")
 
 		local helper_at = src:find("local function query_shortcuts_pause_state(", 1, true)

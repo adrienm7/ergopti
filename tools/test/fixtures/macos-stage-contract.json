@@ -731,10 +731,6 @@
 					"shell": "bash"
 				},
 				{
-					"name": "Validate the Karabiner-Elements pin onboarding downloads",
-					"if": "${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'launcher-native' }}"
-				},
-				{
 					"name": "Record actual stage role outcome — ${{ matrix.lot }}",
 					"if": "always()"
 				},

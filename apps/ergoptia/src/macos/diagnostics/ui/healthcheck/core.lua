@@ -318,13 +318,13 @@ local ADAPTER_SPECS = {
 	{
 		id       = "diagnostics.adapters.runtime_owner_ports",
 		contract = { "new", "unpinned_count" },
-		-- Required by the remap bridge on an owned boot, the default unless `runtime = "shared"`.
+		-- Required by the remap bridge at every boot.
 		wired    = true,
 	},
 	{
 		id       = "diagnostics.adapters.runtime_capture_port",
 		contract = { "new" },
-		-- Built by the owned runtime ports, at every owned boot (the default unless `runtime = "shared"`).
+		-- Built by the owned runtime ports, at every boot.
 		wired    = true,
 	},
 	{

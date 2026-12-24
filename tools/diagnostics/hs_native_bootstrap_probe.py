@@ -46,7 +46,7 @@ from hs_script_scope_probe import (
 CONTRACT = "hs.startup.native-feature"
 CONFIG_KEY = "MJConfigFile"
 FEATURE_TIMEOUT_SECONDS = 15
-# Each Karabiner variant synchronously builds, merges, publishes and re-publishes
+# Each Karabiner variant synchronously builds, publishes and re-publishes
 # one complete rule graph, so the work grows with the closed variant inventory.
 # Apple silicon runners finished all eight inside the former fixed 10 s while
 # Intel runners never did. Six seconds per variant then timed out an Intel run

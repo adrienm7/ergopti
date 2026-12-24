@@ -5,6 +5,17 @@
 		"packages/services/metrics/src/windows/engine/journal/prefetch.ahk": 2
 	},
 	"reason": {
+		"apps/ergoptia/src/macos/core/fs/adapters/file_system.lua": 2,
+		"apps/ergoptia/src/macos/core/logger/engine/logger.lua": 1,
+		"apps/ergoptia/src/macos/core/timing/engine/paced_job.lua": 1,
+		"apps/ergoptia/src/macos/init.lua": 1,
+		"apps/ergoptia/src/macos/shortcuts/engine/script_control.lua": 2,
+		"apps/ergoptia/src/windows/ai/ui/menu/api_entries.ahk": 12,
+		"apps/ergoptia/src/windows/core/lifecycle/engine/lifecycle.ahk": 1,
+		"apps/ergoptia/src/windows/diagnostics/engine/reports/snapshot.ahk": 1,
+		"apps/ergoptia/src/windows/keyboard/engine/keys/constants.ahk": 2,
+		"apps/ergoptia/src/windows/platform/input/hook_dispatcher.ahk": 1,
+		"apps/ergoptia/src/windows/updater/ui/changelog/init.ahk": 3,
 		"packages/services/ai/src/macos/adapters/python_interpreter.lua": 3,
 		"packages/services/ai/src/macos/engine/api/remote.lua": 1,
 		"packages/services/ai/src/windows/engine/agent/action.ahk": 2,
@@ -13,19 +24,7 @@
 		"packages/services/ai/src/windows/engine/prediction/prompt_action.ahk": 8,
 		"packages/services/ai/src/windows/engine/prediction/vision.ahk": 4,
 		"packages/services/ai/src/windows/engine/prediction/vision_action.ahk": 3,
-		"packages/services/updater/src/windows/engine/core.ahk": 2,
-		"apps/ergoptia/src/macos/core/fs/adapters/file_system.lua": 2,
-		"apps/ergoptia/src/macos/core/logger/engine/logger.lua": 1,
-		"apps/ergoptia/src/macos/core/timing/engine/paced_job.lua": 1,
-		"apps/ergoptia/src/macos/init.lua": 1,
-		"apps/ergoptia/src/macos/keyboard/engine/runtime/generator.lua": 2,
-		"apps/ergoptia/src/macos/shortcuts/engine/script_control.lua": 2,
-		"apps/ergoptia/src/windows/ai/ui/menu/api_entries.ahk": 12,
-		"apps/ergoptia/src/windows/core/lifecycle/engine/lifecycle.ahk": 1,
-		"apps/ergoptia/src/windows/diagnostics/engine/reports/snapshot.ahk": 1,
-		"apps/ergoptia/src/windows/keyboard/engine/keys/constants.ahk": 2,
 		"packages/services/metrics/src/windows/engine/reader/rebuild.ahk": 1,
-		"apps/ergoptia/src/windows/platform/input/hook_dispatcher.ahk": 1,
-		"apps/ergoptia/src/windows/updater/ui/changelog/init.ahk": 3
+		"packages/services/updater/src/windows/engine/core.ahk": 2
 	}
 }

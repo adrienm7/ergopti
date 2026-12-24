@@ -153,6 +153,13 @@ handovers on 2026-10-29 and stay in Git at `49c62d77a1`, under
   the user's Karabiner-Elements are deleted. The flip lands on its own commit
   so it can wait for the native install and acceptance
   (`apps/ergoptia/docs/tooling/owned-karabiner-runtime.md`).
+  **Removed on 2026-12-24:** the shared mode is gone. Nothing chooses a runtime
+  any more, no Karabiner-Elements package is downloaded or installed, and
+  nothing is merged into the user's `karabiner.json`. A configuration that still
+  holds `runtime = "shared"` (or `"owned"`) loads normally: the key is ignored
+  and named once in the log. A boot still removes, by exact marker, the rules
+  earlier builds merged, and leaves every personal rule byte-identical. The
+  consented closer and the restore of decision 3 are unchanged.
 - An incompatible VirtualHIDDevice (only one version can be active system-wide)
   blocks owned mode in an explicit named unavailable state with an explanation.
   The decided policy offers a driver-only update requiring explicit confirmation:
@@ -181,12 +188,12 @@ handovers on 2026-10-29 and stay in Git at `49c62d77a1`, under
 ## Evidence in the codebase
 
 - The plan and its work packages: the HS-274 delivery plan quoted above, in
-  Git at `49c62d77a1` (section 6 records these answers); the open work
-  packages are item 31 of `TODO.md`.
+  Git at `49c62d77a1` (section 6 records these answers); what is left is the
+  real-Mac pass, `owned_runtime_wp9` in `TODO-tests-macos.md`.
 - The realigned invariants: `apps/ergoptia/docs/memory/macos-hammerspoon.md`
   (`project-hs-owned-remap-runtime`, `project-hs-karabiner-exact-lease-isolation`,
   `project-hs-fork-admission-in-both-launch-modes`).
-- The dual-mode description: `static/ergopti_plus/macos/keyboard/engine/README.md`
+- The description of the driver side: `static/ergopti_plus/macos/keyboard/engine/README.md`
   and `static/ergopti_plus/macos/launcher/README.md`.
 - R3 stays enforced for stock processes by
   `static/ergopti_plus/macos/tests/meta/architecture/test_karabiner_stock_process_isolation.lua`.

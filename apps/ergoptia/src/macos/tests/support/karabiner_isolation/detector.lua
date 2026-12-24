@@ -278,52 +278,6 @@ local function find_offenders(source)
 	return offenders
 end
 
-local function mask_explicit_open_gui_capability(source)
-	local signature = "function M.open_gui()"
-	local cursor = 1
-	local parts = {}
-	local capability_count = 0
-	local forbidden_inside = {}
-	while true do
-		local start_at = source:find(signature, cursor, true)
-		if not start_at then
-			parts[#parts + 1] = source:sub(cursor)
-			break
-		end
-		parts[#parts + 1] = source:sub(cursor, start_at - 1)
-		local line_end = source:find("\n", start_at, true) or #source
-		local signature_line = source:sub(start_at, line_end)
-		local end_at
-		if signature_line:find("%f[%w_]end%f[^%w_]") then
-			end_at = line_end
-		else
-			local _, block_end = source:find("\nend%s*\n", start_at)
-			end_at = block_end or #source
-		end
-		local body = source:sub(start_at, end_at)
-		local launches = 0
-		for _, statement in ipairs(split_statements(without_comments(body))) do
-			if has_stock_target(statement) and stock_gui_launch_label(statement) then
-				launches = launches + 1
-			end
-		end
-		if launches > 0 then
-			capability_count = capability_count + 1
-			for _, label in ipairs(find_offenders(body)) do
-				if label ~= "stock Karabiner GUI launch outside explicit capability" then
-					forbidden_inside[#forbidden_inside + 1] = label
-				end
-			end
-			parts[#parts + 1] = "\n"
-		else
-			parts[#parts + 1] = body
-		end
-		cursor = end_at + 1
-	end
-	return table.concat(parts), capability_count, forbidden_inside
-end
-
 return {
 	find_offenders = find_offenders,
-	mask_explicit_open_gui_capability = mask_explicit_open_gui_capability,
 }

@@ -350,23 +350,6 @@ helpers.describe("GC retention: the guard is per-site, not per-file", function()
 		helpers.assert_eq(#scan_unpinned_sites(start_before_pin), 1,
 			"publication after native start is too late to protect synchronous completion")
 	end)
-
-	helpers.it("the onboarding owner helper must be called at the launch site", function()
-		local owned = table.concat({
-			"local task = TaskLifecycle.native(\"installer\", bin, cb, args)",
-			"start_owned_task(owner, task, \"download\", \"installer\", cb, gate)",
-		}, "\n")
-		helpers.assert_eq(#scan_unpinned_sites(owned), 0,
-			"the installer helper behaviorally pins the exact task before native start")
-
-		local mention_only = table.concat({
-			"local task = TaskLifecycle.native(\"installer\", bin, cb, args)",
-			"local start_owned_task = false",
-			"task:start()",
-		}, "\n")
-		helpers.assert_eq(#scan_unpinned_sites(mention_only), 1,
-			"a nearby identifier must not certify an unowned task without invoking the owner helper")
-	end)
 end)
 
 
@@ -516,10 +499,6 @@ helpers.describe("GC retention: hs.task pinning", function()
 		assert_gc_pinned("local HF_TOKEN_FILE") -- ai/ui/menu/models/manager_mlx_hf.lua
 	end)
 
-	helpers.it("onboarding: shasum / curl / hdiutil / osascript tasks are pinned", function()
-		assert_gc_pinned("local function run_pkg_with_sudo_async") -- keyboard/engine/runtime/onboarding.lua
-	end)
-
 	helpers.it("menu_apps: open task is pinned", function()
 		assert_gc_pinned("local function discover_bundled_apps") -- apps/ui/menu/apps.lua
 	end)
@@ -538,5 +517,4 @@ helpers.describe("GC retention: hs.task pinning", function()
 		assert(src:find("_active_tasks", 1, false),
 			"shell_runner: must maintain M._active_tasks as GC root for all spawned tasks")
 	end)
-
 end)

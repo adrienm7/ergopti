@@ -6,9 +6,8 @@
 --- Builds the shipped Karabiner configuration and publishes it with
 --- Generator.deploy_owned_config, the owned runtime's writer (ADR 011, WP7).
 ---
---- ROOT CAUSES ENCODED: the owned file belongs to Ergopti alone, so the shared
---- merge (which classifies personal rules and legacy signatures) must not
---- run there; the document is written whole, only to the owned path, and an
+--- ROOT CAUSES ENCODED: the owned file belongs to Ergopti alone, so the document
+--- is written whole, whatever was there, only to the owned path, and an
 --- identical document is never published again because every publication makes
 --- Karabiner reload every rule.
 --- ==============================================================================
@@ -38,7 +37,7 @@ local function with_generator(existing, run)
 		}
 		local toml_stub = { encode = function() return "" end, decode = function() return {} end }
 		package.loaded["core.text.engine.toml_codec"], package.loaded["core.text.engine.toml.codec"] = toml_stub, toml_stub
-		local file_state = { content = existing, writes = {}, merged_reads = 0 }
+		local file_state = { content = existing, writes = {} }
 		package.loaded["core.fs.adapters.file_system"] = {
 			read = SourceFile.read,
 			read_with_status = function(path)

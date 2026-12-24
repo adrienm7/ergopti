@@ -7,27 +7,27 @@
 --- watcher, which reads the character typed, the key that comes out and the
 --- pointer kind against [shortcuts.caps_word]. Karabiner used to end CapsWord on
 --- the physical key whatever the user chose, on the letters g and v of any
---- non-Ergopti layout, and never on the arrow a layer key sends. capsword.json
---- stays whole as the historical anchor.
+--- non-Ergopti layout, and never on the arrow a layer key sends.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
 local TOKEN = "0123456789abcdef0123456789abcdef"
 
---- Builds the shipped graph and returns its CapsWord rule and legacy context.
+--- Builds the shipped graph.
+--- @return table config
 local function build()
-	local config, err, _legacy, context
+	local config, err
 	helpers.with_stub_scope({ "keyboard.engine.runtime.generator", "core.logger.engine.logger", "core.fs.adapters.file_system" }, function()
 		package.loaded["core.logger.engine.logger"] = helpers.make_logger_stub()
 		local Generator = helpers.load_with_stubs("keyboard.engine.runtime.generator")
-		config, err, _legacy, context = Generator.build_karabiner_json({
+		config, err = Generator.build_karabiner_json({
 			tap_hold_config = {}, mod_combos_config = {}, tap_hold_timeout_ms = 200,
 			simultaneous_threshold_ms = 100, combo_symmetric = false,
 		}, { { id = "none", label = "None", karabiner_to = {} } }, {}, {}, {},
 			helpers.driver_root() .. "keyboard/data/", TOKEN)
 	end)
 	helpers.assert_nil(err)
-	return config, context
+	return config
 end
 
 --- Collects the CapsWord exits of a rule: key codes and pointing buttons.
@@ -56,13 +56,5 @@ helpers.describe("Generator: CapsWord exits the settings own are not deployed", 
 			helpers.assert_nil(deployed[owned], owned .. " must be left to the CapsWord settings")
 		end
 		helpers.assert_true(deployed.caps_lock, "Caps Lock stays a Karabiner CapsWord exit")
-	end)
-
-	helpers.it("keeps capsword.json whole as the historical anchor", function()
-		local _config, context = build()
-		local anchor = exits(context.static_anchors.capsword)
-		for _, historical in ipairs({ "spacebar", "return_or_enter", "tab", "g", "v", "button1", "button2" }) do
-			helpers.assert_true(anchor[historical], historical .. " must stay in the frozen anchor")
-		end
 	end)
 end)

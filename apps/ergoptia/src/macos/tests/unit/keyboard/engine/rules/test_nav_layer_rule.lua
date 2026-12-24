@@ -6,7 +6,7 @@
 --- The Karabiner navigation layer used to be data/layer_keys.json, appended
 --- verbatim. It is now generated from the user's layers.toml by
 --- keyboard/engine/layers/nav_layer.lua. The hand-written file is kept, frozen, as
---- data/legacy_layer_keys.json; it is the independent oracle here: Ergopti's
+--- tests/fixtures/keyboard/legacy_layer_keys.json; it is the independent oracle here: Ergopti's
 --- recommended layer must generate exactly that layer, except for the
 --- differences listed by hand in CANONICAL_CHANGES, each of which brings macOS
 --- to the canonical layer.
@@ -39,7 +39,7 @@ package.loaded["core.logger.engine.logger"] = nil
 local _ = helpers.load_with_stubs("core.logger.engine.logger")
 local NavLayer = helpers.load_with_stubs("keyboard.engine.layers.nav_layer")
 
-local LEGACY_PATH = helpers.driver_root() .. "/keyboard/data/legacy_layer_keys.json"
+local LEGACY_PATH = helpers.driver_root() .. "/tests/fixtures/keyboard/legacy_layer_keys.json"
 local FKEYS_VAR = "system.use_fkeys_as_standard_function_keys"
 
 -- What the recommended layer changes on macOS against the hand-written layer,

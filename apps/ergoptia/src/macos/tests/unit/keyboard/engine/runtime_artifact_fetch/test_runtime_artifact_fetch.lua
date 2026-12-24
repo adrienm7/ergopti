@@ -269,6 +269,14 @@ helpers.describe("owned runtime artifact fetch: named refusals", function()
 		helpers.assert_eq(called(world)[#world.commands], "shasum")
 	end)
 
+	helpers.it("accepts the pinned digest of a name shasum escapes (sha256-escaped-name)", function()
+		-- shasum leads the line with a backslash when the path holds one.
+		local fetcher, world = fake({ shasum = function(args) return 0, "\\" .. DIGEST .. "  " .. args[3] .. "\n" end })
+		local result = ensure(fetcher, pin())
+		helpers.assert_true(result.ok, tostring(result.detail))
+		helpers.assert_eq(world.files[HOME .. "/receipt"], DIGEST .. "\n")
+	end)
+
 	helpers.it("refuses an archive holding a link before extracting it", function()
 		local fetcher, world = fake({ tar = function(args)
 			if args[1] == "-tvzf" then

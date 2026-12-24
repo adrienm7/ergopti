@@ -1602,10 +1602,6 @@ field_run_input_notice_ms = 4000
 # HS: menu/ui/builder/watchers.lua DEBOUNCE_SEC.
 hs_reload_debounce_ms = 500
 
-# Onboarding / first-run wizard startup delay.
-# HS: keyboard/engine/init.lua FIRST_RUN_WIZARD_DELAY_SEC.
-onboarding_startup_delay_ms = 2000
-
 # Linux: the interval between two GET /api/version readiness probes of the
 # managed Ollama daemon it just started; each probe is a spawned HTTP client,
 # bounded by [llm] local_server_probe_timeout_ms, until the install budget.
@@ -1737,7 +1733,7 @@ download_window_hide_delay_ms = 4000
 # received chunk while its bar and speed stay live.
 # LX: updater/ui/update_check.lua, layouts/engine/registry/registry.lua,
 # ai/engine/local_servers/runtime_composition.lua.
-# HS: keyboard/engine/runtime/onboarding.lua, updater/engine/release_installer.lua.
+# HS: updater/engine/release_installer.lua.
 download_progress_frame_ms = 250
 
 # macOS: how long the warm-up webview is held so WebKit fully initialises.

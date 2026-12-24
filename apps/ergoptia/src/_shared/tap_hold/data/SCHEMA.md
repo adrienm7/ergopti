@@ -160,9 +160,10 @@ taps and holds (`[shortcuts.key_combination_taps]` and `_holds`) and the
 
 ### `[karabiner]` (macOS only, tap_hold.toml)
 
-`integration_enabled`, `runtime`, `close_other_instances`: « Ergopti uses
-Karabiner » and the runtime choice (ADR 011). Windows and Linux never read or
-write it.
+`integration_enabled`, `close_other_instances`: « Ergopti uses Karabiner » and
+the consent to close the user's own Karabiner-Elements (ADR 011). Windows and
+Linux never read or write it. A `runtime` left by a build that still had the
+shared mode is named once and never read.
 
 ## Writing
 

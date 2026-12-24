@@ -79,7 +79,6 @@ local function make_karabiner()
 		get_lone_modifier_tap_max_ms = function() return 1000 end,
 		get_simultaneous_threshold = function() return 50 end,
 		set_simultaneous_threshold = function() end,
-		open_gui               = function() end,
 		-- STATEFUL, not counting. The real contract is that karabiner.json ends up
 		-- carrying the value the user just typed, and that holds only because the
 		-- setter mutates _state BEFORE regenerate() reads it. Counters share no

@@ -91,22 +91,21 @@ helpers.describe("Tap-Holds: Ergopti's own Karabiner runtime", function()
 		helpers.assert_nil(row.fn)
 	end)
 
-	helpers.it("shows the saved consent on an owned boot and toggles it through the facade", function()
+	helpers.it("shows the saved consent and toggles it through the facade", function()
 		local CONSENT = "menu.tapholds.close_other_karabiner"
 		local function find(rows)
 			for _, row in ipairs(rows) do if row.title == CONSENT then return row end end
 			return nil
 		end
-		helpers.assert_nil(find(tap_hold_rows(true)), "absent on the shared runtime")
+		helpers.assert_nil(find(tap_hold_rows(true)), "absent while the facade cannot answer the consent")
 		local written = {}
 		local extra = {
-			owned_runtime_selected = function() return true end,
 			get_close_other_instances = function() return true end,
 			set_close_other_instances = function(value) written[#written + 1] = value; return true end,
 			regenerate = function() return true end,
 		}
 		local row = find(tap_hold_rows(true, extra))
-		helpers.assert_true(row ~= nil, "the consent row must be drawn on an owned boot")
+		helpers.assert_true(row ~= nil, "the consent row must be drawn")
 		helpers.assert_eq(row.checked, true)
 		row.fn()
 		helpers.assert_eq(written, { false })
@@ -149,7 +148,6 @@ helpers.describe("Tap-Holds: Ergopti's own Karabiner runtime", function()
 		local CONSENT = "menu.tapholds.close_other_karabiner"
 		local function rows_for(status)
 			return tap_hold_rows(true, {
-				owned_runtime_selected = function() return true end,
 				get_close_other_instances = function() return false end,
 				set_close_other_instances = function() return true end,
 				owned_runtime_status = function() return status end,
@@ -342,7 +340,6 @@ helpers.describe("Tap-Holds: Ergopti's own Karabiner runtime", function()
 	--- @return table karabiner
 	local function owned_menu(status, extra)
 		local fields = {
-			owned_runtime_selected = function() return true end,
 			get_close_other_instances = function() return false end,
 			set_close_other_instances = function() return true end,
 			owned_runtime_status = function() return status end,

@@ -192,7 +192,6 @@ const PATH_ONLY = {
 		'compares the catalogues, placeholders included',
 	[`${repoPaths.rel('tools')}/locale/check_locales.py`]:
 		'compares the catalogues, placeholders included',
-	[`${repoPaths.rel('tools')}/locale/inject-locales.cjs`]: 'writes catalogue entries',
 	[`${repoPaths.rel('tools')}/locale/translate_radio_labels.ps1`]: 'writes catalogue entries',
 	[`${repoPaths.rel('tools')}/locale/translate_welcome_keys.ps1`]: 'writes catalogue entries',
 	[`${repoPaths.rel('tools')}/locale/update_locales_onboarding.ps1`]: 'writes catalogue entries',

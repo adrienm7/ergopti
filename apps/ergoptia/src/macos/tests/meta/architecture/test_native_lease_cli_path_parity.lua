@@ -3,9 +3,12 @@
 --- ==============================================================================
 --- MODULE: Native Lease CLI Path Parity Guard
 --- DESCRIPTION:
---- Keeps Lua's supported Karabiner CLI endpoint and the signed Swift guardian's
---- strict executable allowlist identical. A drift would leave every generated
---- rule inert or, if broadened, could admit a shared Karabiner process family.
+--- Keeps Lua's one Karabiner CLI endpoint, the tool of Ergopti's own runtime,
+--- inside the signed Swift guardian's strict executable allowlist. A drift would
+--- leave every generated rule inert or, if broadened, could admit a process
+--- family of the user's own Karabiner. The launcher's second endpoint, the
+--- official application's tool, is only for the record a guardian of an older
+--- build left behind; Lua never names it.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
@@ -21,28 +24,6 @@ local helpers = require("tests.helpers")
 -- ==========================================
 
 helpers.describe("native Karabiner lease uses the canonical CLI only", function()
-	helpers.it("matches the Lua endpoint byte-for-byte", function()
-		package.loaded["keyboard.adapters.karabiner.ke_paths"] = nil
-		local paths = require("keyboard.adapters.karabiner.ke_paths")
-		local worker_path = helpers.driver_root()
-			.. "/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift"
-		local file, open_err = io.open(worker_path, "r")
-		helpers.assert_not_nil(file,
-			"the native lease worker must be readable: " .. tostring(open_err))
-		local source = file:read("*a")
-		file:close()
-
-		helpers.assert_eq(
-			paths.CLI,
-			"/Library/Application Support/org.pqrs/Karabiner-Elements/bin/karabiner_cli",
-			"Lua must retain the stable PKG endpoint"
-		)
-		helpers.assert_true(
-			source:find('"' .. paths.CLI .. '"', 1, true) ~= nil,
-			"Swift must reject every executable except the exact Lua CLI endpoint"
-		)
-	end)
-
 	helpers.it("admits the owned runtime's tool byte-for-byte and nothing else of that runtime", function()
 		package.loaded["keyboard.adapters.karabiner.ke_paths"] = nil
 		local paths = require("keyboard.adapters.karabiner.ke_paths")
@@ -51,7 +32,7 @@ helpers.describe("native Karabiner lease uses the canonical CLI only", function(
 		local source = file:read("*a")
 		file:close()
 
-		helpers.assert_eq(paths.cli_for("owned"), paths.OWNED.CLI)
+		helpers.assert_eq(paths.CLI, paths.OWNED.CLI)
 		-- Swift spells the runtime's system folder through its constant (LauncherConstants.swift, the application's
 		-- name, as AppDirs' macos_system_folder_name); everything else of the path is byte-for-byte the Lua one.
 		local folder = "/Library/Application Support/"
@@ -72,12 +53,11 @@ helpers.describe("native Karabiner lease uses the canonical CLI only", function(
 		helpers.assert_eq(endpoints, 1, "the owned endpoint is declared exactly once in Swift")
 	end)
 
-	helpers.it("selects the endpoint through the one launcher argument both runtimes share", function()
+	helpers.it("passes the endpoint through the one launcher argument, from the path owner alone", function()
 		package.loaded["keyboard.adapters.karabiner.ke_paths"] = nil
 		local paths = require("keyboard.adapters.karabiner.ke_paths")
-		paths.select_runtime("owned")
 		local controller = assert(helpers.read_module_source("keyboard.adapters.karabiner.lease_controller"))
-		-- Both spawn sites pass the runtime-selected tool and add no endpoint of
+		-- Both spawn sites pass the path owner's tool and add no endpoint of
 		-- their own, so the Swift allowlist is the only second spelling.
 		local _, spawns = controller:gsub("KePaths%.CLI", "")
 		helpers.assert_eq(spawns, 2, "the worker and the revoker are the only lease CLI consumers")
@@ -89,8 +69,8 @@ helpers.describe("native Karabiner lease uses the canonical CLI only", function(
 	helpers.it("does not confuse the CLI with any shared process family", function()
 		local cli = require("keyboard.adapters.karabiner.ke_paths").CLI:lower()
 		local basename = cli:match("([^/]+)$")
-		helpers.assert_eq(basename, "karabiner_cli",
-			"the only child executable must be karabiner_cli")
+		helpers.assert_eq(basename, "ergoptia_remap_cli",
+			"the only child executable must be the owned runtime's command line tool")
 		for _, forbidden in ipairs({
 			"karabiner-elements",
 			"core-service",

@@ -27,7 +27,6 @@ local OWNER_IDS = {
 	"local_discovery",
 	"wpm_menubar",
 	"wpm_widget",
-	"remap_onboarding",
 	"predictions",
 	"tooltip",
 }
@@ -204,9 +203,6 @@ local function load_inventory_context(options)
 		is_running = function() return ctx.active.wpm_widget end,
 		stop = invoke("wpm_widget", "pause"),
 		resume_after_pause = invoke("wpm_widget", "resume"),
-	}
-	package.loaded["keyboard.engine.runtime.onboarding"] = {
-		stop = invoke("remap_onboarding", "pause"),
 	}
 	package.loaded["core.ui.ui.tooltip"] = {
 		hide_forced = invoke("tooltip", "pause"),

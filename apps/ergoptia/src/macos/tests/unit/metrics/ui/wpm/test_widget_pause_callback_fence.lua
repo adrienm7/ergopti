@@ -31,7 +31,6 @@ local FIXTURE_MODULES = {
 	"ai.engine.local_servers.warmup_controller",
 	"ai.engine.api.ollama",
 	"ai.engine.api.remote",
-	"keyboard.engine.runtime.onboarding",
 	"core.ui.ui.tooltip",
 	"shortcuts.engine.script_control",
 }
@@ -265,7 +264,6 @@ helpers.describe("WPM widget callbacks are fenced by a real ScriptControl PAUSE"
 				stop = function() return true end,
 				resume_after_pause = function() return true end,
 			}
-			package.loaded["keyboard.engine.runtime.onboarding"] = { stop = function() return true end }
 
 			local ScriptControl = require("shortcuts.engine.script_control")
 			helpers.assert_true(ScriptControl.pause_all())

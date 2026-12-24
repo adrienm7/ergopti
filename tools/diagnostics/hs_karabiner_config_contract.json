@@ -1,6 +1,6 @@
 {
 	"schema_version": 1,
-	"contract": "karabiner.build-merge",
+	"contract": "karabiner.build-publish",
 	"presets": ["default", "recommended"],
 	"switches": [false, true],
 	"mode_values": { "normal": 1, "pause": 2 },
@@ -8,7 +8,7 @@
 	"minimum_manipulators": 30,
 	"summary_fixed": {
 		"schema_version": 1,
-		"contract": "karabiner.build-merge",
+		"contract": "karabiner.build-publish",
 		"runtime": "native Hammerspoon",
 		"publication_scope": "private-file-only",
 		"complete": true,

@@ -10,54 +10,6 @@ local helpers = require("tests.helpers")
 local with_fixture = require("tests.support.remap_transaction_fixture")
 
 helpers.describe("karabiner pause/resume API exposes the complete transaction boundary", function()
-	helpers.it("HS-011 withholds PAUSED while onboarding installer settlement refuses", function()
-		with_fixture(function(fixture)
-			local remap, calls = fixture.load_enabled_remap({ onboarding_stop_succeeds = false })
-			local result, reason = nil, nil
-
-			helpers.assert_true(remap.pause(function(ok, detail)
-				result, reason = ok, detail
-			end) == false)
-			helpers.assert_true(result == false)
-			helpers.assert_eq(reason, "onboarding-stop-incomplete")
-			helpers.assert_eq(calls.onboarding_stop_attempts, 1)
-			helpers.assert_eq(#calls.pause_callbacks, 0,
-				"PAUSE must not reach the lease while installer cleanup is unsettled")
-			helpers.assert_eq(calls.lease_phase, "active")
-
-			calls.onboarding_stop_succeeds = true
-			helpers.assert_true(remap.pause(function(ok) result = ok end))
-			helpers.assert_eq(calls.onboarding_stop_attempts, 2)
-			helpers.assert_eq(#calls.pause_callbacks, 1)
-			calls.pause_callbacks[1](true, "paused")
-			helpers.assert_true(result == true)
-		end)
-	end)
-
-	helpers.it("HS-011 resumes the same PAUSE automatically after installer settlement", function()
-		with_fixture(function(fixture)
-			local remap, calls, installer = fixture.load_remap_with_real_onboarding()
-			local result = nil
-
-			helpers.assert_true(remap.pause(function(ok) result = ok end),
-				"the real installer termination signal must be joined, not treated as exit")
-			helpers.assert_nil(result)
-			helpers.assert_eq(#calls.pause_callbacks, 0,
-				"native PAUSE must wait below installer settlement")
-			helpers.assert_eq(installer.task.terminate_calls, 1)
-			helpers.assert_eq(#installer.outcomes, 0)
-
-			installer.task:complete(1, "", "cancelled")
-			helpers.assert_eq(#installer.outcomes, 1)
-			helpers.assert_true(installer.outcomes[1].ok == false)
-			helpers.assert_eq(#calls.pause_callbacks, 1,
-				"the retained continuation must request PAUSE without a second user action")
-			helpers.assert_nil(result)
-			calls.pause_callbacks[1](true, "paused")
-			helpers.assert_true(result == true)
-		end)
-	end)
-
 	for _, mode in ipairs({ "throw", "false" }) do
 		helpers.it("contains a PAUSE request returning " .. mode, function()
 			with_fixture(function(fixture)

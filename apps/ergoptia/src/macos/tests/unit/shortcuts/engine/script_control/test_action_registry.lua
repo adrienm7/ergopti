@@ -365,7 +365,7 @@ helpers.describe("Karabiner layout-change must NOT kill the script-control event
 		-- Selected by a declaration unique to keyboard/engine/init.lua rather than by
 		-- path, so moving or splitting the module cannot turn this invariant
 		-- into a path error.
-		local src = helpers.read_driver_source("local KARABINER_KE_TILDE_PATH")
+		local src = helpers.read_driver_source("local KARABINER_OUT = nil")
 		helpers.assert_true(src ~= nil, "keyboard/engine/init.lua source must be locatable")
 		if not src then return end
 
@@ -401,7 +401,7 @@ helpers.describe("Karabiner layout-change must respect pause (« pause = tout é
 		-- Selected by a declaration unique to keyboard/engine/init.lua rather than by
 		-- path, so moving or splitting the module cannot turn this invariant
 		-- into a path error.
-		local src = helpers.read_driver_source("local KARABINER_KE_TILDE_PATH")
+		local src = helpers.read_driver_source("local KARABINER_OUT = nil")
 		helpers.assert_true(src ~= nil, "keyboard/engine/init.lua source must be locatable")
 		if not src then return end
 		helpers.assert_true(src:find("is_paused", 1, true) ~= nil,

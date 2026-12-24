@@ -38,7 +38,7 @@
 	"tests:fixtures/gestures": "linux+windows",
 	"tests:fixtures/hotstrings": "windows",
 	"tests:fixtures/karabiner_configs": "macos",
-	"tests:fixtures/keyboard": "linux+windows",
+	"tests:fixtures/keyboard": "linux+macos+windows",
 	"tests:fixtures/keystats": "macos",
 	"tests:fixtures/layouts": "macos+windows",
 	"tests:fixtures/llm_responses": "macos",
@@ -228,7 +228,6 @@
 	"tree:vendor": "linux+macos+windows",
 	"tree:vendor/64bit": "windows",
 	"tree:vendor/hs_asm": "macos",
-	"tree:vendor/karabiner-elements": "macos",
 	"tree:vendor/keyboard_layout": "windows",
 	"tree:vendor/remap-runtime": "macos"
 }

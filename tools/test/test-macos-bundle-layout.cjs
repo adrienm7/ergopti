@@ -99,7 +99,7 @@ const launcherSwift = fs
 const launcherTools = [
 	...launcherSwift.matchAll(/Contents\/Resources\/Tools\/([A-Za-z0-9_-]+)\//g)
 ].map((match) => match[1]);
-// The app now bundles no tool at all (Karabiner-Elements and Ollama are both
+// The app now bundles no tool at all (its Karabiner runtime and Ollama are both
 // installed on demand), so an empty scan is proven rather than blind only while
 // the build creates no Tools folder either.
 if (launcherTools.length === 0 && /\$tools_dir\b|Resources\/Tools\/[A-Za-z]/.test(build)) {

@@ -12,6 +12,9 @@
 
 local helpers = require("tests.helpers")
 
+local OWNED_FILE = require("keyboard.adapters.karabiner.ke_paths").OWNED.CONFIG_FILE:gsub("^~", "/Users/me")
+local USER_FILE = "/Users/me/.config/karabiner/karabiner.json"
+
 local OWNED_MODULES = {
 	"keyboard.engine.runtime.defaults",
 	"keyboard.engine.runtime.config",
@@ -35,7 +38,7 @@ local function run_disabled_init(removal_succeeds)
 	return helpers.with_stub_scope(OWNED_MODULES, function()
 		local calls = {
 			build = 0,
-			merge = 0,
+			deploy = 0,
 			token = 0,
 			lease_start = 0,
 			execute = 0,
@@ -70,7 +73,6 @@ local function run_disabled_init(removal_succeeds)
 			compute_non_canonical_combos = function() return {} end,
 			load_user_config = function()
 				return {
-					runtime = "shared",
 					enabled = false,
 					tap_hold_config = { left_shift = { tap = "none", hold = "none" } },
 					mod_combos_config = {},
@@ -88,9 +90,9 @@ local function run_disabled_init(removal_succeeds)
 				calls.build = calls.build + 1
 				return nil, "a disabled startup must not build a generation"
 			end,
-			merge_and_deploy_config = function()
-				calls.merge = calls.merge + 1
-				return false, "a disabled startup must not merge through the generator"
+			deploy_owned_config = function()
+				calls.deploy = calls.deploy + 1
+				return false, "a disabled startup must not deploy through the generator"
 			end,
 			KE_PHYSICAL_KC_LOG = nil,
 		}
@@ -117,7 +119,6 @@ local function run_disabled_init(removal_succeeds)
 			status = function() return "idle", { phase = "idle" } end,
 		}
 		package.loaded["keyboard.adapters.karabiner.ke_lifecycle"] = {
-			open_gui = function() return true end,
 			stop = function() end,
 			notify_ready = function() end,
 		}
@@ -158,8 +159,9 @@ local function run_disabled_init(removal_succeeds)
 				usleep = function() end,
 			},
 		})
+		require("tests.support.keyboard.engine.admitted_runtime").bind(remap)
 		calls.init_result = remap.init({
-			expand_path = function(path) return "/Users/me/.config/karabiner/karabiner.json" end,
+			expand_path = function(path) return (path:gsub("^~", "/Users/me")) end,
 		})
 		calls.enabled = remap.get_enabled()
 		return calls
@@ -181,11 +183,10 @@ helpers.describe("disabled Karabiner startup rule removal", function()
 		local calls = run_disabled_init(true)
 		helpers.assert_eq(calls.init_result, true)
 		helpers.assert_eq(calls.enabled, false)
-		helpers.assert_eq(#calls.removals, 1)
-		helpers.assert_eq(calls.removals[1], "/Users/me/.config/karabiner/karabiner.json",
-			"the remover must act on the resolved karabiner.json")
+		helpers.assert_eq(calls.removals, { OWNED_FILE, USER_FILE },
+			"the remover must act on Ergopti's own file, then on the user's")
 		helpers.assert_eq(calls.build, 0, "an off switch must not build a generation")
-		helpers.assert_eq(calls.merge, 0, "an off switch must not re-encode karabiner.json")
+		helpers.assert_eq(calls.deploy, 0, "an off switch must not write a generated karabiner.json")
 		helpers.assert_eq(calls.token, 0, "an off switch must not allocate a lease token")
 		helpers.assert_eq(calls.lease_start, 0,
 			"an off switch must not start the watchdog or activate a lease")
@@ -197,7 +198,7 @@ helpers.describe("disabled Karabiner startup rule removal", function()
 		local calls = run_disabled_init(false)
 		helpers.assert_eq(calls.init_result, true,
 			"a file left untouched for the user is not a startup failure")
-		helpers.assert_eq(#calls.removals, 1)
-		helpers.assert_eq(calls.build + calls.merge + calls.token + calls.lease_start + calls.execute, 0)
+		helpers.assert_eq(calls.removals, { OWNED_FILE, USER_FILE })
+		helpers.assert_eq(calls.build + calls.deploy + calls.token + calls.lease_start + calls.execute, 0)
 	end)
 end)

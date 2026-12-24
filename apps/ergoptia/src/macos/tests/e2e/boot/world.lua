@@ -7,7 +7,7 @@
 --- init.lua can boot on: a launcher that exported its environment and is alive,
 --- a native logger worker that acknowledges every record, a virtual clock that
 --- fires timers in order, windows and tasks that answer like their native
---- counterparts, a set-up Karabiner-Elements with a ready remap guardian, and a
+--- counterparts, the user's own Karabiner-Elements, a ready remap guardian, and a
 --- file-system guard over the installed application. Everything between those
 --- edges is production code.
 ---
@@ -35,6 +35,8 @@
 ---    task whose executable has no arm64 slice runs under Rosetta, and macOS
 ---    tells the user an Intel app is starting: recorded as E2E_ROSETTA.
 --- ==============================================================================
+
+local InstalledRuntime = require("tests.e2e.boot.installed_runtime")
 
 local M = {}
 
@@ -149,15 +151,12 @@ local function redirect(machine_root, path)
 	return path
 end
 
---- Populates a Mac on which Karabiner-Elements is installed and running and
---- its DriverKit extension is activated: the state every Tap-Hold user is in.
+--- Populates a Mac on which the user's own Karabiner-Elements is installed, with
+--- a configuration of its own that no boot may change, and is not running.
 --- @param machine_root string
 --- @param home string
 function M.install_karabiner(machine_root, home)
-	local support = machine_root .. "/Library/Application Support/org.pqrs/Karabiner-Elements"
 	M.write_file(machine_root .. "/Applications/Karabiner-Elements.app/Contents/Info.plist", "<plist/>\n")
-	M.write_file(support .. "/bin/karabiner_cli", "#!/bin/sh\n")
-	M.write_file(support .. "/Karabiner-Core-Service.app/Contents/MacOS/Karabiner-Core-Service", "#!/bin/sh\n")
 	M.write_file(home .. "/.config/karabiner/karabiner.json", [[{
     "profiles": [
         {
@@ -463,7 +462,7 @@ local function enabled_input_sources()
 	return "(\n" .. table.concat(records, ",\n") .. ")\n"
 end
 
--- The options karabiner_cli defines (Karabiner-Elements 16,
+-- The options the runtime's command line tool defines (Karabiner-Elements 16,
 -- src/bin/cli/src/main.cpp).
 local KARABINER_CLI_OPTIONS = {
 	["select-profile"] = true, ["show-current-profile-name"] = true, ["list-profile-names"] = true,
@@ -583,7 +582,7 @@ local function machine_answer(path, args, helper, environment, launcher_environm
 		local answer = HELPER_ROLE_ANSWERS[args[1]]
 		if answer then return { code = 0, stdout = answer } end
 	end
-	if path:match("/karabiner_cli$") then
+	if path == require("keyboard.adapters.karabiner.ke_paths").OWNED.CLI then
 		-- cxxopts answers any option Karabiner-Elements does not define with exit
 		-- status 2 (src/bin/cli/src/main.cpp); the CLI reads no user variable.
 		for _, arg in ipairs(args) do
@@ -594,6 +593,8 @@ local function machine_answer(path, args, helper, environment, launcher_environm
 		end
 		return { code = 0 }
 	end
+	local runtime_answer = InstalledRuntime.answer(path, args, file_exists)
+	if runtime_answer then return runtime_answer end
 	if path == "/usr/bin/open" then
 		-- open(1) refuses a file that does not exist; a missing target is a
 		-- window or file the user asked for and never saw.
@@ -660,11 +661,6 @@ M.ARCHITECTURES = { "arm64", "x86_64" }
 --- @return table answers { substring, output, success }
 local function execute_answers(arch)
 	return {
-		{ "systemextensionsctl list", "1 extension(s)\n--- com.apple.system_extension.driver_extension\n"
-			.. "enabled\tactive\tteamID\tbundleID (version)\tname\t[state]\n"
-			.. "*\t*\tG43BCU2T37\torg.pqrs.Karabiner-DriverKit-VirtualHIDDevice (1.8.0/1.8.0)\t"
-			.. "org.pqrs.Karabiner-DriverKit-VirtualHIDDevice\t[activated enabled]\n", true },
-		{ "/usr/bin/pgrep", "123\n", true },
 		{ "uname -m", arch .. "\n", true },
 		{ "sw_vers -productVersion", "15.5\n", true },
 	}
@@ -1395,6 +1391,7 @@ function M.install(hs, options)
 	install_natives(hs, env, options.arch, options.machine_root)
 	install_extension_searcher(hs)
 	install_file_system(hs, options)
+	InstalledRuntime.bind_capture({ home = options.home, exists = file_exists, write = M.write_file })
 	-- This headless world models an empty SQLite database, including the native
 	-- backup/revision protocol used by first-run aggregate recovery.
 	require("tests.e2e.boot.empty_sqlite").install(hs,

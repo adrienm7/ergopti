@@ -2,83 +2,71 @@
 
 ## Purpose
 
-This module generates ErgoptiPlus complex modifications and merges them into the user's existing `karabiner.json`. It also persists the ErgoptiPlus remapping preferences stored in the shared `tap_hold.toml` (`_shared/tap_hold/data/SCHEMA.md`; an old `config_karabiner.toml` is carried over once).
+This module generates ErgoptiPlus complex modifications and deploys them as the complete configuration of Ergopti's own Karabiner runtime. It also persists the ErgoptiPlus remapping preferences stored in the shared `tap_hold.toml` (`_shared/tap_hold/data/SCHEMA.md`; an old `config_karabiner.toml` is carried over once).
 
 Its tap-holds and chords are configured under the same "Tap-Holds" menu
 Windows uses.
 
-## Runtime modes
+## Runtime
 
-[ADR 011](../../../../docs/adr/011-owned-karabiner-runtime.md) defines two modes.
-Owned is the default since the release after 1.0.9; shared stays as a
-hand-written `[karabiner] runtime = "shared"` until it is retired. The sections
-after this one describe the shared mode's merge and lease, which the owned mode
-reuses for its own file.
+[ADR 011](../../../../docs/adr/011-owned-karabiner-runtime.md) defines the one
+runtime. Ergopti installs and drives no Karabiner-Elements application: it runs
+its own background runtime, the unmodified pqrs VirtualHIDDevice plus a
+self-signed headless fork of Karabiner-Elements 16.3.0 (Core-Service,
+Console-User-Server and its command line tool) that also streams the physical
+keys to the keystats. The runtime reads a complete configuration owned by
+Ergopti instead of the user's `~/.config/karabiner`. The user's own
+Karabiner-Elements processes are never killed, unloaded, launched or restarted
+by the driver; the one exception is the consented quit and restore of ADR 011,
+decision 3.
 
-- **Shared (legacy, hand-written fallback).** Onboarding installs the official
-  Karabiner-Elements 16.0.0 application and ErgoptiPlus merges its token-scoped
-  rules into the user's `karabiner.json`. Karabiner-Elements is then shared,
-  multi-process infrastructure: its UI and menubar process, root Core Service
-  (called `karabiner_grabber` before v15.7), console user server, user/session
-  agents, observers, watchers, extensions and
-  `Karabiner-VirtualHIDDevice-Daemon`/DriverKit helpers are never owned, killed,
-  unloaded, launched or restarted by ErgoptiPlus, and the user's personal rules
-  stay active alongside the generated ones.
-- **Owned (decided 2026-09-29, the default).** No Karabiner-Elements
-  application. Ergopti runs its own background runtime: the unmodified pqrs
-  VirtualHIDDevice plus a self-signed headless fork of Karabiner-Elements
-  16.3.0 (Core-Service, Console-User-Server, `karabiner_cli`) that also streams
-  the physical keys to the keystats. It runs only while Tap-Hold is on, reads a
-  complete configuration owned by Ergopti instead of the user's
-  `~/.config/karabiner`, and, through the menu option « close other Karabiner
-  instances » (on by default), quits any other active Karabiner while it runs.
-  The HS-274 delivery plan lists the work packages that build it.
+The shared mode, which merged token-scoped rules into the user's own
+`karabiner.json`, was removed on 2026-12-24. `[karabiner] runtime` in
+`tap_hold.toml` is a retired key: whatever it holds, it is ignored and named
+once in the log (`RETIRED_KEYS`).
 
-  Lua side (WP6 and WP7): `../adapters/runtime/owner.lua` admits the runtime (pinned
-  artifact, install, VirtualHIDDevice version through `../adapters/runtime/vhid.lua`,
-  launchd jobs, other running Karabiner) and names every refusal, then requests
-  the physical capture. The signed launcher's installed-source role owns the
-  Console (ADR 011, decision 8), so the owner spawns no process and is ready
-  only when the capture admits its first stream. It is reached unless
-  `tap_hold.toml` holds `[karabiner] runtime = "shared"`
-  (`Config.RUNTIME_DEFAULT` is `owned`). `../adapters/karabiner/ke_paths.lua` selects the command line tool of
-  the runtime once, `Generator.deploy_owned_config` writes the complete file
-  under `~/Library/Application Support/Ergoptia/karabiner/`, and
-  `onboarding.health_check("owned")` checks the owned install. The real ports
-  (`diagnostics/adapters/runtime_owner_ports.lua`) observe read-only, bind the consented
-  closer of another Karabiner (`keyboard/adapters/karabiner/coexistence.lua`, Karabiner's
-  own quit steps, hidden `[karabiner] close_other_instances`, default `true`) and
-  the capture port (`diagnostics/adapters/runtime_capture_port.lua` over
-  `layouts/adapters/installed_physical_source.lua`). The artifact comes from
-  `vendor/remap-runtime/manifest.json`, which pins `16.3.0-ergopti.6`, the
-  hosted `runtime-artifact` job's digest, published under the prerelease
-  `remap-runtime-v16.3.0-ergopti.6` and written by the `apply` command of
-  `tools/build/remap_runtime_publish.py`; `../adapters/runtime/artifact_fetch.lua`
-  downloads and verifies it into
-  `~/Library/Application Support/Ergoptia/RemapRuntime/` on the first
-  admission and reuses it after. A missing runtime is offered once by itself:
-  the launcher's install role (`keyboard/adapters/runtime/install.lua`) runs that
-  helper behind one administrator prompt, which publishes the files, starts the
-  Core service and loads the VirtualHIDDevice job (installing pqrs' pinned
-  package first when no driver is installed); a Tap-Holds row retries it. The
-  artifact is the signed privileged
-  helper `Ergoptia-Runtime-Installer.app` with the runtime products sealed in its
-  `Contents/Resources/OwnedRuntime/` (the `runtime-artifact` job runs
-  `remap_runtime_build.py --package-owned`); the launcher's administrator install
-  stages that helper from `<version>/payload/` once the receipt names the pinned digest. `../adapters/runtime/activation.lua` is the
-  maintainer's rule: while Ergopti runs and is not paused ours runs and closes
-  the user's Karabiner, which a notification and a Tap-Holds row say; a pause
-  or a quit stops ours and gives theirs back when Ergopti closed it. An owned boot also removes the rules
-  an earlier shared-mode build merged into the user's `karabiner.json`. The Swift lease
-  worker and guardian accept the owned `ergoptia_remap_cli` next to the shared
-  tool, and the guardian record names the runtime. When another
-  VirtualHIDDevice version blocks the runtime (`virtual_hid_incompatible`), a
-  Tap-Holds row offers the driver-only update: after an explicit confirmation
-  (`keyboard/ui/virtual_hid_update.lua`), `../adapters/runtime/vhid_update.lua` downloads the
-  manifest's pinned pqrs package, checks its size and digest, then one
-  administrator shell checks the digest and pqrs' installer signature again on
-  a root-owned copy before `/usr/sbin/installer`, and pqrs' manager asks macOS
-  to activate it; the driver reloads after the report.
+`../adapters/runtime/owner.lua` admits the runtime (pinned
+artifact, install, VirtualHIDDevice version through `../adapters/runtime/vhid.lua`,
+launchd jobs, other running Karabiner) and names every refusal, then requests
+the physical capture. The signed launcher's installed-source role owns the
+Console (ADR 011, decision 8), so the owner spawns no process and is ready
+only when the capture admits its first stream. `../adapters/karabiner/ke_paths.lua`
+names the runtime's files once and `Generator.deploy_owned_config` writes the
+complete file under `~/Library/Application Support/Ergoptia/karabiner/`. The real ports
+(`diagnostics/adapters/runtime_owner_ports.lua`) observe read-only, bind the consented
+closer of another Karabiner (`keyboard/adapters/karabiner/coexistence.lua`, Karabiner's
+own quit steps, hidden `[karabiner] close_other_instances`, default `true`) and
+the capture port (`diagnostics/adapters/runtime_capture_port.lua` over
+`layouts/adapters/installed_physical_source.lua`). The artifact comes from
+`vendor/remap-runtime/manifest.json`, which pins the version and
+the digest of the hosted `runtime-artifact` job, published under a
+`remap-runtime-v…` prerelease and written by the `apply` command of
+`tools/build/remap_runtime_publish.py`; `../adapters/runtime/artifact_fetch.lua`
+downloads and verifies it into
+`~/Library/Application Support/Ergoptia/RemapRuntime/` on the first
+admission and reuses it after. A missing runtime is offered once by itself:
+the launcher's install role (`keyboard/adapters/runtime/install.lua`) runs that
+helper behind one administrator prompt, which publishes the files, starts the
+Core service and loads the VirtualHIDDevice job (installing pqrs' pinned
+package first when no driver is installed); a Tap-Holds row retries it. The
+artifact is the signed privileged
+helper `Ergoptia-Runtime-Installer.app` with the runtime products sealed in its
+`Contents/Resources/OwnedRuntime/` (the `runtime-artifact` job runs
+`remap_runtime_build.py --package-owned`); the launcher's administrator install
+stages that helper from `<version>/payload/` once the receipt names the pinned digest. `../adapters/runtime/activation.lua` is the
+maintainer's rule: while Ergopti runs and is not paused ours runs and closes
+the user's Karabiner, which a notification and a Tap-Holds row say; a pause
+or a quit stops ours and gives theirs back when Ergopti closed it. The Swift lease
+worker and guardian still accept the official command line tool next to
+`ergoptia_remap_cli`, and the guardian record names the runtime, so a token an
+older build left active is still fenced after an update. When another
+VirtualHIDDevice version blocks the runtime (`virtual_hid_incompatible`), a
+Tap-Holds row offers the driver-only update: after an explicit confirmation
+(`keyboard/ui/virtual_hid_update.lua`), `../adapters/runtime/vhid_update.lua` downloads the
+manifest's pinned pqrs package, checks its size and digest, then one
+administrator shell checks the digest and pqrs' installer signature again on
+a root-owned copy before `/usr/sbin/installer`, and pqrs' manager asks macOS
+to activate it; the driver reloads after the report.
 
 ## « Ergopti uses Karabiner »
 
@@ -89,16 +77,11 @@ enabled` is never read: builds before 2026-09-22 wrote `enabled = false` on
 first launch without asking, so honouring it would silently turn remapping off
 after an update. A save drops it. It is read before any lease or guardian work:
 off means no generation token, no lease worker, and every rule carrying the
-exact ErgoptiPlus marker removed from `karabiner.json` by
-`../adapters/runtime/managed_rule_removal.lua`. That removal cuts exact byte spans instead of
-re-encoding the file, so personal rules stay byte-identical, and it refuses any
-document it cannot prove. Turning the switch off removes the rules only after
-the exact lease reported `STOPPED` and the off decision was persisted. The
-Configuration rows « Ergopti uses Karabiner » and « Remove Ergopti from
-Karabiner » acted on the user's own Karabiner-Elements and were deleted with
-the owned default; the key is now only written by hand, and
-`M.set_enabled` keeps its transaction until shared mode is retired; turning it
-off also removes Ergopti's rules from `karabiner.json` when it already is off.
+exact ErgoptiPlus marker removed from the user's `karabiner.json` (next
+section). Turning the switch off removes them only after the exact lease
+reported `STOPPED` and the off decision was persisted. No menu row writes the
+key: it is only written by hand, and `M.set_enabled` keeps its transaction for
+the restore of a configuration.
 
 ## Virtual keyboard type
 
@@ -151,17 +134,22 @@ unrevoked tombstone, and dependent Hammerspoon resources are started only after
 fresh exact generation. Pause, resume and stop are acknowledged operations.
 Stale callbacks and stale native workers can affect only their captured token.
 
-## User-config isolation
+## The user's Karabiner configuration
 
-The generator removes or replaces only rules carrying an exact ErgoptiPlus marker. Profiles, devices, parameters, virtual-HID settings, and personal complex modifications are preserved. Historical unleased ErgoptiPlus blocks are migrated only when their complete structure can be proven; ambiguous rules are left untouched and deployment fails instead of deleting user data.
+Ergopti writes its rules to its own file only. The user's
+`~/.config/karabiner/karabiner.json` is touched for one reason: builds that had
+the shared mode merged their rules into it. A boot removes every rule carrying
+the exact ErgoptiPlus marker (`M._owned.retire_shared_rules`, through
+`../adapters/runtime/managed_rule_removal.lua`). That removal cuts exact byte
+spans instead of re-encoding the file, so profiles, devices, parameters and
+personal rules stay byte-identical, and it refuses any document it cannot prove.
+Rules older builds wrote without the marker are left alone. The file is also
+left alone when `ERGOPTI_KARABINER_OUT` redirects the deployed rules, as tests
+do.
 
-Publication uses the filesystem adapter's proven atomic-write path. The complete
-merged file is staged beside the resolved target and renamed into place, so
-Karabiner never observes a partially written JSON document. Symlink routes are
-revalidated around publication and ambiguous staging artefacts are retained for
-diagnosis. Stock Karabiner does not participate in an ErgoptiPlus lock or
-compare-and-swap protocol, so ErgoptiPlus makes no claim that it can preserve a
-personal edit made concurrently between its read and rename.
+Both files are published through the filesystem adapter's proven atomic-write
+path: the complete file is staged beside the resolved target and renamed into
+place, so a reader never observes a partially written JSON document.
 
 `tap_hold.toml` is the single runtime truth for ErgoptiPlus remapping preferences after first launch. Defaults are recomputed only when the user explicitly resets them.
 
@@ -169,13 +157,13 @@ personal edit made concurrently between its read and rename.
 
 | Port          | Usage                                                                            |
 | ------------- | -------------------------------------------------------------------------------- |
-| `FileSystem`  | Read/write `tap_hold.toml`, inspect and atomically deploy `karabiner.json`       |
+| `FileSystem`  | Read/write `tap_hold.toml`, atomically deploy the owned `karabiner.json`         |
 | `Storage`     | Persist ErgoptiPlus preferences between sessions                                 |
 | `ShellRunner` | Retain the signed native lease worker and its detached exact-revocation fallback |
 
 ## Canonical data
 
-Karabiner-Elements is macOS-specific, so its action definitions live beside the driver:
+Karabiner is macOS-specific, so its action definitions live beside the driver:
 
 - `keyboard/data/actions.json` — canonical action dictionary
 - `keyboard/data/tap_hold_keys.json` — tap/hold key definitions
@@ -183,9 +171,6 @@ Karabiner-Elements is macOS-specific, so its action definitions live beside the 
 
 The navigation layer is not static data: `keyboard/engine/layers/nav_layer.lua` builds
 its rule from the user's `layers.toml` on every regeneration (no file, no rule).
-`keyboard/data/legacy_layer_keys.json` is the hand-written layer every
-release before that appended verbatim; it is never deployed, only compared, to
-prove and remove an older unleased ErgoptiPlus block.
 
 The module optionally supplies its live managed output keycodes to `modules.keystats.kc_bridge`; that set remains empty unless an exact lease has acknowledged `READY`. It is diagnostic only: the keystats never suppresses a credit because a keycode is a managed output, since the same keycode is also a real key (HS-274).
 
@@ -193,14 +178,13 @@ The module optionally supplies its live managed output keycodes to `modules.keys
 
 | Function                       | Description                                                                              |
 | ------------------------------ | ---------------------------------------------------------------------------------------- |
-| `M.init(file_system)`          | Load preferences and data, migrate proven legacy rules, and start an enabled lease       |
-| `M.regenerate()`               | Build and merge a fresh token-scoped rule set, then start its lease                      |
+| `M.init(file_system)`          | Load preferences and data, retire earlier builds' merged rules, start an enabled lease   |
+| `M.regenerate()`               | Build and deploy a fresh token-scoped rule set, then start its lease                     |
 | `M.pause()` / `M.resume()`     | Request an acknowledged pause transition for the active generation                       |
 | `M.set_enabled(value)`         | Enable or disable only ErgoptiPlus remapping; off removes its rules                      |
 | `M.guardian_state()`           | Guardian state for diagnostics: ready, requires_approval, unavailable, not_used, unknown |
 | `M.set_approval_presenter(fn)` | Register the boot's Login Items steps, offered before the approval banner                |
 | `M.stop()`                     | Stop ErgoptiPlus resources and revoke its exact lease                                    |
-| `M.shutdown(reason)`           | Revoke the exact lease for quit or reload without touching shared Karabiner processes    |
-| `M.open_gui()`                 | Open the stock Karabiner-Elements UI on an explicit user request                         |
+| `M.shutdown(reason)`           | Revoke the exact lease for quit or reload without touching the user's Karabiner          |
 
 Menu setters update the in-memory ErgoptiPlus configuration and call `M.regenerate()`; they never take ownership of the Karabiner application or services.

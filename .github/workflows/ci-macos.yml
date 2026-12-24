@@ -2289,9 +2289,6 @@ jobs:
           test -x "$diagnostic_luajit"
           ERGOPTI_DIAGNOSTIC_LUA54="$diagnostic_lua54" ERGOPTI_DIAGNOSTIC_LUAJIT="$diagnostic_luajit" python3 tools/diagnostics/macos_launch_gate_test.py
 
-      # The build no longer downloads Karabiner-Elements: onboarding fetches the
-      # pinned DMG on a user's first run. Validating the pin here makes a bad
-      # bump fail CI instead of that first install.
       # The launch observer's unit tests run on every build, not only on a
       # release: on 2026-12-16 their fixture broke on main alone, twice,
       # because dev never reached the release-only smoke step of Build. They
@@ -2302,10 +2299,6 @@ jobs:
         shell: bash
         timeout-minutes: 3
         run: python3 tools/diagnostics/macos_release_launch_test.py
-
-      - name: Validate the Karabiner-Elements pin onboarding downloads
-        if: ${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'launcher-native' }}
-        run: python3 -m unittest discover -s tools/build -p 'karabiner_manifest_test.py'
 
       # Native producer and receiving run independently of the Brew/package branch.
       # Both advertised architectures are mandatory even for unpublished manual CI.

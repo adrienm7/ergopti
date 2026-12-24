@@ -30,8 +30,8 @@ helpers.describe("Generator: public surface", function()
 		helpers.assert_eq(type(Generator.build_karabiner_json), "function")
 	end)
 
-	helpers.it("exposes merge_into_existing_config", function()
-		helpers.assert_eq(type(Generator.merge_into_existing_config), "function")
+	helpers.it("exposes deploy_owned_config", function()
+		helpers.assert_eq(type(Generator.deploy_owned_config), "function")
 	end)
 
 	helpers.it("exposes deploy_file", function()

@@ -6,9 +6,8 @@
 --- The one Lua owner of the Ergopti background Karabiner runtime (ADR 011,
 --- HS-274): it decides whether the runtime may run on this Mac, requests the
 --- user side of the runtime after the owned configuration exists, restarts it
---- only on explicit request, and stops it. Dormant: nothing requires this module
---- at default boot, and every effect goes through a port, so the whole state
---- machine is testable with fakes.
+--- only on explicit request, and stops it. Every effect goes through a port, so
+--- the whole state machine is testable with fakes.
 ---
 --- FEATURES & RATIONALE:
 --- 1. Explicit Ownership: `init` binds the ports once and refuses a second
@@ -17,7 +16,7 @@
 --- 2. Named Unavailability, Never a Fallback: a missing install, an
 ---    incompatible VirtualHIDDevice, another running Karabiner or an unpinned
 ---    artifact each produce `unavailable` with a stable reason and a sentence
----    explaining it. The owner never selects the shared runtime on its own.
+---    explaining it. Nothing else remaps instead.
 --- 3. Read-Only Admission: the privileged jobs (VirtualHIDDevice daemon, Core
 ---    service) belong to the installer, so admission only observes them. This
 ---    module spawns no process at all.

@@ -4,9 +4,9 @@
 --- MODULE: The Shipped Rule Graph Deploys
 --- DESCRIPTION:
 --- Builds the Karabiner configuration from the shipped catalogues and rule
---- files, as the app does at boot, and hands it to the merge that deploys it:
---- every preset and switch position must pass the merge's own validation, and
---- merging into an existing karabiner.json edits the selected profile only.
+--- files, as the app does at boot, and hands it to the writer that deploys it:
+--- every preset and switch position must pass the writer's own validation, and
+--- an identical document is never published twice.
 --- The JSON files are decoded by the hs stub, which shares equal JSON values
 --- the way Hammerspoon's LuaSkin does.
 ---
@@ -16,9 +16,9 @@
 ---    returned CapsWord's 30 identical conditions lists as one table, and the
 ---    generation gate appended its two conditions to it once per manipulator
 ---    (json-shared-tables).
---- 2. No test built the shipped graph and merged it: the generator tests
----    stopped at the build, whose output the merge alone validates.
---- 3. A graph where two manipulators share a table reached the merge and
+--- 2. No test built the shipped graph and deployed it: the generator tests
+---    stopped at the build, whose output the writer alone validates.
+--- 3. A graph where two manipulators share a table reached the writer and
 ---    failed there with no hint of the cause; the gate now refuses it where
 ---    the graph is built.
 --- ==============================================================================
@@ -30,18 +30,8 @@ local TOKEN        = "0123456789abcdef0123456789abcdef"
 local DATA_DIR     = helpers.driver_root() .. "keyboard/data/"
 local KARABINER_OUT = "/ergopti-test/karabiner/karabiner.json"
 
--- A user's own rule, present in two profiles: hs.json.decode returns the two
--- equal rules lists as one table.
-local EXISTING_WITH_TWIN_PROFILES = [[{
-	"profiles": [
-		{ "name": "Work", "selected": false, "complex_modifications": { "rules": [
-			{ "description": "User rule", "manipulators": [
-				{ "type": "basic", "from": { "key_code": "f18" }, "to": [ { "key_code": "f19" } ] } ] } ] } },
-		{ "name": "Default", "selected": true, "complex_modifications": { "rules": [
-			{ "description": "User rule", "manipulators": [
-				{ "type": "basic", "from": { "key_code": "f18" }, "to": [ { "key_code": "f19" } ] } ] } ] } }
-	]
-}]]
+-- What an earlier version left at the path; the generated document replaces it.
+local EARLIER = '{"profiles":[{"name":"Earlier","selected":true}]}'
 
 --- Loads the generator and the shipped catalogues with an existing file.
 --- @param existing string|nil Content of karabiner.json; nil when absent.
@@ -93,7 +83,8 @@ local function with_generator(existing, json_codec, run, locale_code, layout_id)
 			prepare_parent_for_create = function() return true end,
 			write_if_unchanged = function(path, content, expected)
 				assert(path == KARABINER_OUT, "only the owned private output is writable")
-				if expected.status ~= "ok" or expected.content ~= file_state.content then
+				if expected.status ~= (file_state.content == nil and "absent" or "ok")
+					or expected.content ~= file_state.content then
 					return false, "source changed before publication"
 				end
 				file_state.content = content
@@ -138,7 +129,7 @@ end
 --- @param preset string "default" or "recommended".
 --- @param tap_holds boolean Tap-Holds switch.
 --- @param combinations boolean Key-combinations switch.
---- @return table|nil config, string|nil err, table legacy_rules, table legacy_context
+--- @return table|nil config, string|nil err
 local function build(env, preset, tap_holds, combinations)
 	local state = preset == "recommended"
 		and env.Config.build_recommended_state(env.keys, env.combos)
@@ -154,35 +145,23 @@ helpers.describe("the shipped rule graph deploys (json-shared-tables)", function
 		for _, tap_holds in ipairs({ false, true }) do
 			for _, combinations in ipairs({ false, true }) do
 				local name = string.format(
-					"localized canonical %s graph keeps personal profiles with unused action ambiguity (%s/%s)",
+					"localized canonical %s graph deploys with unused action ambiguity (%s/%s)",
 					preset, tostring(tap_holds), tostring(combinations))
 				helpers.it(name, function()
-					with_generator(EXISTING_WITH_TWIN_PROFILES, nil, function(env)
+					with_generator(EARLIER, nil, function(env)
 						local by_id = {}
 						for _, action in ipairs(env.actions) do by_id[action.id] = action end
 						helpers.assert_eq(by_id.cmd_tab.label, by_id.alt_tab_apps.label,
 							"the actual French registry aliases reproduce the native label collision")
 						helpers.assert_eq(by_id.cmd_tab.karabiner_to[1].key_code, "tab")
 						helpers.assert_eq(by_id.alt_tab_apps.karabiner_to[1].key_code, "f17")
-						local generated, detail, legacy, context = build(env, preset, tap_holds, combinations)
+						local generated, detail = build(env, preset, tap_holds, combinations)
 						helpers.assert_not_nil(generated, detail)
-						local source = require("core.fs.adapters.json_codec").decode(EXISTING_WITH_TWIN_PROFILES)
-						local merged, merge_error, snapshot = env.Generator.merge_into_existing_config(
-							generated, KARABINER_OUT, legacy, context)
-						helpers.assert_not_nil(merged, merge_error)
-						helpers.assert_eq(snapshot.content, EXISTING_WITH_TWIN_PROFILES)
-						helpers.assert_true(helpers.deep_equal(merged.profiles[1], source.profiles[1]),
-							"the inactive personal profile must remain structurally exact")
-						helpers.assert_true(helpers.deep_equal(
-							merged.profiles[2].complex_modifications.rules[1],
-							source.profiles[2].complex_modifications.rules[1]),
-							"the selected personal rule must remain structurally exact")
-						local deployed, deploy_error = env.Generator.merge_and_deploy_config(
-							generated, KARABINER_OUT, legacy, context)
+						local deployed, deploy_error = env.Generator.deploy_owned_config(generated, KARABINER_OUT)
 						helpers.assert_true(deployed, deploy_error)
 						helpers.assert_eq(env.file_state.writes, 1, "the exact source receipt owns one publication")
-						local repeated, repeat_detail, attempts = env.Generator.merge_and_deploy_config(
-							generated, KARABINER_OUT, legacy, context)
+						local repeated, repeat_detail, attempts = env.Generator.deploy_owned_config(
+							generated, KARABINER_OUT)
 						helpers.assert_true(repeated, repeat_detail)
 						helpers.assert_eq(repeat_detail, "unchanged")
 						helpers.assert_eq(attempts, 0)
@@ -197,15 +176,14 @@ helpers.describe("the shipped rule graph deploys (json-shared-tables)", function
 		for _, tap_holds in ipairs({ true, false }) do
 			for _, combinations in ipairs({ true, false }) do
 				local name = string.format(
-					"%s preset, Tap-Holds %s, key combinations %s: the merge accepts the build (json-shared-tables)",
+					"%s preset, Tap-Holds %s, key combinations %s: the writer accepts the build (json-shared-tables)",
 					preset, tap_holds and "on" or "off", combinations and "on" or "off")
 				helpers.it(name, function()
 					with_generator(nil, nil, function(env)
-						local config, err, legacy_rules, legacy_context = build(env, preset, tap_holds, combinations)
+						local config, err = build(env, preset, tap_holds, combinations)
 						helpers.assert_true(config ~= nil, "build: " .. tostring(err))
-						local merged, merge_err = env.Generator.merge_into_existing_config(
-							config, KARABINER_OUT, legacy_rules, legacy_context)
-						helpers.assert_true(merged ~= nil, "merge: " .. tostring(merge_err))
+						local deployed, deploy_err = env.Generator.deploy_owned_config(config, KARABINER_OUT)
+						helpers.assert_true(deployed, "deploy: " .. tostring(deploy_err))
 					end)
 				end)
 			end
@@ -213,16 +191,17 @@ helpers.describe("the shipped rule graph deploys (json-shared-tables)", function
 	end
 
 	-- (owned-revision-config-keys) The owned runtime loads this document with the
-	-- 9312593e configuration reader, the shared one with 16.0.0's. Between them a
+	-- 9312593e configuration reader; tests/support/karabiner_model.lua models
+	-- 16.0.0's. Between them a
 	-- rule's `enabled` moved to the unresolved JSON, `description_notes` became a
 	-- strictly typed array, `available_since` lost its type check, the global
 	-- update and quit keys were renamed or dropped and profiles gained
 	-- `ignore_pointing_device_events_by_default`, and a device's `ignore` default
 	-- is resolved from its identifiers before loading (a keyboard is still not
 	-- ignored and still drives the Caps Lock LED). Keys outside these lists would
-	-- be read differently by the two runtimes, so a new one needs that comparison
+	-- be read differently by the two revisions, so a new one needs that comparison
 	-- first (tests/support/karabiner_model.lua, OWNED RUNTIME REVISION).
-	helpers.it("(owned-revision-config-keys) emits only keys both runtime revisions read alike", function()
+	helpers.it("(owned-revision-config-keys) emits only keys both Karabiner revisions read alike", function()
 		local DOCUMENT_KEYS = { profiles = true }
 		local PROFILE_KEYS = { name = true, selected = true, complex_modifications = true,
 			virtual_hid_keyboard = true, devices = true }
@@ -255,21 +234,6 @@ helpers.describe("the shipped rule graph deploys (json-shared-tables)", function
 					end
 				end
 			end
-		end)
-	end)
-
-	helpers.it("merging edits the selected profile only, even when another one is equal (json-shared-tables)", function()
-		with_generator(EXISTING_WITH_TWIN_PROFILES, nil, function(env)
-			local config, err, legacy_rules, legacy_context = build(env, "recommended", true, true)
-			helpers.assert_true(config ~= nil, "build: " .. tostring(err))
-			local merged, merge_err = env.Generator.merge_into_existing_config(
-				config, KARABINER_OUT, legacy_rules, legacy_context)
-			helpers.assert_true(merged ~= nil, "merge: " .. tostring(merge_err))
-			local work_rules = merged.profiles[1].complex_modifications.rules
-			helpers.assert_eq(#work_rules, 1, "the unselected profile keeps its one rule")
-			helpers.assert_eq(work_rules[1].description, "User rule")
-			helpers.assert_true(#merged.profiles[2].complex_modifications.rules > 1,
-				"the selected profile receives the managed rules")
 		end)
 	end)
 

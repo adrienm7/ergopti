@@ -52,7 +52,6 @@ local SCRIPT_CONTROL_FIXTURE_MODULES = {
 	"ai.engine.api.remote",
 	"metrics.ui.wpm.menubar",
 	"metrics.ui.wpm.widget",
-	"keyboard.engine.runtime.onboarding",
 	"core.ui.ui.tooltip",
 	"metrics.engine",
 }
@@ -145,7 +144,6 @@ local function exercise_committed_backend_pause()
 			stop = function() return true end,
 			resume_after_pause = function() return true end,
 		}
-		package.loaded["keyboard.engine.runtime.onboarding"] = { stop = function() return true end }
 		package.loaded["core.ui.ui.tooltip"] = { hide_forced = function() return true end }
 		package.loaded["metrics.engine"] = { resync_context = function() return true end }
 

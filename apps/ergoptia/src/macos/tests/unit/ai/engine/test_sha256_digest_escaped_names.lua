@@ -7,16 +7,15 @@
 --- newline. The installers took the first field as the digest, so a file under
 --- a folder holding a backslash never matched its pin: the MLX wheel and lock
 --- fingerprint, the Ollama archive, the native uv wheel, the release stage and
---- the Karabiner installer checksum all refused a genuine file (28 October
---- Linux pass, on ensure-mlx-deps.sh).
+--- the Karabiner checksum all refused a genuine file (28 October Linux pass, on
+--- ensure-mlx-deps.sh).
 ---
 --- The shell installers now share sha256_file_digest (network-retry.sh); the
---- release stage and the Karabiner parser strip the marker themselves.
+--- release stage and the remap runtime's fetcher strip the marker themselves
+--- (the latter is pinned by test_runtime_artifact_fetch.lua).
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local Fixture = require("tests.support.onboarding.install_fixture")
-local Scenario = require("tests.support.onboarding.install_scenarios")
 
 local function quote(value) return "'" .. value:gsub("'", "'\\''") .. "'" end
 
@@ -47,20 +46,6 @@ helpers.describe("SHA-256 of a file whose name shasum escapes (sha256-escaped-na
 			"the fixture reproduces the escaped shasum line: " .. output)
 		local expected = assert(output:match("stdin=(%x+)"), output)
 		helpers.assert_eq(output:match("digest=([^\n]*)"), expected, "the helper names the bare digest")
-	end)
-
-	helpers.it("the Karabiner installer accepts the digest of an escaped name", function()
-		Fixture.with_fixture({}, function(onboarding, calls)
-			local outcomes = {}
-			local task = Scenario.advance_to_stage(onboarding, calls, "checksum", function(ok, detail)
-				outcomes[#outcomes + 1] = { ok = ok, detail = detail }
-			end)
-			task:complete(0, "\\" .. Fixture.TEST_SHA .. "  /Users/a\\\\b/Karabiner.dmg.part\n", "")
-			helpers.assert_eq(#outcomes, 0, "the checksum stage did not refuse: "
-				.. tostring(outcomes[1] and outcomes[1].detail))
-			helpers.assert_eq(#calls.renames, 1, "the verified partial is promoted")
-			helpers.assert_eq(#Scenario.tasks_for_stage(calls, "mount"), 1, "the mount stage follows")
-		end)
 	end)
 
 	helpers.it("no macOS installer takes shasum's first field as the digest unescaped", function()

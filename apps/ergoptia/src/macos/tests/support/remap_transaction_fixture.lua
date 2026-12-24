@@ -23,7 +23,6 @@ local OWNED_MODULES = {
 	"metrics.adapters.kc_bridge",
 	"gestures.engine.engine",
 	"shortcuts.engine",
-	"keyboard.engine.runtime.onboarding",
 	"keyboard.engine",
 	"core.logger.engine.logger",
 	"core.i18n.engine.i18n",
@@ -67,11 +66,6 @@ return function(run, dependencies)
 			package.loaded["core.fs.adapters.file_system"] = dependencies.files
 		end
 		local RealConfig = helpers.load_with_stubs("keyboard.engine.runtime.config")
-		-- This fixture models a Mac on the shared runtime: a file that names no
-		-- runtime reads as shared here, while Ergopti's own runtime is the product default.
-		RealConfig.RUNTIME_DEFAULT = "shared"
-
-		local REAL_ONBOARDING_CACHE_PATH = "/__ergopti_hs011_integration__/Karabiner-Elements.dmg"
 
 		--- Clones a persisted payload so later live publication cannot rewrite evidence.
 		--- @param value any Source value.
@@ -88,8 +82,6 @@ return function(run, dependencies)
 		--- @return table calls
 		local function load_enabled_remap(options)
 			options = options or {}
-			local onboarding_stop_succeeds = options.onboarding_stop_succeeds
-			if onboarding_stop_succeeds == nil then onboarding_stop_succeeds = true end
 			local calls = {
 				stop = 0,
 				stop_reasons = {},
@@ -120,23 +112,12 @@ return function(run, dependencies)
 				gesture_stop_attempts = 0,
 				lifecycle_stop_attempts = 0,
 				lifecycle_stop_failures_remaining = 0,
-				onboarding_stop_attempts = 0,
-				onboarding_stop_succeeds = onboarding_stop_succeeds,
 				lease_phase = options.initially_enabled == false and "prepared"
 					or (options.paused == true and "paused" or "active"),
 				timers = {},
-				first_run_timers = {},
-				timer_after_attempts = 0,
-				timer_cancel_attempts = 0,
-				wizard_runs = 0,
 				rule_removals = {},
-				legacy_removals = {},
-				-- The fourth build return, as the merge receives it.
-				legacy_context = { fixture = "legacy-context" },
-				-- fn(...) -> merge_and_deploy_config results, when set.
+				-- fn(...) -> deploy_owned_config results, when set.
 				deploy_override = nil,
-				-- { ok, detail, removed_count, backup_path } of remove_legacy_rules.
-				legacy_removal_result = nil,
 			}
 			local paused_now = options.paused == true
 			local lease_token = "ffeeddccbbaa99887766554433221100"
@@ -152,8 +133,6 @@ return function(run, dependencies)
 				combo_symmetric = false, tap_dance_fields = { all = {}, max_count = 1 }, tap_dance_risky_keys = {}, tap_hold = {},
 			}
 			package.loaded["keyboard.engine.runtime.config"] = {
-				-- The boot reads this when a file names no runtime (a first launch).
-				RUNTIME_DEFAULT = RealConfig.RUNTIME_DEFAULT,
 				load_available_actions = function()
 					if options.empty_data then return {} end
 					if type(options.real_action_catalogue_path) == "string" then
@@ -176,8 +155,6 @@ return function(run, dependencies)
 					end
 					if options.config_error then return nil, "error" end
 					return {
-						-- This fixture models a Mac on the shared runtime; owned is the default.
-						runtime = "shared",
 						enabled = options.initially_enabled ~= false,
 						tap_hold_config = {},
 						mod_combos_config = {},
@@ -286,9 +263,9 @@ return function(run, dependencies)
 					calls.build = calls.build + 1
 					calls.build_token = select(7, ...)
 					if options.build_succeeds == false then return nil, "build failed" end
-					return {}, nil, {}, calls.legacy_context
+					return {}
 				end,
-				merge_and_deploy_config = function(...)
+				deploy_owned_config = function(...)
 					calls.deploy = calls.deploy + 1
 					if calls.deploy_override then return calls.deploy_override(...) end
 					if options.deploy_succeeds == false or calls.fail_deploy then
@@ -296,7 +273,6 @@ return function(run, dependencies)
 					end
 					return true, "ok"
 				end,
-				REFUSAL_LEGACY_CONFLICTS = "legacy_conflicts",
 				KE_PHYSICAL_KC_LOG = nil,
 			}
 			package.loaded["keyboard.adapters.runtime.managed_rule_removal"] = {
@@ -307,18 +283,8 @@ return function(run, dependencies)
 					end
 					return true, "removed", 1
 				end,
-				remove_legacy_rules = function(path, legacy_context)
-					calls.legacy_removals[#calls.legacy_removals + 1] = {
-						path = path,
-						legacy_context = legacy_context,
-					}
-					local result = calls.legacy_removal_result
-					if result then return result[1], result[2], result[3], result[4] end
-					return true, "removed", 2, "/backup/karabiner.json.bak"
-				end,
 			}
 			package.loaded["keyboard.adapters.karabiner.ke_lifecycle"] = {
-				open_gui = function() return true end,
 				stop = function()
 					calls.lifecycle_stop_attempts = calls.lifecycle_stop_attempts + 1
 					if calls.lifecycle_stop_failures_remaining > 0 then
@@ -457,38 +423,10 @@ return function(run, dependencies)
 			package.loaded["core.timing.engine.timings"] = { sec = function() return 0.01 end }
 			local timer_scheduler = {}
 			function timer_scheduler.after(delay, callback)
-				calls.timer_after_attempts = calls.timer_after_attempts + 1
-				local configured = nil
-				if type(options.first_run_timer_after_results) == "table" then
-					configured = options.first_run_timer_after_results[calls.timer_after_attempts]
-				end
-				if configured == "throw" then error("synthetic first-run timer acquisition failure") end
-				local native_timer = {}
-				if configured == "nil" then native_timer = nil end
-				local timer = {
-					callback = callback,
-					committed = configured ~= false and configured ~= "nil",
-					delay = delay,
-					fired = false,
-					timer = native_timer,
-				}
-				calls.first_run_timers[#calls.first_run_timers + 1] = timer
-				if configured == false then return timer, false end
-				if configured == "nil" then return timer, nil end
-				return timer, true
+				return { callback = callback, committed = true, delay = delay, fired = false, timer = {} }, true
 			end
 			function timer_scheduler.cancel(timer)
-				if type(timer) ~= "table" or timer.timer == nil then return true end
-				calls.timer_cancel_attempts = calls.timer_cancel_attempts + 1
-				timer.committed = false
-				local configured = nil
-				if type(options.first_run_timer_cancel_results) == "table" then
-					configured = options.first_run_timer_cancel_results[calls.timer_cancel_attempts]
-				end
-				if configured == "throw" then error("synthetic first-run timer cancellation failure") end
-				if configured == false then return false end
-				if configured == "nil" then return nil end
-				timer.timer = nil
+				if type(timer) == "table" then timer.timer, timer.committed = nil, false end
 				return true
 			end
 			function timer_scheduler.every() return { committed = false, fired = true }, false end
@@ -515,25 +453,6 @@ return function(run, dependencies)
 			package.loaded["shortcuts.engine"] = {
 				is_paused = function() return paused_now end,
 			}
-			if options.onboarding_module then
-				package.loaded["keyboard.engine.runtime.onboarding"] = options.onboarding_module
-			else
-				package.loaded["keyboard.engine.runtime.onboarding"] = {
-					run_first_run_wizard = function()
-						calls.wizard_runs = calls.wizard_runs + 1
-						return true
-					end,
-					stop = function(on_done)
-						calls.onboarding_stop_attempts = calls.onboarding_stop_attempts + 1
-						if type(on_done) == "function" then
-							local detail = "installer-stop-refused"
-							if calls.onboarding_stop_succeeds then detail = "installer-stopped" end
-							on_done(calls.onboarding_stop_succeeds, detail)
-						end
-						return calls.onboarding_stop_succeeds
-					end,
-				}
-			end
 			package.loaded["keyboard.engine"] = nil
 
 			local remap = helpers.load_with_stubs("keyboard.engine", {
@@ -559,10 +478,11 @@ return function(run, dependencies)
 					usleep = function() end,
 				},
 			})
+			calls.runtime = require("tests.support.keyboard.engine.admitted_runtime").bind(remap)
 			if not options.skip_init then
 				calls.init_result = remap.init({ expand_path = function(path) return path end })
 			end
-			calls.init_rule_removals = #calls.rule_removals
+			calls.init_rule_removals = calls.rule_removals
 			calls.rule_removals = {}
 			calls.stop, calls.start, calls.start_paused = 0, 0, 0
 			calls.build, calls.deploy, calls.execute, calls.save = 0, 0, 0, 0
@@ -573,7 +493,6 @@ return function(run, dependencies)
 			calls.hotkey_attempts = 0
 			calls.lifecycle_stop_attempts = 0
 			calls.lifecycle_stop_failures_remaining = options.lifecycle_stop_failures or 0
-			calls.onboarding_stop_attempts = 0
 			function calls.deliver_ready(ok, reason)
 				publish_phase(ok == false and "failed" or "paused")
 				local callback = calls.start_paused_callback
@@ -605,158 +524,7 @@ return function(run, dependencies)
 				end
 				calls.save_result_index = 0
 			end
-			function calls.force_first_run_callback(index)
-				local timer = calls.first_run_timers[index or #calls.first_run_timers]
-				if timer then timer.callback() end
-			end
-			function calls.fire_first_run_timer(index)
-				local timer = calls.first_run_timers[index or #calls.first_run_timers]
-				if not timer or timer.timer == nil or timer.committed ~= true then return false end
-				timer.fired = true
-				timer.committed = false
-				timer_scheduler.cancel(timer)
-				timer.callback()
-				return true
-			end
 			return remap, calls
-		end
-
-		--- Loads the real onboarding lifecycle with one controlled download task, then
-		--- injects that exact module into the real remap transaction.
-		--- @return table remap Initialized remap module.
-		--- @return table calls Remap-side observations.
-		--- @return table installer Real onboarding task and terminal observations.
-		local function load_remap_with_real_onboarding(remap_options)
-			local saved_hs = _G.hs
-			local absent_module = {}
-			local isolated_module_names = {
-				"core.logger.engine.logger",
-				"core.i18n.engine.i18n",
-				"core.ui.engine.notifications",
-				"core.text.engine.utils",
-				"keyboard.adapters.karabiner.ke_paths",
-				"core.events.timer_scheduler",
-				"core.process.adapters.task_lifecycle",
-				"keyboard.engine.network_download",
-				"keyboard.engine.runtime.onboarding",
-			}
-			local saved_modules = {}
-			for _, module_name in ipairs(isolated_module_names) do
-				local loaded_module = package.loaded[module_name]
-				if loaded_module == nil then
-					saved_modules[module_name] = absent_module
-				else
-					saved_modules[module_name] = loaded_module
-				end
-			end
-			local installer = {
-				order = {},
-				outcomes = {},
-				tasks = {},
-				timers = {},
-			}
-			local uuid_counter = 0
-			local hs_stub = {
-				execute = function() return "", true, "exit", 0 end,
-				host = {
-					uuid = function()
-						uuid_counter = uuid_counter + 1
-						return string.format("00000000-0000-4000-8000-%012x", uuid_counter)
-					end,
-				},
-				task = {},
-			}
-			hs_stub.task.new = function(executable, callback, args)
-				local task = {
-					args = args,
-					callback = callback,
-					executable = executable,
-					terminate_calls = 0,
-				}
-				function task:start() return self end
-				function task:terminate()
-					self.terminate_calls = self.terminate_calls + 1
-					return self
-				end
-				function task:complete(rc, stdout, stderr)
-					return self.callback(rc or 1, stdout or "", stderr or "cancelled")
-				end
-				installer.tasks[#installer.tasks + 1] = task
-				return helpers.attach_native_task_environment(task)
-			end
-
-			local function noop() end
-			_G.hs = hs_stub
-			package.loaded["core.logger.engine.logger"] = setmetatable({}, { __index = function() return noop end })
-			package.loaded["core.i18n.engine.i18n"] = { get = function(key) return key end, has = function() return false end }
-			package.loaded["core.ui.engine.notifications"] = { notify = noop }
-			package.loaded["core.text.engine.utils"] = {
-				applescript_format = function(format, value) return string.format(format, value) end,
-				escape_gsub_replacement = function(value) return value end,
-				shell_quote = function(value) return value end,
-			}
-			package.loaded["keyboard.adapters.karabiner.ke_paths"] = {
-				CLI = "/test/karabiner_cli",
-				CORE_SERVICE = "/test/Karabiner-Core-Service",
-				GRABBER = "/test/karabiner_grabber",
-			}
-			package.loaded["core.events.timer_scheduler"] = {
-				after = function(delay, callback)
-					local timer = { callback = callback, cancelled = false, delay = delay }
-					installer.timers[#installer.timers + 1] = timer
-					return timer, true
-				end,
-				cancel = function(timer)
-					if timer then timer.cancelled = true end
-					return true
-				end,
-				every = function() return nil, false end,
-			}
-			-- The DMG download's network route, in its production shell shape
-			-- (keyboard/engine/network_download.lua, NET-001).
-			package.loaded["keyboard.engine.network_download"] = {
-				command = function(tag, curl_args)
-					local args = { "-c", 'exec /usr/bin/curl "$@"', tag }
-					for _, value in ipairs(curl_args) do args[#args + 1] = value end
-					return "/bin/sh", args, function() return nil end
-				end,
-			}
-			package.loaded["core.process.adapters.task_lifecycle"] = nil
-			package.loaded["keyboard.engine.runtime.onboarding"] = nil
-			local onboarding = require("keyboard.engine.runtime.onboarding")
-			onboarding.load_manifest = function()
-				return {
-					file_name = "Karabiner-Elements.dmg",
-					sha256 = string.rep("a", 64),
-					source_url = "https://example.invalid/Karabiner-Elements.dmg",
-					version = "99.0.0",
-				}
-			end
-			onboarding.get_cache_dmg_path = function() return REAL_ONBOARDING_CACHE_PATH end
-			local install_started = onboarding.install_karabiner_elements(function(ok, detail)
-				installer.order[#installer.order + 1] = "installer"
-				installer.outcomes[#installer.outcomes + 1] = { ok = ok, detail = detail }
-			end)
-			_G.hs = saved_hs
-			for _, module_name in ipairs(isolated_module_names) do
-				local saved_module = saved_modules[module_name]
-				if saved_module == absent_module then
-					package.loaded[module_name] = nil
-				else
-					package.loaded[module_name] = saved_module
-				end
-			end
-			helpers.assert_true(install_started)
-			helpers.assert_eq(#installer.tasks, 1,
-				"the integration fixture must own one real onboarding download task")
-			installer.task = installer.tasks[1]
-			installer.onboarding = onboarding
-
-			local options = {}
-			for key, value in pairs(remap_options or {}) do options[key] = value end
-			options.onboarding_module = onboarding
-			local remap, calls = load_enabled_remap(options)
-			return remap, calls, installer
 		end
 
 		--- Wires the real script-control state machine to a prepared remap module.
@@ -820,12 +588,6 @@ return function(run, dependencies)
 			package.loaded["metrics.ui.wpm.widget"] = {
 				is_running = function() return false end,
 			}
-			package.loaded["keyboard.engine.runtime.onboarding"] = {
-				stop = function(on_done)
-					if type(on_done) == "function" then on_done(true, "stopped") end
-					return true
-				end,
-			}
 			package.loaded["core.ui.ui.tooltip"] = { hide_forced = record("tooltip_hide") }
 			package.loaded["metrics.engine"] = {
 				resync_context = record("keystats_resync"),
@@ -887,7 +649,6 @@ return function(run, dependencies)
 
 		return run({
 			load_enabled_remap = load_enabled_remap,
-			load_remap_with_real_onboarding = load_remap_with_real_onboarding,
 			load_resume_script_control = load_resume_script_control,
 			clone_payload = clone_payload,
 			count_notifications = count_notifications,

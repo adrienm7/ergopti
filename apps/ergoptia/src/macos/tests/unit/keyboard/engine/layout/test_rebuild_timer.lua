@@ -43,21 +43,21 @@ end
 helpers.describe("karabiner/init.lua: layout rebuild timer stored and cancellable", function()
 
 	helpers.it("_layout_rebuild_timer module-level variable is declared", function()
-		local src = read_source("local KARABINER_KE_TILDE_PATH") -- keyboard/engine/init.lua
+		local src = read_source("local KARABINER_OUT = nil") -- keyboard/engine/init.lua
 		helpers.assert_true(
 			src:find("_layout_rebuild_timer", 1, true) ~= nil,
 			"init.lua must declare _layout_rebuild_timer to cancel pending rebuilds")
 	end)
 
 	helpers.it("doAfter result is retained as the current timer", function()
-		local src = strip_comments(read_source("local KARABINER_KE_TILDE_PATH"))
+		local src = strip_comments(read_source("local KARABINER_OUT = nil"))
 		helpers.assert_true(
 			src:find("_layout_rebuild_timer%s*=%s*timer_or_err") ~= nil,
 			"the validated doAfter return value must be stored in _layout_rebuild_timer")
 	end)
 
 	helpers.it("pending rebuild is cancelled before arming a new one", function()
-		local src = strip_comments(read_source("local KARABINER_KE_TILDE_PATH"))
+		local src = strip_comments(read_source("local KARABINER_OUT = nil"))
 		-- Scope the ordering check to the layout helper: another guarded timer
 		-- intentionally exists earlier for the deferred F17 bindings.
 		local helper_pos = src:find("schedule_layout_refresh = function", 1, true)
@@ -71,7 +71,7 @@ helpers.describe("karabiner/init.lua: layout rebuild timer stored and cancellabl
 	end)
 
 	helpers.it("a cancelled queued callback cannot erase its replacement", function()
-		local src = strip_comments(read_source("local KARABINER_KE_TILDE_PATH"))
+		local src = strip_comments(read_source("local KARABINER_OUT = nil"))
 		helpers.assert_true(
 			src:find("if _layout_rebuild_timer ~= timer or _pending_layout_refresh ~= pending then return end",
 				1, true) ~= nil,
@@ -79,7 +79,7 @@ helpers.describe("karabiner/init.lua: layout rebuild timer stored and cancellabl
 	end)
 
 	helpers.it("the fenced local teardown cancels the pending rebuild timer", function()
-		local src = strip_comments(read_source("local KARABINER_KE_TILDE_PATH"))
+		local src = strip_comments(read_source("local KARABINER_OUT = nil"))
 		local local_stop_pos = src:find("local function stop_local_resources()", 1, true)
 		local stop_tmr_pos = src:find("_layout_rebuild_timer:stop()", local_stop_pos or 1, true)
 		local public_stop_pos = src:find("function M.stop()", stop_tmr_pos or 1, true)

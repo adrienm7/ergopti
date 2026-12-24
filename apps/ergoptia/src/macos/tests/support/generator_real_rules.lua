@@ -45,9 +45,9 @@ local STUBS = {
 --- Builds the rules the recommended settings deploy, changed as asked.
 --- @param change function fn(state) changes the settings before the build.
 --- @param use function|nil fn(rules, Generator) runs while the real modules are loaded.
---- @return table rules, table legacy What an older release's block is proven with.
+--- @return table rules
 function M.rules(change, use)
-	local names, rules, legacy = {}, nil, nil
+	local names, rules = {}, nil
 	for name in pairs(STUBS) do names[#names + 1] = name end
 	helpers.with_fresh_modules(names, function()
 		for name, stub in pairs(STUBS) do
@@ -59,14 +59,14 @@ function M.rules(change, use)
 		local combos = assert(Config.load_mod_combos(DATA_DIR .. "mod_combos.json"))
 		local state  = Config.build_recommended_state(keys, combos)
 		change(state)
-		local config, err, legacy_rules = Generator.build_karabiner_json(state,
+		local config, err = Generator.build_karabiner_json(state,
 			assert(Config.load_available_actions(DATA_DIR .. "actions.json")), keys, combos,
 			Config.compute_non_canonical_combos(combos), DATA_DIR, TOKEN)
 		assert(config, "generation failed: " .. tostring(err))
-		rules, legacy = config.profiles[1].complex_modifications.rules, legacy_rules
+		rules = config.profiles[1].complex_modifications.rules
 		if use then use(rules, Generator) end
 	end)
-	return rules, legacy
+	return rules
 end
 
 --- A model of the rules the recommended settings deploy, changed as asked.

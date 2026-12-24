@@ -23,7 +23,6 @@ local OWNERS = {
 	"ai.engine.api.remote",
 	"metrics.ui.wpm.menubar",
 	"metrics.ui.wpm.widget",
-	"keyboard.engine.runtime.onboarding",
 	"core.ui.ui.tooltip",
 	"metrics.engine",
 	"diagnostics.adapters.event_provenance",
@@ -185,9 +184,6 @@ local function load_context(options)
 		is_running = function() return false end,
 		stop = function() return true end,
 		resume_after_pause = function() return true end,
-	}
-	package.loaded["keyboard.engine.runtime.onboarding"] = {
-		stop = function() return true end,
 	}
 	package.loaded["core.ui.ui.tooltip"] = { hide_forced = record("tooltip_hide") }
 	package.loaded["metrics.engine"] = {

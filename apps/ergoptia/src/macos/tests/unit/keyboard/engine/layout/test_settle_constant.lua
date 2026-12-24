@@ -18,7 +18,7 @@ local helpers = require("tests.helpers")
 
 helpers.describe("karabiner: layout-settle delay is a registry constant, not a magic number (F-LOW-3)", function()
 	helpers.it("init.lua sources the layout rebuild delay from Timings, not a bare 0.5", function()
-		local src = helpers.read_driver_source("local KARABINER_KE_TILDE_PATH")
+		local src = helpers.read_driver_source("local KARABINER_OUT = nil")
 		helpers.assert_true(src ~= nil, "keyboard/engine/init.lua source must be locatable")
 		if not src then return end
 

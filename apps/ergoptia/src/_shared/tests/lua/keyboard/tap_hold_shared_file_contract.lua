@@ -32,7 +32,7 @@ local FIELDS = {
 	tap_hold = { inherit_defaults = true, time_activation_seconds = true, keys = true },
 	key = { tap_action = true, hold_modifier = true, hold_layer = true, hold_action = true,
 		time_activation_seconds = true, enabled = true },
-	karabiner = { integration_enabled = true, runtime = true, close_other_instances = true },
+	karabiner = { integration_enabled = true, close_other_instances = true },
 	-- The config.toml side of a pair.
 	tap_holds = { enabled = true, lone_modifier_tap_max_ms = true, sticky_timeout_ms = true },
 	mod_combos = { enabled = true, simultaneous_threshold_ms = true, symmetric = true, config = true },

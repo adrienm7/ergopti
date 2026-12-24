@@ -4,19 +4,14 @@
 --- MODULE: Karabiner Managed Lease Generator Regression Tests
 --- DESCRIPTION:
 --- Proves that every ErgoptiPlus manipulator is owned by one exact generation,
---- that pause selects only its PAUSED atomic mode, and that regeneration
---- never replaces or mutates a user's Karabiner configuration. These behavioural
---- tests cover the shared-process failure mode where killing stock Karabiner would
---- also destroy unrelated user rules.
+--- that pause selects only its PAUSED atomic mode, and that a regeneration is
+--- published whole through the proven filesystem writer.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local LegacyReleaseFixtures = require("tests.fixtures.karabiner_legacy_releases")
-local LegacyReleaseSchemas = require("keyboard.engine.runtime.legacy_release_fixtures")
 
 local TOKEN = "0123456789abcdef0123456789abcdef"
 local OLD_TOKEN_A = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-local OLD_TOKEN_B = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
 local MODE_NAME = "ergopti_mode_" .. TOKEN
 local REVOKED_NAME = "ergopti_revoked_" .. TOKEN
 
@@ -89,70 +84,6 @@ local function managed_rule(token, mode, label)
 	}
 end
 
-local function personal_rule(description)
-	return {
-		description = description,
-		manipulators = {
-			{
-				type = "basic",
-				from = { key_code = "x" },
-				to = { { key_code = "y" } },
-			},
-		},
-	}
-end
-
-local function deep_copy(value)
-	if type(value) ~= "table" then return value end
-	local copy = {}
-	for key, nested in pairs(value) do copy[deep_copy(key)] = deep_copy(nested) end
-	return copy
-end
-
-
---- Builds a one-key state whose graph today's generator emits exactly as the
---- released pre-lease generators did, so the ungated build can stand in for an
---- old deployed graph. The key holds Shift: for a key with a tap and no hold,
---- the released generators sent the physical key at key down and the tap on
---- release, where today's rule sends only the tap, at key down.
---- @param physical_key_code string Physical key the layout gives the tap.
---- @param tap_action_id string Tap action id (`logical_escape` or `none`).
---- @return table state
---- @return table actions
---- @return table keys
-local function legacy_layout_scenario(physical_key_code, tap_action_id)
-	local actions = {
-		{ id = "none", label = "None", karabiner_to = {} },
-		{ id = "shift", label = "Shift", karabiner_to = { { key_code = "left_shift" } } },
-		{
-			id = "logical_escape",
-			label = "Logical escape",
-			logical_char = "x",
-			karabiner_modifiers = {},
-			karabiner_to = { { key_code = physical_key_code } },
-		},
-		-- The real French catalogue contains the output-identical compatibility
-		-- aliases `cmd_tab` and `alt_tab_apps_list` under one translated label.
-		-- Legacy ownership proof must canonicalise only this exact-safe class.
-		{
-			id = "logical_escape_alias",
-			label = "Logical escape",
-			logical_char = "x",
-			karabiner_modifiers = {},
-			karabiner_to = { { key_code = physical_key_code } },
-		},
-	}
-	local keys = {
-		{ id = "left_shift", label = "Left Shift", from = { key_code = "left_shift" } },
-	}
-	local scenario_state = state({
-		tap_hold_config = {
-			left_shift = { tap = tap_action_id, hold = "shift" },
-		},
-	})
-	return scenario_state, actions, keys
-end
-
 local function generated_config(rules)
 	return {
 		profiles = {
@@ -161,42 +92,6 @@ local function generated_config(rules)
 				selected = true,
 				complex_modifications = {
 					parameters = { generated_parameter = 999 },
-					rules = rules,
-				},
-			},
-		},
-	}
-end
-
-local function existing_config(rules)
-	return {
-		global = {
-			show_in_menu_bar = true,
-			show_profile_name_in_menu_bar = true,
-			ask_for_confirmation_before_quitting = true,
-			check_for_updates_on_startup = true,
-			personal_global = "untouched",
-		},
-		profiles = {
-			{
-				name = "Work",
-				selected = false,
-				devices = { { identifiers = { vendor_id = 10 } } },
-				complex_modifications = { rules = { personal_rule("work rule") } },
-			},
-			{
-				name = "Personal selected",
-				selected = true,
-				parameters = { delay_milliseconds_before_open_device = 321 },
-				devices = { { identifiers = { vendor_id = 20 } } },
-				simple_modifications = { { from = { key_code = "a" }, to = { { key_code = "z" } } } },
-				fn_function_keys = { { from = { key_code = "f1" }, to = { { key_code = "display_brightness_decrement" } } } },
-				virtual_hid_keyboard = { keyboard_type_v2 = "jis", country_code = 45 },
-				complex_modifications = {
-					parameters = {
-						["basic.to_if_alone_timeout_milliseconds"] = 777,
-						personal_parameter = 42,
-					},
 					rules = rules,
 				},
 			},
@@ -318,31 +213,9 @@ local function with_fixture(callback)
 			)
 		end
 
-		local function install_legacy_static_fixtures()
-			fixture.file_data["/managed/capsword.json"] = _G.hs.json.encode({
-				description = "CapsWord legacy anchor",
-				manipulators = {
-					{ type = "basic", from = { key_code = "caps_lock" }, to = { { key_code = "caps_lock" } } },
-				},
-			})
-			fixture.file_data["/managed/legacy_layer_keys.json"] = _G.hs.json.encode({
-				description = "Layer legacy anchor",
-				manipulators = {
-					{ type = "basic", from = { key_code = "a" }, to = { { key_code = "left_arrow" } } },
-				},
-			})
-			fixture.file_data["/managed/combos.json"] = _G.hs.json.encode({
-				description = "Combo legacy anchor",
-				manipulators = {
-					{ type = "basic", from = { key_code = "b" }, to = { { key_code = "right_arrow" } } },
-				},
-			})
-		end
-
 		fixture.Generator = Generator
 		fixture.build = build
 		fixture.build_with = build_with
-		fixture.install_legacy_static_fixtures = install_legacy_static_fixtures
 		return callback(fixture)
 	end)
 end
@@ -350,19 +223,12 @@ end
 return {
 	TOKEN = TOKEN,
 	OLD_TOKEN_A = OLD_TOKEN_A,
-	OLD_TOKEN_B = OLD_TOKEN_B,
 	MODE_NAME = MODE_NAME,
 	REVOKED_NAME = REVOKED_NAME,
-	LegacyReleaseFixtures = LegacyReleaseFixtures,
-	LegacyReleaseSchemas = LegacyReleaseSchemas,
 	state = state,
 	condition_count = condition_count,
 	collect_variable_names = collect_variable_names,
 	managed_rule = managed_rule,
-	personal_rule = personal_rule,
-	deep_copy = deep_copy,
-	legacy_layout_scenario = legacy_layout_scenario,
 	generated_config = generated_config,
-	existing_config = existing_config,
 	with_fixture = with_fixture,
 }

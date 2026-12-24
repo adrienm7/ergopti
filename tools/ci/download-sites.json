@@ -326,15 +326,6 @@
 			"why": "Sparkle never checks or downloads by itself; UpdateConsentPolicy.swift refuses automatic downloads"
 		},
 		{
-			"path": "apps/ergoptia/src/macos/keyboard/engine/runtime/onboarding.lua",
-			"counts": {
-				"curl_to_file": 1
-			},
-			"trigger": "consent",
-			"guard": "function M\\.install_karabiner_elements\\(",
-			"why": "the Karabiner-Elements DMG, fetched by the onboarding install the user starts"
-		},
-		{
 			"path": "apps/ergoptia/src/macos/keyboard/adapters/runtime/artifact_fetch.lua",
 			"counts": {
 				"curl_to_file": 1

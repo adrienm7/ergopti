@@ -171,12 +171,11 @@ end
 --- @param ports table Check ports.
 --- @param report table Step reporter.
 --- @param finish function Settles the check.
---- @param remap table Remap facts { enabled, phase, guardian, owned_admitted }, owned_admitted
---- nil for the shared runtime.
+--- @param remap table Remap facts { enabled, phase, guardian, owned_admitted }.
 --- @param waited number Seconds spent waiting for the guardian answer.
 function M.lease_with_facts(ports, report, finish, remap, waited)
 	local enabled = remap.enabled == true
-	-- The selected owned runtime before its owner admitted it: its tool, its
+	-- Ergopti's own runtime before its owner admitted it: its tool, its
 	-- guardian and its version do not exist yet, and the owned_* steps report
 	-- why. Failing them repeated that cause three times (field report 2026-11-05).
 	local not_admitted = remap.owned_admitted == false
@@ -199,9 +198,9 @@ function M.lease_with_facts(ports, report, finish, remap, waited)
 		report.step("lease_phase", STATE.skip, remap.phase)
 		report.step("guardian_state", STATE.skip, remap.guardian)
 	end
-	-- The selected runtime's own configuration: the owned runtime never reads
-	-- the user's ~/.config/karabiner/karabiner.json
-	local config = KePaths.config_file_for(KePaths.selected_runtime())
+	-- The configuration Ergopti's own runtime reads, never the user's
+	-- ~/.config/karabiner/karabiner.json
+	local config = KePaths.OWNED.CONFIG_FILE
 	local home = ports.home()
 	if config:sub(1, 2) == "~/" and not home then
 		report.step("config_present", STATE.skip, "no_home")
@@ -268,8 +267,8 @@ end
 function M.owned_runtime(ports, report, finish)
 	local facts = ports.keystats_facts()
 	report.step("dormant_source", facts.credit_source == "legacy" and STATE.pass or STATE.fail, facts.credit_source)
-	-- Information only: the owned runtime is the default and its owner builds
-	-- the capture port, which loads the raw stream owner, on every owned boot
+	-- Information only: the runtime's owner builds the capture port, which
+	-- loads the raw stream owner, on every boot
 	-- (field report 2026-11-05: this step failed every such run).
 	report.step("capture_unloaded", STATE.info, yes_no(not facts.capture_loaded))
 	report.step("runtime_installed", STATE.info, yes_no(ports.path_exists(OWNED_RUNTIME_DIR)))

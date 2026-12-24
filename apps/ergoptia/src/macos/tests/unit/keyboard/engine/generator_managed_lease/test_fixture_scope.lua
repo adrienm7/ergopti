@@ -41,7 +41,7 @@ helpers.describe("Managed lease generator fixture isolation", function()
 				local entered = false
 				local ok, result = pcall(with_fixture, function(fixture)
 					entered = true
-					helpers.assert_type(fixture.Generator.merge_and_deploy_config, "function")
+					helpers.assert_type(fixture.Generator.deploy_owned_config, "function")
 					if mode == "callback failure" then error(marker, 0) end
 					return "completed"
 				end)
@@ -84,7 +84,7 @@ helpers.describe("Managed lease generator fixture isolation", function()
 				helpers.assert_nil(fixture.before_publication)
 				local generated, err = fixture.build("0123456789abcdef0123456789abcdef")
 				helpers.assert_not_nil(generated, err)
-				local ok, detail = fixture.Generator.merge_and_deploy_config(generated, "/fresh/karabiner.json")
+				local ok, detail = fixture.Generator.deploy_owned_config(generated, "/fresh/karabiner.json")
 				helpers.assert_eq(ok, true, tostring(detail))
 				helpers.assert_eq(#fixture.file_writes, 1)
 				helpers.assert_eq(fixture.file_writes[1].method, "write_if_unchanged")
@@ -105,9 +105,6 @@ helpers.describe("Managed lease generator fixture isolation", function()
 			local modules = {
 				"tests.support.generator_managed_lease_fixture",
 				"tests.unit.keyboard.engine.generator_managed_lease.test_generator_managed_lease",
-				"tests.unit.keyboard.engine.generator_managed_lease.test_historical_ownership",
-				"tests.unit.keyboard.engine.generator_managed_lease.test_managed_merge",
-				"tests.unit.keyboard.engine.generator_managed_lease.test_merge_ambiguity",
 				"tests.unit.keyboard.engine.generator_managed_lease.test_publication",
 			}
 			local registrations = 0
@@ -115,7 +112,7 @@ helpers.describe("Managed lease generator fixture isolation", function()
 			helpers.with_fresh_modules(modules, function()
 				for _, name in ipairs(modules) do require(name) end
 			end)
-			helpers.assert_eq(registrations, 5)
+			helpers.assert_eq(registrations, 2)
 			helpers.assert_true(rawequal(rawget(_G, "hs"), native))
 			for _, name in ipairs(OWNERS) do
 				helpers.assert_true(package.loaded[name] == expected[name], name .. " must remain unchanged")

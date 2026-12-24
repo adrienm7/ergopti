@@ -6,7 +6,7 @@
 --- The real Mac side of keyboard/adapters/runtime/owner.lua: file existence,
 --- read-only launchd and system extension queries, the detection and the consented
 --- closing of another Karabiner, the pinned artifact, the physical capture and a
---- timer. Only required when the user opts in to the owned runtime.
+--- timer.
 ---
 --- FEATURES & RATIONALE:
 --- 1. Read-Only Observation: launchd is only ever asked to print a job and the
@@ -278,7 +278,7 @@ end
 
 --- Builds the owner's state observer: the first block of a launch the user can
 --- act on (runtime_owner.lua USER_BLOCKS) raises one notice; the Tap-Holds menu
---- says which one. Without it an owned boot with the runtime missing
+--- says which one. Without it a boot with the runtime missing
 --- or a user Karabiner left running had the tap-holds off silently, since the
 --- official-application wizard no longer runs and the explanation sits in a submenu.
 --- @param notify function fn(text) showing a notice.

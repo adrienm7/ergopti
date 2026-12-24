@@ -10,7 +10,7 @@
  * ROOT CAUSE ENCODED:
  * The download window only drew what each host had already worded: Linux sent
  * update(p, null, null, null, null), so its app update and model pull showed a
- * bare percentage, and the installs (Karabiner-Elements, Ergopti's Python, the
+ * bare percentage, and the installs (Ergopti's remap engine, Ergopti's Python, the
  * Linux Ollama runtime) had no live counter at all. Every host now sends raw
  * byte counts and this one page module words them.
  *
@@ -140,7 +140,7 @@ function downloadWindow(kind) {
 		'a multi-file download shows its files'
 	);
 }
-for (const kind of ['karabiner_install', 'python_install', 'ollama_install']) {
+for (const kind of ['remap_runtime_install', 'python_install', 'ollama_install']) {
 	const { context, elements } = downloadWindow(kind);
 	vm.runInContext('updateTransfer(15000000, 30000000)', context);
 	assert.equal(
@@ -153,7 +153,8 @@ for (const kind of ['karabiner_install', 'python_install', 'ollama_install']) {
 		EN['download_window.size_label'] + '15 MB / 30 MB',
 		`${kind}: the detail line shows the size`
 	);
-	assert.ok(EN[`download_window.kind_${kind}`], `${kind}: the kind has its title`);
+	const titleKey = vm.runInContext(`KIND_TITLE_KEYS[${JSON.stringify(kind)}]`, context);
+	assert.ok(EN[titleKey], `${kind}: the kind has its title`);
 }
 
 console.log('[OK] Shared transfer progress words raw byte counts the same way on every page.');

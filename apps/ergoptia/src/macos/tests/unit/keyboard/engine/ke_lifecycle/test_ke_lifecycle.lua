@@ -3,15 +3,11 @@
 --- ==============================================================================
 --- MODULE: Karabiner Lease Status Facade Tests
 --- DESCRIPTION:
---- Verifies that ordinary status reads derive exclusively from Ergopti's exact
---- lease while the two permitted stock interactions remain explicit: a read-only
---- onboarding probe and a user-requested GUI open.
+--- Verifies that status reads derive exclusively from Ergopti's exact lease.
 ---
 --- FEATURES & RATIONALE:
 --- 1. Status reads assert zero shell calls, preventing menu construction from
----    silently turning a shared Karabiner PID into ownership evidence.
---- 2. The onboarding probe remains read-only and cannot authorize teardown.
---- 3. GUI launch is exercised only by calling open_gui directly.
+---    silently turning the user's own Karabiner PID into ownership evidence.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
@@ -70,61 +66,3 @@ helpers.describe("KELifecycle status is exact-lease state, not process state", f
 	end)
 end)
 
-
-
-
-
--- ==============================================
--- ==============================================
--- ======= 2/ Explicit Stock Interactions =======
--- ==============================================
--- ==============================================
-
-helpers.describe("KELifecycle permits only explicit read/open stock interactions", function()
-	helpers.it("runs the read-only daemon probe only when onboarding asks for it", function()
-		local KE, hs_stub = fresh_lifecycle("idle")
-		hs_stub.__set_exec("pgrep", "", true)
-
-		helpers.assert_eq(#hs_stub.__exec_calls, 0)
-		helpers.assert_eq(KE.is_grabber_running(), true)
-		helpers.assert_eq(#hs_stub.__exec_calls, 1,
-			"the pgrep must be attributable to the explicit onboarding probe")
-		local command = hs_stub.__exec_calls[1]
-		helpers.assert_true(command:find("pgrep -q -u root -f -x", 1, true) ~= nil,
-			"the probe must distinguish the root daemon and use full argv for its long name")
-		local _, root_filter_count = command:gsub("%-u root", "")
-		helpers.assert_eq(root_filter_count, 2,
-			"both current and legacy probes must reject their same-named user-session agents")
-		helpers.assert_true(command:find(
-			"Karabiner-Core-Service\\.app/Contents/MacOS/Karabiner-Core-Service", 1, true) ~= nil,
-			"the health probe must use the current app-bundle executable path")
-		helpers.assert_true(command:find("/bin/karabiner_grabber", 1, true) ~= nil,
-			"the health probe must retain the exact pre-v15.7 daemon path")
-		helpers.assert_true(command:find("org\\.pqrs", 1, true) ~= nil,
-			"literal dots in executable paths must not remain ERE wildcards")
-		helpers.assert_true(command:find("; } 2>/dev/null", 1, true) ~= nil,
-			"one grouped redirection must silence diagnostics from both read-only probes")
-		helpers.assert_true(command:find("pgrep -fq 'org.pqrs/Karabiner-Elements'", 1, true) == nil,
-			"a broad install-directory match would accept the UI and auxiliary agents")
-	end)
-
-	helpers.it("opens the GUI only when the explicit open_gui action runs", function()
-		local launches = 0
-		local KE, hs_stub = fresh_lifecycle("idle", {
-			application = {
-				launchOrFocus = function(name)
-					helpers.assert_eq(name, "Karabiner-Elements")
-					launches = launches + 1
-					return true
-				end,
-			},
-		})
-
-		helpers.assert_eq(launches, 0,
-			"requiring or reading status must never open the stock Karabiner GUI")
-		helpers.assert_eq(KE.open_gui(), true)
-		helpers.assert_eq(launches, 1)
-		helpers.assert_eq(#hs_stub.__exec_calls, 0,
-			"the successful explicit GUI API path must not need a shell fallback")
-	end)
-end)

@@ -24,44 +24,6 @@ local sequence_index = Fixture.sequence_index
 
 
 helpers.describe("karabiner wake callback lifecycle", function()
-	helpers.it("cancels and fences the deferred wizard before local teardown commits", function()
-		local remap, calls = load_remap()
-		local wizard_timer = calls.timers[1]
-		helpers.assert_type(wizard_timer, "table",
-			"enabled initialization must retain the deferred wizard timer")
-		helpers.assert_eq(wizard_timer.delay, 2.0)
-
-		helpers.assert_true(remap.stop())
-		calls.deliver_stopped()
-		helpers.assert_true(wizard_timer.running == false,
-			"local teardown must cancel the exact deferred wizard timer")
-		wizard_timer:fire(true)
-		helpers.assert_eq(calls.wizard_runs, 0,
-			"an already-queued wizard callback must reject the stopped lifecycle")
-		helpers.assert_eq(calls.onboarding_stops, 2,
-			"public revocation and final local teardown must each settle loaded onboarding")
-	end)
-
-	helpers.it("retries the exact deferred wizard within the bounded stop transaction", function()
-		local remap, calls = load_remap({ timer_cancel_refusals = 1 })
-		local wizard_timer = calls.timers[1]
-
-		helpers.assert_true(remap.stop())
-		calls.deliver_stopped()
-		helpers.assert_eq(calls.timer_cancel_attempts, 2,
-			"the aggregate stop must retry the exact refused timer within its bounded join")
-		helpers.assert_true(wizard_timer.running == false,
-			"the successful bounded retry must settle the original native capability")
-		helpers.assert_true(remap.teardown_local(),
-			"a repeated local teardown must recognize the exact timer as already settled")
-		helpers.assert_eq(calls.timer_cancel_attempts, 2,
-			"settled cleanup must not issue a third native cancellation")
-		helpers.assert_true(wizard_timer.running == false)
-		wizard_timer:fire(true)
-		helpers.assert_eq(calls.wizard_runs, 0,
-			"cleanup debt must remain callback-inert across every retry")
-	end)
-
 	helpers.it("renews the exact lease before redeploying the already-active generation", function()
 		local _, calls = load_remap()
 		helpers.assert_true(calls.init_ok, tostring(calls.init_err))

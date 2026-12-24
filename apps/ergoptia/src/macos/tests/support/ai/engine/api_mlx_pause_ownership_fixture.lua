@@ -287,7 +287,6 @@ local function install_script_control_dependencies(options)
 	}
 	package.loaded["metrics.ui.wpm.menubar"] = { is_running = function() return false end }
 	package.loaded["metrics.ui.wpm.widget"] = { is_running = function() return false end }
-	package.loaded["keyboard.engine.runtime.onboarding"] = { stop = settled }
 	package.loaded["core.ui.ui.tooltip"] = { hide_forced = settled }
 	package.loaded["metrics.engine"] = { resync_context = settled }
 end

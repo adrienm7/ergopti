@@ -12,7 +12,7 @@
 local helpers = require("tests.helpers")
 
 local function read_src()
-	local src = helpers.read_driver_source("local KARABINER_KE_TILDE_PATH")
+	local src = helpers.read_driver_source("local KARABINER_OUT = nil")
 	helpers.assert_true(src ~= nil, "keyboard/engine/init.lua source must be locatable")
 	return src
 end

@@ -79,7 +79,7 @@ skip = ["tests/", "_generated/", "vendor/", "native/", "build/"]
 
 [requirements.karabiner]
 kind = "application"
-summary = "Karabiner-Elements (shared mode) or Ergopti's owned Karabiner runtime, with its VirtualHIDDevice driver"
+summary = "Ergopti's owned Karabiner runtime, with its VirtualHIDDevice driver"
 
 [requirements.evdev]
 kind = "kernel"

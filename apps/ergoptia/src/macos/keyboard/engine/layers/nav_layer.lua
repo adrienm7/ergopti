@@ -5,10 +5,9 @@
 --- DESCRIPTION:
 --- Turns the navigation layer's bindings — the user's layers.toml, resolved for
 --- macOS by the shared loader (_shared/layouts/engine/layers/layers.lua) — into the
---- Karabiner rule the generator deploys, in place of the hand-written
---- data/layer_keys.json it used to append verbatim. That file survives as
---- ../../data/legacy_layer_keys.json, the anchor that proves and removes the blocks
---- older releases wrote before rules carried a lease.
+--- Karabiner rule the generator deploys, in place of the hand-written layer it
+--- used to append verbatim (kept as a test oracle,
+--- tests/fixtures/keyboard/legacy_layer_keys.json).
 ---
 --- FEATURES & RATIONALE:
 --- 1. The layer_active contract is unchanged: every manipulator fires only while

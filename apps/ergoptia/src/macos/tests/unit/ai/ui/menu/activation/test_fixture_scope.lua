@@ -46,7 +46,6 @@ local OWNED_MODULES = {
 	"ai.engine.api.remote",
 	"metrics.ui.wpm.menubar",
 	"metrics.ui.wpm.widget",
-	"keyboard.engine.runtime.onboarding",
 	"core.ui.ui.tooltip",
 	"shortcuts.engine.script_control",
 	"ai.ui.menu",

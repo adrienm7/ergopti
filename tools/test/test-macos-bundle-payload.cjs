@@ -11,8 +11,7 @@
  *
  * ROOT CAUSE ENCODED:
  * The app builder copied whole trees, so v0.0.0-dev.146 shipped 99 MB: an
- * unused 49 MB Karabiner-Elements installer (onboarding downloads its own
- * pinned DMG), a second copy of every locale, website screenshots, tests,
+ * unused 49 MB Karabiner-Elements installer, a second copy of every locale, website screenshots, tests,
  * documentation and debug symbols. Trimming that by hand is only safe when a
  * guard knows what the runtime reads; without one, the next exclusion that
  * catches a real runtime file ships an app that fails in the field.
@@ -896,7 +895,7 @@ function buildScriptProblems(source, externals) {
 	}
 	if (/Tools\/Karabiner|download_karabiner|Karabiner-Elements\.(?:app|pkg)/.test(source)) {
 		problems.push(
-			`${BUILD_REL}: the Karabiner-Elements installer is back in the bundle; onboarding downloads its own pinned DMG (keyboard/engine/runtime/onboarding.lua)`
+			`${BUILD_REL}: the Karabiner-Elements installer is back in the bundle; the app runs its own pinned runtime (keyboard/adapters/runtime/artifact_fetch.lua)`
 		);
 	}
 	// The 79.6 MB Ollama binary is downloaded on the first Ollama selection
@@ -925,21 +924,6 @@ function buildScriptProblems(source, externals) {
 
 const manifest = payload.loadManifest(ROOT);
 errors.push(...buildScriptProblems(BUILD, manifest.external));
-
-// The build validated the Karabiner pin on every package run; with the
-// installer gone, the launcher cell of macOS E2E, which every package waits
-// for, must still run that validation, or a bad pin first fails on a new
-// user's onboarding.
-const e2eJob =
-	(fs
-		.readFileSync(path.join(ROOT, '.github/workflows/ci-macos.yml'), 'utf8')
-		.match(/^ {2}e2e-hs:\n[\s\S]*?(?=^ {2}[a-z][a-z-]*:\n|(?![\s\S]))/m) || [])[0] || '';
-check(
-	/^ {6}- name: Validate the Karabiner-Elements pin onboarding downloads\n {8}if: \$\{\{ steps\.stage-admission\.outcome == 'success' && env\.MACOS_STAGE_ROLE == 'launcher-native' \}\}\n {8}run: python3 -m unittest discover -s tools\/build -p 'karabiner_manifest_test\.py'$/m.test(
-		e2eJob
-	),
-	'ci-macos.yml: the macOS launcher cell no longer validates the Karabiner-Elements pin (tools/build/karabiner_manifest_test.py)'
-);
 
 // Self-check: each way of bypassing the manifest must be reported
 const stageLine =

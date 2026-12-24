@@ -54,7 +54,7 @@ local function remap(fields)
 		get_sticky_timeout = function() return 1000 end,
 		get_lone_modifier_tap_max_ms = function() return 1000 end,
 		get_simultaneous_threshold = function() return 50 end,
-		lease_phase = function() return "active" end,
+		owned_runtime_status = function() return { state = "ready" } end,
 	}
 	for name, value in pairs(fields or {}) do karabiner[name] = value end
 	return karabiner
@@ -148,18 +148,12 @@ helpers.describe("Tap-Holds title status: mapping", function()
 		helpers.assert_eq(owned("failed", "a_reason_no_owner_declares"), "unreachable")
 	end)
 
-	helpers.it("maps the shared runtime's guardian and lease, and draws no dot while off or paused", function()
+	helpers.it("waits for the owner to be bound, and draws no dot while off or paused", function()
 		local Status = require("tap_hold.ui.tap_holds_status")
 		helpers.assert_eq(Status.read(remap(), true, false), "ready")
-		helpers.assert_eq(Status.read(remap({ lease_phase = function() return "starting" end }), true, false), "warming")
-		helpers.assert_eq(Status.read(remap({ lease_phase = function() return "failed" end }), true, false), "unreachable")
-		helpers.assert_eq(Status.read(remap({ guardian_state = function() return "requires_approval" end }), true, false),
-			"warming")
-		helpers.assert_eq(Status.read(remap({ guardian_state = function() return "unavailable" end }), true, false),
-			"unreachable")
+		helpers.assert_eq(Status.read(remap({ owned_runtime_status = function() return nil end }), true, false), "warming",
+			"nothing is known before the boot has bound the runtime's owner")
 		helpers.assert_eq(Status.read(remap({ get_enabled = function() return false end }), true, false), "unreachable")
-		helpers.assert_eq(Status.read(remap({ legacy_rule_conflicts = function() return { count = 1 } end }), true, false),
-			"unreachable")
 		helpers.assert_nil(Status.read(remap(), false, false), "no dot while the tap-holds are off")
 		helpers.assert_eq(Status.read(remap({ owned_runtime_status = function()
 			return { state = "unavailable", reason = "runtime_not_installed" }
@@ -187,7 +181,7 @@ helpers.describe("Tap-Holds title status: title", function()
 			local glyphs = manifest_glyphs()
 			local plain = title(menu, remap({ get_tap_holds_enabled = function() return false end }))
 			helpers.assert_eq(title(menu, remap()), plain .. " " .. glyphs.ready)
-			helpers.assert_eq(title(menu, remap({ lease_phase = function() return "starting" end })),
+			helpers.assert_eq(title(menu, remap({ owned_runtime_status = function() return { state = "starting" } end })),
 				plain .. " " .. glyphs.warming)
 			helpers.assert_eq(title(menu, remap({ owned_runtime_status = function()
 				return { state = "unavailable", reason = "runtime_not_installed" }
@@ -199,13 +193,13 @@ helpers.describe("Tap-Holds title status: title", function()
 
 	helpers.it("repaints the title once when the runtime turns ready after the build", function()
 		with_menu(function(menu, timers)
-			local phase, repaints = "starting", 0
-			local karabiner = remap({ lease_phase = function() return phase end })
+			local state, repaints = "starting", 0
+			local karabiner = remap({ owned_runtime_status = function() return { state = state } end })
 			menu.build({ karabiner = karabiner, updateMenu = function() repaints = repaints + 1 end })
 			helpers.assert_eq(timers.armed, 1, "a painted dot must arm the watch")
 			timers.tick()
 			helpers.assert_eq(repaints, 0, "an unchanged dot must not rebuild the menu")
-			phase = "active"
+			state = "ready"
 			timers.tick()
 			helpers.assert_eq(repaints, 1, "the dot turning green must rebuild the menu")
 			timers.tick()

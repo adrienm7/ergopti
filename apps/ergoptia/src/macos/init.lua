@@ -2559,20 +2559,6 @@ do
 		Logger.error(LOG, "Login Items steps unavailable; the approval banner remains: %s.", tostring(registered))
 	end
 end
--- Rules an older ErgoptiPlus left in karabiner.json can refuse every deploy:
--- the first refusal offers their removal in a dialog. A failure here only
--- costs that dialog (the Tap-Holds menu row keeps the removal), never the boot.
-do
-	local presenter_ok, registered = xpcall(function()
-		return karabiner.set_legacy_cleanup_presenter(function()
-			return require("keyboard.ui.legacy_rules_cleanup").offer(karabiner)
-		end)
-	end, debug.traceback)
-	if presenter_ok ~= true or registered ~= true then
-		Logger.error(LOG, "Legacy-rule cleanup dialog unavailable; the Tap-Holds menu keeps it: %s.",
-			tostring(registered))
-	end
-end
 -- The rules signal the event taps only while these can hear them; the boot's own
 -- deploy, below, already reads the gate.
 EventTapGate.on_change("remap_rules", function()

@@ -969,8 +969,7 @@ record(
 for (const rel of [
 	'apps/ergoptia/src/macos/onboarding/ui/init.lua',
 	'apps/ergoptia/src/macos/diagnostics/ui/healthcheck/core.lua',
-	'apps/ergoptia/src/macos/diagnostics/engine/reports/crash_reporter.lua',
-	'apps/ergoptia/src/macos/keyboard/engine/runtime/onboarding.lua'
+	'apps/ergoptia/src/macos/diagnostics/engine/reports/crash_reporter.lua'
 ]) {
 	record(
 		`Global Audit: No raw hs.dialog.blockAlert in ${rel}`,

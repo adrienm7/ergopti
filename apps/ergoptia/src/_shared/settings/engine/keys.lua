@@ -686,7 +686,6 @@ M.COMMAND = strict("COMMAND", {
 	TAP_HOLD_KEY_NATIVE = "tap_hold_key_native",
 	TAP_HOLD_KEY_NO_ACTION = "tap_hold_key_no_action",
 	TAP_HOLD_KEY_TAP = "tap_hold_key_tap",
-	TAP_HOLD_LEGACY_RULES_CLEANUP = "tap_hold_legacy_rules_cleanup",
 	TAP_HOLD_LOGIN_ITEMS_OPEN = "tap_hold_login_items_open",
 	TAP_HOLD_LOGIN_ITEMS_STEPS = "tap_hold_login_items_steps",
 	TAP_HOLD_OWNED_INSTALL = "tap_hold_owned_install",

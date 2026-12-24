@@ -50,16 +50,14 @@ local function make_ports(overrides)
 end
 
 --- Runs one definition and returns its steps keyed by id.
---- @param runtime string|nil Karabiner runtime to select first; nil keeps shared.
 --- @param name string Definition name.
 --- @param ports table Ports.
 --- @return table steps, table result
-local function run_on(runtime, name, ports)
+local function run(name, ports)
 	local steps, result
 	helpers.with_stub_scope(MODULES, function()
 		package.loaded["core.logger.engine.logger"] = helpers.make_logger_stub()
 		package.loaded["keyboard.adapters.karabiner.ke_paths"] = nil
-		if runtime then require("keyboard.adapters.karabiner.ke_paths").select_runtime(runtime) end
 		package.loaded["diagnostics.engine.field_check.field_check"] = nil
 		package.loaded["diagnostics.engine.field_check.checks"] = nil
 		local Engine = require("diagnostics.engine.field_check.field_check")
@@ -70,10 +68,7 @@ local function run_on(runtime, name, ports)
 	return steps, result
 end
 
---- Runs one definition with the default (shared) runtime selected.
-local function run(name, ports) return run_on(nil, name, ports) end
-
-local CLI = "/Library/Application Support/org.pqrs/Karabiner-Elements/bin/karabiner_cli"
+local CLI = require("keyboard.adapters.karabiner.ke_paths").OWNED.CLI
 
 helpers.describe("lease check", function()
 	helpers.it("passes on a healthy lease", function()
@@ -234,7 +229,7 @@ helpers.describe("lease check", function()
 			end,
 			after = function(_, callback) polls = polls + 1; callback() end,
 		})
-		local steps, result = run_on("owned", "lease", ports)
+		local steps, result = run("lease", ports)
 		helpers.assert_eq(polls, 0, "no guardian wait for an unadmitted owned runtime")
 		helpers.assert_eq(steps.cli_present.state, "skip")
 		helpers.assert_eq(steps.cli_present.value, "owned_runtime_not_admitted")
@@ -245,23 +240,22 @@ helpers.describe("lease check", function()
 		helpers.assert_nil(steps.guardian_wait)
 		helpers.assert_true(result.passed, "a runtime not yet admitted is not a broken lease")
 		for _, command in ipairs(world.commands) do
-			helpers.assert_true(command.executable ~= CLI, "no stock tool runs for the owned runtime")
+			helpers.assert_true(command.executable ~= CLI, "a tool not admitted yet never runs")
 		end
 	end)
 
-	helpers.it("reads the selected runtime's own configuration (lease-config-selected-runtime)", function()
+	helpers.it("reads Ergopti's own configuration, never the user's (lease-config-selected-runtime)", function()
 		local ports, world = make_ports({
 			remap_facts = function()
 				return { enabled = true, phase = "ready", guardian = "ready", owned_admitted = true }
 			end,
 		})
 		world.existing["/Users/jane/.config/karabiner/karabiner.json"] = true
-		local steps = run_on("owned", "lease", ports)
-		helpers.assert_eq(steps.config_present.value, "no", "the shared file says nothing of the owned runtime")
+		local steps = run("lease", ports)
+		helpers.assert_eq(steps.config_present.value, "no", "the user's file says nothing of Ergopti's runtime")
 		world.existing["/Users/jane/Library/Application Support/"
 			.. require("core.fs.engine.app_dirs").owned_runtime.macos_folder_name .. "/karabiner/karabiner.json"] = true
-		helpers.assert_eq(run_on("owned", "lease", ports).config_present.value, "yes")
-		helpers.assert_eq(run("lease", ports).config_present.value, "yes", "the shared runtime keeps its own file")
+		helpers.assert_eq(run("lease", ports).config_present.value, "yes")
 	end)
 
 	helpers.it("reports a command timeout instead of waiting", function()

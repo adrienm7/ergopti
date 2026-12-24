@@ -3494,8 +3494,7 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 			);
 		for (const [id, owner] of [
 			['tap_hold_login_items_steps', 'login_items_steps_command'],
-			['tap_hold_login_items_open', 'function'],
-			['tap_hold_legacy_rules_cleanup', 'function']
+			['tap_hold_login_items_open', 'function']
 		])
 			assert(
 				contains(code, ['symbol:[', 'string:' + id, 'symbol:]', 'symbol:=', 'identifier:' + owner]),
@@ -3517,11 +3516,7 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 			'comment/quoted code cannot fake consumption'
 		);
 	}
-	for (const id of [
-		'tap_hold_login_items_steps',
-		'tap_hold_login_items_open',
-		'tap_hold_legacy_rules_cleanup'
-	])
+	for (const id of ['tap_hold_login_items_steps', 'tap_hold_login_items_open'])
 		assert.throws(
 			() => wiring(source.replaceAll('"' + id + '"', '"unowned_guidance"')),
 			/actual guidance native binding/

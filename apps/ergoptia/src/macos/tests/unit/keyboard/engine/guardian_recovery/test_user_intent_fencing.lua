@@ -34,21 +34,6 @@ helpers.describe("Karabiner recovery user-intent fencing", function()
 		end)
 	end)
 
-	helpers.it("HS-011 surfaces onboarding stop refusal without entering Pause", function()
-		with_remap({ guardian_status = "ready", onboarding_stop_failures = 1 },
-			function(remap, calls)
-				local pause_results = {}
-				helpers.assert_true(remap.pause(function(ok, reason)
-					pause_results[#pause_results + 1] = { ok = ok, reason = reason }
-				end) == false)
-				helpers.assert_eq(#pause_results, 1)
-				helpers.assert_true(pause_results[1].ok == false)
-				helpers.assert_eq(pause_results[1].reason, "onboarding-stop-incomplete")
-				helpers.assert_eq(calls.phase, "active")
-				helpers.assert_eq(calls.onboarding_stop_attempts, 1)
-			end)
-	end)
-
 	helpers.it("keeps a cancelled queued callback inert and resumes with a fresh token", function()
 		with_remap({ guardian_status = "ready", cancel_fails = true }, function(remap, calls)
 			calls.publish_failed(TOKENS[1])
@@ -228,19 +213,6 @@ helpers.describe("Karabiner recovery user-intent fencing", function()
 				"teardown retries the exact retained recovery timer")
 			helpers.assert_true(remap.teardown_local())
 			helpers.assert_eq(calls.cancel_attempts, 3)
-		end)
-	end)
-
-	helpers.it("retains onboarding poll cleanup debt in the composed local teardown", function()
-		with_remap({ guardian_status = "ready" }, function(remap, calls)
-			helpers.assert_true(remap.revoke("test-shutdown"))
-			calls.onboarding_stop_failures_remaining = 1
-			helpers.assert_eq(remap.teardown_local(), false,
-				"local teardown must surface an exact onboarding timer stop refusal")
-			helpers.assert_eq(calls.onboarding_stop_attempts, 2)
-			helpers.assert_eq(remap.teardown_local(), true,
-				"the same module-owned onboarding cleanup debt must remain retryable")
-			helpers.assert_eq(calls.onboarding_stop_attempts, 3)
 		end)
 	end)
 

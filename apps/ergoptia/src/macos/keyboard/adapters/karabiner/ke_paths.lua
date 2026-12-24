@@ -1,75 +1,47 @@
 --- keyboard/adapters/karabiner/ke_paths.lua
 
 --- ==============================================================================
---- MODULE: Karabiner-Elements Binary Paths
+--- MODULE: Karabiner Runtime Paths
 --- DESCRIPTION:
---- Absolute paths used either for the one supported CLI write boundary or for
---- read-only Karabiner installation checks, declared exactly once.
+--- Absolute paths of Ergopti's own Karabiner runtime (ADR 011), and the few of
+--- the user's own Karabiner-Elements the driver still asks about or cleans,
+--- declared exactly once.
 ---
 --- FEATURES & RATIONALE:
---- 1. Single Source: the `karabiner_cli` literal was written out three times —
----    in ke_lifecycle.lua, ../../engine/runtime/onboarding.lua and ../../engine/runtime/watchers.lua — with a fourth about
----    to be added by the gesture bridge. Karabiner v15.7 already renamed
----    one binary in that directory once, and a rename that reaches two of four
----    copies is a driver that reports Karabiner as installed while being unable
----    to talk to it.
---- 2. No Fallbacks: these paths are the PKG install locations and are not
+--- 1. Single Source: the command line tool was once written out three times,
+---    and Karabiner v15.7 renamed one binary in the same directory. A rename
+---    that reaches two of four copies is a driver that reports its runtime as
+---    installed while being unable to talk to it.
+--- 2. No Fallbacks: these paths are the install locations and are not
 ---    configurable. A missing binary is reported by the caller that needs it,
 ---    loudly, rather than silently substituted here.
+--- 3. The User's Karabiner Is Not Ours: only the helper its own « Quit » runs
+---    and the configuration older builds merged rules into are named here.
 --- ==============================================================================
 
 local Identifiers = require("core.text.engine.identifiers")
 local AppDirs = require("core.fs.engine.app_dirs")
 local M = {}
 
--- Shared package root. Command-line helpers remain under bin/, while v15.7+
--- moved the keyboard core executable into an app bundle so macOS can present
--- its permissions independently.
-local SUPPORT_DIR = "/Library/Application Support/org.pqrs/Karabiner-Elements/"
-local BIN_DIR = SUPPORT_DIR .. "bin/"
-
---- The CLI. Present in every version since v14 and never renamed, which makes it
---- both the IPC channel (`--set-variables`) and the most
---- reliable "is the full stack installed" probe.
-M.CLI = BIN_DIR .. "karabiner_cli"
-
---- Shared console user server retained for version-tolerant diagnostics. It is
---- never started, stopped, signalled, or treated as Ergopti-owned state.
-M.CONSOLE_USER_SERVER = BIN_DIR .. "karabiner_console_user_server"
-
---- The event grabber name used before v15.7.
-M.GRABBER = BIN_DIR .. "karabiner_grabber"
-
---- The same component under its v15.7+ app-bundle location. The root daemon and
---- logged-in-user agent execute this same path, so callers must also check UID
---- when they need to distinguish the keyboard-processing daemon.
-M.CORE_SERVICE = SUPPORT_DIR
-	.. "Karabiner-Core-Service.app/Contents/MacOS/Karabiner-Core-Service"
+-- The package root of the user's own Karabiner-Elements.
+local KARABINER_ELEMENTS_DIR = "/Library/Application Support/org.pqrs/Karabiner-Elements/"
 
 --- The helper through which Karabiner-Elements registers, unregisters and asks
 --- about its own user agents (`running`, `unregister-core-agents`). It is the
 --- exact tool Karabiner's own « Quit Karabiner-Elements » runs, so it is the only
 --- way the default-on « close other Karabiner instances » option (ADR 011) asks
---- the official application to quit. It was read at v16.0.0, the version the
---- shared runtime installs, and at the revision the owned runtime is built from.
-M.NON_PRIVILEGED_AGENTS = SUPPORT_DIR
+--- the official application to quit. It was read at v16.0.0 and at the revision
+--- the owned runtime is built from.
+M.NON_PRIVILEGED_AGENTS = KARABINER_ELEMENTS_DIR
 	.. "Karabiner-Elements Non-Privileged Agents v2.app/Contents/MacOS/Karabiner-Elements Non-Privileged Agents v2"
 
-
-
-
-
--- =========================================
--- =========================================
--- ======= 1/ Runtime-Selected Paths =======
--- =========================================
--- =========================================
-
---- The two Karabiner runtimes (ADR 011). Shared is the official application the
---- user installed; owned is the Ergopti background runtime. The names are the
---- values of `[karabiner] runtime` in tap_hold.toml.
-M.RUNTIME_SHARED = "shared"
-M.RUNTIME_OWNED = "owned"
+--- The user's own Karabiner-Elements configuration, as a tilde path for the
+--- FileSystem port to expand. Read only to remove the rules builds older than
+--- the owned runtime merged into it (keyboard/engine, retire_shared_rules).
+--- @return string path
+function M.user_config_file()
+	return "~/.config/karabiner/karabiner.json"
+end
 
 -- The owned runtime is compiled with two folder names (app_dirs owned_runtime):
 -- its root-owned system tree is the application's own name, its per-user
@@ -118,65 +90,12 @@ M.OWNED = {
 }
 
 --- The System Settings pane where macOS asks to allow a driver extension
---- (Login Items & Extensions, Extensions section): the onboarding of the
---- shared runtime and the owned runtime's approval watch open it.
+--- (Login Items & Extensions, Extensions section): the owned runtime's approval
+--- watch opens it.
 M.EXTENSIONS_SETTINGS_URL = "x-apple.systempreferences:com.apple.LoginItems-Settings.extension?Extensions"
 
---- Rejects a runtime name that is not one of the two.
---- @param runtime any Candidate runtime name.
---- @return string runtime The same name.
-local function checked_runtime(runtime)
-	assert(runtime == M.RUNTIME_SHARED or runtime == M.RUNTIME_OWNED,
-		"unknown Karabiner runtime: " .. tostring(runtime))
-	return runtime
-end
-
-local SHARED_CLI = M.CLI
-local selected_runtime = M.RUNTIME_SHARED
-local selection_made = false
-
---- The command line tool of a runtime.
---- @param runtime string `shared` or `owned`.
---- @return string path Absolute path.
-function M.cli_for(runtime)
-	if checked_runtime(runtime) == M.RUNTIME_OWNED then return M.OWNED.CLI end
-	return SHARED_CLI
-end
-
---- Selects, once per Lua VM, the runtime whose command line tool `M.CLI` names.
---- Every writer of Karabiner variables spells that tool `KePaths.CLI`, so the
---- selection reaches all of them without a second spelling. The shared tool
---- stays the value until a caller opts in, which is the dormant default. A
---- second call with the other runtime is refused: the lease and its variables
---- of one generation must never straddle two runtimes, so changing runtime
---- takes a reload.
---- @param runtime string `shared` or `owned`.
---- @return boolean selected Always true; an invalid or conflicting call raises.
-function M.select_runtime(runtime)
-	checked_runtime(runtime)
-	if selection_made then
-		assert(runtime == selected_runtime, "Karabiner runtime is already selected as "
-			.. selected_runtime .. "; reload to switch to " .. runtime)
-		return true
-	end
-	selection_made, selected_runtime = true, runtime
-	M.CLI = M.cli_for(runtime)
-	return true
-end
-
---- The runtime `M.CLI` currently names.
---- @return string runtime `shared` until a caller selects another.
-function M.selected_runtime()
-	return selected_runtime
-end
-
---- The generated configuration file of the selected runtime, as a tilde path
---- for the FileSystem port to expand.
---- @param runtime string `shared` or `owned`.
---- @return string path Tilde path.
-function M.config_file_for(runtime)
-	if checked_runtime(runtime) == M.RUNTIME_OWNED then return M.OWNED.CONFIG_FILE end
-	return "~/.config/karabiner/karabiner.json"
-end
+--- The command line tool of the owned runtime: the IPC channel
+--- (`--set-variables`) every writer of Karabiner variables spells.
+M.CLI = M.OWNED.CLI
 
 return M

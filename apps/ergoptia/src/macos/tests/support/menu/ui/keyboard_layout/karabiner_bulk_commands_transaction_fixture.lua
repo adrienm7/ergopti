@@ -290,7 +290,6 @@ local function make_remap(observations, mode)
 		set_sticky_timeout = function() return true end,
 		get_simultaneous_threshold = function() return 50 end,
 		set_simultaneous_threshold = function() return true end,
-		open_gui = function() return true end,
 		open_guardian_settings = function() return true end,
 		regenerate = function() return true end,
 		stop_lease = function() return true end,

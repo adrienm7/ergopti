@@ -1,10 +1,10 @@
 {
 	"_comment": "Literal repository paths left outside manifest/paths.json, per file and kind (slash, backslash, piecewise, hop). Counts may only go down; after migrating a file run node tools/test/test-repo-path-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains each kind.",
 	"totals": {
-		"files": 2208,
-		"total": 10396,
-		"slash": 8936,
-		"hop": 954,
+		"files": 2207,
+		"total": 10389,
+		"slash": 8930,
+		"hop": 953,
 		"piecewise": 467,
 		"backslash": 39
 	},
@@ -2849,10 +2849,6 @@
 		"tools/build/import-xkb-layouts.cjs": {
 			"slash": 6
 		},
-		"tools/build/karabiner_manifest.py": {
-			"hop": 1,
-			"slash": 1
-		},
 		"tools/build/launcher_localizations.py": {
 			"hop": 1,
 			"slash": 1
@@ -2997,7 +2993,7 @@
 			"slash": 2
 		},
 		"tools/ci/download-sites.json": {
-			"slash": 64
+			"slash": 63
 		},
 		"tools/ci/install-playwright.cjs": {
 			"hop": 1,
@@ -4047,7 +4043,7 @@
 			"slash": 1
 		},
 		"tools/lint/log-vocabulary-free-form-baseline.json": {
-			"slash": 25
+			"slash": 24
 		},
 		"tools/locale/check_locales.py": {
 			"hop": 1,
@@ -6091,7 +6087,7 @@
 		},
 		"tools/test/test-macos-bundle-payload.cjs": {
 			"hop": 5,
-			"slash": 21
+			"slash": 19
 		},
 		"tools/test/test-macos-config-folder.cjs": {
 			"hop": 2,
@@ -7082,7 +7078,7 @@
 		},
 		"tools/test/test-ui-focus-fix.cjs": {
 			"piecewise": 1,
-			"slash": 8
+			"slash": 7
 		},
 		"tools/test/test-untracked-driver-artifacts-do-not-affect-gates.cjs": {
 			"hop": 1,

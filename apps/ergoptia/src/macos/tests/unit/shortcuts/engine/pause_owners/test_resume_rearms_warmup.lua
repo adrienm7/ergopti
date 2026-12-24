@@ -29,7 +29,6 @@ helpers.describe("script_control pause/resume warmup symmetry", function()
 			"ai.engine.api.remote",
 			"metrics.ui.wpm.menubar",
 			"metrics.ui.wpm.widget",
-			"keyboard.engine.runtime.onboarding",
 			"core.ui.ui.tooltip",
 		}
 		local saved = {}
@@ -73,7 +72,6 @@ helpers.describe("script_control pause/resume warmup symmetry", function()
 		package.loaded["metrics.ui.wpm.widget"] = {
 			is_running = function() return false end,
 		}
-		package.loaded["keyboard.engine.runtime.onboarding"] = { stop = function() return true end }
 		package.loaded["core.ui.ui.tooltip"] = { hide_forced = function() return true end }
 
 		local SC = helpers.load_with_stubs("shortcuts.engine.script_control")

@@ -21,8 +21,7 @@
 --- shares restore_if_closed with the pause and is pinned by the unit suite.
 ---
 --- FEATURES & RATIONALE:
---- 1. Skips Honestly: a boot on the shared runtime skips every step with
----    `shared_runtime`; a Mac where no user Karabiner was closed skips the close
+--- 1. Skips Honestly: a Mac where no user Karabiner was closed skips the close
 ---    and restore steps with `no_user_karabiner`, never passes them.
 --- 2. Bounded: every wait ends after M.WAIT_SEC.
 --- 3. Ports Only: every fact and effect comes through `ports.owned_activation`
@@ -69,11 +68,6 @@ end
 --- @param finish function Settles the check.
 function M.start(ports, report, finish)
 	local port = ports.owned_activation
-	local ids = { "artifact", "runtime_ready", "user_karabiner_closed" }
-	if type(port) ~= "table" or port.selected() ~= true then
-		skip_all(report, ids, "shared_runtime")
-		return finish()
-	end
 	port.fetch(function(ok, value)
 		report.step("artifact", ok and "pass" or "fail", ok and "verified" or tostring(value))
 		if port.paused() then
@@ -114,11 +108,6 @@ end
 --- @param finish function Settles the check.
 function M.pause(ports, report, finish)
 	local port = ports.owned_activation
-	local ids = { "paused", "runtime_stopped", "user_karabiner_restored", "resume_queued" }
-	if type(port) ~= "table" or port.selected() ~= true then
-		skip_all(report, ids, "shared_runtime")
-		return finish()
-	end
 	local was_paused = port.paused()
 	local closed_before = port.marker() == true
 	if not was_paused then port.pause() end
@@ -184,10 +173,6 @@ M.TRANSIENT_OWNER_STATES = { uninitialized = true, idle = true, starting = true,
 --- @param finish function Settles the check.
 function M.install(ports, report, finish)
 	local port = ports.owned_activation
-	if type(port) ~= "table" or port.selected() ~= true then
-		skip_all(report, { "install_needed", "installed", "driver_active" }, "shared_runtime")
-		return finish()
-	end
 	local function driver()
 		local waited, pane_opened = 0, false
 		local function look()

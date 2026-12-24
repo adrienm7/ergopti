@@ -54,7 +54,6 @@ local function load_karabiner(paused)
 		compute_non_canonical_combos = function() return {} end,
 		load_user_config = function()
 			return {
-				runtime = "shared",
 				enabled = true,
 				tap_hold_config = {},
 				mod_combos_config = {},
@@ -74,12 +73,9 @@ local function load_karabiner(paused)
 	package.loaded["keyboard.engine.runtime.generator"] = {
 		build_karabiner_json      = function()
 			deploys.count = deploys.count + 1
-			return {}, nil, { "legacy-ergopti-rule" }
+			return {}
 		end,
-		merge_and_deploy_config = function(_built, _dst, legacy_rules)
-			deploys.merge_legacy_rules = legacy_rules
-			return true, "ok"
-		end,
+		deploy_owned_config = function() return true, "ok" end,
 		KE_PHYSICAL_KC_LOG         = nil,
 	}
 	package.loaded["keyboard.adapters.karabiner.lease_controller"] = {
@@ -115,7 +111,6 @@ local function load_karabiner(paused)
 		end,
 	}
 	package.loaded["keyboard.adapters.karabiner.ke_lifecycle"] = {
-		open_gui = function() return true end,
 		stop = function() return true end,
 		notify_ready = function() end,
 	}
@@ -158,6 +153,7 @@ local function load_karabiner(paused)
 		},
 		execute = function() return "", true end,
 	})
+	require("tests.support.keyboard.engine.admitted_runtime").bind(K)
 	K.init({ expand_path = function(p) return p end })
 	return K, deploys
 end
@@ -193,8 +189,5 @@ helpers.describe("karabiner.regenerate honours the pause invariant", function()
 
 		helpers.assert_true(deploys.count >= 1,
 			"regenerate() must still work for ordinary menu edits when the script is not paused")
-		helpers.assert_eq(deploys.merge_legacy_rules[1], "legacy-ergopti-rule",
-			"regenerate() must forward the generator's legacy-rule inventory to merge — "
-			.. "otherwise the first lease upgrade leaves old ungated Ergopti rules active")
 	end)
 end)

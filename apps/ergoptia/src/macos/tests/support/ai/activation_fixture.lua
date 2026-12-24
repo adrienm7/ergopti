@@ -54,7 +54,6 @@ local OWNED_MODULES = {
 	"ai.engine.api.remote",
 	"metrics.ui.wpm.menubar",
 	"metrics.ui.wpm.widget",
-	"keyboard.engine.runtime.onboarding",
 	"core.ui.ui.tooltip",
 	"shortcuts.engine.script_control",
 	"ai.ui.menu",
@@ -638,9 +637,6 @@ local function build_fixture(backend, save_results, options)
 			is_running = function() return false end,
 			stop = function() return true end,
 			resume_after_pause = function() return true end,
-		}
-		package.loaded["keyboard.engine.runtime.onboarding"] = {
-			stop = function() return true end,
 		}
 		package.loaded["core.ui.ui.tooltip"] = {
 			hide_forced = function() return true end,

@@ -729,18 +729,6 @@ local function pause_all()
 		end
 	end
 
-	local onboarding, onboarding_reason = require_pause_module("keyboard.engine.runtime.onboarding")
-	if onboarding_reason then return false, onboarding_reason end
-	if onboarding then
-		ok_step, step_reason = add_required_step(
-			"remap_onboarding.stop",
-			onboarding.stop,
-			nil,
-			"a cancelled privileged installation must be restarted explicitly"
-		)
-		if not ok_step then return false, step_reason end
-	end
-
 	-- reset_predictions is required and intentionally one-way: re-arming a stale
 	-- streaming generation after rollback would let an obsolete response paint.
 	-- The pause-specific boundary performs the same authoritative teardown without
@@ -1744,7 +1732,6 @@ M.PAUSE_OWNER_IDS = {
 	"local_discovery",
 	ConfigKeys.COMMAND.WPM_MENUBAR,
 	ConfigKeys.COMMAND.WPM_WIDGET,
-	"remap_onboarding",
 	"predictions",
 	"tooltip",
 }

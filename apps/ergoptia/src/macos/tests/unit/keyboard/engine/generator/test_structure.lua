@@ -16,9 +16,6 @@
 ---    assertions check for the presence and shape of the fields that
 ---    Karabiner-Elements actually reads (profiles, complex_modifications,
 ---    parameters, rules).
---- 3. Merge Preservation: merge_into_existing_config tests confirm that
----    non-complex_modifications fields (devices, name, global) survive
----    a regeneration cycle.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")

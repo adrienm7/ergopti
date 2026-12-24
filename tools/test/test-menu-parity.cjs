@@ -707,12 +707,6 @@ const OPENS_SUBMENU = {
 			native_sources: { hs: 'macos/tap_hold/ui/menu_tap_holds.lua' }
 		},
 		{
-			menu: 'tap_hold_legacy_rules_rows',
-			platforms: ['hs'],
-			kind: 'compose',
-			native_sources: { hs: 'macos/tap_hold/ui/menu_tap_holds.lua' }
-		},
-		{
 			menu: 'tap_hold_close_other_karabiner_rows',
 			platforms: ['hs'],
 			kind: 'compose',

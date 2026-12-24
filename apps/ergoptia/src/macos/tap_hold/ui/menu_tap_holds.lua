@@ -1106,34 +1106,6 @@ local function guardian_status_rows(karabiner, tap_holds_on)
 	return rows
 end
 
---- The row that removes the rules an older ErgoptiPlus left in Karabiner,
---- shown only while they keep every setting from being applied. Its dialog is
---- the one the remap bridge offers by itself once per launch.
---- @param karabiner table Remap facade.
---- @return table rows Empty unless legacy rules are pending.
-local function legacy_rules_rows(karabiner)
-	if type(karabiner.legacy_rule_conflicts) ~= "function" then return {} end
-	local ok, conflicts = pcall(karabiner.legacy_rule_conflicts)
-	if not ok then
-		Logger.error(LOG, "The pending legacy Karabiner rules could not be read: %s.", tostring(conflicts))
-		return {}
-	end
-	if type(conflicts) ~= "table" then return {} end
-	return ManifestMenu.template_rows("tap_hold_legacy_rules_rows", {
-		[ConfigKeys.COMMAND.TAP_HOLD_LEGACY_RULES_CLEANUP] = function()
-			Logger.info(LOG, "Showing the legacy Karabiner rules cleanup from the Tap-Holds menu.")
-			local shown_ok, shown = xpcall(function()
-				return require("keyboard.ui.legacy_rules_cleanup").open(karabiner)
-			end, debug.traceback)
-			if not shown_ok then
-				Logger.error(LOG, "The legacy Karabiner rules cleanup could not be shown: %s.", tostring(shown))
-				return false
-			end
-			return shown == true
-		end,
-	})
-end
-
 --- The row that tells the user Ergopti closed their own Karabiner-Elements
 --- while it runs and gives it back on pause or quit (ADR 011, the maintainer's
 --- rule of 2026-10-31). Windows and Linux have no Karabiner, as the provider
@@ -1149,14 +1121,12 @@ end
 
 --- The consent row of Ergopti's own Karabiner runtime (ADR 011): while it is
 --- ticked, Ergopti closes the user's own Karabiner-Elements while it runs and
---- gives it back when paused or quit. It exists only on a boot that runs the
---- owned runtime.
+--- gives it back when paused or quit.
 --- @param karabiner table Remap facade.
 --- @param update_menu function|nil Menu refresh callback.
---- @return table rows Empty unless the owned runtime runs.
+--- @return table rows Empty while the remap facade cannot answer.
 local function close_other_karabiner_rows(karabiner, update_menu)
-	if type(karabiner.owned_runtime_selected) ~= "function" or karabiner.owned_runtime_selected() ~= true
-		or type(karabiner.get_close_other_instances) ~= "function" then return {} end
+	if type(karabiner.get_close_other_instances) ~= "function" then return {} end
 	local consent = karabiner.get_close_other_instances() == true
 	return ManifestMenu.template_rows("tap_hold_close_other_karabiner_rows", {
 		[ConfigKeys.COMMAND.TAP_HOLD_CLOSE_OTHER_KARABINER] = function()
@@ -1178,8 +1148,8 @@ end
 --- refused, the pinned artifact could not be downloaded, or the capture could
 --- not start, which a build without its signed capture module causes (v1.0.10:
 --- the status was red with no explanation). Without these rows the tap-holds
---- were simply off, with nothing saying why. None falls back to the shared
---- runtime (keyboard/engine/init.lua M._owned.reconcile).
+--- were simply off, with nothing saying why (keyboard/engine/init.lua
+--- M._owned.reconcile).
 -- Literal template names, so the menu parity gate sees each publication.
 local NOT_INSTALLED = function() return ManifestMenu.template_rows("tap_hold_owned_not_installed_rows", {}) end
 -- An installed runtime the capture's identity proof refused: the install retires and replaces it.
@@ -1397,11 +1367,10 @@ function M.build(ctx)
 	-- provider call: an unreadable key catalogue then costs the key rows and is
 	-- logged, not the whole Tap-Holds submenu.
 	local providers = {
-		-- The first engine-specific rows: while rules an older release left in
-		-- Karabiner block the deploy, or the guardian is not ready, they open
-		-- with why nothing applies and the way to fix it.
+		-- The first engine-specific rows: while the guardian is not ready, they
+		-- open with why nothing applies and the way to fix it.
 		["tap_hold_timings"] = function()
-			local rows = legacy_rules_rows(karabiner)
+			local rows = {}
 			for _, row in ipairs(guardian_status_rows(karabiner, tap_holds_on)) do rows[#rows + 1] = row end
 			for _, row in ipairs(block_rows) do rows[#rows + 1] = row end
 			for _, row in ipairs(close_other_karabiner_rows(karabiner, update_menu)) do rows[#rows + 1] = row end

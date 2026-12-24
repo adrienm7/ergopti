@@ -596,7 +596,7 @@ helpers.describe("Karabiner init.lua — tap/hold setters preserve per-key timeo
 		-- Selected by a declaration unique to keyboard/engine/init.lua rather than by
 		-- path, so moving or splitting the module cannot turn this invariant
 		-- into a path error.
-		local src = helpers.read_driver_source("local KARABINER_KE_TILDE_PATH")
+		local src = helpers.read_driver_source("local KARABINER_OUT = nil")
 		helpers.assert_true(src ~= nil, "keyboard/engine/init.lua source must be locatable")
 		return src
 	end

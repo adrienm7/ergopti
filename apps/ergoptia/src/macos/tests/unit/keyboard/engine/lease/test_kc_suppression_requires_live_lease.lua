@@ -54,7 +54,6 @@ local function load_remap(initially_enabled, options)
 		compute_non_canonical_combos = function() return {} end,
 		load_user_config = function()
 			return {
-				runtime = "shared",
 				enabled = initially_enabled,
 				tap_hold_config = { caps = { tap = "ergopti_output", hold = "none" } },
 				mod_combos_config = {},
@@ -71,11 +70,10 @@ local function load_remap(initially_enabled, options)
 		build_karabiner_json = function()
 			return { profiles = { { selected = true, complex_modifications = { rules = {} } } } }, nil, {}
 		end,
-		merge_and_deploy_config = function() return true, "ok" end,
+		deploy_owned_config = function() return true, "ok" end,
 		KE_PHYSICAL_KC_LOG = nil,
 	}
 	package.loaded["keyboard.adapters.karabiner.ke_lifecycle"] = {
-		open_gui = function() return true end,
 		stop = function() return true end,
 		notify_ready = function() end,
 	}
@@ -204,6 +202,7 @@ local function load_remap(initially_enabled, options)
 			usleep = function() end,
 		},
 	})
+	require("tests.support.keyboard.engine.admitted_runtime").bind(remap)
 	remap.init({ expand_path = function(path) return path end })
 
 	function ctx.finish_start(ok, reason)

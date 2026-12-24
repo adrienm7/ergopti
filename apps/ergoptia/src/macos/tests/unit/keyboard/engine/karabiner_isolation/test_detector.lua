@@ -303,7 +303,7 @@ ShellRunner.spawn(command, { "-a", "Karabiner-Menu" })
 		for index, source in ipairs(gui_mutants) do
 			helpers.assert_eq(
 				find_offenders(source)[1],
-				"stock Karabiner GUI launch outside explicit capability",
+				"stock Karabiner GUI launch",
 				"the guard must classify split GUI executable mutant #" .. index
 			)
 		end

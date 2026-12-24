@@ -70,10 +70,9 @@ ERGOPTI_BUILD="${ERGOPTI_BUILD:-1}"
 # defaults to main.
 ERGOPTI_CHANNEL="${ERGOPTI_CHANNEL:-main}"
 
-# Karabiner-Elements is not bundled: keyboard/engine/runtime/onboarding.lua downloads the
-# DMG pinned in vendor/karabiner-elements/manifest.json, verifies its SHA-256
-# and installs it on first use. The 49 MB installer this build used to vendor
-# under Resources/Tools/ was never opened by any runtime path.
+# No Karabiner is bundled: keyboard/adapters/runtime/artifact_fetch.lua downloads
+# Ergopti's own runtime, pinned in vendor/remap-runtime/manifest.json, and checks
+# its SHA-256 before it is installed.
 
 # Every language the driver ships, as the launcher's CFBundleLocalizations.
 # Without them AppKit resolves the bundle to its development region and the

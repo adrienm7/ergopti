@@ -38,7 +38,6 @@ local OWNED_MODULES = {
 	"shortcuts.engine.script_control",
 	"metrics.ui.wpm.menubar",
 	"metrics.ui.wpm.widget",
-	"keyboard.engine.runtime.onboarding",
 	"core.ui.ui.tooltip",
 	"ai.ui.menu.profile_label",
 	"ai.ui.menu.prediction_lock_registry",
@@ -297,21 +296,7 @@ local function install_subject_stubs(native)
 			resume_warmup = function() return true end,
 		}
 	end
-	for _, module_name in ipairs({ "metrics.ui.wpm.menubar", "metrics.ui.wpm.widget" }) do
-		package.loaded[module_name] = {
-			is_running = function() return false end,
-			stop = function() return true end,
-			resume_after_pause = function() return true end,
-		}
-	end
-	package.loaded["keyboard.engine.runtime.onboarding"] = {
-		stop = function() return true end,
-	}
-	package.loaded["core.ui.ui.tooltip"] = { hide_forced = function() return true end }
-	package.loaded["metrics.engine"] = {
-		resync_context = function() return true end,
-		log_shortcut = function() return true end,
-	}
+	require("tests.support.shortcuts.idle_pause_neighbors").install()
 end
 
 --- Builds the real MLX manager over the real TaskLifecycle adapter.

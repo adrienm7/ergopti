@@ -128,10 +128,10 @@ function H.collect_versions()
 			return require("updater.engine").installed_channel()
 		end),
 		runtime         = runtime and ("Hammerspoon " .. runtime) or nil,
-		-- The version the package pins, and whether its CLI is installed: the fork
-		-- ships no version file to read
-		karabiner       = read("the Karabiner-Elements version", function()
-			local manifest = require("vendor.karabiner-elements.manifest")
+		-- The version of Ergopti's own runtime this build pins, and whether its CLI
+		-- is installed: the fork ships no version file to read
+		karabiner       = read("the Karabiner runtime version", function()
+			local manifest = require("vendor.remap-runtime.manifest")
 			local installed = require("core.fs.adapters.file_system").exists(require("keyboard.adapters.karabiner.ke_paths").CLI)
 			return tostring(manifest.version) .. (installed and "" or " (not installed)")
 		end),

@@ -30,9 +30,11 @@ INITIAL_CONFIG = {
         for name, selected in (("Work", False), ("Default", True))
     ],
 }
-# The product owns exactly one selected-profile field beyond the user's rules:
-# the virtual keyboard's ANSI or ISO form follows the registered layout
-# (fix 72a34a2ca9). Every other virtual-HID or profile setting stays the user's.
+# The published file is the generated document, whole: Ergopti is the only writer
+# of the file its own runtime reads (ADR 011), so nothing of what the private
+# file held before may survive in it. The virtual keyboard's ANSI or ISO form
+# follows the registered layout (fix 72a34a2ca9).
+PROFILE_FIELDS = {"complex_modifications", "devices", "name", "selected", "virtual_hid_keyboard"}
 VIRTUAL_KEYBOARD_FIELD = "virtual_hid_keyboard"
 VIRTUAL_KEYBOARD_FORMS = ("ansi", "iso")
 VARIANTS = list(itertools.product(CONTRACT["presets"], CONTRACT["switches"], CONTRACT["switches"]))
@@ -76,41 +78,29 @@ NATIVE_FAILURE_ERROR_LIMIT = 4
 NATIVE_FAILURE_INPUT_LIMIT = 2048
 
 
-def native_merge_refusal_code(detail):
+def native_publication_refusal_code(detail):
     """Project exact generator refusal boundaries into closed public diagnostic codes.
 
     These are observations, never admission or recovery authority. No arbitrary
     source/provider text, profile label, description, path or rule payload escapes.
     """
     constants = {
-        "karabiner output path must be a non-empty string": "destination_invalid",
+        "owned karabiner output path must be a non-empty string": "destination_invalid",
         "generated config must be a table": "generated_profile_shape",
         "generated config must contain profiles": "generated_profile_shape",
         "generated selected profile must contain complex_modifications.rules": "generated_complex_rules",
         "generated managed rules must be a dense array": "generated_rules_array",
         "generated managed rules must use one generation token": "generated_token_cohort",
-        "legacy rule fingerprints must be a dense array": "legacy_fingerprint_array",
-        "existing karabiner.json is not valid JSON": "source_json_invalid",
-        "existing config must be a table": "existing_profile_shape",
-        "existing config must contain profiles": "existing_profile_shape",
-        "legacy migration context must be a table": "legacy_context_type",
-        "legacy migration context requires a shared data directory": "legacy_context_data",
-        "legacy migration context requires a non-canonical combo set": "legacy_context_combos",
-        "legacy migration context requires three script-control slots": "legacy_context_slots",
-        "legacy migration context requires the historical physical-key log path": "legacy_context_log",
-        "legacy migration context requires static rule anchors": "legacy_context_anchors",
-        "legacy migration context has incomplete static rule anchors": "legacy_context_anchors",
-        "legacy action catalogue has a missing or duplicate id": "legacy_action_identity",
-        "legacy combo catalogue has a missing or duplicate id": "legacy_combo_identity",
-        "multiple historical ErgoptiPlus blocks match": "legacy_graph_ambiguous",
     }
     if detail in constants:
         return constants[detail]
     # Only these exact producer prefixes have an opaque native/provider suffix.
     # Retain the boundary, not any byte of that suffix.
     for prefix, code in (
-        ("existing karabiner.json read raised: ", "source_read_raised"),
-        ("existing karabiner.json could not be read: ", "source_read_refused"),
+        ("parent preparation failed: ", "destination_parent"),
+        ("JSON encode failed: ", "encode_refused"),
+        ("owned karabiner.json could not be read: ", "source_read_refused"),
+        ("write failed: ", "write_refused"),
     ):
         if detail.startswith(prefix):
             return code
@@ -121,11 +111,6 @@ def native_merge_refusal_code(detail):
         (
             rf"generated config must contain exactly one selected profile, found {count}",
             "generated_profile_selection",
-        ),
-        (rf"existing profile {number} must be a table", "existing_profile_shape"),
-        (
-            rf"existing config must contain exactly one selected profile, found {count}",
-            "existing_profile_selection",
         ),
         (rf"generated rule {number} must be a table", "generated_rule_type"),
         (rf"generated rule {number} lacks an exact managed tag", "generated_rule_tag"),
@@ -146,60 +131,14 @@ def native_merge_refusal_code(detail):
             rf"generated rule {number} manipulator {number} contains a foreign managed condition",
             "generated_condition_namespace",
         ),
-        (
-            rf"existing profile {number} complex_modifications must be a table",
-            "existing_complex_type",
-        ),
-        (
-            rf"existing profile {number} complex_modifications.rules must be a table",
-            "existing_rules_array",
-        ),
-        (
-            rf"legacy rule fingerprint {number} must have a non-empty description",
-            "legacy_fingerprint_description",
-        ),
-        (rf"legacy rule fingerprint {number} must be untagged", "legacy_fingerprint_tag"),
-        (
-            rf"legacy rule fingerprint {number} must contain manipulators",
-            "legacy_fingerprint_manipulators",
-        ),
-        (
-            rf"legacy rule fingerprint {number} manipulator {number} is malformed",
-            "legacy_fingerprint_graph",
-        ),
-        (
-            rf"legacy rule fingerprint {number} manipulator {number} contains a managed condition",
-            "legacy_fingerprint_condition",
-        ),
-        (
-            r"legacy (?:action|tap/hold|combo) catalogue must be a dense array",
-            "legacy_catalogue_array",
-        ),
-        (
-            rf"legacy (?:action|tap/hold|combo) catalogue item {number} lacks a non-empty label",
-            "legacy_catalogue_label",
-        ),
     )
     for pattern, code in patterns:
         if re.fullmatch(pattern, detail):
             return code
-    # These producer envelopes wrap private runtime references and variables.
+    # This producer envelope wraps private runtime references and variables.
     # Report the public refusal boundary without projecting any wrapped bytes.
     if re.match(rf"generated rule {number} manipulator {number}: ", detail):
         return "generated_runtime_references"
-    if re.fullmatch(
-        rf"legacy rule fingerprint {number} contains managed variable '[^\r\n]+' at [^\r\n]+",
-        detail,
-    ):
-        return "legacy_fingerprint_variable"
-    # A description/key is intentionally opaque, including quotes and colons.
-    # Its producer envelope is all the diagnostic is allowed to acknowledge.
-    if re.match(rf"{number} ambiguous legacy ErgoptiPlus rules?: ", detail):
-        return "legacy_signature_conflict"
-    if re.fullmatch(
-        r"legacy (?:action|tap/hold|combo) catalogue has duplicate label '[^\r\n]*'", detail
-    ):
-        return "legacy_catalogue_duplicate"
     return None
 
 
@@ -213,14 +152,12 @@ def native_failure_error(value):
     first = re.sub(r"^.*:[0-9]+: ", "", first, count=1)
     for message in (
         "Equal native JSON values did not become independent trees",
-        "The actual merge source receipt differs",
         "Identical native rules were not confirmed unchanged",
     ):
         if first == message:
             return message
     for stage in (
         "Native rule build refused",
-        "Native merge refused",
         "Native publication refused",
         "Owned source restoration refused",
     ):
@@ -233,8 +170,8 @@ def native_failure_error(value):
                 detail,
             ):
                 return prefix + detail
-            if stage == "Native merge refused":
-                code = native_merge_refusal_code(detail)
+            if stage == "Native publication refused":
+                code = native_publication_refusal_code(detail)
                 if code is not None:
                     return stage + " [" + code + "]"
             return stage + " (detail omitted)"
@@ -323,7 +260,6 @@ def validate_receipt(result, nonce, pid, executable, bundle_id):
             "tap_holds",
             "combinations",
             "config",
-            "exact_source_snapshot",
             "repeated_unchanged",
             "elapsed_ms",
         }:
@@ -333,57 +269,37 @@ def validate_receipt(result, nonce, pid, executable, bundle_id):
         if type(variant["tap_holds"]) is not bool or type(variant["combinations"]) is not bool:
             raise ValueError("Native Karabiner variant switches are not Boolean")
         seen.append((variant["preset"], variant["tap_holds"], variant["combinations"]))
-        if (
-            variant["exact_source_snapshot"] is not True
-            or variant["repeated_unchanged"] is not True
-        ):
-            raise ValueError("Native Karabiner publication did not confirm its source or no-op")
+        if variant["repeated_unchanged"] is not True:
+            raise ValueError("Native Karabiner publication did not confirm its no-op")
         config = variant["config"]
-        if not isinstance(config, dict) or set(config) != set(INITIAL_CONFIG):
-            raise ValueError("Foreign Karabiner root settings changed")
+        if not isinstance(config, dict) or set(config) != {"profiles"}:
+            raise ValueError("The published document is not the generated one alone")
         profiles = config["profiles"]
-        if not isinstance(profiles, list) or len(profiles) != 2:
-            raise ValueError("Foreign Karabiner profiles changed")
-        if not typed_equal(config["global"], INITIAL_CONFIG["global"]) or not typed_equal(
-            profiles[0], INITIAL_CONFIG["profiles"][0]
-        ):
-            raise ValueError("Unselected profile or global preferences changed")
-        selected = profiles[1]
-        if not isinstance(selected, dict) or set(selected) != set(INITIAL_CONFIG["profiles"][1]) | {
-            VIRTUAL_KEYBOARD_FIELD
-        }:
-            raise ValueError("Selected profile metadata changed")
+        if not isinstance(profiles, list) or len(profiles) != 1:
+            raise ValueError("The published document must hold one profile")
+        selected = profiles[0]
+        if not isinstance(selected, dict) or set(selected) != PROFILE_FIELDS:
+            raise ValueError("Generated profile fields changed")
         virtual = selected[VIRTUAL_KEYBOARD_FIELD]
         if (
             not isinstance(virtual, dict)
-            or set(virtual) != {"keyboard_type_v2"}
+            or set(virtual) != {"country_code", "keyboard_type_v2"}
+            or not typed_equal(virtual["country_code"], 0)
             or virtual["keyboard_type_v2"] not in VIRTUAL_KEYBOARD_FORMS
         ):
-            raise ValueError(
-                "Selected profile virtual keyboard form is not the owned ANSI or ISO field"
-            )
+            raise ValueError("The virtual keyboard is not the generated ANSI or ISO one")
         virtual_forms.add(virtual["keyboard_type_v2"])
-        if selected["name"] != "Default" or selected["selected"] is not True:
-            raise ValueError("Selected profile identity changed")
+        if selected["name"] != "Default profile" or selected["selected"] is not True:
+            raise ValueError("Generated profile identity changed")
         complex_modifications = selected["complex_modifications"]
-        if not isinstance(complex_modifications, dict) or set(complex_modifications) != {
-            "parameters",
-            "rules",
-        }:
-            raise ValueError("Foreign complex modification settings changed")
-        if not typed_equal(
-            complex_modifications["parameters"],
-            INITIAL_CONFIG["profiles"][1]["complex_modifications"]["parameters"],
-        ):
-            raise ValueError("Personal timing settings changed")
+        if not isinstance(complex_modifications, dict) or set(complex_modifications) != {"rules"}:
+            raise ValueError("Generated complex modification fields changed")
         rules = complex_modifications["rules"]
-        if not isinstance(rules, list) or rules.count(USER_RULE) != 1:
-            raise ValueError("The exact personal rule was lost or duplicated")
+        if not isinstance(rules, list):
+            raise ValueError("Generated rules are not a list")
         count = 0
         modes = set()
         for rule in rules:
-            if rule == USER_RULE:
-                continue
             if not isinstance(rule, dict):
                 raise ValueError("Published native managed rule is not an object")
             tag = re.match(

@@ -5,17 +5,13 @@
 --- DESCRIPTION:
 --- Exposes read-only Karabiner health/status helpers and owns the delayed
 --- user-facing notification emitted when Ergopti's exact lease becomes ready.
---- Official Karabiner processes remain entirely user-managed: this module never
+--- The user's own Karabiner processes stay out of its reach: this module never
 --- starts, stops, signals, launchd-mutates or claims ownership of them.
 ---
 --- FEATURES & RATIONALE:
 --- 1. Lease-derived status: Menu state comes from Ergopti's controller rather
 ---    than process names shared with the user's personal Karabiner setup.
---- 2. Explicit GUI opening: The stock app may be opened only from the dedicated
----    user action; it is never launched as an automatic bridge bootstrap.
---- 3. Read-only onboarding probe: Installation guidance may check whether the
----    stock daemon exists without using that observation as ownership evidence.
---- 4. Deferred ready notification: Boot gating and cooldown retries keep the
+--- 2. Deferred ready notification: Boot gating and cooldown retries keep the
 ---    banner accurate without losing a completion that arrives during startup.
 --- ==============================================================================
 
@@ -26,44 +22,9 @@ local Logger        = require("core.logger.engine.logger")
 local Storage       = require("core.fs.adapters.storage")
 local Notifications = require("core.ui.engine.notifications")
 local i18n          = require("core.i18n.engine.i18n")
-local text_utils    = require("core.text.engine.utils")
-local KePaths       = require("keyboard.adapters.karabiner.ke_paths")
 local Timings       = require("core.timing.engine.timings")
 
 local LOG = "karabiner"
-
--- Health is about the keyboard-processing service, not "some Karabiner binary".
--- The broad installation-directory probe used here previously was also true for
--- the UI, EventViewer and auxiliary agents, so onboarding could report a dead
--- Core Service as healthy. Current Karabiner also has a logged-in-user agent
--- with the same executable name as the root daemon, so the effective-user filter
--- is required in addition to the exact executable. `-f -x` deliberately uses
--- the complete argv from the upstream plists instead of depending on platform-
--- specific command-name truncation behavior.
-local ERE_SPECIAL = {
-	["\\"] = true, ["."] = true, ["["] = true, ["]"] = true,
-	["("] = true, [")"] = true, ["{"] = true, ["}"] = true,
-	["^"] = true, ["$"] = true, ["*"] = true, ["+"] = true,
-	["?"] = true, ["|"] = true,
-}
-
---- Escapes one literal argv value for pgrep's POSIX extended regex matcher.
---- @param value string Literal executable path.
---- @return string escaped
-local function ere_literal(value)
-	return (value:gsub(".", function(character)
-		return ERE_SPECIAL[character] and ("\\" .. character) or character
-	end))
-end
-
--- Both paths cover the v15.7 rename without assigning ownership to either
--- shared process. Grouping makes the diagnostic redirection apply to both
--- probes rather than only the fallback after `||`.
-local KE_GRABBER_CHECK = "{ /usr/bin/pgrep -q -u root -f -x "
-	.. text_utils.shell_quote(ere_literal(KePaths.CORE_SERVICE))
-	.. " || /usr/bin/pgrep -q -u root -f -x "
-	.. text_utils.shell_quote(ere_literal(KePaths.GRABBER))
-	.. "; } 2>/dev/null"
 
 local KARABINER_READY_NOTIFY_COOLDOWN_SEC = Timings.sec("ui", "karabiner_ready_notify_cooldown_ms")
 local KARABINER_READY_NOTIFY_DELAY_SEC    = Timings.sec("ui", "karabiner_ready_notify_delay_ms")
@@ -149,35 +110,6 @@ end
 function M.is_priming()
 	local phase = read_lease_status()
 	return phase == "starting" or phase == "resuming"
-end
-
---- Performs the read-only daemon probe used exclusively by onboarding health checks.
---- The result never authorizes a kill, launch, lease or ownership decision.
---- @return boolean
-function M.is_grabber_running()
-	local ok_call, _, ok_process = pcall(hs.execute, KE_GRABBER_CHECK)
-	return ok_call and ok_process == true
-end
-
---- Opens the stock Karabiner GUI after an explicit user menu action.
---- @return boolean True when either launch mechanism accepted the request.
-function M.open_gui()
-	Logger.start(LOG, "Opening Karabiner-Elements by explicit user request…")
-	local ok_launch, launched = pcall(hs.application.launchOrFocus, "Karabiner-Elements")
-	if ok_launch and launched ~= false then
-		Logger.success(LOG, "Karabiner-Elements open request accepted.")
-		return true
-	end
-
-	local command = "/usr/bin/open -a " .. text_utils.shell_quote("Karabiner-Elements") .. " 2>/dev/null"
-	local ok_execute, _, opened = pcall(hs.execute, command)
-	if ok_execute and opened == true then
-		Logger.success(LOG, "Karabiner-Elements open request accepted through Launch Services.")
-		return true
-	end
-
-	Logger.error(LOG, "Karabiner-Elements could not be opened by explicit user request.")
-	return false
 end
 
 

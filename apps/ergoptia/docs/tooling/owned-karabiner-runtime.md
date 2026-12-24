@@ -3,10 +3,11 @@
 # Accepting the owned Karabiner runtime on a real Mac
 
 The macOS driver runs its own Karabiner runtime
-([ADR 011](../adr/011-owned-karabiner-runtime.md)). The code is on `dev` and
-owned is the default (`Config.RUNTIME_DEFAULT`); the acceptance pass below
-(WP9, `owned_runtime_wp9` in [TODO-tests-macos.md](../../../../TODO-tests-macos.md))
-is what the deletion of the shared mode still waits for. A new runtime artifact
+([ADR 011](../adr/011-owned-karabiner-runtime.md)), the only one since the shared
+mode was removed. The acceptance pass below (WP9, `owned_runtime_wp9` in
+[TODO-tests-macos.md](../../../../TODO-tests-macos.md)) must succeed on a real
+Mac before that removal ships: no other remapping path is left to fall back on.
+A new runtime artifact
 is published by `.github/workflows/publish-remap-runtime.yml`, whose header
 gives the steps, then pinned in `apps/ergoptia/src/macos/vendor/remap-runtime/manifest.json`.
 
@@ -67,7 +68,8 @@ and waking a Mac needs a power schedule the collector never writes.
   that is harmless; the field report lists both jobs.
 - **Migration from the shared mode.** `~/.config/karabiner/karabiner.json` loses
   exactly the rules an earlier build merged, and the personal rules stay
-  byte-identical.
+  byte-identical. A `tap_hold.toml` that still holds `runtime = "shared"` loads,
+  and the log names the ignored key once.
 - **An older VirtualHIDDevice.** The update row, its administrator prompt and the
   activation.
 - **Metrics.** The heatmap counts physical keys from the stream (ADR 011,

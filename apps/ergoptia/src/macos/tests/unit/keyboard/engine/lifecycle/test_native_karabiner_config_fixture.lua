@@ -56,10 +56,7 @@ local function observe(options)
 					if result.builds == options.fail_build then return nil, "independent build refusal" end
 					return { ordinal = result.builds }
 				end,
-				merge_into_existing_config = function(config, path)
-					return config, nil, { status = "ok", content = SourceFile.read(path) }
-				end,
-				merge_and_deploy_config = function(config, path)
+				deploy_owned_config = function(config, path)
 					result.deployments = result.deployments + 1
 					local encoded = assert(Codec.encode(config))
 					if SourceFile.read(path) == encoded then return true, "unchanged", 0 end

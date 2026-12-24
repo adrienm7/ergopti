@@ -7,8 +7,8 @@
 --- this Mac carries the tap-hold delays the shared model asks for (PAR-15): a
 --- key with its own delay keeps it, every other key follows the global delay.
 --- The unit tests pin the generator; only the deployed file shows that nothing
---- between the generator and Karabiner (the merge into the user's file, the
---- owned deploy, a stale deploy) changed a threshold.
+--- between the generator and Karabiner (the deploy, a stale file)
+--- changed a threshold.
 ---
 --- FEATURES & RATIONALE:
 --- 1. Managed Rules Only: only the rules whose description carries the managed

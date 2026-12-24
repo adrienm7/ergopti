@@ -66,7 +66,6 @@ const KIND_TITLE_KEYS = {
 	mlx_model: 'download_window.kind_mlx_model',
 	ollama_model: 'download_window.kind_ollama_model',
 	app_update: 'download_window.kind_app_update',
-	karabiner_install: 'download_window.kind_karabiner_install',
 	remap_runtime_install: 'karabiner.install_progress.window_title',
 	python_install: 'download_window.kind_python_install'
 };
@@ -77,7 +76,6 @@ const KIND_MODES = {
 	mlx_model: 'download',
 	ollama_model: 'download',
 	app_update: 'download',
-	karabiner_install: 'bootstrap',
 	remap_runtime_install: 'bootstrap',
 	python_install: 'bootstrap'
 };
@@ -111,7 +109,6 @@ function setKind(kind, title, subtitle, session) {
 		'kind-mlx_model',
 		'kind-ollama_model',
 		'kind-app_update',
-		'kind-karabiner_install',
 		'kind-remap_runtime_install',
 		'kind-python_install',
 		'is-error'

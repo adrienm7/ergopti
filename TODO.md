@@ -448,10 +448,6 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
       `literal_holders` are rewritten by `rename-product.cjs`, and the product rename drill proves it on the three OS.
       Left: the other literal spellings of the product-name ratchet (asset names, texts) still need deriving or a
       place in `literal_holders` before every surface follows a rename.
-- [ ] **Item 31, owned Karabiner runtime** ([ADR 011](apps/ergoptia/docs/adr/011-owned-karabiner-runtime.md),
-      [acceptance pass](apps/ergoptia/docs/tooling/owned-karabiner-runtime.md)). After the maintainer's WP9 pass (`owned_runtime_wp9` in
-      TODO-tests-macos.md), delete the shared mode and set the three macOS `follow_up` rows of
-      `_shared/core/network/data/owned_runtimes.json` to done. [BLOCKED] on that pass.
 
 ### All drivers
 
@@ -704,7 +700,7 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
       `site-semantic-html-allowlist.json`) and the app root (~5,070); `--list` gives the current counts. Runtime
       lookups relative to a base folder (the macOS `base_dir .. "../../img/logo/"`) are invisible to the counter.
 - [ ] **[CI] macOS release cells.** The Ollama Go cell (cda1e10c5e) passes on the release candidate's own source;
-      item 31's lane runs once its runtime build is green. The Developer ID signed run of item 40 is
+      the owned Karabiner runtime's lane runs once its runtime build is green. The Developer ID signed run of item 40 is
       `karabiner_variants_signed` in TODO-tests-macos.md.
 - [ ] **[CI] Intermittent fixtures.** Read on 2026-12-16 over the last 100 `ci.yml` runs (44 failed): the COSMIC
       toplevel fake (45119239568), the Windows `config` group and the `run_llm_model_browser` watchdog (43347126427)

@@ -1,5 +1,5 @@
 -- tools/diagnostics/hs_karabiner_config_native.lua
--- Builds, merges and atomically publishes inert rules in an owned private file.
+-- Builds and atomically publishes inert rules as an owned private file.
 -- No controller initialization, native lease, guardian or Karabiner service is used.
 
 local M = {}
@@ -30,7 +30,7 @@ function M.run(receipt_path, destination, nonce)
 	assert(not Controller.is_initialized(), "A real lease owner already exists")
 	local result = {
 		schema_version = 1,
-		contract = "karabiner.build-merge",
+		contract = "karabiner.build-publish",
 		nonce = nonce,
 		pid = hs.processInfo.processID,
 		executable = hs.processInfo.executablePath,
@@ -71,20 +71,14 @@ function M.run(receipt_path, destination, nonce)
 					local state = preset == "recommended" and Config.build_recommended_state(keys, combos)
 						or Config.build_default_state(keys, combos)
 					state.tap_holds_enabled, state.mod_combos_enabled = tap_holds, combinations
-					local generated, detail, legacy, context = Generator.build_karabiner_json(
+					local generated, detail = Generator.build_karabiner_json(
 						state, actions, keys, combos, non_canonical, data, nonce)
 					assert(generated, "Native rule build refused: " .. tostring(detail))
-					local merged, merge_detail, snapshot = Generator.merge_into_existing_config(
-						generated, destination, legacy, context)
-					assert(merged, "Native merge refused: " .. tostring(merge_detail))
-					assert(snapshot.status == "ok" and snapshot.content == read(destination),
-						"The actual merge source receipt differs")
-					local deployed, deploy_detail = Generator.merge_and_deploy_config(
-						generated, destination, legacy, context)
+					local deployed, deploy_detail = Generator.deploy_owned_config(generated, destination)
 					assert(deployed == true, "Native publication refused: " .. tostring(deploy_detail))
 					local published = assert(Codec.decode(read(destination)))
-					local repeated, repeat_detail, attempts = Generator.merge_and_deploy_config(
-						generated, destination, legacy, context)
+					local repeated, repeat_detail, attempts = Generator.deploy_owned_config(
+						generated, destination)
 					assert(repeated == true and repeat_detail == "unchanged" and attempts == 0,
 						"Identical native rules were not confirmed unchanged")
 					-- absoluteTime() is monotonic nanoseconds; whole milliseconds keep
@@ -95,7 +89,6 @@ function M.run(receipt_path, destination, nonce)
 						tap_holds = tap_holds,
 						combinations = combinations,
 						config = published,
-						exact_source_snapshot = true,
 						repeated_unchanged = true,
 						elapsed_ms = elapsed_ms,
 					}

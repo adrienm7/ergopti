@@ -23,7 +23,6 @@ local OWNED_MODULES = {
 	"metrics.adapters.kc_bridge",
 	"gestures.engine.engine",
 	"shortcuts.engine",
-	"keyboard.engine.runtime.onboarding",
 	"keyboard.engine",
 	"core.logger.engine.logger",
 	"core.i18n.engine.i18n",
@@ -58,7 +57,7 @@ local OWNED_MODULES = {
 }
 
 helpers.describe("remap transaction fixture scope", function()
-	for _, mode in ipairs({ "callback", "construction", "onboarding", "script control" }) do
+	for _, mode in ipairs({ "callback", "construction", "script control" }) do
 		helpers.it("(remap-fixture-scope) restores dependencies after " .. mode .. " failure", function()
 			helpers.with_stub_scope(OWNED_MODULES, function()
 				local before_hs = rawget(_G, "hs")
@@ -78,9 +77,6 @@ helpers.describe("remap transaction fixture scope", function()
 						fixture.load_enabled_remap(setmetatable({}, { __index = function(_, key)
 							if key == "skip_init" then error(marker, 0) end
 						end }))
-					elseif mode == "onboarding" then
-						local _, _, installer = fixture.load_remap_with_real_onboarding()
-						helpers.assert_eq(#installer.tasks, 1)
 					elseif mode == "script control" then
 						local remap = fixture.load_enabled_remap()
 						local control = fixture.load_resume_script_control(remap)

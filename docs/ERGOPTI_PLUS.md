@@ -387,6 +387,9 @@ le lecteur macOS ignore chaque `[tap_hold.*]`, et rien ne les recoupe.
 > livraison de ce runtime, planifiée dans
 > [l'ADR 011](../apps/ergoptia/docs/adr/011-owned-karabiner-runtime.md) et l'item 31 de
 > [TODO.md](../TODO.md).
+>
+> **Fait le 2026-12-24.** Le mode « partagé » est supprimé : le runtime d'Ergopti est le seul
+> chemin, et une clé `runtime = "shared"` restée dans `tap_hold.toml` est ignorée.
 
 ### 6.4 Gestes
 

@@ -146,13 +146,6 @@ local PRESETS = {
 		default_subtitle = i18n.get("ollama.download_subtitle"),
 		accent           = NativeTheme.download_accent.ollama_model,
 	},
-	-- The first-run Karabiner-Elements DMG (keyboard/engine/runtime/onboarding.lua).
-	karabiner_install = {
-		mode             = "bootstrap",
-		default_title    = i18n.get("download_window.kind_karabiner_install"),
-		default_subtitle = i18n.get("karabiner.downloading"),
-		accent           = NativeTheme.download_accent.mlx_install,
-	},
 	-- Ergopti's own remap engine, step by step (keyboard/ui/runtime_install_progress.lua).
 	remap_runtime_install = {
 		mode             = "bootstrap",

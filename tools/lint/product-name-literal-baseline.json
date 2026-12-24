@@ -1,9 +1,9 @@
 {
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.",
 	"totals": {
-		"files": 2416,
-		"total": 14422,
-		"app": 13781,
+		"files": 2405,
+		"total": 14367,
+		"app": 13726,
 		"reverse_dns": 226,
 		"lab": 415
 	},
@@ -1357,7 +1357,7 @@
 			"app": 2
 		},
 		"apps/ergoptia/src/macos/init.lua": {
-			"app": 11
+			"app": 10
 		},
 		"apps/ergoptia/src/macos/keyboard/adapters/karabiner/ke_paths.lua": {
 			"app": 5
@@ -1378,7 +1378,7 @@
 			"app": 8
 		},
 		"apps/ergoptia/src/macos/keyboard/adapters/runtime/managed_rule_removal.lua": {
-			"app": 14
+			"app": 8
 		},
 		"apps/ergoptia/src/macos/keyboard/adapters/runtime/vhid_update.lua": {
 			"app": 1
@@ -1399,12 +1399,9 @@
 			"app": 4
 		},
 		"apps/ergoptia/src/macos/keyboard/engine/runtime/generator.lua": {
-			"app": 11
-		},
-		"apps/ergoptia/src/macos/keyboard/engine/runtime/watchers.lua": {
 			"app": 2
 		},
-		"apps/ergoptia/src/macos/keyboard/ui/legacy_rules_cleanup.lua": {
+		"apps/ergoptia/src/macos/keyboard/engine/runtime/watchers.lua": {
 			"app": 2
 		},
 		"apps/ergoptia/src/macos/launcher/Package.swift": {
@@ -1763,7 +1760,7 @@
 			"app": 1
 		},
 		"apps/ergoptia/src/macos/tap_hold/ui/menu_tap_holds.lua": {
-			"app": 2,
+			"app": 1,
 			"lab": 1
 		},
 		"apps/ergoptia/src/macos/tests/bench/bench_boot_stages.lua": {
@@ -1857,9 +1854,6 @@
 		"apps/ergoptia/src/macos/tests/meta/menu/test_hotstrings_layout_drift_gate.lua": {
 			"app": 1,
 			"lab": 1
-		},
-		"apps/ergoptia/src/macos/tests/meta/menu/test_legacy_cleanup_presenter_registered.lua": {
-			"app": 1
 		},
 		"apps/ergoptia/src/macos/tests/meta/menu/test_permission_guidance_not_alert_banner.lua": {
 			"app": 3
@@ -2216,16 +2210,7 @@
 		"apps/ergoptia/src/macos/tests/unit/keyboard/engine/enable_transaction/test_exact_disable.lua": {
 			"app": 1
 		},
-		"apps/ergoptia/src/macos/tests/unit/keyboard/engine/enable_transaction/test_legacy_rules_offer.lua": {
-			"app": 2
-		},
 		"apps/ergoptia/src/macos/tests/unit/keyboard/engine/enable_transaction/test_rule_removal.lua": {
-			"app": 1
-		},
-		"apps/ergoptia/src/macos/tests/unit/keyboard/engine/generator/test_layers.lua": {
-			"app": 1
-		},
-		"apps/ergoptia/src/macos/tests/unit/keyboard/engine/generator/test_nav_layer.lua": {
 			"app": 1
 		},
 		"apps/ergoptia/src/macos/tests/unit/keyboard/engine/generator/test_owned_deploy.lua": {
@@ -2235,13 +2220,7 @@
 			"app": 1
 		},
 		"apps/ergoptia/src/macos/tests/unit/keyboard/engine/generator_managed_lease/test_generator_managed_lease.lua": {
-			"app": 3
-		},
-		"apps/ergoptia/src/macos/tests/unit/keyboard/engine/generator_managed_lease/test_historical_ownership.lua": {
-			"app": 8
-		},
-		"apps/ergoptia/src/macos/tests/unit/keyboard/engine/generator_managed_lease/test_managed_merge.lua": {
-			"app": 6
+			"app": 2
 		},
 		"apps/ergoptia/src/macos/tests/unit/keyboard/engine/generator_managed_lease/test_publication.lua": {
 			"app": 1
@@ -2265,9 +2244,6 @@
 		"apps/ergoptia/src/macos/tests/unit/keyboard/engine/lifecycle/test_disabled_init_rule_removal.lua": {
 			"app": 1
 		},
-		"apps/ergoptia/src/macos/tests/unit/keyboard/engine/lifecycle/test_legacy_rules_removal.lua": {
-			"app": 6
-		},
 		"apps/ergoptia/src/macos/tests/unit/keyboard/engine/lifecycle/test_managed_rule_removal.lua": {
 			"app": 5
 		},
@@ -2286,9 +2262,6 @@
 		"apps/ergoptia/src/macos/tests/unit/keyboard/engine/runtime_owner/test_admission.lua": {
 			"app": 2,
 			"reverse_dns": 1
-		},
-		"apps/ergoptia/src/macos/tests/unit/keyboard/engine/runtime_owner/test_runtime_dormant.lua": {
-			"app": 1
 		},
 		"apps/ergoptia/src/macos/tests/unit/keyboard/engine/test_nav_layer_save.lua": {
 			"lab": 2
@@ -2473,9 +2446,6 @@
 			"app": 1
 		},
 		"apps/ergoptia/src/macos/tests/unit/onboarding/test_former_identity_notice.lua": {
-			"app": 1
-		},
-		"apps/ergoptia/src/macos/tests/unit/onboarding/test_legacy_rules_cleanup.lua": {
 			"app": 1
 		},
 		"apps/ergoptia/src/macos/tests/unit/onboarding/test_window_title.lua": {
@@ -4427,9 +4397,6 @@
 		"tools/build/import-kalamine-layouts.cjs": {
 			"app": 2
 		},
-		"tools/build/karabiner_manifest.py": {
-			"app": 1
-		},
 		"tools/build/launcher_localizations.py": {
 			"app": 1
 		},
@@ -4535,7 +4502,7 @@
 			"app": 5
 		},
 		"tools/ci/download-sites.json": {
-			"app": 65,
+			"app": 64,
 			"lab": 1
 		},
 		"tools/ci/macos-stage-roles.cjs": {
@@ -4884,10 +4851,10 @@
 			"reverse_dns": 1
 		},
 		"tools/diagnostics/hs_karabiner_config_probe.py": {
-			"app": 3
+			"app": 1
 		},
 		"tools/diagnostics/hs_karabiner_config_probe_test.py": {
-			"app": 4,
+			"app": 2,
 			"reverse_dns": 1
 		},
 		"tools/diagnostics/hs_native_bootstrap.lua": {
@@ -5240,7 +5207,7 @@
 			"app": 1
 		},
 		"tools/lint/log-vocabulary-free-form-baseline.json": {
-			"app": 13
+			"app": 12
 		},
 		"tools/locale/translate_radio_labels.ps1": {
 			"app": 19
@@ -7212,7 +7179,7 @@
 			"app": 1
 		},
 		"tools/test/test-ui-focus-fix.cjs": {
-			"app": 13
+			"app": 12
 		},
 		"tools/test/test-untracked-driver-artifacts-do-not-affect-gates.cjs": {
 			"app": 7

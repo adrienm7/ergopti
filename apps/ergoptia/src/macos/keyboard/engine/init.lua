@@ -3,8 +3,8 @@
 --- ==============================================================================
 --- MODULE: Karabiner Elements Bridge
 --- DESCRIPTION:
---- Bridge between Hammerspoon and Karabiner-Elements. Orchestrates exact-lease
---- lifecycle, JSON generation, config persistence, and
+--- Bridge between Hammerspoon and Ergopti's own Karabiner runtime (ADR 011).
+--- Orchestrates exact-lease lifecycle, JSON generation, config persistence, and
 --- event watchers. Exposes the full public API consumed by menu_karabiner.lua.
 ---
 --- FEATURES & RATIONALE:
@@ -20,8 +20,9 @@
 ---    two-modifier combos. Each combo maps to tap, hold, and chord slots.
 --- 5. Inline Generation: karabiner.json is built directly in Lua from in-memory
 ---    state — no Python subprocess, no external dependency.
---- 6. Deployment: The generated file is copied to the Karabiner-Elements config
----    directory via two sequential strategies, each logged separately.
+--- 6. Deployment: The generated document is the whole configuration of
+---    Ergopti's own runtime, written through the atomic owner. The user's own
+---    karabiner.json is only read to remove the rules older builds merged there.
 --- ==============================================================================
 
 local M = {}
@@ -85,8 +86,6 @@ local LEASE_GUARDIAN_PROBE_TIMEOUT_SEC = 2.0
 -- slow registration still inside its own budget
 -- (hardening-d-native-timeout-contract).
 local LEASE_GUARDIAN_REGISTRATION_TIMEOUT_SEC = 40.0
-local FIRST_RUN_WIZARD_DELAY_SEC = Timings.sec("ui", "onboarding_startup_delay_ms")
-local FIRST_RUN_WIZARD_TIMER_MAX_ATTEMPTS = 3
 -- A retained input-source event is an ordering barrier for lease recovery: the
 -- replacement must not resolve keycodes until TIS has settled.  Transient
 -- failures inside that barrier therefore get their own bounded retry budget;
@@ -112,13 +111,8 @@ local LOGIN_ITEMS_SETTINGS_URL = "x-apple.systempreferences:com.apple.LoginItems
 -- macOS-exclusive so there is no reason to put these files in _shared/.
 local _DATA_DIR = (require("core.fs.engine.native_path").directory_prefix(debug.getinfo(1, "S").source:sub(2)) or "./") .. "../data/"
 
--- Standard Karabiner-Elements config path, expressed as a tilde path so the
--- FileSystem port adapter can resolve it through hs.fs.pathToAbsolute (which
--- follows symlinks and honours any macOS path aliasing), rather than naively
--- concatenating HOME ourselves.  The CI/test override is still honoured first.
-local KARABINER_KE_TILDE_PATH = require("keyboard.adapters.karabiner.ke_paths").config_file_for("shared")
-
 -- Resolved at M.init() time via the injected FileSystem adapter.
+-- The file Ergopti's own Karabiner runtime reads, or the CI/test override.
 -- Kept as a module-level variable (not constant) so generator calls can
 -- reference it after init() has run; nil before init().
 local KARABINER_OUT = nil
@@ -158,13 +152,6 @@ M.TAP_HOLD_KEYS = {}
 --- Each entry defines a two-modifier simultaneous combo the user can map to an action.
 M.MOD_COMBOS = {}
 
--- Session guard: prevent the first-run wizard from firing more than once per
--- Hammerspoon session. hs.reload() re-requires all modules so this flag resets
--- to false each time — but within a single boot a second M.init() call (e.g.
--- from a menu "Reload") must not re-prompt the user.
-local _wizard_ran_this_session  = false
-local _wizard_timer             = nil  -- Exact deferred first-run capability or cleanup debt
-local _wizard_timer_committed   = false -- Fences queued callbacks before native cancellation
 local _layout_rebuild_timer     = nil  -- Stored so rapid layout changes cancel the pending rebuild
 local _pending_layout_refresh   = nil  -- Latest settled-layout pipeline deferred by a lease transition
 local _layout_event_serial      = 0    -- Monotonic identity of physical TIS/wake notifications
@@ -194,10 +181,6 @@ local _lease_recovery_probe_cleanup_backlog = {} -- Exact status tasks whose ter
 local _guardian_notice          = nil   -- Login Items approval notice, owned per lifecycle.
 local _approval_presenter       = nil   -- Login Items steps the boot registered, or nil
 local _script_chords_source     = nil   -- The script chords' plan the boot registered, or nil
-local _legacy_cleanup_presenter = nil   -- Legacy-rule cleanup dialog the boot registered, or nil
-local _legacy_conflicts         = nil   -- Untagged legacy rules the last deploy refused, while pending
-local _legacy_cleanup_offered   = {}    -- Conflict sets whose cleanup was offered in this launch
-local _legacy_offer_token       = nil   -- The one deferred cleanup offer { epoch }, inert once replaced
 local _guardian_regeneration_wait = nil -- Bundled rebuilds retained behind exact native readiness
 local _lease_less_resume_waiters = {} -- Resume terminals released by a non-ready guardian status
 local _bulk_guardian_waiters = {} -- Bulk terminal -> saver, run when the guardian is not ready
@@ -207,21 +190,13 @@ local _ke_variables_recovery_observer = nil -- Exact callback owned by this rema
 
 local _state = nil
 
--- The owned runtime (ADR 011) is a field of the module table because this chunk
--- is at Lua's limit of 200 local variables. `owner` is the runtime owner module,
--- present only after an explicit opt-in with `[karabiner] runtime = "owned"`;
--- default boot never requires that module. `paths` is the runtime-selected
--- path table.
+-- Ergopti's own Karabiner runtime (ADR 011) is a field of the module table
+-- because this chunk is near Lua's limit of 200 local variables. `owner` is the
+-- runtime owner module, bound by the boot (M._owned.bind); `paths` is the path
+-- table every part of the runtime shares.
 M._owned = { owner = nil, activation = nil, paused = false, paths = require("keyboard.adapters.karabiner.ke_paths") }
 
---- True when this boot opted in to the owned runtime.
---- @return boolean owned
-function M._owned.selected()
-	return _state ~= nil and _state.runtime == M._owned.paths.RUNTIME_OWNED
-end
-
 local _enabled_transition = nil
-local _enabled_preflight = nil -- Owns async onboarding settlement before disable can enter STOPPED
 local _bulk_settings_transaction = nil -- Owns candidate publication and exact inverse recovery
 local _deploy_serial = 0 -- Counts karabiner.json deploy attempts, for bulk inverse redeploys
 local retry_bulk_settings_recovery = nil -- Forward declaration used by sibling mutation gates
@@ -299,19 +274,6 @@ local function settle_enabled_callbacks(transaction, ok, reason, removed_count)
 	for _, callback in ipairs(callbacks) do
 		invoke_public_callback("set_enabled", callback, ok, reason, removed_count)
 	end
-end
-
---- Invalidates a disable preflight without abandoning its native onboarding
---- owner. Revoke/teardown independently join that owner before publishing their
---- own terminal, while the superseded set_enabled callbacks settle exactly once.
---- @param reason string Stable supersession reason.
---- @return boolean invalidated True when one preflight was owned.
-local function invalidate_enabled_preflight(reason)
-	local preflight = _enabled_preflight
-	if not preflight then return false end
-	_enabled_preflight = nil
-	settle_enabled_callbacks(preflight, false, reason)
-	return true
 end
 
 --- Persists an enabled flag without mutating the live state before commit.
@@ -3188,9 +3150,6 @@ schedule_layout_refresh = function(
 	return true
 end
 
---- Opens the Karabiner-Elements GUI for the user on explicit request.
-function M.open_gui() KeLifecycle.open_gui() end
-
 --- Offers the Login Items steps to the presenter the boot registered. The
 --- remap bridge owns no window; without a presenter (a bare bridge, as in
 --- its unit fixtures) the approval notice keeps its banner.
@@ -3283,160 +3242,6 @@ function M.set_approval_presenter(present)
 	return true
 end
 
---- Identifies one legacy conflict set: the same rules at the same places.
---- @param refusal table The merge's legacy-signature refusal.
---- @return string key
-local function legacy_conflict_key(refusal)
-	local parts = {}
-	for index, conflict in ipairs(refusal.conflicts) do
-		parts[index] = string.format("%d:%d:%s", conflict.profile_index, conflict.rule_index,
-			tostring(conflict.description))
-	end
-	return table.concat(parts, "\n")
-end
-
---- Offers the legacy-rule cleanup, once per launch for one conflict set.
---- Runs from the timer scheduler, after the regeneration that found the
---- rules has settled, so its dialog never runs inside a lease transaction.
---- @param token table The offer's identity when it was scheduled.
---- @param epoch integer Lifecycle that scheduled it.
-local function offer_legacy_cleanup(token, epoch)
-	if _legacy_offer_token ~= token then return end
-	_legacy_offer_token = nil
-	if not is_current_lifecycle(epoch) then return end
-	local record = _legacy_conflicts
-	if record == nil or record.epoch ~= epoch then
-		Logger.debug(LOG, "The legacy Karabiner rules were resolved before their cleanup was offered.")
-		return
-	end
-	if _legacy_cleanup_offered[record.key] then return end
-	if _legacy_cleanup_presenter == nil then
-		Logger.warn(LOG, "No legacy-rule cleanup dialog is registered; the Tap-Holds menu offers the removal.")
-		return
-	end
-	_legacy_cleanup_offered[record.key] = true
-	Logger.info(LOG, "Offering the removal of %d legacy Karabiner rule(s).", record.count)
-	local ok, err = xpcall(_legacy_cleanup_presenter, debug.traceback)
-	if not ok then
-		Logger.error(LOG, "The legacy-rule cleanup dialog raised: %s.", tostring(err))
-	end
-end
-
---- Keeps the legacy rules a deploy refused, with the context that classified
---- them, and schedules the cleanup offer outside the regeneration.
---- @param refusal table The merge's legacy-signature refusal.
---- @param legacy_context table Context the refused merge used.
-local function record_legacy_conflicts(refusal, legacy_context)
-	local descriptions = {}
-	for index, description in ipairs(refusal.descriptions) do descriptions[index] = description end
-	local record = {
-		key = legacy_conflict_key(refusal),
-		count = refusal.count,
-		descriptions = descriptions,
-		legacy_context = legacy_context,
-		epoch = _lifecycle_epoch,
-	}
-	_legacy_conflicts = record
-	Logger.warn(LOG,
-		"%d untagged legacy rule(s) in karabiner.json block every deploy until they are removed.", record.count)
-	if _legacy_cleanup_offered[record.key] then return end
-	-- A pending offer reads the newest record when it runs. One left by an
-	-- earlier lifecycle never runs for this one, so it does not count.
-	if _legacy_offer_token ~= nil and _legacy_offer_token.epoch == _lifecycle_epoch then return end
-
-	local epoch = _lifecycle_epoch
-	local token = { epoch = epoch }
-	local schedule_ok, handle_or_err, committed = pcall(TimerScheduler.after, 0, function()
-		offer_legacy_cleanup(token, epoch)
-	end)
-	if schedule_ok and committed == true then
-		_legacy_offer_token = token
-		return
-	end
-	if schedule_ok and type(handle_or_err) == "table" then
-		local cancel_ok, cancelled = pcall(TimerScheduler.cancel, handle_or_err)
-		if not cancel_ok or cancelled ~= true then
-			Logger.warn(LOG, "An uncommitted legacy cleanup offer timer did not cancel; it stays inert.")
-		end
-	end
-	Logger.error(LOG, "The legacy-rule cleanup offer could not be scheduled: %s; the Tap-Holds menu offers it.",
-		tostring(schedule_ok and "timer-not-committed" or handle_or_err))
-end
-
---- Registers the one presenter of the legacy-rule cleanup dialog, shown once
---- per launch when a deploy is refused by rules an older release left behind.
---- @param present function fn() -> boolean, true when the dialog reached the user.
---- @return boolean registered False when a presenter is already registered.
-function M.set_legacy_cleanup_presenter(present)
-	if type(present) ~= "function" then
-		error("platform.remap.set_legacy_cleanup_presenter(): present must be a function", 2)
-	end
-	if _legacy_cleanup_presenter ~= nil then
-		Logger.error(LOG, "The legacy-rule cleanup presenter is already registered; keeping the first one.")
-		return false
-	end
-	_legacy_cleanup_presenter = present
-	Logger.debug(LOG, "Legacy-rule cleanup presenter registered.")
-	return true
-end
-
---- The untagged legacy rules the last deploy refused, while they block it.
---- @return table|nil conflicts { count, descriptions }, nil when none is pending.
-function M.legacy_rule_conflicts()
-	local record = _legacy_conflicts
-	if record == nil or not is_current_lifecycle(record.epoch) then return nil end
-	local descriptions = {}
-	for index, description in ipairs(record.descriptions) do descriptions[index] = description end
-	return { count = record.count, descriptions = descriptions }
-end
-
---- Removes the untagged rules the last deploy refused (with a verified backup
---- of karabiner.json), then requests a normal regeneration.
---- @param on_done function|nil fn(ok, result) where result is { stage =
----   "removal"|"regeneration", reason, removed_count, backup_path }.
---- @return boolean accepted True when the rules were removed and the
----   regeneration requested; its outcome reaches on_done.
-function M.remove_legacy_rules(on_done)
-	Logger.info(LOG, "Removal of the legacy Karabiner rules requested.")
-	local function settle(ok, result)
-		invoke_public_callback("remove legacy rules", on_done, ok, result)
-	end
-	if not require_state("remove_legacy_rules") then
-		settle(false, { stage = "removal", reason = "not-initialized", removed_count = 0 })
-		return false
-	end
-	local record = _legacy_conflicts
-	if record == nil or not is_current_lifecycle(record.epoch) then
-		Logger.warn(LOG, "No legacy Karabiner rule is pending removal.")
-		settle(false, { stage = "removal", reason = "no-legacy-rules-pending", removed_count = 0 })
-		return false
-	end
-	local call_ok, removed, detail, removed_count, backup_path = xpcall(function()
-		return ManagedRuleRemoval.remove_legacy_rules(KARABINER_OUT, record.legacy_context)
-	end, debug.traceback)
-	if not call_ok then
-		Logger.error(LOG, "Legacy-rule removal raised: %s.", tostring(removed))
-		settle(false, { stage = "removal", reason = "legacy-removal-raised", removed_count = 0 })
-		return false
-	end
-	if removed ~= true then
-		-- The removal owner logged the precise refusal.
-		settle(false, { stage = "removal", reason = tostring(detail), removed_count = 0 })
-		return false
-	end
-	if _legacy_conflicts == record then _legacy_conflicts = nil end
-	local count = removed_count or 0
-	M.regenerate(function(ok, reason)
-		settle(ok == true, {
-			stage = "regeneration",
-			reason = reason,
-			removed_count = count,
-			backup_path = backup_path,
-		})
-	end)
-	return true
-end
-
 --- Opens System Settings at Login Items, whatever the guardian status: the
 --- approval opener refuses every status but `requires_approval`, while an
 --- `unavailable` helper is fixed from that same pane.
@@ -3519,158 +3324,6 @@ end
 -- ===============================================
 -- ===============================================
 
---- Fences and settles the exact deferred first-run timer with bounded retries.
---- Literal true is the only cancellation proof. Refusal leaves the original
---- wrapper retained and callback-inert so no sibling capability can replace it.
---- @param context string Lifecycle boundary requesting cancellation.
---- @return boolean settled True only when no native timer remains owned.
-local function cancel_first_run_wizard_timer(context)
-	_wizard_timer_committed = false
-	local timer = _wizard_timer
-	if not timer then return true end
-	for attempt = 1, FIRST_RUN_WIZARD_TIMER_MAX_ATTEMPTS do
-		local cancel_ok, result = xpcall(function()
-			return TimerScheduler.cancel(timer)
-		end, debug.traceback)
-		if cancel_ok and result == true then
-			if _wizard_timer == timer then _wizard_timer = nil end
-			return true
-		end
-		Logger.error(LOG,
-			"%s: first-run wizard timer cancellation attempt %d/%d failed: %s.",
-			context, attempt, FIRST_RUN_WIZARD_TIMER_MAX_ATTEMPTS, tostring(result))
-	end
-	return false
-end
-
---- Acquires the delayed first-run wizard without replacing unresolved debt.
---- A scheduler refusal is rolled back exactly before the bounded successor
---- attempt; a queued predecessor callback remains fenced by identity and epoch.
---- @param wizard_epoch number Lifecycle epoch owning the deferred wizard.
---- @return boolean committed True only when one exact timer was armed.
-local function schedule_first_run_wizard(wizard_epoch)
-	if cancel_first_run_wizard_timer("First-run wizard replacement") ~= true then
-		return false
-	end
-	for attempt = 1, FIRST_RUN_WIZARD_TIMER_MAX_ATTEMPTS do
-		local candidate = nil
-		local schedule_ok, handle_or_err, committed = xpcall(function()
-			return TimerScheduler.after(FIRST_RUN_WIZARD_DELAY_SEC, function()
-				if _wizard_timer ~= candidate or _wizard_timer_committed ~= true then return end
-				_wizard_timer_committed = false
-				cancel_first_run_wizard_timer("First-run wizard delivery")
-				if not is_current_lifecycle(wizard_epoch)
-					or not _state or _state.enabled ~= true then return end
-				local callback_ok, callback_err = xpcall(function()
-					local Onboarding = require("keyboard.engine.runtime.onboarding")
-					Onboarding.run_first_run_wizard()
-				end, debug.traceback)
-				if not callback_ok then
-					Logger.error(LOG, "First-run wizard callback failed: %s.", tostring(callback_err))
-				end
-			end)
-		end, debug.traceback)
-		candidate = type(handle_or_err) == "table" and handle_or_err or nil
-		if candidate then _wizard_timer = candidate end
-		if schedule_ok and committed == true and candidate then
-			_wizard_timer_committed = true
-			return true
-		end
-		_wizard_timer_committed = false
-		Logger.error(LOG,
-			"First-run wizard timer acquisition attempt %d/%d failed: %s.",
-			attempt, FIRST_RUN_WIZARD_TIMER_MAX_ATTEMPTS, tostring(handle_or_err))
-		if candidate
-			and cancel_first_run_wizard_timer("First-run wizard acquisition rollback") ~= true then
-			return false
-		end
-	end
-	return false
-end
-
---- Stops the loaded onboarding subsystem without constructing it during teardown.
---- @param context string Lifecycle boundary requesting installer revocation.
---- @param on_done function|nil Joined callback fn(ok, detail) after exact settlement.
---- @return boolean accepted_or_settled Callback form reports acceptance; synchronous
---- form reports whether every exact onboarding owner settled.
-local function stop_loaded_onboarding(context, on_done)
-	local first_run_settled = cancel_first_run_wizard_timer(context) == true
-	if not first_run_settled then
-		Logger.error(LOG, "%s: first-run wizard timer settlement failed.", context)
-	end
-	local onboarding = package.loaded["keyboard.engine.runtime.onboarding"]
-	if not onboarding then
-		local detail = first_run_settled and "onboarding-not-loaded"
-			or "first-run-wizard-stop-incomplete"
-		invoke_public_callback("onboarding stop", on_done, first_run_settled, detail)
-		return first_run_settled
-	end
-	if type(onboarding) ~= "table" or type(onboarding.stop) ~= "function" then
-		Logger.error(LOG, "%s: loaded onboarding module has no stop contract.", context)
-		invoke_public_callback("onboarding stop", on_done, false, "stop-unavailable")
-		return false
-	end
-	if type(on_done) ~= "function" then
-		local stop_ok, stop_result = xpcall(onboarding.stop, debug.traceback)
-		if not stop_ok or stop_result ~= true then
-			Logger.error(LOG, "%s: onboarding installer settlement failed: %s.",
-				context, tostring(stop_result))
-			return false
-		end
-		return first_run_settled
-	end
-
-	local callback_fired = false
-	local callback_succeeded = false
-	local dispatching = true
-	local pending_onboarding_ok = false
-	local pending_detail = nil
-	local function publish(onboarding_ok, detail)
-		callback_succeeded = onboarding_ok == true and first_run_settled
-		if not first_run_settled then detail = "first-run-wizard-stop-incomplete" end
-		invoke_public_callback("onboarding stop", on_done, callback_succeeded, detail)
-	end
-	local function finish(onboarding_ok, detail)
-		if callback_fired then
-			Logger.warn(LOG, "%s: duplicate onboarding stop completion ignored.", context)
-			return
-		end
-		callback_fired = true
-		if dispatching then
-			pending_onboarding_ok = onboarding_ok == true
-			pending_detail = detail
-			return
-		end
-		publish(onboarding_ok, detail)
-	end
-	local stop_ok, stop_result = xpcall(function()
-		return onboarding.stop(finish)
-	end, debug.traceback)
-	dispatching = false
-	if not stop_ok or stop_result ~= true then
-		Logger.error(LOG, "%s: onboarding installer settlement failed: %s.",
-			context, tostring(stop_result))
-		-- A synchronous terminal is only a candidate until the request itself
-		-- returns literal true; fence that candidate and every later duplicate
-		callback_fired = true
-		local refusal_detail = stop_ok and "stop-rejected" or "stop-raised"
-		if pending_onboarding_ok == false and pending_detail ~= nil then
-			refusal_detail = pending_detail
-		end
-		publish(false, refusal_detail)
-		return false
-	end
-	if callback_fired then
-		publish(pending_onboarding_ok, pending_detail)
-		return callback_succeeded
-	end
-	return true
-end
-
--- Unforgeable recursion token: only a completion from stop_loaded_onboarding()
--- may enter the continuation below the installer settlement fence.
-local ONBOARDING_STOP_JOINED = {}
-
 --- Returns true when the Karabiner integration is enabled.
 --- @return boolean
 function M.get_enabled()
@@ -3719,18 +3372,14 @@ function M.lease_phase()
 end
 
 --- Whether Ergopti's Karabiner rules are in force now, read from memory: the
---- integration is on, no rule an older release left blocks the deploy, and the
---- engine this boot runs has them applied (Ergopti's own runtime ready, or the
---- shared runtime's lease active). Only then does the physical right Command
+--- integration is on and Ergopti's own runtime is ready. Only then does the physical right Command
 --- key act as the right Option key and run the script chords through their
 --- sentinels; otherwise script control takes the physical right Command key.
 --- @return boolean in_force
 function M.rules_in_force()
 	if not _state or _state.enabled ~= true then return false end
-	if M.legacy_rule_conflicts() ~= nil then return false end
 	local owned = M.owned_runtime_status()
-	if owned ~= nil then return owned.state == "ready" end
-	return M.lease_phase() == "active"
+	return owned ~= nil and owned.state == "ready"
 end
 
 --- Enables or disables the Karabiner integration and persists the choice.
@@ -3738,9 +3387,8 @@ end
 --- When disabling: revokes only that lease; stock Karabiner remains user-managed.
 --- @param value boolean
 --- @param on_done function|nil Callback fn(ok, reason) after READY or STOPPED.
---- @param onboarding_gate table|nil Private exact-settlement continuation token.
 --- @return boolean True when accepted or already settled.
-function M.set_enabled(value, on_done, onboarding_gate)
+function M.set_enabled(value, on_done)
 	if not require_state("set_enabled") then
 		invoke_public_callback("set_enabled", on_done, false, "not-initialized")
 		return false
@@ -3765,19 +3413,6 @@ function M.set_enabled(value, on_done, onboarding_gate)
 			return false
 		end
 	end
-	if _enabled_preflight then
-		if not target_enabled then
-			if type(on_done) == "function" then
-				_enabled_preflight.callbacks[#_enabled_preflight.callbacks + 1] = on_done
-			end
-			Logger.debug(LOG, "Joined the in-flight Karabiner disable onboarding preflight.")
-			return true
-		end
-		Logger.warn(LOG,
-			"Karabiner enable request rejected while disable onboarding preflight is in flight.")
-		invoke_public_callback("set_enabled", on_done, false, "transition-in-progress")
-		return false
-	end
 	if _enabled_transition then
 		local transition_targets_enabled = _enabled_transition.kind == "enabling"
 			or _enabled_transition.kind == "enable-aborting"
@@ -3796,37 +3431,6 @@ function M.set_enabled(value, on_done, onboarding_gate)
 		invoke_public_callback("set_enabled", on_done, false, "transition-in-progress")
 		return false
 	end
-	if not target_enabled and onboarding_gate ~= ONBOARDING_STOP_JOINED then
-		local preflight = { callbacks = {}, epoch = _lifecycle_epoch }
-		if type(on_done) == "function" then preflight.callbacks[1] = on_done end
-		_enabled_preflight = preflight
-		local callback_fired = false
-		local continuation_result = false
-		local accepted = stop_loaded_onboarding("Karabiner integration disable",
-			function(stopped)
-				callback_fired = true
-				if _enabled_preflight ~= preflight then return end
-				if preflight.epoch ~= _lifecycle_epoch or not _running or _shutdown_requested then
-					invalidate_enabled_preflight("shutdown-in-progress")
-					return
-				end
-				_enabled_preflight = nil
-				if stopped == true then
-					continuation_result = M.set_enabled(value, function(ok, reason, removed_count)
-						settle_enabled_callbacks(preflight, ok == true, reason, removed_count)
-					end, ONBOARDING_STOP_JOINED)
-				else
-					settle_enabled_callbacks(preflight, false, "onboarding-stop-incomplete")
-				end
-			end)
-		if callback_fired then return continuation_result end
-		if accepted ~= true and _enabled_preflight == preflight then
-			_enabled_preflight = nil
-			settle_enabled_callbacks(preflight, false, "onboarding-stop-incomplete")
-		end
-		return accepted == true
-	end
-
 	local was_enabled = _state.enabled == true
 	if target_enabled and was_enabled then
 		invoke_public_callback("set_enabled", on_done, true,
@@ -4675,11 +4279,6 @@ local function apply_bulk_settings_transaction(label, mutate, on_done, overwrite
 		invoke_public_callback(label, on_done, false, reason, 0)
 		return false
 	end
-	if _enabled_preflight then
-		Logger.error(LOG, "%s refused during disable onboarding preflight.", label)
-		invoke_public_callback(label, on_done, false, "enabled-transition-in-progress", 0)
-		return false
-	end
 	if _enabled_transition then
 		Logger.error(LOG, "%s refused during enabled-state phase '%s'.",
 			label, tostring(_enabled_transition.kind))
@@ -4785,10 +4384,10 @@ local function apply_bulk_settings_transaction(label, mutate, on_done, overwrite
 	if copy_plan ~= nil then
 		local function copy_admitted()
 			if _bulk_settings_transaction ~= transaction or not _running or _shutdown_requested
-				or _enabled_preflight or _enabled_transition then return false end
+				or _enabled_transition then return false end
 			local route = resolve_user_config()
 			return route == copy_plan.path and _bulk_settings_transaction == transaction
-				and _running and not _shutdown_requested and not _enabled_preflight and not _enabled_transition
+				and _running and not _shutdown_requested and not _enabled_transition
 		end
 		local called, accepted, _, receipt = pcall(Config.publish_copy_taps_to_chords,
 			copy_plan, resolve_user_config(), copy_admitted)
@@ -4824,7 +4423,7 @@ local function apply_bulk_settings_transaction(label, mutate, on_done, overwrite
 	-- running, no network...): the regeneration would be refused before any
 	-- deploy, and Restore recommended reverted its saved edit behind a blocking
 	-- dialog. The admission's own regeneration builds from what is saved here.
-	if M._owned.selected() and not (M._owned.owner and M._owned.owner.admitted()) then
+	if not (M._owned.owner and M._owned.owner.admitted()) then
 		settle_bulk_settings_saved_for_later(
 			transaction,
 			"persisted-owned-runtime-not-admitted",
@@ -4857,10 +4456,6 @@ end
 local function commit_state_mutation(mutate, overwrite_corrupt, leaf)
 	if not _running or _shutdown_requested then
 		Logger.error(LOG, "Karabiner setting mutation refused while lifecycle is inactive.")
-		return false
-	end
-	if _enabled_preflight then
-		Logger.error(LOG, "Karabiner setting mutation refused during disable onboarding preflight.")
 		return false
 	end
 	if _enabled_transition then
@@ -5337,13 +4932,6 @@ function M.set_tap_holds_enabled(value)
 	return committed
 end
 
---- Whether this boot runs Ergopti's own Karabiner runtime, for the menu rows
---- that only exist with it.
---- @return boolean owned
-function M.owned_runtime_selected()
-	return M._owned.selected()
-end
-
 --- The owned runtime owner's state and stable reason, for the menu row that
 --- explains a block (the one-driver-version rule of the VirtualHIDDevice).
 --- @return table|nil status { state, reason } or nil when no owner is bound.
@@ -5370,7 +4958,7 @@ end
 function M.update_virtual_hid_driver(on_done)
 	assert(type(on_done) == "function", "update_virtual_hid_driver(): a completion callback is required")
 	local status = M.owned_runtime_status()
-	if not M._owned.selected() or type(status) ~= "table"
+	if type(status) ~= "table"
 		or status.reason ~= require("keyboard.adapters.runtime.vhid").REASON_INCOMPATIBLE then
 		Logger.error(LOG, "VirtualHIDDevice update refused: no incompatible driver blocks the owned runtime.")
 		return false
@@ -5415,7 +5003,7 @@ M.OWNED_REPAIR_REASONS = {
 function M.install_owned_runtime(on_done)
 	assert(type(on_done) == "function", "install_owned_runtime(): a completion callback is required")
 	local status = M.owned_runtime_status()
-	if not M._owned.selected() or type(status) ~= "table" or not M.OWNED_INSTALL_REASONS[status.reason] then
+	if type(status) ~= "table" or not M.OWNED_INSTALL_REASONS[status.reason] then
 		Logger.error(LOG, "Owned runtime install refused: the runtime is not blocked by a missing install.")
 		return false
 	end
@@ -5439,10 +5027,7 @@ end
 --- and offered the install again).
 --- @return boolean applied False when the owner could not be bound.
 function M.readmit_owned_runtime()
-	if not M._owned.selected() then
-		Logger.error(LOG, "Owned runtime readmission refused: the owned runtime is not selected.")
-		return false
-	end
+	if not require_state("readmit_owned_runtime") then return false end
 	Logger.info(LOG, "Admitting the owned runtime again after its install, without a restart…")
 	return M._owned.reconcile() == true
 end
@@ -5456,7 +5041,7 @@ end
 function M.repair_owned_runtime(on_done)
 	assert(type(on_done) == "function", "repair_owned_runtime(): a completion callback is required")
 	local status = M.owned_runtime_status()
-	if not M._owned.selected() or type(status) ~= "table" or not M.OWNED_REPAIR_REASONS[status.reason] then
+	if type(status) ~= "table" or not M.OWNED_REPAIR_REASONS[status.reason] then
 		Logger.error(LOG, "Owned runtime service repair refused: the runtime is not blocked by a stopped service.")
 		return false
 	end
@@ -5468,7 +5053,7 @@ end
 --- it back yet, for the menu row that says so.
 --- @return boolean closed
 function M.user_karabiner_closed()
-	if not M._owned.selected() then return false end
+	if not _state then return false end
 	return require("diagnostics.adapters.runtime_owner_ports").marker().get() == true
 end
 
@@ -5494,7 +5079,7 @@ function M.set_close_other_instances(value)
 	end)
 	if committed then
 		Logger.info(LOG, "Close other Karabiner instances: %s.", value and "on" or "off")
-		if M._owned.selected() and M._owned.reconcile() ~= true then
+		if M._owned.reconcile() ~= true then
 			Logger.error(LOG, "Owned Karabiner runtime could not follow the close option.")
 		end
 	end
@@ -5552,7 +5137,7 @@ end
 --- configuration folder makes the new folder's file that path at once.
 --- @return boolean pending
 function M.has_pending_settings_save()
-	return _bulk_settings_transaction ~= nil or _enabled_transition ~= nil or _enabled_preflight ~= nil
+	return _bulk_settings_transaction ~= nil or _enabled_transition ~= nil
 end
 
 --- The first-run wizard's view of a tap_hold.toml: the Tap-Holds switch
@@ -5955,10 +5540,10 @@ end
 	function M.capture_configured_navigation_inventory()
 		local frame = ports.record
 		if frame == nil or not frame.eligible or not _running or _shutdown_requested
-			or _enabled_preflight or _enabled_transition or _bulk_settings_transaction then return nil end
+			or _enabled_transition or _bulk_settings_transaction then return nil end
 		local function current()
 			return ports.record == frame and frame.eligible and _running and not _shutdown_requested
-				and not _enabled_preflight and not _enabled_transition and not _bulk_settings_transaction
+				and not _enabled_transition and not _bulk_settings_transaction
 				and frame.current()
 		end
 		if not current() then return nil end
@@ -5997,8 +5582,7 @@ end)(NavigationInventory)
 --- @return table|nil snapshot
 function M.snapshot_settings()
 	if not require_state("snapshot_settings") then return nil end
-	if not _running or _shutdown_requested or _enabled_preflight
-		or _enabled_transition or _bulk_settings_transaction then
+	if not _running or _shutdown_requested or _enabled_transition or _bulk_settings_transaction then
 		Logger.error(LOG, "Karabiner settings snapshot refused while another owner is active.")
 		return nil
 	end
@@ -6452,9 +6036,9 @@ function M.regenerate(
 		Logger.debug(LOG, "Regenerate skipped — Karabiner integration is disabled.")
 		return fail("integration-disabled")
 	end
-	-- The owned runtime never falls back to the shared one: until it is admitted
-	-- nothing is generated, and the owner's own log names why.
-	if M._owned.selected() and not (M._owned.owner and M._owned.owner.admitted()) then
+	-- Until Ergopti's own runtime is admitted nothing is generated, and the
+	-- owner's own log names why.
+	if not (M._owned.owner and M._owned.owner.admitted()) then
 		Logger.warn(LOG, "Regenerate skipped — the owned Karabiner runtime is not admitted.")
 		return fail("owned-runtime-not-admitted")
 	end
@@ -6611,7 +6195,7 @@ function M.regenerate(
 
 	Phases.stop("karabiner.inputs", stage_started)
 	stage_started = Phases.now()
-	local ok_build, result, build_err, legacy_rules, legacy_context = pcall(
+	local ok_build, result, build_err = pcall(
 		Generator.build_karabiner_json,
 		_state,
 		M.AVAILABLE_ACTIONS,
@@ -6630,36 +6214,17 @@ function M.regenerate(
 	-- Counted before the call: a failed deploy may still have written.
 	_deploy_serial = _deploy_serial + 1
 	stage_started = Phases.now()
-	local deploy_ok, deployed, deploy_detail, _, deploy_refusal = xpcall(function()
-		if M._owned.selected() then
-			return Generator.deploy_owned_config(result, KARABINER_OUT)
-		end
-		return Generator.merge_and_deploy_config(
-			result,
-			KARABINER_OUT,
-			legacy_rules,
-			legacy_context
-		)
+	local deploy_ok, deployed, deploy_detail = xpcall(function()
+		return Generator.deploy_owned_config(result, KARABINER_OUT)
 	end, debug.traceback)
 	Phases.stop("karabiner.deploy", stage_started)
 	if not deploy_ok or deployed ~= true then
 		local deploy_failure = deploy_ok and deploy_detail or deployed
 		Logger.error(LOG, "Karabiner deploy failed → '%s': %s.",
 			KARABINER_OUT, tostring(deploy_failure))
-		-- Rules an older release left behind: the user can remove them from a
-		-- dialog, offered once this regeneration has settled.
-		if deploy_ok and type(deploy_refusal) == "table"
-			and deploy_refusal.kind == Generator.REFUSAL_LEGACY_CONFLICTS then
-			record_legacy_conflicts(deploy_refusal, legacy_context)
-		end
 		contain_ambiguous_deploy_failure(lease_token, deploy_failure, context)
 		return fail("deploy-failed")
 	end
-	if _legacy_conflicts ~= nil then
-		Logger.info(LOG, "karabiner.json deployed: no legacy rule blocks it any more.")
-		_legacy_conflicts = nil
-	end
-
 	-- Ensure the parent directory of the KC physical log exists before Karabiner
 	-- starts writing to it via shell_command echo redirects
 	local kc_parent = Generator.KE_PHYSICAL_KC_LOG and require("core.fs.engine.native_path").dirname(Generator.KE_PHYSICAL_KC_LOG)
@@ -6712,18 +6277,16 @@ function M.regenerate(
 			tostring(status_phase))
 		return fail("invalid-lease-phase")
 	end
-	if M._owned.selected() then
-		-- The user-side process starts only now that its configuration is on disk.
-		local prepared_start = start_lease
-		start_lease = function(on_ready)
-			return M._owned.owner.ensure_peers(function(ready, why)
-				if ready ~= true then
-					on_ready(false, "owned-runtime-" .. tostring(why))
-					return
-				end
-				if prepared_start(on_ready) ~= true then on_ready(false, "activation-request-rejected") end
-			end)
-		end
+	-- The user-side process starts only now that its configuration is on disk.
+	local prepared_start = start_lease
+	start_lease = function(on_ready)
+		return M._owned.owner.ensure_peers(function(ready, why)
+			if ready ~= true then
+				on_ready(false, "owned-runtime-" .. tostring(why))
+				return
+			end
+			if prepared_start(on_ready) ~= true then on_ready(false, "activation-request-rejected") end
+		end)
 	end
 	local layout_guard = nil
 	if not is_lease_failure_recovery then
@@ -6921,9 +6484,8 @@ end
 --- No config file or stock Karabiner process is touched.
 --- Does nothing when the integration is disabled.
 --- @param on_done function|nil Callback fn(ok, reason) after PAUSED or failure.
---- @param onboarding_gate table|nil Private exact-settlement continuation token.
-function M.pause(on_done, onboarding_gate)
-	if onboarding_gate == nil and M._owned.selected() and M._owned.paused ~= true then
+function M.pause(on_done)
+	if M._owned.paused ~= true then
 		-- Ergopti paused: its own runtime stops and a Karabiner it closed comes back.
 		M._owned.paused = true
 		if M._owned.reconcile() ~= true then Logger.error(LOG, "Owned Karabiner runtime could not follow the pause.") end
@@ -6931,20 +6493,6 @@ function M.pause(on_done, onboarding_gate)
 	if not _state or not _state.enabled then
 		invoke_public_callback("pause", on_done, false, "integration-disabled")
 		return false
-	end
-	if onboarding_gate ~= ONBOARDING_STOP_JOINED then
-		local callback_fired = false
-		local continuation_result = false
-		local accepted = stop_loaded_onboarding("Karabiner pause", function(stopped)
-			callback_fired = true
-			if stopped == true then
-				continuation_result = M.pause(on_done, ONBOARDING_STOP_JOINED)
-			else
-				invoke_public_callback("pause", on_done, false, "onboarding-stop-incomplete")
-			end
-		end)
-		if callback_fired then return continuation_result end
-		return accepted == true
 	end
 	cancel_guardian_regeneration_wait("script-pause-requested")
 	cancel_deferred_layout_regeneration("script-pause-requested")
@@ -7039,7 +6587,7 @@ end
 --- acknowledgement names the same ACTIVE token.
 --- @param on_done function|nil Callback fn(ok, reason) after the full transaction.
 function M.resume(on_done)
-	if M._owned.selected() and M._owned.paused == true then
+	if M._owned.paused == true then
 		-- Ergopti resumes: its own runtime runs again and closes the user's Karabiner.
 		M._owned.paused = false
 		if M._owned.reconcile() ~= true then Logger.error(LOG, "Owned Karabiner runtime could not follow the resume.") end
@@ -7150,25 +6698,25 @@ function M._owned.bind()
 	return M._owned.activation
 end
 
---- Removes the rules an earlier shared-mode build merged into the user's own
---- `~/.config/karabiner/karabiner.json`. An owned boot writes its own file, so
+--- Removes the rules a build older than the owned runtime merged into the user's
+--- own `~/.config/karabiner/karabiner.json`. Ergopti writes its own file now, so
 --- those rules would keep remapping inside the user's Karabiner-Elements, which
 --- the user gets back on a pause or a quit, with a lease nobody renews. Only
 --- rules carrying the exact ErgoptiPlus marker go, by byte-span surgery; personal
 --- rules keep their bytes, and an unprovable file stays untouched and is logged.
---- @return boolean retired True when no marked rule remains in the shared file.
+--- @return boolean retired True when no marked rule remains in the user's file.
 function M._owned.retire_shared_rules()
-	local shared = M._owned.shared_config
-	if type(shared) ~= "string" or shared == "" then
+	local user_config = M._owned.user_config
+	if type(user_config) ~= "string" or user_config == "" then
 		-- ERGOPTI_KARABINER_OUT redirects this boot: the user's own file is not ours to read.
-		Logger.info(LOG, "Shared karabiner.json left alone: this boot's output path is overridden.")
+		Logger.info(LOG, "The user's karabiner.json left alone: this boot's output path is overridden.")
 		return true
 	end
-	local removed, detail, count = remove_managed_rules("Owned runtime migration", shared)
+	local removed, detail, count = remove_managed_rules("Owned runtime migration", user_config)
 	if removed and count > 0 then
-		Logger.info(LOG, "Removed %d rule(s) an earlier build merged into '%s'.", count, shared)
+		Logger.info(LOG, "Removed %d rule(s) an earlier build merged into '%s'.", count, user_config)
 	elseif removed then
-		Logger.debug(LOG, "No earlier ErgoptiPlus rule in '%s' (%s).", shared, detail)
+		Logger.debug(LOG, "No earlier ErgoptiPlus rule in '%s' (%s).", user_config, detail)
 	end
 	return removed
 end
@@ -7177,8 +6725,7 @@ end
 --- Ergopti runs and is not paused its own runtime is active and closes the
 --- user's Karabiner; paused, it stops and gives back a Karabiner it closed. Admission
 --- failure is reported by the owner with a named reason and leaves the bridge
---- fail-closed: nothing falls back to the shared runtime. When admission
---- succeeds, the configuration is generated and deployed to the owned path.
+--- fail-closed: nothing else remaps instead. When admission succeeds, the configuration is generated and deployed to the owned path.
 --- @return boolean applied False when the owner could not be bound.
 function M._owned.reconcile()
 	local activation = M._owned.bind()
@@ -7213,15 +6760,18 @@ function M.init(file_system)
 		return false
 	end
 
-	-- Resolve the KE output path through the FileSystem port so path logic is
+	-- Resolve the output path through the FileSystem port so path logic is
 	-- centralised in the adapter and not duplicated across modules.
-	-- The env-var override is checked first to support CI and headless testing.
+	-- The env-var override is checked first to support CI and headless testing;
+	-- under it the user's own karabiner.json is not ours to read.
 	local env_override = os.getenv("ERGOPTI_KARABINER_OUT")
+	M._owned.user_config = nil
 	if env_override and env_override ~= "" then
 		KARABINER_OUT = env_override
 		Logger.info(LOG, "KE config path overridden by ERGOPTI_KARABINER_OUT: '%s'.", KARABINER_OUT)
 	else
-		KARABINER_OUT = file_system.expand_path(KARABINER_KE_TILDE_PATH)
+		KARABINER_OUT = file_system.expand_path(M._owned.paths.OWNED.CONFIG_FILE)
+		M._owned.user_config = file_system.expand_path(M._owned.paths.user_config_file())
 		Logger.info(LOG, "KE config path resolved: '%s'.", KARABINER_OUT)
 	end
 
@@ -7264,26 +6814,6 @@ function M.init(file_system)
 		return false
 	end
 	local first_launch = user_config_status == "absent"
-
-	-- The runtime this boot targets: owned unless tap_hold.toml keeps
-	-- the shared one by hand. The command line tool every variable writer spells
-	-- is chosen here, once, and an owned boot writes its own complete file.
-	local runtime = user_cfg.runtime or Config.RUNTIME_DEFAULT
-	local runtime_ok, runtime_err = pcall(M._owned.paths.select_runtime, runtime)
-	if not runtime_ok then
-		Logger.error(LOG, "Karabiner bridge initialization refused: %s", tostring(runtime_err))
-		return false
-	end
-	if runtime == M._owned.paths.RUNTIME_OWNED then
-		Logger.info(LOG, "Ergopti's own Karabiner runtime is selected.")
-		M._owned.shared_config = nil
-		if not (env_override and env_override ~= "") then
-			-- Still the shared path here: the migration cleans it once this boot is owned.
-			M._owned.shared_config = KARABINER_OUT
-			KARABINER_OUT = file_system.expand_path(M._owned.paths.config_file_for(runtime))
-			Logger.info(LOG, "Owned KE config path resolved: '%s'.", KARABINER_OUT)
-		end
-	end
 
 	--- Retains failed boot publication before any remap runtime or native lease.
 	--- Failed native publication retains cleanup only: these saved defaults or
@@ -7345,7 +6875,6 @@ function M.init(file_system)
 
 	_state = {
 		enabled                   = user_cfg.enabled,
-		runtime                   = runtime,
 		close_other_instances     = user_cfg.close_other_instances,
 		tap_holds_enabled         = user_cfg.tap_holds_enabled ~= false,
 		key_combinations_enabled  = user_cfg.key_combinations_enabled,
@@ -7425,7 +6954,7 @@ function M.init(file_system)
 	-- corresponding output keycodes. READY will populate the set after deployment.
 	clear_managed_output_set()
 	-- The switch is read before any lease or guardian work: off means no token,
-	-- no worker and no ErgoptiPlus rule left in the user's karabiner.json.
+	-- no worker and no ErgoptiPlus rule left in a karabiner.json.
 	if not _state.enabled then
 		Logger.info(LOG, "Ergopti does not use Karabiner — no lease or guardian will be acquired.")
 		remove_managed_rules("Karabiner integration off at startup")
@@ -7559,27 +7088,11 @@ function M.init(file_system)
 		end
 	end
 
-	-- Defer the first-run health check so it never blocks boot. The wizard
-	-- only surfaces a dialog when a KE dependency is missing; otherwise it
-	-- exits silently. A logged callback boundary keeps onboarding failure from
-	-- aborting the timer while still making it visible in the file logger.
-	-- The session guard prevents the dialog from re-appearing on every
-	-- hs.reload() within the same Hammerspoon session.
-	-- The owned runtime is installed by its own installer, not by the wizard that
-	-- offers the official application.
-	if M._owned.selected() then
-		if M._owned.reconcile() ~= true then
-			Logger.error(LOG, "Owned Karabiner runtime could not be bound; remapping stays off.")
-		end
-		M._owned.retire_shared_rules()
+	-- Installed, when missing, by its own offer (ai/ui/owned_runtime_install.lua).
+	if M._owned.reconcile() ~= true then
+		Logger.error(LOG, "Owned Karabiner runtime could not be bound; remapping stays off.")
 	end
-	if _state.enabled and not M._owned.selected() and not _wizard_ran_this_session then
-		_wizard_ran_this_session = true
-		local wizard_epoch = _lifecycle_epoch
-		if schedule_first_run_wizard(wizard_epoch) ~= true then
-			Logger.error(LOG, "First-run wizard timer could not be scheduled or settled.")
-		end
-	end
+	M._owned.retire_shared_rules()
 
 	Logger.success(LOG,
 		"Karabiner bridge initialized (%d action(s), %d combo(s) active).",
@@ -7593,7 +7106,6 @@ local function stop_local_resources()
 	_running = false
 	_shutdown_requested = true
 	_lifecycle_epoch = _lifecycle_epoch + 1
-	invalidate_enabled_preflight("shutdown-in-progress")
 	cancel_guardian_regeneration_wait("local-teardown")
 	cancel_deferred_layout_regeneration("local-teardown")
 	_pending_layout_refresh = nil
@@ -7615,8 +7127,6 @@ local function stop_local_resources()
 			M._owned.owner, M._owned.activation = nil, nil
 		end
 	end
-	-- The module-level contract owns timers, installer tasks, partials, and mounts
-	if stop_loaded_onboarding("Karabiner local teardown") ~= true then all_stopped = false end
 	if release_wake_watcher("Wake watcher") ~= true then all_stopped = false end
 	if not _state then return all_stopped end
 	Logger.start(LOG, "Stopping Karabiner bridge…")
@@ -7686,8 +7196,8 @@ function M.teardown_local()
 	return true
 end
 
---- Revokes Ergopti's exact lease and joins onboarding installer settlement.
---- Local F17 consumers stay mounted until both fences complete, and are
+--- Revokes Ergopti's exact lease.
+--- Local F17 consumers stay mounted until its fence completes, and are
 --- deliberately owned by a later local teardown transaction. Stock Karabiner
 --- processes remain user-managed.
 --- @param reason string|nil Stable teardown reason for diagnostics.
@@ -7721,19 +7231,12 @@ function M.revoke(reason, on_done)
 		_shutdown_requested = true
 		_lifecycle_epoch = _lifecycle_epoch + 1
 	end
-	invalidate_enabled_preflight("shutdown-in-progress")
 	cancel_guardian_regeneration_wait("lease-revocation-requested")
 	cancel_lease_recovery("lease-revocation-requested")
 	cancel_deferred_layout_regeneration("lease-revocation-requested")
 	_pending_layout_refresh = nil
 	local callback_fired = false
 	local callback_succeeded = false
-	local onboarding_done = false
-	local onboarding_succeeded = false
-	local onboarding_detail = nil
-	local lease_done = false
-	local lease_succeeded = false
-	local lease_detail = nil
 	local function settle_revoke(ok, detail)
 		if callback_fired then
 			Logger.warn(LOG, "Duplicate Ergopti Karabiner revocation completion ignored.")
@@ -7741,68 +7244,28 @@ function M.revoke(reason, on_done)
 		end
 		callback_fired = true
 		callback_succeeded = ok == true
+		if ok ~= true then
+			Logger.error(LOG, "Ergopti Karabiner lease revocation failed: %s.", tostring(detail))
+		end
 		invoke_public_callback("revoke", on_done, ok == true, detail)
 	end
-	local function settle_join_if_ready()
-		-- Both halves may answer inside their own calls; the join then already
-		-- settled, and the trailing join below must not report it twice.
-		if callback_fired then return end
-		if not onboarding_done or not lease_done then return end
-		if onboarding_succeeded ~= true then
-			Logger.error(LOG, "Ergopti onboarding revocation failed: %s.",
-				tostring(onboarding_detail))
-			settle_revoke(false, onboarding_detail or "onboarding-stop-incomplete")
-			return
-		end
-		if lease_succeeded ~= true then
-			Logger.error(LOG, "Ergopti Karabiner lease revocation failed: %s.",
-				tostring(lease_detail))
-			settle_revoke(false, lease_detail or "revocation-failed")
-			return
-		end
-		settle_revoke(true, lease_detail or "stopped")
-	end
 
-	local onboarding_accepted = stop_loaded_onboarding("Karabiner lease revocation",
-		function(stopped, detail)
-			if onboarding_done then
-				Logger.warn(LOG, "Duplicate onboarding half of Karabiner revocation ignored.")
-				return
-			end
-			onboarding_done = true
-			onboarding_succeeded = stopped == true
-			onboarding_detail = detail
-			settle_join_if_ready()
-		end)
-	if onboarding_accepted ~= true and not onboarding_done then
-		onboarding_done = true
-		onboarding_detail = "onboarding-stop-rejected"
-	end
 	local call_ok, accepted_or_err = xpcall(function()
 		return LeaseController.stop(reason or "hammerspoon_shutdown", function(stopped, stop_reason)
-			if lease_done then
-				Logger.warn(LOG, "Duplicate lease half of Karabiner revocation ignored.")
-				return
-			end
-			lease_done = true
-			lease_succeeded = stopped == true
-			lease_detail = stop_reason
-			settle_join_if_ready()
+			settle_revoke(stopped == true, stop_reason or (stopped == true and "stopped" or "revocation-failed"))
 		end)
 	end, debug.traceback)
+	-- The controller may already have answered inside its own call: that answer stands.
 	if not call_ok then
 		Logger.error(LOG, "Ergopti Karabiner lease revocation raised: %s.",
 			tostring(accepted_or_err))
-		lease_done = true
-		lease_detail = "revocation-raised"
+		if not callback_fired then settle_revoke(false, "revocation-raised") end
 	elseif accepted_or_err ~= true then
 		Logger.error(LOG, "Ergopti Karabiner lease revocation was not accepted.")
-		lease_done = true
-		lease_detail = "revocation-rejected"
+		if not callback_fired then settle_revoke(false, "revocation-rejected") end
 	else
 		Logger.success(LOG, "Ergopti Karabiner lease revocation requested; stock Karabiner left untouched.")
 	end
-	settle_join_if_ready()
 	if callback_fired then return callback_succeeded end
 	return true
 end

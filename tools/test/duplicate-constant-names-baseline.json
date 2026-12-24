@@ -71,10 +71,6 @@
 		],
 		"divergent": false
 	},
-	"POLL_INTERVAL_SEC": {
-		"files": ["macos/keyboard/engine/runtime/onboarding.lua", "macos/menu/engine/ui_restore.lua"],
-		"divergent": false
-	},
 	"REQUEST_TIMEOUT_MS": {
 		"files": ["linux/core/network/adapters/check_ports.lua", "macos/ai/engine/api/remote.lua"],
 		"divergent": false

@@ -371,7 +371,7 @@ const UI_FEATURES = [
 		'apps',
 		/^(app_chooser|bundled_apps|app_cloner_python_offer|desktop_application_resolution(_worker)?)$/
 	],
-	['keyboard', /^(virtual_hid_update|legacy_rules_cleanup)$/],
+	['keyboard', /^virtual_hid_update$/],
 	['core/network', /^proxy_override$/],
 	[
 		'core/ui',

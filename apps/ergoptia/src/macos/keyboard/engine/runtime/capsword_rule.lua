@@ -15,7 +15,7 @@ local M = {}
 -- character typed, the key that comes out and the pointer kind the user checked;
 -- a Karabiner exit would end it on the physical key whatever they chose, and
 -- missed the arrow a layer key or a tap-hold sends. capsword.json keeps every
--- exit: it is the historical anchor each released graph was built from.
+-- exit, so the file still reads as the complete rule.
 
 --- Whether one CapsWord manipulator is an exit the settings own.
 --- @param manipulator table Karabiner manipulator.
@@ -46,7 +46,7 @@ end
 --- and without the starts the key pairs own.
 --- The kept manipulators are the decoded tables themselves, so the build's
 --- shared-table refusal still sees what the JSON codec returned.
---- @param rule table Decoded capsword.json (the anchor keeps its own copy).
+--- @param rule table Decoded capsword.json, left unchanged.
 --- @return table rule Deployable rule.
 function M.deployable(rule)
 	local deployed = {}

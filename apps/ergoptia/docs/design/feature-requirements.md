@@ -17,7 +17,7 @@ two disagree in either direction.
 
 | Requirement | Kind        | OS                    | What it is                                                                                                                |
 | ----------- | ----------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `karabiner` | application | macos                 | Karabiner-Elements (shared mode) or Ergopti's owned Karabiner runtime, with its VirtualHIDDevice driver                   |
+| `karabiner` | application | macos                 | Ergopti's owned Karabiner runtime, with its VirtualHIDDevice driver                                                       |
 | `evdev`     | kernel      | linux                 | Read access to `/dev/input/event*` (the input group), for the exclusive keyboard grab and the touchpad                    |
 | `uinput`    | kernel      | linux                 | Write access to `/dev/uinput` (the udev rule of `install/setup_permissions.sh`), the output channel of every injected key |
 | `xdotool`   | program     | linux                 | xdotool, X11 only: pointer, window and screen queries and actions                                                         |

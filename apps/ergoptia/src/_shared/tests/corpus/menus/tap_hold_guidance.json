@@ -43,15 +43,6 @@
 				"platforms": ["hs"],
 				"unavailable": "hide"
 			}
-		],
-		"tap_hold_legacy_rules_rows": [
-			{
-				"type": "command",
-				"id": "tap_hold_legacy_rules_cleanup",
-				"i18n": "menu.tapholds.legacy_rules_pending",
-				"platforms": ["hs"],
-				"unavailable": "hide"
-			}
 		]
 	},
 	"states": [

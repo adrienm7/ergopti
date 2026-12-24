@@ -23,7 +23,6 @@ local OWNERS = {
 	"ai.engine.api.remote",
 	"metrics.ui.wpm.menubar",
 	"metrics.ui.wpm.widget",
-	"keyboard.engine.runtime.onboarding",
 	"core.ui.ui.tooltip",
 	"metrics.engine",
 	"diagnostics.adapters.event_provenance",

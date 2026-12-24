@@ -3,17 +3,14 @@
 --- ==============================================================================
 --- MODULE: Navigation Layer In The Generated Karabiner Config
 --- DESCRIPTION:
---- The generator used to append data/layer_keys.json verbatim. It now deploys
---- the rule keyboard/engine/layers/nav_layer.lua builds from state.nav_layer (the user's
---- layers.toml), and reads the frozen hand-written file only as the anchor that
---- proves older, unleased ErgoptiPlus blocks.
+--- The generator deploys the rule keyboard/engine/layers/nav_layer.lua builds
+--- from state.nav_layer (the user's layers.toml), never a file of its own.
 ---
 --- COVERAGE:
 --- 1. A bound layer is deployed, gated on the lease like every managed rule and
 ---    reading this generation's layer variable.
 --- 2. No binding, or no nav_layer at all, deploys no navigation rule.
---- 3. The frozen legacy file is the legacy anchor, and is never deployed.
---- 4. A layer the rule builder rejects fails the build instead of dropping it.
+--- 3. A layer the rule builder rejects fails the build instead of dropping it.
 --- ==============================================================================
 
 local helpers  = require("tests.helpers")
@@ -23,17 +20,6 @@ package.loaded["core.logger.engine.logger"] = nil
 local _ = helpers.load_with_stubs("core.logger.engine.logger")
 
 local DATA_DIR = "/fake/data_dir/"
-local LEGACY_LAYER = {
-	description = "Legacy layer anchor",
-	manipulators = {
-		{
-			type = "basic",
-			from = { key_code = "q" },
-			conditions = { { type = "variable_if", name = "layer_active", value = 1 } },
-			to = { { key_code = "home" } },
-		},
-	},
-}
 local files = {}
 
 package.loaded["core.fs.adapters.file_system"] = {
@@ -58,7 +44,6 @@ package.loaded["platform.input.keycodes"] = {
 
 local Generator = helpers.load_with_stubs("keyboard.engine.runtime.generator")
 local TOKEN = "0123456789abcdef0123456789abcdef"
-files[DATA_DIR .. "legacy_layer_keys.json"] = _G.hs.json.encode(LEGACY_LAYER)
 
 local ACTIONS = { { id = "none", label = "None", karabiner_to = {} } }
 local REGISTRY = { keys = {
@@ -123,26 +108,6 @@ helpers.describe("Navigation layer in the generated Karabiner config", function(
 			helpers.assert_nil(err)
 			helpers.assert_eq(#manipulators_on(config, "h"), 0)
 		end
-	end)
-
-	helpers.it("reads the frozen layer as the legacy anchor and never deploys it", function()
-		local config, err, legacy_rules, legacy_context = Generator.build_karabiner_json(
-			make_state({ bindings = ARROW_LEFT_ON_H, registry = REGISTRY }), ACTIONS, {}, {}, {}, DATA_DIR, TOKEN)
-		helpers.assert_nil(err)
-		helpers.assert_true(helpers.deep_equal(legacy_context.static_anchors.layer_keys, LEGACY_LAYER),
-			"older unleased blocks are proven against the frozen hand-written layer")
-		helpers.assert_eq(#manipulators_on(config, "q"), 0, "the frozen layer is not deployed")
-		-- The historical graph is what an older release generated from the same
-		-- state: its static layer where this one deploys the generated layer.
-		local frozen, generated = 0, 0
-		for _, rule in ipairs(legacy_rules) do
-			if helpers.deep_equal(rule, LEGACY_LAYER) then frozen = frozen + 1 end
-			for _, manipulator in ipairs(rule.manipulators or {}) do
-				if manipulator.from and manipulator.from.key_code == "h" then generated = generated + 1 end
-			end
-		end
-		helpers.assert_eq(frozen, 1, "the historical graph holds the frozen layer once")
-		helpers.assert_eq(generated, 0, "the historical graph never holds the generated layer")
 	end)
 
 	helpers.it("fails the build on a layer the rule builder rejects", function()

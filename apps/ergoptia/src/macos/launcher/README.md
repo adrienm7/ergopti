@@ -76,24 +76,24 @@ with the managed log environment. Developers use the developer source mode
 below instead of a stock Hammerspoon.
 
 The emergency callback revokes only ErgoptiPlus-owned resources, including its
-exact Karabiner lease. It must never terminate Karabiner's shared UI, Core
+exact Karabiner lease. It must never terminate the user's Karabiner UI, Core
 Service (called `karabiner_grabber` before v15.7), console server,
 version-dependent session agents, `Karabiner-VirtualHIDDevice-Daemon`, or the
 DriverKit VirtualHID process.
 
-These rules describe the shared Karabiner mode shipped today. The owned mode
-decided in [ADR 011](../../../docs/adr/011-owned-karabiner-runtime.md) will add
-Ergopti's own headless runtime. This launcher owns that runtime's console
-user server: the `--installed-physical-source` role starts it with the capture
-stream and ends it with the stream, so the daemon stops grabbing, and the
-keyboard returns to native input, when Hammerspoon's stdin closes. The lease
-worker and the guardian accept the owned `ergoptia_remap_cli` next to the
-shared `karabiner_cli`, and the guardian record names the runtime it revokes
-through. The confirmed uninstall retires the owned runtime under one
-administrator prompt. Stock Karabiner processes stay out of reach in both modes,
-except for the explicit, default-on « close other Karabiner instances » option
-of the owned mode, which the Lua driver performs through Karabiner's own quit
-steps.
+The Karabiner lease runs on Ergopti's own headless runtime
+([ADR 011](../../../docs/adr/011-owned-karabiner-runtime.md)). This launcher owns
+that runtime's console user server: the `--installed-physical-source` role starts
+it with the capture stream and ends it with the stream, so the daemon stops
+grabbing, and the keyboard returns to native input, when Hammerspoon's stdin
+closes. The lease worker and the guardian accept the owned `ergoptia_remap_cli`,
+the only tool the driver passes. They still accept the official application's
+`karabiner_cli`, and the guardian record names the runtime it revokes through, so
+a record left by a build that had the shared mode is still fenced. The confirmed
+uninstall retires the owned runtime under one administrator prompt. The user's own
+Karabiner processes stay out of reach, except for the explicit, default-on
+« close other Karabiner instances » option, which the Lua driver performs through
+Karabiner's own quit steps.
 
 The Lua suite simulates the missing-parent and native-termination paths. A
 physical Activity Monitor Force Quit and observable keyboard-release check still
@@ -134,15 +134,15 @@ without opening the application UI: a wrong inode cannot remove the live job,
 successful removal requires the exact receipt plus launchctl absence, and a
 second removal is idempotent. Primary and cleanup failures are recorded together.
 
-This is deliberately not a Karabiner process watchdog. In the shared mode,
-Karabiner's UI, menubar, root Core Service, console user server, user/session
-agents, observers, extensions, watchers, `Karabiner-VirtualHIDDevice-Daemon` and
-its DriverKit process are shared with the user's own configuration and remain
-entirely user-managed. Disabling ErgoptiPlus revokes
+This is deliberately not a Karabiner process watchdog. The user's own
+Karabiner-Elements, its UI, menubar, root Core Service, console user server,
+user/session agents, observers, extensions, watchers,
+`Karabiner-VirtualHIDDevice-Daemon` and its DriverKit process remain entirely
+user-managed. Disabling ErgoptiPlus revokes
 only `ergopti_mode_<token>` / `ergopti_revoked_<token>`; it neither quits nor
-restarts stock Karabiner. The owned mode of ADR 011 does not turn this guardian
-into a watchdog either: its fail-safe is the daemon's own ungrab when the
-owner-started console user server exits.
+restarts stock Karabiner. Ergopti's own runtime does not turn this guardian into a
+watchdog either: its fail-safe is the daemon's own ungrab when the owner-started
+console user server exits.
 
 Non-authority engine state is isolated independently. Generated rules and
 Hammerspoon writers use `ergopti_<logical-name>_<token>` for `layer_active`,

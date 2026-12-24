@@ -17,9 +17,7 @@
 ---    explicit colour below, and a test holds the tables to those enums, so a
 ---    new reason cannot fall to a guessed colour.
 --- 3. Order Of Checks: what keeps every rule from applying comes first (the
----    Karabiner integration off, rules an older release left), then the engine
----    this boot runs: Ergopti's own runtime, or the shared Karabiner-Elements
----    through its guardian and lease.
+---    Karabiner integration off), then Ergopti's own runtime.
 --- 4. Install Under Way: while a part of the remap engine install runs
 ---    (keyboard/engine/runtime/install_progress.lua) the title shows the
 ---    warning dot, never the red one of the block the install resolves.
@@ -86,21 +84,6 @@ M.OWNED_REASONS = {
 	virtual_hid_unreadable = unreachable,
 }
 
---- The shared Karabiner-Elements guardian (remap guardian_state): it blocks
---- every rule while macOS waits for its approval or cannot run it.
-M.GUARDIAN_STATES = {
-	requires_approval = warming,
-	unavailable = unreachable,
-}
-
---- The lease of the shared runtime (remap lease_phase): `active` once the
---- rules are in force, `failed` when they could not be; every other phase is
---- on its way.
-M.LEASE_PHASES = {
-	active = ready,
-	failed = unreachable,
-}
-
 --- Calls one optional facade reader.
 --- @param karabiner table Remap facade.
 --- @param name string Reader name.
@@ -157,14 +140,8 @@ function M.read(karabiner, tap_holds_on, paused)
 	-- « Ergopti uses Karabiner » off: nothing can deploy the switched-on tap-holds
 	local _, integration_on = read(karabiner, "get_enabled")
 	if integration_on ~= true then return unreachable end
-	local _, conflicts = read(karabiner, "legacy_rule_conflicts")
-	if type(conflicts) == "table" then return unreachable end
-	if owned_known then return owned_status(owned) end
-	local _, guardian = read(karabiner, "guardian_state")
-	local by_guardian = M.GUARDIAN_STATES[guardian]
-	if by_guardian then return by_guardian end
-	local _, phase = read(karabiner, "lease_phase")
-	return M.LEASE_PHASES[phase] or warming
+	-- Until the boot has bound the runtime's owner, nothing is known yet.
+	return owned_known and owned_status(owned) or warming
 end
 
 --- Whether Ergopti's own runtime can remap now, for the `remap_runtime`

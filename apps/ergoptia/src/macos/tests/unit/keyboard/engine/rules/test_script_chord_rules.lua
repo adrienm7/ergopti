@@ -28,14 +28,14 @@ local NONE_ACTION = { id = "none", label = "Rien", karabiner_to = {} }
 
 --- The running and paused script rules a state deploys.
 --- @param chords table|nil The state's plan.
---- @return table running, table paused, table legacy Rules by description prefix.
+--- @return table running, table paused Rules by description prefix.
 local function script_rules(chords)
-	local config, err, legacy = Generator.build_karabiner_json({
+	local config, err = Generator.build_karabiner_json({
 		tap_hold_config = {}, mod_combos_config = {}, tap_hold_timeout_ms = 200,
 		simultaneous_threshold_ms = 100, combo_symmetric = false, script_chords = chords,
 	}, { NONE_ACTION }, {}, {}, {}, "/fake/data_dir/", TEST_LEASE_TOKEN)
 	helpers.assert_nil(err)
-	local running, paused, historical = {}, {}, {}
+	local running, paused = {}, {}
 	-- Deployed rules carry the lease's managed prefix before their description.
 	for _, rule in ipairs(config.profiles[1].complex_modifications.rules) do
 		if rule.description:find("] Script control: physical rcmd + ", 1, true) then
@@ -44,12 +44,7 @@ local function script_rules(chords)
 			paused[#paused + 1] = rule
 		end
 	end
-	for _, rule in ipairs(legacy) do
-		if rule.description:find("Script control: physical rcmd + ", 1, true) == 1 then
-			historical[#historical + 1] = rule
-		end
-	end
-	return running, paused, historical
+	return running, paused
 end
 
 --- The Karabiner keys a list of rules reads.
@@ -106,11 +101,6 @@ helpers.describe("Karabiner rules of the shared script chords (script-chords-thr
 		})
 		helpers.assert_eq(keys_of(running), "delete_forward,delete_or_backspace,return_or_enter")
 		helpers.assert_eq(keys_of(paused), "return_or_enter")
-	end)
-
-	helpers.it("script-chord: the legacy graph proof keeps describing the three historical rules", function()
-		local _, _, historical = script_rules({ normal = {}, paused = {} })
-		helpers.assert_eq(keys_of(historical), "delete_or_backspace,return_or_enter,escape")
 	end)
 
 	-- On Ergopti+ right Option types symbols: a fast « (# » then Return while

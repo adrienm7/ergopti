@@ -3,10 +3,9 @@
 --- ==============================================================================
 --- MODULE: Karabiner Revocation Settles Once Regression Tests
 --- DESCRIPTION:
---- When both halves of a revocation (onboarding stop and lease stop) answer
---- inside the call itself, the join already settles the public callback. The
---- trailing join after the lease request must not settle it a second time: the
---- 2026-10-27 field session logged « Duplicate Ergopti Karabiner revocation
+--- When the lease stop of a revocation answers inside the call itself, that answer
+--- already settles the public callback. The end of the request must not settle it
+--- a second time: the 2026-10-27 field session logged « Duplicate Ergopti Karabiner revocation
 --- completion ignored » on every reload for this ordinary synchronous path.
 --- ==============================================================================
 
@@ -37,7 +36,7 @@ end
 -- ================================================
 
 helpers.describe("Karabiner revocation settlement", function()
-	helpers.it("settles the public callback once when both halves answer synchronously", function()
+	helpers.it("settles the public callback once when the lease answers synchronously", function()
 		with_remap({ enabled = true, paused = true, initial_phase = "paused" }, function(remap, calls)
 			local results = {}
 			helpers.assert_true(remap.revoke("hammerspoon_reload", function(ok, reason)

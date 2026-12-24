@@ -56,14 +56,9 @@
 					"type": "boolean",
 					"description": "« Ergopti uses Karabiner ». Absent: on."
 				},
-				"runtime": {
-					"type": "string",
-					"enum": ["owned", "shared"],
-					"description": "Which Karabiner runtime the rules target."
-				},
 				"close_other_instances": {
 					"type": "boolean",
-					"description": "Whether the owned runtime may close another Karabiner-Elements."
+					"description": "Whether Ergopti's own runtime may close another Karabiner-Elements."
 				}
 			}
 		}

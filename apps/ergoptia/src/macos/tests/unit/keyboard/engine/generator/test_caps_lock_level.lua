@@ -81,12 +81,12 @@ helpers.with_fresh_modules({
 		return state
 	end
 
-	--- The deployed rules and the legacy capture of one state.
+	--- The deployed rules of one state.
 	local function build(state)
-		local config, err, legacy = Generator.build_karabiner_json(
+		local config, err = Generator.build_karabiner_json(
 			state, actions, keys, combos, non_canonical, DATA_DIR, TOKEN)
 		assert(config, "generation failed: " .. tostring(err))
-		return config.profiles[1].complex_modifications.rules, legacy
+		return config.profiles[1].complex_modifications.rules
 	end
 
 	--- The index of the first rule whose description contains text, nil for none.
@@ -210,8 +210,8 @@ helpers.with_fresh_modules({
 			end
 		end)
 
-		helpers.it("is gated like every managed rule and absent from the legacy graph (caps-lock-level-managed)", function()
-			local rules, legacy = build(state_with(true, NONE))
+		helpers.it("is gated like every managed rule (caps-lock-level-managed)", function()
+			local rules = build(state_with(true, NONE))
 			local relay = rules[index_of(rules, RULE)]
 			local mode = Generator.mode_variable_name(TOKEN)
 			local gated = false
@@ -222,7 +222,6 @@ helpers.with_fresh_modules({
 			local paused = KarabinerModel.new(rules, { variables = { [mode] = 0 } })
 			paused:down("caps_lock")
 			helpers.assert_true(paused:held()[RELAY] == nil, "paused, Caps Lock is macOS's lock again")
-			helpers.assert_nil(index_of(legacy, RULE), "no older release deployed the relay")
 		end)
 
 		helpers.it("keeps macOS's lock in the listed games (caps-lock-level-games)", function()

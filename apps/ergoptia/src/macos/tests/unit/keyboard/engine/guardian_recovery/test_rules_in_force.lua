@@ -16,16 +16,16 @@ local helpers = require("tests.helpers")
 local with_remap = require("tests.support.guardian_recovery_fixture").with_remap
 
 helpers.describe("Karabiner rules in force (tray chord key)", function()
-	helpers.it("are in force with the integration on and the lease active", function()
+	helpers.it("are in force with the integration on and Ergopti's own runtime ready", function()
 		with_remap({ enabled = true, initial_phase = "active" }, function(remap)
 			helpers.assert_eq(remap.lease_phase(), "active")
 			helpers.assert_true(remap.rules_in_force() == true)
 		end)
 	end)
 
-	helpers.it("are not in force while the lease is on its way", function()
-		with_remap({ enabled = true, initial_phase = "idle" }, function(remap)
-			helpers.assert_true(remap.lease_phase() ~= "active")
+	helpers.it("are not in force until Ergopti's own runtime is ready", function()
+		with_remap({ enabled = true, initial_phase = "active" }, function(remap, calls)
+			calls.runtime.admitted = false
 			helpers.assert_true(remap.rules_in_force() == false)
 		end)
 	end)

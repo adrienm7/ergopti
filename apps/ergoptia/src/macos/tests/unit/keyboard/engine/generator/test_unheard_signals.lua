@@ -17,7 +17,7 @@ local Real    = require("tests.support.generator_real_rules")
 
 --- The deployed rules of a state using every kind of signal.
 --- @param heard boolean|nil state.control_signals_heard.
---- @return table rules, table legacy
+--- @return table rules
 local function build(heard)
 	return Real.rules(function(state)
 		state.tap_holds_enabled = true
@@ -62,8 +62,8 @@ local function has_empty_output(event)
 end
 
 helpers.describe("remap rules without listening event taps (boot-without-accessibility)", function()
-	local heard, heard_legacy = build(nil)
-	local unheard, unheard_legacy = build(false)
+	local heard = build(nil)
+	local unheard = build(false)
 
 	helpers.it("send no reserved key to the application in front", function()
 		helpers.assert_true(count(heard, is_signal) > 0, "the fixture must send signals while they are heard")
@@ -80,9 +80,5 @@ helpers.describe("remap rules without listening event taps (boot-without-accessi
 	helpers.it("keep the one-shot Shift, held by Karabiner itself", function()
 		helpers.assert_eq(count(heard, holds_shift), 0, "heard, the driver holds it")
 		helpers.assert_true(count(unheard, holds_shift) > 0)
-	end)
-
-	helpers.it("prove an older release's block exactly as before", function()
-		helpers.assert_true(require("core.text.engine.table_util").deep_equal(unheard_legacy, heard_legacy))
 	end)
 end)

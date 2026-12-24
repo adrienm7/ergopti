@@ -98,56 +98,40 @@ helpers.describe("shared Tap-Hold guidance retains actual native admission and o
 		helpers.assert_not_nil(find_descendant(built, "menu.tapholds.guardian_requires_approval"))
 		helpers.assert_not_nil(find_descendant(built, "menu.tapholds.show_login_items_steps"))
 		helpers.assert_nil(find_descendant(built, "menu.tapholds.open_login_items"), "status survives absent native opener")
-		for _, value in ipairs({ false, "unclassified" }) do
-			built = build_menu("pending", function(remap) remap.legacy_rule_conflicts = function() return value end end)
-			helpers.assert_nil(find_descendant(built, "menu.tapholds.legacy_rules_pending"))
-		end
-		built = build_menu("pending", function(remap) remap.legacy_rule_conflicts = function() error("controlled read refusal") end end)
-		helpers.assert_nil(find_descendant(built, "menu.tapholds.legacy_rules_pending"))
 	end)
 
-	for _, case in ipairs({
-		{ name = "steps", module = "onboarding.ui.permission_dialog.login_items_guide", method = "reopen",
-			label = "menu.tapholds.show_login_items_steps" },
-		{ name = "legacy", module = "keyboard.ui.legacy_rules_cleanup", method = "open",
-			label = "menu.tapholds.legacy_rules_pending" },
-	}) do
-		for _, receipt in ipairs({ { name = "false", value = false }, { name = "nil" },
-			{ name = "truthy", value = "accepted" }, { name = "throw", throws = true } }) do
-			helpers.it("retains " .. case.name .. " native " .. receipt.name .. " refusal and retry (tap-hold-guidance)", function()
-				local saved = package.loaded[case.module]
-				local calls, accepted = {}, false
-				package.loaded[case.module] = { [case.method] = function(remap)
-					calls[#calls + 1] = remap
-					if accepted then return true end
-					if receipt.throws then error("controlled native action refusal") end
-					return receipt.value
-				end }
-				local ok, err = pcall(function()
-					local built, observations, ignored
-					if case.name == "steps" then built, ignored, observations = build_guardian_menu("requires_approval")
-					else built, observations = build_menu("pending", function(remap)
-						remap.legacy_rule_conflicts = function() return { count = 25 } end
-					end) end
-					local callback = assert(row_action(find_descendant(built, case.label)))
-					helpers.assert_eq(#calls, 0)
-					helpers.assert_eq(callback(), false, "only literal native true is success")
-					helpers.assert_eq(#calls, 1)
-					accepted = true
-					helpers.assert_eq(callback(), true, "same retained native capability retries")
-					helpers.assert_eq(#calls, 2)
-					helpers.assert_true(calls[1] == calls[2], "native facade identity stays attached")
-					helpers.assert_eq(observations.refreshes, 0, "guidance actions do not acknowledge settings mutation")
-				end)
-				package.loaded[case.module] = saved
-				if not ok then error(err, 0) end
+	for _, receipt in ipairs({ { name = "false", value = false }, { name = "nil" },
+		{ name = "truthy", value = "accepted" }, { name = "throw", throws = true } }) do
+		helpers.it("retains steps native " .. receipt.name .. " refusal and retry (tap-hold-guidance)", function()
+			local module = "onboarding.ui.permission_dialog.login_items_guide"
+			local saved = package.loaded[module]
+			local calls, accepted = {}, false
+			package.loaded[module] = { reopen = function(remap)
+				calls[#calls + 1] = remap
+				if accepted then return true end
+				if receipt.throws then error("controlled native action refusal") end
+				return receipt.value
+			end }
+			local ok, err = pcall(function()
+				local built, _, observations = build_guardian_menu("requires_approval")
+				local callback = assert(row_action(find_descendant(built, "menu.tapholds.show_login_items_steps")))
+				helpers.assert_eq(#calls, 0)
+				helpers.assert_eq(callback(), false, "only literal native true is success")
+				helpers.assert_eq(#calls, 1)
+				accepted = true
+				helpers.assert_eq(callback(), true, "same retained native capability retries")
+				helpers.assert_eq(#calls, 2)
+				helpers.assert_true(calls[1] == calls[2], "native facade identity stays attached")
+				helpers.assert_eq(observations.refreshes, 0, "guidance actions do not acknowledge settings mutation")
 			end)
-		end
+			package.loaded[module] = saved
+			if not ok then error(err, 0) end
+		end)
 	end
 end)
 
 helpers.describe("shared Tap-Hold guidance independent locale/platform projection", function()
-	helpers.it("preserves all six captions and inert/action policy in all21 languages (tap-hold-guidance)", function()
+	helpers.it("preserves all five captions and inert/action policy in all21 languages (tap-hold-guidance)", function()
 		local Json = require("core.text.engine.json")
 		local function read(relative)
 			local file = assert(io.open(helpers.shared(relative), "r"))
@@ -168,7 +152,6 @@ helpers.describe("shared Tap-Hold guidance independent locale/platform projectio
 					local rows = assert(renderer.template_rows(section, {
 						tap_hold_login_items_steps = function() calls[#calls + 1] = "tap_hold_login_items_steps"; return true end,
 						tap_hold_login_items_open = function() calls[#calls + 1] = "tap_hold_login_items_open"; return true end,
-						tap_hold_legacy_rules_cleanup = function() calls[#calls + 1] = "tap_hold_legacy_rules_cleanup"; return true end,
 					}))
 					helpers.assert_eq(#rows, platform == "hs" and #expected or 0, code .. ": " .. platform .. ": " .. section)
 					helpers.assert_eq(#calls, 0)

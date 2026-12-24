@@ -1,13 +1,13 @@
 {
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
-		"files": 4196,
-		"total": 18497,
-		"complex_function": 3172,
-		"long_function": 4942,
-		"dead_export": 886,
-		"duplicate_block": 3382,
-		"long_file": 5797,
+		"files": 4172,
+		"total": 18355,
+		"complex_function": 3156,
+		"long_function": 4900,
+		"dead_export": 877,
+		"duplicate_block": 3359,
+		"long_file": 5745,
 		"import_cycle": 318
 	},
 	"files": {
@@ -5763,7 +5763,6 @@
 			"complex_function": 1
 		},
 		"apps/ergoptia/src/macos/diagnostics/adapters/field_check_ports.lua": {
-			"complex_function": 1,
 			"import_cycle": 1,
 			"long_file": 1
 		},
@@ -6010,7 +6009,6 @@
 			"long_function": 3
 		},
 		"apps/ergoptia/src/macos/keyboard/adapters/karabiner/coexistence.lua": {
-			"dead_export": 1,
 			"import_cycle": 1,
 			"long_function": 1
 		},
@@ -6057,8 +6055,7 @@
 			"import_cycle": 1
 		},
 		"apps/ergoptia/src/macos/keyboard/adapters/runtime/managed_rule_removal.lua": {
-			"complex_function": 3,
-			"long_file": 1,
+			"complex_function": 2,
 			"long_function": 1
 		},
 		"apps/ergoptia/src/macos/keyboard/adapters/runtime/owner.lua": {
@@ -6082,11 +6079,11 @@
 			"complex_function": 1
 		},
 		"apps/ergoptia/src/macos/keyboard/engine/init.lua": {
-			"complex_function": 41,
+			"complex_function": 40,
 			"dead_export": 4,
 			"import_cycle": 1,
-			"long_file": 74,
-			"long_function": 15
+			"long_file": 69,
+			"long_function": 14
 		},
 		"apps/ergoptia/src/macos/keyboard/engine/layers/nav_layer.lua": {
 			"complex_function": 5,
@@ -6107,26 +6104,16 @@
 			"long_function": 3
 		},
 		"apps/ergoptia/src/macos/keyboard/engine/runtime/generator.lua": {
-			"complex_function": 18,
+			"complex_function": 11,
 			"dead_export": 1,
-			"long_file": 39,
-			"long_function": 5
+			"long_file": 26,
+			"long_function": 3
 		},
 		"apps/ergoptia/src/macos/keyboard/engine/runtime/install_progress.lua": {
 			"dead_export": 2
 		},
 		"apps/ergoptia/src/macos/keyboard/engine/runtime/install_step_log.lua": {
 			"complex_function": 2
-		},
-		"apps/ergoptia/src/macos/keyboard/engine/runtime/legacy_release_fixtures.lua": {
-			"complex_function": 2,
-			"long_file": 3
-		},
-		"apps/ergoptia/src/macos/keyboard/engine/runtime/onboarding.lua": {
-			"complex_function": 1,
-			"dead_export": 5,
-			"long_file": 13,
-			"long_function": 3
 		},
 		"apps/ergoptia/src/macos/keyboard/engine/runtime/watchers.lua": {
 			"complex_function": 8,
@@ -6608,9 +6595,6 @@
 			"long_file": 12,
 			"long_function": 2
 		},
-		"apps/ergoptia/src/macos/tap_hold/ui/tap_holds_status.lua": {
-			"dead_export": 2
-		},
 		"apps/ergoptia/src/macos/tests/e2e/boot/boot_scenarios.lua": {
 			"complex_function": 2,
 			"duplicate_block": 1,
@@ -6661,13 +6645,7 @@
 		"apps/ergoptia/src/macos/tests/meta/architecture/test_karabiner_capsword_lock_release.lua": {
 			"duplicate_block": 1
 		},
-		"apps/ergoptia/src/macos/tests/meta/architecture/test_karabiner_stock_process_isolation.lua": {
-			"long_function": 2
-		},
 		"apps/ergoptia/src/macos/tests/meta/architecture/test_native_lease_budget_parity.lua": {
-			"long_function": 1
-		},
-		"apps/ergoptia/src/macos/tests/meta/architecture/test_native_lease_cli_path_parity.lua": {
 			"long_function": 1
 		},
 		"apps/ergoptia/src/macos/tests/meta/architecture/test_no_duplicate_defaults.lua": {
@@ -7129,7 +7107,7 @@
 		"apps/ergoptia/src/macos/tests/support/guardian_recovery_fixture.lua": {
 			"complex_function": 1,
 			"duplicate_block": 3,
-			"long_file": 5,
+			"long_file": 4,
 			"long_function": 2
 		},
 		"apps/ergoptia/src/macos/tests/support/hotstrings/config_window_fixture.lua": {
@@ -7281,11 +7259,6 @@
 		"apps/ergoptia/src/macos/tests/support/onboarding/finish_fixture.lua": {
 			"long_function": 1
 		},
-		"apps/ergoptia/src/macos/tests/support/onboarding/install_fixture.lua": {
-			"complex_function": 1,
-			"duplicate_block": 1,
-			"long_function": 2
-		},
 		"apps/ergoptia/src/macos/tests/support/only_selector.lua": {
 			"complex_function": 2,
 			"duplicate_block": 3
@@ -7298,9 +7271,9 @@
 			"long_function": 1
 		},
 		"apps/ergoptia/src/macos/tests/support/remap_transaction_fixture.lua": {
-			"duplicate_block": 3,
-			"long_file": 4,
-			"long_function": 5
+			"duplicate_block": 2,
+			"long_file": 2,
+			"long_function": 4
 		},
 		"apps/ergoptia/src/macos/tests/support/settings/paths_editor_fixture.lua": {
 			"long_function": 1
@@ -8158,7 +8131,7 @@
 		},
 		"apps/ergoptia/src/macos/tests/unit/core/fs/adapters/test_cooperative_writer_lock_retained_admission.lua": {
 			"duplicate_block": 3,
-			"long_file": 2,
+			"long_file": 1,
 			"long_function": 1
 		},
 		"apps/ergoptia/src/macos/tests/unit/core/fs/adapters/test_cooperative_writer_lock_writers.lua": {
@@ -8521,7 +8494,6 @@
 			"long_function": 1
 		},
 		"apps/ergoptia/src/macos/tests/unit/core/ui/dialogs/test_login_items_guide.lua": {
-			"duplicate_block": 1,
 			"long_file": 1,
 			"long_function": 1
 		},
@@ -9489,9 +9461,9 @@
 			"long_function": 1
 		},
 		"apps/ergoptia/src/macos/tests/unit/keyboard/engine/enable_transaction/test_bulk_owner_bulk_settings.lua": {
-			"duplicate_block": 7,
-			"long_file": 7,
-			"long_function": 5
+			"duplicate_block": 5,
+			"long_file": 4,
+			"long_function": 3
 		},
 		"apps/ergoptia/src/macos/tests/unit/keyboard/engine/enable_transaction/test_bulk_owner_snapshots.lua": {
 			"long_function": 2
@@ -9499,14 +9471,8 @@
 		"apps/ergoptia/src/macos/tests/unit/keyboard/engine/enable_transaction/test_exact_disable.lua": {
 			"long_function": 1
 		},
-		"apps/ergoptia/src/macos/tests/unit/keyboard/engine/enable_transaction/test_first_run_fence.lua": {
-			"long_function": 1
-		},
 		"apps/ergoptia/src/macos/tests/unit/keyboard/engine/enable_transaction/test_fixture_scope.lua": {
 			"duplicate_block": 1
-		},
-		"apps/ergoptia/src/macos/tests/unit/keyboard/engine/enable_transaction/test_legacy_rules_offer.lua": {
-			"long_function": 1
 		},
 		"apps/ergoptia/src/macos/tests/unit/keyboard/engine/enable_transaction/test_pause_resume.lua": {
 			"long_function": 1
@@ -9544,8 +9510,7 @@
 			"long_function": 1
 		},
 		"apps/ergoptia/src/macos/tests/unit/keyboard/engine/generator/test_layers.lua": {
-			"long_file": 1,
-			"long_function": 4
+			"long_function": 2
 		},
 		"apps/ergoptia/src/macos/tests/unit/keyboard/engine/generator/test_lease_interruption.lua": {
 			"duplicate_block": 1,
@@ -9564,8 +9529,7 @@
 		},
 		"apps/ergoptia/src/macos/tests/unit/keyboard/engine/generator/test_paused_script.lua": {
 			"duplicate_block": 1,
-			"long_file": 1,
-			"long_function": 3
+			"long_function": 2
 		},
 		"apps/ergoptia/src/macos/tests/unit/keyboard/engine/generator/test_shipped_graph_deploys.lua": {
 			"duplicate_block": 1,
@@ -9606,20 +9570,7 @@
 			"long_function": 1
 		},
 		"apps/ergoptia/src/macos/tests/unit/keyboard/engine/generator_managed_lease/test_generator_managed_lease.lua": {
-			"complex_function": 1,
-			"long_file": 1,
-			"long_function": 5
-		},
-		"apps/ergoptia/src/macos/tests/unit/keyboard/engine/generator_managed_lease/test_historical_ownership.lua": {
-			"duplicate_block": 5,
-			"long_file": 5,
-			"long_function": 7
-		},
-		"apps/ergoptia/src/macos/tests/unit/keyboard/engine/generator_managed_lease/test_managed_merge.lua": {
-			"long_function": 1
-		},
-		"apps/ergoptia/src/macos/tests/unit/keyboard/engine/generator_managed_lease/test_merge_ambiguity.lua": {
-			"long_function": 1
+			"long_function": 4
 		},
 		"apps/ergoptia/src/macos/tests/unit/keyboard/engine/generator_managed_lease/test_publication.lua": {
 			"long_function": 1
@@ -9700,7 +9651,7 @@
 			"duplicate_block": 1
 		},
 		"apps/ergoptia/src/macos/tests/unit/keyboard/engine/layout/test_wake_reresolves_layout_actions_wake_callback.lua": {
-			"long_file": 2,
+			"long_file": 1,
 			"long_function": 1
 		},
 		"apps/ergoptia/src/macos/tests/unit/keyboard/engine/lease/test_bound_input_start_transaction.lua": {
@@ -9754,48 +9705,8 @@
 		"apps/ergoptia/src/macos/tests/unit/keyboard/engine/lifecycle/test_disabled_init_rule_removal.lua": {
 			"long_function": 2
 		},
-		"apps/ergoptia/src/macos/tests/unit/keyboard/engine/lifecycle/test_legacy_rules_removal.lua": {
-			"duplicate_block": 1,
-			"long_function": 1
-		},
 		"apps/ergoptia/src/macos/tests/unit/keyboard/engine/lifecycle/test_native_karabiner_config_fixture.lua": {
 			"dead_export": 5,
-			"long_function": 1
-		},
-		"apps/ergoptia/src/macos/tests/unit/keyboard/engine/onboarding_install/test_artifact_cleanup.lua": {
-			"duplicate_block": 1,
-			"long_function": 1
-		},
-		"apps/ergoptia/src/macos/tests/unit/keyboard/engine/onboarding_install/test_cache_publication.lua": {
-			"long_function": 1
-		},
-		"apps/ergoptia/src/macos/tests/unit/keyboard/engine/onboarding_install/test_cleanup_timer_acquisition.lua": {
-			"duplicate_block": 1
-		},
-		"apps/ergoptia/src/macos/tests/unit/keyboard/engine/onboarding_install/test_cleanup_timer_cancellation.lua": {
-			"duplicate_block": 4,
-			"long_function": 1
-		},
-		"apps/ergoptia/src/macos/tests/unit/keyboard/engine/onboarding_install/test_native_termination.lua": {
-			"duplicate_block": 1,
-			"long_function": 1
-		},
-		"apps/ergoptia/src/macos/tests/unit/keyboard/engine/onboarding_install/test_onboarding_continuation_timer_transaction.lua": {
-			"duplicate_block": 3,
-			"long_function": 2
-		},
-		"apps/ergoptia/src/macos/tests/unit/keyboard/engine/onboarding_install/test_onboarding_task_forward_declared.lua": {
-			"complex_function": 1,
-			"long_function": 1
-		},
-		"apps/ergoptia/src/macos/tests/unit/keyboard/engine/onboarding_install/test_stage_completion.lua": {
-			"long_function": 1
-		},
-		"apps/ergoptia/src/macos/tests/unit/keyboard/engine/onboarding_install/test_synchronous_termination.lua": {
-			"duplicate_block": 1,
-			"long_function": 1
-		},
-		"apps/ergoptia/src/macos/tests/unit/keyboard/engine/onboarding_install/test_terminal_ordering.lua": {
 			"long_function": 1
 		},
 		"apps/ergoptia/src/macos/tests/unit/keyboard/engine/rules/test_action_catalogue_uniqueness.lua": {
@@ -9848,9 +9759,6 @@
 			"duplicate_block": 2,
 			"long_file": 1,
 			"long_function": 3
-		},
-		"apps/ergoptia/src/macos/tests/unit/keyboard/engine/runtime_owner/test_runtime_dormant.lua": {
-			"long_function": 1
 		},
 		"apps/ergoptia/src/macos/tests/unit/keyboard/engine/test_runtime_manifest.lua": {
 			"long_function": 1
@@ -10105,7 +10013,7 @@
 		},
 		"apps/ergoptia/src/macos/tests/unit/menu/ui/keyboard_layout/test_karabiner_bulk_commands_transaction_manifest_commands.lua": {
 			"duplicate_block": 2,
-			"long_file": 2,
+			"long_file": 1,
 			"long_function": 2
 		},
 		"apps/ergoptia/src/macos/tests/unit/menu/ui/keyboard_layout/test_karabiner_bulk_commands_transaction_tap_hold_guidance.lua": {
@@ -10934,11 +10842,6 @@
 		"apps/ergoptia/src/macos/tests/unit/onboarding/test_javascript_delivery.lua": {
 			"long_file": 1,
 			"long_function": 2
-		},
-		"apps/ergoptia/src/macos/tests/unit/onboarding/test_legacy_rules_cleanup.lua": {
-			"dead_export": 1,
-			"duplicate_block": 1,
-			"long_function": 1
 		},
 		"apps/ergoptia/src/macos/tests/unit/onboarding/test_permission_assistant_delivery.lua": {
 			"long_function": 3

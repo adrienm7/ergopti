@@ -33,7 +33,7 @@ helpers.with_fresh_modules({ "keyboard.engine.runtime.generator", "core.fs.adapt
 	--- @param tap string|nil Tap action; defaults to native.
 	--- @return table engine
 	local function engine(key, timeout, tap, hold)
-		local config, err, legacy = Generator.build_karabiner_json({
+		local config, err = Generator.build_karabiner_json({
 			tap_hold_config = { [key] = { tap = tap or "none", hold = hold or "shift", timeout_ms = timeout } },
 			mod_combos_config = {}, tap_hold_timeout_ms = 200,
 			simultaneous_threshold_ms = 100, combo_symmetric = false,
@@ -42,7 +42,7 @@ helpers.with_fresh_modules({ "keyboard.engine.runtime.generator", "core.fs.adapt
 		helpers.assert_nil(err)
 		return Model.new(config.profiles[1].complex_modifications.rules, {
 			variables = { [Generator.mode_variable_name(TOKEN)] = 1 },
-		}), legacy
+		})
 	end
 
 	--- Just the keys an application observes, dropping ledger and variable events.
@@ -209,23 +209,5 @@ helpers.with_fresh_modules({ "keyboard.engine.runtime.generator", "core.fs.adapt
 				helpers.assert_eq(model:pressed(), {})
 			end)
 		end
-		helpers.it("typing-rollover historical recognition retains the original immediate-hold graph", function()
-			local _, legacy = engine("spacebar")
-			local found = 0
-			for _, rule in ipairs(legacy) do
-				for _, manipulator in ipairs(rule.manipulators) do
-					if manipulator.from.key_code == "spacebar" and manipulator.to_if_alone
-						and manipulator.to_if_alone[1].key_code == "spacebar" then
-						found = found + 1
-						helpers.assert_nil(manipulator.to_if_held_down, "the historic fingerprint must remain pre-timer")
-						local shifted = false
-						for _, event in ipairs(manipulator.to) do shifted = shifted or event.key_code == "left_shift" end
-						helpers.assert_true(shifted, "historical holds were immediate")
-					end
-				end
-			end
-			helpers.assert_true(found > 0, "the legacy graph must contain Space's old rule")
-		end)
-
 	end)
 end)

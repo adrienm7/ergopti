@@ -9,7 +9,6 @@
 	"selection_caps_word_control": "platform_reason.selection_operations_are_a_block_on_linux",
 	"tap_hold_guardian_approval_rows": "platform_reason.remap_engine_is_per_driver",
 	"tap_hold_login_items_open_rows": "platform_reason.remap_engine_is_per_driver",
-	"tap_hold_legacy_rules_rows": "platform_reason.remap_engine_is_per_driver",
 	"tap_hold_close_other_karabiner_rows": "platform_reason.remap_engine_is_per_driver",
 	"tap_hold_vhid_update_rows": "platform_reason.remap_engine_is_per_driver",
 	"tap_hold_owned_install_rows": "platform_reason.remap_engine_is_per_driver",

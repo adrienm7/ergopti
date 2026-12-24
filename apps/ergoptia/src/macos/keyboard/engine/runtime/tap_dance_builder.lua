@@ -136,7 +136,7 @@ local function tap_events(ports, key, count)
 	local action = tap_of(key, count)
 	local events = #events_of(action) > 0 and action.karabiner_to or { key.native }
 	if ports.same_output(events, events_of(key.first_hold)) then return {} end
-	return ports.marked_tap(events, true)
+	return ports.marked_tap(events)
 end
 
 --- One press of the dance as tap_dance_rules.lua takes it, but for what each of
@@ -156,7 +156,7 @@ end
 local function append_press(ports, key, key_def, timing, count, manipulators)
 	local hold = count == 1 and key.first_hold or key.dance.holds[count] or NO_ACTION
 	local press = press_of(ports, key, timing, count, hold)
-	local rule = ports.build_rule(key_def, tap_of(key, count), hold, nil, nil, timing.one_shot_key_taps_shift,
+	local rule = ports.build_rule(key_def, tap_of(key, count), hold, nil, timing.one_shot_key_taps_shift,
 		{ waits = press.waits and not key.at_once })
 	for _, manipulator in ipairs(rule.manipulators) do
 		local stands_down = ports.stands_down(manipulator)

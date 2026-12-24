@@ -86,12 +86,10 @@ function M.remap_core_app_path()
 	return (assert(executable:match("^(.*%.app)/Contents/MacOS/[^/]+$"), "remap core path is not inside an app bundle"))
 end
 
---- Whether the owned remap runtime is selected and installed.
+--- Whether the owned remap runtime is installed.
 --- @return boolean
 local function owned_runtime_installed()
-	local paths = ke_paths()
-	if paths.selected_runtime() ~= paths.RUNTIME_OWNED then return false end
-	return require("core.fs.adapters.file_system").exists(paths.OWNED.CORE_SERVICE) == true
+	return require("core.fs.adapters.file_system").exists(ke_paths().OWNED.CORE_SERVICE) == true
 end
 
 --- Runs one launcher privacy role.

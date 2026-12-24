@@ -136,11 +136,10 @@ local function with_remap(options, body)
 			get = function() return "tests/unit/keyboard/engine/activation-layout-barrier.toml" end,
 			get_config_dir = function() return "tests/unit/keyboard/engine/no-layers-toml" end,
 		}
-		-- The two timings keyboard/engine/init.lua reads; any other read is a new
+		-- The one timing keyboard/engine/init.lua reads; any other read is a new
 		-- dependency this fixture must learn about, so it fails loudly.
 		local timings_sec = {
 			["debounce.layout_tis_settle_ms"] = 0.5,
-			["ui.onboarding_startup_delay_ms"] = 2,
 		}
 		package.loaded["core.timing.engine.timings"] = {
 			sec = function(category, key)
@@ -163,7 +162,6 @@ local function with_remap(options, body)
 			compute_non_canonical_combos = function() return {} end,
 			load_user_config = function()
 				return {
-					runtime = "shared",
 					enabled = options.enabled ~= false,
 					tap_hold_config = {},
 					mod_combos_config = {},
@@ -194,9 +192,9 @@ local function with_remap(options, body)
 				calls.next_build_failure = nil
 				if failure == "throw" then error("synthetic generation failure") end
 				if failure == "false" then return nil, "synthetic generation failure" end
-				return { token = token }, nil, {}, {}
+				return { token = token }
 			end,
-			merge_and_deploy_config = function(generated)
+			deploy_owned_config = function(generated)
 				calls.deploy_tokens[#calls.deploy_tokens + 1] = generated.token
 				local failure = calls.next_deploy_failure
 				calls.next_deploy_failure = nil
@@ -206,8 +204,11 @@ local function with_remap(options, body)
 			end,
 			KE_PHYSICAL_KC_LOG = nil,
 		}
+		-- No karabiner.json is part of this scenario (the rule-removal tests').
+		package.loaded["keyboard.adapters.runtime.managed_rule_removal"] = {
+			remove_managed_rules = function() return true, "absent", 0 end,
+		}
 		package.loaded["keyboard.adapters.karabiner.ke_lifecycle"] = {
-			open_gui = function() return true end,
 			stop = function() return true end,
 			notify_ready = function() return true end,
 		}
@@ -477,7 +478,7 @@ local function with_remap(options, body)
 		}
 		hs_stub.timer = {
 			doAfter = function(delay, callback)
-				if delay ~= 2.0 and calls.remaining_layout_timer_failures > 0 then
+				if calls.remaining_layout_timer_failures > 0 then
 					calls.remaining_layout_timer_failures = calls.remaining_layout_timer_failures - 1
 					calls.layout_timer_arm_attempts = calls.layout_timer_arm_attempts + 1
 					return nil
@@ -495,6 +496,7 @@ local function with_remap(options, body)
 		package.loaded["hs"] = hs_stub
 		package.loaded["keyboard.engine"] = nil
 		local remap = require("keyboard.engine")
+		require("tests.support.keyboard.engine.admitted_runtime").bind(remap)
 		remap.init({
 			expand_path = function(path) return path end,
 			read = function() return nil end,
@@ -582,7 +584,7 @@ local function with_remap(options, body)
 		function calls.fire_next_async_timer()
 			for _, timers in ipairs({ calls.hs_timers, calls.adapter_timers }) do
 				for _, timer in ipairs(timers) do
-					if timer.running and timer.delay ~= 2.0 then return timer:fire() end
+					if timer.running then return timer:fire() end
 				end
 			end
 			return false

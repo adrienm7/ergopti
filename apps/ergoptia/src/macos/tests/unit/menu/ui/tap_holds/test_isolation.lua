@@ -40,7 +40,6 @@ local function remap_double(enabled)
 		get_sticky_timeout = function() return 1000 end,
 		get_lone_modifier_tap_max_ms = function() return 1000 end,
 		get_simultaneous_threshold = function() return 50 end,
-		open_gui = function() error("the tap-holds menu never opens the engine's GUI") end,
 		open_guardian_settings = function() error("guardian approval is a notification, not a row") end,
 		regenerate = function() error("building the menu must not regenerate") end,
 		stop_lease = function() error("building the menu must not stop the exact lease") end,

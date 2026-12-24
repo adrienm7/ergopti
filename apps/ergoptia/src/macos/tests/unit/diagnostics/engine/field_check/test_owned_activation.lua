@@ -9,8 +9,7 @@
 ---    and recorded; a running user Karabiner with no record fails;
 --- 2. owned_pause: the controlled pause stops ours and gives theirs back, and
 ---    the resume is queued for after the run, never run inside it;
---- 3. a shared boot skips every step, a Mac where nothing was closed skips the
----    close and restore steps.
+--- 3. a Mac where nothing was closed skips the close and restore steps.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
@@ -19,7 +18,7 @@ local MODULES = { "core.logger.engine.logger", "diagnostics.engine.field_check.f
 	"diagnostics.engine.field_check.owned_activation" }
 
 --- A fake Mac following the rule unless told otherwise.
---- @param options table owned, paused, state, others, marker, restores, fetch_ok, after_run.
+--- @param options table paused, state, others, marker, restores, fetch_ok, after_run.
 --- @return table ports
 --- @return table world
 local function mac(options)
@@ -33,7 +32,6 @@ local function mac(options)
 			return true
 		end,
 		owned_activation = {
-			selected = function() return options.owned ~= false end,
 			paused = function() return world.paused end,
 			pause = function()
 				world.pauses = world.pauses + 1
@@ -124,8 +122,6 @@ helpers.describe("field run: the owned runtime's first install with no click of 
 		helpers.assert_eq(world.installs, 0)
 		helpers.assert_eq(steps.installed.value, "not_needed")
 		helpers.assert_eq(steps.driver_active.value, "not_approved")
-		local shared = run("owned_install", (mac({ owned = false })))
-		helpers.assert_eq(shared.installed.value, "shared_runtime")
 	end)
 
 	-- Field report 2026-11-15: « installed=fail:install_cleanup_pending » alone; the trail named errno 24.
@@ -202,8 +198,6 @@ helpers.describe("field run: Ergopti runs, so its runtime closes the user's Kara
 	end)
 
 	helpers.it("skips what it cannot prove instead of passing it", function()
-		local shared = run("owned_start", (mac({ owned = false })))
-		helpers.assert_eq(shared.artifact.value, "shared_runtime")
 		local alone = run("owned_start", (mac({ others = 0 })))
 		helpers.assert_eq(alone.user_karabiner_closed.value, "no_user_karabiner")
 		local paused = run("owned_start", (mac({ paused = true })))

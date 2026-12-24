@@ -6,11 +6,15 @@
 --- « Ergopti uses Karabiner » off leaves no ErgoptiPlus rule in karabiner.json:
 --- at boot the removal runs without any lease being prepared, and a disable
 --- removes the rules only after the exact lease reported STOPPED and the
---- switch was persisted. « Remove Ergopti from Karabiner » reuses both paths.
+--- switch was persisted.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
 local with_fixture = require("tests.support.remap_transaction_fixture")
+
+-- The fixture's filesystem port expands nothing.
+local OWNED_FILE = require("keyboard.adapters.karabiner.ke_paths").OWNED.CONFIG_FILE
+local USER_FILE = "~/.config/karabiner/karabiner.json"
 
 helpers.describe("the Karabiner switch honoured at boot", function()
 	helpers.it("removes Ergopti's rules without preparing any lease when off", function()
@@ -18,8 +22,8 @@ helpers.describe("the Karabiner switch honoured at boot", function()
 			local remap, calls = fixture.load_enabled_remap({ initially_enabled = false })
 			helpers.assert_eq(calls.init_result, true)
 			helpers.assert_eq(remap.get_enabled(), false)
-			helpers.assert_eq(calls.init_rule_removals, 1,
-				"an off switch must clean karabiner.json at boot")
+			helpers.assert_eq(calls.init_rule_removals, { OWNED_FILE, USER_FILE },
+				"an off switch must clean Ergopti's file at boot, beside the migration of the user's")
 			helpers.assert_nil(calls.token_requests,
 				"an off switch must not allocate a lease generation token")
 			helpers.assert_eq(calls.start + calls.start_paused, 0)
@@ -27,11 +31,11 @@ helpers.describe("the Karabiner switch honoured at boot", function()
 		end)
 	end)
 
-	helpers.it("leaves karabiner.json to the generator when on", function()
+	helpers.it("leaves its own karabiner.json to the generator when on, and still cleans the user's", function()
 		with_fixture(function(fixture)
 			local _, calls = fixture.load_enabled_remap()
 			helpers.assert_eq(calls.init_result, true)
-			helpers.assert_eq(calls.init_rule_removals, 0)
+			helpers.assert_eq(calls.init_rule_removals, { USER_FILE })
 		end)
 	end)
 end)
@@ -81,7 +85,7 @@ helpers.describe("the Karabiner switch turned off", function()
 	end)
 end)
 
-helpers.describe("set_enabled(false) on the shared runtime", function()
+helpers.describe("set_enabled(false) and the exact retirement", function()
 	helpers.it("turns an enabled integration off through the exact lease", function()
 		with_fixture(function(fixture)
 			local remap, calls = fixture.load_enabled_remap()

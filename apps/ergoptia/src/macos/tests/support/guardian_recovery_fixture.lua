@@ -33,7 +33,6 @@ local STUB_MODULES = {
 	"keyboard.adapters.runtime.managed_rule_removal",
 	"keyboard.adapters.karabiner.ke_variables",
 	"keyboard.adapters.karabiner.lease_controller",
-	"keyboard.engine.runtime.onboarding",
 	"keyboard.engine.runtime.watchers",
 	"platform.input.hotkey_registrar",
 	"core.events.timer_scheduler",
@@ -166,8 +165,6 @@ local function with_remap(options, body)
 		guardian_registration_due = options.guardian_registration_due == true,
 		guardian_cached_status = options.guardian_cached_status or options.guardian_status,
 		guardian_settings_opens = 0,
-		onboarding_stop_attempts = 0,
-		onboarding_stop_failures_remaining = options.onboarding_stop_failures or 0,
 		ke_variables_recovery_observer = nil,
 	}
 	for index, outcome in ipairs(options.guardian_probe_statuses or {}) do
@@ -198,12 +195,11 @@ local function with_remap(options, body)
 		get = function() return "tests/unit/keyboard/engine/guardian-recovery.toml" end,
 		get_config_dir = function() return config_dir end,
 	}
-	-- The two timings keyboard/engine/init.lua reads, and the input source limits
+	-- The timing keyboard/engine/init.lua reads, and the input source limits
 	-- the navigation layer reader loads; any other read is a new dependency this
 	-- fixture must learn about, so it fails loudly. Those limits are the registry's.
 	local timings_sec = {
 		["debounce.layout_tis_settle_ms"] = 0.5,
-		["ui.onboarding_startup_delay_ms"] = 2,
 	}
 	package.loaded["core.timing.engine.timings"] = nil
 	local RegistryTimings = require("core.timing.engine.timings")
@@ -274,7 +270,6 @@ local function with_remap(options, body)
 		end,
 		load_user_config = function()
 			return {
-				runtime = "shared",
 				enabled = options.enabled ~= false,
 				tap_hold_config = {},
 				mod_combos_config = {},
@@ -315,9 +310,9 @@ local function with_remap(options, body)
 				calls.build_failures_remaining = calls.build_failures_remaining - 1
 				return nil, "synthetic-build-failure"
 			end
-			return { recovery_token = token }, nil, {}, {}
+			return { recovery_token = token }
 		end,
-		merge_and_deploy_config = function(generated)
+		deploy_owned_config = function(generated)
 			calls.deploys = calls.deploys + 1
 			calls.deploy_tokens[#calls.deploy_tokens + 1] = generated.recovery_token
 			append("deploy:" .. tostring(generated.recovery_token))
@@ -335,7 +330,6 @@ local function with_remap(options, body)
 		remove_managed_rules = function() return true, "unchanged", 0 end,
 	}
 	package.loaded["keyboard.adapters.karabiner.ke_lifecycle"] = {
-		open_gui = function() return true end,
 		stop = function() return true end,
 		notify_ready = function()
 			append("notify-ready")
@@ -355,24 +349,6 @@ local function with_remap(options, body)
 		clear_recovery_observer = function(observer)
 			helpers.assert_true(observer == calls.ke_variables_recovery_observer)
 			calls.ke_variables_recovery_observer = nil
-			return true
-		end,
-	}
-	package.loaded["keyboard.engine.runtime.onboarding"] = {
-		run_first_run_wizard = function()
-			calls.first_run_wizard_runs = (calls.first_run_wizard_runs or 0) + 1
-			return true
-		end,
-		stop = function(on_done)
-			calls.onboarding_stop_attempts = calls.onboarding_stop_attempts + 1
-			if calls.onboarding_stop_failures_remaining > 0 then
-				calls.onboarding_stop_failures_remaining = calls.onboarding_stop_failures_remaining - 1
-				if type(on_done) == "function" then
-					on_done(false, "synthetic-onboarding-stop-failure")
-				end
-				return false
-			end
-			if type(on_done) == "function" then on_done(true, "onboarding-stopped") end
 			return true
 		end,
 	}
@@ -695,9 +671,6 @@ local function with_remap(options, body)
 		if remap_initialized then
 			local timers = delay == 2.0 and calls.guardian_probe_timers or calls.recovery_timers
 			timers[#timers + 1] = timer
-		else
-			calls.first_run_timers = calls.first_run_timers or {}
-			calls.first_run_timers[#calls.first_run_timers + 1] = timer
 		end
 		return timer, true
 	end
@@ -788,12 +761,12 @@ local function with_remap(options, body)
 	package.loaded["core.fs.adapters.file_system"] = nil
 	package.loaded["core.fs.engine.dir"] = nil
 	local remap = require("keyboard.engine")
+	calls.runtime = require("tests.support.keyboard.engine.admitted_runtime").bind(remap)
 	remap.init({ expand_path = function(path) return path end })
 	local scenario_cancel_fails = calls.cancel_fails
 	local scenario_cancel_failures_remaining = calls.cancel_failures_remaining
 	calls.cancel_fails = false
 	calls.cancel_failures_remaining = 0
-	for _, timer in ipairs(calls.first_run_timers or {}) do timer:fire() end
 	calls.cancel_attempts = 0
 	calls.cancel_fails = scenario_cancel_fails
 	calls.cancel_failures_remaining = scenario_cancel_failures_remaining

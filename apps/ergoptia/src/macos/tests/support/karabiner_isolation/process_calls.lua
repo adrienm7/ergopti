@@ -86,7 +86,7 @@ local function stock_gui_launch_label(statement, constants, executable_values)
 		or lower:find("open -a", 1, true)
 		or lower:find("/usr/bin/open", 1, true)
 		or resolved_open then
-		return "stock Karabiner GUI launch outside explicit capability"
+		return "stock Karabiner GUI launch"
 	end
 	return nil
 end

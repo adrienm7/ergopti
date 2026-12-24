@@ -16,7 +16,7 @@ local _ = helpers.load_with_stubs("core.logger.engine.logger")
 
 local function decode_for_locale_probe(raw)
 	if type(raw) ~= "string" then return {} end
-	local key = "karabiner.onboarding.missing_prefix"
+	local key = "field_check.value.helpers_missing"
 	local pattern = '"' .. key:gsub("%.", "%%.") .. '"%s*:%s*"([^"]+)"'
 	local value = raw:match(pattern)
 	if value then
@@ -44,9 +44,9 @@ local Locale = helpers.load_with_stubs("core.i18n.engine.locale", {
 helpers.describe("locale.get with dev hs.configdir", function()
 	helpers.it("resolves French values instead of returning raw keys", function()
 		Locale.set_locale("fr")
-		local value = Locale.get("karabiner.onboarding.missing_prefix")
+		local value = Locale.get("field_check.value.helpers_missing")
 		helpers.assert_true(type(value) == "string" and value ~= "")
-		helpers.assert_true(value ~= "karabiner.onboarding.missing_prefix")
+		helpers.assert_true(value ~= "field_check.value.helpers_missing")
 		helpers.assert_true(value:find("manquants", 1, true) ~= nil)
 	end)
 

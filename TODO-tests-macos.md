@@ -329,8 +329,8 @@ Hands needed:
 - [ ] <!-- field-point: owned_runtime_wp9 --> Owned Karabiner runtime, the WP9 pass
       ([ADR 011](apps/ergoptia/docs/adr/011-owned-karabiner-runtime.md),
       [acceptance pass](apps/ergoptia/docs/tooling/owned-karabiner-runtime.md)): its checklist on a physical Mac, on the CI-signed dev
-      build (never the ad hoc developer app), once a signed dev build is authorized; the shared-mode deletion follows
-      it.
+      build (never the ad hoc developer app), once a signed dev build is authorized. The shared mode is deleted, so this pass
+      comes before that deletion is merged.
 - [ ] <!-- field-point: migrations_registry_parse --> Boot cost of `migrations.toml`
       ([report](docs/audits/performance/linux/2026_11_11/report.md)): with the typed registry cache
       (`settings/engine/registry_cache.lua`, 2026-11-21), the log's « Registry parse cache miss » line on the

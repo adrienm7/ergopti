@@ -108,8 +108,8 @@ the staged Lua, shell, JavaScript and HTML for every path they read. A file
 whose name is joined at run time (the logos, the onboarding preview, the MLX
 `pyproject.toml`/`uv.lock`) is invisible to that scan: add its reader to
 `CURATED_READS`, never a `cp` into the static root. Karabiner-Elements is not
-vendored: `keyboard/engine/runtime/onboarding.lua` downloads the pinned DMG, and the
-49 MB installer the app carried until v0.0.0-dev.146 had no reader. Do not
+vendored nor downloaded: the owned runtime's artifact is fetched on first
+admission (`keyboard/adapters/runtime/artifact_fetch.lua`). Do not
 strip `docs.json`/`lua.json` from the embedded Hammerspoon: `_coresetup.lua`
 requires `hs.doc` at startup, which registers both files. Ollama is not
 bundled either (the guard rejects `Tools/Ollama` in the build script).
@@ -678,17 +678,16 @@ front". Every window allows text entry; the factory refuses
 `allow_text_entry` and `tests/meta/runloop/test_windows_become_key.lua` forbids
 turning it off (`windows-become-key`).
 
-### project-capsword-json-is-a-frozen-anchor
+### project-capsword-json-is-filtered-before-deploy
 
-`keyboard/data/capsword.json` is the rule every released graph was built
-from, so the legacy-graph proofs (`legacy_static_anchors.capsword`,
-`legacy_release_fixtures`) read it whole. The deployed CapsWord rule is that
-file minus the exits [shortcuts.caps_word] owns (Space, Enter, Tab, the
-Ergopti "." and "," keys g and v, the two clicks): `keyboard/engine/runtime/watchers.lua`
+`keyboard/data/capsword.json` holds the complete CapsWord rule. The deployed one
+is that file minus the exits [shortcuts.caps_word] owns (Space, Enter, Tab, the
+Ergopti "." and "," keys g and v, the two clicks) and its fixed starts
+(`keyboard/engine/runtime/capsword_rule.lua`): `keyboard/engine/runtime/watchers.lua`
 ends CapsWord on the typed character and the checked pointer kind instead,
 switching CapsLock off synchronously for a keystroke cause. Action: change
-CapsWord exits in the generator's setting-exit filter or in the watcher, never
-in capsword.json, and re-pin `TAP_HOLDS_ON_PINS` only after proving the rules
+CapsWord exits in the setting-exit filter or in the watcher, never by editing
+the file alone, and re-pin `TAP_HOLDS_ON_PINS` only after proving the rules
 after the first one digest unchanged.
 
 ### project-karabiner-cli-reads-no-user-variables
@@ -1160,18 +1159,31 @@ helper does not yet satisfy this bootstrap requirement.
 
 ### project-hs-karabiner-exact-lease-isolation
 
-In shared mode, the production path until the owned runtime ships, Ergopti owns
-only token-scoped Karabiner rules and variables and never owns, quits, unloads
-or restarts Karabiner-Elements' UI, daemon, grabber, console user server or
-VirtualHID processes. `tests/meta/architecture/test_karabiner_stock_process_isolation.lua`
-enforces this; keep it strict until WP6 of the HS-274 plan (item 31 of
-`TODO.md`, [ADR 011](../adr/011-owned-karabiner-runtime.md)) lands
-the owned runtime together with the exact code it must allow. ADR 011 then
-permits two things only: controlling the Ergopti-labelled runtime peers, and
-quitting stock Karabiner through the default-on « close other Karabiner
-instances » option while the owned runtime runs. Any other control of stock
-`/Library/Application Support/org.pqrs/Karabiner-Elements` processes remains a
-bug.
+Ergopti owns only its own runtime, the token-scoped rules and variables it
+deploys there, and never owns, kills, unloads or restarts the user's
+Karabiner-Elements' UI, daemon, grabber, console user server or VirtualHID
+processes. `tests/meta/architecture/test_karabiner_stock_process_isolation.lua`
+enforces this. [ADR 011](../adr/011-owned-karabiner-runtime.md) permits one
+exception: quitting stock Karabiner through the default-on « close other
+Karabiner instances » option while Ergopti runs, and its restore. Any other
+control of stock `/Library/Application Support/org.pqrs/Karabiner-Elements`
+processes remains a bug.
+
+### project-hs-shared-karabiner-mode-is-gone
+
+The mode that installed the official Karabiner-Elements and merged rules into
+the user's `karabiner.json` was removed on 2026-12-24 (ADR 011).
+`[karabiner] runtime` is a retired key: `Config` ignores any value and names it
+once, never refusing the file, since users wrote `runtime = "shared"` by hand.
+What stays is the migration: a boot removes the rules earlier builds merged, by
+exact marker and byte surgery (`M._owned.retire_shared_rules`,
+`managed_rule_removal.lua`), and touches nothing when `ERGOPTI_KARABINER_OUT`
+redirects the deploy. The launcher still accepts the stock `karabiner_cli` and
+the `shared` guardian record only to fence a token an older build left active.
+Action: never write to the user's `karabiner.json` for any other reason, and
+give a test that needs an admitted runtime
+`tests/support/keyboard/engine/admitted_runtime.lua`, or
+`tests/e2e/boot/installed_runtime.lua` for a whole boot.
 
 ### project-hs-owned-remap-runtime
 
@@ -1311,23 +1323,6 @@ The boot E2E machines `layout_switch_during_resume` and `reload_during_resume`
 pin both paths. The lease controller state is per Lua VM: a previous
 process's worker fences its own tokens on stdin EOF and cannot answer
 « lease-stopping » to a new boot.
-
-### project-hs-karabiner-legacy-conflicts-are-offered-for-removal
-
-Untagged rules carrying a historical ErgoptiPlus signature
-(`legacy_ergopti_signature_reasons`) that no released block proves make the
-merge refuse every deploy; it must keep refusing, since such a rule may be
-personal. The refusal is data (`merge_and_deploy_config`'s fourth return, kind
-`legacy_conflicts`). The remap bridge keeps that set with the build's legacy
-context and offers `ui.legacy_rules_cleanup` once per launch per set from a
-zero-delay timer, since the refusal happens inside the lease transaction. The
-Tap-Hold menu row reopens it while pending. `ManagedRuleRemoval.remove_legacy_rules`
-removes exactly what `Generator.find_legacy_signature_conflicts` (the merge's
-own classifier) reports: never give it a criterion of its own. It writes a
-verified `karabiner.json.ergoptiplus-legacy-<time>-<n>.bak` first, then
-publishes by byte surgery over the exact bytes it read. A merge refusal writes
-nothing yet still goes through `contain_ambiguous_deploy_failure`, which fences
-an ACTIVE generation; tests of a refused deploy start from a PREPARED lease.
 
 ### project-hs-guardian-approval-has-one-native-poller
 

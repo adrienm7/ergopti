@@ -4,18 +4,16 @@
  * ==============================================================================
  * MODULE: Karabiner Binary Paths Are Declared Once
  * DESCRIPTION:
- * The absolute path of every Karabiner-Elements binary the macOS driver shells
- * out to lives in keyboard/adapters/karabiner/ke_paths.lua, and nowhere else.
+ * The absolute path of every Karabiner binary the macOS driver shells out to lives
+ * in keyboard/adapters/karabiner/ke_paths.lua, and nowhere else.
  *
  * WHY THIS IS NOT A STYLE RULE:
- * `karabiner_cli` was written out as a literal in three separate files —
- * ke_lifecycle.lua (the IPC probe), onboarding.lua (the "is it installed?"
- * check) and watchers.lua (the CapsWord reset) — and the gesture bridge was
- * about to make it four. Karabiner v15.7 moved one binary from bin/ into an app
- * bundle under the same package root. A rename that reaches two copies out of four gives a
- * driver that reports Karabiner as installed, passes its onboarding, and then
- * cannot set a single variable: three subsystems disagreeing about whether the
- * software exists, each of them individually correct.
+ * `karabiner_cli` was once written out as a literal in three separate files, and
+ * the gesture bridge was about to make it four. Karabiner v15.7 moved one binary
+ * from bin/ into an app bundle under the same package root. A rename that
+ * reaches two copies out of four gives a driver that reports Karabiner as
+ * installed and then cannot set a single variable: subsystems disagreeing about
+ * whether the software exists, each of them individually correct.
  *
  * WHAT COUNTS AS A VIOLATION:
  * any occurrence of the install directory outside ke_paths.lua. The check is
@@ -34,14 +32,14 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const MACOS = path.join(ROOT, 'apps', 'ergoptia', 'src', 'macos');
 const OWNER = path.join(MACOS, 'keyboard', 'adapters', 'karabiner', 'ke_paths.lua');
 
-// The PKG install root. Command-line helpers live under bin/, while current
-// Core Service releases use an app bundle beside it. A literal containing this
-// root outside the owner module is therefore a hardcoded path by definition.
+// The install root of the user's own Karabiner-Elements, whose helper the
+// consented closer runs. A literal containing this root outside the owner module
+// is a hardcoded path by definition.
 const INSTALL_ROOT = '/Library/Application Support/org.pqrs/Karabiner-Elements/';
 
 // The names ke_paths.lua must expose. A binary the driver uses but the module
 // does not name is how the fourth copy gets written.
-const REQUIRED_EXPORTS = ['CLI', 'CONSOLE_USER_SERVER', 'GRABBER', 'CORE_SERVICE'];
+const REQUIRED_EXPORTS = ['CLI', 'OWNED', 'NON_PRIVILEGED_AGENTS'];
 
 // Trees excluded from the scan. Tests may name the path when asserting against
 // it, and vendored code is not ours to change.

@@ -44,8 +44,6 @@ local function load_remap(options)
 		watcher_start = 0,
 		watcher_stop = 0,
 		watcher_active = false,
-		wizard_runs = 0,
-		onboarding_stops = 0,
 		timer_cancel_attempts = 0,
 		timers = {},
 		lease_phase = options.initial_phase or "prepared",
@@ -97,7 +95,6 @@ local function load_remap(options)
 		compute_non_canonical_combos = function() return {} end,
 		load_user_config = function()
 			return {
-				runtime = "shared",
 				enabled = options.enabled ~= false,
 				tap_hold_config = {},
 				mod_combos_config = {},
@@ -123,7 +120,7 @@ local function load_remap(options)
 			append("build")
 			return {}
 		end,
-		merge_and_deploy_config = function()
+		deploy_owned_config = function()
 			calls.deploy = calls.deploy + 1
 			append("deploy")
 			return true, "ok"
@@ -136,7 +133,6 @@ local function load_remap(options)
 		remove_managed_rules = function() return true, "unchanged", 0 end,
 	}
 	package.loaded["keyboard.adapters.karabiner.ke_lifecycle"] = {
-		open_gui = function() return true end,
 		stop = function()
 			calls.ke_stop = calls.ke_stop + 1
 			append("ke-stop")
@@ -310,16 +306,6 @@ local function load_remap(options)
 			return options.rebind_result ~= false
 		end,
 	}
-	package.loaded["keyboard.engine.runtime.onboarding"] = {
-		run_first_run_wizard = function()
-			calls.wizard_runs = calls.wizard_runs + 1
-		end,
-		stop = function(on_done)
-			calls.onboarding_stops = calls.onboarding_stops + 1
-			if type(on_done) == "function" then on_done(true, "onboarding-stopped") end
-			return true
-		end,
-	}
 
 	local retained_callback = nil
 	local wake_watcher = {
@@ -376,7 +362,7 @@ local function load_remap(options)
 			self.callback()
 		end
 		calls.timers[#calls.timers + 1] = timer
-		if options.settle_timer_synchronous and delay ~= 2.0 then timer:fire() end
+		if options.settle_timer_synchronous then timer:fire() end
 		return timer
 	end
 	package.loaded["core.events.timer_scheduler"] = {
@@ -386,10 +372,6 @@ local function load_remap(options)
 		cancel = function(timer)
 			if type(timer) ~= "table" or timer.timer == nil then return true end
 			calls.timer_cancel_attempts = calls.timer_cancel_attempts + 1
-			if calls.timer_cancel_attempts <= (options.timer_cancel_refusals or 0) then
-				timer.committed = false
-				return false
-			end
 			local stopped = timer:stop()
 			if stopped == false then return false end
 			timer.committed = false
@@ -418,6 +400,7 @@ local function load_remap(options)
 			usleep = function() end,
 		},
 	})
+	require("tests.support.keyboard.engine.admitted_runtime").bind(remap)
 	local init_ok, init_err = pcall(remap.init, {
 		expand_path = function(path) return path end,
 		read = function() return nil end,

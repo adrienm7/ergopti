@@ -64,7 +64,6 @@ local OWNED_MODULES = {
 	"shortcuts.engine.script_control",
 	"metrics.ui.wpm.menubar",
 	"metrics.ui.wpm.widget",
-	"keyboard.engine.runtime.onboarding",
 	"core.ui.ui.tooltip",
 	"updater.ui.download_window",
 	"ai.ui.menu.requirement_operation_registry",
@@ -402,19 +401,7 @@ local function with_fixture(callback)
 			})
 			package.loaded["ai.engine.api.ollama"] = native.daemon.api
 
-			for _, module_name in ipairs({ "metrics.ui.wpm.menubar", "metrics.ui.wpm.widget" }) do
-				package.loaded[module_name] = {
-					is_running = function() return false end,
-					stop = function() return true end,
-					resume_after_pause = function() return true end,
-				}
-			end
-			package.loaded["keyboard.engine.runtime.onboarding"] = { stop = function() return true end }
-			package.loaded["core.ui.ui.tooltip"] = { hide_forced = function() return true end }
-			package.loaded["metrics.engine"] = {
-				resync_context = function() return true end,
-				log_shortcut = function() return true end,
-			}
+			require("tests.support.shortcuts.idle_pause_neighbors").install()
 
 			local script_control = require("shortcuts.engine.script_control")
 			helpers.assert_true(script_control.start({

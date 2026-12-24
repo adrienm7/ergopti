@@ -59,7 +59,6 @@ local OWNERS = {
 	"ai.engine.local_servers.warmup_controller",
 	"metrics.ui.wpm.menubar",
 	"metrics.ui.wpm.widget",
-	"keyboard.engine.runtime.onboarding",
 	"core.ui.ui.tooltip",
 	"core.text.engine.toml.reader",
 	"core.text.engine.toml_codec.reader",
@@ -251,7 +250,6 @@ function M.with_runtime(callback)
 					retry_deferred_warmup = yes }
 			end
 			for _, name in ipairs({ "metrics.ui.wpm.menubar", "metrics.ui.wpm.widget" }) do package.loaded[name] = { is_running = function() return false end } end
-			package.loaded["keyboard.engine.runtime.onboarding"] = { stop = yes }
 			package.loaded["core.ui.ui.tooltip"] = { hide_forced = yes }
 			local control_path = driver .. "/shortcuts/engine/script_control.lua"
 			control = assert(loadfile(control_path))()

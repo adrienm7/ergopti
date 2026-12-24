@@ -18,10 +18,18 @@ DOMAIN = "fr.ergopti.ergoptia.hammerspoon"
 
 def graph():
     """Declare an independent published graph, including every condition witness."""
-    config = copy.deepcopy(probe.INITIAL_CONFIG)
-    # The published product writes the registered ANSI or ISO form here.
-    config["profiles"][1]["virtual_hid_keyboard"] = {"keyboard_type_v2": "ansi"}
-    rules = config["profiles"][1]["complex_modifications"]["rules"]
+    config = {
+        "profiles": [
+            {
+                "complex_modifications": {"rules": []},
+                "devices": [{"identifiers": {"is_keyboard": True}, "simple_modifications": []}],
+                "name": "Default profile",
+                "selected": True,
+                "virtual_hid_keyboard": {"country_code": 0, "keyboard_type_v2": "ansi"},
+            }
+        ]
+    }
+    rules = config["profiles"][0]["complex_modifications"]["rules"]
     for mode, value in (("normal", 1), ("pause", 2)):
         rules.append(
             {
@@ -59,14 +67,13 @@ def receipt():
                         "tap_holds": tap_holds,
                         "combinations": combinations,
                         "config": graph(),
-                        "exact_source_snapshot": True,
                         "repeated_unchanged": True,
                         "elapsed_ms": 1200 + len(variants),
                     }
                 )
     return {
         "schema_version": 1,
-        "contract": "karabiner.build-merge",
+        "contract": "karabiner.build-publish",
         "nonce": NONCE,
         "pid": 42,
         "executable": str(EXECUTABLE),
@@ -171,7 +178,7 @@ class NativeReceiptTests(unittest.TestCase):
         ):
             self.assertNotIn(private, detail)
 
-    def test_actual_merge_refusal_boundaries_expose_only_closed_public_codes(self):
+    def test_actual_publication_refusal_boundaries_expose_only_closed_public_codes(self):
         cases = (
             (
                 "generated config must contain exactly one selected profile, found 0",
@@ -183,7 +190,6 @@ class NativeReceiptTests(unittest.TestCase):
             ),
             ("generated managed rules must be a dense array", "generated_rules_array"),
             ("generated rule 3 lacks an exact managed tag", "generated_rule_tag"),
-            ("legacy rule fingerprints must be a dense array", "legacy_fingerprint_array"),
             (
                 "generated rule 3 manipulator 12 contains a foreign managed condition",
                 "generated_condition_namespace",
@@ -192,40 +198,13 @@ class NativeReceiptTests(unittest.TestCase):
                 "generated rule 3 manipulator 12: private-runtime-reference-error",
                 "generated_runtime_references",
             ),
+            ("parent preparation failed: private-provider-error", "destination_parent"),
+            ("JSON encode failed: private-provider-error", "encode_refused"),
             (
-                "legacy rule fingerprint 2 manipulator 3 contains a managed condition",
-                "legacy_fingerprint_condition",
-            ),
-            (
-                "legacy rule fingerprint 2 contains managed variable 'private-var' at private-path",
-                "legacy_fingerprint_variable",
-            ),
-            ("legacy action catalogue item 2 lacks a non-empty label", "legacy_catalogue_label"),
-            ("existing karabiner.json read raised: private-provider-error", "source_read_raised"),
-            (
-                "existing karabiner.json could not be read: private-provider-error",
+                "owned karabiner.json could not be read: private-provider-error",
                 "source_read_refused",
             ),
-            ("existing karabiner.json is not valid JSON", "source_json_invalid"),
-            (
-                "existing config must contain exactly one selected profile, found 2",
-                "existing_profile_selection",
-            ),
-            ("existing profile 2 complex_modifications must be a table", "existing_complex_type"),
-            (
-                "legacy migration context has incomplete static rule anchors",
-                "legacy_context_anchors",
-            ),
-            ("legacy action catalogue has a missing or duplicate id", "legacy_action_identity"),
-            ("multiple historical ErgoptiPlus blocks match", "legacy_graph_ambiguous"),
-            (
-                "1 ambiguous legacy ErgoptiPlus rule: private-user-description",
-                "legacy_signature_conflict",
-            ),
-            (
-                "legacy combo catalogue has duplicate label 'private-user-label'",
-                "legacy_catalogue_duplicate",
-            ),
+            ("write failed: private-provider-error", "write_refused"),
         )
         for actual_reason, expected_code in cases:
             with self.subTest(actual_reason=actual_reason):
@@ -234,7 +213,7 @@ class NativeReceiptTests(unittest.TestCase):
                     complete=False,
                     variants=[],
                     errors=[
-                        "/private/native-probe.lua:68: Native merge refused: "
+                        "/private/native-probe.lua:68: Native publication refused: "
                         + actual_reason
                         + "\nstack traceback: private-child-argv https://host/private?signature=secret"
                     ],
@@ -246,7 +225,9 @@ class NativeReceiptTests(unittest.TestCase):
                     )
                 )
                 summary = json.loads(detail.split("native_failure=", 1)[1])
-                self.assertEqual(summary["errors"], [f"Native merge refused [{expected_code}]"])
+                self.assertEqual(
+                    summary["errors"], [f"Native publication refused [{expected_code}]"]
+                )
                 self.assertEqual(summary["variant_count"], 0)
                 self.assertEqual(summary["variant_expected"], 8)
                 self.assertEqual(summary["flags"]["complete"], False)
@@ -263,21 +244,19 @@ class NativeReceiptTests(unittest.TestCase):
                 ):
                     self.assertNotIn(private, detail)
 
-    def test_merge_reason_codes_require_exact_producer_boundaries(self):
+    def test_publication_reason_codes_require_exact_producer_boundaries(self):
         for text in (
             "private-user sentence generated managed rules must be a dense array",
-            "existing karabiner.json is not valid JSON private-user-suffix",
+            "generated managed rules must be a dense array private-user-suffix",
             "generated rule 9999999 lacks an exact managed tag",
-            "existing profile secret complex_modifications must be a table",
-            "legacy migration context has incomplete static rule anchors private-suffix",
-            "legacy combo catalogue has duplicate private-user-suffix",
+            "generated profile secret must be a table",
         ):
             with self.subTest(text=text):
                 value = receipt()
-                value.update(complete=False, errors=["Native merge refused: " + text])
+                value.update(complete=False, errors=["Native publication refused: " + text])
                 _, detail = self.observe_refusal(value)
                 summary = json.loads(detail.split("native_failure=", 1)[1])
-                self.assertEqual(summary["errors"], ["Native merge refused (detail omitted)"])
+                self.assertEqual(summary["errors"], ["Native publication refused (detail omitted)"])
                 self.assertNotIn("private-user", detail)
                 self.assertNotIn("secret", detail)
 
@@ -295,11 +274,13 @@ class NativeReceiptTests(unittest.TestCase):
         }.items():
             with self.subTest(field=field):
                 value = receipt()
-                value.update(complete=False, errors=["Native merge refused: private-user-contents"])
+                value.update(
+                    complete=False, errors=["Native publication refused: private-user-contents"]
+                )
                 value[field] = replacement
                 _, detail = self.observe_refusal(value)
                 self.assertNotIn("native_failure=", detail)
-                self.assertNotIn("Native merge refused", detail)
+                self.assertNotIn("Native publication refused", detail)
                 self.assertNotIn("private-user-contents", detail)
 
     def test_failure_summary_omits_unowned_text_and_bounds_actual_error_inventory(self):
@@ -376,7 +357,9 @@ class NativeReceiptTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             fixture = NativeFixture(Path(folder))
             fixture.feature_mutation = lambda value: value.update(
-                complete=False, variants=[], errors=["The actual merge source receipt differs"]
+                complete=False,
+                variants=[],
+                errors=["Identical native rules were not confirmed unchanged"],
             )
             cleanup = RuntimeError("exact owner retirement refused")
             with mock.patch.object(fixture.owner, "retire", side_effect=cleanup):
@@ -385,7 +368,7 @@ class NativeReceiptTests(unittest.TestCase):
             self.assertIs(type(caught.exception), RuntimeError)
             self.assertIs(caught.exception.__cause__, cleanup)
             detail = bootstrap.bounded_refusal(caught.exception)
-            self.assertIn("The actual merge source receipt differs", detail)
+            self.assertIn("Identical native rules were not confirmed unchanged", detail)
             self.assertIn("cleanup refused: exact owner retirement refused", detail)
             self.assertEqual(fixture.owners, [42])
             self.assertNotEqual(
@@ -426,22 +409,25 @@ class NativeReceiptTests(unittest.TestCase):
             value = receipt()
             # The final pause rule expects 2; change the earlier normal rule's
             # final manipulator so value=2 is always an actual disagreement.
-            rows = value["variants"][-1]["config"]["profiles"][1]["complex_modifications"]["rules"][
-                1
+            rows = value["variants"][-1]["config"]["profiles"][0]["complex_modifications"]["rules"][
+                0
             ]["manipulators"][-1]["conditions"]
             change(rows)
             with self.assertRaisesRegex(ValueError, "conditions"):
                 self.judge(value)
 
-    def test_personal_rule_profiles_and_json_types_are_preserved(self):
+    def test_nothing_of_the_former_file_survives_the_publication(self):
+        former = probe.INITIAL_CONFIG
         for change in (
-            lambda config: config["profiles"][0]["complex_modifications"]["rules"].clear(),
-            lambda config: config["profiles"][0].__setitem__("selected", 0),
-            lambda config: config["global"].__setitem__("show_in_menu_bar", 0),
-            lambda config: config["profiles"][1]["complex_modifications"]["parameters"].__setitem__(
-                "basic.to_if_alone_timeout_milliseconds", 914
+            lambda config: config.__setitem__("global", former["global"]),
+            lambda config: config["profiles"].insert(0, copy.deepcopy(former["profiles"][0])),
+            lambda config: config["profiles"][0].__setitem__("selected", 1),
+            lambda config: config["profiles"][0]["complex_modifications"].__setitem__(
+                "parameters", {"basic.to_if_alone_timeout_milliseconds": 913}
             ),
-            lambda config: config["profiles"][1]["complex_modifications"]["rules"].pop(0),
+            lambda config: config["profiles"][0]["complex_modifications"]["rules"].insert(
+                0, copy.deepcopy(probe.USER_RULE)
+            ),
         ):
             value = receipt()
             change(value["variants"][3]["config"])
@@ -454,7 +440,7 @@ class NativeReceiptTests(unittest.TestCase):
         for form in probe.VIRTUAL_KEYBOARD_FORMS:
             value = receipt()
             for variant in value["variants"]:
-                variant["config"]["profiles"][1]["virtual_hid_keyboard"]["keyboard_type_v2"] = form
+                variant["config"]["profiles"][0]["virtual_hid_keyboard"]["keyboard_type_v2"] = form
             self.assertEqual(self.judge(value)["variant_count"], 8)
         for change in (
             lambda selected: selected.pop("virtual_hid_keyboard"),
@@ -462,27 +448,24 @@ class NativeReceiptTests(unittest.TestCase):
             lambda selected: selected["virtual_hid_keyboard"].__setitem__(
                 "keyboard_type_v2", "jis"
             ),
-            lambda selected: selected["virtual_hid_keyboard"].__setitem__("country_code", 0),
-            lambda selected: selected.__setitem__("devices", []),
+            lambda selected: selected["virtual_hid_keyboard"].__setitem__("country_code", 1),
+            lambda selected: selected.__setitem__("parameters", {}),
             lambda selected: selected["virtual_hid_keyboard"].__setitem__(
                 "keyboard_type_v2", "iso"
             ),
         ):
             value = receipt()
-            change(value["variants"][5]["config"]["profiles"][1])
+            change(value["variants"][5]["config"]["profiles"][0])
             with self.assertRaises(ValueError):
                 self.judge(value)
 
     def test_vacuous_graph_and_unacknowledged_publication_are_rejected(self):
-        for field in ("exact_source_snapshot", "repeated_unchanged"):
-            value = receipt()
-            value["variants"][0][field] = False
-            with self.assertRaises(ValueError):
-                self.judge(value)
         value = receipt()
-        value["variants"][0]["config"]["profiles"][1]["complex_modifications"]["rules"] = [
-            copy.deepcopy(probe.USER_RULE)
-        ]
+        value["variants"][0]["repeated_unchanged"] = False
+        with self.assertRaises(ValueError):
+            self.judge(value)
+        value = receipt()
+        value["variants"][0]["config"]["profiles"][0]["complex_modifications"]["rules"] = []
         with self.assertRaisesRegex(ValueError, "vacuous"):
             self.judge(value)
 

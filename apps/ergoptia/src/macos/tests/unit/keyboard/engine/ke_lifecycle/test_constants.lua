@@ -28,14 +28,12 @@ local KE = helpers.load_with_stubs("keyboard.adapters.karabiner.ke_lifecycle")
 -- ======================================
 
 helpers.describe("KELifecycle public surface is non-destructive", function()
-	helpers.it("exports lease status, explicit GUI open and onboarding probe", function()
+	helpers.it("exports the lease status", function()
 		helpers.assert_eq(type(KE.status), "function")
 		helpers.assert_eq(type(KE.is_remapping_active), "function")
-		helpers.assert_eq(type(KE.is_grabber_running), "function")
-		helpers.assert_eq(type(KE.open_gui), "function")
 	end)
 
-	helpers.it("exports no stock-process kill, reset, ownership or auto-start primitive", function()
+	helpers.it("exports no stock-process kill, reset, ownership, probe or start primitive", function()
 		for _, name in ipairs({
 			"KILL_CMD",
 			"KILL_FAST_CMD",
@@ -45,6 +43,8 @@ helpers.describe("KELifecycle public surface is non-destructive", function()
 			"is_hs_owned_bridge",
 			"launch_headless",
 			"prime_ke_for_session",
+			"is_grabber_running",
+			"open_gui",
 		}) do
 			helpers.assert_eq(KE[name], nil,
 				"unsafe lifecycle primitive must stay retired: " .. name)

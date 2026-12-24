@@ -14,7 +14,7 @@ local helpers = require("tests.helpers")
 --- Reads the uniquely identified platform.remap source.
 --- @return string source
 local function remap_source()
-	local source, err = helpers.read_driver_unit("local KARABINER_KE_TILDE_PATH")
+	local source, err = helpers.read_driver_unit("local KARABINER_OUT = nil")
 	helpers.assert_true(source ~= nil, "keyboard.engine source must be unique: " .. tostring(err))
 	return source
 end

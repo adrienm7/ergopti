@@ -1931,13 +1931,6 @@ i18n = "menu.tapholds.open_login_items"
 platforms = ["hs"]
 unavailable = "hide"
 
-[[menu.tap_hold_legacy_rules_rows]]
-type = "command"
-id = "tap_hold_legacy_rules_cleanup"
-i18n = "menu.tapholds.legacy_rules_pending"
-platforms = ["hs"]
-unavailable = "hide"
-
 # Ergopti's own Karabiner runtime (ADR 011): the user's Karabiner-Elements is
 # closed while Ergopti runs, or the one-driver-version rule blocks the runtime.
 [[menu.tap_hold_close_other_karabiner_rows]]

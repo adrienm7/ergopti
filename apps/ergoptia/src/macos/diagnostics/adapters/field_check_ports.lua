@@ -170,13 +170,9 @@ local function remap_facts()
 	local phase = "unknown"
 	local ok, current = pcall(function() return (require("keyboard.adapters.karabiner.lease_controller").status()) end)
 	if ok and type(current) == "string" then phase = current end
-	local KePaths = require("keyboard.adapters.karabiner.ke_paths")
-	-- Nil for the shared runtime; for the owned one, whether its owner admitted it
-	local owned_admitted = nil
-	if KePaths.selected_runtime() == KePaths.RUNTIME_OWNED then
-		local status = type(Remap.owned_runtime_status) == "function" and Remap.owned_runtime_status() or nil
-		owned_admitted = type(status) == "table" and status.state == "ready"
-	end
+	-- Whether the owner of Ergopti's own runtime admitted it
+	local status = Remap.owned_runtime_status()
+	local owned_admitted = type(status) == "table" and status.state == "ready"
 	return { enabled = Remap.get_enabled(), phase = phase, guardian = Remap.guardian_state(),
 		owned_admitted = owned_admitted }
 end
@@ -201,18 +197,15 @@ local function tap_hold_threshold_facts()
 			facts.expected[key_code] = { id = key.id, ms = deployed[key.id] or term_ms, term_ms = term_ms }
 		end
 	end
-	local runtime = KePaths.selected_runtime()
-	-- The owned runtime deploys nothing before its owner admits it: its folder
-	-- does not exist yet, and reading through it logged an error and failed the
+	-- Nothing is deployed before the owner admits the runtime: its folder does
+	-- not exist yet, and reading through it logged an error and failed the
 	-- thresholds for a runtime the owned_* steps already report (field report 2026-11-06).
-	if runtime == KePaths.RUNTIME_OWNED then
-		local status = type(Remap.owned_runtime_status) == "function" and Remap.owned_runtime_status() or nil
-		if type(status) ~= "table" or status.state ~= "ready" then
-			facts.reason = "owned_runtime_not_ready"
-			return facts
-		end
+	local status = Remap.owned_runtime_status()
+	if type(status) ~= "table" or status.state ~= "ready" then
+		facts.reason = "owned_runtime_not_ready"
+		return facts
 	end
-	local path = FileSystem.expand_path(KePaths.config_file_for(runtime))
+	local path = FileSystem.expand_path(KePaths.OWNED.CONFIG_FILE)
 	if FileSystem.exists(path) ~= true then
 		facts.reason = "not_deployed"
 		return facts
@@ -479,9 +472,6 @@ local function owned_activation()
 		return owner.status()
 	end
 	return {
-		selected = function()
-			return type(Remap().owned_runtime_selected) == "function" and Remap().owned_runtime_selected() == true
-		end,
 		paused = function() return require("shortcuts.engine.script_control").is_paused() == true end,
 		-- The same transactional pause and resume as the pause key.
 		pause = function() return require("shortcuts.engine.script_control").pause_all() end,

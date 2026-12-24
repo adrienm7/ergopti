@@ -50,8 +50,11 @@ local SharedKeycodes = require("platform.input.keycodes.core")
 local FN_DELETE_KEY = "delete_or_backspace"
 local DELETE_FORWARD_KEY = "delete_forward"
 
--- The synthetic modifiers stamped onto every sentinel (../runtime/generator.lua keeps the
--- rationale): a stray physical function key never carries both.
+-- The synthetic modifiers stamped onto every sentinel. Hammerspoon reads them off
+-- the event itself (shortcuts/engine/script_control.lua): the live keyboard state
+-- cannot tell a genuine sentinel, since the paused rules gate on a modifier
+-- Karabiner consumes, so nothing is held by the time it polls. Two modifiers and
+-- not one: a lone left_control is a physical Ctrl+F15, which paused the script.
 local SENTINEL_TAGS = { "left_control", "left_shift" }
 
 -- The physical key whose held variable marks the running chord.

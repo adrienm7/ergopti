@@ -46,7 +46,6 @@ local Defaults = require("keyboard.engine.runtime.defaults")
 local ActionCatalogue = require("keyboard.engine.runtime.action_catalogue")
 local Manifest = require("menu.engine.manifest_reader")
 local OutdatedEntries = require("settings.engine.migration.outdated")
-local KePaths = require("keyboard.adapters.karabiner.ke_paths")
 local TableUtil = require("core.text.engine.table_util")
 local ConfigKeys = require("settings.engine.keys")
 local TapHoldFile = require("tap_hold.engine.file")
@@ -295,16 +294,6 @@ end
 M.INTEGRATION_ENABLED_DEFAULT = true
 local INTEGRATION_SECTION = "karabiner"
 local INTEGRATION_KEY = "integration_enabled"
---- Hidden `[karabiner] runtime`: which Karabiner runtime the generated rules
---- target (ADR 011). `owned` (the absent default, the maintainer's decision for
---- the release after 1.0.9) is the Ergopti background runtime and its own
---- complete configuration; `shared` is the official application and the user's
---- karabiner.json, kept as a hand-written fallback until shared mode is retired.
---- It is deliberately not a menu row and not in the shared manifest. A value
---- that is not one of the two names refuses the whole file, like a corrupt one,
---- because a typo must not silently select the other runtime.
-M.RUNTIME_DEFAULT = KePaths.RUNTIME_OWNED
-local RUNTIME_KEY = "runtime"
 
 --- Hidden `[karabiner] close_other_instances`: whether the owned runtime may ask
 --- an official Karabiner-Elements that is running to quit (ADR 011, decision 3).
@@ -312,23 +301,33 @@ local RUNTIME_KEY = "runtime"
 --- decided) lets the owned runtime close it, `false` makes the owned runtime
 --- report `other_karabiner_running` instead, so Ergopti's runtime never runs
 --- beside theirs. It is the Tap-Holds row « close other Karabiner apps while
---- Ergopti is running » on an owned boot; a value that is not a boolean refuses
+--- Ergopti is running »; a value that is not a boolean refuses
 --- the file. It is written only once it differs from the default or is already
 --- in the file.
 M.CLOSE_OTHER_INSTANCES_DEFAULT = true
 local CLOSE_OTHER_KEY = "close_other_instances"
--- Builds before 2026-09-22 defaulted to off and wrote `[karabiner] enabled =
--- false` on first launch; later builds ignored it. It is not the user's
--- answer to the switch, so it is ignored and retained until explicit cleanup.
-local LEGACY_INTEGRATION_KEY = "enabled"
+-- The keys of the section that no longer decide anything. Each is ignored,
+-- named once and retained until explicit cleanup.
+local RETIRED_KEYS = {
+	-- Builds before 2026-09-22 defaulted to off and wrote `enabled = false` on
+	-- first launch; later builds ignored it. It is not the user's answer to the
+	-- switch.
+	{ "enabled", "the retired integration key is ignored; integration_enabled owns consent" },
+	-- Builds before the shared mode was removed chose here between Ergopti's own
+	-- Karabiner runtime and the user's Karabiner-Elements (ADR 011).
+	{ "runtime", "Ergopti always runs its own Karabiner runtime; the shared mode is gone" },
+}
 
---- Reports the retired preference without interpreting it as integration consent.
+--- Reports the retired preferences, once per file, without obeying them.
 --- @param integration table|nil Parsed Karabiner section.
 --- @param path string Owning configuration file.
 local function report_retired_integration(integration, path)
-	if type(integration) == "table" and integration[LEGACY_INTEGRATION_KEY] ~= nil then
-		Outdated.report_in_file(path, { INTEGRATION_SECTION, LEGACY_INTEGRATION_KEY },
-			"the retired integration key is ignored; integration_enabled owns consent", Logger)
+	if type(integration) ~= "table" then return end
+	for _, retired in ipairs(RETIRED_KEYS) do
+		local key, detail = retired[1], retired[2]
+		if integration[key] ~= nil then
+			Outdated.report_in_file(path, { INTEGRATION_SECTION, key }, detail, Logger)
+		end
 	end
 end
 
@@ -874,17 +873,6 @@ function M.load_user_config(tap_hold_keys, mod_combos, user_config_path)
 		end
 		integration_enabled = integration[INTEGRATION_KEY]
 	end
-	local runtime = M.RUNTIME_DEFAULT
-	if integration ~= nil and integration[RUNTIME_KEY] ~= nil then
-		local value = integration[RUNTIME_KEY]
-		if value ~= KePaths.RUNTIME_SHARED and value ~= KePaths.RUNTIME_OWNED then
-			Logger.error(LOG, "[%s] %s in '%s' must be \"%s\" or \"%s\", got %s — refusing the unsafe user config.",
-				INTEGRATION_SECTION, RUNTIME_KEY, user_config_path, KePaths.RUNTIME_SHARED,
-				KePaths.RUNTIME_OWNED, tostring(value))
-			return nil, "error"
-		end
-		runtime = value
-	end
 	local close_other_instances = M.CLOSE_OTHER_INSTANCES_DEFAULT
 	if integration ~= nil and integration[CLOSE_OTHER_KEY] ~= nil then
 		local value = integration[CLOSE_OTHER_KEY]
@@ -1025,7 +1013,6 @@ function M.load_user_config(tap_hold_keys, mod_combos, user_config_path)
 	local status = source.status == "absent" and "absent" or "ok"
 	return {
 		enabled                   = integration_enabled,
-		runtime                   = runtime,
 		close_other_instances     = close_other_instances,
 		tap_holds_enabled         = tap_holds_enabled,
 		key_combinations_enabled  = key_combinations_enabled,

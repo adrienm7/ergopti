@@ -55,6 +55,7 @@
 local M = {}
 
 local AppDirs = require("core.fs.engine.app_dirs")
+local InstalledRuntime = require("tests.e2e.boot.installed_runtime")
 
 -- The configuration folder, relative to HOME, the boots read their files from.
 local CONFIG_REL = AppDirs.config.macos_relative
@@ -181,7 +182,7 @@ local function write_home(home, relative, content)
 end
 
 --- The first-run wizard completed with the neutral defaults on a Mac where
---- Karabiner-Elements is set up.
+--- the user has their own Karabiner-Elements.
 --- @param ctx table Scenario context.
 local function neutral_defaults(ctx)
 	-- Stamped at the oldest version, so the boot climbs the chain as a release file does.
@@ -194,21 +195,27 @@ local function neutral_defaults(ctx)
 	ctx.world.install_karabiner(ctx.root .. "/machine", ctx.home)
 end
 
---- The neutral defaults on a Mac that keeps Karabiner-Elements by hand
---- (`[karabiner] runtime = "shared"`): the scenarios about the shared lease and
---- the rules merged into the user's own karabiner.json. Ergopti's own runtime is
---- the default, and the E2E Mac has none installed.
+--- The neutral defaults on a Mac with Ergopti's own Karabiner runtime installed
+--- and approved: the scenarios about the lease and the deployed rules.
 --- @param ctx table Scenario context.
-local function kept_shared_runtime(ctx)
+local function runtime_installed(ctx)
 	neutral_defaults(ctx)
+	InstalledRuntime.install(ctx.root .. "/machine", ctx.world.write_file)
+end
+
+--- The same Mac, whose configuration still chooses the retired shared runtime
+--- (`[karabiner] runtime = "shared"`), as an earlier release accepted it.
+--- @param ctx table Scenario context.
+local function retired_shared_runtime(ctx)
+	runtime_installed(ctx)
 	write_home(ctx.home, CONFIG_REL .. "/hammerspoon/config_karabiner.toml",
 		'[karabiner]\nruntime = "shared"\n')
 end
 
---- Every feature that owns an event tap switched on, on the shared remap engine.
+--- Every feature that owns an event tap switched on, over an installed remap runtime.
 --- @param ctx table Scenario context.
 local function tap_features_on(ctx)
-	kept_shared_runtime(ctx)
+	runtime_installed(ctx)
 	local relative = CONFIG_REL .. "/hammerspoon/config.toml"
 	local toml = assert(read(ctx.home .. "/" .. relative), "config.toml missing")
 	for _, section in ipairs({ "hotstrings", "shortcuts", "gestures", "metrics" }) do
@@ -431,9 +438,9 @@ local function scenarios(repo)
 			facts = { wpm_input_counted = "true", wpm_canvas_visible = "1", wpm_position_recovered = "true" } },
 		-- Booted over the recommended preset, it then opens every window and file the
 		-- action catalogue can open, which the recommended shortcuts admit.
-		-- The navigation layer it deploys is read back from the user's karabiner.json.
+		-- The navigation layer it deploys is read back from the rules its own runtime reads.
 		{ name = "the recommended preset imported from the menu boots and opens its windows",
-			setup = kept_shared_runtime, steps = { "restore_recommended", "open_windows" }, marker = BOOTED_MARKER,
+			setup = runtime_installed, steps = { "restore_recommended", "open_windows" }, marker = BOOTED_MARKER,
 			recommended = true },
 		-- The default: Ergopti's own runtime, absent from this Mac. The edit is saved for the
 		-- runtime's admission, with no error, dialog or reverted setting.
@@ -444,15 +451,19 @@ local function scenarios(repo)
 		{ name = "a native three-finger conflict is held without a boot dialog (gesture-conflict-boot)",
 			setup = neutral_defaults, steps = { "restore_recommended", "gesture_conflict" }, marker = BOOTED_MARKER,
 			machine = "gesture_conflict", held_gesture_conflict = true },
+		-- The key an earlier release wrote is ignored: Ergopti's own runtime activates.
+		{ name = "a configuration that chooses the retired shared runtime boots on Ergopti's own (retired-shared-runtime)",
+			setup = retired_shared_runtime, steps = { "boot" }, marker = BOOTED_MARKER,
+			facts = { lease_workers = "1", lease_phase = "active" } },
 		-- world.MACHINES: the machine each boot runs on, and the lease facts it ends with.
 		{ name = "an Ergopti layout boots while the lease worker answers late, on one lease worker",
-			setup = kept_shared_runtime, steps = { "boot" }, marker = BOOTED_MARKER,
+			setup = runtime_installed, steps = { "boot" }, marker = BOOTED_MARKER,
 			machine = "ergopti_layout_slow_worker", facts = { lease_workers = "1", lease_phase = "active" } },
 		{ name = "a layout switch while the boot's RESUME is in flight activates a fresh lease",
-			setup = kept_shared_runtime, steps = { "boot" }, marker = BOOTED_MARKER,
+			setup = runtime_installed, steps = { "boot" }, marker = BOOTED_MARKER,
 			machine = "layout_switch_during_resume", facts = { lease_workers = "2", lease_phase = "active" } },
 		{ name = "a reload while the boot's RESUME is in flight fences the lease before reloading",
-			setup = kept_shared_runtime, steps = { "boot" }, marker = BOOTED_MARKER,
+			setup = runtime_installed, steps = { "boot" }, marker = BOOTED_MARKER,
 			machine = "reload_during_resume", facts = { native_reloads = "1", lease_phase = "idle" } },
 		-- hardening-h-no-rosetta: the recommended shortcuts, then a Python helper
 		-- (the display-mirror shortcut), which must pick the arm64 Homebrew.
@@ -601,7 +612,7 @@ end
 --- @param json table The shared JSON codec.
 --- @return integer layer_rows, integer entering_rows
 local function navigation_layer(home, json)
-	local decoded = json.decode(read(home .. "/.config/karabiner/karabiner.json") or "{}")
+	local decoded = json.decode(read(InstalledRuntime.config_file(home)) or "{}")
 	local layer_rows, entering = 0, 0
 	local function is_layer(name) return type(name) == "string" and name:find("^ergopti_layer_active") ~= nil end
 	local function walk(node, in_manipulator)

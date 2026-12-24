@@ -16,9 +16,6 @@
 ---    assertions check for the presence and shape of the fields that
 ---    Karabiner-Elements actually reads (profiles, complex_modifications,
 ---    parameters, rules).
---- 3. Merge Preservation: merge_into_existing_config tests confirm that
----    non-complex_modifications fields (devices, name, global) survive
----    a regeneration cycle.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
@@ -175,7 +172,6 @@ helpers.describe("Generator — same_output uses deep structural equality (karab
 		local b = { key_code = "a", extra = true }
 		helpers.assert_true(not deep_equal(a, b), "deep_equal must return false when b has extra key")
 	end)
-
 end)
 
 
@@ -488,39 +484,5 @@ helpers.describe("the deployed virtual keyboard passes physical keys through (is
 			helpers.assert_nil(result)
 			helpers.assert_true(type(reason) == "string" and reason ~= "")
 		end
-	end)
-
-	helpers.it("updates only the selected profile's virtual type and retains source bytes and personal fields", function()
-		local state = make_state()
-		state.virtual_keyboard_type = "iso"
-		local generated = Generator.build_karabiner_json(state, { NONE_ACTION }, {}, {}, nil, "/fake/data_dir/")
-		local path = "/fake/iso-form.json"
-		local original = {
-			global = { show_in_menu_bar = false }, profiles = {
-				{ selected = true, name = "Personal", devices = { { ignore = true } },
-					virtual_hid_keyboard = { keyboard_type_v2 = "iso", country_code = 33, personal = "kept" },
-					complex_modifications = { parameters = { personal = 19 }, rules = { { description = "Personal", manipulators = {} } } },
-				},
-				{ selected = false, name = "Other", virtual_hid_keyboard = { keyboard_type_v2 = "jis", country_code = 81 } },
-			},
-		}
-		_fs_data[path] = _G.hs.json.encode(original)
-		local bytes = _fs_data[path]
-		local merged, reason, source, changed = Generator.merge_into_existing_config(generated, path)
-		helpers.assert_nil(reason)
-		helpers.assert_true(changed)
-		helpers.assert_eq(merged.profiles[1].virtual_hid_keyboard,
-			{ keyboard_type_v2 = "ansi", country_code = 33, personal = "kept" })
-		helpers.assert_eq(merged.profiles[2], original.profiles[2])
-		helpers.assert_eq(merged.global, original.global)
-		helpers.assert_eq(merged.profiles[1].devices, original.profiles[1].devices)
-		helpers.assert_eq(merged.profiles[1].complex_modifications.parameters, { personal = 19 })
-		helpers.assert_eq(merged.profiles[1].complex_modifications.rules[1].description, "Personal")
-		helpers.assert_eq(_fs_data[path], bytes, "planning does not publish")
-		helpers.assert_eq(source.content, bytes, "CAS still owns the exact pre-read source")
-		_fs_data[path] = _G.hs.json.encode(merged)
-		local again, _, _, changed_again = Generator.merge_into_existing_config(generated, path)
-		helpers.assert_eq(changed_again, false, "identical form and rules require no publication")
-		helpers.assert_eq(again, merged)
 	end)
 end)
