@@ -27,3 +27,7 @@ the `tools/build/import-*-layouts.cjs` scripts re-encode them, then
 `npm run codegen:layout-analysis-data:js` rebuilds the library. The Ergopti
 Windows keyboard DLL has its own recipe in
 [Windows keyboard layout](../../packages/layout/generator/docs/windows-keyboard-layout.md).
+
+A new version of Ergopti is also written again for the Linux keyboard database:
+run `packages/layout/generator/src/linux/xkb_generation/upstream_variant.py`, then follow
+[Proposing Ergopti to xkeyboard-config](../../packages/layout/generator/docs/xkeyboard-config/README.md).
