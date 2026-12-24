@@ -4,7 +4,7 @@
 --- MODULE: MLX discovery — state before wiring and log channel
 --- DESCRIPTION:
 --- Pins what the module publishes before its address is injected, and that every
---- line of a whole cycle lands on the channel ErgoptiPlus_mlx.log is fed from.
+--- line of a whole cycle lands on the channel the MLX log file is fed from.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")

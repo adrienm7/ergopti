@@ -16,7 +16,7 @@
 local M = {}
 local helpers = require("tests.helpers")
 
-M.LAUNCHER = "/Applications/Ergoptia.app/Contents/MacOS/Ergoptia"
+M.LAUNCHER = "/Applications/Example.app/Contents/MacOS/Example"
 M.DEADLINE_SEC = 7.5
 
 local OWNED = {

@@ -4,8 +4,8 @@
 		{
 			"lane": "macos",
 			"mutate": [
-				"packages/services/ai/src/macos/engine/api/**/*.lua",
-				"packages/services/ai/src/macos/adapters/**/*.lua"
+				"{ai.package}/src/macos/engine/api/**/*.lua",
+				"{ai.package}/src/macos/adapters/**/*.lua"
 			],
 			"tests": ["{ergoptia.macos}/tests/unit/ai/**/*.lua"]
 		}
