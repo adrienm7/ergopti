@@ -15,6 +15,7 @@
 
 const assert = require('node:assert/strict');
 const Registry = require('../lib/owned-runtimes.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const row = (changes) => ({
 	os: 'macos',
@@ -175,7 +176,7 @@ assert.throws(() => Registry.render(drawn, 'bsd'), {
 // ======= 3/ The document =======
 // ==============================
 
-const GENERATOR = 'tools/codegen/codegen-owned-runtimes.cjs';
+const GENERATOR = repoPaths.rel('tools.codegen', 'codegen-owned-runtimes.cjs');
 const begin = (region) => `<!-- BEGIN GENERATED ${region}: ${GENERATOR}; do not edit -->\n`;
 const end = (region) => `\n<!-- END GENERATED ${region} -->`;
 const documentWith = (body) =>

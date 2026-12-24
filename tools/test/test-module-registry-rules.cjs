@@ -29,7 +29,12 @@ const { isolatedGitEnv } = require('./lib/isolated-git-env.cjs');
 
 const PACKAGES = repoPaths.rel('packages');
 const { SCHEMA_REL } = modules;
-assert.equal(modules.DEFAULT_ENTRY, 'src/common/index.js');
+// The template's folders and a hop between modules; spelled once, as the
+// repository root has folders of these names too.
+const SRC = 'src';
+const MODULE_DOCS = 'docs';
+const UP = '..';
+assert.equal(modules.DEFAULT_ENTRY, `${SRC}/common/index.js`);
 assert.equal(SCHEMA_REL, 'manifest/module.schema.json');
 const text = (...lines) => lines.join('\n');
 
@@ -347,13 +352,13 @@ const IMPORTS = {
 	"import x from   '@ergopti/b'": '@ergopti/b',
 	"import   '@ergopti/b'": '@ergopti/b',
 	"export * from '../b/x.js'": '../b/x.js',
-	"require('./deep/../../b')": './deep/../../b',
+	[`require('./deep/${UP}/${UP}/b')`]: `./deep/${UP}/${UP}/b`,
 	"require('@ergopti/bb')": null,
 	"require('@other/b')": null,
 	"require('m/b/x.js')": null,
 	"require('../bb/x.js')": null,
 	"require('./x.js')": null,
-	"require('x/../../b/x.js')": null,
+	[`require('x/${UP}/${UP}/b/x.js')`]: null,
 	"require('@ergopti/a')": null,
 	"xrequire('@ergopti/b')": null,
 	'require(name)': null
@@ -529,8 +534,8 @@ const SIDES = 'common, windows, macos, linux, web';
 const OWN = [
 	['x/a', `x/: unknown folder (allowed: ${ROOT_DIRS})`],
 	['x', `x: unknown file (allowed: ${ROOT_FILES})`],
-	['src/x/a', `src/x/: unknown folder (allowed: ${SIDES})`],
-	['src/a', 'src/a: unknown file (allowed: none)'],
+	[`${SRC}/x/a`, `${SRC}/x/: unknown folder (allowed: ${SIDES})`],
+	[`${SRC}/a`, `${SRC}/a: unknown file (allowed: none)`],
 	['tests/x/a', `tests/x/: unknown folder (allowed: ${SIDES})`],
 	['tests/web/x/a', 'tests/web/x/: unknown folder (allowed: unit, integration, e2e)'],
 	['tests/web/a', 'tests/web/a: unknown file (allowed: none)'],
@@ -541,8 +546,8 @@ const OWN = [
 		'catalog/platforms/x/: unknown folder (allowed: windows, macos, linux, web)'
 	],
 	['catalog/platforms/a', 'catalog/platforms/a: unknown file (allowed: none)'],
-	['src/web/core/a', 'src/web/core/: a shared folder is named common, never core'],
-	['src/web/a/core/b/core/c', 'src/web/a/core/: a shared folder is named common, never core'],
+	[`${SRC}/web/core/a`, `${SRC}/web/core/: a shared folder is named common, never core`],
+	[`${SRC}/web/a/core/b/core/c`, `${SRC}/web/a/core/: a shared folder is named common, never core`],
 	['readme.md', `readme.md: unknown file (allowed: ${ROOT_FILES})`],
 	['competitors.fra.json', `competitors.fra.json: unknown file (allowed: ${ROOT_FILES})`],
 	['my-README.fr.md', `my-README.fr.md: unknown file (allowed: ${ROOT_FILES})`],
@@ -553,11 +558,17 @@ const OWN = [
 ];
 for (const [file, message] of OWN)
 	assert.deepEqual(structural([file]), [`${DIR}/${message}`], file);
-assert.deepEqual(structural(['src/web/core/a', 'src/web/core/b']).length, 1, 'a folder once');
+assert.deepEqual(structural([`${SRC}/web/core/a`, `${SRC}/web/core/b`]).length, 1, 'a folder once');
 for (const file of [
-	...['src/web/core', 'src/web/core.js', 'vite.config.js', 'vite.config.cjs', 'README.fr.md'],
+	...[`${SRC}/web/core`, `${SRC}/web/core.js`, 'vite.config.js', 'vite.config.cjs', 'README.fr.md'],
 	'competitors.fr.json',
-	...['_generated/any/a', 'docs/any/a', 'locales/a', 'schema/any/a', 'catalog/common/any/a'],
+	...[
+		'_generated/any/a',
+		`${MODULE_DOCS}/any/a`,
+		'locales/a',
+		'schema/any/a',
+		'catalog/common/any/a'
+	],
 	...['competitors.json', 'catalog/defaults.toml', 'tests/linux/unit/any/a']
 ])
 	assert.deepEqual(structural([file]), [], file);
@@ -570,11 +581,14 @@ assert.deepEqual(
 	),
 	[]
 );
-assert.deepEqual(structural(['src/web/a', 'platforms/x/a', 'docs/a'], { kind: 'catalog' }), [
-	`${DIR}/src/: unknown folder (allowed: _generated, common, languages, platforms, locales, schema)`,
-	`${DIR}/docs/: unknown folder (allowed: _generated, common, languages, platforms, locales, schema)`,
-	`${DIR}/platforms/x/: unknown folder (allowed: windows, macos, linux, web)`
-]);
+assert.deepEqual(
+	structural([`${SRC}/web/a`, 'platforms/x/a', `${MODULE_DOCS}/a`], { kind: 'catalog' }),
+	[
+		`${DIR}/${SRC}/: unknown folder (allowed: _generated, common, languages, platforms, locales, schema)`,
+		`${DIR}/docs/: unknown folder (allowed: _generated, common, languages, platforms, locales, schema)`,
+		`${DIR}/platforms/x/: unknown folder (allowed: windows, macos, linux, web)`
+	]
+);
 {
 	const [outer, inner] = [
 		{ dir: DIR, kind: 'package' },
@@ -712,25 +726,25 @@ assert.deepEqual(
 		['m/src/common/a.lua', 'm/src/common/b.lua', 'm/src/commons/a.lua', 'm/src/web/a.lua'],
 		(file) => (file.endsWith('b.lua') ? '' : 'os.time() io.open(a)')
 	),
-	[breach('src/common/a.lua', 'file or process I/O, operating system call')]
+	[breach(`${SRC}/common/a.lua`, 'file or process I/O, operating system call')]
 );
 const parity = (files, platforms = everywhere) => template.parity({ dir: 'm', platforms }, files);
 assert.deepEqual(parity(['m/src/macos/a']), [
-	breach('src/windows', 'nothing runs on windows'),
-	breach('src/linux', 'nothing runs on linux'),
-	breach('src/web', 'nothing runs on web')
+	breach(`${SRC}/windows`, 'nothing runs on windows'),
+	breach(`${SRC}/linux`, 'nothing runs on linux'),
+	breach(`${SRC}/web`, 'nothing runs on web')
 ]);
-for (const folder of ['src/common', 'src/web', 'catalog', 'common', 'languages', 'platforms'])
+for (const folder of [`${SRC}/common`, `${SRC}/web`, 'catalog', 'common', 'languages', 'platforms'])
 	assert.deepEqual(parity([`m/${folder}/a`]), [], `${folder} serves every platform`);
 assert.deepEqual(parity(['m/src/a', 'm/catalogue/a']).length, 4);
 assert.deepEqual(
 	parity(['m/src/common/a', 'm/src/linux/a'], { ...everywhere, linux: 'A reason.', web: 'One.' }),
-	[breach('src/linux', 'module.json excuses linux')]
+	[breach(`${SRC}/linux`, 'module.json excuses linux')]
 );
 
 const entries = (files, mounted = []) => template.entry({ dir: 'm' }, files, new Set(mounted));
 assert.deepEqual(entries(['m/src/common/a.js', 'm/src/web/a.js', 'm/src/web/index.js']), [
-	breach('src/common', 'no index file')
+	breach(`${SRC}/common`, 'no index file')
 ]);
 assert.deepEqual(entries(['m/src/linux/a.json', 'm/src/linux/b.js'], ['m/src/linux/b.js']), []);
 assert.deepEqual(entries(['m/src/linux/deep/index.js']).length, 1, 'the index of a deeper folder');

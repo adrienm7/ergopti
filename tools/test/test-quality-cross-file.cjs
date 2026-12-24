@@ -18,6 +18,7 @@ const LIMITS = require('../lib/quality/limits.cjs');
 const { measureFile, localCounts, crossFile, wordsOf } = require('../lib/quality/code.cjs');
 const crossFileLib = require('../lib/quality/cross-file.cjs');
 const { TREES_REL } = require('../lib/paths.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const { clones, importGraph, cycleMembers, deadExports } = crossFileLib;
 
@@ -176,6 +177,7 @@ assert.deepEqual(graphOf({ 'a.js': imports('js', './b.js.js'), 'b.js.ts': import
 assert.deepEqual(graphOf({ 'a.js': imports('js', './b.jsx'), 'b.tsx': imports('js') })['a.js'], []);
 
 const LINUX = `${TREES_REL}/linux`;
+const PACKAGES = repoPaths.rel('packages');
 const MACOS = `${TREES_REL}/macos`;
 const lua = {
 	[`${LINUX}/main.lua`]: imports('lua', 'core.text', 'core.menu', 'absent', 'text'),
@@ -200,11 +202,11 @@ assert.deepEqual(
 );
 assert.deepEqual(
 	graphOf({
-		'packages/a/one/src/x.lua': imports('lua', 'dep'),
-		'packages/a/one/other/long/dep.lua': imports('lua'),
-		'packages/a/two/dep.lua': imports('lua')
-	})['packages/a/one/src/x.lua'],
-	['packages/a/one/other/long/dep.lua'],
+		[`${PACKAGES}/a/one/src/x.lua`]: imports('lua', 'dep'),
+		[`${PACKAGES}/a/one/other/long/dep.lua`]: imports('lua'),
+		[`${PACKAGES}/a/two/dep.lua`]: imports('lua')
+	})[`${PACKAGES}/a/one/src/x.lua`],
+	[`${PACKAGES}/a/one/other/long/dep.lua`],
 	'a package is its own tree'
 );
 assert.deepEqual(
@@ -215,7 +217,7 @@ assert.deepEqual(
 	'a Lua name never reaches a file of another language'
 );
 {
-	const mounted = 'packages/features/keys/src/common/engine.lua';
+	const mounted = `${PACKAGES}/features/keys/src/common/engine.lua`;
 	const files = {
 		[`${LINUX}/main.lua`]: imports('lua', 'keys.engine'),
 		[mounted]: imports('lua', 'main')

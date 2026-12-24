@@ -45,7 +45,7 @@ const { MANIFEST_REL, REPO_ROOT } = repoPaths;
 		fs.rmSync(temporary, { recursive: true, force: true });
 	}
 }
-assert.equal(REPO_ROOT, path.resolve(__dirname, '..', '..'));
+assert.equal(path.join(REPO_ROOT, repoPaths.rel('tools.test')), __dirname);
 
 // ==============================
 // ======= 2/ Path ids =======
