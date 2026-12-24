@@ -36,7 +36,6 @@
 	"entry": {
 		"generator:linux": "Command-line generators, each started by its own path from the build tools and the installers.",
 		"generator:macos": "Command-line generators, each started by its own path from the build tools and the installers.",
-		"metrics:web": "Its importers name each module by path; one entry comes with the web package of the metrics.",
 		"site:web": "A SvelteKit application, whose entry is app.html and its routes folder.",
 		"video:windows": "Two capture scripts an independent project starts by path."
 	},

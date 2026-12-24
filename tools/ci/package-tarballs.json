@@ -315,6 +315,47 @@
 				}
 			}
 		},
+		"@ergopti/metrics": {
+			"files": {
+				"CHANGELOG.md": true,
+				"LICENSE": true,
+				"README.md": true,
+				"_generated": {
+					"web": {
+						"recorder_timings.js": true,
+						"wpm.js": true
+					}
+				},
+				"package.json": true,
+				"src": {
+					"web": {
+						"index.js": true,
+						"live_wpm.js": true,
+						"page_text.js": true,
+						"recorder.js": true,
+						"session_events.js": true
+					}
+				},
+				"types": {
+					"_generated": {
+						"web": {
+							"recorder_timings.d.ts": true,
+							"wpm.d.ts": true
+						}
+					},
+					"src": {
+						"web": {
+							"index.d.ts": true,
+							"live_wpm.d.ts": true,
+							"page_text.d.ts": true,
+							"recorder.d.ts": true,
+							"session_events.d.ts": true
+						}
+					}
+				}
+			},
+			"max_bytes": 20000
+		},
 		"@ergopti/optimizer": {
 			"max_bytes": 27000,
 			"files": {
@@ -374,6 +415,33 @@
 					}
 				}
 			}
+		},
+		"@ergopti/updater": {
+			"files": {
+				"CHANGELOG.md": true,
+				"LICENSE": true,
+				"README.md": true,
+				"package.json": true,
+				"src": {
+					"common": {
+						"data": {
+							"schedule.js": true,
+							"version.js": true
+						}
+					}
+				},
+				"types": {
+					"src": {
+						"common": {
+							"data": {
+								"schedule.d.ts": true,
+								"version.d.ts": true
+							}
+						}
+					}
+				}
+			},
+			"max_bytes": 11000
 		}
 	}
 }
