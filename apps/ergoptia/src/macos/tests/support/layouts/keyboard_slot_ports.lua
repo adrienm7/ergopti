@@ -14,6 +14,7 @@ local M = {}
 
 local NAMES = {
 	"layouts.ui.menu.keyboard_slots",
+	"keyboard.engine.setting_editors",
 	"core.logger.engine.logger",
 	"core.timing.engine.deferred_work",
 	"core.timing.engine.timings",
@@ -38,7 +39,7 @@ local function facade(world)
 		return slots
 	end
 	return {
-		get_keyboard_slot_groups = function() return GROUPS end,
+		get_keyboard_slot_groups = function() return world.groups or GROUPS end,
 		get_keyboard_group_label = function(group) return "Group " .. group.prefix end,
 		get_keyboard_group_modifiers_label = function(group) return "Mods " .. group.prefix end,
 		assigned_keyboard_slots = assigned,
