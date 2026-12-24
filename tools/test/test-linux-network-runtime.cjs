@@ -4,6 +4,7 @@
 'use strict';
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
+const { LOST_STATUS } = require('./lib/bash-lost-status.cjs');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -121,7 +122,7 @@ function portable() {
 						destination,
 						'/usr/lib/ergopti'
 					],
-					{ encoding: 'utf8', timeout: HANG_BOUND_MS }
+					{ encoding: 'utf8', timeout: HANG_BOUND_MS, env: { ...process.env, ...LOST_STATUS } }
 				);
 				if (kind === 'inside') {
 					assert.equal(result.status, 0, result.stderr);
