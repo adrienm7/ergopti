@@ -151,7 +151,7 @@ local function clean_line(line)
 	line = line:gsub("\27%[[%d;?]*[ -/]*[@-~]", ""):gsub("\27%][^\7]*\7", "")
 	line = line:match("([^\r]*)\r*$") or line
 	line = TextUtils.trim(line)
-	if #line > MAX_LINE_CHARS then line = line:sub(1, MAX_LINE_CHARS) .. "…" end
+	if #line > MAX_LINE_CHARS then line = TextUtils.utf8_byte_prefix(line, MAX_LINE_CHARS) .. "…" end
 	return line
 end
 
@@ -363,7 +363,7 @@ end
 --- @return string
 local function short(line)
 	if #line <= MAX_DETAIL_CHARS then return line end
-	return line:sub(1, MAX_DETAIL_CHARS) .. "…"
+	return TextUtils.utf8_byte_prefix(line, MAX_DETAIL_CHARS) .. "…"
 end
 
 --- The one sentence naming the cause.

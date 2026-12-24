@@ -238,7 +238,10 @@ local function tail_for_error(s)
 	local n = #s
 	local start = n > FAILURE_TAIL_CHARS and (n - FAILURE_TAIL_CHARS + 1) or 1
 	local tail = s:sub(start)
-	if start > 1 then tail = tail:gsub("^[^\n]*\n", "") end
+	if start > 1 then
+		-- A byte bound can fall inside an accented letter: its second half goes.
+		tail = tail:gsub("^[\128-\191]+", ""):gsub("^[^\n]*\n", "")
+	end
 	for marker, _ in pairs(KNOWN_MARKERS) do
 		tail = tail:gsub(marker .. "\n?", "")
 	end
