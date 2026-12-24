@@ -125,7 +125,12 @@ class BootstrapPolicy:
         if type(wire) is not bytes or not 0 < len(wire) <= self.maximum_bytes:
             raise BootstrapRefusal("session")
         try:
-            value = metadata(wire)
+            # metadata() reports a policy refusal; bytes received from a session
+            # that cannot be read are a refusal of that session.
+            try:
+                value = metadata(wire)
+            except BootstrapRefusal:
+                raise BootstrapRefusal("session") from None
             if (
                 type(value) is not dict
                 or set(value) != {"version", "session_sha256", "payload", "mac"}
