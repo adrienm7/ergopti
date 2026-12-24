@@ -368,6 +368,48 @@ _LRAW_PendingDeadlineIsOneShot() {
 }
 Test("remote access wait: a withdrawn request's deadline comes due once", _LRAW_PendingDeadlineIsOneShot)
 
+; A request that cannot wait must not start the exchange it would wait for.
+_LRAW_PendingNeverStarted() {
+	_LTE_Run(_Exchange)
+	_Exchange(Posts, Lines) {
+		_LRAW_WithRegistry(_Body)
+		_Body(Registry) {
+			global _LRAW_ID, LTE_PROVIDER
+			_Wait(Reservation, Heard) {
+				_LLMRemote_WaitForAccess(_LRAW_ID, Reservation,
+					Map("Provider", LTE_PROVIDER, "StoredKey", _LTE_Key(), "Token", ""), Heard.OnFail, Heard.Dispatch)
+			}
+			; Its budget is already spent
+			Heard := _LRAW_Heard()
+			_Wait(_LRAW_Reserve(Registry, 400, 400), Heard)
+			AssertEqual(1, Heard.Fails.Length, "a spent budget is told at once")
+			AssertEqual("timeout", Heard.Fails[1]["reason"])
+			AssertFalse(Registry.Has(_LRAW_ID))
+
+			; Its requester left before the wait, then while the deadline was armed
+			for Answers in [[false, false], [true, false]] {
+				Heard := _LRAW_Heard(), Asked := 0
+				Reservation := _LRAW_Reserve(Registry, 0, 1000)
+				Current := Answers
+				Reservation["requester_current"] := (*) => Current[Min(++Asked, 2)]
+				_Wait(Reservation, Heard)
+				AssertFalse(Registry.Has(_LRAW_ID), "a request without a requester leaves at once")
+				AssertEqual(0, Heard.Fails.Length)
+			}
+			; A requester that left is told nothing, even past its budget
+			Heard := _LRAW_Heard()
+			Reservation := _LRAW_Reserve(Registry, 400, 400)
+			Reservation["requester_current"] := (*) => false
+			_Wait(Reservation, Heard)
+			AssertEqual(0, Heard.Fails.Length, "a requester that left hears no timeout")
+			AssertFalse(Registry.Has(_LRAW_ID))
+			_LTE_Pump()
+			AssertEqual(0, Posts.Length, "no exchange is started for any of them")
+		}
+	}
+}
+Test("remote access wait: a request that cannot wait starts no exchange", _LRAW_PendingNeverStarted)
+
 _LRAW_StopDeadline() {
 	Fired := []
 	Deadline := (*) => Fired.Push(1)
