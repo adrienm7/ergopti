@@ -20,7 +20,14 @@ const { WINDOWS } = require('../../browser/app-windows-fixtures.cjs');
 const { AUDITED_ROUTES } = require('../../browser/site-accessibility.playwright.cjs');
 const { APP_SERVE_ROOT, serveStatic } = require('../app-window-host.cjs');
 const { sizeOf, statesOf, withFilledWindow } = require('../app-window-visit.cjs');
-const { loadSitePage, openSitePage, withSite, withSiteContext } = require('../site-visit.cjs');
+const {
+	assertFrameLanguage,
+	frameLanguage,
+	loadSitePage,
+	openSitePage,
+	withSite,
+	withSiteContext
+} = require('../site-visit.cjs');
 const { LANGUAGES, VIEWS, inFrame, settleView, showView, stillness } = require('./views.cjs');
 
 // Longest a frame may stay busy (aria-busy="true") before the walk fails.
@@ -46,14 +53,6 @@ function settled(frame) {
 	return frame.waitForFunction(() => !document.querySelector('[aria-busy="true"]'), null, {
 		timeout: BUSY_TIMEOUT_MS
 	});
-}
-
-/** Fails when a framed screen is not in the language its address asks for. */
-async function assertLanguage({ frame, name }) {
-	const asked = new URL(frame.url()).searchParams.get('lang');
-	if (!name || !asked) return;
-	const shown = await frame.evaluate(() => document.documentElement.lang);
-	assert.equal(shown.slice(0, 2), asked, name + ' in the walked language');
 }
 
 /** Whether a screen is a window of the app. */
@@ -112,21 +111,6 @@ async function walkWindow(browser, origin, job, look) {
 
 /** The name of a framed screen: its folder, as the app's windows are named. */
 const screenOf = (address) => path.basename(path.dirname(address));
-
-/**
- * Shows the framed screens in the walked language: the Lab names one in its
- * frames' address (?lang=fr), though the screens are translated in all of them.
- * A screen that does not read its address reads the locale a host seeds.
- */
-async function frameLanguage(context, language) {
-	await context.addInitScript((code) => (window._i18n_locale = code), language);
-	const asks = (url) => (url.searchParams.get('lang') ?? language) !== language;
-	await context.route(asks, (route) => {
-		const url = new URL(route.request().url());
-		url.searchParams.set('lang', language);
-		return route.fulfill({ status: 302, headers: { Location: url.href } });
-	});
-}
 
 /** The documents of a page worth measuring: itself and the frames it shows. */
 function documentsOf(page) {
@@ -301,7 +285,8 @@ async function walkPage(context, inflight, address, job, look) {
 		const all = documentsOf(page);
 		const documents = language === PAGE_LANGUAGE ? all : all.filter(({ name }) => name);
 		if (!documents.length) return;
-		for (const shown of documents) await inFrame(shown.frame, () => assertLanguage(shown));
+		for (const shown of documents)
+			await inFrame(shown.frame, () => assertFrameLanguage(shown.frame));
 		if (share.part === 0)
 			await lookAround(page, documents, { route, language, state: 'loaded' }, look);
 		for (const shown of documents.filter(({ name }) => !name || firstShown(name, job)))

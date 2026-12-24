@@ -88,6 +88,30 @@ async function withSiteContext(browser, origin, settings, visit) {
 }
 
 /**
+ * Shows the framed screens in the walked language: the Lab names one in its
+ * frames' address (?lang=fr), though the screens are translated in all of them.
+ * A screen that does not read its address reads the locale a host seeds.
+ */
+async function frameLanguage(context, language) {
+	await context.addInitScript((code) => (window._i18n_locale = code), language);
+	const asks = (url) => (url.searchParams.get('lang') ?? language) !== language;
+	await context.route(asks, (route) => {
+		const url = new URL(route.request().url());
+		url.searchParams.set('lang', language);
+		return route.fulfill({ status: 302, headers: { Location: url.href } });
+	});
+}
+
+/** Fails when a framed screen is not in the language its address asks for. */
+async function assertFrameLanguage(frame) {
+	const { searchParams, pathname } = new URL(frame.url());
+	const asked = searchParams.get('lang');
+	if (frame === frame.page().mainFrame() || !asked) return;
+	const shown = await frame.evaluate(() => document.documentElement.lang);
+	assert.equal(shown.slice(0, 2), asked, pathname + ' in the walked language');
+}
+
+/**
  * Opens one route and waits until its frames and requests settle.
  * @param {object} context - The browser context (withSiteContext).
  * @param {Set} inflight - Its requests in flight.
@@ -167,6 +191,8 @@ async function loadSitePage(page, inflight, address) {
 
 module.exports = {
 	FRAME_QUIET_MS,
+	assertFrameLanguage,
+	frameLanguage,
 	loadSitePage,
 	openSitePage,
 	settleRequests,
