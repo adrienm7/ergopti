@@ -2720,6 +2720,110 @@
 		"code.rust.colemak_dh.sfb": {
 			"description": "colemak_dh `sfb` on the rust sample, ISO, default settings.",
 			"status": "generated"
+		},
+		"alphabet.en_wikipedia_1m.distance": {
+			"description": "A usual layout with its 26 letters in alphabetical order: `distance` on en_wikipedia_1m, ISO, default settings.",
+			"status": "generated"
+		},
+		"alphabet.en_wikipedia_1m.hand_change": {
+			"description": "A usual layout with its 26 letters in alphabetical order: `hand_change` on en_wikipedia_1m, ISO, default settings.",
+			"status": "generated"
+		},
+		"alphabet.en_wikipedia_1m.home_row": {
+			"description": "A usual layout with its 26 letters in alphabetical order: `home_row` on en_wikipedia_1m, ISO, default settings.",
+			"status": "generated"
+		},
+		"alphabet.en_wikipedia_1m.sfb": {
+			"description": "A usual layout with its 26 letters in alphabetical order: `sfb` on en_wikipedia_1m, ISO, default settings.",
+			"status": "generated"
+		},
+		"alphabet.fr_wikipedia_1m.distance": {
+			"description": "A usual layout with its 26 letters in alphabetical order: `distance` on fr_wikipedia_1m, ISO, default settings.",
+			"status": "generated"
+		},
+		"alphabet.fr_wikipedia_1m.hand_change": {
+			"description": "A usual layout with its 26 letters in alphabetical order: `hand_change` on fr_wikipedia_1m, ISO, default settings.",
+			"status": "generated"
+		},
+		"alphabet.fr_wikipedia_1m.home_row": {
+			"description": "A usual layout with its 26 letters in alphabetical order: `home_row` on fr_wikipedia_1m, ISO, default settings.",
+			"status": "generated"
+		},
+		"alphabet.fr_wikipedia_1m.sfb": {
+			"description": "A usual layout with its 26 letters in alphabetical order: `sfb` on fr_wikipedia_1m, ISO, default settings.",
+			"status": "generated"
+		},
+		"alphabet_pairs.en_wikipedia_1m.pair_1": {
+			"description": "On that alphabetical layout, the same-finger pair number 1 of en_wikipedia_1m.",
+			"status": "generated"
+		},
+		"alphabet_pairs.en_wikipedia_1m.pair_2": {
+			"description": "On that alphabetical layout, the same-finger pair number 2 of en_wikipedia_1m.",
+			"status": "generated"
+		},
+		"alphabet_pairs.en_wikipedia_1m.pair_3": {
+			"description": "On that alphabetical layout, the same-finger pair number 3 of en_wikipedia_1m.",
+			"status": "generated"
+		},
+		"alphabet_pairs.fr_wikipedia_1m.pair_1": {
+			"description": "On that alphabetical layout, the same-finger pair number 1 of fr_wikipedia_1m.",
+			"status": "generated"
+		},
+		"alphabet_pairs.fr_wikipedia_1m.pair_2": {
+			"description": "On that alphabetical layout, the same-finger pair number 2 of fr_wikipedia_1m.",
+			"status": "generated"
+		},
+		"alphabet_pairs.fr_wikipedia_1m.pair_3": {
+			"description": "On that alphabetical layout, the same-finger pair number 3 of fr_wikipedia_1m.",
+			"status": "generated"
+		},
+		"capitals.en_wikipedia_1m.after_capital": {
+			"description": "Capital letters of en_wikipedia_1m: the share (%) of them that follow another capital.",
+			"status": "generated"
+		},
+		"capitals.en_wikipedia_1m.share": {
+			"description": "Capital letters of en_wikipedia_1m: their share (%) of the characters.",
+			"status": "generated"
+		},
+		"capitals.fr_wikipedia_1m.after_capital": {
+			"description": "Capital letters of fr_wikipedia_1m: the share (%) of them that follow another capital.",
+			"status": "generated"
+		},
+		"capitals.fr_wikipedia_1m.share": {
+			"description": "Capital letters of fr_wikipedia_1m: their share (%) of the characters.",
+			"status": "generated"
+		},
+		"common_words.en_wikipedia_1m.first_10": {
+			"description": "Share (%) of the words of en_wikipedia_1m that are among its 10 most frequent ones.",
+			"status": "generated"
+		},
+		"common_words.en_wikipedia_1m.first_100": {
+			"description": "Share (%) of the words of en_wikipedia_1m that are among its 100 most frequent ones.",
+			"status": "generated"
+		},
+		"common_words.fr_wikipedia_1m.first_10": {
+			"description": "Share (%) of the words of fr_wikipedia_1m that are among its 10 most frequent ones.",
+			"status": "generated"
+		},
+		"common_words.fr_wikipedia_1m.first_100": {
+			"description": "Share (%) of the words of fr_wikipedia_1m that are among its 100 most frequent ones.",
+			"status": "generated"
+		},
+		"moves.en.count": {
+			"description": "Different layouts made for en in the library: how many.",
+			"status": "generated"
+		},
+		"moves.en.in_line": {
+			"description": "Different layouts made for en in the library: how many keep H, J, K and L in one row under one hand.",
+			"status": "generated"
+		},
+		"moves.fr.count": {
+			"description": "Different layouts made for fr in the library: how many.",
+			"status": "generated"
+		},
+		"moves.fr.in_line": {
+			"description": "Different layouts made for fr in the library: how many keep H, J, K and L in one row under one hand.",
+			"status": "generated"
 		}
 	}
 }
