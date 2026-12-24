@@ -160,8 +160,6 @@
 	const NAME_COLUMN = 'la-name-col';
 	// How many metrics a key's score tooltip names, worst first.
 	const HEAT_SCORE_PARTS = 3;
-	// A difference key is at most this mix of its colour, so its ink stays readable.
-	const HEAT_DIFF_MAX_SHARE = 0.7;
 	// The bigram classes and trigram classes shown as shares (engine metrics and
 	// trigramClasses).
 	const BIGRAM_CLASSES = [
@@ -3651,10 +3649,7 @@
 						'td',
 						`la-cell ${gap > 0 ? 'la-cell-over' : gap < 0 ? 'la-cell-under' : ''}`
 					);
-					td.style.setProperty(
-						'--la-share',
-						`${Math.round((Math.abs(gap) / extent) * HEAT_DIFF_MAX_SHARE * 100)}%`
-					);
+					td.style.setProperty('--la-share', `${Math.round((Math.abs(gap) / extent) * 100)}%`);
 					const signed = `${gap > 0 ? '+' : ''}${format(gap, 1)}`;
 					td.append(measure(value, 1, '%'), el('small', 'la-gap', signed));
 					td.title = `${t(`layout_analysis.finger.${id}`)}: ${measure(value, 1, '%')} (${t(
@@ -4465,7 +4460,7 @@
 				keys[code] = options.other
 					? {
 							classes: [v > 0 ? 'la-key-more' : v < 0 ? 'la-key-less' : 'la-key-same'],
-							style: { '--la-share': `${Math.round(share * HEAT_DIFF_MAX_SHARE * 100)}%` },
+							style: { '--la-share': `${Math.round(share * 100)}%` },
 							...mark
 						}
 					: { ...KEYS.heat(share), ...mark };
@@ -5348,10 +5343,7 @@
 						if (byPoints) {
 							// The sign in the cell, never the colour alone.
 							td.classList.add(v > 0 ? 'la-cell-gain' : v < 0 ? 'la-cell-loss' : 'la-cell-zero');
-							td.style.setProperty(
-								'--la-share',
-								`${Math.round(share * HEAT_DIFF_MAX_SHARE * 100)}%`
-							);
+							td.style.setProperty('--la-share', `${Math.round(share * 100)}%`);
 							td.append(v > 0 ? '+' : v < 0 ? '−' : '');
 						} else {
 							td.classList.add('la-cell-count');
