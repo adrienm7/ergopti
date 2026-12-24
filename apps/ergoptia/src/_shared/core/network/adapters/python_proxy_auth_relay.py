@@ -54,7 +54,7 @@ class ProxyAuthRelay:
                 or type(exits["refused"]) is not int
                 or type(exits["invalid_arguments"]) is not int
             ):
-                raise RelayPolicyError("contract")
+                raise ValueError
             self.refusals = frozenset(refusals)
             self.relay_user = contract["relay_user"]
             # The Kerberos variables a relay owner hands to a relay started
@@ -70,9 +70,9 @@ class ProxyAuthRelay:
                 or type(self.max_sign_in_value_bytes) is not int
                 or self.max_sign_in_value_bytes <= 0
             ):
-                raise RelayPolicyError("contract")
+                raise ValueError
             if type(self.relay_user) is not str or re.fullmatch(r"[a-z]+", self.relay_user) is None:
-                raise RelayPolicyError("contract")
+                raise ValueError
             self.schemes = frozenset(contract["schemes"])
             self.statuses = frozenset(contract["probe_statuses"])
             self.exits = dict(exits)

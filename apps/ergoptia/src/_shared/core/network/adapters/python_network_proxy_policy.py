@@ -154,9 +154,9 @@ class ProxyPolicy:
         if self._loopback(host):
             return "direct", None
         bypass = next(
-            (environment[name] for name in self.bypass_order if environment.get(name)), ""
+            (environment[name] for name in self.bypass_order if environment.get(name)), None
         )
-        if self._bypass(host, port, bypass):
+        if bypass is not None and self._bypass(host, port, bypass):
             return "direct", None
         relay = next(
             (environment[name] for name in self.orders[scheme] if environment.get(name)), None
