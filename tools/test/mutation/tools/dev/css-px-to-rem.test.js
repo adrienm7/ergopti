@@ -12,9 +12,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { load, fakeFs, fakeProcess, fakeConsole } from '../lib/load-source.js';
+import { load, tool, fakeFs, fakeProcess, fakeConsole } from '../lib/load-source.js';
 
-const { convertSheet, convert, ROOT_PX } = load('tools/dev/css-px-to-rem.cjs', {
+const { convertSheet, convert, ROOT_PX } = load(tool('dev', 'css-px-to-rem.cjs'), {
 	fakes: { fs: fakeFs() }
 }).exports;
 const css = (input) => convertSheet(input);
@@ -113,7 +113,7 @@ test('other rules and keyword sizes are not the root font size', () => {
 function run(args, files = {}) {
 	const fs = fakeFs(files);
 	const console_ = fakeConsole();
-	load('tools/dev/css-px-to-rem.cjs', {
+	load(tool('dev', 'css-px-to-rem.cjs'), {
 		main: true,
 		console: console_,
 		process: fakeProcess({ argv: ['node', 'x', ...args] }),

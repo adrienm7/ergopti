@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import test from 'node:test';
 
-import { REPO, load, exitCode, fakeProcess, fakeConsole } from '../lib/load-source.js';
+import { REPO, load, tool, exitCode, fakeProcess, fakeConsole } from '../lib/load-source.js';
 
 const BOM = '\xef\xbb\xbf';
 const bytes = (text) => Buffer.from(text, 'latin1');
@@ -49,7 +49,7 @@ function world({ files = {}, git, platform = 'linux', main = false, argv = [], s
 		return { status: 0, stdout: '' };
 	};
 	const load_ = () =>
-		load('tools/deploy/fix-ahk-encoding.cjs', {
+		load(tool('deploy', 'fix-ahk-encoding.cjs'), {
 			main,
 			console: console_,
 			process: fakeProcess({ platform, argv: ['node', 'f', ...argv] }),

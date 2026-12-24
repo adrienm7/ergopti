@@ -18,7 +18,7 @@ import process from 'node:process';
 import test from 'node:test';
 import vm from 'node:vm';
 
-import { REPO, load, fakeFs, fakeProcess, fakeConsole } from '../lib/load-source.js';
+import { REPO, load, tool, fakeFs, fakeProcess, fakeConsole } from '../lib/load-source.js';
 
 process.env.TZ = 'UTC';
 
@@ -59,7 +59,7 @@ function generate(options = {}, today) {
 				super(...(args.length ? args : [today]));
 			}
 		};
-	load('tools/dev/gen-demo-metrics.cjs', {
+	load(tool('dev', 'gen-demo-metrics.cjs'), {
 		console: console_,
 		process: fakeProcess(),
 		globals,

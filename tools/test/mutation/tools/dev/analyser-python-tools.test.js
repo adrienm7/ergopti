@@ -258,7 +258,7 @@ test('a200 completes each layout with QWERTY and drops what it cannot place', as
 		rows: A200_ROWS,
 		fingering: 'standard'
 	});
-	assert.equal(digest(world.journal), 'e4e8fedaad1bf0d6d8cc564f');
+	assert.equal(digest(world.journal), 'f6c1889b8485dc4641375ca0');
 });
 
 test('a200 refuses a layout not fingered as ours', async () => {

@@ -12,6 +12,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import repoPaths from '../../../../lib/repo-paths.cjs';
 import { analyserWorld, digest, libraryLayout } from '../lib/analyser-world.js';
 
 const REFERENCE = '/repo-tool-reference';
@@ -86,7 +87,7 @@ function klanext(argv, answers, extra = {}) {
 		},
 		...extra
 	});
-	const path = new URL('../../../../dev/analyser-reference/klanext.json', import.meta.url).pathname;
+	const path = repoPaths.abs('tools', 'dev', 'analyser-reference', 'klanext.json');
 	world.files.set(path, JSON.stringify(reference));
 	world.responses = responses;
 	world.referencePath = path;

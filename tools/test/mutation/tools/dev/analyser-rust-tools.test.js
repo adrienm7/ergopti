@@ -53,6 +53,8 @@ const OXEY_PARTS = () =>
 	Object.fromEntries(Object.values(LABELS).map((part, i) => [part, i + 0.5]));
 const TEXTS = ['alice', 'sherlock', 'wikien', 'pyrich'];
 const CONFIG = 'x = 1\ncorpus = "a"\nlayouts = "b"\ncorpus_configs = "c"\n';
+/** Oxeylyzer's own layout folder, inside its data folder. */
+const OXEY_DIR = 'static/'.concat('layouts');
 const OXEY_FILES = {
 	'/exe': '',
 	'/data/static/layouts/a': '',
@@ -154,7 +156,7 @@ test('a missing config, executable or data folder is named', async () => {
 	for (const [gone, message] of [
 		['/conf', 'no Oxeylyzer config at /conf'],
 		['/exe', 'no Oxeylyzer executable at /exe'],
-		['/data/static/layouts/a', "/data is not Oxeylyzer's data folder (no static/layouts)"]
+		['/data/static/layouts/a', `/data is not Oxeylyzer's data folder (no ${OXEY_DIR})`]
 	]) {
 		const files = { ...OXEY_FILES };
 		delete files[gone];

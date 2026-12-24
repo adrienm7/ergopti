@@ -16,18 +16,22 @@ import path from 'node:path';
 import vm from 'node:vm';
 
 import textEscape from '../../../../lib/text-escape.cjs';
-import { load, fakeProcess, fakeConsole } from './load-source.js';
+import { REPO, load, tool, fakeProcess, fakeConsole } from './load-source.js';
 
-const TOOL = 'tools/dev/verify-analyser-scores.cjs';
+const TOOL = tool('dev', 'verify-analyser-scores.cjs');
 
 /** A small stable number in [1, 100) from any JSON value. */
 const seeded = (value) =>
 	1 +
 	(crypto.createHash('sha256').update(JSON.stringify(value)).digest().readUInt32BE(0) % 9900) / 100;
 
-/** The SHA-256 of a value, short enough to sit in a test. */
+/** The SHA-256 of a value, short enough to sit in a test, wherever the checkout is. */
 const digest = (value) =>
-	crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex').slice(0, 24);
+	crypto
+		.createHash('sha256')
+		.update(JSON.stringify(value).replaceAll(REPO, '<repo>'))
+		.digest('hex')
+		.slice(0, 24);
 
 /** A library layout whose few keys differ per id. */
 const libraryLayout = (id) => ({
@@ -92,19 +96,11 @@ const MODELS = {
 	}
 };
 
-/**
- * Builds the world.
- * @param {{argv?: string[], files?: Record<string, string>, spawnSync?: function,
- *   spawn?: function, get?: function, parts?: function, score?: function,
- *   env?: object, setTimeout?: function, layouts?: function, requires?: object}} [options]
- */
-function analyserWorld(options = {}) {
-	const journal = [];
-	const note = (...entry) => journal.push(entry);
-	const files = new Map(Object.entries(options.files || {}));
+/** The in-memory file system of the world: every mutation is journaled. */
+function journalFs(files, note) {
 	const under = (dir) => [...files.keys()].filter((f) => f.startsWith(`${dir}/`));
 	let temps = 0;
-	const fs = {
+	return {
 		existsSync: (p) => files.has(p) || under(p).length > 0,
 		readFileSync: (p, encoding) => {
 			note('read', p, encoding);
@@ -132,6 +128,10 @@ function analyserWorld(options = {}) {
 				.map((f) => f.slice(p.length + 1))
 				.filter((f) => !f.includes('/'))
 	};
+}
+
+/** The fake engine and scorer, behind the `vm` module that hands them out. */
+function journalVm(options, note) {
 	const E = {
 		ngramsFromText: (text) => ({ text }),
 		prepareNgrams: (tables) => ({ prepared: tables }),
@@ -165,6 +165,21 @@ function analyserWorld(options = {}) {
 			return undefined;
 		}
 	};
+	return fakeVm;
+}
+
+/**
+ * Builds the world.
+ * @param {{argv?: string[], files?: Record<string, string>, spawnSync?: function,
+ *   spawn?: function, get?: function, parts?: function, score?: function,
+ *   env?: object, setTimeout?: function, layouts?: function, requires?: object}} [options]
+ */
+function analyserWorld(options = {}) {
+	const journal = [];
+	const note = (...entry) => journal.push(entry);
+	const files = new Map(Object.entries(options.files || {}));
+	const fs = journalFs(files, note);
+	const fakeVm = journalVm(options, note);
 	const console_ = fakeConsole();
 	const exits = [];
 	const process_ = fakeProcess({
@@ -260,4 +275,4 @@ function defaultLayouts() {
 	].map(libraryLayout);
 }
 
-export { analyserWorld, digest, seeded, libraryLayout, defaultLayouts, MODELS };
+export { analyserWorld, digest, libraryLayout, defaultLayouts };
