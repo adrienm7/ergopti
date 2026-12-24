@@ -87,6 +87,21 @@ async function show(search, focus) {
 	if (focus) list.children[from]?.querySelector('a').focus();
 }
 
+/** What the status says of the results found. */
+function summary() {
+	const text = found.length === 0 ? words.none : found.length === 1 ? words.one : words.other;
+	return text.replace('#', found.length);
+}
+
+/** Say that a search failed, unless a newer one has its own answer on the page. */
+function fail(search, error) {
+	console.error('[search] The index did not answer:', error);
+	if (search !== latest) return;
+	// The next search tries to load the index again.
+	engine = undefined;
+	status.textContent = words.failed;
+}
+
 /** Search what the field holds. */
 async function run() {
 	const search = ++latest;
@@ -104,16 +119,21 @@ async function run() {
 		found = results;
 		list.replaceChildren();
 		more.hidden = true;
-		const text = found.length === 0 ? words.none : found.length === 1 ? words.one : words.other;
-		status.textContent = query ? text.replace('#', found.length) : '';
+		status.textContent = query ? summary() : '';
 		await show(search, false);
 	} catch (error) {
-		console.error('[search] The index did not answer:', error);
-		// A newer search has its own answer on the page.
-		if (search !== latest) return;
-		// The next search tries to load the index again.
-		engine = undefined;
-		status.textContent = words.failed;
+		fail(search, error);
+	}
+}
+
+/** Add the next results; after a failure the button stays, and asks for them again. */
+async function showMore() {
+	const search = latest;
+	try {
+		await show(search, true);
+		if (search === latest && status.textContent === words.failed) status.textContent = summary();
+	} catch (error) {
+		fail(search, error);
 	}
 }
 
@@ -128,7 +148,7 @@ form.addEventListener('submit', (event) => {
 	clearTimeout(pause);
 	run();
 });
-more.addEventListener('click', () => show(latest, true));
+more.addEventListener('click', showMore);
 
 const { searchParams } = new URL(location.href);
 input.value = searchParams.get('q') ?? '';
