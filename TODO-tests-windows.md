@@ -740,7 +740,7 @@ integrates. Every commit keeps the AHK UTF-8 BOM, reseals a touched updater sour
 - [ ] <!-- field-point: ai_off_variant_reload --> **AI-off variant, live reload timing (step 7 of
       `apps/ergoptia/docs/design/windows-ai-parse-split.md`):** on a source run with the AI off, then on, time a live reload (the
       boot log's stage lines) and run a field report; the off variant should save about 300 ms of parse (277 ms for
-      the graph alone, paired median). Record the figures in TODO.md's « Slowness, Windows boot ».
+      the graph alone, paired median). Record the figures in TODO.md's « Windows boot, what is left ».
 - [ ] <!-- field-point: reload_access_violation --> **No access violation at reload:** one reload of 2026-12-12 ended
       with an AutoHotkey 2.0.26 access violation (0xc0000005, offset 0xdbbd) while registering the Shift layer, not
       reproduced on 6 further reloads; through a day of reloads, a crash report under `crash_reports\` with that

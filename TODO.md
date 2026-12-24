@@ -279,66 +279,16 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
 
 ## Carried over from the 1.0.9 requests
 
-- [ ] **Slowness, Windows boot.** The passes of 17 to 22 November cut the configuration, AI catalogue, JSON,
-      InputHook table and logger redaction stages (`tools/dev/bench-ahk-startup.cjs`; each pass's figures are in
-      `git log -p -- TODO.md`). The tray menu is built before readiness by decision (« Windows boot: keyboard before
-      tray » in `docs/memory/maintainer-decisions.md`). 2026-12-12: AutoHotkey re-manifests every hotkey after each
-      enabled `Hotkey()` call, so the layout stage's ~1,500 dynamic variants cost the square of their number; the
-      stage now creates them suspended and lifts the suspension once (`BootHotkeyWindowOpen`). Live reloads on the
-      maintainer's PC (loaded, interleaved): `layout_and_remaps` 1,578-1,719 ms → 657-735 ms, the 517 emulation
-      variants 200-314 ms → 51-56 ms, boot 7.8-8.0 s → 5.9-6.7 s. The isolated bench and the startup smoke boot
-      quarantined (suspended), so they never saw this cost: read layout figures from a live reload. The ★ broker now
-      starts inside the window too (`StarSlotPaused` does not read the window's own suspension as a pause): its 36
-      activations 31-78 ms → 9-43 ms, the whole `StarSlotStart` 95-110 → 68-90 ms quiet and 221-270 → 173-220 ms
-      loaded; the rest is its source probe and the registrar's per-variant bookkeeping and DEBUG lines. Measured and
-      left, largest first: the script parse, 1.3-1.9 s quiet and 3.3-4.3 s loaded to the auto-execute, linear in
-      code volume (about 0.18 ms per KB; dead code is about 46 KB). Of the 12.2 MB of production `.ahk`,
-      `modules/` holds 2.3 MB, `ai/` 2.0 MB, `core/` 1.8 MB, `hotstrings/` 1.4 MB: 2026-12-13: measured by
-      `tools/dev/bench-ahk-parse.cjs` (`/validate` without one include group, interleaved), the AI runtime (83 files,
-      1.8 MB, now behind `ai/graph.ahk`) costs 300 ms quiet, a fifth of the parse; `modules/`, `ui/`, `hotstrings/` and
-      `vendor/` 220-280 ms each. Design in `apps/ergoptia/docs/design/windows-ai-parse-split.md`: a worker process is rejected for the
-      keyboard path (synchronous Tab criterion and bridge calls); the chosen cut is an include variant without the AI
-      runtime when the AI is off (`#Include *i` of a generated folder; environment variables do not expand in
-      `#Include`). The catalogue now loads before the graph (`ai/catalogue.ahk`); the graph alone is 1.15 MB of code
-      and 277 ms of the parse (paired median, 12 rounds). Its boundary is frozen by
-      `test-ahk-ai-runtime-boundary.cjs`. The maintainer decided on 2026-12-13
-      (off variant, reload on enabling, greyed submenus from a snapshot; the second compiled exe was dropped on 2026-12-14, so the release keeps one exe with the full graph). Steps 3-5 landed on
-      2026-12-13 for source runs (`ai/graph_off.ahk` answers all 66 references, `ai/off_variant.ahk` writes the IA menu
-      snapshot and selects the variant; the smoke's `ai-and-agent-off` fixture boots both graphs and compares their menus).
-      Step 6 (the compiled AI-off exe) was built on 2026-12-13 and removed on 2026-12-14; step 7, the live reload timing on a source run and the field run, is `ai_off_variant_reload` in TODO-tests-windows.md. Hotstring registration, 0.7-1.5 s (HSE, no AutoHotkey
-      hotkeys): generated loaders, so no TOML parse, and the cost is spread over `HSE_Register` (« Trimming per-row
-      work in the Windows hotstring registrars » and « Typed disk caches for decoded boot data » in
-      `docs/memory/rejected_proposals.md`); the French circumflex section alone takes about 240 ms. The emoji and
-      symbol sections (1,573 rows) register after ready at their boot rank (`HSE_DeferRegistration`), and since
-      2026-12-12 the autocorrection too (maintainer decision: about a second without it after each load; table
-      equality pinned by `(autocorrection-deferred)`). Live reloads on the maintainer's PC: the `hotstrings` stage
-      750-1,484 ms → 359-625 ms, the autocorrection complete 1.0-1.2 s after ready, the longest slice 16.8-19.1 ms
-      (it was 40-50 ms: the clock was read every 32 rows and each spec registered after ready refreshed the input
-      watcher's projection; the 26 elision guards were one 130-spec item). Emoji and autocorrection together cost
-      670-724 ms of slice work, against 1,775-2,493 ms for the emoji alone before. One reload of that series ended
-      with an AutoHotkey 2.0.26 access violation (0xc0000005, offset 0xdbbd) while registering the Shift layer,
-      before the hotstring stage: not reproduced on 6 further reloads (`reload_access_violation` in TODO-tests-windows.md). The reload handover, 300-500 ms from the old instance's last log line to the
-      successor's first: the old OnExit 79-148 ms (keystats final ingest about 23 ms, the 14 mouse hotkeys turned
-      off one by one in `HookDispatcher.Stop` about 15 ms, the WebView warm-up controller close about 18 ms, the
-      exit counters about 18 ms); then AutoHotkey itself: the old process releases every global and static object
-      before it destroys its window, and the successor polls that window every 20 ms then sleeps a fixed 100 ms
-      before its auto-execute (230-377 ms from the old last line to the successor's auto-execute; the hotkey count
-      does not change the old exit, measured). The two
-      `.keylayout` parses, about 130 ms; each additional personal hotstring file, a full `TOML_ParseDocument` at
-      discovery (60-120 ms for 37 KB) and about 140 ms of registration; the boot full save just after the ready
-      line (`_SaveFullConfigDeferred`); the AI catalogue (deferring it means a lazy accessor for its 184 readers).
-      The PC timings and the macOS field points `rerun_2026_11_02` and `main_thread_holds` are in the TODO-tests
-      files. Also left from the 2026-12-04 handover: the config-transition journal check (needs the guarded file
-      access owner's review); the metrics-stage wait; the reload gap (the successor boots paused and takes over at
-      ready; two-writer and hook-order risks noted).
-      2026-12-16, maintainer's configuration in the startup-smoke profile (loaded PC, 1 warm-up + 3 boots): process
-      start to auto-execute 4.3-5.9 s (the parse), then pre-logger 1.0 s without the smoke's 650 ms pump (the
-      configuration chain about 780 ms of CPU: schema source 156, migration 141, snapshot 109, the tray icon reveal 110
-      and the menu manifest's first decode 140), then the stages 2.4 s (layout 840, hotstrings 700-1,400, tray 250-330, configuration 230,
-      metrics 110-220). Fixed: the layer vocabulary was parsed twice at every boot with a layers.toml (18 ms). The
-      maintainer's boot also re-parses three texts no smoke fixture produces, so `BOOT_WORK_OWNERS` never judged them:
-      `_HotstringsOverrideReadDocument<_ParseOverrides`, `_TapHold_ParseFileInto<LoadTapHoldToml`,
-      `TOML_ParseDocumentShared<ConfigTomlSourceDocument` (small files, a few ms each); next, a fixture with those files.
+- **Windows boot, what is left (2026-12-24, hosted Windows).** Every hotstring family, the metrics and three personal
+  files on, a source run is ready 1.4 s after its start and a compiled reload answers its first key in 0.7 to 1.3 s
+  (`bench-ahk-startup --profile`, `bench-ahk-reload --compiled`). Reading the script is the largest step, 0.45 to 0.6 s
+  compiled and 1.3 to 1.9 s from the sources on the maintainer's PC: it follows the volume of code, and the exe keeps
+  the whole AI runtime by decision (2026-12-14, about 90 ms). Before the first key, no other step is above 100 ms: the
+  layout's hotkeys 80 to 95 ms, checking the bundled programs 30 to 50 ms, the schema registry 26 to 37 ms, the menu
+  manifest decoded for the category gates 25 ms, the locale 18 to 24 ms, asked by the gestures while they load. The
+  hotstrings (100 ms, 260 ms with the personal files) register once the layout answers. What hides all of it is
+  `script.prepared_reload` (« What is left of the keys around a reload »): 0.17 to 0.25 s. To time on the maintainer's
+  PC: these stages, with his files.
 
 ## Remaining code work
 
@@ -413,20 +363,10 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
   thread since 2026-12-23 (`stall_memory_pressure` in TODO-tests-windows.md tells whether they stop); (b) the warm-up worker still maps the whole reader image (734 MB of
   working set, 1.7 GB of commit on a 1.13 GB image): the historical half of the projection could read the read-only
   image through its bounded page cache (199 MB when no new ledger byte exists) whenever the refresh touched today only.
+  Simpler and without its risk: give the worker a low memory priority, so Windows takes its pages before the driver's.
+  Either needs a PC short of memory to be measured.
   The exported diagnostics report of that day still opened with the former product name: the heading now comes from
   the products manifest on the three OS.
-- **Tray submenu builds of 474 to 668 ms (maintainer's logs, 2026-12-14).** Every slow `Menu.deferred_build` of the
-  day was a `navigation` build at the first open of a submenu after a rebuild. Done 2026-12-15 on the maintainer's
-  configuration (startup-smoke profile): `keyboard_slots` 186 → 8 ms and the `personal_shortcuts` frame 215 → about
-  90 ms. 2026-12-16, same profile, deferred builds probed after the boot settled: `shortcuts_menu` 352 ms → 83-113 ms
-  (median 86): the personal frame counts as foreign only its provider and a replaced Fill (232 → 30 ms; its own
-  pinned calls had re-run the deep checks eight times), and the key-combination group is a deferred child built at its
-  own open (66-75 ms there). macOS and Linux have no frame guard; Linux fills a submenu at activation. Left, toward no
-  build over about 50 ms: `hotstrings_menu` 384 ms, `layout_menu` 187 ms, `tap_holds_menu` 126 ms (one probe, during
-  the deferred hotstring registration); make `MenuRenderer_Build` resumable per manifest row and prewarm the deferred
-  submenus in the background after each rebuild, stopping between rows while input is pending (GetQueueStatus). A
-  yield inside WM_INITMENUPOPUP itself stays excluded: it would pump the menu loop's own key messages from a nested
-  loop.
 - **Ergopti+ ★ key (maintainer, 2026-12-09).** Fixed: the emulated Ergopti+ typed Ergopti's j on its ★ key since
   the ★ remap was removed on 2026-11-22; its base level now comes from `ergopti_plus.keylayout` too (★ on KeyC, j on
   the ¨ key, ¨ on AltGr+Shift).

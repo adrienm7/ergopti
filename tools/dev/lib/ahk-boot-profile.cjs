@@ -15,6 +15,8 @@
  *    functions unmarked, and their time goes to their caller.
  * 3. A private copy only. A marked boot is slower than a real one: read the order
  *    of the functions here, and the gain of a change on unmarked boots.
+ * 4. A timer that interrupts a function runs on its stack: its time is in the total
+ *    of the function it interrupted, never in the function's own.
  *
  * NOTES: the driver starts helpers that load some of the same files without the
  * marks' own class; there a mark does nothing. A function that declares every
