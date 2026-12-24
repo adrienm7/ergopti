@@ -395,7 +395,8 @@ function M.find_free_port(on_found)
 		if port > config.port_range.last then on_found(nil) return end
 		if port_owned(port) then try(port + 1) return end
 		host().probe("http://" .. config.host .. ":" .. port .. config.ready_path, function(status)
-			if status == 0 then on_found(port) else try(port + 1) end
+			-- Another search may have taken the port while this probe was out.
+			if status == 0 and not port_owned(port) then on_found(port) else try(port + 1) end
 		end)
 	end
 	try(config.port_range.first)
