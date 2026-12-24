@@ -17,8 +17,8 @@ LayoutExtension_Problem(Entry) {
 	if !(Entry is Map) || !LayoutRegistry_IsValidId(Entry.Get("id", ""))
 		return "invalid layout id"
 	Extension := Entry.Get("extension", 0)
-	if !(Extension is Map) || !RegExMatch(Extension.Get("id", ""), "^[a-z][a-z0-9_-]*$")
-			|| !RegExMatch(Extension.Get("sha256", ""), "^[0-9a-f]{64}$") || !(Extension.Get("files", 0) is Array)
+	if !(Extension is Map) || !RegExMatch(Extension.Get("id", ""), "D)^[a-z][a-z0-9_-]*$")
+			|| !RegExMatch(Extension.Get("sha256", ""), "D)^[0-9a-f]{64}$") || !(Extension.Get("files", 0) is Array)
 		return "invalid layout extension inventory"
 	Seen := Map(), Total := 0
 	for Item in Extension["files"] {
@@ -26,10 +26,10 @@ LayoutExtension_Problem(Entry) {
 			return "invalid layout extension file"
 		Path := Item.Get("path", "")
 		Allowed := (Path == "manifest.toml") || (Path == Entry["id"] . ".keylayout")
-			|| RegExMatch(Path, "^hotstrings/[a-z][a-z0-9_-]*\.toml$")
-			|| RegExMatch(Path, "^shortcuts/menu\.(ahk|lua)$") || RegExMatch(Path, "^[A-Z][A-Z0-9_-]*(\.txt)?$")
+			|| RegExMatch(Path, "D)^hotstrings/[a-z][a-z0-9_-]*\.toml$")
+			|| RegExMatch(Path, "D)^shortcuts/menu\.(ahk|lua)$") || RegExMatch(Path, "D)^[A-Z][A-Z0-9_-]*(\.txt)?$")
 		if !Allowed || Seen.Has(Path) || !(Item.Get("size", "") is Integer) || Item["size"] < 0
-				|| !RegExMatch(Item.Get("sha256", ""), "^[0-9a-f]{64}$")
+				|| !RegExMatch(Item.Get("sha256", ""), "D)^[0-9a-f]{64}$")
 			return "invalid or duplicate layout extension file"
 		if (Item.Get("file", "") != Entry["id"] . "/" . Path)
 				&& (Item.Get("file", "") != Extension["id"] . "/" . Path)

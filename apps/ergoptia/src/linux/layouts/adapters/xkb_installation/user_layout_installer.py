@@ -684,7 +684,7 @@ def parse_arguments(argv: List[str]) -> argparse.Namespace:
 
 def main(argv: Optional[List[str]] = None) -> int:
     args = parse_arguments(sys.argv[1:] if argv is None else argv)
-    if not LAYOUT_ID_RE.match(args.layout_id):
+    if not LAYOUT_ID_RE.fullmatch(args.layout_id):
         print(json.dumps({"ok": False, "verified": None, "detail": "invalid layout id"}))
         return EXIT_ARGUMENTS
     root, home = user_root(), user_home()

@@ -89,7 +89,7 @@ ComposerCheck_SanitizeValue(Value) {
 	Text := String(Value)
 	if Text == ""
 		return ""
-	if StrLen(Text) > COMPOSER_CHECK_MAX_VALUE_LENGTH || !RegExMatch(Text, "^[A-Za-z0-9_.:+\-]+$")
+	if StrLen(Text) > COMPOSER_CHECK_MAX_VALUE_LENGTH || !RegExMatch(Text, "D)^[A-Za-z0-9_.:+\-]+$")
 		return COMPOSER_CHECK_REDACTED
 	return Text
 }

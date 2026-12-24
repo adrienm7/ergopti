@@ -50,10 +50,10 @@
 ; ============================
 
 ; A plain lowercase name ending in one of the editor's file types.
-global SOURCE_STORE_FILE_NAME := "^[a-z][a-z0-9_]*\.[a-z]+$"
+global SOURCE_STORE_FILE_NAME := "D)^[a-z][a-z0-9_]*\.[a-z]+$"
 global SOURCE_STORE_EXTENSIONS := Map("toml", true, "keylayout", true)
 ; A download's plain name: no folder, no leading dot.
-global SOURCE_STORE_EXPORT_NAME := "^[A-Za-z0-9][A-Za-z0-9_.-]*\.([a-z]+)$"
+global SOURCE_STORE_EXPORT_NAME := "D)^[A-Za-z0-9][A-Za-z0-9_.-]*\.([a-z]+)$"
 
 
 
@@ -81,11 +81,11 @@ SourceStore_Settings(LayoutDefaults) {
 	if !(Source is Map)
 		throw Error("The layout defaults have no source table.")
 	for Field in ["folder", "last_file", "nav_file"]
-		if !(Source.Get(Field, 0) is String) || !RegExMatch(Source[Field], "^[A-Za-z0-9._-]+$")
+		if !(Source.Get(Field, 0) is String) || !RegExMatch(Source[Field], "D)^[A-Za-z0-9._-]+$")
 			throw Error("The source " . Field . " is not a plain name.")
-	if !(Source.Get("compiled_suffix", 0) is String) || !RegExMatch(Source["compiled_suffix"], "^\.[a-z][a-z.]*\.json$")
+	if !(Source.Get("compiled_suffix", 0) is String) || !RegExMatch(Source["compiled_suffix"], "D)^\.[a-z][a-z.]*\.json$")
 		throw Error("The source compiled_suffix is not a .json suffix.")
-	if !(Source.Get("compiled_format", 0) is String) || !RegExMatch(Source["compiled_format"], "^[a-z][a-z-]*$")
+	if !(Source.Get("compiled_format", 0) is String) || !RegExMatch(Source["compiled_format"], "D)^[a-z][a-z-]*$")
 		throw Error("The source compiled_format is not a format name.")
 	for Field in ["max_file_bytes", "max_name_length", "max_export_suffix", "compiled_version"]
 		if !(Source.Get(Field, 0) is Integer) || Source[Field] <= 0
@@ -94,13 +94,13 @@ SourceStore_Settings(LayoutDefaults) {
 	if !(Source.Get("export_extensions", 0) is Array) || Source["export_extensions"].Length == 0
 		throw Error("The source export_extensions is not a list of extensions.")
 	for Extension in Source["export_extensions"] {
-		if !(Extension is String) || !RegExMatch(Extension, "^[a-z]+$")
+		if !(Extension is String) || !RegExMatch(Extension, "D)^[a-z]+$")
 			throw Error("The source export_extensions holds a value that is not a lowercase extension.")
 		Extensions[Extension] := true
 	}
 	Failures := Source.Get("failures", 0)
 	for Code in ["invalid", "write"]
-		if !(Failures is Map) || !(Failures.Get(Code, 0) is String) || !RegExMatch(Failures[Code], "^[a-z_]+$")
+		if !(Failures is Map) || !(Failures.Get(Code, 0) is String) || !RegExMatch(Failures[Code], "D)^[a-z_]+$")
 			throw Error("The source failures name no " . Code . " code.")
 	return Map("folder", Source["folder"], "last_file", Source["last_file"],
 		"max_file_bytes", Source["max_file_bytes"], "max_name_length", Source["max_name_length"],
@@ -234,7 +234,7 @@ SourceStore_CheckExport(Settings, Payload, &Bytes) {
 	if !(Data is String) || Data == "" || StrLen(Data) > Ceil(Settings["max_file_bytes"] / 3) * 4
 		return "the download is empty or larger than its bound"
 	; The canonical padded alphabet only, as the Lua store decodes it: Crypt32 also skips whitespace.
-	if Mod(StrLen(Data), 4) != 0 || !RegExMatch(Data, "^[A-Za-z0-9+/]+={0,2}$")
+	if Mod(StrLen(Data), 4) != 0 || !RegExMatch(Data, "D)^[A-Za-z0-9+/]+={0,2}$")
 		return "the download is not base64"
 	Decoded := CryptoBase64Decode(Data)
 	if Decoded.Size == 0
@@ -643,7 +643,7 @@ StudioStore_Settings(LayoutDefaults) {
 		throw Error("The layout defaults have no source or studio table.")
 	for Value in [Source.Get("folder", 0), Studio.Get("file", 0), Studio.Get("profile_file", 0),
 			Studio.Get("workspace_file", 0)]
-		if !(Value is String) || !RegExMatch(Value, "^[A-Za-z0-9._-]+$")
+		if !(Value is String) || !RegExMatch(Value, "D)^[A-Za-z0-9._-]+$")
 			throw Error("The studio folder or file is not a plain name.")
 	for Field in ["id_pattern", "corpus_id_pattern"] {
 		Pattern := Studio.Get(Field, 0)
@@ -651,12 +651,12 @@ StudioStore_Settings(LayoutDefaults) {
 			throw Error("The studio " . Field . " is not an anchored pattern.")
 	}
 	Folder := Studio.Get("corpus_folder", 0)
-	if !(Folder is String) || !RegExMatch(Folder, "^[a-z0-9_]+[a-z0-9_/]*[a-z0-9_]$") || InStr(Folder, "//")
+	if !(Folder is String) || !RegExMatch(Folder, "D)^[a-z0-9_]+[a-z0-9_/]*[a-z0-9_]$") || InStr(Folder, "//")
 		throw Error("The studio corpus_folder is not a plain relative folder.")
-	if !(Studio.Get("corpus_prefix", 0) is String) || !RegExMatch(Studio["corpus_prefix"], "^[a-z0-9_]+$")
+	if !(Studio.Get("corpus_prefix", 0) is String) || !RegExMatch(Studio["corpus_prefix"], "D)^[a-z0-9_]+$")
 		throw Error("The studio corpus_prefix is not a plain name.")
 	Stub := Studio.Get("setup_stub_file", 0)
-	if !(Stub is String) || !RegExMatch(Stub, "^[a-z0-9_]+[a-z0-9_/]*/[a-z0-9_.-]+$") || InStr(Stub, "//") || InStr(Stub, "..")
+	if !(Stub is String) || !RegExMatch(Stub, "D)^[a-z0-9_]+[a-z0-9_/]*/[a-z0-9_.-]+$") || InStr(Stub, "//") || InStr(Stub, "..")
 		throw Error("The studio setup_stub_file is not a plain relative file.")
 	for Field in ["id_max_length", "max_layouts", "max_layout_bytes", "max_corpus_bytes", "max_profile_bytes",
 			"max_workspace_bytes", "max_setup_stub_bytes"]
@@ -664,7 +664,7 @@ StudioStore_Settings(LayoutDefaults) {
 			throw Error("The studio " . Field . " is not a positive integer.")
 	Failures := Studio.Get("failures", 0)
 	for Code in ["invalid", "write", "unreadable", "corpus", "setup_stub"]
-		if !(Failures is Map) || !(Failures.Get(Code, 0) is String) || !RegExMatch(Failures[Code], "^[a-z_]+$")
+		if !(Failures is Map) || !(Failures.Get(Code, 0) is String) || !RegExMatch(Failures[Code], "D)^[a-z_]+$")
 			throw Error("The studio failures name no " . Code . " code.")
 	return Map("folder", Source["folder"], "file", Studio["file"], "id_pattern", Studio["id_pattern"],
 		"id_max_length", Studio["id_max_length"], "max_layouts", Studio["max_layouts"],
@@ -691,7 +691,7 @@ StudioStore_SharedSettings() {
 
 /** Whether an id is one the store keeps. */
 StudioStore_ValidId(Settings, Id) {
-	return (Id is String) && StrLen(Id) <= Settings["id_max_length"] && RegExMatch(Id, Settings["id_pattern"]) > 0
+	return (Id is String) && StrLen(Id) <= Settings["id_max_length"] && RegExMatch(Id, "D)" . Settings["id_pattern"]) > 0
 }
 
 /**
@@ -853,7 +853,7 @@ StudioStore_Remove(Settings, ConfigDir, Payload, Ports := 0) {
 StudioStore_Corpus(Settings, SharedDir, Payload, Ports := 0) {
 	Ports := _SourceStore_Ports(Ports)
 	Id := (Payload is Map) ? Payload.Get("id", 0) : 0
-	if !(Id is String) || StrLen(Id) > Settings["id_max_length"] || !RegExMatch(Id, Settings["corpus_id_pattern"]) {
+	if !(Id is String) || StrLen(Id) > Settings["id_max_length"] || !RegExMatch(Id, "D)" . Settings["corpus_id_pattern"]) {
 		LoggerWarn("LayoutSource", "Refused an Ergopti Studio corpus request without a corpus id.")
 		return Map("ok", false, "code", Settings["failures"]["corpus"], "detail", "the corpus id is not a built-in corpus id")
 	}
