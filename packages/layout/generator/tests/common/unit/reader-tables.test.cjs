@@ -549,6 +549,23 @@ test('a dead cell names a dead key that has rules', () => {
 	]);
 });
 
+test('a dead cell of an extra table names a dead key that has rules', () => {
+	const tables = (dead) => [
+		...smallLayout().tables,
+		{
+			columns: 1,
+			rows: [
+				[0x60, 0, DEAD],
+				[FOLLOW, 0, dead]
+			]
+		}
+	];
+	refused(small({ dead: RULES, tables: tables(0xa8) }), 'dead cell without rules');
+	assert.deepEqual(layoutOf({ dead: RULES, tables: tables(0x5e) }).extra_keys, [
+		{ vk: 0x60, attributes: 0, cells: [{ dead: 0x5e }] }
+	]);
+});
+
 test('dead rules are grouped by accent, whatever its value', () => {
 	const dead = [
 		[0xe000, 0x61, 0xe2, 0],
