@@ -11,8 +11,8 @@
 
 'use strict';
 
-// A press is lost until its character comes.
-const LOST_BY = { p: 1, c: -1 };
+// A press waits until a character comes.
+const WAITING_BY = { p: 1, c: -1 };
 // How many events are shown on each side of a wait.
 const TIMELINE_EVENTS = 24;
 // The log lines around a wait that may explain it.
@@ -34,6 +34,20 @@ function loggedAt(line) {
 const LAST_KEYS = 5;
 
 /**
+ * How many presses were lost by each line of the report. One is lost when the number of
+ * those waiting never comes back down: a letter on its way when a reload is asked is not,
+ * and must not make up for one that is.
+ * @param {string[]} kinds The first word of each line.
+ * @returns {number[]}
+ */
+function lostSoFar(kinds) {
+	let waiting = 0;
+	const lost = kinds.map((kind) => (waiting += WAITING_BY[kind] ?? 0));
+	for (let at = lost.length - 2; at >= 0; at--) lost[at] = Math.min(lost[at], lost[at + 1]);
+	return lost;
+}
+
+/**
  * Reads the typist's report: for each reload, the longest time without a served
  * key, how many presses came out untransformed, how many never came out, how often
  * another window had the focus, and whether AutoHotkey asked about the previous
@@ -51,14 +65,16 @@ function readGaps(report) {
 	// The typist starts before the driver: its first character is the plain one.
 	const plain = /^c \d+ (\d+)$/m.exec(report)?.[1];
 	let served = 0;
-	for (const line of report.split('\n').filter((text) => text.trim())) {
+	const lines = report.split('\n').filter((text) => text.trim());
+	const lost = lostSoFar(lines.map((line) => line.trim().split(' ')[0]));
+	for (const [at, line] of lines.entries()) {
 		const [kind, text, code] = line.trim().split(' ');
 		const tick = Number(text);
 		if (kind === 'r') reloads.push({ unserved_ms: 0, raw: 0, lost: 0, unfocused: 0, asked: false });
 		const isServed = kind === 'c' && code !== plain;
 		const reload = reloads.at(-1);
 		if (reload) {
-			reload.lost += LOST_BY[kind] ?? 0;
+			reload.lost += lost[at] - (lost[at - 1] ?? 0);
 			reload.raw += Number(kind === 'c' && !isServed);
 			reload.unfocused += Number(kind === 'b');
 			reload.asked ||= kind === 'd';

@@ -319,6 +319,15 @@ assert.deepEqual(
 		{ unserved_ms: 15, raw: 0, lost: 0, unfocused: 1, asked: false }
 	]
 );
+const lostIn = (...lines) => Report.readGaps(lines.join('\n')).map((gap) => gap.lost);
+// The letter on its way when the reload is asked comes during it, and p 40 never does.
+assert.deepEqual(lostIn('p 30', 'r 35', 'c 36 113', 'p 40', 'p 50', 'c 51 113'), [1]);
+assert.deepEqual(lostIn('p 30', 'r 35', 'c 36 113', 'p 50', 'c 51 113'), [0]);
+assert.deepEqual(
+	lostIn('r 1', 'p 2', 'p 3', 'c 4 113', 'p 5', 'r 6', 'c 7 113', 'p 8', 'c 9 113'),
+	[1, 0],
+	'a press on its way is not the next reload that finds it back'
+);
 assert.equal(
 	Report.describeReload('p 0\nc 1 113\nr 10\np 11\nc 12 232\np 20\nc 90 113\nc 91 232\n', 0),
 	'p1 C2 p10 c80 C81',
