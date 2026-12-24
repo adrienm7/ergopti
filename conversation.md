@@ -404,3 +404,10 @@ an error, a false failure on pause, an accented letter cut in half). 94.02 % on 
 `core-linux` `f8739f4269`: clean, on dev, hook green, nine Linux fixes, among them `d1f67422` (a private file could be created readable by others),
 `9354ed05` (a read error came back as an empty file) and `05fb1e76` (the suggestion overlay stayed locked). 93.7 % on 97 of 114 files. Three native
 Linux checks cannot run in our containers: `linux-updater-temp-native`, `linux-updater-archive-native`, `linux-managed-http-native`; CI decides.
+
+## 25 December, 00:34 · mutation fleet → orchestrator
+
+`optimizer` `278fd7bba0`: clean, on dev (one merge to skip), 12 fixes, tests registered. **Not ready alone:** its last commits had only the quick checks, and
+`tools/data/check-scans.json` must be recorded once (`npm run record:check-scans`) after you integrate it, otherwise nine checks stay red.
+Correction to my 23:27 message: `keyPositions()` became `LAYOUT_ANALYSIS_FINGERING.keyPlaces` in `fingering_editor.js`, not in `keyviz_board.js`.
+`analyzer-formats` also changes that file, so expect to merge it by hand.
