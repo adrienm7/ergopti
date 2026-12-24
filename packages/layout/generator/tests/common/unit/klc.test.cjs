@@ -404,6 +404,14 @@ test('an SGCap key takes the -1 row below it, filled to the last shift state', (
 	}
 });
 
+test('the Caps row holds its characters after its Cap column', () => {
+	// The Swiss German u diaeresis key: Caps Lock types a capital, not Shift's e grave.
+	const swiss = ['1a\tOEM_1\tSGCap\t00fc\t00e8', '-1\t-1\t0\t00dc\t00c8'];
+	const caps = (columns) => keysOf(swiss, columns)[0].caps_cells;
+	assert.deepEqual(caps(['0', '1']), [{ char: 0xdc }, { char: 0xc8 }]);
+	assert.deepEqual(caps(['0', '1', '2']), [{ char: 0xdc }, { char: 0xc8 }, null]);
+});
+
 test('an unreadable cell of a Caps row is refused at that row', () => {
 	const row = '-1\t-1\t0\tab';
 	refused(klcLines({ layout: [SG, row] }), row, 'unreadable cell ab');
