@@ -63,6 +63,9 @@ local _standard_canvas_owner = nil
 -- Forward declaration — assigned after M.hide and M.show_stacked are defined.
 local _dequeue_tick
 
+-- Counts the forced hides, so a drawing can tell that one ran while it drew.
+local _forced_hides = 0
+
 local _dequeue_opts = {
 	duration_field = "duration",
 	expire_field   = "expire_at",
@@ -549,6 +552,7 @@ end
 --- keyboard watcher detected a real typing key, or an explicit hide() call
 --- from outside the tooltip subsystem).
 function M.hide_forced()
+	_forced_hides = _forced_hides + 1
 	local watchers_stopped = run_boolean_transition(
 		"Hotstring tooltip watcher teardown", stop_watchers)
 	-- Suggestions drawn under the rows own the standard canvas: only the rows go.
@@ -785,9 +789,13 @@ function M.show_stacked(rows, is_enabled)
 					watcher_activation_ok, watcher_activation_crashed = activate_watchers_safely()
 				end
 			end
+			local forced_hides = _forced_hides
 			local render_committed = Renderer.render_stacked(active_rows, _state, watcher_cb)
+			-- The end of the drawing must not bring back rows a forced hide dismissed:
+			-- their watchers and their deadline are already gone.
+			local hidden_meanwhile = forced_hides ~= _forced_hides
 			if watcher_activation_crashed then M.hide_forced() end
-			return render_committed == true and watcher_callback_ran and watcher_activation_ok
+			return render_committed == true and watcher_callback_ran and watcher_activation_ok and not hidden_meanwhile
 		end
 
 		if Dequeue.should_use_dequeue_path(rows, _dequeue_opts) then
