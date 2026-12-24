@@ -14,14 +14,14 @@ local Scope = require("tests.support.layouts.registry_engine_scope")
 
 local MODULE = "layouts.engine.composer.check"
 local SETTINGS = { id = "composed", folder = "layout_composer", declaration_file = "composition.json" }
-local NAME = "Ergopti_v2_2_2_plus"
+local NAME = "Ergopti_v2_2_2"
 local INPUT_SOURCES = "layouts.engine.input_sources"
 
 --- The input-source module's surface the check reads; its display name is the
 --- one the menu shows for an Ergopti layout.
 local function input_sources(sources, confirm)
 	return {
-		format_ergopti_display = function(name) return name == NAME and "Ergopti+ v2.2.2" or nil end,
+		format_ergopti_display = function(name) return name == NAME and "Ergopti v2.2.2" or nil end,
 		list_active_keyboard_layouts = function() return sources end,
 		confirm_source_async = confirm,
 	}
@@ -67,8 +67,8 @@ local function readiness_cases()
 				{ { true, { enabled = false } }, 0, { "fail", "not_enabled" } },
 				{ { true, { enabled = false } }, { { id = "ABC" }, { id = NAME } }, { "info", "pending_logout" } },
 				{ { true, { enabled = false } }, { { id = "x", name = NAME } }, { "info", "pending_logout" } },
-				{ { true, { enabled = false } }, { { id = "x", name = "Ergopti+ v2.2.2" } }, { "info", "pending_logout" } },
-				{ { true, { enabled = false } }, { { id = "Ergopti+ v2.2.2", name = "ABC" } }, { "fail", "not_enabled" } },
+				{ { true, { enabled = false } }, { { id = "x", name = "Ergopti v2.2.2" } }, { "info", "pending_logout" } },
+				{ { true, { enabled = false } }, { { id = "Ergopti v2.2.2", name = "ABC" } }, { "fail", "not_enabled" } },
 			}) do
 				answer, sources = case[1], case[2]
 				for _, info in ipairs({ {}, "installed" }) do helpers.assert_eq(verdicts(env, info), { case[3] }) end

@@ -17,7 +17,7 @@ local SYSTEM, USER = "/Library/Keyboard Layouts/", "/Users/me/Library/Keyboard L
 
 --- Runs a case over recorded folders.
 --- @param world table { modes = path -> mode ("error" refuses), entries = path -> names (false refuses),
----   files = path -> text, attributes, execute, shell = { lines, closed } or false, home, hs }
+---   files = path -> text (or { text, status }), attributes, execute, shell = { lines, closed } or false, home, hs }
 --- @param body function body(install, world, lines)
 local function with_world(world, body)
 	world.commands, world.asked, world.closed = {}, {}, 0
@@ -34,7 +34,8 @@ local function with_world(world, body)
 		read_with_status = function(path)
 			local text = world.files and world.files[path]
 			if text == nil then return nil, "absent", "no such file" end
-			return text, text and "ok" or "error", nil
+			if type(text) == "table" then return text[1], text[2], "refused" end
+			return text, "ok", nil
 		end,
 		followed_mode = function(path)
 			local mode = modes[path]
@@ -69,7 +70,10 @@ local function with_world(world, body)
 		end
 		local ok, err = xpcall(function()
 			local install = require(MODULE)
-			io.open = function(path) return world.open and world.open(path) or nil end
+			io.open = function(path, mode)
+				assert(mode == "r", "a probe opens for reading")
+				return world.open and world.open(path) or nil
+			end
 			body(install, world, lines)
 		end, debug.traceback)
 		io.popen, io.open, os.getenv = popen, open, getenv
@@ -100,16 +104,17 @@ local function version_cases()
 		with_world({ files = { [plist] = declared(" 2.10.3 ") } }, function(install, world, lines)
 			helpers.assert_eq(install.read_bundle_version("/L/Old.bundle/"), { 2, 10, 3 })
 			helpers.assert_eq(#lines, 0)
-			for _, text in ipairs({ declared("beta"), "<key>Other</key><string>1</string>", false }) do
+			for _, text in ipairs({ declared("beta"), "<key>Other</key><string>1</string>",
+				{ declared("1.0"), "error" }, { nil, "ok" } }) do
 				world.files[plist] = text
 				helpers.assert_nil(install.read_bundle_version("/L/Old.bundle"))
 			end
-			helpers.assert_eq(Scope.count(lines, "warn"), 3, "each says why")
+			helpers.assert_eq(Scope.count(lines, "warn"), 4, "each says why")
 			helpers.assert_eq(lines[1][2], "menu.keyboard_layout")
 			world.files[plist] = declared(".")
 			helpers.assert_nil(install.read_bundle_version("/L/Old.bundle"), "a version without a number")
 			for _, path in ipairs({ "", 0 }) do helpers.assert_nil(install.read_bundle_version(path)) end
-			helpers.assert_eq(Scope.count(lines, "warn"), 3, "no path: nothing was read")
+			helpers.assert_eq(Scope.count(lines, "warn"), 4, "no path: nothing was read")
 		end)
 	end)
 end
@@ -126,7 +131,9 @@ local function existence_cases()
 				return path == "/open" and { close = function() world.closed = world.closed + 1 end } or nil
 			end
 			helpers.assert_eq({ install.path_exists("/open"), world.closed }, { true, 1 })
-			helpers.assert_eq({ install.path_exists(""), install.path_exists(nil) }, { false, false })
+		end)
+		with_world({ attributes = function() error("nothing to look for") end }, function(install)
+			helpers.assert_eq({ install.path_exists(""), install.path_exists(nil), install.path_exists(0) }, { false, false, false })
 		end)
 		for _, execute in ipairs({ false, function() return nil end, function() return true end }) do
 			with_world({ hs = { execute = execute, fs = { attributes = "text" } } }, function(install)
@@ -174,7 +181,7 @@ local function highest_cases()
 
 	helpers.it("falls back to a completed shell listing only", function()
 		local world = folder(false, nil, true)
-		world.shell = { { "Ergopti_v3.bundle\r", "Ergopti_v4.bundle\n", "Other.bundle" }, true }
+		world.shell = { { "Ergopti_v3.bundle\r", "Ergopti_v4.bundle\n", "Bepo_v13.bundle" }, true }
 		with_world(world, function(install)
 			helpers.assert_eq({ install.highest_installed("/L") }, { { name = "Ergopti_v4.bundle", version = { 4 } }, true })
 			helpers.assert_eq(world.commands, { "/bin/ls -1 '/L' 2>/dev/null" })
@@ -205,7 +212,7 @@ local function both_scopes()
 	local system, user = SYSTEM:sub(1, -2), USER:sub(1, -2)
 	local world = { modes = { [system] = "directory", [user] = "directory" }, entries = {
 		[system] = { "A.bundle", "Loose.keylayout", "Folder" }, [user] = { "B.bundle" },
-		[system .. "/A.bundle/Contents/Resources"] = { "Ergopti.keylayout", "Ergopti+.keylayout", "icon.icns" },
+		[system .. "/A.bundle/Contents/Resources"] = { "Ergopti.keylayout", "Ergopti ANSI.keylayout", "icon.icns" },
 		[user .. "/B.bundle/Contents/Resources"] = { "Bepo.keylayout" },
 		[system .. "/Folder/Contents/Resources"] = { "Hidden.keylayout" },
 	} }
@@ -215,7 +222,7 @@ local function both_scopes()
 	return world, system .. "/A.bundle", user .. "/B.bundle"
 end
 
-local ALL = { Ergopti = true, ["Ergopti+"] = true, Bepo = true }
+local ALL = { Ergopti = true, ["Ergopti ANSI"] = true, Bepo = true }
 
 local function provided_cases()
 	helpers.it("names every layout the bundles of both folders provide", function()
@@ -302,11 +309,14 @@ local function variant_cases()
 			helpers.assert_eq(#lines, 0)
 			world.files[root .. "/Contents/Info.plist"] = declared("NoId")
 			helpers.assert_eq(install.bundle_variants(root), {})
-			world.files = {}
-			helpers.assert_eq(install.bundle_variants(root), {})
-			helpers.assert_eq(Scope.count(lines, "warn"), 2, "each says why")
+			local whole = declared("Last", "id.l")
+			for _, refused in ipairs({ { whole, "error" }, { nil, "ok" } }) do
+				world.files[root .. "/Contents/Info.plist"] = refused
+				helpers.assert_eq(install.bundle_variants(root), {})
+			end
+			helpers.assert_eq(Scope.count(lines, "warn"), 3, "each says why")
 			for _, path in ipairs({ "", 0 }) do helpers.assert_eq(install.bundle_variants(path), {}) end
-			helpers.assert_eq(#lines, 2)
+			helpers.assert_eq(#lines, 3)
 		end)
 	end)
 
@@ -321,6 +331,10 @@ local function variant_cases()
 			helpers.assert_eq(Scope.count(lines, "warn"), 0)
 			helpers.assert_eq(install.report_duplicate_bundles(), both)
 			helpers.assert_eq(Scope.count(lines, "warn"), 2)
+		end)
+		local refused = { modes = { [system] = "directory" }, attributes = function() return {} end, entries = {} }
+		with_world(refused, function(install)
+			helpers.assert_eq(install.duplicate_bundles(), {}, "a folder that cannot be listed proves no duplicate")
 		end)
 	end)
 end
