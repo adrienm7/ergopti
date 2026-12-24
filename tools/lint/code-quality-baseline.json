@@ -2,9 +2,9 @@
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
 		"files": 4186,
-		"total": 18406,
+		"total": 18405,
 		"complex_function": 3160,
-		"dead_export": 872,
+		"dead_export": 871,
 		"long_function": 4925,
 		"duplicate_block": 3355,
 		"long_file": 5776,
@@ -12082,7 +12082,6 @@
 			"long_function": 1
 		},
 		"packages/layout/generator/src/common/kbd-dll/installer.cjs": {
-			"dead_export": 1,
 			"long_file": 2,
 			"long_function": 2
 		},
