@@ -51,6 +51,8 @@ local function native(state)
 	end
 	function backend.is_closing() return false end
 	function backend.walk() end
+	-- Present, as on a current luv, so that the quiet wait may grow.
+	function backend.timer_get_due_in(timer) return timer.timeout end
 	function backend.stop() note("stop loop") end
 	function backend.backend_fd() return state.fd end
 	-- The full run plays the test's own turns; the cleanup's single turn
@@ -68,6 +70,16 @@ local function native(state)
 		state.turns(state)
 	end
 	return backend
+end
+
+--- The idle handle of the latest run.
+--- @param state table
+--- @return table handle
+function M.idle_handle(state)
+	for index = #state.handles, 1, -1 do
+		if state.handles[index].kind == "idle" then return state.handles[index] end
+	end
+	error("no run has an idle handle", 2)
 end
 
 --- Runs a case over a private loop.

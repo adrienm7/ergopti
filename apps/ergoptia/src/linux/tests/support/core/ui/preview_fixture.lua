@@ -103,8 +103,8 @@ end
 local function logger_double(state)
 	local logger = helpers.make_logger_stub()
 	for _, level in ipairs({ "debug", "info", "warn", "error" }) do
-		logger[level] = function(_, format, ...)
-			state.logs[#state.logs + 1] = { level = level, text = format:format(...) }
+		logger[level] = function(source, format, ...)
+			state.logs[#state.logs + 1] = { level = level, source = source, text = format:format(...) }
 		end
 	end
 	return logger
@@ -126,7 +126,7 @@ end
 --- @return table
 local function new_state()
 	local state = {
-		available = true, visible = false, now = 1000, x11 = true, delay = nil,
+		available = true, visible = false, now = 5, x11 = true, delay = nil,
 		shows = {}, hides = 0, moves = {}, destroys = 0, announced = {}, painted = {}, realized = 0,
 		timers = {}, cancels = {}, logs = {}, resolved = {}, hooks = {}, prewarm = nil,
 		screen = nil, window = nil, caret = nil,
