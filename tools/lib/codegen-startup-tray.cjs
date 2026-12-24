@@ -62,7 +62,6 @@ function resolveRows(menu, source, kind) {
 		)
 			refuse();
 		if (kind === 'label' && row.command !== undefined) refuse();
-		text(row.id);
 		text(row.i18n);
 		const command = kind === 'command' ? text(row.command || row.id) : '';
 		if (ids.has(row.id)) refuse();
