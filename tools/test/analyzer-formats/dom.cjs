@@ -208,7 +208,7 @@ class Element {
 	}
 	get isConnected() {
 		let node = this;
-		while (node.parentNode) node = node.parentNode;
+		while (node.parentNode && node !== this.ownerDocument.documentElement) node = node.parentNode;
 		return node === this.ownerDocument.documentElement;
 	}
 	adopt(item) {

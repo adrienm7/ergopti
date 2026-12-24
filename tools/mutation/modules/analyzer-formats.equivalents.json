@@ -1,0 +1,148 @@
+{
+	"equivalents": [
+		{
+			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/board/board_image.js",
+			"line": 44,
+			"source": ".replace(/^-+|-+$/g, '')",
+			"original": "/^-+|-+$/g",
+			"replacement": "/^-|-+$/g",
+			"reason": "The previous replace turns each run of non-alphanumerics, dashes included, into one dash, so ^-+ and ^- match the same text."
+		},
+		{
+			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/board/board_image.js",
+			"line": 44,
+			"source": ".replace(/^-+|-+$/g, '')",
+			"original": "/^-+|-+$/g",
+			"replacement": "/^-+|-$/g",
+			"reason": "At most one trailing dash exists after the previous replace, so -+$ and -$ match the same text."
+		},
+		{
+			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/board/board_image.js",
+			"line": 46,
+			"source": ".replace(/-+$/, '');",
+			"original": "/-+$/",
+			"replacement": "/-$/",
+			"reason": "slice() takes a prefix of a string without adjacent dashes, so it ends in at most one dash."
+		},
+		{
+			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/board/best_swaps.js",
+			"line": 78,
+			"source": "const slotOf = [];",
+			"original": "[]",
+			"replacement": "[\"Stryker was here\"]",
+			"reason": "start is a permutation of all unit indices, so index 0 is overwritten before any read."
+		},
+		{
+			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/board/best_swaps.js",
+			"line": 86,
+			"source": "for (let i = 0; i < movable.length; i++)",
+			"original": "i < movable.length",
+			"replacement": "i <= movable.length",
+			"reason": "At i == length the inner loop starts past the end and never runs."
+		},
+		{
+			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/board/best_swaps.js",
+			"line": 103,
+			"source": "const order = (x, y) => y.gain - x.gain || (x.codes.join() < y.codes.join() ? -1 : 1);",
+			"original": "x.codes.join() < y.codes.join()",
+			"replacement": "x.codes.join() <= y.codes.join()",
+			"reason": "No two listed moves have the same codes, so the joins are never equal."
+		},
+		{
+			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/board/best_swaps.js",
+			"line": 113,
+			"source": "for (const u of [a, b]) if (!(unitBest.get(u) >= gain)) unitBest.set(u, gain);",
+			"original": "unitBest.get(u) >= gain",
+			"replacement": "unitBest.get(u) > gain",
+			"reason": "Differs only when equal, where it sets the same value again and keeps the Map order."
+		},
+		{
+			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/board/best_swaps.js",
+			"line": 120,
+			"source": "return found",
+			"original": "found.slice()",
+			"replacement": "found",
+			"reason": "found is only read by best(), which sorts with a total order and returns a new slice."
+		},
+		{
+			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/board/best_swaps.js",
+			"line": 134,
+			"source": "for (let i = 0; i < keys.length; i++)",
+			"original": "i < keys.length",
+			"replacement": "i <= keys.length",
+			"reason": "At i == length the j loop starts past the end."
+		},
+		{
+			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/board/best_swaps.js",
+			"line": 135,
+			"source": "for (let j = i + 1; j < keys.length; j++)",
+			"original": "j < keys.length",
+			"replacement": "j <= keys.length",
+			"reason": "At j == length the k loop starts past the end."
+		},
+		{
+			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/board/best_swaps.js",
+			"line": 158,
+			"source": "return kept",
+			"original": "kept.slice()",
+			"replacement": "kept",
+			"reason": "kept is only read by best(), which sorts with a total order and returns a new slice."
+		},
+		{
+			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/board/best_swaps.js",
+			"line": 186,
+			"source": "if (className) node.className = className;",
+			"original": "className",
+			"replacement": "true",
+			"reason": "Every el() call in this file passes a non-empty class."
+		},
+		{
+			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/board/best_swaps.js",
+			"line": 187,
+			"source": "if (text !== undefined) node.textContent = text;",
+			"original": "text !== undefined",
+			"replacement": "true",
+			"reason": "el() text is only assigned when given; textContent = undefined on a new childless node leaves it empty."
+		},
+		{
+			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/board/worst_groups.js",
+			"line": 50,
+			"source": "if (text !== undefined) node.textContent = text;",
+			"original": "text !== undefined",
+			"replacement": "true",
+			"reason": "el() text is only assigned when given; textContent = undefined on a new childless node leaves it empty."
+		},
+		{
+			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/board/worst_groups.js",
+			"line": 68,
+			"source": "if (base && typeof base === 'object') {",
+			"original": "typeof base === 'object'",
+			"replacement": "true",
+			"reason": "A cell is null, a string or {dead}: a truthy value left after the string case is an object."
+		},
+		{
+			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/board/worst_groups.js",
+			"line": 88,
+			"source": "(codes || []).forEach((code, index) => {",
+			"original": "[]",
+			"replacement": "[\"Stryker was here\"]",
+			"reason": "When codes is null the marks built are discarded: mark() is then passed null."
+		},
+		{
+			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/board/worst_groups.js",
+			"line": 191,
+			"source": "found.id = `la-ngram-words-${++wordsSerial}`;",
+			"original": "++wordsSerial",
+			"replacement": "--wordsSerial",
+			"reason": "Only the uniqueness of the ids and the aria-controls link are used."
+		},
+		{
+			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/board/worst_groups.js",
+			"line": 249,
+			"source": "if (target) target.focus();",
+			"original": "target",
+			"replacement": "true",
+			"reason": "The redraw keeps more rows than the limit, so both the button and the row always exist."
+		}
+	]
+}
