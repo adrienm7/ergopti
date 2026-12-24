@@ -660,6 +660,26 @@ function M.register(helpers)
 			eq(Records.prepare(cleared, rows, "reclist-whole"), nil, "only the latest acknowledged removal can be undone")
 		end)
 
+		it("ends the line of a returning record before whatever follows it", function()
+			local b = block("b"):sub(1, -2)
+			local source, n = block("a") .. b, fresh("n", "N")
+			local appended, zone = HEADER .. 'backend = "n"\nname = "N"\n', "[zone]\nk = 1\n"
+			local rows, path = rows_of(source), "reclist-unended"
+			local cleared = save(source, pick(rows, 1), path)
+			eq(edit(cleared, { rows[1], rows[2], n }, path), block("a") .. block("b") .. appended, "before a new record")
+			eq(edit(cleared, rows, path), source, "at the end of the file its exact bytes come back")
+			local replaced = save(source, { rows[1], n }, path)
+			eq(edit(replaced, { rows[1], rows[2], n }, path), block("a") .. block("b") .. appended, "before its replacement")
+			source = block("a") .. zone .. b
+			rows = rows_of(source)
+			cleared = save(source, pick(rows, 1), path)
+			eq(edit(cleared, rows, path), block("a") .. block("b") .. zone, "before a foreign header")
+			source = block("a") .. zone .. b
+			cleared = save(source, {}, path)
+			eq(cleared, zone)
+			eq(edit(cleared, rows, path), block("a") .. block("b") .. zone, "before a foreign header in an emptied list")
+		end)
+
 		it("follows a row through renames, shifts, removal and return", function()
 			local source, path = block("a") .. block("b", "extra = 1\n") .. block("c"), "reclist-follow"
 			local rows = rows_of(source)

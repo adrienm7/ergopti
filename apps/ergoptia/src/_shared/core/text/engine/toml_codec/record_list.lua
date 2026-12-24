@@ -325,11 +325,19 @@ local function render(capture, desired, mapping, removed)
 	local fragments = {}; for _, element in ipairs(kept) do fragments[#fragments + 1] = element.raw end
 	local replacement
 	if capture.kind == "aot" then
-		-- Only the end of the file can leave a record's last line unended, and a
-		-- record written after it needs that line ended.
+		-- Only the end of the file can leave a record's last line unended. Another
+		-- record or a foreign line written after it needs that line ended, also
+		-- when the record returns from an earlier removal.
+		local final_element = capture.elements[#capture.elements]
+		local list_end = final_element and final_element.last or capture.insert - 1
 		for position, entry in ipairs(kept) do
 			local following = kept[position + 1]
-			if entry.original and following and not following.original and entry.raw:sub(-1) ~= "\n" then
+			-- Two source records, or a source record and the foreign line after
+			-- it, are already separated by the bytes the file holds.
+			local followed
+			if entry.original then followed = following and not following.original
+			else followed = following or list_end < #capture.source end
+			if followed and entry.raw:sub(-1) ~= "\n" then
 				entry.raw, entry.ending = entry.raw .. "\n", "\n"
 			end
 		end
