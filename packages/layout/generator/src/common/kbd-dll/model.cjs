@@ -116,13 +116,15 @@ function check(model) {
 			fail('kbd_column_bits', `columns[${i}]`);
 	});
 	if (new Set(columns).size !== columns.length) fail('kbd_column_duplicate', 'columns');
+	for (const field of ['keys', 'dead_keys'])
+		if (!Array.isArray(model[field])) fail('kbd_list_missing', field);
 	const deadIds = new Set();
-	(model.dead_keys || []).forEach((dead, i) => {
+	model.dead_keys.forEach((dead, i) => {
 		checkUnit(dead.dead, `dead_keys[${i}].dead`);
 		if (deadIds.has(dead.dead)) fail('kbd_dead_duplicate', `dead_keys[${i}]`);
 		deadIds.add(dead.dead);
 	});
-	(model.dead_keys || []).forEach((dead, i) => {
+	model.dead_keys.forEach((dead, i) => {
 		if (!Array.isArray(dead.rules) || dead.rules.length === 0)
 			fail('kbd_dead_empty', `dead_keys[${i}]`);
 		const bases = new Set();
@@ -161,7 +163,7 @@ function check(model) {
 		});
 	}
 	const vks = new Set();
-	(model.keys || []).forEach((key, i) => {
+	model.keys.forEach((key, i) => {
 		const path = `keys[${i}]`;
 		if (!Number.isInteger(key.vk) || key.vk < 1 || key.vk >= C.VK_FOLLOW_ROW)
 			fail('kbd_vk', `${path}.vk`);
@@ -199,7 +201,7 @@ function check(model) {
 			if (typeof entry.name !== 'string' || entry.name === '')
 				fail('kbd_text_invalid', `${field}[${i}].name`);
 		});
-	(model.dead_keys || []).forEach((dead, i) => {
+	model.dead_keys.forEach((dead, i) => {
 		if (dead.name !== undefined && (typeof dead.name !== 'string' || dead.name === ''))
 			fail('kbd_text_invalid', `dead_keys[${i}].name`);
 	});
