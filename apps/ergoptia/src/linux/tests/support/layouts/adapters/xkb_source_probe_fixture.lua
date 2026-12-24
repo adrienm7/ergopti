@@ -29,11 +29,11 @@ local CORE_KEYBOARD = 0x100
 -- The C declarations this process already holds, by their text.
 local declarations = {}
 
-M.XKB_EVENT = 85
-M.XKB_OPCODE = 135
-M.XI_OPCODE = 131
-M.ROOT = 469
-M.CORE_DEVICE = 3
+local XKB_EVENT = 85
+local XKB_OPCODE = 135
+local XI_OPCODE = 131
+local ROOT = 469
+local CORE_DEVICE = 3
 -- What the codec drops from a map it parsed: a type no key references.
 M.UNREFERENCED = '\ttype "UNUSED" {};\n'
 
@@ -125,7 +125,7 @@ local function write_cookie(x, target, event)
 	local cookie = real.cast("ErgoptiXIPropertyCookieV2 *", target)[0]
 	cookie.type, cookie.serial, cookie.send_event = 35, event.serial or 77, event.send_event or 0
 	cookie.display = event.display or x.display
-	cookie.extension, cookie.evtype = event.extension or M.XI_OPCODE, event.evtype or 12
+	cookie.extension, cookie.evtype = event.extension or XI_OPCODE, event.evtype or 12
 	cookie.data = nil
 	x.cookie_event = event
 end
@@ -135,7 +135,7 @@ local function next_event(x, target)
 	if not event then error("fixture: XNextEvent would block", 0) end
 	if event.cookie then return write_cookie(x, target, event) end
 	local state = target[0].state
-	state.type, state.xkb_type, state.changed = event.type or M.XKB_EVENT, event.kind or 0, event.changed or 0
+	state.type, state.xkb_type, state.changed = event.type or XKB_EVENT, event.kind or 0, event.changed or 0
 end
 
 local function write_state(x, state)
@@ -166,7 +166,7 @@ local function xlib(x)
 	define("XCloseDisplay", function(display) M.release(x, "display", display) return 0 end)
 	define("XkbQueryExtension", function(_, opcode, event, _, major, minor)
 		x.xkb_version = { major[0], minor[0] }
-		opcode[0], event[0] = M.XKB_OPCODE, M.XKB_EVENT
+		opcode[0], event[0] = XKB_OPCODE, XKB_EVENT
 		return 1
 	end)
 	define("XkbSelectEvents", function(_, ...) x.selected_events = { ... } return 1 end)
@@ -188,7 +188,7 @@ local function xlib(x)
 	define("XInternAtom", function(_, name, only_if_exists)
 		return only_if_exists == 1 and x.atoms[name] or 0
 	end)
-	define("XDefaultRootWindow", function() return M.ROOT end)
+	define("XDefaultRootWindow", function() return ROOT end)
 	define("XGetWindowProperty", function(...) return window_property(x, ...) end)
 	define("XFree", function(pointer) M.release(x, "property", pointer) return 1 end)
 	return lib, { XGetXCBConnection = M.port(x, "XGetXCBConnection", function() return x.xcb end) }
@@ -198,12 +198,12 @@ end
 local function xinput(x, x11)
 	x11.XQueryExtension = M.port(x, "XQueryExtension", function(_, name, opcode)
 		if name ~= "XInputExtension" then return 0 end
-		opcode[0] = M.XI_OPCODE
+		opcode[0] = XI_OPCODE
 		return 1
 	end)
 	x11.XGetEventData = M.port(x, "XGetEventData", function(_, cookie)
 		local body = real.new("ErgoptiXIPropertyEventV2[1]")
-		local values = { type = 35, serial = 77, send_event = 0, extension = M.XI_OPCODE, evtype = 12,
+		local values = { type = 35, serial = 77, send_event = 0, extension = XI_OPCODE, evtype = 12,
 			time = 1000, deviceid = 9, property = 300, what = 1 }
 		for name, value in pairs(x.cookie_event.body or {}) do values[name] = value end
 		for name, value in pairs(values) do body[0][name] = value end
@@ -277,7 +277,7 @@ local function xkbcommon_x11(x)
 			return xcb == x.xcb and major == 1 and minor == 0 and flags == 0 and 1 or 0
 		end),
 		xkb_x11_get_core_keyboard_device_id = M.port(x, "xkb_x11_get_core_keyboard_device_id",
-			function() return M.CORE_DEVICE end),
+			function() return CORE_DEVICE end),
 		xkb_x11_keymap_new_from_device = M.port(x, "xkb_x11_keymap_new_from_device", function(context, _, device)
 			M.owned(x, "context", context)
 			read_wire(x)
