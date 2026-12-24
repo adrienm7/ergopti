@@ -52170,6 +52170,18 @@
 			"value": 10.32,
 			"unit": "%"
 		},
+		"code.javascript.azerty_afnor.distance": {
+			"value": 19.8,
+			"unit": null
+		},
+		"code.javascript.azerty_afnor.modifier_usage": {
+			"value": 9.35,
+			"unit": "%"
+		},
+		"code.javascript.azerty_afnor.sfb": {
+			"value": 9.41,
+			"unit": "%"
+		},
 		"code.javascript.bepo.distance": {
 			"value": 15.5,
 			"unit": null
@@ -52191,6 +52203,18 @@
 			"unit": "%"
 		},
 		"code.javascript.colemak.sfb": {
+			"value": 4.77,
+			"unit": "%"
+		},
+		"code.javascript.colemak_dh.distance": {
+			"value": 13.4,
+			"unit": null
+		},
+		"code.javascript.colemak_dh.modifier_usage": {
+			"value": 10.66,
+			"unit": "%"
+		},
+		"code.javascript.colemak_dh.sfb": {
 			"value": 4.77,
 			"unit": "%"
 		},
@@ -52266,6 +52290,18 @@
 			"value": 8.3,
 			"unit": "%"
 		},
+		"code.python.azerty_afnor.distance": {
+			"value": 16.7,
+			"unit": null
+		},
+		"code.python.azerty_afnor.modifier_usage": {
+			"value": 8.53,
+			"unit": "%"
+		},
+		"code.python.azerty_afnor.sfb": {
+			"value": 8.13,
+			"unit": "%"
+		},
 		"code.python.bepo.distance": {
 			"value": 11.6,
 			"unit": null
@@ -52287,6 +52323,18 @@
 			"unit": "%"
 		},
 		"code.python.colemak.sfb": {
+			"value": 4.35,
+			"unit": "%"
+		},
+		"code.python.colemak_dh.distance": {
+			"value": 11,
+			"unit": null
+		},
+		"code.python.colemak_dh.modifier_usage": {
+			"value": 9.56,
+			"unit": "%"
+		},
+		"code.python.colemak_dh.sfb": {
 			"value": 4.35,
 			"unit": "%"
 		},
@@ -52362,6 +52410,18 @@
 			"value": 8.99,
 			"unit": "%"
 		},
+		"code.rust.azerty_afnor.distance": {
+			"value": 20,
+			"unit": null
+		},
+		"code.rust.azerty_afnor.modifier_usage": {
+			"value": 9.97,
+			"unit": "%"
+		},
+		"code.rust.azerty_afnor.sfb": {
+			"value": 10.45,
+			"unit": "%"
+		},
 		"code.rust.bepo.distance": {
 			"value": 15.8,
 			"unit": null
@@ -52383,6 +52443,18 @@
 			"unit": "%"
 		},
 		"code.rust.colemak.sfb": {
+			"value": 5.41,
+			"unit": "%"
+		},
+		"code.rust.colemak_dh.distance": {
+			"value": 14.2,
+			"unit": null
+		},
+		"code.rust.colemak_dh.modifier_usage": {
+			"value": 12.64,
+			"unit": "%"
+		},
+		"code.rust.colemak_dh.sfb": {
 			"value": 5.41,
 			"unit": "%"
 		},

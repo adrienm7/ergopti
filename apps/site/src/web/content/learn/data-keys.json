@@ -2648,6 +2648,78 @@
 		"analysis.ergol.distance.fr_wikipedia_1m": {
 			"description": "Ergo-L `distance` (%) on the French Wikipedia corpus, ISO, default settings.",
 			"status": "generated"
+		},
+		"code.javascript.azerty_afnor.distance": {
+			"description": "azerty_afnor `distance` on the javascript sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.javascript.azerty_afnor.modifier_usage": {
+			"description": "azerty_afnor `modifier_usage` on the javascript sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.javascript.azerty_afnor.sfb": {
+			"description": "azerty_afnor `sfb` on the javascript sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.javascript.colemak_dh.distance": {
+			"description": "colemak_dh `distance` on the javascript sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.javascript.colemak_dh.modifier_usage": {
+			"description": "colemak_dh `modifier_usage` on the javascript sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.javascript.colemak_dh.sfb": {
+			"description": "colemak_dh `sfb` on the javascript sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.python.azerty_afnor.distance": {
+			"description": "azerty_afnor `distance` on the python sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.python.azerty_afnor.modifier_usage": {
+			"description": "azerty_afnor `modifier_usage` on the python sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.python.azerty_afnor.sfb": {
+			"description": "azerty_afnor `sfb` on the python sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.python.colemak_dh.distance": {
+			"description": "colemak_dh `distance` on the python sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.python.colemak_dh.modifier_usage": {
+			"description": "colemak_dh `modifier_usage` on the python sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.python.colemak_dh.sfb": {
+			"description": "colemak_dh `sfb` on the python sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.rust.azerty_afnor.distance": {
+			"description": "azerty_afnor `distance` on the rust sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.rust.azerty_afnor.modifier_usage": {
+			"description": "azerty_afnor `modifier_usage` on the rust sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.rust.azerty_afnor.sfb": {
+			"description": "azerty_afnor `sfb` on the rust sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.rust.colemak_dh.distance": {
+			"description": "colemak_dh `distance` on the rust sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.rust.colemak_dh.modifier_usage": {
+			"description": "colemak_dh `modifier_usage` on the rust sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.rust.colemak_dh.sfb": {
+			"description": "colemak_dh `sfb` on the rust sample, ISO, default settings.",
+			"status": "generated"
 		}
 	}
 }

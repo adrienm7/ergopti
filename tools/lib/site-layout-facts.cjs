@@ -44,8 +44,10 @@ const CODE = Object.freeze({
 });
 const CODE_LAYOUTS = Object.freeze([
 	'azerty',
+	'azerty_afnor',
 	'bepo',
 	'colemak',
+	'colemak_dh',
 	'dvorak',
 	'ergol',
 	'ergopti',
