@@ -36,11 +36,11 @@ const { readConfig } = require('./config.cjs');
 const { listMutants, applyMutant } = require('./mutants.cjs');
 const { treeFiles, openSandboxes, twins } = require('./sandbox.cjs');
 const { openLuaLane } = require('./lua-lane.cjs');
+const { DEAD, pending } = require('./verdicts.cjs');
 
 const CACHE_DIR = path.join(REPO_ROOT, '.mutation-cache');
 const LOAD_BATCH = 400;
 const PROGRESS_MS = 30000;
-const DEAD = ['killed', 'timeout'];
 const ALIVE = ['survived', 'uncovered'];
 const REPORTED = ['file', 'line', 'state', 'operator', 'original', 'replacement'];
 const REPORTED_TESTS = 10;
@@ -136,25 +136,6 @@ function collect(config, files, options) {
 		);
 	}
 	return { mutants, total };
-}
-
-/** Reuses the verdicts still valid and returns the mutants left to run. */
-function pending(name, lane, mutants, cache) {
-	const same = (list) => list.every(([file, hash]) => lane.hashOf(file) === hash);
-	const todo = [];
-	for (const mutant of mutants) {
-		if (!mutant.lanes.includes(name) || DEAD.includes(mutant.state)) continue;
-		const tests = lane.select(mutant.paths, mutant);
-		const id = `${name}:${mutant.file}:${mutant.hash}:${mutant.start}:${mutant.end}:${mutant.replacement}`;
-		const known = cache.get(id);
-		// A new test may kill a survivor, so its whole selection must be the same.
-		const complete = known?.state !== 'survived' || known.tests.length === tests.length;
-		if (known && same(known.tests) && complete)
-			Object.assign(mutant, { state: known.state, tests });
-		else if (tests.length > 0) todo.push({ mutant, tests, id });
-		else mutant.state = mutant.state || 'uncovered';
-	}
-	return todo;
 }
 
 /** Runs one mutant in a worker's sandbox and restores the source. */
