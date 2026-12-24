@@ -16,6 +16,9 @@
 local helpers = require("tests.helpers")
 local World = require("tests.support.layouts.input_source_world")
 
+-- The shown name of the « plus » layout, from the products manifest.
+local PLUS = require("core.text.engine.repo_paths").products["layout.display_plus"]
+
 local LEGACY = "com.apple.keylayout.ergopti.plus"
 
 -- call: runs the operation; label: the operation a raising callback is reported under.
@@ -389,7 +392,7 @@ local function register_selection()
 	end)
 
 	helpers.it("asks the launcher for the identifier an installed bundle declares", function()
-		select("none", "Ergopti+", "Ergopti_v3_plus", function(_, _, world)
+		select("none", PLUS, "Ergopti_v3_plus", function(_, _, world)
 			helpers.assert_eq(world.tasks[1].args, { "id", "com.apple.keyboardlayout.ergopti.plus" })
 		end, { bundle = { name = "Ergopti_v3.bundle" },
 			variants = { { name = "Ergopti_v3_plus", tis_id = "com.apple.keyboardlayout.ergopti.plus" } } })
