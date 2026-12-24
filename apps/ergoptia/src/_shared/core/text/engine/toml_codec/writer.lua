@@ -113,6 +113,7 @@ local has_native_writer = (package.loaded["core.lifecycle.engine.literal_module_
 -- The Linux stage namer, bound with the native writer it serves (CFD-1).
 local StageOwner = has_native_writer and require("core.lifecycle.engine.stage_owner") or nil
 local KeyPath = require("core.text.engine.toml_codec.key_path")
+local LineEdits = require("core.text.engine.toml_codec.line_edits")
 local Codec = require("core.text.engine.toml_codec.codec")
 local inline_member_spans = Codec.inline_member_spans
 -- Capture the genuine constructor while this module is being initialized.
@@ -1154,8 +1155,6 @@ local function prepare_batch_checked(path, updates, file_adapter, expected_sourc
 		return row.source_literal or row.precise_literal or Codec.encode_value(row.value)
 	end
 
-	-- Read existing lines (empty table only when absence is proven).
-	local lines = {}
 	local read_admission = schema_read(path, file_adapter)
 	if read_admission == false or read_admission ~= nil and not schema_live() then
 		return false, "configuration preparation reader admission refused"
@@ -1271,6 +1270,9 @@ local function prepare_batch_checked(path, updates, file_adapter, expected_sourc
 	local function key_text(key, literal)
 		if key:match(literal and "^[A-Za-z0-9_%-]+$" or "^[A-Za-z0-9_%-%.]+$") then return key end
 		return KeyPath.render({ key })
+	end
+	local function key_line(row)
+		return key_text(row.key, row.literal_key) .. " = " .. to_toml_value(row) .. "\n"
 	end
 	--- Where a number lands in the candidate: under the spelling of the header that
 	--- holds it, and one table deeper for each dot of a key written bare.
@@ -1565,18 +1567,18 @@ local function prepare_batch_checked(path, updates, file_adapter, expected_sourc
 		end
 	end
 
-	local insertions = {}
+	local added = {}
 	for _, header in ipairs(scanned.headers) do
 		if header.section and not header.array and not removed[header.index] then
 			-- Two spellings of one section share this header, so both keep their keys.
 			for _, section in ipairs(pending_sections) do
 				if pending[section] and section:lower() == header.section:lower() then
-					local entries = insertions[header.index] or {}
+					local rows = added[header.index] or {}
 					for _, u in ipairs(pending[section]) do
 						u.written_under = header.segments
-						entries[#entries + 1] = u
+						rows[#rows + 1] = key_line(u)
 					end
-					insertions[header.index] = entries
+					added[header.index] = rows
 					pending[section] = nil
 				end
 			end
@@ -1588,7 +1590,6 @@ local function prepare_batch_checked(path, updates, file_adapter, expected_sourc
 	-- longer parse, so the new key joins its siblings as one more dotted line
 	-- after the last of them (field report 2026-12-08: enabling the dictionary
 	-- autocorrection was refused for every such file).
-	local dotted_insertions = {}
 	for _, section in ipairs(pending_sections) do
 		local entries = pending[section]
 		local target = entries and entries[1].segments
@@ -1608,7 +1609,7 @@ local function prepare_batch_checked(path, updates, file_adapter, expected_sourc
 			end
 		end
 		if owner then
-			local at = dotted_insertions[owner.last] or {}
+			local at = added[owner.last] or {}
 			for _, u in ipairs(entries) do
 				local path = {}
 				for index = #base + 1, #target do path[#path + 1] = target[index] end
@@ -1616,65 +1617,19 @@ local function prepare_batch_checked(path, updates, file_adapter, expected_sourc
 				u.written_whole = true
 				at[#at + 1] = KeyPath.render(path) .. " = " .. to_toml_value(u) .. "\n"
 			end
-			dotted_insertions[owner.last] = at
+			added[owner.last] = at
 			pending[section] = nil
 		end
 	end
-	--- Appends one header per section no header, dotted line or inline table holds.
-	--- @param joined boolean|nil Whether the first header needs no blank line above it.
-	local function append_new_tables(joined)
-		for _, section in ipairs(TableUtil.sorted_keys(pending)) do
-			lines[#lines + 1] = (joined and "" or "\n") .. "[" .. section .. "]\n"
-			joined = false
-			for _, u in ipairs(pending[section]) do
-				lines[#lines + 1] = key_text(u.key, u.literal_key) .. " = " .. to_toml_value(u) .. "\n"
-			end
-		end
+	-- No header, dotted line or inline table holds what is still pending.
+	local tables = {}
+	for _, section in ipairs(TableUtil.sorted_keys(pending)) do
+		local rows = {}
+		for index, u in ipairs(pending[section]) do rows[index] = key_line(u) end
+		tables[#tables + 1] = { section = section, rows = rows }
 	end
-	-- The bytes up to the next header belong to a saved model record, so a table
-	-- appended after a list that ends the file would edit its last record. New
-	-- tables then go above the list and the comment lines that introduce it.
-	local above_list = nil
-	if model_row and next(pending) ~= nil then
-		for _, header in ipairs(scanned.headers) do
-			if not has_prefix(header.segments, model_path, false) then above_list = nil
-			else above_list = above_list or header.index end
-		end
-		local held = 0
-		for _, record in ipairs(scanned.records) do
-			if above_list and record.last < above_list then held = record.last end
-		end
-		while above_list and above_list - 1 > held and scanned.lines[above_list - 1].text:find("^[ \t]*#") do
-			above_list = above_list - 1
-		end
-	end
-	for index, line in ipairs(scanned.lines) do
-		if index == above_list then
-			local bare = index == 1 and Bom.strip_prefix(line.text) or line.text
-			local joined = index == 1 or scanned.lines[index - 1].text:find("^[ \t]*$") ~= nil
-			lines[#lines + 1] = line.text:sub(1, #line.text - #bare)
-			append_new_tables(joined)
-			lines[#lines + 1] = "\n"
-			line = { text = bare, eol = line.eol }
-		end
-		if replacements[index] then lines[#lines + 1] = replacements[index]
-		elseif not removed[index] then lines[#lines + 1] = line.text .. line.eol end
-		local ended = line.eol ~= ""
-		if dotted_insertions[index] then
-			if not ended then lines[#lines + 1] = "\n"; ended = true end
-			for _, row in ipairs(dotted_insertions[index]) do lines[#lines + 1] = row end
-		end
-		if insertions[index] then
-			if not ended then lines[#lines + 1] = "\n" end
-			for _, u in ipairs(insertions[index]) do
-				lines[#lines + 1] = key_text(u.key, u.literal_key) .. " = " .. to_toml_value(u) .. "\n"
-			end
-		end
-	end
-
-	if above_list == nil then append_new_tables() end
-
-	local content = table.concat(lines)
+	local content = LineEdits.apply(scanned, { replaced = replacements, removed = removed, added = added, tables = tables,
+		list_path = model_row and model_path or nil })
 	if model_row then
 		local applied, candidate = pcall(require("core.text.engine.toml_codec.record_list").apply, model_row, source, content)
 		if not applied then return false, tostring(candidate) end
