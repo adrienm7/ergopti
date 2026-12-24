@@ -1233,6 +1233,7 @@ function M.new(ctx)
 			_startup_paused = false
 			_startup_timer_generation = _startup_timer_generation + 1
 
+			-- An unsettled abort refuses the resume, so no branch may overwrite it
 			local committed = settle_startup_abort() == true
 			local deferred_start = _startup_requested == true
 			if deferred_start then
@@ -1240,7 +1241,7 @@ function M.new(ctx)
 				committed = check_startup(
 					_transactional_resume_authority,
 					resume_epoch) == true
-			elseif _pause_snapshot and _pause_snapshot.reattach_active then
+			elseif committed and _pause_snapshot and _pause_snapshot.reattach_active then
 				if type(models_mgr.resume_reattached_download) ~= "function" then
 					committed = false
 				else
@@ -1264,7 +1265,7 @@ function M.new(ctx)
 						})
 					committed = ok == true and result == true
 				end
-			elseif _pause_snapshot and _pause_snapshot.reattach_timer_pending then
+			elseif committed and _pause_snapshot and _pause_snapshot.reattach_timer_pending then
 				committed = type(_reattach_callback) == "function"
 					and arm_startup_timer("reattach", 0.5, _reattach_callback) == true
 			end
