@@ -108,16 +108,16 @@ helpers.describe("the adapter owns one native switcher", function()
 	end)
 end)
 
-helpers.describe("the switcher borrows its provenance through one lease", function()
-	--- Binds the double and returns the provenance the adapter lent it.
-	--- @param world table World.
-	--- @param seat table Seat.
-	--- @return table provenance
-	local function bind(world, seat)
-		world.api.init_system_switcher({}, {})
-		return seat.provenance
-	end
+--- Binds the double and returns the provenance the adapter lent it.
+--- @param world table World.
+--- @param seat table Seat.
+--- @return table provenance
+local function bind(world, seat)
+	world.api.init_system_switcher({}, {})
+	return seat.provenance
+end
 
+helpers.describe("the switcher borrows its provenance through one lease", function()
 	helpers.it("lends nothing while fenced or not admitted", function()
 		with_seat(function(world, seat)
 			local provenance = bind(world, seat)
@@ -177,7 +177,9 @@ helpers.describe("the switcher borrows its provenance through one lease", functi
 			end
 		end)
 	end)
+end)
 
+helpers.describe("the switcher borrows its provenance through one lease, part 2", function()
 	helpers.it("does not report a release its transaction has not reached", function()
 		with_seat(function(world, seat)
 			local provenance = bind(world, seat)

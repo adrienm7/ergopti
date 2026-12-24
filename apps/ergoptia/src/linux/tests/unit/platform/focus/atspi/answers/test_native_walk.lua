@@ -9,8 +9,8 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local Library = require("tests.support.atspi_answers_library")
-local Native = require("tests.support.atspi_answers_native")
+local Library = require("tests.support.platform.atspi_answers_library")
+local Native = require("tests.support.platform.atspi_answers_native")
 
 local ACTIVE, FOCUSED = 2 ^ 1, 2 ^ 12
 

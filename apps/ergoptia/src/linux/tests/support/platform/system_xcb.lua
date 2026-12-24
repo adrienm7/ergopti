@@ -13,6 +13,32 @@ local M = {}
 
 local ffi = require("ffi")
 
+--- The connection and its screens.
+local function connection_functions(library, server, seen)
+	function library.xcb_connect(_, screen)
+		seen.connected = seen.connected + 1
+		if server.refused == "nothing" then return nil end
+		screen[0] = server.screen or 0
+		return { broken = server.refused == "broken" }
+	end
+	function library.xcb_disconnect() seen.disconnected = seen.disconnected + 1 end
+	function library.xcb_connection_has_error(connection) return (connection.broken or not seen.healthy) and 1 or 0 end
+	function library.xcb_get_setup() return "setup" end
+	local function screen_at(iterator)
+		iterator.data = server.screens[iterator.at] and { root = server.screens[iterator.at] }
+		iterator.rem = #server.screens - iterator.at + 1
+	end
+	function library.xcb_setup_roots_iterator()
+		local iterator = { at = 1 }
+		screen_at(iterator)
+		return iterator
+	end
+	function library.xcb_screen_next(iterator)
+		iterator.at = iterator.at + 1
+		screen_at(iterator)
+	end
+end
+
 --- Builds a scripted server.
 --- @param server table { screens = list of root ids, screen = the default screen's index from 0,
 ---   refused = "nothing"|"broken" (what a failed connection returns), windows = { [id] = { x, y, width, height } },
@@ -37,28 +63,7 @@ function M.new(server)
 		return nil
 	end
 
-	function library.xcb_connect(_, screen)
-		seen.connected = seen.connected + 1
-		if server.refused == "nothing" then return nil end
-		screen[0] = server.screen or 0
-		return { broken = server.refused == "broken" }
-	end
-	function library.xcb_disconnect() seen.disconnected = seen.disconnected + 1 end
-	function library.xcb_connection_has_error(connection) return (connection.broken or not seen.healthy) and 1 or 0 end
-	function library.xcb_get_setup() return "setup" end
-	local function screen_at(iterator)
-		iterator.data = server.screens[iterator.at] and { root = server.screens[iterator.at] }
-		iterator.rem = #server.screens - iterator.at + 1
-	end
-	function library.xcb_setup_roots_iterator()
-		local iterator = { at = 1 }
-		screen_at(iterator)
-		return iterator
-	end
-	function library.xcb_screen_next(iterator)
-		iterator.at = iterator.at + 1
-		screen_at(iterator)
-	end
+	connection_functions(library, server, seen)
 
 	function library.xcb_get_geometry(_, window) return window end
 	function library.xcb_get_geometry_reply(_, window, slot)

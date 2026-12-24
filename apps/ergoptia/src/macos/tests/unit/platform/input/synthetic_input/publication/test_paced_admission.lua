@@ -28,6 +28,21 @@ local function sealed(world)
 	return owner, tx, collector
 end
 
+--- Prepares a batch whose native events were tampered with.
+--- @param tamper function Receives the batch and its collector.
+--- @param cause string Expected cause.
+local function refuse_tampered(tamper, cause)
+	with_world(nil, function(world)
+		local collector = world.api.enter_callback()
+		local tx = world:collect({})
+		tamper(tx.batches[1], collector)
+		assert_refused(function()
+			world.api.prepare_collected_paced(tx, 1, 20000, { id = "terminal" })
+		end, PREPARE .. cause, cause)
+		helpers.assert_eq(world:live(0.02), 0, "no timer is acquired for a refusal")
+	end)
+end
+
 helpers.describe("prepare_collected_paced accepts only output its callback owns", function()
 	helpers.it("answers nothing without a collector, without output and after a cancellation", function()
 		with_world(nil, function(world)
@@ -63,21 +78,6 @@ helpers.describe("prepare_collected_paced accepts only output its callback owns"
 		end)
 	end)
 
-	--- Prepares a batch whose native events were tampered with.
-	--- @param tamper function Receives the batch and its collector.
-	--- @param cause string Expected cause.
-	local function refuse_tampered(tamper, cause)
-		with_world(nil, function(world)
-			local collector = world.api.enter_callback()
-			local tx = world:collect({})
-			tamper(tx.batches[1], collector)
-			assert_refused(function()
-				world.api.prepare_collected_paced(tx, 1, 20000, { id = "terminal" })
-			end, PREPARE .. cause, cause)
-			helpers.assert_eq(world:live(0.02), 0, "no timer is acquired for a refusal")
-		end)
-	end
-
 	helpers.it("refuses events it could not post exactly once each", function()
 		refuse_tampered(function(batch) batch.events[2] = {} end, "event cannot be posted")
 		refuse_tampered(function(batch) batch.events[2] = 7 end, "event cannot be posted")
@@ -108,7 +108,9 @@ helpers.describe("prepare_collected_paced accepts only output its callback owns"
 			helpers.assert_eq(tx.completion_status, "complete")
 		end)
 	end)
+end)
 
+helpers.describe("prepare_collected_paced accepts only output its callback owns, part 2", function()
 	helpers.it("leaves the output reversible when no periodic owner can be had", function()
 		with_world(nil, function(world)
 			world.native.fail_next_timer_new = true

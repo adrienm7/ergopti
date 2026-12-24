@@ -233,7 +233,9 @@ helpers.describe("private capture: the end of its files", function()
 			helpers.assert_eq(exists(call.dir), false)
 		end)
 	end)
+end)
 
+helpers.describe("private capture: the end of its files, part 2", function()
 	helpers.it("does not take an unreadable path for a deleted one", function()
 		local name = "core.fs.engine.native_directory"
 		local original = package.loaded[name]

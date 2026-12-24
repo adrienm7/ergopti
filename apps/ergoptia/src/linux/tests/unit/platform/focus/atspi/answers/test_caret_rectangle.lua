@@ -10,7 +10,7 @@
 
 local helpers = require("tests.helpers")
 local Caret = require("platform.focus.atspi_caret")
-local Library = require("tests.support.atspi_answers_library")
+local Library = require("tests.support.platform.atspi_answers_library")
 
 -- Boxes of the characters at offsets 0, 4 and 5: { x, y, width, height }.
 local BOXES = { [0] = { 5, 20, 9, 16 }, [4] = { 100, 20, 9, 16 }, [5] = { 110, 21, 8, 15 } }
