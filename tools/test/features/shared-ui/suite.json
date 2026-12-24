@@ -1273,6 +1273,14 @@
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["--test", "packages/analysis/corpus/tests/common/unit/*.test.js"],
 			"repro": "npm test --workspace @ergopti/corpus"
+		},
+		{
+			"id": "optimizer-package",
+			"ordinal": 1004,
+			"name": "@ergopti/optimizer: the real Optimiser page, its runner, worker and answers act as a reader sees them, and the search keeps its rules from one trial to the next",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["--test", "packages/analysis/optimizer/tests/*/unit/*.test.js"],
+			"repro": "npm run test:optimizer-package"
 		}
 	]
 }

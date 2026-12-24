@@ -116,6 +116,7 @@
 		"test:lab-page-turns": "node ./tools/test/test-lab-page-turns.cjs",
 		"test:shortcut-typing": "node ./tools/test/test-shortcut-typing.cjs",
 		"test:layout-optimizer": "node ./tools/test/test-layout-optimizer.cjs",
+		"test:optimizer-package": "node --test \"packages/analysis/optimizer/tests/*/unit/*.test.js\"",
 		"test:layout-optimizer-page": "node ./tools/test/test-layout-optimizer-page.cjs",
 		"test:corpus-count-tables": "node ./tools/test/test-corpus-count-tables.cjs",
 		"test:corpus-text-sources": "node ./tools/test/test-corpus-text-sources.cjs",
