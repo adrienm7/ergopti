@@ -811,6 +811,7 @@ local MODULES = {
 	"tests.unit.ai.engine.remote.test_api_remote_local_request_fields",
 	"tests.unit.ai.engine.remote.test_api_remote_thinking_off",
 	"tests.unit.ai.engine.remote.test_api_remote_capabilities",
+	"tests.unit.ai.engine.vectors.test_model_identifiers",
 	"tests.unit.ai.engine.vectors.test_thinking_off_vectors",
 	"tests.unit.ai.engine.vectors.test_api_provider_catalogue",
 	"tests.unit.ai.engine.vectors.test_api_url_template_vectors",
