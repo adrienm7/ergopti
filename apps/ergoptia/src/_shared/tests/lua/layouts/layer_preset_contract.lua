@@ -56,6 +56,8 @@ local function register_read(helpers, Preset)
 			{ "raises while read", { read_raises = "closed" }, "cannot read " .. PRESET .. ": closed", 1 },
 			{ "cannot be closed", { content = "preset", close_error = "disk" }, "cannot close " .. PRESET .. ": disk", 1 },
 			{ "raises while closed", { content = "preset", close_raises = "gone" }, "cannot close " .. PRESET .. ": gone", 1 },
+			-- An error value of true is still a failure, never the acknowledgement.
+			{ "raises true while closed", { content = "preset", close_raises = true }, "cannot close " .. PRESET .. ": true", 1 },
 			{ "is empty", "", PRESET .. " is empty", 1 },
 		}
 		for _, row in ipairs(broken) do
@@ -270,6 +272,7 @@ local function register_cleanup(helpers, Preset)
 			{ "refused without one", function() return false end, "removal cleanup remains pending" },
 			{ "answered something else", function() return "maybe" end, "maybe" },
 			{ "raised", function() error("lost", 0) end, "lost" },
+			{ "raised true", function() error(true, 0) end, "true" },
 		}
 		for _, row in ipairs(pending) do
 			helpers.it("a removal's lock that " .. row[1] .. " stays owed", function()
