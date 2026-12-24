@@ -565,6 +565,18 @@ of the launched process, never by a wall clock. Before tightening the launch
 smoke's hang bound, re-measure from the `OK: ... after N s` lines of recent
 step logs; the `windows-launch-evidence` artifact expires after 7 days.
 
+### project-compiled-boot-trusts-a-receipt
+
+Every compiled launch once read and hashed the 800 files of its bundle (52 MB) and its
+own 28 MB executable before it served a key; no source run shows such a cost. A
+complete verification leaves the size and write time of each file
+(`bundle_receipt.ahk`). A boot trusts the declared types on it, data and pages, and
+reads their bytes later; whatever Windows runs, and any type nobody declared, stays
+hashed before its first use. Take a file's path below a folder from `A_LoopFilePath`:
+`A_LoopFileFullPath` spells a short folder name (`C:\Users\RUNNER~1`) in full, so no
+prefix matched on a hosted Windows while Wine passed. Read a compiled boot from the
+stages `bench-ahk-reload --compiled` prints.
+
 ### project-bundle-stamp-rewrites-every-placeholder-copy
 
 The CI stamp replaces every literal `__BUNDLE_*__` in `bundle.ahk`, so a
