@@ -872,6 +872,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-ahk-home-row-live.cjs"],
 			"repro": "npm run test:ahk-home-row-live"
+		},
+		{
+			"id": "tools-behaviour",
+			"ordinal": 992,
+			"name": "the build, release, developer, site, benchmark and diagnostics scripts keep every behaviour their tests state",
+			"cmd": "node",
+			"args": ["tools/test/test-tools-behaviour.cjs"],
+			"repro": "npm run test:tools-behaviour"
 		}
 	]
 }
