@@ -81,6 +81,13 @@ right = [
 except = ["Tab", "CapsLock"]
 also = ["Space"]
 
+# The keys that wait behind an undecided letter where a driver must name them one
+# by one (the Windows hotkeys, the Karabiner rules): these groups of
+# physical_keys.json but the modifier keys and these.
+[held_back]
+groups = ["alphanumeric", "function", "navigation"]
+except = ["CapsLock", "ContextMenu", "NonConvert", "Convert", "KanaMode"]
+
 # The real modifier keys: they are never what a home row modifier is for.
 [modifier_keys]
 codes = [

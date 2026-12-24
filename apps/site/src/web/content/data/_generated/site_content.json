@@ -45187,8 +45187,8 @@
 			"fr"
 		],
 		"tests": {
-			"js_checks": 978,
-			"windows_ahk_files": 2108,
+			"js_checks": 979,
+			"windows_ahk_files": 2110,
 			"macos_lua_files": 2495,
 			"linux_lua_files": 1151,
 			"shared_lua_files": 2

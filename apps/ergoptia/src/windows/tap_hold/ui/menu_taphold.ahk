@@ -922,6 +922,7 @@ _TH_FollowTapHoldReset(Path, RebuildFn := 0) {
 		}
 		TapHold := Runtime
 	} finally Critical(PreviousCritical)
+	HomeRowLoad(Path)
 	return _TH_FollowTapHoldMenu("reset_defaults", "", RebuildFn)
 }
 

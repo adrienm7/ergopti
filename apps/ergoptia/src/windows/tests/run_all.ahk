@@ -1620,6 +1620,9 @@ global _AhkSubDir := ""
 #Include ../keyboard/engine/keys/constants.ahk
 #Include ../tap_hold/engine/roll.ahk
 #Include ../tap_hold/engine/tap_dance.ahk
+#Include ../tap_hold/engine/home_row.ahk
+#Include ../tap_hold/engine/home_row_settings.ahk
+#Include ../tap_hold/engine/home_row_input.ahk
 #Include ../keyboard/engine/keys/altgr_criteria.ahk
 #Include ../keyboard/engine/keys/copilot/copilot_chord.ahk
 #Include unit/keyboard/engine/tap_hold/test_activity_cancel.ahk
@@ -1633,6 +1636,7 @@ global _AhkSubDir := ""
 #Include unit/keyboard/engine/tap_hold/test_one_shot_timeout.ahk
 #Include unit/keyboard/engine/tap_hold/test_shared_file.ahk
 #Include unit/keyboard/engine/tap_hold/test_tap_dance.ahk
+#Include unit/keyboard/engine/tap_hold/test_home_row.ahk
 #Include unit/keyboard/engine/keys/test_timings_config.ahk
 _LogBootProgress("keystats modules + tests included")
 
@@ -1936,6 +1940,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/corpus/test_corpus_tap_hold.ahk
 #Include meta/corpus/test_corpus_tap_hold_decisions.ahk
 #Include meta/keyboard/tap_hold/test_corpus_tap_dance.ahk
+#Include meta/keyboard/tap_hold/test_corpus_home_row.ahk
 #Include meta/corpus/test_corpus_keymap_layers.ahk
 #Include meta/corpus/test_corpus_hotstring_matcher.ahk
 ; LLM parser corpus -- tests LLM_ParseOllamaResponse and _LLMRemoteParseResponse

@@ -225,6 +225,7 @@ graph TD
         WINDOWS_file_system["FileSystem.ahk"]
         WINDOWS_font_family["FontFamily.ahk"]
         WINDOWS_graphics_renderer["GraphicsRenderer.ahk"]
+        WINDOWS_home_row_keys["HomeRowKeys.ahk"]
         WINDOWS_http_client["HttpClient.ahk"]
         WINDOWS_info["Info.ahk"]
         WINDOWS_keyboard_layout_install["KeyboardLayoutInstall.ahk"]

@@ -757,7 +757,7 @@ Each names the default kept meanwhile; an answer moves into the item or into
 - [ ] **109. Home row modifiers** (asked on 2026-12-24, for 2.0.0; branch `v2-per-device`). Letters of the home row that
       are modifiers while held, for the keys of the other hand, and one-shot modifiers on a layer (« Callum mods »).
       Done: the settings (`tap_hold.toml` `[home_row]`, no menu yet), the shared decision machine with its corpus
-      (`_shared/tests/corpus/home_row/`) and Linux. Left: Windows, macOS, the window, then the hand checks on real
+      (`_shared/tests/corpus/home_row/`), and the three drivers. Left: the window, then the hand checks on real
       keyboards.
 - [ ] **Windows audit item 36, the updater's first trusted PowerShell host** ([2026-10-28 audit](docs/audits/windows-2026-10-28/README.md)).
       The inactive « original23 » collector (`tools/ci/run-windows-updater-original-diagnostic-cohort.cjs`) needs a

@@ -1484,12 +1484,18 @@ ReloadTakeOver_OwnKeys(_DriverStartKeyboardHook)
 #Include keyboard/engine/suppressive_inputhook_ownership.ahk
 
 #Include keyboard/engine/script_altgr_hotkeys.ahk
+#Include tap_hold/engine/home_row.ahk
+#Include tap_hold/engine/home_row_settings.ahk
+#Include tap_hold/engine/home_row_input.ahk
 BootProfile_StageBegin("layout and remaps")
 ; Every dynamic hotkey of the stage is created suspended and the suspension
 ; lifted once: AutoHotkey re-manifests all hotkeys after each enabled creation,
 ; a cost quadratic in their number (core/lifecycle/engine/boot_hotkey_window.ahk).
 if !BootHotkeyWindowIsOpen()
 	BootHotkeyWindowOpen()
+; The home row modifiers, before any other hotkey of a letter.
+HomeRowLoad(_ConfigDir . _AhkSubDir . "tap_hold.toml")
+HomeRowKeysCreate()
 _RegisterScriptAltGrHotkeys()
 ; Update the original static slots in place: creating runtime variants would
 ; move the direct digits behind the static typing tap-hold roll variants.
