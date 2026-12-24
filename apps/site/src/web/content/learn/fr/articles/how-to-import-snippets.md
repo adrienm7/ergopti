@@ -2,7 +2,7 @@
 type: article
 slug: how-to-import-snippets
 locale: fr
-translates: 'dbd1ed8217cb'
+translates: '9ade6c7f7f8f'
 title: Comment importer ses extraits d’un autre logiciel ?
 summary: Ergoptia lit les exports d’autres logiciels d’abréviations et en fait des hotstrings personnels. Il suffit de déposer un fichier ou un dossier, de vérifier l’aperçu, puis de confirmer. Ce qui ne peut pas être repris, comme les formulaires et les scripts, est laissé de côté, avec la raison.
 description: 'Passer de TextExpander, Espanso, Alfred, Raycast, AutoHotkey et d’autres outils à Ergoptia : ce qui est importé et ce qui ne l’est pas.'
