@@ -18,7 +18,7 @@ local Instructions = require("tests.lua.core.instruction_count")
 -- Characters of a text whose bounded prefix must not read them all.
 local LONG_RUN = 3000
 
---- Character slices and byte prefixes.
+--- Character slices.
 --- @param helpers table Driver test API.
 local function register_slices(helpers)
 	helpers.describe("text_utils: character slices", function()
@@ -58,7 +58,13 @@ local function register_slices(helpers)
 					label .. ": the end of the text needs no boundary lookup")
 			end
 		end)
+	end)
+end
 
+--- Byte prefixes that never cut a character.
+--- @param helpers table Driver test API.
+local function register_prefixes(helpers)
+	helpers.describe("text_utils: byte prefixes", function()
 		helpers.it("utf8_byte_prefix backs up over the first and last continuation bytes", function()
 			on_both(function(text, name)
 				-- U+2000 is E2 80 80 and ÿ is C3 BF: both ends of the continuation range.
@@ -163,6 +169,7 @@ end
 --- @param helpers table Driver test API.
 function M.register(helpers)
 	register_slices(helpers)
+	register_prefixes(helpers)
 	register_tail(helpers)
 end
 
