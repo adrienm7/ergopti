@@ -694,7 +694,14 @@
 			"description": "Tools that measure a keyboard layout, side by side: what each one measures, its strengths, its weaknesses, its last change and which to choose for which use.",
 			"heading": "Tools that measure a layout.",
 			"lead": "An analyzer types a text on a layout and says what it asks of the fingers.",
-			"next": "Tools that search for a layout"
+			"next": "Tools that search for a layout",
+			"files": {
+				"title": "{@layout} in these tools.",
+				"lead": "Files for KLAnext and the analyzers built like it.",
+				"iso": "European keyboard (ISO)",
+				"iso_plus": "European keyboard, with Enter and Shift moved",
+				"ergodox": "Ergodox keyboard"
+			}
 		},
 		"optimizers": {
 			"title": "Keyboard layout optimizers compared, with their limits",

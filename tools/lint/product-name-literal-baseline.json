@@ -1,11 +1,11 @@
 {
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.",
 	"totals": {
-		"files": 2414,
-		"total": 14417,
-		"app": 13776,
+		"files": 2401,
+		"total": 14336,
+		"app": 13696,
 		"reverse_dns": 226,
-		"lab": 415
+		"lab": 414
 	},
 	"files": {
 		".github/ISSUE_TEMPLATE/bug_report.yml": {
@@ -3540,46 +3540,6 @@
 			"app": 2
 		},
 		"apps/site/src/web/routes/ergopti-plus/presentation/+page.svelte": {
-			"app": 2
-		},
-		"apps/site/src/web/routes/ergopti/benchmarks/+page.svelte": {
-			"app": 11,
-			"lab": 1
-		},
-		"apps/site/src/web/routes/ergopti/benchmarks/analyse_ergopti_plus.svelte": {
-			"app": 26
-		},
-		"apps/site/src/web/routes/ergopti/benchmarks/comment_comparer.svelte": {
-			"app": 4
-		},
-		"apps/site/src/web/routes/ergopti/benchmarks/comparateurs_dispositions.svelte": {
-			"app": 5
-		},
-		"apps/site/src/web/routes/ergopti/benchmarks/corpus.svelte": {
-			"app": 2
-		},
-		"apps/site/src/web/routes/ergopti/benchmarks/introduction_benchmarks.svelte": {
-			"app": 2
-		},
-		"apps/site/src/web/routes/ergopti/informations/+page.svelte": {
-			"app": 2
-		},
-		"apps/site/src/web/routes/ergopti/informations/autocritiques.svelte": {
-			"app": 8
-		},
-		"apps/site/src/web/routes/ergopti/informations/changelog.svelte": {
-			"app": 6
-		},
-		"apps/site/src/web/routes/ergopti/informations/contact.svelte": {
-			"app": 2
-		},
-		"apps/site/src/web/routes/ergopti/informations/genese_sources.svelte": {
-			"app": 8
-		},
-		"apps/site/src/web/routes/ergopti/informations/introduction_informations.svelte": {
-			"app": 2
-		},
-		"apps/site/src/web/routes/ergopti/informations/licence.svelte": {
 			"app": 2
 		},
 		"apps/site/src/web/routes/ergopti/installation/+page.svelte": {

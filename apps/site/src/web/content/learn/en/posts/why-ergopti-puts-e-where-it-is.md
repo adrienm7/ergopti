@@ -33,15 +33,16 @@ pages:
 history:
   - path: apps/site/src/web/routes/ergopti/informations/autocritiques.svelte
     text: 'la mettre ailleurs permet'
+    removed: true
   - path: packages/layout/layouts/docs/research/blog-ideas.md
     text: 'Why Ergopti puts E where it is'
 sources:
   - title: Autocritiques (Ergopti information page source)
-    url: https://github.com/adrienm7/ergopti/blob/dev/apps/site/src/web/routes/ergopti/informations/autocritiques.svelte
+    url: https://github.com/adrienm7/ergopti/blob/e258df37b171ae289a60f52f60546f036ebba7be/apps/site/src/web/routes/ergopti/informations/autocritiques.svelte
     publisher: Ergopti repository
     accessed: 2026-12-21
   - title: Genèse et inspirations (Ergopti information page source)
-    url: https://github.com/adrienm7/ergopti/blob/dev/apps/site/src/web/routes/ergopti/informations/genese_sources.svelte
+    url: https://github.com/adrienm7/ergopti/blob/e258df37b171ae289a60f52f60546f036ebba7be/apps/site/src/web/routes/ergopti/informations/genese_sources.svelte
     publisher: Ergopti repository
     accessed: 2026-12-21
   - title: Distance des doigts aux touches (Ergopti presentation page source)
@@ -85,7 +86,7 @@ sources:
     publisher: Ergopti repository
     accessed: 2026-12-21
   - title: Changelog (Ergopti information page source)
-    url: https://github.com/adrienm7/ergopti/blob/dev/apps/site/src/web/routes/ergopti/informations/changelog.svelte
+    url: https://github.com/adrienm7/ergopti/blob/e258df37b171ae289a60f52f60546f036ebba7be/apps/site/src/web/routes/ergopti/informations/changelog.svelte
     publisher: Ergopti repository
     accessed: 2026-12-21
   - title: xkeyboard-config symbols/fr (variants bepo and bepo_afnor)

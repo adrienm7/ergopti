@@ -200,8 +200,11 @@ function termProblems(data, { type, known }) {
 
 /** The problem of one `history` entry, null when its phrase is in its file. */
 function historyEntryProblem(entry, number, known) {
-	const { path, text } = entry ?? {};
+	const { path, text, removed } = entry ?? {};
 	const content = typeof path === 'string' ? known.readRepoFile(path) : null;
+	// The build reads a removed file in the Git history, and stops when no commit held the phrase.
+	if (removed === true && content === null && typeof path === 'string' && text) return null;
+	if (removed !== undefined) return `history ${number} says ${path} is removed`;
 	if (content === null) return `history ${number} names no repository file`;
 	if (typeof text !== 'string' || !text || !content.includes(text))
 		return `history ${number} text is not in ${path}`;

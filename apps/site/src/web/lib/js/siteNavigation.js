@@ -65,18 +65,11 @@ export const LAYOUT_PAGES = Object.freeze([
 		route: '/ergopti/installation',
 		label: 'Installation',
 		summary: 'Télécharger et installer la disposition sur Windows, macOS et Linux.'
-	}),
-	Object.freeze({
-		route: '/ergopti/benchmarks',
-		label: 'Benchmarks',
-		summary: 'Comparer la disposition aux autres sur des corpus français, anglais et code.'
-	}),
-	Object.freeze({
-		route: '/ergopti/informations',
-		label: 'Informations',
-		summary: 'Genèse, autocritiques, historique des versions, licence et contact.'
 	})
 ]);
+
+/** What changed in each version of the layout. */
+export const LAYOUT_VERSIONS = '/fr/learn/blog/what-changed-in-each-ergopti-version';
 
 /** Sub-pages of the Ergoptia section (French source labels, translated by its i18n). */
 export const ERGOPTIA_PAGES = Object.freeze([
@@ -171,15 +164,27 @@ const ERGOPTI_PLUS_ANCHORS = Object.freeze({
 	'ep-faq': `${APP}/help`
 });
 
+/** The former French pages about the layout, whose French pages of the new site say the same. */
+const FORMER_BENCHMARKS = Object.freeze({ target: '/fr/compare', anchors: Object.freeze({}) });
+const FORMER_INFORMATIONS = Object.freeze({
+	target: '/fr/learn/layouts/ergopti',
+	anchors: Object.freeze({
+		changelog: LAYOUT_VERSIONS,
+		licence: '/fr/learn/blog/ergopti-licence-and-contact'
+	})
+});
+
 /**
  * Former top-level pages: the default target, then the anchors that moved to
  * another sub-page. An anchor not listed follows the default target.
  */
 export const LEGACY_PAGES = Object.freeze({
-	'/benchmarks': Object.freeze({ target: '/ergopti/benchmarks', anchors: Object.freeze({}) }),
+	'/benchmarks': FORMER_BENCHMARKS,
+	'/ergopti/benchmarks': FORMER_BENCHMARKS,
 	'/editeur': Object.freeze({ target: '/lab', anchors: Object.freeze({}) }),
 	'/ergopti-plus-old': Object.freeze({ target: '/ergoptia', anchors: Object.freeze({}) }),
-	'/informations': Object.freeze({ target: '/ergopti/informations', anchors: Object.freeze({}) }),
+	'/informations': FORMER_INFORMATIONS,
+	'/ergopti/informations': FORMER_INFORMATIONS,
 	'/utilisation': Object.freeze({
 		target: '/ergopti/installation',
 		anchors: Object.freeze({

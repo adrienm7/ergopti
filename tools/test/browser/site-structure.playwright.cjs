@@ -59,7 +59,7 @@ const STUDIO_TABS = Object.freeze([
 ]);
 // Where the layout version selector must and must not be.
 const VERSION_SELECTOR = Object.freeze({
-	present: ['/ergopti/presentation', '/ergopti/benchmarks'],
+	present: ['/ergopti/presentation', '/ergopti/installation'],
 	absent: ['/', '/ergopti', '/ergoptia', '/lab']
 });
 // The floating button that shows the Ergopti layout belongs to the layout
@@ -67,7 +67,7 @@ const VERSION_SELECTOR = Object.freeze({
 // How long a former address may take to land on its new page.
 const REDIRECT_TIMEOUT_MS = 15000;
 const REFERENCE_KEYBOARD = Object.freeze({
-	present: ['/ergopti/presentation', '/ergopti/benchmarks', '/ergopti/informations'],
+	present: ['/ergopti/presentation', '/ergopti/installation'],
 	absent: [
 		'/',
 		'/ergopti',
@@ -87,6 +87,8 @@ const ERGOPTI_PLUS_SECTIONS = Object.freeze({
 	'/ergoptia/fonctionnalites': ['ep-tapholds', 'ep-raccourcis', 'ep-trackpad', 'ep-metriques'],
 	'/ergoptia/installation': ['ep-demarrer', 'ep-telecharger']
 });
+/** What changed in each version of the layout, on the new site. */
+const LAYOUT_VERSIONS = '/fr/learn/blog/what-changed-in-each-ergopti-version';
 // Former addresses and where each must land, anchors included.
 const REDIRECTS = Object.freeze([
 	['/editeur', '/lab'],
@@ -98,10 +100,12 @@ const REDIRECTS = Object.freeze([
 	['/studio/essayer?layout=ergopti', '/lab/essayer?layout=ergopti'],
 	['/studio/essayer?layout=ergopti#input-text', '/lab/essayer?layout=ergopti#input-text'],
 	['/ergopti-plus-old', '/ergoptia'],
-	['/benchmarks', '/ergopti/benchmarks'],
-	['/informations', '/ergopti/informations'],
-	['/informations#changelog', '/ergopti/informations#changelog'],
-	['/informations/#changelog', '/ergopti/informations#changelog'],
+	['/benchmarks', '/fr/compare'],
+	['/ergopti/benchmarks', '/fr/compare'],
+	['/informations', '/fr/learn/layouts/ergopti'],
+	['/ergopti/informations', '/fr/learn/layouts/ergopti'],
+	['/informations#changelog', LAYOUT_VERSIONS + '#changelog'],
+	['/ergopti/informations/#changelog', LAYOUT_VERSIONS + '#changelog'],
 	['/utilisation', '/ergopti/installation'],
 	['/utilisation#linux', '/ergopti/installation#linux'],
 	['/utilisation#keyboard_emulation', '/lab/essayer?layout=ergopti#keyboard_emulation'],
@@ -211,50 +215,6 @@ async function expectLiveContents(page, route) {
 	assert.deepEqual(dead, [], 'Every entry of the contents leads to its heading: ' + route);
 }
 
-/**
- * (benchmarks-shared-engine) The benchmark page's results are the Studio's own
- * Comparer, framed: the shared library ranked by the shared engine on a shared
- * corpus, opened on French text on an ISO keyboard, with no screenshot, PDF
- * report or list of its own; the frame grows to the Comparer's height.
- * @param {import('playwright').Page} page - On /ergopti/benchmarks.
- */
-async function exerciseBenchmarks(page) {
-	const frame = page.locator('iframe.benchmark-frame');
-	await frame.waitFor({ state: 'attached' });
-	await frame.scrollIntoViewIfNeeded();
-	assert.match(
-		(await frame.getAttribute('src')) || '',
-		/layout_analysis\/index\.html\?lang=fr&corpus=fr_nemolivier&keyboard=iso$/
-	);
-	const comparer = page.frameLocator('iframe.benchmark-frame');
-	await page.waitForFunction(() => {
-		const doc = document.querySelector('iframe.benchmark-frame').contentDocument;
-		return Boolean(
-			doc && doc.querySelectorAll('#la-results[aria-busy="false"] #la-chart tr').length > 0
-		);
-	});
-	assert.equal(await comparer.locator('#la-corpus').inputValue(), 'fr_nemolivier');
-	assert.equal(await comparer.locator('#la-keyboard').inputValue(), 'iso');
-	await openTable(comparer);
-	assert.ok(
-		await comparer.locator('#la-table tbody tr', { hasText: 'Ergopti' }).count(),
-		'Ergopti is ranked among the library layouts'
-	);
-	await page.waitForFunction(
-		() => document.querySelector('iframe.benchmark-frame').getBoundingClientRect().height > 600
-	);
-	assert.equal(
-		await page.locator('img[alt^="Screenshot de benchmark sur le clavier"]').count(),
-		0,
-		'No result screenshot beside the live comparison'
-	);
-	assert.equal(
-		await page.locator('embed[src*="benchmarks/ergol"], a[href*="benchmarks/ergol"]').count(),
-		0,
-		'No archived Ergo-L report beside the live comparison (maintainer, 2026-11-15)'
-	);
-}
-
 async function exerciseSections(page, origin, basePath) {
 	for (const route of VERSION_SELECTOR.present) {
 		await visit(page, origin, basePath, route);
@@ -281,16 +241,15 @@ async function exerciseSections(page, origin, basePath) {
 			'No selector on ' + route
 		);
 	}
-	await visit(page, origin, basePath, '/ergopti/benchmarks');
+	await visit(page, origin, basePath, '/ergopti/presentation');
 	const current = page.locator('nav.subnav a[aria-current="page"]');
-	assert.equal(await current.textContent(), 'Benchmarks');
-	await exerciseBenchmarks(page);
+	assert.equal(await current.textContent(), 'Présentation');
 	await Promise.all([
-		page.waitForURL(origin + basePath + '/ergopti/informations'),
-		page.locator('nav.subnav a[href$="ergopti/informations"]').click()
+		page.waitForURL(origin + basePath + '/ergopti/installation'),
+		page.locator('nav.subnav a[href$="ergopti/installation"]').click()
 	]);
-	await page.locator('#changelog').waitFor({ state: 'attached' });
-	assert.equal(await current.textContent(), 'Informations');
+	await page.locator('#linux').waitFor({ state: 'attached' });
+	assert.equal(await current.textContent(), 'Installation');
 
 	for (const [route, ids] of Object.entries(ERGOPTI_PLUS_SECTIONS)) {
 		await visit(page, origin, basePath, route);
@@ -561,7 +520,7 @@ async function exercisePhone(page, origin, basePath) {
 		await page.waitForLoadState('networkidle');
 
 		for (const [route] of STUDIO_TABS) await expectStudioWorkspace(page, origin, basePath, route);
-		for (const route of ['/ergopti/informations', '/ergoptia/installation']) {
+		for (const route of ['/ergopti/installation', '/ergoptia/installation']) {
 			await visit(page, origin, basePath, route);
 			const tab = page.locator('nav.subnav a[aria-current="page"]');
 			await tab.waitFor({ state: 'visible' });

@@ -48,7 +48,7 @@ sources:
     publisher: AFNOR
     accessed: 2026-12-22
   - title: Ergopti genesis and sources (French)
-    url: https://github.com/adrienm7/ergopti/blob/dev/apps/site/src/web/routes/ergopti/informations/genese_sources.svelte
+    url: https://github.com/adrienm7/ergopti/blob/e258df37b171ae289a60f52f60546f036ebba7be/apps/site/src/web/routes/ergopti/informations/genese_sources.svelte
     publisher: Ergopti repository
     accessed: 2026-12-21
   - title: Ergoptia site texts (English locale)

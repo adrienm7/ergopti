@@ -51,6 +51,8 @@ function describe() {
 		sideways: document.documentElement.scrollWidth > document.documentElement.clientWidth,
 		links: links
 			.filter((link) => within(link) && !link.classList.contains('language'))
+			// A file to download is no page: it has no language to say.
+			.filter((link) => !link.hasAttribute('download'))
 			.map((link) => [link.pathname, link.hreflang])
 	};
 }

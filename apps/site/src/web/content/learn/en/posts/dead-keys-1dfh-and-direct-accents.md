@@ -64,7 +64,7 @@ sources:
     publisher: Ergo-L
     accessed: 2026-12-22
   - title: Autocritiques (Ergopti information page source)
-    url: https://github.com/adrienm7/ergopti/blob/dev/apps/site/src/web/routes/ergopti/informations/autocritiques.svelte
+    url: https://github.com/adrienm7/ergopti/blob/e258df37b171ae289a60f52f60546f036ebba7be/apps/site/src/web/routes/ergopti/informations/autocritiques.svelte
     publisher: Ergopti repository
     accessed: 2026-12-21
   - title: Ergopti layout source (ergopti.toml)

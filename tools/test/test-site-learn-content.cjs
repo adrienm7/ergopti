@@ -253,6 +253,9 @@ function selfTest(today) {
 	postRefuses('', 'a post needs a history list');
 	postRefuses(history('notes/nope.md', 'topic'), 'names no repository file');
 	postRefuses(history('notes/a.md', 'absent phrase'), 'text is not in notes/a.md');
+	const gone = (file) => `${history(file, 'topic')}\n    removed: true`;
+	assert.deepEqual(checkFile(post(gone('notes/nope.md')), known), []);
+	postRefuses(gone('notes/a.md'), 'says notes/a.md is removed');
 	postRefuses(
 		`${history('notes/a.md', 'topic')}\nchangelog: [two]`,
 		'changelog is not a list of versions'

@@ -70,10 +70,10 @@ A term's `summary` is its one-sentence definition; the body adds the detail.
 
 A `post` also has:
 
-| Key         | Required | Meaning                                                                                      |
-| ----------- | -------- | -------------------------------------------------------------------------------------------- |
-| `history`   | yes      | `{path, text}` entries: a repository file and a phrase of it where the post's topic is told. |
-| `changelog` | no       | Versions of the layout's changelog that introduced the topic (`2.1`).                        |
+| Key         | Required | Meaning                                                                                                                                                                  |
+| ----------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `history`   | yes      | `{path, text}` entries: a repository file and a phrase of it where the post's topic is told `removed: true` when the file is gone since: the Git history still holds it. |
+| `changelog` | no       | Versions of the layout's changelog that introduced the topic (`2.1`).                                                                                                    |
 
 ## Pages written for one language
 

@@ -432,6 +432,18 @@ for (const corpus of metrics.corpora) {
 			SECOND,
 			'a phrase is dated through the renames of its file'
 		);
+		// A file removed since: Git still says when its phrase was written.
+		git(THIRD, 'rm', '-q', 'after.txt');
+		git(THIRD, 'commit', '-q', '-m', 'five');
+		fs.writeFileSync(
+			path.join(posts, 'moved.md'),
+			post("  - path: after.txt\n    text: 'moved phrase'\n    removed: true", '')
+		);
+		assert.equal(
+			siteHistory.buildHistory({ root: scratch, paths: ['a.txt'] }).posts['en/moved'].published,
+			SECOND,
+			'a phrase keeps its date once its file is removed'
+		);
 		fs.writeFileSync(
 			path.join(posts, 'phrase-only.md'),
 			post("  - path: a.txt\n    text: 'never written'", '')

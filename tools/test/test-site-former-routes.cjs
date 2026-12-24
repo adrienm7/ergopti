@@ -58,8 +58,10 @@ const FORMER = Object.freeze({
 	'/studio/optimiser': '/lab/optimiser',
 	'/studio/essayer': '/lab/essayer',
 	'/editeur': '/lab',
-	'/benchmarks': '/ergopti/benchmarks',
-	'/informations': '/ergopti/informations',
+	'/benchmarks': '/fr/compare',
+	'/ergopti/benchmarks': '/fr/compare',
+	'/informations': '/fr/learn/layouts/ergopti',
+	'/ergopti/informations': '/fr/learn/layouts/ergopti',
 	'/utilisation': '/ergopti/installation',
 	'/ergopti/utilisation': '/lab/essayer?layout=ergopti'
 });
@@ -70,15 +72,26 @@ const OLD_LINK = /(?:['"`(=]|ergopti\.fr)\/(?:ergopti-plus|studio)(?![-\w])/;
 const read = (file) => fs.readFileSync(file, 'utf8');
 const routeDir = (route) => path.join(ROUTES, ...route.split('/').filter(Boolean));
 
+/** The written pages of Learn, by the start of their address, and the folder of their files. */
+const WRITTEN = { '/learn/blog/': 'posts', '/learn/layouts/': 'layouts' };
+
 /** Whether a route (query dropped) is a real page of the site, not a redirect. */
-function isRealPage(route) {
-	const parts = route.split('?')[0].split('/').filter(Boolean);
+function isRealPage(address) {
+	const [route] = address.split('?');
+	// A French page has the file of the English one, and its own words when it is written.
+	const [, language = 'en', page = '/'] = /^(?:\/(fr)(?=\/|$))?(\/.*)?$/.exec(route);
+	const start = Object.keys(WRITTEN).find((prefix) => page.startsWith(prefix));
+	if (start) {
+		const file = `${page.slice(start.length)}.md`;
+		return fs.existsSync(repoPaths.abs('site', 'content/learn', language, WRITTEN[start], file));
+	}
+	const parts = page.split('/').filter(Boolean);
 	// A page of the new shell sits in the (site) route group, which no URL shows, most of them
 	// in the folder of the pages that exist in every language.
 	const group = path.join(ROUTES, '(site)');
 	return [ROUTES, group, path.join(group, '[[lang=language]]')].some((root) => {
-		const page = path.join(root, ...parts, '+page.svelte');
-		return fs.existsSync(page) && !read(page).includes('<LegacyRedirect');
+		const file = path.join(root, ...parts, '+page.svelte');
+		return fs.existsSync(file) && !read(file).includes('<LegacyRedirect');
 	});
 }
 
@@ -184,6 +197,11 @@ async function main() {
 		for (const base of ['', '/dev'])
 			assert.equal(forward(from, `https://x${base}${from}/`), base + target, `${base}${from}`);
 	}
+	assert.equal(
+		forward('/informations', 'https://x/dev/informations#changelog'),
+		'/dev/fr/learn/blog/what-changed-in-each-ergopti-version#changelog',
+		'the versions of the layout have their own page'
+	);
 	assert.equal(
 		forward('/studio/essayer', 'https://x/dev/studio/essayer?layout=ergopti#input-text'),
 		'/dev/lab/essayer?layout=ergopti#input-text',

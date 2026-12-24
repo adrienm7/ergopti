@@ -31,15 +31,17 @@ pages:
 history:
   - path: apps/site/src/web/routes/ergopti/informations/genese_sources.svelte
     text: 'Genèse et inspirations'
+    removed: true
   - path: apps/site/src/web/routes/ergopti/informations/genese_sources.svelte
     text: 'HyperTexte'
+    removed: true
 sources:
   - title: Genèse et inspirations (Ergopti information page source)
-    url: https://github.com/adrienm7/ergopti/blob/dev/apps/site/src/web/routes/ergopti/informations/genese_sources.svelte
+    url: https://github.com/adrienm7/ergopti/blob/e258df37b171ae289a60f52f60546f036ebba7be/apps/site/src/web/routes/ergopti/informations/genese_sources.svelte
     publisher: Ergopti repository
     accessed: 2026-12-21
   - title: Changelog (Ergopti information page source)
-    url: https://github.com/adrienm7/ergopti/blob/dev/apps/site/src/web/routes/ergopti/informations/changelog.svelte
+    url: https://github.com/adrienm7/ergopti/blob/e258df37b171ae289a60f52f60546f036ebba7be/apps/site/src/web/routes/ergopti/informations/changelog.svelte
     publisher: Ergopti repository
     accessed: 2026-12-21
   - title: Optimot

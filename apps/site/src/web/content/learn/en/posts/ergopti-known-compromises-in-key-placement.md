@@ -33,15 +33,19 @@ pages:
 history:
   - path: apps/site/src/web/routes/ergopti/informations/autocritiques.svelte
     text: 'L’importance des compromis'
+    removed: true
   - path: apps/site/src/web/routes/ergopti/informations/autocritiques.svelte
     text: 'Alternance des mains non maximale'
+    removed: true
   - path: apps/site/src/web/routes/ergopti/informations/autocritiques.svelte
     text: 'Manque de logique pour certains placements'
+    removed: true
   - path: apps/site/src/web/routes/ergopti/informations/autocritiques.svelte
     text: 'Quelques <SFB />s restants'
+    removed: true
 sources:
   - title: Autocritiques (Ergopti information page source)
-    url: https://github.com/adrienm7/ergopti/blob/dev/apps/site/src/web/routes/ergopti/informations/autocritiques.svelte
+    url: https://github.com/adrienm7/ergopti/blob/e258df37b171ae289a60f52f60546f036ebba7be/apps/site/src/web/routes/ergopti/informations/autocritiques.svelte
     publisher: Ergopti repository
     accessed: 2026-12-21
 last_reviewed: 2026-12-21

@@ -694,7 +694,14 @@
 			"description": "Les outils qui mesurent une disposition de clavier : ce que chacun mesure, ses forces, ses faiblesses, sa dernière modification et lequel choisir.",
 			"heading": "Les outils qui mesurent une disposition.",
 			"lead": "Un analyseur tape un texte sur une disposition et dit ce qu’elle demande aux doigts.",
-			"next": "Les outils qui cherchent une disposition"
+			"next": "Les outils qui cherchent une disposition",
+			"files": {
+				"title": "{@layout} dans ces outils.",
+				"lead": "Des fichiers pour KLAnext et les analyseurs bâtis comme lui.",
+				"iso": "Clavier européen (ISO)",
+				"iso_plus": "Clavier européen, avec Entrée et Maj déplacées",
+				"ergodox": "Clavier Ergodox"
+			}
 		},
 		"optimizers": {
 			"title": "Optimiseurs de disposition de clavier : le comparatif",

@@ -1079,55 +1079,6 @@
 			"reason": "An aria-hidden fake window control of a drawn title bar."
 		},
 		{
-			"file": "apps/site/src/web/routes/ergopti/benchmarks/comparateurs_dispositions.svelte",
-			"element": "div (none)",
-			"count": 1,
-			"kind": "layout",
-			"reason": "Puts the layout select on its own line above the comparison."
-		},
-		{
-			"file": "apps/site/src/web/routes/ergopti/informations/autocritiques.svelte",
-			"element": "span (none)",
-			"count": 2,
-			"kind": "language",
-			"reason": "English words inside French text, marked lang=\"en\" (WCAG 3.1.2); an i element would take the site-wide gradient text style."
-		},
-		{
-			"file": "apps/site/src/web/routes/ergopti/informations/autocritiques.svelte",
-			"element": "span.path1",
-			"count": 1,
-			"kind": "icon-layer",
-			"reason": "One layer of a two-colour icomoon glyph inside its aria-hidden i; the icon font paints each layer on its own element."
-		},
-		{
-			"file": "apps/site/src/web/routes/ergopti/informations/autocritiques.svelte",
-			"element": "span.path2",
-			"count": 1,
-			"kind": "icon-layer",
-			"reason": "One layer of a two-colour icomoon glyph inside its aria-hidden i; the icon font paints each layer on its own element."
-		},
-		{
-			"file": "apps/site/src/web/routes/ergopti/informations/changelog.svelte",
-			"element": "span (none)",
-			"count": 2,
-			"kind": "language",
-			"reason": "English words inside French text, marked lang=\"en\" (WCAG 3.1.2); an i element would take the site-wide gradient text style."
-		},
-		{
-			"file": "apps/site/src/web/routes/ergopti/informations/genese_sources.svelte",
-			"element": "span.path1",
-			"count": 3,
-			"kind": "icon-layer",
-			"reason": "One layer of a two-colour icomoon glyph inside its aria-hidden i; the icon font paints each layer on its own element."
-		},
-		{
-			"file": "apps/site/src/web/routes/ergopti/informations/genese_sources.svelte",
-			"element": "span.path2",
-			"count": 3,
-			"kind": "icon-layer",
-			"reason": "One layer of a two-colour icomoon glyph inside its aria-hidden i; the icon font paints each layer on its own element."
-		},
-		{
 			"file": "apps/site/src/web/routes/ergopti/installation/+page.svelte",
 			"element": "div (none)",
 			"count": 2,

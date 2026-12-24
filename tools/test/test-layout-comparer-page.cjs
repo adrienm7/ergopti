@@ -265,13 +265,11 @@ check(
 		JSON.stringify(listOf(site, 'COMPARER_LINK_PARAMS')) === JSON.stringify(pageParams),
 		`link parameters: the site hands on ${listOf(site, 'COMPARER_LINK_PARAMS')}, the page reads ${pageParams}`
 	);
-	for (const route of ['lab/comparer/+page.svelte', 'ergopti/benchmarks/+page.svelte'])
-		check(
-			fs
-				.readFileSync(path.join(repoPaths.abs('site'), 'routes', ...route.split('/')), 'utf8')
-				.includes('#lib/js/comparerLink.js'),
-			`${route} does not hand the link parameters on to the Comparer`
-		);
+	const tab = path.join(repoPaths.abs('site'), 'routes', 'lab', 'comparer', '+page.svelte');
+	check(
+		fs.readFileSync(tab, 'utf8').includes('#lib/js/comparerLink.js'),
+		'the Lab does not hand the link parameters on to the Comparer'
+	);
 }
 
 // The app delivers « My typing » late, through this event (contract with T's bridge).

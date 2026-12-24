@@ -22,15 +22,17 @@ pages:
 history:
   - path: apps/site/src/web/routes/ergopti/informations/licence.svelte
     text: 'Permissions'
+    removed: true
   - path: apps/site/src/web/routes/ergopti/informations/contact.svelte
     text: 'Contact'
+    removed: true
 sources:
   - title: Licence (Ergopti information page source)
-    url: https://github.com/adrienm7/ergopti/blob/dev/apps/site/src/web/routes/ergopti/informations/licence.svelte
+    url: https://github.com/adrienm7/ergopti/blob/e258df37b171ae289a60f52f60546f036ebba7be/apps/site/src/web/routes/ergopti/informations/licence.svelte
     publisher: Ergopti repository
     accessed: 2026-12-21
   - title: Contact (Ergopti information page source)
-    url: https://github.com/adrienm7/ergopti/blob/dev/apps/site/src/web/routes/ergopti/informations/contact.svelte
+    url: https://github.com/adrienm7/ergopti/blob/e258df37b171ae289a60f52f60546f036ebba7be/apps/site/src/web/routes/ergopti/informations/contact.svelte
     publisher: Ergopti repository
     accessed: 2026-12-21
   - title: LICENSE (Ergopti repository)
