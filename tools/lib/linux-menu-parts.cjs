@@ -178,7 +178,7 @@ function statementEnd(unit, at) {
 	if (t[at].value === 'if') return unit.closes.get(at) + 1;
 	// A plain statement ends where a name follows a finished value: Lua has no
 	// terminator, and the part grammar holds no call statement to confuse it.
-	const operators = new Set(['and', 'or', 'not', 'then', 'in', 'do']);
+	const operators = new Set(['and', 'or', 'not']);
 	const finished = (token) =>
 		token.kind === 'string' ||
 		[')', ']', '}'].includes(token.value) ||
@@ -227,7 +227,7 @@ function headerDeclares(unit, at) {
 	return names;
 }
 
-/** Free names a header statement reads: not a field, not a keyword, not its own declaration. */
+/** Free names a header statement reads or assigns: not a field, not a keyword, not its own declaration. */
 function headerReads(unit, at, end) {
 	const t = unit.tokens,
 		declared = headerDeclares(unit, at),
@@ -238,9 +238,6 @@ function headerReads(unit, at, end) {
 		if (token.kind !== 'identifier' || LUA_WORDS.has(token.value)) continue;
 		if (['.', ':'].includes(t[index - 1]?.value)) continue;
 		if (index < valueAt && declared.includes(token.value)) continue;
-		// The boot guard assigns the facade it declared just before.
-		if (t[at].value === 'if' && t[index + 1]?.value === '=' && t[index + 2]?.value !== '=')
-			continue;
 		reads.push(token.value);
 	}
 	return reads;
@@ -377,13 +374,16 @@ function readPart(file, source) {
 	};
 }
 
+// What goes on with the value just written: a field, a method, a call or an index.
+const CONTINUES = ['.', ':', '(', '[', '{'];
+
 /** Whether the root holds `statement` verbatim as one top-level statement. */
 function rootHolds(root, statement) {
 	for (let at = 0; at < root.tokens.length; at++) {
 		if (root.depth[at] !== 0 || root.braces[at] !== undefined) continue;
 		const end = spells(root, at, statement);
 		if (end === null) continue;
-		if (['.', ':', '(', '[', '{'].includes(root.tokens[end]?.value)) continue;
+		if (CONTINUES.includes(root.tokens[end]?.value)) continue;
 		return true;
 	}
 	return false;
@@ -424,7 +424,12 @@ function composeLinuxMenuRoot(sources) {
 			continue;
 		}
 		const binding = partBinding(root, at - 5);
-		if (!binding || root.depth[binding.at] !== 0 || root.braces[binding.at] !== undefined)
+		if (
+			!binding ||
+			root.depth[binding.at] !== 0 ||
+			root.braces[binding.at] !== undefined ||
+			CONTINUES.includes(t[binding.end]?.value)
+		)
 			return refuse(
 				LINUX_MENU_ROOT + ': ' + t[at].value + ' is wired other than `local N = require(...).F`'
 			);

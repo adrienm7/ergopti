@@ -186,8 +186,16 @@ for (const [said, change] of [
 		'local _build_reload = require["menu.ui.builder.reload"].build',
 		'local _build_reload = require("menu.ui.builder.reload"):build()',
 		'local _build_reload = "menu.ui.builder.reload"',
+		'local 5 = require("menu.ui.builder.reload").build',
+		'local _build_reload = require("menu.ui.builder.reload"].build',
+		'local _build_reload = require["menu.ui.builder.reload").build',
+		...['.x', ':x()', '()', '["x"]', '{}'].map((more) => `${BIND}${more}`),
 		'do\nlocal _build_reload = require("menu.ui.builder.reload").build\nend'
 	].map((wiring) => [/menu\.ui\.builder\.reload is wired other than/, root(BIND, wiring)]),
+	[
+		/menu\.ui\.builder\.quit is wired other than/,
+		root('local _build_quit = require', '_build_quit = require')
+	],
 	[
 		/builder\.lua: _build_reload reads a foreign field/,
 		root(BIND, BIND.replace(').build', ')._build_reload'))
@@ -201,8 +209,11 @@ for (const [said, change] of [
 		'local _build_quit',
 		'function _build_quit() end',
 		'local x, _build_quit = 1',
+		'local x, _build_quit',
+		'local x, y, _build_quit',
 		'for _build_quit in x do end'
 	].map((write) => [/_build_quit is bound more than once/, root('return M', `${write}\nreturn M`)]),
+	[/_build_quit is bound more than once/, root('local M = {}', '_build_quit = nil\nlocal M = {}')],
 	[
 		/menu\.ui\.builder\.quit is bound in two places/,
 		(sources) => {
@@ -235,6 +246,8 @@ for (const [said, change] of [
 	...[
 		'M.build = _other',
 		'M:build()',
+		'M:build = _build_quit',
+		'M.build = "_build_quit"',
 		'M.build = 5',
 		'M["build"] = _build_quit',
 		'M.build(_build_quit)'
@@ -253,11 +266,20 @@ for (const [said, change] of [
 		/quit\.lua: unsupported top-level statement at `function`/,
 		quit('local TITLE', 'function x() end\nlocal TITLE')
 	],
-	[
+	...['', 'local x = 1', 'local x = 1\nreturn M', 'return M'].map((rest) => [
 		/dialogs\.lua: exports nothing/,
 		(sources) => {
-			sources[at('dialogs')] = 'local M = {}\nreturn M';
+			sources[at('dialogs')] = `local M = {}\n${rest}`;
 		}
+	]),
+	[
+		/quit\.lua: unsupported top-level statement at `;`/,
+		quit('end\nlocal TITLE', 'end;\nlocal TITLE')
+	],
+	[/reload\.lua: unsupported top-level statement at `;`/, reload(guarded, `${guarded};`)],
+	[
+		/quit\.lua: unsupported top-level statement at `do`/,
+		quit('-- a row', 'local A = 1 do local B = A end')
 	]
 ])
 	refused(said, change);
@@ -294,6 +316,7 @@ for (const [said, change] of [
 		/an import follows a definition: local TITLE = "Quit" \.\. "x"/,
 		quit('local TITLE = "Quit"', 'local TITLE = "Quit" .. "x"')
 	],
+	[/an import follows a definition: local COUNT = -5/, quit('COUNT = 12', 'COUNT = -5')],
 	[
 		/an import follows a definition: if x then y = 1 end/,
 		quit('local TITLE', 'if x then y = 1 end\nlocal TITLE')
@@ -301,6 +324,10 @@ for (const [said, change] of [
 	[
 		/`local A = Other` reads Other, which the module never declared/,
 		quit('-- a row', 'local A = Other')
+	],
+	[
+		/`if ok then Global = nil end` reads Global, which/,
+		reload(guarded, 'if ok then Global = nil end')
 	],
 	[/`local A = A` reads A, which/, quit('-- a row', 'local A = A')],
 	[/`local A, B = B` reads B, which/, quit('-- a row', 'local A, B = B')],
@@ -335,6 +362,20 @@ for (const [said, change] of [
 	[
 		/quit\.lua: the root reads Prompt, which only `local Prompt = require\("core\.prompt"\)` declares/,
 		root('_build_reload(Shared)', 'Prompt')
+	],
+	[/quit\.lua: the root reads Prompt, which/, root('local M = {}', 'Prompt = nil\nlocal M = {}')],
+	// A statement of the root is the part's only when it is the same to the byte, and whole.
+	[/quit\.lua: the root reads Shared, which/, quit('"core.shared"', "'core.shared'")],
+	...['.x', ':x()', '("x")', '["x"]', '{}'].map((more) => [
+		/quit\.lua: the root reads Shared, which/,
+		root('require("core.shared")', `require("core.shared")${more}`)
+	]),
+	[
+		/quit\.lua: the root reads Shared, which/,
+		root(
+			'local Shared = require("core.shared")',
+			'local function x()\n	local Shared = require("core.shared")\nend'
+		)
 	],
 	[
 		/quit\.lua: the root reads ask, which only `local ask = .*` binds/,
@@ -375,10 +416,63 @@ for (const change of [
 		'x._build_quit = nil\nlocal t = { _build_quit = 1 }\nif _build_quit == nil then end\nreturn M'
 	),
 	root('_build_reload(Shared)', 'Shared.Prompt, Shared:ask()'),
+	root('return M', 'f(x, _build_quit)\nlocal a = b, _build_quit\nreturn M'),
+	root('return M', 'return { f(1), [2] = 3, _build_quit = 1 }, _build_quit'),
+	root(BIND, `${BIND};`),
+	root(
+		'local M = {}\nlocal Shared = require("core.shared")',
+		'local Shared = require("core.shared")'
+	),
+	quit('ask(Prompt)', 'ask(Prompt, "(")'),
+	(sources) => {
+		quit('ask(Prompt)', 'ask(Prompt, Shared.Later, Shared:Later(), "Later")')(sources);
+		reload('local ask', 'local Later = require("core.later")\nlocal ask')(sources);
+	},
 	quit('ask(Prompt)', 'ask(Prompt, Shared.Later)'),
 	reload('x.M', 'x.M, x.y.M')
 ])
 	assert.equal(held(change).reason, undefined);
+
+// Each statement of a part's header stands alone, whatever its value ends with.
+for (const value of [
+	'ok and Clock or not ok',
+	'package.loaded',
+	'package["loaded"]',
+	'package:loaded()',
+	'type(package) == "table" and rawget(package, "x") or nil',
+	'{}',
+	'true',
+	'false',
+	'"x"',
+	'12',
+	'ask'
+]) {
+	const statement = `local Extra = ${value}`;
+	const { reason, source } = held(
+		reload('").ask\n', `").ask\n${statement}\nlocal Shared = require("core.shared")\n`)
+	);
+	assert.equal(reason, undefined, statement);
+	assert.equal(source.split(`${statement}\n`).length, 2, `${statement} is written once`);
+	assert.equal(source.split('local Shared =').length, 2, `the root holds what follows ${value}`);
+}
+
+// The dialogs may be bound by the root itself, ahead of the parts that bind them.
+const FIRST = 'local _build_quit = require("menu.ui.builder.quit").build';
+const rooted = held(root(FIRST, `local ask = require("menu.ui.builder.dialogs").ask\n${FIRST}`));
+assert.deepEqual(rooted.parts, composed.parts, rooted.reason);
+assert.equal(rooted.source.split('local function ask(').length, 2);
+
+// A module named menu_<section> builds that section.
+const about = parts.composeLinuxMenuRoot({
+	[ROOT]: 'local M = {}\nlocal _build_about = require("updater.ui.menu_about").build',
+	'linux/updater/ui/menu_about.lua': lines(
+		'local M = {}',
+		'local function _build_about() end',
+		'M.build = _build_about',
+		'return M'
+	)
+});
+assert.equal(about.source, 'local M = {}\nlocal function _build_about() end', about.reason);
 
 // ================================
 // ======= 3/ From the disk =======
