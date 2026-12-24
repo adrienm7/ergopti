@@ -246,6 +246,20 @@ replacement takes the clipboard route. Xvfb fed by uinput never shows it (it
 reads no evdev); the container proofs show it with XTest and warm the XTEST
 slave before the daemon starts.
 
+### project-linux-paste-waits-for-the-application
+
+Toolkits paste asynchronously: a key released right after Ctrl+V can land
+before the pasted text, so a paste must hold the keyboard. It holds it until
+the clipboard owner (`clipboard/adapters/owner_worker.lua`) reports that the
+focused application took the text, 120 ms at most. On X11 the report follows a
+server round trip, so the answer is already queued before any later key, and
+only the client that holds the keyboard focus counts: a clipboard manager
+reads too. On Wayland the owner sees no reader and its pipe may still be
+unread, so 30 ms are added. The user's clipboard goes back from a timer
+(`clipboard/adapters/owed_restore.lua`), because an application may ask twice.
+Action: settle that restore before any new use of the clipboard, and never
+release the keyboard on the chord alone.
+
 ### project-linux-touchpad-gestures-share-the-touches-with-the-desktop
 
 The gesture reader decodes the touchpad evdev node without a grab, so the desktop
@@ -403,7 +417,9 @@ re-landed 2026-12-21): the guard's key checks (`text_automation()`,
 Its listener sends one on every AT-SPI focus, activation and
 focused-control role event (`object:property-change:accessible-role`: a GTK
 entry hidden into a password field keeps its object and sends no focus event),
-and its heartbeats keep that receipt's lease. Chromium and Electron answer a
+and its heartbeats keep that receipt's lease. Chromium sends no role event for
+the same change (measured 2026-12-24, `<input>` type switched by script), so the
+worker also asks the held field its role on each caret move and once per lease. Chromium and Electron answer a
 fresh query in about 20 ms, the whole `focus_barrier_timeout_ms`, so each key
 used to wait it twice. Action: never call `watch.barrier()` from a key
 callback, a key's `capture_text_owner(nil, true)` included (it waited on every
@@ -446,6 +462,17 @@ Ubuntu 22.04), was never started by the daemon, and broke its whole config on
 one free-text action. No Linux release had been installed, so nothing
 migrates an old kanata unit. Action: do not reintroduce an external remapper or a `kanata.kbd` release asset; change
 tap-hold behaviour in the engine and its loader/writer, with Lua tests.
+
+### project-linux-a-key-set-apart-has-a-code-of-its-own
+
+A key that `[keyboards]` of tap_hold.toml sets apart on one keyboard is another key to `tap_hold/engine/engine.lua`: its
+evdev code plus an offset per keyboard (`key_table.lua`), so its hold, taps and dance never mix with the same key
+elsewhere. `key_code(code, source)` gives that code at the entry of `process`, and `native(code)` takes it off wherever a code leaves the engine or
+is looked up in a table of evdev codes (rows, the layout's text, the navigation layer, the modifier tables). A missed one
+sends a code no keyboard has, or misses a rule. The pair engine asks `base_code` for the same reason: key combinations
+are common to every keyboard, but the first key's hold lives under the code of the keyboard it is held on. Action: a new
+lookup by code in the engine goes through `native`, and a new read of the base engine's state from outside through
+`key_code`; `keyboards-apart` plays both keyboards through the real hook.
 
 ### project-linux-script-chords-decide-in-the-consumption-callback
 
@@ -838,6 +865,10 @@ moves the start is the precompiled-bytecode package, decided and implemented on
 maintainer-decisions): in an installed tree the load phase went 200 → 90 ms
 and spawn to ready 488 → 355 ms (`tests/hardware/run_bytecode_installed_tree.py`).
 A dev checkout still compiles from source.
+The release tarball's private runtime (`linux/runtime`) is never compiled: its
+luaposix carries one file in Lua 5.3 syntax, and until 2026-12-24 that file made
+every packaged installation start from source. A tree built from a checkout has
+no runtime, so only a real package shows such a fault.
 
 ### project-linux-layout-proof-reuses-the-keymap-between-notifications
 
@@ -1571,3 +1602,34 @@ it as an override. The binary is only the per-user pinned runtime of
 Ollama as available. Linux has no saved port setting, so no key migrates. Never
 point a test at 11434 to stand for Ergopti's own daemon:
 `test_owned_ollama_coexistence.lua` holds a fake system daemon there.
+
+### project-linux-published-updaters-run-against-today-s-package
+
+An installed copy updates with the code it already has, so only running that
+code shows that it still can. The install stage's lot « Update from the
+published releases » (`tools/diagnostics/linux_update_proof.py`) installs
+v1.1.5, the last stable release and the last prerelease as published, and each
+one updates itself to the package of the run. GitHub is a local HTTPS server
+under GitHub's own names, inside private network and mount namespaces, so not a
+byte of the published code changes. It needs root for the namespaces only.
+
+What the three accept, read in their `installer.lua`: the archive holds
+`linux`, `_shared`, `bin` and `install.sh`, all of them and nothing else, and
+`_shared/build_stamp.txt` names the release's version. A fifth top-level entry,
+or `_shared` under another name, blocks every installed Linux copy. They ask
+for a page of 20 releases and refuse a longer answer, look their package up by
+the name of their own time (`linux-release-aliases.cjs`), and need its
+`.sha256`. The signature is reported, never required.
+
+### project-windows-published-updaters-run-against-today-s-application
+
+The Windows launch job ends with the same proof (`windows_update_proof.py`):
+v1.1.5, the last stable release and the last prerelease run unmodified, their
+own background check finds the release, and the proof posts the notification
+click (0x404 with 0x405) and presses the update window's first button. It reads
+nothing inside the new application, but the replacement keeps it only when it
+reports a finished start. Two traps met on 2026-12-24: the date of the last
+check lives in `HKCU\Software\<application>\Storage`, whatever LOCALAPPDATA
+says, so a second version on the same machine never checks unless the key is
+removed; and port 80 is taken on the runners, so the certificate's revocation
+list needs another one. The macOS proof is `macos_update_proof.py`.

@@ -2,12 +2,12 @@
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
 		"files": 4195,
-		"total": 18502,
-		"complex_function": 3173,
-		"long_function": 4943,
-		"dead_export": 888,
+		"total": 18495,
+		"complex_function": 3172,
+		"long_function": 4941,
+		"dead_export": 886,
 		"duplicate_block": 3380,
-		"long_file": 5800,
+		"long_file": 5798,
 		"import_cycle": 318
 	},
 	"files": {
@@ -2420,9 +2420,9 @@
 			"duplicate_block": 1
 		},
 		"apps/ergoptia/src/linux/tap_hold/engine/engine.lua": {
-			"complex_function": 7,
-			"long_file": 14,
-			"long_function": 3
+			"complex_function": 6,
+			"long_file": 13,
+			"long_function": 2
 		},
 		"apps/ergoptia/src/linux/tap_hold/engine/loader.lua": {
 			"complex_function": 2,
@@ -11715,7 +11715,7 @@
 			"complex_function": 7,
 			"duplicate_block": 5,
 			"long_file": 78,
-			"long_function": 15
+			"long_function": 14
 		},
 		"packages/analysis/analyzer/src/web/corpus_files.js": {
 			"long_file": 2
@@ -11737,7 +11737,7 @@
 		"packages/analysis/optimizer/src/web/optimizer_page.js": {
 			"complex_function": 2,
 			"duplicate_block": 3,
-			"long_file": 26,
+			"long_file": 25,
 			"long_function": 5
 		},
 		"packages/analysis/optimizer/src/web/optimizer_runner.js": {
@@ -14061,7 +14061,7 @@
 			"long_function": 19
 		},
 		"tools/test/browser/layout-optimizer.playwright.cjs": {
-			"dead_export": 4,
+			"dead_export": 3,
 			"duplicate_block": 5,
 			"long_file": 10,
 			"long_function": 3
@@ -14465,7 +14465,7 @@
 		},
 		"tools/test/screen-reader/phrases.cjs": {
 			"complex_function": 1,
-			"dead_export": 3
+			"dead_export": 2
 		},
 		"tools/test/screen-reader/readers.cjs": {
 			"dead_export": 1,

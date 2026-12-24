@@ -22,7 +22,7 @@ _L4RefreshNonselected() {
 		}
 		Scan := (*) => HotstringExtensions_Scan(HotstringExtensions_Roots(Directory, Directory . "missing", Directory . "missing-registry\"))
 		Options := Map("local_dir", LocalDir, "selected", (*) => "other", "packs", (*) => [],
-			"scan", Scan, "reload", Reload, "write_selection", Write)
+			"scan", Scan, "apply_packs", (*) => false, "reload", Reload, "write_selection", Write)
 		Done(Ok) => Result := Ok
 		Assert(%Refresh%("ergol", "install", Done, Options))
 		AssertEqual(Calls, 1, "a nonselected extension requires the same successor discovery")

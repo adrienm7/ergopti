@@ -42,7 +42,8 @@ const { writeOrCheck } = require('../lib/generated-file.cjs');
 const products = require('../lib/products.cjs');
 const competitors = require('../lib/competitors.cjs');
 const { siteProducts } = require('../lib/competitors-site.cjs');
-const { loadTranslations } = require('../lib/competitors-translation.cjs');
+const translation = require('../lib/competitors-translation.cjs');
+const { translatedReadme } = require('../lib/readme-translation.cjs');
 const { loadModules } = require('../lib/modules.cjs');
 const { gitPaths } = require('../lib/git-paths.cjs');
 const { loadInventory } = require('../test/lib/js-feature-inventory.cjs');
@@ -151,12 +152,36 @@ function apiOf(rel) {
 }
 
 /**
+ * The README of a package in the other languages of the site.
+ * @param {string} dir The package's folder.
+ * @param {object} english The parts of its README.md.
+ * @param {{files: object[], byId: Map<string, object>, texts: object}} compared The products
+ *   compared, whose section nobody writes.
+ * @returns {Record<string, {description: string, sections: object[]}>} The words by language.
+ * @throws {Error} When a package has none.
+ */
+function readmeTranslations(dir, english, { files, byId, texts }) {
+	const file = files.find((entry) => entry.dir === dir);
+	return Object.fromEntries(
+		translation.LANGUAGES.map((language) => {
+			const rel = `${dir}/README.${language}.md`;
+			const text = readRepo(rel);
+			if (text === null) throw new Error(`${rel}: missing; the site shows every package in it`);
+			const { description, sections } = translatedReadme(english, text, rel);
+			if (file) sections.push(translation.translatedSection(file, byId, language, texts[language]));
+			return [language, { description, sections }];
+		})
+	);
+}
+
+/**
  * One module of the registry, as the site presents it.
  * @param {object} module A loadModules() entry.
+ * @param {object} compared The products compared, for readmeTranslations().
  * @returns {object} The package or app.
  * @throws {Error} When its README or package.json is missing.
  */
-function moduleEntry(module) {
+function moduleEntry(module, compared) {
 	const readmeRel = `${module.dir}/README.md`;
 	const readme = readRepo(readmeRel);
 	if (readme === null) throw new Error(`${readmeRel}: missing`);
@@ -188,6 +213,9 @@ function moduleEntry(module) {
 		test: module.test,
 		where: module.where,
 		readme: parts,
+		...(module.kind === 'package' && {
+			translations: readmeTranslations(module.dir, parts, compared)
+		}),
 		changelog: changelog === null ? [] : extract.changelogReleases(changelog, changelogRel),
 		// An app is run, not imported: its entry starts it and exports nothing.
 		api: module.kind === 'app' ? { style: 'app', items: [] } : apiOf(entryRel)
@@ -399,12 +427,16 @@ function counts({ modules, actionRows, hotstringSummary, layoutRows }) {
 function buildModel() {
 	const en = englishLocale();
 	const registry = loadModules();
-	const all = registry.map(moduleEntry).sort((a, b) => a.dir.localeCompare(b.dir));
+	const files = competitors.loadCompetitors();
+	const texts = translation.loadTranslations(files);
+	const compared = { files, byId: competitors.products(files), texts };
+	const all = registry
+		.map((module) => moduleEntry(module, compared))
+		.sort((a, b) => a.dir.localeCompare(b.dir));
 	const { modules, missingLabels, missingReasons } = settingsModules(en);
 	const actionRows = actions();
 	const hotstringSummary = hotstrings();
 	const layoutRows = layouts();
-	const compared = competitors.loadCompetitors();
 	const productNames = Object.fromEntries(
 		Object.entries(readJson(products.MANIFEST_REL).products).map(([id, product]) => [
 			id,
@@ -423,8 +455,8 @@ function buildModel() {
 		hotstrings: hotstringSummary,
 		layouts: layoutRows,
 		platforms: platformStatus(en),
-		comparisons: siteProducts(compared),
-		comparison_translations: loadTranslations(compared),
+		comparisons: siteProducts(files),
+		comparison_translations: texts,
 		counts: counts({ modules, actionRows, hotstringSummary, layoutRows }),
 		gaps: {
 			missing_english_labels: [...new Set(missingLabels)].sort(),

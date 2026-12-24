@@ -85,12 +85,33 @@ function M.is_backup(name)
 	return stem:sub(start + #BACKUP_INFIX):find("^[%d%-]+$") ~= nil
 end
 
+-- The identity and label of each personal file met so far, by its components. Both
+-- depend on nothing else, and every hotstring of a file carries its own copy.
+local Known = {}
+
+--- Encode components already admitted by describe.
+--- @param components table Dense valid components.
+--- @return table identity Its id and label.
+local function identify(components)
+	local encoded, labels = {}, {}
+	for index, component in ipairs(components) do
+		assert(Utf8.len(component) ~= nil, "invalid personal-file component")
+		labels[index] = component
+		encoded[index] = component:gsub(".", function(byte) return string.format("%02x", byte:byte()) end)
+	end
+	local last = components[#components]
+	assert(last:sub(-#EXTENSION):lower() == EXTENSION,
+		"personal source is not a TOML filename")
+	labels[#labels] = last:sub(1, -#EXTENSION - 1)
+	return { id = NAMESPACE .. table.concat(encoded, SEPARATOR), label = table.concat(labels, LABEL_SEPARATOR) }
+end
+
 --- Preserve actual filename components, independent of labels or activation groups.
 --- @param components table Dense relative filename components, including .toml.
 --- @return table descriptor Fresh id, components and label fields.
 function M.describe(components)
 	assert(type(components) == "table" and #components > 0, "invalid personal-file components")
-	local count, copied, encoded, labels = 0, {}, {}, {}
+	local count, copied = 0, {}
 	for key in pairs(components) do
 		assert(type(key) == "number" and key % 1 == 0 and key >= 1 and key <= #components,
 			"invalid personal-file component array")
@@ -99,17 +120,12 @@ function M.describe(components)
 	assert(count == #components, "sparse personal-file components")
 	for index, component in ipairs(components) do
 		assert(type(component) == "string" and component ~= "" and component ~= "." and component ~= ".."
-			and not component:find("/", 1, true) and not component:find("\0", 1, true)
-			and Utf8.len(component) ~= nil, "invalid personal-file component")
-		copied[index], labels[index] = component, component
-		encoded[index] = component:gsub(".", function(byte) return string.format("%02x", byte:byte()) end)
+			and not component:find("/", 1, true) and not component:find("\0", 1, true), "invalid personal-file component")
+		copied[index] = component
 	end
-	local last = copied[#copied]
-	assert(last:sub(-#EXTENSION):lower() == EXTENSION,
-		"personal source is not a TOML filename")
-	labels[#labels] = last:sub(1, -#EXTENSION - 1)
-	return { id = NAMESPACE .. table.concat(encoded, SEPARATOR), components = copied,
-		label = table.concat(labels, LABEL_SEPARATOR) }
+	local path = table.concat(copied, "/")
+	Known[path] = Known[path] or identify(copied)
+	return { id = Known[path].id, components = copied, label = Known[path].label }
 end
 
 --- Decode only canonical identities; aliases, malformed UTF-8 and traversal refuse.
@@ -202,14 +218,19 @@ PersonalFileIsBackup(Name) {
 	return RegExMatch(SubStr(Stem, Position + StrLen(Infix)), "^[0-9-]+$") ? true : false
 }
 
-/** Builds an exact relative personal-source identity without choosing a runtime group. */
-PersonalFileDescribe(Components) {
-	if !(Components is Array) || Components.Length == 0
-		throw TypeError("Invalid personal-file components.")
-	Copied := [], Encoded := [], Labels := []
+/**
+ * The identity and label of each personal file met so far, by its components. Both
+ * depend on nothing else, and every hotstring of a file carries its own copy.
+ */
+_PersonalFileIdentities() {
+	static Known := Map()
+	return Known
+}
+
+/** Encodes components already admitted by PersonalFileDescribe. */
+_PersonalFileIdentify(Components) {
+	Encoded := [], Labels := []
 	for _, Component in Components {
-		if !(Component is String) || Component == "" || Component == "." || Component == ".." || InStr(Component, "/")
-			throw TypeError("Invalid personal-file component.")
 		Size := StrPut(Component, "UTF-8")
 		Bytes := Buffer(Size, 0)
 		StrPut(Component, Bytes, "UTF-8")
@@ -218,11 +239,10 @@ PersonalFileDescribe(Components) {
 		Hex := ""
 		loop Size - 1
 			Hex .= Format("{:02x}", NumGet(Bytes, A_Index - 1, "UChar"))
-		Copied.Push(Component)
 		Encoded.Push(Hex)
 		Labels.Push(Component)
 	}
-	Last := Copied[Copied.Length]
+	Last := Components[Components.Length]
 	Extension := @EXTENSION@
 	if StrLower(SubStr(Last, -StrLen(Extension))) != Extension
 		throw TypeError("Personal source is not a TOML filename.")
@@ -232,7 +252,24 @@ PersonalFileDescribe(Components) {
 		Identity .= (Position > 1 ? @SEPARATOR@ : "") . Hex
 	for Position, Part in Labels
 		Label .= (Position > 1 ? @LABEL_SEPARATOR@ : "") . Part
-	return Map("id", Identity, "components", Copied, "label", Label)
+	return { id: Identity, label: Label }
+}
+
+/** Builds an exact relative personal-source identity without choosing a runtime group. */
+PersonalFileDescribe(Components) {
+	if !(Components is Array) || Components.Length == 0
+		throw TypeError("Invalid personal-file components.")
+	Copied := [], Path := ""
+	for _, Component in Components {
+		if !(Component is String) || Component == "" || Component == "." || Component == ".." || InStr(Component, "/")
+			throw TypeError("Invalid personal-file component.")
+		Copied.Push(Component)
+		Path .= Component . "/"
+	}
+	Known := _PersonalFileIdentities()
+	if !Known.Has(Path)
+		Known[Path] := _PersonalFileIdentify(Copied)
+	return Map("id", Known[Path].id, "components", Copied, "label", Known[Path].label)
 }
 
 /** Returns exact components only for canonical reversible descriptor identities. */

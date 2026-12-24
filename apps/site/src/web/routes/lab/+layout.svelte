@@ -5,10 +5,10 @@
 MODULE: Ergopti Lab Section Layout
 DESCRIPTION:
 Ergopti Lab is an app-like workspace: under the site header, a slim tab
-bar (« Éditer », « Comparer », « Optimiser », « Essayer », from siteNavigation.js) and the framed tool,
+bar (« Éditer », « Analyser », « Essayer », from siteNavigation.js) and the framed tool,
 which takes the full width and the rest of the viewport height and scrolls
 inside itself. The site page around it does not scroll. The editor's
-« Compare with other layouts » opens the « Comparer » tab, which takes the
+« Compare with other layouts » opens the « Analyser » tab, which takes the
 layout the editor stored for this tab; the optimizer's « Open in the editor »
 opens « Éditer », which takes the layout the optimizer stored the same way.
 « Apparence » chooses the framed tools' light or dark theme (or the
@@ -116,12 +116,18 @@ stays one row and the workspace keeps the screen (WCAG 1.4.4, 1.4.10).
 		return product.current.display;
 	}
 
+	let shown = $derived.by(() => {
+		const here = page.url.pathname.replace(/\/$/, '');
+		const entry = LAB_PAGES.find(({ route }) => here === resolve(route));
+		return entry?.within ?? entry?.route;
+	});
 	let items = $derived(
-		LAB_PAGES.map((entry) => ({
+		LAB_PAGES.filter((entry) => !entry.within).map((entry) => ({
 			href: resolve(entry.route),
 			label: entry.label ?? productName(entry.product),
 			icon: entry.icon,
-			current: page.url.pathname.replace(/\/$/, '') === resolve(entry.route)
+			// The page shown, or the one it is a tab of (the Optimiser, of the analyser).
+			current: entry.route === shown
 		}))
 	);
 	let currentLabel = $derived(items.find((item) => item.current)?.label);

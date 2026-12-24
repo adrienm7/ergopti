@@ -31,7 +31,10 @@
 ---    hangs rather than failing, which is why the display server decides.
 --- 3. The paste keystroke goes through uinput like everything else, so it obeys
 ---    the same grab and the same ordering as the rest of an injection.
---- 4. Bounded waits everywhere. A clipboard tool with no selection owner blocks
+--- 4. A paste holds the keyboard only until the application took the text
+---    (paste_report.lua); the saved clipboard goes back later from a timer
+---    (owed_restore.lua), which every other use of the clipboard settles first.
+--- 5. Bounded waits everywhere. A clipboard tool with no selection owner blocks
 ---    forever by design; every read and write has a timeout so an expansion cannot
 ---    wedge the daemon.
 --- ==============================================================================
@@ -42,6 +45,10 @@ local Logger = require("core.logger.engine.shim")
 local Shell = require("core.process.adapters.shell_runner")
 local DisplayServer = require("core.ui.engine.display_server")
 local EvdevCodes = require("platform.input.evdev_codes")
+local OwedRestore = require("clipboard.adapters.owed_restore")
+local PasteReport = require("clipboard.adapters.paste_report")
+local Targets = require("clipboard.adapters.targets")
+local Timings = require("core.timing.engine.timings")
 local SystemCommands = require("core.process.engine.system_commands")
 
 local LOG = "clipboard.adapters.clipboard"
@@ -183,6 +190,7 @@ end
 --- Reads the clipboard.
 --- @return string The contents, or "" when empty or unreadable.
 function M.read()
+	OwedRestore.settle()
 	local b = backend()
 	if not b then return "" end
 	return Shell.exec(b.read)
@@ -213,12 +221,6 @@ local function write_backend_checked(selected_backend, text)
 	return ran and result == true
 end
 
--- The text targets a transient payload is offered under, as wl-copy and xclip
--- offer plain text, then the hint Klipper, CopyQ and GPaste read to leave an
--- item out of their history.
-local TRANSIENT_TEXT_TARGETS = { "text/plain;charset=utf-8", "UTF8_STRING", "text/plain", "STRING", "TEXT" }
-local TRANSIENT_HINT = { name = "x-kde-passwordManagerHint", data = "secret" }
-
 -- The daemon arms the hint once at boot (arm_transient_hint). Unarmed, a
 -- transient write is the session writer's, as for any other process that
 -- loads this adapter (field run, hardware harnesses, unit fakes).
@@ -237,15 +239,8 @@ function M.restore_failures()
 	return _restore_failures
 end
 
---- The targets of one transient payload.
---- @param text string Payload.
---- @return table targets Ordered { { name, data } }.
-function M.transient_targets(text)
-	local targets = {}
-	for _, name in ipairs(TRANSIENT_TEXT_TARGETS) do targets[#targets + 1] = { name = name, data = text } end
-	targets[#targets + 1] = { name = TRANSIENT_HINT.name, data = TRANSIENT_HINT.data }
-	return targets
-end
+-- The targets of one transient payload (targets.lua).
+M.transient_targets = Targets.transient
 
 --- Lets the payloads the driver pastes and then restores carry the hint.
 --- The owner is probed at the first such write, not here, so boot spawns
@@ -261,8 +256,10 @@ end
 --- reaches clipboard managers, which is said once.
 --- @param selected_backend table
 --- @param text string
+--- @param reported boolean|nil True to learn when an application takes the text.
 --- @return boolean
-local function write_transient_checked(selected_backend, text)
+--- @return table|nil report The owner's report (owner.lua), nil when none can be had.
+local function write_transient_checked(selected_backend, text, reported)
 	if not _transient_armed then return write_backend_checked(selected_backend, text) end
 	if _transient_owner == nil then
 		_transient_owner = require("clipboard.adapters.owner").available() == true
@@ -271,7 +268,8 @@ local function write_transient_checked(selected_backend, text)
 		end
 	end
 	if not _transient_owner then return write_backend_checked(selected_backend, text) end
-	if require("clipboard.adapters.owner").write(M.transient_targets(text)) == true then return true end
+	local taken, report = require("clipboard.adapters.owner").write(M.transient_targets(text), reported)
+	if taken == true then return true, report end
 	-- A probe that passes does not prove the owner can keep the selection: on
 	-- KDE Plasma's Wayland it was refused on every paste, each refusal costing
 	-- its timeout. The session's writer carries the payload from then on.
@@ -286,33 +284,6 @@ function M._reset_transient_hint_for_tests()
 	_transient_armed, _transient_owner = false, nil
 end
 
--- Targets that carry the text the writer restores, or ICCCM bookkeeping
--- with no payload of its own. Anything else (text/html, image/png, a file
--- manager's copied files...) is a format the single-type writers cannot
--- offer back alongside the text.
-local TEXT_EQUIVALENT_TARGETS = {
-	["TARGETS"] = true, ["TIMESTAMP"] = true, ["MULTIPLE"] = true,
-	["SAVE_TARGETS"] = true, ["DELETE"] = true, ["INSERT_SELECTION"] = true,
-	["INSERT_PROPERTY"] = true, ["UTF8_STRING"] = true, ["STRING"] = true,
-	["TEXT"] = true, ["COMPOUND_TEXT"] = true, ["text/plain"] = true,
-}
-
--- ICCCM bookkeeping an owner answers itself; it carries no saved payload.
-local BOOKKEEPING_TARGETS = {
-	["TARGETS"] = true, ["TIMESTAMP"] = true, ["MULTIPLE"] = true, ["SAVE_TARGETS"] = true,
-	["DELETE"] = true, ["INSERT_SELECTION"] = true, ["INSERT_PROPERTY"] = true,
-}
-
---- Whether one advertised target is the restored text or bookkeeping.
---- @param target string One line of the type listing.
---- @return boolean
-local function is_text_equivalent_target(target)
-	if TEXT_EQUIVALENT_TARGETS[target] then return true end
-	-- text/plain;charset=utf-8 and its spelling variants name the same text.
-	local charset = target:lower():match("^text/plain%s*;%s*charset%s*=%s*\"?([%w%-_]+)\"?$")
-	return charset == "utf-8" or charset == "utf8"
-end
-
 --- Lists the clipboard formats a restore of the text alone would destroy.
 --- @param selected_backend table
 --- @return boolean ok False when the formats could not be enumerated.
@@ -325,8 +296,8 @@ local function formats_lost_by_text_restore(selected_backend)
 	local lost, offers_text = {}, false
 	for line in listing:gmatch("[^\r\n]+") do
 		local target = require("core.text.engine.utils_core").trim(line)
-		if target ~= "" and not is_text_equivalent_target(target) then lost[#lost + 1] = target
-		elseif target ~= "" and not BOOKKEEPING_TARGETS[target] then offers_text = true end
+		if target ~= "" and not Targets.is_text_equivalent(target) then lost[#lost + 1] = target
+		elseif target ~= "" and not Targets.BOOKKEEPING[target] then offers_text = true end
 	end
 	return true, lost, offers_text
 end
@@ -345,7 +316,7 @@ local function read_all_targets(selected_backend)
 	local targets, seen, total = {}, {}, 0
 	for line in listing:gmatch("[^\r\n]+") do
 		local name = require("core.text.engine.utils_core").trim(line)
-		if name ~= "" and not BOOKKEEPING_TARGETS[name] and not seen[name] then
+		if name ~= "" and not Targets.BOOKKEEPING[name] and not seen[name] then
 			seen[name] = true
 			local read_ok, data = Shell.exec_checked(selected_backend.read_target(name))
 			if not read_ok then
@@ -464,11 +435,19 @@ local function wait_checked(sleep_ms, duration_ms)
 	return ok and result ~= false
 end
 
+--- What the waits around a paste depend on (paste_report.lua settle).
+local function paste_session(sleep_ms)
+	return { wait = function(ms) return wait_checked(sleep_ms, ms) end, wayland = DisplayServer.is_wayland(),
+		wanted = Targets.TEXT_NAMES, settle_ms = SETTLE_MS, delay_ms = RESTORE_DELAY_MS,
+		poll_ms = Timings.ms("adapters", "clipboard_taken_poll_ms") }
+end
+
 --- Reads one trustworthy clipboard snapshot.
 --- @return boolean ok
 --- @return string contents
 --- @return string|nil error_message
 function M.read_checked()
+	OwedRestore.settle()
 	local selected_backend = backend()
 	if not selected_backend then
 		local _, why = M.is_available()
@@ -486,7 +465,7 @@ local function concealed(selected_backend)
 	local ok, types = Shell.exec_checked(selected_backend.list_types)
 	if not ok then return nil end
 	for offered in types:gmatch("[^\r\n]+") do
-		if offered == TRANSIENT_HINT.name then return true end
+		if offered == Targets.HINT.name then return true end
 	end
 	return false
 end
@@ -499,6 +478,7 @@ end
 --- @return string|nil text
 --- @return string|nil reason "empty", "concealed" or "unreadable".
 function M.read_for_display()
+	OwedRestore.settle()
 	local selected_backend = backend()
 	if not selected_backend then return nil, "unreadable" end
 	local before = concealed(selected_backend)
@@ -541,6 +521,7 @@ end
 --- @return string|nil reason Why there is none: "unsupported" when the session
 ---   can never have one, "unreadable" when this read failed.
 function M.change_counter()
+	OwedRestore.settle()
 	if DisplayServer.is_wayland() then return require("clipboard.adapters.wayland_selection_counter").read() end
 	if not DisplayServer.is_x11() then return nil, "unsupported" end
 	if not Shell.has_command("xclip") then
@@ -611,6 +592,7 @@ end
 --- @param text string
 --- @return boolean
 function M.write(text)
+	OwedRestore.settle()
 	local b = backend()
 	if not b then return false end
 	return write_backend_checked(b, text)
@@ -621,6 +603,7 @@ end
 --- @param text string
 --- @return boolean
 function M.write_transient(text)
+	OwedRestore.settle()
 	local b = backend()
 	if not b then return false end
 	return write_transient_checked(b, text)
@@ -662,14 +645,16 @@ end
 --- @param admission function|nil Full-phase destination check.
 --- @param selected_backend table Captured clipboard command owner.
 --- @param text string Expected clipboard payload.
+--- @param report table|nil The owner's report, whose earlier lines are dropped here.
 --- @return boolean True only when the complete chord reached the wire.
-local function press_paste(uinput, admission, selected_backend, text)
+local function press_paste(uinput, admission, selected_backend, text, report)
 	local key_v = M.paste_keycode()
 	if not admitted(admission) then return false end
 	-- A copy during the settle delay changes what Ctrl+V would insert. A
 	-- successful setter alone cannot authorize pasting another owner's bytes.
 	if holds_pasted_text(selected_backend, text) ~= true then return false end
 	if not admitted(admission) then return false end
+	PasteReport.discard(report)
 	if uinput.emit(EvdevCodes.KEY_LEFTCTRL, VALUE_DOWN) ~= true then return false end
 	if uinput.emit(key_v, VALUE_DOWN) ~= true then return false end
 	if uinput.emit(key_v, VALUE_UP) ~= true then return false end
@@ -688,6 +673,7 @@ function M.new_paste_stage(text, sleep_ms, key_v, admission)
 	assert(type(text) == "string" and text ~= "" and type(key_v) == "number", "invalid clipboard preparation")
 	local stage, b, saved = {}, nil, nil
 	local busy, revoked, restore_required, prepared = false, false, false, false
+	local report, restore_left_ms = nil, 0
 	local function current()
 		return not revoked and admitted(admission) and not revoked
 	end
@@ -714,11 +700,18 @@ function M.new_paste_stage(text, sleep_ms, key_v, admission)
 	--- Restoration is best effort and attempted once: a refusal is logged and
 	--- given up, never kept as debt that would stop the keyboard or refuse the
 	--- daemon's shutdown (maintainer decision, 2026-11-25).
+	--- @param delivered boolean|nil True after paste(channel, true): what is left
+	---   of the fixed delay passes first, off the caller's thread.
 	--- @return boolean settled
 	--- @return boolean restored False when the previous content was given up.
-	function stage.close()
+	function stage.close(delivered)
+		if delivered and restore_left_ms > 0 and not revoked then
+			OwedRestore.owe(stage.close, restore_left_ms)
+			return true, true
+		end
 		revoked = true
 		if busy then return false, false end
+		if report then report.close(); report = nil end
 		if restore() then return true, not stage.restore_failed end
 		restore_required, saved, stage.restore_failed = false, nil, true
 		_restore_failures = _restore_failures + 1
@@ -729,6 +722,7 @@ function M.new_paste_stage(text, sleep_ms, key_v, admission)
 	--- @return boolean ready
 	function stage.prepare()
 		if busy or revoked or prepared then return false end
+		OwedRestore.settle()
 		busy = true
 		local ok, ready = pcall(function()
 			if not current() then return false end
@@ -740,9 +734,11 @@ function M.new_paste_stage(text, sleep_ms, key_v, admission)
 			if not current() then return false end
 			-- A failed/throwing setter may already have changed the clipboard.
 			restore_required = true
-			if not write_transient_checked(b, text) then return false end
+			local written
+			written, report = write_transient_checked(b, text, true)
+			if not written then return false end
 			if not current() then return false end
-			if not wait_checked(sleep_ms, SETTLE_MS) then return false end
+			if not PasteReport.settle(report, paste_session(sleep_ms)) then return false end
 			return current()
 		end)
 		busy = false
@@ -753,20 +749,25 @@ function M.new_paste_stage(text, sleep_ms, key_v, admission)
 	--- Pastes only while the clipboard still contains the prepared bytes.
 	--- The final read may retire the destination, so admission follows it again.
 	--- @param channel table Checked short output transaction.
+	--- @param until_taken boolean|nil True returns once the application took the
+	---   text; the caller then ends the stage with close(true).
 	--- @return boolean issued
-	function stage.paste(channel)
+	function stage.paste(channel, until_taken)
 		if busy or revoked or not prepared then return false end
 		busy = true
 		local ok, issued = pcall(function()
 			if not current() then return false end
 			if holds_pasted_text(b, text) ~= true then return false end
 			if not current() then return false end
+			PasteReport.discard(report)
 			if channel.emit(EvdevCodes.KEY_LEFTCTRL, VALUE_DOWN) ~= true then return false end
 			if not current() then return false end
 			if channel.emit(key_v, VALUE_DOWN) ~= true then return false end
 			if channel.emit(key_v, VALUE_UP) ~= true then return false end
 			if channel.emit(EvdevCodes.KEY_LEFTCTRL, VALUE_UP) ~= true then return false end
-			return wait_checked(sleep_ms, RESTORE_DELAY_MS)
+			local waited
+			waited, restore_left_ms = PasteReport.wait_taken(until_taken and report or nil, paste_session(sleep_ms))
+			return waited
 		end)
 		busy = false
 		return ok and issued == true
@@ -800,6 +801,7 @@ function M.paste_text(text, uinput, sleep_ms, admission)
 	end
 
 	if not admitted(admission) then return false end
+	OwedRestore.settle()
 	local snapshot_ok, saved, snapshot_error = read_restorable_snapshot(b)
 	if not snapshot_ok then
 		Logger.error(LOG, "paste_text(): could not snapshot the clipboard via %s — %s.",
@@ -808,7 +810,8 @@ function M.paste_text(text, uinput, sleep_ms, admission)
 	end
 
 	if not admitted(admission) then return false end
-	if not write_transient_checked(b, text) then
+	local written, report = write_transient_checked(b, text, true)
+	if not written then
 		-- A failed launcher may already have transferred ownership, or another
 		-- application may have copied. Restore only identifiable contents.
 		local read_ok, current = read_backend_checked(b)
@@ -821,28 +824,35 @@ function M.paste_text(text, uinput, sleep_ms, admission)
 		return false
 	end
 
+	local restore_left_ms = 0
 	local paste_ok, issued = pcall(function()
 		if not admitted(admission) then return false end
-		if not wait_checked(sleep_ms, SETTLE_MS) then return false end
+		if not PasteReport.settle(report, paste_session(sleep_ms)) then return false end
 		-- The shortcut lookup may query the layout, so validate after it and
 		-- immediately before Ctrl DOWN, not merely before the settle delay.
-		if not press_paste(uinput, admission, b, text) then return false end
-		if not wait_checked(sleep_ms, RESTORE_DELAY_MS) then return false end
+		if not press_paste(uinput, admission, b, text, report) then return false end
+		local waited
+		waited, restore_left_ms = PasteReport.wait_taken(report, paste_session(sleep_ms))
+		if not waited then return false end
 		return admitted(admission)
 	end)
+	if report then report.close() end
 
 	-- Restored even when it was empty: an owned "" is written back and an
 	-- unowned clipboard is cleared, which leaves it as the user left it;
 	-- skipping the restore would leave our replacement sitting there.
 	-- Best effort: a refused restore is reported to the caller and logged, and
 	-- the paste that was issued still counts as delivered.
-	local held = holds_pasted_text(b, text)
 	local restore_failure = nil
-	if held == nil or (held and not restore_snapshot(b, saved)) then
-		Logger.error(LOG, "paste_text(): the previous clipboard content could not be put back.")
-		_restore_failures = _restore_failures + 1
-		restore_failure = "clipboard restoration failed"
+	local function restore()
+		local held = holds_pasted_text(b, text)
+		if held == nil or (held and not restore_snapshot(b, saved)) then
+			Logger.error(LOG, "paste_text(): the previous clipboard content could not be put back.")
+			_restore_failures = _restore_failures + 1
+			restore_failure = "clipboard restoration failed"
+		end
 	end
+	if paste_ok and issued and restore_left_ms > 0 then OwedRestore.owe(restore, restore_left_ms) else restore() end
 	if not paste_ok or not issued then
 		-- An admitted transaction distinguishes expected destination retirement
 		-- from real wire failures after cleanup; only it should notify errors.
@@ -902,6 +912,7 @@ local function selection_backend(emit_combo, sleep_ms)
 	if type(emit_combo) ~= "function" or type(sleep_ms) ~= "function" then
 		return nil, "invalid_dependencies"
 	end
+	OwedRestore.settle()
 	local b = backend()
 	if not b then
 		local _, why = M.is_available()

@@ -30,14 +30,19 @@ PersonalFileIsBackup(Name) {
 	return RegExMatch(SubStr(Stem, Position + StrLen(Infix)), "^[0-9-]+$") ? true : false
 }
 
-/** Builds an exact relative personal-source identity without choosing a runtime group. */
-PersonalFileDescribe(Components) {
-	if !(Components is Array) || Components.Length == 0
-		throw TypeError("Invalid personal-file components.")
-	Copied := [], Encoded := [], Labels := []
+/**
+ * The identity and label of each personal file met so far, by its components. Both
+ * depend on nothing else, and every hotstring of a file carries its own copy.
+ */
+_PersonalFileIdentities() {
+	static Known := Map()
+	return Known
+}
+
+/** Encodes components already admitted by PersonalFileDescribe. */
+_PersonalFileIdentify(Components) {
+	Encoded := [], Labels := []
 	for _, Component in Components {
-		if !(Component is String) || Component == "" || Component == "." || Component == ".." || InStr(Component, "/")
-			throw TypeError("Invalid personal-file component.")
 		Size := StrPut(Component, "UTF-8")
 		Bytes := Buffer(Size, 0)
 		StrPut(Component, Bytes, "UTF-8")
@@ -46,11 +51,10 @@ PersonalFileDescribe(Components) {
 		Hex := ""
 		loop Size - 1
 			Hex .= Format("{:02x}", NumGet(Bytes, A_Index - 1, "UChar"))
-		Copied.Push(Component)
 		Encoded.Push(Hex)
 		Labels.Push(Component)
 	}
-	Last := Copied[Copied.Length]
+	Last := Components[Components.Length]
 	Extension := ".toml"
 	if StrLower(SubStr(Last, -StrLen(Extension))) != Extension
 		throw TypeError("Personal source is not a TOML filename.")
@@ -60,7 +64,24 @@ PersonalFileDescribe(Components) {
 		Identity .= (Position > 1 ? ":" : "") . Hex
 	for Position, Part in Labels
 		Label .= (Position > 1 ? " / " : "") . Part
-	return Map("id", Identity, "components", Copied, "label", Label)
+	return { id: Identity, label: Label }
+}
+
+/** Builds an exact relative personal-source identity without choosing a runtime group. */
+PersonalFileDescribe(Components) {
+	if !(Components is Array) || Components.Length == 0
+		throw TypeError("Invalid personal-file components.")
+	Copied := [], Path := ""
+	for _, Component in Components {
+		if !(Component is String) || Component == "" || Component == "." || Component == ".." || InStr(Component, "/")
+			throw TypeError("Invalid personal-file component.")
+		Copied.Push(Component)
+		Path .= Component . "/"
+	}
+	Known := _PersonalFileIdentities()
+	if !Known.Has(Path)
+		Known[Path] := _PersonalFileIdentify(Copied)
+	return Map("id", Known[Path].id, "components", Copied, "label", Known[Path].label)
 }
 
 /** Returns exact components only for canonical reversible descriptor identities. */

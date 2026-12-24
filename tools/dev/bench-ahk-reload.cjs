@@ -38,6 +38,8 @@ const { app } = require('../lib/identifiers.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 const AppDirs = require('../test/lib/app-dirs.cjs');
 const { benchmarkFixturePaths } = require('./bench-ahk-startup.cjs');
+const { median } = require('./bench-ahk-compare.cjs');
+const { readStages } = require('./lib/ahk-boot-profile.cjs');
 const {
 	beforeStalls,
 	reloadSteps,
@@ -70,6 +72,7 @@ const SLOW_PRESS_MS = 200;
 // A reload is over within a second and a half on a busy machine.
 const SLOW_RELOAD_MS = 2000;
 const SHOWN_LINE = 200;
+const SHOWN_STAGES = 15;
 const DEFAULT_PRESS_MS = 15;
 const MAX_PRESS_MS = 1000;
 const FLAGS = ['--prepared', '--compiled', '--wine'];
@@ -350,6 +353,13 @@ async function main() {
 		console.log(`  A press waited ${wait} ms, ${at} ms after the request:`);
 		meanwhile.forEach((line) => console.log(`    ${line.slice(0, SHOWN_LINE)}`));
 	});
+	const stages = Map.groupBy(readStages(log), ([stage]) => stage);
+	console.log('The longest stages of these boots, median:');
+	[...stages]
+		.map(([stage, times]) => [median(times.map(([, wall]) => wall)), stage])
+		.sort(([a], [b]) => b - a)
+		.slice(0, SHOWN_STAGES)
+		.forEach(([wall, stage]) => console.log(`  ${wall.toFixed(1)} ms  ${stage}`));
 	for (const lines of beforeStalls(log)) {
 		const alarm = lines.pop();
 		console.log(`The driver held a key:\n  ${alarm}\n  Before it:`);

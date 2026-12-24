@@ -318,6 +318,7 @@ function coldBootstrapRecord() {
 			'_shared/core/network/adapters/python_network_proxy_policy.py',
 			'_shared/core/lifecycle/engine/core/native_pty_receipt.lua',
 			'_shared/core/network/data/proxy_policy.json',
+			'_shared/core/network/data/download_retry.json',
 			'_shared/ai/data/managed_python_release.json',
 			'_shared/core/text/data/identifiers.sh',
 			'macos/uv.lock',
@@ -432,8 +433,8 @@ for (const platform of ['windows', 'macos']) {
 					];
 		const scenarios =
 			platform === 'windows' ? ['startup'] : ['clean', 'karabiner_config', 'upgraded'];
-		// Independently authored lots: each processor launches its last
-		// lot on macOS 26, but a release's Intel one; an unpublished run judges Intel alone.
+		// Independently authored lots: two for each processor, the last
+		// Apple silicon lot on macOS 26; an unpublished run judges Intel alone.
 		const lots = release
 			? [
 					['macos-15', 'clean__karabiner_config'],
@@ -443,7 +444,7 @@ for (const platform of ['windows', 'macos']) {
 				]
 			: [
 					['macos-15-intel', 'clean__karabiner_config'],
-					['macos-26-intel', 'upgraded']
+					['macos-15-intel', 'upgraded']
 				];
 		const layout =
 			platform === 'windows'

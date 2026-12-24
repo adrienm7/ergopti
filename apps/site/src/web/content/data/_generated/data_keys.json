@@ -23,23 +23,23 @@
 			"unit": "%"
 		},
 		"analysis.azerty.alternation.fr_books_words": {
-			"value": 26.91,
+			"value": 26.95,
 			"unit": "%"
 		},
 		"analysis.azerty.alternation.fr_news_1m": {
-			"value": 26.31,
+			"value": 26.34,
 			"unit": "%"
 		},
 		"analysis.azerty.alternation.fr_subtitles_words": {
-			"value": 26.12,
+			"value": 26.16,
 			"unit": "%"
 		},
 		"analysis.azerty.alternation.fr_tatoeba_all": {
-			"value": 26.2,
+			"value": 26.23,
 			"unit": "%"
 		},
 		"analysis.azerty.alternation.fr_wikipedia_1m": {
-			"value": 26.31,
+			"value": 26.36,
 			"unit": "%"
 		},
 		"analysis.azerty.altgr_usage.en_books_words": {
@@ -63,23 +63,23 @@
 			"unit": "%"
 		},
 		"analysis.azerty.altgr_usage.fr_books_words": {
-			"value": 0,
+			"value": 0.02,
 			"unit": "%"
 		},
 		"analysis.azerty.altgr_usage.fr_news_1m": {
-			"value": 0,
+			"value": 0.02,
 			"unit": "%"
 		},
 		"analysis.azerty.altgr_usage.fr_subtitles_words": {
-			"value": 0,
+			"value": 0.01,
 			"unit": "%"
 		},
 		"analysis.azerty.altgr_usage.fr_tatoeba_all": {
-			"value": 0,
+			"value": 0.02,
 			"unit": "%"
 		},
 		"analysis.azerty.altgr_usage.fr_wikipedia_1m": {
-			"value": 0,
+			"value": 0.03,
 			"unit": "%"
 		},
 		"analysis.azerty.bottom_row.en_books_words": {
@@ -103,11 +103,11 @@
 			"unit": "%"
 		},
 		"analysis.azerty.bottom_row.fr_books_words": {
-			"value": 13.35,
+			"value": 13.34,
 			"unit": "%"
 		},
 		"analysis.azerty.bottom_row.fr_news_1m": {
-			"value": 15.3,
+			"value": 15.29,
 			"unit": "%"
 		},
 		"analysis.azerty.bottom_row.fr_subtitles_words": {
@@ -115,51 +115,51 @@
 			"unit": "%"
 		},
 		"analysis.azerty.bottom_row.fr_tatoeba_all": {
-			"value": 15.7,
+			"value": 15.69,
 			"unit": "%"
 		},
 		"analysis.azerty.bottom_row.fr_wikipedia_1m": {
-			"value": 14.86,
+			"value": 14.85,
 			"unit": "%"
 		},
 		"analysis.azerty.char_coverage.en_books_words": {
-			"value": 82.35,
+			"value": 85.62,
 			"unit": "%"
 		},
 		"analysis.azerty.char_coverage.en_news_1m": {
-			"value": 82.35,
+			"value": 85.62,
 			"unit": "%"
 		},
 		"analysis.azerty.char_coverage.en_subtitles_words": {
-			"value": 82.35,
+			"value": 85.62,
 			"unit": "%"
 		},
 		"analysis.azerty.char_coverage.en_tatoeba_all": {
-			"value": 82.35,
+			"value": 85.62,
 			"unit": "%"
 		},
 		"analysis.azerty.char_coverage.en_wikipedia_1m": {
-			"value": 82.35,
+			"value": 85.62,
 			"unit": "%"
 		},
 		"analysis.azerty.char_coverage.fr_books_words": {
-			"value": 82.35,
+			"value": 85.62,
 			"unit": "%"
 		},
 		"analysis.azerty.char_coverage.fr_news_1m": {
-			"value": 82.35,
+			"value": 85.62,
 			"unit": "%"
 		},
 		"analysis.azerty.char_coverage.fr_subtitles_words": {
-			"value": 82.35,
+			"value": 85.62,
 			"unit": "%"
 		},
 		"analysis.azerty.char_coverage.fr_tatoeba_all": {
-			"value": 82.35,
+			"value": 85.62,
 			"unit": "%"
 		},
 		"analysis.azerty.char_coverage.fr_wikipedia_1m": {
-			"value": 82.35,
+			"value": 85.62,
 			"unit": "%"
 		},
 		"analysis.azerty.compact_fit.en_books_words": {
@@ -187,7 +187,7 @@
 			"unit": "%"
 		},
 		"analysis.azerty.compact_fit.fr_news_1m": {
-			"value": 97.21,
+			"value": 97.22,
 			"unit": "%"
 		},
 		"analysis.azerty.compact_fit.fr_subtitles_words": {
@@ -195,11 +195,11 @@
 			"unit": "%"
 		},
 		"analysis.azerty.compact_fit.fr_tatoeba_all": {
-			"value": 97.73,
+			"value": 97.74,
 			"unit": "%"
 		},
 		"analysis.azerty.compact_fit.fr_wikipedia_1m": {
-			"value": 97.2,
+			"value": 97.21,
 			"unit": "%"
 		},
 		"analysis.azerty.context_key_usage.en_books_words": {
@@ -243,43 +243,43 @@
 			"unit": "%"
 		},
 		"analysis.azerty.coverage_bonus.en_books_words": {
-			"value": 12.9,
+			"value": 14.2,
 			"unit": "%"
 		},
 		"analysis.azerty.coverage_bonus.en_news_1m": {
-			"value": 12.9,
+			"value": 14.2,
 			"unit": "%"
 		},
 		"analysis.azerty.coverage_bonus.en_subtitles_words": {
-			"value": 12.9,
+			"value": 14.2,
 			"unit": "%"
 		},
 		"analysis.azerty.coverage_bonus.en_tatoeba_all": {
-			"value": 12.9,
+			"value": 14.2,
 			"unit": "%"
 		},
 		"analysis.azerty.coverage_bonus.en_wikipedia_1m": {
-			"value": 12.9,
+			"value": 14.2,
 			"unit": "%"
 		},
 		"analysis.azerty.coverage_bonus.fr_books_words": {
-			"value": 12.9,
+			"value": 14.2,
 			"unit": "%"
 		},
 		"analysis.azerty.coverage_bonus.fr_news_1m": {
-			"value": 12.9,
+			"value": 14.2,
 			"unit": "%"
 		},
 		"analysis.azerty.coverage_bonus.fr_subtitles_words": {
-			"value": 12.9,
+			"value": 14.2,
 			"unit": "%"
 		},
 		"analysis.azerty.coverage_bonus.fr_tatoeba_all": {
-			"value": 12.9,
+			"value": 14.2,
 			"unit": "%"
 		},
 		"analysis.azerty.coverage_bonus.fr_wikipedia_1m": {
-			"value": 12.9,
+			"value": 14.2,
 			"unit": "%"
 		},
 		"analysis.azerty.dead_key_usage.en_books_words": {
@@ -303,23 +303,23 @@
 			"unit": "%"
 		},
 		"analysis.azerty.dead_key_usage.fr_books_words": {
-			"value": 0.27,
+			"value": 0.29,
 			"unit": "%"
 		},
 		"analysis.azerty.dead_key_usage.fr_news_1m": {
-			"value": 0.24,
+			"value": 0.26,
 			"unit": "%"
 		},
 		"analysis.azerty.dead_key_usage.fr_subtitles_words": {
-			"value": 0.34,
+			"value": 0.35,
 			"unit": "%"
 		},
 		"analysis.azerty.dead_key_usage.fr_tatoeba_all": {
-			"value": 0.33,
+			"value": 0.36,
 			"unit": "%"
 		},
 		"analysis.azerty.dead_key_usage.fr_wikipedia_1m": {
-			"value": 0.25,
+			"value": 0.27,
 			"unit": "%"
 		},
 		"analysis.azerty.direct_digits.en_books_words": {
@@ -395,51 +395,51 @@
 			"unit": "mm"
 		},
 		"analysis.azerty.distance.fr_tatoeba_all": {
-			"value": 16.2,
+			"value": 16.3,
 			"unit": "mm"
 		},
 		"analysis.azerty.distance.fr_wikipedia_1m": {
-			"value": 16.1,
+			"value": 16.2,
 			"unit": "mm"
 		},
 		"analysis.azerty.distinct_chars.en_books_words": {
-			"value": 129,
+			"value": 142,
 			"unit": "chars"
 		},
 		"analysis.azerty.distinct_chars.en_news_1m": {
-			"value": 129,
+			"value": 142,
 			"unit": "chars"
 		},
 		"analysis.azerty.distinct_chars.en_subtitles_words": {
-			"value": 129,
+			"value": 142,
 			"unit": "chars"
 		},
 		"analysis.azerty.distinct_chars.en_tatoeba_all": {
-			"value": 129,
+			"value": 142,
 			"unit": "chars"
 		},
 		"analysis.azerty.distinct_chars.en_wikipedia_1m": {
-			"value": 129,
+			"value": 142,
 			"unit": "chars"
 		},
 		"analysis.azerty.distinct_chars.fr_books_words": {
-			"value": 129,
+			"value": 142,
 			"unit": "chars"
 		},
 		"analysis.azerty.distinct_chars.fr_news_1m": {
-			"value": 129,
+			"value": 142,
 			"unit": "chars"
 		},
 		"analysis.azerty.distinct_chars.fr_subtitles_words": {
-			"value": 129,
+			"value": 142,
 			"unit": "chars"
 		},
 		"analysis.azerty.distinct_chars.fr_tatoeba_all": {
-			"value": 129,
+			"value": 142,
 			"unit": "chars"
 		},
 		"analysis.azerty.distinct_chars.fr_wikipedia_1m": {
-			"value": 129,
+			"value": 142,
 			"unit": "chars"
 		},
 		"analysis.azerty.finger_imbalance.en_books_words": {
@@ -475,11 +475,11 @@
 			"unit": "%"
 		},
 		"analysis.azerty.finger_imbalance.fr_tatoeba_all": {
-			"value": 11.17,
+			"value": 11.18,
 			"unit": "%"
 		},
 		"analysis.azerty.finger_imbalance.fr_wikipedia_1m": {
-			"value": 12.19,
+			"value": 12.2,
 			"unit": "%"
 		},
 		"analysis.azerty.finger_load_li.en_books_words": {
@@ -495,7 +495,7 @@
 			"unit": "%"
 		},
 		"analysis.azerty.finger_load_li.en_tatoeba_all": {
-			"value": 20.09,
+			"value": 20.08,
 			"unit": "%"
 		},
 		"analysis.azerty.finger_load_li.en_wikipedia_1m": {
@@ -503,11 +503,11 @@
 			"unit": "%"
 		},
 		"analysis.azerty.finger_load_li.fr_books_words": {
-			"value": 18.61,
+			"value": 18.6,
 			"unit": "%"
 		},
 		"analysis.azerty.finger_load_li.fr_news_1m": {
-			"value": 17.76,
+			"value": 17.75,
 			"unit": "%"
 		},
 		"analysis.azerty.finger_load_li.fr_subtitles_words": {
@@ -515,11 +515,11 @@
 			"unit": "%"
 		},
 		"analysis.azerty.finger_load_li.fr_tatoeba_all": {
-			"value": 17.25,
+			"value": 17.24,
 			"unit": "%"
 		},
 		"analysis.azerty.finger_load_li.fr_wikipedia_1m": {
-			"value": 17.93,
+			"value": 17.92,
 			"unit": "%"
 		},
 		"analysis.azerty.finger_load_lm.en_books_words": {
@@ -543,7 +543,7 @@
 			"unit": "%"
 		},
 		"analysis.azerty.finger_load_lm.fr_books_words": {
-			"value": 21.07,
+			"value": 21.08,
 			"unit": "%"
 		},
 		"analysis.azerty.finger_load_lm.fr_news_1m": {
@@ -555,7 +555,7 @@
 			"unit": "%"
 		},
 		"analysis.azerty.finger_load_lm.fr_tatoeba_all": {
-			"value": 18.75,
+			"value": 18.74,
 			"unit": "%"
 		},
 		"analysis.azerty.finger_load_lm.fr_wikipedia_1m": {
@@ -587,7 +587,7 @@
 			"unit": "%"
 		},
 		"analysis.azerty.finger_load_lp.fr_news_1m": {
-			"value": 10.79,
+			"value": 10.8,
 			"unit": "%"
 		},
 		"analysis.azerty.finger_load_lp.fr_subtitles_words": {
@@ -595,11 +595,11 @@
 			"unit": "%"
 		},
 		"analysis.azerty.finger_load_lp.fr_tatoeba_all": {
-			"value": 12.44,
+			"value": 12.45,
 			"unit": "%"
 		},
 		"analysis.azerty.finger_load_lp.fr_wikipedia_1m": {
-			"value": 10.7,
+			"value": 10.71,
 			"unit": "%"
 		},
 		"analysis.azerty.finger_load_lr.en_books_words": {
@@ -623,7 +623,7 @@
 			"unit": "%"
 		},
 		"analysis.azerty.finger_load_lr.fr_books_words": {
-			"value": 10.4,
+			"value": 10.39,
 			"unit": "%"
 		},
 		"analysis.azerty.finger_load_lr.fr_news_1m": {
@@ -639,7 +639,7 @@
 			"unit": "%"
 		},
 		"analysis.azerty.finger_load_lr.fr_wikipedia_1m": {
-			"value": 10.09,
+			"value": 10.08,
 			"unit": "%"
 		},
 		"analysis.azerty.finger_load_ri.en_books_words": {
@@ -663,11 +663,11 @@
 			"unit": "%"
 		},
 		"analysis.azerty.finger_load_ri.fr_books_words": {
-			"value": 14.18,
+			"value": 14.19,
 			"unit": "%"
 		},
 		"analysis.azerty.finger_load_ri.fr_news_1m": {
-			"value": 14.96,
+			"value": 14.97,
 			"unit": "%"
 		},
 		"analysis.azerty.finger_load_ri.fr_subtitles_words": {
@@ -675,11 +675,11 @@
 			"unit": "%"
 		},
 		"analysis.azerty.finger_load_ri.fr_tatoeba_all": {
-			"value": 15.26,
+			"value": 15.27,
 			"unit": "%"
 		},
 		"analysis.azerty.finger_load_ri.fr_wikipedia_1m": {
-			"value": 14.64,
+			"value": 14.65,
 			"unit": "%"
 		},
 		"analysis.azerty.finger_load_rm.en_books_words": {
@@ -715,11 +715,11 @@
 			"unit": "%"
 		},
 		"analysis.azerty.finger_load_rm.fr_tatoeba_all": {
-			"value": 8.67,
+			"value": 8.66,
 			"unit": "%"
 		},
 		"analysis.azerty.finger_load_rm.fr_wikipedia_1m": {
-			"value": 7.65,
+			"value": 7.64,
 			"unit": "%"
 		},
 		"analysis.azerty.finger_load_rp.en_books_words": {
@@ -747,7 +747,7 @@
 			"unit": "%"
 		},
 		"analysis.azerty.finger_load_rp.fr_news_1m": {
-			"value": 8.28,
+			"value": 8.29,
 			"unit": "%"
 		},
 		"analysis.azerty.finger_load_rp.fr_subtitles_words": {
@@ -755,11 +755,11 @@
 			"unit": "%"
 		},
 		"analysis.azerty.finger_load_rp.fr_tatoeba_all": {
-			"value": 7.73,
+			"value": 7.74,
 			"unit": "%"
 		},
 		"analysis.azerty.finger_load_rp.fr_wikipedia_1m": {
-			"value": 8.21,
+			"value": 8.22,
 			"unit": "%"
 		},
 		"analysis.azerty.finger_load_rr.en_books_words": {
@@ -795,7 +795,7 @@
 			"unit": "%"
 		},
 		"analysis.azerty.finger_load_rr.fr_tatoeba_all": {
-			"value": 10.06,
+			"value": 10.05,
 			"unit": "%"
 		},
 		"analysis.azerty.finger_load_rr.fr_wikipedia_1m": {
@@ -863,23 +863,23 @@
 			"unit": "%"
 		},
 		"analysis.azerty.hand_change.fr_books_words": {
-			"value": 50.66,
+			"value": 50.69,
 			"unit": "%"
 		},
 		"analysis.azerty.hand_change.fr_news_1m": {
-			"value": 50.85,
+			"value": 50.87,
 			"unit": "%"
 		},
 		"analysis.azerty.hand_change.fr_subtitles_words": {
-			"value": 51.47,
+			"value": 51.49,
 			"unit": "%"
 		},
 		"analysis.azerty.hand_change.fr_tatoeba_all": {
-			"value": 52.6,
+			"value": 52.62,
 			"unit": "%"
 		},
 		"analysis.azerty.hand_change.fr_wikipedia_1m": {
-			"value": 50.83,
+			"value": 50.86,
 			"unit": "%"
 		},
 		"analysis.azerty.hand_imbalance.en_books_words": {
@@ -907,19 +907,19 @@
 			"unit": "%"
 		},
 		"analysis.azerty.hand_imbalance.fr_news_1m": {
-			"value": 17.94,
+			"value": 17.93,
 			"unit": "%"
 		},
 		"analysis.azerty.hand_imbalance.fr_subtitles_words": {
-			"value": 18.34,
+			"value": 18.35,
 			"unit": "%"
 		},
 		"analysis.azerty.hand_imbalance.fr_tatoeba_all": {
-			"value": 16.58,
+			"value": 16.56,
 			"unit": "%"
 		},
 		"analysis.azerty.hand_imbalance.fr_wikipedia_1m": {
-			"value": 18.13,
+			"value": 18.11,
 			"unit": "%"
 		},
 		"analysis.azerty.hand_run.en_books_words": {
@@ -935,7 +935,7 @@
 			"unit": "%"
 		},
 		"analysis.azerty.hand_run.en_tatoeba_all": {
-			"value": 50.81,
+			"value": 50.8,
 			"unit": "%"
 		},
 		"analysis.azerty.hand_run.en_wikipedia_1m": {
@@ -943,23 +943,23 @@
 			"unit": "%"
 		},
 		"analysis.azerty.hand_run.fr_books_words": {
-			"value": 60.06,
+			"value": 60.02,
 			"unit": "%"
 		},
 		"analysis.azerty.hand_run.fr_news_1m": {
-			"value": 54.36,
+			"value": 54.32,
 			"unit": "%"
 		},
 		"analysis.azerty.hand_run.fr_subtitles_words": {
-			"value": 50.39,
+			"value": 50.35,
 			"unit": "%"
 		},
 		"analysis.azerty.hand_run.fr_tatoeba_all": {
-			"value": 48.7,
+			"value": 48.67,
 			"unit": "%"
 		},
 		"analysis.azerty.hand_run.fr_wikipedia_1m": {
-			"value": 53.13,
+			"value": 53.07,
 			"unit": "%"
 		},
 		"analysis.azerty.home_row.en_books_words": {
@@ -983,23 +983,23 @@
 			"unit": "%"
 		},
 		"analysis.azerty.home_row.fr_books_words": {
-			"value": 24.67,
+			"value": 24.66,
 			"unit": "%"
 		},
 		"analysis.azerty.home_row.fr_news_1m": {
-			"value": 23.55,
+			"value": 23.54,
 			"unit": "%"
 		},
 		"analysis.azerty.home_row.fr_subtitles_words": {
-			"value": 23.83,
+			"value": 23.82,
 			"unit": "%"
 		},
 		"analysis.azerty.home_row.fr_tatoeba_all": {
-			"value": 23.56,
+			"value": 23.55,
 			"unit": "%"
 		},
 		"analysis.azerty.home_row.fr_wikipedia_1m": {
-			"value": 23.96,
+			"value": 23.95,
 			"unit": "%"
 		},
 		"analysis.azerty.lsb.en_books_words": {
@@ -1031,7 +1031,7 @@
 			"unit": "%"
 		},
 		"analysis.azerty.lsb.fr_subtitles_words": {
-			"value": 4.34,
+			"value": 4.33,
 			"unit": "%"
 		},
 		"analysis.azerty.lsb.fr_tatoeba_all": {
@@ -1043,43 +1043,43 @@
 			"unit": "%"
 		},
 		"analysis.azerty.mark.en_books_words": {
-			"value": 98,
+			"value": 98.2,
 			"unit": "index"
 		},
 		"analysis.azerty.mark.en_news_1m": {
-			"value": 89.1,
+			"value": 89.3,
 			"unit": "index"
 		},
 		"analysis.azerty.mark.en_subtitles_words": {
-			"value": 87,
+			"value": 87.2,
 			"unit": "index"
 		},
 		"analysis.azerty.mark.en_tatoeba_all": {
-			"value": 82.4,
+			"value": 82.6,
 			"unit": "index"
 		},
 		"analysis.azerty.mark.en_wikipedia_1m": {
-			"value": 93,
+			"value": 93.2,
 			"unit": "index"
 		},
 		"analysis.azerty.mark.fr_books_words": {
-			"value": 99.7,
+			"value": 99.9,
 			"unit": "index"
 		},
 		"analysis.azerty.mark.fr_news_1m": {
-			"value": 96.6,
+			"value": 96.8,
 			"unit": "index"
 		},
 		"analysis.azerty.mark.fr_subtitles_words": {
-			"value": 97.6,
+			"value": 97.9,
 			"unit": "index"
 		},
 		"analysis.azerty.mark.fr_tatoeba_all": {
-			"value": 93.5,
+			"value": 93.7,
 			"unit": "index"
 		},
 		"analysis.azerty.mark.fr_wikipedia_1m": {
-			"value": 97.5,
+			"value": 97.8,
 			"unit": "index"
 		},
 		"analysis.azerty.modifier_usage.en_books_words": {
@@ -1099,27 +1099,27 @@
 			"unit": "%"
 		},
 		"analysis.azerty.modifier_usage.en_wikipedia_1m": {
-			"value": 5.19,
+			"value": 5.2,
 			"unit": "%"
 		},
 		"analysis.azerty.modifier_usage.fr_books_words": {
-			"value": 2.82,
+			"value": 2.84,
 			"unit": "%"
 		},
 		"analysis.azerty.modifier_usage.fr_news_1m": {
-			"value": 4.11,
+			"value": 4.13,
 			"unit": "%"
 		},
 		"analysis.azerty.modifier_usage.fr_subtitles_words": {
-			"value": 0.05,
+			"value": 0.06,
 			"unit": "%"
 		},
 		"analysis.azerty.modifier_usage.fr_tatoeba_all": {
-			"value": 5.26,
+			"value": 5.29,
 			"unit": "%"
 		},
 		"analysis.azerty.modifier_usage.fr_wikipedia_1m": {
-			"value": 4.27,
+			"value": 4.3,
 			"unit": "%"
 		},
 		"analysis.azerty.number_row.en_books_words": {
@@ -1143,11 +1143,11 @@
 			"unit": "%"
 		},
 		"analysis.azerty.number_row.fr_books_words": {
-			"value": 4.15,
+			"value": 4.16,
 			"unit": "%"
 		},
 		"analysis.azerty.number_row.fr_news_1m": {
-			"value": 6.07,
+			"value": 6.08,
 			"unit": "%"
 		},
 		"analysis.azerty.number_row.fr_subtitles_words": {
@@ -1155,11 +1155,11 @@
 			"unit": "%"
 		},
 		"analysis.azerty.number_row.fr_tatoeba_all": {
-			"value": 4.79,
+			"value": 4.8,
 			"unit": "%"
 		},
 		"analysis.azerty.number_row.fr_wikipedia_1m": {
-			"value": 6.11,
+			"value": 6.13,
 			"unit": "%"
 		},
 		"analysis.azerty.outer_column.en_books_words": {
@@ -1223,23 +1223,23 @@
 			"unit": "%"
 		},
 		"analysis.azerty.pinky_load.fr_books_words": {
-			"value": 17.76,
+			"value": 17.77,
 			"unit": "%"
 		},
 		"analysis.azerty.pinky_load.fr_news_1m": {
-			"value": 19.07,
+			"value": 19.09,
 			"unit": "%"
 		},
 		"analysis.azerty.pinky_load.fr_subtitles_words": {
-			"value": 15.87,
+			"value": 15.86,
 			"unit": "%"
 		},
 		"analysis.azerty.pinky_load.fr_tatoeba_all": {
-			"value": 20.17,
+			"value": 20.19,
 			"unit": "%"
 		},
 		"analysis.azerty.pinky_load.fr_wikipedia_1m": {
-			"value": 18.91,
+			"value": 18.93,
 			"unit": "%"
 		},
 		"analysis.azerty.pinky_ring.en_books_words": {
@@ -1379,7 +1379,7 @@
 			"unit": "%"
 		},
 		"analysis.azerty.repeat.en_wikipedia_1m": {
-			"value": 2.45,
+			"value": 2.44,
 			"unit": "%"
 		},
 		"analysis.azerty.repeat.fr_books_words": {
@@ -1483,7 +1483,7 @@
 			"unit": "%"
 		},
 		"analysis.azerty.roll_in.en_books_words": {
-			"value": 20.1,
+			"value": 20.09,
 			"unit": "%"
 		},
 		"analysis.azerty.roll_in.en_news_1m": {
@@ -1515,7 +1515,7 @@
 			"unit": "%"
 		},
 		"analysis.azerty.roll_in.fr_tatoeba_all": {
-			"value": 18.13,
+			"value": 18.12,
 			"unit": "%"
 		},
 		"analysis.azerty.roll_in.fr_wikipedia_1m": {
@@ -1543,11 +1543,11 @@
 			"unit": "%"
 		},
 		"analysis.azerty.roll_out.fr_books_words": {
-			"value": 19.39,
+			"value": 19.38,
 			"unit": "%"
 		},
 		"analysis.azerty.roll_out.fr_news_1m": {
-			"value": 19.2,
+			"value": 19.19,
 			"unit": "%"
 		},
 		"analysis.azerty.roll_out.fr_subtitles_words": {
@@ -1555,7 +1555,7 @@
 			"unit": "%"
 		},
 		"analysis.azerty.roll_out.fr_tatoeba_all": {
-			"value": 19.84,
+			"value": 19.83,
 			"unit": "%"
 		},
 		"analysis.azerty.roll_out.fr_wikipedia_1m": {
@@ -1595,11 +1595,11 @@
 			"unit": "%"
 		},
 		"analysis.azerty.row_jump.fr_tatoeba_all": {
-			"value": 24.17,
+			"value": 24.16,
 			"unit": "%"
 		},
 		"analysis.azerty.row_jump.fr_wikipedia_1m": {
-			"value": 24.69,
+			"value": 24.68,
 			"unit": "%"
 		},
 		"analysis.azerty.scissors.en_books_words": {
@@ -1631,7 +1631,7 @@
 			"unit": "%"
 		},
 		"analysis.azerty.scissors.fr_subtitles_words": {
-			"value": 1.76,
+			"value": 1.75,
 			"unit": "%"
 		},
 		"analysis.azerty.scissors.fr_tatoeba_all": {
@@ -1639,7 +1639,7 @@
 			"unit": "%"
 		},
 		"analysis.azerty.scissors.fr_wikipedia_1m": {
-			"value": 1.8,
+			"value": 1.79,
 			"unit": "%"
 		},
 		"analysis.azerty.sfb.en_books_words": {
@@ -1663,23 +1663,23 @@
 			"unit": "%"
 		},
 		"analysis.azerty.sfb.fr_books_words": {
-			"value": 8.23,
+			"value": 8.21,
 			"unit": "%"
 		},
 		"analysis.azerty.sfb.fr_news_1m": {
-			"value": 8.39,
+			"value": 8.37,
 			"unit": "%"
 		},
 		"analysis.azerty.sfb.fr_subtitles_words": {
-			"value": 7.08,
+			"value": 7.07,
 			"unit": "%"
 		},
 		"analysis.azerty.sfb.fr_tatoeba_all": {
-			"value": 6.87,
+			"value": 6.86,
 			"unit": "%"
 		},
 		"analysis.azerty.sfb.fr_wikipedia_1m": {
-			"value": 8.47,
+			"value": 8.45,
 			"unit": "%"
 		},
 		"analysis.azerty.sfb_distance.en_books_words": {
@@ -1691,7 +1691,7 @@
 			"unit": "mm"
 		},
 		"analysis.azerty.sfb_distance.en_subtitles_words": {
-			"value": 401.3,
+			"value": 401.4,
 			"unit": "mm"
 		},
 		"analysis.azerty.sfb_distance.en_tatoeba_all": {
@@ -1703,23 +1703,23 @@
 			"unit": "mm"
 		},
 		"analysis.azerty.sfb_distance.fr_books_words": {
-			"value": 349.3,
+			"value": 348.9,
 			"unit": "mm"
 		},
 		"analysis.azerty.sfb_distance.fr_news_1m": {
-			"value": 368.1,
+			"value": 367.8,
 			"unit": "mm"
 		},
 		"analysis.azerty.sfb_distance.fr_subtitles_words": {
-			"value": 316.9,
+			"value": 316.6,
 			"unit": "mm"
 		},
 		"analysis.azerty.sfb_distance.fr_tatoeba_all": {
-			"value": 335.2,
+			"value": 334.9,
 			"unit": "mm"
 		},
 		"analysis.azerty.sfb_distance.fr_wikipedia_1m": {
-			"value": 365.6,
+			"value": 365.2,
 			"unit": "mm"
 		},
 		"analysis.azerty.sfs.en_books_words": {
@@ -1743,15 +1743,15 @@
 			"unit": "%"
 		},
 		"analysis.azerty.sfs.fr_books_words": {
-			"value": 6.91,
+			"value": 6.93,
 			"unit": "%"
 		},
 		"analysis.azerty.sfs.fr_news_1m": {
-			"value": 7.55,
+			"value": 7.56,
 			"unit": "%"
 		},
 		"analysis.azerty.sfs.fr_subtitles_words": {
-			"value": 6.81,
+			"value": 6.83,
 			"unit": "%"
 		},
 		"analysis.azerty.sfs.fr_tatoeba_all": {
@@ -1759,7 +1759,7 @@
 			"unit": "%"
 		},
 		"analysis.azerty.sfs.fr_wikipedia_1m": {
-			"value": 7.33,
+			"value": 7.35,
 			"unit": "%"
 		},
 		"analysis.azerty.shortcut_left.en_books_words": {
@@ -1867,11 +1867,11 @@
 			"unit": "%"
 		},
 		"analysis.azerty.top_row.fr_news_1m": {
-			"value": 55.08,
+			"value": 55.09,
 			"unit": "%"
 		},
 		"analysis.azerty.top_row.fr_subtitles_words": {
-			"value": 58.64,
+			"value": 58.65,
 			"unit": "%"
 		},
 		"analysis.azerty.top_row.fr_tatoeba_all": {
@@ -1903,11 +1903,11 @@
 			"unit": "%"
 		},
 		"analysis.azerty.unsupported.fr_books_words": {
-			"value": 0.06,
+			"value": 0.05,
 			"unit": "%"
 		},
 		"analysis.azerty.unsupported.fr_news_1m": {
-			"value": 0.06,
+			"value": 0.05,
 			"unit": "%"
 		},
 		"analysis.azerty.unsupported.fr_subtitles_words": {
@@ -1915,11 +1915,11 @@
 			"unit": "%"
 		},
 		"analysis.azerty.unsupported.fr_tatoeba_all": {
-			"value": 0.07,
+			"value": 0.05,
 			"unit": "%"
 		},
 		"analysis.azerty.unsupported.fr_wikipedia_1m": {
-			"value": 0.09,
+			"value": 0.07,
 			"unit": "%"
 		},
 		"analysis.azerty_afnor.alternation.en_books_words": {
@@ -43471,11 +43471,11 @@
 			"unit": null
 		},
 		"counts.tests.js_checks": {
-			"value": 976,
+			"value": 979,
 			"unit": null
 		},
 		"counts.tests.linux_lua_files": {
-			"value": 1143,
+			"value": 1145,
 			"unit": null
 		},
 		"counts.tests.macos_lua_files": {
@@ -43487,7 +43487,7 @@
 			"unit": null
 		},
 		"counts.tests.windows_ahk_files": {
-			"value": 2106,
+			"value": 2108,
 			"unit": null
 		},
 		"counts.ui_languages.count": {

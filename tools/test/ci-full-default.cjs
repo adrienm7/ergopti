@@ -478,7 +478,7 @@ const FULL_STEPS = [
 		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
 		'package-macos',
 		'Admit the received native qualification receipts',
-		"${{ steps.stage-admission.outcome == 'success' }}"
+		"${{ steps.stage-admission.outcome == 'success' && (inputs.release) }}"
 	],
 	[
 		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,

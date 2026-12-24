@@ -282,10 +282,10 @@ runs:
     # Another update key orphans every installed copy, and another certificate,
     # or none, costs every user each macOS permission: a release that differs
     # from the published applications stops here (macos-update-identity.json).
-    - name: Refuse an update key or certificate the installed copies do not know
+    - name: Refuse a release the installed copies would not take for an update
       if: ${{ inputs.release == 'true' }}
       shell: bash
-      run: node tools/build/macos-update-identity.cjs app build/macos/Ergoptia.app
+      run: node tools/build/macos-update-identity.cjs release build/macos/Ergoptia.app
 
     - name: Record signed CI archive source
       shell: bash

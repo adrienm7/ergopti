@@ -117,10 +117,6 @@ body {
 	--studio-mark: var(--theme-mark-2);
 }
 
-.studio-mark-3 {
-	--studio-mark: var(--theme-mark-3);
-}
-
 .studio-tabs button {
 	align-items: center;
 	background: none;

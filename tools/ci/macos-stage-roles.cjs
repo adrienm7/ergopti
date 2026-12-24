@@ -123,7 +123,8 @@ const HOSTS = Object.freeze({
  * The build host of a run that publishes nothing: the same macOS, Xcode and SDK as
  * HOSTS.host, on Intel, which GitHub has when Apple silicon is missing; the
  * application is universal, so its processor does not matter. A release keeps Apple
- * silicon (maintainer, 2026-12-23).
+ * silicon (maintainer, 2026-12-23). It only builds there: on that image Hammerspoon
+ * and the system panels never answer (run 51506311593).
  */
 const buildHost = (release) => (release ? 'host' : 'host_amd64');
 
@@ -178,27 +179,23 @@ function plan(stage, context) {
 	// The Intel managed-ollama-native role runs as two cells: its XCTest cohorts
 	// ("xctest") beside the runtime receiving ("runtime"). Apple silicon keeps
 	// one cell that runs both.
-	// launcher-native runs the full launcher XCTest and the native probes on the
-	// build host, so Build only builds, packages and signs.
+	// launcher-native runs the full launcher XCTest and the native probes on
+	// macOS 26, so Build only builds, packages and signs.
 	// The account runs five macOS jobs at a time and starts each job's cells in
 	// this order: the Intel build first, the longest of the two builds (about
 	// 12 min on run 44072500520); then the Intel cells, the launcher cell (the
 	// longest E2E cell, about 16 min), and the short tooltip cell and the
 	// dispatch-only cells last. Outside a release, the Apple silicon cells are
 	// those of applePlan.
-	if (stage === 'e2e') {
-		const apple = context.release ? appleE2eCells(context) : [];
+	if (stage === 'e2e')
 		return [
 			cell('e2e-hs', 'stubbed', 360),
 			cell('managed-ollama-build', 'amd64', 60),
 			cell('managed-ollama-native', 'amd64', 45, 'xctest'),
 			cell('managed-ollama-native', 'amd64', 60, 'runtime'),
-			...apple.filter(({ role }) => role !== 'tooltip-canvas'),
-			cell('launcher-native', buildHost(context.release), 30),
-			...apple.filter(({ role }) => role === 'tooltip-canvas'),
+			...(context.release ? appleE2eCells(context) : []),
 			...(isManualTrial(context) ? [cell('lease-silence-native', 'amd64', 20)] : [])
 		];
-	}
 	if (stage === 'build') return [cell('package-macos', buildHost(context.release), 45)];
 	assert.equal(stage, 'testbuild');
 	return testbuildCells(context.scenarios, context.release);
@@ -212,6 +209,7 @@ function appleE2eCells(context) {
 	return [
 		cell('managed-ollama-build', 'arm64', 60),
 		cell('managed-ollama-native', 'arm64', 60),
+		cell('launcher-native', 'host', 30),
 		cell('tooltip-canvas', 'arm64', 10),
 		...(isManualTrial(context)
 			? [cell('item36-native', 'host', 25), cell('lease-silence-native', 'arm64', 20)]
@@ -246,46 +244,36 @@ const LOT_SEPARATOR = '__';
 const COLD_MLX_MINUTES = 45;
 
 /**
- * The Install and launch cells of one profile. Each runner launches every
+ * The Install and launch cells of one profile. Each processor launches every
  * scenario once across its lots. A release launches on Apple silicon and Intel;
- * any other run on Intel, its last lot on macOS 26, and on Apple silicon beside
- * (applePlan).
+ * any other run on Intel, and on Apple silicon beside (applePlan).
  */
 function testbuildCells(scenarios, release) {
 	assert.equal(typeof release, 'boolean', 'Invalid release profile');
-	if (release) {
-		const intel = launchLots(scenarios).map((lot) => launchCell('amd64', lot, 0));
-		const apple = appleLaunchCells(scenarios);
-		// The launches first, then the cold cell, which is the longest.
-		return [...apple.slice(0, -1), ...intel, ...apple.slice(-1)];
-	}
-	return hostedLots(scenarios, 'amd64', 'host_amd64', 0);
-}
-
-/** The lots of one processor: the last one on macOS 26, the others on macOS 15. */
-function hostedLots(scenarios, architecture, host, hostMinutes) {
-	const lots = launchLots(scenarios);
-	assert.ok(lots.length >= 2, 'A processor needs a macOS 15 and a macOS 26 lot');
-	const last = lots[lots.length - 1];
-	assert.ok(
-		last.every((name) => !LAUNCH_QUALIFICATION_MATRIX.scenarios.includes(name)),
-		'A scenario whose deferrable launch receipt names macOS 15 cannot run on macOS 26'
-	);
-	return [
-		...lots.slice(0, -1).map((lot) => launchCell(architecture, lot, 0)),
-		launchCell(host, last, hostMinutes)
-	];
+	const intel = launchLots(scenarios).map((lot) => launchCell('amd64', lot, 0));
+	if (!release) return intel;
+	const apple = appleLaunchCells(scenarios);
+	// The launches first, then the cold cell, which is the longest.
+	return [...apple.slice(0, -1), ...intel, ...apple.slice(-1)];
 }
 
 /**
- * The Apple silicon launches and the cold cell. The macOS 26 lot, after its
- * scenarios, receives the cold MLX bootstrap of an application it builds itself,
- * the check Build used to run before signing: the stage covers macOS 15 and 26 and
- * still holds five macOS jobs, the account's runner budget.
+ * The Apple silicon launches and the cold cell. The last lot runs on macOS 26 and,
+ * after its scenarios, receives the cold MLX bootstrap of an application it builds
+ * itself, the check Build used to run before signing: the stage covers macOS 15 and
+ * 26 and still holds five macOS jobs, the account's runner budget.
  */
 function appleLaunchCells(scenarios) {
+	const lots = launchLots(scenarios);
+	assert.ok(lots.length >= 2, 'Apple silicon needs a macOS 15 and a macOS 26 lot');
+	const host = lots[lots.length - 1];
+	assert.ok(
+		host.every((name) => !LAUNCH_QUALIFICATION_MATRIX.scenarios.includes(name)),
+		'A scenario whose deferrable launch receipt names macOS 15 cannot run on macOS 26'
+	);
 	return [
-		...hostedLots(scenarios, 'arm64', 'host', COLD_MLX_MINUTES),
+		...lots.slice(0, -1).map((lot) => launchCell('arm64', lot, 0)),
+		launchCell('host', host, COLD_MLX_MINUTES),
 		cell('cold-bootstrap-native', 'arm64', 90)
 	];
 }
@@ -313,7 +301,7 @@ function receivesColdBootstrap(selected) {
 
 /** The runner of every macOS cell an Install and launch cell can be. */
 function launchRunners() {
-	return ['arm64', 'amd64', 'host', 'host_amd64'].map((architecture) => HOSTS[architecture].runner);
+	return ['arm64', 'amd64', 'host'].map((architecture) => HOSTS[architecture].runner);
 }
 
 /** Splits the canonical scenarios into the contiguous, balanced, non-empty lots of a processor. */
@@ -366,9 +354,6 @@ function roleLot(stage, role, architecture, scenario) {
 	}
 	if (stage === 'testbuild' && role === 'launch') {
 		const names = lotScenarios(scenario).map((name) => name.replace(/_/g, ' '));
-		// Intel cannot run MLX, so its macOS 26 lot launches its scenarios alone.
-		if (architecture === 'host_amd64')
-			return 'Installed app: ' + names.join(', ') + ' (' + macosName(architecture) + ', Intel)';
 		// The macOS 26 lot also receives the cold MLX bootstrap after its scenarios.
 		if (architecture === 'host')
 			return (
@@ -405,7 +390,7 @@ function roleLot(stage, role, architecture, scenario) {
 			assert.equal(architecture, 'host');
 			return 'Archive update controls (' + macosName(architecture) + ')';
 		case 'e2e/launcher-native':
-			assert.ok(['host', 'host_amd64'].includes(architecture));
+			assert.equal(architecture, 'host');
 			return 'Launcher XCTest and native probes (' + macosName(architecture) + ')';
 		case 'e2e/lease-silence-native':
 			return 'Lease silence (' + native() + ')';

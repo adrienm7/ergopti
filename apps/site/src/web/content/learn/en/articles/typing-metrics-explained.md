@@ -104,7 +104,7 @@ all pairs (or triples) that fall into one category.
 
 So a metric always belongs to three things: a layout, a corpus and a keyboard.
 QWERTY's SFB rate on English Wikipedia is
-{{data:analysis.qwerty.sfb.en_wikipedia_1m}}%; on a French text or on code it
+{{data:analysis.qwerty.sfb.en_wikipedia_1m}}; on a French text or on code it
 would be different. The examples below use standard QWERTY
 [touch-typing](term:touch-typing) fingering: the left pinky types Q, A, Z; the
 left ring finger W, S, X; the left middle finger E, D, C; the left index R, F,
@@ -144,7 +144,7 @@ letter apart: the first and third keys of a trigram on the same finger, with a
 different finger in the middle. On QWERTY, `r_g` in "rage" is one (R and G are
 both left index). The finger has a little more time than in an SFB, so most
 analysers weigh it less. QWERTY's SFS on English Wikipedia:
-{{data:analysis.qwerty.sfs.en_wikipedia_1m}}%.
+{{data:analysis.qwerty.sfs.en_wikipedia_1m}}.
 
 ## What are rolls, alternation and redirects?
 
@@ -211,7 +211,7 @@ criteria.
   Stronger fingers can do more work. Ergopti's site orders them by strength:
   thumb, index, middle, ring, pinky.
 - **[Pinky load](term:pinky-load)**: the two pinkies' share. On QWERTY it
-  is {{data:analysis.qwerty.pinky_load.en_wikipedia_1m}}% on English
+  is {{data:analysis.qwerty.pinky_load.en_wikipedia_1m}} on English
   Wikipedia. Shift, Enter and Backspace add more pinky work that a letter-only
   count can miss.
 - **[Finger imbalance](term:finger-imbalance)**: how far the loads are from an
@@ -221,7 +221,7 @@ criteria.
   fingers and the two hands".
 - **[Home row usage](term:home-row-usage)**: the share of presses on the
   [home row](term:home-row), where fingers rest. On QWERTY it is
-  {{data:analysis.qwerty.home_row.en_wikipedia_1m}}%, partly because rare
+  {{data:analysis.qwerty.home_row.en_wikipedia_1m}}, partly because rare
   letters such as J and K sit on the home row while every vowel but A is on
   the top row.
 
@@ -249,7 +249,7 @@ French AZERTY, `ê` is typed with the circumflex key and then E.
 - **Modifier usage**: the share of characters typed with Shift or AltGr held.
 - **AltGr usage**: the part that needs AltGr.
 - **Dead key usage**: the share typed through a dead key. On French AZERTY and
-  French Wikipedia, {{data:analysis.azerty.dead_key_usage.fr_wikipedia_1m}}%.
+  French Wikipedia, {{data:analysis.azerty.dead_key_usage.fr_wikipedia_1m}}.
 - **Unsupported characters**: characters the layout cannot type at all. A good
   analyser shows them, because a skipped character costs nothing and can make a
   layout look better than it is.

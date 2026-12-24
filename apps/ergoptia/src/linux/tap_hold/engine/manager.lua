@@ -35,6 +35,7 @@ local BindingIdentity = require("settings.engine.publication.binding_identity")
 local BindingPublication = require("settings.engine.publication.binding_publication")
 local original_combination_catalogue = BindingIdentity.combination_binding_catalogue
 local original_engine_constructor = Engine.new
+local KeyboardsApart = require("tap_hold.engine.keyboards_apart")
 local ReleasePartners = require("tap_hold.engine.release_partners")
 local original_config_load, original_config_document = Config.load, Config.load_document
 local NativeCatalogue = require("_generated.action_catalogue")
@@ -619,7 +620,9 @@ local function _build(loaded, boot)
 	if nav_eligible and nav_ports_current() then
 		nav_observation = original_nav_capture(nav_layer, nav_issuance, shared_root, config_dir)
 	end
-	CatalogCheck.warn_unsupported_taps(loaded, _tap_action_set())
+	local supported = _tap_action_set()
+	CatalogCheck.warn_unsupported_taps(loaded, supported)
+	KeyboardsApart.report_unsupported(loaded, supported)
 	local count = 0
 	for _, key in pairs(loaded.keys) do
 		if key.enabled ~= false then count = count + 1 end
@@ -635,6 +638,8 @@ local function _build(loaded, boot)
 	end
 	local engine = original_engine_constructor({
 		keys = runtime_keys,
+		keyboards = KeyboardsApart.runtime(loaded.keyboards, action_admitted),
+		keyboard_of = _hook.keyboard_of,
 		roll_keys = loaded.roll_keys,
 		-- The tap-dance fields of _shared/tap_hold/data/shared_file.toml [tap_dance].
 		tap_dance_fields = loaded.tap_dance_fields,
@@ -1015,13 +1020,12 @@ function M.has_own_delay(key_id)
 end
 
 --- Resolves only an actual enabled key of the currently active engine.
---- @param key_id string Canonical shared tap-hold key id.
+--- @param key_id string Canonical shared tap-hold key id, or what follows
+---   "tap_hold__" in the binding of a key set apart on one keyboard.
 --- @return string|nil action
 function M.get_tap_action(key_id)
 	if not M.is_active() or type(key_id) ~= "string" then return nil end
-	local code = Engine.KEY_CODES[key_id]
-	local key = code and _engine.by_code[code]
-	return key and key.id == key_id and key.tap or nil
+	return KeyboardsApart.tap_of(_engine, _loaded, key_id)
 end
 
 --- Whether a key of the currently active engine has a tap dance. Its native tap
@@ -1127,21 +1131,13 @@ function M.capture_tap_action(binding, action)
 	if not ok or loaded.enabled ~= _loaded.enabled then return nil end
 	-- The source must describe the whole live configuration, including inherited
 	-- fields; an unpublished scope candidate cannot authorize native execution.
-	local function equal_keys(left, right)
-		for id, fields in pairs(left) do
-			if type(right[id]) ~= "table" then return false end
-			for name, value in pairs(fields) do if right[id][name] ~= value then return false end end
-			for name, value in pairs(right[id]) do if fields[name] ~= value then return false end end
-		end
-		for id in pairs(right) do if left[id] == nil then return false end end
-		return true
-	end
-	if not equal_keys(loaded.keys, _loaded.keys) then return nil end
+	local function same_source() return fields_equal(loaded.keys, _loaded.keys) and fields_equal(loaded.keyboards, _loaded.keyboards) end
+	if not same_source() then return nil end
 	local generation, engine = _generation, _engine
 	local function current_runtime()
 		return generation == _generation and engine == _engine and _user_path == path and _defaults_path == defaults
 			and _config_path == config_path
-			and M.get_tap_action(key_id) == action and equal_keys(loaded.keys, _loaded.keys)
+			and M.get_tap_action(key_id) == action and same_source()
 	end
 	local function guard()
 		if not current_runtime() then return false end
@@ -1296,7 +1292,8 @@ function M.capture_collision_inventory()
 	local decoded = original_config_document(defaults, original_codec_decode(bytes), nil, path, nil,
 		settings_status == "ok" and original_codec_decode(settings) or nil, config_path)
 	if not nav_mapping_current(engine, nav_record) or not config_exports_current() then return nil end
-	if decoded.enabled ~= loaded.enabled or not fields_equal(decoded.keys, loaded.keys) then return nil end
+	if decoded.enabled ~= loaded.enabled or not fields_equal(decoded.keys, loaded.keys)
+		or not fields_equal(decoded.keyboards, loaded.keyboards) then return nil end
 	local keys = copy_fields(loaded.keys)
 	local codes = copy_fields(original_engine_key_codes)
 	local native_records = {}
@@ -1347,6 +1344,7 @@ function M.capture_collision_inventory()
 			claims[#claims + 1] = { kind = "prefix", binding = "tap_hold__" .. saved.row.id,
 				codes = { code }, unmodified_only = true }
 		end
+		KeyboardsApart.append_claims(engine, claims)
 		if not nav_record.empty then
 			local reachable = false
 			for _, saved in pairs(native_records) do

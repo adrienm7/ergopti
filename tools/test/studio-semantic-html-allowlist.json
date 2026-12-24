@@ -86,7 +86,7 @@
 		},
 		{
 			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/board/best_swaps.js",
-			"element": "span.la-sr-only",
+			"element": "span.-sr-only",
 			"count": 2,
 			"kind": "styling-hook",
 			"reason": "Text for screen readers only (a cycle's moves, the gain's verdict in words), visually hidden; inline words with no meaning of their own."
@@ -470,91 +470,77 @@
 			"reason": "The persistent slot a host fills with its own panel (the Studio's analysis, itself a named section); the slot only places it in the grid."
 		},
 		{
-			"file": "apps/ergoptia/src/_shared/ui/layout_optimizer/optimizer_page.js",
-			"element": "div.lo-steps",
-			"count": 1,
-			"kind": "layout",
-			"reason": "The grid that places the four step sections in two columns on a wide screen; it groups nothing a reader needs, and an ol would announce a list around sections that already carry numbered headings."
-		},
-		{
-			"file": "apps/ergoptia/src/_shared/ui/layout_optimizer/optimizer_page.js",
-			"element": "div.lo-fields",
-			"count": 1,
-			"kind": "layout",
-			"reason": "The grid that sets the three labelled selects side by side; each field is a p with its label, and the row itself has no meaning (a fieldset would need a legend the step heading already gives)."
-		},
-		{
-			"file": "apps/ergoptia/src/_shared/ui/layout_optimizer/optimizer_page.js",
+			"file": "apps/ergoptia/src/_shared/ui/layout_optimizer/optimizer_markup.js",
 			"element": "div.lo-tabs",
 			"count": 1,
 			"kind": "aria-widget",
 			"reason": "The tablist container of the ARIA tabs pattern (role=tablist, named by its h3); its tabs are native buttons with a roving tabindex and the arrow, Home and End keys, and no HTML element is a tab list."
 		},
 		{
-			"file": "apps/ergoptia/src/_shared/ui/layout_optimizer/optimizer_page.js",
+			"file": "apps/ergoptia/src/_shared/ui/layout_optimizer/optimizer_markup.js",
 			"element": "div.lo-board-box",
 			"count": 5,
 			"kind": "layout",
 			"reason": "The box a board wider than a phone scrolls in (overflow-x), around the board; a purely visual frame."
 		},
 		{
-			"file": "apps/ergoptia/src/_shared/ui/layout_optimizer/optimizer_page.js",
+			"file": "apps/ergoptia/src/_shared/ui/layout_optimizer/optimizer_markup.js",
 			"element": "div.lo-board",
 			"count": 5,
 			"kind": "aria-widget",
 			"reason": "The toolbar container (role=toolbar, named by its tab) of the absolutely positioned key buttons; one tab stop, the arrow keys move between keys. No element lays out keys on a keyboard's geometry. The toolbar container (role=toolbar, named by its tab) of the absolutely positioned QWERTY key buttons; one tab stop, the arrow keys move between keys. The toolbar container (role=toolbar, named by its tab) of the absolutely positioned zone key buttons; one tab stop, the arrow keys move between keys. The positioning frame of the start layout's drawn key caps, inside a figure with its caption; the table under the boards is their text alternative. The positioning frame of the best layout's drawn key caps, inside a figure with its caption; the table under the boards is their text alternative."
 		},
 		{
-			"file": "apps/ergoptia/src/_shared/ui/layout_optimizer/optimizer_page.js",
+			"file": "apps/ergoptia/src/_shared/ui/layout_optimizer/optimizer_markup.js",
 			"element": "div.lo-buttons",
-			"count": 4,
+			"count": 3,
 			"kind": "layout",
 			"reason": "A wrapping row of native preset buttons; it adds no meaning to them (menu would announce a list). A wrapping row of native buttons (and the zone's labelled select); it adds no meaning to them."
 		},
 		{
-			"file": "apps/ergoptia/src/_shared/ui/layout_optimizer/optimizer_page.js",
+			"file": "apps/ergoptia/src/_shared/ui/layout_optimizer/optimizer_markup.js",
 			"element": "div.lo-row",
 			"count": 1,
 			"kind": "layout",
 			"reason": "The grid of the five budget fields inside their details, whose summary names the group; each field is a p with its label."
 		},
 		{
-			"file": "apps/ergoptia/src/_shared/ui/layout_optimizer/optimizer_page.js",
+			"file": "apps/ergoptia/src/_shared/ui/layout_optimizer/optimizer_markup.js",
 			"element": "div.lo-tile",
 			"count": 3,
 			"kind": "dl-group",
 			"reason": "The group of one dt and its dd inside the score dl, the one wrapper HTML allows there, drawn as a tile. The dt and dd group of the score change inside the score dl (the one wrapper HTML allows there), drawn as a tile coloured by the change's sign."
 		},
 		{
-			"file": "apps/ergoptia/src/_shared/ui/layout_optimizer/optimizer_page.js",
+			"file": "apps/ergoptia/src/_shared/ui/layout_optimizer/optimizer_markup.js",
 			"element": "div.lo-chart-box",
 			"count": 1,
 			"kind": "layout",
 			"reason": "The positioning frame of the chart's hidden svg and its pointer tip, inside the figure; purely visual."
 		},
 		{
-			"file": "apps/ergoptia/src/_shared/ui/layout_optimizer/optimizer_page.js",
+			"file": "apps/ergoptia/src/_shared/ui/layout_optimizer/optimizer_markup.js",
 			"element": "div.lo-table-box",
 			"count": 3,
 			"kind": "layout",
 			"reason": "The box a table wider than a phone scrolls in (overflow-x), around a real table; a purely visual frame."
 		},
 		{
-			"file": "apps/ergoptia/src/_shared/ui/layout_optimizer/optimizer_page.js",
+			"file": "apps/ergoptia/src/_shared/ui/layout_optimizer/optimizer_markup.js",
 			"element": "div.lo-boards",
 			"count": 1,
 			"kind": "layout",
 			"reason": "The grid that sets the start and best boards' two figures side by side; it adds no meaning."
 		},
 		{
-			"file": "apps/ergoptia/src/_shared/ui/layout_optimizer/optimizer_page.js",
+			"file": "apps/ergoptia/src/_shared/ui/layout_optimizer/optimizer_markup.js",
 			"element": "div.lo-metric-tables",
 			"count": 1,
 			"kind": "layout",
 			"reason": "The grid that sets the two halves of the metrics table side by side under their h3; it adds no meaning."
 		},
 		{
-			"file": "apps/ergoptia/src/_shared/ui/layout_optimizer/optimizer_page.js",
+			"file": "apps/ergoptia/src/_shared/ui/layout_optimizer/optimizer_markup.js",
 			"element": "div.lo-library-content",
 			"count": 1,
 			"kind": "mount",
@@ -580,20 +566,6 @@
 			"count": 2,
 			"kind": "layout",
 			"reason": "A wrapping row of a layout's two native « Compare » and « Edit » buttons; it adds no meaning to them."
-		},
-		{
-			"file": "apps/ergoptia/src/_shared/ui/layout_optimizer/optimizer_page.js",
-			"element": "div.lo-gauge",
-			"count": 1,
-			"kind": "decorative",
-			"reason": "A decorative conic ring hidden from assistive technology (aria-hidden); the same percentage is said in words beside it, and a meter cannot be drawn as a ring."
-		},
-		{
-			"file": "apps/ergoptia/src/_shared/ui/layout_optimizer/optimizer_page.js",
-			"element": "span.lo-gauge-value",
-			"count": 1,
-			"kind": "decorative",
-			"reason": "The number drawn in the decorative ring, hidden with it; the same value is said in words beside it."
 		},
 		{
 			"file": "apps/ergoptia/src/_shared/ui/layout_optimizer/optimizer_page.js",
@@ -666,7 +638,7 @@
 			"reason": "A decorative bar of the gain over the start, hidden from assistive technology; the gain is said in the facts line."
 		},
 		{
-			"file": "apps/ergoptia/src/_shared/ui/layout_optimizer/optimizer_page.js",
+			"file": "apps/ergoptia/src/_shared/ui/layout_optimizer/optimizer_markup.js",
 			"element": "div.lo-field",
 			"count": 1,
 			"kind": "layout",

@@ -946,6 +946,7 @@ local perform_reload, reload_in_flight, abandon_reload = require("core.lifecycle
 	cancel = function() return require("core.lifecycle.engine.reload.daemon_restart").cancel() end,
 	announce = announce_reload })
 privacy_owners.reload_in_flight = reload_in_flight
+if ErrorDialog then ErrorDialog.shutdown_requested = shutdown.is_requested end
 
 
 --- Emits facts prepared before capture only after actual driver readiness.
@@ -2293,6 +2294,7 @@ local function main()
 		local InputActivity = require("core.events.input_activity")
 		on_physical = function(scancode, key_name, char, value, source)
 			if value ~= InputEvent.VALUE_UP then InputActivity.note_press() end
+			if value == InputEvent.VALUE_DOWN then require("clipboard.adapters.owed_restore").before_press(scancode) end
 			require("layouts.engine.game_keys_focus").on_physical(scancode, value)
 			require("shortcuts.engine.sequences").on_physical(scancode, value)
 			return guarded_physical(scancode, key_name, char, value, source)

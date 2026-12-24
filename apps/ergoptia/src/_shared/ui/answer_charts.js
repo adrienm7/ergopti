@@ -58,6 +58,20 @@ var AnswerCharts = (function () {
 	var roomFor = AnswerDrawing.roomFor;
 	var roundUp = AnswerDrawing.roundUp;
 
+	function valuesOf(chart) {
+		return chart.points.map(function (point) {
+			return point.value;
+		});
+	}
+
+	/** One mark, its attributes given as numbers. */
+	function shape(name, kind, at) {
+		var attributes = Object.keys(at).map(function (key) {
+			return ' ' + key + '="' + fixed(at[key]) + '"';
+		});
+		return '<' + name + ' class="' + kind + '"' + attributes.join('') + '/>';
+	}
+
 	/** One column, its top corners round. */
 	function columnMark(middle, wide, top, base) {
 		var radius = Math.min(COLUMN_RADIUS, wide / 2, base - top);
@@ -100,89 +114,75 @@ var AnswerCharts = (function () {
 		});
 	}
 
+	/** A name on lines of `most` letters; only a word longer than that is cut. */
+	function linesOf(name, most) {
+		var rest = '{0,' + (most - 1) + '}';
+		return name.match(new RegExp('[^ ].' + rest + '(?= |$)|[^ ]{1,' + most + '}', 'g')) || [];
+	}
+
 	/**
 	 * The names of categories, on two lines at most.
 	 * @returns {string[][]|null} Null when a name does not fit its column.
 	 */
 	function wrapped(points, step, scale) {
-		var most = Math.floor((step - AXIS_GAP / 2) / (LETTER * scale));
+		var most = Math.max(1, Math.floor((step - AXIS_GAP / 2) / (LETTER * scale)));
 		var all = points.map(function (point) {
-			return point.name.split(' ').reduce(
-				function (lines, word) {
-					var line = (lines[lines.length - 1] + ' ' + word).trim();
-					if (line.length <= most) lines[lines.length - 1] = line;
-					else lines.push(word);
-					return lines;
-				},
-				['']
-			);
+			return linesOf(point.name, most);
 		});
-		var fit = all.every(function (lines) {
-			return (
-				lines.length <= 2 &&
-				lines.every(function (line) {
-					return line.length && line.length <= most;
-				})
-			);
-		});
-		return fit ? all : null;
+		return all.every(function (lines, i) {
+			return lines.length && lines.length <= 2 && lines.join(' ') === points[i].name;
+		})
+			? all
+			: null;
 	}
 
 	/** The same values as bars, one per line: every name has its room. */
 	function rows(chart, size) {
 		var scale = size.letters || 1;
-		var values = chart.points.map(function (point) {
-			return point.value;
-		});
+		var values = valuesOf(chart);
 		var targets = chart.target ? chart.target.values : [];
 		var top = Math.max.apply(null, values.concat(targets));
 		var names = chart.points.map(function (point) {
 			return point.name;
 		});
-		// A long name goes above its bar, whole, rather than beside it and cut.
-		var beside = roomFor(names, scale) + AXIS_GAP;
+		// A long name goes above its bar, on its own lines.
+		var beside = roomFor(names, scale) + AXIS_GAP * 2;
 		var above = beside > size.width * ROW_NAMES;
 		var left = above ? 0 : beside;
 		var right = size.width - roomFor(values.map(chart.format), scale) - AXIS_GAP;
-		var head = above ? LINE * scale : 0;
-		var line = ROW * scale + head;
+		var most = Math.max(1, Math.round(size.width / (LETTER * scale)));
+		var thick = ROW * scale;
+		var bar = 0;
 		var x = function (value) {
-			return left + (value / top) * (right - left);
+			return left + (value / top) * Math.max(0, right - left);
 		};
 		var marks = '';
 		values.forEach(function (value, i) {
-			var y = line * i;
-			var bar = y + head;
-			var thick = line - head;
+			if (above)
+				linesOf(names[i], most).forEach(function (words) {
+					bar += LINE * scale;
+					marks += text(0, bar, words);
+				});
 			var base = bar + thick / 2 + 5;
-			marks +=
-				text(0, above ? y + head : base, names[i], {}) +
-				'<rect class="mark" x="' +
-				fixed(left) +
-				'" y="' +
-				fixed(bar + thick * 0.2) +
-				'" width="' +
-				fixed(x(value) - left) +
-				'" height="' +
-				fixed(thick * 0.6) +
-				'" rx="3"/>';
-			if (chart.target)
-				marks +=
-					'<line class="target" x1="' +
-					fixed(x(targets[i])) +
-					'" x2="' +
-					fixed(x(targets[i])) +
-					'" y1="' +
-					fixed(bar + 2) +
-					'" y2="' +
-					fixed(y + line - 2) +
-					'"/>';
+			if (!above) marks += text(0, base, names[i]);
+			marks += shape('rect', 'mark', {
+				x: left,
+				y: bar + thick * 0.2,
+				width: x(value) - left,
+				height: thick * 0.6,
+				rx: 3
+			});
+			if (chart.target) {
+				var aim = x(targets[i]);
+				marks += shape('line', 'target', { x1: aim, x2: aim, y1: bar + 2, y2: bar + thick - 2 });
+			}
 			marks += text(size.width, base, chart.format(value), {
 				anchor: 'end',
 				strong: true
 			});
+			bar += thick;
 		});
-		return figure('rows', chart, size.width, line * values.length, marks);
+		return figure('rows', chart, size.width, bar, marks);
 	}
 
 	/**
@@ -196,6 +196,7 @@ var AnswerCharts = (function () {
 	 * @param {function(number): string} [chart.axis] - Writes one value of the axis.
 	 * @param {{name: string, values: number[]}} [chart.target] - A mark over each column.
 	 * @param {boolean} [chart.every] - Whether each column carries its value.
+	 * @param {boolean} [chart.rows] - Rows at any width.
 	 * @param {boolean} [chart.ordered] - Whether the names follow an order (days,
 	 *     hours) and may be thinned out; the names of categories are all written, and
 	 *     become rows where their columns are too narrow for them.
@@ -203,9 +204,7 @@ var AnswerCharts = (function () {
 	 * @returns {string} Markup.
 	 */
 	function columns(chart, size) {
-		var values = chart.points.map(function (point) {
-			return point.value;
-		});
+		var values = valuesOf(chart);
 		var targets = chart.target ? chart.target.values : [];
 		requireNumbers(values.concat(targets));
 		var scale = size.letters || 1;
@@ -219,13 +218,10 @@ var AnswerCharts = (function () {
 		var names = chart.ordered
 			? thinned(chart.points, left, step, size.width, scale)
 			: wrapped(chart.points, step, scale);
-		if (!names) return rows(chart, size);
-		var lines = Math.max.apply(
-			null,
-			names.map(function (name) {
-				return name.length;
-			})
-		);
+		if (chart.rows || !names) return rows(chart, size);
+		var lines = names.reduce(function (most, name) {
+			return Math.max(most, name.length);
+		}, 0);
 		var y = function (value) {
 			var bottom = PLOT_BOTTOM + Math.max(0, lines - 1) * LINE * scale;
 			return PLOT_TOP + (1 - value / top) * (size.height - PLOT_TOP - bottom);
@@ -244,16 +240,12 @@ var AnswerCharts = (function () {
 				marks += columnMark(middle, wide, y(value), y(0));
 			}
 			if (chart.target)
-				marks +=
-					'<line class="target" x1="' +
-					fixed(middle - step * 0.4) +
-					'" x2="' +
-					fixed(middle + step * 0.4) +
-					'" y1="' +
-					fixed(y(targets[i])) +
-					'" y2="' +
-					fixed(y(targets[i])) +
-					'"/>';
+				marks += shape('line', 'target', {
+					x1: middle - step * 0.4,
+					x2: middle + step * 0.4,
+					y1: y(targets[i]),
+					y2: y(targets[i])
+				});
 			var written = chart.format(value);
 			var room = roomFor([written], scale);
 			if (i === highest || (chart.every && step > room)) {
@@ -263,16 +255,12 @@ var AnswerCharts = (function () {
 				var foot = y(clear ? value : Math.max(value, aim)) - FIGURE_GAP;
 				var at = held(middle, written);
 				marks +=
-					'<rect class="ground" x="' +
-					fixed(at - room / 2 - GROUND_EDGE) +
-					'" y="' +
-					fixed(foot - 12 * scale) +
-					'" width="' +
-					fixed(room + GROUND_EDGE * 2) +
-					'" height="' +
-					fixed(LINE * scale) +
-					'"/>' +
-					text(at, foot, written, { anchor: 'middle', strong: true });
+					shape('rect', 'ground', {
+						x: at - room / 2 - GROUND_EDGE,
+						y: foot - 12 * scale,
+						width: room + GROUND_EDGE * 2,
+						height: LINE * scale
+					}) + text(at, foot, written, { anchor: 'middle', strong: true });
 			}
 			names[i].forEach(function (words, row) {
 				var below = (lines - 1 - row) * LINE * scale;
@@ -292,9 +280,7 @@ var AnswerCharts = (function () {
 	 * @returns {string} Markup.
 	 */
 	function line(chart, size) {
-		var values = chart.points.map(function (point) {
-			return point.value;
-		});
+		var values = valuesOf(chart);
 		requireNumbers(values.concat(chart.smooth, chart.bounds));
 		if (chart.smooth.length !== values.length)
 			throw new Error('answer_charts.js: the line and its days differ in length');
@@ -304,7 +290,7 @@ var AnswerCharts = (function () {
 		var high = chart.bounds[1];
 		if (!(high > low)) throw new Error('answer_charts.js: a line needs two different bounds');
 		var ticks = [low, (low + high) / 2, high];
-		var last = chart.smooth[chart.smooth.length - 1];
+		var last = chart.smooth[values.length - 1];
 		var ending = chart.format(last);
 		var left = roomFor(ticks.map(axis), scale) + AXIS_GAP * 2;
 		var right = size.width - roomFor([ending], scale) - AXIS_GAP * 2;
@@ -317,7 +303,7 @@ var AnswerCharts = (function () {
 		var marks = grid(ticks, y, left, right, axis);
 		marks += values
 			.map(function (value, i) {
-				return '<circle class="day" cx="' + fixed(x(i)) + '" cy="' + fixed(y(value)) + '" r="2"/>';
+				return shape('circle', 'day', { cx: x(i), cy: y(value), r: 2 });
 			})
 			.join('');
 		marks +=
@@ -327,11 +313,8 @@ var AnswerCharts = (function () {
 					return fixed(x(i)) + ' ' + fixed(y(value));
 				})
 				.join('L') +
-			'"/><circle class="mark" cx="' +
-			fixed(right) +
-			'" cy="' +
-			fixed(y(last)) +
-			'" r="4.5"/>';
+			'"/>' +
+			shape('circle', 'mark', { cx: right, cy: y(last), r: 4.5 });
 		marks += text(right + AXIS_GAP + 2, y(last) + 5, ending, { strong: true });
 		var free = 0;
 		chart.marks.forEach(function (mark) {
@@ -350,9 +333,7 @@ var AnswerCharts = (function () {
 	 * @returns {string} Markup.
 	 */
 	function donut(chart) {
-		var values = chart.points.map(function (point) {
-			return point.value;
-		});
+		var values = valuesOf(chart);
 		requireNumbers(values);
 		if (values.length > MAX_SLICES)
 			throw new Error('answer_charts.js: a donut holds ' + MAX_SLICES + ' parts at most');
@@ -378,29 +359,20 @@ var AnswerCharts = (function () {
 				var gap = share < 1 ? DONUT_GAP : 1e-4;
 				var start = from + gap;
 				var end = Math.max(start + 1e-3, to - gap);
-				var large = end - start > Math.PI ? 1 : 0;
+				var arc = function (radius, sweep) {
+					var large = end - start > Math.PI ? 1 : 0;
+					return 'A' + [radius, radius, 0, large, sweep, ''].join(' ');
+				};
 				marks +=
 					'<path class="part part-' +
 					(i + 1) +
 					'" d="M' +
 					place(start, DONUT_OUTER) +
-					'A' +
-					DONUT_OUTER +
-					' ' +
-					DONUT_OUTER +
-					' 0 ' +
-					large +
-					' 1 ' +
+					arc(DONUT_OUTER, 1) +
 					place(end, DONUT_OUTER) +
 					'L' +
 					place(end, DONUT_INNER) +
-					'A' +
-					DONUT_INNER +
-					' ' +
-					DONUT_INNER +
-					' 0 ' +
-					large +
-					' 0 ' +
+					arc(DONUT_INNER, 0) +
 					place(start, DONUT_INNER) +
 					'Z"/>';
 				if (share >= DONUT_LABEL_SHARE)

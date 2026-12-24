@@ -36,7 +36,8 @@ const KeyboardMapMarks = (function () {
 	});
 	// Sizes and places, in key units.
 	const MARK = Object.freeze({ size: 0.2, step: 0.25, y: 0.6 });
-	const WARNING = Object.freeze({ right: 0.2, top: 0.08, half: 0.15, height: 0.27, text: 0.2 });
+	// The warning ends above the key's label, which may reach under it.
+	const WARNING = Object.freeze({ right: 0.18, top: 0.02, half: 0.15, height: 0.27, text: 0.2 });
 	const NUMBER = Object.freeze({ size: 0.14, step: 0.3, y: 0.68, text: 0.19 });
 	const LINK = Object.freeze({ head: 0.17 });
 

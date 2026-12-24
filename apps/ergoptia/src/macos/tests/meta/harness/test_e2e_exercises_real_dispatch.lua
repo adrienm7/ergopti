@@ -115,7 +115,7 @@ local function matrix_harness_name(src, job_at, step_at, name, roles)
 		.. "\treturn {\n\t\trole,\n\t\trunner: HOSTS[architecture].runner,\n\t\tarchitecture,\n"
 		.. "\t\ttimeout_minutes: timeout,\n\t\tscenario\n\t};\n}",
 		"matrix role fields must retain their canonical argument mapping")
-	local rows = roles:match("\n\tif %(stage === 'e2e'%) {\n.-\n\t\treturn %[(.-)\n\t\t%];")
+	local rows = roles:match("\n\tif %(stage === 'e2e'%).-\n\t\treturn %[(.-)\n\t\t%];")
 	helpers.assert_true(rows ~= nil, "the E2E plan must declare its mandatory literal rows")
 	local architecture, count = nil, 0
 	for line in rows:gmatch("[^\n]+") do

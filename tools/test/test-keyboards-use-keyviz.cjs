@@ -157,7 +157,7 @@ const DISPLAYS = Object.freeze([
 		mounts: /\bwindow\.KEYVIZ\b[\s\S]*\brenderSvg\(/,
 		pages: [`${LAB_UI}/metrics_typing/index.html`],
 		page: [
-			/<link rel="stylesheet" href="\.\.\/keyviz\.css" \/>/,
+			/<link rel="stylesheet" href="\.\.\/_generated\/keyviz_drawing\.css" \/>/,
 			/\.\.\/_generated\/keyviz_drawing\.js"><\/script>[\s\S]*board\/keyviz_board\.js"><\/script>/
 		]
 	},
@@ -351,6 +351,32 @@ assert.ok(LAB_DRAW.test('KEYS.draw(box, config); const keys = window.LAYOUT_KEYV
 assert.ok(!LAB_DRAW.test('const KEYS = window.LAYOUT_KEYVIZ; KEYS.heat(0.5);'));
 assert.equal(DISPLAYS.filter((display) => display.pending).length, PENDING.length);
 for (const entry of PENDING) assert.equal(typeof entry.reason, 'string');
+
+// (keyviz-drawing-styles) A page that draws without mounting loads the rules of
+// what it draws: the board, its keys and their states, and none of the parts it
+// cannot write. The rules kept are the package's, word for word.
+{
+	const rules = (file) =>
+		fs
+			.readFileSync(repoPaths.abs('lab.ui', ...file), 'utf8')
+			.replace(/\/\*[\s\S]*?\*\//g, '')
+			.replace(/\s+/g, ' ');
+	const whole = rules(['keyviz.css']);
+	const drawing = rules(['_generated', 'keyviz_drawing.css']);
+	const body = (css, selector) => css.slice(css.indexOf(`${selector} {`)).split('}')[0];
+	for (const selector of [
+		'.keyviz-root',
+		'.keyviz-board',
+		'.keyviz-cap',
+		'.keyviz-button:focus-visible .keyviz-cap',
+		'.keyviz-legend',
+		".keyviz-root[data-theme='dark']"
+	]) {
+		assert.ok(whole.includes(`${selector} {`), `the package lost ${selector}`);
+		assert.equal(body(drawing, selector), body(whole, selector), `the drawing's ${selector}`);
+	}
+	assert.ok(!/keyviz-(mag|toolbar|legend-item)/.test(drawing), 'the drawing carries other parts');
+}
 
 const { problems, scanned } = audit();
 assert.ok(scanned >= MIN_SCANNED, `only ${scanned} display sources were read`);

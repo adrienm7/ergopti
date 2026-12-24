@@ -150,24 +150,26 @@ check(
 	),
 	'`package-macos` must build the launcher on a real macOS runner'
 );
-// A release is built and tested on Apple silicon, any other run on Intel.
+// The launcher is tested on Apple silicon macOS 26, beside the stages of a run that
+// publishes nothing, whose Build runs on Intel.
 for (const release of [true, false]) {
 	const context = { source_sha: 'a'.repeat(40), run_id: '1', event_name: 'push', release };
 	const runners = ['e2e', 'build']
-		.flatMap((stage) => macPlans.plan(stage, { ...context, scenarios: ['clean'] }))
+		.flatMap((stage) =>
+			['plan', 'applePlan'].flatMap((plan) =>
+				macPlans[plan](stage, { ...context, scenarios: ['clean', 'upgraded'] })
+			)
+		)
 		.filter(({ role }) => ['launcher-native', 'package-macos'].includes(role))
 		.map(({ runner }) => runner);
 	check(
-		runners.join() ===
-			Array(2)
-				.fill(release ? 'macos-latest' : 'macos-26-intel')
-				.join(),
-		`the launcher cell and Build run on one kind of machine (release: ${release})`
+		runners.join() === ['macos-latest', release ? 'macos-latest' : 'macos-26-intel'].join(),
+		`the launcher cell and Build run on their own machine (release: ${release})`
 	);
 }
-// The launcher cell is one E2E cell on the build host: the same macOS 26.
+// The launcher cell is one E2E cell on macOS 26, the macOS Build uses.
 const LAUNCHER_CELLS = macPlans
-	.plan('e2e', {
+	.applePlan('e2e', {
 		source_sha: 'a'.repeat(40),
 		run_id: '1',
 		event_name: 'push',
@@ -178,15 +180,8 @@ const LAUNCHER_CELLS = macPlans
 check(
 	LAUNCHER_CELLS.length === 1 &&
 		/^macos-/.test(LAUNCHER_CELLS[0].runner) &&
-		LAUNCHER_CELLS[0].runner ===
-			macPlans.plan('build', {
-				source_sha: 'a'.repeat(40),
-				run_id: '1',
-				event_name: 'push',
-				release: false,
-				scenarios: ['clean']
-			})[0].runner,
-	'the launcher XCTest must run in exactly one E2E cell, on the real macOS host Build uses'
+		LAUNCHER_CELLS[0].architecture === 'host',
+	'the launcher XCTest must run in exactly one E2E cell, on a real Apple silicon Mac of the newest macOS'
 );
 const launcherJob = withoutFullLineComments(
 	macRole.body(pipeline.file(MACOS_BOX), 'launcher-native')
@@ -907,8 +902,8 @@ for (const release of [false, true]) {
 		: [
 				['macos-15-intel', 'clean'],
 				['macos-15-intel', 'karabiner_config'],
-				['macos-26-intel', 'upgraded'],
-				['macos-26-intel', 'source_logs']
+				['macos-15-intel', 'upgraded'],
+				['macos-15-intel', 'source_logs']
 			];
 	check(
 		JSON.stringify(

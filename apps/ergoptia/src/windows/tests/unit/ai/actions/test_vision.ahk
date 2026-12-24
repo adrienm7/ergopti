@@ -538,7 +538,6 @@ _LVS_SendFrom(Exe, Transaction, Results) {
 		SetTimer(_TextSenderStartClipboard, 0)
 		_TEXT_CLIPBOARD_QUEUE := Saved.Queue
 		_Stub_SetOutputHost(Saved.Exe, Saved.Title)
-		OutputHostResolverConfigure()
 		Critical(PreviousCritical)
 	}
 	return Queue

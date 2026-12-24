@@ -584,6 +584,18 @@
 			"not_testable": "A tester's machine and a person answering the pkexec prompt and logging out; no field run reaches it."
 		},
 		{
+			"id": "paste_until_taken",
+			"title": "A pasted character no longer holds the keyboard",
+			"checks": [],
+			"not_testable": "A person types fast in several applications and compares the texts."
+		},
+		{
+			"id": "focus_keys_no_wait",
+			"title": "Keys never wait for the accessibility focus",
+			"checks": [],
+			"not_testable": "A person types in Brave and Discord, then in a password field."
+		},
+		{
 			"id": "layout_manager_stays_open",
 			"title": "A layout install keeps the layout manager open",
 			"checks": [],

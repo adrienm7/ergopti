@@ -26,7 +26,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { faqQuestions, validateJsonLd } from './jsonld.js';
-import { buildLlmsTxt } from './llms.js';
+import { buildLlmsTxt, llmsFullFile, llmsFullLocales } from './llms.js';
 import { fileForPath, resolveLink } from './site-pages.js';
 import { buildImageSitemap, buildRobots, buildSitemap } from './sitemap.js';
 
@@ -324,7 +324,8 @@ export function runGate(config, site, root) {
 				`${file} is out of sync with the pages; regenerate it after the last page change`
 			);
 	}
-	for (const file of ['llms-full.txt', `${config.indexnow.key}.txt`])
+	const texts = llmsFullLocales(config, pages).map(llmsFullFile);
+	for (const file of [...texts, `${config.indexnow.key}.txt`])
 		if (!files.has(file))
 			report(
 				`/${file}`,

@@ -341,20 +341,21 @@ _EndKey_Complete(Char, Typed) {
 		Map("Category", "test", "Section", "endkey"))
 	HSE_Buffer := Typed
 	HSE_StartIsWordBoundary := true
-	_PrefixFocusedControlToken := WIGetFocusedControlToken()
+	SavedToken := _PrefixFocusedControlToken
+	_PrefixFocusedControlToken := TEST_FOCUSED_FIELD
 	_Stub_RecordedSends := []
 	SavedSendHook := _SendHook
 	_SendHook := _HOOK_RecordSend
 	; The foreground window of the run must not choose the delivery route.
 	OutputHostResolverPrimeForTest("endkey-test.exe")
 	try {
-		Fired := HotstringCompleteEndKey(Char)
+		Fired := TestWithFixedFocus(() => HotstringCompleteEndKey(Char))
 		Burst := _Stub_RecordedSends.Length > 0 ? _Stub_RecordedSends[1].args[1] : ""
 		return { Fired: Fired, Burst: Burst, Buffer: HSE_Buffer }
 	} finally {
+		_PrefixFocusedControlToken := SavedToken
 		_SendHook := SavedSendHook
-		HSE_RegistryClear()
-		HSE_HardReset()
+		HSE_TestReset()
 	}
 }
 

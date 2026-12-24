@@ -100,6 +100,26 @@ helpers.describe("focused field state (expansion-focus-round-trips)", function()
 		end
 	end)
 
+	helpers.it("(focus-silent-role) asks a retained field its role alone, and answers nothing without a good reply", function()
+		local Identity = require("platform.focus.atspi_native_identity")
+		local capture = Identity.capture
+		local function role(reply)
+			local port, log, live = scripted({ ["/field GetRole"] = reply })
+			FieldState._set_port_for_test(port)
+			Identity.capture = function(node) helpers.assert_eq(node, "node"); return FIELD end
+			local called, value = pcall(FieldState.role_of, "node", 1000)
+			FieldState._set_port_for_test(nil)
+			Identity.capture = capture
+			assert(called, value)
+			helpers.assert_eq(live, { messages = 0, pending = 0 }, "every native message and call is released")
+			return value, log
+		end
+		local value, log = role({ "u", 40 })
+		helpers.assert_eq(value, 40)
+		helpers.assert_eq(log, { "ask /field GetRole", "flush", "wait /field GetRole" })
+		for _, bad in ipairs({ "error", "silence", "refused", { "s", 40 } }) do helpers.assert_nil((role(bad))) end
+	end)
+
 	helpers.it("answers nothing for an object without an exact identity", function()
 		helpers.assert_nil(FieldState.ask(nil, WINDOW, 1000))
 		helpers.assert_nil(FieldState.ask(FIELD, nil, 1000))

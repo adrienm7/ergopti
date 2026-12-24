@@ -13,6 +13,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const vm = require('node:vm');
 const { shared } = require('../../lib/paths.cjs');
 
 const PAGE_DIR = shared('ui', 'layout_analysis');
@@ -67,6 +68,8 @@ const SCRIPTS = [
 	'../answer_drawing.js',
 	'../answer_charts.js',
 	'../answer_page.js',
+	'comparer/tabs_markup.js',
+	'comparer/shared_view.js',
 	'comparer/sheets_markup.js',
 	'comparer/views_markup.js',
 	'comparer/markup.js',
@@ -81,7 +84,12 @@ function comparerMarkup() {
 		if (!frame.includes(slot)) throw new Error(`comparer/markup.js places no ${slot}`);
 		return frame.replace(slot, () => read(file));
 	};
-	const sheets = place(read('markup'), '${window.LAYOUT_ANALYSIS_SHEETS}', 'sheets_markup');
+	const page = { window: {} };
+	vm.runInNewContext(read('tabs_markup'), page);
+	const tabs = "${window.LAYOUT_ANALYSIS_TABS('la', null)}";
+	if (!read('markup').includes(tabs)) throw new Error('comparer/markup.js places no tabs');
+	const bar = read('markup').replace(tabs, () => page.window.LAYOUT_ANALYSIS_TABS('la', null));
+	const sheets = place(bar, '${window.LAYOUT_ANALYSIS_SHEETS}', 'sheets_markup');
 	return place(sheets, '${window.LAYOUT_ANALYSIS_VIEWS}', 'views_markup');
 }
 

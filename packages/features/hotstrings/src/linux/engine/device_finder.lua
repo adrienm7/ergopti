@@ -43,6 +43,7 @@ local M = {}
 local Logger = require("core.logger.engine.shim")
 local DeviceNames = require("platform.input.device_names")
 local NativePath = require("core.fs.engine.native_path")
+local KeyboardIdentity = require("platform.input.keyboard_identity")
 
 local LOG = "hotstrings.engine.device_finder"
 
@@ -81,6 +82,13 @@ local EV_SW_BIT = 0x20
 -- =========================================
 -- =========================================
 
+--- One number of an "I:" identity line.
+--- @return integer|nil
+local function hex_field(line, name)
+	local digits = line:match(name .. "=(%x+)")
+	return digits and tonumber(digits, 16) or nil
+end
+
 --- Parses the text of /proc/bus/input/devices into device descriptor tables.
 --- Each descriptor has:
 ---   name     string   Human-readable device name.
@@ -110,7 +118,8 @@ function M.parse_devices(text)
 		else
 			-- Start a new block on the "I:" identity line.
 			if line:match("^I:") then
-				current = { name = "", sysfs = "", ev_mask = 0, key_mask_low = 0, key_mask_32 = 0, handlers = {} }
+				current = { name = "", sysfs = "", ev_mask = 0, key_mask_low = 0, key_mask_32 = 0, handlers = {},
+					bus = hex_field(line, "Bus"), vendor = hex_field(line, "Vendor"), product = hex_field(line, "Product") }
 			end
 			if current then
 				-- N: Name="..."
@@ -347,6 +356,15 @@ local function is_synthetic(dev)
 end
 
 
+--- The origin record of one path.
+--- @param dev table|nil Its descriptor, nil when the kernel lists none.
+--- @return table
+local function origin_record(path, dev, portable)
+	if not dev then return { path = path, sysfs = "", name = "", physical = false } end
+	return { path = path, sysfs = dev.sysfs, name = dev.name, keyboard = KeyboardIdentity.of(dev, portable),
+		physical = qualified_sysfs(dev.sysfs) and has_bit(dev.ev_mask, EV_KEY_BIT) and not is_synthetic(dev) }
+end
+
 --- Describes physical origin from one current kernel snapshot. Capability alone
 --- does not prove that an explicitly pinned device is hardware rather than an
 --- upstream remapper's uinput output; missing sysfs identity stays unqualified.
@@ -359,13 +377,8 @@ function M.physical_sources(paths, devices)
 		local path = event_path(dev)
 		if path then records[path] = dev end
 	end
-	local sources = {}
-	for _, path in ipairs(paths) do
-		local dev = records[path]
-		local known = dev ~= nil and qualified_sysfs(dev.sysfs)
-		sources[#sources + 1] = { path = path, sysfs = dev and dev.sysfs or "", name = dev and dev.name or "",
-			physical = known and has_bit(dev.ev_mask, EV_KEY_BIT) and not is_synthetic(dev) or false }
-	end
+	local sources, portable = {}, KeyboardIdentity.portable_chassis()
+	for _, path in ipairs(paths) do sources[#sources + 1] = origin_record(path, records[path], portable) end
 	return sources
 end
 

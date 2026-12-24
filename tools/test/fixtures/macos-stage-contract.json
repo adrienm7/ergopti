@@ -811,22 +811,22 @@
 				{
 					"name": "Receive the source-bound native qualification receipts",
 					"uses": "actions/download-artifact@v4",
-					"if": "${{ steps.stage-admission.outcome == 'success' }}"
+					"if": "${{ steps.stage-admission.outcome == 'success' && (inputs.release) }}"
 				},
 				{
 					"name": "Admit the received native qualification receipts",
-					"if": "${{ steps.stage-admission.outcome == 'success' }}",
+					"if": "${{ steps.stage-admission.outcome == 'success' && (inputs.release) }}",
 					"shell": "bash"
 				},
 				{
 					"name": "Retain source-bound package native qualification receipt",
 					"uses": "actions/upload-artifact@v4",
-					"if": "${{ steps.stage-admission.outcome == 'success' }}"
+					"if": "${{ steps.stage-admission.outcome == 'success' && (inputs.release) }}"
 				},
 				{
 					"name": "Retain source-bound Shortcuts native qualification receipt",
 					"uses": "actions/upload-artifact@v4",
-					"if": "${{ steps.stage-admission.outcome == 'success' }}"
+					"if": "${{ steps.stage-admission.outcome == 'success' && (inputs.release) }}"
 				},
 				{
 					"name": "Resolve the launch-gate scenario profile",
@@ -911,7 +911,7 @@
 					"if": "${{ always() }}"
 				},
 				{
-					"name": "Refuse an update key or certificate the installed copies do not know",
+					"name": "Refuse a release the installed copies would not take for an update",
 					"if": "${{ inputs.release == 'true' }}",
 					"shell": "bash"
 				},

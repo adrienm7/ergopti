@@ -1300,55 +1300,23 @@ const STEP_CONDITIONS = [
 		'Upload mandatory Arch package smoke evidence (pkgbuild)',
 		"env.INSTALL_KIND == 'pkgbuild'"
 	],
-	[
-		LINUX_BOX,
-		'install-linux',
+	...[
 		'Download the Flatpak built above (flatpak)',
-		"env.INSTALL_KIND == 'flatpak'"
-	],
-	[
-		LINUX_BOX,
-		'install-linux',
 		'Read the Flatpak runtime version (flatpak)',
-		"env.INSTALL_KIND == 'flatpak'"
-	],
-	[
-		LINUX_BOX,
-		'install-linux',
 		'Restore the Flatpak runtimes (flatpak)',
-		"env.INSTALL_KIND == 'flatpak'"
-	],
-	[
-		LINUX_BOX,
-		'install-linux',
 		'Install the Flatpak toolchain (flatpak)',
-		"env.INSTALL_KIND == 'flatpak'"
-	],
-	[
-		LINUX_BOX,
-		'install-linux',
 		'Install the Flatpak the way a user would (flatpak)',
-		"env.INSTALL_KIND == 'flatpak'"
-	],
-	[LINUX_BOX, 'install-linux', 'Launch the Flatpak (flatpak)', "env.INSTALL_KIND == 'flatpak'"],
-	[
-		LINUX_BOX,
-		'install-linux',
+		'Launch the Flatpak (flatpak)',
 		'The sandboxed shared data tree resolves and opens (flatpak)',
-		"env.INSTALL_KIND == 'flatpak'"
-	],
-	[
-		LINUX_BOX,
-		'install-linux',
 		'Record mandatory Flatpak smoke evidence (flatpak)',
-		"env.INSTALL_KIND == 'flatpak'"
-	],
-	[
-		LINUX_BOX,
-		'install-linux',
-		'Upload mandatory Flatpak smoke evidence (flatpak)',
-		"env.INSTALL_KIND == 'flatpak'"
-	]
+		'Upload mandatory Flatpak smoke evidence (flatpak)'
+	].map((name) => [LINUX_BOX, 'install-linux', name, "env.INSTALL_KIND == 'flatpak'"]),
+	...[
+		'Download the package to update to (update)',
+		'Update every published release to it (update)',
+		'Record mandatory published update evidence (update)',
+		'Upload mandatory published update evidence (update)'
+	].map((name) => [LINUX_BOX, 'install-linux', name, "env.INSTALL_KIND == 'update'"])
 ].map(macConditionEntry);
 // e2e-linux runs each harness under !cancelled(), so a red one hides no other;
 // tools/test/test-linux-ci-evidence.cjs pins which of its steps those are. The
@@ -1919,7 +1887,7 @@ function lotTransport(source, rel) {
 				assert.deepEqual(receiving.steps[0], {
 					name: 'Require a declared installation lot',
 					shell: 'sh',
-					run: 'set -eu\ntest -n "$INSTALL_ID"\ncase "$INSTALL_KIND" in\n  install|first|deb|rpm|appimage|archive|flatpak|pkgbuild) ;;\n  *) exit 1 ;;\nesac\n'
+					run: 'set -eu\ntest -n "$INSTALL_ID"\ncase "$INSTALL_KIND" in\n  install|first|deb|rpm|appimage|archive|flatpak|pkgbuild|update) ;;\n  *) exit 1 ;;\nesac\n'
 				});
 				assert.equal(preceding.steps.at(-1).id, id, 'Plan only after mandatory packaging evidence');
 			}
@@ -6748,7 +6716,7 @@ const REPORTER_COMMAND = 'node tools/test/test-report.cjs';
 // The macOS reporter self-test belongs to the launcher cell on the build host.
 const MAC_REPORTER_ROLE = "env.MACOS_STAGE_ROLE == 'launcher-native'";
 const MAC_REPORTER_CELLS = require('../ci/macos-stage-roles.cjs')
-	.plan('e2e', {
+	.applePlan('e2e', {
 		source_sha: 'a'.repeat(40),
 		run_id: '1',
 		event_name: 'push',

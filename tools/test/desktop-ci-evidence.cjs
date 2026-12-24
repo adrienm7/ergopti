@@ -214,6 +214,7 @@ const COLD_SOURCE_PATHS = [
 	'_shared/core/network/adapters/python_network_proxy_policy.py',
 	'_shared/core/lifecycle/engine/core/native_pty_receipt.lua',
 	'_shared/core/network/data/proxy_policy.json',
+	'_shared/core/network/data/download_retry.json',
 	'_shared/ai/data/managed_python_release.json',
 	'_shared/core/text/data/identifiers.sh',
 	'macos/uv.lock',

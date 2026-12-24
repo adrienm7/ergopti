@@ -651,7 +651,7 @@ local function curl_args(url, headers, body, options)
 		private_trailer = "%{stderr}\n" .. PROXY_MARKER .. "%{http_connect}:"
 			.. (options.proxy_metrics_available and "%{proxy_used}" or "?") .. "\n"
 	end
-	args[#args + 1] = (options.single_hop_redirect and RedirectReceipt.write_out() or "") .. private_trailer
+	args[#args + 1] = (options.single_hop_redirect and RedirectReceipt.write_out((options.resume_from or 0) > 0) or "") .. private_trailer
 		.. (options.buffered and (private_trailer ~= "" and "%{stdout}" or "") or "%{stderr}")
 		.. "\n" .. STATUS_MARKER .. "%{http_code}\n"
 	-- Headers, body and URL go through a config read from stdin. On the command
@@ -837,6 +837,7 @@ local function maybe_complete(request)
 		request.stderr_text = request.stderr_text:gsub("\n" .. PROXY_MARKER .. "%d%d%d:[01?]\n", "")
 	end
 	if output_write_pending(request) then return end
+	RedirectReceipt.settle_exit(request)
 	if request.output_failure then
 		finish(request, { ok = false, status = 0, body = "", error = "archive output write failed",
 			failure_receipt = request.output_failure })
@@ -1315,6 +1316,7 @@ local function start_request(url, headers, body, options, on_chunk, on_done, ope
 	request.proxy_selection = request_options.proxy_selection
 	request.proxy_metrics_available = request_options.proxy_metrics_available
 	request.single_hop_redirect = request_options.single_hop_redirect
+	request.resumed = (request_options.resume_from or 0) > 0
 	request.single_hop_receipt_bytes = request_options.single_hop_receipt_bytes
 	request.single_hop_url_bytes = request_options.single_hop_url_bytes
 	request.conditional, request.url, request.follow_redirects = request_options.conditional, url, request_options.follow_redirects

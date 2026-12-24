@@ -23,7 +23,6 @@ var AnswerPage = (function () {
 	'use strict';
 
 	var DRAWING_HEIGHT = 180;
-	var NARROW = 520;
 	// The letters of an all-large block are this much wider (answer_page.css).
 	var LARGE_LETTERS = 1.45;
 	var MAX_RESULTS = 12;
@@ -37,12 +36,21 @@ var AnswerPage = (function () {
 			.trim();
 	}
 
+	/** A view's name: view_<name>, a prefix before it or not. */
+	function nameOf(view) {
+		return view.id.slice(view.id.indexOf('view_') + 5);
+	}
+
+	function all(root, selector) {
+		return Array.prototype.slice.call(root.querySelectorAll(selector));
+	}
+
 	/** The views by name; a page without one, or a button to none, is refused. */
 	function viewsByName(views, buttons) {
 		if (!views.length || !buttons.length) throw new Error('answer_page.js: the page has no view');
 		var byName = {};
 		views.forEach(function (view) {
-			byName[view.id.slice('view_'.length)] = view;
+			byName[nameOf(view)] = view;
 		});
 		buttons.forEach(function (button) {
 			if (!byName[button.dataset.view])
@@ -56,24 +64,22 @@ var AnswerPage = (function () {
 	 * @param {object} options
 	 * @param {function(string, object): (object|null)} options.answer - Gives a
 	 *     view's {title, note?, figure?, unit?, draw?} for {width, height,
-	 *     letters, narrow}; `draw(size)` returns markup.
+	 *     letters}; `draw(size)` returns markup.
 	 * @param {function(string): void} [options.onShow] - Told once a view is on screen.
-	 * @param {string} options.measures - Selector of the elements the search finds.
+	 * @param {Element} [options.root] - The page, in a window of two.
+	 * @param {string} [options.measures] - What the search finds; none, no search.
 	 * @param {function(number): string} options.found - Says how many were found.
 	 * @returns {{show: function(string): void, refresh: function(): void, current: function(): string}}
 	 */
 	function wire(options) {
-		var views = Array.prototype.slice.call(document.querySelectorAll('[id^="view_"]'));
-		var buttons = Array.prototype.slice.call(document.querySelectorAll('button[data-view]'));
-		var steps = Array.prototype.slice.call(document.querySelectorAll('[data-steps-of]'));
-		var block = document.querySelector('.answer');
+		var root = options.root || document;
+		var views = all(root, '[id*="view_"]');
+		var buttons = all(root, 'button[data-view]');
+		var steps = all(root, '[data-steps-of]');
+		var block = root.querySelector('.answer');
 		if (!block) throw new Error('answer_page.js: the page has no answer block');
 		var byName = viewsByName(views, buttons);
-		var shown = views
-			.filter(function (view) {
-				return !view.hidden;
-			})[0]
-			.id.slice('view_'.length);
+		var shown = nameOf(root.querySelector('[id*="view_"]:not([hidden])'));
 		var written = '';
 
 		function mark() {
@@ -95,11 +101,14 @@ var AnswerPage = (function () {
 		function refresh() {
 			var width = Math.round(block.clientWidth - 48);
 			if (width <= 0) return;
+			// A reader may space the letters out.
+			var spacing = parseFloat(getComputedStyle(block).letterSpacing) || 0;
 			var size = {
 				width: width,
 				height: DRAWING_HEIGHT,
-				letters: block.classList.contains('subject-orange') ? LARGE_LETTERS : 1,
-				narrow: width < NARROW
+				letters:
+					(block.classList.contains('subject-orange') ? LARGE_LETTERS : 1) +
+					spacing / AnswerDrawing.LETTER
 			};
 			var answer = options.answer(shown, size);
 			if (!answer) return;
@@ -131,8 +140,8 @@ var AnswerPage = (function () {
 		});
 		window.addEventListener('resize', refresh);
 
-		wireFilters();
-		wireSearch(byName, show, options);
+		wireFilters(root);
+		if (options.measures) wireSearch(root, byName, show, options);
 		mark();
 		return {
 			show: show,
@@ -185,17 +194,17 @@ var AnswerPage = (function () {
 	}
 
 	/** A narrow window keeps the filters folded (answer_page.css). */
-	function wireFilters() {
-		var toggle = document.getElementById('page_filters_toggle');
+	function wireFilters(root) {
+		var toggle = root.querySelector('.page-filters-toggle');
 		toggle.addEventListener('click', function () {
 			toggle.setAttribute('aria-expanded', toggle.getAttribute('aria-expanded') !== 'true');
 		});
 	}
 
-	function wireSearch(byName, show, options) {
-		var input = document.getElementById('measure_search');
-		var list = document.getElementById('measure_search_results');
-		var status = document.getElementById('measure_search_status');
+	function wireSearch(root, byName, show, options) {
+		var input = root.querySelector('.page-search input');
+		var list = root.querySelector('.page-search ul');
+		var status = root.querySelector('.page-search output');
 		if (!input || !list || !status) throw new Error('answer_page.js: the page has no search');
 		var field = input.parentElement;
 
@@ -212,7 +221,7 @@ var AnswerPage = (function () {
 				var item = document.createElement('li');
 				var button = document.createElement('button');
 				var place = document.createElement('small');
-				var step = document.querySelector('.page-steps button[data-view="' + measure.view + '"]');
+				var step = root.querySelector('.page-steps button[data-view="' + measure.view + '"]');
 				button.type = 'button';
 				button.textContent = measure.text;
 				place.textContent = step ? step.textContent : '';
@@ -233,7 +242,7 @@ var AnswerPage = (function () {
 		});
 
 		field.addEventListener('keydown', function (event) {
-			var choices = Array.prototype.slice.call(list.querySelectorAll('button'));
+			var choices = all(list, 'button');
 			var at = choices.indexOf(document.activeElement);
 			if (event.key === 'Escape' && !list.hidden) {
 				event.stopPropagation();

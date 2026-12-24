@@ -38,15 +38,19 @@ local Logger = require("core.logger.engine.shim")
 local LayerPreset = require("layouts.engine.layers.preset")
 local NativePath = require("core.fs.engine.native_path")
 local ConfigKeys = require("settings.engine.keys")
+local Keyboards = require("tap_hold.engine.keyboards")
 local LOG = "tap_hold.engine.scope"
 local _owner, _sequence = nil, 0
 require("settings.engine.scope.registry").register("tap_hold_scope", function() return _owner ~= nil and _owner.pending() == true end)
 
 --- Whether a parameter binding belongs to the tap-hold domain: the daemon runs
 --- tap actions under the binding "tap_hold"; per-key bindings keep its prefix.
+--- A key set apart on one keyboard is not: a restore or a clear of the
+--- Tap-Holds leaves its entry in the file, so its parameter stays too.
 --- @param binding string|nil Parameter binding.
 --- @return boolean
 local function is_tap_hold_binding(binding)
+	if Keyboards.parse_binding(binding) then return false end
 	return binding == "tap_hold" or (type(binding) == "string" and binding:match("^tap_hold__[a-z0-9_]+$") ~= nil)
 end
 

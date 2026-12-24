@@ -87,12 +87,7 @@ assert.deepEqual(
 // Nothing left the lane: a release's cells are the two halves of a run's.
 const keys = (cells) => cells.map(({ role, architecture }) => `${role}/${architecture}`);
 const halves = [...roles.plan('e2e', context), ...roles.applePlan('e2e', context)];
-assert.deepEqual(
-	keys(halves).sort(),
-	keys(roles.plan('e2e', release))
-		.map((key) => key.replace('launcher-native/host', 'launcher-native/host_amd64'))
-		.sort()
-);
+assert.deepEqual(keys(halves).sort(), keys(roles.plan('e2e', release)).sort());
 
 // =================================
 // =================================

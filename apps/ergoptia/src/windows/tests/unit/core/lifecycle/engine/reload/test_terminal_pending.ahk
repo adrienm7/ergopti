@@ -510,10 +510,7 @@ Test("reload terminal: a successor's exit code reaches the refusal "
 ; The production port against a real child process: it must see it alive,
 ; stop exactly it, and then see it gone through the same owned handle.
 _RTP_RealPortOwnsTheSuccessorProcess() {
-	PowerShell := A_WinDir . "\System32\WindowsPowerShell\v1.0\powershell.exe"
-	Successor := ReloadSuccessorLaunch('"' . PowerShell
-		. '" -NoProfile -NonInteractive -Command "Start-Sleep -Seconds 30"',
-		A_Temp, "Hide")
+	Successor := ReloadSuccessorLaunch(TestIdleChildCommand(), A_Temp, "Hide")
 	try {
 		AssertTrue(Successor["pid"] > 0 && Successor["handle"] != 0,
 			"the launcher must return the successor's pid and an owned handle")

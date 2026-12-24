@@ -23,7 +23,10 @@
  * 5. An article's second-level headings are questions ending with `?`.
  * 6. No page types a date; a post names the repository files and phrases
  *    (`history`) the build dates it from, and each phrase is in its file.
- * 7. The checker itself refuses each broken fixture and accepts a valid one.
+ * 7. A translation follows its English page (lib/learn-translation-check.cjs):
+ *    same links, figures and quotations, no fact of its own, and written after
+ *    the last change of the English words. Every English page has one.
+ * 8. The checker itself refuses each broken fixture and accepts a valid one.
  * ==============================================================================
  */
 
@@ -32,9 +35,12 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { pathToFileURL } = require('node:url');
 
 const repoPaths = require('../lib/repo-paths.cjs');
-const { KINDS, checkFile } = require('./lib/learn-content-check.cjs');
+const { KINDS, checkFile, splitFrontMatter } = require('./lib/learn-content-check.cjs');
+const { addressedWords } = require('../lib/french-voice.cjs');
+const { checkTranslation, printOf } = require('./lib/learn-translation-check.cjs');
 
 const ROOT = path.join(repoPaths.REPO_ROOT, repoPaths.rel('site.learn'));
 
@@ -64,6 +70,29 @@ function collect() {
 		}
 	}
 	return files;
+}
+
+/** The locale the others are translated from. */
+const SOURCE_LOCALE = 'en';
+
+/** The English pages a locale has no translation of. */
+function untranslated(files, locale) {
+	const id = (file) => `${file.kind}/${file.name}`;
+	const written = new Set(files.filter((file) => file.locale === locale).map(id));
+	return files
+		.filter((file) => file.locale === SOURCE_LOCALE && !written.has(id(file)))
+		.map((file) => `${locale}/${id(file)}: the English page has no translation`);
+}
+
+/** A file with the English page it translates, when it is a translation. */
+function withEnglish(files, file) {
+	if (file.locale === SOURCE_LOCALE) return file;
+	const english = files.find(
+		(other) =>
+			other.locale === SOURCE_LOCALE && other.kind === file.kind && other.name === file.name
+	);
+	assert.ok(english, `${file.locale}/${file.kind}/${file.name} translates no English page`);
+	return { ...file, english: english.text };
 }
 
 /**
@@ -256,14 +285,91 @@ function selfTest(today) {
 	assert.ok(checkFile(article('About X'), known).some((p) => p.includes('is not a question')));
 }
 
-function main() {
+/** The checker refuses each broken translation of a page and accepts a faithful one. */
+function translationSelfTest() {
+	const english = [
+		'---',
+		'type: term',
+		'title: Roll',
+		'summary: Two keys in 5 ms.',
+		'---',
+		'See [a roll](term:roll), 1,500 of them. It says "a fast roll of keys".',
+		'',
+		'## Why?',
+		''
+	].join('\n');
+	const print = printOf(splitFrontMatter(english));
+	const french = [
+		'---',
+		'type: term',
+		'locale: fr',
+		`translates: '${print}'`,
+		'title: Roulement',
+		'summary: Deux touches en 5 ms.',
+		'---',
+		'Voir [un roulement](term:roll) : 1 500 en tout. Il dit « un roulement rapide »{en: a fast roll of keys}, et <span lang="en">fast</span>.',
+		'',
+		'## Pourquoi ?',
+		''
+	].join('\n');
+	const problems = (text, source = english) =>
+		checkTranslation(splitFrontMatter(source), splitFrontMatter(text));
+	assert.deepEqual(problems(french), []);
+	const refuses = (from, to, expected) => {
+		const found = problems(french.replace(from, to));
+		assert.ok(
+			found.some((problem) => problem.includes(expected)),
+			`expected "${expected}" in ${JSON.stringify(found)}`
+		);
+	};
+	refuses(
+		'title:',
+		'last_reviewed: 2026-01-02\ntitle:',
+		'last_reviewed belongs to the English page'
+	);
+	refuses(
+		'(term:roll)',
+		'(term:layer)',
+		'links differ from the English page: « term:roll » is lost'
+	);
+	refuses('1 500', '1 600', 'figures lost: 1500');
+	refuses('5 ms', 'cinq ms', 'figures lost: 5');
+	refuses('a fast roll', 'a quick roll', '« a quick roll of keys » is not in the English page');
+	refuses('>fast<', '>quick<', '« quick » is not in the English page');
+	refuses('Il dit', `Il dit ${'encore '.repeat(20)}`, 'a sentence of ');
+	refuses('Voir', 'Voir votre', '« votre » addresses the reader');
+	refuses('{en: a fast roll of keys}', '', 'the quotation « a fast roll of keys »');
+	refuses('## Pourquoi ?', '### Pourquoi ?', 'headings differ');
+	refuses('Pourquoi ?', 'Pourquoi?', 'a double sign without its space');
+	refuses('Il dit', "Voilà ce qu'il dit", 'a straight apostrophe');
+	refuses('(term:roll) :', '(term:roll):', 'a colon without its space');
+	assert.deepEqual(addressedWords('Chez soi, assez tôt, un rendez-vous et le nez.'), []);
+	assert.deepEqual(addressedWords('Que voulez-vous taper ?'), ['voulez-vous']);
+	assert.deepEqual(addressedWords('Tapez vos mots : tu verras.'), ['vos', 'tu', 'Tapez']);
+	assert.match(
+		problems(french, english.replace('all', 'every').replace('Two', 'Three'))[0],
+		/has changed/
+	);
+}
+
+/** Whether the site serves the section in every language; until then its translation may be partial. */
+async function isPublished() {
+	const file = path.join(repoPaths.abs('site.lib'), 'i18n/languages.js');
+	return (await import(pathToFileURL(file).href)).isTranslated('/learn');
+}
+
+async function main() {
+	const published = await isPublished();
 	const today = new Date().toISOString().slice(0, 10);
 	selfTest(today);
+	translationSelfTest();
 	const files = collect();
 	const failures = [];
 	const locales = new Set(files.map((file) => file.locale));
 	for (const locale of locales) {
-		const known = knownFor(files, locale, today);
+		// A translation links to the pages of its source: untranslated() reports a missing one once.
+		const known = knownFor(files, SOURCE_LOCALE, today);
+		if (locale !== SOURCE_LOCALE && published) failures.push(...untranslated(files, locale));
 		assert.ok(
 			fs.existsSync(path.join(ROOT, locale, 'glossary-set.json')),
 			`${locale}/glossary-set.json is missing`
@@ -275,7 +381,7 @@ function main() {
 			}
 		}
 		for (const file of files.filter((f) => f.locale === locale)) {
-			for (const problem of checkFile(file, known))
+			for (const problem of checkFile(withEnglish(files, file), known))
 				failures.push(`${locale}/${file.kind}/${file.name}: ${problem}`);
 		}
 	}
@@ -293,11 +399,15 @@ function main() {
 	}
 	if (failures.length > 0) {
 		console.error(failures.join('\n'));
-		process.exit(1);
+		process.exitCode = 1;
+		return;
 	}
 	console.log(
 		`Learn content: ${files.length} files valid, the checker refuses every broken fixture.`
 	);
 }
 
-main();
+main().catch((error) => {
+	console.error(error);
+	process.exitCode = 1;
+});

@@ -41,6 +41,9 @@ QUIET_SECONDS = 7
 
 # A trigger of the shipped catalogue that fires on its own last letter.
 TRIGGER = "tldr"
+# A shipped word trigger whose text no US key types, so it is pasted, and the
+# key a fast typist presses next.
+PASTED_TRIGGER, PASTED_WORD, NEXT_KEY = "the", "thé", "k"
 
 ENABLE_ALL = """
 require("core.lifecycle.engine.compat.utf8").install()
@@ -117,6 +120,38 @@ def _expand(session, bench, count):
     return first, last
 
 
+def _paste(session, bench, count):
+    """A shipped word whose accent the US layout lacks: the space that ends it to
+    the paste chord, and how long a key pressed meanwhile waits for the text.
+
+    The field tells whether each key still landed after its pasted word.
+    """
+    pasted, held = [], []
+    for _ in range(count):
+        session.tap(bench.KEYBOARD, KEY_SPACE, hold=0.02, gap=0.12)
+        for letter in PASTED_TRIGGER:
+            session.tap(bench.KEYBOARD, CODES[letter], hold=0.02, gap=0.1)
+        cursor = session.cursor()
+        written = session.press_at(KEY_SPACE, 1)
+        time.sleep(ROLLOVER)
+        pressed = session.press_at(CODES[NEXT_KEY], 1)
+        time.sleep(0.02)
+        session.press_at(KEY_SPACE, 0)
+        session.press_at(CODES[NEXT_KEY], 0)
+        bench.wait_quiet(session, cursor, quiet=0.3)
+        rows = {row: at for at, row in reversed(session.rows_after(cursor))}
+        if "K %d 1" % CODES["v"] in rows and "K %d 1" % CODES[NEXT_KEY] in rows:
+            pasted.append((rows["K %d 1" % CODES["v"]] - written) * 1000)
+            held.append((rows["K %d 1" % CODES[NEXT_KEY]] - pressed) * 1000)
+    text, _ = session.editor_state()
+    return {
+        "word_end_to_paste_ms": bench.summarize(pasted),
+        "next_key_held_ms": bench.summarize(held),
+        "words_in_order": (text or "").count("%s %s" % (PASTED_WORD, NEXT_KEY)),
+        "words_typed": count,
+    }
+
+
 def _usage(pid):
     """(CPU seconds, voluntary context switches) of the daemon so far."""
     with open("/proc/%d/stat" % pid) as handle:
@@ -153,6 +188,7 @@ def run(session, bench, keys):
     presses, releases = _type(session, bench, keys)
     triggers = max(10, keys // 10)
     first, last = _expand(session, bench, triggers)
+    pasted = _paste(session, bench, triggers)
     report = {
         "spawn_to_ready_ms": round(ready, 1),
         "press_to_output_ms": bench.summarize(presses),
@@ -160,11 +196,12 @@ def run(session, bench, keys):
         "rollover_to_output_ms": bench.summarize(_roll(session, bench, keys // 2)),
         "trigger_to_first_character_ms": bench.summarize(first),
         "trigger_to_last_character_ms": bench.summarize(last),
+        "pasted_expansion": pasted,
         "idle": _idle(session, 8),
     }
     bench.stop_daemon(session)
     spans = report["daemon_spans"] = bench.daemon_spans(session.log_text())
     # What the prose itself expanded: none, or the character callback is judged
     # on a transaction with the application instead of on plain keys.
-    report["prose_expansions"] = spans.get("hotstring.expand", {}).get("n", 0) - triggers
+    report["prose_expansions"] = spans.get("hotstring.expand", {}).get("n", 0) - 2 * triggers
     return report

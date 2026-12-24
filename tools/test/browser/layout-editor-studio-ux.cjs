@@ -864,7 +864,7 @@ async function exerciseOptimizeThisLayout(browser, origin) {
 	assert.deepEqual(errors, []);
 	await context.close();
 
-	// The app's Studio window: one page, three tabs.
+	// The app's Studio window: one page, the editor and the analyser.
 	const app = await browser.newPage({ viewport: { width: 1400, height: 900 } });
 	const appErrors = [];
 	app.on('pageerror', (error) => appErrors.push(error.message));
@@ -882,9 +882,9 @@ async function exerciseOptimizeThisLayout(browser, origin) {
 	assert.equal(await app.isVisible('#studio-optimizer'), true, 'the click opens « Optimize »');
 	await app.waitForFunction(() => /^editor_/.test(document.getElementById('lo-start').value));
 	assert.equal(
-		await app.getAttribute('#studio-tab-optimize', 'aria-selected'),
+		await app.getAttribute('#studio-tab-compare', 'aria-selected'),
 		'true',
-		'its tab is the selected one'
+		'the analyser, whose bar holds it, is the selected tab'
 	);
 	assert.deepEqual(appErrors, []);
 	await app.close();

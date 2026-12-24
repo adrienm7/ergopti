@@ -300,6 +300,28 @@ const MIXED = {
 	},
 	overrides: {}
 };
+// Windows' French layout (kbdfr.dll 10.0.25393.1, https://kbdlayout.info/kbdfr) types È and À
+// with AltGr + 7, a dead grave accent, and Ñ with AltGr + 2, a dead tilde. Both read as plain
+// characters here, so our AZERTY could not type the accented capitals of French.
+{
+	const declaration = Composer.emptyDeclaration('Azerty accents', 'iso', 'azerty');
+	const built = Composer.build(declaration, SOURCES, TABLE);
+	check(built.ok, `azerty: it builds (${JSON.stringify(built.problems)})`);
+	const azerty = Composer.serialize(built.layout, TABLE);
+	for (const [presses, expected] of [
+		[['altgr SC008', 'shift SC012'], 'È'],
+		[['altgr SC008', 'shift SC010'], 'À'],
+		[['altgr SC008', 'shift SC016'], 'Ù'],
+		[['altgr SC008', 'SC039'], '`'],
+		[['altgr SC003', 'shift SC031'], 'Ñ'],
+		[['altgr SC003', 'SC018'], 'õ'],
+		[['altgr SC003', 'SC039'], '~']
+	]) {
+		const typed = typeOn(azerty, 'iso', presses);
+		check(typed === expected, `azerty: ${presses.join(', ')} types "${typed}", not "${expected}"`);
+	}
+}
+
 const mixed = buildOrFail(MIXED, 'mixed');
 if (mixed) {
 	const mixedText = Composer.serialize(mixed, TABLE);

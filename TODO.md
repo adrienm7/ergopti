@@ -20,11 +20,7 @@ This file lists features and fixes. The checks only real hardware can answer are
 - [ ] **[macOS] The first start on a work Mac whose user is no administrator is tried on a real Mac:** the app copies
       itself to `~/Applications` and opens that copy. It started it the way that left nothing running after an update,
       and now uses the same repaired handover (`CopyHandover.swift`), but no run covers this path.
-- [ ] **[macOS, normal priority] A version picked by hand in the Versions window finds `boot_ready.lua`** at the path the
-      published swap scripts read, before the rename of 2026-12-20. Without it there is no health check, and the previous
-      app stays on disk, which refuses the next pick. Users who update through Sparkle are not concerned.
-- [ ] **CI has installed and launched the built package, and updated a published version, on the three systems** since the
-      move to `apps/ergoptia/src/`.
+- [ ] **CI has installed and launched the built package on the three systems** since the move to `apps/ergoptia/src/`.
 
 ## After 2.0: what works without the Accessibility permission (2026-12-23)
 
@@ -48,10 +44,12 @@ This file lists features and fixes. The checks only real hardware can answer are
       `steps.md`. One module per batch, first those no branch in flight touches, then each other one as soon as its
       branches have landed. Details and the finished moves: « Restructure batches after v1.2.0 » below.
 
-## Website still in English only (2026-12-22)
+## Website: last English on the French pages (2026-12-23)
 
-- [ ] **Translate into French:** `/learn` (articles, blog, glossary), `/developers` with its package pages, and the
-      404 page. Their links on the French pages end with « (en) » until then.
+- [ ] **The live keyboard of `/fr/developers/keyviz`** shows the package's own English words (layer and keyboard lists,
+      exports). `mountKeyviz` takes `labels`: give it French ones from the site's catalogue.
+- [ ] **One layout name of `/fr/compare`** comes from the analyzer's library in English: « QWERTY French (US with dead
+      keys) ».
 
 ## Handover 2026-12-08 (Windows session, read first; checked 2026-12-09 09:40 Paris)
 
@@ -379,9 +377,6 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
 
 ### Windows
 
-- [ ] **A line for the v2.0 release notes (Windows).** No file holds such lines: the workflow writes the notes from the
-      commits. To add by hand: « Quitting or reloading Ergoptia while one of its windows was opening could crash it. ». The
-      crash was in the published code before the reload line too: 4 of 13 exits on hosted Windows, none in 65 since the fix.
 - **What is left of the keys around a reload (2026-12-23, hosted Windows).** The first key of a prepared reload is
   served within 0.3 s (66 compiled reloads, no press that gave two characters). The first ordinary reload after a cold
   start takes 1.7 to 2.9 s, against 3.6 to 9.3 s while the suspend watchdog still paused a driver that was ending. A
@@ -460,52 +455,20 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
 
 ### Linux
 
-- [ ] **A character the layout lacks holds the keyboard for about 240 ms** (measured 2026-12-23). On a US layout, the
-      expansion « thé » ran 141 ms in `hotstring.expand` and 225 to 245 ms in the whole `input.char` callback, against
-      2.7 ms for « TL;DR »: the « é » is on no key, so the whole text is pasted, and the waits around the paste run on the
-      input thread (`send_text` and its `sleep_ms` pauses in `hotstrings/engine/injector.lua`). A key pressed meanwhile waits
-      too (132 ms at the 95th percentile of a fast roll). Move the waits off the input thread, or type the character
-      another way. Measured with `tools/bench/linux_full_catalogue.py` while « the » was still in its text.
-- [ ] **Remove a layout without WebKitGTK** (2026-12-20). Without WebKitGTK and lgi the layout manager window
-      cannot open, and its window-less fallback (`linux/layouts/ui/layout_manager/tray_actions.lua`) offers only
-      install and activate: `M.uninstall` exists, but the native dialog has two buttons, so offering Activate or
-      Uninstall needs a three-way dialog rather than a second question chained after Cancel.
-- [ ] **Generate the `v2_2_2` XKB folder for « Install for all users »** (2026-12-20). The catalogue's Ergopti is
-      2.2.2 while `packages/layout/layouts/catalog/platforms/linux` holds `v2_2_0` and `v2_2_1`, so the pkexec install
-      (`layouts/engine/registry/system_install.lua` `VERSION`) installs 2.2.1. Generate it with
-      `xkb_generation/generate_xkb_files.py`, then bump `VERSION` with its test.
-- [ ] **[CI] Confirm the luv 1.44.2 pin of the Linux private runtime** (root cause of the intermittent double free
-      at AppImage boot, CI run 47882699395, 2026-12-07). Every Linux package carried Ubuntu 22.04's lua-luv
-      1.36.0-0, which keys a directory handle by its address: a closed handle collected after the next `fs_opendir`
-      reused that address closes the live directory, whose own closedir frees it again. Fixed on 2026-12-16:
-      `appimage-oldest-lts.sh` builds luv from `native-source-pins.json` (luv 1.44.2) and the stager refuses a luv
-      that aborts on that reuse (`LUV_DIRECTORY_REUSE_PROBE`). Not run locally (WSL could not start). Close on the
-      first green `dev` run of the oldest-LTS AppImage build and « Install and launch (AppImage package) ».
+- [ ] **On GNOME's Wayland a character the layout lacks still holds the keyboard for the fixed paste delay** (2026-12-24).
+      Everywhere else the clipboard owner says when the application took the text (next key about 55 ms after instead
+      of 199 ms on X11, 123 instead of 253 ms on sway). Mutter offers no data-control, so the session's writer sets the
+      clipboard there and nothing tells when it was read: `wait_taken` in `clipboard/adapters/clipboard.lua` waits its
+      120 ms. The same holds where the owner is refused (seen once on KDE Plasma's Wayland). A lead: the accessibility
+      event of the text inserted in the focused field.
 
-- [ ] **Linux keys never wait for the accessibility focus (maintainer decision, 2026-11-25; reverted 2026-11-26).**
-      Reverted before the v1.0.10 release: a control that turns into a password field on the same object sends no
-      focus event, so keys read a stale receipt and typed into it (`run_secure_focus_watch.py`, « same native object
-      changes to password role »). To re-land: have the focus worker report role and state changes of the focused
-      object (AT-SPI `object:state-changed` / role property events), then read the receipt again. Original item: Arch,
-      KDE Plasma Wayland, Brave and Discord: every key waited the 20 ms barrier (`focus_barrier_timeout_ms`) for a
-      fresh AT-SPI answer, twice per character (`Slow input.char 21.44 ms own`, `input.dispatch` about 21 ms).
-      Decided: a key reads the last receipt the focus worker already sent (`watch.snapshot()`), never a barrier; the
-      password-manager list, the private-window filter and the password-field latch still close it. Proof:
-      `test_focus_guard_input_latency.lua` (no barrier step, no query, with a silent or slow worker; a latched password
-      field stays closed). Left: on the tester's machine, type a paragraph in Brave and in Discord and check the log has
-      no `Slow input.char` or `Slow input.dispatch` line of about 20 ms; then Tab into a password field and check that
-      a hotstring trigger typed there does not expand. macOS and Windows have no such wait (their key paths read a
-      cached field verdict).
 - [ ] **[FIELD] A layout install keeps the layout manager open (maintainer decision, 2026-11-25).** Arch, KDE Plasma
       Wayland: installing Ergopti from the layout manager restarted the daemon and closed the window, and logged a
       spurious « WebKit process for 'layout_manager' terminated » ERROR. Linux now reloads the layout's hotstring
       extension, the emulation and the tray in place (`layouts/ui/layout_manager/change.lua`); macOS reloads only when
-      the extension packs on disk changed. Left: (a) on the tester's machine, install then uninstall Ergopti from the
+      the extension packs on disk changed; Windows applies the changed packs live. Left: on the tester's machine, install then uninstall Ergopti from the
       layout manager: the window stays open with the result line, the tray follows, Ergopti's hotstrings still expand
-      and the log has no « Restarting the daemon » line; (b) Windows still reloads after installing a layout with an
-      extension or the emulated one (`_LayMgrWeb_After`, `windows/layouts/ui/layout_manager/init.ahk`): apply the same rule
-      there (compare the packs found now with `_HotstringExtensionPacks`, reload the emulation in place), which needs
-      a Windows session to run the AHK suite.
+      and the log has no « Restarting the daemon » line.
 
 - [ ] **[LATER] Legacy Linux updater probes.** `tools/build/add-linux-legacy-update-probes.sh` adds
       `_shared/data/locales/en.json` and an empty `_shared/lua/` to the release tarball so pre-move updaters (v1.0.9
@@ -761,10 +724,12 @@ Each names the default kept meanwhile; an answer moves into the item or into
       `llm_screen_full`, `llm_screen_error`, `llm_live_prompt_toggle`, `llm_translate_context`,
       `llm_translate_selection`. Decide whether these become steps (a `run_action` parameter, or one step each).
       Meanwhile: they stay unbindable.
-- [ ] **108. Per-device physical bindings, for v2.0** (maintainer, 2026-12-23). The same key does different things on two
-      keyboards. Design first, shown to the maintainer before any code: the collision, source, modifier and output joins
-      of a shortcut bound to a key position on one device; `keyboard_hook.capture_position` hands only `native_code` and
-      `mods`.
+- [ ] **108. Per-keyboard bindings** (decided on 2026-12-23, for 2.0.0; branch `v2-per-device`). Any key of a chosen
+      keyboard runs any action, on Linux and macOS; Windows cannot (`docs/memory/maintainer-decisions.md`). Done: the
+      file's shape for every key, and the Tap-Hold keys on Linux, set in `tap_hold.toml`. Left, each landing complete:
+      the same keys on macOS (`device_if` rules; measure about a hundred more rules), every other key and the chords, then
+      the editor and its menu rows. Checks on real machines: two keyboards on Linux and on a Mac, and
+      `keyboard_device_windows_probe.ps1 -Physical` on a PC with two keyboards.
 - [ ] **Windows audit item 36, the updater's first trusted PowerShell host** ([2026-10-28 audit](docs/audits/windows-2026-10-28/README.md)).
       The inactive « original23 » collector (`tools/ci/run-windows-updater-original-diagnostic-cohort.cjs`) needs a
       first trusted PowerShell host, which a PowerShell script cannot acquire for itself before it runs: a native

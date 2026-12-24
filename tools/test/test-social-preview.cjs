@@ -43,6 +43,12 @@ const ADDRESSES = [
 	`${path.posix.basename(path.posix.dirname(SOURCE))}/${NAME}`
 ];
 
+/** The files that can show a picture; the word lists and the layouts cannot. */
+const NAMING_TYPES = [
+	...['md', 'html', 'svelte', 'css', 'svg', 'xml'],
+	...['js', 'cjs', 'mjs', 'ts', 'tsx', 'json', 'yml', 'yaml', 'py']
+];
+
 const read = (file) => fs.readFileSync(path.join(paths.REPO_ROOT, file));
 const sha256 = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');
 const isPng = (file) => file.toLowerCase().endsWith('.png');
@@ -79,7 +85,9 @@ function checkOnePlace() {
 	assert.deepEqual(copies(images, read), [], `the picture lives only in ${SOURCE}`);
 	const naming = gitPaths(paths.REPO_ROOT, [
 		...['grep', '-l', '-z', '-I', '-E'],
-		`(${path.posix.parse(NAME).name}|${FORMER})\\.(png|jpe?g|webp|svg)`
+		`(${path.posix.parse(NAME).name}|${FORMER})\\.(png|jpe?g|webp|svg)`,
+		'--',
+		...NAMING_TYPES.map((type) => `*.${type}`)
 	]);
 	assert.ok(naming.includes('README.md'), 'the main README shows the picture');
 	assert.deepEqual(

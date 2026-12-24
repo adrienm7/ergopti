@@ -14,6 +14,7 @@
  *    refused, so a translation never goes stale unseen.
  * 2. A translation says the same figures as its sentence, whatever the way
  *    its language writes them.
+ *    French addresses nobody, like the rest of the site.
  * 3. Two modules that share a sentence translate it alike.
  * 4. Pure core: translate() takes the parsed files, so the gate's self-tests
  *    plant broken ones without touching the tree.
@@ -26,13 +27,47 @@ const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('./repo-paths.cjs');
 const competitors = require('./competitors.cjs');
+const readmeSection = require('./competitors-readme.cjs');
 const { figuresOf } = require('./figures.cjs');
+const { addressedWords } = require('./french-voice.cjs');
 
 /** The languages the website adds to English. */
 const LANGUAGES = Object.freeze(['fr']);
 
 /** The module whose products the website does not compare: it judges web sites. */
 const NOT_SHOWN = 'site';
+
+/** The folder of the packages, whose READMEs the website shows. */
+const PACKAGES = `${repoPaths.rel('packages')}/`;
+
+/** The words around the facts of a README's Competitors section, by language. */
+const SECTION_WORDS = Object.freeze({
+	fr: Object.freeze({
+		heading: 'Concurrents',
+		intro:
+			'Les faits, leurs sources et leurs dates sont dans [competitors.json](competitors.json), et leur traduction dans [competitors.fr.json](competitors.fr.json).',
+		compared: (version, day) => `comparé dans sa version ${version}, le ${day}`,
+		platforms: Object.freeze({
+			...competitors.PLATFORM_NAMES,
+			web: 'web',
+			firmware: 'micrologiciel de clavier',
+			service: 'service en ligne'
+		}),
+		licences: Object.freeze({
+			proprietary: 'propriétaire',
+			'open-source': 'libre',
+			'source-available': 'code consultable',
+			'public-domain': 'domaine public'
+		}),
+		noLicence: 'licence non indiquée',
+		shared: 'Faits communs :',
+		better: 'Fait mieux :',
+		taken: 'Repris :',
+		difference: 'Différence voulue :',
+		colon: ' :',
+		semicolon: ' ;'
+	})
+});
 
 /** A version followed by a remark in words: « Kanata v1.13.0 (git tag) ». */
 const VERSION_REMARK = /^(.*\d\S*) \(([a-z ]+)\)$/;
@@ -57,32 +92,49 @@ function translationFile(dir, language) {
 	return `${dir}/competitors.${language}.json`;
 }
 
+/** What the comparison pages say of an entry. */
+const saidOf = (entry) => [entry.summary, ...entry.better, ...entry.differences];
+
 /**
- * The sentences the website shows, by the module that holds them.
+ * The sentences the website shows, by the module that holds them: on the comparison pages, which
+ * group the products by category, and in the README of a package, on its own page.
  * @param {ReturnType<typeof competitors.validateCompetitors>} files The parsed files.
  * @returns {Map<string, Set<string>>} The sentences by module folder.
  */
 function shownTexts(files) {
-	const products = competitors.products(files);
-	const shown = new Map();
-	for (const { dir, module, file } of files) {
-		const texts = new Set();
-		shown.set(dir, texts);
-		if (module === NOT_SHOWN) continue;
-		// The website groups its comparisons by category: a product without one has no page.
-		for (const entry of file.competitors.filter(({ id }) => products.get(id).category)) {
-			const { price, version = '' } = entry.product ?? {};
-			const said = [price, versionText(version), entry.summary, ...entry.better];
-			for (const text of [...said, ...entry.differences]) if (text) texts.add(text);
+	const shown = new Map(files.map(({ dir }) => [dir, new Set()]));
+	const owner = new Map();
+	for (const { dir, file } of files)
+		for (const { id, product } of file.competitors) if (product) owner.set(id, { dir, product });
+	const add = (dir, texts) => texts.filter(Boolean).forEach((text) => shown.get(dir).add(text));
+	for (const { dir, module, file } of files)
+		for (const entry of file.competitors) {
+			const { dir: held, product } = owner.get(entry.id);
+			const compared = Boolean(product.category) && module !== NOT_SHOWN;
+			const packaged = dir.startsWith(PACKAGES);
+			if (compared || packaged) {
+				add(dir, saidOf(entry));
+				add(held, [product.price, versionText(product.version)]);
+			}
+			if (packaged) {
+				add(dir, [entry.notes, ...entry.taken.map(({ what }) => what)]);
+				add(
+					held,
+					(product.references ?? []).flatMap(({ label, why }) => [label, why])
+				);
+			}
 		}
-	}
 	return shown;
 }
 
 /** The problems of one translated sentence. */
 function sentenceProblems(text, translation) {
 	if (typeof translation !== 'string' || translation.trim() === '') return ['is empty'];
-	const [said, translated] = [text, translation].map((words) => figuresOf(words).join(' '));
+	const [addressed] = addressedWords(translation);
+	if (addressed) return [`addresses the reader (« ${addressed} »)`];
+	const [said, translated] = [figuresOf(text), figuresOf(translation, 'fr')].map((words) =>
+		words.join(' ')
+	);
 	return said === translated ? [] : [`says « ${translated} » where the English says « ${said} »`];
 }
 
@@ -102,11 +154,12 @@ function moduleProblems(texts, translations) {
 /** Every version the website shows, as the language writes it. */
 function translatedVersions(files, texts) {
 	return [...competitors.products(files).values()]
-		.filter(({ category }) => category)
-		.map(({ version }) => {
-			const text = versionText(version);
-			return [version, text === null ? version : version.replace(text, () => texts.get(text))];
-		});
+		.map(({ version }) => ({ version, text: versionText(version) }))
+		.filter(({ text }) => text === null || texts.has(text))
+		.map(({ version, text }) => [
+			version,
+			text === null ? version : version.replace(text, () => texts.get(text))
+		]);
 }
 
 /**
@@ -157,4 +210,33 @@ function loadTranslations(files) {
 	);
 }
 
-module.exports = Object.freeze({ LANGUAGES, loadTranslations, translate, translationFile });
+/**
+ * The Competitors section of a package's README in a language, which nobody writes.
+ * @param {ReturnType<typeof competitors.validateCompetitors>[number]} file The package's file.
+ * @param {Map<string, object>} byId The products by id.
+ * @param {string} language A code of LANGUAGES.
+ * @param {Record<string, string>} texts The translations of loadTranslations().
+ * @returns {{heading: string, markdown: string}} The section.
+ */
+function translatedSection(file, byId, language, texts) {
+	const say = (text) => {
+		if (!Object.hasOwn(texts, text)) throw new Error(`competitors: no ${language} for « ${text} »`);
+		return texts[text];
+	};
+	const words = { ...SECTION_WORDS[language], say };
+	// Its markers are for the generator of README.md.
+	const markdown = readmeSection
+		.renderReadmeSection(file, byId, words)
+		.replace(readmeSection.README_BEGIN, '')
+		.replace(readmeSection.README_END, '')
+		.trim();
+	return { heading: words.heading, markdown };
+}
+
+module.exports = Object.freeze({
+	LANGUAGES,
+	loadTranslations,
+	translate,
+	translatedSection,
+	translationFile
+});

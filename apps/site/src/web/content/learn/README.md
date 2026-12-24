@@ -19,11 +19,15 @@ every rule of this page.
 - `pages.json`: the product pages a body may link to, by id.
 - `demos.json`: the interactive demo hooks a term or a body may name.
 - `data-keys.json`: the values a body may show from generated data.
+- `statuses.json`: how each language writes a release status.
 - `planned.json`: slugs planned but not written yet; a link to one is valid
   and the renderer shows its text without a link until the file lands.
 
-English lives in `en/`. A French translation goes in `fr/` with the same slugs
-and the same front-matter keys; the renderer serves it under `/fr/`. The URL
+English lives in `en/`, French in `fr/` with the same slugs, served under
+`/fr/`. A translation holds its words only, and takes its sources, dates and
+relations from the English page; [TRANSLATING.md](TRANSLATING.md) says how to
+write one. Every English page has its translation, and changing the English
+words asks for it to be read again (`translates`). The URL
 prefixes above are the renderer's choice: the content never spells a URL of
 the site, only the link forms below.
 
@@ -35,7 +39,7 @@ Every file starts with `---`, the YAML block, and `---`. Common keys:
 | --------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------- |
 | `type`          | yes      | `article`, `term` or `post`; must match the folder.                                                                          |
 | `slug`          | yes      | The file name without `.md`; lowercase words joined by `-`.                                                                  |
-| `locale`        | yes      | The locale folder (`en`).                                                                                                    |
+| `locale`        | yes      | The locale folder (`en`, `fr`).                                                                                              |
 | `title`         | yes      | The page title, at most 65 characters (an article's or a post's at least 10). An article's title is the question it answers. |
 | `summary`       | yes      | The plain answer shown first, at most 320 characters, no Markdown.                                                           |
 | `description`   | yes      | The meta description, 50 to 160 characters.                                                                                  |
@@ -84,7 +88,10 @@ dates would be the graft's. An article's and a term's `dateModified` is its
 - Links: `[text](term:<slug>)`, `[text](article:<slug>)`, `[text](post:<slug>)`
   and `[text](page:<id>)` for the site; an external link is a full `https://`
   URL that also appears in `sources` when it supports a claim.
-- Generated values: `{{data:<key>}}`, a key of `data-keys.json`. Never type a
+- Quotations: in quotation marks, word for word. A translation adds the
+  original after its own words, « … »{en: …}, listed at the end of the page.
+- Generated values: `{{data:<key>}}`, a key of `data-keys.json`. A share prints
+  its « % » itself; any other unit is written after it. Never type a
   measured number of Ergopti or of another layout by hand: the analyser's
   output changes with the corpus and the layout version.
 - Demos: a line `::demo{name="<id>"}` alone, with an id of `demos.json`.

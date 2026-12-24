@@ -542,8 +542,10 @@ cell: five macOS jobs.
 
 GitHub had no Apple silicon Mac for 41 of the 80 jobs that asked for one on
 2026-12-22 and 23, while `macos-26-intel` (same macOS, Xcode 26.6 and SDK 26.5)
-was served within 15 s in the four tries of a trial. A run that publishes nothing therefore builds
-and launches on Intel, and its Apple silicon cells stand beside the stages in the
+was served within 15 s in the four tries of a trial. That image only builds:
+Hammerspoon, `NSOpenPanel` and the application switcher never answer there (run
+51506311593). A run that publishes nothing therefore builds on it and launches on
+`macos-15-intel`, and its Apple silicon cells, the launcher XCTest of macOS 26 among them, stand beside the stages in the
 `apple-*` jobs (`applePlan` of `macos-stage-roles.cjs`), which run the stage jobs'
 own steps through a YAML anchor and which no stage needs. « Verdict (Apple
 silicon) » is red both for a cell that failed and for one GitHub never started,

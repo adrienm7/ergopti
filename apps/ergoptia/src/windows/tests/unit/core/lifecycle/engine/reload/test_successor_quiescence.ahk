@@ -39,9 +39,7 @@ _RQS_NativeClose(State, Successor) {
 }
 
 _RQS_NativeLaunch(State) {
-	PowerShell := A_WinDir . "\System32\WindowsPowerShell\v1.0\powershell.exe"
-	State.Successor := ReloadSuccessorLaunch('"' . PowerShell
-		. '" -NoProfile -NonInteractive -Command "Start-Sleep -Seconds 30"', A_Temp, "Hide")
+	State.Successor := ReloadSuccessorLaunch(TestIdleChildCommand(), A_Temp, "Hide")
 	return State.Successor
 }
 

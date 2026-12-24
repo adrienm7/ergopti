@@ -748,6 +748,7 @@ class Receiver:
         payload = app / "Contents/Resources/apps/ergoptia/src"
         relatives = [
             "_shared/core/network/data/http/redirect_policy.json",
+            "_shared/core/network/data/download_retry.json",
             "_shared/core/network/data/proxy_policy.json",
             "_shared/core/network/adapters/python_network_proxy_policy.py",
             "_shared/ai/data/managed_ollama_runtime.json",

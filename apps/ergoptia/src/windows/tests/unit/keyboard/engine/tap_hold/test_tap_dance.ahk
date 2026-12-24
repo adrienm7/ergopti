@@ -59,6 +59,14 @@ _TTD_Join(Names) {
 	return Text
 }
 
+; Runs the dance's timer now. It has fired then, so the real one must not follow.
+_TTD_FireTimer() {
+	Armed := _TapDanceState()["timer"]
+	if Armed
+		TimerCancel(Armed)
+	_TapDanceTick()
+}
+
 ; Plays [op, at, key] events and returns what they sent, clearing the log.
 _TTD_Play(World, Events*) {
 	for Event in Events {
@@ -67,7 +75,7 @@ _TTD_Play(World, Events*) {
 			case "down": TapDanceKeyDown(Event[3])
 			case "up": TapDanceKeyUp(Event[3])
 			case "other": TapDanceInterrupt()
-			case "tick": _TapDanceTick()
+			case "tick": _TTD_FireTimer()
 			default: throw ValueError("Unknown tap-dance test event.", -1, Event[1])
 		}
 	}
@@ -382,8 +390,10 @@ Test("tap dance: a key often pressed several times in a row is told (tap-dance-r
 ; first count went through the shared tap dispatch (capsword-tap-dance).
 _TTD_SlotsTellCapsWord() {
 	Ends(Slot, ActionId, Keys := Map()) {
-		global TapHold
-		Saved := TapHold
+		global TapHold, _TapCopyTimerFn
+		Saved := TapHold, SavedTimer := _TapCopyTimerFn
+		; The clipboard check of a copy tap would run in a later test.
+		_TapCopyTimerFn := (*) => 0
 		TapHold := Map("keys", Map("caps_lock", Map("tap_action", Slot == 1 ? ActionId : "copy")), "time_activation_seconds", 0.2)
 		try {
 			_CWAO_ArmWith(["space", "enter"], Map(), 0, Keys)
@@ -391,7 +401,8 @@ _TTD_SlotsTellCapsWord() {
 			return !CapsWordEnabled
 		} finally {
 			_CWAO_Reset()
-			TapHold := Saved
+			TapCopyCheckStop()
+			TapHold := Saved, _TapCopyTimerFn := SavedTimer
 		}
 	}
 	for Slot in [1, 2, 3] {

@@ -12,8 +12,8 @@
 # labels and versions, and each cell's admission refuses a runner of another
 # version): the E2E cells, the cold cell and most launch lots run on macOS 15
 # (Apple silicon macos-15, Intel macos-15-intel); the E2E launcher cell, Build
-# and the last launch lot on macOS 26 (macos-latest for a release and for Apple
-# silicon, macos-26-intel otherwise). The Swift
+# and the last Apple silicon launch lot on macOS 26 (macos-latest, but
+# macos-26-intel for the Build of a run that publishes nothing). The Swift
 # launcher XCTest classes the Managed Ollama cells run on macOS 15 run again
 # in the launcher cell on macOS 26: that repetition is
 # deliberate cross-version coverage, not duplicated work; do not deduplicate
@@ -2371,7 +2371,7 @@ jobs:
     # receipts those cells uploaded. It builds, packages and signs; the
     # launcher XCTest and the native probes of macOS 26 are the E2E cell
     # "Launcher XCTest and native probes (macOS 26)".
-    # Outside a release both run on Intel, which GitHub had when Apple silicon was
+    # Outside a release it runs on Intel, which GitHub had when Apple silicon was
     # missing: the application is universal, and the two images have the same macOS
     # and Xcode (host_amd64 of macos-stage-roles.cjs).
     permissions:
@@ -2425,16 +2425,17 @@ jobs:
 
       # The E2E launcher cell decided each deferral where its tests ran; Build
       # admits exactly its two receipts for this source and republishes them,
-      # unchanged, as release assets.
+      # unchanged, as release assets. Only a release can defer, and publishes; the
+      # launcher cell of any other run stands beside the stages and hands nothing.
       - name: Receive the source-bound native qualification receipts
-        if: ${{ steps.stage-admission.outcome == 'success' }}
+        if: ${{ steps.stage-admission.outcome == 'success' && (inputs.release) }}
         uses: actions/download-artifact@v4
         with:
           name: macos-native-qualification-${{ github.sha }}-${{ github.run_id }}
           path: ${{ runner.temp }}/native-qualification
 
       - name: Admit the received native qualification receipts
-        if: ${{ steps.stage-admission.outcome == 'success' }}
+        if: ${{ steps.stage-admission.outcome == 'success' && (inputs.release) }}
         shell: bash
         run: |
           set -euo pipefail
@@ -2446,7 +2447,7 @@ jobs:
           done
 
       - name: Retain source-bound package native qualification receipt
-        if: ${{ steps.stage-admission.outcome == 'success' }}
+        if: ${{ steps.stage-admission.outcome == 'success' && (inputs.release) }}
         uses: actions/upload-artifact@v4
         with:
           name: assets-qualification-package-macos
@@ -2454,7 +2455,7 @@ jobs:
           if-no-files-found: error
 
       - name: Retain source-bound Shortcuts native qualification receipt
-        if: ${{ steps.stage-admission.outcome == 'success' }}
+        if: ${{ steps.stage-admission.outcome == 'success' && (inputs.release) }}
         uses: actions/upload-artifact@v4
         with:
           name: assets-qualification-shortcuts-macos

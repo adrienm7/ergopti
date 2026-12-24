@@ -102,23 +102,16 @@ end
 
 local function has(states, state) return states % 2 ^ (state + 1) >= 2 ^ state end
 
---- Asks the field's application for the field's state, its window's and its role.
---- @param field table|nil { native_bus_name, native_object_path } of the retained field.
---- @param window table|nil The same of its retained window.
+--- Sends the questions together and reads their answers, all or nothing.
+--- @param questions table Ordered { object, method, signature }; each answered one gets its value.
 --- @param timeout_ms number Longest wait for the answers.
---- @return table|nil answer { focused = boolean, active = boolean, role = number }.
-function M.ask(field, window, timeout_ms)
-	if type(field) ~= "table" or type(window) ~= "table" then return nil end
+--- @return boolean complete True when every question has its value.
+local function exchange(questions, timeout_ms)
 	if _port == nil then _port = bind() or false end
 	local port = _port
-	if not port then return nil end
+	if not port then return false end
 	local connection = port.atspi.atspi_get_a11y_bus()
-	if connection == nil then return nil end
-	local questions = {
-		{ object = field, method = "GetState", signature = "au" },
-		{ object = window, method = "GetState", signature = "au" },
-		{ object = field, method = "GetRole", signature = "u" },
-	}
+	if connection == nil then return false end
 	local complete = true
 	for _, question in ipairs(questions) do
 		question.pending = send(port, connection, question.object, question.method, timeout_ms)
@@ -136,7 +129,22 @@ function M.ask(field, window, timeout_ms)
 			port.dbus.dbus_pending_call_unref(question.pending)
 		end
 	end
-	if not complete then return nil end
+	return complete
+end
+
+--- Asks the field's application for the field's state, its window's and its role.
+--- @param field table|nil { native_bus_name, native_object_path } of the retained field.
+--- @param window table|nil The same of its retained window.
+--- @param timeout_ms number Longest wait for the answers.
+--- @return table|nil answer { focused = boolean, active = boolean, role = number }.
+function M.ask(field, window, timeout_ms)
+	if type(field) ~= "table" or type(window) ~= "table" then return nil end
+	local questions = {
+		{ object = field, method = "GetState", signature = "au" },
+		{ object = window, method = "GetState", signature = "au" },
+		{ object = field, method = "GetRole", signature = "u" },
+	}
+	if not exchange(questions, timeout_ms) then return nil end
 	return { focused = has(questions[1].value, STATE_FOCUSED), active = has(questions[2].value, STATE_ACTIVE),
 		role = questions[3].value }
 end
@@ -149,6 +157,18 @@ end
 function M.of_nodes(field, window, timeout_ms)
 	if not NativeIdentity.capture then return nil end
 	return M.ask(NativeIdentity.capture(field), NativeIdentity.capture(window), timeout_ms)
+end
+
+--- Asks one retained object's application for its role now, never libatspi's
+--- cached one. No event is delivered while it waits.
+--- @param node cdata Retained AtspiAccessible.
+--- @param timeout_ms number Longest wait for the answer.
+--- @return number|nil role nil without an answer in time.
+function M.role_of(node, timeout_ms)
+	local object = NativeIdentity.capture and NativeIdentity.capture(node)
+	if type(object) ~= "table" then return nil end
+	local question = { object = object, method = "GetRole", signature = "u" }
+	return exchange({ question }, timeout_ms) and question.value or nil
 end
 
 --- Test seam: replaces the native libraries; nil binds the real ones again.

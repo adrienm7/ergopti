@@ -16,11 +16,14 @@
 --- 2. The snapshot goes through a private mktemp file, never a heredoc: images
 ---    hold NUL bytes the shell cannot carry. The child removes it once read.
 --- 3. The child's exit status is the receipt: 0 means the selection is taken.
+--- 4. For a payload about to be pasted, the caller asks for a report: the child
+---    then says which formats an application took (paste_report.lua).
 --- ==============================================================================
 
 local M = {}
 
 local Logger = require("core.logger.engine.shim")
+local PasteReport = require("clipboard.adapters.paste_report")
 local Shell = require("core.process.adapters.shell_runner")
 local DisplayServer = require("core.ui.engine.display_server")
 local SystemCommands = require("core.process.engine.system_commands")
@@ -53,8 +56,9 @@ end
 --- Composes the owner command line.
 --- @param mode string "probe" or "own".
 --- @param path string|nil Snapshot file for "own".
+--- @param report_path string|nil Report file the child creates for "own".
 --- @return string|nil command nil when the owner cannot run here.
-local function owner_command(mode, path)
+local function owner_command(mode, path, report_path)
 	local kind, soname = session_backend()
 	if not kind then return nil end
 	-- The child needs LuaJIT's FFI, which only the daemon's own interpreter is
@@ -68,6 +72,7 @@ local function owner_command(mode, path)
 	local parts = { SystemCommands.fill("@{timeout}"), tostring(OWNER_TIMEOUT_S), Shell.quote(executable), Shell.quote(worker), mode, kind,
 		Shell.quote(soname) }
 	if path then parts[#parts + 1] = Shell.quote(path) end
+	if report_path then parts[#parts + 1] = Shell.quote(report_path) end
 	return table.concat(parts, " ") .. " </dev/null >/dev/null 2>&1"
 end
 
@@ -88,30 +93,49 @@ function M.available()
 	return Shell.run(command) == true
 end
 
---- Takes the clipboard with every saved target.
---- @param targets table Ordered { { name, data } }.
---- @return boolean taken
-function M.write(targets)
-	assert(type(targets) == "table" and #targets > 0, "clipboard owner needs at least one target")
-	local Worker = require("clipboard.adapters.owner_worker")
+--- Writes the snapshot file the child reads and removes.
+--- @param path string
+--- @param targets table
+--- @return boolean written
+local function write_snapshot(path, targets)
+	local file = io.open(path, "wb")
+	if not file then return false end
+	local written = file:write(require("clipboard.adapters.owner_worker").encode(targets)) ~= nil
+	return file:close() and written
+end
+
+--- A private file for one snapshot.
+--- @return string|nil path
+local function private_file()
 	local runtime_dir = os.getenv("XDG_RUNTIME_DIR")
 	local made, path = Shell.exec_checked(runtime_dir and runtime_dir ~= ""
 		and SystemCommands.path("mktemp") .. " -p " .. Shell.quote(runtime_dir) .. " ergopti-clipboard.XXXXXX"
 		or SystemCommands.path("mktemp"))
 	path = made and path:match("^(/[^\n]+)\n?$") or nil
-	if not path then
-		Logger.error(LOG, "No private file for the clipboard snapshot.")
-		return false
-	end
-	local file = io.open(path, "wb")
-	local written = file ~= nil and file:write(Worker.encode(targets)) ~= nil
-	if file then written = file:close() and written end
-	local command = written and owner_command("own", path) or nil
+	if not path then Logger.error(LOG, "No private file for the clipboard snapshot.") end
+	return path
+end
+
+--- Takes the clipboard with every saved target.
+--- @param targets table Ordered { { name, data } }.
+--- @param reported boolean|nil True to learn which formats applications take.
+--- @return boolean taken
+--- @return table|nil report From paste_report.lua, nil when none was asked or possible.
+function M.write(targets, reported)
+	assert(type(targets) == "table" and #targets > 0, "clipboard owner needs at least one target")
+	local path = private_file()
+	if not path then return false end
+	-- Beside the snapshot, whose random name nobody else holds.
+	local report_path = reported and path .. ".taken" or nil
+	local command = write_snapshot(path, targets) and owner_command("own", path, report_path) or nil
 	local taken = command ~= nil and Shell.run(command) == true
 	-- The child removes the file once read; one that never started leaves it.
 	os.remove(path)
-	if not taken then Logger.error(LOG, "The clipboard owner did not take the selection back.") end
-	return taken
+	local report = report_path and PasteReport.open(report_path) or nil
+	if taken then return true, report end
+	Logger.error(LOG, "The clipboard owner did not take the selection back.")
+	if report then report.close() end
+	return false
 end
 
 return M

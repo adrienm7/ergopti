@@ -15,6 +15,8 @@
  *    site sent to the sub-page that holds it.
  * 2. No page, component or navigation entry links to a former app or Lab
  *    address: only the redirect map and the redirect pages spell them.
+ * 3. The page for an unknown address, served at any depth, names its files
+ *    from the site's root.
  * ==============================================================================
  */
 
@@ -113,9 +115,9 @@ async function checkForwardLeadsHead(nav) {
 		pathToFileURL(require('../lib/repo-paths.cjs').abs('site', 'hooks.server.js')).href
 	);
 	const template = read(require('../lib/repo-paths.cjs').abs('site.app_html'));
-	const render = async (id, html) =>
+	const render = async (id, html, address = id) =>
 		hooks.handle({
-			event: { route: { id } },
+			event: { route: { id }, url: new URL(address, 'https://site.invalid') },
 			resolve: (_event, options) =>
 				options && options.transformPageChunk
 					? options.transformPageChunk({ html, done: true })
@@ -135,6 +137,13 @@ async function checkForwardLeadsHead(nav) {
 		);
 	}
 	assert.equal(await render('/lab', template), template, 'a live page is left alone');
+	const lost = `<a href="./learn"><img src="./img/a.svg">url(./b.woff2) import('./c.js') "./" "#d"`;
+	for (const base of ['', '/dev'])
+		assert.equal(
+			await render('/(site)/404', lost, `${base}/404`),
+			`<a href="${base}/learn"><img src="${base}/img/a.svg">url(${base}/b.woff2) import('${base}/c.js') "${base}/" "#d"`,
+			`the page for an unknown address names its files from ${base || 'the root'}`
+		);
 	await assert.rejects(
 		render('/studio', '<head></head>'),
 		/no <meta charset/,

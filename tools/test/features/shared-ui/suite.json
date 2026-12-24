@@ -1197,7 +1197,7 @@
 		},
 		{
 			"id": "site-reference-layouts",
-			"ordinal": 968,
+			"ordinal": 970,
 			"name": "the site reads AZERTY from the .keylayout the repository generates",
 			"cmd": "node",
 			"args": ["tools/test/test-site-reference-layouts.cjs"],

@@ -22,7 +22,10 @@ The no-drift gate regenerates them and fails on any difference.
     `readme` (`title`, `summary`, `sections`, `examples`), `changelog`
     (`version`, `date`, `entries`) and `api` (`style`, `items`: `name`,
     `kind`, `signature`, `description`, `params`, `returns`, `throws`,
-    `source`, read from the entry's exports and their JSDoc or LuaDoc).
+    `source`, read from the entry's exports and their JSDoc or LuaDoc). A
+    package also has `translations`: by language, the `description` and the
+    `sections` of its `README.<language>.md`, and the competitors section in
+    that language.
   - `modules`: every section of the feature manifest with its `platforms`
     and `settings` (`path`, `family`, `type`, `default`, `recommended`,
     `enum_values`, English `label`, `platforms`, `requires`).

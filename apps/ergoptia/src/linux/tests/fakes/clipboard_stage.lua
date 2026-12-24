@@ -53,6 +53,7 @@ function M.install(fake, opts)
 			if not prepared then stage.close() end
 			return prepared
 		end
+		--- The fake application takes the text at once, whichever wait is asked.
 		function stage.paste(channel)
 			if busy or revoked or not prepared then return false end
 			busy = true

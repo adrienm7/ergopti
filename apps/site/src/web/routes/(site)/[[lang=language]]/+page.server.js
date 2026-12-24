@@ -14,6 +14,8 @@ import { DOWNLOADS } from '#lib/server/downloads.server.js';
 import { hotstringFamilies } from '#lib/server/hotstring-catalogue.server.js';
 import { pageHead } from '#lib/server/head.server.js';
 import { card } from '#lib/server/learn.server.js';
+import { DEFAULT_LANGUAGE, inLanguage } from '#lib/i18n/languages.js';
+import { ROUTES } from '#lib/navigation.js';
 import { translator } from '#lib/i18n/index.js';
 import { shareImage } from '#lib/js/shareImage.js';
 
@@ -29,6 +31,8 @@ const ARTICLES = [
 export function load({ params }) {
 	const { t, list } = translator(params.lang);
 	const { counts } = content;
+	// The articles of the page's language, once the section has it.
+	const { language: written } = inLanguage(params.lang ?? DEFAULT_LANGUAGE, ROUTES.learn);
 	return {
 		head: pageHead({
 			language: params.lang,
@@ -53,6 +57,7 @@ export function load({ params }) {
 			languages: counts.ui_languages.length
 		},
 		figures,
-		articles: ARTICLES.map((slug) => card('articles', slug))
+		articlesLanguage: written,
+		articles: ARTICLES.map((slug) => card(written, 'articles', slug))
 	};
 }

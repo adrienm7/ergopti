@@ -565,3 +565,32 @@ for _, fault in ipairs({ "read_throw", "close_false", "close_throw" }) do
 		helpers.assert_eq(closes, 1)
 	end)
 end
+
+helpers.describe("the keyboard a device belongs to (keyboards-apart-identity)", function()
+	local finder = helpers.load_module("hotstrings.engine.device_finder")
+
+	--- The id of one device of /proc/bus/input/devices.
+	local function id_of(identity, name, portable)
+		local dev = finder.parse_devices(identity .. '\nN: Name="' .. name .. '"\nB: EV=120013\n\n')[1]
+		return require("platform.input.keyboard_identity").of(dev, portable)
+	end
+
+	helpers.it("is its model, whatever the port or the serial number", function()
+		helpers.assert_eq(id_of("I: Bus=0003 Vendor=046d Product=c31c Version=0110", "Logitech USB Keyboard", false), "046d_c31c")
+		helpers.assert_eq(id_of("I: Bus=0005 Vendor=046D Product=B35B Version=0011", "Keyboard over Bluetooth", true), "046d_b35b")
+		helpers.assert_eq(id_of("I: Bus=0000 Vendor=0000 Product=0000 Version=0000", "Nameless", true), nil)
+	end)
+
+	helpers.it("is the built-in one on a laptop's own wiring, and not on a desktop's PS/2 socket", function()
+		local ps2 = "I: Bus=0011 Vendor=0001 Product=0001 Version=ab41"
+		helpers.assert_eq(id_of(ps2, "AT Translated Set 2 keyboard", true), "built_in")
+		helpers.assert_eq(id_of(ps2, "AT Translated Set 2 keyboard", false), "0001_0001")
+		helpers.assert_eq(id_of("I: Bus=0018 Vendor=04f3 Product=0001 Version=0100", "i2c keyboard", false), "built_in")
+		helpers.assert_eq(id_of("I: Bus=0003 Vendor=05ac Product=0259 Version=0111", "Apple Inc. Apple Internal Keyboard / Trackpad", true), "built_in")
+	end)
+
+	helpers.it("comes with each source the daemon opens", function()
+		local devices = finder.parse_devices(PHYSICAL_KEYBOARD)
+		helpers.assert_eq(finder.physical_sources({ "/dev/input/event3" }, devices)[1].keyboard, "046d_c52b")
+	end)
+end)

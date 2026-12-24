@@ -624,5 +624,5 @@ _LNCW_IdleCaretContext(ResetOnNav, Entry) {
 for _LNCW_IdleEntry in ["reset", "forwarded", "pointer"] {
 	for _LNCW_ResetPolicy in [true, false]
 		Test("LLM navigation: idle " . _LNCW_IdleEntry . " context reset=" . _LNCW_ResetPolicy . " (idle-caret-context)",
-			_LNCW_IdleCaretContext.Bind(_LNCW_ResetPolicy, _LNCW_IdleEntry))
+			TestWithFixedFocus.Bind(_LNCW_IdleCaretContext.Bind(_LNCW_ResetPolicy, _LNCW_IdleEntry)))
 }

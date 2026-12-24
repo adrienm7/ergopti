@@ -16,6 +16,12 @@ global _THTO_SendVerdict := true
 global _THTO_Identity := Map("Hwnd", 701, "Pid", 7001)
 global _THTO_NativeState := 0
 
+; Runs a case, then ends the render and the fire log an edited word asks for.
+_THTO_Case(Body) {
+	try Body()
+	finally _PrefixInvalidateDeferredEffects()
+}
+
 _THTO_IdentityProbe() {
 	global _THTO_Identity
 	return _THTO_Identity.Clone()
@@ -258,7 +264,7 @@ _THTO_ScheduleEmitCommitReleaseOrder() {
 	AssertEqual(0, Snapshot["synthetic_depth"])
 }
 Test("terminal transaction: schedule emit commit and replay are one owner (ahk-001)",
-	_THTO_ScheduleEmitCommitReleaseOrder)
+	_THTO_Case.Bind(_THTO_ScheduleEmitCommitReleaseOrder))
 
 _THTO_FailuresAbortWithoutLeakingOwnership() {
 	global HSE_Buffer, _THTO_Runner, _THTO_SendVerdict
@@ -287,7 +293,7 @@ _THTO_FailuresAbortWithoutLeakingOwnership() {
 	}
 }
 Test("terminal transaction: sender and scheduler failures abort exactly once (ahk2-01)",
-	_THTO_FailuresAbortWithoutLeakingOwnership)
+	_THTO_Case.Bind(_THTO_FailuresAbortWithoutLeakingOwnership))
 
 _THTO_CommitFailureCannotWedgeOwner() {
 	global _THTO_Runner, _THTO_NativeState, _HSE_TerminalOwner
@@ -302,7 +308,7 @@ _THTO_CommitFailureCannotWedgeOwner() {
 	AssertEqual(1, _THTO_NativeState["AbortCalls"].Length)
 }
 Test("terminal transaction: fallible canonical commit cannot wedge owner (ahk2-02)",
-	_THTO_CommitFailureCannotWedgeOwner)
+	_THTO_Case.Bind(_THTO_CommitFailureCannotWedgeOwner))
 
 _THTO_ReplayFailureRetainsExactRetry() {
 	global HSE_Buffer, _THTO_Runner, _THTO_NativeState
@@ -332,7 +338,7 @@ _THTO_ReplayFailureRetainsExactRetry() {
 	AssertEqual("XGBoostqr", HSE_Buffer)
 }
 Test("terminal transaction: partial native replay retains one exact retry (ahk-001)",
-	_THTO_ReplayFailureRetainsExactRetry)
+	_THTO_Case.Bind(_THTO_ReplayFailureRetainsExactRetry))
 
 _THTO_InlineSchedulerSeesPublishedOwner() {
 	global _THTO_NativeState
@@ -344,7 +350,7 @@ _THTO_InlineSchedulerSeesPublishedOwner() {
 	AssertTrue(_THTO_NativeState["InlineSawOwner"])
 }
 Test("terminal transaction: inline scheduler sees owner before callback (ahk2-01)",
-	_THTO_InlineSchedulerSeesPublishedOwner)
+	_THTO_Case.Bind(_THTO_InlineSchedulerSeesPublishedOwner))
 
 _THTO_InlineSchedulerTerminalVerdictIsIdempotent() {
 	global _THTO_NativeState
@@ -367,7 +373,7 @@ _THTO_InlineSchedulerTerminalVerdictIsIdempotent() {
 	}
 }
 Test("terminal transaction: inline false throw and duplicate callbacks stay terminal (ahk2-02)",
-	_THTO_InlineSchedulerTerminalVerdictIsIdempotent)
+	_THTO_Case.Bind(_THTO_InlineSchedulerTerminalVerdictIsIdempotent))
 
 _THTO_EachOwnershipGenerationAbortsBeforeOutput() {
 	global HSE_RegistryGeneration, _PrefixDeferredGeneration
@@ -397,7 +403,7 @@ _THTO_EachOwnershipGenerationAbortsBeforeOutput() {
 	}
 }
 Test("terminal transaction: every ownership generation is revalidated",
-	_THTO_EachOwnershipGenerationAbortsBeforeOutput)
+	_THTO_Case.Bind(_THTO_EachOwnershipGenerationAbortsBeforeOutput))
 
 _THTO_ReplayedSecondMatchRunsExactlyOnce() {
 	global HSE_Buffer, _THTO_Runner, _THTO_NativeState
@@ -415,7 +421,7 @@ _THTO_ReplayedSecondMatchRunsExactlyOnce() {
 	AssertEqual("XGBoostqz", HSE_Buffer)
 }
 Test("terminal transaction: posted suffix re-enters matching in order exactly once (ahk-001)",
-	_THTO_ReplayedSecondMatchRunsExactlyOnce)
+	_THTO_Case.Bind(_THTO_ReplayedSecondMatchRunsExactlyOnce))
 
 /** Compare paced native erasure with the canonical UTF-16 transaction. */
 _THTO_UnicodeErase(Raw := false) {
@@ -468,7 +474,7 @@ _THTO_UnicodeErase(Raw := false) {
 	}
 }
 Test("terminal Unicode erasure replays the exact visible suffix (unicode-erase)",
-	_THTO_UnicodeErase)
+	_THTO_Case.Bind(_THTO_UnicodeErase))
 Test("terminal raw Unicode erasure derives its UTF-16 span (unicode-erase)",
 	_THTO_UnicodeErase.Bind(true))
 
@@ -504,7 +510,7 @@ _THTO_RawLiteralTail() {
 	}
 }
 Test("terminal raw callback preserves a literal posted suffix (raw-literal-tail)",
-	_THTO_RawLiteralTail)
+	_THTO_Case.Bind(_THTO_RawLiteralTail))
 
 _THTO_PostedCallbackChunksKeepExactBoundaries() {
 	global _THTO_Runner, _THTO_NativeState
@@ -520,7 +526,7 @@ _THTO_PostedCallbackChunksKeepExactBoundaries() {
 	AssertEqual("e" . Chr(0x301), _THTO_NativeState["VisibleReplayOrder"])
 }
 Test("terminal transaction: posted callback boundaries survive canonical replay (ahk-001)",
-	_THTO_PostedCallbackChunksKeepExactBoundaries)
+	_THTO_Case.Bind(_THTO_PostedCallbackChunksKeepExactBoundaries))
 
 _THTO_RawCallbackPreparesWithoutDirectSend() {
 	global HSE_Buffer, _PrefixBuffer, _THTO_Runner, _THTO_Payloads
@@ -549,7 +555,7 @@ _THTO_RawCallbackPreparesWithoutDirectSend() {
 	AssertEqual("a…q", HSE_Buffer)
 }
 Test("terminal raw callbacks use the same paced owner (ahk2-07)",
-	_THTO_RawCallbackPreparesWithoutDirectSend)
+	_THTO_Case.Bind(_THTO_RawCallbackPreparesWithoutDirectSend))
 
 /** Refused capture admission cannot withdraw a successor transaction. */
 _THTO_BeginRefusalKeepsSuccessor(Mode) {
@@ -633,6 +639,4 @@ _THTO_UndoRestoresThroughTheCapture() {
 	}
 }
 Test("terminal undo: an immediate Backspace restores the trigger through the paced capture (backspace-undo)",
-	_THTO_UndoRestoresThroughTheCapture)
-
-OutputHostResolverConfigure()
+	_THTO_Case.Bind(_THTO_UndoRestoresThroughTheCapture))

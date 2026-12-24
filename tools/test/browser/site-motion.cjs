@@ -7,7 +7,8 @@
  * The entrances of the new pages: a block below the first screen rises once
  * when it enters the window and ends as the stylesheet draws it, nothing is
  * hidden before, the first screen does not move, and a visitor who asks for
- * less motion, in the system or in the reading settings, gets none.
+ * less motion, in the system or in the reading settings, gets none, nor a colour
+ * that follows late.
  * site-structure.playwright.cjs runs these.
  * ==============================================================================
  */
@@ -15,6 +16,9 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const { rel } = require('#paths');
+const { assertInstantColours } = require('../lib/reduced-motion.cjs');
+
 /** Where a11y_prefs.js keeps the reading settings. */
 const READING_KEY = 'ergopti-a11y-preferences';
 
@@ -64,6 +68,7 @@ async function exerciseMotion(page, origin, basePath) {
 	const address = `${origin}${basePath}/`;
 	const context = await page.context().browser().newContext({ serviceWorkers: 'block' });
 	try {
+		await assertInstantColours(context.browser(), rel('site', 'lib', 'css', 'accessibility.css'));
 		const visitor = await open(context, address);
 		assert.equal(await started(visitor), 0, 'The first screen does not move');
 		assert.equal(
