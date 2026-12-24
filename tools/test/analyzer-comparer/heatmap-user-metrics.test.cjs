@@ -169,11 +169,8 @@ async function queryNames(t) {
 
 /** The metrics' figures on the layouts shown. */
 async function metricFigures(t) {
-	const { page, INFO, result } = t;
+	const { page, INFO, result, cells, bodyRows, headCells } = t;
 	const $ = page.$;
-	const cells = (tr) => [...tr.children].map((c) => c.textContent);
-	const bodyRows = (id) => [...$(id).querySelectorAll('tbody tr')];
-	const headCells = (id) => [...$(id).querySelectorAll('thead th')];
 	const items = () => [...$('la-user-metrics-list').querySelectorAll('li.la-user-metric')];
 	const share = (v) => INFO.measure(v, 2, '%');
 	const figures = () => bodyRows('la-user-metrics').map(cells);
@@ -240,10 +237,8 @@ async function metricFigures(t) {
 
 /** Changing a metric's query, window and name. */
 async function editMetric(t) {
-	const { page, INFO } = t;
+	const { page, INFO, cells, bodyRows } = t;
 	const $ = page.$;
-	const cells = (tr) => [...tr.children].map((c) => c.textContent);
-	const bodyRows = (id) => [...$(id).querySelectorAll('tbody tr')];
 	const items = () => [...$('la-user-metrics-list').querySelectorAll('li.la-user-metric')];
 	const field = (index, name) => items()[index].querySelector(`.la-user-metric-${name}`);
 	const status = (index) => items()[index].querySelector('.la-query-status');
@@ -311,11 +306,8 @@ async function addAndRemove(t) {
 
 /** The metrics of every compared layout. */
 async function everyLayout(t) {
-	const { page, INFO, results, context, library } = t;
+	const { page, INFO, results, context, library, cells, bodyRows, headCells } = t;
 	const $ = page.$;
-	const cells = (tr) => [...tr.children].map((c) => c.textContent);
-	const bodyRows = (id) => [...$(id).querySelectorAll('tbody tr')];
-	const headCells = (id) => [...$(id).querySelectorAll('thead th')];
 	const items = () => [...$('la-user-metrics-list').querySelectorAll('li.la-user-metric')];
 	const field = (index, name) => items()[index].querySelector(`.la-user-metric-${name}`);
 	const share = (v) => INFO.measure(v, 2, '%');
