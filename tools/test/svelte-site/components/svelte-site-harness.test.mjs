@@ -27,6 +27,8 @@ import {
 import { compileFile } from '../../../mutation/modules/svelte-site/compile.mjs';
 import { wrapObjects } from '../../../mutation/modules/svelte-site/instrumenter.mjs';
 import siteNames from '../support/site-names.cjs';
+import { spawnSync } from 'node:child_process';
+import { timeLimit } from '../../../mutation/modules/svelte-site/infrastructure.mjs';
 
 const { APP_ROUTE } = siteNames;
 
@@ -155,6 +157,12 @@ async function drivesAPage() {
 	await thrown;
 	await assert.rejects(broken.close(), /uncaught error/);
 }
+
+// A fractional limit made every mutant's run throw, which the runner's caller
+// read as a kill: a score of 100 % with no test run.
+const limit = timeLimit(1234.5678);
+assert.equal(limit, 21173);
+assert.equal(spawnSync(process.execPath, ['-e', ''], { timeout: limit }).status, 0);
 
 await run('site mutation harness', async () => {
 	await compilesTheDisk();

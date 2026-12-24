@@ -28,7 +28,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import repoPaths from '#paths';
-import { InfrastructureError } from './infrastructure.mjs';
+import { InfrastructureError, timeLimit } from './infrastructure.mjs';
 import { HARNESS, ROOT, SITE } from './paths.mjs';
 
 const ACTIVE = process.env.__STRYKER_ACTIVE_MUTANT__;
@@ -37,9 +37,6 @@ const PLAN_FOLDER = path.join(ROOT, '.stryker-tmp', 'svelte-site');
 const PLAN = path.join(PLAN_FOLDER, 'plan.json');
 /** How often a test that could not run is started. */
 const ATTEMPTS = 3;
-/** The time a mutant's test is given: a fixed part for a busy machine, and its own time so often. */
-const GRACE_MS = 15000;
-const SLOWDOWN = 5;
 
 /** The test files, those whose name has one of the given parts. */
 function testFiles(parts) {
@@ -131,7 +128,7 @@ function runMutant(files) {
 		const { mutants, tests } = JSON.parse(fs.readFileSync(PLAN, 'utf8'));
 		const known = new Map(tests.map((test) => [path.join(ROOT, test.file), test]));
 		const owner = mutants[ACTIVE];
-		for (const [file, { ms }] of known) limits.set(file, GRACE_MS + SLOWDOWN * ms);
+		for (const [file, { ms }] of known) limits.set(file, timeLimit(ms));
 		wanted = files
 			.filter((file) => {
 				const used = known.get(file)?.used ?? [];
@@ -151,4 +148,14 @@ const files = testFiles(process.argv.slice(2));
 if (files.length === 0) {
 	console.error('[FAIL] No site mutation test matches.');
 	process.exitCode = ACTIVE === undefined ? 1 : 0;
-} else process.exitCode = ACTIVE === undefined ? runAll(files) : runMutant(files);
+} else if (ACTIVE === undefined) process.exitCode = runAll(files);
+else {
+	// The command runner reads any failure as a kill, so a fault of this runner
+	// must leave the mutant alive and fail the score.
+	try {
+		process.exitCode = runMutant(files);
+	} catch (error) {
+		console.error(`[BLOCKED] the runner failed, mutant ${ACTIVE} is not judged.`, error);
+		process.exitCode = 0;
+	}
+}
