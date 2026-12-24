@@ -343,12 +343,6 @@
 		"apps/ergoptia/src/_shared/diagnostics/engine/snapshot.lua": {
 			"dead_export": 1
 		},
-		"apps/ergoptia/src/_shared/dictionary/engine/init.lua": {
-			"complex_function": 3
-		},
-		"apps/ergoptia/src/_shared/dictionary/engine/store.lua": {
-			"complex_function": 1
-		},
 		"apps/ergoptia/src/_shared/gestures/engine/contact_join.lua": {
 			"complex_function": 1
 		},
@@ -1859,9 +1853,6 @@
 		},
 		"apps/ergoptia/src/linux/diagnostics/ui/log_openers.lua": {
 			"import_cycle": 1
-		},
-		"apps/ergoptia/src/linux/dictionary/engine/dictionary_layer.lua": {
-			"complex_function": 2
 		},
 		"apps/ergoptia/src/linux/ergopti_hotstrings.lua": {
 			"complex_function": 10,
@@ -11742,6 +11733,15 @@
 		},
 		"packages/analysis/optimizer/src/web/optimizer_runner.js": {
 			"long_function": 1
+		},
+		"packages/features/dictionary/src/common/engine/init.lua": {
+			"complex_function": 3
+		},
+		"packages/features/dictionary/src/common/engine/store.lua": {
+			"complex_function": 1
+		},
+		"packages/features/dictionary/src/linux/engine/dictionary_layer.lua": {
+			"complex_function": 2
 		},
 		"packages/features/ergotype-engine/src/common/engine/board.js": {
 			"duplicate_block": 2

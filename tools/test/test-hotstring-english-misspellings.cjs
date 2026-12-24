@@ -33,7 +33,7 @@ const { fold, wordList } = require('../lib/hotstring-word-lists.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 
 const CORPUS = repoPaths.abs('corpus', 'catalog');
-const FRENCH = repoPaths.abs('ergoptia.shared', 'dictionary/data/dictionaries/fr.txt');
+const FRENCH = repoPaths.abs('dictionary.package', 'catalog/common/dictionaries/fr.txt');
 const SUBTITLES = 'languages/english/frequency/opensubtitles_2018/en_50k.txt';
 const SECTION = 'misspellings';
 // Subtitles hold misspellings too: one is a word only when it is not this much

@@ -17,7 +17,7 @@
  * accent restorations that are unambiguous, the completion buckets in
  * frequency order and the letters that sit next to each other on Ergopti.
  *
- * SOURCES (licences in _shared/dictionary/data/dictionaries/sources.json):
+ * SOURCES (licences in {dictionary.package}/catalog/common/dictionaries/sources.json):
  *   - fr: Lexique 4.10 (CC BY-SA 4.0), word forms and subtitle frequencies.
  *     Its 33 MB table is not in the repository: pass it with --lexique (the
  *     extracted Lexique4.1.tsv, pinned by SHA-256). Without it --check verifies
@@ -43,7 +43,7 @@ const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;
 const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', '_shared');
-const DATA = path.join(SHARED, 'dictionary', 'data');
+const DATA = repoPaths.abs('dictionary.package', 'catalog/common');
 const OUT_DIR = path.join(DATA, 'dictionaries');
 const SOURCES = path.join(OUT_DIR, 'sources.json');
 const CHARSET = path.join(DATA, 'charset.txt');
@@ -387,7 +387,7 @@ function main(argv) {
 	).map((pattern) => new RegExp(pattern, 'i'));
 
 	for (const source of sources.dictionaries) {
-		const target = path.join(ROOT, source.path);
+		const target = path.join(ROOT, repoPaths.expand(source.path));
 		let words = null;
 		if (source.language === 'fr') {
 			if (lexique) {
