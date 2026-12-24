@@ -423,9 +423,10 @@ async function run() {
 		};
 		const inflight = new Set([request]);
 		let settled = false;
-		const settle = smoke.settleNetwork(inflight, { quietMs: 40, timeoutMs: 2000 }).then(() => {
+		const settle = smoke.settleNetwork(inflight, { quietMs: 40, timeoutMs: 60000 }).then(() => {
 			settled = true;
 		});
+		// host-bound: a wait that must not end has no event; three quiet times are enough.
 		await new Promise((resolve) => setTimeout(resolve, 150));
 		assert.equal(settled, false, 'a request in flight holds the page');
 		inflight.delete(request);
@@ -450,7 +451,7 @@ async function run() {
 		);
 		page.closed = true;
 		const inflight = new Set([cutOff]);
-		await smoke.settleNetwork(inflight, { quietMs: 40, timeoutMs: 2000 });
+		await smoke.settleNetwork(inflight, { quietMs: 40, timeoutMs: 60000 });
 		assert.equal(inflight.size, 0, 'the closed page request left the set');
 	});
 	await check('owned browser retirement runs on success and assertion failure', async () => {

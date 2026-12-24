@@ -9,6 +9,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const pipeline = require('../ci-pipeline.cjs');
+const { HANG_BOUND_MS } = require('../lib/hang-bound.cjs');
 
 /** Describes only closed native result fields; accessor and private values remain opaque. */
 function describeStartupLogCatalogRefusal(result) {
@@ -67,7 +68,7 @@ function readStartupLogCatalog(recipe, root = pipeline.ROOT, execute = spawnSync
 	);
 	const result = execute(program, ['-c', script, path.join(root, ...segments)], {
 		encoding: 'utf8',
-		timeout: 5000,
+		timeout: HANG_BOUND_MS,
 		maxBuffer: 65536,
 		windowsHide: true
 	});
@@ -188,7 +189,7 @@ module.exports = function checkWindowsStartupLogRuntime() {
 					cwd: pipeline.ROOT,
 					encoding: 'utf8',
 					windowsHide: true,
-					timeout: 30000,
+					timeout: HANG_BOUND_MS,
 					env: {
 						...process.env,
 						GITHUB_WORKSPACE: pipeline.ROOT,

@@ -39,7 +39,7 @@ const WSL_LUA = { macos: 'lua5.4', linux: 'luajit' };
 // bridge. The Linux system PATH alone is what a Linux host gives them.
 const WSL_LINUX_PATH = '/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin';
 // A broken WSL startup must not hold the push for minutes.
-const WSL_PROBE_TIMEOUT_MS = 30000;
+const WSL_PROBE_TIMEOUT_MS = 60000;
 // A shard this long repays its start-up many times over.
 const SHARD_SECONDS = 10;
 const RUNNER = 'tests/run.lua';
