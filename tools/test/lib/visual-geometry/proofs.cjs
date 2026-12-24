@@ -17,7 +17,12 @@
 const assert = require('node:assert/strict');
 const { measureGeometry } = require('./index.cjs');
 const { measureDocument } = require('./views.cjs');
+const { formerNames } = require('./words.cjs');
 
+const {
+	former: [FORMER],
+	shared: SHARED
+} = formerNames();
 const SHEET = `body{margin:20px;font:16px/1.4 sans-serif;width:700px} *{box-sizing:border-box}
 p,h2,h3,ul,figure,fieldset{margin:0;padding:0;border:0} ul{list-style:none}
 .card{border:1px solid #888;padding:16px;margin-bottom:16px;background:#fff}
@@ -27,6 +32,9 @@ td,th{padding:4px 12px;text-align:left}`;
 
 const card = (text, style = '', id = '') =>
 	`<section class="card" ${id && `id="${id}"`} style="${style}"><p>${text}</p></section>`;
+
+/** Where a proof stands, unless it says otherwise: a window of the app. */
+const WINDOW = '/ui/planted/index.html';
 
 /** Per rule, a page from its defect: called with the wrong value, then the right one. */
 const PROOFS = Object.freeze({
@@ -153,6 +161,37 @@ const PROOFS = Object.freeze({
 		good: 'Trying layouts',
 		page: (status) =>
 			`<div class="row"><button type="button">Optimize</button><p id="status">${status}</p><progress id="planted" max="1" value="0" aria-labelledby="status"></progress></div>`
+	},
+	// The app under its former name, on a page of the site (2026-12-24).
+	'former-name': {
+		bad: FORMER,
+		good: 'the app',
+		page: (name) => `<p id="planted">As the ${name} drivers perform it</p>`
+	},
+	// The layout's name, given to the app by a text that is no catalogue entry.
+	'former-name (shared)': {
+		bad: `Type with ${SHARED}`,
+		good: SHARED,
+		page: (text) => `<p id="planted">${text}</p>`
+	},
+	// The same words on a page of the site, where the layout is written by its name.
+	'former-name (site)': {
+		bad: 'software',
+		good: 'layout',
+		at: '/planted',
+		page: (kind) => `<p id="planted">Meet the ${SHARED} ${kind}</p>`
+	},
+	'figure-sum': {
+		bad: '4.2',
+		good: '4.0',
+		page: (gap) =>
+			`<dl data-figures><dt>Mine</dt><dd class="mine">12.3</dd><dt>Other</dt><dd class="other">8.3</dd><dt>Gap</dt><dd id="planted" data-figure-of="difference: .mine, .other">${gap}</dd></dl>`
+	},
+	'figure-source': {
+		bad: '',
+		good: 'data-figure-of="data: counted by the engine on every key"',
+		page: (source) =>
+			`<dl><div><dt id="planted">Total words</dt><dd ${source}>1,250</dd></div></dl>`
 	}
 });
 
@@ -162,15 +201,23 @@ const ruleOf = (name) => name.split(' ')[0];
 const documentOf = (body) =>
 	`<!doctype html><html lang="en"><head><style>${SHEET}</style></head><body>${body}</body></html>`;
 
+/** Shows a document at an address: some rules read which screen it is. */
+async function show(page, at, html) {
+	const address = 'http://proof.test' + at;
+	await page.route(address, (route) => route.fulfill({ contentType: 'text/html', body: html }));
+	await page.goto(address);
+	await page.unroute(address);
+}
+
 /** Fails unless the rule finds its defect, on the planted element alone, and nothing once fixed. */
 async function proveRule(page, name) {
-	const { bad, good, page: build } = PROOFS[name];
+	const { bad, good, at = WINDOW, page: build } = PROOFS[name];
 	const rule = ruleOf(name);
-	await page.setContent(documentOf(build(bad)));
+	await show(page, at, documentOf(build(bad)));
 	const planted = (await measureGeometry(page, [rule])).found;
 	assert.equal(planted.length, 1, `${name} on its planted page: ${JSON.stringify(planted)}`);
 	assert.match(planted[0].element, /#planted/, name + ' names the planted element');
-	await page.setContent(documentOf(build(good)));
+	await show(page, at, documentOf(build(good)));
 	const clean = (await measureGeometry(page, [rule])).found;
 	assert.deepEqual(clean, [], name + ' on its page put right');
 }
