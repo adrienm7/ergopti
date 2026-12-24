@@ -42,7 +42,7 @@ _NBW_PadTo(Path, Bytes) {
 _NBW_ErrorLines() {
 	for Row in [[0, ""], ["", ""], ["no closing line", ""], ["Error:", "other"], ["error: manifest", ""],
 			["Error: manifest`nError: timeout", "timeout"], ["Error: odd`rmanifest", "other"], ["Error: odd`nmanifest", "other"],
-			["manifest`nError: odd", "other"], ["Error: MANIFEST", "manifest"], ["Error: broken tls`n", "certificate"], ["Error: manifest", "manifest"]]
+			["manifest`nError: odd", "other"], ["Error: MANIFEST", "manifest"], ["Error:manifest`n", "manifest"], ["Error: broken tls`n", "certificate"], ["Error: manifest", "manifest"]]
 		AssertEqual(Row[2], LLM_OllamaPullErrorClass(Row[1]), "error text " . A_Index)
 	Refused := "Managed model pull refused: proxy_relay "
 	for Row in [[0, "network.failure.proxy_windows_login"], ["", "network.failure.proxy_windows_login"],
