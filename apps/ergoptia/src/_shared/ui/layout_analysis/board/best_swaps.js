@@ -211,8 +211,6 @@ var LAYOUT_ANALYSIS_SWAPS = (function () {
 		const run = el('button', 'la-swaps-run');
 		run.type = 'button';
 		run.id = `${prefix}-swaps-run`;
-		// Compared with the Optimiser's one main action, larger on purpose.
-		run.dataset.geometryIntended = 'two-looks: a tool beside the main action';
 		const stop = el('button', 'la-swaps-stop');
 		stop.type = 'button';
 		stop.hidden = true;
