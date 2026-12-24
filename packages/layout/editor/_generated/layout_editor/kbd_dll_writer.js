@@ -1778,9 +1778,14 @@ function fromSource(source, options) {
 		const kanaKey = (source.windows && source.windows.kana_key) || DEFAULT_KANA_KEY;
 		const sc = byCode.get(kanaKey);
 		if (sc === undefined) fail('source_kana_key_unplaced', 'windows.kana_key');
+		if (codes.has(kanaKey)) omitted.push({ path: `keys.${kanaKey}`, reason: 'key_holds_kana' });
 		extra.modifier_vks = { kana: C.VK.OEM_8 };
 		if (sc >= 0x100) extra.scancodes_e0 = [{ sc: sc & 0xff, vk: C.VK.OEM_8 }];
-		else scancodes.push({ sc, vk: C.VK.OEM_8 });
+		else {
+			const moved = scancodes.find((move) => move.sc === sc);
+			if (moved) moved.vk = C.VK.OEM_8;
+			else scancodes.push({ sc, vk: C.VK.OEM_8 });
+		}
 	}
 	// A JIS layout sends the input-method keys' virtual keys even where it types
 	// nothing on them, so the input method still reads them.

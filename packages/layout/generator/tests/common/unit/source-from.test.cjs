@@ -419,3 +419,13 @@ test('every Windows flag of the source reaches the model, altgr once', () => {
 	assert.deepEqual(flags({ flags: ['shiftlock'] }, ['alt_right']), ['shiftlock', 'altgr']);
 	assert.deepEqual(flags(undefined), []);
 });
+
+test('the key that holds Kana types nothing: its characters are listed, its move replaced', () => {
+	const { model, omitted } = convert({
+		layers: [layer('base', [], texts({ KeyA: 'a', KeyS: 's' })), layer('kana', ['kana'])],
+		keys: { KeyA: { virtual_key: 0xe3 } },
+		windows: { kana_key: 'KeyA' }
+	});
+	assert.deepEqual(model.scancodes, [{ sc: 0x1e, vk: 0xdf }]);
+	assert.deepEqual(omitted, [{ path: 'keys.KeyA', reason: 'key_holds_kana' }]);
+});
