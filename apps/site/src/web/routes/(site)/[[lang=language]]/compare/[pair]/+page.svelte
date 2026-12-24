@@ -66,7 +66,7 @@
 			<li class="card">
 				<h3>{name}</h3>
 				{#each Object.entries(words.sides.items[slug]) as [side, items] (side)}
-					<h4 class="side" class:good={side === 'strong'}>{t(`compare.pair.${side}`)}</h4>
+					<h4 class={['side', side === 'strong' ? 'good' : 'bad']}>{t(`compare.pair.${side}`)}</h4>
 					<MarkedList {items} good={side === 'strong'} />
 				{/each}
 			</li>
@@ -172,14 +172,6 @@
 
 <style>
 	@layer page {
-		.side {
-			color: var(--bad);
-		}
-
-		.side.good {
-			color: var(--good);
-		}
-
 		.sources {
 			display: grid;
 			gap: 0.625rem;

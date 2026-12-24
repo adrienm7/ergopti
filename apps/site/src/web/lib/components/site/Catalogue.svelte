@@ -7,6 +7,7 @@ request, how we differ, with the version read and its sources.
 
 <script>
 	import { pageTranslator } from '#lib/i18n/page.js';
+	import MarkedList from './MarkedList.svelte';
 
 	/** @type {{entries: object[]}} */
 	let { entries } = $props();
@@ -35,10 +36,8 @@ request, how we differ, with the version read and its sources.
 			<h3>{entry.name}</h3>
 			{#if entry.note}
 				{#if entry.note.summary}<p>{entry.note.summary}</p>{/if}
-				<h4 class="side">{t('compare.better')}</h4>
-				<ul>
-					{#each entry.note.better as line (line)}<li>{line}</li>{/each}
-				</ul>
+				<h4 class="side good">{t('compare.better')}</h4>
+				<MarkedList items={entry.note.better} good />
 			{/if}
 			<details>
 				<summary>{t(entry.note ? 'compare.details' : 'compare.source')}</summary>

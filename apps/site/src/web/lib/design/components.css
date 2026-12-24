@@ -1029,6 +1029,14 @@
 		letter-spacing: 0;
 	}
 
+	.side.good {
+		color: var(--good);
+	}
+
+	.side.bad {
+		color: var(--bad);
+	}
+
 	.notes .facts {
 		border-block-start: var(--hairline) solid var(--line);
 		margin-block-start: auto;
