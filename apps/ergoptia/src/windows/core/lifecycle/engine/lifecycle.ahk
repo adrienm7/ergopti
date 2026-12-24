@@ -1734,9 +1734,12 @@ Ergopti_OnShutdown(reason, code) {
 		} catch as Err {
 			try LoggerError("Lifecycle", "Keyboard hook guard teardown failed: {1}.", Err.Message)
 		}
-		; This stop joins the native hook's thread, which a key asked about at the very
-		; moment of the release would still hold.
-		try KeyboardHookGuard_AnswerUntilQuiet()
+		; This stop joins the native hook's thread, whose keys go through AutoHotkey's hook
+		; next. The release put that one back for the hotkeys exempt from the suspension: a
+		; key struck now waited one second for each answer of this thread, which joins.
+		try ExitKeysLetThrough()
+		catch as Err
+			try LoggerError("Lifecycle", "The hooks could not be removed before the native one: {1}.", Err.Message)
 		try LLM_NavEventOwner_Stop(false, true)
 		try TooltipReleaseRenderResources()
 		try MenuPopulation_Shutdown()
