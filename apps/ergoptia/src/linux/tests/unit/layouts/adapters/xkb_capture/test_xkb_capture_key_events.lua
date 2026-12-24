@@ -68,10 +68,11 @@ local function questions()
 		helpers.it(ask .. " asks for the XKB code of the key, from evdev 0", function()
 			Session.with_session(function(capture, state)
 				local _, first = capture[ask](0)
-				local _, second = capture[ask](30)
+				local _, second = capture[ask](31)
 				helpers.assert_nil(first)
 				helpers.assert_nil(second)
-				helpers.assert_eq(state.calls, { { native, 8 }, { native, 38 } })
+				helpers.assert_eq(state.calls, { { native, 8 }, { native, 39 } })
+				helpers.assert_eq(capture.EVDEV_TO_XKB_OFFSET, 8, "the offset other readers use")
 			end)
 		end)
 	end
@@ -129,6 +130,17 @@ local function transitions()
 			local updates = {}
 			for _, call in ipairs(state.calls) do if call[1] == "update_key" then updates[#updates + 1] = call end end
 			helpers.assert_eq(updates, { { "update_key", 8, 1 }, { "update_key", 8, 0 } })
+		end)
+	end)
+
+	helpers.it("reports the Home key of a keypad that types an empty text", function()
+		Session.with_session(function(capture, state)
+			state.symbol = 0xff95
+			state.answer.key_utf8 = function() return "" end
+			local text, _, err, control = capture.process(71, 1)
+			helpers.assert_eq(text, "")
+			helpers.assert_nil(err)
+			helpers.assert_eq(control, "home")
 		end)
 	end)
 

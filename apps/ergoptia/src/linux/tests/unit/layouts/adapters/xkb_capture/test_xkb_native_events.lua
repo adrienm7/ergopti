@@ -73,7 +73,11 @@ local function key_text()
 			helpers.assert_eq(identity, "a")
 		end)
 	end)
+end
 
+helpers.describe("xkb_capture native: text and dead keys", key_text)
+
+local function dead_keys()
 	helpers.it("composes a dead key with the next letter, Shift included", function()
 		Native.with_keymap(function(capture)
 			local text, identity = tap(capture, CODE.dead)
@@ -84,6 +88,14 @@ local function key_text()
 			capture.process(CODE.shift, 0)
 			helpers.assert_eq((tap(capture, CODE.e)), "e", "the sequence is over")
 		end)
+	end)
+
+	helpers.it("types nothing for a letter inside a longer sequence", function()
+		Native.with_keymap(function(capture)
+			tap(capture, CODE.latch)
+			helpers.assert_nil((tap(capture, CODE.a)), "a may still become æ")
+			helpers.assert_eq((tap(capture, CODE.e)), "æ")
+		end, { extra = " replace key <FK02> {[Multi_key]};" })
 	end)
 
 	helpers.it("types the letter that cannot complete a sequence", function()
@@ -114,7 +126,7 @@ local function key_text()
 	end)
 end
 
-helpers.describe("xkb_capture native: text and dead keys", key_text)
+helpers.describe("xkb_capture native: dead keys", dead_keys)
 
 
 
