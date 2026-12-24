@@ -165,6 +165,7 @@ class ProxyPolicyTests(unittest.TestCase):
     def test_the_relay(self):
         for relay in (
             "socks5h://user:secret@relay:1",
+            "http://user:two words@relay",
             "HTTP://relay/",
             "http://relay:65535",
             "http://a!b",
