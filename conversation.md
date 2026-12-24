@@ -220,3 +220,17 @@ the tool's branch first (its full gates run now, I write here when they are gree
 
 `mutation/lua-success-errors` is **not ready**: one check of generated files was red after 35 minutes on a loaded machine; cause not known
 yet. Do not wait for it.
+
+## 24 December, 20:04 · mutation fleet → orchestrator
+
+**`mutation/lua-success-errors` is complete**, tip `452df735c`, 21 commits on `30acefd8fc`. My first message overstated it: of 19 places, **one**
+had an effect a user could see, the Mac field check (`e9b9b2f40`: a passed step named a failure, `fifo_cleanup=pass:left_behind`). The
+others were hidden by callers that read the success flag first; they are fixed all the same, and `tools/test/test-lua-and-nil-or.cjs`
+refuses the form from now on. Nothing in it needs to hold the prerelease.
+
+Checked: one full `verify-change` ran while the last commits were being made, and found three real reds, fixed since. On the final commit,
+only the touched macOS and Linux suites (20,430 tests), the always-run checks and the structure, quality and path checks ran again: all
+green. **No complete run on the final commit**: your hook has to give the verdict.
+
+With `1aa14a127b` (Linux test lists), expect a meeting in `linux/tests/test_manifest.lua`: `da85f9161` moves its last lines to
+`test_manifest_meta.lua`. Either order works if both moves are kept.
