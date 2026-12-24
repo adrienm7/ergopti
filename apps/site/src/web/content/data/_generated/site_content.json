@@ -12247,7 +12247,7 @@
 			"sections": [
 				{
 					"heading": "Tell users what changed",
-					"markdown": "A change to a file a published package ships comes with a changeset, in the same\ncommit. `npm run test:package-changesets`, part of every push, refuses one without.\n\n1. `npm run changeset`: pick the package, say whether the change is a patch, a minor\n   or a major one, and describe it in one or two sentences for its users.\n2. Commit the `.changeset/*.md` file it wrote with the change.\n3. When it is time to release, `npm run version:packages` turns every waiting\n   changeset into a new version and a `CHANGELOG.md` entry, and moves the packages\n   that depend on it. Review and commit the result; it is published from `main`.\n\nA private package needs none: its first publication sets its version. Until\n`packages/features/hotstrings-web` is a workspace of the root `package.json`, the tool\ndoes not see it: bump its version and write its `CHANGELOG.md` entry by hand."
+					"markdown": "A change to a file a published package ships comes with a changeset, in the same\ncommit. `npm run test:package-changesets`, part of every push, refuses one without.\n\n1. `npm run changeset`: pick the package, say whether the change is a patch, a minor\n   or a major one, and describe it in one or two sentences for its users.\n2. Commit the `.changeset/*.md` file it wrote with the change.\n3. When it is time to release, `npm run version:packages` turns every waiting\n   changeset into a new version and a `CHANGELOG.md` entry, and moves the packages\n   that depend on it. Review and commit the result; it is published from `main`.\n\nA change that breaks a program written against the released version needs a major\nchangeset. `npm run test:package-api`, part of every push, packs the released version\nagain from Git, compares the types of both and names what is gone or no longer fits;\nthe workflow asks again before it publishes. The same check refuses `any` in the public\nAPI of a prepared package: it hides such changes, so give the name a type in its JSDoc.\n\nA private package needs none: its first publication sets its version. Until\n`packages/features/hotstrings-web` is a workspace of the root `package.json`, the tool\ndoes not see it: bump its version and write its `CHANGELOG.md` entry by hand."
 				},
 				{
 					"heading": "The first version of a package",
@@ -50613,7 +50613,7 @@
 			"fr"
 		],
 		"tests": {
-			"js_checks": 995,
+			"js_checks": 996,
 			"windows_ahk_files": 2116,
 			"macos_lua_files": 2506,
 			"linux_lua_files": 1164,

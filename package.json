@@ -300,6 +300,8 @@
 		"test:backport-mount-edits": "node ./tools/test/test-backport-mount-edits.cjs",
 		"test:mount-edits-gate": "node ./tools/test/test-mount-edits-gate.cjs",
 		"test:package-tarballs": "node ./tools/test/test-package-tarballs.cjs",
+		"test:package-api": "node ./tools/test/test-package-api.cjs",
+		"ci:package-api-release": "node tools/ci/package-api-release.cjs",
 		"ci:package-publication-plan": "node tools/ci/package-publication-plan.cjs",
 		"changeset": "changeset",
 		"version:packages": "changeset version && npm install --package-lock-only --ignore-scripts && npm run gen",
