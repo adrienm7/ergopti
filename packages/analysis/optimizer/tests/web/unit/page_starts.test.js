@@ -15,9 +15,8 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { change, fire, openPage, plain, said } = require('../support/optimizer_page.js');
+const { storedKeys } = require('../support/stored_keys.js');
 
-const STORED = 'ergopti.layout_optimizer.v1';
-const HANDOFF = 'ergopti.studio.optimizer_handoff.v1';
 const MINE = 'editor_1';
 
 // ====================================
@@ -109,7 +108,8 @@ test('a start whose layout is closed in « Éditer » goes back to AZERTY', () =
 	assert.deepEqual(groups(page), [LIBRARY_GROUP]);
 });
 
-test('a saved start from « Éditer » is chosen once its tab is listed', () => {
+test('a saved start from « Éditer » is chosen once its tab is listed', async () => {
+	const { choices: STORED } = await storedKeys();
 	const page = openPage({ local: { [STORED]: JSON.stringify({ start: MINE }) } });
 	assert.equal(page.$('lo-start').value, 'azerty');
 
@@ -123,7 +123,8 @@ test('a saved start from « Éditer » is chosen once its tab is listed', () => 
 // ======= 3/ The hand-over ===========
 // ====================================
 
-test('the site’s hand-over chooses the layout, says so and brings the list to view', () => {
+test('the site’s hand-over chooses the layout, says so and brings the list to view', async () => {
+	const { handOff: HANDOFF } = await storedKeys();
 	const page = openPage({ session: { [HANDOFF]: MINE } });
 	assert.equal(page.$('lo-start').value, 'azerty');
 	assert.equal(page.$('lo-status').dataset.handed, undefined);
@@ -170,7 +171,8 @@ test('the host’s start waits for the editor’s list, then is chosen', () => {
 	assert.equal(page.$('lo-status').textContent, handed('My draft'));
 });
 
-test('a new start frees the keys fixed on the previous one and redraws the board', () => {
+test('a new start frees the keys fixed on the previous one and redraws the board', async () => {
+	const { choices: STORED } = await storedKeys();
 	const page = openPage({
 		local: { [STORED]: JSON.stringify({ pinnedCodes: ['KeyA', 'KeyS'] }) }
 	});

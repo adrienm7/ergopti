@@ -28,7 +28,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const { createRequire } = require('node:module');
-const { Document, Target } = require('./page_dom.js');
+const { Document } = require('./page_dom.js');
+const { Clock, PAGE_URL, Storage, plain, settle, windowOf } = require('./page_window.js');
 
 const PACKAGE = path.join(__dirname, '..', '..', '..');
 const MARKER = path.join('manifest', 'paths.json');
@@ -41,9 +42,7 @@ const repoPaths = createRequire(path.join(root, 'package.json'))('#paths');
 const SHARED_UI = repoPaths.abs('lab.ui');
 const PAGE_DIR = path.join(SHARED_UI, 'layout_optimizer');
 const ENGLISH = path.join(SHARED_UI, '..', 'core', 'i18n', 'data', 'locales', 'en.json');
-const PAGE_URL = 'http://studio.test/ui/layout_optimizer/index.html';
 const DATA_FILE = 'analysis_data.js';
-const START_TIME = 1_000_000;
 
 /** The layouts a page opens with unless a test asks for others. */
 const LIBRARY = Object.freeze(['azerty', 'bepo', 'colemak', 'ergol', 'qwerty']);
@@ -117,79 +116,36 @@ function said(key, values = {}) {
 	});
 }
 
-/** A value of the page's realm as one of the test's, for deepEqual. */
-const plain = (value) => (value === undefined ? undefined : JSON.parse(JSON.stringify(value)));
-
-/** A storage area; `blocked` makes every access throw, as refused site data does. */
-class Storage {
-	constructor(entries) {
-		this.entries = new Map(Object.entries(entries || {}));
-		this.blocked = false;
+/** Runs one script of the page; the engine's data with its library cut. */
+function loadScript({ document, window }, source, library) {
+	if (source.endsWith(DATA_FILE)) {
+		vm.runInContext(`var LAYOUT_ANALYSIS_DATA = ${dataOf(source, library)};`, window);
+		return;
 	}
-
-	check() {
-		if (this.blocked) throw new Error('storage is blocked');
-	}
-
-	getItem(key) {
-		this.check();
-		return this.entries.has(key) ? this.entries.get(key) : null;
-	}
-
-	setItem(key, value) {
-		this.check();
-		this.entries.set(key, String(value));
-	}
-
-	removeItem(key) {
-		this.check();
-		this.entries.delete(key);
-	}
-
-	/** The JSON kept under a key, or null. */
-	json(key) {
-		return this.entries.has(key) ? JSON.parse(this.entries.get(key)) : null;
-	}
+	document.currentScript = { src: new URL(source, PAGE_URL).href };
+	scriptAt(source).runInContext(window);
+	document.currentScript = null;
 }
 
-/** The clock and the timers of a page: they run when the test moves the time. */
-class Clock {
-	constructor() {
-		this.now = START_TIME;
-		this.timers = new Map();
-		this.nextId = 1;
-	}
-
-	set(callback, delay) {
-		const id = this.nextId++;
-		this.timers.set(id, { id, at: this.now + (Number(delay) || 0), callback });
-		return id;
-	}
-
-	clear(id) {
-		this.timers.delete(id);
-	}
-
-	/** Runs every timer due within `ms`, in order, letting promises settle after each. */
-	async advance(ms) {
-		const end = this.now + ms;
-		await settle();
-		for (;;) {
-			const due = [...this.timers.values()]
-				.filter((timer) => timer.at <= end)
-				.sort((a, b) => a.at - b.at || a.id - b.id)[0];
-			if (!due) break;
-			this.timers.delete(due.id);
-			this.now = Math.max(this.now, due.at);
-			due.callback();
-			await settle();
+/** Runs the page's scripts in order, the built-in corpora counted on TEXT. */
+function loadScripts(page, options) {
+	const { document, window } = page;
+	document.readyState = 'loading';
+	for (const source of SOURCES) {
+		if (source === 'optimizer_page.js') {
+			page.E = vm.runInContext('LAYOUT_ANALYSIS', window);
+			page.O = vm.runInContext('LAYOUT_OPTIMIZER', window);
+			const tables = page.E.ngramsFromText(TEXT);
+			const { corpora } = vm.runInContext('LAYOUT_ANALYSIS_DATA', window);
+			window.LAYOUT_ANALYSIS_CORPORA = Object.fromEntries(
+				corpora.map((corpus) => [corpus.id, tables])
+			);
+			if (options.before) options.before(window);
 		}
-		this.now = end;
+		loadScript(page, source, options.library || LIBRARY);
 	}
+	document.readyState = 'complete';
 }
-
-/** Lets every promise already resolved run its handlers. */
-const settle = () => new Promise((resolve) => setImmediate(resolve));
 
 /**
  * Opens the page.
@@ -214,164 +170,31 @@ const settle = () => new Promise((resolve) => setImmediate(resolve));
  *   answer), E, O, clock, local, session, workers, posted, logs, observers, frames.
  */
 function openPage(options = {}) {
-	const document = new Document();
-	const clock = new Clock();
-	const window = new Target();
-	const logs = { error: [], warn: [] };
 	const page = {
-		document,
-		clock,
-		window,
-		logs,
+		document: new Document(),
+		clock: new Clock(),
+		local: new Storage(options.local),
+		session: new Storage(options.session),
+		logs: { error: [], warn: [] },
 		workers: [],
 		posted: [],
 		observers: [],
 		frames: []
 	};
-	page.local = new Storage(options.local);
-	page.session = new Storage(options.session);
 	page.local.blocked = Boolean(options.blocked);
+	page.window = windowOf(page, options);
+	page.window._i18n_strings = catalogue();
+	loadScripts(page, options);
 
-	class PageDate extends Date {
-		constructor(...parts) {
-			super(...(parts.length ? parts : [clock.now]));
-		}
-
-		static now() {
-			return clock.now;
-		}
-	}
-	class PageWorker {
-		constructor(url) {
-			Object.assign(this, { url, sent: [], ended: 0 });
-			page.workers.push(this);
-		}
-
-		postMessage(message) {
-			this.sent.push(plain(message));
-		}
-
-		terminate() {
-			this.ended += 1;
-		}
-	}
-	class PageObserver {
-		constructor(callback) {
-			this.callback = callback;
-			page.observers.push(this);
-		}
-
-		observe(node) {
-			this.node = node;
-		}
-
-		disconnect() {
-			this.node = null;
-		}
-	}
-	// The keyboards watch their own drawing for a foreign edit, which no test makes.
-	class PageMutations {
-		observe() {}
-
-		disconnect() {}
-
-		takeRecords() {
-			return [];
-		}
-	}
-	class CustomEvent {
-		constructor(type, init) {
-			Object.assign(this, { type, bubbles: false, detail: null }, init);
-		}
-	}
-	const location = new URL(PAGE_URL + (options.search || ''));
-	Object.assign(window, {
-		console: Object.assign({}, console, {
-			error: (...parts) => logs.error.push(parts),
-			warn: (...parts) => logs.warn.push(parts)
-		}),
-		// Stryker's instrumented sources read the active mutant here.
-		process: { env: process.env },
-		document,
-		location: {
-			href: location.href,
-			origin: location.origin,
-			search: location.search,
-			pathname: location.pathname
-		},
-		navigator: { hardwareConcurrency: options.threads ?? 3, language: 'en', platform: 'Linux' },
-		localStorage: page.local,
-		sessionStorage: page.session,
-		setTimeout: (callback, delay) => clock.set(callback, delay),
-		clearTimeout: (id) => clock.clear(id),
-		requestAnimationFrame: (callback) => page.frames.push(callback),
-		cancelAnimationFrame: (id) => {
-			if (id > 0) page.frames[id - 1] = null;
-		},
-		getComputedStyle: () => ({ letterSpacing: 'normal', getPropertyValue: () => '' }),
-		matchMedia: (query) => ({
-			matches: Boolean(options.reducedMotion) && query.includes('reduced-motion'),
-			media: query,
-			addEventListener() {},
-			removeEventListener() {}
-		}),
-		fetch: (url) => Promise.reject(new Error(`no network: ${url}`)),
-		CSS: { escape: (text) => String(text).replace(/[^\w-]/g, (c) => `\\${c}`) },
-		Date: PageDate,
-		ResizeObserver: PageObserver,
-		MutationObserver: PageMutations,
-		CustomEvent,
-		Event: CustomEvent,
-		performance: { now: () => clock.now },
-		URL,
-		URLSearchParams,
-		TextEncoder,
-		TextDecoder,
-		_i18n_strings: catalogue()
-	});
-	if (options.workers) window.Worker = PageWorker;
-	window.window = window;
-	window.self = window;
-	window.parent = options.framed
-		? { postMessage: (message, origin) => page.posted.push({ message: plain(message), origin }) }
-		: window;
-	vm.createContext(window);
-
-	document.readyState = 'loading';
-	const load = (source) => {
-		if (source.endsWith(DATA_FILE)) {
-			const data = dataOf(source, options.library || LIBRARY);
-			vm.runInContext(`var LAYOUT_ANALYSIS_DATA = ${data};`, window);
-			return;
-		}
-		document.currentScript = { src: new URL(source, PAGE_URL).href };
-		scriptAt(source).runInContext(window);
-		document.currentScript = null;
-	};
-	for (const source of SOURCES) {
-		if (source === 'optimizer_page.js') {
-			page.E = vm.runInContext('LAYOUT_ANALYSIS', window);
-			page.O = vm.runInContext('LAYOUT_OPTIMIZER', window);
-			const tables = page.E.ngramsFromText(TEXT);
-			const { corpora } = vm.runInContext('LAYOUT_ANALYSIS_DATA', window);
-			window.LAYOUT_ANALYSIS_CORPORA = Object.fromEntries(
-				corpora.map((corpus) => [corpus.id, tables])
-			);
-			if (options.before) options.before(window);
-		}
-		load(source);
-	}
-	document.readyState = 'complete';
-
-	page.root = document.createElement('main');
-	document.body.append(page.root);
+	page.root = page.document.createElement('main');
+	page.document.body.append(page.root);
 	page.$ = (id) => {
 		const node = page.root.querySelector(`#${id}`);
 		if (!node) throw new Error(`the page has no #${id}`);
 		return node;
 	};
 	if (options.mount !== false)
-		page.api = window.LAYOUT_OPTIMIZER_PAGE.mount(page.root, {
+		page.api = page.window.LAYOUT_OPTIMIZER_PAGE.mount(page.root, {
 			host: options.host,
 			reportHeight: options.reportHeight
 		});
@@ -391,4 +214,4 @@ function change(node, value) {
 	fire(node, 'change');
 }
 
-module.exports = { LIBRARY, TEXT, change, fire, openPage, plain, said, settle };
+module.exports = { LIBRARY, PAGE_DIR, TEXT, change, fire, openPage, plain, said, settle };

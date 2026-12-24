@@ -15,11 +15,11 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { change, openPage, plain, said } = require('../support/optimizer_page.js');
+const { startRun: startRunOn, traded } = require('../support/answered_run.js');
+const { openPage, said } = require('../support/optimizer_page.js');
 
 const NBSP = '\u00a0';
 const POINTS = `${NBSP}${said('layout_analysis.unit.points')}`;
-const NO_CHANGE = { share: 0, count: 0, units: [] };
 
 // ============================
 // ======= 1/ A run ===========
@@ -36,70 +36,15 @@ function pageFor(before) {
 	return pages.get(before);
 }
 
-/** Starts a one-worker run, whose messages the test sends; one still going fails first. */
-async function startRun({ start = 'qwerty', keyboard = 'iso', weight = 0, before } = {}) {
+/** Starts a one-worker run, whose messages the test sends. */
+async function startRun({ start = 'qwerty', weight = 0, before } = {}) {
 	const page = pageFor(before);
-	const choose = (id, value) => {
-		if (page.$(id).value !== value) change(page.$(id), value);
-	};
-	if (page.fail) page.fail();
-	// Past the pause between two measures, so the start's are shown at once.
-	await page.clock.advance(1000);
-	choose('lo-start', start);
-	choose('lo-keyboard', keyboard);
-	choose('lo-change-weight', String(weight));
-	page.$('lo-run').click();
-	await page.clock.advance(0);
-	const worker = page.workers.at(-1);
-	const { request } = worker.sent[0];
-	page.start = request.start;
-	const { reference } = page.E.analyse(request.start, request.tables, request.analysis).score;
-	page.reference = reference;
-	/** The engine's total that reads as a mark, QWERTY's total reading 100. */
-	const total = (mark) => reference * (2 - mark / 100);
-	const send = (data) => worker.onmessage({ data });
-	page.fail = () => send({ type: 'error', code: '', message: 'the next test starts' });
-	page.progress = (mark, layout, moved = NO_CHANGE) =>
-		send({
-			type: 'progress',
-			progress: {
-				restart: 0,
-				iteration: 1,
-				evaluations: 10,
-				best: total(mark),
-				bestEngine: total(mark),
-				startScore: total(100)
-			},
-			layout,
-			change: moved
-		});
-	page.done = (mark, layout, moved = NO_CHANGE) =>
-		send({
-			type: 'done',
-			result: {
-				method: page.O.DEFAULT_METHOD,
-				score: total(mark),
-				searchScore: total(mark),
-				engineScore: total(mark),
-				restart: 0,
-				evaluations: 20,
-				layout,
-				change: moved
-			}
-		});
+	await startRunOn(page, { 'lo-start': start, 'lo-change-weight': String(weight) });
 	return page;
 }
 
-/** A copy of a layout with other rows, under the name a run gives its result. */
-const withRows = (layout, rows, id = `${layout.id}_optimized`) => ({
-	...plain(layout),
-	id,
-	name: 'Best',
-	rows: { ...plain(layout.rows), ...plain(rows) }
-});
-
 /** The start with the characters of Q and W traded. */
-const tradedQW = ({ start }) => withRows(start, { KeyQ: start.rows.KeyW, KeyW: start.rows.KeyQ });
+const tradedQW = ({ start }) => traded(start, ['KeyQ', 'KeyW']);
 
 const texts = (nodes) => nodes.map((node) => node.textContent);
 
@@ -137,7 +82,7 @@ test('the tiles follow the best mark, a gain as good and a loss as bad', async (
 		good: true,
 		bad: false
 	});
-	page.done(97, tradedQW(page));
+	page.done(97, { layout: tradedQW(page) });
 	assert.deepEqual(tiles(page), {
 		start: '100.00',
 		best: '97.00',
@@ -159,7 +104,7 @@ test('the result opens and downloads once the run has ended, not before', async 
 		['lo-open-editor', 'lo-open-comparer', 'lo-get-download'].map((id) => page.$(id).disabled);
 	page.progress(112.5, tradedQW(page));
 	assert.deepEqual(disabled(), [true, true, true]);
-	page.done(112.5, tradedQW(page));
+	page.done(112.5, { layout: tradedQW(page) });
 	assert.deepEqual(disabled(), [false, false, false]);
 });
 
@@ -182,7 +127,7 @@ test('the swaps found before are dropped once a run ends, not while it goes', as
 	page.progress(112.5, tradedQW(page));
 	assert.equal(title(), said('layout_optimizer.answer.swap', { a: 'e', b: 'k' }));
 	assert.equal(status(), said('layout_analysis.swaps.preparing'));
-	page.done(112.5, tradedQW(page));
+	page.done(112.5, { layout: tradedQW(page) });
 	assert.equal(status(), said('layout_analysis.swaps.stale'));
 	page.$('lo-step-swaps').click();
 	assert.equal(title(), said('layout_optimizer.answer.swaps'));
@@ -196,8 +141,8 @@ test('the swaps found before are dropped once a run ends, not while it goes', as
 function facts({ $ }) {
 	const nodes = $('lo-tradeoff-facts').children;
 	assert.deepEqual(
-		nodes.map((node) => node.localName),
-		nodes.map((_, i) => (i % 2 === 0 ? 'dt' : 'dd'))
+		nodes.map((node) => [node.localName, node.className]),
+		nodes.map((_, i) => [i % 2 === 0 ? 'dt' : 'dd', ''])
 	);
 	const words = texts(nodes);
 	return words.flatMap((word, i) => (i % 2 === 0 ? [[word, words[i + 1]]] : []));
@@ -228,7 +173,7 @@ test('a run that makes changes cost says the penalty its best pays', async () =>
 /** The moved characters: each item's words and its bar. */
 const movedItems = ({ $ }) =>
 	$('lo-tradeoff-list').children.map((item) => {
-		assert.equal(item.className, 'lo-tradeoff-item');
+		assert.equal(`${item.localName} ${item.className}`, 'li lo-tradeoff-item');
 		const [chars, bar] = item.children;
 		assert.equal(`${chars.localName} ${chars.className}`, 'strong lo-tradeoff-chars');
 		assert.equal(`${bar.localName} ${bar.className}`, 'meter lo-tradeoff-bar');
@@ -275,7 +220,7 @@ test('a best layout that moves nothing says so', async () => {
 	const page = await startRun();
 	const [item, ...others] = page.$('lo-tradeoff-list').children;
 	assert.equal(others.length, 0);
-	assert.equal(item.className, 'lo-muted');
+	assert.equal(`${item.localName} ${item.className}`, 'li lo-muted');
 	assert.equal(item.textContent, said('layout_optimizer.tradeoff.none'));
 });
 
@@ -306,13 +251,19 @@ const measuring = (chosen) => (window) => {
 const metricRows = (page, id) =>
 	page.$(id).children.map((row) => {
 		const [name, before, after, cell] = row.children;
-		assert.equal(name.localName, 'th');
+		assert.deepEqual(
+			[row, ...row.children].map((node) => node.localName),
+			['tr', 'th', 'td', 'td', 'td']
+		);
+		assert.equal(name.className, '');
 		for (const node of [before, after, cell]) assert.ok(node.classList.contains('lo-num'));
 		const glyph = cell.querySelector('.lo-verdict');
 		if (glyph) {
 			const good = cell.classList.contains('lo-good');
 			assert.equal(cell.classList.contains('lo-bad'), !good);
+			assert.equal(glyph.localName, 'span');
 			assert.equal(glyph.getAttribute('aria-hidden'), 'true');
+			assert.equal(cell.querySelector('.lo-sr-only').localName, 'span');
 			assert.equal(cell.querySelector('.lo-sr-only').textContent, ` ${cell.title}`);
 		} else assert.equal(cell.className, 'lo-num');
 		return [name, before, after, cell].map((node) => node.textContent).concat(cell.title);
@@ -341,7 +292,7 @@ test('each metric is told before and after, better or worse in words and by a ma
 	const page = await startRun({
 		before: measuring({ qwerty: side(0), qwerty_optimized: side(1) })
 	});
-	page.done(110, tradedQW(page));
+	page.done(110, { layout: tradedQW(page) });
 	const better = said('layout_analysis.details.verdict_better');
 	const worse = said('layout_analysis.details.verdict_worse');
 	const row = (id, before, after, shown, verdict = '') => [
@@ -380,7 +331,7 @@ test('a change too small for the digits shown gets no verdict', async () => {
 			qwerty_optimized: { sfb: 4.996, sfs: 5.004, roll_in: 5.004, roll_out: 4.996 }
 		})
 	});
-	page.done(110, tradedQW(page));
+	page.done(110, { layout: tradedQW(page) });
 	const verdicts = metricRows(page, 'lo-metrics').map((row) => row[4]);
 	assert.deepEqual([verdicts[0], verdicts[1], verdicts[5], verdicts[6]], ['', '', '', '']);
 });
@@ -407,6 +358,6 @@ test('the metrics are measured again every half second at most, and at the end',
 	await page.clock.advance(499);
 	page.progress(103, best('soon'));
 	assert.equal(sfb(), '2.00%');
-	page.done(104, best('last'));
+	page.done(104, { layout: best('last') });
 	assert.equal(sfb(), '4.00%');
 });

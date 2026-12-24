@@ -24,9 +24,7 @@ const { fileURLToPath } = require('node:url');
 const repoPaths = require('../../lib/repo-paths.cjs');
 
 const MOUNT = path.join(repoPaths.abs('lab.ui'), 'layout_optimizer');
-const SOURCES = ['common', 'web'].map((side) =>
-	path.join(repoPaths.REPO_ROOT, 'packages', 'analysis', 'optimizer', 'src', side)
-);
+const SOURCES = ['common', 'web'].map((side) => repoPaths.abs('optimizer', 'src', side));
 const COVERAGE = process.env.MUTATION_COVERAGE;
 // What Stryker's instrumenter writes in each mutated file; none, a plain source.
 const COVER = 'function stryCov_9fa48() {';

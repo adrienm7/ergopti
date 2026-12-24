@@ -16,16 +16,16 @@ const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { REPO_ROOT } = require('../../lib/repo-paths.cjs');
+const { REPO_ROOT, rel } = require('../../lib/repo-paths.cjs');
 
 const PRELOAD = path.join(__dirname, 'optimizer.preload.cjs');
 // Beside the copy of the repository Stryker works in, which it removes at the end.
 const REACHED = path.join(REPO_ROOT, 'optimizer-reached.json');
 const TEST_GLOBS = [
-	'packages/analysis/optimizer/tests/*/unit/*.test.js',
-	'packages/analysis/corpus/tests/common/unit/*.test.js',
-	'packages/features/emulator/tests/web/*/*.test.js',
-	'tools/test/test-layout-optimizer-search.cjs'
+	rel('optimizer', 'tests', '*', 'unit', '*.test.js'),
+	rel('corpus', 'tests', 'common', 'unit', '*.test.js'),
+	rel('packages', 'features', 'emulator', 'tests', 'web', '*', '*.test.js'),
+	rel('tools.test', 'test-layout-optimizer-search.cjs')
 ];
 
 /** Runs one test file; gives its exit code and what it printed. */

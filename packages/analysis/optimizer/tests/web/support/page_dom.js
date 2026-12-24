@@ -22,6 +22,10 @@
 
 'use strict';
 
+const { Target } = require('./dom_events.js');
+const { FieldNode } = require('./dom_fields.js');
+const { matches } = require('./dom_selectors.js');
+
 const VOID_TAGS = new Set(['input', 'br', 'hr', 'img', 'meta', 'link', 'col', 'path', 'circle']);
 const BOOLEAN_ATTRIBUTES = ['hidden', 'disabled', 'open', 'multiple', 'readonly', 'required'];
 // Properties a browser reflects in the attribute of the same name.
@@ -43,115 +47,10 @@ const decode = (text) =>
 		if (!(name in ENTITIES)) throw new Error(`page_dom: unknown entity ${whole}`);
 		return ENTITIES[name];
 	});
-const camel = (name) => name.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase());
 const kebab = (name) => name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
 
 // ============================
-// ======= 1/ Selectors =======
-// ============================
-
-const SIMPLE =
-	/^(?:([\w*-]+)|#([\w-]+)|\.([\w-]+)|\[([\w-]+)(?:(\*?=)"((?:\\.|[^"\\])*)")?\]|:(checked)|:not\(([^()]+)\))/;
-
-/** One compound selector (`button.lo-link[data-open="editor"]`) as a list of tests. */
-function compound(text) {
-	// A browser refuses an empty selector; without a test it would match every node.
-	if (!text) throw new Error('page_dom: an empty selector');
-	const tests = [];
-	let rest = text;
-	while (rest) {
-		const m = SIMPLE.exec(rest);
-		if (!m) throw new Error(`page_dom: unsupported selector ${text}`);
-		const [whole, tag, id, cls, attr, operator, raw, checked, not] = m;
-		const value = raw === undefined ? undefined : raw.replace(/\\(.)/g, '$1');
-		if (tag) tests.push((node) => tag === '*' || node.localName === tag.toLowerCase());
-		else if (id) tests.push((node) => node.getAttribute('id') === id);
-		else if (cls) tests.push((node) => node.classList.contains(cls));
-		else if (checked) tests.push((node) => node.checked === true);
-		else if (not) {
-			const inner = compound(not);
-			tests.push((node) => !inner(node));
-		} else if (operator === undefined) tests.push((node) => node.hasAttribute(attr));
-		else if (operator === '=') tests.push((node) => node.getAttribute(attr) === value);
-		else tests.push((node) => (node.getAttribute(attr) || '').includes(value));
-		rest = rest.slice(whole.length);
-	}
-	return (node) => tests.every((test) => test(node));
-}
-
-/** One complex selector as its steps, last first: a test and whether its parent must match next. */
-function steps(text) {
-	const out = [];
-	let child = false;
-	for (const part of text.trim().split(/\s+(?![^[]*\])/)) {
-		if (part === '>') {
-			child = true;
-			continue;
-		}
-		const test = part === ':scope' ? (node, scope) => node === scope : compound(part);
-		out.unshift({ test, child: false });
-		if (child) out[0].child = true;
-		child = false;
-	}
-	return out;
-}
-
-const compiled = new Map();
-/** Whether a node matches a selector list, read from `scope` (:scope). */
-function matches(node, selector, scope) {
-	if (!compiled.has(selector)) compiled.set(selector, selector.split(/,(?![^[]*\])/).map(steps));
-	const from = (at, chain, i) => {
-		if (!chain[i].test(at, scope)) return false;
-		if (i === chain.length - 1) return true;
-		if (chain[i].child) return Boolean(at.parentElement) && from(at.parentElement, chain, i + 1);
-		for (let up = at.parentElement; up; up = up.parentElement)
-			if (from(up, chain, i + 1)) return true;
-		return false;
-	};
-	return compiled.get(selector).some((chain) => from(node, chain, 0));
-}
-
-// ============================
-// ======= 2/ Events ==========
-// ============================
-
-/** What hears events: elements, the document and the window. */
-class Target {
-	constructor() {
-		Object.defineProperty(this, 'heard', { value: new Map() });
-	}
-
-	addEventListener(type, listener) {
-		if (typeof listener !== 'function') throw new TypeError(`page_dom: no listener for ${type}`);
-		if (!this.heard.has(type)) this.heard.set(type, new Set());
-		this.heard.get(type).add(listener);
-	}
-
-	removeEventListener(type, listener) {
-		if (this.heard.has(type)) this.heard.get(type).delete(listener);
-	}
-
-	/** Runs the listeners from the target up; returns false once default is prevented. */
-	dispatchEvent(event) {
-		event.target = this;
-		event.defaultPrevented = false;
-		let stopped = false;
-		event.preventDefault = () => {
-			event.defaultPrevented = true;
-		};
-		event.stopPropagation = () => {
-			stopped = true;
-		};
-		for (let node = this; node && !stopped; node = event.bubbles ? node.eventParent : null) {
-			event.currentTarget = node;
-			for (const listener of [...(node.heard.get(event.type) || [])]) listener.call(node, event);
-		}
-		return !event.defaultPrevented;
-	}
-}
-
-// ============================
-// ======= 3/ Nodes ===========
+// ======= 1/ Nodes ===========
 // ============================
 
 class Text {
@@ -195,7 +94,7 @@ class ClassList {
 	}
 }
 
-class Element extends Target {
+class Element extends FieldNode {
 	constructor(document, tag, svg) {
 		super();
 		this.nodeType = 1;
@@ -437,158 +336,6 @@ class Element extends Target {
 		for (const node of this.descendants()) if (matches(node, selector, this)) return node;
 		return null;
 	}
-
-	// Fields
-
-	get options() {
-		if (this.localName !== 'select') return undefined;
-		return this.querySelectorAll('option');
-	}
-
-	get value() {
-		if (this.localName === 'select') {
-			const chosen = this.chosenOption();
-			return chosen ? chosen.value : '';
-		}
-		if (this.localName === 'option') return this.getAttribute('value') ?? this.textContent;
-		if (this.localName === 'progress' || this.localName === 'meter')
-			return Number(this.getAttribute('value') || 0);
-		if (this.localName === 'output') return this.textContent;
-		if (this.typed !== undefined) return this.typed;
-		if (this.localName === 'textarea') return this.textContent;
-		const written = this.getAttribute('value');
-		if (written !== null) return written;
-		return this.type === 'checkbox' || this.type === 'radio' ? 'on' : '';
-	}
-
-	set value(value) {
-		if (this.localName === 'select') {
-			this.picked = this.options.find((option) => option.value === String(value)) || 'none';
-			this.refusedOptions = undefined;
-		} else if (this.localName === 'output') this.textContent = value;
-		else if (this.localName === 'progress' || this.localName === 'meter') {
-			if (!Number.isFinite(Number(value))) throw new TypeError(`page_dom: value ${value}`);
-			this.setAttribute('value', value);
-		} else if (['option', 'button', 'li'].includes(this.localName))
-			this.setAttribute('value', value);
-		else if (this.type === 'checkbox' || this.type === 'radio') this.setAttribute('value', value);
-		else this.typed = this.clean(String(value));
-	}
-
-	/** A field's value as its type keeps it. */
-	clean(text) {
-		if (this.type !== 'number' && this.type !== 'range') return text;
-		const valid = /^-?\d*\.?\d+(e[-+]?\d+)?$/i.test(text);
-		if (this.type === 'number') return valid ? text : '';
-		const low = Number(this.getAttribute('min') || 0);
-		const high = Number(this.getAttribute('max') || 100);
-		const asked = valid ? Number(text) : (low + high) / 2;
-		return String(Math.max(low, Math.min(high, asked)));
-	}
-
-	/** The option a select shows: the one chosen, else its first. */
-	chosenOption() {
-		const options = this.options;
-		if (this.picked === 'none') return options.length === 0 ? null : this.resetOption(options);
-		if (options.includes(this.picked)) return this.picked;
-		return options.find((option) => option.hasAttribute('selected')) || options[0] || null;
-	}
-
-	/** A value no option had leaves nothing chosen while the same options stay. */
-	resetOption(options) {
-		if (this.refusedOptions === undefined) this.refusedOptions = options;
-		const same =
-			options.length === this.refusedOptions.length &&
-			options.every((option, i) => option === this.refusedOptions[i]);
-		if (same) return null;
-		this.picked = undefined;
-		this.refusedOptions = undefined;
-		return options[0];
-	}
-
-	get checked() {
-		if (this.localName !== 'input') return undefined;
-		return this.ticked === undefined ? this.hasAttribute('checked') : this.ticked;
-	}
-
-	set checked(on) {
-		this.ticked = Boolean(on);
-		if (!this.ticked || this.type !== 'radio') return;
-		let top = this;
-		while (top.parentElement) top = top.parentElement;
-		for (const node of top.descendants())
-			if (node !== this && node.type === 'radio' && node.name === this.name) node.ticked = false;
-	}
-
-	// Focus, clicks and boxes
-
-	/** Whether the node or one above it is hidden or a disabled field. */
-	get reachable() {
-		if (this.disabled) return false;
-		for (let up = this; up; up = up.parentElement) if (up.hidden) return false;
-		return this.isConnected;
-	}
-
-	focus(options) {
-		if (!this.reachable) return;
-		this.ownerDocument.focused = this;
-		this.ownerDocument.focusCalls.push({ id: this.id, options });
-	}
-
-	blur() {
-		if (this.ownerDocument.focused === this) this.ownerDocument.focused = null;
-	}
-
-	click() {
-		if (this.disabled) return;
-		const box = this.localName === 'input' && (this.type === 'checkbox' || this.type === 'radio');
-		const before = this.checked;
-		if (box) this.checked = this.type === 'radio' ? true : !before;
-		this.dispatchEvent({ type: 'click', bubbles: true });
-		if (box && this.checked !== before) this.dispatchEvent({ type: 'change', bubbles: true });
-	}
-
-	scrollIntoView(options) {
-		this.ownerDocument.scrollCalls.push({ node: this, options });
-	}
-
-	get clientWidth() {
-		return this.reachableBox ? this.ownerDocument.boxWidth : 0;
-	}
-
-	get reachableBox() {
-		for (let up = this; up; up = up.parentElement) if (up.hidden) return false;
-		return this.isConnected;
-	}
-
-	getBoundingClientRect() {
-		const width = this.clientWidth;
-		return { left: 0, top: 0, right: width, bottom: 0, x: 0, y: 0, width, height: 0 };
-	}
-
-	/** A canvas measures a text as half an em a character, at the font size it is given. */
-	getContext(kind) {
-		if (this.localName !== 'canvas' || kind !== '2d')
-			throw new Error(`page_dom: no ${kind} context`);
-		return {
-			font: '10px sans-serif',
-			measureText(text) {
-				const size = Number(/([\d.]+)px/.exec(this.font)[1]);
-				const width = (Array.from(text).length * size) / 2;
-				return {
-					width,
-					actualBoundingBoxLeft: 0,
-					actualBoundingBoxRight: width,
-					actualBoundingBoxAscent: size * 0.7,
-					actualBoundingBoxDescent: 0
-				};
-			}
-		};
-	}
-
-	getClientRects() {
-		return this.reachableBox ? [this.getBoundingClientRect()] : [];
-	}
 }
 
 for (const name of BOOLEAN_ATTRIBUTES)
@@ -612,7 +359,7 @@ for (const name of TEXT_ATTRIBUTES)
 	});
 
 // ============================
-// ======= 4/ Markup ==========
+// ======= 2/ Markup ==========
 // ============================
 
 const TOKEN =
@@ -653,7 +400,7 @@ function parse(document, markup) {
 }
 
 // ============================
-// ======= 5/ Document ========
+// ======= 3/ Document ========
 // ============================
 
 class Document extends Target {
@@ -705,4 +452,4 @@ class Document extends Target {
 	}
 }
 
-module.exports = { Document, Target, camel };
+module.exports = { Document };

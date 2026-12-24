@@ -4,8 +4,8 @@
  * ==============================================================================
  * MODULE: Optimizer Search Tests
  * DESCRIPTION:
- * What a problem and a search promise beyond the runs pinned by
- * tools/test/test-layout-optimizer-search.cjs, on the real engine: the places
+ * What a problem and a search promise beyond the runs the layout optimizer's
+ * search gate pins, on the real engine: the places
  * and pins of unusual layouts, what each method may not do from one trial to
  * the next, and the clock and restarts of a split run.
  * ==============================================================================

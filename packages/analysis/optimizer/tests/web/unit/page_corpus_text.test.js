@@ -15,9 +15,8 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { TEXT, change, fire, openPage, said, settle } = require('../support/optimizer_page.js');
+const { storedKeys } = require('../support/stored_keys.js');
 
-const STORED_CHOICES = 'ergopti.layout_optimizer.v1';
-const STORED_TEXT = 'ergopti.layout_optimizer.text.v1';
 const MEGABYTE = 1024 * 1024;
 
 // ====================================
@@ -85,6 +84,7 @@ test('characters are counted as read, without the space around the text', async 
 });
 
 test('an emptied box says nothing and forgets the text kept', async () => {
+	const { text: STORED_TEXT } = await storedKeys();
 	const page = openPage();
 	await type(page, 'a'.repeat(200));
 	await type(page, 'a');
@@ -98,6 +98,7 @@ test('an emptied box says nothing and forgets the text kept', async () => {
 });
 
 test('a text is kept trimmed, and typed again unchanged it is not written again', async () => {
+	const { text: STORED_TEXT } = await storedKeys();
 	const page = openPage();
 	await type(page, ` ${TEXT} `);
 	assert.deepEqual(page.local.json(STORED_TEXT), { text: TEXT });
@@ -124,7 +125,8 @@ test('a run reads the text typed last, not the one before', async () => {
 	assert.deepEqual(tables, JSON.parse(JSON.stringify(expected)));
 });
 
-test('opening the page leaves the text kept as it found it', () => {
+test('opening the page leaves the text kept as it found it', async () => {
+	const { text: STORED_TEXT, choices: STORED_CHOICES } = await storedKeys();
 	for (const kept of [JSON.stringify({ text: ` ${TEXT} ` }), JSON.stringify({ text: '' })]) {
 		// The page reads the text back only beside the reader's saved choices.
 		const page = openPage({ local: { [STORED_CHOICES]: '{}', [STORED_TEXT]: kept } });

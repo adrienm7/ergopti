@@ -14,9 +14,8 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { change, openPage, plain, said } = require('../support/optimizer_page.js');
-
-const NO_CHANGE = { share: 0, count: 0, units: [] };
+const { startRun: startRunOn, traded } = require('../support/answered_run.js');
+const { openPage, plain, said } = require('../support/optimizer_page.js');
 
 // ============================
 // ======= 1/ A run ===========
@@ -24,53 +23,19 @@ const NO_CHANGE = { share: 0, count: 0, units: [] };
 
 const page = openPage({ workers: true, threads: 2, library: ['azerty', 'qwerty'] });
 
-/** Picks a value in a field that does not hold it yet. */
-function choose(id, value) {
-	if (page.$(id).value !== value) change(page.$(id), value);
-}
+/** Starts a one-worker run, whose messages the test sends. */
+const startRun = ({ start = 'qwerty', keyboard = 'iso' } = {}) =>
+	startRunOn(page, { 'lo-start': start, 'lo-keyboard': keyboard });
 
-/** Starts a one-worker run, whose messages the test sends; one still going fails first. */
-async function startRun({ start = 'qwerty', keyboard = 'iso' } = {}) {
-	if (page.fail) page.fail();
-	choose('lo-start', start);
-	choose('lo-keyboard', keyboard);
-	page.$('lo-run').click();
-	await page.clock.advance(0);
-	const worker = page.workers.at(-1);
-	const { request } = worker.sent[0];
-	page.start = request.start;
-	const { reference } = page.E.analyse(request.start, request.tables, request.analysis).score;
-	/** The engine's total that reads as a mark, QWERTY's total reading 100. */
-	const total = (mark) => reference * (2 - mark / 100);
-	const send = (data) => worker.onmessage({ data });
-	page.fail = () => send({ type: 'error', code: '', message: 'the next test starts' });
-	page.progress = (mark, layout, moved = NO_CHANGE) =>
-		send({
-			type: 'progress',
-			progress: {
-				restart: 0,
-				iteration: 1,
-				evaluations: 10,
-				best: total(mark),
-				bestEngine: total(mark),
-				startScore: total(100)
-			},
-			layout,
-			change: moved
-		});
-	return page;
+/** The start with other rows, as a run's best layout. */
+function withRows(rows) {
+	const layout = traded(page.start);
+	Object.assign(layout.rows, plain(rows));
+	return layout;
 }
-
-/** A copy of a layout with other rows, under the name a run gives its result. */
-const withRows = (layout, rows, id = `${layout.id}_optimized`) => ({
-	...plain(layout),
-	id,
-	name: 'Best',
-	rows: { ...plain(layout.rows), ...plain(rows) }
-});
 
 /** The start with the characters of Q and W traded. */
-const tradedQW = ({ start }) => withRows(start, { KeyQ: start.rows.KeyW, KeyW: start.rows.KeyQ });
+const tradedQW = ({ start }) => traded(start, ['KeyQ', 'KeyW']);
 
 // ============================
 // ======= 2/ The boards ======
@@ -114,13 +79,14 @@ test('both boards outline the keys that changed, and their number is said', asyn
 const tableRows = ({ $ }) =>
 	$('lo-board-rows').children.map((row) => {
 		const [where, start, best, mark] = row.children;
-		assert.equal(`${where.localName} ${where.scope}`, 'th row');
+		assert.equal(row.localName, 'tr');
+		assert.deepEqual([where.localName, where.scope, where.className], ['th', 'row', '']);
 		assert.deepEqual(
 			[start, best, mark].map((cell) => `${cell.localName} ${cell.className}`),
 			['td lo-board-char', 'td lo-board-char', 'td lo-board-mark']
 		);
 		const glyph = mark.firstChild;
-		assert.equal(glyph.className, 'lo-board-mark-glyph');
+		assert.equal(`${glyph.localName} ${glyph.className}`, 'span lo-board-mark-glyph');
 		assert.equal(glyph.getAttribute('aria-hidden'), 'true');
 		const moved = row.classList.contains('lo-board-row-changed');
 		assert.equal(row.className, moved ? 'lo-board-row-changed' : '');
@@ -157,9 +123,19 @@ test('the table gives every key in reading order, with what it types on both', a
 	);
 });
 
+test('the keys beside the space bar are listed from left to right', async () => {
+	await startRun({ keyboard: 'jis' });
+	assert.deepEqual(
+		tableRows(page)
+			.slice(-4)
+			.map(([code, where]) => [code, where]),
+		['NonConvert', 'Space', 'Convert', 'KanaMode'].map((code, c) => [code, place(5, c + 1)])
+	);
+});
+
 test('a dead key and a key that types nothing are said in words in the table', async () => {
 	await startRun({ start: 'azerty' });
-	const best = withRows(page.start, { KeyP: page.start.rows.BracketLeft });
+	const best = withRows({ KeyP: page.start.rows.BracketLeft });
 	delete best.rows.KeyO;
 	page.progress(110, best);
 	const of = (code) => tableRows(page).find((row) => row[0] === code);
@@ -171,7 +147,7 @@ test('a dead key and a key that types nothing are said in words in the table', a
 
 test('the space bar never counts as a changed key', async () => {
 	await startRun({ start: 'azerty' });
-	page.progress(110, withRows(page.start, { Space: page.start.rows.BracketLeft }));
+	page.progress(110, withRows({ Space: page.start.rows.BracketLeft }));
 	assert.equal(
 		page.$('lo-changed').textContent,
 		said('layout_optimizer.result.changed', { count: '0' })

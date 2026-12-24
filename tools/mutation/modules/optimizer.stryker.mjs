@@ -5,11 +5,10 @@
  * MODULE: Mutation Configuration of the « optimizer » Lot
  * DESCRIPTION:
  * Mutates the layout optimizer, the corpus entry and the web emulator with the
- * tests of their packages (docs/plans/mutation-campaign.md).
+ * tests of their packages.
  *
  * USAGE:
- *   npx stryker run tools/mutation/modules/optimizer.stryker.mjs
- *   … --mutate packages/analysis/optimizer/src/web/optimizer_runner.js
+ *   npx stryker run <this file> [--mutate <one source>]
  *
  * FEATURES & RATIONALE:
  * 1. Package sources only: their mounts under the shared UI tree receive the
@@ -22,15 +21,21 @@
 
 import os from 'node:os';
 
+import repoPaths from '../../lib/repo-paths.cjs';
+
+const { rel } = repoPaths;
+
 /** @type {import('@stryker-mutator/core').PartialStrykerOptions} */
 const config = {
 	testRunner: 'command',
-	commandRunner: { command: 'node tools/mutation/modules/optimizer.harness.cjs' },
+	commandRunner: {
+		command: `node ${rel('tools', 'mutation', 'modules', 'optimizer.harness.cjs')}`
+	},
 	mutate: [
-		'packages/analysis/optimizer/src/common/*.js',
-		'packages/analysis/optimizer/src/web/*.js',
-		'packages/analysis/corpus/src/common/*.js',
-		'packages/features/emulator/src/web/*.js'
+		rel('optimizer', 'src', 'common', '*.js'),
+		rel('optimizer', 'src', 'web', '*.js'),
+		rel('corpus', 'src', 'common', '*.js'),
+		rel('packages', 'features', 'emulator', 'src', 'web', '*.js')
 	],
 	reporters: ['json', 'clear-text'],
 	jsonReporter: { fileName: 'reports/mutation/optimizer.json' },

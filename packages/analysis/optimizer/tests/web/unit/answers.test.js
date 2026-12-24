@@ -14,28 +14,10 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
-const vm = require('node:vm');
-const { createRequire } = require('node:module');
+const { openPage, plain } = require('../support/optimizer_page.js');
 
-const ROOT = path.resolve(__dirname, '../../../../../..');
-const repoPaths = createRequire(path.join(ROOT, 'package.json'))('#paths');
-const SHARED_UI = repoPaths.abs('lab.ui');
-
-const context = vm.createContext({
-	// Stryker's instrumented sources read the active mutant here.
-	process: { env: process.env }
-});
-context.window = context;
-for (const file of [
-	path.join(SHARED_UI, 'dom_utils.js'),
-	path.join(SHARED_UI, 'answer_drawing.js'),
-	path.join(SHARED_UI, 'answer_charts.js'),
-	path.join(__dirname, '../../../src/web/optimizer_answers.js')
-])
-	new vm.Script(fs.readFileSync(file, 'utf8'), { filename: file }).runInContext(context);
-const { LAYOUT_OPTIMIZER_ANSWERS, AnswerCharts } = context;
+const { window } = openPage({ mount: false });
+const { AnswerCharts, LAYOUT_OPTIMIZER_ANSWERS } = window;
 
 const t = (key, values) => (values ? `${key} ${JSON.stringify(values)}` : key);
 const number = (value, digits) => value.toFixed(digits).replace('.', ',');
@@ -52,7 +34,7 @@ function answer(view, state = {}, swaps = null) {
 	});
 	const given = answers(view);
 	const { draw, ...words } = given;
-	return { words: JSON.parse(JSON.stringify(words)), draw: draw && draw(SIZE) };
+	return { words: plain(words), draw: draw && draw(SIZE) };
 }
 
 /** The drawing of named values as bars, one a row. */

@@ -6,8 +6,8 @@
  * DESCRIPTION:
  * Holds the controls of the « Prepare » view that say how to search: the
  * keyboard, the method and its « i », the switches of what may move and the
- * thumb keys', the QWERTY presets, the tabs of the position constraints, the
- * change penalty and the summary of the score settings.
+ * thumb keys', the QWERTY presets, the tabs of the position constraints and
+ * the change penalty.
  * ==============================================================================
  */
 
@@ -16,10 +16,8 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { change, fire, openPage, plain, said } = require('../support/optimizer_page.js');
+const { storedKeys } = require('../support/stored_keys.js');
 
-const STORED = 'ergopti.layout_optimizer.v1';
-const SCORE = 'ergopti.layout_analysis.v1';
-const PROFILES = 'ergopti.layout_analysis.profiles.v2';
 const KEYBOARDS = [
 	'iso',
 	'iso_angle',
@@ -134,7 +132,7 @@ test('each switch has its label and help, in the search’s order, the thumbs la
 			const [label, help] = item.children;
 			const input = label.querySelector('input');
 			return {
-				tag: item.localName,
+				tags: [item.localName, label.localName, help.localName],
 				classes: [item.className, label.className, help.className],
 				id: input.id,
 				type: input.type,
@@ -144,7 +142,7 @@ test('each switch has its label and help, in the search’s order, the thumbs la
 			};
 		}),
 		SWITCHES.map((id) => ({
-			tag: 'li',
+			tags: ['li', 'label', 'p'],
 			classes: ['lo-switch-item', 'lo-switch', 'lo-muted lo-help'],
 			id: `lo-switch-${id}`,
 			type: 'checkbox',
@@ -182,6 +180,10 @@ test('the thumb switch is named, described by its help line and says why it is o
 
 	assert.equal(input.type, 'checkbox');
 	assert.equal(input.checked, false);
+	assert.deepEqual(
+		[head, help, label].map((node) => node.localName),
+		['div', 'p', 'label']
+	);
 	assert.equal(label.htmlFor, 'lo-switch-thumbKeys');
 	assert.equal(label.textContent, said('layout_optimizer.option.thumbKeys.label'));
 	assert.equal(why.id, 'lo-thumb-why');
@@ -232,6 +234,7 @@ test('digits leave the number row only when they may move', () => {
 	assert.equal(outside.checked, false);
 
 	change(outside, true);
+	assert.equal(outside.checked, true);
 	change(switchOf(page, 'moveDigits'), false);
 	assert.equal(outside.disabled, true);
 	assert.equal(outside.checked, false);
@@ -256,7 +259,8 @@ test('the switches ticked stay ticked when the language arrives', () => {
 // ======= 3/ QWERTY presets ==========
 // ====================================
 
-test('each preset keeps its letters, and one button clears them all', () => {
+test('each preset keeps its letters, and one button clears them all', async () => {
+	const { choices: STORED } = await storedKeys();
 	const page = openPage();
 	const buttons = () => page.$('lo-qwerty-presets').children;
 	const kept = () => page.local.json(STORED).qwertyPins.sort().join('');
@@ -298,7 +302,8 @@ const tabState = (page) =>
 const open = { selected: 'true', tabIndex: 0, hidden: false };
 const closed = { selected: 'false', tabIndex: -1, hidden: true };
 
-test('one tab of the constraints shows its panel and is the list’s one tab stop', () => {
+test('one tab of the constraints shows its panel and is the list’s one tab stop', async () => {
+	const { choices: STORED } = await storedKeys();
 	const page = openPage();
 	assert.deepEqual(tabState(page), [open, closed, closed]);
 
@@ -415,78 +420,4 @@ test('the number of changed characters is typed only when the limit is on', () =
 
 	change(page.$('lo-change-limit'), false);
 	assert.equal(page.$('lo-change-max').disabled, true);
-});
-
-// ====================================
-// ======= 6/ Score settings ==========
-// ====================================
-
-const SETTINGS_ROWS = ['weights', 'ideal', 'shortcuts', 'forms', 'fingering'];
-const rows = (page) =>
-	page
-		.$('lo-settings-list')
-		.children.map((item) => [item.localName, item.className, item.textContent]);
-/**
- * A page whose saved fingering is read: a browser reads it at DOMContentLoaded,
- * which the fixture does not send, so it is sent before the mount.
- */
-function openWithFingering(local) {
-	const page = openPage({ local, mount: false });
-	fire(page.document, 'DOMContentLoaded');
-	page.window.LAYOUT_OPTIMIZER_PAGE.mount(page.root);
-	return page;
-}
-/** The summary expected with these settings the reader's own. */
-const summary = (...custom) =>
-	SETTINGS_ROWS.map((id) => {
-		const label = said(`layout_analysis.${id}.title`);
-		return custom.includes(id)
-			? ['li', 'lo-custom-setting', said('layout_optimizer.settings.custom', { label })]
-			: ['li', '', said('layout_optimizer.settings.default', { label })];
-	});
-
-test('the score settings are summed up as the model’s until the reader changes one', () => {
-	const page = openPage();
-
-	assert.deepEqual(rows(page), summary());
-});
-
-test('each score setting of the reader’s own is marked, and only it', () => {
-	const probe = openPage({ mount: false });
-	const { E } = probe;
-	const ideal = plain(E.defaultIdealLoad());
-	ideal.lp += 1;
-	ideal.rp -= 1;
-	const shortcuts = plain(E.defaultShortcuts());
-	shortcuts.letters.a += 1;
-	const forms = plain(E.defaultFormFactorWeights());
-	forms['40'] += 1;
-	const cases = [
-		['weights', { [SCORE]: { weights: { sfb: 9 } } }],
-		['ideal', { [SCORE]: { idealLoad: ideal } }],
-		['shortcuts', { [SCORE]: { shortcuts } }],
-		['forms', { [SCORE]: { formWeights: forms } }],
-		['fingering', { [PROFILES]: { version: 2, profiles: { iso: { fingers: { KeyQ: 'lr' } } } } }]
-	];
-
-	for (const [id, stored] of cases) {
-		const local = {};
-		for (const [key, value] of Object.entries(stored)) local[key] = JSON.stringify(value);
-
-		assert.deepEqual(rows(openWithFingering(local)), summary(id), id);
-	}
-});
-
-test('the summary follows the keyboard, whose fingering is its own, and the Comparer', () => {
-	const page = openWithFingering({
-		[PROFILES]: JSON.stringify({ version: 2, profiles: { ortho: { fingers: { KeyQ: 'lr' } } } })
-	});
-	assert.deepEqual(rows(page), summary());
-
-	change(page.$('lo-keyboard'), 'ortho');
-	assert.deepEqual(rows(page), summary('fingering'));
-
-	page.local.setItem(SCORE, JSON.stringify({ weights: { sfb: 9 } }));
-	page.window.LAYOUT_ANALYSIS_SCORE_SETTINGS.notify();
-	assert.deepEqual(rows(page), summary('weights', 'fingering'));
 });

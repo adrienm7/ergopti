@@ -15,6 +15,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const { startRun } = require('../support/answered_run.js');
 const { change, openPage, plain, said } = require('../support/optimizer_page.js');
 
 const open = (options) =>
@@ -28,32 +29,6 @@ function answer({ root }) {
 		figure.hidden ? null : figure.querySelector('strong').textContent,
 		figure.hidden ? null : figure.querySelector('small').textContent
 	];
-}
-
-/** Starts a run whose worker the test answers for; its start layout. */
-async function run(page) {
-	page.$('lo-run').click();
-	await page.clock.advance(0);
-	const worker = page.workers.at(-1);
-	const { start } = worker.sent[0].request;
-	const change = { share: 0, count: 0, units: [] };
-	page.done = (layout) =>
-		worker.onmessage({
-			data: {
-				type: 'done',
-				result: {
-					method: page.O.DEFAULT_METHOD,
-					score: -100,
-					searchScore: -100,
-					engineScore: -100,
-					restart: 0,
-					evaluations: 20,
-					layout,
-					change
-				}
-			}
-		});
-	return plain(start);
 }
 
 /** Keeps what the page gives the small swaps: their layout, and what is done with them. */
@@ -112,9 +87,10 @@ test('the swaps are ranked on the text and the board chosen', async () => {
 test('once a run has ended its result has the swaps, not the start', async () => {
 	const sent = [];
 	const page = openWithSwaps({ host: { openEditor: (layout) => sent.push(plain(layout)) } });
-	const start = await run(page);
+	await startRun(page);
+	const { start } = page;
 	assert.equal((await page.swaps.context()).layout.id, 'azerty');
-	page.done({ ...start, id: 'azerty_optimized' });
+	page.done(110, { layout: { ...start, id: 'azerty_optimized' } });
 	assert.equal((await page.swaps.context()).layout.id, 'azerty_optimized');
 	page.swaps.onApply(['KeyQ', 'KeyW']);
 	assert.equal(sent[0].id, 'azerty_optimized');

@@ -5,7 +5,7 @@
  * MODULE: Optimiser Page, the Other Ways a Run Starts
  * DESCRIPTION:
  * What a click on « Optimize » gives, on the real page, when the corpus is
- * typed with the Ergopti+ shortcuts, when the constraints, the settings or a
+ * typed with the app's shortcuts, when the constraints, the settings or a
  * worker refuse, when a stage fails, and when no worker starts and the page
  * searches by itself. The usual start is in page_run_start.test.js.
  * ==============================================================================
@@ -15,51 +15,23 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { TEXT, change, openPage, plain, said, settle } = require('../support/optimizer_page.js');
+const { TEXT, change, plain, said, settle } = require('../support/optimizer_page.js');
+const {
+	FAILED,
+	IDLE,
+	RUNNING,
+	corporaFrom,
+	launch,
+	open,
+	run,
+	status
+} = require('../support/search_launch.js');
+const { storedKeys } = require('../support/stored_keys.js');
 
-const STORAGE_KEY = 'ergopti.layout_optimizer.v1';
-const LAUNCH = ['lo-run', 'lo-stop', 'lo-retry'];
 const READY = (seconds) => said('layout_optimizer.status.ready', { seconds });
 const LOADING = said('layout_optimizer.status.loading');
 
-/** The page on a library of two layouts: a run needs its start and QWERTY. */
-const open = (options) => openPage({ library: ['azerty', 'qwerty'], workers: true, ...options });
-
-/** The search's button: the one shown, whether Run and Stop answer, and the focus. */
-const launch = (page) => ({
-	shown: LAUNCH.filter((id) => !page.$(id).hidden),
-	enabled: ['lo-run', 'lo-stop'].filter((id) => !page.$(id).disabled),
-	focus: page.document.activeElement.id
-});
-const IDLE = { shown: ['lo-run'], enabled: ['lo-run'], focus: '' };
-const RUNNING = { shown: ['lo-stop'], enabled: ['lo-stop'], focus: '' };
-const FAILED = { shown: ['lo-retry'], enabled: ['lo-run'], focus: '' };
-
-/** The line under the button: its words and whether they are an error's. */
-const status = (page) => ({
-	text: page.$('lo-status').textContent,
-	error: page.$('lo-status').classList.contains('lo-error')
-});
-
-/** Clicks « Optimize » and lets the run reach its runners. */
-async function run(page) {
-	page.$('lo-run').click();
-	await page.clock.advance(0);
-}
-
 const layoutOf = (page, id) => page.E.libraryLayouts().find((layout) => layout.id === id);
-
-/** A host that loads the built-in corpora itself, as the app does; `load` answers. */
-const corporaFrom = (load) => (window) => {
-	const kept = window.LAYOUT_ANALYSIS_CORPORA;
-	window.LAYOUT_ANALYSIS_CORPORA = {};
-	window.LAYOUT_ANALYSIS_HOST = {
-		loadCorpus: (id) =>
-			load(id, () => {
-				window.LAYOUT_ANALYSIS_CORPORA[id] = kept[id];
-			})
-	};
-};
 
 // ============================================
 // ======= 1/ Typed with the shortcuts ========
@@ -197,10 +169,11 @@ test('a click without a start layout starts nothing', async () => {
 });
 
 test('constraints that cannot hold are refused with their values, before any loading', async () => {
+	const { choices } = await storedKeys();
 	const asked = [];
 	const page = open({
 		local: {
-			[STORAGE_KEY]: JSON.stringify({ qwertyPins: ['q'], pinnedCodes: ['KeyQ'] })
+			[choices]: JSON.stringify({ qwertyPins: ['q'], pinnedCodes: ['KeyQ'] })
 		},
 		before: corporaFrom(async (id) => asked.push(id))
 	});
@@ -250,6 +223,14 @@ test('settings where QWERTY costs nothing are refused in the engine’s words', 
 	});
 	assert.deepEqual(launch(page), FAILED);
 	assert.equal(page.logs.error[0][0], '[layout_optimizer] the run failed at its analysis stage:');
+});
+
+test('a stage that fails with a code the Optimiser words is said in its words', async () => {
+	const refusal = { code: 'change_empty', values: {} };
+	const page = failingAnalysis(Object.assign(new Error('nothing to weigh'), refusal));
+	await run(page);
+	assert.equal(status(page).text, said('layout_optimizer.error.change_empty'));
+	assert.deepEqual(launch(page), FAILED);
 });
 
 test('a failure with a code no locale words names its stage', async () => {

@@ -29,7 +29,7 @@ function outline(node) {
 	if (node.nodeType === 3) return node.textContent;
 	const classes = node.className ? `.${node.className.split(' ').join('.')}` : '';
 	const attributes = [...node.attributes]
-		.filter(([name]) => name !== 'class')
+		.filter(([name, value]) => name !== 'class' || value === '')
 		.map(([name, value]) => ` ${name}=${value}`)
 		.join('');
 	const width = node.style.width === undefined ? '' : ` width=${node.style.width}`;
@@ -83,6 +83,101 @@ const buttonsOutline = (id, name) => [
 	])
 ];
 
+/** The card of « bepo » as the best layout, « ergol » beside it, node by node. */
+const WHOLE_CARD = [
+	[
+		'p.lo-library-verdict.lo-library-small_gap',
+		['span.lo-library-mark aria-hidden=true', '≈'],
+		word('verdict.small_gap', { name: 'BEPO', gap: percent('1.25'), threshold: percent('3.00') })
+	],
+	[
+		'section.lo-library-best',
+		[
+			'p.lo-library-score',
+			['strong', '123.5'],
+			' ',
+			['small', said('layout_analysis.table.score')]
+		],
+		[
+			'div.lo-library-best-text',
+			['p.lo-library-kicker', word('best_title')],
+			['h4.lo-library-name', 'BEPO'],
+			['p.lo-library-alike', word('alike', { value: percent('40.3') })],
+			[
+				'p.lo-gap.lo-gap-behind',
+				['span.lo-gap-mark aria-hidden=true', '▼'],
+				word('gap_behind', { gap: percent('1.3') })
+			],
+			[
+				'ul.lo-library-facts',
+				['li', word('same_finger', { value: percent('61.8') })],
+				['li', word('distinct', { value: percent('30.4') })]
+			],
+			buttonsOutline('bepo', 'BEPO')
+		]
+	],
+	['h4.lo-library-subtitle', word('closest_title')],
+	[
+		'ol.lo-library-list',
+		[
+			'li.lo-library-item.lo-library-is-best data-layout=bepo',
+			[
+				'header.lo-library-item-head',
+				['h5.lo-library-name', 'BEPO'],
+				[
+					'p.lo-gap.lo-gap-behind',
+					['span.lo-gap-mark aria-hidden=true', '▼'],
+					word('gap_behind', { gap: percent('1.3') })
+				]
+			],
+			[
+				'div.lo-bars aria-hidden=true',
+				['span.lo-bar.lo-bar-finger width=61.75%'],
+				['span.lo-bar.lo-bar-key width=40.25%']
+			],
+			['p.lo-library-alike', word('alike', { value: percent('40.3') })],
+			[
+				'ul.lo-library-facts',
+				['li', word('score', { score: '123.46' })],
+				['li', word('same_finger', { value: percent('61.8') })],
+				['li', word('distinct', { value: percent('30.4') })]
+			],
+			buttonsOutline('bepo', 'BEPO')
+		],
+		[
+			'li.lo-library-item data-layout=ergol',
+			[
+				'header.lo-library-item-head',
+				['h5.lo-library-name', 'ERGOL'],
+				[
+					'p.lo-gap.lo-gap-ahead',
+					['span.lo-gap-mark aria-hidden=true', '▲'],
+					word('gap_ahead', { gap: percent('3.5') })
+				]
+			],
+			[
+				'div.lo-bars aria-hidden=true',
+				['span.lo-bar.lo-bar-finger width=0%'],
+				['span.lo-bar.lo-bar-key width=100%']
+			],
+			['p.lo-library-alike', word('alike', { value: percent('120.0') })],
+			[
+				'ul.lo-library-facts',
+				['li', word('score', { score: '98.00' })],
+				['li', word('same_finger', { value: percent('-5.0') })],
+				['li', word('distinct', { value: percent('7.0') })],
+				['li.lo-bad', word('incomplete')]
+			],
+			buttonsOutline('ergol', 'ERGOL')
+		]
+	],
+	[
+		'ul.lo-library-legend.lo-muted',
+		['li.lo-legend-item', ['span.lo-swatch.lo-bar-key aria-hidden=true'], word('legend_key')],
+		['li.lo-legend-item', ['span.lo-swatch.lo-bar-finger aria-hidden=true'], word('legend_finger')]
+	]
+];
+
 test('the whole card: verdict, best layout, alike layouts and the bars key', () => {
 	const best = entry('bepo');
 	const other = entry('ergol', {
@@ -94,103 +189,7 @@ test('the whole card: verdict, best layout, alike layouts and the bars key', () 
 	});
 	const { nodes } = card({ best, closest: [best, other], smallGap: 3 });
 
-	assert.deepEqual([...nodes].map(outline), [
-		[
-			'p.lo-library-verdict.lo-library-small_gap',
-			['span.lo-library-mark aria-hidden=true', '≈'],
-			word('verdict.small_gap', { name: 'BEPO', gap: percent('1.25'), threshold: percent('3.00') })
-		],
-		[
-			'section.lo-library-best',
-			[
-				'p.lo-library-score',
-				['strong', '123.5'],
-				' ',
-				['small', said('layout_analysis.table.score')]
-			],
-			[
-				'div.lo-library-best-text',
-				['p.lo-library-kicker', word('best_title')],
-				['h4.lo-library-name', 'BEPO'],
-				['p.lo-library-alike', word('alike', { value: percent('40.3') })],
-				[
-					'p.lo-gap.lo-gap-behind',
-					['span.lo-gap-mark aria-hidden=true', '▼'],
-					word('gap_behind', { gap: percent('1.3') })
-				],
-				[
-					'ul.lo-library-facts',
-					['li', word('same_finger', { value: percent('61.8') })],
-					['li', word('distinct', { value: percent('30.4') })]
-				],
-				buttonsOutline('bepo', 'BEPO')
-			]
-		],
-		['h4.lo-library-subtitle', word('closest_title')],
-		[
-			'ol.lo-library-list',
-			[
-				'li.lo-library-item.lo-library-is-best data-layout=bepo',
-				[
-					'header.lo-library-item-head',
-					['h5.lo-library-name', 'BEPO'],
-					[
-						'p.lo-gap.lo-gap-behind',
-						['span.lo-gap-mark aria-hidden=true', '▼'],
-						word('gap_behind', { gap: percent('1.3') })
-					]
-				],
-				[
-					'div.lo-bars aria-hidden=true',
-					['span.lo-bar.lo-bar-finger width=61.75%'],
-					['span.lo-bar.lo-bar-key width=40.25%']
-				],
-				['p.lo-library-alike', word('alike', { value: percent('40.3') })],
-				[
-					'ul.lo-library-facts',
-					['li', word('score', { score: '123.46' })],
-					['li', word('same_finger', { value: percent('61.8') })],
-					['li', word('distinct', { value: percent('30.4') })]
-				],
-				buttonsOutline('bepo', 'BEPO')
-			],
-			[
-				'li.lo-library-item data-layout=ergol',
-				[
-					'header.lo-library-item-head',
-					['h5.lo-library-name', 'ERGOL'],
-					[
-						'p.lo-gap.lo-gap-ahead',
-						['span.lo-gap-mark aria-hidden=true', '▲'],
-						word('gap_ahead', { gap: percent('3.5') })
-					]
-				],
-				[
-					'div.lo-bars aria-hidden=true',
-					['span.lo-bar.lo-bar-finger width=0%'],
-					['span.lo-bar.lo-bar-key width=100%']
-				],
-				['p.lo-library-alike', word('alike', { value: percent('120.0') })],
-				[
-					'ul.lo-library-facts',
-					['li', word('score', { score: '98.00' })],
-					['li', word('same_finger', { value: percent('-5.0') })],
-					['li', word('distinct', { value: percent('7.0') })],
-					['li.lo-bad', word('incomplete')]
-				],
-				buttonsOutline('ergol', 'ERGOL')
-			]
-		],
-		[
-			'ul.lo-library-legend.lo-muted',
-			['li.lo-legend-item', ['span.lo-swatch.lo-bar-key aria-hidden=true'], word('legend_key')],
-			[
-				'li.lo-legend-item',
-				['span.lo-swatch.lo-bar-finger aria-hidden=true'],
-				word('legend_finger')
-			]
-		]
-	]);
+	assert.deepEqual([...nodes].map(outline), WHOLE_CARD);
 });
 
 test('the bars stay within their track', () => {

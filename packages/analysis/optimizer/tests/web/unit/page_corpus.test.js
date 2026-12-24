@@ -5,7 +5,7 @@
  * MODULE: Optimiser Page Corpus Tests
  * DESCRIPTION:
  * Holds what the « Prepare » view says about the text the search reads: the
- * report of « Typed with the Ergopti+ shortcuts » after a run's start, and the
+ * report of « Typed with the shortcuts » after a run's start, and the
  * corpus picker.
  * ==============================================================================
  */
@@ -58,7 +58,7 @@ const savings = (page) =>
 	page.$('lo-shortcuts-savings-list').children.map((item) => item.textContent);
 
 // ====================================
-// ======= 2/ Ergopti+ shortcuts ======
+// ======= 2/ Shortcuts ===============
 // ====================================
 
 test('a run typed with the shortcuts reports them, the magic key and the presses saved', async () => {

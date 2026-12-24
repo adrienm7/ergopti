@@ -15,45 +15,22 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { change, openPage, said } = require('../support/optimizer_page.js');
+const {
+	choose,
+	keyOf,
+	keysOf,
+	nameOf,
+	named,
+	place,
+	press,
+	pressedOn
+} = require('../support/boards.js');
+const { openPage, said } = require('../support/optimizer_page.js');
 
-const SAVED = 'ergopti.layout_optimizer.v1';
 // Layouts with what the usual ones lack: a dead key without an accent
 // (engram_es), a on Caps Lock and q on Tab (typematrix), t on a thumb key
 // (hands_down_gold), keys without a row (antibracket).
 const LAYOUTS = ['azerty', 'qwerty', 'engram_es', 'typematrix', 'hands_down_gold', 'antibracket'];
-
-const keysOf = (page, board) => page.$(board).querySelectorAll('[data-key-id]');
-const keyOf = (page, board, code) => {
-	const key = keysOf(page, board).find((node) => node.getAttribute('data-key-id') === code);
-	if (!key) throw new Error(`${board} draws no ${code}`);
-	return key;
-};
-const buttonOf = (key) => key.querySelector('.keyviz-button');
-const nameOf = (key) => buttonOf(key).getAttribute('aria-label');
-const press = (page, board, code) => buttonOf(keyOf(page, board, code)).click();
-/** The codes a board shows as pressed, to the eye and to a screen reader alike. */
-const pressedOn = (page, board) => {
-	const spoken = keysOf(page, board).filter(
-		(key) => buttonOf(key).getAttribute('aria-pressed') === 'true'
-	);
-	const seen = keysOf(page, board).filter((key) => key.classList.contains('keyviz-pressed'));
-	assert.deepEqual(seen, spoken);
-	return seen.map((key) => key.getAttribute('data-key-id')).sort();
-};
-const place = (row, column) => said('layout_analysis.heat.position', { row, column });
-/** The names of a board written as its rows of characters, '' for a key without one. */
-const named = (rows) =>
-	rows.flatMap((row, r) =>
-		row.map((char, c) => (char ? `${char}, ${place(r + 1, c + 1)}` : place(r + 1, c + 1)))
-	);
-/** A start layout on a keyboard, no key fixed; what is already chosen is not picked again. */
-const choose = (page, start, keyboard) => {
-	if (page.$('lo-keyboard').value !== keyboard) change(page.$('lo-keyboard'), keyboard);
-	// Picking a start frees the fixed keys.
-	if (page.$('lo-start').value !== start || page.local.json(SAVED).pinnedCodes.length)
-		change(page.$('lo-start'), start);
-};
 
 const page = openPage({ library: LAYOUTS });
 

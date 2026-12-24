@@ -15,12 +15,11 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const { startRun } = require('../support/answered_run.js');
 const { change, openPage, plain, said, settle } = require('../support/optimizer_page.js');
 
 const LIBRARY = ['azerty', 'qwerty'];
 const MEASURE_MS = 100;
-const EDITOR_LAYOUTS = 'ergopti.studio.editor_layouts.v1';
-const EDITOR_LAYOUTS_CHANGED = 'ergopti-studio:editor-layouts';
 
 const open = (options) => openPage({ workers: true, threads: 2, library: LIBRARY, ...options });
 
@@ -38,22 +37,6 @@ const NO_FIGURE = [said('layout_optimizer.answer.prepare'), null, null];
 // QWERTY reads 100 on every text.
 const QWERTY = [said('layout_optimizer.answer.prepare'), '100.0', scoreOf('QWERTY (US)')];
 
-async function run(page) {
-	page.$('lo-run').click();
-	await page.clock.advance(0);
-	const worker = page.workers.at(-1);
-	const engine = { best: -100, bestEngine: -100, startScore: -100 };
-	page.report = () =>
-		worker.onmessage({
-			data: {
-				type: 'progress',
-				progress: { restart: 0, iteration: 1, evaluations: 10, ...engine },
-				layout: null,
-				change: null
-			}
-		});
-}
-
 // ============================
 // ======= 1/ The views =======
 // ============================
@@ -69,8 +52,8 @@ test('the chart follows its box when its view opens again, and rests while hidde
 	assert.equal(drawn(), null);
 	assert.equal(page.$('lo-chart-summary').textContent, '');
 	page.document.boxWidth = 684;
-	await run(page);
-	page.report();
+	await startRun(page);
+	page.report(100, 10);
 	assert.equal(drawn(), '0 0 684 240');
 	page.document.boxWidth = 500;
 	page.$('lo-step-others').click();
@@ -83,7 +66,9 @@ test('a layout edited meanwhile is on the start board when its view opens again'
 	const edited = (first) => [
 		{ id: 'editor_1', name: 'Mine', rows: { KeyQ: [first, null, null, null] } }
 	];
-	const page = open({ local: { [EDITOR_LAYOUTS]: JSON.stringify(edited('a')) } });
+	const page = open();
+	const { publishEditorLayouts } = page.window.LAYOUT_ANALYSIS_FILES;
+	publishEditorLayouts(edited('a'));
 	change(page.$('lo-start'), 'editor_1');
 	const key = () =>
 		page
@@ -93,7 +78,7 @@ test('a layout edited meanwhile is on the start board when its view opens again'
 			.split(',')[0];
 	assert.equal(key(), 'a');
 	page.$('lo-step-swaps').click();
-	page.window.dispatchEvent({ type: EDITOR_LAYOUTS_CHANGED, detail: edited('b') });
+	publishEditorLayouts(edited('b'));
 	page.$('lo-step-others').click();
 	assert.equal(key(), 'a');
 	page.$('lo-step-prepare').click();
@@ -121,7 +106,7 @@ test('a start changed during a run loses the figure of the one before', async ()
 	const page = open();
 	await page.clock.advance(MEASURE_MS);
 	assert.notEqual(answer(page)[1], null);
-	await run(page);
+	await startRun(page);
 	change(page.$('lo-start'), 'qwerty');
 	await page.clock.advance(MEASURE_MS);
 	page.$('lo-step-prepare').click();
@@ -197,7 +182,7 @@ test('a choice changed at once, or a page that runs, is not measured', async () 
 	change(page.$('lo-corpus'), corpus);
 	await page.clock.advance(MEASURE_MS);
 	assert.deepEqual(page.logs.warn, []);
-	await run(page);
+	await startRun(page);
 	change(page.$('lo-corpus'), 'custom');
 	await page.clock.advance(MEASURE_MS);
 	assert.deepEqual(page.logs.warn, []);
@@ -227,18 +212,25 @@ test('on the site that tab leaves the choice for the Comparer’s page', () => {
 	const page = open({ framed: true });
 	change(page.$('lo-keyboard'), 'ansi');
 	page.$('lo-group-ranking').click();
-	assert.deepEqual(page.session.json('ergopti.studio.comparer_view.v1'), {
+	const { LAYOUT_ANALYSIS_SHARED_VIEW: views, LAYOUT_ANALYSIS_FILES: files } = page.window;
+	assert.deepEqual(plain(views.take('comparer')), {
 		view: 'overview',
 		corpus: page.$('lo-corpus').value,
 		keyboard: 'ansi'
 	});
-	assert.equal(page.posted.at(-1).message.type, 'ergopti-studio:open-comparer');
+	assert.equal(page.posted.at(-1).message.type, files.OPEN_COMPARER_MESSAGE);
 });
 
 test('the page takes the text and the keyboard the Comparer was on', () => {
-	const shared = { view: 'prepare', corpus: 'fr_nemolivier', keyboard: 'ansi' };
+	const shared = { corpus: 'fr_nemolivier', keyboard: 'ansi' };
 	const page = open({
-		session: { 'ergopti.studio.optimizer_view.v1': JSON.stringify(shared) }
+		// The Comparer's own tab of the Optimiser, clicked before this page opens.
+		before: (window) => {
+			const comparer = window.document.createElement('div');
+			comparer.innerHTML = '<button data-go="prepare"></button>';
+			window.LAYOUT_ANALYSIS_SHARED_VIEW.wire(comparer, 'optimizer', () => shared);
+			comparer.querySelector('button').click();
+		}
 	});
 	const chosen = () => [page.$('lo-corpus').value, page.$('lo-keyboard').value];
 	assert.deepEqual(chosen(), ['fr_nemolivier', 'ansi']);

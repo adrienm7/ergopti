@@ -15,27 +15,15 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { change, openPage, plain, said, settle } = require('../support/optimizer_page.js');
+const { change, plain, said, settle } = require('../support/optimizer_page.js');
+const { launch, open, status } = require('../support/search_launch.js');
 
-const LAUNCH = ['lo-run', 'lo-stop', 'lo-retry'];
 const LOADING = said('layout_optimizer.status.loading');
 const DONE = { shown: ['lo-run'], enabled: ['lo-run'], focus: 'lo-run' };
 const RUNNING = { shown: ['lo-stop'], enabled: ['lo-stop'], focus: 'lo-stop' };
 const FAILED = { shown: ['lo-retry'], enabled: ['lo-run'], focus: 'lo-retry' };
 const NOTHING_MOVED = { share: 0, count: 0, units: [] };
 
-/** The search's button: the one shown, whether Run and Stop answer, and the focus. */
-const launch = (page) => ({
-	shown: LAUNCH.filter((id) => !page.$(id).hidden),
-	enabled: ['lo-run', 'lo-stop'].filter((id) => !page.$(id).disabled),
-	focus: page.document.activeElement.id
-});
-
-/** The line under the button: its words and whether they are an error's. */
-const status = (page) => ({
-	text: page.$('lo-status').textContent,
-	error: page.$('lo-status').classList.contains('lo-error')
-});
 const running = (evaluations, seconds) => ({
 	text: said('layout_optimizer.status.running', { evaluations, seconds }),
 	error: false
@@ -50,7 +38,7 @@ const done = (evaluations, seconds) => ({
  * `cost` is what QWERTY costs there, so a total of -cost × k marks 100 × (2 - k).
  */
 async function searching({ values = {}, ...options } = {}) {
-	const page = openPage({ library: ['azerty', 'qwerty'], workers: true, ...options });
+	const page = open(options);
 	for (const [id, value] of Object.entries(values)) change(page.$(id), value);
 	page.$('lo-run').focus();
 	page.$('lo-run').click();

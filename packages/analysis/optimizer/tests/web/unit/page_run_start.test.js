@@ -16,53 +16,25 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { TEXT, change, openPage, plain, said, settle } = require('../support/optimizer_page.js');
+const { TEXT, change, plain, said, settle } = require('../support/optimizer_page.js');
+const {
+	FAILED,
+	IDLE,
+	RUNNING,
+	corporaFrom,
+	launch,
+	open,
+	run,
+	status
+} = require('../support/search_launch.js');
+const { storedKeys } = require('../support/stored_keys.js');
 
-const TEXT_KEY = 'ergopti.layout_optimizer.text.v1';
 const WORKER_URL = 'http://studio.test/ui/layout_optimizer/optimizer_worker.js';
-const LAUNCH = ['lo-run', 'lo-stop', 'lo-retry'];
 const READY = (seconds) => said('layout_optimizer.status.ready', { seconds });
 const LOADING = said('layout_optimizer.status.loading');
 
-/** The page on a library of two layouts: a run needs its start and QWERTY. */
-const open = (options) => openPage({ library: ['azerty', 'qwerty'], workers: true, ...options });
-
-/** The search's button: the one shown, whether Run and Stop answer, and the focus. */
-const launch = (page) => ({
-	shown: LAUNCH.filter((id) => !page.$(id).hidden),
-	enabled: ['lo-run', 'lo-stop'].filter((id) => !page.$(id).disabled),
-	focus: page.document.activeElement.id
-});
-const IDLE = { shown: ['lo-run'], enabled: ['lo-run'], focus: '' };
-const RUNNING = { shown: ['lo-stop'], enabled: ['lo-stop'], focus: '' };
-const FAILED = { shown: ['lo-retry'], enabled: ['lo-run'], focus: '' };
-
-/** The line under the button: its words and whether they are an error's. */
-const status = (page) => ({
-	text: page.$('lo-status').textContent,
-	error: page.$('lo-status').classList.contains('lo-error')
-});
-
-/** Clicks « Optimize » and lets the run reach its runners. */
-async function run(page) {
-	page.$('lo-run').click();
-	await page.clock.advance(0);
-}
-
 const request = (page, i = 0) => page.workers[i].sent[0].request;
 const layoutOf = (page, id) => page.E.libraryLayouts().find((layout) => layout.id === id);
-
-/** A host that loads the built-in corpora itself, as the app does; `load` answers. */
-const corporaFrom = (load) => (window) => {
-	const kept = window.LAYOUT_ANALYSIS_CORPORA;
-	window.LAYOUT_ANALYSIS_CORPORA = {};
-	window.LAYOUT_ANALYSIS_HOST = {
-		loadCorpus: (id) =>
-			load(id, () => {
-				window.LAYOUT_ANALYSIS_CORPORA[id] = kept[id];
-			})
-	};
-};
 
 // ==========================================
 // ======= 1/ The button and its line =======
@@ -307,7 +279,8 @@ test('a text typed just now is read before the run, not after its pause', async 
 	change(page.$('lo-text'), text);
 	await run(page);
 	assert.deepEqual(request(page).tables, plain(page.E.ngramsFromText(text.trim())));
-	assert.deepEqual(page.local.json(TEXT_KEY), { text: text.trim() });
+	const { text: key } = await storedKeys();
+	assert.deepEqual(page.local.json(key), { text: text.trim() });
 });
 
 test('a run on a built-in text leaves the reader’s unfinished text alone', async () => {
@@ -318,7 +291,8 @@ test('a run on a built-in text leaves the reader’s unfinished text alone', asy
 	await run(page);
 	assert.deepEqual(launch(page), RUNNING);
 	assert.equal(page.$('lo-text-status').textContent, '');
-	assert.equal(page.local.json(TEXT_KEY), null);
+	const { text: key } = await storedKeys();
+	assert.equal(page.local.json(key), null);
 });
 
 test('no text given is asked for, with nothing to try again', async () => {
@@ -334,6 +308,15 @@ test('no text given is asked for, with nothing to try again', async () => {
 	await run(page);
 	assert.deepEqual(launch(page), RUNNING, 'the text given, the same button searches');
 	assert.deepEqual(status(page), { text: LOADING, error: false });
+});
+
+test('the start’s score waits for a text, and the console says why', async () => {
+	const page = open();
+	change(page.$('lo-corpus'), 'custom');
+	await page.clock.advance(1000);
+	assert.deepEqual(page.logs.warn, [
+		['[layout_optimizer] the start layout has no score yet:', 'no text']
+	]);
 });
 
 test('while its text loads, a second click asks for nothing more', async () => {

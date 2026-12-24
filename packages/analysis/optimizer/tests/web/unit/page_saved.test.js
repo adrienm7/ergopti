@@ -236,7 +236,7 @@ test('a change cost or a limit that is no text of digits in its range is skipped
 	/** What is kept of a cost and a limit where the page starts from a cost of 1. */
 	const kept = (changeWeight, changeMax) => {
 		const page = visit(
-			{ changeWeight, changeMax, startMode: '' },
+			{ changeWeight, changeMax, startMode: '', shortcutMode: '' },
 			{
 				before(window) {
 					const { LAYOUT_ANALYSIS_DATA: data } = window;

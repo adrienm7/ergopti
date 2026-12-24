@@ -17,12 +17,9 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const { createRequire } = require('node:module');
+const { PAGE_DIR } = require('../support/optimizer_page.js');
 
-const ROOT = path.resolve(__dirname, '../../../../../..');
-const repoPaths = createRequire(path.join(ROOT, 'package.json'))('#paths');
-const SHARED_UI = repoPaths.abs('lab.ui');
-const PAGE_DIR = path.join(SHARED_UI, 'layout_optimizer');
+const SHARED_UI = path.dirname(PAGE_DIR);
 const FILE = path.join(__dirname, '../../../src/web/optimizer_worker.js');
 const script = new vm.Script(fs.readFileSync(FILE, 'utf8'), { filename: FILE });
 
