@@ -1510,6 +1510,7 @@ global _AhkSubDir := ""
 #Include unit/metrics/engine/journal/test_sealing.ahk
 #Include unit/metrics/engine/privacy/test_text_migration.ahk
 #Include unit/metrics/engine/privacy/test_text_migration_check.ahk
+#Include unit/metrics/engine/privacy/test_released_files_update.ahk
 #Include unit/settings/engine/migration/test_native_write.ahk
 #Include unit/settings/engine/migration/test_open_refusal.ahk
 #Include unit/settings/engine/migration/test_keystats_migration_read_refusal.ahk

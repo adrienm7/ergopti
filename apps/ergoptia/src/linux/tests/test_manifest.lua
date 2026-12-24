@@ -761,6 +761,7 @@ local MODULES = {
 	"tests.unit.metrics.engine.aggregation.test_system_metrics_tick",
 	"tests.unit.metrics.engine.privacy.test_text_crypto",
 	"tests.unit.metrics.engine.privacy.test_vault",
+	"tests.unit.metrics.engine.privacy.test_released_files_update",
 	"tests.unit.metrics.engine.privacy.test_vault_migration",
 	"tests.unit.metrics.engine.privacy.test_text_migration",
 	"tests.unit.metrics.engine.privacy.test_transfer_host",
