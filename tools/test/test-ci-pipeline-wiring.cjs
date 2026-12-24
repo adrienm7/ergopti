@@ -224,6 +224,7 @@ const LANE_JOB_NAMES = Object.freeze({
 	'common-e2e': ['e2e', 'Shared UI rendering'],
 	// The layout editor walk, beside the other shared UI tests in the E2E column.
 	'common-e2e-studio': ['e2e', 'Studio layout editor'],
+	'common-site-plan': ['build', 'Site plan'],
 	'common-build': ['build', null],
 	// The accessibility scan's shards of the received site (Install and launch).
 	'common-site-a11y': ['install', null],
@@ -1624,9 +1625,9 @@ function commonPlanProblems(files) {
 			unit.steps.findIndex((step) => step.id === 'common-lot') <
 				unit.steps.findIndex((step) => step.name === 'Install native validation tools')
 		);
-		// The Integration lots follow every Unit lot and admit the same whole plan.
+		// The Integration lots start beside the Unit lots and admit the same whole plan.
 		const integration = common.jobs['common-integration'];
-		assert.deepEqual(integration.needs, ['shared-validation']);
+		assert.equal(integration.needs, undefined);
 		assert.deepEqual(integration.strategy, {
 			'fail-fast': false,
 			matrix: '${{ fromJSON(inputs.common_plan).integration_matrix }}'
@@ -1647,8 +1648,8 @@ function commonPlanProblems(files) {
 			integration.steps.findIndex((step) => step.id === 'common-lot') <
 				integration.steps.findIndex((step) => step.name === 'Install native integration tools')
 		);
-		// The E2E jobs run beside them; Build waits for both stages.
-		assert.deepEqual(common.jobs['common-e2e'].needs, ['shared-validation']);
+		// The E2E jobs start beside them, and so does Build.
+		assert.equal(common.jobs['common-e2e'].needs, undefined);
 		const expectedReads = [
 			[ENTRY, '      common_plan: ${{ needs.prepare-common.outputs.plan }}'],
 			[COMMON_BOX, '      matrix: ${{ fromJSON(inputs.common_plan).matrix }}'],
@@ -1705,10 +1706,7 @@ const LUA_TIMING_RETENTION = [
 /** The jobs of its own stage a lot consumer also needs, authored independently of the roles owner. */
 const SAME_STAGE_NEEDS = Object.freeze({
 	'e2e-hs': Object.freeze(['e2e-ollama-build']),
-	'apple-e2e': Object.freeze(['apple-ollama-build']),
-	// Build waits for both shared UI E2E jobs, whose first plans the site, and
-	// for the Integration lots that run beside them.
-	'common-build': Object.freeze(['common-e2e-studio', 'common-integration'])
+	'apple-e2e': Object.freeze(['apple-ollama-build'])
 });
 /** Admits only each matrix include and its exact authored stage-plan producer. */
 /** Bind every human-lot output read to its exact adjacent producer and closed field. */
@@ -1751,7 +1749,7 @@ function lotTransport(source, rel) {
 				: rel === COMMON_BOX
 					? [
 							[
-								'common-e2e',
+								'common-site-plan',
 								'common-build',
 								'site-plan',
 								'site_matrix',
@@ -2498,9 +2496,11 @@ function commonVerdictProblems(source) {
 		assert.deepEqual(job, {
 			name: 'Verdict (All mandatory results)',
 			needs: [
+				'shared-validation',
 				'common-integration',
 				'common-e2e',
 				'common-e2e-studio',
+				'common-site-plan',
 				'common-build',
 				'common-site-a11y',
 				'common-testbuild',
@@ -2513,7 +2513,8 @@ function commonVerdictProblems(source) {
 			env: {
 				COMMON_PLAN: '${{ inputs.common_plan }}',
 				COMMON_SCOPE: '${{ inputs.common_scope }}',
-				COMMON_PREDECESSOR_RESULT: '${{ needs.common-integration.result }}',
+				COMMON_PREDECESSOR_RESULT:
+					"${{ needs.shared-validation.result == 'success' && needs.common-integration.result || needs.shared-validation.result }}",
 				SITE_PREDECESSOR_RESULT: '${{ needs.common-site-judge.result }}',
 				GH_TOKEN: '${{ github.token }}',
 				ERGOPTI_DEV_RELEASE_RELEASE: '${{ inputs.release }}',
@@ -2623,13 +2624,9 @@ function commonSiteProblems(source) {
 			scan = doc.jobs['common-site-a11y'],
 			test = doc.jobs['common-testbuild'],
 			judge = doc.jobs['common-site-judge'];
-		same(
-			build.needs,
-			['common-e2e', 'common-e2e-studio', 'common-integration'],
-			'Build after both shared UI E2E jobs and the Integration lots'
-		);
+		same(build.needs, ['common-site-plan'], 'Build once the sites are planned');
 		for (const [job, previous, name, timeout] of [
-			[build, 'common-e2e', 'Build', 60],
+			[build, 'common-site-plan', 'Build', 60],
 			[scan, 'common-build', 'Install and launch', 55],
 			// The browser tests run beside the accessibility shards.
 			[test, 'common-build', 'Install and launch', 55]
@@ -2821,7 +2818,15 @@ function commonSiteProblems(source) {
 			judge,
 			{
 				name: 'Install and launch (Site accessibility judge)',
-				needs: ['common-site-a11y', 'common-testbuild', 'common-site-geometry'],
+				needs: [
+					'shared-validation',
+					'common-integration',
+					'common-e2e',
+					'common-e2e-studio',
+					'common-site-a11y',
+					'common-testbuild',
+					'common-site-geometry'
+				],
 				'runs-on': 'ubuntu-latest',
 				'timeout-minutes': 15,
 				steps: [
@@ -3197,20 +3202,11 @@ function siteDeploymentProblems(source) {
 const SITE_BUILD_REFUSALS = [
 	['missing production build', '  common-build:\n', '  foreign-build:\n'],
 	['missing production testbuild', '  common-testbuild:\n', '  foreign-testbuild:\n'],
+	['crossed Build dependency', '    needs: [common-site-plan]\n', '    needs: [common-verdict]\n'],
 	[
-		'crossed Build dependency',
-		'    needs: [common-e2e, common-e2e-studio, common-integration]\n',
-		'    needs: [common-verdict]\n'
-	],
-	[
-		'Build beside the layout editor walk',
-		'    needs: [common-e2e, common-e2e-studio, common-integration]\n',
-		'    needs: [common-e2e, common-integration]\n'
-	],
-	[
-		'Build beside the Integration lots',
-		'    needs: [common-e2e, common-e2e-studio, common-integration]\n',
-		'    needs: [common-e2e, common-e2e-studio]\n'
+		'Build waits for a browser suite again',
+		'    needs: [common-site-plan]\n',
+		'    needs: [common-site-plan, common-e2e]\n'
 	],
 	[
 		'crossed accessibility dependency',
@@ -3225,8 +3221,8 @@ const SITE_BUILD_REFUSALS = [
 	['missing accessibility judge', '  common-site-judge:\n', '  foreign-judge:\n'],
 	[
 		'judge before the browser tests',
-		'    needs: [common-site-a11y, common-testbuild, common-site-geometry]\n',
-		'    needs: [common-site-a11y]\n'
+		'      - common-site-a11y\n      - common-testbuild\n      - common-site-geometry\n    runs-on',
+		'      - common-site-a11y\n    runs-on'
 	],
 	[
 		'skipped accessibility judge',
@@ -3301,7 +3297,7 @@ const SITE_BUILD_REFUSALS = [
 	],
 	[
 		'false stable base',
-		'      BASE_PATH: ${{ fromJSON(needs.common-e2e.outputs.site_metadata)[matrix.lot].base_path }}\n',
+		'      BASE_PATH: ${{ fromJSON(needs.common-site-plan.outputs.site_metadata)[matrix.lot].base_path }}\n',
 		"      BASE_PATH: '/dev'\n"
 	]
 ];
@@ -3454,23 +3450,34 @@ function commonProblems(files) {
 	const dependencies = {
 		'shared-validation': [],
 		'common-verdict': [
+			'shared-validation',
 			'common-integration',
 			'common-e2e',
 			'common-e2e-studio',
+			'common-site-plan',
 			'common-build',
 			'common-site-a11y',
 			'common-testbuild',
 			'common-site-geometry',
 			'common-site-judge'
 		],
-		'common-integration': ['shared-validation'],
-		'common-e2e': ['shared-validation'],
-		'common-e2e-studio': ['shared-validation'],
-		'common-build': ['common-e2e', 'common-e2e-studio', 'common-integration'],
+		'common-integration': [],
+		'common-e2e': [],
+		'common-e2e-studio': [],
+		'common-site-plan': [],
+		'common-build': ['common-site-plan'],
 		'common-site-a11y': ['common-build'],
 		'common-testbuild': ['common-build'],
 		'common-site-geometry': ['common-build'],
-		'common-site-judge': ['common-site-a11y', 'common-testbuild', 'common-site-geometry']
+		'common-site-judge': [
+			'shared-validation',
+			'common-integration',
+			'common-e2e',
+			'common-e2e-studio',
+			'common-site-a11y',
+			'common-testbuild',
+			'common-site-geometry'
+		]
 	};
 	if (
 		JSON.stringify(children.map((job) => job.id).sort()) !==
@@ -3492,7 +3499,7 @@ function commonProblems(files) {
 						: id === 'common-verdict'
 							? 'always()'
 							: // The site chain runs when the persisted plan says so.
-								['common-e2e', 'common-e2e-studio'].includes(id)
+								['common-e2e', 'common-e2e-studio', 'common-site-plan'].includes(id)
 								? 'inputs.site'
 								: null)
 			)
@@ -3531,7 +3538,7 @@ function commonProblems(files) {
 						)
 					: environment.replace(
 							'    env:\n',
-							'    env:\n      COMMON_PLAN: ${{ inputs.common_plan }}\n      COMMON_SCOPE: ${{ inputs.common_scope }}\n      COMMON_PREDECESSOR_RESULT: ${{ needs.common-integration.result }}\n      SITE_PREDECESSOR_RESULT: ${{ needs.common-site-judge.result }}\n      GH_TOKEN: ${{ github.token }}\n'
+							"    env:\n      COMMON_PLAN: ${{ inputs.common_plan }}\n      COMMON_SCOPE: ${{ inputs.common_scope }}\n      COMMON_PREDECESSOR_RESULT: ${{ needs.shared-validation.result == 'success' && needs.common-integration.result || needs.shared-validation.result }}\n      SITE_PREDECESSOR_RESULT: ${{ needs.common-site-judge.result }}\n      GH_TOKEN: ${{ github.token }}\n"
 						))
 		)
 			problems.push('Common must retain exact qualification input bindings');
@@ -3869,8 +3876,8 @@ for (const [what, file, from, to] of [
 	[
 		'Common omits a unit verdict prerequisite',
 		COMMON_BOX,
-		'    needs: [shared-validation]\n    runs-on: ubuntu-latest\n    timeout-minutes: 60\n',
-		'    needs: [prepare-common]\n    runs-on: ubuntu-latest\n    timeout-minutes: 60\n'
+		'      - shared-validation\n      - common-integration\n      - common-e2e\n      - common-e2e-studio\n      - common-site-plan\n',
+		'      - common-integration\n      - common-e2e\n      - common-e2e-studio\n      - common-site-plan\n'
 	],
 	[
 		'Common browsers bypass exact unit union',
@@ -3925,16 +3932,16 @@ for (const [what, file, from, to] of [
 		'        run: node tools/ci/js-feature-matrix.cjs select unit\n'
 	],
 	[
-		'Common E2E waits for no unit lot',
+		'Common E2E waits for the unit lots again',
 		COMMON_BOX,
-		"    name: 'E2E tests (Shared UI rendering)'\n    needs: [shared-validation]\n",
-		"    name: 'E2E tests (Shared UI rendering)'\n"
+		"    name: 'E2E tests (Shared UI rendering)'\n",
+		"    name: 'E2E tests (Shared UI rendering)'\n    needs: [shared-validation]\n"
 	],
 	[
-		'Common layout editor E2E waits for no unit lot',
+		'Common layout editor E2E waits for the unit lots again',
 		COMMON_BOX,
-		"    name: 'E2E tests (Studio layout editor)'\n    needs: [shared-validation]\n",
-		"    name: 'E2E tests (Studio layout editor)'\n"
+		"    name: 'E2E tests (Studio layout editor)'\n",
+		"    name: 'E2E tests (Studio layout editor)'\n    needs: [shared-validation]\n"
 	],
 	[
 		'Common Integration drops its suite',
@@ -6097,7 +6104,7 @@ function assertLotTransportControls() {
 	for (const [rel, producer, consumer, matrix, metadata] of [
 		[COMMON_BOX, null, 'shared-validation', 'matrix', 'metadata'],
 		[COMMON_BOX, null, 'common-integration', 'integration_matrix', 'metadata'],
-		[COMMON_BOX, 'common-e2e', 'common-build', 'site_matrix', 'site_metadata'],
+		[COMMON_BOX, 'common-site-plan', 'common-build', 'site_matrix', 'site_metadata'],
 		[COMMON_BOX, 'common-build', 'common-site-a11y', 'site_a11y_matrix', 'site_metadata'],
 		[COMMON_BOX, 'common-build', 'common-testbuild', 'site_matrix', 'site_metadata'],
 		[MACOS_BOX, 'integration-hs', 'e2e-hs', 'e2e_matrix', 'e2e_metadata'],

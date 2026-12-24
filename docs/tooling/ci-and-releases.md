@@ -57,12 +57,12 @@ Validate and plan ─┬─ macOS ───────────────�
                    ├─ Windows ───────────────────┤
                    ├─ Linux ─────────────────────┤
                    └─ Common ───┘
-macOS and Common: Unit ─ Integration ─ E2E ─ Build ─ Install and launch ─ Verdict
-Windows and Linux: Unit, Integration, E2E and Build ─ Install and launch ─ Verdict
+macOS: Unit ─ Integration ─ E2E ─ Build ─ Install and launch ─ Verdict
+Windows, Linux and Common: Unit, Integration, E2E and Build ─ Install and launch ─ Verdict
 ```
 
-On Windows and Linux every stage starts at once; only Install and launch waits, for
-the package. A dev push tests Linux on Ubuntu, with the .deb, the AppImage and the
+On Windows, Linux and Common every stage starts at once; only Install and launch waits,
+for the package or the built site. A dev push tests Linux on Ubuntu, with the .deb, the AppImage and the
 archive; the other distributions and formats run in a complete run.
 
 Each lane has one entry stage and one exit stage, so the run graph draws one

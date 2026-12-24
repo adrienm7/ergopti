@@ -492,6 +492,7 @@ async function simulate(context, status = 0, entries = fixtures, afterFamilySign
 			'common-integration',
 			'common-e2e',
 			'common-e2e-studio',
+			'common-site-plan',
 			'common-build',
 			'common-site-a11y',
 			'common-testbuild',
@@ -547,6 +548,7 @@ async function simulate(context, status = 0, entries = fixtures, afterFamilySign
 		// The site chain runs unless the persisted change impact plan skipped it.
 		'common-e2e': 'inputs.site',
 		'common-e2e-studio': 'inputs.site',
+		'common-site-plan': 'inputs.site',
 		// The Wine load gate belongs to the Windows lane.
 		'windows-load': "needs.validate.outputs.lane_windows == 'true'",
 		// A lane whose changes only reach its Unit rows stops there: its later
@@ -639,7 +641,7 @@ async function simulate(context, status = 0, entries = fixtures, afterFamilySign
 			)
 		);
 	}
-	assert.equal(jobs, 54);
+	assert.equal(jobs, 55);
 	assert(steps > 150, 'full step inventory cannot be vacuous');
 	const rootSource = fs.readFileSync(path.join(ROOT, '.github/workflows/ci.yml'), 'utf8');
 	const rootJobs = pipeline.jobsOfText(rootSource, '.github/workflows/ci.yml');
