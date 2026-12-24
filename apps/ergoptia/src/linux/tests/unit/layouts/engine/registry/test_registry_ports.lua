@@ -184,7 +184,9 @@ local function files()
 			helpers.assert_eq(answers[1], case[2])
 		end
 	end)
+end
 
+local function shipped_files()
 	helpers.it("finds what the package ships below the driver, and hands on the rest", function()
 		local _, stage = Stage.new({ source_run = "source run", files = { [SHIPPED .. "index.json"] = "{}",
 			["/driver/xkb_generation/data/key_sym.json"] = "{}", ["/driver/xkb_installation/user_layout_installer.py"] = "",
@@ -307,4 +309,5 @@ end
 helpers.describe("layout registry ports: requests", requests)
 helpers.describe("layout registry ports: corpus texts", corpus)
 helpers.describe("layout registry ports: files", files)
+helpers.describe("layout registry ports: shipped files", shipped_files)
 helpers.describe("layout registry ports: settings", settings)
