@@ -100,8 +100,6 @@ return {
 	"tests.unit.core.network.adapters.probes.test_system_proxy_probe_lookup",
 	"tests.unit.core.network.adapters.system_proxy.test_system_proxy_lookup",
 	"tests.unit.core.network.adapters.system_proxy.test_system_proxy_receipts",
-	"tests.unit.core.network.adapters.test_http_client_ports",
-	"tests.unit.core.network.adapters.test_system_proxy_receipts",
 	"tests.unit.core.network.engine.policy.test_declaration_bindings",
 	"tests.unit.core.network.engine.policy.test_header_bindings",
 	"tests.unit.core.network.engine.policy.test_malformed_declaration_reason",
