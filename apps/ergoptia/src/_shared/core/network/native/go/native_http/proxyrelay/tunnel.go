@@ -6,10 +6,10 @@ import (
 	"encoding/base64"
 	"errors"
 	"io"
+	"math"
 	"net"
 	"net/http"
 	"net/url"
-	"os"
 	"strconv"
 	"strings"
 	"time"
@@ -109,10 +109,11 @@ func dial(ctx context.Context, upstream Upstream, timings Timings) (*connection,
 	return &connection{conn: conn, limiter: limiter, reader: bufio.NewReaderSize(limiter, 4096)}, nil
 }
 
+// isTimeout covers the deadlines of a connection and of a context: both are
+// network errors that report a timeout.
 func isTimeout(err error) bool {
 	var netErr net.Error
-	return errors.Is(err, os.ErrDeadlineExceeded) || errors.Is(err, context.DeadlineExceeded) ||
-		(errors.As(err, &netErr) && netErr.Timeout())
+	return errors.As(err, &netErr) && netErr.Timeout()
 }
 
 // exchange sends one CONNECT (with an optional sign-in token) and reads the
@@ -145,7 +146,7 @@ func (c *connection) exchange(authority string, scheme Scheme, token []byte) (*h
 		}
 	}
 	// A tunnel's bytes are not bounded; only the head was.
-	c.limiter.remaining = int(^uint(0) >> 1)
+	c.limiter.remaining = math.MaxInt
 	return response, nil
 }
 
