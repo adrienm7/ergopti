@@ -142,12 +142,15 @@ function parsePe(bytes) {
 		const ords = b.readUInt32LE(e + 36);
 		for (let i = 0; i < nNames; i++) {
 			const nameRva = b.readUInt32LE(offset(names + 4 * i, 4));
-			let end = offset(nameRva);
-			while (b[end] !== 0) end++;
+			const start = offset(nameRva);
+			const home = section(nameRva);
+			const end = b.indexOf(0, start);
+			if (end === -1 || end >= home.raw + home.rawSize)
+				refuse('unterminated export name', `rva 0x${nameRva.toString(16)}`);
 			const index = b.readUInt16LE(offset(ords + 2 * i, 2));
 			if (index >= nFunc) refuse('export index out of range');
 			exports.push({
-				name: b.toString('latin1', offset(nameRva), end),
+				name: b.toString('latin1', start, end),
 				ordinal: base + index,
 				rva: b.readUInt32LE(offset(funcs + 4 * index, 4))
 			});
