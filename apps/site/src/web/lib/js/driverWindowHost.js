@@ -10,6 +10,8 @@
 // through the entry points the drivers call (i18n_apply, initData,
 // injectModels), so an embedded window can never diverge from the real UI.
 
+import { parseParams } from './paramCount.js';
+
 /** Locales the demo datasets below are written in. */
 export const DEMO_LOCALES = ['fr', 'en'];
 
@@ -98,22 +100,6 @@ function localeStrings(asset, locale) {
 		);
 	}
 	return stringsCache.get(key);
-}
-
-/**
- * Parse a "30.53B" / "350M" parameter string into billions.
- * @param {unknown} raw
- * @returns {number}
- */
-function parseParams(raw) {
-	if (typeof raw !== 'string' || raw === '') return 0;
-	const m = raw.match(/([\d.]+)\s*([BMK]?)/i);
-	if (!m) return 0;
-	const value = parseFloat(m[1]);
-	const unit = (m[2] || 'B').toUpperCase();
-	if (unit === 'B') return value;
-	if (unit === 'M') return value / 1000;
-	return value;
 }
 
 /**
