@@ -65,8 +65,9 @@
 	// What can follow a complete name: a path separator, a quote, a line break
 	var NAME_END_CHAR = /^[\\/"'\r\n]$/;
 
-	// The characters of an e-mail local part and of a domain
-	var EMAIL_LOCAL = /^[A-Za-z0-9._%+-]$/;
+	// The characters of an e-mail local part, every non-ASCII one included (josé@),
+	// and of a domain
+	var EMAIL_LOCAL = /^[A-Za-z0-9._%+\-\u0080-\uffff]$/;
 	var EMAIL_DOMAIN = /^[A-Za-z0-9.-]$/;
 	var LETTER = /^[A-Za-z]$/;
 

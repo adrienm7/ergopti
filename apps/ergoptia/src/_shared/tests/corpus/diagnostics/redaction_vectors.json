@@ -384,6 +384,12 @@
 			"context": {},
 			"input": "https://a.test?q=1@2 https://a.test#x@2 https://a.test\\x@2 [\"https://a.test\",\"x@2\"] https://a.test\nx@2 https://@host.test",
 			"expected": "https://a.test?q=1@2 https://a.test#x@2 https://a.test\\x@2 [\"https://a.test\",\"x@2\"] https://a.test\nx@2 https://@host.test"
+		},
+		{
+			"id": "email_with_a_non_ascii_local_part",
+			"context": {},
+			"input": "Mail josé@example.com, zoé.durand@example.com, élodie@example.com and 李雷@example.com",
+			"expected": "Mail <email>, <email>, <email> and <email>"
 		}
 	]
 }
