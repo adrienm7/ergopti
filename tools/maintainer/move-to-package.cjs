@@ -57,6 +57,8 @@ const IGNORE_FILE = '.prettierignore';
 const README_FILE = 'README.md';
 /** The package's code folder, written {src} in move.json. */
 const CODE_DIR = 'src';
+/** Counted where the application holds the file, its mount, so a move leaves it alone. */
+const MOUNT_BASELINE = 'hex-literal-baseline.json';
 /** Prepared files copied to the package root when present. */
 const OPTIONAL_FILES = Object.freeze(['competitors.json']);
 
@@ -117,7 +119,7 @@ function mountsOf(moves, id) {
  * Adds the new mounts to the mount block of .prettierignore: a copy is
  * formatted at its package source, and reformatting it would make it drift.
  * @param {string} text The ignore file.
- * @param {string[]} mounts The mounted folders or files.
+ * @param {string[]} mounts The mounted folders, each ending with « / », and files.
  * @param {string} appDir The app folder, left out of an entry.
  * @returns {string} The new text.
  * @throws {Error} When the file lost its mount block.
@@ -129,10 +131,7 @@ function ignoreMounts(text, mounts, appDir) {
 	let end = start;
 	while (lines[end]?.startsWith('#')) end++;
 	while (lines[end]?.startsWith('**/')) end++;
-	const entries = mounts.map((mount) => {
-		const folder = path.posix.extname(mount) === '';
-		return `**/${mount.slice(appDir.length + 1)}${folder ? '/' : ''}`;
-	});
+	const entries = mounts.map((mount) => `**/${mount.slice(appDir.length + 1)}`);
 	lines.splice(end, 0, ...entries.filter((entry) => !lines.includes(entry)));
 	return lines.join('\n');
 }
@@ -183,6 +182,20 @@ function rekey(body, moved) {
 	};
 	const next = visit(body);
 	return changed ? next : null;
+}
+
+/**
+ * Refuses a tracked file that Git ignores: a mount skips what Git ignores, so
+ * the application would lose it without a word.
+ * @param {string[]} ignored The tracked files an ignore rule matches.
+ * @param {{from: string}[]} files The planned file moves.
+ * @returns {void}
+ * @throws {Error} When a moved file is ignored.
+ */
+function refuseIgnored(ignored, files) {
+	const lost = files.map(({ from }) => from).filter((file) => ignored.includes(file));
+	if (lost.length)
+		throw new Error(`tracked but ignored, so no mount would hold it: ${lost.join(', ')}.`);
 }
 
 /**
@@ -299,11 +312,17 @@ function followReferences(move, files, tracked) {
 	const written = [IGNORE_FILE];
 	const appDir = path.posix.dirname(repoPaths.rel('ergoptia.shared'));
 	const ignored = fs.readFileSync(path.join(ROOT, IGNORE_FILE), 'utf8');
-	const mounts = [...new Set(move.rules.map((rule) => rule.from))];
+	// A macOS application is a folder whose name has an extension: ask the files.
+	const folder = (mount) => files.some(({ from }) => from.startsWith(`${mount}/`));
+	const mounts = [...new Set(move.rules.map((rule) => rule.from))].map((mount) =>
+		folder(mount) ? `${mount}/` : mount
+	);
 	fs.writeFileSync(path.join(ROOT, IGNORE_FILE), ignoreMounts(ignored, mounts, appDir));
 	const byFile = new Map(files.map(({ from, to }) => [from, to]));
 	const lint = repoPaths.rel('tools.lint');
-	for (const file of tracked.filter((f) => f.startsWith(`${lint}/`) && f.endsWith('.json'))) {
+	const counted = (f) =>
+		f.startsWith(`${lint}/`) && f.endsWith('.json') && f !== `${lint}/${MOUNT_BASELINE}`;
+	for (const file of tracked.filter(counted)) {
 		const next = rekey(JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8')), byFile);
 		if (!next) continue;
 		writeJson(file, next);
@@ -357,6 +376,7 @@ function main(argv) {
 	const tracked = gitPaths(ROOT, ['ls-files', '-z']);
 	const files = assignFiles(move.rules, move.dir, tracked);
 	checkReady(move, files);
+	refuseIgnored(gitPaths(ROOT, ['ls-files', '-z', '-i', '-c', '--exclude-standard']), files);
 	console.log(`${files.length} files into ${move.dir}:`);
 	for (const { from, to } of move.rules) console.log(`  ${from} -> ${to}`);
 	if (!argv.includes('--apply')) return console.log('Dry run (add --apply to act).');
@@ -401,4 +421,12 @@ if (require.main === module) {
 	}
 }
 
-module.exports = { readMove, assignFiles, mountsOf, ignoreMounts, rewriteProse, rekey };
+module.exports = {
+	readMove,
+	assignFiles,
+	mountsOf,
+	ignoreMounts,
+	rewriteProse,
+	rekey,
+	refuseIgnored
+};
