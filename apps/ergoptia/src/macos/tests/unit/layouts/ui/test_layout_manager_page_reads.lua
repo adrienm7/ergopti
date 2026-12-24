@@ -92,7 +92,8 @@ local function read_keystats(run)
 		package.loaded["metrics.engine.reader.export"] = { get_db_rev = function() return seen.rev end }
 		package.loaded["metrics.engine.studio_snapshot"] = { ports = function() return "snapshot" end }
 		local done = function() end
-		host._editor_controller_for({}).deps.read_keystats(done)
+		host.open_studio()
+		world.controllers[1].deps.read_keystats(done)
 		helpers.assert_nil(seen.options, "nothing is read inside the page message")
 		helpers.assert_eq(world.deferred[1].name, "layout_manager.read_keystats")
 		helpers.assert_eq(world.deferred[1].delay, 0)
@@ -145,7 +146,8 @@ helpers.describe("layout manager page reads: the Studio", function()
 			package.loaded["layouts.engine.registry.registry"] = { studio_corpus_text = function(payload, on_done)
 				asked[#asked + 1] = { payload, on_done }
 			end }
-			local deps = host._editor_controller_for({}).deps
+			host.open_studio()
+			local deps = world.controllers[1].deps
 			local done = function() end
 			deps.read_hotstrings("sections", done)
 			deps.read_corpus_text("payload", done)

@@ -71,7 +71,7 @@ helpers.describe("layout manager page ports: pushes", function()
 	end)
 
 	helpers.it("gives each window only the ports of its page", function()
-		with_deps(function(manager, editor, host)
+		with_deps(function(manager, editor)
 			helpers.assert_eq(manager.editor_window, false)
 			helpers.assert_eq(editor.editor_window, true)
 			for _, port in ipairs({ "take_tab", "take_nav", "run_script", "read_keystats", "read_hotstrings",
@@ -84,8 +84,6 @@ helpers.describe("layout manager page ports: pushes", function()
 			for _, port in ipairs({ "apply_nav", "emulate" }) do
 				helpers.assert_nil(manager[port], port .. " is not offered before the menu binds it")
 			end
-			helpers.assert_true(host._controller_for ~= host._editor_controller_for)
-			helpers.assert_eq(host._editor_controller_for({}).deps.editor_window, true)
 		end)
 	end)
 end)
