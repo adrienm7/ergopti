@@ -87899,15 +87899,15 @@
 			"unit": null
 		},
 		"counts.tests.linux_lua_files": {
-			"value": 1467,
+			"value": 1647,
 			"unit": null
 		},
 		"counts.tests.macos_lua_files": {
-			"value": 2897,
+			"value": 2901,
 			"unit": null
 		},
 		"counts.tests.shared_lua_files": {
-			"value": 2,
+			"value": 3,
 			"unit": null
 		},
 		"counts.tests.windows_ahk_files": {

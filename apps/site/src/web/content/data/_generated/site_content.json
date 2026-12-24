@@ -50756,9 +50756,9 @@
 		"tests": {
 			"js_checks": 1006,
 			"windows_ahk_files": 2111,
-			"macos_lua_files": 2897,
-			"linux_lua_files": 1467,
-			"shared_lua_files": 2
+			"macos_lua_files": 2901,
+			"linux_lua_files": 1647,
+			"shared_lua_files": 3
 		}
 	},
 	"gaps": {
