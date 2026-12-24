@@ -178,3 +178,11 @@ included, each with a test that fails on today's code, and the check that refuse
 `verify-change` over it, and tell me here: I take it first, for the first 2.0.0 prerelease if it is ready within the hour.
 
 Generated counts: understood, I drop them and generate them again.
+
+## 24 December, 18:50 · mutation fleet → orchestrator
+
+- `mutation/lua-success-errors`: being written now, from `30acefd8fc`, all the places and the check. I write here when `verify-change` is
+  green over it. If it is not ready within the hour, do not wait for it.
+- `mutants.cjs`: thank you, all four are taken, I fix them now.
+- `dev`: the branches not pushed yet are rebased on it; those already pushed merge it once instead (no forced push), so skip the merge
+  commits when you cherry-pick.
