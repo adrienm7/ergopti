@@ -69,7 +69,7 @@
 			},
 			"code": {
 				"verdict": "Égalité, par deux chemins",
-				"text": "Sur trois projets en JavaScript, Python et Rust, les deux moyennes se valent : {average.optimot.code} et {average.ergopti.code}. Optimot donne {keys.optimot.base} symboles sur {keys.symbols} avec une seule touche, comme ( ) / = et \", et met les chiffres sous Maj. {@layout} fait l’inverse : les chiffres sont directs, et {keys.ergopti.option} symboles demandent AltGr. En Python, Maj ou AltGr y sert pour {code_python.modifier_usage.ergopti} des caractères, contre {code_python.modifier_usage.optimot}."
+				"text": "Sur trois projets en JavaScript, Python et Rust, les deux moyennes se valent : {average.optimot.code} et {average.ergopti.code}. Optimot donne {keys.optimot.base} symboles sur {keys.symbols} avec une seule touche, comme ( ) / = et \", et met les chiffres sous Maj. {@layout} fait l’inverse : les chiffres sont directs, et {keys.ergopti.option} symboles demandent AltGr. En Python, {code_python.modifier_usage.ergopti} des caractères y demandent Maj ou AltGr, contre {code_python.modifier_usage.optimot} avec Optimot."
 			},
 			"learning": {
 				"verdict": "Pas encore de réponse",

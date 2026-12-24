@@ -2,7 +2,7 @@
 	"title": "{@layout} ou Ergo-L : quelle disposition moderne choisir ?",
 	"description": "{@layout} et Ergo-L, deux dispositions pour le français, l’anglais et le code : accents, roulements, claviers compacts, raccourcis et communauté, chiffres à l’appui.",
 	"heading": "{@layout} ou Ergo‑L : laquelle choisir ?",
-	"lead": "{@layout} tape les accents directement et fait mieux en français et en anglais. Ergo‑L fait mieux en code, tient sur les plus petits claviers et réunit une plus grande communauté.",
+	"lead": "{@layout} tape les accents directement et fait mieux en français et en anglais. Ergo‑L fait mieux sur du code, tient sur les plus petits claviers et réunit une plus grande communauté.",
 	"choose": {
 		"title": "Deux réponses au même besoin.",
 		"lead": "Les deux sont récentes, open source, et pensées à la fois pour le français et l’anglais.",
@@ -69,7 +69,7 @@
 			},
 			"code": {
 				"verdict": "Ergo‑L, nettement",
-				"text": "Sur trois projets en JavaScript, Python et Rust, Ergo‑L gagne chaque fois. En Python, un même doigt y tape {code_python.sfb.ergo-l} des paires, contre {code_python.sfb.ergopti}. {@layout} place presque tous ses symboles sous AltGr : Maj ou AltGr y sert pour {code_python.modifier_usage.ergopti} des caractères, contre {code_python.modifier_usage.ergo-l}. Les deux donnent les chiffres sans Maj."
+				"text": "Sur trois projets en JavaScript, Python et Rust, Ergo‑L l’emporte à chaque fois. En Python, un même doigt y tape {code_python.sfb.ergo-l} des paires, contre {code_python.sfb.ergopti}. {@layout} place presque tous ses symboles sous AltGr : {code_python.modifier_usage.ergopti} des caractères y demandent Maj ou AltGr, contre {code_python.modifier_usage.ergo-l}. Les deux donnent les chiffres sans Maj."
 			},
 			"keyboards": {
 				"verdict": "Ergo‑L",
@@ -92,7 +92,7 @@
 					"Presque aucune touche morte : {fr.dead_key_usage.ergopti} des caractères, contre {fr.dead_key_usage.ergo-l}."
 				],
 				"weak": [
-					"Moins à l’aise avec le code, à cause de ses symboles sous AltGr.",
+					"Moins à l’aise avec le code : plus de paires sur un même doigt, et presque tous ses symboles sous AltGr.",
 					"Plus de paires sur un même doigt, en français comme en anglais.",
 					"Les auriculaires tapent {fr.pinky_load.ergopti} des touches, contre {fr.pinky_load.ergo-l}.",
 					"Aucune version pour les petits claviers, et Linux ne la fournit pas encore."
@@ -112,7 +112,7 @@
 		}
 	},
 	"figures": {
-		"title": "Devant en texte, derrière en code.",
+		"title": "Devant sur du texte, derrière sur du code.",
 		"lead": "Nous avons choisi les poids, et ils récompensent l’alternance. Qui préfère les roulements peut les changer dans {@lab}, et l’ordre peut alors s’inverser."
 	},
 	"boards": {
