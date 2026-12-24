@@ -84,17 +84,21 @@ function wslPath(file) {
 }
 
 /**
- * Lists the modules of the Linux manifest, in its order. A base checked out
- * before the meta modules had a file of their own holds them all in the first.
+ * Lists the modules of the Linux manifest, in its order: its own, then those of
+ * each list it requires.
  * @param {string} driverRoot Driver folder of the checkout under test.
+ * @param {string} module The manifest or one of its lists.
  * @returns {string[]}
  */
-function linuxManifest(driverRoot) {
-	return ['test_manifest.lua', 'test_manifest_meta.lua']
-		.map((name) => path.join(driverRoot, 'tests', name))
-		.filter((file) => path.basename(file) === 'test_manifest.lua' || fs.existsSync(file))
-		.flatMap((file) => [...fs.readFileSync(file, 'utf8').matchAll(/^\s*"(tests\.[^"]+)"/gm)])
-		.map((match) => match[1]);
+function linuxManifest(driverRoot, module = 'tests.test_manifest') {
+	const file = path.join(driverRoot, `${module.replaceAll('.', '/')}.lua`);
+	const source = fs.readFileSync(file, 'utf8');
+	const own = [...source.matchAll(/^\s*"(tests\.[^"]+)"/gm)];
+	const lists = [...source.matchAll(/\brequire\("(tests\.[^"]+)"\)/g)];
+	return [
+		...own.map((match) => match[1]),
+		...lists.flatMap((match) => linuxManifest(driverRoot, match[1]))
+	];
 }
 
 /**
