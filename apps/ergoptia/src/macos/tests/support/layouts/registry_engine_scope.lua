@@ -38,6 +38,17 @@ function M.count(lines, level)
 	return count
 end
 
+--- Asserts that a call is refused with a reason, blamed on the line that made it.
+--- @param call function The refused call, made in the caller's own file.
+--- @param reason string A part of the reason.
+function M.refuses_caller(call, reason)
+	local ok, err = pcall(call)
+	helpers.assert_eq(ok, false, "refused: " .. reason)
+	local file = debug.getinfo(call, "S").short_src:match("[^/]+$")
+	helpers.assert_contains(tostring(err), file, "the error points at the caller")
+	helpers.assert_contains(tostring(err), reason)
+end
+
 --- Runs a case over a fresh module, then restores everything it replaced.
 --- @param module_name string The module under test.
 --- @param replaced table { [module name] = its stand-in }

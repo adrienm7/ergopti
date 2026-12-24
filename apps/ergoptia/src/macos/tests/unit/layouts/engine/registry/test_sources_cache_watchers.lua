@@ -91,7 +91,7 @@ local function arming_cases()
 	helpers.it("needs its folders, and a refused start leaves the slot free", function()
 		with_cache({}, function(cache)
 			helpers.assert_eq(cache.is_armed(), false, "nothing is cached before a start")
-			for _, dirs in ipairs({ {}, "/system" }) do helpers.assert_throws(function() cache.start(dirs) end) end
+			for _, dirs in ipairs({ {}, "/system" }) do Scope.refuses_caller(function() cache.start(dirs) end, "scope folders") end
 			helpers.assert_not_nil(cache.start({ "/system" }), "one folder is enough")
 			helpers.assert_eq(cache.is_armed(), true)
 		end)
@@ -106,7 +106,7 @@ local function arming_cases()
 
 	helpers.it("refuses a disk read that answers no table", function()
 		with_cache({}, function(cache)
-			helpers.assert_throws(function() cache.read(function() return "text" end) end)
+			Scope.refuses_caller(function() cache.read(function() return "text" end) end, "must return a table")
 		end)
 	end)
 end
@@ -165,6 +165,7 @@ local function ownership_cases()
 			cache.invalidate("install")
 			helpers.assert_eq(#lines, 0, "an unwatched read is not kept")
 			cache.start(DIRS)
+			helpers.assert_eq(Scope.count(lines, "debug"), 1, "the start is logged")
 			cache.read(function() return {} end)
 			local before = #lines
 			cache.invalidate("install")
