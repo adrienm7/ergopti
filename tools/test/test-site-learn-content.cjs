@@ -425,6 +425,22 @@ async function isPublished() {
 	return (await import(pathToFileURL(file).href)).isTranslated('/learn');
 }
 
+/** The entries of demo-drawings.json that name a demo or a page that does not exist. */
+function drawingProblems(files) {
+	const demos = readJson('demos.json');
+	const slugs = new Set(files.map((file) => file.name.replace(/\.md$/, '')));
+	return Object.entries(readJson('demo-drawings.json'))
+		.filter(([demo]) => !demo.startsWith('$'))
+		.flatMap(([demo, pages]) => [
+			...(Object.hasOwn(demos, demo) ? [] : [`unknown demo ${demo}`]),
+			...(pages.default ? [] : [`${demo} has no default drawing`]),
+			...Object.keys(pages)
+				.filter((page) => page !== 'default' && !slugs.has(page))
+				.map((page) => `${demo} names the unknown page ${page}`)
+		])
+		.map((problem) => `demo-drawings.json: ${problem}`);
+}
+
 async function main() {
 	const published = await isPublished();
 	const today = new Date().toISOString().slice(0, 10);
@@ -453,16 +469,7 @@ async function main() {
 				failures.push(`${locale}/${file.kind}/${file.name}: ${problem}`);
 		}
 	}
-	const demos = readJson('demos.json');
-	const slugs = new Set(files.map((file) => file.name.replace(/\.md$/, '')));
-	for (const [demo, pages] of Object.entries(readJson('demo-drawings.json'))) {
-		if (demo.startsWith('$')) continue;
-		if (!Object.hasOwn(demos, demo)) failures.push(`demo-drawings.json: unknown demo ${demo}`);
-		if (!pages.default) failures.push(`demo-drawings.json: ${demo} has no default drawing`);
-		for (const page of Object.keys(pages))
-			if (page !== 'default' && !slugs.has(page))
-				failures.push(`demo-drawings.json: ${demo} names the unknown page ${page}`);
-	}
+	failures.push(...drawingProblems(files));
 	const dataKeys = readJson('data-keys.json').keys;
 	for (const [key, entry] of Object.entries(dataKeys)) {
 		if (
