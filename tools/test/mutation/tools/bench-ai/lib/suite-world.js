@@ -66,6 +66,58 @@ function fakeDate(clock, seen) {
 	};
 }
 
+/** The repository root and home folder of one run, with the data the suite reads. */
+function fakeRepository(t) {
+	const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ai-suite-'));
+	t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+	const home = path.join(root, 'home');
+	const work = path.join(root, '.bench-runtimes');
+	const data = path.join(root, repoPaths.rel('ergoptia.shared'), 'core', 'text', 'data');
+	for (const folder of [home, data]) fs.mkdirSync(folder, { recursive: true });
+	fs.writeFileSync(
+		path.join(data, 'identifiers.json'),
+		'{"hosts":{"ollama":"o.example","ollama_registry":"reg.example"}}'
+	);
+	fs.writeFileSync(path.join(root, 'models.json'), JSON.stringify(MODELS));
+	return { root, home, work };
+}
+
+/** The process of the suite, whose signals end its children unless ignored. */
+function signalling(seen, { platform, env, argv, ignores }) {
+	const proc = fakeProcess({ platform, env, argv: ['node', 'suite', ...argv] });
+	const children = [];
+	const signalled = (child, name, way) => {
+		seen.kills.push([child.pid, name]);
+		seen.ways.push(way);
+		if (!ignores.includes(name)) {
+			child.exitCode = 0;
+			child.emit('exit', 0);
+		}
+	};
+	proc.kill = (pid, name) => {
+		const child = children.find((one) => one.pid === -pid);
+		if (!child) throw new Error('ESRCH');
+		signalled(child, name, 'group');
+	};
+	return { proc, children, signalled };
+}
+
+/** The benchmark: records what it is asked and answers the given report. */
+function fakeBench(seen, report) {
+	return {
+		parseArgs: (args, app) => {
+			seen.parsed.push([args, app]);
+			return { extraBody: { base: 1 } };
+		},
+		runBenchmark: async (options, hooks) => {
+			seen.ran.push({ options, hooks });
+			hooks.progress('working');
+			return report(seen.ran.length - 1);
+		},
+		writeReport: (result, folder) => seen.written.push([result, folder])
+	};
+}
+
 /**
  * The suite in a world of its own.
  * @param {object} t The test.
@@ -86,17 +138,7 @@ function harness(t, world = {}) {
 		ignores = [],
 		isMain = false
 	} = world;
-	const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ai-suite-'));
-	t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-	const home = path.join(root, 'home');
-	const work = path.join(root, '.bench-runtimes');
-	const data = path.join(root, repoPaths.rel('ergoptia.shared'), 'core', 'text', 'data');
-	for (const folder of [home, data]) fs.mkdirSync(folder, { recursive: true });
-	fs.writeFileSync(
-		path.join(data, 'identifiers.json'),
-		'{"hosts":{"ollama":"o.example","ollama_registry":"reg.example"}}'
-	);
-	fs.writeFileSync(path.join(root, 'models.json'), JSON.stringify(MODELS));
+	const { root, home, work } = fakeRepository(t);
 	const seen = {
 		sync: [],
 		spawned: [],
@@ -111,21 +153,7 @@ function harness(t, world = {}) {
 		ways: []
 	};
 	const clock = { now: 5000 };
-	const proc = fakeProcess({ platform, env, argv: ['node', 'suite', ...argv] });
-	const children = [];
-	const signalled = (child, name, way) => {
-		seen.kills.push([child.pid, name]);
-		seen.ways.push(way);
-		if (!ignores.includes(name)) {
-			child.exitCode = 0;
-			child.emit('exit', 0);
-		}
-	};
-	proc.kill = (pid, name) => {
-		const child = children.find((one) => one.pid === -pid);
-		if (!child) throw new Error('ESRCH');
-		signalled(child, name, 'group');
-	};
+	const { proc, children, signalled } = signalling(seen, { platform, env, argv, ignores });
 	const stubs = {
 		fs: {
 			...fs,
@@ -144,18 +172,7 @@ function harness(t, world = {}) {
 			}
 		},
 		child_process: fakeChildProcess(seen, { found, status, children, signalled }),
-		'./bench.cjs': {
-			parseArgs: (args, app) => {
-				seen.parsed.push([args, app]);
-				return { extraBody: { base: 1 } };
-			},
-			runBenchmark: async (options, hooks) => {
-				seen.ran.push({ options, hooks });
-				hooks.progress('working');
-				return report(seen.ran.length - 1);
-			},
-			writeReport: (result, folder) => seen.written.push([result, folder])
-		},
+		'./bench.cjs': fakeBench(seen, report),
 		'./lib/app-request.cjs': { ROOT: root, loadAppConfig: () => 'APP' }
 	};
 	const Clock = fakeDate(clock, seen);
