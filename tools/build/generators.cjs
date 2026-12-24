@@ -233,6 +233,10 @@ const GENERATORS = [
 		outputs: ['{ergoptia.windows}/_generated/prompt_builder.ahk']
 	},
 	{
+		script: 'codegen/codegen-ai-tables-lua.cjs',
+		outputs: ['{ai.package}/_generated/common/engine/tables_data.lua']
+	},
+	{
 		script: 'codegen/codegen-llm-profiles-data-ahk.cjs',
 		outputs: ['{ergoptia.windows}/_generated/llm_profiles_data.ahk']
 	},

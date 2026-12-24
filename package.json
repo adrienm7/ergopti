@@ -566,6 +566,7 @@
 		"codegen:owned-runtimes": "node ./tools/codegen/codegen-owned-runtimes.cjs",
 		"codegen:config-keys": "node ./tools/codegen/codegen-config-keys.cjs",
 		"codegen:config-migration-ops": "node ./tools/codegen/codegen-config-migration-ops.cjs",
+		"codegen:ai-tables:lua": "node ./tools/codegen/codegen-ai-tables-lua.cjs",
 		"codegen:llm-profiles-data:ahk": "node ./tools/codegen/codegen-llm-profiles-data-ahk.cjs",
 		"codegen:app-dirs": "node ./tools/codegen/codegen-app-dirs.cjs",
 		"codegen:identifiers": "node ./tools/codegen/codegen-identifiers.cjs",

@@ -476,6 +476,11 @@
 			"from": ["{ai.package}/src/linux/engine"]
 		},
 		{
+			"to": "{ergoptia.shared}/ai/engine/tables_data.lua",
+			"from": ["{ai.package}/_generated/common/engine/tables_data.lua"],
+			"generated": true
+		},
+		{
 			"to": "{ergoptia.macos}/ai/engine/managed-python-release.sh",
 			"from": ["{ai.package}/_generated/macos/engine/managed-python-release.sh"],
 			"generated": true
