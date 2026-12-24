@@ -14,6 +14,7 @@
 #Include profiles/profiles_source.ahk
 #Include profiles/profiles_actions.ahk
 #Include profiles/profiles_hotkeys.ahk
+#Include profiles/profiles_empty_app.ahk
 #Include profiles/editor_world.ahk
 #Include profiles/editor_opening.ahk
 #Include profiles/editor_host.ahk
