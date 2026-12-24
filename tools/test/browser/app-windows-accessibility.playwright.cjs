@@ -77,6 +77,8 @@ const targetSize = require('../lib/target-size.cjs');
 const htmlcs = require('../lib/htmlcs.cjs');
 const { runScenarios } = require('../lib/browser-scenarios.cjs');
 const cognitive = require('../lib/cognitive-checks.cjs');
+const { assertInstantColours } = require('../lib/reduced-motion.cjs');
+const { rel } = require('#paths');
 
 // --root=dir serves another copy of static/ (an older commit's, to prove a fix
 // by scanning the code it replaced); the fixtures and the baseline stay these.
@@ -115,9 +117,9 @@ const DISMISSAL_WINDOW_MS = 60000;
  * its outline, shadow, border, background or underline while focused,
  * compared with the same element blurred (the focus is put back at once, and
  * stays keyboard-visible). Each read waits two frames, then for the
- * element's and its wrapper's CSS transitions to end: under reduced motion
- * theme.css still runs every transition for 0.01 ms, and a read before it
- * ends sees the start value (an outline 0 px wide). Two frames alone do not
+ * element's and its wrapper's CSS transitions to end: a read before one ends
+ * sees the start value (an outline 0 px wide). theme.css runs none under
+ * reduced motion; an older --root tree does. Two frames alone do not
  * bound it in the light pass: page.clock fakes requestAnimationFrame there,
  * so its callbacks no longer wait for a painted frame, and a field whose
  * ring is a box-shadow transition read the same look focused and blurred.
@@ -772,6 +774,8 @@ async function selfCheck(chromium) {
 	const browser = await chromium.launch();
 	try {
 		await cognitiveSelfCheck(browser);
+		// A scan right after a view change must meet the colours of that view.
+		await assertInstantColours(browser, rel('ergoptia.shared', 'ui', 'theme.css'));
 		const page = await browser.newPage();
 		await page.addInitScript(appChecks.recordListeners);
 		// The init script runs from the next navigation on.

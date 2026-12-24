@@ -75,8 +75,10 @@
 /* ================================= */
 
 /* The system setting and the site setting give the same result: no smooth
-   scrolling, no animation, instant transitions, and the AOS reveal content
-   shown at once instead of faded in. */
+   scrolling, no animation, no transition, and the AOS reveal content shown at
+   once instead of faded in. Transitions last zero, not nearly: any other
+   duration starts one on every element, each once its parent's has ended, so
+   nested text lagged behind. */
 @media (prefers-reduced-motion: reduce) {
 	html,
 	body {
@@ -89,7 +91,7 @@
 		animation-duration: 0.01ms !important;
 		animation-iteration-count: 1 !important;
 		scroll-behavior: auto !important;
-		transition-duration: 0.01ms !important;
+		transition-duration: 0s !important;
 	}
 
 	[data-aos] {
@@ -109,7 +111,7 @@
 	animation-duration: 0.01ms !important;
 	animation-iteration-count: 1 !important;
 	scroll-behavior: auto !important;
-	transition-duration: 0.01ms !important;
+	transition-duration: 0s !important;
 }
 
 :root[data-a11y-motion='reduce'] [data-aos] {

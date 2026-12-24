@@ -443,7 +443,9 @@
 
 /* The system's reduced motion setting, and the website's own setting carried
    into the Studio frames by a11y_prefs.js: no animation, no smooth scrolling,
-   instant transitions (WCAG 2.3.3). */
+   no transition (WCAG 2.3.3). Their duration is zero, not nearly: any other one
+   starts a transition on every element, each once its parent's has ended, and
+   nested text kept its old colour on the new ground for several frames. */
 @media (prefers-reduced-motion: reduce) {
 	*,
 	*::before,
@@ -451,7 +453,7 @@
 		animation-duration: 0.01ms !important;
 		animation-iteration-count: 1 !important;
 		scroll-behavior: auto !important;
-		transition-duration: 0.01ms !important;
+		transition-duration: 0s !important;
 	}
 }
 
@@ -461,7 +463,7 @@
 	animation-duration: 0.01ms !important;
 	animation-iteration-count: 1 !important;
 	scroll-behavior: auto !important;
-	transition-duration: 0.01ms !important;
+	transition-duration: 0s !important;
 }
 
 /* The website's reading settings (a11y_prefs.js). The pages size their text
