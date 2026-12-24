@@ -881,7 +881,10 @@ class _Converter:
                             self.result.unheld_states.append(state)
                         continue
                     for prefix in list(sequences[state]):
-                        if longest is not None and len(prefix) >= longest[next_state]:
+                        # A state only an action no key uses enters has no measured
+                        # length; it gains no sequence below either.
+                        limit = None if longest is None else longest.get(next_state)
+                        if limit is not None and len(prefix) >= limit:
                             continue
                         for keysym in self._keysyms_typing_action(action_id):
                             candidate = prefix + [keysym]
