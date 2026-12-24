@@ -73,7 +73,10 @@ local function run(scenario, options)
 	}
 	doubles["ai.engine.api.api_remote"] = {
 		provider = function(id) return { id = id, label = "OpenAI-like" } end,
-		normalize_base_url = require("ai.engine.api.base_url").normalize,
+		normalize_base_url = function(...)
+			if world.normalize then return world.normalize(...) end
+			return require("ai.engine.api.base_url").normalize(...)
+		end,
 		redact_url = function() return "<redacted>" end,
 	}
 	doubles["core.network.adapters.http_client"] = { get_owned = function(url, headers, request_options, callback)
@@ -97,7 +100,10 @@ local function run(scenario, options)
 		world.deferred[#world.deferred + 1] = fn
 		return true
 	end }
-	doubles["core.logger.engine.monotonic"] = { now_ms = function() return world.now end }
+	doubles["core.logger.engine.monotonic"] = { now_ms = function()
+		if world.clock_raises then error("clock lost") end
+		return world.now
+	end }
 	local held = { [SUBJECT] = package.loaded[SUBJECT] or false }
 	for name, double in pairs(doubles) do
 		held[name] = package.loaded[name] or false
@@ -251,6 +257,25 @@ helpers.describe("Local server targets", function()
 		end)
 	end)
 
+	helpers.it("each reader sees an entry added since the last one", function()
+		for _, provider in ipairs({ "openai", "openai_compat" }) do
+			local added = { entry({ id = "own", provider = provider, base_url = "http://127.0.0.1:7777/v1" }) }
+			run(function(Servers, world)
+				Servers.order()
+				world.entries = added
+				helpers.assert_eq(Servers.target("configured:own").provider, provider)
+			end)
+			run(function(Servers, world)
+				Servers.order()
+				world.entries = added
+				helpers.assert_eq(#Servers.views(), 3)
+				helpers.assert_eq(Servers.views()[3].id, "configured:own")
+				package.loaded["ai.engine.settings.api_entries"].get = function() return nil end
+				helpers.assert_eq(#Servers.views(), 2, "a row whose entry is gone is not shown")
+			end)
+		end
+	end)
+
 	helpers.it("the returned order is the caller's own copy", function()
 		run(function(Servers)
 			local order = Servers.order()
@@ -357,6 +382,14 @@ helpers.describe("Local server menu receipts and writes", function()
 		end)
 	end)
 
+	helpers.it("a key a server requires cannot be emptied", function()
+		run(function(Servers)
+			helpers.assert_nil(Servers.apply(Servers.capture("alpha"), { token = "" }, yes))
+			helpers.assert_eq(Servers.apply(Servers.capture("alpha"), { token = "k" }, yes).pending, true)
+		end, { catalogue = { order = { "alpha" },
+			servers = { alpha = { id = "alpha", label = "Alpha", base_url = ALPHA, auth = "required" } } } })
+	end)
+
 	helpers.it("a model choice saves the pending address and key, then forgets them", function()
 		run(function(Servers, world)
 			world.upsert = function(_, _, _, admit)
@@ -393,6 +426,7 @@ helpers.describe("Local server menu receipts and writes", function()
 			world.upsert = nil
 			helpers.assert_eq(Servers.apply(receipt, { token = "new" }, yes).saved, true)
 			helpers.assert_eq(world.upserts[2][2], { base_url = "http://10.0.0.2:7000/v1", token = "new", model = "m" })
+			helpers.assert_eq(Servers.is_current(receipt), false, "a save spends its receipt")
 			helpers.assert_eq(world.upserts[2][5], false)
 			helpers.assert_eq(world.upserts[2][6], "e1")
 			Servers.apply(Servers.capture("alpha"), { base_url = "http://10.0.0.3:7000/v1" }, yes)
@@ -641,6 +675,9 @@ helpers.describe("Local server probe ownership", function()
 				withdraw(Servers, world)
 				call.finish(models("m"))
 				helpers.assert_true((Servers.result("alpha") or {}).status ~= "up", name)
+				if name == "source" then
+					helpers.assert_eq(Servers.result("alpha").status, "down", "the refused answer is this source's verdict")
+				end
 			end)
 		end
 		run(function(Servers, world)
@@ -670,7 +707,61 @@ helpers.describe("Local server probe ownership", function()
 			world.entries = { entry({ base_url = "not an address" }) }
 			helpers.assert_nil(probe(Servers, world))
 			helpers.assert_eq(Servers.result("alpha").status, "down")
+			helpers.assert_eq(world.logged("error", ""), 0, "a bad address is no fault")
 			helpers.assert_eq(Servers.cancel(), true)
+		end)
+	end)
+
+	helpers.it("a raising collaborator is reported, contained and leaves the sweep answered", function()
+		run(function(Servers, world)
+			world.normalize = function() error("address policy") end
+			helpers.assert_nil(probe(Servers, world))
+			helpers.assert_eq(world.logged("error", "acquisition raised"), 1)
+			helpers.assert_eq(Servers.result("alpha").status, "down")
+		end)
+		run(function(Servers, world)
+			local call = probe(Servers, world)
+			world.clock_raises = true
+			call.finish(models("m"))
+			helpers.assert_eq(world.logged("error", "HTTP callback raised"), 1)
+			world.clock_raises = false
+			helpers.assert_eq(Servers.cancel(), true)
+		end)
+		run(function(Servers, world)
+			world.during_capture = function() error("private file") end
+			helpers.assert_eq(Servers.rescan(yes), false)
+			helpers.assert_eq(world.logged("error", "rescan raised"), 1)
+			world.during_capture = nil
+			helpers.assert_eq(Servers.cancel(), true)
+			helpers.assert_eq(Servers.rescan(yes), true)
+		end)
+	end)
+
+	helpers.it("healthy sweeps, cancellations and pauses report no error", function()
+		run(function(Servers, world)
+			world.sweep(Servers, { ["9001"] = models("m") }, nil, function() end)
+			Servers.rescan(yes)
+			world.scanned()
+			world.pump()
+			Servers.cancel()
+			Servers.pause()
+			Servers.resume()
+			helpers.assert_eq(world.logged("error", ""), 0)
+			helpers.assert_eq(world.logged("warn", ""), 0)
+		end)
+	end)
+
+	helpers.it("a successor whose sweep was replaced is not sent when the old transport closes", function()
+		run(function(Servers, world)
+			local first = probe(Servers, world)
+			Servers.rescan(yes)
+			world.scanned({ beta = { running = false } })
+			world.pump()
+			Servers.rescan(yes)
+			world.scanned({ alpha = { running = false }, beta = { running = false } })
+			first.operation.settled = true
+			first.operation.observer()
+			helpers.assert_eq(#world.calls, 1, "the newest sweep found the server stopped")
 		end)
 	end)
 
@@ -685,6 +776,7 @@ helpers.describe("Local server probe ownership", function()
 				probe(Servers, world)
 				helpers.assert_eq(Servers.result("alpha").status, "unavailable", "case " .. index)
 				helpers.assert_eq(world.logged("error", "retained an uncertain HTTP owner"), 1)
+				helpers.assert_eq(world.logged("error", ""), 1, "one fault, one line")
 				helpers.assert_eq(Servers.cancel(), false, "case " .. index)
 				world.during_get = nil
 				probe(Servers, world)
@@ -715,19 +807,24 @@ helpers.describe("Local server probe ownership", function()
 			local call = probe(Servers, world)
 			helpers.assert_eq(Servers.result("alpha").status, "unavailable")
 			helpers.assert_eq(world.logged("error", "dispatch was refused"), 1)
-			helpers.assert_eq(call.operation.cancels, 0)
-			helpers.assert_eq(Servers.cancel(), true, "a closed refusal holds nothing")
+			world.during_get = nil
+			probe(Servers, world)
+			helpers.assert_eq(#world.calls, 2)
+			helpers.assert_eq(call.operation.cancels, 0, "a closed refusal holds nothing to cancel")
 		end)
 	end)
 
 	helpers.it("an answer given before the transport is returned is replayed once it is owned", function()
 		run(function(Servers, world)
+			local before = {}
 			world.during_get = function(call)
 				call.callback(models("early"))
-				helpers.assert_nil(Servers.result("alpha"), "not before the owner is known")
+				before[1] = Servers.result("alpha") or "none"
 				return call.operation
 			end
 			local call = probe(Servers, world)
+			helpers.assert_eq(before, { "none" }, "not before the owner is known")
+			helpers.assert_eq(world.logged("error", ""), 0)
 			helpers.assert_eq(Servers.result("alpha").models, { "early" })
 			helpers.assert_eq(Servers.cancel(), false, "its close is still awaited")
 			call.operation.settled = true
@@ -735,10 +832,11 @@ helpers.describe("Local server probe ownership", function()
 			helpers.assert_eq(Servers.cancel(), true)
 		end)
 		run(function(Servers, world)
+			local before = {}
 			world.during_get = function(call)
 				call.operation.on_settled = function(self, fn)
 					call.callback(models("observing"))
-					helpers.assert_nil(Servers.result("alpha"))
+					before[1] = Servers.result("alpha") or "none"
 					self.observer = fn
 					fn()
 					return true
@@ -747,6 +845,7 @@ helpers.describe("Local server probe ownership", function()
 				return call.operation
 			end
 			probe(Servers, world)
+			helpers.assert_eq(before, { "none" })
 			helpers.assert_eq(Servers.result("alpha").models, { "observing" })
 			helpers.assert_eq(Servers.cancel(), true)
 		end)
@@ -849,8 +948,9 @@ helpers.describe("Local server scan ownership", function()
 				world.during_scan = build
 				helpers.assert_eq(Servers.rescan(yes), false, "case " .. index)
 				helpers.assert_eq(world.logged("error", "port scan could not start"), 1)
-				helpers.assert_eq(Servers.cancel(), false)
 				world.during_scan = nil
+				helpers.assert_eq(Servers.rescan(yes), false, "nobody waits for a scan that may never answer")
+				helpers.assert_eq(Servers.cancel(), false)
 				helpers.assert_eq(Servers.rescan(yes), false, "case " .. index)
 				helpers.assert_eq(#world.scans, 1)
 			end)
@@ -863,6 +963,7 @@ helpers.describe("Local server scan ownership", function()
 			world.during_scan = function(scan) scan.operation.failed, scan.operation.settled = true, true; return scan.operation end
 			helpers.assert_eq(Servers.rescan(yes, function(changed) done[#done + 1] = changed end), false)
 			helpers.assert_eq(done, { false })
+			helpers.assert_eq(world.scans[1].admission(), false, "a failed scan reads nothing more")
 			helpers.assert_eq(world.logged("error", "port scan could not start"), 1)
 			helpers.assert_eq(Servers.is_sweeping(), false)
 			world.during_scan = nil
@@ -928,6 +1029,19 @@ helpers.describe("Local server scan ownership", function()
 				helpers.assert_eq(Servers.cancel(), false)
 			end)
 		end
+	end)
+
+	helpers.it("a source lost during the scan probes nothing and answers its callers", function()
+		run(function(Servers, world)
+			local done = {}
+			Servers.rescan(yes, function(changed) done[#done + 1] = changed end)
+			world.source = nil
+			world.scanned()
+			world.pump()
+			helpers.assert_eq(#world.calls, 0)
+			helpers.assert_eq(done, { false })
+			helpers.assert_eq(world.logged("warn", "not admitted after its port scan"), 1)
+		end)
 	end)
 
 	helpers.it("a raising caller is reported and the others are still told", function()
