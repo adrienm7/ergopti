@@ -13,6 +13,10 @@
 
 const assert = require('node:assert/strict');
 const { mount, read } = require('../lib/comparer-mount.cjs');
+const { name } = require('../../lib/products.cjs');
+
+// The house layout, first of the ranking among the five below.
+const HOUSE = name('layout', 'slug');
 
 // The metrics the overview names, in the order of its tiles and face to face.
 const LEADERS = [
@@ -95,10 +99,10 @@ async function open(options) {
 async function openEight(columns) {
 	const page = await open({
 		saved: {
-			selected: ['qwerty', 'ergopti', 'ergol', 'bepo', 'colemak'],
+			selected: ['qwerty', HOUSE, 'ergol', 'bepo', 'colemak'],
 			table: { columns }
 		},
-		search: '?details=ergopti&versus=bepo'
+		search: `?details=${HOUSE}&versus=bepo`
 	});
 	page.comparer.addLayouts([copy(), partial(), awful()]);
 	await page.settle();
@@ -118,4 +122,17 @@ function run(name, main) {
 	);
 }
 
-module.exports = { LEADERS, page$, t, texts, measured, copy, partial, awful, open, openEight, run };
+module.exports = {
+	HOUSE,
+	LEADERS,
+	page$,
+	t,
+	texts,
+	measured,
+	copy,
+	partial,
+	awful,
+	open,
+	openEight,
+	run
+};
