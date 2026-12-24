@@ -1237,6 +1237,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-visual-geometry.cjs"],
 			"repro": "npm run test:visual-geometry"
+		},
+		{
+			"id": "editor-package",
+			"ordinal": 989,
+			"name": "the layout editor package sources behave as their formats and docs say",
+			"cmd": "node",
+			"args": ["tools/test/test-editor-package.cjs"],
+			"repro": "npm run test:editor-package"
 		}
 	]
 }

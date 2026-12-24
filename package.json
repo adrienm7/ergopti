@@ -1127,6 +1127,7 @@
 		"test:heat-key-label-contrast": "node ./tools/test/test-heat-key-label-contrast.cjs",
 		"test:layout-source": "node ./tools/test/test-layout-source.cjs",
 		"test:layout-source-compiler": "node ./tools/test/test-layout-source-compiler.cjs",
+		"test:editor-package": "node ./tools/test/test-editor-package.cjs",
 		"test:layout-editor-model": "node ./tools/test/test-layout-editor-model.cjs",
 		"test:layout-editor-unicode-names": "node ./tools/test/test-layout-editor-unicode-names.cjs",
 		"test:layout-editor-target-exports": "node ./tools/test/test-layout-editor-target-exports.cjs",
