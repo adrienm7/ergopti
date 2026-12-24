@@ -1437,6 +1437,7 @@
 	"layout_editor.layer.no_modifier": "Ingen modifikator",
 	"layout_editor.layer.remove": "Fjern laget {id}",
 	"layout_editor.layer.selector": "Lag",
+	"layout_editor.lost.keylayout_added_records": "Lag eller døde taster, der var tilføjet ved siden af den importerede fil, blev erstattet af filens egne med samme navn.",
 	"layout_editor.lost.keylayout_ambiguous_compositions": "Nogle tvetydige kompositioner med døde taster beholdt kun deres første resultat.",
 	"layout_editor.lost.keylayout_ansi_projected_iso": "ANSI-tastaturet beskrives nu på ISO-grundlaget.",
 	"layout_editor.lost.keylayout_original_xml": "Den oprindelige .keylayout-fil bevares ikke længere byte for byte.",

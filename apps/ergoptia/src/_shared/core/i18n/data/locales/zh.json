@@ -1437,6 +1437,7 @@
 	"layout_editor.layer.no_modifier": "无修饰键",
 	"layout_editor.layer.remove": "移除层 {id}",
 	"layout_editor.layer.selector": "层",
+	"layout_editor.lost.keylayout_added_records": "在导入文件之外添加的层或死键已被文件中的同名项替换。",
 	"layout_editor.lost.keylayout_ambiguous_compositions": "部分有歧义的死键组合只保留了第一个结果。",
 	"layout_editor.lost.keylayout_ansi_projected_iso": "ANSI 键盘现在以 ISO 为基础描述。",
 	"layout_editor.lost.keylayout_original_xml": "原始 .keylayout 文件不再逐字节保留。",

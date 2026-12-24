@@ -367,6 +367,9 @@ bar's place and the backup format were decided by the agent on 2026-11-15, to re
 - An imported `.keylayout` stays verbatim (exportable unchanged) until « Convert to an editable source »: the
   generator's importer converts it exactly or refuses it; only after a refusal does the page offer « Convert
   approximately », which lists what it drops (sided modifiers, ANSI described on ISO, ambiguous compositions).
+  Both keep the records saved beside the XML (names, board, modifiers, keys, remaps, shortcuts, tap-holds, magic
+  tables, Windows and export settings, added layers and dead keys); an added layer or dead key whose id the file
+  already uses gives way to the file's, and the list says so.
 - The page downloads the source, `layers.toml`, a `.keylayout` per variant (ISO, ANSI) compiled in the browser and,
   on the site, the macOS bundle as one stored ZIP (`zip_writer.js`), the Linux XKB files as one stored ZIP (the
   `export-xkb` tree: symbols, `XCompose`, `xkb_types.txt`, `export.json`) and the Windows `.klc` (MSKLC bytes). The

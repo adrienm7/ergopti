@@ -1437,6 +1437,7 @@
 	"layout_editor.layer.no_modifier": "Sem modificador",
 	"layout_editor.layer.remove": "Remover a camada {id}",
 	"layout_editor.layer.selector": "Camada",
+	"layout_editor.lost.keylayout_added_records": "As camadas ou teclas mortas adicionadas ao lado do ficheiro importado foram substituídas pelas do ficheiro com o mesmo nome.",
 	"layout_editor.lost.keylayout_ambiguous_compositions": "Algumas composições ambíguas de teclas mortas mantiveram apenas o primeiro resultado.",
 	"layout_editor.lost.keylayout_ansi_projected_iso": "O teclado ANSI passa a ser descrito sobre a base ISO.",
 	"layout_editor.lost.keylayout_original_xml": "O ficheiro .keylayout original deixa de ser mantido byte a byte.",

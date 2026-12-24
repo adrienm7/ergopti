@@ -1437,6 +1437,7 @@
 	"layout_editor.layer.no_modifier": "Bez modifikátoru",
 	"layout_editor.layer.remove": "Odebrat vrstvu {id}",
 	"layout_editor.layer.selector": "Vrstva",
+	"layout_editor.lost.keylayout_added_records": "Vrstvy nebo mrtvé klávesy přidané k importovanému souboru byly nahrazeny stejnojmennými ze souboru.",
 	"layout_editor.lost.keylayout_ambiguous_compositions": "Některé nejednoznačné kompozice mrtvých kláves zachovaly jen svůj první výsledek.",
 	"layout_editor.lost.keylayout_ansi_projected_iso": "Klávesnice ANSI je nyní popsána na základě ISO.",
 	"layout_editor.lost.keylayout_original_xml": "Původní soubor .keylayout již není zachován bajt po bajtu.",

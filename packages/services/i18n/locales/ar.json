@@ -1437,6 +1437,7 @@
 	"layout_editor.layer.no_modifier": "بلا معدِّل",
 	"layout_editor.layer.remove": "إزالة الطبقة {id}",
 	"layout_editor.layer.selector": "الطبقة",
+	"layout_editor.lost.keylayout_added_records": "استُبدلت الطبقات أو المفاتيح الميتة المضافة إلى جانب الملف المستورد بنظيراتها في الملف التي تحمل الاسم نفسه.",
 	"layout_editor.lost.keylayout_ambiguous_compositions": "احتفظت بعض تركيبات المفاتيح الميتة الملتبسة بنتيجتها الأولى فقط.",
 	"layout_editor.lost.keylayout_ansi_projected_iso": "أصبحت لوحة المفاتيح ANSI موصوفة على أساس ISO.",
 	"layout_editor.lost.keylayout_original_xml": "لم يعد ملف .keylayout الأصلي محفوظًا بايتًا بايتًا.",

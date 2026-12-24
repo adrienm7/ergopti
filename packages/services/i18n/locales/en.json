@@ -1437,6 +1437,7 @@
 	"layout_editor.layer.no_modifier": "No modifier",
 	"layout_editor.layer.remove": "Remove the layer {id}",
 	"layout_editor.layer.selector": "Layer",
+	"layout_editor.lost.keylayout_added_records": "Layers or dead keys added beside the imported file were replaced by the file’s own of the same name.",
 	"layout_editor.lost.keylayout_ambiguous_compositions": "Some ambiguous dead-key compositions kept only their first result.",
 	"layout_editor.lost.keylayout_ansi_projected_iso": "The ANSI keyboard is now described on the ISO base.",
 	"layout_editor.lost.keylayout_original_xml": "The original .keylayout file is no longer kept byte for byte.",

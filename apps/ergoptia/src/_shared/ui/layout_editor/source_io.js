@@ -52,6 +52,17 @@ var LayoutSourceIO = (function () {
 	const FN_MODIFIER = { id: 'fn', mode: 'held', keys: ['Fn'] };
 	const REPEAT_ACTION = /^repeat_count_([0-9]+)$/;
 	const DEAD_KEY_PREFIX = 'dead_';
+	// The records saved beside an import's XML that a conversion carries whole.
+	// config-key-literal-ok: fields of the versioned layout format, not application config.
+	const ADDED_RECORDS = [
+		'modifiers',
+		'keys',
+		'remap',
+		'shortcuts',
+		'tap_holds',
+		'windows',
+		'magic'
+	];
 
 	const own = (value, key) => Object.prototype.hasOwnProperty.call(value, key);
 	const copy = (value) => JSON.parse(JSON.stringify(value));
@@ -598,9 +609,43 @@ var LayoutSourceIO = (function () {
 	}
 
 	/**
+	 * Adds the records a preserved document holds beside its XML to that XML's
+	 * conversion: its names, its board and every record of ADDED_RECORDS as they
+	 * are, its export settings over the file's, and its layers and dead keys after
+	 * the file's. One whose id the file already uses gives way, which lost reports.
+	 * @param {object} doc - The preserved document.
+	 * @param {object} converted - The structured source its XML converts to.
+	 * @param {string[]} lost - The conversion's losses, completed in place.
+	 * @returns {object} A new validated document.
+	 */
+	function withAddedRecords(doc, converted, lost) {
+		const added = copy(doc);
+		const next = Object.assign({}, converted, {
+			layout: added.layout,
+			physical: Object.assign(added.physical, converted.physical)
+		});
+		for (const field of ADDED_RECORDS) if (own(added, field)) next[field] = added[field];
+		let replaced = false;
+		for (const field of ['layers', 'dead_keys']) {
+			const ids = new Set((converted[field] || []).map((entry) => entry.id));
+			const kept = (added[field] || []).filter((entry) => !ids.has(entry.id));
+			if (kept.length) next[field] = (converted[field] || []).concat(kept);
+			if (kept.length < (added[field] || []).length) replaced = true;
+		}
+		if (replaced) lost.push('keylayout_added_records');
+		if (own(added, 'exports')) {
+			const macos = Object.assign({}, (converted.exports || {}).macos, added.exports.macos);
+			next.exports = Object.assign({}, converted.exports, added.exports);
+			if (Object.keys(macos).length) next.exports.macos = macos;
+		}
+		return LayoutSource.validate(next);
+	}
+
+	/**
 	 * Converts a preserved import into structured records through the shared
 	 * compiler's importer, which compiles back to the same behaviour and refuses
-	 * what the records cannot hold. Only the original bytes are lost.
+	 * what the records cannot hold. The original bytes are lost, and an added
+	 * layer or dead key the file's own replaces (withAddedRecords).
 	 * @param {object} doc - A preserved document.
 	 * @returns {{doc: object, lost: string[]}}
 	 */
@@ -613,17 +658,10 @@ var LayoutSourceIO = (function () {
 			convention,
 			tables()
 		);
-		return { doc: structured, lost: ['keylayout_original_xml'] };
+		const lost = ['keylayout_original_xml'];
+		return { doc: withAddedRecords(doc, structured, lost), lost };
 	}
 
-	/**
-	 * Converts a preserved import the importer refuses, approximately, through
-	 * the composer reader: five character levels, dead keys with chaining and
-	 * terminators. The page offers it only after that refusal, with this list.
-	 * @param {object} doc - A preserved document.
-	 * @returns {{doc: object, lost: string[]}} The editable source and what the
-	 *   projection cannot hold (stable codes the page translates).
-	 */
 	/**
 	 * The keys of one composer level and the dead keys they reach, from a
 	 * composer source (a parsed .keylayout or a built-in reference). Dead-key
@@ -702,15 +740,11 @@ var LayoutSourceIO = (function () {
 		const editable = {
 			format: doc.format,
 			version: doc.version,
-			layout: copy(doc.layout),
 			physical: { base: 'iso' },
 			layers
 		};
 		if (converted.deadKeys.length) editable.dead_keys = converted.deadKeys;
-		for (const field of ['modifiers', 'keys', 'remap', 'shortcuts', 'windows', 'exports'])
-			if (own(doc, field)) editable[field] = copy(doc[field]);
-		LayoutSource.validate(editable);
-		return { doc: editable, lost };
+		return { doc: withAddedRecords(doc, editable, lost), lost };
 	}
 
 	/**

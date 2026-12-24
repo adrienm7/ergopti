@@ -1437,6 +1437,7 @@
 	"layout_editor.layer.no_modifier": "Değiştirici yok",
 	"layout_editor.layer.remove": "{id} katmanını kaldır",
 	"layout_editor.layer.selector": "Katman",
+	"layout_editor.lost.keylayout_added_records": "İçe aktarılan dosyanın yanına eklenen katmanlar veya ölü tuşlar, dosyadaki aynı adlı olanlarla değiştirildi.",
 	"layout_editor.lost.keylayout_ambiguous_compositions": "Bazı belirsiz ölü tuş bileşimleri yalnızca ilk sonuçlarını korudu.",
 	"layout_editor.lost.keylayout_ansi_projected_iso": "ANSI klavye artık ISO tabanında tanımlanıyor.",
 	"layout_editor.lost.keylayout_original_xml": "Özgün .keylayout dosyası artık bayt bayt korunmuyor.",
