@@ -154,7 +154,9 @@ var AnswerCharts = (function () {
 		var thick = ROW * scale;
 		var bar = 0;
 		var x = function (value) {
-			return left + (value / top) * Math.max(0, right - left);
+			// Rows of zeros have no largest value to be in proportion to: their bars are empty.
+			var share = top > 0 ? value / top : 0;
+			return left + share * Math.max(0, right - left);
 		};
 		var marks = '';
 		values.forEach(function (value, i) {
