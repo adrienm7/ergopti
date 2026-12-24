@@ -687,7 +687,6 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
   - [ ] 8. A generated documentation site (ergopti.fr/docs) built from the module READMEs and how-tos.
   - [ ] 9. Supply chain: npm provenance, an SBOM per release, Dependabot grouped per module, the OpenSSF Scorecard
        badge.
-  - [ ] 10. Contributor onboarding: issue and PR templates with module labels, good-first-issue, CODEOWNERS.
   - [ ] 11. A deprecation policy (a warning for at least one major version before removal), checked by a gate.
 - [ ] **Rename drill on every root and every OS** (maintainer, 2026-12-15). `tools/ci/rename-drill.cjs` runs in
       the Common integration lot and moves only the movable roots no file spells any more (`--list` shows which).
