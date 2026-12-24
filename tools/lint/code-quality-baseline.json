@@ -1,10 +1,10 @@
 {
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
-		"files": 4195,
-		"total": 18471,
+		"files": 4189,
+		"total": 18459,
 		"complex_function": 3172,
-		"dead_export": 873,
+		"dead_export": 861,
 		"long_function": 4941,
 		"duplicate_block": 3369,
 		"long_file": 5798,
@@ -23,9 +23,6 @@
 		},
 		"apps/ergoptia/src/_shared/core/fs/engine/module_source_identity.lua": {
 			"complex_function": 1
-		},
-		"apps/ergoptia/src/_shared/core/fs/engine/ports.lua": {
-			"dead_export": 1
 		},
 		"apps/ergoptia/src/_shared/core/fs/engine/storage_owned.lua": {
 			"complex_function": 1,
@@ -58,29 +55,19 @@
 			"complex_function": 2,
 			"long_function": 1
 		},
-		"apps/ergoptia/src/_shared/core/lifecycle/engine/reload/gate.lua": {
-			"dead_export": 1
-		},
 		"apps/ergoptia/src/_shared/core/lifecycle/engine/shutdown/quit_admission.lua": {
 			"dead_export": 4
 		},
 		"apps/ergoptia/src/_shared/core/logger/engine/init.lua": {
 			"complex_function": 1,
-			"dead_export": 2,
 			"long_file": 4,
 			"long_function": 1
-		},
-		"apps/ergoptia/src/_shared/core/logger/engine/log_export.lua": {
-			"dead_export": 1
 		},
 		"apps/ergoptia/src/_shared/core/network/data/pac_helpers.js": {
 			"complex_function": 2
 		},
 		"apps/ergoptia/src/_shared/core/network/engine/failure.lua": {
 			"complex_function": 1
-		},
-		"apps/ergoptia/src/_shared/core/network/engine/field_check_network.lua": {
-			"dead_export": 3
 		},
 		"apps/ergoptia/src/_shared/core/network/engine/http_redirect.lua": {
 			"complex_function": 4,
@@ -262,18 +249,12 @@
 			"complex_function": 1,
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/core/ui/engine/error_dialog_core.lua": {
-			"dead_export": 1
-		},
 		"apps/ergoptia/src/_shared/core/ui/engine/native_app_switcher_owner.lua": {
 			"complex_function": 4,
 			"long_function": 1
 		},
 		"apps/ergoptia/src/_shared/core/ui/engine/tooltip/llm_line.lua": {
 			"complex_function": 1
-		},
-		"apps/ergoptia/src/_shared/core/ui/engine/tooltip/tint.lua": {
-			"dead_export": 1
 		},
 		"apps/ergoptia/src/_shared/core/ui/engine/webview/document_lease.lua": {
 			"complex_function": 1,
@@ -1078,7 +1059,7 @@
 			"long_function": 2
 		},
 		"apps/ergoptia/src/_shared/tests/lua/metrics/aggregation_corpus.lua": {
-			"dead_export": 2
+			"dead_export": 1
 		},
 		"apps/ergoptia/src/_shared/tests/lua/metrics/parent_contract.lua": {
 			"duplicate_block": 1,
@@ -12222,7 +12203,7 @@
 		},
 		"packages/services/ai/src/common/engine/local_servers/ports_core.lua": {
 			"complex_function": 2,
-			"dead_export": 7,
+			"dead_export": 6,
 			"duplicate_block": 2,
 			"long_file": 3
 		},
