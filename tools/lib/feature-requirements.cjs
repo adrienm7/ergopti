@@ -37,7 +37,6 @@ const repoPaths = require('./repo-paths.cjs');
 const { parse: parseToml } = require('smol-toml');
 const { appPath } = require('./paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
 const MANIFEST_PATH = appPath('_shared/settings/data/features/manifest.toml');
 const VOCABULARY_PATH = appPath('_shared/settings/data/features/requirements.toml');
 const GENERATOR_PATH = appPath('macos/keyboard/engine/runtime/generator.lua');
@@ -220,13 +219,12 @@ function stripLuaComments(src) {
 /**
  * Strips line comments that start a line or follow whitespace, and blocks.
  * @param {string} src Source text.
- * @param {string} marker Line comment marker.
+ * @param {string} marker Line comment marker, no character of which is special in a pattern.
  * @param {RegExp} block Block comment pattern.
  * @returns {string}
  */
 function stripLineComments(src, marker, block) {
-	const escaped = marker.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-	const line = new RegExp(`(^|[ \\t])${escaped}.*$`, 'gm');
+	const line = new RegExp(`(^|[ \\t])${marker}.*$`, 'gm');
 	return src.replace(block, '').replace(line, '$1');
 }
 
