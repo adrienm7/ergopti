@@ -190,6 +190,7 @@ graph TD
         MACOS_runtime_owner_ports["RuntimeOwnerPorts.lua"]
         MACOS_screen_text_native["ScreenTextNative.lua"]
         MACOS_sequence_host["SequenceHost.lua"]
+        MACOS_shared_file["SharedFile.lua"]
         MACOS_shell_runner["ShellRunner.lua"]
         MACOS_speech["Speech.lua"]
         MACOS_storage["Storage.lua"]
