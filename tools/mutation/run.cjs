@@ -4,10 +4,10 @@
  * ==============================================================================
  * MODULE: Driver Mutation Testing
  * DESCRIPTION:
- * Changes the Lua and AutoHotkey code of a module one small piece at a time and
- * requires the driver's unit tests to notice each change. JavaScript and
- * TypeScript modules use Stryker; this command covers the two languages it
- * does not know, with the same rule: 100 %.
+ * Changes the Lua, AutoHotkey and Go code of a module one small piece at a time
+ * and requires its unit tests to notice each change. JavaScript and TypeScript
+ * modules use Stryker; this command covers the three languages it does not
+ * know, with the same rule: 100 %.
  *
  * FEATURES & RATIONALE:
  * 1. Verdicts are kept in .mutation-cache/ and reused while the source file and
@@ -36,6 +36,7 @@ const { readConfig } = require('./config.cjs');
 const { listMutants, applyMutant } = require('./mutants.cjs');
 const { treeFiles, openSandboxes, twins } = require('./sandbox.cjs');
 const { openLuaLane } = require('./lua-lane.cjs');
+const { listGoMutants, openGoLane } = require('./go-lane.cjs');
 
 const CACHE_DIR = path.join(REPO_ROOT, '.mutation-cache');
 const LOAD_BATCH = 400;
@@ -109,12 +110,13 @@ function collect(config, files, options) {
 	let mutants = [];
 	for (const [file, lanes] of chosen) {
 		const source = fs.readFileSync(path.join(REPO_ROOT, file), 'utf8');
-		const language = { '.lua': 'lua', '.ahk': 'ahk' }[path.extname(file)];
-		if (!language) throw new Error(`${file}: only Lua and AutoHotkey are mutated here`);
+		const language = { '.lua': 'lua', '.ahk': 'ahk', '.go': 'go' }[path.extname(file)];
+		if (!language) throw new Error(`${file}: only Lua, AutoHotkey and Go are mutated here`);
 		const lines = source.split('\n');
 		const paths = twins(file, files);
 		const hash = digest(source).slice(0, 16);
-		for (const mutant of listMutants(source, language))
+		const listed = language === 'go' ? listGoMutants(file) : listMutants(source, language);
+		for (const mutant of listed)
 			mutants.push({
 				...mutant,
 				file,
@@ -143,7 +145,8 @@ function pending(name, lane, mutants, cache) {
 	const same = (list) => list.every(([file, hash]) => lane.hashOf(file) === hash);
 	const todo = [];
 	for (const mutant of mutants) {
-		if (!mutant.lanes.includes(name) || DEAD.includes(mutant.state)) continue;
+		const settled = mutant.settled || DEAD.includes(mutant.state);
+		if (!mutant.lanes.includes(name) || settled) continue;
 		const tests = lane.select(mutant.paths, mutant);
 		const id = `${name}:${mutant.file}:${mutant.hash}:${mutant.start}:${mutant.end}:${mutant.replacement}`;
 		const known = cache.get(id);
@@ -159,6 +162,7 @@ function pending(name, lane, mutants, cache) {
 
 /** Runs one mutant in a worker's sandbox and restores the source. */
 async function judge(lane, { mutant, tests }, worker, root) {
+	if (lane.judgeMutant) return lane.judgeMutant(worker, mutant, tests);
 	const expected = lane.baseline && (await lane.baseline(worker, tests));
 	const write = (text) => {
 		for (const file of mutant.paths) fs.writeFileSync(path.join(root, file), text);
@@ -280,7 +284,9 @@ async function main() {
 	const { mutants, total } = collect(config, files, options);
 	console.log(`${total} mutants listed, ${mutants.length} to judge`);
 	if (options.list) return 0;
-	const sandboxes = openSandboxes(options.workers, files);
+	// The Go lane compiles through an overlay: it needs no copy of the tree.
+	const copied = config.targets.some(({ lane }) => lane !== 'go');
+	const sandboxes = openSandboxes(copied ? options.workers : 0, files);
 	const interrupt = () => {
 		sandboxes.dispose();
 		process.exit(130);
@@ -299,10 +305,13 @@ async function main() {
 			const own = config.targets.filter(({ lane }) => lane === name);
 			const tests = (file) => own.some((target) => target.tests(file));
 			// Wine is asked for only by a module that mutates AutoHotkey.
-			const lane =
-				name === 'windows'
-					? await require('./ahk-lane.cjs').openAhkLane({ tests, roots: sandboxes.roots })
-					: await openLuaLane({ driver: name, tests, files, roots: sandboxes.roots, cache, each });
+			const open = {
+				windows: () => require('./ahk-lane.cjs').openAhkLane({ tests, roots: sandboxes.roots }),
+				go: () => openGoLane({ tests, each })
+			}[name];
+			const lane = open
+				? await open()
+				: await openLuaLane({ driver: name, tests, files, roots: sandboxes.roots, cache, each });
 			try {
 				await runLane(name, lane, mutants, context);
 			} finally {

@@ -25,7 +25,7 @@ const path = require('node:path');
 const { REPO_ROOT, expand } = require('../lib/repo-paths.cjs');
 
 const CONFIG_SUFFIX = '.mutation.json';
-const LANES = ['linux', 'macos', 'windows'];
+const LANES = ['linux', 'macos', 'windows', 'go'];
 const MIN_REASON = 20;
 
 /** Refuses an object holding another key than the ones listed. */

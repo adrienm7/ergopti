@@ -1,0 +1,10 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "go",
+			"mutate": ["{ergoptia.shared}/core/network/native/go/**/*.go", "!**/*_test.go"]
+		}
+	],
+	"equivalents": []
+}

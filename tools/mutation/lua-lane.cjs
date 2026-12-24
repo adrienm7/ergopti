@@ -230,4 +230,4 @@ async function openLuaLane(options) {
 	return lane;
 }
 
-module.exports = { openLuaLane };
+module.exports = { openLuaLane, run };
