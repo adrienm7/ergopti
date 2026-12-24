@@ -544,6 +544,19 @@ class DeactivationTests(shared.ActivationTestCase):
         machine.tools.remove("kwriteconfig6")
         self.assertEqual(self.clean(), (CleanupStatus.FAILED, ""))
 
+    def test_a_write_its_tool_reports_as_failed_is_a_failure(self):
+        """Even when the value read back is the one asked for."""
+        machine = self.settings("kreadconfig6", "kwriteconfig6", LayoutList="ergopti,us")
+        machine.values.update(VariantList=",", DisplayNames="E,US")
+
+        def write(words, _):
+            machine.values["DisplayNames"] = words[-1]
+            return 1, "late error\n"
+
+        machine.answer(shared.KDE_WRITE + "DisplayNames", write)
+        self.assertEqual(self.clean()[0], CleanupStatus.FAILED)
+        self.assertEqual(machine.values["DisplayNames"], "US")
+
     def test_a_refused_first_kde_write_stops_there(self):
         machine = self.settings("kreadconfig6", "kwriteconfig6", LayoutList="ergopti")
         machine.values["DisplayNames"] = "E"
@@ -627,6 +640,8 @@ class ActivationPhaseTests(shared.ActivationTestCase):
                 ("KDE",),
                 "MANUAL\n" + self.NOT_DONE,
             ),
+            ("GNOME", ("gnome", "x11"), "x11", True, ["gnome", "x11"], ("KDE",), self.DONE),
+            ("KDE", ("kde",), "wayland", True, ["kde", "x11"], ("GNOME",), self.DONE),
             ("KDE", ("kde", "x11"), "x11", True, ["kde", "x11"], ("GNOME",), self.DONE),
             (
                 "Hyprland",

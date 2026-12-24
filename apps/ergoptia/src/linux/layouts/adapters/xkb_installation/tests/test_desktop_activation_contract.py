@@ -389,6 +389,17 @@ class IdentityTests(ActivationTestCase):
         commands.answer("runuser", error=TIMEOUT)
         self.assertIsNone(activation.rerun_unprivileged(["p"]))
 
+    def test_no_desktop_user_starts_nothing(self):
+        commands = self.commands("runuser", "sudo", "su")
+        self.assertEqual(output_of(activation.rerun_unprivileged, ["p"]), (None, ""))
+        self.assertEqual(commands.calls, [])
+
+    def test_the_home_without_another_user(self):
+        self.environ["HOME"] = "/home/here"
+        self.assertEqual(
+            activation.resolve_user_identity(), (Path("/home/here"), os.getuid(), os.getgid())
+        )
+
     def test_the_announcement_precedes_the_childs_output(self):
         commands = self.commands("su")
         self.environ["SUDO_USER"] = "me"
@@ -456,6 +467,8 @@ class CommandTests(ActivationTestCase):
                 + "".join("      %s\n" % line for line in lines[:10]),
             ),
         )
+        commands.answer("tool", code=4)
+        self.assertEqual(run(), (False, "   ⚠️  Label : échec (code 4).\n"))
         commands.answer("tool", error=OSError("denied"))
         self.assertEqual(
             run(), (False, "   ⚠️  Label : impossible de lancer la commande (denied).\n")
@@ -709,6 +722,11 @@ class GnomeTests(ActivationTestCase):
         self.assertEqual(activation.gnome_activate_when_listed("xkb:x"), "unlisted")
         self.assertAlmostEqual(self.clock[0] - started, 10.0, delta=0.21)
         self.assertGreaterEqual(self.clock[0] - started, 10.0)
+        self.clock[0] = 0.0
+        asked.reset_mock()
+        with mock.patch.object(activation, "WAYLAND_READBACK_SECONDS", 0.4):
+            activation.gnome_activate_when_listed("xkb:x")
+        self.assertEqual(asked.call_count, 3, "the deadline itself is the end")
 
 
 # ==================

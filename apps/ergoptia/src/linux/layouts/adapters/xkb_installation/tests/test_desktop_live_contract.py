@@ -172,6 +172,29 @@ class X11Tests(shared.ActivationTestCase):
         expected = keymap("pc+ergol", {1: "e"})
         self.assertEqual(activation.keymap_held_group(bare, expected, "ergol"), 1)
 
+    def test_a_text_without_the_probe_keys_proves_nothing(self):
+        layout = 'xkb_symbols "pc+ergol" {'
+        other = 'xkb_symbols "pc+us" {'
+        unnamed = 'xkb_symbols "(unnamed)" {'
+        self.assertIsNone(activation.keymap_held_group(unnamed, other, "ergol"))
+        self.assertIs(activation.keymap_carries_layout(layout, other, "ergol"), False)
+        self.assertIs(activation.keymap_carries_layout(other, layout, "ergol"), False)
+        # Only the groups a keymap has are candidates, bare or numbered.
+        held = keymap("(unnamed)", {1: "e"})
+        for text in (held, held.replace("symbols[Group1]= ", "")):
+            self.assertIsNone(activation.keymap_held_group(text, layout, "ergol"))
+
+    def test_a_key_outside_the_number_row_is_no_evidence(self):
+        expected = keymap("pc+ergol", {1: "e"})
+        held = expected.replace("key <TLDE>", "key <AE13> { [ yen ] };\nkey <TLDE>")
+        self.assertIs(activation.keymap_carries_layout(held, expected, "ergol"), True)
+
+    def test_the_names_other_programs_read(self):
+        """The tray maps the codes to its texts; the kernel gives the process its name."""
+        self.assertEqual(activation.WAYLAND_SESSION_UNSUPPORTED, "session_unsupported")
+        self.assertEqual(activation.WAYLAND_NEEDS_RELOGIN, "needs_relogin")
+        self.assertEqual(activation.GNOME_SHELL_PROCESS, "gnome-shell")
+
     def test_the_closed_codes(self):
         commands = self.commands()
         environ = {"XDG_SESSION_TYPE": "x11"}
@@ -427,6 +450,18 @@ class SelectionTests(shared.ActivationTestCase):
         self.machine.ignored.add("LayoutList")
         self.assertIs(self.select("ergol_live", selection, activation._kde_select), False)
         self.assertEqual(reloads.call_count, 2)
+
+    def test_the_slot_in_use_is_the_one_without_a_variant(self):
+        self.machine.values.update(
+            {
+                "LayoutList": "us,ergol,ergol_live",
+                "VariantList": ",x,",
+                "input:kb_layout": "us,ergol,ergol_live",
+                "input:kb_variant": ",x,",
+            }
+        )
+        for desktop in ("kde", "hyprland"):
+            self.assertEqual(self.read(desktop).slot_in_use, "ergol_live", desktop)
 
     def test_kde_writes_only_what_is_needed(self):
         self.machine.values.update(LayoutList="us", Use="TRUE")
