@@ -50,7 +50,7 @@ local function with_record(failing, body)
 	local record, original_rename, previous = {}, os.rename, package.loaded.ffi
 	local open_paths = {}
 	local C = setmetatable({}, { __index = function(_, symbol)
-		local name = symbol:match("^ergopti_private_(%a+)$")
+		local name = symbol:match("^ergopti_private_file_(%a+)$")
 		return function(first, ...)
 			local result = real_ffi.C[symbol](first, ...)
 			local target = name == "open" and first or open_paths[tonumber(first)]
@@ -105,10 +105,10 @@ helpers.describe("private file: creation", function()
 	helpers.it("uses descriptor 0 like any other, which a daemon without a standard input gets", function()
 		local synced, previous, rename, remove = {}, package.loaded.ffi, os.rename, os.remove
 		package.loaded.ffi = { cdef = function() end, C = {
-			ergopti_private_open = function() return 0 end,
-			ergopti_private_write = function(_, _, count) return count end,
-			ergopti_private_fsync = function(fd) synced[#synced + 1] = fd; return 0 end,
-			ergopti_private_close = function() return 0 end,
+			ergopti_private_file_open = function() return 0 end,
+			ergopti_private_file_write = function(_, _, count) return count end,
+			ergopti_private_file_fsync = function(fd) synced[#synced + 1] = fd; return 0 end,
+			ergopti_private_file_close = function() return 0 end,
 		} }
 		os.rename, os.remove = function() return true end, function() return true end
 		local ok, replaced = pcall(function() return helpers.fresh_module(MODULE).replace("/x/keys.json", "new") end)
