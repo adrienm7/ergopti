@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: macOS Release Archives Command Line Mutation Suite
  * DESCRIPTION:
- * Pins the command line of tools/build/macos-release-archives.cjs: its three
+ * Pins the command line of macos-release-archives.cjs: its three
  * forms, the developer-source refusals and the argument counts, with fake
  * native tools.
  * ==============================================================================
@@ -16,7 +16,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 
-import { cli, put, require, source, temporary } from './lib/macos-release.js';
+import { APP, cli, put, require, source, temporary } from './lib/macos-release.js';
 
 const { fakeTool } = require('./fake-native.cjs');
 const { createCIReceipt } = require(source('macos-release-archives.cjs'));
@@ -26,12 +26,12 @@ const sha = (value) => crypto.createHash('sha256').update(value).digest('hex');
 /** A bundle, its fake zip in `input` and an empty `output`. */
 function setup(t) {
 	const work = temporary(t);
-	const app = path.join(work, 'Ergoptia.app');
+	const app = path.join(work, `${APP}.app`);
 	const input = path.join(work, 'input');
 	const output = path.join(work, 'output');
 	const bytes = `ditto\n${app}`;
 	put(path.join(app, 'Contents', 'a'), 'ay');
-	put(path.join(input, 'Ergoptia.app.zip'), bytes);
+	put(path.join(input, `${APP}.app.zip`), bytes);
 	fs.mkdirSync(output);
 	return { work, app, input, output, bytes };
 }
@@ -60,22 +60,22 @@ test('the plain invocation creates and names both archives', (t) => {
 	const out = path.join(context.work, 'output');
 	const result = run(
 		t,
-		['Ergoptia.app', out].map((a) => path.resolve(context.work, a))
+		[`${APP}.app`, out].map((a) => path.resolve(context.work, a))
 	);
 	assert.deepEqual(result, {
 		status: 0,
-		stdout: 'Created Ergoptia.app.tar.xz\nCreated Ergoptia.app.zip\n',
+		stdout: `Created ${APP}.app.tar.xz\nCreated ${APP}.app.zip\n`,
 		stderr: ''
 	});
 });
 
 test('--ci-receipt then --ci-install, with relative paths and quarantine', (t) => {
 	const context = released(t);
-	const receipt = run(t, ['--ci-receipt', 'Ergoptia.app', 'input'], context.work);
+	const receipt = run(t, ['--ci-receipt', `${APP}.app`, 'input'], context.work);
 	assert.deepEqual(receipt, { status: 0, stdout: '', stderr: '' });
-	assert.equal(fs.existsSync(path.join(context.input, 'Ergoptia.app.ci-receipt.json')), true);
+	assert.equal(fs.existsSync(path.join(context.input, `${APP}.app.ci-receipt.json`)), true);
 	for (const extra of [[], ['stamp']]) {
-		fs.rmSync(path.join(context.output, 'Ergoptia.app'), { recursive: true, force: true });
+		fs.rmSync(path.join(context.output, `${APP}.app`), { recursive: true, force: true });
 		const result = run(t, ['--ci-install', 'input', 'output', ...extra], context.work);
 		assert.equal(result.status, 0, result.stderr);
 		const printed = JSON.parse(result.stdout);
@@ -83,7 +83,7 @@ test('--ci-receipt then --ci-install, with relative paths and quarantine', (t) =
 		assert.equal(printed.format, 'zip');
 		assert.equal(printed.sha256, sha(context.bytes));
 	}
-	fs.rmSync(path.join(context.output, 'Ergoptia.app'), { recursive: true, force: true });
+	fs.rmSync(path.join(context.output, `${APP}.app`), { recursive: true, force: true });
 	const bad = run(t, ['--ci-install', 'input', 'output', ''], context.work);
 	assert.match(bad.stderr, /The CI quarantine stamp is invalid\./);
 });
@@ -91,8 +91,8 @@ test('--ci-receipt then --ci-install, with relative paths and quarantine', (t) =
 test('a developer source build is never archived, receipted or left installed', (t) => {
 	const context = released(t, DEVELOPER);
 	for (const args of [
-		['--ci-receipt', 'Ergoptia.app', 'input'],
-		['Ergoptia.app', 'output']
+		['--ci-receipt', `${APP}.app`, 'input'],
+		[`${APP}.app`, 'output']
 	]) {
 		const result = run(t, args, context.work);
 		assert.notEqual(result.status, 0);

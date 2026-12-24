@@ -5,7 +5,7 @@
  * MODULE: macOS Bundle Manifest Mutation Suite
  * DESCRIPTION:
  * Pins every manifest refusal and the pure resolution of
- * tools/build/macos-bundle-payload.cjs.
+ * macos-bundle-payload.cjs.
  * ==============================================================================
  */
 
@@ -15,11 +15,12 @@ import test from 'node:test';
 
 import { put, refuses, require, source, temporary } from './lib/macos-release.js';
 
+const repoPaths = require('#paths');
 const payload = require(source('macos-bundle-payload.cjs'));
 
 const manifest = () => ({
 	description: 'd',
-	trees: [{ source: 'src/a', target: 'one', reason: 'r' }],
+	trees: [{ source: 'in/a', target: 'one', reason: 'r' }],
 	external: [{ target: 'built/x', owner: 'o', reason: 'r' }],
 	exclude: [{ group: 'docs', reason: 'r', patterns: ['**/*.md'] }]
 });
@@ -33,7 +34,7 @@ const edited = (change) => () => {
 
 test('a complete manifest parses, with its optional keys', () => {
 	const value = manifest();
-	value.trees.push({ source: 'src/b', target: 'two', reason: 'r', only: ['f', 'g/h'] });
+	value.trees.push({ source: 'in/b', target: 'two', reason: 'r', only: ['f', 'g/h'] });
 	value.external.push({ target: 'y', owner: 'o', reason: 'r', condition: 'c', root: 'resources' });
 	const parsed = parse(value);
 	assert.deepEqual(parsed.trees, value.trees);
@@ -42,7 +43,7 @@ test('a complete manifest parses, with its optional keys', () => {
 });
 
 test('the manifest location and glob helper are exported', () => {
-	assert.equal(payload.MANIFEST_REL, 'tools/build/macos-bundle-manifest.json');
+	assert.equal(payload.MANIFEST_REL, repoPaths.rel('tools.build', 'macos-bundle-manifest.json'));
 	assert.equal(payload.globToRegExp('a/*').test('a/b'), true);
 });
 
@@ -163,7 +164,7 @@ test('an external output names its owner, reason, condition and root', () => {
 test('the repository manifest loads from its declared place', (t) => {
 	const root = temporary(t);
 	put(path.join(root, payload.MANIFEST_REL), JSON.stringify(manifest()));
-	assert.equal(payload.loadManifest(root).trees[0].source, 'src/a');
+	assert.equal(payload.loadManifest(root).trees[0].source, 'in/a');
 });
 
 // ===== Resolution =====
@@ -172,19 +173,19 @@ const resolve = (value, tracked) => payload.resolvePayload(parse(value), tracked
 
 test('tracked files map to their targets, sorted, without the excluded ones', () => {
 	const value = manifest();
-	value.trees.push({ source: 'src/b', target: 'aaa', reason: 'r' });
+	value.trees.push({ source: 'in/b', target: 'aaa', reason: 'r' });
 	const { files, unfiltered } = resolve(value, [
-		'src/a/z',
-		'src/a/B',
-		'src/a/m.md',
-		'src/ab/no',
-		'src/a',
-		'src/b/k'
+		'in/a/z',
+		'in/a/B',
+		'in/a/m.md',
+		'in/ab/no',
+		'in/a',
+		'in/b/k'
 	]);
 	assert.deepEqual(files, [
-		{ source: 'src/b/k', target: 'aaa/k' },
-		{ source: 'src/a/B', target: 'one/B' },
-		{ source: 'src/a/z', target: 'one/z' }
+		{ source: 'in/b/k', target: 'aaa/k' },
+		{ source: 'in/a/B', target: 'one/B' },
+		{ source: 'in/a/z', target: 'one/z' }
 	]);
 	assert.deepEqual([...unfiltered].sort(), ['aaa/k', 'one/B', 'one/m.md', 'one/z']);
 });
@@ -192,7 +193,7 @@ test('tracked files map to their targets, sorted, without the excluded ones', ()
 test('the order does not depend on the input order', () => {
 	const value = manifest();
 	const names = ['c', 'a', 'd', 'b'];
-	const { files } = resolve(value, [...names.map((n) => `src/a/${n}`), 'src/a/x.md']);
+	const { files } = resolve(value, [...names.map((n) => `in/a/${n}`), 'in/a/x.md']);
 	assert.deepEqual(
 		files.map((file) => file.target),
 		['one/a', 'one/b', 'one/c', 'one/d']
@@ -202,13 +203,8 @@ test('the order does not depend on the input order', () => {
 test('an "only" list keeps exactly its files', () => {
 	const value = manifest();
 	value.trees[0].only = ['keep'];
-	value.trees.push({ source: 'src/b', target: 'two', reason: 'r' });
-	const { files, unfiltered } = resolve(value, [
-		'src/a/keep',
-		'src/a/other',
-		'src/b/f',
-		'src/b/g.md'
-	]);
+	value.trees.push({ source: 'in/b', target: 'two', reason: 'r' });
+	const { files, unfiltered } = resolve(value, ['in/a/keep', 'in/a/other', 'in/b/f', 'in/b/g.md']);
 	assert.deepEqual(
 		files.map((file) => file.target),
 		['one/keep', 'two/f']
@@ -222,23 +218,23 @@ test('a stale "only", an excluded "only" file or an empty tree is refused', () =
 		value.trees[0].only = list;
 		resolve(value, tracked);
 	};
-	refuses(only(['a', 'gone'], ['src/a/a']), 'src/a: "only" file is not tracked: gone');
-	refuses(only(['n.md'], ['src/a/n.md']), 'src/a: "only" file n.md is excluded by docs');
-	refuses(() => resolve(manifest(), ['src/a/n.md']), 'src/a: the tree stages no file');
+	refuses(only(['a', 'gone'], ['in/a/a']), 'in/a: "only" file is not tracked: gone');
+	refuses(only(['n.md'], ['in/a/n.md']), 'in/a: "only" file n.md is excluded by docs');
+	refuses(() => resolve(manifest(), ['in/a/n.md']), 'in/a: the tree stages no file');
 });
 
 test('a rule that no longer matches anything is refused', () => {
 	refuses(
-		() => resolve(manifest(), ['src/a/a']),
+		() => resolve(manifest(), ['in/a/a']),
 		'exclusion docs: pattern **/*.md matches no tracked file'
 	);
 	const value = manifest();
 	value.exclude[0].except = ['one/LICENSE.md'];
 	refuses(
-		() => resolve(value, ['src/a/a', 'src/a/n.md']),
+		() => resolve(value, ['in/a/a', 'in/a/n.md']),
 		'exclusion docs: exception one/LICENSE.md keeps no staged file'
 	);
-	assert.equal(resolve(value, ['src/a/LICENSE.md', 'src/a/n.md']).files.length, 1);
+	assert.equal(resolve(value, ['in/a/LICENSE.md', 'in/a/n.md']).files.length, 1);
 });
 
 test('the exclusion of one target is reported with its group and pattern', () => {

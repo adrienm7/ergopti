@@ -5,7 +5,7 @@
  * MODULE: macOS Release Aliases Mutation Suite
  * DESCRIPTION:
  * Pins the alias names, the staged former bundle and the command line of
- * tools/build/macos-release-aliases.cjs. ditto and the archive, signing and
+ * macos-release-aliases.cjs. ditto and the archive, signing and
  * feed owners are replaced by recorders.
  * ==============================================================================
  */
@@ -16,7 +16,16 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 
-import { cli, refuses, require, source, temporary, TOOLS } from './lib/macos-release.js';
+import {
+	APP,
+	cli,
+	FORMER,
+	refuses,
+	require,
+	source,
+	temporary,
+	TOOLS
+} from './lib/macos-release.js';
 
 const copies = [];
 let dittoResult = { status: 0, stderr: '' };
@@ -43,7 +52,7 @@ require.cache[identifiersFile].exports = identifiers;
 const aliases = require(source('macos-release-aliases.cjs'));
 
 const defaults = () => ({
-	release_assets: { one: 'Ergoptia.app.tar.xz', two: 'Ergoptia.app.zip', other: 'kept' },
+	release_assets: { one: `${APP}.app.tar.xz`, two: `${APP}.app.zip`, other: 'kept' },
 	release_install: {
 		macos_archives: [
 			{ asset_key: 'one', format: 'tar.xz' },
@@ -56,8 +65,8 @@ test('only the macOS archive names change, and the input is not modified', () =>
 	const input = defaults();
 	const copy = aliases.aliasDefaults(input);
 	assert.deepEqual(copy.release_assets, {
-		one: 'ErgoptiPlus.app.tar.xz',
-		two: 'ErgoptiPlus.app.zip',
+		one: `${FORMER.file_stem}.app.tar.xz`,
+		two: `${FORMER.file_stem}.app.zip`,
 		other: 'kept'
 	});
 	assert.deepEqual(copy.release_install, input.release_install);
@@ -65,10 +74,13 @@ test('only the macOS archive names change, and the input is not modified', () =>
 });
 
 test('the shared defaults are read when none are given', () => {
-	assert.deepEqual(aliases.aliasNames(), ['ErgoptiPlus.app.tar.xz', 'ErgoptiPlus.app.zip']);
+	assert.deepEqual(aliases.aliasNames(), [
+		`${FORMER.file_stem}.app.tar.xz`,
+		`${FORMER.file_stem}.app.zip`
+	]);
 	assert.deepEqual(aliases.aliasNames(defaults()), [
-		'ErgoptiPlus.app.tar.xz',
-		'ErgoptiPlus.app.zip'
+		`${FORMER.file_stem}.app.tar.xz`,
+		`${FORMER.file_stem}.app.zip`
 	]);
 });
 
@@ -100,7 +112,7 @@ test('the former bundle name must be a distinct .app name', (t) => {
 test('only the current bundle is an alias source', (t) => {
 	copies.length = 0;
 	refuses(
-		() => aliases.archiveAliases('/x/ErgoptiPlus.app', temporary(t)),
+		() => aliases.archiveAliases(`/x/${FORMER.file_stem}.app`, temporary(t)),
 		'The alias source must be the current application bundle.'
 	);
 	assert.equal(copies.length, 0);
@@ -115,24 +127,24 @@ test('the signed bundle is copied under the former name, archived, then unstaged
 	const previous = process.cwd();
 	process.chdir(work);
 	t.after(() => process.chdir(previous));
-	assert.deepEqual(aliases.archiveAliases('src/Ergoptia.app', 'deep/out'), ['made']);
+	assert.deepEqual(aliases.archiveAliases(`in/${APP}.app`, 'deep/out'), ['made']);
 	const destination = path.join(work, 'deep', 'out');
 	const [app, output, options] = created[0].args;
-	assert.equal(path.basename(app), 'ErgoptiPlus.app');
+	assert.equal(path.basename(app), `${FORMER.file_stem}.app`);
 	assert.equal(path.dirname(created[0].stage), destination);
 	assert.match(path.basename(created[0].stage), /^\.alias-bundle-/);
 	assert.equal(created[0].present, true);
 	assert.equal(output, destination);
 	assert.deepEqual(options, { defaults: aliases.aliasDefaults() });
 	assert.deepEqual(copies, [
-		['/usr/bin/ditto', [path.join(work, 'src', 'Ergoptia.app'), app], { encoding: 'utf8' }]
+		['/usr/bin/ditto', [path.join(work, 'in', `${APP}.app`), app], { encoding: 'utf8' }]
 	]);
 	assert.deepEqual(fs.readdirSync(destination), []);
 });
 
 test('a ditto or archive failure propagates and leaves no stage behind', (t) => {
 	const destination = temporary(t);
-	const call = () => aliases.archiveAliases('/x/Ergoptia.app', destination);
+	const call = () => aliases.archiveAliases(`/x/${APP}.app`, destination);
 	created.length = 0;
 	dittoResult = { status: 1, stderr: 'no space' };
 	refuses(call, 'ditto failed: 1\nno space');
@@ -171,12 +183,12 @@ test('the command line routes each operation with the alias defaults', (t) => {
 	const out = path.join(directory, 'out');
 	const expected = [
 		[
-			['archive', '/x/Ergoptia.app', out],
-			{ app: 'ErgoptiPlus.app', out, names: 'ErgoptiPlus.app.zip' }
+			['archive', `/x/${APP}.app`, out],
+			{ app: `${FORMER.file_stem}.app`, out, names: `${FORMER.file_stem}.app.zip` }
 		],
-		[['sign', 'd', 't', 'k'], { sign: ['d', 't', 'k', 'ErgoptiPlus.app.zip'] }],
-		[['appcast'], { appcast: ['seen', 'ErgoptiPlus.app.zip'] }],
-		[['names'], ['ErgoptiPlus.app.tar.xz', 'ErgoptiPlus.app.zip']]
+		[['sign', 'd', 't', 'k'], { sign: ['d', 't', 'k', `${FORMER.file_stem}.app.zip`] }],
+		[['appcast'], { appcast: ['seen', `${FORMER.file_stem}.app.zip`] }],
+		[['names'], [`${FORMER.file_stem}.app.tar.xz`, `${FORMER.file_stem}.app.zip`]]
 	];
 	for (const [args, result] of expected)
 		assert.deepEqual(run(t, args), {

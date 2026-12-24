@@ -5,7 +5,7 @@
  * MODULE: macOS Update Identity Mutation Suite
  * DESCRIPTION:
  * Pins the key, certificate, build-number and signature refusals of
- * tools/build/macos-update-identity.cjs with freshly generated keys, and its
+ * macos-update-identity.cjs with freshly generated keys, and its
  * command line with plutil and codesign replaced by a recording fake.
  * ==============================================================================
  */
@@ -74,7 +74,8 @@ test('only a strictly higher build number is fresh', () => {
 		['11a', '10'],
 		['a11', '10'],
 		['11.', '10'],
-		['', '10']
+		['', '10'],
+		['11.a5', '10']
 	])
 		assert.deepEqual(staleBuild(build, published), [staleLine(build, published)], build);
 	assert.deepEqual(staleBuild(undefined, '10'), [staleLine('absent', '10')]);
