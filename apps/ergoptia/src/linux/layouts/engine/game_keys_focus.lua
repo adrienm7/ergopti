@@ -246,10 +246,8 @@ end
 local function apply_layout()
 	local switcher = _deps.switcher()
 	local target, passing = wanted_layout(switcher)
-	if target == _selected then
-		_passing = passing and target ~= nil
-		return
-	end
+	-- Already asked for: a refusal of it stands until another layout is wanted.
+	if target == _selected then return end
 	if target ~= nil then
 		if _selected == nil then
 			local active = active_choice(switcher)
