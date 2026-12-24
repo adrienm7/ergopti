@@ -1,0 +1,18 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "linux",
+			"mutate": ["packages/services/ai/src/linux/**/*.lua", "{ergoptia.linux}/ai/ui/**/*.lua"],
+			"tests": [
+				"{ergoptia.linux}/tests/unit/ai/**/*.lua",
+				"{ergoptia.linux}/tests/unit/menu/**/*.lua",
+				"{ergoptia.linux}/tests/unit/settings/**/*.lua",
+				"{ergoptia.linux}/tests/unit/core/**/*.lua",
+				"{ergoptia.linux}/tests/unit/updater/**/*.lua",
+				"{ergoptia.linux}/tests/unit/shortcuts/**/*.lua"
+			]
+		}
+	],
+	"equivalents": []
+}
