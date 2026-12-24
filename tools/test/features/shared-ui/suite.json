@@ -1386,6 +1386,54 @@
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-view_drawings-behaviour.cjs"],
 			"repro": "node tools/test/test-mutation-view_drawings-behaviour.cjs"
+		},
+		{
+			"id": "mutation-config-cleanup-page",
+			"ordinal": 1034,
+			"name": "Configuration Cleanup Page Behaviour",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-config-cleanup-page.cjs"],
+			"repro": "node tools/test/test-mutation-config-cleanup-page.cjs"
+		},
+		{
+			"id": "mutation-error-dialog-page",
+			"ordinal": 1035,
+			"name": "Error Window Page Behaviour",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-error-dialog-page.cjs"],
+			"repro": "node tools/test/test-mutation-error-dialog-page.cjs"
+		},
+		{
+			"id": "mutation-layout-manager-page",
+			"ordinal": 1036,
+			"name": "Layout Manager Rendering And Bridge",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-layout-manager-page.cjs"],
+			"repro": "node tools/test/test-mutation-layout-manager-page.cjs"
+		},
+		{
+			"id": "mutation-layout-manager-rows",
+			"ordinal": 1037,
+			"name": "Layout Manager Rows",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-layout-manager-rows.cjs"],
+			"repro": "node tools/test/test-mutation-layout-manager-rows.cjs"
+		},
+		{
+			"id": "mutation-paths-editor-page",
+			"ordinal": 1038,
+			"name": "Folder Editor Behaviour",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-paths-editor-page.cjs"],
+			"repro": "node tools/test/test-mutation-paths-editor-page.cjs"
+		},
+		{
+			"id": "mutation-personal-info-editor-page",
+			"ordinal": 1039,
+			"name": "Personal Information Editor Behaviour",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-personal-info-editor-page.cjs"],
+			"repro": "node tools/test/test-mutation-personal-info-editor-page.cjs"
 		}
 	]
 }
