@@ -1,8 +1,8 @@
 {
 	"title": "Dvorak ou QWERTY : faut-il changer de disposition ?",
-	"description": "Dvorak et QWERTY mesurés sur les mêmes dix textes, ce que valent les anciennes études de vitesse, et le prix du changement : raccourcis, habitudes, accents.",
+	"description": "Dvorak et le QWERTY mesurés sur les mêmes dix textes, ce que valent les anciennes études de vitesse, et le prix du changement : raccourcis, habitudes, accents.",
 	"heading": "Dvorak ou QWERTY : faut-il changer ?",
-	"lead": "Sur le papier, Dvorak est bien plus confortable. QWERTY est partout, et aucun test équitable ne montre que Dvorak est plus rapide.",
+	"lead": "Sur le papier, Dvorak est bien plus confortable. Le QWERTY est partout, et aucun test équitable ne montre que Dvorak est plus rapide.",
 	"choose": {
 		"title": "En deux listes.",
 		"lead": "Le gain en mouvements est grand. Le gain en vitesse n’est pas prouvé.",
@@ -13,7 +13,7 @@
 				"Pour une disposition déjà présente dans l’ordinateur : Windows, macOS et Linux la fournissent."
 			],
 			"qwerty": [
-				"Pour travailler sur plusieurs ordinateurs : elle est gravée sur presque tous les claviers, et Dvorak sur presque aucun.",
+				"Pour travailler sur plusieurs ordinateurs : il est gravé sur presque tous les claviers, et Dvorak sur presque aucun.",
 				"Pour garder Ctrl avec Z, X, C et V côte à côte sous la main gauche.",
 				"Pour qui s’en trouve bien : réapprendre prend des semaines, parfois pour retrouver seulement la même vitesse."
 			]
@@ -47,7 +47,7 @@
 		"items": {
 			"english": {
 				"verdict": "Dvorak, très nettement",
-				"text": "Sur cinq textes anglais, Dvorak obtient {average.dvorak.en} de moyenne, quand QWERTY sert de référence à {average.qwerty.en}. Les doigts tapent {en.home_row.dvorak} des touches sans quitter leur rangée, contre {en.home_row.qwerty}. Ils parcourent {en.distance.dvorak} par caractère au lieu de {en.distance.qwerty}. QWERTY garde deux avantages : des auriculaires moins chargés et plus de roulements vers l’index."
+				"text": "Sur cinq textes anglais, Dvorak obtient {average.dvorak.en} de moyenne, quand le QWERTY sert de référence à {average.qwerty.en}. Les doigts tapent {en.home_row.dvorak} des touches sans quitter leur rangée, contre {en.home_row.qwerty}. Ils parcourent {en.distance.dvorak} par caractère au lieu de {en.distance.qwerty}. Le QWERTY garde deux avantages : des auriculaires moins chargés et plus de roulements vers l’index."
 			},
 			"speed": {
 				"verdict": "Rien de prouvé",
@@ -59,7 +59,7 @@
 			},
 			"shortcuts": {
 				"verdict": "QWERTY",
-				"text": "Dvorak envoie C, V et Z sous la main droite, celle qui tient souvent la souris. macOS a une réponse : un Dvorak qui redevient QWERTY tant que Commande est enfoncée."
+				"text": "Dvorak envoie C, V et Z sous la main droite, celle qui tient souvent la souris. Sur Mac, il existe une réponse : un Dvorak qui redevient QWERTY tant que Commande est enfoncée."
 			},
 			"systems": {
 				"verdict": "Égalité",
@@ -89,12 +89,12 @@
 			},
 			"qwerty": {
 				"strong": [
-					"Connue de tous, gravée partout, et supposée par tous les modes d’emploi.",
-					"Les raccourcis ont été choisis pour elle, et se touchent en bas à gauche.",
+					"Connu de tous, gravé partout, et supposé par tous les modes d’emploi.",
+					"Les raccourcis ont été choisis pour lui, et se touchent en bas à gauche.",
 					"Deux touches enchaînées vers l’index : {en.roll_in.qwerty} des paires, et {en.roll_in.dvorak} avec Dvorak."
 				],
 				"weak": [
-					"Deux touches sur trois obligent les doigts à quitter leur rangée.",
+					"Les doigts ne tapent que {en.home_row.qwerty} des touches sans quitter leur rangée.",
 					"Les index vont sans cesse au milieu du clavier : {en.lsb.qwerty} des paires, contre {en.lsb.dvorak}."
 				]
 			}
@@ -102,7 +102,7 @@
 	},
 	"figures": {
 		"title": "Dvorak face à la référence.",
-		"lead": "Notre note fixe QWERTY à {reference.en} sur chaque texte : celle de Dvorak se lit comme un écart avec elle."
+		"lead": "Notre note fixe le QWERTY à {reference.en} sur chaque texte : la note de Dvorak se lit donc comme un écart avec lui."
 	},
 	"boards": {
 		"title": "Voyelles d’un côté, consonnes de l’autre.",
@@ -112,7 +112,7 @@
 	"story": {
 		"title": "Un professeur contre une habitude.",
 		"text": [
-			"QWERTY remonte à Christopher Latham Sholes et aux machines à écrire des années {quoted.qwerty_decade_fr}. August Dvorak, professeur de pédagogie, dépose avec William Dealey le brevet d’une autre disposition, accordé en {quoted.patent}. Pour la dessiner, les deux ont compté les paires de lettres de l’anglais.",
+			"Le QWERTY remonte à Christopher Latham Sholes et aux machines à écrire des années {quoted.qwerty_decade_fr}. August Dvorak, professeur de pédagogie, dépose avec William Dealey le brevet d’une autre disposition, accordé en {quoted.patent}. Pour la dessiner, les deux ont compté les paires de lettres de l’anglais.",
 			"La promesse de vitesse est venue ensuite, et des économistes l’ont démontée dans « The Fable of the Keys ». Les comptages ont mieux vieilli que la promesse : chacun peut les refaire sur un texte, comme ici."
 		]
 	},
@@ -120,7 +120,7 @@
 		"title": "Ce qu’on demande souvent.",
 		"items": [
 			{
-				"question": "Dvorak est-elle plus rapide que QWERTY ?",
+				"question": "Dvorak est-elle plus rapide que le QWERTY ?",
 				"answer": "Aucune bonne étude ne le montre. Dans deux tests plus récents, les dactylos ont fini près de leur ancienne vitesse après une centaine d’heures. Aucun des deux n’avait de groupe QWERTY pour comparer."
 			},
 			{
@@ -128,12 +128,12 @@
 				"answer": "Des personnes le disent, mais nous n’avons trouvé aucune étude contrôlée. Pour une douleur qui dure, mieux vaut commencer par un médecin que par une disposition."
 			},
 			{
-				"question": "QWERTY a-t-elle été faite pour ralentir ?",
-				"answer": "L’histoire est célèbre, mais mal établie. Ce qui est sûr, c’est qu’elle a été dessinée pour une machine, et non pour le confort des doigts."
+				"question": "Le QWERTY a-t-il été conçu pour ralentir ?",
+				"answer": "L’histoire est célèbre, mais mal établie. Ce qui est sûr, c’est qu’il a été dessiné pour une machine, et non pour le confort des doigts."
 			},
 			{
 				"question": "Existe-t-il un entre-deux ?",
-				"answer": "Oui, Colemak. Elle garde beaucoup de touches de QWERTY et ses raccourcis, avec une note proche de celle de Dvorak en anglais."
+				"answer": "Oui, Colemak. Elle garde beaucoup de touches du QWERTY et ses raccourcis, avec une note proche de celle de Dvorak en anglais."
 			}
 		]
 	},

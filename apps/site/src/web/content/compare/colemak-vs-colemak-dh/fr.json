@@ -5,11 +5,11 @@
 	"lead": "La même disposition, à six lettres près. Colemak‑DH ménage l’index en anglais ; Colemak s’installe plus facilement et garde tous les raccourcis.",
 	"choose": {
 		"title": "Une petite différence.",
-		"lead": "Notre note n’en voit aucune sur nos dix textes : le confort et le côté pratique décident.",
+		"lead": "Notre note n’en voit aucune, sur aucun texte : le confort et le côté pratique décident.",
 		"items": {
 			"colemak": [
 				"Pour s’en servir sans rien installer sur un Windows récent.",
-				"Pour garder Ctrl+V sur sa touche de QWERTY.",
+				"Pour garder Ctrl+V sur sa touche du QWERTY.",
 				"Sur un clavier ordinaire, quand aller chercher D et H ne gêne pas."
 			],
 			"colemak-dh": [
@@ -59,11 +59,11 @@
 			},
 			"keyboards": {
 				"verdict": "Selon la forme",
-				"text": "Le changement a été pensé pour les claviers en colonnes, où la touche sous l’index est toute proche. Sur un clavier ordinaire, ses auteurs conseillent de décaler d’une touche le bas gauche : c’est l’Angle mod. Nous avons mesuré la version simple sur un clavier ISO ordinaire : ailleurs, le gain peut être différent."
+				"text": "Le changement a été pensé pour les claviers en colonnes, où la touche sous l’index est toute proche. Sur un clavier ordinaire, ses auteurs conseillent de décaler d’une touche le bas gauche : c’est l’Angle Mod. Nous avons mesuré la version simple sur un clavier ISO ordinaire : ailleurs, le gain peut être différent."
 			},
 			"learning": {
-				"verdict": "Colemak, depuis QWERTY",
-				"text": "Colemak‑DH laisse {kept.qwerty.colemak-dh} lettres sur leur touche de QWERTY, contre {kept.qwerty.colemak}. Pour qui tape déjà en Colemak, seules six lettres bougent, chacune sous le même doigt : bien moins qu’une nouvelle disposition."
+				"verdict": "Colemak, depuis le QWERTY",
+				"text": "Colemak‑DH laisse {kept.qwerty.colemak-dh} lettres sur leur touche du QWERTY, contre {kept.qwerty.colemak}. Pour qui tape déjà en Colemak, seules six lettres bougent, chacune sous le même doigt : bien moins qu’une nouvelle disposition."
 			},
 			"systems": {
 				"verdict": "Colemak",
@@ -77,7 +77,7 @@
 		"items": {
 			"colemak": {
 				"strong": [
-					"Davantage de frappe sans quitter la rangée de repos.",
+					"Davantage de frappes sans quitter la rangée de repos.",
 					"Plus ancienne, plus connue, et présente dans plus de systèmes.",
 					"Les quatre raccourcis d’édition restent côte à côte."
 				],
@@ -101,7 +101,7 @@
 		}
 	},
 	"figures": {
-		"title": "Dix textes, dix égalités.",
+		"title": "Des égalités partout.",
 		"lead": "Une note égale ne veut pas dire des mains égales : ici, les gains et les pertes s’annulent."
 	},
 	"boards": {
@@ -121,14 +121,14 @@
 		"items": [
 			{
 				"question": "Colemak‑DH est-elle meilleure que Colemak ?",
-				"answer": "Pour l’index en anglais, oui, d’après nos comptes. Colemak garde plus de frappe sur la rangée de repos, et le reste de nos mesures est identique ou presque."
+				"answer": "Pour l’index en anglais, oui, d’après nos comptes. Colemak garde plus de frappes sur la rangée de repos, et le reste de nos mesures est identique ou presque."
 			},
 			{
 				"question": "Faut-il quitter Colemak pour elle ?",
 				"answer": "Seulement si aller chercher D et H gêne vraiment. Six lettres demandent quelques jours, pour un gain que notre note globale ne voit pas."
 			},
 			{
-				"question": "Qu’est-ce que l’Angle mod ?",
+				"question": "Qu’est-ce que l’Angle Mod ?",
 				"answer": "Un décalage d’une touche des lettres du bas à gauche, pour garder le poignet gauche droit sur un clavier ordinaire. Il accompagne Colemak‑DH, mais c’est un choix à part."
 			},
 			{

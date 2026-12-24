@@ -22,6 +22,7 @@ import {
 	checkAverages,
 	checkClaims,
 	checkHalves,
+	checkLevelAverages,
 	measured,
 	percentFewer,
 	winsIn,
@@ -70,6 +71,8 @@ const MEASURES = [
 /** The layout the score is indexed on. */
 const REFERENCE = 'qwerty';
 const LANGUAGES = Object.keys(MAIN_TEXTS);
+/** What the tables of scores group the texts by. */
+const TEXT_GROUPS = [...LANGUAGES, 'code'];
 /** The class of a key both layouts give to the same letter. */
 const SAME_KEY = 'same-key';
 const SEPARATOR = '-vs-';
@@ -321,6 +324,7 @@ export function pairPage(lang, address) {
 	checkClaims(metrics, pair.claims, layouts);
 	checkHalves(metrics, pair.half ?? {}, layouts);
 	checkAverages(metrics, pair.averages ?? {});
+	checkLevelAverages(metrics, pair.level_averages ?? [], layouts);
 	checkFiles(pair.files, layouts);
 	const words = wordsOf(pair, layouts, language);
 	const [first, second] = layouts.map(({ model }) => letterKeys(model));
@@ -344,7 +348,7 @@ export function pairPage(lang, address) {
 				shared.map((letter) => first.get(letter))
 			)
 		})),
-		texts: LANGUAGES.map((id) => ({
+		texts: TEXT_GROUPS.map((id) => ({
 			language: id,
 			rows: metrics.corpora
 				.filter((corpus) => corpus.language === id)

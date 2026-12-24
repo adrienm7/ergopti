@@ -5,7 +5,7 @@
 	"lead": "Le bépo est une norme officielle, déjà dans Windows 11 et Linux. {@layout} demande moins d’efforts aux doigts, surtout en anglais.",
 	"choose": {
 		"title": "La reconnaissance ou le confort.",
-		"lead": "L’une a une institution derrière elle, l’autre de meilleures mesures.",
+		"lead": "Le bépo a une institution derrière lui, {@layout} de meilleures mesures.",
 		"items": {
 			"ergopti": [
 				"Pour l’anglais : {average.ergopti.en} de moyenne, contre {average.bepo.en} pour le bépo.",
@@ -52,11 +52,11 @@
 	},
 	"uses": {
 		"title": "Point par point.",
-		"lead": "L’aînée face à l’une de ses descendantes.",
+		"lead": "L’aîné face à l’une de ses descendantes.",
 		"items": {
 			"systems": {
 				"verdict": "Le bépo, et pour longtemps",
-				"text": "L’Afnor a fait du bépo une norme française en {quoted.norm_year}, et Microsoft l’a ensuite ajouté à Windows 11. Aucune autre disposition ergonomique du français n’a cela, ni {@layout} ni Optimot. Aucune ne l’aura sans doute jamais : la démarche a pris plus de quatre ans. Sous Linux, la variante « bepo_afnor » est celle que nous mesurons ; celle nommée « bepo » est plus ancienne."
+				"text": "L’AFNOR a fait du bépo une norme française en {quoted.norm_year}, et Microsoft l’a ensuite ajouté à Windows 11. Aucune autre disposition ergonomique du français n’a cela, ni {@layout} ni Optimot. Aucune ne l’aura sans doute jamais : la démarche a pris plus de quatre ans. Sous Linux, la variante « bepo_afnor » est celle que nous mesurons ; celle nommée « bepo » est plus ancienne."
 			},
 			"french": {
 				"verdict": "{@layout}",
@@ -64,7 +64,7 @@
 			},
 			"english": {
 				"verdict": "{@layout}, de loin",
-				"text": "Le bépo a été dessiné pour le français seul. En anglais, ses auriculaires font {en.pinky_load.bepo} du travail, contre {en.pinky_load.ergopti}, en grande partie parce que le W est tout à droite. Avec {@layout}, un même doigt tape deux lettres de suite {fewer.en.sfb.ergopti} moins souvent."
+				"text": "Le bépo a été dessiné pour le français seul. En anglais, ses auriculaires se chargent de {en.pinky_load.bepo} des frappes, contre {en.pinky_load.ergopti}, en grande partie parce que le W est tout à droite. Avec {@layout}, un même doigt tape deux lettres de suite {fewer.en.sfb.ergopti} moins souvent."
 			},
 			"accents": {
 				"verdict": "Égalité pour les accents courants",
@@ -72,7 +72,7 @@
 			},
 			"shortcuts": {
 				"verdict": "{@layout}, pour la main gauche",
-				"text": "C, V et Z sont à droite dans les deux cas. {@layout} répète copier, coller, couper et annuler sous ses touches accentuées, à gauche. Le bépo n’a pas d’équivalent."
+				"text": "C, V et Z sont à droite dans les deux cas. {@layout} répète copier, coller, couper et annuler sur ses touches accentuées, à gauche. Le bépo n’a pas d’équivalent."
 			},
 			"community": {
 				"verdict": "Le bépo",
@@ -88,7 +88,7 @@
 				"strong": [
 					"Presque deux fois moins de paires sur un même doigt : {fr.sfb.ergopti} contre {fr.sfb.bepo}.",
 					"Moins de changements de sens dans une même main : {fr.redirect.ergopti}, contre {fr.redirect.bepo}.",
-					"Des auriculaires plus légers en anglais : {en.pinky_load.ergopti} des touches, contre {en.pinky_load.bepo}."
+					"Des auriculaires moins chargés en anglais : {en.pinky_load.ergopti} des touches, contre {en.pinky_load.bepo}."
 				],
 				"weak": [
 					"Ni norme, ni présence d’origine dans un système.",
@@ -111,8 +111,8 @@
 		}
 	},
 	"figures": {
-		"title": "Devant sur dix textes sur dix.",
-		"lead": "L’écart est modeste en français et large en anglais. QWERTY est à {reference.fr} partout."
+		"title": "Devant sur tous les textes.",
+		"lead": "L’écart est modeste en français et large en anglais. Le QWERTY est à {reference.fr} partout."
 	},
 	"boards": {
 		"title": "La même idée à gauche, redessinée.",
@@ -122,7 +122,7 @@
 	"story": {
 		"title": "D’un wiki à une norme.",
 		"text": [
-			"Le bépo naît en {quoted.bepo_start} sur une liste de diffusion et un wiki, dans les pas de Dvorak. Des bénévoles comptent les lettres, comparent les touches deux à deux, votent, puis figent la disposition en {quoted.bepo_frozen}. L’Afnor l’accueille ensuite dans sa norme de clavier, à côté d’un AZERTY amélioré.",
+			"Le bépo naît en {quoted.bepo_start} sur une liste de diffusion et un wiki, dans les pas de Dvorak. Des bénévoles comptent les lettres, comparent les touches deux à deux, votent, puis figent la disposition en {quoted.bepo_frozen}. L’AFNOR l’accueille ensuite dans sa norme de clavier, à côté d’un AZERTY amélioré.",
 			"L’auteur d’{@layout} tapait en bépo avant de dessiner une autre disposition. Il en reste beaucoup : les voyelles sous la main gauche, les accents directs, et l’idée qu’une disposition se juge en comptant."
 		]
 	},
@@ -131,7 +131,7 @@
 		"items": [
 			{
 				"question": "Faut-il quitter le bépo pour {@layout} ?",
-				"answer": "Pour le français seul, le gain est réel mais modeste, et trois lettres sur vingt-six gardent leur touche. Beaucoup d’anglais ou des auriculaires fatigués sont de meilleures raisons."
+				"answer": "Pour le français seul, le gain est réel mais modeste, et seules {kept.each_other} lettres sur {kept.letters} gardent leur touche. Beaucoup d’anglais ou des auriculaires fatigués sont de meilleures raisons."
 			},
 			{
 				"question": "{@layout} sera-t-elle un jour dans Windows ?",

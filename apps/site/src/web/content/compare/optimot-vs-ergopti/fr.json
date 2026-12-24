@@ -68,8 +68,8 @@
 				"text": "{@layout}, {@app} et {@lab} sont sous licence MIT, et tout leur code est sur GitHub : chacun peut les utiliser, les modifier et les vendre. Optimot est sous licence {license.optimot}. On peut s’en servir au travail, la modifier et la partager sous la même licence, mais la vendre demande l’accord écrit de son auteur. Une licence qui interdit la vente n’est pas open source. Son auteur fournit le script de la version AutoHotkey ; nous n’avons pas trouvé de dépôt public."
 			},
 			"code": {
-				"verdict": "Deux choix opposés",
-				"text": "Pas de note ici : nous n’avons mesuré aucun texte de code. Les fichiers des deux dispositions montrent deux idées opposées. Optimot donne {keys.optimot.base} symboles sur {keys.symbols} avec une seule touche, comme ( ) / = et \", et met les chiffres sous Maj. {@layout} donne les chiffres avec une seule touche et place {keys.ergopti.option} symboles sous AltGr, tous sur les trois rangées de lettres, près des doigts au repos. L’auteur d’Optimot a mesuré un texte anglais plein de symboles et voit Optimot devant les dispositions anglaises ; {@layout} n’est pas dans cette comparaison."
+				"verdict": "Égalité, par deux chemins",
+				"text": "Sur trois projets en JavaScript, Python et Rust, les deux moyennes se valent : {average.optimot.code} et {average.ergopti.code}. Optimot donne {keys.optimot.base} symboles sur {keys.symbols} avec une seule touche, comme ( ) / = et \", et met les chiffres sous Maj. {@layout} fait l’inverse : les chiffres sont directs, et {keys.ergopti.option} symboles demandent AltGr. En Python, Maj ou AltGr y sert pour {code_python.modifier_usage.ergopti} des caractères, contre {code_python.modifier_usage.optimot}."
 			},
 			"learning": {
 				"verdict": "Pas encore de réponse",
@@ -126,8 +126,8 @@
 		}
 	},
 	"figures": {
-		"title": "Dix textes, une seule méthode.",
-		"lead": "QWERTY vaut {reference.fr} sur chaque texte, et une note plus haute est meilleure. Nous avons choisi les poids de cette note : les mesures comptent donc plus que le total."
+		"title": "Une seule méthode pour tous les textes.",
+		"lead": "Le QWERTY vaut {reference.fr} sur chaque texte, et une note plus haute est meilleure. Nous avons choisi les poids de cette note : les mesures comptent donc plus que le total."
 	},
 	"boards": {
 		"title": "Presque la même main gauche, une autre main droite.",
@@ -146,7 +146,7 @@
 		"items": [
 			{
 				"question": "Faut-il quitter Optimot pour {@layout} ?",
-				"answer": "Pour le français seul, pas vraiment. Sur Wikipédia en français, QWERTY a {reference.fr}, Optimot {fr.mark.optimot} et {@layout} {fr.mark.ergopti} : Optimot apporte déjà l’essentiel du gain. Beaucoup d’anglais ou beaucoup de chiffres sont de meilleures raisons."
+				"answer": "Pour le français seul, pas vraiment. Sur Wikipédia en français, le QWERTY a {reference.fr}, Optimot {fr.mark.optimot} et {@layout} {fr.mark.ergopti} : Optimot apporte déjà l’essentiel du gain. Beaucoup d’anglais ou beaucoup de chiffres sont de meilleures raisons."
 			},
 			{
 				"question": "Laquelle est la plus rapide ?",

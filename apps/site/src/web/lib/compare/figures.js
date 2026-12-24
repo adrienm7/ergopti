@@ -137,6 +137,20 @@ export function checkAverages(data, claims) {
 }
 
 /**
+ * Check the mean scores the words call level.
+ * @param {object} data The generated measures.
+ * @param {string[]} languages The languages of the texts.
+ * @param {{slug: string, metrics: string}[]} pair The two layouts.
+ * @throws {Error} When one of the two is ahead.
+ */
+export function checkLevelAverages(data, languages, pair) {
+	for (const language of languages) {
+		const ahead = aheadOnAverage(data, language, pair);
+		if (ahead !== LEVEL) throw new Error(`layout comparison: in ${language}, ${ahead} is ahead`);
+	}
+}
+
+/**
  * By how much of the other's value a layout is lower, in percent.
  * @param {object} data The generated measures.
  * @param {string} text A corpus or a language.
