@@ -4202,10 +4202,10 @@ function _source_recovery.run(paths, consume_held, existing)
 			end
 			if not selected_snapshot or not _resynchronise(selected_snapshot.source, selected_snapshot, snapshots)
 				or not _source_transaction_current(tx) then return false end
-			-- activate() retired the remapper's old private issuer epoch too.
+			-- activate() retired the old issuer epoch too; only combinations issue one.
 			if tx.engine then
 				local issuer = _input_ports.capture_input_owner(tx.engine)
-				if not issuer or not _input_ports.input_owner_current(issuer) or not _source_transaction_current(tx) then return false end
+				if tx.engine.has_combinations and (not issuer or not _input_ports.input_owner_current(issuer)) or not _source_transaction_current(tx) then return false end
 				_remapper_input_owner, tx.issuer = issuer, issuer
 			end
 			if tx.publisher then
@@ -4237,7 +4237,7 @@ function M.refresh_capture(layout, refresh, selected)
 	local function current()
 		return _source_cohort_current(tx) and package.loaded["layouts.adapters.xkb_capture"] == XkbCapture
 			and rawget(XkbCapture, "inverse_table") == inverse and rawget(XkbCapture, "inverse_current") == inverse_current
-			and (not tx.engine or _input_ports.input_owner_current(tx.issuer) == true)
+			and (not tx.engine or not tx.engine.has_combinations or _input_ports.input_owner_current(tx.issuer) == true)
 	end
 	local called, accepted = pcall(function()
 		-- Freeze the output roster before an inverse provider or menu callback runs.
