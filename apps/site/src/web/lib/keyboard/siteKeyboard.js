@@ -571,7 +571,10 @@ export function loadNavOverlay(type, model) {
 		navCache.set(
 			type,
 			Promise.all([
-				fetch(asset(NAV_LAYER_URL)).then((response) => response.text()),
+				fetch(asset(NAV_LAYER_URL)).then((response) => {
+					if (!response.ok) throw new Error(`The navigation preset: HTTP ${response.status}`);
+					return response.text();
+				}),
 				loadKeyboardLocale()
 			]).then(([toml, locale]) => {
 				const keys = {};
