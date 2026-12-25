@@ -1,4 +1,4 @@
---- tests/meta/corpus/test_corpus_transfer_job.lua
+--- tests/unit/metrics/engine/storage/test_transfer_job.lua
 
 --- ==============================================================================
 --- MODULE: Statistics Transfer Job Contract (macOS)

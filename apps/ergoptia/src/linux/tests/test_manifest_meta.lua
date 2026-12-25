@@ -24,7 +24,6 @@ return {
 	"tests.meta.corpus.test_corpus_keystats_aggregation",
 	"tests.meta.corpus.test_corpus_keystats_token_encoding",
 	"tests.meta.corpus.test_corpus_ledger_rows",
-	"tests.meta.corpus.test_corpus_transfer_job",
 	"tests.meta.corpus.test_corpus_vault_codec",
 	"tests.meta.corpus.test_corpus_vault_commands",
 	"tests.meta.corpus.test_corpus_ledger_rewrite",
