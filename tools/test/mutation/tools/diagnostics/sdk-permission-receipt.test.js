@@ -34,7 +34,7 @@ const {
 const EXTRA = [
 	rel('github.workflows', 'ci-macos.yml'),
 	rel('tools.test', 'test-macos-swift-launcher-ci.cjs'),
-	rel('tools.test', 'test-macos-dev-qualification-deferral.cjs')
+	rel('tools.test', 'test-macos-native-selectors.cjs')
 ];
 const OWN = rel('tools', 'diagnostics', 'sdk_permission_xctest_evidence.cjs');
 

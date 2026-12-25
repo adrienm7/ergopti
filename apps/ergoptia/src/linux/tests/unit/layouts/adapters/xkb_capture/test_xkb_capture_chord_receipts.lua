@@ -409,6 +409,14 @@ local function receipts()
 		end
 	end)
 
+	helpers.it("asks the desktop nothing more once a key moved during the chord read", function()
+		with_chords(function(capture, state, backend)
+			Session.during(state, "chord_sources", 1, function() key_event(capture, state, backend) state.calls = {} end)
+			assert_refused(capture, request(), CHANGED)
+			helpers.assert_eq(state.calls, {})
+		end)
+	end)
+
 	helpers.it("seals a receipt while nothing it saw has changed", function()
 		for _, change in ipairs({ Session.CHANGES["the session"], Session.CHANGES["the native map"], key_event,
 			function(capture, state) state.generation = 8 capture.source_generation() end }) do

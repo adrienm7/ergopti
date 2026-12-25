@@ -3,8 +3,8 @@
 ; ==============================================================================
 ; MODULE: Hotstrings End-to-End, Activation and Office Tagging
 ; DESCRIPTION:
-; CreateHotstring through its callback into the handler, the
-; case-sensitive cascade, ActivateHotstrings and the Microsoft Office
+; CreateHotstring through the matcher into the dispatcher, the
+; case-sensitive forms, ActivateHotstrings and the Microsoft Office
 ; tagging.
 ; ==============================================================================
 
@@ -15,15 +15,10 @@
 
 
 TestE2E_CaseSensSingleCharLowercase() {
-    ResetHotstringRecorders()
-    SimulateRegularApp()
-    ; Single-char "a → b" registers ONE conform spec. Firing its callback (the
-    ; lowercase form) yields the lowercase replacement "b".
-    CreateCaseSensitiveHotstrings("*?", "a", "b")
-    AssertEqual(1, _Stub_HotstringRegistrations.Length)
-    Cb := _Stub_HotstringRegistrations[1].callback
-    Cb()
-    AssertEqual("b", _Stub_RecordedSends[2].args[1])
+	; Single-char "a → b" registers ONE conform spec. Typed in lower case it
+	; yields the lowercase replacement "b".
+	_HTF_AssertBurst(_HTF_Fire(CreateCaseSensitiveHotstrings.Bind("*?", "a", "b"), "a"),
+		"{BackSpace 1}{Text}b", "z b", "one lower-case letter")
 }
 Test("End-to-end: case-sensitive 1-char lowercase 'a → b' fires correctly",
     TestE2E_CaseSensSingleCharLowercase)
@@ -59,70 +54,41 @@ Test("Hook integration: installed hook captures CreateHotstring instead of AHK b
     TestE2E_HookInstalledNoRealRegistration)
 
 TestE2E_AToB() {
-    ResetHotstringRecorders()
-    SimulateRegularApp()
-    ; This is the foundational "a → b" hotstring from the user's brief.
-    ; Typing "a" must delete one character and send "b". Typing "ac" then
-    ; produces "bc" because "c" is a normal keystroke that follows.
-    CreateHotstring("*", "a", "b")
-    Cb := _Stub_HotstringRegistrations[1].callback
-    Cb()
-    AssertEqual(3, _Stub_RecordedSends.Length)
-    AssertEqual("{BackSpace 1}", _Stub_RecordedSends[1].args[1])
-    AssertEqual("b", _Stub_RecordedSends[2].args[1])
+	; The foundational "a → b" hotstring: typing "a" deletes one character and
+	; sends "b"; typing "ac" then reads "bc", "c" being an ordinary key.
+	_HTF_AssertBurst(_HTF_Fire(CreateHotstring.Bind("*", "a", "b"), "a", , "c"),
+		"{BackSpace 1}{Text}b", "z bc", "« a » then « c »")
 }
-Test("End-to-end: 'a → b' callback deletes 1 and sends 'b'", TestE2E_AToB)
+Test("End-to-end: 'a → b' deletes 1 and sends 'b'", TestE2E_AToB)
 
 TestE2E_AbToAbc() {
-    ResetHotstringRecorders()
-    SimulateRegularApp()
-    ; The "ab → abc" example from the user's brief.
-    CreateHotstring("*", "ab", "abc")
-    Cb := _Stub_HotstringRegistrations[1].callback
-    Cb()
-    AssertEqual(3, _Stub_RecordedSends.Length)
-    AssertEqual("{BackSpace 2}", _Stub_RecordedSends[1].args[1])
-    AssertEqual("abc", _Stub_RecordedSends[2].args[1])
+	_HTF_AssertBurst(_HTF_Fire(CreateHotstring.Bind("*", "ab", "abc"), "ab"),
+		"{BackSpace 2}{Text}abc", "z abc", "« ab »")
 }
-Test("End-to-end: 'ab → abc' callback deletes 2 and sends 'abc'", TestE2E_AbToAbc)
+Test("End-to-end: 'ab → abc' deletes 2 and sends 'abc'", TestE2E_AbToAbc)
 
 TestE2E_LongAbbreviation() {
-    ResetHotstringRecorders()
-    SimulateRegularApp()
-    CreateHotstring("*", "approximately", "≈")
-    Cb := _Stub_HotstringRegistrations[1].callback
-    Cb()
-    AssertEqual("{BackSpace 13}", _Stub_RecordedSends[1].args[1])
-    AssertEqual("≈", _Stub_RecordedSends[2].args[1])
+	_HTF_AssertBurst(_HTF_Fire(CreateHotstring.Bind("*", "approximately", "≈"), "approximately"),
+		"{BackSpace 13}{Text}≈", "z ≈", "a long trigger")
 }
 Test("End-to-end: long abbreviation produces correct BackSpace count and unicode replacement",
     TestE2E_LongAbbreviation)
 
 TestE2E_FinalResultPreservesEndChar() {
-    ResetHotstringRecorders()
-    SimulateRegularApp()
-    CreateHotstring("", "btw", "by the way", Map("FinalResult", true))
-    Cb := _Stub_HotstringRegistrations[1].callback
-    Cb()
-    ; Without `*` the hotstring fires on an end character; A_EndChar is "" in
-    ; our manual call, so the third send is the empty string.
-    AssertEqual("SendFinalResult", _Stub_RecordedSends[1].fn)
-    AssertEqual("by the way", _Stub_RecordedSends[2].args[1])
+	for Trigger in ["btw", "btw2"] {
+		; Without `*` the hotstring fires on an end character, which is typed again.
+		Result := _HTF_Fire(CreateHotstring.Bind("", Trigger, "by the way", Map("FinalResult", true)), Trigger . " ")
+		_HTF_AssertBurst(Result, "{BackSpace " . (StrLen(Trigger) + 1) . "}{Text}by the way ", "", Trigger)
+	}
 }
-Test("End-to-end: FinalResult=true passes through to every send",
+Test("End-to-end: FinalResult=true sends the text and the end character in one burst",
     TestE2E_FinalResultPreservesEndChar)
 
 TestE2E_CaseSensitiveLowercaseFires() {
-    ResetHotstringRecorders()
-    SimulateRegularApp()
-    CreateCaseSensitiveHotstrings("*?", "ab", "xy")
-    ; First registration is the lowercase variant.
-    Cb := _Stub_HotstringRegistrations[1].callback
-    Cb()
-    AssertEqual("{BackSpace 2}", _Stub_RecordedSends[1].args[1])
-    AssertEqual("xy", _Stub_RecordedSends[2].args[1])
+	_HTF_AssertBurst(_HTF_Fire(CreateCaseSensitiveHotstrings.Bind("*?", "ab", "xy"), "ab"),
+		"{BackSpace 2}{Text}xy", "z xy", "a lower-case trigger")
 }
-Test("End-to-end: CreateCaseSensitive lowercase callback sends lowercase replacement",
+Test("End-to-end: CreateCaseSensitive lowercase trigger sends lowercase replacement",
     TestE2E_CaseSensitiveLowercaseFires)
 
 TestE2E_CaseSensitiveUppercaseFires() {

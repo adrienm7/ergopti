@@ -11,7 +11,7 @@
 
 _TSCS_EveryWrapperDelegates() {
 	for Name in ["TOML_RenderString", "TOML_RenderKey", "EscapeTomlValue",
-			"_EscapeTomlString", "_WS_EscapeToml"] {
+			"_WS_EscapeToml"] {
 		Body := _DriverFuncBody(Name)
 		Assert(Body != "" && InStr(Body, "TOML_EscapeBasicStringContents(") > 0,
 			Name . " must delegate to the complete shared TOML encoder")

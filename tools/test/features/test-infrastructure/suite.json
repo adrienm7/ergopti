@@ -1644,8 +1644,120 @@
 			"repro": "npm run test:convention-lint-fixers"
 		},
 		{
-			"id": "js-false-green-child-scripts",
+			"id": "tools-ci-site-verdict",
+			"ordinal": 1109,
+			"name": "The site Verdict refuses every change made while it reads the two proof bundles",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-site-verdict.cjs"],
+			"repro": "npm run test:site-verdict"
+		},
+		{
+			"id": "tools-ci-publication-plan-refusals",
+			"ordinal": 1110,
+			"name": "Every check of the persisted publication plan refuses a plan that is wrong in that way only",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-publication-plan-refusals.cjs"],
+			"repro": "npm run test:publication-plan-refusals"
+		},
+		{
+			"id": "tools-ci-unit-scope-command",
+			"ordinal": 1111,
+			"name": "A lane's Unit job gets the answer of the scope it received, and a malformed scope is refused",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-unit-scope-command.cjs"],
+			"repro": "npm run test:unit-scope-command"
+		},
+		{
+			"id": "tools-ci-impact-classes",
 			"ordinal": 1112,
+			"name": "Each change impact class gives its paths the lanes and reason it declares, and leaves near misses alone",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-impact-classes.cjs"],
+			"repro": "npm run test:impact-classes"
+		},
+		{
+			"id": "tools-ci-change-impact-classify",
+			"ordinal": 1113,
+			"name": "Each change impact rule runs the lanes and the site chain its file needs, and says why",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-change-impact-classify.cjs"],
+			"repro": "npm run test:change-impact-classify"
+		},
+		{
+			"id": "tools-ci-change-impact-run",
+			"ordinal": 1114,
+			"name": "The change impact planner writes every output a CI run reads, complete or narrowed",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-change-impact-run.cjs"],
+			"repro": "npm run test:change-impact-run"
+		},
+		{
+			"id": "tools-ci-site-admission-refusals",
+			"ordinal": 1115,
+			"name": "Site deployment admission refuses each wrong API answer, identity, job and producer by the check that owns it",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-site-admission-refusals.cjs"],
+			"repro": "npm run test:site-admission-refusals"
+		},
+		{
+			"id": "tools-ci-site-admission-command",
+			"ordinal": 1116,
+			"name": "The site admission receipt and its three commands refuse wrong arguments, files and a moved branch",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-site-admission-command.cjs"],
+			"repro": "npm run test:site-admission-command"
+		},
+		{
+			"id": "tools-ci-site-artifact-limits",
+			"ordinal": 1117,
+			"name": "The site artifact refuses one foreign field, one byte or one member past each limit, and closes what it reads",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-site-artifact-limits.cjs"],
+			"repro": "npm run test:site-artifact-limits"
+		},
+		{
+			"id": "tools-ci-package-api-release",
+			"ordinal": 1118,
+			"name": "The package API release check refuses a breaking change no major version announces, on planted releases",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-package-api-release.cjs"],
+			"repro": "npm run test:package-api-release"
+		},
+		{
+			"id": "tools-ci-ci-environment-lines",
+			"ordinal": 1119,
+			"name": "Workflow steps read the environment lines and the site matrix the two scripts write",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-ci-environment-lines.cjs"],
+			"repro": "npm run test:ci-environment-lines"
+		},
+		{
+			"id": "tools-ci-plan-summary",
+			"ordinal": 1120,
+			"name": "The change impact run summary shows every part, its reason and what only a complete run checks",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-plan-summary.cjs"],
+			"repro": "npm run test:plan-summary"
+		},
+		{
+			"id": "tools-ci-change-impact-repository",
+			"ordinal": 1121,
+			"name": "The change impact planner reads a planted checkout's tools, quoting sources and history",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-change-impact-repository.cjs"],
+			"repro": "npm run test:change-impact-repository"
+		},
+		{
+			"id": "tools-ci-change-impact-command",
+			"ordinal": 1122,
+			"name": "The change impact command plans a planted checkout and writes what CI reads",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-change-impact-command.cjs"],
+			"repro": "npm run test:change-impact-command"
+		},
+		{
+			"id": "js-false-green-child-scripts",
+			"ordinal": 1123,
 			"name": "a function of a child script is no helper of the suite for the false-green scan",
 			"cmd": "node",
 			"args": ["tools/test/test-false-green-child-scripts.cjs"],

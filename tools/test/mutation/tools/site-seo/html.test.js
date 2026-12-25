@@ -213,3 +213,8 @@ test('isHidden reads hidden and aria-hidden', () => {
 	assert.equal(isHidden({ attrs: { 'aria-hidden': 'true' } }), true);
 	assert.equal(isHidden({ attrs: { 'aria-hidden': 'false' } }), false);
 });
+
+test('an empty raw element holds no text node', () => {
+	const [script] = parseHtml('<script></script>').children;
+	assert.deepEqual(script.children, []);
+});

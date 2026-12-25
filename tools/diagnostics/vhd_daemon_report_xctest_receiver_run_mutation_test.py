@@ -276,7 +276,6 @@ class Receiving(unittest.TestCase):
     def test_the_prerequisites_are_refused_before_any_evidence(self):
         for environment in (
             {"GITHUB_SHA": "b" * 40},
-            {"ERGOPTI_DEV_QUALIFICATION_PROFILE": "1"},
             {"SWIFT_EXEC": "x"},
             {"SWIFT_EXEC_MANIFEST": "x"},
             {"SWIFT_DRIVER_SWIFT_FRONTEND_EXEC": "x"},

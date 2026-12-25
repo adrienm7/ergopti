@@ -447,3 +447,25 @@ test('generated files must exist and be what would be written now', async (t) =>
 		])
 	);
 });
+
+test('only stylesheet-like links and video posters load something', (t) => {
+	const source = [
+		'<a rel="icon" href="/no-link">a</a>',
+		'<div poster="/no-video"></div>',
+		'<img src="http://plain.test/x.png" alt="x">'
+	].join('');
+	const root = folder(t, { 'index.html': source });
+	const site = readSite(C, root);
+	const figures = pageBudget(C, site.pages[0], root, site.files);
+	assert.deepEqual(figures.thirdParty, ['http://plain.test/x.png']);
+	assert.deepEqual(figures.missing, []);
+});
+
+test('a link back under the right language but to another address is not reciprocal', async (t) => {
+	const set = alt('en', `${O}/`) + alt('fr', `${O}/a`) + alt('x-default', `${O}/`);
+	const astray = alt('en', `${O}/`) + alt('fr', `${O}/`) + alt('x-default', `${O}/`);
+	const pages = { 'index.html': html('/', { head: astray }), 'a.html': html('/a', { head: set }) };
+	assert.deepEqual(await gate(t, sound(pages)), [
+		['/a', 'hreflang', `/ does not link back to ${O}/a (hreflang must be reciprocal)`]
+	]);
+});

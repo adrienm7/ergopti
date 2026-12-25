@@ -21,8 +21,9 @@
 ; keeps repeating — so the guard below is an allowlist over every caller in the
 ; tree, and a new one has to be triaged rather than silently inheriting the bug.
 ;
-; SCOPE: source-level. Both fire paths need a live InputHook and a registered
-; keystats, neither of which exists in the headless runner.
+; SCOPE: source-level. The space tap-hold needs a live key and a registered
+; keystats, neither of which exists in the headless runner. The keyboard hook's
+; own row is typed for real in test_hse_send_failure_transaction.ahk.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -34,7 +35,7 @@ global _FLNS_DRAIN_FUNC := "_HSE_DrainFireLog"
 ; Fire paths that must route through the deferred queue. Each may still name
 ; KL_LogHotstring as a fallback for contexts where the prefix watcher is not
 ; loaded, but only AFTER the queue attempt.
-global _FLNS_QUEUEING_FIRE_PATHS := ["_SpaceTap", "_HotstringDispatch"]
+global _FLNS_QUEUEING_FIRE_PATHS := ["_SpaceTap"]
 
 
 

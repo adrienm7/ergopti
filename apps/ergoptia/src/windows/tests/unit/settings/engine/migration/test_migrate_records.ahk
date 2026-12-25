@@ -354,3 +354,38 @@ _CMR_CurrentMultilineNativeOwnership() {
 }
 Test("config migrate records: current multiline strings retain exact native physical ownership (config-current-multiline-owner)",
 	_CMR_CurrentMultilineNativeOwnership)
+
+_CMR_CanonicalContainers() {
+	AssertEqual('{}', _ConfigMigrateCanonicalJson(Map()))
+	AssertEqual('[]', _ConfigMigrateCanonicalJson([]))
+	AssertEqual('{"a":[1,"x",true],"b":2}', _ConfigMigrateCanonicalJson(Map("b", 2, "a", [1, "x", TOML_Bool(true)])))
+}
+Test("config migration: packed values are canonical JSON", _CMR_CanonicalContainers)
+
+; An array on one line must not hide the version that follows it.
+_CMR_StampAfterAnArray() {
+	Source := '[list]`nvalues = ["a"] # one line`n[_meta]`nschema_version = 1 # kept`n'
+	Stamped := _ConfigMigrateStampCandidate(Source, 3, _ConfigMigrateRecordScan(Source))
+	AssertEqual(StrReplace(Source, "schema_version = 1", "schema_version = 3"), Stamped,
+		"only the version changes, where it stands")
+}
+Test("config migration: a stamp after a one-line array changes only the version", _CMR_StampAfterAnArray)
+
+_CMR_PlanStartsBlank() {
+	Plan := ConfigMigratePlan('[broken`n', Map(), "windows")
+	AssertEqual("failed", Plan["outcome"])
+	AssertEqual("", Plan["version"], "a file that cannot be parsed reports no version")
+	AssertTrue(Plan["detail"] != "")
+}
+Test("config migration: an unreadable file is planned with no version", _CMR_PlanStartsBlank)
+
+_CMR_RefusedAdmissionIsAFailure() {
+	Path := A_Temp . "\ergopti_migrate_admission_" . A_ScriptHwnd . "_" . A_TickCount . ".toml"
+	FileAppend("old", Path, "UTF-8-RAW")
+	try {
+		Why := _ConfigMigratePublish(Path, "new", "old", () => 0)
+		AssertContains(Why, "lost registry/lease admission", "a refused owner is reported, never success")
+		AssertEqual("old", FileRead(Path, "UTF-8-RAW"), "and the file is untouched")
+	} finally FileDelete(Path)
+}
+Test("config migration: a refused admission publishes nothing and says why", _CMR_RefusedAdmissionIsAFailure)

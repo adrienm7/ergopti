@@ -49,12 +49,36 @@ local function server_cases()
 		end
 	end)
 
-	helpers.it("sends a wide atom in its byte order", function()
+	helpers.it("holds nothing for an opcode the protocol does not allow", function()
 		Receiving.with(function(probe, x)
-			x.atoms["Device Node"] = 0x12345678
+			x.on.XQueryExtension = function(default, display, name, major, ...)
+				local found = default(display, name, major, ...)
+				major[0] = 256
+				return found
+			end
+			helpers.assert_nil(probe.capture_receiving_source(x.kernel))
+			probe.close()
+			helpers.assert_eq(x:leaks(), "")
+		end)
+	end)
+
+	helpers.it("sends a wide atom in its byte order", function()
+		for atom, bytes in pairs({ [0x12345678] = "\120\86\52\18", [0x10000] = "\0\0\1\0", [0xffff0000] = "\0\0\255\255" }) do
+			Receiving.with(function(probe, x)
+				x.atoms["Device Node"] = atom
+				local ports = probe.receiving_source_ports(probe.capture_receiving_source(x.kernel))
+				ports.drive()
+				helpers.assert_eq(x.requests[2].bytes:sub(9, 12), bytes)
+			end)
+		end
+	end)
+
+	helpers.it("asks a device past 255 for its node under its whole id", function()
+		Receiving.with(function(probe, x)
+			for _, device in ipairs(x.devices) do if device.id == Receiving.OTHER then device.id = 300 end end
 			local ports = probe.receiving_source_ports(probe.capture_receiving_source(x.kernel))
-			ports.drive()
-			helpers.assert_eq(x.requests[2].bytes:sub(9, 12), "\120\86\52\18")
+			helpers.assert_eq(Receiving.settle(ports), true)
+			helpers.assert_eq(x.requests[2].bytes:sub(5, 6), "\44\1")
 		end)
 	end)
 
@@ -83,6 +107,34 @@ local function first_reply(change)
 end
 
 local function reply_cases()
+	helpers.it("reads no more of a reply than its header before it knows its length", function()
+		Receiving.captured(function(ports, x)
+			local sizes = {}
+			x.on.string = function(default, pointer, size)
+				if size then sizes[#sizes + 1] = size end
+				return default(pointer, size)
+			end
+			ports.drive()
+			helpers.assert_eq(sizes[1], 32)
+			helpers.assert_eq(#sizes, 2)
+		end)
+	end)
+
+	helpers.it("ends when a reply cannot be read, whichever it is", function()
+		for rank = 1, 5 do
+			Receiving.captured(function(ports, x)
+				local replies = 0
+				x.on.string = function(default, pointer, size)
+					if size == 32 then replies = replies + 1 end
+					if replies == rank then error("unmapped memory") end
+					return default(pointer, size)
+				end
+				helpers.assert_eq(Receiving.settle(ports), false, rank)
+				helpers.assert_eq(ports.retire(), true, rank)
+			end)
+		end
+	end)
+
 	helpers.it("reads the whole 32 bits of a length", function()
 		for _, high in ipairs({ "\1\0", "\0\1" }) do
 			helpers.assert_eq(first_reply(function(reply) return reply:sub(1, 6) .. high .. reply:sub(9) end), false)

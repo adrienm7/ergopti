@@ -181,8 +181,8 @@ module.exports = function run({ workflow, admitItem36Selector, ITEM36_FILTER }) 
 		],
 		[
 			'late-dependencies',
-			'          npm ci --ignore-scripts\n          node tools/test/test-macos-dev-qualification-deferral.cjs\n',
-			'          node tools/test/test-macos-dev-qualification-deferral.cjs\n          npm ci --ignore-scripts\n'
+			'          npm ci --ignore-scripts\n          node tools/test/test-macos-native-selectors.cjs\n',
+			'          node tools/test/test-macos-native-selectors.cjs\n          npm ci --ignore-scripts\n'
 		],
 		['wrong-filter', ITEM36_FILTER, "--filter 'HomebrewArchiveAcceptanceTests'"],
 		['foreign-job', '  e2e-hs:\n', '  unrelated-native:\n'],
@@ -208,8 +208,8 @@ module.exports = function run({ workflow, admitItem36Selector, ITEM36_FILTER }) 
 		],
 		[
 			'reintroduced-consent-opt-in',
-			'          SWIFT_BACKTRACE: enable=yes\n        run: |\n          set -euo pipefail\n          test -z "${ERGOPTI_DEV_QUALIFICATION_PROFILE:-}"',
-			'          SWIFT_BACKTRACE: enable=yes\n          ERGOPTI_BREW_ALLOW_AUTOMATION_CONSENT: \'1\'\n        run: |\n          set -euo pipefail\n          test -z "${ERGOPTI_DEV_QUALIFICATION_PROFILE:-}"'
+			'          SWIFT_BACKTRACE: enable=yes\n        run: |\n          set -euo pipefail',
+			"          SWIFT_BACKTRACE: enable=yes\n          ERGOPTI_BREW_ALLOW_AUTOMATION_CONSENT: '1'\n        run: |\n          set -euo pipefail"
 		],
 		[
 			'filtered-package',
@@ -408,4 +408,4 @@ module.exports = function run({ workflow, admitItem36Selector, ITEM36_FILTER }) 
 
 // The standalone CLI executes its exported owner with the shared exact selector.
 if (require.main === module)
-	module.exports(require('./test-macos-dev-qualification-deferral.cjs').item36Context());
+	module.exports(require('./test-macos-native-selectors.cjs').item36Context());

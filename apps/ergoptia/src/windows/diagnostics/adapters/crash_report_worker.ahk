@@ -168,7 +168,6 @@ _CrashReportWorkerCreateMapping(Payload, OwnerId) {
 	Mapping := Map(
 		"name", MappingName,
 		"handle", 0,
-		"view", 0,
 		"bytes", PayloadBytes,
 		"closed", false,
 		"cleanup_queued", false)
@@ -316,7 +315,7 @@ _CrashReportWorkerDeadlineTick(Owner, Attempt, TimerFn := SetTimer) {
 				if Task.requestTerminate() != true
 					throw Error("Primary crash worker termination remains unconfirmed")
 			} catch as Err {
-				if Owner.Get("deadline_error", "") != Err.Message {
+				if !Owner.Has("deadline_error") || Owner["deadline_error"] != Err.Message {
 					Owner["deadline_error"] := Err.Message
 					_CrashReportWorkerLogError("Crash worker {1} deadline cleanup failed: {2}.", Owner["id"], Err.Message)
 				}
@@ -340,7 +339,7 @@ _CrashReportWorkerDeadlineTick(Owner, Attempt, TimerFn := SetTimer) {
 				Owner["deadline_arm_failed"] := false
 			} catch as Err {
 				Owner["deadline_arm_failed"] := true
-				if Owner.Get("deadline_arm_error", "") != Err.Message {
+				if !Owner.Has("deadline_arm_error") || Owner["deadline_arm_error"] != Err.Message {
 					Owner["deadline_arm_error"] := Err.Message
 					_CrashReportWorkerLogError("Crash worker {1} deadline retry was not armed: {2}.", Owner["id"], Err.Message)
 				}
@@ -426,7 +425,6 @@ _CrashReportWorkerStartAttempt(Owner, Phase, Args) {
 			return false
 		Owner["phase"] := Phase
 		Owner["attempt"] += 1
-		Owner["state"] := "spawning"
 		Attempt := Owner["attempt"]
 	} finally Critical(PreviousCritical)
 	Done := _CrashReportWorkerDone.Bind(Owner["id"], Attempt)
@@ -441,7 +439,6 @@ _CrashReportWorkerStartAttempt(Owner, Phase, Args) {
 				&& Owner["attempt"] = Attempt
 				&& !Owner.Get("cancel_requested", false) {
 			Owner["task"] := Task
-			Owner["state"] := "starting"
 			PublishTask := true
 		}
 	} finally Critical(PreviousCritical)
@@ -465,15 +462,10 @@ _CrashReportWorkerStartAttempt(Owner, Phase, Args) {
 		try Terminated := Task.terminate() == true
 		PreviousCritical := Critical("On")
 		try {
-			if _CrashReportWorkerOwners.Has(Owner["id"])
+			if Terminated && _CrashReportWorkerOwners.Has(Owner["id"])
 					&& ObjPtr(_CrashReportWorkerOwners[Owner["id"]]) = ObjPtr(Owner)
-					&& Owner["attempt"] = Attempt {
-				if Terminated {
-					Owner["task"] := 0
-					Owner["state"] := "idle"
-				} else
-					Owner["state"] := "start_failed"
-			}
+					&& Owner["attempt"] = Attempt
+				Owner["task"] := 0
 		} finally Critical(PreviousCritical)
 		return false
 	}
@@ -487,11 +479,7 @@ _CrashReportWorkerStartAttempt(Owner, Phase, Args) {
 			return false
 		if Owner.Get("cancel_requested", false)
 			return false
-		Owner["state"] := "running"
 		if Phase = "primary" {
-			Owner["deadline_expired"] := false
-			Owner["deadline_busy"] := false
-			Owner["deadline_error"] := ""
 			Owner["deadline_callback"] := _CrashReportWorkerDeadlineTick.Bind(Owner, Attempt)
 			SetTimer(Owner["deadline_callback"], -Owner["primary_budget_ms"])
 		}
@@ -531,9 +519,9 @@ CrashReportWorker_Start(SnapshotJson, OnDone, SpawnFn?, WorkerPath?, Options?) {
 		"id", OwnerId, "mapping", Mapping, "on_done", OnDone,
 		"spawn_fn", ResolvedSpawn, "worker_path", ResolvedPath,
 		"options", ResolvedOptions, "phase", "", "attempt", 0, "task", 0,
-		"state", "idle", "cancel_requested", false,
+		"cancel_requested", false,
 		"primary_budget_ms", PrimaryBudgetMs, "deadline_callback", 0,
-		"deadline_expired", false, "deadline_busy", false, "deadline_error", "")
+		"deadline_expired", false, "deadline_busy", false)
 	PreviousCritical := Critical("On")
 	try _CrashReportWorkerOwners[OwnerId] := Owner
 	finally Critical(PreviousCritical)
@@ -569,22 +557,14 @@ _CrashReportWorkerCancelOwner(Owner) {
 		Task := Owner.Get("task", 0)
 		if !IsObject(Task)
 			return false
-		Owner["state"] := "cancelling"
 	} finally Critical(PreviousCritical)
 	_CrashReportWorkerDisarmDeadline(Owner)
 	Terminated := false
 	try Terminated := Task.terminate() == true
 	catch as Err
 		_CrashReportWorkerLogError("Crash-report worker termination threw: {1}.", Err.Message)
-	if !Terminated {
-		PreviousCritical := Critical("On")
-		try {
-			if _CrashReportWorkerOwners.Has(OwnerId)
-					&& ObjPtr(_CrashReportWorkerOwners[OwnerId]) = ObjPtr(Owner)
-				Owner["state"] := "running"
-		} finally Critical(PreviousCritical)
+	if !Terminated
 		return false
-	}
 	Claimed := _CrashReportWorkerClaim(OwnerId, Owner)
 	if IsObject(Claimed)
 		_CrashReportWorkerCloseMapping(Claimed["mapping"])

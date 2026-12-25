@@ -1,0 +1,142 @@
+﻿; tests/unit/onboarding/test_finish_logs.ahk
+
+; ==============================================================================
+; MODULE: Onboarding Commit Diagnostics Tests
+; DESCRIPTION:
+; What the log keeps of a wizard commit, and what stays owned when the commit
+; or its reload fails.
+; ==============================================================================
+
+#Requires AutoHotkey v2.0
+#Include %A_LineFile%\..\..\..\support\long_temp.ahk
+
+
+
+
+
+; ==============================
+; ==============================
+; ======= 1/ Log capture =======
+; ==============================
+; ==============================
+
+; Runs Body and returns every log line it produced; OnLine sees each as it comes.
+_OBLOG_Capture(Body, OnLine := 0) {
+	global _LOGGER_TEST_SINK
+	Previous := _LOGGER_TEST_SINK
+	Lines := []
+	Sink(Line) {
+		Lines.Push(Line)
+		if IsObject(OnLine)
+			OnLine.Call(Line)
+	}
+	_LoggerFlushRepeats(true)
+	LoggerSetTestSink(Sink)
+	try {
+		Body.Call()
+		_LoggerFlushRepeats(true)
+	} finally {
+		if IsObject(Previous)
+			LoggerSetTestSink(Previous)
+		else
+			LoggerClearTestSink()
+	}
+	return Lines
+}
+
+_OBLOG_Count(Lines, Needle) {
+	Count := 0
+	for Line in Lines
+		if InStr(Line, Needle)
+			Count += 1
+	return Count
+}
+
+
+
+
+
+; ==========================
+; ==========================
+; ======= 2/ Imports =======
+; ==========================
+; ==========================
+
+_OBLOG_NoBackupNoClaim(World) {
+	Lines := _OBLOG_Capture(() => _Onboarding_TapHoldTarget(World.folder . '\tap_hold.toml', ['caps_lock']))
+	AssertEqual(0, _OBLOG_Count(Lines, 'before the tap-hold import'), 'no file existed, so no backup is announced')
+}
+Test('onboarding finish log: a new tap-hold file announces no backup', _OBF_WithWorld.Bind(_OBLOG_NoBackupNoClaim))
+
+_OBLOG_LayerRefusal(World) {
+	global _SharedDir
+	Saved := _SharedDir
+	Answer := ''
+	try {
+		_SharedDir := World.folder . '\no-shared-tree'
+		Lines := _OBLOG_Capture(() => Answer := _Onboarding_NavLayerTarget(World.folder . '\layers.toml'))
+	} finally _SharedDir := Saved
+	AssertTrue(Answer is String && Answer != '', 'the reason is returned')
+	AssertEqual(1, _OBLOG_Count(Lines, 'The recommended navigation layer cannot be imported into'),
+		'a refused layer import is logged with its file')
+}
+Test('onboarding finish log: a layer that cannot be imported says so', _OBF_WithWorld.Bind(_OBLOG_LayerRefusal))
+
+
+
+
+
+; ==================================
+; ==================================
+; ======= 3/ Refused commits =======
+; ==================================
+; ==================================
+
+_OBLOG_Busy(World) {
+	Bundle := _ConfigWriteTerminalTryAcquire([World.path, World.paths])
+	try {
+		Lines := _OBLOG_Capture(() => _OBF_Commit(World.folder))
+		AssertEqual(1, _OBLOG_Count(Lines, '[Onboarding] Configuration transition failed'),
+			'the transition failure is filed under the wizard')
+	} finally _ConfigWriteTerminalRelease(Bundle)
+}
+Test('onboarding finish log: a busy configuration is logged under the wizard', _OBF_WithWorld.Bind(_OBLOG_Busy))
+
+; A journal nobody can read appears after the bundle is held: the transition
+; cannot be resolved, so the barrier stays retained and the files stay owned.
+_OBLOG_Unresolved(World) {
+	global _ConfigTransitionRetainedBarrier
+	Prior := IsSet(_ConfigTransitionRetainedBarrier) ? _ConfigTransitionRetainedBarrier : 0
+	_ConfigTransitionRetainedBarrier := 0
+	Bundle := 0
+	Plant(Line) {
+		if InStr(Line, 'The tap-hold keys cannot be imported')
+			FileAppend('not a journal', ConfigTransitionWalPath(World.paths), 'UTF-8-RAW')
+	}
+	try {
+		AssertTrue(FSWriteDurable(World.folder . '\tap_hold.toml', '[tap_hold.keys.left_alt]`ntap_action = "escape"`n'))
+		_OBLOG_Capture(() => AssertEqual(0, _OBF_Commit(World.folder, ['left_alt'])), Plant)
+		Bundle := ConfigTransitionRetainedBarrier()
+		AssertTrue(Bundle is Object, 'the unresolved transition retains its barrier')
+		AssertTrue(_ConfigWriteTerminalIsActive(), 'and the commit does not release it')
+		AssertEqual(World.source, FSReadUtf8Exact(World.path))
+		_OBF_AssertDialog(World, 'onboarding.error.commit_transition', 'an unresolved transition')
+	} finally {
+		_ConfigTransitionRetainedBarrier := Prior
+		if Bundle is Object
+			_ConfigWriteTerminalRelease(Bundle)
+	}
+}
+Test('onboarding finish: an unresolved transition keeps the files owned', _OBF_WithWorld.Bind(_OBLOG_Unresolved))
+
+_OBLOG_RefusedReload(World) {
+	global _Stub_ReloadRefused, ConfigurationFile
+	_Stub_ReloadRefused := true
+	try {
+		AssertEqual(0, _OBF_Commit(World.folder), 'a refused reload is not a commit')
+		AssertEqual(World.source, FSReadUtf8Exact(World.path), 'the files are restored')
+		AssertEqual(World.path, ConfigurationFile)
+		AssertFalse(_ConfigWriteTerminalIsActive(), 'a clean rollback releases the files for a retry')
+	} finally _Stub_ReloadRefused := false
+}
+Test('onboarding finish: a refused reload restores and releases the files', _OBF_WithWorld.Bind(_OBLOG_RefusedReload))

@@ -395,7 +395,6 @@ def receive(sha, architecture, output):
     require(re.fullmatch(r"[0-9a-f]{40}", sha) is not None)
     require(not os.environ.get("GITHUB_SHA") or os.environ["GITHUB_SHA"] == sha)
     for name in (
-        "ERGOPTI_DEV_QUALIFICATION_PROFILE",
         "SWIFT_EXEC",
         "SWIFT_EXEC_MANIFEST",
         "SWIFT_DRIVER_SWIFT_FRONTEND_EXEC",

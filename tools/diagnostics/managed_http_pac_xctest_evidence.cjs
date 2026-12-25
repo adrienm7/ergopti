@@ -33,8 +33,8 @@ const NAMES = Object.freeze(
 );
 
 /** Fixed serial XCTest envelope; totals never replace per-method completion. */
-function serialCohort(clean, methods = METHODS) {
-	const names = Object.entries(methods).flatMap(([suite, values]) =>
+function serialCohort(clean) {
+	const names = Object.entries(METHODS).flatMap(([suite, values]) =>
 		values.map((method) => `-[ErgoptiPlusTests.${suite} ${method}]`)
 	);
 	const expectedCount = names.length;
@@ -56,7 +56,7 @@ function serialCohort(clean, methods = METHODS) {
 				line
 			);
 			const expected =
-				summary === 'root' || summary === 'bundle' ? expectedCount : methods[summary].length;
+				summary === 'root' || summary === 'bundle' ? expectedCount : METHODS[summary].length;
 			require(count && count[1] === String(expected) && count[2] === '0' && count[3] === '0');
 			if (summary === 'root') root = 'after';
 			if (summary === 'bundle') bundle = 'after';
@@ -75,7 +75,7 @@ function serialCohort(clean, methods = METHODS) {
 			} else if (opening[1] === 'ErgoptiPlusPackageTests.xctest') {
 				require(root === 'running' && bundle === 'before' && suite === null && active === null);
 				bundle = 'running';
-			} else if (Object.hasOwn(methods, opening[1])) {
+			} else if (Object.hasOwn(METHODS, opening[1])) {
 				require(
 					root === 'running' &&
 						bundle === 'running' &&
@@ -96,7 +96,7 @@ function serialCohort(clean, methods = METHODS) {
 				require(root === 'running' && bundle === 'running' && suite === null);
 				bundle = 'summary';
 				summary = 'bundle';
-			} else if (Object.hasOwn(methods, closing[1]) && suite === closing[1]) {
+			} else if (Object.hasOwn(METHODS, closing[1]) && suite === closing[1]) {
 				summary = suite;
 				suite = null;
 			} else valid = false;
@@ -123,7 +123,7 @@ function serialCohort(clean, methods = METHODS) {
 		summary === null &&
 		suite === null &&
 		active === null &&
-		opened.size === Object.keys(methods).length &&
+		opened.size === Object.keys(METHODS).length &&
 		started.size === expectedCount
 	);
 }
@@ -150,14 +150,8 @@ function argumentObservations(clean) {
 	return { complete: valid && ports.http !== null && ports.https !== null, ports, types, admitted };
 }
 
-function evaluate(text, swiftStatus, captureStatus, admission = null) {
-	const qualification = require('./swift_xctest_evidence.cjs').pacQualificationDetails(admission);
-	const narrow =
-		qualification !== null &&
-		require('../ci/dev-release-qualification.cjs').stableNativeProfile(qualification.profile_id) !==
-			null;
-	const methods = narrow ? { ManagedHTTPWorkerTests: METHODS.ManagedHTTPWorkerTests } : METHODS;
-	const expectedNames = Object.entries(methods).flatMap(([suite, values]) =>
+function evaluate(text, swiftStatus, captureStatus) {
+	const expectedNames = Object.entries(METHODS).flatMap(([suite, values]) =>
 		values.map((method) => `-[ErgoptiPlusTests.${suite} ${method}]`)
 	);
 	const expected = expectedNames.length;
@@ -186,25 +180,23 @@ function evaluate(text, swiftStatus, captureStatus, admission = null) {
 	const inventory =
 		names.length === expected &&
 		expectedNames.every((name) => names.filter((actual) => actual === name).length === 1);
-	const suites = Object.keys(methods).every(
+	const suites = Object.keys(METHODS).every(
 		(suite) =>
 			(clean.match(new RegExp(`^Test Suite '${suite}' passed at `, 'gm')) || []).length === 1
 	);
 	const errors = [];
 	if (!selected) errors.push('selected-root');
 	if (!base.complete || base.failures.length) errors.push('incomplete-failed-or-skipped');
-	if (!inventory)
-		errors.push(narrow ? 'exact-twelve-worker-inventory' : 'exact-fourteen-inventory');
-	if (!suites) errors.push(narrow ? 'one-complete-worker-suite' : 'three-complete-native-suites');
-	if (!serialCohort(clean, methods)) errors.push('serial-native-cohort');
+	if (!inventory) errors.push('exact-fourteen-inventory');
+	if (!suites) errors.push('three-complete-native-suites');
+	if (!serialCohort(clean)) errors.push('serial-native-cohort');
 	if (!observations.complete) errors.push('bounded-argument-observations');
 	if (base.script_status || base.tee_status) errors.push('pipeline-status');
 	const complete = errors.length === 0;
 	return {
 		schema: 1,
-		cohort: narrow ? 'managed-http-worker-native-pac-deferred' : 'managed-http-pac-wpad',
+		cohort: 'managed-http-pac-wpad',
 		expected,
-		...(narrow ? { qualification } : {}),
 		argument_observations: observations.ports,
 		argument_proxy_types: observations.types,
 		observed: Math.min(names.length, 65535),
@@ -218,22 +210,16 @@ function evaluate(text, swiftStatus, captureStatus, admission = null) {
 
 module.exports = { METHODS, NAMES, evaluate };
 if (require.main === module) {
-	if (
-		process.argv.length !== 6 &&
-		!(process.argv.length === 8 && process.argv[6] === '--pac-qualification-receipt')
-	)
+	if (process.argv.length !== 6)
 		throw new Error('Exact native PAC transcript and pipeline statuses required.');
 	const result = evaluate(
 		fs.readFileSync(process.argv[2], 'utf8'),
 		process.argv[3],
-		process.argv[4],
-		process.argv.length === 8
-			? require('./swift_xctest_evidence.cjs').readPacQualification(process.argv[7])
-			: null
+		process.argv[4]
 	);
 	fs.writeFileSync(process.argv[5], JSON.stringify(result, null, 2) + '\n');
 	console.log(
-		`PAC_XCTEST qualified=${result.qualification ? false : result.complete} cases=${result.observed}/${result.expected} swift=${result.swift_status} capture=${result.capture_status}`
+		`PAC_XCTEST qualified=${result.complete} cases=${result.observed}/${result.expected} swift=${result.swift_status} capture=${result.capture_status}`
 	);
 	process.exitCode = result.exit_status;
 }
