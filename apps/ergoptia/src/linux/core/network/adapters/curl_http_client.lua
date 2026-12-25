@@ -1199,7 +1199,8 @@ local function start_request(url, headers, body, options, on_chunk, on_done, ope
 	if _active[owner] and not M.cancel(owner) then
 		return reject("previous request cancellation failed")
 	end
-	if authorized and _owned[owner] ~= operation then return reject("previous request cleanup pending") end
+	-- That cancellation can leave a handle libuv refused to close.
+	if _owned[owner] and _owned[owner] ~= operation then return reject("previous request cleanup pending") end
 	if not luv or type(luv.spawn) ~= "function" then
 		return reject("asynchronous HTTP unavailable")
 	end
