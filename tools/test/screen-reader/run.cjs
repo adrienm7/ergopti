@@ -30,8 +30,9 @@
  * outright (the reader is not reading).
  *
  * Usage: node tools/test/screen-reader/run.cjs --reader=nvda|voiceover|orca|dry
- *   [--site=<built site folder>] [--only=<target,…>] [--report=<file.json>]
- *   [--update-baseline] [--baseline-from=<a CI run's report.json>]
+ *   [--site=<built site folder>] [--only=<target,…>] [--part=<n>/<parts>]
+ *   [--report=<file.json>]
+ *   [--update-baseline] [--baseline-from=<report.json of each part of a CI run,…>]
  * The dry reader speaks the aria snapshot itself: it proves the walk on any
  * machine, without a reader, and is what the JS gate runs.
  * ==============================================================================
@@ -421,6 +422,20 @@ function baselineFromReport(walked, previous) {
 }
 
 /**
+ * One part of a walk, so that several machines share it: the site alone has over a
+ * hundred pages, and one reader hears them in seven hours. The parts take the targets
+ * in turn, so each holds as many windows and pages as the others.
+ * @param {object[]} targets Every target of the walk.
+ * @param {string} [part] `<n>/<parts>`, from 1; none for the whole walk.
+ * @returns {object[]}
+ */
+function partOf(targets, part = '1/1') {
+	const [, number, parts] = /^([1-9]\d*)\/([1-9]\d*)$/.exec(part)?.map(Number) ?? [];
+	assert.ok(number <= parts, `--part=<n>/<parts> is expected, not ${part}`);
+	return targets.filter((_, index) => index % parts === number - 1);
+}
+
+/**
  * Compares a reader's rows with its baseline.
  * @returns {{added: string[], gone: string[]}}
  */
@@ -442,7 +457,8 @@ async function main(args = process.argv.slice(2)) {
 	const flag = (name) => args.find((arg) => arg.startsWith('--' + name + '='))?.split('=')[1];
 	for (const arg of args)
 		assert.ok(
-			/^--(reader|site|only|report|ahk|baseline-from)=/.test(arg) || arg === '--update-baseline',
+			/^--(reader|site|only|part|report|ahk|baseline-from)=/.test(arg) ||
+				arg === '--update-baseline',
 			'Unknown argument ' + arg
 		);
 	const readerName = flag('reader');
@@ -451,7 +467,11 @@ async function main(args = process.argv.slice(2)) {
 	// report, which a new row had to show on two walks to enter, and the
 	// committed rows of the targets it did not reach.
 	if (flag('baseline-from')) {
-		const walked = JSON.parse(fs.readFileSync(path.resolve(flag('baseline-from')), 'utf8'));
+		const reports = flag('baseline-from').split(',');
+		const walked = Object.assign(
+			{},
+			...reports.map((file) => JSON.parse(fs.readFileSync(path.resolve(file), 'utf8')))
+		);
 		const baseline = readBaseline();
 		baseline[readerName] = baselineFromReport(walked, baseline[readerName] || []);
 		fs.writeFileSync(BASELINE_PATH, JSON.stringify(baseline, null, '\t') + '\n');
@@ -469,7 +489,7 @@ async function main(args = process.argv.slice(2)) {
 	const server = await serveStatic(STATIC_ROOT, 0);
 	const siteServer = site ? await serveSite(site) : null;
 	const origin = 'http://127.0.0.1:' + server.address().port;
-	const targets = [
+	const every = [
 		...STUDIO_PAGES.map((page) => ({ kind: 'page', ...page, url: origin + page.path })),
 		...WINDOWS.map((window) => ({ kind: 'window', id: 'window/' + window.id, window })),
 		...(siteServer
@@ -482,7 +502,9 @@ async function main(args = process.argv.slice(2)) {
 			: []),
 		...(ahk ? [{ kind: 'native', id: 'native/windows-preview-live-region' }] : [])
 	].filter((target) => !only || only.includes(target.id));
+	const targets = partOf(every, flag('part'));
 	assert.ok(targets.length > 0, 'No target selected');
+	const walkedIds = new Set(targets.map((target) => target.id));
 
 	const started = Date.now();
 	// The reader first, then the browser: a browser started before the
@@ -665,7 +687,7 @@ async function main(args = process.argv.slice(2)) {
 	const rows = rowsOf(results);
 	const seconds = Math.round((Date.now() - started) / 1000);
 	if (args.includes('--update-baseline')) {
-		assert.ok(!only, 'A partial walk cannot set the baseline');
+		assert.ok(!only && !flag('part'), 'A partial walk cannot set the baseline');
 		const baseline = readBaseline();
 		baseline[readerName] = rows;
 		fs.writeFileSync(BASELINE_PATH, JSON.stringify(baseline, null, '\t') + '\n');
@@ -676,7 +698,7 @@ async function main(args = process.argv.slice(2)) {
 	}
 	const { added, gone } = compare(
 		rows,
-		(readBaseline()[readerName] || []).filter((row) => !only || only.includes(row.split(' | ')[0]))
+		(readBaseline()[readerName] || []).filter((row) => walkedIds.has(row.split(' | ')[0]))
 	);
 	for (const row of gone) console.log('  gone (remove from baseline.json): ' + row);
 	for (const row of added) console.log('  NEW: ' + row);
@@ -692,7 +714,14 @@ async function main(args = process.argv.slice(2)) {
 	);
 }
 
-module.exports = { CALIBRATION_TEXTS, baselineFromReport, compare, liveCalibration, rowsOf };
+module.exports = {
+	CALIBRATION_TEXTS,
+	baselineFromReport,
+	compare,
+	liveCalibration,
+	partOf,
+	rowsOf
+};
 
 if (require.main === module)
 	main().catch((error) => {

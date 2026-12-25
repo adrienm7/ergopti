@@ -21,6 +21,8 @@
 
 const assert = require('node:assert/strict');
 const { EventEmitter } = require('node:events');
+const fs = require('node:fs');
+const { abs } = require('#paths');
 const {
 	FIRST_SPEECH_MS,
 	QUIET_MS,
@@ -236,6 +238,31 @@ function fakeReader() {
 			['window/a | headings | stale', 'window/b | headings | kept', 'window/c | live | gone']
 		);
 		assert.deepEqual(rows, ['window/a | headings | fresh', 'window/b | headings | kept']);
+		checks++;
+	}
+
+	// Eight machines share a walk of seven hours: together they hear every target
+	// once, and the workflow starts each of the parts it names.
+	{
+		const { partOf } = require('./screen-reader/run.cjs');
+		const targets = Array.from({ length: 21 }, (_, index) => index);
+		const parts = Array.from({ length: 8 }, (_, index) => partOf(targets, `${index + 1}/8`));
+		assert.deepEqual(
+			parts.flat().sort((one, other) => one - other),
+			targets
+		);
+		assert.ok(parts.every((part) => part.length === 2 || part.length === 3));
+		assert.deepEqual(partOf(targets), targets);
+		for (const wrong of ['0/8', '9/8', '1', '1/0', 'a/b'])
+			assert.throws(() => partOf(targets, wrong), /--part=<n>\/<parts> is expected/);
+		const workflow = fs.readFileSync(abs('github.workflows', 'accessibility.yml'), 'utf8');
+		const walks = [...workflow.matchAll(/--part=\$\{\{ matrix\.part \}\}\/(\d+)/g)];
+		const cells = [...workflow.matchAll(/^ {8}part: \[([\d, ]+)\]$/gm)];
+		assert.equal(walks.length, 3, 'every real reader walks in parts');
+		assert.deepEqual(
+			cells.map(([, list]) => list.split(', ').map(Number)),
+			walks.map(([, count]) => Array.from({ length: Number(count) }, (_, index) => index + 1))
+		);
 		checks++;
 	}
 
