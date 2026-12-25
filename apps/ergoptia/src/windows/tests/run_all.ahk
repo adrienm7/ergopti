@@ -1105,6 +1105,7 @@ _LLM_Deps_State := "ready"
 #Include unit/layouts/engine/keylayout/test_catalogue_index_behaviour.ahk
 #Include unit/layouts/engine/keylayout/test_catalogue_install_behaviour.ahk
 #Include unit/layouts/engine/keylayout/test_catalogue_edges_behaviour.ahk
+#Include unit/layouts/engine/keylayout/test_catalogue_refresh_edges.ahk
 #Include unit/layouts/engine/keylayout/test_registry_transfer_behaviour.ahk
 #Include unit/layouts/engine/keylayout/test_layout_extension_behaviour.ahk
 #Include unit/layouts/layout_manager/test_exact_names_behaviour.ahk
