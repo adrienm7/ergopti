@@ -169,7 +169,7 @@ _SRM_Quotes() {
 	AssertEqual("ValueError: A native process argument cannot contain NUL.", _PLCH_Refusal(() => _SR_QuoteCreateProcessArgument("a" . Chr(0))))
 	AssertEqual('"a b.exe" "x" "y z"', _SR_BuildDirectCommandLine("a b.exe", ["x", "y z"]))
 	Checked := ShellRunner_ValidateSpawnArgs("a b.exe", ["x", 'y "z"', "C:\d\\"])
-	AssertEqual('"a b.exe" "x" "y ""z""" "C:\d\\\\"', Checked["inner_cmd"])
+	AssertEqual('"a b.exe" "x" "y ""z""' . '" "C:\d\\\\"', Checked["inner_cmd"])
 	AssertEqual(" 0", Checked["error"] . " " . Checked["bad_arg_index"])
 }
 Test("shell command: an argument arrives as it was given", _SRM_Quotes)
