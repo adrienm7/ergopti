@@ -28,6 +28,13 @@ Linux file. Which box a machine could take: [audit of 2026-12-24](../audits/todo
 On macOS, everything that does not need Accessibility starts before it is granted. This lands for the first prerelease
 of 2.0.0, not after the release.
 
+## One SendInput call stays in the Windows app (2026-12-24)
+
+« SendInput to 0 » (2026-11-25) went from 73 occurrences in the compiled script to one, which stays:
+`_LLM_TerminalOutputPacketNative` types an accepted prediction in a terminal and needs the number of packets Windows
+really inserted, which AutoHotkey's `Send` does not report. Hiding the name would look worse to an antivirus than the
+call. `tools/ci/windows-exe-av-sites.json` names the site and refuses another.
+
 ## Every action is a workflow step, and shortcuts per keyboard come with 2.0.0 (2026-12-23)
 
 Every parameterised action (run a program, search the web, wrap the selection, the AI ones…) can be a step of a
