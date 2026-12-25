@@ -537,10 +537,6 @@
 		"unit/metrics/engine": {
 			"test_arrival_fifo.ahk": {
 				"Keystats native omitted-unit history: two-highs preserves both successive Backspaces (keystats-native-revoked-high-backspace)": "edit-surrogates"
-			},
-			"test_full_id_recovery.ahk": {
-				"keystats: reject noncanonical date case 3 (state-calendar-validation)": "win32-details",
-				"keystats: reject noncanonical date case 4 (state-calendar-validation)": "win32-details"
 			}
 		},
 		"unit/metrics/engine/capture": {

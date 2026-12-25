@@ -69,15 +69,17 @@ KL_SetAside_Keep(JournalPath, Lines) {
 	LoggerWarn("Keystats", "{1} sealed row(s) set aside until the metrics vault opens.", Added)
 }
 
-; Opens one raw line, or answers "" when it cannot be opened yet. The decoder
-; answers an empty Map for a damaged line, which holds no event to give back.
+; Opens one raw line under an event id of its own.
+; @throws {Error} When it cannot be opened yet, or holds no event to give back.
 _KL_SetAside_Open(Line) {
-	try {
-		Entry := KL_JournalUnsealEntry(KL_JsonDecode(Line))
-		return Entry is Map && Entry.Has("type") ? Entry : ""
-	} catch {
-		return ""
-	}
+	Entry := KL_JournalUnsealEntry(KL_JsonDecode(Line))
+	; The decoder answers an empty Map for a damaged line.
+	if !(Entry is Map && Entry.Has("type"))
+		throw ValueError("The sealed row set aside holds no event.")
+	if Entry.Has("_event_id")
+		Entry.Delete("_event_id")
+	KL_AssignStableEventId(Entry)
+	return Entry
 }
 
 ; Gives back the rows that can be opened now, through the ordinary pending queue.
@@ -89,13 +91,8 @@ KL_SetAside_TakeBack(JournalPath, JournalFn) {
 		return
 	Entries := [], Left := []
 	for Line in _KL_SetAside_Lines(JournalPath) {
-		Entry := _KL_SetAside_Open(Line)
-		if Entry is Map {
-			if Entry.Has("_event_id")
-				Entry.Delete("_event_id")
-			KL_AssignStableEventId(Entry)
-			Entries.Push(Entry)
-		} else
+		try Entries.Push(_KL_SetAside_Open(Line))
+		catch
 			Left.Push(Line)
 	}
 	if Entries.Length {

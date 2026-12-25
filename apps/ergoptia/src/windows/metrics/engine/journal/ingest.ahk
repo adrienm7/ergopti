@@ -12,24 +12,19 @@
 ; Reject malformed allocation/checkpoint fields before publishing any of them.
 ; Startup then recovers historical identities without trusting a partial state.
 KL_LoadState() {
-	if !FileExist(Keystats.state_json_path)
-		return false
+	; A file that is absent, unreadable or no JSON object throws, a missing field too.
 	try {
 		Source := FileRead(Keystats.state_json_path, "UTF-8")
 		State := KL_JsonDecode(Source)
-		if !(State is Map)
-			return false
-		; Even an invalid surrounding state cannot erase a pending rotation.
-		; The negative sentinel fences admission until a valid receipt is loaded.
+		; Even an invalid surrounding state cannot erase a pending rotation: what is
+		; no receipt fences admission until a valid one is loaded.
 		if State.Has("rollover_pending")
-			Keystats.rollover_pending := -1
+			Keystats.rollover_pending := "unread"
 		; AHK aliases JSON booleans to Integers. Only numeric source members
 		; may authorize identity recovery or publish a journal byte checkpoint.
 		Members := JsonObjectMemberSpans(Source)
-		CounterValid := State.Has("next_event_id")
-			&& Members["next_event_id"]["kind"] = "number"
-			&& State["next_event_id"] is Integer && State["next_event_id"] > 0
-		if !CounterValid
+		if Members["next_event_id"]["kind"] != "number"
+			|| !(State["next_event_id"] is Integer) || State["next_event_id"] <= 0
 			return false
 		if State.Has("today_log_offset")
 			&& (Members["today_log_offset"]["kind"] != "number"
@@ -41,7 +36,7 @@ KL_LoadState() {
 			return false
 		if State.Has("rollover_pending")
 			&& (!State.Has("today_log_date") || !_KL_RolloverReceiptValid(
-				State["rollover_pending"], State.Get("today_log_offset", -1)))
+				State["rollover_pending"], State["today_log_offset"]))
 			return false
 		Keystats.next_event_id := State["next_event_id"]
 		if State.Has("today_log_offset")
@@ -50,10 +45,9 @@ KL_LoadState() {
 		if State.Has("today_log_date")
 			Keystats.today_log_date := State["today_log_date"]
 		Keystats.rollover_pending := State.Get("rollover_pending", 0)
-		if State.Has("ngram_ctx") {
-			try KLW_RestoreCtx(State["ngram_ctx"])
-		}
-		return CounterValid
+		; A state without the context of the last words is whole.
+		try KLW_RestoreCtx(State["ngram_ctx"])
+		return true
 	}
 	return false
 }
@@ -94,31 +88,26 @@ KL_SaveState() {
 _KL_IngestRequeueUnwritten(Snapshot, LoggedCount) {
 	if !(LoggedCount is Integer) || LoggedCount < 0 || LoggedCount > Snapshot.Length
 		throw ValueError("Invalid journaled entry count during ingestion recovery.")
-	Count := 0
-	if Snapshot.Length > LoggedCount {
-		PreviousCritical := Critical("On")
-		try {
-			Loop Snapshot.Length - LoggedCount {
-				Count += 1
-				Keystats._pending_entries.InsertAt(Count, Snapshot[LoggedCount + A_Index])
-			}
-		} finally Critical(PreviousCritical)
-	}
-	return Count
+	PreviousCritical := Critical("On")
+	try {
+		Loop Snapshot.Length - LoggedCount
+			Keystats._pending_entries.InsertAt(A_Index, Snapshot[LoggedCount + A_Index])
+	} finally Critical(PreviousCritical)
+	return Snapshot.Length - LoggedCount
 }
 
 KL_ReadNewTodayLog(Token := 0) {
 	Scope := _KL_JournalEnter(Token)
 	if !IsObject(Scope)
-		return Map("ok", false, "offset", Keystats.today_log_offset, "entries", [], "eof", false)
+		return _KL_JournalUnread(Keystats.today_log_offset)
 	try {
 	    ; Flush the writer's pending buffer so the reader sees every line that
 	    ; the hot path appended since the last tick — without this, in-flight
 	    ; events stay invisible until OS buffer pressure forces a flush. The
 	    ; reader below opens its own handle and can only ever see what the OS
 	    ; actually holds, so this has to be a real flush (see KL_FlushTodayFh).
-	    if Keystats.HasOwnProp("_today_fh") && !KL_FlushTodayFh(Keystats._today_fh)
-	        return Map("ok", false, "offset", Keystats.today_log_offset, "entries", [], "eof", false)
+	    if _KL_TodayFhIsOpen() && !KL_FlushTodayFh(Keystats._today_fh)
+	        return _KL_JournalUnread(Keystats.today_log_offset)
 		return _KL_ReadJournalEvents(Keystats.today_log_path,
 			Keystats.today_log_offset, KeystatsConst.INGEST_BATCH_LINES)
 	} finally {
@@ -154,10 +143,9 @@ _KL_IngestNoteDrained(SourceEof) {
 _KL_IngestJournalDrained() {
 	if Keystats._pending_entries.Length
 		return false
-	if (Keystats._ingest_drained_mark == ""
-		|| Keystats._ingest_drained_mark != Keystats.today_log_date . "@" . Keystats.today_log_offset)
+	if Keystats._ingest_drained_mark != Keystats.today_log_date . "@" . Keystats.today_log_offset
 		return false
-	if Keystats.HasOwnProp("_today_fh") && IsObject(Keystats._today_fh)
+	if _KL_TodayFhIsOpen()
 		return Keystats._today_fh.Pos = Keystats.today_log_offset
 	return true
 }
@@ -281,12 +269,9 @@ KL_IngestOnce(force := false, rollover_owned := false, Token := 0) {
 			; returns, it does not resume the aborted callback. Unlike the data.sql
 			; path there is no disk copy to recover from — KL_AppendLog pushes to
 			; _pending_entries only — so the snapshot is the sole copy.
-			fh := 0
 			try {
 				fh := KL_OpenTodayFh(Scope.Token)
 				batch_start := fh.Pos
-				if Type(batch_start) != "Integer" || batch_start < 0
-					throw ValueError("Journal position must be a nonnegative byte boundary.")
 			} catch as err {
 				; Nothing reached today.log, so the ENTIRE snapshot returns to RAM.
 				_KL_JournalRestoreSnapshot(pending_snapshot)
@@ -296,55 +281,51 @@ KL_IngestOnce(force := false, rollover_owned := false, Token := 0) {
 					err.Message, pending_snapshot.Length)
 				return Map("ok", false, "eof", false, "reason", "today_log_open_failed")
 			}
-			if IsObject(fh) {
-				append_failed := false
-				for e in pending_snapshot {
-					try {
-						; The same sealing encoder as the durable handoff: one journal form.
-						line := _KL_JournalEncodeDefault(e)
-						line := StrReplace(line, "`n", "\n")
-						line := StrReplace(line, "`r", "")
-						if !_KL_JournalAppendDefault(fh, line)
-							throw Error("today.log append was incomplete")
-						pending_logged_count += 1
-					} catch as err {
-						append_failed := true
-						try LoggerError("Keystats",
-							"Cannot append pending keystats event to today.log: {1}.",
-							err.Message)
-						break
-					}
-				}
-				if append_failed {
-					rollback_ok := Scope.Owner.Rollback(Scope.Token, fh, batch_start,
-						_KL_JournalRollbackAppend)
-					_KL_JournalRestoreSnapshot(pending_snapshot)
+			append_failed := false
+			for e in pending_snapshot {
+				try {
+					; The same sealing encoder as the durable handoff: one journal form.
+					line := _KL_JournalEncodeDefault(e)
+					if !_KL_JournalAppendDefault(fh, line)
+						throw Error("today.log append was incomplete")
+					pending_logged_count += 1
+				} catch as err {
+					append_failed := true
 					try LoggerError("Keystats",
-						"Journal append failed; batch retained (rollback={1}, queued_lines={2}).",
-						rollback_ok, pending_snapshot.Length)
-					return Map("ok", false, "eof", false,
-						"reason", rollback_ok ? "today_log_append_failed" : "journal_repair_pending")
+						"Cannot append pending keystats event to today.log: {1}.",
+						err.Message)
+					break
 				}
-
-				; Advance the success path past the JSONL lines just written. On an SQL
-				; failure the old offset is deliberately retained, so those same lines
-				; are read once from disk on the following tick. The flush is what makes
-				; fh.Pos trustworthy here: without it the position counts bytes still
-				; sitting in AHK's write buffer, so the committed offset named a byte
-				; that did not exist in the file yet. Reaching this line at all implies
-				; source_eof, so the writer's position and the reader's bookmark agree.
-				if !KL_FlushTodayFh(fh) {
-					rollback_ok := Scope.Owner.Rollback(Scope.Token, fh, batch_start,
-						_KL_JournalRollbackAppend)
-					_KL_JournalRestoreSnapshot(pending_snapshot)
-					try LoggerError("Keystats",
-						"Cannot durably flush today.log; batch retained in RAM (rollback={1}).",
-						rollback_ok)
-					return Map("ok", false, "eof", false,
-						"reason", rollback_ok ? "today_log_flush_failed" : "journal_repair_pending")
-				}
-				new_offset := fh.Pos
 			}
+			if append_failed {
+				rollback_ok := Scope.Owner.Rollback(Scope.Token, fh, batch_start,
+					_KL_JournalRollbackAppend)
+				_KL_JournalRestoreSnapshot(pending_snapshot)
+				try LoggerError("Keystats",
+					"Journal append failed; batch retained (rollback={1}, queued_lines={2}).",
+					rollback_ok, pending_snapshot.Length)
+				return Map("ok", false, "eof", false,
+					"reason", rollback_ok ? "today_log_append_failed" : "journal_repair_pending")
+			}
+
+			; Advance the success path past the JSONL lines just written. On an SQL
+			; failure the old offset is deliberately retained, so those same lines
+			; are read once from disk on the following tick. The flush is what makes
+			; fh.Pos trustworthy here: without it the position counts bytes still
+			; sitting in AHK's write buffer, so the committed offset named a byte
+			; that did not exist in the file yet. Reaching this line at all implies
+			; source_eof, so the writer's position and the reader's bookmark agree.
+			if !KL_FlushTodayFh(fh) {
+				rollback_ok := Scope.Owner.Rollback(Scope.Token, fh, batch_start,
+					_KL_JournalRollbackAppend)
+				_KL_JournalRestoreSnapshot(pending_snapshot)
+				try LoggerError("Keystats",
+					"Cannot durably flush today.log; batch retained in RAM (rollback={1}).",
+					rollback_ok)
+				return Map("ok", false, "eof", false,
+					"reason", rollback_ok ? "today_log_flush_failed" : "journal_repair_pending")
+			}
+			new_offset := fh.Pos
 		}
 
 		for _, e in pending_snapshot

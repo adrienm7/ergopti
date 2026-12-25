@@ -33,10 +33,10 @@ _KSA_KeepsEachRowOnce(Home) {
 	Path := Keystats.today_log_path
 	KL_SetAside_Keep(Path, ["row-1", "row-2", "row-1"])
 	AssertEqual("row-1`nrow-2`n", _KSA_Kept(Path), "a row given twice is kept once")
-	AssertEqual(1, JournalHome_Logged(Home, "2 sealed row(s) set aside"))
+	AssertEqual(1, JournalHome_Logged(Home, " 2 sealed row(s) set aside"))
 	KL_SetAside_Keep(Path, ["row-2", "Row-2", "row-3", "row-4"])
 	AssertEqual("row-1`nrow-2`nRow-2`nrow-3`nrow-4`n", _KSA_Kept(Path), "rows that differ by case are two rows")
-	AssertEqual(1, JournalHome_Logged(Home, "3 sealed row(s) set aside"))
+	AssertEqual(1, JournalHome_Logged(Home, " 3 sealed row(s) set aside"))
 	FileSetAttrib("+R", Path . ".sealed")
 	try KL_SetAside_Keep(Path, ["row-3", "row-1"])
 	finally FileSetAttrib("-R", Path . ".sealed")
@@ -61,13 +61,13 @@ _KSA_RefusesUnreadableFile(Home) {
 	try KL_SetAside_Keep(Path, ["row-1"])
 	catch Error as Err
 		Refusal := Err.Message
-	AssertContains(Refusal, "cannot be read (", "a file that cannot be read is no empty file")
+	AssertTrue(RegExMatch(Refusal, "cannot be read \(unreadable: .+\)\.$"), "a file that cannot be read is no empty file")
 	DirDelete(Path . ".sealed")
 	Refusal := ""
 	try KL_SetAside_Keep(Home.Root . "\missing\today.log", ["row-1"])
 	catch Error as Err
 		Refusal := Err.Message
-	AssertContains(Refusal, "cannot be written (", "a row that is kept nowhere is reported")
+	AssertTrue(RegExMatch(Refusal, "cannot be written \(.+\)\.$"), "a row that is kept nowhere is reported")
 }
 Test("Rows set aside: a file that refuses is an error, never a loss (set-aside-rows)",
 	JournalHome_Run.Bind(_KSA_RefusesUnreadableFile))
@@ -77,7 +77,9 @@ _KSA_GivesBackWhatOpens(Home) {
 	try {
 		Foreign := _KSA_Foreign()
 		OpenVault_Attach()
-		First := _KSA_Sealed("first"), Second := _KSA_Sealed("second", 42)
+		First := _KSA_Sealed("first")
+		; A row of a former version may carry no identity.
+		Second := _KL_JournalEncodeDefault(Map("type", "typing", "text", "second", "app", "fixture.exe"))
 		KL_SetAside_Keep(Path, [First, Foreign, "[1]", "not json", Second])
 		Waiting := JournalHome_Entry(7)
 		Keystats._pending_entries := [Waiting]

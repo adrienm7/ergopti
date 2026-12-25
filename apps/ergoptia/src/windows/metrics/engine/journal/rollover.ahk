@@ -33,14 +33,15 @@ _KL_RolloverReceiptValid(Receipt, Offset) {
 _KL_JournalDateValid(Date, AllowEmpty := false) {
 	if !(Date is String)
 		return false
+	; Both see past a NUL, where a comparison of texts ends.
 	if StrLen(Date) = 0
 		return AllowEmpty
 	if !RegExMatch(Date, "\A[0-9]{4}-[0-9]{2}-[0-9]{2}\z")
 		return false
-	try DateAdd(StrReplace(Date, "-"), 0, "Days")
+	; Written back from its digits, only a day of the calendar gives the same text.
+	try return FormatTime(StrReplace(Date, "-"), "yyyy-MM-dd") == Date
 	catch
 		return false
-	return true
 }
 
 ; Preparation publishes consumption evidence before the first destructive step.
@@ -48,16 +49,14 @@ _KL_RolloverPrepare(Token, Date) {
 	_KL_JournalOwnerFor().Require(Token)
 	if _KL_RolloverPending()
 		return false
-	Reader := 0
 	try {
-		if !KL_CloseTodayFh(Token)
-			return false
+		KL_CloseTodayFh(Token)
 		Snapshot := Map("present", 0)
 		if FileExist(Keystats.today_log_path) {
-			Reader := FileOpen(Keystats.today_log_path, "r-w", "UTF-8")
+			; Held until the receipt is saved: no writer may change what it names.
+			Reader := FileOpen(Keystats.today_log_path, "r-w")
+			; Unknown, it has none of the fields the receipt needs.
 			Snapshot := FSHandleSnapshot(Reader.Handle)
-			if !Snapshot.Get("ok", false)
-				throw Error("Cannot identify consumed journal.")
 			Snapshot["present"] := 1
 		}
 		Receipt := Map("version", 1, "date", Date, "snapshot", Snapshot)
@@ -70,11 +69,8 @@ _KL_RolloverPrepare(Token, Date) {
 		}
 		return true
 	} catch as Err {
-		try LoggerError("Keystats", "Rollover preparation refused ({1}).", Type(Err))
+		try LoggerError("Keystats", "Rollover preparation refused ({1}).", Err.Message)
 		return false
-	} finally {
-		if IsObject(Reader)
-			Reader.Close()
 	}
 }
 
@@ -98,18 +94,17 @@ _KL_RolloverResume(Token, BeforeDeleteFn := 0) {
 	Receipt := _KL_RolloverPending()
 	if !Receipt
 		return true
-	Reader := 0
 	try {
 		if !_KL_RolloverReceiptValid(Receipt, Keystats.today_log_offset)
 			throw Error("Invalid pending rollover receipt.")
-		if !KL_CloseTodayFh(Token)
-			return false
+		KL_CloseTodayFh(Token)
 		if FileExist(Keystats.today_log_path) {
-			Reader := FileOpen(Keystats.today_log_path, "r-w", "UTF-8")
-			Current := FSHandleSnapshot(Reader.Handle)
+			Reader := FileOpen(Keystats.today_log_path, "r-w")
 			Expected := Receipt["snapshot"].Clone()
-			if !Expected["present"] || !Current.Get("ok", false)
-				throw Error("Pending rollover journal identity changed.")
+			if !Expected["present"]
+				throw Error("Pending rollover journal appeared after its day ended.")
+			; Unknown, the current file has none of these fields and is refused too.
+			Current := FSHandleSnapshot(Reader.Handle)
 			for Name in ["volume", "index_high", "index_low", "write_high", "write_low", "size"]
 				if Current[Name] != Expected[Name]
 					throw Error("Pending rollover journal identity changed.")
@@ -117,7 +112,6 @@ _KL_RolloverResume(Token, BeforeDeleteFn := 0) {
 			if HasMethod(BeforeDeleteFn, "Call")
 				BeforeDeleteFn.Call()
 			Reader.Close()
-			Reader := 0
 			if !FSDeleteVerified(Keystats.today_log_path, _KL_RolloverSnapshotMatches.Bind(Expected))
 				throw Error("Consumed rollover journal changed before deletion.")
 		}
@@ -143,11 +137,8 @@ _KL_RolloverResume(Token, BeforeDeleteFn := 0) {
 			}
 		}
 	} catch as Err {
-		try LoggerError("Keystats", "Pending rollover recovery refused ({1}).", Type(Err))
+		try LoggerError("Keystats", "Pending rollover recovery refused ({1}).", Err.Message)
 		return false
-	} finally {
-		if IsObject(Reader)
-			Reader.Close()
 	}
 }
 

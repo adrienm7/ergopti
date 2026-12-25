@@ -249,7 +249,8 @@ Test("keystats journal: flush failure retains the batch (sustained-typing-durabi
 
 
 
-_KLSql_ShutdownRefusesDetachedFlushDebt() {
+; Over a journal of its own: a click another test counted is data to save too.
+_KLSql_ShutdownRefusesDetachedFlushDebt(Home) {
 	Saved := Keystats._flush_in_progress
 	try {
 		Keystats._flush_in_progress := true
@@ -263,7 +264,7 @@ _KLSql_ShutdownRefusesDetachedFlushDebt() {
 	}
 }
 Test("keystats shutdown: detached flush debt refuses exit (onexit-detached-flush-debt)",
-	_KLSql_ShutdownRefusesDetachedFlushDebt)
+	JournalHome_Run.Bind(_KLSql_ShutdownRefusesDetachedFlushDebt))
 
 
 _KLSql_ShutdownJournalOpen(Stage, State) {

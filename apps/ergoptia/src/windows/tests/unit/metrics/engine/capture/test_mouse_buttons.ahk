@@ -56,6 +56,8 @@ _KMBT_Clicks() {
 	CoordMode("Mouse", "Screen")
 	MouseGetPos(&X, &Y)
 	Count := 0
+	; A timer of the driver that closes the session in between would start the count again.
+	Critical("On")
 	for Button in _KMBT_Buttons {
 		Rows := _KMBT_Press(Button)
 		AssertEqual(1, Rows.Length, Button . " writes one row")
@@ -68,8 +70,12 @@ _KMBT_Clicks() {
 		AssertEqual(Count, Keystats.session_clicks)
 	}
 }
+_KMBT_ClicksUninterrupted() {
+	try _KMBT_Clicks()
+	finally Critical("Off")
+}
 Test("Mouse buttons: a press and its release are one click (mouse-buttons)",
-	JournalHome_Run.Bind(_KMBT_Run.Bind(_KMBT_Clicks)))
+	JournalHome_Run.Bind(_KMBT_Run.Bind(_KMBT_ClicksUninterrupted)))
 
 _KMBT_Drags() {
 	CoordMode("Mouse", "Screen")
