@@ -1,0 +1,1415 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "macos",
+			"mutate": ["{ergoptia.macos}/ai/ui/menu/models/*.lua"],
+			"tests": [
+				"{ergoptia.macos}/tests/unit/ai/**/*.lua",
+				"{ergoptia.macos}/tests/unit/shortcuts/engine/pause_owners/*.lua"
+			]
+		}
+	],
+	"equivalents": [
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/ollama_enable_probe.lua",
+			"source": "local generation = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The generation number is private and only compared for equality with a value captured from it, so its start and step do not matter."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/ollama_enable_probe.lua",
+			"source": "generation = generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The generation number is private and only compared for equality with a value captured from it, so its start and step do not matter."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/ollama_enable_probe.lua",
+			"source": "generation = generation + 1",
+			"original": "generation = generation + 1",
+			"replacement": "do end",
+			"reason": "A new request is only accepted once the previous one settled (its single observer ran) or was cancelled, which advances the generation; after settlement the old terminal flag already ignores later answers."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/ollama_enable_probe.lua",
+			"source": "local acquiring = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "While the request is being acquired both acquiring and not accepted hold delivery back, and afterwards a refused acquisition has returned, so either flag alone gives the same delivery."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/ollama_enable_probe.lua",
+			"source": "local accepted = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "While the request is being acquired both acquiring and not accepted hold delivery back, and afterwards a refused acquisition has returned, so either flag alone gives the same delivery."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/ollama_enable_probe.lua",
+			"source": "if mine ~= generation or not pending or acquiring or not accepted",
+			"original": "or",
+			"replacement": "and",
+			"reason": "acquiring and not accepted are true together during acquisition; pending is only false for the same generation once delivery ran, which the terminal flag already prevents from repeating."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_repo.lua",
+			"source": "if owner == \".\" or owner == \"..\" or name == \".\" or name == \"..\" then return false end",
+			"original": "\".\"",
+			"replacement": "\"\"",
+			"reason": "The same names are refused on the next line, which rejects any model name that starts with a dot; only the owner comparisons decide on their own, and the tests pin them."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_repo.lua",
+			"source": "if owner == \".\" or owner == \"..\" or name == \".\" or name == \"..\" then return false end",
+			"original": "\"..\"",
+			"replacement": "\"\"",
+			"reason": "The same names are refused on the next line, which rejects any model name that starts with a dot; only the owner comparisons decide on their own, and the tests pin them."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_repo.lua",
+			"source": "if owner == \".\" or owner == \"..\" or name == \".\" or name == \"..\" then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The same names are refused on the next line, which rejects any model name that starts with a dot; only the owner comparisons decide on their own, and the tests pin them."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_repo.lua",
+			"source": "or name:find(\"..\", 1, true) or name:find(\"--\", 1, true) then return false end",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A name starting with '..' or '--' is already refused by the leading-character test on the previous line, so searching from the second byte changes nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/custom_models.lua",
+			"source": "if type(mutation.previous) ~= \"table\" and #mutation.list == 0 then",
+			"original": "\"table\"",
+			"replacement": "\"\"",
+			"reason": "previous is either a table, which is then the mutated list itself so writing it back changes nothing, or not a table, where both comparisons are true."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/custom_models.lua",
+			"source": "if type(index) ~= \"number\" or type(entry) ~= \"table\"",
+			"original": "or",
+			"replacement": "and",
+			"reason": "restore_user_model is only reached with the three values remove_user_model returned (a number, a table and the list), so these type tests never fail; the list identity test that follows is pinned by the replaced-list case."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/custom_models.lua",
+			"source": "or type(models) ~= \"table\" or state.llm_user_models ~= models then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "restore_user_model is only reached with the three values remove_user_model returned (a number, a table and the list), so these type tests never fail; the list identity test that follows is pinned by the replaced-list case."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/custom_models.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Both callers ignore what restore_user_model returns."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/custom_models.lua",
+			"source": "if current == entry then return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Both callers ignore what restore_user_model returns."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/custom_models.lua",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Both callers ignore what restore_user_model returns."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/selector_page.lua",
+			"source": "local function pending_key(backend, name) return backend .. \"\\0\" .. name end",
+			"original": "\"\\0\"",
+			"replacement": "\"\"",
+			"reason": "The key only separates the backend ids ollama, mlx, mtplx and api, none of which is a prefix of another, so backend..name cannot collide without the separator."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/selector_page.lua",
+			"source": "if row.entry_id ~= nil then",
+			"original": "row.entry_id ~= nil",
+			"replacement": "true",
+			"reason": "Rows without an entry_id are local server rows; every collected entry has an id, so none of them matches a nil entry_id."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/selector_page.lua",
+			"source": "if not ok then return false end",
+			"original": "not ok",
+			"replacement": "false",
+			"reason": "After a raising prompt the second value is the error and the third is nil, so the button test that follows still refuses it."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/selector_page.lua",
+			"source": "if not row.custom then return false end",
+			"original": "not row.custom",
+			"replacement": "false",
+			"reason": "find_row is asked for custom rows only when the action is remove_custom_model, so the row always is custom here."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/selector_page.lua",
+			"source": "if not row.custom then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "find_row is asked for custom rows only when the action is remove_custom_model, so the row always is custom here."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/mlx_repair_offer.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The private function's only caller ignores its result, so what this branch returns cannot be observed."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/mlx_repair_offer.lua",
+			"source": "if not log_path or not failure_is_current(cause) then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The private function's only caller ignores its result, so what this branch returns cannot be observed."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/mlx_repair_offer.lua",
+			"source": "if not failure_is_current(cause) then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The private function's only caller ignores its result, so what this branch returns cannot be observed."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/mlx_repair_offer.lua",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The private function's only caller ignores its result, so what this branch returns cannot be observed."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/mlx_repair_offer.lua",
+			"source": "elseif dialog.action == \"alternative\" then",
+			"original": "dialog.action == \"alternative\"",
+			"replacement": "true",
+			"reason": "repair, install and reveal are handled above, a missing action returned earlier and network choices never reach this chain, so only alternative remains."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/mlx_repair_offer.lua",
+			"source": "_pending_cause = nil",
+			"original": "_pending_cause = nil",
+			"replacement": "do end",
+			"reason": "offer() assigns the pending cause before every scheduling, so the stale value is never read; clearing it only releases memory."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/mlx_repair_offer.lua",
+			"source": "return run_installation(\"install\")",
+			"original": "\"install\"",
+			"replacement": "\"\"",
+			"reason": "run_installation treats every mode that is neither repair nor retry as an installation, so the label, options and notice are identical."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx.lua",
+			"source": "if not ok_mlx_deps then mlx_deps_checker = nil end",
+			"original": "not ok_mlx_deps",
+			"replacement": "false",
+			"reason": "On a failed require the variable holds the error string; every later access asks it for a bootstrap field no string has, so it behaves like nil."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx.lua",
+			"source": "if not ok_mlx_deps then mlx_deps_checker = nil end",
+			"original": "mlx_deps_checker = nil",
+			"replacement": "do end",
+			"reason": "On a failed require the variable holds the error string; every later access asks it for a bootstrap field no string has, so it behaves like nil."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx.lua",
+			"source": "obj._installed_cache = nil",
+			"original": "obj._installed_cache = nil",
+			"replacement": "do end",
+			"reason": "A new object's field is already nil, so assigning nil changes nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx.lua",
+			"source": "obj._installed_cache_ts = 0",
+			"original": "obj._installed_cache_ts = 0",
+			"replacement": "do end",
+			"reason": "Every reader of the cache timestamp treats a missing value as zero."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx.lua",
+			"source": "if type(owner) ~= \"table\" or owner.settled == true then return false end",
+			"original": "type(owner) ~= \"table\" or owner.settled == true",
+			"replacement": "false",
+			"reason": "Duplicate releases only clear the write-only task table and settle an already settled child, both inert, and no caller uses the extra return value."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx.lua",
+			"source": "if type(owner) ~= \"table\" or owner.settled == true then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Duplicate releases only clear the write-only task table and settle an already settled child, both inert, and no caller uses the extra return value."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx.lua",
+			"source": "if type(owner) ~= \"table\" or owner.settled == true then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Duplicate releases only clear the write-only task table and settle an already settled child, both inert, and no caller uses the extra return value."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx.lua",
+			"source": "if task ~= nil then",
+			"original": "task ~= nil",
+			"replacement": "true",
+			"reason": "requirement_tasks is only ever written and cleared, never read."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx.lua",
+			"source": "if requirement_tasks[task] == owner then requirement_tasks[task] = nil end",
+			"original": "requirement_tasks[task] == owner",
+			"replacement": "true",
+			"reason": "requirement_tasks is only ever written and cleared, never read."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx.lua",
+			"source": "owner.cleanup = true",
+			"original": "owner.cleanup = true",
+			"replacement": "do end",
+			"reason": "The cleanup field of a task owner is written but never read."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx.lua",
+			"source": "owner.cleanup = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The cleanup field of a task owner is written but never read."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx.lua",
+			"source": "if not current_or_cancel() then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The value do_check returns only reaches the native task callback, whose adapter discards it."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx.lua",
+			"source": "cleanup = false,",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The cleanup field of a task owner is written but never read."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx.lua",
+			"source": "start_committed = false,",
+			"original": "false",
+			"replacement": "true",
+			"reason": "A completion delivered before start_committed is set is either discarded by the refusal path or has authorized already false, so the initial value cannot authorize it."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx.lua",
+			"source": "if mlx_deps_checker.reset_bootstrap_state then",
+			"original": "mlx_deps_checker.reset_bootstrap_state",
+			"replacement": "true",
+			"reason": "pcall of a nil reset is inert, so testing for the function first changes nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx.lua",
+			"source": "cause.repairable = true",
+			"original": "cause.repairable = true",
+			"replacement": "do end",
+			"reason": "The shared diagnosis already marks every exit cause repairable."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx.lua",
+			"source": "if mlx_deps_checker and mlx_deps_checker.invalidate_runtime then",
+			"original": "mlx_deps_checker and mlx_deps_checker.invalidate_runtime",
+			"replacement": "true",
+			"reason": "This branch is only reached through the checker's import probe, so the checker exists, and pcall of a nil function is inert."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx.lua",
+			"source": "if mlx_deps_checker and mlx_deps_checker.invalidate_runtime then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "This branch is only reached through the checker's import probe, so the checker exists, and pcall of a nil function is inert."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx.lua",
+			"source": "if mlx_deps_checker.invalidate_runtime then",
+			"original": "mlx_deps_checker.invalidate_runtime",
+			"replacement": "true",
+			"reason": "pcall of a nil function is inert, so testing for it first changes nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx.lua",
+			"source": "requirement_tasks[check_task] = task_owner",
+			"original": "requirement_tasks[check_task] = task_owner",
+			"replacement": "do end",
+			"reason": "requirement_tasks is only ever written and cleared, never read."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx.lua",
+			"source": "task_owner.authorized = false",
+			"original": "task_owner.authorized = false",
+			"replacement": "do end",
+			"reason": "cancel_requirement_task, called right after, revokes authorization itself."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx.lua",
+			"source": "task_owner.authorized = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "cancel_requirement_task, called right after, revokes authorization itself."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx.lua",
+			"source": "task_owner.cleanup = true",
+			"original": "task_owner.cleanup = true",
+			"replacement": "do end",
+			"reason": "The cleanup field of a task owner is written but never read."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx.lua",
+			"source": "task_owner.cleanup = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The cleanup field of a task owner is written but never read."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx.lua",
+			"source": "task_owner.pending_terminal = nil",
+			"original": "task_owner.pending_terminal = nil",
+			"replacement": "do end",
+			"reason": "pending_terminal is only read while dispatching, and dispatching is already false here."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx.lua",
+			"source": "task_owner.dispatching = false",
+			"original": "task_owner.dispatching = false",
+			"replacement": "do end",
+			"reason": "The owner is marked settled on the next line, which every reader tests before dispatching."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx.lua",
+			"source": "task_owner.dispatching = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The owner is marked settled on the next line, which every reader tests before dispatching."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx.lua",
+			"source": "if release_requirement_task(owner) ~= true then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Both callers of release_delete_owner ignore its result."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx.lua",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Both callers of release_delete_owner ignore its result."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx.lua",
+			"source": "if owner.settled == true then return false end",
+			"original": "owner.settled == true",
+			"replacement": "false",
+			"reason": "A second completion finds the operation logically finished, so it is not authorized and finishing or settling again is inert."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx.lua",
+			"source": "requirement_tasks[delete_task] = owner",
+			"original": "requirement_tasks[delete_task] = owner",
+			"replacement": "do end",
+			"reason": "requirement_tasks is only ever written and cleared, never read."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx.lua",
+			"source": "owner.authorized = false",
+			"original": "owner.authorized = false",
+			"replacement": "do end",
+			"reason": "The adoption refusal releases or cancels the owner next; no completion can be delivered to an uncommitted start."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx.lua",
+			"source": "owner.authorized = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The adoption refusal releases or cancels the owner next; no completion can be delivered to an uncommitted start."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx.lua",
+			"source": "owner.pending_terminal = nil",
+			"original": "owner.pending_terminal = nil",
+			"replacement": "do end",
+			"reason": "pending_terminal is only read while dispatching, and dispatching is already false here."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx.lua",
+			"source": "finish_delete(table.unpack(terminal, 1, terminal.n))",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The replayed completion is unauthorized here, so its arguments are never read."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx.lua",
+			"source": "owner.settled = true",
+			"original": "owner.settled = true",
+			"replacement": "do end",
+			"reason": "The refused owner was never registered or adopted and has no task, so nothing reads it again."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx.lua",
+			"source": "owner.settled = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The refused owner was never registered or adopted and has no task, so nothing reads it again."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager.lua",
+			"source": "if type(url) ~= \"string\" or url == \"\" then return nil end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An empty URL matches neither pattern, so the function returns nil either way."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager.lua",
+			"source": "if type(presets) ~= \"table\" then return display_name end",
+			"original": "type(presets) ~= \"table\"",
+			"replacement": "false",
+			"reason": "The catalogue loader raises unless models.json decodes to a non-empty table, so presets is always a table."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager.lua",
+			"source": "if type(presets) ~= \"table\" then return display_name end",
+			"original": "display_name",
+			"replacement": "nil",
+			"reason": "The catalogue loader raises unless models.json decodes to a non-empty table, so presets is always a table."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager.lua",
+			"source": "if type(presets) == \"table\" then",
+			"original": "type(presets) == \"table\"",
+			"replacement": "true",
+			"reason": "The catalogue loader raises unless models.json decodes to a non-empty table, so presets is always a table."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager.lua",
+			"source": "if total_num then p_count_total = tonumber(total_num) or 0 end",
+			"original": "total_num",
+			"replacement": "true",
+			"reason": "tonumber(nil) yields nil, so the fallback leaves the count at its initial zero."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager.lua",
+			"source": "if active_num then p_count_active = tonumber(active_num) or 0 end",
+			"original": "active_num",
+			"replacement": "true",
+			"reason": "tonumber(nil) yields nil, so the fallback leaves the count at its initial zero."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager.lua",
+			"source": "local is_moe = p_count_total > 0 and p_count_active > 0 and p_count_active < p_count_total",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "A zero total forces a zero active count unless a positive one is declared, and that one is never below zero, so including zero changes nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager.lua",
+			"source": "if em then seen_emojis[em] = true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The set is read with pairs, which lists a key whose value is false as well."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager.lua",
+			"source": "if type(presets) ~= \"table\" then return end",
+			"original": "type(presets) ~= \"table\"",
+			"replacement": "false",
+			"reason": "The catalogue loader raises unless models.json decodes to a non-empty table, so presets is always a table."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager.lua",
+			"source": "if type(hw.ram_gb) == \"number\" then out.ram_gb = hw.ram_gb end",
+			"original": "type(hw.ram_gb) == \"number\"",
+			"replacement": "true",
+			"reason": "The only caller of the size lookup reads download_gb; ram_gb of its result is never read."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager.lua",
+			"source": "if type(hw.ram_gb) == \"number\" then out.ram_gb = hw.ram_gb end",
+			"original": "type(hw.ram_gb) == \"number\"",
+			"replacement": "false",
+			"reason": "The only caller of the size lookup reads download_gb; ram_gb of its result is never read."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager.lua",
+			"source": "if type(hw.ram_gb) == \"number\" then out.ram_gb = hw.ram_gb end",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "The only caller of the size lookup reads download_gb; ram_gb of its result is never read."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager.lua",
+			"source": "if type(hw.ram_gb) == \"number\" then out.ram_gb = hw.ram_gb end",
+			"original": "\"number\"",
+			"replacement": "\"\"",
+			"reason": "The only caller of the size lookup reads download_gb; ram_gb of its result is never read."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager.lua",
+			"source": "if type(hw.ram_gb) == \"number\" then out.ram_gb = hw.ram_gb end",
+			"original": "out.ram_gb = hw.ram_gb",
+			"replacement": "do end",
+			"reason": "The only caller of the size lookup reads download_gb; ram_gb of its result is never read."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager.lua",
+			"source": "if cancellation_sent then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Every caller of cancel_once ignores its result."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager.lua",
+			"source": "if type(on_cancel) ~= \"function\" then return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Every caller of cancel_once ignores its result."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager.lua",
+			"source": "return ok and result ~= false",
+			"original": "ok and result ~= false",
+			"replacement": "nil",
+			"reason": "Every caller of cancel_once ignores its result."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager.lua",
+			"source": "return ok and result ~= false",
+			"original": "and",
+			"replacement": "or",
+			"reason": "Every caller of cancel_once ignores its result."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager.lua",
+			"source": "return ok and result ~= false",
+			"original": "~=",
+			"replacement": "==",
+			"reason": "Every caller of cancel_once ignores its result."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager.lua",
+			"source": "return ok and result ~= false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Every caller of cancel_once ignores its result."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager.lua",
+			"source": "requirement_registered = false,",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The flag is read only after adoption sets it, or while installing is still true, which already refuses the release."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager.lua",
+			"source": "if owner.requirement_registered ~= true then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "release_owner is only reached with a registered owner where its result matters."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "This refusal needs an authorized, committed, unconsumed owner; pause_join revokes before releasing and the other callers ignore the result."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager.lua",
+			"source": "owner.committed = false",
+			"original": "owner.committed = false",
+			"replacement": "do end",
+			"reason": "authorized is revoked on the previous line, and every reader of committed also requires authorized."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager.lua",
+			"source": "owner.committed = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "authorized is revoked on the previous line, and every reader of committed also requires authorized."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager.lua",
+			"source": "owner.native_settled = true",
+			"original": "owner.native_settled = true",
+			"replacement": "do end",
+			"reason": "A handle-less owner that stopped installing was already marked settled by the path that dropped it."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager.lua",
+			"source": "owner.callback_pending = false",
+			"original": "owner.callback_pending = false",
+			"replacement": "do end",
+			"reason": "callback_consumed is set on the previous line and blocks every reader of callback_pending."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager.lua",
+			"source": "owner.callback_pending = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "callback_consumed is set on the previous line and blocks every reader of callback_pending."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager.lua",
+			"source": "if owner.authorized ~= true or owner.committed ~= true",
+			"original": "or",
+			"replacement": "and",
+			"reason": "pause_join is the only place that revokes mid-delivery and it clears authorized and committed together, so these reads cannot differ."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager.lua",
+			"source": "or owner.requirement_registered ~= true then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "pause_join is the only place that revokes mid-delivery and it clears authorized and committed together, so these reads cannot differ."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager.lua",
+			"source": "return owner.authorized == true and owner.committed == true",
+			"original": "and",
+			"replacement": "or",
+			"reason": "pause_join is the only place that revokes mid-delivery and it clears authorized and committed together, so these reads cannot differ."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager.lua",
+			"source": "if not owner_current_or_cancel() then return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Every caller discards this result: the delivery, timer and settlement callbacks and the probe continuation read nothing from it."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager.lua",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Every caller discards this result: the delivery, timer and settlement callbacks and the probe continuation read nothing from it."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager.lua",
+			"source": "return callback_ok == true and callback_result ~= false",
+			"original": "callback_ok == true and callback_result ~= false",
+			"replacement": "nil",
+			"reason": "Every caller discards this result: the delivery, timer and settlement callbacks and the probe continuation read nothing from it."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager.lua",
+			"source": "return callback_ok == true and callback_result ~= false",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "Every caller discards this result: the delivery, timer and settlement callbacks and the probe continuation read nothing from it."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager.lua",
+			"source": "return callback_ok == true and callback_result ~= false",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Every caller discards this result: the delivery, timer and settlement callbacks and the probe continuation read nothing from it."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager.lua",
+			"source": "return callback_ok == true and callback_result ~= false",
+			"original": "and",
+			"replacement": "or",
+			"reason": "Every caller discards this result: the delivery, timer and settlement callbacks and the probe continuation read nothing from it."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager.lua",
+			"source": "return callback_ok == true and callback_result ~= false",
+			"original": "~=",
+			"replacement": "==",
+			"reason": "Every caller discards this result: the delivery, timer and settlement callbacks and the probe continuation read nothing from it."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager.lua",
+			"source": "return callback_ok == true and callback_result ~= false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Every caller discards this result: the delivery, timer and settlement callbacks and the probe continuation read nothing from it."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager.lua",
+			"source": "if owner.installing == true then return true end",
+			"original": "owner.installing == true",
+			"replacement": "false",
+			"reason": "While installing, committed is still false, so an immediate delivery returns without doing anything."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager.lua",
+			"source": "owner.authorized = false",
+			"original": "owner.authorized = false",
+			"replacement": "do end",
+			"reason": "This refusal path releases the owner with committed false, and delivery requires committed, so authorized is never consulted again."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager.lua",
+			"source": "owner.authorized = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "This refusal path releases the owner with committed false, and delivery requires committed, so authorized is never consulted again."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager.lua",
+			"source": "if public ~= nil then",
+			"original": "public ~= nil",
+			"replacement": "true",
+			"reason": "Looking up a nil owner yields nil, so the fallback is the nil owner itself."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
+			"source": "if type(task_owner) ~= \"table\" or task_owner.settled == true then return false end",
+			"original": "type(task_owner) ~= \"table\" or task_owner.settled == true",
+			"replacement": "false",
+			"reason": "A second release or settle only clears already cleared fields and no caller uses the result; the callers pass a table."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
+			"source": "if type(task_owner) ~= \"table\" or task_owner.settled == true then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A second release or settle only clears already cleared fields and no caller uses the result; the callers pass a table."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
+			"source": "if type(task_owner) ~= \"table\" or task_owner.settled == true then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "A second release or settle only clears already cleared fields and no caller uses the result; the callers pass a table."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
+			"source": "if task ~= nil then _active_tasks[task] = nil end",
+			"original": "task ~= nil",
+			"replacement": "true",
+			"reason": "A readiness task is released only after the task was constructed, so it is never nil here."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Every caller ignores this return value."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
+			"source": "if type(server_owner) ~= \"table\" then return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "cancel_server_readiness is compared to true only for a lifecycle owner table; the call on a possibly absent owner ignores the result."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
+			"source": "if type(request) ~= \"table\" or request.settled == true then return false end",
+			"original": "type(request) ~= \"table\" or request.settled == true",
+			"replacement": "false",
+			"reason": "A second release or settle only clears already cleared fields and no caller uses the result; the callers pass a table."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
+			"source": "if type(request) ~= \"table\" or request.settled == true then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A second release or settle only clears already cleared fields and no caller uses the result; the callers pass a table."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
+			"source": "if type(request) ~= \"table\" or request.settled == true then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "A second release or settle only clears already cleared fields and no caller uses the result; the callers pass a table."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Every caller ignores this return value."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
+			"source": "if type(server_owner) ~= \"table\" then return false end",
+			"original": "type(server_owner) ~= \"table\"",
+			"replacement": "false",
+			"reason": "Every caller passes an existing lifecycle owner and request table."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
+			"source": "if type(server_owner) ~= \"table\" then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Every caller passes an existing lifecycle owner and request table."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
+			"source": "if type(server_owner.primary_is_current) == \"function\" then",
+			"original": "type(server_owner.primary_is_current) == \"function\"",
+			"replacement": "true",
+			"reason": "Appending nil to the predicate list is a no-op, and these fields are either a function or nil."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
+			"source": "if type(request.is_current) == \"function\" then",
+			"original": "type(request.is_current) == \"function\"",
+			"replacement": "true",
+			"reason": "Appending nil to the predicate list is a no-op, and these fields are either a function or nil."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
+			"source": "if type(server_owner) ~= \"table\" or type(request) ~= \"table\" then return false end",
+			"original": "type(server_owner) ~= \"table\" or type(request) ~= \"table\"",
+			"replacement": "false",
+			"reason": "Every caller passes an existing lifecycle owner and request table."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
+			"source": "if type(server_owner) ~= \"table\" or type(request) ~= \"table\" then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Every caller passes an existing lifecycle owner and request table."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
+			"source": "if type(server_owner) ~= \"table\" or type(request) ~= \"table\" then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Every caller passes an existing lifecycle owner and request table."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
+			"source": "if type(request.has_live_demand) == \"function\" then",
+			"original": "type(request.has_live_demand) == \"function\"",
+			"replacement": "true",
+			"reason": "Calling a nil predicate under xpcall fails and leaves the request without live demand, as skipping it does."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
+			"source": "\"Superseded MLX server intent\", reason or \"superseded\")",
+			"original": "\"superseded\"",
+			"replacement": "\"\"",
+			"reason": "Every caller of cancel_server_intent passes a reason, so the default is never used."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
+			"source": "if type(previous) == \"table\" and previous ~= intent then",
+			"original": "type(previous) == \"table\" and previous ~= intent",
+			"replacement": "true",
+			"reason": "The candidate intent is a new table, and cancelling a nil previous intent returns at once."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
+			"source": "if type(previous) == \"table\" and previous ~= intent then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "The candidate intent is a new table, and cancelling a nil previous intent returns at once."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
+			"source": "if type(owner) ~= \"table\" or owner.phase ~= \"native\" then return false end",
+			"original": "type(owner) ~= \"table\" or owner.phase ~= \"native\"",
+			"replacement": "false",
+			"reason": "Every caller passes a lifecycle owner still in its native phase."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
+			"source": "if type(owner) ~= \"table\" or owner.phase ~= \"native\" then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Every caller passes a lifecycle owner still in its native phase."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
+			"source": "if type(owner) ~= \"table\" or owner.phase ~= \"native\" then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Every caller passes a lifecycle owner still in its native phase."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
+			"source": "if type(intent) == \"table\" then",
+			"original": "type(intent) == \"table\"",
+			"replacement": "true",
+			"reason": "With no intent both slots are already nil and cancelling nil returns at once."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
+			"source": "stop_requested = false,",
+			"original": "false",
+			"replacement": "true",
+			"reason": "A legacy owner is in the cleanup phase; stop_requested is read for native owners and set again by the stop that creates it."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
+			"source": "local kind = type(opts) == \"table\" and opts.kind or \"stop\"",
+			"original": "\"stop\"",
+			"replacement": "\"\"",
+			"reason": "The kind read here is only compared with shutdown; the installed intent has its own default."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
+			"source": "if settled ~= true and owner.intent == intent then",
+			"original": "settled ~= true and owner.intent == intent",
+			"replacement": "false",
+			"reason": "Every refusal of settle_server_owner already withdrew the intent, so this branch cannot find it still installed."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
+			"source": "if settled ~= true and owner.intent == intent then",
+			"original": "~=",
+			"replacement": "==",
+			"reason": "Every refusal of settle_server_owner already withdrew the intent, so this branch cannot find it still installed."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
+			"source": "if settled ~= true and owner.intent == intent then",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Every refusal of settle_server_owner already withdrew the intent, so this branch cannot find it still installed."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
+			"source": "withdraw_server_intent(owner, intent, \"cleanup_refused\")",
+			"original": "withdraw_server_intent(owner, intent, \"cleanup_refused\")",
+			"replacement": "do end",
+			"reason": "Every refusal of settle_server_owner already withdrew the intent, so this branch cannot find it still installed."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
+			"source": "withdraw_server_intent(owner, intent, \"cleanup_refused\")",
+			"original": "\"cleanup_refused\"",
+			"replacement": "\"\"",
+			"reason": "Every refusal of settle_server_owner already withdrew the intent, so this branch cannot find it still installed."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
+			"source": "if owner.intent == intent then",
+			"original": "owner.intent == intent",
+			"replacement": "true",
+			"reason": "The owner is still unsettled in cleanup only after that refusal already withdrew the intent, and cancelling it twice is a no-op."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
+			"source": "if terminal_sent then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Every caller ignores this return value."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
+			"source": "if type(callback) ~= \"function\" then return true end",
+			"original": "type(callback) ~= \"function\"",
+			"replacement": "false",
+			"reason": "Every caller ignores this return value."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
+			"source": "if type(callback) ~= \"function\" then return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Every caller ignores this return value."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
+			"source": "return ok and result ~= false",
+			"original": "ok and result ~= false",
+			"replacement": "nil",
+			"reason": "Every caller ignores this return value."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
+			"source": "return ok and result ~= false",
+			"original": "and",
+			"replacement": "or",
+			"reason": "Every caller ignores this return value."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
+			"source": "return ok and result ~= false",
+			"original": "~=",
+			"replacement": "==",
+			"reason": "Every caller ignores this return value."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
+			"source": "return ok and result ~= false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Every caller ignores this return value."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
+			"source": "if not current_or_cancel() then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Every caller ignores this return value."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
+			"source": "local target_l = (target_model or \"\"):lower()",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A start without a repository is refused first, so the model and repository are strings."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
+			"source": "local repo_l = (repo or \"\"):lower()",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A start without a repository is refused first, so the model and repository are strings."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
+			"source": "if terminal_sent ~= true then",
+			"original": "terminal_sent ~= true",
+			"replacement": "true",
+			"reason": "Once the terminal is sent, settle_cancel is a no-op, so the extra freshness read changes nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
+			"source": "if task then obj.stop_server_if_needed() end",
+			"original": "task",
+			"replacement": "true",
+			"reason": "The error boundaries that close are only reached after the task exists."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
+			"source": "if not demand_or_close() then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Every caller ignores this return value."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
+			"source": "if ok_timer ~= true or type(candidate) ~= \"table\" or committed ~= true then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "TimerScheduler.after returns a handle table with its commit flag, so the three tests only fail together or through the commit flag."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
+			"source": "start_committed = false,",
+			"original": "false",
+			"replacement": "true",
+			"reason": "A completion before the start commits is stored while dispatching, and a refused start revokes authorization before replaying anything."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
+			"source": "and task_owner.start_committed == true",
+			"original": "and",
+			"replacement": "or",
+			"reason": "A probe delivered after dispatch is unauthorized only after a refused start, where start_committed is false, or a cancel, which revokes readiness too."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
+			"source": "if exit_code == 0 and probe_matches_target(stdout or \"\") then",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither an empty body nor this placeholder decodes to a models list."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
+			"source": "task_owner.authorized = false",
+			"original": "task_owner.authorized = false",
+			"replacement": "do end",
+			"reason": "Each following branch releases the probe or cancels it, which revokes authorization itself, and start_committed is still false."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
+			"source": "task_owner.authorized = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Each following branch releases the probe or cancels it, which revokes authorization itself, and start_committed is still false."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
+			"source": "task_owner.pending_terminal = nil",
+			"original": "task_owner.pending_terminal = nil",
+			"replacement": "do end",
+			"reason": "pending_terminal is only read while dispatching, which is already false here."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
+			"source": "task_owner.dispatching = false",
+			"original": "task_owner.dispatching = false",
+			"replacement": "do end",
+			"reason": "The probe owner whose task could not be built is never published, so nothing reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
+			"source": "task_owner.dispatching = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The probe owner whose task could not be built is never published, so nothing reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
+			"source": "task_owner.settled = true",
+			"original": "task_owner.settled = true",
+			"replacement": "do end",
+			"reason": "The probe owner whose task could not be built is never published, so nothing reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
+			"source": "task_owner.settled = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The probe owner whose task could not be built is never published, so nothing reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
+			"source": "local server_last_line = \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Recovery reads the last line only after a matching chunk, which always contains at least one line."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
+			"source": "if type(text) ~= \"string\" or text == \"\" then return false end",
+			"original": "type(text) ~= \"string\" or text == \"\"",
+			"replacement": "false",
+			"reason": "The argument is always a string, and no pattern matches an empty string or this placeholder."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
+			"source": "if type(text) ~= \"string\" or text == \"\" then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The argument is always a string, and no pattern matches an empty string or this placeholder."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
+			"source": "if type(text) ~= \"string\" or text == \"\" then return false end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The argument is always a string, and no pattern matches an empty string or this placeholder."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
+			"source": "or text:find(\"Unsupported model type\",      1, true)   ~= nil",
+			"original": "true",
+			"replacement": "false",
+			"reason": "These needles hold no pattern character, so plain and pattern search find the same text."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
+			"source": "or text:find(\"ModuleNotFoundError\",         1, true)   ~= nil",
+			"original": "true",
+			"replacement": "false",
+			"reason": "These needles hold no pattern character, so plain and pattern search find the same text."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
+			"source": "or text:find(\"ImportError\",                 1, true)   ~= nil",
+			"original": "true",
+			"replacement": "false",
+			"reason": "These needles hold no pattern character, so plain and pattern search find the same text."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
+			"source": "if #server_log_buffer == 0 then",
+			"original": "#server_log_buffer == 0",
+			"replacement": "false",
+			"reason": "The dump only runs after a matching line was appended, so the buffer is never empty."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
+			"source": "Logger.warn(LOG, \"%s \u2014 no buffered server lines to dump (tail %s).\",",
+			"original": "Logger.warn(LOG, \"%s \u2014 no buffered server lines to dump (tail %s).\",\n\t\t\t\t\t\tprefix, unified_log_file)",
+			"replacement": "do end",
+			"reason": "The dump only runs after a matching line was appended, so the buffer is never empty."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
+			"source": "if crash_recovery_triggered then return end",
+			"original": "crash_recovery_triggered",
+			"replacement": "false",
+			"reason": "The only caller tests the same flag before calling."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
+			"source": "if ApiMlx and type(ApiMlx.mark_load_failed) == \"function\" then",
+			"original": "ApiMlx and type(ApiMlx.mark_load_failed) == \"function\"",
+			"replacement": "true",
+			"reason": "api_mlx is a plain require, and pcall of a missing function would be inert."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
+			"source": "if ApiMlx and type(ApiMlx.mark_load_failed) == \"function\" then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "api_mlx is a plain require, and pcall of a missing function would be inert."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
+			"source": "if owner.authorized ~= true or owner.start_committed ~= true then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Authorization is only revoked for a start that was refused, so authorized and start_committed are never split when a completion is replayed."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
+			"source": "startup_closed = true",
+			"original": "startup_closed = true",
+			"replacement": "do end",
+			"reason": "A confirmed server already refuses to fail or become ready again, so closing the startup after its exit adds nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
+			"source": "startup_closed = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A confirmed server already refuses to fail or become ready again, so closing the startup after its exit adds nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
+			"source": "if code ~= 0 then",
+			"original": "code ~= 0",
+			"replacement": "true",
+			"reason": "Every zero exit returned above."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
+			"source": "if not ok then fail_server_start() end",
+			"original": "not ok",
+			"replacement": "true",
+			"reason": "Every path of the completion body already failed the start or had it confirmed, where failing is a no-op."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
+			"source": "if not startup_confirmed then fail_server_start() end",
+			"original": "not startup_confirmed",
+			"replacement": "true",
+			"reason": "Failing a confirmed start is a no-op."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
+			"source": "server_starting = false",
+			"original": "server_starting = false",
+			"replacement": "do end",
+			"reason": "A task whose adoption is refused is never started, so no completion reads these flags."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
+			"source": "server_starting = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "A task whose adoption is refused is never started, so no completion reads these flags."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
+			"source": "lifecycle.authorized = false",
+			"original": "lifecycle.authorized = false",
+			"replacement": "do end",
+			"reason": "A task whose adoption is refused is never started, so no completion reads these flags."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
+			"source": "lifecycle.authorized = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "A task whose adoption is refused is never started, so no completion reads these flags."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
+			"source": "if obj._server_lifecycle_owner ~= lifecycle",
+			"original": "obj._server_lifecycle_owner ~= lifecycle\n\t\t\t\t\t\tor lifecycle.phase ~= \"native\"",
+			"replacement": "false",
+			"reason": "A replaced owner makes the replayed completion claim nothing, and the identical test below returns false."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
+			"source": "or lifecycle.phase ~= \"native\" then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A replaced owner makes the replayed completion claim nothing, and the identical test below returns false."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
+			"source": "pending_server_completion = nil",
+			"original": "pending_server_completion = nil",
+			"replacement": "do end",
+			"reason": "pending_server_completion is not read again after this replay."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
+			"source": "server_completion(table.unpack(terminal, 1, terminal.n))",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The replayed completion of a refused start is unauthorized, so its arguments are never read."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
+			"source": "lifecycle.completion_seen = true",
+			"original": "lifecycle.completion_seen = true",
+			"replacement": "do end",
+			"reason": "The owner leaves the native phase on the next line, which already refuses a completion claim."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
+			"source": "lifecycle.completion_seen = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The owner leaves the native phase on the next line, which already refuses a completion claim."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
+			"source": "if cancel_server_readiness(owner) == true then",
+			"original": "cancel_server_readiness(owner) == true",
+			"replacement": "true",
+			"reason": "The stop settlement settles the owner's requests right after this callback, and settling refuses while a probe or timer remains, so this test cannot change who is released."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
+			"source": "if cancel_server_readiness(owner) == true then",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "The stop settlement settles the owner's requests right after this callback, and settling refuses while a probe or timer remains, so this test cannot change who is released."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
+			"source": "if cancel_server_readiness(owner) == true then",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The stop settlement settles the owner's requests right after this callback, and settling refuses while a probe or timer remains, so this test cannot change who is released."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
+			"source": "settle_server_requirement_requests(owner)",
+			"original": "settle_server_requirement_requests(owner)",
+			"replacement": "do end",
+			"reason": "The stop settlement settles the owner's requests right after this callback, and settling refuses while a probe or timer remains, so this test cannot change who is released."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
+			"source": "\"/bin/rm -f \\\"$MLX_FIFO\\\"; \" ..",
+			"original": "\"/bin/rm -f \\\"$MLX_FIFO\\\"; \"",
+			"replacement": "\"\"",
+			"reason": "The EXIT trap runs cleanup_mlx_child, which removes the same FIFO."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/selector_page.lua",
+			"source": "if row_backend == nil or row_backend.available ~= true then return false end",
+			"original": "row_backend == nil or row_backend.available ~= true",
+			"replacement": "false",
+			"reason": "Only API group rows carry an entry_id or local_server; that group is greyed only when config.toml refuses writes, which returns before this line, and find_row guarantees a group."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/selector_page.lua",
+			"source": "if row_backend == nil or row_backend.available ~= true then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Only API group rows carry an entry_id or local_server; that group is greyed only when config.toml refuses writes, which returns before this line, and find_row guarantees a group."
+		}
+	]
+}
