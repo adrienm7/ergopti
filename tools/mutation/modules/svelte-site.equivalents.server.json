@@ -138,5 +138,12 @@
 		"mutator": "ArithmeticOperator",
 		"replacement": "i / step",
 		"reason": "The line runs only when Math.abs(step) === 1, and a whole number divided by 1 or -1 is that number times it (0 and -0 compare equal in the addition)."
+	},
+	{
+		"file": "apps/site/src/web/lib/server/layout-keys.server.js",
+		"source": "if (LETTER.test(base?.text ?? '') && !keys.has(base.text)) keys.set(base.text, code);",
+		"mutator": "StringLiteral",
+		"replacement": "\"Stryker was here!\"",
+		"reason": "The fallback is only tested against /^[a-z]$/, which refuses it as it refuses the empty string."
 	}
 ]
