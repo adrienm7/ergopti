@@ -128,7 +128,12 @@ public class Clavier
 	@Override
 	public void onStartInput(EditorInfo a, boolean restarting) {
 		super.onStartInput(a, restarting);
+		remember();
 		last = null;
+		mails = Store.prefs(this).getBoolean(Mails.ON, true);
+		mailField = mails && Mails.field(a);
+		siteField = Mails.site(a);
+		learns = (a.imeOptions & EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING) == 0;
 		int c = a.inputType & InputType.TYPE_MASK_CLASS,
 			v = a.inputType & InputType.TYPE_MASK_VARIATION;
 		secret =
@@ -151,9 +156,20 @@ public class Clavier
 		captures.start();
 	}
 
+	/** Whether addresses are recognized, whether this field asks for one or for a site, and whether it may be learnt from. */
+	private boolean mails, mailField, siteField, learns;
+	private String token = "";
+
+	/** Keeps the address just finished. */
+	private void remember() {
+		if (learns && !secret) Mails.learn(Store.prefs(this), token);
+		token = "";
+	}
+
 	@Override
 	public void onFinishInputView(boolean end) {
 		super.onFinishInputView(end);
+		remember();
 		captures.stop();
 		if (dictee.on()) dictee.stop();
 		view.listening = false;
@@ -192,6 +208,23 @@ public class Clavier
 
 	/** Types one character through the hotstrings. True when it has been written. */
 	private boolean type(String ch) {
+		if (!secret && mails && !ch.equals(Hotstrings.MAGIC)) {
+			String w = current();
+			if (mailField && ch.equals(" ")) return true; // An address has none.
+			if (ch.equals("@") && !w.isEmpty()) {
+				put(w.length(), Mails.small(w) + ch);
+				last = null;
+				return true;
+			}
+			if (mailField || w.indexOf('@') > 0) {
+				last = null;
+				token = w;
+				if (ch.equals(" ") || ch.equals("\n")) remember();
+				if (ch.equals("\n")) return false;
+				put(0, ch);
+				return true;
+			}
+		}
 		if (!secret) {
 			String b = before();
 			Hotstrings.Edit e = hot.match(b, ch);
@@ -265,7 +298,8 @@ public class Clavier
 		int act = a == null ? 0 : a.imeOptions & EditorInfo.IME_MASK_ACTION;
 		boolean multi = a != null && (a.inputType & InputType.TYPE_TEXT_FLAG_MULTI_LINE) != 0,
 			no = a == null || (a.imeOptions & EditorInfo.IME_FLAG_NO_ENTER_ACTION) != 0;
-		if (!secret) {
+		remember();
+		if (!secret && !mailField && current().indexOf('@') < 0) {
 			Hotstrings.Edit e = hot.match(before(), "\n");
 			if (e != null) {
 				String s = e.insert;
@@ -474,6 +508,7 @@ public class Clavier
 		view.likely.clear();
 		if (secret) return;
 		final String w = current();
+		token = w;
 		expect(Words.tail(w));
 		final String copied = clips.fresh();
 		if (w.isEmpty() && copied != null) l.add(
@@ -486,6 +521,17 @@ public class Clavier
 		);
 		int most = Store.prefs(this).getInt("tips", 3);
 		if (most == 0) return;
+		if (mails) for (final String s : Mails.suggest(Store.prefs(this), w, mailField, most))
+			l.add(
+				new Tip("", s, null) {
+					public void run() {
+						last = null;
+						put(w.length(), s);
+						done();
+					}
+				}
+			);
+		if (mailField || (mails && w.indexOf('@') > 0)) return;
 		for (Hotstrings.Entry e : hot.suggest(w, most)) {
 			final String text = Hotstrings.cased(e, w);
 			l.add(
@@ -692,6 +738,8 @@ public class Clavier
 			c != null &&
 			a != null &&
 			!secret &&
+			!mailField &&
+			!siteField &&
 			a.inputType != 0 &&
 			Store.prefs(this).getBoolean("caps", true) &&
 			c.getCursorCapsMode(a.inputType) != 0;

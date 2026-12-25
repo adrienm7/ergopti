@@ -1142,4 +1142,56 @@ public class KeyboardTest {
 		}
 		Assert.assertEquals(Mode.NARROW, Mode.now(Store.prefs(k), false));
 	}
+
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-notnight-480dpi")
+	public void mail() throws Exception {
+		start(1170);
+		Store.prefs(k).edit().putBoolean("words_fr", false).commit();
+		ShadowLooper.idleMainLooper();
+		// In a sentence: the capital goes at the @, and no hotstring touches the rest.
+		Assert.assertEquals(1, v.shift);
+		k.value("E");
+		for (String c : "tait".split("")) k.value(c);
+		k.value("@");
+		eq("etait@");
+		lay();
+		shot(fr, "mail");
+		Assert.assertEquals("etait@gmail.com", v.tips.get(0).label);
+		for (String c : "exemple.fr".split("")) k.value(c);
+		k.value(" ");
+		eq("etait@exemple.fr ");
+		Assert.assertEquals("[etait@exemple.fr]", Mails.known(Store.prefs(k)).toString());
+		// A capital inside was meant; a mention alone is left as it is.
+		k.f.e.clear();
+		for (String c : "JeanP@".split("")) k.value(c);
+		eq("JeanP@");
+		k.f.e.clear();
+		k.value("@");
+		eq("@");
+		// In a field for an address: no capital, no space, the known one offered.
+		k.f.e.clear();
+		k.i.inputType =
+			InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES;
+		k.onStartInput(k.i, false);
+		k.onStartInputView(k.i, false);
+		Assert.assertEquals(0, v.shift);
+		Assert.assertEquals("etait@exemple.fr", v.tips.get(0).label);
+		v.tips.get(0).run();
+		k.value(" ");
+		eq("etait@exemple.fr");
+		// A field that asks for no learning, then a password: nothing is kept.
+		k.i.imeOptions |= EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING;
+		k.onStartInput(k.i, false);
+		k.f.e.clear();
+		for (String c : "x@exemple.fr".split("")) k.value(c);
+		k.onFinishInputView(true);
+		Assert.assertEquals(1, Mails.known(Store.prefs(k)).size());
+		EditorInfo hint = new EditorInfo();
+		hint.inputType = InputType.TYPE_CLASS_TEXT;
+		hint.hintText = "Votre e-mail";
+		Assert.assertTrue(Mails.field(hint));
+		hint.hintText = "Message";
+		Assert.assertFalse(Mails.field(hint));
+	}
 }

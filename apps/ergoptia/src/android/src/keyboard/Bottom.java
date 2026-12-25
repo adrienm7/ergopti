@@ -7,18 +7,18 @@ import java.util.List;
 final class Bottom {
 
 	static final String ISO = "alt:1.5,emoji:1.2,shift:1.3,space:3.25,|,space:2,back:1.7,word:1.5,alt:1.3,globe:1.25";
-	static final String COMPACT = "alt:1.3,emoji:1,shift:1.5,star:1.2,space:2.9,back:1.6,word:1.1,enter:1.4";
+	static final String COMPACT = "alt:1.3,emoji:1,star:1.2,shift:1.5,space:2.9,back:1.6,word:1.1,enter:1.4";
 	/** Put before a row, it gives its keys one width, Space aside. */
 	static final String EVEN = "even,";
 	/** Ready-made rows: name, why, row. */
 	static final String[][] MODELS = {
 		{
 			"A. Sous les pouces",
-			"Les touches fréquentes entourent Espace, les rares sont aux bords",
-			"alt:1.3,emoji:1,shift:1.5,star:1.2,space:2.9,back:1.6,word:1.1,enter:1.4",
+			"Majuscule et Effacer touchent Espace, les rares sont aux bords",
+			"alt:1.3,emoji:1,star:1.2,shift:1.5,space:2.9,back:1.6,word:1.1,enter:1.4",
 		},
 		{
-			"B. Dans l’ordre",
+			"B. Majuscule à gauche",
 			"Majuscule, AltGr, emojis, ★ à gauche ; effacer et Entrée à droite",
 			"shift:1.4,alt:1.3,emoji:1,star:1.1,space:2.9,back:1.5,word:1.1,enter:1.4",
 		},

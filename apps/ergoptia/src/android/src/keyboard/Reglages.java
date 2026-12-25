@@ -999,6 +999,28 @@ public final class Reglages
 			3
 		);
 		ui.toggle("Espace après une suggestion", "", "tipSpace", true);
+		ui.card("Adresses e-mail");
+		ui.toggle(
+			"Reconnaître une adresse",
+			"Dès le @ ou dans un champ prévu pour : ni majuscule au début, ni espace après",
+			Mails.ON,
+			true
+		);
+		ui.toggle("Proposer celles déjà tapées", "Gardées dans l’application seulement", Mails.LEARN, true);
+		final List<String> known = Mails.known(prefs);
+		for (final String s : known)
+			ui.link(
+				s,
+				"Oublier cette adresse",
+				"",
+				new Act() {
+					void run() {
+						known.remove(s);
+						Mails.keep(prefs, known);
+						show(page);
+					}
+				}
+			);
 		ui.card("Prédiction par IA");
 		ui.note("Pas encore disponible sur Android. Elle aura ici son interrupteur et le choix du modèle.");
 	}

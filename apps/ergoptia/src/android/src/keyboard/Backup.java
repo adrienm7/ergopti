@@ -11,11 +11,11 @@ import java.util.Map;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-/** All the settings and the imported layouts in one file. The copied texts and the background picture stay out of it. */
+/** All the settings and the imported layouts in one file. The copied texts, the e-mail addresses and the background picture stay out of it. */
 final class Backup {
 
 	private static final int FORMAT = 1;
-	private static final List<String> LOCAL = Arrays.asList("back", "backAt", "captureSeen", "lastEmoji");
+	private static final List<String> LOCAL = Arrays.asList("back", "backAt", "captureSeen", "lastEmoji", Mails.KNOWN);
 
 	private Backup() {}
 
