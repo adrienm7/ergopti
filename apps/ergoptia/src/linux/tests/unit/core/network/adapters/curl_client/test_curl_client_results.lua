@@ -70,7 +70,7 @@ helpers.describe("curl client: buffered results", function()
 		{ name = "a silent connection failure", stdout = status("000"), exit = 7, expected = failed(0, "curl exited with code 7") },
 		{ name = "a failure without a receipt", stdout = "partial", exit = 7, expected = failed(0, "curl exited with code 7") },
 		{ name = "a clean end without a receipt", stdout = "partial", expected = failed(0, "missing HTTP status") },
-		{ name = "a clean end without a status", stdout = "x" .. status("000"), expected = failed(0, "HTTP 0", "x") },
+		{ name = "a clean end without a status", stdout = "x" .. status("000"), expected = failed(0, "missing HTTP status") },
 		{ name = "an ended process group", stdout = "x", signal = 15, expected = failed(0, "curl exited with code 143") },
 		{ name = "a body at its limit", options = { max_body_bytes = 2 }, stdout = "hi" .. status("200"), expected = { ok = true, status = 200, body = "hi" } },
 		{ name = "a body above its limit", options = { max_body_bytes = 1 }, stdout = "hi" .. status("200"), expected = failed(0, "response body exceeds limit") },

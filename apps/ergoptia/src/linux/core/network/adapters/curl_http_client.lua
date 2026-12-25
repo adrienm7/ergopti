@@ -89,6 +89,9 @@ M.HAS_ASYNC = luv ~= nil
 -- =========================================
 -- =========================================
 
+-- The raw pipe ends a request may own before a handle or its child takes them.
+local DESCRIPTORS = { "body_readfd", "body_writefd", "etag_readfd", "etag_writefd" }
+
 local _active = {}
 -- Logical activity preserves the historical boolean port. Owned requests retain
 -- a separate exact operation until process exit AND every native close callback.
@@ -114,87 +117,72 @@ local function retain_body_cleanup(request)
 	_owned[request.owner] = operation
 end
 
---- Closes a libuv handle once.
---- @param handle any
---- @param request table|nil Its owner, whose receipts prove the close.
---- @return boolean closed Whether the close was accepted, now or before.
-local function close_handle(handle, request)
-	if not handle or not luv then return false end
-	if request and (request.operation or request.body_owner) then
-		local receipt = request.handles[handle]
-		if not receipt then return false end
-		if receipt.state == "closed" or receipt.state == "closing" then return true end
-		local ok_closing, closing = pcall(luv.is_closing, handle)
-		-- Another actor's scheduled close is not our closure acknowledgment.
-		if not ok_closing or closing then retain_body_cleanup(request); return false end
-		receipt.state = "closing"
-		local attempt = { admitted = false, callback_seen = false }
-		receipt.attempt = attempt
-		local ok, accepted, err = pcall(luv.close, handle, function()
-			if receipt.attempt ~= attempt then return end
-			attempt.callback_seen = true
-			if attempt.admitted then
-				receipt.state = "closed"
-				if notify_output_reader_closed then notify_output_reader_closed(request, handle, receipt) end
-				settle_owned(request)
-			end
-		end)
-		if not ok or accepted == false or err ~= nil then
-			receipt.attempt = nil
-			receipt.state = "open"
-			retain_body_cleanup(request)
-			return false
-		end
-		if request.body_owner and not attempt.callback_seen then
-			local state_ok, scheduled = pcall(luv.is_closing, handle)
-			if not state_ok or not scheduled then
-				receipt.attempt = nil
-				receipt.state = "open"
-				retain_body_cleanup(request)
-				return false
-			end
-		end
-		attempt.admitted = true
-		if attempt.callback_seen then
-			receipt.state = "closed"
-			if notify_output_reader_closed then notify_output_reader_closed(request, handle, receipt) end
-			settle_owned(request)
-		end
-		return true
-	end
-	local closing = false
-	if type(luv.is_closing) == "function" then
-		local ok, value = pcall(luv.is_closing, handle)
-		closing = ok and value == true
-	end
-	return closing or (pcall(luv.close, handle))
-end
-
---- Stops and closes a request timer.
---- @param request table
-local function close_timer(request)
-	if not request.timer then return end
-	pcall(luv.timer_stop, request.timer)
-	if close_handle(request.timer, request) or not request.operation then request.timer = nil end
-end
-
---- Stops and closes one captured stream.
+--- Keeps a new handle under a name, with the receipt that will prove its close.
 --- @param request table
 --- @param field string
-local function close_stream(request, field)
-	local stream = request[field]
-	if not stream then return end
-	if type(luv.read_stop) == "function" then pcall(luv.read_stop, stream) end
-	if close_handle(stream, request) or not request.operation then request[field] = nil end
+--- @param handle any What libuv answered; anything but a handle raises.
+local function own_handle(request, field, handle)
+	request[field] = assert(handle)
+	request.handles[handle] = { closed = false }
+end
+
+--- Closes a libuv handle once.
+--- @param handle any
+--- @param request table Its owner, whose receipts prove the close.
+--- @return boolean accepted Whether the close was accepted.
+local function close_handle(handle, request)
+	local receipt = request.handles[handle]
+	local ok_closing, closing = pcall(luv.is_closing, handle)
+	-- Another actor's scheduled close is not our closure acknowledgment.
+	if not ok_closing or closing then retain_body_cleanup(request); return false end
+	local admitted, seen = false, false
+	local function acknowledge()
+		receipt.closed = true
+		notify_output_reader_closed(request, receipt)
+		settle_owned(request)
+	end
+	local ok, accepted, err = pcall(luv.close, handle, function()
+		seen = true
+		if admitted then acknowledge() end
+	end)
+	local refused = not ok or accepted == false or err ~= nil
+	if not refused and request.body_owner and not seen then
+		local state_ok, scheduled = pcall(luv.is_closing, handle)
+		refused = not state_ok or not scheduled
+	end
+	if refused then
+		-- The callback of a refused close proves nothing: a later attempt asks.
+		retain_body_cleanup(request)
+		return false
+	end
+	admitted = true
+	if seen then acknowledge() end
+	return true
+end
+
+--- Closes the handle a request keeps under a name. A refused close keeps it
+--- there for the next attempt.
+--- @param request table
+--- @param field string
+--- @param stop function|nil The libuv call that ends its events first.
+--- @return boolean closed Whether nothing is left to close under that name.
+local function close_field(request, field, stop)
+	local handle = request[field]
+	if not handle then return true end
+	pcall(stop, handle)
+	-- Taken first: an immediate acknowledgment can ask for the same field again.
+	request[field] = nil
+	local closed = close_handle(handle, request)
+	if not closed then request[field] = handle end
+	return closed
 end
 
 --- Closes one owned anonymous-pipe descriptor before handle transfer/inheritance.
 --- @param request table
 --- @param field string
---- @return boolean
 local function close_body_descriptor(request, field)
 	local descriptor = request[field]
-	if descriptor == nil then return true end
+	if descriptor == nil then return end
 	-- An errored close can still retire its FD. Verify the original pipe object
 	-- before retrying a number that another open may already have reused.
 	local stat_ok, stat, _, code = pcall(luv.fs_fstat, descriptor)
@@ -202,24 +190,20 @@ local function close_body_descriptor(request, field)
 	if stat_ok and (code == "EBADF" or (stat and identity and
 		(stat.dev ~= identity.dev or stat.ino ~= identity.ino or stat.type ~= identity.type))) then
 		request[field] = nil
-		return true
+		return
 	end
-	if not stat_ok or type(stat) ~= "table" or not identity then
-		-- Unknown initial metadata cannot become a new ownership claim on retry.
-		retain_body_cleanup(request)
-		return false
-	end
-	local ok, accepted = pcall(luv.fs_close, descriptor)
-	if not ok or accepted == nil or accepted == false then retain_body_cleanup(request); return false end
-	request[field] = nil
-	return true
+	-- Unknown initial metadata cannot become a new ownership claim on retry.
+	local known = stat_ok and type(stat) == "table" and identity
+	local ok, accepted
+	if known then ok, accepted = pcall(luv.fs_close, descriptor) end
+	if ok and accepted ~= nil and accepted ~= false then request[field] = nil
+	else retain_body_cleanup(request) end
 end
 
 --- Closes the process handle after libuv has reported its exit.
 --- @param request table
 local function close_process(request)
-	if not request.process or not request.exited then return end
-	if close_handle(request.process, request) or not request.operation then request.process = nil end
+	if request.exited then close_field(request, "process") end
 end
 
 --- Checks only the captured optional source capability while retaining its exact owner.
@@ -229,12 +213,11 @@ local function owned_authorized(request)
 	local operation = request.operation
 	if not request.authorized then return true end
 	if request.authorization_revoked or request.authorizing or operation._cancelled
-		or operation._settled or _owned[request.owner] ~= operation then return false end
+		or operation._settled then return false end
 	request.authorizing = true
 	local ok, accepted = pcall(request.authorized)
 	request.authorizing = false
-	local current = ok and accepted == true and not operation._cancelled
-		and not operation._settled and _owned[request.owner] == operation
+	local current = ok and accepted == true and not operation._cancelled and not operation._settled
 	if not current then request.authorization_revoked = true end
 	return current
 end
@@ -244,35 +227,52 @@ local function output_write_pending(request)
 	return request.output_sink ~= nil and request.output_sink:has_pending_write()
 end
 
-notify_output_reader_closed = function(request, handle, receipt)
+notify_output_reader_closed = function(request, receipt)
 	local input = request.output_input
-	if not input or input.reader ~= handle or input.receipt ~= receipt
-		or receipt.state ~= "closed" or input.notified then return end
-	input.notified = true
+	if not input or input.receipt ~= receipt then return end
 	request.observing_output = true
-	local listeners = input.listeners
-	input.listeners = {}
-	for _, callback in ipairs(listeners) do pcall(callback) end
+	for _, callback in ipairs(input.listeners) do pcall(callback) end
 	request.observing_output = false
+end
+
+--- Whether a raw pipe end is still the request's to close.
+--- @param request table
+--- @return boolean
+local function owes_descriptor(request)
+	for _, field in ipairs(DESCRIPTORS) do if request[field] ~= nil then return true end end
+	return false
+end
+
+--- Whether everything a request acquired is gone, its cleanup monitor aside.
+--- @param request table
+--- @return boolean
+local function retired(request)
+	-- Only a strong owner waits for the whole process group.
+	if request.spawned and not (request.exited and (request.group_absent or request.operation._body_cleanup)) then return false end
+	if owes_descriptor(request) or output_write_pending(request) then return false end
+	if request.identity_owner and not request.identity_owner:is_settled() then return false end
+	for _, owner in ipairs(request.etag_owners or {}) do if not owner:is_settled() then return false end end
+	for handle, receipt in pairs(request.handles) do
+		if handle ~= request.timer and not receipt.closed then return false end
+	end
+	return true
+end
+
+--- Whether a request that ended still owes its operation an answer, and nothing
+--- it is telling right now can ask for it.
+--- @param request table
+--- @return boolean
+local function settling(request)
+	local operation = request.operation
+	return operation ~= nil and not operation._settled and request.terminal
+		and not request.observing_terminal and not request.observing_output
 end
 
 --- Releases only exact physical ownership after group absence and every close ACK.
 --- @param request table
 local function finalize_owned(request)
 	local operation = request.operation
-	if not operation or operation._settled or not request.terminal or request.authorizing
-		or request.observing_terminal or request.observing_identity or request.observing_output
-		or request.observing_conditional then return end
-	if output_write_pending(request) then return end
-	if request.identity_owner and not request.identity_owner:is_settled() then return end
-	for _, owner in ipairs(request.etag_owners or {}) do if not owner:is_settled() then return end end
-	if request.spawned and not request.exited then return end
-	if not operation._body_cleanup and request.spawned and not request.group_absent then return end
-	if request.body_readfd ~= nil or request.body_writefd ~= nil
-		or request.etag_readfd ~= nil or request.etag_writefd ~= nil then return end
-	for _, receipt in pairs(request.handles) do
-		if receipt.state ~= "closed" then return end
-	end
+	if not settling(request) or request.authorizing or request.timer or not retired(request) then return end
 	-- A foreign capability may reenter cancellation. Keep the reservation and
 	-- fence recursive finalization until it returns after every physical ACK.
 	if not operation._cancelled and not request.suppress_callback
@@ -281,7 +281,7 @@ local function finalize_owned(request)
 	end
 	request.output_physically_retired = request.output_sink ~= nil
 	operation._settled = true
-	if _owned[request.owner] == operation then _owned[request.owner] = nil end
+	_owned[request.owner] = nil
 	local result = request.result
 	if not operation._cancelled and not request.suppress_callback and type(request.on_done) == "function" then
 		local ok, err = pcall(request.on_done, result)
@@ -299,14 +299,9 @@ end
 --- @param request table
 local function arm_owned_cleanup(request)
 	local timer = request.timer
-	local receipt = timer and request.handles[timer]
-	if not receipt or receipt.state ~= "open" or request.cleanup_monitor then return end
+	if not timer or request.cleanup_monitor then return end
 	local ok, accepted, err = pcall(NativeTimer.start, luv, timer,
-		CLEANUP_POLL_MS, CLEANUP_POLL_MS, function()
-			local operation = request.operation
-			if operation._settled or _owned[request.owner] ~= operation then return end
-			retry_owned_cleanup(request)
-		end)
+		CLEANUP_POLL_MS, CLEANUP_POLL_MS, function() retry_owned_cleanup(request) end)
 	request.cleanup_monitor = ok and accepted ~= nil and accepted ~= false and err == nil
 end
 
@@ -315,70 +310,43 @@ end
 retry_owned_cleanup = function(request)
 	local operation = request.operation
 	local strong = operation and not operation._body_cleanup
-	if strong then
-		if operation._settled or _owned[request.owner] ~= operation
-			or not request.terminal or request.cleanup_running then return end
-		request.cleanup_running = true
-		if not request.spawned then
-			request.group_absent = true
-		elseif not request.group_absent then
-			local accepted, absent = ProcessGroup.signal(luv, request.pid, 0)
-			if accepted and not absent then
-				ProcessGroup.terminate(luv, request.pid)
-				accepted, absent = ProcessGroup.signal(luv, request.pid, 0)
-			end
-			request.group_absent = absent
+	if request.cleanup_running then return end
+	request.cleanup_running = true
+	if strong and request.spawned and not request.group_absent then
+		local accepted, absent = ProcessGroup.signal(luv, request.pid, 0)
+		if accepted and not absent then
+			ProcessGroup.terminate(luv, request.pid)
+			accepted, absent = ProcessGroup.signal(luv, request.pid, 0)
 		end
+		request.group_absent = absent
 	end
 	if request.identity_owner then request.identity_owner:cancel() end
 	for _, owner in ipairs(request.etag_owners or {}) do owner:cancel() end
-	close_body_descriptor(request, "body_readfd")
-	close_body_descriptor(request, "body_writefd")
-	close_body_descriptor(request, "etag_readfd")
-	close_body_descriptor(request, "etag_writefd")
-	if not strong then close_timer(request) end
-	close_stream(request, "stdin")
-	close_stream(request, "body_pipe")
-	close_stream(request, "body_reader")
-	close_stream(request, "etag_reader")
-	close_stream(request, "etag_writer")
-	close_stream(request, "stdout")
-	close_stream(request, "stderr")
+	for _, field in ipairs(DESCRIPTORS) do
+		close_body_descriptor(request, field)
+	end
+	if not strong then close_field(request, "timer", luv.timer_stop) end
+	for _, field in ipairs({ "stdin", "body_pipe", "body_reader", "etag_reader", "etag_writer", "stdout", "stderr" }) do
+		close_field(request, field, luv.read_stop)
+	end
 	close_process(request)
 	if strong then
-		local ready = (not request.spawned or request.exited) and request.group_absent
-			and request.body_readfd == nil and request.body_writefd == nil
-			and request.etag_readfd == nil and request.etag_writefd == nil
-		if request.identity_owner and not request.identity_owner:is_settled() then ready = false end
-		for _, owner in ipairs(request.etag_owners or {}) do if not owner:is_settled() then ready = false end end
-		if output_write_pending(request) then ready = false end
-		for handle, receipt in pairs(request.handles) do
-			if handle ~= request.timer and receipt.state ~= "closed" then ready = false end
-		end
-		if ready then
+		if retired(request) then
 			request.cleanup_monitor = false
-			close_timer(request)
+			close_field(request, "timer", luv.timer_stop)
 		end
 		-- A refused monitor close has stopped the timer: rearm the same handle,
 		-- never discard its debt or allocate a second physical policy owner.
 		arm_owned_cleanup(request)
-		request.cleanup_running = false
 	end
+	request.cleanup_running = false
 	finalize_owned(request)
 end
 
 --- Drives terminal native ACKs without recursively entering synchronous close ports.
 --- @param request table
 settle_owned = function(request)
-	local operation = request.operation
-	if not operation or operation._settled or not request.terminal
-		or request.observing_terminal or request.observing_identity or request.observing_output
-		or request.observing_conditional then return end
-	if not operation._body_cleanup then
-		retry_owned_cleanup(request)
-	else
-		finalize_owned(request)
-	end
+	if settling(request) then retry_owned_cleanup(request) end
 end
 
 --- Recognizes optional direct-service unavailability from original native facts.
@@ -387,10 +355,8 @@ end
 --- @param result table
 --- @return boolean
 local function optional_service_failure(request, result)
-	local route, receipt = request.proxy_selection, result.failure_receipt
-	if type(route) ~= "table" or route.mode ~= "direct" or type(receipt) ~= "table"
-		or receipt.backend ~= "curl" or receipt.proxy_mode ~= "direct"
-		or receipt.curl_exit ~= request.exit_code or receipt.http_status ~= result.status then return false end
+	local receipt = result.failure_receipt
+	if type(receipt) ~= "table" or receipt.proxy_mode ~= "direct" then return false end
 	if result.status == 0 then return request.exit_code == 7 and receipt.stage == "connect" end
 	return result.status >= 500 and result.status <= 599 and receipt.stage == "http"
 		and receipt.failure_provenance == "verified" and (request.exit_code == 0 or request.exit_code == 22)
@@ -407,8 +373,7 @@ end
 --- @return boolean
 local function connectivity_failure(request, result)
 	local receipt = result.failure_receipt
-	if type(receipt) ~= "table" or receipt.backend ~= "curl" or receipt.failure_provenance ~= "verified"
-		or receipt.curl_exit ~= request.exit_code or receipt.http_status ~= result.status then return false end
+	if type(receipt) ~= "table" or receipt.failure_provenance ~= "verified" then return false end
 	if result.status == 0 then
 		return receipt.stage == "connect"
 			and (request.exit_code == 6 or request.exit_code == 7 or request.exit_code == 28)
@@ -416,12 +381,19 @@ local function connectivity_failure(request, result)
 	return result.status >= 500 and result.status <= 599 and receipt.stage == "http"
 end
 
+--- The answer of a request that received none.
+--- @param message string
+--- @param receipt table|nil What the native side proved of the failure.
+--- @return table
+local function refusal(message, receipt)
+	return { ok = false, status = 0, body = "", error = message, failure_receipt = receipt }
+end
+
 --- Publishes one terminal result and makes all stale callbacks inert.
 --- @param request table
 --- @param result table
 --- @param suppress_callback boolean|nil
---- @param transport_failure boolean|nil Only a normal native terminal receipt may select a diagnostic level.
-local function finish(request, result, suppress_callback, transport_failure)
+local function finish(request, result, suppress_callback)
 	if request.terminal then return end
 	request.terminal = true
 	request.result = result
@@ -441,7 +413,6 @@ local function finish(request, result, suppress_callback, transport_failure)
 	-- Logical observation precedes even an immediately acknowledged close.
 	-- Its copy cannot mutate the pending physical completion receipt.
 	if request.operation and type(request.operation._on_terminal) == "function" then
-		request.observing_terminal = true
 		local snapshot = {}
 		for key, value in pairs(result) do
 			if type(value) == "table" then
@@ -454,42 +425,22 @@ local function finish(request, result, suppress_callback, transport_failure)
 		if not observed then Logger.error(LOG, "Native HTTP terminal observer raised.") end
 	end
 	request.observing_terminal = false
-	if request.operation and not request.operation._body_cleanup then
-		retry_owned_cleanup(request)
-	else
-		if request.identity_owner then request.identity_owner:cancel() end
-		for _, owner in ipairs(request.etag_owners or {}) do owner:cancel() end
-		close_body_descriptor(request, "body_readfd")
-		close_body_descriptor(request, "body_writefd")
-		close_body_descriptor(request, "etag_readfd")
-		close_body_descriptor(request, "etag_writefd")
-		close_timer(request)
-		close_stream(request, "stdin")
-		close_stream(request, "body_pipe")
-		close_stream(request, "body_reader")
-		close_stream(request, "etag_reader")
-		close_stream(request, "etag_writer")
-		close_stream(request, "stdout")
-		close_stream(request, "stderr")
-		close_process(request)
-	end
+	retry_owned_cleanup(request)
 	if result.ok then
-		Logger.debug(LOG, "HTTP request completed (status=%d).", result.status or 0)
+		Logger.debug(LOG, "HTTP request completed (status=%d).", result.status)
 	elseif M.is_not_modified_answer(result, request.caller_validator == true or request.sent_validator ~= nil) then
 		Logger.debug(LOG, "HTTP request answered 304 Not Modified: the caller's cached copy is current.")
 	elseif result.error ~= "cancelled" then
-		if transport_failure == true and request.failure_log_level == "warn" and optional_service_failure(request, result) then
+		if request.failure_log_level == "warn" and optional_service_failure(request, result) then
 			Logger.warn(LOG, "HTTP request failed: %s.", tostring(result.error))
-		elseif transport_failure == true and request.failure_log_level == "info" and connectivity_failure(request, result) then
+		elseif request.failure_log_level == "info" and connectivity_failure(request, result) then
 			Logger.info(LOG, "HTTP request failed: %s (the caller names the cause).", tostring(result.error))
 		else
 			Logger.error(LOG, "HTTP request failed: %s.", tostring(result.error))
 		end
 	end
-	if request.operation then
-		settle_owned(request)
-		return
-	end
+	-- An owned request is told by its physical retirement.
+	if request.operation then return end
 	if not suppress_callback and type(request.on_done) == "function" then
 		local ok, err = pcall(request.on_done, result)
 		if not ok then Logger.error(LOG, "HTTP terminal callback raised: %s.", ErrorDescription.describe(err)) end
@@ -504,10 +455,7 @@ local function terminate_group(request)
 	-- Refused termination is still cleanup intent, never transport completion.
 	request.cleanup_intent = true
 	local operation = request.operation
-	if operation and not operation._body_cleanup then
-		if operation._settled or _owned[request.owner] ~= operation then return false end
-		if request.group_absent then return true end
-	end
+	if operation and not operation._body_cleanup and request.group_absent then return true end
 	return ProcessGroup.terminate(luv, request.pid)
 end
 
@@ -532,19 +480,14 @@ end
 local function read_etag(request, path, missing_allowed)
 	if request.terminal then return nil end
 	if not owned_authorized(request) then
-		finish(request, { ok = false, status = 0, body = "", error = "request authorization withdrawn" }, true)
+		finish(request, refusal("request authorization withdrawn"))
 		return nil
 	end
-	request.observing_conditional = true
 	local owner = ExactIdentity.new(luv, function(message) Logger.error(LOG, "%s", message) end)
 	request.etag_owners = request.etag_owners or {}
 	request.etag_owners[#request.etag_owners + 1] = owner
-	local registered = owner:on_settled(function() settle_owned(request) end)
-	local called, bytes = false, nil
-	if registered == true then called, bytes = pcall(owner.read_regular, owner, path, MAX_DIAGNOSTIC_BYTES, missing_allowed) end
-	request.observing_conditional = false
-	if not called then owner:cancel() end
-	if request.terminal then settle_owned(request); return nil end
+	owner:on_settled(function() settle_owned(request) end)
+	local called, bytes = pcall(owner.read_regular, owner, path, MAX_DIAGNOSTIC_BYTES, missing_allowed)
 	return called and owner:is_settled() and type(bytes) == "string" and bytes or nil
 end
 
@@ -552,19 +495,17 @@ end
 local function attach_etag(request, result)
 	-- A refused conditional request still wrote its final headers: an exhausted
 	-- GitHub rate limit names its reset time there (403/429, curl exit 22).
-	if request.conditional and request.etag_headers_eof == true and not request.terminal
-		and (result.status == 403 or result.status == 429) then
+	if request.conditional and (result.status == 403 or result.status == 429) then
 		result.rate_limit = RedirectReceipt.response_rate_limit(request.etag_headers, result.status)
 	end
-	if not request.conditional or request.etag_headers_eof ~= true or request.exit_code ~= 0
+	if not request.conditional or request.exit_code ~= 0
 		or request.exit_signal ~= 0 or (result.ok ~= true and result.status ~= 304) then return result end
 	local headers = RedirectReceipt.response_etag(request.etag_headers, result.status, HeaderPolicy.validate)
 	if not headers then return result end
 	local receipt = result.redirect_receipt
 	local effective = type(receipt) == "table" and receipt.effective_url or not request.follow_redirects and request.url or nil
 	if type(effective) ~= "string" then return result end
-	local saved = request.conditional.save and read_etag(request, request.conditional.save, false) or nil
-	if request.terminal then return result end
+	local saved = request.conditional.save and read_etag(request, request.conditional.save)
 	if saved then saved = saved:gsub("[\r\n]", "") end
 	local validator = headers.value or result.status == 304 and request.sent_validator or nil
 	result.etag_receipt = { format = "curl-etag-final-v1", effective_url = effective,
@@ -627,7 +568,7 @@ local function curl_args(url, headers, body, options)
 	end
 	-- curl asks for the rest of the file and exits 33, before any byte, when the
 	-- server answers with the whole one (a proxy may drop the Range header).
-	if options.resume_from and options.resume_from > 0 then
+	if options.resumed then
 		args[#args + 1] = "--continue-at"
 		args[#args + 1] = string.format("%d", options.resume_from)
 	end
@@ -639,7 +580,7 @@ local function curl_args(url, headers, body, options)
 	-- WinHTTP receive timeout does (the release archive's idle bound).
 	local idle_ms = options.receive_idle_timeout_ms
 	if idle_ms ~= nil then
-		if type(idle_ms) ~= "number" or idle_ms < 1000 or idle_ms % 1 ~= 0 then error("HTTP receive idle timeout refused") end
+		assert(type(idle_ms) == "number" and idle_ms >= 1000 and idle_ms % 1 == 0)
 		args[#args + 1] = "--speed-limit"
 		args[#args + 1] = "1"
 		args[#args + 1] = "--speed-time"
@@ -653,7 +594,7 @@ local function curl_args(url, headers, body, options)
 		private_trailer = "%{stderr}\n" .. PROXY_MARKER .. "%{http_connect}:"
 			.. (options.proxy_metrics_available and "%{proxy_used}" or "?") .. "\n"
 	end
-	args[#args + 1] = (options.single_hop_redirect and RedirectReceipt.write_out((options.resume_from or 0) > 0) or "") .. private_trailer
+	args[#args + 1] = (options.single_hop_redirect and RedirectReceipt.write_out(options.resumed) or "") .. private_trailer
 		.. (options.buffered and (private_trailer ~= "" and "%{stdout}" or "") or "%{stderr}")
 		.. "\n" .. STATUS_MARKER .. "%{http_code}\n"
 	-- Headers, body and URL go through a config read from stdin. On the command
@@ -671,8 +612,8 @@ local function curl_args(url, headers, body, options)
 			-- (NET-002). Only for a proxy URL without its own credentials, which an
 			-- empty proxy-user would replace, and a curl that reports SPNEGO;
 			-- NTLM stays refused ({ergoptia.docs}/design/proxy-auth-relay.md).
-			local authority = tostring(selection.proxy):match("^[%a][%w+.-]*://([^/?#]*)") or ""
-			if options.proxy_negotiate_available == true and not authority:find("@", 1, true) then
+			local credentials = selection.proxy:match("^%a[%w+.-]*://[^/?#]*@")
+			if options.proxy_negotiate_available == true and not credentials then
 				lines[#lines + 1] = "proxy-anyauth"
 				lines[#lines + 1] = 'proxy-user = ":"'
 			end
@@ -681,24 +622,15 @@ local function curl_args(url, headers, body, options)
 			lines[#lines + 1] = 'noproxy = "*"'
 		end
 	end
-	local prepared = options.prepared_headers and prepared_headers[options.prepared_headers]
-	if options.prepared_headers then
-		if not prepared or not HeaderSnapshot.matches(headers, prepared.view) then error("HTTP prepared headers refused") end
-		for _, row in ipairs(prepared.rows) do
-			local wire_header = row.value:match("^[ \t]*$") and row.name .. ";" or row.name .. ": " .. row.value
-			lines[#lines + 1] = "header = " .. config_quote(wire_header)
-		end
-	else
-		for _, name in ipairs(TableUtil.sorted_keys(headers)) do
-			local header_name, header_value = tostring(name), tostring(headers[name])
-			local allowed, err = HeaderPolicy.validate(header_name, header_value)
-			if not allowed then error(err) end
-			-- Curl's empty colon form removes a field; semicolon sends an empty
-			-- value, preserving the caller's distinction between present and absent.
-			local wire_header = header_value:match("^[ \t]*$") and header_name .. ";"
-				or header_name .. ": " .. header_value
-			lines[#lines + 1] = "header = " .. config_quote(wire_header)
-		end
+	for _, name in ipairs(TableUtil.sorted_keys(headers)) do
+		local header_name, header_value = tostring(name), tostring(headers[name])
+		local allowed, err = HeaderPolicy.validate(header_name, header_value)
+		if not allowed then error(err) end
+		-- Curl's empty colon form removes a field; semicolon sends an empty
+		-- value, preserving the caller's distinction between present and absent.
+		local wire_header = header_value:match("^[ \t]*$") and header_name .. ";"
+			or header_name .. ": " .. header_value
+		lines[#lines + 1] = "header = " .. config_quote(wire_header)
 	end
 	if options.sent_validator ~= nil then
 		lines[#lines + 1] = "header = " .. config_quote("If-None-Match: " .. options.sent_validator)
@@ -711,13 +643,14 @@ local function curl_args(url, headers, body, options)
 	return args, table.concat(lines, "\n") .. "\n"
 end
 
---- Withholds managed native diagnostics that can contain private proxy data.
+--- Names curl's failure. A managed request gives its exit code only: curl's own
+--- words can contain private proxy data.
 --- @param request table
---- @param text string
 --- @return string
-local function public_diagnostic(request, text)
-	if request.proxy_selection then return "curl exited with code " .. tostring(request.exit_code) end
-	return text
+local function failure_words(request)
+	local words = request.stderr_text:gsub("\n" .. STATUS_MARKER .. "%d%d%d\n?$", "")
+	if words ~= "" and not request.proxy_selection then return words end
+	return "curl exited with code " .. tostring(request.exit_code)
 end
 
 --- Adds only observed, complete terminal native metrics to managed results.
@@ -727,13 +660,13 @@ end
 local function native_receipt(request, result)
 	if not request.proxy_selection then return result end
 	local tail = request.stderr_tail:gsub("\n" .. STATUS_MARKER .. "%d%d%d\n?$", "")
-	local connect_text, used = tail:match("\n" .. PROXY_MARKER .. "(%d%d%d):([01?])\n?$")
+	local connect_text, used = tail:match(PROXY_MARKER .. "(%d%d%d):([01?])\n?$")
 	local connect = tonumber(connect_text)
 	local stage, provenance = "connect", "unavailable"
 	if request.exit_code == 5 and connect ~= nil then stage, provenance = "proxy_resolve", "verified"
 	elseif request.exit_code == 60 then stage, provenance = "tls", "verified"
 	elseif connect and connect >= 300 then stage, provenance = "proxy_connect", "verified"
-	elseif result.status and result.status > 0 then stage, provenance = "http", "verified"
+	elseif result.status > 0 then stage, provenance = "http", "verified"
 	elseif request.exit_code == 7 and connect ~= nil and request.proxy_metrics_available and used == "1" then
 		stage, provenance = "proxy_connect", "verified"
 	elseif (request.exit_code == 6 or request.exit_code == 7) and request.proxy_selection.mode == "direct" then
@@ -741,13 +674,13 @@ local function native_receipt(request, result)
 		-- name failed to resolve, or the host refused the connection
 		-- (managed_network.json curl_host_unreachable)
 		stage, provenance = "connect", "verified"
-	elseif request.exit_code == 28 and (result.status or 0) == 0 then
+	elseif request.exit_code == 28 then
 		-- No answer within the deadline (managed_network.json curl_timeout)
 		stage, provenance = "connect", "verified"
 	end
 	result.failure_receipt = {
 		stage = stage, backend = "curl", failure_provenance = provenance,
-		curl_exit = request.exit_code, http_status = result.status or 0,
+		curl_exit = request.exit_code, http_status = result.status,
 		proxy_connect_status = connect,
 		proxy_mode = request.proxy_selection.capability == "unavailable" and "unavailable" or request.proxy_selection.mode,
 		tls_verification = "enforced",
@@ -756,28 +689,27 @@ local function native_receipt(request, result)
 	return result
 end
 
---- Converts a completed buffered curl request to the port result envelope.
+--- Converts a completed curl request to the port result envelope. curl prints
+--- its status after a buffered body, or on its diagnostics when the body streams.
 --- @param request table
 --- @return table
---- @return boolean|nil Expected transport failure rather than a malformed receipt or native I/O fault.
-local function buffered_result(request)
-	local body, status_text = request.stdout_text:match(
-		"^(.*)\n" .. STATUS_MARKER .. "(%d%d%d)\n?$")
-	local status = tonumber(status_text)
-	if request.exit_code ~= 0 and (not status or status == 0) then
-		return {
-			ok = false, status = 0, body = "",
-			error = public_diagnostic(request, request.stderr_text ~= "" and request.stderr_text
-				or "curl exited with code " .. tostring(request.exit_code)),
-		}, request.exit_signal == 0
+local function transfer_result(request)
+	local body, status_text
+	if request.buffered then
+		body, status_text = request.stdout_text:match("^(.*)\n" .. STATUS_MARKER .. "(%d%d%d)\n?$")
+	else
+		status_text = request.stderr_tail:match(STATUS_MARKER .. "(%d%d%d)\n?$")
+		-- A cut body can still be valid JSON: it is no evidence of the refusal.
+		body = not request.error_body_truncated and request.error_body_text or nil
 	end
-	if not status then
-		return { ok = false, status = 0, body = "", error = "missing HTTP status" }
+	local status = tonumber(status_text)
+	if not status or status == 0 then
+		return refusal(request.exit_code == 0 and "missing HTTP status" or failure_words(request))
 	end
 	-- The read budget includes room for curl's receipt. Once separated, neither
 	-- successful bytes nor refused HTTP diagnostics may borrow that allowance.
-	if request.max_body_bytes and #body > request.max_body_bytes then
-		return { ok = false, status = 0, body = "", error = "response body exceeds limit" }
+	if request.buffered and request.max_body_bytes and #body > request.max_body_bytes then
+		return refusal("response body exceeds limit")
 	end
 	local http_success = status >= 200 and status < 300
 	local succeeded = http_success and request.exit_code == 0
@@ -785,47 +717,18 @@ local function buffered_result(request)
 	if not http_success then
 		failure = "HTTP " .. tostring(status)
 	elseif not succeeded then
-		failure = public_diagnostic(request, request.stderr_text ~= "" and request.stderr_text
-			or "curl exited with code " .. tostring(request.exit_code))
+		failure = failure_words(request)
 	end
 	return {
 		ok = succeeded,
 		status = status,
-		body = succeeded and body or "",
+		body = succeeded and request.buffered and body or "",
 		-- A refused request explains itself in its body ("invalid API key").
 		-- Curl's fail-with-body exit 22 still proves a completed HTTP rejection;
 		-- other exits can leave a valid JSON prefix before transport truncation.
 		error_body = not http_success and (request.exit_code == 0 or request.exit_code == 22) and body or nil,
 		error = failure,
-	}, not succeeded and status > 0 and request.exit_signal == 0
-end
-
---- Converts a completed stream without treating curl exit or stderr as HTTP status.
---- @param request table
---- @return table
---- @return boolean|nil Expected transport failure after a normal process exit.
-local function streaming_result(request)
-	local status = tonumber(request.stderr_tail:match("\n" .. STATUS_MARKER .. "(%d%d%d)\n?$"))
-	local diagnostic = public_diagnostic(request, request.stderr_text:gsub("\n" .. STATUS_MARKER .. "%d%d%d\n?$", ""))
-	if not status or status == 0 then
-		return { ok = false, status = 0, body = "", error = diagnostic ~= "" and diagnostic
-			or (request.exit_code ~= 0 and "curl exited with code " .. tostring(request.exit_code)
-				or "missing HTTP status") }, request.exit_code ~= 0 and request.exit_signal == 0
-	end
-	local http_success = status >= 200 and status < 300
-	local succeeded = http_success and request.exit_code == 0
-	local failure
-	if not http_success then
-		failure = "HTTP " .. tostring(status)
-	elseif not succeeded then
-		failure = diagnostic ~= "" and diagnostic or "curl exited with code " .. tostring(request.exit_code)
-	end
-	return {
-		ok = succeeded, status = status, body = "",
-		error_body = not http_success and (request.exit_code == 0 or request.exit_code == 22)
-			and not request.error_body_truncated and request.error_body_text or nil,
-		error = failure,
-	}, not succeeded and request.exit_signal == 0
+	}
 end
 
 --- Completes once both the process and its two output streams ended.
@@ -835,28 +738,15 @@ local function maybe_complete(request)
 		or request.conditional and not request.etag_headers_eof then
 		return
 	end
-	if request.proxy_selection then
-		request.stderr_text = request.stderr_text:gsub("\n" .. PROXY_MARKER .. "%d%d%d:[01?]\n", "")
-	end
 	if output_write_pending(request) then return end
 	RedirectReceipt.settle_exit(request)
 	if request.output_failure then
-		finish(request, { ok = false, status = 0, body = "", error = "archive output write failed",
-			failure_receipt = request.output_failure })
-	elseif request.buffered then
-		request.output_transport_completion = true
-		local result, transport_failure = buffered_result(request)
-		result = native_receipt(request, result)
-		if request.single_hop_redirect then result = RedirectReceipt.attach(request, result) end
-		finish(request, attach_etag(request, result), nil, transport_failure)
+		finish(request, refusal("archive output write failed", request.output_failure))
 	else
 		request.output_transport_completion = true
-		local result, transport_failure = streaming_result(request)
-		result = native_receipt(request, result)
-		if request.single_hop_redirect then result = RedirectReceipt.attach(request, result) end
-		finish(request, result, nil, transport_failure)
+		local result = native_receipt(request, transfer_result(request))
+		finish(request, attach_etag(request, RedirectReceipt.attach(request, result)))
 	end
-	close_process(request)
 end
 
 --- Copies only finite safe scalar identity observations from the private owner.
@@ -880,8 +770,7 @@ end
 local function admit_curl_metrics(options)
 	if not options.proxy_metrics_available then return end
 	options.proxy_metrics_available = false
-	if not luv or type(luv.fs_stat) ~= "function" then return end
-	local observed, stat, native_error, native_status = pcall(luv.fs_stat, options.curl_executable)
+	local observed, stat, native_error, native_status = pcall(function() return luv.fs_stat(options.curl_executable) end)
 	if not observed or native_error ~= nil or native_status ~= nil or type(stat) ~= "table"
 		or type(stat.mtime) ~= "table" or type(stat.ctime) ~= "table" then return end
 	local actual = copy_executable_identity({ device = stat.dev, inode = stat.ino, size = stat.size,
@@ -897,18 +786,13 @@ end
 --- Backpressure and reader closure never borrow another operation by owner name.
 local function bind_output_target(request, target)
 	local operation, reader = request.operation, request.stdout
-	local receipt = reader and request.handles[reader]
-	if not operation or operation._body_cleanup or not receipt then return false end
-	local input = { reader = reader, receipt = receipt, listeners = {}, notified = false }
+	local receipt = request.handles[reader]
+	local input = { receipt = receipt, listeners = {} }
 	local paused, read_callback = false, nil
 	request.output_input = input
-	local function exact()
-		return request.operation == operation and not operation._settled
-			and _owned[request.owner] == operation and request.output_input == input
-	end
+	local function exact() return not operation._settled end
 	local function readable()
-		return exact() and not request.terminal and not operation._cancelled
-			and request.stdout == reader and receipt.state == "open" and not request.stdout_eof
+		return not request.terminal and not operation._cancelled and request.stdout == reader and not request.stdout_eof
 	end
 	function input:live()
 		if not readable() or not owned_authorized(request) then return false end
@@ -921,12 +805,12 @@ local function bind_output_target(request, target)
 		return called and ack ~= nil and ack ~= false and err == nil and readable()
 	end
 	function input:resume()
-		if not paused or not read_callback or not self:live() then return false end
+		if not paused or not self:live() then return false end
 		local inspected, closing = pcall(luv.is_closing, reader)
 		-- Source/native probes precede the original lease's final clock fence.
 		if not inspected or closing ~= false or not OutputTarget.resume_admit(target, operation, function()
 				return owned_authorized(request) and readable()
-			end) or not readable() then return false end
+			end) then return false end
 		paused = false -- A synchronous callback may legitimately pause a new write.
 		local called, ack, err = pcall(luv.read_start, reader, read_callback)
 		local resumed = called and ack ~= nil and ack ~= false and err == nil
@@ -939,20 +823,17 @@ local function bind_output_target(request, target)
 		if not rawequal(producer, operation) or not OutputTarget.owns(target, ticket, producer) or not exact() then return false end
 		local failure = OutputTarget.failure(target)
 		terminate_group(request)
-		if not request.terminal then
-			finish(request, { ok = false, status = 0, body = "", error = "archive output refused",
-				failure_receipt = failure })
-		else settle_owned(request) end
+		finish(request, refusal("archive output refused", failure))
 		return true -- Logical/native cleanup intent; physical ACK is separate.
 	end
 	function input:reader_closed(ticket, producer)
 		return producer == operation and OutputTarget.owns(target, ticket, producer)
-			and input.reader == reader and input.receipt == receipt and receipt.state == "closed"
+			and receipt.closed
 	end
 	function input:on_reader_closed(ticket, producer, callback)
 		if not rawequal(producer, operation) or not OutputTarget.owns(target, ticket, producer)
 			or type(callback) ~= "function" then return false end
-		if receipt.state == "closed" then pcall(callback)
+		if receipt.closed then pcall(callback)
 		else input.listeners[#input.listeners + 1] = callback end
 		return true
 	end
@@ -960,19 +841,13 @@ local function bind_output_target(request, target)
 		if not rawequal(producer, operation) or not OutputTarget.owns(target, ticket, producer)
 			or not rawequal(request.operation, operation) or not rawequal(request.result, result)
 			or request.output_physically_retired ~= true or request.stdout_eof ~= true
-			or not rawequal(input.reader, reader) or not rawequal(input.receipt, receipt)
-			or receipt.state ~= "closed" then return nil end
+			or not receipt.closed then return nil end
 		return { result = result, reader_eof = true, physical_settled = true,
-			cancelled = request.cleanup_intent == true or request.authorization_revoked == true or operation._cancelled == true,
+			cancelled = request.cleanup_intent == true,
 			received_bytes = request.output_bytes }
 	end
 	function input:write_ack(failure)
-		if not exact() then return end
-		if type(failure) == "table" and request.output_failure == nil then
-			local copy = {}
-			for key, value in next, failure do if type(value) ~= "table" then copy[key] = value end end
-			request.output_failure = copy
-		end
+		if type(failure) == "table" and request.output_failure == nil then request.output_failure = failure end
 		-- Exact ACK ledger is already retired by the sink, including final ENOSPC.
 		if not request.terminal then maybe_complete(request) else settle_owned(request) end
 	end
@@ -1002,13 +877,13 @@ local function admit_metadata(url, headers, body, options)
 	if type(url) ~= "string" or url == "" then return nil, ("curl URL must be a non-empty string") end
 	-- Curl reads the URL from a C-string config value. NUL silently selects a
 	-- shorter address, so refuse before native side effects or owner replacement.
-	if url:find("\0", 1, true) then
+	if url:find("%z") then
 		-- Private refusal text does not include caller data.
 		return nil, ("curl config URL cannot contain NUL")
 	end
 	-- Curl's previous config parser truncated literal NUL. Refuse it before
 	-- owner replacement; JSON's literal \\u0000 escape remains exact text.
-	if body ~= nil and body:find("\0", 1, true) then return nil, ("curl request body cannot contain NUL") end
+	if body ~= nil and body:find("%z") then return nil, ("curl request body cannot contain NUL") end
 	local protocols, transport_error = TransportPolicy.resolve(url, options.https_only == true)
 	if not protocols then return nil, (transport_error) end
 	local follow_redirects = options.follow_redirects
@@ -1050,7 +925,7 @@ local function admit_metadata(url, headers, body, options)
 		local value = options[key]
 		-- These paths become native argv; retain the safe byte-boundary diagnostic.
 		if (key == "etag_compare" or key == "etag_save") and type(value) == "string"
-			and value:find("\0", 1, true) then
+			and value:find("%z") then
 			return nil, "curl conditional file argument cannot contain NUL"
 		end
 		if value ~= nil and (type(value) ~= "string" or value == "" or value:find("[%z\r\n]")) then
@@ -1075,8 +950,9 @@ local function admit_metadata(url, headers, body, options)
 			return nil, "HTTP prepared headers refused"
 		end
 	end
+	local resume_from = options.resume_from
+	if output_target ~= nil then resume_from = OutputTarget.base(output_target) end
 	local request_options = {
-		prepared_headers = options.prepared_headers,
 		protocols = protocols,
 		buffered = options.buffered == true,
 		max_body_bytes = body_limit,
@@ -1093,7 +969,8 @@ local function admit_metadata(url, headers, body, options)
 		output_target = output_target,
 		-- Told the bytes an owned archive output received, for its progress (UPD-07)
 		on_progress = output_target ~= nil and type(options.on_progress) == "function" and options.on_progress or nil,
-		resume_from = output_target ~= nil and OutputTarget.base(output_target) or options.resume_from,
+		resume_from = resume_from,
+		resumed = resume_from ~= nil and resume_from > 0,
 		max_download_bytes = options.max_download_bytes,
 		receive_idle_timeout_ms = options.receive_idle_timeout_ms,
 		proxy_selection = options.proxy_selection,
@@ -1140,13 +1017,12 @@ local function admit_metadata(url, headers, body, options)
 	if options.single_hop_redirect == true then
 		local json_bytes, url_bytes = options.single_hop_receipt_bytes, options.single_hop_url_bytes
 		local authority = url:match("^[^:]+://([^/?#]*)")
-		local streamed_archive = output_target ~= nil and request_options.buffered == false
-		if request_options.method ~= "GET" or (not request_options.buffered and not streamed_archive) or body ~= nil
+		if request_options.method ~= "GET" or (not request_options.buffered and output_target == nil) or body ~= nil
 			or request_options.output_path ~= nil
 			or (options.etag_compare ~= nil or options.etag_save ~= nil) and request_options.conditional == nil
-			or request_options.proxy_selection == nil or not authority or authority:find("@", 1, true)
-			or type(json_bytes) ~= "number" or json_bytes < 1 or json_bytes > MAX_DIAGNOSTIC_BYTES or json_bytes % 1 ~= 0
-			or type(url_bytes) ~= "number" or url_bytes < 1 or url_bytes > MAX_DIAGNOSTIC_BYTES or url_bytes % 1 ~= 0
+			or request_options.proxy_selection == nil or not authority or authority:find("@")
+			or type(json_bytes) ~= "number" or json_bytes < 1 or json_bytes % 1 ~= 0
+			or type(url_bytes) ~= "number" or url_bytes < 1 or url_bytes % 1 ~= 0
 			or RedirectReceipt.allowance(json_bytes, url_bytes) + NATIVE_TRAILER_BYTES > MAX_DIAGNOSTIC_BYTES then
 			return nil, "native HTTP redirect options are invalid"
 		end
@@ -1176,9 +1052,7 @@ function M.preflight(url, headers, body, options)
 	-- admitted string inventory, rather than the original key types, decides
 	-- whether the actual wire headers may follow in the legacy native mode.
 	if normalized.follow_redirects then
-		local allowed, follow_error = RedirectPolicy.allows_native_follow(view)
-		if allowed == nil then return false, follow_error end
-		normalized.follow_redirects = allowed
+		normalized.follow_redirects = RedirectPolicy.allows_native_follow(view)
 	end
 	local token = {}
 	local conditional
@@ -1187,8 +1061,6 @@ function M.preflight(url, headers, body, options)
 			expected_url = normalized.etag_expected_url, expected_value = normalized.etag_expected_value, loaded = false }
 	end
 	prepared_headers[token] = { rows = rows, view = view, conditional = conditional }
-	normalized.conditional = conditional
-	normalized.prepared_headers = token
 	local composed, argv = pcall(curl_args, url, view, body, normalized)
 	if not composed then return false, "curl configuration refused" end
 	local refused = ShellRunner.validate_spawn_args(normalized.curl_executable, argv)
@@ -1210,6 +1082,32 @@ function M.rebind_prepared_headers(token, headers)
 	return rebound
 end
 
+--- Allocates one real anonymous pipe and gives each end to a handle.
+--- A spawn-created luv channel is a socketpair, which curl cannot reopen through
+--- /dev/fd: the child inherits a pipe's descriptor instead. Every step raises on
+--- a refusal, and leaves what it acquired where the request's cleanup finds it.
+--- @param request table
+--- @param handles table The two handles' names, in allocation order.
+--- @param reader string
+--- @param writer string
+--- @param readfd string
+--- @param writefd string
+local function own_pipe(request, handles, reader, writer, readfd, writefd)
+	for _, field in ipairs(handles) do own_handle(request, field, luv.new_pipe(false)) end
+	local pair = assert(BodyPipe.allocate(luv))
+	request[readfd], request[writefd] = pair.read, pair.write
+	for _, field in ipairs({ readfd, writefd }) do
+		local stat = assert(luv.fs_fstat(request[field]))
+		request[field .. "_identity"] = { dev = stat.dev, ino = stat.ino, type = stat.type }
+	end
+	for _, ends in ipairs({ { readfd, reader }, { writefd, writer } }) do
+		local descriptor, handle = ends[1], ends[2]
+		local accepted, err = luv.pipe_open(request[handle], request[descriptor])
+		assert(accepted and err == nil)
+		request[descriptor] = nil -- The handle now owns this descriptor.
+	end
+end
+
 --- Starts one asynchronous curl process.
 --- @param url string
 --- @param headers table
@@ -1221,7 +1119,7 @@ end
 local function start_request(url, headers, body, options, on_chunk, on_done, operation, authorized)
 	local request
 	local function reject(message)
-		local result = { ok = false, status = 0, body = "", error = message }
+		local result = refusal(message)
 		if request then finish(request, result); return false end
 		if operation then operation._settled = true end
 		if type(on_done) == "function" then
@@ -1231,7 +1129,7 @@ local function start_request(url, headers, body, options, on_chunk, on_done, ope
 		return false
 	end
 	local function new_request(owner)
-		return {
+		local created = {
 			owner = owner,
 			operation = operation,
 			authorized = authorized,
@@ -1243,7 +1141,6 @@ local function start_request(url, headers, body, options, on_chunk, on_done, ope
 			on_done = on_done,
 			stdout_text = "",
 			stderr_text = "",
-			stderr_tail = "",
 			error_body_text = "",
 			error_body_truncated = false,
 			stdout_eof = false,
@@ -1254,6 +1151,8 @@ local function start_request(url, headers, body, options, on_chunk, on_done, ope
 			-- its cached copy (layouts catalogue.resolve_index), so it is no error.
 			caller_validator = type(headers) == "table" and has_validator_header(headers),
 		}
+		created.stderr_tail = created.stderr_text
+		return created
 	end
 	if authorized then
 		local owner = request_owner(options.owner)
@@ -1264,7 +1163,7 @@ local function start_request(url, headers, body, options, on_chunk, on_done, ope
 		operation._request = request
 		_owned[owner] = operation
 		if not owned_authorized(request) then
-			finish(request, { ok = false, status = 0, body = "", error = "request authorization withdrawn" }, true)
+			finish(request, refusal("request authorization withdrawn"))
 			return false
 		end
 	end
@@ -1285,17 +1184,10 @@ local function start_request(url, headers, body, options, on_chunk, on_done, ope
 	local predecessor = _active[owner]
 	local composed, argv, config
 	if not operation or (predecessor and not predecessor.operation) then
-		if request_options.curl_executable_identity_exact then
-			-- Transactional early composition must remain free of descriptor I/O.
-			-- Rebuild after the exact operation is registered and observed below.
-			local requested = request_options.proxy_metrics_available
-			request_options.proxy_metrics_available = false
-			composed, argv, config = pcall(curl_args, url, headers, body, request_options)
-			request_options.proxy_metrics_available = requested
-		else
-			admit_curl_metrics(request_options)
-			composed, argv, config = pcall(curl_args, url, headers, body, request_options)
-		end
+		-- An exact identity is only observed once the operation is registered:
+		-- this early composition stays free of descriptor I/O.
+		if not request_options.curl_executable_identity_exact then admit_curl_metrics(request_options) end
+		composed, argv, config = pcall(curl_args, url, headers, body, request_options)
 		if not composed then
 			Logger.error(LOG, "Cannot compose curl configuration; request refused.")
 			return reject("curl configuration refused")
@@ -1316,184 +1208,127 @@ local function start_request(url, headers, body, options, on_chunk, on_done, ope
 	request.max_body_bytes = request_options.max_body_bytes
 	request.failure_log_level = request_options.failure_log_level
 	request.proxy_selection = request_options.proxy_selection
-	request.proxy_metrics_available = request_options.proxy_metrics_available
 	request.single_hop_redirect = request_options.single_hop_redirect
-	request.resumed = (request_options.resume_from or 0) > 0
+	request.resumed = request_options.resumed
 	request.single_hop_receipt_bytes = request_options.single_hop_receipt_bytes
 	request.single_hop_url_bytes = request_options.single_hop_url_bytes
 	request.conditional, request.url, request.follow_redirects = request_options.conditional, url, request_options.follow_redirects
 	request.etag_headers, request.etag_headers_eof = "", request.conditional == nil
-	local owned = operation or request.body_owner
 	if operation then operation._request = request; _owned[owner] = operation end
 	-- Capture each allocation immediately: a later constructor throw must not
 	-- discard earlier handles or turn cleanup debt into a settled refusal.
 	local handles_ok = pcall(function()
 		for _, field in ipairs({ "stdin", "stdout", "stderr", "timer" }) do
-			local handle
-			if field == "timer" then handle = luv.new_timer() else handle = luv.new_pipe(false) end
-			if not handle then error("native handle allocation refused") end
-			request[field] = handle
-			if owned then request.handles[handle] = { state = "open" } end
+			if field ~= "timer" then own_handle(request, field, luv.new_pipe(false))
+			else own_handle(request, field, luv.new_timer()) end
 		end
 	end)
 	if not handles_ok then
-		finish(request, { ok = false, status = 0, body = "", error = "libuv handle allocation failed" })
+		finish(request, refusal("libuv handle allocation failed"))
 		return false
 	end
 	if request_options.output_target then
-		request.output_bytes, request.max_download_bytes = request_options.resume_from or 0, request_options.max_download_bytes
+		request.output_bytes, request.max_download_bytes = request_options.resume_from, request_options.max_download_bytes
 		request.on_progress = request_options.on_progress
 		if not bind_output_target(request, request_options.output_target) then
-			finish(request, { ok = false, status = 0, body = "", error = "archive output binding refused" })
+			finish(request, refusal("archive output binding refused"))
 			return false
 		end
 	end
 	if body ~= nil then
 		local body_ok = pcall(function()
-			request.body_pipe = luv.new_pipe(false)
-			if not request.body_pipe then error("native body handle allocation refused") end
-			request.handles[request.body_pipe] = { state = "open" }
-			request.body_reader = luv.new_pipe(false)
-			if not request.body_reader then error("native body reader allocation refused") end
-			request.handles[request.body_reader] = { state = "open" }
-			local pair = BodyPipe.allocate(luv)
-			if not pair then error("native body pipe allocation refused") end
-			request.body_readfd, request.body_writefd = pair.read, pair.write
-			if type(pair.read) ~= "number" or type(pair.write) ~= "number" then error("invalid native body pipe") end
-			for _, field in ipairs({ "body_readfd", "body_writefd" }) do
-				local stat = assert(luv.fs_fstat(request[field]))
-				request[field .. "_identity"] = { dev = stat.dev, ino = stat.ino, type = stat.type }
-			end
-			-- A spawn-created luv channel is a socketpair, which curl cannot reopen
-			-- through /dev/fd. Inherit a real anonymous pipe's read descriptor.
-			local accepted, err = luv.pipe_open(request.body_reader, pair.read)
-			if accepted == nil or accepted == false or err ~= nil then error("native body reader attachment refused") end
-			request.body_readfd = nil -- The reader handle now owns this descriptor.
-			accepted, err = luv.pipe_open(request.body_pipe, pair.write)
-			if accepted == nil or accepted == false or err ~= nil then error("native body pipe attachment refused") end
-			request.body_writefd = nil -- The tracked handle now owns this descriptor.
+			own_pipe(request, { "body_pipe", "body_reader" }, "body_reader", "body_pipe", "body_readfd", "body_writefd")
 		end)
 		if not body_ok then
-			finish(request, { ok = false, status = 0, body = "", error = "libuv handle allocation failed" })
+			finish(request, refusal("libuv handle allocation failed"))
 			return false
 		end
 	end
 
 	if request.conditional then
 		local allocated = pcall(function()
-			for _, field in ipairs({ "etag_reader", "etag_writer" }) do
-				request[field] = assert(luv.new_pipe(false))
-				request.handles[request[field]] = { state = "open" }
-			end
-			local pair = assert(BodyPipe.allocate(luv))
-			request.etag_readfd, request.etag_writefd = pair.read, pair.write
-			for _, field in ipairs({ "etag_readfd", "etag_writefd" }) do
-				local stat = assert(luv.fs_fstat(request[field]))
-				request[field .. "_identity"] = { dev = stat.dev, ino = stat.ino, type = stat.type }
-			end
-			local accepted, error_code = luv.pipe_open(request.etag_reader, pair.read)
-			assert(accepted ~= nil and accepted ~= false and error_code == nil)
-			request.etag_readfd = nil
-			accepted, error_code = luv.pipe_open(request.etag_writer, pair.write)
-			assert(accepted ~= nil and accepted ~= false and error_code == nil)
-			request.etag_writefd = nil
+			own_pipe(request, { "etag_reader", "etag_writer" }, "etag_reader", "etag_writer", "etag_readfd", "etag_writefd")
 		end)
-		if not allocated then finish(request, { ok = false, status = 0, body = "", error = "conditional header pipe allocation refused" }); return false end
+		if not allocated then finish(request, refusal("conditional header pipe allocation refused")); return false end
 	end
 	local timer_ok, timer_result = pcall(NativeTimer.start, luv, request.timer, math.ceil(timeout_ms), 0, function()
 		if request.terminal then return end
 		terminate_group(request)
-		finish(request, { ok = false, status = 0, body = "", error = "timeout" })
+		finish(request, refusal("timeout"))
 	end)
 	if not timer_ok or timer_result == false or timer_result == nil then
-		finish(request, { ok = false, status = 0, body = "", error = "timeout activation failed" })
+		finish(request, refusal("timeout activation failed"))
 		return false
 	end
 
 	if request.conditional then
 		local conditional = request.conditional
-		if not conditional.loaded then
-			local bytes = ""
-			if conditional.compare then bytes = read_etag(request, conditional.compare, true) end
-			if bytes == nil or request.terminal then
-				finish(request, { ok = false, status = 0, body = "", error = "conditional validator snapshot refused" }); return false
+		if conditional.compare and not conditional.loaded then
+			local bytes = read_etag(request, conditional.compare, true)
+			if not bytes then
+				finish(request, refusal("conditional validator snapshot refused")); return false
 			end
 			local value = bytes:gsub("[\r\n]", "")
 			if value == "" then value = '""' end
 			if HeaderPolicy.validate("If-None-Match", value) ~= true
 				or conditional.expected_value ~= nil and conditional.expected_value ~= value then
-				finish(request, { ok = false, status = 0, body = "", error = "conditional validator association changed" }); return false
+				finish(request, refusal("conditional validator association changed")); return false
 			end
 			conditional.value, conditional.loaded = value, true
 		end
 		if conditional.compare and (conditional.expected_url == nil or conditional.expected_url == url) then
 			request_options.sent_validator, request.sent_validator = conditional.value, conditional.value
 		end
-		composed = nil -- The only actual wire composition follows owned snapshot admission.
 	end
-	if request_options.curl_executable_identity_exact then
-		local requested = request_options.proxy_metrics_available
-		request_options.proxy_metrics_available = false
-		if requested then
-			request.observing_identity = true
-			local observed, actual = pcall(function()
-				local identity_owner = ExactIdentity.new(luv, function(message) Logger.error(LOG, "%s", message) end)
-				request.identity_owner = identity_owner -- Registered before the first open.
-				local registered, registration_error, registration_status = identity_owner:on_settled(function() settle_owned(request) end)
-				if registered ~= true or registration_error ~= nil or registration_status ~= nil then
-					error("Exact image settlement registration refused.")
-				end
-				return identity_owner:observe_planned(request_options.curl_executable)
-			end)
-			request.observing_identity = false -- Finally, even after constructor/observer refusal.
-			local identity_owner = request.identity_owner
-			if not observed then
-				if identity_owner then identity_owner:cancel() end
-				finish(request, { ok = false, status = 0, body = "", error = "curl exact identity observation failed" })
-				return false
-			end
-			if request.terminal or operation._cancelled then settle_owned(request); return false end
-			if not identity_owner:is_settled() then
-				finish(request, { ok = false, status = 0, body = "", error = "curl exact identity retirement unavailable" })
-				return false
-			end
-			request_options.proxy_metrics_available = ExactIdentity.equal(actual, request_options.curl_executable_identity_exact)
+	if request_options.curl_executable_identity_exact and request_options.proxy_metrics_available then
+		local observed, actual = pcall(function()
+			local identity_owner = ExactIdentity.new(luv, function(message) Logger.error(LOG, "%s", message) end)
+			request.identity_owner = identity_owner -- Registered before the first open.
+			identity_owner:on_settled(function() settle_owned(request) end)
+			return identity_owner:observe_planned(request_options.curl_executable)
+		end)
+		if not observed then
+			finish(request, refusal("curl exact identity observation failed"))
+			return false
 		end
-		-- Even a regular predecessor's already-admitted argv cannot reuse an
-		-- unobserved exact feature. Compose once more from the current FD receipt.
-		composed = nil
+		if request.terminal then return false end
+		if not request.identity_owner:is_settled() then
+			finish(request, refusal("curl exact identity retirement unavailable"))
+			return false
+		end
+		request_options.proxy_metrics_available = ExactIdentity.equal(actual, request_options.curl_executable_identity_exact)
 	end
 
 	-- First owned requests retain late construction and its physical close debt.
-	-- Replacements of regular owners reuse metadata admitted before cancellation.
-	if operation and not composed then
+	-- Replacements of regular owners reuse metadata admitted before cancellation,
+	-- unless a snapshot taken since then belongs in the command line.
+	if operation and (not composed or request.conditional or request_options.curl_executable_identity_exact) then
 		local built
 		if not request_options.curl_executable_identity_exact then admit_curl_metrics(request_options) end
-		request.proxy_metrics_available = request_options.proxy_metrics_available
 		built, argv, config = pcall(curl_args, url, headers, body, request_options)
 		if not built then
-			finish(request, { ok = false, status = 0, body = "", error = "curl request construction failed" })
+			finish(request, refusal("curl request construction failed"))
 			return false
 		end
 		local owned_refusal = ShellRunner.validate_spawn_args(request_options.curl_executable, argv)
 		if owned_refusal ~= "" then
-			finish(request, { ok = false, status = 0, body = "", error = "curl argument vector refused: " .. owned_refusal })
+			finish(request, refusal("curl argument vector refused: " .. owned_refusal))
 			return false
 		end
 	end
 	-- This is the last admission after credential/config/native setup callbacks;
 	-- the following call is the only physical dispatch point.
 	if operation and not owned_authorized(request) then
-		finish(request, { ok = false, status = 0, body = "", error = "request authorization withdrawn" }, true)
+		finish(request, refusal("request authorization withdrawn"))
 		return false
 	end
 	if request.output_target and (not OutputTarget.resume_admit(request.output_target, operation, function()
-		return owned_authorized(request) and not request.terminal and not operation._cancelled
-			and _owned[owner] == operation
-	end) or request.terminal or operation._cancelled or _owned[owner] ~= operation) then
-		finish(request, { ok = false, status = 0, body = "", error = "archive output authorization withdrawn" }, true)
+		return owned_authorized(request)
+	end) or request.terminal) then
+		finish(request, refusal("archive output authorization withdrawn"), true)
 		return false
 	end
+	request.proxy_metrics_available = request_options.proxy_metrics_available
 	local spawn_ok, process, pid, spawn_error = pcall(luv.spawn, request_options.curl_executable, {
 		args = argv,
 		stdio = { request.stdin, request.stdout, request.stderr, request.body_reader, request.etag_writer },
@@ -1504,58 +1339,48 @@ local function start_request(url, headers, body, options, on_chunk, on_done, ope
 		request.exit_signal = signal
 		maybe_complete(request)
 		close_process(request)
-		if request.operation and request.operation._body_cleanup then retry_owned_cleanup(request)
-		else settle_owned(request) end
 	end)
 	if not spawn_ok or not process or not pid then
-		finish(request, {
-			ok = false, status = 0, body = "",
-			error = "curl spawn failed: " .. tostring(spawn_error or pid or process),
-		})
+		finish(request, refusal("curl spawn failed: " .. tostring(spawn_error or pid or process)))
 		return false
 	end
-	request.process = process
+	own_handle(request, "process", process)
 	request.pid = pid
 	request.spawned = true
-	if owned then request.handles[process] = { state = "open" } end
 	-- The child inherited its own fd3. Retaining the parent's reader would hide
 	-- a child exit from the writer; release it before asynchronous body delivery.
-	if request.body_reader and not close_handle(request.body_reader, request) then
+	if not close_field(request, "body_reader") then
 		terminate_group(request)
-		finish(request, { ok = false, status = 0, body = "", error = "curl body pipe retirement failed" })
+		finish(request, refusal("curl body pipe retirement failed"))
 		return false
 	end
-	request.body_reader = nil
-	if request.etag_writer then
-		if not close_handle(request.etag_writer, request) then
-			terminate_group(request); finish(request, { ok = false, status = 0, body = "", error = "conditional header writer retirement refused" }); return false
-		end
-		request.etag_writer = nil
+	if not close_field(request, "etag_writer") then
+		terminate_group(request); finish(request, refusal("conditional header writer retirement refused")); return false
 	end
 	if request.etag_reader then
 		local reading, accepted = pcall(luv.read_start, request.etag_reader, function(error_code, bytes)
 			if request.terminal then return end
 			if error_code or bytes ~= nil and (type(bytes) ~= "string" or #bytes > MAX_DIAGNOSTIC_BYTES - #request.etag_headers) then
-				terminate_group(request); finish(request, { ok = false, status = 0, body = "", error = "conditional response headers refused" })
+				terminate_group(request); finish(request, refusal("conditional response headers refused"))
 			elseif bytes == nil then request.etag_headers_eof = true; maybe_complete(request)
 			else request.etag_headers = request.etag_headers .. bytes end
 		end)
 		if not reading or accepted == false or accepted == nil then
-			terminate_group(request); finish(request, { ok = false, status = 0, body = "", error = "conditional header reader activation refused" }); return false
+			terminate_group(request); finish(request, refusal("conditional header reader activation refused")); return false
 		end
 	end
 
 	local write_ok, write_result = pcall(luv.write, request.stdin, config, function(write_err)
 		if write_err and not request.terminal then
 			terminate_group(request)
-			finish(request, { ok = false, status = 0, body = "", error = "curl config write failed: " .. tostring(write_err) })
+			finish(request, refusal("curl config write failed: " .. tostring(write_err)))
 			return
 		end
-		close_stream(request, "stdin")
+		close_field(request, "stdin", luv.read_stop)
 	end)
 	if not write_ok or write_result == false or write_result == nil then
 		terminate_group(request)
-		finish(request, { ok = false, status = 0, body = "", error = "curl config write failed" })
+		finish(request, refusal("curl config write failed"))
 		return false
 	end
 
@@ -1563,7 +1388,7 @@ local function start_request(url, headers, body, options, on_chunk, on_done, ope
 		if request.terminal then return end
 		if err then
 			terminate_group(request)
-			finish(request, { ok = false, status = 0, body = "", error = tostring(err) })
+			finish(request, refusal(tostring(err)))
 		elseif chunk == nil then
 			request.stdout_eof = true
 			if request.output_sink then request.output_sink:eof() end
@@ -1571,14 +1396,13 @@ local function start_request(url, headers, body, options, on_chunk, on_done, ope
 		elseif request.output_sink then
 			if type(chunk) ~= "string" or #chunk > request.max_download_bytes - request.output_bytes then
 				terminate_group(request)
-				finish(request, { ok = false, status = 0, body = "", error = "archive output exceeds limit" })
+				finish(request, refusal("archive output exceeds limit"))
 				return
 			end
 			request.output_bytes = request.output_bytes + #chunk
 			if not request.output_sink:consume(chunk) then
 				terminate_group(request)
-				finish(request, { ok = false, status = 0, body = "", error = "archive output refused",
-					failure_receipt = request.output_sink:failure() })
+				finish(request, refusal("archive output refused", request.output_sink:failure()))
 			elseif request.on_progress then
 				local ok, progress_err = pcall(request.on_progress, request.output_bytes)
 				if not ok then Logger.error(LOG, "HTTP progress callback raised: %s.", ErrorDescription.describe(progress_err)) end
@@ -1588,9 +1412,7 @@ local function start_request(url, headers, body, options, on_chunk, on_done, ope
 			if request.max_body_bytes
 				and #request.stdout_text > request.max_body_bytes + #STATUS_MARKER + 16 then
 				terminate_group(request)
-				finish(request, {
-					ok = false, status = 0, body = "", error = "response body exceeds limit",
-				})
+				finish(request, refusal("response body exceeds limit"))
 			end
 		else
 			-- Status is known only at curl completion. Keep a bounded body prefix
@@ -1599,10 +1421,10 @@ local function start_request(url, headers, body, options, on_chunk, on_done, ope
 			-- A prefix can itself be valid JSON while discarded trailing bytes
 			-- invalidate the complete response. Never publish it as evidence.
 			if #chunk > remaining then request.error_body_truncated = true end
-			if remaining > 0 then request.error_body_text = request.error_body_text .. chunk:sub(1, remaining) end
+			request.error_body_text = request.error_body_text .. chunk:sub(1, remaining)
 			if request.operation and not request.operation._body_cleanup
 				and not owned_authorized(request) then
-				finish(request, { ok = false, status = 0, body = "", error = "request authorization withdrawn" }, true)
+				finish(request, refusal("request authorization withdrawn"))
 				return
 			end
 			if type(request.on_chunk) == "function" then
@@ -1617,53 +1439,47 @@ local function start_request(url, headers, body, options, on_chunk, on_done, ope
 		if request.terminal then return end
 		if err then
 			terminate_group(request)
-			finish(request, { ok = false, status = 0, body = "", error = tostring(err) })
+			finish(request, refusal(tostring(err)))
 		elseif chunk == nil then
 			request.stderr_eof = true
 			maybe_complete(request)
 		else
 			-- Preserve the receipt's final bytes even when preceding diagnostics
 			-- exhaust their budget; stderr can split at every marker boundary.
-			local allowance = request.proxy_selection and NATIVE_TRAILER_BYTES or (#STATUS_MARKER + 16)
+			local allowance = NATIVE_TRAILER_BYTES
 			if request.single_hop_redirect then
 				allowance = allowance + RedirectReceipt.allowance(request.single_hop_receipt_bytes, request.single_hop_url_bytes)
 			end
 			request.stderr_tail = (request.stderr_tail .. chunk):sub(-allowance)
 			local remaining = MAX_DIAGNOSTIC_BYTES - #request.stderr_text
-			if remaining > 0 then request.stderr_text = request.stderr_text .. chunk:sub(1, remaining) end
+			request.stderr_text = request.stderr_text .. chunk:sub(1, remaining)
 		end
 	end)
 	if not stdout_ok or stdout_result == false or stdout_result == nil
 		or not stderr_ok or stderr_result == false or stderr_result == nil then
 		terminate_group(request)
-		finish(request, { ok = false, status = 0, body = "", error = "pipe activation failed" })
+		finish(request, refusal("pipe activation failed"))
 		return false
 	end
 	if request.body_pipe then
 		local body_ok, body_result = pcall(luv.write, request.body_pipe, body, function(write_err)
 			if write_err and not request.terminal then
 				terminate_group(request)
-				finish(request, { ok = false, status = 0, body = "", error = "curl body write failed" })
+				finish(request, refusal("curl body write failed"))
 				return
 			end
-			close_stream(request, "body_pipe")
+			close_field(request, "body_pipe", luv.read_stop)
 		end)
 		if not body_ok or body_result == false or body_result == nil then
 			terminate_group(request)
-			finish(request, { ok = false, status = 0, body = "", error = "curl body write failed" })
+			finish(request, refusal("curl body write failed"))
 			return false
 		end
 	end
 
 	-- Native seams can complete or cancel synchronously during stream/body
 	-- activation. Never republish that retired strong owner as logical activity.
-	if operation and not operation._body_cleanup and (request.terminal
-		or operation._cancelled or operation._settled or _owned[owner] ~= operation) then
-		if not request.terminal then
-			finish(request, { ok = false, status = 0, body = "", error = "cancelled" }, true)
-		end
-		return false
-	end
+	if request.terminal then return false end
 	_active[owner] = request
 	Logger.debug(LOG, "HTTP request dispatched asynchronously (owner=%s, pid=%d).", owner, pid)
 	return true
@@ -1743,14 +1559,11 @@ local function owned_request(url, headers, body, options, on_chunk, on_done, met
 		if not logical_api then self._cancelled = true end
 		if self._settled then return true end
 		local request = self._request
-		if not request then return false end
-		request.cleanup_intent = true
 		-- A reaped leader can leave group descendants holding captured pipes.
-		if request.spawned and (not request.terminal or not request.exited)
-			and not terminate_group(request) then return false end
+		if request.spawned and not terminate_group(request) then return false end
 		self._cancelled = true
 		if not request.terminal then
-			finish(request, { ok = false, status = 0, body = "", error = "cancelled" }, true)
+			finish(request, refusal("cancelled"))
 		else
 			if request.output_sink then request.output_sink:stop(true) end
 			retry_owned_cleanup(request)
@@ -1758,8 +1571,7 @@ local function owned_request(url, headers, body, options, on_chunk, on_done, met
 		-- A refused construction owns its exact anonymous-pipe descriptors even
 		-- when cancellation intent is accepted. Return the native retirement
 		-- refusal, never claim descriptor closure from logical revocation.
-		if request.terminal and not request.spawned
-			and (request.body_readfd ~= nil or request.body_writefd ~= nil) then
+		if request.terminal and not request.spawned and owes_descriptor(request) then
 			return false, "body-descriptor-retirement-pending"
 		end
 		return true
@@ -1779,27 +1591,11 @@ local function owned_request(url, headers, body, options, on_chunk, on_done, met
 	end
 	if buffered ~= nil then request_options.buffered = buffered end
 	if method ~= nil then request_options.method = method end
-	-- A streaming owner without an optional source still reserves before caller
-	-- metadata and brackets chunk delivery with its exact retained operation.
-	if (request_options.method == "POST" or request_options.output_target ~= nil) and authorized == nil then
-		authorized = function() return true end
-	end
-	if authorized then
-		local ok, started = pcall(start_request, url, type(headers) == "table" and headers or {}, body,
-			request_options, on_chunk, on_done, operation, authorized)
-		if not ok then
-			if operation._request then
-				finish(operation._request, { ok = false, status = 0, body = "", error = "owned request admission failed" })
-			else
-				operation._settled = true
-			end
-		else
-			operation.started = started
-		end
-	else
-		operation.started = start_request(url, type(headers) == "table" and headers or {}, body,
-			request_options, on_chunk, on_done, operation)
-	end
+	local ok, started = pcall(start_request, url, type(headers) == "table" and headers or {}, body,
+		request_options, on_chunk, on_done, operation, authorized)
+	if ok then operation.started = started
+	elseif operation._request then finish(operation._request, refusal("owned request admission failed"))
+	else operation._settled = true end
 	return operation
 end
 
@@ -1824,8 +1620,7 @@ end
 function M.dispatch_owned(url, headers, body, options, on_chunk, on_done)
 	local invalid
 	if type(options) ~= "table" then invalid = "native HTTP options are invalid"
-	elseif type(headers) ~= "table" then invalid = "native HTTP headers are invalid"
-	elseif body ~= nil and type(body) ~= "string" then invalid = "native HTTP body is invalid" end
+	elseif type(headers) ~= "table" then invalid = "native HTTP headers are invalid" end
 	if invalid then
 		local operation = { started = false }
 		function operation:is_settled() return true end
@@ -1838,7 +1633,7 @@ function M.dispatch_owned(url, headers, body, options, on_chunk, on_done)
 			return true
 		end
 		if type(on_done) == "function" then
-			local observed = pcall(on_done, { ok = false, status = 0, body = "", error = invalid })
+			local observed = pcall(on_done, refusal(invalid))
 			if not observed then Logger.error(LOG, "Owned HTTP refusal callback raised.") end
 		end
 		return operation
@@ -1871,7 +1666,7 @@ end
 function M.download(url, headers, destination, options, callback)
 	if type(destination) ~= "string" or destination:sub(1, 1) ~= "/" then
 		if type(callback) == "function" then
-			callback({ ok = false, status = 0, body = "", error = "invalid download path" })
+			callback(refusal("invalid download path"))
 		end
 		return false
 	end
@@ -1927,7 +1722,7 @@ function M.cancel(owner)
 			tostring(request.pid))
 		return false
 	end
-	finish(request, { ok = false, status = 0, body = "", error = "cancelled" }, true)
+	finish(request, refusal("cancelled"), true)
 	return true
 end
 
