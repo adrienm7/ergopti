@@ -205,7 +205,7 @@ helpers.describe("file watchers: the programs it asks", function()
 				local pipe = popen("{ " .. command .. "; } 2>&1", ...)
 				return { read = function(_, ...)
 					local answer = pipe:read(...)
-					if answer and answer:find("cannot", 1, true) then noise = noise .. answer end
+					if answer and answer:find("No such file", 1, true) then noise = noise .. answer end
 					return answer
 				end, close = function() closed = closed + 1; return pipe:close() end }
 			end

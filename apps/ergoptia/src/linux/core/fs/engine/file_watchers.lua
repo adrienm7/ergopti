@@ -595,7 +595,7 @@ local function _personal_event(entry, err, filename, events)
 		if entry.active then
 			_personal_anchor = nil
 			_retire(entry)
-			_personal_dirty, _personal_rebind, _personal_revision = true, true, {}
+			_personal_rebind, _personal_revision = true, {}
 			_personal_retry_at = _now_ms() + _debounce_sec * 1000
 		else
 			entry.anchor_failed = true

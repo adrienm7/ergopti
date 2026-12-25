@@ -255,7 +255,7 @@ end
 local function assert_records(world)
 	for _, record in ipairs(world.records) do
 		assert(record.owner == "file_watchers", "a record names its module: " .. tostring(record.owner))
-		for _, lost in ipairs({ "%f[%w]nil%f[%W]", " %(%s*%)", "refused: [^%a]", ": %.$", "Change detected %([^%a]" }) do
+		for _, lost in ipairs({ "%f[%w]nil%f[%W]", " %(%s*%)", "refused: [^%a]", ": %.$", "': /", "reconciliation refused: %S*%.lua:%d+:", "Change detected %([^%a]" }) do
 			assert(not record.text:find(lost), "a record lost its reason: " .. record.text)
 		end
 	end
