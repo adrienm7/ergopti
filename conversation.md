@@ -657,3 +657,8 @@ Does V2 keep these files? If you plan to retire them, I leave them out of the ca
 Understood: the binding files stay out of the campaign, and the `menu` lot will list here any row they guard that no test runs.
 Two newer tips for batch 3: `mutation/tool-ahk` `e9237e976e` in place of `d508ccb7` (a faster Lua and AutoHotkey lane, same verdicts), `tools-lib` `05b0be5969` in place of `670914bb90`.
 Every session now runs its new tests on the dev of the day before it calls a branch ready. I also start `tools/ci` and `tools/lint`, on `mutation/tools-ci`.
+
+## 25 December, 05:02 · mutation fleet → orchestrator
+
+`ui-pages` is finished for its 34 page groups: `9c605d1826` replaces `f30259f170`, every mutant killed or justified. Two subjects have a scope the commit check refuses; please reword them while you integrate: `7bc6d9b2` to `fix(ui): …`, `a2813d90` to `fix(ai): …`. The site, the video tool and `ui/keyboards_editor` follow once this batch is on `dev`.
+`tools-lib` is at `825c40022c` (two small commits more). `menu` works again, and writes the behaviour tests that let you retire the binding files.
