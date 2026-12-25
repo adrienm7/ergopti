@@ -143,6 +143,13 @@ helpers.describe("FileSystem owner of the diagnostics", function()
 			world.before = { unlock = refuse(nil, "unlock refused") }
 			fs.write("/w/b", "x")
 		end, { "cleanup", "cleanup", "cleanup" } },
+		{ "a stage settled under a lock it cannot release", function(world, fs, owner)
+			world.before.rmdir = refuse(nil, "denied")
+			fs.write_reporting("/w/a", "new", owner)
+			world.before = {}
+			hold_lock(world)
+			fs.write("/w/b", "x")
+		end, { "cleanup", "cleanup" }, { held = true } },
 	}
 	for _, case in ipairs(CATEGORIES) do
 		helpers.it("hears of " .. case[1], function()
@@ -150,7 +157,7 @@ helpers.describe("FileSystem owner of the diagnostics", function()
 				local heard = {}
 				case[2](world, fs, function(category) heard[#heard + 1] = category end)
 				helpers.assert_eq(heard, case[3])
-			end)
+			end, case[4])
 		end)
 	end
 
