@@ -259,6 +259,11 @@ function M.prepare(source, model, normalize)
 			end
 		else
 			local first = group.records[1] and group.records[1].first or (group.headers[1].index + 1)
+			-- The last row of a file may end without a newline: moved above another, or
+			-- followed by a new one, it would be glued to it.
+			for index = 1, #lines - 1 do
+				if lines[index]:sub(-1) ~= "\n" then lines[index] = lines[index] .. "\n" end
+			end
 			insert(first, table.concat(lines))
 		end
 		for _, record in ipairs(group.records) do

@@ -174,3 +174,15 @@ helpers.describe("common personal file: headers", function()
 		helpers.assert_eq({ out.t.output, out._meta.future, out.one[1].a.output }, { "t!", 1, "a!" })
 	end)
 end)
+
+helpers.describe("common personal file: a last row without a final newline", function()
+	helpers.it("saves a new row under it", function()
+		helpers.assert_eq(body("[[one]]\n" .. held("a"), { { "one", { row("a"), row("b") } } }),
+			lines("[[one]]", held("a"), fresh("b")))
+	end)
+
+	helpers.it("swaps it with the row above", function()
+		helpers.assert_eq(body("[[one]]\n" .. held("a") .. "\n" .. held("b"), { { "one", { row("b"), row("a") } } }),
+			lines("[[one]]", held("b"), held("a")))
+	end)
+end)
