@@ -50,7 +50,13 @@ _LAOV_Call(Replacement, Self, Arguments*) {
 _LAOV_InFolder(Body) {
 	Root := A_Temp . "\ai_off_test_" . A_TickCount . "_" . Random(1000, 999999)
 	DirCreate(Root)
-	try _LAOV_With([[AiOffVariant_Dir, () => Root . "\off"], [AiOffVariant_SnapshotPath, () => Root . "\menus.txt"]], Body.Bind(Root))
+	Delete(Path, Recurse := false) {
+		; An empty path names the working folder: nothing but this test's own folder may go.
+		if InStr(Path, Root . "\") != 1
+			throw Error("a folder outside the test's own was to be deleted: <" . Path . ">")
+		return (Func.Prototype.Call)(DirDelete, Path, Recurse)
+	}
+	try _LAOV_With([[AiOffVariant_Dir, () => Root . "\off"], [AiOffVariant_SnapshotPath, () => Root . "\menus.txt"], [DirDelete, Delete]], Body.Bind(Root))
 	finally DirDelete(Root, true)
 }
 
