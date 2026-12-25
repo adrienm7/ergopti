@@ -35,6 +35,7 @@ return {
 	"tests.unit.core.fs.engine.test_file_watchers_personal_refusals",
 	"tests.unit.core.fs.engine.test_file_watchers_polling",
 	"tests.unit.core.fs.engine.test_file_watchers_races",
+	"tests.unit.core.fs.engine.test_file_watchers_records",
 	"tests.unit.core.fs.engine.test_file_watchers_selected",
 	"tests.unit.core.fs.engine.test_file_watchers_sources",
 	"tests.unit.core.fs.engine.test_native_directory",
