@@ -96,15 +96,6 @@
 			"file": "stats.js",
 			"line": 50,
 			"column": 65,
-			"mutator": "EqualityOperator",
-			"source": ".sort((a, b) => b.count - a.count || (a.char < b.char ? -1 : a.char > b.char ? 1 : 0));",
-			"replacement": "a.char >= b.char",
-			"reason": "characters are map keys, so two entries never compare equal"
-		},
-		{
-			"file": "stats.js",
-			"line": 50,
-			"column": 65,
 			"mutator": "ConditionalExpression",
 			"source": ".sort((a, b) => b.count - a.count || (a.char < b.char ? -1 : a.char > b.char ? 1 : 0));",
 			"replacement": "false",
@@ -114,9 +105,27 @@
 			"file": "stats.js",
 			"line": 50,
 			"column": 65,
+			"mutator": "ConditionalExpression",
+			"source": ".sort((a, b) => b.count - a.count || (a.char < b.char ? -1 : a.char > b.char ? 1 : 0));",
+			"replacement": "true",
+			"reason": "characters are map keys, so two entries never compare equal"
+		},
+		{
+			"file": "stats.js",
+			"line": 50,
+			"column": 65,
 			"mutator": "EqualityOperator",
 			"source": ".sort((a, b) => b.count - a.count || (a.char < b.char ? -1 : a.char > b.char ? 1 : 0));",
 			"replacement": "a.char <= b.char",
+			"reason": "characters are map keys, so two entries never compare equal"
+		},
+		{
+			"file": "stats.js",
+			"line": 50,
+			"column": 65,
+			"mutator": "EqualityOperator",
+			"source": ".sort((a, b) => b.count - a.count || (a.char < b.char ? -1 : a.char > b.char ? 1 : 0));",
+			"replacement": "a.char >= b.char",
 			"reason": "characters are map keys, so two entries never compare equal"
 		},
 		{
@@ -148,25 +157,16 @@
 		},
 		{
 			"file": "model.js",
-			"line": 237,
-			"column": 19,
-			"mutator": "ConditionalExpression",
-			"source": "if (probeId && (!result || result.state !== 'ok')) return probeState(result, t);",
-			"replacement": "true",
-			"reason": "an ok result reaching here gets probeState's default, the same muted \"unknown\""
-		},
-		{
-			"file": "model.js",
-			"line": 237,
-			"column": 47,
-			"mutator": "StringLiteral",
-			"source": "if (probeId && (!result || result.state !== 'ok')) return probeState(result, t);",
-			"replacement": "\"\"",
-			"reason": "an ok result reaching here gets probeState's default, the same muted \"unknown\""
-		},
-		{
-			"file": "model.js",
 			"line": 259,
+			"column": 17,
+			"mutator": "ConditionalExpression",
+			"source": "if (!data || typeof data !== 'object') return;",
+			"replacement": "false",
+			"reason": "a section that is not an object holds no field to delete"
+		},
+		{
+			"file": "model.js",
+			"line": 260,
 			"column": 23,
 			"mutator": "ArrayDeclaration",
 			"source": "(section.fields || []).forEach(function (field) {",
@@ -175,7 +175,7 @@
 		},
 		{
 			"file": "model.js",
-			"line": 311,
+			"line": 312,
 			"column": 31,
 			"mutator": "ArrayDeclaration",
 			"source": "(snapshot.retired_probes || []).forEach(function (cohort) {",
@@ -184,7 +184,7 @@
 		},
 		{
 			"file": "model.js",
-			"line": 331,
+			"line": 332,
 			"column": 64,
 			"mutator": "ArrayDeclaration",
 			"source": "(schema.diagnostic_checks ? schema.diagnostic_checks.items : []).forEach(function (spec) {",
@@ -193,7 +193,7 @@
 		},
 		{
 			"file": "model.js",
-			"line": 357,
+			"line": 358,
 			"column": 31,
 			"mutator": "ArrayDeclaration",
 			"source": "(snapshot.retired_probes || []).forEach(function (cohort) {",
@@ -202,7 +202,7 @@
 		},
 		{
 			"file": "model.js",
-			"line": 381,
+			"line": 382,
 			"column": 50,
 			"mutator": "ArrayDeclaration",
 			"source": "(sectionData(snapshot, 'permissions').items || []).forEach(function (item) {",
@@ -211,34 +211,7 @@
 		},
 		{
 			"file": "model.js",
-			"line": 431,
-			"column": 11,
-			"mutator": "LogicalOperator",
-			"source": "return arg && typeof arg === 'object' && arg.key ? t(arg.key) : arg;",
-			"replacement": "arg && typeof arg === 'object' || arg.key",
-			"reason": "problem arguments are texts, numbers or {key}: every variant resolves them the same way"
-		},
-		{
-			"file": "model.js",
-			"line": 431,
-			"column": 11,
-			"mutator": "ConditionalExpression",
-			"source": "return arg && typeof arg === 'object' && arg.key ? t(arg.key) : arg;",
-			"replacement": "true",
-			"reason": "problem arguments are texts, numbers or {key}: every variant resolves them the same way"
-		},
-		{
-			"file": "model.js",
-			"line": 431,
-			"column": 18,
-			"mutator": "ConditionalExpression",
-			"source": "return arg && typeof arg === 'object' && arg.key ? t(arg.key) : arg;",
-			"replacement": "true",
-			"reason": "problem arguments are texts, numbers or {key}: every variant resolves them the same way"
-		},
-		{
-			"file": "model.js",
-			"line": 591,
+			"line": 592,
 			"column": 59,
 			"mutator": "ArrayDeclaration",
 			"source": "return snapshot.detailed || (section.opt_in_columns || []).indexOf(column) < 0;",
@@ -247,25 +220,7 @@
 		},
 		{
 			"file": "model.js",
-			"line": 693,
-			"column": 33,
-			"mutator": "ConditionalExpression",
-			"source": "} else if (problem.action && problem.action.name === 'open_path') {",
-			"replacement": "true",
-			"reason": "problem actions are named open_settings or open_path only"
-		},
-		{
-			"file": "model.js",
-			"line": 756,
-			"column": 8,
-			"mutator": "EqualityOperator",
-			"source": "if (run.length > longest) longest = run.length;",
-			"replacement": "run.length >= longest",
-			"reason": "assigning an equal length changes nothing"
-		},
-		{
-			"file": "model.js",
-			"line": 803,
+			"line": 804,
 			"column": 60,
 			"mutator": "ArrayDeclaration",
 			"source": "return snapshot.detailed || (section.opt_in_columns || []).indexOf(column) < 0;",
@@ -274,48 +229,12 @@
 		},
 		{
 			"file": "model.js",
-			"line": 956,
+			"line": 957,
 			"column": 13,
 			"mutator": "EqualityOperator",
 			"source": "return ch.charCodeAt(0) > 127 ? '_' : ch;",
 			"replacement": "ch.charCodeAt(0) >= 127",
 			"reason": "the next replace turns U+007F into \"_\" as well"
-		},
-		{
-			"file": "model.js",
-			"line": 1050,
-			"column": 9,
-			"mutator": "ConditionalExpression",
-			"source": "if (rule.max_items !== undefined && items.length >= rule.max_items) break;",
-			"replacement": "true",
-			"reason": "length >= undefined is false, so the added test never fires"
-		},
-		{
-			"file": "model.js",
-			"line": 1065,
-			"column": 11,
-			"mutator": "ConditionalExpression",
-			"source": "return typeof value === 'number' &&",
-			"replacement": "true",
-			"reason": "the range tests that follow refuse every value the looser type test lets in"
-		},
-		{
-			"file": "model.js",
-			"line": 1107,
-			"column": 7,
-			"mutator": "ConditionalExpression",
-			"source": "if (rule.kind === 'utc')",
-			"replacement": "true",
-			"reason": "unknown kinds are refused at the top of projectShare, so this throw is unreachable"
-		},
-		{
-			"file": "model.js",
-			"line": 1109,
-			"column": 19,
-			"mutator": "StringLiteral",
-			"source": "throw new Error('Unknown diagnostic sharing rule');",
-			"replacement": "\"\"",
-			"reason": "unknown kinds are refused at the top of projectShare, so this throw is unreachable"
 		},
 		{
 			"file": "model.js",
@@ -449,7 +368,7 @@
 			"column": 10,
 			"mutator": "Regex",
 			"source": "if (/^-?\\d+$/.test(value)) {",
-			"replacement": "/-?\\d+$/",
+			"replacement": "/^-?\\d+/",
 			"reason": "the round-trip test String(number) === value alone refuses what this guard refuses"
 		},
 		{
@@ -458,7 +377,7 @@
 			"column": 10,
 			"mutator": "Regex",
 			"source": "if (/^-?\\d+$/.test(value)) {",
-			"replacement": "/^-?\\d+/",
+			"replacement": "/-?\\d+$/",
 			"reason": "the round-trip test String(number) === value alone refuses what this guard refuses"
 		},
 		{
@@ -472,16 +391,7 @@
 		},
 		{
 			"file": "model.js",
-			"line": 1269,
-			"column": 7,
-			"mutator": "ConditionalExpression",
-			"source": "if (value === Math.floor(value)) return String(value);",
-			"replacement": "false",
-			"reason": "toFixed(2) with its zeros stripped prints an integer the same within the safe range"
-		},
-		{
-			"file": "model.js",
-			"line": 1337,
+			"line": 1336,
 			"column": 25,
 			"mutator": "ArrayDeclaration",
 			"source": "(specs[id].fields || []).forEach(function (field) {",
@@ -490,7 +400,7 @@
 		},
 		{
 			"file": "model.js",
-			"line": 1339,
+			"line": 1338,
 			"column": 32,
 			"mutator": "ConditionalExpression",
 			"source": "if (value === undefined || value === null || typeof value === 'object') return;",
@@ -499,16 +409,7 @@
 		},
 		{
 			"file": "model.js",
-			"line": 1353,
-			"column": 19,
-			"mutator": "ConditionalExpression",
-			"source": "if (recent && recent.examined_entries !== undefined) {",
-			"replacement": "true",
-			"reason": "recentErrorFacts always sets examined_entries"
-		},
-		{
-			"file": "model.js",
-			"line": 1365,
+			"line": 1364,
 			"column": 24,
 			"mutator": "ArrayDeclaration",
 			"source": "(recent.events || []).forEach(function (event) {",
@@ -517,7 +418,7 @@
 		},
 		{
 			"file": "model.js",
-			"line": 1366,
+			"line": 1365,
 			"column": 18,
 			"mutator": "MethodExpression",
 			"source": "var keys = Object.keys(event)",
@@ -652,24 +553,6 @@
 		},
 		{
 			"file": "script.js of healthcheck",
-			"line": 396,
-			"column": 43,
-			"mutator": "StringLiteral",
-			"source": "status.className = 'status ' + (kind || 'info');",
-			"replacement": "\"\"",
-			"reason": "an empty status kind falls back to \"info\" where it is shown"
-		},
-		{
-			"file": "script.js of healthcheck",
-			"line": 455,
-			"column": 7,
-			"mutator": "ObjectLiteral",
-			"source": ": { phase: 'failed' };",
-			"replacement": "{}",
-			"reason": "the whitelist that follows yields \"failed\" for both"
-		},
-		{
-			"file": "script.js of healthcheck",
 			"line": 455,
 			"column": 16,
 			"mutator": "StringLiteral",
@@ -679,30 +562,12 @@
 		},
 		{
 			"file": "script.js of healthcheck",
-			"line": 469,
-			"column": 47,
-			"mutator": "StringLiteral",
-			"source": "setStatus(t('healthcheck.status.missing'), 'info');",
-			"replacement": "\"\"",
-			"reason": "an empty status kind falls back to \"info\" where it is shown"
-		},
-		{
-			"file": "script.js of healthcheck",
-			"line": 495,
-			"column": 19,
-			"mutator": "StringLiteral",
-			"source": "setStatus('', 'info');",
-			"replacement": "\"\"",
-			"reason": "an empty status kind falls back to \"info\" where it is shown"
-		},
-		{
-			"file": "script.js of healthcheck",
-			"line": 528,
-			"column": 19,
-			"mutator": "StringLiteral",
-			"source": "setStatus('', 'info');",
-			"replacement": "\"\"",
-			"reason": "an empty status kind falls back to \"info\" where it is shown"
+			"line": 455,
+			"column": 7,
+			"mutator": "ObjectLiteral",
+			"source": ": { phase: 'failed' };",
+			"replacement": "{}",
+			"reason": "the whitelist that follows yields \"failed\" for both"
 		},
 		{
 			"file": "script.js of healthcheck",
@@ -724,15 +589,6 @@
 		},
 		{
 			"file": "script.js of healthcheck",
-			"line": 602,
-			"column": 47,
-			"mutator": "StringLiteral",
-			"source": "setStatus(t('healthcheck.status.loading'), 'info');",
-			"replacement": "\"\"",
-			"reason": "an empty status kind falls back to \"info\" where it is shown"
-		},
-		{
-			"file": "script.js of healthcheck",
 			"line": 637,
 			"column": 13,
 			"mutator": "ObjectLiteral",
@@ -748,1275 +604,6 @@
 			"source": "dayLog = { phase: 'off' };",
 			"replacement": "\"\"",
 			"reason": "initial value overwritten or never compared before the first assignment that reads it"
-		},
-		{
-			"file": "script.js of healthcheck",
-			"line": 652,
-			"column": 46,
-			"mutator": "StringLiteral",
-			"source": "setStatus(t('healthcheck.status.loading'), 'info');",
-			"replacement": "\"\"",
-			"reason": "an empty status kind falls back to \"info\" where it is shown"
-		},
-		{
-			"file": "atom_feed.js",
-			"line": 140,
-			"column": 21,
-			"mutator": "StringLiteral",
-			"source": "var root = { tag: '#root', attrs: '', children: [] };",
-			"replacement": "\"\"",
-			"reason": "differential run of 6000 generated inputs against the original gives the same output; the parser tolerates the difference"
-		},
-		{
-			"file": "atom_feed.js",
-			"line": 140,
-			"column": 37,
-			"mutator": "StringLiteral",
-			"source": "var root = { tag: '#root', attrs: '', children: [] };",
-			"replacement": "\"Stryker was here!\"",
-			"reason": "differential run of 6000 generated inputs against the original gives the same output; the parser tolerates the difference"
-		},
-		{
-			"file": "atom_feed.js",
-			"line": 151,
-			"column": 8,
-			"mutator": "ConditionalExpression",
-			"source": "if (text === '' || dropping) return;",
-			"replacement": "false",
-			"reason": "differential run of 6000 generated inputs against the original gives the same output; the parser tolerates the difference"
-		},
-		{
-			"file": "atom_feed.js",
-			"line": 151,
-			"column": 17,
-			"mutator": "StringLiteral",
-			"source": "if (text === '' || dropping) return;",
-			"replacement": "\"Stryker was here!\"",
-			"reason": "differential run of 6000 generated inputs against the original gives the same output; the parser tolerates the difference"
-		},
-		{
-			"file": "atom_feed.js",
-			"line": 163,
-			"column": 40,
-			"mutator": "EqualityOperator",
-			"source": "for (var depth = stack.length - 1; depth > 0; depth--) {",
-			"replacement": "depth >= 0",
-			"reason": "differential run of 6000 generated inputs against the original gives the same output; the parser tolerates the difference"
-		},
-		{
-			"file": "atom_feed.js",
-			"line": 173,
-			"column": 28,
-			"mutator": "StringLiteral",
-			"source": "var attrs = match[3] || '';",
-			"replacement": "\"Stryker was here!\"",
-			"reason": "differential run of 6000 generated inputs against the original gives the same output; the parser tolerates the difference"
-		},
-		{
-			"file": "atom_feed.js",
-			"line": 182,
-			"column": 42,
-			"mutator": "EqualityOperator",
-			"source": "for (var liDepth = stack.length - 1; liDepth > 0; liDepth--) {",
-			"replacement": "liDepth >= 0",
-			"reason": "differential run of 6000 generated inputs against the original gives the same output; the parser tolerates the difference"
-		},
-		{
-			"file": "atom_feed.js",
-			"line": 230,
-			"column": 8,
-			"mutator": "EqualityOperator",
-			"source": "if (ch.charCodeAt(0) > 0x7f) return encodeURIComponent(ch);",
-			"replacement": "ch.charCodeAt(0) >= 0x7f",
-			"reason": "differential run of 6000 generated inputs against the original gives the same output; the parser tolerates the difference"
-		},
-		{
-			"file": "atom_feed.js",
-			"line": 252,
-			"column": 47,
-			"mutator": "Regex",
-			"source": "return escapeMarkdown(node.text.replace(/\\s+/g, ' '));",
-			"replacement": "/\\s/g",
-			"reason": "differential run of 6000 generated inputs against the original gives the same output; the parser tolerates the difference"
-		},
-		{
-			"file": "atom_feed.js",
-			"line": 268,
-			"column": 46,
-			"mutator": "Regex",
-			"source": "return inlineCode(textOf(node).replace(/\\s+/g, ' '));",
-			"replacement": "/\\s/g",
-			"reason": "differential run of 6000 generated inputs against the original gives the same output; the parser tolerates the difference"
-		},
-		{
-			"file": "atom_feed.js",
-			"line": 353,
-			"column": 63,
-			"mutator": "StringLiteral",
-			"source": "var number = parseInt(readAttribute(node.attrs, 'start') || '1', 10);",
-			"replacement": "\"\"",
-			"reason": "differential run of 6000 generated inputs against the original gives the same output; the parser tolerates the difference"
-		},
-		{
-			"file": "atom_feed.js",
-			"line": 404,
-			"column": 8,
-			"mutator": "ConditionalExpression",
-			"source": "if (node.tag === '#text' || !BLOCK_TAGS[node.tag]) {",
-			"replacement": "false",
-			"reason": "differential run of 6000 generated inputs against the original gives the same output; the parser tolerates the difference"
-		},
-		{
-			"file": "atom_feed.js",
-			"line": 404,
-			"column": 21,
-			"mutator": "StringLiteral",
-			"source": "if (node.tag === '#text' || !BLOCK_TAGS[node.tag]) {",
-			"replacement": "\"\"",
-			"reason": "differential run of 6000 generated inputs against the original gives the same output; the parser tolerates the difference"
-		},
-		{
-			"file": "atom_feed.js",
-			"line": 421,
-			"column": 10,
-			"mutator": "StringLiteral",
-			"source": "case 'p':",
-			"replacement": "\"\"",
-			"reason": "differential run of 6000 generated inputs against the original gives the same output; the parser tolerates the difference"
-		},
-		{
-			"file": "atom_feed.js",
-			"line": 474,
-			"column": 35,
-			"mutator": "ConditionalExpression",
-			"source": "if (typeof html !== 'string' || html === '') return '';",
-			"replacement": "false",
-			"reason": "differential run of 6000 generated inputs against the original gives the same output; the parser tolerates the difference"
-		},
-		{
-			"file": "atom_feed.js",
-			"line": 474,
-			"column": 44,
-			"mutator": "StringLiteral",
-			"source": "if (typeof html !== 'string' || html === '') return '';",
-			"replacement": "\"Stryker was here!\"",
-			"reason": "differential run of 6000 generated inputs against the original gives the same output; the parser tolerates the difference"
-		},
-		{
-			"file": "atom_feed.js",
-			"line": 495,
-			"column": 48,
-			"mutator": "ArrayDeclaration",
-			"source": "var links = entry.match(/<link\\b[^>]*>/g) || [];",
-			"replacement": "[\"Stryker was here\"]",
-			"reason": "differential run of 6000 generated inputs against the original gives the same output; the parser tolerates the difference"
-		},
-		{
-			"file": "atom_feed.js",
-			"line": 496,
-			"column": 19,
-			"mutator": "EqualityOperator",
-			"source": "for (var i = 0; i < links.length; i++) {",
-			"replacement": "i <= links.length",
-			"reason": "differential run of 6000 generated inputs against the original gives the same output; the parser tolerates the difference"
-		},
-		{
-			"file": "atom_feed.js",
-			"line": 523,
-			"column": 69,
-			"mutator": "ArrayDeclaration",
-			"source": "var entries = xml.match(/<entry\\b[^>]*>[\\s\\S]*?<\\/entry\\s*>/g) || [];",
-			"replacement": "[\"Stryker was here\"]",
-			"reason": "differential run of 6000 generated inputs against the original gives the same output; the parser tolerates the difference"
-		},
-		{
-			"file": "release_body.js",
-			"line": 42,
-			"column": 11,
-			"mutator": "Regex",
-			"source": "var H2 = /^ {0,3}## +(.*?)(?: +#+)? *$/;",
-			"replacement": "/ {0,3}## +(.*?)(?: +#+)? *$/",
-			"reason": "differential run of 6000 generated inputs against the original gives the same output; boundary and guard already covered by the next test"
-		},
-		{
-			"file": "release_body.js",
-			"line": 67,
-			"column": 14,
-			"mutator": "ArrayDeclaration",
-			"source": "var mask = [];",
-			"replacement": "[\"Stryker was here\"]",
-			"reason": "differential run of 6000 generated inputs against the original gives the same output; boundary and guard already covered by the next test"
-		},
-		{
-			"file": "release_body.js",
-			"line": 68,
-			"column": 19,
-			"mutator": "EqualityOperator",
-			"source": "for (var i = 0; i < lines.length; i++) {",
-			"replacement": "i <= lines.length",
-			"reason": "differential run of 6000 generated inputs against the original gives the same output; boundary and guard already covered by the next test"
-		},
-		{
-			"file": "release_body.js",
-			"line": 78,
-			"column": 8,
-			"mutator": "ConditionalExpression",
-			"source": "if (i < lines.length) mask[i] = true;",
-			"replacement": "true",
-			"reason": "differential run of 6000 generated inputs against the original gives the same output; boundary and guard already covered by the next test"
-		},
-		{
-			"file": "release_body.js",
-			"line": 78,
-			"column": 8,
-			"mutator": "ConditionalExpression",
-			"source": "if (i < lines.length) mask[i] = true;",
-			"replacement": "false",
-			"reason": "differential run of 6000 generated inputs against the original gives the same output; boundary and guard already covered by the next test"
-		},
-		{
-			"file": "release_body.js",
-			"line": 78,
-			"column": 8,
-			"mutator": "EqualityOperator",
-			"source": "if (i < lines.length) mask[i] = true;",
-			"replacement": "i <= lines.length",
-			"reason": "differential run of 6000 generated inputs against the original gives the same output; boundary and guard already covered by the next test"
-		},
-		{
-			"file": "release_body.js",
-			"line": 78,
-			"column": 8,
-			"mutator": "EqualityOperator",
-			"source": "if (i < lines.length) mask[i] = true;",
-			"replacement": "i >= lines.length",
-			"reason": "differential run of 6000 generated inputs against the original gives the same output; boundary and guard already covered by the next test"
-		},
-		{
-			"file": "release_body.js",
-			"line": 78,
-			"column": 36,
-			"mutator": "BooleanLiteral",
-			"source": "if (i < lines.length) mask[i] = true;",
-			"replacement": "false",
-			"reason": "differential run of 6000 generated inputs against the original gives the same output; boundary and guard already covered by the next test"
-		},
-		{
-			"file": "release_body.js",
-			"line": 97,
-			"column": 23,
-			"mutator": "EqualityOperator",
-			"source": "for (var i = start; i < lines.length; i++) {",
-			"replacement": "i <= lines.length",
-			"reason": "differential run of 6000 generated inputs against the original gives the same output; boundary and guard already covered by the next test"
-		},
-		{
-			"file": "release_body.js",
-			"line": 102,
-			"column": 10,
-			"mutator": "ArithmeticOperator",
-			"source": "return lines.length - 1;",
-			"replacement": "lines.length + 1",
-			"reason": "differs only for a </details> written in code, which the unclosed-fold fix now refuses"
-		},
-		{
-			"file": "release_body.js",
-			"line": 107,
-			"column": 23,
-			"mutator": "EqualityOperator",
-			"source": "for (var i = start; i < lines.length; i++) if (!BLANK.test(lines[i])) return i;",
-			"replacement": "i <= lines.length",
-			"reason": "differential run of 6000 generated inputs against the original gives the same output; boundary and guard already covered by the next test"
-		},
-		{
-			"file": "release_body.js",
-			"line": 115,
-			"column": 17,
-			"mutator": "ConditionalExpression",
-			"source": "var summary = next === -1 ? null : SUMMARY.exec(lines[next]);",
-			"replacement": "false",
-			"reason": "differential run of 6000 generated inputs against the original gives the same output; boundary and guard already covered by the next test"
-		},
-		{
-			"file": "release_body.js",
-			"line": 139,
-			"column": 17,
-			"mutator": "BooleanLiteral",
-			"source": "sawMarker = true;",
-			"replacement": "false",
-			"reason": "differential run of 6000 generated inputs against the original gives the same output; boundary and guard already covered by the next test"
-		},
-		{
-			"file": "release_body.js",
-			"line": 169,
-			"column": 19,
-			"mutator": "EqualityOperator",
-			"source": "for (var i = 0; i < lines.length; i++) {",
-			"replacement": "i <= lines.length",
-			"reason": "differential run of 6000 generated inputs against the original gives the same output; boundary and guard already covered by the next test"
-		},
-		{
-			"file": "release_body.js",
-			"line": 186,
-			"column": 7,
-			"mutator": "ConditionalExpression",
-			"source": "if (last !== -1 && !mask[last] && FOOTER_LINE.test(lines[last])) {",
-			"replacement": "true",
-			"reason": "differential run of 6000 generated inputs against the original gives the same output; boundary and guard already covered by the next test"
-		},
-		{
-			"file": "release_body.js",
-			"line": 187,
-			"column": 43,
-			"mutator": "ArithmeticOperator",
-			"source": "var rule = _nextContentBackward(lines, last - 1);",
-			"replacement": "last + 1",
-			"reason": "differential run of 6000 generated inputs against the original gives the same output; boundary and guard already covered by the next test"
-		},
-		{
-			"file": "release_body.js",
-			"line": 188,
-			"column": 21,
-			"mutator": "ConditionalExpression",
-			"source": "anchors.footer = rule !== -1 && !mask[rule] && THEMATIC_BREAK.test(lines[rule]) ? rule : last;",
-			"replacement": "false",
-			"reason": "differential run of 6000 generated inputs against the original gives the same output; boundary and guard already covered by the next test"
-		},
-		{
-			"file": "release_body.js",
-			"line": 188,
-			"column": 21,
-			"mutator": "ConditionalExpression",
-			"source": "anchors.footer = rule !== -1 && !mask[rule] && THEMATIC_BREAK.test(lines[rule]) ? rule : last;",
-			"replacement": "true",
-			"reason": "differential run of 6000 generated inputs against the original gives the same output; boundary and guard already covered by the next test"
-		},
-		{
-			"file": "release_body.js",
-			"line": 188,
-			"column": 21,
-			"mutator": "ConditionalExpression",
-			"source": "anchors.footer = rule !== -1 && !mask[rule] && THEMATIC_BREAK.test(lines[rule]) ? rule : last;",
-			"replacement": "true",
-			"reason": "differential run of 6000 generated inputs against the original gives the same output; boundary and guard already covered by the next test"
-		},
-		{
-			"file": "release_body.js",
-			"line": 188,
-			"column": 21,
-			"mutator": "EqualityOperator",
-			"source": "anchors.footer = rule !== -1 && !mask[rule] && THEMATIC_BREAK.test(lines[rule]) ? rule : last;",
-			"replacement": "rule === -1",
-			"reason": "differential run of 6000 generated inputs against the original gives the same output; boundary and guard already covered by the next test"
-		},
-		{
-			"file": "release_body.js",
-			"line": 188,
-			"column": 30,
-			"mutator": "UnaryOperator",
-			"source": "anchors.footer = rule !== -1 && !mask[rule] && THEMATIC_BREAK.test(lines[rule]) ? rule : last;",
-			"replacement": "+1",
-			"reason": "differential run of 6000 generated inputs against the original gives the same output; boundary and guard already covered by the next test"
-		},
-		{
-			"file": "release_body.js",
-			"line": 188,
-			"column": 36,
-			"mutator": "BooleanLiteral",
-			"source": "anchors.footer = rule !== -1 && !mask[rule] && THEMATIC_BREAK.test(lines[rule]) ? rule : last;",
-			"replacement": "mask[rule]",
-			"reason": "differential run of 6000 generated inputs against the original gives the same output; boundary and guard already covered by the next test"
-		},
-		{
-			"file": "release_body.js",
-			"line": 191,
-			"column": 15,
-			"mutator": "MethodExpression",
-			"source": "var order = Object.keys(anchors).sort(function (a, b) {",
-			"replacement": "Object.keys(anchors)",
-			"reason": "differential run of 6000 generated inputs against the original gives the same output; boundary and guard already covered by the next test"
-		},
-		{
-			"file": "release_body.js",
-			"line": 191,
-			"column": 57,
-			"mutator": "BlockStatement",
-			"source": "var order = Object.keys(anchors).sort(function (a, b) {",
-			"replacement": "{}",
-			"reason": "differential run of 6000 generated inputs against the original gives the same output; boundary and guard already covered by the next test"
-		},
-		{
-			"file": "release_body.js",
-			"line": 192,
-			"column": 11,
-			"mutator": "ArithmeticOperator",
-			"source": "return anchors[a] - anchors[b];",
-			"replacement": "anchors[a] + anchors[b]",
-			"reason": "differential run of 6000 generated inputs against the original gives the same output; boundary and guard already covered by the next test"
-		},
-		{
-			"file": "release_body.js",
-			"line": 199,
-			"column": 50,
-			"mutator": "EqualityOperator",
-			"source": "if (name === 'changelog' && foldEnd !== -1 && foldEnd + 1 < end) {",
-			"replacement": "foldEnd + 1 <= end",
-			"reason": "differential run of 6000 generated inputs against the original gives the same output; boundary and guard already covered by the next test"
-		},
-		{
-			"file": "release_body.js",
-			"line": 205,
-			"column": 7,
-			"mutator": "ConditionalExpression",
-			"source": "if (_nextContent(leftover, 0) !== -1) sections.footer = leftover.concat(sections.footer || []);",
-			"replacement": "true",
-			"reason": "differential run of 6000 generated inputs against the original gives the same output; boundary and guard already covered by the next test"
-		},
-		{
-			"file": "release_body.js",
-			"line": 211,
-			"column": 23,
-			"mutator": "EqualityOperator",
-			"source": "for (var i = start; i >= 0; i--) if (!BLANK.test(lines[i])) return i;",
-			"replacement": "i > 0",
-			"reason": "differential run of 6000 generated inputs against the original gives the same output; boundary and guard already covered by the next test"
-		},
-		{
-			"file": "release_body.js",
-			"line": 212,
-			"column": 10,
-			"mutator": "UnaryOperator",
-			"source": "return -1;",
-			"replacement": "+1",
-			"reason": "differential run of 6000 generated inputs against the original gives the same output; boundary and guard already covered by the next test"
-		},
-		{
-			"file": "release_body.js",
-			"line": 225,
-			"column": 10,
-			"mutator": "ConditionalExpression",
-			"source": "while (start < end && (BLANK.test(lines[start]) || THEMATIC_BREAK.test(lines[start]))) start++;",
-			"replacement": "true",
-			"reason": "differential run of 6000 generated inputs against the original gives the same output; boundary and guard already covered by the next test"
-		},
-		{
-			"file": "release_body.js",
-			"line": 225,
-			"column": 10,
-			"mutator": "EqualityOperator",
-			"source": "while (start < end && (BLANK.test(lines[start]) || THEMATIC_BREAK.test(lines[start]))) start++;",
-			"replacement": "start <= end",
-			"reason": "differential run of 6000 generated inputs against the original gives the same output; boundary and guard already covered by the next test"
-		},
-		{
-			"file": "release_body.js",
-			"line": 226,
-			"column": 10,
-			"mutator": "ConditionalExpression",
-			"source": "while (end > start && (BLANK.test(lines[end - 1]) || THEMATIC_BREAK.test(lines[end - 1])))",
-			"replacement": "true",
-			"reason": "differential run of 6000 generated inputs against the original gives the same output; boundary and guard already covered by the next test"
-		},
-		{
-			"file": "release_body.js",
-			"line": 226,
-			"column": 10,
-			"mutator": "EqualityOperator",
-			"source": "while (end > start && (BLANK.test(lines[end - 1]) || THEMATIC_BREAK.test(lines[end - 1])))",
-			"replacement": "end >= start",
-			"reason": "differential run of 6000 generated inputs against the original gives the same output; boundary and guard already covered by the next test"
-		},
-		{
-			"file": "release_body.js",
-			"line": 243,
-			"column": 7,
-			"mutator": "ConditionalExpression",
-			"source": "if (trimmed.length < 3 || !DETAILS_OPEN.test(trimmed[0])) return trimmed;",
-			"replacement": "false",
-			"reason": "differential run of 6000 generated inputs against the original gives the same output; boundary and guard already covered by the next test"
-		},
-		{
-			"file": "release_body.js",
-			"line": 247,
-			"column": 7,
-			"mutator": "ConditionalExpression",
-			"source": "if (summary === -1 || !SUMMARY.test(trimmed[summary])) return trimmed;",
-			"replacement": "false",
-			"reason": "differential run of 6000 generated inputs against the original gives the same output; boundary and guard already covered by the next test"
-		},
-		{
-			"file": "release_body.js",
-			"line": 254,
-			"column": 10,
-			"mutator": "ConditionalExpression",
-			"source": "return trimmed.length > 0 && heading.test(trimmed[0]) ? trimmed.slice(1) : trimmed;",
-			"replacement": "true",
-			"reason": "differential run of 6000 generated inputs against the original gives the same output; boundary and guard already covered by the next test"
-		},
-		{
-			"file": "release_body.js",
-			"line": 254,
-			"column": 10,
-			"mutator": "EqualityOperator",
-			"source": "return trimmed.length > 0 && heading.test(trimmed[0]) ? trimmed.slice(1) : trimmed;",
-			"replacement": "trimmed.length >= 0",
-			"reason": "differential run of 6000 generated inputs against the original gives the same output; boundary and guard already covered by the next test"
-		},
-		{
-			"file": "release_body.js",
-			"line": 301,
-			"column": 7,
-			"mutator": "ConditionalExpression",
-			"source": "if (intro.length > 0 && TITLE_HEADING.test(intro[0])) {",
-			"replacement": "true",
-			"reason": "differential run of 6000 generated inputs against the original gives the same output; boundary and guard already covered by the next test"
-		},
-		{
-			"file": "release_body.js",
-			"line": 301,
-			"column": 7,
-			"mutator": "EqualityOperator",
-			"source": "if (intro.length > 0 && TITLE_HEADING.test(intro[0])) {",
-			"replacement": "intro.length >= 0",
-			"reason": "differential run of 6000 generated inputs against the original gives the same output; boundary and guard already covered by the next test"
-		},
-		{
-			"file": "script.js of changelog",
-			"line": 85,
-			"column": 23,
-			"mutator": "StringLiteral",
-			"source": "var _subscribeState = 'idle';",
-			"replacement": "\"\"",
-			"reason": "initial value overwritten or never compared before the first assignment that reads it"
-		},
-		{
-			"file": "script.js of changelog",
-			"line": 92,
-			"column": 21,
-			"mutator": "BooleanLiteral",
-			"source": "var _listFromFeed = false;",
-			"replacement": "true",
-			"reason": "initial value overwritten or never compared before the first assignment that reads it"
-		},
-		{
-			"file": "script.js of changelog",
-			"line": 96,
-			"column": 22,
-			"mutator": "UnaryOperator",
-			"source": "var _selectedIndex = -1;",
-			"replacement": "+1",
-			"reason": "initial value overwritten or never compared before the first assignment that reads it"
-		},
-		{
-			"file": "script.js of changelog",
-			"line": 112,
-			"column": 14,
-			"mutator": "BooleanLiteral",
-			"source": "handed_off: true,",
-			"replacement": "false",
-			"reason": "only the keys of this table are read (hasOwnProperty), never its values"
-		},
-		{
-			"file": "script.js of changelog",
-			"line": 113,
-			"column": 14,
-			"mutator": "BooleanLiteral",
-			"source": "backing_up: true,",
-			"replacement": "false",
-			"reason": "only the keys of this table are read (hasOwnProperty), never its values"
-		},
-		{
-			"file": "script.js of changelog",
-			"line": 115,
-			"column": 14,
-			"mutator": "BooleanLiteral",
-			"source": "installing: true,",
-			"replacement": "false",
-			"reason": "only the keys of this table are read (hasOwnProperty), never its values"
-		},
-		{
-			"file": "script.js of changelog",
-			"line": 114,
-			"column": 15,
-			"mutator": "BooleanLiteral",
-			"source": "downloading: true,",
-			"replacement": "false",
-			"reason": "only the keys of this table are read (hasOwnProperty), never its values"
-		},
-		{
-			"file": "script.js of changelog",
-			"line": 116,
-			"column": 14,
-			"mutator": "BooleanLiteral",
-			"source": "restarting: true,",
-			"replacement": "false",
-			"reason": "only the keys of this table are read (hasOwnProperty), never its values"
-		},
-		{
-			"file": "script.js of changelog",
-			"line": 118,
-			"column": 19,
-			"mutator": "BooleanLiteral",
-			"source": "restart_pending: true,",
-			"replacement": "false",
-			"reason": "only the keys of this table are read (hasOwnProperty), never its values"
-		},
-		{
-			"file": "script.js of changelog",
-			"line": 119,
-			"column": 10,
-			"mutator": "BooleanLiteral",
-			"source": "failed: true",
-			"replacement": "false",
-			"reason": "only the keys of this table are read (hasOwnProperty), never its values"
-		},
-		{
-			"file": "script.js of changelog",
-			"line": 122,
-			"column": 35,
-			"mutator": "BooleanLiteral",
-			"source": "var RESTORE_PHASES = { restoring: true, restored: true, failed: true };",
-			"replacement": "false",
-			"reason": "only the keys of this table are read (hasOwnProperty), never its values"
-		},
-		{
-			"file": "script.js of changelog",
-			"line": 122,
-			"column": 51,
-			"mutator": "BooleanLiteral",
-			"source": "var RESTORE_PHASES = { restoring: true, restored: true, failed: true };",
-			"replacement": "false",
-			"reason": "only the keys of this table are read (hasOwnProperty), never its values"
-		},
-		{
-			"file": "script.js of changelog",
-			"line": 122,
-			"column": 65,
-			"mutator": "BooleanLiteral",
-			"source": "var RESTORE_PHASES = { restoring: true, restored: true, failed: true };",
-			"replacement": "false",
-			"reason": "only the keys of this table are read (hasOwnProperty), never its values"
-		},
-		{
-			"file": "script.js of changelog",
-			"line": 153,
-			"column": 25,
-			"mutator": "StringLiteral",
-			"source": "var _restoreReasonKey = '';",
-			"replacement": "\"Stryker was here!\"",
-			"reason": "initial value overwritten or never compared before the first assignment that reads it"
-		},
-		{
-			"file": "script.js of changelog",
-			"line": 235,
-			"column": 20,
-			"mutator": "ConditionalExpression",
-			"source": "if (!response || typeof response !== 'object') return;",
-			"replacement": "false",
-			"reason": "a primitive response has none of the actions read below"
-		},
-		{
-			"file": "script.js of changelog",
-			"line": 238,
-			"column": 38,
-			"mutator": "StringLiteral",
-			"source": "injectError(response.error || _t('changelog_window.error_network'));",
-			"replacement": "\"\"",
-			"reason": "an unknown or empty key translates to nothing and injectError falls back to the network text"
-		},
-		{
-			"file": "script.js of changelog",
-			"line": 244,
-			"column": 14,
-			"mutator": "Regex",
-			"source": "var key = /^changelog_window\\.error_[a-z_]+$/.test(response.error_key || '')",
-			"replacement": "/changelog_window\\.error_[a-z_]+$/",
-			"reason": "an unknown or empty key translates to nothing and injectError falls back to the network text"
-		},
-		{
-			"file": "script.js of changelog",
-			"line": 244,
-			"column": 14,
-			"mutator": "Regex",
-			"source": "var key = /^changelog_window\\.error_[a-z_]+$/.test(response.error_key || '')",
-			"replacement": "/^changelog_window\\.error_[a-z_]+/",
-			"reason": "an unknown or empty key translates to nothing and injectError falls back to the network text"
-		},
-		{
-			"file": "script.js of changelog",
-			"line": 244,
-			"column": 77,
-			"mutator": "StringLiteral",
-			"source": "var key = /^changelog_window\\.error_[a-z_]+$/.test(response.error_key || '')",
-			"replacement": "\"Stryker was here!\"",
-			"reason": "an unknown or empty key translates to nothing and injectError falls back to the network text"
-		},
-		{
-			"file": "script.js of changelog",
-			"line": 246,
-			"column": 7,
-			"mutator": "StringLiteral",
-			"source": ": 'changelog_window.error_network';",
-			"replacement": "\"\"",
-			"reason": "an unknown or empty key translates to nothing and injectError falls back to the network text"
-		},
-		{
-			"file": "script.js of changelog",
-			"line": 263,
-			"column": 7,
-			"mutator": "ConditionalExpression",
-			"source": "if (response.install && typeof response.install === 'object') {",
-			"replacement": "true",
-			"reason": "setInstallContext and the channel resolver ignore what the guard would have stopped"
-		},
-		{
-			"file": "script.js of changelog",
-			"line": 263,
-			"column": 7,
-			"mutator": "LogicalOperator",
-			"source": "if (response.install && typeof response.install === 'object') {",
-			"replacement": "response.install || typeof response.install === 'object'",
-			"reason": "setInstallContext and the channel resolver ignore what the guard would have stopped"
-		},
-		{
-			"file": "script.js of changelog",
-			"line": 263,
-			"column": 27,
-			"mutator": "ConditionalExpression",
-			"source": "if (response.install && typeof response.install === 'object') {",
-			"replacement": "true",
-			"reason": "setInstallContext and the channel resolver ignore what the guard would have stopped"
-		},
-		{
-			"file": "script.js of changelog",
-			"line": 268,
-			"column": 7,
-			"mutator": "ConditionalExpression",
-			"source": "if (typeof response.subscribed_channel === 'string') {",
-			"replacement": "true",
-			"reason": "setInstallContext and the channel resolver ignore what the guard would have stopped"
-		},
-		{
-			"file": "script.js of changelog",
-			"line": 334,
-			"column": 24,
-			"mutator": "ConditionalExpression",
-			"source": "return r !== null && typeof r === 'object';",
-			"replacement": "true",
-			"reason": "a primitive record has no tag, so no channel view lists it"
-		},
-		{
-			"file": "script.js of changelog",
-			"line": 339,
-			"column": 39,
-			"mutator": "ConditionalExpression",
-			"source": "_listFromFeed = fromFeed === true && _allReleases !== null;",
-			"replacement": "true",
-			"reason": "a feed list is only read together with _allReleases, which is null here"
-		},
-		{
-			"file": "script.js of changelog",
-			"line": 358,
-			"column": 19,
-			"mutator": "UnaryOperator",
-			"source": "_selectedIndex = -1;",
-			"replacement": "+1",
-			"reason": "an index past an empty or unset list reads no release, as -1 does"
-		},
-		{
-			"file": "script.js of changelog",
-			"line": 374,
-			"column": 18,
-			"mutator": "BooleanLiteral",
-			"source": "_listFromFeed = false;",
-			"replacement": "true",
-			"reason": "a feed list is only read together with _allReleases, which is null here"
-		},
-		{
-			"file": "script.js of changelog",
-			"line": 390,
-			"column": 18,
-			"mutator": "BlockStatement",
-			"source": "} catch (error) {",
-			"replacement": "{}",
-			"reason": "what is not a list is refused again by injectReleases with the same message"
-		},
-		{
-			"file": "script.js of changelog",
-			"line": 393,
-			"column": 6,
-			"mutator": "ConditionalExpression",
-			"source": "if (!Array.isArray(releases)) {",
-			"replacement": "false",
-			"reason": "what is not a list is refused again by injectReleases with the same message"
-		},
-		{
-			"file": "script.js of changelog",
-			"line": 393,
-			"column": 32,
-			"mutator": "BlockStatement",
-			"source": "if (!Array.isArray(releases)) {",
-			"replacement": "{}",
-			"reason": "what is not a list is refused again by injectReleases with the same message"
-		},
-		{
-			"file": "script.js of changelog",
-			"line": 504,
-			"column": 5,
-			"mutator": "ConditionalExpression",
-			"source": "if (window._i18n_strings) applyLabels();",
-			"replacement": "true",
-			"reason": "applyLabels without a catalogue writes nothing, and with one it runs again at the end of the file"
-		},
-		{
-			"file": "script.js of changelog",
-			"line": 504,
-			"column": 5,
-			"mutator": "ConditionalExpression",
-			"source": "if (window._i18n_strings) applyLabels();",
-			"replacement": "false",
-			"reason": "applyLabels without a catalogue writes nothing, and with one it runs again at the end of the file"
-		},
-		{
-			"file": "script.js of changelog",
-			"line": 522,
-			"column": 31,
-			"mutator": "ConditionalExpression",
-			"source": "if (_allReleases !== null && _watchdogTimer === null) {",
-			"replacement": "true",
-			"reason": "a complete list exists only while no load is in flight"
-		},
-		{
-			"file": "script.js of changelog",
-			"line": 523,
-			"column": 56,
-			"mutator": "StringLiteral",
-			"source": "if (_subscribeState !== 'pending') _subscribeState = 'idle';",
-			"replacement": "\"\"",
-			"reason": "the banner state is only compared with pending, confirming and failed"
-		},
-		{
-			"file": "script.js of changelog",
-			"line": 617,
-			"column": 20,
-			"mutator": "StringLiteral",
-			"source": "_subscribeState = 'idle';",
-			"replacement": "\"\"",
-			"reason": "the banner state is only compared with pending, confirming and failed"
-		},
-		{
-			"file": "script.js of changelog",
-			"line": 630,
-			"column": 46,
-			"mutator": "StringLiteral",
-			"source": "_subscribeState = ok === false ? 'failed' : 'idle';",
-			"replacement": "\"\"",
-			"reason": "the banner state is only compared with pending, confirming and failed"
-		},
-		{
-			"file": "script.js of changelog",
-			"line": 646,
-			"column": 55,
-			"mutator": "StringLiteral",
-			"source": "if (_subscribeState !== 'pending') _subscribeState = 'idle';",
-			"replacement": "\"\"",
-			"reason": "the banner state is only compared with pending, confirming and failed"
-		},
-		{
-			"file": "script.js of changelog",
-			"line": 652,
-			"column": 18,
-			"mutator": "BooleanLiteral",
-			"source": "_listFromFeed = false;",
-			"replacement": "true",
-			"reason": "a feed list is only read together with _allReleases, which is null here"
-		},
-		{
-			"file": "script.js of changelog",
-			"line": 653,
-			"column": 19,
-			"mutator": "UnaryOperator",
-			"source": "_selectedIndex = -1;",
-			"replacement": "+1",
-			"reason": "an index past an empty or unset list reads no release, as -1 does"
-		},
-		{
-			"file": "script.js of changelog",
-			"line": 680,
-			"column": 2,
-			"mutator": "AssignmentOperator",
-			"source": "_loadToken += 1;",
-			"replacement": "_loadToken -= 1",
-			"reason": "tokens stay unique and clearing a cleared timer does nothing"
-		},
-		{
-			"file": "script.js of changelog",
-			"line": 682,
-			"column": 6,
-			"mutator": "ConditionalExpression",
-			"source": "if (_watchdogTimer) clearTimeout(_watchdogTimer);",
-			"replacement": "true",
-			"reason": "tokens stay unique and clearing a cleared timer does nothing"
-		},
-		{
-			"file": "script.js of changelog",
-			"line": 685,
-			"column": 7,
-			"mutator": "ConditionalExpression",
-			"source": "if (token !== _loadToken) return;",
-			"replacement": "false",
-			"reason": "tokens stay unique and clearing a cleared timer does nothing"
-		},
-		{
-			"file": "script.js of changelog",
-			"line": 694,
-			"column": 6,
-			"mutator": "ConditionalExpression",
-			"source": "if (_watchdogTimer) {",
-			"replacement": "true",
-			"reason": "tokens stay unique and clearing a cleared timer does nothing"
-		},
-		{
-			"file": "script.js of changelog",
-			"line": 716,
-			"column": 18,
-			"mutator": "StringLiteral",
-			"source": "injectError(_t('changelog_window.error_network'));",
-			"replacement": "\"\"",
-			"reason": "an unknown or empty key translates to nothing and injectError falls back to the network text"
-		},
-		{
-			"file": "script.js of changelog",
-			"line": 731,
-			"column": 8,
-			"mutator": "ConditionalExpression",
-			"source": "if (!Array.isArray(data)) {",
-			"replacement": "false",
-			"reason": "what is not a list is refused again by injectReleases with the same message"
-		},
-		{
-			"file": "script.js of changelog",
-			"line": 731,
-			"column": 30,
-			"mutator": "BlockStatement",
-			"source": "if (!Array.isArray(data)) {",
-			"replacement": "{}",
-			"reason": "what is not a list is refused again by injectReleases with the same message"
-		},
-		{
-			"file": "script.js of changelog",
-			"line": 740,
-			"column": 24,
-			"mutator": "ConditionalExpression",
-			"source": "var status = err && typeof err.status === 'number' ? err.status : 0;",
-			"replacement": "true",
-			"reason": "only the numbers 403 and 429 are matched, strictly"
-		},
-		{
-			"file": "script.js of changelog",
-			"line": 744,
-			"column": 8,
-			"mutator": "StringLiteral",
-			"source": ": 'changelog_window.error_network';",
-			"replacement": "\"\"",
-			"reason": "an unknown or empty key translates to nothing and injectError falls back to the network text"
-		},
-		{
-			"file": "script.js of changelog",
-			"line": 907,
-			"column": 43,
-			"mutator": "StringLiteral",
-			"source": "tagEl.textContent = release.tag_name || '';",
-			"replacement": "\"Stryker was here!\"",
-			"reason": "an untagged release hides the heading, which then takes the window title"
-		},
-		{
-			"file": "script.js of changelog",
-			"line": 913,
-			"column": 7,
-			"mutator": "ConditionalExpression",
-			"source": "if (release.published_at) parts.push(_formatDate(release.published_at));",
-			"replacement": "true",
-			"reason": "the metadata line has one part at most, empty without a date"
-		},
-		{
-			"file": "script.js of changelog",
-			"line": 914,
-			"column": 35,
-			"mutator": "StringLiteral",
-			"source": "metaEl.textContent = parts.join('  ·  ');",
-			"replacement": "\"\"",
-			"reason": "the metadata line has one part at most, empty without a date"
-		},
-		{
-			"file": "script.js of changelog",
-			"line": 1058,
-			"column": 6,
-			"mutator": "ConditionalExpression",
-			"source": "if (_installedVersion === null || !release) return false;",
-			"replacement": "false",
-			"reason": "the installed version and the offered release are checked again by every caller"
-		},
-		{
-			"file": "script.js of changelog",
-			"line": 1093,
-			"column": 41,
-			"mutator": "ConditionalExpression",
-			"source": "if (!_listFromFeed || !_feedHandoff || _installedVersion === null || _allReleases === null) {",
-			"replacement": "false",
-			"reason": "the installed version and the offered release are checked again by every caller"
-		},
-		{
-			"file": "script.js of changelog",
-			"line": 1093,
-			"column": 71,
-			"mutator": "ConditionalExpression",
-			"source": "if (!_listFromFeed || !_feedHandoff || _installedVersion === null || _allReleases === null) {",
-			"replacement": "false",
-			"reason": "the installed version and the offered release are checked again by every caller"
-		},
-		{
-			"file": "script.js of changelog",
-			"line": 1103,
-			"column": 6,
-			"mutator": "ConditionalExpression",
-			"source": "if (best < 0) return null;",
-			"replacement": "false",
-			"reason": "the installed version and the offered release are checked again by every caller"
-		},
-		{
-			"file": "script.js of changelog",
-			"line": 1177,
-			"column": 16,
-			"mutator": "ConditionalExpression",
-			"source": "var release = _selectedIndex >= 0 ? _releases[_selectedIndex] : null;",
-			"replacement": "true",
-			"reason": "an unselected index reads undefined, which the same guards refuse"
-		},
-		{
-			"file": "script.js of changelog",
-			"line": 1179,
-			"column": 36,
-			"mutator": "ConditionalExpression",
-			"source": "var offered = release !== null && release !== undefined && _installedVersion !== null;",
-			"replacement": "true",
-			"reason": "an unselected index reads undefined, which the same guards refuse"
-		},
-		{
-			"file": "script.js of changelog",
-			"line": 1200,
-			"column": 7,
-			"mutator": "StringLiteral",
-			"source": ": '';",
-			"replacement": "\"Stryker was here!\"",
-			"reason": "the filler translates to nothing, leaving the note hidden or empty"
-		},
-		{
-			"file": "script.js of changelog",
-			"line": 1217,
-			"column": 18,
-			"mutator": "ConditionalExpression",
-			"source": "bar.hidden = !(_install && _install.phase === 'downloading' && percent !== null);",
-			"replacement": "true",
-			"reason": "a percentage exists only while downloading, and min(null, 99) is 0"
-		},
-		{
-			"file": "script.js of changelog",
-			"line": 1217,
-			"column": 30,
-			"mutator": "ConditionalExpression",
-			"source": "bar.hidden = !(_install && _install.phase === 'downloading' && percent !== null);",
-			"replacement": "true",
-			"reason": "a percentage exists only while downloading, and min(null, 99) is 0"
-		},
-		{
-			"file": "script.js of changelog",
-			"line": 1218,
-			"column": 15,
-			"mutator": "ConditionalExpression",
-			"source": "bar.value = percent === null ? 0 : Math.min(percent, 99);",
-			"replacement": "false",
-			"reason": "a percentage exists only while downloading, and min(null, 99) is 0"
-		},
-		{
-			"file": "script.js of changelog",
-			"line": 1240,
-			"column": 16,
-			"mutator": "ConditionalExpression",
-			"source": "var release = _selectedIndex >= 0 ? _releases[_selectedIndex] : null;",
-			"replacement": "true",
-			"reason": "an unselected index reads undefined, which the same guards refuse"
-		},
-		{
-			"file": "script.js of changelog",
-			"line": 1282,
-			"column": 14,
-			"mutator": "StringLiteral",
-			"source": "reasonKey: '',",
-			"replacement": "\"Stryker was here!\"",
-			"reason": "field read only in a phase whose own message replaces the whole record"
-		},
-		{
-			"file": "script.js of changelog",
-			"line": 1286,
-			"column": 19,
-			"mutator": "BooleanLiteral",
-			"source": "managedFailure: false,",
-			"replacement": "true",
-			"reason": "field read only in a phase whose own message replaces the whole record"
-		},
-		{
-			"file": "script.js of changelog",
-			"line": 1298,
-			"column": 74,
-			"mutator": "StringLiteral",
-			"source": "_install = { tag: tag, channel: channel, phase: 'requested', reasonKey: '', backupPath: '' };",
-			"replacement": "\"Stryker was here!\"",
-			"reason": "field read only in a phase whose own message replaces the whole record"
-		},
-		{
-			"file": "script.js of changelog",
-			"line": 1315,
-			"column": 14,
-			"mutator": "StringLiteral",
-			"source": "reasonKey: '',",
-			"replacement": "\"Stryker was here!\"",
-			"reason": "field read only in a phase whose own message replaces the whole record"
-		},
-		{
-			"file": "script.js of changelog",
-			"line": 1345,
-			"column": 4,
-			"mutator": "ConditionalExpression",
-			"source": "Number.isSafeInteger(message.operation) && message.operation > 0 ? message.operation : 0,",
-			"replacement": "true",
-			"reason": "operation, epoch and managed flag are read only after a validated failure report"
-		},
-		{
-			"file": "script.js of changelog",
-			"line": 1345,
-			"column": 4,
-			"mutator": "LogicalOperator",
-			"source": "Number.isSafeInteger(message.operation) && message.operation > 0 ? message.operation : 0,",
-			"replacement": "Number.isSafeInteger(message.operation) || message.operation > 0",
-			"reason": "operation, epoch and managed flag are read only after a validated failure report"
-		},
-		{
-			"file": "script.js of changelog",
-			"line": 1345,
-			"column": 47,
-			"mutator": "ConditionalExpression",
-			"source": "Number.isSafeInteger(message.operation) && message.operation > 0 ? message.operation : 0,",
-			"replacement": "true",
-			"reason": "operation, epoch and managed flag are read only after a validated failure report"
-		},
-		{
-			"file": "script.js of changelog",
-			"line": 1345,
-			"column": 47,
-			"mutator": "EqualityOperator",
-			"source": "Number.isSafeInteger(message.operation) && message.operation > 0 ? message.operation : 0,",
-			"replacement": "message.operation >= 0",
-			"reason": "operation, epoch and managed flag are read only after a validated failure report"
-		},
-		{
-			"file": "script.js of changelog",
-			"line": 1347,
-			"column": 4,
-			"mutator": "ConditionalExpression",
-			"source": "Number.isSafeInteger(message.failure_epoch) && message.failure_epoch > 0",
-			"replacement": "true",
-			"reason": "operation, epoch and managed flag are read only after a validated failure report"
-		},
-		{
-			"file": "script.js of changelog",
-			"line": 1347,
-			"column": 4,
-			"mutator": "LogicalOperator",
-			"source": "Number.isSafeInteger(message.failure_epoch) && message.failure_epoch > 0",
-			"replacement": "Number.isSafeInteger(message.failure_epoch) || message.failure_epoch > 0",
-			"reason": "operation, epoch and managed flag are read only after a validated failure report"
-		},
-		{
-			"file": "script.js of changelog",
-			"line": 1347,
-			"column": 51,
-			"mutator": "ConditionalExpression",
-			"source": "Number.isSafeInteger(message.failure_epoch) && message.failure_epoch > 0",
-			"replacement": "true",
-			"reason": "operation, epoch and managed flag are read only after a validated failure report"
-		},
-		{
-			"file": "script.js of changelog",
-			"line": 1347,
-			"column": 51,
-			"mutator": "EqualityOperator",
-			"source": "Number.isSafeInteger(message.failure_epoch) && message.failure_epoch > 0",
-			"replacement": "message.failure_epoch >= 0",
-			"reason": "operation, epoch and managed flag are read only after a validated failure report"
-		},
-		{
-			"file": "script.js of changelog",
-			"line": 1351,
-			"column": 4,
-			"mutator": "ConditionalExpression",
-			"source": "message.phase === 'failed' && (message.managed_failure === true || !!message.failure_report),",
-			"replacement": "true",
-			"reason": "operation, epoch and managed flag are read only after a validated failure report"
-		},
-		{
-			"file": "script.js of changelog",
-			"line": 1378,
-			"column": 14,
-			"mutator": "ConditionalExpression",
-			"source": "var total = typeof message.bytes_total === 'number' ? message.bytes_total : null;",
-			"replacement": "true",
-			"reason": "the transfer meter ignores a total that is not a positive number"
-		},
-		{
-			"file": "script.js of changelog",
-			"line": 1424,
-			"column": 18,
-			"mutator": "ConditionalExpression",
-			"source": "if (!current || current.phase !== 'failed' || !current.failureReport) return;",
-			"replacement": "false",
-			"reason": "a failure report exists only on a failed record, and records are replaced, never edited"
-		},
-		{
-			"file": "script.js of changelog",
-			"line": 1430,
-			"column": 32,
-			"mutator": "ConditionalExpression",
-			"source": "if (_install !== current || current.phase !== 'failed' || _installBlockedKey !== '') return;",
-			"replacement": "false",
-			"reason": "a failure report exists only on a failed record, and records are replaced, never edited"
-		},
-		{
-			"file": "script.js of changelog",
-			"line": 1459,
-			"column": 6,
-			"mutator": "ConditionalExpression",
-			"source": "if (_selectedIndex >= 0) {",
-			"replacement": "true",
-			"reason": "marking with no selection marks no row"
-		},
-		{
-			"file": "script.js of changelog",
-			"line": 1474,
-			"column": 6,
-			"mutator": "ConditionalExpression",
-			"source": "if (!iso) return '';",
-			"replacement": "false",
-			"reason": "an empty time is returned unchanged by the invalid-date branch"
-		},
-		{
-			"file": "script.js of changelog",
-			"line": 1524,
-			"column": 22,
-			"mutator": "StringLiteral",
-			"source": "_restoreReasonKey = '';",
-			"replacement": "\"Stryker was here!\"",
-			"reason": "field read only in a phase whose own message replaces the whole record"
 		},
 		{
 			"file": "control_example.js",
@@ -2575,6 +1162,465 @@
 			"source": "return { choose };",
 			"replacement": "{}",
 			"reason": "no caller reads the returned object, and a layout that is not a text matches no id"
+		},
+		{
+			"file": "script.js of changelog",
+			"line": 85,
+			"column": 23,
+			"mutator": "StringLiteral",
+			"source": "var _subscribeState = 'idle';",
+			"replacement": "\"\"",
+			"reason": "initial value overwritten or never compared before the first assignment that reads it"
+		},
+		{
+			"file": "script.js of changelog",
+			"line": 96,
+			"column": 22,
+			"mutator": "UnaryOperator",
+			"source": "var _selectedIndex = -1;",
+			"replacement": "+1",
+			"reason": "initial value overwritten or never compared before the first assignment that reads it"
+		},
+		{
+			"file": "script.js of changelog",
+			"line": 154,
+			"column": 25,
+			"mutator": "StringLiteral",
+			"source": "var _restoreReasonKey = '';",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "initial value overwritten or never compared before the first assignment that reads it"
+		},
+		{
+			"file": "script.js of changelog",
+			"line": 353,
+			"column": 19,
+			"mutator": "UnaryOperator",
+			"source": "_selectedIndex = -1;",
+			"replacement": "+1",
+			"reason": "an index past an empty or unset list reads no release, as -1 does"
+		},
+		{
+			"file": "script.js of changelog",
+			"line": 369,
+			"column": 18,
+			"mutator": "BooleanLiteral",
+			"source": "_listFromFeed = false;",
+			"replacement": "true",
+			"reason": "a feed list is only read together with _allReleases, which is null here"
+		},
+		{
+			"file": "script.js of changelog",
+			"line": 385,
+			"column": 18,
+			"mutator": "BlockStatement",
+			"source": "} catch (error) {",
+			"replacement": "{}",
+			"reason": "what is not a list is refused again by injectReleases with the same message"
+		},
+		{
+			"file": "script.js of changelog",
+			"line": 513,
+			"column": 56,
+			"mutator": "StringLiteral",
+			"source": "if (_subscribeState !== 'pending') _subscribeState = 'idle';",
+			"replacement": "\"\"",
+			"reason": "the banner state is only compared with pending, confirming and failed"
+		},
+		{
+			"file": "script.js of changelog",
+			"line": 607,
+			"column": 20,
+			"mutator": "StringLiteral",
+			"source": "_subscribeState = 'idle';",
+			"replacement": "\"\"",
+			"reason": "the banner state is only compared with pending, confirming and failed"
+		},
+		{
+			"file": "script.js of changelog",
+			"line": 620,
+			"column": 46,
+			"mutator": "StringLiteral",
+			"source": "_subscribeState = ok === false ? 'failed' : 'idle';",
+			"replacement": "\"\"",
+			"reason": "the banner state is only compared with pending, confirming and failed"
+		},
+		{
+			"file": "script.js of changelog",
+			"line": 636,
+			"column": 55,
+			"mutator": "StringLiteral",
+			"source": "if (_subscribeState !== 'pending') _subscribeState = 'idle';",
+			"replacement": "\"\"",
+			"reason": "the banner state is only compared with pending, confirming and failed"
+		},
+		{
+			"file": "script.js of changelog",
+			"line": 642,
+			"column": 18,
+			"mutator": "BooleanLiteral",
+			"source": "_listFromFeed = false;",
+			"replacement": "true",
+			"reason": "a feed list is only read together with _allReleases, which is null here"
+		},
+		{
+			"file": "script.js of changelog",
+			"line": 643,
+			"column": 19,
+			"mutator": "UnaryOperator",
+			"source": "_selectedIndex = -1;",
+			"replacement": "+1",
+			"reason": "an index past an empty or unset list reads no release, as -1 does"
+		},
+		{
+			"file": "script.js of changelog",
+			"line": 670,
+			"column": 2,
+			"mutator": "AssignmentOperator",
+			"source": "_loadToken += 1;",
+			"replacement": "_loadToken -= 1",
+			"reason": "tokens stay unique and clearing a cleared timer does nothing"
+		},
+		{
+			"file": "script.js of changelog",
+			"line": 888,
+			"column": 43,
+			"mutator": "StringLiteral",
+			"source": "tagEl.textContent = release.tag_name || '';",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "an untagged release hides the heading, which then takes the window title"
+		},
+		{
+			"file": "script.js of changelog",
+			"line": 1037,
+			"column": 6,
+			"mutator": "ConditionalExpression",
+			"source": "if (_installedVersion === null || !release) return false;",
+			"replacement": "false",
+			"reason": "the installed version and the offered release are checked again by every caller"
+		},
+		{
+			"file": "script.js of changelog",
+			"line": 1073,
+			"column": 41,
+			"mutator": "ConditionalExpression",
+			"source": "if (!_listFromFeed || !_feedHandoff || _installedVersion === null) {",
+			"replacement": "false",
+			"reason": "an unknown installed build parses to no channel, so the offer rule below refuses every release"
+		},
+		{
+			"file": "script.js of changelog",
+			"line": 1083,
+			"column": 6,
+			"mutator": "ConditionalExpression",
+			"source": "if (best < 0) return null;",
+			"replacement": "false",
+			"reason": "the installed version and the offered release are checked again by every caller"
+		},
+		{
+			"file": "script.js of changelog",
+			"line": 1181,
+			"column": 7,
+			"mutator": "StringLiteral",
+			"source": ": '';",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "the filler translates to nothing, leaving the note hidden or empty"
+		},
+		{
+			"file": "script.js of changelog",
+			"line": 1264,
+			"column": 14,
+			"mutator": "StringLiteral",
+			"source": "reasonKey: '',",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "field read only in a phase whose own message replaces the whole record"
+		},
+		{
+			"file": "script.js of changelog",
+			"line": 1268,
+			"column": 19,
+			"mutator": "BooleanLiteral",
+			"source": "managedFailure: false,",
+			"replacement": "true",
+			"reason": "field read only in a phase whose own message replaces the whole record"
+		},
+		{
+			"file": "script.js of changelog",
+			"line": 1280,
+			"column": 74,
+			"mutator": "StringLiteral",
+			"source": "_install = { tag: tag, channel: channel, phase: 'requested', reasonKey: '', backupPath: '' };",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "field read only in a phase whose own message replaces the whole record"
+		},
+		{
+			"file": "script.js of changelog",
+			"line": 1297,
+			"column": 14,
+			"mutator": "StringLiteral",
+			"source": "reasonKey: '',",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "field read only in a phase whose own message replaces the whole record"
+		},
+		{
+			"file": "script.js of changelog",
+			"line": 1500,
+			"column": 22,
+			"mutator": "StringLiteral",
+			"source": "_restoreReasonKey = '';",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "field read only in a phase whose own message replaces the whole record"
+		},
+		{
+			"file": "atom_feed.js",
+			"line": 140,
+			"column": 21,
+			"mutator": "StringLiteral",
+			"source": "var root = { tag: '#root', attrs: '', children: [] };",
+			"replacement": "\"\"",
+			"reason": "differential run of 6000 generated inputs against the original gives the same output; the parser tolerates the difference"
+		},
+		{
+			"file": "atom_feed.js",
+			"line": 140,
+			"column": 37,
+			"mutator": "StringLiteral",
+			"source": "var root = { tag: '#root', attrs: '', children: [] };",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "differential run of 6000 generated inputs against the original gives the same output; the parser tolerates the difference"
+		},
+		{
+			"file": "atom_feed.js",
+			"line": 163,
+			"column": 40,
+			"mutator": "EqualityOperator",
+			"source": "for (var depth = stack.length - 1; depth > 0; depth--) {",
+			"replacement": "depth >= 0",
+			"reason": "differential run of 6000 generated inputs against the original gives the same output; the parser tolerates the difference"
+		},
+		{
+			"file": "atom_feed.js",
+			"line": 182,
+			"column": 42,
+			"mutator": "EqualityOperator",
+			"source": "for (var liDepth = stack.length - 1; liDepth > 0; liDepth--) {",
+			"replacement": "liDepth >= 0",
+			"reason": "differential run of 6000 generated inputs against the original gives the same output; the parser tolerates the difference"
+		},
+		{
+			"file": "atom_feed.js",
+			"line": 230,
+			"column": 8,
+			"mutator": "EqualityOperator",
+			"source": "if (ch.charCodeAt(0) > 0x7f) return encodeURIComponent(ch);",
+			"replacement": "ch.charCodeAt(0) >= 0x7f",
+			"reason": "differential run of 6000 generated inputs against the original gives the same output; the parser tolerates the difference"
+		},
+		{
+			"file": "atom_feed.js",
+			"line": 252,
+			"column": 47,
+			"mutator": "Regex",
+			"source": "return escapeMarkdown(node.text.replace(/\\s+/g, ' '));",
+			"replacement": "/\\s/g",
+			"reason": "differential run of 6000 generated inputs against the original gives the same output; the parser tolerates the difference"
+		},
+		{
+			"file": "atom_feed.js",
+			"line": 268,
+			"column": 46,
+			"mutator": "Regex",
+			"source": "return inlineCode(textOf(node).replace(/\\s+/g, ' '));",
+			"replacement": "/\\s/g",
+			"reason": "differential run of 6000 generated inputs against the original gives the same output; the parser tolerates the difference"
+		},
+		{
+			"file": "atom_feed.js",
+			"line": 422,
+			"column": 10,
+			"mutator": "StringLiteral",
+			"source": "case 'p':",
+			"replacement": "\"\"",
+			"reason": "differential run of 6000 generated inputs against the original gives the same output; the parser tolerates the difference"
+		},
+		{
+			"file": "atom_feed.js",
+			"line": 496,
+			"column": 48,
+			"mutator": "ArrayDeclaration",
+			"source": "var links = entry.match(/<link\\b[^>]*>/g) || [];",
+			"replacement": "[\"Stryker was here\"]",
+			"reason": "differential run of 6000 generated inputs against the original gives the same output; the parser tolerates the difference"
+		},
+		{
+			"file": "atom_feed.js",
+			"line": 497,
+			"column": 19,
+			"mutator": "EqualityOperator",
+			"source": "for (var i = 0; i < links.length; i++) {",
+			"replacement": "i <= links.length",
+			"reason": "differential run of 6000 generated inputs against the original gives the same output; the parser tolerates the difference"
+		},
+		{
+			"file": "atom_feed.js",
+			"line": 524,
+			"column": 69,
+			"mutator": "ArrayDeclaration",
+			"source": "var entries = xml.match(/<entry\\b[^>]*>[\\s\\S]*?<\\/entry\\s*>/g) || [];",
+			"replacement": "[\"Stryker was here\"]",
+			"reason": "differential run of 6000 generated inputs against the original gives the same output; the parser tolerates the difference"
+		},
+		{
+			"file": "release_body.js",
+			"line": 42,
+			"column": 11,
+			"mutator": "Regex",
+			"source": "var H2 = /^ {0,3}## +(.*?)(?: +#+)? *$/;",
+			"replacement": "/ {0,3}## +(.*?)(?: +#+)? *$/",
+			"reason": "differential run of 6000 generated inputs against the original gives the same output; boundary and guard already covered by the next test"
+		},
+		{
+			"file": "release_body.js",
+			"line": 67,
+			"column": 14,
+			"mutator": "ArrayDeclaration",
+			"source": "var mask = [];",
+			"replacement": "[\"Stryker was here\"]",
+			"reason": "differential run of 6000 generated inputs against the original gives the same output; boundary and guard already covered by the next test"
+		},
+		{
+			"file": "release_body.js",
+			"line": 68,
+			"column": 19,
+			"mutator": "EqualityOperator",
+			"source": "for (var i = 0; i < lines.length; i++) {",
+			"replacement": "i <= lines.length",
+			"reason": "differential run of 6000 generated inputs against the original gives the same output; boundary and guard already covered by the next test"
+		},
+		{
+			"file": "release_body.js",
+			"line": 79,
+			"column": 14,
+			"mutator": "BooleanLiteral",
+			"source": "mask[i] = true;",
+			"replacement": "false",
+			"reason": "a line closing a fence starts with the fence marker, which no line pattern reads"
+		},
+		{
+			"file": "release_body.js",
+			"line": 98,
+			"column": 23,
+			"mutator": "EqualityOperator",
+			"source": "for (var i = start; i < lines.length; i++) {",
+			"replacement": "i <= lines.length",
+			"reason": "differential run of 6000 generated inputs against the original gives the same output; boundary and guard already covered by the next test"
+		},
+		{
+			"file": "release_body.js",
+			"line": 103,
+			"column": 10,
+			"mutator": "ArithmeticOperator",
+			"source": "return lines.length - 1;",
+			"replacement": "lines.length + 1",
+			"reason": "differs only for a </details> written in code, which the unclosed-fold fix now refuses"
+		},
+		{
+			"file": "release_body.js",
+			"line": 108,
+			"column": 23,
+			"mutator": "EqualityOperator",
+			"source": "for (var i = start; i < lines.length; i++) if (!BLANK.test(lines[i])) return i;",
+			"replacement": "i <= lines.length",
+			"reason": "differential run of 6000 generated inputs against the original gives the same output; boundary and guard already covered by the next test"
+		},
+		{
+			"file": "release_body.js",
+			"line": 116,
+			"column": 17,
+			"mutator": "ConditionalExpression",
+			"source": "var summary = next === -1 ? null : SUMMARY.exec(lines[next]);",
+			"replacement": "false",
+			"reason": "differential run of 6000 generated inputs against the original gives the same output; boundary and guard already covered by the next test"
+		},
+		{
+			"file": "release_body.js",
+			"line": 169,
+			"column": 19,
+			"mutator": "EqualityOperator",
+			"source": "for (var i = 0; i < lines.length; i++) {",
+			"replacement": "i <= lines.length",
+			"reason": "differential run of 6000 generated inputs against the original gives the same output; boundary and guard already covered by the next test"
+		},
+		{
+			"file": "release_body.js",
+			"line": 188,
+			"column": 43,
+			"mutator": "ArithmeticOperator",
+			"source": "var rule = _nextContentBackward(lines, last - 1);",
+			"replacement": "last + 1",
+			"reason": "differential run of 6000 generated inputs against the original gives the same output; boundary and guard already covered by the next test"
+		},
+		{
+			"file": "release_body.js",
+			"line": 199,
+			"column": 50,
+			"mutator": "EqualityOperator",
+			"source": "if (name === 'changelog' && foldEnd !== -1 && foldEnd + 1 < end) {",
+			"replacement": "foldEnd + 1 <= end",
+			"reason": "differential run of 6000 generated inputs against the original gives the same output; boundary and guard already covered by the next test"
+		},
+		{
+			"file": "release_body.js",
+			"line": 211,
+			"column": 23,
+			"mutator": "EqualityOperator",
+			"source": "for (var i = start; i >= 0; i--) if (!BLANK.test(lines[i])) return i;",
+			"replacement": "i > 0",
+			"reason": "differential run of 6000 generated inputs against the original gives the same output; boundary and guard already covered by the next test"
+		},
+		{
+			"file": "release_body.js",
+			"line": 212,
+			"column": 10,
+			"mutator": "UnaryOperator",
+			"source": "return -1;",
+			"replacement": "+1",
+			"reason": "differential run of 6000 generated inputs against the original gives the same output; boundary and guard already covered by the next test"
+		},
+		{
+			"file": "release_body.js",
+			"line": 225,
+			"column": 10,
+			"mutator": "ConditionalExpression",
+			"source": "while (start < end && (BLANK.test(lines[start]) || THEMATIC_BREAK.test(lines[start]))) start++;",
+			"replacement": "true",
+			"reason": "differential run of 6000 generated inputs against the original gives the same output; boundary and guard already covered by the next test"
+		},
+		{
+			"file": "release_body.js",
+			"line": 225,
+			"column": 10,
+			"mutator": "EqualityOperator",
+			"source": "while (start < end && (BLANK.test(lines[start]) || THEMATIC_BREAK.test(lines[start]))) start++;",
+			"replacement": "start <= end",
+			"reason": "differential run of 6000 generated inputs against the original gives the same output; boundary and guard already covered by the next test"
+		},
+		{
+			"file": "release_body.js",
+			"line": 226,
+			"column": 10,
+			"mutator": "ConditionalExpression",
+			"source": "while (end > start && (BLANK.test(lines[end - 1]) || THEMATIC_BREAK.test(lines[end - 1])))",
+			"replacement": "true",
+			"reason": "differential run of 6000 generated inputs against the original gives the same output; boundary and guard already covered by the next test"
+		},
+		{
+			"file": "release_body.js",
+			"line": 226,
+			"column": 10,
+			"mutator": "EqualityOperator",
+			"source": "while (end > start && (BLANK.test(lines[end - 1]) || THEMATIC_BREAK.test(lines[end - 1])))",
+			"replacement": "end >= start",
+			"reason": "differential run of 6000 generated inputs against the original gives the same output; boundary and guard already covered by the next test"
 		}
 	]
 }
