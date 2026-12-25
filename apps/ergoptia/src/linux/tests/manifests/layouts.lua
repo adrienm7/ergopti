@@ -132,4 +132,5 @@ return {
 	"tests.unit.layouts.ui.test_layout_rows_edges",
 	"tests.unit.layouts.ui.test_manager_bridge_ownership_edges",
 	"tests.unit.layouts.ui.test_tray_actions_edges",
+	"tests.unit.layouts.engine.composer.test_xkb_converter_quoted_name",
 }
