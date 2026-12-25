@@ -26,7 +26,7 @@ The dry run (the default) prints each move and the files it would rewrite.
    `tools/build/build-remote-mirrors.cjs`, which keeps an exact copy of it at
    every frozen path until the D8 window closes (`--allow-remote-break` skips
    the mirrors: only the CI drill does, in a scratch copy);
-3. refuses when another id inside the moved folder is spelt literally rather
+3. refuses when another id inside the moved folder is spelled literally rather
    than as a template of the moved id;
 4. runs `git mv` for each folder, outermost first;
 5. writes the new manifest value and appends the old path to `former`, so the

@@ -557,8 +557,8 @@ own steps through a YAML anchor and which no stage needs. « Verdict (Apple
 silicon) » is red for a cell that failed. One GitHub never started is « not proven
 on Apple silicon », with the last day it was proven: red for macOS 15 in a run that
 publishes and on main, never for macOS 26, which holds nothing back until GitHub
-serves it reliably. GitHub may still colour the lane « cancelled » for a Mac it did
-not have: Release reads the lane's `verdict` output, not that colour. Build packages
+serves it reliably. GitHub may still color the lane « cancelled » for a Mac it did
+not have: Release reads the lane's `verdict` output, not that color. Build packages
 the Apple silicon Ollama an earlier dev run qualified for the same sources
 (`managed-ollama-reuse.cjs`), a dev prerelease too, and waits for its own only when
 there is none; a stable release reuses nothing. The crash-on-launch guard of the
@@ -621,7 +621,7 @@ the JS catalogue and clock-evidence gates' `git` calls. JS
 `test-drift-guard-covers-every-output` (worktrees only, node_modules symlink).
 As root, Lua fails every EACCES, unreadable or denied case, Linux test 102,
 four `test_sqlite_first_open` native cases, the macOS screenshot EACCES, the two
-mlx-repair unreadable neighbour cases, errors-log refuses denied, and the eight
+mlx-repair unreadable neighbor cases, errors-log refuses denied, and the eight
 `release-arming-physical` cases (they refuse root). Confirm a red with
 `setpriv --reuid=65534 --regid=65534 --clear-groups` and `XDG_RUNTIME_DIR`
 set. Run the macOS suite per group: one process slows down progressively there.
@@ -693,7 +693,7 @@ a dry run, corruption checks, and before/after structure comparison.
 
 `.gitattributes` makes LF the checkout and index contract for repository text,
 including Markdown and scripts. AutoHotkey files additionally keep their UTF-8
-BOM. Do not mass-renormalise an active dirty worktree: apply the attribute to
+BOM. Do not mass-renormalize an active dirty worktree: apply the attribute to
 newly written files and let an explicitly reviewed normalization commit handle
 pre-existing checkout drift.
 

@@ -185,7 +185,7 @@
 			"id": "tray_suspend_row",
 			"title": "Tray « Suspendre » row before Reload",
 			"checks": [],
-			"not_testable": "The row is clicked in the open menu-bar menu, which no run drives: tick it, type a hotstring (nothing expands), untick it; the row and its pause transaction are unit-tested (test_suspend_row)."
+			"not_testable": "The row is clicked in the open menu-bar menu, which no run drives: check it, type a hotstring (nothing expands), uncheck it; the row and its pause transaction are unit-tested (test_suspend_row)."
 		},
 		{
 			"id": "tray_shortcut_hint",
@@ -195,7 +195,7 @@
 		},
 		{
 			"id": "menu_header_pill_centred",
-			"title": "Menu header pill centred on the menu",
+			"title": "Menu header pill centered on the menu",
 			"checks": [],
 			"not_testable": "The pill is drawn in the open menu-bar menu, which no run captures: open the menu in light and dark mode, paused and not; the geometry is unit-tested (test_canvas_badge_no_leak)."
 		},
@@ -209,7 +209,7 @@
 			"id": "hotstrings_unread_focus_window_mode",
 			"title": "Hotstrings expand where the focused field is unread, with no Hotstrings dot",
 			"checks": [],
-			"not_testable": "No run names an application whose focused element macOS Accessibility does not read: type a hotstring in one (an Electron or a Java application), then in a private browser window and in a password manager; the greyed row is read on the menu-bar menu itself after about five seconds, and the Hotstrings title carries no dot. The probe, the gate and the status are unit-tested (test_ignored_window_cache_lifecycle, test_secure_field_pass_through, test_master_tick)."
+			"not_testable": "No run names an application whose focused element macOS Accessibility does not read: type a hotstring in one (an Electron or a Java application), then in a private browser window and in a password manager; the grayed row is read on the menu-bar menu itself after about five seconds, and the Hotstrings title carries no dot. The probe, the gate and the status are unit-tested (test_ignored_window_cache_lifecycle, test_secure_field_pass_through, test_master_tick)."
 		},
 		{
 			"id": "tap_holds_title_red_dot",
@@ -404,7 +404,7 @@
 				}
 			],
 			"condition": "An Apple silicon Mac and a connection that does not count.",
-			"remainder": "The update of an installed runtime, an MTPLX prediction, a proxy, an inspecting relay, a cancelled download, offline use and a model behind an account need a person."
+			"remainder": "The update of an installed runtime, an MTPLX prediction, a proxy, an inspecting relay, a canceled download, offline use and a model behind an account need a person."
 		},
 		{
 			"id": "test_models",
@@ -965,7 +965,7 @@
 			"id": "developer_app_login_item",
 			"title": "Start at login from the developer app (ad hoc signed)",
 			"checks": [],
-			"not_testable": "Changes the user's own Login Items and needs a logout: in the developer app, tick About > Start at login, approve it in System Settings > General > Login Items if asked, log out and in, then untick it."
+			"not_testable": "Changes the user's own Login Items and needs a logout: in the developer app, tick About > Start at login, approve it in System Settings > General > Login Items if asked, log out and in, then uncheck it."
 		},
 		{
 			"id": "pickers_prompts",
@@ -1346,7 +1346,7 @@
 		},
 		{
 			"id": "tap_holds_greyed_without_runtime",
-			"title": "Tap-Holds submenu greyed while the runtime is missing",
+			"title": "Tap-Holds submenu grayed while the runtime is missing",
 			"checks": [],
 			"not_testable": "The submenu is read in the open menu-bar menu on a Mac without a working runtime, which no run captures. The gate is unit-tested (test_owned_runtime)."
 		},
@@ -1453,7 +1453,7 @@
 			"id": "optimot_download",
 			"title": "Optimot downloaded, then typed",
 			"checks": [],
-			"not_testable": "A person installs the layout from the layout manager and types its dead keys, installed as an input source too; the greyed row and the download are unit-tested."
+			"not_testable": "A person installs the layout from the layout manager and types its dead keys, installed as an input source too; the grayed row and the download are unit-tested."
 		},
 		{
 			"id": "metrics_vault",

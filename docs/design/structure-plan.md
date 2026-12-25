@@ -19,7 +19,7 @@ by the maintainer; they are collected in [Decisions](#decisions).
 ## The two rules
 
 **Rule A — everything common lives in `_shared`.** Each OS folder holds only
-its implementation. Configuration variables and defaults, colours, delays,
+its implementation. Configuration variables and defaults, colors, delays,
 timeouts and durations, thresholds, counts, sizes and limits, path names,
 enum, reason and key names live once in `_shared`; so does every user-facing
 text, translated in every locale (the `i18n` skill), and every piece of logic
@@ -82,7 +82,7 @@ second column of each row gives the feature-first path the same file reaches.
 | duration (`*_MS`, `*_SEC`, `*_TIMEOUT`, …)           |                537 | `_shared/modules/timings/constants.toml` → `_shared/core/timing/data/` | shared data file read at boot (`Timings.ms/sec`, `TimingsGet`)                 |
 | bare timer delay (`SetTimer`, `Sleep` with a number) |                 18 | the same registry                                                      | shared data file; the call names a registry key                                |
 | limit, size, count, threshold                        |                410 | `constants.toml [limits]` → `_shared/<feature>/data/constants.toml`    | shared data file                                                               |
-| colour                                               |                  4 | `_shared/data/native_theme.toml` → `_shared/core/ui/data/`             | shared data file                                                               |
+| color                                                |                  4 | `_shared/data/native_theme.toml` → `_shared/core/ui/data/`             | shared data file                                                               |
 | path, file and bundle name                           |                174 | `_shared/data/identifiers.json` → `_shared/core/text/data/`            | generated constant (`codegen-identifiers.cjs`)                                 |
 | enum, reason, key name                               |                656 | `_shared/modules/<feature>/*.json` → `_shared/<feature>/data/`         | generated constant table that raises on an unknown name, as `config_keys` does |
 | Lua function both Lua drivers carry                  |                104 | `_shared/<feature>/engine/`                                            | one Lua module both drivers require, under the same module name                |
@@ -315,7 +315,7 @@ and the Lua shim collisions.
 **Residuals.** `_shared/ui` (44 pages, the webview document root) and
 `_shared/ai/data` (37 files read by name) stay over the bound. 8 one-entry folders, all `_shared/*/data/*` (a `db/migrations/`
 folder is read as a directory; the others are named data sets). 15 test
-folders over 40 entries are behaviour suites (Windows LLM servers, updater,
+folders over 40 entries are behavior suites (Windows LLM servers, updater,
 gestures meta tests) and split when their owner next touches them.
 
 **Parity unit.** Rule B compares names: a module that is one file on a driver
@@ -445,7 +445,7 @@ consistent, green tree.
 5. **Test data**: `tests/fixtures`, `tests/hardware`, `tests/support`.
 
 Within the features any order works, because Lua names are root-relative and
-`apply-step.cjs` re-relativises `#Include` lines against the final location
+`apply-step.cjs` re-relativizes `#Include` lines against the final location
 of their target; a concurrent change can make a later feature urgent. The
 largest steps (`ai` 1,049 moves, `_shared` 864, `metrics` 798, `hotstrings` 650) can be split by sub-folder if their review is too long.
 
@@ -463,7 +463,7 @@ when a touched file has local changes, when the step creates a Lua module
 collision, and when any reference is refused, before its first write. It
 rewrites references first (each replacement final, so a short folder token
 never rewrites inside a path a longer one just wrote), then `git mv`s the
-files, re-relativises the relative `#Include` lines of moved AHK files,
+files, re-relativizes the relative `#Include` lines of moved AHK files,
 `git rm`s a retired file, removes the folders it left empty and stages exactly
 what it touched. It commits nothing.
 
@@ -597,7 +597,7 @@ first segment. The risks are the same kinds, larger:
 - **Windows `#Include`.** About 3,100 `#Include` lines name a relative path
   and 170 more go through `%A_LineFile%`; nearly all of them change, since a
   file and its include usually move to different feature folders (`infra/`
-  neighbours scatter into `core/`, `settings/`, `hotstrings/`). `apply-step.cjs`
+  neighbors scatter into `core/`, `settings/`, `hotstrings/`). `apply-step.cjs`
   rewrites both sides: references to a moved file in every includer, then the
   includes of each moved file against the final location of their targets. The
   three dynamic forms (`#Include %A_ScriptDir%`, the `@@HANDOFF@@` and
@@ -657,7 +657,7 @@ first segment. The risks are the same kinds, larger:
 | moving logic to `_shared`         | changes its module name (`infra.x` → `infra.config.x` in another root)             | keeps it (`x.engine.y` in either root)                                                               |
 | ports-and-adapters contract       | visible at the top (`adapters/` implements `core/ports`)                           | inside each feature (`x/adapters/`); `core/ports/` still declares the contracts                      |
 | cost                              | 3,071 moves, 37,131 rewrites, 50 steps                                             | 7,930 moves (2,818 renames), 55,218 rewrites, 38 steps                                               |
-| AHK `#Include` churn              | moderate: neighbours mostly move together                                          | high: most includes change, all mechanical                                                           |
+| AHK `#Include` churn              | moderate: neighbors mostly move together                                           | high: most includes change, all mechanical                                                           |
 | cross-feature code                | hidden in `infra/`                                                                 | explicit in `core/` and `platform/`, which every reviewer can see grow                               |
 | folder bounds after the plan      | 5 oversized, 13 one-entry code folders                                             | 0 oversized, 8 one-entry code folders                                                                |
 | one-entry folders kept for parity | about 20 on Linux (`ui/*` bridges)                                                 | 19 to 37 per driver: a feature's uniform sub-folders hold one file where its code is small           |
