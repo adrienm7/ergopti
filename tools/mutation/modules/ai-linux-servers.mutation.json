@@ -369,6 +369,69 @@
 			"original": "true",
 			"replacement": "false",
 			"reason": "The consumer tests occupied[id] == nil, so false still counts as claimed."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/model_download.lua",
+			"source": "if _active == request then _active = nil end",
+			"original": "_active == request",
+			"replacement": "true",
+			"reason": "While the window is being created, start, retry and cancel cannot replace the slot, and a cancellation takes the earlier branch."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/model_download.lua",
+			"source": "if _retained == request then _retained = nil end",
+			"original": "_retained == request",
+			"replacement": "true",
+			"reason": "While the window is being created, start, retry and cancel cannot replace the slot, and a cancellation takes the earlier branch."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/model_download.lua",
+			"source": "if not named or not same or (_retained ~= request and _active ~= request and _retry_request ~= request)",
+			"original": "or",
+			"replacement": "and",
+			"reason": "When the session read fails, live holds the error value, so the next operand refuses anyway."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/model_download.lua",
+			"source": "if not named or not same or (_retained ~= request and _active ~= request and _retry_request ~= request)",
+			"original": "and",
+			"replacement": "or",
+			"reason": "A request that reaches this block is not terminal, so it is always the active and retained one and never the retry one; the other calls refuse meanwhile."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/model_download.lua",
+			"source": "if not named or not same or (_retained ~= request and _active ~= request and _retry_request ~= request)",
+			"original": "~=",
+			"replacement": "==",
+			"reason": "A request that reaches this block is not terminal, so it is always the active and retained one and never the retry one; the other calls refuse meanwhile."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/model_download.lua",
+			"source": "or (_retained ~= request and _active ~= request and _retry_request ~= request) then return false end",
+			"original": "and",
+			"replacement": "or",
+			"reason": "A request that reaches this block is not terminal, so it is always the active and retained one and never the retry one; the other calls refuse meanwhile."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/model_download.lua",
+			"source": "or (_retained ~= request and _active ~= request and _retry_request ~= request) then return false end",
+			"original": "~=",
+			"replacement": "==",
+			"reason": "A request that reaches this block is not terminal, so it is always the active and retained one and never the retry one; the other calls refuse meanwhile."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/model_download.lua",
+			"source": "request.terminal = true",
+			"original": "request.terminal = true",
+			"replacement": "do end",
+			"reason": "The request leaves every slot on the next lines and nothing reads terminal afterwards."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/model_download.lua",
+			"source": "request.terminal = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The request leaves every slot on the next lines and nothing reads terminal afterwards."
 		}
 	]
 }
