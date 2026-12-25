@@ -49,6 +49,16 @@ helpers.describe("log transport: the preparation of one tick", function()
 		end)
 	end)
 
+	helpers.it("asks once for an error window text that cannot be read", function()
+		with_transport(nil, function(context)
+			local asked = 0
+			local broken = setmetatable({}, { __tostring = function() asked = asked + 1; error("no text") end })
+			context.transport.enqueue("line", "error").notification = { module_name = broken, message = "m" }
+			tick(context)
+			helpers.assert_eq(asked, 1)
+		end)
+	end)
+
 	helpers.it("asks once for a line whose preparation is refused", function()
 		with_transport(nil, function(context)
 			local asked = 0
