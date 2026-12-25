@@ -90,7 +90,7 @@ function M.start(opts)
 	end
 
 	local job = { label = opts.label, state = "scheduled", slices = 0, max_slice_ms = 0 }
-	local slice_started = 0
+	local slice_started
 	local started_at = now_ms()
 	local co
 	local owned_timers = {}
@@ -107,7 +107,6 @@ function M.start(opts)
 	co = coroutine.create(function() return opts.body(pacer) end)
 
 	local function settle(ok, result)
-		if job.state ~= "running" then return end
 		job.state = ok and "done" or "failed"
 		if ok then
 			Logger.success(LOG, "%s completed in %d slice(s), longest %.1f ms, %.0f ms wall.",
@@ -148,7 +147,7 @@ function M.start(opts)
 		end, debug.traceback)
 		if armed and type(handle) == "table" and committed == true then
 			job.timer = handle
-			owned_timers[handle] = true
+			owned_timers[handle] = handle
 			return true
 		end
 		if armed and type(handle) == "table" then pcall(TimerScheduler.cancel, handle) end
@@ -179,7 +178,8 @@ function M.start(opts)
 				settled = false
 			end
 		end
-		if coroutine.status(co) == "suspended" then pcall(coroutine.close, co) end
+		-- Refused for a job that cancels itself: it ends at its next pause.
+		pcall(coroutine.close, co)
 		if first_cancel then
 			Logger.info(LOG, "%s cancelled after %d slice(s).", job.label, job.slices)
 		end
