@@ -25,6 +25,16 @@ local function holding(codes)
 	return session, capability, keyboard
 end
 
+--- Four places of which the second is empty: the length still counts four.
+local function holed(first, extra)
+	local list = {}
+	for _, code in ipairs({ first, 1, 42, 54 }) do list[#list + 1] = code end
+	list[2] = nil
+	for index, code in pairs(extra or {}) do list[index] = code end
+	helpers.assert_eq(#list, 4, "the hole is inside the list")
+	return list
+end
+
 --- Reserves the output, then sends the given transitions.
 local function reserve(session, capability, transitions)
 	local token = session.writer.acquire_transaction(capability)
@@ -110,6 +120,9 @@ helpers.describe("uinput_writer: transaction restoration", function()
 		helpers.assert_eq(writer.transaction_emit(first, 30, 1), false)
 		helpers.assert_eq(writer.commit_transaction(first, {}), false)
 		helpers.assert_eq(writer.transaction_current(second), true)
+		helpers.assert_eq(writer.transaction_emit(second, 30, 1), true)
+		helpers.assert_eq(writer.restore_transaction(first), false)
+		helpers.assert_eq(writer.transaction_view(second).down, { 30 }, "an ended reservation releases no key of the next one")
 		helpers.assert_eq(writer.retire_transaction(second), true)
 		helpers.assert_eq(writer.is_open(), false)
 		helpers.assert_eq(writer.acquire_transaction(capability), nil, "its output is gone")
@@ -121,7 +134,11 @@ end)
 helpers.describe("uinput_writer: transaction restoration, part 2", function()
 	helpers.it("keeps movements and the pointer out of a reservation", function()
 		local session, capability = holding({})
+		local early = reserve(session, capability)
+		helpers.assert_eq(session.writer.release_pointer(), true, "no pointer exists yet")
+		helpers.assert_eq(session.writer.release_transaction(early), true)
 		helpers.assert_eq(session.writer.emit_relative(0, 1), true)
+		helpers.assert_eq(session.writer.output_view(capability).write_epoch, 1, "a movement counts as one write")
 		local token = reserve(session, capability)
 		helpers.assert_eq(session.writer.emit_relative(0, 1), false)
 		helpers.assert_eq(session.writer.release_pointer(), false)
@@ -167,6 +184,11 @@ helpers.describe("uinput_writer: committing a persistent roster", function()
 		{ "a hole hidden by a named field", { 29 }, { 29, nil, 42, name = 42 } },
 		{ "a hole hidden by a fraction", { 29 }, { 29, nil, 42, [1.5] = 42 } },
 		{ "a hole hidden by index 0", { 29 }, { 29, nil, 42, [0] = 42 } },
+		{ "a hole inside its length", { 29 }, holed(29) },
+		{ "a hole inside its length hidden by a named field", { 29 }, holed(29, { name = 42 }) },
+		{ "a hole inside its length hidden by a fraction", { 29 }, holed(29, { [1.5] = 42 }) },
+		{ "a hole inside its length hidden by index 0", { 29 }, holed(29, { [0] = 42 }) },
+		{ "a hole inside its length hidden by an index past the end", { 29 }, holed(29, { [9] = 42 }) },
 		{ "a hole hidden by an index past the end", { 29 }, { 29, nil, 42, [9] = 42 } },
 	}
 	for _, case in ipairs(refused) do
@@ -237,8 +259,28 @@ helpers.describe("uinput_writer: observing the captured roster", function()
 		local session, capability = holding({ 29, 42 })
 		local observer = session.writer.capture_output_observer(capability)
 		helpers.assert_eq(observer(capability, 2, { 29, nil, 42 }), false)
+		helpers.assert_eq(session.writer.emit(54, 1), true)
+		helpers.assert_eq(observer(capability, 3, holed(29)), false, "inside its length")
 	end)
 
+	helpers.it("refuses a complete roster whose last key has no place", function()
+		local session, capability = holding({ 29, 42, 54, 30 })
+		local observer = session.writer.capture_output_observer(capability)
+		for name, extra in pairs({ ["a name"] = { name = 30 }, ["a fraction"] = { [1.5] = 30 }, ["index 0"] = { [0] = 30 },
+			["an index past the end"] = { [9] = 30 } }) do
+			helpers.assert_eq(observer(capability, 4, holed(29, extra)), false, name)
+		end
+		helpers.assert_eq(observer(capability, 4, { 29, 42, 54, 30 }), true)
+	end)
+
+	helpers.it("refuses a key named twice where one is held", function()
+		local session, capability = holding({ 29 })
+		local observer = session.writer.capture_output_observer(capability)
+		helpers.assert_eq(observer(capability, 1, { 29, 29 }), false)
+	end)
+end)
+
+helpers.describe("uinput_writer: observing the captured roster, part 2", function()
 	helpers.it("refuses while the channel cannot vouch for its roster", function()
 		local session, capability = holding({ 29 })
 		local writer, observer = session.writer, session.writer.capture_output_observer(capability)
