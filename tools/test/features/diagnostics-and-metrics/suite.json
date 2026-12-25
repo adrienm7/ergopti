@@ -576,7 +576,7 @@
 			"ordinal": 842,
 			"name": "the web typing recorder replays the shared WPM, live-speed and session corpora through the metrics canon, and its n-grams score in the analyser as the analyser's own count of the same text",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["--test", "packages/services/metrics/tests/web/unit/*.test.js"],
+			"args": ["tools/test/test-metrics-web-recorder.cjs"],
 			"repro": "npm run test:metrics-web-recorder"
 		},
 		{
