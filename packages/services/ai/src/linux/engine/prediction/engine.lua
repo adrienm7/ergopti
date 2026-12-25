@@ -4637,8 +4637,6 @@ end
 	local collision_tab, collision_digit_table = EvdevCodes.KEY_TAB, EvdevCodes.DIGIT_ROW_SLOT
 	local collision_digits = {}
 	for code, slot in pairs(collision_digit_table) do collision_digits[code] = slot end
-	local collision_arrows = {}
-	for code, step in pairs(ARROW_NAVIGATION_DELTA) do collision_arrows[code] = step end
 
 	local function collision_modifiers(chord)
 		local result = {}
@@ -4652,8 +4650,6 @@ end
 			or getmetatable(collision_digit_table) ~= nil then return false end
 		for code, slot in pairs(collision_digit_table) do if collision_digits[code] ~= slot then return false end end
 		for code, slot in pairs(collision_digits) do if collision_digit_table[code] ~= slot then return false end end
-		for code, step in pairs(ARROW_NAVIGATION_DELTA) do if collision_arrows[code] ~= step then return false end end
-		for code, step in pairs(collision_arrows) do if ARROW_NAVIGATION_DELTA[code] ~= step then return false end end
 		return true
 	end
 
@@ -4692,7 +4688,7 @@ end
 		if not closed then
 			local validation_mods, navigation_mods = collision_modifiers(navigation.validation), collision_modifiers(navigation.navigation)
 			if type(construction.move) == "function" then
-				for code in pairs(collision_arrows) do
+				for code in pairs(ARROW_NAVIGATION_DELTA) do
 					claims[#claims + 1] = { kind = "chord", binding = "prediction__navigation", code = code, mods = navigation_mods }
 				end
 				claims[#claims + 1] = { kind = "chord", binding = "prediction__shift_tab", code = collision_tab, mods = { shift = true } }
