@@ -473,7 +473,7 @@ _LLM_Parser_ProcessPredictionImpl(full_text, tail_text, block, min_words := 1, m
 	; A rewrite answers a rewrite prompt (ai/engine/prediction/rewrite.ahk): it replaces the
 	; whole tail span the caller sent and never appends next words. The cleaner
 	; above normalised every spelling of the tag to this exact one.
-	is_rewrite := InStr(block, "REWRITE:") > 0
+	is_rewrite := InStr(block, "REWRITE:", true) > 0
 	is_advanced := (is_rewrite or InStr(block, "TAIL_CORRECTED") or InStr(block, "NEXT_WORDS"))
 
 	if is_advanced {
