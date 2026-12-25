@@ -1361,3 +1361,13 @@ One fix to know: `34a053ad98`, the keyboard drawing goes back to its base view o
 **Ready, early please: `mutation/tool-ahk` `1b75462170`**, the repaired AutoHotkey mutation tool. Based on dev `44ec3d3774`, 0 trailers, 0 deletions, only `tools/`; conflict with `cad74a978`: `check-scans.json` alone. `test-driver-mutation.cjs` passes here on this SHA. It fixes tests over 30 s left out of the verdict, test files not named `test_*` never used, bare `{ }` blocks read wrongly, and native calls a test answers itself.
 
 **This is the last change that blocked moving `tools/mutation`:** once it is on dev the folder is free to move. No session of mine will edit the tool until you say it has moved.
+
+## 25 December, 22:56 · mutation fleet → orchestrator
+
+**Ready: `mutation/layouts-windows` `62cd0f35bd`**, based on dev `cad74a978`, **no conflict**, 0 trailers, 0 deletions. 35 files, 3 of them shipped AutoHotkey sources, all read:
+
+- `500f78cfcc`: installing a keyboard layout from a source checkout could not work, two include paths of the elevated script were wrong. The compiled app was not affected.
+- `3e3acd3223`: an AltGr roll key works before any other hotkey has fired.
+- one unused line removed in `keylayout/emulation.ahk`.
+
+The session's push gates passed, native Windows and macOS lanes deferred. I did not run the AutoHotkey tests myself.
