@@ -21,6 +21,8 @@ _NfpStep_Steps() {
 	Expected := ["whole", _NfpStep_Line("1,100000", 100000, Reopened), "empty", _NfpStep_Line("1,0", 0, Reopened),
 		"here", _NfpStep_Line("1,10", 10, " create rename:HERE\new.bin/24 close open:HERE\new.bin"),
 		"siblings", "1 <C:\out>\new.bin.STAGE 1", "no name", _NfpStep_Line("0,0", 0, ""),
+		; A file of a drive's root: "D:" alone would name the folder last current on it.
+		"root", _NfpStep_Line("1,100000", 100000, " create rename:D:\new.bin/20 close open:D:\new.bin"),
 		"open1", _NfpStep_Line("0,0", 0, ""), "raise open1", _NfpStep_Line("0,0", 0, ""), "create", _NfpStep_Line("0,0", 0, " create"),
 		"write", _NfpStep_Line("0,0", 65536, " create delete close"), "short write", _NfpStep_Line("0,0", 65535, " create delete close"),
 		"read", _NfpStep_Line("0,0", 0, " create delete close"),
