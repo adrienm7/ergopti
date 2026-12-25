@@ -2182,6 +2182,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/ai/nav_event_owner/test_native_call_receipts.ahk
 #Include unit/ai/nav_event_owner/test_native_plan_marshalling.ahk
 #Include unit/ai/nav_event_owner/test_native_owner_lifecycle.ahk
+#Include unit/ai/nav_event_owner/test_transition_edges.ahk
 #Include unit/ai/nav_event_owner/terminal/test_terminal_registration_witnesses.ahk
 #Include unit/ai/nav_event_owner/terminal/test_terminal_registration_authority.ahk
 #Include unit/ai/nav_event_owner/terminal/test_terminal_registration_scope.ahk
