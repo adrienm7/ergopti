@@ -215,8 +215,8 @@ helpers.describe("prediction tooltip blocks: the reserved width", function()
 	helpers.it("measures each text of a frame once", function()
 		with_owner(function(owner, world)
 			show(owner, { { nw = "a" } }, { info = "Model", shortcut = "" })
-			-- Lines and chords for the sizing and for the drawing, hint, information, the two joined.
-			helpers.assert_eq(world.measured, 7)
+			-- Lines and chords for the sizing and for the drawing, hint, information.
+			helpers.assert_eq(world.measured, 6)
 		end)
 	end)
 end)
