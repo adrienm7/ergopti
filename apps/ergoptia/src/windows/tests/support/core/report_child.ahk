@@ -10,13 +10,13 @@
 
 #Requires AutoHotkey v2.0
 
-; @param Fixture {String} The script below tests\fixtures\.
+; @param Fixture {String} The script below tests\.
 ; @param Arguments {String} More arguments, already quoted.
 ; @returns {Map} Each « label: text » line of the report, by its label.
 TestReportOfChild(Fixture, Arguments := "") {
 	global _DriverDir, TEST_NATIVE_SETTLE_TIMEOUT_MS
 	Path := A_Temp . "\report_child_" . ProcessExist() . "_" . A_TickCount . "_" . Random(100000, 999999) . ".txt"
-	Run('"' . A_AhkPath . '" /ErrorStdOut "' . _DriverDir . "\tests\fixtures\" . Fixture . '" "' . Path . '" ' . Arguments, , "Hide", &ChildPid)
+	Run('"' . A_AhkPath . '" /ErrorStdOut "' . _DriverDir . "\tests\" . Fixture . '" "' . Path . '" ' . Arguments, , "Hide", &ChildPid)
 	try {
 		if ProcessWaitClose(ChildPid, TEST_NATIVE_SETTLE_TIMEOUT_MS / 1000)
 			throw Error("The child " . Fixture . " did not end within its bound.")

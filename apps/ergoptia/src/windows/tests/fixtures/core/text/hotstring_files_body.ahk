@@ -110,17 +110,17 @@ for Name, Text in Map(
 	"no output", 'k = { is_word = true }', "an action", 'k = { action = "run" }', "a workflow", 'k = { workflow = "w", is_word = true }', "an erased trigger", 'k = { erase_trigger = true }',
 	"no alternative", 'k = { alternatives = [ ], output = "o" }', "no conflict", 'k = { conflicts = [], output = "o" }', "a long language", 'k = { conflicts = ["deu"], output = "o" }', "one language", 'k = { conflicts = ["de"], output = "o" }',
 	"an unknown member", 'k = { output = "o", other = 1 }', "a trailing comma", 'k = { output = "o", }', "a comment after", 'k = { output = "o" } # why', "capitals", 'K-_9 = { OUTPUT = "o", IS_WORD = TRUE }', "a dotted key", 'a.b = { output = "o" }', "a space before", ' k = { output = "o" }', "a priority in letters", 'k = { output = "o", priority = high }', "a flag as text", 'k = { output = "o", is_word = "true" }', "nothing", "k = { }")
-	Story.One("line of " . Name, () => Line(Text))
+	Story.One("line of " . Name, Line.Bind(Text))
 Hint(Text) => Show(HS_EntryLineConflicts(Text)) . " template " . Show(HS_EntryLineTemplate(Text)) . " off " . Show(HS_EntryLineDisabled(Text)) . " priority " . Show(_ParseEntryPriority(Text, "usual"))
 for Name, Text in Map(
 	"all", 'k = { output = "o", conflicts = ["en", "de"], priority = 12, template = true, enabled = false }', "in the output", 'k = { output = "conflicts = 1 template = true enabled = false priority = 9" }',
 	"unknown languages", 'k = { conflicts = ["xx", "de", 5, "yy"] }', "one language as text", 'k = { conflicts = "de" }', "no assignment", "conflicts template= enabled= priority", "no table", 'k = "conflicts template= enabled= priority"', "unreadable", 'k = { template = , enabled = , priority = }',
 	"capitals", 'k = { Priority = 4, Template = true, Enabled = false }', "as text", 'k = { template = "no", enabled = "yes", priority = "4" }', "not a template", 'k = { template = false, enabled = true, priority = 101 }', "alternatives", 'k = { alternatives = ["a"] }', "a pick", 'k = { pick = "a" }', "a comment", 'k = { priority = 4 } # template = true, enabled = false, priority = 5', "a negative one", "k = { priority = -4 }", "another member", "k = { other = 1, priority = 8 }")
-	Story.One("hints of " . Name, () => Hint(Text))
+	Story.One("hints of " . Name, Hint.Bind(Text))
 Applied(Text) => (Options := Map("FinalResult", false), Show(HS_EntryApplyAction(Text, Options, "cat.sec")) . " " . Show(Options))
 for Name, Text in Map("a text", 'k = { output = "o" }', "an action", 'k = { action = "run", erase_trigger = true }', "a workflow", 'k = { action = "a", workflow = "w", erase_trigger = false }', "a wrong erase", 'k = { action = "a", erase_trigger = 2 }', "erase as 1", 'k = { action = "a", erase_trigger = 1 }', "erase as 0", 'k = { action = "a", erase_trigger = 0 }', "a refused action", 'k = { action = "bad" }', "nothing to do", "k = { erase_trigger = true }", "an erase with a text", 'k = { output = "o", erase_trigger = true }',
 	"a template", 'k = { output = "{x", template = true }', "a template with an action", 'k = { output = "o", template = true, action = "a" }', "several results", 'k = { template = true, workflow = "w", alternatives = ["a", "b"], pick = "x" }', "a template as text", 'k = { output = "o", template = "yes" }', "an unreadable template", "k = { template = }", "a template without assignment", "template = ", "no action table", 'k = "action = 1"', "an action without assignment", "'action =", "an unreadable action", "k = { action = }", "a pick alone", 'k = { output = "o", pick = "x" }')
-	Story.One("applied " . Name, () => Applied(Text)), Story.One("applied, refused, " . Name, () => Applied(Text), Map("template1", 0))
+	Story.One("applied " . Name, Applied.Bind(Text)), Story.One("applied, refused, " . Name, Applied.Bind(Text), Map("template1", 0))
 
 ; Sections of a file.
 Entries := '"a★" = { output = "★b", is_word = true, auto_expand = true, final_result = true }`nplain = { output = "p", is_case_sensitive = true, priority = 12 }`nstrict = { output = "s", is_case_sensitive_strict = true, is_word = true, conflicts = ["de", "fr"] }`noff = { output = "x", enabled = false }`nact = { action = "run" }`nbadact = { action = "bad" }`nsimple★ = "t★"`n"quoted\"" = "u"`nnot an entry`nk = 5'
@@ -171,17 +171,19 @@ Renewed() {
 	global _TomlFileSectionCounts := Map(), HotstringGroupConfig := Map()
 	return 1
 }
-for What in ["asked again", "changed", "changed elsewhere", "emptied"] {
+Meanwhile(What) {
 	Tell("read, " . What . " meanwhile", () => StrLen(ReadTomlFile("V:\shared\cat.toml")), Map("read1", () => Changed(What))), Tell("count, " . What . " meanwhile", () => CountTomlSection("cat", "one"), Map("read1", () => Changed(What))), Tell("group, " . What . " meanwhile", () => ParseTomlGroupConfig("cat").Sections.Count . " " . Show(HotstringGroupConfig.Count), Map("read1", () => Changed(What)))
 	Tell("admitted count, " . What . " meanwhile", () => CountTomlSection("cat", "one"), Map("counts1", () => (Changed(What), Map("one", 9)))), Disk["V:\shared\cat.toml"] := OSError(32), Tell("locked read, " . What . " meanwhile", () => ReadTomlFile("V:\shared\cat.toml"), Map("read1", () => Changed(What))), Disk["V:\shared\cat.toml"] := Body
 }
+for What in ["asked again", "changed", "changed elsewhere", "emptied"]
+	Meanwhile(What)
 Tell("count, its map renewed meanwhile", () => CountTomlSection("cat", "one"), Map("read1", Renewed)), Tell("group, its map renewed meanwhile", () => ParseTomlGroupConfig("cat").Sections.Count . " " . Show(HotstringGroupConfig.Count), Map("read1", Renewed))
 Tell("read twice", () => StrLen(ReadTomlFile("C:\bound.toml")) . "," . StrLen(ReadTomlFile("C:\bound.toml"))), Tell("read missing", () => ReadTomlFile("C:\missing.toml")), Tell("read by a revoked owner", () => (Late := _TomlLoaderBeginCacheRead("C:\bound.toml"), _TomlLoaderInvalidateCacheRead("C:\bound.toml"), Show(ReadTomlFile("C:\bound.toml", Late)) . Show(Late.readable)))
 Tell("read, kept, by an owner", () => (ReadTomlFile("C:\bound.toml"), Now := _TomlLoaderBeginCacheRead("C:\bound.toml"), StrLen(ReadTomlFile("C:\bound.toml", Now)) . Show(Now.readable))), Tell("read after a failure", () => (_TomlUnreadableFiles["C:\bound.toml"] := true, StrLen(ReadTomlFile("C:\bound.toml")))), Tell("end by an old owner", () => (Old := _TomlLoaderBeginCacheRead("C:\bound.toml"), _TomlLoaderBeginCacheRead("C:\BOUND.toml"), _TomlLoaderEndCacheRead(Old)))
 Tell("ended", () => _TomlLoaderEndCacheRead(_TomlLoaderBeginCacheRead("C:\bound.toml")))
 _HotstringExtensionPaths := Map("pack", "C:\bound.toml")
 for Name in ["cat", "Pack", "personal", "missing", ""]
-	Tell("log name of " . (Name == "" ? "nothing" : Name), () => HotstringCategoryLogName(Name))
+	Tell("log name of " . (Name == "" ? "nothing" : Name), HotstringCategoryLogName.Bind(Name))
 
 ; The metadata of a file.
 Meta(Text) => (Disk["C:\meta.toml"] := Text, Show(ParseTomlGroupConfig("cat", "C:\meta.toml")) . Show(HotstringGroupConfig.Count))
@@ -189,9 +191,9 @@ Every := 'delay = 1.5 # why`ncolor = "#a\\b"`nshow_tooltip = true`npriority = 42
 Lines := Map("the whole file", "# note`nlost = 1`n[_meta]`n" . Every . "`n`n[_meta.sections.A-_9]`n" . Every . '`n[_meta.section_delays]`na-_9 = 3`nnew = 4.25`nlong = 90`nbad key = 1`n[_meta.sections.new]`nshow_tooltip = false`n[_meta.sections.A-_9]`ncolor = "last"`n[other]`npriority = 1`n[[one]]`n[_meta]`npriority = 9',
 	"refused values", "[_meta]`ndelay = 90`npriority = 101`nshow_tooltip = yes`ncolor = red`nglyph = `n[_meta.sections.s]`ndelay = 90`npriority = 101`nshow_tooltip = no`ncolor = blue", "spaces", '  [_meta]  `r`n`tpriority=3`t`r`ndelay=2`r`ncolor="c"`r`nshow_tooltip=false`r`n[_meta.sections.s] # x`r`npriority=4`r`ndelay=5`r`n [_meta.section_delays] `r`ns=6 `r`n', "values not to be cut", '[_meta]`ndelay = 1.x`ndelay = -1`npriority = 4.0`nxdelay = 1`nxpriority = 2`nxcolor = "c"`nxshow_tooltip = true`nxglyph = 1', "nothing", "")
 for Name, Text in Lines
-	Tell("group of " . Name, () => Meta(Text))
+	Tell("group of " . Name, Meta.Bind(Text))
 Tell("group kept", () => (Meta("[_meta]`npriority = 1"), Meta("[_meta]`npriority = 2"))), Tell("group missing", () => Show(ParseTomlGroupConfig("missing")) . Show(HotstringGroupConfig.Has("missing"))), Tell("group locked", () => Show(ParseTomlGroupConfig("cat", "C:\locked.toml")) . HotstringGroupConfig.Count)
 Order(Text) => (Disk["C:\meta.toml"] := Text, ReadTomlSectionsOrder("cat", "C:\meta.toml"))
 for Name, Text in Map("some", 'x = 1`nsections_order = ["no"]`n[_meta]`n# c`ndelay = 1`nsections_order = ["a, b", "", 5, "c\""] # why', "none", "[_meta]`ndelay = 1", "another block", '[_meta]`n[other]`nsections_order = ["a"]', "an empty list", "[_meta]`nsections_order = []", "two", '[_meta]`nsections_order=["a"]`nsections_order=["b"]')
-	Tell("order of " . Name, () => Order(Text))
+	Tell("order of " . Name, Order.Bind(Text))
 Tell("order of the catalogue", () => ReadTomlSectionsOrder("cat")), Tell("order missing", () => ReadTomlSectionsOrder("missing"))

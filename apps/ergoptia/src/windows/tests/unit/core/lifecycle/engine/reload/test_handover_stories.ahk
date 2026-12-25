@@ -90,6 +90,6 @@ _HandoverStory_All() {
 	Expected := _HandoverStory_Previous()
 	Expected.Push(_HandoverStory_Next()*)
 	Expected.Push(_HandoverStory_Asks()*)
-	AssertChildReport(Expected, TestReportOfChild("core\lifecycle\reload_handover_body.ahk"))
+	AssertChildReport(Expected, TestReportOfChild("fixtures\core\lifecycle\reload_handover_body.ahk"))
 }
 Test("prepared reload: the keys are released in order, and every doubt starts an ordinary one (reload-handover-stories)", _HandoverStory_All)

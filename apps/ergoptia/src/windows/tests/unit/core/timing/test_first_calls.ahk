@@ -18,6 +18,6 @@ _TimingFirst_Answers() {
 
 _TimingFirst_All() {
 	Expected := _TimingFirst_Answers()
-	AssertChildReport(Expected, TestReportOfChild("core\events\first_calls_body.ahk"))
+	AssertChildReport(Expected, TestReportOfChild("fixtures\core\events\first_calls_body.ahk"))
 }
 Test("timings: before the boot no folder is guessed and no reload is measured (timings-first-calls)", _TimingFirst_All)

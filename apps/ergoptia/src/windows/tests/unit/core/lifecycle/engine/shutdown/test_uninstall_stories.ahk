@@ -110,6 +110,6 @@ _UninstallStory_All() {
 	Expected.Push(_UninstallStory_Asked()*)
 	Expected.Push(_UninstallStory_Commit()*)
 	Expected.Push(_UninstallStory_Folders()*)
-	AssertChildReport(Expected, TestReportOfChild("core\lifecycle\uninstall_body.ahk"))
+	AssertChildReport(Expected, TestReportOfChild("fixtures\core\lifecycle\uninstall_body.ahk"))
 }
 Test("removal: each step that fails stops the worker, closes its handles and says so (removal-stories)", _UninstallStory_All)

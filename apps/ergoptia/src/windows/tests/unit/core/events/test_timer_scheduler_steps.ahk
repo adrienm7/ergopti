@@ -165,6 +165,6 @@ _TimerStep_All() {
 	Expected.Push(_TimerStep_Asleep()*)
 	Expected.Push(_TimerStep_Cancel()*)
 	Expected.Push(_TimerStep_Native()*)
-	AssertChildReport(Expected, TestReportOfChild("core\events\timer_scheduler_body.ahk"))
+	AssertChildReport(Expected, TestReportOfChild("fixtures\core\events\timer_scheduler_body.ahk"))
 }
 Test("timer scheduler: every refused timer is undone, kept or told as it must (timer-scheduler-steps)", _TimerStep_All)

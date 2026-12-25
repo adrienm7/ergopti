@@ -259,6 +259,6 @@ _ChangeStep_All() {
 	Expected.Push(_ChangeStep_Moves()*)
 	Expected.Push(_ChangeStep_Writes()*)
 	Expected.Push(_ChangeStep_Gate()*)
-	AssertChildReport(Expected, TestReportOfChild("core\fs\file_changes_body.ahk"))
+	AssertChildReport(Expected, TestReportOfChild("fixtures\core\fs\file_changes_body.ahk"))
 }
 Test("file changes: every refused call is answered, undone and closed (file-changes-steps)", _ChangeStep_All)

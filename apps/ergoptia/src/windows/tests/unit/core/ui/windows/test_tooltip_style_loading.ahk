@@ -57,6 +57,6 @@ _StyleLoading_Refusals() {
 _StyleLoading_All() {
 	Expected := _StyleLoading_Constants()
 	Expected.Push(_StyleLoading_Refusals()*)
-	AssertChildReport(Expected, TestReportOfChild("core\ui\style_loading_body.ahk"))
+	AssertChildReport(Expected, TestReportOfChild("fixtures\core\ui\style_loading_body.ahk"))
 }
 Test("tooltip style: every constant comes from its own key, and a missing one ends the boot (tooltip-style-loading)", _StyleLoading_All)

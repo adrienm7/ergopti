@@ -90,6 +90,6 @@ _WarmupStory_All() {
 	Expected := _WarmupStory_Faults()
 	Expected.Push(_WarmupStory_Ends()*)
 	Expected.Push(_WarmupStory_Shared()*)
-	AssertChildReport(Expected, TestReportOfChild("core\ui\browser_warmup_body.ahk"))
+	AssertChildReport(Expected, TestReportOfChild("fixtures\core\ui\browser_warmup_body.ahk"))
 }
 Test("browser warm-up: whatever fails or ends during it, its window and its browser are given back (browser-warmup-stories)", _WarmupStory_All)

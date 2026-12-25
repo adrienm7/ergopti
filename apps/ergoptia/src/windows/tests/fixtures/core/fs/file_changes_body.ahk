@@ -127,7 +127,7 @@ Told("real path absent", Real, "DirExist1"), Told("real path of a root", Real, ,
 for Call in ["full", "long"]
 	Told("real path cut " . Call, Real, , , "GetLong|$", Call . "2", 12 + 2 * (Call == "long"))
 for Name in ["*", "?"]
-	Told("real path with " . Name, () => FSResolveDirectoryPath("a" . Name))
+	Told("real path with " . Name, FSResolveDirectoryPath.Bind("a" . Name))
 
 Told("exists", () => FSStrictExists("C:\o")), Told("unknown", () => FSStrictExists("C:\o"), "GetFileAttributesW1")
 Told("delete", () => FSDeleteStrict("C:\o")), Told("undeleted", () => FSDeleteStrict("C:\o"), "DeleteFileW1")

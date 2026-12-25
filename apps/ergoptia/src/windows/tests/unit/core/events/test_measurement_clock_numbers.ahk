@@ -48,6 +48,6 @@ _ClockStep_Readings() {
 
 _ClockStep_All() {
 	Expected := _ClockStep_Readings()
-	AssertChildReport(Expected, TestReportOfChild("core\events\boot_clock_body.ahk"))
+	AssertChildReport(Expected, TestReportOfChild("fixtures\core\events\boot_clock_body.ahk"))
 }
 Test("measurement clock: each number comes from its own field, and a refusal is told (measurement-clock-numbers)", _ClockStep_All)

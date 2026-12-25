@@ -65,6 +65,6 @@ _ReadingChoice_Scripts() {
 _ReadingChoice_All() {
 	Expected := _ReadingChoice_Choices()
 	Expected.Push(_ReadingChoice_Scripts()*)
-	AssertChildReport(Expected, TestReportOfChild("core\ui\reading_choices_body.ahk"))
+	AssertChildReport(Expected, TestReportOfChild("fixtures\core\ui\reading_choices_body.ahk"))
 }
 Test("reading choices: one is saved, then shown in every page still open (reading-choices-steps)", _ReadingChoice_All)

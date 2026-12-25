@@ -68,6 +68,6 @@ _ProfileStep_Swept() {
 _ProfileStep_All() {
 	Expected := _ProfileStep_Profiles()
 	Expected.Push(_ProfileStep_Swept()*)
-	AssertChildReport(Expected, TestReportOfChild("core\ui\webview_profiles_body.ahk"))
+	AssertChildReport(Expected, TestReportOfChild("fixtures\core\ui\webview_profiles_body.ahk"))
 }
 Test("browser profile: only a browser that ended lets its folder go (webview-profile-steps)", _ProfileStep_All)

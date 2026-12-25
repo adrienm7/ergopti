@@ -242,6 +242,6 @@ _HotstringFileStep_All() {
 	Expected.Push(_HotstringFileStep_Sections()*)
 	Expected.Push(_HotstringFileStep_Counts()*)
 	Expected.Push(_HotstringFileStep_Metadata()*)
-	AssertChildReport(Expected, TestReportOfChild("core\text\hotstring_files_body.ahk"))
+	AssertChildReport(Expected, TestReportOfChild("fixtures\core\text\hotstring_files_body.ahk"))
 }
 Test("hotstring files: an entry is read, counted and registered as it is written (hotstring-files-steps)", _HotstringFileStep_All)
