@@ -12,7 +12,9 @@
  * FEATURES & RATIONALE:
  * 1. Package sources only: the app mounts are byte copies and `_generated/`
  *    belongs to its generators.
- * 2. No coverage analysis: the command runner cannot attribute a mutant to a
+ * 2. The mutants no input can observe are listed with their reason in
+ *    editor.equivalents.json.
+ * 3. No coverage analysis: the command runner cannot attribute a mutant to a
  *    test, so every mutant runs the whole harness.
  * ==============================================================================
  */
