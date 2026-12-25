@@ -356,7 +356,7 @@ helpers.describe("dynamic rule families: the rows", function()
 		with_storage()
 		local dh = manager()
 		local Engine = require("hotstrings.engine.dynamic.core")
-		local today = Engine.today_date_strings()
+		local today = Engine.today_date_strings(function() return os.date("*t") end)
 
 		for _, family in ipairs(dh.rule_families()) do
 			if family.section == "datefr" then

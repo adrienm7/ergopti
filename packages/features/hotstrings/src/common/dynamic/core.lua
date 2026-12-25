@@ -357,10 +357,11 @@ end
 -- ==========================================
 -- ==========================================
 
--- Capture one local-calendar snapshot for all components. Separate os.date
--- calls can cross midnight and combine a weekday with another calendar day.
-local function date_strings()
-	local day = os.date("*t")
+--- Writes one calendar day in the three formats. One reading serves all of them:
+--- separate readings can cross midnight and pair a weekday with another day.
+--- @param day table The driver's local day: year, month, day and wday.
+--- @return table {iso, fr, long_fr}
+local function date_strings(day)
 	local days = { "dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi" }
 	local months = { "janvier", "février", "mars", "avril", "mai", "juin",
 		"juillet", "août", "septembre", "octobre", "novembre", "décembre" }
@@ -373,18 +374,21 @@ end
 
 --- Registers the three standard date rules (ISO, French short, French long).
 --- @param trigger string The trigger character, used only for logging.
-function M.register_date_rules(trigger)
+--- @param today function () -> table, the driver's local day, read at each expansion.
+function M.register_date_rules(trigger, today)
+	assert(type(today) == "function", "the date rules need the driver's calendar")
 	local t = trigger or "★"
-	M.add_rule("td", "date", function() return os.date("%Y_%m_%d") end, true)
-	M.add_rule("dt", "datefr", function() return os.date("%d/%m/%Y") end, true)
-	M.add_rule("date", "datelongfr", function() return date_strings().long_fr end, true)
+	M.add_rule("td", "date", function() return date_strings(today()).iso end, true)
+	M.add_rule("dt", "datefr", function() return date_strings(today()).fr end, true)
+	M.add_rule("date", "datelongfr", function() return date_strings(today()).long_fr end, true)
 	Logger.info(LOG, "Date rules registered (trigger='%s').", t)
 end
 
 --- Resolves all section date previews from one local-calendar snapshot.
+--- @param today function () -> table, the driver's local day.
 --- @return table {iso, fr, long_fr}
-function M.today_date_strings()
-	return date_strings()
+function M.today_date_strings(today)
+	return date_strings(today())
 end
 
 return M
