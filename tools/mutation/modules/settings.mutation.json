@@ -795,6 +795,41 @@
 			"original": "\"a declared LLM value has one load rule\"",
 			"replacement": "\"\"",
 			"reason": "Ran both versions side by side over 4393 generated config.toml documents (load, current_view, save, merge_saved_data): identical transcripts. The message is read only when the assert fails, which cannot happen with these two literal tables."
+		},
+		{
+			"file": "{ergoptia.linux}/onboarding/ui/bridge.lua",
+			"source": "Logger.error(LOG, \"Onboarding cannot replace an outstanding scalar compensation owner.\")",
+			"original": "Logger.error(LOG, \"Onboarding cannot replace an outstanding scalar compensation owner.\")",
+			"replacement": "do end",
+			"reason": "Each finish builds a new publication owner, which holds no compensation yet, so this refusal cannot occur. Tried: the rollback cases side by side; identical calls and logs."
+		},
+		{
+			"file": "{ergoptia.linux}/onboarding/ui/bridge.lua",
+			"source": "local folder = assert(path:match(\"^(.*)/[^/]*$\"), \"a config.toml path names its folder\")",
+			"original": "\"a config.toml path names its folder\"",
+			"replacement": "\"\"",
+			"reason": "Every caller passes an absolute config.toml path, which always has a folder, so the message is never raised. Tried: the initial data and finish cases."
+		},
+		{
+			"file": "{ergoptia.linux}/onboarding/ui/menu_start_at_login.lua",
+			"source": "local on_change, known_state, reading, generation = nil, nil, false, 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The generation is only compared for equality with a value captured from it."
+		},
+		{
+			"file": "{ergoptia.linux}/onboarding/ui/menu_start_at_login.lua",
+			"source": "generation = generation + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "Any step that changes the generation drops the older background answer; it is only compared for equality."
+		},
+		{
+			"file": "{ergoptia.linux}/onboarding/ui/menu_start_at_login.lua",
+			"source": "generation = generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Any step that changes the generation drops the older background answer; it is only compared for equality."
 		}
 	]
 }
