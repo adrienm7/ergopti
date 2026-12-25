@@ -21,6 +21,11 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const SYSTEMS = ['windows', 'macos', 'linux'];
 const sorted = (values) => [...values].sort();
 
+// The table's page explains every kind of reason in words of its own.
+const explained = Object.values(Parity.REASON_KINDS);
+assert.equal(new Set(explained).size, 6);
+for (const words of explained) assert.match(words, /^\w+ .+ [\w)]+$/);
+
 // ==============================
 // ======= 1/ Spellings =======
 // ==============================
@@ -59,6 +64,10 @@ const SPELLINGS = [
 			...['q:llm.display.multi_line', 'q:llm_multi_line', 'q:multi_line']
 		]
 	],
+	[
+		feature('llm.streaming'),
+		['LLM_STREAMING', 'llm_streaming', 'q:llm.streaming', 'q:llm_streaming', 'q:streaming']
+	],
 	[feature('llm.delay'), ['LLM_DELAY', 'llm_delay', 'q:delay', 'q:llm.delay', 'q:llm_delay']],
 	[feature('a.b_cde'), ['A_B_CDE', 'B_CDE', 'a_b_cde', 'q:a.b_cde', 'q:a_b_cde', 'q:b_cde']],
 	[
@@ -90,6 +99,18 @@ const SPELLINGS = [
 	[
 		{ kind: 'menu', path: 'm.row', id: 'row', command: null, feature_path: 'nodots' },
 		['q:m.row', 'q:row']
+	],
+	[
+		{ kind: 'menu', path: 'm.row', id: 'row', feature_path: 'keys.word_jump.enabled' },
+		[
+			'WordJump',
+			'KEYS_WORD_JUMP_ENABLED',
+			'q:keys.word_jump',
+			'q:keys.word_jump.enabled',
+			'q:m.row',
+			'q:row',
+			'word_jump'
+		]
 	]
 ];
 for (const [entry, expected] of SPELLINGS)
@@ -341,7 +362,11 @@ const declared = (owner_rule) => ({
 const DECLARED = [
 	[FEATURE, { owners: { linux: { 'a.b': owned } } }, 'owners.linux."a.b"'],
 	[FEATURE, { owners: { linux: { 'a.*': owned } } }, 'owners.linux."a.*"'],
-	[FEATURE, { owners: { linux: { 'a.b.c': owned, 'a.': owned, 'b*': owned } } }, null],
+	[
+		FEATURE,
+		{ owners: { linux: { 'a.b.c': owned, 'a.': owned, 'b*': owned, 'a.x*': owned } } },
+		null
+	],
 	[FEATURE, { owners: { macos: { 'a.b': owned } } }, null],
 	[FEATURE, { section_owners: { linux: { a: owned } } }, 'section_owners.linux."a"'],
 	[FEATURE, { section_owners: { linux: { b: owned } } }, null],
