@@ -117,8 +117,7 @@ class LocalServerModelsOwner extends _LocalServerModelsTimerNativeAdapter {
 		} catch as Err {
 			try this._Report("dispatch", Err, Id)
 			finally {
-				if !A_IsSuspended
-					this._Deliver(Record, Map("ok", false, "status", 0, "body", "", "models", [], "probe_error", true))
+				this._Deliver(Record, Map("ok", false, "status", 0, "body", "", "models", [], "probe_error", true))
 			}
 			return false
 		} finally {
@@ -239,8 +238,6 @@ class LocalServerModelsOwner extends _LocalServerModelsTimerNativeAdapter {
 				return
 			}
 			if Http.WaitForResponse(0) {
-				if A_IsSuspended
-					return
 				Receipt := Map("ok", Http.Status == 200 && Http.ResponseEncodingValid, "status", Http.Status, "body", Http.ResponseText)
 				if Http.Status == 0 && Http.HasOwnProp("NativeDispatchRefused") && Http.NativeDispatchRefused == true
 					Receipt["probe_error"] := true
@@ -253,8 +250,6 @@ class LocalServerModelsOwner extends _LocalServerModelsTimerNativeAdapter {
 				return
 			}
 			if ((this._Clock() - Record["started_at"]) & 0xFFFFFFFF) >= this.Options["timeout_ms"] {
-				if A_IsSuspended
-					return
 				if !this._Deliver(Record, Map("ok", false, "status", 0, "body", "", "models", [])) && A_IsSuspended
 					return
 				this._CancelRecord(Record)
@@ -262,15 +257,11 @@ class LocalServerModelsOwner extends _LocalServerModelsTimerNativeAdapter {
 		} catch as Err {
 			try {
 				this._Report("poll", Err, Record["id"])
-				if !A_IsSuspended
-					this._Deliver(Record, Map("ok", false, "status", 0, "body", "", "models", []))
+				this._Deliver(Record, Map("ok", false, "status", 0, "body", "", "models", []))
 			} finally this._CancelRecord(Record)
 		} finally {
-			PreviousCritical := Critical("On")
-			try Record["busy"] := false
-			finally Critical(PreviousCritical)
-			if this._Owns(Record)
-				this._Schedule(Record)
+			Record["busy"] := false
+			this._Schedule(Record)
 		}
 	}
 
