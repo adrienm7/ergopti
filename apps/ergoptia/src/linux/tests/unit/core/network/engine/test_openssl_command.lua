@@ -131,6 +131,7 @@ helpers.describe("OpenSSL command refusals and frames", function()
 		end)
 		_G.tostring = original
 		if not ok then error(err, 0) end
+		assert(prefixes[1]:match("^ERGOPTI_OPENSSL_EXIT_STATUS_0x1_%d+=$"), "an address and a number, apart: " .. prefixes[1])
 		assert(prefixes[1] ~= prefixes[2] and prefixes[2] ~= prefixes[3] and prefixes[1] ~= prefixes[3], "one frame per call")
 		local output, reason = scripted(function() return "useful\n" .. prefixes[1] .. "0\n" end, "openssl")
 		eq(output, nil)

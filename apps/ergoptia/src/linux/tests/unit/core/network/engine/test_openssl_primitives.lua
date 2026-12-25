@@ -171,7 +171,11 @@ helpers.describe("OpenSSL SHA-256 binding", function()
 			eq(copy.update(TWO_BLOCKS:sub(2)), true)
 			eq(copy.digest(), TWO_BLOCKS_DIGEST)
 			eq(stream.digest(), ABC)
-			for _, value in ipairs({ 7, {}, false }) do eq(pcall(stream.update, value), false, "a digest takes bytes only") end
+			for _, value in ipairs({ 7, {}, false }) do
+				local accepted, refusal = pcall(stream.update, value)
+				eq(accepted, false, "a digest takes bytes only")
+				helpers.assert_contains(refusal, "a digest update takes bytes")
+			end
 			eq(stream.digest(), ABC)
 		end)
 	end)
