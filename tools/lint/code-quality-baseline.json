@@ -2,11 +2,11 @@
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
 		"files": 4192,
-		"total": 18416,
-		"complex_function": 3147,
-		"dead_export": 859,
+		"total": 18408,
+		"complex_function": 3143,
+		"dead_export": 857,
 		"long_function": 4938,
-		"duplicate_block": 3363,
+		"duplicate_block": 3361,
 		"long_file": 5791,
 		"import_cycle": 318
 	},
@@ -1634,10 +1634,9 @@
 			"import_cycle": 1
 		},
 		"apps/ergoptia/src/linux/core/process/adapters/host_environment.lua": {
-			"dead_export": 5
+			"dead_export": 3
 		},
 		"apps/ergoptia/src/linux/core/process/adapters/lifecycle.lua": {
-			"complex_function": 2,
 			"import_cycle": 1
 		},
 		"apps/ergoptia/src/linux/core/process/adapters/owned_process.lua": {
@@ -1650,7 +1649,6 @@
 			"long_function": 1
 		},
 		"apps/ergoptia/src/linux/core/process/adapters/program_runner.lua": {
-			"complex_function": 2,
 			"long_function": 1
 		},
 		"apps/ergoptia/src/linux/core/process/adapters/runner.lua": {
@@ -2105,7 +2103,7 @@
 		},
 		"apps/ergoptia/src/linux/platform/focus/cosmic_toplevel_worker.lua": {
 			"dead_export": 8,
-			"duplicate_block": 5,
+			"duplicate_block": 4,
 			"long_file": 1,
 			"long_function": 2
 		},
@@ -12688,7 +12686,6 @@
 		},
 		"packages/services/clipboard/src/linux/adapters/owner_worker.lua": {
 			"complex_function": 2,
-			"duplicate_block": 1,
 			"long_file": 1,
 			"long_function": 2
 		},
