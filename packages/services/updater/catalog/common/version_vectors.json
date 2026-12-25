@@ -29,6 +29,8 @@
 		{ "id": "equal_v_prefix", "a": "v2.5.0", "b": "2.5.0", "expect": 0 },
 		{ "id": "capital_v_prefix", "a": "V2.6.0", "b": "2.5.0", "expect": 1 },
 		{ "id": "blanks_around_tag", "a": " v2.6.0\r\n", "b": "2.5.0", "expect": 1 },
+		{ "id": "prerelease_words_by_case", "a": "1.0.0-Beta", "b": "1.0.0-alpha", "expect": -1 },
+		{ "id": "prerelease_same_word_two_cases", "a": "1.0.0-dev", "b": "1.0.0-DEV", "expect": 1 },
 		{ "id": "patch_gt", "a": "2.5.1", "b": "2.5.0", "expect": 1 },
 		{ "id": "patch_lt", "a": "2.5.0", "b": "2.5.1", "expect": -1 },
 		{ "id": "minor_gt", "a": "2.6.0", "b": "2.5.9", "expect": 1 },

@@ -1804,7 +1804,7 @@ _Updater_ComparePreId(A, B) {
 	if (aNumeric and bNumeric) {
 		return _Updater_CompareDecimal(A, B)
 	}
-	Cmp := StrCompare(A, B)
+	Cmp := StrCompare(A, B, true)
 	return (Cmp > 0) ? 1 : (Cmp < 0) ? -1 : 0
 }
 
