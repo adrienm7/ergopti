@@ -1902,7 +1902,9 @@ Updater_DownloadAndInstall(Release, Request := unset, IsSuspended := unset, Rebu
 	if Reservation.RetryStale
 		return false
 	if Reservation.ShouldDrop {
-		_Updater_RequestMayPublish(Request, BoundarySuspended, NotifyFn)
+		; A pause during the checks above stopped the install: the click is
+		; answered now, or at the end of that pause.
+		_Updater_RequestMayPublish(Request, BoundarySuspended, NotifyFn, true)
 		return false
 	}
 	if Reservation.RecoveryBusy {
