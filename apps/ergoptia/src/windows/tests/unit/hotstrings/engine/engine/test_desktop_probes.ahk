@@ -91,7 +91,7 @@ _TDK_InlineCompletionIsRead() {
 			AssertEqual(Program, Context["ProcName"])
 			AssertEqual(0, Ran.Count, "the expansion waits for the answer")
 			UIASW_Complete(Posted[Posted.Length][2], UIASWState.worker_generation, Row[1], Row[2])
-			Deadline := A_TickCount + 1000
+			Deadline := A_TickCount + TEST_NATIVE_SETTLE_TIMEOUT_MS
 			while Ran.Count == 0 && A_TickCount < Deadline
 				Sleep(5)
 			AssertEqual(1, Ran.Count, "then is typed once")

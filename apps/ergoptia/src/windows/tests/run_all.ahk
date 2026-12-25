@@ -2345,6 +2345,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/hotstrings/engine/engine/test_injection_plan.ahk
 #Include unit/hotstrings/engine/template/test_vectors.ahk
 #Include unit/hotstrings/engine/template/test_calculator.ahk
+#Include unit/hotstrings/engine/template/test_filter_limits.ahk
 #Include unit/hotstrings/engine/template/test_several_results.ahk
 #Include unit/hotstrings/engine/template/test_choices.ahk
 #Include unit/hotstrings/engine/template/test_chord_keys.ahk
