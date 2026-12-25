@@ -10,3 +10,4 @@ local helpers = require("tests.helpers")
 
 require("tests.lua.metrics.vault_keyring_contract").register(helpers)
 require("tests.lua.metrics.vault_custody_contract").register(helpers)
+require("tests.lua.metrics.vault_file_edge_contract").register(helpers)
