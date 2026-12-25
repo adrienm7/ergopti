@@ -1,4 +1,4 @@
-﻿; tests/unit/core/ui/webview/test_reading_choices.ahk
+﻿; tests/unit/core/ui/webview/steps/test_reading_choices.ahk
 
 ; ==============================================================================
 ; MODULE: Reading Choices
@@ -9,7 +9,7 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
-#Include %A_LineFile%\..\..\..\..\..\support\core\report_child.ahk
+#Include %A_LineFile%\..\..\..\..\..\..\support\core\report_child.ahk
 
 ; Texts several lines share.
 class ReadingChoicePiece {
