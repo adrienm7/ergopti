@@ -222,6 +222,12 @@
 				"where": "class=\"hs-rankings\"",
 				"count": 1,
 				"reason": "Grid that places the two ranking tables side by side or stacked; the tables carry the meaning."
+			},
+			{
+				"tag": "div",
+				"where": "class=\"page-top-row\"",
+				"count": 1,
+				"reason": "The row of the title, the tabs, the search and the filters: a box of its own because Orca joins the children of a flex landmark into one line and its next-landmark command then never leaves the tabs. Layout only, no element means a row of a header."
 			}
 		],
 		"modal.js": [
