@@ -180,3 +180,13 @@ test('more lost presses than a pairing can follow are refused', () => {
 		message: 'The presses and the characters of this report do not match.'
 	});
 });
+
+test('a character worth as much as two unpaired events stays paired', () => {
+	assert.deepEqual(lost('p0 c1600'), []);
+	assert.deepEqual(lost('p0 c1601'), [0]);
+});
+
+test('a long report with every press answered loses none', () => {
+	const words = Array.from({ length: 21 }, (_, index) => `p${index * 1000} c${index * 1000 + 5}`);
+	assert.deepEqual(lost(words.join(' ')), []);
+});

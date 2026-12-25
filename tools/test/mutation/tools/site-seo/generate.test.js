@@ -125,3 +125,12 @@ test('a base path decides which images belong to the build, also after the share
 		'https://seo.test/dev/in.png'
 	]);
 });
+
+test('the base path reaches the image list of a build that needs no share image', async (t) => {
+	const root = folder(t, {
+		'index.html': page('/').replace('<p>x</p>', '<p><img src="in.png" alt="i"></p>')
+	});
+	const written = await generate(C, root, { base: '/dev' });
+	assert.deepEqual(written, BASE_FILES);
+	assert.match(read(root, 'sitemap-images.xml'), /<image:loc>https:\/\/seo\.test\/dev\/in\.png</);
+});
