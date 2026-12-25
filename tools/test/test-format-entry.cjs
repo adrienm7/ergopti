@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Formatter Entry Point
  * DESCRIPTION:
- * What each command of tools/lint/format.cjs reads, writes, refuses and prints,
+ * What each command of the formatter (format.cjs) reads, writes, refuses and prints,
  * on planted checkouts with a stand-in for Ruff, and how the whole-tree check
  * splits its work.
  *
@@ -24,6 +24,7 @@ const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { rel } = require('../lib/repo-paths.cjs');
 const { withScratchRepository } = require('./lib/scratch-repository.cjs');
 const format = require('../lint/format.cjs');
 
@@ -70,7 +71,8 @@ async function said(args, input) {
 const CLEAN = 'const x = { a: 1 };\n';
 const MESSY = 'const  x = {a:1}\n';
 const USAGE =
-	'usage: node tools/lint/format.cjs --check | --check-changed | --write | --staged | --ruff-version';
+	`usage: node ${rel('tools.lint', 'format.cjs')} --check | --check-changed | --write | ` +
+	'--staged | --ruff-version';
 
 /** Runs a body on a fresh checkout with the repository's Prettier settings. */
 function onCheckout(body) {
@@ -177,17 +179,17 @@ async function stagedFiles({ root, write, read, git }) {
 /** --check and --write cover the whole tree with both formatters. */
 async function wholeTree({ root, write, read, remove, git }) {
 	const run = (mode, command = ruff) => said([mode], { root, ruff: command });
-	write('src/a.js', CLEAN);
+	write('tree/a.js', CLEAN);
 	git('add', '-A');
 	assert.deepEqual(await run('--check'), { status: 0, lines: [] });
 	assert.deepEqual(ran(), ['format --check .']);
-	write('src/b.js', MESSY);
+	write('tree/b.js', MESSY);
 	assert.deepEqual(await run('--check'), {
 		status: 1,
 		lines: ['Formatting differs: run npm run format.']
 	});
 	assert.deepEqual(await run('--write'), { status: 0, lines: [] });
-	assert.equal(read('src/b.js'), CLEAN);
+	assert.equal(read('tree/b.js'), CLEAN);
 	assert.deepEqual(ran(), ['format --check .', 'format .']);
 	write('ruff-fails', '');
 	assert.deepEqual(await run('--write'), {
@@ -210,12 +212,12 @@ async function wholeTree({ root, write, read, remove, git }) {
 	});
 	assert.deepEqual(ran(), [], 'another Ruff formats nothing');
 	// The one-file writer other tools use.
-	write('src/c.js', MESSY);
-	format.prettierWrite(['src/c.js'], root);
-	assert.equal(read('src/c.js'), CLEAN);
-	write('src/d.js', 'const = ;\n');
-	assert.throws(() => format.prettierWrite(['src/d.js'], root), {
-		message: 'prettier --write failed (status 2) on src/d.js'
+	write('tree/c.js', MESSY);
+	format.prettierWrite(['tree/c.js'], root);
+	assert.equal(read('tree/c.js'), CLEAN);
+	write('tree/d.js', 'const = ;\n');
+	assert.throws(() => format.prettierWrite(['tree/d.js'], root), {
+		message: 'prettier --write failed (status 2) on tree/d.js'
 	});
 }
 

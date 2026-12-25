@@ -30,49 +30,49 @@ const plant = (file, text) => {
 	fs.writeFileSync(path.join(root, file), text);
 };
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
-const trees = { 'src/os': '', 'src/all': 'all/' };
-const audit = (more) => auditHeaders({ root, trees, mounts: ['src/os/mod/mount'], ...more });
+const trees = { 'tree/os': '', 'tree/all': 'all/' };
+const audit = (more) => auditHeaders({ root, trees, mounts: ['tree/os/mod/mount'], ...more });
 
 // Each file: its text, then the text a rewrite leaves.
 const GOOD = {
-	'src/os/mod/a.lua': '--- mod/a.lua\nreturn 1\n',
-	'src/os/mod/b.ahk': '\uFEFF; mod/b.ahk\r\nx := 1\r\n',
-	'src/os/mod/c.sh': '#!/bin/sh\n# mod/c.sh\n',
-	'src/os/mod/deep/d.js': '/**\n * mod/deep/d.js\n */\n',
-	'src/all/mod/e.py': '#   all/mod/e.py   \n',
-	'src/all/mod/f.swift': '// swift-tools-version:5.9\n// all/mod/f.swift\n'
+	'tree/os/mod/a.lua': '--- mod/a.lua\nreturn 1\n',
+	'tree/os/mod/b.ahk': '\uFEFF; mod/b.ahk\r\nx := 1\r\n',
+	'tree/os/mod/c.sh': '#!/bin/sh\n# mod/c.sh\n',
+	'tree/os/mod/deep/d.js': '/**\n * mod/deep/d.js\n */\n',
+	'tree/all/mod/e.py': '#   all/mod/e.py   \n',
+	'tree/all/mod/f.swift': '// swift-tools-version:5.9\n// all/mod/f.swift\n'
 };
 const STALE = {
-	'src/os/mod/g.lua': ['-- old/g.lua\nreturn 1\n', '--- mod/g.lua\nreturn 1\n'],
-	'src/os/mod/h.ahk': ['\uFEFF;; h.ahk\r\nx := 1\r\n', '\uFEFF; mod/h.ahk\r\nx := 1\r\n'],
-	'src/os/mod/i.sh': ['#!/bin/sh\n# i.sh\necho\n', '#!/bin/sh\n# mod/i.sh\necho\n'],
-	'src/os/mod/j.py': ['# j.py\n', '# mod/j.py\n'],
-	'src/os/mod/k.toml': ['# k.toml\n', '# mod/k.toml\n'],
-	'src/os/mod/l.cjs': ['/**\n\t* l.cjs\n */\n', '/**\n\t* mod/l.cjs\n */\n'],
-	'src/os/mod/m.mjs': ['// m.mjs\n', '// mod/m.mjs\n'],
-	'src/os/mod/n.js': ['// n.js\n', '// mod/n.js\n'],
-	'src/all/mod/o.swift': ['// mod/o.swift\n', '// all/mod/o.swift\n']
+	'tree/os/mod/g.lua': ['-- old/g.lua\nreturn 1\n', '--- mod/g.lua\nreturn 1\n'],
+	'tree/os/mod/h.ahk': ['\uFEFF;; h.ahk\r\nx := 1\r\n', '\uFEFF; mod/h.ahk\r\nx := 1\r\n'],
+	'tree/os/mod/i.sh': ['#!/bin/sh\n# i.sh\necho\n', '#!/bin/sh\n# mod/i.sh\necho\n'],
+	'tree/os/mod/j.py': ['# j.py\n', '# mod/j.py\n'],
+	'tree/os/mod/k.toml': ['# k.toml\n', '# mod/k.toml\n'],
+	'tree/os/mod/l.cjs': ['/**\n\t* l.cjs\n */\n', '/**\n\t* mod/l.cjs\n */\n'],
+	'tree/os/mod/m.mjs': ['// m.mjs\n', '// mod/m.mjs\n'],
+	'tree/os/mod/n.js': ['// n.js\n', '// mod/n.js\n'],
+	'tree/all/mod/o.swift': ['// mod/o.swift\n', '// all/mod/o.swift\n']
 };
 const MISSING = {
-	'src/os/mod/p.lua': 'return 1',
-	'src/os/mod/q.lua': '--- A module, see q.lua',
-	'src/os/mod/r.lua': '--- mod/other.lua',
-	'src/os/mod/s.js': '/**',
-	'src/os/mod/t.js': '/**\n * Text\n */',
-	'src/os/mod/u.sh': '#!/bin/sh',
-	'src/os/mod/v.lua': ''
+	'tree/os/mod/p.lua': 'return 1',
+	'tree/os/mod/q.lua': '--- A module, see q.lua',
+	'tree/os/mod/r.lua': '--- mod/other.lua',
+	'tree/os/mod/s.js': '/**',
+	'tree/os/mod/t.js': '/**\n * Text\n */',
+	'tree/os/mod/u.sh': '#!/bin/sh',
+	'tree/os/mod/v.lua': ''
 };
 const IGNORED = [
-	'src/os/loose.lua',
-	'src/os/launcher/a.swift',
-	'src/os/install/a.sh',
-	'src/os/tests/a.lua',
-	'src/os/mod/tests/a.lua',
-	'src/os/mod/vendor/a.lua',
-	'src/os/mod/_generated/a.lua',
-	'src/os/mod/node_modules/a.js',
-	'src/os/mod/mount/a.lua',
-	'src/os/mod/a.md'
+	'tree/os/loose.lua',
+	'tree/os/launcher/a.swift',
+	'tree/os/install/a.sh',
+	'tree/os/tests/a.lua',
+	'tree/os/mod/tests/a.lua',
+	'tree/os/mod/vendor/a.lua',
+	'tree/os/mod/_generated/a.lua',
+	'tree/os/mod/node_modules/a.js',
+	'tree/os/mod/mount/a.lua',
+	'tree/os/mod/a.md'
 ];
 
 try {
@@ -105,10 +105,10 @@ try {
 		assert.equal(read(file), text, file);
 	assert.deepEqual(audit().stale, [], 'a rewritten header is the right one');
 
-	plant('src/empty/mod/a.md', '');
+	plant('tree/empty/mod/a.md', '');
 	assert.throws(
-		() => audit({ trees: { ...trees, 'src/empty': '' } }),
-		/^Error: src\/empty holds no source file to check$/
+		() => audit({ trees: { ...trees, 'tree/empty': '' } }),
+		/^Error: tree\/empty holds no source file to check$/
 	);
 } finally {
 	fs.rmSync(root, { recursive: true, force: true });
