@@ -238,7 +238,10 @@ local function tail_for_error(s)
 	local n = #s
 	local start = n > FAILURE_TAIL_CHARS and (n - FAILURE_TAIL_CHARS + 1) or 1
 	local tail = s:sub(start)
-	if start > 1 then tail = tail:gsub("^[^\n]*\n", "") end
+	if start > 1 then
+		-- A byte bound can fall inside an accented letter: its second half goes.
+		tail = tail:gsub("^[\128-\191]+", ""):gsub("^[^\n]*\n", "")
+	end
 	for marker, _ in pairs(KNOWN_MARKERS) do
 		tail = tail:gsub(marker .. "\n?", "")
 	end
@@ -583,22 +586,19 @@ function M.check_and_install_deps(on_complete, replay_token, native_choice)
 		_terminal_outcome = nil
 		return true
 	end
-	local function settle_preflight_failure(message)
-		local current = _pause_controller.is_current(token, authorization)
-		if current then
-			_bootstrap_state = "failed"
-			_last_failure_message = message
-			_pause_controller.complete(token)
-		elseif not _pause_controller.is_committed(token) then
-			_pause_controller.complete(token)
-		end
+	--- Ends a launch a pause took over. A committed intent is a replay: the next
+	--- resume launches it, so its waiters stay queued for that verdict.
+	local function settle_stale_intent()
+		if _pause_controller.is_committed(token) then return false end
+		_pause_controller.complete(token)
 		settle_registered_callbacks()
 		return false
 	end
-	local function settle_stale_intent()
-		if not _pause_controller.is_committed(token) then
-			_pause_controller.complete(token)
-		end
+	local function settle_preflight_failure(message)
+		if not _pause_controller.is_current(token, authorization) then return settle_stale_intent() end
+		_bootstrap_state = "failed"
+		_last_failure_message = message
+		_pause_controller.complete(token)
 		settle_registered_callbacks()
 		return false
 	end
@@ -635,13 +635,13 @@ function M.check_and_install_deps(on_complete, replay_token, native_choice)
 		-- Only install_native_for_selection() installs, under its issued choice.
 		Logger.warn(LOG, "Ergopti's own Ollama is not installed (%s); nothing is downloaded without the offer.",
 			tostring(resolve_err))
-		if _pause_controller.is_current(token, authorization) then
-			_bootstrap_state = "missing"
-			_last_failure_message = i18n.get("ollama.runtime_missing_body")
-			_pause_controller.complete(token)
-		elseif not _pause_controller.is_committed(token) then
-			_pause_controller.complete(token)
+		if not _pause_controller.is_current(token, authorization) then
+			settle_stale_intent()
+			return true
 		end
+		_bootstrap_state = "missing"
+		_last_failure_message = i18n.get("ollama.runtime_missing_body")
+		_pause_controller.complete(token)
 		settle_registered_callbacks()
 		Logger.success(LOG, "Ollama bootstrap settled without an install (not installed).")
 		return true
@@ -1083,12 +1083,12 @@ function M.check_and_install_deps(on_complete, replay_token, native_choice)
 		_bootstrap_state = "failed"
 		_last_failure_message = message
 		_terminal_outcome = false
-		if fire_pending_callbacks(false, owner_is_current) ~= true then
-			discard_pending_callbacks()
-		else
+		-- A caller may pause the script from its own answer: the others stay queued
+		-- and the resume answers them, as after an ordinary failure.
+		if fire_pending_callbacks(false, owner_is_current) == true then
 			_terminal_outcome = nil
+			_pause_controller.complete(token)
 		end
-		_pause_controller.complete(token)
 		terminate_task_owner(owner, "Ollama dependency bootstrap timeout")
 		return true
 	end, "Ollama dependency bootstrap deadline")
@@ -1159,7 +1159,8 @@ function M.check_and_install_deps(on_complete, replay_token, native_choice)
 		else
 			terminate_task_owner(owner, "Ollama bootstrap commit rollback")
 		end
-		if not _pause_controller.is_committed(token) then
+		-- No pause replays a committed intent whose choice lapsed: it ends here.
+		if not _pause_controller.is_committed(token) or _pause_controller.is_current(token, authorization) then
 			_pause_controller.complete(token)
 			discard_pending_callbacks()
 		end

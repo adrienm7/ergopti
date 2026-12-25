@@ -35,7 +35,9 @@
 ---    readable only by its owner (/proc/<pid>/environ is mode 0400), never
 ---    through an argument. probe_lock_async reads the default collection's
 ---    Locked property over D-Bus, which never prompts, so a background retry
----    does not open an unlock prompt behind the user's back.
+---    does not open an unlock prompt behind the user's back. A session without
+---    a default collection answers "none": a store there opens the service's
+---    « choose a password for the new keyring » window, which takes the focus.
 --- ==============================================================================
 
 local M = {}
@@ -214,6 +216,9 @@ local function listed(name)
 end
 
 local LOCKED = "the keyring is locked, or its unlock prompt was dismissed"
+
+--- Why nothing is stored unasked in a session that never made a keyring.
+M.NO_KEYRING = "this session has no default keyring yet"
 
 --- @param name string
 --- @return string|nil token, string|nil reason ("absent" when no item matches)
@@ -484,7 +489,7 @@ function M.clear_async(reference, timeout_ms, callback)
 	if unavailable then callback(false, unavailable) return end
 	if _backend then
 		local ok, reason = _backend.clear(name)
-		callback(ok == true, ok == true and nil or tostring(reason))
+		if ok == true then callback(true) else callback(false, tostring(reason)) end
 		return
 	end
 	return run_async(tool(), {
@@ -500,10 +505,12 @@ function M.clear_async(reference, timeout_ms, callback)
 end
 
 --- Reads whether the default collection is locked, without ever prompting.
---- "unknown" when D-Bus cannot say (no gdbus, no service, no default
---- collection yet): a store may then be tried under its own deadline.
---- @param timeout_ms number
---- @param callback function Receives ("locked"|"unlocked"|"unknown", reason|nil).
+--- "none" when the service answers that no default collection exists: a store
+--- would ask for a new keyring's password, so only a person may start it.
+--- "unknown" when D-Bus cannot say (no gdbus, no service): a store may then be
+--- tried under its own deadline.
+--- @param timeout_ms number Deadline of each question.
+--- @param callback function Receives ("locked"|"unlocked"|"none"|"unknown", reason|nil).
 --- @return table|nil operation The running child, for cancel().
 function M.probe_lock_async(timeout_ms, callback)
 	assert(type(callback) == "function", "probe_lock_async(): a callback is required")
@@ -516,15 +523,34 @@ function M.probe_lock_async(timeout_ms, callback)
 		callback("unknown", "gdbus is not installed")
 		return
 	end
-	return run_async(_probe_tool_override or SystemCommands.path("gdbus"), {
-		"call", "--session", "--dest", "org.freedesktop.secrets",
-		"--object-path", "/org/freedesktop/secrets/aliases/default",
-		"--method", "org.freedesktop.DBus.Properties.Get", "org.freedesktop.Secret.Collection", "Locked",
-	}, nil, timeout_ms, function(status, output, stderr, reason)
-		if status == 0 and output:find("<true>", 1, true) then callback("locked") return end
-		if status == 0 and output:find("<false>", 1, true) then callback("unlocked") return end
-		callback("unknown", reason or failure_reason(stderr, status))
-	end)
+	local running, cancelled = nil, false
+	local function ask(object, method, args, on_answer)
+		local argv = { "call", "--session", "--dest", "org.freedesktop.secrets", "--object-path", object, "--method", method }
+		for _, value in ipairs(args) do argv[#argv + 1] = value end
+		running = run_async(_probe_tool_override or SystemCommands.path("gdbus"), argv, nil, timeout_ms, on_answer)
+	end
+	ask("/org/freedesktop/secrets/aliases/default", "org.freedesktop.DBus.Properties.Get",
+		{ "org.freedesktop.Secret.Collection", "Locked" }, function(status, output, stderr, reason)
+			if status == 0 and output:find("<true>", 1, true) then callback("locked") return end
+			if status == 0 and output:find("<false>", 1, true) then callback("unlocked") return end
+			local refusal = reason or failure_reason(stderr, status)
+			if cancelled then return end
+			ask("/org/freedesktop/secrets", "org.freedesktop.Secret.Service.ReadAlias", { "default" },
+				function(alias_status, alias)
+					-- The null object path: the alias names no collection
+					if alias_status == 0 and alias:find("'/'", 1, true) then
+						callback("none", M.NO_KEYRING)
+					else
+						callback("unknown", refusal)
+					end
+				end)
+		end)
+	return {
+		cancel = function()
+			cancelled = true
+			if type(running) == "table" and type(running.cancel) == "function" then return running:cancel() end
+		end,
+	}
 end
 
 --- Replaces the asynchronous process starter (tests). nil restores it.

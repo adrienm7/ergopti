@@ -33,6 +33,10 @@ local ModelBrowser = require("ai.ui.model_browser")
 
 helpers.describe("model_browser — parse_billions", function()
 	local pb = ModelBrowser._parse_billions
+	helpers.it("converts thousands (K) to billions", function()
+		helpers.assert_eq(pb("500K"), 0.0005)
+	end)
+
 	helpers.it("parses a 'B' billions string", function()
 		helpers.assert_eq(pb("8.03B"), 8.03)
 		helpers.assert_eq(pb("3B"), 3)

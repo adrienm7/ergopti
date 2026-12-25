@@ -19,12 +19,9 @@
  * does not contain, and no job, test or lint pass could notice: the notes are a
  * heredoc, the uploads are a YAML list, and neither is derived from the other.
  *
- * It is worse than a dead link in the notes. The website resolves its download
- * buttons through a STRICT asset-name lookup (`release.assets[name] ?? null` in
- * `apps/site/src/web/lib/js/getGitHubRelease.js`), and two components ask for that exact
- * name — `apps/site/src/web/routes/ergoptia/Platforms.svelte` and
- * `StickyCta.svelte`. A missing asset does not degrade: the Linux download
- * button renders as `href="#"`.
+ * It is worse than a dead link in the notes. The website's download buttons
+ * name the same files (`apps/site/src/web/lib/server/downloads.server.js`), so
+ * a missing asset breaks the button of a system too.
  *
  * FEATURES & RATIONALE:
  * 1. Both sides are derived from the pipeline (tools/test/ci-pipeline.cjs) after
@@ -305,8 +302,8 @@ for (const [name, where] of linked) {
 			`        2. the \`path:\` list of the assets-* \`actions/upload-artifact\` step in the box that builds it:\n` +
 			`        ${inventory}\n` +
 			`      Either attach the file or drop the row. Left as is, every published release carries a ` +
-			`dead link, and the site is worse off still: apps/site/src/web/lib/js/getGitHubRelease.js looks assets up by ` +
-			`exact name, so Platforms.svelte and StickyCta.svelte fall back to href="#".`
+			`dead link, and the site is worse off still: the download buttons of ` +
+			`apps/site/src/web/lib/server/downloads.server.js name the same file.`
 	);
 }
 

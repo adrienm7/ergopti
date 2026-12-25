@@ -1,0 +1,8 @@
+{
+	"name": "@ergopti/keyboard",
+	"version": "0.0.0",
+	"private": true,
+	"description": "What the keyboard does beyond typing: CapsWord, the navigation layer, key combinations, keys tapped twice, and the remapping each system needs for them.",
+	"license": "MIT",
+	"main": "src/common/engine/caps_word_auto_off.lua"
+}

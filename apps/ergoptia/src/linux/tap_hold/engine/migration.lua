@@ -20,6 +20,7 @@
 
 local M = {}
 
+local FileHead = require("core.fs.engine.file_head")
 local Migrate = require("tap_hold.engine.migrate")
 local Shapes = require("tap_hold.engine.shapes")
 local Paths = require("core.fs.engine.paths")
@@ -32,7 +33,7 @@ local _registry = nil
 --- The validated shared registry, read once.
 --- @return table registry See migrate.parse_registry.
 function M.registry()
-	if _registry == nil then _registry = Migrate.load_registry(Paths.shared("tap_hold/data/migrations.toml")) end
+	if _registry == nil then _registry = Migrate.load_registry(Paths.shared("tap_hold/data/migrations.toml"), FileHead.read) end
 	return _registry
 end
 

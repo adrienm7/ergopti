@@ -90,7 +90,7 @@ end
 --- once per transition rather than on every call.
 --- @return string kind, string desktop
 local function probe()
-	local session = (env("XDG_SESSION_TYPE") or ""):lower()
+	local session = tostring(env("XDG_SESSION_TYPE")):lower()
 	local desktop = env("XDG_CURRENT_DESKTOP") or env("DESKTOP_SESSION") or ""
 
 	if env("WAYLAND_DISPLAY") then

@@ -397,19 +397,19 @@ check(
 	'run_all.ahk must include unit/gestures/engine/test_gestures.ahk'
 );
 
-// 6. The website reads the same canonical registry.
-const SITE_LOADER = fs.readFileSync(
-	path.join(repoPaths.abs('site'), 'routes', 'ergoptia', 'site-data.server.js'),
+// 6. The presentation film reads the same canonical registry.
+const FILM_LOADER = fs.readFileSync(
+	repoPaths.abs('video', 'src', 'common', 'scripts', 'driver-facts.mjs'),
 	'utf8'
 );
 check(
-	/ACTIONS_ROOT[\s\S]*?shortcuts[/\\]data[/\\]actions/.test(SITE_LOADER) &&
-		/resolve\(ACTIONS_ROOT,\s*'actions\.toml'\)/.test(SITE_LOADER),
-	'the Ergopti+ site must read the canonical modules/actions/actions.toml registry'
+	/ACTIONS_ROOT[\s\S]*?shortcuts[/\\]data[/\\]actions/.test(FILM_LOADER) &&
+		/resolve\(ACTIONS_ROOT,\s*'actions\.toml'\)/.test(FILM_LOADER),
+	'the presentation film must read the canonical modules/actions/actions.toml registry'
 );
 check(
-	!/modules[/\\]gestures/.test(SITE_LOADER),
-	'the Ergopti+ site still reads the retired shared modules/gestures path'
+	!/modules[/\\]gestures/.test(FILM_LOADER),
+	'the presentation film still reads the retired shared modules/gestures path'
 );
 
 if (errors.length > 0) {

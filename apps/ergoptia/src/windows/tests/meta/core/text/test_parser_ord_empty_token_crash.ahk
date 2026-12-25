@@ -75,7 +75,7 @@ _POETC_AnchorLoopsGuardKeyAccess() {
 	Src := _DriverSymbolFileSource("LLM_Parser_StripThinking")
 	Seg := _DriverFuncBody("_LLM_Parser_ProcessPredictionImpl")
 	Assert(Seg != "", "_LLM_Parser_ProcessPredictionImpl declaration must exist in parser.ahk")
-	; The anchor loops walk stripped_ops / ops which can hold "ins" ops (t2 only,
+	; The anchor and chunk loops walk ops, which can hold "ins" ops (t2 only,
 	; no t1). A raw t1 access on such an op throws "Key not found"; the fix reads
 	; it via .Has("t1") so Ord() never sees an absent value.
 	Needle := ".Has(" . Chr(34) . "t1" . Chr(34) . ")"

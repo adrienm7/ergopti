@@ -32,6 +32,7 @@ const APPS = rel('ergoptia.macos', 'apps');
 
 // 1. No compiled script is committed, and no source hands openssl a password on its command line.
 const listing = spawnSync('git', ['-C', REPO_ROOT, 'ls-files', '-z', '*.scpt', '*.applescript'], {
+	maxBuffer: 64 * 1024 * 1024,
 	encoding: 'utf8'
 });
 assert.equal(listing.status, 0, listing.stderr);

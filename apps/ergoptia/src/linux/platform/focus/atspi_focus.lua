@@ -322,14 +322,14 @@ local function traverse(backend, retain_focus)
 			if visit(child, depth + 1) then focused_descendant = true end
 			if backend.release then backend.release(child) end
 		end
-
 		-- WebKit marks its root pane, document and actual HTML input FOCUSED.
 		-- Only a unique leaf identifies one destination; siblings still count
 		-- separately. A password ancestor never authorizes an ordinary child.
 		if focused and focused_descendant and role == 40 then failed = true end
 		if focused and not focused_descendant then
-			local identity = type(backend.identity) == "function"
-				and backend.identity(node) or { name = "", attributes = {} }
+			-- A failed read stays nil: it never passes for a field known to have no name.
+			local identity = { name = "", attributes = {} }
+			if type(backend.identity) == "function" then identity = backend.identity(node) end
 			if type(identity) ~= "table" then failed = true; return false end
 			focused_count = focused_count + 1
 			focused_role = role
@@ -550,8 +550,8 @@ end
 
 --- Asks the retained focused field one count, nil when it has no readable text interface.
 local function ask_count(handles, question)
-	local backend = handles and handles.focus and handles.backend
-	local count = type(backend) == "table" and backend[question] and backend[question](handles.focus)
+	local ask = type(handles and handles.focus and handles.backend) == "table" and handles.backend[question]
+	local count = type(ask) == "function" and ask(handles.focus)
 	return type(count) == "number" and count >= 0 and count % 1 == 0 and count or nil
 end
 

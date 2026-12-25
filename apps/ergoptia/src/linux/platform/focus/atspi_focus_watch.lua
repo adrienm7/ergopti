@@ -57,7 +57,6 @@ function M.new(options)
 	-- back off. start() does not clear it: a later worker would find the switch
 	-- on ("enabled") only because this one turned it on.
 	local switched_on = false
-	local cleanup_ok = true
 	-- Whether a caret frame arrived since take_caret_move() last answered.
 	local caret_moved = false
 	-- The last paste announced to the worker, and the last one a field took.
@@ -93,10 +92,9 @@ function M.new(options)
 		if transport then
 			local closed = transport.close() == true
 			local removed = transport.cleanup() == true
-			cleanup_ok = closed and removed
-			if cleanup_ok then transport = nil end
+			if closed and removed then transport = nil end
 		end
-		return cleanup_ok and transport == nil
+		return transport == nil
 	end
 	--- A revocation listener cannot borrow cancellation or endpoint ownership.
 	--- The receipt is cleared before notification; retire its exact native owner
@@ -136,7 +134,6 @@ function M.new(options)
 		-- A new worker reads the caret itself: none of an earlier one is kept.
 		caret_field, caret_moved = nil, false
 		paste, paste_taken = 0, 0
-		watcher.started_at = now_ms()
 		local ok, owned = pcall(create_transport)
 		if not ok or type(owned) ~= "table" then fail("transport unavailable"); return false end
 		transport = owned
@@ -161,7 +158,7 @@ function M.new(options)
 		local now = now_ms()
 		if type(message) ~= "table" or type(message.sequence) ~= "number" or message.sequence % 1 ~= 0
 			or message.sequence ~= sequence + 1 or type(message.at_ms) ~= "number"
-			or message.at_ms ~= message.at_ms or message.at_ms < 0 or message.at_ms > now
+			or message.at_ms < 0 or message.at_ms > now
 			or type(message.request) ~= "number" or message.request % 1 ~= 0 or message.request < 0
 			or message.request > request then return false end
 		if last_at and message.at_ms < last_at then return false end
@@ -379,14 +376,13 @@ function M.new(options)
 	function watcher.wait_ready()
 		local ok, uv = pcall(require, "luv")
 		if not ok or not active then return false end
-		watcher.started_at = now_ms()
-		while now_ms() - watcher.started_at <= lease_ms do
+		local started_at = now_ms()
+		while now_ms() - started_at <= lease_ms do
 			uv.run("nowait")
 			if watcher.pump() then return true end
 			if failed then return false end
 			uv.sleep(Timings.ms("privacy", "focus_pump_sleep_ms"))
 		end
-		publish(nil)
 		return false
 	end
 

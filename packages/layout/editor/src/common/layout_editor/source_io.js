@@ -52,6 +52,17 @@ var LayoutSourceIO = (function () {
 	const FN_MODIFIER = { id: 'fn', mode: 'held', keys: ['Fn'] };
 	const REPEAT_ACTION = /^repeat_count_([0-9]+)$/;
 	const DEAD_KEY_PREFIX = 'dead_';
+	// The records saved beside an import's XML that a conversion carries whole.
+	// config-key-literal-ok: fields of the versioned layout format, not application config.
+	const ADDED_RECORDS = [
+		'modifiers',
+		'keys',
+		'remap',
+		'shortcuts',
+		'tap_holds',
+		'windows',
+		'magic'
+	];
 
 	const own = (value, key) => Object.prototype.hasOwnProperty.call(value, key);
 	const copy = (value) => JSON.parse(JSON.stringify(value));
@@ -187,7 +198,8 @@ var LayoutSourceIO = (function () {
 			report[report.findIndex((entry) => entry.target === row.target)] = row;
 		};
 		try {
-			set(LayoutSourceCompiler.exportMacos(doc, tables()).report);
+			// The page holds the source alone: it has no icon file to pass.
+			set(LayoutSourceCompiler.exportMacos(doc, tables(), undefined, null).report);
 		} catch (error) {
 			set(refusedRow('macos', 'bundle', error));
 		}
@@ -197,13 +209,19 @@ var LayoutSourceIO = (function () {
 		]) {
 			try {
 				const compiled = LayoutSourceCompiler.targetKeylayout(doc, tables(), platform);
+				const omitted = LayoutSourceCompiler.driverOmissions(
+					doc,
+					tables(),
+					platform,
+					compiled.omitted
+				);
 				set({
 					target,
-					status: compiled.omitted.length ? 'partial' : 'emulated',
+					status: omitted.length ? 'partial' : 'emulated',
 					artifact: 'emulation',
 					reason: 'compiled_keylayout_installed_by_composer_host',
 					blockers: [],
-					omitted: compiled.omitted
+					omitted
 				});
 			} catch (error) {
 				set(refusedRow(target, 'emulation', error));
@@ -225,7 +243,7 @@ var LayoutSourceIO = (function () {
 				throw new SourceIOError('source_export_unavailable', 'physical.base');
 			return { filename: `${doc.layout.id}.keylayout`, text: exportKeylayout(doc) };
 		}
-		const [file] = LayoutSourceCompiler.exportMacos(doc, tables(), variant).files;
+		const [file] = LayoutSourceCompiler.exportMacos(doc, tables(), variant, null).files;
 		return { filename: file.path, text: file.text };
 	}
 
@@ -238,7 +256,7 @@ var LayoutSourceIO = (function () {
 	function macosBundleArchive(doc) {
 		if (isPreserved(doc))
 			throw new SourceIOError('source_export_unavailable', 'imported_keylayout');
-		const { files } = LayoutSourceCompiler.exportMacos(doc, tables(), 'bundle');
+		const { files } = LayoutSourceCompiler.exportMacos(doc, tables(), 'bundle', null);
 		const root = files[0].path.split('/')[0];
 		return { filename: `${root}.zip`, bytes: LayoutZipWriter.pack(files) };
 	}
@@ -332,7 +350,7 @@ var LayoutSourceIO = (function () {
 	/**
 	 * The macOS download the export drop-down chooses (`exports.macos.format`,
 	 * `bundle` by default): the bundle as one ZIP, or the single .keylayout of
-	 * ISO or ANSI, zipped only when an icon file travels beside it. A preserved
+	 * ISO or ANSI (the page passes no icon file, so none travels beside it). A preserved
 	 * import downloads unchanged, as its own variant only.
 	 * @param {object} doc
 	 * @param {'bundle'|'iso'|'ansi'} [format] - Defaults to the source's choice.
@@ -346,7 +364,7 @@ var LayoutSourceIO = (function () {
 			const file = keylayoutFile(doc, variant);
 			return { filename: file.filename, mime: 'application/xml', text: file.text };
 		}
-		const { files } = LayoutSourceCompiler.exportMacos(doc, tables(), format);
+		const { files } = LayoutSourceCompiler.exportMacos(doc, tables(), format, null);
 		if (files.length === 1 && files[0].encoding === 'utf8')
 			return { filename: files[0].path, mime: 'application/xml', text: files[0].text };
 		const root = files[0].path.split('/')[0].replace(/\.keylayout$/, '');
@@ -598,9 +616,64 @@ var LayoutSourceIO = (function () {
 	}
 
 	/**
+	 * An added dead key beside the file's: the two state and action names are the
+	 * only things they can still share, and references go by id, so the added one
+	 * takes a free state and lets the compiler derive its action name.
+	 * @param {object} entry - The added dead key, its id unused by the file.
+	 * @param {object[]} fileKeys - The file's dead keys.
+	 * @returns {object}
+	 */
+	function besideDeadKey(entry, fileKeys) {
+		const states = new Set(fileKeys.map((dead) => dead.state || dead.id));
+		const kept = Object.assign({}, entry);
+		if (fileKeys.some((dead) => own(kept, 'action_id') && dead.action_id === kept.action_id))
+			delete kept.action_id;
+		if (!states.has(kept.state || kept.id)) return kept;
+		let n = 2;
+		while (states.has(`${kept.id}_${n}`)) n++;
+		return Object.assign(kept, { state: `${kept.id}_${n}` });
+	}
+
+	/**
+	 * Adds the records a preserved document holds beside its XML to that XML's
+	 * conversion: its names, its board and every record of ADDED_RECORDS as they
+	 * are, its export settings over the file's, and its layers and dead keys after
+	 * the file's. One whose id the file already uses gives way, which lost reports.
+	 * @param {object} doc - The preserved document.
+	 * @param {object} converted - The structured source its XML converts to.
+	 * @param {string[]} lost - The conversion's losses, completed in place.
+	 * @returns {object} A new validated document.
+	 */
+	function withAddedRecords(doc, converted, lost) {
+		const added = copy(doc);
+		const next = Object.assign({}, converted, {
+			layout: added.layout,
+			physical: Object.assign(added.physical, converted.physical)
+		});
+		for (const field of ADDED_RECORDS) if (own(added, field)) next[field] = added[field];
+		let replaced = false;
+		for (const field of ['layers', 'dead_keys']) {
+			const ids = new Set((converted[field] || []).map((entry) => entry.id));
+			const kept = (added[field] || []).filter((entry) => !ids.has(entry.id));
+			const file = converted[field] || [];
+			const beside = field === 'dead_keys' ? kept.map((entry) => besideDeadKey(entry, file)) : kept;
+			if (kept.length) next[field] = file.concat(beside);
+			if (kept.length < (added[field] || []).length) replaced = true;
+		}
+		if (replaced) lost.push('keylayout_added_records');
+		if (own(added, 'exports')) {
+			const macos = Object.assign({}, (converted.exports || {}).macos, added.exports.macos);
+			next.exports = Object.assign({}, converted.exports, added.exports);
+			if (Object.keys(macos).length) next.exports.macos = macos;
+		}
+		return LayoutSource.validate(next);
+	}
+
+	/**
 	 * Converts a preserved import into structured records through the shared
 	 * compiler's importer, which compiles back to the same behaviour and refuses
-	 * what the records cannot hold. Only the original bytes are lost.
+	 * what the records cannot hold. The original bytes are lost, and an added
+	 * layer or dead key the file's own replaces (withAddedRecords).
 	 * @param {object} doc - A preserved document.
 	 * @returns {{doc: object, lost: string[]}}
 	 */
@@ -613,17 +686,10 @@ var LayoutSourceIO = (function () {
 			convention,
 			tables()
 		);
-		return { doc: structured, lost: ['keylayout_original_xml'] };
+		const lost = ['keylayout_original_xml'];
+		return { doc: withAddedRecords(doc, structured, lost), lost };
 	}
 
-	/**
-	 * Converts a preserved import the importer refuses, approximately, through
-	 * the composer reader: five character levels, dead keys with chaining and
-	 * terminators. The page offers it only after that refusal, with this list.
-	 * @param {object} doc - A preserved document.
-	 * @returns {{doc: object, lost: string[]}} The editable source and what the
-	 *   projection cannot hold (stable codes the page translates).
-	 */
 	/**
 	 * The keys of one composer level and the dead keys they reach, from a
 	 * composer source (a parsed .keylayout or a built-in reference). Dead-key
@@ -702,21 +768,18 @@ var LayoutSourceIO = (function () {
 		const editable = {
 			format: doc.format,
 			version: doc.version,
-			layout: copy(doc.layout),
 			physical: { base: 'iso' },
 			layers
 		};
 		if (converted.deadKeys.length) editable.dead_keys = converted.deadKeys;
-		for (const field of ['modifiers', 'keys', 'remap', 'shortcuts', 'windows', 'exports'])
-			if (own(doc, field)) editable[field] = copy(doc[field]);
-		LayoutSource.validate(editable);
-		return { doc: editable, lost };
+		return { doc: withAddedRecords(doc, editable, lost), lost };
 	}
 
 	/**
 	 * A new editable source that starts as another layout: a registry layout
 	 * through the generator's exact importer, else (the importer refuses it, or
-	 * a built-in reference with no .keylayout) its five character levels.
+	 * a built-in reference with no .keylayout) its five character levels. The copy
+	 * is another layout: it takes no macOS file name or keyboard id from the original.
 	 * @param {{id: string, name: string, parsed: object, text?: string, convention?: string}} entry
 	 *   One of fillSources.
 	 * @param {string} id - The new layout's identifier.
@@ -728,6 +791,10 @@ var LayoutSourceIO = (function () {
 			try {
 				const exact = convertImport(importKeylayout(entry.text, id, entry.convention)).doc;
 				exact.layout = Object.assign({}, exact.layout, { id, name });
+				// macOS tells layouts apart by these two: without them the compiler
+				// derives the copy's from its own id, so both layouts can be installed.
+				delete exact.exports.macos.internal_name;
+				delete exact.exports.macos.keyboard_id;
 				return { doc: LayoutSource.validate(exact), lost: [] };
 			} catch (error) {
 				if (!(error instanceof LayoutSource.SourceError)) throw error;
@@ -890,8 +957,8 @@ var LayoutSourceIO = (function () {
 		return LayoutSource.validate(next);
 	}
 
-	/** One source mapping as a layers.toml binding, or a refusal. */
-	function navBinding(mapping, data) {
+	/** One source mapping spelled as a layers.toml binding, or a refusal. */
+	function navBindingText(mapping, data) {
 		if (own(mapping, 'action')) {
 			const repeat = REPEAT_ACTION.exec(mapping.action);
 			if (repeat) return `repeat_count:${Number(repeat[1])}`;
@@ -909,6 +976,14 @@ var LayoutSourceIO = (function () {
 			return `keystroke:${tokens.concat([mapping.key]).join('+')}`;
 		}
 		throw new SourceIOError('nav_mapping_unsupported', JSON.stringify(mapping));
+	}
+
+	/** One source mapping as a binding the layers.toml reader accepts, or a refusal. */
+	function navBinding(mapping, data) {
+		const binding = navBindingText(mapping, data);
+		if (LayerModel.parseBinding(binding, data).type === 'invalid')
+			throw new SourceIOError('nav_binding_invalid', binding);
+		return binding;
 	}
 
 	/**

@@ -96,8 +96,9 @@ local LOGS_DIR_KEY   = AppDirs.override_key
 
 -- Driver root — derived at module-load time so standalone source-tree launches
 -- can read their adjacent paths.toml before M.init(). M.init() may override it.
+-- This module sits in settings/engine/, two folders below that root.
 local _src      = debug.getinfo(1, "S").source:sub(2)
-local _base_dir = NativePath.directory_prefix(NativePath.dirname(_src) or "") or "./"
+local _base_dir = NativePath.directory_prefix(NativePath.dirname(NativePath.dirname(_src) or "") or "") or "./"
 
 -- Computed at module load, not in init(), for the same reason: anything written
 -- under the config dir must land outside the source tree by construction, even

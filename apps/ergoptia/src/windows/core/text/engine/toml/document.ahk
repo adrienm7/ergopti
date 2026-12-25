@@ -38,6 +38,32 @@ global _TOML_ParseRepeatOwners := Map("document", Map(), "flat", Map())
 ; reads it instead of a copy.
 global TOML_SHARED_PARSE_ENTRIES := 4
 
+/**
+ * Spells each carriage return that stands alone as a line feed. It ends a line
+ * for every TOML reader of the project: read as part of its line, it glued the
+ * setting before it to the one after it. The text keeps its length, so a
+ * position in one is a position in the other.
+ * @param {String} Text TOML source.
+ * @returns {String} The text, unchanged when it holds none.
+ */
+TOML_LoneReturnsAsLineFeeds(Text) {
+	return InStr(Text, "`r", true) ? RegExReplace(Text, "\r(?!\n)", "`n") : Text
+}
+
+/**
+ * The line break a writer gives the lines it adds to a file.
+ * @param {String} Source The file's text.
+ * @returns {String} CRLF when the file holds one, else LF.
+ */
+TOML_AddedLineBreak(Source) {
+	return InStr(Source, "`r`n", true) ? "`r`n" : "`n"
+}
+
+/** Returns the line break that ends a text, or "" when none does. */
+_TOML_FinalLineBreak(Text) {
+	return RegExMatch(Text, "(?:\r\n|\r|\n)\z", &Ending) ? Ending[0] : ""
+}
+
 /** Returns a case-sensitive semantic table without native configuration effects. */
 _TOML_DocumentTable() {
 	Table := Map()
@@ -383,6 +409,9 @@ _TOML_ParseDocumentRecords(Source, &Records, &Physical) {
 	static Patterns := _TOML_DocumentSimpleMemberPatterns()
 	if SubStr(Source, 1, 1) == Chr(0xFEFF)
 		Source := SubStr(Source, 2)
+	; Records are found in the text whose line breaks all end in a line feed, and
+	; their physical text is cut from the exact source at the same positions.
+	Exact := Source, Source := TOML_LoneReturnsAsLineFeeds(Source)
 	Root := _TOML_DocumentTable(), Current := Root, CurrentPath := [], NativeSection := ""
 	Declared := Map(), Dotted := Map(), Arrays := Map(), Sealed := Map()
 	Records := [], Physical := [], Position := 1
@@ -392,7 +421,7 @@ _TOML_ParseDocumentRecords(Source, &Records, &Physical) {
 		; blank runs the writers render between sections.
 		if SubStr(Source, Position, 1) == Chr(10) {
 			Position += 1
-			Physical.Push({ Kind: "trivia", Section: NativeSection, Text: Chr(10) })
+			Physical.Push({ Kind: "trivia", Section: NativeSection, Text: SubStr(Exact, Start, 1) })
 			continue
 		}
 		; A one-line assignment of simple tokens, nearly every line of a
@@ -408,14 +437,14 @@ _TOML_ParseDocumentRecords(Source, &Records, &Physical) {
 		}
 		if Simple {
 			Position := LineEnd ? LineEnd + 1 : LineStop
-			RawRecord := SubStr(Source, Start, Position - Start)
+			RawRecord := SubStr(Exact, Start, Position - Start)
 			KeyText := Assignment["key"], Raw := Assignment["value"]
 			_TOML_DocumentAssign(Current, CurrentPath, NativeSection, KeyText, Raw, RawRecord,
 				Declared, Dotted, Arrays, Sealed, Records, Physical)
 			continue
 		}
 		Record := _TOML_DocumentToken(Source, &Position, Chr(10))
-		RawRecord := SubStr(Source, Start, Position - Start)
+		RawRecord := SubStr(Exact, Start, Position - Start)
 		if Record == "" {
 			Physical.Push({ Kind: "trivia", Section: NativeSection, Text: RawRecord })
 			continue
@@ -677,11 +706,11 @@ TOML_AdmitWriterCandidate(Source, Before, After, Candidate, Updates, Prefixes) {
 
 
 ; Only an explicit assignment or namespace replacement owns a physical value.
-; The same case-insensitive native Maps select the actual flat writer targets;
-; semantic source admission independently rejects collapsed namespace aliases.
+; TOML names are exact, as the native Maps selecting the writer's targets are: a
+; name differing in case is another section, whose lines are the user's.
 _TOML_RecordSectionDropped(Section, Prefixes) {
 	for Prefix in Prefixes {
-		if Section = Prefix || InStr(Section, Prefix . ".") == 1
+		if Section == Prefix || InStr(Section, Prefix . ".", true) == 1
 			return true
 	}
 	return false
@@ -709,6 +738,9 @@ _TOML_RetainForeignRecords(Source, Candidate, Updates, Prefixes, Physical := 0, 
 			Owners[Update.Section] := Map()
 		Owners[Update.Section][Update.Key] := Update
 	}
+	; The candidate is rendered with line feeds: its lines take the source's break.
+	Eol := TOML_AddedLineBreak(Source)
+	Rendered := (Text) => StrReplace(Text, "`n", Eol)
 	Foreign := false
 	for Record in Physical {
 		if Record.Kind == "assignment" && !_TOML_RecordOwned(Record, Owners, Prefixes)
@@ -727,23 +759,23 @@ _TOML_RetainForeignRecords(Source, Candidate, Updates, Prefixes, Physical := 0, 
 		return Candidate
 	for Record in Canonical {
 		if Record.Kind == "trivia" {
-			Spacing .= Record.Text
+			Spacing .= Rendered(Record.Text)
 			continue
 		}
 		if Record.Kind == "header" {
 			if Spacing != "" && Separator == ""
 				Separator := Spacing
 			Spacing := ""
-			Headers[Record.Section] := Record.Text
+			Headers[Record.Section] := Rendered(Record.Text)
 			Rows[Record.Section] := Map()
 			Order.Push(Record.Section)
 		} else if Record.Kind == "assignment"
-			Rows[Record.Section][Record.Key] := Record.Text
+			Rows[Record.Section][Record.Key] := Rendered(Record.Text)
 	}
 	Content := "", Seen := Map(), Current := ""
 	Append(Text) {
 		if Content != "" && !TOML_EndsWithLineBreak(Content)
-			Content .= "`n"
+			Content .= Eol
 		Content .= Text
 	}
 	Flush(Section) {
@@ -1337,6 +1369,7 @@ TOML_BuildConfigDocumentCandidate(Source, Updates, Prefixes, ExpectedSnapshot :=
 	_TOML_ConfigPruneDeletedAncestors(Expected, Deleted, Records, Physical, Dropped, Owned)
 	if TOML_SameValue(Document, Expected)
 		return Map("content", Source, "preserve_source", true, "header_admission_parses", 0)
+	Eol := TOML_AddedLineBreak(Source)
 
 	; Find the deepest surviving explicit table for each newly introduced leaf.
 	; Appending a root dotted row after a header would silently change its owner.
@@ -1427,7 +1460,7 @@ TOML_BuildConfigDocumentCandidate(Source, Updates, Prefixes, ExpectedSnapshot :=
 			if !NewTables.Has(Identity)
 				NewTables[Identity] := []
 			NewTables[Identity].Push(TOML_RenderKey(Parts[Parts.Length]) . " = "
-				. TOML_RenderValue(Desired["value"]) . "`n")
+				. TOML_RenderValue(Desired["value"]) . Eol)
 			continue
 		}
 		Owner := []
@@ -1439,7 +1472,7 @@ TOML_BuildConfigDocumentCandidate(Source, Updates, Prefixes, ExpectedSnapshot :=
 		Relative := []
 		loop Parts.Length - Owner.Length
 			Relative.Push(Parts[Owner.Length + A_Index])
-		Line := _TOML_ConfigPathName(Relative) . " = " . TOML_RenderValue(Desired["value"]) . "`n"
+		Line := _TOML_ConfigPathName(Relative) . " = " . TOML_RenderValue(Desired["value"]) . Eol
 		; A table dotted keys already define takes the new key as one more dotted
 		; line after its last sibling, as the shared writer does
 		; (_shared/core/text/engine/toml_codec/writer.lua), not at its header.
@@ -1458,7 +1491,7 @@ TOML_BuildConfigDocumentCandidate(Source, Updates, Prefixes, ExpectedSnapshot :=
 	Content := "", Current := "", RecordIndex := 0
 	Append(Text) {
 		if Content != "" && !TOML_EndsWithLineBreak(Content)
-			Content .= "`n"
+			Content .= Eol
 		Content .= Text
 	}
 	Flush(Identity) {
@@ -1503,7 +1536,7 @@ TOML_BuildConfigDocumentCandidate(Source, Updates, Prefixes, ExpectedSnapshot :=
 					KeyParts := TOML_ParseKeyPath(KeyText, true)
 					Append((KeyParts.Length == 1 ? TOML_RenderKey(KeyParts[1]) : KeyText) . " = "
 						. TOML_RenderValue(Desired["value"])
-						. (TOML_EndsWithLineBreak(PhysicalRecord.Text) ? "`n" : ""))
+						. _TOML_FinalLineBreak(PhysicalRecord.Text))
 				}
 				if AfterRecord.Has(RecordIndex)
 					for Text in AfterRecord[RecordIndex]
@@ -1514,7 +1547,7 @@ TOML_BuildConfigDocumentCandidate(Source, Updates, Prefixes, ExpectedSnapshot :=
 	}
 	Flush(Current)
 	for Identity, Entries in NewTables {
-		Append("[" . Identity . "]`n")
+		Append("[" . Identity . "]" . Eol)
 		for Text in Entries
 			Append(Text)
 	}

@@ -232,9 +232,9 @@ KS_WaitReleased(KeyName, TimeoutSec, Ports := 0) {
 	} else {
 		Foreign := (Ports is Map) && Ports.Has("foreign_held") ? Ports["foreign_held"] : KS_ForeignPressHeld
 		if !Foreign.Call(KeyName) {
-			if (Ports is Map)
-				return Ports["key_wait"].Call("T" . TimeoutSec)
-			return KeyWait(KeyName, "T" . TimeoutSec)
+			; One call for the port and the real wait, so the bound the test sees is ours.
+			WaitFn := (Ports is Map) ? Ports["key_wait"] : (Options) => KeyWait(KeyName, Options)
+			return WaitFn.Call("T" . TimeoutSec)
 		}
 		Held := Foreign
 	}

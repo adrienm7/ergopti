@@ -220,7 +220,7 @@ const ALLOWLIST = [
 	{
 		file: 'linux/gestures/engine/system_actions.lua',
 		kinds: { 'linux.keepAbove': 1 },
-		reason: "always_on_top_toggle: ACTIVE_WINDOW_OWNER refuses the daemon's own windows"
+		reason: "always_on_top_toggle: ACTIVE_WINDOW_OF_ANOTHER refuses the daemon's own windows"
 	},
 	{
 		file: 'windows/platform/system/vision/region_select.ahk',

@@ -85,10 +85,10 @@ function checkNavigation() {
 		regions: {
 			header: {
 				lang: 'fr',
-				links: [...home, ['/accessibilite', name]].map(([href, label]) => ({
+				links: [...home, ['/accessibility', name]].map(([href, label]) => ({
 					href,
 					name: label,
-					lang: href === '/accessibilite' ? lang : 'fr'
+					lang: href === '/accessibility' ? lang : 'fr'
 				}))
 			}
 		}

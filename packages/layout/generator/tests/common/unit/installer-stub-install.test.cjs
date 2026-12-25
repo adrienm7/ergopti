@@ -164,3 +164,26 @@ for (const [name, preload, left] of [
 		assert.deepEqual(host.registry.values('HKCU', substitutes), {});
 		assert.deepEqual(host.registry.values('HKCU', 'Keyboard Layout\\Preload'), left);
 	});
+
+test('an uninstall removes every substitute that names the layout, and no other', () => {
+	const host = packaged();
+	assert.equal(install(host).aborted, false);
+	const substitutes = 'Keyboard Layout\\Substitutes';
+	const preload = 'Keyboard Layout\\Preload';
+	for (const [name, klid] of [
+		['0000040c', '00000409'],
+		['d0010409', 'a001040c'],
+		['d0020409', 'a001040c']
+	])
+		host.registry.write('HKCU', substitutes, name, klid);
+	// More entries stay in Preload than substitutes: its index must not carry over.
+	for (const [i, name] of ['0000040c', '00000407', '00000410', 'd0010409', 'd0020409'].entries())
+		host.registry.write('HKCU', preload, `${i + 1}`, name);
+	assert.equal(uninstall(host).aborted, false);
+	assert.deepEqual(host.registry.values('HKCU', substitutes), { '0000040c': '00000409' });
+	assert.deepEqual(host.registry.values('HKCU', preload), {
+		1: '0000040c',
+		2: '00000407',
+		3: '00000410'
+	});
+});

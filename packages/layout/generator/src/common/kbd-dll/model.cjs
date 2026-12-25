@@ -18,7 +18,7 @@
  *    combination of the six modifier bits, so the Kana level is first-class.
  * 3. Fail fast: a cell naming an undeclared dead key, a dead chain to nowhere,
  *    a reserved code unit (WCH_NONE, WCH_DEAD, WCH_LGTR), a duplicate key, a
- *    column count over 126 or a ligature over 15 units refuses the model.
+ *    column count over 15 or a ligature over 15 units refuses the model.
  * ==============================================================================
  */
 
@@ -28,12 +28,16 @@ const C = require('./constants.cjs');
 
 const FORMAT = 'ergopti-kbd-tables';
 const VERSION = 1;
-// The VK_TO_WCHAR_TABLE row size is a BYTE: 2 + 2 * columns must fit.
-const MAX_COLUMNS = 126;
+// A ModNumber entry gives a combination's column, and SHFT_INVALID (15) says it
+// has none: columns 0 to 14 are the ones Windows can select.
+const MAX_COLUMNS = C.SHFT_INVALID;
 // A LIGATURE entry's size (cbLgEntry) is a BYTE: 4 + 2 * units must fit, and
 // Windows' own tables never exceed 16 units.
 const MAX_LIGATURE_UNITS = 15;
+// The masks of every modifier bit and every key attribute. Both are runs of
+// bits from the lowest, so a valid value is any integer up to the mask.
 const ALL_BITS = Object.values(C.MOD_BITS).reduce((a, b) => a | b, 0);
+const ALL_ATTRIBUTES = Object.values(C.ATTRIBUTES).reduce((a, b) => a | b, 0);
 
 /** A refused model: a stable code and the path that refuses it. */
 class ModelError extends Error {
@@ -98,6 +102,14 @@ function check(model) {
 			fail('kbd_text_invalid', field);
 	if (typeof model.lcid !== 'string' || !/^[0-9a-f]{4}$/.test(model.lcid) || model.lcid === '0000')
 		fail('kbd_lcid', 'lcid');
+	// Each part fills one 16-bit half of VERSIONINFO's FILEVERSION.
+	if (
+		model.version_string &&
+		(!/^\d+(\.\d+){0,3}$/.test(model.version_string) ||
+			typeof model.version_string !== 'string' ||
+			model.version_string.split('.').some((part) => Number(part) > 0xffff))
+	)
+		fail('kbd_version_string', 'version_string');
 	const flags = model.flags || [];
 	if (
 		!Array.isArray(flags) ||
@@ -112,17 +124,19 @@ function check(model) {
 		fail('kbd_columns', 'columns');
 	if (columns[0] !== 0) fail('kbd_columns_base', 'columns[0]');
 	columns.forEach((bits, i) => {
-		if (!Number.isInteger(bits) || bits < 0 || (bits & ~ALL_BITS) !== 0)
+		if (!Number.isInteger(bits) || bits < 0 || bits > ALL_BITS)
 			fail('kbd_column_bits', `columns[${i}]`);
 	});
 	if (new Set(columns).size !== columns.length) fail('kbd_column_duplicate', 'columns');
+	for (const field of ['keys', 'dead_keys'])
+		if (!Array.isArray(model[field])) fail('kbd_list_missing', field);
 	const deadIds = new Set();
-	(model.dead_keys || []).forEach((dead, i) => {
+	model.dead_keys.forEach((dead, i) => {
 		checkUnit(dead.dead, `dead_keys[${i}].dead`);
 		if (deadIds.has(dead.dead)) fail('kbd_dead_duplicate', `dead_keys[${i}]`);
 		deadIds.add(dead.dead);
 	});
-	(model.dead_keys || []).forEach((dead, i) => {
+	model.dead_keys.forEach((dead, i) => {
 		if (!Array.isArray(dead.rules) || dead.rules.length === 0)
 			fail('kbd_dead_empty', `dead_keys[${i}]`);
 		const bases = new Set();
@@ -161,14 +175,13 @@ function check(model) {
 		});
 	}
 	const vks = new Set();
-	(model.keys || []).forEach((key, i) => {
+	model.keys.forEach((key, i) => {
 		const path = `keys[${i}]`;
 		if (!Number.isInteger(key.vk) || key.vk < 1 || key.vk >= C.VK_FOLLOW_ROW)
 			fail('kbd_vk', `${path}.vk`);
 		if (vks.has(key.vk)) fail('kbd_key_duplicate', path);
 		vks.add(key.vk);
-		const known = Object.values(C.ATTRIBUTES).reduce((a, b) => a | b, 0);
-		if (!Number.isInteger(key.attributes) || (key.attributes & ~known) !== 0)
+		if (!Number.isInteger(key.attributes) || key.attributes < 0 || key.attributes > ALL_ATTRIBUTES)
 			fail('kbd_attributes', `${path}.attributes`);
 		if (!Array.isArray(key.cells) || key.cells.length !== columns.length)
 			fail('kbd_cells_count', `${path}.cells`);
@@ -199,7 +212,7 @@ function check(model) {
 			if (typeof entry.name !== 'string' || entry.name === '')
 				fail('kbd_text_invalid', `${field}[${i}].name`);
 		});
-	(model.dead_keys || []).forEach((dead, i) => {
+	model.dead_keys.forEach((dead, i) => {
 		if (dead.name !== undefined && (typeof dead.name !== 'string' || dead.name === ''))
 			fail('kbd_text_invalid', `dead_keys[${i}].name`);
 	});
@@ -251,9 +264,18 @@ function scanTable(model) {
 	return scan;
 }
 
+/** The four version numbers of a checked model, 1.0 when it names none. */
+function versionParts(model) {
+	const parts = (model.version_string || '1.0').split('.').map(Number);
+	return [...parts, 0, 0, 0].slice(0, 4);
+}
+
 /** The locale flags word: KLLF bits low, KBD_VERSION high. */
 function localeFlags(model) {
-	const bits = (model.flags || []).reduce((a, f) => a | C.LOCALE_FLAGS[f], 0);
+	const bits = Object.entries(C.LOCALE_FLAGS).reduce(
+		(word, [flag, bit]) => (model.flags && model.flags.includes(flag) ? word | bit : word),
+		0
+	);
 	return ((C.KBD_VERSION << 16) | bits) >>> 0;
 }
 
@@ -269,5 +291,6 @@ module.exports = {
 	e0Table,
 	scanTable,
 	keyboardType,
+	versionParts,
 	localeFlags
 };

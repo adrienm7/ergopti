@@ -55,20 +55,10 @@ const SOURCES = Object.freeze({
 	physicalKeys: shared('layouts', 'data', 'keycodes', 'physical_keys.json'),
 	linuxEngine: repoPaths.abs('ergoptia.linux', 'tap_hold', 'engine', 'engine.lua')
 });
-const OUT = repoPaths.abs(
-	'packages',
-	'features',
-	'tap-hold',
-	'_generated',
-	'web',
-	'tap_hold_data.js'
-);
+const OUT = repoPaths.abs('tap_hold.package', '_generated', 'web', 'tap_hold_data.js');
 /** The engine's module, as the output imports the type of a binding from it. */
 const ENGINE = path
-	.relative(
-		path.dirname(OUT),
-		repoPaths.abs('packages', 'features', 'tap-hold', 'src', 'web', 'engine.js')
-	)
+	.relative(path.dirname(OUT), repoPaths.abs('tap_hold.package', 'src', 'web', 'engine.js'))
 	.split(path.sep)
 	.join('/');
 /** This generator, as the header of its output names it. */

@@ -239,7 +239,8 @@ function M.exec_checked(cmd, options)
 				result.error, result.reason, result.status
 		end
 		if type(result) == "string" then return true, result, nil end
-		return result == true, "", result == true and nil or "simulated command failure"
+		if result == true then return true, "", nil end
+		return false, "", "simulated command failure"
 	end
 
 	local started_ms = Monotonic.now_ms()

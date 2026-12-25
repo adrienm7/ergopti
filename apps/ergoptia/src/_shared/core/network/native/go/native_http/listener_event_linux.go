@@ -17,7 +17,7 @@ func listenerGuardian(connection *net.UnixConn, expected int) error {
 	if raw.Control(func(fd uintptr) {
 		peer, err := unix.GetsockoptUcred(int(fd), unix.SOL_SOCKET, unix.SO_PEERCRED)
 		flags, flagErr := unix.FcntlInt(fd, unix.F_GETFD, 0)
-		refused = err != nil || peer == nil || int(peer.Pid) != expected || flagErr != nil || flags&unix.FD_CLOEXEC == 0
+		refused = err != nil || int(peer.Pid) != expected || flagErr != nil || flags&unix.FD_CLOEXEC == 0
 	}) != nil || refused {
 		return listenerRefusal()
 	}

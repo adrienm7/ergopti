@@ -3626,6 +3626,160 @@
 			}
 		},
 		{
+			"name": "actions",
+			"package_name": "@ergopti/actions",
+			"kind": "package",
+			"group": "features",
+			"parent": null,
+			"dir": "packages/features/actions",
+			"description": "Runs the actions a shortcut, a gesture, a held key or a hotstring starts: windows, media, screenshots, text, applications and commands.",
+			"version": "0.0.0",
+			"published": false,
+			"install": {
+				"npm": null,
+				"reason": "Private: not published to npm yet (package.json \"private\")."
+			},
+			"platforms": {
+				"windows": {
+					"available": true,
+					"reason": null
+				},
+				"macos": {
+					"available": true,
+					"reason": null
+				},
+				"linux": {
+					"available": true,
+					"reason": null
+				},
+				"web": {
+					"available": false,
+					"reason": "A browser page may not act on the windows, the volume or the other applications of a computer."
+				}
+			},
+			"entry": "packages/features/actions/src/common/engine/actions/catalogue.lua",
+			"test": "npm run test:action-catalogue-codegen && npm run test:user-action-vectors-shared",
+			"where": [
+				{
+					"task": "Change what an action does on Windows",
+					"path": "src/windows/engine/actions.ahk"
+				},
+				{
+					"task": "Change what an action does on macOS",
+					"path": "src/macos/engine/actions.lua"
+				},
+				{
+					"task": "Change what an action does on Linux",
+					"path": "src/linux/engine/action_handlers.lua"
+				},
+				{
+					"task": "Change the check of the value typed for an action",
+					"path": "src/common/engine/actions/parameter_validation.lua"
+				}
+			],
+			"readme": {
+				"title": "@ergopti/actions",
+				"summary": "Runs the actions a shortcut, a gesture, a held key or a hotstring starts:\nwindows, media, screenshots, text, applications and commands.",
+				"sections": [
+					{
+						"heading": "Purpose",
+						"markdown": "An action is one thing the application can do: move a window, turn the sound down,\nread the text of a zone of the screen, open the selected path, run a command. The\nuser gives it to a key, a gesture or a hotstring. This package runs it, whatever\nstarted it.\n\n- **Common**: the list of actions as the drivers read it, the check of the value\n  an action asks for, and the sections of the window that lists them.\n- **Each driver**: the code that acts on the system. Windows calls its own\n  functions, macOS goes through Hammerspoon and Apple Shortcuts, Linux through\n  the desktop's commands.\n\nWhat each action is called and which system has it is data, kept in a package of\nits own. The menus and the windows stay in the application.\n\nThe drivers still load these files from the app tree, under `shortcuts/` and `gestures/` of the\nshared and per-driver folders: each is a generated mount of this package\n(manifest/paths.json `mounts`, restructure plan section 9.12), byte-identical, so\nthe Lua module names, the AutoHotkey includes and the bundles are unchanged. Edit\nthe files here, never a mount; `npm run gen` and the pre-commit hook rewrite it."
+					},
+					{
+						"heading": "Public API",
+						"markdown": "The public entry is `src/common/engine/actions/catalogue.lua`, the list of actions the Lua\ndrivers read. Each driver's side is `src/<os>/engine/` and `src/<os>/adapters/`;\n`_generated/common/` holds the Lua copies the generators write."
+					},
+					{
+						"heading": "Data",
+						"markdown": "The module holds no data of its own: `catalog/`, a package of its own, names the\nactions and the systems that have them."
+					},
+					{
+						"heading": "Tests",
+						"markdown": "Run the module's tests from the repository root:\n\n```sh\nnpm run test:action-catalogue-codegen\nnpm run test:user-action-vectors-shared\n```\n\n`tests/common/unit/` holds the cases the drivers replay. Each driver's own tests\nstill live in its `tests/` folder and run on its own system."
+					},
+					{
+						"heading": "How to add…",
+						"markdown": "- What an action does on one system: change its function in `src/<os>/engine/`,\n  then its case in that driver's tests.\n- A check of a typed value: change `src/common/engine/actions/parameter_validation.lua`,\n  with a case in `tests/common/unit/parameters/`."
+					}
+				],
+				"examples": [
+					{
+						"section": "Tests",
+						"language": "sh",
+						"code": "npm run test:action-catalogue-codegen\nnpm run test:user-action-vectors-shared"
+					}
+				]
+			},
+			"translations": {
+				"fr": {
+					"description": "Exécute les actions que lance un raccourci, un geste, une touche maintenue ou un hotstring : fenêtres, son et vidéo, captures d’écran, texte, applications et commandes.",
+					"sections": [
+						{
+							"heading": "Rôle",
+							"markdown": "Une action est une chose que l’application sait faire : déplacer une fenêtre, baisser le son, lire le texte d’une zone\nde l’écran, ouvrir le chemin sélectionné, lancer une commande. L’utilisateur l’attribue à une touche, à un geste ou à\nun hotstring. Ce paquet l’exécute, quel que soit ce qui l’a lancée.\n\n- **Partie commune** : la liste des actions telle que les pilotes la lisent, la vérification de la valeur qu’une action\n  demande, et les rubriques de la fenêtre qui les présente.\n- **Partie de chaque pilote** : le code qui agit sur le système. Windows appelle ses propres fonctions. macOS passe par\n  Hammerspoon et l’application Raccourcis d’Apple, et Linux par les commandes du bureau.\n\nLe nom de chaque action et les systèmes qui la proposent sont des données, gardées dans un paquet à part. Les menus et\nles fenêtres restent dans l’application.\n\nLes pilotes chargent encore ces fichiers depuis l’arborescence de l’application, dans les dossiers `shortcuts/` et `gestures/` de la partie partagée et\nde chaque pilote. Chacun de ces emplacements est un montage généré à partir de ce paquet (`mounts` dans\nmanifest/paths.json, plan de restructuration, section 9.12). Comme il est identique à l’octet près, les noms des\nmodules Lua, les inclusions AutoHotkey et les bundles n’ont pas changé. Les modifications se font ici, jamais dans un\nmontage, que `npm run gen` et le hook pre-commit réécrivent."
+						},
+						{
+							"heading": "API publique",
+							"markdown": "Le point d’entrée public est `src/common/engine/actions/catalogue.lua`, la liste des actions que lisent les pilotes Lua. La\npartie propre à chaque pilote est dans `src/<os>/engine/` et `src/<os>/adapters/`. Les copies Lua\nqu’écrivent les générateurs sont dans `_generated/common/`."
+						},
+						{
+							"heading": "Données",
+							"markdown": "Le module n’a pas de données propres : `catalog/`, qui est un paquet à part, nomme les actions et les systèmes qui les\nproposent."
+						},
+						{
+							"heading": "Tests",
+							"markdown": "Les tests du module se lancent depuis la racine du dépôt :\n\n```sh\nnpm run test:action-catalogue-codegen\nnpm run test:user-action-vectors-shared\n```\n\n`tests/common/unit/` contient les cas que les pilotes rejouent. Les tests propres à chaque pilote se trouvent encore\ndans son dossier `tests/` et s’exécutent sur son propre système."
+						},
+						{
+							"heading": "Comment ajouter…",
+							"markdown": "- Ce que fait une action sur un système : modifier sa fonction dans `src/<os>/engine/`, puis son cas dans les tests de\n  ce pilote.\n- La vérification d’une valeur saisie : modifier `src/common/engine/actions/parameter_validation.lua`, avec un cas dans\n  `tests/common/unit/parameters/`."
+						}
+					]
+				}
+			},
+			"changelog": [
+				{
+					"version": "Unreleased",
+					"date": null,
+					"entries": [
+						"Moved out of the application: the actions a shortcut, a gesture, a held key or a hotstring runs, on each system."
+					]
+				}
+			],
+			"api": {
+				"style": "lua",
+				"items": [
+					{
+						"name": "for_platform",
+						"kind": "function",
+						"signature": "for_platform(platform, extras)",
+						"description": "The catalogue one driver loads.",
+						"params": [
+							{
+								"name": "platform",
+								"type": "string",
+								"optional": false,
+								"description": "Driver key, \"hs\" or \"linux\"."
+							},
+							{
+								"name": "extras",
+								"type": "table|nil",
+								"optional": false,
+								"description": "Fields only this driver declares."
+							}
+						],
+						"returns": {
+							"type": "table",
+							"description": "catalogue { platform, sg_items, ax_items, actions, ...extras }"
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/actions/src/common/engine/actions/catalogue.lua"
+					}
+				]
+			}
+		},
+		{
 			"name": "apps",
 			"package_name": "@ergopti/apps",
 			"kind": "package",
@@ -4619,6 +4773,401 @@
 						"throws": [],
 						"deprecated": false,
 						"source": "packages/features/ergotype-engine/src/common/index.js"
+					}
+				]
+			}
+		},
+		{
+			"name": "gestures",
+			"package_name": "@ergopti/gestures",
+			"kind": "package",
+			"group": "features",
+			"parent": null,
+			"dir": "packages/features/gestures",
+			"description": "Turns touchpad taps and swipes into the actions the user assigned: the shared direction, step and sensitivity rules, and each driver's reader and engine.",
+			"version": "0.0.0",
+			"published": false,
+			"install": {
+				"npm": null,
+				"reason": "Private: not published to npm yet (package.json \"private\")."
+			},
+			"platforms": {
+				"windows": {
+					"available": true,
+					"reason": null
+				},
+				"macos": {
+					"available": true,
+					"reason": null
+				},
+				"linux": {
+					"available": true,
+					"reason": null
+				},
+				"web": {
+					"available": false,
+					"reason": "A browser page receives no raw touchpad contacts, so it cannot tell a three-finger swipe from a scroll."
+				}
+			},
+			"entry": "packages/features/gestures/src/common/direction.lua",
+			"test": "npm run test:gesture-slots-single-source",
+			"where": [
+				{
+					"task": "Change how a swipe direction is decided",
+					"path": "src/common/direction.lua"
+				},
+				{
+					"task": "Change the steps of a continuous gesture",
+					"path": "src/common/incremental.lua"
+				},
+				{
+					"task": "Add a gesture case every driver must replay",
+					"path": "tests/common/unit"
+				}
+			],
+			"readme": {
+				"title": "@ergopti/gestures",
+				"summary": "Turns touchpad taps and swipes into the actions the user assigned: the shared\ndirection, step and sensitivity rules, and each driver's reader and engine.",
+				"sections": [
+					{
+						"heading": "Purpose",
+						"markdown": "Each driver reads the touchpad its own way: raw input and the precision\ntouchpad settings on Windows, the private multi-touch frames on macOS, evdev\nmulti-touch slots on Linux. This package holds those readers, the rules they\nshare (when travel is a direction, when a continuous gesture steps again, how\nsensitive a swipe is) and the engine that runs the action of each slot. The\ngesture menus and the conflict notices are views and stay in the app, and so\ndoes the catalogue of assignable actions.\n\nThe drivers still load these files from the app tree, under `gestures/` of the\nshared and per-driver folders: each is a generated mount of this package\n(manifest/paths.json `mounts`, restructure plan section 9.12), byte-identical,\nso the Lua module names, the AutoHotkey includes and the bundles are\nunchanged. Edit the files here, never a mount; `npm run gen` and the\npre-commit hook rewrite it."
+					},
+					{
+						"heading": "Public API",
+						"markdown": "The public entry is `src/common/direction.lua`, the direction classifier.\n`src/common/incremental.lua` is the step rule, `src/common/sensitivity.lua` the\nsensitivity options and `src/common/contact_join.lua` the late-finger rule.\nWindows ports the first two to AutoHotkey (`src/windows/engine/direction.ahk`,\n`incremental.ahk`) and replays the same cases. `src/<os>/engine/` and\n`src/<os>/adapters/` hold each driver's side.\n\nThe shared rules read `settings.engine.value_check` from the app's shared\ntree, and the driver engines the app's logger, settings and shortcuts modules."
+					},
+					{
+						"heading": "Data",
+						"markdown": "`src/windows/adapters/precision_touchpad_registry.toml` lists the Windows\ntouchpad settings the driver backs up and changes;\n`tools/codegen/codegen-touchpad-registry.cjs` projects it to AutoHotkey. The\nslots and their defaults are settings of the app's features manifest."
+					},
+					{
+						"heading": "Tests",
+						"markdown": "Run the module's tests from the repository root:\n\n```sh\nnpm run test:gesture-slots-single-source\n```\n\n`tests/common/unit/` holds the direction and step cases the three drivers\nreplay. `test:gesture-defaults-single-source` checks the defaults; each\ndriver's gesture tests still live in its `tests/` folder and run on its own\nsystem."
+					},
+					{
+						"heading": "How to add…",
+						"markdown": "- A direction or step rule: change `src/common/direction.lua` or\n  `incremental.lua` and its AutoHotkey port together, with a case in\n  `tests/common/unit/`.\n- A Windows touchpad setting: add it to\n  `src/windows/adapters/precision_touchpad_registry.toml`, then run\n  `npm run gen`."
+					},
+					{
+						"heading": "Competitors",
+						"markdown": "<!-- competitors:begin (generated from competitors.json) -->\n\nFacts, sources and dates live in [competitors.json](competitors.json); edit it, then\nrun `node tools/codegen/codegen-competitors-readme.cjs`.\n\n- **[BetterTouchTool](https://folivora.ai/)**, compared with BetterTouchTool 6.1247 on 2026-12-21 (macOS; proprietary, $15 one-time (2 years of updates); $25 lifetime).\n  Shared facts: [apps/ergoptia](../../../apps/ergoptia/competitors.json).\n  - Does better: A gesture can do something else in each app.\n- **[Touchégg](https://github.com/JoseExposito/touchegg)**, compared with Touchégg 2.0.18 on 2026-12-22 (Linux; open-source, free).\n  - Does better: Reads pinch gestures.\n  - Does better: Animates a window as the fingers move.\n\n<!-- competitors:end -->"
+					}
+				],
+				"examples": [
+					{
+						"section": "Tests",
+						"language": "sh",
+						"code": "npm run test:gesture-slots-single-source"
+					}
+				]
+			},
+			"translations": {
+				"fr": {
+					"description": "Transforme les tapotements et les balayages du pavé tactile en actions choisies par l’utilisateur. Le paquet réunit les règles partagées de direction, de pas et de sensibilité, ainsi que le lecteur et le moteur de chaque pilote.",
+					"sections": [
+						{
+							"heading": "Rôle",
+							"markdown": "Chaque pilote lit le pavé tactile à sa façon :\n\n- sur Windows, les entrées brutes et les réglages du pavé tactile de précision ;\n- sur macOS, les trames multipoints privées du système ;\n- sur Linux, les emplacements multipoints d’evdev.\n\nCe paquet contient ces lecteurs et les règles qu’ils partagent. Elles disent quand un déplacement devient une\ndirection, quand un geste continu avance d’un pas, et quelle est la sensibilité d’un balayage. Il contient aussi le\nmoteur qui lance l’action de chaque geste. Les menus des gestes et les avis de conflit sont des vues : ils restent\ndans l’application, comme le catalogue des actions.\n\nLes pilotes chargent encore ces fichiers depuis l’arborescence de l’application, dans le dossier `gestures/` de la\npartie partagée et de chaque pilote. Chacun de ces dossiers est un montage généré à partir de ce paquet\n(`mounts` dans manifest/paths.json, plan de restructuration, section 9.12). Comme il est identique à l’octet\nprès, les noms des modules Lua, les inclusions AutoHotkey et les bundles n’ont pas changé. Les modifications se\nfont ici, jamais dans un montage, que `npm run gen` et le hook pre-commit réécrivent."
+						},
+						{
+							"heading": "API publique",
+							"markdown": "Le point d’entrée public est `src/common/direction.lua`, qui reconnaît une direction. La règle des pas est dans\n`src/common/incremental.lua`, les choix de sensibilité dans `src/common/sensitivity.lua`. La règle du doigt posé en\nretard est dans `src/common/contact_join.lua`.\n\nWindows a sa version AutoHotkey des deux premières (`src/windows/engine/direction.ahk` et `incremental.ahk`), qui\nrejoue les mêmes cas. La partie propre à chaque pilote est dans `src/<os>/engine/` et `src/<os>/adapters/`.\n\nLes règles partagées lisent `settings.engine.value_check` dans la partie partagée de l’application. Les moteurs des\npilotes utilisent aussi ses modules de journal, de réglages et de raccourcis."
+						},
+						{
+							"heading": "Données",
+							"markdown": "`src/windows/adapters/precision_touchpad_registry.toml` liste les réglages du pavé tactile de Windows que le pilote\nsauvegarde et modifie. `tools/codegen/codegen-touchpad-registry.cjs` en écrit la version AutoHotkey. Les gestes\ndisponibles et leurs valeurs par défaut sont des réglages du manifeste des fonctions de l’application."
+						},
+						{
+							"heading": "Tests",
+							"markdown": "Les tests du module se lancent depuis la racine du dépôt :\n\n```sh\nnpm run test:gesture-slots-single-source\n```\n\n`tests/common/unit/` contient les cas de direction et de pas que les trois pilotes rejouent.\n`test:gesture-defaults-single-source` vérifie les valeurs par défaut. Les tests de gestes d’un pilote se trouvent\nencore dans son dossier `tests/` et s’exécutent sur son propre système."
+						},
+						{
+							"heading": "Comment ajouter…",
+							"markdown": "- Une règle de direction ou de pas : modifier ensemble `src/common/direction.lua` ou `incremental.lua` et sa\n  version AutoHotkey, avec un cas dans `tests/common/unit/`.\n- Un réglage du pavé tactile de Windows : l’ajouter à\n  `src/windows/adapters/precision_touchpad_registry.toml`, puis lancer `npm run gen`."
+						},
+						{
+							"heading": "Concurrents",
+							"markdown": "Les faits, leurs sources et leurs dates sont dans [competitors.json](competitors.json), et leur traduction dans [competitors.fr.json](competitors.fr.json).\n\n- **[BetterTouchTool](https://folivora.ai/)**, comparé dans sa version BetterTouchTool 6.1247, le 2026-12-21 (macOS ; propriétaire, 15 $ en une fois (2 ans de mises à jour) ; 25 $ à vie).\n  Faits communs : [apps/ergoptia](../../../apps/ergoptia/competitors.json).\n  - Fait mieux : Un geste peut faire autre chose dans chaque application.\n- **[Touchégg](https://github.com/JoseExposito/touchegg)**, comparé dans sa version Touchégg 2.0.18, le 2026-12-22 (Linux ; libre, gratuit).\n  - Fait mieux : Reconnaît le pincement.\n  - Fait mieux : Anime une fenêtre pendant que les doigts bougent."
+						}
+					]
+				}
+			},
+			"changelog": [
+				{
+					"version": "Unreleased",
+					"date": null,
+					"entries": [
+						"Created from the gestures folders of the app tree; the gesture menus and the conflict notices stay in the app."
+					]
+				}
+			],
+			"api": {
+				"style": "lua",
+				"items": [
+					{
+						"name": "axis",
+						"kind": "function",
+						"signature": "axis(dx, dy, minimum, diagonal_minimum)",
+						"description": "Classifies a displacement into the axis the swipe travelled on.",
+						"params": [
+							{
+								"name": "dx",
+								"type": "number",
+								"optional": false,
+								"description": "Horizontal displacement, positive rightward."
+							},
+							{
+								"name": "dy",
+								"type": "number",
+								"optional": false,
+								"description": "Vertical displacement, positive downward."
+							},
+							{
+								"name": "minimum",
+								"type": "number",
+								"optional": false,
+								"description": "Least Manhattan travel that is a swipe at all."
+							},
+							{
+								"name": "diagonal_minimum",
+								"type": "number",
+								"optional": false,
+								"description": "Least Manhattan travel that may be a diagonal."
+							}
+						],
+						"returns": {
+							"type": "string|nil",
+							"description": "axis \"horiz\", \"vert\" or \"diag\"; nil below the minimum."
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/gestures/src/common/direction.lua"
+					},
+					{
+						"name": "decided_axis",
+						"kind": "function",
+						"signature": "decided_axis(dx, dy, minimum, diagonal_minimum)",
+						"description": "The axis a swipe has already committed to, for a live lock: as M.axis, but\nnil while a swipe in the diagonal sector has not travelled the diagonal\nminimum. M.axis names the dominant straight axis there, which a finished\nshort swipe wants and a swipe still moving does not: locked on it, a slow\ndiagonal was counted on the wrong slot or dropped at its end, and a\ntracker that re-classified each frame restarted every time the name\nturned diagonal.",
+						"params": [
+							{
+								"name": "dx",
+								"type": "number",
+								"optional": false,
+								"description": "Horizontal displacement, positive rightward."
+							},
+							{
+								"name": "dy",
+								"type": "number",
+								"optional": false,
+								"description": "Vertical displacement, positive downward."
+							},
+							{
+								"name": "minimum",
+								"type": "number",
+								"optional": false,
+								"description": "Least Manhattan travel that is a swipe at all."
+							},
+							{
+								"name": "diagonal_minimum",
+								"type": "number",
+								"optional": false,
+								"description": "Least Manhattan travel that may be a diagonal."
+							}
+						],
+						"returns": {
+							"type": "string|nil",
+							"description": "axis \"horiz\", \"vert\" or \"diag\"; nil while undecided."
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/gestures/src/common/direction.lua"
+					},
+					{
+						"name": "name",
+						"kind": "function",
+						"signature": "name(axis, dx, dy)",
+						"description": "Names the direction of a displacement already classified on an axis.",
+						"params": [
+							{
+								"name": "axis",
+								"type": "string",
+								"optional": false,
+								"description": "\"horiz\", \"vert\" or \"diag\"."
+							},
+							{
+								"name": "dx",
+								"type": "number",
+								"optional": false,
+								"description": "Horizontal displacement, positive rightward."
+							},
+							{
+								"name": "dy",
+								"type": "number",
+								"optional": false,
+								"description": "Vertical displacement, positive downward."
+							}
+						],
+						"returns": {
+							"type": "string|nil",
+							"description": "name right, left, down, up or a horizontal_vertical diagonal."
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/gestures/src/common/direction.lua"
+					},
+					{
+						"name": "minimums_mm",
+						"kind": "function",
+						"signature": "minimums_mm(fingers, registry)",
+						"description": "The least travel, in millimetres, of a swipe of a finger count. The values\nare the [gestures] *_minimum_mm keys of the shared timings registry, one for\nevery driver (maintainer decision GSD-3 of 11 November 2026): a pair needs\nits own, since two fingers are also the native scroll.\n  as the driver read them (Timings.count(\"gestures\", key)).",
+						"params": [
+							{
+								"name": "fingers",
+								"type": "integer",
+								"optional": false,
+								"description": "Finger count, from 2."
+							},
+							{
+								"name": "registry",
+								"type": "table",
+								"optional": false,
+								"description": "{ swipe_minimum_mm, pair_swipe_minimum_mm, pair_diagonal_minimum_mm }"
+							}
+						],
+						"returns": {
+							"type": "number",
+							"description": "minimum, number diagonal_minimum"
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/gestures/src/common/direction.lua"
+					},
+					{
+						"name": "dominant",
+						"kind": "function",
+						"signature": "dominant(dx, dy)",
+						"description": "The straight direction of a displacement's dominant axis: the slot a\ndiagonal falls back to when its own slot is unbound (maintainer decision of\n11 November 2026, macOS and Linux). A tie is horizontal, as in M.axis.",
+						"params": [
+							{
+								"name": "dx",
+								"type": "number",
+								"optional": false,
+								"description": "Horizontal displacement, positive rightward."
+							},
+							{
+								"name": "dy",
+								"type": "number",
+								"optional": false,
+								"description": "Vertical displacement, positive downward."
+							}
+						],
+						"returns": {
+							"type": "string",
+							"description": "name right, left, down or up."
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/gestures/src/common/direction.lua"
+					},
+					{
+						"name": "classify",
+						"kind": "function",
+						"signature": "classify(dx, dy, minimum, diagonal_minimum)",
+						"description": "Classifies a displacement straight to its direction name.",
+						"params": [
+							{
+								"name": "dx",
+								"type": "number",
+								"optional": false,
+								"description": "Horizontal displacement, positive rightward."
+							},
+							{
+								"name": "dy",
+								"type": "number",
+								"optional": false,
+								"description": "Vertical displacement, positive downward."
+							},
+							{
+								"name": "minimum",
+								"type": "number",
+								"optional": false,
+								"description": "Least Manhattan travel that is a swipe at all."
+							},
+							{
+								"name": "diagonal_minimum",
+								"type": "number",
+								"optional": false,
+								"description": "Least Manhattan travel that may be a diagonal."
+							}
+						],
+						"returns": {
+							"type": "string|nil",
+							"description": "name The direction, or nil below the minimum."
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/gestures/src/common/direction.lua"
+					},
+					{
+						"name": "along",
+						"kind": "function",
+						"signature": "along(name, dx, dy)",
+						"description": "Signed travel of a displacement along a direction's own axis: its\nprojection on that axis, positive rightward, downward, toward right_down or\ntoward right_up. Signing a diagonal by dx + dy left the right_up/left_down\naxis to noise, since dx + dy is about zero along it.",
+						"params": [
+							{
+								"name": "name",
+								"type": "string",
+								"optional": false,
+								"description": "Direction name from M.name or M.classify."
+							},
+							{
+								"name": "dx",
+								"type": "number",
+								"optional": false,
+								"description": "Horizontal displacement, positive rightward."
+							},
+							{
+								"name": "dy",
+								"type": "number",
+								"optional": false,
+								"description": "Vertical displacement, positive downward."
+							}
+						],
+						"returns": {
+							"type": "number",
+							"description": "travel"
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/gestures/src/common/direction.lua"
+					},
+					{
+						"name": "slot",
+						"kind": "function",
+						"signature": "slot(fingers, name)",
+						"description": "The configuration slot of a swipe.",
+						"params": [
+							{
+								"name": "fingers",
+								"type": "number",
+								"optional": false,
+								"description": "Finger count of the gesture."
+							},
+							{
+								"name": "name",
+								"type": "string",
+								"optional": false,
+								"description": "Direction name from M.name or M.classify."
+							}
+						],
+						"returns": {
+							"type": "string",
+							"description": "slot swipe_<fingers>_<name>."
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/gestures/src/common/direction.lua"
 					}
 				]
 			}
@@ -5744,6 +6293,565 @@
 			}
 		},
 		{
+			"name": "keyboard",
+			"package_name": "@ergopti/keyboard",
+			"kind": "package",
+			"group": "features",
+			"parent": null,
+			"dir": "packages/features/keyboard",
+			"description": "What the keyboard does beyond typing: CapsWord, the navigation layer, key combinations, keys tapped twice, and the remapping each system needs for them.",
+			"version": "0.0.0",
+			"published": false,
+			"install": {
+				"npm": null,
+				"reason": "Private: not published to npm yet (package.json \"private\")."
+			},
+			"platforms": {
+				"windows": {
+					"available": true,
+					"reason": null
+				},
+				"macos": {
+					"available": true,
+					"reason": null
+				},
+				"linux": {
+					"available": true,
+					"reason": null
+				},
+				"web": {
+					"available": false,
+					"reason": "The browser version is a package of its own, keyboard-web."
+				}
+			},
+			"entry": "packages/features/keyboard/src/common/engine/caps_word_auto_off.lua",
+			"test": "npm run test:caps-word-auto-off-single-source && npm run test:nav-layer-keys && npm run test:keyboard-map-model",
+			"where": [
+				{
+					"task": "Change what ends CapsWord",
+					"path": "src/common/engine/caps_word_auto_off.lua"
+				},
+				{
+					"task": "Change the pairs of symbols typed around a selection",
+					"path": "catalog/common/wrap_symbols/wrap_symbols.json"
+				},
+				{
+					"task": "Change a key on Windows",
+					"path": "src/windows/engine/keys"
+				},
+				{
+					"task": "Change the rules given to Karabiner on macOS",
+					"path": "src/macos/engine/runtime/generator.lua"
+				},
+				{
+					"task": "Change the navigation layer on Linux",
+					"path": "src/linux/engine/layers/nav_layer.lua"
+				}
+			],
+			"readme": {
+				"title": "@ergopti/keyboard",
+				"summary": "What the keyboard does beyond typing: CapsWord, the navigation layer, key\ncombinations, keys tapped twice, and the remapping each system needs for them.",
+				"sections": [
+					{
+						"heading": "Purpose",
+						"markdown": "- **CapsWord** types one word in capitals, then ends by itself.\n- **Layers**: while a key is held, the others become arrows, Home, End or a\n  shortcut.\n- **Key combinations**: two keys pressed together, or one tapped twice, do\n  something else.\n- **Symbols around a selection**: typing a bracket wraps the selected text.\n- **The keyboard map** says what each key does, for the window that draws it.\n\nEach system reaches the keys its own way. Windows uses AutoHotkey hotkeys, Linux\nits own engine over evdev, and macOS a private Karabiner runtime: this package\ninstalls it, gives it its rules and removes it. The windows and menus stay in the\napplication, under `keyboard/ui/`. The tap-hold keys have their own module.\n\nThe drivers still load these files from the app tree, under `keyboard/` of the\nshared and per-driver folders: each is a generated mount of this package\n(manifest/paths.json `mounts`, restructure plan section 9.12), byte-identical, so\nthe Lua module names, the AutoHotkey includes and the bundles are unchanged. Edit\nthe files here, never a mount; `npm run gen` and the pre-commit hook rewrite it."
+					},
+					{
+						"heading": "Public API",
+						"markdown": "The public entry is `src/common/engine/caps_word_auto_off.lua`, the rule that ends\nCapsWord. The rest of `src/common/engine/` holds the other rules macOS and Linux\nshare. `src/<os>/engine/` and `src/<os>/adapters/` hold each driver's side.\n`src/windows/shared/` holds one AutoHotkey file the drivers' shared folder serves."
+					},
+					{
+						"heading": "Data",
+						"markdown": "`catalog/common/wrap_symbols/` lists the symbols typed around a selection.\n`catalog/platforms/macos/` holds the keys and rules the Karabiner generator reads."
+					},
+					{
+						"heading": "Tests",
+						"markdown": "Run the module's tests from the repository root:\n\n```sh\nnpm run test:caps-word-auto-off-single-source\nnpm run test:nav-layer-keys\nnpm run test:keyboard-map-model\n```\n\n`tests/common/unit/` holds the cases the drivers replay. Each driver's own tests\nstill live in its `tests/` folder and run on its own system."
+					},
+					{
+						"heading": "How to add…",
+						"markdown": "- A key that ends CapsWord: change `src/common/engine/caps_word_auto_off.lua`,\n  with a case in `tests/common/unit/caps_word/auto_off_vectors.json`; the three\n  drivers replay it.\n- A pair of symbols: add it to\n  `catalog/common/wrap_symbols/wrap_symbols.json`."
+					}
+				],
+				"examples": [
+					{
+						"section": "Tests",
+						"language": "sh",
+						"code": "npm run test:caps-word-auto-off-single-source\nnpm run test:nav-layer-keys\nnpm run test:keyboard-map-model"
+					}
+				]
+			},
+			"translations": {
+				"fr": {
+					"description": "Ce que le clavier fait en plus de taper : CapsWord, la couche de navigation, les combinaisons de touches et les touches tapées deux fois. Le paquet contient aussi la réaffectation des touches que chaque système demande pour cela.",
+					"sections": [
+						{
+							"heading": "Rôle",
+							"markdown": "- **CapsWord** tape un mot en majuscules, puis s’arrête tout seul.\n- **Les couches** : tant qu’une touche est maintenue, les autres deviennent des flèches, Début, Fin ou un raccourci.\n- **Les combinaisons** : deux touches pressées ensemble, ou une touche tapée deux fois, font autre chose.\n- **Les symboles autour d’une sélection** : taper une parenthèse entoure le texte sélectionné.\n- **La carte du clavier** dit ce que fait chaque touche, pour la fenêtre qui la dessine.\n\nChaque système atteint les touches à sa façon. Windows passe par les raccourcis d’AutoHotkey, et Linux par son\npropre moteur au-dessus d’evdev. Sur macOS, un moteur Karabiner privé fait ce travail : ce paquet l’installe, lui\ndonne ses règles et le retire. Les fenêtres et les menus restent dans l’application, sous `keyboard/ui/`. Les touches\nà double fonction ont leur propre module.\n\nLes pilotes chargent encore ces fichiers depuis l’arborescence de l’application, dans le dossier `keyboard/` de la\npartie partagée et de chaque pilote. Chacun de ces dossiers est un montage généré à partir de ce paquet\n(`mounts` dans manifest/paths.json, plan de restructuration, section 9.12). Comme il est identique à l’octet\nprès, les noms des modules Lua, les inclusions AutoHotkey et les bundles n’ont pas changé. Les modifications se\nfont ici, jamais dans un montage, que `npm run gen` et le hook pre-commit réécrivent."
+						},
+						{
+							"heading": "API publique",
+							"markdown": "Le point d’entrée public est `src/common/engine/caps_word_auto_off.lua`, la règle qui arrête CapsWord. Le reste de\n`src/common/engine/` contient les autres règles que partagent macOS et Linux. La partie propre à chaque pilote est\ndans `src/<os>/engine/` et `src/<os>/adapters/`. `src/windows/shared/` contient un fichier AutoHotkey servi par le\ndossier partagé des pilotes."
+						},
+						{
+							"heading": "Données",
+							"markdown": "`catalog/common/wrap_symbols/` liste les symboles tapés autour d’une sélection. `catalog/platforms/macos/` contient\nles touches et les règles que lit le générateur Karabiner."
+						},
+						{
+							"heading": "Tests",
+							"markdown": "Les tests du module se lancent depuis la racine du dépôt :\n\n```sh\nnpm run test:caps-word-auto-off-single-source\nnpm run test:nav-layer-keys\nnpm run test:keyboard-map-model\n```\n\n`tests/common/unit/` contient les cas que les pilotes rejouent. Les tests propres à chaque pilote se trouvent encore\ndans son dossier `tests/` et s’exécutent sur son propre système."
+						},
+						{
+							"heading": "Comment ajouter…",
+							"markdown": "- Une touche qui arrête CapsWord : modifier `src/common/engine/caps_word_auto_off.lua`, avec un cas dans\n  `tests/common/unit/caps_word/auto_off_vectors.json`, que les trois pilotes rejouent.\n- Une paire de symboles : l’ajouter à `catalog/common/wrap_symbols/wrap_symbols.json`."
+						}
+					]
+				}
+			},
+			"changelog": [
+				{
+					"version": "Unreleased",
+					"date": null,
+					"entries": [
+						"Moved out of the application: CapsWord, the layers, the key combinations and each driver's key remapping."
+					]
+				}
+			],
+			"api": {
+				"style": "lua",
+				"items": [
+					{
+						"name": "is_deletion_key",
+						"kind": "function",
+						"signature": "is_deletion_key(key)",
+						"description": "Whether `key` deletes text, whatever modifiers extend what it deletes.",
+						"params": [
+							{
+								"name": "key",
+								"type": "any",
+								"optional": false,
+								"description": "Neutral key name."
+							}
+						],
+						"returns": {
+							"type": "boolean",
+							"description": ""
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/keyboard/src/common/engine/caps_word_auto_off.lua"
+					},
+					{
+						"name": "is_terminator_key",
+						"kind": "function",
+						"signature": "is_terminator_key(key)",
+						"description": "Whether `key` names a built-in delimiter of the hotstring catalogue.",
+						"params": [
+							{
+								"name": "key",
+								"type": "any",
+								"optional": false,
+								"description": "Candidate delimiter key."
+							}
+						],
+						"returns": {
+							"type": "boolean",
+							"description": ""
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/keyboard/src/common/engine/caps_word_auto_off.lua"
+					},
+					{
+						"name": "validate_idle_timeout",
+						"kind": "function",
+						"signature": "validate_idle_timeout(value)",
+						"description": "Validates the stored inactivity delay.\nIts type and range are the shared value schema declaration (0 to 3600 s,\n0 = never). A positive delay that rounds to 0 ms would expire at once here\nand mean \"never\" on the AHK port, so it is refused instead of quantized.",
+						"params": [
+							{
+								"name": "value",
+								"type": "any",
+								"optional": false,
+								"description": "Candidate number of seconds (0 = never)."
+							}
+						],
+						"returns": {
+							"type": "string|nil",
+							"description": "reason Stable refusal reason."
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/keyboard/src/common/engine/caps_word_auto_off.lua"
+					},
+					{
+						"name": "validate_terminators",
+						"kind": "function",
+						"signature": "validate_terminators(value)",
+						"description": "Validates the stored delimiter list.",
+						"params": [
+							{
+								"name": "value",
+								"type": "any",
+								"optional": false,
+								"description": "Candidate array of delimiter keys."
+							}
+						],
+						"returns": {
+							"type": "string|nil",
+							"description": "reason Stable refusal reason."
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/keyboard/src/common/engine/caps_word_auto_off.lua"
+					},
+					{
+						"name": "compile",
+						"kind": "function",
+						"signature": "compile(values, pointer_kinds)",
+						"description": "Compiles validated settings into an immutable-by-convention policy.",
+						"params": [
+							{
+								"name": "values",
+								"type": "table",
+								"optional": false,
+								"description": "{ idle_timeout_seconds, terminators, pointer, key_kinds }."
+							},
+							{
+								"name": "pointer_kinds",
+								"type": "table",
+								"optional": false,
+								"description": "Dense array of the declared pointer kind ids."
+							}
+						],
+						"returns": {
+							"type": "string|nil",
+							"description": "reason Stable refusal reason."
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/keyboard/src/common/engine/caps_word_auto_off.lua"
+					},
+					{
+						"name": "ends_on_text",
+						"kind": "function",
+						"signature": "ends_on_text(policy, text)",
+						"description": "Whether one typed payload ends CapsWord: any of its characters belongs to\na checked delimiter. A composed or multi-codepoint payload (a French\nspaced punctuation carrier, an IME commit) is read character by character.",
+						"params": [
+							{
+								"name": "policy",
+								"type": "table",
+								"optional": false,
+								"description": "Compiled policy."
+							},
+							{
+								"name": "text",
+								"type": "any",
+								"optional": false,
+								"description": "Characters of one typed event."
+							}
+						],
+						"returns": {
+							"type": "boolean",
+							"description": ""
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/keyboard/src/common/engine/caps_word_auto_off.lua"
+					},
+					{
+						"name": "ends_on_key",
+						"kind": "function",
+						"signature": "ends_on_key(policy, key)",
+						"description": "Whether a native key the driver binds itself ends CapsWord, by the\ndelimiter key it types.",
+						"params": [
+							{
+								"name": "policy",
+								"type": "table",
+								"optional": false,
+								"description": "Compiled policy."
+							},
+							{
+								"name": "key",
+								"type": "string",
+								"optional": false,
+								"description": "Built-in delimiter key."
+							}
+						],
+						"returns": {
+							"type": "boolean",
+							"description": ""
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/keyboard/src/common/engine/caps_word_auto_off.lua"
+					},
+					{
+						"name": "ends_on_chord",
+						"kind": "function",
+						"signature": "ends_on_chord(policy, mods)",
+						"description": "Whether a character key ends CapsWord by the modifiers held with it.",
+						"params": [
+							{
+								"name": "policy",
+								"type": "table",
+								"optional": false,
+								"description": "Compiled policy."
+							},
+							{
+								"name": "mods",
+								"type": "table",
+								"optional": false,
+								"description": "Set of neutral modifier names (SHORTCUT_MODIFIERS spelling)."
+							}
+						],
+						"returns": {
+							"type": "boolean",
+							"description": ""
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/keyboard/src/common/engine/caps_word_auto_off.lua"
+					},
+					{
+						"name": "ends_on_keystroke",
+						"kind": "function",
+						"signature": "ends_on_keystroke(policy, key, mods)",
+						"description": "Whether a key that types no letter ends CapsWord, by the key that comes out\n(of a tap-hold, a layer or a remap too). A deletion stays one under any\nmodifier; another key under Ctrl, Alt or Cmd is a shortcut; a bare delimiter\nkey follows its own box. A key that types a character is judged by\nends_on_text, and by ends_on_chord under held modifiers.",
+						"params": [
+							{
+								"name": "policy",
+								"type": "table",
+								"optional": false,
+								"description": "Compiled policy."
+							},
+							{
+								"name": "key",
+								"type": "string",
+								"optional": false,
+								"description": "Neutral key name."
+							},
+							{
+								"name": "mods",
+								"type": "table",
+								"optional": false,
+								"description": "Set of neutral modifier names held with it."
+							}
+						],
+						"returns": {
+							"type": "boolean",
+							"description": ""
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/keyboard/src/common/engine/caps_word_auto_off.lua"
+					},
+					{
+						"name": "ends_on_action",
+						"kind": "function",
+						"signature": "ends_on_action(policy, action)",
+						"description": "Whether the catalogue action a tap-hold's tap runs ends CapsWord. An action\nthat only presses a key follows that key's box, any other the tap-hold one.\nA tap whose output is a key the caller knows (its own key, a send_key\nparameter) is judged by ends_on_keystroke instead.",
+						"params": [
+							{
+								"name": "policy",
+								"type": "table",
+								"optional": false,
+								"description": "Compiled policy."
+							},
+							{
+								"name": "action",
+								"type": "string",
+								"optional": false,
+								"description": "Catalogue action id."
+							}
+						],
+						"returns": {
+							"type": "boolean",
+							"description": ""
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/keyboard/src/common/engine/caps_word_auto_off.lua"
+					},
+					{
+						"name": "ends_on_command",
+						"kind": "function",
+						"signature": "ends_on_command(policy)",
+						"description": "Whether a tap-hold's command ends CapsWord, for a driver that sees the\ncommand arrive without its action id.",
+						"params": [
+							{
+								"name": "policy",
+								"type": "table",
+								"optional": false,
+								"description": "Compiled policy."
+							}
+						],
+						"returns": {
+							"type": "boolean",
+							"description": ""
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/keyboard/src/common/engine/caps_word_auto_off.lua"
+					},
+					{
+						"name": "new_contact_watch",
+						"kind": "function",
+						"signature": "new_contact_watch(armed_ms, resting_ms)",
+						"description": "Watches the contacts of touch devices for one that is new. A driver whose\ndevice repeats its frames while a finger rests cannot tell a landing from a\nfinger already there when CapsWord starts: the contacts seen within\nresting_ms of the activation are that finger. It ends nothing until it lifts\nand lands again; moving it is pointer motion. A contact the device itself\nnames a palm is no touch.",
+						"params": [
+							{
+								"name": "armed_ms",
+								"type": "number",
+								"optional": false,
+								"description": "Clock of the activation."
+							},
+							{
+								"name": "resting_ms",
+								"type": "number",
+								"optional": false,
+								"description": "How long after it a contact counts as already there."
+							}
+						],
+						"returns": {
+							"type": "table",
+							"description": "watch `observe(source, contacts, now_ms)`."
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/keyboard/src/common/engine/caps_word_auto_off.lua"
+					},
+					{
+						"name": "ends_on_pointer",
+						"kind": "function",
+						"signature": "ends_on_pointer(policy, kind)",
+						"description": "Whether a pointer event of a declared kind ends CapsWord.",
+						"params": [
+							{
+								"name": "policy",
+								"type": "table",
+								"optional": false,
+								"description": "Compiled policy."
+							},
+							{
+								"name": "kind",
+								"type": "string",
+								"optional": false,
+								"description": "Declared pointer kind id."
+							}
+						],
+						"returns": {
+							"type": "boolean",
+							"description": ""
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/keyboard/src/common/engine/caps_word_auto_off.lua"
+					},
+					{
+						"name": "idle_delay_ms",
+						"kind": "function",
+						"signature": "idle_delay_ms(policy)",
+						"description": "The inactivity delay in milliseconds, or nil when CapsWord never times out.",
+						"params": [
+							{
+								"name": "policy",
+								"type": "table",
+								"optional": false,
+								"description": "Compiled policy."
+							}
+						],
+						"returns": {
+							"type": "number|nil",
+							"description": ""
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/keyboard/src/common/engine/caps_word_auto_off.lua"
+					},
+					{
+						"name": "idle_expired",
+						"kind": "function",
+						"signature": "idle_expired(policy, last_ms, now_ms)",
+						"description": "Whether the delay has passed since the last keystroke.",
+						"params": [
+							{
+								"name": "policy",
+								"type": "table",
+								"optional": false,
+								"description": "Compiled policy."
+							},
+							{
+								"name": "last_ms",
+								"type": "number",
+								"optional": false,
+								"description": "Clock of the last keystroke (or the activation)."
+							},
+							{
+								"name": "now_ms",
+								"type": "number",
+								"optional": false,
+								"description": "Same clock, now."
+							}
+						],
+						"returns": {
+							"type": "boolean",
+							"description": ""
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/keyboard/src/common/engine/caps_word_auto_off.lua"
+					},
+					{
+						"name": "terminator_rows",
+						"kind": "function",
+						"signature": "terminator_rows()",
+						"description": "The delimiter checkbox rows, in catalogue order with its separators.",
+						"params": [],
+						"returns": {
+							"type": "table",
+							"description": "Dense array of { key, label_key } or { separator = true }."
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/keyboard/src/common/engine/caps_word_auto_off.lua"
+					},
+					{
+						"name": "with_terminator",
+						"kind": "function",
+						"signature": "with_terminator(list, key, checked)",
+						"description": "Returns the delimiter list with `key` checked or unchecked, in catalogue\norder, so every driver stores the same array for the same choice.",
+						"params": [
+							{
+								"name": "list",
+								"type": "table",
+								"optional": false,
+								"description": "Valid current delimiter list."
+							},
+							{
+								"name": "key",
+								"type": "string",
+								"optional": false,
+								"description": "Built-in delimiter key."
+							},
+							{
+								"name": "checked",
+								"type": "boolean",
+								"optional": false,
+								"description": "Wanted state."
+							}
+						],
+						"returns": {
+							"type": "string|nil",
+							"description": "reason Stable refusal reason."
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/keyboard/src/common/engine/caps_word_auto_off.lua"
+					}
+				]
+			}
+		},
+		{
 			"name": "keyboard-web",
 			"package_name": "@ergopti/keyboard-web",
 			"kind": "package",
@@ -5784,7 +6892,7 @@
 				"sections": [
 					{
 						"heading": "Purpose",
-						"markdown": "The site's emulator (`@ergopti/emulator`) lets a visitor try Ergoptia in the\npage. This package gives it the keyboard rules the drivers run, as pure ES\nmodules fed events with their timestamps: no DOM, no timer, no clock.\n\n- **CapsWord**: the browser port of the shared auto-off policy\n  (`_shared/keyboard/engine/caps_word_auto_off.lua` and its AutoHotkey twin)\n  and the session the Linux manager runs around it.\n- **Navigation layer**: the recommended layer file resolved per OS by the\n  reference loader `tools/lib/keymap-layers.cjs`, and the drivers' repeat count.\n- **Repeat and magic key**: the mid-word repeat (`po★` gives `poo`) and the\n  magic key's default character per layout family.\n\nIt leaves the hotstrings to `packages/features/hotstrings`, whose composer calls\n`repeatKey()` when nothing matched. The tap-hold decision (which key holds a\nlayer) belongs to `@ergopti/tap-hold`, and typing through a layout to the layout\npackages. It carries no user-facing text: labels are locale keys."
+						"markdown": "The site's emulator (`@ergopti/emulator`) lets a visitor try Ergoptia in the\npage. This package gives it the keyboard rules the drivers run, as pure ES\nmodules fed events with their timestamps: no DOM, no timer, no clock.\n\n- **CapsWord**: the browser port of the shared auto-off policy\n  (`packages/features/keyboard/src/common/engine/caps_word_auto_off.lua` and its AutoHotkey twin)\n  and the session the Linux manager runs around it.\n- **Navigation layer**: the recommended layer file resolved per OS by the\n  reference loader `tools/lib/keymap-layers.cjs`, and the drivers' repeat count.\n- **Repeat and magic key**: the mid-word repeat (`po★` gives `poo`) and the\n  magic key's default character per layout family.\n\nIt leaves the hotstrings to `packages/features/hotstrings`, whose composer calls\n`repeatKey()` when nothing matched. The tap-hold decision (which key holds a\nlayer) belongs to `@ergopti/tap-hold`, and typing through a layout to the layout\npackages. It carries no user-facing text: labels are locale keys."
 					},
 					{
 						"heading": "Public API",
@@ -5841,7 +6949,7 @@
 					"sections": [
 						{
 							"heading": "Rôle",
-							"markdown": "L’émulateur du site (`@ergopti/emulator`) permet d’essayer Ergoptia dans la page. Ce paquet lui\nfournit les règles du clavier qu’appliquent les pilotes, sous forme de modules ES purs qui\nreçoivent des événements horodatés : ni DOM, ni minuteur, ni horloge.\n\n- **CapsWord** : le portage pour navigateur de la règle commune de désactivation automatique\n  (`_shared/keyboard/engine/caps_word_auto_off.lua` et son équivalent AutoHotkey), et la session\n  que gère autour d’elle le gestionnaire Linux.\n- **La couche de navigation** : le fichier de la couche recommandée, résolu pour chaque système par\n  le chargeur de référence `tools/lib/keymap-layers.cjs`, et le nombre de répétitions des pilotes.\n- **La touche de répétition et la touche magique** : la répétition au milieu d’un mot (`po★` donne\n  `poo`) et le caractère magique par défaut de chaque famille de dispositions.\n\nLes hotstrings restent à `packages/features/hotstrings`, et le code qui assemble le tout appelle\n`repeatKey()` quand aucune abréviation ne correspond. La décision du tap-hold (quelle touche\nmaintient une couche) revient à `@ergopti/tap-hold`, et la frappe à travers une disposition, aux\npaquets des dispositions. Ce paquet ne contient aucun texte destiné à l’utilisateur : les libellés\nsont des clés de traduction."
+							"markdown": "L’émulateur du site (`@ergopti/emulator`) permet d’essayer Ergoptia dans la page. Ce paquet lui\nfournit les règles du clavier qu’appliquent les pilotes, sous forme de modules ES purs qui\nreçoivent des événements horodatés : ni DOM, ni minuteur, ni horloge.\n\n- **CapsWord** : le portage pour navigateur de la règle commune de désactivation automatique\n  (`packages/features/keyboard/src/common/engine/caps_word_auto_off.lua` et son équivalent AutoHotkey), et la session\n  que gère autour d’elle le gestionnaire Linux.\n- **La couche de navigation** : le fichier de la couche recommandée, résolu pour chaque système par\n  le chargeur de référence `tools/lib/keymap-layers.cjs`, et le nombre de répétitions des pilotes.\n- **La touche de répétition et la touche magique** : la répétition au milieu d’un mot (`po★` donne\n  `poo`) et le caractère magique par défaut de chaque famille de dispositions.\n\nLes hotstrings restent à `packages/features/hotstrings`, et le code qui assemble le tout appelle\n`repeatKey()` quand aucune abréviation ne correspond. La décision du tap-hold (quelle touche\nmaintient une couche) revient à `@ergopti/tap-hold`, et la frappe à travers une disposition, aux\npaquets des dispositions. Ce paquet ne contient aucun texte destiné à l’utilisateur : les libellés\nsont des clés de traduction."
 						},
 						{
 							"heading": "API publique",
@@ -6583,6 +7691,287 @@
 			}
 		},
 		{
+			"name": "shortcuts",
+			"package_name": "@ergopti/shortcuts",
+			"kind": "package",
+			"group": "features",
+			"parent": null,
+			"dir": "packages/features/shortcuts",
+			"description": "Runs an action from the keys the user chose: single shortcuts, double taps and sequences, with the anti-sleep mode, the auto-click and the timed pause.",
+			"version": "0.0.0",
+			"published": false,
+			"install": {
+				"npm": null,
+				"reason": "Private: not published to npm yet (package.json \"private\")."
+			},
+			"platforms": {
+				"windows": {
+					"available": true,
+					"reason": null
+				},
+				"macos": {
+					"available": true,
+					"reason": null
+				},
+				"linux": {
+					"available": true,
+					"reason": null
+				},
+				"web": {
+					"available": false,
+					"reason": "A browser page only hears the keys typed in it, so it holds no shortcut for the whole computer."
+				}
+			},
+			"entry": "packages/features/shortcuts/src/common/engine/assignment.lua",
+			"test": "npm run test:shortcut-sequences-corpus && npm run test:auto-click-resize-vectors",
+			"where": [
+				{
+					"task": "Change how a shortcut sequence is recognised",
+					"path": "src/common/engine/sequences/engine.lua"
+				},
+				{
+					"task": "Change the anti-sleep presets",
+					"path": "catalog/common/keep_awake_presets.json"
+				},
+				{
+					"task": "Change a shortcut on Windows",
+					"path": "src/windows/engine/physical_slots.ahk"
+				},
+				{
+					"task": "Change a shortcut on macOS",
+					"path": "src/macos/engine/keyboard_shortcuts.lua"
+				},
+				{
+					"task": "Change a shortcut on Linux",
+					"path": "src/linux/engine/keyboard_shortcuts.lua"
+				}
+			],
+			"readme": {
+				"title": "@ergopti/shortcuts",
+				"summary": "Runs an action from the keys the user chose, and keeps the computer awake or the\napplication paused when asked.",
+				"sections": [
+					{
+						"heading": "Purpose",
+						"markdown": "- **Shortcuts**: a combination of keys runs one action, on each letter and digit of\n  the keyboard and on the ★ key.\n- **Double taps and sequences**: a key tapped twice, or two combinations in a row.\n- **Anti-sleep mode**: the computer stays awake for a chosen time, with a choice of\n  presets and an auto-click that looks for an image or a text.\n- **Timed pause**: the application stops for a while, then starts again by itself.\n\nThe actions themselves, the workflows and the CapsWord, layer and combination keys\neach have their own module. The menus and the windows stay in the application.\n\nThe drivers still load these files from the app tree, under `shortcuts/` of the\nshared and per-driver folders: each is a generated mount of this package\n(manifest/paths.json `mounts`, restructure plan section 9.12), byte-identical, so\nthe Lua module names, the AutoHotkey includes and the bundles are unchanged. Edit\nthe files here, never a mount; `npm run gen` and the pre-commit hook rewrite it."
+					},
+					{
+						"heading": "Public API",
+						"markdown": "The public entry is `src/common/engine/assignment.lua`, the rule that ties keys to an\naction. `sequences/` and `keep_awake/` beside it hold the double taps, the\nsequences and the anti-sleep mode. Each driver's side is `src/<os>/engine/` and\n`src/<os>/adapters/`. `src/windows/shared/` holds one AutoHotkey file the drivers'\nshared folder serves, and `_generated/common/` the Lua copies of the data."
+					},
+					{
+						"heading": "Data",
+						"markdown": "`catalog/common/` holds the grammar of the sequences, the anti-sleep presets and\ntheir library, the auto-click defaults and the languages the screen reader knows."
+					},
+					{
+						"heading": "Tests",
+						"markdown": "Run the module's tests from the repository root:\n\n```sh\nnpm run test:shortcut-sequences-corpus\nnpm run test:auto-click-resize-vectors\n```\n\n`tests/common/unit/` holds the cases the drivers replay. Each driver's own tests\nstill live in its `tests/` folder and run on its own system."
+					},
+					{
+						"heading": "How to add…",
+						"markdown": "- A preset of the anti-sleep mode: add it to\n  `catalog/common/keep_awake_library.json`; the drivers read the same file.\n- A rule of the sequences: change `src/common/engine/sequences/`, with a case in\n  `tests/common/unit/shortcuts/sequence_vectors.json`."
+					}
+				],
+				"examples": [
+					{
+						"section": "Tests",
+						"language": "sh",
+						"code": "npm run test:shortcut-sequences-corpus\nnpm run test:auto-click-resize-vectors"
+					}
+				]
+			},
+			"translations": {
+				"fr": {
+					"description": "Exécute une action à partir des touches choisies par l’utilisateur. Garde aussi l’ordinateur éveillé, ou l’application en pause, quand on le demande.",
+					"sections": [
+						{
+							"heading": "Rôle",
+							"markdown": "- **Raccourcis** : une combinaison de touches lance une action, sur chaque lettre et chaque chiffre du clavier et sur la\n  touche ★.\n- **Doubles appuis et suites** : une touche tapée deux fois, ou deux combinaisons l’une après l’autre.\n- **Mode anti-veille** : l’ordinateur reste éveillé pendant une durée choisie, avec des préréglages et un clic\n  automatique qui cherche une image ou un texte.\n- **Pause minutée** : l’application s’arrête un moment, puis reprend toute seule.\n\nLes actions elles-mêmes ont leur propre module. C’est aussi le cas des workflows, et des touches CapsWord, des couches\net des combinaisons. Les menus et les fenêtres restent dans l’application.\n\nLes pilotes chargent encore ces fichiers depuis l’arborescence de l’application, dans le dossier `shortcuts/` de la partie partagée et\nde chaque pilote. Chacun de ces emplacements est un montage généré à partir de ce paquet (`mounts` dans\nmanifest/paths.json, plan de restructuration, section 9.12). Comme il est identique à l’octet près, les noms des\nmodules Lua, les inclusions AutoHotkey et les bundles n’ont pas changé. Les modifications se font ici, jamais dans un\nmontage, que `npm run gen` et le hook pre-commit réécrivent."
+						},
+						{
+							"heading": "API publique",
+							"markdown": "Le point d’entrée public est `src/common/engine/assignment.lua`, la règle qui relie des touches à une action. À côté,\n`sequences/` et `keep_awake/` contiennent les doubles appuis, les suites et le mode anti-veille. La partie propre à\nchaque pilote est dans `src/<os>/engine/` et `src/<os>/adapters/`. Le dossier\n`src/windows/shared/` contient un fichier AutoHotkey servi par le dossier partagé des pilotes. Les copies Lua des\ndonnées sont dans `_generated/common/`."
+						},
+						{
+							"heading": "Données",
+							"markdown": "`catalog/common/` contient la grammaire des suites de touches, les préréglages du mode anti-veille et leur\nbibliothèque. On y trouve aussi les réglages de départ du clic automatique et les langues que connaît la lecture de\nl’écran."
+						},
+						{
+							"heading": "Tests",
+							"markdown": "Les tests du module se lancent depuis la racine du dépôt :\n\n```sh\nnpm run test:shortcut-sequences-corpus\nnpm run test:auto-click-resize-vectors\n```\n\n`tests/common/unit/` contient les cas que les pilotes rejouent. Les tests propres à chaque pilote se trouvent encore\ndans son dossier `tests/` et s’exécutent sur son propre système."
+						},
+						{
+							"heading": "Comment ajouter…",
+							"markdown": "- Un préréglage du mode anti-veille : l’ajouter à `catalog/common/keep_awake_library.json`, que lisent tous les pilotes.\n- Une règle des suites de touches : modifier `src/common/engine/sequences/`, avec un cas dans\n  `tests/common/unit/shortcuts/sequence_vectors.json`."
+						}
+					]
+				}
+			},
+			"changelog": [
+				{
+					"version": "Unreleased",
+					"date": null,
+					"entries": [
+						"Moved out of the application: the shortcuts a user assigns, the double taps and sequences, the anti-sleep mode and the timed pause."
+					]
+				}
+			],
+			"api": {
+				"style": "lua",
+				"items": [
+					{
+						"name": "operation",
+						"kind": "function",
+						"signature": "operation(slot_id, action_id, is_owned, is_assignable)",
+						"description": "Builds one user assignment after the actual host validates both catalogues.",
+						"params": [
+							{
+								"name": "slot_id",
+								"type": "string",
+								"optional": false,
+								"description": "Stable ordinary owned slot, contextual slots included."
+							},
+							{
+								"name": "action_id",
+								"type": "string",
+								"optional": false,
+								"description": "Assignable action, including explicit \"none\"."
+							},
+							{
+								"name": "is_owned",
+								"type": "function",
+								"optional": false,
+								"description": "Exact native ordinary-slot catalogue predicate."
+							},
+							{
+								"name": "is_assignable",
+								"type": "function",
+								"optional": false,
+								"description": "Exact native assignable-action predicate."
+							}
+						],
+						"returns": {
+							"type": "table",
+							"description": "operation Nondelete row for the existing acknowledged writer."
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/shortcuts/src/common/engine/assignment.lua"
+					},
+					{
+						"name": "is_intentional",
+						"kind": "function",
+						"signature": "is_intentional(row)",
+						"description": "Recognizes only the closed keyboard assignment intent at the writer boundary.",
+						"params": [
+							{
+								"name": "row",
+								"type": "table",
+								"optional": false,
+								"description": "Writer operation before neutral projection."
+							}
+						],
+						"returns": {
+							"type": "boolean",
+							"description": "intentional Whether sparse normalization must preserve value."
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/shortcuts/src/common/engine/assignment.lua"
+					},
+					{
+						"name": "manifest_defaults",
+						"kind": "function",
+						"signature": "manifest_defaults(features)",
+						"description": "The default action of every ordinary keyboard slot the feature manifest\ndeclares.",
+						"params": [
+							{
+								"name": "features",
+								"type": "table",
+								"optional": false,
+								"description": "The manifest's feature rows."
+							}
+						],
+						"returns": {
+							"type": "table",
+							"description": "defaults slot id -> default action id."
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/shortcuts/src/common/engine/assignment.lua"
+					},
+					{
+						"name": "walk",
+						"kind": "function",
+						"signature": "walk(decoded, consume, owns_slot, candidate, logger)",
+						"description": "Walks the [shortcuts.keyboard] assignments of a decoded configuration: an\nowned slot reaches consume, a physical slot is refused in a candidate and\notherwise reported, and any other key is reported once as unknown.",
+						"params": [
+							{
+								"name": "decoded",
+								"type": "table",
+								"optional": false,
+								"description": "The decoded configuration."
+							},
+							{
+								"name": "consume",
+								"type": "function",
+								"optional": false,
+								"description": "consume(slot, action) for each owned slot."
+							},
+							{
+								"name": "owns_slot",
+								"type": "function",
+								"optional": false,
+								"description": "The driver's ordinary-slot predicate."
+							},
+							{
+								"name": "candidate",
+								"type": "boolean|nil",
+								"optional": false,
+								"description": "True for a candidate about to be written."
+							},
+							{
+								"name": "logger",
+								"type": "table",
+								"optional": false,
+								"description": "The driver's logger, for the reports."
+							}
+						],
+						"returns": null,
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/shortcuts/src/common/engine/assignment.lua"
+					},
+					{
+						"name": "physical_rows",
+						"kind": "function",
+						"signature": "physical_rows(explicit, label_of)",
+						"description": "The explicit physical-slot assignments, sorted by slot id.",
+						"params": [
+							{
+								"name": "explicit",
+								"type": "table",
+								"optional": false,
+								"description": "slot id -> action id of the explicit assignments."
+							},
+							{
+								"name": "label_of",
+								"type": "function",
+								"optional": false,
+								"description": "label_of(slot) -> the slot's label."
+							}
+						],
+						"returns": {
+							"type": "table",
+							"description": "rows Array of { id, label, action }."
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/shortcuts/src/common/engine/assignment.lua"
+					}
+				]
+			}
+		},
+		{
 			"name": "tap-hold",
 			"package_name": "@ergopti/tap-hold",
 			"kind": "package",
@@ -6598,16 +7987,16 @@
 			},
 			"platforms": {
 				"windows": {
-					"available": false,
-					"reason": "The Windows driver decides tap-holds in AutoHotkey (keyboard/engine/keys); this package is its browser emulation."
+					"available": true,
+					"reason": null
 				},
 				"macos": {
-					"available": false,
-					"reason": "The macOS driver decides tap-holds in Karabiner, at the next key's press; this package emulates the Windows and Linux semantics."
+					"available": true,
+					"reason": null
 				},
 				"linux": {
-					"available": false,
-					"reason": "The Linux driver decides tap-holds in its own Lua engine (tap_hold/engine/engine.lua); this package is its browser port."
+					"available": true,
+					"reason": null
 				},
 				"web": {
 					"available": true,
@@ -6623,7 +8012,7 @@
 				"sections": [
 					{
 						"heading": "Purpose",
-						"markdown": "The site lets a visitor try Ergoptia's tap-hold keys live. This package is the\nbrowser port of the Linux engine (`apps/ergoptia/src/linux/tap_hold/engine/engine.lua`),\nwhich follows the Windows hotkeys. It is pure: it takes physical key events and\ntheir time, and returns the key events, actions and layer changes applications\nwould receive. It draws nothing, reads no DOM and never reads the clock. What a\nkey types in a layout, what a catalogue action does and what the navigation\nlayer maps belong to the caller (the layout, actions and layer modules)."
+						"markdown": "The site lets a visitor try Ergoptia's tap-hold keys live. This package is the\nbrowser port of the Linux engine (`packages/features/tap-hold/src/linux/engine/engine.lua`),\nwhich follows the Windows hotkeys. It is pure: it takes physical key events and\ntheir time, and returns the key events, actions and layer changes applications\nwould receive. It draws nothing, reads no DOM and never reads the clock. What a\nkey types in a layout, what a catalogue action does and what the navigation\nlayer maps belong to the caller (the layout, actions and layer modules).\n\nThe same folder holds the desktop app's own side, which the npm package leaves\nout: the rules macOS and Linux share in `src/common/`, each driver's code in\n`src/<os>/`, the shipped settings in `catalog/common/` and the cases every driver\nreplays in `tests/common/unit/`. The app still loads them from its `tap_hold/`\nfolders, generated copies of this package: edit them here, never there."
 					},
 					{
 						"heading": "Public API",
@@ -6631,11 +8020,11 @@
 					},
 					{
 						"heading": "Data",
-						"markdown": "None hand-edited. `_generated/web/tap_hold_data.js` is generated by\n`node tools/build/gen-tap-hold-web-data.cjs` from `_shared/tap_hold/data/defaults.toml`\n(catalogue, rollover keys, hold picker, preset), `_shared/core/timing/data/constants.toml`\n(tap minimum, global delay, one-shot timeout), the value schema and the features manifest\n(lone-tap window bounds and default), `one_shot_shift.json`, and `physical_keys.json` with\nthe Linux engine's `KEY_CODES` (each key's KeyboardEvent.code). Never edit it by hand."
+						"markdown": "None hand-edited. `_generated/web/tap_hold_data.js` is generated by\n`node tools/build/gen-tap-hold-web-data.cjs` from `packages/features/tap-hold/catalog/common/defaults.toml`\n(catalogue, rollover keys, hold picker, preset), `_shared/core/timing/data/constants.toml`\n(tap minimum, global delay, one-shot timeout), the value schema and the features manifest\n(lone-tap window bounds and default), `one_shot_shift.json`, and `physical_keys.json` with\nthe Linux engine's `KEY_CODES` (each key's KeyboardEvent.code). Never edit it by hand."
 					},
 					{
 						"heading": "Tests",
-						"markdown": "```sh\nnpm test --workspace @ergopti/tap-hold\n```\n\n`tests/web/unit/` holds every test; they need Node only. `decision_corpus.test.js`\nreplays every vector of `_shared/tests/corpus/tap_hold/decision_vectors.json` (count\npinned by the Lua contract) and `thumb_backspace_vectors.json`, the corpora the Linux\nsuite replays. `engine.test.js` checks the generated data is fresh and the browser-only\nbehaviour."
+						"markdown": "```sh\nnpm test --workspace @ergopti/tap-hold\n```\n\n`tests/web/unit/` holds every test; they need Node only. `decision_corpus.test.js`\nreplays every vector of `packages/features/tap-hold/tests/common/unit/tap_hold/decision_vectors.json` (count\npinned by the Lua contract) and `thumb_backspace_vectors.json`, the corpora the Linux\nsuite replays. `engine.test.js` checks the generated data is fresh and the browser-only\nbehaviour."
 					},
 					{
 						"heading": "What the browser cannot run",
@@ -6675,7 +8064,7 @@
 					"sections": [
 						{
 							"heading": "Rôle",
-							"markdown": "Le site permet d’essayer en direct les touches tap-hold d’Ergoptia. Ce paquet est le portage pour\nnavigateur du moteur Linux (`apps/ergoptia/src/linux/tap_hold/engine/engine.lua`), qui suit les\nraccourcis de Windows. Il est pur : à partir des événements de touches physiques et de leur heure,\nil renvoie les touches, les actions et les changements de couche que recevraient les applications.\nIl ne dessine rien, ne lit pas le DOM et ne consulte jamais l’horloge. L’appelant décide de ce\nqu’une touche tape dans une disposition, de ce que fait une action du catalogue et de ce que\ncontient la couche de navigation. Cet appelant, ce sont les modules des dispositions, des actions et des\ncouches."
+							"markdown": "Le site permet d’essayer en direct les touches tap-hold d’Ergoptia. Ce paquet est le portage pour\nnavigateur du moteur Linux (`packages/features/tap-hold/src/linux/engine/engine.lua`), qui suit les\nraccourcis de Windows. Il est pur : à partir des événements de touches physiques et de leur heure,\nil renvoie les touches, les actions et les changements de couche que recevraient les applications.\nIl ne dessine rien, ne lit pas le DOM et ne consulte jamais l’horloge. L’appelant décide de ce\nqu’une touche tape dans une disposition, de ce que fait une action du catalogue et de ce que\ncontient la couche de navigation. Cet appelant, ce sont les modules des dispositions, des actions et des\ncouches.\n\nLe même dossier contient la partie propre à l’application de bureau, que le paquet npm laisse de côté. Les règles que\npartagent macOS et Linux sont dans `src/common/`, et le code de chaque pilote dans `src/<os>/`. Les réglages livrés sont\ndans `catalog/common/`, et les cas que rejouent tous les pilotes dans `tests/common/unit/`. L’application les charge\nencore depuis ses dossiers `tap_hold/`, des copies générées de ce paquet : les modifications se font ici."
 						},
 						{
 							"heading": "API publique",
@@ -6683,11 +8072,11 @@
 						},
 						{
 							"heading": "Données",
-							"markdown": "Aucune n’est écrite à la main. `_generated/web/tap_hold_data.js` est généré par\n`node tools/build/gen-tap-hold-web-data.cjs` à partir de :\n\n- `_shared/tap_hold/data/defaults.toml` (le catalogue, les touches dont les appuis se\n  chevauchent, le sélecteur d’appui long, le préréglage) ;\n- `_shared/core/timing/data/constants.toml` (la durée minimale d’un appui bref, le délai\n  global, l’expiration de la touche rémanente) ;\n- le schéma des valeurs et le manifeste des fonctionnalités (les bornes et la valeur par\n  défaut du délai de l’appui isolé) ;\n- `one_shot_shift.json` ;\n- `physical_keys.json` et les `KEY_CODES` du moteur Linux (le KeyboardEvent.code de chaque\n  touche).\n\nCe fichier ne se modifie jamais à la main."
+							"markdown": "Aucune n’est écrite à la main. `_generated/web/tap_hold_data.js` est généré par\n`node tools/build/gen-tap-hold-web-data.cjs` à partir de :\n\n- `packages/features/tap-hold/catalog/common/defaults.toml` (le catalogue, les touches dont les appuis se\n  chevauchent, le sélecteur d’appui long, le préréglage) ;\n- `_shared/core/timing/data/constants.toml` (la durée minimale d’un appui bref, le délai\n  global, l’expiration de la touche rémanente) ;\n- le schéma des valeurs et le manifeste des fonctionnalités (les bornes et la valeur par\n  défaut du délai de l’appui isolé) ;\n- `one_shot_shift.json` ;\n- `physical_keys.json` et les `KEY_CODES` du moteur Linux (le KeyboardEvent.code de chaque\n  touche).\n\nCe fichier ne se modifie jamais à la main."
 						},
 						{
 							"heading": "Tests",
-							"markdown": "```sh\nnpm test --workspace @ergopti/tap-hold\n```\n\n`tests/web/unit/` contient tous les tests, qui n’ont besoin que de Node. Le fichier\n`decision_corpus.test.js` rejoue tous les vecteurs de\n`_shared/tests/corpus/tap_hold/decision_vectors.json` (dont le contrat Lua fixe le nombre) et de\n`thumb_backspace_vectors.json`, les corpus que rejoue aussi la suite Linux. De son côté,\n`engine.test.js` vérifie que les données générées sont à jour et teste le comportement propre au\nnavigateur."
+							"markdown": "```sh\nnpm test --workspace @ergopti/tap-hold\n```\n\n`tests/web/unit/` contient tous les tests, qui n’ont besoin que de Node. Le fichier\n`decision_corpus.test.js` rejoue tous les vecteurs de\n`packages/features/tap-hold/tests/common/unit/tap_hold/decision_vectors.json` (dont le contrat Lua fixe le nombre) et de\n`thumb_backspace_vectors.json`, les corpus que rejoue aussi la suite Linux. De son côté,\n`engine.test.js` vérifie que les données générées sont à jour et teste le comportement propre au\nnavigateur."
 						},
 						{
 							"heading": "Ce que le navigateur ne peut pas faire",
@@ -6919,6 +8308,234 @@
 						"throws": [],
 						"deprecated": false,
 						"source": "packages/features/tap-hold/src/web/index.js"
+					}
+				]
+			}
+		},
+		{
+			"name": "workflows",
+			"package_name": "@ergopti/workflows",
+			"kind": "package",
+			"group": "features",
+			"parent": null,
+			"dir": "packages/features/workflows",
+			"description": "Runs the sequences of steps a user builds: keys, text, clicks, waits, screen checks and commands, with one model and one interpreter for the three systems.",
+			"version": "0.0.0",
+			"published": false,
+			"install": {
+				"npm": null,
+				"reason": "Private: not published to npm yet (package.json \"private\")."
+			},
+			"platforms": {
+				"windows": {
+					"available": true,
+					"reason": null
+				},
+				"macos": {
+					"available": true,
+					"reason": null
+				},
+				"linux": {
+					"available": true,
+					"reason": null
+				},
+				"web": {
+					"available": false,
+					"reason": "A browser page may neither press keys in another application nor read the screen."
+				}
+			},
+			"entry": "packages/features/workflows/src/common/engine/model.lua",
+			"test": "npm run test:workflow-model-vectors",
+			"where": [
+				{
+					"task": "Add a kind of step to the workflows",
+					"path": "catalog/common/steps.json"
+				},
+				{
+					"task": "Change how a workflow runs",
+					"path": "src/common/engine/interpreter.lua"
+				},
+				{
+					"task": "Change how a workflow runs on Windows",
+					"path": "src/windows/engine/interpreter.ahk"
+				},
+				{
+					"task": "Add a workflow case every driver must replay",
+					"path": "tests/common/unit"
+				}
+			],
+			"readme": {
+				"title": "@ergopti/workflows",
+				"summary": "Runs the sequences of steps a user builds: keys, text, clicks, waits, screen\nchecks and commands.",
+				"sections": [
+					{
+						"heading": "Purpose",
+						"markdown": "A workflow is a named list of steps, run like any other action: from a shortcut,\na gesture, a held key or a hotstring. Steps can depend on a condition, repeat, and\nkeep a value for a later step. This package checks a workflow, runs it step by\nstep, stops it when a step takes too long, and asks before an imported one runs a\ncommand.\n\nThe three systems share one model and one interpreter: macOS and Linux run the\nLua code, Windows an AutoHotkey port of it, and the same cases check both. The\neditor window stays in the application.\n\nThe drivers still load these files from the app tree, under `shortcuts/` of the\nshared and per-driver folders: each is a generated mount of this package\n(manifest/paths.json `mounts`, restructure plan section 9.12), byte-identical, so\nthe Lua module names, the AutoHotkey includes and the bundles are unchanged. Edit\nthe files here, never a mount; `npm run gen` and the pre-commit hook rewrite it."
+					},
+					{
+						"heading": "Public API",
+						"markdown": "The public entry is `src/common/engine/model.lua`: the check of a workflow file.\n`interpreter.lua` turns the steps into effects and `runner.lua` gives them their\ndeadlines. `src/windows/engine/` holds the AutoHotkey port; the `workflows.lua` of\n`src/macos/engine/` and `src/linux/engine/` carries out the effects."
+					},
+					{
+						"heading": "Data",
+						"markdown": "`catalog/common/steps.json` lists the kinds of step, their fields and their\nlimits; its README describes the file a user can export."
+					},
+					{
+						"heading": "Tests",
+						"markdown": "Run the module's test from the repository root:\n\n```sh\nnpm run test:workflow-model-vectors\n```\n\n`tests/common/unit/` holds the cases the drivers replay. Each driver's own tests\nstill live in its `tests/` folder and run on its own system."
+					},
+					{
+						"heading": "How to add…",
+						"markdown": "- A kind of step: declare it in `catalog/common/steps.json`, give it its effect in\n  `src/common/engine/interpreter.lua` and in the AutoHotkey port, then add a case\n  to `tests/common/unit/interpreter_vectors.json`."
+					},
+					{
+						"heading": "Competitors",
+						"markdown": "<!-- competitors:begin (generated from competitors.json) -->\n\nFacts, sources and dates live in [competitors.json](competitors.json); edit it, then\nrun `node tools/codegen/codegen-competitors-readme.cjs`.\n\n- **[Keyboard Maestro](https://www.keyboardmaestro.com/main/)**, compared with Keyboard Maestro 11.1.1 on 2026-12-21 (macOS; proprietary, $36 one-time).\n  Shared facts: [apps/ergoptia](../../../apps/ergoptia/competitors.json).\n  - Does better: Records what you do to create the actions of a macro.\n  - Does better: Runs a macro at a set time.\n- **[Power Automate for desktop](https://learn.microsoft.com/en-us/power-automate/desktop-flows/introduction)**, compared with Power Automate for desktop 2.69 on 2026-12-24 (Windows; proprietary, included in Windows 11).\n  - Does better: Records what you do to create a flow.\n  - Does better: Acts on the buttons and fields of a window, not only on its image.\n\n<!-- competitors:end -->"
+					}
+				],
+				"examples": [
+					{
+						"section": "Tests",
+						"language": "sh",
+						"code": "npm run test:workflow-model-vectors"
+					}
+				]
+			},
+			"translations": {
+				"fr": {
+					"description": "Exécute les suites d’étapes que l’utilisateur compose : touches, textes, clics, attentes, lectures de l’écran et commandes.",
+					"sections": [
+						{
+							"heading": "Rôle",
+							"markdown": "Un workflow est une liste d’étapes qui porte un nom. Il se lance comme toute autre action : par un raccourci, un geste,\nune touche maintenue ou un hotstring. Une étape peut dépendre d’une condition, se répéter, ou garder une valeur pour\nune étape suivante. Ce paquet vérifie un workflow, l’exécute étape par étape et l’arrête quand une étape dure trop\nlongtemps. Il demande aussi l’accord de l’utilisateur avant qu’un workflow importé lance une commande.\n\nLes trois systèmes partagent un seul modèle et un seul interpréteur. macOS et Linux exécutent le code Lua, et Windows\nson portage AutoHotkey ; les mêmes cas vérifient les deux. La fenêtre d’édition reste dans l’application.\n\nLes pilotes chargent encore ces fichiers depuis l’arborescence de l’application, dans le dossier `shortcuts/` de la\npartie partagée et de chaque pilote. Chacun de ces dossiers est un montage généré à partir de ce paquet\n(`mounts` dans manifest/paths.json, plan de restructuration, section 9.12). Comme il est identique à l’octet\nprès, les noms des modules Lua, les inclusions AutoHotkey et les bundles n’ont pas changé. Les modifications se\nfont ici, jamais dans un montage, que `npm run gen` et le hook pre-commit réécrivent."
+						},
+						{
+							"heading": "API publique",
+							"markdown": "Le point d’entrée public est `src/common/engine/model.lua`, qui vérifie un fichier de workflows. Le fichier\n`interpreter.lua` traduit les étapes en effets, et `runner.lua` leur donne une durée maximale. Le portage AutoHotkey\nest dans `src/windows/engine/`. Le fichier `workflows.lua` de `src/macos/engine/` et de `src/linux/engine/` réalise les effets."
+						},
+						{
+							"heading": "Données",
+							"markdown": "`catalog/common/steps.json` liste les types d’étape, leurs champs et leurs limites. Le README du même dossier décrit\nle fichier que l’utilisateur peut exporter."
+						},
+						{
+							"heading": "Tests",
+							"markdown": "Le test du module se lance depuis la racine du dépôt :\n\n```sh\nnpm run test:workflow-model-vectors\n```\n\n`tests/common/unit/` contient les cas que les pilotes rejouent. Les tests propres à chaque pilote se trouvent encore\ndans son dossier `tests/` et s’exécutent sur son propre système."
+						},
+						{
+							"heading": "Comment ajouter…",
+							"markdown": "- Un type d’étape : le déclarer dans `catalog/common/steps.json`, puis lui donner son effet dans\n  `src/common/engine/interpreter.lua` et dans le portage AutoHotkey. Ajouter enfin un cas à\n  `tests/common/unit/interpreter_vectors.json`."
+						},
+						{
+							"heading": "Concurrents",
+							"markdown": "Les faits, leurs sources et leurs dates sont dans [competitors.json](competitors.json), et leur traduction dans [competitors.fr.json](competitors.fr.json).\n\n- **[Keyboard Maestro](https://www.keyboardmaestro.com/main/)**, comparé dans sa version Keyboard Maestro 11.1.1, le 2026-12-21 (macOS ; propriétaire, 36 $ en une fois).\n  Faits communs : [apps/ergoptia](../../../apps/ergoptia/competitors.json).\n  - Fait mieux : Enregistre les gestes faits à l’écran pour créer les actions d’une macro.\n  - Fait mieux : Lance une macro à une heure choisie.\n- **[Power Automate for desktop](https://learn.microsoft.com/en-us/power-automate/desktop-flows/introduction)**, comparé dans sa version Power Automate for desktop 2.69, le 2026-12-24 (Windows ; propriétaire, inclus dans Windows 11).\n  - Fait mieux : Enregistre les gestes faits à l’écran pour créer un flux.\n  - Fait mieux : Agit sur les boutons et les champs d’une fenêtre, pas seulement sur son image."
+						}
+					]
+				}
+			},
+			"changelog": [
+				{
+					"version": "Unreleased",
+					"date": null,
+					"entries": [
+						"Moved out of the application: the model of a workflow, the rules that run it and each driver's side; its editor window stays in the application."
+					]
+				}
+			],
+			"api": {
+				"style": "lua",
+				"items": [
+					{
+						"name": "validate_file",
+						"kind": "function",
+						"signature": "validate_file(doc, catalogue, context)",
+						"description": "Checks a whole workflow file, decoded with Json.decode_lossless.",
+						"params": [
+							{
+								"name": "doc",
+								"type": "any",
+								"optional": false,
+								"description": ""
+							},
+							{
+								"name": "catalogue",
+								"type": "table",
+								"optional": false,
+								"description": "Decoded steps.json."
+							},
+							{
+								"name": "context",
+								"type": "table",
+								"optional": false,
+								"description": "{ vocabulary, timings }."
+							}
+						],
+						"returns": {
+							"type": "table",
+							"description": "{ ok = boolean, reason = string|nil, path = string|nil }"
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/workflows/src/common/engine/model.lua"
+					},
+					{
+						"name": "validate_workflow",
+						"kind": "function",
+						"signature": "validate_workflow(workflow, catalogue, context)",
+						"description": "Checks one workflow, its refusal path rooted at the workflow.",
+						"params": [
+							{
+								"name": "workflow",
+								"type": "any",
+								"optional": false,
+								"description": ""
+							},
+							{
+								"name": "catalogue",
+								"type": "table",
+								"optional": false,
+								"description": "Decoded steps.json."
+							},
+							{
+								"name": "context",
+								"type": "table",
+								"optional": false,
+								"description": "{ vocabulary, timings }."
+							}
+						],
+						"returns": {
+							"type": "table",
+							"description": "{ ok, reason, path }"
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/workflows/src/common/engine/model.lua"
+					},
+					{
+						"name": "expand",
+						"kind": "function",
+						"signature": "expand(text, variables)",
+						"description": "Expands the {{name}} placeholders of a step text.\nA {{ that does not open an identifier closed by }} stays text.",
+						"params": [
+							{
+								"name": "text",
+								"type": "string",
+								"optional": false,
+								"description": ""
+							},
+							{
+								"name": "variables",
+								"type": "table",
+								"optional": false,
+								"description": "name -> string."
+							}
+						],
+						"returns": {
+							"type": "string|nil",
+							"description": "missing The first unknown variable name."
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/workflows/src/common/engine/model.lua"
 					}
 				]
 			}
@@ -7202,8 +8819,15 @@
 						"name": "references",
 						"kind": "function",
 						"signature": "references(doc, kind, id)",
-						"description": "Every path naming a layer, a modifier or a dead key, for refusals. @param {object} doc @param {string} kind @param {string} id @returns {string[]}",
-						"params": [],
+						"description": "Every path naming a layer, a modifier, a dead key or a magic table, for refusals.",
+						"params": [
+							{
+								"name": "doc",
+								"type": "object",
+								"optional": false,
+								"description": "@param {string} kind @param {string} id @returns {string[]}"
+							}
+						],
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
@@ -7277,7 +8901,7 @@
 						"name": "removeDeadKey",
 						"kind": "function",
 						"signature": "removeDeadKey(doc, id)",
-						"description": "",
+						"description": "Removes a dead key nothing refers to.",
 						"params": [
 							{
 								"name": "doc",
@@ -7287,7 +8911,9 @@
 							}
 						],
 						"returns": null,
-						"throws": [],
+						"throws": [
+							"dead_key_in_use naming the first use, or dead_key_unknown for one the layout does not have."
+						],
 						"deprecated": false,
 						"source": "packages/layout/editor/src/common/layout_editor/editor_model.js"
 					},
@@ -7525,7 +9151,7 @@
 						"name": "transferMapping",
 						"kind": "function",
 						"signature": "transferMapping(doc, layerId, from, to, platform, keep)",
-						"description": "Moves or copies what a key does on a layer to another key, KbdEdit's drag\nand drop: a move swaps the two keys, a copy leaves the source as it was.",
+						"description": "Moves or copies what a key does on a layer to another key, KbdEdit's drag\nand drop: a move swaps the two keys, a copy leaves the source as it was.\nUnder one OS the keys change there alone: each takes, as an override, what\nthe other did on that OS, by its own override or the shared mapping.",
 						"params": [
 							{
 								"name": "doc",
@@ -7628,7 +9254,7 @@
 						"name": "removeNls",
 						"kind": "function",
 						"signature": "removeNls(doc, key, modifiers)",
-						"description": "",
+						"description": "Removes a chord's NLS function, if it has one, as removeShortcut does.",
 						"params": [
 							{
 								"name": "doc",
@@ -12121,7 +13747,7 @@
 					},
 					{
 						"heading": "Data",
-						"markdown": "- `src/web/static/`: the hand-edited public assets (`img/`, `media/`,\n  `documents/`, `demo/`, `CNAME`, `favicon.ico`), served at the site root.\n- The `*-inventory.json` and `menu-gaps.json` files of the app's pages under\n  `src/web/routes/`: generated by `tools/codegen/codegen-feature-inventory.cjs`;\n  never edit them by hand."
+						"markdown": "- `src/web/static/`: the hand-edited public assets (`img/`, `media/`,\n  `documents/`, `demo/`, `CNAME`, `favicon.ico`), served at the site root.\n- `src/web/content/data/_generated/`: what the pages read about the products,\n  written by the generators of `tools/codegen/`; never edit it by hand."
 					},
 					{
 						"heading": "Tests",
@@ -12213,7 +13839,7 @@
 				"sections": [
 					{
 						"heading": "Purpose",
-						"markdown": "The two-minute promo film and the README feature GIFs, made with\n[Remotion](https://www.remotion.dev/) (React components rendered frame by frame\nto MP4). The plan of the film, scene by scene, is in\n[Storyboard](#storyboard) below.\n\n### Nothing here is a copy\n\nThe project reads the repository instead of duplicating it, so a change to the\ndriver or the site shows up at the next render with no synchronisation step:\n\n| On screen                                     | Comes from                                                                                     |\n| --------------------------------------------- | ---------------------------------------------------------------------------------------------- |\n| Hotstring editor, model catalogue, dashboards | The driver's real windows (`apps/ergoptia/src/_shared/ui/`), rendered live                     |\n| Data those windows show                       | `apps/site/src/web/lib/js/driverWindowHost.js`, the host module the website uses too           |\n| Dashboard demo data                           | `<site_demo>/*_prefetch.json` (`tools/dev/gen-demo-metrics.cjs`)                               |\n| Figures (2,994 hotstrings, 110 models…)       | The sales page's build-time loader, `apps/site/src/web/routes/ergoptia/+page.server.js`        |\n| Hotstring outputs (`pex★` → `par exemple`)    | The driver's hotstring TOML files; only the triggers live in `catalog/common/demo-script.json` |\n| Tap-holds, action labels, gesture count       | `_shared/tap_hold/data/defaults.toml`, `actions.toml`, `en.json`, the menu manifest            |\n| Tooltip look and AI line colours              | `_shared/core/ui/data/tooltip/constants.toml`                                                  |\n| Colours, gradients, radii, fonts              | The site's CSS (`global.css`, `ergopti_name.css`, `ergoptia.css`), imported                    |\n| Music and interface sounds                    | Synthesised by `src/common/scripts/make-audio.mjs`; no licensed asset                          |\n\n`src/common/scripts/prepare.mjs` runs before every studio session and render. It fails\nwhen a demonstrated trigger, locale key or source folder no longer exists, so\na rename in the driver cannot silently produce a wrong video.\n\n`public/` is generated: a tree of hard links to the `static/` folders the\nwindows need (no disk space, no privilege on any system). Never format or edit\nfiles through it; the root `.prettierignore` and `.eslintignore` exclude it."
+						"markdown": "The two-minute promo film and the README feature GIFs, made with\n[Remotion](https://www.remotion.dev/) (React components rendered frame by frame\nto MP4). The plan of the film, scene by scene, is in\n[Storyboard](#storyboard) below.\n\n### Nothing here is a copy\n\nThe project reads the repository instead of duplicating it, so a change to the\ndriver or the site shows up at the next render with no synchronisation step:\n\n| On screen                                     | Comes from                                                                                              |\n| --------------------------------------------- | ------------------------------------------------------------------------------------------------------- |\n| Hotstring editor, model catalogue, dashboards | The driver's real windows (`apps/ergoptia/src/_shared/ui/`), rendered live                              |\n| Data those windows show                       | `apps/site/src/web/lib/js/driverWindowHost.js`, the host module the website uses too                    |\n| Dashboard demo data                           | `<site_demo>/*_prefetch.json` (`tools/dev/gen-demo-metrics.cjs`)                                        |\n| Figures (2,994 hotstrings, 110 models…)       | `src/common/scripts/driver-facts.mjs`, from the driver's files                                          |\n| Hotstring outputs (`pex★` → `par exemple`)    | The driver's hotstring TOML files; only the triggers live in `catalog/common/demo-script.json`          |\n| Tap-holds, action labels, gesture count       | `packages/features/tap-hold/catalog/common/defaults.toml`, `actions.toml`, `en.json`, the menu manifest |\n| Tooltip look and AI line colours              | `_shared/core/ui/data/tooltip/constants.toml`                                                           |\n| Colours, gradients, radii, fonts              | `src/common/styles/theme.css`                                                                           |\n| Music and interface sounds                    | Synthesised by `src/common/scripts/make-audio.mjs`; no licensed asset                                   |\n\n`src/common/scripts/prepare.mjs` runs before every studio session and render. It fails\nwhen a demonstrated trigger, locale key or source folder no longer exists, so\na rename in the driver cannot silently produce a wrong video.\n\n`public/` is generated: a tree of hard links to the `static/` folders the\nwindows need (no disk space, no privilege on any system). Never format or edit\nfiles through it; the root `.prettierignore` and `.eslintignore` exclude it."
 					},
 					{
 						"heading": "Public API",
@@ -12306,7 +13932,7 @@
 			"name": "add-a-language",
 			"source": "docs/howto/add-a-language.md",
 			"title": "Add a language",
-			"summary": "The interface text lives once, in the `@ergopti/i18n` package; the drivers\nread a generated mount of it. Never edit the mount. The example below adds\nFinnish, `fi`.\n\n1. Add the code to the `order` array of\n   `packages/services/i18n/catalog/common/locale_order.json`, the one list of\n   locales. Add it at the same place to the `enum_values` of the typography\n   language in `apps/ergoptia/src/_shared/settings/data/features/manifest.toml`,\n   which offers every interface language in that order.\n2. Give it its native name and flag emoji in\n   `packages/services/i18n/catalog/common/locale_names.json`. A right-to-left\n   script is detected from the native name, so nothing else marks the\n   direction.\n3. Create `packages/services/i18n/locales/<code>.json` from `en.json`, the\n   canonical key set, and translate every value. `npm run new:locale-key`\n   adds a key to every locale at once later on.\n4. Translate the texts that live beside their data, one entry per language:\n   - the descriptions of the hotstring packs, in\n     `packages/features/hotstrings/catalog/common/catalogue/`,\n     `packages/features/hotstrings/catalog/languages/` and\n     `packages/layout/layouts/catalog/common/ergopti/hotstrings/`;\n   - the quotes, dash and example of\n     `packages/features/hotstrings/catalog/common/typography.json`;\n   - the screen reading language of\n     `apps/ergoptia/src/_shared/shortcuts/data/ocr_languages.json`.\n5. Draw the flag: add a builder to `REGISTRY` in\n   `tools/locale/generate_flags.py`, then run\n   `python tools/locale/generate_flags.py` (it needs Pillow) to write the PNG\n   and BMP icons. Commit the new flag only: another Pillow version can redraw\n   the others by a few pixels.\n6. Add the code to the Linux menu flag outputs listed in\n   `tools/build/generators.cjs`. Then run `npm run gen`, which regenerates the\n   mount, the Windows and macOS locale tables and the flag icons. It stops with\n   the name of any text step 4 left out.\n7. List what is still untranslated with `npm run i18n:missing -- --locale <code>`.\n8. Run the gates: `npm run test:locale-order`, `npm run test:locale-names`,\n   `npm run gen:check` and `node ./tools/test/verify-change.cjs`. Some driver\n   tests state the number of languages on purpose, so that none disappears\n   unseen: raise that number where the gate names it.",
+			"summary": "The interface text lives once, in the `@ergopti/i18n` package; the drivers\nread a generated mount of it. Never edit the mount. The example below adds\nFinnish, `fi`.\n\n1. Add the code to the `order` array of\n   `packages/services/i18n/catalog/common/locale_order.json`, the one list of\n   locales. Add it at the same place to the `enum_values` of the typography\n   language in `apps/ergoptia/src/_shared/settings/data/features/manifest.toml`,\n   which offers every interface language in that order.\n2. Give it its native name and flag emoji in\n   `packages/services/i18n/catalog/common/locale_names.json`. A right-to-left\n   script is detected from the native name, so nothing else marks the\n   direction.\n3. Create `packages/services/i18n/locales/<code>.json` from `en.json`, the\n   canonical key set, and translate every value. `npm run new:locale-key`\n   adds a key to every locale at once later on.\n4. Translate the texts that live beside their data, one entry per language:\n   - the descriptions of the hotstring packs, in\n     `packages/features/hotstrings/catalog/common/catalogue/`,\n     `packages/features/hotstrings/catalog/languages/` and\n     `packages/layout/layouts/catalog/common/ergopti/hotstrings/`;\n   - the quotes, dash and example of\n     `packages/features/hotstrings/catalog/common/typography.json`;\n   - the screen reading language of\n     `packages/features/shortcuts/catalog/common/ocr_languages.json`.\n5. Draw the flag: add a builder to `REGISTRY` in\n   `tools/locale/generate_flags.py`, then run\n   `python tools/locale/generate_flags.py` (it needs Pillow) to write the PNG\n   and BMP icons. Commit the new flag only: another Pillow version can redraw\n   the others by a few pixels.\n6. Add the code to the Linux menu flag outputs listed in\n   `tools/build/generators.cjs`. Then run `npm run gen`, which regenerates the\n   mount, the Windows and macOS locale tables and the flag icons. It stops with\n   the name of any text step 4 left out.\n7. List what is still untranslated with `npm run i18n:missing -- --locale <code>`.\n8. Run the gates: `npm run test:locale-order`, `npm run test:locale-names`,\n   `npm run gen:check` and `node ./tools/test/verify-change.cjs`. Some driver\n   tests state the number of languages on purpose, so that none disappears\n   unseen: raise that number where the gate names it.",
 			"sections": []
 		},
 		{
@@ -39430,6 +41056,23 @@
 					"we_differ": [
 						"Ergoptia is free and open source, and its gestures, tap-holds and hotstrings also run on Windows and Linux."
 					]
+				},
+				{
+					"module": "gestures",
+					"features": [
+						{
+							"key": "touchpad-gestures",
+							"support": "yes",
+							"fact": "Maps multi-finger gestures of a trackpad or Magic Mouse to an action, for every app or one app.",
+							"source": "https://folivora.ai/features/trackpad-gestures/",
+							"checked": "2026-12-22",
+							"version": "BetterTouchTool 6.1247"
+						}
+					],
+					"they_do_better": [
+						"A gesture can do something else in each app."
+					],
+					"we_differ": []
 				}
 			]
 		},
@@ -43288,6 +44931,24 @@
 					"we_differ": [
 						"Ergoptia stays focused on typing and is free, open source and cross-platform."
 					]
+				},
+				{
+					"module": "workflows",
+					"features": [
+						{
+							"key": "workflows",
+							"support": "yes",
+							"fact": "A macro runs a list of actions, with conditions and loops, from one or more triggers.",
+							"source": "https://wiki.keyboardmaestro.com/manual/Macros",
+							"checked": "2026-12-24",
+							"version": "Keyboard Maestro 11.1.1"
+						}
+					],
+					"they_do_better": [
+						"Records what you do to create the actions of a macro.",
+						"Runs a macro at a set time."
+					],
+					"we_differ": []
 				}
 			]
 		},
@@ -46505,6 +48166,41 @@
 			]
 		},
 		{
+			"id": "power-automate-desktop",
+			"name": "Power Automate for desktop",
+			"url": "https://learn.microsoft.com/en-us/power-automate/desktop-flows/introduction",
+			"version": "Power Automate for desktop 2.69",
+			"version_source": "https://learn.microsoft.com/en-us/power-automate/desktop-flows/install",
+			"vendor": "Microsoft",
+			"platforms": [
+				"windows"
+			],
+			"licence": "proprietary",
+			"price": "included in Windows 11",
+			"source": "https://learn.microsoft.com/en-us/power-automate/desktop-flows/getting-started-windows-11",
+			"checked": "2026-12-24",
+			"modules": [
+				{
+					"module": "workflows",
+					"features": [
+						{
+							"key": "workflows",
+							"support": "yes",
+							"fact": "A desktop flow is built by drag and drop or recorded, and acts on windows, images or coordinates.",
+							"source": "https://learn.microsoft.com/en-us/power-automate/desktop-flows/introduction",
+							"version": "Power Automate for desktop 2.69",
+							"checked": "2026-12-24"
+						}
+					],
+					"they_do_better": [
+						"Records what you do to create a flow.",
+						"Acts on the buttons and fields of a window, not only on its image."
+					],
+					"we_differ": []
+				}
+			]
+		},
+		{
 			"id": "powertoys-keyboard-manager",
 			"name": "PowerToys Keyboard Manager",
 			"url": "https://learn.microsoft.com/en-us/windows/powertoys/keyboard-manager",
@@ -48015,6 +49711,42 @@
 					"we_differ": [
 						"Ergotype is tied to the project's layouts and analysis."
 					]
+				}
+			]
+		},
+		{
+			"id": "touchegg",
+			"name": "Touchégg",
+			"url": "https://github.com/JoseExposito/touchegg",
+			"version": "Touchégg 2.0.18",
+			"version_source": "https://raw.githubusercontent.com/JoseExposito/touchegg/master/CHANGELOG.md",
+			"vendor": "José Expósito",
+			"platforms": [
+				"linux"
+			],
+			"licence": "open-source",
+			"spdx": "GPL-3.0-or-later",
+			"price": "free",
+			"source": "https://github.com/JoseExposito/touchegg",
+			"checked": "2026-12-22",
+			"modules": [
+				{
+					"module": "gestures",
+					"features": [
+						{
+							"key": "touchpad-gestures",
+							"support": "partial",
+							"fact": "Swipes of three fingers or more and pinches run an action; taps are read on a touchscreen only.",
+							"source": "https://raw.githubusercontent.com/JoseExposito/touchegg/master/README.md",
+							"version": "Touchégg 2.0.18",
+							"checked": "2026-12-22"
+						}
+					],
+					"they_do_better": [
+						"Reads pinch gestures.",
+						"Animates a window as the fingers move."
+					],
+					"we_differ": []
 				}
 			]
 		},
@@ -49765,6 +51497,7 @@
 			"A free trainer for browser and desktop.": "Un outil d’entraînement gratuit, dans le navigateur et sur ordinateur.",
 			"A free, simple text expander for Windows.": "Un logiciel d’abréviations gratuit et simple pour Windows.",
 			"A general, battle-tested rule system for any remapping on macOS, with a GUI for simple cases and a large set of importable rules.": "Un système de règles général et très éprouvé pour tout remappage sur macOS, avec une interface pour les cas simples et beaucoup de règles à importer.",
+			"A gesture can do something else in each app.": "Un geste peut faire autre chose dans chaque application.",
 			"A group of macros can be limited to some applications.": "Un groupe de macros peut être limité à certaines applications.",
 			"A key cannot be moved: it ranks layouts that already exist.": "On ne peut pas déplacer une touche : il classe des dispositions déjà connues.",
 			"A key or a shortcut can type a text or open an application.": "Une touche ou un raccourci peut écrire un texte ou ouvrir une application.",
@@ -49831,6 +51564,7 @@
 			"Abbreviations inside a launcher for Mac.": "Des abréviations dans un lanceur pour Mac.",
 			"Abbreviations need the paid Powerpack.": "Les abréviations demandent le Powerpack, payant.",
 			"Accented capitals still need AltGr+Shift, while Ergopti gives direct French accented letters.": "Les majuscules accentuées demandent toujours AltGr+Maj, alors qu’Ergopti donne les lettres accentuées du français en accès direct.",
+			"Acts on the buttons and fields of a window, not only on its image.": "Agit sur les boutons et les champs d’une fenêtre, pas seulement sur son image.",
 			"Advanced functions": "Fonctions avancées",
 			"Alfred 6": "Alfred 6",
 			"Already on every keyboard and computer in France: nothing to learn or install.": "Déjà sur tous les claviers et tous les ordinateurs de France : rien à apprendre ni à installer.",
@@ -49849,6 +51583,7 @@
 			"An optimizer that uses the graphics card to try many layouts at once.": "Un optimiseur qui utilise la carte graphique pour essayer beaucoup de dispositions à la fois.",
 			"Analysis article": "Article d’analyse",
 			"Anchored changelog; 1.0 (build 2000) ended the private beta.": "Un journal des versions avec une ancre par version ; la 1.0 (build 2000) a mis fin à la bêta privée.",
+			"Animates a window as the fingers move.": "Anime une fenêtre pendant que les doigts bougent.",
 			"Anything macOS exposes can be scripted, for people who want to build their own tools.": "Tout ce que macOS rend accessible peut être automatisé, pour qui veut fabriquer ses propres outils.",
 			"App polish": "Finitions de l’application",
 			"Apple support": "Assistance Apple",
@@ -50420,6 +52155,7 @@
 			"PhraseExpress v18": "PhraseExpress v18",
 			"Plain triggers fire inside words by default; Ergoptia sets word-start rules per catalogue entry.": "Par défaut, ses déclencheurs simples agissent aussi à l’intérieur des mots ; Ergoptia règle le début de mot pour chaque entrée de son catalogue.",
 			"Platform list relies on Wikipedia, a secondary source.": "La liste des systèmes vient de Wikipédia, une source secondaire.",
+			"Power Automate for desktop 2.69": "Power Automate for desktop 2.69",
 			"PowerToys v0.103.3501 (git tag)": "PowerToys v0.103.3501 (tag git)",
 			"Powerpack": "Powerpack",
 			"Practice by typing whole novels.": "S’entraîner en recopiant des romans entiers.",
@@ -50454,9 +52190,12 @@
 			"Raycast for Windows v2.18.1.0; Mac version not shown": "Raycast pour Windows v2.18.1.0 ; version Mac non affichée",
 			"Reading how a typing effort model is built.": "Lire comment se construit un modèle d’effort.",
 			"Reads Kalamine layouts only.": "Ne lit que les dispositions Kalamine.",
+			"Reads pinch gestures.": "Reconnaît le pincement.",
 			"Ready-made corrections and abbreviations in French and English, each family with its own switch.": "Des corrections et des abréviations toutes prêtes en français et en anglais, chaque famille avec son interrupteur.",
 			"Ready-made extensions exist, called Spoons.": "Des extensions prêtes à l’emploi existent, les Spoons.",
 			"Recommended family": "Famille recommandée",
+			"Records what you do to create a flow.": "Enregistre les gestes faits à l’écran pour créer un flux.",
+			"Records what you do to create the actions of a macro.": "Enregistre les gestes faits à l’écran pour créer les actions d’une macro.",
 			"Refuses a single score on purpose, to avoid a misleading ranking.": "Refuse volontairement la note unique, pour éviter un classement trompeur.",
 			"Regex abbreviations": "Abréviations en expressions régulières",
 			"Regex buffer limit and named groups": "Limite de la mémoire des expressions régulières et groupes nommés",
@@ -50475,6 +52214,7 @@
 			"Results change as soon as a key moves.": "Les résultats changent dès qu’une touche bouge.",
 			"Rocket Typist 3.0": "Rocket Typist 3.0",
 			"Rules can depend on the application and on the keyboard.": "Les règles peuvent dépendre de l’application et du clavier.",
+			"Runs a macro at a set time.": "Lance une macro à une heure choisie.",
 			"Runs as a Linux daemon below the display server, so it works under Wayland.": "C’est un service Linux placé sous le serveur d’affichage : il fonctionne donc sous Wayland.",
 			"Runs in keyboard firmware, so changes need a reflash and there are no per-app rules.": "Il tourne dans le micrologiciel : chaque changement demande de reprogrammer le clavier, et il n’y a pas de règles par application.",
 			"Runs in keyboard firmware, wireless first, with runtime edits only through the alpha ZMK Studio.": "Il tourne dans le micrologiciel, d’abord pour le sans-fil, et ne se modifie à chaud que par ZMK Studio, encore en alpha.",
@@ -50602,6 +52342,7 @@
 			"The weights of its score were chosen by the author of the Ergopti layout, which it also ranks.": "Les poids de sa note ont été choisis par l’auteur de la disposition Ergopti, qu’il classe aussi.",
 			"The whole result is visible beside the keyboard, with the worst pairs of each measure.": "Tout le résultat est visible à côté du clavier, avec les pires paires de chaque mesure.",
 			"Third-party listing": "Fiche d’un site tiers",
+			"Touchégg 2.0.18": "Touchégg 2.0.18",
 			"Trackpad gestures, mouse buttons and keys in the same window.": "Gestes du pavé tactile, boutons de la souris et touches dans la même fenêtre.",
 			"Tries far fewer arrangements a second than the fastest tools, such as Oxeylyzer.": "Essaie bien moins d’arrangements par seconde que les outils les plus rapides, comme Oxeylyzer.",
 			"Trigger, word boundary and case propagation rules": "Règles des déclencheurs, du début des mots et de la casse",
@@ -50686,6 +52427,7 @@
 			"genkey v1.2.1 (git tag)": "genkey v1.2.1 (tag git)",
 			"git tag": "tag git",
 			"iCloud sync reliability": "Fiabilité de la synchronisation iCloud",
+			"included in Windows 11": "inclus dans Windows 11",
 			"keyboard-genetics": "keyboard-genetics",
 			"keyd is the more proven choice on Linux today.": "keyd est aujourd’hui le choix le plus éprouvé sur Linux.",
 			"keyd v2.6.0 (git tag)": "keyd v2.6.0 (tag git)",
@@ -50754,11 +52496,11 @@
 			"fr"
 		],
 		"tests": {
-			"js_checks": 1011,
-			"windows_ahk_files": 2115,
-			"macos_lua_files": 2515,
-			"linux_lua_files": 1164,
-			"shared_lua_files": 2
+			"js_checks": 1107,
+			"windows_ahk_files": 2545,
+			"macos_lua_files": 3833,
+			"linux_lua_files": 2131,
+			"shared_lua_files": 4
 		}
 	},
 	"gaps": {

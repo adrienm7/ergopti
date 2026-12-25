@@ -293,20 +293,19 @@ func (p *Policy) direct(request *url.URL, environment map[string]string) bool {
 		return true
 	}
 	address := net.ParseIP(host)
-	if address != nil {
-		for _, value := range p.Loopback.IPv6 {
-			if address.Equal(net.ParseIP(value)) {
-				return true
-			}
-		}
-		for _, value := range p.Loopback.Networks {
-			_, network, err := net.ParseCIDR(value)
-			if err == nil && network.Contains(address) {
-				return true
-			}
+	// A name has no address, which equals none and belongs to no network.
+	for _, value := range p.Loopback.IPv6 {
+		if address.Equal(net.ParseIP(value)) {
+			return true
 		}
 	}
-	bypass := ""
+	for _, value := range p.Loopback.Networks {
+		_, network, err := net.ParseCIDR(value)
+		if err == nil && network.Contains(address) {
+			return true
+		}
+	}
+	var bypass string
 	for _, name := range p.BypassOrder {
 		if environment[name] != "" {
 			bypass = environment[name]
@@ -336,7 +335,7 @@ func (p *Policy) direct(request *url.URL, environment map[string]string) bool {
 			selection = "//" + selection
 		}
 		selected, err := url.Parse(selection)
-		if err != nil || selected.User != nil || selected.Hostname() == "" {
+		if err != nil || selected.User != nil {
 			continue
 		}
 		if selected.Port() != "" && selected.Port() != port {
@@ -344,12 +343,6 @@ func (p *Policy) direct(request *url.URL, environment map[string]string) bool {
 		}
 		value = strings.TrimLeft(strings.TrimSuffix(selected.Hostname(), "."), "*.")
 		if value == "" {
-			continue
-		}
-		if strings.HasPrefix(value, ".") {
-			if host == value[1:] || strings.HasSuffix(host, value) && len(host) > len(value) {
-				return true
-			}
 			continue
 		}
 		if host == value || strings.HasSuffix(host, "."+value) {
@@ -362,10 +355,8 @@ func (p *Policy) direct(request *url.URL, environment map[string]string) bool {
 func environmentSnapshot() map[string]string {
 	values := make(map[string]string)
 	for _, pair := range os.Environ() {
-		name, value, found := strings.Cut(pair, "=")
-		if found {
-			values[name] = value
-		}
+		name, value, _ := strings.Cut(pair, "=")
+		values[name] = value
 	}
 	return values
 }
@@ -383,6 +374,9 @@ type Transport struct {
 	Destination func(context.Context, *url.URL) error
 }
 
+// networkBootstrap reads the private bootstrap; only macOS qualifies one.
+var networkBootstrap = loadNetworkBootstrap
+
 // Wrap preserves the original client when the caller did not select this
 // packaged capability. Enabling it without an actual native worker fails closed.
 func Wrap(original http.RoundTripper) http.RoundTripper {
@@ -392,7 +386,7 @@ func Wrap(original http.RoundTripper) http.RoundTripper {
 	if os.Getenv("ERGOPTI_OLLAMA_NATIVE_HTTP") != "1" {
 		return original
 	}
-	snapshot, bootstrapErr := loadNetworkBootstrap()
+	snapshot, bootstrapErr := networkBootstrap()
 	if bootstrapErr != nil {
 		return unavailableTransport{}
 	}
@@ -401,7 +395,7 @@ func Wrap(original http.RoundTripper) http.RoundTripper {
 	}
 	policy, err := readPolicy(os.Getenv("ERGOPTI_OLLAMA_NETWORK_POLICY"))
 	idle, parseErr := strconv.ParseFloat(os.Getenv("ERGOPTI_OLLAMA_NATIVE_HTTP_IDLE_TIMEOUT"), 64)
-	if err != nil || parseErr != nil || math.IsNaN(idle) || math.IsInf(idle, 0) || idle <= 0 || idle > float64((1<<63-1)/int64(time.Second)) {
+	if err != nil || parseErr != nil || math.IsNaN(idle) || idle <= 0 || idle > float64(math.MaxInt64/int64(time.Second)) {
 		return unavailableTransport{}
 	}
 	return &Transport{Fallback: original, Policy: policy, IdleTimeout: time.Duration(idle * float64(time.Second)), ResolveWorker: resolveWorker, Environment: environmentSnapshot}
@@ -446,7 +440,7 @@ func (t *Transport) RoundTrip(request *http.Request) (*http.Response, error) {
 					// The checked dialer would see the relay's own address, and
 					// an enterprise relay is usually private: the destination
 					// was already decided above, so the relay hop dials plainly.
-					clone.DialContext = (&net.Dialer{Timeout: 30 * time.Second, KeepAlive: 3 * time.Minute}).DialContext
+					clone.DialContext = relayDialer().DialContext
 				}
 				clone.TLSClientConfig, err = bootstrapTLSConfig(clone.TLSClientConfig, environment)
 				if err != nil {
@@ -508,31 +502,22 @@ func (t *Transport) RoundTrip(request *http.Request) (*http.Response, error) {
 	if err != nil {
 		return nil, err
 	}
-	stdout, err := command.StdoutPipe()
-	if err != nil {
-		return nil, fail("unavailable")
-	}
-	stdin, err := command.StdinPipe()
-	if err != nil {
-		stdout.Close()
-		return nil, fail("unavailable")
-	}
-	body := &nativeBody{command: command, stream: stdout, reader: bufio.NewReader(stdout), idle: t.IdleTimeout, context: request.Context(), expected: -1}
+	stdout, stdoutErr := command.StdoutPipe()
+	stdin, stdinErr := command.StdinPipe()
+	// Start refuses such a command and closes both ends of the pipe it did get.
+	command.Err = errors.Join(command.Err, stdoutErr, stdinErr)
+	body := &nativeBody{command: command, reader: bufio.NewReader(stdout), idle: t.IdleTimeout, context: request.Context()}
 	if err := command.Start(); err != nil {
-		stdin.Close()
-		stdout.Close()
 		return nil, fail("unavailable")
 	}
 	body.physicalRetire = track(&nativeHelpers)
 	body.timer = time.AfterFunc(t.IdleTimeout, func() {
-		if !body.closed.Load() {
-			body.timedOut.Store(true)
-			command.Process.Kill()
-		}
+		body.timedOut.Store(true)
+		command.Process.Kill()
 	})
 	_, err = stdin.Write(input)
-	closeErr := stdin.Close()
-	if err != nil || closeErr != nil {
+	stdin.Close()
+	if err != nil {
 		body.Close()
 		return nil, body.failure("protocol")
 	}
@@ -558,11 +543,11 @@ func (t *Transport) RoundTrip(request *http.Request) (*http.Response, error) {
 		Status  int        `json:"status"`
 		Headers [][]string `json:"headers"`
 	}
-	if decodeObject(payload, &metadata, "version", "status", "headers") != nil || metadata.Headers == nil || metadata.Version != 1 || metadata.Status < 100 || metadata.Status > 599 {
+	if decodeObject(payload, &metadata, "version", "status", "headers") != nil || metadata.Version != 1 || metadata.Status < 100 || metadata.Status > 599 {
 		body.Close()
 		return nil, fail("protocol")
 	}
-	response := &http.Response{StatusCode: metadata.Status, Status: strconv.Itoa(metadata.Status) + " " + http.StatusText(metadata.Status), Proto: "HTTP/1.1", ProtoMajor: 1, ProtoMinor: 1, Header: make(http.Header), Body: body, ContentLength: -1, Request: request}
+	response := &http.Response{StatusCode: metadata.Status, Status: strconv.Itoa(metadata.Status) + " " + http.StatusText(metadata.Status), Proto: "HTTP/1.1", ProtoMajor: 1, ProtoMinor: 1, Header: make(http.Header), Body: body, ContentLength: unknownLength, Request: request}
 	for _, pair := range metadata.Headers {
 		if len(pair) != 2 || !validHeaderName(pair[0]) || strings.ContainsAny(pair[1], "\r\n\x00") {
 			body.Close()
@@ -586,7 +571,7 @@ func (t *Transport) RoundTrip(request *http.Request) (*http.Response, error) {
 	if request.Method == http.MethodHead || response.StatusCode == http.StatusNotModified {
 		body.expected = 0
 	}
-	if request.Method == http.MethodHead || response.StatusCode == http.StatusNotModified || response.ContentLength == 0 {
+	if body.expected == 0 {
 		tag, payload, err := body.frame()
 		if err == nil && tag == 'C' {
 			err = body.terminal(payload)
@@ -625,9 +610,11 @@ func validHeaderName(name string) bool {
 	return true
 }
 
+// unknownLength is how net/http marks an answer that announced no length.
+const unknownLength = -1
+
 type nativeBody struct {
 	command        *exec.Cmd
-	stream         io.ReadCloser
 	reader         *bufio.Reader
 	pending        []byte
 	idle           time.Duration
@@ -640,7 +627,6 @@ type nativeBody struct {
 	closed         atomic.Bool
 	read           sync.Mutex
 	close          sync.Once
-	closeError     error
 	wait           sync.Once
 	waitError      error
 	physicalRetire func()
@@ -648,15 +634,13 @@ type nativeBody struct {
 
 func decodeObject(payload []byte, target any, fields ...string) error {
 	decoder := json.NewDecoder(strings.NewReader(string(payload)))
-	opening, err := decoder.Token()
-	if err != nil || opening != json.Delim('{') {
-		return fail("protocol")
-	}
+	// The closing brace checked below proves which delimiter this opens.
+	_, _ = decoder.Token()
 	seen := make(map[string]bool)
 	for decoder.More() {
-		key, err := decoder.Token()
+		key, _ := decoder.Token()
 		name, ok := key.(string)
-		if err != nil || !ok || seen[name] {
+		if !ok || seen[name] {
 			return fail("protocol")
 		}
 		seen[name] = true
@@ -665,8 +649,8 @@ func decodeObject(payload []byte, target any, fields ...string) error {
 			return fail("protocol")
 		}
 	}
-	closing, err := decoder.Token()
-	if err != nil || closing != json.Delim('}') || len(seen) != len(fields) {
+	closing, _ := decoder.Token()
+	if closing != json.Delim('}') || len(seen) != len(fields) {
 		return fail("protocol")
 	}
 	for _, field := range fields {
@@ -681,7 +665,8 @@ func decodeObject(payload []byte, target any, fields ...string) error {
 	return nil
 }
 
-func (b *nativeBody) failure(reason string) error {
+// interruption is what ended the exchange from outside, if anything did.
+func (b *nativeBody) interruption() error {
 	if b.context.Err() != nil {
 		return b.context.Err()
 	}
@@ -690,6 +675,14 @@ func (b *nativeBody) failure(reason string) error {
 	}
 	if b.timedOut.Load() {
 		return fail("deadline")
+	}
+	return nil
+}
+
+// failure names an interruption before the reason it brought about.
+func (b *nativeBody) failure(reason string) error {
+	if err := b.interruption(); err != nil {
+		return err
 	}
 	return fail(reason)
 }
@@ -707,18 +700,14 @@ func (b *nativeBody) frame() (byte, []byte, error) {
 	if _, err := io.ReadFull(b.reader, payload); err != nil {
 		return 0, nil, b.failure("protocol")
 	}
-	if b.timer != nil {
-		b.timer.Reset(b.idle)
-	}
+	b.timer.Reset(b.idle)
 	return payload[0], payload[1:], nil
 }
 
 func (b *nativeBody) reap() error {
 	b.wait.Do(func() {
 		b.waitError = b.command.Wait()
-		if b.physicalRetire != nil {
-			b.physicalRetire()
-		}
+		b.physicalRetire()
 	})
 	return b.waitError
 }
@@ -753,14 +742,10 @@ func (b *nativeBody) terminal(payload []byte) error {
 	if !terminal.Success {
 		return &Error{Reason: terminal.Reason, NativeFailureStage: terminal.Stage}
 	}
-	if b.context.Err() != nil || b.timedOut.Load() {
-		return b.failure("deadline")
-	}
-	if deadline, ok := b.context.Deadline(); ok && !time.Now().Before(deadline) {
-		return context.DeadlineExceeded
+	if err := b.interruption(); err != nil {
+		return err
 	}
 	b.complete.Store(true)
-	b.timer.Stop()
 	return nil
 }
 
@@ -790,13 +775,13 @@ func (b *nativeBody) Read(output []byte) (int, error) {
 			}
 		} else if tag == 'D' && len(payload) > 0 {
 			b.received += int64(len(payload))
-			if b.expected >= 0 && b.received > b.expected {
+			if b.expected != unknownLength && b.received > b.expected {
 				b.Close()
 				return 0, fail("protocol")
 			}
 			// A caller such as io.CopyN can stop at Content-Length. Verify the
 			// native terminal and physical exit before publishing the final bytes.
-			if b.expected >= 0 && b.received == b.expected {
+			if b.received == b.expected {
 				tag, terminal, err := b.frame()
 				if err == nil && tag == 'C' {
 					err = b.terminal(terminal)
@@ -815,7 +800,7 @@ func (b *nativeBody) Read(output []byte) (int, error) {
 		}
 	}
 	if len(b.pending) == 0 && b.complete.Load() {
-		if b.expected >= 0 && b.received != b.expected {
+		if b.expected != unknownLength && b.received != b.expected {
 			b.Close()
 			return 0, fail("protocol")
 		}
@@ -829,19 +814,13 @@ func (b *nativeBody) Read(output []byte) (int, error) {
 func (b *nativeBody) Close() error {
 	b.close.Do(func() {
 		b.closed.Store(true)
-		if b.timer != nil {
-			b.timer.Stop()
-		}
-		if !b.complete.Load() && b.command.Process != nil {
-			b.command.Process.Kill()
-		}
-		b.stream.Close()
+		b.timer.Stop()
+		// A reaped process ignores the kill, and reaping closes its stream.
+		b.command.Process.Kill()
 		// Concurrent Close calls also wait for this physical successor boundary.
-		if err := b.reap(); err != nil && b.complete.Load() {
-			b.closeError = b.failure("protocol")
-		}
+		b.reap()
 	})
-	return b.closeError
+	return nil
 }
 
 // Capability identifies a source-qualified native transport build without

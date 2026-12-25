@@ -113,7 +113,7 @@ _RegisterCategoryTriggers(Category, IndexTarget := "", SetTarget := "", PathOver
 	CurrentSection := ""
 	Count := 0
 	FileContent := ReadTomlFile(Path)
-	loop parse, FileContent, "`n", "`r" {
+	loop parse, FileContent, "`n`r" {
 		Line := Trim(A_LoopField, " `t")
 		if (Line == "" or SubStr(Line, 1, 1) == "#") {
 			continue
@@ -268,7 +268,7 @@ _RegisterExtPackTriggers(Path, Label, IndexTarget, SetTarget, SelectedSection :=
 	CurrentSection := ""
 	Count := 0
 	Content := IsSet(AdoptedOwner) ? AdoptedOwner.parsedContent : ReadTomlFile(Path)
-	loop parse, Content, "`n", "`r" {
+	loop parse, Content, "`n`r" {
 		Line := Trim(A_LoopField, " `t")
 		if (Line == "" or SubStr(Line, 1, 1) == "#")
 			continue

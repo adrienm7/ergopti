@@ -91,7 +91,6 @@ M._home = function() return os.getenv("HOME") end
 local pending_commands = {}
 
 local function command_settled(handle)
-	if type(handle) ~= "table" or type(handle.isSettled) ~= "function" then return false end
 	local ok, settled = pcall(handle.isSettled)
 	return ok and settled == true
 end
@@ -100,7 +99,7 @@ local function retire_command(handle)
 	if type(handle) ~= "table" then return end
 	if command_settled(handle) then pending_commands[handle] = nil; return end
 	pending_commands[handle] = true
-	if type(handle.terminate) == "function" then pcall(handle.terminate) end
+	pcall(handle.terminate)
 	if command_settled(handle) then pending_commands[handle] = nil end
 end
 
@@ -123,14 +122,15 @@ local function run_bounded(label, executable, args, accepted, timeout_ms, on_don
 		if timer then TimerScheduler.cancel(timer) end
 		on_done(output, cause)
 	end
+	--- Settles without an answer, unless one was delivered already.
 	local function fail_and_retire(cause, report)
 		if settled then return end
 		-- Fence business delivery before either timer or task cleanup can
 		-- synchronously reenter its completion callback.
 		settled = true
-		if timer then pcall(TimerScheduler.cancel, timer) end
+		pcall(TimerScheduler.cancel, timer)
 		retire_command(handle)
-		if report then pcall(report) end
+		report()
 		on_done(nil, cause)
 	end
 	local started
@@ -151,17 +151,16 @@ local function run_bounded(label, executable, args, accepted, timeout_ms, on_don
 		return
 	end
 	local called, candidate, committed = pcall(TimerScheduler.after, timeout_ms / 1000, function()
-		if settled then return end
 		fail_and_retire(label .. " outlived its " .. tostring(timeout_ms) .. " ms deadline", function()
 			Logger.warn(LOG, "%s outlived its %d ms deadline; terminating it.", label, timeout_ms)
 		end)
 	end)
 	timer = called and type(candidate) == "table" and candidate or nil
 	if settled then
-		if type(timer) == "table" then pcall(TimerScheduler.cancel, timer) end
+		pcall(TimerScheduler.cancel, timer)
 		return
 	end
-	if not called or timer == nil or committed ~= true then
+	if timer == nil or committed ~= true then
 		fail_and_retire(label .. " deadline could not be armed", function()
 			Logger.error(LOG, "%s deadline could not be armed.", label)
 		end)

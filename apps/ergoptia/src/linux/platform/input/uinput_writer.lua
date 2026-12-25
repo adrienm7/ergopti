@@ -211,9 +211,9 @@ function M.encode_event(ev_type, code, value, sec, usec)
 	if sec or usec then
 		times = pack_uint_le(sec or 0, TIME_FIELD_SIZE) .. pack_uint_le(usec or 0, TIME_FIELD_SIZE)
 	end
-	-- The value is signed 32-bit, two's complement. The payload is packed in one
-	-- call: every key pressed or typed encodes four events.
-	if value < 0 then value = value + 0x100000000 end
+	-- The value is signed 32-bit, two's complement: the floored division and the
+	-- positive remainder of Lua give those bytes for a negative number too. The
+	-- payload is packed in one call: every key pressed or typed encodes four events.
 	local floor = math.floor
 	return times .. string.char(ev_type % 256, floor(ev_type / 256) % 256, code % 256, floor(code / 256) % 256,
 		value % 256, floor(value / 0x100) % 256, floor(value / 0x10000) % 256, floor(value / 0x1000000) % 256)
@@ -381,7 +381,6 @@ local function emit_owned(capability, code, value, transaction)
 	end)
 	if not called or acknowledged ~= true then
 		_debt = true
-		output.write_debt = true
 		pcall(Logger.error, LOG, "An owned native KEY/SYN attempt was not acknowledged.")
 	end
 	if called and acknowledged == true then
@@ -415,7 +414,6 @@ local function emit_relative_owned(capability, axis, value)
 	end)
 	if not called or acknowledged ~= true then
 		_debt = true
-		output.write_debt = true
 		pcall(Logger.error, LOG, "An owned native REL/SYN attempt was not acknowledged.")
 	end
 	_busy = false

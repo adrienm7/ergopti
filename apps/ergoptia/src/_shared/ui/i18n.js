@@ -86,6 +86,8 @@
 	// therefore the most complete human translation.
 	var FALLBACK_CHAIN = ['en', 'fr'];
 
+	var TRANSLATED_ATTRIBUTES = ['title', 'placeholder', 'aria-label'];
+
 	// Every locale key this page needs, gathered from the same attributes apply()
 	// consumes. Collected from the DOM rather than from a manifest so the two can
 	// never disagree about what "complete" means for this page.
@@ -94,11 +96,10 @@
 		document.querySelectorAll('[data-i18n]').forEach(function (el) {
 			keys.push(el.getAttribute('data-i18n'));
 		});
-		document.querySelectorAll('[data-i18n-title]').forEach(function (el) {
-			keys.push(el.getAttribute('data-i18n-title'));
-		});
-		document.querySelectorAll('[data-i18n-placeholder]').forEach(function (el) {
-			keys.push(el.getAttribute('data-i18n-placeholder'));
+		TRANSLATED_ATTRIBUTES.forEach(function (name) {
+			document.querySelectorAll('[data-i18n-' + name + ']').forEach(function (el) {
+				keys.push(el.getAttribute('data-i18n-' + name));
+			});
 		});
 		document.querySelectorAll('select[data-i18n-option-prefix]').forEach(function (sel) {
 			var prefix = sel.getAttribute('data-i18n-option-prefix');
@@ -191,15 +192,12 @@
 				else el.textContent = strings[key];
 			}
 		});
-		// data-i18n-title → title attribute
-		document.querySelectorAll('[data-i18n-title]').forEach(function (el) {
-			var key = el.getAttribute('data-i18n-title');
-			if (strings[key] !== undefined) el.title = strings[key];
-		});
-		// data-i18n-placeholder → placeholder attribute
-		document.querySelectorAll('[data-i18n-placeholder]').forEach(function (el) {
-			var key = el.getAttribute('data-i18n-placeholder');
-			if (strings[key] !== undefined) el.placeholder = strings[key];
+		// data-i18n-<name> → the attribute of that name
+		TRANSLATED_ATTRIBUTES.forEach(function (name) {
+			document.querySelectorAll('[data-i18n-' + name + ']').forEach(function (el) {
+				var key = el.getAttribute('data-i18n-' + name);
+				if (strings[key] !== undefined) el.setAttribute(name, strings[key]);
+			});
 		});
 		// data-i18n-option-prefix → each <option> value mapped to key_prefix.value
 		document.querySelectorAll('select[data-i18n-option-prefix]').forEach(function (sel) {

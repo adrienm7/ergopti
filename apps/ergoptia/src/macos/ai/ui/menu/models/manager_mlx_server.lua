@@ -329,8 +329,15 @@ function M.install(ctx)
 	--- @return table intent
 	local function install_server_intent(owner, intent)
 		local previous = owner.intent
+		local epoch = obj._server_transition_epoch
 		if type(previous) == "table" and previous ~= intent then
 			cancel_server_intent(previous, "superseded")
+		end
+		-- The cancellation callback requested another transition: that newer one
+		-- stays, or its caller would never hear from it.
+		if obj._server_transition_epoch ~= epoch then
+			cancel_server_intent(intent, "superseded")
+			return intent
 		end
 		intent.epoch = next_server_transition_epoch()
 		owner.intent = intent
@@ -629,6 +636,8 @@ function M.install(ctx)
 			on_settled = on_stopped,
 			on_cancel = type(opts) == "table" and opts.on_cancel or nil,
 		})
+		-- A nested request already took over and was handled there
+		if intent.cancelled then return true end
 
 		if owner.phase == "adopted" then owner.phase = "cleanup" end
 		if owner.phase == "cleanup" then
@@ -773,6 +782,8 @@ function M.install(ctx)
 			if running
 				and lifecycle.stop_requested ~= true
 				and lifecycle.startup_closed ~= true
+				-- A revoked probe never retries: nobody would answer a new waiter
+				and (obj._server_ready or lifecycle.readiness_revoked ~= true)
 				and same_server_identity(lifecycle.identity, target_identity) then
 				-- isRunning() means the PROCESS is alive, not that the model is loaded.
 				-- Resolving on it fired the second caller's on_success while the first
@@ -995,6 +1006,9 @@ function M.install(ctx)
 			end
 
 			local function has_live_demand()
+				-- Demand guards a startup only. A ready server has answered every caller
+				-- and keeps printing one line per request, which must not stop it.
+				if startup_confirmed then return true end
 				if terminal_sent ~= true then
 					if still_current() then return true end
 					settle_cancel("stale")
@@ -1158,7 +1172,9 @@ function M.install(ctx)
 						and launched_lifecycle.readiness_revoked ~= true
 					release_readiness_task(launched_lifecycle, task_owner)
 					if not authorized then
-						if launched_lifecycle.settled == true then
+						-- The banner revokes a probe still in flight: its end is then the
+						-- last chance to release the requests of a ready server.
+						if startup_confirmed or launched_lifecycle.settled == true then
 							settle_server_requirement_requests(launched_lifecycle)
 						end
 						return true
@@ -1445,7 +1461,7 @@ function M.install(ctx)
 				"while IFS= read -r LINE; do " ..
 				"OUT=\"$(/bin/date +%H:%M:%S) [MLX-SERVER] $LINE\"; " ..
 				"printf '%s\\n' \"$OUT\"; " ..
-				"printf '%s\\n' \"$OUT\" >> " .. unified_log_file .. "; " ..
+				"printf '%s\\n' \"$OUT\" >> " .. text_utils.shell_quote(unified_log_file) .. "; " ..
 				"done < \"$MLX_FIFO\"; " ..
 				"wait \"$MLX_PID\"; MLX_STATUS=$?; " ..
 				"/bin/rm -f \"$MLX_FIFO\"; " ..

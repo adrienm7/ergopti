@@ -2313,7 +2313,11 @@ for (const [from, to] of [
 		readCatalog(recipe, pipeline.ROOT, (program, arguments_, options) => {
 			assert.equal(program, 'python', 'the original workflow command remains the executable');
 			assert.equal(arguments_[0], '-c', 'the original catalogue script invocation is unchanged');
-			assert.equal(options.timeout, 5000, 'diagnostics never relax the native read deadline');
+			assert.equal(
+				options.timeout,
+				HANG_BOUND_MS,
+				'diagnostics never relax the native read deadline'
+			);
 			assert.equal(options.maxBuffer, 65536, 'diagnostics never relax the native stream bound');
 			return valid;
 		}),
@@ -2354,7 +2358,7 @@ for (const [from, to] of [
 		if (program === 'python') {
 			catalogueCalls++;
 			assert.equal(arguments_[0], '-c');
-			assert.equal(options.timeout, 5000);
+			assert.equal(options.timeout, HANG_BOUND_MS);
 			return { status: 0, stdout: JSON.stringify(catalog), stderr: '' };
 		}
 		assert.equal(program, 'pwsh.exe', 'only the actual native collector boundary is replaced');
@@ -2363,7 +2367,11 @@ for (const [from, to] of [
 			'-NonInteractive',
 			'-File'
 		]);
-		assert.equal(options.timeout, 30000, 'the existing native collector keeps its deadline');
+		assert.equal(
+			options.timeout,
+			HANG_BOUND_MS,
+			'the existing native collector keeps its deadline'
+		);
 		const defaultRoot = options.env.ERGOPTI_TEST_LOG_ROOT;
 		assert.equal(
 			typeof defaultRoot,
@@ -2417,6 +2425,7 @@ for (const [from, to] of [
 			require(name) {
 				if (name === 'node:child_process') return { spawnSync: nativeSpawn };
 				if (name === '../ci-pipeline.cjs') return pipeline;
+				if (name === '../lib/hang-bound.cjs') return { HANG_BOUND_MS };
 				return require(name);
 			}
 		},

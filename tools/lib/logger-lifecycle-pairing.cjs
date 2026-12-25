@@ -98,8 +98,7 @@ function startsLine(source, tokens, index) {
  * @returns {{start: number, success: number, trace: number, done: number}}
  */
 function lifecycleCounts(source, extension) {
-	const text = source.replace(/^﻿/, '');
-	const tokens = scriptTokens(text, extension);
+	const tokens = scriptTokens(source, extension);
 	const counts = { start: 0, success: 0, trace: 0, done: 0 };
 	for (let i = 0; i < tokens.length; i += 1) {
 		const token = tokens[i];
@@ -116,7 +115,7 @@ function lifecycleCounts(source, extension) {
 			if (previous && previous.kind === 'symbol' && previous.value === '.') continue;
 			const after = tokens[afterClose(tokens, i + 1)];
 			const isDefinition =
-				startsLine(text, tokens, i) && after && after.kind === 'symbol' && after.value === '{';
+				startsLine(source, tokens, i) && after && after.kind === 'symbol' && after.value === '{';
 			if (!isDefinition) counts[variant] += 1;
 			continue;
 		}
@@ -129,10 +128,9 @@ function lifecycleCounts(source, extension) {
 		// `function Logger.start(` declares the API; walk back over the dotted name.
 		let head = i - 2;
 		while (
-			head >= 2 &&
-			tokens[head - 1].kind === 'symbol' &&
+			tokens[head - 1]?.kind === 'symbol' &&
 			tokens[head - 1].value === '.' &&
-			tokens[head - 2].kind === 'identifier'
+			tokens[head - 2]?.kind === 'identifier'
 		)
 			head -= 2;
 		const before = tokens[head - 1];
@@ -214,7 +212,6 @@ function censusTree(root, extension, label, exempt = EXEMPT) {
 			exemptUsed.push(key);
 			// The START closes elsewhere; the TRACE/DONE count still applies.
 			counts.start = 0;
-			counts.success = 0;
 		}
 		producers += counts.start + counts.trace;
 		for (const message of pairingViolations(counts)) violations.push(`${key}: ${message}`);

@@ -50,6 +50,7 @@ const offenders = [];
 let checked = 0;
 
 const tracked = execFileSync('git', ['ls-files', '--cached', '-z', '--', 'apps/ergoptia'], {
+	maxBuffer: 64 * 1024 * 1024,
 	cwd: ROOT,
 	encoding: 'utf8'
 })

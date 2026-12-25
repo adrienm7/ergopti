@@ -237,7 +237,7 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
   administrator shell, the `ErgoptiPlus.app.*` asset aliases feeding Sparkle, and the Homebrew `cask_renames.json`.
   Left (the upgrade's check is `rename_ergoptia_upgrade` in TODO-tests-macos.md): retire the aliases, switch the
   appcast to `Ergoptia.app.tar.xz` and drop `macos_former` once two stable releases after 1.2.0 have shipped and
-  2027-02-12 has passed.
+  2027-02-12 has passed; 2.0.0 keeps them (confirmed on 2026-12-24).
 
 ### Windows
 
@@ -287,9 +287,10 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
   the ¨ key, ¨ on AltGr+Shift).
 - **Tests.** Maintainer request (2026-12-16, « fais la conversion des tests Windows »): convert the Windows tests that
   read driver source into behaviour tests, highest value first, each converted test seen failing once against a
-  deliberately broken production line; 3,672 source reads when the request was made.
-  Source assertions left to convert to behaviour (3,534 `_Driver*` source reads in 977 files; 67 meta
-  files still name `A_IsSuspended`, 56 of them outside comments; `tools/test/source-read-baseline.json` may only
+  deliberately broken production line; 3,672 source reads when the request was made. For 2.0.0, only the tests that
+  guard lost settings, stuck keys and wrong typed text (decided on 2026-12-24).
+  Source assertions left to convert to behaviour (3,526 `_Driver*` source reads in 973 files; 66 meta
+  files still name `A_IsSuspended`, 55 of them outside comments; `tools/test/source-read-baseline.json` may only
   shrink). Counted over `windows/tests/**/*.ahk` as calls to
   `_DriverFuncBody`, `_DriverFuncBodyOrEmpty`, `_DriverSourceConcat`, `_DriverSourceNoComments`, `_DriverDirConcat`,
   `_DriverDirsConcat` and `_DriverFileSource`, and as `tests/meta` files containing `A_IsSuspended`. Guards that
@@ -300,6 +301,7 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
   what the running one does). Owners outside the headless runner (`Ergopti_OnSuspendEnter`/`Resume`, the layout
   poll, the model browser bridge, the WPM display module that only a `WPMWidget` double stands for) stay source reads
   until they get a harness.
+  - [ ] After 2.0.0: convert the other source-reading tests.
 
 ### macOS
 
@@ -332,10 +334,9 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
       … v1.0.10-dev.175) admit it. Remove that step, its call, `test-linux-legacy-update-probes.cjs` and the frozen
       helpers of `tools/test/fixtures/linux-pre-move-ownership` once the first release whose updater finds a staged
       shared root by `build_stamp.txt` has been out for one full release cycle. That release is v1.0.10 (2026-11-26) and
-      seven stable ones followed, so the condition is met; removing the step means that v1.0.9 and older can no longer
-      update themselves. Proposed: keep it in 2.0.0, whose `common` folder needs such a probe for v1.0.10 to v1.2.0
-      anyway, and remove both parts together in a later release. The structure step that moves
-      `linux/updater/engine/version.lua` (also required by v1.0.9) must add that probe too.
+      seven stable ones followed. Kept in 2.0.0 all the same (decided on 2026-12-24): without them v1.0.9 and older can
+      no longer update themselves, and the `common` folder of 2.0.0 needs a probe of the same kind for v1.0.10 to
+      v1.2.0. Remove both together once a release after 2.0.0 has been out for one full release cycle.
 
 ## Ergopti's own fields: emulation and hotstrings everywhere, recording fields raw (maintainer decision, 2026-11-25)
 
@@ -467,7 +468,9 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
       `npm run new:module` and the root npm workspaces. Done 2026-12-22: the content gate (`test-module-template.cjs`: pure `src/common/`,
       parity in `module.json` matching the folders, an index file per code folder, generated files in `_generated/` only),
       whose ledger `tools/test/module-template-ledger.json` lists what is left to fix, with a reason each, and only shrinks.
-      Left: emptying that ledger, the cases-replay gate, and requiring a `module.json` in every `packages/<group>/` child.
+      Done 2026-12-24: the cases-replay gate (`test-corpus-replayed.cjs`): each of the 405 shared tables is read by a
+      check and replayed on every OS, or `corpus-replay-ledger.json` says why not. Left: emptying both ledgers (in the
+      second, 3 tables to replay and 12 to decide), and requiring a `module.json` in every `packages/<group>/` child.
 - [ ] **After 2.0: mutation testing per module at 100 %** (postponed by the maintainer on 2026-12-24; 2026-12-18; restructure plan section 9.9). A mutation
       config at each module root lists its code to mutate; the required score is 100 %. Extend beyond JavaScript
       (Stryker) with an in-house mutator for Lua (macOS, Linux) and AutoHotkey (Windows) that reruns that OS's unit

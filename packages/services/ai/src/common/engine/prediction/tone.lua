@@ -105,6 +105,24 @@ function M.remember(plan, output)
 	return { source = plan.source, output = output, level = plan.level }
 end
 
+--- Tells whether one quote pair wraps a whole text. Two quoted parts also begin
+--- and end with quotes ("Oui" ou "non"), so the first quote met inside must open
+--- another pair, never close the first one.
+--- @param text string The trimmed answer.
+--- @param open string Opening quote.
+--- @param close string Closing quote, the same character for straight quotes.
+--- @return boolean wraps
+local function wraps_whole(text, open, close)
+	if #text < #open + #close or text:sub(1, #open) ~= open or text:sub(-#close) ~= close then return false end
+	local inner = text:sub(#open + 1, #text - #close)
+	local closing = inner:find(close, 1, true)
+	if not closing then return true end
+	-- A straight quote opens at the start, after spacing or after a bracket
+	if open == close then return closing == 1 or inner:sub(closing - 1, closing - 1):find("[%s%(%[]") ~= nil end
+	local opening = inner:find(open, 1, true)
+	return opening ~= nil and opening < closing
+end
+
 --- Extracts the rewritten text from a model answer.
 --- @param block string The raw model answer.
 --- @return string|nil text The rewrite, nil when the answer holds none.
@@ -118,7 +136,7 @@ function M.extract(block)
 	-- Only a pair that wraps the whole answer is the model quoting it
 	for _, pair in ipairs(QUOTE_PAIRS) do
 		local open, close = pair[1], pair[2]
-		if #text > #open + #close and text:sub(1, #open) == open and text:sub(-#close) == close then
+		if wraps_whole(text, open, close) then
 			text = TextUtils.trim(text:sub(#open + 1, #text - #close))
 			break
 		end

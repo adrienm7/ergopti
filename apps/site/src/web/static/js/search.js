@@ -36,10 +36,16 @@ let latest = 0;
 /** The search engine, loaded once and told where the site starts (/dev/ on the development site). */
 function load() {
 	const index = new URL(words.index, document.baseURI);
-	engine ??= import(index.href).then(async (pagefind) => {
-		await pagefind.options({ baseUrl: new URL('..', index).pathname });
-		return pagefind;
-	});
+	engine ??= import(index.href)
+		.then(async (pagefind) => {
+			await pagefind.options({ baseUrl: new URL('..', index).pathname });
+			return pagefind;
+		})
+		.catch((error) => {
+			// The next search tries to load the index again.
+			engine = undefined;
+			throw error;
+		});
 	return engine;
 }
 
@@ -81,6 +87,21 @@ async function show(search, focus) {
 	if (focus) list.children[from]?.querySelector('a').focus();
 }
 
+/** What the status says of the results found. */
+function summary() {
+	const text = found.length === 0 ? words.none : found.length === 1 ? words.one : words.other;
+	return text.replace('#', found.length);
+}
+
+/** Say that a search failed, unless a newer one has its own answer on the page. */
+function fail(search, error) {
+	console.error('[search] The index did not answer:', error);
+	if (search !== latest) return;
+	// The next search tries to load the index again.
+	engine = undefined;
+	status.textContent = words.failed;
+}
+
 /** Search what the field holds. */
 async function run() {
 	const search = ++latest;
@@ -98,14 +119,29 @@ async function run() {
 		found = results;
 		list.replaceChildren();
 		more.hidden = true;
-		const text = found.length === 0 ? words.none : found.length === 1 ? words.one : words.other;
-		status.textContent = query ? text.replace('#', found.length) : '';
+		status.textContent = query ? summary() : '';
 		await show(search, false);
 	} catch (error) {
-		// The next search tries to load the index again.
-		engine = undefined;
-		status.textContent = words.failed;
-		console.error('[search] The index did not answer:', error);
+		fail(search, error);
+	}
+}
+
+/** The search whose next results are on their way. */
+let adding;
+
+/** Add the next results; after a failure the button stays, and asks for them again. */
+async function showMore() {
+	const search = latest;
+	// A second press while they load would add the same results again.
+	if (adding === search) return;
+	adding = search;
+	try {
+		await show(search, true);
+		if (search === latest && status.textContent === words.failed) status.textContent = summary();
+	} catch (error) {
+		fail(search, error);
+	} finally {
+		if (adding === search) adding = undefined;
 	}
 }
 
@@ -120,7 +156,7 @@ form.addEventListener('submit', (event) => {
 	clearTimeout(pause);
 	run();
 });
-more.addEventListener('click', () => show(latest, true));
+more.addEventListener('click', showMore);
 
 const { searchParams } = new URL(location.href);
 input.value = searchParams.get('q') ?? '';

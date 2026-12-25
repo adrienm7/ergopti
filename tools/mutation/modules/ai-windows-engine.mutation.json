@@ -1,0 +1,1388 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "windows",
+			"mutate": ["{ai.package}/src/windows/**/*.ahk"],
+			"tests": [
+				"{ergoptia.windows}/tests/unit/ai/**/*.ahk",
+				"{ergoptia.windows}/tests/unit/core/network/adapters/test_managed_*.ahk",
+				"{ergoptia.windows}/tests/unit/keyboard/engine/keys/test_ai_action_gate.ahk"
+			]
+		}
+	],
+	"equivalents": [
+		{
+			"file": "{ai.package}/src/windows/adapters/automation.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/automation.ahk",
+			"source": "_LLM_Automation_Listen(Enabled, Port := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a Map replaces the system boundary, and no number is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/automation.ahk",
+			"source": "_LLM_Automation_StartListener(Port := 0, StopFn := unset) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a Map replaces the system boundary, and no number is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/automation.ahk",
+			"source": "global _LLM_Automation_Generation := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the generation only has to change at each listening, whatever it starts from"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/automation.ahk",
+			"source": "global _LLM_Automation_Pending := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object counts as a waiting request, and no number is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/automation.ahk",
+			"source": "if Enabled",
+			"original": "Enabled",
+			"replacement": "(true)",
+			"reason": "closing goes on only while the listener is open, so the flag it would set is already set"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/ollama_identity.ahk",
+			"source": "\"Int\", false, \"UInt\", 2, \"UInt\", 3, \"UInt\", 0, \"UInt\") != 0 || Size < 4 || Size > Table.Size",
+			"original": "4",
+			"replacement": "5",
+			"reason": "a table of four bytes holds no row, so it is refused for want of a listener as well"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/ollama_identity.ahk",
+			"source": "\"Int\", false, \"UInt\", 2, \"UInt\", 3, \"UInt\", 0, \"UInt\") != 0 || Size < 4 || Size > Table.Size",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "a table of four bytes holds no row, so it is refused for want of a listener as well"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/ollama_identity.ahk",
+			"source": "Image := Buffer(Length * 2, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the buffer is written by the system before it is read, and one spare byte is never read"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/ollama_identity.ahk",
+			"source": "Table := Buffer(Size, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the buffer is written by the system before it is read, and one spare byte is never read"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/ollama_identity.ahk",
+			"source": "Times := Buffer(32, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the buffer is written by the system before it is read, and one spare byte is never read"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/ollama_identity.ahk",
+			"source": "Times := Buffer(32, 0)",
+			"original": "32",
+			"replacement": "33",
+			"reason": "the buffer is written by the system before it is read, and one spare byte is never read"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/ollama_identity.ahk",
+			"source": "_OllamaIdentityPendingHandles[Handle] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the table is a set: only the presence and the number of its handles are read"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/ollama_identity.ahk",
+			"source": "if !(Pid is Integer) || Pid <= 0 || !(Created is Integer) || Created <= 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows gives process identifiers in multiples of four, so 1 names no process and is refused at its opening too"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/ollama_identity.ahk",
+			"source": "if Status != 122 || Size < 4 || Size > 16777216",
+			"original": "4",
+			"replacement": "5",
+			"reason": "a table of four bytes holds no row, so it is refused for want of a listener as well"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/ollama_identity.ahk",
+			"source": "if Status != 122 || Size < 4 || Size > 16777216",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "a table of four bytes holds no row, so it is refused for want of a listener as well"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/ollama_identity.ahk",
+			"source": "|| StrGet(Image, Length, \"UTF-16\") != StrReplace(Target.Get(\"executable\", \"\"), \"/\", \"\\\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "neither text is the full path of a program, so an absent one is refused all the same"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/ollama_identity.ahk",
+			"source": "|| Target.Get(\"origin\", \"\") != \"http://127.0.0.1:\" . Port",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "neither text is an address on this machine, so an absent origin is refused all the same"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/api_url_template.ahk",
+			"source": "Field := Optional.Get(\"field\", 0), Template := Optional.Get(\"template\", 0), Suffix := Optional.Get(\"host_suffix\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent key and the next check refuses it whatever its value: a number is no String"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/api_url_template.ahk",
+			"source": "Position += Found.Len[0]",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the position moves to the last letter of the name or its brace, where no other placeholder can start"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/api_url_template.ahk",
+			"source": "Seen[Found[1]] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the table is a set: only the presence of the key is read"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/api_url_template.ahk",
+			"source": "if RegExMatch(RegExReplace(Template, \"\\{[a-z0-9_]+\\}\", \"\"), \"[{}]\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "what replaces a placeholder holds no brace, and only braces are searched for"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/api_url_template.ahk",
+			"source": "if StrLen(Value) <= StrLen(Suffix) || SubStr(Value, -StrLen(Suffix)) != Suffix",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "a value as long as the suffix could only be the suffix, whose leading dot was refused just above"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/api_url_template.ahk",
+			"source": "return (Value is String) && StrLen(Value) > 0 && StrLen(Value) <= ApiUrlTemplateMaxValueLength()",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "the expression after it requires a first character, so it refuses the empty text by itself"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/enable_admission.ahk",
+			"source": "&& (Live.Get(\"generation\", -1) is Integer)",
+			"original": "-",
+			"replacement": "",
+			"reason": "the default is only asked whether it is an Integer; the comparison after it reads the key again"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/enable_admission.ahk",
+			"source": "&& (Live.Get(\"generation\", -1) is Integer)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "a generation counts from 0, so -1 and -2 both stand for an absent one"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/enable_admission.ahk",
+			"source": "&& Live.Get(\"generation\", -1) == Generation",
+			"original": "1",
+			"replacement": "2",
+			"reason": "a generation counts from 0, so -1 and -2 both stand for an absent one"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/enable_admission.ahk",
+			"source": "Generation := Captured.Get(\"generation\", -1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "a generation counts from 0, so -1 and -2 both stand for an absent one"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/enable_admission.ahk",
+			"source": "if !(Captured.Get(Key, 0) is String)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent key and the next check refuses it whatever its value: 0 and 1 give the same refusal"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/enable_admission.ahk",
+			"source": "if !(Live.Get(Key, 1) is Integer)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "the default only stands for an absent key and the next check refuses it whatever its value: the flag was read just above with a default that already refused its absence"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/enable_admission.ahk",
+			"source": "if !(Result is Map) || !(Result.Get(\"ok\", 0) is Integer) || Result.Get(\"ok\", false) != true",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent key and the next check refuses it whatever its value: 0 and 1 give the same refusal"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/enable_admission.ahk",
+			"source": "if !(Result.Get(\"body\", 0) is String)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent key and the next check refuses it whatever its value: 0 and 1 give the same refusal"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/enable_admission.ahk",
+			"source": "if !(Root is Map) || !(Root.Get(\"version\", 0) is String)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent key and the next check refuses it whatever its value: 0 and 1 give the same refusal"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/enable_admission.ahk",
+			"source": "|| !(Live.Get(Key, 0) is String)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent key and the next check refuses it whatever its value: 0 and 1 give the same refusal"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/enable_admission.ahk",
+			"source": "|| !(Result.Get(\"status\", 0) is Integer) || Result.Get(\"status\", 0) != 200",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent key and the next check refuses it whatever its value: 0 and 1 give the same refusal"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/local_model_policy.ahk",
+			"source": "&& Failure.Get(\"base_url\", 0) is String",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent key and the next check refuses it whatever its value: a number is no String"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/local_model_policy.ahk",
+			"source": "Model := LLM_LocalModelMissing(Result.Get(\"status\", 0), (Root is Map) ? Root.Get(\"error\", \"\") : \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "neither text is the sentence that names a missing model"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/local_model_policy.ahk",
+			"source": "Model := LLM_LocalModelMissing(Result.Get(\"status\", 0), (Root is Map) ? Root.Get(\"error\", \"\") : \"\")",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent key and the next check refuses it whatever its value: neither 0 nor 1 is the status 404"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/local_model_policy.ahk",
+			"source": "if !(Result is Map)",
+			"original": "!(Result is Map)",
+			"replacement": "(false)",
+			"reason": "a result that is no Map has no Get, and that error is caught two lines below with the same answer"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/local_model_policy.ahk",
+			"source": "if !(Result is Map) || Result.Get(\"ok\", false) != true || Result.Get(\"status\", 0) != 200",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent key and the next check refuses it whatever its value: neither 0 nor 1 is the status 200"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/local_model_policy.ahk",
+			"source": "if !(Root is Map) || !(Root.Get(\"models\", 0) is Array)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent key and the next check refuses it whatever its value: a number is no Array"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/local_model_policy.ahk",
+			"source": "return Failure is Map && Failure.Get(\"reason\", \"\") == \"model_missing\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the default only stands for an absent key and the next check refuses it whatever its value: it is not the reason model_missing"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/local_model_policy.ahk",
+			"source": "try Root := JsonParse(Result.Get(\"body\", \"\"))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an absent body and that word are both no JSON table, which gives the same answer"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/local_model_policy.ahk",
+			"source": "try Root := JsonParse(Result.Get(\"error_body\", Result.Get(\"body\", \"\")))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an absent body and that word are both no JSON table, which gives the same answer"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/agent/connectors.ahk",
+			"source": "\"stamp\", SubStr(Stamp, 1, 8) . \"T\" . SubStr(Stamp, 9, 6) . \"Z\")",
+			"original": "6",
+			"replacement": "7",
+			"reason": "the current time has fourteen characters, so six and seven from the ninth are the same ones"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/agent/connectors.ahk",
+			"source": "&& (Now is Integer) && Now >= 0 && CachedTick > Now",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "a list read at the very same tick is reused by the age check just below"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/agent/connectors.ahk",
+			"source": "Guid := Buffer(16, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the system overwrites the sixteen bytes before they are read"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/agent/connectors.ahk",
+			"source": "Hex := \"\"",
+			"original": "Hex := \"\"",
+			"replacement": "",
+			"reason": "a first concatenation to a variable without a value starts from the empty text"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/agent/connectors.ahk",
+			"source": "global LLM_AGENT_TOOL_EXTENSIONS := Map(\"ps1\", true, \"cmd\", true, \"ahk\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the table is a set: only the presence of the extension is read"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/agent/connectors.ahk",
+			"source": "global _LLM_AgentConnector_ComFn := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a seam counts only when it can be called, and no number can"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/agent/connectors.ahk",
+			"source": "global _LLM_AgentConnector_EnsureDirFn := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a seam counts only when it can be called, and no number can"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/agent/connectors.ahk",
+			"source": "global _LLM_AgentConnector_IdFn := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a seam counts only when it can be called, and no number can"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/agent/connectors.ahk",
+			"source": "global _LLM_AgentConnector_LaunchFn := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a seam counts only when it can be called, and no number can"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/agent/connectors.ahk",
+			"source": "global _LLM_AgentConnector_ListFn := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a seam counts only when it can be called, and no number can"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/agent/connectors.ahk",
+			"source": "global _LLM_AgentConnector_OpenFn := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a seam counts only when it can be called, and no number can"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/agent/connectors.ahk",
+			"source": "global _LLM_AgentConnector_ParentFn := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a seam counts only when it can be called, and no number can"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/agent/connectors.ahk",
+			"source": "global _LLM_AgentConnector_PublishFn := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a seam counts only when it can be called, and no number can"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/agent/connectors.ahk",
+			"source": "global _LLM_AgentConnector_Tools := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "only a Map counts as a list already read: any text means not read yet"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/agent/connectors.ahk",
+			"source": "global _LLM_AgentConnector_ZoneFn := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a seam counts only when it can be called, and no number can"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/agent/connectors.ahk",
+			"source": "if (CachedTick is Integer) && CachedTick >= 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a list read at tick 0 is never newer than a caller, whose clock is 0 or more"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/agent/connectors.ahk",
+			"source": "if (CachedTick is Integer) && CachedTick >= 0",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "a list read at tick 0 is never newer than a caller, whose clock is 0 or more"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/agent/connectors.ahk",
+			"source": "if (Sorted != \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an empty list splits into no name, so the loop does nothing with or without the check"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/agent/connectors.ahk",
+			"source": "if (Sorted != \"\") {",
+			"original": "(Sorted != \"\")",
+			"replacement": "(true)",
+			"reason": "an empty list splits into no name, so the loop does nothing with or without the check"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/common.ahk",
+			"source": "Reason := Failure.Get(\"reason\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "that word is neither a known reason nor a sentence that refuses a key"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/common.ahk",
+			"source": "Status := Failure.Get(\"status\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "neither 0 nor 1 is a status that refuses a key"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/common.ahk",
+			"source": "arr_body := SubStr(sec_body, arr_start, i - arr_start - 1)",
+			"original": "-",
+			"replacement": "+",
+			"reason": "the two more characters hold the closing mark and what follows it, never a whole quoted name or value"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/common.ahk",
+			"source": "base := base_temp + 0.0",
+			"original": "+",
+			"replacement": "-",
+			"reason": "adding or subtracting 0.0 turns the number into the same decimal one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/common.ahk",
+			"source": "delta := 0.0",
+			"original": "0.0",
+			"replacement": "1",
+			"reason": "each branch below gives the step its value before it is read"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/common.ahk",
+			"source": "delta := 0.0",
+			"original": "delta := 0.0",
+			"replacement": "",
+			"reason": "each branch below gives the step its value before it is read"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/common.ahk",
+			"source": "delta := step + 0.0",
+			"original": "+",
+			"replacement": "-",
+			"reason": "adding or subtracting 0.0 turns the number into the same decimal one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/common.ahk",
+			"source": "if !(Text is String) || Text == \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an empty text holds none of the sentences searched for just below"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/common.ahk",
+			"source": "if (idx > 1 and effective_base < floor_val)",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "a temperature equal to the floor is replaced by the same value"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/common.ahk",
+			"source": "if K.Has(\"cancel\")",
+			"original": "K.Has(\"cancel\")",
+			"replacement": "(true)",
+			"reason": "a missing key raises inside the try of the next line, which leaves the same nothing done"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/common.ahk",
+			"source": "if K.Has(\"http\")",
+			"original": "K.Has(\"http\")",
+			"replacement": "(true)",
+			"reason": "a missing key raises inside the try of the next line, which leaves the same nothing done"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/common.ahk",
+			"source": "out[key] := raw_val + 0   ; coerce to number",
+			"original": "+",
+			"replacement": "-",
+			"reason": "adding or subtracting 0 turns the digits into the same number"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/common.ahk",
+			"source": "return (tempVal > max_val) ? max_val : tempVal",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "a temperature equal to the ceiling is replaced by the same value"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/common.ahk",
+			"source": "return _LLM_Common_HasAuthPhrase(Failure.Get(\"message\", \"\"))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "that word is neither a known reason nor a sentence that refuses a key"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/common.ahk",
+			"source": "return auto_raise ? LLM_ApiCommon_GetDiversityTemp(base_temp, index) : base_temp + 0.0",
+			"original": "+",
+			"replacement": "-",
+			"reason": "adding or subtracting 0.0 turns the number into the same decimal one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/common.ahk",
+			"source": "sec_body := SubStr(raw, sec_start, i - sec_start - 1)",
+			"original": "-",
+			"replacement": "+",
+			"reason": "the two more characters hold the closing mark and what follows it, never a whole quoted name or value"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/common.ahk",
+			"source": "section_body := SubStr(raw, section_start, i - section_start - 1)",
+			"original": "-",
+			"replacement": "+",
+			"reason": "the two more characters hold the closing mark and what follows it, never a whole quoted name or value"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote_backboard_exchange.ahk",
+			"source": "Child := 0, ChildId := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "without a stage there is no request to cancel, and neither number is a Map"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote_backboard_exchange.ahk",
+			"source": "Child := Stage.Get(\"child\", 0), ChildId := Stage.Get(\"child_id\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default stands for a key every request or stage holds, and neither number is a Map or a callback"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote_backboard_exchange.ahk",
+			"source": "Entry := Stage.Get(\"child\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default stands for a key every request or stage holds, and neither number is a Map or a callback"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote_backboard_exchange.ahk",
+			"source": "Http := Entry.Get(\"http\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default stands for a key every request or stage holds, and neither number is a Map or a callback"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote_backboard_exchange.ahk",
+			"source": "Owner := Entry.Get(\"backboard_exchange\", 0), Stage := Entry.Get(\"backboard_stage\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default stands for a key every request or stage holds, and neither number is a Map or a callback"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote_backboard_exchange.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote_backboard_exchange.ahk",
+			"source": "if !(Entry is Map) || Entry.Get(\"on_success\", 0) != OnSuccess || Entry.Get(\"on_fail\", 0) != OnFail",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default stands for a key every request or stage holds, and neither number is a Map or a callback"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote_backboard_exchange.ahk",
+			"source": "if !_LLMRemote_BackboardCurrent(Owner)",
+			"original": "!_LLMRemote_BackboardCurrent(Owner)",
+			"replacement": "(false)",
+			"reason": "the admission two statements above ends by checking the same ownership, and nothing runs in between"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote_backboard_exchange.ahk",
+			"source": "if Current is Integer && Current == 0",
+			"original": "&&",
+			"replacement": "||",
+			"reason": "the requester check is either callable or 0: the constructor refuses any other number"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote_backboard_exchange.ahk",
+			"source": "if Entry is Map && Entry.Get(\"backboard_stage\", 0) == Stage {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default stands for a key every request or stage holds, and neither number is a Map or a callback"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote_backboard_exchange.ahk",
+			"source": "return Owner[\"id\"]",
+			"original": "\"id\"",
+			"replacement": "\"\"",
+			"reason": "unreachable: the admission two statements above ends by checking the same ownership, and nothing runs in between"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote_backboard_exchange.ahk",
+			"source": "return Owner[\"id\"]",
+			"original": "Owner[\"id\"]",
+			"replacement": "\"\"",
+			"reason": "unreachable: the admission two statements above ends by checking the same ownership, and nothing runs in between"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote_backboard_exchange.ahk",
+			"source": "|| Stage.Get(\"child_id\", 0) != Id || Stage.Get(\"child\", 0) != Entry",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default stands for a key every request or stage holds, and neither number is a Map or a callback"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/defaults.ahk",
+			"source": "pos  := 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "the text starts with the opening bracket, so no element starts at its first character"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/defaults.ahk",
+			"source": "return RegExMatch(raw, '\"' key '\"\\s*:') > 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the text starts with a brace, so a key is never found at its first character"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/defaults.ahk",
+			"source": "return m[1] + 0",
+			"original": "+",
+			"replacement": "-",
+			"reason": "adding or subtracting 0 turns the digits into the same number"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/webview.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/webview.ahk",
+			"source": "Retired[\"pending_flush\"] := _OllamaWV_PendingFlush",
+			"original": "\"pending_flush\"",
+			"replacement": "\"\"",
+			"reason": "the entry only keeps the object alive until the cleanup ends: its name is never read"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/webview.ahk",
+			"source": "Retired[\"queue\"] := _OllamaWV_Queue",
+			"original": "\"queue\"",
+			"replacement": "\"\"",
+			"reason": "the entry only keeps the object alive until the cleanup ends: its name is never read"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/webview.ahk",
+			"source": "Retired[\"webview\"] := _OllamaWV_WebView",
+			"original": "\"webview\"",
+			"replacement": "\"\"",
+			"reason": "the entry only keeps the object alive until the cleanup ends: its name is never read"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/webview.ahk",
+			"source": "global _OllamaWV_Delivery := 0        ; exact session owner of unsent scripts",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a Map counts as a delivery owner, and opening or closing the window replaces the value"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/webview.ahk",
+			"source": "global _OllamaWV_Epoch      := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the epoch only has to change at each opening and closing, whatever it starts from"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/webview.ahk",
+			"source": "global _OllamaWV_PendingFlush := 0    ; authorized unready flush deferred by pause",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a Map counts as a delayed readiness, and opening or closing the window replaces the value"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/webview.ahk",
+			"source": "if !IsSet(_OllamaWV_Gui)",
+			"original": "!IsSet(_OllamaWV_Gui)",
+			"replacement": "(false)",
+			"reason": "without a window the reading below fails inside its try, which ends in the same answer"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/webview.ahk",
+			"source": "if FileExist(json_path)",
+			"original": "FileExist(json_path)",
+			"replacement": "(true)",
+			"reason": "reading a missing file fails inside the try of the next line, which leaves the same empty text"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/webview.ahk",
+			"source": "if IsSet(_OllamaWV_Controller)",
+			"original": "IsSet(_OllamaWV_Controller)",
+			"replacement": "(true)",
+			"reason": "without a controller the next statement fails inside its own try, which leaves the same nothing done"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/webview.ahk",
+			"source": "if Retired.Has(\"controller\")",
+			"original": "Retired.Has(\"controller\")",
+			"replacement": "(true)",
+			"reason": "without this owner the next statement fails inside its own try, which leaves the same nothing done"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/webview.ahk",
+			"source": "if Retired.Has(\"gui\")",
+			"original": "Retired.Has(\"gui\")",
+			"replacement": "(true)",
+			"reason": "without this owner the next statement fails inside its own try, which leaves the same nothing done"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/webview.ahk",
+			"source": "static Epoch := -1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "epochs count up from 0, so -1 and -2 both stand for no window"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/webview.ahk",
+			"source": "this.Epoch := -1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "epochs count up from 0, so -1 and -2 both stand for no window"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/webview.ahk",
+			"source": "this.Epoch := -1",
+			"original": "this.Epoch := -1",
+			"replacement": "",
+			"reason": "the epoch only grows, so the one kept is never that of a later window"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/webview.ahk",
+			"source": "work_rc   := Buffer(16, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the system writes the whole rectangle before it is read"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/webview.ahk",
+			"source": "work_rc   := Buffer(16, 0)",
+			"original": "16",
+			"replacement": "17",
+			"reason": "the system writes the whole rectangle before it is read, and a spare byte is never read"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/keystats.ahk",
+			"source": "? Map(\"cause\", \"override\", \"delay_ms\", Max(0, Round(delaySec * 1000)))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the armed period is at least one millisecond, so a delay of 0 and one of 1 give the same timer"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/keystats.ahk",
+			"source": "HasOverride := delaySec != \"\" and IsNumber(delaySec)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the IsNumber beside it already refuses the empty text, so the comparison decides nothing alone"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/keystats.ahk",
+			"source": "LLM_Engine_StartTimer(delaySec := \"\", buffer := \"\", PublishGuard := unset,",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an omitted delay is recognised by IsNumber, which refuses the empty text and any other word alike"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/keystats.ahk",
+			"source": "NewRequestId := -1",
+			"original": "-",
+			"replacement": "",
+			"reason": "the engine table always exists, so this first value is always replaced before the return"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/keystats.ahk",
+			"source": "NewRequestId := -1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "the engine table always exists, so this first value is always replaced before the return"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/keystats.ahk",
+			"source": "NewRequestId := -1",
+			"original": "NewRequestId := -1",
+			"replacement": "",
+			"reason": "the engine table always exists, so the identifier is always replaced before the return"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/keystats.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/keystats.ahk",
+			"source": "if (IsSet(_LLM_Ollama_Async)) {",
+			"original": "(IsSet(_LLM_Ollama_Async))",
+			"replacement": "(true)",
+			"reason": "the module that owns this global or function is always loaded and sets it at load: the check is always true"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/keystats.ahk",
+			"source": "if (IsSet(_LLM_Remote_Async)) {",
+			"original": "(IsSet(_LLM_Remote_Async))",
+			"replacement": "(true)",
+			"reason": "the module that owns this global or function is always loaded and sets it at load: the check is always true"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/keystats.ahk",
+			"source": "if IsSet(LLM_Bridge_CancelPrefixObserver)",
+			"original": "IsSet(LLM_Bridge_CancelPrefixObserver)",
+			"replacement": "(true)",
+			"reason": "the module that owns this global or function is always loaded and sets it at load: the check is always true"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/keystats.ahk",
+			"source": "if IsSet(_LLM_Engine) {",
+			"original": "IsSet(_LLM_Engine)",
+			"replacement": "(true)",
+			"reason": "the module that owns this global or function is always loaded and sets it at load: the check is always true"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/keystats.ahk",
+			"source": "local _c := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/live.ahk",
+			"source": "Override := _LLM_Engine.Get(\"request_prompt_override\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the default only stands for an absent key and the next check refuses it whatever its value: only a Map is an override"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/live.ahk",
+			"source": "if !(Decoded.Get(ConfigLeaf.DEBOUNCE_MS, \"\") is Integer) || Decoded[ConfigLeaf.DEBOUNCE_MS] < 0",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the default only stands for an absent key and the next check refuses it whatever its value: a text is no Integer"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/live.ahk",
+			"source": "if !(Decoded.Get(ConfigLeaf.MIN_WORDS, \"\") is Integer) || Decoded[ConfigLeaf.MIN_WORDS] < 0",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the default only stands for an absent key and the next check refuses it whatever its value: a text is no Integer"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/live.ahk",
+			"source": "if !(Receipt.Get(\"profile_id\", \"\") is String) || Receipt.Get(\"profile_id\", \"\") == \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the first reading only asks whether the value is a String; the second, unchanged, refuses the empty one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/live.ahk",
+			"source": "return _LLM_Engine_HotstringTooltipHolds(Owned ? Override : 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the callee only asks whether the override is a Map, and neither number is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/live.ahk",
+			"source": "static Config := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "only a Map counts as a configuration already read: any text means not read yet"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/rewrite.ahk",
+			"source": "Length := LLM_Rewrite_CodepointLength((Span is String) ? Span : \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the budget of a few characters is the floor of the budget, whichever text stands for a span that is none"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/rewrite.ahk",
+			"source": "if (_LLM_Rewrite_IsSpacing(Char) && Position > 1",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "at the first position the text before it is empty, and the spacing found there is skipped by the next loop anyway"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/rewrite.ahk",
+			"source": "return LLM_Rewrite_IsRewritePrompt(Profile.Get(\"raw_prompt\", \"\"))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an absent prompt and that word both lack the rewrite tag, the only thing searched for"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/rewrite.ahk",
+			"source": "while (Index >= 1 && _LLM_Rewrite_IsSpacing(SubStr(Buffer, Index, 1)))",
+			"original": "1",
+			"replacement": "2",
+			"reason": "only a sentence made of spacing alone reaches the first position here, and it is blank either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/rewrite.ahk",
+			"source": "while (Index >= 1 && _LLM_Rewrite_IsSpacing(SubStr(Buffer, Index, 1)))",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "only a sentence made of spacing alone reaches the first position here, and it is blank either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/rewrite.ahk",
+			"source": "while (Position >= 1) {",
+			"original": "1",
+			"replacement": "2",
+			"reason": "a line break at the first position is spacing, which the next loop skips from the start anyway"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/rewrite.ahk",
+			"source": "while (Position >= 1) {",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "a line break at the first position is spacing, which the next loop skips from the start anyway"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/rewrite.ahk",
+			"source": "while (Start <= Length && _LLM_Rewrite_IsSpacing(SubStr(Buffer, Start, 1)))",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "a last character that is spacing lies after the last word, so the span is blank in both cases"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/rewrite.ahk",
+			"source": "|| LLM_Rewrite_IsRewritePrompt(Profile.Get(\"system_single\", \"\"))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an absent prompt and that word both lack the rewrite tag, the only thing searched for"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/tone.ahk",
+			"source": "LLM_Tone_Plan(Selection, Memory, Direction, Cycle, &Reason := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the output parameter is emptied by the first statement of the function"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/tone.ahk",
+			"source": "if (Memory is Map && Memory.Get(\"output\", \"\") is String && Memory.Get(\"output\", \"\") == Selection) {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "a memory always holds the three keys its writer sets, so neither default is ever read"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/tone.ahk",
+			"source": "return (Target < 1) ? LLM_TONE_LADDER.Length : 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "the target left the ladder of levels 1 to its length, so it is 0 or past the end: never 1"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/tone.ahk",
+			"source": "return (Target < 1) ? LLM_TONE_LADDER.Length : 1",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "the target left the ladder of levels 1 to its length, so it is 0 or past the end: never 1"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/settings/models.ahk",
+			"source": "if !RegExMatch(Segment, Index == 1 ? \"S)^[a-z0-9][a-z0-9._-]*$\" : \"S)\" . NamePattern)",
+			"original": "\"S)\"",
+			"replacement": "\"\"",
+			"reason": "the study option only changes how the pattern is compiled, never what it matches"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/settings/models.ahk",
+			"source": "if (!IsObject(url) and url != \"\" and url != JSON_NULL) {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an empty text has no last segment either: the pattern below refuses it"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/settings/models.ahk",
+			"source": "if (display_name == \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "no model and no installed tag has an empty name, so the empty text goes through both searches and comes back the same"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/settings/models.ahk",
+			"source": "if (display_name == \"\")",
+			"original": "(display_name == \"\")",
+			"replacement": "(false)",
+			"reason": "no model and no installed tag has an empty name, so the empty text goes through both searches and comes back the same"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/settings/models.ahk",
+			"source": "if (info.Has(\"ram_gb\") and info[\"ram_gb\"] > 0)",
+			"original": "(info.Has(\"ram_gb\") and info[\"ram_gb\"] > 0)",
+			"replacement": "(true)",
+			"reason": "a need that is 0 is returned as the same number by either branch, and the reader gives every record its figure"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/settings/models.ahk",
+			"source": "if (info.Has(\"ram_gb\") and info[\"ram_gb\"] > 0)",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "a need that is 0 is returned as the same number by either branch, and the reader gives every record its figure"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/settings/models.ahk",
+			"source": "if (info.Has(\"ram_gb\") and info[\"ram_gb\"] > 0)",
+			"original": "and",
+			"replacement": "or",
+			"reason": "a need that is 0 is returned as the same number by either branch, and the reader gives every record its figure"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/settings/models.ahk",
+			"source": "if (models_path == \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "reading an empty path fails, and the next statement answers that failure with the same empty list"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/settings/models.ahk",
+			"source": "if (models_path == \"\")",
+			"original": "(models_path == \"\")",
+			"replacement": "(false)",
+			"reason": "reading an empty path fails, and the next statement answers that failure with the same empty list"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/settings/models.ahk",
+			"source": "if (preferred != \"\" && LLM_IsModelInstalled(preferred))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "no model and no installed tag has an empty name, so the empty text goes through both searches and comes back the same"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/settings/models.ahk",
+			"source": "if (s == \"\" or IsObject(s) or s == \"N/A\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the pattern below refuses this text by itself, with the same 0"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/settings/models.ahk",
+			"source": "if (s == \"\" or IsObject(s) or s == \"N/A\")",
+			"original": "\"N/A\"",
+			"replacement": "\"\"",
+			"reason": "the pattern below refuses this text by itself, with the same 0"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/settings/models.ahk",
+			"source": "if (tag == \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "no model and no installed tag has an empty name, so the empty text goes through both searches and comes back the same"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/settings/models.ahk",
+			"source": "if (tag == \"\")",
+			"original": "(tag == \"\")",
+			"replacement": "(false)",
+			"reason": "no model and no installed tag has an empty name, so the empty text goes through both searches and comes back the same"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/settings/models.ahk",
+			"source": "if Fields.Length == 2 && !RegExMatch(Fields[2], \"S)\" . NamePattern)",
+			"original": "\"S)\"",
+			"replacement": "\"\"",
+			"reason": "the study option only changes how the pattern is compiled, never what it matches"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/settings/models.ahk",
+			"source": "mlx_url    := urls.Has(\"mlx\")    ? urls[\"mlx\"]    : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "a text without a slash has no last segment, so either one gives no tag"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/settings/models.ahk",
+			"source": "ollama_url := urls.Has(\"ollama\") ? urls[\"ollama\"] : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "a text without a slash has no last segment, so either one gives no tag"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/settings/models.ahk",
+			"source": "params_active := params.Has(\"active\") ? params[\"active\"] : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "neither text starts with a digit, so either one counts no parameter"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/settings/models.ahk",
+			"source": "params_total  := params.Has(\"total\")  ? params[\"total\"]  : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "neither text starts with a digit, so either one counts no parameter"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/settings/models.ahk",
+			"source": "return (Parts.Length == 2 && RegExMatch(Parts[1], \"S)\" . NamePattern) && RegExMatch(Parts[2], \"S)\" . NamePattern)) ? true : false",
+			"original": "\"S)\"",
+			"replacement": "\"\"",
+			"reason": "the study option only changes how the pattern is compiled, never what it matches"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/settings/models.ahk",
+			"source": "val := m[1] + 0",
+			"original": "+",
+			"replacement": "-",
+			"reason": "adding or subtracting 0 turns the digits into the same number"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/settings/profiles.ahk",
+			"source": "if (depth == 0 && obj_start > 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the depth comes back to 0 only after an opening brace, which gives the start its position, 1 or more"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/settings/profiles.ahk",
+			"source": "if (depth == 0 && obj_start > 0) {",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "the depth comes back to 0 only after an opening brace, which gives the start its position, 1 or more"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/settings/profiles.ahk",
+			"source": "obj_start := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the depth comes back to 0 only after an opening brace, which gives the start its position, 1 or more"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/settings/profiles.ahk",
+			"source": "obj_start := 0",
+			"original": "obj_start := 0",
+			"replacement": "",
+			"reason": "the depth comes back to 0 only after an opening brace, which gives the start its position, 1 or more"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/settings/profiles.ahk",
+			"source": "obj_str := SubStr(raw, obj_start, A_Index - obj_start + 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "the one more character is a separator, never the start of a field"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/settings/profiles.ahk",
+			"source": "pos := 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "this variable is never read: the characters are walked by the loop itself"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/settings/profiles.ahk",
+			"source": "pos := 1",
+			"original": "pos := 1",
+			"replacement": "",
+			"reason": "this variable is never read: the characters are walked by the loop itself"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/settings/profiles.ahk",
+			"source": "prompt := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "each branch below gives the prompt its value before it is read"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/settings/profiles.ahk",
+			"source": "prompt := \"\"",
+			"original": "prompt := \"\"",
+			"replacement": "",
+			"reason": "each branch below gives the prompt its value before it is read"
+		},
+		{
+			"file": "{ai.package}/src/windows/graph_off.ahk",
+			"source": "Attempt := 1) {",
+			"original": "1",
+			"replacement": "2",
+			"reason": "the port never reads this parameter: it only keeps the runtime's signature, which the boundary gate compares"
+		},
+		{
+			"file": "{ai.package}/src/windows/graph_off.ahk",
+			"source": "LLM_Menu_ActivateRuntime(ActivateHotkeysFn := 0, ScheduleBackendFn := 0, HealthTimerFn := 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the port never reads this parameter: it only keeps the runtime's signature, which the boundary gate compares"
+		},
+		{
+			"file": "{ai.package}/src/windows/graph_off.ahk",
+			"source": "LLM_Menu_RequestBuild(Reason := \"unspecified\") {",
+			"original": "\"unspecified\"",
+			"replacement": "\"\"",
+			"reason": "the port never reads this parameter: it only keeps the runtime's signature, which the boundary gate compares"
+		},
+		{
+			"file": "{ai.package}/src/windows/graph_off.ahk",
+			"source": "LLM_Menu_ToggleLiveMode(ProfileId, NumPredictions := 0, TranslationTarget := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the port never reads this parameter: it only keeps the runtime's signature, which the boundary gate compares"
+		},
+		{
+			"file": "{ai.package}/src/windows/graph_off.ahk",
+			"source": "LLM_Menu_ToggleLiveMode(ProfileId, NumPredictions := 0, TranslationTarget := \"\") {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the port never reads this parameter: it only keeps the runtime's signature, which the boundary gate compares"
+		},
+		{
+			"file": "{ai.package}/src/windows/graph_off.ahk",
+			"source": "LLM_Menu_TriggerPrediction(FireFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the port never reads this parameter: it only keeps the runtime's signature, which the boundary gate compares"
+		},
+		{
+			"file": "{ai.package}/src/windows/graph_off.ahk",
+			"source": "LLM_Menu_TriggerPredictionWith(ProfileId, NumPredictions := 0, FireFn := 0, TranslationTarget := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the port never reads this parameter: it only keeps the runtime's signature, which the boundary gate compares"
+		},
+		{
+			"file": "{ai.package}/src/windows/graph_off.ahk",
+			"source": "LLM_Menu_TriggerPredictionWith(ProfileId, NumPredictions := 0, FireFn := 0, TranslationTarget := \"\") {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the port never reads this parameter: it only keeps the runtime's signature, which the boundary gate compares"
+		},
+		{
+			"file": "{ai.package}/src/windows/graph_off.ahk",
+			"source": "LLM_OllamaCancelWarmupRetry(reset_backoff := false) {",
+			"original": "false",
+			"replacement": "true",
+			"reason": "the port never reads this parameter: it only keeps the runtime's signature, which the boundary gate compares"
+		},
+		{
+			"file": "{ai.package}/src/windows/graph_off.ahk",
+			"source": "LLM_Ollama_LoadDefaults(SetPortFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the port never reads this parameter: it only keeps the runtime's signature, which the boundary gate compares"
+		},
+		{
+			"file": "{ai.package}/src/windows/graph_off.ahk",
+			"source": "LLM_Tooltip_FireTabOrAccept(Modifiers := [], TabProvenance := false,",
+			"original": "false",
+			"replacement": "true",
+			"reason": "the port never reads this parameter: it only keeps the runtime's signature, which the boundary gate compares"
+		},
+		{
+			"file": "{ai.package}/src/windows/graph_off.ahk",
+			"source": "LLM_Tooltip_Hide(accepted := false) {",
+			"original": "false",
+			"replacement": "true",
+			"reason": "the port never reads this parameter: it only keeps the runtime's signature, which the boundary gate compares"
+		},
+		{
+			"file": "{ai.package}/src/windows/graph_off.ahk",
+			"source": "LLM_Tooltip_TryAcceptTab(TabProvenance := false, Modifiers := [], InputSnapshot := unset, AcceptFn := unset) {",
+			"original": "false",
+			"replacement": "true",
+			"reason": "the port never reads this parameter: it only keeps the runtime's signature, which the boundary gate compares"
+		},
+		{
+			"file": "{ai.package}/src/windows/graph_off.ahk",
+			"source": "LLM_Vision_Trigger(Kind, Value, AnswersKey := \"answers\") {",
+			"original": "\"answers\"",
+			"replacement": "\"\"",
+			"reason": "the port never reads this parameter: it only keeps the runtime's signature, which the boundary gate compares"
+		},
+		{
+			"file": "{ai.package}/src/windows/graph_off.ahk",
+			"source": "ModifierIsHeldFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the port never reads this parameter: it only keeps the runtime's signature, which the boundary gate compares"
+		},
+		{
+			"file": "{ai.package}/src/windows/graph_off.ahk",
+			"source": "_LLM_Bridge_ApplyBufferEdit(DeleteFromEnd := unset, InsertedText := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the port never reads this parameter: it only keeps the runtime's signature, which the boundary gate compares"
+		},
+		{
+			"file": "{ai.package}/src/windows/graph_off.ahk",
+			"source": "_LLM_Bridge_RecoverInjectedState(Transaction, CommitError := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the port never reads this parameter: it only keeps the runtime's signature, which the boundary gate compares"
+		},
+		{
+			"file": "{ai.package}/src/windows/graph_off.ahk",
+			"source": "_LLM_PointerWatch_Start(Port := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the port never reads this parameter: it only keeps the runtime's signature, which the boundary gate compares"
+		},
+		{
+			"file": "{ai.package}/src/windows/graph_off.ahk",
+			"source": "_LLM_PointerWatch_Stop(Port := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the port never reads this parameter: it only keeps the runtime's signature, which the boundary gate compares"
+		},
+		{
+			"file": "{ai.package}/src/windows/graph_off.ahk",
+			"source": "global _AiGraphOffSnapshot := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "only a Map counts as a snapshot already read, and no Boolean is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/off_variant.ahk",
+			"source": "if A_IsCompiled",
+			"original": "A_IsCompiled",
+			"replacement": "(false)",
+			"reason": "the tests run from the sources, where this built-in, which no script can change, is already false"
+		},
+		{
+			"file": "{ai.package}/src/windows/off_variant.ahk",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only a compiled driver reaches this line, and the tests run from the sources"
+		}
+	]
+}

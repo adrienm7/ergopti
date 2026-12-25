@@ -67,7 +67,6 @@ LocalServerMenuRows(Options) {
 		Label := LocalServerMenuLabelOf(Options["servers"], Id, Verdict) . " 🖥️ — " . LocalServerMenuHost(Verdict["base_url"])
 		if Verdict["status"] == "needs_key"
 			Label := Fmt.Call("menu.llm.local_servers.needs_key", Label)
-		Active := Options["active"]
 		Rows.Push(Map("label", Label,
 			"checked", _LocalServerMenuActive(Options, Id),
 			"items", _LocalServerMenuItems(Options, Id, Verdict)))

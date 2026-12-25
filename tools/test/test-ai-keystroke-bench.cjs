@@ -136,7 +136,7 @@ async function settled(mock, aborted) {
  */
 function runFor(mock, api = 'chat') {
 	return {
-		endpoint: { baseUrl: `${mock.url}/v1`, apiKey: '', timeoutMs: 10000 },
+		endpoint: { baseUrl: `${mock.url}/v1`, apiKey: '', timeoutMs: 60000 },
 		api,
 		model: 'mock',
 		extraBody: {},

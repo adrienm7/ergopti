@@ -109,51 +109,29 @@ func run(arguments []string, stdin io.Reader, stdout, stderr io.Writer) int {
 			log("relay_probe_"+result.Status, result.Scheme)
 		}
 		return code
-	case "run":
+	case "run", "listen":
+		// The relay itself refuses a missing command, variable or deadline.
+		if *authority != "" || mode == "listen" && (len(names) != 0 || flags.NArg() != 0) {
+			break
+		}
 		timings := proxyrelay.Timings{Dial: milliseconds(*dial), Handshake: milliseconds(*handshake), Idle: milliseconds(*idle)}
-		if *authority != "" || len(names) == 0 || flags.NArg() == 0 || !timings.Valid() {
-			log("relay_refused", proxyrelay.RefusalInvalidArguments)
+		server := &proxyrelay.Server{Upstream: upstream, Auth: proxyrelay.DefaultAuthenticator(),
+			Token: proxyrelay.NewToken(), Timings: timings, Log: log}
+		code := exitOK
+		if mode == "run" {
+			code, err = proxyrelay.Run(server, names, flags.Args())
+		} else {
+			err = proxyrelay.Listen(server, stdin, stdout)
+		}
+		if err == nil {
+			return code
+		}
+		reason := proxyrelay.ReasonOf(err)
+		log("relay_refused", reason)
+		if reason == proxyrelay.RefusalInvalidArguments {
 			return exitInvalidArguments
 		}
-		token, err := proxyrelay.NewToken()
-		if err != nil {
-			log("relay_refused", proxyrelay.RefusalRelayListenFailed)
-			return exitRefused
-		}
-		server := &proxyrelay.Server{Upstream: upstream, Auth: proxyrelay.DefaultAuthenticator(),
-			Token: token, Timings: timings, Log: log}
-		code, err := proxyrelay.Run(server, names, flags.Args())
-		if err != nil {
-			reason := proxyrelay.ReasonOf(err)
-			log("relay_refused", reason)
-			if reason == proxyrelay.RefusalInvalidArguments {
-				return exitInvalidArguments
-			}
-			return exitRefused
-		}
-		return code
-	case "listen":
-		timings := proxyrelay.Timings{Dial: milliseconds(*dial), Handshake: milliseconds(*handshake), Idle: milliseconds(*idle)}
-		if *authority != "" || len(names) != 0 || flags.NArg() != 0 || !timings.Valid() {
-			log("relay_refused", proxyrelay.RefusalInvalidArguments)
-			return exitInvalidArguments
-		}
-		token, err := proxyrelay.NewToken()
-		if err != nil {
-			log("relay_refused", proxyrelay.RefusalRelayListenFailed)
-			return exitRefused
-		}
-		server := &proxyrelay.Server{Upstream: upstream, Auth: proxyrelay.DefaultAuthenticator(),
-			Token: token, Timings: timings, Log: log}
-		if err := proxyrelay.Listen(server, stdin, stdout); err != nil {
-			reason := proxyrelay.ReasonOf(err)
-			log("relay_refused", reason)
-			if reason == proxyrelay.RefusalInvalidArguments {
-				return exitInvalidArguments
-			}
-			return exitRefused
-		}
-		return exitOK
+		return exitRefused
 	}
 	log("relay_refused", proxyrelay.RefusalInvalidArguments)
 	return exitInvalidArguments

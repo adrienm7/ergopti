@@ -1,10 +1,10 @@
 --- tests/test_manifest_meta.lua
 
 --- ==============================================================================
---- MODULE: Linux Meta Test Module Manifest
+--- MODULE: Linux Test Module Manifest, Last Part
 --- DESCRIPTION:
---- The source and harness checks of test_manifest.lua (tests/meta), which joins
---- them after the unit modules.
+--- The end of the list of test_manifest.lua, which joins it: the last unit
+--- modules (the pages), then the source and harness checks (tests/meta).
 --- ==============================================================================
 
 return {

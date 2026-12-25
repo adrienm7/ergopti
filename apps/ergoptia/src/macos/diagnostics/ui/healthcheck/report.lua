@@ -130,7 +130,12 @@ local function open_with(args, done, current)
 		active = false
 		release()
 		if admitted then
-			local settled = task == nil or task.isSettled() == true
+			-- A probe that raises acknowledges nothing: the cleanup stays pending.
+			local settled = task == nil
+			if task then
+				local probed, result = pcall(task.isSettled)
+				settled = probed and result == true
+			end
 			done({ ok = forced_error == nil and code == 0, code = code,
 				error = forced_error or detail, cleanup_pending = not settled or nil })
 		end

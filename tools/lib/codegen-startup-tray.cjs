@@ -15,8 +15,7 @@ function refuse() {
 function record(value, fields) {
 	if (
 		!value ||
-		typeof value !== 'object' ||
-		Array.isArray(value) ||
+		// No text, number or list has one of these two.
 		(Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null) ||
 		Object.keys(value).some((key) => !fields.includes(key))
 	)
@@ -63,7 +62,6 @@ function resolveRows(menu, source, kind) {
 		)
 			refuse();
 		if (kind === 'label' && row.command !== undefined) refuse();
-		text(row.id);
 		text(row.i18n);
 		const command = kind === 'command' ? text(row.command || row.id) : '';
 		if (ids.has(row.id)) refuse();
@@ -94,7 +92,6 @@ function validateCommandCapabilities(rows) {
 function render(menu, policy, locales) {
 	record(policy, ['commands', 'inert', 'captions']);
 	record(policy.captions, ['fallback_locale']);
-	text(policy.captions.fallback_locale);
 	validateMenuAvailability(menu);
 	validateChildTemplates(menu, (key) => locales.en[key]);
 	const commands = resolveRows(menu, policy.commands, 'command');
@@ -161,7 +158,7 @@ function render(menu, policy, locales) {
 				', "commands", [' +
 				data[code].commands.map(row).join(', ') +
 				'], "inert", [' +
-				data[code].inert.map(row).join(', ') +
+				row(data[code].inert[0]) +
 				'])'
 		);
 	}
