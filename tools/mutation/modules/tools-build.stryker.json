@@ -21,6 +21,159 @@
 			"reason": "the host line starts with the platform name and ends with GB: there is nothing to trim"
 		},
 		{
+			"file": "tools/bench/ai-keystroke/lib/app-request.cjs",
+			"line": 50,
+			"column": 17,
+			"mutator": "ObjectLiteral",
+			"source": "const module = { exports: {} };",
+			"replacement": "{}",
+			"reason": "the module assigns its exports, and both readers take the bytes as UTF-8"
+		},
+		{
+			"file": "tools/bench/ai-keystroke/lib/app-request.cjs",
+			"line": 52,
+			"column": 35,
+			"mutator": "StringLiteral",
+			"source": "fs.readFileSync(PROMPT_BUILDER, 'utf8'),",
+			"replacement": "\"\"",
+			"reason": "the module assigns its exports, and both readers take the bytes as UTF-8"
+		},
+		{
+			"file": "tools/bench/ai-keystroke/lib/app-request.cjs",
+			"line": 54,
+			"column": 3,
+			"mutator": "ObjectLiteral",
+			"source": "{",
+			"replacement": "{}",
+			"reason": "the module assigns its exports, and both readers take the bytes as UTF-8"
+		},
+		{
+			"file": "tools/bench/ai-keystroke/lib/app-request.cjs",
+			"line": 79,
+			"column": 62,
+			"mutator": "StringLiteral",
+			"source": "return JSON.parse(fs.readFileSync(path.join(AI_DATA, name), 'utf8'));",
+			"replacement": "\"\"",
+			"reason": "the module assigns its exports, and both readers take the bytes as UTF-8"
+		},
+		{
+			"file": "tools/bench/ai-keystroke/lib/app-request.cjs",
+			"line": 107,
+			"column": 19,
+			"mutator": "EqualityOperator",
+			"source": "if (index > 1 && effective < policy.effective_base_floor) effective = policy.effective_base_floor;",
+			"replacement": "effective <= policy.effective_base_floor",
+			"reason": "at the floor both forms give the floor"
+		},
+		{
+			"file": "tools/bench/ai-keystroke/lib/client.cjs",
+			"line": 36,
+			"column": 17,
+			"mutator": "ConditionalExpression",
+			"source": "if (!source || typeof source !== 'object') return;",
+			"replacement": "false",
+			"reason": "a string or number has no key that names a speculative counter"
+		},
+		{
+			"file": "tools/bench/ai-keystroke/lib/client.cjs",
+			"line": 40,
+			"column": 21,
+			"mutator": "ConditionalExpression",
+			"source": "else if (value && typeof value === 'object' && !Array.isArray(value))",
+			"replacement": "true",
+			"reason": "a string or number has no key that names a speculative counter"
+		},
+		{
+			"file": "tools/bench/ai-keystroke/lib/client.cjs",
+			"line": 107,
+			"column": 18,
+			"mutator": "MethodExpression",
+			"source": "const data = line.slice(5).trim();",
+			"replacement": "line.slice(5)",
+			"reason": "an untrimmed or unrecognised \"[DONE]\" fails JSON.parse, which skips the line too"
+		},
+		{
+			"file": "tools/bench/ai-keystroke/lib/client.cjs",
+			"line": 108,
+			"column": 9,
+			"mutator": "ConditionalExpression",
+			"source": "if (data === '[DONE]') continue;",
+			"replacement": "false",
+			"reason": "an untrimmed or unrecognised \"[DONE]\" fails JSON.parse, which skips the line too"
+		},
+		{
+			"file": "tools/bench/ai-keystroke/lib/client.cjs",
+			"line": 108,
+			"column": 18,
+			"mutator": "StringLiteral",
+			"source": "if (data === '[DONE]') continue;",
+			"replacement": "\"\"",
+			"reason": "an untrimmed or unrecognised \"[DONE]\" fails JSON.parse, which skips the line too"
+		},
+		{
+			"file": "tools/bench/ai-keystroke/lib/client.cjs",
+			"line": 116,
+			"column": 43,
+			"mutator": "ArrayDeclaration",
+			"source": "for (const choice of event.choices || []) {",
+			"replacement": "[\"Stryker was here\"]",
+			"reason": "a choice that is a string has no delta or text, so nothing is recorded"
+		},
+		{
+			"file": "tools/bench/ai-keystroke/lib/phases.cjs",
+			"line": 46,
+			"column": 22,
+			"mutator": "EqualityOperator",
+			"source": "for (let index = 1; index < text.length; index += 1)",
+			"replacement": "index <= text.length",
+			"reason": "no character after the end is a blank"
+		},
+		{
+			"file": "tools/bench/ai-keystroke/lib/phases.cjs",
+			"line": 59,
+			"column": 6,
+			"mutator": "EqualityOperator",
+			"source": "if (items.length <= count) return items.slice();",
+			"replacement": "items.length < count",
+			"reason": "sampling as many items as there are picks each one in order, and no caller changes the list"
+		},
+		{
+			"file": "tools/bench/ai-keystroke/lib/phases.cjs",
+			"line": 59,
+			"column": 36,
+			"mutator": "MethodExpression",
+			"source": "if (items.length <= count) return items.slice();",
+			"replacement": "items",
+			"reason": "sampling as many items as there are picks each one in order, and no caller changes the list"
+		},
+		{
+			"file": "tools/bench/ai-keystroke/lib/phases.cjs",
+			"line": 96,
+			"column": 17,
+			"mutator": "ArrayDeclaration",
+			"source": "let pending = [];",
+			"replacement": "[\"Stryker was here\"]",
+			"reason": "Promise.all passes a plain string through"
+		},
+		{
+			"file": "tools/bench/ai-keystroke/lib/phases.cjs",
+			"line": 143,
+			"column": 13,
+			"mutator": "ArrayDeclaration",
+			"source": "pending = [];",
+			"replacement": "[\"Stryker was here\"]",
+			"reason": "Promise.all passes a plain string through"
+		},
+		{
+			"file": "tools/bench/ai-keystroke/lib/phases.cjs",
+			"line": 212,
+			"column": 19,
+			"mutator": "LogicalOperator",
+			"source": "metricsDelta: before && after ? specDelta(before, after) : null",
+			"replacement": "before || after",
+			"reason": "both scrapes run under the same condition, and a failed one throws"
+		},
+		{
 			"file": "tools/bench/ai-keystroke/lib/report.cjs",
 			"line": 32,
 			"column": 20,
@@ -561,6 +714,42 @@
 			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
 		},
 		{
+			"file": "tools/deploy/fix-ahk-encoding.cjs",
+			"line": 34,
+			"column": 41,
+			"mutator": "MethodExpression",
+			"source": "return process.platform === 'win32' ? resolved.toLowerCase() : resolved;",
+			"replacement": "resolved.toUpperCase()",
+			"reason": "both sides of the comparison are folded the same way"
+		},
+		{
+			"file": "tools/deploy/fix-ahk-encoding.cjs",
+			"line": 124,
+			"column": 3,
+			"mutator": "ConditionalExpression",
+			"source": "original.length >= BOM.length &&",
+			"replacement": "true",
+			"reason": "a shorter file cannot equal the mark"
+		},
+		{
+			"file": "tools/deploy/fix-ahk-encoding.cjs",
+			"line": 153,
+			"column": 24,
+			"mutator": "ConditionalExpression",
+			"source": "if (options.staged && files.length > 0) stageFiles(root, files);",
+			"replacement": "true",
+			"reason": "staging an empty list runs no git command"
+		},
+		{
+			"file": "tools/deploy/fix-ahk-encoding.cjs",
+			"line": 153,
+			"column": 24,
+			"mutator": "EqualityOperator",
+			"source": "if (options.staged && files.length > 0) stageFiles(root, files);",
+			"replacement": "files.length >= 0",
+			"reason": "staging an empty list runs no git command"
+		},
+		{
 			"file": "tools/dev/bench-ahk-compare.cjs",
 			"line": 156,
 			"column": 48,
@@ -660,6 +849,168 @@
 			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
 		},
 		{
+			"file": "tools/dev/rank-graded-costs.cjs",
+			"line": 103,
+			"column": 53,
+			"mutator": "StringLiteral",
+			"source": "const candidate = JSON.parse(fs.readFileSync(file, 'utf8'));",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "tools/dev/rank-graded-costs.cjs",
+			"line": 154,
+			"column": 9,
+			"mutator": "EqualityOperator",
+			"source": "return delta > 0 ? `+${delta}` : `−${-delta}`;",
+			"replacement": "delta >= 0",
+			"reason": "a zero move has already returned"
+		},
+		{
+			"file": "tools/dev/rank-graded-costs.cjs",
+			"line": 161,
+			"column": 17,
+			"mutator": "MethodExpression",
+			"source": "const byRank = ids.slice().sort((x, y) => graded.get(x).rank - graded.get(y).rank);",
+			"replacement": "ids",
+			"reason": "the other reader of the list only sums over it"
+		},
+		{
+			"file": "tools/dev/rank-graded-costs.cjs",
+			"line": 200,
+			"column": 35,
+			"mutator": "EqualityOperator",
+			"source": ".sort((x, y) => y[1] - x[1] || (x[0] < y[0] ? -1 : 1));",
+			"replacement": "x[0] <= y[0]",
+			"reason": "two entries never share a name"
+		},
+		{
+			"file": "tools/dev/remove_ahk_personal_configuration.js",
+			"line": 37,
+			"column": 10,
+			"mutator": "Regex",
+			"source": ".match(/^([\\s\\S]*?\\n#InputLevel[^\\n]*\\n(?:\\s*\\n)*)/m);",
+			"replacement": "/([\\s\\S]*?\\n#InputLevel[^\\n]*\\n(?:\\s*\\n)*)/m",
+			"reason": "the leftmost match starts the file either way, and one greedy blank run takes every blank line"
+		},
+		{
+			"file": "tools/dev/remove_ahk_personal_configuration.js",
+			"line": 37,
+			"column": 10,
+			"mutator": "Regex",
+			"source": ".match(/^([\\s\\S]*?\\n#InputLevel[^\\n]*\\n(?:\\s*\\n)*)/m);",
+			"replacement": "/^([\\s\\S]*?\\n#InputLevel[^\\n]*\\n(?:\\s*\\n))/m",
+			"reason": "the leftmost match starts the file either way, and one greedy blank run takes every blank line"
+		},
+		{
+			"file": "tools/diagnostics/windows_group7_trace.cjs",
+			"line": 61,
+			"column": 40,
+			"mutator": "ConditionalExpression",
+			"source": "assert(row && !Array.isArray(row) && typeof row === 'object');",
+			"replacement": "true",
+			"reason": "every row is then checked for its exact keys, which a non-object lacks"
+		},
+		{
+			"file": "tools/diagnostics/windows_group7_trace.cjs",
+			"line": 69,
+			"column": 51,
+			"mutator": "StringLiteral",
+			"source": "assert.equal(new Set(names).size, names.length, 'Duplicate trace field.');",
+			"replacement": "\"\"",
+			"reason": "a repeated name leaves fewer keys than names, which the line above refuses"
+		},
+		{
+			"file": "tools/diagnostics/windows_group7_trace.cjs",
+			"line": 289,
+			"column": 51,
+			"mutator": "EqualityOperator",
+			"source": "assert.equal(group.native_edges.filter((row) => row.message === 0x100).length, 1);",
+			"replacement": "row.message !== 0x100",
+			"reason": "with exactly two edges, one of each message is the only way both counts are one"
+		},
+		{
+			"file": "tools/diagnostics/windows_group7_trace.cjs",
+			"line": 290,
+			"column": 51,
+			"mutator": "EqualityOperator",
+			"source": "assert.equal(group.native_edges.filter((row) => row.message === 0x101).length, 1);",
+			"replacement": "row.message !== 0x101",
+			"reason": "with exactly two edges, one of each message is the only way both counts are one"
+		},
+		{
+			"file": "tools/site-seo/cli.js",
+			"line": 54,
+			"column": 50,
+			"mutator": "StringLiteral",
+			"source": "? JSON.parse(fs.readFileSync(flags.releases, 'utf8'))",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "tools/site-seo/lib/browser-budget.js",
+			"line": 49,
+			"column": 22,
+			"mutator": "Regex",
+			"source": "const COMPRESSIBLE = /^(text\\/|application\\/(json|xml)|image\\/svg)/;",
+			"replacement": "/(text\\/|application\\/(json|xml)|image\\/svg)/",
+			"reason": "content types come from the server table, where no value holds these names mid-word"
+		},
+		{
+			"file": "tools/site-seo/lib/browser-budget.js",
+			"line": 73,
+			"column": 84,
+			"mutator": "StringLiteral",
+			"source": "if (COMPRESSIBLE.test(type) && /gzip/.test(request.headers['accept-encoding'] ?? '')) {",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "neither placeholder names gzip"
+		},
+		{
+			"file": "tools/site-seo/lib/browser-budget.js",
+			"line": 219,
+			"column": 14,
+			"mutator": "ConditionalExpression",
+			"source": "else if (target !== undefined && rounded > target)",
+			"replacement": "true",
+			"reason": "no number is greater than an undefined target"
+		},
+		{
+			"file": "tools/site-seo/lib/csp.js",
+			"line": 35,
+			"column": 54,
+			"mutator": "StringLiteral",
+			"source": "return `'sha256-${createHash('sha256').update(text, 'utf8').digest('base64')}'`;",
+			"replacement": "\"\"",
+			"reason": "Hash.update takes an empty encoding as UTF-8"
+		},
+		{
+			"file": "tools/site-seo/lib/csp.js",
+			"line": 74,
+			"column": 34,
+			"mutator": "StringLiteral",
+			"source": "(node.attrs['http-equiv'] ?? '').toLowerCase() === 'content-security-policy'",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "neither placeholder matches the value searched for"
+		},
+		{
+			"file": "tools/site-seo/lib/csp.js",
+			"line": 90,
+			"column": 46,
+			"mutator": "StringLiteral",
+			"source": "!/json|template/i.test(node.attrs.type ?? '')",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "neither placeholder matches the value searched for"
+		},
+		{
+			"file": "tools/site-seo/lib/csp.js",
+			"line": 91,
+			"column": 75,
+			"mutator": "StringLiteral",
+			"source": ").map((node) => hashSource(node.children.map((child) => child.text).join('')));",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "a script holds one text node, so the separator is never written"
+		},
+		{
 			"file": "tools/site-seo/lib/feed.js",
 			"line": 57,
 			"column": 39,
@@ -669,6 +1020,42 @@
 			"reason": "two releases never carry the same tag, so the comparison never sees equal tags"
 		},
 		{
+			"file": "tools/site-seo/lib/generate.js",
+			"line": 70,
+			"column": 6,
+			"mutator": "ConditionalExpression",
+			"source": "if (csp || cards.length) site = readSite(config, root, { base });",
+			"replacement": "false",
+			"reason": "a CSP tag and share cards written in between change nothing the files below are built from"
+		},
+		{
+			"file": "tools/site-seo/lib/generate.js",
+			"line": 70,
+			"column": 6,
+			"mutator": "ConditionalExpression",
+			"source": "if (csp || cards.length) site = readSite(config, root, { base });",
+			"replacement": "true",
+			"reason": "a CSP tag and share cards written in between change nothing the files below are built from"
+		},
+		{
+			"file": "tools/site-seo/lib/generate.js",
+			"line": 70,
+			"column": 6,
+			"mutator": "LogicalOperator",
+			"source": "if (csp || cards.length) site = readSite(config, root, { base });",
+			"replacement": "csp && cards.length",
+			"reason": "a CSP tag and share cards written in between change nothing the files below are built from"
+		},
+		{
+			"file": "tools/site-seo/lib/generate.js",
+			"line": 70,
+			"column": 57,
+			"mutator": "ObjectLiteral",
+			"source": "if (csp || cards.length) site = readSite(config, root, { base });",
+			"replacement": "{}",
+			"reason": "the second read only repeats the first one"
+		},
+		{
 			"file": "tools/site-seo/lib/head.js",
 			"line": 128,
 			"column": 64,
@@ -676,6 +1063,42 @@
 			"source": "tags.push({ tag: 'meta', attrs: { property: property.replace(/#.*$/, ''), content } });",
 			"replacement": "/#.*/",
 			"reason": "a property name holds no line break, so the fragment always runs to its end"
+		},
+		{
+			"file": "tools/site-seo/lib/html.js",
+			"line": 128,
+			"column": 9,
+			"mutator": "EqualityOperator",
+			"source": "while (index < length) {",
+			"replacement": "index <= length",
+			"reason": "the extra turn finds no tag and pushes an empty text, which is dropped"
+		},
+		{
+			"file": "tools/site-seo/lib/html.js",
+			"line": 134,
+			"column": 7,
+			"mutator": "ConditionalExpression",
+			"source": "if (open > index) pushText(html.slice(index, open));",
+			"replacement": "true",
+			"reason": "an empty slice is dropped by pushText"
+		},
+		{
+			"file": "tools/site-seo/lib/html.js",
+			"line": 134,
+			"column": 7,
+			"mutator": "EqualityOperator",
+			"source": "if (open > index) pushText(html.slice(index, open));",
+			"replacement": "open >= index",
+			"reason": "an empty slice is dropped by pushText"
+		},
+		{
+			"file": "tools/site-seo/lib/html.js",
+			"line": 149,
+			"column": 8,
+			"mutator": "EqualityOperator",
+			"source": "if (at > 0) stack.length = at;",
+			"replacement": "at >= 0",
+			"reason": "the root carries no tag name a closing tag could match"
 		},
 		{
 			"file": "tools/site-seo/lib/share-image.js",
