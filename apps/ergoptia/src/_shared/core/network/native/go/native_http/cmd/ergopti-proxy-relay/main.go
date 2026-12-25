@@ -114,14 +114,9 @@ func run(arguments []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		if *authority != "" || mode == "listen" && (len(names) != 0 || flags.NArg() != 0) {
 			break
 		}
-		token, err := proxyrelay.NewToken()
-		if err != nil {
-			log("relay_refused", proxyrelay.RefusalRelayListenFailed)
-			return exitRefused
-		}
 		timings := proxyrelay.Timings{Dial: milliseconds(*dial), Handshake: milliseconds(*handshake), Idle: milliseconds(*idle)}
 		server := &proxyrelay.Server{Upstream: upstream, Auth: proxyrelay.DefaultAuthenticator(),
-			Token: token, Timings: timings, Log: log}
+			Token: proxyrelay.NewToken(), Timings: timings, Log: log}
 		code := exitOK
 		if mode == "run" {
 			code, err = proxyrelay.Run(server, names, flags.Args())

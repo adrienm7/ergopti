@@ -93,8 +93,9 @@ type connection struct {
 	reader  *bufio.Reader
 }
 
-func dial(ctx context.Context, upstream Upstream, timings Timings) (*connection, error) {
-	dialer := net.Dialer{Timeout: timings.Dial}
+// dial opens one upstream connection within its own limit and the sign-in's.
+func dial(ctx context.Context, upstream Upstream, limit time.Duration, deadline time.Time) (*connection, error) {
+	dialer := net.Dialer{Timeout: limit, Deadline: deadline}
 	conn, err := dialer.DialContext(ctx, "tcp", upstream.address)
 	if err != nil {
 		if isTimeout(err) {
@@ -175,9 +176,7 @@ func OpenTunnel(ctx context.Context, upstream Upstream, authority string, auth A
 		return nil, refuse(RefusalInvalidArguments, nil)
 	}
 	deadline := time.Now().Add(timings.Handshake)
-	ctx, cancel := context.WithDeadline(ctx, deadline)
-	defer cancel()
-	current, err := dial(ctx, upstream, timings)
+	current, err := dial(ctx, upstream, timings.Dial, deadline)
 	if err != nil {
 		return nil, err
 	}
@@ -211,7 +210,7 @@ func OpenTunnel(ctx context.Context, upstream Upstream, authority string, auth A
 	if response.Close {
 		current.conn.Close()
 		// current stays set on failure: the deferred close still reads it.
-		next, dialErr := dial(ctx, upstream, timings)
+		next, dialErr := dial(ctx, upstream, timings.Dial, deadline)
 		if dialErr != nil {
 			return nil, dialErr
 		}

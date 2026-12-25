@@ -14,10 +14,7 @@ import (
 
 func relayTo(t *testing.T, upstream Upstream, timings Timings) (*Server, *recorder) {
 	t.Helper()
-	token, err := NewToken()
-	if err != nil {
-		t.Fatal(err)
-	}
+	token := NewToken()
 	events := &recorder{}
 	return &Server{Upstream: upstream, Auth: &countingAuth{}, Token: token, Timings: timings, Log: events.log}, events
 }
@@ -59,9 +56,9 @@ func connect(authorization string) string {
 func TestTokensAreWholeAndNeverRepeat(t *testing.T) {
 	seen := map[string]bool{}
 	for range 50 {
-		token, err := NewToken()
-		if err != nil || seen[token] || !regexp.MustCompile(`^[0-9a-f]{64}$`).MatchString(token) {
-			t.Fatalf("token %q, %v", token, err)
+		token := NewToken()
+		if seen[token] || !regexp.MustCompile(`^[0-9a-f]{64}$`).MatchString(token) {
+			t.Fatalf("token %q", token)
 		}
 		seen[token] = true
 	}

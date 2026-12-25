@@ -145,12 +145,15 @@ func lowerHex(value string, size int) bool {
 	return err == nil
 }
 
+// nativeSession reads the session file; only macOS qualifies one.
+var nativeSession = loadNativeSession
+
 // AdmissionHandler authenticates the exact source-qualified server instance.
 // Failure uses one fixed status with no token, URL, filename or runtime facts.
 func AdmissionHandler() http.Handler {
 	var session *Session
 	if os.Getenv("ERGOPTI_OLLAMA_NATIVE_HTTP") == "1" {
-		session = loadNativeSession(os.Getenv("ERGOPTI_OLLAMA_NATIVE_SESSION"))
+		session = nativeSession(os.Getenv("ERGOPTI_OLLAMA_NATIVE_SESSION"))
 	}
 	state := &admissionState{session: session, operations: make(map[string]bool)}
 	daemonAdmission.Lock()

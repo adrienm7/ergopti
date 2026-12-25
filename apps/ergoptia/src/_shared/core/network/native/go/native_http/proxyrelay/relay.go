@@ -35,13 +35,12 @@ type Server struct {
 	closed   bool
 }
 
-// NewToken draws the per-run client token.
-func NewToken() (string, error) {
+// NewToken draws the per-run client token. The system's random source never
+// reports a failure: it ends the program rather than give a weak token.
+func NewToken() string {
 	raw := make([]byte, TokenBytes)
-	if _, err := rand.Read(raw); err != nil {
-		return "", err
-	}
-	return hex.EncodeToString(raw), nil
+	rand.Read(raw)
+	return hex.EncodeToString(raw)
 }
 
 // Listen binds 127.0.0.1 on a random port; the relay never binds another
