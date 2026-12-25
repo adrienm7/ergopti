@@ -79,11 +79,11 @@ local VALUE_STOP = "[%s\"',;%)}&]"
 
 --- True when the byte at `index` exists and matches the class.
 --- @param text string
---- @param index number
+--- @param index number Never negative.
 --- @param class string Lua pattern class of one byte.
 --- @return boolean
 local function byte_is(text, index, class)
-	if index < 1 or index > #text then return false end
+	-- Outside the text the byte is "", which no class matches
 	return text:sub(index, index):match(class) ~= nil
 end
 
@@ -236,7 +236,7 @@ local function redact_emails(text, rules)
 		if start == first then return nil end
 		local stop = run_end(source, last + 1, EMAIL_DOMAIN)
 		-- A trailing dot or dash is the sentence's, not the domain's
-		while stop > last and byte_is(source, stop, "[%.%-]") do stop = stop - 1 end
+		while byte_is(source, stop, "[%.%-]") do stop = stop - 1 end
 		local domain = source:sub(last + 1, stop)
 		local dot = domain:match("^.*()%.")
 		if not dot or dot < 2 then return nil end
@@ -267,7 +267,6 @@ local function name_end(source, from, max_words)
 	if first_end < from then return first_end end
 	local stop = first_end
 	for _ = 1, max_words - 1 do
-		if stop + 1 > #source or byte_is(source, stop + 1, NAME_END_BYTE) then return stop end
 		if source:sub(stop + 1, stop + 1) ~= " " then break end
 		local next_end = word_end(stop + 2)
 		if next_end < stop + 2 then break end
@@ -498,9 +497,7 @@ function M.apply(text, rules, context)
 	-- (a log written earlier already holds "~" for the home folder)
 	text = mask_config_dir(text, rules, context.config_dir, folded)
 	text = redact_home(text, rules, context.home, folded)
-	if home_config_dir then
-		text = mask_config_dir(text, rules, home_config_dir, folded)
-	end
+	text = mask_config_dir(text, rules, home_config_dir, folded)
 	text = redact_foreign_homes(text, rules)
 	text = redact_emails(text, rules)
 	text = redact_account(text, rules, context.user, folded)

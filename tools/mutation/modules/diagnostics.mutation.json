@@ -1915,6 +1915,27 @@
 			"original": "true",
 			"replacement": "false",
 			"reason": "A closing brace is no pattern character, so both finds answer alike."
+		},
+		{
+			"file": "{ergoptia.shared}/diagnostics/engine/reports/redact.lua",
+			"source": "return replace_occurrences(text, \"://\", false, function(source, _, last)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The searched text holds no letter, so folding the case changes nothing."
+		},
+		{
+			"file": "{ergoptia.shared}/diagnostics/engine/reports/redact.lua",
+			"source": "while stop + 1 <= #source and not byte_is(source, stop + 1, \"[\\\\/\\r\\n]\")",
+			"original": "+",
+			"replacement": "-",
+			"reason": "The scan then runs past the end of the text, where the name it cuts and the rest kept after it are the same."
+		},
+		{
+			"file": "{ergoptia.shared}/diagnostics/engine/reports/redact.lua",
+			"source": "if not known then",
+			"original": "not known",
+			"replacement": "true",
+			"reason": "Only rebuilds the same set of shipped names."
 		}
 	]
 }
