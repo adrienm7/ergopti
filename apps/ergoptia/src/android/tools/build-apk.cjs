@@ -31,6 +31,11 @@ const SOURCES = path.join('src', 'keyboard');
 const PLATFORM = process.env.ANDROID_JAR || '/usr/lib/android-sdk/platforms/android-23/android.jar';
 const VERSION = JSON.parse(fs.readFileSync(path.join(ANDROID, 'version.json'), 'utf8'));
 
+const LOGO = repoPaths.abs('site_img', 'logo', 'logo_simple_square.svg');
+const ANDROID_XML = 'xmlns:android="http://schemas.android.com/apk/res/android"';
+/** An adaptive icon is 108 dp wide and shows at least the 66 dp in the middle; the star fills those, the segments all. */
+const ICON = { size: 108, star: 0.118, segments: 0.4 };
+
 /** A required variable of the environment. */
 function required(name, what) {
 	if (!process.env[name]) throw new Error(`${name} is missing: ${what}`);
@@ -56,13 +61,11 @@ function run(name, args, cwd = ANDROID) {
 
 /** The manifest and the strings, with the names and the version of the manifests. */
 function resources() {
-	const layout = manifest.products.layout.current.display;
 	const values = {
 		application_id: `${manifest.reverse_dns.current}.clavier`,
 		version_code: String(VERSION.code),
 		version_name: VERSION.name,
-		app_label: `Clavier ${layout}`,
-		layout_name: layout
+		app_label: manifest.products.app.current.display
 	};
 	const text = fs
 		.readFileSync(path.join(ANDROID, 'AndroidManifest.xml'), 'utf8')
@@ -71,12 +74,62 @@ function resources() {
 			return values[key];
 		});
 	fs.writeFileSync(path.join(OUT, 'AndroidManifest.xml'), text);
-	const folder = path.join(OUT, 'res/values');
 	fs.cpSync(path.join(ANDROID, 'res'), path.join(OUT, 'res'), { recursive: true });
-	fs.writeFileSync(
-		path.join(folder, 'names.xml'),
-		`<resources><string name="layout_name">${layout}</string></resources>\n`
+	icon();
+}
+
+/**
+ * The launcher icon, made from the logo every system shows: its colors fill the background, its star is the
+ * foreground, and the inner star alone serves the themed icons of Android 13. The launcher cuts the outline.
+ */
+function icon() {
+	const svg = fs.readFileSync(LOGO, 'utf8');
+	const paths = [...svg.matchAll(/<path([^>]*)\/>/g)].map(([, text]) => ({
+		color: /fill(?:="|:\s*)(#[0-9a-f]{3,6})/i
+			.exec(text)[1]
+			.replace(/^#(.)(.)(.)$/, '#$1$1$2$2$3$3'),
+		data: /\sd="([^"]+)"/.exec(text)[1].replace(/\s+/g, ' '),
+		moves: /transform="([^"]+)"/.exec(text)?.[1] ?? ''
+	}));
+	const segments = paths.filter(({ moves }) => !moves);
+	const stars = paths.filter(({ moves }) => moves);
+	const around = /<g transform="(rotate[^"]+)"/.exec(svg)?.[1];
+	if (segments.length !== 5 || stars.length !== 2 || !around)
+		throw new Error(`${LOGO}: five segments and two stars were expected`);
+	const write = (file, text) => {
+		fs.mkdirSync(path.dirname(path.join(OUT, 'res', file)), { recursive: true });
+		fs.writeFileSync(path.join(OUT, 'res', file), text);
+	};
+	const star = (list) =>
+		vector(ICON.star, groups(around, list.map((p) => groups(p.moves, shape(p))).join('')));
+	write('drawable/icon_back.xml', vector(ICON.segments, segments.map(shape).join('')));
+	write('drawable/icon_star.xml', star(stars));
+	write('drawable/icon_plain.xml', star(stars.slice(-1)));
+	const layer = (name, drawable) => `<${name} android:drawable="@drawable/${drawable}"/>`;
+	write(
+		'mipmap-anydpi-v26/icon.xml',
+		`<adaptive-icon ${ANDROID_XML}>${layer('background', 'icon_back')}${layer('foreground', 'icon_star')}${layer('monochrome', 'icon_plain')}</adaptive-icon>\n`
 	);
+}
+const shape = ({ color, data }) =>
+	`<path android:fillColor="${color}" android:pathData="${data}"/>`;
+/** SVG transforms as nested groups, the first one outermost. */
+function groups(transforms, inside) {
+	return [...transforms.matchAll(/(\w+)\(([^)]+)\)/g)].reduceRight((text, [, name, values]) => {
+		const [x, y = name === 'scale' ? x : 0] = values.trim().split(/[\s,]+/);
+		const attributes = {
+			rotate: `android:rotation="${x}"`,
+			scale: `android:scaleX="${x}" android:scaleY="${y}"`,
+			translate: `android:translateX="${x}" android:translateY="${y}"`
+		}[name];
+		if (!attributes) throw new Error(`${LOGO}: unknown transform ${name}`);
+		return `<group ${attributes}>${text}</group>`;
+	}, inside);
+}
+/** A layer of an adaptive icon, drawn around its center. */
+function vector(scale, inside) {
+	const { size } = ICON;
+	return `<vector ${ANDROID_XML} android:width="${size}dp" android:height="${size}dp" android:viewportWidth="${size}" android:viewportHeight="${size}">${groups(`translate(${size / 2} ${size / 2}) scale(${scale})`, inside)}</vector>\n`;
 }
 
 function main() {

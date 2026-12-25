@@ -9,11 +9,11 @@
     <intent><action android:name="android.speech.RecognitionService"/></intent>
     <intent><action android:name="android.intent.action.TTS_SERVICE"/></intent>
   </queries>
-  <application android:label="{app_label}" android:icon="@drawable/icon" android:theme="@style/App" android:allowBackup="false" android:supportsRtl="true">
+  <application android:label="{app_label}" android:icon="@mipmap/icon" android:theme="@style/App" android:allowBackup="false" android:supportsRtl="true">
     <activity android:name="keyboard.Reglages" android:exported="true" android:launchMode="singleTask" android:windowSoftInputMode="adjustResize" android:configChanges="keyboard|keyboardHidden">
       <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
     </activity>
-    <service android:name="keyboard.Clavier" android:label="{layout_name}" android:exported="true" android:permission="android.permission.BIND_INPUT_METHOD">
+    <service android:name="keyboard.Clavier" android:label="{app_label}" android:exported="true" android:permission="android.permission.BIND_INPUT_METHOD">
       <intent-filter><action android:name="android.view.InputMethod"/></intent-filter>
       <meta-data android:name="android.view.im" android:resource="@xml/method"/>
     </service>

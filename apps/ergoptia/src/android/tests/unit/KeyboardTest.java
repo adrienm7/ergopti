@@ -972,4 +972,17 @@ public class KeyboardTest {
 		ev(1, x, n[1]);
 		eq("bonjo" + other);
 	}
+
+	@Test @Config(qualifiers = "w390dp-h860dp-notnight-480dpi")
+	public void launcherIcon() throws Exception {
+		Context c = RuntimeEnvironment.getApplication();
+		android.graphics.drawable.AdaptiveIconDrawable icon = (android.graphics.drawable.AdaptiveIconDrawable) c.getDrawable(R.mipmap.icon);
+		Bitmap b = Bitmap.createBitmap(432, 432, Bitmap.Config.ARGB_8888);
+		icon.setBounds(0, 0, 432, 432);
+		icon.draw(new Canvas(b));
+		try (FileOutputStream o = new FileOutputStream("out/shots/icon.png")) { b.compress(Bitmap.CompressFormat.PNG, 100, o); }
+		int star = b.getPixel(216, 216);
+		Assert.assertTrue(Palette.luminance(star) < .1);
+		Assert.assertNotEquals(star, b.getPixel(216, 340));
+	}
 }
