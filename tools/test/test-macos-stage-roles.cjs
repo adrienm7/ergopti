@@ -602,25 +602,13 @@ check('artifact reader refuses duplicate fields and unexpected members', () => {
 		fs.rmSync(directory, { recursive: true });
 	}
 });
-check('existing scope owner admits every retained Mac command after address relocation', () => {
-	const source = fs.readFileSync(
-		path.resolve(__dirname, '../../.github/workflows/ci-macos.yml'),
-		'utf8'
-	);
-	const scoped = require('./fixtures/ci-scoped-full-branches.cjs');
-	const projected = scoped.projectScopedSteps(
-		source,
-		`${repoPaths.rel('github.workflows')}/ci-macos.yml`
-	);
-	assert.ok(projected.length > 0 && projected !== source);
-});
 
 // One more than the single-cell Unit: a duplicate Unit row now replaces a mandatory group;
 // one more for the Intel managed native split; eighteen for the Integration stage's own
 // aggregate and receipt refusals.
 assert.equal(
 	controls,
-	105,
+	104,
 	'all original stage and receipt controls and the managed Ollama build job control remain present'
 );
 check('Unit lots are the module groups, each one complete stubbed cell', () => {
@@ -791,7 +779,7 @@ check('whole lot metadata refuses a foreign profile and duplicate wire keys', ()
 			}),
 		/Complete human lot metadata map differs/
 	);
-	const { parseClosedJson } = require('../ci/dev-release-qualification.cjs');
+	const { parseClosedJson } = require('../lib/closed-json.cjs');
 	const entry = JSON.stringify(selectedLot) + ':' + JSON.stringify(lotPlan.metadata[selectedLot]);
 	assert.throws(
 		() =>
@@ -970,7 +958,7 @@ check('recording refuses another valid cell under the selected human lot', () =>
 		/Selected human lot and receipt cell differ/
 	);
 });
-assert.equal(controls, 164, 'original controls and human lot transport controls all execute');
+assert.equal(controls, 163, 'original controls and human lot transport controls all execute');
 check('role labels retain the independent authored human names without runtime metadata', () => {
 	for (const [stage, role, architecture, scenario, expected] of [
 		['unit', 'lua-unit-meta', 'stubbed', 'meta', 'meta'],
@@ -1052,7 +1040,7 @@ check('full-cell human labels still reject incomplete cells and foreign fields',
 		/Closed stage receipt fields required/
 	);
 });
-assert.equal(controls, 167, 'all original, human lot transport and role-label controls execute');
+assert.equal(controls, 166, 'all original, human lot transport and role-label controls execute');
 /** Admit the Unit group matrix while preserving its complete receipt-producing source chain. */
 function assertLiteralUnit(source) {
 	const job = YAML.parse(source, { uniqueKeys: true }).jobs['test-hs'];
@@ -1523,7 +1511,7 @@ for (const [name, mutate] of [
 	});
 assert.equal(
 	controls,
-	201,
+	200,
 	'all prior 167 controls, 25 Unit matrix controls and 9 Integration cell controls execute'
 );
 
@@ -1577,7 +1565,7 @@ for (const [name, mutate] of [
 	});
 assert.equal(
 	controls,
-	210,
+	209,
 	'all prior 201 controls and nine managed native history controls execute'
 );
 
@@ -1787,7 +1775,7 @@ check('an E2E older than its Integration predecessor is a backward lineage', () 
 		/Backward predecessor attempt lineage/
 	);
 });
-assert.equal(controls, 225, 'all prior 210 controls and fifteen stage graph controls execute');
+assert.equal(controls, 224, 'all prior 210 controls and fifteen stage graph controls execute');
 
 // Launch lots: four launch jobs beside the cold bootstrap, each scenario once.
 function checkLaunchLotLoop(workflow) {
@@ -1818,7 +1806,6 @@ function checkLaunchLotLoop(workflow) {
 	);
 	for (const command of [
 		'--ci-install "$RUNNER_TEMP/package" /Applications "$stamp"',
-		'--scope macos-launch-appleevents',
 		`python3 ${repoPaths.rel('tools')}/diagnostics/macos_launch_gate.py /Applications/Ergoptia.app`,
 		`node ${repoPaths.rel('tools.test')}/desktop-ci-evidence.cjs record-macos`
 	])
@@ -1866,13 +1853,6 @@ function checkLaunchCells() {
 			newest.map((cell) => cell.runner),
 			['macos-latest']
 		);
-		for (const cell of newest)
-			assert.ok(
-				roles
-					.lotScenarios(cell.scenario)
-					.every((name) => !['clean', 'karabiner_config'].includes(name)),
-				'no deferrable AppleEvent scenario launches on macOS 26'
-			);
 		assert.deepEqual(
 			beside.filter(roles.receivesColdBootstrap).map((cell) => [cell.role, cell.runner]),
 			[
@@ -1901,9 +1881,7 @@ check(
 		}
 		assert.throws(() => roles.launchLots(['a__b']), /lot separator/);
 		checkLaunchCells();
-		// A deferrable scenario in the macOS 26 lot, or a single Apple silicon
-		// lot that would leave macOS 15 without a launch, refuses the plan.
-		assert.throws(() => roles.appleLaunches(['upgraded', 'clean']), /cannot run on macOS 26/);
+		// A single Apple silicon lot would leave macOS 15 without a launch.
 		assert.throws(() => roles.appleLaunches(['upgraded']), /macOS 15 and a macOS 26 lot/);
 		const workflow = YAML.parse(
 			fs.readFileSync(path.resolve(__dirname, '../../.github/workflows/ci-macos.yml'), 'utf8')
@@ -1934,7 +1912,7 @@ check(
 		}
 	}
 );
-assert.equal(controls, 226, 'all prior 225 controls and the launch lot control execute');
+assert.equal(controls, 225, 'all prior 225 controls and the launch lot control execute');
 
 // Every macOS cell, job and repeated step states its macOS version from HOSTS.
 check('macOS cells name their version from one host table and refuse another', () => {
@@ -1996,7 +1974,7 @@ check('macOS cells name their version from one host table and refuse another', (
 	])
 		assert.throws(() => roles.confirmMacosVersion(selected, version));
 });
-assert.equal(controls, 227, 'all prior 226 controls and the macOS version control execute');
+assert.equal(controls, 226, 'all prior 226 controls and the macOS version control execute');
 
 // Build builds, packages and signs. The shared action holds one test, the
 // crash-on-launch guard of the release archive, for a caller that starts it on the
@@ -2194,6 +2172,6 @@ check(
 	// The other stages keep the strict chain: nothing starts the application there.
 	assert.equal(roles.brokenChain('e2e', needs('failure'), unpublished), null);
 }
-assert.equal(controls, 228, 'all prior 227 controls and the Build purity control execute');
+assert.equal(controls, 227, 'all prior 227 controls and the Build purity control execute');
 
 console.log('macos-stage-roles: ' + controls + ' controls passed');

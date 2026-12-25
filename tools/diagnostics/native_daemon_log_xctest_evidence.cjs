@@ -9,7 +9,7 @@ const { execFileSync } = require('node:child_process');
 const { cleanTranscript, evaluate: fullEvaluate } = require('./swift_xctest_evidence.cjs');
 const { readBoundedRegular } = require('./native_pac_source_evidence.cjs');
 const { sourceReceipt: originalSourceReceipt } = require('./item36_xctest_evidence.cjs');
-const { parseClosedJson } = require('../ci/dev-release-qualification.cjs');
+const { parseClosedJson } = require('../lib/closed-json.cjs');
 const CLASS = 'SuspendedImageLogCaptureTests';
 const METHODS = Object.freeze([
 	'testNativeSplitRecordsAndFinalTailsUseWriteTimeDay',
@@ -126,7 +126,7 @@ function sourceReceipt(repository, epoch) {
 		'tools/diagnostics/swift_xctest_evidence.cjs',
 		'tools/diagnostics/native_pac_source_evidence.cjs',
 		'tools/diagnostics/item36_xctest_evidence.cjs',
-		'tools/ci/dev-release-qualification.cjs'
+		'tools/lib/closed-json.cjs'
 	]) {
 		execFileSync('git', ['ls-files', '--error-unmatch', '--', relative], {
 			cwd: repository,

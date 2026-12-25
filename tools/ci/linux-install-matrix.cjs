@@ -65,20 +65,19 @@ function validateMap(metadata, coverage) {
 	// The Unit stage runs the suite but its integration group once per archive
 	// distribution, in that lot's image and preparation, and the Integration
 	// stage runs the integration group in the same containers: those rows are
-	// the shards no dated suite qualification may stand in for, each recording
-	// its own unit-<distro> or integration-<distro>.
+	// the shards after the module groups, each recording its own unit-<distro> or
+	// integration-<distro>.
 	const unit = coverage.jobs['test-linux'];
 	const distros = Object.values(metadata)
 		.filter((cell) => cell.kind === 'install')
 		.map((cell) => cell.distro);
 	assert.deepEqual(
-		unit.shards.filter((shard) => !unit.deferrable_shards.includes(shard)),
+		unit.shards.slice(-distros.length),
 		distros,
 		'Every archive distribution must have exactly one Unit row, in lot order'
 	);
 	for (const distro of distros) assert.deepEqual(unit.shard_subjects[distro], ['unit-' + distro]);
 	const integration = coverage.jobs['integration-linux-distros'];
-	assert.equal(integration.deferrable_shards, undefined, 'No Integration row may defer');
 	assert.deepEqual(
 		integration.shards,
 		distros,

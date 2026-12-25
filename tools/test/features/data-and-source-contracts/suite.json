@@ -3,6 +3,31 @@
 	"feature": "data-and-source-contracts",
 	"checks": [
 		{
+			"id": "lua-and-nil-or",
+			"always": true,
+			"ordinal": 19,
+			"name": "Lua `and nil or` is no ternary (a success never carries the error text of its failure)",
+			"cmd": "node",
+			"args": ["tools/test/test-lua-and-nil-or.cjs"],
+			"repro": "npm run test:lua-and-nil-or"
+		},
+		{
+			"id": "windows-receiving-census",
+			"ordinal": 20,
+			"name": "the census of the Windows receiving scenarios names every case, in order",
+			"cmd": "node",
+			"args": ["tools/test/test-windows-receiving-census.cjs"],
+			"repro": "npm run test:windows-receiving-census"
+		},
+		{
+			"id": "corpus-replayed",
+			"ordinal": 21,
+			"name": "shared tables: each is read by a check and replayed on every OS, or the ledger says why not",
+			"cmd": "node",
+			"args": ["tools/test/test-corpus-replayed.cjs"],
+			"repro": "npm run test:corpus-replayed"
+		},
+		{
 			"id": "js-0033",
 			"always": true,
 			"ordinal": 45,
@@ -1414,31 +1439,6 @@
 			"args": ["tools/test/test-stress-conditions.cjs"],
 			"repro": "npm run test:stress-conditions",
 			"platforms": ["linux", "darwin"]
-		},
-		{
-			"id": "corpus-replayed",
-			"ordinal": 1101,
-			"name": "shared tables: each is read by a check and replayed on every OS, or the ledger says why not",
-			"cmd": "node",
-			"args": ["tools/test/test-corpus-replayed.cjs"],
-			"repro": "npm run test:corpus-replayed"
-		},
-		{
-			"id": "windows-receiving-census",
-			"ordinal": 1102,
-			"name": "the census of the Windows receiving scenarios names every case, in order",
-			"cmd": "node",
-			"args": ["tools/test/test-windows-receiving-census.cjs"],
-			"repro": "npm run test:windows-receiving-census"
-		},
-		{
-			"id": "lua-and-nil-or",
-			"always": true,
-			"ordinal": 1103,
-			"name": "Lua `and nil or` is no ternary (a success never carries the error text of its failure)",
-			"cmd": "node",
-			"args": ["tools/test/test-lua-and-nil-or.cjs"],
-			"repro": "npm run test:lua-and-nil-or"
 		}
 	]
 }
