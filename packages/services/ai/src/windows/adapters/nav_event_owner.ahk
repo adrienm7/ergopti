@@ -2425,8 +2425,7 @@ _LLM_NavEventOwnerTerminalRegistrationCapture() {
 		if !(RecipeId is Integer) || RecipeId <= 0 || RecipeId > NextRecipe
 			throw ValueError("The terminal recipe identity owner precedes its retained references.")
 	Frame := Map("digit_source", 0, "owner", Owner, "generation", Generation, "recipes", Recipes,
-		"models", Models, "coverage", Coverage, "recipe_refs", Recipes.Clone(),
-		"model_refs", Models.Clone(), "candidate", 0, "bindings", 0, "native_attempted", false,
+		"models", Models, "coverage", Coverage, "candidate", 0, "bindings", 0, "native_attempted", false,
 		"next_recipe", NextRecipe, "next_layout", NextLayout)
 	_LLM_NavEventOwnerTerminalRegistrationRetain(Frame)
 	return Frame
