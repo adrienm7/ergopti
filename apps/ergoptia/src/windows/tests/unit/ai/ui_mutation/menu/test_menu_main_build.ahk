@@ -450,7 +450,6 @@ Test("menu mutation: unknown rows are skipped and captured rows stay on their ch
 ; The layout caches for the whole process, so each manifest answer is read by
 ; the production module, loaded into a fresh child process.
 _MNU_LayoutChild(Mode) {
-	global _DriverDir
 	Dir := A_Temp . "\ergopti_menu_layout_" . DllCall("GetCurrentProcessId") . "_" . Mode
 	Script := Dir . "\child.ahk", Receipt := Dir . "\receipt.txt"
 	Harness := '
@@ -485,7 +484,7 @@ FileAppend(Out "|" Reads "|" Warnings "|" (First == Second), A_Args[2], "UTF-8")
 )'
 	DirCreate(Dir)
 	try {
-		Include := "#Include " . _DriverDir . "\ai\ui\menu\menu_main.ahk"
+		Include := "#Include " . _DriverProductionFileForSymbol("LLM_Menu_BuildSubmenu")
 		FileAppend(Harness . "`n" . Include . "`n", Script, "UTF-8")
 		Exit := RunWait('"' . A_AhkPath . '" /ErrorStdOut "' . Script . '" ' . Mode . ' "' . Receipt . '"', Dir)
 		AssertEqual(0, Exit, "the child ran")

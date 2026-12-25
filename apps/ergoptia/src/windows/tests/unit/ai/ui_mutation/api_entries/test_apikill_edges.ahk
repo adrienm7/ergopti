@@ -34,9 +34,12 @@ _APIKILL_UnreadableSnapshot(FileKey, World) {
 	} finally World.Owner.DeleteProp("_Snapshot")
 	AssertTrue(World.Owner.Capture() is LLM_Menu_ApiPrivateSourceReceipt, "the files were whole")
 }
-for _APIKILL_FileKey in ["config", "api"]
-	Test("apikill source: an unreadable " . _APIKILL_FileKey . " file is refused at once",
-		((FileKey, *) => _LSP_WithWorld(_APIKILL_UnreadableSnapshot.Bind(FileKey))).Bind(_APIKILL_FileKey))
+_APIKILL_WithUnreadable(FileKey) {
+	_LSP_WithWorld(_APIKILL_UnreadableSnapshot.Bind(FileKey))
+}
+
+Test("apikill source: an unreadable config file is refused at once", _APIKILL_WithUnreadable.Bind("config"))
+Test("apikill source: an unreadable api file is refused at once", _APIKILL_WithUnreadable.Bind("api"))
 
 
 
