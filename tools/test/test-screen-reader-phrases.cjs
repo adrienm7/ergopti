@@ -128,6 +128,25 @@ check(
 	).length === 1,
 	'a landmark the walk skipped is refused'
 );
+// NVDA says a landmark and the one that starts inside it in one move.
+const footer = [
+	{ role: 'contentinfo', name: '' },
+	{ role: 'navigation', name: 'Site map' }
+];
+const nested = 'content info landmark, Site map, navigation landmark, list, with 12 items';
+check(sr.landmarkProblems([nested], footer).length === 0, 'two nested landmarks in one phrase');
+check(
+	sr.landmarkProblems([nested], [...footer, footer[1]]).length === 1,
+	'a landmark said once announces one landmark'
+);
+check(
+	sr.landmarkProblems([nested], [footer[1], footer[0]]).length === 1,
+	'nested landmarks keep their order'
+);
+check(
+	sr.headingProblems(['One, heading, level 1, Two, heading, level 2'], headings).length === 1,
+	'a heading move announces one heading'
+);
 assert.throws(() => sr.landmarkMismatch('x', { role: 'article', name: '' }), /No reader words/);
 checks++;
 
