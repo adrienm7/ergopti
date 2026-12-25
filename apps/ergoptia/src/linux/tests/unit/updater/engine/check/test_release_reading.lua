@@ -44,6 +44,12 @@ helpers.describe("release fields", function()
 	end)
 
 	helpers.it("(release-asset) an asset is found by its exact name and its declared size is a whole one", function()
+		helpers.assert_eq(Parser.parse_tag('[{"tag_name":"v3"}]'), "v3")
+		for _, name in ipairs({ "", 7 }) do
+			local odd = '{"assets":[{"name":' .. (name == "" and '""' or "7") .. ',"browser_download_url":"https://h.test/a","size":4}]}'
+			helpers.assert_eq(Parser.parse_asset_url(odd, name), "", tostring(name))
+			helpers.assert_nil(Parser.parse_asset_size(odd, name), tostring(name))
+		end
 		for _, name in ipairs({ "", "absent", 7 }) do
 			helpers.assert_eq(Parser.parse_asset_url(RELEASE, name), "", tostring(name))
 			helpers.assert_nil(Parser.parse_asset_size(RELEASE, name), tostring(name))
@@ -58,7 +64,7 @@ helpers.describe("release fields", function()
 	end)
 
 	helpers.it("(release-list) a list is cut into exactly its releases, strings included", function()
-		local first = '{"tag_name":"}\\"{[","x":{"y":[{}]},"published_at":"1"}'
+		local first = '{"":0,"tag_name":"}\\"{[","x":{"y":[{}]},"published_at":"1"}'
 		local second = '{"tag_name":7,"body":"]\\\\"}'
 		local list = "  \n[" .. first .. ", " .. second .. "]\n "
 		helpers.assert_eq(Parser.split_releases_array(list), { first, second })
@@ -165,6 +171,7 @@ helpers.describe("release list from the feed", function()
 			.. entry(link("self", "self") .. link("v1%2B2"), "<updated type='x'> 2026-01-02T03:04:05+01:00 </updated>"
 				.. "<content>\n" .. floor .. "\n</content>")
 			.. entry('<link rel="alternate"/>' .. link("v0.9", "alternate") .. link("later"), "<updated>soon \"</updated>")
+			.. entry('<link data-href="' .. PREFIX .. 'v9" data-rel="self" href="' .. PREFIX .. 'v8"/>')
 			.. entry(link("has space"))
 			.. entry('<link href="https://h.test/o/r/releases/tag/v7"/>')
 			.. entry("<title>no link</title>")
@@ -172,10 +179,11 @@ helpers.describe("release list from the feed", function()
 		local list, reason = Sources.feed_release_list(feed, "o", "r")
 		helpers.assert_nil(reason)
 		local rows = Json.decode(list)
-		helpers.assert_eq(#rows, 2, list)
+		helpers.assert_eq(#rows, 3, list)
 		helpers.assert_eq({ rows[1].tag_name, rows[1].published_at }, { "v1+2", "2026-01-02T03:04:05+01:00" })
 		helpers.assert_eq(MinimumSystem.parse(rows[1].body), MinimumSystem.parse("\n" .. floor))
 		helpers.assert_eq(rows[2], { tag_name = "v0.9", published_at = "" })
+		helpers.assert_eq(rows[3].tag_name, "v8")
 	end)
 
 	helpers.it("(release-feed) says why a document gives no list", function()

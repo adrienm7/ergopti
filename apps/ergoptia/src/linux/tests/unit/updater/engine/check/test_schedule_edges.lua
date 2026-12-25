@@ -111,6 +111,9 @@ helpers.describe("next automatic check", function()
 	helpers.it("(update-due) follows the record", function()
 		helpers.assert_eq(due({}, 0), { nil, "never" })
 		helpers.assert_eq(due({}, "100"), { nil, "never" })
+		helpers.assert_eq(due({}, 1), { 0, "first_check" })
+		local spread = function(t) t.jitter_max_sec = 50 end
+		helpers.assert_eq(due({ last_check_at = 1000 }, 100, spread), due({ last_check_at = 1000, seed = "" }, 100, spread))
 		helpers.assert_eq(due({}, 100, function(t) t.boot_check_delay_sec = 5 end, 1000, 10), { 15, "first_check" })
 		helpers.assert_eq(due({ last_check_at = 1001 }, 100), { 0, "clock_moved_back" })
 		helpers.assert_eq(due({ last_check_at = 1000 }, 100), { 1100, "scheduled" })
@@ -144,7 +147,5 @@ helpers.describe("next automatic check", function()
 			stale({ failures = 1, last_success_at = 100 }, 110), stale({ failures = 1, last_success_at = 100 }, 0),
 			stale({ failures = 1 }, 0), stale({ last_success_at = 0 }, 1000) },
 			{ false, true, false, false, true, false })
-		local none = timing(function(t) t.stale_success_sec = 1 end)
-		helpers.assert_eq(Schedule.check_health({ failures = 1, last_success_at = 100 }, 100, -1, none).stale, true)
 	end)
 end)

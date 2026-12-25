@@ -145,18 +145,14 @@ function M.snap_interval(seconds, timing)
 		local never = presets[#presets]
 		return 0, never.code, false
 	end
-	local longest = presets[#presets - 1]
 	local best = presets[1]
-	if seconds >= longest.seconds then
-		best = longest
-	elseif seconds > best.seconds then
-		for index = 1, #presets - 1 do
-			local preset = presets[index]
-			-- ratio(p) = max(p, s) / min(p, s), compared by cross-multiplication.
-			local candidate = math.max(preset.seconds, seconds) * math.min(best.seconds, seconds)
-			local current = math.max(best.seconds, seconds) * math.min(preset.seconds, seconds)
-			if candidate <= current then best = preset end
-		end
+	-- Below the shortest or past the longest, the ratio picks that end by itself.
+	for index = 2, #presets - 1 do
+		local preset = presets[index]
+		-- ratio(p) = max(p, s) / min(p, s), compared by cross-multiplication.
+		local candidate = math.max(preset.seconds, seconds) * math.min(best.seconds, seconds)
+		local current = math.max(best.seconds, seconds) * math.min(preset.seconds, seconds)
+		if candidate <= current then best = preset end
 	end
 	return best.seconds, best.code, best.seconds ~= seconds
 end
@@ -210,7 +206,7 @@ function M.record_check(state, now, ok)
 	local next_state = {}
 	for _, entry in ipairs(STATE_FIELDS) do
 		local field = entry[1]
-		if state[field] ~= nil then next_state[field] = state[field] end
+		next_state[field] = state[field]
 	end
 	next_state.last_check_at = now
 	if ok then
@@ -240,7 +236,6 @@ end
 --- @return number jitter Whole seconds in [0, span].
 function M.jitter_seconds(seed, anchor, interval, timing)
 	local span = math.min(math.floor(interval * timing.jitter_percent / 100), timing.jitter_max_sec)
-	if span <= 0 then return 0 end
 	local text = tostring(seed) .. ":" .. string.format("%d", anchor)
 	local hash = 0
 	for index = 1, #text do
@@ -312,7 +307,8 @@ function M.check_health(state, now, interval, timing)
 	if (state.failures or 0) == 0 then return health end
 	if last_success == nil then
 		health.stale = true
-	elseif now >= last_success then
+	else
+		-- A clock moved back gives a negative age, which is never stale.
 		health.stale = now - last_success >= timing.stale_success_sec + interval
 	end
 	return health

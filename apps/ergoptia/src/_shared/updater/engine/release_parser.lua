@@ -36,7 +36,6 @@ local M = {}
 --- @param body string Raw JSON (single object or array wrapper).
 --- @return string tag or ""
 function M.parse_tag(body)
-	if type(body) ~= "string" or body == "" then return "" end
 	local release = Json.decode(body)
 	if type(release) ~= "table" then return "" end
 	if type(release[1]) == "table" then release = release[1] end
@@ -50,7 +49,6 @@ end
 --- @param body string Raw single-release JSON object.
 --- @return string notes or ""
 function M.parse_notes(body)
-	if type(body) ~= "string" or body == "" then return "" end
 	local release = Json.decode(body)
 	if type(release) ~= "table" or type(release.body) ~= "string" then return "" end
 	return (release.body:gsub("\r", ""))
@@ -64,7 +62,6 @@ end
 --- @param asset_name string The asset filename to find (e.g. "Ergoptia.app.zip")
 --- @return string url or ""
 function M.parse_asset_url(body, asset_name)
-	if type(body) ~= "string" or body == "" then return "" end
 	if type(asset_name) ~= "string" or asset_name == "" then return "" end
 	local release = Json.decode(body)
 	if type(release) ~= "table" or type(release.assets) ~= "table" then return "" end
@@ -83,7 +80,7 @@ end
 --- @param asset_name string The asset filename to find.
 --- @return integer|nil size A positive whole size, or nil when none is declared.
 function M.parse_asset_size(body, asset_name)
-	if type(body) ~= "string" or body == "" or type(asset_name) ~= "string" or asset_name == "" then return nil end
+	if type(asset_name) ~= "string" or asset_name == "" then return nil end
 	local release = Json.decode(body)
 	if type(release) ~= "table" or type(release.assets) ~= "table" then return nil end
 	for _, asset in ipairs(release.assets) do
@@ -101,7 +98,6 @@ end
 --- @param body string Raw JSON
 --- @return string url or ""
 function M.parse_html_url(body)
-	if type(body) ~= "string" or body == "" then return "" end
 	local release = Json.decode(body)
 	return type(release) == "table" and type(release.html_url) == "string" and release.html_url or ""
 end
@@ -112,7 +108,6 @@ end
 --- @param body string Raw single-release JSON object.
 --- @return string timestamp or ""
 function M.parse_published_at(body)
-	if type(body) ~= "string" or body == "" then return "" end
 	local release = Json.decode(body)
 	if type(release) ~= "table" then return "" end
 	return type(release.published_at) == "string" and release.published_at or ""
@@ -124,7 +119,6 @@ end
 --- @param body string Raw single-release JSON object.
 --- @return boolean true if prerelease flag is true, false otherwise
 function M.parse_prerelease_flag(body)
-	if type(body) ~= "string" or body == "" then return false end
 	local release = Json.decode(body)
 	return type(release) == "table" and release.prerelease == true
 end
@@ -148,7 +142,6 @@ local function split(json)
 	local out = {}
 	if type(json) ~= "string" or json == "" then return out end
 	local trimmed = json:match("^%s*(.*)$") or json
-	if trimmed:sub(1, 1) ~= "[" then return out end
 	local decoded = Json.decode(json)
 	if type(decoded) ~= "table" then return out end
 	local pos, depth, start = 2, 0, 0
@@ -164,7 +157,6 @@ local function split(json)
 		elseif c == "[" then array_depth = array_depth + 1
 		elseif c == "]" then
 			array_depth = array_depth - 1
-			if array_depth == 0 then break end
 		elseif c == "{" then
 			if depth == 0 and array_depth == 1 then start = pos end
 			depth = depth + 1

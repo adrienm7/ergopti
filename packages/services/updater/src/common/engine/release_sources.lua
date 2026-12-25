@@ -125,7 +125,7 @@ end
 --- @return string|nil reason
 function M.classify_api(status, body, err)
 	if tonumber(status) ~= 200 or type(body) ~= "string" then return false, failure_reason(status, err) end
-	local text = body:gsub("^\239\187\191", "", 1)
+	local text = body:gsub("^\239\187\191", "")
 	if not text:match("^%s*%[") or not text:match("%]%s*$") then
 		return false, "HTTP 200 without a JSON release array"
 	end
@@ -139,7 +139,7 @@ end
 --- @param body any
 --- @return boolean opens
 function M.opens_release_array(body)
-	return type(body) == "string" and body:gsub("^\239\187\191", "", 1):match("^%s*%[") ~= nil
+	return type(body) == "string" and body:gsub("^\239\187\191", ""):match("^%s*%[") ~= nil
 end
 
 --- Accepts a feed response only when it is an Atom document.
