@@ -132,6 +132,7 @@ helpers.describe("minimum system of a release", function()
 		for _, text in ipairs({
 			"See the Minimum system: macOS 12.3", "gt;Minimum system: macOS 12.3", "Minimum system: macOS",
 			"Minimum system: macOS .12", "Minimum system: macOS 12.x", "Minimum system:\nmacOS 12.3",
+			"xMinimum system: macOS 12.3",
 		}) do
 			helpers.assert_eq(MinimumSystem.parse(text), {}, text)
 		end
@@ -147,6 +148,9 @@ helpers.describe("minimum system of a release", function()
 		helpers.assert_nil(MinimumSystem.refusal(text, "macOS", nil))
 		helpers.assert_nil(MinimumSystem.refusal(text, "WebKitGTK", "1.0"))
 		helpers.assert_nil(MinimumSystem.refusal("no line", "macOS", "1.0"))
+		-- A shorter version is the same system with zeroes, not an older one to skip.
+		helpers.assert_true(MinimumSystem.refusal(text, "macOS", "12") ~= nil)
+		helpers.assert_nil(MinimumSystem.refusal("Minimum system: macOS 12", "macOS", "12.3"))
 	end)
 
 	helpers.it("(minimum-system) a list copy keeps the floors in one stable line", function()
@@ -182,6 +186,8 @@ helpers.describe("release archive selection", function()
 			function(d) d.release_install.macos_archives = {} end,
 			function(d) d.release_install.macos_archives.extra = true end,
 			function(d) d.release_install.macos_archives = { [2] = { asset_key = "current", format = "zip" } } end,
+			-- As many keys as its length says, one of them not a position.
+			function(d) d.release_install.macos_archives = { nil, d.release_install.macos_archives[1], extra = true } end,
 		}) do
 			refused(change, "invalid-archive-declaration")
 		end
@@ -240,6 +246,8 @@ helpers.describe("release archive selection", function()
 		end
 		helpers.assert_eq({ ReleaseAssets.select({ tag_name = 4, assets = {} }, identity()) }, { nil, "invalid-release" })
 		helpers.assert_eq({ ReleaseAssets.select("r", identity()) }, { nil, "invalid-release" })
+		helpers.assert_eq({ ReleaseAssets.select(nil, identity()) }, { nil, "invalid-release" })
+		helpers.assert_eq({ ReleaseAssets.select(release({}), nil) }, { nil, "invalid-release" })
 		helpers.assert_eq({ ReleaseAssets.select(release({}), "identity") }, { nil, "invalid-release" })
 		for _, declared in ipairs({
 			{ owner = "owner", repo = "repo" }, { owner = "owner", repo = "repo", archives = {} },

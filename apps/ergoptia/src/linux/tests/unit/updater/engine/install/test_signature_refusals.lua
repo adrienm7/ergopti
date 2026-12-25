@@ -177,6 +177,48 @@ helpers.describe("update signature refusals", function()
 		end
 	end)
 
+	-- The decoder is strict today; the verifier still refuses a text that is not
+	-- the canonical spelling, whatever a decoder tolerates.
+	helpers.it("(signature-canonical) only the canonical spelling of a signature or key is accepted", function()
+		local name = "core.lifecycle.engine.compat.base64"
+		local real = require(name)
+		package.loaded[name] = { encode = real.encode,
+			decode = function(text) return real.decode((text:gsub("%s", ""))) end }
+		package.loaded[MODULE] = nil
+		local ok, failure = pcall(function()
+			local Lenient = require(MODULE)
+			local function refusal(key, signature) return { Lenient.verify(key, record(), signature) } end
+			helpers.assert_eq(refusal(V.public_key_spki_base64, V.valid.signature_base64), { true })
+			helpers.assert_eq(refusal(V.public_key_spki_base64, V.valid.signature_base64 .. " "),
+				{ false, "malformed_signature" })
+			helpers.assert_eq(refusal(V.public_key_spki_base64 .. " ", V.valid.signature_base64), { false, "bad_key" })
+		end)
+		package.loaded[name] = real
+		package.loaded[MODULE] = nil
+		helpers.assert_true(ok, tostring(failure))
+	end)
+
+	helpers.it("(signature-key) a curve name OpenSSL failed to report is not trusted", function()
+		local ffi = require("ffi")
+		with_library(counting({}, { EVP_PKEY_get_group_name = function(_, _, group, _, length)
+			ffi.copy(group, "prime256v1")
+			length[0] = 10
+			return 0
+		end }), function(Module)
+			helpers.assert_eq({ verify(Module) }, { false, "bad_key" })
+		end)
+	end)
+
+	helpers.it("(signature-words) a policy refused without a reason is called invalid", function()
+		local gate = Gate.new({
+			verifier = { admit_policy = function() return nil end, evaluate = function() return "verified" end },
+			read_policy = function() return {} end, asset_name = "a",
+			logger = { info = function() end, warn = function() end, error = function() end },
+		})
+		helpers.assert_eq({ gate.decide({}, nil, nil) },
+			{ false, "update signature policy invalid: the signing policy file is invalid" })
+	end)
+
 	helpers.it("(signature-native) without a usable OpenSSL nothing is accepted", function()
 		local owners = {
 			function(real) return { library = real.library, declare = real.declare } end,

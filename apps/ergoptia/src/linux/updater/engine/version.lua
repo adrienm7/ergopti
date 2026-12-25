@@ -95,7 +95,7 @@ function M.resolve_identity(opts)
 	end)
 	if not ok then
 		Logger.error(LOG, "Build commit resolution raised: %s.", tostring(commit))
-		commit, commit_source = "", Snapshot.COMMIT_SOURCE_UNKNOWN
+		commit_source = Snapshot.COMMIT_SOURCE_UNKNOWN
 	end
 	if commit_source == Snapshot.COMMIT_SOURCE_UNKNOWN then commit = "" end
 	-- Names where the commit was read from: « (source build) » read as a

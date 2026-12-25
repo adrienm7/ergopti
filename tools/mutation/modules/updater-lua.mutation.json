@@ -4,8 +4,8 @@
 		{
 			"lane": "linux",
 			"mutate": [
-				"packages/services/updater/src/{common,linux}/engine/**/*.lua",
-				"apps/ergoptia/src/linux/updater/ui/**/*.lua"
+				"{updater.package}/src/{common,linux}/engine/**/*.lua",
+				"{ergoptia.linux}/updater/ui/**/*.lua"
 			],
 			"tests": [
 				"{ergoptia.linux}/tests/unit/{updater,menu/about}/**/*.lua",
@@ -17,9 +17,9 @@
 		{
 			"lane": "macos",
 			"mutate": [
-				"packages/services/updater/src/common/engine/**/*.lua",
-				"packages/services/updater/src/macos/{engine,adapters}/**/*.lua",
-				"apps/ergoptia/src/macos/updater/ui/**/*.lua"
+				"{updater.package}/src/common/engine/**/*.lua",
+				"{updater.package}/src/macos/{engine,adapters}/**/*.lua",
+				"{ergoptia.macos}/updater/ui/**/*.lua"
 			],
 			"tests": [
 				"{ergoptia.macos}/tests/unit/{updater,menu/ui/about}/**/*.lua",
@@ -28,8 +28,156 @@
 		},
 		{
 			"lane": "node",
-			"mutate": ["packages/services/updater/src/common/data/*.js"]
+			"mutate": ["{updater.package}/src/common/data/*.js"]
 		}
 	],
-	"equivalents": []
+	"equivalents": [
+		{
+			"file": "{updater.package}/src/common/engine/channels.lua",
+			"source": "local dash = text:find(\"-\", 1, true)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A dash in first place leaves an empty core, refused like a core that starts with a dash."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/channels.lua",
+			"source": "local dash = text:find(\"-\", 1, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A lone dash is no magic character: a plain and a pattern search find the same one."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/channels.lua",
+			"source": "and not value:find(\"..\", 1, true) and value:sub(-1) ~= \".\"",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The pattern before it starts on a letter, so two dots can never stand in first place."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/channels.lua",
+			"source": "tags[index] = type(release) == \"table\" and type(release.tag) == \"string\" and release.tag or \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither text is a release tag of any channel, so the entry is skipped all the same."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/minimum_system.lua",
+			"source": "local first, last = text:find(M.LABEL, from, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The label holds no magic character: a plain and a pattern search find the same text."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/minimum_system.lua",
+			"source": "from = last + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "No label can open a line inside or right after the one just rejected, so the next hit is the same."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/minimum_system.lua",
+			"source": "from = last + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A label that opens a line needs a newline or a tag end before it, so it never starts at last + 1."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/minimum_system.lua",
+			"source": "if x ~= y then return x < y end",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The comparison runs only when the two numbers differ."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/version_core.lua",
+			"source": "or suffix:find(\"\\226\\128\\168\", 1, true) or suffix:find(\"\\226\\128\\169\", 1, true) then return nil end",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The suffix starts with its dash here, so a line separator is never in first place."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/version_core.lua",
+			"source": "or suffix:find(\"\\226\\128\\168\", 1, true) or suffix:find(\"\\226\\128\\169\", 1, true) then return nil end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The separator bytes hold no magic character: a plain and a pattern search agree."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/version_core.lua",
+			"source": "if pre:sub(1, 1) == \".\" or pre:sub(-1) == \".\" or pre:find(\"..\", 1, true) then return nil end",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Two dots in first place are already refused by the leading-dot test before it."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/version_core.lua",
+			"source": "if #ai ~= #bi then return #ai > #bi and 1 or -1 end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "The comparison runs only when the two lengths differ."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/version_core.lua",
+			"source": "if a_num and b_num then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "Both flags are equal here: a differing pair returned on the line before."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/asset_signature.lua",
+			"source": "local key = type(spki_base64) == \"string\" and spki_base64 ~= \"\" and Base64.decode(spki_base64) or nil",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An empty key decodes to an empty string, which the next line refuses as bad_key."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/asset_signature.lua",
+			"source": "if not key or key == \"\" or Base64.encode(key) ~= spki_base64 then return false, M.REFUSALS.bad_key end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A decoded key that is nil, empty or not canonical is refused by OpenSSL as bad_key just after."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/asset_signature.lua",
+			"source": "if not key or key == \"\" or Base64.encode(key) ~= spki_base64 then return false, M.REFUSALS.bad_key end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Only an empty text decodes to an empty key, and that text never reaches the decoder."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/asset_signature.lua",
+			"source": "if pkey == nil then return false, M.REFUSALS.bad_key end",
+			"original": "pkey == nil",
+			"replacement": "false",
+			"reason": "A failed parse leaves the pointer unmoved, so the length test refuses it and frees NULL."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/asset_signature.lua",
+			"source": "or crypto.EVP_PKEY_get_group_name(pkey, group, 80, length) ~= 1",
+			"original": "80",
+			"replacement": "81",
+			"reason": "Every curve name OpenSSL reports is far shorter than the buffer, whatever bound is passed."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/asset_signature.lua",
+			"source": "or tonumber(length[0]) >= 80 then return false end",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "A name of exactly 80 bytes matches no accepted curve, so it is refused either way."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/asset_signature.lua",
+			"source": "or tonumber(length[0]) >= 80 then return false end",
+			"original": "80",
+			"replacement": "81",
+			"reason": "A name of 80 or 81 bytes matches no accepted curve, so it is refused either way."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/asset_signature.lua",
+			"source": "local message = ffi.new(\"unsigned char[?]\", math.max(1, #record))",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The size only bounds the buffer; the record is never empty and its length is passed apart."
+		}
+	]
 }
