@@ -1658,6 +1658,22 @@
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-literal-inventory-report.cjs"],
 			"repro": "npm run test:literal-inventory-report"
+		},
+		{
+			"id": "keystats-sql-extraction",
+			"ordinal": 1114,
+			"name": "the keystats SQL census reads each statement out of Lua and AutoHotkey sources",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-keystats-sql-extraction.cjs"],
+			"repro": "npm run test:keystats-sql-extraction"
+		},
+		{
+			"id": "keystats-sql-report",
+			"ordinal": 1115,
+			"name": "the keystats SQL census lists planted driver trees and prints its report",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-keystats-sql-report.cjs"],
+			"repro": "npm run test:keystats-sql-report"
 		}
 	]
 }

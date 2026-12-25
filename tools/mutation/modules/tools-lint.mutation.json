@@ -72,7 +72,9 @@
 				"{tools.test}/test-structure-widened-join.cjs",
 				"{tools.test}/test-structure-windows-tool-paths.cjs",
 				"{tools.test}/test-literal-inventory-scan.cjs",
-				"{tools.test}/test-literal-inventory-report.cjs"
+				"{tools.test}/test-literal-inventory-report.cjs",
+				"{tools.test}/test-keystats-sql-extraction.cjs",
+				"{tools.test}/test-keystats-sql-report.cjs"
 			]
 		}
 	],
@@ -307,6 +309,111 @@
 			"original": "'\\n'",
 			"replacement": "''",
 			"reason": "a suite file is searched for a whole test path, which cannot straddle two files"
+		},
+		{
+			"file": "{tools}/audit/keystats-sql-census.cjs",
+			"source": "const stop = end < 0 ? text.length : end + close.length;",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "past the last character nothing is found, and a marker cannot close at offset 0 or 1 of the source that opens it"
+		},
+		{
+			"file": "{tools}/audit/keystats-sql-census.cjs",
+			"source": "const stop = end < 0 ? text.length : end + close.length;",
+			"original": "0",
+			"replacement": "1",
+			"reason": "past the last character nothing is found, and a marker cannot close at offset 0 or 1 of the source that opens it"
+		},
+		{
+			"file": "{tools}/audit/keystats-sql-census.cjs",
+			"source": "while (i < text.length && text[i] !== '\\n') i++;",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "past the last character nothing is found, and a marker cannot close at offset 0 or 1 of the source that opens it"
+		},
+		{
+			"file": "{tools}/audit/keystats-sql-census.cjs",
+			"source": "while (i < text.length && text[i] !== '\\n') i++;",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "past the last character nothing is found, and a marker cannot close at offset 0 or 1 of the source that opens it"
+		},
+		{
+			"file": "{tools}/audit/keystats-sql-census.cjs",
+			"source": "const stop = end < 0 ? text.length : end + 2;",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "past the last character nothing is found, and a marker cannot close at offset 0 or 1 of the source that opens it"
+		},
+		{
+			"file": "{tools}/audit/keystats-sql-census.cjs",
+			"source": "const stop = end < 0 ? text.length : end + 2;",
+			"original": "0",
+			"replacement": "1",
+			"reason": "past the last character nothing is found, and a marker cannot close at offset 0 or 1 of the source that opens it"
+		},
+		{
+			"file": "{tools}/audit/keystats-sql-census.cjs",
+			"source": "const stop = end < 0 ? text.length : end;",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "past the last character nothing is found, and a marker cannot close at offset 0 or 1 of the source that opens it"
+		},
+		{
+			"file": "{tools}/audit/keystats-sql-census.cjs",
+			"source": "const stop = end < 0 ? text.length : end;",
+			"original": "0",
+			"replacement": "1",
+			"reason": "past the last character nothing is found, and a marker cannot close at offset 0 or 1 of the source that opens it"
+		},
+		{
+			"file": "{tools}/audit/keystats-sql-census.cjs",
+			"source": "if (!lua && ch === '.' && /\\s/.test(text[i - 1] || ' ') && /\\s/.test(text[i + 1] || ' ')) {",
+			"original": "' '",
+			"replacement": "''",
+			"reason": "at either end of a file a concatenation and a stray code character end the chain the same way"
+		},
+		{
+			"file": "{tools}/audit/keystats-sql-census.cjs",
+			"source": "if (!lua && ch === '.' && /\\s/.test(text[i - 1] || ' ') && /\\s/.test(text[i + 1] || ' ')) {",
+			"original": "' '",
+			"replacement": "''",
+			"reason": "at either end of a file a concatenation and a stray code character end the chain the same way"
+		},
+		{
+			"file": "{tools}/audit/keystats-sql-census.cjs",
+			"source": "push('code', line, ch);",
+			"original": "'code'",
+			"replacement": "''",
+			"reason": "only the newline, concatenation and string kinds are tested for, so any other name reads as code"
+		},
+		{
+			"file": "{tools}/audit/keystats-sql-census.cjs",
+			"source": "for (let i = 0; i < sql.length; i++) {",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "past the last character there is no statement separator to split on"
+		},
+		{
+			"file": "{tools}/audit/keystats-sql-census.cjs",
+			"source": "for (const [, rs] of shared.sort((a, b) => a[1][0].family.localeCompare(b[1][0].family))) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a shape shared by two drivers names one statement family, so its second row says the same as its first"
+		},
+		{
+			"file": "{tools}/audit/keystats-sql-census.cjs",
+			"source": "for (const [, rs] of shared.sort((a, b) => a[1][0].family.localeCompare(b[1][0].family))) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a shape shared by two drivers names one statement family, so its second row says the same as its first"
+		},
+		{
+			"file": "{tools}/audit/keystats-sql-census.cjs",
+			"source": "lines.push(`| \\`${rs[0].family}\\` | ${ds} | ${exact} | ${sites} |`);",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a shape shared by two drivers names one statement family, so its second row says the same as its first"
 		}
 	]
 }

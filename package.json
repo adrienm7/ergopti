@@ -721,6 +721,8 @@
 		"test:shared-lua-gate-coverage": "node ./tools/test/test-shared-lua-gate-coverage.cjs",
 		"test:verify-change-git-paths": "node ./tools/test/test-verify-change-git-paths.cjs",
 		"test:file-header-lint": "node ./tools/test/test-file-header-lint.cjs",
+		"test:keystats-sql-report": "node ./tools/test/test-keystats-sql-report.cjs",
+		"test:keystats-sql-extraction": "node ./tools/test/test-keystats-sql-extraction.cjs",
 		"test:literal-inventory-report": "node ./tools/test/test-literal-inventory-report.cjs",
 		"test:literal-inventory-scan": "node ./tools/test/test-literal-inventory-scan.cjs",
 		"test:convention-lint-fixers": "node ./tools/test/test-convention-lint-fixers.cjs",
