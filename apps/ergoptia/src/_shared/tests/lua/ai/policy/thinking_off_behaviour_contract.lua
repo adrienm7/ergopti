@@ -441,16 +441,13 @@ local function handle(refusals, saved, message)
 	local function note(level)
 		return function(tag, format, ...) table.insert(seen[level], tag .. ": " .. format:format(...)) end
 	end
-	local real_time = os.time
-	os.time = function() return NOW end
 	local ok, retry = pcall(ThinkingOff.handle_refusal, function()
 		seen.loads = seen.loads + 1
 		return refusals
 	end, function()
 		seen.saves = seen.saves + 1
 		return saved
-	end, { warn = note("warn"), error = note("error") }, "tag", "p", "m", 400, message, { { "think" } }, seen.body)
-	os.time = real_time
+	end, { warn = note("warn"), error = note("error") }, "tag", "p", "m", 400, message, { { "think" } }, seen.body, NOW)
 	if not ok then error(retry, 0) end
 	seen.retry = retry
 	return seen
