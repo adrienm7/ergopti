@@ -201,7 +201,6 @@ _HTTP_CurlRemaining(StartTick, TimeoutMs, TickFn := 0) {
 }
 
 _HTTP_CurlSweepOrphans(Directory := A_Temp) {
-	CurrentPid := DllCall("Kernel32\GetCurrentProcessId", "UInt")
 	Loop Files Directory . "\ergopti_http_*.*", "F" {
 		if !RegExMatch(A_LoopFileName,
 				"^ergopti_http_([1-9]\d{0,9})_\d+\.(?:conf|body|headers)$", &Match)
@@ -210,14 +209,9 @@ _HTTP_CurlSweepOrphans(Directory := A_Temp) {
 		; Reject invalid ownership before liveness checks or age-based cleanup.
 		if OwnerPid > 0xFFFFFFFF
 			continue
-		OwnerAlive := false
-		if (OwnerPid == CurrentPid)
-			OwnerAlive := true
-		else
-			try OwnerAlive := ProcessExist(OwnerPid) == OwnerPid
 		; Active requests and deferred cleanup debts retain their files even
 		; across clock changes. Only the owning request may retire them early.
-		if !OwnerAlive
+		if ProcessExist(OwnerPid) != OwnerPid
 			try FSDelete(A_LoopFileFullPath)
 	}
 }
@@ -728,7 +722,8 @@ class CurlAsyncRequest {
 	}
 
 	Send(Body := "") {
-		if (this.Method == "" || this.Url == "")
+		; Open sets the method and the address together.
+		if this.Url == ""
 			throw Error("CurlAsyncRequest.Open must succeed before Send.")
 		if this.Completed {
 			if this.Aborted
@@ -1542,8 +1537,8 @@ _SystemProxy_Ipv6Key(Text) {
 	if !RegExMatch(Text, "^[0-9A-Fa-f:]{2,39}\z") || InStr(Text, ":::") || StrSplit(Text, "::").Length > 2
 		return ""
 	Sides := StrSplit(Text, "::")
-	Head := Sides[1] == "" ? [] : StrSplit(Sides[1], ":")
-	Tail := Sides.Length == 1 || Sides[2] == "" ? [] : StrSplit(Sides[2], ":")
+	Head := StrSplit(Sides[1], ":")
+	Tail := Sides.Length == 1 ? [] : StrSplit(Sides[2], ":")
 	Missing := 8 - Head.Length - Tail.Length
 	if (Sides.Length == 1 ? Missing != 0 : Missing < 1)
 		return ""
