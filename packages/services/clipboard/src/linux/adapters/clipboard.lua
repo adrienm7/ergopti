@@ -386,7 +386,7 @@ local function read_restorable_snapshot(selected_backend)
 	local lost, offers_text = formats_lost_by_text_restore(names)
 	if text_withheld and (offers_text or #lost == 0) then return false, nil, reason end
 	if #lost == 0 then
-		if contents:find("\0", 1, true) then
+		if contents:find("\0") then
 			Logger.warn(LOG, "Clipboard snapshot cannot be restored through the text writer.")
 			return false, nil, "clipboard_snapshot_not_restorable"
 		end
@@ -415,7 +415,7 @@ local function restore_snapshot(selected_backend, snapshot)
 	-- takes the selection over as soon as it is set (Klipper) ends the owner
 	-- early while the saved text is back. Short of that, the text alone is
 	-- better than leaving the pasted payload in the clipboard.
-	if snapshot.text == "" or snapshot.text:find("\0", 1, true) then return false end
+	if snapshot.text == "" or snapshot.text:find("\0") then return false end
 	local read_ok, current = read_backend_checked(selected_backend)
 	if read_ok and current == snapshot.text then return true end
 	Logger.warn(LOG, "Only the text of the previous clipboard is put back; its other formats are lost.")
@@ -581,7 +581,7 @@ function M.read_primary()
 		-- selection", which the caller treats exactly like a failed read.
 		return false, "", err
 	end
-	return true, text or "", nil
+	return true, text
 end
 
 --- Writes the clipboard.
@@ -624,7 +624,6 @@ end
 --- @return boolean accepted
 local function admitted(admission)
 	if admission == nil then return true end
-	if type(admission) ~= "function" then return false end
 	local checked, current = pcall(admission)
 	return checked and current == true
 end
@@ -678,7 +677,6 @@ function M.new_paste_stage(text, sleep_ms, key_v, admission)
 		return not revoked and admitted(admission) and not revoked
 	end
 	local function restore()
-		if busy then return false end
 		if not restore_required then return true end
 		busy = true
 		local ok, restored = pcall(function()
@@ -753,7 +751,7 @@ function M.new_paste_stage(text, sleep_ms, key_v, admission)
 	---   text; the caller then ends the stage with close(true).
 	--- @return boolean issued
 	function stage.paste(channel, until_taken)
-		if busy or revoked or not prepared then return false end
+		if busy or not prepared then return false end
 		busy = true
 		local ok, issued = pcall(function()
 			if not current() then return false end
@@ -824,7 +822,7 @@ function M.paste_text(text, uinput, sleep_ms, admission)
 		return false
 	end
 
-	local restore_left_ms = 0
+	local restore_left_ms
 	local paste_ok, issued = pcall(function()
 		if not admitted(admission) then return false end
 		if not PasteReport.settle(report, paste_session(sleep_ms)) then return false end
@@ -864,6 +862,12 @@ function M.paste_text(text, uinput, sleep_ms, admission)
 	return true, restore_failure
 end
 
+--- A text no application holds, which names the driver to whoever finds it.
+--- @return string
+local function new_sentinel()
+	return "__ERGOPTI_SELECTION_PROBE_" .. tostring({}) .. "__"
+end
+
 --- Copies the focused selection into the clipboard, which the caller restores.
 ---
 --- A sentinel goes in first: an application with nothing selected leaves the
@@ -875,10 +879,10 @@ end
 --- @param publication table|nil Original destination retained across copy boundaries.
 --- @return boolean ok
 --- @return string selected_or_reason The selection, or why there is none.
+--- @return string|nil owned When there is none, what the clipboard was left holding.
 local function copy_selection(b, emit_combo, sleep_ms, publication)
 	local function current() return publication == nil or admitted(publication.current) end
-	if not current() then return false, "destination_changed" end
-	local sentinel = "__ERGOPTI_SELECTION_PROBE_" .. tostring({}) .. "__"
+	local sentinel = new_sentinel()
 	if not write_transient_checked(b, sentinel) then return false, "clipboard_probe_write_failed", sentinel end
 	if not current() then return false, "destination_changed", sentinel end
 	local copy_ok, copied = pcall(emit_combo, "ctrl+c", publication)
@@ -934,7 +938,7 @@ function M.read_selection(emit_combo, sleep_ms)
 	local snapshot_ok, saved, snapshot_error = read_restorable_snapshot(b)
 	if not snapshot_ok then return false, "", snapshot_error or "clipboard_snapshot_failed" end
 	local copied, selected, probe = copy_selection(b, emit_combo, sleep_ms)
-	if not copied and probe ~= nil then
+	if not copied then
 		local ok, current = read_backend_checked(b)
 		if not ok then return false, "", "clipboard_ownership_unknown" end
 		if current ~= probe and current ~= saved.text then return false, "", selected end
@@ -968,7 +972,7 @@ function M.read_selection_uri_list(emit_combo, sleep_ms)
 	if not snapshot_ok then return false, "", snapshot_error or "clipboard_snapshot_failed" end
 	-- A text sentinel first, as copy_selection does: files copied earlier
 	-- would otherwise still answer the uri-list read when nothing is selected.
-	local sentinel = "__ERGOPTI_SELECTION_PROBE_" .. tostring({}) .. "__"
+	local sentinel = new_sentinel()
 	if not write_transient_checked(b, sentinel) then
 		local ok, current = read_backend_checked(b)
 		if not ok then return false, "", "clipboard_ownership_unknown" end
@@ -981,19 +985,19 @@ function M.read_selection_uri_list(emit_combo, sleep_ms)
 	-- Nothing copied leaves the sentinel. wl-copy offers it under text types
 	-- only, so the uri-list read fails; xclip answers every target with its
 	-- text, so the read returns the sentinel itself. Both are "no file selected".
-	local read_ok, uri_list = false, ""
+	local read_ok, uri_list
 	if settled then read_ok, uri_list = Shell.exec_checked(b.read_uri_list) end
-	if settled and read_ok and uri_list ~= "" and uri_list ~= sentinel then
+	local listed = read_ok and uri_list ~= "" and uri_list ~= sentinel
+	if listed then
 		local ok, current = Shell.exec_checked(b.read_uri_list)
 		if not ok or current ~= uri_list then return false, "", "clipboard_ownership_unknown" end
 	else
 		local ok, current = read_backend_checked(b)
-		if not ok then return false, "", "clipboard_ownership_unknown" end
-		if current ~= sentinel and current ~= saved.text then return false, "", "clipboard_ownership_unknown" end
+		if not ok or (current ~= sentinel and current ~= saved.text) then return false, "", "clipboard_ownership_unknown" end
 	end
 	if not restore_snapshot(b, saved) then return false, "", "clipboard_restore_failed" end
 	if not settled then return false, "", "copy_chord_failed" end
-	if not read_ok or uri_list == "" or uri_list == sentinel then return false, "", "no_file_selection" end
+	if not listed then return false, "", "no_file_selection" end
 	Logger.debug(LOG, "Read a %d-byte uri-list selection via %s.", #uri_list, b.name)
 	return true, uri_list, nil
 end
@@ -1027,16 +1031,15 @@ function M.transform_selection(transform, emit_combo, sleep_ms, publication)
 		return restore_snapshot(b, saved)
 	end
 	local function fail(reason)
-		-- Before the sentinel is written we own no clipboard change to undo.
 		-- A copy made after the snapshot must not be overwritten on refusal.
-		if owned == nil then return false, reason end
 		local ok, content = read_backend_checked(b)
 		if not ok then return false, "clipboard_ownership_unknown" end
 		if content ~= owned and content ~= previous_owned then return false, reason end
 		if not restore() then return false, "clipboard_restore_failed" end
 		return false, reason
 	end
-	if not current() then return fail("destination_changed") end
+	-- Before the sentinel is written there is no clipboard change to undo.
+	if not current() then return false, "destination_changed" end
 	local copied, selected, probe = copy_selection(b, emit_combo, sleep_ms, publication)
 	if not copied then
 		owned, previous_owned = probe, saved.text
@@ -1063,22 +1066,16 @@ function M.transform_selection(transform, emit_combo, sleep_ms, publication)
 
 	local range_changed = false
 	local paste_ok, pasted = pcall(function()
-		if not wait_checked(sleep_ms, SETTLE_MS) then return false end
-		if not current() then return false end
+		if not wait_checked(sleep_ms, SETTLE_MS) or not current() then return end
 		local read_ok, contents = read_backend_checked(b)
-		if not read_ok or contents ~= replacement then return false end
+		if not read_ok or contents ~= replacement then return end
 		if range_observable then
 			local still_ok, primary_now = M.read_primary()
-			if not still_ok or primary_now ~= selected then
-				range_changed = true
-				return false
-			end
+			range_changed = not still_ok or primary_now ~= selected
+			if range_changed then return end
 		end
-		if not current() then return false end
-		if emit_combo("ctrl+v", publication) ~= true then return false end
-		if not current() then return false end
-		if not wait_checked(sleep_ms, RESTORE_DELAY_MS) then return false end
-		return true
+		if not current() or emit_combo("ctrl+v", publication) ~= true or not current() then return end
+		return wait_checked(sleep_ms, RESTORE_DELAY_MS)
 	end)
 	-- Restore only while the replacement is still identifiable as ours.
 	local read_ok, content = read_backend_checked(b)

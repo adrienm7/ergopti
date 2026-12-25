@@ -196,7 +196,7 @@ function M.new(options)
 		end
 		if not check(false) then finish(false); return true end
 		local ok, ready = pcall(stage.prepare)
-		if not ok or ready ~= true or not check(false) then finish(false); return true end
+		if not ok or ready ~= true then finish(false); return true end
 		local original = held.snapshot
 		capture(held.focus, publication.current, function(observed)
 			if not still_holds(observed, original, original.last, original.text) then finish(false); return end
@@ -205,7 +205,7 @@ function M.new(options)
 			write.keys_clean = result.native_cleanup_ok == true
 			local notified = true
 			if payload_written and on_payload then notified = pcall(on_payload) end
-			if not notified or not write.keys_clean or result.ok ~= true or not check(false) then finish(false, result); return end
+			if not notified or not write.keys_clean or result.ok ~= true then finish(false, result); return end
 			local span = { first = original.first, last = original.first + length }
 			capture(held.focus, publication.current, function(inserted)
 				if not still_holds(inserted, original, span.last, text) then finish(false); return end

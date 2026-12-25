@@ -91,7 +91,7 @@ h.describe("clipboard selection transform: another place", function()
 	h.it("types nothing in a field that is not the original, wherever it changes", function()
 		local asked
 		with_document(nil, function(_, s, replace) replace(); asked = s.asked end)
-		h.assert_true(asked >= 14, tostring(asked))
+		h.assert_eq(asked, 13, "each step looks once")
 		for lost_at = 1, asked do
 			with_document({ here = function(count) return count < lost_at end }, function(_, s, replace)
 				h.assert_eq({ replace(), s.text() }, { { false, "destination_changed" }, "mine" }, "lost at " .. lost_at)
