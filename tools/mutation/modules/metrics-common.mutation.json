@@ -560,6 +560,139 @@
 			"original": "767",
 			"replacement": "768",
 			"reason": "The catalogue admits no code above 767, so the lookup answers nil there either way."
+		},
+		{
+			"file": "{metrics}/src/common/perf/hotpath_segments.lua",
+			"source": "assert(_by_name[segment.name] == nil, \"duplicate hot-path segment \" .. segment.name)",
+			"original": "assert(_by_name[segment.name] == nil, \"duplicate hot-path segment \" .. segment.name)",
+			"replacement": "do end",
+			"reason": "The check runs once at load over the constant segment table, which holds no duplicate, empty reason or override, so no input can reach its refusal."
+		},
+		{
+			"file": "{metrics}/src/common/perf/hotpath_segments.lua",
+			"source": "assert(_by_name[segment.name] == nil, \"duplicate hot-path segment \" .. segment.name)",
+			"original": "\"duplicate hot-path segment \"",
+			"replacement": "\"\"",
+			"reason": "The check runs once at load over the constant segment table, which holds no duplicate, empty reason or override, so no input can reach its refusal."
+		},
+		{
+			"file": "{metrics}/src/common/perf/hotpath_segments.lua",
+			"source": "assert(type(segment.why) == \"string\" and segment.why ~= \"\", \"segment without a reason: \" .. segment.name)",
+			"original": "assert(type(segment.why) == \"string\" and segment.why ~= \"\", \"segment without a reason: \" .. segment.name)",
+			"replacement": "do end",
+			"reason": "The check runs once at load over the constant segment table, which holds no duplicate, empty reason or override, so no input can reach its refusal."
+		},
+		{
+			"file": "{metrics}/src/common/perf/hotpath_segments.lua",
+			"source": "assert(type(segment.why) == \"string\" and segment.why ~= \"\", \"segment without a reason: \" .. segment.name)",
+			"original": "and",
+			"replacement": "or",
+			"reason": "The check runs once at load over the constant segment table, which holds no duplicate, empty reason or override, so no input can reach its refusal."
+		},
+		{
+			"file": "{metrics}/src/common/perf/hotpath_segments.lua",
+			"source": "assert(type(segment.why) == \"string\" and segment.why ~= \"\", \"segment without a reason: \" .. segment.name)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The check runs once at load over the constant segment table, which holds no duplicate, empty reason or override, so no input can reach its refusal."
+		},
+		{
+			"file": "{metrics}/src/common/perf/hotpath_segments.lua",
+			"source": "assert(type(segment.why) == \"string\" and segment.why ~= \"\", \"segment without a reason: \" .. segment.name)",
+			"original": "\"segment without a reason: \"",
+			"replacement": "\"\"",
+			"reason": "The check runs once at load over the constant segment table, which holds no duplicate, empty reason or override, so no input can reach its refusal."
+		},
+		{
+			"file": "{metrics}/src/common/perf/hotpath_segments.lua",
+			"source": "assert(segment.slow_ms == nil or (type(segment.measured) == \"string\" and segment.measured ~= \"\"),",
+			"original": "assert(segment.slow_ms == nil or (type(segment.measured) == \"string\" and segment.measured ~= \"\"),\n\t\t\"slow_ms override without its measurement: \" .. segment.name)",
+			"replacement": "do end",
+			"reason": "The check runs once at load over the constant segment table, which holds no duplicate, empty reason or override, so no input can reach its refusal."
+		},
+		{
+			"file": "{metrics}/src/common/perf/hotpath_segments.lua",
+			"source": "assert(segment.slow_ms == nil or (type(segment.measured) == \"string\" and segment.measured ~= \"\"),",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "The check runs once at load over the constant segment table, which holds no duplicate, empty reason or override, so no input can reach its refusal."
+		},
+		{
+			"file": "{metrics}/src/common/perf/hotpath_segments.lua",
+			"source": "assert(segment.slow_ms == nil or (type(segment.measured) == \"string\" and segment.measured ~= \"\"),",
+			"original": "\"string\"",
+			"replacement": "\"\"",
+			"reason": "The check runs once at load over the constant segment table, which holds no duplicate, empty reason or override, so no input can reach its refusal."
+		},
+		{
+			"file": "{metrics}/src/common/perf/hotpath_segments.lua",
+			"source": "assert(segment.slow_ms == nil or (type(segment.measured) == \"string\" and segment.measured ~= \"\"),",
+			"original": "and",
+			"replacement": "or",
+			"reason": "The check runs once at load over the constant segment table, which holds no duplicate, empty reason or override, so no input can reach its refusal."
+		},
+		{
+			"file": "{metrics}/src/common/perf/hotpath_segments.lua",
+			"source": "assert(segment.slow_ms == nil or (type(segment.measured) == \"string\" and segment.measured ~= \"\"),",
+			"original": "~=",
+			"replacement": "==",
+			"reason": "The check runs once at load over the constant segment table, which holds no duplicate, empty reason or override, so no input can reach its refusal."
+		},
+		{
+			"file": "{metrics}/src/common/perf/hotpath_segments.lua",
+			"source": "assert(segment.slow_ms == nil or (type(segment.measured) == \"string\" and segment.measured ~= \"\"),",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The check runs once at load over the constant segment table, which holds no duplicate, empty reason or override, so no input can reach its refusal."
+		},
+		{
+			"file": "{metrics}/src/common/perf/hotpath_segments.lua",
+			"source": "\"slow_ms override without its measurement: \" .. segment.name)",
+			"original": "\"slow_ms override without its measurement: \"",
+			"replacement": "\"\"",
+			"reason": "The check runs once at load over the constant segment table, which holds no duplicate, empty reason or override, so no input can reach its refusal."
+		},
+		{
+			"file": "{metrics}/src/common/perf/hotpath_segments.lua",
+			"source": "pending[depth] = nil",
+			"original": "pending[depth] = nil",
+			"replacement": "do end",
+			"reason": "Opening a frame clears its slot before anything reads it."
+		},
+		{
+			"file": "{metrics}/src/common/perf/phase_stats_core.lua",
+			"source": "local _ring_head = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The ring is read over every slot, so the slot it starts writing at changes nothing."
+		},
+		{
+			"file": "{metrics}/src/common/perf/phase_stats_core.lua",
+			"source": "_ring_head = 0",
+			"original": "_ring_head = 0",
+			"replacement": "do end",
+			"reason": "The ring is emptied, and it is read over every slot wherever writing resumes."
+		},
+		{
+			"file": "{metrics}/src/common/perf/phase_stats_core.lua",
+			"source": "_ring_head = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The ring is read over every slot, so the slot it starts writing at changes nothing."
+		},
+		{
+			"file": "{metrics}/src/common/perf/phase_stats_core.lua",
+			"source": "if elapsed_ns > phase.max then phase.max = elapsed_ns end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Assigning an equal maximum changes nothing."
+		},
+		{
+			"file": "{metrics}/src/common/perf/phase_stats_core.lua",
+			"source": "table.sort(entry.counters, function(a, b) return a.name < b.name end)",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Counter names are unique keys, so no two compared entries are equal."
 		}
 	]
 }
