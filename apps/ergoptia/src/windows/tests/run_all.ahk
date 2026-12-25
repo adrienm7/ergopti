@@ -1730,6 +1730,7 @@ global _AhkSubDir := ""
 #Include unit/metrics/engine/privacy/test_text_cipher.ahk
 #Include unit/metrics/engine/privacy/test_vault.ahk
 #Include unit/metrics/engine/privacy/test_transfer.ahk
+#Include unit/metrics/engine/privacy/test_held_transfer_file.ahk
 #Include unit/metrics/engine/journal/test_sealing.ahk
 #Include unit/metrics/engine/journal/test_set_aside_rows.ahk
 #Include unit/metrics/engine/privacy/test_text_migration.ahk

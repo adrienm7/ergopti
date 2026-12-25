@@ -51,8 +51,9 @@ _KL_Backup_State() {
 		Value := JsonParse(FSReadStrict(_KL_Backup_StatePath()))
 		if (Value is Map) && Value.Get("folder", "") is String {
 			KLBackup.state["folder"] := Value.Get("folder", "")
-			if Value.Get("copied_at", 0) is Number
-				KLBackup.state["copied_at"] := Integer(Value["copied_at"])
+			CopiedAt := Value.Get("copied_at", 0)
+			if CopiedAt is Number
+				KLBackup.state["copied_at"] := Integer(CopiedAt)
 		}
 	} catch as Err {
 		LoggerWarn("Keystats", "The remembered copy folder is unreadable: {1}.", Err.Message)
