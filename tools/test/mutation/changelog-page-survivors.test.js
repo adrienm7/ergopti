@@ -11,7 +11,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { loadPage } from './lib/changelog-dom.js';
+import { loadPage, release } from './lib/changelog-dom.js';
 import { FEED } from './lib/changelog-feed.js';
 
 test('a channel without a label leaves its placeholder empty', () => {
@@ -49,5 +49,37 @@ test('a feed the host delivers is offered to the host updater', () => {
 	assert.deepEqual(
 		page.take().map((message) => message.action),
 		['install_through_updater']
+	);
+});
+
+test('only the whole of an error key of this page is looked up', () => {
+	const strings = {
+		'changelog_window.error_network': 'E-network',
+		'other.changelog_window.error_parse': 'leaked',
+		'changelog_window.error_parse.other': 'leaked'
+	};
+	for (const key of Object.keys(strings).slice(1)) {
+		const page = loadPage({ host: 'document', strings });
+		page.respond({ action: 'releases_error', error_key: key });
+		assert.equal(page.text('error-text'), 'E-network', key);
+	}
+});
+
+test('an empty answer of the host changes nothing', () => {
+	const page = loadPage({ host: 'document' });
+	page.respond(null);
+	assert.equal(page.display('error-overlay'), 'none');
+});
+
+test('an interim list is never handed to the host updater, whatever it was read from', () => {
+	const page = loadPage({
+		globals: { __installed_version: '1.0.0', __feed_install_handoff: true }
+	});
+	page.g.injectReleases([release('v2.0.0')], 'main', true, true);
+	page.take();
+	page.g.requestInstall();
+	assert.deepEqual(
+		page.take().map((message) => message.action),
+		['install_release']
 	);
 });
