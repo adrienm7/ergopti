@@ -147,7 +147,7 @@ final class KeyboardView extends View {
     }
     private void drawBar(Canvas c) {
         float top = 5 * dp, bottom = bar - 3 * dp, w = getWidth();
-        gearBox.set(w - 48 * dp, top, w - 4 * dp, bottom); text(c, "⚙", gearBox.centerX(), gearBox.centerY(), 22 * dp, 40 * dp, cInk, false);
+        gearBox.set(w - 48 * dp, top, w - 4 * dp, bottom); text(c, "⚙\ufe0e", gearBox.centerX(), gearBox.centerY(), 22 * dp, 40 * dp, cInk, false);
         p.setTypeface(Typeface.DEFAULT_BOLD); p.setTextSize(14 * dp);
         String n = cut(layout.name, w * .32f) + "  ▾"; float nw = p.measureText(n) + 22 * dp;
         nameBox.set(4 * dp, top, 4 * dp + nw, bottom); p.setColor(see(cFn)); c.drawRoundRect(nameBox, round, round, p);

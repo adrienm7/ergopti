@@ -86,6 +86,19 @@ final class Hotstrings {
         return null;
     }
 
+    /** The output in the casing `typed`, the beginning of the trigger, announces; null when typing the rest would replace nothing. */
+    static String cased(Entry e, String typed) {
+        if ((e.flags & FOLD) != 0) return e.output;
+        if ((e.flags & STRICT) != 0) return e.trigger.startsWith(typed) ? e.output : null;
+        String l = lower(typed);
+        return typed.equals(l) ? e.output : typed.equals(title(l)) ? title(e.output) : typed.equals(upper(l)) ? upper(e.output) : null;
+    }
+    /** The trigger as it stands once its rest is typed in the same casing. */
+    static String shown(Entry e, String typed) {
+        String rest = e.trigger.length() > typed.length() ? e.trigger.substring(typed.length()) : "";
+        return typed + (typed.length() > 1 && typed.equals(upper(typed)) && !typed.equals(lower(typed)) && (e.flags & (FOLD | STRICT)) == 0 ? upper(rest) : rest);
+    }
+
     private static String bare(String s) { return s.endsWith(MAGIC) ? s.substring(0, s.length() - 1) : s; }
 
     /** What typing `key` after `before` replaces, or null when the key is typed as it is. */
@@ -117,7 +130,7 @@ final class Hotstrings {
         if (word.length() < 2) return r;
         String w = lower(word);
         List<Entry> c = new ArrayList<Entry>();
-        for (Entry e : all) if (e.lower.startsWith(w) && e.output.indexOf('\n') < 0 && !e.output.equals(e.trigger)) c.add(e);
+        for (Entry e : all) if (e.lower.startsWith(w) && cased(e, word) != null && e.output.indexOf('\n') < 0 && !e.output.equals(e.trigger)) c.add(e);
         Collections.sort(c, new Comparator<Entry>() {
             public int compare(Entry a, Entry b) {
                 return a.priority != b.priority ? b.priority - a.priority : a.trigger.length() != b.trigger.length() ? a.trigger.length() - b.trigger.length() : a.seq - b.seq;
