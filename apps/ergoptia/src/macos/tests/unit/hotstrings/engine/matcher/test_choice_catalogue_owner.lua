@@ -83,3 +83,17 @@ helpers.describe("hotstring matcher re-export", function()
 		helpers.assert_eq(type(Engine.end_beats_auto), "function")
 	end)
 end)
+
+helpers.describe("hotstring choice catalogue: what it logs", function()
+	helpers.it("says once, under its own name, that the catalogue is published", function()
+		helpers.with_fresh_modules({ NAME, "core.logger.engine.logger" }, function()
+			local lines = {}
+			package.loaded["core.logger.engine.logger"] = setmetatable({}, { __index = function(_, level)
+				return function(tag, message) lines[#lines + 1] = { level, tag, message } end
+			end })
+			require(NAME).publish(lookup)
+			helpers.assert_eq(lines, { { "success", "hotstrings.engine.matcher.choice_catalogue",
+				"Hotstring choice catalogue published." } })
+		end)
+	end)
+end)

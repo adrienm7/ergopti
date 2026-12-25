@@ -261,3 +261,69 @@ helpers.describe("macOS template sequence: stops, part 2 (template-sequence-stop
 		helpers.assert_eq(refusal, nil)
 	end)
 end)
+
+helpers.describe("macOS template sequence: what is left behind (template-sequence-left)", function()
+	helpers.it("names an operation of no known kind (template-sequence-left)", function()
+		local f = world()
+		local ok, err = pcall(prepare, f, { { sing = true } })
+		helpers.assert_eq(ok, false)
+		helpers.assert_eq(err, "a rendered template operation has no known kind")
+	end)
+
+	helpers.it("adds no fence when the head or the list asks for none (template-sequence-left)", function()
+		for _, ops in ipairs({ { { beep = true } }, { { text = "a" }, { beep = true } },
+			{ { beep = true }, { text = "a" }, { beep = true } } }) do
+			local f = world({ fence = "none" })
+			run(f, ops)
+			helpers.assert_eq(f.timer.delays, { 0 })
+		end
+	end)
+
+	helpers.it("lets the head settle before a single remaining operation (template-sequence-left)", function()
+		local f = world({ fence = 0.25 })
+		run(f, { { text = "a" }, { beep = true } })
+		helpers.assert_eq(f.timer.delays, { 0.25 })
+	end)
+
+	helpers.it("marks a key with modifiers as a chord (template-sequence-left)", function()
+		local f = world()
+		run(f, { { key = "cmd+v" } })
+		helpers.assert_eq(f.batches[1][1].kind, "chord")
+	end)
+
+	helpers.it("cancels only a timer that is still pending (template-sequence-left)", function()
+		local function counting()
+			local f, cancels = world(), { count = 0 }
+			local cancel = f.timer.cancel
+			f.timer.cancel = function(handle) cancels.count = cancels.count + 1; return cancel(handle) end
+			return f, cancels
+		end
+		local f, cancels = counting()
+		local idle = prepare(f, { { beep = true } })
+		idle.cancel("paused")
+		helpers.assert_eq(cancels.count, 0, "none was armed")
+		local pending = prepare(f, { { beep = true } })
+		pending.settled()
+		pending.cancel("paused")
+		pending.cancel("again")
+		helpers.assert_eq(cancels.count, 1, "an armed one is cancelled once")
+		local done, late = counting()
+		local _, _, execution = run(done, { { beep = true } })
+		execution.cancel("paused")
+		helpers.assert_eq(late.count, 0, "a fired timer is not cancelled")
+	end)
+end)
+
+helpers.describe("macOS template sequence: what is released (template-sequence-release)", function()
+	helpers.it("keeps no finished sequence alive (template-sequence-release)", function()
+		local f = world()
+		local held = setmetatable({}, { __mode = "v" })
+		do
+			local _, _, execution = run(f, { { beep = true } })
+			held[1] = execution
+		end
+		collectgarbage("collect")
+		collectgarbage("collect")
+		helpers.assert_nil(held[1])
+	end)
+end)

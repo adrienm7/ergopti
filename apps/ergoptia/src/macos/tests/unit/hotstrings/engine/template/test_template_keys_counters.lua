@@ -159,6 +159,7 @@ helpers.describe("macOS template counters (template-counters)", function()
 			helpers.assert_eq(#world.writes, 0, "the user's file is never overwritten")
 			helpers.assert_eq(#world.reads, 1, "a failure is remembered")
 			helpers.assert_eq(#errors(world), 1)
+			helpers.assert_eq(world.lines[#world.lines].tag, "hotstrings.template.counters")
 			helpers.assert_true(errors(world)[1]:find(case.why, 1, true) ~= nil, errors(world)[1])
 		end
 	end)

@@ -88,6 +88,8 @@ helpers.describe("selected text for a new hotstring: its outcomes", function()
 		local record = capture({ front = FRONT, copied = "x", pasteboard = "..{" .. MARK .. "}" })
 		helpers.assert_eq(record.counted, false)
 		helpers.assert_eq(record.uti, "org.chromium.web-custom-data")
+		helpers.assert_eq(capture({ front = FRONT, copied = "x", pasteboard = MARK }).counted, false,
+			"a mark at the first byte counts")
 		for _, world in ipairs({ { pasteboard = '"isFromEmptySelection":true' }, { pasteboard = 7 }, {},
 			{ pasteboard_fails = true } }) do
 			world.front, world.copied = FRONT, "x"

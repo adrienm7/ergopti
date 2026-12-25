@@ -23,7 +23,10 @@ local function with_adapter(name, fake, body, modules)
 	local ok, failure = pcall(helpers.with_fresh_modules, names, function()
 		local logs = {}
 		package.loaded["core.logger.engine.logger"] = setmetatable({}, { __index = function(_, level)
-			return function(_, message, ...) logs[#logs + 1] = level .. " " .. string.format(message, ...) end
+			return function(tag, message, ...)
+				logs[#logs + 1] = level .. " " .. string.format(message, ...)
+				logs.tag = tag
+			end
 		end })
 		for module, double in pairs(modules or {}) do package.loaded[module] = double end
 		body(require(name), logs)
@@ -55,6 +58,7 @@ helpers.describe("front application adapter", function()
 		with_adapter(FRONT, front_of(function() return nil end), function(Front)
 			helpers.assert_eq({ Front.frontmost_bundle_id() }, { true })
 			helpers.assert_eq({ Front.frontmost_identity() }, { true })
+			helpers.assert_eq(select("#", Front.frontmost_identity()), 3, "read, bundle and name, both absent")
 		end)
 		with_adapter(FRONT, front_of(raises), function(Front)
 			helpers.assert_eq((Front.frontmost_bundle_id()), false)
@@ -115,6 +119,13 @@ helpers.describe("template desktop adapter: the window and the machine", functio
 		with_adapter(DESKTOP, desktop(nil), function(Desktop)
 			helpers.assert_nil(Desktop.frontmost(true))
 			helpers.assert_nil(Desktop.address_bar(function() return "never" end))
+		end)
+		local asked = 0
+		local fake = desktop(nil)
+		fake.axuielement = { applicationElement = function() asked = asked + 1; error("no application") end }
+		with_adapter(DESKTOP, fake, function(Desktop)
+			helpers.assert_nil(Desktop.address_bar(function() return "never" end))
+			helpers.assert_eq(asked, 0, "Accessibility is not asked without an application")
 		end)
 	end)
 
@@ -192,7 +203,8 @@ helpers.describe("template desktop adapter: what it starts", function()
 		end)
 		with_adapter(DESKTOP, { sound = { getByName = function() return nil end } }, function(Desktop, logs)
 			helpers.assert_eq(Desktop.beep(), false)
-			helpers.assert_eq(logs, { "warn The system sound Funk is unavailable; no beep was played." })
+			helpers.assert_eq(logs, { "warn The system sound Funk is unavailable; no beep was played.",
+				tag = "hotstrings.adapters.template_desktop" })
 		end)
 		with_adapter(DESKTOP, { sound = { getByName = function() return { play = raises } end } }, function(Desktop)
 			helpers.assert_eq(Desktop.beep(), false)
