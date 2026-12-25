@@ -142,7 +142,7 @@ _KL_ReadRecoveryText(Path, Offset := 0, TailBytes := 0) {
 	try {
 		Length := Fh.Length
 		Position := TailBytes ? Max(Fh.Pos, Length - TailBytes) : Min(Max(Fh.Pos, Offset), Length)
-		Fh.Pos := Position
+		Fh.Seek(Position)
 		Remaining := Length - Position
 		if !Remaining
 			return ""

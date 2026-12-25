@@ -47,7 +47,7 @@ calls:core metrics/engine/capture/clipboard.ahk 6
 calls:core metrics/engine/capture/device.ahk 2
 calls:core metrics/engine/journal/event_id.ahk 3
 calls:core metrics/engine/journal/ingest.ahk 1
-calls:core metrics/engine/journal/journal.ahk 7
+calls:core metrics/engine/journal/journal.ahk 6
 calls:core metrics/engine/journal/io.ahk 2
 calls:core metrics/engine/capture/password.ahk 2
 calls:core metrics/engine/journal/prefetch.ahk 16
