@@ -1054,8 +1054,8 @@ local function _forward_raw(ev, source)
 		return true, receipt
 	end
 	_forwarded_down[key] = prior
-	M.emergency_stop(string.format("raw ownership settlement failed (code=%d value=%d): %s",
-		ev.code, ev.value, receipt.disposition))
+	M.emergency_stop(string.format("raw ownership settlement failed (value=%d): %s",
+		ev.value, receipt.disposition))
 	return false
 end
 

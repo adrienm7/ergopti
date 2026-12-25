@@ -361,7 +361,7 @@ local function outputs_of(e, actions)
 		else
 			local target, flags = key_target(e, action)
 			if target == nil then
-				Logger.error(LOG, "The emulated key %s has no key code.", tostring(action.key))
+				Logger.error(LOG, "An emulated key has no key code.")
 			else
 				if _session ~= nil then Emulation.reset(_session) end
 				outputs[#outputs + 1] = { type = "key", key_code = target, flags = flags }

@@ -92,7 +92,7 @@
 			"platform": "linux",
 			"file": "apps/ergoptia/src/linux/platform/input/keyboard_hook.lua",
 			"symbol": "local function _dispatch_post_remap(ev, source)",
-			"sha256": "7d3629df95c01a86f691840f872705d27d582219de3616343f96adf9b2479ceb"
+			"sha256": "1825a9b670c10e2124c1a2b4d470babae291672238f84dcb3eb70b5b6f3b98be"
 		},
 		{
 			"id": "windows-layout-emulation",
@@ -106,14 +106,14 @@
 			"platform": "macos",
 			"file": "apps/ergoptia/src/macos/layouts/engine/registry/emulation.lua",
 			"symbol": "function M.key_down(e, key_code)",
-			"sha256": "6c53cd7e03d432ce94250d5fc7a2e212f0d81765abc29448912c3fe088cc6a89"
+			"sha256": "7f859cf548ba216e0982a97005c1c6339ed2b841c443879a3062e5e1aeb16ede"
 		},
 		{
 			"id": "linux-layout-emulation",
 			"platform": "linux",
 			"file": "apps/ergoptia/src/linux/layouts/engine/registry/emulation.lua",
 			"symbol": "function M.on_key(detail)",
-			"sha256": "dc397e3b2fb25278a6ee91d3230b3913c6eebfd6498877d36bd6c7d854f2b69f"
+			"sha256": "5a979f545307fba452c12881892b2b83bb8b3c72dd432d4e6591a490413ca1a2"
 		}
 	],
 	"behaviors": [
