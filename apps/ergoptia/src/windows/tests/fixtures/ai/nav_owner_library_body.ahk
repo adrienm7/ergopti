@@ -303,7 +303,7 @@ _LNLC_Started() {
 	_LNLB.Answers["ErgoptiNav_Start"] := (Args) => (Calls.Push(Args[2] . " " . Args[4]), 0)
 	_LOCH_Equal(1, Start())
 	_LOCH_Equal("1234 32855", Calls[1])
-	_LOCH_Equal("ErgoptiNav_Start | key port Closure", SubStr(_LOCH_Take(), 1, 36), "the press ledger is published")
+	_LOCH_Equal("ErgoptiNav_Start | key port Closure", SubStr(_LOCH_Take(), 1, 35), "the press ledger is published")
 	_LNLB_Registers(-11)
 	_LNLB_Refused("Terminal route metadata registration was not admitted at startup.", Start)
 	_LOCH_Take()
