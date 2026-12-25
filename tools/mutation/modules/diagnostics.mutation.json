@@ -2237,6 +2237,83 @@
 			"original": "debt = true",
 			"replacement": "do end",
 			"reason": "Rows held for a restore stay suspended until removed: a session and a handoff cannot overlap."
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/log_openers.lua",
+			"source": "if type(attributes) ~= \"table\" then return \"error\" end",
+			"original": "\"error\"",
+			"replacement": "nil",
+			"reason": "The caller only tells present and absent apart from everything else."
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/log_openers.lua",
+			"source": "if type(attributes) ~= \"table\" then return \"error\" end",
+			"original": "\"error\"",
+			"replacement": "\"\"",
+			"reason": "The caller only tells present and absent apart from everything else."
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/log_openers.lua",
+			"source": "if not followed or type(target) ~= \"table\" then return \"error\" end",
+			"original": "\"error\"",
+			"replacement": "nil",
+			"reason": "The caller only tells present and absent apart from everything else."
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/log_openers.lua",
+			"source": "if not followed or type(target) ~= \"table\" then return \"error\" end",
+			"original": "\"error\"",
+			"replacement": "\"\"",
+			"reason": "The caller only tells present and absent apart from everything else."
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/log_openers.lua",
+			"source": "return attributes.mode == \"file\" and \"present\" or \"error\"",
+			"original": "\"error\"",
+			"replacement": "\"\"",
+			"reason": "The caller only tells present and absent apart from everything else."
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/adapters/reload_breadcrumb.lua",
+			"source": "if not ok or not handle then return false end",
+			"original": "not ok or not handle",
+			"replacement": "false",
+			"reason": "A handle that did not open fails every call inside the protected ones, which answers false."
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/adapters/reload_breadcrumb.lua",
+			"source": "if not ok or not handle then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A handle that did not open fails every call inside the protected ones, which answers false."
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/helpers.lua",
+			"source": "local lower = type(name) == \"string\" and name:lower() or \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither substitute names a kind of device."
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/helpers.lua",
+			"source": "if lower:find(entry.pattern, 1, true) then return entry.kind end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The kind names hold no pattern character, so both finds answer alike."
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/error_dialog.lua",
+			"source": "session.controller = nil",
+			"original": "session.controller = nil",
+			"replacement": "do end",
+			"reason": "A retired session is dropped and never retired again; this only frees a reference."
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/field_check/field_report_window.lua",
+			"source": "if _webview ~= nil then close_window() end",
+			"original": "_webview ~= nil",
+			"replacement": "true",
+			"reason": "Without a window, closing has no view and no owner to act on."
 		}
 	]
 }

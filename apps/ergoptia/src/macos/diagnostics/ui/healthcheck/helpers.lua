@@ -169,8 +169,8 @@ function H.collect_hardware()
 		local main = hs.screen.mainScreen()
 		local list = {}
 		for _, screen in ipairs(hs.screen.allScreens()) do
-			local text = describe_display(screen, main)
-			if text then list[#list + 1] = text end
+			-- A screen with no description appends nothing
+			list[#list + 1] = describe_display(screen, main)
 		end
 		return list
 	end)
