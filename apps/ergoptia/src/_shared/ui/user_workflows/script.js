@@ -842,7 +842,7 @@ window.onImagePicked = function (result) {
 window.onParameterPicked = function (result) {
 	const asking = _asking;
 	_asking = null;
-	if (!asking || result.target !== asking.action || asking.step.action !== asking.action) return;
+	if (!StepValue.answers(asking, result, current())) return;
 	setStepValue(asking.step, result.value);
 	renderEditor();
 	const button = document.getElementById(asking.focusId);
