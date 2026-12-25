@@ -11,6 +11,7 @@ global _SEND_INPUT_VOCABULARY_JSON := FileRead(_SharedDir . "\shortcuts\data\act
 global _SEND_INPUT_VOCABULARY := JsonParse(_SEND_INPUT_VOCABULARY_JSON)
 global TEXT_SENDER_SEND_LEVEL := 0
 global HSE_Buffer := "", _PrefixBuffer := "", HSE_Suppressed := 0, HSE_FinalNoOpPending := false
+global HSE_LongerRecord := "", HSE_LongerWin := "", HSE_LongerWaiting := ""
 global HSE_StartIsWordBoundary := false, HSE_StartIsLineStart := false
 global HSE_ArrowResetsWord := true, HSE_ShortcutResetsWord := true, HSE_TapHoldResetsWord := true
 global _TH_OwnedModifiers := Map(), LayerEnabled := false, _TapHoldTapInDispatch := ""
@@ -24,6 +25,16 @@ global _AHK_SendBatch := _SNK_NativeSend
 _SNK_Require(Condition, Message) {
 	if !Condition
 		throw Error(Message)
+}
+; The sender catches what fails and logs it: without its words, a function this
+; composition lacks read as an output nobody sent.
+_SNK_ErrorText() {
+	global _SNK
+	Text := ""
+	for Entry in _SNK.Errors
+		for Part in Entry
+			Text .= " | " . (IsObject(Part) ? Type(Part) : Part)
+	return Text
 }
 LoggerError(Args*) {
 	global _SNK
@@ -84,7 +95,7 @@ _SNK_Main() {
 			. " finishes=" . _SNK.Finishes . " hides=" . _SNK.Hides
 			. " expected_units=" . StrLen(Value) . " received_units=" . StrLen(Observed) . "`n", "*")
 		_SNK_Require(Accepted && _SNK.Errors.Length == 0 && _SNK.Payloads.Length == 1,
-			"The actual parser/emitter and native sender must admit one output without errors.")
+			"The actual parser/emitter and native sender must admit one output without errors." . _SNK_ErrorText())
 		_SNK_Require(_SNK.Critical && _PrefixInputContextGeneration == 1 && _PrefixContentGeneration == 1
 			&& _SNK.Finishes == 1 && _SNK.Hides == 1,
 			"The real default-policy synthetic commit/send/prefix finalizer must execute.")
