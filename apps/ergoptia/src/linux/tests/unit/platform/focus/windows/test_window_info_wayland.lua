@@ -186,7 +186,7 @@ helpers.describe("window_info under Wayland: what cannot be asked", function()
 		local name = "core.text.engine.json"
 		local preload = package.preload[name]
 		package.preload[name] = function() error("no decoder here") end
-		for _, decoder in ipairs({ false, "decoder", { decode = "decoder" } }) do
+		for _, decoder in ipairs({ false, 7, "decoder", { decode = "decoder" } }) do
 			local session = speaking("niri", '{"id":5,"app_id":"editor"}')
 			helpers.assert_eq(Session.with({ [name] = decoder }, focus, session), { info("", "") })
 			helpers.assert_eq(Session.written(session.lines), { "warn " .. TAG, "warn " .. TAG }, "the decoder, then the session")

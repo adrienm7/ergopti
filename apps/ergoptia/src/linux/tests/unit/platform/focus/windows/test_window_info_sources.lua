@@ -82,6 +82,8 @@ helpers.describe("window_info: the desktop's own focus source", function()
 		local session = started(GNOME, { family = "weston", window = { class = "a", title = "b", id = "1" } })
 		helpers.assert_eq({ session.window.focused_snapshot() }, { info("", "") })
 		helpers.assert_eq(session.lines[1].level, "error")
+		helpers.assert_eq(session.window.getFocused(), info("", ""))
+		helpers.assert_true(session.lines[2].text:find("without an identity prefix", 1, true) ~= nil, "the reason is written")
 	end)
 end)
 
@@ -203,6 +205,11 @@ helpers.describe("window_info: the privacy context of a field", function()
 		end
 		helpers.assert_nil(context(nil, "frame"))
 		helpers.assert_nil(context(nil, nil, "field"))
+		for _, value in ipairs({ false, 7 }) do
+			local session = started({ kind = "wayland", desktop = "GNOME" }, {})
+			helpers.assert_nil(session.window._privacy_context_from_snapshot(FIELD, value), "no frame to compare")
+			helpers.assert_nil(session.window._privacy_context_from_snapshot(value, frame()), "no field to compare")
+		end
 	end)
 
 	helpers.it("needs a conclusive reading of the bus", function()
