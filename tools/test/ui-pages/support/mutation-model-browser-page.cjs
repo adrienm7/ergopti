@@ -368,23 +368,4 @@ function pageOfRows(models, extra = {}) {
 	return page;
 }
 
-module.exports = {
-	LOCAL,
-	REMOTE,
-	pageOfRows,
-	open,
-	expanded,
-	sectionPage,
-	quietPage,
-	API,
-	API2,
-	MLX,
-	OLLAMA,
-	pageWith,
-	Element,
-	STRINGS,
-	PAGE_IDS,
-	loadPage,
-	event,
-	plain
-};
+module.exports = { API, loadPage, event };

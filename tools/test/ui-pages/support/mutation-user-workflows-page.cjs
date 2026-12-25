@@ -28,6 +28,13 @@ const { withMutant } = require('../../support/mutant-sandbox.cjs');
 const { Document, dispatch, outline, plain } = require('./mutation-user-workflows-document.cjs');
 
 const PAGE_DIR = 'user_workflows';
+const PAGE_SCRIPTS = [
+	'host_bridge.js',
+	'workflow_model.js',
+	'program_parameter.js',
+	`${PAGE_DIR}/step_value.js`,
+	`${PAGE_DIR}/script.js`
+];
 const BRIDGE_NAME = 'hsWorkflows';
 
 /** @param {string} name A file of _shared/ui. @returns {string} Its text. */
@@ -91,14 +98,7 @@ function loadPage({ random = [] } = {}) {
 		if (draws.length === 0) throw new Error('the page drew more random numbers than expected');
 		return draws.shift();
 	};
-	for (const file of [
-		'host_bridge.js',
-		'workflow_model.js',
-		'program_parameter.js',
-		`${PAGE_DIR}/step_value.js`,
-		`${PAGE_DIR}/script.js`
-	])
-		vm.runInContext(readUi(file), context, { filename: file });
+	for (const file of PAGE_SCRIPTS) vm.runInContext(readUi(file), context, { filename: file });
 
 	const page = {
 		document,
