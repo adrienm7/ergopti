@@ -11,6 +11,7 @@ return {
 	"tests.unit.diagnostics.adapters.test_session_check_ports_behaviour",
 	"tests.unit.diagnostics.adapters.test_setup_check_ports_behaviour",
 	"tests.unit.diagnostics.adapters.test_tray_check_ports_behaviour",
+	"tests.unit.diagnostics.engine.test_engine_edges_behaviour_contract",
 	"tests.unit.diagnostics.engine.field_check.test_field_report_behaviour_contract",
 	"tests.unit.diagnostics.engine.field_check.test_report_behaviour_contract",
 	"tests.unit.diagnostics.engine.field_check.test_session_check_behaviour",

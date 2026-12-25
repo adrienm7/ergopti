@@ -126,7 +126,8 @@ function M.new(writer, capability, captured_observer, captured_retirement_observ
 	local function drain(token)
 		while not debt and #pending > 0 do
 			local row = table.remove(pending, 1)
-			if not edge(token, row[1], row[2], row[3], row[4]).ok then debt = true end
+			-- A release that fails records the debt itself, through wire
+			edge(token, row[1], row[2], row[3], row[4])
 		end
 		return not debt
 	end
@@ -280,7 +281,7 @@ function M.new(writer, capability, captured_observer, captured_retirement_observ
 	--- The final RAM join rejects a getter that reenters or retires this owner.
 	--- @return boolean current Original admitted transport and exact acknowledged roster.
 	function broker.output_current()
-		if not capability or retired or observing or debt or busy or reservation
+		if not capability or retired or observing or debt or busy
 			or next(pending) or next(lifted) or type(original_output_view) ~= "function"
 			or rawget(writer, "output_view") ~= original_output_view or type(original_observer) ~= "function"
 			or rawget(writer, "capture_output_observer") ~= original_observer_factory then return false end
@@ -293,15 +294,15 @@ function M.new(writer, capability, captured_observer, captured_retirement_observ
 		if valid then
 			local seen = 0
 			for index, code in pairs(view.down) do
-				if type(index) ~= "number" or index % 1 ~= 0 or index < 1 or index > #expected
-					or expected[index] ~= code then valid = false; break end
+				-- Any key that is no index of the roster reads nil there
+				if expected[index] ~= code then valid = false; break end
 				seen = seen + 1
 			end
 			valid = valid and seen == #expected
 		end
 		local observed, issuer_current = pcall(original_observer, capability, cursor, expected)
 		observing = false
-		return valid and observed and issuer_current == true and not retired and not debt and not busy and not reservation
+		return valid and observed and issuer_current == true and not retired and not debt and not busy
 			and next(pending) == nil and next(lifted) == nil and observation_revision == revision
 			and epoch == cursor and equal(codes(down), expected)
 			and rawget(writer, "output_view") == original_output_view

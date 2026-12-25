@@ -2209,6 +2209,34 @@
 			"original": "nil, false",
 			"replacement": "nil",
 			"reason": "The callers read the second result as a boolean, and nil reads as false."
+		},
+		{
+			"file": "{ergoptia.shared}/diagnostics/engine/healthcheck/configuration.lua",
+			"source": "local _, continuation = text:gsub(\"[\\128-\\191]\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Only the count of matches is read, not the replaced text."
+		},
+		{
+			"file": "{ergoptia.shared}/diagnostics/engine/reports/issue_report.lua",
+			"source": "local longest = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A fence is at least three backticks, so a longest run of one changes nothing."
+		},
+		{
+			"file": "{ergoptia.shared}/diagnostics/engine/field_run/in_app.lua",
+			"source": "if name:sub(1, #M.PREFIX) == M.PREFIX and (latest == nil or name > latest) then latest = name end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "A folder is listed once, so no name equals the latest one."
+		},
+		{
+			"file": "{ergoptia.shared}/platform/input/modifier_custody.lua",
+			"source": "if row.state ~= \"suspended\" then debt = true; return nil end",
+			"original": "debt = true",
+			"replacement": "do end",
+			"reason": "Rows held for a restore stay suspended until removed: a session and a handoff cannot overlap."
 		}
 	]
 }

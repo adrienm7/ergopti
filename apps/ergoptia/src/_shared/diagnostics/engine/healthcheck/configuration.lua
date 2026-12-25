@@ -129,8 +129,8 @@ function M.rows(features, document, driver, limit)
 	local rows = {}
 	local function add(path, value, enum_values, default)
 		if is_default(value, default) then return end
-		local row = reduce(path, value, enum_values)
-		if row then rows[#rows + 1] = row end
+		-- A value with no row appends nothing
+		rows[#rows + 1] = reduce(path, value, enum_values)
 	end
 	for _, feature in ipairs(features) do
 		local applies = false
