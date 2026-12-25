@@ -41,7 +41,7 @@ class Story {
 	static Tell(Label, Work, From := "") {
 		try Answer := Work.Call()
 		catch as Err
-			Answer := "raised " . Type(Err) . " " . Err.Message
+			Answer := "raised " . Type(Err) . " " . Err.Message . (Err.Extra == "" ? "" : " at " . Err.What . " [" . Err.Extra . "]")
 		if From != "" && !(this.Mark := RegExMatch(this.Trace, " (" . From . ")"))
 			this.Mark := StrLen(this.Trace) + 1
 		FileAppend(Label . ": " . Answer . (A_IsCritical ? " CRITICAL" : "") . " |" . StrReplace((this.Tidy)(SubStr(this.Trace, this.Mark || 1)), "`n", "\n") . "`n", A_Args[1], "UTF-8-RAW")
