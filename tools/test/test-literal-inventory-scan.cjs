@@ -382,7 +382,12 @@ function gates(repo) {
 	gate('test-unrelated.cjs', '');
 	gate('helper-shared.cjs', '');
 	gate('test-shared.txt', '');
-	repo.write('package.json', `"node ${test}/test-b-shared.cjs" "node ${test}/test-a-parity.cjs"`);
+	repo.write(
+		'package.json',
+		JSON.stringify({
+			scripts: { a: `node ${test}/test-b-shared.cjs`, b: `node ${test}/test-a-parity.cjs` }
+		})
+	);
 	repo.write(`${test}/features/x/suite.json`, `"${test}/test-a-parity.cjs"`);
 	repo.write(`${test}/features/y/suite.json`, `"${test}/test-e-vectors.cjs"`);
 	repo.write(`${test}/features/z/notes.json`, `"${test}/test-c-tree.cjs"`);
