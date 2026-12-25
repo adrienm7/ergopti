@@ -311,6 +311,7 @@ KLPF_ReapOrphanRangeStages(Directory := A_Temp) {
 
 KLPF_InitializeCleanup() {
 	return KLPF_ReapOrphanRangeStages() && KLPF_ReapOrphanRangeMounts() && KLPF_ReapOrphanPrefetchStages()
+		&& KLPF_ReapOrphanPrivateReads()
 }
 
 KLPF_ReapOrphanRangeMounts(Directory := A_Temp) {
@@ -352,6 +353,23 @@ KLPF_ReapOrphanPrefetchStages(Directory := A_Temp) {
 		; A PID reused by another process is conservative retention, never proof
 		; that the old owner's stage is safe to remove.
 		if ProcessExist(OwnerPid)
+			continue
+		KLPF_DeletePrivateStage(A_LoopFileFullPath)
+	}
+	return true
+}
+
+; The stages of the private reads and the scratch copies of an unfinished write:
+; they hold typed words, so none outlives the driver that asked for them.
+KLPF_ReapOrphanPrivateReads(Directory := A_Temp) {
+	Pattern := "^ergopti_(?:studio_ngrams|metrics_range_(?:typing|apps|usage))\.stage\.([1-9]\d{0,9})\."
+		. "[0-9A-Fa-f]{8}(?:-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}\.[1-9]\d*\.json(?:\.[1-9]\d*-[1-9]\d*\.tmp)?$"
+	Loop Files Directory . "\ergopti_*.stage.*.json*", "F" {
+		if !RegExMatch(A_LoopFileName, Pattern, &Match)
+			continue
+		OwnerPid := Integer(Match[1])
+		; A number no process can have, or one that is in use, proves nothing.
+		if OwnerPid > 0xFFFFFFFF || ProcessExist(OwnerPid)
 			continue
 		KLPF_DeletePrivateStage(A_LoopFileFullPath)
 	}
