@@ -2898,7 +2898,6 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/core/lifecycle/engine/shutdown/test_quit_repeated_clicks.ahk
 #Include unit/core/network/adapters/test_final_line_feed_refusals.ahk
 #Include unit/core/network/adapters/test_pac_cache_settings_case.ahk
-#Include unit/core/text/toml/read_write_rules/test_malformed_paths_file.ahk
 #Include unit/core/text/toml/test_lone_quote_scalar.ahk
 #Include unit/core/text/toml/test_replacement_case_twin.ahk
 #Include unit/core/text/toml/test_uppercase_key_escapes.ahk

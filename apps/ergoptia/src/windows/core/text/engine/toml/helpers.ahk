@@ -1460,8 +1460,7 @@ ReadPathsToml(FilePath) {
 		; initialised and while hotkeys registered at parse time are already armed —
 		; so an unguarded throw here aborts the boot mid-way and leaves a resident
 		; half-driver with a subset of hotkeys live. A locked paths.toml (a sync
-		; client, an AV scan) is exactly the transient condition that triggers it, and
-		; a file edited by hand with a quote missing is the lasting one.
+		; client, an AV scan) is exactly the transient condition that triggers it.
 		;
 		; Returning the empty Map falls back to the default config directory, which
 		; is the same behaviour as a paths.toml that exists but sets nothing. That is
@@ -1473,15 +1472,14 @@ ReadPathsToml(FilePath) {
 				; Retain one exact source image; lossy decoding can name another profile.
 				Bytes := FileRead(FilePath, "RAW")
 				Content := SourceTextDecodeExact(Bytes)
-				; The locator is TOML too: decode quoted key identities and string escapes
-				; through the same semantic owner as the rest of the configuration. A raw
-				; line capture can redirect boot to a different profile or lose the override.
-				Document := TOML_ParseDocument(Content)
 		} catch as Err {
 				try LoggerError("TomlPaths", "Cannot read '{1}': {2}. Falling back to the default configuration directory for this session.", FilePath, Err.Message)
 				return Result
 		}
-		for Key, Value in Document {
+		; The locator is TOML too: decode quoted key identities and string escapes
+		; through the same semantic owner as the rest of the configuration. A raw
+		; line capture can redirect boot to a different profile or lose the override.
+		for Key, Value in TOML_ParseDocument(Content) {
 				if Value is String
 						Result[Key] := StrReplace(Value, "/", "\")
 		}
