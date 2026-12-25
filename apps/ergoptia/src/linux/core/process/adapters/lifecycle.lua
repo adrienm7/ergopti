@@ -129,7 +129,7 @@ local function _read_processes()
 	for _, entry in ipairs(assert(NativeDirectory.entries(_proc_root))) do
 		if entry.name:match("^%d+$") then
 			local file, _, errno = io.open(_proc_root .. "/" .. entry.name .. "/stat", "rb")
-			local read, line = true, nil
+			local read, line
 			if file then
 				read, line, _, errno = pcall(file.read, file, "*a")
 				assert(file:close() and read)

@@ -26,7 +26,8 @@ local function launch(change)
 	local calls = { order = {} }
 	local arguments = change.arguments or { "41", "/data/a b.sqlite" }
 	arguments[0] = path
-	local ffi = setmetatable({ cdef = function(text) calls.declared = text end, C = {
+	local declared = ""
+	local native = {
 		prctl = function(option, value, ...)
 			calls.order[#calls.order + 1] = "bind"
 			calls.bound = { option, tonumber(value), ... }
@@ -41,7 +42,11 @@ local function launch(change)
 			calls.exec = { program, words }
 			return -1
 		end,
-	} }, { __index = real })
+	}
+	-- As the FFI does, only what the launcher declared can be called.
+	local ffi = setmetatable({ cdef = function(text) declared = text end, C = setmetatable({}, { __index = function(_, name)
+		return declared:find("%f[%w_]" .. name .. "%(") and native[name] or error("missing declaration for " .. name, 0)
+	end }) }, { __index = real })
 	local outcome = run("process/adapters/sqlite_process_worker", { chunkname = "@" .. path, arguments = arguments, env = change.env, modules = {
 		ffi = ffi,
 		[ADMISSION] = { creation_mask = 63, admit = function(database)
@@ -89,8 +94,29 @@ h.describe("SQLite launcher", function()
 		h.assert_nil(outcome.path:find("/opt/driver/?.lua", 1, true))
 	end)
 
+	h.it("(sqlite-launcher) tells that loader who started it", function()
+		for index, case in ipairs({ { {}, nil }, { { ERGOPTI_LITERAL_DIRECT = "1" }, "child-direct" }, { { ERGOPTI_LITERAL_DAEMON = "1" }, "daemon" }, { { ERGOPTI_LITERAL_DIRECT = "1", ERGOPTI_LITERAL_DAEMON = "1" }, "child-direct" },
+			{ { ERGOPTI_LITERAL_DIRECT = "0", ERGOPTI_LITERAL_DAEMON = "0" }, nil } }) do
+			local env = { ERGOPTI_LITERAL_DRIVER_ROOT = "/opt/driver", ERGOPTI_LITERAL_SHARED_ROOT = "/opt/shared", ERGOPTI_RUNTIME_PREFIX = "/runtime" }
+			for name, value in pairs(case[1]) do env[name] = value end
+			local outcome = launch({ env = env })
+			h.assert_eq({ outcome.loader, outcome.installs }, { "/opt/driver/core/lifecycle/engine/literal_module_loader.lua", { { n = 4, "/opt/driver", "/opt/shared", "/runtime", case[2] } } }, "case " .. index)
+		end
+		local outcome, calls = launch({ env = { ERGOPTI_LITERAL_DRIVER_ROOT = "/opt/driver" } })
+		h.assert_contains(outcome.error, "literal shared root unavailable")
+		h.assert_eq(calls.order, {})
+		outcome, calls = launch({ env = { ERGOPTI_LITERAL_DRIVER_ROOT = "" } })
+		h.assert_eq({ outcome.installs, outcome.prepends, calls.order[5] }, { {}, {}, "exec" }, "an empty root is none")
+	end)
+
+	h.it("(sqlite-launcher) serves the first process of a container", function()
+		local _, calls = launch({ arguments = { "1", "/a" }, parent = 1 })
+		h.assert_eq(calls.order[5], "exec")
+	end)
+
 	h.it("(sqlite-launcher) binds nothing when it is only imported", function()
 		local outcome = run("process/adapters/sqlite_process_worker", { arguments = { [0] = "/opt/other.lua" } })
 		h.assert_nil(outcome.error)
+		h.assert_eq({ type(outcome.result.run), outcome.installs }, { "function", {} })
 	end)
 end)

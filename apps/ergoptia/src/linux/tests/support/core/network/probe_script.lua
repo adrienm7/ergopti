@@ -55,7 +55,7 @@ end
 --- in the case; package.path and every replaced module are put back.
 --- @param name string Script name, below core/ when it holds a slash, below the driver when it starts with one.
 --- @param config table { arguments, env, modules (false refuses the require), globals, chunkname, stdin }
---- @return table outcome { output, errors, exit, flushed, error, installs, prepends, path, read }
+--- @return table outcome { output, errors, exit, flushed, error, result (what the script returns), installs, prepends, path, read }
 function M.run(name, config)
 	local outcome = { output = "", errors = "", installs = {}, prepends = {} }
 	local EXIT = {}
@@ -88,6 +88,7 @@ function M.run(name, config)
 	local ok, err = pcall(chunk)
 	outcome.path = package.path
 	restore()
+	if ok then outcome.result = err end
 	if not ok and err ~= EXIT then outcome.error = tostring(err) end
 	return outcome
 end

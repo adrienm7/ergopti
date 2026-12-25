@@ -97,6 +97,42 @@ h.describe("focus polls", function()
 			h.assert_eq(poll("", "1", "11:"), { "", "1", true })
 			poll("11:x", "", "")
 			h.assert_eq(poll("x", "", "01"), { "x", "", true })
+			local long = ("x"):rep(18)
+			poll("", long .. "0:", "1c")
+			h.assert_eq(poll("", "", "c0:" .. long), { "", "", true })
+			poll("1c", long .. "xx", "")
+			h.assert_eq(poll("c" .. long .. "xx", "", ""), { "c" .. long .. "xx", "", true })
+		end)
+	end)
+end)
+
+h.describe("focus polls: what they cannot ask or call", function()
+	h.it("(lifecycle-polls) take a window they cannot ask about as one without a name", function()
+		with_polls(function(lifecycle, world)
+			local events = 0
+			lifecycle.onFocusChange(function() events = events + 1 end)
+			world.window = { nil }
+			lifecycle.start()
+			world.window = { { appId = "", windowTitle = "" }, "" }
+			lifecycle.tick(1)
+			h.assert_eq(events, 0)
+		end)
+	end)
+
+	h.it("(lifecycle-polls) do not run inside one of their own answers", function()
+		with_polls(function(lifecycle, world)
+			local events = {}
+			lifecycle.onFocusChange(function(name)
+				events[#events + 1] = name
+				world.window = { { appId = name .. "!", windowTitle = "" }, "" }
+				if #events < 3 then lifecycle.tick(1) end
+			end)
+			lifecycle.start()
+			world.window = { { appId = "x", windowTitle = "" }, "" }
+			lifecycle.tick(1)
+			h.assert_eq(events, { "x" })
+			lifecycle.tick(1)
+			h.assert_eq(events, { "x", "x!" })
 		end)
 	end)
 
@@ -195,13 +231,14 @@ h.describe("program polls: one record and what is left of it", function()
 		}) do
 			with_polls(function(lifecycle, world)
 				local events = observed(lifecycle)
+				world.table["2"] = "2 (b) S 1 "
 				lifecycle.start()
 				spoil(world)
 				lifecycle.tick(8)
 				h.assert_eq(events, {}, name)
 				world.table = { ["1"] = "1 (init) S 0 ", ["3"] = "3 (new) S 1 " }
 				lifecycle.tick(16)
-				h.assert_eq(events, { "+new" }, name .. ": the last whole table stays the reference")
+				h.assert_eq(events, { "+new", "-b" }, name .. ": the last whole table stays the reference")
 			end)
 		end
 	end)
@@ -213,7 +250,7 @@ h.describe("program polls: one record and what is left of it", function()
 			lifecycle.start()
 			world.table = table_read
 			lifecycle.tick(8)
-			h.assert_eq(events, {})
+			h.assert_eq({ events, #world.logs }, { {}, 1 }, "and raise nothing for having none before")
 			world.table["2"] = "2 (b) S 1 "
 			lifecycle.tick(16)
 			h.assert_eq(events, { "+b" })

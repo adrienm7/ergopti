@@ -216,7 +216,9 @@ h.describe("program runner: what the system refuses", function()
 		finish(world, 5, 0)
 		h.assert_eq({ handle.isSettled(), told.statuses }, { true, { { 3 } } })
 	end)
+end)
 
+h.describe("program runner: the program it started", function()
 	h.it("(program-runner) names the smallest process there can be", function()
 		local world = native()
 		world.spawn = function() return world.process, 2 end
@@ -228,7 +230,23 @@ h.describe("program runner: what the system refuses", function()
 	h.it("(program-runner) hears an exit that comes before the start returns", function()
 		local world = native({ alive = false, on_spawn = function(exited) exited(5, 0) end, on_close = function(callback) callback() end })
 		local handle, told = handle_of(world)
-		h.assert_eq({ handle.start(), told.statuses, handle.isSettled() }, { true, { { 5 } }, true })
+		h.assert_eq({ handle.start(), #told.statuses }, { true, 1 }, "without being asked")
+		h.assert_eq({ told.statuses, handle.isSettled() }, { { { 5 } }, true })
+	end)
+
+	h.it("(program-runner) starts one program when it is asked again meanwhile", function()
+		local handle, again
+		local world = native({ on_spawn = function() again = { handle.start(), handle.isSettled() } end })
+		handle = handle_of(world)
+		h.assert_eq({ handle.start(), again, #world.spawns }, { true, { false, false }, 1 })
+	end)
+
+	h.it("(program-runner) takes any whole process id", function()
+		for _, pid in ipairs({ 2, 3, 41 }) do
+			local world = native()
+			world.spawn = function() return world.process, pid end
+			h.assert_eq(handle_of(world).start(), true, tostring(pid))
+		end
 	end)
 end)
 

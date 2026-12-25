@@ -102,7 +102,9 @@ function M.spawn(executable, arguments, completed, admitted, native)
 		if state ~= "prepared" or cancelled or not authorized()
 			or not M.available(executable, port) then return false end
 		if arguments == nil or SpawnArgs.validate(executable, arguments) ~= "" or type(completed) ~= "function" then return false end
-		state = "starting"
+		-- A start that raised, or named no process, may have started one: its group
+		-- cannot be named (and -1 would name every process), so it never settles.
+		state = "unknown"
 		local _, acquired, native_pid = pcall(port.spawn, executable, {
 			args = { unpack(arguments) }, stdio = { nil, nil, nil }, detached = true,
 		}, function(exit_code, signal)
@@ -110,9 +112,7 @@ function M.spawn(executable, arguments, completed, admitted, native)
 			refresh()
 		end)
 		if not acquired then state = "refused"; observe(); return false end
-		-- A start that raised, or named no process, may have started one: its group
-		-- cannot be named (and -1 would name every process), so it never settles.
-		if type(native_pid) ~= "number" or native_pid % 1 ~= 0 or native_pid <= 1 then state = "unknown"; return false end
+		if type(native_pid) ~= "number" or native_pid % 1 ~= 0 or native_pid <= 1 then return false end
 		process, pid, state = acquired, native_pid, "running"
 		refresh()
 		if cancelled or not authorized() then handle.terminate(); return false end

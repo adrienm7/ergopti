@@ -99,7 +99,7 @@ function M.run(program, args, options, callback)
 	if stopping then return false end
 	local function reject(message)
 		Logger.error(LOG, "Cannot run %s: %s.", tostring(program), message)
-		if not stopping then pcall(callback, { exit_code = -1, stdout = "", stderr = "", error = message, not_found = false }) end
+		pcall(callback, { exit_code = -1, stdout = "", stderr = "", error = message, not_found = false })
 		return false
 	end
 	local refusal = ShellRunner.validate_spawn_args(program, args)

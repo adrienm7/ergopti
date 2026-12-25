@@ -43,7 +43,6 @@ local function retire_catalogue()
 	return catalogue_debt == nil
 end
 local function read_catalogue(native)
-	if not retire_catalogue() then return nil end
 	for _, name in ipairs({ "fs_open", "fs_fstat", "fs_read", "fs_close" }) do
 		if type(native[name]) ~= "function" then return nil end
 	end
@@ -112,7 +111,6 @@ function M.create(options)
 	local function list(path, limit)
 		if not retire() then return nil, "directory_close_refused" end
 		local directory = native.fs_opendir(path, nil, 1)
-		if directory == nil then return nil, "discovery_refused" end
 		pending = directory
 		local ok, names, truncated = pcall(function()
 			local result = {}

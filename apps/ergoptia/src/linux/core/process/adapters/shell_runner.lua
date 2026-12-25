@@ -60,10 +60,6 @@ local EXIT_SUCCESS = 0
 -- Written only after the stdout transmitter succeeds, beyond caller bytes.
 local CHECKED_CAPTURE_TRAILER = "\nERGOPTI_CAPTURE_COMPLETE\n"
 
--- Default opening token of a stdin heredoc for this driver. The framing itself
--- lives in _shared/core/process/shell_heredoc.lua.
-local HEREDOC_BASE_TOKEN = "ERGOPTI_STDIN"
-
 -- Set by M._set_runner(). Declared above every closure that reads it so it can
 -- never be captured as a nil global: in Lua the scope of a local starts AFTER
 -- the statement that declares it.
@@ -363,10 +359,10 @@ end
 --- Delegates to the shared framing: macOS shells out with the same user text,
 --- and a second copy of the collision rule is a second place for it to be wrong.
 --- @param text string Payload the terminator will delimit.
---- @param base string|nil Starting token.
+--- @param base string|nil Starting token, the shared one when absent.
 --- @return string
 function M.heredoc_token(text, base)
-	return Heredoc.token(text, base or HEREDOC_BASE_TOKEN)
+	return Heredoc.token(text, base)
 end
 
 --- Appends a quoted heredoc carrying `input` to a composed command.
@@ -375,7 +371,7 @@ end
 --- @param token_base string|nil Starting terminator token.
 --- @return string The command with its heredoc attached.
 function M.with_stdin(cmd, input, token_base)
-	return Heredoc.with_stdin(cmd, input, token_base or HEREDOC_BASE_TOKEN)
+	return Heredoc.with_stdin(cmd, input, token_base)
 end
 
 --- Runs a command with `input` on its standard input and captures stdout.
@@ -392,7 +388,7 @@ end
 --- @param token_base string|nil Starting terminator token.
 --- @return string The command with its byte-exact heredoc attached.
 function M.with_exact_stdin(cmd, input, token_base)
-	return Heredoc.with_exact_stdin(cmd, input, token_base or HEREDOC_BASE_TOKEN,
+	return Heredoc.with_exact_stdin(cmd, input, token_base,
 		SystemCommands.path("head") .. " -c")
 end
 
