@@ -67,6 +67,7 @@ return {
 	"tests.unit.ai.engine.prediction.engine_output.test_engine_b_dismissal",
 	"tests.unit.ai.engine.prediction.engine_output.test_engine_b_display_budget",
 	"tests.unit.ai.engine.prediction.engine_output.test_engine_b_enable",
+	"tests.unit.ai.engine.prediction.engine_output.test_engine_b_lifetime_guards",
 	"tests.unit.ai.engine.prediction.engine_output.test_engine_b_managed_runtime",
 	"tests.unit.ai.engine.prediction.engine_output.test_engine_b_models",
 	"tests.unit.ai.engine.prediction.engine_output.test_engine_b_paused_accept",
