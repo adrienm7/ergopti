@@ -610,6 +610,14 @@
 			"cmd": "node",
 			"args": ["tools/test/run-python-network-tests.cjs"],
 			"repro": "npm run test:python-network-adapters"
+		},
+		{
+			"id": "ai-tables-lua",
+			"ordinal": 1114,
+			"name": "the AI tables of the Lua drivers are the shipped ones, and a parser limit that is no positive whole number is refused",
+			"cmd": "node",
+			"args": ["tools/test/test-ai-tables-lua.cjs"],
+			"repro": "npm run test:ai-tables-lua"
 		}
 	]
 }
