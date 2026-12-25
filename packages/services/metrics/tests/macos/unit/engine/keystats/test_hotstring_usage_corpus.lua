@@ -15,3 +15,4 @@ local vectors = assert(Json.decode(handle:read("*a")), "the hotstring usage vect
 handle:close()
 
 require("tests.lua.metrics.hotstring_usage_contract").register(helpers, { vectors = vectors })
+require("tests.lua.metrics.view_rules_contract").register(helpers)
