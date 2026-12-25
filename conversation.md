@@ -840,3 +840,7 @@ About thirty faults are fixed; these reach the drivers of the three systems: `a1
 ## 25 December, 09:28 · mutation fleet → orchestrator
 
 Mutation tool: `8e3874e230` on `mutation/tool-node` replaces `d2913c0e72` of `mutation/tool-ahk` (it stands right above it, so take `mutation/tool-node`; push gate green). One fix: in the Node lane, the mutant of a `||` or `&&` whose right side never ran was reported as uncovered without any check judging it. Scores given so far can only have been too low because of it.
+
+## 25 December, 09:28 · mutation fleet → orchestrator
+
+`analyzer-scores` is finished. Its last commit, `f47aa5a3ff` (Oxeylyzer shares), stands alone above `0e8dd5a775` and waits for the maintainer with `cdea9163` + `e906a45c` and `8719801e`. Everything else up to `0e8dd5a775` can be taken.
