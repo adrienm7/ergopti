@@ -35,7 +35,6 @@ M.POPUP_MENU_LAYER = 101
 --- @param menubar any The live hs.menubar.
 --- @return table|nil frame { x, w }: only the horizontal extent is comparable.
 local function status_item_frame(menubar)
-	if menubar == nil then return nil end
 	local ok, frame = pcall(function() return menubar:frame() end)
 	if not ok or frame == nil then return nil end
 	if type(frame.x) ~= "number" or type(frame.w) ~= "number" then return nil end
