@@ -201,7 +201,7 @@ _TMFL_RefusedFaceIsRemembered() {
 	AssertEqual(0, _TrayMenuFont.Faces, "a refused font is not looked up again")
 	_TrayMenuFont.Faces := Map("broken", Map("file", "absent/face.ttf", "family", "Absent"))
 	AssertEqual(0, _TrayMenuFont_Face("broken"), "a missing face file")
-	AssertTrue(_TrayMenuFont.Refused["broken"] != "", "with its reason")
+	AssertContains(_TrayMenuFont.Refused["broken"], "face.ttf", "the reason names the missing file")
 	AssertEqual(0, _TrayMenuFont.Loaded.Count)
 }
 Test("tray menu font: an unknown or missing face is refused once with its reason",
