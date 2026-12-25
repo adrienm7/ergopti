@@ -563,6 +563,13 @@
 			"original": "\"AI agent\"",
 			"replacement": "\"\"",
 			"reason": "The renderer never reads the category argument of build."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/init.lua",
+			"source": "return false, false",
+			"original": "false, false",
+			"replacement": "nil",
+			"reason": "The pause owner only compares both answers with true, so nil reads as false; only the refusal log prints the value."
 		}
 	]
 }
