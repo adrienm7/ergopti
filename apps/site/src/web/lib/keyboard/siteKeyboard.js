@@ -665,9 +665,9 @@ export function loadNavOverlay(type, model) {
 // ======= 3/ Store to keyviz ==========
 // =====================================
 
-/** The heat class of a key from the frequency of what it types alone. */
-function heatClass(model, code) {
-	const cell = model.keys[code]?.base;
+/** The heat class of a key from the frequency of what it types on a layer. */
+function heatClass(model, code, layer = 'base') {
+	const cell = model.keys[code]?.[layer];
 	if (!cell || cell.kind !== 'text' || !(cell.text in characterFrequencies)) return null;
 	const values = Object.values(characterFrequencies);
 	const max = Math.max(...values);
@@ -765,7 +765,11 @@ export function keyboardOptions(models, config, nav, labels, extra = {}) {
 
 	if (config.color === 'freq')
 		for (const key of geometry.keys) {
-			const heat = key.code ? heatClass(model, key.code) : null;
+			// A remapped position takes the heat of the key it shows, not of its own.
+			const remapped = options.remap && Object.hasOwn(options.remap, key.id);
+			const shown = remapped ? options.remap[key.id] : key.code;
+			const { code, layer } = typeof shown === 'string' ? { code: shown } : (shown ?? {});
+			const heat = code ? heatClass(model, code, layer) : null;
 			if (heat) addClass(keys, key.id, heat);
 		}
 	const colorLegend =

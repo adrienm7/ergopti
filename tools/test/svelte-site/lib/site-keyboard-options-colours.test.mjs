@@ -24,6 +24,27 @@ import {
 
 // ===================================
 // ======= 4/ Colours ================
+test('the heat of the ErgoDox follows the key each position shows', () => {
+	const keys = {
+		IntlBackslash: { base: text('a') },
+		KeyZ: { base: text('b') },
+		KeyO: { base: text('d'), option: text('c') },
+		KeyB: { base: text('d') }
+	};
+	const moved = { ...ALONE, standard: { ...STANDARD, keys } };
+	assert.deepEqual(
+		options({ color: 'freq', layer: 'Primary', type: 'ergodox' }, moved).options.keys,
+		{
+			...FUNCTION_KEYS,
+			// Each position: the key of the ISO layout it shows, on the layer it shows.
+			KeyZ: heat(9),
+			KeyX: heat(6),
+			R_B3: heat(2),
+			L_B4: heat(0)
+		}
+	);
+});
+
 // ===================================
 
 test('each colour has its value, and the fingers their own legend', () => {
