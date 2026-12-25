@@ -255,6 +255,25 @@ helpers.describe("private capture: the end of its files, part 2", function()
 	end)
 end)
 
+helpers.describe("private capture: the driver's stop while a child starts", function()
+	helpers.it("waits for it, and names its module in the log", function()
+		local Module
+		with_capture({ start = function(call)
+			call.stopped = Module.shutdown()
+			return starts(call)
+		end }, function(Capture, call, log)
+			Module = Capture
+			local handle = Capture.capture("full", EDGE, function() end)
+			helpers.assert_eq(call.stopped, false)
+			helpers.assert_true(handle ~= nil, "the stop finds nothing to cancel yet")
+			helpers.assert_eq(log[1].tag, "platform.system.screen_capture")
+			handle.discard()
+			call.settle()
+			helpers.assert_eq(Capture.shutdown(), true)
+		end)
+	end)
+end)
+
 helpers.describe("private capture: a child it cannot observe", function()
 	helpers.it("deletes at once after a start that left no child", function()
 		for _, case in ipairs({ { function() return nil, "no libuv" end, "no libuv" }, { function() error("refused", 0) end, "refused" } }) do
