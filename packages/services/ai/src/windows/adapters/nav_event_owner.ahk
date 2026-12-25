@@ -1392,9 +1392,7 @@ LLM_NavEventOwner_BeginProfileSwap(Plan, Order, Enabled, CandidateIds,
 			"Profile hotkey owner preparation returned no abortable ticket.")
 	if !(CurrentMask is Integer) || CurrentMask < 0
 			|| CurrentMask > 0x1FF {
-		MalformedTransaction := Map("native", true, "ticket", Ticket,
-			"old_token", ExpectedToken, "new_token", 0,
-			"port", Port, "committed", false)
+		MalformedTransaction := Map("native", true, "ticket", Ticket, "new_token", 0, "port", Port)
 		if !LLM_NavEventOwner_AbortProfileSwap(MalformedTransaction)
 			return false
 		_LLM_NavEventOwnerReport(
@@ -1407,7 +1405,7 @@ LLM_NavEventOwner_BeginProfileSwap(Plan, Order, Enabled, CandidateIds,
 		"old_token", ExpectedToken, "new_token", NewToken,
 		"port", Port, "committed", false)
 	if Admissible {
-		if NewToken > 0
+		if IsObject(NewEntry)
 			_LLM_NavEventOwnerProfileOwners[NewToken] := NewEntry
 		return Transaction
 	}
@@ -1422,11 +1420,11 @@ LLM_NavEventOwner_CommitProfileSwap(Transaction) {
 			|| Transaction.Get("committed", false)
 		return false
 	Port := Transaction.Get("port", 0)
+	Ticket := Transaction.Get("ticket", 0)
 	Fn := _LLM_NavEventOwnerPortFn("commit_profile_swap", Port)
 	try Status := HasMethod(Fn, "Call")
-		? Fn.Call(Transaction.Get("ticket", 0))
-		: _LLM_NavEventOwnerNativeCommitProfileSwap(
-			Transaction.Get("ticket", 0))
+		? Fn.Call(Ticket)
+		: _LLM_NavEventOwnerNativeCommitProfileSwap(Ticket)
 	catch as Err
 		return _LLM_NavEventOwnerQuarantine(
 			"Profile hotkey owner commit raised an error: "
@@ -1436,12 +1434,12 @@ LLM_NavEventOwner_CommitProfileSwap(Transaction) {
 			"Profile hotkey owner commit was not acknowledged.")
 	OldToken := Transaction.Get("old_token", 0)
 	NewToken := Transaction.Get("new_token", 0)
-	if OldToken > 0 && _LLM_NavEventOwnerProfileOwners.Has(OldToken) {
+	if _LLM_NavEventOwnerProfileOwners.Has(OldToken) {
 		Old := _LLM_NavEventOwnerProfileOwners[OldToken]
 		Old.Active := false
 		Old.Retired := true
 	}
-	if NewToken > 0 && _LLM_NavEventOwnerProfileOwners.Has(NewToken) {
+	if _LLM_NavEventOwnerProfileOwners.Has(NewToken) {
 		New := _LLM_NavEventOwnerProfileOwners[NewToken]
 		New.Active := true
 		New.Retired := false
@@ -1459,11 +1457,11 @@ LLM_NavEventOwner_AbortProfileSwap(Transaction) {
 	if Transaction.Get("committed", false)
 		return true
 	Port := Transaction.Get("port", 0)
+	Ticket := Transaction.Get("ticket", 0)
 	Fn := _LLM_NavEventOwnerPortFn("abort_profile_swap", Port)
 	try Status := HasMethod(Fn, "Call")
-		? Fn.Call(Transaction.Get("ticket", 0))
-		: _LLM_NavEventOwnerNativeAbortProfileSwap(
-			Transaction.Get("ticket", 0))
+		? Fn.Call(Ticket)
+		: _LLM_NavEventOwnerNativeAbortProfileSwap(Ticket)
 	catch as Err
 		return _LLM_NavEventOwnerQuarantine(
 			"Profile hotkey owner abort raised an error: "
@@ -1472,7 +1470,7 @@ LLM_NavEventOwner_AbortProfileSwap(Transaction) {
 		return _LLM_NavEventOwnerQuarantine(
 			"Profile hotkey owner abort was not acknowledged.")
 	NewToken := Transaction.Get("new_token", 0)
-	if NewToken > 0 && _LLM_NavEventOwnerProfileOwners.Has(NewToken)
+	if _LLM_NavEventOwnerProfileOwners.Has(NewToken)
 		_LLM_NavEventOwnerProfileOwners.Delete(NewToken)
 	return true
 }
@@ -1555,7 +1553,7 @@ LLM_NavEventOwner_BeginSurfaceSwap(RetiredSurface, PreparedSurface,
 		return Transaction
 	}
 	NativeOldToken := OldToken
-	if OldToken > 0 && _LLM_NavEventOwnerRecords.Has(OldToken) {
+	if _LLM_NavEventOwnerRecords.Has(OldToken) {
 		OldEntry := _LLM_NavEventOwnerRecords[OldToken]
 		if OldEntry.NativeDetached {
 			NativeOldToken := 0
@@ -1614,7 +1612,7 @@ LLM_NavEventOwner_CommitSurfaceSwap(Transaction, KeepRetiredSurface := false) {
 			return _LLM_NavEventOwnerQuarantine(
 				"Navigation owner surface inheritance could not be verified.")
 	}
-	if OldToken > 0 && _LLM_NavEventOwnerRecords.Has(OldToken) {
+	if _LLM_NavEventOwnerRecords.Has(OldToken) {
 		Old := _LLM_NavEventOwnerRecords[OldToken]
 		Old.Active := false
 		; Logical withdrawal precedes the exact pixel hide. Retain this token's
@@ -1623,7 +1621,7 @@ LLM_NavEventOwner_CommitSurfaceSwap(Transaction, KeepRetiredSurface := false) {
 		if KeepRetiredSurface
 			Old.NativeDetached := true
 	}
-	if NewToken > 0 && _LLM_NavEventOwnerRecords.Has(NewToken) {
+	if _LLM_NavEventOwnerRecords.Has(NewToken) {
 		New := _LLM_NavEventOwnerRecords[NewToken]
 		New.Active := true
 		New.Retired := false
@@ -1671,7 +1669,7 @@ LLM_NavEventOwner_ClaimAcceptance(Record, Surface, ExpectedActiveIdx) {
 			|| ExpectedActiveIdx < 1 || ExpectedActiveIdx > 10
 		return false
 	Token := _LLM_NavEventOwnerTokenFromSurface(Surface)
-	if Token <= 0 || !_LLM_NavEventOwnerRecords.Has(Token)
+	if !_LLM_NavEventOwnerRecords.Has(Token)
 		return false
 	Entry := _LLM_NavEventOwnerRecords[Token]
 	if ObjPtr(Entry.Record) != ObjPtr(Record)
@@ -1697,7 +1695,7 @@ LLM_NavEventOwner_ClaimAcceptance(Record, Surface, ExpectedActiveIdx) {
 LLM_NavEventOwner_ReleaseSurface(Surface) {
 	global _LLM_NavEventOwnerRecords
 	Token := _LLM_NavEventOwnerTokenFromSurface(Surface)
-	if Token <= 0 || !_LLM_NavEventOwnerRecords.Has(Token)
+	if !_LLM_NavEventOwnerRecords.Has(Token)
 		return true
 	Entry := _LLM_NavEventOwnerRecords[Token]
 	if Entry.Active
@@ -1723,7 +1721,7 @@ _LLM_NavEventOwnerPendingForToken(Token) {
 
 _LLM_NavEventOwnerCollectToken(Token) {
 	global _LLM_NavEventOwnerRecords
-	if Token <= 0 || !_LLM_NavEventOwnerRecords.Has(Token)
+	if !_LLM_NavEventOwnerRecords.Has(Token)
 		return true
 	Entry := _LLM_NavEventOwnerRecords[Token]
 	if Entry.Active || !Entry.Retired
@@ -2261,7 +2259,7 @@ _LLM_NavEventOwnerPublishCurrentSurface(AllowLifecycleResume := false) {
 				&& Record.Lifecycle.Outcome != ""
 			return true
 		Token := _LLM_NavEventOwnerTokenFromSurface(Surface)
-		if Token <= 0 || !_LLM_NavEventOwnerRecords.Has(Token) {
+		if !_LLM_NavEventOwnerRecords.Has(Token) {
 			if LLM_NavEventOwner_AttachRecord(Record, Surface) <= 0
 				return false
 		}
