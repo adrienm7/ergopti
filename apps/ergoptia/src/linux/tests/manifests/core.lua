@@ -107,6 +107,7 @@ return {
 	"tests.unit.core.network.engine.managed_http.test_admission",
 	"tests.unit.core.network.engine.managed_http.test_deadline_receipts",
 	"tests.unit.core.network.engine.managed_http.test_hops",
+	"tests.unit.core.network.engine.managed_http.test_leftovers",
 	"tests.unit.core.network.engine.managed_http.test_overlaps",
 	"tests.unit.core.network.engine.managed_http.test_producers",
 	"tests.unit.core.network.engine.managed_http.test_publication",
