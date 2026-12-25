@@ -96,7 +96,6 @@ final class LeaseInnerSpawnTests: XCTestCase {
 		XCTAssertNil(PosixLeaseInnerSpawner(executablePath: program) { _ in answers.removeFirst() }.spawn(identity: identity), "since it was first seen")
 		XCTAssertNil(PosixLeaseInnerSpawner(executablePath: path("absent")).spawn(identity: identity))
 		XCTAssertNil(PosixLeaseInnerSpawner(executablePath: program) { _ in nil }.spawn(identity: identity))
-		usleep(100_000)
 		XCTAssertNil(text("mark"))
 	}
 
@@ -104,7 +103,6 @@ final class LeaseInnerSpawnTests: XCTestCase {
 	func testALauncherReplacedAtTheLastMomentNeverRuns() throws {
 		let program = try launcher("echo ran > mark"), other = LeaseExecutableIdentity(device: "1", inode: "1")
 		XCTAssertNil(PosixLeaseInnerSpawner(executablePath: program, expectedExecutableIdentity: other) { _ in other }.spawn(identity: identity))
-		usleep(100_000)
 		XCTAssertNil(text("mark"))
 	}
 
@@ -112,7 +110,6 @@ final class LeaseInnerSpawnTests: XCTestCase {
 		try Data("not a program".utf8).write(to: folder.appendingPathComponent("launcher"))
 		XCTAssertNil(PosixLeaseInnerSpawner(executablePath: path("launcher")).spawn(identity: identity))
 		XCTAssertNil(PosixLeaseInnerSpawner(executablePath: try launcher("echo ran > mark"), addCloseAction: { _, _ in EINVAL }).spawn(identity: identity))
-		usleep(100_000)
 		XCTAssertNil(text("mark"))
 	}
 

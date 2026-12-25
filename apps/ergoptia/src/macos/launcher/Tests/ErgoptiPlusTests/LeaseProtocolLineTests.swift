@@ -165,7 +165,7 @@ final class LeaseProtocolLineTests: XCTestCase {
 			let deadline = Date().addingTimeInterval(20)
 			while received < long.utf8.count + 1, Date() < deadline {
 				let count = Darwin.read(input, &buffer, buffer.count)
-				if count > 0 { received += count } else { usleep(1000) }
+				if count > 0 { received += count } else { usleep(LauncherTimings.testFastPoll.microseconds) }
 			}
 			done.wait()
 			XCTAssertTrue(written)
