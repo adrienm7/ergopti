@@ -58,11 +58,19 @@ class Document extends Node {
 		return this.focused || this.body;
 	}
 
+	/** A browser refuses a name that is not one (InvalidCharacterError). */
+	#checkName(name) {
+		if (!/^[A-Za-z][A-Za-z0-9-]*$/.test(name))
+			throw new Error(`InvalidCharacterError: « ${name} » is not an element's name`);
+	}
+
 	createElement(name) {
+		this.#checkName(name);
 		return new Element(this, name.toLowerCase(), HTML_NS);
 	}
 
 	createElementNS(namespace, name) {
+		this.#checkName(name);
 		return new Element(this, name, namespace);
 	}
 
