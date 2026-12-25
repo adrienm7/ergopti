@@ -188,6 +188,16 @@ const refuses = (action) => {
 	);
 }
 
+// A mode no planner writes must not be read as a narrowed scope, which skips rows.
+refuses(() =>
+	UnitScope.rowDecision(
+		'linux',
+		'meta',
+		JSON.stringify({ mode: 'partial', rows: ['input'], whole: [], files: [] }),
+		'unused'
+	)
+);
+
 // ==================================================
 // ======= 2/ The rails =============================
 // ==================================================

@@ -293,7 +293,9 @@ function readInput(lane, text) {
 		throw new Error('The Unit scope input is not an object.');
 	if (JSON.stringify(Object.keys(value).sort()) !== '["files","mode","rows","whole"]')
 		throw new Error('The Unit scope input has unknown or missing keys.');
-	parseSummary(value.mode === FULL ? FULL : SCOPED + ':' + value.rows.join(','), known);
+	if (value.mode !== FULL && value.mode !== SCOPED)
+		throw new Error('The Unit scope input has an unknown mode: ' + value.mode);
+	parseSummary(SCOPED + ':' + value.rows.join(','), known);
 	if (
 		value.mode === FULL &&
 		(value.files.length || value.whole.length || value.rows.join() !== known.join())
@@ -333,7 +335,7 @@ function rowDecision(lane, row, text, listFile) {
 		};
 	if (scope.whole.includes(row))
 		return { run: true, files: '', reason: 'the complete ' + row + ' group runs' };
-	fs.writeFileSync(listFile, scope.files.join('\n') + '\n', 'utf8');
+	fs.writeFileSync(listFile, scope.files.join('\n') + '\n');
 	return {
 		run: true,
 		files: listFile,
