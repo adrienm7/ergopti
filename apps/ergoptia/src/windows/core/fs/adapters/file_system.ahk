@@ -982,7 +982,7 @@ _FSReadUtf8ExactHandle(Handle, MaxBytes, Bounded) {
 		return false
 	if Bounded && ByteCount > MaxBytes
 		return false
-	Raw := Buffer(ByteCount > 0 ? ByteCount : 1, 0)
+	Raw := Buffer(ByteCount)
 	Offset := 0
 	while Offset < ByteCount {
 		Chunk := Min(ByteCount - Offset, 0x7FFFF000)
