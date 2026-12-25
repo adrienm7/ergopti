@@ -38,7 +38,7 @@ LCW_Gate(Name, Answer) {
 LCW_Gates() {
 	Out := ""
 	for Row in [["GestureReleaseLeftClick", 0], ["GestureReleaseLeftClick", "1"], ["GestureReleaseLeftClick", "raise"], ["GestureReleaseRightClick", 0],
-			["GestureReleaseRightClick", "1"], ["GestureReleaseRightClick", "raise"],
+			["GestureReleaseRightClick", "1"], ["GestureReleaseRightClick", "raise"], ["UserHotstringsInvalidate", 0], ["UserHotstringsInvalidate", "raise"],
 			["LLM_NavEventOwner_PrepareShutdown", 0], ["LLM_NavEventOwner_PrepareShutdown", "raise"], ["ConfigWriteAcquireLifecycleBundle", 0],
 			["TapHoldShutdownReleaseGate", 0], ["TapHoldShutdownReleaseGate", "raise"], ["LayoutRegistry_PrepareShutdown", 0],
 			["LayoutRegistry_PrepareShutdown", "raise"], ["ProgramActions_Stop", 0], ["ProgramActions_Stop", "1"], ["ProgramActions_Stop", "raise"],
@@ -54,12 +54,6 @@ LCW_Gates() {
 			["_Updater_CompleteRecoveryHandoffOnExit", 0], ["_Updater_CompleteRecoveryHandoffOnExit", "raise"]]
 		Out .= (Out == "" ? "" : "`n") . Row[1] . " " . Row[2] . ": " . LCW_Gate(Row*)
 	return Out
-}
-
-; A programmable hotstring still running refuses the exit too.
-LCW_ProgrammableGate() {
-	Row := LCW_Gate("UserHotstringsInvalidate", 0)
-	return SubStr(Row, 1, 2) . SubStr(Row, InStr(Row, " => "))
 }
 
 ; An exit nothing refuses, call by call.

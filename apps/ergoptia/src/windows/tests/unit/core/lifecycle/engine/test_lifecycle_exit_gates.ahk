@@ -34,6 +34,7 @@ _LCXG_GateRows() {
 	return [
 		["GestureReleaseLeftClick", "cancel=* exit=1 recovery=1 lease=0 nav=*", "mouse button", [0, 1, "raise"]],
 		["GestureReleaseRightClick", "cancel=* exit=1 recovery=1 lease=0 nav=*", "mouse button", [0, 1, "raise"]],
+		["UserHotstringsInvalidate", "cancel=* exit=1 recovery=1 lease=0 nav=*", "programmable hotstring", [0, "raise"]],
 		["LLM_NavEventOwner_PrepareShutdown", "cancel=* exit=1 recovery=1 lease=0 nav=*", "keyboard", [0, "raise"]],
 		["ConfigWriteAcquireLifecycleBundle", "cancel=* exit=1 recovery=1 lease=0 nav=1", "configuration transaction", [0]],
 		["TapHoldShutdownReleaseGate", "cancel=* exit=1 recovery=1 lease=1 nav=1", "modifier release", [0, "raise"]],
@@ -79,12 +80,6 @@ _LCXG_Gates() {
 }
 Test("exit: every owner that refuses keeps a complete driver and says why (lifecycle-exit-gates)",
 	_LCXG_Gates)
-
-_LCXG_ProgrammableGate() {
-	AssertLifecycleReport("ProgrammableGate", ["11 => 0 *programmable hotstring*"])
-}
-Test("exit: a programmable hotstring still running refuses it (lifecycle-exit-gates)",
-	_LCXG_ProgrammableGate)
 
 ; OnExit reports « Exit » for every ExitApp: a retried exit keeps the reason it had.
 _LCXG_RetriedReasons() {
