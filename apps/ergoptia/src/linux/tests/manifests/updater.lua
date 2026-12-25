@@ -8,6 +8,10 @@
 
 return {
 	"tests.unit.updater.engine.vectors.test_registry_admission",
+	"tests.unit.updater.engine.check.test_check_answer_edges",
+	"tests.unit.updater.engine.check.test_check_session_edges",
+	"tests.unit.updater.engine.check.test_release_reading",
+	"tests.unit.updater.engine.check.test_schedule_edges",
 	"tests.unit.updater.engine.check.test_check_wording",
 	"tests.unit.updater.engine.install.test_appimage_update_edges",
 	"tests.unit.updater.engine.install.test_boot_ready_token",
@@ -15,6 +19,7 @@ return {
 	"tests.unit.updater.engine.install.test_ownership_metadata",
 	"tests.unit.updater.engine.install.test_ownership_receipt",
 	"tests.unit.updater.engine.check.test_version_identity",
+	"tests.unit.updater.engine.install.test_restarter_edges",
 	"tests.unit.updater.engine.install.test_signature_refusals",
 	"tests.unit.updater.engine.vectors.test_release_decisions",
 }

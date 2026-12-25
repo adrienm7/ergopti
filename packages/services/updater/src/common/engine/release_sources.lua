@@ -267,13 +267,6 @@ function M.fetch(sources, get, logger, tag, on_done, classify)
 	if type(classify) ~= "function" then
 		error("release_sources.fetch needs the managed-network receipt classifier", 2)
 	end
-	local finished = false
-	local function finish(result)
-		if finished then return end
-		finished = true
-		on_done(result)
-	end
-
 	local function once(handler)
 		local called = false
 		return function(status, body, err, receipt)
@@ -289,7 +282,7 @@ function M.fetch(sources, get, logger, tag, on_done, classify)
 				local ok, reason = M.classify_feed(status, body, err)
 				if ok then
 					logger.info(tag, "Release list served by the Atom feed (API failed: %s).", api_failure)
-					finish({ source = M.SOURCE_FEED, kind = "feed", body = body, api_failure = api_failure })
+					on_done({ source = M.SOURCE_FEED, kind = "feed", body = body, api_failure = api_failure })
 					return
 				end
 				local limited = is_rate_limit(api_status)
@@ -303,7 +296,7 @@ function M.fetch(sources, get, logger, tag, on_done, classify)
 					logger.warn(tag, "Release sources exhausted: API failed (%s), Atom feed failed (%s).",
 						api_failure, reason)
 				end
-				finish({
+				on_done({
 					error = "API: " .. api_failure .. "; Atom feed: " .. reason,
 					error_key = limited and "changelog_window.error_rate_limited" or "changelog_window.error_network",
 					offline = offline,
@@ -316,7 +309,7 @@ function M.fetch(sources, get, logger, tag, on_done, classify)
 			local ok, reason = M.classify_api(status, body, err)
 			if ok then
 				logger.info(tag, "Release list served by the GitHub API.")
-				finish({ source = M.SOURCE_API, kind = "json", body = body })
+				on_done({ source = M.SOURCE_API, kind = "json", body = body })
 				return
 			end
 			-- Expected without a token (60 API requests an hour, HTTP 403): the
