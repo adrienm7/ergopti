@@ -5,6 +5,7 @@
 			"lane": "node",
 			"mutate": ["{tools}/ci/*.cjs"],
 			"tests": [
+				"{tools.test}/test-common-lot-scope.cjs",
 				"{tools.test}/test-repository-labels.cjs",
 				"{tools.test}/test-managed-ollama-no-cloud.cjs",
 				"{tools.test}/test-ahk-e2e-manifest.cjs",
@@ -292,6 +293,13 @@
 			"original": "'utf8'",
 			"replacement": "''",
 			"reason": "JSON.parse reads a UTF-8 buffer as the same text."
+		},
+		{
+			"file": "{tools}/ci/common-lots.cjs",
+			"source": "if (loaded === null)",
+			"original": "loaded === null",
+			"replacement": "true",
+			"reason": "A cache: reading the inventory again gives the same inventory."
 		}
 	]
 }

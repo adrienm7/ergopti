@@ -1698,6 +1698,14 @@
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-repository-labels.cjs"],
 			"repro": "npm run test:repository-labels"
+		},
+		{
+			"id": "tools-ci-common-lot-scope",
+			"ordinal": 1119,
+			"name": "each Common lot runs what its changed files call for, and a lot job refuses a foreign scope",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-common-lot-scope.cjs"],
+			"repro": "npm run test:common-lot-scope"
 		}
 	]
 }
