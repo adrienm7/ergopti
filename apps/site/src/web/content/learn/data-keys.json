@@ -265,6 +265,10 @@
 			"description": "The release stage of Ergoptia on Linux, declared in manifest/platforms.json: written after « Linux », it shows « (beta) », and nothing once stable; never typed by hand.",
 			"status": "generated"
 		},
+		"platforms.ergoptia.android.badge": {
+			"description": "The release stage of Ergoptia on Android, declared in manifest/platforms.json: written after « Android », it shows « (alpha) », and nothing once stable; never typed by hand.",
+			"status": "generated"
+		},
 		"tap_hold.ergoptia.default_activation_ms": {
 			"description": "Ergoptia's default tap-hold threshold in ms, read from the timing constants (`[tap_hold] default_activation_ms`).",
 			"status": "generated"

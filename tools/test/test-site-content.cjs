@@ -248,7 +248,7 @@ for (const entry of [...model.packages, ...model.apps]) {
 assert.ok(model.packages.length > 0 && model.apps.length > 0);
 {
 	// The badge is the stage the platforms manifest declares, never typed elsewhere.
-	for (const os of ['windows', 'macos', 'linux']) {
+	for (const os of ['windows', 'macos', 'linux', 'android']) {
 		const platform = model.platforms[os];
 		assert.equal(platform.status, stageOf(os).shown, `${os}: status`);
 		for (const gap of platform.gaps)

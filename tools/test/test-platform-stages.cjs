@@ -35,7 +35,7 @@ const withLinux = (stage) => ({
 // ======= 1/ The stages =======
 // ================================
 
-assert.deepEqual(Object.keys(manifest.systems).sort(), ['linux', 'macos', 'windows']);
+assert.deepEqual(Object.keys(manifest.systems).sort(), ['android', 'linux', 'macos', 'windows']);
 assert.deepEqual(stageOf('linux', withLinux('stable')), { shown: null, notice: '' });
 assert.equal(stageOf('linux', withLinux('alpha')).shown, 'alpha');
 assert.match(stageOf('linux', withLinux('alpha')).notice, /^The Linux version is an alpha/);
@@ -106,9 +106,10 @@ for (const stage of Object.keys(manifest.stages)) {
 	}
 }
 
-// The release notes ask for the sentence of each system under its own heading.
+// The release notes ask for the sentence of each system under its own heading. No release carries
+// the Android app yet: its heading comes with the job that builds it.
 const notes = read(repoPaths.rel('github', 'actions/publish-release/action.yml'));
-for (const [id, { name }] of Object.entries(manifest.systems))
+for (const [id, { name }] of Object.entries(manifest.systems).filter(([id]) => id !== 'android'))
 	assert.ok(
 		notes.includes(
 			`${id}_stage="$(node ${repoPaths.rel('tools.lib', 'platform-stages.cjs')} notice ${id})"\n`
@@ -124,7 +125,7 @@ for (const [id, { name }] of Object.entries(manifest.systems))
 // What may stand between a system and a stage that speaks of it: « Linux
 // (alpha) », « the Linux driver is still in beta », « Linux reste en bêta ».
 const LINK = String.raw`(?:[\s(,:·*_\x60-]|<\/?\w+>|\b(?:is|are|was|still|remains?|stays?|in|an?|the|its|where|app|driver|version|build|port|support|est|reste|encore|toujours|en|une?|le|la|pilote|application)\b)`;
-const SYSTEM = String.raw`\b(?:Linux|Windows|macOS)\b`;
+const SYSTEM = String.raw`\b(?:Linux|Windows|macOS|Android)\b`;
 const STAGE = String.raw`\b(?:alpha|beta|bêta)(?![\w-]|\s*=|\.?\d)`;
 const BEFORE = String.raw`(?:\s+(?:version|driver|build|app|on|for|of|sur|pour|de|du|the))*\s+`;
 const TYPED = new RegExp(`${SYSTEM}${LINK}{1,14}?${STAGE}|${STAGE}${BEFORE}${SYSTEM}`, 'giu');
@@ -140,7 +141,8 @@ for (const planted of [
 	'Le pilote Linux reste en bêta.',
 	'sur Windows et macOS (Linux en alpha)',
 	'The beta version for macOS',
-	'Windows beta'
+	'Windows beta',
+	'Android (alpha)'
 ])
 	assert.equal(typed(planted).length, 1, `not refused: ${planted}`);
 for (const kept of [

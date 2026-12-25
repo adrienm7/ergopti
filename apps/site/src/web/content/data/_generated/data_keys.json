@@ -89362,6 +89362,14 @@
 			"value": 68,
 			"unit": "%"
 		},
+		"platforms.ergoptia.android.badge": {
+			"value": "alpha",
+			"unit": null
+		},
+		"platforms.ergoptia.android.gaps.count": {
+			"value": 0,
+			"unit": null
+		},
 		"platforms.ergoptia.linux.badge": {
 			"value": "beta",
 			"unit": null

@@ -57,7 +57,7 @@ const committed = validate(JSON.parse(fs.readFileSync(path.join(REPO_ROOT, SOURC
 
 /**
  * What a system shows of its stage.
- * @param {string} id The system: windows, macos or linux.
+ * @param {string} id The system: windows, macos, linux or android.
  * @param {object} [manifest] A platforms manifest; the committed one by default.
  * @returns {{shown: string|null, notice: string}} The stage to write beside the
  *   name, null for none, and its sentence, empty for none.
