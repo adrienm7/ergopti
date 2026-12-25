@@ -182,8 +182,9 @@ end
 local function retarget(text, old, new)
 	local out = text:gsub(old:gsub("%p", "%%%0"), (new:gsub("%%", "%%%%")))
 	if not out:find(new, 1, true) then return nil end
-	if out:find(old .. "/", 1, true) or out:find(old .. "'", 1, true) or out:find(old .. '"', 1, true) then
-		return nil
+	-- The old name still ends a path component, unquoted or before a quote.
+	for _, after in ipairs({ "/", "'", '"' }) do
+		if out:find(old .. after, 1, true) then return nil end
 	end
 	return out
 end

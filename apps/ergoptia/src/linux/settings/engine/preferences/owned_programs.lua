@@ -47,7 +47,7 @@ local _path_mode_reported = false
 function M.prefix(getenv)
 	local value = (getenv or os.getenv)(M.PREFIX_ENV)
 	if value == nil or value == "" then return nil end
-	assert(value:sub(1, 1) == "/" and not value:find("\0", 1, true), "invalid " .. M.PREFIX_ENV)
+	assert(value:sub(1, 1) == "/" and not value:find("%z"), "invalid " .. M.PREFIX_ENV)
 	return value
 end
 

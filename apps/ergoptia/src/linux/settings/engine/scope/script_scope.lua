@@ -137,7 +137,8 @@ function M.retry_locale() return M.retry_edit(ConfigKeys.KEY.SCRIPT_LOCALE) end
 --- @return boolean committed
 function M.edit_setting(key, value)
 	local alias, native_name = ALIAS_NAMES[key], NATIVE_OWNERS[key]
-	if not alias or not native_name or not M.retry_edit(key) then return false end
+	-- Both tables declare the same rows, so a row with an alias has a native owner.
+	if not alias or not M.retry_edit(key) then return false end
 	local previous = _edit_owners[key]
 	if previous and previous.release() ~= true then return false end
 	-- A chosen locale creates config.toml, and its default folder, when they

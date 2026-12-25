@@ -24,7 +24,6 @@ function M.normalize(config_paths, value)
 	local normalized = value
 	if normalized:match("^/+$") then return "/" end
 	normalized = normalized:gsub("/+$", "")
-	if normalized == "" then return config_paths.default_config_dir() end
 	if normalized:sub(1, 1) ~= "/" then return nil end
 	return normalized
 end

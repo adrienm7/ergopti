@@ -135,19 +135,19 @@ function M.get_config_dir()
 		return M.default_config_dir()
 	end
 	local configured = Storage.get(CONFIG_DIR_STORAGE_KEY, nil)
-	if type(configured) ~= "string" or configured:sub(1, 1) ~= "/" or configured:find("\0", 1, true) then
+	if type(configured) ~= "string" or configured:sub(1, 1) ~= "/" or configured:find("%z") then
 		return M.default_config_dir()
 	end
 	if configured:match("^/+$") then return "/" end
-	configured = configured:gsub("/+$", "")
-	return configured ~= "" and configured or M.default_config_dir()
+	-- Something other than slashes remains, so trimming never empties the path.
+	return (configured:gsub("/+$", ""))
 end
 
 --- Normalizes a bootstrap configuration override without storing it.
 --- @param path any Candidate path.
 --- @return string|nil normalized
 local function normalize_config_override(path)
-	if type(path) ~= "string" or path:find("\0", 1, true) then return nil end
+	if type(path) ~= "string" or path:find("%z") then return nil end
 	local normalized = path:match("^/+$") and "/" or path:gsub("/+$", "")
 	if normalized ~= "" and normalized:sub(1, 1) ~= "/" then return nil end
 	return normalized
@@ -301,7 +301,7 @@ end
 --- @return string|nil error_message
 function M.normalize_logs_dir(path)
 	if type(path) ~= "string" then return nil, "the logs folder must be a string" end
-	if path:find("\0", 1, true) then return nil, "the logs folder must not contain NUL" end
+	if path:find("%z") then return nil, "the logs folder must not contain NUL" end
 	if path == "" then return "" end
 	local normalized = path:match("^/+$") and "/" or path:gsub("/+$", "")
 	if normalized:sub(1, 1) ~= "/" then
@@ -370,7 +370,8 @@ function M.set_paths(config_dir, logs_dir)
 		else values[key] = value end
 	end
 	append(CONFIG_DIR_STORAGE_KEY, config, M.default_config_dir())
-	if logs_dir ~= nil then append(LOGS_DIR_STORAGE_KEY, logs, M.default_logs_dir()) end
+	-- A missing logs value is nil, which adds neither a value nor a deletion.
+	append(LOGS_DIR_STORAGE_KEY, logs, M.default_logs_dir())
 	local ok, Storage = pcall(require, "core.fs.adapters.storage")
 	if not ok or type(Storage) ~= "table" or type(Storage.set_many) ~= "function" then return false end
 	if not prepare_config_directory(config) then return false end

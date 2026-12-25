@@ -121,4 +121,9 @@ return {
 	"tests.unit.settings.ui.test_paths_bridge_mutation",
 	"tests.unit.settings.ui.test_paths_bridge_ownership_mutation",
 	"tests.unit.settings.ui.test_paths_bridge_saving_mutation",
+	"tests.unit.settings.migration.test_legacy_folder_shortcuts_mutation",
+	"tests.unit.settings.preferences.test_program_binding_debt_mutation",
+	"tests.unit.settings.scope.test_script_scope_retry_mutation",
+	"tests.unit.settings.ui.test_log_tags_mutation",
+	"tests.unit.settings.ui.test_paths_bridge_stale_probe_mutation",
 }

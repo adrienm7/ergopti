@@ -508,6 +508,146 @@
 			"original": "3",
 			"replacement": "4",
 			"reason": "Only a record of the first line could carry the mark, and such a root record is never addressable. Tried: old and mutated module side by side over hand-written paths files, reports and previews; identical output."
+		},
+		{
+			"file": "{ergoptia.linux}/settings/engine/preferences/program_binding_transaction.lua",
+			"source": "if type(scalar_state) ~= \"table\" or type(assignments) ~= \"table\" then return false end",
+			"original": "type(scalar_state) ~= \"table\" or type(assignments) ~= \"table\"",
+			"replacement": "false",
+			"reason": "Without the guard a missing or non-table snapshot raises on the following writes; the transaction runs apply under pcall and compensates a raise and a false alike, and the binding discards the detail."
+		},
+		{
+			"file": "{ergoptia.linux}/settings/engine/preferences/program_binding_transaction.lua",
+			"source": "if type(scalar_state) ~= \"table\" or type(assignments) ~= \"table\" then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "With one snapshot unusable the following writes raise; the transaction compensates a raise and a false alike, and the binding discards the detail."
+		},
+		{
+			"file": "{ergoptia.linux}/settings/engine/preferences/program_binding_transaction.lua",
+			"source": "local accepted, _, candidate = transaction.apply(\"program_binding\", \"configured\")",
+			"original": "\"program_binding\"",
+			"replacement": "\"\"",
+			"reason": "The transaction only hands this scope to a manifest that ignores it: the plan is the two fixed rows."
+		},
+		{
+			"file": "{ergoptia.linux}/settings/engine/preferences/program_binding_transaction.lua",
+			"source": "local accepted, _, candidate = transaction.apply(\"program_binding\", \"configured\")",
+			"original": "\"configured\"",
+			"replacement": "\"\"",
+			"reason": "The transaction only hands this mode to a manifest that ignores it: the plan is the two fixed rows and there is no preset."
+		},
+		{
+			"file": "{ergoptia.linux}/settings/engine/scope/script_scope.lua",
+			"source": "if status ~= \"ok\" and status ~= \"absent\" then return false, detail end",
+			"original": "status ~= \"ok\" and status ~= \"absent\"",
+			"replacement": "false",
+			"reason": "An unreadable config.toml still ends uncommitted: the batch writer and the publication precondition refuse the same source."
+		},
+		{
+			"file": "{ergoptia.linux}/settings/engine/scope/script_scope.lua",
+			"source": "if status ~= \"ok\" and status ~= \"absent\" then return false, detail end",
+			"original": "false, detail",
+			"replacement": "nil",
+			"reason": "A nil and a false preparation answer both refuse, and edit_setting discards the detail."
+		},
+		{
+			"file": "{ergoptia.linux}/settings/engine/scope/script_scope.lua",
+			"source": "if status ~= \"ok\" and status ~= \"absent\" then return false, detail end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "A true answer without candidate and source is refused by the transaction's exact-source check."
+		},
+		{
+			"file": "{ergoptia.linux}/settings/engine/scope/script_scope.lua",
+			"source": "local decoded = Codec.decode(content or \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An absent file decodes to an empty document from either string."
+		},
+		{
+			"file": "{ergoptia.linux}/settings/engine/scope/script_scope.lua",
+			"source": "if type(decoded) ~= \"table\" then return false, \"config.toml is not valid TOML\" end",
+			"original": "type(decoded) ~= \"table\"",
+			"replacement": "false",
+			"reason": "A nil document raises on the next index; the transaction answers a raise like a refusal."
+		},
+		{
+			"file": "{ergoptia.linux}/settings/engine/scope/script_scope.lua",
+			"source": "if type(decoded) ~= \"table\" then return false, \"config.toml is not valid TOML\" end",
+			"original": "false, \"config.toml is not valid TOML\"",
+			"replacement": "nil",
+			"reason": "A nil and a false preparation answer both refuse, and edit_setting discards the detail."
+		},
+		{
+			"file": "{ergoptia.linux}/settings/engine/scope/script_scope.lua",
+			"source": "if type(decoded) ~= \"table\" then return false, \"config.toml is not valid TOML\" end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "A true answer without candidate and source is refused by the transaction's exact-source check."
+		},
+		{
+			"file": "{ergoptia.linux}/settings/engine/scope/script_scope.lua",
+			"source": "if type(decoded) ~= \"table\" then return false, \"config.toml is not valid TOML\" end",
+			"original": "\"config.toml is not valid TOML\"",
+			"replacement": "\"\"",
+			"reason": "edit_setting returns only the commit verdict, so the refusal text reaches no caller or log."
+		},
+		{
+			"file": "{ergoptia.linux}/settings/engine/scope/script_scope.lua",
+			"source": "if script ~= nil and type(script) ~= \"table\" then return false, \"script configuration is not a table\" end",
+			"original": "script ~= nil and type(script) ~= \"table\"",
+			"replacement": "false",
+			"reason": "A scalar [script] is refused anyway: the runtime capture asserts that the source does not cross a scalar, and nothing is written."
+		},
+		{
+			"file": "{ergoptia.linux}/settings/engine/scope/script_scope.lua",
+			"source": "if script ~= nil and type(script) ~= \"table\" then return false, \"script configuration is not a table\" end",
+			"original": "false, \"script configuration is not a table\"",
+			"replacement": "nil",
+			"reason": "A nil and a false preparation answer both refuse, and edit_setting discards the detail."
+		},
+		{
+			"file": "{ergoptia.linux}/settings/engine/scope/script_scope.lua",
+			"source": "if script ~= nil and type(script) ~= \"table\" then return false, \"script configuration is not a table\" end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "A true answer without candidate and source is refused by the transaction's exact-source check."
+		},
+		{
+			"file": "{ergoptia.linux}/settings/engine/scope/script_scope.lua",
+			"source": "if script ~= nil and type(script) ~= \"table\" then return false, \"script configuration is not a table\" end",
+			"original": "\"script configuration is not a table\"",
+			"replacement": "\"\"",
+			"reason": "edit_setting returns only the commit verdict, so the refusal text reaches no caller or log."
+		},
+		{
+			"file": "{ergoptia.linux}/settings/engine/scope/script_scope.lua",
+			"source": "return scope == \"global\" and row.section == \"script\" and row.key == field",
+			"original": "and",
+			"replacement": "or",
+			"reason": "The only rows validated are the ones edit_setting builds: scope global, section script, key field, so every conjunct is true."
+		},
+		{
+			"file": "{ergoptia.linux}/settings/engine/scope/script_settings.lua",
+			"source": "backend_parent = package.loaded[\"core.logger.engine.shim\"], core_parent = package.loaded[\"core.logger.engine\"] }",
+			"original": "\"core.logger.engine.shim\"",
+			"replacement": "\"\"",
+			"reason": "Both fields are compared only while live() holds, which already requires this package.loaded entry to be the captured Logger, so comparing nil with nil decides nothing more."
+		},
+		{
+			"file": "{ergoptia.linux}/settings/engine/scope/script_settings.lua",
+			"source": "backend_parent = package.loaded[\"core.logger.engine.shim\"], core_parent = package.loaded[\"core.logger.engine\"] }",
+			"original": "\"core.logger.engine\"",
+			"replacement": "\"\"",
+			"reason": "Both fields are compared only while live() holds, which already requires this package.loaded entry to be the captured Logger, so comparing nil with nil decides nothing more."
+		},
+		{
+			"file": "{ergoptia.linux}/settings/engine/scope/script_settings.lua",
+			"source": "if Logger.set_level(target.level) == false then error(\"native logger setter refused\") end",
+			"original": "\"native logger setter refused\"",
+			"replacement": "\"\"",
+			"reason": "publish is only called under pcall by the scope owner, which discards the raised text."
 		}
 	]
 }
