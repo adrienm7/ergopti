@@ -9,7 +9,7 @@ if !(A_Args[2] == "ascii" || A_Args[2] == "bmp" || A_Args[2] == "astral")
 global _SharedDir := A_Args[3]
 global _SEND_INPUT_VOCABULARY_JSON := FileRead(_SharedDir . "\shortcuts\data\actions\send_keys.json", "UTF-8")
 global _SEND_INPUT_VOCABULARY := JsonParse(_SEND_INPUT_VOCABULARY_JSON)
-global TEXT_SENDER_SEND_LEVEL := 0
+global TEXT_SENDER_SEND_LEVEL := 0, _TextSenderKeepsHook := false
 global HSE_Buffer := "", _PrefixBuffer := "", HSE_Suppressed := 0, HSE_FinalNoOpPending := false
 global HSE_LongerRecord := "", HSE_LongerWin := "", HSE_LongerWaiting := ""
 global HSE_StartIsWordBoundary := false, HSE_StartIsLineStart := false
