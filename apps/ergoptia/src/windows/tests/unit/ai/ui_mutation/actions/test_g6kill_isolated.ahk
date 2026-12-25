@@ -19,8 +19,8 @@
 ; ===============================
 ; ===============================
 
-; Runs Program with the named production functions appended; returns its output.
-_G6K_RunChild(Names, Program) {
+; Runs Program with the named function's production module included; returns its output.
+_G6K_RunChild(Name, Program) {
 	static Retained := [], Sequence := 0
 	Directory := A_Temp . "\ergopti_g6k_" . DllCall("GetCurrentProcessId", "uint") . "_" . ++Sequence
 	DirCreate(Directory)
@@ -33,8 +33,7 @@ _G6K_RunChild(Names, Program) {
 		Source := '#Requires AutoHotkey v2.0`n#Warn All, Off`n#NoTrayIcon`n#SingleInstance Off`n'
 			. 'OnError((Err, *) => (FileAppend("RAISED " . Err.Message, "*"), ExitApp(9)))`n'
 			. Program . "`n"
-		for Name in Names
-			Source .= _DriverFuncBody(Name) . "`n"
+		Source .= "#Include " . _DriverProductionFileForSymbol(Name) . "`n"
 		Script := Directory . "\child.ahk"
 		AssertTrue(FSWriteCreateDurable(Script, Source))
 		Task := ShellRunner_SpawnTreeOwned(A_AhkPath, ["/ErrorStdOut", Script], Done, , , 65536)
@@ -96,7 +95,7 @@ _LLM_Menu_FireHealthProbe(false, 100000, Dispatch)
 FileAppend("sent=" . Sent . " lines=" . Lines . " done", "*")
 ExitApp(0)
 )'
-	AssertEqual("sent=1 lines= done", _G6K_RunChild(["_LLM_Menu_FireHealthProbe"], Program))
+	AssertEqual("sent=1 lines= done", _G6K_RunChild("_LLM_Menu_FireHealthProbe", Program))
 }
 Test("ai-actions g6kill: the first probe of a process announces no wake-up", _G6K_FirstProbeIsSilent)
 
@@ -123,7 +122,6 @@ ReloadPreservingSuspend(SuccessFn := 0, ExistingBundle := 0, RefusedFn := 0, *) 
  Seen .= " refused=" . (HasMethod(RefusedFn, "Call") ? "callable" : RefusedFn)
  return true
 }
-_LLM_Menu_ResumeAfterRefusedReload(*) => 0
 LoggerError(*) => 0
 LoggerWarn(*) => 0
 LoggerInfo(*) => 0
@@ -133,6 +131,6 @@ FileAppend(Seen . " result=" . Result, "*")
 ExitApp(0)
 )'
 	AssertEqual("generation=0 success=0 refused=callable result=0",
-		_G6K_RunChild(["LLM_Menu_SaveConfig"], Program))
+		_G6K_RunChild("LLM_Menu_SaveConfig", Program))
 }
 Test("ai-actions g6kill: a refused save reloads with a refusal callback only", _G6K_RefusedSaveReload)
