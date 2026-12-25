@@ -152,5 +152,26 @@
 		"mutator": "ArrayDeclaration",
 		"replacement": "[\"Stryker was here\"]",
 		"reason": "A string has no source: the undefined it adds is no web address and is filtered out of the list."
+	},
+	{
+		"file": "apps/site/src/web/lib/server/data.server.js",
+		"source": "MEASURE_KEY.exec(key) ?? (family in MEASURE_PART ? [key, rest[MEASURE_PART[family]]] : []);",
+		"mutator": "ArrayDeclaration",
+		"replacement": "[\"Stryker was here\"]",
+		"reason": "Only the second element is read, and a list of one element has none, like the empty list."
+	},
+	{
+		"file": "apps/site/src/web/lib/server/data.server.js",
+		"source": "const best = [...ids].sort((a, b) => sign * (value(a) - value(b)))[0];",
+		"mutator": "ArithmeticOperator",
+		"replacement": "sign / (value(a) - value(b))",
+		"reason": "sign is 1 or -1, so the quotient has the sign of the product for unequal values; for equal ones only the order of level layouts changes, and the answer then depends on their value alone."
+	},
+	{
+		"file": "apps/site/src/web/lib/server/data.server.js",
+		"source": "{ read: (r) => r.mark, better: 'higher', digits: 1 },",
+		"mutator": "StringLiteral",
+		"replacement": "\"\"",
+		"reason": "The direction is read twice: any value but « lower » takes the maximum, and any value but « none » marks the best cell."
 	}
 ]
