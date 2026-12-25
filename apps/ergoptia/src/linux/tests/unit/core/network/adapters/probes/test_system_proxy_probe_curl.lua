@@ -180,6 +180,8 @@ helpers.describe("proxy lookup child: the PAC download", function()
 		helpers.assert_nil(script)
 		helpers.assert_eq(world.kills, { { 73, "sigkill" } })
 		helpers.assert_eq(world.events, { "run", "close pipe1", "close pipe2", "close process", "run" })
+		local finished = { stdout = { LONGEST .. "200", " " }, exit_first = true }
+		helpers.assert_nil((download(finished)), "what it sent before is no script, even after a clean exit")
 	end)
 
 	helpers.it("(proxy-probe-curl) releases what it opened when a pipe or the child is refused", function()
