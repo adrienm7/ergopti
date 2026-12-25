@@ -389,7 +389,7 @@ _HsTplParseVariable(Registry, Body, Position, State) {
 	Name := Limit ? SubStr(Body, 1, Limit - 1) : Body
 	if (Name == "")
 		throw HsTplRefusal("empty_tag", Position)
-	if (!Registry.Var.Has(Name) || !RegExMatch(Name, "^[a-z_]+\z"))
+	if !Registry.Var.Has(Name)
 		throw HsTplRefusal("unknown_variable", Position, Name)
 	Variable := Registry.Var[Name]
 	if (State.Os != "" && Variable["os"].Get(State.Os, "") == "no")
@@ -602,14 +602,14 @@ _HsTplParseTag(Registry, State, Body, Position) {
 		if (SubStr(After, 1, 1) != ":")
 			throw HsTplRefusal("missing_argument", Position, Head)
 		if (Head == "repeat") {
-			Node := { t: "repeat", pos: Position, name: "repeat", filters: [], body: [] }
+			Node := { t: "repeat", pos: Position, body: [] }
 			Node.n := _HsTplInteger(HsTplUnescapeTag(SubStr(After, 2)), 1, Registry.Limits["repeat_max"], Position)
 			_HsTplEmit(State, Node)
 			State.Stack.Push({ kind: "repeat", node: Node, list: Node.body, pos: Position, in_else: false })
 		} else {
 			if (State.Os != "" && Registry.Var["if"]["os"].Get(State.Os, "") == "no")
 				throw HsTplRefusal("unavailable_on_os", Position, Head)
-			Node := { t: "if", pos: Position, name: "if", filters: [], yes: [], no: [] }
+			Node := { t: "if", pos: Position, yes: [], no: [] }
 			Node.condition := _HsTplParseCondition(Registry, SubStr(After, 2), Position, State)
 			_HsTplEmit(State, Node)
 			State.Stack.Push({ kind: "if", node: Node, list: Node.yes, pos: Position, in_else: false })
