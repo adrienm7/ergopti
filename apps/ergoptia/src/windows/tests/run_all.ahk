@@ -1122,6 +1122,7 @@ _LLM_Deps_State := "ready"
 #Include unit/hotstrings/engine/engine/test_event_word_reset.ahk
 #Include unit/hotstrings/engine/engine/test_backspace_word_start.ahk
 #Include unit/hotstrings/engine/engine/test_inline_completion_erase.ahk
+#Include unit/hotstrings/engine/engine/test_desktop_probes.ahk
 #Include unit/ai/prediction/test_bridge_buffer_cap.ahk
 #Include unit/ai/prediction/bridge/test_bridge_initial_state.ahk
 #Include unit/ai/prediction/bridge/test_bridge_typing_source.ahk
@@ -2630,6 +2631,8 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/hotstrings/engine/template/test_chord_keys.ahk
 #Include unit/hotstrings/engine/template/test_counter_store.ahk
 #Include unit/hotstrings/engine/template/test_value_sources.ahk
+#Include unit/hotstrings/engine/template/test_driver_sources.ahk
+#Include unit/hotstrings/engine/template/test_driver_ports.ahk
 #Include unit/hotstrings/engine/template/test_operation_run.ahk
 #Include unit/hotstrings/engine/template/test_expansion_flow.ahk
 #Include unit/hotstrings/engine/engine/test_action_entry.ahk
