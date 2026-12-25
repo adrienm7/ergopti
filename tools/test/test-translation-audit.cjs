@@ -138,6 +138,47 @@ try {
 	plantCheckout();
 	assert.deepEqual(said(), ok(0));
 
+	// A comment between an accessor and its key hides nothing.
+	for (const [text, extension] of [
+		['t( ; note\n"k")', '.ahk'],
+		['t(/* note */"k")', '.ahk'],
+		['t(--[[ note ]]"k")', '.lua'],
+		['t( -- note\n"k")', '.lua'],
+		['t(/* note */"k")', '.js'],
+		['t( // note\n"k")', '.js']
+	])
+		assert.deepEqual(audit.extractKeys(text, extension, false), ['k'], `${extension} ${text}`);
+	// Only a script has `//` comments.
+	assert.deepEqual(audit.extractKeys(' // <p data-i18n="k">', '.html', true), ['k']);
+
+	// Every kind of source may name a key; a folder that is not one may not.
+	const kinds = 'ahk lua js cjs mjs html toml json py applescript sh swift plist ps1 svelte';
+	const named = kinds.split(' ').map((kind) => [`kind.${kind}`, tool(`named.${kind}`)]);
+	const ignored = 'node_modules .git locales video build .claude .tmp docs tests'
+		.split(' ')
+		.map((folder) => [`ignored.${folder}`, tool(`${folder}/a.py`)]);
+	// The application's other folders are not driver sources.
+	ignored.push(['ignored.beside', path.join(repoPaths.abs('ergoptia'), 'aside', 'a.py')]);
+	const planted = [...named, ...ignored];
+	plantCheckout(Object.fromEntries(planted.map(([key]) => [key, 'text'])));
+	for (const [key, file] of planted) plant(file, `"${key}"`);
+	// A driver walk leaves installed, repository, generated and vendored files.
+	const skipped = ['node_modules', '.git', '_generated', 'vendor'].map((folder) =>
+		app('windows', `${folder}/call.ahk`)
+	);
+	for (const file of skipped) plant(file, 't("absent.skipped")');
+	assert.deepEqual(said(), {
+		status: 1,
+		lines: [
+			UNUSED,
+			...ignored
+				.map(([key]) => key)
+				.sort()
+				.map((key) => `  - ${key}`)
+		]
+	});
+	for (const file of [...planted.map(([, file]) => file), ...skipped]) fs.rmSync(at(file));
+
 	// Names that no source holds, wherever the audit must not look for them.
 	const dead = ['dead.a', 'dead.b', 'dead.c', 'dead.d', 'dead.e', 'dead.f'];
 	const extra = Object.fromEntries(dead.map((key) => [key, 'text']));
@@ -152,10 +193,14 @@ try {
 	if (process.platform !== 'win32') fs.symlinkSync('nowhere', at(tool('broken.py')));
 	const fresh = ['dead.b', 'dead.c', 'dead.d', 'dead.e', 'dead.f'];
 	assert.deepEqual(said(), { status: 1, lines: [UNUSED, ...fresh.map((key) => `  - ${key}`)] });
+	plant(tool('big.json'), `"dead.d"${' '.repeat(3e6 - 7)}`);
+	assert.ok(said().lines.includes('  - dead.d'), 'one byte over the limit is skipped');
 	// A file of exactly the limit is still read.
 	plant(tool('big.json'), `"dead.d"${' '.repeat(3e6 - 8)}`);
 	assert.deepEqual(said().lines, [UNUSED, ...['b', 'c', 'e', 'f'].map((k) => `  - dead.${k}`)]);
 
+	plantCheckout({}, ['gone.key']);
+	assert.deepEqual(said(), { status: 1, lines: [STALE, '  - gone.key'] });
 	plantCheckout({}, ['named.quoted', 'gone.key']);
 	assert.deepEqual(said(), {
 		status: 1,
@@ -168,11 +213,21 @@ try {
 		[app('windows', 'b.ahk'), 't("absent.win") t("absent.win")'],
 		[app('linux', 'b.lua'), 'tr("absent.win")']
 	];
-	for (const [file, text] of missing) plant(file, text);
+	const others = [
+		[app('_shared', 'b.html'), '<p data-i18n="absent.html">'],
+		[app('windows', 'c.ahk'), 't("menu.about.frequency.weekly")'],
+		// The other drivers have the one accessor shape.
+		[app('macos', 'b.lua'), 'tr("absent.mac")']
+	];
+	for (const [file, text] of [...missing, ...others]) plant(file, text);
 	plant(shared('menu/data/menu_manifest.json'), json([{ deep: { i18n: 'absent.menu' } }]));
 	plant(
 		shared('updater/data/defaults.json'),
-		json({ timing: { check_interval_presets: [{ code: 'daily' }, { code: 'weekly' }] } })
+		json({
+			timing: {
+				check_interval_presets: [{ code: 'daily' }, { code: 'weekly' }, { code: 'monthly' }]
+			}
+		})
 	);
 	const relative = (file) => path.relative(root, at(file));
 	assert.deepEqual(said(), {
@@ -181,9 +236,14 @@ try {
 			'[ERROR] Missing translation keys detected:',
 			'  - absent.win referenced in:',
 			...missing.map(([file]) => `      ${relative(file)}`),
+			'  - menu.about.frequency.weekly referenced in:',
+			`      ${relative(others[1][0])}`,
+			'      Dynamic key check',
+			'  - absent.html referenced in:',
+			`      ${relative(others[0][0])}`,
 			'  - absent.menu referenced in:',
 			`      ${relative(shared('menu/data/menu_manifest.json')).split(path.sep).join('/')}`,
-			'  - menu.about.frequency.weekly referenced in:',
+			'  - menu.about.frequency.monthly referenced in:',
 			'      Dynamic key check',
 			// The manifest no longer names its key, so it has become unused.
 			UNUSED,
@@ -195,7 +255,7 @@ try {
 	assert.throws(() => said(), { message: 'defaults.json declares no check_interval_presets.' });
 
 	// Written baseline: the unused keys, sorted.
-	for (const [file] of missing) fs.rmSync(at(file));
+	for (const [file] of [...missing, ...others]) fs.rmSync(at(file));
 	plantCheckout({ 'zz.dead': 'text', 'aa.dead': 'text' });
 	assert.deepEqual(said('--write-baseline'), {
 		status: 0,
@@ -234,4 +294,11 @@ const run = spawnSync(process.execPath, [require.resolve('../lint/audit-translat
 });
 assert.equal(run.status, 0, run.stderr);
 assert.match(run.stdout, /none is new\./);
+// Loading the module for its functions audits nothing.
+const loaded = spawnSync(
+	process.execPath,
+	['-e', `require(${JSON.stringify(require.resolve('../lint/audit-translations.cjs'))})`],
+	{ encoding: 'utf8' }
+);
+assert.deepEqual([loaded.status, loaded.stdout], [0, '']);
 console.log('translation key audit: ok');

@@ -146,7 +146,7 @@ function stripComments(content, extension) {
 	if (extension === '.lua')
 		return content.replace(/--\[\[[\s\S]*?\]\]/g, '').replace(/--.*$/gm, '');
 	if (extension === '.js')
-		return content.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/.*$/gm, '$1');
+		return content.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(?<!\S)\/\/.*$/gm, '');
 	return content;
 }
 
@@ -229,8 +229,7 @@ function findMissingKeys(available, root = REPO_ROOT) {
 	}
 	const manifest = readJson(root, MANIFEST_PATH);
 	const visit = (node) => {
-		if (Array.isArray(node)) node.forEach(visit);
-		else if (typeof node === 'object' && node !== null) {
+		if (typeof node === 'object' && node !== null) {
 			if (node.i18n && !available.has(node.i18n)) {
 				note(node.i18n, sharedRel('menu/data/menu_manifest.json'));
 			}
@@ -331,11 +330,11 @@ function requiredDynamicKeys(root) {
 
 /**
  * Runs the audit as a command.
- * @param {string[]} [argv] Arguments.
+ * @param {string[]} [argv] The command line; only `--write-baseline` is read.
  * @param {string} [root] The checkout.
  * @returns {number} The exit status.
  */
-function main(argv = process.argv.slice(2), root = REPO_ROOT) {
+function main(argv = process.argv, root = REPO_ROOT) {
 	const available = loadAvailableKeys(root);
 	const missing = findMissingKeys(available, root);
 	for (const key of requiredDynamicKeys(root)) {
