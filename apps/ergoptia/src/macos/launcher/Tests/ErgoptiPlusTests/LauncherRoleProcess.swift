@@ -19,7 +19,12 @@ final class LauncherRoleProcess {
 	private(set) var input: Int32, output: Int32, control: Int32
 	private var status: Int32?
 
-	init(_ arguments: [String], named name: String? = nil, socket: Bool = false) throws {
+	/// - Parameters:
+	///   - arguments: What follows the program's name.
+	///   - name: The program's name when it is not its own path.
+	///   - socket: Gives it a socket at descriptor 3, the one the test then talks through.
+	///   - errors: The file its error output goes to.
+	init(_ arguments: [String], named name: String? = nil, socket: Bool = false, errors: String? = nil) throws {
 		let program = try OwnedProgramForwardingTests.launcherExecutable().path
 		var feed: [Int32] = [-1, -1], read: [Int32] = [-1, -1], pair: [Int32] = [-1, -1]
 		XCTAssertEqual(pipe(&feed), 0)
@@ -40,6 +45,7 @@ final class LauncherRoleProcess {
 		XCTAssertEqual(posix_spawn_file_actions_adddup2(&actions, theirs[0], STDIN_FILENO), 0)
 		XCTAssertEqual(posix_spawn_file_actions_adddup2(&actions, theirs[1], STDOUT_FILENO), 0)
 		if socket { XCTAssertEqual(posix_spawn_file_actions_adddup2(&actions, theirs[2], 3), 0) }
+		if let errors { XCTAssertEqual(posix_spawn_file_actions_addopen(&actions, STDERR_FILENO, errors, O_WRONLY | O_CREAT | O_TRUNC, 0o600), 0) }
 		var argv = ([name ?? program] + arguments).map { strdup($0) } + [nil]
 		var envp = ProcessInfo.processInfo.environment.map { strdup($0.key + "=" + $0.value) } + [nil]
 		defer { (argv + envp).forEach { free($0) } }
