@@ -79,6 +79,12 @@ local ACTIVE_WINDOW_OWNER = ACTIVE_WINDOW
 	.. ' && pid=$(@{xdotool} getwindowpid "$win" 2>/dev/null)'
 	.. ' && [ "$pid" -gt 1 ] && [ "$pid" != "$PPID" ]'
 
+--- The same, refusing the daemon's own windows alone: a window that publishes no
+--- pid (the oldest X clients, some games) is not one of them, and the action
+--- signals nobody.
+local ACTIVE_WINDOW_OF_ANOTHER = ACTIVE_WINDOW
+	.. ' && [ "$(@{xdotool} getwindowpid "$win" 2>/dev/null)" != "$PPID" ]'
+
 --- The shell command that signals `$pid`, read with `$win` beforehand, only
 --- while `$win` still belongs to it.
 --- @param signal string "TERM" or "KILL".
@@ -152,7 +158,7 @@ M.TARGETS = {
 	quit_frontmost_app = ACTIVE_WINDOW_OWNER,
 	force_quit_frontmost = ACTIVE_WINDOW_OWNER,
 	minimize_window = ACTIVE_WINDOW,
-	always_on_top_toggle = ACTIVE_WINDOW_OWNER, -- never one of the driver's own windows
+	always_on_top_toggle = ACTIVE_WINDOW_OF_ANOTHER,
 }
 
 --- The actions of COMMANDS that read a state and write the one derived from
