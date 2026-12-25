@@ -93,3 +93,32 @@ helpers.describe("shared.matcher: keys and rows around a waiting or longer one",
 		helpers.assert_eq(#owner:candidates(1, "c"), 1)
 	end)
 end)
+
+helpers.describe("shared.matcher: the no-break space before a French punctuation mark", function()
+	local catalogue = { Drive.ending("abc", "LONG"), Drive.auto("ab", "XY") }
+
+	helpers.it("keeps the longer end-character hotstring open for its mark", function()
+		for _, space in ipairs({ Drive.NNBSP, Drive.NBSP }) do
+			local owner = Drive.engine(catalogue)
+			local last, results = Drive.type(owner, "abc" .. space .. ";")
+			-- « ab » writes at once; « abc » takes its text back at the mark.
+			helpers.assert_eq(#results, 2)
+			helpers.assert_eq(last.replacement, "LONG")
+			helpers.assert_eq(owner:current_buffer(), "LONG;")
+		end
+	end)
+
+	helpers.it("releases the shorter one once another key follows the space", function()
+		local owner = Drive.engine(catalogue)
+		local _, results = Drive.type(owner, "abc" .. Drive.NNBSP .. "x")
+		helpers.assert_eq(#results, 1)
+		helpers.assert_eq(owner:current_buffer(), "XYc" .. Drive.NNBSP .. "x")
+	end)
+
+	helpers.it("does not wait past the space for an immediate longer one", function()
+		local owner = Drive.engine({ Drive.auto("abc", "LONG"), Drive.auto("ab", "XY") })
+		local _, results = Drive.type(owner, "ab" .. Drive.NNBSP)
+		helpers.assert_eq(#results, 1)
+		helpers.assert_eq(owner:current_buffer(), "XY" .. Drive.NNBSP)
+	end)
+end)

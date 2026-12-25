@@ -20,6 +20,10 @@ local M = {}
 local text_utils = require("core.text.engine.utils_core")
 local AppGate = require("hotstrings.engine.matcher.app_gate")
 
+-- French typography puts one of these before « ; : ! ? »: it opens the end
+-- character, so an end-character hotstring is still possible after it.
+local NO_BREAK_SPACES = { ["\194\160"] = true, ["\226\128\175"] = true }
+
 -- One index per catalogue, gone with it.
 local _indexes = setmetatable({}, { __mode = "k" })
 
@@ -93,10 +97,13 @@ function M.expected(catalogue, each, mapping, cps, covered, start_is_boundary, a
 	for _, candidate in ipairs(containing(index_of(catalogue, each), mapping)) do
 		local longer, typed_len = candidate.mapping, candidate.before + covered
 		local before = #cps - typed_len
-		-- An end-character trigger typed whole still waits for its end character.
-		local open = typed_len < longer.tlen or (typed_len == longer.tlen and not is_immediate(longer))
+		-- An end-character trigger typed whole still waits for its end character,
+		-- also past the no-break space typed before it.
+		local spaced = typed_len == longer.tlen + 1 and NO_BREAK_SPACES[cps[#cps]] == true
+		local open = typed_len < longer.tlen
+			or (not is_immediate(longer) and (typed_len == longer.tlen or spaced))
 		if open and before >= 0 and (allowed == nil or allowed(longer)) then
-			local typed = table.concat(cps, "", before + 1)
+			local typed = table.concat(cps, "", before + 1, spaced and #cps - 1 or #cps)
 			local wanted = candidate.folded
 			if longer.match_mode == "exact" then wanted = longer.trigger else typed = text_utils.trig_fold(typed) end
 			local starts_word = not longer.is_word
