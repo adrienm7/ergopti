@@ -39,20 +39,26 @@ export const GROUPS = {
 	],
 	user_workflows: [
 		[ui('user_workflows/script.js'), ui('user_workflows/editor_controls.js')],
-		/^user-workflows-/
+		/^(user-workflows|workflows)-/
 	],
 	step_value: [[ui('user_workflows/step_value.js')], /^user-workflows-step-value/],
 	workflow_model: [[ui('workflow_model.js')], /^(workflow-model|user-workflows)-/],
-	layout_manager: [[ui('layout_manager/script.js')], /^layout-manager-/],
-	layout_editor_window: [[ui('layout_editor_window/script.js')], /^layout-editor-window-/],
+	layout_manager: [[ui('layout_manager/script.js')], /^(layout-manager-|escape-input-composition)/],
+	layout_editor_window: [
+		[ui('layout_editor_window/script.js')],
+		/^(layout-editor-window-|studio-tabs-keyboard-return)/
+	],
 	config_cleanup: [[ui('config_cleanup/script.js')], /^config-cleanup-/],
 	error_dialog: [[ui('error_dialog/script.js')], /^error-dialog-/],
-	personal_info_editor: [[ui('personal_info_editor/script.js')], /^personal-info-editor-/],
+	personal_info_editor: [
+		[ui('personal_info_editor/script.js')],
+		/^(personal-info-editor-|personal-editor-escape)/
+	],
 	paths_editor: [[ui('paths_editor/script.js')], /^paths-editor-/],
 	markdown: [[ui('markdown.js')], /^markdown-/],
 	redact: [[ui('redact.js')], /^redact-/],
 	issue_link: [[ui('issue_link.js')], /^issue-link-/],
-	answer_charts: [[ui('answer_charts.js')], /^answer_charts-/],
+	answer_charts: [[ui('answer_charts.js')], /^(answer_charts|answer-charts)-/],
 	answer_drawing: [[ui('answer_drawing.js')], /^answer_drawing-/],
 	answer_page: [[ui('answer_page.js')], /^answer_page-/],
 	card_charts: [[ui('card_charts.js')], /^card_charts-/],

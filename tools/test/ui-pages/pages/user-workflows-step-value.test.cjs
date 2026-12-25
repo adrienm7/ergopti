@@ -111,6 +111,12 @@ test('the select of a workflow keeps what is stored', () => {
 		const row = control(step, 'f', made.page);
 		const [label, select] = row.children;
 		assert.equal(row.className, 'field');
+		assert.deepEqual([row, label, select, ...select.children].map((node) => node.tag).slice(0, 4), [
+			'p',
+			'label',
+			'select',
+			'option'
+		]);
 		assert.equal(label.htmlFor, 'f');
 		assert.equal(label.textContent, '<workflows.field.parameter>');
 		assert.equal(select.id, 'f');
@@ -142,6 +148,11 @@ function program(step) {
 	const made = page();
 	const box = control(step, 'f', made.page);
 	const [legend, pathRow, argumentRow] = box.children;
+	assert.deepEqual(
+		[legend, pathRow, ...pathRow.children, argumentRow.children[1]].map((node) => node.tag),
+		['legend', 'p', 'label', 'input', 'textarea']
+	);
+	assert.equal(argumentRow.children[0].textContent, '<workflows.editor.program_arguments>');
 	return { box, legend, made, path: pathRow.children[1], lines: argumentRow.children[1], pathRow };
 }
 
@@ -204,6 +215,7 @@ test('a prompted value is shown in full beside its button', () => {
 		return { shown, choose, made };
 	};
 	const none = text(action('cmd'));
+	assert.equal(none.choose.tag, 'button');
 	assert.equal(none.shown.tag, 'output');
 	assert.equal(none.shown.textContent, '<workflows.editor.no_value>');
 	assert.equal(none.choose.type, 'button');
@@ -214,6 +226,7 @@ test('a prompted value is shown in full beside its button', () => {
 	assert.deepEqual(none.made.asked, ['f-choose']);
 	for (const [id, parameter, shown] of [
 		['key', 'ctrl+a', 'ctrl+a'],
+		['key', '{"name":"n"}', '{"name":"n"}'],
 		['cmd', '{"command":"ls -l","name":"n"}', 'ls -l'],
 		['apple', '{"name":"Mail"}', 'Mail'],
 		['cmd', '{"other":1}', '{"other":1}'],
