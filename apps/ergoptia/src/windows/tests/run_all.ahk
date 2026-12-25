@@ -3217,6 +3217,26 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/core/text/toml/test_lone_quote_scalar.ahk
 #Include unit/core/text/toml/test_replacement_case_twin.ahk
 #Include unit/core/text/toml/test_uppercase_key_escapes.ahk
+#Include unit/core/events/test_measurement_clock.ahk
+#Include unit/core/events/test_timer_contract.ahk
+#Include unit/core/fs/test_file_moves_and_identity.ahk
+#Include unit/core/lifecycle/engine/reload/test_take_over_calls.ahk
+#Include unit/core/logger/test_clock_and_budget_rules.ahk
+#Include unit/core/timing/test_registry_and_reload_boundaries.ahk
+#Include unit/core/ui/tooltip/test_prediction_render_admission.ahk
+#Include unit/core/ui/tooltip/test_prediction_text_and_footer.ahk
+#Include unit/core/ui/tooltip/test_present_commit_order.ahk
+#Include unit/core/ui/tooltip/test_preview_layout_plan.ahk
+#Include unit/core/ui/tooltip/test_surface_pool_custody.ahk
+#Include unit/core/ui/webview/page_hosting/test_host_build_contract.ahk
+#Include unit/core/ui/webview/page_hosting/test_host_native_seams.ahk
+#Include unit/core/ui/webview/page_hosting/test_page_appearance_watch.ahk
+#Include unit/core/ui/windows/editor_settings/test_setting_dialogs.ahk
+#Include unit/core/ui/windows/test_choice_question.ahk
+#Include unit/core/ui/windows/test_folder_picker_receipts.ahk
+#Include unit/core/ui/windows/test_spotlight_session_states.ahk
+#Include unit/core/ui/windows/test_tooltip_renderer_port.ahk
+#Include unit/core/ui/windows/test_tooltip_style_values.ahk
 
 ; Watchdog: kill the process if RunTests() never returns (e.g. a corpus
 ; consumer blocks on a synchronous HTTP call, an InputHook with no timeout,
