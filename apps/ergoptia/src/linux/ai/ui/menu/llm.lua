@@ -1221,7 +1221,7 @@ local function _build_llm(ctx)
 	end
 	llm_ctx.commands[require("settings.engine.keys").COMMAND.LLM_TOGGLE] = function()
 		if not toggle_ready() then return false end
-		llm.toggle(ctx.on_menu_changed)
+		if llm.toggle then llm.toggle(ctx.on_menu_changed) end
 		if type(ctx.on_menu_changed) == "function" then ctx.on_menu_changed() end
 	end
 	llm_ctx.state_getters = {}
