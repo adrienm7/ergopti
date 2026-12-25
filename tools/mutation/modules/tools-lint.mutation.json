@@ -46,24 +46,10 @@
 			"reason": "Only a git log of 256 MiB would tell one byte count near 256 MiB from another."
 		},
 		{
-			"file": "{tools}/lint/check-commit-identity.cjs",
-			"source": "const LOG_BYTES = 256 * 1024 * 1024;",
-			"original": "1024",
-			"replacement": "1025",
-			"reason": "Only a git log of 256 MiB would tell one byte count near 256 MiB from another."
-		},
-		{
 			"file": "{tools}/lint/check-mount-edits.cjs",
 			"source": "const MAX_GIT_OUTPUT = 256 * 1024 * 1024;",
 			"original": "256",
 			"replacement": "257",
-			"reason": "Only a git answer of 256 MiB would tell one byte count near 256 MiB from another."
-		},
-		{
-			"file": "{tools}/lint/check-mount-edits.cjs",
-			"source": "const MAX_GIT_OUTPUT = 256 * 1024 * 1024;",
-			"original": "1024",
-			"replacement": "1025",
 			"reason": "Only a git answer of 256 MiB would tell one byte count near 256 MiB from another."
 		},
 		{
@@ -95,24 +81,10 @@
 			"reason": "Only a git answer as large as the limit itself would tell one huge byte count from another."
 		},
 		{
-			"file": "{tools}/lint/hex-colours.cjs",
-			"source": "const LISTING_BYTES = 64 * 1024 * 1024;",
-			"original": "1024",
-			"replacement": "1025",
-			"reason": "Only a git answer as large as the limit itself would tell one huge byte count from another."
-		},
-		{
 			"file": "{tools}/lint/format.cjs",
 			"source": "const LISTING_BYTES = 64 * 1024 * 1024;",
 			"original": "64",
 			"replacement": "65",
-			"reason": "Only a git answer of 64 MiB would tell one huge byte count from another."
-		},
-		{
-			"file": "{tools}/lint/format.cjs",
-			"source": "const LISTING_BYTES = 64 * 1024 * 1024;",
-			"original": "1024",
-			"replacement": "1025",
 			"reason": "Only a git answer of 64 MiB would tell one huge byte count from another."
 		},
 		{
@@ -177,13 +149,6 @@
 			"original": "''",
 			"replacement": "'mutated'",
 			"reason": "The default place is only compared with the delegate file's: any other value refuses the same."
-		},
-		{
-			"file": "{tools}/lint/audit-gui-titles.cjs",
-			"source": "const scope = scopes.findLast((s) => s.start < i && i < s.end);",
-			"original": "<",
-			"replacement": "<=",
-			"reason": "The bounds are braces or a call name, never the position compared with them."
 		},
 		{
 			"file": "{tools}/lint/audit-gui-titles.cjs",
