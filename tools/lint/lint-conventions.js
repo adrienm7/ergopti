@@ -19,11 +19,12 @@
 //     [--fix-banners] [--fix-unbalanced] [--fix-spacing] [--update-hex-baseline]
 //   Exit code 0 = clean (or warn-only), 1 = violations found (when --fail-on-violations).
 
-import { existsSync, readFileSync, writeFileSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative, dirname, extname, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execSync } from 'node:child_process';
 import repoPaths from '#paths';
+import driverFiles from '../lib/driver-files.cjs';
 import hexColours from './hex-colours.cjs';
 import moduleMounts from '../build/build-module-mounts.cjs';
 const { expand: repoExpand } = repoPaths;
@@ -32,6 +33,7 @@ const { mountList } = moduleMounts;
 const LISTING_BYTES = 64 * 1024 * 1024;
 
 const { REPO_ROOT } = repoPaths;
+const { filesUnder } = driverFiles;
 
 /** Collects the violations of one run, each as a line under the checkout. */
 function reporter(root) {
@@ -49,18 +51,15 @@ function reporter(root) {
 // Helpers
 // ──────────────────────────────────────────────────────────────────────────────
 
-function walkFiles(dir, ext, out = []) {
+const SKIPPED_FOLDERS = new Set(['node_modules', '.git', 'vendor']);
+
+function walkFiles(dir, ext) {
 	// The guards below refuse a scan that finds nothing where files belong.
-	if (!existsSync(dir)) return out;
-	for (const e of readdirSync(dir)) {
-		if (e === 'node_modules' || e === '.git' || e === 'vendor') continue;
-		const full = join(dir, e);
+	if (!existsSync(dir)) return [];
+	return filesUnder(dir, (name) => SKIPPED_FOLDERS.has(name)).filter(
 		// A link to nothing has no content to read.
-		const st = statSync(full, { throwIfNoEntry: false });
-		if (st?.isDirectory()) walkFiles(full, ext, out);
-		else if (st && ext.includes(extname(e))) out.push(full);
-	}
-	return out;
+		(file) => ext.includes(extname(file)) && existsSync(file)
+	);
 }
 
 const BOM = '\uFEFF';

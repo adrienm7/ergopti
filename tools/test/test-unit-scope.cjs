@@ -22,6 +22,7 @@ const Impact = require('../ci/change-impact.cjs');
 const Features = require('./lib/change-features.cjs');
 
 const ROOT = require('../lib/repo-paths.cjs').REPO_ROOT;
+const { trackedUnder } = require('../lib/driver-files.cjs');
 let checks = 0;
 const refuses = (action) => {
 	assert.throws(action);
@@ -286,14 +287,7 @@ refuses(() => UnitScope.parseSummary('partial', ['meta']));
 	const Verify = require('./verify-change.cjs');
 	const files = [expand('{ergoptia.shared}/hotstrings/data/magic_key.json')];
 	const real = Impact.planImpact(files, Impact.repositoryPorts(files));
-	const tracked = require('node:child_process')
-		.execFileSync('git', ['ls-files', '-z', '--', Features.APP_ROOT], {
-			maxBuffer: 64 * 1024 * 1024,
-			cwd: ROOT,
-			encoding: 'utf8'
-		})
-		.split('\0')
-		.filter(Boolean);
+	const tracked = trackedUnder([Features.APP_ROOT]);
 	for (const lane of Impact.LANES) {
 		assert.ok(real.lanes[lane], lane);
 		const result = UnitScope.unitScope(lane, real, (changed) =>

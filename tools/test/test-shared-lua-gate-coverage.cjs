@@ -16,6 +16,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { GATE_COMMANDS, selectGates } = require('./verify-change.cjs');
+const { filesUnder } = require('../lib/driver-files.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const PREFIX = 'apps/ergoptia/src/_shared/';
@@ -23,19 +24,11 @@ const CONSUMER_GATES = ['hs', 'linux', 'hs-e2e', 'linux-e2e'];
 const files = [];
 const missing = [];
 
-/** Discovers actual runtime sources without following directory symlinks. */
-function collect(relative) {
-	for (const entry of fs.readdirSync(path.join(ROOT, relative), { withFileTypes: true })) {
-		const child = relative + entry.name;
-		// The shared test tree holds cross-driver contracts, which every suite
-		// verifies on purpose: not a Lua implementation.
-		if (entry.isDirectory()) {
-			if (child !== 'apps/ergoptia/src/_shared/tests') collect(child + '/');
-		} else if (entry.isFile() && child.endsWith('.lua')) files.push(child);
-	}
-}
-
-collect(PREFIX);
+// The shared test tree holds cross-driver contracts, which every suite verifies on
+// purpose: not a Lua implementation.
+const SHARED_TESTS = path.join(ROOT, 'apps/ergoptia/src/_shared/tests');
+for (const file of filesUnder(path.join(ROOT, PREFIX), (_name, full) => full === SHARED_TESTS))
+	if (file.endsWith('.lua')) files.push(path.relative(ROOT, file).split(path.sep).join('/'));
 assert(files.length > 0, 'shared Lua source discovery must not be empty');
 for (const gate of CONSUMER_GATES) {
 	assert(

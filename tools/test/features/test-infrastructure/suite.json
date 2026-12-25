@@ -1642,6 +1642,14 @@
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-convention-lint-fixers.cjs"],
 			"repro": "npm run test:convention-lint-fixers"
+		},
+		{
+			"id": "driver-files-single-list",
+			"ordinal": 1112,
+			"name": "every check that reads driver tests takes them from the one shared list, so a test kept elsewhere stays read",
+			"cmd": "node",
+			"args": ["tools/test/test-driver-files-single-list.cjs"],
+			"repro": "npm run test:driver-files-single-list"
 		}
 	]
 }

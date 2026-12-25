@@ -1,13 +1,13 @@
 {
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
-		"files": 4105,
-		"total": 17891,
+		"files": 4102,
+		"total": 17888,
 		"complex_function": 3086,
 		"dead_export": 541,
 		"long_function": 4909,
-		"duplicate_block": 3325,
-		"long_file": 5714,
+		"duplicate_block": 3323,
+		"long_file": 5713,
 		"import_cycle": 316
 	},
 	"files": {
@@ -14722,9 +14722,6 @@
 		"tools/test/test-lua-features-manifest-projection.cjs": {
 			"duplicate_block": 1
 		},
-		"tools/test/test-lua-fixtures-stay-out-of-the-repo.cjs": {
-			"duplicate_block": 1
-		},
 		"tools/test/test-lua-gsub-single-return.cjs": {
 			"complex_function": 1
 		},
@@ -14925,9 +14922,6 @@
 			"long_file": 2,
 			"long_function": 2
 		},
-		"tools/test/test-model-identity-single-source.cjs": {
-			"duplicate_block": 1
-		},
 		"tools/test/test-model-selector-page.cjs": {
 			"long_file": 6
 		},
@@ -15040,9 +15034,6 @@
 		"tools/test/test-repo-path-literals.cjs": {
 			"complex_function": 1,
 			"long_function": 1
-		},
-		"tools/test/test-repo-url-single-source.cjs": {
-			"long_file": 1
 		},
 		"tools/test/test-report.cjs": {
 			"complex_function": 3,
