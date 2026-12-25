@@ -686,6 +686,11 @@ function M.show(app_name, active_locale, contextual_receipt)
 		-- A page closed or replaced while acquiring was withdrawn, not refused
 		local withdrawn = owned.cancelled or _windows[app_name] ~= owned
 		M.hide(app_name, owned.epoch)
+		if owned.cancelled and not owned.ended_by_itself then
+			-- Who closes a window while it opens got what they asked for.
+			Logger.info(LOG, "Window '%s' was closed while it was opening.", app_name)
+			return false
+		end
 		local detail = create_ok and tostring(create_err or "the native creator declined") or tostring(created)
 		if not withdrawn and not _shutting_down and contextual_title_live(app_name, contextual_receipt)
 			and deliver_without_window(app_name, handler, active_locale, detail) then
@@ -1171,7 +1176,11 @@ end
 --- @param window_epoch number
 --- @return boolean|nil destroyed True when the window alone was given back.
 local function native_part_ended(attempt, app_name, window_epoch)
-	if M.current_epoch(app_name) == window_epoch then M.hide(app_name, window_epoch)
+	if M.current_epoch(app_name) == window_epoch then
+		-- Nobody asked for this end, which show() announces for a document.
+		local owned = _windows[app_name]
+		if owned.acquiring then owned.ended_by_itself = true end
+		M.hide(app_name, window_epoch)
 	else return M._destroy_gtk_window(app_name, window_epoch) end
 end
 

@@ -88,11 +88,12 @@ helpers.describe("a window asked for again from inside its own end (Linux)", fun
 		end)
 	end)
 
-	helpers.it("is recorded as refused when it is closed while it is still being built", function()
+	helpers.it("is recorded, and as no error, when it is closed while it is still being built", function()
 		Double.with(nil, function(manager, native)
 			Double.bridge(native, APP)
 			native.on["window.add"] = function() manager.hide(APP) end
-			helpers.assert_eq({ manager.show(APP, "fr"), #Double.logged(native, "error"), #native.notices }, { false, 1, 0 })
+			helpers.assert_eq({ manager.show(APP, "fr"), #Double.logged(native, "error"), #native.notices }, { false, 0, 0 })
+			helpers.assert_true(table.concat(Double.logged(native, "info"), "\n"):find("was closed while it was opening", 1, true) ~= nil)
 		end)
 	end)
 

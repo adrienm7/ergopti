@@ -195,6 +195,7 @@ return {
 	"tests.unit.core.ui.tooltip.test_tooltip_config",
 	"tests.unit.core.ui.webview.document.test_document_pages",
 	"tests.unit.core.ui.webview.document.test_document_timers",
+	"tests.unit.core.ui.webview.document.test_document_withdrawn",
 	"tests.unit.core.ui.webview.test_async_dialog_arguments",
 	"tests.unit.core.ui.webview.test_choice_prompt",
 	"tests.unit.core.ui.webview.test_contextual_page_title",
