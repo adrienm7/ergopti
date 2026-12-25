@@ -638,7 +638,7 @@ InstallSendNoOps()
 #Include unit/hotstrings/engine/engine/test_terminal_output_owner.ahk
 #Include unit/hotstrings/engine/engine/test_notepad_output_owner.ahk
 #Include unit/hotstrings/engine/engine/test_dispatch_rules.ahk
-#Include unit/hotstrings/engine/engine/test_dispatch_outputs.ahk
+#Include unit/hotstrings/engine/matching/test_dispatch_outputs.ahk
 #Include unit/hotstrings/engine/engine/test_undo_and_bursts.ahk
 #Include unit/hotstrings/engine/engine/test_engine_expansion.ahk
 #Include unit/hotstrings/engine/engine/test_engine_input_generations.ahk
@@ -1228,6 +1228,7 @@ _LLM_Deps_State := "ready"
 #Include unit/hotstrings/engine/magic_key/test_rules.ahk
 #Include unit/hotstrings/engine/matching/test_ranking.ahk
 #Include unit/hotstrings/engine/matching/test_match_at_end.ahk
+#Include unit/hotstrings/engine/matching/test_typed_events.ahk
 #Include unit/hotstrings/engine/matching/test_synthetic_effects.ahk
 #Include unit/hotstrings/engine/matching/test_start_state.ahk
 #Include unit/hotstrings/engine/matching/test_collision_rules.ahk

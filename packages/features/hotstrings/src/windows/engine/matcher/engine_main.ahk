@@ -358,13 +358,11 @@ HSE_BeginRegistryTransition() {
 		}
 		; Pixels and queued renders describe the pre-transition registry. Invalidate
 		; them after releasing Critical because TooltipHide performs Win32 work.
-		if IsSet(HotstringPrefixWatcherInvalidateRegistryProjection)
-				try HotstringPrefixWatcherInvalidateRegistryProjection()
+		try HotstringPrefixWatcherInvalidateRegistryProjection()
 }
 
 HSE_EndRegistryTransition() {
 		global HSE_RegistryTransitionDepth, HSE_RegistryGeneration
-		TransitionFinished := false
 		PreviousCritical := Critical("On")
 		try {
 				if (HSE_RegistryTransitionDepth <= 0)
@@ -375,7 +373,7 @@ HSE_EndRegistryTransition() {
 		} finally {
 				Critical(PreviousCritical)
 		}
-		if TransitionFinished and IsSet(HotstringPrefixWatcherRefreshRegistryProjection)
+		if TransitionFinished
 				try HotstringPrefixWatcherRefreshRegistryProjection()
 }
 
@@ -391,11 +389,7 @@ HSE_InvalidateRegistryProjection(Force := false) {
 		; a full rebuild; HSE_BeginRegistryTransition does the same for section reload.
 		if !Force and (HSE_RegistryTransitionDepth > 0 or HSE_RebuildInProgress)
 				return false
-		if IsSet(HotstringPrefixWatcherInvalidateRegistryProjection)
-				try HotstringPrefixWatcherInvalidateRegistryProjection()
-		if IsSet(HotstringPrefixWatcherRefreshRegistryProjection)
-				try HotstringPrefixWatcherRefreshRegistryProjection()
-		return true
+		return HSE_InvalidateRuntimeDecisionProjection()
 }
 
 ; Advance the epoch inside the same short memory-publication transaction as a
@@ -419,10 +413,8 @@ HSE_AdvanceRuntimeDecisionGeneration() {
 ; its buffer generation/token cancellation is generic even though the historical
 ; callback name predates non-registry decision sources.
 HSE_InvalidateRuntimeDecisionProjection() {
-		if IsSet(HotstringPrefixWatcherInvalidateRegistryProjection)
-				try HotstringPrefixWatcherInvalidateRegistryProjection()
-		if IsSet(HotstringPrefixWatcherRefreshRegistryProjection)
-				try HotstringPrefixWatcherRefreshRegistryProjection()
+		try HotstringPrefixWatcherInvalidateRegistryProjection()
+		try HotstringPrefixWatcherRefreshRegistryProjection()
 		return true
 }
 
@@ -517,7 +509,7 @@ HSE_Register(Flags, Trigger, Callback, Meta := unset) {
 				HasMagic:      IsStar,
 				StarBase:      StarBase,
 				StarBaseBytes: StrLen(StarBase),
-				StarBaseTail:  (StarBase != "") ? SubStr(StarBase, -1) : "",
+				StarBaseTail:  SubStr(StarBase, -1),
 				Group:         Group,
 				GroupOrder:    GroupOrder,
 				; Collision precedence, before trigger length. Higher wins. Defaults
@@ -548,7 +540,7 @@ HSE_Register(Flags, Trigger, Callback, Meta := unset) {
 		; if metadata transport causes a nested registration.
 		Spec.Seq := RegistrationSeq
 		; Propagate Repl → PlainRepl when the caller set Repl directly.
-		if (Spec.PlainRepl == "" and Spec.Repl != "") {
+		if (Spec.PlainRepl == "") {
 				Spec.PlainRepl := Spec.Repl
 		}
 		; Propagate Replacement (dispatch key) → Repl / PlainRepl for the
@@ -566,23 +558,10 @@ HSE_Register(Flags, Trigger, Callback, Meta := unset) {
 		_HsCrit := Critical("On")
 		try {
 				; Only insert into the live index when the group is not disabled.
-				if !HSE_DisabledGroups.Has(Group) {
-						LastChar := TailChar
-						LookupKey := Spec.CaseSensitive ? LastChar : StrLower(LastChar)
-						if !HSE_RegistryByLastChar.Has(LookupKey) {
-								HSE_RegistryByLastChar[LookupKey] := []
-						}
-						HSE_RegistryByLastChar[LookupKey].Push(Spec)
-						if Spec.Star {
-								HSE_StarSpecs.Push(Spec)
-								_HSE_IndexStarTrigger(Spec)
-						} else {
-								_HSE_IndexEndTrigger(Spec)
-						}
-				}
+				; A group that is off keeps the spec aside, for HSE_EnableGroup.
+				if !HSE_DisabledGroups.Has(Group)
+						_HSE_PutInIndexes(Spec)
 
-				; Always store in the group index regardless of enabled/disabled state
-				; so HSE_EnableGroup can restore it without re-registration.
 				if !HSE_RegistryByGroup.Has(Group)
 						HSE_RegistryByGroup[Group] := []
 				HSE_RegistryByGroup[Group].Push(Spec)
@@ -651,8 +630,6 @@ HSE_SeqReserve() {
 ; it was released or a registry clear dropped it.
 HSE_SeqReservationCurrent(Reservation) {
 		global HSE_SeqReservations
-		if !IsObject(Reservation)
-				return false
 		for Reserved in HSE_SeqReservations {
 				if (Reserved == Reservation)
 						return true
@@ -711,7 +688,7 @@ HSE_DeferRegistration(Name, Steps) {
 				RowCount += Step.Rows.Length
 		if !HSE_DeferredRegistration
 				HSE_DeferredRegistration := { Segments: [], SegmentIndex: 1, StepIndex: 1, RowIndex: 1,
-					Slices: 0, BusyMs: 0.0, LongestSliceMs: 0.0, Longest: "", Started: 0 }
+					Slices: 0, BusyMs: 0, LongestSliceMs: -1, Started: 0 }
 		HSE_DeferredRegistration.Segments.Push({ Name: Name, Steps: Steps, Reservation: HSE_SeqReserve(),
 			RowCount: RowCount })
 		LoggerInfo("Hotstrings", "{1}: {2} row(s) in {3} section(s) deferred after ready at their boot rank.",
@@ -767,13 +744,13 @@ HSE_DeferredRegistrationCancel() {
 ; registry between the checks and the first row, and the slice then opened a
 ; block that no longer existed.
 ; @param {Number} BudgetMs The slice length; the timing registry's by default.
-HSE_DeferredRegistrationSlice(BudgetMs := "") {
+HSE_DeferredRegistrationSlice(BudgetMs := unset) {
 		PreviousCritical := Critical("On")
-		try return _HSE_DeferredSliceUnderCritical(BudgetMs, PreviousCritical)
+		try return _HSE_DeferredSliceUnderCritical(PreviousCritical, BudgetMs?)
 		finally Critical(PreviousCritical)
 }
 
-_HSE_DeferredSliceUnderCritical(BudgetMs, PreviousCritical) {
+_HSE_DeferredSliceUnderCritical(PreviousCritical, BudgetMs := unset) {
 		global HSE_DeferredRegistration
 		Job := HSE_DeferredRegistration
 		; A finished job has no segment left to register: a slice that ran while its
@@ -790,7 +767,7 @@ _HSE_DeferredSliceUnderCritical(BudgetMs, PreviousCritical) {
 						return false
 				}
 		}
-		Budget := (BudgetMs != "") ? BudgetMs : TimingsGet("hotstrings", "deferred_registration_slice_ms")
+		Budget := IsSet(BudgetMs) ? BudgetMs : TimingsGet("hotstrings", "deferred_registration_slice_ms")
 		Frequency := PerfClockFrequency()
 		Started := PerfClockTicks()
 		Deadline := Started + Budget * Frequency / 1000
@@ -826,7 +803,6 @@ _HSE_DeferredSliceUnderCritical(BudgetMs, PreviousCritical) {
 								Finished.Push(Segment)
 								Job.SegmentIndex += 1
 								Job.StepIndex := 1
-								Job.RowIndex := 1
 								if (PerfClockTicks() >= Deadline)
 										break
 						}
@@ -866,14 +842,14 @@ _HSE_DeferredSliceUnderCritical(BudgetMs, PreviousCritical) {
 		PerfCount("hotstrings.deferred_slice_us", Round(SliceMs * 1000))
 		for Segment in Finished
 				LoggerDone("Hotstrings", "{1}: {2} row(s) registered, {3} ms after the slices began.",
-					Segment.Name, Segment.RowCount, Job.Started ? TickElapsed(Job.Started) : 0)
+					Segment.Name, Segment.RowCount, TickElapsed(Job.Started))
 		if (Job.SegmentIndex <= Job.Segments.Length) {
 				TimerArmOneShotMs(HSE_DeferredRegistrationSlice, TimingsGet("hotstrings", "deferred_registration_gap_ms"))
 				return true
 		}
 		LoggerSuccess("Hotstrings", "{1}: {2} row(s) registered in {3} slice(s), {4} ms of work over {5} ms, longest slice {6} ms ({7}).",
 			_HSE_DeferredJobName(Job), _HSE_DeferredRowCount(Job), Job.Slices, Round(Job.BusyMs),
-			Job.Started ? TickElapsed(Job.Started) : 0, Round(Job.LongestSliceMs, 1), Job.Longest)
+			TickElapsed(Job.Started), Round(Job.LongestSliceMs, 1), Job.Longest)
 		; The registry is complete: one line names its collisions (matcher/collisions.ahk).
 		TimerArmOneShotMs(HSE_LogCollisions, 1)
 		return true
@@ -922,123 +898,51 @@ _HSE_DeferredRowsDone(Job) {
 }
 
 ; Return all active mappings whose trigger ends with TailChar, sorted
-; longest-trigger first, then highest-priority-first (then GroupOrder
-; ascending, then Seq ascending): the _HSE_Beats order.
+; as _HSE_Beats ranks them.
 ; Mirrors Registry.spec.js mappingsForTail(tailChar).
 ;
 ; CONTRACT ACCESSOR — NOT ON THE MATCH PATH. It has zero production callers; it
 ; exists so the cross-driver Registry.spec.js contract stays exercised
 ; (test_domain_registry.ahk, test_personal_toml_editor.ahk). HSE_FindMatchAtEnd
 ; resolves matches through the by-trigger indexes and never consults
-; HSE_RegistryByLastChar, so the O(n^2) sort below is a test-time cost only —
+; HSE_RegistryByLastChar, so the sort below is a test-time cost only —
 ; the "registry size is small and this is called rarely" note used to read as a
 ; statement about the hot path, which sent a performance reader here by mistake.
 ; Its sibling _HSE_BucketsFor, which had no callers at all, was deleted.
 HSE_MappingsForTail(TailChar) {
-		global HSE_RegistryByLastChar, HSE_PRIORITY_COMMON
-		; Collect from both the case-sensitive and case-insensitive buckets.
-		Out := []
-		LowerKey := StrLower(TailChar)
-		if HSE_RegistryByLastChar.Has(TailChar) {
-				for _, Spec in HSE_RegistryByLastChar[TailChar] {
-						Out.Push(Spec)
+		global HSE_RegistryByLastChar
+		Out := [], LowerKey := StrLower(TailChar)
+		; The case-sensitive bucket, then the other one, once when they are the same.
+		for Key in (TailChar == LowerKey ? [LowerKey] : [TailChar, LowerKey])
+				for Spec in HSE_RegistryByLastChar.Get(Key, []) {
+						Position := 1
+						while (Position <= Out.Length and !_HSE_Beats(Spec, Out[Position]))
+								Position += 1
+						Out.InsertAt(Position, Spec)
 				}
-		}
-		; Avoid double-adding when TailChar is already lowercase.
-		if (TailChar !== LowerKey) and HSE_RegistryByLastChar.Has(LowerKey) {
-				for _, Spec in HSE_RegistryByLastChar[LowerKey] {
-						Out.Push(Spec)
-				}
-		}
-		; Sort: longest trigger first, then Priority desc, then GroupOrder asc, then
-		; Seq asc, which mirrors the HSE_FindMatchAtEnd order (_HSE_Beats) exactly.
-		Len := Out.Length
-		loop (Len - 1) {
-				i := A_Index
-				loop (Len - i) {
-						j := A_Index
-						A := Out[j]
-						B := Out[j + 1]
-						; Same source default as _HSE_Beats and the macOS comparator: an entry
-						; with no Priority is common, not personal.
-						APrio := A.HasOwnProp("Priority") ? A.Priority : HSE_PRIORITY_COMMON
-						BPrio := B.HasOwnProp("Priority") ? B.Priority : HSE_PRIORITY_COMMON
-						Swap := false
-						if (A.Length < B.Length) {
-								Swap := true
-						} else if (A.Length == B.Length) {
-								if (APrio < BPrio) {
-										Swap := true
-								} else if (APrio == BPrio and A.GroupOrder > B.GroupOrder) {
-										Swap := true
-								} else if (APrio == BPrio and A.GroupOrder == B.GroupOrder and A.Seq > B.Seq) {
-										Swap := true
-								}
-						}
-						if Swap {
-								Out[j]     := B
-								Out[j + 1] := A
-						}
-				}
-		}
 		return Out
 }
 
-; Remove all mappings in Group from the live index. They remain stored in
-; HSE_RegistryByGroup so HSE_EnableGroup can restore them later.
 HSE_DisableGroup(Group) {
 		global HSE_RegistryByLastChar, HSE_StarSpecs
 		global HSE_RegistryByGroup, HSE_DisabledGroups, HSE_RegistryGeneration
-		if !HSE_RegistryByGroup.Has(Group) {
-				PreviousCritical := Critical("On")
-				try {
-						HSE_DisabledGroups[Group] := true
-						HSE_RegistryGeneration += 1
-				} finally {
-						Critical(PreviousCritical)
-				}
-				HSE_InvalidateRegistryProjection()
-				return
-		}
-		; ATOMICITY — same contract as HSE_Register: the splice below resets the whole
-		; star prefix set / by-trigger index to empty before re-indexing the survivors,
-		; opening a wide window where an OnChar reader (HSE_FindMatchAtEnd) would see an
-		; empty star index and drop every star expansion for the rebuild duration. This
-		; is wrapped in Critical so the reader thread never preempts mid-rebuild and the
-		; index is never observed empty. Critical is safe here: every step is in-memory
-		; (Map/Array mutation), no Sleep. NOTE for any future re-wiring of group toggling
-		; to a live menu path: keep this Critical wrap — without it the dead-path race
-		; this guards becomes a live high-severity star-expansion drop.
+		; ATOMICITY — same contract as HSE_Register: the indexes are emptied and built
+		; again from the survivors, and an OnChar reader (HSE_FindMatchAtEnd) must never
+		; see them empty, or it would drop every expansion meanwhile. Every step is in
+		; memory, so Critical is safe here.
 		_DgCrit := Critical("On")
 		try {
-				HSE_DisabledGroups[Group] := true
-				; Remove each spec from the live index.
-				for _, Spec in HSE_RegistryByGroup[Group] {
-						LookupKey := Spec.CaseSensitive ? Spec.TailChar : StrLower(Spec.TailChar)
-						if HSE_RegistryByLastChar.Has(LookupKey) {
-								Bucket := HSE_RegistryByLastChar[LookupKey]
-								NewBucket := []
-								for _, S in Bucket {
-										if (S.Seq !== Spec.Seq) {
-												NewBucket.Push(S)
-										}
-								}
-								HSE_RegistryByLastChar[LookupKey] := NewBucket
-						}
-						; Remove from star index if applicable.
-						if Spec.Star {
-								NewStarSpecs := []
-								for _, S in HSE_StarSpecs {
-										if (S.Seq !== Spec.Seq) {
-												NewStarSpecs.Push(S)
-										}
-								}
-								HSE_StarSpecs := NewStarSpecs
-						}
+				HSE_DisabledGroups[Group] := Group
+				if HSE_RegistryByGroup.Has(Group) {
+						Withdrawn := Map()
+						for Spec in HSE_RegistryByGroup[Group]
+								Withdrawn[Spec.Seq] := Spec
+						for LookupKey, Bucket in HSE_RegistryByLastChar
+								HSE_RegistryByLastChar[LookupKey] := _HSE_SpecsWithout(Bucket, Withdrawn)
+						HSE_StarSpecs := _HSE_SpecsWithout(HSE_StarSpecs, Withdrawn)
+						_HSE_RebuildStarTriggerIndex()
+						_HSE_RebuildEndTriggerIndex()
 				}
-				; Rebuild the by-trigger index from the remaining star specs, just spliced above.
-				_HSE_RebuildStarTriggerIndex()
-				_HSE_RebuildEndTriggerIndex()
 				HSE_RegistryGeneration += 1
 		} finally {
 				Critical(_DgCrit)
@@ -1046,69 +950,50 @@ HSE_DisableGroup(Group) {
 		HSE_InvalidateRegistryProjection()
 }
 
+; The specs that are not among the Withdrawn ones (a Map by Seq), in their order.
+_HSE_SpecsWithout(Specs, Withdrawn) {
+		Kept := []
+		for Spec in Specs
+				if !Withdrawn.Has(Spec.Seq)
+						Kept.Push(Spec)
+		return Kept
+}
+
 ; Restore all mappings in Group to the live index.
 HSE_EnableGroup(Group) {
 		global HSE_RegistryByLastChar, HSE_StarSpecs
 		global HSE_RegistryByGroup, HSE_DisabledGroups, HSE_RegistryGeneration
-		if !HSE_RegistryByGroup.Has(Group) {
-				PreviousCritical := Critical("On")
-				try {
-						if HSE_DisabledGroups.Has(Group) {
-								HSE_DisabledGroups.Delete(Group)
-								HSE_RegistryGeneration += 1
-						}
-				} finally {
-						Critical(PreviousCritical)
-				}
-				HSE_InvalidateRegistryProjection()
-				return
-		}
-		; ATOMICITY — same contract as HSE_DisableGroup: re-inserting specs into the live
-		; index must not be observed half-done by _OnPrefixChar running on the hook thread.
-		; Without Critical, the reader can see a partially re-populated bucket and match
-		; against stale (duplicate or missing) specs for the rebuild duration.
+		; ATOMICITY — same contract as HSE_DisableGroup: a reader must not see the group
+		; half back. Nothing of a group that is off is in an index (HSE_Register leaves
+		; it out), and nothing of one that is on is missing from it.
 		_EgCrit := Critical("On")
 		try {
-				if HSE_DisabledGroups.Has(Group)
+				if HSE_DisabledGroups.Has(Group) {
 						HSE_DisabledGroups.Delete(Group)
-				; Re-insert each spec into the live index.
-				for _, Spec in HSE_RegistryByGroup[Group] {
-						LookupKey := Spec.CaseSensitive ? Spec.TailChar : StrLower(Spec.TailChar)
-						if !HSE_RegistryByLastChar.Has(LookupKey) {
-								HSE_RegistryByLastChar[LookupKey] := []
-						}
-						; Avoid duplicates (idempotent enable).
-						AlreadyIn := false
-						for _, S in HSE_RegistryByLastChar[LookupKey] {
-								if (S.Seq == Spec.Seq) {
-										AlreadyIn := true
-										break
-								}
-						}
-						if !AlreadyIn {
-								HSE_RegistryByLastChar[LookupKey].Push(Spec)
-						}
-						if Spec.Star {
-								AlreadyStar := false
-								for _, S in HSE_StarSpecs {
-										if (S.Seq == Spec.Seq) {
-												AlreadyStar := true
-												break
-										}
-								}
-								if !AlreadyStar {
-										HSE_StarSpecs.Push(Spec)
-										_HSE_IndexStarTrigger(Spec)
-								}
-						} else if !AlreadyIn {
-								_HSE_IndexEndTrigger(Spec)
-						}
+						for Spec in HSE_RegistryByGroup.Get(Group, [])
+								_HSE_PutInIndexes(Spec)
+						HSE_RegistryGeneration += 1
 				}
-				HSE_RegistryGeneration += 1
 		} finally {
 				Critical(_EgCrit)
 		}
 		HSE_InvalidateRegistryProjection()
+}
+
+; Makes one spec live: found by its last character and by its trigger. The caller
+; holds the registry's Critical span.
+_HSE_PutInIndexes(Spec) {
+		global HSE_RegistryByLastChar, HSE_StarSpecs
+		LookupKey := Spec.CaseSensitive ? Spec.TailChar : StrLower(Spec.TailChar)
+		if !HSE_RegistryByLastChar.Has(LookupKey)
+				HSE_RegistryByLastChar[LookupKey] := []
+		HSE_RegistryByLastChar[LookupKey].Push(Spec)
+		if Spec.Star {
+				HSE_StarSpecs.Push(Spec)
+				_HSE_IndexStarTrigger(Spec)
+		} else {
+				_HSE_IndexEndTrigger(Spec)
+		}
 }
 
 ; Fully wipe a single HSE group in preparation for a live section-scoped
@@ -1126,8 +1011,7 @@ HSE_ClearGroupForReload(Group) {
 		PreviousCritical := Critical("On")
 		try {
 				HSE_RegistryByGroup[Group] := []
-				if HSE_DisabledGroups.Has(Group)
-						HSE_DisabledGroups.Delete(Group)
+				HSE_DisabledGroups.Delete(Group)
 				HSE_RegistryGeneration += 1
 		} finally {
 				Critical(PreviousCritical)
@@ -1165,13 +1049,10 @@ _HSE_TrimBufferToCapacity() {
 		; Completion framing is not trigger text. Retain an in-progress nbsp too,
 		; because its punctuation arrives in a separate character notification.
 		LastChar := _TextCompleteTailScalar(HSE_Buffer)
-		FramingLength := (LastChar != "" && (InStr(HSE_WORD_TERMINATORS, LastChar, true)
-				or LastChar == Chr(0xA0) or LastChar == Chr(0x202F))) ? StrLen(LastChar) : 0
-		LastUnit := NumGet(StrPtr(HSE_Buffer), (BufferLength - 1) * 2, "UShort")
-		; Keep the possible completion's high unit outside trigger capacity until
-		; the next callback proves its full scalar and delimiter membership.
-		if LastUnit >= 0xD800 && LastUnit <= 0xDBFF
-				FramingLength := 1
+		; A high unit with no low one yet stays outside trigger capacity until the
+		; next callback proves its full scalar and delimiter membership.
+		FramingLength := LastChar == "" ? 1 : (InStr(HSE_WORD_TERMINATORS, LastChar, true)
+				or LastChar == Chr(0xA0) or LastChar == Chr(0x202F)) ? StrLen(LastChar) : 0
 		if (LastChar == ":" or LastChar == ";") {
 				PreviousChar := SubStr(HSE_Buffer, -2, 1)
 				if (PreviousChar == Chr(0xA0) or PreviousChar == Chr(0x202F))
@@ -1220,18 +1101,16 @@ HSE_FeedChar(Char, IsPhysical := false) {
 		global TypedWordTick, TypedWordField
 		HSE_LastMatch := ""
 		HSE_LastEndChar := ""
-		if ((HSE_Suppressed and !IsPhysical) or (Char == "")) {
-				return ""
-		}
+		if ((HSE_Suppressed and !IsPhysical) or (Char == ""))
+				return
 		if (HSE_Buffer == "" and HSE_StartIsLineStart and (Char == "`n" or Char == "`r"))
-				return ""
+				return
 
 		HSE_Buffer .= Char
 		TypedWordTick := A_TickCount
 		if (TypedWordField == "unknown")
 				TypedWord_AskField()
-		if StrLen(HSE_Buffer) > HSE_MAX_BUFFER_LEN
-				_HSE_TrimBufferToCapacity()
+		_HSE_TrimBufferToCapacity()
 
 		; A longer hotstring over the one that fired wins over anything its text completes.
 		HSE_LongerWin := ""
@@ -1242,8 +1121,7 @@ HSE_FeedChar(Char, IsPhysical := false) {
 
 		; A final entry that changed nothing claims its text for one key only, so
 		; typing on (a longer word, another trigger) is judged afresh.
-		TextIsClaimed := HSE_FinalNoOpPending
-		Match := HSE_FindMatchAtEnd(TextIsClaimed)
+		Match := HSE_FindMatchAtEnd(HSE_FinalNoOpPending)
 		HSE_FinalNoOpPending := HSE_FinalNoOpFound
 		if HSE_LongerIsWaiting()
 				Match := _HSE_LongerSettle(Char, Match)
@@ -1308,13 +1186,22 @@ HSE_FeedReset(KnownTerminatorBefore := false, IsPhysical := false, AtLineStart :
 		if HSE_Suppressed and !IsPhysical {
 				return
 		}
-		TypedWord_Leave(WordCaret)
+		_HSE_ForgetText(WordCaret, !!KnownTerminatorBefore)
 		HSE_LongerForget()
 		HSE_FinalNoOpPending := false
+		HSE_StartIsLineStart := HSE_StartIsWordBoundary and !!AtLineStart
+}
+
+; Forgets the text before the caret, no part of it private any more.
+; @param WordCaret {String} Where the caret went (TypedWord_Leave).
+; @param StartsWord {Boolean} Whether a word can start where it is now.
+_HSE_ForgetText(WordCaret, StartsWord) {
+		global HSE_Buffer, HSE_PrivateAncestry, HSE_StartIsWordBoundary, HSE_StartIsLineStart
+		TypedWord_Leave(WordCaret)
 		HSE_Buffer := ""
 		HSE_PrivateAncestry := ""
-		HSE_StartIsWordBoundary := !!KnownTerminatorBefore
-		HSE_StartIsLineStart := HSE_StartIsWordBoundary and !!AtLineStart
+		HSE_StartIsWordBoundary := StartsWord
+		HSE_StartIsLineStart := false
 }
 
 ; Suppress / un-suppress feeds for the duration of an internal SendEvent
@@ -1341,15 +1228,7 @@ HSE_Suppress(YesNo) {
 ; sit flush at the start of the new buffer will refuse to fire until a
 ; word terminator has been observed.
 HSE_HardReset() {
-		global HSE_Buffer, HSE_StartIsWordBoundary, HSE_StartIsLineStart, HSE_FinalNoOpPending
-		global HSE_PrivateAncestry
-		TypedWord_Leave("unsure")
-		HSE_LongerForget()
-		HSE_Buffer := ""
-		HSE_PrivateAncestry := ""
-		HSE_StartIsWordBoundary := false
-		HSE_StartIsLineStart := false
-		HSE_FinalNoOpPending := false
+		HSE_FeedReset(false, true)
 }
 
 ; Forgets a final expansion's output from the matcher: nothing may complete a
@@ -1361,13 +1240,9 @@ _HSE_ForgetFinalOutput(Effect) {
 		global HSE_Buffer, HSE_StartIsWordBoundary, HSE_StartIsLineStart, HSE_FinalNoOpPending
 		global HSE_PrivateAncestry
 		; The caret has not moved: a quotation around the output stays open.
-		if (!Effect.IsPrivate and IsSet(TypographyLayer_Hold))
+		if !Effect.IsPrivate
 				TypographyLayer_Hold(HSE_Buffer)
-		TypedWord_Leave("here")
-		HSE_Buffer := ""
-		HSE_PrivateAncestry := ""
-		HSE_StartIsWordBoundary := Effect.KnownBoundaryAfter
-		HSE_StartIsLineStart := false
+		_HSE_ForgetText("here", Effect.KnownBoundaryAfter)
 		HSE_FinalNoOpPending := false
 }
 
@@ -1541,7 +1416,7 @@ HSE_ApplyExpansion(Spec, Replacement, EndChar := "", ForceConsumeEndChar := fals
 		ClearAll := Spec.HasOwnProp("OnlyText") and !Spec.OnlyText
 		InsertedText := ClearAll ? "" : Replacement . EmittedEndChar
 		Effect := {
-				IsPrivate: Spec.HasOwnProp("IsPrivate") && Spec.IsPrivate,
+				IsPrivate: _HSE_SpecIsPrivate(Spec),
 				ClearAll: ClearAll,
 				DeleteFromEnd: StripLen,
 				InsertedText: InsertedText,
@@ -1552,38 +1427,18 @@ HSE_ApplyExpansion(Spec, Replacement, EndChar := "", ForceConsumeEndChar := fals
 				; terminate the replacement context merely because it selected the match.
 				; The replacement itself may nevertheless end at a real boundary, so
 				; publish the actual final inserted character rather than the selector.
-				KnownBoundaryAfter: !ClearAll and InsertedText != ""
-						and ((Spec.HasOwnProp("OpensWord") and Spec.OpensWord)
-						or _HSE_CharOpensWord(SubStr(InsertedText, -_TextTailCodeUnits(InsertedText, 1)), _HSE_WordBoundarySet()))
+				KnownBoundaryAfter: InsertedText != ""
+						and ((Spec.HasOwnProp("OpensWord") and Spec.OpensWord) or _HSE_TextOpensWord(InsertedText))
 		}
 		; Send-key syntax can move the caret, change focus, or emit text that is
 		; intentionally different from the payload (for example '""{Left}'). The
 		; exact left-of-caret text is therefore unknowable without duplicating AHK's
 		; parser. Clear the model rather than publishing a confidently false buffer.
 		if Effect.ClearAll {
-				TypedWord_Leave("gone")
-				HSE_Buffer := ""
-				HSE_PrivateAncestry := ""
-				HSE_StartIsWordBoundary := false
+				_HSE_ForgetText("gone", false)
 				return Effect
 		}
-		BufLen := StrLen(HSE_Buffer)
-
-		; Strip the trigger suffix (and the end char when present). Be
-		; defensive: if the buffer drifted out of sync we still strip
-		; StripLen chars off the right end since that reflects the BackSpace
-		; count the dispatcher will send.
-		if (BufLen >= StripLen) {
-				HSE_Buffer := SubStr(HSE_Buffer, 1, BufLen - StripLen)
-		} else {
-				HSE_Buffer := ""
-		}
-
-		; Append the replacement, then the end character if any.
-		; Consumed delimiters are swallowed by the dispatcher and never re-injected
-		; into the app — appending them to the buffer here would desync it with the
-		; actual screen state and make the next trigger match against a ghost char.
-		HSE_Buffer .= Effect.InsertedText
+		HSE_Buffer := SubStr(HSE_Buffer, 1, Max(0, StrLen(HSE_Buffer) - StripLen)) . InsertedText
 
 		_HSE_TrimBufferToCapacity()
 		HSE_PrivateAncestry := Effect.IsPrivate ? HSE_Buffer : ""
@@ -1600,8 +1455,6 @@ HSE_ApplyExpansion(Spec, Replacement, EndChar := "", ForceConsumeEndChar := fals
 ; @param Ch {String} One character (a surrogate pair counts as one).
 ; @returns {Boolean}
 HSE_IsWordChar(Ch) {
-		if (Ch == "")
-				return false
 		if (Ord(Ch) > 127)
 				return true
 		return Ch == "@" or RegExMatch(Ch, "^[A-Za-z0-9_]$") > 0
@@ -1638,6 +1491,13 @@ HSE_RepeatWindowSeconds() {
 		return Delay == "" ? 0 : Delay
 }
 
+; Whether the typed text ends with the magic key; Before is set to what precedes it.
+_HSE_EndsWithMagicKey(MagicKey, &Before) {
+		global HSE_Buffer
+		Before := SubStr(HSE_Buffer, 1, Max(0, StrLen(HSE_Buffer) - StrLen(MagicKey)))
+		return MagicKey != "" and HSE_Buffer == Before . MagicKey
+}
+
 HSE_TryRepeatKey(MagicKey) {
 		global HSE_Buffer, HSE_StartIsWordBoundary, HSE_WORD_TERMINATORS, HSE_RepeatEnabled, HSE_Suppressed
 		global HSE_RebuildInProgress, HSE_RegistryTransitionDepth, HSE_PrivateAncestry, HSE_PersonalOnly
@@ -1649,62 +1509,40 @@ HSE_TryRepeatKey(MagicKey) {
 		; different text for the ~1.3 s a live toggle takes. Passing the keystroke
 		; through unexpanded is the contract RebuildHotstringsLive advertises.
 		if (HSE_RebuildInProgress or HSE_RegistryTransitionDepth > 0
-				or !HSE_RepeatEnabled or HSE_Suppressed) {
-				return ""
-		}
+				or !HSE_RepeatEnabled or HSE_Suppressed)
+				return
 		; The repeat is not the user's own hotstring (hotstrings.personal_only_apps).
 		if HSE_PersonalOnly
-				return ""
-		MkLen := StrLen(MagicKey)
-		BufLen := StrLen(HSE_Buffer)
-		; Buffer must contain at least <x><RepeatChar><MagicKey> = MkLen+2 chars.
-		if (BufLen <= MkLen) {
-				return ""
-		}
-		; Verify the buffer ends with MagicKey.
-		if (SubStr(HSE_Buffer, -MkLen) !== MagicKey) {
-				return ""
-		}
-		; The char being repeated is immediately before the magic key.
-		RepeatCharEnd := BufLen - MkLen
-		RepeatCharPos := _TextCodepointStart(HSE_Buffer, RepeatCharEnd)
-		RepeatChar := _TextCompleteTailScalar(SubStr(HSE_Buffer, RepeatCharPos, RepeatCharEnd - RepeatCharPos + 1))
+				return
+		if !_HSE_EndsWithMagicKey(MagicKey, &Before)
+				return
+		RepeatChar := _TextCompleteTailScalar(Before)
 		; Only a word character repeats (HSE_IsWordChar, the shared rule), and never
 		; the magic key itself: two keys in a row are a second trigger, not a repeat.
-		if (RepeatChar == "" or RepeatChar == MagicKey or !_HSE_RepeatWordChar(RepeatChar)) {
-				return ""
-		}
+		if (RepeatChar == MagicKey or !_HSE_RepeatWordChar(RepeatChar))
+				return
 		; The char before RepeatChar must exist and be a non-terminator — this ensures
 		; RepeatChar is at least the 2nd letter of the current word.
-		PredPos := RepeatCharPos - 1
-		if (PredPos < 1) {
-				; RepeatChar is flush at the start of the buffer — refuse to repeat because
-				; we cannot confirm it is mid-word.
-				return ""
-		}
-		PredStart := _TextCodepointStart(HSE_Buffer, PredPos)
-		PredChar := _TextCompleteTailScalar(SubStr(HSE_Buffer, PredStart, PredPos - PredStart + 1))
+		Earlier := SubStr(Before, 1, StrLen(Before) - StrLen(RepeatChar))
+		PredChar := _TextCompleteTailScalar(Earlier)
 		; Word character, not "not a terminator": after an opening quote, a
 		; parenthesis or a hyphen the char is the FIRST letter of its word, so
 		; doubling it is meaningless and the real expansion must win instead.
-		if (PredChar == "" or !_HSE_RepeatWordChar(PredChar)) {
-				return ""
-		}
-		; When PredChar starts at position 1 of the buffer (PredStart == 1) and the buffer
+		if !_HSE_RepeatWordChar(PredChar)
+				return
+		; When PredChar is the first of the buffer and the buffer
 		; start context is unknown (HSE_StartIsWordBoundary = false), we cannot confirm
 		; RepeatChar is truly the 2nd+ letter of a word — refuse to avoid false-positive
 		; doubling when a registered text-expansion with the same suffix happens to fail
 		; its own word-boundary check.
-		if (PredStart == 1 and !HSE_StartIsWordBoundary) {
-				return ""
-		}
+		if (PredChar == Earlier and !HSE_StartIsWordBoundary)
+				return
 		; All checks passed — build a transient Spec and fire.
 		TriggerStr := RepeatChar . MagicKey
 		; The scalar is derived from a secret while the text before the magic key is
 		; still a prefix of the private expansion the matcher kept: the repeat keeps
 		; the classification (metrics, AI context, queued events), and its own
 		; application re-marks the ancestry so a further repeat stays private.
-		Before := SubStr(HSE_Buffer, 1, BufLen - MkLen)
 		DerivedPrivate := HSE_PrivateAncestry != ""
 				and SubStr(HSE_PrivateAncestry, 1, StrLen(Before)) == Before
 		; The repeat answers the magic key within its category's window, as on
@@ -1712,7 +1550,7 @@ HSE_TryRepeatKey(MagicKey) {
 		; from the repeated letter, complex-key widening included; 0 is always.
 		WindowSeconds := HSE_RepeatWindowSeconds()
 		if (WindowSeconds == "")
-				return ""
+				return
 		return {
 				TimeActivationSeconds: WindowSeconds,
 				PrevCharKey: HSE_TimeGateReferenceChar(TriggerStr, true),
@@ -1774,17 +1612,8 @@ HSE_TryPersonalInfoCombo(MagicKey) {
 				or HSE_Suppressed or !HSE_PersonalInfoCombosEnabled) {
 				return ""
 		}
-		MkLen := StrLen(MagicKey)
-		BufLen := StrLen(HSE_Buffer)
-		if (MkLen == 0 or BufLen <= MkLen) {
-				return ""
-		}
-		if (SubStr(HSE_Buffer, -MkLen) !== MagicKey) {
-				return ""
-		}
-		; The tag walker reads a buffer that ENDS at the tag, so hand it the buffer
-		; with the magic key removed.
-		Body := SubStr(HSE_Buffer, 1, BufLen - MkLen)
+		if !_HSE_EndsWithMagicKey(MagicKey, &Body)
+				return
 		Tag := _PIPreviewTrailingTag(Body)
 		if (Tag == "") {
 				return ""
@@ -1797,7 +1626,6 @@ HSE_TryPersonalInfoCombo(MagicKey) {
 		; what a multi-field combo is for. Each letter of a letter tag sets the case
 		; of its own field (HCD-5); a named tag types its value as stored.
 		IsNamedTag := IsSet(PERSONAL_INFO_TAGS) and PERSONAL_INFO_TAGS.Has(StrLower(Tag))
-		Replacement := ""
 		PreviewValues := []
 		for Index, Field in Fields {
 				; An alias pointing at a field the user has not filled in must decline
@@ -1813,10 +1641,7 @@ HSE_TryPersonalInfoCombo(MagicKey) {
 				if !IsNamedTag
 						Value := PersonalInfoTagCasedValue(SubStr(Tag, Index, 1), Value)
 				PreviewValues.Push(Value)
-				if (Index > 1) {
-						Replacement .= "{Tab}"
-				}
-				Replacement .= SendEscapeLiteral(Value)
+				Replacement := (Index > 1 ? Replacement . "{Tab}" : "") . SendEscapeLiteral(Value)
 		}
 		TriggerStr := "@" . Tag . MagicKey
 		; IsPrivate is not optional here: every field this resolver can reach comes
@@ -1841,7 +1666,7 @@ HSE_TryPersonalInfoCombo(MagicKey) {
 				TransientKind: "personal_combo",
 				PreviewFields:  Fields.Clone(),
 				PreviewValues:  PreviewValues,
-				Category:    IsSet(PI_PREVIEW_CATEGORY) ? PI_PREVIEW_CATEGORY : "personal"
+				Category:    PI_PREVIEW_CATEGORY
 		}
 }
 
@@ -1858,17 +1683,12 @@ HSE_PreviewNextDecision(Buffer, NextChar) {
 		global HSE_RegistryTransitionDepth
 		global HSE_RebuildInProgress, ScriptInformation, HSE_FinalNoOpPending, HSE_LongerRecord, HSE_LongerWin
 		global HSE_LongerWaiting
-		if !(Buffer is String) or !(NextChar is String) or NextChar == ""
-				return ""
-
-		PreviousCritical := Critical("On")
 		; A transition is an unavailable answer, not an empty registry. Decline the
 		; whole preview transaction before touching the simulation globals so a
 		; mid-reload bubble can never advertise an old/fallback decision.
-		if (HSE_RebuildInProgress or HSE_RegistryTransitionDepth > 0) {
-				Critical(PreviousCritical)
-				return ""
-		}
+		if (HSE_RebuildInProgress or HSE_RegistryTransitionDepth > 0)
+				return
+		PreviousCritical := Critical("On")
 		SavedBuffer := HSE_Buffer
 		SavedStartBoundary := HSE_StartIsWordBoundary
 		SavedStartLineStart := HSE_StartIsLineStart
@@ -1879,23 +1699,18 @@ HSE_PreviewNextDecision(Buffer, NextChar) {
 		SavedLongerRecord := HSE_LongerRecord, SavedLongerWin := HSE_LongerWin, SavedLongerWaiting := HSE_LongerWaiting
 		RegistryGeneration := HSE_RegistryGeneration
 		RuntimeDecisionGeneration := HSE_RuntimeDecisionGeneration
-		Match := ""
-		SimulatedBuffer := ""
-		SimulatedEndChar := ""
-		SimulatedTypoNbsp := false
 		try {
 				HSE_Buffer := Buffer
 				; The character is added to the letters under a shorter hotstring's text.
 				if IsObject(HSE_LongerRecord)
 						HSE_LongerRecord := HSE_LongerRecord.Clone()
 				Match := HSE_FeedChar(NextChar, true)
-				MagicKey := (IsSet(ScriptInformation) and ScriptInformation.Has("MagicKey"))
-						? ScriptInformation["MagicKey"] : ""
+				MagicKey := ScriptInformation["MagicKey"]
 				; These are MAGIC-KEY fallbacks, not generic completion fallbacks. Passing
 				; Space here used to invent a repeat such as "b " that can never fire.
 				if (Match == "" and NextChar == MagicKey)
 						Match := HSE_TryPersonalInfoCombo(MagicKey)
-				if (Match == "" and NextChar == MagicKey and IsSet(UserHotstringsPreviewSpec))
+				if (Match == "" and NextChar == MagicKey)
 						Match := UserHotstringsPreviewSpec(Buffer, NextChar)
 				if (Match == "" and NextChar == MagicKey)
 						Match := HSE_TryRepeatKey(MagicKey)
@@ -1915,19 +1730,17 @@ HSE_PreviewNextDecision(Buffer, NextChar) {
 				Critical(PreviousCritical)
 		}
 		if !IsObject(Match)
-				return ""
-		if (Match.HasOwnProp("RawCallback") and Match.RawCallback)
-				return ""
+				return
 
-		Decision := ""
 		try Decision := _HSE_PrepareDispatchDecision(
 				Match, SimulatedBuffer, SimulatedEndChar, SimulatedTypoNbsp)
 		catch as Err {
 				try LoggerError("HSEPreview", "Preparing the canonical decision failed: {1}.", Err.Message)
-				return ""
+				return
 		}
+		; An entry whose own code types has none.
 		if !IsObject(Decision)
-				return ""
+				return
 
 		; A callable may yield. Refuse to publish the answer if any registry writer
 		; committed while it ran, even when the new registry reused the same trigger.
@@ -1935,7 +1748,7 @@ HSE_PreviewNextDecision(Buffer, NextChar) {
 		try {
 				if (RegistryGeneration != HSE_RegistryGeneration
 						or RuntimeDecisionGeneration != HSE_RuntimeDecisionGeneration)
-						return ""
+						return
 				if Match.HasOwnProp("UserCodeGeneration")
 						Decision.UserCodeGeneration := Match.UserCodeGeneration
 				Decision.RegistryGeneration := RegistryGeneration

@@ -81,10 +81,8 @@ _PMDC_ComparatorsUseTheConstant() {
 		"_HSE_SpecPriority must not spell any priority number — that literal cannot follow the shared JSON")
 
 	Tail := _DriverFuncBody("HSE_MappingsForTail")
-	Assert(RegExMatch(Tail, "Priority[ \t]*:[ \t]*HSE_PRIORITY_COMMON"),
-		"the mappings sort must fall back to HSE_PRIORITY_COMMON too")
-	Assert(!RegExMatch(Tail, "Priority[ \t]*:[ \t]*\d"),
-		"the mappings sort must not spell any priority number either")
+	Assert(InStr(Tail, "_HSE_Beats(") > 0 && !InStr(Tail, "Priority"),
+		"the mappings sort must rank by the one comparator, and know no priority of its own")
 }
 Test("hotstrings: both collision comparators name the constant instead of a literal",
 	_PMDC_ComparatorsUseTheConstant)

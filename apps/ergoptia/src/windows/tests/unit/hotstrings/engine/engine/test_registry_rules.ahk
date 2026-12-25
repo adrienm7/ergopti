@@ -146,7 +146,7 @@ _HRR_Groups() {
 		AssertTrue(Add("", "za", "one").Trigger == "za" && _HRR_Live() == "a:ba | ★:c★", "added to a group that is off, it waits")
 		Before := HSE_RegistryGeneration
 		HSE_EnableGroup("one"), HSE_EnableGroup("one")
-		AssertEqual(Before + 2, HSE_RegistryGeneration)
+		AssertEqual(Before + 1, HSE_RegistryGeneration, "the second time changes nothing")
 		AssertTrue(_HRR_Live() == "A:xA | a:ba Aa za | ★:c★ b★" && HSE_StarSpecs.Length == 2, "each once: " . _HRR_Live())
 		AssertTrue(Typed("aa ") == "Aa" && Typed("b★") == "b★" && Typed("za ") == "za" && Typed("xA ") == "xA" && Typed("xa ") == "")
 		HSE_ClearGroupForReload("one")

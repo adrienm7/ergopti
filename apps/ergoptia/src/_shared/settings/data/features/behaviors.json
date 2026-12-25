@@ -8,7 +8,7 @@
 			"platform": "windows",
 			"file": "apps/ergoptia/src/windows/hotstrings/engine/matcher/engine_main.ahk",
 			"symbol": "HSE_TryRepeatKey(MagicKey)",
-			"sha256": "442f4cc0cbb5c2d7e14da27aa27256d6230d59edec658741a0575dcbb66cb43c"
+			"sha256": "2db0af04bcd278072ce598fcaaedf2cf4c1a0332ba24d0b3699a6240bcfb092b"
 		},
 		{
 			"id": "windows-control",
@@ -22,7 +22,7 @@
 			"platform": "windows",
 			"file": "apps/ergoptia/src/windows/hotstrings/engine/matcher/dispatch.ahk",
 			"symbol": "HSE_UndoExpansion(Undo",
-			"sha256": "74b61bbe6e150e128fbf6f9d63c4736dd6bf471588ef36a6c7e029c4a47a1c1b"
+			"sha256": "1834dc9ff7d625dc29a03356c70af0198fc51cd4ba37c3f47d280fefddb950e1"
 		},
 		{
 			"id": "macos-repeat",

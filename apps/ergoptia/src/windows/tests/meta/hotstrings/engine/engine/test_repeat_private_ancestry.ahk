@@ -29,8 +29,7 @@ _RPA_ApplyExpansionTracksAncestry() {
 	Body := _DriverFuncBody("HSE_ApplyExpansion")
 	Assert(InStr(Body, "HSE_PrivateAncestry := Effect.IsPrivate ? HSE_Buffer : " . Chr(34) . Chr(34)) > 0,
 		"HSE_ApplyExpansion must record the buffer a private output left, and clear it otherwise")
-	Assert(InStr(Body, "HSE_PrivateAncestry := " . Chr(34) . Chr(34)) > 0,
-		"a ClearAll expansion must drop the ancestry")
+	Assert(InStr(Body, '_HSE_ForgetText("gone", false)') > 0, "a ClearAll expansion must drop the ancestry")
 }
 Test("repeat: HSE_ApplyExpansion maintains the private ancestry (URW-001)", _RPA_ApplyExpansionTracksAncestry)
 
@@ -46,10 +45,8 @@ _RPA_DeferredCommitsTrackAncestry() {
 Test("repeat: deferred owners maintain the private ancestry (URW-001)", _RPA_DeferredCommitsTrackAncestry)
 
 _RPA_ResetsDropAncestry() {
-	for Name in ["HSE_FeedReset", "HSE_HardReset", "_HSE_ForgetFinalOutput"] {
-		Body := _DriverFuncBody(Name)
-		Assert(InStr(Body, "HSE_PrivateAncestry := " . Chr(34) . Chr(34)) > 0,
-			Name . " empties the buffer and must drop the private ancestry with it")
-	}
+	for Name, Call in Map("HSE_FeedReset", "_HSE_ForgetText(WordCaret,", "HSE_HardReset", "HSE_FeedReset(false, true)", "_HSE_ForgetFinalOutput", '_HSE_ForgetText("here",')
+		Assert(InStr(_DriverFuncBody(Name), Call) > 0, Name . " empties the buffer and must drop the private ancestry with it")
+	Assert(InStr(_DriverFuncBody("_HSE_ForgetText"), "HSE_PrivateAncestry := " . Chr(34) . Chr(34)) > 0, "the one function that empties the buffer drops the ancestry")
 }
 Test("repeat: every buffer reset drops the private ancestry (URW-001)", _RPA_ResetsDropAncestry)

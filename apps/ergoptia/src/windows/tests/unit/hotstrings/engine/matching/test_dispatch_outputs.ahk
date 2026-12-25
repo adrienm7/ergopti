@@ -1,4 +1,4 @@
-﻿; tests/unit/hotstrings/engine/engine/test_dispatch_outputs.ahk
+﻿; tests/unit/hotstrings/engine/matching/test_dispatch_outputs.ahk
 
 ; ==============================================================================
 ; MODULE: Outputs of the Dispatch
@@ -76,20 +76,13 @@ Test("dispatch outputs: an entry that types says what it changed (dispatch-outpu
 
 _HDO_RawLongText() {
 	global HSE_MAX_BUFFER_LEN
-	Long := _HTT_Repeat("y", HSE_MAX_BUFFER_LEN)
+	Long := _HAL_Repeat("y", HSE_MAX_BUFFER_LEN)
 	Desk := _HTO_Desk()
 	Kept := 0
 	_HDR_With(Desk, () => (_HDO_Fire(Desk, _HDO_Raw(_HDO_Edit("Ins", Long))), Kept := HSE_Buffer))
 	AssertExact(Long, Kept, "only the end of a long text is known")
 }
 Test("dispatch outputs: a long text of an entry is not kept whole (dispatch-outputs)", _HDO_RawLongText)
-
-_HTT_Repeat(Char, Count) {
-	Text := ""
-	loop Count
-		Text .= Char
-	return Text
-}
 
 _HDO_RawInTerminal() {
 	Delay := TimingsGet("debounce", "terminal_hotstring_key_delay_ms")

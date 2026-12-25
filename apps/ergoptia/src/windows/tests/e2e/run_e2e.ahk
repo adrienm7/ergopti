@@ -104,7 +104,10 @@ global _PrefixInputContextGeneration := 0, _PrefixDeferredGeneration := 0, _Pref
 global _PrefixFocusedControlToken := 0, _PrefixPrivateResidue := false
 PrefixWatcherSuppress(Muted) => HSE_Suppress(Muted)
 HotstringPrefixWatcherClaimVisibleDecision(Args*) => 0
+HotstringPrefixWatcherInvalidateRegistryProjection() => 0
+HotstringPrefixWatcherRefreshRegistryProjection() => 0
 _PrefixCommitPostFireEffect(Effect) => 0
+TypographyLayer_Hold(Text) => 0
 _ResetPrefixBuffer(Args*) => 0
 _HSE_QueueFireLog(Args*) => 0
 _ResolveFireHType(Spec) => "star"

@@ -437,10 +437,7 @@ _HSE_CommitTerminalOwner(Owner, TrailingText) {
 	try {
 		try {
 			if ClearAll {
-				TypedWord_Leave("gone")
-				HSE_Buffer := ""
-				HSE_PrivateAncestry := ""
-				HSE_StartIsWordBoundary := false
+				_HSE_ForgetText("gone", false)
 			} else {
 				HSE_Buffer := SubStr(HSE_Buffer, 1, Max(0, StrLen(HSE_Buffer) - DeleteCount)) . InsertedText
 				_HSE_TrimBufferToCapacity()
@@ -1494,11 +1491,7 @@ _HSE_ActionEntryExpansionPlan(Spec, Replacement, EndChar, NbspStripped, ForceCon
 ; @param Plan {Map} Its HSE_ActionEntryPlan.
 ; @returns {Object} The effect HSE_ApplyExpansion would return.
 _HSE_ApplyActionEntryEffect(Spec, Plan) {
-		global HSE_Buffer, HSE_StartIsWordBoundary, HSE_PrivateAncestry
-		TypedWord_Leave("gone")
-		HSE_Buffer := ""
-		HSE_PrivateAncestry := ""
-		HSE_StartIsWordBoundary := false
+		_HSE_ForgetText("gone", false)
 		return { IsPrivate: _HSE_SpecIsPrivate(Spec), ClearAll: true,
 				DeleteFromEnd: 0, InsertedText: Plan["text"] . Plan["tail"], EndCharEmitted: Plan["tail"] != "",
 				EndCharText: "", KnownBoundaryAfter: false }
