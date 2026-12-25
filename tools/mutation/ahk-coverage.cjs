@@ -77,7 +77,7 @@ function childReporter(name) {
 		`\t\tif this.Seen.Has(Id) || EnvGet("${REACHED}") == ""`,
 		'\t\t\treturn',
 		'\t\tthis.Seen[Id] := true',
-		`\t\tLog := EnvGet("${REACHED}") . "${CHILD_LOG}" . DllCall("GetCurrentProcessId", "UInt")`,
+		`\t\tLog := EnvGet("${REACHED}") . "${CHILD_LOG}" . ProcessExist()`,
 		'\t\tFileAppend(Id . "`n", Log, "UTF-8-RAW")',
 		'\t}',
 		'}',
