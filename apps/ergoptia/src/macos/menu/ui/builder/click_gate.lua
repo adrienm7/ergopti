@@ -323,8 +323,11 @@ function M.new(deps)
 			Logger.info(LOG, "%d held menu click(s) handed to the reloaded menu.", #clicks)
 			return
 		end
+		-- `text` is the record itself once encoded: never a reason to print.
+		local reason = text
+		if encoded then reason = committed or "the store refused the write" end
 		Logger.error(LOG, "%d held menu click(s) could not be handed to the reloaded menu: %s.",
-			#clicks, tostring(encoded and committed or text))
+			#clicks, tostring(reason))
 		local labels = {}
 		for _, click in ipairs(clicks) do labels[#labels + 1] = ClickIntent.describe(click.path) end
 		report_lost(labels)

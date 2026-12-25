@@ -57,7 +57,7 @@ const KNOWN_TAGS = new Set([
 
 /**
  * Reads one type in braces at the start of a tag body, braces nested.
- * @param {string} body The tag's text.
+ * @param {string} body The tag's text, its whitespace collapsed.
  * @returns {{type: string|null, rest: string}} The type and what follows it.
  */
 function leadingType(body) {
@@ -66,7 +66,7 @@ function leadingType(body) {
 	for (let i = 0; i < body.length; i++) {
 		if (body[i] === '{') depth++;
 		else if (body[i] === '}' && --depth === 0)
-			return { type: body.slice(1, i).replace(/\s+/g, ' ').trim(), rest: body.slice(i + 1).trim() };
+			return { type: body.slice(1, i).trim(), rest: body.slice(i + 1).trim() };
 	}
 	return { type: null, rest: body };
 }
@@ -168,9 +168,12 @@ function documentedDeclarations(text) {
 // ======= 2/ Exports =======
 // =========================
 
+/** A string, or a line comment: neither ends an item of a list at its commas or its brackets. */
+const OPAQUE = /'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|`(?:\\.|[^`\\])*`|\/\/[^\n]*/g;
+
 /**
  * Splits the names of an export or object literal list, nested braces skipped.
- * @param {string} list The text between the braces.
+ * @param {string} list The text between the braces, its block comments blanked.
  * @returns {{name: string, local: string, type: boolean}[]} Each exported name.
  */
 function listNames(list) {
@@ -178,9 +181,9 @@ function listNames(list) {
 	let depth = 0;
 	let item = '';
 	const flush = () => {
-		const text = item.replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g, '').trim();
+		const text = item.trim();
 		item = '';
-		if (!text || text.startsWith('...')) return;
+		// An empty item or a spread matches no shape below and names nothing.
 		const type = /^type\s+/.test(text);
 		const bare = text.replace(/^type\s+/, '');
 		const alias = /^([\w$]+)\s+as\s+([\w$]+)$/.exec(bare);
@@ -195,7 +198,7 @@ function listNames(list) {
 			if (method) names.push({ name: method[1], local: method[1], type });
 		}
 	};
-	for (const char of list) {
+	for (const char of list.replace(OPAQUE, (found) => (found.startsWith('/') ? '' : "''"))) {
 		if ('({['.includes(char)) depth++;
 		else if (')}]'.includes(char)) depth--;
 		if (char === ',' && depth === 0) flush();
@@ -239,7 +242,7 @@ function esmExports(code, where) {
 	for (const match of lists) {
 		const open = match.index + match[0].length - 1;
 		const inside = braced(code, open, where);
-		const after = code.slice(open + inside.length + 2, open + inside.length + 200);
+		const after = code.slice(open + inside.length + 2);
 		const from = /^\s*from\s*['"]([^'"]+)['"]/.exec(after);
 		for (const entry of listNames(inside))
 			names.push({ ...entry, type: entry.type || Boolean(match[1]), from: from ? from[1] : null });

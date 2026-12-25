@@ -39,7 +39,8 @@ local _key_dismissal = nil
 local _watcher_session_active = false
 local _watcher_epoch = 0
 local _ui_generation = 0
-local REQUIRED_WATCHER_COUNT = 2
+-- Whether the whole watcher set of the current session was started.
+local _watchers_ready = false
 -- Prevent a permanently failing canvas from spinning the Hammerspoon runloop
 local NATIVE_HIDE_RETRY_SEC = 0.05
 -- How long a keyDown dismissal waits for the keystroke's own preview request.
@@ -63,6 +64,9 @@ local _standard_canvas_owner = nil
 -- Forward declaration — assigned after M.hide and M.show_stacked are defined.
 local _dequeue_tick
 
+-- Counts the forced hides, so a drawing can tell that one ran while it drew.
+local _forced_hides = 0
+
 local _dequeue_opts = {
 	duration_field = "duration",
 	expire_field   = "expire_at",
@@ -81,14 +85,12 @@ end
 --- Defers a mutation only while the render that classified it still owns UI.
 --- @param label string Diagnostic label.
 --- @param fn function Deferred mutation.
---- @param ... any Arguments.
 --- @return boolean scheduled
-local function defer_session_action(label, fn, ...)
-	local args = table.pack(...)
+local function defer_session_action(label, fn)
 	local generation = _ui_generation
 	return SyntheticInput.defer_after_callback(label, function()
 		if generation ~= _ui_generation or not _watcher_session_active then return end
-		return fn(table.unpack(args, 1, args.n))
+		return fn()
 	end)
 end
 
@@ -121,12 +123,9 @@ local function stop_timer_verified(timer, label)
 	end
 	local status_ok, running = timer_running(timer)
 	if status_ok and running == false then return true end
-	if not status_ok or running ~= false then
-		Logger.error(LOG, "Cannot verify stopped %s: %s.", label,
-			tostring(status_ok and "timer remained running" or running))
-		return false
-	end
-	return true
+	Logger.error(LOG, "Cannot verify stopped %s: %s.", label,
+		tostring(status_ok and "timer remained running" or running))
+	return false
 end
 
 
@@ -145,8 +144,8 @@ end
 --- @return boolean True when every watcher and the idle timer were revoked.
 local function stop_watchers_only()
 	advance_ui_generation()
-	_watcher_epoch = _watcher_epoch + 1
 	_watcher_session_active = false
+	_watchers_ready = false
 	local residual_watchers = {}
 	for _, watcher in ipairs(_watchers) do
 		local stop_ok = false
@@ -158,10 +157,7 @@ local function stop_watchers_only()
 			Logger.error(LOG, "Cannot stop dismissal event listener: invalid watcher.")
 		end
 
-		local status_ok, enabled = false, nil
-		if watcher and type(watcher.isEnabled) == "function" then
-			status_ok, enabled = pcall(watcher.isEnabled, watcher)
-		end
+		local status_ok, enabled = pcall(watcher.isEnabled, watcher)
 		if not status_ok or enabled ~= false then
 			if stop_ok then
 				Logger.error(LOG, "Dismissal event listener remained enabled after stop.")
@@ -191,10 +187,8 @@ end
 --- Reports whether every dismissal watcher exists and remains enabled.
 --- @return boolean True when the complete watcher set can be reused.
 local function watchers_are_active()
-	if not _watcher_session_active then return false end
-	if #_watchers ~= REQUIRED_WATCHER_COUNT then return false end
+	if not _watchers_ready then return false end
 	for _, watcher in ipairs(_watchers) do
-		if not watcher or type(watcher.isEnabled) ~= "function" then return false end
 		local ok, enabled = pcall(watcher.isEnabled, watcher)
 		if not ok or enabled ~= true then return false end
 	end
@@ -257,12 +251,10 @@ local function reset_idle_timer()
 			if generation ~= _ui_generation or not _watcher_session_active then return end
 			M.hide()
 		end)
-		if timer_ok then timer_handle = timer_or_err end
+		timer_handle = timer_or_err
 		if timer_ok and timer_or_err then _idle_timer = timer_or_err end
-		local status_ok, running = false, nil
-		if timer_ok then status_ok, running = timer_running(timer_or_err) end
-		if not timer_ok or not timer_or_err or type(timer_or_err.stop) ~= "function"
-			or not status_ok or running ~= true then
+		local status_ok, running = timer_running(timer_or_err)
+		if not status_ok or running ~= true or type(timer_or_err.stop) ~= "function" then
 			Logger.error(LOG, "Cannot arm tooltip idle timer: %s.",
 				tostring(timer_ok and (status_ok and "timer did not start" or running) or timer_or_err))
 			if _idle_timer and stop_timer_verified(_idle_timer, "invalid tooltip idle timer") then
@@ -302,8 +294,7 @@ end
 --- new preview: its render replaces or hides these pixels itself, and hiding
 --- them first made the canvas flash and its watchers be rebuilt on every
 --- character. Called from the keyDown eventtap: it only arms a timer.
---- @param watcher_epoch integer The epoch of the watcher that saw the key.
-local function defer_key_dismissal(watcher_epoch)
+local function defer_key_dismissal()
 	local serial = PreviewRequests.serial()
 	local generation = _ui_generation
 	if _key_dismissal and TimerScheduler.cancel(_key_dismissal) == true then
@@ -312,8 +303,7 @@ local function defer_key_dismissal(watcher_epoch)
 	local handle, committed
 	handle, committed = TimerScheduler.after(KEY_DISMISSAL_SETTLE_SEC, function()
 		if _key_dismissal == handle then _key_dismissal = nil end
-		if generation ~= _ui_generation or not _watcher_session_active
-			or watcher_epoch ~= _watcher_epoch then return end
+		if generation ~= _ui_generation or not _watcher_session_active then return end
 		if PreviewRequests.serial() ~= serial then return end
 		M.hide_forced()
 	end)
@@ -430,7 +420,7 @@ local function start_watchers()
 		end
 		-- A real keystroke is an authoritative dismissal — bypass dequeue guard —
 		-- unless it continues the word and so asks for the next preview.
-		defer_key_dismissal(watcher_epoch)
+		defer_key_dismissal()
 		return finish(false)
 	end)
 	
@@ -441,8 +431,9 @@ local function start_watchers()
 		Logger.error(LOG, "Failed to mount keyboard event listener: %s.", tostring(watcher_key))
 	end
 
-	if not activation_ok or not watchers_are_active() then
-		stop_watchers_only()
+	-- A render nested in the activation above owns the watchers from then on.
+	_watchers_ready = activation_ok and watcher_epoch == _watcher_epoch
+	if not watchers_are_active() then
 		M.hide_forced()
 		return false
 	end
@@ -451,24 +442,21 @@ end
 
 --- Runs watcher activation across the renderer callback boundary. Renderer
 --- catches callback exceptions internally, so callers need an explicit status.
---- @return boolean ready Full verified set is active.
---- @return boolean crashed Activation raised unexpectedly.
+--- @return boolean ready Full verified set is active; the rows were hidden otherwise.
 local function activate_watchers_safely()
 	local ok, result = xpcall(start_watchers, debug.traceback)
-	if not ok then
-		Logger.error(LOG, "Crash during dismissal watcher activation: %s.", tostring(result))
-		return false, true
-	end
-	return result == true, false
+	if ok then return result end
+	Logger.error(LOG, "Crash during dismissal watcher activation: %s.", tostring(result))
+	M.hide_forced()
+	return false
 end
 
 --- Arms the one-shot dequeue timer for the next row expiry.
 --- @param retry_delay_sec number|nil Explicit cleanup retry delay.
 local function arm_dequeue_timer(retry_delay_sec)
 	if not stop_dequeue_timer() then return false end
-	if not _dequeue_rows then return true end
-	local delay = Dequeue.next_expiry_delay_sec(_dequeue_rows, TimerScheduler.hotstring_time(), _dequeue_opts)
-	local schedule_delay = retry_delay_sec or (delay and math.max(0, delay) or 0)
+	local schedule_delay = retry_delay_sec
+		or Dequeue.next_expiry_delay_sec(_dequeue_rows, TimerScheduler.hotstring_time(), _dequeue_opts)
 	local generation = _ui_generation
 	local timer_handle = nil
 	local timer_ok, timer_or_err = pcall(hs.timer.doAfter, schedule_delay, function()
@@ -477,12 +465,10 @@ local function arm_dequeue_timer(retry_delay_sec)
 		if generation ~= _ui_generation then return end
 		_dequeue_tick()
 	end)
-	if timer_ok then timer_handle = timer_or_err end
+	timer_handle = timer_or_err
 	if timer_ok and timer_or_err then _dequeue_timer = timer_or_err end
-	local status_ok, running = false, nil
-	if timer_ok then status_ok, running = timer_running(timer_or_err) end
-	if not timer_ok or not timer_or_err or type(timer_or_err.stop) ~= "function"
-		or not status_ok or running ~= true then
+	local status_ok, running = timer_running(timer_or_err)
+	if not status_ok or running ~= true or type(timer_or_err.stop) ~= "function" then
 		Logger.error(LOG, "Cannot arm tooltip dequeue timer: %s.",
 			tostring(timer_ok and (status_ok and "timer did not start" or running) or timer_or_err))
 		if _dequeue_timer and stop_timer_verified(_dequeue_timer, "invalid tooltip dequeue timer") then
@@ -497,9 +483,8 @@ end
 --- The visible rows keep owning their exact action lease, but timed dequeue is
 --- abandoned so the next deferred mouse or keyboard dismissal can force-hide
 --- the stale native surface without doing canvas work inside CGEventTap.
---- @return boolean recovered Whether a complete watcher set owns cleanup.
 local function arm_interaction_cleanup_fallback()
-	local watchers_ready = select(1, activate_watchers_safely())
+	local watchers_ready = activate_watchers_safely()
 	-- The failed timer is no longer a dequeue owner. Clearing this guard makes
 	-- every watcher dismissal authoritative while _visible_rows preserves the
 	-- exact lease-to-pixels truth contract until native hide succeeds.
@@ -507,7 +492,7 @@ local function arm_interaction_cleanup_fallback()
 	if watchers_ready then
 		Logger.warn(LOG,
 			"Tooltip dequeue retry unavailable; cleanup transferred to physical input.")
-		return true
+		return
 	end
 
 	Logger.error(LOG,
@@ -516,7 +501,6 @@ local function arm_interaction_cleanup_fallback()
 	-- while native pixels remain. A refusal keeps _visible_rows and visibility
 	-- intact, so the stale pixels never advertise an action lease we discarded.
 	M.hide_forced()
-	return false
 end
 
 
@@ -549,6 +533,7 @@ end
 --- keyboard watcher detected a real typing key, or an explicit hide() call
 --- from outside the tooltip subsystem).
 function M.hide_forced()
+	_forced_hides = _forced_hides + 1
 	local watchers_stopped = run_boolean_transition(
 		"Hotstring tooltip watcher teardown", stop_watchers)
 	-- Suggestions drawn under the rows own the standard canvas: only the rows go.
@@ -627,26 +612,20 @@ function M.show(content, is_llm_origin, is_enabled, background_color)
 			color = is_llm_origin and { white = 0.80, alpha = 1.0 } or { white = 1.00, alpha = 1.0 },
 		})
 
-		local watcher_callback_ran = false
-		local watcher_activation_ok = false
-		local watcher_activation_crashed = false
+		-- Unset until the renderer says that the canvas is shown.
+		local watchers_ready
 		local render_committed = Renderer.render(styled_content, _state, function()
-			watcher_callback_ran = true
-			watcher_activation_ok, watcher_activation_crashed = activate_watchers_safely()
+			watchers_ready = activate_watchers_safely()
 		end)
 		if render_committed ~= true then
 			M.hide_forced()
 			return
 		end
-		if watcher_activation_crashed then
+		if watchers_ready == nil then
 			M.hide_forced()
 			return
 		end
-		if not watcher_callback_ran then
-			M.hide_forced()
-			return
-		end
-		if not watcher_activation_ok then return end
+		if not watchers_ready then return end
 		_state.is_visible = true
 		_visible_rows = nil
 		rendered = true
@@ -670,7 +649,6 @@ function M.show_loading(content, is_enabled, background_color)
 	local ok, err = pcall(function()
 		if not is_enabled then return end
 		if content == nil or tostring(content) == "" then M.hide_forced(); return end
-		advance_ui_generation()
 
 		-- Stop any existing watchers/timers from a previous state before rendering
 		if not stop_watchers() then
@@ -767,34 +745,30 @@ function M.show_stacked(rows, is_enabled)
 		-- An absolute first-render deadline describes row time, not native watcher
 		-- ownership. Reuse is safe only when the current UI session still has every
 		-- dismissal watcher live; otherwise the canvas would publish without guards.
-		local reuse_watchers = is_rebuild and watchers_are_active()
-		if not reuse_watchers then
+		if not (is_rebuild and watchers_are_active()) then
 			if not stop_dequeue() then
 				M.hide_forced()
 				return
 			end
 		end
 
-		local function render_with_watcher_ownership(active_rows, reuse_watchers)
-			local watcher_callback_ran = false
-			local watcher_activation_ok = reuse_watchers == true and watchers_are_active() or false
-			local watcher_activation_crashed = false
-			local watcher_cb = function()
-				watcher_callback_ran = true
-				if not reuse_watchers then
-					watcher_activation_ok, watcher_activation_crashed = activate_watchers_safely()
-				end
-			end
+		local function render_with_watcher_ownership(active_rows)
+			local watchers_ready
+			-- Watchers still live are kept: activation re-arms only a broken set.
+			local watcher_cb = function() watchers_ready = activate_watchers_safely() end
+			local forced_hides = _forced_hides
 			local render_committed = Renderer.render_stacked(active_rows, _state, watcher_cb)
-			if watcher_activation_crashed then M.hide_forced() end
-			return render_committed == true and watcher_callback_ran and watcher_activation_ok
+			-- The end of the drawing must not bring back rows a forced hide dismissed:
+			-- their watchers and their deadline are already gone.
+			local hidden_meanwhile = forced_hides ~= _forced_hides
+			return render_committed == true and watchers_ready == true and not hidden_meanwhile
 		end
 
 		if Dequeue.should_use_dequeue_path(rows, _dequeue_opts) then
 			local now = TimerScheduler.hotstring_time()
 			_dequeue_rows = select(1, Dequeue.stamp_expiry_times(rows, now, _dequeue_opts))
 
-			if not render_with_watcher_ownership(_dequeue_rows, reuse_watchers) then
+			if not render_with_watcher_ownership(_dequeue_rows) then
 				M.hide_forced()
 				return
 			end
@@ -803,11 +777,7 @@ function M.show_stacked(rows, is_enabled)
 				return
 			end
 		else
-			if not stop_dequeue() then
-				M.hide_forced()
-				return
-			end
-			if not render_with_watcher_ownership(rows, false) then
+			if not render_with_watcher_ownership(rows) then
 				M.hide_forced()
 				return
 			end
@@ -828,7 +798,6 @@ end
 -- Prunes expired rows and re-renders the surviving stack, or hides when empty.
 _dequeue_tick = function()
 	local ok, err = xpcall(function()
-		if not _dequeue_rows then return end
 		local now = TimerScheduler.hotstring_time()
 		local owner_expired = nil
 		for _, row in ipairs(_dequeue_rows) do
@@ -861,10 +830,7 @@ _dequeue_tick = function()
 			return
 		end
 		local remaining = Dequeue.prune_expired(_dequeue_rows, now, _dequeue_opts)
-		if #remaining == 0 then
-			M.hide_forced()
-			return
-		end
+		-- Showing no row hides the stack.
 		M.show_stacked(remaining, true)
 	end, debug.traceback)
 	if not ok then

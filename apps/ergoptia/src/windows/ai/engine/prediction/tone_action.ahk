@@ -161,16 +161,18 @@ _LLM_Tone_Dispatch(Generation, Plan, Focus) {
 	global _LLM_Engine
 	AuxGeneration := Plan["aux_generation"]
 	PhysicalGeneration := Plan["physical_generation"]
+	; Asked first: an unknown window is never current, so the check below would
+	; drop the step without a word.
+	if (Focus == "") {
+		LoggerWarn("LLM", "Tone step dropped: the focused window cannot be identified.")
+		return false
+	}
 	if !_LLM_Tone_OutputCurrent(Generation, Focus, AuxGeneration, PhysicalGeneration)
 		return false
 	ProfileId := Plan["profile_id"]
 	Profile := LLM_FindProfile(ProfileId, _LLM_Engine.Get(ConfigLeaf.USER_PROFILES, []))
 	if !(Profile is Map) {
 		LoggerError("LLM", "Tone step dropped: the built-in prompt '{1}' is missing.", ProfileId)
-		return false
-	}
-	if (Focus == "") {
-		LoggerWarn("LLM", "Tone step dropped: the focused window cannot be identified.")
 		return false
 	}
 	Source := Plan["source"]

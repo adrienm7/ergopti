@@ -132,6 +132,7 @@ local function restore_backend_transition(debt)
 
 	if debt.runtime_pending == true then
 		restore_runtime("Backend runtime rollback")
+		if lost_ownership() then return false end
 	end
 	if debt.persistence_pending == true then
 		debt.state.llm_backend = debt.previous_state

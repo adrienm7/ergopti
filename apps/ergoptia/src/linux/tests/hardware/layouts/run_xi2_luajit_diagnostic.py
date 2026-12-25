@@ -13,7 +13,7 @@ import time
 import uuid
 
 
-CANDIDATE_SHA = "f08d910e87bf22d7221ec258ee82a6fb9366ebb9e1d4cbf71a302fd45ed93fc0"
+CANDIDATE_SHA = "fd759fff75e69ad1f588f750868717fb41ac1e192558da24b3dd45dd571753d4"
 FAMILY_SHA = "dd865765ac403f7b1522b3ad7b2b54a92b3c2d243b86e50945c5c18038048562"
 HERE = Path(__file__).resolve().parent.parent
 

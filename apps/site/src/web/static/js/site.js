@@ -80,7 +80,12 @@ function preferences() {
 		const script = document.createElement('script');
 		script.src = OWNER;
 		script.onload = () => resolve(window.ErgoptiA11yPrefs);
-		script.onerror = () => reject(new Error(`The reading settings did not load: ${OWNER}`));
+		script.onerror = () => {
+			// The next use asks for the script again.
+			script.remove();
+			owner = undefined;
+			reject(new Error(`The reading settings did not load: ${OWNER}`));
+		};
 		document.head.append(script);
 	});
 	return owner;
@@ -124,9 +129,30 @@ document.querySelector('.settings-button').addEventListener('click', async () =>
 form.addEventListener('change', () => keep(Object.fromEntries(new FormData(form))));
 form.addEventListener('reset', () => keep({}));
 
+// =================================
+// =================================
+// ======= 3/ Language list =======
+// =================================
+// =================================
+
+const languages = document.querySelector('.language');
+
+// The browser opens the list, but closes it only from its own button.
+document.addEventListener('pointerdown', ({ target }) => {
+	if (!languages.contains(target)) languages.open = false;
+});
+languages.addEventListener('focusout', ({ relatedTarget }) => {
+	if (relatedTarget && !languages.contains(relatedTarget)) languages.open = false;
+});
+languages.addEventListener('keydown', ({ key }) => {
+	if (key !== 'Escape' || !languages.open) return;
+	languages.open = false;
+	languages.querySelector('summary').focus();
+});
+
 // ==============================
 // ==============================
-// ======= 3/ Page opened =======
+// ======= 4/ Page opened =======
 // ==============================
 // ==============================
 

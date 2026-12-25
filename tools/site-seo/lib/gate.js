@@ -33,6 +33,21 @@ import { buildImageSitemap, buildRobots, buildSitemap } from './sitemap.js';
 const TEXT_TYPES = /\.(html|css|js|mjs|json|svg|txt|xml|map)$/i;
 
 /**
+ * The site path a URL of our origin names. A sub-path build links both its own
+ * files (under the base) and production URLs (canonical, hreflang: without it),
+ * so the base is removed only where the path starts with it.
+ * @param {string} url An absolute URL.
+ * @param {string} base The build's base path ("" or "/dev").
+ * @returns {string}
+ */
+function sitePathOf(url, base) {
+	const { pathname } = new URL(url);
+	if (base && (pathname === base || pathname.startsWith(`${base}/`)))
+		return pathname.slice(base.length) || '/';
+	return pathname;
+}
+
+/**
  * The requests a page makes on load and the bytes they weigh, read statically.
  * @param {Readonly<object>} config The validated configuration.
  * @param {object} page A page record.
@@ -146,7 +161,7 @@ export function runGate(config, site, root) {
 		else if (!/^https:\/\//.test(page.og.image))
 			report(at, 'og-image', `og:image must be absolute: ${page.og.image}`);
 		else if (page.og.image.startsWith(`${config.origin}/`)) {
-			const imagePath = new URL(page.og.image).pathname.slice(page.base.length);
+			const imagePath = sitePathOf(page.og.image, page.base);
 			if (fileForPath(files, imagePath) === null)
 				report(at, 'og-image', `og:image ${page.og.image} is not in the build`);
 		}
@@ -210,7 +225,7 @@ export function runGate(config, site, root) {
 			for (const [hreflang, href] of alternates) {
 				if (hreflang === 'x-default') continue;
 				const target = href.startsWith(`${config.origin}/`)
-					? byPath.get(new URL(href).pathname.slice(page.base.length) || '/')
+					? byPath.get(sitePathOf(href, page.base))
 					: undefined;
 				if (!target)
 					report(

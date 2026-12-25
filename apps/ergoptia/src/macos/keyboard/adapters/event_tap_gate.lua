@@ -109,10 +109,11 @@ end
 --- @param types table Event types.
 --- @param callback function Native event callback.
 --- @param options table|nil `{ waits = false }` for a tap that serves one action.
---- @return table|nil tap Nil when macOS returned no tap.
+--- @return any tap The gated tap, or what the constructor returned when that is no tap:
+---   its owner reports it, as it would without the gate.
 function M.new(types, callback, options)
 	local native = hs.eventtap.new(types, callback) -- ungated-tap-ok: the gate itself
-	if not native then return native end
+	if type(native) ~= "userdata" and type(native) ~= "table" then return native end
 	local record = {
 		native = native,
 		waits = not (type(options) == "table" and options.waits == false),

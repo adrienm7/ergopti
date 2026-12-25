@@ -409,4 +409,23 @@ function picture(el) {
 	return [el.tagName.toLowerCase(), facts, content];
 }
 
-module.exports = { loadScript };
+module.exports = {
+	SHARED,
+	STRINGS,
+	button,
+	buttons,
+	entry,
+	findAll,
+	loadLayoutManager,
+	loadScript,
+	makeDocument,
+	open,
+	picture,
+	plain,
+	posted,
+	raw,
+	readUi,
+	rowItem,
+	state,
+	tr
+};

@@ -183,6 +183,19 @@ helpers.describe("owned capture output", function()
 		end
 	end)
 
+	helpers.it("is refused whole when the process also complained", function()
+		local answers = {}
+		local bodies = { context = "CONTEXT:" .. Json.encode({ field = FIELD, context = { app_id = "editor", title = "", native_identity = "native:window" } }),
+			selection = "SELECTION:" .. Json.encode({ field = FIELD, reason = "no_selection" }) }
+		for kind, body in pairs(bodies) do
+			local started = start(kind, { callback = function(answer, why) answers[kind] = answer or why or "nothing" end })
+			started.ports.on_output(body, "stdout")
+			started.ports.on_output("warning", "stderr")
+			started.settle({ ok = true })
+		end
+		helpers.assert_eq(answers, { context = "nothing", selection = "nothing" })
+	end)
+
 	helpers.it("ruins a selection when the process complained or failed", function()
 		local body = "SELECTION:" .. Json.encode({ field = FIELD, reason = "no_selection" })
 		for _, case in ipairs({ { true, "stdout", "no_selection" }, { true, "stderr", nil }, { false, "stdout", nil }, { 1, "stdout", nil } }) do

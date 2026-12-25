@@ -485,6 +485,8 @@
 		post({ action: 'cancel', session: page.state ? page.state.session : '' })
 	);
 	document.addEventListener('keydown', (event) => {
+		// An input method composition keeps its own Escape.
+		if (event.isComposing || event.keyCode === 229) return;
 		if (event.key !== 'Escape' || recording) return;
 		post({ action: 'cancel', session: page.state ? page.state.session : '' });
 	});

@@ -317,7 +317,6 @@ _AiOffVariant_Build(Rows, &Index, Depth, Path, LiveFn) {
 		}
 		RowPath := Path.Clone()
 		RowPath.Push(Row.label)
-		Live := false
 		if HasChildren {
 			Child := _AiOffVariant_Build(Rows, &Index, Depth + 1, RowPath, LiveFn)
 			Target.Add(Row.label, Child)

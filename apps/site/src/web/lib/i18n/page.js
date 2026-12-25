@@ -16,16 +16,17 @@ import { DEFAULT_LANGUAGE, LANGUAGES, inLanguage, isTranslated } from './languag
 import { translator } from './index.js';
 
 /**
- * The same page in the other languages, or their home page when it has no translation.
- * @returns {{language: string, href: string}[]} One address per other language.
+ * The same page in every language, or the home page of a language it has no translation in.
+ * @returns {{language: string, href: string, current: boolean}[]} One address per language.
  */
-export function otherLanguages() {
+export function pageLanguages() {
 	const current = page.params.lang ?? DEFAULT_LANGUAGE;
 	const address = addressOf(page.route.id, page.params);
 	const route = isTranslated(address) ? address : ROUTES.home;
-	return LANGUAGES.filter((language) => language !== current).map((language) => ({
+	return LANGUAGES.map((language) => ({
 		language,
-		href: resolve(inLanguage(language, route).path)
+		href: resolve(inLanguage(language, language === current ? address : route).path),
+		current: language === current
 	}));
 }
 

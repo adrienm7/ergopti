@@ -140,18 +140,6 @@ local function save_prefs(deps, label)
 	return ok == true and saved == true
 end
 
---- Reads pause state through the injected lifecycle owner and fails closed.
---- @param deps table Global dependencies.
---- @param label string Operation-specific callback label.
---- @return boolean paused
-local function is_paused(deps, label)
-	local script_control = deps.script_control
-	if not script_control or type(script_control.is_paused) ~= "function" then return false end
-	local ok, paused = Logger.callback(LOG, label, script_control.is_paused)
-	if not ok then return true end
-	return paused == true
-end
-
 
 
 
@@ -775,7 +763,8 @@ function M.new(deps)
 		return commit_port()
 	end
 
-	--- Dynamic builder for modifier menus.
+	--- Dynamic builder for modifier menus. A pause stops typing, not configuration
+	--- (EDD-1): every choice stays clickable while the driver is paused.
 	local function build_modifier_menu(key, default_mods, hs_fn)
 		local current_mods = Storage.get(key)
 		-- Fail closed on a non-table (corrupt/AHK-migrated plist): table.concat on a
@@ -795,7 +784,6 @@ function M.new(deps)
 			current_mods = default_mods
 		end
 		local current_str = table.concat(current_mods, "+")
-		local paused = is_paused(deps, "Modifier menu pause-state read")
 
 		-- Each choice reads as its glyphs and the shared key name table's names
 		-- (« ⇧⌘ Maj + Cmd »), translated like every other row.
@@ -821,7 +809,7 @@ function M.new(deps)
 			key_rows[#key_rows + 1] = {
 				label = opt.title,
 				checked = (table.concat(opt.mods, "+") == current_str) or nil,
-				action = not paused and function() return apply_modifiers(opt.mods) end or nil,
+				action = function() return apply_modifiers(opt.mods) end,
 			}
 		end
 		local rows = ManifestMenu.template_rows("llm_modifier_picker_frame", {
@@ -830,7 +818,6 @@ function M.new(deps)
 		}, {
 			llm_modifier_disabled_checked = function() return current_str == "none" end,
 			llm_modifier_none_checked = function() return current_str == "" end,
-			llm_modifier_ready = function() return not paused end,
 		}, { ["llm_modifier_key_rows"] = function() return key_rows end })
 		if not rows then return {} end
 		local menu = ManifestMenu.render_rows(rows, "llm_modifier_picker_frame")

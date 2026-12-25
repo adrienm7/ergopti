@@ -86,6 +86,7 @@ local function with_capture(callback, prepare)
 		end
 		f.timer = native.timer
 		f.native = native
+		f.collect = original.collect
 		--- Runs a callback through a guarded doAfter, holding the thread hold_ms.
 		function f.hold(hold_ms, callback_fn)
 			local fn = callback_fn or function() end

@@ -13,6 +13,7 @@ const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
 const { openConditions } = require('./lib/stress-conditions.cjs');
 
+const JOURNAL = '/tmp/journal-of-this-round';
 const PRINT = 'process.stdout.write(JSON.stringify(process.env))';
 
 if (process.platform !== 'linux') {
@@ -23,7 +24,9 @@ if (process.platform !== 'linux') {
 // The namespace comes first: what later conditions set must reach the suite too.
 const round = openConditions(['no-network', 'time-zone-east', 'language-c', 'no-runtime-folder']);
 try {
-	const restore = round.wrap.slice(round.wrap.indexOf('--init-groups') + 1);
+	// The JS round names the folder of its journal once the conditions are open.
+	const suite = round.with({ RUNNER_TEMP: JOURNAL });
+	const restore = suite.wrap.slice(suite.wrap.indexOf('--init-groups') + 1);
 	assert.equal(restore[0], 'env', 'the wrapper restores the environment last');
 	const run = spawnSync(restore[0], [...restore.slice(1), process.execPath, '-e', PRINT], {
 		encoding: 'utf8',
@@ -34,6 +37,8 @@ try {
 	for (const name of ['HOME', 'PATH', 'TZ', 'LANG', 'LC_ALL'])
 		assert.equal(seen[name], round.env[name], `${name} reaches the suite`);
 	assert.equal(seen.TZ, 'Pacific/Kiritimati');
+	assert.equal(seen.RUNNER_TEMP, JOURNAL, 'a variable of the suite itself passes sudo too');
+	assert.equal(suite.env.RUNNER_TEMP, JOURNAL);
 	assert.equal('XDG_RUNTIME_DIR' in seen, false, 'a removed variable stays removed');
 	assert.ok(seen.USER && seen.LOGNAME, 'the user has a name');
 } finally {

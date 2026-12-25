@@ -66,8 +66,8 @@ local function register_headers(helpers)
 		local nested = "# top\n[a.b]\n# own\nx = [\n1]\n\n[c]\nz = 1\n[a.b.d]\ny = 2\n"
 		check(helpers, Writer, {
 			{ "every header and assignment goes, comments stay", nested, { set("a", "b", "s") }, '# top\n# own\n\n[c]\nz = 1\n\n[a]\nb = "s"\n' },
-			-- A lone carriage return cuts a header in two for the line scanner.
-			{ "beside a header no path can be read from", "[q\r]\n[a]\n[a.b]\nx = 1\n", { set("a", "b", "s"), set("a", "y", 2) }, '[q\r]\n[a]\nb = "s"\ny = 2\n' },
+			-- The decoder trims a vertical tab in a header, the line scanner reads no path from it.
+			{ "beside a header no path can be read from", "[q\v]\n[a]\n[a.b]\nx = 1\n", { set("a", "b", "s"), set("a", "y", 2) }, '[q\v]\n[a]\nb = "s"\ny = 2\n' },
 			{ "removed", nested, { del("a", "b") }, "# top\n# own\n\n[c]\nz = 1\n" },
 			{ "the parent has a header", "[a]\nz = 1\n[a.b]\nx = 1\n", { set("a", "b", { y = 1 }) }, "[a]\nb = { y = 1 }\nz = 1\n" },
 			{ "an array of tables", "[a]\nz = 1\n[[a.b]]\nx = 1\n[[a.b]]\nx = 2\n", { set("a", "b", 5) }, "[a]\nb = 5\nz = 1\n" },

@@ -40,6 +40,8 @@ local function layout_ports(s)
 		modifier_role = function(code) return ROLES[code], nil end,
 		caps_locked = function() return false end,
 		restore_compose = function(mark) s.restored[#s.restored + 1] = mark; return true end,
+		inverse_table = function() return {}, nil, { map = s.map } end,
+		inverse_current = function(receipt) return receipt.map == s.map end,
 		peek_text = function(code) return TEXT[code] and TEXT[code][1], nil end,
 		process = function(code, value)
 			s.captures[#s.captures + 1] = code .. ":" .. value
@@ -133,7 +135,7 @@ local function install(s, options)
 	s.perf = require(PERF)
 	s.layout = options.layout or Readers.replaceable(layout_ports(s), on.layout)
 	-- The hook accepts this port only from the layout adapter's own file.
-	s.layout.source_generation = s.layout.source_generation or assert(loadstring("local answer = ... return function() return answer() end",
+	s.layout.source_generation = s.layout.source_generation or options.layout_source or assert(loadstring("local answer = ... return function() return answer() end",
 		"@" .. helpers.driver_module_path(XKB)))(function() return s.source_generation() end)
 	package.loaded[XKB] = s.layout
 	s.finder = Readers.replaceable(finder_ports(s), on.finder)
@@ -225,7 +227,7 @@ local function new_session(options)
 	local s = { on = { reader = {}, layout = {}, finder = {}, issuer = {} }, now = options.now or 1000, resolution = 0,
 		keyboards = options.keyboards or { M.KEYBOARD }, pointers = options.pointers or {},
 		logs = {}, wire = {}, chars = {}, keys = {}, physical = {}, holds = {}, clicks = {}, reports = {},
-		captures = {}, restored = {},
+		captures = {}, restored = {}, map = 1,
 		source_generation = function() return 1, nil, function() return true end end }
 	event_methods(s)
 	return s
@@ -244,7 +246,7 @@ local function close(s, saved, preloaded)
 end
 
 --- Runs `body(session)` with the hook capturing the scripted keyboard.
---- @param options table|nil { start?, engine?, on_tap?, observe?, keyboards?, pointers?, layout?, before?(s), idle? }
+--- @param options table|nil { start?, engine?, on_tap?, observe?, keyboards?, pointers?, layout?, layout_source?, before?(s), idle? }
 ---   `start` adds or replaces start options (false removes a recorder), `idle`
 ---   leaves the hook stopped.
 --- @param body function

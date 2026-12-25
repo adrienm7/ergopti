@@ -127,7 +127,8 @@ helpers.describe("termination reentrancy: readiness that nobody awaits", functio
 			world.on.log = function(level) if level == "warn" then error("sink closed") end end
 			world.input()
 			helpers.assert_eq(answer, false)
-			World.assert_log(world, "error Local teardown readiness callback raised: ")
+			World.assert_log(world, "error Local teardown readiness callback raised: ",
+				"error Controlled exit could not complete its teardown (local teardown readiness callback raised: ")
 			helpers.assert_contains(world.log[1], "sink closed")
 			local trace = world.take()
 			helpers.assert_eq(counted(trace, "exit:teardown_failed"), 1)

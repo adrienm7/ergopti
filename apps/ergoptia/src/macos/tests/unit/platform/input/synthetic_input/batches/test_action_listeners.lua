@@ -240,6 +240,20 @@ end)
 
 
 helpers.describe("synthetic input batches: consumers that leave", function()
+	helpers.it("calls many consumers in the order of their names", function()
+		Batches.run(function(world)
+			local heard = {}
+			local names = { "g", "b", "k", "a", "e", "m", "c", "i", "d", "l", "f", "h", "j" }
+			for _, name in ipairs(names) do
+				world.input.register_action_listener(name, function() heard[#heard + 1] = name end)
+			end
+			act(world)
+			world.settle()
+			helpers.assert_eq(table.concat(heard), "abcdefghijklm")
+			helpers.assert_eq(#world.logged("error"), 0, "sorting them is no failure")
+		end)
+	end)
+
 	helpers.it("keeps the others served, and stops the dispatcher after the last one", function()
 		Batches.run(function(world)
 			local input = world.input
@@ -304,6 +318,29 @@ helpers.describe("synthetic input batches: a dispatcher that keeps failing", fun
 			world.settle()
 			helpers.assert_eq(calls, 1, "the next action must reach the consumer")
 			helpers.assert_eq(late, 2, "the next action must reach every consumer")
+		end)
+	end)
+
+	helpers.it("gives a new action its own short delay and its own budget", function()
+		Batches.run(function(world)
+			world.input.register_action_listener("unit", function() end)
+			local control = control_dispatcher(world)
+			act(world)
+			with_broken_sort(function()
+				world.fixture.fire_next_timer()
+				for _, delay in ipairs({ 0.05, 0.1, 0.2 }) do
+					helpers.assert_not_nil(world.fixture.fire_timer_matching(delay), "a retry after " .. delay)
+				end
+			end)
+			control.delays = {}
+			act(world)
+			with_broken_sort(function()
+				for _ = 1, 4 do world.fixture.fire_timer_matching(0) end
+			end)
+			local retry = nil
+			for _, delay in ipairs(control.delays) do retry = retry or (delay > 0 and delay or nil) end
+			helpers.assert_eq(retry, world.input.ACTION_LISTENER_RETRY_SEC, "the failures of the action before are not counted")
+			helpers.assert_eq(#world.logged("error", "quarantining"), 0, "nor do they end its budget")
 		end)
 	end)
 

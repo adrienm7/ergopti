@@ -4,7 +4,8 @@
  * ============================================================================
  * MODULE: Feature Inventory Projection
  * DESCRIPTION:
- * Projects the shared configuration, action and menu catalogues to the website and a review queue.
+ * Projects the shared configuration, action and menu catalogues to a review queue; the website's
+ * content reads the actions from the same rows (codegen-site-content.cjs).
  * A missing manifest entry is not proof that the user-facing capability is absent.
  * ============================================================================
  */
@@ -22,12 +23,7 @@ const { loadFeatureModel } = require('../build/build-features-manifest.js');
 const { loadBehaviors } = require('../lib/behavior-capabilities.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
-const OUT_JSON = repoPaths.rel('site.routes', 'ergoptia/feature-inventory.json');
 const OUT_MD = repoPaths.rel('ergoptia.docs', 'feature-inventory.md');
-const OUT_ACTIONS = repoPaths.rel('site.routes', 'ergoptia/action-inventory.json');
-const OUT_MENU = repoPaths.rel('site.routes', 'ergoptia/menu-gaps.json');
-const OUT_INPUT = repoPaths.rel('site.routes', 'ergoptia/input-inventory.json');
-const OUT_BEHAVIORS = repoPaths.rel('site.routes', 'ergoptia/behavior-inventory.json');
 const OUT_BEHAVIOR_MD = repoPaths.rel('ergoptia.docs', 'behavior-inventory.md');
 const OS = { windows: 'ahk', macos: 'hs', linux: 'linux' };
 
@@ -69,19 +65,11 @@ function withSectionReasons(features, sections) {
 	});
 }
 
-function render(
-	features,
-	locales,
-	actions,
-	menu,
-	layers = {},
-	tapHolds = {},
-	behaviors = loadBehaviors(ROOT, locales),
-	hiddenReasons = loadHiddenReasons()
-) {
+/** The settings, each with its platforms and why one lacks it. */
+function featureRows(features, locales) {
 	if (features.length < 300) throw new Error('Feature inventory unexpectedly small');
 	const seen = new Set();
-	const rows = features.map((feature) => {
+	return features.map((feature) => {
 		if (seen.has(feature.path)) throw new Error(`Duplicate path: ${feature.path}`);
 		seen.add(feature.path);
 		if (
@@ -114,7 +102,11 @@ function render(
 				: null
 		};
 	});
-	const actionRows = [];
+}
+
+/** The actions a key or a gesture runs, one platform's reason and equivalents where it lacks one. */
+function catalogueRows(actions, locales) {
+	const rows = [];
 	for (const family of ['sg_actions', 'ax_actions']) {
 		for (const [id, action] of Object.entries(actions[family])) {
 			const platforms = action.platform === 'all' ? Object.values(OS) : action.platform.split(',');
@@ -132,7 +124,7 @@ function render(
 					};
 				}
 			}
-			actionRows.push({
+			rows.push({
 				path: `${family}.${id}`,
 				labels: Object.fromEntries(
 					['fr', 'en'].map((lang) => [lang, locales[lang][`${family}.${id}`] || id])
@@ -144,6 +136,12 @@ function render(
 			});
 		}
 	}
+	return rows;
+}
+
+/** What a layer key can do. */
+function layerRows(layers, locales) {
+	const rows = [];
 	for (const family of ['actions', 'modifiers', 'source_kinds', 'parameters']) {
 		for (const [id, entry] of Object.entries(layers[family] || {})) {
 			const available =
@@ -161,7 +159,7 @@ function render(
 					equivalents: []
 				};
 			}
-			actionRows.push({
+			rows.push({
 				path: `layers.${family}.${id}`,
 				labels: Object.fromEntries(
 					['fr', 'en'].map((lang) => [lang, locales[lang][`sg_actions.${id}`] || id])
@@ -171,75 +169,84 @@ function render(
 			});
 		}
 	}
-	if (actionRows.length < 200) throw new Error('Action inventory unexpectedly small');
-	const menuRows = [];
-	const usedHiddenReasons = new Set();
-	for (const [section, entries] of Object.entries(menu)) {
-		if (!Array.isArray(entries)) continue;
-		for (const entry of entries) {
-			if (!Array.isArray(entry.platforms) || entry.platforms.length === 3) continue;
-			if (
-				entry.unavailable !== 'grey' &&
-				![
-					'command',
-					'action',
-					'group',
-					'list',
-					'toggle',
-					'check',
-					'choice',
-					'feature',
-					'letter_picker'
-				].includes(entry.type)
-			)
-				continue;
-			if (entry.platforms.some((key) => !Object.values(OS).includes(key)))
-				throw new Error(`Invalid menu platforms: ${section}`);
-			// A hidden row carries no reason_key in the menu (its validator forbids one), so its
-			// reason lives in the hidden-row registry, by row identity then by section.
-			const reasonKey =
-				entry.reason_key ||
-				hiddenReasons[`${section}.${entry.id || entry.path}`] ||
-				hiddenReasons[section];
-			if (!reasonKey || !locales.en[reasonKey] || !locales.fr[reasonKey])
-				throw new Error(
-					`Restricted menu entry has no translated reason: ${section}.${entry.id || entry.path}`
-				);
-			if (!entry.reason_key)
-				usedHiddenReasons.add(
-					hiddenReasons[`${section}.${entry.id || entry.path}`]
-						? `${section}.${entry.id || entry.path}`
-						: section
-				);
-			const id = entry.id || entry.path;
-			if (!id) throw new Error(`Unavailable menu entry has no identity: ${section}`);
-			menuRows.push({
-				path: `${section}.${id}`,
-				visibility: entry.unavailable || 'hide',
-				labels: Object.fromEntries(
-					['fr', 'en'].map((lang) => [lang, locales[lang][entry.i18n] || id])
-				),
-				platforms: Object.fromEntries(
-					Object.entries(OS).map(([os, key]) => [os, entry.platforms.includes(key)])
-				),
-				reasons: Object.fromEntries(
-					Object.entries(OS)
-						.filter(([, key]) => !entry.platforms.includes(key))
-						.map(([os]) => [
-							os,
-							{
-								en: locales.en[reasonKey],
-								fr: locales.fr[reasonKey]
-							}
-						])
-				)
-			});
-		}
-	}
-	if (!menuRows.length) throw new Error('Unavailable menu inventory unexpectedly empty');
-	for (const key of Object.keys(hiddenReasons))
-		if (!usedHiddenReasons.has(key)) throw new Error(`Stale hidden-row reason: ${key}`);
-	const inputRows = (tapHolds.tap_hold?.catalog?.keys || []).map((entry) => ({
+	return rows;
+}
+
+// The menu rows a person can use; a separator or a title is left out unless it is grey.
+const INTERACTIVE_ROWS = new Set([
+	'command',
+	'action',
+	'group',
+	'list',
+	'toggle',
+	'check',
+	'choice',
+	'feature',
+	'letter_picker'
+]);
+
+/** Whether some platform misses this menu entry, hidden or grey. */
+const isRestricted = ({ platforms, unavailable, type }) =>
+	Array.isArray(platforms) &&
+	platforms.length < Object.keys(OS).length &&
+	(unavailable === 'grey' || INTERACTIVE_ROWS.has(type));
+
+/**
+ * Why a platform misses a menu entry. A hidden row carries no reason_key in the menu (its
+ * validator forbids one), so its reason lives in the hidden-row registry, by row identity
+ * then by section.
+ * @returns {{key: string, registered: string|null}} The locale key, and the registry entry used.
+ */
+function reasonOf(entry, section, locales, hiddenReasons) {
+	const path = `${section}.${entry.id || entry.path}`;
+	const registered = entry.reason_key ? null : hiddenReasons[path] ? path : section;
+	const key = entry.reason_key || hiddenReasons[registered];
+	if (!key || !locales.en[key] || !locales.fr[key])
+		throw new Error(`Restricted menu entry has no translated reason: ${path}`);
+	return { key, registered };
+}
+
+/** One menu entry as a row of the inventory. */
+function menuRow(entry, section, reasonKey, locales) {
+	const id = entry.id || entry.path;
+	if (!id) throw new Error(`Unavailable menu entry has no identity: ${section}`);
+	if (entry.platforms.some((key) => !Object.values(OS).includes(key)))
+		throw new Error(`Invalid menu platforms: ${section}`);
+	const shown = Object.entries(OS).map(([os, key]) => [os, entry.platforms.includes(key)]);
+	return {
+		path: `${section}.${id}`,
+		visibility: entry.unavailable || 'hide',
+		labels: Object.fromEntries(['fr', 'en'].map((lang) => [lang, locales[lang][entry.i18n] || id])),
+		platforms: Object.fromEntries(shown),
+		reasons: Object.fromEntries(
+			shown
+				.filter(([, isShown]) => !isShown)
+				.map(([os]) => [os, { en: locales.en[reasonKey], fr: locales.fr[reasonKey] }])
+		)
+	};
+}
+
+/** The menu entries some platform does not show, hidden or grey. */
+function restrictedMenuRows(menu, locales, hiddenReasons) {
+	const used = new Set();
+	const rows = Object.entries(menu)
+		.filter(([, entries]) => Array.isArray(entries))
+		.flatMap(([section, entries]) =>
+			entries.filter(isRestricted).map((entry) => {
+				const { key, registered } = reasonOf(entry, section, locales, hiddenReasons);
+				used.add(registered);
+				return menuRow(entry, section, key, locales);
+			})
+		);
+	if (!rows.length) throw new Error('Unavailable menu inventory unexpectedly empty');
+	const stale = Object.keys(hiddenReasons).find((key) => !used.has(key));
+	if (stale) throw new Error(`Stale hidden-row reason: ${stale}`);
+	return rows;
+}
+
+/** The physical keys a tap-hold can sit on, by their native names. */
+function physicalKeyRows(tapHolds, locales) {
+	return (tapHolds.tap_hold?.catalog?.keys || []).map((entry) => ({
 		path: `tap_hold.${entry.id}`,
 		labels: Object.fromEntries(
 			['fr', 'en'].map((lang) => [lang, locales[lang][`key_name.${entry.id}`] || entry.id])
@@ -252,7 +259,45 @@ function render(
 		),
 		reasons: {}
 	}));
-	const json = `${JSON.stringify(rows, null, '\t')}\n`;
+}
+
+/**
+ * The rows of every catalogue, checked: a platform without its reason throws.
+ * @returns {{features: object[], actions: object[], menu: object[], inputs: object[], behaviors: object[]}}
+ */
+function project(
+	features,
+	locales,
+	actions,
+	menu,
+	layers = {},
+	tapHolds = {},
+	behaviors = loadBehaviors(ROOT, locales),
+	hiddenReasons = loadHiddenReasons()
+) {
+	const actionRows = [...catalogueRows(actions, locales), ...layerRows(layers, locales)];
+	if (actionRows.length < 200) throw new Error('Action inventory unexpectedly small');
+	return {
+		features: featureRows(features, locales),
+		actions: actionRows,
+		menu: restrictedMenuRows(menu, locales, hiddenReasons),
+		inputs: physicalKeyRows(tapHolds, locales),
+		behaviors
+	};
+}
+
+/**
+ * The review queue and the behavior table, from the arguments of project.
+ * @returns {Record<string, string>} Each file's text by its repository path.
+ */
+function render(...sources) {
+	const {
+		features: rows,
+		actions: actionRows,
+		menu: menuRows,
+		inputs: inputRows,
+		behaviors
+	} = project(...sources);
 	const lines = [
 		'<!-- Generated by tools/codegen/codegen-feature-inventory.cjs. Do not edit. -->',
 		'',
@@ -260,7 +305,7 @@ function render(
 		'',
 		'These are complete projections of the shared configuration and action catalogues and the platform-restricted interactive menu entries, not a complete inventory of all product capabilities. An absent path or action may have an equivalent on another OS, be intentional, or be a real gap. Inclusion is a declaration, not proof of runtime behavior. Review the source, tests, and platform reason before implementing anything.',
 		'',
-		'Each unchecked row is a triage item, not a confirmed missing feature. To update this queue and the website data, edit the manifest and run `node tools/codegen/codegen-feature-inventory.cjs`; the Linux parity gate checks for stale outputs.',
+		'Each unchecked row is a triage item, not a confirmed missing feature. To update this queue, edit the manifest and run `node tools/codegen/codegen-feature-inventory.cjs`; the Linux parity gate checks for stale outputs.',
 		''
 	];
 	for (const os of Object.keys(OS)) {
@@ -307,9 +352,6 @@ function render(
 		);
 	lines.push('');
 	const markdown = formatOwnedOutput(`${lines.join('\n')}\n`, OUT_MD);
-	const actionJson = formatOwnedOutput(JSON.stringify(actionRows), OUT_ACTIONS);
-	const menuJson = formatOwnedOutput(JSON.stringify(menuRows), OUT_MENU);
-	const inputJson = formatOwnedOutput(JSON.stringify(inputRows), OUT_INPUT);
 	const behaviorLines = [
 		'<!-- Generated by tools/codegen/codegen-feature-inventory.cjs. Do not edit. -->',
 		'',
@@ -341,12 +383,7 @@ function render(
 		}
 	}
 	return {
-		[OUT_BEHAVIORS]: formatOwnedOutput(JSON.stringify(behaviors), OUT_BEHAVIORS),
 		[OUT_BEHAVIOR_MD]: formatOwnedOutput(`${behaviorLines.join('\n')}\n`, OUT_BEHAVIOR_MD),
-		[OUT_INPUT]: inputJson,
-		[OUT_MENU]: menuJson,
-		[OUT_JSON]: json,
-		[OUT_ACTIONS]: actionJson,
 		[OUT_MD]: markdown
 	};
 }
@@ -387,7 +424,8 @@ process.stdout.write(await prettier.format(source, { ...config, filepath }));`,
 	);
 }
 
-function outputs() {
+/** The arguments of project, read from the repository. */
+function readSources() {
 	const locales = Object.fromEntries(
 		['fr', 'en'].map((lang) => [
 			lang,
@@ -421,15 +459,17 @@ function outputs() {
 		)
 	);
 	const model = loadFeatureModel();
-	return render(
+	return [
 		withSectionReasons(model.features, model.manifest.sections),
 		locales,
 		actions,
 		menu,
 		layers,
 		tapHolds
-	);
+	];
 }
+
+const outputs = () => render(...readSources());
 
 function check() {
 	for (const [name, expected] of Object.entries(outputs())) {
@@ -449,4 +489,4 @@ if (require.main === module) {
 			fs.writeFileSync(path.join(ROOT, name), content);
 }
 
-module.exports = { render, check, linkFrom, withSectionReasons };
+module.exports = { project, readSources, render, check, linkFrom, withSectionReasons };

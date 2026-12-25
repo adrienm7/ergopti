@@ -31,7 +31,7 @@ BUS_LAUNCHER=""
 for candidate in /usr/libexec/at-spi-bus-launcher /usr/lib/at-spi2-core/at-spi-bus-launcher; do
 	[ -x "${candidate}" ] && BUS_LAUNCHER="${candidate}" && break
 done
-for tool in Xvfb dbus-launch openbox python3 luajit xkbcomp xclip; do
+for tool in Xvfb dbus-launch openbox python3 luajit xkbcomp xclip gdbus; do
 	command -v "${tool}" >/dev/null 2>&1 || { echo "ENVIRONMENT: ${tool} is missing" >&2; exit 2; }
 done
 [ -n "${BUS_LAUNCHER}" ] || { echo "ENVIRONMENT: at-spi-bus-launcher is missing" >&2; exit 2; }
@@ -57,7 +57,16 @@ PIDS="${PIDS} ${DBUS_SESSION_BUS_PID}"
 SECRET_TOOL_SHIM="$(mktemp -d)"
 export ERGOPTI_LIVE_SECRET_TOOL_MARKER="${SECRET_TOOL_SHIM}/blocked"
 printf '#!/bin/sh\n: > "%s"\nexec sleep 600\n' "${ERGOPTI_LIVE_SECRET_TOOL_MARKER}" > "${SECRET_TOOL_SHIM}/secret-tool"
-chmod 700 "${SECRET_TOOL_SHIM}/secret-tool"
+# Without a default keyring the daemon stores nothing unasked, and this bus has none:
+# its keyring says it is unlocked, and the store then blocks.
+cat > "${SECRET_TOOL_SHIM}/gdbus" <<GDBUS
+#!/bin/sh
+case "\$*" in
+*/org/freedesktop/secrets/aliases/default*) echo '(<false>,)' ;;
+*) exec "$(command -v gdbus)" "\$@" ;;
+esac
+GDBUS
+chmod 700 "${SECRET_TOOL_SHIM}/secret-tool" "${SECRET_TOOL_SHIM}/gdbus"
 "${BUS_LAUNCHER}" --launch-immediately >/dev/null 2>&1 &
 PIDS="${PIDS} $!"
 sleep 1

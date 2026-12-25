@@ -118,7 +118,7 @@ function countColours(prop, rawValue) {
 		n++;
 	}
 	if (COLOUR_PROPERTY.test(prop)) {
-		const words = value.replace(/\b[\w-]+\(/g, ' ').match(/[a-zA-Z][\w-]*/g) || [];
+		const words = value.replace(/\b[\w-]+\(/g, ' ').match(/(?<![\w-])[a-zA-Z][\w-]*/g) || [];
 		for (const word of words) if (NAMED_COLOURS.has(word.toLowerCase())) n++;
 	}
 	return n;
@@ -267,7 +267,7 @@ function insideLayer(node) {
 }
 
 function hasDeclarations(rule) {
-	return (rule.nodes || []).some((n) => n.type === 'decl');
+	return rule.nodes.some((n) => n.type === 'decl');
 }
 
 /**
