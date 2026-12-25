@@ -328,7 +328,9 @@ try {
 		path.join(folder, `.${products.name('app', 'slug')}-import-undo.json`)
 	);
 	assert.equal(fs.readFileSync(file, 'utf8'), 'new\n');
-	assert.equal(JSON.parse(fs.readFileSync(created.journal, 'utf8')).date, date.toISOString());
+	const journal = fs.readFileSync(created.journal, 'utf8');
+	assert.equal(JSON.parse(journal).date, date.toISOString());
+	assert.match(journal, /^\{\n\t"file": .+\n\}\n$/s, 'a person can read the journal');
 	assert.deepEqual(fs.readdirSync(folder).sort(), [
 		path.basename(created.journal),
 		'personal.toml'

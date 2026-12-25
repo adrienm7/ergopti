@@ -52,6 +52,15 @@ try {
 		{ lines: ['b', 'c'], files: 4 },
 		'A_LineFile is the file the line is written in'
 	);
+	assert.deepEqual(
+		merged({
+			'main.ahk': '#Include sub\n#Include %A_LineFile%\\..\\near.ahk',
+			'near.ahk': 'near',
+			'sub/near.ahk': 'other'
+		}).lines,
+		['near'],
+		'an include folder does not move A_LineFile'
+	);
 
 	assert.deepEqual(
 		merged({

@@ -202,7 +202,12 @@ try {
 		/blind/
 	);
 	assert.throws(() => run([]), /ENOENT/, 'a missing baseline is no empty one');
-	assert.equal(run(['--init']).code, 0);
+	const written = run(['--init']);
+	assert.equal(written.code, 0);
+	assert.equal(
+		written.text,
+		`planted: wrote ${rel('baseline.json')} {"files":2,"total":4,"y":1,"x":3}`
+	);
 	const counts = [
 		[one, { x: 2, y: 1 }],
 		[two, { x: 1 }]
@@ -235,6 +240,7 @@ try {
 	assert.ok(result.text.includes('totals rose for total, y'));
 	result = run(['--report']);
 	assert.equal(result.code, 0);
+	assert.ok(result.text.startsWith('{\n  "baseline": {\n    "files"'), 'a person can read it');
 	assert.deepEqual(JSON.parse(result.text), {
 		baseline: { files: 2, total: 4, x: 3, y: 1 },
 		current: { files: 2, total: 6, x: 3, y: 3 }

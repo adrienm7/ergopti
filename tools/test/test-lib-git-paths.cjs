@@ -26,6 +26,7 @@ let answer;
 const real = childProcess.spawnSync;
 childProcess.spawnSync = (command, args, options) => {
 	calls.push({ command, args, options });
+	if (answer.look) answer.look(options);
 	if (answer.output !== undefined) fs.writeSync(options.stdio[1], answer.output);
 	return { status: 0, signal: null, stderr: '', ...answer.result };
 };
@@ -71,6 +72,21 @@ try {
 		fs.openSync = openSync;
 	}
 	assert.deepEqual(fs.readdirSync(temporary), [], 'no capture is left, refused or not');
+
+	answer = {
+		output: '',
+		look: ({ stdio, windowsHide }) => {
+			assert.deepEqual([stdio[2], windowsHide], ['pipe', true], 'git opens no window');
+			const [folder, ...others] = fs.readdirSync(temporary);
+			assert.deepEqual(others, []);
+			assert.match(folder, /^ergopti-git-paths-./, 'the folder says whose it is');
+			const [capture] = fs.readdirSync(path.join(temporary, folder));
+			const { mode } = fs.statSync(path.join(temporary, folder, capture));
+			if (process.platform !== 'win32')
+				assert.equal(mode & 0o777, 0o600, 'only its owner reads it');
+		}
+	};
+	assert.deepEqual(gitPaths('/planted', ['ls-files', '-z'], { temporaryRoot: temporary }), []);
 
 	const count = calls.length;
 	for (const args of [['ls-files'], 'ls-files -z', undefined])

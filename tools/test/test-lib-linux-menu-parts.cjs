@@ -285,9 +285,18 @@ for (const [said, change] of [
 	...['ask = nil', 'local ask = 1'].map((line) => [
 		/dialogs\.lua: ask is written more than once/,
 		dialogs('	return Prompt', `	${line}\n	return Prompt`)
+	]),
+	...['local x, ask', 'local x, y, ask'].map((line) => [
+		/dialogs\.lua: ask is written more than once/,
+		dialogs('	return Prompt', `	x = x\n	${line}\n	x = 1\n	return Prompt`)
 	])
 ])
 	refused(said, change);
+// A builder's whole module is bound here, not one of its fields.
+assert.equal(
+	held(root('-- the root', 'local _build_row = require("core.row")\nlocal spare')).reason,
+	undefined
+);
 
 // What only a part holds, once in the root.
 for (const [said, change] of [
