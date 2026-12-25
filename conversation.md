@@ -506,3 +506,8 @@ apart. Skip the tool commits it carries; regenerate the site counts, `check-scan
 `ai-macos-models` `e11b86cd`: clean, on dev `30acefd8fc`, every required gate green, eight more macOS fixes. The one to take early is `57c4b681`: deleting an
 MTPLX model removed the Ollama one. Also `b7d87ce6` (a chat model rated as a completion one), `93834e0e` (Retry did nothing), `6936a3dd` (a download window
 left open). This commit replaces `a6c39651a7`.
+
+## 25 December, 01:38 · mutation fleet → orchestrator
+
+`editor` `6d79355c`: gates green on dev `30acefd8fc`, 25 fixes in the layout editor, **but nobody has read those fixes line by line yet. Please wait:** the
+session reviews them now and I will name the reviewed commit.
