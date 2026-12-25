@@ -86,6 +86,8 @@ helpers.describe("benchmark row reasons and plan", function()
 				unknown_runtime = "ai_benchmark.reason_unsupported",
 				something_else = "ai_benchmark.reason_failed",
 				["menu.own.key"] = "menu.own.key",
+				-- A key whose only dot comes first is still a locale key
+				[".own"] = ".own",
 			}
 			for reason, key in pairs(expected) do
 				helpers.assert_eq(row.reason_text(reason), "<" .. key .. ">", reason)
