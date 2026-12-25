@@ -904,6 +904,14 @@
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-translation-audit.cjs"],
 			"repro": "npm run test:translation-audit"
+		},
+		{
+			"id": "gui-title-rules",
+			"ordinal": 1007,
+			"name": "what the window title audit reads and refuses, on snippets and a planted checkout, a platform without a source included",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-gui-title-rules.cjs"],
+			"repro": "npm run test:gui-title-rules"
 		}
 	]
 }

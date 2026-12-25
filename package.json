@@ -711,6 +711,7 @@
 		"test:shared-lua-gate-coverage": "node ./tools/test/test-shared-lua-gate-coverage.cjs",
 		"test:verify-change-git-paths": "node ./tools/test/test-verify-change-git-paths.cjs",
 		"test:file-header-lint": "node ./tools/test/test-file-header-lint.cjs",
+		"test:gui-title-rules": "node ./tools/test/test-gui-title-rules.cjs",
 		"test:translation-audit": "node ./tools/test/test-translation-audit.cjs",
 		"test:format-entry": "node ./tools/test/test-format-entry.cjs",
 		"test:pinned-source-read": "node ./tools/test/test-pinned-source-read.cjs",
