@@ -239,7 +239,7 @@ _LTES_Beginnings() {
 		Begin(Slot, _LTES_Auth())
 		_LTES_AssertFailure("the token exchange could not be sent", 0, false, Heard[4])
 		_LTES_AssertPaused(Slot, "an exchange that was not sent")
-		AssertTrue(_LVS_LinesMentioning(Lines, "transport down") == 1, "the reason is logged")
+		AssertTrue(_LVS_LinesMentioning(Lines, "the request was not sent (transport down)") == 1, "the reason is logged")
 
 		; Without the test's sender the driver's own is used: it refuses such an address
 		_LLM_TokenExchange_PostFn := 0
@@ -265,7 +265,10 @@ _LTES_Posted() {
 		AssertEqual(1, Posts.Length)
 		AssertEqual("client_id=fixture-id&client_secret=fixture-secret&grant_type=refresh_token&refresh_token=fixture-refresh",
 			Posts[1]["request"]["body"])
+		AssertEqual(1, _LVS_LinesMentioning(Lines, "Exchanging the key of provider"), "the exchange is logged")
 		_LTE_Answer(Posts[1])
+		AssertEqual(1, _LVS_LinesMentioning(Lines, "received (valid "), "so is its token's life")
+		_LTE_AssertNoSecret(Lines)
 		AssertEqual("fixture-access-token", _LTES_Slot()["token"], "the answer lands in the slot it was asked for")
 	}
 }
@@ -343,7 +346,7 @@ _LTES_Waiters() {
 		AssertEqual(2, Heard.Length, "a waiter that throws keeps none from hearing")
 		AssertEqual(true, Heard[1])
 		AssertEqual(0, Heard[2])
-		AssertEqual(1, _LVS_LinesMentioning(Lines, "transport down"), "its fault is logged")
+		AssertEqual(1, _LVS_LinesMentioning(Lines, "waiter failed: transport down"), "its fault is logged")
 		AssertFalse(Slot.Has("retry_at") || Slot.Has("failure"), "a token pauses nothing")
 		AssertEqual(1, Slot["waiters"].Length, "one that joins meanwhile waits for the next exchange")
 		_LLM_TokenExchange_Settle(Slot, Map("refusal", "x"), false)

@@ -46,6 +46,22 @@ _LTSE_LateSelection() {
 }
 Test("LLM tone edge: a selection that arrives after the next step is dropped before planning", _LTSE_LateSelection)
 
+_LTSE_RetiredWhileSelecting() {
+	_LTSO_Run(_Body)
+	_Body(Screen, Calls, Lines, Sent) {
+		global _LLM_Tone_Generation, _LLM_Tone_Memory, LTSO_REWRITE
+		_LLM_Tone_OnTyped(_LLM_Tone_Generation, _LTSO_Plan(), "window-1", LTSO_REWRITE, true, "", _NextStep)
+		AssertEqual("", _LLM_Tone_Memory, "an older step remembers nothing")
+		AssertEqual(1, _LPP_LinesWith(Lines, "INFO", "its output owner was retired during selection"))
+	}
+	_NextStep(Count) {
+		global _LLM_Tone_Generation
+		_LLM_Tone_Generation += 1
+		return true
+	}
+}
+Test("LLM tone edge: a step retired while its rewrite is selected remembers nothing", _LTSE_RetiredWhileSelecting)
+
 _LTSE_NothingSelected() {
 	_LTSE_Run(_Body)
 	_Body(Screen, Lines, Notices) {
