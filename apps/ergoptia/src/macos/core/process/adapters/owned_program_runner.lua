@@ -15,8 +15,8 @@ local hs = hs
 local LOG = "core.process.adapters.owned_program_runner"
 M.MAX_PROTOCOL_BYTES = require("_generated.registry_limits").count("limits", "owned_program_protocol_bytes")
 local MAX_PROTOCOL_BYTES = M.MAX_PROTOCOL_BYTES
-local MAX_PROTOCOL_RECORDS = 8
 local MAX_PROTOCOL_LINE = 64
+local MAX_STATUS = 2147483647
 M._active_tasks = {}
 
 local function refused()
@@ -42,8 +42,10 @@ function M.available()
 end
 
 local function literal(value)
-	return type(value) == "string" and not value:find("\0", 1, true)
+	return type(value) == "string" and not value:find("\0")
 end
+
+local function absolute(value) return literal(value) and value:sub(1, 1) == "/" end
 
 --- Constructs an exact native protocol owner using the existing pinned transport.
 --- @param transport function Private native task constructor.
@@ -54,44 +56,37 @@ end
 --- @param source table Captured source path and raw-byte SHA-256.
 --- @return table handle Retained protocol and physical lifecycle owner.
 function M.spawn(transport, executable, arguments, terminal, admitted, source)
-	if type(transport) ~= "function" or type(admitted) ~= "function" or not literal(executable)
-		or executable:sub(1, 1) ~= "/" or type(arguments) ~= "table" or type(source) ~= "table"
-		or not literal(source.source_path) or source.source_path:sub(1, 1) ~= "/"
+	if type(transport) ~= "function" or type(admitted) ~= "function" or not absolute(executable)
+		or type(arguments) ~= "table" or type(source) ~= "table" or not absolute(source.source_path)
 		or type(source.source_sha256) ~= "string" or #source.source_sha256 ~= 64
 		or not source.source_sha256:match("^[0-9a-f]+$") then return refused() end
-	local count = 0
+	-- Every position but the first follows another one, so the array is dense.
 	for key, value in pairs(arguments) do
-		if type(key) ~= "number" or key % 1 ~= 0 or key < 1 or key > #arguments or not literal(value) then return refused() end
-		count = count + 1
+		if key ~= 1 and (math.type(key) ~= "integer" or arguments[key - 1] == nil) or not literal(value) then return refused() end
 	end
-	if count ~= #arguments then return refused() end
 	local resolved, helper = pcall(Helper.resolve)
 	if not resolved or type(helper) ~= "string" then return refused() end
 	local encoded, request = pcall(Json.encode, { version = 1, executable = executable,
 		arguments = Json.array(arguments), source_path = source.source_path, source_sha256 = source.source_sha256 })
-	if not encoded or type(request) ~= "string" then return refused() end
+	if not encoded or not request then return refused() end
 	local handle, raw, observers = {}, nil, {}
-	local phase, buffer, bytes, records = "prepared", "", 0, 0
-	local start_dispatching, queued, cancelled, invalid, start_attempted = false, {}, false, false, false
-	local physical, receipt, status, terminal_sent, pending_seen, finalized = false, false, nil, false, false, false
-	local helper_success, never_started, request_sent, held_seen, activation_sent, active_seen = false, false, false, false, false, false
+	local buffer, queued, queued_bytes = "", {}, 0
+	-- What this owner did, then what the helper proved. All are nil until then.
+	local begun, start_dispatching, start_attempted, never_started, request_sent, activation_sent
+	local cancelled, invalid, finalized
+	local physical, helper_success, receipt, status, held_seen, active_seen, pending_seen
 	local function settled()
 		return finalized or (physical and receipt and (helper_success or never_started)
-			and not invalid and buffer == "" and not start_dispatching)
+			and not invalid and buffer == "" and not start_dispatching) or false
 	end
 	local function notify()
 		if finalized or not settled() then return end
 		finalized = true
 		M._active_tasks[handle] = nil
-		local ready = observers
-		observers = {}
 		-- Business completion runs while its action entry remains owned; observers
 		-- may release that entry only after its admitted terminal callback returns.
-		if not terminal_sent then
-			terminal_sent = true
-			if type(terminal) == "function" then pcall(terminal, active_seen and not cancelled and status == 0, status) end
-		end
-		for _, observer in ipairs(ready) do pcall(observer) end
+		pcall(terminal, active_seen == true and not cancelled and status == 0, status)
+		for _, observer in ipairs(observers) do pcall(observer) end
 	end
 	local function cancel()
 		cancelled = true
@@ -100,12 +95,11 @@ function M.spawn(transport, executable, arguments, terminal, admitted, source)
 			local accepted = raw.terminate()
 			physical, receipt, never_started = raw.isSettled() == true, true, true
 			notify()
-			return accepted == true
+			return accepted
 		end
 		if physical then notify(); return settled() end
 		-- EOF remains a cancellation authority even when a queued write refuses.
-		local closed = raw.close_input() == true
-		return closed
+		return raw.close_input() == true
 	end
 	local function fail()
 		if not invalid then Logger.error(LOG, "Private native supervisor protocol refused.") end
@@ -115,48 +109,47 @@ function M.spawn(transport, executable, arguments, terminal, admitted, source)
 	end
 	local function line(value)
 		if invalid or receipt then fail(); return end
-		records = records + 1
-		if records > MAX_PROTOCOL_RECORDS then fail(); return end
-		if value == "V1 HELD" and request_sent and not held_seen and (phase == "waiting" or cancelled) then
-			held_seen, phase = true, "held"
+		if value == "V1 HELD" and request_sent and not held_seen then
+			held_seen = true
 			if cancelled then cancel(); return end
 			local ok, allowed = pcall(admitted)
 			if not ok or allowed ~= true or cancelled then cancel(); return end
-			phase, activation_sent = "activating", true
+			activation_sent = true
 			if raw.set_input("ACTIVATE\n") ~= true then cancel() end
 		elseif value == "V1 ACTIVE" and activation_sent and not active_seen then
-			active_seen, phase = true, "active"
-		elseif value:match("^V1 PENDING %d+$") and phase ~= "prepared" then
+			active_seen = true
+		elseif value:match("^V1 PENDING %d+$") and begun then
 			local text = value:match("^V1 PENDING (%d+)$")
 			local numeric = tonumber(text)
-			if pending_seen or not numeric or numeric > 2147483647 or tostring(numeric) ~= text then fail(); return end
-			pending_seen, phase = true, "cancelling"
+			if pending_seen or numeric > MAX_STATUS or tostring(numeric) ~= text then fail(); return end
+			pending_seen = true
 			cancel()
 		else
 			local retired, refusal = value:match("^V1 RETIRED (%d+)$"), value:match("^V1 REFUSED (%d+)$")
 			local numeric = tonumber(retired or refusal)
-			if retired and numeric and tostring(numeric) == retired and numeric <= 255 and (request_sent or cancelled) and phase ~= "prepared" then
-				receipt, status, phase = true, numeric, "retired"
-			elseif refusal and numeric and tostring(numeric) == refusal and numeric <= 2147483647 and not held_seen and not pending_seen and phase ~= "prepared" then
-				receipt, status, phase = true, nil, "refused"
+			if retired and tostring(numeric) == retired and numeric <= 255 and (request_sent or cancelled) then
+				receipt, status = true, numeric
+			elseif refusal and tostring(numeric) == refusal and numeric <= MAX_STATUS and not held_seen and not pending_seen and begun then
+				receipt = true
 			else fail(); return end
 		end
 	end
 	local function consume(stdout, stderr)
 		if finalized then return end
-		if type(stderr) == "string" and stderr ~= "" then fail(); return end
-		if stdout == nil or stdout == "" then return end
-		if type(stdout) ~= "string" then fail(); return end
-		bytes = bytes + #stdout
-		if bytes > MAX_PROTOCOL_BYTES then fail(); return end
-		if start_dispatching then queued[#queued + 1] = stdout; return end
+		stdout = stdout or ""
+		if (stderr or "") ~= "" or type(stdout) ~= "string" then fail(); return end
+		if start_dispatching then
+			queued_bytes = queued_bytes + #stdout
+			if queued_bytes > MAX_PROTOCOL_BYTES then fail(); return end
+			queued[#queued + 1] = stdout
+			return
+		end
 		buffer = buffer .. stdout
 		while true do
-			local ending = buffer:find("\n", 1, true)
+			local ending = buffer:find("\n")
 			if not ending then break end
 			local value = buffer:sub(1, ending - 1)
 			buffer = buffer:sub(ending + 1)
-			if #value > MAX_PROTOCOL_LINE then fail(); return end
 			line(value)
 		end
 		if #buffer > MAX_PROTOCOL_LINE then fail() end
@@ -165,31 +158,26 @@ function M.spawn(transport, executable, arguments, terminal, admitted, source)
 	raw = transport(helper, { "--owned-program-worker" }, function(code, stdout, stderr)
 		consume(stdout, stderr)
 		physical, helper_success = true, code == 0
-		if code ~= 0 then invalid = true end
 		notify()
 	end, function(_, stdout, stderr) consume(stdout, stderr); return true end, nil, true, true)
 	if type(raw) ~= "table" or raw.isSettled() == true then return refused() end
 	M._active_tasks[handle] = true
 	raw.onSettled(function() physical = true; notify() end)
 	function handle.start()
-		if phase ~= "prepared" then return false end
-		phase = "admitting"
+		if begun then return false end
+		begun = true
 		local ok, allowed = pcall(admitted)
 		if not ok or allowed ~= true or cancelled then cancel(); return false end
-		phase, start_dispatching, start_attempted = "waiting", true, true
+		start_dispatching, start_attempted = true, true
 		local started = raw.start() == true
 		start_dispatching = false
-		if not started then cancelled = true end
-		local pending = queued
-		queued = {}
-		for _, value in ipairs(pending) do bytes = bytes - #value; consume(value, "") end
+		cancelled = cancelled or not started
+		for _, value in ipairs(queued) do consume(value) end
 		if not started then cancel(); return false end
-		if not cancelled and not invalid then
-			request_sent = true
-			if raw.set_input(request .. "\n") ~= true then cancel(); return false end
-		end
-		notify()
-		return not cancelled and not invalid
+		if cancelled then return false end
+		request_sent = true
+		if raw.set_input(request .. "\n") ~= true then cancel(); return false end
+		return not cancelled
 	end
 	function handle.terminate()
 		if settled() then return true, "settled" end
@@ -200,7 +188,7 @@ function M.spawn(transport, executable, arguments, terminal, admitted, source)
 	--- Reports unresolved native cleanup without conflating healthy execution.
 	--- @return boolean pending
 	function handle.hasCleanupDebt()
-		return not settled() and (invalid or cancelled or physical)
+		return not settled() and (cancelled or physical) == true
 	end
 	function handle.onSettled(observer)
 		if type(observer) ~= "function" then return false end
