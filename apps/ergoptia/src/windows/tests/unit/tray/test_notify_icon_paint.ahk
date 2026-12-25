@@ -121,8 +121,8 @@ ExitApp(0)
 }
 	)"
 	Includes := ""
-	for File in [_DriverDir . "\tray\adapters\notify_icon.ahk", _DriverDir . "\tests\support\pixel_probe.ahk"]
-		Includes .= "#Include " . File . "`n"
+	for Included in [_DriverProductionFileForSymbol("_NotifyIcon_GlyphOutline"), _DriverDir . "\tests\support\pixel_probe.ahk"]
+		Includes .= "#Include " . Included . "`n"
 	return Chr(0xFEFF) . Source . "`n" . Includes
 }
 
