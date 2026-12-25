@@ -178,7 +178,7 @@ async function main() {
 		}
 	}
 	fs.writeFileSync(OUTPUT, png);
-	console.log(`[OK] Generated ${path.relative(ROOT, OUTPUT)}.`);
+	console.log(`[OK] Generated ${path.relative(repoPaths.REPO_ROOT, OUTPUT)}.`);
 }
 
 module.exports = { GRID, MARGIN, squirclePath };
