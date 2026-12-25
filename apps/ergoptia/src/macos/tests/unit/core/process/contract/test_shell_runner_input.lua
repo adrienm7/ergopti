@@ -112,6 +112,7 @@ helpers.describe("shell runner: the end of a protocol", function()
 			f.write("refused", "")
 			f.exit(7, "", "")
 			helpers.assert_eq({ f.chunks[1][1], f.chunks[2][1], f.done[1][1], handle.isSettled() }, { "held", "refused", 7, true })
+			helpers.assert_eq({ handle.terminate() }, { true, "settled" })
 		end)
 	end)
 

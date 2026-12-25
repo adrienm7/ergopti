@@ -92,7 +92,7 @@ helpers.describe("program providers: the catalogue", function()
 
 	helpers.it("is refused when it is not a small regular file that can be read", function()
 		for _, change in ipairs({
-			function(f) f.shared = boom end, function(f) f.shared = function() return "cat" end end,
+			function(f) f.shared = boom end, function(f) f.shared, f.nodes.cat = function() return "cat" end, node() end,
 			function(f) f.shared = function() end end, function(f) f.nodes["/cat"] = nil end,
 			function(f) f.nodes["/cat"] = node({ mode = "directory" }) end, function(f) f.raw = "123456" end,
 			function(f) f.read = function() return false end; f.raw = nil end, function(f) f.read = boom end,

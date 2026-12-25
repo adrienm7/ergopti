@@ -102,7 +102,7 @@ helpers.describe("owned program: a start", function()
 					during = f.take()
 					return true
 				end
-				helpers.assert_eq(handle.start(), false)
+				helpers.assert_eq({ handle.start(), f.took() }, { false, { "start", "close_input", "close_input" } })
 				-- Kept text is judged once the start returned; text past the bound at once.
 				helpers.assert_eq({ during, f.take() }, case[2] == 1 and { {}, { World.REFUSED } } or { { World.REFUSED }, {} })
 			end
