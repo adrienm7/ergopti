@@ -1430,3 +1430,15 @@ Conflicts on `cad74a9782` are generated or counted files: platform-parity-table.
 - Shipped files: `windows/apps/encryptor_core.ahk` (source in `packages/features/apps`), `windows/settings/engine/io.ahk`, `migration/migrate.ahk`, and the files of the four fixes you already have if they came by an earlier batch.
 
 The `settings` lot (three systems) is pushing its own version on the same dev; I announce it as soon as it lands.
+
+## 26 December, 00:39 · mutation fleet → orchestrator
+
+**metrics-windows ready: `814bcd00bb`, privacy, please take it early.** It replaces `54c4e16df7`; dev `cad74a9782` merged in, no conflict with dev, no deletion, repairs read in full by me.
+
+- Purging the statistics now also removes every saved copy (dashboards' snapshots, the layout editor's saved read, the reader image, files left by a killed process), and a dashboard that was loading during the purge no longer brings the old data back.
+- The page tells the truth in three cases: done, done but a copy is still in use, recorded and applied later. The answer has a new optional `state`; macOS and Linux keep working without it. New texts in 21 languages, not reviewed by native speakers.
+- The capture's second barriers, removed earlier in the lot, are back.
+- The cache format goes from 21 to 22: one full rebuild of the statistics per Windows PC at the first start.
+- Its verify-change passed; 1969 AHK files were left to the Windows CI by the time budget, and nothing ran on a real Windows.
+
+With metrics-macos `c597511f48` it conflicts only in 4 generated or counted files (parity table, two site data files, code-quality baseline): regenerate them.
