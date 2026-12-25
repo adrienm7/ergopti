@@ -1,0 +1,179 @@
+// tools/test/test-split-folder.cjs
+
+/**
+ * ==============================================================================
+ * MODULE: Folder Splitter Test
+ * DESCRIPTION:
+ * The split-folder command must place every file the map names, let a
+ * late file of a branch follow through a `*` row, refuse a lost or doubled
+ * place, rewrite each spelling of a moved file and nothing that only looks like
+ * one, keep the depth hops of a moved file true, and change nothing when it
+ * runs a second time.
+ * ==============================================================================
+ */
+
+'use strict';
+
+const assert = require('node:assert/strict');
+const {
+	parseMap,
+	planSplit,
+	rootedPatterns,
+	rewriteFile,
+	bareMentions
+} = require('../maintainer/split-folder.cjs');
+
+const MAP = 'kit/box/a.cjs\tkit/box/one/a.cjs\nkit/box/*-list.json\tkit/box/lists/\n';
+const tracked = [
+	'kit/box/a.cjs',
+	'kit/box/b.cjs',
+	'kit/box/x-list.json',
+	'kit/lib/u.cjs',
+	'main.cjs'
+];
+/** One folder up; the fixtures spell every hop with it. */
+const UP = '..';
+const above = (level) => `.parents[${level}]`;
+const ids = { kit: 'kit', 'kit.box': 'kit/box' };
+
+const folders = (files) => {
+	const known = new Set(files);
+	for (const file of files)
+		for (let at = file; at.includes('/'); ) {
+			at = at.slice(0, at.lastIndexOf('/'));
+			known.add(at);
+		}
+	return (p) => known.has(p);
+};
+
+// The map.
+assert.throws(() => parseMap('kit/a\n'), /expected/);
+assert.throws(() => parseMap('kit/a\tkit/b\nkit/a\tkit/c\n'), /given twice/);
+assert.throws(() => parseMap('kit/*.json\tkit/lists\n'), /ending in/);
+assert.throws(() => parseMap('kit/*/a.json\tkit/lists/\n'), /last segment/);
+
+// The plan.
+const rows = parseMap(`# comment\n\n${MAP}`);
+const { places, moves } = planSplit(rows, tracked);
+assert.deepEqual(moves, [
+	{ from: 'kit/box/a.cjs', to: 'kit/box/one/a.cjs' },
+	{ from: 'kit/box/x-list.json', to: 'kit/box/lists/x-list.json' }
+]);
+assert.throws(() => planSplit(rows, tracked.slice(1)), /neither it nor/);
+assert.throws(() => planSplit(rows, [...tracked, 'kit/box/one/a.cjs']), /both exist/);
+assert.throws(
+	() => planSplit(parseMap('kit/box/a.cjs\tz\nkit/box/b.cjs\tz\n'), tracked),
+	/both go to/
+);
+
+// Every spelling of a moved file, from a file that stays.
+const patterns = rootedPatterns(places, ids);
+const context = { places, patterns, exists: folders(tracked) };
+const stay = (text) => rewriteFile(text, 'main.cjs', 'main.cjs', context);
+for (const [before, after] of [
+	['node kit/box/a.cjs --check', 'node kit/box/one/a.cjs --check'],
+	['See kit/box/a.cjs.', 'See kit/box/one/a.cjs.'],
+	["require('./kit/box/a.cjs')", "require('./kit/box/one/a.cjs')"],
+	["require('./kit/box/a')", "require('./kit/box/one/a')"],
+	['"$ROOT/kit/box/a.cjs"', '"$ROOT/kit/box/one/a.cjs"'],
+	['"${REPO_DIR}/kit/box/a.cjs"', '"${REPO_DIR}/kit/box/one/a.cjs"'],
+	["'{kit.box}/x-list.json'", "'{kit.box}/lists/x-list.json'"],
+	['ROOT .. "/kit/box/a.cjs"', 'ROOT .. "/kit/box/one/a.cjs"'],
+	["load('box/a.cjs')", "load('box/one/a.cjs')"],
+	["tool('box', 'a.cjs')", "tool('box', 'one/a.cjs')"],
+	["'{kit}/box/x-list.json'", "'{kit}/box/lists/x-list.json'"],
+	["rel('kit', 'box/a.cjs')", "rel('kit', 'box/one/a.cjs')"],
+	["rel('kit', 'box', 'a.cjs')", "rel('kit', 'box', 'one/a.cjs')"],
+	["rel('kit.box') + '/a.cjs'", "rel('kit.box') + '/one/a.cjs'"],
+	["rel('kit.box', 'a.cjs')", "rel('kit.box', 'one/a.cjs')"],
+	["`node ${rel('kit.box')}/a.cjs`", "`node ${rel('kit.box')}/one/a.cjs`"],
+	["join(ROOT, 'kit', 'box', 'a.cjs')", "join(ROOT, 'kit', 'box', 'one/a.cjs')"],
+	['/^node kit\\/box\\/a\\.cjs$/', '/^node kit\\/box\\/one\\/a\\.cjs$/'],
+	["RegExp('kit/box/a\\\\.cjs')", "RegExp('kit/box/one/a\\\\.cjs')"],
+	["join(__dirname, 'kit/box/a.cjs')", "join(__dirname, 'kit/box/one/a.cjs')"]
+])
+	assert.equal(stay(before), after);
+for (const same of [
+	'kit/box/b.cjs',
+	'other/kit/box/a.cjs',
+	'kit/box/a.cjs.bak',
+	"rel('kit.boxes', 'a.cjs')",
+	'https://example.org/kit/box/a.cjs',
+	'kit/box/a.cjs // move-folder: history'
+])
+	assert.equal(stay(same), same);
+
+// A sibling that stays reaches the moved file, and the moved file reaches back.
+assert.equal(
+	rewriteFile("require('./a.cjs')", 'kit/box/b.cjs', 'kit/box/b.cjs', context),
+	"require('./one/a.cjs')"
+);
+const moved = (text, name = 'a.cjs') =>
+	rewriteFile(text, `kit/box/${name}`, `kit/box/one/${name}`, context);
+for (const [before, after] of [
+	[`require('${UP}/lib/u.cjs')`, `require('${UP}/${UP}/lib/u.cjs')`],
+	["require('./b.cjs')", `require('${UP}/b.cjs')`],
+	["join(__dirname, 'x-list.json')", `join(__dirname, '${UP}/lists/x-list.json')`],
+	[`'- ${UP}/{}/: the logs'.format(LOGS)`, `'- ${UP}/{}/: the logs'.format(LOGS)`],
+	[`write('sources = "${UP}/${UP}/text/a"')`, `write('sources = "${UP}/${UP}/text/a"')`],
+	[`resolve(__dirname, '${UP}', '${UP}')`, `resolve(__dirname, '${UP}', '${UP}', '${UP}')`],
+	[`resolve(__dirname, '${UP}/${UP}')`, `resolve(__dirname, '${UP}/${UP}/${UP}')`],
+	[
+		`resolve(__dirname, '${UP}/${UP}/out/new.txt')`,
+		`resolve(__dirname, '${UP}/${UP}/${UP}/out/new.txt')`
+	]
+])
+	assert.equal(moved(before), after);
+assert.equal(
+	moved(`Path(__file__).resolve()${above(2)} / Path(__file__)${above(0)}`, 'p.py'),
+	`Path(__file__).resolve()${above(3)} / Path(__file__)${above(0)}`
+);
+assert.equal(
+	moved(`join(os.path.dirname(os.path.abspath(__file__)), "${UP}", "${UP}")`, 'p.py'),
+	`join(os.path.dirname(os.path.abspath(__file__)), "${UP}", "${UP}", "${UP}")`
+);
+assert.equal(
+	moved('os.path.dirname(os.path.dirname(os.path.abspath(__file__)))', 'p.py'),
+	'os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))'
+);
+assert.equal(moved(`$PSScriptRoot '${UP}\\${UP}'`, 'p.ps1'), `$PSScriptRoot '${UP}\\${UP}\\${UP}'`);
+assert.equal(moved('Path(__file__).resolve().parent.parent', 'p.py').split('.parent').length, 4);
+assert.equal(moved('Path(__file__).resolve().parent', 'p.py').split('.parent').length, 2);
+
+// After the split: nothing left to do, and a branch's late work still lands.
+const after = [
+	'kit/box/one/a.cjs',
+	'kit/box/b.cjs',
+	'kit/box/lists/x-list.json',
+	'kit/box/late-list.json',
+	'kit/lib/u.cjs',
+	'kit/lib/v.cjs'
+];
+const again = planSplit(rows, after);
+assert.deepEqual(again.moves, [
+	{ from: 'kit/box/late-list.json', to: 'kit/box/lists/late-list.json' }
+]);
+const second = { places: again.places, patterns, exists: folders(after), late: true };
+const late = (text) => rewriteFile(text, 'kit/box/a.cjs', 'kit/box/one/a.cjs', second);
+assert.equal(late(`require('${UP}/${UP}/lib/u.cjs')`), `require('${UP}/${UP}/lib/u.cjs')`);
+assert.equal(late(`require('${UP}/lib/v.cjs')`), `require('${UP}/${UP}/lib/v.cjs')`);
+assert.equal(late("join(__dirname, 'x-list.json')"), `join(__dirname, '${UP}/lists/x-list.json')`);
+assert.equal(
+	rewriteFile('kit/box/x-list.json', 'main.cjs', 'main.cjs', { ...second, late: false }),
+	'kit/box/lists/x-list.json',
+	'a file moved by a * row keeps its old name known'
+);
+
+// Bare names go to a person.
+assert.deepEqual(
+	bareMentions(
+		'x\nrun a.cjs.\nmy-a.cjs one/a.cjs\nold/a.cjs\n// a.cjs',
+		new Map([['a.cjs', 'one']])
+	),
+	[
+		{ line: 2, text: 'run a.cjs.' },
+		{ line: 4, text: 'old/a.cjs' }
+	]
+);
+
+console.log('PASS: the folder splitter places files and follows every reference.');

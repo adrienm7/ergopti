@@ -589,7 +589,7 @@
 		},
 		{
 			"id": "js-0571",
-			"ordinal": 893,
+			"ordinal": 894,
 			"name": "docs/network-connections.md names every external host the code declares",
 			"cmd": "node",
 			"args": ["tools/test/test-network-connections-document.cjs"],
@@ -597,7 +597,7 @@
 		},
 		{
 			"id": "js-windows-download-resume",
-			"ordinal": 947,
+			"ordinal": 948,
 			"name": "Windows takes an interrupted download up again where it stopped (Ollama and the app's update)",
 			"cmd": "node",
 			"args": ["tools/test/test-windows-download-resume.cjs"],
@@ -605,7 +605,7 @@
 		},
 		{
 			"id": "js-python-network-adapters",
-			"ordinal": 980,
+			"ordinal": 981,
 			"name": "the Python network adapters keep their routes, bounds and owned processes (proxy policy, relay, native HTTP worker)",
 			"cmd": "node",
 			"args": ["tools/test/run-python-network-tests.cjs"],

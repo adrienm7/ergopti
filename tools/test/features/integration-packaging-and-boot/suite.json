@@ -236,7 +236,7 @@
 		},
 		{
 			"id": "native-missing-acl-is-empty",
-			"ordinal": 827,
+			"ordinal": 828,
 			"name": "every native owned-runtime ACL check reads a missing ACL as the empty ACL",
 			"cmd": "node",
 			"args": ["tools/test/test-native-missing-acl-is-empty.cjs"],
@@ -244,7 +244,7 @@
 		},
 		{
 			"id": "js-0567",
-			"ordinal": 830,
+			"ordinal": 831,
 			"name": "every macOS helper bundle the build produces or installs declares LSUIElement or LSBackgroundOnly",
 			"cmd": "node",
 			"args": ["tools/test/test-macos-background-bundles.cjs"],
@@ -253,7 +253,7 @@
 		},
 		{
 			"id": "windows-app-identity",
-			"ordinal": 837,
+			"ordinal": 838,
 			"name": "the Windows entry sets the application's AppUserModelID before any window and registers its name and icon before any notification",
 			"cmd": "node",
 			"args": ["tools/test/test-windows-app-identity.cjs"],
@@ -261,7 +261,7 @@
 		},
 		{
 			"id": "macos-engine-names",
-			"ordinal": 838,
+			"ordinal": 839,
 			"name": "the macOS build names the application, never Hammerspoon, in the embedded engine's names and permission prompts",
 			"cmd": "node",
 			"args": ["tools/test/test-macos-engine-names.cjs"],
@@ -269,7 +269,7 @@
 		},
 		{
 			"id": "remap-runtime-sdk-roster",
-			"ordinal": 843,
+			"ordinal": 844,
 			"name": "every pinned source of the owned remap runtime has the size and digest its hosted build requires",
 			"cmd": "node",
 			"args": ["tools/test/test-remap-runtime-sdk-roster.cjs"],
@@ -279,7 +279,7 @@
 		},
 		{
 			"id": "macos-engine-folder-native-copies",
-			"ordinal": 845,
+			"ordinal": 846,
 			"name": "the owned runtime admits the embedded engine under its current and former folders, and the capture module only under the app's own",
 			"cmd": "node",
 			"args": ["tools/test/test-macos-engine-folder-native-copies.cjs"],
@@ -287,7 +287,7 @@
 		},
 		{
 			"id": "js-linux-install-sandbox-2",
-			"ordinal": 896,
+			"ordinal": 897,
 			"name": "Linux install.sh leaves a working first install (sandboxed real run, share 2 of 4)",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-install-sandbox.cjs", "--part=2/4"],
@@ -295,7 +295,7 @@
 		},
 		{
 			"id": "js-linux-install-sandbox-3",
-			"ordinal": 898,
+			"ordinal": 899,
 			"name": "Linux install.sh leaves a working first install (sandboxed real run, share 3 of 4)",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-install-sandbox.cjs", "--part=3/4"],
@@ -303,7 +303,7 @@
 		},
 		{
 			"id": "js-linux-install-sandbox-4",
-			"ordinal": 902,
+			"ordinal": 903,
 			"name": "Linux install.sh leaves a working first install (sandboxed real run, share 4 of 4)",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-install-sandbox.cjs", "--part=4/4"],
@@ -311,7 +311,7 @@
 		},
 		{
 			"id": "js-linux-ownership-receipt",
-			"ordinal": 911,
+			"ordinal": 912,
 			"name": "the Linux ownership receipt lists a readable payload every time and refuses any other",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-ownership-receipt.cjs"],
@@ -319,7 +319,7 @@
 		},
 		{
 			"id": "js-linux-bundle-payload",
-			"ordinal": 920,
+			"ordinal": 921,
 			"name": "Linux bundle payload",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-bundle-payload.cjs"],
@@ -327,7 +327,7 @@
 		},
 		{
 			"id": "js-compact-lua-payload",
-			"ordinal": 921,
+			"ordinal": 922,
 			"name": "packaged Lua without comments compiles to the same chunks",
 			"cmd": "node",
 			"args": ["tools/test/test-compact-lua-payload.cjs"],
@@ -337,7 +337,7 @@
 		},
 		{
 			"id": "js-recompress-zip",
-			"ordinal": 923,
+			"ordinal": 924,
 			"name": "the recompressed Windows bundle keeps every member and byte",
 			"cmd": "node",
 			"args": ["tools/test/test-recompress-zip.cjs"],
@@ -346,7 +346,7 @@
 		},
 		{
 			"id": "js-package-size-budgets",
-			"ordinal": 924,
+			"ordinal": 925,
 			"name": "each package is weighed against its size budget before upload",
 			"cmd": "node",
 			"args": ["tools/test/test-package-size-budgets.cjs"],
@@ -354,7 +354,7 @@
 		},
 		{
 			"id": "js-corpus-table-pack",
-			"ordinal": 925,
+			"ordinal": 926,
 			"name": "packed corpus tables read back unchanged and hold no scanned word",
 			"cmd": "node",
 			"args": ["tools/test/test-corpus-table-pack.cjs"],
@@ -362,7 +362,7 @@
 		},
 		{
 			"id": "macos-published-update-probes",
-			"ordinal": 958,
+			"ordinal": 959,
 			"name": "the swap scripts of the published macOS releases check, restore and retire around the application this checkout builds",
 			"cmd": "node",
 			"args": ["tools/test/test-macos-published-update-probes.cjs"],
@@ -371,7 +371,7 @@
 		},
 		{
 			"id": "macos-update-identity",
-			"ordinal": 960,
+			"ordinal": 961,
 			"name": "a macOS release keeps the update key and the certificate of the published applications",
 			"cmd": "node",
 			"args": ["tools/test/test-macos-update-identity.cjs"],
@@ -379,7 +379,7 @@
 		},
 		{
 			"id": "macos-update-proof",
-			"ordinal": 961,
+			"ordinal": 962,
 			"name": "a macOS release waits until the published applications have updated to it",
 			"cmd": "node",
 			"args": ["tools/test/test-macos-update-proof.cjs"],
@@ -388,7 +388,7 @@
 		},
 		{
 			"id": "linux-update-proof",
-			"ordinal": 966,
+			"ordinal": 967,
 			"name": "the published Linux releases update themselves to the package of the run",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-update-proof.cjs"],
@@ -397,7 +397,7 @@
 		},
 		{
 			"id": "windows-update-proof",
-			"ordinal": 968,
+			"ordinal": 969,
 			"name": "the published Windows applications update themselves to the application of the run",
 			"cmd": "node",
 			"args": ["tools/test/test-windows-update-proof.cjs"],
@@ -406,7 +406,7 @@
 		},
 		{
 			"id": "js-compact-bundle-sources",
-			"ordinal": 1016,
+			"ordinal": 1017,
 			"name": "bundled scripts, styles and data without comments keep their code and lines",
 			"cmd": "node",
 			"args": ["tools/test/test-compact-bundle-sources.cjs"],
@@ -414,7 +414,7 @@
 		},
 		{
 			"id": "linux-public-names",
-			"ordinal": 1018,
+			"ordinal": 1019,
 			"name": "a standalone Linux installation takes the application's command, unit and login entry, its start at login neither lost nor doubled",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-public-names.cjs"],
@@ -422,7 +422,7 @@
 		},
 		{
 			"id": "macos-applescripts",
-			"ordinal": 1020,
+			"ordinal": 1021,
 			"name": "the bundled macOS apps run AppleScript the build compiled from their source, and none is committed",
 			"cmd": "node",
 			"args": ["tools/test/test-macos-applescripts.cjs"],

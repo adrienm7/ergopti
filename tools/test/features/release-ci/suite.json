@@ -340,7 +340,7 @@
 		},
 		{
 			"id": "prerelease-fast-workflow",
-			"ordinal": 785,
+			"ordinal": 786,
 			"name": "the fast prerelease runs the full CI's own build and publication actions, cannot reach the full CI, numbers its tag beside the dev counter without collision and refuses main, macOS and malformed inputs",
 			"cmd": "node",
 			"args": ["tools/test/test-prerelease-fast-workflow.cjs"],
@@ -348,7 +348,7 @@
 		},
 		{
 			"id": "js-mutation-rehearsal",
-			"ordinal": 789,
+			"ordinal": 790,
 			"name": "every ref but main rehearses the mutation lot and refuses one that cannot fit its budget",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-rehearsal.cjs"],
@@ -356,7 +356,7 @@
 		},
 		{
 			"id": "js-github-api-read",
-			"ordinal": 790,
+			"ordinal": 791,
 			"name": "CI reads of the GitHub API repeat a 5xx or a dropped connection with a bounded backoff",
 			"cmd": "node",
 			"args": ["tools/test/test-github-api-read.cjs"],
@@ -364,7 +364,7 @@
 		},
 		{
 			"id": "package-publication",
-			"ordinal": 816,
+			"ordinal": 817,
 			"name": "the Publish packages workflow releases every public package whose version its registry lacks, through OIDC with no stored token",
 			"cmd": "node",
 			"args": ["tools/test/test-package-publication.cjs"],
@@ -372,7 +372,7 @@
 		},
 		{
 			"id": "lockfile-workspaces",
-			"ordinal": 817,
+			"ordinal": 818,
 			"name": "package-lock.json locks every npm workspace package.json declares, and no other, so npm ci runs after a merge",
 			"cmd": "node",
 			"args": ["tools/test/test-lockfile-workspaces.cjs"],
@@ -380,7 +380,7 @@
 		},
 		{
 			"id": "renumber-suite-ordinals",
-			"ordinal": 820,
+			"ordinal": 821,
 			"name": "the suite renumbering tool reaches an ordinal past other fields and writes nothing when a check cannot be found",
 			"cmd": "node",
 			"args": ["tools/test/test-renumber-suite-ordinals.cjs"],
@@ -388,7 +388,7 @@
 		},
 		{
 			"id": "js-supply-chain",
-			"ordinal": 850,
+			"ordinal": 851,
 			"name": "Dependabot watches every lockfile, Scorecard scores main and the release carries a reproducible SBOM",
 			"cmd": "node",
 			"args": ["tools/test/test-supply-chain.cjs"],
@@ -396,7 +396,7 @@
 		},
 		{
 			"id": "js-rerun-unstarted",
-			"ordinal": 906,
+			"ordinal": 907,
 			"name": "only the CI jobs GitHub never started run again, once, and each is named",
 			"cmd": "node",
 			"args": ["tools/test/test-rerun-unstarted.cjs"],
@@ -404,7 +404,7 @@
 		},
 		{
 			"id": "backport-mount-edits",
-			"ordinal": 907,
+			"ordinal": 908,
 			"name": "an older branch's edit of a module mount reaches the package instead of being regenerated away",
 			"cmd": "node",
 			"args": ["tools/test/test-backport-mount-edits.cjs"],
@@ -412,7 +412,7 @@
 		},
 		{
 			"id": "mount-edits-gate",
-			"ordinal": 908,
+			"ordinal": 909,
 			"name": "a commit that edits a module mount without its package is refused, cherry-picks included",
 			"cmd": "node",
 			"args": ["tools/test/test-mount-edits-gate.cjs"],
@@ -420,7 +420,7 @@
 		},
 		{
 			"id": "move-to-package",
-			"ordinal": 909,
+			"ordinal": 910,
 			"name": "a prepared package move refuses what changed since it was prepared and mounts every old folder",
 			"cmd": "node",
 			"args": ["tools/test/test-move-to-package.cjs"],
@@ -429,7 +429,7 @@
 		{
 			"id": "module-template",
 			"always": true,
-			"ordinal": 910,
+			"ordinal": 911,
 			"name": "module template: pure common code, true OS parity, an index per code folder, generated files in _generated/ only",
 			"cmd": "node",
 			"args": ["tools/test/test-module-template.cjs"],
@@ -438,7 +438,7 @@
 		{
 			"id": "workflow-relative-paths",
 			"always": true,
-			"ordinal": 929,
+			"ordinal": 930,
 			"name": "every upward path of a workflow step exists from its working directory",
 			"cmd": "node",
 			"args": ["tools/test/test-workflow-relative-paths.cjs"],
@@ -447,7 +447,7 @@
 		{
 			"id": "checkout-climbs",
 			"always": true,
-			"ordinal": 942,
+			"ordinal": 943,
 			"name": "every climb from an application script to the checkout counts the right number of folders",
 			"cmd": "node",
 			"args": ["tools/test/test-checkout-climbs.cjs"],
@@ -455,7 +455,7 @@
 		},
 		{
 			"id": "package-tarballs",
-			"ordinal": 962,
+			"ordinal": 963,
 			"name": "every package prepared for npm installs from its tarball outside the repository, runs its README example and type-checks",
 			"cmd": "node",
 			"args": ["tools/test/test-package-tarballs.cjs"],
@@ -463,7 +463,7 @@
 		},
 		{
 			"id": "accepted-advisories",
-			"ordinal": 963,
+			"ordinal": 964,
 			"name": "no product code reaches a dependency's flaw that no release fixes yet, and the daily check of the pinned versions asks for a hand on a new flaw, a fixed one and a stale entry",
 			"cmd": "node",
 			"args": ["tools/test/test-accepted-advisories.cjs"],
@@ -472,7 +472,7 @@
 		{
 			"id": "check-scans",
 			"always": true,
-			"ordinal": 970,
+			"ordinal": 971,
 			"name": "a new file runs every JS check that reads its whole folder, though none names it",
 			"cmd": "node",
 			"args": ["tools/test/test-check-scans.cjs"],
@@ -481,7 +481,7 @@
 		{
 			"id": "package-changesets",
 			"always": true,
-			"ordinal": 971,
+			"ordinal": 972,
 			"name": "a change to a published package comes with a changeset, and the pinned tool turns it into a version and a changelog entry",
 			"cmd": "node",
 			"args": ["tools/test/test-package-changesets.cjs"],
@@ -489,7 +489,7 @@
 		},
 		{
 			"id": "release-changelog",
-			"ordinal": 972,
+			"ordinal": 973,
 			"name": "the changelog opens with the hand-written highlights the previous release did not have, in English, whatever order a merge left them in",
 			"cmd": "node",
 			"args": ["tools/test/test-release-changelog.cjs"],
@@ -498,7 +498,7 @@
 		},
 		{
 			"id": "js-managed-ollama-reuse",
-			"ordinal": 976,
+			"ordinal": 977,
 			"name": "outside a release, Build packages the Apple silicon Ollama of an earlier run for the very same sources only",
 			"cmd": "node",
 			"args": ["tools/test/test-managed-ollama-reuse.cjs"],
@@ -506,7 +506,7 @@
 		},
 		{
 			"id": "js-macos-apple-verdict",
-			"ordinal": 977,
+			"ordinal": 978,
 			"name": "the Apple silicon cells of an unpublished run hold no stage, and one no Mac ran is named, never green",
 			"cmd": "node",
 			"args": ["tools/test/test-macos-apple-verdict.cjs"],
@@ -515,7 +515,7 @@
 		},
 		{
 			"id": "dev-site-publication",
-			"ordinal": 978,
+			"ordinal": 979,
 			"name": "a dev run publishes the site it tested as soon as Common is green, without waiting for the other lanes",
 			"cmd": "node",
 			"args": ["tools/test/test-dev-site-publication.cjs"],
@@ -523,7 +523,7 @@
 		},
 		{
 			"id": "remap-runtime-run-admission",
-			"ordinal": 979,
+			"ordinal": 980,
 			"name": "the remap runtime is published only from a build whose required jobs succeeded, each read by its name",
 			"cmd": "node",
 			"args": ["tools/test/test-remap-runtime-run-admission.cjs"],
@@ -531,7 +531,7 @@
 		},
 		{
 			"id": "package-api",
-			"ordinal": 981,
+			"ordinal": 982,
 			"name": "packages type their whole public API and break it only in a major version",
 			"cmd": "node",
 			"args": ["tools/test/test-package-api.cjs"],
@@ -539,7 +539,7 @@
 		},
 		{
 			"id": "package-units",
-			"ordinal": 982,
+			"ordinal": 983,
 			"name": "the packages npm receives pass their own unit tests",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": [
@@ -555,7 +555,7 @@
 		},
 		{
 			"id": "package-python",
-			"ordinal": 983,
+			"ordinal": 984,
 			"name": "the Python package runs on its own and converts as the repository does",
 			"cmd": "node",
 			"args": ["tools/test/test-package-python.cjs"],
