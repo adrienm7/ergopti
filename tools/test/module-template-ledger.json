@@ -17,11 +17,9 @@
 		"generator:common/kbd-dll/installer.cjs": "Builds the Windows layout DLL and its installer with external compilers; it belongs on the Windows side once every caller names it there.",
 		"generator:common/utilities/keylayout_extraction.py": "Reads a layout or mapping file by path; the callers must pass its text.",
 		"hotstrings:common/dynamic/core.lua": "Reads the wall clock or a file for the date and personal rules; the drivers must hand them in. The hotstring branches in flight edit it.",
-		"hotstrings:common/dynamic/user_source.lua": "Reads the wall clock or a file for the date and personal rules; the drivers must hand them in. The hotstring branches in flight edit it.",
 		"hotstrings:common/studio_hotstrings.lua": "Reads the limits file through the driver paths; the drivers must pass the parsed limits.",
 		"hotstrings:common/template/entry.lua": "Reads the wall clock or a file for the date and personal rules; the drivers must hand them in. The hotstring branches in flight edit it.",
-		"i18n:common/core.lua": "Reads the locale file itself; the drivers must hand their file reader in.",
-		"updater:common/engine/rate_limit.lua": "Formats an epoch with the C library calendar; it needs the shared civil-date arithmetic."
+		"i18n:common/core.lua": "Reads the locale file itself; the drivers must hand their file reader in."
 	},
 	"parity": {},
 	"entry": {
