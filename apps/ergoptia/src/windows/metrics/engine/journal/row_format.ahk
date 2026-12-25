@@ -73,7 +73,7 @@ KL_LedgerRowIsIdle(IdleMs) {
 ; @param Dates {VarRef} Receives the timestamp of each row.
 ; @return {Array} The number of keystrokes in each row, in order.
 KL_LedgerRowSegment(Keys, &Dates := unset) {
-	Sizes := [], Dates := [], Open := 0
+	Sizes := [], Dates := [], Open := 0, Context := "", OpenedAt := ""
 	for Key in Keys {
 		KeyAt := Key.Get("at", "")
 		if Open > 0 && (Key["context"] !== Context || KL_LedgerRowCutsBefore(Open, Key["gap_ms"], OpenedAt, KeyAt)) {

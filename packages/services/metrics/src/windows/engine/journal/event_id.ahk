@@ -134,19 +134,37 @@ KL_ResolveStartId(persisted_next_id, max_id_in_sql) {
 }
 
 ; Recovery must distinguish a missing source from an unreadable existing one.
-; Preserve bounded SQL-tail reads; the handle closes with the function's variables.
+; Preserve bounded SQL-tail reads and close the handle on every failure path.
 _KL_ReadRecoveryText(Path, Offset := 0, TailBytes := 0) {
 	if !FileExist(Path)
 		return ""
 	Fh := FileOpen(Path, "r", "UTF-8")
-	Length := Fh.Length
-	Fh.Seek(TailBytes ? Max(Fh.Pos, Length - TailBytes) : Min(Max(Fh.Pos, Offset), Length))
-	Text := Fh.Read()
-	if Fh.Pos < Length
-		throw Error("Event identity recovery source was not completely read")
-	; SQL replay already tolerates NUL holes between appended statements: a search
-	; must see the identities after one.
-	return RegExReplace(Text, "\x00", " ")
+	try {
+		Length := Fh.Length
+		Position := TailBytes ? Max(Fh.Pos, Length - TailBytes) : Min(Max(Fh.Pos, Offset), Length)
+		Fh.Seek(Position)
+		Remaining := Length - Position
+		if !Remaining
+			return ""
+		Bytes := Buffer(Remaining)
+		if Fh.RawRead(Bytes) != Remaining || Fh.Length != Length
+			throw Error("Event identity recovery source was not completely read")
+		; SQL replay already tolerates NUL holes between appended statements.
+		; Replace only the scan copy's NUL bytes so StrGet cannot hide later IDs.
+		Cursor := Bytes.Ptr
+		End := Cursor + Remaining
+		while Cursor < End {
+			Hole := DllCall("msvcrt\memchr", "Ptr", Cursor, "Int", 0,
+				"UPtr", End - Cursor, "CDecl Ptr")
+			if !Hole
+				break
+			NumPut("UChar", 32, Hole)
+			Cursor := Hole + 1
+		}
+		return StrGet(Bytes, Remaining, "UTF-8")
+	} finally {
+		Fh.Close()
+	}
 }
 
 ; Recover through the same byte-framed JSONL reader as ingestion. A NUL in one
@@ -158,9 +176,8 @@ _KL_RecoverJournalEventId(Path, Offset) {
 		if !Read["ok"]
 			throw Error("Cannot read journal event identities")
 		for Entry in Read["entries"] {
-			Id := Entry.Get("_event_id", 0)
-			if Id is Integer
-				MaxId := Max(MaxId, Id)
+			if Entry.Get("_event_id", "") is Integer
+				MaxId := Max(MaxId, Entry["_event_id"])
 		}
 		if Read["eof"] || Read["offset"] = Offset
 			return MaxId

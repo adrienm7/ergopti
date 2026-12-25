@@ -37,11 +37,12 @@ KL_AllocEventId() {
         id := Keystats.next_event_id
         if !(id is Integer) || id <= 0
             throw ValueError("The next event identity must be a positive signed integer.")
+        NextId := id + 1
         ; Do not publish a wrapped counter or acknowledge the terminal identity
         ; when its positive next checkpoint can no longer be represented.
-        if id = 0x7FFFFFFFFFFFFFFF
+        if !(NextId is Integer) || NextId <= id
             throw ValueError("The event identity capacity is exhausted.")
-        Keystats.next_event_id := id + 1
+        Keystats.next_event_id := NextId
         return id
     } finally Critical(PreviousCritical)
 }
@@ -63,20 +64,26 @@ KL_AssignStableEventId(entry) {
 }
 
 KL_BuildInsertTyping(e, id) {
+    ts := e["timestamp"]
+
+    ; text and events_json are the only columns holding what the user literally
+    ; typed, so they are the only ones sealed; the aggregates stay in clear.
+    rawJson := KL_JsonEncode(KL_GetMap(e, "events", ""))
+    if (rawJson = "")
+        rawJson := "{}"
+
     Slots := KL_EventSlots(e, id)
     Slots["app"] := String(KL_GetMap(e, "app", "Unknown"))
     for Name in ["app_category", "title", "url", "field_role", "layout", "document_path", "rich_text"]
-        KL_SlotNullableText(Slots, Name, KL_GetMap(e, Name))
+        KL_SlotNullableText(Slots, Name, KL_GetMap(e, Name, ""))
     for Name in ["is_fullscreen", "in_meeting", "mouse_clicks", "mouse_scrolls", "mouse_distance_px"]
         Slots[Name] := KL_NumberOrZero(KL_GetMap(e, Name, 0))
     KL_SlotNullableNumber(Slots, "pause_before_ms", KL_GetMap(e, "pause_before_ms", 0))
-    KL_SlotNullableNumber(Slots, "battery_level", KL_GetMap(e, "battery_level"))
-    KL_SlotNullableNumber(Slots, "audio_volume", KL_GetMap(e, "audio_volume"))
+    KL_SlotNullableNumber(Slots, "battery_level", KL_GetMap(e, "battery_level", ""))
+    KL_SlotNullableNumber(Slots, "audio_volume", KL_GetMap(e, "audio_volume", ""))
     KL_SlotNullableNumber(Slots, "wpm", KL_GetMap(e, "wpm", 0))
-    ; text and events_json are the only columns holding what the user literally
-    ; typed, so they are the only ones sealed; the aggregates stay in clear.
-    Slots["text"] := String(KL_GetMap(e, "text"))
-    Slots["events_json"] := KL_JsonEncode(KL_GetMap(e, "events"))
+    Slots["text"] := String(KL_GetMap(e, "text", ""))
+    Slots["events_json"] := rawJson
     KL_Mig_SealSlots(Slots, KL_MIG_TYPED_TABLE)
     return KeystatsQuery("events.typing", Slots)
 }
@@ -110,19 +117,19 @@ KL_SlotNullableText(Slots, Name, Value) {
 
 ; A journal number that is empty or not a number is an absent value.
 KL_SlotNullableNumber(Slots, Name, Value) {
-    if IsNumber(Value)
+    if (Value != "" && IsNumber(Value))
         Slots[Name] := Value
 }
 
 ; A slot the catalogue declares NOT NULL takes 0 for a duration the journal lost.
 KL_NumberOrZero(Value) {
-    return IsNumber(Value) ? Value : 0
+    return (Value != "" && IsNumber(Value)) ? Value : 0
 }
 
 KL_BuildInsertAppSwitch(e, id) {
     Slots := KL_EventSlots(e, id)
-    KL_SlotNullableText(Slots, "prev_app", KL_GetMap(e, "prev_app"))
-    KL_SlotNullableText(Slots, "next_app", KL_GetMap(e, "next_app"))
+    KL_SlotNullableText(Slots, "prev_app", KL_GetMap(e, "prev_app", ""))
+    KL_SlotNullableText(Slots, "next_app", KL_GetMap(e, "next_app", ""))
     Slots["duration_ms"] := KL_NumberOrZero(KL_GetMap(e, "duration_ms", 0))
     return KeystatsQuery("events.app_switch", Slots)
 }
@@ -130,8 +137,8 @@ KL_BuildInsertAppSwitch(e, id) {
 KL_BuildInsertWindowSwitch(e, id) {
     Slots := KL_EventSlots(e, id)
     Slots["app"] := String(KL_GetMap(e, "app", "Unknown"))
-    KL_SlotNullableText(Slots, "prev_title", KL_GetMap(e, "prev_title"))
-    KL_SlotNullableText(Slots, "next_title", KL_GetMap(e, "next_title"))
+    KL_SlotNullableText(Slots, "prev_title", KL_GetMap(e, "prev_title", ""))
+    KL_SlotNullableText(Slots, "next_title", KL_GetMap(e, "next_title", ""))
     Slots["duration_ms"] := KL_NumberOrZero(KL_GetMap(e, "duration_ms", 0))
     return KeystatsQuery("events.window_switch", Slots)
 }
@@ -139,7 +146,7 @@ KL_BuildInsertWindowSwitch(e, id) {
 KL_BuildInsertShortcut(e, id) {
     Slots := KL_EventSlots(e, id)
     Slots["app"] := String(KL_GetMap(e, "app", "Unknown"))
-    Slots["key"] := String(KL_GetMap(e, "key"))
+    Slots["key"] := String(KL_GetMap(e, "key", ""))
     return KeystatsQuery("events.shortcut", Slots)
 }
 
@@ -150,7 +157,7 @@ KL_BuildInsertSystem(e, id) {
             meta[k] := v
     }
     Slots := KL_EventSlots(e, id)
-    Slots["action"] := String(KL_GetMap(e, "action"))
+    Slots["action"] := String(KL_GetMap(e, "action", ""))
     Slots["metadata_json"] := KL_JsonEncode(meta)
     return KeystatsQuery("events.system", Slots)
 }
@@ -159,10 +166,10 @@ KL_BuildInsertHotstring(e, id, kind) {
     Slots := KL_EventSlots(e, id)
     Slots["app"] := String(KL_GetMap(e, "app", "Unknown"))
     Slots["kind"] := String(kind)
-    Slots["trigger"] := String(KL_GetMap(e, "trigger"))
-    Slots["replacement"] := String(KL_GetMap(e, "replacement"))
-    KL_SlotNullableText(Slots, "h_type", KL_GetMap(e, "h_type"))
-    KL_SlotNullableNumber(Slots, "net_saved_chars", KL_GetMap(e, "net_saved_chars"))
+    Slots["trigger"] := String(KL_GetMap(e, "trigger", ""))
+    Slots["replacement"] := String(KL_GetMap(e, "replacement", ""))
+    KL_SlotNullableText(Slots, "h_type", KL_GetMap(e, "h_type", ""))
+    KL_SlotNullableNumber(Slots, "net_saved_chars", KL_GetMap(e, "net_saved_chars", ""))
     KL_Mig_SealSlots(Slots, "events_hotstring")
     Sql := KeystatsQuery("events.hotstring", Slots)
     return Sql . (kind = "fired" ? KLHotstringUnits.DeclarationSql(Keystats.device_id) : "")
@@ -188,15 +195,15 @@ KL_BuildInsertLlm(e, id, kind) {
     Slots := KL_EventSlots(e, id)
     Slots["app"] := String(KL_GetMap(e, "app", "Unknown"))
     Slots["kind"] := String(kind)
-    KL_SlotNullableText(Slots, "context", KL_GetMap(e, "context"))
-    KL_SlotNullableText(Slots, "prediction", KL_GetMap(e, "prediction"))
-    KL_SlotNullableText(Slots, "deleted_text", KL_GetMap(e, "deleted_text"))
-    KL_SlotNullableText(Slots, "predictions_json", KL_JsonOrEmpty(KL_GetMap(e, "predictions")))
-    KL_SlotNullableText(Slots, "all_predictions_json", KL_JsonOrEmpty(KL_GetMap(e, "all_predictions")))
+    KL_SlotNullableText(Slots, "context", KL_GetMap(e, "context", ""))
+    KL_SlotNullableText(Slots, "prediction", KL_GetMap(e, "prediction", ""))
+    KL_SlotNullableText(Slots, "deleted_text", KL_GetMap(e, "deleted_text", ""))
+    KL_SlotNullableText(Slots, "predictions_json", KL_JsonOrEmpty(KL_GetMap(e, "predictions", "")))
+    KL_SlotNullableText(Slots, "all_predictions_json", KL_JsonOrEmpty(KL_GetMap(e, "all_predictions", "")))
     for Name in ["chosen_index", "deletes", "net_saved_chars", "count"]
-        KL_SlotNullableNumber(Slots, Name, KL_GetMap(e, Name))
+        KL_SlotNullableNumber(Slots, Name, KL_GetMap(e, Name, ""))
     for Field in KL_LlmAccountingFields()
-        KL_SlotNullableNumber(Slots, Field, KL_GetMap(e, Field))
+        KL_SlotNullableNumber(Slots, Field, KL_GetMap(e, Field, ""))
     KL_Mig_SealSlots(Slots, "events_llm")
     return KeystatsQuery("events.llm", Slots)
 }
@@ -204,7 +211,7 @@ KL_BuildInsertLlm(e, id, kind) {
 KL_BuildInsertSession(e, id, kind) {
     Slots := KL_EventSlots(e, id)
     Slots["kind"] := String(kind)
-    KL_SlotNullableNumber(Slots, "duration_ms", KL_GetMap(e, "duration_ms"))
+    KL_SlotNullableNumber(Slots, "duration_ms", KL_GetMap(e, "duration_ms", ""))
     return KeystatsQuery("events.session", Slots)
 }
 
@@ -303,7 +310,7 @@ KL_BuildInsertWindowTopoEvent(e, id) {
 }
 
 KL_BuildInsertErgoEvent(e, id) {
-    return KL_BuildInsertKindRow("events_ergo", KL_GetMap(e, "kind"), e, id, ["type", "timestamp", "kind", "app"])
+    return KL_BuildInsertKindRow("events_ergo", KL_GetMap(e, "kind", ""), e, id, ["type", "timestamp", "kind", "app"])
 }
 
 KL_BuildInsertMouseEvent(e, id) {

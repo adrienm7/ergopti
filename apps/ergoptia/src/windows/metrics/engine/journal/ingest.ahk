@@ -53,11 +53,13 @@ KL_LoadState() {
 }
 
 KL_SaveState() {
+    ngram_ctx := Map()
+    try ngram_ctx := KLW_SerializeCtx()
     s := Map(
         "next_event_id",    Keystats.next_event_id,
         "today_log_offset", Keystats.today_log_offset,
         "today_log_date",   Keystats.today_log_date,
-        "ngram_ctx",        KLW_SerializeCtx()
+        "ngram_ctx",        ngram_ctx
     )
     if Keystats.data_sql_receipt
         s["data_sql_receipt"] := Keystats.data_sql_receipt

@@ -72,7 +72,7 @@
  * @return {Boolean} True once the fire is consumed; false when lifecycle
  *     ownership expired before publication.
  */
-KL_LogHotstring(trigger, replacement, h_type := "", app_name := "", category := "", section := "", is_private := false, publish_guard := unset) {
+KL_LogHotstring(trigger, replacement, h_type := "unknown", app_name := "", category := "", section := "", is_private := false, publish_guard := unset) {
 	; This sink mutates three independent stores. The deferred queue owns a fire
 	; only while the driver is live; native Suspend does not stop its timer, so the
 	; guard must precede KL_FlushBuffer (the first destructive mutation), not live
@@ -90,7 +90,8 @@ KL_LogHotstring(trigger, replacement, h_type := "", app_name := "", category := 
 	} else {
 		LoggerDebug("WPMWidget", "KL_LogHotstring: trigger='{1}' cat='{2}' sec='{3}' init={4}", trigger, HotstringCategoryLogName(category), section, Keystats.initialized)
 	}
-	; Metrics that are off flush and append nothing: the fire is consumed below.
+	if !Keystats.initialized
+		return true
 	if IsSet(publish_guard)
 		KL_FlushBuffer(publish_guard, &FlushDeferred)
 	else
@@ -100,8 +101,11 @@ KL_LogHotstring(trigger, replacement, h_type := "", app_name := "", category := 
 	; the keystrokes that preceded it.
 	if FlushDeferred
 		return false
-	; A slow flush may yield after taking its buffer snapshot. The append below
-	; reports a pause that came meanwhile; the fire's owner is asked again here.
+	; A slow flush may yield after taking its buffer snapshot. Re-check before the
+	; fired row and every realtime sink so a pause transition cannot continue the
+	; deferred pipeline under native Suspend.
+	if A_IsSuspended && !Keystats._shutting_down
+		return false
 	if IsSet(publish_guard) && !publish_guard.Call()
 		return false
 	app := (app_name != "") ? app_name : Keystats.session_app

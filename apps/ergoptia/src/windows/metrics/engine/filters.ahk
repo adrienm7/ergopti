@@ -643,6 +643,7 @@ _MF_StartFocusWinEvents(AllowUnderHarness := false) {
 	; Retire failed cleanup before creating another callback generation.
 	if MetricsFocusCache.hooks.Length && !_MF_StopFocusWinEvents()
 		return false
+	Callback := 0
 	try Callback := CallbackCreate(_MF_FocusWinEvent, "F", 7)
 	catch as Err {
 		try LoggerError("MetricsFilters", "Focus event callback could not be created: {1}; polling instead.", Err.Message)
@@ -863,9 +864,9 @@ MF_ShouldFilter() {
 
 		; 3. System-auth dialogs.
 		if MetricsFilters.system_auth {
-				if MF_SYSTEM_AUTH_PROCESSES.Has(proc)
+				if (proc != "" && MF_SYSTEM_AUTH_PROCESSES.Has(proc))
 						return true
-				if MF_SYSTEM_AUTH_CLASSES.Has(cls)
+				if (cls != "" && MF_SYSTEM_AUTH_CLASSES.Has(cls))
 						return true
 		}
 
@@ -915,7 +916,7 @@ MF_ShouldFilterFor(app, title) {
 
 		; 2. System-auth dialogs — process name only, there is no live window
 		;    class available for a non-focused snapshot.
-		if (MetricsFilters.system_auth && MF_SYSTEM_AUTH_PROCESSES.Has(proc))
+		if (MetricsFilters.system_auth && proc != "" && MF_SYSTEM_AUTH_PROCESSES.Has(proc))
 				return true
 
 		; 3. Private browsing (title pattern match).
@@ -943,7 +944,7 @@ MF_ShouldFilterFor(app, title) {
 MF_ToggleDisabledApp(ProcessName, WriterFn := 0, NotifyFn := 0) {
 	if (ProcessName = "")
 		return false
-	Outcome := Map()
+	Outcome := Map("new_state", false)
 	Committed := MF_SaveBuiltToIni("the disabled metrics application",
 		_MF_BuildDisabledAppTogglePlan.Bind(ProcessName, Outcome), WriterFn,
 		NotifyFn)
