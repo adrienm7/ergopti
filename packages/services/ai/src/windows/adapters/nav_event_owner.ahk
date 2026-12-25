@@ -112,8 +112,8 @@ _LLM_NavEventOwnerReport(Message) {
 	global _LLM_NavEventOwnerReportTimes
 	Detail := RTrim(String(Message), ".")
 	Now := A_TickCount
-	Last := _LLM_NavEventOwnerReportTimes.Get(Detail, -60000)
-	if ((Now - Last) & 0xFFFFFFFF) < 60000
+	if _LLM_NavEventOwnerReportTimes.Has(Detail)
+			&& ((Now - _LLM_NavEventOwnerReportTimes[Detail]) & 0xFFFFFFFF) < 60000
 		return
 	_LLM_NavEventOwnerReportTimes[Detail] := Now
 	if A_IsCritical {
@@ -2366,6 +2366,7 @@ LLM_NavEventOwner_RefreshTerminalRoutes(Port := 0) {
 			if Object.Prototype.HasOwnProp.Call(OriginalLoader, "Call")
 				throw Error("The original registration constructor was withdrawn.")
 			NativeScope := OriginalLoader.Call("begin_frame")
+			GuardScope()
 			Frame := NativeScope["frame"]
 			try {
 				NativeScope["capture_digit_source"].Call()
@@ -2686,11 +2687,15 @@ _LLM_NavEventOwnerTerminalRoutePrune(Candidate, Source, Port, Frame := 0) {
 	global _LLM_NavEventOwnerTerminalRouteOwner
 	global _LLM_NavEventOwnerTerminalRouteRecipes, _LLM_NavEventOwnerTerminalRouteModels
 	static OriginalLoader := _LLM_NavEventOwnerNativeEnsureLoaded
+	static OriginalUnknown := _LLM_NavEventOwnerTerminalRegistrationUnknown
 	GuardFrame() {
 		if Object.Prototype.HasOwnProp.Call(OriginalLoader, "Call")
 			throw Error("The original held-query constructor was withdrawn.")
 		if !OriginalLoader.Call("guard_frame", Frame)
 			throw Error("The original held-query Frame was withdrawn.")
+	}
+	RetainUnknown() {
+		Func.Prototype.Call.Call(OriginalUnknown, Frame)
 	}
 	if !(Frame is Map)
 		throw ValueError("Held-query pruning requires its already issued Frame.")
@@ -2706,8 +2711,10 @@ _LLM_NavEventOwnerTerminalRoutePrune(Candidate, Source, Port, Frame := 0) {
 		Reply := HasMethod(HeldFn, "Call") ? HeldFn.Call(Frame["owner"], HeldBuffer, 64)
 			: OriginalLoader.Call("frame_held", Map("frame", Frame, "buffer", HeldBuffer))
 		GuardFrame()
-		if !_LLM_NavEventOwnerTerminalRegistrationCurrent(Frame)
+		if !_LLM_NavEventOwnerTerminalRegistrationCurrent(Frame) {
+			RetainUnknown()
 			throw ValueError("Held-query callback withdrew the original registration authority.")
+		}
 		if !(Reply is Map) || ObjGetBase(Reply) != Map.Prototype
 			throw Error("Held terminal recipe query returned a malformed ACK.")
 		for Name in ObjOwnProps(Reply)
@@ -2747,6 +2754,10 @@ _LLM_NavEventOwnerTerminalRoutePrune(Candidate, Source, Port, Frame := 0) {
 		for Identity in _LLM_NavEventOwnerTerminalRouteModels
 			if !KeepModels.Has(Identity)
 				RetireModels.Push(Identity)
+		if !_LLM_NavEventOwnerTerminalRegistrationCurrent(Frame) {
+			RetainUnknown()
+			throw ValueError("Retirement cannot borrow a successor registration owner.")
+		}
 		OriginalLoader.Call("prune_historical", Map("frame", Frame, "keep", Keep, "models", KeepModels))
 		for RecipeId in RetireRecipes
 			_LLM_NavEventOwnerTerminalRouteRecipes.Delete(RecipeId)
