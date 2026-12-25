@@ -62,7 +62,7 @@ function tailCodepoint(s) {
 	if (!s) return '';
 	// Use Array.from so multi-byte emoji / surrogate pairs count as one unit
 	const codepoints = Array.from(s);
-	return codepoints[codepoints.length - 1] ?? '';
+	return codepoints[codepoints.length - 1];
 }
 
 /**
@@ -158,9 +158,10 @@ function buildFixtureRegistry() {
 		}
 	}
 
-	// Sort each bucket longest-first, mirroring sort_mappings() in registry.lua
+	// Sort each bucket longest-first, mirroring sort_mappings() in registry.lua.
+	// The sort is stable, so equal lengths keep their insertion order.
 	for (const bucket of byTail.values()) {
-		bucket.sort((a, b) => b.tlen - a.tlen || a.seq - b.seq);
+		bucket.sort((a, b) => b.tlen - a.tlen);
 	}
 
 	return { byTail, mappings };
@@ -215,7 +216,6 @@ function percentile(sorted, p) {
 	const idx = (p / 100) * (sorted.length - 1);
 	const lo = Math.floor(idx);
 	const hi = Math.ceil(idx);
-	if (lo === hi) return sorted[lo];
 	return sorted[lo] + (sorted[hi] - sorted[lo]) * (idx - lo);
 }
 

@@ -275,3 +275,17 @@ test('a scan matches a trigger with characters beyond ASCII', () => {
 	const registry = { byTail: new Map([['é', [{ trigger: 'é', triggerBytes: 2 }]]]) };
 	assert.equal(simulateScan(registry, '', 'é'), true);
 });
+
+test('exactly the announced number of scans is timed', () => {
+	const run = bench({ duration: (i) => (i < 10000 ? 1000 : 9_000_000_000) });
+	const stored = JSON.parse(run.fs.store.get(BASELINE));
+	assert.equal(stored.max, 0.001);
+});
+
+test('a missing or broken baseline reads as none', () => {
+	const { fs, internals } = bench();
+	fs.store.delete(BASELINE);
+	assert.equal(internals.readBaseline(), null);
+	fs.store.set(BASELINE, '{');
+	assert.equal(internals.readBaseline(), null);
+});
