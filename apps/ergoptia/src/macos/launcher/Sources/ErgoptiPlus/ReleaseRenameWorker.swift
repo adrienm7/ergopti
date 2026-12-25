@@ -25,17 +25,7 @@ enum ReleaseRenameWorker {
 	}
 
 	private static func output(_ message: String, descriptor: Int32) -> Bool {
-		let bytes = Array(message.utf8)
-		return bytes.withUnsafeBytes { buffer in
-			var offset = 0
-			while offset < buffer.count {
-				let count = Darwin.write(descriptor, buffer.baseAddress!.advanced(by: offset), buffer.count - offset)
-				if count < 0 && errno == EINTR { continue }
-				guard count > 0 else { return false }
-				offset += count
-			}
-			return true
-		}
+		(try? FileHandle(fileDescriptor: descriptor).write(contentsOf: Data(message.utf8))) != nil
 	}
 
 	/// Keep one stable sibling inode: unlinking a lease would admit two independent locks.
