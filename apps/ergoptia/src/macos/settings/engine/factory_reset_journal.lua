@@ -67,6 +67,9 @@ function M.create(journal_path, overrides)
 		current_bytes = nil,
 		current_record = nil,
 		lock_debt = nil,
+		-- Set by a refused write until one succeeds: the only journals this owner
+		-- may go on with, the one it had and the one it was writing.
+		limit = nil,
 	}
 
 	local function canonical_identity(identity)
@@ -139,7 +142,7 @@ function M.create(journal_path, overrides)
 		local encoded, encode_detail = codec.encode({
 			version = VERSION,
 			phase = phase,
-			entries = copy_entries(entries),
+			entries = phase == "cleared" and {} or copy_entries(entries),
 		})
 		if type(encoded) ~= "string" or encoded == "" then
 			return nil, tostring(encode_detail or "JSON encoding returned no bytes")
@@ -161,6 +164,19 @@ function M.create(journal_path, overrides)
 		return { version = VERSION, phase = decoded.phase, entries = entries }
 	end
 
+	local function same_entries(left, right)
+		left, right = copy_entries(left), copy_entries(right)
+		if #left ~= #right then return false end
+		for index, entry in ipairs(left) do
+			local other = right[index]
+			if entry.path ~= other.path or entry.backup ~= other.backup
+				or entry.existed ~= other.existed then return false end
+			if entry.existed == true and (entry.identity.dev ~= other.identity.dev
+				or entry.identity.ino ~= other.identity.ino) then return false end
+		end
+		return true
+	end
+
 	local function read_disk()
 		local read_ok, content, status, detail = xpcall(function()
 			return fs.read_with_status(journal_path)
@@ -172,6 +188,12 @@ function M.create(journal_path, overrides)
 		end
 		local record, decode_detail = decode_record(content)
 		if not record then return nil, "error", decode_detail end
+		local limit = owner.limit
+		if limit and content ~= limit.before
+			and not (record.phase == limit.phase and same_entries(record.entries, limit.entries)) then
+			Logger.error(LOG, "Factory-reset journal was replaced by another writer; it is kept.")
+			return nil, "error", "journal replaced by another writer"
+		end
 		owner.current_bytes, owner.current_record = content, record
 		return record, "ok"
 	end
@@ -179,6 +201,10 @@ function M.create(journal_path, overrides)
 	local function transition(expected_phase, next_phase, next_entries)
 		-- Only the owner that prepared (or just read) the journal holds its
 		-- entries: a marker from any other would publish an empty recovery list.
+		if owner.limit then
+			local _, status, detail = read_disk()
+			if status ~= "ok" then return false, tostring(detail or status) end
+		end
 		local record = owner.current_record
 		if not record then return false, "this owner prepared no journal" end
 		if record.phase ~= expected_phase then
@@ -193,13 +219,17 @@ function M.create(journal_path, overrides)
 			})
 		end, debug.traceback)
 		if write_ok and written == true then
-			owner.current_bytes = next_bytes
+			owner.current_bytes, owner.limit = next_bytes, nil
 			owner.current_record = { version = VERSION, phase = next_phase, entries = copy_entries(next_entries) }
 			return true
 		end
-		-- A refused write may still have landed: reading adopts the journal now on
-		-- disk, so that the exact inverse can still run.
-		read_disk()
+		owner.limit = { before = owner.current_bytes, phase = next_phase, entries = copy_entries(next_entries) }
+		-- Preserve a late-mutation postcondition so the exact inverse can still run.
+		local observed, status = read_disk()
+		if status == "ok" and observed.phase == next_phase
+			and same_entries(observed.entries, next_entries) then
+			owner.current_record = observed
+		end
 		return false, tostring(write_ok and write_detail or written)
 	end
 
@@ -372,6 +402,7 @@ function M.create(journal_path, overrides)
 				owner.current_record = { version = VERSION, phase = "prepared", entries = validated }
 				return true
 			end
+			owner.limit = { phase = "prepared", entries = validated }
 			read_disk()
 			Logger.error(LOG, "Factory-reset journal creation refused: %s.",
 				tostring(create_ok and (create_detail or create_status) or created))
