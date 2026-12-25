@@ -17,6 +17,7 @@
 	"systems": {
 		"windows": { "name": "Windows", "stage": "stable" },
 		"macos": { "name": "macOS", "stage": "stable" },
-		"linux": { "name": "Linux", "stage": "beta" }
+		"linux": { "name": "Linux", "stage": "beta" },
+		"android": { "name": "Android", "stage": "alpha" }
 	}
 }

@@ -84,7 +84,9 @@ const STUBS = {
 	[`${repoPath('{tools.codegen}')}/codegen-platform-parity.cjs`]:
 		HEAD + 'exports.build = () => F.parity;\n',
 	[`${repoPath('{tools.lib}')}/platform-stages.cjs`]:
-		HEAD + 'exports.stageOf = (os) => ({ shown: F.stages[os] ?? null });\n'
+		HEAD +
+		'exports.manifest = { systems: { windows: {}, macos: {}, linux: {}, phone: {} } };\n' +
+		'exports.stageOf = (os) => ({ shown: F.stages[os] ?? null });\n'
 };
 
 // ==========================
@@ -266,7 +268,7 @@ const FIXTURE_DATA = {
 			unowned: { linux: { 'p.unowned': { finding: 'F-1' } } }
 		}
 	},
-	stages: { linux: 'beta' },
+	stages: { linux: 'beta', phone: 'draft' },
 	checks: [1, 2, 3],
 	tracked: [
 		`${LOCALES}/fr.json`,
