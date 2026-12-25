@@ -50,19 +50,41 @@ function git(root, args) {
 	return run.stdout;
 }
 
+/** The entries of a list git ends with a separator after each one. */
+const records = (text, separator = '\0') => text.split(separator).slice(0, -1);
+
+/** The blob id of each path of « <mode> ... \t<path> » records, the id in the given column. */
+const blobMap = (text, column) =>
+	new Map(
+		records(text)
+			.map((record) => record.split('\t'))
+			.map(([head, file]) => [file, head.split(' ')[column]])
+	);
+
+/**
+ * The mount files among changed paths, each with the mount that owns it.
+ * @param {string} names The NUL-terminated paths git lists.
+ * @param {{to: string, from: string[]}[]} mounts The expanded mounts.
+ * @returns {{file: string, owner: {to: string, from: string[]}}[]} The mount files.
+ */
+function mountFiles(names, mounts) {
+	// The innermost mount owns the file: a generated file mount sits in a folder mount.
+	const innermost = [...mounts].sort((a, b) => b.to.length - a.to.length);
+	return records(names)
+		.map((file) => ({
+			file,
+			owner: innermost.find((mount) => file === mount.to || file.startsWith(`${mount.to}/`))
+		}))
+		.filter(({ owner }) => owner);
+}
+
 /**
  * Pairs a changed mount file with its package file and compares their blobs.
- * @param {string} file A changed path.
- * @param {{to: string, from: string[]}[]} mounts The expanded mounts.
+ * @param {{file: string, owner: {to: string, from: string[]}}} changed A mount file.
  * @param {Map<string, string>} blobs Path to blob id, of the index or a commit.
  * @returns {{file: string, source: string} | null} The mismatch, or null.
  */
-function mismatch(file, mounts, blobs) {
-	// The innermost mount owns the file: a generated file mount sits in a folder mount.
-	const owner = mounts
-		.filter((mount) => file === mount.to || file.startsWith(`${mount.to}/`))
-		.sort((a, b) => b.to.length - a.to.length)[0];
-	if (!owner) return null;
+function mismatch({ file, owner }, blobs) {
 	const sources = owner.from.map((from) => from + file.slice(owner.to.length));
 	const source = sources.find((candidate) => blobs.has(candidate)) ?? sources[0];
 	return blobs.get(file) === blobs.get(source) ? null : { file, source };
@@ -75,16 +97,13 @@ function mismatch(file, mounts, blobs) {
  * @returns {{file: string, source: string}[]} The mismatches.
  */
 function stagedMismatches(root, mounts) {
-	const changed = git(root, ['diff', '--cached', '--no-renames', '--name-only', '-z'])
-		.split('\0')
-		.filter((file) => file && mounts.some((m) => file === m.to || file.startsWith(`${m.to}/`)));
-	if (!changed.length) return [];
-	const blobs = new Map();
-	for (const record of git(root, ['ls-files', '-s', '-z']).split('\0')) {
-		const [head, file] = record.split('\t');
-		if (file) blobs.set(file, head.split(' ')[1]);
-	}
-	return changed.map((file) => mismatch(file, mounts, blobs)).filter(Boolean);
+	const changed = mountFiles(
+		git(root, ['diff', '--cached', '--no-renames', '--name-only', '-z']),
+		mounts
+	);
+	// The hook runs on every commit: the whole index is read only when a mount changed.
+	const blobs = changed.length ? blobMap(git(root, ['ls-files', '-s', '-z']), 1) : null;
+	return changed.map((entry) => mismatch(entry, blobs)).filter(Boolean);
 }
 
 /**
@@ -94,39 +113,23 @@ function stagedMismatches(root, mounts) {
  * @returns {{commit: string, file: string, source: string}[]} The lost edits.
  */
 function rangeMismatches(root, range) {
-	const [, head] = /^(?:.*?)\.{2,3}(.+)$/.exec(range) ?? [];
+	const [, head] = /\.{2,3}(.+)$/.exec(range) ?? [];
 	if (!head) throw new Error(`"${range}" is no <base>..<head> range.`);
 	const today = mountsAt(root, head);
 	if (!today.length) return [];
 	const lost = [];
-	const commits = git(root, [
-		'log',
-		'--format=%H',
-		'--no-merges',
-		range,
-		'--',
-		...today.map((mount) => mount.to)
-	])
-		.split('\n')
-		.filter(Boolean);
+	const commits = records(
+		git(root, ['log', '--format=%H', range, '--', ...today.map((mount) => mount.to)]),
+		'\n'
+	);
 	for (const commit of commits) {
-		const mounts = mountsAt(root, commit);
-		const changed = git(root, [
-			'diff-tree',
-			'-r',
-			'--root',
-			'--no-commit-id',
-			'--no-renames',
-			'--name-only',
-			'-z',
-			commit
-		])
-			.split('\0')
-			.filter((file) => file && mounts.some((m) => file === m.to || file.startsWith(`${m.to}/`)));
-		if (!changed.length) continue;
-		const blobs = blobsAt(root, commit);
-		for (const file of changed) {
-			const found = mismatch(file, mounts, blobs);
+		const changed = mountFiles(
+			git(root, ['diff-tree', '-r', '--root', '--no-commit-id', '--name-only', '-z', commit]),
+			mountsAt(root, commit)
+		);
+		const blobs = blobMap(git(root, ['ls-tree', '-r', '-z', commit]), 2);
+		for (const entry of changed) {
+			const found = mismatch(entry, blobs);
 			if (!found) continue;
 			const later = git(root, [
 				'log',
@@ -136,20 +139,10 @@ function rangeMismatches(root, range) {
 				'--',
 				found.source
 			]);
-			if (!later.trim()) lost.push({ commit, ...found });
+			if (!later) lost.push({ commit, ...found });
 		}
 	}
 	return lost;
-}
-
-/** Every path of a commit and its blob id. */
-function blobsAt(root, commit) {
-	const blobs = new Map();
-	for (const record of git(root, ['ls-tree', '-r', '-z', commit]).split('\0')) {
-		const [head, file] = record.split('\t');
-		if (file) blobs.set(file, head.split(' ')[2]);
-	}
-	return blobs;
 }
 
 /** The mounts a commit's own manifest declares. */
@@ -178,27 +171,38 @@ function refusal(found, base) {
 /**
  * Runs the gate from the command line.
  * @param {string[]} argv Arguments.
+ * @param {{root?: string, mounts?: {to: string, from: string[]}[]}} [input] The checkout and its
+ *   mounts; this repository's by default.
  * @returns {number} The exit code.
  */
-function main(argv) {
-	const root = repoPaths.REPO_ROOT;
+function main(argv, { root = repoPaths.REPO_ROOT, mounts } = {}) {
 	const range = argv.length === 1 && /^--range=(.+)$/.exec(argv[0])?.[1];
 	if (!range && !(argv.length === 1 && argv[0] === '--staged'))
 		throw new Error('usage: check-mount-edits.cjs --staged | --range=<base>..<head>');
-	const found = range ? rangeMismatches(root, range) : stagedMismatches(root, mountList());
+	const found = range
+		? rangeMismatches(root, range)
+		: stagedMismatches(root, mounts ?? mountList());
 	if (!found.length) return 0;
 	const base = range ? `${found.at(-1).commit.slice(0, 10)}^` : 'HEAD';
 	for (const line of refusal(found, base)) console.error(line);
 	return 1;
 }
 
-if (require.main === module) {
+/**
+ * Runs main and turns a failure into its message and code 2.
+ * @param {string[]} argv Arguments.
+ * @param {{root?: string}} [input] As for main.
+ * @returns {number} The exit code.
+ */
+function run(argv, input) {
 	try {
-		process.exitCode = main(process.argv.slice(2));
+		return main(argv, input);
 	} catch (error) {
 		console.error(`check-mount-edits: ${error.message}`);
-		process.exitCode = 2;
+		return 2;
 	}
 }
 
-module.exports = { stagedMismatches, rangeMismatches, refusal };
+if (require.main === module) process.exitCode = run(process.argv.slice(2));
+
+module.exports = { stagedMismatches, rangeMismatches, refusal, run };
