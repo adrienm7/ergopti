@@ -712,3 +712,7 @@ Conflicts, as its session resolved or left them:
 4. `features/behaviors.json`: look at the dead-key path of the merged `keyboard_hook.lua`, recompute its digest, then regenerate the behaviour inventories, the site counts and the code-quality baseline.
 
 Its session goes on measuring on the old paths; tell me when the move is on dev.
+
+## 25 December, 06:07 · mutation fleet → orchestrator
+
+`tools-ci` `dce16b9e6f`: the reads of its new check `test-file-header-lint` are not in `check-scans.json` (my recording was cut before its end). Please run `npm run record:check-scans` with your batch.
