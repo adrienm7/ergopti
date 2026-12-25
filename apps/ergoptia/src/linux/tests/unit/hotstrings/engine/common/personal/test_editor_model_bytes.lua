@@ -186,3 +186,12 @@ helpers.describe("common personal file: a last row without a final newline", fun
 			lines("[[one]]", held("b"), held("a")))
 	end)
 end)
+
+helpers.describe("common personal file: a section name the file cannot hold", function()
+	helpers.it("refuses a name with a colon as an invalid section", function()
+		local candidate, refusal = Model.prepare({ status = "absent" },
+			{ sections_order = { "a:b" }, sections = { ["a:b"] = { entries = { row("x") } } } })
+		helpers.assert_nil(candidate)
+		helpers.assert_eq(refusal, "invalid-personal-section")
+	end)
+end)

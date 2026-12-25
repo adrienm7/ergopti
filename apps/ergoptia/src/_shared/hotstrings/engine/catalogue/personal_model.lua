@@ -122,7 +122,7 @@ function M.prepare(source, model, normalize)
 	for _, name in ipairs(model.sections_order) do
 		if name ~= "-" then
 			if type(name) ~= "string" or name == "" or requested[name] or type(model.sections[name]) ~= "table"
-				or not Keys.parse(name, true) then return nil, "invalid-personal-section" end
+				or not Keys.parse(name) then return nil, "invalid-personal-section" end
 			requested[name] = model.sections[name]; ordered[#ordered + 1] = name
 		end
 	end
@@ -225,7 +225,6 @@ function M.prepare(source, model, normalize)
 			end
 			text = Codec.encode_value(entry.trigger) .. " = " .. render_value(value, record) .. comment .. eol
 		end
-		if record and relocated[record] and text:sub(-1) ~= "\n" then text = text .. "\n" end
 		return text
 	end
 	local replacements, removed, insertions = {}, {}, {}
