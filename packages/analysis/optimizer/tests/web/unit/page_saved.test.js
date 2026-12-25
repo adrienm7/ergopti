@@ -119,6 +119,21 @@ test('the restarts offered follow the threads of the machine, from one to eight'
 	assert.equal(restarts(0), '1');
 });
 
+test('opening writes the choices once, all back in place', () => {
+	const written = [];
+	visit(EVERY_CHOICE, {
+		before({ localStorage }) {
+			const { setItem } = localStorage;
+			localStorage.setItem = function (key, value) {
+				if (key === keys.choices) written.push(JSON.parse(value));
+				return setItem.call(this, key, value);
+			};
+		}
+	});
+	// A tab closed half way would otherwise keep the defaults of what was not back yet.
+	assert.deepEqual(written, [EVERY_CHOICE]);
+});
+
 test('a text cleared from its box is forgotten', async () => {
 	const page = openPage();
 	change(page.$('lo-corpus'), 'custom');
