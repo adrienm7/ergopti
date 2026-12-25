@@ -343,12 +343,6 @@ ConfigMigrateStampNewFile(Updates, Path) {
 ; ======================
 ; ======================
 
-; The comparison class of a typed value: integers and floats compare by value,
-; every other value only within its own kind.
-_ConfigMigrateKind(Value) {
-	return _TOML_ValueKind(Value)
-}
-
 ; The document reader owns typed equality for both migration and ordinary saves.
 ConfigMigrateSameValue(Left, Right) {
 	return TOML_SameValue(Left, Right)
