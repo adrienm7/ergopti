@@ -383,7 +383,8 @@ function M.process_prediction(full_text, tail_text, block, opts)
 		end
 
 		if tc == "" and nw ~= "" then
-			tc = utils.trim((tail_text:gsub("^\"", ""):gsub("\"$", "")))
+			-- The typed text stands as it is: its quotes are the user's own
+			tc = utils.trim(tail_text)
 		end
 		if tc == "" and nw == "" then return nil end
 
