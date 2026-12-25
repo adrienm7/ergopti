@@ -65,10 +65,19 @@ local function pop_cases()
 
 	helpers.it("(metrics-utils) drops the last byte of a word that is not UTF-8", function()
 		with_utf8(nil, function(Utils)
-			helpers.assert_eq(Utils.pop_utf8("ab\128"), "ab")
+			helpers.assert_eq(Utils.pop_utf8("abc\128"), "abc")
 			helpers.assert_eq(Utils.pop_utf8("é\255"), "é")
 		end)
 		helpers.assert_eq(require(MODULE).pop_utf8(nil), "")
+	end)
+end
+
+local function source_cases()
+	helpers.it("(metrics-utils) puts every named source but the three known ones in the other bucket", function()
+		local is_other = require(MODULE).is_other_synthetic_source
+		helpers.assert_eq(is_other("macro"), true)
+		for _, label in ipairs({ "hotstring", "llm", "none" }) do helpers.assert_eq(is_other(label), false, label) end
+		helpers.assert_eq(is_other(1), false, "an array index is no label")
 	end)
 end
 
@@ -79,6 +88,7 @@ function M.register(test_helpers)
 	helpers.describe("metrics utilities (metrics-utils)", function()
 		class_cases()
 		pop_cases()
+		source_cases()
 	end)
 end
 

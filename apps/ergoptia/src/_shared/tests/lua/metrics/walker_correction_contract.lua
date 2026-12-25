@@ -65,13 +65,19 @@ local function manual_cases()
 		helpers.assert_eq(world.gram("ngram_bigrams", "a" .. BS).e, 0)
 	end)
 
-	helpers.it("(metrics-walker) attributes at most the last eight keystrokes to a correction", function()
+	helpers.it("(metrics-walker) keeps the newest eight keystrokes a correction could erase", function()
 		local world = World.new()
-		local events = World.typed("abcdefghi")
-		for _ = 1, 9 do events[#events + 1] = { BS, 100 } end
-		world.walk(events)
-		helpers.assert_eq(world.gram("ngram_chars", "a").e, 0)
-		helpers.assert_eq(world.gram("ngram_chars", "i").e, 1)
+		world.walk(World.typed("abcdefghij"))
+		local kept = {}
+		for index, entry in ipairs(world.ctx.hist) do kept[index] = entry.c end
+		helpers.assert_eq(table.concat(kept), "cdefghij")
+	end)
+
+	helpers.it("(metrics-walker) takes the newest history entry, a correction before it included", function()
+		local world = World.new()
+		world.walk({ { "a", 100 }, { "b", 100 }, { BS, 100 }, { BS, 100 } })
+		helpers.assert_eq({ world.gram("ngram_chars", "b").e, world.gram("ngram_chars", "a").e }, { 1, 0 })
+		helpers.assert_eq({ #world.ctx.hist, world.ctx.hist[2].c }, { 2, BS })
 	end)
 
 	helpers.it("(metrics-walker) erases nothing typed before a long pause", function()
@@ -106,7 +112,8 @@ local function manual_cases()
 		local world = World.new()
 		world.walk({ { BS, 100 }, { BS, 100 }, { "a", 1000 }, { BS, 100 }, { BS, 100 }, { BS, 100 }, { BS, 100 }, { "b", 400 },
 			{ BS, 100 }, { BS, 100 }, { BS, 100 }, { "c", 100 } })
-		helpers.assert_eq(world.row("errors"), errors_row({ bs_total = 9, cascade_count = 2, cascade_max_len = 4,
+		world.walk({ { BS, 100 }, { "d", 1001 } })
+		helpers.assert_eq(world.row("errors"), errors_row({ bs_total = 10, cascade_count = 2, cascade_max_len = 4,
 			recovery_sum_ms = 1500, recovery_count = 3 }))
 		helpers.assert_eq({ world.ctx.bs_run_len, world.ctx.last_was_bs }, { 0, false })
 	end)
@@ -147,12 +154,22 @@ local function generated_cases()
 	helpers.it("(metrics-walker) records the pause before the trigger keystroke once", function()
 		for source, prefix in pairs({ hotstring = "hs", llm = "llm" }) do
 			local world = World.new()
-			world.walk({ { "a", 100 }, { "b", 900 }, { BS, 100, { s = true, st = source } } })
+			world.walk({ { "a", 100 }, { "b", 2000 }, { BS, 100, { s = true, st = source } } })
 			local rows = input_rows(world, prefix)
-			for _, bucket in ipairs({ 1000, 2000, 60000 }) do
-				helpers.assert_eq(rows[bucket], { 900, 1 }, source .. " " .. bucket)
+			helpers.assert_nil(rows[1000], source)
+			for _, bucket in ipairs({ 2000, 3000, 60000 }) do
+				helpers.assert_eq(rows[bucket], { 2000, 1 }, source .. " " .. bucket)
 			end
 		end
+	end)
+
+	helpers.it("(metrics-walker) opens the pause row of a trigger typed in an earlier batch", function()
+		local world = World.new()
+		world.walk({ { "a", 60000 } })
+		world.batch = require("metrics.engine.aggregator.helpers").new_batch()
+		world.walk({ { BS, 100, { s = true, st = "hotstring" } } })
+		helpers.assert_eq(world.row("app_buckets", "60000"), { date = World.DATE, app = World.APP, bucket_ms = 60000,
+			time_sum = 0, credited = 0, hs_in_t = 60000, hs_in_c = 1, llm_in_t = 0, llm_in_c = 0 })
 	end)
 
 	helpers.it("(metrics-walker) flags generated text against the source that erased it", function()
@@ -241,6 +258,21 @@ local function settle_cases()
 			helpers.assert_eq(world.walker.settle(world.batch, ctx, World.DATE, World.APP, nil, true), false)
 		end
 		helpers.assert_eq(next(world.batch.errors), nil)
+	end)
+
+	helpers.it("(metrics-walker) keeps the longer cascade already recorded", function()
+		local world = World.new()
+		world.walk({ { BS, 100 }, { BS, 100 }, { BS, 100 }, { BS, 100 }, { "a", 100 } })
+		world.walker.settle(world.batch, { last_was_bs = true, bs_run_len = 3 }, World.DATE, World.APP, nil, true)
+		helpers.assert_eq({ world.row("errors").cascade_count, world.row("errors").cascade_max_len }, { 2, 4 })
+	end)
+
+	helpers.it("(metrics-walker) counts no recovery for a correction already settled", function()
+		local world = World.new()
+		world.walk({ { BS, 100 } })
+		world.walker.settle(world.batch, world.ctx, World.DATE, World.APP, 1000)
+		world.walk({ { "a", 100 } })
+		helpers.assert_eq(world.row("errors").recovery_count, 0)
 	end)
 
 	helpers.it("(metrics-walker) records a short correction without a cascade", function()
