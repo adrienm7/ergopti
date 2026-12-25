@@ -58,7 +58,7 @@ final class OwnedRuntimeFirstPublicationTests: XCTestCase {
 	}
 
 	func testTheFilesArePublishedWholeAndNothingElseStays() throws {
-		let descriptor = nextFreeDescriptor()
+		let filesBefore = openFileCount()
 		let checks = Checks()
 		do {
 			let publication = try publication(checks)
@@ -76,7 +76,7 @@ final class OwnedRuntimeFirstPublicationTests: XCTestCase {
 		XCTAssertEqual(checks.validated.count, 2)
 		XCTAssertTrue(checks.validated[0].hasPrefix(".runtime-install-"))
 		XCTAssertEqual(checks.validated[1], "Runtime")
-		XCTAssertEqual(nextFreeDescriptor(), descriptor)
+		XCTAssertEqual(openFileCount(), filesBefore)
 	}
 
 	func testAnExistingRuntimeOrServiceIsLeftAsItIs() throws {

@@ -206,6 +206,7 @@ final class OwnedRuntimeCoreServiceOwner {
 	}
 	#if ERGOPTI_GUARDIAN_TEST_SUPPORT
 	static func fixtureJobPID(_ text: String) -> pid_t? { parseJobPID(text) }
+	static func fixtureValidatePlist(_ bytes: Data) throws { try validatePlist(bytes) }
 	/// Temporary file construction reports actual initialized-self cleanup; no service or protected-file owner escapes.
 	static func fixtureRejectedServicePlistInitialization(file: URL) throws -> Bool? {
 		try OwnedRuntimeCoreServicePlist.fixtureRejectedInitialization(file: file)
@@ -214,9 +215,9 @@ final class OwnedRuntimeCoreServiceOwner {
 }
 
 /// Holds only the fixed protected plist; arbitrary extra files never join its ownership.
-private final class OwnedRuntimeCoreServicePlist {
+final class OwnedRuntimeCoreServicePlist {
 	private let parent: OwnedRuntimeInstallTree, parentDescriptor: Int32, descriptor: Int32, name: String
-	private let identity: stat
+	private let identity: stat, protected: Bool
 	private var closeAttempted = false, closeRefused = false
 	let bytes: Data
 	#if ERGOPTI_GUARDIAN_TEST_SUPPORT
@@ -228,8 +229,9 @@ private final class OwnedRuntimeCoreServicePlist {
 		let url = URL(fileURLWithPath: path)
 		try self.init(parent: OwnedRuntimeInstallTree(root: url.deletingLastPathComponent(), protected: true, includeChildren: false), name: url.lastPathComponent)
 	}
-	private init(parent: OwnedRuntimeInstallTree, name: String) throws {
-		self.parent = parent; self.name = name
+	/// - Parameter protected: Whether the file must belong to root. Only a test says no.
+	private init(parent: OwnedRuntimeInstallTree, name: String, protected: Bool = true) throws {
+		self.parent = parent; self.name = name; self.protected = protected
 		#if ERGOPTI_GUARDIAN_TEST_SUPPORT
 		initializerRetirementObservation = Thread.current.threadDictionary[Self.initializerObservationKey] as? InitializerRetirementObservation
 		#endif
@@ -254,6 +256,10 @@ private final class OwnedRuntimeCoreServicePlist {
 		#endif
 	}
 	#if ERGOPTI_GUARDIAN_TEST_SUPPORT
+	static func fixture(file: URL) throws -> OwnedRuntimeCoreServicePlist {
+		try OwnedRuntimeCoreServicePlist(parent: OwnedRuntimeInstallTree(root: file.deletingLastPathComponent(), protected: false, includeChildren: false),
+			name: file.lastPathComponent, protected: false)
+	}
 	static func fixtureRejectedInitialization(file: URL) throws -> Bool? {
 		guard Thread.current.threadDictionary[initializerObservationKey] == nil else { throw OwnedRuntimeInstallFailure.traced(.source) }
 		let observation = InitializerRetirementObservation()
@@ -281,7 +287,7 @@ private final class OwnedRuntimeCoreServicePlist {
 			held.st_dev == identity.st_dev, held.st_ino == identity.st_ino, held.st_size == identity.st_size,
 			held.st_mtimespec.tv_sec == identity.st_mtimespec.tv_sec, held.st_mtimespec.tv_nsec == identity.st_mtimespec.tv_nsec,
 			held.st_ctimespec.tv_sec == identity.st_ctimespec.tv_sec, held.st_ctimespec.tv_nsec == identity.st_ctimespec.tv_nsec,
-			named.st_dev == held.st_dev, named.st_ino == held.st_ino, held.st_uid == 0, named.st_uid == 0,
+			named.st_dev == held.st_dev, named.st_ino == held.st_ino, !protected || held.st_uid == 0,
 			held.st_nlink == 1, held.st_mode & mode_t(S_IFMT) == mode_t(S_IFREG), held.st_mode & 0o6022 == 0 else {
 			throw OwnedRuntimeInstallFailure.traced(.protection)
 		}

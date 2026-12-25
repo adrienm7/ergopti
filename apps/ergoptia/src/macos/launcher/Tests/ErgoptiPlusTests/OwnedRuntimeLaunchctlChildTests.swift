@@ -41,14 +41,14 @@ final class OwnedRuntimeLaunchctlChildTests: XCTestCase {
 	}
 
 	func testItsAnswerIsItsStatusAndItsOutputAlone() throws {
-		let descriptor = nextFreeDescriptor()
+		let filesBefore = openFileCount()
 		let result = try run("printf '%s|' \"$@\"; echo hidden >&2; exit 113", ["print", "a b", ""])
 		XCTAssertEqual(result.status, 113)
 		XCTAssertEqual(result.text, "print|a b||")
 		XCTAssertFalse(result.timedOut)
 		XCTAssertEqual(try run(":").text, "")
 		XCTAssertEqual(try run(":").status, 0)
-		XCTAssertEqual(nextFreeDescriptor(), descriptor)
+		XCTAssertEqual(openFileCount(), filesBefore)
 	}
 
 	func testItInheritsNeitherInputNorVariablesNorFiles() throws {

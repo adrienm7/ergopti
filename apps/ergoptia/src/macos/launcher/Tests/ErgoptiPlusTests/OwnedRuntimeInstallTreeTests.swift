@@ -62,9 +62,9 @@ final class OwnedRuntimeInstallTreeTests: XCTestCase {
 			(URL(fileURLWithPath: root.path + "/main/x"), "source-ancestor-not-directory-main"),
 			(URL(fileURLWithPath: parent.path + "/link"), "source-ancestor-not-directory-link"),
 		]
-		let descriptor = nextFreeDescriptor()
+		let filesBefore = openFileCount()
 		for (url, named) in expected { XCTAssertEqual(cause { _ = try tree(url) }, named, url.path) }
-		XCTAssertEqual(nextFreeDescriptor(), descriptor, "a refusal closes every folder above")
+		XCTAssertEqual(openFileCount(), filesBefore, "a refusal closes every folder above")
 	}
 
 	func testATreeHoldsOnlyPrivateFilesWithOneName() throws {
@@ -84,9 +84,9 @@ final class OwnedRuntimeInstallTreeTests: XCTestCase {
 		for (named, change) in cases {
 			try renew()
 			try change()
-			let descriptor = nextFreeDescriptor()
+			let filesBefore = openFileCount()
 			XCTAssertEqual(cause { _ = try tree() }, named.hasSuffix("-") ? String(named.dropLast()) : named)
-			XCTAssertEqual(nextFreeDescriptor(), descriptor, named)
+			XCTAssertEqual(openFileCount(), filesBefore, named)
 			// The second name lives outside the tree.
 			unlink(parent.path + "/text")
 		}
@@ -152,11 +152,11 @@ final class OwnedRuntimeInstallTreeTests: XCTestCase {
 	}
 
 	func testAReleasedTreeHoldsNothingAndSaysSo() throws {
-		let descriptor = nextFreeDescriptor()
+		let filesBefore = openFileCount()
 		let held = try tree()
-		XCTAssertNotEqual(nextFreeDescriptor(), descriptor)
+		XCTAssertNotEqual(openFileCount(), filesBefore)
 		XCTAssertTrue(held.releaseOwnedDescriptors())
-		XCTAssertEqual(nextFreeDescriptor(), descriptor)
+		XCTAssertEqual(openFileCount(), filesBefore)
 		XCTAssertTrue(held.releaseOwnedDescriptors(), "a second release closes nothing")
 		for step in [held.verify, held.verifyAnchor, { _ = try held.duplicateRootDescriptor() }] {
 			XCTAssertEqual(cause { try step() }, "cleanupPending")

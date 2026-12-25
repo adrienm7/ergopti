@@ -12,11 +12,13 @@ import Foundation
 import XCTest
 @testable import ErgoptiPlus
 
-/// The number the next opened file would get: unchanged when nothing stayed open.
-func nextFreeDescriptor() -> Int32 {
-	let next = Darwin.open("/dev/null", O_RDONLY)
-	Darwin.close(next)
-	return next
+/// How many files, folders, pipes and sockets this process holds: unchanged when nothing stayed open.
+/// The timers and queues of the system's own libraries are not counted: they open once, at any moment.
+func openFileCount() -> Int {
+	(0..<min(getdtablesize(), 4096)).reduce(into: 0) { count, descriptor in
+		var value = stat()
+		if fstat(descriptor, &value) == 0, value.st_mode & mode_t(S_IFMT) != 0 { count += 1 }
+	}
 }
 
 #if ERGOPTI_GUARDIAN_TEST_SUPPORT

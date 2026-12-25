@@ -36,7 +36,7 @@ final class OwnedRuntimeJournalCustodyTests: XCTestCase {
 	}
 
 	func testAnInterruptedInstallIsRemovedFromItsLastEntryToItsFirst() throws {
-		let descriptor = nextFreeDescriptor()
+		let filesBefore = openFileCount()
 		do {
 			let journal = try fixture.begin()
 			XCTAssertEqual(try kinds(), ["header-v2", "created S", "created S/App", "created S/App/main", "created S/receipt"])
@@ -48,7 +48,7 @@ final class OwnedRuntimeJournalCustodyTests: XCTestCase {
 			assertJournalRefuses(.cleanupPending) { try journal.beginPublication() }
 		}
 		XCTAssertEqual(try fixture.contents(), [])
-		XCTAssertEqual(nextFreeDescriptor(), descriptor, "nothing stays open")
+		XCTAssertEqual(openFileCount(), filesBefore, "nothing stays open")
 	}
 
 	/// The ledger is read back as a helper stopped after each of its lines would leave it.
@@ -87,7 +87,7 @@ final class OwnedRuntimeJournalCustodyTests: XCTestCase {
 
 	func testALedgerThatIsNotAPrivatePlainFileIsRefused() throws {
 		let text = #"{"kind":"header-v2","leaf":"fixture-only"}"# + "\n", other = fixture.parent.appendingPathComponent("other")
-		let descriptor = nextFreeDescriptor()
+		let filesBefore = openFileCount()
 		for mode in [0o644, 0o700, 0o400] as [mode_t] {
 			try fixture.writeLedger(text)
 			XCTAssertEqual(chmod(fixture.ledger.path, mode), 0)
@@ -101,7 +101,7 @@ final class OwnedRuntimeJournalCustodyTests: XCTestCase {
 		assertJournalRefuses(.cleanupPending, "a link") { _ = try fixture.recover() }
 		XCTAssertEqual(unlink(fixture.ledger.path), 0)
 		assertJournalRefuses(.cleanupPending, "absent") { _ = try fixture.recover() }
-		XCTAssertEqual(nextFreeDescriptor(), descriptor, "a refusal closes what it opened")
+		XCTAssertEqual(openFileCount(), filesBefore, "a refusal closes what it opened")
 	}
 
 	func testAJournalChangedUnderItsOwnerRefusesEveryStep() throws {
@@ -190,7 +190,7 @@ final class OwnedRuntimeJournalCustodyTests: XCTestCase {
 	// MARK: - Publication
 
 	func testAPublishedInstallKeepsItsFilesAndEndsItsJournal() throws {
-		let descriptor = nextFreeDescriptor()
+		let filesBefore = openFileCount()
 		do {
 			let journal = try fixture.begin()
 			assertJournalRefuses(.cleanupPending, "not announced") { try journal.fixtureFinishPublished() }
@@ -202,7 +202,7 @@ final class OwnedRuntimeJournalCustodyTests: XCTestCase {
 			assertJournalRefuses(.cleanupPending, "once") { try journal.fixtureFinishPublished() }
 		}
 		XCTAssertEqual(try fixture.contents(), ["Runtime"])
-		XCTAssertEqual(nextFreeDescriptor(), descriptor)
+		XCTAssertEqual(openFileCount(), filesBefore)
 	}
 
 	func testAPublicationIsNotAcknowledgedForOtherFiles() throws {

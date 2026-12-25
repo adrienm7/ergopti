@@ -59,9 +59,9 @@ final class OwnedRuntimeInstallCopyTests: XCTestCase {
 		// The administrator helper runs under this private mask.
 		let previous = umask(0o077)
 		defer { umask(previous) }
-		let descriptor = nextFreeDescriptor()
+		let filesBefore = openFileCount()
 		try OwnedRuntimeInstallTree(root: source, protected: false).copy(into: destination)
-		XCTAssertEqual(nextFreeDescriptor(), descriptor)
+		XCTAssertEqual(openFileCount(), filesBefore)
 		for name in sizes.keys {
 			XCTAssertEqual(try Data(contentsOf: destination.appendingPathComponent(name)),
 				try Data(contentsOf: source.appendingPathComponent(name)), name)
@@ -86,7 +86,7 @@ final class OwnedRuntimeInstallCopyTests: XCTestCase {
 	}
 
 	func testARetiredScratchLeavesNothing() throws {
-		let descriptor = nextFreeDescriptor()
+		let filesBefore = openFileCount()
 		do {
 			let scratch = try filled()
 			XCTAssertTrue(scratch.retire())
@@ -95,9 +95,9 @@ final class OwnedRuntimeInstallCopyTests: XCTestCase {
 			assertRefuses(.destination, "there is nothing to publish") { try scratch.publishRuntime() }
 		}
 		XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: parent.path), [])
-		XCTAssertEqual(nextFreeDescriptor(), descriptor)
+		XCTAssertEqual(openFileCount(), filesBefore)
 		do { _ = try filled() }
-		XCTAssertEqual(nextFreeDescriptor(), descriptor, "a forgotten scratch closes its files too")
+		XCTAssertEqual(openFileCount(), filesBefore, "a forgotten scratch closes its files too")
 	}
 
 	func testAScratchNeverRemovesWhatIsNotItsOwn() throws {

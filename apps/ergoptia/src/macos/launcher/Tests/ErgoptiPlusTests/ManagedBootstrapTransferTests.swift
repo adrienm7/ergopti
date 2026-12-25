@@ -87,11 +87,11 @@ final class ManagedBootstrapTransferTests: XCTestCase {
 	}
 
 	func testAPinnedFileIsPublishedWholeAndAlone() throws {
-		let descriptor = nextFreeDescriptor()
+		let filesBefore = openFileCount()
 		XCTAssertEqual(download([.file(body.prefix(4), body.dropFirst(4))], size: Int64(body.count), idle: 1500), "complete")
 		XCTAssertEqual(try Data(contentsOf: URL(fileURLWithPath: output)), body)
 		XCTAssertEqual(try contents(), ["archive"])
-		XCTAssertEqual(nextFreeDescriptor(), descriptor)
+		XCTAssertEqual(openFileCount(), filesBefore)
 		let request = asked[0]
 		XCTAssertEqual(request.method, "GET")
 		XCTAssertEqual(request.headers.map { [$0.0, $0.1] }, [["Accept-Encoding", "identity"]])

@@ -17,9 +17,11 @@ final class OwnedRuntimeProductInventoryTests: XCTestCase {
 	private var folder: URL!
 	private var signatures = OwnedRuntimeInstallOwner.Signatures()
 	private var asked: [String: String] = [:]
-	private let executables = ["Ergoptia-Remap-Core.app/Contents/MacOS/Ergoptia-Remap-Core",
-							   "Ergoptia-Remap-Console.app/Contents/MacOS/Ergoptia-Remap-Console", "bin/ergoptia_remap_cli"]
-	private let signed = ["Ergoptia-Remap-Core.app", "Ergoptia-Remap-Console.app", "bin/ergoptia_remap_cli"]
+	private static let core = Identifiers.App.name + "-Remap-Core", console = Identifiers.App.name + "-Remap-Console"
+	private static let cli = Identifiers.App.name.lowercased() + "_remap_cli"
+	private let helperProgram = "MacOS/\(Identifiers.App.name)-Runtime-Installer"
+	private let executables = ["\(core).app/Contents/MacOS/\(core)", "\(console).app/Contents/MacOS/\(console)", "bin/\(cli)"]
+	private let signed = [core + ".app", console + ".app", "bin/" + cli]
 
 	override func setUpWithError() throws {
 		folder = FileManager.default.temporaryDirectory.appendingPathComponent("inventory " + UUID().uuidString)
@@ -37,7 +39,7 @@ final class OwnedRuntimeProductInventoryTests: XCTestCase {
 	private func products(at root: URL) throws { for relative in executables { try write(relative, in: root) } }
 	private func helper() throws -> URL {
 		let app = folder.appendingPathComponent("Installer \(UUID().uuidString).app"), contents = app.appendingPathComponent("Contents")
-		try write("MacOS/Ergoptia-Runtime-Installer", in: contents)
+		try write(helperProgram, in: contents)
 		try write("Info.plist", in: contents, Data())
 		try write("_CodeSignature/CodeResources", in: contents, Data())
 		try products(at: contents.appendingPathComponent("Resources/OwnedRuntime"))
@@ -54,9 +56,9 @@ final class OwnedRuntimeProductInventoryTests: XCTestCase {
 	func testEachProductIsCheckedUnderItsOwnRole() throws {
 		try products(at: folder)
 		XCTAssertNoThrow(try check(folder))
-		XCTAssertEqual(asked, ["Ergoptia-Remap-Core.app": Identifiers.SigningIds.remapCore,
-							   "Ergoptia-Remap-Console.app": Identifiers.SigningIds.remapConsole,
-							   "ergoptia_remap_cli": Identifiers.SigningIds.remapCli])
+		XCTAssertEqual(asked, [Self.core + ".app": Identifiers.SigningIds.remapCore,
+							   Self.console + ".app": Identifiers.SigningIds.remapConsole,
+							   Self.cli: Identifiers.SigningIds.remapCli])
 		for name in signed {
 			let good = signatures
 			signatures.leaf = { [leaf] url, role in url.path.hasSuffix(name) ? Data("another signer".utf8) : good.leaf(url, role) ?? leaf }
@@ -112,7 +114,7 @@ final class OwnedRuntimeProductInventoryTests: XCTestCase {
 			assertRefused("without " + missing) { try check(app) }
 		}
 		let script = try helper()
-		try write("Contents/MacOS/Ergoptia-Runtime-Installer", in: script, Data("#!/bin/sh\n".utf8))
+		try write("Contents/" + helperProgram, in: script, Data("#!/bin/sh\n".utf8))
 		assertRefused("a script") { try check(script) }
 		let folderOnly = folder.appendingPathComponent("Installer")
 		try FileManager.default.moveItem(at: try helper(), to: folderOnly)
@@ -135,9 +137,9 @@ final class OwnedRuntimeProductInventoryTests: XCTestCase {
 		}
 		try bundle.write(to: module)
 		signatures.strictlyNamed = { $0 == module && $1 == Identifiers.SigningIds.installedPhysicalSource }
-		let descriptor = nextFreeDescriptor()
+		let filesBefore = openFileCount()
 		XCTAssertNoThrow(try check(module))
-		XCTAssertEqual(nextFreeDescriptor(), descriptor)
+		XCTAssertEqual(openFileCount(), filesBefore)
 		XCTAssertEqual(asked, ["installed_physical_source.so": Identifiers.SigningIds.installedPhysicalSource])
 		signatures.strictlyNamed = { _, _ in false }
 		assertRefused("changed after its signature") { try check(module) }

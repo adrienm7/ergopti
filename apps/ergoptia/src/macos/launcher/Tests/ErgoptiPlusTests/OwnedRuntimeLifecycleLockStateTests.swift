@@ -33,7 +33,7 @@ final class OwnedRuntimeLifecycleLockStateTests: XCTestCase {
 	}
 
 	func testOnlyTheInstallerMakesTheFileAndEveryoneReadsIt() throws {
-		let descriptor = nextFreeDescriptor()
+		let filesBefore = openFileCount()
 		assertRefused(.cleanupPending, "a reader waits for an install")
 		assertRefused(.cleanupPending, exclusive: true, "nothing to take")
 		XCTAssertFalse(FileManager.default.fileExists(atPath: path))
@@ -51,7 +51,7 @@ final class OwnedRuntimeLifecycleLockStateTests: XCTestCase {
 		let again = try acquire(create: true)
 		XCTAssertTrue(again.current(), "an existing file is taken as it is")
 		XCTAssertTrue(again.retire())
-		XCTAssertEqual(nextFreeDescriptor(), descriptor)
+		XCTAssertEqual(openFileCount(), filesBefore)
 	}
 
 	func testAFileChangedUnderTheLockEndsIt() throws {

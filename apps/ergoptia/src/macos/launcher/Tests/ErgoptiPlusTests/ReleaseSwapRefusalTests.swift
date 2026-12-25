@@ -49,12 +49,12 @@ final class ReleaseSwapRefusalTests: XCTestCase {
 	}
 
 	func testASecondSwapWaitsForNothingAndSaysWhy() throws {
-		let descriptor = nextFreeDescriptor()
+		let filesBefore = openFileCount()
 		var status: Int32 = 0
 		let text = try captured(STDERR_FILENO) { status = lock() }
 		XCTAssertEqual(status, held)
 		XCTAssertEqual(text, "Another release replacement owns the installation lease.\n")
-		XCTAssertEqual(nextFreeDescriptor(), descriptor)
+		XCTAssertEqual(openFileCount(), filesBefore)
 	}
 
 	func testEachArgumentOfASwapIsChecked() {
@@ -91,7 +91,7 @@ final class ReleaseSwapRefusalTests: XCTestCase {
 				XCTAssertEqual(mkdir(lease, 0o600), 0)
 			}),
 		]
-		let descriptor = nextFreeDescriptor()
+		let filesBefore = openFileCount()
 		for (name, change) in changes {
 			XCTAssertEqual(lock(), held)
 			try change()
@@ -100,7 +100,7 @@ final class ReleaseSwapRefusalTests: XCTestCase {
 			unlink(lease + "2")
 		}
 		XCTAssertEqual(lock(app: folder.path + "/absent/App.app"), unavailable)
-		XCTAssertEqual(nextFreeDescriptor(), descriptor, "a refusal closes what it opened")
+		XCTAssertEqual(openFileCount(), filesBefore, "a refusal closes what it opened")
 	}
 
 	// MARK: - The exclusive move
@@ -112,7 +112,7 @@ final class ReleaseSwapRefusalTests: XCTestCase {
 	func testAMoveNeedsBothFoldersAndNamesTheReasonOfARefusal() throws {
 		let source = folder.path + "/source", destination = folder.path + "/destination"
 		try FileManager.default.createDirectory(atPath: source, withIntermediateDirectories: false)
-		let descriptor = nextFreeDescriptor()
+		let filesBefore = openFileCount()
 		XCTAssertEqual(run("copy", source, destination), malformed)
 		XCTAssertEqual(run("move", folder.path + "/absent/a", destination), unavailable)
 		XCTAssertEqual(run("move", source, folder.path + "/absent/a"), unavailable)
@@ -124,7 +124,7 @@ final class ReleaseSwapRefusalTests: XCTestCase {
 		XCTAssertEqual(rmdir(destination), 0)
 		XCTAssertEqual(run("move", source, destination), 0)
 		XCTAssertTrue(FileManager.default.fileExists(atPath: destination))
-		XCTAssertEqual(nextFreeDescriptor(), descriptor)
+		XCTAssertEqual(openFileCount(), filesBefore)
 	}
 
 	/// A copy would leave two releases behind when it stops halfway: only a rename is tried.

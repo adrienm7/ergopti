@@ -122,9 +122,9 @@ final class ManagedCertificateReadingTests: XCTestCase {
 	}
 
 	func testEveryFileIsClosed() throws {
-		let descriptor = nextFreeDescriptor()
+		let filesBefore = openFileCount()
 		XCTAssertEqual(try load(file: write("one.pem", pem("a"))), ["a"])
 		assertRefused(file: try write("one.pem", "text"))
-		XCTAssertEqual(nextFreeDescriptor(), descriptor)
+		XCTAssertEqual(openFileCount(), filesBefore)
 	}
 }
