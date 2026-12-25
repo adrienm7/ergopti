@@ -20,14 +20,14 @@ function M.accepted(fn, ...)
 	return ok and (result == 0 or result == true) and err == nil
 end
 
---- Requires optional originating-source admission to acknowledge literal true.
+--- Requires optional originating-source admission to acknowledge literal true,
+--- for a request that did not end while it was asked (a cancelled one ended too).
 --- @param request table
 --- @return boolean
 function M.authorized(request)
-	if request.cancelled or request.terminal then return false end
-	if request.options.authorized == nil then return true end
-	local ok, value = pcall(request.options.authorized)
-	return ok and value == true
+	local ok, value = true, true
+	if request.options.authorized ~= nil then ok, value = pcall(request.options.authorized) end
+	return ok and value == true and not request.terminal
 end
 
 --- Whether the child's input owner, when it has one, has finished with its source.

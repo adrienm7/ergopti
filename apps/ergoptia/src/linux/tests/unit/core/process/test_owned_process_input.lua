@@ -122,6 +122,20 @@ h.describe("owned process input: what it accepts", function()
 		end, function(input) input.on_subscribe = function() input.finish({ ok = false }); return true end end)
 	end)
 
+	h.it("(process-input) starts nothing when the feed fails while the caller is asked", function()
+		for lost_at = 1, 3 do
+			local asked, input_of = 0, nil
+			with_fed({ timeout_ms = 5, authorized = function()
+				asked = asked + 1
+				if asked == lost_at then input_of.finish({ ok = false }) end
+				return true
+			end }, function(w, _, child)
+				w.acknowledge()
+				h.assert_eq({ child.started, w.program, child.result.error, child:is_settled() }, { false, nil, FAILED, true }, "lost at " .. lost_at)
+			end, function(input) input_of = input end)
+		end
+	end)
+
 	h.it("(process-input) refuses the rest of a bad request, and gives the pipe back", function()
 		with_fed({ owner = "" }, function(w, input, child)
 			h.assert_eq({ child.error, child:is_settled(), input.cancels, w.calls }, { "a process owner is required", false, 1, { "close stdin" } })
