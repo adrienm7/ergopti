@@ -465,7 +465,7 @@ _CrashReport_WorkerDone(ReleaseDedup, ExitCode, Stdout, Stderr) {
 	Text := Trim(Stdout . "`n" . Stderr)
 	if (ExitCode = 0 and RegExMatch(Text, "m)^OK:(.+)$", &Match)) {
 		try LoggerSuccess("CrashReporter", "Crash report saved by worker: {1}.", Match[1])
-		try NotifierSend(Match[1], Map("title", t("crash.report.saved_title"), "level", "info"))
+		try NotifierSend(Match[1], Map("title", t("crash.report.saved_title")))
 		; The worker writes the report out of process; the cap is enforced here,
 		; where the logger owns the folder.
 		try CrashReport_PruneReports()
