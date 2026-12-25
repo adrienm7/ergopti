@@ -18,9 +18,18 @@ _LOUP_Reset() {
 	global _LOUP_Set, _LLM_ManagedBootstrap
 	_LLM_ManagedBootstrap := 0
 	_LOUP_Set := {Checking: false, Ready: true, Receipt: Map("ok", true, "names", Map("a:1", true, "b:2", true)),
-		Deleted: Map(), Cancelled: true, Answers: [], Attributes: "D", Root: A_Args[1] . "\managed"}
+		Deleted: Map(), Cancelled: true, Answers: [], Attributes: "D", Root: _LOUP_LongPath(A_Args[1]) . "\managed"}
 	if DirExist(_LOUP_Set.Root)
 		DirDelete(_LOUP_Set.Root, true)
+}
+
+; The uninstall compares long names, and a hosted machine gives its temporary
+; folder as a short one (RUNNER~1).
+_LOUP_LongPath(Folder) {
+	Size := DllCall("Kernel32\GetLongPathNameW", "Str", Folder, "Ptr", 0, "UInt", 0, "UInt"), Name := Buffer(Size * 2, 0)
+	if !Size || !DllCall("Kernel32\GetLongPathNameW", "Str", Folder, "Ptr", Name, "UInt", Size, "UInt")
+		throw OSError(A_LastError, "GetLongPathNameW")
+	return StrGet(Name)
 }
 
 LoggerInfo(Tag, Text, Values*) => _LOUP_Log("info", Tag, Text, Values)
