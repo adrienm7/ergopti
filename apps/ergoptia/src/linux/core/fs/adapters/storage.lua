@@ -413,7 +413,8 @@ local function owned_decimal_identity(token)
 	-- An exponent too large to count exactly never reaches this comparison equal:
 	-- its value reads back as infinite or as zero.
 	local kept = digits:match("^(.-)0*$")
-	return string.format("%s%se%.0f", sign, kept, tonumber(exponent) - #fractional + #digits - #kept)
+	-- The same digits at the same place of the decimal point are the same value.
+	return string.format("%s%se%.0f", sign, kept, tonumber(exponent) - #fractional + #digits)
 end
 
 --- Checks only raw numeric receipts outside escaped JSON strings.
@@ -699,13 +700,10 @@ function M.restore_owned(owner, receipt)
 		record.pending, gate.debt = true, record
 		if not owned_storage_settle(record) then return false end
 		if not record.forward or record.effect == false then owned_close(gate, record); return true end
-		local current, document, proof
+		-- A retry owes no more settlement: nothing ran since its authority was checked.
 		if record.inverse == nil then
-			current, document, proof = owned_store_source()
-			if not current then return false end
-		end
-		if not owned_live(record) then return false end
-		if record.inverse == nil then
+			local current, document, proof = owned_store_source()
+			if not current or not owned_live(record) then return false end
 			-- The file tells what a write of unknown outcome did.
 			if record.effect == nil then
 				if current.content == record.before.content then
@@ -921,8 +919,8 @@ local function released_source_commit(updates, clear_all, expected)
 		record.publication_effect = _flush(record.candidate, admit)
 		if _ordinary_debt == nil then
 			-- No rename started: nothing is owed, and the file is what the store answers.
-			local current = record.readback()
-			if current then owned_cache_source(current) end
+			-- A file that cannot be read raises here, which refuses all the same.
+			owned_cache_source(assert(record.readback()))
 			return false
 		end
 		if not settle_ordinary_record(record) or record.outcome ~= "ack" then return false end
