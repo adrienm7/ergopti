@@ -1063,4 +1063,47 @@ public class KeyboardTest {
 		tap(Board.UNDO, null);
 		Assert.assertEquals("Personnalisé", Center.name("back:3*2"));
 	}
+
+	/** The widths of the last row, Space aside, then Space. */
+	void even(String shape) throws Exception {
+		Board b = (Board) g("board");
+		float y = 0,
+			one = 0,
+			space = 1e9f;
+		for (Board.Key q : b.keys) y = Math.max(y, q.y);
+		for (Board.Key q : b.keys) {
+			if (q.y < y - .01f) continue;
+			if (q.kind == Board.SPACE) space = Math.min(space, q.w);
+			else if (one == 0) one = q.w;
+			else Assert.assertEquals(shape, one, q.w, .01f);
+		}
+		Assert.assertTrue(shape + " " + space + " " + one, space > one * 1.4f);
+	}
+
+	@Test
+	@Config(qualifiers = "w700dp-h780dp-night-420dpi")
+	public void evenOpen() throws Exception {
+		start(1838);
+		for (String shape : Store.SHAPES) {
+			Store.prefs(k).edit().putString("shapeOpen", shape).commit();
+			ShadowLooper.idleMainLooper();
+			lay();
+			even(shape);
+		}
+	}
+
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
+	public void evenFolded() throws Exception {
+		start(1170);
+		for (String[] m : Bottom.MODELS) {
+			Store.prefs(k).edit().putString("rowFold", m[2]).commit();
+			ShadowLooper.idleMainLooper();
+			lay();
+			even(m[0]);
+			shot(fr, "even_" + m[0].charAt(0));
+		}
+		tap(Board.ALT, null);
+		shot(fr, "even_alt");
+	}
 }

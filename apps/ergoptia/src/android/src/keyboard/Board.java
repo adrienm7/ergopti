@@ -1,6 +1,7 @@
 package keyboard;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 /** Where every key goes. Positions are in key units; the view scales them. */
@@ -140,9 +141,13 @@ final class Board {
 		int cutAt = -1;
 		for (int i = 0; i < all.size(); i++) if (all.get(i).id.equals("|")) cutAt = i;
 		if (gap > 0 && cutAt > 0 && cutAt < all.size() - 1) {
+			b.even(bottom, Arrays.asList(all.subList(0, cutAt), all.subList(cutAt + 1, all.size())), 7.25f, 7.75f);
 			b.bottom(all.subList(0, cutAt), 0, 7.25f);
 			b.bottom(all.subList(cutAt + 1, all.size()), 7.25f + gap, 7.75f);
-		} else b.bottom(all, 0, 15 + gap);
+		} else {
+			b.even(bottom, Arrays.asList(all), 15 + gap);
+			b.bottom(all, 0, 15 + gap);
+		}
 		b.rows++;
 		return b;
 	}
@@ -221,9 +226,13 @@ final class Board {
 			rows = b.rows;
 		b.extra(l, w, true);
 		if (gap > 0 && cutAt > 0 && cutAt < all.size() - 1) {
+			b.even(bottom, Arrays.asList(all.subList(0, cutAt), all.subList(cutAt + 1, all.size())), half, w - half - gap);
 			b.bottom(all.subList(0, cutAt), 0, half);
 			b.bottom(all.subList(cutAt + 1, all.size()), half + gap, w - half - gap);
-		} else b.bottom(all, 0, w);
+		} else {
+			b.even(bottom, Arrays.asList(all), w);
+			b.bottom(all, 0, w);
+		}
 		for (int i = from; i < b.keys.size(); i++) b.keys.get(i).y -= rows - b.deep;
 		b.deep += b.rows - rows + 1;
 		b.rows++;
@@ -355,7 +364,9 @@ final class Board {
 		b.width = cols;
 		b.rows++;
 		b.extra(l, cols, false);
-		b.bottom(b.last(bottom, l, digits), 0, cols);
+		List<Bottom.Cell> thumbs = b.last(bottom, l, digits);
+		b.even(bottom, Arrays.asList(thumbs), cols);
+		b.bottom(thumbs, 0, cols);
 		b.rows++;
 		return b;
 	}
@@ -368,7 +379,10 @@ final class Board {
 			for (int i = 0; i < r.length; i++) b.put(TEXT, r[i], i * u, u);
 			b.rows++;
 		}
-		b.bottom(Bottom.parse("page:1.6,emoji:1.2,space:4,word:1.2,back:1.5,enter:1.5"), 0, 11);
+		String row = Bottom.EVEN + "page,emoji,space,word,back,enter";
+		List<Bottom.Cell> thumbs = Bottom.parse(row);
+		b.even(row, Arrays.asList(thumbs), 11);
+		b.bottom(thumbs, 0, 11);
 		b.rows++;
 		return b;
 	}
@@ -406,15 +420,44 @@ final class Board {
 		return r;
 	}
 
+	/** The one width of the keys of the last row, Space aside; 0 when each keeps its own. */
+	private float same;
+	/** Space is at least this many keys wide, and a key at most this many units, so that Space takes what is left. */
+	private static final float SPACE_LEAST = 1.5f,
+		SAME_MOST = 1.3f;
+
+	/** Finds the width that suits every part of the last row: a list of cells and the units it fills. */
+	private void even(String row, List<List<Bottom.Cell>> parts, float... widths) {
+		if (!row.startsWith(Bottom.EVEN)) return;
+		same = SAME_MOST;
+		for (int i = 0; i < widths.length; i++) {
+			int others = 0,
+				spaces = 0;
+			for (Bottom.Cell c : parts.get(i))
+				if (c.id.equals("space")) spaces++;
+				else if (!c.id.equals("|")) others++;
+			if (spaces > 0) same = Math.min(same, widths[i] / (others + SPACE_LEAST * spaces));
+		}
+	}
+
 	private void bottom(List<Bottom.Cell> l, float from, float w) {
 		float sum = 0,
 			x = from;
-		for (Bottom.Cell c : l) if (!c.id.equals("|")) sum += c.w;
-		for (Bottom.Cell c : l)
-			if (!c.id.equals("|")) {
-				put(Bottom.kind(c.id), c.text, x, (c.w * w) / sum).label = c.label;
-				x += (c.w * w) / sum;
-			}
+		int others = 0,
+			spaces = 0;
+		for (Bottom.Cell c : l) {
+			if (c.id.equals("|")) continue;
+			sum += c.w;
+			if (c.id.equals("space")) spaces++;
+			else others++;
+		}
+		for (Bottom.Cell c : l) {
+			if (c.id.equals("|")) continue;
+			float wide = (c.w * w) / sum;
+			if (same > 0) wide = spaces == 0 ? w / others : c.id.equals("space") ? (w - others * same) / spaces : same;
+			put(Bottom.kind(c.id), c.text, x, wide).label = c.label;
+			x += wide;
+		}
 	}
 
 	/** The letters whose key the drawn keyboard lacks: under the thumbs of a split one, or beyond its columns. */

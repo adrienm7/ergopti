@@ -8,6 +8,8 @@ final class Bottom {
 
 	static final String ISO = "alt:1.5,emoji:1.2,shift:1.3,space:3.25,|,space:2,back:1.7,word:1.5,alt:1.3,globe:1.25";
 	static final String COMPACT = "alt:1.3,emoji:1,shift:1.5,star:1.2,space:2.9,back:1.6,word:1.1,enter:1.4";
+	/** Put before a row, it gives its keys one width, Space aside. */
+	static final String EVEN = "even,";
 	/** Ready-made rows: name, why, row. */
 	static final String[][] MODELS = {
 		{

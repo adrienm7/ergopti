@@ -22,6 +22,10 @@ import java.util.Set;
 /** Draws the keyboard and turns touches into keys. It never touches the text itself: Host does. */
 final class KeyboardView extends View {
 
+	/** What is written on the AltGr key; the first one is a drawing. */
+	static final String[] THIRDS = { "icon", "AltGr", "Alt", "⇮", "#€@" },
+		THIRD_NAMES = { "Icône de couches", "AltGr", "Alt", "⇮", "#€@" };
+	private String third = THIRDS[0];
 	static final int HOLD_MS = 320;
 
 	interface Host {
@@ -311,7 +315,9 @@ final class KeyboardView extends View {
 		String center = compact || sym ? "" : s.getString("center" + e, "");
 		float least = Center.gap(center);
 		gap = Math.max(least, (cut * 15) / (1 - cut));
-		String row = s.getString("row" + e, open ? Bottom.ISO : Bottom.COMPACT);
+		String row =
+			(s.getBoolean("even" + e, true) ? Bottom.EVEN : "") + s.getString("row" + e, open ? Bottom.ISO : Bottom.COMPACT);
+		third = s.getString("third", THIRDS[0]);
 		board = sym
 			? Board.signs()
 			: compact
@@ -489,9 +495,9 @@ final class KeyboardView extends View {
 				if (!a.isEmpty() && !small) text(c, a, r.right - 8 * dp, r.bottom - 9 * dp, t, 14 * dp, colors.dim, false);
 				if (!u.isEmpty() && !small) text(c, u, r.left + 8 * dp, r.top + 9 * dp, t, 14 * dp, colors.dim, false);
 			} else if (k.kind == Board.SPACE) text(c, layout.name, x, y, 13 * dp, w, colors.dim, false);
-			else if (k.kind == Board.ALT || k.kind == Board.PAGE || k.kind == Board.STAR) text(
+			else if ((k.kind == Board.ALT && !third.equals(THIRDS[0])) || k.kind == Board.PAGE || k.kind == Board.STAR) text(
 				c,
-				k.kind == Board.ALT ? "AltGr" : k.kind == Board.STAR ? "★" : sym ? "abc" : "?123",
+				k.kind == Board.ALT ? third : k.kind == Board.STAR ? "★" : sym ? "abc" : "?123",
 				x,
 				y,
 				k.kind == Board.STAR ? Math.min(big, 22 * dp) : 14 * dp,
@@ -552,6 +558,8 @@ final class KeyboardView extends View {
 				return Icons.ENTER;
 			case Board.GLOBE:
 				return Icons.GLOBE;
+			case Board.ALT:
+				return Icons.LAYERS;
 			case Board.DELETE:
 				return Icons.DELETE;
 			case Board.ARROW_UP:

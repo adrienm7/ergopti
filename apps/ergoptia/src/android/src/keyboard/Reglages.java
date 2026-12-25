@@ -632,8 +632,11 @@ public final class Reglages
 			"Ses touches, de gauche à droite",
 			"− et + changent la largeur, les flèches déplacent. Dictée, emojis, copier, réglages ou un texte au choix : tout peut s’ajouter."
 		);
+		final String even = "even" + state();
+		ui.toggle("Même largeur pour toutes", "Espace prend la place qui reste", even, true, again);
 		LinearLayout l = new LinearLayout(this);
 		l.setOrientation(LinearLayout.VERTICAL);
+		LinearLayout card = ui.column();
 		ui.put(l);
 		final List<Bottom.Cell> cells = Bottom.parse(prefs.getString(line, row));
 		ask.lines(
@@ -641,11 +644,35 @@ public final class Reglages
 			cells,
 			new Act() {
 				void run() {
-					prefs.edit().putString(line, Bottom.write(cells)).apply();
+					// Setting one width by hand asks for keys that differ.
+					List<Float> now = widths(cells),
+						was = widths(Bottom.parse(prefs.getString(line, row)));
+					boolean wider = now.size() == was.size() && !now.equals(was);
+					SharedPreferences.Editor e = prefs.edit().putString(line, Bottom.write(cells));
+					if (wider && prefs.getBoolean(even, true)) e.putBoolean(even, false);
+					e.apply();
 				}
 			}
 		);
+		ui.into(card);
+		ui.choice(
+			"Touche AltGr",
+			"Ce qui est dessiné dessus",
+			"third",
+			KeyboardView.THIRDS,
+			KeyboardView.THIRD_NAMES,
+			KeyboardView.THIRDS[0],
+			null
+		);
 		ui.begin(body);
+	}
+
+	/** The widths of the keys but Space, whatever their order. */
+	private static List<Float> widths(List<Bottom.Cell> cells) {
+		List<Float> w = new ArrayList<Float>();
+		for (Bottom.Cell c : cells) if (!c.id.equals("space")) w.add(c.w);
+		java.util.Collections.sort(w);
+		return w;
 	}
 
 	/** The keys between the two hands: a model, then each row as the user wants it. */
