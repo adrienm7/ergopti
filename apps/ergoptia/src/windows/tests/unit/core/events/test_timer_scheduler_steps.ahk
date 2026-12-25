@@ -34,6 +34,7 @@ _TimerStep_Arm() {
 		"after for -1", "ValueError DelaySec must be greater than zero. at _TimerAdapterDurationMs |" . P.Idle,
 		"after for 4294968", "ValueError DelaySec exceeds the native timer range. at _TimerAdapterDurationMs |" . P.Idle,
 		"after for 0.0001", "ValueError DelaySec must resolve to 1-4294967295 milliseconds. at _TimerAdapterDurationMs |" . P.Idle,
+		"after for 9007199254740.5", "ValueError DelaySec exceeds the native timer range. at _TimerAdapterDurationMs |" . P.Idle,
 		"after for 1.0000000000000001e+300", "ValueError DelaySec is not finite or exceeds the timer ceiling. at _TimerAdapterDurationMs |" . P.Idle,
 		"after longest", "handle ArmEpoch=1 Fired=0 Fn=set Interval=-4294967295 Kind=after PrimaryArmed=1 Priority=0 RequeueSerial=0 UserCallback=set WrapperEpoch=1 | timer(-4294967295)" . P.One,
 		"after without a callback", "TypeError TimerAfter requires a callable callback. at TimerAfter |" . P.Idle,
@@ -44,13 +45,14 @@ _TimerStep_Arm() {
 		"every for -1", "ValueError IntervalSec must be greater than zero. at _TimerAdapterDurationMs |" . P.Idle,
 		"every for 4294968", "ValueError IntervalSec exceeds the native timer range. at _TimerAdapterDurationMs |" . P.Idle,
 		"every for 0.0001", "ValueError IntervalSec must resolve to 1-4294967295 milliseconds. at _TimerAdapterDurationMs |" . P.Idle,
+		"every for 9007199254740.5", "ValueError IntervalSec exceeds the native timer range. at _TimerAdapterDurationMs |" . P.Idle,
 		"every for 1.0000000000000001e+300", "ValueError IntervalSec is not finite or exceeds the timer ceiling. at _TimerAdapterDurationMs |" . P.Idle,
 		"every longest", "handle ArmEpoch=1 Fired=0 Fn=set Interval=4294967295 Kind=every UserCallback=set WrapperEpoch=1 | timer(4294967295)" . P.One,
 		"every without a callback", "TypeError TimerEvery requires a callable callback. at TimerEvery |" . P.Idle,
 		"after priority not a number", "TypeError TimerAfter priority must be an integer. at TimerAfter |" . P.Idle,
 		"refused beside another", "Error timer 1 refused at SetTimer | timer(5) timer(0)" . P.One,
 		"another kept", "1 | timer(5) timer(0)" . P.One,
-		"refused itself", "Error timer 1 refused at SetTimer | timer(5) timer(0)" . P.Idle]
+		"refused itself", "Error timer 1 refused at SetTimer | timer(5) timer(0)" . P.One]
 }
 
 ; One-shot timers armed again.
@@ -74,6 +76,7 @@ _TimerStep_Restart() {
 _TimerStep_Asleep() {
 	P := TimerStepPiece
 	return ["asleep", P.After . " | timer(-250)" . P.One,
+		"asleep with the first priority", "handle ArmEpoch=1 Fired=0 Fn=set Interval=-2000 Kind=after PrimaryArmed=0 Priority=1 RequeueSerial=1 RequeuedFn=set UserCallback=set WrapperEpoch=1 | timer(-250,1)" . P.One,
 		"asleep with a priority", "handle ArmEpoch=1 Fired=0 Fn=set Interval=-2000 Kind=after PrimaryArmed=0 Priority=6 RequeueSerial=1 RequeuedFn=set UserCallback=set WrapperEpoch=1 | timer(-250,6)" . P.One,
 		"asleep, restarted", "handle ArmEpoch=2 Fired=0 Fn=set Interval=-3000 Kind=after PrimaryArmed=1 Priority=6 RequeueSerial=2 UserCallback=set WrapperEpoch=1 | timer(0) timer(-3000,6)" . P.One,
 		"asleep once", P.After . " | timer(-250)" . P.One,
@@ -117,7 +120,9 @@ _TimerStep_Cancel() {
 ; Timers whose callback keeps its identity.
 _TimerStep_Native() {
 	P := TimerStepPiece
-	return ["one shot 250", "1 | timer(-250) open" . P.Idle,
+	return ["two arguments", "handle Fired=0 | port(5)" . P.One,
+		"three arguments", "handle Fired=0 Priority=1 | port(5) port(5,1) | live 2/2 critical 0",
+		"one shot 250", "1 | timer(-250) open" . P.Idle,
 		"one shot -250", "1 | timer(-250) open" . P.Idle,
 		"one shot 0", "1 | timer(-1) open" . P.Idle,
 		"one shot 0.40000000000000002", "1 | timer(-1) open" . P.Idle,
@@ -132,6 +137,7 @@ _TimerStep_Native() {
 		"callback every 5", "1 | timer(5) open" . P.Idle,
 		"callback every -5", "1 | timer(-5) open" . P.Idle,
 		"callback every 0", "1 | timer(0) open" . P.Idle,
+		"callback every 4294967295", "1 | timer(4294967295) open" . P.Idle,
 		"callback every 1.5", "ValueError TimerSetCallback requires an integer native timer period at TimerSetCallback |" . P.Idle,
 		"callback every x", "ValueError TimerSetCallback requires an integer native timer period at TimerSetCallback |" . P.Idle,
 		"callback every 4294967296", "ValueError TimerSetCallback requires an integer native timer period at TimerSetCallback |" . P.Idle,
