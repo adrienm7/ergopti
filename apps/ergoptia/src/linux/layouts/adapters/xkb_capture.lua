@@ -900,6 +900,8 @@ function M.inverse_current(receipt, cached)
 			and (not owned.desktop_generation or _source_generation == owned.desktop_epoch
 				and _backend.source_group == owned.source_getter)
 	end
+	-- A lost owner reads nothing: the desktop's next answer belongs to its successor.
+	if not same_owner() then return refuse() end
 	if cached ~= true then
 		-- Reading either identity moves its generation once the group changed,
 		-- which same_owner() then sees.

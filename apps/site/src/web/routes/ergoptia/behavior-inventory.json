@@ -201,7 +201,7 @@
 				{
 					"file": "apps/ergoptia/src/linux/layouts/adapters/xkb_capture.lua",
 					"symbol": "local function resolve_press(keycode)",
-					"sha256": "c6a09897f0d23d2f6b1b45cb7d661f17f4c3d75fb635b65c21b0dec9a7ce49e4"
+					"sha256": "ebba69f4d9b9fdac4e1dcb6e2d52edaf35739a65995e2aed112364b3fa668411"
 				},
 				{
 					"file": "apps/ergoptia/src/linux/platform/input/keyboard_hook.lua",
@@ -256,7 +256,7 @@
 				{
 					"file": "apps/ergoptia/src/linux/layouts/adapters/xkb_capture.lua",
 					"symbol": "local function resolve_press(keycode)",
-					"sha256": "c6a09897f0d23d2f6b1b45cb7d661f17f4c3d75fb635b65c21b0dec9a7ce49e4"
+					"sha256": "ebba69f4d9b9fdac4e1dcb6e2d52edaf35739a65995e2aed112364b3fa668411"
 				}
 			]
 		}
@@ -303,7 +303,7 @@
 				{
 					"file": "apps/ergoptia/src/linux/layouts/adapters/xkb_capture.lua",
 					"symbol": "local function resolve_press(keycode)",
-					"sha256": "c6a09897f0d23d2f6b1b45cb7d661f17f4c3d75fb635b65c21b0dec9a7ce49e4"
+					"sha256": "ebba69f4d9b9fdac4e1dcb6e2d52edaf35739a65995e2aed112364b3fa668411"
 				},
 				{
 					"file": "apps/ergoptia/src/linux/platform/input/keyboard_hook.lua",
