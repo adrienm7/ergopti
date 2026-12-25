@@ -91,6 +91,21 @@ _LMOE_Guards() {
 }
 Test("local models edge: requests are asked outside Critical, slots freed inside", _LMOE_Guards)
 
+_LMOE_RetryLevel() {
+	_LSMC_With(_Body)
+	_Body(World) {
+		World.Probe()
+		Levels := []
+		World.Owner.DefineProp("_Poll", {Call: (*) => Levels.Push(A_IsCritical)})
+		Critical("On")
+		try World.Owner.RetryPending()
+		finally Critical("Off")
+		AssertEqual(1, Levels.Length)
+		AssertEqual(0, Levels[1], "the walk over the owed requests lets the keyboard through")
+	}
+}
+Test("local models edge: a retry walks its requests outside the caller's Critical", _LMOE_RetryLevel)
+
 _LMOE_Native() {
 	World := _LSMC_World()
 	AssertTrue(World.Owner._NativeRequest() is CurlAsyncRequest, "without a port, the driver's own request")
