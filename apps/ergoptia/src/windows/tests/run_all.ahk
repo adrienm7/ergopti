@@ -1303,6 +1303,7 @@ _LogBootProgress("loading menu_llm/persist")
 #Include unit/ai/menu/test_off_variant_menus.ahk
 #Include unit/ai/menu/test_ai_graph_off.ahk
 #Include unit/ai/settings/test_scope_reset_rows.ahk
+#Include unit/ai/settings/test_service_data_edges.ahk
 #Include meta/ai/menu/test_locale_source.ahk
 #Include unit/ai/servers/test_ollama_port_boundary.ahk
 #Include meta/ai/servers/test_ollama_port_owner.ahk
@@ -1401,6 +1402,7 @@ _LogBootProgress("loading gestures modules")
 #Include unit/ai/actions/test_agent_payload_bytes.ahk
 #Include unit/ai/actions/test_agent_connectors.ahk
 #Include unit/ai/actions/test_agent_connector_refusals.ahk
+#Include unit/ai/actions/test_agent_connector_records.ahk
 #Include unit/ai/actions/test_agent_tools_folder_list.ahk
 #Include unit/ai/actions/test_agent_learning_store.ahk
 #Include unit/ai/actions/test_agent_settings_and_backends.ahk
@@ -1418,10 +1420,12 @@ _LogBootProgress("loading gestures modules")
 #Include unit/ai/api/test_remote_formats.ahk
 #Include unit/ai/api/test_backboard_exchange_ownership.ahk
 #Include unit/ai/api/test_backboard_exchange_answers.ahk
+#Include unit/ai/api/test_backboard_owner_release.ahk
 #Include unit/ai/api/test_remote_formats_malformed_answers.ahk
 #Include unit/ai/prediction/test_live_mode.ahk
 #Include unit/ai/prediction/test_live_mode_rules.ahk
 #Include unit/ai/prediction/test_engine_transcripts.ahk
+#Include unit/ai/prediction/test_engine_timer_limits.ahk
 #Include unit/ai/prediction/test_engine_port_contracts.ahk
 #Include unit/ai/prediction/test_hotstring_tooltip_hold.ahk
 #Include unit/shortcuts/engine/test_send_input_actions.ahk
