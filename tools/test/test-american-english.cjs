@@ -112,6 +112,8 @@ const KEPT = {
 	'b/competitors.json': '{ "key": "open-licence", "id": "colour-tool" }',
 	'c.md':
 		'It concludes: "insufficient evidence from randomised\ncontrolled trials was found", in 2012.',
+	'a/learn/fr/b.md': '## Quelle touche utiliser ?',
+	'README.fr.md': '## Licence',
 	'a/locales/no.json': '{ "k": "Kontroller ruten for modeller" }',
 	'a/locales/en.json': '{ "k": "leave words such as “theatre” unchanged" }'
 };
