@@ -20,7 +20,10 @@ const recipes = () => [
 		title: 'Add it',
 		source: 'docs/how-to/add.md',
 		summary: 'A [link](x.md) to `code` and **more**:\nsecond line.\n\nOther paragraph.',
-		sections: [{ heading: 'One  Two, three!', markdown: 'body one' }, { heading: 'Último_x-1', markdown: 'b' }]
+		sections: [
+			{ heading: 'One  Two, three!', markdown: 'body one' },
+			{ heading: 'Último_x-1', markdown: 'b' }
+		]
 	},
 	{
 		name: 'bare',
@@ -29,7 +32,13 @@ const recipes = () => [
 		summary: 'No end of sentence here',
 		sections: []
 	},
-	{ name: 'second', title: 'S', source: 'docs/how-to/s.md', summary: 'v1.2 works. And more.', sections: [] }
+	{
+		name: 'second',
+		title: 'S',
+		source: 'docs/how-to/s.md',
+		summary: 'v1.2 works. And more.',
+		sections: []
+	}
 ];
 const APP = {
 	name: 'app',

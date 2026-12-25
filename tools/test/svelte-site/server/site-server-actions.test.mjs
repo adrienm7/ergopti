@@ -46,7 +46,7 @@ const CATALOGUE = {
 const WORDS = {
 	'sg_actions.sg_order.header.own_part_one': "## L'app",
 	'sg_actions.sg_order.header.edit': "Édition d'un texte en C#",
-	'sg_actions.win': '🪟 Window of d\'un',
+	'sg_actions.win': "🪟 Window of d'un",
 	'sg_actions.copy': '📋 aa Copy  in   C#',
 	'sg_actions.copy_mac': 'Aa AA Copy in C#',
 	'sg_actions.sticky_a': 'Sticky {1}',
@@ -103,7 +103,10 @@ test('only a byte order mark at the start of the catalogue is dropped', async ()
 
 test('the list follows the pickers, part by part', async () => {
 	const { actionList } = await load();
-	assert.match(reads.at(-1)[0], /^\/repo\/ergoptia\.shared\/shortcuts\/data\/actions\/actions\.toml$/);
+	assert.match(
+		reads.at(-1)[0],
+		/^\/repo\/ergoptia\.shared\/shortcuts\/data\/actions\/actions\.toml$/
+	);
 	assert.equal(reads.at(-1)[1], 'utf8');
 	const all = ['windows', 'macos', 'linux'];
 	assert.deepEqual(actionList('fr'), {

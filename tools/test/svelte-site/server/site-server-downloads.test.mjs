@@ -69,10 +69,7 @@ test('the installer comes from the released branch, a copy of the site from dev'
 		released.INSTALL_COMMAND,
 		'curl -fsSL "https://raw.githubusercontent.com/adrienm7/ergopti/main/path/ergopti.linux.xkb_installation/install.sh" | env BRANCH="main" bash'
 	);
-	assert.equal(
-		released.UNINSTALL_COMMAND,
-		`${released.INSTALL_COMMAND} -s -- --uninstall --yes`
-	);
+	assert.equal(released.UNINSTALL_COMMAND, `${released.INSTALL_COMMAND} -s -- --uninstall --yes`);
 	const copy = await load(true);
 	assert.match(copy.INSTALL_COMMAND, /ergopti\/dev\/.*BRANCH="dev" bash$/);
 	assert.deepEqual(

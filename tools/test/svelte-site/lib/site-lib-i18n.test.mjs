@@ -14,11 +14,8 @@ import { openSite, run } from '../../../mutation/modules/svelte-site/index.mjs';
 
 const NB = '\u00a0';
 
-/** The translator's texts and refusals. */
-async function checkTranslator() {
-	const site = openSite();
-	const core = await site.import('lib/i18n/core.js');
-
+/** Product names and the spaces of French. */
+async function checkText(core) {
 	const manifest = {
 		text_placeholders: { _comment: 'a note.about', app: 'soft.display' },
 		products: { soft: { current: { display: 'Tool', empty: '', count: 3 } } }
@@ -56,7 +53,11 @@ async function checkTranslator() {
 	assert.deepEqual(core.withFrenchSpaces({ a: ['x :', { b: 'y ?' }] }), {
 		a: [`x${NB}:`, { b: `y${NB}?` }]
 	});
+}
 
+/** The lookup, the slots, the counts and the lists of a catalogue. */
+function checkCatalogue(core) {
+	const names = { app: 'Tool', b_2: 'Other' };
 	const catalogue = {
 		_note: 'ignored',
 		site: { numbers: ['zero', 'one', 'élan', 4] },
@@ -127,7 +128,11 @@ async function checkTranslator() {
 	assert.equal(number(1234.5), '1,234.5');
 	assert.equal(number(0.5, { style: 'percent' }), '50%');
 	assert.equal(number(1234.5), '1,234.5', 'the formatter of other options is not reused');
+}
 
+/** The site's own two catalogues. */
+async function checkSite(core) {
+	const site = openSite();
 	// The site's own translator: both catalogues, their number rules and French spaces.
 	const { translator } = await site.import('lib/i18n/index.js');
 	const fr = translator('fr');
@@ -135,9 +140,11 @@ async function checkTranslator() {
 	assert.equal(translator().locale, 'en-GB');
 	assert.equal(translator('en').number(1234.5), '1,234.5');
 	assert.equal(fr.number(1234.5), '1\u202f234,5');
-	const source = (await import('../../../../apps/site/src/web/lib/i18n/locales/fr.json', {
-		with: { type: 'json' }
-	})).default;
+	const source = (
+		await import('../../../../apps/site/src/web/lib/i18n/locales/fr.json', {
+			with: { type: 'json' }
+		})
+	).default;
 	const signed = core.catalogueKeys(source).find((key) => {
 		const value = key.split('.').reduce((node, part) => node[part], source);
 		return typeof value === 'string' && / [:?]/.test(value) && !value.includes('{');
@@ -209,7 +216,10 @@ async function checkPageLanguage() {
 
 // One run only: a later run of the harness would clear an earlier failure.
 await run('site i18n', async () => {
-	await checkTranslator();
+	const core = await openSite().import('lib/i18n/core.js');
+	await checkText(core);
+	checkCatalogue(core);
+	await checkSite(core);
 	await checkLanguages();
 	await checkPageLanguage();
 });

@@ -143,5 +143,8 @@ test('a table names its rows and marks the columns of measures', async () => {
 			'<td class="measure gauged"><span>1&#38;</span><span class="gauge" aria-hidden="true" style="--share:12.5%"></span></td>' +
 			'<td class="measure"><span>2</span></td></tr></tbody></table></div>\n'
 	);
-	assert.match(table('c', ['a'], [['1'], ['2']]), /<\/tr><tr><th scope="row">2<\/th><\/tr><\/tbody>/);
+	assert.match(
+		table('c', ['a'], [['1'], ['2']]),
+		/<\/tr><tr><th scope="row">2<\/th><\/tr><\/tbody>/
+	);
 });

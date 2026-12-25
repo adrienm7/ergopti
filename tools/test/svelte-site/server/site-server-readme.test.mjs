@@ -31,7 +31,10 @@ test('the tables are those of the page when it gives a renderer', async () => {
 	const { renderReadme } = await loadServerModule('readme.server.js');
 	const markdown = '| a |\n| - |\n| 1 |\n';
 	assert.match(renderReadme(markdown, same), /^<table>/);
-	assert.equal(renderReadme(markdown, same, 'en', () => 'mine'), 'mine');
+	assert.equal(
+		renderReadme(markdown, same, 'en', () => 'mine'),
+		'mine'
+	);
 });
 
 const legal = () =>

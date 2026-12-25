@@ -15,9 +15,7 @@ import { loadServerModule } from '../support/mutation-site-server-loader.mjs';
 
 /** The layer of one system: its digits and wheel, then what else it holds. */
 const digits = (value) =>
-	Object.fromEntries(
-		Array.from({ length: 10 }, (_, i) => [`Digit${(i + 1) % 10}`, value(i + 1)])
-	);
+	Object.fromEntries(Array.from({ length: 10 }, (_, i) => [`Digit${(i + 1) % 10}`, value(i + 1)]));
 const wheel = { WheelUp: 'vol_up', WheelDown: 'vol_down' };
 const layer = () => ({
 	windows: { ...digits((n) => `repeat_count:${n}`), ...wheel },
@@ -149,7 +147,10 @@ test('the navigation layer names what each key runs', async () => {
 test('an action of the layer without its two names stops the build', async () => {
 	for (const missing of ['sg_actions.copy', 'layer_short.copy']) {
 		const { navigationLayer } = await load(settings(), { ...WORDS, [missing]: undefined });
-		assert.throws(() => navigationLayer('en'), new Error('recommended: no words for the action copy'));
+		assert.throws(
+			() => navigationLayer('en'),
+			new Error('recommended: no words for the action copy')
+		);
 	}
 });
 

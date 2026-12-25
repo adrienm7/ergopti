@@ -42,7 +42,20 @@ test('what counts as a figure', async () => {
 		tableRenderer(() => 'x')
 			.call(parser, { header: row('N', 'A'), rows: [row('n', text)] })
 			.includes('class="amount"');
-	for (const text of ['1', '+1', '−2', '~3', '≈4', '12.5', '1 000', '1,5 %', '7ms', '2 Go', '–', '-'])
+	for (const text of [
+		'1',
+		'+1',
+		'−2',
+		'~3',
+		'≈4',
+		'12.5',
+		'1 000',
+		'1,5 %',
+		'7ms',
+		'2 Go',
+		'–',
+		'-'
+	])
 		assert.equal(amount(text), true, text);
 	for (const text of ['', 'a1', '1 a b', '12 octets', '1%x', 'x —', '— x', '--', '+', '1 (2)'])
 		assert.equal(amount(text), false, text);

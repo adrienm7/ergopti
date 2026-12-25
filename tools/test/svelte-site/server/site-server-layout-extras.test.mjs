@@ -91,10 +91,7 @@ test('the drawn keys are those that type each character', async () => {
 	const groups = plusGroups('en');
 	const { keyTexts } = await loadServerModule('data.server.js');
 	for (const [index, { codes, layer }] of drawn.entries())
-		assert.equal(
-			codes.map((code) => keyTexts()[code][layer]).join(''),
-			groups[index].drawn.typed
-		);
+		assert.equal(codes.map((code) => keyTexts()[code][layer]).join(''), groups[index].drawn.typed);
 });
 
 test('a key the layout lacks stops the build', async () => {
@@ -112,7 +109,9 @@ test('an entry that changes nothing is left out, and each is listed once', async
 });
 
 test('a symbol loses the spaces the app sets around it, a word keeps them', async () => {
-	const code = (await load(adding('not_equal', [' q z ', ' a\tb '], ['x y', 'xy']))).plusGroups('en');
+	const code = (await load(adding('not_equal', [' q z ', ' a\tb '], ['x y', 'xy']))).plusGroups(
+		'en'
+	);
 	const symbols = new Map(code.at(-1).entries);
 	assert.equal(symbols.get('qz'), 'ab');
 	assert.equal(symbols.has('xy'), false);

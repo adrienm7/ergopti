@@ -42,8 +42,8 @@ const DATA = data([
 	corpus('en_wikipedia_1m', 'en', [101, 2, 5], [100, 2, 7])
 ]);
 
-await run('comparison figures', async () => {
-	const figures = await openSite().import('lib/compare/figures.js');
+/** What is measured and which layout is ahead. */
+function checkMeasures(figures) {
 	const fail = (message) => new Error(`layout comparison: ${message}`);
 
 	assert.deepEqual({ ...figures.MAIN_TEXTS }, { fr: 'fr_wikipedia_1m', en: 'en_wikipedia_1m' });
@@ -105,6 +105,12 @@ await run('comparison figures', async () => {
 	const gap = (a, b) => data([corpus('t', 'x', [a, 1, 0], [b, 1, 0])]);
 	assert.equal(figures.aheadOnAverage(gap(102, 100), 'x', PAIR), 'level');
 	assert.equal(figures.aheadOnAverage(gap(103, 100), 'x', PAIR), 'a');
+}
+
+/** The claims of the words, and the figures they are filled with. */
+function checkWords(figures) {
+	const fail = (message) => new Error(`layout comparison: ${message}`);
+	const gap = (a, b) => data([corpus('t', 'x', [a, 1, 0], [b, 1, 0])]);
 
 	// Every claimed order must beat the next by more than a near tie.
 	figures.checkAverages(DATA, { fr: ['lb', 'la'] });
@@ -178,4 +184,10 @@ await run('comparison figures', async () => {
 	);
 	assert.deepEqual(filled, { a: 'fr+sfb+x-y and ahead+b', b: ['k+v', 'no {slot} {1.a} {a.}'] });
 	assert.deepEqual(seen[0], [['fr', 'sfb', 'x-y'], '{fr.sfb.x-y}']);
+}
+
+await run('comparison figures', async () => {
+	const figures = await openSite().import('lib/compare/figures.js');
+	checkMeasures(figures);
+	checkWords(figures);
 });

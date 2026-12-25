@@ -108,7 +108,10 @@ test('a layer shows what its keys do over the layout, named for a reader', async
 	assert.equal(caption, 'Cap');
 	assert.equal(seen.drawing.id, 'o');
 	assert.equal(seen.drawing.layout, 'l');
-	assert.deepEqual(seen.drawing.keys, { KeyA: { style: { tint: 40 } }, KeyB: { style: { tint: 40 } } });
+	assert.deepEqual(seen.drawing.keys, {
+		KeyA: { style: { tint: 40 } },
+		KeyB: { style: { tint: 40 } }
+	});
 	assert.equal(seen.drawing.legend('KeyA'), 'left');
 	assert.equal(seen.drawing.legend('KeyZ'), undefined);
 	SEQUENCES.overlay({ layout: 'l', legends, keep: true }, { id: 'o' });
