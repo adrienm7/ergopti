@@ -687,6 +687,22 @@
 			"original": "{ return null; }",
 			"replacement": "{}",
 			"reason": "drawnSignature() is then undefined; state.drawn is null or a text, so it compares as null does."
+		},
+		{
+			"file": "analysis_panel.js",
+			"line": 1297,
+			"source": "const entry = { id: MY_TYPING_ID, title: '', host: ngrams };",
+			"original": "''",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "The picker gets the entry of the reader's own typing with its id and label only: its title is never read."
+		},
+		{
+			"file": "analysis_panel.js",
+			"line": 1368,
+			"source": "if (!node.open) node.open = true;",
+			"original": "!node.open",
+			"replacement": "true",
+			"reason": "Opening a panel that is already open changes nothing."
 		}
 	]
 }
