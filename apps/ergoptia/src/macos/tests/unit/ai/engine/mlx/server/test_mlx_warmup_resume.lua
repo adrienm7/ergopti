@@ -240,7 +240,7 @@ helpers.describe("MLX warmup staged resume, part 2", function()
 				helpers.assert_eq(world.after_calls, arms + 1)
 				helpers.assert_eq(#world.live(0), outcome == "debt" and 1 or 0)
 				helpers.assert_eq(world.logged("error", "Warmup resume staging did not commit: "
-					.. (outcome == "throw" and "" or "nil.")), 1)
+					.. (({ refuse = "false.", debt = "false.", ["nil"] = "false.", throw = "" })[outcome])), 1)
 				helpers.assert_eq(world.logged("error", "SCRIPTED_AFTER"), outcome == "throw" and 1 or 0)
 				helpers.assert_eq(api.resume_warmup(), true)
 				helpers.assert_eq(#world.live(0), 1)

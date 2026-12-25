@@ -137,7 +137,7 @@ helpers.describe("remote warmup recovery: a stage delivered over another state",
 				timer.fire()
 				helpers.assert_eq(timers(), 1)
 				helpers.assert_eq(probes(), 0)
-				helpers.assert_eq(world.logged("error", "Remote warmup resume staging failed"), 2)
+				helpers.assert_eq(world.logged("error", "Remote warmup resume staging failed: false."), 2)
 			end)
 		end)
 	end

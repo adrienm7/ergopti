@@ -341,8 +341,10 @@ local function arm_warmup_resume(epoch)
 		if type(handle) == "table" and handle.timer ~= nil then
 			observe_warmup_resume_settlement(handle, epoch, generation)
 		end
-		Logger.error(LOG, "Ollama warmup resume staging failed: %s.",
-			tostring(arm_ok and committed or arm_error))
+		-- `ok and committed or error` would drop a refusal's own false or nil.
+		local cause = arm_error
+		if arm_ok then cause = committed end
+		Logger.error(LOG, "Ollama warmup resume staging failed: %s.", tostring(cause))
 		return false
 	end
 	handle.committed = true

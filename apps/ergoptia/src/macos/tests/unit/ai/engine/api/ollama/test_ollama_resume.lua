@@ -98,8 +98,8 @@ end)
 helpers.describe("Ollama resume timer commits", function()
 	helpers.it("reports a staging timer that would not commit", function()
 		local refusals = {
-			{ function(handle) handle.timer = nil; return handle, false end },
-			{ function() return nil, false end },
+			{ function(handle) handle.timer = nil; return handle, false end, "failed: false" },
+			{ function() return nil, false end, "failed: false" },
 			{ function() return {}, true end },
 			{ function() error("no timer") end, "no timer" },
 		}

@@ -122,8 +122,7 @@ helpers.describe("token_crypto acquisition: deadline", function()
 		end)
 	end)
 
-	-- The refusal's own value is not in the line: only the failed step is pinned.
-	for label, case in pairs({ ["refuses"] = { false, "" }, ["does not confirm"] = { "armed", "armed" } }) do
+	for label, case in pairs({ ["refuses"] = { false, "false" }, ["does not confirm"] = { "armed", "armed" } }) do
 		helpers.it("stops and retires the handle when the scheduler " .. label, function()
 			World.run({ on_after = function(handle) return handle, case[1] end }, function(world)
 				local operation = world.crypto.decrypt_async("keychain:entry", world.receive)

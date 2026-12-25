@@ -880,8 +880,10 @@ stage_warmup_resume = function(snapshot, pause_epoch, delay_sec, acquire_retries
 		_warmup_resume_timer = resume_handle
 	end
 	if not schedule_ok or resume_committed ~= true then
-		Logger.error(LOG, "Warmup resume staging did not commit: %s.",
-			tostring(schedule_ok and resume_committed or schedule_error))
+		-- `ok and committed or error` would drop a refusal's own false or nil.
+		local cause = schedule_error
+		if schedule_ok then cause = resume_committed end
+		Logger.error(LOG, "Warmup resume staging did not commit: %s.", tostring(cause))
 		local clean_refusal = type(resume_handle) ~= "table"
 			or resume_handle.timer == nil
 		local retries_left = tonumber(acquire_retries) or 0
