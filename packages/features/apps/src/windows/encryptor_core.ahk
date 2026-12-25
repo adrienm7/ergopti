@@ -142,7 +142,7 @@ _Encryptor_Derive(Envelope, Password, SaltPtr) {
 		Envelope["key_bytes"] + Envelope["iv_bytes"])
 	CryptoWipe(Bytes)
 	if !(Material is Buffer)
-		throw OSError(0, -1, "The Encryptor key could not be derived.")
+		throw Error("The Encryptor key could not be derived.")
 	Key := Buffer(Envelope["key_bytes"])
 	Iv := Buffer(Envelope["iv_bytes"])
 	BundledAppsNative_Copy(Key.Ptr, Material.Ptr, Key.Size)
@@ -183,7 +183,7 @@ Encryptor_Seal(Envelope, Plain, Password, Salt := "") {
 	try {
 		Cipher := CryptoAesCbc(Secret["key"], Secret["iv"], Plain.Ptr, Plain.Size, true)
 		if !(Cipher is Buffer)
-			throw OSError(0, -1, "The Encryptor could not encrypt.")
+			throw Error("The Encryptor could not encrypt.")
 		Header := _Encryptor_Header(Envelope)
 		Magic := Envelope["envelope_magic"]
 		Signed := Header.Size + StrLen(Magic) + Salt.Size + Cipher.UsedSize
@@ -290,7 +290,7 @@ Encryptor_ConvertFile(Envelope, Mode, Input, Output, Password,
 	try {
 		Handle := FileOpen(Stage, "w-")
 		if !IsObject(Handle)
-			throw OSError(A_LastError, -1, "Cannot create the stage next to the output.")
+			throw Error("Cannot create the stage next to the output: " . OSError(A_LastError).Message)
 		; An empty file decrypts to nothing, and the native write refuses no bytes.
 		try Written := Result.Size ? Write(Handle, Result) : 0
 		finally Handle.Close()
@@ -304,11 +304,11 @@ Encryptor_ConvertFile(Envelope, Mode, Input, Output, Password,
 			if !BundledAppsNative_PublishNew(Stage, Output) {
 				LastError := A_LastError
 				if LastError != ENCRYPTOR_ERROR_FILE_EXISTS && LastError != ENCRYPTOR_ERROR_ALREADY_EXISTS
-					throw OSError(LastError, -1, "Cannot publish the converted file.")
+					throw Error("Cannot publish the converted file: " . OSError(LastError).Message)
 				Status := "legacy_keeps_destination"
 			}
 		} else if !BundledAppsNative_ReplaceFile(Stage, Output)
-			throw OSError(A_LastError, -1, "Cannot publish the converted file.")
+			throw Error("Cannot publish the converted file: " . OSError(A_LastError).Message)
 	} catch as Err {
 		if FileExist(Stage)
 			FileDelete(Stage)

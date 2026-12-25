@@ -260,7 +260,7 @@ TestEncryptorGaps_Failures() {
 		Last := Seen[Seen.Length]
 		Head := "error:" . AppText("apps.encryptor.title_encrypt") . "|" . AppText("apps.encryptor.err_encrypt_failed")
 		AssertEqual(Head . "`n`n", SubStr(Last, 1, StrLen(Head) + 2), "the system's reason follows")
-		AssertTrue(StrLen(Last) > StrLen(Head) + 2, "the reason is not empty")
+		AssertContains(Last, "Cannot publish the converted file", "the reason says which step failed")
 	} finally DirDelete(Dir, true)
 }
 Test("encryptor gaps: each failure says what happened (bundled-apps)", TestEncryptorGaps_Failures)
