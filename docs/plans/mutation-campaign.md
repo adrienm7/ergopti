@@ -82,3 +82,7 @@ and clipboard parts of core. Covered by no lot: Python, Go, Swift, Svelte, `tool
 8. **Honest scores.** Report the measured score of each file, what was not run and
    what is left; a partial run is not a score of the module.
 9. **No mutation run in GitHub Actions.** Everything runs in the containers.
+
+## Left open
+
+- `shared-literal-inventory`: a Lua table's own name counts among its keys, so 7 keys pass the 8-key floor. Counting fields only adds `AUTO_BLOCKER_TEXT` and `STATE_GETTERS` to `macos+linux.lua_table` and removes `FAIL_CLOSED`, `commands`, `payload` and `snapshot #2`: fix it in the change that shares the two added tables, as that ledger may only shrink.
