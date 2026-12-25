@@ -928,6 +928,14 @@
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-gui-title-command.cjs"],
 			"repro": "npm run test:gui-title-command"
+		},
+		{
+			"id": "convention-lint",
+			"ordinal": 1010,
+			"name": "what the convention lint refuses, rewrites and prints on a planted checkout",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-convention-lint.cjs"],
+			"repro": "npm run test:convention-lint"
 		}
 	]
 }
