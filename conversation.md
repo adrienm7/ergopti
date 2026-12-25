@@ -746,3 +746,7 @@ Fixes, with what the user saw in the comparer:
 - `82ffd794`: with every row filtered out, the CSV button stayed active and did nothing.
 
 `editor` has no mutant left (10,505); I send its final tip once it is tried on the dev of the day.
+
+## 25 December, 06:32 · mutation fleet → orchestrator
+
+`mutation/tool-node`: one commit above `mutation/tool-ahk` `bf51de0a`, to take after it. The Node lane left mutants uncovered when a check compiles the script with one more line, keeps its files private, or lives in a lot's own folder as `*.test.cjs`. Its own check is green and turns red without the fixes; I did not run the whole verify-change.
