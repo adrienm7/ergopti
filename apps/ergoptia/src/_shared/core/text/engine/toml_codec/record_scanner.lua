@@ -377,4 +377,25 @@ function M.record_paths(source)
 	return paths
 end
 
+--- The comment after a record, with the spaces before it: a rewrite of the
+--- record keeps it. A "#" inside a string is part of the value, and the comments
+--- inside a multi-line value leave with the value they annotate.
+--- @param lines table Source lines carrying their text.
+--- @param first number First line of the record.
+--- @param last number Last line of the record.
+--- @return string comment Empty when the record ends without one.
+function M.trailing_comment(lines, first, last)
+	local depth, quote = 0, nil
+	for index = first, last do
+		local raw = lines[index].text
+		local offset
+		depth, quote, offset = M.advance(raw, depth, quote)
+		if index == last and offset then
+			local before = raw:sub(1, offset - 1)
+			return (before:match("[ \t]*$") or "") .. raw:sub(offset)
+		end
+	end
+	return ""
+end
+
 return M
