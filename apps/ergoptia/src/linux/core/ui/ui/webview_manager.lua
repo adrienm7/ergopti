@@ -34,7 +34,6 @@
 local M = {}
 
 local Logger = require("core.logger.engine.shim")
-local NativePath = require("core.fs.engine.native_path")
 local Monotonic = require("core.logger.engine.monotonic")
 local DisplayServer = require("core.ui.engine.display_server")
 local LOG = "core.ui.ui.webview_manager"
@@ -68,7 +67,6 @@ function M.prepare_app_contextual_title(presentation_id, suffix, source_opts)
 			and rawget(source_opts, "presentation_suffix") == suffix
 			and rawget(source_opts, "title") == nil and rawget(source_opts, "label") == nil
 	end
-	if not request_plain() then return nil end
 	local Presentation = ContextPresentation
 	local I18n, Locale = require("core.i18n.engine.i18n"), require("core.i18n.engine.locale")
 	local Core = require("core.i18n.engine.core")
@@ -213,11 +211,8 @@ end
 --- @param defer_close boolean|nil
 local function retire_document_entry(entry, defer_close)
 	if not entry then return end
-	if not entry.retired then
-		entry.retired = true
-		_document_windows[entry.app_name] = nil
-		if entry.owner then _document_debts[entry] = entry end
-	end
+	_document_windows[entry.app_name] = nil
+	if entry.owner then _document_debts[entry] = entry end
 	if not entry.owner or defer_close or entry.closing then return end
 	entry.close_allowed, entry.closing = true, true
 	local settled = entry.owner.close()
@@ -302,17 +297,12 @@ local SOURCE = debug.getinfo(1, "S").source
 --- Resolves the driver root from this module's location.
 --- @return string Absolute path to the linux driver root.
 local function _driver_root()
-	local folder = SOURCE:gsub("^@", "")
 	-- One level up from ui/, not three: the manager moved out of modules/ui/ when
 	-- the driver's UI was reorganised by feature to match macOS and Windows, and a
 	-- stale depth here resolves to a directory that exists but holds nothing —
 	-- which is how every other wrong-depth path in this driver failed.
-	-- A backslash is a Linux filename byte: it neither splits nor is rewritten.
-	for _, name in ipairs({ "webview_manager.lua", "ui", "ui", "core" }) do
-		if not folder or NativePath.basename(folder) ~= name then return "." end
-		folder = NativePath.dirname(folder)
-	end
-	return folder or "."
+	-- Without a folder in its name, the module was found from the driver root.
+	return SOURCE:match("^@(.*)/core/ui/ui/webview_manager%.lua$") or "."
 end
 
 --- Where each shared-UI app's bridge lives, as an explicit table rather than a
@@ -668,7 +658,6 @@ function M.show(app_name, active_locale, contextual_receipt)
 	_windows[app_name] = {
 		html    = html,
 		handler = handler,
-		visible = false,
 		epoch   = _next_window_epoch,
 		opened_ms = Monotonic.now_ms(), acquiring = true, gate_owner = gate_owner,
 	}
@@ -1181,7 +1170,6 @@ end
 --- @param window_epoch number
 --- @return boolean|nil destroyed True when the window alone was given back.
 local function native_part_ended(attempt, app_name, window_epoch)
-	attempt.cancelled = true
 	if M.current_epoch(app_name) == window_epoch then M.hide(app_name, window_epoch)
 	else return M._destroy_gtk_window(app_name, window_epoch) end
 end
@@ -1510,7 +1498,6 @@ function M._create_gtk_window(app_name, html, handler, contextual_receipt)
 		return true
 	end)
 	attempt.acquiring = false
-	if not called or created ~= true then retire_document_entry(attempt.document_entry, true) end
 	if not attempt.window and _gtk_windows[app_name] == attempt then _gtk_windows[app_name] = nil end
 	if not called then return false, "native construction refused" end
 	return created == true, detail
@@ -1532,13 +1519,14 @@ function M._destroy_gtk_window(app_name, expected_epoch)
 		retire_document_entry(wref.document_entry, true)
 		if wref.webview and not wref.view_settled then
 			if observe_child(wref, app_name, wref.epoch) ~= true then return false end
-			local removed, accepted = pcall(function() return wref.webview:destroy() end)
-			if not removed or accepted == false or not wref.view_settled then return false end
+			-- Only the child's own end proves it, whatever the call answers.
+			pcall(function() return wref.webview:destroy() end)
+			if not wref.view_settled then return false end
 		end
 		if wref.signal_id then
 			local GObject = _lgi.GObject
-			local detached, accepted = pcall(GObject.signal_handler_disconnect, wref.ucm, wref.signal_id)
-			if not detached or accepted == false then return false end
+			-- The signal's state answers for the disconnection itself.
+			pcall(GObject.signal_handler_disconnect, wref.ucm, wref.signal_id)
 			local checked, connected = pcall(GObject.signal_handler_is_connected, wref.ucm, wref.signal_id)
 			if not checked or connected ~= false then return false end
 			wref.signal_id = nil
