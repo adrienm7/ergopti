@@ -139,7 +139,7 @@ test('a link of a file leads to a page, a section or the repository', async () =
 		['#one--two-three', '#one--two-three'],
 		['#elsewhere', `${BLOB}/docs/how-to/add.md#elsewhere`],
 		['none.md', `${BLOB}/docs/how-to/none.md`],
-		['add.md#part', '/base/docs/add'],
+		['add.md#part', '/base/docs/add#part'],
 		['add.md', '/base/docs/add'],
 		['../../apps/app/', '/base/docs/app'],
 		['../../apps/app', '/base/docs/app'],
