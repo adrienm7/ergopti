@@ -22,7 +22,7 @@
  *   node run.cjs modules/<name>.mutation.json
  *       [--file=<repository path or glob>] [--sample=<count>] [--shard=<i>/<n>]
  *       [--workers=<count>] [--budget=<seconds>] [--report=<json>] [--list]
- *       [--quick] (AutoHotkey lane: judge with the likeliest tests only, and once)
+ *       [--quick] (AutoHotkey lane: judge with the likeliest tests only)
  *       [--check-ceiling=<seconds>] (node lane: leave out the longer checks)
  * Exit: 0 at 100 %, 1 below, 2 usage or host error.
  * ==============================================================================
@@ -141,16 +141,18 @@ async function judge(lane, { mutant, tests }, worker, root) {
 
 /**
  * Judges what the lane can judge many at a time, and returns the mutants left.
- * A survivor is judged again alone, unless the run is a quick one: such a
- * verdict can only be too severe, so it is reported but never kept.
+ * A survivor is judged again alone: what a process computes once, such as a
+ * table, was computed before the batch turned the mutant on. A quick run keeps
+ * to its likeliest tests there: such a verdict can only be too severe, so it is
+ * reported but never kept.
  */
-async function settle(name, lane, todo, { cache, deadline, quick }) {
+async function settle(name, lane, todo, { cache, deadline }) {
 	if (!lane.settle) return todo;
 	const settled = new Set();
 	let told = Date.now();
 	const record = (job, state) => {
 		const { mutant, id, tests } = job;
-		if (state === 'survived' && !quick) return;
+		if (state === 'survived') return;
 		settled.add(job);
 		Object.assign(mutant, { state, tests });
 		if (state === 'killed')
