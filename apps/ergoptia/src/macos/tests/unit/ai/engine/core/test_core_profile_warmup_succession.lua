@@ -11,14 +11,21 @@
 local helpers = require("tests.helpers")
 local with_core = require("tests.support.ai.engine_core_ports_fixture").with_core
 
---- A running core on Ollama whose switch to "advanced" fired but never stopped.
-local function with_stuck_warmup(body)
+--- A running core on Ollama with the "basic" profile and no pending timer.
+local function with_live_core(body)
 	with_core({}, function(core, world)
-		helpers.assert_true(core.set_backend("ollama"))
+		helpers.assert_eq(core.get_backend(), "ollama", "the default, which a detection may confirm")
 		helpers.assert_true(core.set_llm_model_ollama("fixture-model"))
 		helpers.assert_true(core.set_active_profile("basic"))
 		helpers.assert_true(core.set_runtime_llm_enabled(true))
 		for index = #world.timers, 1, -1 do world.timers[index] = nil end
+		body(core, world)
+	end)
+end
+
+--- The same core, whose switch to "advanced" fired but never stopped.
+local function with_stuck_warmup(body)
+	with_live_core(function(core, world)
 		helpers.assert_true(core.set_active_profile("advanced"))
 		helpers.assert_true(world.timers[1].fire(true))
 		helpers.assert_eq(#world.warmups, 0, "nothing runs while its timer is live")
@@ -52,6 +59,41 @@ helpers.describe("a profile warmup whose timer would not stop", function()
 			helpers.assert_eq(core.pause_deferred_profile_warmup(), true)
 			helpers.assert_eq(#world.cancels, 1, "nothing is left to stop")
 			helpers.assert_eq(#world.warmups, 0)
+		end)
+	end)
+
+	helpers.it("leaves no debt that would make the next detection ask again", function()
+		with_live_core(function(core, world)
+			helpers.assert_true(core.set_active_profile("advanced"))
+			helpers.assert_eq(core.pause_deferred_profile_warmup(), true, "stopped before it fired")
+			local answers = {}
+			world.hs.timer.secondsSinceEpoch = function() return 1000 end
+			world.hs.http.asyncGet = function(_, _, answer) answers[#answers + 1] = answer end
+			core.auto_detect_backend()
+			answers[1](200, '{"version":"0.9.0"}')
+			answers[2](0, "")
+			core.auto_detect_backend()
+			helpers.assert_eq(#answers, 2)
+		end)
+	end)
+end)
+
+helpers.describe("the log of a profile warmup", function()
+	helpers.it("holds no error when it ran", function()
+		with_live_core(function(core, world)
+			helpers.assert_true(core.set_active_profile("advanced"))
+			helpers.assert_true(world.timers[1].fire())
+			helpers.assert_eq(#world.warmups, 1)
+			helpers.assert_eq(world.logged("error", ""), 0)
+		end)
+	end)
+
+	helpers.it("holds no error when the AI is switched off while it is armed", function()
+		with_live_core(function(core, world)
+			world.during_after = function() core.set_runtime_llm_enabled(false) end
+			helpers.assert_eq(core.set_active_profile("advanced"), false)
+			helpers.assert_eq(core.get_active_profile().id, "basic")
+			helpers.assert_eq(world.logged("error", "Deferred profile warmup"), 0)
 		end)
 	end)
 end)
