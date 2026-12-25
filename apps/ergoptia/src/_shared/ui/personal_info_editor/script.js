@@ -135,8 +135,12 @@ document.getElementById('btn-cancel').addEventListener('click', function () {
 	_post({ action: 'cancel' });
 });
 
+// An IME composition keeps its own Escape, and so does a control that answered it.
 document.addEventListener('keydown', function (event) {
-	if (event.key === 'Escape') _post({ action: 'cancel' });
+	if (event.key !== 'Escape' || event.isComposing || event.keyCode === 229) return;
+	if (event.defaultPrevented) return;
+	event.preventDefault();
+	_post({ action: 'cancel' });
 });
 
 // Best-effort readiness hint; the host also injects initData on navigation

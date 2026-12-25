@@ -12,7 +12,7 @@
 --- 1. Transactional start: native handles are published as active only after the
 ---    corresponding start or subscription operation succeeds.
 --- 2. Retryable stop: a failed native teardown retains the exact handle while
----    generation guards make callbacks from that ambiguous handle inert.
+---    its ended session makes callbacks from that ambiguous handle inert.
 --- 3. Visible callback isolation: subscribers run under xpcall with traceback and
 ---    every exception reaches the central file logger.
 --- ==============================================================================
@@ -41,98 +41,84 @@ local _launch_callbacks   = {}
 local _quit_callbacks     = {}
 local _activate_callbacks = {}
 
-local _app_watcher          = nil
-local _window_filter        = nil
-local _app_watcher_active   = false
-local _window_filter_active = false
-local _app_cleanup_pending  = false
-local _window_cleanup_pending = false
-local _running             = false
-local _app_generation      = 0
-local _window_generation   = 0
+-- One native source of events each: the handle still to be stopped, and the
+-- session whose events are delivered. A handle without a session is cleanup debt.
+local _apps    = { label = "Application watcher", debt = "application-watcher", release = "stop" }
+local _windows = { label = "Window filter", debt = "window-filter", release = "unsubscribeAll" }
 
---- Invokes one subscriber without hiding its exception from the file logger.
---- @param callback function Subscriber to invoke.
+--- Calls each subscriber while the session that received the event is live.
+--- A raising subscriber is logged and does not stop the next one.
+--- @param live function Whether the session still delivers.
+--- @param callbacks table Subscribers.
 --- @param callback_class string Human-readable callback class for diagnostics.
---- @param ... any Arguments forwarded to the subscriber.
---- @return boolean True when the subscriber completed normally.
-local function invoke_callback(callback, callback_class, ...)
-	local args = table.pack(...)
-	local ok, err = xpcall(function()
-		return callback(table.unpack(args, 1, args.n))
-	end, debug.traceback)
-	if not ok then
-		Logger.error(LOG, "%s subscriber raised: %s.", callback_class, ErrorDescription.describe(err))
+--- @param ... any Arguments forwarded to the subscribers.
+local function deliver(live, callbacks, callback_class, ...)
+	for index = 1, #callbacks do
+		if not live() then return end
+		local ok, err = xpcall(callbacks[index], debug.traceback, ...)
+		if not ok then
+			Logger.error(LOG, "%s subscriber raised: %s.", callback_class, ErrorDescription.describe(err))
+		end
 	end
-	return ok
 end
 
---- Retries teardown of the exact application-watcher handle currently owned.
---- @return boolean True only when no application-watcher cleanup debt remains.
-local function cleanup_app_watcher()
-	if not _app_watcher then
-		_app_cleanup_pending = false
-		return true
-	end
-	local watcher = _app_watcher
-	local ok, result = xpcall(function() return watcher:stop() end, debug.traceback)
-	if not ok or result ~= watcher then
-		_app_cleanup_pending = true
-		Logger.error(LOG, "Application watcher stop failed; retaining the exact handle for retry: %s.",
+--- Ends the session of one source, then stops the exact handle it still owns.
+--- @param source table Native source.
+--- @return boolean True only when no handle remains.
+local function release(source)
+	source.session = nil
+	local handle = source.handle
+	if handle == nil then return true end
+	local ok, result = xpcall(function() return handle[source.release](handle) end, debug.traceback)
+	if not ok or result ~= handle then
+		Logger.error(LOG, "%s stop failed; retaining the exact handle for retry: %s.", source.label,
 			ErrorDescription.describe(result))
 		return false
 	end
-	if _app_watcher == watcher then _app_watcher = nil end
-	_app_cleanup_pending = false
+	source.handle = nil
 	return true
 end
 
---- Retries teardown of the exact window-filter handle currently owned.
---- @return boolean True only when no window-filter cleanup debt remains.
-local function cleanup_window_filter()
-	if not _window_filter then
-		_window_cleanup_pending = false
-		return true
-	end
-	local filter = _window_filter
-	local ok, result = xpcall(function() return filter:unsubscribeAll() end, debug.traceback)
-	if not ok or result ~= filter then
-		_window_cleanup_pending = true
-		Logger.error(LOG, "Window filter stop failed; retaining the exact handle for retry: %s.",
-			ErrorDescription.describe(result))
+--- Builds and starts one source. Its handle is owned before it starts: a native
+--- start may raise after it registered the callback, and must still be stopped.
+--- @param source table Native source.
+--- @param construct function fn(live) building the handle protected, as xpcall answers.
+--- @param step string What begin does, for diagnostics.
+--- @param begin function fn(handle, live) returning the handle once it runs.
+--- @return boolean True once the source delivers its events.
+local function acquire(source, construct, step, begin)
+	local session = {}
+	local function live() return source.session == session end
+	local built, handle = construct(live)
+	if not built or not handle then
+		Logger.error(LOG, "%s creation failed: %s.", source.label, ErrorDescription.describe(handle))
 		return false
 	end
-	if _window_filter == filter then _window_filter = nil end
-	_window_cleanup_pending = false
+	source.handle = handle
+	local ok, result = xpcall(begin, debug.traceback, handle, live)
+	if not ok or result ~= handle then
+		release(source)
+		Logger.error(LOG, "%s %s failed: %s.", source.label, step, ErrorDescription.describe(result))
+		return false
+	end
+	source.session = session
 	return true
 end
 
---- Rolls back only the native handles acquired by the current start attempt.
---- Existing active siblings are preserved; newly acquired handles are first made
---- callback-inert, then synchronously released or retained as cleanup debt.
---- @param app_acquired boolean Whether this attempt acquired the app watcher.
---- @param window_acquired boolean Whether this attempt acquired the window filter.
---- @return boolean True only when every rollback teardown completed.
-local function rollback_start(app_acquired, window_acquired)
-	_running = false
-	if app_acquired then
-		_app_watcher_active = false
-		_app_generation = _app_generation + 1
-		_app_cleanup_pending = _app_watcher ~= nil
-	end
-	if window_acquired then
-		_window_filter_active = false
-		_window_generation = _window_generation + 1
-		_window_cleanup_pending = _window_filter ~= nil
-	end
-
-	-- Attempt both releases even when the first fails: otherwise one cleanup
-	-- exception turns a failed transaction into two independently live orphans.
-	local app_clean = not app_acquired or cleanup_app_watcher()
-	local window_clean = not window_acquired or cleanup_window_filter()
-	return app_clean and window_clean
+--- Reads one text of a window, empty when the read raises or gives no text.
+local function text_of(read, window)
+	local ok, text = pcall(read, window)
+	return ok and type(text) == "string" and text or ""
 end
 
+--- The application and the title of a window, empty when they cannot be read.
+--- @param window userdata|table|nil
+--- @return string app_name
+--- @return string title
+local function describe_window(window)
+	return text_of(function(win) return win:application():name() end, window),
+		text_of(function(win) return win:title() end, window)
+end
 
 
 
@@ -170,133 +156,63 @@ end
 --- Returns identity information about the currently focused application window.
 --- @return table Identity fields, both empty strings on failure.
 function M.getForegroundApp()
-	local empty = { appId = "", windowTitle = "" }
-	local ok, result = pcall(function()
-		local win = hs.window and hs.window.focusedWindow and hs.window.focusedWindow()
-		if not win then return empty end
-		local app_name  = ""
-		local win_title = ""
-		local ok_title, title = pcall(function() return win:title() end)
-		if ok_title and type(title) == "string" then win_title = title end
-		local ok_app, app = pcall(function() return win:application() end)
-		if ok_app and app then
-			local ok_name, name = pcall(function() return app:name() end)
-			if ok_name and type(name) == "string" then app_name = name end
-		end
-		return { appId = app_name, windowTitle = win_title }
-	end)
+	local ok, window = pcall(function() return hs.window.focusedWindow() end)
 	if not ok then
-		Logger.error(LOG, "getForegroundApp(): unexpected error — %s", ErrorDescription.describe(result))
-		return empty
+		Logger.error(LOG, "getForegroundApp(): unexpected error — %s", ErrorDescription.describe(window))
 	end
-	return result or empty
+	local app_name, title = describe_window(window)
+	return { appId = app_name, windowTitle = title }
+end
+
+--- Watches the launch, the end and the activation of applications.
+--- @return boolean started
+local function watch_applications()
+	return acquire(_apps, function(live)
+		return xpcall(function()
+			return hs.application.watcher.new(function(app_name, event_type, app_obj)
+				if event_type == hs.application.watcher.launched then
+					deliver(live, _launch_callbacks, "Application launch", app_name)
+				elseif event_type == hs.application.watcher.terminated then
+					deliver(live, _quit_callbacks, "Application quit", app_name)
+				elseif event_type == hs.application.watcher.activated then
+					deliver(live, _activate_callbacks, "Application activation", app_name, app_obj)
+				end
+			end)
+		end, debug.traceback)
+	end, "start", function(watcher) return watcher:start() end)
+end
+
+--- Watches the focused window.
+--- @return boolean started
+local function watch_windows()
+	return acquire(_windows, function()
+		return xpcall(function() return hs.window.filter.new() end, debug.traceback)
+	end, "subscription", function(filter, live)
+		return filter:subscribe(hs.window.filter.windowFocused, function(window)
+			if live() then deliver(live, _focus_callbacks, "Window focus", describe_window(window)) end
+		end)
+	end)
 end
 
 --- Starts every watcher required by the currently registered callback classes.
 --- @return boolean True only when every required native capability is active.
 function M.start()
 	local focus_required = #_focus_callbacks > 0
-	local app_acquired = false
-	if _running and _app_watcher_active
-		and (not focus_required or _window_filter_active) then return true end
+	local apps_live = _apps.session ~= nil
+	if apps_live and (not focus_required or _windows.session) then return true end
 
 	Logger.start(LOG, "Starting process lifecycle watchers…")
-	if _app_cleanup_pending and not cleanup_app_watcher() then
-		Logger.error(LOG, "start(): prior application-watcher cleanup is still pending.")
-		return false
-	end
-	if _window_cleanup_pending and not cleanup_window_filter() then
-		Logger.error(LOG, "start(): prior window-filter cleanup is still pending.")
-		return false
-	end
-
-	if not _app_watcher_active then
-		_app_generation = _app_generation + 1
-		local watcher_generation = _app_generation
-		local ok_new, candidate = xpcall(function()
-			return hs.application.watcher.new(function(app_name, event_type, app_obj)
-				if watcher_generation ~= _app_generation or not _app_watcher_active then return end
-				if event_type == hs.application.watcher.launched then
-					for index = 1, #_launch_callbacks do
-						if watcher_generation ~= _app_generation or not _app_watcher_active then break end
-						invoke_callback(_launch_callbacks[index], "Application launch", app_name)
-					end
-				elseif event_type == hs.application.watcher.terminated then
-					for index = 1, #_quit_callbacks do
-						if watcher_generation ~= _app_generation or not _app_watcher_active then break end
-						invoke_callback(_quit_callbacks[index], "Application quit", app_name)
-					end
-				elseif event_type == hs.application.watcher.activated then
-					for index = 1, #_activate_callbacks do
-						if watcher_generation ~= _app_generation or not _app_watcher_active then break end
-						invoke_callback(_activate_callbacks[index], "Application activation", app_name, app_obj)
-					end
-				end
-			end)
-		end, debug.traceback)
-		if not ok_new or not candidate then
-			Logger.error(LOG, "Application watcher creation failed: %s.", ErrorDescription.describe(candidate))
+	for _, source in ipairs({ _apps, _windows }) do
+		if not source.session and not release(source) then
+			Logger.error(LOG, "start(): prior %s cleanup is still pending.", source.debt)
 			return false
 		end
-
-		_app_watcher = candidate
-		app_acquired = true
-		local ok_start, start_result = xpcall(function() return candidate:start() end,
-			debug.traceback)
-		if not ok_start or start_result ~= candidate then
-			rollback_start(true, false)
-			Logger.error(LOG, "Application watcher start failed: %s.", ErrorDescription.describe(start_result))
-			return false
-		end
-		_app_watcher_active = true
 	end
 
-	if focus_required and not _window_filter_active then
-		_window_generation = _window_generation + 1
-		local filter_generation = _window_generation
-		local ok_new, candidate = xpcall(function() return hs.window.filter.new() end,
-			debug.traceback)
-		if not ok_new or not candidate then
-			rollback_start(app_acquired, false)
-			Logger.error(LOG, "Window filter creation failed: %s.", ErrorDescription.describe(candidate))
-			return false
-		end
-
-		-- Publish ownership before subscribe(): a native implementation may throw
-		-- after partially registering the callback. Losing this candidate here
-		-- would make the orphan impossible to unsubscribe or retry.
-		_window_filter = candidate
-		_window_cleanup_pending = true
-		local ok_subscribe, subscribed = xpcall(function()
-			return candidate:subscribe(hs.window.filter.windowFocused, function(win)
-				if filter_generation ~= _window_generation or not _window_filter_active then return end
-				local app_name  = ""
-				local win_title = ""
-				local ok_app, app = pcall(function() return win:application() end)
-				if ok_app and app then
-					local ok_name, name = pcall(function() return app:name() end)
-					if ok_name and type(name) == "string" then app_name = name end
-				end
-				local ok_title, title = pcall(function() return win:title() end)
-				if ok_title and type(title) == "string" then win_title = title end
-				for index = 1, #_focus_callbacks do
-					if filter_generation ~= _window_generation or not _window_filter_active then break end
-					invoke_callback(_focus_callbacks[index], "Window focus", app_name, win_title)
-				end
-			end)
-		end, debug.traceback)
-		if not ok_subscribe or subscribed ~= candidate then
-			rollback_start(app_acquired, true)
-			Logger.error(LOG, "Window filter subscription failed: %s.", ErrorDescription.describe(subscribed))
-			return false
-		end
-		_window_cleanup_pending = false
-		_window_filter_active = true
-	end
-
-	_running = _app_watcher_active and (not focus_required or _window_filter_active)
-	if not _running then
-		Logger.error(LOG, "start(): required watcher ownership was not committed.")
+	if not apps_live and not watch_applications() then return false end
+	if focus_required and not _windows.session and not watch_windows() then
+		-- Only what this attempt started is given back.
+		if not apps_live then release(_apps) end
 		return false
 	end
 	Logger.success(LOG, "Process lifecycle watchers started.")
@@ -306,19 +222,12 @@ end
 --- Stops the native watchers while retaining any handle whose teardown fails.
 --- @return boolean True only when every exact native handle was released.
 function M.stop()
-	if not _app_watcher and not _window_filter then return true end
+	if not _apps.handle and not _windows.handle then return true end
 	Logger.start(LOG, "Stopping process lifecycle watchers…")
-	_running = false
-	_app_watcher_active = false
-	_window_filter_active = false
-	_app_generation = _app_generation + 1
-	_window_generation = _window_generation + 1
-	_app_cleanup_pending = _app_watcher ~= nil
-	_window_cleanup_pending = _window_filter ~= nil
-
-	local app_stopped = cleanup_app_watcher()
-	local window_stopped = cleanup_window_filter()
-	if not app_stopped or not window_stopped then
+	-- Both are released even when the first refuses: a single refusal must not
+	-- leave two live watchers.
+	local apps_stopped, windows_stopped = release(_apps), release(_windows)
+	if not apps_stopped or not windows_stopped then
 		Logger.error(LOG, "stop(): native watcher cleanup remains pending.")
 		return false
 	end

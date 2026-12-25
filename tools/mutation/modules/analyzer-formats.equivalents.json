@@ -1,0 +1,708 @@
+{
+	"equivalents": [
+		{
+			"file": "board/board_image.js",
+			"line": 44,
+			"source": ".replace(/^-+|-+$/g, '')",
+			"original": "/^-+|-+$/g",
+			"replacement": "/^-|-+$/g",
+			"reason": "The previous replace turns each run of non-alphanumerics, dashes included, into one dash, so ^-+ and ^- match the same text."
+		},
+		{
+			"file": "board/board_image.js",
+			"line": 44,
+			"source": ".replace(/^-+|-+$/g, '')",
+			"original": "/^-+|-+$/g",
+			"replacement": "/^-+|-$/g",
+			"reason": "At most one trailing dash exists after the previous replace, so -+$ and -$ match the same text."
+		},
+		{
+			"file": "board/board_image.js",
+			"line": 46,
+			"source": ".replace(/-+$/, '');",
+			"original": "/-+$/",
+			"replacement": "/-$/",
+			"reason": "slice() takes a prefix of a string without adjacent dashes, so it ends in at most one dash."
+		},
+		{
+			"file": "board/best_swaps.js",
+			"line": 78,
+			"source": "const slotOf = [];",
+			"original": "[]",
+			"replacement": "[\"Stryker was here\"]",
+			"reason": "start is a permutation of all unit indices, so index 0 is overwritten before any read."
+		},
+		{
+			"file": "board/best_swaps.js",
+			"line": 86,
+			"source": "for (let i = 0; i < movable.length; i++)",
+			"original": "i < movable.length",
+			"replacement": "i <= movable.length",
+			"reason": "At i == length the inner loop starts past the end and never runs."
+		},
+		{
+			"file": "board/best_swaps.js",
+			"line": 103,
+			"source": "const order = (x, y) => y.gain - x.gain || (x.codes.join() < y.codes.join() ? -1 : 1);",
+			"original": "x.codes.join() < y.codes.join()",
+			"replacement": "x.codes.join() <= y.codes.join()",
+			"reason": "No two listed moves have the same codes, so the joins are never equal."
+		},
+		{
+			"file": "board/best_swaps.js",
+			"line": 113,
+			"source": "for (const u of [a, b]) if (!(unitBest.get(u) >= gain)) unitBest.set(u, gain);",
+			"original": "unitBest.get(u) >= gain",
+			"replacement": "unitBest.get(u) > gain",
+			"reason": "Differs only when equal, where it sets the same value again and keeps the Map order."
+		},
+		{
+			"file": "board/best_swaps.js",
+			"line": 120,
+			"source": "return found",
+			"original": "found.slice()",
+			"replacement": "found",
+			"reason": "found is only read by best(), which sorts with a total order and returns a new slice."
+		},
+		{
+			"file": "board/best_swaps.js",
+			"line": 134,
+			"source": "for (let i = 0; i < keys.length; i++)",
+			"original": "i < keys.length",
+			"replacement": "i <= keys.length",
+			"reason": "At i == length the j loop starts past the end."
+		},
+		{
+			"file": "board/best_swaps.js",
+			"line": 135,
+			"source": "for (let j = i + 1; j < keys.length; j++)",
+			"original": "j < keys.length",
+			"replacement": "j <= keys.length",
+			"reason": "At j == length the k loop starts past the end."
+		},
+		{
+			"file": "board/best_swaps.js",
+			"line": 158,
+			"source": "return kept",
+			"original": "kept.slice()",
+			"replacement": "kept",
+			"reason": "kept is only read by best(), which sorts with a total order and returns a new slice."
+		},
+		{
+			"file": "board/best_swaps.js",
+			"line": 186,
+			"source": "if (className) node.className = className;",
+			"original": "className",
+			"replacement": "true",
+			"reason": "Every el() call in this file passes a non-empty class."
+		},
+		{
+			"file": "board/best_swaps.js",
+			"line": 187,
+			"source": "if (text !== undefined) node.textContent = text;",
+			"original": "text !== undefined",
+			"replacement": "true",
+			"reason": "el() text is only assigned when given; textContent = undefined on a new childless node leaves it empty."
+		},
+		{
+			"file": "board/worst_groups.js",
+			"line": 50,
+			"source": "if (text !== undefined) node.textContent = text;",
+			"original": "text !== undefined",
+			"replacement": "true",
+			"reason": "el() text is only assigned when given; textContent = undefined on a new childless node leaves it empty."
+		},
+		{
+			"file": "board/worst_groups.js",
+			"line": 68,
+			"source": "if (base && typeof base === 'object') {",
+			"original": "typeof base === 'object'",
+			"replacement": "true",
+			"reason": "A cell is null, a string or {dead}: a truthy value left after the string case is an object."
+		},
+		{
+			"file": "board/worst_groups.js",
+			"line": 88,
+			"source": "(codes || []).forEach((code, index) => {",
+			"original": "[]",
+			"replacement": "[\"Stryker was here\"]",
+			"reason": "When codes is null the marks built are discarded: mark() is then passed null."
+		},
+		{
+			"file": "board/worst_groups.js",
+			"line": 191,
+			"source": "found.id = `la-ngram-words-${++wordsSerial}`;",
+			"original": "++wordsSerial",
+			"replacement": "--wordsSerial",
+			"reason": "Only the uniqueness of the ids and the aria-controls link are used."
+		},
+		{
+			"file": "board/worst_groups.js",
+			"line": 249,
+			"source": "if (target) target.focus();",
+			"original": "target",
+			"replacement": "true",
+			"reason": "The redraw keeps more rows than the limit, so both the button and the row always exist."
+		},
+		{
+			"file": "score_settings.js",
+			"line": 105,
+			"source": "return value && typeof value === 'object' ? value : {};",
+			"original": "value && typeof value === 'object'",
+			"replacement": "true",
+			"reason": "parse(), the only consumer of stored(), turns every non-object into {} and reads an object unchanged."
+		},
+		{
+			"file": "score_settings.js",
+			"line": 105,
+			"source": "return value && typeof value === 'object' ? value : {};",
+			"original": "value && typeof value === 'object'",
+			"replacement": "value || typeof value === 'object'",
+			"reason": "Differs only for non-objects and null, which parse() turns into {}."
+		},
+		{
+			"file": "score_settings.js",
+			"line": 105,
+			"source": "return value && typeof value === 'object' ? value : {};",
+			"original": "typeof value === 'object'",
+			"replacement": "true",
+			"reason": "Differs only for truthy primitives, which parse() reads as having no settings."
+		},
+		{
+			"file": "score_settings.js",
+			"line": 106,
+			"source": "} catch {",
+			"original": "catch block returning {}",
+			"replacement": "{}",
+			"reason": "stored() then returns undefined, and parse(undefined) equals parse({})."
+		},
+		{
+			"file": "score_settings.js",
+			"line": 114,
+			"source": "if (value === undefined || value === null) return fallback();",
+			"original": "value === undefined",
+			"replacement": "false",
+			"reason": "Each of the five engine checks, given undefined, returns the same defaults as its fallback without warning."
+		},
+		{
+			"file": "score_settings.js",
+			"line": 134,
+			"source": "const value = saved && typeof saved === 'object' ? saved : {};",
+			"original": "typeof saved === 'object'",
+			"replacement": "true",
+			"reason": "Numbers, strings, booleans and functions have none of the saved setting keys."
+		},
+		{
+			"file": "score_settings.js",
+			"line": 173,
+			"source": "return keys.length === Object.keys(b).length && keys.every((k) => a[k] === b[k]);",
+			"original": "keys.length === Object.keys(b).length",
+			"replacement": "true",
+			"reason": "Every compared pair has the same key set: the engine refuses a missing or extra key."
+		},
+		{
+			"file": "shortcut_typing/shortcut_option.js",
+			"line": 66,
+			"source": "const kept = new Set(Array.isArray(ids) ? ids : []);",
+			"original": "[]",
+			"replacement": "[\"Stryker was here\"]",
+			"reason": "The result is filtered to catalogue section ids, and no section has that id."
+		},
+		{
+			"file": "shortcut_typing/shortcut_option.js",
+			"line": 98,
+			"source": "} catch {",
+			"original": "catch block throwing hotstrings_unreadable",
+			"replacement": "{}",
+			"reason": "read stays undefined, so the next check throws the same refusal."
+		},
+		{
+			"file": "shortcut_typing/shortcut_option.js",
+			"line": 143,
+			"source": "if (url === null || typeof Worker !== 'function') throw new Error('no worker');",
+			"original": "typeof Worker !== 'function'",
+			"replacement": "false",
+			"reason": "new Worker on a non-function throws inside the same try and takes the same on-page fallback."
+		},
+		{
+			"file": "shortcut_typing/shortcut_option.js",
+			"line": 143,
+			"source": "if (url === null || typeof Worker !== 'function') throw new Error('no worker');",
+			"original": "'no worker'",
+			"replacement": "\"\"",
+			"reason": "The error is caught just below and its message is never read."
+		},
+		{
+			"file": "shortcut_typing/shortcut_option.js",
+			"line": 215,
+			"source": "return cells && typeof cells[0] === 'string' ? cells[0] : null;",
+			"original": "typeof cells[0] === 'string'",
+			"replacement": "true",
+			"reason": "The only caller compares the value with === to catalogue strings, so a non-string matches nothing, like null."
+		},
+		{
+			"file": "shortcut_typing/shortcut_option.js",
+			"line": 335,
+			"source": "if (text !== undefined) node.textContent = text;",
+			"original": "text !== undefined",
+			"replacement": "true",
+			"reason": "Nodes made without text are new and empty, and assigning undefined to textContent leaves them empty."
+		},
+		{
+			"file": "info_popover.js",
+			"line": 126,
+			"source": "if (parts === undefined) templates.set(text, (parts = text.split(PLACEHOLDER)));",
+			"original": "parts === undefined",
+			"replacement": "true",
+			"reason": "A memo only: computing again gives the same parts."
+		},
+		{
+			"file": "info_popover.js",
+			"line": 167,
+			"source": "if (label !== null && typeof strings[label] === 'string') values[name] = strings[label];",
+			"original": "label !== null",
+			"replacement": "true",
+			"reason": "strings[null] reads the key 'null', which no catalogue has."
+		},
+		{
+			"file": "info_popover.js",
+			"line": 177,
+			"source": "if (className) node.className = className;",
+			"original": "className",
+			"replacement": "true",
+			"reason": "Only adds an empty or 'undefined' class that nothing selects."
+		},
+		{
+			"file": "info_popover.js",
+			"line": 178,
+			"source": "if (text !== undefined) node.textContent = text;",
+			"original": "text !== undefined",
+			"replacement": "true",
+			"reason": "textContent = undefined leaves a new node empty."
+		},
+		{
+			"file": "info_popover.js",
+			"line": 204,
+			"source": "if (typeof tag === 'string' && tag !== '' && isLanguageTag(tag)) return tag;",
+			"original": "tag !== ''",
+			"replacement": "true",
+			"reason": "isLanguageTag('') is false."
+		},
+		{
+			"file": "info_popover.js",
+			"line": 204,
+			"source": "if (typeof tag === 'string' && tag !== '' && isLanguageTag(tag)) return tag;",
+			"original": "''",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "Both strings are invalid language tags."
+		},
+		{
+			"file": "info_popover.js",
+			"line": 586,
+			"source": "el('strong', '', `${t('layout_analysis.formula.label')} `),",
+			"original": "''",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "A class nothing styles or selects."
+		},
+		{
+			"file": "info_popover.js",
+			"line": 596,
+			"source": "const a = el('a', '', ref.title);",
+			"original": "''",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "A class nothing styles or selects."
+		},
+		{
+			"file": "info_popover.js",
+			"line": 683,
+			"source": "popover.setAttribute('open', '');",
+			"original": "''",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "A boolean attribute: only its presence counts."
+		},
+		{
+			"file": "info_popover.js",
+			"line": 694,
+			"source": "if (!popover || popover.hidden) return;",
+			"original": "!popover || popover.hidden",
+			"replacement": "false",
+			"reason": "The popover exists once the listeners do; hiding a closed one changes nothing."
+		},
+		{
+			"file": "info_popover.js",
+			"line": 694,
+			"source": "if (!popover || popover.hidden) return;",
+			"original": "!popover || popover.hidden",
+			"replacement": "!popover && popover.hidden",
+			"reason": "The popover exists once the listeners do; hiding a closed one changes nothing."
+		},
+		{
+			"file": "fingering_editor.js",
+			"line": 64,
+			"source": "if (className) node.className = className;",
+			"original": "className",
+			"replacement": "true",
+			"reason": "Only adds an 'undefined' class that nothing selects."
+		},
+		{
+			"file": "fingering_editor.js",
+			"line": 65,
+			"source": "if (text !== undefined) node.textContent = text;",
+			"original": "text !== undefined",
+			"replacement": "true",
+			"reason": "textContent = undefined leaves a new node empty."
+		},
+		{
+			"file": "fingering_editor.js",
+			"line": 84,
+			"source": "typeof stored !== 'object' ||",
+			"original": "typeof stored !== 'object'",
+			"replacement": "false",
+			"reason": "A stored non-object has no version 2, so it is refused anyway."
+		},
+		{
+			"file": "fingering_editor.js",
+			"line": 106,
+			"source": "} catch {",
+			"original": "{ return null; }",
+			"replacement": "{}",
+			"reason": "checkedSet treats undefined like null."
+		},
+		{
+			"file": "fingering_editor.js",
+			"line": 229,
+			"source": "const baseText = document.createTextNode('');",
+			"original": "''",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "draw() overwrites it before mount returns."
+		},
+		{
+			"file": "fingering_editor.js",
+			"line": 247,
+			"source": "const fingerText = document.createTextNode('');",
+			"original": "''",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "draw() overwrites it before mount returns."
+		},
+		{
+			"file": "fingering_editor.js",
+			"line": 282,
+			"source": "const option = el('option', '', t(`layout_analysis.fingering.base_${id}`));",
+			"original": "''",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "A class nothing selects."
+		},
+		{
+			"file": "fingering_editor.js",
+			"line": 302,
+			"source": "cells[code] = { base: { kind: 'text', text: finger } };",
+			"original": "'text'",
+			"replacement": "\"\"",
+			"reason": "keyviz's view model still reports the legend as text."
+		},
+		{
+			"file": "fingering_editor.js",
+			"line": 337,
+			"source": "const option = el('option', '', t(`layout_analysis.finger.${id}`));",
+			"original": "''",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "A class nothing selects."
+		},
+		{
+			"file": "corpus_files.js",
+			"line": 633,
+			"source": "} catch {",
+			"original": "{ saved = {}; }",
+			"replacement": "{}",
+			"reason": "saved is then undefined, and `saved && saved.imported` gives no list, as with {}."
+		},
+		{
+			"file": "fingering_editor.js",
+			"line": 233,
+			"source": "return true;",
+			"original": "true",
+			"replacement": "false",
+			"reason": "change() then draws a second time; draw() is idempotent over the kept profile."
+		},
+		{
+			"file": "fingering_editor.js",
+			"line": 298,
+			"source": "let ofSavedSet = false;",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Read only while the line shows an error, and every error goes through say(), which sets it first."
+		},
+		{
+			"file": "fingering_editor.js",
+			"line": 364,
+			"source": "if (!keyLine.hidden) {",
+			"original": "!keyLine.hidden",
+			"replacement": "true",
+			"reason": "Only fills a hidden line, without a selected key; all of it is filled again before the line shows."
+		},
+		{
+			"file": "analysis_panel.js",
+			"line": 119,
+			"source": "if (text !== undefined) node.textContent = text;",
+			"original": "text !== undefined",
+			"replacement": "true",
+			"reason": "textContent = undefined leaves a new element empty."
+		},
+		{
+			"file": "analysis_panel.js",
+			"line": 567,
+			"source": "if (!typedSerials.has(typed)) typedSerials.set(typed, ++typedSerial);",
+			"original": "++typedSerial",
+			"replacement": "--typedSerial",
+			"reason": "Serials are only compared for equality, and counting down never gives 0, the value of none."
+		},
+		{
+			"file": "analysis_panel.js",
+			"line": 605,
+			"source": "const imported = (Array.isArray(saved.imported) ? saved.imported : []).flatMap((value) => {",
+			"original": "[]",
+			"replacement": "[\"Stryker was here\"]",
+			"reason": "The added string is no layout id and no stored layout: it is refused or filtered out."
+		},
+		{
+			"file": "analysis_panel.js",
+			"line": 604,
+			"source": "const ticked = new Set(Array.isArray(saved.selected) ? saved.selected : []);",
+			"original": "[]",
+			"replacement": "[\"Stryker was here\"]",
+			"reason": "The added string is no layout id and no stored layout: it is refused or filtered out."
+		},
+		{
+			"file": "analysis_panel.js",
+			"line": 609,
+			"source": "return [];",
+			"original": "[]",
+			"replacement": "[\"Stryker was here\"]",
+			"reason": "The added string is no layout id and no stored layout: it is refused or filtered out."
+		},
+		{
+			"file": "analysis_panel.js",
+			"line": 910,
+			"source": "const th = el('th', '', t(`layout_analysis.metric.${id}`));",
+			"original": "''",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "An empty class name: the mutant adds a class that nothing styles or selects."
+		},
+		{
+			"file": "analysis_panel.js",
+			"line": 914,
+			"source": "const td = el('td', '', measure(value, metricDigits(id), unitText(id)));",
+			"original": "''",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "An empty class name: the mutant adds a class that nothing styles or selects."
+		},
+		{
+			"file": "analysis_panel.js",
+			"line": 926,
+			"source": "const good = better === 'higher' ? change > 0 : better === 'lower' ? change < 0 : null;",
+			"original": "change > 0",
+			"replacement": "change >= 0",
+			"reason": "A change under DELTA_EPSILON never reaches this line, so it is never 0."
+		},
+		{
+			"file": "analysis_panel.js",
+			"line": 926,
+			"source": "const good = better === 'higher' ? change > 0 : better === 'lower' ? change < 0 : null;",
+			"original": "change < 0",
+			"replacement": "change <= 0",
+			"reason": "A change under DELTA_EPSILON never reaches this line, so it is never 0."
+		},
+		{
+			"file": "analysis_panel.js",
+			"line": 928,
+			"source": "`${change > 0 ? '+' : '\u2212'}${format(Math.abs(change), metricDigits(id))}`,",
+			"original": "change > 0",
+			"replacement": "change >= 0",
+			"reason": "A change under DELTA_EPSILON never reaches this line, so it is never 0."
+		},
+		{
+			"file": "analysis_panel.js",
+			"line": 1038,
+			"source": "const th = el('th', '', t(`layout_analysis.tap_hold.col_${id}`));",
+			"original": "''",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "An empty class name: the mutant adds a class that nothing styles or selects."
+		},
+		{
+			"file": "analysis_panel.js",
+			"line": 1054,
+			"source": "const name = el('th', '', `${shown} (${key.code})`);",
+			"original": "''",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "An empty class name: the mutant adds a class that nothing styles or selects."
+		},
+		{
+			"file": "analysis_panel.js",
+			"line": 1060,
+			"source": "el('td', '', key.holds.map((id) => layout.modifiers[id].label).join(', ')),",
+			"original": "''",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "An empty class name: the mutant adds a class that nothing styles or selects."
+		},
+		{
+			"file": "analysis_panel.js",
+			"line": 1061,
+			"source": "el('td', '', format(key.taps, 0)),",
+			"original": "''",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "An empty class name: the mutant adds a class that nothing styles or selects."
+		},
+		{
+			"file": "analysis_panel.js",
+			"line": 1062,
+			"source": "el('td', '', format(key.held, 0)),",
+			"original": "''",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "An empty class name: the mutant adds a class that nothing styles or selects."
+		},
+		{
+			"file": "analysis_panel.js",
+			"line": 1063,
+			"source": "el('td', '', pct(key.holdShare)),",
+			"original": "''",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "An empty class name: the mutant adds a class that nothing styles or selects."
+		},
+		{
+			"file": "analysis_panel.js",
+			"line": 1064,
+			"source": "el('td', '', pct(key.rollAfterTap)),",
+			"original": "''",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "An empty class name: the mutant adds a class that nothing styles or selects."
+		},
+		{
+			"file": "analysis_panel.js",
+			"line": 1065,
+			"source": "el('td', '', pct(key.sameHandHold))",
+			"original": "''",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "An empty class name: the mutant adds a class that nothing styles or selects."
+		},
+		{
+			"file": "analysis_panel.js",
+			"line": 1094,
+			"source": "const officialHead = el('th', '', t('layout_analysis.analysers.official'));",
+			"original": "''",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "An empty class name: the mutant adds a class that nothing styles or selects."
+		},
+		{
+			"file": "analysis_panel.js",
+			"line": 1095,
+			"source": "const customHead = el('th', '', t('layout_analysis.analysers.custom'));",
+			"original": "''",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "An empty class name: the mutant adds a class that nothing styles or selects."
+		},
+		{
+			"file": "analysis_panel.js",
+			"line": 1108,
+			"source": "const th = el('th', '', analyser.name);",
+			"original": "''",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "An empty class name: the mutant adds a class that nothing styles or selects."
+		},
+		{
+			"file": "analysis_panel.js",
+			"line": 1117,
+			"source": "const official = el('td', '', PENDING_TEXT);",
+			"original": "''",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "An empty class name: the mutant adds a class that nothing styles or selects."
+		},
+		{
+			"file": "analysis_panel.js",
+			"line": 1118,
+			"source": "const custom = el('td', '', PENDING_TEXT);",
+			"original": "''",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "An empty class name: the mutant adds a class that nothing styles or selects."
+		},
+		{
+			"file": "analysis_panel.js",
+			"line": 162,
+			"source": "return withContext(held(E.layoutFromRows(Object.assign(read, { origin: 'user' }))));",
+			"original": "'user'",
+			"replacement": "\"\"",
+			"reason": "layoutFromRows gives a layout without an origin 'user' itself."
+		},
+		{
+			"file": "analysis_panel.js",
+			"line": 162,
+			"source": "return withContext(held(E.layoutFromRows(Object.assign(read, { origin: 'user' }))));",
+			"original": "{ origin: 'user' }",
+			"replacement": "{}",
+			"reason": "layoutFromRows gives a layout without an origin 'user' itself."
+		},
+		{
+			"file": "analysis_panel.js",
+			"line": 583,
+			"source": "typed && result && plain",
+			"original": "typed && result && plain",
+			"replacement": "typed && result || plain",
+			"reason": "plain is given only with a typed corpus and a result, so every form of the guard agrees."
+		},
+		{
+			"file": "analysis_panel.js",
+			"line": 583,
+			"source": "typed && result && plain",
+			"original": "typed && result",
+			"replacement": "true",
+			"reason": "plain is given only with a typed corpus and a result, so every form of the guard agrees."
+		},
+		{
+			"file": "analysis_panel.js",
+			"line": 583,
+			"source": "typed && result && plain",
+			"original": "typed && result",
+			"replacement": "typed || result",
+			"reason": "plain is given only with a typed corpus and a result, so every form of the guard agrees."
+		},
+		{
+			"file": "analysis_panel.js",
+			"line": 732,
+			"source": "const mine = ++state.generation;",
+			"original": "++state.generation",
+			"replacement": "--state.generation",
+			"reason": "Generations are only compared for equality, so counting down serves alike."
+		},
+		{
+			"file": "analysis_panel.js",
+			"line": 811,
+			"source": "rankNote.hidden = !(state.rank === RANK_SELECTION && scores.length === 0);",
+			"original": "state.rank === RANK_SELECTION",
+			"replacement": "true",
+			"reason": "The library is never empty, so no scores means the reader ranks among none ticked."
+		},
+		{
+			"file": "analysis_panel.js",
+			"line": 707,
+			"source": "} catch {",
+			"original": "{ return null; }",
+			"replacement": "{}",
+			"reason": "drawnSignature() is then undefined; state.drawn is null or a text, so it compares as null does."
+		},
+		{
+			"file": "analysis_panel.js",
+			"line": 1297,
+			"source": "const entry = { id: MY_TYPING_ID, title: '', host: ngrams };",
+			"original": "''",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "The picker gets the entry of the reader's own typing with its id and label only: its title is never read."
+		},
+		{
+			"file": "analysis_panel.js",
+			"line": 1368,
+			"source": "if (!node.open) node.open = true;",
+			"original": "!node.open",
+			"replacement": "true",
+			"reason": "Opening a panel that is already open changes nothing."
+		}
+	]
+}

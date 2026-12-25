@@ -56,7 +56,8 @@ const KNOWN = [
 /**
  * The script that starts the driver. An uncaught error ends the boot with its text:
  * its window would hold it, and an early one comes before the log exists. The AI-off
- * graph is written as soon as the driver is ready, not at its idle moment.
+ * graph is written as soon as the driver is ready, not at its idle moment, whose
+ * timer is stopped first: fired in the middle, it took the file being written.
  */
 const wrapperOf = (entry) => `\uFEFF#Requires AutoHotkey v2.0+
 OnError(_WineBoot_End)
@@ -69,6 +70,7 @@ _WineBoot_End(Thrown, *) {
 }
 
 _WineBoot_Ready(*) {
+	SetTimer(_AiOffVariant_RefreshTimer, 0)
 	AiOffVariant_Refresh()
 }
 `;

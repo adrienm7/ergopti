@@ -1,0 +1,18 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "linux",
+			"mutate": [
+				"{ergoptia.shared}/core/{crypto,fs,i18n,lifecycle,logger,network,timing,ui}/**/*.lua"
+			]
+		},
+		{
+			"lane": "macos",
+			"mutate": [
+				"{ergoptia.shared}/core/{crypto,fs,i18n,lifecycle,logger,network,timing,ui}/**/*.lua"
+			]
+		}
+	],
+	"equivalents": []
+}

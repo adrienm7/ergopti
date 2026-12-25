@@ -618,7 +618,7 @@ def earlier_owned_install(target, contract, host, expected_receipt):
     resolved = target.resolve(strict=True)
     for path in target.rglob("*"):
         name = path.relative_to(target).as_posix()
-        if name.split("/", 1)[0].startswith(".ergopti-") and name != POLICY.RECEIPT_BASENAME:
+        if name.startswith(".ergopti-") and name != POLICY.RECEIPT_BASENAME:
             raise POLICY.RuntimeRefusal("runtime")
         try:
             path.resolve(strict=True).relative_to(resolved)

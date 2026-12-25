@@ -162,10 +162,7 @@ function trackedBundles() {
 	const listed = childProcess.execFileSync(
 		'git',
 		['ls-files', '-z', '--', '*.app/Contents/Info.plist'],
-		{
-			cwd: ROOT,
-			encoding: 'utf8'
-		}
+		{ maxBuffer: 64 * 1024 * 1024, cwd: ROOT, encoding: 'utf8' }
 	);
 	return listed
 		.split('\0')

@@ -11,9 +11,9 @@ Implements tap-vs-hold disambiguation for keys that have dual roles: a short pre
 | `KeyboardHook`   | `#HotIf`-gated hotkeys for every tap/hold key                                   |
 | `TimerScheduler` | Hold-threshold timers (`TAP_MIN_DURATION_MS`) used to distinguish tap from hold |
 
-## Shared data (`_shared/tap_hold/data/`)
+## Shared data (`packages/features/tap-hold/catalog/common/`)
 
-- `_shared/tap_hold/data/defaults.toml` — cross-driver timing and disambiguation defaults that seed the user config at first boot (consumed by both the AHK loader and, going forward, the macOS Karabiner generator)
+- `packages/features/tap-hold/catalog/common/defaults.toml` — cross-driver timing and disambiguation defaults that seed the user config at first boot (consumed by both the AHK loader and, going forward, the macOS Karabiner generator)
 
 ## Public API
 

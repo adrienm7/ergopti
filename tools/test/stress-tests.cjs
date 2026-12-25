@@ -161,11 +161,15 @@ async function jsRound(options, plan, host, folder) {
 	const journal = path.join(folder, `js-${plan.round}`);
 	fs.mkdirSync(journal);
 	const checks = options.files ? [`--checks=${readList(options.files).join(',')}`] : [];
-	await runTool('run-js-suite.cjs', ['--jobs=auto', ...checks], {
-		...host,
-		env: { ...host.env, RUNNER_TEMP: journal }
-	});
+	await runTool(
+		'run-js-suite.cjs',
+		['--jobs=auto', ...checks],
+		host.with({ RUNNER_TEMP: journal })
+	);
 	const { red, passed } = checksFromJournals(journal);
+	// A round whose journal went elsewhere once counted as 0 files, 0 red.
+	if (red.length + passed.length === 0)
+		throw new Error(`round ${plan.round} left no journal: nothing says which checks ran`);
 	return { files: [...red, ...passed], red: new Map(red.map((id) => [id, ''])) };
 }
 

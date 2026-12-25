@@ -105,7 +105,8 @@ local function read_personal(source, ports, out)
 		if name ~= "-" and type(section) == "table" and type(section.entries) == "table"
 			and ports.section_enabled(source.group, name) == true then
 			for _, entry in ipairs(section.entries) do
-				if literal(entry) then
+				-- `enabled = false`: turned off in the editor, no loader registers it.
+				if entry.enabled ~= false and literal(entry) then
 					out[#out + 1] = {
 						trigger = entry.trigger,
 						output = entry.output,

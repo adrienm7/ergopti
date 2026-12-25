@@ -350,7 +350,7 @@ var LAYOUT_ANALYSER_SCORES = (function () {
 	 * @param {object} bigrams - klaBigrams().
 	 * @param {Function} move - (finger, fromKey, toKey, pressing) → distance.
 	 * @returns {object} {presses, distance[f], usage[f], sameFinger[f],
-	 *   sameFingerNoRepeat[f], sameHand[g], sameHandNoRepeat[g], sameSide[h]}
+	 *   sameFingerNoRepeat[f], sameHandNoRepeat[g], sameSide[h]}
 	 *   with g 0 left, 1 right, 2 thumbs, and h the hand, its thumb included
 	 *   (repeats counted).
 	 */
@@ -361,7 +361,6 @@ var LAYOUT_ANALYSER_SCORES = (function () {
 			usage: new Float64Array(10),
 			sameFinger: new Float64Array(10),
 			sameFingerNoRepeat: new Float64Array(10),
-			sameHand: new Float64Array(3),
 			sameHandNoRepeat: new Float64Array(3),
 			sameSide: new Float64Array(2)
 		};
@@ -402,10 +401,7 @@ var LAYOUT_ANALYSER_SCORES = (function () {
 					}
 					if (handOf(prevFinger) === handOf(f)) c.sameSide[handOf(f)] += n;
 					const g = group(f);
-					if (group(prevFinger) === g) {
-						c.sameHand[g] += n;
-						if (prevKey !== key) c.sameHandNoRepeat[g] += n;
-					}
+					if (group(prevFinger) === g && prevKey !== key) c.sameHandNoRepeat[g] += n;
 				}
 				prevFinger = f;
 				prevKey = key;
@@ -924,8 +920,7 @@ var LAYOUT_ANALYSER_SCORES = (function () {
 			a: new Uint8Array(size),
 			b: new Uint8Array(size),
 			c: new Uint8Array(size),
-			n: new Float64Array(size),
-			total: 0
+			n: new Float64Array(size)
 		};
 		let i = 0;
 		for (const [key, n] of triads) {
@@ -933,7 +928,6 @@ var LAYOUT_ANALYSER_SCORES = (function () {
 			out.b[i] = key.charCodeAt(1) - 97;
 			out.c[i] = key.charCodeAt(2) - 97;
 			out.n[i] = n;
-			out.total += n;
 			i++;
 		}
 		return out;
@@ -1019,7 +1013,7 @@ var LAYOUT_ANALYSER_SCORES = (function () {
 				key = { r: ext.row, finger: fingerFor(ctx, hit.code, ext.finger), base: ext.base };
 			} else continue;
 			const w = model.weights;
-			key.hand = key.finger > 5 ? 1 : 0;
+			key.hand = handOf(key.finger);
 			key.penalty =
 				w.hand * model.hand_penalty[key.hand === 0 ? 'left' : 'right'] +
 				w.row * model.row_penalty[key.r] +
@@ -1499,7 +1493,9 @@ var LAYOUT_ANALYSER_SCORES = (function () {
 			const t = of(a);
 			if (t) return t.shift ? 1 : 0;
 			const c = count.get(a + b);
-			return c ? (map.get(a + b) || 0) / c : 0;
+			// A table cut to its most frequent n-grams may hold more triples than
+			// their pair: past a whole share, a run of spaces would grow for ever.
+			return c ? Math.min(1, (map.get(a + b) || 0) / c) : 0;
 		};
 		for (;;) {
 			const next = new Map();
@@ -1579,7 +1575,8 @@ var LAYOUT_ANALYSER_SCORES = (function () {
 			// Shift, y, z where y writes the Shift token.
 			if (y && z && y.shift) {
 				trigramTotal += n * (1 - held(a, m));
-				shiftedFirst.set(m + c, shiftedFirst.get(m + c) - n);
+				// A cut table may lack the pair: no capital starts a run there.
+				shiftedFirst.set(m + c, (shiftedFirst.get(m + c) || 0) - n);
 			}
 			if (!x || !z) continue;
 			const breakAtM = y && shiftAfter(x, y);
@@ -1599,7 +1596,7 @@ var LAYOUT_ANALYSER_SCORES = (function () {
 		// texts measured). A whole total is Oxeylyzer's own (the held-Shift
 		// chain was exact): its round trip is followed. A fractional one is the
 		// chain's estimate: each count loses its mean loss over the totals
-		// within HELD_TOTAL_WINDOW of it.
+		// within HELD_TOTAL_WINDOW of it, a table's total being 1 at least.
 		const roundTrip = (n, T) => Math.trunc((n / (T / 100) / 100) * T);
 		const stored = (map, total) => {
 			if (!(total > 0)) return;
@@ -1608,13 +1605,14 @@ var LAYOUT_ANALYSER_SCORES = (function () {
 				for (const [key, n] of map) map.set(key, roundTrip(n, whole));
 				return;
 			}
+			const lowest = Math.max(1, whole - HELD_TOTAL_WINDOW);
+			const highest = whole + HELD_TOTAL_WINDOW;
 			const loss = new Map();
 			for (const [key, n] of map) {
 				if (!loss.has(n)) {
 					let lost = 0;
-					for (let T = whole - HELD_TOTAL_WINDOW; T <= whole + HELD_TOTAL_WINDOW; T++)
-						lost += n - roundTrip(n, T);
-					loss.set(n, lost / (2 * HELD_TOTAL_WINDOW + 1));
+					for (let T = lowest; T <= highest; T++) lost += n - roundTrip(n, T);
+					loss.set(n, lost / (highest - lowest + 1));
 				}
 				map.set(key, n - loss.get(n));
 			}
@@ -2129,8 +2127,6 @@ var LAYOUT_ANALYSER_SCORES = (function () {
 			// A character of a higher layer is pressed as its base-layer key, the
 			// one the tool resolves it to (same index, same base symbol).
 			const key = keyOf(b.code, false);
-			if (b.layer === 0 && layout.rows[b.code] && layout.rows[b.code][0] === char)
-				key.symbol = char;
 			strokes.set(char, {
 				key: b.layer === 0 ? Object.assign({}, key, { symbol: char }) : key,
 				mods: b.mods.map((m) => keyOf(m, true))
@@ -2217,7 +2213,7 @@ var LAYOUT_ANALYSER_SCORES = (function () {
 		// break to another character is left out (below); the break tables of
 		// ngramsFromText hold those n-grams, a table without them has none.
 		const tables = withBreaks(ctx.table);
-		const all = { uni: 0, bi: 0, tri: 0 };
+		const all = { uni: 0, tri: 0 };
 		// Each character's expansion with unit weight, built once: One (the key
 		// and its modifiers), Two (the pairs among them) and Three (triples).
 		for (const st of strokes.values()) {
@@ -2256,7 +2252,6 @@ var LAYOUT_ANALYSER_SCORES = (function () {
 			raw.no_handswitch_after_unbalancing_key += w * pairs[at + 3];
 		};
 		for (const [c1, c2, n] of tables.bi) {
-			all.bi += n;
 			// Left out after a line break before any lookup: found, at no cost.
 			if (c1 === '\n' && c2 !== '\n') {
 				found.bi += n;
@@ -2636,7 +2631,6 @@ var LAYOUT_ANALYSER_SCORES = (function () {
 	const KC_KEYS = 42;
 	const KC_COLUMNS = 12;
 	const KC_THUMB_ROW = 3;
-	const KC_FIRST_THUMB = 36;
 	const KC_MAIN_ROWS = 3;
 	const KC_HOME_ROW = 1;
 	const KC_TYPES = ['rowstag', 'anglemod', 'ortho', 'colstag'];
@@ -2672,14 +2666,12 @@ var LAYOUT_ANALYSER_SCORES = (function () {
 		const tri = new Map();
 		const skip = new Map();
 		const add = (map, key, n) => map.set(key, (map.get(key) || 0) + n);
-		let uniTotal = 0;
 		let biTotal = 0;
 		let triTotal = 0;
 		for (const [c, n] of table.uni) {
 			const x = id(c);
 			if (x < 0) continue;
 			add(uniById, x, n);
-			uniTotal += n;
 		}
 		const pairs = [];
 		for (const [a, b, n] of table.bi) {
@@ -2720,32 +2712,24 @@ var LAYOUT_ANALYSER_SCORES = (function () {
 			tN[i] = n;
 			i++;
 		}
-		return { ids, K, uni, bi, skip, tA, tB, tC, tN, uniTotal, biTotal, triTotal };
+		return { ids, K, uni, bi, skip, tA, tB, tC, tN, biTotal, triTotal };
 	}
 
 	/** Row and column of a grid key (a thumb key: row 3, its column 0 to 5). */
 	function kcRowCol(k) {
-		return k >= KC_FIRST_THUMB
-			? [KC_THUMB_ROW, k - KC_FIRST_THUMB]
-			: [Math.floor(k / KC_COLUMNS), k % KC_COLUMNS];
+		return [Math.floor(k / KC_COLUMNS), k % KC_COLUMNS];
 	}
 
 	/**
-	 * Column and row distances of two grid keys on keycraft's geometry: a
-	 * row stagger (rowstag, anglemod), a column stagger (colstag) or none.
+	 * Columns between two grid keys on keycraft's geometry, which a row stagger
+	 * (rowstag, anglemod) shifts from one row to the next.
 	 */
-	function kcDistance(model, type, k1, k2) {
+	function kcColumnDistance(model, type, k1, k2) {
 		const [r1, c1] = kcRowCol(k1);
 		const [r2, c2] = kcRowCol(k2);
-		const rowStag = type === 'rowstag' || type === 'anglemod';
-		const col = rowStag
+		return type === 'rowstag' || type === 'anglemod'
 			? Math.abs(c1 + model.row_stagger[r1] - (c2 + model.row_stagger[r2]))
 			: Math.abs(c1 - c2);
-		const row =
-			type === 'colstag'
-				? Math.abs(r1 + model.column_stagger[c1] - (r2 + model.column_stagger[c2]))
-				: Math.abs(r1 - r2);
-		return { col, row };
 	}
 
 	/**
@@ -2867,7 +2851,7 @@ var LAYOUT_ANALYSER_SCORES = (function () {
 			for (let k2 = 0; k2 < KC_KEYS; k2++) {
 				if (k1 === k2 || !used(k2)) continue;
 				const min = lsbMin.get(`${keys[k1].finger}/${keys[k2].finger}`);
-				if (min !== undefined && kcDistance(model, type, k1, k2).col >= min) lsb.push([k1, k2]);
+				if (min !== undefined && kcColumnDistance(model, type, k1, k2) >= min) lsb.push([k1, k2]);
 			}
 		}
 		// Its fixed stretches of the row-staggered bottom row, whatever the keys hold.

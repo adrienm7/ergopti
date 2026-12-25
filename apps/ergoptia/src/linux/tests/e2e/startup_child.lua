@@ -164,7 +164,7 @@ package.preload["platform.input.uinput_writer"] = function()
 	return require("tests.fakes").uinput_writer()
 end
 package.preload["platform.focus.atspi_focus_watch"] = function()
-	return require("tests.support.focus_watch_fixture")
+	return require("tests.support.platform.focus_watch_fixture")
 end
 package.preload["platform.focus.secure_field_detector"] = function()
 	return {

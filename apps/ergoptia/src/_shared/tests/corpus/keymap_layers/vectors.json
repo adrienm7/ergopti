@@ -455,6 +455,16 @@
 			}
 		},
 		{
+			"id": "line_separator_is_an_ordinary_character",
+			"description": "U+2028 and U+2029 end no TOML line: a comment or a string holds them, and the string is then read like any other.",
+			"os": "linux",
+			"toml": "[_meta]\nschema_version = 1 # a\u2028b\n\n[layers.nav.all] # a\u2029b\n\"KeyK\" = \"arrow_left\" # a\u2028b\n\"KeyL\" = \"arrow\u2028right\"\n",
+			"expected": {
+				"errors": ["unknown_action|nav|all|KeyL|"],
+				"layers": { "nav": { "KeyK": "keystroke:ArrowLeft@repeat" } }
+			}
+		},
+		{
 			"id": "toml_spellings_the_format_allows",
 			"description": "Bare and literal keys, literal strings, escapes, comments after values and spaces in headers all read the same.",
 			"os": "windows",

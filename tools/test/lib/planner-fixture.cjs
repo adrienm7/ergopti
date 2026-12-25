@@ -43,6 +43,7 @@ const PLANNER_DEPENDENCIES = Object.freeze([
 	repoPaths.rel('tools.test', 'lib/gate-interruption.cjs'),
 	repoPaths.rel('tools.test', 'lib/source-bound-gates.cjs'),
 	repoPaths.rel('tools.test', 'lib/wine-gate.cjs'),
+	repoPaths.rel('tools.test', 'lib/nearest-ahk-tests.cjs'),
 	repoPaths.rel('tools.test', 'lib/wine-host.cjs'),
 	repoPaths.rel('tools.test', 'lib/wine-kernel32.cjs'),
 	repoPaths.rel('tools.test', 'lib/pe-export-forwards.cjs'),

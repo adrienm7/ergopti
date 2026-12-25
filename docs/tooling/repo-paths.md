@@ -159,5 +159,11 @@ meta group) and a macOS job (`--platform macos`: the Lua meta group and
 | `dictionary.package`             | `packages/features/dictionary`                                           | `{packages}/features/dictionary`                           |
 | `apps.package`                   | `packages/features/apps`                                                 | `{packages}/features/apps`                                 |
 | `clipboard.package`              | `packages/services/clipboard`                                            | `{packages}/services/clipboard`                            |
+| `workflows`                      | `packages/features/workflows`                                            | `{packages}/features/workflows`                            |
+| `actions`                        | `packages/features/actions`                                              | `{packages}/features/actions`                              |
+| `gestures`                       | `packages/features/gestures`                                             | `{packages}/features/gestures`                             |
+| `keyboard.package`               | `packages/features/keyboard`                                             | `{packages}/features/keyboard`                             |
+| `shortcuts`                      | `packages/features/shortcuts`                                            | `{packages}/features/shortcuts`                            |
+| `tap_hold.package`               | `packages/features/tap-hold`                                             | `{packages}/features/tap-hold`                             |
 
 <!-- END GENERATED: repo-paths table -->

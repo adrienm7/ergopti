@@ -227,8 +227,9 @@ local function default_http_get(url, headers, timeout_ms, callback)
 		failure_log_level = "info",
 	}, function(result)
 		result = type(result) == "table" and result or {}
-		finish(result.status, result.body, result.ok == true and nil or result.error,
-			result.ok ~= true and type(result.failure_receipt) == "table" and result.failure_receipt or nil)
+		if result.ok == true then return finish(result.status, result.body) end
+		finish(result.status, result.body, result.error,
+			type(result.failure_receipt) == "table" and result.failure_receipt or nil)
 	end)
 	if started == false then finish(nil, nil, "HTTP request refused") end
 end
@@ -858,14 +859,10 @@ function M.on_message(payload, state, context)
 		local opened = Shell.run(SystemCommands.path("xdg-open") .. " " .. Shell.quote(payload.url) .. " >/dev/null 2>&1 &")
 		if opened then
 			Logger.info(LOG, "Opened changelog release URL.")
-		else
-			Logger.error(LOG, "The changelog release URL could not be opened.")
+			return { action = "open_url", opened = opened }
 		end
-		return {
-			action = "open_url",
-			opened = opened,
-			error = opened and nil or "Release URL could not be opened.",
-		}
+		Logger.error(LOG, "The changelog release URL could not be opened.")
+		return { action = "open_url", opened = opened, error = "Release URL could not be opened." }
 	end
 
 	Logger.debug(LOG, "Unknown action: %s", tostring(action))

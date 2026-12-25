@@ -415,10 +415,17 @@ try {
 			fs.writeFileSync(foreignReceipt, 'foreign receipt\n');
 			const nativeFragment = path.join(sandbox, 'native-unit.service');
 			fs.writeFileSync(nativeFragment, '[Service]\nExecStart=/usr/bin/ergoptia --service --tray\n');
+			const nativeEnv = {
+				...env,
+				// Behind the systemctl of this sandbox: the host's own needs a session bus.
+				PATH: `${posix(stubs)}:/usr/bin:/bin`,
+				ERGOPTI_TEST_PACKAGE_ROOT: nativeRoot,
+				UNIT_FRAGMENT: posix(nativeFragment)
+			};
 			const native = spawnSync(bashExecutable(), [posix(nativeScript), 'enable'], {
 				encoding: 'utf8',
 				timeout: HANG_BOUND_MS,
-				env: { ...env, ERGOPTI_TEST_PACKAGE_ROOT: nativeRoot, UNIT_FRAGMENT: posix(nativeFragment) }
+				env: nativeEnv
 			});
 			assert.equal(native.status, 0, native.stderr);
 			assert.equal(fs.readFileSync(foreignReceipt, 'utf8'), 'foreign receipt\n');
@@ -437,11 +444,7 @@ try {
 				spawnSync(bashExecutable(), [posix(nativeScript), 'migrate'], {
 					encoding: 'utf8',
 					timeout: HANG_BOUND_MS,
-					env: {
-						...env,
-						ERGOPTI_TEST_PACKAGE_ROOT: nativeRoot,
-						UNIT_FRAGMENT: posix(nativeFragment)
-					}
+					env: nativeEnv
 				});
 			fs.rmSync(current);
 			fs.writeFileSync(former, formerEntry('true'));

@@ -4,6 +4,8 @@
 		"skip": "Aller au contenu",
 		"home": "Accueil d’{@layout}",
 		"menu": "Menu",
+		"close_menu": "Fermer le menu",
+		"language": "Langue :",
 		"footer": {
 			"title": "Plan du site",
 			"licence": "Logiciel libre sous licence MIT.",

@@ -5843,9 +5843,6 @@
 			"unavailable": "hide",
 			"checked_when": [
 				"llm_modifier_disabled_checked"
-			],
-			"disabled_when": [
-				"llm_modifier_ready"
 			]
 		},
 		{
@@ -5858,9 +5855,6 @@
 			"unavailable": "hide",
 			"checked_when": [
 				"llm_modifier_none_checked"
-			],
-			"disabled_when": [
-				"llm_modifier_ready"
 			]
 		},
 		{

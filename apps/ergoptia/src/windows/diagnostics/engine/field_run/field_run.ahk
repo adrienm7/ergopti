@@ -88,7 +88,7 @@ FieldRun_LoadProtocol(Path) {
 		if !Spec.Has(Key)
 			throw Error("The field run protocol lacks " . Key . ".")
 	for Kind in ["ready", "request", "refused", "running", "results", "accepted", "done", "resume"]
-		if !(Spec["files"] is Map) || !RegExMatch(Spec["files"].Get(Kind, ""), "^[A-Za-z0-9_.]+$")
+		if !(Spec["files"] is Map) || !RegExMatch(Spec["files"].Get(Kind, ""), "D)^[A-Za-z0-9_.]+$")
 			throw Error("The field run file " . Kind . " must be a plain name.")
 	if !(Spec["max_request_bytes"] is Integer) || Spec["max_request_bytes"] < 128
 		throw Error("The field run request bound must be an integer of at least 128 bytes.")
@@ -142,7 +142,7 @@ FieldRun_LoadSteps(Path, Spec, Runners) {
 	ById := Map()
 	for Step in Declared["steps"] {
 		Id := (Step is Map) ? Step.Get("id", "") : ""
-		if !RegExMatch(Id, Spec["step_id_pattern"]) || Id == Spec["all_steps"] || ById.Has(Id)
+		if !RegExMatch(Id, "D)" . Spec["step_id_pattern"]) || Id == Spec["all_steps"] || ById.Has(Id)
 			throw Error("The field run step identity " . Id . " is invalid or repeated.")
 		Kind := Step.Get("kind", "")
 		if !Spec["kind_set"].Has(Kind) || (Kind != "field_check" && Kind != "reload")
@@ -175,7 +175,7 @@ FieldRun_ParseRequest(Spec, Steps, Text, &Reason, &Echoed) {
 	if !(Request is Map)
 		return 0
 	Id := Request.Get("request_id", "")
-	if (Id is String) && RegExMatch(Id, Spec["request_id_pattern"])
+	if (Id is String) && RegExMatch(Id, "D)" . Spec["request_id_pattern"])
 		Echoed := Id
 	Names := Request.Get("steps", 0)
 	if Request.Get("schema", 0) != Spec["schema"] || Echoed == "" || !(Names is Array) || Names.Length == 0
@@ -208,7 +208,7 @@ FieldRun_ParseRequest(Spec, Steps, Text, &Reason, &Echoed) {
  * @returns {String}
  */
 FieldRun_Code(Spec, Text) {
-	return ((Text is String) && RegExMatch(Text, Spec["code_pattern"])) ? Text : "redacted"
+	return ((Text is String) && RegExMatch(Text, "D)" . Spec["code_pattern"])) ? Text : "redacted"
 }
 
 ; The verdict and codes of a finished tray check report (ComposerCheck_NewReport);
@@ -447,7 +447,7 @@ class FieldRunSession {
 		try Resume := JsonParse(FSReadUtf8Exact(Path))
 		try Running := JsonParse(FSReadUtf8Exact(this.Path("running")))
 		Usable := (Resume is Map) && Resume.Get("schema", 0) == this.Spec["schema"]
-			&& RegExMatch(Resume.Get("request_id", ""), this.Spec["request_id_pattern"])
+			&& RegExMatch(Resume.Get("request_id", ""), "D)" . this.Spec["request_id_pattern"])
 			&& (Running is Map) && Running.Get("request_id", "") == Resume["request_id"]
 			&& (Resume.Get("steps", 0) is Array) && (Resume.Get("index", "") is Integer)
 			&& (Resume.Get("deadline_seconds", "") is Integer) && (Resume.Get("elapsed_ms", "") is Integer)
@@ -591,7 +591,7 @@ class FieldRunSession {
 			Running := JsonParse(FSReadUtf8Exact(Path))
 			Id := (Running is Map) ? Running.Get("request_id", "") : ""
 		}
-		if (Id is String) && RegExMatch(Id, this.Spec["request_id_pattern"]) {
+		if (Id is String) && RegExMatch(Id, "D)" . this.Spec["request_id_pattern"]) {
 			Done := this.Path("results") . "\" . Id . "\" . this.Spec["files"]["done"]
 			if DirExist(this.Path("results") . "\" . Id) && !FileExist(Done) {
 				this.Publish(Done, Map("schema", this.Spec["schema"], "request_id", Id, "pid", this.Pid,
@@ -796,7 +796,7 @@ class FieldRunSession {
 				NotRun.Push(Map("step", Step["id"], "reason", "needs_collector"))
 		}
 		Id := this.Spec["in_app_prefix"] . FormatTime(A_NowUTC, "yyyyMMdd") . "T" . FormatTime(A_NowUTC, "HHmmss") . "Z"
-		if !RegExMatch(Id, this.Spec["request_id_pattern"])
+		if !RegExMatch(Id, "D)" . this.Spec["request_id_pattern"])
 			throw Error("The in-app field run id breaks the shared rule: " . Id)
 		Dir := this.Path("results") . "\" . Id
 		if DirExist(Dir) {
@@ -938,7 +938,7 @@ _FieldRun_InstalledFolder(Spec) {
  */
 FieldRun_ShutdownCause(Reason) {
 	Code := (Reason is String) ? StrLower(Reason) : ""
-	if !RegExMatch(Code, "^[a-z]{1,32}$")
+	if !RegExMatch(Code, "D)^[a-z]{1,32}$")
 		Code := "unknown"
 	return Map("kind", Code == "reload" ? "reload" : "exit", "reason", Code)
 }

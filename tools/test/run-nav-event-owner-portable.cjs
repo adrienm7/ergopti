@@ -16,6 +16,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
 const SOURCE = path.join(ROOT, 'apps/ergoptia/src/windows/platform/native');
@@ -65,7 +66,7 @@ function execute(command, args) {
 	const result = spawnSync(command, args, {
 		cwd: ROOT,
 		stdio: 'inherit',
-		timeout: 30000
+		timeout: HANG_BOUND_MS
 	});
 	if (result.error) throw result.error;
 	assert.equal(result.signal, null, `${command} terminated by ${result.signal}.`);

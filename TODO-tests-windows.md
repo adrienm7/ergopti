@@ -237,7 +237,10 @@ closes a point when it covers the whole of it; a run that covers a part only sho
 - [ ] <!-- field-point: studio_windows_installer --> **Layout editor's Windows installer (2026-11-15):** from the Studio (site or app), « Format » « Windows
       installer (.zip) » then « Download » on Ergopti, unzip, run `kbdergop-setup.exe` as administrator: the layout is
       listed and types as with the tool's own installer; edit `layout.ini` (a space, an extra key or line) and run it
-      again: it refuses before writing anything; uninstall from Settings → Apps leaves no `a0nn040c` key. See
+      again: it refuses before writing anything; uninstall from Settings → Apps leaves no `a0nn040c` key, and
+      `HKCU\Keyboard Layout\Substitutes` and `Preload` no longer name it. Use a build after 2026-12-24: every
+      earlier one (v1.0.10 to v1.2.0) stopped with « The recorded keyboard layout identifier is out of range ». The
+      fix was run under Wine from a 64-bit build only, so this is the shipped 32-bit file's first run. See
       packages/layout/generator/docs/layout-windows-dll.md « Windows check », step 6.
 - [ ] <!-- field-point: layout_capabilities --> Layout capabilities (2026-11-19): with French AZERTY selected and no layout emulated, « Couches émulées »
       AltGr on types Ergopti's AltGr symbols over AZERTY, Ctrl+é sends the chosen letter's chord and the number
@@ -414,7 +417,7 @@ closes a point when it covers the whole of it; a run that covers a part only sho
       too.
 - [ ] <!-- field-point: backspace_restore_hosts --> Backspace restore in Notepad, Edge and Windows Terminal (2026-11-19). The rules themselves pass with real keys
       in an edit control on 2026-11-23 (`node tools/maintainer/windows-live-checks.cjs --only backspace-restore-rules`:
-      `c★` gives `c`, `adn` + Space, comma or Enter gives `adn` and that terminator, a Backspace 1.5 s later or after
+      `c★` gives `c`, `asa` + Space, comma or Enter gives `asa` and that terminator, a Backspace 1.5 s later or after
       Escape and the option off each delete one character). Left: the same in those three hosts, and the window's
       choices and free entry (« Other value… », 50 to 10000 ms) taking effect without a reload.
 - [ ] <!-- field-point: one_shot_modifiers --> One-shot modifiers (2026-11-13): the sticky delay row accepts 0 and shows « no time limit », and the one-shot

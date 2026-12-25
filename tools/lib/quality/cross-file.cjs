@@ -92,7 +92,7 @@ function resolveJs(from, spec, known) {
 		`${base}.ts`,
 		`${base}/index.js`
 	];
-	if (base.endsWith('.js')) candidates.push(base.replace(/\.js$/, '.ts'));
+	candidates.push(base.replace(/\.js$/, '.ts'));
 	return candidates.find((c) => known.has(c)) || null;
 }
 
@@ -126,10 +126,9 @@ function treeOf(file) {
 function resolveLua(from, spec, index) {
 	const stem = spec.replace(/\./g, '/');
 	const matches = [...(index.get(`${stem}.lua`) || []), ...(index.get(`${stem}/init.lua`) || [])];
-	if (!matches.length) return null;
 	const root = treeOf(from);
 	const near = matches.filter((m) => m.startsWith(root));
-	return (near.length ? near : matches).sort((a, b) => a.length - b.length)[0];
+	return (near.length ? near : matches).sort((a, b) => a.length - b.length)[0] ?? null;
 }
 
 /**
@@ -171,7 +170,7 @@ function cycleMembers(graph) {
 		onStack: new Set(),
 		members: new Set()
 	};
-	for (const v of graph.keys()) if (!state.idx.has(v)) strongConnect(graph, v, state);
+	for (const v of graph.keys()) strongConnect(graph, v, state);
 	return state.members;
 }
 

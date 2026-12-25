@@ -112,7 +112,10 @@ function filterVersions(versions, versionPrefix) {
 	if (!versionPrefix) {
 		return versions; // Si le préfixe est nul, retourner toutes les versions
 	}
-	return versions.filter((version) => version.startsWith(versionPrefix));
+	// Whole parts only: « 2.1 » does not name 2.10.x.
+	return versions.filter(
+		(version) => version === versionPrefix || version.startsWith(versionPrefix + '.')
+	);
 }
 
 function sortVersions(versions) {

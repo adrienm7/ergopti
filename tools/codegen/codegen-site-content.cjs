@@ -48,7 +48,7 @@ const { loadModules } = require('../lib/modules.cjs');
 const { gitPaths } = require('../lib/git-paths.cjs');
 const { loadInventory } = require('../test/lib/js-feature-inventory.cjs');
 const { loadFeatureModel } = require('../build/build-features-manifest.js');
-const { withSectionReasons } = require('./codegen-feature-inventory.cjs');
+const { project, readSources, withSectionReasons } = require('./codegen-feature-inventory.cjs');
 const extract = require('../lib/site-content.cjs');
 const { jsApi } = require('../lib/site-js-api.cjs');
 const { hotstrings, layouts } = require('../lib/site-analyzer-data.cjs');
@@ -288,14 +288,11 @@ function settingsModules(en) {
 // ===========================
 
 /**
- * The action catalogue, from the action inventory the feature inventory writes.
+ * The action catalogue, from the rows of the feature inventory.
  * @returns {object[]} Each action with its kind, English label and per-OS availability.
  */
 function actions() {
-	const rows = readJson(
-		repoPaths.rel('site.routes', products.name('app', 'route'), 'action-inventory.json')
-	);
-	return rows.map((row) => {
+	return project(...readSources()).actions.map((row) => {
 		const kind = row.path.startsWith('sg_actions.')
 			? 'single'
 			: row.path.startsWith('ax_actions.')
