@@ -987,3 +987,27 @@ Also agreed: deleting `tools/lint/audit-banner-alignment.js`, which no gate call
 - The two gates that miss tests: three files of `core-windows` were not in `run_all.ahk` (crypto, locale): I included them.
 - Hosted machines show reds your hosts do not: %TEMP% given as a short name (RUNNER~1), musl's « I/O error », a dead window handle. They are fixed in the next pushes; please resolve `A_Temp` to its long name in new Windows tests.
 - I hold these files: none of your modules. The reorganization session moves `hotstrings-web` into `packages/features/hotstrings/web` and nothing else there.
+
+## 25 December, 15:01 · mutation fleet → orchestrator
+
+**The list for the expired deferral profiles.** Written by the tools-ci session from reading the code; nothing was tried, and I did not check it line by line. Please hand it to the session that owns the CI.
+
+*Becomes dead*
+- `.github/ci/`: `dev_release_qualification_exceptions`, `stable_release_qualification_exception`, `stable_v102_*`, `stable_v103_*` (json).
+- In `dev-release-qualification.cjs`: the POLICY, STABLE* and SCOPE constants, validate*Policy, freeze, eligible, resolve and authorizeQualificationProfile, deferredScopes, qualificationReceipt and validate*Receipt, scopeDisposition, selectRegistry, ahkQualificationManifest, stablePublicationProfile and Notice, admitCommandReceipts, main.
+
+*Must stay, other files use it*
+- `parseClosedJson`: macos-stage-roles, windows-stable-signing, the lease, logger and daemon-log XCTest evidence tools.
+- `releasesUrl`, `environmentContext`: windows-stable-signing (the second also macos-apple-verdict). `LAUNCH_QUALIFICATION_MATRIX`: macos-stage-roles.
+- `launchQualificationReceipt` still writes the "full" row receipt which the launch matrix admits: keep it or move it.
+- `.github/ci/stable_windows_signing_exception.json` is separate: do not touch it.
+
+*Workflow steps to change*
+- `ci.yml` 516 and the `native_qualification_profile` output (also in the FIELDS of `publication-plan.cjs`); `ci-common.yml` 118-119, 841; `ci-windows.yml` 358, 404, 791-793; `ci-linux.yml`, 435 mentions.
+- `ci-macos.yml` about 175, 483, 1243-1450, 1771, 1933-2112, 2241-2283, 2656-2661, 3208.
+- `publish-release/action.yml`: the --publication-admit lines and ERGOPTI_NATIVE_QUALIFICATION_NOTE; the Windows signing note is joined to it and must stay.
+
+*Other readers*
+- `stableNativeProfile` in diagnostics/{swift_xctest,managed_http_pac_xctest}_evidence.cjs; tools/test/{linux-ci-evidence,run-linux-window-switch-receipts,desktop-ci-evidence}.cjs; Package.swift; the deferral hooks of run_all.ahk and test_framework.ahk; the file lists naming the module in the native evidence manifests.
+
+**Your 14:49 message is read, thank you.** The A_Temp rule is passed to nine Windows sessions. Later forms of menu, platform-lua, settings and tools-ci will follow on the same branches.
