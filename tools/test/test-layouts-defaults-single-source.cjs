@@ -48,10 +48,13 @@ function check(name, fn) {
 }
 
 // Registered generator outputs project the manifests (the repository paths
-// table names the registry folder because the paths manifest defines it).
+// table names the registry folder because the paths manifest defines it). A mounted
+// copy of a package's source is authored code, and stands for it in the driver.
+const MOUNTED = new Set(require('../build/build-module-mounts.cjs').mountOutputs('sources'));
 const GENERATED = new Set(
 	require('../build/generators.cjs')
 		.allOutputs()
+		.filter((rel) => !MOUNTED.has(rel))
 		.map((rel) => path.join(require('#paths').REPO_ROOT, rel))
 );
 

@@ -1229,6 +1229,98 @@
 		{
 			"to": "{ergoptia.linux}/tap_hold/engine",
 			"from": ["{tap_hold.package}/src/linux/engine"]
+		},
+		{
+			"to": "{ergoptia.shared}/layouts/data",
+			"from": ["{layouts}/src/common/data"]
+		},
+		{
+			"to": "{ergoptia.shared}/layouts/engine",
+			"from": ["{layouts}/src/common/engine"]
+		},
+		{
+			"to": "{ergoptia.windows}/layouts/adapters",
+			"from": ["{layouts}/src/windows/adapters"]
+		},
+		{
+			"to": "{ergoptia.windows}/layouts/engine",
+			"from": ["{layouts}/src/windows/engine"]
+		},
+		{
+			"to": "{ergoptia.macos}/layouts/adapters",
+			"from": ["{layouts}/src/macos/adapters"]
+		},
+		{
+			"to": "{ergoptia.macos}/layouts/engine",
+			"from": ["{layouts}/src/macos/engine"]
+		},
+		{
+			"to": "{ergoptia.linux}/layouts/adapters/input_source_group_worker.lua",
+			"from": ["{layouts}/src/linux/adapters/input_source_group_worker.lua"]
+		},
+		{
+			"to": "{ergoptia.linux}/layouts/adapters/input_source_switch.lua",
+			"from": ["{layouts}/src/linux/adapters/input_source_switch.lua"]
+		},
+		{
+			"to": "{ergoptia.linux}/layouts/adapters/keyboard_layout.lua",
+			"from": ["{layouts}/src/linux/adapters/keyboard_layout.lua"]
+		},
+		{
+			"to": "{ergoptia.linux}/layouts/adapters/x11_keymap_watch_worker.lua",
+			"from": ["{layouts}/src/linux/adapters/x11_keymap_watch_worker.lua"]
+		},
+		{
+			"to": "{ergoptia.linux}/layouts/adapters/xkb_capture.lua",
+			"from": ["{layouts}/src/linux/adapters/xkb_capture.lua"]
+		},
+		{
+			"to": "{ergoptia.linux}/layouts/adapters/xkb_source_probe.lua",
+			"from": ["{layouts}/src/linux/adapters/xkb_source_probe.lua"]
+		},
+		{
+			"to": "{ergoptia.linux}/layouts/engine",
+			"from": ["{layouts}/src/linux/engine"]
+		},
+		{
+			"to": "{ergoptia.shared}/layouts/data/composer_check/composed.keylayout",
+			"from": ["{layouts}/_generated/common/data/composer_check/composed.keylayout"],
+			"generated": true
+		},
+		{
+			"to": "{ergoptia.shared}/layouts/engine/emulation/emulation_defaults.lua",
+			"from": ["{layouts}/_generated/common/engine/emulation/emulation_defaults.lua"],
+			"generated": true
+		},
+		{
+			"to": "{ergoptia.shared}/layouts/engine/emulation/game_keys_data.lua",
+			"from": ["{layouts}/_generated/common/engine/emulation/game_keys_data.lua"],
+			"generated": true
+		},
+		{
+			"to": "{ergoptia.shared}/layouts/engine/layers/terminators_catalogue.lua",
+			"from": ["{layouts}/_generated/common/engine/layers/terminators_catalogue.lua"],
+			"generated": true
+		},
+		{
+			"to": "{ergoptia.windows}/layouts/native/kbdergop.c",
+			"from": ["{layouts}/_generated/windows/native/kbdergop.c"],
+			"generated": true
+		},
+		{
+			"to": "{ergoptia.windows}/layouts/native/kbdergop.def",
+			"from": ["{layouts}/_generated/windows/native/kbdergop.def"],
+			"generated": true
+		},
+		{
+			"to": "{ergoptia.windows}/layouts/native/kbdergop.h",
+			"from": ["{layouts}/_generated/windows/native/kbdergop.h"],
+			"generated": true
+		},
+		{
+			"to": "{ergoptia.windows}/layouts/native/kbdergop.rc",
+			"from": ["{layouts}/_generated/windows/native/kbdergop.rc"],
+			"generated": true
 		}
 	],
 	"independent_projects": ["apps/video", "packages/features/hotstrings/web"],

@@ -3,7 +3,7 @@
 This folder is the catalogue of keyboard layouts ErgoptiPlus can install or
 emulate. The drivers download `index.json` and the chosen `.keylayout` straight
 from this folder of the repository (the URL template, branch and folder are
-declared once in `apps/ergoptia/src/_shared/layouts/data/defaults.json`).
+declared once in `packages/layout/layouts/src/common/data/defaults.json`).
 
 ## Contents
 
@@ -24,21 +24,21 @@ the `.keylayout` is stored here:
 
 - macOS installs the `.keylayout` as it is, in `~/Library/Keyboard Layouts`,
   and adds it to the enabled input sources
-  (`macos/layouts/engine/registry/registry.lua`). The app ships this folder, so
+  (`packages/layout/layouts/src/macos/engine/registry/registry.lua`). The app ships this folder, so
   its layouts install offline;
 - Windows (AutoHotkey) parses the `.keylayout` when the layout is loaded or
   changed and emulates it; there is no Windows version of a layout. The
   emulated layout is `[layout] emulated_layout` in `config.toml` (a registry
   id, empty for none), installed with the layout manager: its verified copy
   stays in `<configuration folder>/layouts/` with the entry it was verified
-  against (`installed.json`, `windows/layouts/engine/keylayout/catalogue.ahk`),
+  against (`installed.json`, `packages/layout/layouts/src/windows/engine/keylayout/catalogue.ahk`),
   and the boot installs it when it is missing. The Windows Ergopti
   emulation itself reads `ergopti.keylayout` and `ergopti_plus.keylayout`
   from the copy of this folder the driver ships
-  (`windows/layouts/engine/registry/ergopti.ahk`), so editing an Ergopti
+  (`packages/layout/layouts/src/windows/engine/registry/ergopti.ahk`), so editing an Ergopti
   file here changes what Windows types too;
 - Linux converts the `.keylayout` to XKB symbols and an XCompose file on the
-  device (`linux/layouts/engine/registry/registry.lua`), with the converter of
+  device (`packages/layout/layouts/src/linux/engine/registry/registry.lua`), with the converter of
   `packages/layout/generator/src/linux/xkb_generation` that the Linux package ships, and
   installs them in the user XKB tree without sudo
   (`apps/ergoptia/src/linux/layouts/adapters/xkb_installation/user_layout_installer.py`); it needs

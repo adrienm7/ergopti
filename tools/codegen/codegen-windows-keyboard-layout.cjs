@@ -30,13 +30,14 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 const { parse: parseToml } = require('smol-toml');
 const { REPO_ROOT, shared, SHARED_DIR } = require('../lib/paths.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 const { generate, encodeKlc } = generator('windows-keyboard-layout.cjs');
 
 const SPEC_PATH = shared('layouts', 'data', 'windows_system_layout.json');
 const KEYCODES_PATH = shared('layouts', 'data', 'mac_keycodes.json');
 const PHYSICAL_KEYS_PATH = shared('layouts', 'data', 'keycodes', 'physical_keys.json');
 const REGISTRY_DIR = path.join(REPO_ROOT, 'packages', 'layout', 'layouts', 'catalog', 'common');
-const OUT_DIR = path.join(REPO_ROOT, 'apps', 'ergoptia', 'src', 'windows', 'layouts', 'native');
+const OUT_DIR = repoPaths.abs('layouts', '_generated', 'windows', 'native');
 const CANONICAL_SCRIPT = path.join(__dirname, 'lib', 'keylayout_canonical.lua');
 
 /**

@@ -24,7 +24,7 @@ const SHARED = repoPath('{ergoptia.shared}');
 const DATA = `${SHARED}/layouts/data/game_keys.json`;
 const SCHEMA = `${SHARED}/settings/data/config_schema/config.schema.json`;
 const KEYS = `${SHARED}/layouts/data/keycodes/physical_keys.json`;
-const LUA = `${SHARED}/layouts/engine/emulation/game_keys_data.lua`;
+const LUA = `${repoPath('{layouts}')}/_generated/common/engine/emulation/game_keys_data.lua`;
 const AHK = `${repoPath('{ergoptia.windows}')}/_generated/game_keys_names.ahk`;
 
 // ==========================

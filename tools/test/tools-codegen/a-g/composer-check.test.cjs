@@ -20,7 +20,7 @@ const { REPO, repoPaths, withTree, runScript, read, put } = require('../helpers/
 
 const SCRIPT = `${repoPath('{tools.codegen}')}/codegen-layout-composer-check.cjs`;
 const DIR = `${repoPaths.rel('ergoptia.shared')}/layouts/data/composer_check`;
-const OUTPUT = `${DIR}/composed.keylayout`;
+const OUTPUT = `${repoPaths.rel('layouts')}/_generated/common/data/composer_check/composed.keylayout`;
 
 // Serialises what it was handed, so the test sees what the script passed on.
 const LOADER = `'use strict';

@@ -26,6 +26,7 @@
 const fs = require('fs');
 const path = require('path');
 const { shared } = require('../lib/paths.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
 
@@ -415,7 +416,14 @@ function generateJs() {
 // ==================================================
 
 const AHK_OUT = path.join(ROOT, 'apps/ergoptia/src/windows/_generated/terminators.ahk');
-const LUA_OUT = shared('layouts/engine/layers/terminators_catalogue.lua');
+const LUA_OUT = repoPaths.abs(
+	'layouts',
+	'_generated',
+	'common',
+	'engine',
+	'layers',
+	'terminators_catalogue.lua'
+);
 const JS_OUT = shared('ui/_generated/terminators.js');
 
 console.log('codegen:terminators — generating from terminators.spec.js…');
