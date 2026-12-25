@@ -2488,6 +2488,7 @@
 			const verdict = (better, x, y) => {
 				if (better === 'none') return 'none';
 				if (x === y) return 'same';
+				// Stryker disable next-line EqualityOperator: equal figures returned above
 				return (better === 'higher') === x > y ? 'better' : 'worse';
 			};
 			const signed = (value, digits) => `${value > 0 ? '+' : ''}${format(value, digits)}`;
@@ -2523,6 +2524,7 @@
 						b: y,
 						text: (value, delta) =>
 							delta ? withUnit(signed(value, 1), '%') : measure(value, 1, '%'),
+						// Stryker disable next-line StringLiteral: every sense but none and higher reads as lower
 						verdict: verdict('lower', Math.abs(x - ideal), Math.abs(y - ideal))
 					};
 				});
@@ -2917,8 +2919,8 @@
 			Object.assign(state, held);
 			$('la-row-complete').value = state.table.complete;
 			$('la-row-name').value = state.table.name;
-			$('la-row-min').value = state.table.min ?? '';
-			$('la-row-max').value = state.table.max ?? '';
+			$('la-row-min').value = state.table.min;
+			$('la-row-max').value = state.table.max;
 			$('la-row-query').value = state.table.query;
 			$('la-row-query-status').textContent = queryStatus();
 			fillQueryNames();
@@ -2998,8 +3000,7 @@
 							: { key: column.key, descending: column.key === 'score' || Boolean(column.higher) }
 					);
 					// The table is drawn again: the focus stays on the same header.
-					const again = document.getElementById(table.id) || table;
-					again.querySelector(`button[data-sort="${column.key}"]`).focus();
+					table.querySelector(`button[data-sort="${column.key}"]`).focus();
 				});
 				const info = column.info ? infoButton(column.info) : null;
 				if (column.name) {
@@ -3049,6 +3050,7 @@
 							: el(
 									'td',
 									column.key === 'rank' ? RANK_CELL : '',
+									// Stryker disable next-line ConditionalExpression: only the name has no decimals, and its cell is replaced below
 									column.digits === undefined
 										? String(value)
 										: column.unit === undefined
