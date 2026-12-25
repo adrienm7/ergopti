@@ -114,6 +114,22 @@
 				"{ergoptia.macos}/tests/unit/core/logger/**/*.lua",
 				"{ergoptia.macos}/tests/unit/platform/system/runtime/test_boot_journal.lua"
 			]
+		},
+		{
+			"lane": "macos",
+			"mutate": ["{ergoptia.macos}/core/process/**/*.lua"],
+			"tests": ["{ergoptia.macos}/tests/unit/core/process/**/*.lua"]
+		},
+		{
+			"lane": "macos",
+			"mutate": [
+				"{ergoptia.macos}/clipboard/**/*.lua",
+				"{ergoptia.macos}/metrics/adapters/clipboard_telemetry.lua"
+			],
+			"tests": [
+				"{ergoptia.macos}/tests/unit/clipboard/**/*.lua",
+				"{ergoptia.macos}/tests/unit/metrics/adapters/test_clipboard_telemetry.lua"
+			]
 		}
 	],
 	"equivalents": [
