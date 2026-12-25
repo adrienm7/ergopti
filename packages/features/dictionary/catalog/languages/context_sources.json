@@ -15,11 +15,11 @@
 			"never_suggested": "{dictionary.package}/catalog/languages/french/never_suggested.txt",
 			"context": {
 				"path": "{dictionary.package}/catalog/languages/french/context.txt",
-				"sha256": "133b2c9bddfec6977d33bdd6917440da210da7e0ccb67f830781a2defd5518dc"
+				"sha256": "8cc88d3eef93863e11fd4b9dff0c4ed39e884206868e60520c18809638acba0f"
 			},
 			"held_out": {
 				"path": "{dictionary.package}/tests/android/integration/held_out_fr.txt",
-				"sha256": "2b353e6849f8329eed5cbc86d9f27b01c6f59f18c549cedea5780da059fc60bd"
+				"sha256": "71c5f0bcfae7f9e73591a306a488061c8c3cca265e1b945251a5e81f4bfa6ef3"
 			}
 		},
 		{

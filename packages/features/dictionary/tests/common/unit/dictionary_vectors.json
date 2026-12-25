@@ -88,6 +88,13 @@
 			"kind": "accent",
 			"reason": null
 		},
+		{ "setup": "fr", "typed": "cœur", "output": null, "kind": null, "reason": "known_word" },
+		{ "setup": "fr", "typed": "coeur", "output": "cœur", "kind": "accent", "reason": null },
+		{ "setup": "fr", "typed": "Soeur", "output": "Sœur", "kind": "accent", "reason": null },
+		{ "setup": "fr", "typed": "OEIL", "output": "ŒIL", "kind": "accent", "reason": null },
+		{ "setup": "fr", "typed": "moelle", "output": null, "kind": null, "reason": "known_word" },
+		{ "setup": "fr", "typed": "bonj", "output": null, "kind": null, "reason": "unfinished" },
+		{ "setup": "fr", "typed": "toujour", "output": "toujours", "kind": "edit", "reason": null },
 		{ "setup": "fr", "typed": "maisno", "output": "maison", "kind": "edit", "reason": null },
 		{ "setup": "fr", "typed": "bonjuor", "output": "bonjour", "kind": "edit", "reason": null },
 		{ "setup": "fr", "typed": "apeler", "output": "appeler", "kind": "edit", "reason": null },

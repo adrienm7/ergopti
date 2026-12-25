@@ -22,7 +22,7 @@ _DCL_WriteData(Dir) {
 	Write("excluded_apps.json", '{"apps":[{"id":"t","windows":["cmd.exe"],"macos":[],"linux":[]}]}')
 	Write("constants.toml", "[correction]`nmin_word_length = 3`nmin_edit_word_length = 4`n"
 		. "min_candidate_zipf10 = 30`nedit_margin_zipf10 = 10`ncost_adjacent_substitution = 5`n"
-		. "cost_transposition = 5`ncost_doubled_letter = 5`ncost_other_edit = 15`n[completion]`n"
+		. "cost_transposition = 5`ncost_doubled_letter = 5`ncost_other_edit = 15`ncost_unfinished = 15`n[completion]`n"
 		. "min_prefix_length = 3`nmin_extra_letters = 2`nmin_zipf10 = 30`n"
 		. '[ledger]' . "`n" . 'category = "autocorrection"' . "`n" . 'correction_section = "dictionary"' . "`n"
 		. 'completion_section = "dictionary_completion"' . "`n" . 'accept_label_key = "ui_typing.key_tab"' . "`n"

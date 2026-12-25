@@ -121,6 +121,7 @@ public final class Measure {
 		}
 		measureNextLetters(engine, cases);
 		measureTouches(engine, letters, keys, cases);
+		measureWrongLetters(engine, letters, keys, cases);
 		measureSuggestions(engine, letters, cases);
 		measureCorrections(engine, letters, near, cases, arguments.length > 4 ? Paths.get(arguments[4]) : null);
 	}
@@ -227,6 +228,89 @@ public final class Measure {
 		System.out.println("touches: " + touched + " words, " + wrong + " with a slip; repaired when told where "
 			+ percent(told[1], wrong) + " %, made another word " + percent(told[2], wrong) + " %; when not told "
 			+ percent(untold[1], wrong) + " % and " + percent(untold[2], wrong) + " %");
+	}
+
+	/** The centre of a key takes no part in the guess: a touch there always types it, in key widths. */
+	private static final float HEART = 0.25f;
+	private static final float[] SPREADS = { 0.24f, 0.32f };
+	private static final double SMALLEST_SHARE = 1e-3;
+
+	/** The letter a touch types: the nearest key, or the one whose area grew with the odds of its letter. */
+	private static char typed(List<KeyNeighbours.Key> keys, float x, float y, java.util.Map<Character, Float> shares,
+		Letters letters, double weight, float spread) {
+		char best = 0;
+		double highest = Double.NEGATIVE_INFINITY;
+		for (KeyNeighbours.Key key : keys) {
+			char letter = key.letter.charAt(0);
+			if (letter == ' ') continue;
+			double dx = x - key.left - key.width / 2;
+			double dy = y - key.top - key.height / 2;
+			double square = dx * dx + dy * dy;
+			if (square < HEART * HEART) return letter;
+			double score = -square / (2 * spread * spread);
+			if (shares != null) {
+				double share = SMALLEST_SHARE;
+				for (java.util.Map.Entry<Character, Float> entry : shares.entrySet()) {
+					if (letters.sameBase(entry.getKey(), letter)) share += entry.getValue();
+				}
+				score += weight * Math.log(share);
+			}
+			if (score > highest) {
+				highest = score;
+				best = letter;
+			}
+		}
+		return best;
+	}
+
+	/** Letters still wrong after typing a text with noisy touches, one figure for each aid added. */
+	private static void measureWrongLetters(WordEngine engine, Letters letters, List<KeyNeighbours.Key> keys, List<Case> cases) {
+		for (float spread : SPREADS) {
+			for (double weight : new double[] { 0, 0.5, 1 }) {
+				Random random = new Random(SEED);
+				long total = 0;
+				long wrong = 0;
+				long wrongCorrected = 0;
+				for (Case c : cases) {
+					String plain = letters.fold(c.word);
+					if (plain.length() != c.word.length()) continue;
+					StringBuilder out = new StringBuilder();
+					float[] touches = new float[2 * plain.length()];
+					for (int i = 0; i < plain.length(); i++) {
+						KeyNeighbours.Key meant = null;
+						for (KeyNeighbours.Key key : keys) if (key.letter.charAt(0) == plain.charAt(i)) meant = key;
+						touches[2 * i] = meant.left + meant.width / 2 + (float) random.nextGaussian() * spread;
+						touches[2 * i + 1] = meant.top + meant.height / 2 + (float) random.nextGaussian() * spread;
+						java.util.Map<Character, Float> shares = weight == 0 ? null
+							: engine.nextLetters(new Context(c.context.first, c.context.second, out.toString()));
+						out.append(typed(keys, touches[2 * i], touches[2 * i + 1], shares, letters, weight, spread));
+					}
+					total += plain.length();
+					wrong += different(out.toString(), plain);
+					WordEngine.Correction made = engine.correct(new Context(c.context.first, c.context.second, out.toString()),
+						Rules.Strength.NORMAL, touches);
+					wrongCorrected += different(made == null ? out.toString() : letters.fold(letters.toLower(made.text.replace(" ", ""))), plain);
+				}
+				System.out.println("noise " + spread + ", areas " + weight + ": letters wrong " + percent(wrong, total)
+					+ " %, after correction " + percent(wrongCorrected, total) + " %");
+			}
+		}
+	}
+
+	/** How many letters must change to go from one word to the other. */
+	private static int different(String a, String b) {
+		int[] row = new int[b.length() + 1];
+		for (int j = 0; j < row.length; j++) row[j] = j;
+		for (int i = 1; i <= a.length(); i++) {
+			int corner = row[0];
+			row[0] = i;
+			for (int j = 1; j < row.length; j++) {
+				int above = row[j];
+				row[j] = Math.min(Math.min(row[j], row[j - 1]) + 1, corner + (a.charAt(i - 1) == b.charAt(j - 1) ? 0 : 1));
+				corner = above;
+			}
+		}
+		return row[b.length()];
 	}
 
 	private static void measureCorrections(WordEngine engine, Letters letters, KeyNeighbours near, List<Case> cases,

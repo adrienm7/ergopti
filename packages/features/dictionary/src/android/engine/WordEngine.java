@@ -74,6 +74,7 @@ public final class WordEngine {
 	private final int costSwapped;
 	private final int costMissing;
 	private final int costOther;
+	private final int costUnfinished;
 	private final int costSpace;
 	private final int costApostrophe;
 	private final int costTouchSquare;
@@ -109,6 +110,7 @@ public final class WordEngine {
 		costSwapped = rules.number("correction.cost_swapped");
 		costMissing = rules.number("correction.cost_missing");
 		costOther = rules.number("correction.cost_other");
+		costUnfinished = rules.number("correction.cost_unfinished");
 		costSpace = rules.number("correction.cost_space");
 		costApostrophe = rules.number("correction.cost_apostrophe");
 		costTouchSquare = rules.number("correction.cost_touch_square");
@@ -511,8 +513,9 @@ public final class WordEngine {
 			compareSameLetters(place, plain, contest);
 			compareEdits(place, typed, touches, contest);
 			compareSplits(place, context, typed, contest);
+			compareUnfinished(place, typed, contest);
 		}
-		if (contest.word == null || contest.score < minScore) return null;
+		if (contest.kind == null || contest.score < minScore) return null;
 		boolean close = contest.second != NEVER
 			&& contest.score - contest.second < rules.number("correction.margin", strength);
 		return close ? null : new Correction(letters.write(contest.shown, shape), contest.kind);
@@ -526,6 +529,19 @@ public final class WordEngine {
 			int word = vocabulary.placeAtFold(i);
 			contest.add(vocabulary.word(word), vocabulary.shown(word), Kind.ACCENT, place.score(word));
 		}
+	}
+
+	/** The user may have stopped before the end of a longer word: that answer competes, and changes nothing. */
+	private void compareUnfinished(Place place, String typed, Contest contest) {
+		Vocabulary vocabulary = place.vocabulary;
+		byte[] start = Vocabulary.bytes(letters.fold(typed));
+		int at = vocabulary.firstFold(start);
+		while (vocabulary.foldIs(at, start)) at++;
+		int best = -1;
+		for (; vocabulary.foldStarts(at, start); at++) {
+			if (best < 0 || vocabulary.aloneAtFold(at) > vocabulary.alone(best)) best = vocabulary.placeAtFold(at);
+		}
+		if (best >= 0) contest.add(typed, typed, null, place.score(best) - costUnfinished);
 	}
 
 	private void compareEdits(Place place, String typed, float[] touches, Contest contest) {

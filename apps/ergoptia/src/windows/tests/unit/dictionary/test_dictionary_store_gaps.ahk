@@ -167,7 +167,7 @@ _DCS_Constants() {
 	return Map(
 		"correction", Map("min_word_length", 3, "min_edit_word_length", 4, "min_candidate_zipf10", 30,
 			"edit_margin_zipf10", 10, "cost_adjacent_substitution", 3, "cost_transposition", 4,
-			"cost_doubled_letter", 5, "cost_other_edit", 7),
+			"cost_doubled_letter", 5, "cost_other_edit", 7, "cost_unfinished", 7),
 		"completion", Map("min_prefix_length", 3, "min_extra_letters", 2, "min_zipf10", 30),
 		"build", Map("completion_bucket_length", 3),
 		"ledger", Map("category", "cat", "correction_section", "cs", "completion_section", "xs",

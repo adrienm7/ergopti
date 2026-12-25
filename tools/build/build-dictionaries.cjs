@@ -127,6 +127,18 @@ function zipf10(perMillion) {
 // ======================================
 // ======================================
 
+// Where French writes « œ » and Lexique « oe »: before « u » (cœur), in « œil »,
+// at the start of a word (œdème, œnologie) and in the Greek roots below.
+// « moelle », « coexister » and « poème » keep their two letters.
+const FRENCH_LIGATURE = /oe(?=u|il)|^oe|(?<=^f)oe(?=t)|(?<=^c)oe(?=l)|(?<=^st)oe(?=c)|(?<=^myx)oe/g;
+
+/**
+ * Writes a French word with its « œ ».
+ * @param {string} word Lower-case word.
+ * @returns {string} The word as French spells it.
+ */
+const withLigature = (word) => word.replace(FRENCH_LIGATURE, 'œ');
+
 /**
  * French: every single-word form of Lexique 4.10 with its orthographic
  * frequency (11_FreqOrtho, per million).
@@ -145,8 +157,9 @@ function frenchWords(tsvPath, charset) {
 	for (const line of lines.slice(1)) {
 		if (line === '') continue;
 		const cells = line.split('\t');
-		const word = normalise(cells[wordColumn], charset);
-		if (!word) continue;
+		const listed = normalise(cells[wordColumn], charset);
+		if (!listed) continue;
+		const word = withLigature(listed);
 		const z = zipf10(Number(cells[freqColumn]));
 		if (!words.has(word) || words.get(word) < z) words.set(word, z);
 	}
@@ -451,4 +464,4 @@ function main(argv) {
 
 if (require.main === module) process.exitCode = main(process.argv.slice(2));
 
-module.exports = { fold, normalise, readCharset, zipf10 };
+module.exports = { fold, normalise, readCharset, withLigature, zipf10 };

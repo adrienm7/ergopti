@@ -744,6 +744,35 @@ _Dictionary_Edits(Engine, Lower, Alphabet, Languages) {
 }
 
 /**
+ * The most frequent longer word that letters start: the user may have stopped
+ * before its end.
+ * @param {Object} Engine Dictionary_New's result.
+ * @param {String} Key Folded typed word.
+ * @param {Array} Languages The candidate languages.
+ * @param {VarRef} BestZ Its zipf10, or "".
+ * @returns {String} "" when no longer word starts so.
+ */
+_Dictionary_UnfinishedWord(Engine, Key, Languages, &BestZ) {
+	BucketKey := SubStr(Key, 1, Engine.Constants["build"]["completion_bucket_length"])
+	KeyLength := StrLen(Key), Best := "", BestZ := ""
+	for Language in Languages {
+		Dict := _Dictionary_Dict(Engine, Language)
+		Bucket := Dictionary_Bucket(Dict, BucketKey)
+		if !IsObject(Bucket)
+			continue
+		for Index, Longer in Bucket.Keys {
+			if StrLen(Longer) > KeyLength && SubStr(Longer, 1, KeyLength) == Key {
+				Z := Dict.Frequent[Bucket.Words[Index]]
+				if BestZ == "" || Z > BestZ
+					Best := Bucket.Words[Index], BestZ := Z
+				break
+			}
+		}
+	}
+	return Best
+}
+
+/**
  * The correction of a finished word.
  * @param {Object} Engine Dictionary_New's result.
  * @param {String} Typed The word as typed, without its end character.
@@ -818,6 +847,12 @@ Dictionary_Correct(Engine, Typed, Active, &Reason := "") {
 	}
 	if SecondScore != "" && FirstScore - SecondScore < C["edit_margin_zipf10"] {
 		Reason := "ambiguous"
+		return ""
+	}
+	; « bonj » is « bonjour » cut short rather than « bon » or « bons ».
+	Longer := _Dictionary_UnfinishedWord(Engine, Key, Active.Candidates, &LongerZ)
+	if Longer != "" && Longer !== First && FirstScore - (LongerZ - C["cost_unfinished"]) < C["edit_margin_zipf10"] {
+		Reason := "unfinished"
 		return ""
 	}
 	return { Output: Dictionary_ApplyCase(Engine.Charset, First, Word.Shape), Erase: Word.Chars.Length,
