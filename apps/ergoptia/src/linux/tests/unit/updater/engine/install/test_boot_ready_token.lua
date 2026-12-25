@@ -129,7 +129,9 @@ helpers.describe("boot ready token", function()
 		helpers.assert_eq(state.files, {})
 		helpers.assert_eq(lines, { "info boot absent cross device" })
 	end)
+end)
 
+helpers.describe("boot ready token", function()
 	helpers.it("(boot-token) a driver must give every word and reader", function()
 		local logger = {}
 		local complete = { logger = logger, tag = "boot", words = WORDS, pid = function() end }

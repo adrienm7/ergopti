@@ -159,7 +159,9 @@ helpers.describe("update signature refusals", function()
 			helpers.assert_eq({ verify(Module) }, { false, "bad_key" })
 		end)
 	end)
+end)
 
+helpers.describe("update signature refusals", function()
 	helpers.it("(signature-key) every name of the P-256 curve is accepted, no other", function()
 		local ffi = require("ffi")
 		local function named(curve)
@@ -231,7 +233,9 @@ helpers.describe("update signature refusals", function()
 			end)
 		end
 	end)
+end)
 
+helpers.describe("update signature refusals", function()
 	helpers.it("(signature-native) each key and digest context allocated is freed", function()
 		local ffi = require("ffi")
 		local function run(answers, expected, key)
@@ -293,7 +297,9 @@ helpers.describe("update signature refusals", function()
 		helpers.assert_true(gate.max_body_bytes >= 89 and gate.max_body_bytes <= 4096,
 			"a published signature is read up to 4 KiB, no more")
 	end)
+end)
 
+helpers.describe("update signature refusals", function()
 	helpers.it("(signature-gate) refuses to be built without its dependencies", function()
 		local log = { info = function() end, warn = function() end, error = function() end }
 		local complete = { verifier = Signature, read_policy = function() end, asset_name = "a", logger = log }

@@ -85,7 +85,9 @@ helpers.describe("update check wording", function()
 		refusal(function() Label.format("release", "", "c", words) end, "a release row needs its version")
 		refusal(function() Label.format("release", nil, "c", words) end, "a release row needs its version")
 	end)
+end)
 
+helpers.describe("update check wording", function()
 	helpers.it("(last-check) a check is failed unless it succeeded since it ran", function()
 		local function words(key)
 			return ({ ["menu.about.last_check_never"] = "never", ["menu.about.last_check"] = "ok {date}",
@@ -159,17 +161,19 @@ helpers.describe("update check wording", function()
 		helpers.assert_eq(Url.is_repository_url(root, "o w", "re-po"), false)
 		helpers.assert_eq(Url.is_repository_url(root, "own.er", "r/p"), false)
 	end)
+end)
 
+helpers.describe("update check wording", function()
 	helpers.it("(repository-url) a document is read at the running release, else on dev", function()
 		local root = "https://" .. Identifiers.hosts.github .. "/o/r/blob/"
-		local function url(identity) return Url.document_url("o", "r", identity, "docs/a.md") end
-		helpers.assert_eq(url({ kind = "release", version = "1.2.3" }), root .. "v1.2.3/docs/a.md")
-		helpers.assert_eq(url({ kind = "release", version = "v1.2.3" }), root .. "v1.2.3/docs/a.md")
+		local function url(identity) return Url.document_url("o", "r", identity, "page.md") end
+		helpers.assert_eq(url({ kind = "release", version = "1.2.3" }), root .. "v1.2.3/page.md")
+		helpers.assert_eq(url({ kind = "release", version = "v1.2.3" }), root .. "v1.2.3/page.md")
 		for _, identity in ipairs({ { kind = "local", version = "1" }, { kind = "release", version = "" },
 			{ kind = "release" }, {}, "release" }) do
-			helpers.assert_eq(url(identity), root .. "dev/docs/a.md")
+			helpers.assert_eq(url(identity), root .. "dev/page.md")
 		end
-		helpers.assert_eq(url(nil), root .. "dev/docs/a.md")
+		helpers.assert_eq(url(nil), root .. "dev/page.md")
 		local ok, reason = pcall(Url.document_url, "o", "r", nil, "a b")
 		helpers.assert_eq(ok, false)
 		helpers.assert_contains(reason, "not a page of this repository: " .. root .. "dev/a b")

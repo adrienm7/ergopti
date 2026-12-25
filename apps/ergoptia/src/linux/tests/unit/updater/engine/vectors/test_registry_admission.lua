@@ -124,7 +124,9 @@ helpers.describe("update channel registry admission", function()
 		helpers.assert_eq(refusal(registry({ channel("main") }, { unreleased_build_channel = false })),
 			"unreleased_build_channel names no channel")
 	end)
+end)
 
+helpers.describe("update channel registry admission", function()
 	helpers.it("(channel-registry) two channels may not claim a common tag", function()
 		local overlapping = {
 			{ { core = "semver", prerelease = false }, { core = "1.2.3", prerelease = false } },
@@ -192,7 +194,9 @@ helpers.describe("update channel registry admission", function()
 		ids[1] = "other"
 		helpers.assert_eq(loaded.ids(), { "main", "dev" })
 	end)
+end)
 
+helpers.describe("update channel registry admission", function()
 	helpers.it("(channel-registry) an unknown channel or a missing list picks nothing", function()
 		local loaded = admitted({ channel("main") })
 		for _, id in ipairs({ "beta", 1, false }) do

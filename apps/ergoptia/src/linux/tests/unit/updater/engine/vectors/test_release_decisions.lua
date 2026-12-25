@@ -220,7 +220,9 @@ helpers.describe("release archive selection", function()
 		helpers.assert_eq({ ReleaseAssets.select(release({ asset("other.zip") }), identity()) },
 			{ nil, "absent-archive" })
 	end)
+end)
 
+helpers.describe("release archive selection", function()
 	helpers.it("(release-archive) a present archive that is not exactly bound refuses the release", function()
 		local function refusal(assets, declared, tag)
 			local chosen, reason = ReleaseAssets.select(release(assets, tag), declared or identity())
