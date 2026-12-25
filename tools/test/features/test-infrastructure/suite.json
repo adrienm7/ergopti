@@ -888,6 +888,14 @@
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-pinned-source-read.cjs"],
 			"repro": "npm run test:pinned-source-read"
+		},
+		{
+			"id": "format-entry",
+			"ordinal": 1005,
+			"name": "each command of the formatter on planted checkouts, and how the tree check shares its work",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-format-entry.cjs"],
+			"repro": "npm run test:format-entry"
 		}
 	]
 }

@@ -18,7 +18,8 @@
 				"{tools.test}/test-editor-format-on-save.cjs",
 				"{tools.test}/test-commit-identity.cjs",
 				"{tools.test}/test-commit-scopes.cjs",
-				"{tools.test}/test-pinned-source-read.cjs"
+				"{tools.test}/test-pinned-source-read.cjs",
+				"{tools.test}/test-format-entry.cjs"
 			]
 		}
 	],
