@@ -1780,6 +1780,14 @@
 			"args": ["tools/test/test-platform-stages.cjs"],
 			"repro": "npm run test:platform-stages",
 			"always": true
+		},
+		{
+			"id": "driver-files-single-list",
+			"ordinal": 1127,
+			"name": "every check that reads driver tests takes them from the one shared list, so a test kept elsewhere stays read",
+			"cmd": "node",
+			"args": ["tools/test/test-driver-files-single-list.cjs"],
+			"repro": "npm run test:driver-files-single-list"
 		}
 	]
 }
