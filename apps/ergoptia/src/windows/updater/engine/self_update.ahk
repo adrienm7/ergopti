@@ -960,7 +960,6 @@ global UPDATER_SWAP_CREATE_NO_WINDOW := 0x08000000
 global UPDATER_SWAP_SYNCHRONIZE := 0x00100000
 global UPDATER_SWAP_WAIT_OBJECT_0 := 0x00000000
 global UPDATER_SWAP_WAIT_TIMEOUT := 0x00000102
-global UPDATER_SWAP_WAIT_FAILED := 0xFFFFFFFF
 global UPDATER_SWAP_RESUME_FAILED := 0xFFFFFFFF
 #Include %A_LineFile%\..\..\adapters\curl_capture.ahk
 
@@ -2676,7 +2675,7 @@ _Updater_CancelSelfUpdateTransaction(LogMessage, RebuildMenu := true, SurfacePau
 		Artifacts := IsObject(_UpdaterDownloadArtifacts)
 			? _UpdaterDownloadArtifacts : 0
 		if HadTransaction
-			Observation := Owner is Map ? Owner.Get("InstallObservation", 0)
+			Observation := Owner is Map ? Owner["InstallObservation"]
 				: _Updater_ArtifactInstallObservation(Artifacts)
 		if HadTransaction {
 			Retirement := {Epoch: _UpdaterSelfUpdateEpoch}
@@ -3046,11 +3045,9 @@ _Updater_CloseNativeSwapHandle(Handle) {
 }
 
 _Updater_TakeSwapHandle(Owner, Name) {
-	if !(Owner is Map)
-		return 0
 	PreviousCritical := Critical("On")
 	try {
-		Handle := Owner.Get(Name, 0)
+		Handle := Owner[Name]
 		Owner[Name] := 0
 	} finally {
 		Critical(PreviousCritical)
@@ -3059,12 +3056,10 @@ _Updater_TakeSwapHandle(Owner, Name) {
 }
 
 _Updater_TakeSwapResumeHandles(Owner) {
-	if !(Owner is Map)
-		return [0, 0]
 	PreviousCritical := Critical("On")
 	try {
-		ThreadHandle := Owner.Get("ThreadHandle", 0)
-		ParentHandle := Owner.Get("ParentHandle", 0)
+		ThreadHandle := Owner["ThreadHandle"]
+		ParentHandle := Owner["ParentHandle"]
 		Owner["ThreadHandle"] := 0
 		Owner["ParentHandle"] := 0
 	} finally {
@@ -3074,23 +3069,18 @@ _Updater_TakeSwapResumeHandles(Owner) {
 }
 
 _Updater_TakeSwapProcessHandles(Owner) {
-	if !(Owner is Map)
-		return [0, 0]
 	PreviousCritical := Critical("On")
 	try {
-		ProcessHandle := Owner.Get("ProcessHandle", 0)
-		ThreadHandle := Owner.Get("ThreadHandle", 0)
-		ProcessInfo := Owner.Get("ProcessInfo", 0)
+		ProcessHandle := Owner["ProcessHandle"]
+		ThreadHandle := Owner["ThreadHandle"]
+		ProcessInfo := Owner["ProcessInfo"]
 		; CreateProcessW may have filled the shared PROCESS_INFORMATION Buffer
 		; immediately before OnExit preempted the creator. Claim those unpublished
 		; values exactly once so proceeding with exit cannot orphan the child.
 		if (ProcessInfo is Buffer) {
-			if !ProcessHandle
-				ProcessHandle := NumGet(ProcessInfo, 0, "Ptr")
-			if !ThreadHandle
-				ThreadHandle := NumGet(ProcessInfo, A_PtrSize, "Ptr")
-			NumPut("Ptr", 0, ProcessInfo, 0)
-			NumPut("Ptr", 0, ProcessInfo, A_PtrSize)
+			ProcessHandle := NumGet(ProcessInfo, 0, "Ptr")
+			ThreadHandle := NumGet(ProcessInfo, A_PtrSize, "Ptr")
+			NumPut("Ptr", 0, "Ptr", 0, ProcessInfo)
 		}
 		Owner["ProcessHandle"] := 0
 		Owner["ThreadHandle"] := 0
@@ -3181,25 +3171,18 @@ _Updater_ReserveSwapOwner(TransactionId, StagingEpoch := 0) {
 	}
 }
 
-_Updater_CloseUnpublishedSwapHandles(Handles, TerminateChild := false) {
-	if !(Handles is Map)
-		return true
-	ProcessInfo := Handles.Get("ProcessInfo", 0)
-	ProcessHandle := ProcessInfo is Buffer ? NumGet(ProcessInfo, 0, "Ptr") : 0
-	ThreadHandle := ProcessInfo is Buffer ? NumGet(ProcessInfo, A_PtrSize, "Ptr") : 0
-	if (ProcessInfo is Buffer) {
-		NumPut("Ptr", 0, ProcessInfo, 0)
-		NumPut("Ptr", 0, ProcessInfo, A_PtrSize)
-	}
-	Handles["ProcessInfo"] := 0
+_Updater_CloseUnpublishedSwapHandles(Handles, TerminateChild) {
+	ProcessInfo := Handles["ProcessInfo"]
+	ProcessHandle := NumGet(ProcessInfo, 0, "Ptr")
+	ThreadHandle := NumGet(ProcessInfo, A_PtrSize, "Ptr")
+	; The swap owner shares this buffer: it must not close the same handles again.
+	NumPut("Ptr", 0, "Ptr", 0, ProcessInfo)
 	Complete := _Updater_ReleaseSwapHandle(ProcessHandle, TerminateChild)
 	Released := _Updater_CloseNativeSwapHandle(ThreadHandle)
 	Complete := Released && Complete
 	for Name in ["ParentHandle", "ReadyHandle",
 		"CommitHandle", "AckHandle", "FinalExitHandle"] {
-		Handle := Handles.Get(Name, 0)
-		Handles[Name] := 0
-		Released := _Updater_CloseNativeSwapHandle(Handle)
+		Released := _Updater_CloseNativeSwapHandle(Handles[Name])
 		Complete := Released && Complete
 	}
 	return Complete
@@ -3210,16 +3193,18 @@ _Updater_CloseUnpublishedSwapHandles(Handles, TerminateChild := false) {
 ; receives an inheritable SYNCHRONIZE handle to this exact AHK process. A
 ; nonzero test handle is adopted at call entry and closed even when creation
 ; throws, so the caller must take-and-zero its own slot before invoking us.
-_Updater_CreateSuspendedSwapOwner(SwapScriptPath, NewExe, CurrentExe, TransactionId, ParentProcessHandle := 0, ReservedOwner := 0, BeforePublishFn := 0) {
+_Updater_CreateSuspendedSwapOwner(SwapScriptPath, NewExe, CurrentExe, TransactionId, ParentProcessHandle := 0, ReservedOwner := 0, BeforePublishFn := (*) => 0) {
 	global UPDATER_SWAP_CREATE_SUSPENDED, UPDATER_SWAP_CREATE_NO_WINDOW
 	global UPDATER_SWAP_SYNCHRONIZE, UPDATER_SWAP_PROBATION_MS
 	global UPDATER_SWAP_BOOT_READY_TIMEOUT_MS
 	global UPDATER_SWAP_RESTORE_ATTEMPTS, UPDATER_SWAP_RESTORE_RETRY_MS
 	global _UpdaterSwapOwner
 	Owner := ReservedOwner is Map ? ReservedOwner : _Updater_NewSwapOwner(TransactionId)
-	if (Owner.Get("Id", 0) != TransactionId)
+	if (Owner["Id"] != TransactionId)
 		throw ValueError("Reserved swap owner does not match its transaction")
+	ProcessInfo := Buffer((A_PtrSize * 2) + 8, 0)
 	LocalHandles := Map(
+		"ProcessInfo", ProcessInfo,
 		"ParentHandle", ParentProcessHandle,
 		"ReadyHandle", 0,
 		"CommitHandle", 0,
@@ -3252,12 +3237,10 @@ _Updater_CreateSuspendedSwapOwner(SwapScriptPath, NewExe, CurrentExe, Transactio
 		StrPut(CommandLine, CommandBuffer, "UTF-16")
 		StartupInfo := Buffer(A_PtrSize == 8 ? 104 : 68, 0)
 		NumPut("UInt", StartupInfo.Size, StartupInfo, 0)
-		ProcessInfo := Buffer((A_PtrSize * 2) + 8, 0)
-		LocalHandles["ProcessInfo"] := ProcessInfo
 		PreviousCritical := Critical("On")
 		try {
 			ReservationLive := !(ReservedOwner is Map)
-				or (_UpdaterSwapOwner is Map and _UpdaterSwapOwner == Owner)
+				or _UpdaterSwapOwner == Owner
 			if !ReservationLive
 				throw Error("Swap reservation was canceled before CreateProcessW")
 			; PROCESS_INFORMATION is shared before the call. If an OnExit thread
@@ -3271,21 +3254,15 @@ _Updater_CreateSuspendedSwapOwner(SwapScriptPath, NewExe, CurrentExe, Transactio
 		PLC_CreateProcessWithInheritedHandles(PowerShellPath, CommandBuffer,
 			CreationFlags, StartupInfo, ProcessInfo)
 		ProcessId := NumGet(ProcessInfo, A_PtrSize * 2, "UInt")
-		if HasMethod(BeforePublishFn, "Call")
-			BeforePublishFn.Call(Owner, ProcessId)
-		Published := false
+		BeforePublishFn(Owner, ProcessId)
 		PreviousCritical := Critical("On")
 		try {
 			ReservationLive := !(ReservedOwner is Map)
-				or (_UpdaterSwapOwner is Map and _UpdaterSwapOwner == Owner)
-			ProcessInfoOwned := Owner.Get("ProcessInfo", 0) == ProcessInfo
+				or _UpdaterSwapOwner == Owner
 			if ReservationLive {
-				if !ProcessInfoOwned
-					throw Error("Swap PROCESS_INFORMATION ownership was lost before publication")
 				Owner["ProcessHandle"] := NumGet(ProcessInfo, 0, "Ptr")
 				Owner["ThreadHandle"] := NumGet(ProcessInfo, A_PtrSize, "Ptr")
-				NumPut("Ptr", 0, ProcessInfo, 0)
-				NumPut("Ptr", 0, ProcessInfo, A_PtrSize)
+				NumPut("Ptr", 0, "Ptr", 0, ProcessInfo)
 				Owner["ProcessInfo"] := 0
 				for Name in ["ParentHandle", "ReadyHandle",
 					"CommitHandle", "AckHandle", "FinalExitHandle"] {
@@ -3295,12 +3272,11 @@ _Updater_CreateSuspendedSwapOwner(SwapScriptPath, NewExe, CurrentExe, Transactio
 				Owner["ProcessId"] := ProcessId
 				Owner["Phase"] := "AwaitReady"
 				Owner["PhaseStartedTick"] := A_TickCount
-				Published := true
 			}
 		} finally {
 			Critical(PreviousCritical)
 		}
-		if !Published
+		if !ReservationLive
 			throw Error("Swap reservation was canceled while CreateProcessW was in flight")
 		return Owner
 	} catch {
@@ -3319,62 +3295,37 @@ _Updater_ResumeSwapOwner(Owner) {
 		_Updater_CloseNativeSwapHandle(ParentHandle)
 		return false
 	}
-	ResumeResult := UPDATER_SWAP_RESUME_FAILED
-	ResumeError := ""
-	ResumeWin32Error := 0
-	try {
-		ResumeOutcome := PLC_ResumeThreadHandle(ThreadHandle)
-		ResumeResult := ResumeOutcome["Value"]
-		ResumeWin32Error := ResumeOutcome["Error"]
-		ResumeError := ResumeOutcome["Exception"]
-	} catch as Err {
-		ResumeError := Err.Message
-	} finally {
-		_Updater_CloseNativeSwapHandle(ThreadHandle)
-		_Updater_CloseNativeSwapHandle(ParentHandle)
-	}
-	if (ResumeError != "") {
-		try LoggerError("Updater", "ResumeThread threw for swap worker transaction {1}: {2}.", Owner.Get("Id", 0), ResumeError)
+	; The adapter raises nothing: it returns the exception it met.
+	Outcome := PLC_ResumeThreadHandle(ThreadHandle)
+	_Updater_CloseNativeSwapHandle(ThreadHandle)
+	_Updater_CloseNativeSwapHandle(ParentHandle)
+	if (Outcome["Exception"] != "") {
+		try LoggerError("Updater", "ResumeThread threw for swap worker transaction {1}: {2}.", Owner["Id"], Outcome["Exception"])
 		return false
 	}
-	if (ResumeResult == UPDATER_SWAP_RESUME_FAILED) {
-		try LoggerError("Updater", "ResumeThread failed for swap worker transaction {1} (Win32 {2}).", Owner.Get("Id", 0), ResumeWin32Error)
+	if (Outcome["Value"] == UPDATER_SWAP_RESUME_FAILED) {
+		try LoggerError("Updater", "ResumeThread failed for swap worker transaction {1} (Win32 {2}).", Owner["Id"], Outcome["Error"])
 		return false
 	}
 	return true
 }
 
-_Updater_CurrentSwapOwner(TransactionId := 0) {
+_Updater_CurrentSwapOwner(TransactionId) {
 	global _UpdaterSwapOwner
-	PreviousCritical := Critical("On")
-	try {
-		Owner := _UpdaterSwapOwner
-		if !(Owner is Map)
-			return 0
-		if (TransactionId and Owner.Get("Id", 0) != TransactionId)
-			return 0
-		return Owner
-	} finally {
-		Critical(PreviousCritical)
-	}
+	Owner := _UpdaterSwapOwner
+	return (Owner is Map) && Owner["Id"] == TransactionId ? Owner : 0
 }
 
-_Updater_ClaimSwapOwner(TransactionId := 0) {
+_Updater_ClaimSwapOwner(TransactionId) {
 	global _UpdaterSwapOwner, _UpdaterExitIntent, _UpdaterExitInvocation
 	PreviousCritical := Critical("On")
 	try {
-		Owner := _UpdaterSwapOwner
-		if !(Owner is Map)
-			return 0
-		if (TransactionId and Owner.Get("Id", 0) != TransactionId)
-			return 0
-		_UpdaterSwapOwner := 0
-		if (_UpdaterExitIntent is Map
-			and _UpdaterExitIntent.Get("TransactionId", 0) == Owner.Get("Id", 0))
+		Owner := _Updater_CurrentSwapOwner(TransactionId)
+		if Owner is Map {
+			_UpdaterSwapOwner := 0
 			_UpdaterExitIntent := 0
-		if (_UpdaterExitInvocation is Map
-			and _UpdaterExitInvocation.Get("TransactionId", 0) == Owner.Get("Id", 0))
 			_UpdaterExitInvocation := 0
+		}
 		return Owner
 	} finally {
 		Critical(PreviousCritical)
@@ -3383,7 +3334,6 @@ _Updater_ClaimSwapOwner(TransactionId := 0) {
 
 _Updater_WaitHandleState(Handle) {
 	global UPDATER_SWAP_WAIT_OBJECT_0, UPDATER_SWAP_WAIT_TIMEOUT
-	global UPDATER_SWAP_WAIT_FAILED
 	if !Handle
 		return -1
 	WaitResult := PLC_WaitHandle(Handle, 0)
@@ -3391,8 +3341,6 @@ _Updater_WaitHandleState(Handle) {
 		return 1
 	if (WaitResult == UPDATER_SWAP_WAIT_TIMEOUT)
 		return 0
-	if (WaitResult == UPDATER_SWAP_WAIT_FAILED)
-		return -1
 	return -1
 }
 
@@ -3404,22 +3352,18 @@ _Updater_SetSwapEvent(Handle) {
 ; probe/signal inside the same short Critical span as its Map read so a stale
 ; callback can never issue a Win32 call on a closed and recycled value.
 _Updater_WaitSwapOwnerHandleState(Owner, Name) {
-	if !(Owner is Map)
-		return -1
 	PreviousCritical := Critical("On")
 	try {
-		return _Updater_WaitHandleState(Owner.Get(Name, 0))
+		return _Updater_WaitHandleState(Owner[Name])
 	} finally {
 		Critical(PreviousCritical)
 	}
 }
 
 _Updater_SetSwapOwnerEvent(Owner, Name) {
-	if !(Owner is Map)
-		return false
 	PreviousCritical := Critical("On")
 	try {
-		return _Updater_SetSwapEvent(Owner.Get(Name, 0))
+		return _Updater_SetSwapEvent(Owner[Name])
 	} finally {
 		Critical(PreviousCritical)
 	}
@@ -3466,8 +3410,8 @@ _Updater_FailSwapTransaction(TransactionId, Message, ShowUi := true) {
 	Owner := _Updater_ClaimSwapOwner(TransactionId)
 	if !(Owner is Map)
 		return
-	StagingEpoch := Owner.Get("Epoch", 0)
-	Observation := Owner.Get("InstallObservation", 0)
+	StagingEpoch := Owner["Epoch"]
+	Observation := Owner["InstallObservation"]
 	_Updater_CloseSwapOwner(Owner, true)
 	try LoggerError("Updater", "Swap transaction {1} aborted: {2}.", TransactionId, Message)
 	if ShowUi {
@@ -3506,12 +3450,7 @@ _Updater_AttemptLifecycleRecovery(NotifyFn, ArmRetryFn, ReloadFn) {
 	global _UpdaterLifecycleRecoveryPending, _UpdaterLifecycleRecoveryNoticeShown
 	global _UpdaterLifecycleRecoveryNoticeRequested
 	global _UpdaterLifecycleRecoveryAttemptCount
-	global UPDATER_SWAP_RECOVERY_RETRY_BASE_MS, UPDATER_SWAP_RECOVERY_RETRY_MAX_MS
-	if !(HasMethod(NotifyFn, "Call") and HasMethod(ArmRetryFn, "Call")
-		and HasMethod(ReloadFn, "Call"))
-		throw TypeError("Updater lifecycle recovery requires callable seams")
 	ShowRecoveryNotice := false
-	RetryDelayMs := 0
 	PreviousCritical := Critical("On")
 	try {
 		if !_UpdaterLifecycleRecoveryPending
@@ -3522,10 +3461,7 @@ _Updater_AttemptLifecycleRecovery(NotifyFn, ArmRetryFn, ReloadFn) {
 			ShowRecoveryNotice := true
 		}
 		_UpdaterLifecycleRecoveryAttemptCount += 1
-		RetryDelayMs := Min(
-			UPDATER_SWAP_RECOVERY_RETRY_BASE_MS
-				* _UpdaterLifecycleRecoveryAttemptCount,
-			UPDATER_SWAP_RECOVERY_RETRY_MAX_MS)
+		RetryDelayMs := _Updater_RecoveryRetryDelay(_UpdaterLifecycleRecoveryAttemptCount)
 	} finally {
 		Critical(PreviousCritical)
 	}
@@ -3536,7 +3472,7 @@ _Updater_AttemptLifecycleRecovery(NotifyFn, ArmRetryFn, ReloadFn) {
 	try Launched := ReloadFn.Call(0, 0, ArmRetry)
 	catch as Err
 		try LoggerError("Updater", "Lifecycle recovery Reload failed after swap cancellation: {1}.", Err.Message)
-	if !((Launched is Integer) && Launched == 1)
+	if (Launched != 1)
 		ArmRetry.Call()
 	return true
 }
@@ -3568,15 +3504,13 @@ _Updater_ScheduleLifecycleRecoveryReload(ShowUpdaterFailureNotice := false) {
 }
 
 _Updater_SetSwapPhase(TransactionId, Phase) {
-	global _UpdaterSwapOwner
 	PreviousCritical := Critical("On")
 	try {
-		if !(_UpdaterSwapOwner is Map)
+		Owner := _Updater_CurrentSwapOwner(TransactionId)
+		if !(Owner is Map)
 			return false
-		if (_UpdaterSwapOwner.Get("Id", 0) != TransactionId)
-			return false
-		_UpdaterSwapOwner["Phase"] := Phase
-		_UpdaterSwapOwner["PhaseStartedTick"] := A_TickCount
+		Owner["Phase"] := Phase
+		Owner["PhaseStartedTick"] := A_TickCount
 		return true
 	} finally {
 		Critical(PreviousCritical)
@@ -3584,17 +3518,12 @@ _Updater_SetSwapPhase(TransactionId, Phase) {
 }
 
 _Updater_PublishExitIntent(TransactionId, Owner) {
-	global _UpdaterSwapOwner, _UpdaterExitIntent
+	global _UpdaterExitIntent
 	PreviousCritical := Critical("On")
 	try {
-		if !(_UpdaterSwapOwner is Map)
+		if (_Updater_CurrentSwapOwner(TransactionId) != Owner)
 			return false
-		if (_UpdaterSwapOwner != Owner
-			or _UpdaterSwapOwner.Get("Id", 0) != TransactionId)
-			return false
-		if (_UpdaterExitIntent is Map)
-			return _UpdaterExitIntent.Get("TransactionId", 0) == TransactionId
-		_UpdaterExitIntent := Map("TransactionId", TransactionId, "Owner", Owner)
+		_UpdaterExitIntent := Map("Owner", Owner)
 		return true
 	} finally {
 		Critical(PreviousCritical)
@@ -3621,7 +3550,7 @@ _Updater_PollSwapHandshake(TransactionId, NowTick := unset,
 				: "the exact swap-worker process handle could not be queried")
 		return
 	}
-	Phase := Owner.Get("Phase", "")
+	Phase := Owner["Phase"]
 	if (Phase == "AwaitReady") {
 		ReadyState := WaitFn.Call(Owner, "ReadyHandle")
 		if (ReadyState < 0) {
@@ -3629,7 +3558,7 @@ _Updater_PollSwapHandshake(TransactionId, NowTick := unset,
 			return
 		}
 		if (ReadyState == 0) {
-			PhaseStartedTick := Owner.Get("PhaseStartedTick", A_TickCount)
+			PhaseStartedTick := Owner["PhaseStartedTick"]
 			if TickExpired64(PhaseStartedTick,
 				UPDATER_SWAP_READY_TIMEOUT_MS, NowTick?) {
 				FailFn.Call(TransactionId, "the Ready event timed out")
@@ -3657,7 +3586,7 @@ _Updater_PollSwapHandshake(TransactionId, NowTick := unset,
 		return
 	}
 	if (AckState == 0) {
-		PhaseStartedTick := Owner.Get("PhaseStartedTick", A_TickCount)
+		PhaseStartedTick := Owner["PhaseStartedTick"]
 		if TickExpired64(PhaseStartedTick,
 			UPDATER_SWAP_ACK_TIMEOUT_MS, NowTick?) {
 			FailFn.Call(TransactionId, "the Ack event timed out")
@@ -3685,15 +3614,9 @@ _Updater_IntentOwner(TransactionId := 0) {
 	global _UpdaterSwapOwner, _UpdaterExitIntent
 	PreviousCritical := Critical("On")
 	try {
-		if !(_UpdaterExitIntent is Map) or !(_UpdaterSwapOwner is Map)
+		if !(_UpdaterExitIntent is Map) or _UpdaterExitIntent["Owner"] != _UpdaterSwapOwner
 			return 0
-		IntentId := _UpdaterExitIntent.Get("TransactionId", 0)
-		if (TransactionId and IntentId != TransactionId)
-			return 0
-		if (_UpdaterSwapOwner.Get("Id", 0) != IntentId
-			or _UpdaterExitIntent.Get("Owner", 0) != _UpdaterSwapOwner)
-			return 0
-		return _UpdaterSwapOwner
+		return TransactionId and _UpdaterSwapOwner["Id"] != TransactionId ? 0 : _UpdaterSwapOwner
 	} finally {
 		Critical(PreviousCritical)
 	}
@@ -3705,56 +3628,35 @@ _Updater_IntentOwner(TransactionId := 0) {
 ; ExitApp synchronously; an OnExit refusal returns through finally and clears
 ; it before any delayed retry can coexist with an ordinary user exit.
 _Updater_PublishExitInvocation(TransactionId, Owner) {
-	global _UpdaterSwapOwner, _UpdaterExitIntent, _UpdaterExitInvocation
+	global _UpdaterExitInvocation
 	PreviousCritical := Critical("On")
 	try {
-		if !(Owner is Map) or !(_UpdaterSwapOwner is Map)
-			or !(_UpdaterExitIntent is Map)
+		if _Updater_IntentOwner(TransactionId) != Owner or _UpdaterExitInvocation is Map
 			return false
-		if (_UpdaterSwapOwner != Owner
-			or _UpdaterSwapOwner.Get("Id", 0) != TransactionId
-			or _UpdaterExitIntent.Get("TransactionId", 0) != TransactionId
-			or _UpdaterExitIntent.Get("Owner", 0) != Owner)
-			return false
-		if (_UpdaterExitInvocation is Map)
-			return false
-		_UpdaterExitInvocation := Map(
-			"TransactionId", TransactionId, "Owner", Owner)
+		_UpdaterExitInvocation := Map("Owner", Owner)
 		return true
 	} finally {
 		Critical(PreviousCritical)
 	}
 }
 
-_Updater_ClearExitInvocation(TransactionId, Owner) {
+_Updater_ClearExitInvocation(Owner) {
 	global _UpdaterExitInvocation
 	PreviousCritical := Critical("On")
 	try {
-		if (_UpdaterExitInvocation is Map
-			and _UpdaterExitInvocation.Get("TransactionId", 0) == TransactionId
-			and _UpdaterExitInvocation.Get("Owner", 0) == Owner)
+		if (_UpdaterExitInvocation is Map and _UpdaterExitInvocation["Owner"] == Owner)
 			_UpdaterExitInvocation := 0
 	} finally {
 		Critical(PreviousCritical)
 	}
 }
 
-_Updater_ExitInvocationOwner(TransactionId := 0) {
-	global _UpdaterSwapOwner, _UpdaterExitIntent, _UpdaterExitInvocation
+_Updater_ExitInvocationOwner() {
+	global _UpdaterExitInvocation
 	PreviousCritical := Critical("On")
 	try {
-		if !(_UpdaterExitInvocation is Map)
-			or !(_UpdaterExitIntent is Map) or !(_UpdaterSwapOwner is Map)
-			return 0
-		InvocationId := _UpdaterExitInvocation.Get("TransactionId", 0)
-		if (TransactionId and InvocationId != TransactionId)
-			return 0
-		if (_UpdaterExitIntent.Get("TransactionId", 0) != InvocationId
-			or _UpdaterSwapOwner.Get("Id", 0) != InvocationId
-			or _UpdaterExitInvocation.Get("Owner", 0) != _UpdaterSwapOwner
-			or _UpdaterExitIntent.Get("Owner", 0) != _UpdaterSwapOwner)
-			return 0
-		return _UpdaterSwapOwner
+		Owner := _Updater_IntentOwner()
+		return _UpdaterExitInvocation is Map and _UpdaterExitInvocation["Owner"] == Owner ? Owner : 0
 	} finally {
 		Critical(PreviousCritical)
 	}
@@ -3764,14 +3666,11 @@ _Updater_ExitInvocationOwner(TransactionId := 0) {
 ; SuspendedOverride exists so tests can reproduce a Pause landing between the
 ; initial exit request and OnExit without suspending the test runner itself.
 _Updater_ExitIntentStillAuthorized(Owner, SuspendedOverride := unset) {
-	if !(Owner is Map)
-		return false
 	PreviousCritical := Critical("On")
 	try {
-		SuspendedNow := IsSet(SuspendedOverride) ? SuspendedOverride : A_IsSuspended
-		if SuspendedNow
+		if (SuspendedOverride ?? A_IsSuspended)
 			return false
-		return _Updater_WaitHandleState(Owner.Get("ProcessHandle", 0)) == 0
+		return _Updater_WaitHandleState(Owner["ProcessHandle"]) == 0
 	} finally {
 		Critical(PreviousCritical)
 	}
@@ -3791,7 +3690,6 @@ _Updater_RequestExitForIntent(TransactionId) {
 	; so this Critical span ends at the synchronous exit call and never covers
 	; shutdown I/O.
 	PreviousCritical := Critical("On")
-	InvocationPublished := false
 	try {
 		InvocationPublished := _Updater_PublishExitInvocation(TransactionId, Owner)
 		if InvocationPublished {
@@ -3799,7 +3697,7 @@ _Updater_RequestExitForIntent(TransactionId) {
 			ExitApp(0)
 		}
 	} finally {
-		_Updater_ClearExitInvocation(TransactionId, Owner)
+		_Updater_ClearExitInvocation(Owner)
 		Critical(PreviousCritical)
 	}
 	if !InvocationPublished
@@ -3814,30 +3712,20 @@ _Updater_SignalFinalExitForIntent() {
 	Owner := _Updater_ExitInvocationOwner()
 	if !(Owner is Map)
 		return true
-	TransactionId := Owner.Get("Id", 0)
+	TransactionId := Owner["Id"]
 	Authorized := false
 	Signaled := false
-	StatePublishError := ""
 	PreviousCritical := Critical("On")
 	try {
-		Current := _Updater_ExitInvocationOwner(TransactionId)
-		if (Current is Map and Current == Owner
-			and _Updater_ExitIntentStillAuthorized(Current)) {
+		if (_Updater_ExitInvocationOwner() == Owner and _Updater_ExitIntentStillAuthorized(Owner)) {
 			Authorized := true
-			Signaled := Current.Get("FinalExitSignaled", false)
-				or _Updater_SetSwapEvent(Current.Get("FinalExitHandle", 0))
-			if Signaled {
-				try Current["FinalExitSignaled"] := true
-				catch as Err
-					StatePublishError := Err.Message
-			}
+			Signaled := Owner["FinalExitSignaled"] or _Updater_SetSwapEvent(Owner["FinalExitHandle"])
+			Owner["FinalExitSignaled"] := Signaled
 		}
 	} finally {
 		Critical(PreviousCritical)
 	}
-	if (StatePublishError != "")
-		try LoggerWarn("Updater", "FinalExit event was signaled, but its idempotence marker could not be published for transaction {1}: {2}.", TransactionId, StatePublishError)
-	if (Authorized and Signaled)
+	if Signaled
 		return true
 	_Updater_FailSwapTransaction(TransactionId,
 		Authorized ? "the FinalExit event could not be signaled"
@@ -3851,17 +3739,8 @@ _Updater_DeferExitIntentRetry() {
 	Owner := _Updater_ExitInvocationOwner()
 	if !(Owner is Map)
 		return
-	TransactionId := Owner.Get("Id", 0)
-	PreviousCritical := Critical("On")
-	try {
-		Current := _Updater_IntentOwner(TransactionId)
-		if !(Current is Map)
-			return
-		Current["ExitRetryCount"] := Current.Get("ExitRetryCount", 0) + 1
-		RetryCount := Current["ExitRetryCount"]
-	} finally {
-		Critical(PreviousCritical)
-	}
+	TransactionId := Owner["Id"]
+	RetryCount := ++Owner["ExitRetryCount"]
 	if (RetryCount > UPDATER_SWAP_MAX_EXIT_RETRIES) {
 		TimerArmOneShotMs(() => _Updater_ExhaustExitIntentRetry(TransactionId), 1)
 		return
@@ -3883,7 +3762,7 @@ _Updater_CancelExitIntentAfterLifecycleTeardown(Message) {
 	Owner := _Updater_IntentOwner()
 	if !(Owner is Map)
 		return false
-	TransactionId := Owner.Get("Id", 0)
+	TransactionId := Owner["Id"]
 	_Updater_FailSwapTransaction(TransactionId, Message, false)
 	_Updater_ScheduleLifecycleRecoveryReload(true)
 	return true
@@ -3900,13 +3779,11 @@ _Updater_TransferExitIntentAfterShutdownGates() {
 	Owner := _Updater_ExitInvocationOwner()
 	if !(Owner is Map)
 		return true
-	TransactionId := Owner.Get("Id", 0)
+	TransactionId := Owner["Id"]
 	Transferred := false
 	PreviousCritical := Critical("On")
 	try {
-		Current := _Updater_ExitInvocationOwner(TransactionId)
-		if (Current is Map and Current == Owner
-			and _Updater_ExitIntentStillAuthorized(Current)) {
+		if (_Updater_ExitInvocationOwner() == Owner and _Updater_ExitIntentStillAuthorized(Owner)) {
 			_UpdaterSwapOwner := 0
 			_UpdaterExitIntent := 0
 			_UpdaterExitInvocation := 0
@@ -3936,8 +3813,6 @@ _Updater_TransferExitIntentAfterShutdownGates() {
 _Updater_EndDownloadTransaction(StagingEpoch := 0) {
 	global _UpdaterDownloadInProgress, _UpdaterDownloadRequest, _UpdaterSelfUpdateEpoch
 	global _UpdaterDownloadArtifacts, _UpdaterDownloadStartedTick, _UpdaterDownloadRetirement
-	Artifacts := 0
-	Retirement := 0
 	PreviousCritical := Critical("On")
 	try {
 		if IsObject(_UpdaterDownloadRetirement)
