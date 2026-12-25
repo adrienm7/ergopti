@@ -44,6 +44,7 @@ return {
 	"tests.unit.ai.engine.prediction.engine_input.test_engine_a_request",
 	"tests.unit.ai.engine.prediction.engine_input.test_engine_a_rewrite",
 	"tests.unit.ai.engine.prediction.engine_input.test_engine_a_schedule",
+	"tests.unit.ai.engine.prediction.engine_input.test_engine_a_screen_settled",
 	"tests.unit.ai.engine.prediction.engine_input.test_engine_a_sequential",
 	"tests.unit.ai.engine.prediction.engine_input.test_engine_a_timers",
 	"tests.unit.ai.engine.prediction.engine_input.test_engine_a_tone",

@@ -2087,7 +2087,6 @@ local function request_screen_answers(spec, screen)
 	local function publish()
 		local visible = {}
 		for position, candidate in ipairs(candidates) do visible[position] = candidate end
-		meta.loading = _predicting
 		show_candidates(visible, meta)
 	end
 
@@ -2123,7 +2122,6 @@ local function request_screen_answers(spec, screen)
 			if err then
 				if not _is_paused() and _enabled and LocalModelPolicy.is_missing(err) then
 					_predicting, _inflight_backend = false, nil
-					meta.loading = false
 					clear_offer()
 					offer_missing_model(err, true)
 					return
@@ -2162,7 +2160,6 @@ local function finish_screen_read(flow, spec, text, err)
 		return
 	end
 	_vision_flow = nil
-	flow.reading = false
 	if err then
 		Logger.warn(LOG, "Vision request failed: %s", require("ai.engine.settings.error_log").describe(err))
 		clear_offer()
