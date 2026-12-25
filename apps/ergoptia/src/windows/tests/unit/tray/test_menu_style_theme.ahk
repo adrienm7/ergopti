@@ -107,10 +107,10 @@ _TMST_SettingChange(Count, Key) {
 	StrPut("ImmersiveColorSet", Theme, "UTF-16")
 	_TrayMenuStyle_OnSettingChange(0, Other.Ptr, 0x1A, 0)
 	_TrayMenuStyle_OnSettingChange(0, 0, 0x1A, 0)
-	Sleep(60)
+	Sleep(60)  ; host-bound: a theme change that must not come has no event to wait for
 	AssertFalse(TrayMenuStyle_IsDark(), "another setting is not a theme change")
 	_TrayMenuStyle_OnSettingChange(0, Theme.Ptr, 0x1A, 0)
-	Deadline := A_TickCount + 2000
+	Deadline := A_TickCount + TEST_NATIVE_SETTLE_TIMEOUT_MS
 	while !_TrayMenuStyle.Dark && A_TickCount < Deadline
 		Sleep(10)
 	AssertTrue(TrayMenuStyle_IsDark(), "the theme change is followed on a timer turn")
