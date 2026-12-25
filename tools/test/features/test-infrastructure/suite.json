@@ -920,6 +920,14 @@
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-publication-plan-refusals.cjs"],
 			"repro": "npm run test:publication-plan-refusals"
+		},
+		{
+			"id": "tools-ci-unit-scope-command",
+			"ordinal": 1009,
+			"name": "A lane's Unit job gets the answer of the scope it received, and a malformed scope is refused",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-unit-scope-command.cjs"],
+			"repro": "npm run test:unit-scope-command"
 		}
 	]
 }
