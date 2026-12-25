@@ -1,0 +1,29 @@
+{
+	"description": "The least quality of the words in context on the sentences kept aside (held_out_<language>.txt), at the normal strength, in per cent; right_words_changed is a number of words. test-word-context.cjs measures it again. Raise a floor or lower a limit when the engine improves, never the other way.",
+	"fr": {
+		"at_least": {
+			"next_first": 20.5,
+			"next_in_three": 32.7,
+			"keys_saved_one": 32.5,
+			"keys_saved_three": 41.8,
+			"repaired": 79
+		},
+		"at_most": {
+			"made_another_word": 2.1,
+			"right_words_changed": 5
+		}
+	},
+	"en": {
+		"at_least": {
+			"next_first": 19.7,
+			"next_in_three": 31.7,
+			"keys_saved_one": 33.4,
+			"keys_saved_three": 43,
+			"repaired": 75.5
+		},
+		"at_most": {
+			"made_another_word": 2.5,
+			"right_words_changed": 13
+		}
+	}
+}

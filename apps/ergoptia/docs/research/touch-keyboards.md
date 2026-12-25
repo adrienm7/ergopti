@@ -161,7 +161,9 @@ Share-alike data stays in a file of its own, under its own licence, as
 1. Counts of words and pairs of words come first. They fit in a few megabytes,
    run in every one of our languages and explain themselves; a neural model is a
    later, optional part.
-2. Build them from Tatoeba, 88milSMS and Taskmaster-1, and take spelling from the
-   existing dictionaries only.
+2. Build them from Tatoeba, in the frozen releases of OPUS, and take spelling from
+   the existing dictionaries only. 88milSMS comes next: its server refused our
+   connections on 2026-12-25. Taskmaster-1 stays aside to measure with.
 3. Measure on sentences kept aside, with the present completion as the reference:
-   first and third choice, keys saved, wrong corrections.
+   first and third choice, keys saved, wrong corrections. The figures are in
+   [words in context](../../../../packages/features/dictionary/docs/word-context.md).

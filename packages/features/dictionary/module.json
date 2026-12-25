@@ -9,6 +9,7 @@
 		"windows": true,
 		"macos": true,
 		"linux": true,
+		"android": true,
 		"web": "The site has no typing engine that corrects words; its hotstring pages show the catalogue only."
 	},
 	"where": [
@@ -31,6 +32,18 @@
 		{
 			"task": "Change how a word is corrected or completed (Windows)",
 			"path": "src/windows/engine"
+		},
+		{
+			"task": "Tune how words are ranked from the words before them",
+			"path": "catalog/languages/context.toml"
+		},
+		{
+			"task": "Keep a word from ever being offered",
+			"path": "catalog/languages"
+		},
+		{
+			"task": "Change how words are predicted and corrected in context (Android)",
+			"path": "src/android/engine"
 		},
 		{
 			"task": "Add a case every driver replays",
