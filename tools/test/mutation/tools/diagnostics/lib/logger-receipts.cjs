@@ -149,6 +149,17 @@ function register(key) {
 		assert.throws(() => module.sourceReceipt(root, { ...EPOCH, run_id: '0' }), /epoch refused/);
 	});
 
+	// Sets of names would not show a case that started again and never ended.
+	test(`${key}: a finished case that starts again is refused`, () => {
+		const lines = spec.passing();
+		const first = lines.find((line) => line.startsWith('Test Case'));
+		const finished = lines.findIndex(
+			(line) => line.startsWith('Test Case') && / passed /.test(line)
+		);
+		lines.splice(finished + 1, 0, first);
+		assert.equal(module.evaluate(h.text(lines), 0, 0).complete, false);
+	});
+
 	registerCommands(key, spec, module, make);
 }
 
