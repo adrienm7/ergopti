@@ -31,6 +31,8 @@ function M.with(bytes, body)
 			return {
 				seek = function(_, _, offset) position = offset; return offset end,
 				read = function(_, count)
+					-- Like a real stream, the end of the file answers nil, even to read(0).
+					if position >= #bytes then return nil end
 					local result = bytes:sub(position + 1, position + count)
 					position = position + #result
 					world.reads[#world.reads + 1] = #result

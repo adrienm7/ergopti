@@ -592,6 +592,251 @@
 			"original": "or",
 			"replacement": "and",
 			"reason": "an empty record then reaches the driver JSON decoder, which answers nil, so it is still ignored"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/adapters/foreign_ledger_snapshot.lua",
+			"source": "assert(context:finish(), \"hash finish refused\")",
+			"original": "\"hash finish refused\"",
+			"replacement": "\"\"",
+			"reason": "the message never leaves the pcall that runs it: open and advance answer only the failing stage"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/adapters/foreign_ledger_snapshot.lua",
+			"source": "\"invalid hash receipt\")",
+			"original": "\"invalid hash receipt\"",
+			"replacement": "\"\"",
+			"reason": "the message never leaves the pcall that runs it: open and advance answer only the failing stage"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/adapters/foreign_ledger_snapshot.lua",
+			"source": "return assert(hs.hash.new(\"SHA256\"), \"hash allocation refused\")",
+			"original": "\"hash allocation refused\"",
+			"replacement": "\"\"",
+			"reason": "the message never leaves the pcall that runs it: open and advance answer only the failing stage"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/adapters/foreign_ledger_snapshot.lua",
+			"source": "\"invalid source size\")",
+			"original": "\"invalid source size\"",
+			"replacement": "\"\"",
+			"reason": "the message never leaves the pcall that runs it: open and advance answer only the failing stage"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/adapters/foreign_ledger_snapshot.lua",
+			"source": "\"invalid source offset\")",
+			"original": "\"invalid source offset\"",
+			"replacement": "\"\"",
+			"reason": "the message never leaves the pcall that runs it: open and advance answer only the failing stage"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/adapters/foreign_ledger_snapshot.lua",
+			"source": "and digest:match(\"^[0-9a-f]+$\") ~= nil), \"invalid prefix digest\")",
+			"original": "\"invalid prefix digest\"",
+			"replacement": "\"\"",
+			"reason": "the message never leaves the pcall that runs it: open and advance answer only the failing stage"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/adapters/foreign_ledger_snapshot.lua",
+			"source": "reader.handle = assert(io.open(path, \"rb\"), \"open refused\")",
+			"original": "\"open refused\"",
+			"replacement": "\"\"",
+			"reason": "the message never leaves the pcall that runs it: open and advance answer only the failing stage"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/adapters/foreign_ledger_snapshot.lua",
+			"source": "assert(reader.handle:seek(\"set\", 0) == 0, \"seek refused\")",
+			"original": "\"seek refused\"",
+			"replacement": "\"\"",
+			"reason": "the message never leaves the pcall that runs it: open and advance answer only the failing stage"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/adapters/foreign_ledger_snapshot.lua",
+			"source": "if count > 0 then assert(reader.prefix:append(bytes:sub(1, count)), \"hash append refused\") end",
+			"original": "\"hash append refused\"",
+			"replacement": "\"\"",
+			"reason": "the message never leaves the pcall that runs it: open and advance answer only the failing stage"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/adapters/foreign_ledger_snapshot.lua",
+			"source": "assert(type(bytes) == \"string\" and #bytes == count, \"short source read\")",
+			"original": "\"short source read\"",
+			"replacement": "\"\"",
+			"reason": "the message never leaves the pcall that runs it: open and advance answer only the failing stage"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/adapters/foreign_ledger_snapshot.lua",
+			"source": "assert(reader.digest:append(bytes), \"hash append refused\")",
+			"original": "\"hash append refused\"",
+			"replacement": "\"\"",
+			"reason": "the message never leaves the pcall that runs it: open and advance answer only the failing stage"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/adapters/foreign_ledger_snapshot.lua",
+			"source": "assert(accepted, \"source close refused\")",
+			"original": "\"source close refused\"",
+			"replacement": "\"\"",
+			"reason": "the message never leaves the pcall that runs it: open and advance answer only the failing stage"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/adapters/foreign_ledger_snapshot.lua",
+			"source": "assert(reader.scanner.committed == reader.committed, \"source framing changed\")",
+			"original": "\"source framing changed\"",
+			"replacement": "\"\"",
+			"reason": "the message never leaves the pcall that runs it: open and advance answer only the failing stage"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/adapters/foreign_ledger_snapshot.lua",
+			"source": "assert(reader.offset == 0 or reader.matches == true, \"source prefix changed\")",
+			"original": "\"source prefix changed\"",
+			"replacement": "\"\"",
+			"reason": "the message never leaves the pcall that runs it: open and advance answer only the failing stage"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/adapters/foreign_ledger_snapshot.lua",
+			"source": "local limit = final and #text or math.max(0, #text - 8)",
+			"original": "8",
+			"replacement": "9",
+			"reason": "a byte more is held until the next read, which scans it: no committed position changes"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/adapters/foreign_ledger_snapshot.lua",
+			"source": "while at <= limit do",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "the last byte can end no COMMIT line, and an unscanned byte before the end is read with the next block"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/adapters/foreign_ledger_snapshot.lua",
+			"source": "if text:sub(at + 1, at + 1) == \"'\" then at = at + 1",
+			"original": "text:sub(at + 1, at + 1) == \"'\"",
+			"replacement": "false",
+			"reason": "a doubled quote read as closing and reopening the string leaves the same state at the next character"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/adapters/foreign_ledger_snapshot.lua",
+			"source": "if text:sub(at + 1, at + 1) == \"'\" then at = at + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "a doubled quote read as closing and reopening the string leaves the same state at the next character"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/adapters/foreign_ledger_snapshot.lua",
+			"source": "if text:sub(at + 1, at + 1) == \"'\" then at = at + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "a doubled quote read as closing and reopening the string leaves the same state at the next character"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/adapters/foreign_ledger_snapshot.lua",
+			"source": "if text:sub(at + 1, at + 1) == \"'\" then at = at + 1",
+			"original": "\"'\"",
+			"replacement": "\"\"",
+			"reason": "a doubled quote read as closing and reopening the string leaves the same state at the next character"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/adapters/foreign_ledger_snapshot.lua",
+			"source": "at = at + 1",
+			"original": "at = at + 1",
+			"replacement": "",
+			"reason": "the second dash is then read inside the comment, where it changes nothing"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/adapters/foreign_ledger_snapshot.lua",
+			"source": "at = at + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "the same dash is then read again inside the comment, where it changes nothing"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/adapters/foreign_ledger_snapshot.lua",
+			"source": "return false, false",
+			"original": "false, false",
+			"replacement": "nil",
+			"reason": "callers test the settled flag only for truth, and an unaccepted close fails either way"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/adapters/foreign_ledger_snapshot.lua",
+			"source": "return false, false",
+			"original": "false",
+			"replacement": "nil",
+			"reason": "callers test both answers only for truth"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/adapters/foreign_ledger_snapshot.lua",
+			"source": "assert(type(size) == \"number\" and size >= 0 and size < math.huge and size % 1 == 0,",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "infinity fails the modulo test that follows: inf % 1 is not zero"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/adapters/foreign_ledger_snapshot.lua",
+			"source": "assert(type(offset) == \"number\" and offset >= 0 and offset < math.huge and offset % 1 == 0,",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "infinity fails the modulo test that follows: inf % 1 is not zero"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/adapters/foreign_ledger_snapshot.lua",
+			"source": "if count > 0 then assert(reader.prefix:append(bytes:sub(1, count)), \"hash append refused\") end",
+			"original": "count > 0",
+			"replacement": "true",
+			"reason": "the prefix context is dropped as soon as the offset is reached, so the count is positive whenever it exists"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/adapters/foreign_ledger_snapshot.lua",
+			"source": "if count > 0 then assert(reader.prefix:append(bytes:sub(1, count)), \"hash append refused\") end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "the prefix context is dropped as soon as the offset is reached, so the count is positive whenever it exists"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/adapters/foreign_ledger_snapshot.lua",
+			"source": "local stage = \"read\"",
+			"original": "\"read\"",
+			"replacement": "\"\"",
+			"reason": "every statement that can raise after it assigns its own stage first"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/adapters/foreign_ledger_snapshot.lua",
+			"source": "if reader.at + count > reader.offset then",
+			"original": "reader.at + count > reader.offset",
+			"replacement": "true",
+			"reason": "bytes before the offset cut to an empty chunk, which concatenation ignores"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/adapters/foreign_ledger_snapshot.lua",
+			"source": "if reader.at + count > reader.offset then",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "bytes before the offset cut to an empty chunk, which concatenation ignores"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/adapters/foreign_ledger_snapshot.lua",
+			"source": "stage = \"framing\"",
+			"original": "stage = \"framing\"",
+			"replacement": "",
+			"reason": "scanning raises nothing, so this stage is never the one reported"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/adapters/foreign_ledger_snapshot.lua",
+			"source": "stage = \"framing\"",
+			"original": "\"framing\"",
+			"replacement": "\"\"",
+			"reason": "scanning raises nothing, so this stage is never the one reported"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/adapters/foreign_ledger_snapshot.lua",
+			"source": "scan(reader.scanner, bytes, reader.at + count == target)",
+			"original": "+",
+			"replacement": "-",
+			"reason": "a COMMIT line cannot start in the eight bytes a non final scan holds back"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/adapters/foreign_ledger_snapshot.lua",
+			"source": "if reader.matches then reader.prefix = new_digest() end",
+			"original": "reader.matches",
+			"replacement": "true",
+			"reason": "the second pass recomputes the same verdict over the same prefix"
 		}
 	]
 }
