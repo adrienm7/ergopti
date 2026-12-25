@@ -1041,6 +1041,7 @@ _LLM_Deps_State := "ready"
 #Include unit/hotstrings/engine/expander/test_game_chat_vision.ahk
 #Include unit/hotstrings/engine/expander/test_game_chat_mode.ahk
 #Include unit/layouts/engine/test_game_chat_behaviour.ahk
+#Include unit/layouts/engine/test_game_chat_keys_behaviour.ahk
 #Include unit/hotstrings/engine/expander/test_game_chat_vision_loop.ahk
 #Include unit/layouts/engine/test_game_chat_vision_behaviour.ahk
 #Include unit/layouts/engine/composer/test_keylayout_altgr_characterization.ahk
