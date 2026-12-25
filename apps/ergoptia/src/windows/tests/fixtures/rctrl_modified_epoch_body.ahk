@@ -24,6 +24,16 @@ TapHoldUserLCtrlHeld() => false
 TapHoldEmitKeyTap(*) {
 	throw Error("The modified route must not enter its unmodified repeat branch")
 }
+; The typed-word watcher is another owner: the child keeps no word.
+_PrefixCommitInputContext(*) => 0
+_PrefixFinishInputContext(*) => 0
+_PrefixCommitBackspace() => 0
+_PrefixFinishBackspace(*) => 0
+_PrefixRevokeIncompleteFragments() => 0
+_PrefixHasIncompleteFragment() => false
+_PrefixInvalidateInputContext(*) => 0
+HotstringReminder_CaretMoved() => 0
+TapHoldOwnsShortcut() => false
 LoggerDebug(Tag, Message, Args*) {
 	global _RMP
 	_RMP_Require(Tag == "HotstringBuffers", "Only the real effect-finisher log belongs to this port")
