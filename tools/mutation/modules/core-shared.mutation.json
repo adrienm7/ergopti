@@ -16,39 +16,193 @@
 	],
 	"equivalents": [
 		{
-			"file": "apps/ergoptia/src/_shared/core/fs/engine/file_selection.lua",
+			"file": "{ergoptia.shared}/core/fs/engine/file_selection.lua",
 			"source": "return path:sub(1, 1) == \"/\" and not path:find(\"\\0\", 1, true)",
 			"original": "1",
 			"replacement": "2",
 			"reason": "The first byte is already known to be a slash, so a NUL search may start at byte 2."
 		},
 		{
-			"file": "apps/ergoptia/src/_shared/core/fs/engine/file_selection.lua",
+			"file": "{ergoptia.shared}/core/fs/engine/file_selection.lua",
 			"source": "return path:sub(1, 1) == \"/\" and not path:find(\"\\0\", 1, true)",
 			"original": "true",
 			"replacement": "false",
 			"reason": "A NUL byte has no pattern meaning on LuaJIT or Lua 5.4: plain and pattern search agree."
 		},
 		{
-			"file": "apps/ergoptia/src/_shared/core/fs/engine/sqlite/literal.lua",
+			"file": "{ergoptia.shared}/core/fs/engine/sqlite/literal.lua",
 			"source": "quote = literal:find(\"'\", from, true)",
 			"original": "true",
 			"replacement": "false",
 			"reason": "A single quote has no pattern meaning, so plain and pattern search find the same byte."
 		},
 		{
-			"file": "apps/ergoptia/src/_shared/core/fs/engine/storage_owned.lua",
+			"file": "{ergoptia.shared}/core/fs/engine/storage_owned.lua",
 			"source": "and (value ~= 0 or 1 / decoded == 1 / value), \"numeric backup cannot round-trip\")",
 			"original": "1",
 			"replacement": "2",
 			"reason": "Reached only for zero, where any positive numerator gives the same signed infinity."
 		},
 		{
-			"file": "apps/ergoptia/src/_shared/core/fs/engine/storage_owned.lua",
+			"file": "{ergoptia.shared}/core/fs/engine/storage_owned.lua",
 			"source": "if type(alias) ~= \"string\" or alias == \"\" or alias:find(\"\\0\", 1, true) or seen[alias] or not logical_key(alias) then return nil end",
 			"original": "true",
 			"replacement": "false",
 			"reason": "A NUL byte has no pattern meaning on LuaJIT or Lua 5.4: plain and pattern search agree."
+		},
+		{
+			"file": "{ergoptia.shared}/core/crypto/engine/rsa_pkcs1.lua",
+			"source": "while n > 0 and a[n] == 0 do n = n - 1 end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Index 0 holds no limb, so the loop stops there all the same."
+		},
+		{
+			"file": "{ergoptia.shared}/core/crypto/engine/rsa_pkcs1.lua",
+			"source": "while n > 0 and a[n] == 0 do n = n - 1 end",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A zero kept as one zero limb gives the same signatures and pause counts."
+		},
+		{
+			"file": "{ergoptia.shared}/core/crypto/engine/rsa_pkcs1.lua",
+			"source": "if a.n ~= b.n then return a.n < b.n and -1 or 1 end",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The limb counts differ on this line, so the equal case never occurs."
+		},
+		{
+			"file": "{ergoptia.shared}/core/crypto/engine/rsa_pkcs1.lua",
+			"source": "if a.n ~= b.n then return a.n < b.n and -1 or 1 end",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Callers read only the sign of the comparison."
+		},
+		{
+			"file": "{ergoptia.shared}/core/crypto/engine/rsa_pkcs1.lua",
+			"source": "if a[i] ~= b[i] then return a[i] < b[i] and -1 or 1 end",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The limbs differ on this line, so the equal case never occurs."
+		},
+		{
+			"file": "{ergoptia.shared}/core/crypto/engine/rsa_pkcs1.lua",
+			"source": "if a[i] ~= b[i] then return a[i] < b[i] and -1 or 1 end",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Callers read only the sign of the comparison."
+		},
+		{
+			"file": "{ergoptia.shared}/core/crypto/engine/rsa_pkcs1.lua",
+			"source": "for _ = 1, 5 do",
+			"original": "5",
+			"replacement": "6",
+			"reason": "The Newton iteration has already converged after five rounds."
+		},
+		{
+			"file": "{ergoptia.shared}/core/crypto/engine/rsa_pkcs1.lua",
+			"source": "local r2 = { 1, n = 1 }",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The first doubling recounts the limbs, whatever the initial count."
+		},
+		{
+			"file": "{ergoptia.shared}/core/crypto/engine/rsa_pkcs1.lua",
+			"source": "if compare(r2, m) >= 0 then r2 = sub(r2, m) end",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "A doubled residue never equals the odd modulus."
+		},
+		{
+			"file": "{ergoptia.shared}/core/crypto/engine/rsa_pkcs1.lua",
+			"source": "if compare(r2, m) >= 0 then r2 = sub(r2, m) end",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A doubled residue never equals the odd modulus."
+		},
+		{
+			"file": "{ergoptia.shared}/core/crypto/engine/rsa_pkcs1.lua",
+			"source": "local top = math.ceil(x.n / k) - 1",
+			"original": "/",
+			"replacement": "*",
+			"reason": "The extra chunks are all zero and leave the residue unchanged."
+		},
+		{
+			"file": "{ergoptia.shared}/core/crypto/engine/rsa_pkcs1.lua",
+			"source": "local top = math.ceil(x.n / k) - 1",
+			"original": "-",
+			"replacement": "+",
+			"reason": "The extra chunks are all zero and leave the residue unchanged."
+		},
+		{
+			"file": "{ergoptia.shared}/core/crypto/engine/rsa_pkcs1.lua",
+			"source": "if compare(result, ctx.m) >= 0 then result = sub(result, ctx.m) end",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "A residue left equal to the modulus reduces to zero in the next product."
+		},
+		{
+			"file": "{ergoptia.shared}/core/crypto/engine/rsa_pkcs1.lua",
+			"source": "if compare(result, ctx.m) >= 0 then result = sub(result, ctx.m) end",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A residue left equal to the modulus reduces to zero in the next product."
+		},
+		{
+			"file": "{ergoptia.shared}/core/crypto/engine/rsa_pkcs1.lua",
+			"source": "local tag, first = der:byte(position, position + 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The third byte read is discarded."
+		},
+		{
+			"file": "{ergoptia.shared}/core/crypto/engine/rsa_pkcs1.lua",
+			"source": "local names = { \"n\", \"e\", \"d\", \"p\", \"q\", \"dp\", \"dq\", \"qinv\" }",
+			"original": "\"d\"",
+			"replacement": "\"\"",
+			"reason": "The private exponent is checked for its sign and never read again."
+		},
+		{
+			"file": "{ergoptia.shared}/core/crypto/engine/rsa_pkcs1.lua",
+			"source": "local diff = compare(s1, s2p) >= 0 and sub(s1, s2p) or sub(add(s1, key.p), s2p)",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "Equal halves give a difference of p instead of zero, both zero modulo p."
+		},
+		{
+			"file": "{ergoptia.shared}/core/crypto/engine/rsa_pkcs1.lua",
+			"source": "local diff = compare(s1, s2p) >= 0 and sub(s1, s2p) or sub(add(s1, key.p), s2p)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Equal halves give a difference of p instead of zero, both zero modulo p."
+		},
+		{
+			"file": "{ergoptia.shared}/core/crypto/engine/sha256.lua",
+			"source": "local b1, b2, b3, b4 = block:byte(offset + i * 4, offset + i * 4 + 3)",
+			"original": "4",
+			"replacement": "5",
+			"reason": "The bytes read past the fourth are discarded."
+		},
+		{
+			"file": "{ergoptia.shared}/core/crypto/engine/sha256.lua",
+			"source": "local b1, b2, b3, b4 = block:byte(offset + i * 4, offset + i * 4 + 3)",
+			"original": "3",
+			"replacement": "4",
+			"reason": "The bytes read past the fourth are discarded."
+		},
+		{
+			"file": "{ergoptia.shared}/core/crypto/engine/sha256.lua",
+			"source": "for i = 16, 63 do",
+			"original": "63",
+			"replacement": "64",
+			"reason": "The extra schedule word is never read."
+		},
+		{
+			"file": "{ergoptia.shared}/core/crypto/engine/sha256.lua",
+			"source": "for i = 1, 8 do h[i] = H0[i] end",
+			"original": "8",
+			"replacement": "9",
+			"reason": "There is no ninth initial hash word, so nothing is stored."
 		}
 	]
 }
