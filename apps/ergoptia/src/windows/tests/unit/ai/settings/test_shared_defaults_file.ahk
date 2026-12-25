@@ -39,6 +39,11 @@ _LSDF_Readers() {
 	AssertEqual("alt,ctrl", _LLMD_GetStringArray(Raw, "l"), "a comma by default")
 	for Row in [["s", true], ["z", true], ["ta", false], ["ail", false], ["alt", false]]
 		AssertEqual(Row[2], _LLMD_HasKey(Raw, Row[1]), "key " . Row[1])
+	Longer := '{"xs":"v","xn":1,"xb":true,"xl":["a"]}'
+	AssertEqual("none", _LLMD_GetString(Longer, "s", "none"), "the end of a longer name is another key")
+	AssertEqual(9, _LLMD_GetNumber(Longer, "n", 9))
+	AssertEqual(false, _LLMD_GetBool(Longer, "b"))
+	AssertEqual("none", _LLMD_GetStringArray(Longer, "l", ",", "none"))
 	AssertEqual("", _LLMD_GetString("{}", "s"), "neutral values without a default")
 	AssertEqual(0, _LLMD_GetNumber("{}", "s"))
 	AssertEqual(false, _LLMD_GetBool("{}", "s"))
@@ -66,7 +71,7 @@ _LSDF_Rows() {
 		["llm_auto_raise_temp", "false", false], ["llm_disable_url_bars", "true", true],
 		["llm_disable_password_fields", "true", true], ["llm_num_predictions", "11", 11], ["llm_debounce_ms", "12", 12],
 		["llm_context_length", "13", 13], ["llm_min_words", "14", 14], ["llm_max_words", "15", 15], ["llm_pred_indent", "-3", -3],
-		["llm_ollama_port", "16", 16], ["llm_ollama_owned_port", "17", 17], ["llm_active_profile", '"p"', "p"],
+		["llm_ollama_port", "16", 16], ["llm_ollama_owned_port", "17", 17], ["llm_active_profile", '"résumé"', "résumé"],
 		["llm_ollama_keep_alive", '"5m"', "5m"], ["llm_test_prediction_temperature", "0.3", 0.3], ["llm_temperature", "0.1", "0.10"],
 		["llm_nav_modifiers", "[]", ""], ["llm_val_modifiers", '["alt","ctrl"]', "alt+ctrl"]]
 }
@@ -111,6 +116,12 @@ _LSDF_Loads() {
 		AssertTrue(Defaults["llm_temperature"] is String, "shown with two decimals")
 	}
 }
+_LSDF_LoadIsLogged() {
+	Lines := _LACR_Detailed(_LSDF_Load.Bind((*) => 0))
+	AssertEqual(1, _LPP_LinesWith(Lines, "DONE", "Loaded " . (_LSDF_Rows().Length + 2) . " default values"), "how many values are ready")
+}
+Test("shared defaults: the log counts what was loaded", _LSDF_LoadIsLogged)
+
 Test("shared defaults: every key of the file reaches the loaded map", _LSDF_Loads)
 
 _LSDF_Refusals() {
@@ -129,6 +140,10 @@ _LSDF_Refusals() {
 		"every missing key is named")
 	for Files in [Map(), Map("defaults.json", "")]
 		_LCMN_WithShared(Files, () => AssertContains(_LNQF_Refusal(LLM_Defaults_Load), "is required but was not found"))
+	Lines := _LACN_Logged(() => (_LCMN_WithShared(Map(), _LNQF_Refusal.Bind(LLM_Defaults_Load)),
+		_LNQF_Refusal(_LSDF_Load.Bind((*) => 0, "llm_enabled", "llm_min_words"))))
+	AssertEqual(1, _LPP_LinesWith(Lines, "ERROR", "defaults.json not found or empty at"), "the log tells the missing file")
+	AssertEqual(1, _LPP_LinesWith(Lines, "ERROR", "missing required key(s): llm_enabled, llm_min_words"), "and the missing keys")
 }
 Test("shared defaults: a file without one of its keys is refused by name", _LSDF_Refusals)
 

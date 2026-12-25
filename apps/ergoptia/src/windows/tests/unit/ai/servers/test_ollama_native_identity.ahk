@@ -177,6 +177,7 @@ _LONI_Stranger() {
 		["Rows", [[0x0100007F, LONI_PORT, 7]], "another process on the port"], ["Rows", [[0, LONI_PORT, LONI_PID]], "a listener open to the network"],
 		["Rows", [[0x0200007F, LONI_PORT, LONI_PID]], "another address only"],
 		["Rows", [[0x0100007F, LONI_PORT, LONI_PID], [0x0100007F, LONI_PORT, 7]], "a second process on the port"],
+		["Rows", [[0x0100007F, LONI_PORT, LONI_PID], [0, LONI_PORT, LONI_PID]], "a second listener open to the network"],
 	] {
 		Machine := _LONI_Machine()
 		Machine.%Row[1]% := Row[2]
@@ -184,6 +185,31 @@ _LONI_Stranger() {
 		AssertEqual(Row[1] == "Opened" ? "" : " close 20817", Machine.Calls, Row[3] . ": the handle is closed")
 	}
 }
+_LONI_Absent() {
+	global LONI_PID, LONI_PORT, LONI_BORN
+	Receipt := Map("child_pid", LONI_PID, "child_created_filetime", LONI_BORN)
+	Target := Map("port", LONI_PORT, "origin", "http://127.0.0.1:" . LONI_PORT, "executable", "C:/Own/ollama.exe")
+	for Name in ["child_pid", "child_created_filetime", "port", "origin"] {
+		Machine := _LONI_Machine(), Known := Receipt.Clone(), Asked := Target.Clone()
+		(A_Index < 3 ? Known : Asked).Delete(Name)
+		if (Name == "port")
+			Asked["origin"] := "http://127.0.0.1:1"
+		AssertEqual(false, _LONI_Ask(Machine, Known, Asked), "without " . Name)
+		AssertEqual("", Machine.Calls, "without " . Name . " no process is opened")
+	}
+	Machine := _LONI_Machine(), Machine.Born := 1
+	AssertEqual(true, _LONI_Ask(Machine, Map("child_pid", LONI_PID, "child_created_filetime", 1)), "the first date is a date")
+}
+Test("Ollama identity: a fact that is not told is refused before any process is opened", _LONI_Clean.Bind(_LONI_Absent))
+
+_LONI_TableRoom() {
+	Machine := _LONI_Machine(), Machine.Size := 16777216
+	AssertEqual(true, _LONI_Ask(Machine), "the longest table accepted")
+	Machine := _LONI_Machine(), Machine.Size := 72, Machine.Claims := 3
+	AssertEqual(false, _LONI_Ask(Machine), "a last row cut short is no row")
+}
+Test("Ollama identity: the listeners are read within the table's room", _LONI_Clean.Bind(_LONI_TableRoom))
+
 Test("Ollama identity: one fact that differs is enough to refuse", _LONI_Clean.Bind(_LONI_Stranger))
 
 _LONI_Malformed() {
