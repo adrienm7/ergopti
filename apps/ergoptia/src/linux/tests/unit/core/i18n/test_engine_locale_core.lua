@@ -171,6 +171,14 @@ helpers.describe("locale core: optional dependencies", function()
 		f.core.all()
 		helpers.assert_eq(logged(f, "warn"), { "Locale file could not be read: /nonexistent-dir/fr." })
 	end)
+
+	-- A folder opens like a file and then gives no content
+	helpers.it("warns about a path that opens on disk and cannot be read", function()
+		local f = fixture({}, { read_file = false, resolve_locale_path = function() return "/" end })
+		helpers.assert_eq(f.core.get("k"), "")
+		-- The active locale, then the English fallback of the miss
+		helpers.assert_eq(logged(f, "warn"), { "Locale file could not be read: /.", "Locale file could not be read: /." })
+	end)
 end)
 
 
