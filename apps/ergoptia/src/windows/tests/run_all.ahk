@@ -596,6 +596,13 @@ InstallSendNoOps()
 ; initData builder and logs-folder save are exercised headlessly.
 #Include ../settings/ui/paths_editor/init.ahk
 #Include unit/core/ui/windows/test_paths_editor_logs_dir.ahk
+#Include unit/settings/ui/paths_editor/test_paths_editor_bridge.ahk
+#Include unit/settings/ui/paths_editor/test_paths_editor_save.ahk
+#Include unit/settings/ui/paths_editor/test_paths_editor_teardown.ahk
+#Include unit/settings/engine/scope/test_scope_state_patches.ahk
+#Include unit/settings/engine/scope/test_scope_commit_live.ahk
+#Include unit/settings/engine/test_send_input_parameter.ahk
+#Include unit/settings/ui/cleanup/test_cleanup_session.ahk
 #Include unit/diagnostics/ui/healthcheck/test_healthcheck_core.ahk
 #Include unit/diagnostics/ui/healthcheck/test_configuration.ahk
 #Include unit/diagnostics/ui/healthcheck/test_collection.ahk
