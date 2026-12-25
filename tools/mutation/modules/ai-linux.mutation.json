@@ -679,6 +679,34 @@
 			"original": "false",
 			"replacement": "true",
 			"reason": "shown also requires restored, which is false on this branch, whatever the callback answers"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "_request_epoch = _request_epoch + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "the request epoch is only ever compared for equality, so any step that changes it reads the same"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "_request_epoch = _request_epoch + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "the request epoch is only ever compared for equality, so any step that changes it reads the same"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "_tone_generation = _tone_generation + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "the tone generation is only ever compared for equality, so any step that changes it reads the same"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "_tone_generation = _tone_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "the tone generation is only ever compared for equality, so any step that changes it reads the same"
 		}
 	]
 }
