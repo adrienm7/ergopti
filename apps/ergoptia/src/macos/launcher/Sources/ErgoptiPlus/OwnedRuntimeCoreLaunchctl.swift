@@ -56,10 +56,15 @@ enum OwnedRuntimeCoreLaunchctl {
 			}
 		} else if errno != ENOENT { throw OwnedRuntimeInstallFailure.traced(.protection) } // Libc answers NULL/ENOENT for a file without an extended ACL (filesec_get_property): that is the empty ACL, not a refusal.
 	}
-	private static func child(path: String, arguments: [String], timeout: TimeInterval) throws -> ChildObservation {
-		let parent = try OwnedRuntimeInstallTree(root: URL(fileURLWithPath: path).deletingLastPathComponent(), protected: true, includeChildren: false)
+	/// Runs one program to its end, or ends it at the timeout.
+	/// - Parameters:
+	///   - protected: Whether every folder above the program must belong to root.
+	///   - admission: Refuses a program that is not the system's own, before and right at its start.
+	private static func child(path: String, arguments: [String], timeout: TimeInterval, protected: Bool = true,
+		admission: (String, Int32) throws -> Void = { try systemCode(path: $0, descriptor: $1) }) throws -> ChildObservation {
+		let parent = try OwnedRuntimeInstallTree(root: URL(fileURLWithPath: path).deletingLastPathComponent(), protected: protected, includeChildren: false)
 		let image = try ownedDescriptor(open(path, O_RDONLY | O_CLOEXEC | O_NOFOLLOW | O_NONBLOCK))
-		defer { Darwin.close(image) }; try systemCode(path: path, descriptor: image)
+		defer { Darwin.close(image) }; try admission(path, image)
 		var pipeDescriptors: [Int32] = [-1, -1]
 		guard pipe(&pipeDescriptors) == 0 else { throw OwnedRuntimeInstallFailure.traced(.source) }
 		var readEnd: Int32 = -1, writeEnd: Int32 = -1
@@ -89,7 +94,7 @@ enum OwnedRuntimeCoreLaunchctl {
 		guard ergopti_owned_child_reaping_restore() == 0 else {
 			throw OwnedRuntimeInstallFailure.traced(.source)
 		}
-		try parent.verifyAnchor(); try systemCode(path: path, descriptor: image)
+		try parent.verifyAnchor(); try admission(path, image)
 		var pid: pid_t = 0
 		let spawned = argv.withUnsafeMutableBufferPointer { arguments in
 			env.withUnsafeMutableBufferPointer { environment in
@@ -146,6 +151,13 @@ enum OwnedRuntimeCoreLaunchctl {
 		return ChildObservation(status: (status >> 8) & 0xff, bytes: output, timedOut: true)
 	}
 	#if ERGOPTI_GUARDIAN_TEST_SUPPORT
+	/// Runs a test's own program in its own folder: neither launchd nor a system program is reached.
+	static func fixtureChild(path: String, arguments: [String], timeout: TimeInterval,
+		admission: (String, Int32) throws -> Void = { _, _ in }) throws -> (status: Int32, bytes: Data, timedOut: Bool) {
+		let observed = try child(path: path, arguments: arguments, timeout: timeout, protected: false, admission: admission)
+		return (observed.status, observed.bytes, observed.timedOut)
+	}
+
 	static func fixtureUnrelatedDescriptorWasClosed() throws -> Bool {
 		let source = open("/dev/null", O_RDONLY)
 		guard source >= 0 else { throw OwnedRuntimeInstallFailure.traced(.source) }; defer { Darwin.close(source) }
