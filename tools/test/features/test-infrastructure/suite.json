@@ -1754,6 +1754,22 @@
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-github-api-read-limits.cjs"],
 			"repro": "npm run test:github-api-read-limits"
+		},
+		{
+			"id": "tools-ci-ci-unit-admission",
+			"ordinal": 1126,
+			"name": "the Common verdict counts each lot only as its one successful job and writer step",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-ci-unit-admission.cjs"],
+			"repro": "npm run test:ci-unit-admission"
+		},
+		{
+			"id": "tools-ci-ci-unit-admission-command",
+			"ordinal": 1127,
+			"name": "the Common verdict command prints what it received and fails with its reason",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-ci-unit-admission-command.cjs"],
+			"repro": "npm run test:ci-unit-admission-command"
 		}
 	]
 }

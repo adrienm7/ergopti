@@ -732,6 +732,8 @@
 		"test:unit-scope": "node ./tools/test/test-unit-scope.cjs",
 		"test:ci-part-plan": "node ./tools/test/test-ci-part-plan.cjs",
 		"test:common-site-verdict": "node ./tools/test/test-common-site-verdict.cjs",
+		"test:ci-unit-admission-command": "node ./tools/test/test-ci-unit-admission-command.cjs",
+		"test:ci-unit-admission": "node ./tools/test/test-ci-unit-admission.cjs",
 		"test:github-api-read-limits": "node ./tools/test/test-github-api-read-limits.cjs",
 		"test:ci-linux-install-matrix": "node ./tools/test/test-ci-linux-install-matrix.cjs",
 		"test:ci-part-decisions": "node ./tools/test/test-ci-part-decisions.cjs",

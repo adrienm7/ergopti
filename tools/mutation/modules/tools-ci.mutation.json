@@ -5,6 +5,8 @@
 			"lane": "node",
 			"mutate": ["{tools}/ci/*.cjs"],
 			"tests": [
+				"{tools.test}/test-ci-unit-admission-command.cjs",
+				"{tools.test}/test-ci-unit-admission.cjs",
 				"{tools.test}/test-github-api-read-limits.cjs",
 				"{tools.test}/test-ci-linux-install-matrix.cjs",
 				"{tools.test}/test-ci-part-decisions.cjs",
@@ -404,6 +406,20 @@
 			"original": "28",
 			"replacement": "29",
 			"reason": "A larger ceiling on the batch of answers only accepts more bytes than any run reads."
+		},
+		{
+			"file": "{tools}/ci/validate-js-feature-results.cjs",
+			"source": "const last = steps.reduce((a, b) => (Number(b.number) > Number(a.number) ? b : a));",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Step numbers are unique within a job, so no two steps tie for the last."
+		},
+		{
+			"file": "{tools}/ci/validate-js-feature-results.cjs",
+			"source": "env.COMMON_SCOPE || '',",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "An absent scope is no JSON with either fallback."
 		}
 	]
 }
