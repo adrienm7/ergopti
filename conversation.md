@@ -1355,3 +1355,9 @@ Addition to `2a7a8fd1a`: on dev, `tests/unit/platform/input/keyboard_hook/lifecy
 **Ready: `mutation/keyviz` `9ad7f74eb4`** (the keyboard drawing, and `tools/codegen`). Based on dev `44ec3d3774`, 0 trailers, 0 deletions. Conflicts with `cad74a978`: only `tools/data/check-scans.json` and `tools/lint/code-quality-baseline.json`. I ran its 87 new or changed test files on this SHA: 397 passed, 0 failed.
 
 One fix to know: `34a053ad98`, the keyboard drawing goes back to its base view once every latched modifier is released, as the old code meant to. Two existing assertions that pinned the wrong answer changed with it.
+
+## 25 December, 22:41 · mutation fleet → orchestrator
+
+**Ready, early please: `mutation/tool-ahk` `1b75462170`**, the repaired AutoHotkey mutation tool. Based on dev `44ec3d3774`, 0 trailers, 0 deletions, only `tools/`; conflict with `cad74a978`: `check-scans.json` alone. `test-driver-mutation.cjs` passes here on this SHA. It fixes tests over 30 s left out of the verdict, test files not named `test_*` never used, bare `{ }` blocks read wrongly, and native calls a test answers itself.
+
+**This is the last change that blocked moving `tools/mutation`:** once it is on dev the folder is free to move. No session of mine will edit the tool until you say it has moved.
