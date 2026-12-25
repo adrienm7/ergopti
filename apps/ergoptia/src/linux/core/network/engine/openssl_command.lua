@@ -34,7 +34,7 @@ function M.exec(command, input, options)
 		return nil, "invalid OpenSSL command options"
 	end
 	next_id = next_id + 1
-	local prefix = "ERGOPTI_OPENSSL_EXIT_STATUS_" .. tostring({}):gsub("%W", "") .. "_" .. string.format("%.0f", next_id) .. "="
+	local prefix = "ERGOPTI_OPENSSL_EXIT_STATUS_" .. tostring({}):match("%w+$") .. "_" .. string.format("%.0f", next_id) .. "="
 	local receipt = "printf '\\n" .. prefix .. "%s\\n' \"$?\""
 	local Shell = require("core.process.adapters.shell_runner")
 	local framed
@@ -43,24 +43,20 @@ function M.exec(command, input, options)
 		-- Let Bash own head and every consumer. Feed the small script through
 		-- fd 3 and the original data through stdin; Bash never interprets data
 		-- as script or creates its own large plaintext heredoc temporary file.
-		local script = SystemCommands.path("head") .. " -c " .. #input .. " | " .. command .. "\n" .. receipt .. "\n"
+		local script = SystemCommands.path("head") .. " -c " .. #input .. " | " .. command .. "\n" .. receipt
 		local program = Heredoc.with_stdin(SystemCommands.path("bash") .. " -o pipefail /dev/fd/3", script)
 		local header, program_body = program:match("^([^\n]*)\n(.*)$")
-		-- Reuse the shared exact body and collision policy, relocating only its
-		-- native fd redirection. No quoting or normalization touches caller bytes.
-		local data = Heredoc.with_exact_stdin("", input, nil, SystemCommands.path("head") .. " -c")
-		local data_header, data_body = data:match("^([^\n]*)\n(.*)$")
-		local token = data_header:match("<<'([%w_]+)'")
-		framed = header .. " 3<&0 4<<'" .. token .. "' 0<&4 4<&-\n" .. program_body .. data_body
+		-- The shared collision policy names the terminator; no quoting or
+		-- normalization touches caller bytes, and head drops the framing newline.
+		local token = Heredoc.token(input)
+		framed = header .. " 3<&0 4<<'" .. token .. "' 0<&4 4<&-\n" .. program_body .. input .. "\n" .. token .. "\n"
 	elseif options and options.pipefail then
 		if not Shell.has_command("bash") then return nil, "missing OpenSSL pipeline supervisor" end
 		framed = Heredoc.with_stdin(SystemCommands.path("bash") .. " -o pipefail", command .. "; " .. receipt)
 	else
 		framed = command .. "; " .. receipt
 	end
-	local output = Shell.exec(framed)
-	if type(output) ~= "string" then return nil, "missing OpenSSL exit receipt" end
-	local contents, status = output:match("^(.*)\n" .. prefix .. "(%d+)\n$")
+	local contents, status = (Shell.exec(framed) or ""):match("^(.*)\n" .. prefix .. "(%d+)\n$")
 	local code = tonumber(status)
 	if not code or code > 255 then return nil, "missing OpenSSL exit receipt" end
 	if code ~= 0 then return nil, "OpenSSL exited with status " .. status end

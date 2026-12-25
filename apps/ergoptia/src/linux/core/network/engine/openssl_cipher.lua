@@ -10,7 +10,7 @@
 local M = { available = false }
 local Native = require("core.network.engine.openssl_library")
 local ffi, library = Native.ffi, Native.library
-local BLOCK_BYTES, KEY_BYTES, INT_MAX = 16, 32, 2147483647
+local BLOCK_BYTES, KEY_BYTES = 16, 32
 local cipher
 
 if ffi then
@@ -73,7 +73,7 @@ local function crypt(key_hex, iv_hex, input, encrypt)
 		assert(context ~= nil)
 		output = ffi.new("unsigned char[?]", capacity)
 		local length = ffi.new("int[1]")
-		assert(library.EVP_CipherInit_ex(context, cipher, nil, key, iv, encrypt and 1 or 0) == 1)
+		assert(library.EVP_CipherInit_ex(context, cipher, nil, key, iv, encrypt) == 1)
 		assert(library.EVP_CipherUpdate(context, output, length, input, #input) == 1)
 		local written = tonumber(length[0])
 		assert(written >= 0 and written <= capacity - BLOCK_BYTES)
@@ -123,13 +123,13 @@ end
 --- @return string|nil reason
 local function base64(value, decode)
 	if not M.available then return nil, "native Base64 unavailable" end
-	if type(value) ~= "string" or #value > INT_MAX then return nil, "invalid Base64 input length" end
+	-- LuaJIT holds no string near the native length limit (LJ_MAX_STR).
+	if type(value) ~= "string" then return nil, "invalid Base64 input length" end
 	if decode and #value % 4 ~= 0 then return nil, "invalid Base64 input" end
 	local needed = decode and (#value / 4 * 3) or (4 * math.ceil(#value / 3))
-	-- EVP_EncodeBlock writes a trailing NUL in addition to its reported bytes.
-	if needed >= INT_MAX then return nil, "invalid Base64 output length" end
 	local output, canonical
 	local ok, result = pcall(function()
+		-- EVP_EncodeBlock writes a trailing NUL in addition to its reported bytes.
 		output = ffi.new("unsigned char[?]", needed + 1)
 		if not decode then
 			assert(library.EVP_EncodeBlock(output, value, #value) == needed)
@@ -138,20 +138,17 @@ local function base64(value, decode)
 		assert(library.EVP_DecodeBlock(output, value, #value) == needed)
 		local padding = value:sub(-2) == "==" and 2 or (value:sub(-1) == "=" and 1 or 0)
 		local length = needed - padding
-		assert(length >= 0)
 		canonical = ffi.new("unsigned char[?]", #value + 1)
 		assert(library.EVP_EncodeBlock(canonical, output, length) == #value)
 		-- Exact canonical bytes also refuse whitespace, bad alphabet and unused bits.
-		assert(ffi.string(canonical, #value) == value, "noncanonical Base64")
+		assert(ffi.string(canonical, #value) == value)
 		return ffi.string(output, length)
 	end)
-	local cleaned = true
-	if output ~= nil then cleaned = pcall(library.OPENSSL_cleanse, output, needed + 1) end
-	if canonical ~= nil then
-		local released = pcall(library.OPENSSL_cleanse, canonical, #value + 1)
-		cleaned = cleaned and released
+	local function wiped(buffer, length)
+		return buffer == nil or pcall(library.OPENSSL_cleanse, buffer, length)
 	end
-	if not ok or not cleaned then return nil, "native Base64 operation refused" end
+	local output_wiped, canonical_wiped = wiped(output, needed + 1), wiped(canonical, #value + 1)
+	if not ok or not output_wiped or not canonical_wiped then return nil, "native Base64 operation refused" end
 	return result
 end
 

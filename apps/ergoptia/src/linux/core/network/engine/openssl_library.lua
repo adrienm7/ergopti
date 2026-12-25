@@ -12,14 +12,13 @@ local M = {}
 -- and ships only libcrypto.so.4; refusing it reported "no OpenSSL" there.
 M.SONAMES = { "libcrypto.so.3", "libcrypto.so.4" }
 
-local loaded, ffi = pcall(require, "ffi")
-if loaded then
-	for _, soname in ipairs(M.SONAMES) do
-		local available, library = pcall(ffi.load, soname)
-		if available then
-			M.ffi, M.library, M.soname = ffi, library, soname
-			break
-		end
+-- Without FFI, `ffi` is the reason why: it loads nothing.
+local _, ffi = pcall(require, "ffi")
+for _, soname in ipairs(M.SONAMES) do
+	local available, library = pcall(ffi.load, soname)
+	if available then
+		M.ffi, M.library, M.soname = ffi, library, soname
+		break
 	end
 end
 
