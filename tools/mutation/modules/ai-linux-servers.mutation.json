@@ -1,0 +1,381 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "linux",
+			"mutate": ["{ai.package}/src/linux/engine/{local_servers,ollama}/**/*.lua"],
+			"tests": [
+				"{ergoptia.linux}/tests/unit/ai/**/*.lua",
+				"{ergoptia.linux}/tests/unit/menu/**/*.lua",
+				"{ergoptia.linux}/tests/unit/settings/**/*.lua",
+				"{ergoptia.linux}/tests/unit/core/**/*.lua"
+			]
+		}
+	],
+	"equivalents": [
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/model_download.lua",
+			"source": "local _attempt_serial = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Attempt ids are only compared for uniqueness."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/model_download.lua",
+			"source": "_attempt_serial = _attempt_serial + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "Attempt ids are only compared for uniqueness."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/model_download.lua",
+			"source": "_attempt_serial = _attempt_serial + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Attempt ids are only compared for uniqueness."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/model_download.lua",
+			"source": "if not path then return nil, \"ollama_pull_errors_unreadable\" end",
+			"original": "not path",
+			"replacement": "false",
+			"reason": "Reading a nil path fails with the same reason."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/model_download.lua",
+			"source": "if remote:find(answer, 1, true) then return translated(\"menu.llm.download_failed\") end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The only needle searched has no pattern characters, so both searches find the same place."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/model_download.lua",
+			"source": "local newline = chunk:find(\"\\n\", offset, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The only needle searched has no pattern characters, so both searches find the same place."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/model_download.lua",
+			"source": "request.cancelled, request.shutting_down = true, true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "cancel sets the cancelled flag again before anyone reads it, and a request it rejects is already stale."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/model_download.lua",
+			"source": "if _active ~= request or request.terminal then return end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A current request is terminal exactly when it is no longer the active one, so both halves refuse the same calls."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/model_download.lua",
+			"source": "if not current(request, attempt) or _active ~= request or request.terminal then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A current request is terminal exactly when it is no longer the active one, so both halves refuse the same calls."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/model_download.lua",
+			"source": "if not current(request, attempt) or _active ~= request or request.terminal then return end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A current request is terminal exactly when it is no longer the active one, so both halves refuse the same calls."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/model_download.lua",
+			"source": "if not request.discarding then",
+			"original": "not request.discarding",
+			"replacement": "true",
+			"reason": "While discarding, the pending text is empty and consuming an empty line returns at once."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/model_download.lua",
+			"source": "elseif not request.discarding and request.pending ~= \"\" then consume_line(request, request.pending) end",
+			"original": "and",
+			"replacement": "or",
+			"reason": "While discarding, the pending text is empty and consuming an empty line returns at once."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/model_download.lua",
+			"source": "elseif not request.discarding and request.pending ~= \"\" then consume_line(request, request.pending) end",
+			"original": "not request.discarding and request.pending ~= \"\"",
+			"replacement": "true",
+			"reason": "While discarding, the pending text is empty and consuming an empty line returns at once."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/model_download.lua",
+			"source": "request.pending, request.discarding = \"\", false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Retry and redispatch reset the flag, and no chunk follows a completion."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/model_download.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The only caller ignores the return value."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/model_delete.lua",
+			"source": "if not request.operation then return true end",
+			"original": "not request.operation",
+			"replacement": "false",
+			"reason": "settled is only reached without an operation while creating or unknown, and both return earlier."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/model_delete.lua",
+			"source": "if not request.operation then return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Unreachable branch: without an operation the request is creating or unknown, which return earlier."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/model_delete.lua",
+			"source": "if type(result.body) == \"string\" and result.body ~= \"\" then",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither an empty body nor this one decodes to a table, so the same fallback reason is returned."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/model_delete.lua",
+			"source": "if type(result.body) == \"string\" and result.body ~= \"\" then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "A nil body fails the protected decode and reaches the same fallback reason."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/model_delete.lua",
+			"source": "if type(result.body) == \"string\" and result.body ~= \"\" then",
+			"original": "type(result.body) == \"string\" and result.body ~= \"\"",
+			"replacement": "true",
+			"reason": "A missing or empty body fails the protected decode and reaches the same fallback reason."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/model_delete.lua",
+			"source": "if request.operation then",
+			"original": "request.operation",
+			"replacement": "true",
+			"reason": "An active request that is neither creating nor unknown always has an operation."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/local_servers.lua",
+			"source": "local closed, cancelling, active_waiters, active_rescans, active_acquisitions, active_http_callbacks, cancel_generation, view_generation, configuration_generation = false, false, 0, 0, 0, 0, 0, 0, 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Generations are only compared for equality, so their starting value is never observed."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/local_servers.lua",
+			"source": "if changed then view_generation = view_generation + 1 end",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The counter still only increases, so no earlier value comes back."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/local_servers.lua",
+			"source": "view_generation = view_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The counter still only increases, so no earlier value comes back."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/local_servers.lua",
+			"source": "configuration_generation = configuration_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The counter still only increases, so no earlier value comes back."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/local_servers.lua",
+			"source": "cancel_generation = cancel_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The counter still only increases, so no earlier value comes back."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/local_servers.lua",
+			"source": "cancel_generation = cancel_generation + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "This is the only writer of the counter, so it stays strictly monotonic."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/local_servers.lua",
+			"source": "if record.operation and record.cancel then pcall(record.cancel, record.operation) end",
+			"original": "and",
+			"replacement": "or",
+			"reason": "Without an operation cancel is nil, pcall absorbs the call and retire returns early."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/local_servers.lua",
+			"source": "if record.operation and record.cancel then pcall(record.cancel, record.operation) end",
+			"original": "record.operation and record.cancel",
+			"replacement": "true",
+			"reason": "Without an operation cancel is nil, pcall absorbs the call and retire returns early."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/local_servers.lua",
+			"source": "if prior.operation and prior.cancel then pcall(prior.cancel, prior.operation); retire(id, prior) end",
+			"original": "and",
+			"replacement": "or",
+			"reason": "Without an operation cancel is nil, pcall absorbs the call and retire returns early."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/local_servers.lua",
+			"source": "if prior.operation and prior.cancel then pcall(prior.cancel, prior.operation); retire(id, prior) end",
+			"original": "prior.operation and prior.cancel",
+			"replacement": "true",
+			"reason": "Without an operation cancel is nil, pcall absorbs the call and retire returns early."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/local_servers.lua",
+			"source": "if record.operation and record.cancel then pcall(record.cancel, record.operation); retire(id, record) end",
+			"original": "and",
+			"replacement": "or",
+			"reason": "Without an operation cancel is nil, pcall absorbs the call and retire returns early."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/local_servers.lua",
+			"source": "if record.operation and record.cancel then pcall(record.cancel, record.operation); retire(id, record) end",
+			"original": "record.operation and record.cancel",
+			"replacement": "true",
+			"reason": "Without an operation cancel is nil, pcall absorbs the call and retire returns early."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/local_servers.lua",
+			"source": "if not ok or settled ~= true or requests[id] ~= record or record.operation ~= operation",
+			"original": "or",
+			"replacement": "and",
+			"reason": "record.operation is set only once, and the next line checks requests[id] again."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/local_servers.lua",
+			"source": "if job.current() then job.settle({ ok = false, status = 0, body = \"\", probe_error = true })",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The body of an unavailable verdict is never read."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/local_servers.lua",
+			"source": "if held then acquire(id, held) end",
+			"original": "held",
+			"replacement": "true",
+			"reason": "Whenever queued[id] is the record, record.job is not nil."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/local_servers.lua",
+			"source": "if queued[id] == record then queued[id] = nil; record.job = nil end",
+			"original": "queued[id] = nil",
+			"replacement": "do end",
+			"reason": "The leftover record holds no job, and every reader treats it like an absent one."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/local_servers.lua",
+			"source": "if closed then return false end",
+			"original": "closed",
+			"replacement": "false",
+			"reason": "The function ends with held == true and not closed."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/local_servers.lua",
+			"source": "if not read or not active() or not same_target(captured, live_target) then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "An error value never matches the target, and an inactive ticket still returns false at the end."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/local_servers.lua",
+			"source": "if owner.constructing or owner.uncertain or type(owner.operation) ~= \"table\" then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A constructing or uncertain owner holds no operation, and calling nil under pcall returns false as well."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/local_servers.lua",
+			"source": "if owner.constructing or owner.uncertain or type(owner.operation) ~= \"table\" then return false end",
+			"original": "owner.constructing or owner.uncertain or type(owner.operation) ~= \"table\"",
+			"replacement": "false",
+			"reason": "A constructing or uncertain owner holds no operation, and calling nil under pcall returns false as well."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/local_servers.lua",
+			"source": "if owner.constructing or owner.uncertain or type(owner.operation) ~= \"table\" then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The owner stays in scan_owners, so the debt is still reported; no other caller reads the result."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/local_servers.lua",
+			"source": "if not ok or settled ~= true then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The owner stays in scan_owners, so the debt is still reported; no other caller reads the result."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/local_servers.lua",
+			"source": "local owner = { { admit = admit, on_done = on_done }, constructing = true }",
+			"original": "true",
+			"replacement": "false",
+			"reason": "With no operation yet, retire_scan returns false either way."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/local_servers.lua",
+			"source": "if type(operation) == \"table\" and operation.failed then owner.cancelled = true end",
+			"original": "\"table\"",
+			"replacement": "\"\"",
+			"reason": "The port only ever sets failed to true, and retire_scan and the scan_waiters branch already cancel in that case."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/local_servers.lua",
+			"source": "if type(operation) == \"table\" and operation.failed then owner.cancelled = true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The port only ever sets failed to true, and retire_scan and the scan_waiters branch already cancel in that case."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/local_servers.lua",
+			"source": "if type(operation) == \"table\" and operation.failed then owner.cancelled = true end",
+			"original": "type(operation) == \"table\" and operation.failed",
+			"replacement": "false",
+			"reason": "The port only ever sets failed to true, and retire_scan and the scan_waiters branch already cancel in that case."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/local_servers.lua",
+			"source": "if type(operation) == \"table\" and operation.failed then owner.cancelled = true end",
+			"original": "owner.cancelled = true",
+			"replacement": "do end",
+			"reason": "The port only ever sets failed to true, and retire_scan and the scan_waiters branch already cancel in that case."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/local_servers.lua",
+			"source": "if scan_waiters == owner then owner.cancelled = true end",
+			"original": "scan_waiters == owner",
+			"replacement": "true",
+			"reason": "The cancelled flag of a retired or completed owner is never read again."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/local_servers.lua",
+			"source": "if owner.operation then pcall(owner.cancel, owner.operation) end",
+			"original": "owner.operation",
+			"replacement": "true",
+			"reason": "Without an operation owner.cancel is nil, and pcall absorbs the call."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/catalogue.lua",
+			"source": "for id in pairs(cloud.providers) do claimed[id] = true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The consumer tests occupied[id] == nil, so false still counts as claimed."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/catalogue.lua",
+			"source": "for id in pairs(occupied or {}) do claimed[id] = true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The consumer tests occupied[id] == nil, so false still counts as claimed."
+		}
+	]
+}
