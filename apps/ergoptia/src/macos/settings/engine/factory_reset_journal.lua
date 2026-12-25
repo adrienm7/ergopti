@@ -190,12 +190,10 @@ function M.create(journal_path, overrides)
 	end
 
 	local function transition(expected_phase, next_phase, next_entries)
+		-- Only the owner that prepared (or just read) the journal holds its
+		-- entries: a marker from any other would publish an empty recovery list.
 		local record = owner.current_record
-		if not record then
-			local status
-			record, status = read_disk()
-			if status ~= "ok" then return false, "journal is not readable" end
-		end
+		if not record then return false, "this owner prepared no journal" end
 		if record.phase ~= expected_phase then
 			return false, "journal phase is " .. tostring(record.phase) .. ", expected " .. expected_phase
 		end
