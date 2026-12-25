@@ -4,11 +4,11 @@
  * ==============================================================================
  * MODULE: Codegen And Tool Behaviour
  * DESCRIPTION:
- * Runs the unit tests of tools/test/tools-codegen: what each generator and
+ * Runs the unit tests of {tools.test}/tools-codegen: what each generator and
  * repository tool writes from a given input, and what it refuses. They work on
  * throwaway trees and never write into the repository.
  *
- * USAGE: node tools/test/test-tools-codegen-behaviour.cjs
+ * USAGE: npm run test:tools-codegen-behaviour
  * ==============================================================================
  */
 
