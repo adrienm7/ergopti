@@ -249,6 +249,7 @@ helpers.describe("private SQLite file: what it cannot vouch for", function()
 			local calls = #state.calls
 			refused(state.module.admit("/db"))
 			helpers.assert_eq(#state.calls, calls, "a descriptor that may be reused is never closed again")
+			with_folder(function(dir) refused(state.module.admit(dir .. "/db")) end)
 		end
 	end)
 end)
@@ -350,11 +351,12 @@ helpers.describe("private SQLite file: the facts of the kernel", function()
 	end)
 
 	helpers.it("tells two files apart by inode, major and minor device numbers", function()
-		for name, changes in pairs({ same = {}, inode = { inode = 1 }, major = { dev_major = 1 }, minor = { dev_minor = 1 } }) do
+		for name, changes in pairs({ same = {}, inode = { inode = 1 }, major = { dev_major = 1 }, minor = { dev_minor = 1 },
+			["the same digits"] = { dev_major = 81, dev_minor = 2 } }) do
 			local calls = 0
 			local ffi = ffi_with({ ergopti_private_statx_query = function(_, _, _, _, record)
 				calls = calls + 1
-				record.mask, record.mode, record.inode, record.dev_major, record.dev_minor = 257, 32768 + 384, 9, 8, 7
+				record.mask, record.mode, record.inode, record.dev_major, record.dev_minor = 257, 32768 + 384, 9, 8, 12
 				if calls == 2 then for key, value in pairs(changes) do record[key] = value end end
 				return 0
 			end })
@@ -404,6 +406,19 @@ helpers.describe("private SQLite file: the C library's own refusals", function()
 				end)
 			end)
 		end
+	end)
+
+	helpers.it("reads a relative path from the working folder", function()
+		with_folder(function(dir)
+			local folder = assert(uv.cwd())
+			assert(uv.chdir(dir))
+			local ok, err = pcall(with_module, { luv = {}, ffi = ffi_with({}) }, function(Private)
+				helpers.assert_eq({ Private.admit("db") }, { true })
+			end)
+			assert(uv.chdir(folder))
+			if not ok then error(err, 0) end
+			helpers.assert_eq(mode_of(dir .. "/db"), 384)
+		end)
 	end)
 
 	helpers.it("uses descriptor 0 like any other", function()

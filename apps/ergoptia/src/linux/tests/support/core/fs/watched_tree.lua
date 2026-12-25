@@ -249,6 +249,18 @@ local function load_watcher(replaced)
 	return loaded, watcher
 end
 
+--- Refuses a record nobody could use in a report: from another module, or whose
+--- reason was lost on the way.
+--- @param world table
+local function assert_records(world)
+	for _, record in ipairs(world.records) do
+		assert(record.owner == "file_watchers", "a record names its module: " .. tostring(record.owner))
+		for _, lost in ipairs({ "%f[%w]nil%f[%W]", " %(%s*%)", "refused: [^%a]", ": %.$", "Change detected %([^%a]" }) do
+			assert(not record.text:find(lost), "a record lost its reason: " .. record.text)
+		end
+	end
+end
+
 --- Opens a world, runs a case in it and removes everything it made.
 --- @param options table { backend, luv?, posix?, modules?, tmp? }: extra or
 ---   replaced native calls (false removes one) and replaced modules.
@@ -263,7 +275,7 @@ function M.run(options, body)
 	local ok, err = load_watcher(replacements(world, options))
 	if ok then
 		world.watcher = err
-		ok, err = xpcall(function() body(world) end, function(message) return debug.traceback(message, 2) end)
+		ok, err = xpcall(function() body(world); assert_records(world) end, function(message) return debug.traceback(message, 2) end)
 		world.on_start, world.on_stop, world.on_close = nil, nil, nil
 		pcall(world.watcher.stop)
 	end

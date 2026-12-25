@@ -33,6 +33,7 @@ end
 --- ends is stopped after a few names: the case then fails instead of hanging.
 --- @param storage table
 --- @return any value What the store answers for "a".
+--- @return number asked How many names were looked at.
 local function first_read(storage)
 	local exec_checked, asked, value = Shell.exec_checked, 0, nil
 	with_fields({ { Shell, "exec_checked", function(...)
@@ -40,7 +41,7 @@ local function first_read(storage)
 		if asked > 20 then error("the search for a free name does not end") end
 		return exec_checked(...)
 	end } }, function() value = storage.get("a", "d") end)
-	return value
+	return value, asked
 end
 
 --- Asserts that the store refuses every write and still answers reads as empty.
@@ -170,7 +171,10 @@ helpers.describe("storage load: a malformed store that another writer disturbs",
 		}
 		for name, changes in pairs(cases) do
 			with_store("broken", function(storage, _, path, _, _, read)
-				with_fields(changes, function() helpers.assert_eq(first_read(storage), "d") end)
+				with_fields(changes, function()
+					local value, asked = first_read(storage)
+					helpers.assert_eq({ value, asked <= 1 }, { "d", true }, name .. " ends the search")
+				end)
 				helpers.assert_eq(storage.recovery_status(), { reason = "invalid_json", path = path, preserved = false }, name)
 				assert_blocked(storage)
 				helpers.assert_eq({ read(path), read(path .. ".corrupt") }, { "broken", nil }, name)
