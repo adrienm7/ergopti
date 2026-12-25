@@ -74,13 +74,12 @@ local function own_handle(request, handle, kind)
 	return true
 end
 
---- Whether libuv says a handle is closing; nil when it cannot say.
+--- Whether libuv says a handle is closing; no boolean when it cannot say.
 --- @param handle any
 --- @return any
 local function is_closing(handle)
-	local ok, closing = pcall(native.is_closing, handle)
-	if ok then return closing end
-	return nil
+	local _, closing = pcall(native.is_closing, handle)
+	return closing
 end
 
 --- Stops and closes a handle, retaining refusal until its own close callback.

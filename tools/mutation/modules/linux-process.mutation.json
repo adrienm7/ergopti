@@ -16,11 +16,25 @@
 	],
 	"equivalents": [
 		{
+			"file": "{ergoptia.linux}/core/process/adapters/owned_process.lua",
+			"source": "held.state = \"closing\"",
+			"original": "\"closing\"",
+			"replacement": "\"\"",
+			"reason": "Only open and closed are ever compared: any other text says the same, a close that was asked and not yet acknowledged."
+		},
+		{
 			"file": "{ergoptia.linux}/core/process/adapters/shell_runner.lua",
 			"source": "local refusal = M.validate_spawn_args(\"sh\", { \"-c\", command })",
 			"original": "\"-c\"",
 			"replacement": "\"\"",
 			"reason": "The option only keeps the command the second argument of the vector that is checked; the check admits any text there and no child is given it."
+		},
+		{
+			"file": "{ergoptia.linux}/core/process/adapters/sqlite_process_worker.lua",
+			"source": "local argv = ffi.new(\"char *[?]\", #values + 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A longer argument array only holds one more null pointer after the one that ends it; execvp reads up to the first."
 		},
 		{
 			"file": "{ergoptia.linux}/core/process/engine/system_commands.lua",

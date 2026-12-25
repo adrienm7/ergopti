@@ -208,6 +208,17 @@ h.describe("owned process: a child the system did not give", function()
 		end)
 	end)
 
+	h.it("(process-start) closes nothing while it still starts", function()
+		with_world(function(w)
+			w.answers["read_start stdout"] = function(default) w.readers.stdout("EIO"); return default() end
+			w.start()
+			local at = {}
+			for index, call in ipairs(w.calls) do at[call] = index end
+			h.assert_true(at["read_start stderr"] < at["close stdout"])
+			h.assert_eq({ w.operation.started, w.operation:is_running(), w.operation.result.error }, { true, false, "native output read failed" })
+		end)
+	end)
+
 	h.it("(process-start) stops the child whose output it cannot read", function()
 		for _, kind in ipairs({ "stdout", "stderr" }) do
 			for _, answer in ipairs({ function() return nil, "EBADF" end, function() return false end, function() error("x") end }) do
