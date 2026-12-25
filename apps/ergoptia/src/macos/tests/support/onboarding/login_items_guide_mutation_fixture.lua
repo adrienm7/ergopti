@@ -44,10 +44,7 @@ local function with_guide(scenario)
 			return true
 		end }
 		local dialog = {}
-		function dialog.is_open(kind)
-			if ctx.accessibility == true then return kind == "accessibility_copies" end
-			return kind == ctx.accessibility
-		end
+		function dialog.is_open(kind) return kind == (ctx.accessibility == true and "accessibility_copies" or ctx.accessibility) end
 		function dialog.show(spec)
 			push("show " .. spec.kind)
 			ctx.spec = spec
