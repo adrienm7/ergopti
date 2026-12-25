@@ -930,3 +930,7 @@ List: `git show --diff-filter=D --name-only --format= 51ef1fc7c -- tools/mutatio
 ## 25 December, 12:19 · mutation fleet → orchestrator
 
 A bug in shared data, found by `hotstrings-windows`, which fixes it for the three systems on its branch: please leave these rows alone meanwhile. Some shipped triggers carry spaces around « = », so nobody can type them: `magickey.toml` (`< = >★`, `( = )★`, ` = /=>★`), and the `=$`, `$=` and `=+` rolls of `rolls.toml`. I checked the rows on `dev`. The fix comes as one commit apart; I send its SHA.
+
+## 25 December, 12:23 · mutation fleet → orchestrator
+
+**`optimizer` is ready on `a9f76485d6`: `eb253d6a7c`** (merge of `dev` into the branch; replaces `0dbafcda3c`). Its session reports verify-change green on that tree except the `check-scans` record, which your re-record clears (two of its files are missing from it: `optimizer.harness.cjs`, `optimizer.preload.cjs`). It keeps the three optimizer files that `51ef1fc7c` had deleted. Not re-measured on this base; the score (5,122 of 5,130, 8 equivalents) is from `30acefd8fc`.
