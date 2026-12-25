@@ -136,3 +136,12 @@ _LMIN_Snapshot() {
 		AssertEqual(Row[3], _LLM_InstalledTagsListChanged(Row[1], Row[2]), "changed, case " . A_Index)
 }
 Test("installed models: the snapshot is dated, and its order does not count", _LMIN_Snapshot)
+
+; Read as this file loads, before any test dates a list or loads the timings.
+global _LMIN_AT_START := _LLM_InstalledTagsCacheAt . " " . LLM_INSTALLED_CACHE_TTL_MS
+
+_LMIN_AtStart() {
+	global _LMIN_AT_START
+	AssertEqual("0 0", _LMIN_AT_START, "a driver that just started has no list to trust, however recent its clock")
+}
+Test("installed models: no list counts as fresh at start", _LMIN_AtStart)
