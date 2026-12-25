@@ -132,7 +132,7 @@ public class Clavier extends InputMethodService implements KeyboardView.Host, Em
         if (captures.picture != null) { final boolean direct = image(captures.mime); l.add(new Tip("", direct ? "Insérer la capture" : "Copier la capture", captures.picture) { public void run() { capture(direct); } }); }
         if (secret) return;
         final String w = current(); final String copied = clips.fresh();
-        if (w.isEmpty() && copied != null) l.add(new Tip("📋", copied.trim().replaceAll("\\s+", " "), null) { public void run() { clips.used(); paste(copied); } });
+        if (w.isEmpty() && copied != null) l.add(new Tip(Icons.CLIPS, copied.trim().replaceAll("\\s+", " "), null) { public void run() { clips.used(); paste(copied); } });
         for (Hotstrings.Entry e : hot.suggest(w, 3)) { final String text = Hotstrings.cased(e, w); l.add(new Tip(Hotstrings.shown(e, w), text, null) { public void run() { take(w.length(), text); } }); }
         final String t = Words.tail(w); Words[] lists = words;
         for (Words x : lists) for (final String s : x.suggest(t, lists.length > 1 ? 2 : 3)) l.add(new Tip("", s, null) { public void run() { take(t.length(), s); } });

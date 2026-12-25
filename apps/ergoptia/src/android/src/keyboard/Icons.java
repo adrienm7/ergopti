@@ -1,0 +1,52 @@
+package keyboard;
+
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.Path;
+import android.graphics.RectF;
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * The drawings of the keys that type nothing, as strokes on a 24 × 24 grid. The notation is that of SVG paths
+ * (M, L, H, V, Q, C, Z, absolute), with two additions: O cx cy r for a circle, R x y w h r for a rounded rectangle.
+ */
+final class Icons {
+    static final String SETTINGS = "M4 7H13M19 7H20M4 17H5M11 17H20O16 7 2.6O8 17 2.6", CLIPS = "R5 5 14 16 2.5M9 7V5Q9 3 11 3H13Q15 3 15 5V7ZM9 12H15M9 16H13",
+        SPEAK = "M4 9.5V14.5H7.5L12 18.5V5.5L7.5 9.5ZM15.5 9Q17.5 12 15.5 15M18 6.5Q22 12 18 17.5", VOICE = "R9 3 6 11 3M5.5 11.5C5.5 15.5 8.5 17.5 12 17.5C15.5 17.5 18.5 15.5 18.5 11.5M12 17.5V21M9 21H15",
+        EMOJI = "O12 12 9M8 14C9.5 17 14.5 17 16 14O9 9.8 .5O15 9.8 .5", BACK = "M9 5H19Q21 5 21 7V17Q21 19 19 19H9L3 12ZM12 9.5L17 14.5M17 9.5L12 14.5", SHIFT = "M12 4L20 12.5H15.5V19.5H8.5V12.5H4Z",
+        ENTER = "M20 6V12.5Q20 14 18.5 14H5M9 10L5 14L9 18", GLOBE = "R2.5 6 19 12 2M6.5 10H6.6M10.2 10H10.3M13.8 10H13.9M17.4 10H17.5M8 14H16", LEFT = "M19 12H5M11 6L5 12L11 18", RIGHT = "M5 12H19M13 6L19 12L13 18",
+        HIDE = "M6 9L12 15L18 9", TAB = "M3 12H17M12 7L17 12L12 17M20.5 6V18";
+    private static final Map<String, Path> READ = new HashMap<String, Path>();
+    private static final Paint PEN = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private Icons() { }
+
+    /** Draws an icon centered on x, y; `full` fills it, for a key that is on. */
+    static void draw(Canvas c, String icon, float x, float y, float size, int color, boolean full) {
+        Path p = READ.get(icon); if (p == null) { p = read(icon); READ.put(icon, p); }
+        PEN.setStyle(full ? Paint.Style.FILL_AND_STROKE : Paint.Style.STROKE); PEN.setStrokeWidth(1.8f); PEN.setStrokeCap(Paint.Cap.ROUND); PEN.setStrokeJoin(Paint.Join.ROUND); PEN.setColor(color);
+        c.save(); c.translate(x - size / 2, y - size / 2); c.scale(size / 24, size / 24); c.drawPath(p, PEN); c.restore();
+    }
+
+    private static Path read(String s) {
+        Path p = new Path(); float x = 0, y = 0;
+        for (int i = 0; i < s.length(); ) {
+            char op = s.charAt(i++); int j = i; while (j < s.length() && !Character.isLetter(s.charAt(j))) j++;
+            String[] t = s.substring(i, j).trim().split(" "); float[] n = new float[t.length]; if (op != 'Z') for (int k = 0; k < n.length; k++) n[k] = Float.parseFloat(t[k]);
+            i = j;
+            switch (op) {
+                case 'M': p.moveTo(x = n[0], y = n[1]); break;
+                case 'L': p.lineTo(x = n[0], y = n[1]); break;
+                case 'H': p.lineTo(x = n[0], y); break;
+                case 'V': p.lineTo(x, y = n[0]); break;
+                case 'Q': p.quadTo(n[0], n[1], x = n[2], y = n[3]); break;
+                case 'C': p.cubicTo(n[0], n[1], n[2], n[3], x = n[4], y = n[5]); break;
+                case 'O': p.addCircle(n[0], n[1], n[2], Path.Direction.CW); break;
+                case 'R': p.addRoundRect(new RectF(n[0], n[1], n[0] + n[2], n[1] + n[3]), n[4], n[4], Path.Direction.CW); break;
+                case 'Z': p.close(); break;
+                default: throw new IllegalArgumentException("icon: " + op);
+            }
+        }
+        return p;
+    }
+}

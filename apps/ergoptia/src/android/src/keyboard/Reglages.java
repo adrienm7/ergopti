@@ -98,7 +98,7 @@ public final class Reglages extends Activity implements SharedPreferences.OnShar
         k.post(new Runnable() { public void run() { g.refresh(k.cBack); } });
         box.addView(f, new LinearLayout.LayoutParams(-1, -2)); return k;
     }
-    private static final int PHOTOS = 2, MICRO = 3, LAYOUT = 4; private Switch captures;
+    private static final String VIDEO = "video"; private static final int PHOTOS = 2, MICRO = 3, LAYOUT = 4; private Switch captures;
     @Override public void onRequestPermissionsResult(int q, String[] p, int[] r) {
         boolean ok = r.length > 0 && r[0] == android.content.pm.PackageManager.PERMISSION_GRANTED;
         if (q == PHOTOS && !ok && r.length > 0) { captures.setChecked(false); android.widget.Toast.makeText(this, "Sans l’accès à toutes les photos, la capture ne peut pas être proposée", 1).show(); }
@@ -225,7 +225,7 @@ public final class Reglages extends Activity implements SharedPreferences.OnShar
         box.addView(own); LinearLayout page = box; box = own;
         presets(); color("Couleur du fond", "cBack", 0xff0d3338); color("Couleur des touches", "cKey", 0xff1f4d53); color("Couleur d’accent", "cHot", 0xffff7a59); box = page;
         button("Image, GIF ou vidéo en fond…", new View.OnClickListener() { public void onClick(View v) {
-            startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*").putExtra(Intent.EXTRA_MIME_TYPES, new String[] { "image/*", "video/*" }), 1); } });
+            startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*").putExtra(Intent.EXTRA_MIME_TYPES, new String[] { "image/*", VIDEO + "/*" }), 1); } });
         button("Retirer le fond", new View.OnClickListener() { public void onClick(View v) { prefs.edit().remove("back").apply(); Fond.file(Reglages.this).delete(); } });
         slider("Assombrir le fond", "veil", 25, 0, 90); slider("Opacité des touches", "solid", 100, 0, 100);
     }
@@ -247,7 +247,7 @@ public final class Reglages extends Activity implements SharedPreferences.OnShar
             java.io.OutputStream out = new java.io.FileOutputStream(part); byte[] b = new byte[65536]; int n; long all = 0;
             try { while ((n = in.read(b)) > 0) { all += n; if (all > max) throw new java.io.IOException("Fichier de plus de 60 Mo"); out.write(b, 0, n); } } finally { in.close(); out.close(); }
             if (!part.renameTo(Fond.file(this))) throw new java.io.IOException("Copie impossible");
-            SharedPreferences.Editor e = prefs.edit().putString("back", m.startsWith("video/") ? "video" : m.equals("image/gif") ? "gif" : "image").putLong("backAt", System.currentTimeMillis());
+            SharedPreferences.Editor e = prefs.edit().putString("back", m.startsWith(VIDEO + "/") ? "video" : m.equals("image/gif") ? "gif" : "image").putLong("backAt", System.currentTimeMillis());
             if (prefs.getInt("solid", 100) == 100) e.putInt("solid", 60);
             e.apply(); recreate();
         } catch (java.io.IOException e) { android.widget.Toast.makeText(this, "Fond non changé : " + e.getMessage(), 1).show(); }

@@ -27,6 +27,7 @@ const { manifest } = require('#products');
 
 const ANDROID = repoPaths.abs('ergoptia.android');
 const OUT = path.join(ANDROID, 'out');
+const SOURCES = path.join('src', 'keyboard');
 const PLATFORM = process.env.ANDROID_JAR || '/usr/lib/android-sdk/platforms/android-23/android.jar';
 const VERSION = JSON.parse(fs.readFileSync(path.join(ANDROID, 'version.json'), 'utf8'));
 
@@ -82,7 +83,11 @@ function main() {
 	const key = path.resolve(required('ANDROID_KEYSTORE', 'the file of the signing key'));
 	required('ANDROID_KEYSTORE_PASS', 'the password of the signing key');
 	const api = path.resolve(required('ANDROID_API_JAR', 'the android-all jar'));
-	run('node', ['--experimental-strip-types', '--no-warnings', 'tools/make-assets.mjs']);
+	run('node', [
+		'--experimental-strip-types',
+		'--no-warnings',
+		path.join(__dirname, 'make-assets.mjs')
+	]);
 	for (const folder of ['classes', 'gen', 'res'])
 		fs.rmSync(path.join(OUT, folder), { recursive: true, force: true });
 	for (const folder of ['classes', 'gen']) fs.mkdirSync(path.join(OUT, folder));
@@ -93,8 +98,8 @@ function main() {
 		...['-I', PLATFORM, '-F', 'out/raw.apk', '-0', 'arsc']
 	]);
 	const sources = fs
-		.readdirSync(path.join(ANDROID, 'src/keyboard'))
-		.map((file) => `src/keyboard/${file}`);
+		.readdirSync(path.join(ANDROID, SOURCES))
+		.map((file) => path.join(SOURCES, file));
 	run('javac', [
 		...['-nowarn', '-Xlint:-options', '-encoding', 'UTF-8', '--release', '8'],
 		...['-classpath', [api, PLATFORM].join(path.delimiter), '-d', 'out/classes'],

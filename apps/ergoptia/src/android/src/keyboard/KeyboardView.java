@@ -32,7 +32,7 @@ final class KeyboardView extends View {
     final Host host; private final Handler hand = new Handler(); private final float dp;
     private Layout layout; private Board board; private boolean sym, compact; String state = ""; private boolean bubble, still; private float unit, rowH, side, gap, shiftX; private final float bar;
     int shift, alt; private long shiftAt, altAt; String dead; List<Tip> tips = new ArrayList<Tip>(); boolean listening;
-    private final List<RectF> tipBoxes = new ArrayList<RectF>(), toolBoxes = new ArrayList<RectF>(); static final String[] TOOLS = { "Annuler", "Tout", "Copier", "Coller", "📋", "🔊", "🎤" }; private final RectF nameBox = new RectF(), gearBox = new RectF();
+    private final List<RectF> tipBoxes = new ArrayList<RectF>(), toolBoxes = new ArrayList<RectF>(); static final String[] TOOLS = { "Annuler", "Tout", "Copier", "Coller", Icons.CLIPS, Icons.SPEAK, Icons.VOICE }; private final RectF nameBox = new RectF(), gearBox = new RectF();
     private final Map<Integer, Finger> fingers = new HashMap<Integer, Finger>(); private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
     int cBack, cInk; private int cKey, cFn, cDim, cHit, cEnter, cEnterInk; private Runnable repeat;
     private int HOT = 0xffff7a59, HOTINK = 0xff2b0d04; private float round, space, scale; private boolean second; private int solid;
@@ -130,7 +130,9 @@ final class KeyboardView extends View {
                 if (!a.isEmpty() && !small) text(c, a, r.right - 8 * dp, r.bottom - 9 * dp, t, 14 * dp, cDim, false);
                 if (!u.isEmpty() && !small) text(c, u, r.left + 8 * dp, r.top + 9 * dp, t, 14 * dp, cDim, false);
             } else if (k.kind == Board.SPACE) text(c, layout.name, x, y, 13 * dp, w, cDim, false);
-            else text(c, label(k.kind), x, y, k.kind == Board.ALT || k.kind == Board.PAGE || k.kind == Board.WORD ? 14 * dp : Math.min(big, 22 * dp), w, ink, false);
+            else if (k.kind == Board.ALT || k.kind == Board.PAGE || k.kind == Board.STAR) text(c, k.kind == Board.ALT ? "AltGr" : k.kind == Board.STAR ? "★" : sym ? "abc" : "?123", x, y, k.kind == Board.STAR ? Math.min(big, 22 * dp) : 14 * dp, w, ink, false);
+            else if (k.kind == Board.WORD) { Icons.draw(c, Icons.BACK, x, y - 6 * dp, Math.min(w, 20 * dp), ink, false); text(c, "mot", x, y + 11 * dp, 12 * dp, w, ink, false); }
+            else Icons.draw(c, icon(k.kind), x, y, Math.min(w, Math.min(r.height() * .5f, 24 * dp)), ink, k.kind == Board.SHIFT && shift > 0);
             if ((k.kind == Board.SHIFT && shift == 2) || (k.kind == Board.ALT && alt == 2)) { p.setColor(HOT); c.drawRect(r.left + 9 * dp, r.bottom - 7 * dp, r.right - 9 * dp, r.bottom - 4 * dp, p); }
         }
         for (Finger f : fingers.values()) if (f.pick != null) drawPick(c, f);
@@ -139,15 +141,16 @@ final class KeyboardView extends View {
                 RectF b = new RectF(x - w / 2, y, x + w / 2, y + 58 * dp); p.setColor(cInk); c.drawRoundRect(b, 12 * dp, 12 * dp, p); text(c, layout.show(value(f.key, lv)), x, b.centerY(), 30 * dp, w - 8 * dp, cBack, false);
             }
     }
-    private String label(int k) {
+    private static String icon(int k) {
         switch (k) {
-            case Board.SHIFT: return "⇧"; case Board.ALT: return "AltGr"; case Board.PAGE: return sym ? "abc" : "?123"; case Board.BACK: return "⌫"; case Board.ENTER: return "⏎";
-            case Board.STAR: return "★"; case Board.GLOBE: return "⌨"; case Board.LEFT: return "←"; case Board.RIGHT: return "→"; case Board.HIDE: return "▾"; case Board.WORD: return "⌫ mot"; case Board.EMOJI: return "☺"; case Board.VOICE: return "🎤"; case Board.SPEAK: return "🔊"; case Board.CLIPS: return "📋"; default: return "⇥";
+            case Board.SHIFT: return Icons.SHIFT; case Board.BACK: return Icons.BACK; case Board.ENTER: return Icons.ENTER; case Board.GLOBE: return Icons.GLOBE; case Board.LEFT: return Icons.LEFT; case Board.RIGHT: return Icons.RIGHT;
+            case Board.HIDE: return Icons.HIDE; case Board.TAB: return Icons.TAB; case Board.EMOJI: return Icons.EMOJI; case Board.VOICE: return Icons.VOICE; case Board.SPEAK: return Icons.SPEAK; case Board.CLIPS: return Icons.CLIPS;
+            default: throw new IllegalArgumentException("key " + k);
         }
     }
     private void drawBar(Canvas c) {
         float top = 5 * dp, bottom = bar - 3 * dp, w = getWidth();
-        gearBox.set(w - 48 * dp, top, w - 4 * dp, bottom); text(c, "⚙\ufe0e", gearBox.centerX(), gearBox.centerY(), 22 * dp, 40 * dp, cInk, false);
+        gearBox.set(w - 48 * dp, top, w - 4 * dp, bottom); Icons.draw(c, Icons.SETTINGS, gearBox.centerX(), gearBox.centerY(), 24 * dp, cInk, false);
         p.setTypeface(Typeface.DEFAULT_BOLD); p.setTextSize(14 * dp);
         String n = cut(layout.name, w * .32f) + "  ▾"; float nw = p.measureText(n) + 22 * dp;
         nameBox.set(4 * dp, top, 4 * dp + nw, bottom); p.setColor(see(cFn)); c.drawRoundRect(nameBox, round, round, p);
@@ -155,10 +158,12 @@ final class KeyboardView extends View {
         tipBoxes.clear(); float x = nameBox.right + 6 * dp;
         for (Tip e : tips) {
             p.setTypeface(Typeface.DEFAULT); p.setTextSize(14 * dp); float pic = e.picture == null ? 0 : bottom - top - 8 * dp;
-            String s = cut((e.hint.isEmpty() ? "" : e.hint + "  ") + e.label, 210 * dp); float sw = p.measureText(s) + 22 * dp + pic;
+            boolean copied = e.hint.equals(Icons.CLIPS); if (copied) pic = 24 * dp;
+            String s = cut((e.hint.isEmpty() || copied ? "" : e.hint + "  ") + e.label, 210 * dp); float sw = p.measureText(s) + 22 * dp + pic;
             if (x + sw > gearBox.left) break;
             RectF r = new RectF(x, top, x + sw, bottom); p.setColor(see(cKey)); c.drawRoundRect(r, round, round, p);
             if (e.picture != null) c.drawBitmap(e.picture, null, new RectF(x + 4 * dp, top + 4 * dp, x + 4 * dp + pic, bottom - 4 * dp), p);
+            if (copied) Icons.draw(c, Icons.CLIPS, x + 20 * dp, r.centerY(), 20 * dp, cInk, false);
             text(c, s, r.centerX() + pic / 2, r.centerY(), 14 * dp, sw, cInk, false); tipBoxes.add(r); x = r.right + 5 * dp;
         }
         toolBoxes.clear();
@@ -166,7 +171,7 @@ final class KeyboardView extends View {
             // Narrow screens keep the pages; copy and paste are in the page of copied texts and in every application.
             int from = (gearBox.left - x) / dp < 330 ? TOOLS.length - 3 : 0; float room = (gearBox.left - x) / (TOOLS.length - from), tw = Math.min(room - 5 * dp, 96 * dp);
             for (int i = from; i < TOOLS.length; i++) {
-                RectF r = new RectF(x, top, x + tw, bottom); text(c, TOOLS[i], r.centerX(), r.centerY(), i > 3 ? 19 * dp : 14 * dp, tw - 6 * dp, cDim, false); toolBoxes.add(r); x += tw + 5 * dp;
+                RectF r = new RectF(x, top, x + tw, bottom); if (i > 3) Icons.draw(c, TOOLS[i], r.centerX(), r.centerY(), 23 * dp, cInk, false); else text(c, TOOLS[i], r.centerX(), r.centerY(), 14 * dp, tw - 6 * dp, cDim, false); toolBoxes.add(r); x += tw + 5 * dp;
             }
         }
     }
