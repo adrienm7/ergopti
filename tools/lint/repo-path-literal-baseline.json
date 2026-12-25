@@ -3943,7 +3943,7 @@
 		},
 		"tools/lint/lint-conventions.js": {
 			"hop": 1,
-			"slash": 5
+			"slash": 4
 		},
 		"tools/lint/locale-identical-to-english-allowlist.json": {
 			"slash": 1
@@ -5607,7 +5607,7 @@
 		},
 		"tools/test/test-lint-banner-marker-safety.cjs": {
 			"hop": 1,
-			"slash": 13
+			"slash": 12
 		},
 		"tools/test/test-linux-appimage-container-path.cjs": {
 			"piecewise": 1,

@@ -4941,7 +4941,7 @@
 			"app": 15
 		},
 		"tools/lint/lint-conventions.js": {
-			"app": 11
+			"app": 5
 		},
 		"tools/lint/locale-identical-to-english-allowlist.json": {
 			"app": 1

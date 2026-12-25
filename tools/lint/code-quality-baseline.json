@@ -13554,8 +13554,7 @@
 			"dead_export": 1
 		},
 		"tools/lint/lint-conventions.js": {
-			"duplicate_block": 2,
-			"long_file": 6
+			"long_file": 5
 		},
 		"tools/lint/pinned-source-read.cjs": {
 			"dead_export": 1
