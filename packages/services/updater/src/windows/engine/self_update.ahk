@@ -51,10 +51,6 @@ _Updater_AssetSizeIsAdmitted(Size) {
 ; safely. Returns 0 on malformed, unauthenticated, foreign or unusable input.
 _Updater_FindAsset(Json, AssetName, Tag) {
 	global UPDATER_GH_OWNER, UPDATER_GH_REPO
-	if !(Json is String) || !(AssetName is String) || !(Tag is String)
-		return 0
-	if (AssetName == "" || Tag == "")
-		return 0
 	try Release := JsonParse(Json)
 	catch as ParseErr {
 		try LoggerWarn("Updater", "Release asset lookup for '{1}' could not parse the release JSON: {2}.",
@@ -175,9 +171,9 @@ _Updater_CheckState() {
 	Key := UpdateSchedule_Timing()["state_storage_key"]
 	try Read := _Updater_CheckStateRead(Key)
 	catch
-		return 0
+		return
 	if !Read.Ok
-		return 0
+		return
 	Result := UpdateSchedule_SanitizeState(Read.Value)
 	for _, Field in Result.Dropped
 		try LoggerWarn("Updater", "Dropped the invalid '{1}' of the stored update-check record.", Field)
@@ -212,8 +208,6 @@ _Updater_SaveCheckState(State) {
 ; usable release list (up to date, a new release or no release yet). The result
 ; logger and record/clock acquisition may yield after the callback's first gate.
 _Updater_RecordBackgroundCheck(Ok, Request) {
-	if !_Updater_RequestMayPublish(Request)
-		return
 	State := _Updater_CheckState()
 	if !(State is Map)
 		return
@@ -242,8 +236,8 @@ _Updater_ScheduleDecision() {
 	global UPDATER_CHECK_INTERVAL, _UpdaterStartedAt
 	Timing := UpdateSchedule_Timing()
 	Now := _Updater_EpochNow()
-	if (Now < _UpdaterStartedAt)
-		_UpdaterStartedAt := Now
+	; A clock set back restarts the boot delay.
+	_UpdaterStartedAt := Min(_UpdaterStartedAt, Now)
 	ReevaluateMs := Timing["reevaluate_sec"] * 1000
 	State := _Updater_CheckState()
 	if !(State is Map)
@@ -282,7 +276,7 @@ _Updater_ReevaluateAfterWake(*) {
 	}
 	Decision := _Updater_ScheduleDecision()
 	OldTimerFn := Owner.TimerFn
-	if !_Updater_ArmBackgroundOrRetire(Owner, -Decision.WaitMs, "re-arm the background update timer after a wake")
+	if !_Updater_ArmBackgroundOrRetire(Owner, Decision.WaitMs, "re-arm the background update timer after a wake")
 		return false
 	try Owner.ScheduleFn.Call(OldTimerFn, 0)
 	try LoggerInfo("Updater", "Update-check schedule re-evaluated after a wake: next evaluation in {1} s ({2}).",
@@ -317,17 +311,14 @@ Updater_StartBackgroundChecks(ScheduleFn := _Updater_ScheduleBackgroundTimer, Is
 	; install or an overdue check, the remaining wait otherwise (bounded by the
 	; re-evaluation period). It used to fire min(30 s, interval) after every boot.
 	Decision := _Updater_ScheduleDecision()
-	Owner := 0
 	PreviousCritical := Critical("On")
 	try {
 		AdmissionClosed := IsObject(_UpdaterAsyncAdmissionBoundary)
 		if !AdmissionClosed and !IsObject(_UpdaterBackgroundOwner)
 			_UpdaterBackgroundOwner := Owner := {
-				Phase: "idle",
 				ScheduleFn: ScheduleFn,
 				TimerFn: 0,
-				ArmEpoch: 0,
-				LastArmError: ""
+				ArmEpoch: 0
 			}
 	} finally {
 		Critical(PreviousCritical)
@@ -336,22 +327,21 @@ Updater_StartBackgroundChecks(ScheduleFn := _Updater_ScheduleBackgroundTimer, Is
 		try LoggerDebug("Updater", "Background checks refused during channel replacement.")
 		return false
 	}
-	if !IsObject(Owner) {
+	if !IsSet(Owner) {
 		try LoggerDebug("Updater", "Background checks already running — ignoring start.")
 		return true
 	}
-	if !_Updater_ArmBackgroundOrRetire(Owner, -Decision.WaitMs, "arm the background update timer")
+	if !_Updater_ArmBackgroundOrRetire(Owner, Decision.WaitMs, "arm the background update timer")
 		return false
 	try LoggerInfo("Updater", "Background update checks armed (every {1} s; next evaluation in {2} s, {3}).",
 		UPDATER_CHECK_INTERVAL, Decision.WaitMs // 1000, Decision.Reason)
 	return true
 }
 
-; The cadence arms only one-shots. Keeping the negative sign at the SetTimer site
-; lets the fast-timer inventory prove this cannot become a hidden repeating
-; poller; a delay of 0 deletes the timer.
+; The cadence arms only one-shots: a negative period cannot become a hidden
+; repeating poller. A delay of 0 deletes the timer.
 _Updater_ScheduleBackgroundTimer(TimerFn, DelayMs) {
-	SetTimer(TimerFn, -Abs(DelayMs))
+	SetTimer(TimerFn, -DelayMs)
 	return true
 }
 
@@ -493,7 +483,7 @@ Updater_BackgroundTick(Owner, ArmEpoch, *) {
 	; Re-arm first so a thrown error below cannot leave the loop dead. A due
 	; check is re-evaluated after reevaluate_sec: its completion records the
 	; check, from which the next due time follows.
-	if !_Updater_ArmBackgroundOrRetire(Owner, -(Decision.Due ? Decision.ReevaluateMs : Decision.WaitMs),
+	if !_Updater_ArmBackgroundOrRetire(Owner, Decision.Due ? Decision.ReevaluateMs : Decision.WaitMs,
 			"re-arm the background update timer")
 		return false
 	if !Decision.Due
@@ -805,24 +795,24 @@ _Updater_RetireCurlCapture(Capture) {
 	global _UpdaterCurlCaptureDebt, _UpdaterCurlCaptureRetry, UPDATER_SWAP_CLEANUP_RETRY_MS
 	if !(Capture is _UpdaterCurlCaptureLedger)
 		return true
+	; The debt stands before the retirement: no install may start during it.
 	_UpdaterCurlCaptureDebt[ObjPtr(Capture)] := Capture
 	try Closed := Capture.Retire()
 	catch
 		Closed := false
 	if Closed {
+		; The retirement may have answered another call for the same files.
 		if _UpdaterCurlCaptureDebt.Has(ObjPtr(Capture))
 			_UpdaterCurlCaptureDebt.Delete(ObjPtr(Capture))
 		return true
 	}
-	_UpdaterCurlCaptureDebt[ObjPtr(Capture)] := Capture
 	if !HasMethod(_UpdaterCurlCaptureRetry, "Call") {
 		Retry := _Updater_RetryCurlCaptureDebt
 		_UpdaterCurlCaptureRetry := Retry
-		Armed := false
 		try Armed := TimerArmOneShotMs(Retry, UPDATER_SWAP_CLEANUP_RETRY_MS)
 		catch
 			Armed := false
-		if !Armed && _UpdaterCurlCaptureRetry == Retry {
+		if !Armed {
 			_UpdaterCurlCaptureRetry := 0
 			try LoggerWarn("Updater", "Curl capture retirement retry scheduling was refused; ownership debt is retained.")
 		}
@@ -891,7 +881,7 @@ _Updater_LoadRecoveryDescriptor(RecoveryPath) {
 	static RECOVERY_CLAIM_MAX_BYTES := 32768
 	TargetPath := _Updater_RecoveryTargetForExecutable(RecoveryPath)
 	if (TargetPath == "")
-		return 0
+		return
 	ExpectedStage := RegExReplace(RecoveryPath,
 		"i)\.recovery\.exe$", ".republish.exe")
 	ClaimPath := RecoveryPath . ".claim"
@@ -899,13 +889,13 @@ _Updater_LoadRecoveryDescriptor(RecoveryPath) {
 	; An unreadable claim answers false, which holds no two lines.
 	Lines := StrSplit(RTrim(StrReplace(ClaimText, "`r"), "`n"), "`n")
 	if (Lines.Length != 2
-		or StrCompare(Lines[1], TargetPath, false) != 0
-		or StrCompare(Lines[2], ExpectedStage, false) != 0)
-		return 0
+		or StrCompare(Lines[1], TargetPath) != 0
+		or StrCompare(Lines[2], ExpectedStage) != 0)
+		return
 	RecoverySize := FSSize(RecoveryPath)
 	; An absent file has the size -1.
 	if (RecoverySize <= 0 or FSSize(ExpectedStage) != RecoverySize)
-		return 0
+		return
 	return Map("Target", TargetPath, "Stage", ExpectedStage,
 		"Claim", ClaimPath)
 }

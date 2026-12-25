@@ -84,7 +84,7 @@ _TBGC_Storage() {
 		}
 		Read := Store.Port["read_exact"], Write := Store.Port["write"]
 		Store.Port["read_exact"] := Raises
-		AssertEqual(0, _Updater_CheckState(), "a record that cannot be read is not invented")
+		AssertEqual("", _Updater_CheckState(), "a record that cannot be read is not invented")
 		AssertEqual("", Updater_CheckHealth())
 		_Updater_RecordBackgroundCheck(true, _TBGC_Request())
 		_Updater_RecordNotifiedTag("v2.0.0")
@@ -259,6 +259,7 @@ _TBGC_BalloonRefused() {
 			AssertContains(Tell(Feed), "[ERROR] [Updater] Could not surface "
 				. (Feed ? "the check-only update notification" : "background update notification") . ": The notifier did not show the release balloon.")
 			AssertEqual("", UPDATER_LAST_NOTIFIED_TAG)
+			AssertEqual(!Feed, _UpdaterBalloon.Owned ? true : false, "a balloon without an offer is nobody's click")
 			AssertFalse(_UCSch_Record(Store).Has("last_notified_tag") && _UCSch_Record(Store)["last_notified_tag"] != "")
 			Seen.Shows := true
 			Tell(Feed)
@@ -324,12 +325,15 @@ Test("updater background: the tray messages are followed until the driver exits"
 
 ; Waking the computer looks at the schedule again, outside the message itself.
 _TBGC_Wake() {
-	Woken := 0
+	Woken := 0, Armed := []
 	UpdaterDoubles_With([[_Updater_ReevaluateAfterWake, (*) => Woken += 1]], Wake)
 	Wake() {
 		_Updater_OnPowerBroadcast(0x12, 0, 0x218, 0)
 		AssertEqual(0, Woken, "the message returns at once")
 		UpdaterWait_Until(() => Woken == 1, "a wake looks at the schedule")
 	}
+	UpdaterDoubles_With([[SetTimer, (Fn, Period) => Armed.Push([Fn, Period])]], () => _Updater_OnPowerBroadcast(0x12, 0, 0x218, 0))
+	AssertTrue(Armed[1][1] == _Updater_ReevaluateAfterWake)
+	AssertEqual(-1, Armed[1][2], "once for each wake")
 }
 Test("updater background: a wake looks at the schedule again", _TBGC_Wake)

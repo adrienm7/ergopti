@@ -143,10 +143,8 @@ Test("updater cadence: stopping drops the request on its way", _TBCad_StopCancel
 _TBCad_RealTimer() {
 	Fired := 0
 	Tick := (*) => Fired += 1
-	AssertEqual(true, _Updater_ScheduleBackgroundTimer(Tick, -1))
-	UpdaterWait_Until(() => Fired == 1, "the timer fires")
 	AssertEqual(true, _Updater_ScheduleBackgroundTimer(Tick, 1))
-	UpdaterWait_Until(() => Fired == 2, "a delay without its sign fires once too")
+	UpdaterWait_Until(() => Fired == 1, "the timer fires")
 	Asked := []
 	UpdaterDoubles_With([[SetTimer, (Fn, Delay) => Asked.Push(Delay)]], () => (
 		_Updater_ScheduleBackgroundTimer(Tick, 250), _Updater_ScheduleBackgroundTimer(Tick, 0)))

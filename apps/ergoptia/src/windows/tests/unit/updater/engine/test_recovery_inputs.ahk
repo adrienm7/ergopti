@@ -98,7 +98,7 @@ _TRIN_Claimed(Text, Copy := "OLD-GOOD", Stage := "OLD-GOOD") {
 			AssertEqual(Base . ".republish.exe", Found["Stage"])
 			AssertEqual(Base . ".recovery.exe.claim", Found["Claim"])
 		} else
-			AssertEqual(0, Found)
+			AssertEqual("", Found)
 	}
 	_TRIN_InFolder(Read)
 	return Found is Map
@@ -114,7 +114,7 @@ _TRIN_Claims() {
 	AssertFalse(_TRIN_Claimed(Exact, , ""), "the copy to restore is gone")
 	AssertFalse(_TRIN_Claimed(Exact, "empty", "empty"), "two empty files are no driver")
 	AssertFalse(_TRIN_Claimed(Exact, "OLD-GOOD", "OLD-GOOD-"), "the two copies differ")
-	AssertEqual(0, _Updater_LoadRecoveryDescriptor(A_Temp . "\App.exe"), "an ordinary name has no claim")
+	AssertEqual("", _Updater_LoadRecoveryDescriptor(A_Temp . "\App.exe"), "an ordinary name has no claim")
 }
 Test("updater recovery: a claim names exactly the executable and its copy", _TRIN_Claims)
 
