@@ -63,6 +63,18 @@ Case_WarmUpRefused() {
 	Same(1, Logged("error Keystats Metrics sidecar warm-up could not be re-armed"))
 }
 
+; A pass writes files: a keystroke is answered meanwhile.
+Case_LeavesTheKeyboardFree() {
+	Held := ""
+	Critical("Off")
+	Child.answers["warm"] := Child.answers["notify"] := (*) => (Held .= A_IsCritical . " ", 1)
+	Child.step := (Label, *) => Held .= A_IsCritical . " "
+	Same("11 none", Answered(Pass()))
+	Child.step := (*) => 0
+	Same(true, InStr(Held, "0 0") > 0, Held)
+	Same("", Trim(StrReplace(Held, "0 ")), Held)
+}
+
 Case_WritesOneBatch() {
 	Keystats._pending_entries := [Typed(10), Typed(11)]
 	Same("11 none", Answered(KL_IngestOnce(true)))
@@ -235,8 +247,8 @@ Case_RefusedFlushUncut() {
 	Same("11 none", Answered(KL_IngestOnce(true)))
 }
 
-Child_Main([Case_NobodyFollows, Case_TellsTheDashboards, Case_WarmUpRefused, Case_WritesOneBatch, Case_WaitsForTheRewrite, Case_RefusedBeforeAnyRepair, Case_StoresWhatWaited, Case_OtherDay,
-	
+Child_Main([Case_NobodyFollows, Case_TellsTheDashboards, Case_WarmUpRefused, Case_WritesOneBatch,
+	Case_LeavesTheKeyboardFree, Case_WaitsForTheRewrite, Case_RefusedBeforeAnyRepair, Case_StoresWhatWaited, Case_OtherDay,
 	Case_UnreadableWriter, Case_RefusedRow, Case_RefusedRowLogged, Case_RefusedRowUncut, Case_RefusedFlush,
 	Case_RefusedFlushUncut])
 ExitApp(0)

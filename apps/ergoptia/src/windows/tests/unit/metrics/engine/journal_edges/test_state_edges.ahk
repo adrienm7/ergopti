@@ -14,7 +14,7 @@
 #Include ../../../../support/metrics/refusal.ahk
 
 Test("Journal ingestion: each step of a pass, and a file that fails between two (journal-state-edges)",
-	ChildCases_Run.Bind("journal\ingest_steps_body.ahk", 14))
+	ChildCases_Run.Bind("journal\ingest_steps_body.ahk", 15))
 
 _KSE_Write(Text) {
 	FileOpen(Keystats.state_json_path, "w", "UTF-8-RAW").Write(Text)

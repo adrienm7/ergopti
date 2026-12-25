@@ -143,3 +143,21 @@ _KSA_AskedOncePerJournal(Home) {
 }
 Test("Rows set aside: a journal is asked once until other rows are kept (set-aside-rows)",
 	JournalHome_Run.Bind(_KSA_AskedOncePerJournal))
+
+; The ordinary pass asks for them itself, or a row kept while the vault was closed
+; would never reach the statistics.
+_KSA_AnOrdinaryPassGivesBack(Home) {
+	OpenVault_Attach()
+	try {
+		KL_SetAside_Keep(Keystats.today_log_path, [_KL_JournalEncodeDefault(JournalHome_Entry(41))])
+		Critical("Off")
+		Result := KL_IngestOnce()
+		AssertEqual("1 1 none 0", Result["ok"] . " " . Result["eof"] . " " . Result.Get("reason", "none") . " " . A_IsCritical, "and the keyboard is not held after it")
+		AssertEqual("", _KSA_Kept(Keystats.today_log_path), "the row left the file")
+		AssertTrue(InStr(FileRead(Keystats.data_sql_path, "UTF-8"), "100") > 0, "for the statistics")
+	} finally OpenVault_Detach()
+	End := FileGetSize(Keystats.today_log_path), Idle := KL_IngestOnce()
+	AssertEqual("already_current " . End, Idle["reason"] . " " . Idle["committed_offset"], "the next one says how far it read")
+}
+Test("Rows set aside: an ordinary pass gives them back (set-aside-rows)",
+	JournalHome_Run.Bind(_KSA_AnOrdinaryPassGivesBack))
