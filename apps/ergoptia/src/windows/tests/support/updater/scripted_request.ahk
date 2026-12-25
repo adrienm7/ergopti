@@ -85,7 +85,8 @@ ScriptedUpdaterRequest_Serve(Request, Fn) {
 }
 
 ; Runs Fn and returns the lines it logged, each as "[LEVEL] [module] text",
-; joined by line feeds. Nothing is folded and nothing reaches a file.
+; joined by line feeds. Nothing is folded and nothing reaches a file. A call that
+; returns while still holding the keyboard thread (Critical) is a failure.
 ; @param Fn {Func}
 ; @returns {String}
 UpdaterLog_Of(Fn) {
@@ -104,11 +105,40 @@ UpdaterLog_Of(Fn) {
 		_LOGGER_DEDUP_KEY := "", _LOGGER_REPEAT_ENABLED := false
 		_LoggerRefreshFastFlags()
 		_LOGGER_TEST_SINK := Keep
+		Held := A_IsCritical
 		Fn.Call()
+		AssertEqual(Held, A_IsCritical, "the call gives the keyboard thread back")
 	} finally {
 		LOGGER_LOG_PATH := Saved.Path, LOGGER_ERRORS_LOG_PATH := Saved.Errors, LOGGER_MIN_LEVEL := Saved.Level
 		_LOGGER_REPEAT_ENABLED := Saved.Repeat, _LOGGER_TEST_SINK := Saved.Sink
 		_LoggerRefreshFastFlags()
 	}
 	return Text
+}
+
+; Runs Fn on a timer thread whose request to exit is refused, as a shutdown gate
+; would, and returns how often it asked. The refused thread ends there.
+; @param Fn {Func}
+; @returns {Integer}
+UpdaterExit_Asked(Fn) {
+	Asked := 0, Ended := false
+	Refuse(*) => (Asked += 1, 1)
+	Run() {
+		try
+			Fn.Call()
+		finally
+			Ended := true
+	}
+	OnExit(Refuse, -1)
+	try {
+		SetTimer(Run, -1)
+		Deadline := A_TickCount + TEST_NATIVE_SETTLE_TIMEOUT_MS
+		while !Ended && A_TickCount < Deadline
+			Sleep(10)
+		AssertTrue(Ended, "the call never ended")
+	} finally {
+		SetTimer(Run, 0)
+		OnExit(Refuse, 0)
+	}
+	return Asked
 }
