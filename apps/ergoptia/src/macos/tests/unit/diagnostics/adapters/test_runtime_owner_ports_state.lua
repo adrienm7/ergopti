@@ -58,8 +58,7 @@ end)
 helpers.describe("owned runtime ports: install journal", function()
 	local path = "/home/u/art/journal"
 
-	-- Reading a valid record is not pinned here: read() currently drops the
-	-- outcome capture (an `and` expression keeps one value), so no record parses.
+	-- Reading a valid record is pinned by test_runtime_owner_ports_journal_read.lua.
 	helpers.it("answers nothing, silently, when there is no journal", function()
 		with_module({}, function(module, world)
 			helpers.assert_nil(module.install_journal().read())
@@ -124,10 +123,17 @@ end)
 -- ============================
 -- ============================
 
---- Fakes of the owner and driver reasons plus an approval watch.
+--- Fakes of the owner and driver reasons, an approval watch and an update offer.
 local function observer_fakes()
-	local log = { watches = {}, starts = 0 }
+	local log = { watches = {}, starts = 0, offers = {}, offered = {}, covered = {} }
 	return {
+		["keyboard.engine.runtime.component_update"] = { new = function(ports)
+			log.offers[#log.offers + 1] = ports
+			return function(reason)
+				log.offered[#log.offered + 1] = reason
+				return log.covered[reason] == true
+			end
+		end },
 		["keyboard.adapters.runtime.owner"] = { USER_BLOCKS = { blocked = true, never = true, gone = true, asleep = true },
 			REASON = { NOT_INSTALLED = "never" } },
 		["keyboard.adapters.runtime.vhid"] = { REASON_ABSENT = "gone", REASON_NOT_ACTIVE = "asleep" },
@@ -207,6 +213,35 @@ helpers.describe("owned runtime ports: automatic observer", function()
 			helpers.assert_eq(#shown, 1)
 		end)
 	end)
+
+	helpers.it("leaves a block the update offer covers to that offer", function()
+		observing({}, function(_, observe, shown, log)
+			log.covered.blocked = true
+			observe("unavailable", "blocked")
+			helpers.assert_eq(shown, {})
+			observe("ready", "blocked")
+			helpers.assert_eq(log.offered, { "blocked" }, "a working runtime needs no update")
+			log.covered.blocked = nil
+			observe("unavailable", "blocked")
+			helpers.assert_eq(#shown, 1)
+		end)
+	end)
+
+	helpers.it("tells the update offer of a former component and of the pinned version", function()
+		observing({}, function(module, _, _, log, world)
+			helpers.assert_eq(#log.offers, 1)
+			local ports = log.offers[1]
+			helpers.assert_eq(ports.version(), Fixture.MANIFEST.runtime.version)
+			helpers.assert_eq(ports.former_present(), false)
+			helpers.assert_eq(module.earlier_component_present(), false)
+			world.files["/lib/current"] = true
+			helpers.assert_eq(ports.former_present(), false, "the current folder is no former one")
+			helpers.assert_eq(module.earlier_component_present(), true)
+			world.files["/lib/current"], world.files["/lib/older"] = nil, true
+			helpers.assert_eq(ports.former_present(), true)
+			helpers.assert_eq(module.earlier_component_present(), true)
+		end)
+	end)
 end)
 
 helpers.describe("owned runtime ports: field run observer", function()
@@ -218,6 +253,7 @@ helpers.describe("owned runtime ports: field run observer", function()
 				observe("unavailable", "asleep")
 				helpers.assert_eq(world.deleted, {})
 				helpers.assert_eq(log.starts, 0)
+				helpers.assert_eq(log.offered, {})
 				helpers.assert_eq(shown, { "text:notify.karabiner.owned_blocked" })
 			end)
 		end)

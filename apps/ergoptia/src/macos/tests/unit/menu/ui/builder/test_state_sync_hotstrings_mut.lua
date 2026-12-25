@@ -33,7 +33,7 @@ helpers.describe("menu state sync: contract", function()
 			local committed, report = f.sync()
 			helpers.assert_eq(committed, true)
 			helpers.assert_eq(report, { failures = {}, demotions = {}, unsettled = {}, repairs = {} })
-			helpers.assert_eq(f.take(), { "cipher.set_enabled false true" })
+			helpers.assert_eq(f.take(), {})
 		end)
 	end)
 

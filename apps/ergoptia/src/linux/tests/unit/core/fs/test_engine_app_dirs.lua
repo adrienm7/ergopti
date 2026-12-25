@@ -104,6 +104,7 @@ local EXPECTED = {
 		macos_folder_name = FILE_STEM,
 		macos_user_config_folder = source.owned_runtime.macos.user_config_folder,
 		macos_system_folder_name = FILE_STEM,
+		macos_former_system_folder_names = former({ "file_stem" }),
 	},
 	migration = {
 		backup_suffix = source.migration.backup_suffix,

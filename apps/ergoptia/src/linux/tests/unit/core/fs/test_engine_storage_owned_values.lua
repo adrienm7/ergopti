@@ -51,13 +51,7 @@ helpers.describe("storage owned: detached value copy (engine-storage-owned)", fu
 		helpers.assert_true(rawequal(Owned.copy(NULL), NULL))
 		helpers.assert_eq(Owned.copy(0), 0)
 		helpers.assert_eq(Owned.copy(-2.5), -2.5)
-		-- LuaJIT's JSON text gives negative zero back; Lua 5.4 decodes it as the
-		-- integer 0, so the copy refuses it rather than dropping the sign.
-		if _VERSION == "Lua 5.1" then
-			helpers.assert_eq(1 / Owned.copy(-0.0), -math.huge, "negative zero keeps its sign")
-		else
-			raises(function() Owned.copy(-0.0) end, "numeric backup cannot round-trip")
-		end
+		helpers.assert_eq(1 / Owned.copy(-0.0), -math.huge, "negative zero keeps its sign")
 	end)
 
 	helpers.it("names each refusal", function()

@@ -18,7 +18,7 @@ local COMPLEX = "/shared/tray/data/ergopti_tray_white.png"
 --- Returns the log line of one missing logo file.
 local function missing_line(path)
 	return ProductNames.fill("Menu-bar logo '" .. path
-		.. "' is missing; the warning sign is drawn instead. Reinstall {@layout_plus}.")
+		.. "' is missing; the warning sign is drawn instead. Reinstall {@app}.")
 end
 
 --- Lists the arguments of every icon call since the journal was cleared.

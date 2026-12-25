@@ -143,7 +143,7 @@ _LTSA_AnswerTable() {
 		['REWRITE: "x"', "x", "straight quotes around one letter"],
 		["REWRITE: " . OpenCurly . "x" . CloseCurly, "x", "curly quotes around one letter"],
 		["REWRITE: " . OpenAngle . " x " . CloseAngle, "x", "guillemets and their spaces"],
-		['REWRITE: ""', '""', "an empty pair is the text itself"],
+		['REWRITE: ""', "", "an empty pair holds no rewrite"],
 		['REWRITE: "', '"', "one quote is the text itself"],
 		['REWRITE: "a', '"a', "an opening quote alone stays"],
 		['REWRITE: a"', 'a"', "a closing quote alone stays"],

@@ -6853,7 +6853,7 @@
 		"apps/ergoptia/src/macos/tests/unit/ai/engine/remote/test_api_providers_test_request.lua": {
 			"duplicate_block": 1
 		},
-		"apps/ergoptia/src/macos/tests/unit/ai/engine/remote/api_remote/test_api_remote_capabilities.lua": {
+		"apps/ergoptia/src/macos/tests/unit/ai/engine/remote/test_api_remote_capabilities.lua": {
 			"duplicate_block": 2
 		},
 		"apps/ergoptia/src/macos/tests/unit/ai/engine/remote/test_api_remote_identity_generation.lua": {
@@ -6876,7 +6876,7 @@
 			"duplicate_block": 3,
 			"long_function": 1
 		},
-		"apps/ergoptia/src/macos/tests/unit/ai/engine/remote/api_remote/test_api_remote_thinking_off.lua": {
+		"apps/ergoptia/src/macos/tests/unit/ai/engine/remote/test_api_remote_thinking_off.lua": {
 			"duplicate_block": 1
 		},
 		"apps/ergoptia/src/macos/tests/unit/ai/engine/remote/test_api_remote_url_contract.lua": {

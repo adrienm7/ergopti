@@ -13,7 +13,7 @@ local Logger = require("core.logger.engine.shim")
 
 local Proxy = helpers.load_module("ai.engine.ollama.managed_ollama_proxy")
 
-local REGISTRY = Proxy.REGISTRY_URL
+local REGISTRY = require("ai.engine.ollama.registry").URL
 local BLOB, THIRD = "https://blob.example", "https://third.example"
 local RELAY, SOCKS = "http://relay.example:3128", "socks5://gate.example:1080"
 local DIRECT = { ok = true, proxies = { "direct://" } }

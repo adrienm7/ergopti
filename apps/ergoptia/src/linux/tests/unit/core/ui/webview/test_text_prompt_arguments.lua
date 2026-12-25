@@ -3,36 +3,23 @@
 --- ==============================================================================
 --- MODULE: Text Prompt Arguments And Sequences
 --- DESCRIPTION:
---- The whole command line of the blocking and the asynchronous entry dialog,
---- what is reported as a failure and how a prompt sequence ends. No dialog
---- starts.
+--- The whole command line of the asynchronous entry dialog, what is reported as
+--- a failure and how a prompt sequence ends. No dialog starts.
 --- ==============================================================================
 
 local h = require("tests.helpers")
 local Prompt = h.load_module("core.ui.ui.text_prompt")
 local Shell = require("core.process.adapters.shell_runner")
-local Modal = require("core.ui.ui.modal")
 local NativeDialog = require("core.ui.ui.native_dialog")
 local Logger = require("core.logger.engine.shim")
-local Errors = require("diagnostics.engine.adapter_errors")
 local WindowTitles = require("core.ui.engine.window_titles")
 
 --- Runs a case with every dialog seam recorded.
---- @param script table { exec = checked shell answer, child = async result, refuse = boolean }
+--- @param script table { child = async result, refuse = boolean }
 --- @param body function Receives the world.
 local function with_dialog(script, body)
-	local world = { commands = {}, started = {}, errors = 0 }
-	local held = { Shell.exec_checked, Modal.run, NativeDialog.command, NativeDialog.argv, Logger.error }
-	Shell.exec_checked = function(command)
-		world.commands[#world.commands + 1] = command
-		local answer = script.exec
-		return answer[1], answer[2], answer[3], answer[4], answer[5]
-	end
-	Modal.run = function(fn)
-		world.releases = (world.releases or 0) + 1
-		return fn()
-	end
-	NativeDialog.command = function() return "HOST" end
+	local world = { started = {}, errors = 0 }
+	local held = { NativeDialog.argv, Logger.error }
 	NativeDialog.argv = function() return "/lua", "/host" end
 	Logger.error = function() world.errors = world.errors + 1 end
 	Shell._set_async_runner(function(executable, args, options, callback)
@@ -44,46 +31,9 @@ local function with_dialog(script, body)
 	end)
 	local ok, failure = pcall(body, world)
 	Shell._reset_async_runner()
-	Shell.exec_checked, Modal.run, NativeDialog.command, NativeDialog.argv, Logger.error =
-		held[1], held[2], held[3], held[4], held[5]
+	NativeDialog.argv, Logger.error = held[1], held[2]
 	if not ok then error(failure, 0) end
 end
-
-local function title(text) return Shell.quote(WindowTitles.compose(text)) end
-
-h.describe("blocking text prompt", function()
-	h.it("quotes every value into the host's command", function()
-		with_dialog({ exec = { true, "typed\n" } }, function(world)
-			h.assert_eq(Prompt.ask("It's", "Key?", "a b", true, { "x y", "z" }), "typed")
-			h.assert_eq(Prompt.ask("T", nil, nil, false, nil), "typed")
-			h.assert_eq(Prompt.ask("T", "p", nil, nil, "not a list"), "typed")
-			h.assert_eq(world.commands, {
-				"HOST --entry --title=" .. title("It's") .. " --text='Key?' --entry-text='a b' --hide-text -- 'x y' 'z' 2>/dev/null",
-				"HOST --entry --title=" .. title("T") .. " --text='' --entry-text='' -- 2>/dev/null",
-				"HOST --entry --title=" .. title("T") .. " --text='p' --entry-text='' -- 2>/dev/null",
-			})
-		end)
-	end)
-
-	h.it("returns one value and reports only a failure that is no cancellation", function()
-		with_dialog({ exec = { true, "a\r\n" } }, function(world)
-			h.assert_eq({ n = select("#", Prompt.ask("T", "p")) }, { n = 1 }, "no substitution count")
-			h.assert_eq(Prompt.ask("T", "p"), "a")
-			h.assert_eq(world.releases, 2, "the keyboard is released for each blocking dialog")
-		end)
-		local cases = {
-			{ { false, "", "cancel", Errors.COMMAND_EXITED_NONZERO, 1 }, 0 },
-			{ { false, "", "two", Errors.COMMAND_EXITED_NONZERO, 2 }, 1 },
-			{ { false, "", "other", "other_reason", 1 }, 1 },
-		}
-		for _, case in ipairs(cases) do
-			with_dialog({ exec = case[1] }, function(world)
-				h.assert_nil(Prompt.ask("T", "p"))
-				h.assert_eq(world.errors, case[2], case[1][3])
-			end)
-		end
-	end)
-end)
 
 h.describe("asynchronous text prompt arguments", function()
 	h.it("passes each value as one argument, and the secret flag when asked", function()

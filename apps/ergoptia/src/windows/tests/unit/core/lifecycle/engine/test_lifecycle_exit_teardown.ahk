@@ -46,7 +46,8 @@ _LCXT_AcceptedExit() {
 			. "_Updater_TransferExitIntentAfterShutdownGates | _Updater_CompleteRecoveryHandoffOnExit | GameKeys_ReleaseAll | ExitKeyRelease | "
 			. "UninstallCommit(Exit) | " . _LCXT_Teardown("ScreenBrightnessCancel(shutdown) | GestureScreenshotCancelAll(shutdown) | ",
 				"StopActivitySimulation(0) | UIASW_Stop(canceled) | LLM_NavEventOwner_Stop(0,1) | FieldRun_Stop(cause of Exit) | ")
-			. " | KeyboardHookGuard_AnswerUntilQuiet | MenuDispatcher_Shutdown | Gui_DestroyAll | _ConfigWriteTerminalRelease»",
+			. " | ExitKeysLetThrough | CrashReportWorker_StopAll | MenuDispatcher_Shutdown | Gui_DestroyAll | ExitKeysLetThrough | "
+			. "_ConfigWriteTerminalRelease»",
 		"I *Exit*3* | I *Exit*3*"
 	])
 	; What the exit asks must be settled before the lease of the statistics, and that
@@ -59,10 +60,12 @@ _LCXT_AcceptedExit() {
 			"StopActivitySimulation | UIASW_Stop | LLM_NavEventOwner_Stop | FieldRun_Stop | "), " | ")
 		AssertLifecycleOrder("AcceptedExit", 2, "ExitKeyRelease", Name)
 	AssertLifecycleOrder("AcceptedExit", 2, "StopActivitySimulation", "KL_Stop")
-	AssertLifecycleOrder("AcceptedExit", 2, "KeyboardHookGuard_AnswerUntilQuiet", "LLM_NavEventOwner_Stop")
+	AssertLifecycleOrder("AcceptedExit", 2, "KeyboardHookGuard_Stop", "LLM_NavEventOwner_Stop")
 	AssertLifecycleOrder("AcceptedExit", 2, "MenuPopulation_Shutdown", "MenuStartupCommands_Shutdown", "MenuDispatcher_Shutdown", "Gui_DestroyAll")
 	Calls := LifecycleReport("AcceptedExit")[2]
 	AssertEqual(1, InStr(Calls, "«ExitKeysLetThrough | "), "no hook takes a key once the exit has begun")
+	Assert(InStr(Calls, "KeyboardHookGuard_Stop | ExitKeysLetThrough | LLM_NavEventOwner_Stop", true),
+		"the hooks go again before the hook's thread is joined")
 	Assert(InStr(Calls, "ExitKeysLetThrough", true, -1) > InStr(Calls, "Gui_DestroyAll", true), "the hooks installed again go last")
 }
 Test("exit: an accepted exit stops every owner, the keys first (lifecycle-exit-teardown)",
@@ -106,7 +109,7 @@ _LCXT_FailedTeardown() {
 			["ExitKeysLetThrough", "hook", 1]]
 		Expected.Push(Row[1] . ": 0" . (Row[3] ? " <*" . Row[2] . "*>" : "*") . " then 0 <*" . Row[2] . "*broken*>")
 	for Name in ["ScreenBrightnessCancel", "GestureScreenshotCancelAll", "HotstringPrefixWatcherStop", "HotstringPrefixWatcherOnShutdown", "UIASW_Stop",
-			"KeyboardHookGuard_AnswerUntilQuiet", "LLM_NavEventOwner_Stop", "TooltipReleaseRenderResources", "KLWV_CloseAll", "_HC_Close",
+			"LLM_NavEventOwner_Stop", "TooltipReleaseRenderResources", "KLWV_CloseAll", "_HC_Close",
 			"OllamaWV_Close", "_Updater_AbortStagingOnExit", "_GestureUnhook", "_TooltipLogRenderAccounting"]
 		Expected.Push(Name . ": 0* then 0*")
 	AssertLifecycleReport("FailedTeardown", Expected)

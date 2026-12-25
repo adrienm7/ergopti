@@ -4,14 +4,13 @@
 --- MODULE: Menu State Sync, Metrics
 --- DESCRIPTION:
 --- States the options sent to the typing metrics, their deferred start with
---- everything that can happen during the delay, their stop and their cipher.
+--- everything that can happen during the delay, and their stop.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
 local Fixture = require("tests.support.menu.state_sync_transcript_mut")
 local World = require("tests.support.menu.state_sync_world_mut")
 
-local CIPHER = "metrics.engine.privacy.text_cipher"
 local ARMED = "after 0.5 menu_state.keystats_start"
 local TIMED = "info menu_state: Keystats engine start (deferred): 250.0 ms."
 local DEMOTION = { feature = "metrics", key = "keystats_enabled", persisted = true, demoted = false }
@@ -44,14 +43,14 @@ helpers.describe("menu state sync: metrics options", function()
 	helpers.it("sends each option its own state value", function()
 		Fixture.with_state(function(f)
 			f.deps.core_mods.keystats = f.owner("keystats", METHODS)
-			f.state.keystats_encrypt, f.state.keystats_menubar_wpm = "e", "m"
+			f.state.keystats_never_clear, f.state.keystats_menubar_wpm = "n", "m"
 			f.state.keystats_float_wpm, f.state.keystats_float_graph = "f", "g"
 			f.state.keystats_disabled_apps = { "Terminal" }
 			f.state.keystats_private_filter_enabled, f.state.keystats_secure_filter_enabled = "p", "s"
 			f.state.keystats_system_auth_filter_enabled = "a"
 			helpers.assert_eq(f.sync(), true)
 			helpers.assert_eq(f.lines(), {
-				"keystats.set_options {encrypt=e float=f float_graph=g menubar=m}", "keystats.set_disabled_apps {1=Terminal}",
+				"keystats.set_options {float=f float_graph=g menubar=m never_clear=n}", "keystats.set_disabled_apps {1=Terminal}",
 				"keystats.set_private_filter_enabled p", "keystats.set_secure_field_filter_enabled s",
 				"keystats.set_system_auth_filter_enabled a" })
 		end)
@@ -367,64 +366,6 @@ helpers.describe("menu state sync: metrics already running or off", function()
 			f.answers["keystats.stop"] = function() error(true, 0) end
 			f.sync()
 			helpers.assert_eq(f.lines()[3], pending, "a raised true is no confirmation")
-		end)
-	end)
-end)
-
-
-
-
-
--- ==========================
--- ==========================
--- ======= 4/ Cipher ========
--- ==========================
--- ==========================
-
-helpers.describe("menu state sync: metrics encryption", function()
-	helpers.it("encrypts on an exact choice and forbids plain text unless refused", function()
-		for _, case in ipairs({ { value = true, line = "cipher.set_enabled true true" },
-			{ value = false, line = "cipher.set_enabled false false" }, { value = 1, line = "cipher.set_enabled false true" } }) do
-			Fixture.with_state(function(f)
-				f.state.keystats_encrypt = case.value
-				helpers.assert_eq(f.sync(), true)
-				helpers.assert_eq(f.take(), { case.line })
-			end)
-		end
-	end)
-
-	helpers.it("says that a refused choice is not published", function()
-		local unpublished = "error menu_state: Configured encryption remains unpublished while a prior journal write is pending."
-		Fixture.with_state(function(f)
-			f.answers["cipher.set_enabled"] = false
-			helpers.assert_eq(f.sync(), true)
-			helpers.assert_eq(f.lines(), { unpublished })
-			f.answers["cipher.set_enabled"] = { raises = "boom" }
-			local _, report = f.sync()
-			helpers.assert_eq(report.failures, { World.failure("metrics", "keystats.text_cipher.set_enabled", "boom") })
-			helpers.assert_eq(f.lines(), { World.refused("metrics", "keystats.text_cipher.set_enabled", "boom"), unpublished })
-			f.answers["cipher.set_enabled"] = function() error(true, 0) end
-			f.sync()
-			helpers.assert_eq(f.lines()[2], unpublished, "a raised true is no confirmation")
-		end)
-	end)
-
-	helpers.it("skips a cipher that is missing or no cipher", function()
-		for _, cipher in ipairs({ true, {} }) do
-			Fixture.with_state(function(f)
-				package.loaded[CIPHER] = cipher
-				helpers.assert_eq(f.sync(), true)
-				helpers.assert_eq(f.take(), {})
-			end)
-		end
-		Fixture.with_state(function(f)
-			local preload = package.preload[CIPHER]
-			package.loaded[CIPHER] = nil
-			package.preload[CIPHER] = function() error({ set_enabled = f.method("broken cipher") }, 0) end
-			local ok, committed = pcall(f.sync)
-			package.preload[CIPHER] = preload
-			helpers.assert_eq({ ok, committed }, { true, true })
-			helpers.assert_eq(f.take(), {})
 		end)
 	end)
 end)

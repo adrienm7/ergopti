@@ -303,7 +303,7 @@ helpers.it("counts the elapsed seconds with the caller's poll period", function(
 		h.trusted = true
 		h.clear()
 		h.tick()
-		helpers.assert_eq(h.lines, { "success|" .. TAG .. "|Accessibility granted after 15 s; resuming boot." })
+		helpers.assert_eq(h.lines, { "success|" .. TAG .. "|Accessibility granted after 15 s." })
 		helpers.assert_eq(h.events, { "cancel:poll", "unwatch", "close_guide:1", "defer" })
 		h.deferred()
 		helpers.assert_eq(h.events[5], "trusted")
@@ -361,7 +361,7 @@ helpers.it("warns about a timer that would not cancel", function()
 	end)
 end)
 
-helpers.it("runs the boot inside the callback only when it could not be deferred", function()
+helpers.it("runs the waiting work inside the callback only when it could not be deferred", function()
 	with_wait(function(h)
 		h.remembered = IDENTITY
 		h.defer_result = "later"
@@ -371,7 +371,7 @@ helpers.it("runs the boot inside the callback only when it could not be deferred
 		h.tick()
 		helpers.assert_eq(h.events, { "cancel:poll", "unwatch", "close_guide:1", "defer", "trusted" })
 		helpers.assert_eq(Log.level(h.lines, "error"), { "error|" .. TAG
-			.. "|The boot continuation could not be deferred; running it inside the poll callback." })
+			.. "|The work that waited for the grant could not be deferred; running it inside the poll callback." })
 	end)
 	with_wait(function(h)
 		h.remembered = IDENTITY

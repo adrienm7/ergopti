@@ -14,7 +14,8 @@ local M = {}
 
 local TARGET = "diagnostics.adapters.runtime_owner_ports"
 local ENV = require("core.text.engine.identifiers").field_report.environment
-local PATHS = { ARTIFACT_HOME = "~/art", CLOSED_OTHER_MARKER = "~/cfg/closed", INSTALL_JOURNAL = "~/art/journal" }
+local PATHS = { ARTIFACT_HOME = "~/art", CLOSED_OTHER_MARKER = "~/cfg/closed", INSTALL_JOURNAL = "~/art/journal",
+	RUNTIME_DIR = "/lib/current", FORMER_DIRS = { "/lib/former", "/lib/older" } }
 
 M.MANIFEST = {
 	runtime = { version = "1.2.3", sha256 = "abc" },

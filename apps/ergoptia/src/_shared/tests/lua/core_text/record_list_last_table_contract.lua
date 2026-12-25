@@ -3,11 +3,11 @@
 --- ==============================================================================
 --- MODULE: Saved Model List As Last Table Contract
 --- DESCRIPTION:
---- The writer appends a new section after a separating blank line. When the
---- saved model records end the file, that line extended the last record, and the
---- list owner refused the whole batch as a change made to the record. Trailing
---- line breaks separate tables; they are no part of a record. Any other byte
---- still is.
+--- When the saved model records end the file, the blank line of a section
+--- appended after them extended the last record, and the list owner refused the
+--- whole batch as a change made to the record. The writer puts a new section
+--- above such a list; another writer may still append one. Trailing line breaks
+--- separate tables; they are no part of a record. Any other byte still is.
 --- ==============================================================================
 
 local Codec   = require("core.text.engine.toml_codec.codec")
@@ -20,6 +20,7 @@ local FIRST = "[[llm.models.user_models]]\nbackend = \"mlx\"\nname = \"first\"\n
 local LAST = "[[llm.models.user_models]]\nbackend = \"ollama\"\nname = \"last\" # kept comment"
 local NEW_ROW = { section = "metrics", key = "enabled", value = true }
 local NEW_SECTION = "\n[metrics]\nenabled = true\n"
+local NEW_SECTION_ABOVE = "[metrics]\nenabled = true\n\n"
 
 --- Detached desired rows of a source.
 local function rows_of(source)
@@ -42,20 +43,22 @@ return function(helpers)
 				local source = HEAD .. FIRST .. LAST .. ending
 				local ok, detail, content = prepare(source, rows_of(source), "last-table-keep-" .. label)
 				helpers.assert_eq(ok, true, detail)
-				helpers.assert_eq(content, source .. NEW_SECTION)
+				-- Added lines take CRLF when the file holds one.
+				local above = ending == "\r\n" and NEW_SECTION_ABOVE:gsub("\n", "\r\n") or NEW_SECTION_ABOVE
+				helpers.assert_eq(content, HEAD .. above .. FIRST .. LAST .. ending)
 			end)
 		end
 
-		helpers.it("edits the last record while a new section follows it", function()
+		helpers.it("edits the last record while a new section comes above the list", function()
 			local source = HEAD .. FIRST .. LAST .. "\n"
 			local desired = rows_of(source)
 			desired[2].name = "renamed"
 			local ok, detail, content = prepare(source, desired, "last-table-edit")
 			helpers.assert_eq(ok, true, detail)
-			helpers.assert_eq(content, HEAD .. FIRST .. LAST:gsub("last\"", "renamed\"") .. "\n" .. NEW_SECTION)
+			helpers.assert_eq(content, HEAD .. NEW_SECTION_ABOVE .. FIRST .. LAST:gsub("last\"", "renamed\"") .. "\n")
 		end)
 
-		helpers.it("restores a removed last record in front of the section added with its removal", function()
+		helpers.it("restores a removed last record beside the section added with its removal", function()
 			local source = HEAD .. FIRST .. LAST
 			local path = "last-table-inverse"
 			local all = rows_of(source)

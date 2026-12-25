@@ -13,7 +13,7 @@ local Fixture = require("tests.support.settings.preferences_mutation_fixture")
 
 local PATH = Fixture.PATH
 local OTHER = "/virtual/preferences_mutation/other.toml"
-local OFF, ON = "[metrics]\nencrypt = false\n", "[metrics]\nencrypt = true\n"
+local OFF, ON = "[metrics]\nnever_clear = false\n", "[metrics]\nnever_clear = true\n"
 
 --- Replaces the timer scheduler by a queue the test drains.
 --- @param run table
@@ -214,15 +214,12 @@ helpers.describe("exact source ownership", function()
 			helpers.assert_eq(preferences.replace_source(PATH, off, on), true)
 			on.content = "changed later"
 			helpers.assert_eq(preferences.source_snapshot(PATH), { status = "ok", content = ON })
-			helpers.assert_eq(preferences.roi_encryption_requested(), true)
 			helpers.assert_eq(preferences.capture_disk_agreement_guard(PATH)(), false, "the disk does not hold it yet")
 			helpers.assert_eq(#run.timers, 1)
 			helpers.assert_eq(preferences.replace_source(PATH, { status = "ok", content = ON }, absent), true)
 			helpers.assert_eq(preferences.source_snapshot(PATH), absent)
 			helpers.assert_eq(preferences.replace_source(PATH, absent, off), true)
-			helpers.assert_eq(preferences.roi_encryption_requested(), false)
 			helpers.assert_eq(preferences.replace_source(PATH, off, { status = "ok", content = "[broken\n" }), true)
-			helpers.assert_eq(preferences.roi_encryption_requested(), nil, "unreadable bytes prove nothing about encryption")
 		end, with_queue)
 	end)
 end)
@@ -254,7 +251,7 @@ helpers.describe("ownership while the file is replaced", function()
 				run.on_write = nil
 				seen = {
 					load = { pcall(preferences.load, PATH) }, view = { preferences.current_view(PATH) },
-					gate = tostring(preferences.roi_encryption_requested()), cleanup = preferences.adopt_cleanup(PATH, OFF, ON),
+					cleanup = preferences.adopt_cleanup(PATH, OFF, ON),
 					replace = preferences.replace_source(PATH, off, off), publish = preferences.publish_owned(PATH, row, off),
 					save = { preferences.save(PATH, {}, {}, {}) },
 				}
@@ -263,29 +260,14 @@ helpers.describe("ownership while the file is replaced", function()
 			helpers.assert_eq(seen.load[1], false)
 			helpers.assert_contains(seen.load[2], "preference publication is still active")
 			seen.load = nil
-			helpers.assert_eq(seen, { view = { nil, nil, "publication_in_flight" }, gate = "nil", cleanup = false,
+			helpers.assert_eq(seen, { view = { nil, nil, "publication_in_flight" }, cleanup = false,
 				replace = false, publish = false, save = { false } })
 			helpers.assert_eq(#run.writes, 1)
 			helpers.assert_eq(select(2, preferences.load(PATH)), "ok", "the file is free again")
 		end)
 	end)
 
-	helpers.it("closes the gate of the active file for a view asked during its publication", function()
-		Fixture.with(OFF, function(preferences, run)
-			preferences.load(PATH)
-			local seen
-			run.on_write = function()
-				preferences.current_view(PATH)
-				seen = { preferences.roi_encryption_requested() }
-			end
-			helpers.assert_eq(preferences.publish_owned(PATH, { { section = "llm", key = "enabled", value = true } },
-				{ status = "ok", content = OFF }), true)
-			helpers.assert_eq(seen, {})
-			helpers.assert_eq(preferences.roi_encryption_requested(), false, "the published bytes say off")
-		end)
-	end)
-
-	helpers.it("leaves the active file's gate alone while another file is published", function()
+	helpers.it("keeps the active file's source while another file is published", function()
 		Fixture.with(OFF, function(preferences, run)
 			preferences.load(PATH)
 			run.disk[OTHER] = OFF
@@ -294,7 +276,7 @@ helpers.describe("ownership while the file is replaced", function()
 			helpers.assert_eq(preferences.publish_owned(OTHER, { { section = "llm", key = "enabled", value = true } },
 				{ status = "ok", content = OFF }), true)
 			helpers.assert_eq(reason, "publication_in_flight")
-			helpers.assert_eq(preferences.roi_encryption_requested(), false)
+			helpers.assert_eq(preferences.source_snapshot(PATH), { status = "ok", content = OFF })
 		end)
 	end)
 end)

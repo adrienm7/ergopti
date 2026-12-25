@@ -4,8 +4,8 @@
 --- MODULE: Preferences Source Ownership
 --- DESCRIPTION:
 --- What the preferences owner knows about the bytes of config.toml: how a load
---- classifies them, what a read-only view answers, what the text-encryption
---- gate reads from them and which paths the state takes.
+--- classifies them, what a read-only view answers and which paths the state
+--- takes.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
@@ -13,14 +13,13 @@ local Fixture = require("tests.support.settings.preferences_mutation_fixture")
 
 local PATH = Fixture.PATH
 local OTHER = "/virtual/preferences_mutation/other.toml"
-local OFF, ON = "[metrics]\nencrypt = false\n", "[metrics]\nencrypt = true\n"
+local OFF, ON = "[metrics]\nnever_clear = false\n", "[metrics]\nnever_clear = true\n"
 
 helpers.describe("loading a configuration file", function()
 	helpers.it("classifies an absent file as the defaults", function()
 		Fixture.with(nil, function(preferences, run)
 			helpers.assert_eq({ preferences.load(PATH) }, { {}, "absent" })
 			helpers.assert_eq(preferences.source_snapshot(PATH), { status = "absent" })
-			helpers.assert_eq(preferences.roi_encryption_requested(), false)
 			helpers.assert_eq(preferences.capture_disk_agreement_guard(PATH)(), true)
 			helpers.assert_eq(run.lines, {})
 			helpers.assert_eq(#run.reads, 1)
@@ -29,7 +28,7 @@ helpers.describe("loading a configuration file", function()
 
 	helpers.it("keeps the exact bytes of a file it decoded", function()
 		Fixture.with(OFF, function(preferences)
-			helpers.assert_eq({ preferences.load(PATH) }, { { keystats_encrypt = false }, "ok" })
+			helpers.assert_eq({ preferences.load(PATH) }, { { keystats_never_clear = false }, "ok" })
 			helpers.assert_eq(preferences.source_snapshot(PATH), { status = "ok", content = OFF })
 			helpers.assert_eq(preferences.source_snapshot(OTHER), nil)
 		end)
@@ -41,7 +40,6 @@ helpers.describe("loading a configuration file", function()
 			run.unreadable = true
 			helpers.assert_eq({ preferences.load(PATH) }, { {}, "corrupt" })
 			helpers.assert_eq(preferences.source_snapshot(PATH), nil)
-			helpers.assert_eq(preferences.roi_encryption_requested(), nil)
 			helpers.assert_eq(run.lines, { { level = "error", scope = "preferences",
 				text = "config.toml could not be read; treating it as corrupt (failure content withheld)." } })
 		end)
@@ -131,7 +129,7 @@ helpers.describe("the read-only view of the configuration", function()
 
 	helpers.it("answers the values with their exact source and adopts nothing", function()
 		Fixture.with(ON, function(preferences, run)
-			helpers.assert_eq({ preferences.current_view(PATH) }, { { keystats_encrypt = true }, { status = "ok", content = ON } })
+			helpers.assert_eq({ preferences.current_view(PATH) }, { { keystats_never_clear = true }, { status = "ok", content = ON } })
 			helpers.assert_eq(preferences.source_snapshot(PATH), nil)
 			run.disk[PATH] = nil
 			helpers.assert_eq({ preferences.current_view(PATH) }, { {}, { status = "absent" } })
@@ -148,98 +146,6 @@ helpers.describe("the read-only view of the configuration", function()
 			helpers.assert_eq({ preferences.current_view(PATH) }, { nil, nil, "outdated_keys", "hotstrings.enabled" })
 			helpers.assert_eq({ preferences.current_view(PATH, "yes") }, { nil, nil, "outdated_keys", "hotstrings.enabled" })
 			helpers.assert_eq({ preferences.current_view(PATH, true) }, { { llm_enabled = true }, { status = "ok", content = source } })
-		end)
-	end)
-end)
-
---- Installs a cipher counting how often it is asked to close plain text.
-local function with_cipher(run, answer)
-	run.closed = 0
-	package.loaded["metrics.engine.privacy.text_cipher"] = {
-		prepare_roi_encryption = function()
-			run.closed = run.closed + 1
-			if answer == "raise" then error("cipher failure") end
-			return answer
-		end,
-	}
-end
-
-helpers.describe("the text-encryption gate", function()
-	helpers.it("reads only a strict boolean, and an absent one as off", function()
-		for source, expected in pairs({
-			[ON] = { true }, [OFF] = { false }, ["[metrics]\nenabled = true\n"] = { false }, ["[llm]\nenabled = true\n"] = { false },
-			['[metrics]\nencrypt = "yes"\n'] = {}, ["metrics = 3\n"] = {}, ["metrics = [1]\n"] = {}, ["metrics = []\n"] = {},
-		}) do
-			Fixture.with(source, function(preferences)
-				helpers.assert_eq(preferences.roi_encryption_requested(), nil, "nothing is known before a load")
-				preferences.load(PATH)
-				helpers.assert_eq({ preferences.roi_encryption_requested() }, expected, source)
-			end)
-		end
-	end)
-
-	helpers.it("closes plain text for an unknown or requested encryption, never for a proved off", function()
-		for source, closings in pairs({ [OFF] = 1, [ON] = 2, ["metrics = 3\n"] = 2 }) do
-			Fixture.with(source, function(preferences, run)
-				with_cipher(run, true)
-				preferences.load(PATH)
-				helpers.assert_eq(run.closed, closings, source)
-				helpers.assert_eq(Fixture.texts(run, "error"), {})
-			end)
-		end
-	end)
-
-	helpers.it("reports a cipher that did not settle", function()
-		for _, answer in ipairs({ false, "raise", "maybe" }) do
-			Fixture.with(OFF, function(preferences, run)
-				with_cipher(run, answer)
-				preferences.load(PATH)
-				helpers.assert_eq(Fixture.texts(run, "error"),
-					{ "Canonical encryption policy closed textual ROI while prior journal work remains pending." })
-			end)
-		end
-	end)
-
-	helpers.it("works without a usable cipher", function()
-		for _, cipher in ipairs({ "text", {} }) do
-			Fixture.with(ON, function(preferences, run)
-				package.loaded["metrics.engine.privacy.text_cipher"] = cipher
-				preferences.load(PATH)
-				helpers.assert_eq(preferences.roi_encryption_requested(), true)
-				helpers.assert_eq(run.lines, {})
-			end)
-		end
-	end)
-
-	helpers.it("lets a read-only view turn the gate on or unknown, never off", function()
-		Fixture.with(OFF, function(preferences, run)
-			with_cipher(run, true)
-			preferences.load(PATH)
-			preferences.current_view(PATH)
-			helpers.assert_eq({ preferences.roi_encryption_requested(), run.closed }, { false, 1 })
-			run.disk[PATH] = ON
-			preferences.current_view(PATH)
-			helpers.assert_eq({ preferences.roi_encryption_requested(), run.closed }, { true, 2 })
-			run.disk[PATH] = OFF
-			preferences.current_view(PATH)
-			helpers.assert_eq({ preferences.roi_encryption_requested(), run.closed }, { true, 2 })
-			run.unreadable = true
-			preferences.current_view(PATH)
-			helpers.assert_eq(preferences.roi_encryption_requested(), nil)
-		end)
-	end)
-end)
-
-helpers.describe("the text-encryption gate of another file", function()
-	helpers.it("keeps the gate of the active file apart from every other file", function()
-		Fixture.with(OFF, function(preferences, run)
-			with_cipher(run, true)
-			run.disk[OTHER] = ON
-			preferences.load(PATH)
-			preferences.current_view(OTHER)
-			local other = { status = "ok", content = ON }
-			helpers.assert_eq(preferences.publish_owned(OTHER, { { section = "llm", key = "enabled", value = true } }, other), true)
-			helpers.assert_eq({ preferences.roi_encryption_requested(), run.closed }, { false, 1 })
 		end)
 	end)
 end)

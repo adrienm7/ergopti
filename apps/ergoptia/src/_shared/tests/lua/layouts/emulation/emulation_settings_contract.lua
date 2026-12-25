@@ -26,6 +26,7 @@ local DEFAULTS = {
 	[KEY.LAYOUT_EMULATE_NUMBER_ROW] = true, [KEY.LAYOUT_EMULATE_TOP_ROW] = true,
 	[KEY.LAYOUT_EMULATE_HOME_ROW] = true, [KEY.LAYOUT_EMULATE_BOTTOM_ROW] = true,
 	[KEY.LAYOUT_DIRECT_ACCESS_DIGITS] = "native", [KEY.LAYOUT_NUMBER_ROW_REORDER_EDGES] = false,
+	[KEY.LAYOUT_SHORTCUT_LAYOUT] = "own",
 }
 
 local function default_for(path) return DEFAULTS[path] end
@@ -48,6 +49,7 @@ local function read_cases(helpers)
 			helpers.assert_eq(settings.alt_gr, true)
 			helpers.assert_eq(settings.number_row, "native")
 			helpers.assert_eq(settings.edges, false)
+			helpers.assert_eq(settings.shortcut_layout, "own")
 			helpers.assert_eq(#settings.recents, 0)
 			for _, row in ipairs({ "number_row", "top_row", "home_row", "bottom_row" }) do
 				helpers.assert_eq(settings.layout["emulate_" .. row], true, row)
@@ -61,7 +63,7 @@ local function read_cases(helpers)
 			emulated_layout = "bepo", emulated_layout_recents = recents, ergopti_base = false,
 			ergopti_alt_gr = false, emulate_number_row = false, emulate_top_row = false,
 			emulate_home_row = false, emulate_bottom_row = false, direct_access_digits = "digits",
-			number_row_reorder_edges = true,
+			number_row_reorder_edges = true, shortcut_layout = "qwerty",
 		})
 		helpers.assert_eq(#reports, 0)
 		helpers.assert_eq(settings.id, "bepo")
@@ -70,6 +72,7 @@ local function read_cases(helpers)
 		helpers.assert_eq(settings.alt_gr, false)
 		helpers.assert_eq(settings.number_row, "digits")
 		helpers.assert_eq(settings.edges, true)
+		helpers.assert_eq(settings.shortcut_layout, "qwerty")
 		for _, row in ipairs({ "number_row", "top_row", "home_row", "bottom_row" }) do
 			helpers.assert_eq(settings.layout["emulate_" .. row], false, row)
 		end
@@ -81,7 +84,7 @@ local function read_cases(helpers)
 			{ "emulated_layout_recents", "bepo" }, { "ergopti_variant", "other" }, { "ergopti_base", "yes" },
 			{ "ergopti_alt_gr", 1 }, { "emulate_number_row", "no" }, { "emulate_top_row", 0 },
 			{ "emulate_home_row", "x" }, { "emulate_bottom_row", {} }, { "direct_access_digits", "letters" },
-			{ "number_row_reorder_edges", "on" },
+			{ "number_row_reorder_edges", "on" }, { "shortcut_layout", "dvorak" },
 		}
 		for _, case in ipairs(cases) do
 			local settings, reports = resolve({ [case[1]] = case[2] })
@@ -91,6 +94,7 @@ local function read_cases(helpers)
 			helpers.assert_eq(settings.base, true)
 			helpers.assert_nil(settings.id)
 			helpers.assert_eq(settings.number_row, "native")
+			helpers.assert_eq(settings.shortcut_layout, "own")
 		end
 		-- Without a sink the outdated leaf still reads as its default.
 		helpers.assert_eq(Settings.resolve({ layout = { ergopti_base = "yes" } }, default_for).base, true)
