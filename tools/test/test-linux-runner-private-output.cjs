@@ -51,9 +51,13 @@ env.GITHUB_ACTIONS = 'true';
 env.GITHUB_STEP_SUMMARY = summary;
 const observations = [];
 
+// The runner prints a line per manifest module, so its transcript grows with the
+// suite and passed Node's 1 MiB default, which failed the run as ENOBUFS.
+const MAX_TRANSCRIPT_BYTES = 64 * 1024 * 1024;
+
 /** Complete process waits precede reading either private stream. */
 function execute(label, program, args, cwd = ROOT) {
-	const result = spawnSync(program, args, { cwd, env });
+	const result = spawnSync(program, args, { cwd, env, maxBuffer: MAX_TRANSCRIPT_BYTES });
 	assert.ifError(result.error);
 	assert.equal(result.signal, null, label + ' must finish without a termination signal');
 	assert.ok(Buffer.isBuffer(result.stdout) && Buffer.isBuffer(result.stderr));
