@@ -18,6 +18,9 @@ return {
 	rules = {
 		{ marker = "Auto-expand: ", cut = "" },
 		{ marker = "Terminator-expand: ", cut = "" },
+		{ marker = "Dictionary correction: ", cut = "" },
+		{ marker = "Dictionary completion: ", cut = "" },
+		{ marker = "Repeat feature: repeated '", cut = "" },
 		{ marker = "KL_LogHotstring: trigger=", cut = "" },
 		{ marker = "Fire-log drain failed for trigger ", cut = "" },
 		{ marker = "PROMPT (", cut = " -> " },

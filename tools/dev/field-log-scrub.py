@@ -67,6 +67,8 @@ WITHHELD = tuple(
 # records is read from the first of these, never in the order of the patterns.
 MARKER = re.compile(
     r"(?:Auto|Terminator)-expand: |KL_LogHotstring: trigger=|Fire-log drain failed for trigger "
+    # macOS: no pattern reads these, so the line is withheld after its marker.
+    r"|Dictionary (?:correction|completion): |Repeat feature: repeated '"
     r"|\bSTREAM_PROMPT \(|\bPROMPT \(|STREAM chunk \(|\b(?:KEEP|DISMISS): keystroke "
     r"|\b(?:OnChar error|UIA wrap error) for char |DBG calling TooltipShow: |Raw \("
     r"|\b(?:Opening|Handed) the selected |Registry navigation to |\binject\(\): bc="

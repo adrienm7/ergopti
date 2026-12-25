@@ -22,6 +22,9 @@ LogExportData() {
 		"rules", [
 			Map("marker", "Auto-expand: ", "cut", ""),
 			Map("marker", "Terminator-expand: ", "cut", ""),
+			Map("marker", "Dictionary correction: ", "cut", ""),
+			Map("marker", "Dictionary completion: ", "cut", ""),
+			Map("marker", "Repeat feature: repeated '", "cut", ""),
 			Map("marker", "KL_LogHotstring: trigger=", "cut", ""),
 			Map("marker", "Fire-log drain failed for trigger ", "cut", ""),
 			Map("marker", "PROMPT (", "cut", " -> "),
