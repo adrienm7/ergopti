@@ -5609,9 +5609,6 @@
 			"dead_export": 1,
 			"long_function": 1
 		},
-		"apps/ergoptia/src/macos/diagnostics/engine/field_check/local_servers.lua": {
-			"dead_export": 1
-		},
 		"apps/ergoptia/src/macos/diagnostics/engine/field_check/owned_activation.lua": {
 			"dead_export": 1
 		},
