@@ -1118,6 +1118,83 @@
 			"original": "target.type ~= \"directory\"",
 			"replacement": "false",
 			"reason": "The inventory checks the same directory again and refuses with this same reason before listing anything."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/runtime_seal.lua",
+			"source": "if not available then native = nil end",
+			"original": "not available",
+			"replacement": "false",
+			"reason": "a failed require leaves an error string, which write() cannot call into and its pcall refuses exactly like nil"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/runtime_seal.lua",
+			"source": "if not available then native = nil end",
+			"original": "native = nil",
+			"replacement": "do end",
+			"reason": "a failed require leaves an error string, which write() cannot call into and its pcall refuses exactly like nil"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/listener_owner.lua",
+			"source": "if inode and inodes[inode] then held[inode] = true end",
+			"original": "and",
+			"replacement": "or",
+			"reason": "an inode outside the listening set may be recorded but the loop below only asks about listening ones"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/listener_owner.lua",
+			"source": "if not descriptors then return {} end",
+			"original": "{}",
+			"replacement": "nil",
+			"reason": "the caller reads ports.links(pid) or {}, so nil and an empty list are the same"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/listener_owner.lua",
+			"source": "if name:match(\"^%d+$\") then names[#names + 1] = name end",
+			"original": "name:match(\"^%d+$\")",
+			"replacement": "true",
+			"reason": "the only other /proc entries with a stat are self and thread-self, aliases of a numeric pid already listed, and every fd entry is numeric"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/listener_owner.lua",
+			"source": "if name:match(\"^%d+$\") then names[#names + 1] = name end",
+			"original": "\"^%d+$\"",
+			"replacement": "\"\"",
+			"reason": "the only other /proc entries with a stat are self and thread-self, aliases of a numeric pid already listed, and every fd entry is numeric"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/listener_owner.lua",
+			"source": "if not available then native = nil end",
+			"original": "not available",
+			"replacement": "false",
+			"reason": "a failed require leaves an error string, which list() cannot call into and pcall refuses exactly like nil"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/listener_owner.lua",
+			"source": "if not available then native = nil end",
+			"original": "native = nil",
+			"replacement": "do end",
+			"reason": "a failed require leaves an error string, which list() cannot call into and pcall refuses exactly like nil"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/runtime_retention.lua",
+			"source": "if type(done) == \"function\" then pcall(done, removed) end",
+			"original": "type(done) == \"function\"",
+			"replacement": "true",
+			"reason": "done is called under pcall, so calling a value that is no function changes nothing"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/runtime_retention.lua",
+			"source": "if not available then native = nil end",
+			"original": "not available",
+			"replacement": "false",
+			"reason": "a failed require leaves an error string, which stale() refuses by its type test exactly like nil"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/runtime_retention.lua",
+			"source": "if not available then native = nil end",
+			"original": "native = nil",
+			"replacement": "do end",
+			"reason": "a failed require leaves an error string, which stale() refuses by its type test exactly like nil"
 		}
 	]
 }
