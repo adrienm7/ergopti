@@ -722,6 +722,8 @@
 		"test:unit-scope": "node ./tools/test/test-unit-scope.cjs",
 		"test:ci-part-plan": "node ./tools/test/test-ci-part-plan.cjs",
 		"test:common-site-verdict": "node ./tools/test/test-common-site-verdict.cjs",
+		"test:site-admission-command": "node ./tools/test/test-site-admission-command.cjs",
+		"test:site-admission-refusals": "node ./tools/test/test-site-admission-refusals.cjs",
 		"test:change-impact-run": "node ./tools/test/test-change-impact-run.cjs",
 		"test:change-impact-classify": "node ./tools/test/test-change-impact-classify.cjs",
 		"test:impact-classes": "node ./tools/test/test-impact-classes.cjs",

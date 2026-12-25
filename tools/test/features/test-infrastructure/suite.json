@@ -952,6 +952,22 @@
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-change-impact-run.cjs"],
 			"repro": "npm run test:change-impact-run"
+		},
+		{
+			"id": "tools-ci-site-admission-refusals",
+			"ordinal": 1013,
+			"name": "Site deployment admission refuses each wrong API answer, identity, job and producer by the check that owns it",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-site-admission-refusals.cjs"],
+			"repro": "npm run test:site-admission-refusals"
+		},
+		{
+			"id": "tools-ci-site-admission-command",
+			"ordinal": 1014,
+			"name": "The site admission receipt and its three commands refuse wrong arguments, files and a moved branch",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-site-admission-command.cjs"],
+			"repro": "npm run test:site-admission-command"
 		}
 	]
 }

@@ -5,6 +5,8 @@
 			"lane": "node",
 			"mutate": ["{tools}/ci/*.cjs"],
 			"tests": [
+				"{tools.test}/test-site-admission-command.cjs",
+				"{tools.test}/test-site-admission-refusals.cjs",
 				"{tools.test}/test-change-impact-run.cjs",
 				"{tools.test}/test-change-impact-classify.cjs",
 				"{tools.test}/test-impact-classes.cjs",
@@ -112,6 +114,27 @@
 			"original": "'/'",
 			"replacement": "''",
 			"reason": "A sibling folder whose name starts like the application's is taken by the class above, which keeps the slash."
+		},
+		{
+			"file": "{tools}/ci/site-deploy-admission.cjs",
+			"source": "const CENSUS_CHANGED = Symbol('census changed between pages');",
+			"original": "'census changed between pages'",
+			"replacement": "''",
+			"reason": "A symbol's description is never read: the census compares the symbol itself."
+		},
+		{
+			"file": "{tools}/ci/site-deploy-admission.cjs",
+			"source": "stdio: ['ignore', 'pipe', 'pipe']",
+			"original": "'ignore'",
+			"replacement": "''",
+			"reason": "Git's standard streams: an empty entry means the same pipe, and rev-parse reads no input."
+		},
+		{
+			"file": "{tools}/ci/site-deploy-admission.cjs",
+			"source": "stdio: ['ignore', 'pipe', 'pipe']",
+			"original": "'pipe'",
+			"replacement": "''",
+			"reason": "Git's standard streams: an empty entry means the same pipe, and rev-parse reads no input."
 		}
 	]
 }
