@@ -186,7 +186,7 @@ function M.new(ports, policy)
 			return not budget_owner or budget_owner:is_settled()
 		end
 		local function complete()
-			if entry.settled or not all_retired(not entry.promoted) then return false end
+			if entry.settled or not all_retired(not entry.promoted) then return entry.settled end
 			entry.settled = true; request.cleanup_error = nil
 			if active == entry then active = nil end
 			local listeners=entry.listeners; entry.listeners={}
