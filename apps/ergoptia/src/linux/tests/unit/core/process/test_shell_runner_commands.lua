@@ -188,12 +188,14 @@ h.describe("shell runner: programs and tests", function()
 	h.it("(shell-commands) vouches for a file it may run", function()
 		local asked = {}
 		local native = { fs_access = function(path, mode) asked[#asked + 1] = path .. " " .. mode; return path ~= "/locked" end,
-			fs_stat = function(path) return ({ ["/tool"] = { type = "file" }, ["/folder"] = { type = "directory" } })[path] end }
+			
+			-- As the C library reads a path: up to its NUL.
+			fs_stat = function(path) return ({ ["/tool"] = { type = "file" }, ["/folder"] = { type = "directory" } })[path:gsub("%z.*", "")] end }
 		World.run({ luv = native, commands_module = { has = function(name) return name == "grim" end } }, function(runner)
 			h.assert_eq({ runner.has_command("/tool"), runner.has_command("/folder"), runner.has_command("/gone"), runner.has_command("/locked") }, { true, false, false, false })
 			h.assert_eq(asked, { "/tool X", "/folder X", "/gone X", "/locked X" })
 			h.assert_eq({ runner.has_command("grim"), runner.has_command("maim") }, { true, false })
-			for _, name in ipairs({ "", "-x", "a b", "./grim", "grim;ls", "grim\0", 7, false }) do h.assert_eq(runner.has_command(name), false) end
+			for _, name in ipairs({ "", "-x", "a b", "./grim", "grim;ls", "grim\0", "/tool\0x", 7, false }) do h.assert_eq(runner.has_command(name), false) end
 		end)
 		for _, missing in ipairs({ "fs_access", "fs_stat" }) do
 			local partial = { fs_access = native.fs_access, fs_stat = native.fs_stat }

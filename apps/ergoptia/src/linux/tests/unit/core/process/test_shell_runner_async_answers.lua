@@ -67,7 +67,7 @@ h.describe("shell runner: a program run without blocking", function()
 			with_owner({ started = true }, function(_, w)
 				w.run()
 				w.finish(case[1])
-				h.assert_eq({ w.answers, w.records }, { { case[2] }, { "count shell.spawns", "process./usr/bin/df 5", "exit /usr/bin/df " .. case[1].exit_code .. " 5" } }, "case " .. index)
+				h.assert_eq({ w.answers, w.records, w.logs }, { { case[2] }, { "count shell.spawns", "process./usr/bin/df 5", "exit /usr/bin/df " .. case[1].exit_code .. " 5" }, {} }, "case " .. index)
 			end)
 		end
 	end)
