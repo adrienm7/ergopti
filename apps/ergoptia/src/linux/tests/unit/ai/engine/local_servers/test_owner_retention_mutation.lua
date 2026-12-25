@@ -81,6 +81,9 @@ helpers.describe("local server deferred probes", function()
 		end)
 	end)
 
+end)
+
+helpers.describe("local server finished probes", function()
 	helpers.it("let go of their caller once they ran", function()
 		World.run(function(Servers, world)
 			local held = Steps.watch(function(admit)

@@ -309,13 +309,6 @@
 		},
 		{
 			"file": "{ai.package}/src/linux/engine/local_servers/local_servers.lua",
-			"source": "if not ok or settled ~= true then return false end",
-			"original": "false",
-			"replacement": "true",
-			"reason": "The owner stays in scan_owners, so the debt is still reported; no other caller reads the result."
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/local_servers/local_servers.lua",
 			"source": "local owner = { { admit = admit, on_done = on_done }, constructing = true }",
 			"original": "true",
 			"replacement": "false",
