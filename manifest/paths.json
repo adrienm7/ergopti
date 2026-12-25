@@ -81,7 +81,8 @@
 		"site.assets": "{site}/static",
 		"dictionary.package": "{packages}/features/dictionary",
 		"apps.package": "{packages}/features/apps",
-		"clipboard.package": "{packages}/services/clipboard"
+		"clipboard.package": "{packages}/services/clipboard",
+		"workflows": "{packages}/features/workflows"
 	},
 	"public_tree": ".site-static",
 	"public": [
@@ -741,6 +742,30 @@
 		{
 			"to": "{ergoptia.linux}/clipboard",
 			"from": ["{clipboard.package}/src/linux"]
+		},
+		{
+			"to": "{ergoptia.shared}/shortcuts/data/workflows",
+			"from": ["{workflows}/catalog/common"]
+		},
+		{
+			"to": "{ergoptia.shared}/shortcuts/engine/workflows",
+			"from": ["{workflows}/src/common/engine"]
+		},
+		{
+			"to": "{ergoptia.shared}/tests/corpus/workflows",
+			"from": ["{workflows}/tests/common/unit"]
+		},
+		{
+			"to": "{ergoptia.windows}/shortcuts/engine/workflows",
+			"from": ["{workflows}/src/windows/engine"]
+		},
+		{
+			"to": "{ergoptia.macos}/shortcuts/engine/workflows.lua",
+			"from": ["{workflows}/src/macos/engine/workflows.lua"]
+		},
+		{
+			"to": "{ergoptia.linux}/shortcuts/engine/workflows.lua",
+			"from": ["{workflows}/src/linux/engine/workflows.lua"]
 		}
 	],
 	"independent_projects": ["apps/video", "packages/features/hotstrings-web"],

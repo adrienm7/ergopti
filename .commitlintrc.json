@@ -101,7 +101,8 @@
 				"updater",
 				"vendor",
 				"video",
-				"windows"
+				"windows",
+				"workflows"
 			]
 		],
 		"scope-case": [

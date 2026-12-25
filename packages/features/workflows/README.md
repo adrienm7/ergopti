@@ -51,3 +51,20 @@ still live in its `tests/` folder and run on its own system.
 - A kind of step: declare it in `catalog/common/steps.json`, give it its effect in
   `src/common/engine/interpreter.lua` and in the AutoHotkey port, then add a case
   to `tests/common/unit/interpreter_vectors.json`.
+
+## Competitors
+
+<!-- competitors:begin (generated from competitors.json) -->
+
+Facts, sources and dates live in [competitors.json](competitors.json); edit it, then
+run `node tools/codegen/codegen-competitors-readme.cjs`.
+
+- **[Keyboard Maestro](https://www.keyboardmaestro.com/main/)**, compared with Keyboard Maestro 11.1.1 on 2026-12-21 (macOS; proprietary, $36 one-time).
+  Shared facts: [apps/ergoptia](../../../apps/ergoptia/competitors.json).
+  - Does better: Records what you do to create the actions of a macro.
+  - Does better: Runs a macro at a set time.
+- **[Power Automate for desktop](https://learn.microsoft.com/en-us/power-automate/desktop-flows/introduction)**, compared with Power Automate for desktop 2.69 on 2026-12-24 (Windows; proprietary, included in Windows 11).
+  - Does better: Records what you do to create a flow.
+  - Does better: Acts on the buttons and fields of a window, not only on its image.
+
+<!-- competitors:end -->

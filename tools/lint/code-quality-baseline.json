@@ -690,42 +690,6 @@
 		"apps/ergoptia/src/_shared/shortcuts/engine/star_slot_core.lua": {
 			"complex_function": 1
 		},
-		"apps/ergoptia/src/_shared/shortcuts/engine/workflows/editor_host.lua": {
-			"dead_export": 1,
-			"long_function": 1
-		},
-		"apps/ergoptia/src/_shared/shortcuts/engine/workflows/effects.lua": {
-			"complex_function": 1,
-			"long_function": 1
-		},
-		"apps/ergoptia/src/_shared/shortcuts/engine/workflows/interpreter.lua": {
-			"complex_function": 1,
-			"import_cycle": 1,
-			"long_function": 1
-		},
-		"apps/ergoptia/src/_shared/shortcuts/engine/workflows/model.lua": {
-			"complex_function": 2,
-			"import_cycle": 1,
-			"long_function": 1
-		},
-		"apps/ergoptia/src/_shared/shortcuts/engine/workflows/owner.lua": {
-			"dead_export": 1,
-			"import_cycle": 1,
-			"long_function": 1
-		},
-		"apps/ergoptia/src/_shared/shortcuts/engine/workflows/runner.lua": {
-			"import_cycle": 1,
-			"long_function": 1
-		},
-		"apps/ergoptia/src/_shared/shortcuts/engine/workflows/screen.lua": {
-			"long_function": 1
-		},
-		"apps/ergoptia/src/_shared/shortcuts/engine/workflows/store.lua": {
-			"complex_function": 1,
-			"dead_export": 3,
-			"import_cycle": 1,
-			"long_function": 1
-		},
 		"apps/ergoptia/src/_shared/tap_hold/engine/copy_check.lua": {
 			"complex_function": 1
 		},
@@ -2325,10 +2289,6 @@
 		"apps/ergoptia/src/linux/shortcuts/engine/tap_keys.lua": {
 			"complex_function": 3,
 			"long_file": 1
-		},
-		"apps/ergoptia/src/linux/shortcuts/engine/workflows.lua": {
-			"duplicate_block": 1,
-			"import_cycle": 1
 		},
 		"apps/ergoptia/src/linux/shortcuts/engine/wrap_on_type.lua": {
 			"complex_function": 1,
@@ -6485,10 +6445,6 @@
 		},
 		"apps/ergoptia/src/macos/shortcuts/engine/tap_keys.lua": {
 			"dead_export": 1,
-			"import_cycle": 1
-		},
-		"apps/ergoptia/src/macos/shortcuts/engine/workflows.lua": {
-			"duplicate_block": 1,
 			"import_cycle": 1
 		},
 		"apps/ergoptia/src/macos/shortcuts/ui/action_picker/init.lua": {
@@ -12025,6 +11981,50 @@
 			"long_function": 1
 		},
 		"packages/features/hotstrings/src/macos/engine/template/runtime.lua": {
+			"import_cycle": 1
+		},
+		"packages/features/workflows/src/common/engine/editor_host.lua": {
+			"dead_export": 1,
+			"long_function": 1
+		},
+		"packages/features/workflows/src/common/engine/effects.lua": {
+			"complex_function": 1,
+			"long_function": 1
+		},
+		"packages/features/workflows/src/common/engine/interpreter.lua": {
+			"complex_function": 1,
+			"import_cycle": 1,
+			"long_function": 1
+		},
+		"packages/features/workflows/src/common/engine/model.lua": {
+			"complex_function": 2,
+			"import_cycle": 1,
+			"long_function": 1
+		},
+		"packages/features/workflows/src/common/engine/owner.lua": {
+			"dead_export": 1,
+			"import_cycle": 1,
+			"long_function": 1
+		},
+		"packages/features/workflows/src/common/engine/runner.lua": {
+			"import_cycle": 1,
+			"long_function": 1
+		},
+		"packages/features/workflows/src/common/engine/screen.lua": {
+			"long_function": 1
+		},
+		"packages/features/workflows/src/common/engine/store.lua": {
+			"complex_function": 1,
+			"dead_export": 3,
+			"import_cycle": 1,
+			"long_function": 1
+		},
+		"packages/features/workflows/src/linux/engine/workflows.lua": {
+			"duplicate_block": 1,
+			"import_cycle": 1
+		},
+		"packages/features/workflows/src/macos/engine/workflows.lua": {
+			"duplicate_block": 1,
 			"import_cycle": 1
 		},
 		"packages/layout/editor/src/common/layer_editor/layer_model.js": {

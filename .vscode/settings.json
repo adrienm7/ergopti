@@ -177,6 +177,7 @@
 		"updater",
 		"vendor",
 		"video",
-		"windows"
+		"windows",
+		"workflows"
 	]
 }

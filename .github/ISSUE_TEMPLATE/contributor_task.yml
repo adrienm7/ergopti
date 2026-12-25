@@ -46,6 +46,7 @@ body:
         - tap-hold
         - updater
         - video
+        - workflows
     validations:
       required: true
   - type: textarea

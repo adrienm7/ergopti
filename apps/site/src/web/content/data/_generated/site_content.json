@@ -6924,6 +6924,234 @@
 			}
 		},
 		{
+			"name": "workflows",
+			"package_name": "@ergopti/workflows",
+			"kind": "package",
+			"group": "features",
+			"parent": null,
+			"dir": "packages/features/workflows",
+			"description": "Runs the sequences of steps a user builds: keys, text, clicks, waits, screen checks and commands, with one model and one interpreter for the three systems.",
+			"version": "0.0.0",
+			"published": false,
+			"install": {
+				"npm": null,
+				"reason": "Private: not published to npm yet (package.json \"private\")."
+			},
+			"platforms": {
+				"windows": {
+					"available": true,
+					"reason": null
+				},
+				"macos": {
+					"available": true,
+					"reason": null
+				},
+				"linux": {
+					"available": true,
+					"reason": null
+				},
+				"web": {
+					"available": false,
+					"reason": "A browser page may neither press keys in another application nor read the screen."
+				}
+			},
+			"entry": "packages/features/workflows/src/common/engine/model.lua",
+			"test": "npm run test:workflow-model-vectors",
+			"where": [
+				{
+					"task": "Add a kind of step to the workflows",
+					"path": "catalog/common/steps.json"
+				},
+				{
+					"task": "Change how a workflow runs",
+					"path": "src/common/engine/interpreter.lua"
+				},
+				{
+					"task": "Change how a workflow runs on Windows",
+					"path": "src/windows/engine/interpreter.ahk"
+				},
+				{
+					"task": "Add a workflow case every driver must replay",
+					"path": "tests/common/unit"
+				}
+			],
+			"readme": {
+				"title": "@ergopti/workflows",
+				"summary": "Runs the sequences of steps a user builds: keys, text, clicks, waits, screen\nchecks and commands.",
+				"sections": [
+					{
+						"heading": "Purpose",
+						"markdown": "A workflow is a named list of steps, run like any other action: from a shortcut,\na gesture, a held key or a hotstring. Steps can depend on a condition, repeat, and\nkeep a value for a later step. This package checks a workflow, runs it step by\nstep, stops it when a step takes too long, and asks before an imported one runs a\ncommand.\n\nThe three systems share one model and one interpreter: macOS and Linux run the\nLua code, Windows an AutoHotkey port of it, and the same cases check both. The\neditor window stays in the application.\n\nThe drivers still load these files from the app tree, under `shortcuts/` of the\nshared and per-driver folders: each is a generated mount of this package\n(manifest/paths.json `mounts`, restructure plan section 9.12), byte-identical, so\nthe Lua module names, the AutoHotkey includes and the bundles are unchanged. Edit\nthe files here, never a mount; `npm run gen` and the pre-commit hook rewrite it."
+					},
+					{
+						"heading": "Public API",
+						"markdown": "The public entry is `src/common/engine/model.lua`: the check of a workflow file.\n`interpreter.lua` turns the steps into effects and `runner.lua` gives them their\ndeadlines. `src/windows/engine/` holds the AutoHotkey port; the `workflows.lua` of\n`src/macos/engine/` and `src/linux/engine/` carries out the effects."
+					},
+					{
+						"heading": "Data",
+						"markdown": "`catalog/common/steps.json` lists the kinds of step, their fields and their\nlimits; its README describes the file a user can export."
+					},
+					{
+						"heading": "Tests",
+						"markdown": "Run the module's test from the repository root:\n\n```sh\nnpm run test:workflow-model-vectors\n```\n\n`tests/common/unit/` holds the cases the drivers replay. Each driver's own tests\nstill live in its `tests/` folder and run on its own system."
+					},
+					{
+						"heading": "How to add…",
+						"markdown": "- A kind of step: declare it in `catalog/common/steps.json`, give it its effect in\n  `src/common/engine/interpreter.lua` and in the AutoHotkey port, then add a case\n  to `tests/common/unit/interpreter_vectors.json`."
+					},
+					{
+						"heading": "Competitors",
+						"markdown": "<!-- competitors:begin (generated from competitors.json) -->\n\nFacts, sources and dates live in [competitors.json](competitors.json); edit it, then\nrun `node tools/codegen/codegen-competitors-readme.cjs`.\n\n- **[Keyboard Maestro](https://www.keyboardmaestro.com/main/)**, compared with Keyboard Maestro 11.1.1 on 2026-12-21 (macOS; proprietary, $36 one-time).\n  Shared facts: [apps/ergoptia](../../../apps/ergoptia/competitors.json).\n  - Does better: Records what you do to create the actions of a macro.\n  - Does better: Runs a macro at a set time.\n- **[Power Automate for desktop](https://learn.microsoft.com/en-us/power-automate/desktop-flows/introduction)**, compared with Power Automate for desktop 2.69 on 2026-12-24 (Windows; proprietary, included in Windows 11).\n  - Does better: Records what you do to create a flow.\n  - Does better: Acts on the buttons and fields of a window, not only on its image.\n\n<!-- competitors:end -->"
+					}
+				],
+				"examples": [
+					{
+						"section": "Tests",
+						"language": "sh",
+						"code": "npm run test:workflow-model-vectors"
+					}
+				]
+			},
+			"translations": {
+				"fr": {
+					"description": "Exécute les suites d’étapes que l’utilisateur compose : touches, textes, clics, attentes, lectures de l’écran et commandes.",
+					"sections": [
+						{
+							"heading": "Rôle",
+							"markdown": "Un workflow est une liste d’étapes qui porte un nom. Il se lance comme toute autre action : par un raccourci, un geste,\nune touche maintenue ou un hotstring. Une étape peut dépendre d’une condition, se répéter, ou garder une valeur pour\nune étape suivante. Ce paquet vérifie un workflow, l’exécute étape par étape et l’arrête quand une étape dure trop\nlongtemps. Il demande aussi l’accord de l’utilisateur avant qu’un workflow importé lance une commande.\n\nLes trois systèmes partagent un seul modèle et un seul interpréteur. macOS et Linux exécutent le code Lua, et Windows\nson portage AutoHotkey ; les mêmes cas vérifient les deux. La fenêtre d’édition reste dans l’application.\n\nLes pilotes chargent encore ces fichiers depuis l’arborescence de l’application, dans le dossier `shortcuts/` de la\npartie partagée et de chaque pilote. Chacun de ces dossiers est un montage généré à partir de ce paquet\n(`mounts` dans manifest/paths.json, plan de restructuration, section 9.12). Comme il est identique à l’octet\nprès, les noms des modules Lua, les inclusions AutoHotkey et les bundles n’ont pas changé. Les modifications se\nfont ici, jamais dans un montage, que `npm run gen` et le hook pre-commit réécrivent."
+						},
+						{
+							"heading": "API publique",
+							"markdown": "Le point d’entrée public est `src/common/engine/model.lua`, qui vérifie un fichier de workflows. Le fichier\n`interpreter.lua` traduit les étapes en effets, et `runner.lua` leur donne une durée maximale. Le portage AutoHotkey\nest dans `src/windows/engine/`. Le fichier `workflows.lua` de `src/macos/engine/` et de `src/linux/engine/` réalise les effets."
+						},
+						{
+							"heading": "Données",
+							"markdown": "`catalog/common/steps.json` liste les types d’étape, leurs champs et leurs limites. Le README du même dossier décrit\nle fichier que l’utilisateur peut exporter."
+						},
+						{
+							"heading": "Tests",
+							"markdown": "Le test du module se lance depuis la racine du dépôt :\n\n```sh\nnpm run test:workflow-model-vectors\n```\n\n`tests/common/unit/` contient les cas que les pilotes rejouent. Les tests propres à chaque pilote se trouvent encore\ndans son dossier `tests/` et s’exécutent sur son propre système."
+						},
+						{
+							"heading": "Comment ajouter…",
+							"markdown": "- Un type d’étape : le déclarer dans `catalog/common/steps.json`, puis lui donner son effet dans\n  `src/common/engine/interpreter.lua` et dans le portage AutoHotkey. Ajouter enfin un cas à\n  `tests/common/unit/interpreter_vectors.json`."
+						},
+						{
+							"heading": "Concurrents",
+							"markdown": "Les faits, leurs sources et leurs dates sont dans [competitors.json](competitors.json), et leur traduction dans [competitors.fr.json](competitors.fr.json).\n\n- **[Keyboard Maestro](https://www.keyboardmaestro.com/main/)**, comparé dans sa version Keyboard Maestro 11.1.1, le 2026-12-21 (macOS ; propriétaire, 36 $ en une fois).\n  Faits communs : [apps/ergoptia](../../../apps/ergoptia/competitors.json).\n  - Fait mieux : Enregistre les gestes faits à l’écran pour créer les actions d’une macro.\n  - Fait mieux : Lance une macro à une heure choisie.\n- **[Power Automate for desktop](https://learn.microsoft.com/en-us/power-automate/desktop-flows/introduction)**, comparé dans sa version Power Automate for desktop 2.69, le 2026-12-24 (Windows ; propriétaire, inclus dans Windows 11).\n  - Fait mieux : Enregistre les gestes faits à l’écran pour créer un flux.\n  - Fait mieux : Agit sur les boutons et les champs d’une fenêtre, pas seulement sur son image."
+						}
+					]
+				}
+			},
+			"changelog": [
+				{
+					"version": "Unreleased",
+					"date": null,
+					"entries": [
+						"Moved out of the application: the model of a workflow, the rules that run it and each driver's side; its editor window stays in the application."
+					]
+				}
+			],
+			"api": {
+				"style": "lua",
+				"items": [
+					{
+						"name": "validate_file",
+						"kind": "function",
+						"signature": "validate_file(doc, catalogue, context)",
+						"description": "Checks a whole workflow file, decoded with Json.decode_lossless.",
+						"params": [
+							{
+								"name": "doc",
+								"type": "any",
+								"optional": false,
+								"description": ""
+							},
+							{
+								"name": "catalogue",
+								"type": "table",
+								"optional": false,
+								"description": "Decoded steps.json."
+							},
+							{
+								"name": "context",
+								"type": "table",
+								"optional": false,
+								"description": "{ vocabulary, timings }."
+							}
+						],
+						"returns": {
+							"type": "table",
+							"description": "{ ok = boolean, reason = string|nil, path = string|nil }"
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/workflows/src/common/engine/model.lua"
+					},
+					{
+						"name": "validate_workflow",
+						"kind": "function",
+						"signature": "validate_workflow(workflow, catalogue, context)",
+						"description": "Checks one workflow, its refusal path rooted at the workflow.",
+						"params": [
+							{
+								"name": "workflow",
+								"type": "any",
+								"optional": false,
+								"description": ""
+							},
+							{
+								"name": "catalogue",
+								"type": "table",
+								"optional": false,
+								"description": "Decoded steps.json."
+							},
+							{
+								"name": "context",
+								"type": "table",
+								"optional": false,
+								"description": "{ vocabulary, timings }."
+							}
+						],
+						"returns": {
+							"type": "table",
+							"description": "{ ok, reason, path }"
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/workflows/src/common/engine/model.lua"
+					},
+					{
+						"name": "expand",
+						"kind": "function",
+						"signature": "expand(text, variables)",
+						"description": "Expands the {{name}} placeholders of a step text.\nA {{ that does not open an identifier closed by }} stays text.",
+						"params": [
+							{
+								"name": "text",
+								"type": "string",
+								"optional": false,
+								"description": ""
+							},
+							{
+								"name": "variables",
+								"type": "table",
+								"optional": false,
+								"description": "name -> string."
+							}
+						],
+						"returns": {
+							"type": "string|nil",
+							"description": "missing The first unknown variable name."
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/workflows/src/common/engine/model.lua"
+					}
+				]
+			}
+		},
+		{
 			"name": "editor",
 			"package_name": "@ergopti/editor",
 			"kind": "package",
@@ -43288,6 +43516,24 @@
 					"we_differ": [
 						"Ergoptia stays focused on typing and is free, open source and cross-platform."
 					]
+				},
+				{
+					"module": "workflows",
+					"features": [
+						{
+							"key": "workflows",
+							"support": "yes",
+							"fact": "A macro runs a list of actions, with conditions and loops, from one or more triggers.",
+							"source": "https://wiki.keyboardmaestro.com/manual/Macros",
+							"checked": "2026-12-24",
+							"version": "Keyboard Maestro 11.1.1"
+						}
+					],
+					"they_do_better": [
+						"Records what you do to create the actions of a macro.",
+						"Runs a macro at a set time."
+					],
+					"we_differ": []
 				}
 			]
 		},
@@ -46501,6 +46747,41 @@
 						"The macOS edition supports only a subset of the Windows features.",
 						"Ergoptia is open source, local-first and also on Linux, with keyboard features beyond text."
 					]
+				}
+			]
+		},
+		{
+			"id": "power-automate-desktop",
+			"name": "Power Automate for desktop",
+			"url": "https://learn.microsoft.com/en-us/power-automate/desktop-flows/introduction",
+			"version": "Power Automate for desktop 2.69",
+			"version_source": "https://learn.microsoft.com/en-us/power-automate/desktop-flows/install",
+			"vendor": "Microsoft",
+			"platforms": [
+				"windows"
+			],
+			"licence": "proprietary",
+			"price": "included in Windows 11",
+			"source": "https://learn.microsoft.com/en-us/power-automate/desktop-flows/getting-started-windows-11",
+			"checked": "2026-12-24",
+			"modules": [
+				{
+					"module": "workflows",
+					"features": [
+						{
+							"key": "workflows",
+							"support": "yes",
+							"fact": "A desktop flow is built by drag and drop or recorded, and acts on windows, images or coordinates.",
+							"source": "https://learn.microsoft.com/en-us/power-automate/desktop-flows/introduction",
+							"version": "Power Automate for desktop 2.69",
+							"checked": "2026-12-24"
+						}
+					],
+					"they_do_better": [
+						"Records what you do to create a flow.",
+						"Acts on the buttons and fields of a window, not only on its image."
+					],
+					"we_differ": []
 				}
 			]
 		},
@@ -49831,6 +50112,7 @@
 			"Abbreviations inside a launcher for Mac.": "Des abréviations dans un lanceur pour Mac.",
 			"Abbreviations need the paid Powerpack.": "Les abréviations demandent le Powerpack, payant.",
 			"Accented capitals still need AltGr+Shift, while Ergopti gives direct French accented letters.": "Les majuscules accentuées demandent toujours AltGr+Maj, alors qu’Ergopti donne les lettres accentuées du français en accès direct.",
+			"Acts on the buttons and fields of a window, not only on its image.": "Agit sur les boutons et les champs d’une fenêtre, pas seulement sur son image.",
 			"Advanced functions": "Fonctions avancées",
 			"Alfred 6": "Alfred 6",
 			"Already on every keyboard and computer in France: nothing to learn or install.": "Déjà sur tous les claviers et tous les ordinateurs de France : rien à apprendre ni à installer.",
@@ -50420,6 +50702,7 @@
 			"PhraseExpress v18": "PhraseExpress v18",
 			"Plain triggers fire inside words by default; Ergoptia sets word-start rules per catalogue entry.": "Par défaut, ses déclencheurs simples agissent aussi à l’intérieur des mots ; Ergoptia règle le début de mot pour chaque entrée de son catalogue.",
 			"Platform list relies on Wikipedia, a secondary source.": "La liste des systèmes vient de Wikipédia, une source secondaire.",
+			"Power Automate for desktop 2.69": "Power Automate for desktop 2.69",
 			"PowerToys v0.103.3501 (git tag)": "PowerToys v0.103.3501 (tag git)",
 			"Powerpack": "Powerpack",
 			"Practice by typing whole novels.": "S’entraîner en recopiant des romans entiers.",
@@ -50457,6 +50740,8 @@
 			"Ready-made corrections and abbreviations in French and English, each family with its own switch.": "Des corrections et des abréviations toutes prêtes en français et en anglais, chaque famille avec son interrupteur.",
 			"Ready-made extensions exist, called Spoons.": "Des extensions prêtes à l’emploi existent, les Spoons.",
 			"Recommended family": "Famille recommandée",
+			"Records what you do to create a flow.": "Enregistre les gestes faits à l’écran pour créer un flux.",
+			"Records what you do to create the actions of a macro.": "Enregistre les gestes faits à l’écran pour créer les actions d’une macro.",
 			"Refuses a single score on purpose, to avoid a misleading ranking.": "Refuse volontairement la note unique, pour éviter un classement trompeur.",
 			"Regex abbreviations": "Abréviations en expressions régulières",
 			"Regex buffer limit and named groups": "Limite de la mémoire des expressions régulières et groupes nommés",
@@ -50475,6 +50760,7 @@
 			"Results change as soon as a key moves.": "Les résultats changent dès qu’une touche bouge.",
 			"Rocket Typist 3.0": "Rocket Typist 3.0",
 			"Rules can depend on the application and on the keyboard.": "Les règles peuvent dépendre de l’application et du clavier.",
+			"Runs a macro at a set time.": "Lance une macro à une heure choisie.",
 			"Runs as a Linux daemon below the display server, so it works under Wayland.": "C’est un service Linux placé sous le serveur d’affichage : il fonctionne donc sous Wayland.",
 			"Runs in keyboard firmware, so changes need a reflash and there are no per-app rules.": "Il tourne dans le micrologiciel : chaque changement demande de reprogrammer le clavier, et il n’y a pas de règles par application.",
 			"Runs in keyboard firmware, wireless first, with runtime edits only through the alpha ZMK Studio.": "Il tourne dans le micrologiciel, d’abord pour le sans-fil, et ne se modifie à chaud que par ZMK Studio, encore en alpha.",
@@ -50686,6 +50972,7 @@
 			"genkey v1.2.1 (git tag)": "genkey v1.2.1 (tag git)",
 			"git tag": "tag git",
 			"iCloud sync reliability": "Fiabilité de la synchronisation iCloud",
+			"included in Windows 11": "inclus dans Windows 11",
 			"keyboard-genetics": "keyboard-genetics",
 			"keyd is the more proven choice on Linux today.": "keyd est aujourd’hui le choix le plus éprouvé sur Linux.",
 			"keyd v2.6.0 (git tag)": "keyd v2.6.0 (tag git)",
