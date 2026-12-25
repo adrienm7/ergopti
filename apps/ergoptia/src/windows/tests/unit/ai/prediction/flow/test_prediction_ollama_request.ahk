@@ -75,11 +75,13 @@ _LXI_WarmupNoticePace() {
 	_Body(World) {
 		global _LLM_Ollama_IsReady, _LLM_Deps_State
 		_LLM_Ollama_IsReady := false, _LLM_Deps_State := "unknown"
-		for Row in [[5000, 0], [5001, 1]] {
-			World.Clear()
-			_AAG_WithFn(TickElapsed, (Self, Start) => Row[1], _LXF_Fire)
-			AssertEqual(Row[2], World.Logged("Ollama warmup in progress — prediction deferred (retry shortly)."), Row[1] . " ms later")
-		}
+		AssertEqual(0, _NoticesAfter(World, 5000), "five seconds later")
+		AssertEqual(1, _NoticesAfter(World, 5001), "and just after them")
+	}
+	_NoticesAfter(World, Elapsed) {
+		World.Clear()
+		_AAG_WithFn(TickElapsed, (Self, Start) => Elapsed, _LXF_Fire)
+		return World.Logged("Ollama warmup in progress — prediction deferred (retry shortly).")
 	}
 }
 Test("LLM fire: a postponed request says why again after five seconds", _LXI_WarmupNoticePace)
