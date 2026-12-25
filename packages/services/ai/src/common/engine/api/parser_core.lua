@@ -70,7 +70,6 @@ local NNBSP = Diff.NNBSP
 --- @param s string The input string from the macOS buffer.
 --- @return string The normalized string.
 local function normalize_nfd(s)
-	if type(s) ~= "string" then return s end
 	local nfd_map = {
 		["a\204\128"] = "à", ["a\204\130"] = "â", ["a\204\136"] = "ä",
 		["e\204\128"] = "è", ["e\204\129"] = "é", ["e\204\130"] = "ê", ["e\204\136"] = "ë",
@@ -97,7 +96,6 @@ end
 --- @param s string The raw predicted string.
 --- @return string The typographically corrected string.
 local function apply_french_typography(s)
-	if type(s) ~= "string" then return s end
 	-- Straight apostrophe → typographic apostrophe
 	s = s:gsub("'", "\226\128\153")
 	-- Space before ?, !, ; → narrow no-break space (NNBSP)
@@ -116,16 +114,14 @@ end
 --- @param max_w number Maximum allowed words (0 for unlimited).
 --- @return string The processed string.
 local function enforce_word_limits(text, max_w)
-	if type(text) ~= "string" or text == "" then return "" end
-	if max_w <= 0 then return text:gsub("%s+$", "") end
-	
+	if max_w <= 0 then return text end
+
 	local count = 0
 	local rebuilt = ""
 	for w, s in text:gmatch("(%S+)(%s*)") do
 		count = count + 1
 		if count > max_w then break end
-		rebuilt = rebuilt .. w
-		if count < max_w then rebuilt = rebuilt .. s end
+		rebuilt = rebuilt .. w .. s
 	end
 	return (rebuilt:gsub("%s+$", ""))
 end
@@ -134,8 +130,6 @@ end
 --- @param text string The raw output from the LLM.
 --- @return string The cleaned text.
 local function clean_model_output(text)
-	if type(text) ~= "string" then return "" end
-	
 	text = utils.unescape_text(text)
 	text = text:gsub("%*%*", ""):gsub("`", ""):gsub("\"", "")
 	-- Strip HTML tags, not angle-bracket comparisons such as "1 < 2 > 0".
@@ -145,7 +139,6 @@ local function clean_model_output(text)
 	text = text:gsub("^Voici la suite%s*:?%s*", "")
 	text = text:gsub("^Je propose%s*:?%s*", "")
 	text = text:gsub("^[Ss]uite%s+[Ff]inale%s*[:%.%-]*%s*", "")
-	text = text:gsub("</body>%s*</html>", "")
 	text = text:gsub("^[Ss][Uu][Ii][Tt][Ee]%s*:%s*", "")
 	
 	text = text:gsub("%[[Tt][Aa][Ii][Ll]_[Cc][Oo][Rr][Rr][Ee][Cc][Tt][Ee][Dd]%]", "TAIL_CORRECTED:")
@@ -210,7 +203,7 @@ function M.new_thinking_filter()
 	--- @param chunk string|nil
 	--- @return string
 	function filter:feed(chunk)
-		if type(chunk) ~= "string" or chunk == "" then return "" end
+		if type(chunk) ~= "string" then return "" end
 		self._pending = self._pending .. chunk
 
 		local out = {}
@@ -230,11 +223,11 @@ function M.new_thinking_filter()
 				if not s then
 					local keep = held_back(self._pending, THINK_OPEN)
 					local cut  = #self._pending - keep
-					if cut > 0 then out[#out + 1] = self._pending:sub(1, cut) end
+					out[#out + 1] = self._pending:sub(1, cut)
 					self._pending = keep > 0 and self._pending:sub(-keep) or ""
 					break
 				end
-				if s > 1 then out[#out + 1] = self._pending:sub(1, s - 1) end
+				out[#out + 1] = self._pending:sub(1, s - 1)
 				self._pending = self._pending:sub(e + 1)
 				self._inside  = true
 			end
@@ -347,9 +340,9 @@ function M.process_prediction(full_text, tail_text, block, opts)
 	end
 	
 	-- Strict NFD normalization and typography unification to avoid false positive diffs
-	full_text = normalize_nfd(type(full_text) == "string" and full_text or ""):gsub("'", "’")
-	tail_text = normalize_nfd(type(tail_text) == "string" and tail_text or ""):gsub("'", "’")
-	block     = normalize_nfd(type(block) == "string" and block or ""):gsub("'", "’")
+	full_text = normalize_nfd(full_text):gsub("'", "’")
+	tail_text = normalize_nfd(tail_text):gsub("'", "’")
+	block     = normalize_nfd(block):gsub("'", "’")
 	
 	block = clean_model_output(block)
 	
@@ -366,15 +359,15 @@ function M.process_prediction(full_text, tail_text, block, opts)
 		-- Only blanks of the label's own line are skipped: an empty value must not
 		-- take the next line, which holds another label or a comment of the model.
 		if is_rewrite then
-			tc = block:match("REWRITE:[ \t]*(.-)[\r\n]+") or block:match("REWRITE:[ \t]*(.-)$") or ""
+			tc = block:match("REWRITE:[ \t]*(.-)[\r\n]+") or block:match("REWRITE:[ \t]*(.-)$")
 			nw = ""
 		else
 			tc = block:match("TAIL_CORRECTED%s*:[ \t]*(.-)[\r\n]+") or block:match("TAIL_CORRECTED%s*:[ \t]*(.-)$") or ""
 			nw = block:match("NEXT_WORDS%s*:[ \t]*(.-)[\r\n]+") or block:match("NEXT_WORDS%s*:[ \t]*(.-)$") or ""
 		end
 
-		tc = utils.trim((tc:gsub("%s*%]$", ""):gsub("^\"", ""):gsub("\"$", "")))
-		nw = utils.trim((nw:gsub("%s*%]$", ""):gsub("^\"", ""):gsub("\"$", "")))
+		tc = utils.trim((tc:gsub("%s*%]$", "")))
+		nw = utils.trim((nw:gsub("%s*%]$", "")))
 		
 		if not diff_within_limits("", tc) or not diff_within_limits("", nw) then
 			Logger.warn(LOG, "Prediction refused: model text exceeds the shared parser resource limits.")
@@ -390,7 +383,7 @@ function M.process_prediction(full_text, tail_text, block, opts)
 		end
 
 		if tc == "" and nw ~= "" then
-			tc = utils.trim(((tail_text or ""):gsub("^\"", ""):gsub("\"$", "")))
+			tc = utils.trim((tail_text:gsub("^\"", ""):gsub("\"$", "")))
 		end
 		if tc == "" and nw == "" then return nil end
 
@@ -399,7 +392,7 @@ function M.process_prediction(full_text, tail_text, block, opts)
 			return nil
 		end
 
-		local normalized_full = (full_text or "")
+		local normalized_full = full_text
 		local tc_norm = tc
 
 		-- Stale-buffer guard: the last word of tc must not be completely disjoint
@@ -409,21 +402,10 @@ function M.process_prediction(full_text, tail_text, block, opts)
 		local function last_word(s)
 			return strip_trailing_spacing(s):match("([%w\226\128\153']+)$") or ""
 		end
-		local function char_lev(a, b)
-			local m, n = #a, #b
-			if m == 0 then return n end
-			if n == 0 then return m end
-			local prev, curr = {}, {}
-			for j = 0, n do prev[j] = j end
-			for i = 1, m do
-				curr[0] = i
-				for j = 1, n do
-					local cost = (a:sub(i, i) == b:sub(j, j)) and 0 or 1
-					curr[j] = math.min(prev[j] + 1, curr[j - 1] + 1, prev[j - 1] + cost)
-				end
-				prev, curr = curr, {}
-			end
-			return prev[n]
+		local function bytes(word)
+			local list = {}
+			for index = 1, #word do list[index] = word:sub(index, index) end
+			return list
 		end
 		-- A rewrite legitimately replaces the last word ("jd" → "jeudi"), so the
 		-- guard only protects continuations
@@ -431,23 +413,16 @@ function M.process_prediction(full_text, tail_text, block, opts)
 		local tc_last   = last_word(tc_norm):lower()
 		if not is_rewrite and orig_last ~= "" and tc_last ~= "" and orig_last ~= tc_last then
 			local max_len = math.max(#orig_last, #tc_last)
-			local prefix = 0
-			while prefix < #orig_last and prefix < #tc_last
-				and orig_last:byte(prefix + 1) == tc_last:byte(prefix + 1) do prefix = prefix + 1 end
-			local suffix = 0
-			while suffix < #orig_last - prefix and suffix < #tc_last - prefix
-				and orig_last:byte(#orig_last - suffix) == tc_last:byte(#tc_last - suffix) do suffix = suffix + 1 end
-			local orig_mid = orig_last:sub(prefix + 1, #orig_last - suffix)
-			local corrected_mid = tc_last:sub(prefix + 1, #tc_last - suffix)
+			local orig_mid, corrected_mid = Diff.differing_middles(bytes(orig_last), bytes(tc_last))
 			local cells = #orig_mid * #corrected_mid
 			if cells > budget.remaining then
 				Logger.warn(LOG, "Prediction refused: correction exceeds alignment work budget.")
 				return nil
 			end
 			budget.remaining = budget.remaining - cells
-			local dist = char_lev(orig_mid, corrected_mid)
+			local dist = Diff.edit_distance(orig_mid, corrected_mid)
 			-- Fully disjoint last words (ratio == 1.0) → stale snapshot
-			if max_len > 0 and dist >= max_len then
+			if dist >= max_len then
 				Logger.warn(LOG, "Stale buffer: corrected tail is fully disjoint from the buffer tail — discarding.")
 				return nil
 			end
@@ -457,7 +432,7 @@ function M.process_prediction(full_text, tail_text, block, opts)
 		local tail_trailing_space = trailing_spacing(normalized_full)
 		local tc_chars = get_chars(tc_norm)
 		local tc_ends_with_spacing = tc_chars and is_spacing_character(tc_chars[#tc_chars])
-		if tail_trailing_space ~= "" and not tc_ends_with_spacing then
+		if not tc_ends_with_spacing then
 			tc_norm = tc_norm .. tail_trailing_space
 		end
 		
@@ -493,7 +468,7 @@ function M.process_prediction(full_text, tail_text, block, opts)
 				return nil
 			end
 			local words_skipped = 0
-			local slice_idx = 1
+			local slice_idx
 			for idx, t in ipairs(nw_toks) do
 				if is_word_character(utils.utf8_sub(t, 1, 1)) then
 					words_skipped = words_skipped + 1
@@ -550,12 +525,10 @@ function M.process_prediction(full_text, tail_text, block, opts)
 				Logger.error(LOG, "Prediction parser produced an invalid UTF-8 alignment window.")
 				return nil
 			end
-			if not is_spacing_character(context_chars[1]) then
-				for index, char in ipairs(context_chars) do
-					if is_spacing_character(char) then
-						orig_context = table.concat(context_chars, "", index)
-						break
-					end
+			for index, char in ipairs(context_chars) do
+				if is_spacing_character(char) then
+					orig_context = table.concat(context_chars, "", index)
+					break
 				end
 			end
 		end
@@ -591,18 +564,14 @@ function M.process_prediction(full_text, tail_text, block, opts)
 		end
 		
 		-- 3. Append NEXT_WORDS strictly as downstream insertions
-		if nw_norm ~= "" then
-			local nw_tokens = tokenize(nw_norm)
-			if not nw_tokens then
-				Logger.error(LOG, "Prediction parser refused invalid UTF-8 in next words.")
-				return nil
-			end
-			for _, t in ipairs(nw_tokens) do
-				table.insert(ops, {type="ins", t2=t})
-			end
+		local nw_tokens = tokenize(nw_norm)
+		if not nw_tokens then
+			Logger.error(LOG, "Prediction parser refused invalid UTF-8 in next words.")
+			return nil
 		end
-
-		if #ops == 0 then return nil end
+		for _, t in ipairs(nw_tokens) do
+			table.insert(ops, {type="ins", t2=t})
+		end
 
 		-- 4. Locate the first actual change in the alignment
 		local first_change_idx = -1
@@ -637,17 +606,8 @@ function M.process_prediction(full_text, tail_text, block, opts)
 				true_deletes = true_deletes + (#c1 - p_len)
 				true_to_type = true_to_type .. table.concat(c2, "", p_len + 1)
 			else
-				if op.type == "equal" then
-					true_deletes = true_deletes + utils.utf8_len(op.t1)
-					true_to_type = true_to_type .. op.t2
-				elseif op.type == "del" then
-					true_deletes = true_deletes + utils.utf8_len(op.t1)
-				elseif op.type == "ins" then
-					true_to_type = true_to_type .. op.t2
-				elseif op.type == "sub" then
-					true_deletes = true_deletes + utils.utf8_len(op.t1)
-					true_to_type = true_to_type .. op.t2
-				end
+				if op.type ~= "ins" then true_deletes = true_deletes + utils.utf8_len(op.t1) end
+				if op.type ~= "del" then true_to_type = true_to_type .. op.t2 end
 			end
 		end
 		
@@ -672,14 +632,19 @@ function M.process_prediction(full_text, tail_text, block, opts)
 			local c1 = get_chars(first_op.t1)
 			local c2 = get_chars(first_op.t2)
 			-- We need the preceding word as an anchor if the modification starts at the very first letter
-			if #c1 > 0 and #c2 > 0 and c1[1] ~= c2[1] then
+			if c1[1] ~= c2[1] then
 				needs_anchor = true
 			end
-		elseif first_op.type == "ins" then
-			-- Anchor needed if inserting directly attached word characters
+		else
+			-- An insertion. Anchor needed if inserting directly attached word characters
 			if first_op.t2:match("^[%w’']") then
 				needs_anchor = true
 			end
+		end
+
+		--- A token the preview can anchor on.
+		local function is_anchor_word(token)
+			return token:match("[%w’']") or token:byte() >= 128
 		end
 
 		local visual_ops = {}
@@ -689,7 +654,7 @@ function M.process_prediction(full_text, tail_text, block, opts)
 			local anchor_parts = {}
 			for i = #kept_tokens, 1, -1 do
 				table.insert(anchor_parts, 1, kept_tokens[i])
-				if kept_tokens[i]:match("[%w’']") or kept_tokens[i]:byte() >= 128 then
+				if is_anchor_word(kept_tokens[i]) then
 					break
 				end
 			end
@@ -699,8 +664,7 @@ function M.process_prediction(full_text, tail_text, block, opts)
 		elseif needs_anchor then
 			for i = first_change_idx - 1, 1, -1 do
 				table.insert(visual_ops, 1, ops[i])
-				local is_word = ops[i].t1:match("[%w’']") or ops[i].t1:byte() >= 128
-				if is_word then break end
+				if is_anchor_word(ops[i].t1) then break end
 			end
 		end
 
@@ -713,12 +677,10 @@ function M.process_prediction(full_text, tail_text, block, opts)
 		local last_anchor_idx = 0
 		for i = #visual_ops, 1, -1 do
 			local op = visual_ops[i]
-			if op.type ~= "ins" then
-				local source_text = op.t1 or ""
-				if source_text ~= "" and not is_spacing_only(source_text) then
-					last_anchor_idx = i
-					break
-				end
+			-- Only an insertion has no source text
+			if op.t1 and not is_spacing_only(op.t1) then
+				last_anchor_idx = i
+				break
 			end
 		end
 
@@ -738,7 +700,6 @@ function M.process_prediction(full_text, tail_text, block, opts)
 						break
 					end
                 end
-				if not found_word then nw_start_idx = #visual_ops + 1 end
 			else
 				-- Equal, Sub, or a word erased after its replacement: NW starts immediately after it.
 				-- Skip any trailing space-only equal ops that belong to tc_norm context
@@ -746,7 +707,7 @@ function M.process_prediction(full_text, tail_text, block, opts)
 				nw_start_idx = last_anchor_idx + 1
 				while nw_start_idx <= #visual_ops do
 					local op = visual_ops[nw_start_idx]
-					if op.type == "equal" and is_spacing_only(op.t2 or "") then
+					if op.type == "equal" and is_spacing_only(op.t2) then
 						nw_start_idx = nw_start_idx + 1
 					else
 						break
@@ -781,9 +742,7 @@ function M.process_prediction(full_text, tail_text, block, opts)
 			elseif op.type == "sub" then
 				has_corr = true
 				local w1, w2 = op.t1, op.t2
-				local is_word1 = w1:match("[%w’']") or w1:byte() >= 128
-				local is_word2 = w2:match("[%w’']") or w2:byte() >= 128
-				if is_word1 and is_word2 then
+				if is_anchor_word(w1) and is_anchor_word(w2) then
 					local sub_chunks = intra_word_diff(w1, w2)
 					for _, sc in ipairs(sub_chunks) do table.insert(raw_chunks, sc) end
 				else
@@ -819,13 +778,12 @@ function M.process_prediction(full_text, tail_text, block, opts)
 			-- Allow small deletions (≤ 10 chars) when the model appended valid content —
 			-- these are alignment artifacts from TAIL_CORRECTED extending slightly beyond
 			-- the original tail (e.g. model adds a word the user hasn't typed yet)
+			if true_deletes > 10 then
+				Logger.warn(LOG, string.format("Safety trip: Blocked silent deletion of %d chars due to orphaned gray chunks.", true_deletes))
+				return nil
+			end
 			if true_deletes > 0 then
-				local appended_len = utils.utf8_len(true_to_type)
-				if true_deletes > 10 or appended_len == 0 then
-					Logger.warn(LOG, string.format("Safety trip: Blocked silent deletion of %d chars due to orphaned gray chunks.", true_deletes))
-					return nil
-				end
-				Logger.debug(LOG, string.format("Minor alignment shift (%d del, %d append) — allowed.", true_deletes, appended_len))
+				Logger.debug(LOG, string.format("Minor alignment shift (%d del, %d append) — allowed.", true_deletes, utils.utf8_len(true_to_type)))
 			end
 		end
 		
@@ -860,7 +818,7 @@ function M.process_prediction(full_text, tail_text, block, opts)
 		if nw:find("www%.") or nw:find("http") or nw:find("</") then return nil end
 		
 		local full_words = {}
-		for w in (full_text or ""):gmatch("%S+") do table.insert(full_words, w) end
+		for w in full_text:gmatch("%S+") do table.insert(full_words, w) end
 		
 		local nw_words = {}
 		for w in nw:gmatch("%S+") do table.insert(nw_words, w) end
@@ -887,9 +845,8 @@ function M.process_prediction(full_text, tail_text, block, opts)
 			end
 		end
 		
-		nw = nw:gsub("%s*%]$", ""):gsub("%s+$", "")
+		nw = nw:gsub("%s*%]$", "")
 		nw = enforce_word_limits(nw, max_w)
-		if nw == "" then return nil end
 
 		local to_type = nw
 		local deletes = 0
@@ -898,7 +855,7 @@ function M.process_prediction(full_text, tail_text, block, opts)
 		-- tail is rebuilt from words and never keeps a trailing space, so a
 		-- context ending in one ("bonjour ") got a second one prepended.
 		local before_caret = full_text ~= "" and full_text or tail_text
-		if to_type ~= "" and before_caret ~= "" then
+		if before_caret ~= "" then
 			local t_last = utils.utf8_sub(before_caret, -1)
 			local is_space = is_spacing_character(t_last)
 			local is_apos  = is_apostrophe_character(t_last)
@@ -907,9 +864,6 @@ function M.process_prediction(full_text, tail_text, block, opts)
 			if not is_space and not is_apos and not type_start:match("[%s.,;?!]") then
 				to_type = " " .. to_type
 				nw = " " .. nw
-			elseif is_space and type_start:match("^%s") then
-				to_type = to_type:gsub("^%s+", "")
-				nw = nw:gsub("^%s+", "")
 			end
 		end
 
