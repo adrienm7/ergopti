@@ -99,8 +99,6 @@ end
 -- detect it without duplicating the constant.
 local KEYCODE_LLM_CHAIN = Keycodes.F16_LLM_CHAIN_SIGNAL
 
-local SPINNER_FPS = 6  -- Frames per second for the streaming progress spinner
-
 -- Hard floor on the requested prediction count. A configured 0 (or a fraction that
 -- floors to 0) would ask the backend for nothing at all and make the shared
 -- prompt_builder's diversity/greedy branches meaningless.
@@ -181,11 +179,10 @@ local _activity = nil
 -- Cleared at the terminal callback or before logging an explicit revocation
 local _request_log_id = nil
 
---- Retires the diagnostic for one exact dispatch without changing its authority.
---- @param request_id number|nil Existing fetch identifier.
+--- Retires the diagnostic of the dispatched request without changing its authority.
 --- @return number|nil Retired dispatch identifier.
-local function retire_request_log(request_id)
-	if request_id == nil or _request_log_id ~= request_id then return end
+local function retire_request_log()
+	local request_id = _request_log_id
 	_request_log_id = nil
 	return request_id
 end
@@ -212,10 +209,9 @@ local _inactivity_generation = 0
 -- inactivity timer; cleared by the timer callback after each deferred fire
 local _deferred_profile_name = nil
 
--- Fallback: fires perform_check() if the F16 chain signal is somehow missed
-local _chain_trigger_timer = nil
--- Next-runloop dispatch created after the owned F16 signal arrives.
-local _chain_dispatch_timer = nil
+-- The two chain timers. "fallback" fires perform_check() if the F16 chain signal is
+-- somehow missed; "dispatch" is the next-runloop run after that signal arrives.
+local _chain_timers = {}
 -- Fences fallback and dispatch callbacks across reset/re-arm transitions.
 local _chain_generation = 0
 
@@ -249,20 +245,18 @@ local _explicit = { tone_in_flight = false }
 --- so a cancellation that answers synchronously reaches nothing current.
 --- @param key string The shortcut's identity, for the plan and the log.
 --- @param in_flight boolean Whether a request of that shortcut may still run.
---- @return boolean superseded True when the request in flight was cancelled.
 local function explicit_supersedes(key, in_flight)
 	local ok, decisions = pcall(_plan.on_explicit, _plan, { key = key, in_flight = in_flight })
 	if not ok then
 		Logger.error(LOG, "Explicit request decision refused: %s", tostring(decisions))
-		return false
+		return
 	end
-	if decisions[1].action ~= "supersede" then return false end
+	if decisions[1].action ~= "supersede" then return end
 	Logger.info(LOG, "%s requested again: the request in flight is superseded.", key)
 	local cancel_ok, cancel_err = xpcall(core_llm.cancel_streaming, debug.traceback)
 	if not cancel_ok then
 		Logger.error(LOG, "The superseded request could not be cancelled: %s", tostring(cancel_err))
 	end
-	return true
 end
 
 -- ── LLM engine configuration ─────────────────────────────────────────────────
@@ -330,17 +324,10 @@ local function schedule_deferred_telemetry(callback)
 	}
 	_deferred_telemetry_handles[owner] = true
 
+	--- Forgets a natively settled owner, unless its callback is still to come.
 	local function release_owner()
-		if owner.installing == true or owner.native_settled ~= true
-			or owner.callback_running == true then
-			return false
-		end
-		if owner.authorized == true and owner.committed == true
-			and owner.callback_consumed ~= true then
-			return false
-		end
+		if owner.authorized and owner.committed and not owner.callback_consumed then return end
 		_deferred_telemetry_handles[owner] = nil
-		return true
 	end
 
 	local function deliver_callback()
@@ -351,11 +338,9 @@ local function schedule_deferred_telemetry(callback)
 		if owner.committed ~= true then return false end
 		if owner.authorized ~= true
 			or generation ~= _deferred_telemetry_generation then
-			release_owner()
 			return false
 		end
 		owner.callback_consumed = true
-		owner.callback_pending = false
 		owner.callback_running = true
 		local ok, detail = xpcall(callback, debug.traceback)
 		owner.callback_running = false
@@ -367,12 +352,19 @@ local function schedule_deferred_telemetry(callback)
 	end
 
 	local function timer_callback()
-		if owner.callback_pending == true or owner.callback_consumed == true then
-			return false
-		end
+		if owner.callback_pending == true then return false end
 		owner.callback_pending = true
 		if owner.installing == true then return true end
 		return deliver_callback()
+	end
+
+	--- Withdraws an owner whose timer did not commit; one that will not stop stays owned.
+	local function withdraw_owner()
+		owner.authorized = false
+		local cancel_ok, settled = xpcall(function()
+			return owner.handle == nil or TimerScheduler.cancel(owner.handle)
+		end, debug.traceback)
+		if cancel_ok == true and settled == true then release_owner() end
 	end
 
 	local schedule_ok, handle_or_error, committed = xpcall(function()
@@ -389,15 +381,7 @@ local function schedule_deferred_telemetry(callback)
 			end)
 		end, debug.traceback)
 		if not observer_ok or observer_result ~= true then
-			owner.authorized = false
-			owner.committed = false
-			local cancel_ok, settled = xpcall(function()
-				return TimerScheduler.cancel(handle_or_error)
-			end, debug.traceback)
-			if cancel_ok == true and settled == true then
-				owner.native_settled = true
-				release_owner()
-			end
+			withdraw_owner()
 			Logger.error(LOG,
 				"Prediction telemetry settlement observer was not accepted: %s",
 				tostring(observer_result))
@@ -406,20 +390,7 @@ local function schedule_deferred_telemetry(callback)
 	end
 	if schedule_ok ~= true or type(handle_or_error) ~= "table"
 		or committed ~= true or owner.authorized ~= true then
-		owner.authorized = false
-		owner.committed = false
-		if owner.handle ~= nil then
-			local cancel_ok, settled = xpcall(function()
-				return TimerScheduler.cancel(owner.handle)
-			end, debug.traceback)
-			if cancel_ok == true and settled == true then
-				owner.native_settled = true
-				release_owner()
-			end
-		else
-			owner.native_settled = true
-			release_owner()
-		end
+		withdraw_owner()
 		return handle_or_error, false
 	end
 	owner.committed = true
@@ -436,26 +407,19 @@ local function settle_deferred_telemetry()
 	for owner in pairs(_deferred_telemetry_handles) do
 		snapshot[#snapshot + 1] = owner
 	end
-	local all_settled = true
+	local all_stopped = true
 	for _, owner in ipairs(snapshot) do
 		owner.authorized = false
-		owner.committed = false
-		if owner.installing == true or owner.callback_running == true then
-			all_settled = false
-		elseif owner.native_settled == true then
+		if owner.native_settled == true and owner.callback_running ~= true then
 			_deferred_telemetry_handles[owner] = nil
-		elseif owner.handle == nil then
-			owner.native_settled = true
-			_deferred_telemetry_handles[owner] = nil
-		else
+		elseif owner.installing ~= true and owner.callback_running ~= true then
 			local ok, result = xpcall(function()
 				return TimerScheduler.cancel(owner.handle)
 			end, debug.traceback)
 			if ok and result == true then
-				owner.native_settled = true
 				_deferred_telemetry_handles[owner] = nil
 			else
-				all_settled = false
+				all_stopped = false
 				Logger.error(LOG,
 					"Prediction telemetry timer remains owned: %s", tostring(result))
 			end
@@ -464,8 +428,7 @@ local function settle_deferred_telemetry()
 	-- A native stop/running probe may synchronously re-enter an ordinary reset
 	-- and publish a fresh telemetry owner. Preserve that successor and make the
 	-- outer PAUSE retry instead of certifying a snapshot that is already stale.
-	if next(_deferred_telemetry_handles) ~= nil then all_settled = false end
-	return all_settled
+	return all_stopped and next(_deferred_telemetry_handles) == nil
 end
 
 --- Stable dependency identity for WarmupController. A retry after a later child
@@ -493,7 +456,7 @@ local function ollama_runtime_active()
 		return nil, "backend identity unreadable: " .. tostring(backend)
 	end
 	if backend ~= "ollama" then return false, "backend is " .. backend end
-	return true, "active Ollama runtime"
+	return true
 end
 
 --- The breaker every automatic restart of the Ollama daemon goes through: a daemon
@@ -549,7 +512,6 @@ end
 local function retire_ollama_daemon_recovery(reason)
 	_ollama_daemon_recovery_generation = _ollama_daemon_recovery_generation + 1
 	_ollama_daemon_recovery_pending = false
-	_ollama_daemon_recovery_inflight = false
 	if cancel_ollama_recovery_timer() ~= true then return false end
 	-- A disable or a backend change is the user's new request: the next daemon starts with no early exits.
 	_ollama_restart_breaker = nil
@@ -564,6 +526,7 @@ end
 local function arm_ollama_recovery_retry(generation, reason)
 	if generation ~= _ollama_daemon_recovery_generation
 		or _ollama_daemon_recovery_pending ~= true then return true end
+	-- A refused start may report its end after its retry was armed.
 	if type(_ollama_daemon_recovery_timer) == "table"
 		and _ollama_daemon_recovery_timer.timer ~= nil then return true end
 	local candidate
@@ -586,9 +549,7 @@ local function arm_ollama_recovery_retry(generation, reason)
 	if not ok or committed ~= true or type(candidate) ~= "table"
 		or candidate.timer == nil or delivery_attempted == true
 		or _ollama_daemon_recovery_timer ~= candidate then
-		if _ollama_daemon_recovery_timer == candidate then
-			cancel_ollama_recovery_timer()
-		end
+		cancel_ollama_recovery_timer()
 		Logger.error(LOG, "Ollama recovery retry timer did not commit after %s: %s.",
 			tostring(reason), tostring(handle))
 		return false
@@ -603,7 +564,6 @@ end
 --- A global pause retains the intent; disable/backend replacement retires it.
 --- @return boolean committed True when recovery is owned, parked or superseded.
 recover_ollama_daemon = function()
-	if _ollama_daemon_recovery_pending ~= true then return true end
 	if runtime_guard_available() ~= true then return true end
 	if _ollama_daemon_recovery_inflight == true then return true end
 	if type(_ollama_daemon_recovery_timer) == "table"
@@ -634,7 +594,7 @@ recover_ollama_daemon = function()
 	end
 	_ollama_daemon_recovery_inflight = true
 	local callback_ran = false
-	local terminal_owned = false
+	local terminal_owned
 	local function is_authorized()
 		if generation ~= _ollama_daemon_recovery_generation
 			or _ollama_daemon_recovery_pending ~= true
@@ -668,8 +628,8 @@ recover_ollama_daemon = function()
 			return
 		end
 		if committed ~= true then
+			-- A tripped breaker refuses the next request, which then retires the intent.
 			if breaker.exited(false, tostring(detail)) then
-				_ollama_daemon_recovery_pending = false
 				terminal_owned = true
 				return
 			end
@@ -697,10 +657,7 @@ recover_ollama_daemon = function()
 	if not start_ok or accepted ~= true then
 		_ollama_daemon_recovery_inflight = false
 		if callback_ran == true then return terminal_owned end
-		if breaker.exited(false, tostring(accepted)) then
-			_ollama_daemon_recovery_pending = false
-			return true
-		end
+		if breaker.exited(false, tostring(accepted)) then return true end
 		return arm_ollama_recovery_retry(generation, tostring(accepted))
 	end
 	return true
@@ -1160,7 +1117,6 @@ function M.set_llm_debounce(seconds)
 	-- from config.toml would blow up inside the timer callback where nothing logs
 	-- The declaration is in milliseconds (-1 = never); the engine keeps seconds.
 	local declared_ms = type(seconds) == "number" and seconds ~= -1 and math.floor(seconds * 1000 + 0.5) or seconds
-	if type(seconds) == "number" and seconds ~= seconds then declared_ms = seconds end
 	local ValueCheck = require("settings.engine.value_check")
 	local checked = ValueCheck.check_value(ValueCheck.declaration(require("settings.engine.keys").KEY.LLM_TRIGGER_DEBOUNCE_MS), declared_ms)
 	if not checked.ok then
@@ -1234,7 +1190,6 @@ end
 --- @param mods table The normalized validation modifier array.
 --- @return string Formatted shortcut string (e.g. "alt", "cmd+shift", or invisible).
 local function format_validation_shortcut(mods)
-	if #mods == 1 and mods[1] == "none" then return "none" end
 	-- Zero-width space: renders as invisible but keeps the slot present in the layout
 	if #mods == 0 then return "\226\128\139" end
 	return table.concat(mods, "+")
@@ -1248,8 +1203,6 @@ end
 --- @param profile_name string|nil Active profile label, or nil.
 --- @return string|nil The formatted info string, or nil.
 local function build_info_bar_text(model_name, elapsed_ms, backend, profile_name)
-	if not model_name or model_name == "" then return nil end
-
 	-- The pieces and the short prompt name are the shared plan's; the separator is macOS's.
 	local pieces = InfoBar.parts({
 		model = model_name, backend = backend, profile_label = profile_name, require_model = true,
@@ -1318,16 +1271,6 @@ local function plan_arm(delay_override, ends_word)
 	return nil
 end
 
---- Withdraws the plan token of a start whose predecessor could not stop. That
---- native stop can let another start in: the plan then holds the newer timer's
---- token, which must keep its authority.
---- @return boolean started Always false.
-local function withdraw_refused_start()
-	local owner = _inactivity_timer
-	if not (owner and owner.authorized) then _plan:on_cancel() end
-	return false
-end
-
 --- Arms the inactivity debounce timer to fire perform_check() after silence.
 --- @param delay_override number|nil Override in seconds; the configured debounce if nil.
 --- @param ends_word boolean|nil True when the buffer just ended a word.
@@ -1335,9 +1278,7 @@ local function start_inactivity_timer(delay_override, ends_word)
 	if not runtime_available() then return false end
 	local arm = plan_arm(delay_override, ends_word)
 	if arm == nil then return false end
-	if stop_inactivity_timer(true) ~= true then
-		return withdraw_refused_start()
-	end
+	if stop_inactivity_timer() ~= true then return false end
 	local delay = arm.delay_ms / 1000
 	local generation = _inactivity_generation + 1
 	_inactivity_generation = generation
@@ -1349,23 +1290,18 @@ local function start_inactivity_timer(delay_override, ends_word)
 		generation = generation,
 		handle = nil,
 		settled = false,
-		token = arm.token,
 	}
 	_inactivity_timer = descriptor
 	_work_pending = true
 
 	--- Releases this descriptor only after both native and business settlement.
-	--- @return boolean released True when this exact owner left the live slot.
 	local function release_descriptor()
 		if descriptor.acquiring == true or descriptor.callback_running == true
 			or descriptor.settled ~= true then
-			return false
+			return
 		end
-		if descriptor.authorized == true and descriptor.delivered ~= true then
-			return false
-		end
+		if descriptor.authorized == true and descriptor.delivered ~= true then return end
 		if _inactivity_timer == descriptor then _inactivity_timer = nil end
-		return true
 	end
 
 	--- Reports whether callback business may still publish after a dependency boundary.
@@ -1380,14 +1316,6 @@ local function start_inactivity_timer(delay_override, ends_word)
 	local handle, committed = TimerScheduler.after(delay, function()
 		if descriptor.authorized ~= true or descriptor.delivered == true
 			or descriptor.generation ~= _inactivity_generation then
-			descriptor.authorized = false
-			release_descriptor()
-			return false
-		end
-		-- The plan agrees this is its current timer; one it withdrew sends nothing.
-		if _plan:on_timer(descriptor.token)[1].action ~= "fire" then
-			Logger.debug(LOG, "Inactivity timer superseded in the plan — nothing sent.")
-			descriptor.authorized = false
 			release_descriptor()
 			return false
 		end
@@ -1401,8 +1329,6 @@ local function start_inactivity_timer(delay_override, ends_word)
 		local callback_remained_current = callback_is_current()
 		local rearm_delay = callback_remained_current and descriptor.rearm_delay or nil
 		local rearm_profile = descriptor.rearm_profile
-		descriptor.rearm_delay = nil
-		descriptor.rearm_profile = nil
 		descriptor.callback_running = false
 		if not ok then
 			Logger.error(LOG, "Inactivity debounce check raised: %s. This prediction is abandoned — "
@@ -1428,7 +1354,6 @@ local function start_inactivity_timer(delay_override, ends_word)
 		end)
 	end, debug.traceback)
 	if not observer_ok or observer_result ~= true then
-		descriptor.authorized = false
 		TimerScheduler.cancel(handle)
 		Logger.error(LOG, "Inactivity timer settlement observer was not accepted: %s",
 			tostring(observer_result))
@@ -1436,9 +1361,7 @@ local function start_inactivity_timer(delay_override, ends_word)
 	end
 	if committed ~= true or generation ~= _inactivity_generation
 		or _inactivity_timer ~= descriptor then
-		descriptor.authorized = false
 		TimerScheduler.cancel(handle)
-		if handle.timer == nil and _inactivity_timer == descriptor then _inactivity_timer = nil end
 		Logger.error(LOG, "Cannot commit inactivity timer start; exact cleanup is retained.")
 		return false
 	end
@@ -1454,15 +1377,9 @@ end
 --- Cancels the exact inactivity timer without firing the LLM check.
 --- A failed native stop remains retryable through the same descriptor.
 --- @return boolean stopped True only when no native capability remains.
-stop_inactivity_timer = function(plan_superseded)
-	-- A start has already replaced the plan's pending token; every other stop
-	-- withdraws it once the native timer is gone.
-	local function withdrawn()
-		if plan_superseded ~= true then _plan:on_cancel() end
-		return true
-	end
+stop_inactivity_timer = function()
 	local descriptor = _inactivity_timer
-	if not descriptor then return withdrawn() end
+	if not descriptor then return true end
 	descriptor.authorized = false
 	_inactivity_generation = _inactivity_generation + 1
 	if descriptor.callback_running == true then
@@ -1475,8 +1392,8 @@ stop_inactivity_timer = function(plan_superseded)
 	end
 	local handle = descriptor.handle
 	if type(handle) ~= "table" or handle.timer == nil then
-		if _inactivity_timer == descriptor then _inactivity_timer = nil end
-		return withdrawn()
+		_inactivity_timer = nil
+		return true
 	end
 	local stop_ok, stop_result = xpcall(function()
 		return TimerScheduler.cancel(handle)
@@ -1490,30 +1407,9 @@ stop_inactivity_timer = function(plan_superseded)
 			"Inactivity timer cleanup was superseded during native settlement.")
 		return false
 	end
-	if _inactivity_timer == descriptor then _inactivity_timer = nil end
+	_inactivity_timer = nil
 	Logger.done(LOG, "Inactivity timer stopped.")
-	return withdrawn()
-end
-
-
---- Returns one chain-timer descriptor slot.
---- @param kind string "fallback" or "dispatch".
---- @return table|nil descriptor
-local function get_chain_timer(kind)
-	if kind == "fallback" then return _chain_trigger_timer end
-	return _chain_dispatch_timer
-end
-
-
---- Publishes one chain-timer descriptor slot.
---- @param kind string "fallback" or "dispatch".
---- @param descriptor table|nil
-local function set_chain_timer(kind, descriptor)
-	if kind == "fallback" then
-		_chain_trigger_timer = descriptor
-	else
-		_chain_dispatch_timer = descriptor
-	end
+	return true
 end
 
 
@@ -1522,7 +1418,7 @@ end
 --- @param label string Diagnostic label.
 --- @return boolean settled
 local function settle_chain_timer(kind, label)
-	local descriptor = get_chain_timer(kind)
+	local descriptor = _chain_timers[kind]
 	if descriptor == nil then return true end
 	descriptor.authorized = false
 	if descriptor.callback_running == true then
@@ -1533,24 +1429,20 @@ local function settle_chain_timer(kind, label)
 		Logger.error(LOG, "%s timer acquisition is still unresolved.", tostring(label))
 		return false
 	end
-	local handle = descriptor.handle
-	if type(handle) ~= "table" or handle.timer == nil then
-		if get_chain_timer(kind) == descriptor then set_chain_timer(kind, nil) end
-		return true
-	end
+	-- One that ended by itself needs no stop; its descriptor stays, inert.
+	if descriptor.handle.timer == nil then return true end
 	local cancel_ok, cancel_result = xpcall(function()
-		return TimerScheduler.cancel(handle)
+		return TimerScheduler.cancel(descriptor.handle)
 	end, debug.traceback)
 	if not cancel_ok or cancel_result ~= true then
 		Logger.error(LOG, "%s timer remains owned: %s", tostring(label), tostring(cancel_result))
 		return false
 	end
-	if get_chain_timer(kind) ~= nil and get_chain_timer(kind) ~= descriptor then
+	if _chain_timers[kind] ~= descriptor then
 		Logger.error(LOG,
 			"%s timer cleanup was superseded during native settlement.", tostring(label))
 		return false
 	end
-	if get_chain_timer(kind) == descriptor then set_chain_timer(kind, nil) end
 	return true
 end
 
@@ -1561,8 +1453,7 @@ end
 --- @param delay number Delay in seconds.
 --- @param generation number Chain generation authorized to receive delivery.
 --- @param callback function Business callback.
---- @return table descriptor
---- @return boolean committed
+--- @return table|nil descriptor Nil when the timer did not commit.
 local function acquire_chain_timer(kind, delay, generation, callback)
 	local descriptor = {
 		acquiring = true,
@@ -1574,21 +1465,7 @@ local function acquire_chain_timer(kind, delay, generation, callback)
 		handle = nil,
 		settled = false,
 	}
-	set_chain_timer(kind, descriptor)
-
-	--- Releases this chain owner only after native settlement and callback return.
-	--- @return boolean released True when the exact descriptor left its slot.
-	local function release_descriptor()
-		if descriptor.acquiring == true or descriptor.callback_running == true
-			or descriptor.settled ~= true then
-			return false
-		end
-		if descriptor.authorized == true and descriptor.delivered ~= true then
-			return false
-		end
-		if get_chain_timer(kind) == descriptor then set_chain_timer(kind, nil) end
-		return true
-	end
+	_chain_timers[kind] = descriptor
 
 	--- Reports whether business still belongs to this exact chain generation.
 	--- @return boolean current True only while this callback retains authority.
@@ -1596,15 +1473,13 @@ local function acquire_chain_timer(kind, delay, generation, callback)
 		return descriptor.callback_running == true
 			and descriptor.authorized == true
 			and descriptor.generation == _chain_generation
-			and get_chain_timer(kind) == descriptor
+			and _chain_timers[kind] == descriptor
 	end
 
 	local handle, committed = TimerScheduler.after(delay, function()
 		descriptor.delivery_attempted = true
 		if descriptor.authorized ~= true or descriptor.delivered == true
 			or descriptor.generation ~= _chain_generation then
-			descriptor.authorized = false
-			release_descriptor()
 			return false
 		end
 		descriptor.delivered = true
@@ -1618,37 +1493,28 @@ local function acquire_chain_timer(kind, delay, generation, callback)
 			Logger.error(LOG, "%s timer business callback raised: %s.",
 				tostring(kind), tostring(callback_result))
 		end
-		release_descriptor()
 		return callback_ok and callback_remained_current
 	end)
 	descriptor.handle = handle
 	descriptor.acquiring = false
 
 	local observer_ok, observer_result = xpcall(function()
-		return TimerScheduler.onSettled(handle, function()
-			descriptor.settled = true
-			release_descriptor()
-		end)
+		return TimerScheduler.onSettled(handle, function() descriptor.settled = true end)
 	end, debug.traceback)
 	if not observer_ok or observer_result ~= true then
-		descriptor.authorized = false
 		TimerScheduler.cancel(handle)
 		Logger.error(LOG, "%s timer settlement observer was not accepted: %s",
 			tostring(kind), tostring(observer_result))
-		return descriptor, false
+		return
 	end
 
 	if committed ~= true or descriptor.generation ~= _chain_generation
-		or get_chain_timer(kind) ~= descriptor then
-		descriptor.authorized = false
+		or _chain_timers[kind] ~= descriptor then
 		TimerScheduler.cancel(handle)
-		if handle.timer == nil and get_chain_timer(kind) == descriptor then
-			set_chain_timer(kind, nil)
-		end
-		return descriptor, false
+		return
 	end
 	descriptor.authorized = true
-	return descriptor, true
+	return descriptor
 end
 
 
@@ -1997,7 +1863,7 @@ function M.perform_check(force_trigger, profile_name, continuation_guard, reques
 	local my_fetch_id     = fetch_request_counter
 	_activity = { kind = (force_trigger or live) and "explicit" or "automatic", fetch = my_fetch_id }
 	_work_pending = true
-	local superseded_log_id = retire_request_log(_request_log_id)
+	local superseded_log_id = retire_request_log()
 	-- A mashed hotkey: the previous press's request is cancelled, not left running.
 	if force_trigger then explicit_supersedes("Prediction", superseded_log_id ~= nil) end
 
@@ -2027,7 +1893,7 @@ function M.perform_check(force_trigger, profile_name, continuation_guard, reques
 		if fetch_request_counter == my_fetch_id then
 			local changed = RequestSettings.change(request_settings, core_llm.request_settings())
 			if changed then
-				retire_request_log(my_fetch_id)
+				retire_request_log()
 				Logger.info(LOG, "LLM request retired: its %s changed while it was in flight (request=%d).",
 					changed, my_fetch_id)
 				local reset_ok, reset_result = xpcall(M.reset, debug.traceback)
@@ -2045,7 +1911,7 @@ function M.perform_check(force_trigger, profile_name, continuation_guard, reques
 	--- @return boolean reset True when this request performed the reset.
 	local function close_current_request(stage, detail)
 		if not is_current_fetch() then return false end
-		retire_request_log(my_fetch_id)
+		retire_request_log()
 		Logger.error(LOG, "LLM request stage '%s' did not commit — request abandoned (request=%d, result: %s).",
 			tostring(stage), my_fetch_id, tostring(detail))
 		if not is_current_fetch() then return false end
@@ -2090,9 +1956,7 @@ function M.perform_check(force_trigger, profile_name, continuation_guard, reques
 
 	-- Only after the current surface is proven usable may prior rows become
 	-- placeholders and the backend lifecycle become externally observable.
-	if predictions_visible then
-		for _, p in ipairs(pending_predictions) do p._is_stream_placeholder = true end
-	end
+	for _, p in ipairs(pending_predictions) do p._is_stream_placeholder = true end
 
 	-- Shared noise gate — must be consistent between partial and final paths
 	local function is_noise_pred(to_type, pred)
@@ -2106,7 +1970,7 @@ function M.perform_check(force_trigger, profile_name, continuation_guard, reques
 		-- Anchor to the end of the buffer ((%S)%s*$) instead of a greedy .*
 		-- scan from position 1, which is O(N) on a large context buffer.
 		local prev_char  = buffer:match("(%S)%s*$")
-		local first_ch   = to_type:match("^%s*(.)") or ""
+		local first_ch   = to_type:match("^%s*(.)")
 		local ends_sent  = (prev_char == nil) or (prev_char:match("[%.%!%?…:;\n]") ~= nil)
 		-- Cache buffer:lower() once — repeated calls on a 10 k-word context are
 		-- each O(N) allocations on this hot streaming path.
@@ -2159,7 +2023,7 @@ function M.perform_check(force_trigger, profile_name, continuation_guard, reques
 			predictions_visible_ref = visible_ref,
 			runtime_available       = runtime_available,
 			on_ui_unavailable       = close_current_request,
-			on_request_terminal     = function() retire_request_log(my_fetch_id) end,
+			on_request_terminal     = retire_request_log,
 			on_final_predictions    = inline and function(preds) M._inline_accept(preds, my_fetch_id) end or nil,
 		})
 	end, debug.traceback)
@@ -2167,7 +2031,6 @@ function M.perform_check(force_trigger, profile_name, continuation_guard, reques
 		close_current_request("callback construction", callbacks_ok and "invalid callback set" or on_partial_cb)
 		return
 	end
-	if not is_current_fetch() then return end
 
 	-- Wrap callbacks to keep local state in sync after each call.
 	--
@@ -2605,7 +2468,7 @@ function M.open_answer_surface(label)
 	fetch_request_counter = fetch_request_counter + 1
 	local session = fetch_request_counter
 	_activity = { kind = "explicit", fetch = session }
-	local retired_log_id = retire_request_log(_request_log_id)
+	local retired_log_id = retire_request_log()
 	log_request_cancellation(retired_log_id, "supersede")
 	-- A mashed answer shortcut: the previous answers' request is cancelled.
 	explicit_supersedes(label, retired_log_id ~= nil or (previous_activity ~= nil
@@ -2831,7 +2694,7 @@ function M.stop_live_prompt(reason, silent)
 	Logger.info(LOG, "Live mode off (%s; prompt was '%s').", tostring(reason), profile_id)
 	if silent == true then return true end
 	-- The live tooltip must not stay acceptable once the mode is announced off
-	if require_state("stop_live_prompt") and M.reset() ~= true then
+	if M.reset() ~= true then
 		Logger.error(LOG, "Live mode off, but its visible predictions could not be cleared.")
 	end
 	show_live_notice(i18n.get(LIVE_OFF_KEY))
@@ -2862,8 +2725,7 @@ end
 function M.reset(options)
 	local suppress_telemetry = type(options) == "table"
 		and options.suppress_telemetry == true
-	local was_visible = predictions_visible and #pending_predictions > 0
-	local dismissed_predictions = was_visible and pending_predictions or nil
+	local dismissed_predictions = predictions_visible and pending_predictions or nil
 	local cleanup_committed = true
 
 	-- Revoke callback authority before timing, timer, UI, or diagnostic boundaries
@@ -2874,7 +2736,7 @@ function M.reset(options)
 	last_buffer_signature = nil
 	fetch_request_counter = fetch_request_counter + 1
 	local reset_generation = fetch_request_counter
-	local cancelled_log_id = retire_request_log(_request_log_id)
+	local cancelled_log_id = retire_request_log()
 	_explicit.tone_in_flight = false
 	_deferred_profile_name = nil
 	chain_pending = false
@@ -2914,16 +2776,12 @@ function M.reset(options)
 	-- The tooltip ignores this call if no chain was armed
 	cleanup_stage("chain timing", tooltip.mark_chain_complete, false)
 
-	if _chain_trigger_timer then
-		cleanup_stage("chain fallback timer stop", function()
-			return settle_chain_timer("fallback", "chain fallback")
-		end, true)
-	end
-	if _chain_dispatch_timer then
-		cleanup_stage("chain dispatch timer stop", function()
-			return settle_chain_timer("dispatch", "chain dispatch")
-		end, true)
-	end
+	cleanup_stage("chain fallback timer stop", function()
+		return settle_chain_timer("fallback", "chain fallback")
+	end, true)
+	cleanup_stage("chain dispatch timer stop", function()
+		return settle_chain_timer("dispatch", "chain dispatch")
+	end, true)
 
 	cleanup_stage("failure counter reset", StreamingHandler.reset_failure_count, false)
 
@@ -3042,11 +2900,11 @@ end
 --- @return table|nil pred The prediction entry, or nil if the index is invalid.
 --- @return table|nil all_preds The full prediction pool at the time of consumption, or nil.
 function M.consume(idx)
-	if not runtime_available() then return nil, nil end
+	if not runtime_available() then return end
 	local pred = pending_predictions[idx]
 	if not pred then
 		Logger.warn(LOG, "consume(%d): invalid index (pool of %d prediction(s)).", idx, #pending_predictions)
-		return nil, nil
+		return
 	end
 	local all_preds = pending_predictions
 	-- Commit the logical half of acceptance before any timer/task/canvas teardown.
@@ -3056,7 +2914,7 @@ function M.consume(idx)
 	pending_predictions = {}
 	last_buffer_signature = nil
 	fetch_request_counter = fetch_request_counter + 1
-	local cancelled_log_id = retire_request_log(_request_log_id)
+	local cancelled_log_id = retire_request_log()
 	log_request_cancellation(cancelled_log_id, "consume")
 	return pred, all_preds
 end
@@ -3090,7 +2948,7 @@ function M.arm_chain()
 	if settle_chain_timer("fallback", "prior chain fallback") ~= true then return false end
 	if settle_chain_timer("dispatch", "prior chain dispatch") ~= true then return false end
 
-	local descriptor, timer_committed = acquire_chain_timer("fallback", CHAIN_FALLBACK_SEC,
+	local descriptor = acquire_chain_timer("fallback", CHAIN_FALLBACK_SEC,
 		next_generation, function(continuation_guard)
 			if not chain_pending or not runtime_available() then
 				chain_pending = false
@@ -3100,7 +2958,7 @@ function M.arm_chain()
 			Logger.warn(LOG, "Fallback chain triggered — F16 signal was missed.")
 			run_chain_check(continuation_guard)
 		end)
-	if timer_committed ~= true then
+	if descriptor == nil then
 		Logger.error(LOG, "Chain fallback timer did not commit; exact cleanup is retained.")
 		return false
 	end
@@ -3118,7 +2976,6 @@ function M.arm_chain()
 	local function rollback_arm(label)
 		if descriptor.generation ~= _chain_generation then return end
 		chain_pending = false
-		_chain_generation = _chain_generation + 1
 		settle_chain_timer("fallback", label)
 	end
 
@@ -3131,9 +2988,8 @@ function M.arm_chain()
 		return false
 	end
 	if descriptor.generation ~= _chain_generation
-		or get_chain_timer("fallback") ~= descriptor
+		or _chain_timers.fallback ~= descriptor
 		or descriptor.delivery_attempted == true
-		or descriptor.delivered == true
 		or descriptor.settled == true then
 		rollback_arm("superseded chain fallback")
 		return false
@@ -3253,7 +3109,6 @@ end
 --- Arms the timer after a completed word, the only place an automatic prediction
 --- fires: at once when instant_on_word_end is enabled, else after the debounce.
 function M.start_timer_word_end()
-	if not runtime_available() then return false end
 	return start_inactivity_timer(nil, true) == true
 end
 
@@ -3284,7 +3139,7 @@ end
 function M.handle_chain_signal(keyCode)
 	if not runtime_available() then return false end
 	if keyCode ~= KEYCODE_LLM_CHAIN or not chain_pending then return false end
-	local fallback = get_chain_timer("fallback")
+	local fallback = _chain_timers.fallback
 	if type(fallback) ~= "table" or fallback.authorized ~= true
 		or fallback.generation ~= _chain_generation then
 		-- arm_chain publishes the logical intent before crossing its suppression
@@ -3302,11 +3157,11 @@ function M.handle_chain_signal(keyCode)
 		return true
 	end
 	local generation = _chain_generation
-	local descriptor, dispatch_committed = acquire_chain_timer("dispatch", 0, generation,
+	local dispatch = acquire_chain_timer("dispatch", 0, generation,
 		function(continuation_guard)
 			if runtime_available() then run_chain_check(continuation_guard) end
 		end)
-	if dispatch_committed ~= true then
+	if dispatch == nil then
 		Logger.error(LOG, "F16 dispatch deferral did not commit; fallback retained.")
 		-- F16 is an internal owned signal. Consume it while the already-armed
 		-- fallback remains the sole path to the chained request.
@@ -3314,13 +3169,11 @@ function M.handle_chain_signal(keyCode)
 	end
 
 	chain_pending = false
-	if _chain_trigger_timer then
-		if settle_chain_timer("fallback", "superseded chain fallback") ~= true then
-			-- TimerScheduler fenced fallback business delivery before the native
-			-- stop attempt. Keep its exact cleanup debt, but do not revoke the one
-			-- committed dispatch or the chain would have no remaining business path.
-			Logger.error(LOG, "Superseded chain fallback remains exact cleanup debt.")
-		end
+	if settle_chain_timer("fallback", "superseded chain fallback") ~= true then
+		-- TimerScheduler fenced fallback business delivery before the native
+		-- stop attempt. Keep its exact cleanup debt, but do not revoke the one
+		-- committed dispatch or the chain would have no remaining business path.
+		Logger.error(LOG, "Superseded chain fallback remains exact cleanup debt.")
 	end
 	Logger.debug(LOG, "F16 received — chained LLM dispatch committed.")
 	return true
