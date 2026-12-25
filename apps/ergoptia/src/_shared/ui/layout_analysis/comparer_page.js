@@ -1384,6 +1384,9 @@
 			plainResults.clear();
 			for (;;) {
 				const until = performance.now() + TURN.SLICE_MS;
+				const inTime = () =>
+					// Stryker disable next-line EqualityOperator: a turn ends on the clock, to a tick.
+					performance.now() < until;
 				const last = Math.min(pending.length, scored.length + ANALYSE_SLICE);
 				try {
 					do {
@@ -1395,8 +1398,7 @@
 								layout.id,
 								E.analyse(layout, SHORTCUT_OPTION.plainTables(shortcutTyped), options)
 							);
-						// Stryker disable next-line EqualityOperator: a turn ends on the clock, to a tick.
-					} while (scored.length < last && performance.now() < until);
+					} while (scored.length < last && inTime());
 				} catch (error) {
 					if (!markRefused(error)) throw error;
 					setBusy(false);
@@ -4371,6 +4373,11 @@
 			table.replaceChildren(thead, tbody);
 		}
 
+		/** A key's typed text as keyviz's model takes it. */
+		const typedCell = (text) =>
+			// Stryker disable next-line StringLiteral: keyviz draws every kind but dead and control as text
+			({ kind: 'text', text });
+
 		/**
 		 * Draws a board of a result's keyboard into a box with @ergopti/keyviz
 		 * (board/keyviz_board.js), each key showing the layout's character on
@@ -4439,9 +4446,7 @@
 							terminator: ((layout.dead || {})[cell.dead] || {})[' '] || ''
 						}
 					};
-				// Stryker disable StringLiteral: keyviz draws every kind but dead and control as text
-				else if (text) cells[code] = { base: { kind: 'text', text } };
-				// Stryker restore StringLiteral
+				else if (text) cells[code] = { base: typedCell(text) };
 				const v = value(code);
 				const share = extent > 0 ? Math.min(1, Math.abs(v) / extent) : 0;
 				const valueTitle = options.title(code, v, text || t('layout_analysis.level.none'));
