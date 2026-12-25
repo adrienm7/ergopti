@@ -61,27 +61,22 @@ LLM_OllamaWarmup(model) {
 	; Replacement intent revokes old callbacks even when native cancellation refuses.
 	_LLM_Ollama_WarmupGeneration += 1
 	gen := _LLM_Ollama_WarmupGeneration
-	if (_LLM_Ollama_WarmupHttp != 0) and !_LLM_Ollama_StopWarmupRequest()
+	if !_LLM_Ollama_StopWarmupRequest()
 		return false
 	if gen != _LLM_Ollama_WarmupGeneration
 		return false
 	payload := LLM_BuildOllamaPayload(model, "", " ", 0, false, "", 1, false)
-	payload := RegExReplace(payload, '"num_predict":\d+', '"num_predict":1', , 1)
 	Request := 0
 	try {
 		Request := CurlAsyncRequest()
 		; Construction can pump a successor. Compare and publish without callbacks;
-		; a withdrawn candidate retires locally and never borrows the new slot.
+		; a withdrawn candidate is no longer current below, retires locally and
+		; never borrows the new slot.
 		PreviousCritical := Critical("On")
 		try {
-			Published := gen == _LLM_Ollama_WarmupGeneration && _LLM_Ollama_WarmupHttp == 0
-			if Published
+			if gen == _LLM_Ollama_WarmupGeneration && _LLM_Ollama_WarmupHttp == 0
 				_LLM_Ollama_WarmupHttp := Request
 		} finally Critical(PreviousCritical)
-		if !Published {
-			RetireRequest()
-			return false
-		}
 		Custody := LLM_OllamaCaptureOriginCustody()
 		Origin := Custody.Call("origin")
 		if !CurrentRequest() {
@@ -139,18 +134,19 @@ LLM_OllamaWarmup(model) {
 	RetireRequest() {
 		global _LLM_Ollama_WarmupHttp
 		if !IsObject(Request)
-			return true
-		if _LLM_Ollama_WarmupHttp == Request
-			return _LLM_Ollama_StopWarmupRequest()
+			return
+		if _LLM_Ollama_WarmupHttp == Request {
+			_LLM_Ollama_StopWarmupRequest()
+			return
+		}
 		try {
 			Retired := Request.Abort()
 			if Retired is Integer && Retired == true
-				return true
+				return
 			LoggerWarn("LLM.ollama", "Superseded warmup retained native cancellation debt.")
 		} catch as RetireError {
 			LoggerWarn("LLM.ollama", "Superseded warmup cancellation failed: {1}.", RetireError.Message)
 		}
-		return false
 	}
 }
 

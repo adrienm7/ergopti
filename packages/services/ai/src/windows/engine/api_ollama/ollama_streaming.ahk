@@ -56,10 +56,8 @@ LLM_OllamaGenerate_Async(model, system_prompt, full_text, temperature, on_succes
 		throw TypeError("Ollama requester admission must be callable or 0.")
 	if !(Concurrent is Integer) || (Concurrent != 0 && Concurrent != 1)
 		throw TypeError("Ollama concurrent admission must be a boolean.")
-	if HasMethod(CurrentFn, "Call") {
-		on_success := _LLM_Ollama_InvokeRequesterCurrent.Bind(CurrentFn, on_success, "on_success")
-		on_fail := _LLM_Ollama_InvokeRequesterCurrent.Bind(CurrentFn, on_fail, "on_fail")
-	}
+	on_success := _LLM_Ollama_InvokeRequesterCurrent.Bind(CurrentFn, on_success, "on_success")
+	on_fail := _LLM_Ollama_InvokeRequesterCurrent.Bind(CurrentFn, on_fail, "on_fail")
 	_LLM_Ollama_AsyncCounter += 1
 	req_id := _LLM_Ollama_AsyncCounter
 	if !_LLM_Ollama_RequesterCurrent(CurrentFn)
@@ -236,9 +234,7 @@ _LLM_Ollama_DispatchAsync(job, Entry) {
 _LLM_Ollama_SchedulePreflight(Callback, Period) {
 	if !(Period is Integer) || Period > 0
 		throw ValueError("_LLM_Ollama_SchedulePreflight: expected a negative one-shot period or zero cancellation.")
-	if Period == 0
-		return SetTimer(Callback, 0)
-	return SetTimer(Callback, -Abs(Period))
+	return SetTimer(Callback, Period)
 }
 
 ; A chat slot stays reserved while the existing auxiliary curl owner probes tags.
@@ -438,8 +434,7 @@ _LLM_Ollama_DoSpawn(req_id, payload, tmp_payload, tmp_stdout, job, Port := 0) {
 			}
 		} finally Critical(PreviousCritical)
 	} catch as err {
-		if ProcessOwner is Map
-			_LLM_CurlReleaseProcess(ProcessOwner, true, Port)
+		_LLM_CurlReleaseProcess(ProcessOwner, true, Port)
 		LLM_CurlCleanupPaths([tmp_payload], DeleteFn)
 		try LoggerWarn("LLM.ollama", "curl launch failed: {1}.", err.Message)
 		if _LLM_Ollama_Async.Has(req_id) {
@@ -451,8 +446,6 @@ _LLM_Ollama_DoSpawn(req_id, payload, tmp_payload, tmp_stdout, job, Port := 0) {
 	}
 	if launch_blocked {
 		LLM_CurlCleanupPaths([tmp_payload], DeleteFn)
-		if !(entry is Map)
-			return
 		if !_LLM_Ollama_Async.Has(req_id) or _LLM_Ollama_Async[req_id] != entry
 			return
 		try LoggerInfo("LLM.ollama", "Deferred spawn for req {1} skipped — {2}.",
@@ -570,8 +563,7 @@ _LLM_Ollama_PollCurl(req_id, Port := 0) {
 	CleanupFn := _LLM_CurlArtifactPortFn(Port, "cleanup", _LLM_Ollama_CleanupCurlFiles)
 	if !_LLM_Ollama_PresenceStillCurrent(entry)
 		entry["cancelled"] := true
-	Terminal := Map("complete", false, "exit", -1,
-		"status", 0, "body_read", false, "body", "")
+	Terminal := 0
 	ReadTerminalFn := _LLM_CurlArtifactPortFn(Port,
 		"read_terminal", _LLM_CurlReadTerminal)
 	if entry.Has("tmp_status") and entry.Has("tmp_exit") and entry.Has("tmp_stdout")
@@ -579,12 +571,6 @@ _LLM_Ollama_PollCurl(req_id, Port := 0) {
 			entry["tmp_status"], entry["tmp_exit"], entry["tmp_stdout"])
 	if _LLM_CurlTerminalComplete(Terminal) {
 		_LLM_CurlReleaseEntryProcess(entry, false, Port)
-		if entry["cancelled"] {
-			CleanupFn.Call(entry)
-			_LLM_Ollama_DeleteAsyncOwned(req_id, entry)
-			_LLM_Ollama_DrainPending()
-			return
-		}
 		on_success := entry["on_success"]
 		on_fail := entry["on_fail"]
 		body := Terminal["body"]
@@ -630,7 +616,7 @@ _LLM_Ollama_PollCurl(req_id, Port := 0) {
 	}
 	if (entry.Has("start_tick") and entry.Has("timeout_ms") and _LLM_DeadlineExpired(entry["start_tick"], entry["timeout_ms"])) {
 		_LLM_CurlReleaseEntryProcess(entry, true, Port)
-		elapsed := entry.Has("start_tick") ? TickElapsed(entry["start_tick"]) : 0
+		elapsed := TickElapsed(entry["start_tick"])
 		try LoggerWarn("LLM.ollama", "curl request timed out after {1} ms.", elapsed)
 		on_fail := entry["on_fail"]
 		CleanupFn.Call(entry)
@@ -742,7 +728,6 @@ _LLM_Ollama_PollGeneric(http, on_ok, on_err, start_tick := 0, timeout_ms := 0, p
 	if (poll_ms == 0)
 		poll_ms := LLM_OLLAMA_POLL_MS
 
-	ready := false
 	try {
 		ready := http.WaitForResponse(0)
 	} catch as com_err {
@@ -944,14 +929,14 @@ LLM_OllamaGenerate_Streaming(model, system_prompt, full_text, temperature, on_pa
 		. '--dump-header ' . _Q(handle.TmpHeaders) . ' '
 		. '-o ' . _Q(tmp_stdout)
 
-	launch_blocked := false
+	; Stopped before its launch, a stream has no process: its first poll retires it.
 	ProcessOwner := 0
 	try {
 		PreviousCritical := Critical("On")
 		try {
-			if (A_IsSuspended or handle.Cancelled or !_LLM_Ollama_StreamOriginCurrent(handle)) {
-				launch_blocked := true
-			} else {
+			if A_IsSuspended
+				handle.Cancelled := true
+			if _LLM_Ollama_StreamDeliveryCurrent(handle) {
 				ProcessOwner := _LLM_CurlRunOwned(RunFn,
 					cmdLine, "", "Hide", &pid, Port)
 				handle.Pid := pid
@@ -959,20 +944,12 @@ LLM_OllamaGenerate_Streaming(model, system_prompt, full_text, temperature, on_pa
 			}
 		} finally Critical(PreviousCritical)
 	} catch {
-		if IsSet(ProcessOwner) and ProcessOwner is Map
-			_LLM_CurlReleaseProcess(ProcessOwner, true, Port)
+		_LLM_CurlReleaseProcess(ProcessOwner, true, Port)
 		_LLM_InvokeCallback(on_fail, "on_fail")
 		_LLM_Ollama_CleanupStreamFiles(handle)
 		_LLM_Ollama_RemoveStreamHandle(handle)
 		return handle
 	}
-	if launch_blocked {
-		_LLM_Ollama_CleanupStreamFiles(handle)
-		_LLM_Ollama_RemoveStreamHandle(handle)
-		_LLM_InvokeCallback(on_fail, "on_fail")
-		return handle
-	}
-
 	; Polling loop: read what's appeared in tmp_stdout so far, parse new
 	; JSONL lines, fire on_partial for each. When the process exits, fire
 	; on_success with the accumulated text.
@@ -1027,8 +1004,6 @@ _LLM_Ollama_ReadStreamText(Path, State, Final := false, MaxReadBytes := 0) {
 		ReadBytes := Min(Available, ReadLimit)
 		Raw := Buffer(ReadBytes)
 		BytesRead := Fh.RawRead(Raw)
-		if BytesRead <= 0
-			return ""
 		; A terminal read may consume one unterminated final record, but only
 		; when it fits in the per-tick ceiling. Earlier complete records still
 		; drain in bounded slices through the same delimiter search as live polls.
@@ -1082,8 +1057,6 @@ _LLM_Ollama_ReadStreamHttpStatus(Handle, State) {
 	}
 	if Raw.Size > HTTP_CURL_MAX_HEADER_BYTES
 		throw Error("Streaming HTTP headers exceeded the response-header ceiling.")
-	if Raw.Size == 0
-		return 0
 	Headers := StrGet(Raw.Ptr, -Raw.Size, "UTF-8")
 	if RegExMatch(Headers, "\x00")
 		throw Error("Streaming HTTP headers contain a raw NUL byte.")
@@ -1114,7 +1087,7 @@ _LLM_Ollama_StreamPoll(handle, state, on_partial, on_success, on_fail) {
 		_LLM_CurlReleaseProcess(handle.ProcessOwner, true)
 		_LLM_Ollama_CleanupStreamFiles(handle)
 		_LLM_Ollama_RemoveStreamHandle(handle)
-		elapsed := state.Has("start_tick") ? TickElapsed(state["start_tick"]) : 0
+		elapsed := TickElapsed(state["start_tick"])
 		try LoggerWarn("LLM.ollama", "Streaming timed out after {1} ms.", elapsed)
 		_LLM_InvokeCallback(on_fail, "on_fail")
 		return
@@ -1223,7 +1196,6 @@ _LLM_Ollama_StreamFinalFlush(handle, state, on_partial, on_success, on_fail, Rea
 	; Retry when the output file is still empty — curl may have just finished
 	; but not yet flushed its OS write buffer. Conversely, if the file exists
 	; and has data, we have already drained it above; no retry needed.
-	more_to_read := true
 	try more_to_read := (!FileExist(handle.TmpStdout)
 		or FileGetSize(handle.TmpStdout) = 0)
 	catch as Err {
@@ -1244,8 +1216,7 @@ _LLM_Ollama_StreamFinalFlush(handle, state, on_partial, on_success, on_fail, Rea
 	; Clear the stored leftover BEFORE passing it to ConsumeStreamChunk — that
 	; function prepends state["leftover"] itself, so leaving it set would double
 	; the content and corrupt the accumulated result.
-	if (!state.Get("failed", false) and state.Has("leftover")
-			and state["leftover"] != "") {
+	if (!state.Get("failed", false) and state.Has("leftover")) {
 		_resid := state["leftover"]
 		state["leftover"] := ""
 		_LLM_Ollama_ConsumeStreamChunk(_resid . "`n", state,
@@ -1340,7 +1311,7 @@ _LLM_Ollama_RemoveStreamHandle(handle) {
 }
 
 _LLM_Ollama_StreamFailHint(stdout_path) {
-	if (stdout_path == "" or !FileExist(stdout_path))
+	if !FileExist(stdout_path)
 		return "No stdout file."
 	try {
 		raw := FileRead(stdout_path, "UTF-8-RAW")
@@ -1368,19 +1339,9 @@ _LLM_Ollama_ConsumeStreamChunk(chunk, state, on_partial) {
 	full := leftover . chunk
 	lines := StrSplit(full, "`n", "`r")
 	new_acc := state["acc"]
-	; If the chunk ends mid-line, the last piece is incomplete and we
-	; buffer it back for the next tick. Reading the very last character
-	; via ``SubStr(chunk, StrLen(chunk), 1)`` is unambiguous; the
-	; previous ``SubStr(chunk, -1)`` form was reading the last UTF-16
-	; code unit, which on chunks ending with ``\r\n`` would miss the
-	; \n and mistakenly keep the empty trailing string as "leftover".
-	last_char := (StrLen(chunk) > 0) ? SubStr(chunk, StrLen(chunk), 1) : ""
-	if (last_char != "`n") {
-		state["leftover"] := lines[lines.Length]
-		lines.RemoveAt(lines.Length)
-	} else {
-		state["leftover"] := ""
-	}
+	; The last piece is the line still being written, buffered back for the next
+	; tick: empty when the chunk ends its line.
+	state["leftover"] := lines.Length ? lines.Pop() : ""
 	for _, line in lines {
 		if (line == "")
 			continue
@@ -1395,8 +1356,7 @@ _LLM_Ollama_ConsumeStreamChunk(chunk, state, on_partial) {
 			state["stream_error"] := Parsed["error"]
 			break
 		}
-		if Parsed["token"] != ""
-			new_acc .= Parsed["token"]
+		new_acc .= Parsed["token"]
 		if Parsed["done"]
 			state["done"] := true
 	}
@@ -1414,7 +1374,7 @@ _LLM_Ollama_ConsumeStreamChunk(chunk, state, on_partial) {
  * @param {Object} handle - The handle returned by LLM_OllamaGenerate_Streaming.
  */
 LLM_OllamaCancelStream(handle) {
-	if (handle == "" or !IsObject(handle))
+	if !IsObject(handle)
 		return
 	handle.Cancelled := true
 	; Deferred for the same reason as the async cancellation: this is reached from
@@ -1426,7 +1386,7 @@ LLM_OllamaCancelStream(handle) {
 }
 
 _LLM_Ollama_CleanupStreamFiles(handle) {
-	if (handle == "" or !IsObject(handle))
+	if !IsObject(handle)
 		return
 	LLM_CurlCleanupPaths([handle.TmpPayload, handle.TmpStdout, handle.TmpHeaders])
 }
