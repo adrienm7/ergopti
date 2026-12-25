@@ -651,9 +651,12 @@ class OllamaManagedBootstrap {
 	}
 
 	_IntentMatches(Expected, Current) {
-		for Name, Value in Expected
-			if Type(Current.Get(Name, "")) != Type(Value) || Current[Name] != Value
+		for Name, Value in Expected {
+			; Absent reads as empty, as it does when the intent is captured.
+			Held := Current.Get(Name, "")
+			if Type(Held) != Type(Value) || Held != Value
 				return false
+		}
 		return true
 	}
 

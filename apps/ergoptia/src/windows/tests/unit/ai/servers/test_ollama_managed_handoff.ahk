@@ -118,4 +118,15 @@ _NBC_Intent(Rig) {
 	AssertEqual(false, Flow._ConfigCurrent(_NBC_Source("other"), Rig.Menu, 5), "a handoff admits its own image alone")
 	AssertEqual(false, Flow._ConfigCurrent(_NBC_Source("on"), On, 5))
 }
+; The captured intent reads a value the menu does not hold as empty: so must
+; every later comparison, or the install ends on the menu it started from.
+_NBC_IntentIncomplete(Rig) {
+	Rig.Menu.Delete("api_entry_id")
+	AssertEqual(true, Rig.Flow._Current(), "a value the menu never held is the empty one captured")
+	Rig.Menu["api_entry_id"] := "entry"
+	AssertEqual(false, Rig.Flow._Current())
+	Rig.Menu.Delete("api_entry_id"), Rig.Menu.Delete("enabled")
+	AssertEqual(false, Rig.Flow._Current(), "an absent switch is not a switch that is off")
+}
+Test("managed custody: a menu without an API entry keeps the flow it started", _NBC_WithSource.Bind(_NBC_IntentIncomplete))
 Test("managed custody: a changed AI intent withdraws the flow, type included", _NBC_WithSource.Bind(_NBC_Intent))
