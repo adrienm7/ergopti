@@ -1002,6 +1002,9 @@ _LLM_Deps_State := "ready"
 #Include unit/core/process/test_lifecycle_app_events.ahk
 #Include unit/core/process/test_lifecycle_focus.ahk
 #Include unit/core/process/test_lifecycle_handles.ahk
+#Include unit/core/process/test_uia_probe_requests.ahk
+#Include unit/core/process/test_uia_probe_caret.ahk
+#Include unit/core/process/test_uia_probe_follow.ahk
 #Include unit/core/process/test_system_programs_open.ahk
 #Include unit/core/process/test_program_inventory.ahk
 #Include unit/core/logger/test_native_write.ahk
