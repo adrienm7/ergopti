@@ -47,6 +47,7 @@ return {
 	"tests.unit.ai.engine.prediction.engine_input.test_engine_a_sequential",
 	"tests.unit.ai.engine.prediction.engine_input.test_engine_a_timers",
 	"tests.unit.ai.engine.prediction.engine_input.test_engine_a_tone",
+	"tests.unit.ai.engine.prediction.engine_input.test_engine_refusals_after_the_end",
 	"tests.unit.ai.engine.prediction.engine_output.test_engine_b_acceptance",
 	"tests.unit.ai.engine.prediction.engine_output.test_engine_b_agent_answers",
 	"tests.unit.ai.engine.prediction.engine_output.test_engine_b_agent_followup",
