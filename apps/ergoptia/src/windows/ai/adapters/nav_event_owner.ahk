@@ -410,9 +410,7 @@ LLM_NavEventOwner_Stop(PreserveResumeIntent := false, ForceLifecycleReset := fal
 			StopPending := StopResult is Map && StopResult.Get("pending", false) == true
 				&& StopResult.Get("stopped", false) != true
 		} catch as Err {
-			PreviousCritical := Critical("On")
-			try _LLM_NavEventOwnerStopping := false
-			finally Critical(PreviousCritical)
+			_LLM_NavEventOwnerStopping := false
 			_LLM_NavEventOwnerReport(_LLM_NavEventOwnerStopExceptionDetail(Err))
 			return false
 		}
@@ -429,9 +427,7 @@ LLM_NavEventOwner_Stop(PreserveResumeIntent := false, ForceLifecycleReset := fal
 			return false
 		}
 		if !Stopped {
-			PreviousCritical := Critical("On")
-			try _LLM_NavEventOwnerStopping := false
-			finally Critical(PreviousCritical)
+			_LLM_NavEventOwnerStopping := false
 			if StopFailure == ""
 				StopFailure := "stage=native_stop outcome=refused result_type=" . Type(StopResult)
 					. " result_code=" . (StopResult is Integer ? StopResult : "unavailable")
@@ -461,7 +457,6 @@ LLM_NavEventOwner_Stop(PreserveResumeIntent := false, ForceLifecycleReset := fal
 			_LLM_NavEventOwnerPort := 0
 			_LLM_NavEventOwnerWakeFn := 0
 			_LLM_NavEventOwnerServiceFn := 0
-			_LLM_NavEventOwnerServiceArmed := false
 			_LLM_NavEventOwnerRecords := Map()
 			_LLM_NavEventOwnerProfileOwners := Map()
 			_LLM_NavEventOwnerActiveProfileToken := 0
@@ -542,9 +537,7 @@ _LLM_NavEventOwnerRecoverPendingStop() {
 				ResumePlan, ResumePort, true)
 		return true
 	} finally {
-		PreviousCritical := Critical("On")
-		try _LLM_NavEventOwnerPendingStopRecovery := false
-		finally Critical(PreviousCritical)
+		_LLM_NavEventOwnerPendingStopRecovery := false
 	}
 }
 
@@ -577,9 +570,7 @@ _LLM_NavEventOwnerRecoverStartRollback() {
 				ResumePlan, ResumePort, true)
 		return true
 	} finally {
-		PreviousCritical := Critical("On")
-		try _LLM_NavEventOwnerPendingStopRecovery := false
-		finally Critical(PreviousCritical)
+		_LLM_NavEventOwnerPendingStopRecovery := false
 	}
 }
 
@@ -592,7 +583,6 @@ _LLM_NavEventOwnerQuarantineNow(RespectBackoff := false) {
 	global _LLM_NavEventOwnerLifecycleResumePort
 	global _LLM_NavEventOwnerLastQuarantineStopAttemptTick
 	global LLM_NAV_EVENT_OWNER_QUARANTINE_RETRY_MS
-	OwnsRecovery := false
 	PreviousCritical := Critical("On")
 	try {
 		if !_LLM_NavEventOwnerQuarantined
@@ -616,7 +606,6 @@ _LLM_NavEventOwnerQuarantineNow(RespectBackoff := false) {
 		; Reserve the terminal edge before leaving Critical so a wake cannot claim
 		; a queued receipt between this debt check and the native Stop call
 		_LLM_NavEventOwnerPendingStopRecovery := true
-		OwnsRecovery := true
 	} finally Critical(PreviousCritical)
 	try {
 		HasResumeIntent := ResumePlan is Array
@@ -625,22 +614,16 @@ _LLM_NavEventOwnerQuarantineNow(RespectBackoff := false) {
 			_LLM_NavEventOwnerReport(
 				"Navigation event owner quarantine stop was not acknowledged.")
 		if Stopped && HasResumeIntent {
-			PreviousCritical := Critical("On")
-			try CanRestart := !A_IsSuspended
+			CanRestart := !A_IsSuspended
 				&& !_LLM_NavEventOwnerLifecycleQuiesced
 				&& _LLM_NavEventOwnerPendingStopRecovery
-			finally Critical(PreviousCritical)
 			if CanRestart
 				return _LLM_NavEventOwnerRestartLifecyclePlan(
 					ResumePlan, ResumePort, true)
 		}
 		return Stopped
 	} finally {
-		if OwnsRecovery {
-			PreviousCritical := Critical("On")
-			try _LLM_NavEventOwnerPendingStopRecovery := false
-			finally Critical(PreviousCritical)
-		}
+		_LLM_NavEventOwnerPendingStopRecovery := false
 	}
 }
 
@@ -877,15 +860,13 @@ LLM_NavEventOwner_QuiesceForLifecycle(Suspended) {
 		Succeeded := TimerReady
 	}
 	if Succeeded && Started {
-		PreviousCritical := Critical("On")
-		try Succeeded := !A_IsSuspended
+		Succeeded := !A_IsSuspended
 			&& _LLM_NavEventOwnerStarted
 			&& !_LLM_NavEventOwnerQuarantined
 			&& !_LLM_NavEventOwnerStopping
 			&& !_LLM_NavEventOwnerStopPending
 			&& !_LLM_NavEventOwnerPendingStopRecovery
 			&& _LLM_NavEventOwnerRuntimeEpoch == RuntimeEpoch
-		finally Critical(PreviousCritical)
 	}
 	if Succeeded {
 		if Suspended {
@@ -1009,9 +990,7 @@ _LLM_NavEventOwnerRestartLifecyclePlan(Plan, Port := 0,
 		return false
 	} finally {
 		if OwnsRecovery {
-			PreviousCritical := Critical("On")
-			try _LLM_NavEventOwnerPendingStopRecovery := false
-			finally Critical(PreviousCritical)
+			_LLM_NavEventOwnerPendingStopRecovery := false
 		}
 	}
 }
@@ -1945,9 +1924,7 @@ _LLM_NavEventOwnerDrain(RenderFn := 0, DegradeFn := 0, ProfileSelectFn := 0,
 			if !(Receipt is Map)
 				break
 			if Receipt.Get("action", 0) == 3 {
-				PreviousCritical := Critical("On")
-				try _LLM_NavEventOwnerClaimedReceipt := Receipt
-				finally Critical(PreviousCritical)
+				_LLM_NavEventOwnerClaimedReceipt := Receipt
 				if !_LLM_NavEventOwnerApplyProfileReceipt(
 						Receipt, ProfileSelectFn)
 					break
