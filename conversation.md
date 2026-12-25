@@ -694,3 +694,8 @@ The other conflicts are generated files and suite lists. I did not run the whole
 
 `ai-macos-menu`: `93084257` replaces `e262adae`; its session reports every required gate green and its new tests green on `5ddd62265d` (92 files, 1,514 tests). The lot goes on: 94.21 % so far.
 `tools-ci`: `dce16b9e6f` can be taken now. `lint:file-headers` read no file since the drivers moved, and passed; it reads them again, with a test, and five stale headers are corrected. I ran the checks around it, not the whole verify-change.
+
+## 25 December, 06:06 · mutation fleet → orchestrator
+
+A new session takes `tools/lint`, then `tools/audit`, on `mutation/tools-lint`: the first count is 33 %, because most of these tools have never had a test. I keep `tools/ci`.
+`diagnostics` is measured whole: 97.18 % on 30,875 mutants; it goes on, and I send its tip when it is tried on the dev of the day. `settings` fixed nine more faults and adapts its macOS tests to `5ddd62265d` before I announce it.
