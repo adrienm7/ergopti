@@ -552,6 +552,132 @@
 			"original": "28",
 			"replacement": "29",
 			"reason": "A larger ceiling on the diff listing only accepts more bytes than a range lists."
+		},
+		{
+			"file": "{tools}/ci/shipped-av-surface.cjs",
+			"source": "return encoded.slice(Math.ceil((shift * 4) / 3), encoded.length - 4);",
+			"original": "4",
+			"replacement": "5",
+			"reason": "One more tail character dropped only shortens the signature; every encoding of the whole sentence holds both."
+		},
+		{
+			"file": "{tools}/ci/shipped-av-surface.cjs",
+			"source": "const kind = magicOf(Buffer.from(match[0].slice(0, 16), 'base64'));",
+			"original": "16",
+			"replacement": "17",
+			"reason": "One more character or byte decodes the same header: no magic is longer than four bytes."
+		},
+		{
+			"file": "{tools}/ci/shipped-av-surface.cjs",
+			"source": "const kind = magicOf(Buffer.from(match[0].slice(0, 16), 'hex'));",
+			"original": "16",
+			"replacement": "17",
+			"reason": "One more character or byte decodes the same header: no magic is longer than four bytes."
+		},
+		{
+			"file": "{tools}/ci/shipped-av-surface.cjs",
+			"source": ".slice(0, 8)",
+			"original": "8",
+			"replacement": "9",
+			"reason": "One more character or byte decodes the same header: no magic is longer than four bytes."
+		},
+		{
+			"file": "{tools}/ci/shipped-av-surface.cjs",
+			"source": "at = text.indexOf(sentence, at + 1);",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The sentence cannot overlap itself, so starting the next search one character later finds the same places."
+		},
+		{
+			"file": "{tools}/ci/shipped-av-surface.cjs",
+			"source": "if (rule.kind === 'pattern') new RegExp(rule.pattern, 'gi');",
+			"original": "rule.kind === 'pattern'",
+			"replacement": "true",
+			"reason": "The expression is only compiled to refuse a malformed one; a flag, or compiling an absent expression, refuses nothing more."
+		},
+		{
+			"file": "{tools}/ci/shipped-av-surface.cjs",
+			"source": "if (rule.kind === 'pattern') new RegExp(rule.pattern, 'gi');",
+			"original": "'gi'",
+			"replacement": "''",
+			"reason": "The expression is only compiled to refuse a malformed one; a flag, or compiling an absent expression, refuses nothing more."
+		},
+		{
+			"file": "{tools}/ci/shipped-av-surface.cjs",
+			"source": "if (rule.kind === 'file_type') new RegExp(rule.extensions, 'i');",
+			"original": "rule.kind === 'file_type'",
+			"replacement": "true",
+			"reason": "The expression is only compiled to refuse a malformed one; a flag, or compiling an absent expression, refuses nothing more."
+		},
+		{
+			"file": "{tools}/ci/shipped-av-surface.cjs",
+			"source": "if (rule.kind === 'file_type') new RegExp(rule.extensions, 'i');",
+			"original": "'i'",
+			"replacement": "''",
+			"reason": "The expression is only compiled to refuse a malformed one; a flag, or compiling an absent expression, refuses nothing more."
+		},
+		{
+			"file": "{tools}/ci/shipped-av-surface.cjs",
+			"source": "if (rule.kind === 'temp_staging') {",
+			"original": "rule.kind === 'temp_staging'",
+			"replacement": "true",
+			"reason": "The expression is only compiled to refuse a malformed one; a flag, or compiling an absent expression, refuses nothing more."
+		},
+		{
+			"file": "{tools}/ci/shipped-av-surface.cjs",
+			"source": "new RegExp(rule.temp, 'i');",
+			"original": "'i'",
+			"replacement": "''",
+			"reason": "The expression is only compiled to refuse a malformed one; a flag, or compiling an absent expression, refuses nothing more."
+		},
+		{
+			"file": "{tools}/ci/shipped-av-surface.cjs",
+			"source": "new RegExp(rule.executable, 'i');",
+			"original": "'i'",
+			"replacement": "''",
+			"reason": "The expression is only compiled to refuse a malformed one; a flag, or compiling an absent expression, refuses nothing more."
+		},
+		{
+			"file": "{tools}/ci/shipped-av-surface.cjs",
+			"source": "maxBuffer: 1 << 28",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A larger ceiling on the listing only accepts more bytes than the repository lists."
+		},
+		{
+			"file": "{tools}/ci/shipped-av-surface.cjs",
+			"source": "maxBuffer: 1 << 28",
+			"original": "28",
+			"replacement": "29",
+			"reason": "A larger ceiling on the listing only accepts more bytes than the repository lists."
+		},
+		{
+			"file": "{tools}/ci/shipped-av-surface.cjs",
+			"source": "spawnSync(command, [...prefix, '--version'], { encoding: 'utf8' }).status === 0",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "The output is only read as a status, as JSON or as ASCII text, which a buffer gives alike."
+		},
+		{
+			"file": "{tools}/ci/shipped-av-surface.cjs",
+			"source": "encoding: 'utf8',",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "The output is only read as a status, as JSON or as ASCII text, which a buffer gives alike."
+		},
+		{
+			"file": "{tools}/ci/shipped-av-surface.cjs",
+			"source": "'utf8'",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "The output is only read as a status, as JSON or as ASCII text, which a buffer gives alike."
+		},
+		{
+			"file": "{tools}/ci/shipped-av-surface.cjs",
+			"source": "const policy = JSON.parse(fs.readFileSync(POLICY_PATH, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "The output is only read as a status, as JSON or as ASCII text, which a buffer gives alike."
 		}
 	]
 }

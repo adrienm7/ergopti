@@ -279,7 +279,9 @@ function theCommandPassesOrNamesTheFiles(root) {
 		/^\[OK\] shipped antivirus surface: [1-9]\d* shipped files \(Windows [1-9]\d*, macOS [1-9]\d*, Linux [1-9]\d*\) and [1-9]\d* tracked files$/m;
 	assert.match(passed.stdout, counted);
 	const stub = path.join(root, 'policy.cjs');
-	const strict = policy(rule({ id: 'strict', pattern: 'MODULE', scope: 'tracked' }));
+	// One single finding is enough to fail.
+	const only = { id: 'strict', kind: 'file_type', extensions: '^README\\.md$', scope: 'tracked' };
+	const strict = policy(rule(only));
 	fs.writeFileSync(
 		stub,
 		`const fs = require('node:fs');
@@ -295,7 +297,8 @@ fs.readFileSync = (file, ...more) =>
 		maxBuffer: 1 << 26
 	});
 	assert.equal(failed.status, 1);
-	assert.match(failed.stderr, /^\[FAIL\] shipped antivirus surface:\n  strict: /);
+	const expected = `[FAIL] shipped antivirus surface:\n  strict: README.md (README.md) — ${why}\n`;
+	assert.equal(failed.stderr, expected);
 	assert.doesNotMatch(failed.stdout, /\[OK\]/);
 }
 
