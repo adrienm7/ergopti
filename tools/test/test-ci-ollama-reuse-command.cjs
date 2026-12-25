@@ -186,6 +186,8 @@ function theRunQualifiesItsOwnWhenNothingIsKept() {
 	);
 	assert.equal(done.environment, '');
 	assert.equal(done.inputs, null);
+	// With nothing kept, the Apple silicon inputs are still waited for.
+	assert.deepEqual(done.calls[2], ['qualify', ['arm64', 'amd64']]);
 	assert.ok(done.stdout.startsWith(`No earlier run kept ${NAME}: this run qualifies its own\n`));
 	assert.ok(done.stdout.endsWith('ready: one-arm, one-intel\n'), done.stdout);
 	// A stable release does not look; with nothing to download it says nothing.
