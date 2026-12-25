@@ -105,11 +105,11 @@ global _UC_PendingHost := 0
 ; @returns {Boolean} shown
 UpdateCheck_Begin(Request, Current) {
 	ManagedNetworkTerminalFailure.Retire("updater_check")
-	global _UC_RequestId, _UC_Release
+	global _UC_RequestId, _UC_State, _UC_Release
 	_UC_RequestId := Request.RequestId
 	_UC_Release := 0
-	return _UpdateCheck_Present(Map("state", "checking", "channel", Request.Channel,
-		"current", Current, "latest", "", "others", []), true)
+	_UC_State := Map("state", "checking", "channel", Request.Channel, "current", Current, "others", [])
+	return _UpdateCheck_Present(_UC_State, true)
 }
 
 ; Shows the answer of one manual check. The answer of another check (superseded
@@ -146,12 +146,10 @@ UpdateCheck_ShowResult(Request, Answer) {
 		Phase := Failure["state"]
 		State["state"] := Phase
 		State["reason_key"] := Key
-		; A missing network or an unavailable service is no error: neither
-		; Report nor today's log is offered for it
-		if (Phase == "error") {
-			State["detail"] := Key == UC_REASONS[Reason] ? Answer.Get("detail", "") : ""
-			State["log_path"] := LoggerTodayLogPath()
-		}
+		; The page is given these two for an error only: a missing network or an
+		; unavailable service is none (_UpdateCheck_StateJson, UC_PAGE_ACTIONS)
+		State["detail"] := Key == UC_REASONS[Reason] ? Answer.Get("detail", "") : ""
+		State["log_path"] := LoggerTodayLogPath()
 		_UpdateCheck_AddHealth(State)
 	}
 	Release := (Phase == "available") ? Answer["release"] : 0
@@ -295,7 +293,7 @@ _UpdateCheck_StateJson(State) {
 	}
 	Json := '{"type":"state","state":' . JsonStringLiteral(State["state"])
 		. ',"channel":' . JsonStringLiteral(State["channel"])
-		. ',"current":' . JsonStringLiteral(State.Get("current", ""))
+		. ',"current":' . JsonStringLiteral(State["current"])
 		. ',"latest":' . JsonStringLiteral(State.Get("latest", ""))
 		. ',"others":[' . Others . ']'
 	if State.Get("check_only", false)
@@ -346,10 +344,10 @@ _UpdateCheck_StateJson(State) {
 ; @param ActionOwner {Object} Optional exact answer captured at dispatch; direct
 ;   synchronous callers capture the current answer at entry.
 ; @param Url {String} The clicked link of an open_url action.
-; @returns {Map} { ok, missing, closed }
+; @returns {Map} { ok, closed }
 UpdateCheck_Perform(Name, Channel := "", Effects := 0, BornSuspended := false, ActionOwner := unset, Url := "") {
 	global UC_PAGE_ACTIONS, UC_INSTALL_ACTIONS
-	Outcome := Map("ok", false, "missing", false, "closed", false)
+	Outcome := Map("ok", false, "closed", false)
 	Owner := IsSet(ActionOwner) ? ActionOwner : _UpdateCheck_CaptureActionOwner()
 	if !UC_PAGE_ACTIONS.Has(Name) || !_UpdateCheck_ActionCurrent(Owner)
 		return Outcome
@@ -474,13 +472,12 @@ _UpdateCheck_NewWindow() {
 }
 
 ; Shows a state in the open window, or opens the window.
-; @param State {Map}
+; @param State {Map} The window's state, which its caller has published.
 ; @param Reopen {Boolean} A new manual check: an open window is presented again.
 ; @param Current {Func|0} Optional exact-state publication predicate.
 ; @returns {Boolean} shown
 _UpdateCheck_Present(State, Reopen, Current := 0) {
-	global _UC_State, _UC_ResetDone, _UC_PresentFn, _UC_Gui
-	_UC_State := State
+	global _UC_ResetDone, _UC_PresentFn, _UC_Gui
 	if HasMethod(_UC_PresentFn, "Call") {
 		Accepted := _UC_PresentFn.Call(State) ? true : false
 		return Accepted && (!IsObject(Current) || Current.Call())
@@ -598,15 +595,13 @@ _UpdateCheck_Open() {
 			Retired := Failed || !_UpdateCheck_StartupCurrent(Host)
 			if Retired
 				_UpdateCheck_QueueHost(Host)
-			if _UC_PendingHost == Host
-				_UC_PendingHost := 0
+			; An opening that interrupted this one has ended: no other host is pending.
+			_UC_PendingHost := 0
 		} finally Critical(PreviousCritical)
 		if Retired
 			Host.gui.Hide()
 		_UpdateCheck_RetireHosts()
 	}
-	if !Failed
-		return false
 	; The environment's boot pumps messages: a window the user closed meanwhile
 	; stays closed and a window opened since then speaks for itself. A refused
 	; controller close still owns its HWND: its record stays retryable.
@@ -788,13 +783,12 @@ _UpdateCheck_Act(Name, Channel, BornSuspended, Effects, Owner, Url) {
 	try Outcome := UpdateCheck_Perform(Name, Channel, Effects, BornSuspended, Owner, Url)
 	catch as Err {
 		LoggerError("UpdateCheck", "The update-check action '{1}' failed: {2}", Name, Err.Message)
-		Outcome := Map("ok", false, "missing", false, "closed", false)
+		Outcome := Map("ok", false, "closed", false)
 	}
 	if Outcome["closed"] || !_UpdateCheck_ActionCurrent(Owner)
 		return
 	_UpdateCheck_Send('{"type":"action","action":' . JsonStringLiteral(Name)
-		. ',"ok":' . (Outcome["ok"] ? "true" : "false")
-		. ',"missing":' . (Outcome["missing"] ? "true" : "false") . '}')
+		. ',"ok":' . (Outcome["ok"] ? "true" : "false") . ',"missing":false}')
 }
 
 ; Whether a failed check is still the one the window shows.

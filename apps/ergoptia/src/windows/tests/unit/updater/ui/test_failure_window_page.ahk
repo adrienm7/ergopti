@@ -109,9 +109,13 @@ _UFP_WrongDocuments(State, Browser) {
 	AssertTrue(Host.Ready)
 	AssertEqual(Own, Host.DocumentUrl)
 	; Once the page is known, the same page loaded again is another document.
+	Arm := Host.TimerFn, Timers := _UFP_NoteTimers(Host)
 	AssertTrue(_UFW_Show(State))
 	Page.Address := StrReplace(Own, "cb=" . Digits, "cb=1" . Digits)
-	TestTimerTurn()
+	AssertTrue(Timers.Length > 0)
+	for Timer in Timers.Clone()
+		Timer.Callback.Call()
+	Host.TimerFn := Arm
 	AssertEqual(1, Page.Scripts.Length, "a page the user cannot be shown gets no failure")
 	Page.Post(_UFW_Message(Host, "failure_action", "retry"))
 	Page.Address := StrReplace(Own, "ui/", "UI/")
@@ -130,9 +134,12 @@ _UFP_UnreadableDocument(State, Browser) {
 	Page.Alive := true
 	Page.Loaded()
 	AssertEqual(1, Page.Scripts.Length)
+	Arm := Host.TimerFn, Timers := _UFP_NoteTimers(Host)
 	AssertTrue(_UFW_Show(State))
 	Page.Alive := false
-	TestTimerTurn()
+	for Timer in Timers.Clone()
+		Timer.Callback.Call()
+	Host.TimerFn := Arm
 	AssertEqual(1, Page.Scripts.Length)
 	Page.Post(_UFW_Message(Host, "failure_action", "retry"))
 	AssertEqual(0, State["retries"])

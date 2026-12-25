@@ -810,6 +810,7 @@ InstallSendNoOps()
 #Include unit/updater/ui/test_failure_window.ahk
 #Include unit/updater/ui/test_failure_window_page.ahk
 #Include unit/updater/ui/test_terminal_failure.ahk
+#Include unit/updater/ui/test_failure_window_ends.ahk
 #Include unit/updater/engine/test_download_failure.ahk
 #Include unit/updater/engine/test_download_ends.ahk
 #Include unit/updater/engine/test_download_completion.ahk
@@ -2627,6 +2628,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/updater/ui/test_update_check_window.ahk
 #Include unit/updater/ui/test_update_check_page.ahk
 #Include unit/updater/ui/test_update_check_answers.ahk
+#Include unit/updater/ui/test_update_check_ends.ahk
 #Include unit/updater/ui/test_versions_window.ahk
 #Include unit/updater/ui/test_versions_bridge.ahk
 #Include unit/updater/ui/test_versions_fetch.ahk
@@ -2634,6 +2636,8 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/updater/ui/test_windows_at_start.ahk
 #Include unit/updater/ui/test_versions_install.ahk
 #Include unit/updater/ui/test_versions_restore.ahk
+#Include unit/updater/ui/test_versions_reopened.ahk
+#Include unit/updater/ui/test_versions_loads.ahk
 #Include meta/updater/test_manual_check_uses_dialog.ahk
 #Include unit/diagnostics/ui/healthcheck/test_os_name_windows11.ahk
 #Include unit/diagnostics/ui/healthcheck/test_issues_from_errors_file.ahk

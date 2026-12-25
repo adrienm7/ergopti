@@ -116,8 +116,7 @@ Changelog_Open(Channel) {
 }
 
 _CLW_OpenCapturedRequest(Channel, Request) {
-	global _CLW_Gui, _CLW_Channel, _CLW_Ready, _CLW_Queue
-	global _CLW_Request
+	global _CLW_Gui, _CLW_Channel, _CLW_Request
 	if !_Updater_RequestMayPublish(Request)
 		return
 
@@ -134,8 +133,6 @@ _CLW_OpenCapturedRequest(Channel, Request) {
 
 	_CLW_Channel := Channel
 	_CLW_Request := Request
-	_CLW_Ready   := false
-	_CLW_Queue   := []
 
 	; There is no native Versions window: without WebView2 the opening refuses
 	; in words before building anything (maintainer decision 2026-11-21).
@@ -194,10 +191,9 @@ _CLW_BuildWindow(Channel, Request) {
 			Published := true
 		}
 	} finally Critical(PreviousCritical)
-	if !Published {
-		g.Destroy()
+	; A window that never appeared goes with this last reference to it.
+	if !Published
 		return
-	}
 	try g.Show("w860 h620")
 	catch as Err {
 		; Native destruction during Show is an ordinary retired opening.
@@ -344,7 +340,7 @@ _CLW_BuildWindow(Channel, Request) {
  * @param {object} Context - Optional immutable fetch context.
  */
 _CLW_Eval(Js, Context := unset) {
-	global _CLW_Ready, _CLW_Queue, _CLW_WindowEpoch
+	global _CLW_Queue, _CLW_WindowEpoch
 	global UPDATER_REQUEST_POLICY_ALLOW
 	PreviousCritical := Critical("On")
 	try {
@@ -366,8 +362,7 @@ _CLW_Eval(Js, Context := unset) {
 		_Updater_RequestMayPublish(Context.Request)
 		return false
 	}
-	if _CLW_Ready
-		SetTimer(_CLW_RunQueue, -1)
+	SetTimer(_CLW_RunQueue, -1)
 	return true
 }
 
@@ -493,11 +488,10 @@ _CLW_OnWebMessage(ExpectedWindowEpoch, ExpectedSession, ExpectedSource, Handler,
 		_CLW_ReportRejectedBridgeMessage()
 		return
 	}
-	; Capture entry-time pause provenance before the COM read can pump messages.
+	; Capture entry-time pause provenance before the COM read can pump messages. A
+	; message that cannot be read is empty, which is no JSON.
 	Envelope := _Updater_ReadManualBridgeMessage(
 		() => Args.TryGetWebMessageAsString())
-	if !Envelope.Ok
-		return
 	if !_CLW_BridgeSessionIsCurrent(ExpectedWindowEpoch, ExpectedSession)
 		return
 	Request := Envelope.Request
@@ -737,11 +731,6 @@ _CLW_NetworkOffline(Context) {
 ; budget so a wedged request can never leave a timer running forever.
 _CLW_PollFetch(Req, Context, Polls) {
 	global UPDATER_ASYNC_POLL_MS, CHANGELOG_SOURCE_TIMEOUT_MS
-	if !_CLW_RequestIsCurrent(Context) {
-		_CLW_AbortRequest(Req)
-		_CLW_ReleaseActiveRequest(Context)
-		return
-	}
 	Channel := Context.Channel
 
 	failed := false
@@ -1099,7 +1088,6 @@ _CLW_ReloadRestoredConfiguration(Attempt, *) {
 		Attempt.state := "launching"
 	} finally Critical(PreviousCritical)
 	if !_ConfigWriteTerminalOwnsExact(Attempt.bundle, Attempt.path) {
-		Attempt.state := "retired"
 		LoggerWarn("Changelog", "A queued restore reload no longer owns its exact terminal bundle.")
 		return false
 	}
@@ -1154,12 +1142,11 @@ _CLW_RestoreReloadRefused(Attempt, Reason) {
 ; ==========================
 
 _CLW_NewBridgeSessionToken() {
-	Guid := Buffer(16, 0)
+	Guid := Buffer(16)
 	if DllCall("ole32\CoCreateGuid", "Ptr", Guid, "Int") != 0
 		throw Error("Could not allocate a changelog bridge session GUID")
-	Text := Buffer(78, 0)
-	if DllCall("ole32\StringFromGUID2", "Ptr", Guid, "Ptr", Text,
-			"Int", 39, "Int") <= 0
+	Text := Buffer(78)
+	if !DllCall("ole32\StringFromGUID2", "Ptr", Guid, "Ptr", Text, "Int", 39, "Int")
 		throw Error("Could not format the changelog bridge session GUID")
 	return StrLower(RegExReplace(StrGet(Text.Ptr, "UTF-16"), "[{}-]"))
 }
@@ -1196,8 +1183,7 @@ _CLW_ReportRejectedBridgeMessage() {
  */
 _CLW_BeginWindowSession() {
 	global _CLW_WindowEpoch, _CLW_RequestEpoch, _CLW_ResetDone
-	global _CLW_ActiveRequest, _CLW_ActiveRequestEpoch
-	global _CLW_BridgeSessionToken, _CLW_BridgeRejectionReported
+	global _CLW_ActiveRequest, _CLW_BridgeSessionToken, _CLW_BridgeRejectionReported
 	NewSession := _CLW_NewBridgeSessionToken()
 	PreviousCritical := Critical("On")
 	try {
@@ -1206,7 +1192,6 @@ _CLW_BeginWindowSession() {
 		_CLW_RequestEpoch += 1
 		OldRequest := _CLW_ActiveRequest
 		_CLW_ActiveRequest := 0
-		_CLW_ActiveRequestEpoch := 0
 		_CLW_BridgeSessionToken := NewSession
 		_CLW_BridgeRejectionReported := false
 		WindowEpoch := _CLW_WindowEpoch
@@ -1231,8 +1216,7 @@ _CLW_InvalidateWindowSession() {
  * @returns {object} Bound window/request epochs and channel.
  */
 _CLW_BeginFetchRequest(Channel, Request := unset, ExpectedWindowEpoch := 0) {
-	global _CLW_WindowEpoch, _CLW_RequestEpoch
-	global _CLW_ActiveRequest, _CLW_ActiveRequestEpoch
+	global _CLW_WindowEpoch, _CLW_RequestEpoch, _CLW_ActiveRequest
 	global UPDATER_REQUEST_ORIGIN_MANUAL
 	if !IsSet(Request)
 		Request := _Updater_NewRequestContext(UPDATER_REQUEST_ORIGIN_MANUAL)
@@ -1244,16 +1228,12 @@ _CLW_BeginFetchRequest(Channel, Request := unset, ExpectedWindowEpoch := 0) {
 			return 0
 		_CLW_RequestEpoch += 1
 		OldRequest := _CLW_ActiveRequest
-		_CLW_ActiveRequest := 0
-		_CLW_ActiveRequestEpoch := 0
 		Context := {
 			WindowEpoch: _CLW_WindowEpoch,
 			RequestEpoch: _CLW_RequestEpoch,
 			Channel: Channel,
 			Request: Request,
-			Stage: "api",
-			ApiFailure: "",
-			ApiStatus: 0
+			Stage: "api"
 		}
 	} finally {
 		Critical(PreviousCritical)
@@ -1362,7 +1342,7 @@ _CLW_Reset(ExpectedGui := unset, &RetiredEpoch?) {
 	global _CLW_Gui, _CLW_WebView, _CLW_Controller, _CLW_MsgSub, _CLW_Ready, _CLW_Queue, _CLW_ResetDone
 	global _CLW_Request, _CLW_WindowEpoch, _CLW_RequestEpoch
 	global _CLW_ActiveRequest, _CLW_ActiveRequestEpoch
-	global _CLW_BridgeSessionToken, _CLW_BridgeRejectionReported
+	global _CLW_BridgeSessionToken
 	PreviousCritical := Critical("On")
 	try {
 		if _CLW_ResetDone
@@ -1383,7 +1363,6 @@ _CLW_Reset(ExpectedGui := unset, &RetiredEpoch?) {
 		_CLW_ActiveRequest := 0
 		_CLW_ActiveRequestEpoch := 0
 		_CLW_BridgeSessionToken := ""
-		_CLW_BridgeRejectionReported := false
 		_CLW_Gui := unset
 		_CLW_WebView := unset
 		_CLW_Controller := unset
