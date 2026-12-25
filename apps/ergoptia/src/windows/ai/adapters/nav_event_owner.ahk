@@ -173,8 +173,6 @@ LLM_NavEventOwner_EnsureStarted(Port := 0, AllowLifecycleResume := false) {
 	global _LLM_NavEventOwnerWakeMessage, _LLM_NavEventOwnerWakeFn
 	global _LLM_NavEventOwnerServiceFn, _LLM_NavEventOwnerLastStartFailure
 	static OriginalLoader := _LLM_NavEventOwnerNativeEnsureLoaded
-	StartTicket := 0
-	StartEpoch := 0
 	PreviousCritical := Critical("On")
 	try {
 		if A_IsSuspended
@@ -216,7 +214,6 @@ LLM_NavEventOwner_EnsureStarted(Port := 0, AllowLifecycleResume := false) {
 		return false
 	}
 	Published := false
-	PublishedEpoch := 0
 	PreviousCritical := Critical("On")
 	try {
 		Valid := !A_IsSuspended
@@ -346,7 +343,7 @@ LLM_NavEventOwner_Stop(PreserveResumeIntent := false, ForceLifecycleReset := fal
 	global _LLM_NavEventOwnerLastQuarantineStopAttemptTick
 	static OriginalLoader := _LLM_NavEventOwnerNativeEnsureLoaded
 	static OriginalNativeStop := _LLM_NavEventOwnerNativeStop
-	StopScope := 0, PreserveLifecycle := false, AdmissionFailure := ""
+	StopScope := 0, AdmissionFailure := ""
 
 	GuardScope() {
 		if _LLM_NavEventOwnerNativeEnsureLoaded != OriginalLoader
@@ -470,8 +467,7 @@ LLM_NavEventOwner_Stop(PreserveResumeIntent := false, ForceLifecycleReset := fal
 				return false
 			}
 			_LLM_NavEventOwnerSetServiceTimer(false)
-			if IsObject(_LLM_NavEventOwnerWakeFn)
-				try OnMessage(_LLM_NavEventOwnerWakeMessage, _LLM_NavEventOwnerWakeFn, 0)
+			try OnMessage(_LLM_NavEventOwnerWakeMessage, _LLM_NavEventOwnerWakeFn, 0)
 			_LLM_NavEventOwnerRuntimeEpoch += 1
 			_LLM_NavEventOwnerStarted := false
 			_LLM_NavEventOwnerQuarantined := false
@@ -505,19 +501,16 @@ LLM_NavEventOwner_Stop(PreserveResumeIntent := false, ForceLifecycleReset := fal
 			_LLM_NavEventOwnerStopping := false
 			Critical(PreviousCritical)
 		}
-		Unloaded := true
-		try Unloaded := _LLM_NavEventOwnerNativeUnload()
-		catch
-			Unloaded := false
+		Unloaded := _LLM_NavEventOwnerNativeUnload()
 		if ShouldStop && Unloaded {
 			try LoggerDebug("KeyboardArbiter", "stage=native_stop outcome=stopped.")
 			_LLM_NavEventOwnerLogHookOrder()
 		}
 		return Unloaded
 	} finally {
-		if StopScope is Map
-			; Original issuer cleanup only; no public own.Call or mutable scope method.
-			Func.Prototype.Call.Call(OriginalLoader, "close_scope", StopScope)
+		; Original issuer cleanup only; no public own.Call or mutable scope method.
+		; It leaves alone what is no scope of its own.
+		Func.Prototype.Call.Call(OriginalLoader, "close_scope", StopScope)
 	}
 }
 
@@ -752,7 +745,7 @@ LLM_NavEventOwner_PrepareShutdown(ProfileSelectFn := 0, Port := 0) {
 		try Drained := _LLM_NavEventOwnerDrain(0, 0, ProfileSelectFn)
 		catch as Err
 			_LLM_NavEventOwnerReport(
-				"Shutdown receipt drain raised an error: " . Err.Message . ".")
+				"Shutdown receipt drain raised an error: " . Err.Message)
 	}
 	TerminalDebt := _LLM_NavEventOwnerHasTerminalDebt()
 	Ready := Drained && !TerminalDebt && _LLM_NavEventOwnerCanStop(Port)
@@ -825,15 +818,6 @@ LLM_NavEventOwner_QuiesceForLifecycle(Suspended) {
 	global _LLM_NavEventOwnerPendingStopRecovery
 	global _LLM_NavEventOwnerRuntimeEpoch
 	global _LLM_NavEventOwnerProfileEffectActive
-	RuntimePlan := 0
-	RuntimePort := 0
-	RuntimeEpoch := 0
-	ResumePlan := 0
-	ResumePort := 0
-	HasResumeIntent := false
-	PendingStopAtResume := false
-	QuarantinedAtResume := false
-	AlreadyQuiesced := false
 	OwnsResumeTransition := false
 	PreviousCritical := Critical("On")
 	try {
@@ -841,10 +825,8 @@ LLM_NavEventOwner_QuiesceForLifecycle(Suspended) {
 				|| _LLM_NavEventOwnerLifecycleResuming
 				|| _LLM_NavEventOwnerProfileEffectActive
 			return false
-		if Suspended && _LLM_NavEventOwnerLifecycleQuiesced {
-			AlreadyQuiesced := true
+		if Suspended && _LLM_NavEventOwnerLifecycleQuiesced
 			return true
-		}
 		if !Suspended {
 			_LLM_NavEventOwnerLifecycleResuming := true
 			OwnsResumeTransition := true
@@ -855,28 +837,18 @@ LLM_NavEventOwner_QuiesceForLifecycle(Suspended) {
 		_LLM_NavEventOwnerLifecycleQuiesced := true
 		Started := _LLM_NavEventOwnerStarted
 		RuntimeEpoch := _LLM_NavEventOwnerRuntimeEpoch
-		if _LLM_NavEventOwnerCommittedPlan is Array
-			RuntimePlan := _LLM_NavEventOwnerCommittedPlan
-		if _LLM_NavEventOwnerPort is Map
-			RuntimePort := _LLM_NavEventOwnerPort
-		if !Suspended {
-			PendingStopAtResume := _LLM_NavEventOwnerStopPending
-			QuarantinedAtResume := _LLM_NavEventOwnerQuarantined
-			if _LLM_NavEventOwnerLifecycleResumePlan is Array {
-				HasResumeIntent := true
-				ResumePlan := _LLM_NavEventOwnerLifecycleResumePlan
-				ResumePort := _LLM_NavEventOwnerLifecycleResumePort
-			} else {
-				ResumePlan := RuntimePlan
-				ResumePort := RuntimePort
-			}
-		}
+		RuntimePlan := _LLM_NavEventOwnerCommittedPlan
+		RuntimePort := _LLM_NavEventOwnerPort
+		OwesStop := _LLM_NavEventOwnerStopPending || _LLM_NavEventOwnerQuarantined
+		HasResumeIntent := _LLM_NavEventOwnerLifecycleResumePlan is Array
+		ResumePlan := HasResumeIntent
+			? _LLM_NavEventOwnerLifecycleResumePlan : RuntimePlan
+		ResumePort := HasResumeIntent
+			? _LLM_NavEventOwnerLifecycleResumePort : RuntimePort
 	} finally Critical(PreviousCritical)
-	if AlreadyQuiesced
-		return true
 	KeepQuiesced := false
 	try {
-	if !Suspended && (PendingStopAtResume || QuarantinedAtResume) {
+	if !Suspended && OwesStop {
 		; Stop either committed its fail-open drain or failed to prove teardown
 		; before the AHK pause ended. Resume must first let the retained service
 		; finish receipts/repaints and the exact Stop/replay debt. Never unsuspend
@@ -886,7 +858,7 @@ LLM_NavEventOwner_QuiesceForLifecycle(Suspended) {
 		catch as Err
 			_LLM_NavEventOwnerReport(
 				"Quarantined navigation-owner service could not resume: "
-				. Err.Message . ".")
+				. Err.Message)
 		if !TimerReady
 			_LLM_NavEventOwnerReport(
 				"Quarantined navigation-owner service was not re-armed on resume.")
@@ -897,7 +869,6 @@ LLM_NavEventOwner_QuiesceForLifecycle(Suspended) {
 	; rebuilt before a later resume can claim success.
 	if !Suspended && HasResumeIntent {
 		if Started {
-			StoppedPendingOwner := false
 			try StoppedPendingOwner := LLM_NavEventOwner_Stop(true)
 			catch
 				return false
@@ -910,7 +881,7 @@ LLM_NavEventOwner_QuiesceForLifecycle(Suspended) {
 	try Succeeded := LLM_NavEventOwner_SetSuspended(Suspended)
 	catch as Err
 		_LLM_NavEventOwnerReport(
-			"Suspend transition raised an error: " . Err.Message . ".")
+			"Suspend transition raised an error: " . Err.Message)
 	; A raw Suspend can win while the native resume call is interruptible. Its ACK
 	; is stale in that order and must never arm an unsuspended hook under AHK pause.
 	if !Suspended && A_IsSuspended
@@ -920,7 +891,7 @@ LLM_NavEventOwner_QuiesceForLifecycle(Suspended) {
 		try TimerReady := _LLM_NavEventOwnerSetServiceTimer(!Suspended)
 		catch as Err
 			_LLM_NavEventOwnerReport(
-				"Receipt service timer transition failed: " . Err.Message . ".")
+				"Receipt service timer transition failed: " . Err.Message)
 		Succeeded := TimerReady
 	}
 	if Succeeded && Started {
@@ -1018,10 +989,9 @@ _LLM_NavEventOwnerRestartLifecyclePlan(Plan, Port := 0,
 	if !Admitted
 		return false
 	try {
-		Generation := LLM_NavEventOwner_PreparePlan(Plan, Port, true)
-		if (Generation is Integer) && Generation > 0
-				&& LLM_NavEventOwner_CommitPlan(Generation, true) {
-			CanPublish := false
+		; A refused preparation is generation zero, which owns no plan to commit.
+		if LLM_NavEventOwner_CommitPlan(
+				LLM_NavEventOwner_PreparePlan(Plan, Port, true), true) {
 			PreviousCritical := Critical("On")
 			try {
 				CanPublish := !A_IsSuspended
@@ -1087,7 +1057,7 @@ LLM_NavEventOwner_PreparePlan(Plan, Port := 0,
 		catch as Err {
 			_LLM_NavEventOwnerReport(
 				"Navigation event-owner plan preparation failed: "
-				. Err.Message . ".")
+				. Err.Message)
 			return 0
 		}
 		if !(Generation is Integer) || Generation <= 0
@@ -1206,7 +1176,7 @@ LLM_NavEventOwner_BeginTerminalCapture(Token, Port := 0) {
 		? Fn.Call(Token) : _LLM_NavEventOwnerNativeBeginTerminalCapture(Token)
 	catch as Err {
 		_LLM_NavEventOwnerReport(
-			"Terminal keyboard capture admission failed: " . Err.Message . ".")
+			"Terminal keyboard capture admission failed: " . Err.Message)
 		return false
 	}
 	return (Status is Integer) && Status == 1
@@ -1224,7 +1194,7 @@ LLM_NavEventOwner_ReleaseTerminalCapture(Token, Committed, Port := 0) {
 		? Fn.Call(Token) : DefaultFn.Call(Token)
 	catch as Err {
 		_LLM_NavEventOwnerReport(
-			"Terminal keyboard replay failed: " . Err.Message . ".")
+			"Terminal keyboard replay failed: " . Err.Message)
 		return false
 	}
 	return (Status is Integer) && Status == 1
@@ -1448,7 +1418,7 @@ LLM_NavEventOwner_BeginProfileSwap(Plan, Order, Enabled, CandidateIds,
 	catch as Err
 		return _LLM_NavEventOwnerQuarantine(
 			"Profile hotkey owner preparation raised an ambiguous error: "
-			. Err.Message . ".")
+			. Err.Message)
 	; Integer zero is the only explicit pre-fence refusal. Every other malformed
 	; result is ambiguous because the native call may already have armed the
 	; transition before its return boundary failed.
@@ -1502,7 +1472,7 @@ LLM_NavEventOwner_CommitProfileSwap(Transaction) {
 	catch as Err
 		return _LLM_NavEventOwnerQuarantine(
 			"Profile hotkey owner commit raised an error: "
-			. Err.Message . ".")
+			. Err.Message)
 	if !((Status is Integer) && Status == 1)
 		return _LLM_NavEventOwnerQuarantine(
 			"Profile hotkey owner commit was not acknowledged.")
@@ -1539,7 +1509,7 @@ LLM_NavEventOwner_AbortProfileSwap(Transaction) {
 	catch as Err
 		return _LLM_NavEventOwnerQuarantine(
 			"Profile hotkey owner abort raised an error: "
-			. Err.Message . ".")
+			. Err.Message)
 	if !((Status is Integer) && Status == 1)
 		return _LLM_NavEventOwnerQuarantine(
 			"Profile hotkey owner abort was not acknowledged.")
@@ -1645,7 +1615,7 @@ LLM_NavEventOwner_BeginSurfaceSwap(RetiredSurface, PreparedSurface,
 	catch as Err
 		return _LLM_NavEventOwnerQuarantine(
 			"Navigation owner surface preparation raised an error: "
-			. Err.Message . ".")
+			. Err.Message)
 	if (Ticket is Integer) && Ticket == -1 {
 		Transaction["retry"] := true
 		return Transaction
@@ -1671,7 +1641,7 @@ LLM_NavEventOwner_CommitSurfaceSwap(Transaction, KeepRetiredSurface := false) {
 		catch as Err
 			return _LLM_NavEventOwnerQuarantine(
 				"Navigation owner surface commit raised an error: "
-				. Err.Message . ".")
+				. Err.Message)
 		if !((Status is Integer) && Status == 1)
 			return _LLM_NavEventOwnerQuarantine(
 				"Navigation owner surface commit was not acknowledged.")
@@ -1718,7 +1688,7 @@ LLM_NavEventOwner_AbortSurfaceSwap(Transaction) {
 		catch as Err
 			return _LLM_NavEventOwnerQuarantine(
 				"Navigation owner surface abort raised an error: "
-				. Err.Message . ".")
+				. Err.Message)
 		if !((Status is Integer) && Status == 1)
 			return _LLM_NavEventOwnerQuarantine(
 				"Navigation owner surface abort was not acknowledged.")
@@ -1755,7 +1725,7 @@ LLM_NavEventOwner_ClaimAcceptance(Record, Surface, ExpectedActiveIdx) {
 	catch as Err
 		return _LLM_NavEventOwnerQuarantine(
 			"Navigation owner acceptance claim raised an error: "
-			. Err.Message . ".")
+			. Err.Message)
 	if (Status is Integer) && Status == 0
 		return false
 	if !((Status is Integer) && Status == 1)
@@ -2046,7 +2016,7 @@ _LLM_NavEventOwnerDrain(RenderFn := 0, DegradeFn := 0, ProfileSelectFn := 0,
 				catch as Err
 					_LLM_NavEventOwnerReport(
 						"Validation chord insertion could not be armed: "
-						. Err.Message . ".")
+						. Err.Message)
 			}
 			if BreakDrain
 				break
@@ -2135,7 +2105,7 @@ _LLM_NavEventOwnerDrain(RenderFn := 0, DegradeFn := 0, ProfileSelectFn := 0,
 						Degraded := Degrader.Call(Entry.Record)
 				} catch as Err {
 					_LLM_NavEventOwnerReport(
-						"Navigation repaint degradation failed: " . Err.Message . ".")
+						"Navigation repaint degradation failed: " . Err.Message)
 				}
 				if !Degraded
 					_LLM_NavEventOwnerReport(
@@ -2355,7 +2325,7 @@ _LLM_NavEventOwnerPublishCurrentProfileSurface(
 	catch as Err {
 		_LLM_NavEventOwnerReport(
 			"Current profile hotkey owner publication raised an error: "
-			. Err.Message . ".")
+			. Err.Message)
 		return false
 	}
 	return (Status is Integer) && Status == 1
