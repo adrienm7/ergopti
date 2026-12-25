@@ -72,18 +72,20 @@ local NAMED_ENTITIES = { lt = "<", gt = ">", amp = "&", quot = '"', apos = "'" }
 -- ====================================
 -- ====================================
 
---- Keeps hexadecimal integer text from wrapping through Lua 5.4's signed domain.
---- Decimal and floating-point syntax retain the reader's existing number grammar.
+--- An integer attribute, in the spellings Windows takes: signed, decimal or hexadecimal,
+--- within the signed 64-bit range, so none wraps or rounds to another key.
 local function exact_number(value)
-	if type(value) == "string" then
-		local sign, digits = value:match("^%s*([+-]?)0[xX]([%da-fA-F]+)%s*$")
-		if digits then
-			digits = digits:gsub("^0+", ""):upper()
-			if digits == "" then digits = "0" end
-			local limit = sign == "-" and "8000000000000000" or "7FFFFFFFFFFFFFFF"
-			if #digits > #limit or (#digits == #limit and digits > limit) then return nil end
-		end
+	if type(value) ~= "string" then return nil end
+	local above, below = "7FFFFFFFFFFFFFFF", "8000000000000000"
+	local sign, digits = value:match("^%s*([+-]?)0[xX](%x+)%s*$")
+	if not digits then
+		above, below = "9223372036854775807", "9223372036854775808"
+		sign, digits = value:match("^%s*([+-]?)(%d+)%s*$")
 	end
+	if not digits then return nil end
+	digits = digits:gsub("^0+", ""):upper()
+	local limit = sign == "-" and below or above
+	if #digits > #limit or (#digits == #limit and digits > limit) then return nil end
 	return tonumber(value)
 end
 

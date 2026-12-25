@@ -1480,34 +1480,6 @@
 		},
 		{
 			"file": "{ergoptia.shared}/layouts/engine/composer/keylayout.lua",
-			"source": "if digits == \"\" then digits = \"0\" end",
-			"original": "digits == \"\"",
-			"replacement": "false",
-			"reason": "digits is empty only for an all-zero hexadecimal; it is then used only in length comparisons against a 16-digit limit, where a length of 0 and of 1 decide the same, and tonumber reads the original value."
-		},
-		{
-			"file": "{ergoptia.shared}/layouts/engine/composer/keylayout.lua",
-			"source": "if digits == \"\" then digits = \"0\" end",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "digits is empty only for an all-zero hexadecimal; it is then used only in length comparisons against a 16-digit limit, where a length of 0 and of 1 decide the same, and tonumber reads the original value."
-		},
-		{
-			"file": "{ergoptia.shared}/layouts/engine/composer/keylayout.lua",
-			"source": "if digits == \"\" then digits = \"0\" end",
-			"original": "digits = \"0\"",
-			"replacement": "do end",
-			"reason": "digits is empty only for an all-zero hexadecimal; it is then used only in length comparisons against a 16-digit limit, where a length of 0 and of 1 decide the same, and tonumber reads the original value."
-		},
-		{
-			"file": "{ergoptia.shared}/layouts/engine/composer/keylayout.lua",
-			"source": "if digits == \"\" then digits = \"0\" end",
-			"original": "\"0\"",
-			"replacement": "\"\"",
-			"reason": "digits is empty only for an all-zero hexadecimal; it is then used only in length comparisons against a 16-digit limit, where a length of 0 and of 1 decide the same, and tonumber reads the original value."
-		},
-		{
-			"file": "{ergoptia.shared}/layouts/engine/composer/keylayout.lua",
 			"source": "local value_end = text:find(quote, value_start, true)",
 			"original": "true",
 			"replacement": "false",
