@@ -13,10 +13,11 @@ local Doubles = require("tests.support.hotstrings.config_reader_doubles")
 local STAR = "\u{2605}"
 
 local function world()
-	local w = { errors = {}, warns = {}, registered = 0, invalidations = 0 }
+	local w = { errors = {}, warns = {}, debugs = {}, registered = 0, invalidations = 0 }
 	local logger = helpers.make_logger_stub()
 	logger.error = Doubles.collect(w.errors)
 	logger.warn = Doubles.collect(w.warns)
+	logger.debug = Doubles.collect(w.debugs)
 	package.loaded["core.logger.engine.logger"] = logger
 	package.loaded["core.i18n.engine.locale"] = { get = function() return "" end }
 	package.loaded["menu.engine.manifest_menu"] = { get_dynamic_hotstring_families = function()
@@ -229,5 +230,71 @@ helpers.describe("dynamic rules lifecycle: changes and stop (dynamic-rules-stop)
 		other.engine.start(other.keymap)
 		other.shared.set_resolver_error_reporter = function() return false end
 		helpers.assert_eq(other.engine.stop(), false)
+	end)
+end)
+
+helpers.describe("dynamic rules lifecycle: what a failure is called (dynamic-rules-names)", function()
+	helpers.it("names the step that failed (dynamic-rules-names)", function()
+		local w = world()
+		w.keymap.register_interceptor = function() return false end
+		w.engine.start(w.keymap)
+		helpers.assert_true(table.concat(w.errors, "\n"):find("start step 'interceptor registration' failed", 1, true) ~= nil,
+			w.errors[1])
+		local dates = world()
+		dates.shared.register_date_rules = function() error("dates") end
+		helpers.assert_eq(dates.engine.start(dates.keymap), false)
+		helpers.assert_contains(dates.errors[#dates.errors], "rolled back after shared date-rule registration.")
+	end)
+
+	helpers.it("hands the registry transaction the name of a missing registration (dynamic-rules-names)", function()
+		local w = world()
+		local seen
+		w.keymap.register_lua_group = nil
+		w.keymap.registry_transaction = function(_, fn)
+			local ok, failure = pcall(fn)
+			seen = tostring(failure)
+			return ok
+		end
+		helpers.assert_eq(w.engine.start(w.keymap), false)
+		helpers.assert_eq(seen, "dynamic group registration capability is unavailable")
+	end)
+
+	helpers.it("hands a refused mapping up as it was raised (dynamic-rules-names)", function()
+		local w = world()
+		local seen
+		w.keymap.add = function() return false end
+		w.keymap.is_section_enabled = function() return true end
+		w.keymap.registry_transaction = function(_, fn)
+			local ok, failure = pcall(fn)
+			seen = tostring(failure)
+			return ok
+		end
+		w.engine.inject_data({ phone_number = "07" })
+		helpers.assert_eq(w.engine.start(w.keymap), false)
+		helpers.assert_eq(seen:find("prefix mapping registration explicitly refused commitment", 1, true), 1, seen)
+	end)
+
+	helpers.it("says a repeated start changed nothing (dynamic-rules-names)", function()
+		local w = world()
+		w.engine.start(w.keymap)
+		w.debugs[#w.debugs + 1] = "mark"
+		w.engine.start(w.keymap)
+		helpers.assert_contains(table.concat(w.debugs, "\n"):match("mark\n(.*)$"), "already started with this keymap")
+	end)
+
+	helpers.it("a start replaced while it committed does not answer as the running one (dynamic-rules-names)", function()
+		local w = world()
+		local commit = w.keymap.registry_transaction
+		local nested
+		w.keymap.registry_transaction = function(_, fn)
+			fn()
+			w.engine.stop()
+			w.keymap.registry_transaction = commit
+			nested = w.engine.start(w.keymap)
+			return true
+		end
+		helpers.assert_eq(w.engine.start(w.keymap), false)
+		helpers.assert_eq(nested, true)
+		helpers.assert_eq(w.suffixes(), "td,dt,date", "the replacement keeps its rules")
 	end)
 end)

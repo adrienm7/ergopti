@@ -140,6 +140,7 @@ helpers.describe("dynamic rules: the magic key, part 2 (dynamic-rules-key)", fun
 			function(w) w.engine.set_trigger_char("!") end,
 			function(w) w.sections.mine = false end,
 			function(w) w.engine.stop() end,
+			function(w) w.engine.add_rule("qq", "mine", function() return "Q" end) end,
 		}
 		for index, change in ipairs(changes) do
 			local w = world()

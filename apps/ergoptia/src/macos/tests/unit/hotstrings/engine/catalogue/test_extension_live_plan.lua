@@ -311,3 +311,18 @@ helpers.describe("live extensions: initialization", function()
 		helpers.assert_eq(pcall(Live.init, nil), false)
 	end)
 end)
+
+helpers.describe("live extensions: a wrong initialization", function()
+	helpers.it("blames the line that initialized without a keymap", function()
+		package.loaded["hotstrings.engine.catalogue.extension_live"] = nil
+		local fresh = require("hotstrings.engine.catalogue.extension_live")
+		local line
+		local ok, failure = pcall(function()
+			line = debug.getinfo(1, "l").currentline + 1
+			fresh.init({})
+		end)
+		package.loaded["hotstrings.engine.catalogue.extension_live"] = Live
+		helpers.assert_eq(ok, false)
+		helpers.assert_contains(failure, "test_extension_live_plan.lua:" .. line .. ": extension_live.init needs the keymap")
+	end)
+end)

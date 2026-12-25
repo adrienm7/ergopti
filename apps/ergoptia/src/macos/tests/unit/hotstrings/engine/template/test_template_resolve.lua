@@ -278,3 +278,25 @@ helpers.describe("macOS template resolution from a timer turn, part 2 (template-
 		helpers.assert_eq(#logged(f, "warn"), 0)
 	end)
 end)
+
+
+helpers.describe("macOS template resolution: what is left of the deadline (template-deadline-left)", function()
+	helpers.it("cancels no timer for a template that armed none (template-deadline-left)", function()
+		local f = world()
+		local cancels = 0
+		f.timer.cancel = function() cancels = cancels + 1 end
+		local _, cancel = resolve(f, "{user}")
+		cancel()
+		helpers.assert_eq(cancels, 0)
+	end)
+
+	helpers.it("answers once when a timer it could not commit fires anyway (template-deadline-left)", function()
+		local f = world()
+		local late
+		f.timer.after = function(_, fn) late = fn return {}, false end
+		local answers = resolve(f, "{selection}")
+		late()
+		helpers.assert_eq(#answers, 1)
+		helpers.assert_eq(answers[1].reason, "cancelled")
+	end)
+end)
