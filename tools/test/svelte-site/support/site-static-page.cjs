@@ -87,6 +87,12 @@ class Element {
 		this.parentNode = null;
 	}
 
+	remove() {
+		if (!this.parentNode) return;
+		this.parentNode.children.splice(this.parentNode.children.indexOf(this), 1);
+		this.parentNode = null;
+	}
+
 	setAttribute(name, value) {
 		this.attributes[name] = String(value);
 	}
