@@ -426,8 +426,12 @@ async function exercisePhone(page, origin, basePath, viewport) {
 	await page.locator('.menu-button').click();
 	await page.locator('.menu-close').click();
 	await lab.waitFor({ state: 'hidden' });
+	// A notice can stand above the header, which sticks once that has scrolled away.
+	const above = await page.evaluate(
+		() => document.querySelector('.top').getBoundingClientRect().y + scrollY
+	);
 	await page.mouse.wheel(0, viewport.height);
-	await page.waitForFunction(() => scrollY > 0);
+	await page.waitForFunction((height) => scrollY > height, above);
 	const top = await page.evaluate(() => document.querySelector('.top').getBoundingClientRect().y);
 	assert.equal(top, 0, 'The header stays in reach once the page has scrolled');
 	await page.locator('.menu-button').click();
