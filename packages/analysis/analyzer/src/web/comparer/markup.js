@@ -24,7 +24,7 @@ window.LAYOUT_ANALYSIS_MARKUP = (function () {
 		<ul id="measure_search_results" hidden></ul>
 	</section>
 	<button type="button" id="page_filters_toggle" class="page-filters-toggle" aria-expanded="false" aria-controls="page_filters" data-i18n="ui_typing.page_filters"></button>
-	<section id="page_filters" class="page-filters" aria-labelledby="page_filters_toggle">
+	<section id="page_filters" class="page-filters" data-i18n-aria-label="ui_typing.page_filters">
 		<button type="button" class="filter-btn la-open" data-side="text" aria-expanded="false" aria-controls="la-side-text">
 			<small data-i18n="layout_analysis.corpus.label"></small> <strong id="la-now-text"></strong>
 		</button>
