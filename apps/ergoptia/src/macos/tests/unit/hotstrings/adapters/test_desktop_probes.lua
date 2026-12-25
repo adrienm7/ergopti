@@ -129,6 +129,12 @@ helpers.describe("template desktop adapter: the window and the machine", functio
 				return table.concat({ tree.children(node), tree.role(node), tree.value(node) }, " ")
 			end), "root:AXChildren root:AXRole root:AXValue")
 		end)
+		for _, given in ipairs({ { url = "https://a.example/" }, "https://a.example/" }) do
+			root = { attributeValue = function(_, name) return name == "AXURL" and given or nil end }
+			with_adapter(DESKTOP, fake, function(Desktop)
+				helpers.assert_eq(Desktop.address_bar(function(node, tree) return tree.url(node) end), "https://a.example/")
+			end)
+		end
 		fake.axuielement = { applicationElement = raises }
 		with_adapter(DESKTOP, fake, function(Desktop)
 			helpers.assert_nil(Desktop.address_bar(function() return "never" end))
