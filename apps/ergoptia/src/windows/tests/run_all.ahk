@@ -2627,6 +2627,8 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/updater/ui/test_versions_window.ahk
 #Include unit/updater/ui/test_versions_bridge.ahk
 #Include unit/updater/ui/test_versions_fetch.ahk
+#Include unit/updater/ui/test_versions_poll.ahk
+#Include unit/updater/ui/test_windows_at_start.ahk
 #Include unit/updater/ui/test_versions_install.ahk
 #Include unit/updater/ui/test_versions_restore.ahk
 #Include meta/updater/test_manual_check_uses_dialog.ahk

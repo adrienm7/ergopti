@@ -309,8 +309,8 @@ _UpdateCheck_StateJson(State) {
 	if State.Has("notes") {
 		Notes := State["notes"]
 		Json .= ',"notes":{"body":' . JsonStringLiteral(Notes["body"], true)
-			. ',"owner":' . JsonStringLiteral(Notes["owner"], true)
-			. ',"repo":' . JsonStringLiteral(Notes["repo"], true) . '}'
+			. ',"owner":' . JsonStringLiteral(Notes["owner"])
+			. ',"repo":' . JsonStringLiteral(Notes["repo"]) . '}'
 	}
 	if (State["state"] == "error") {
 		Json .= ',"reason_key":' . JsonStringLiteral(State["reason_key"])
@@ -478,7 +478,7 @@ _UpdateCheck_NewWindow() {
 ; @param Reopen {Boolean} A new manual check: an open window is presented again.
 ; @param Current {Func|0} Optional exact-state publication predicate.
 ; @returns {Boolean} shown
-_UpdateCheck_Present(State, Reopen := false, Current := 0) {
+_UpdateCheck_Present(State, Reopen, Current := 0) {
 	global _UC_State, _UC_ResetDone, _UC_PresentFn, _UC_Gui
 	_UC_State := State
 	if HasMethod(_UC_PresentFn, "Call") {

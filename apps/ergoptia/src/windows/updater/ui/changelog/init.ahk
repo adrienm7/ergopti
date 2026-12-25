@@ -428,7 +428,7 @@ _CLW_RunScript(Work) {
 /**
  * Flushes all queued JS calls now that the page is ready.
  */
-_CLW_FlushQueue(ExpectedWindowEpoch, OnlyIfUnready := false) {
+_CLW_FlushQueue(ExpectedWindowEpoch, OnlyIfUnready) {
 	global _CLW_WindowEpoch, _CLW_Ready
 	PreviousCritical := Critical("On")
 	try {
@@ -1358,7 +1358,7 @@ _CLW_JsStr(s) {
 /**
  * Resets all module-level state after window close.
  */
-_CLW_Reset(ExpectedGui := unset, &RetiredEpoch := 0) {
+_CLW_Reset(ExpectedGui := unset, &RetiredEpoch?) {
 	global _CLW_Gui, _CLW_WebView, _CLW_Controller, _CLW_MsgSub, _CLW_Ready, _CLW_Queue, _CLW_ResetDone
 	global _CLW_Request, _CLW_WindowEpoch, _CLW_RequestEpoch
 	global _CLW_ActiveRequest, _CLW_ActiveRequestEpoch

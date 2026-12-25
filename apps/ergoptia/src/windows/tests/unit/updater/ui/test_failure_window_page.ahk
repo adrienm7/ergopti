@@ -222,6 +222,14 @@ _UFP_RetryBroken(State, Browser) {
 }
 _UFP_Test("a retry that breaks closes the window", _UFP_RetryBroken)
 
+_UFP_RetryBrokenAnswer(State, Browser) {
+	ManagedDownloadFailureWindow.Show(_MNW_ProxyReceipt(), State["owner"], (*) => true, _UFW_Refuse)
+	Host := ManagedDownloadFailureWindow.Current
+	Browser.Page.Loaded()
+	AssertEqual(false, Host.Deliver(Host.Epoch, JsonParse(_UFW_Message(Host, "failure_action", "retry"))), "a retry that broke was not done")
+}
+_UFP_Test("a retry that breaks is not counted as done", _UFP_RetryBrokenAnswer)
+
 _UFP_MessageRefusals(State, Browser) {
 	Host := _UFW_Open(State, Browser)
 	Page := Browser.Page
