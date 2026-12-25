@@ -13243,14 +13243,14 @@
 			"complex_function": 2,
 			"long_function": 1
 		},
-		"tools/dev/site/gen-demo-metrics.cjs": {
-			"long_file": 11,
-			"long_function": 3
-		},
 		"tools/dev/measure/verify-analyser-scores.cjs": {
 			"complex_function": 5,
 			"long_file": 13,
 			"long_function": 2
+		},
+		"tools/dev/site/gen-demo-metrics.cjs": {
+			"long_file": 11,
+			"long_function": 3
 		},
 		"tools/diagnostics/apple_shortcuts_probe/discover.js": {
 			"complex_function": 2,
