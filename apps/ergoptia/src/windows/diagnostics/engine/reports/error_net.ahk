@@ -404,9 +404,8 @@ _CrashReport_CheapSnapshot(Exc) {
 	UptimeSec := -1
 	if IsSet(_HealthCheckStartMs)
 		UptimeSec := (A_TickCount - _HealthCheckStartMs) // 1000
-	ActiveWindowTitle := ""
+	; The application only: a window's title can name a document or a person
 	ActiveWindowProcess := ""
-	try ActiveWindowTitle := WinGetTitle("A")
 	try ActiveWindowProcess := WinGetProcessName("A")
 	StuckMods := []
 	for _, ModKey in ["LControl", "RControl", "LShift", "RShift", "LAlt", "RAlt", "LWin", "RWin"] {
@@ -446,7 +445,7 @@ _CrashReport_CheapSnapshot(Exc) {
 		"locale", A_Language, "script_dir", A_ScriptDir, "git_hash", BuiltCommit,
 		"commit_source", BuiltCommit != "" ? "build" : "unknown",
 		"uptime_sec", String(UptimeSec),
-		"active_title", ActiveWindowTitle,
+		"active_title", "",
 		"active_app", ActiveWindowProcess,
 		"stuck_modifiers", StuckMods.Length ? _CrashReport_JoinArr(StuckMods) : "none",
 		"adapters_ok", AdapterState["validated"],
