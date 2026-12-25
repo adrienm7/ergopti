@@ -18,10 +18,11 @@ const path = require('node:path');
 const { rel, expand } = require('../lib/repo-paths.cjs');
 const products = require('../lib/products.cjs');
 const { withScratchRepository } = require('./lib/scratch-repository.cjs');
-const { SCANS: ALL } = require('../lint/lint-conventions.js');
+const { main, SCANS: ALL } = require('../lint/lint-conventions.js');
 const fixture = require('./lib/convention-lint-fixture.cjs');
 
-const { AHK, LUA, OK, SHARED, SMALL, banner, lint, plant, rule } = fixture;
+const { AHK, LUA, OK, SHARED, SMALL, banner, plant, rule } = fixture;
+const lint = fixture.runner(main);
 
 /** A clean tree, then what each check reports. */
 function checks(repo) {
