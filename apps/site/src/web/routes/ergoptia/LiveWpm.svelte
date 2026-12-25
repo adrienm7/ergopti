@@ -101,6 +101,8 @@ FEATURES & RATIONALE:
 				pauseTicks--;
 			} else {
 				const seg = SEGMENTS[segIndex];
+				// A new loop starts from an empty field.
+				if (segIndex === 0 && charIndex === 0) typed = '';
 				if (seg.kind === 'manual') {
 					typed += seg.text[charIndex];
 					events.push({ t: now, n: 1 });
@@ -108,7 +110,6 @@ FEATURES & RATIONALE:
 					if (charIndex >= seg.text.length) {
 						segIndex = (segIndex + 1) % SEGMENTS.length;
 						charIndex = 0;
-						if (segIndex === 0) typed = ''; // loop: clear the field
 					}
 				} else {
 					// Burst: the whole expansion lands at once → a real MPM jump.
@@ -117,13 +118,10 @@ FEATURES & RATIONALE:
 					pillColor = seg.color;
 					flashTag = seg.tag;
 					flashUntil = now + FLASH_MS;
-					pauseTicks = BURST_PAUSE_TICKS;
 					segIndex = (segIndex + 1) % SEGMENTS.length;
 					charIndex = 0;
-					if (segIndex === 0) {
-						// A burst can be the last segment; clear on the next tick's loop.
-						setTimeout(() => (typed = ''), FLASH_MS);
-					}
+					// The whole message stays while the tag of its last burst is lit.
+					pauseTicks = segIndex === 0 ? Math.ceil(FLASH_MS / TICK_MS) : BURST_PAUSE_TICKS;
 				}
 			}
 
