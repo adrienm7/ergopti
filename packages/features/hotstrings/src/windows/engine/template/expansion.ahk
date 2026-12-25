@@ -425,9 +425,11 @@ global _HsTplPortsOverride := 0
  * @param {String} EndChar The end character, "" on the auto path.
  * @param {Boolean} ForceConsumeEndChar The caller swallows the end character.
  * @param {Boolean} EndCharOnScreen Whether the application already holds it.
+ * @param {Integer} ExtraErase Characters to erase beyond the trigger's own, over a
+ *   shorter hotstring (longer_match.ahk).
  * @returns {Map|Boolean} Map("Pending", true, "Run", run) once scheduled, false when paused.
  */
-HsTplDispatch(Spec, EndChar, ForceConsumeEndChar, EndCharOnScreen) {
+HsTplDispatch(Spec, EndChar, ForceConsumeEndChar, EndCharOnScreen, ExtraErase := 0) {
 	global HSE_TypoNbspStripped, _HsTplPortsOverride
 	if A_IsSuspended
 		return false
@@ -448,7 +450,9 @@ HsTplDispatch(Spec, EndChar, ForceConsumeEndChar, EndCharOnScreen) {
 	else
 		throw TypeError("the template ports override must be a Map or 0")
 	Runner := HsTplAsks(Spec.EntryTemplate) ? HsTplChoiceRun : HsTplExpansion
-	Expansion := Runner(Spec.EntryTemplate, Map("erase", Plan["erase"], "tail", Plan["tail"], "held", Held,
+	Expansion := Runner(Spec.EntryTemplate, Map("erase", Plan["erase"] + ExtraErase, "held", Held,
+		; What was typed while the entry waited is typed back with the end character.
+		"tail", (Spec.HasOwnProp("TypedBack") ? Spec.TypedBack : "") . Plan["tail"],
 		"private", Spec.HasOwnProp("IsPrivate") && Spec.IsPrivate ? true : false), Ports)
 	Ports["arm"].Call(ObjBindMethod(Expansion, "Run"), 1)
 	return Map("Pending", true, "Run", Expansion)

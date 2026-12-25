@@ -89,7 +89,7 @@ local function production()
 		end,
 		reapply = function(on_done)
 			return require("layouts.engine.emulation.number_row_live").apply_stored(function(applied, code, _, live_code)
-				on_done(applied, applied and nil or tostring(live_code or code))
+				if applied then on_done(applied) else on_done(applied, tostring(live_code or code)) end
 			end)
 		end,
 	}

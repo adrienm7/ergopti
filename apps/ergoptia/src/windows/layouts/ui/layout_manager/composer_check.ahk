@@ -89,7 +89,7 @@ ComposerCheck_SanitizeValue(Value) {
 	Text := String(Value)
 	if Text == ""
 		return ""
-	if StrLen(Text) > COMPOSER_CHECK_MAX_VALUE_LENGTH || !RegExMatch(Text, "^[A-Za-z0-9_.:+\-]+$")
+	if StrLen(Text) > COMPOSER_CHECK_MAX_VALUE_LENGTH || !RegExMatch(Text, "D)^[A-Za-z0-9_.:+\-]+$")
 		return COMPOSER_CHECK_REDACTED
 	return Text
 }
@@ -113,8 +113,8 @@ ComposerCheck_Step(Report, Id, State, Value := "") {
 	global COMPOSER_CHECK_PASS, COMPOSER_CHECK_FAIL, COMPOSER_CHECK_INFO, COMPOSER_CHECK_SKIP
 	if Type(Id) != "String" || Id == ""
 		throw ValueError("A composer check step needs an identity.")
-	if State != COMPOSER_CHECK_PASS && State != COMPOSER_CHECK_FAIL
-			&& State != COMPOSER_CHECK_INFO && State != COMPOSER_CHECK_SKIP
+	if State !== COMPOSER_CHECK_PASS && State !== COMPOSER_CHECK_FAIL
+			&& State !== COMPOSER_CHECK_INFO && State !== COMPOSER_CHECK_SKIP
 		throw ValueError("Unknown composer check step state.", -1, State)
 	if Report["seen"].Has(Id)
 		throw Error("Composer check step recorded twice: " . Id)

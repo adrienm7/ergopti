@@ -186,7 +186,8 @@ local function with_installed_startup(mode, body)
 		local function write(path, text)
 			local file = assert(io.open(path, "wb")); assert(file:write(text)); assert(file:close())
 		end
-		for _, name in ipairs({ "start_at_login.sh", "desktop_entry.sh", "config_home.sh" }) do
+		assert(uv.fs_mkdir(prefix .. "/lib/ergopti/linux/install/startup", 448))
+		for _, name in ipairs({ "start_at_login.sh", "startup/desktop_entry.sh", "config_home.sh" }) do
 			local file = assert(io.open(source_root .. "/install/" .. name, "rb"))
 			local text = assert(file:read("*a")); assert(file:close())
 			write(prefix .. "/lib/ergopti/linux/install/" .. name, text)
@@ -286,7 +287,8 @@ local function with_source_startup(body)
 		local menu = helpers.load_module("onboarding.ui.menu_start_at_login")
 		assert(Shell.run(helpers.program("mkdir") .. " -p -- " .. Shell.quote(driver .. "/install") .. " " .. Shell.quote(driver .. "/bin")
 			.. " " .. Shell.quote(driver .. "/../_shared/core/i18n/data/locales") .. " " .. Shell.quote(root .. "/commands")))
-		for _, name in ipairs({ "start_at_login.sh", "desktop_entry.sh", "config_home.sh" }) do
+		assert(uv.fs_mkdir(driver .. "/install/startup", 448))
+		for _, name in ipairs({ "start_at_login.sh", "startup/desktop_entry.sh", "config_home.sh" }) do
 			local file = assert(io.open(source_root .. "/install/" .. name, "rb"))
 			local text = assert(file:read("*a")); assert(file:close())
 			write(driver .. "/install/" .. name, text)
@@ -402,7 +404,8 @@ local function with_appimage_startup(body)
 		local menu = helpers.load_module("onboarding.ui.menu_start_at_login")
 		assert(Shell.run(helpers.program("mkdir") .. " -p -- " .. Shell.quote(driver .. "/install") .. " " .. Shell.quote(driver .. "/bin")
 			.. " " .. Shell.quote(image:match("^(.*)/[^/]+$")) .. " " .. Shell.quote(root .. "/commands")))
-		for _, name in ipairs({ "start_at_login.sh", "desktop_entry.sh", "config_home.sh" }) do
+		assert(uv.fs_mkdir(driver .. "/install/startup", 448))
+		for _, name in ipairs({ "start_at_login.sh", "startup/desktop_entry.sh", "config_home.sh" }) do
 			local file = assert(io.open(source_root .. "/install/" .. name, "rb"))
 			local text = assert(file:read("*a")); assert(file:close())
 			write(driver .. "/install/" .. name, text)

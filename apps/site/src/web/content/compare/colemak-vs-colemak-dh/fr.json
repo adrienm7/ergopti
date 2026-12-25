@@ -1,0 +1,143 @@
+{
+	"title": "Colemak ou Colemak-DH : le D et le H comptent-ils ?",
+	"description": "Notre note ne distingue pas Colemak de Colemak-DH. Ce qui bouge, ce que l’index y gagne en anglais, ce qui se perd, et pour quels claviers.",
+	"heading": "Colemak ou Colemak‑DH : D et H comptent-ils ?",
+	"lead": "La même disposition, à six lettres près. Colemak‑DH ménage l’index en anglais ; Colemak s’installe plus facilement et garde tous les raccourcis.",
+	"choose": {
+		"title": "Une petite différence.",
+		"lead": "Notre note n’en voit aucune, sur aucun texte : le confort et le côté pratique décident.",
+		"items": {
+			"colemak": [
+				"Pour s’en servir sans rien installer sur un Windows récent.",
+				"Pour garder Ctrl+V sur sa touche du QWERTY.",
+				"Sur un clavier ordinaire, quand aller chercher D et H ne gêne pas."
+			],
+			"colemak-dh": [
+				"Pour l’anglais sur un clavier en deux parties ou en colonnes, où l’index se replie facilement.",
+				"Pour moins de pas de côté en anglais : {en.lsb.colemak-dh} des paires, contre {en.lsb.colemak}.",
+				"Quand taper HE en Colemak donne l’impression de tordre la main."
+			]
+		}
+	},
+	"facts": {
+		"kept": {
+			"colemak": "{kept.qwerty.colemak} sur {kept.letters}",
+			"colemak-dh": "{kept.qwerty.colemak-dh} sur {kept.letters}"
+		},
+		"shortcuts": {
+			"colemak": "Oui",
+			"colemak-dh": "Oui, mais V bouge"
+		},
+		"windows": {
+			"colemak": "Oui, Windows 11 récent",
+			"colemak-dh": "Non"
+		},
+		"linux": {
+			"colemak": "Oui",
+			"colemak-dh": "Oui"
+		},
+		"columns": {
+			"colemak": "Non",
+			"colemak-dh": "Oui"
+		},
+		"year": {
+			"colemak": "{quoted.colemak_year}",
+			"colemak-dh": "{quoted.dh_year}"
+		}
+	},
+	"uses": {
+		"title": "Ce que le déplacement change.",
+		"lead": "D, H, G, B, V et M échangent leurs places, et aucune lettre ne change de doigt.",
+		"items": {
+			"english": {
+				"verdict": "Colemak‑DH, pour l’index",
+				"text": "Les pas de l’index vers le milieu du clavier baissent de {fewer.en.lsb.colemak-dh}. En échange, D et H quittent la rangée de repos, qui reçoit {en.home_row.colemak-dh} des touches au lieu de {en.home_row.colemak}. Replier le doigt vaut-il mieux que l’écarter ? Cela dépend des mains, et notre note ne tranche pas."
+			},
+			"french": {
+				"verdict": "Colemak, légèrement",
+				"text": "Le français inverse le résultat : M, désormais au milieu, touche souvent un E, comme dans « même », alors que H est rare. Les pas de côté passent de {fr.lsb.colemak} à {fr.lsb.colemak-dh} des paires. Les accents manquent toujours aux deux."
+			},
+			"keyboards": {
+				"verdict": "Selon la forme",
+				"text": "Le changement a été pensé pour les claviers en colonnes, où la touche sous l’index est toute proche. Sur un clavier ordinaire, ses auteurs conseillent de décaler d’une touche le bas gauche : c’est l’Angle Mod. Nous avons mesuré la version simple sur un clavier ISO ordinaire : ailleurs, le gain peut être différent."
+			},
+			"learning": {
+				"verdict": "Colemak, depuis le QWERTY",
+				"text": "Colemak‑DH laisse {kept.qwerty.colemak-dh} lettres sur leur touche du QWERTY, contre {kept.qwerty.colemak}. Pour qui tape déjà en Colemak, seules six lettres bougent, chacune sous le même doigt : bien moins qu’une nouvelle disposition."
+			},
+			"systems": {
+				"verdict": "Colemak",
+				"text": "Microsoft range Colemak parmi les dispositions de Windows, mais pas Colemak‑DH. Linux fournit les deux, avec des versions DH pour plusieurs formes de clavier. Le projet propose aussi des fichiers pour Windows, macOS et les claviers programmables."
+			}
+		}
+	},
+	"sides": {
+		"title": "Ce que chacune gagne et perd.",
+		"lead": "Wikipédia en anglais, sur un clavier ordinaire.",
+		"items": {
+			"colemak": {
+				"strong": [
+					"Davantage de frappes sans quitter la rangée de repos.",
+					"Plus ancienne, plus connue, et présente dans plus de systèmes.",
+					"Les quatre raccourcis d’édition restent côte à côte."
+				],
+				"weak": [
+					"Le H, présent dans chaque « the », oblige l’index à faire un pas de côté.",
+					"Ses colonnes du milieu reçoivent {quoted.center_colemak} % des touches, d’après le projet DH."
+				]
+			},
+			"colemak-dh": {
+				"strong": [
+					"Les colonnes du milieu tombent à {quoted.center_dh} % dans ce même décompte.",
+					"Exactement aussi peu de paires sur un même doigt que Colemak : {en.sfb.colemak-dh}.",
+					"Des versions pour claviers ordinaires, inclinés ou en colonnes."
+				],
+				"weak": [
+					"Plusieurs versions existent, et le conseil a changé deux fois avant de se fixer.",
+					"Coller n’est plus à côté de copier.",
+					"Le modèle qui la favorise a été écrit par son propre auteur, qui le dit ouvertement."
+				]
+			}
+		}
+	},
+	"figures": {
+		"title": "Des égalités partout.",
+		"lead": "Une note égale ne veut pas dire des mains égales : ici, les gains et les pertes s’annulent."
+	},
+	"boards": {
+		"title": "À six lettres près.",
+		"lead": "Sur {kept.letters} lettres, {kept.each_other} ont un cadre : la même touche sur les deux.",
+		"note": "Tout se passe dans les colonnes des index. Colemak a D et H entre les deux mains ; Colemak‑DH y met G et M, avec D et H une rangée plus bas."
+	},
+	"story": {
+		"title": "Une paire de lettres, quatre ans de débat.",
+		"text": [
+			"En {quoted.workman_year}, OJ Bucao écrit que taper HE en Colemak tord le poignet, et dessine Workman pour l’éviter. L’auteur de Colemak répond qu’un poignet qui se tord est un poignet qui tape mal.",
+			"En {quoted.dh_year}, SteveP, membre du forum, propose un remède plus léger : garder Colemak et déplacer deux lettres. M et K échangent ensuite leurs places en {quoted.dhk_year}, puis reviennent en {quoted.dhm_year} : d’anciens guides montrent donc un autre dessin."
+		]
+	},
+	"questions": {
+		"title": "Les doutes les plus courants.",
+		"items": [
+			{
+				"question": "Colemak‑DH est-elle meilleure que Colemak ?",
+				"answer": "Pour l’index en anglais, oui, d’après nos comptes. Colemak garde plus de frappes sur la rangée de repos, et le reste de nos mesures est identique ou presque."
+			},
+			{
+				"question": "Faut-il quitter Colemak pour elle ?",
+				"answer": "Seulement si aller chercher D et H gêne vraiment. Six lettres demandent quelques jours, pour un gain que notre note globale ne voit pas."
+			},
+			{
+				"question": "Qu’est-ce que l’Angle Mod ?",
+				"answer": "Un décalage d’une touche des lettres du bas à gauche, pour garder le poignet gauche droit sur un clavier ordinaire. Il accompagne Colemak‑DH, mais c’est un choix à part."
+			},
+			{
+				"question": "Pourquoi voit-on plusieurs dessins de DH ?",
+				"answer": "La place de M et K a changé avec les années, et chaque forme de clavier a sa version. Le conseil actuel est M sur la rangée de repos, pour toutes les formes."
+			}
+		]
+	},
+	"sources": {
+		"title": "Lu pour cette page."
+	}
+}

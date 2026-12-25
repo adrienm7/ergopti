@@ -42,8 +42,8 @@ helpers.describe("expansion delay: the shared time-gate corpus", function()
 			-- The keyDown tap's join: the shared rule with the registry's factor and
 			-- carry, then the delay policy with the resulting multiplier.
 			local Timings = require("core.timing.engine.timings")
-			local Core = require("hotstrings.engine.matcher.engine")
-			local mult = Core.complex_delay_multiplier(vector.expander.complex == true,
+			local DelayRules = require("hotstrings.engine.matcher.delay_rules")
+			local mult = DelayRules.complex_delay_multiplier(vector.expander.complex == true,
 				before_expander.complex == true, elapsed_s and elapsed_s * 1000 or nil,
 				Timings.ms("hotstrings", "complex_key_delay_multiplier"),
 				Timings.ms("hotstrings", "complex_key_carry_ms"), true)

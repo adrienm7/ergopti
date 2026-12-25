@@ -1258,7 +1258,7 @@
 	"collision_vectors": [
 		{
 			"id": "priority_breaks_equal_length_tie",
-			"description": "Two equal-length triggers (same string, two sources) collide; the higher priority wins regardless of registration order. The high-priority mapping is registered LAST here. Case-sensitive triggers isolate the tie-break from case-variant generation. Order is priority > length > group order > first-registered, identical in the AHK engine, the Hammerspoon registry and the shared Lua engine.",
+			"description": "Two equal-length triggers (same string, two sources) collide; the higher priority wins regardless of registration order. The high-priority mapping is registered LAST here. Case-sensitive triggers isolate the tie-break from case-variant generation. Order is length > priority > group order > first-registered, identical in the AHK engine, the Hammerspoon registry and the shared Lua engine.",
 			"mappings": [
 				{
 					"auto_expand": true,
@@ -1338,8 +1338,8 @@
 			}
 		},
 		{
-			"id": "higher_priority_beats_longer_trigger",
-			"description": "Priority is primary (maintainer decision 2026-12-04): a shorter, far-higher-priority trigger wins even against a longer one.",
+			"id": "longer_trigger_beats_higher_priority",
+			"description": "Length is primary (maintainer decision 2026-12-24): a longer trigger wins even against a shorter one of a far higher priority.",
 			"mappings": [
 				{
 					"auto_expand": true,
@@ -1361,7 +1361,7 @@
 			"buffer": "vx",
 			"expected": {
 				"matched": true,
-				"winner": "SHORT"
+				"winner": "LONG"
 			}
 		},
 		{

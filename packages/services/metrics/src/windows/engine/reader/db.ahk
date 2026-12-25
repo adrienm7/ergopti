@@ -266,6 +266,8 @@ class KLRCache {
 		static defer_saves := false
 		; The save requested while deferred: Map(md, log, checkpoint), or 0.
 		static deferred_save := 0
+		; Whether the image leaves out sealed rows no key opens here.
+		static unread := false
 }
 
 KLR_ResetCache() {
@@ -284,6 +286,7 @@ KLR_ResetCache() {
 		KLRCache.saved_sizes := Map()
 		KLRCache.defer_saves := false
 		KLRCache.deferred_save := 0
+		KLRCache.unread := false
 }
 
 ; Opens the private database a projection builds or refreshes before it
@@ -1431,7 +1434,7 @@ KLR_NormalizeTypingEventsJson(RawValue, DeviceId, EventId, &ClearJson, &DecodedE
 		Encrypted := KL_Enc_IsEncrypted(RawValue)
 		ClearJson := RawValue
 		if Encrypted {
-				try ClearJson := KL_Enc_Decrypt(RawValue)
+				try ClearJson := KL_Enc_Decrypt(RawValue, true)
 				catch as err {
 						try LoggerError("KLReader",
 								"Encrypted typing projection decrypt failed for device={1} id={2}: {3}.",
@@ -1439,10 +1442,16 @@ KLR_NormalizeTypingEventsJson(RawValue, DeviceId, EventId, &ClearJson, &DecodedE
 						return false
 				}
 				if (ClearJson = "") {
-						try LoggerError("KLReader",
-								"Encrypted typing projection decrypt failed for device={1} id={2}.",
-								DeviceId, EventId)
-						return false
+						; Another computer's vault, before its code is typed, or a lost key: the
+						; row counts for nothing. Refusing it would hide every other row. The
+						; image says so and is built again once a key was added (cache.ahk).
+						if !KLRCache.unread
+								try LoggerWarn("KLReader",
+										"Sealed rows that no key opens on this computer are left out of the totals.")
+						KLRCache.unread := true
+						ClearJson := "[]"
+						DecodedEvents := []
+						return true
 				}
 		}
 

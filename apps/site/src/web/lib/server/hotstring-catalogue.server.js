@@ -23,12 +23,13 @@ export const HOTSTRINGS_ROOT = repoPaths.abs('ergoptia.shared', 'hotstrings/data
  * Sections follow the file's sections_order; an order name with no table in
  * the file is bound elsewhere (the Ergopti extension), so it is skipped, while
  * a table the order omits fails the build rather than vanishing from the page.
- * @param {string} file - Path under the catalogue folder.
+ * @param {string} file - Path under the folder.
  * @param {string|null} lang - Language of the entries, null when they have none.
+ * @param {string} [root] - The folder: the drivers' catalogue, or a layout's own hotstrings.
  * @returns {Array<{id: string, label: string, labelEn: string, lang: string|null, entries: Array<[string, string]>}>}
  */
-function loadCatalogueSections(file, lang) {
-	const doc = parseToml(readFileSync(resolve(HOTSTRINGS_ROOT, file), 'utf-8'));
+export function loadCatalogueSections(file, lang, root = HOTSTRINGS_ROOT) {
+	const doc = parseToml(readFileSync(resolve(root, file), 'utf-8'));
 	const order = (doc._meta?.sections_order ?? []).filter((name) => name !== '-');
 	const unordered = Object.keys(doc).filter((key) => key !== '_meta' && !order.includes(key));
 	if (unordered.length)
@@ -36,7 +37,9 @@ function loadCatalogueSections(file, lang) {
 	const sections = [];
 	for (const id of order) {
 		if (!Array.isArray(doc[id])) continue;
-		const title = doc._meta.sections?.[id];
+		const named = doc._meta.sections?.[id];
+		// A title made of symbols alone is the same in every language.
+		const title = typeof named === 'string' ? { fr: named } : named;
 		if (!title?.fr) throw new Error(`${file}: section ${id} has no French title`);
 		const entries = doc[id].flatMap((table) =>
 			Object.entries(table).map(([trigger, entry]) => {

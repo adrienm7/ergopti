@@ -66,7 +66,7 @@ global LAYOUT_EDITOR_WINDOW_ACTIONS := Map("ready", true, "close", true,
 	"kbd_setup_stub", true)
 ; A catalogue section id the Studio sends (« group.section »); how many one read may
 ; name is _shared/hotstrings/data/studio_hotstrings.json's max_sections.
-global LAYOUT_EDITOR_STUDIO_SECTION_PATTERN := "^[a-z0-9_]+\.[a-z0-9_]+$"
+global LAYOUT_EDITOR_STUDIO_SECTION_PATTERN := "D)^[a-z0-9_]+\.[a-z0-9_]+$"
 ; The reads waiting for one built-in corpus text download, by cache file: Path -> [OnDone, ...].
 global _LayEdWin_CorpusWaiting := Map()
 
@@ -155,7 +155,7 @@ LayoutEditorWindow_HandleMessage(Payload, Deps) {
 	; an https URL only.
 	if (Action == "open_link") {
 		Url := Payload.Get("url", "")
-		if !(Url is String) || !RegExMatch(Url, "^https://\S+$") {
+		if !(Url is String) || !RegExMatch(Url, "D)^https://\S+$") {
 			LoggerWarn("LayoutEditorWindow", "Refused a Studio link that is not an https URL.")
 			return false
 		}
@@ -359,7 +359,7 @@ LayoutEditorWindow_CorpusTextSettings() {
 		return Settings
 	Studio := _LayoutRegistryReadJson("layouts\data\defaults.json")["studio"]
 	if !(Studio.Get("corpus_text_cache_folder", 0) is String)
-			|| !RegExMatch(Studio["corpus_text_cache_folder"], "^[a-z0-9_]+$")
+			|| !RegExMatch(Studio["corpus_text_cache_folder"], "D)^[a-z0-9_]+$")
 		throw ValueError("layouts defaults: studio.corpus_text_cache_folder is not a plain name")
 	; A text's path is its public URL, corpus/<file>: the repository folder it is
 	; downloaded from is the parent of the paths manifest's corpus folder.
@@ -369,7 +369,7 @@ LayoutEditorWindow_CorpusTextSettings() {
 	if !(MaxBytes is Integer) || MaxBytes <= 0
 		throw ValueError("layouts defaults: studio.max_corpus_text_bytes is not a positive integer")
 	Failure := Studio["failures"].Get("corpus_text", "")
-	if !(Failure is String) || !RegExMatch(Failure, "^[a-z_]+$")
+	if !(Failure is String) || !RegExMatch(Failure, "D)^[a-z_]+$")
 		throw ValueError("layouts defaults: studio.failures.corpus_text names no refusal code")
 	Settings := Map("folder", CorpusParent[1], "cache_folder", Studio["corpus_text_cache_folder"],
 		"max_bytes", MaxBytes, "failure", Failure)
@@ -385,11 +385,11 @@ LayoutEditorWindow_CorpusTextSettings() {
  */
 LayoutEditorWindow_CheckCorpusText(Settings, Payload) {
 	Path := Payload.Get("path", 0)
-	if !(Path is String) || !RegExMatch(Path, "^corpus/[A-Za-z0-9_\-/.]+\.(txt|tsv)$", &Match)
+	if !(Path is String) || !RegExMatch(Path, "D)^corpus/[A-Za-z0-9_\-/.]+\.(txt|tsv)$", &Match)
 			|| InStr(Path, "..") || InStr(Path, "//")
 		return "the path does not name a corpus text"
 	Sha256 := Payload.Get("sha256", 0)
-	if !(Sha256 is String) || !RegExMatch(Sha256, "^[0-9a-f]{64}$")
+	if !(Sha256 is String) || !RegExMatch(Sha256, "D)^[0-9a-f]{64}$")
 		return "the SHA-256 is not 64 lower case hex digits"
 	Bytes := Payload.Get("bytes", 0)
 	if !(Bytes is Integer) || Bytes < 1 || Bytes > Settings["max_bytes"]
@@ -611,7 +611,7 @@ LayoutEditorWindow_LuaExportHost(VendorDir) {
 	catch as Err
 		return "the export step host identity is not JSON: " . Err.Message
 	Digest := Identity is Map ? Identity.Get("exe_sha256", "") : ""
-	if !(Digest is String) || !RegExMatch(Digest, "^[0-9a-f]{64}$")
+	if !(Digest is String) || !RegExMatch(Digest, "D)^[0-9a-f]{64}$")
 		return "the export step host identity names no executable digest"
 	ExePath := VendorDir . "\" . Identifiers.WindowsVendor.LUA_EXPORT_EXE
 	if !FileExist(ExePath)
@@ -714,7 +714,7 @@ LayoutEditorWindow_ExportSettings() {
 	Failure := Source["failures"].Get("export", "")
 	if !(Timeout is Integer) || Timeout <= 0
 		throw ValueError("layouts defaults: source.export_step_timeout_ms is not a positive integer")
-	if !(Failure is String) || !RegExMatch(Failure, "^[a-z_]+$")
+	if !(Failure is String) || !RegExMatch(Failure, "D)^[a-z_]+$")
 		throw ValueError("layouts defaults: source.failures.export names no refusal code")
 	return Map("timeout_ms", Timeout, "failure", Failure)
 }
@@ -818,7 +818,7 @@ LayoutEditorWindow_ReadHotstrings(Sections) {
 			continue
 		Inherited := _LayEdWin_PersonalPriority(Section)
 		for Entry in Document["sections"][Section]["entries"] {
-			if !_LayEdWin_StudioLiteralEntry(Entry)
+			if !Entry.Get("enabled", true) || !_LayEdWin_StudioLiteralEntry(Entry)
 				continue
 			Personal.Push(_LayEdWin_StudioEntry(Entry["trigger"], Entry["output"], Entry["is_word"],
 				Entry["auto_expand"], Entry["is_case_sensitive"], Entry["is_case_sensitive_strict"],
@@ -840,6 +840,9 @@ LayoutEditorWindow_ReadHotstrings(Sections) {
 						UnescapeTomlString(M[3]), true, false, false, false, true, Inherited))
 					continue
 				}
+				; Turned off in the editor: the loader registers nothing for it.
+				if HS_EntryLineDisabled(Row.Line)
+					continue
 				; An action, a template or a private entry types no fixed text.
 				if RegExMatch(Row.Line, '\b(action|template|is_private)\s*=\s*(true|")')
 					continue
@@ -867,7 +870,7 @@ _LayEdWin_PersonalFileRows(Owner, Section) {
 	global HS_TOML_SECTION_HEADER_PATTERN, _HOTSTRING_ENTRY_PATTERN, _HOTSTRING_SIMPLE_ENTRY_PATTERN
 	Rows := []
 	Current := ""
-	loop parse, Owner.parsedContent, "`n", "`r" {
+	loop parse, Owner.parsedContent, "`n`r" {
 		Line := Trim(A_LoopField, " `t")
 		if (Line == "") || (SubStr(Line, 1, 1) == "#")
 			continue

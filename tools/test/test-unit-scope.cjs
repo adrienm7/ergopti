@@ -288,6 +288,7 @@ refuses(() => UnitScope.parseSummary('partial', ['meta']));
 	const real = Impact.planImpact(files, Impact.repositoryPorts(files));
 	const tracked = require('node:child_process')
 		.execFileSync('git', ['ls-files', '-z', '--', Features.APP_ROOT], {
+			maxBuffer: 64 * 1024 * 1024,
 			cwd: ROOT,
 			encoding: 'utf8'
 		})

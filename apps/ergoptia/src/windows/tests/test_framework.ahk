@@ -873,7 +873,7 @@ Test(Name, Callback, Interactive := false) {
 ; folder must join or add a category. A category is split only when one runner
 ; would be far too long, and then by sub-domain with a name that says it.
 ; unit/test_updater.ahk, unit/updater/ and unit/test_config_scope_manifest.ahk
-; keep their flat paths because the sealed updater source roster names them.
+; keep their flat paths.
 global TEST_MODULE_GROUPS := [
 	; Source-scanning meta tests of the whole driver.
 	["meta", "^meta/"],

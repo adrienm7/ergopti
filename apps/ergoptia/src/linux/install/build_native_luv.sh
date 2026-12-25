@@ -12,7 +12,12 @@ SOURCE_URL="$2"
 SOURCE_REVISION="$3"
 shift 3
 [[ "$STAGE" == /* && -d "$STAGE" && ! -L "$STAGE" ]] || exit 2
-[[ "$SOURCE_URL" =~ ^https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+\.git$ ]] || exit 2
+# In Turkish, [a-z] leaves the letter i out.
+is_repository() {
+	local LC_ALL=C
+	[[ "$1" =~ ^https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+\.git$ ]]
+}
+is_repository "$SOURCE_URL" || exit 2
 [[ "$SOURCE_REVISION" =~ ^[0-9a-f]{40}$ ]] || exit 2
 [[ "$(uname -s)" == Linux ]] || exit 2
 SOURCE="$STAGE/source"

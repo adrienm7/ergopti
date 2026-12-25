@@ -194,13 +194,15 @@ function M.build_url(templates, repository, template_id, values, notes)
 	for i = #params, 2, -1 do
 		local joined = join_url(base, params)
 		local over = #joined - max
-		local redirect_over = redirect_max == nil and 0 or redirect_length(joined) - redirect_max
+		-- Negative when that budget has room left, which the marker may use; no
+		-- redirect budget leaves unlimited room
+		local redirect_over = redirect_max == nil and -math.huge or redirect_length(joined) - redirect_max
 		if over <= 0 and redirect_over <= 0 then break end
 		local note = notes[params[i][1]]
 		local ending = (type(note) == "string" and note ~= "") and (marker .. "\n\n" .. note) or marker
 		local encoded_value = M.percent_encode(params[i][2])
-		local cut = cut_value(params[i][2], #encoded_value - math.max(over, 0),
-			#encoded_value + reencoded_growth(encoded_value) - math.max(redirect_over, 0), ending)
+		local cut = cut_value(params[i][2], #encoded_value - over,
+			#encoded_value + reencoded_growth(encoded_value) - redirect_over, ending)
 		if cut == nil then
 			table.remove(params, i)
 		else

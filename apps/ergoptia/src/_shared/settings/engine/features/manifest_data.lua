@@ -607,7 +607,7 @@ M.features = {
 		path = "metrics.system_auth_filter_enabled", id = "system_auth_filter_enabled", section = "metrics", default = true, type = "boolean", description_key = "menu.metrics.system_auth_filter_enabled", platforms = { "ahk", "hs", "linux" }, recommended = true, family = "setting",
 	},
 	{
-		path = "metrics.encrypt", id = "encrypt", section = "metrics", default = false, type = "boolean", description_key = "menu.metrics.encrypt_toggle", platforms = { "ahk", "hs", "linux" }, recommended = false, family = "setting",
+		path = "metrics.never_clear", id = "never_clear", section = "metrics", default = false, type = "boolean", description_key = "menu.metrics.never_clear", platforms = { "ahk", "hs", "linux" }, recommended = false, family = "setting",
 	},
 	{
 		path = "metrics.disabled_apps", id = "disabled_apps", section = "metrics", default = {  }, type = "array", description_key = "menu.metrics.metrics_disabled_apps", platforms = { "ahk", "hs", "linux" }, recommended = {  }, family = "setting",
@@ -1232,6 +1232,9 @@ M.features = {
 	},
 	{
 		path = "layout.ergopti_alt_gr", id = "ergopti_alt_gr", section = "layout", default = true, type = "boolean", description_key = "menu.layout.ergopti_alt_gr", platforms = { "ahk", "hs", "linux" }, recommended = true, family = "feature",
+	},
+	{
+		path = "layout.shortcut_layout", id = "shortcut_layout", section = "layout", default = "own", type = "enum", description_key = "menu.layout.shortcut_layout", platforms = { "ahk", "hs", "linux" }, recommended = "own", family = "setting", enum_values = { "own", "azerty", "qwerty" },
 	},
 	{
 		path = "layout.ergopti_variant", id = "ergopti_variant", section = "layout", default = "none", type = "enum", description_key = "menu.layout.ergopti_plus", platforms = { "ahk", "hs", "linux" }, recommended = "ergopti_plus", family = "feature", enum_values = { "none", "ergopti", "ergopti_plus" },

@@ -44,6 +44,30 @@ for (const platform of ['macos', 'linux', 'windows']) {
 	checks++;
 }
 
+// The driver's own engine performs what a keylayout cannot hold; the rest stays listed.
+for (const platform of ['macos', 'linux']) {
+	const omitted = [
+		'custom_modifier_not_in_keylayout',
+		'modifier_not_in_keylayout',
+		'sided_modifier_not_in_linux',
+		'kana_level_taken_by_alt',
+		'shortcut_output_not_in_keylayout',
+		'shortcut_key_types_nothing_in_keylayout',
+		'shortcut_level_types_text_in_keylayout',
+		'tap_hold_not_in_keylayout',
+		'system_or_modifier_key_remap',
+		'key_chord_not_in_keylayout',
+		'action_not_in_keylayout',
+		'context_key_not_in_keylayout',
+		'lost'
+	].map((reason) => ({ path: 'a', reason }));
+	assert.deepEqual(clone(Source.driverOmissions(fixture, platform, omitted)), [
+		{ path: 'a', reason: 'lost' },
+		...golden[platform].not_emulated
+	]);
+	checks++;
+}
+
 // The main fixture's tables, which the drivers' composer host tests store, too.
 {
 	const main = Source.read(read(path.join(corpus, 'source.toml')));

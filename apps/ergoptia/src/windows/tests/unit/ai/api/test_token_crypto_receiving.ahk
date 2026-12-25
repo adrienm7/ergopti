@@ -82,31 +82,32 @@ _PWRC_DpapiRefusals() {
 Test("api token crypto receiving: tampered, foreign and marker-shaped envelopes are refused by the real DPAPI (phys-w-receiving-dpapi)",
 	_PWRC_DpapiRefusals, true)
 
-; 3. The metrics text cipher with the machine's own key: raw typing that starts
-; with the marker, or is a whole envelope, is sealed like any other text and
-; decrypts back exactly (WCR-001).
-_PWRC_KeystatsCipherSealsMarkerText() {
-	global KL_ENC_MARKER, KL_ENC_SEPARATOR
+; 3. The metrics vault with the account's own DPAPI: it is created without a
+; question, opens again in another process, and reads what a former version sealed
+; with the machine's own key.
+_PWRC_MetricsVaultOpensAgain() {
 	global KL_ENC_MachineIdOverrideActive, KL_ENC_KeyBuffer, KL_ENC_DerivationFailed
-	ReceivingProfileRoot()
-	WasEnabled := KL_Enc_IsEnabled()
+	Root := ReceivingProfileRoot() . "\metrics_vault_" . A_TickCount
+	DirCreate(Root)
 	KL_ENC_MachineIdOverrideActive := false, KL_ENC_KeyBuffer := "", KL_ENC_DerivationFailed := false
 	try {
-		KL_Enc_SetEnabled(true)
-		AssertTrue(KL_Enc_IsAvailable(), "the key derives from this machine's MachineGuid")
-		Envelope := KL_Enc_Encrypt("receiving", "1", "plain")
-		AssertTrue(KL_Enc_IsEncrypted(Envelope), "positive control: ordinary text is sealed")
-		Prefixed := KL_ENC_MARKER . KL_ENC_SEPARATOR . "SENTINEL-PRIVATE-CONTENT"
-		for Index, Raw in [Prefixed, Envelope] {
-			Sealed := KL_Enc_Encrypt("receiving", String(Index + 1), Raw)
-			AssertTrue(Sealed !== Raw, "raw text resembling an envelope is sealed, not stored as is")
-			AssertFalse(InStr(Sealed, "SENTINEL"), "the sealed value does not carry the raw text")
-			AssertEqual(Raw, KL_Enc_Decrypt(Sealed), "and decrypts back to exactly what was typed")
-		}
+		KL_Vault_ResetForTest()
+		KL_Vault_Init(Root, Root)
+		AssertEqual("absent", KL_Vault_Load())
+		AssertTrue(KL_Vault_Create(&Reason) != "", Reason)
+		Sealed := KL_Enc_Encrypt("SENTINEL-PRIVATE-CONTENT")
+		AssertFalse(InStr(Sealed, "SENTINEL"))
+		KL_Vault_ResetForTest()
+		KL_Vault_Init(Root, Root)
+		AssertEqual("unlocked", KL_Vault_Load())
+		AssertEqual("SENTINEL-PRIVATE-CONTENT", KL_Enc_Decrypt(Sealed))
+		AssertTrue(KL_Enc_LegacyAvailable(), "the former key derives from this machine's MachineGuid")
+		AssertEqual("former", KL_Enc_Decrypt(OpenVault_FormerSeal(1, "former")))
 	} finally {
-		KL_Enc_SetEnabled(WasEnabled)
+		KL_Vault_ResetForTest()
 		KL_ENC_KeyBuffer := "", KL_ENC_DerivationFailed := false
+		DirDelete(Root, true)
 	}
 }
-Test("api token crypto receiving: the metrics cipher seals marker-shaped typing with the real machine key (phys-w-receiving-dpapi)",
-	_PWRC_KeystatsCipherSealsMarkerText, true)
+Test("api token crypto receiving: the metrics vault opens again with the account's real DPAPI (phys-w-receiving-dpapi)",
+	_PWRC_MetricsVaultOpensAgain, true)

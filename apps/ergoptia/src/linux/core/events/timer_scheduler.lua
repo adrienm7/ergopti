@@ -44,14 +44,6 @@ local _live_timers = {}
 -- A scheduled close remains owned until libuv delivers its actual callback.
 local _closing_timers = {}
 
--- Monotonically increasing ID used to key entries in _live_timers.
-local _next_id = 0
-
-local function _new_id()
-	_next_id = _next_id + 1
-	return _next_id
-end
-
 --- Converts an admitted duration before any native allocation.
 --- @param seconds any Duration in seconds.
 --- @param minimum_ms number Existing method-specific finite clamping floor.
@@ -81,10 +73,8 @@ local function _close_timer(timer)
 	end)
 	if not called or ack == false or detail ~= nil then
 		if _closing_timers[timer] ~= receipt then return true end
-		if type(luv.is_closing) == "function" then
-			local inspected, closing = pcall(luv.is_closing, timer)
-			if inspected and closing == true then return true end
-		end
+		local inspected, closing = pcall(luv.is_closing, timer)
+		if inspected and closing == true then return true end
 		_closing_timers[timer] = nil
 		return false, tostring(detail or ack)
 	end
@@ -132,7 +122,7 @@ end
 --- @param fn function Zero-arity callback to invoke.
 --- @return table Opaque cancellation handle.
 function M.after(delaySec, fn)
-	local handle = { fired = false, armed = false, id = _new_id() }
+	local handle = { fired = false, armed = false, id = {} }
 	if type(fn) ~= "function" then
 		Logger.error(LOG, "after(): callback must be a function — timer rejected.")
 		handle.fired = true
@@ -156,12 +146,12 @@ function M.after(delaySec, fn)
 		local started = NativeTimer.start(luv, t, delay_ms, 0, function()
 			handle.fired = true
 			handle.armed = false
-			_live_timers[handle.id] = nil
+			_live_timers[handle] = nil
 			local cleanup_ok, cleanup_error = _retire_timer(t)
 			if cleanup_ok then
 				handle.timer = nil
 			else
-				_live_timers[handle.id] = handle
+				_live_timers[handle] = handle
 				Logger.error(LOG, "after(): fired timer cleanup retained — %s",
 					tostring(cleanup_error))
 			end
@@ -178,7 +168,7 @@ function M.after(delaySec, fn)
 			local closed = _rollback_timer(allocated_timer)
 			if not closed then
 				handle.timer = allocated_timer
-				_live_timers[handle.id] = handle
+				_live_timers[handle] = handle
 			end
 		end
 		Logger.error(LOG, "after(): timer allocation/start failed — %s", tostring(timer_or_err))
@@ -188,7 +178,7 @@ function M.after(delaySec, fn)
 	handle.timer = timer_or_err
 	handle.armed = true
 	handle.once = true
-	_live_timers[handle.id] = handle
+	_live_timers[handle] = handle
 	return handle
 end
 
@@ -203,8 +193,7 @@ function M.next_after_ms(longest)
 	local soonest = longest
 	for _, handle in pairs(_live_timers) do
 		if handle.once and handle.armed then
-			local due = luv.timer_get_due_in(handle.timer)
-			if due < soonest then soonest = due end
+			soonest = math.min(soonest, luv.timer_get_due_in(handle.timer))
 		end
 	end
 	return soonest
@@ -216,7 +205,7 @@ end
 --- @param fn function Zero-arity callback to invoke.
 --- @return table Opaque cancellation handle.
 function M.every(intervalSec, fn)
-	local handle = { fired = false, armed = false, id = _new_id() }
+	local handle = { fired = false, armed = false, id = {} }
 	if type(fn) ~= "function" then
 		Logger.error(LOG, "every(): callback must be a function — timer rejected.")
 		handle.fired = true
@@ -251,7 +240,7 @@ function M.every(intervalSec, fn)
 			local closed = _rollback_timer(allocated_timer)
 			if not closed then
 				handle.timer = allocated_timer
-				_live_timers[handle.id] = handle
+				_live_timers[handle] = handle
 			end
 		end
 		Logger.error(LOG, "every(): timer allocation/start failed — %s", tostring(timer_or_err))
@@ -260,7 +249,7 @@ function M.every(intervalSec, fn)
 	end
 	handle.timer = timer_or_err
 	handle.armed = true
-	_live_timers[handle.id] = handle
+	_live_timers[handle] = handle
 	return handle
 end
 
@@ -277,7 +266,7 @@ function M.cancel(handle)
 	handle.fired = true
 	handle.armed = false
 	handle.timer = nil
-	if handle.id then _live_timers[handle.id] = nil end
+	_live_timers[handle] = nil
 	return true
 end
 
@@ -285,20 +274,8 @@ end
 --- Safe to call at any time, including before any timers are scheduled.
 function M.cancelAll()
 	local cancelled = true
-	for id, handle in pairs(_live_timers) do
-		if handle and handle.timer and luv then
-			local ok, err = _retire_timer(handle.timer)
-			if ok then
-				handle.fired = true
-				handle.armed = false
-				handle.timer = nil
-			else
-				cancelled = false
-				Logger.error(LOG, "cancelAll(): timer %s ownership retained — %s",
-					tostring(id), tostring(err))
-			end
-		end
-		if handle and handle.timer == nil then _live_timers[id] = nil end
+	for handle in pairs(_live_timers) do
+		if not M.cancel(handle) then cancelled = false end
 	end
 	return cancelled and next(_closing_timers) == nil
 end

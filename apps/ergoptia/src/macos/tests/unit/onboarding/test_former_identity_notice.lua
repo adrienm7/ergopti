@@ -44,6 +44,17 @@ helpers.describe("former identity notice (rename-ergoptia-macos-regrant)", funct
 		helpers.assert_eq(#state.shown, 1)
 	end)
 
+	helpers.it("leaves the explanation to the component's update message when it covers it", function()
+		for run, key in pairs({ [Notice.run] = Notice.SETTING_KEY, [Notice.run_engine_rename] = Notice.ENGINE_RENAME_KEY }) do
+			local state = deps_with(nil)
+			state.settings[key] = true
+			state.deps.covered = function() return true end
+			helpers.assert_true(run(state.deps), "the permissions assistant still opens")
+			helpers.assert_eq(#state.shown, 0, "one message, not two")
+			helpers.assert_nil(state.settings[key], "the flag is cleared")
+		end
+	end)
+
 	helpers.it("shows nothing without the flag", function()
 		local state = deps_with(nil)
 		helpers.assert_eq(Notice.run(state.deps), false)

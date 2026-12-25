@@ -13,7 +13,7 @@
 --- @return table rules
 local function listed_rules(deps)
 	local HotstringCore, ConfigKeys, Agent = deps.HotstringCore, deps.ConfigKeys, deps.Agent
-	local Manifest, AppProfileOverrides = deps.Manifest, deps.AppProfileOverrides
+	local Manifest, AppProfileOverrides, DelayRules = deps.Manifest, deps.AppProfileOverrides, deps.DelayRules
 	--- Owners' rules for scalars whose value set is closed beyond the manifest's
 	--- Lua type. The agent's modes are shared with every driver (llm.agent).
 	local SCALAR_VALUE_RULES = {
@@ -27,7 +27,7 @@ local function listed_rules(deps)
 		end,
 		-- The engine's own rule: a finite non-negative number of seconds, 0 = never.
 		idle_reset_seconds = function(value)
-			if HotstringCore.valid_idle_reset_seconds(value) then return true end
+			if DelayRules.valid_idle_reset_seconds(value) then return true end
 			return false, "the idle reset is not a finite non-negative number of seconds"
 		end,
 		-- The engine's own rule: a whole number from 1 (no cascade) to 10.
@@ -84,7 +84,7 @@ local function listed_rules(deps)
 	return SCALAR_VALUE_RULES
 end
 
---- @param deps table HotstringCore, ConfigKeys, Agent, Manifest, AppProfileOverrides,
+--- @param deps table HotstringCore, DelayRules, ConfigKeys, Agent, Manifest, AppProfileOverrides,
 ---   CapsWordPolicy and PauseSwitchPolicy.
 --- @return table rules Flat state key -> function(value) -> fits, detail.
 return function(deps)

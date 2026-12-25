@@ -4,8 +4,8 @@
 --- MODULE: Preferences Source Ownership
 --- DESCRIPTION:
 --- What the preferences owner knows about the bytes of config.toml: how a load
---- classifies them, what a read-only view answers,
---- gate reads from them and which paths the state takes.
+--- classifies them, what a read-only view answers and which paths the state
+--- takes.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")

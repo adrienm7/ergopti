@@ -1079,7 +1079,7 @@ function build_dict(weights, total, opts) {
 		const c = Math.max(
 			1,
 			Math.round((total * w) / weight_sum) +
-				Math.round(jitter(0, 1) * Math.sqrt((total * w) / weight_sum) * 0.1)
+				Math.round(rand_between(-1, 1) * Math.sqrt((total * w) / weight_sum) * 0.1)
 		);
 		const hs_share = opts.hs_share ? opts.hs_share(token) : 0;
 		const llm_share = opts.llm_share || 0;

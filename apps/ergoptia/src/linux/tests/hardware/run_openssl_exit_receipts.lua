@@ -6,26 +6,16 @@
 --- transport against legacy CLI ciphertext using PUBLIC SYNTHETIC keys only.
 --- Old per-row shell/decoder/head faults are replaced by actual EVP init/update/
 --- final acknowledgement faults: partial output must never authorize storage.
---- Real SQLite and the collector prove unavailable saved ON remains closed and
---- retries without plaintext or duplicate rows. No physical input is claimed.
+--- Real SQLite proves that a text which could not be sealed is stored once, in
+--- clear, and the next one sealed. No physical input is claimed.
 --- ==============================================================================
-
---- Returns a typing time on the driver's own clock (ergopti_hotstrings passes
---- Monotonic.now_ms()). A fixed 1000 ms made the session tracker's verdict
---- depend on the host's uptime; one origin keeps the scripted gaps exact.
---- @param offset_ms number Scripted time of the keystroke.
---- @return number typed_ms
-local typing_origin_ms
-local function typed_at(offset_ms)
-	typing_origin_ms = typing_origin_ms or math.floor(require("core.logger.engine.monotonic").now_ms()) - 10000
-	return typing_origin_ms + offset_ms
-end
 
 local uv = require("luv")
 -- This process owns the trusted command resolver (no test helpers here).
 require("tests.support.core.system_commands_init")
 local Shell = require("core.process.adapters.shell_runner")
 local Codec = require("metrics.engine.privacy.text_crypto")
+local VaultCodec = require("metrics.engine.privacy.vault_codec")
 local Base64 = require("core.lifecycle.engine.compat.base64")
 local OpenSSL = require("core.network.engine.openssl_command")
 assert(uv.getuid() ~= 0, "native at-rest tests require an ordinary user")
@@ -79,12 +69,12 @@ end)
 for _, fault in ipairs({ 1, 7, 23, "TERM", "KILL" }) do
 	check("failed native derivation refuses useful key stdout " .. fault, function()
 		mode(fault); cipher = fresh()
-		assert(cipher.is_available() == false, "failed actual derivation admitted a key")
+		assert(cipher.legacy_available() == false, "failed actual derivation admitted a key")
 		local file = assert(io.open(root .. "/calls", "r"))
 		local calls = assert(file:read("*a")); assert(file:close())
 		assert(calls:find("derive 0\n", 1, true), "fault must follow successful actual native work")
 		mode(0)
-		assert(cipher.is_available() == false, "failed derivation cached untrusted key material")
+		assert(cipher.legacy_available() == false, "failed derivation cached untrusted key material")
 	end)
 end
 
@@ -144,7 +134,9 @@ package.loaded["core.network.engine.openssl_cipher"] = nil
 local AES = require("core.network.engine.openssl_cipher")
 package.loaded["core.network.engine.openssl_library"] = Native
 assert(AES.available, "real native AES capability required")
-mode(0); cipher = fresh(); assert(cipher.is_available()); assert(cipher.set_enabled(true))
+mode(0); cipher = fresh(); assert(cipher.legacy_available())
+local vault = require("tests.lua.metrics.open_vault")
+vault.attach(cipher)
 
 local KEY = "603deb1015ca71be2b73aef0857d77811f352c073b6108d72d9810a30914dff4"
 local IV = "000102030405060708090a0b0c0d0e0f"
@@ -171,14 +163,16 @@ for index, value in ipairs(values) do
 		assert(oracle(KEY, IV, assert(AES.encrypt(KEY, IV, value)), true) == value)
 	end)
 end
-check("production envelopes use the unchanged cached CLI KDF and shared IV/Base64", function()
+check("version 1 envelopes open with the unchanged cached CLI KDF and shared IV/Base64", function()
 	local key = assert(Codec.parse_derived_key(OpenSSL.exec(assert(Codec.derive_key_command("file:" .. root .. "/machine-id")))))
 	local value = "Synthetic envelope\0payload\n\n"
-	local envelope = assert(cipher.encrypt("synthetic-device", 7, value))
-	local iv, payload = Codec.unwrap(envelope)
-	assert(iv == Codec.iv_for("synthetic-device", 7, require("core.crypto.crypto").sha256))
-	assert(payload == Base64.encode(oracle(key, iv, value, false)))
+	local iv = Codec.iv_for("synthetic-device", 7, require("core.crypto.crypto").sha256)
 	assert(cipher.decrypt(Codec.wrap(iv, Base64.encode(oracle(key, iv, value, false)))) == value)
+end)
+check("sealed values are what an independent openssl writes under the vault's key", function()
+	local value = "Synthetic envelope\0payload\n\n"
+	local iv, payload = cipher.encrypt("synthetic-device", 7, value):match("^[^:]+:%x+:(%x+):([^:]+):%x+$")
+	assert(payload == Base64.encode(oracle(vault.KEY, iv, value, false)))
 end)
 for _, stage in ipairs({ "Init", "Update", "Final" }) do
 	for _, operation in ipairs({ "encrypt", "decrypt" }) do
@@ -191,7 +185,7 @@ for _, stage in ipairs({ "Init", "Update", "Final" }) do
 			else result = cipher.decrypt(envelope) end
 			fault = nil
 			assert(observed and freed == before + 1, "actual primitive and exact context cleanup required")
-			if operation == "encrypt" then assert(result == nil) else assert(result == "") end
+			if operation == "encrypt" then assert(result == "Synthetic receipt text", "the text is kept, in clear") else assert(result == "") end
 		end)
 	end
 end
@@ -225,50 +219,21 @@ check("warm row operations need no shell command, temporary output or key-bearin
 	if previous_tmp then assert(uv.os_setenv("TMPDIR", previous_tmp)) else assert(uv.os_unsetenv("TMPDIR")) end
 	assert(ok, err); assert(not uv.fs_lstat(root .. "/absent-output"))
 end)
-check("actual SQLite refuses failed EVP and admits exactly one healthy encrypted retry", function()
+check("actual SQLite keeps a text whose EVP failed, once and in clear, and seals the next one", function()
 	writer = require("metrics.engine.journal.sqlite_writer")
 	assert(writer.open_db(root .. "/metrics.sqlite"))
-	for _, stage in ipairs({ "Init", "Update", "Final" }) do
+	local text = "Synthetic\0receipt text"
+	for count, stage in ipairs({ "Init", "Update", "Final" }) do
 		fault = stage
-		assert(writer.insert_typing_events("native-receipt-device", { { text = "Synthetic\0receipt text" } }) == false)
+		local stored = writer.insert_typing_events("native-receipt-device", { { text = text } })
 		fault = nil
-		assert(assert(writer.query_rows("SELECT count(*) FROM events_typing;"))[1] == "0")
+		assert(stored)
+		local rows = assert(writer.query_rows("SELECT hex(text) FROM events_typing ORDER BY id;"))
+		assert(#rows == count and unhex(rows[count]) == text, "nothing is lost, and no partial output is stored")
 	end
-	assert(writer.insert_typing_events("native-receipt-device", { { text = "Synthetic\0receipt text" } }))
-	local rows = assert(writer.query_rows("SELECT text FROM events_typing;"))
-	assert(#rows == 1 and Codec.is_encrypted(rows[1]) and cipher.decrypt(rows[1]) == "Synthetic\0receipt text")
-end)
-check("saved ON without EVP keeps real collector SQL closed and recovers retained input once", function()
-	require("core.lifecycle.engine.compat.utf8").install()
-	require("tests.support.core.sqlite_flush_native").close(writer) -- The next owner opens a distinct database and schema.
-	local preferences = require("tests.support.metrics.preferences_fixture").new({ initial = {
-		["metrics.encrypt"] = true, ["metrics.enabled"] = true,
-	} })
-	package.loaded["metrics.engine.preferences"] = preferences
-	package.loaded["metrics.engine.keystats"] = nil
-	AES.available = false
-	local K = require("metrics.engine.keystats")
-	assert(K.init({ sqlite_path = root .. "/collector.sqlite", log_dir = root .. "/logs" }) ~= false)
-	assert(K.is_encrypt_enabled() and cipher.is_enabled() and K.get_privacy_state().encrypt)
-	K.on_keydown("a", typed_at(1000), "synthetic-app")
-	local Drain = require("tests.support.core.sqlite_flush_native")
-	assert(K.flush() == false and not Drain.wait(K))
-	assert(K._pending_buffer_count_for_test() == 1 and K.has_flush_debt())
-	assert(assert(writer.query_rows("SELECT count(*) FROM events_typing;"))[1] == "0")
-	assert(assert(writer.query_rows("SELECT count(*) FROM ngram_chars;"))[1] == "0")
-	AES.available = true
-	assert(Drain.flush(K))
-	local rows = assert(writer.query_rows("SELECT text FROM events_typing;"))
-	assert(#rows == 1 and Codec.is_encrypted(rows[1]) and cipher.decrypt(rows[1]) == "a")
-	assert(assert(writer.query_rows("SELECT sum(c) FROM ngram_chars;"))[1] == "1")
-	-- The walk context still holds the open word and session, which stop()
-	-- credits in a final native flush: stop answers false until that flush
-	-- physically settles, as the shutdown coordinator polls it.
-	local stop_deadline = uv.hrtime() + 60e9
-	while not K.stop() do
-		assert(uv.hrtime() < stop_deadline, "the final keystats flush never settled")
-		uv.run("nowait"); uv.sleep(1)
-	end
+	assert(writer.insert_typing_events("native-receipt-device", { { text = text } }))
+	local rows = assert(writer.query_rows("SELECT text FROM events_typing ORDER BY id DESC LIMIT 1;"))
+	assert(#rows == 1 and VaultCodec.is_envelope(rows[1]) and cipher.decrypt(rows[1]) == text)
 end)
 
 if writer then require("tests.support.core.sqlite_flush_native").close(writer) end

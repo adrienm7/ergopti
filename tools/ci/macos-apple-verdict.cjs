@@ -5,17 +5,19 @@
  * ============================================================================
  * MODULE: Verdict Of The Apple Silicon Cells
  * DESCRIPTION:
- * Outside a release, the cells only an Apple silicon Mac can run stand beside the
- * stages of the macOS lane (applePlan of macos-stage-roles.cjs), so that a Mac
- * GitHub does not have hides no other result. This verdict says what each of them
- * proved:
+ * The cells only an Apple silicon Mac can run stand beside the stages of the macOS
+ * lane (applePlan of macos-stage-roles.cjs), so that a Mac GitHub does not have hides
+ * no other result. This verdict says what each of them proved:
  *   proven      it ran and succeeded; the evidence of a launch is checked as the
  *               stage verdict checks its own
  *   failed      it ran and failed
  *   not proven  GitHub never started it, or what it receives never came
- * A failure turns the run red. A cell not proven does so on main alone; elsewhere
- * its lots leave as an output, which « Verdict (Not proven on Apple silicon) »
- * shows as a red job of a run it does not fail: it is never shown as passed.
+ * A failure turns the run red. So does a macOS 15 cell not proven in a run that
+ * publishes, and on main. macOS 26 on Apple silicon holds nothing back: GitHub serves
+ * it too rarely (maintainer, 2026-12-24). The lots not proven leave as an output,
+ * which « Verdict (Not proven on Apple silicon) » shows as a red job of a run it does
+ * not fail, and the report gives the last date each was proven: a cell nobody ran is
+ * never shown as passed.
  * ============================================================================
  */
 
@@ -29,7 +31,7 @@ const {
 	readReceipts,
 	record
 } = require('./macos-stage-roles.cjs');
-const { listAll } = require('./managed-ollama-handoff.cjs');
+const { api, listAll } = require('./managed-ollama-handoff.cjs');
 const {
 	readColdBootstrapEvidence,
 	readEvidence,
@@ -41,6 +43,10 @@ const { environmentContext: qualificationContext } = require('./dev-release-qual
 
 const STAGES = Object.freeze(['e2e', 'testbuild']);
 const NOT_PROVEN = 'not proven on Apple silicon';
+// The host whose Macs GitHub serves too rarely to wait for: macOS 26 on Apple silicon.
+const OPTIONAL_HOST = 'host';
+// How many earlier runs are read for the last proof of a cell, the newest first.
+const EARLIER_RUNS = 30;
 
 /** The receipt a cell left, once it is the one this run could have recorded. */
 function receiptOf(stage, cell, receipts, context) {
@@ -95,6 +101,57 @@ function judge(receipts, jobs, context) {
 	return rows;
 }
 
+/** Whether a missing Mac may leave this cell unproven in a run that publishes. */
+const isOptional = ({ cell }) => cell.architecture === OPTIONAL_HOST;
+
+/**
+ * Whether the rows turn the run red.
+ * @param {object[]} rows What judge returned.
+ * @param {boolean} isStrict Whether the run publishes, or could (main).
+ */
+const isRed = (rows, isStrict) =>
+	rows.some((row) => row.state === 'failed') ||
+	(isStrict && rows.some((row) => row.state === 'unproven' && !isOptional(row)));
+
+/**
+ * When each lot last ran and passed.
+ * @param {string[]} lots The lots to look for.
+ * @param {object[]} runs Earlier runs of the workflow, the newest first.
+ * @param {(run: object) => Promise<object[]>} jobsOf Reads the jobs of a run.
+ * @returns {Promise<Map<string, string>>} The day (UTC) by lot, for those found.
+ */
+async function lastProven(lots, runs, jobsOf) {
+	const found = new Map();
+	for (const run of runs) {
+		if (found.size === lots.length) break;
+		const jobs = await jobsOf(run);
+		for (const lot of lots.filter((name) => !found.has(name)))
+			if (jobs.some((job) => job.conclusion === 'success' && job.name.endsWith(` (${lot})`)))
+				found.set(lot, run.created_at.slice(0, 'YYYY-MM-DD'.length));
+	}
+	return found;
+}
+
+/** Adds to the reason of each unproven row when its cell last passed. */
+async function withLastProof(rows, repository, runId) {
+	const missing = rows.filter(({ state }) => state === 'unproven');
+	if (missing.length === 0) return rows;
+	const { workflow_runs: runs } = await api(
+		`${repository}/actions/workflows/ci.yml/runs?status=completed&per_page=${EARLIER_RUNS}`
+	);
+	const proofs = await lastProven(
+		missing.map(({ lot }) => lot),
+		runs.filter(({ id }) => String(id) !== runId),
+		(run) => listAll(`${repository}/actions/runs/${run.id}/jobs?filter=latest`, 'jobs')
+	);
+	return rows.map((row) => {
+		if (row.state !== 'unproven') return row;
+		const day = proofs.get(row.lot);
+		const last = day ? `last proven on ${day}` : `not proven in the ${EARLIER_RUNS} runs before`;
+		return { ...row, reason: `${row.reason}; ${last}` };
+	});
+}
+
 /** The report of a run, for its summary. */
 function report(rows) {
 	const titles = { failed: 'Failed', unproven: 'Not proven on Apple silicon', proven: 'Proven' };
@@ -112,10 +169,13 @@ function report(rows) {
 async function main([receiptsAt, evidenceAt, ...rest]) {
 	assert.ok(evidenceAt && rest.length === 0, 'Usage: <receipts> <evidence>');
 	const context = environmentContext();
-	const run = `/repos/${process.env.GITHUB_REPOSITORY}/actions/runs/${context.run_id}`;
-	const jobs = await listAll(`${run}/jobs?filter=latest`, 'jobs');
+	const repository = `/repos/${process.env.GITHUB_REPOSITORY}`;
+	const jobs = await listAll(
+		`${repository}/actions/runs/${context.run_id}/jobs?filter=latest`,
+		'jobs'
+	);
 	const receipts = fs.existsSync(receiptsAt) ? readReceipts(receiptsAt) : [];
-	const rows = judge(receipts, jobs, context);
+	const rows = await withLastProof(judge(receipts, jobs, context), repository, context.run_id);
 	const launched = rows
 		.filter(({ stage, state }) => stage === 'testbuild' && state === 'proven')
 		.map(({ cell }) => cell);
@@ -134,12 +194,16 @@ async function main([receiptsAt, evidenceAt, ...rest]) {
 		if (state === 'failed') console.log(`::error::${lot} failed on Apple silicon: ${reason}`);
 		else if (state === 'unproven') console.log(`::warning::${lot} is ${NOT_PROVEN}: ${reason}`);
 	const unproven = rows.filter(({ state }) => state === 'unproven').map(({ lot }) => lot);
-	fs.appendFileSync(process.env.GITHUB_OUTPUT, `unproven=${unproven.join('; ')}\n`);
-	const strict = process.env.GITHUB_REF_NAME === 'main' && unproven.length > 0;
-	if (strict || rows.some(({ state }) => state === 'failed')) process.exitCode = 1;
+	// The probes of macOS 26 leave the qualification receipts a release publishes.
+	const probes = rows.find(({ cell }) => cell.role === 'launcher-native');
+	fs.appendFileSync(
+		process.env.GITHUB_OUTPUT,
+		`unproven=${unproven.join('; ')}\nreceipts=${probes.state === 'proven'}\n`
+	);
+	if (isRed(rows, context.release || process.env.GITHUB_REF_NAME === 'main')) process.exitCode = 1;
 }
 
-module.exports = { judge, report };
+module.exports = { isRed, judge, lastProven, report };
 if (require.main === module)
 	main(process.argv.slice(2)).catch((error) => {
 		console.error('[FAIL] Apple silicon verdict: ' + error.message);

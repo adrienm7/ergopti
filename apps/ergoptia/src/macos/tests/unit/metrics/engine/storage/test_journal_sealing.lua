@@ -3,9 +3,9 @@
 --- ==============================================================================
 --- MODULE: Journal Sealing Regression Tests
 --- DESCRIPTION:
---- "Encrypt logs on disk" sealed the SQLite text columns but wrote every typing
---- row to today.log in clear, where the typed text and per-key events stayed
---- readable until the day's rollover (audit WM-002, shared by macOS). These
+--- The vault sealed the SQLite text columns but every typing row went to
+--- today.log in clear, where the typed text and per-key events stayed readable
+--- until the day's rollover (audit WM-002, shared by macOS). These
 --- cases append through the real Rotation into a real file, scan its bytes, then
 --- read it back through the real tail reader.
 ---
@@ -18,22 +18,23 @@ local helpers = require("tests.helpers")
 local TextCrypto = require("metrics.engine.privacy.text_crypto")
 local VaultCodec = require("metrics.engine.privacy.vault_codec")
 
-local SLOTS = { "metrics.engine.journal.rotation", "metrics.engine.privacy.text_cipher", "core.logger.engine.logger", "hs.fs", "hs.json", "hs.sqlite3", "hs.timer" }
+local SLOTS = { "metrics.engine.journal.rotation", "metrics.engine.journal.set_aside", "metrics.engine.privacy.text_cipher", "core.logger.engine.logger", "hs.fs", "hs.json", "hs.sqlite3", "hs.timer" }
 
 --- A reversible stand-in cipher with the shared envelope format.
---- @return table cipher With controllable `enabled` and `broken` flags.
+--- @return table cipher With controllable `vault` and `unreadable` flags.
 local function fake_cipher()
-	local cipher = { enabled = true, broken = false, unreadable = false, ivs = {} }
-	function cipher.is_enabled() return cipher.enabled end
-	function cipher.roi_text_enabled() return cipher.vault == true end
+	local cipher = { vault = true, unreadable = false, ivs = {} }
+	function cipher.is_enabled() return cipher.vault end
+	function cipher.is_waiting() return false end
+	function cipher.is_sealing() return cipher.vault end
 	function cipher.vault_state() return cipher.vault and "unlocked" or "absent" end
 	function cipher.encrypt(_, event_id, plaintext)
-		if not cipher.enabled then return plaintext end
-		if cipher.broken then return nil end
+		if not cipher.vault then return plaintext end
 		cipher.ivs[#cipher.ivs + 1] = event_id
-		local hex = plaintext:gsub(".", function(c) return string.format("%02x", c:byte() ~ 0x5a) end)
-		if cipher.vault then return VaultCodec.MARKER .. ":" .. hex end
-		return TextCrypto.wrap(string.rep("0", 32), hex)
+		return VaultCodec.MARKER .. ":" .. cipher.hex(plaintext)
+	end
+	function cipher.hex(plaintext)
+		return (plaintext:gsub(".", function(c) return string.format("%02x", c:byte() ~ 0x5a) end))
 	end
 	function cipher.decrypt(value)
 		local _, payload = TextCrypto.unwrap(value)
@@ -72,8 +73,16 @@ local function load_fixture()
 			fh:close()
 			return bytes
 		end,
+		aside = function()
+			local fh = io.open(path .. ".sealed", "rb")
+			if not fh then return "" end
+			local bytes = fh:read("a")
+			fh:close()
+			return bytes
+		end,
 		restore = function()
 			os.remove(path)
+			os.remove(path .. ".sealed")
 			for _, name in ipairs(SLOTS) do package.loaded[name] = saved[name] end
 		end,
 	}
@@ -111,7 +120,7 @@ helpers.describe("keystats journal sealing", function()
 			helpers.assert_true(disk ~= "", "the journal must hold the row")
 			helpers.assert_true(not disk:find("zq-sealed-marker", 1, true), "typed text must not reach today.log in clear")
 			helpers.assert_true(not disk:find("zq-per-key", 1, true), "per-key events must not reach today.log in clear")
-			helpers.assert_true(disk:find(TextCrypto.MARKER, 1, true) ~= nil, "the literal fields must be envelopes")
+			helpers.assert_true(disk:find(VaultCodec.MARKER, 1, true) ~= nil, "the literal fields must be envelopes")
 			helpers.assert_eq(entry.text, "zq-sealed-marker", "the accepted entry stays in clear for SQLite")
 			helpers.assert_eq(entry._sealed, nil, "sealing works on a copy")
 			helpers.assert_eq(#fixture.cipher.ivs, 3, "text, rich_text and events are sealed")
@@ -132,7 +141,6 @@ helpers.describe("keystats journal sealing", function()
 	-- text would have reached the database as unreadable envelopes.
 	helpers.it("(vault-journal) reads back every text a vault sealed, and seals the other text rows", function()
 		with_fixture(function(fixture)
-			fixture.cipher.vault = true
 			local rows = {
 				typing_entry(),
 				{ type = "hotstring", app = "Editor", trigger = "zq-trigger", replacement = "zq-replacement", net_saved_chars = 3 },
@@ -154,40 +162,70 @@ helpers.describe("keystats journal sealing", function()
 end)
 
 helpers.describe("keystats journal sealing refusals", function()
-	helpers.it("(vault-journal) leaves the other rows alone under the version 1 option", function()
+	helpers.it("(vault-always) keeps the journal in clear, and whole, without an open vault", function()
 		with_fixture(function(fixture)
-			fixture.rotation.append_log({ type = "hotstring", timestamp = "2026-11-06 10:00:00", app = "Editor",
-				trigger = "zq-trigger", replacement = "zq-replacement" })
-			helpers.assert_true(fixture.disk():find("zq-trigger", 1, true) ~= nil)
-		end)
-	end)
-
-	helpers.it("keeps the plain journal when encryption is off", function()
-		with_fixture(function(fixture)
-			fixture.cipher.enabled = false
+			fixture.cipher.vault = false
 			helpers.assert_true(fixture.rotation.append_log(typing_entry()))
 			helpers.assert_true(fixture.disk():find("zq-sealed-marker", 1, true) ~= nil,
 				"control: the byte scan sees the marker when nothing is sealed")
 		end)
 	end)
 
-	helpers.it("refuses the append rather than writing plaintext when sealing fails", function()
+	helpers.it("(vault-always) reads a day a former version sealed under its own key", function()
 		with_fixture(function(fixture)
-			fixture.cipher.broken = true
-			helpers.assert_eq(fixture.rotation.append_log(typing_entry()), false)
-			helpers.assert_true(not fixture.disk():find("zq-sealed-marker", 1, true),
-				"a failed seal never writes the plaintext")
+			local entry = typing_entry()
+			local function former(text) return TextCrypto.wrap(string.rep("0", 32), fixture.cipher.hex(text)) end
+			local json = require("hs.json")
+			local handle = assert(io.open(fixture.path, "wb"))
+			assert(handle:write(json.encode({ type = "typing", timestamp = entry.timestamp, app = "Editor", mouse_clicks = 0,
+				text = former(entry.text), rich_text = former(entry.rich_text), events = former(json.encode(entry.events)),
+				_sealed = 1 }) .. "\n"))
+			assert(handle:close())
+			local items = fixture.rotation.read_new_entries()
+			helpers.assert_eq(#items, 1)
+			helpers.assert_eq(items[1].entry.text, entry.text)
+			helpers.assert_eq(items[1].entry.events[1][3].k, "zq-per-key")
 		end)
 	end)
 
-	helpers.it("holds the checkpoint on a sealed row that cannot be opened", function()
+	helpers.it("(vault-always) sets a row a closed vault cannot open aside, reads on, and gives it back", function()
+		with_fixture(function(fixture)
+			local rotation, sealed, clear = fixture.rotation, typing_entry(), typing_entry()
+			clear.text = "after"
+			helpers.assert_true(rotation.append_log(sealed))
+			fixture.cipher.vault, fixture.cipher.unreadable = false, true
+			helpers.assert_true(rotation.append_log(clear))
+			for _ = 1, 2 do
+				local items, offset, status = rotation.read_new_entries()
+				helpers.assert_eq(status, rotation.READ_STATUS_EOF)
+				helpers.assert_eq(offset, #fixture.disk(), "the journal is not held")
+				helpers.assert_eq(#items, 1)
+				helpers.assert_eq(items[1].entry.text, "after")
+			end
+			local _, kept = fixture.aside():gsub("\n", "")
+			helpers.assert_eq(kept, 1, "a tail read twice keeps its row once")
+			helpers.assert_eq(fixture.aside(), fixture.disk():match("^[^\n]*\n"), "the exact sealed line is kept")
+			helpers.assert_true(fixture.aside() ~= "", "nothing goes back while the vault is closed")
+			rotation.set_offset(#fixture.disk())
+			fixture.cipher.vault, fixture.cipher.unreadable = true, false
+			local items = rotation.read_new_entries()
+			helpers.assert_eq(#items, 1)
+			helpers.assert_eq({ items[1].entry.text, items[1].entry.timestamp }, { sealed.text, sealed.timestamp })
+			helpers.assert_eq(fixture.aside(), "")
+		end)
+	end)
+
+	helpers.it("(vault-always) holds the journal when a sealed row cannot be set aside", function()
 		with_fixture(function(fixture)
 			helpers.assert_true(fixture.rotation.append_log(typing_entry()))
-			fixture.cipher.unreadable = true
-			local items, offset, status = fixture.rotation.read_new_entries()
-			helpers.assert_eq(status, fixture.rotation.READ_STATUS_FAILED)
-			helpers.assert_eq(#items, 0)
-			helpers.assert_eq(offset, 0, "the unreadable row is not acknowledged")
+			fixture.cipher.vault, fixture.cipher.unreadable = false, true
+			local files = require("core.fs.adapters.file_system")
+			local write = files.write
+			files.write = function() return false, "disk full" end
+			local called, items, offset, status = pcall(fixture.rotation.read_new_entries)
+			files.write = write
+			helpers.assert_true(called)
+			helpers.assert_eq({ #items, offset, status }, { 0, 0, fixture.rotation.READ_STATUS_FAILED })
 		end)
 	end)
 end)

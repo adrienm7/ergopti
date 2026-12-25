@@ -50,6 +50,7 @@ local SCALARS = {
 	keystats_float_wpm = "metrics.wpm_widget_visible",
 	keystats_menubar_colors = "metrics.wpm_menubar_colors",
 	keystats_menubar_wpm = "metrics.wpm_menubar_visible",
+	keystats_never_clear = "metrics.never_clear",
 	keystats_private_filter_enabled = "metrics.private_filter_enabled",
 	keystats_secure_filter_enabled = "metrics.secure_filter_enabled",
 	keystats_system_auth_filter_enabled = "metrics.system_auth_filter_enabled",

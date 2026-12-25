@@ -26,7 +26,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { runReloads } = require('../dev/bench-ahk-reload.cjs');
-const { SLOW_KEY_MS, slowKeys } = require('../dev/ahk-reload-trace.cjs');
+const { SLOW_KEY_MS, lostPresses, slowKeys } = require('../dev/ahk-reload-trace.cjs');
 const { reportNotExecuted } = require('./lib/host-capabilities.cjs');
 const wine = require('./lib/wine-host.cjs');
 
@@ -37,6 +37,7 @@ const EVERY_MS = 120;
 const LIFECYCLE = 'core/lifecycle/engine/lifecycle.ahk';
 const FIRST_GATE = '\t\tLeftHoldReleased := false\n';
 const SLOW_GATES_MS = 600;
+const MEASURES_AT_MOST = 3;
 // The request falls between two keys now and then.
 const SLOW_KEY_RELOADS = 6;
 
@@ -57,6 +58,25 @@ function slowGates(windows) {
 	);
 }
 
+/**
+ * Measures until a run can be judged: a window that takes the focus also takes presses,
+ * so its count proves nothing. A run that can be judged is never measured again.
+ * @param {object} options As runReloads takes them.
+ * @param {(windows: string) => void} [alter]
+ * @returns {Promise<{gaps: object[], typed: string, served: boolean}>} The last run.
+ */
+async function measure(options, alter) {
+	let run;
+	for (let attempt = 1; attempt <= MEASURES_AT_MOST; attempt += 1) {
+		run = await runReloads(options, alter);
+		if (run.gaps.every((gap) => gap.unfocused === 0 && !gap.asked)) return run;
+		console.log(
+			`Measure ${attempt} proves nothing, a window took the focus: ${JSON.stringify(run.gaps)}`
+		);
+	}
+	return run;
+}
+
 async function main() {
 	const session = wine.openSession(1);
 	Object.assign(process.env, session.desktops[0].env, { ERGOPTI_AHK_EXE: session.ahk });
@@ -66,7 +86,7 @@ async function main() {
 			[`held back ${SLOW_GATES_MS} ms`, slowGates],
 			[`with keys served in ${SLOW_KEY_MS} ms`, slowKeys, SLOW_KEY_RELOADS]
 		]) {
-			const { gaps, served } = await runReloads(
+			const { gaps, typed, served } = await measure(
 				{ reloads, every: EVERY_MS, prepared: false, wine: true },
 				alter
 			);
@@ -75,7 +95,7 @@ async function main() {
 				gaps.every((gap) => gap.unfocused === 0),
 				`another window took the focus, so the count of lost presses proves nothing:\n${report}`
 			);
-			const lost = gaps.reduce((sum, gap) => sum + gap.lost, 0);
+			const lost = lostPresses(typed).length;
 			assert.equal(lost, 0, `exit ${exit}: ${lost} presses came out nowhere:\n${report}`);
 			assert(
 				gaps.every((gap) => !gap.asked),

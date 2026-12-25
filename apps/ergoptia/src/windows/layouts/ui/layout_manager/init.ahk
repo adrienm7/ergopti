@@ -425,7 +425,7 @@ LayoutManager_HandleMessage(Payload, Deps := 0, SessionEpoch := unset) {
 	if (Action == "open_homepage") {
 		Source := (Entry is Map) ? Entry : State["installed"].Get(Id, 0)
 		Homepage := (Source is Map) ? Source.Get("homepage", "") : ""
-		if !RegExMatch(Homepage, "^https://\S+$") {
+		if !RegExMatch(Homepage, "D)^https://\S+$") {
 			LoggerWarn("LayoutManager", "Refused to open the homepage of '{1}': none is published over https.", Id)
 			return false
 		}

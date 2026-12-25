@@ -116,7 +116,7 @@ function admittedNativeWorkflow(files) {
 	assert.ok(!pipeline.steps(unit[0].body).some((step) => step.name.includes('native desktop')));
 	const integration = jobs.filter((job) => job.id === 'integration-ahk');
 	assert.equal(integration.length, 1);
-	assert.equal(pipeline.field(integration[0].body, 'needs'), '[test-ahk]');
+	assert.equal(pipeline.field(integration[0].body, 'needs'), null, 'it starts with the lane');
 	return integration[0].body;
 }
 

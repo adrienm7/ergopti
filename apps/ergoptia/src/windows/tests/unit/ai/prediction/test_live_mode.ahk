@@ -512,13 +512,13 @@ _LLV_AiOffAndPauseTurnItOff() {
 			"silently, with an INFO line")
 		_LLM_Engine["enabled"] := true
 		AssertTrue(_LLV_Toggle("translate_en"), "live mode on again")
-		AssertTrue(LLM_Engine_LiveStop("Ergopti+ was paused"), "the pause owner turns it off")
-		AssertFalse(LLM_Engine_LiveStop("Ergopti+ was paused"), "once")
+		AssertTrue(LLM_Engine_LiveStop("Ergoptia was paused"), "the pause owner turns it off")
+		AssertFalse(LLM_Engine_LiveStop("Ergoptia was paused"), "once")
 		AssertFalse(LLM_Engine_LiveIsActive(), "live mode is off after a pause")
 	}
 	Suspend := _DriverFuncBody("Ergopti_OnSuspendEnter")
 	AssertContains(Suspend, '"llm-live-mode"', "pausing runs the live mode owner")
-	AssertContains(Suspend, 'LLM_Engine_LiveStop("Ergopti+ was paused")', "which turns live mode off")
+	AssertContains(Suspend, 'LLM_Engine_LiveStop("Ergoptia was paused")', "which turns live mode off")
 	Source := FileRead(A_ScriptDir . "\..\ai\engine\prediction\live.ahk", "UTF-8")
 	AssertContains(Source, 'global _LLM_Live := Map("active", false,',
 		"live mode starts off and is read from no configuration")

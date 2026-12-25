@@ -84,6 +84,7 @@ function M.new(opts)
 			local reasons = { backup_failed = "backup", unreadable = "unreadable", write_failed = "write" }
 			state.reason_key = "dialog.unused_keys.reason." .. assert(reasons[result.status], "unknown cleanup outcome")
 		end
+		-- Adoption can close this session: a closed page is owed no answer.
 		if closed then return nil end
 		return state
 	end

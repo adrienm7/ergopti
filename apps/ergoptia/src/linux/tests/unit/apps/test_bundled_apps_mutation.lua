@@ -12,13 +12,10 @@ local helpers = require("tests.helpers")
 local quote = require("core.text.engine.utils_core").shell_quote
 local APP_FOLDER = require("core.fs.engine.app_dirs").linux.folder_name
 
-local LOGGER = "core.logger.engine.shim"
+--- The script one bundled app runs, below the driver root.
+local function app_script(name) return "apps/" .. name .. ".lua" end
 
---- The entry script the launcher hands the interpreter for one bundled app: a
---- spawned argument asserted by value, never a source file this test reads.
-local function app_script(name)
-	return "apps/" .. name .. ".lua"
-end
+local LOGGER = "core.logger.engine.shim"
 
 --- Runs the body with package.loaded entries replaced.
 local function with_modules(modules, body)

@@ -1,0 +1,290 @@
+#!/usr/bin/env python3
+# tools/diagnostics/windows_update_proof_run_mutation_test.py
+"""The update and run steps of windows_update_proof.py with Windows faked.
+
+The published application, reg, certutil and the local GitHub are fakes.
+"""
+
+import contextlib
+import io
+import json
+import os
+import tempfile
+import unittest
+from pathlib import Path
+from types import SimpleNamespace
+from unittest import mock
+
+import windows_update_proof as proof
+
+
+def folder(case):
+    temporary = tempfile.TemporaryDirectory()
+    case.addCleanup(temporary.cleanup)
+    return Path(temporary.name)
+
+
+class Updating(unittest.TestCase):
+    """One published application, simulated through its files and logs."""
+
+    def simulate(self, *, offers=True, opens=True, replaces=True, restarts=True, leaves=False,
+                 keeps=True, windows=()):  # fmt: skip
+        root = folder(self)
+        archive = root / "Published.exe"
+        archive.write_bytes(b"old")
+        offered = root / "new.exe"
+        offered.write_bytes(b"new")
+        home = root / "homes" / "v1"
+        profile = home / "profile"
+        state = SimpleNamespace(popen=None, waits=[], alive=True)
+
+        def popen(command, cwd, env):
+            state.popen = (command, cwd, env)
+            config = profile / "Ergopti/config"
+            state.configuration = (config / "autohotkey/config.toml").read_text()
+            state.personal = (config / "personal_hotstrings.toml").read_text()
+            state.copied = Path(command[0]).read_bytes()
+            log = "Driver fully initialised\n"
+            if offers:
+                log += "New release available: v99.0.0\n"
+            (profile / "app.log").write_text(log)
+
+        def accept(desktop, where):
+            self.assertEqual(where, home / "application")
+            if not opens:
+                return False
+            if replaces:
+                (where / "Published.exe").write_bytes(b"new")
+            if restarts:
+                with (profile / "app.log").open("a") as log:
+                    log.write("Driver fully initialised\n")
+            if leaves:
+                (where / "Published.exe.bak").write_bytes(b"")
+            if not keeps:
+                (profile / "Ergopti/config/personal_hotstrings.toml").write_text("lost")
+            return True
+
+        def wait_for(condition, seconds):
+            state.waits.append(seconds)
+            return condition()
+
+        desktop = SimpleNamespace(
+            windows=lambda processes: [w for w, _ in windows],
+            class_of=lambda window: f"C{window}",
+            text_of=lambda window: f"T{window}",
+            user=SimpleNamespace(IsWindowVisible=lambda w: dict(windows)[w]),
+        )
+        with (
+            mock.patch.object(proof, "Desktop", return_value=desktop),
+            mock.patch.object(proof.subprocess, "Popen", side_effect=popen),
+            mock.patch.object(proof, "accept_update", side_effect=accept),
+            mock.patch.object(proof, "wait_for", side_effect=wait_for),
+            mock.patch.object(proof, "running", return_value={1: "p"}),
+        ):
+            observed = proof.update(archive, offered, home)
+        state.home = home
+        return observed, state
+
+    def test_a_complete_update_reports_everything(self):
+        observed, state = self.simulate(windows=((1, True), (2, False)))
+        self.assertEqual(
+            observed,
+            {
+                "offered": True,
+                "asked": True,
+                "replaced": True,
+                "ready": True,
+                "clean": True,
+                "personal_file": True,
+                "programs": ["Published.exe"],
+                "folders": ["Ergopti", "app.log"],
+                "windows": ["C1: T1"],
+            },
+        )
+        self.assertEqual(state.waits, [180, 240, 120, 60])
+        command, cwd, environment = state.popen
+        self.assertEqual(command, [str(state.home / "application/Published.exe")])
+        self.assertEqual(cwd, state.home / "application")
+        self.assertEqual(environment["LOCALAPPDATA"], str(state.home / "profile"))
+        self.assertEqual(environment.get("PATH"), os.environ.get("PATH"))
+        self.assertEqual(state.copied, b"old")
+        self.assertEqual(state.configuration, proof.CONFIGURATION)
+        self.assertEqual(state.personal, "# update proof\n")
+
+    def test_each_stage_that_fails_stops_the_following_ones(self):
+        stages = ("offered", "asked", "replaced", "ready", "clean")
+        for reached, options in enumerate(
+            (
+                {"offers": False},
+                {"opens": False},
+                {"replaces": False},
+                {"restarts": False},
+                {"leaves": True},
+            )
+        ):
+            observed, _ = self.simulate(**options)
+            self.assertEqual(
+                [observed[name] for name in stages],
+                [index < reached for index in range(len(stages))],
+                options,
+            )
+
+    def test_a_changed_personal_file_is_reported(self):
+        self.assertFalse(self.simulate(keeps=False)[0]["personal_file"])
+
+
+class Machine(unittest.TestCase):
+    def test_only_the_keys_reg_finds_are_listed(self):
+        answers = {proof.REGISTRY_KEYS[0]: 1, proof.REGISTRY_KEYS[1]: 0}
+
+        def reg(command, **options):
+            self.assertEqual(command[:2], ["reg", "query"])
+            self.assertEqual(options, {"capture_output": True, "check": False})
+            return SimpleNamespace(returncode=answers[command[2]])
+
+        with mock.patch.object(proof.subprocess, "run", side_effect=reg):
+            self.assertEqual(proof.registry_keys(), [proof.REGISTRY_KEYS[1]])
+
+    def test_the_names_and_authority_are_trusted_then_removed(self):
+        root = folder(self)
+        hosts = root / "System32/drivers/etc/hosts"
+        hosts.parent.mkdir(parents=True)
+        hosts.write_bytes(b"before")
+        calls = []
+
+        def command(*arguments):
+            calls.append(arguments)
+            return "serial=0A1B\n"
+
+        authority = str(root / "work/certificate/authority.pem")
+        with (
+            mock.patch.object(proof, "command", side_effect=command),
+            mock.patch.dict(proof.os.environ, {"SYSTEMROOT": str(root)}),
+        ):
+            undo = proof.trust(root / "work")
+            self.assertEqual(
+                hosts.read_bytes(),
+                b"before\r\n127.0.0.1 api.github.com\r\n127.0.0.1 github.com\r\n"
+                b"127.0.0.1 release-assets.githubusercontent.com\r\n",
+            )
+            self.assertEqual(
+                calls,
+                [("certutil", "-addstore", "-f", "Root", authority), ("ipconfig", "/flushdns")],
+            )
+            calls.clear()
+            undo()
+        self.assertEqual(hosts.read_bytes(), b"before")
+        self.assertEqual(
+            calls,
+            [
+                ("openssl", "x509", "-in", authority, "-noout", "-serial"),
+                ("certutil", "-delstore", "Root", "0A1B"),
+            ],
+        )
+
+
+class Running(unittest.TestCase):
+    def run_proof(self, verdicts, *, used=(), crash=False):
+        root = folder(self)
+        application = root / "built.exe"
+        application.write_bytes(b"built")
+        work = root / "out"
+        events = []
+        keys = iter([list(used)] + [["KEY"]] * len(verdicts))
+
+        def prepare(where, archives):
+            events.append(("prepare", where, archives))
+            entries = [{"tag": f"t{i}", "archive": "A.exe"} for i in range(len(verdicts))]
+            (where / "chosen.json").write_text(json.dumps(entries))
+
+        def update(archive, offered, home):
+            events.append(("update", archive, offered, home))
+            if crash:
+                raise OSError("boom")
+            (home / "profile").mkdir(parents=True)
+            (home / "profile/x.log").write_text("".join(f"line{i}\n" for i in range(100)))
+            return {"verdict": verdicts[int(home.name[1:])]}
+
+        output = io.StringIO()
+        with (
+            mock.patch.object(proof, "registry_keys", side_effect=lambda: next(keys)),
+            mock.patch.object(proof, "prepare_github", side_effect=prepare),
+            mock.patch.object(proof, "trust", return_value=lambda: events.append(("undo",))),
+            mock.patch.object(proof, "serve", side_effect=lambda w: events.append(("serve", w))),
+            mock.patch.object(proof, "update", side_effect=update),
+            mock.patch.object(proof, "stop", side_effect=lambda h: events.append(("stop", h))),
+            mock.patch.object(proof, "command", side_effect=lambda *a: events.append(a)),
+            mock.patch.object(proof, "judge", side_effect=lambda o: o["verdict"]),
+            contextlib.redirect_stdout(output),
+        ):
+            try:
+                status = proof.run(application, work)
+            except (OSError, RuntimeError) as error:
+                status = error
+        return status, events, output.getvalue(), work
+
+    def test_each_release_is_updated_stopped_and_cleaned(self):
+        status, events, output, work = self.run_proof([[], []])
+        self.assertEqual(status, 0)
+        for name in proof.ARCHIVES:
+            self.assertEqual((work / "offered" / name).read_bytes(), b"built")
+        self.assertEqual(events[0], ("prepare", work, proof.ARCHIVES))
+        self.assertEqual(events[1], ("serve", work))
+        home = work / "homes/t0"
+        self.assertEqual(
+            events[2:5],
+            [
+                (
+                    "update",
+                    work / "published/t0/A.exe",
+                    work / "offered" / proof.CURRENT_EXE,
+                    home,
+                ),
+                ("stop", home),
+                ("reg", "delete", "KEY", "/f"),
+            ],
+        )
+        self.assertEqual(events[-1], ("undo",))
+        self.assertEqual(output.count("  ok   updated and restarted"), 2)
+        self.assertIn("t1 (A.exe)\n", output)
+        self.assertIn('  {"verdict": []}\n', output)
+        self.assertNotIn("line99", output)
+
+    def test_a_refusal_prints_its_reasons_and_the_last_eighty_log_lines(self):
+        status, _, output, _ = self.run_proof([["why"], []])
+        self.assertEqual(status, 1)
+        self.assertIn("  FAIL why\n", output)
+        self.assertIn("\nline20\n", output)
+        self.assertNotIn("line19\n", output)
+        self.assertEqual(output.count("  ok   "), 1)
+
+    def test_a_crash_still_stops_the_application_and_restores_the_machine(self):
+        status, events, _, _work = self.run_proof([[]], crash=True)
+        self.assertIsInstance(status, OSError)
+        self.assertEqual([e[0] for e in events[-3:]], ["stop", "reg", "undo"])
+
+    def test_a_machine_where_the_application_was_used_is_refused_untouched(self):
+        status, events, _, work = self.run_proof([[]], used=["KEY"])
+        self.assertIsInstance(status, RuntimeError)
+        self.assertIn("disposable machine", str(status))
+        self.assertEqual(events, [])
+        self.assertFalse(work.exists())
+
+    def test_the_command_line_runs_one_application(self):
+        with (
+            mock.patch("sys.argv", ["x", "run", "a.exe", "out"]),
+            mock.patch.object(proof, "run", return_value=1) as run,
+        ):
+            self.assertEqual(proof.main(), 1)
+        run.assert_called_once_with(Path("a.exe"), Path("out"))
+        for argv in (["x"], ["x", "run", "a.exe"]):
+            with (
+                mock.patch("sys.argv", argv),
+                contextlib.redirect_stderr(io.StringIO()),
+                self.assertRaises(SystemExit),
+            ):
+                proof.main()
+
+
+if __name__ == "__main__":
+    unittest.main()

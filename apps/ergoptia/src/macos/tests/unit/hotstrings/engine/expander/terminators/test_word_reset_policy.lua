@@ -15,7 +15,7 @@
 
 local helpers = require("tests.helpers")
 local Manifest = require("menu.engine.manifest_reader")
-local HotstringCore = require("hotstrings.engine.matcher.engine")
+local DelayRules = require("hotstrings.engine.matcher.delay_rules")
 
 --- Loads the real keymap with its taps captured and its LLM bridge inert.
 --- @return table fixture
@@ -555,21 +555,21 @@ end)
 
 helpers.describe("shared idle-reset rule as the macOS driver uses it", function()
 	helpers.it("resets at the delay, not before, and never when disabled", function()
-		helpers.assert_eq(HotstringCore.idle_resets_word(1000, 4000, 3, 0), true)
-		helpers.assert_eq(HotstringCore.idle_resets_word(1000, 3999, 3, 0), false)
-		helpers.assert_eq(HotstringCore.idle_resets_word(nil, 999999, 3, 0), false)
-		helpers.assert_eq(HotstringCore.idle_resets_word(0, 999999, 0, 0), false)
-		helpers.assert_eq(HotstringCore.idle_resets_word(1000, 4000, 3, 1000), false,
+		helpers.assert_eq(DelayRules.idle_resets_word(1000, 4000, 3, 0), true)
+		helpers.assert_eq(DelayRules.idle_resets_word(1000, 3999, 3, 0), false)
+		helpers.assert_eq(DelayRules.idle_resets_word(nil, 999999, 3, 0), false)
+		helpers.assert_eq(DelayRules.idle_resets_word(0, 999999, 0, 0), false)
+		helpers.assert_eq(DelayRules.idle_resets_word(1000, 4000, 3, 1000), false,
 			"a gap no wider than the clock resolution plus the delay is no proven pause")
 	end)
 
 	helpers.it("validates the stored value", function()
-		helpers.assert_eq(HotstringCore.valid_idle_reset_seconds(0), true)
-		helpers.assert_eq(HotstringCore.valid_idle_reset_seconds(2.5), true)
+		helpers.assert_eq(DelayRules.valid_idle_reset_seconds(0), true)
+		helpers.assert_eq(DelayRules.valid_idle_reset_seconds(2.5), true)
 		for _, invalid in ipairs({ -0.5, 0 / 0, math.huge, "3", nil }) do
-			helpers.assert_eq(HotstringCore.valid_idle_reset_seconds(invalid), false)
+			helpers.assert_eq(DelayRules.valid_idle_reset_seconds(invalid), false)
 		end
-		local ok, err = pcall(HotstringCore.idle_resets_word, 0, 1, -1, 0)
+		local ok, err = pcall(DelayRules.idle_resets_word, 0, 1, -1, 0)
 		helpers.assert_eq(ok, false)
 		helpers.assert_true(tostring(err):find("idle delay", 1, true) ~= nil, "the refusal names the idle delay")
 	end)

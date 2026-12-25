@@ -807,6 +807,37 @@ var LayoutSource = (function () {
 		return combinations;
 	}
 
+	/** Every text a dead-key rule answers to. */
+	function ruleInputsOf(source) {
+		const inputs = new Set();
+		for (const dead of source.dead_keys || [])
+			for (const rule of dead.rules) if (own(rule, 'input')) inputs.add(rule.input);
+		return inputs;
+	}
+
+	/**
+	 * The text a key answers dead-key rules with when it differs from its text:
+	 * its compose_as, or empty for a key typing outside every dead key.
+	 */
+	function composeIdentity(mapping) {
+		if (mapping.compose === false) return '';
+		return own(mapping, 'compose_as') ? mapping.compose_as : mapping.text;
+	}
+
+	/** Whether a text mapping needs an action: a rule answers to it, or it names one. */
+	const composes = (mapping, ruleInputs) =>
+		mapping.compose !== false && (own(mapping, 'compose_as') || ruleInputs.has(mapping.text));
+
+	/** The action ids texts take: every rule input, and every key text that composes. */
+	function composeIdentities(ruleInputs, keyTables) {
+		const identities = new Set(ruleInputs);
+		for (const keys of keyTables)
+			for (const mapping of Object.values(keys))
+				if (own(mapping, 'text') && composes(mapping, ruleInputs))
+					identities.add(composeIdentity(mapping));
+		return identities;
+	}
+
 	return {
 		FORMAT,
 		VERSION,
@@ -819,6 +850,10 @@ var LayoutSource = (function () {
 		BUILTIN_MODIFIERS,
 		CONTEXT_KEYS,
 		SourceError,
+		ruleInputsOf,
+		composeIdentity,
+		composes,
+		composeIdentities,
 		validate,
 		importKeylayout,
 		exportKeylayout,

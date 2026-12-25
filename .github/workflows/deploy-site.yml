@@ -1,9 +1,9 @@
 # .github/workflows/deploy-site.yml
 #
-# Publish the exact production bytes tested by a completed main/dev CI run:
-# a green one for main, one whose site jobs all succeeded for dev. GitHub reads a
+# Publish the exact production bytes a CI run of main or dev tested: a whole
+# green run for main, one whose Common lane is green for dev. GitHub reads a
 # workflow_run workflow from main alone, whose older tools cannot read dev's
-# tree: dev's runs are sent here by tools/ci/dev-site-publication.cjs. A dev run
+# tree: dev's runs send themselves here once Common is green (ci.yml). A dev run
 # whose persisted plan skipped the site chain (no site input changed since
 # the green run the plan names) publishes that run's tested site instead.
 # Every completed source change is eligible, including domain-only changes.

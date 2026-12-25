@@ -14,6 +14,15 @@ function errorsOf(text: string) {
 }
 
 describe('readToml values', () => {
+	it('ends a line at a carriage return alone, as the desktop readers do', () => {
+		expect(
+			plain('[a] # one\rx = 1\ry = [1, # two\r2]\r\r\nz = """b\rc\r\nd"""\r[b]\rx = 2')
+		).toEqual({ root: { a: { x: 1, y: [1, 2], z: 'b\nc\nd' }, b: { x: 2 } }, errors: [] });
+		expect(errorsOf('a = 1\rb = "x\ry"\rc = = 2\rd = 3').map((error) => error.line)).toEqual([
+			2, 3, 4
+		]);
+	});
+
 	it('reads strings, escapes, booleans, numbers, arrays and inline tables', () => {
 		const text = [
 			'# comment',

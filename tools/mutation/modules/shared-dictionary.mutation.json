@@ -1,0 +1,16 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "linux",
+			"mutate": ["{ergoptia.shared}/dictionary/**/*.lua"],
+			"tests": ["{ergoptia.linux}/tests/unit/dictionary/**/*.lua"]
+		},
+		{
+			"lane": "macos",
+			"mutate": ["{ergoptia.shared}/dictionary/**/*.lua"],
+			"tests": ["{ergoptia.macos}/tests/unit/dictionary/**/*.lua"]
+		}
+	],
+	"equivalents": []
+}

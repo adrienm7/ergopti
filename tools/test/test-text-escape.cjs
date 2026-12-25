@@ -105,6 +105,7 @@ const ROOT = require('../lib/repo-paths.cjs').REPO_ROOT;
 const DOT_ONLY = /\.replace\(\/\\\.\/g, '\\\\\.'\)/;
 assert.ok(DOT_ONLY.test("x.replace(/\\./g, '\\\\.')"), 'the scan recognises a dot-only escape');
 const handRolled = execFileSync('git', ['ls-files', '-z', '--', '*.cjs', '*.js', '*.mjs'], {
+	maxBuffer: 64 * 1024 * 1024,
 	cwd: ROOT,
 	encoding: 'utf8'
 })

@@ -109,6 +109,26 @@ function collapse(sql) {
 }
 
 /**
+ * Follows the quoting of one body line and refuses a comment outside a literal:
+ * the body is folded to one line, so a `--` would swallow the rest of the query.
+ * @param {string} line - One body line.
+ * @param {string|null} quote - Quote left open by the previous lines.
+ * @returns {{quote: string|null, comment: boolean}} The quote left open, and
+ *   whether the line opens a comment.
+ */
+function scanLine(line, quote) {
+	for (let i = 0; i < line.length; i++) {
+		const ch = line[i];
+		if (quote) {
+			if (ch === quote) quote = null;
+		} else if (ch === "'" || ch === '"') quote = ch;
+		else if ((ch === '-' && line[i + 1] === '-') || (ch === '/' && line[i + 1] === '*'))
+			return { quote, comment: true };
+	}
+	return { quote, comment: false };
+}
+
+/**
  * Splits a template into literal, parameter and text-column segments.
  * @param {string} name - Query name, for errors.
  * @param {string} body - Collapsed query body.
@@ -172,7 +192,7 @@ function parse(text) {
 				throw new SyntaxError(`${where}: invalid query name ${header[1]}.`);
 			if (names.has(header[1])) throw new SyntaxError(`${where}: duplicate query ${header[1]}.`);
 			names.add(header[1]);
-			current = { name: header[1], doc: [], body: [] };
+			current = { name: header[1], doc: [], body: [], quote: null };
 			return;
 		}
 		if (!current) return;
@@ -181,8 +201,10 @@ function parse(text) {
 			current.doc.push(doc[1]);
 			return;
 		}
-		if (/^\s*--/.test(line))
+		const scan = scanLine(line, current.quote);
+		if (scan.comment)
 			throw new SyntaxError(`${where}: comments inside ${current.name} would reach the SQL text.`);
+		current.quote = scan.quote;
 		if (line.trim() === '' && current.body.length === 0) return;
 		if (line.trim() === '') throw new SyntaxError(`${where}: blank line inside ${current.name}.`);
 		current.body.push(line);

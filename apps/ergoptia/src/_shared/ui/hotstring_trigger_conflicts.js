@@ -5,11 +5,13 @@
  * MODULE: Hotstring Trigger Conflicts
  * DESCRIPTION:
  * Tells the personal hotstring editor, while a trigger is typed, whether it is
- * free, already taken by another entry, or shadowed: another entry fires while
- * this trigger is still being typed, so this one can never fire (",d" with
- * « expand at once » eats ",date"). It also proposes short free triggers built
- * from the replacement, and lists the entries of a library that are really
- * lost, which the editor's « Conflicts » filter shows.
+ * free or already taken by another entry, and which entries share its letters:
+ * the shorter ones that appear first while it is typed (",d" with « expand at
+ * once » in ",date"), and the longer ones that replace it when the typing goes
+ * on. The longer one wins on every OS (maintainer decision 2026-12-24), so
+ * neither is lost. It also proposes short free triggers built from the
+ * replacement, and lists the entries of a library that are really lost, which
+ * the editor's « Conflicts » filter shows.
  *
  * FEATURES & RATIONALE:
  * 1. Same firing rules as the three engines: an `auto_expand` entry fires as
@@ -42,7 +44,7 @@ var HOTSTRING_TRIGGER_CONFLICTS = (function () {
 	const SUGGESTION_MAX = 5;
 	const SUGGESTION_COUNT = 5;
 	const INITIALS_WORDS = 4;
-	const VERDICT = Object.freeze({ free: 'free', taken: 'taken', shadowed: 'shadowed' });
+	const VERDICT = Object.freeze({ free: 'free', taken: 'taken' });
 
 	// ============================
 	// ======= 2/ Helpers =========
@@ -108,12 +110,12 @@ var HOTSTRING_TRIGGER_CONFLICTS = (function () {
 	}
 
 	/**
-	 * Tells whether `other` fires while `target`'s trigger is being typed, which
-	 * replaces the typed text and loses `target`.
+	 * Tells whether `other` fires while `target`'s trigger is being typed: its text
+	 * appears until `target` completes and takes it back.
 	 * @param {Object} other - The entry that might fire first.
 	 * @param {Object} target - The entry being typed.
 	 * @param {Set<string>} ends - The end characters.
-	 * @returns {boolean} True when `other` fires before `target` can.
+	 * @returns {boolean} True when `other` fires before `target`.
 	 */
 	function firesWithin(other, target, ends) {
 		const caseSensitive = other.is_case_sensitive === true;
@@ -121,7 +123,7 @@ var HOTSTRING_TRIGGER_CONFLICTS = (function () {
 			return false;
 		const typed = chars(target.trigger);
 		// An « at once » target fires on its last character, so only a strict
-		// prefix can cut it short; any other target waits for an end character,
+		// prefix can fire before it; any other target waits for an end character,
 		// so its whole trigger is exposed.
 		const lastPosition = target.auto_expand === true ? typed.length - 1 : typed.length;
 		for (let k = 1; k <= lastPosition; k++) {
@@ -159,23 +161,22 @@ var HOTSTRING_TRIGGER_CONFLICTS = (function () {
 	 * @param {Object} candidate - { trigger, is_word, auto_expand, is_case_sensitive }.
 	 * @param {Object[]} others - The other enabled entries (the edited one excluded).
 	 * @param {Object} options - { terminators: string[] }.
-	 * @returns {{verdict: string, taken: Object[], shadowedBy: Object[], shadows: Object[]}}
-	 *   `taken`: entries with the same trigger; `shadowedBy`: entries that fire
-	 *   first, so the candidate never fires; `shadows`: entries the candidate
-	 *   would make unreachable.
+	 * @returns {{verdict: string, taken: Object[], shorter: Object[], longer: Object[]}}
+	 *   `taken`: entries with the same trigger; `shorter`: entries that appear
+	 *   first while the candidate is typed; `longer`: entries that replace the
+	 *   candidate when the typing goes on.
 	 */
 	function analyse(candidate, others, options) {
 		const ends = terminatorSet(options);
-		const result = { verdict: VERDICT.free, taken: [], shadowedBy: [], shadows: [] };
+		const result = { verdict: VERDICT.free, taken: [], shorter: [], longer: [] };
 		if (!hasTrigger(candidate)) return result;
 		(others || []).forEach((other) => {
 			if (!hasTrigger(other) || other === candidate) return;
 			if (sameTrigger(candidate, other)) result.taken.push(other);
-			else if (firesWithin(other, candidate, ends)) result.shadowedBy.push(other);
-			else if (firesWithin(candidate, other, ends)) result.shadows.push(other);
+			else if (firesWithin(other, candidate, ends)) result.shorter.push(other);
+			else if (firesWithin(candidate, other, ends)) result.longer.push(other);
 		});
 		if (result.taken.length) result.verdict = VERDICT.taken;
-		else if (result.shadowedBy.length) result.verdict = VERDICT.shadowed;
 		return result;
 	}
 
@@ -195,45 +196,24 @@ var HOTSTRING_TRIGGER_CONFLICTS = (function () {
 	}
 
 	/**
-	 * Lists the entries of a library that can never fire: a later duplicate of
-	 * a trigger, or an entry another one shadows. Disabled entries and drafts are
-	 * expected to be left out by the caller. Only the entries whose trigger is a
-	 * piece of the target's are tried, so a library of thousands stays fast.
+	 * Lists the entries of a library that can never fire: the later duplicates of
+	 * a trigger. Disabled entries and drafts are expected to be left out by the
+	 * caller.
 	 * @param {Object[]} entries - Every active entry, in source order.
-	 * @param {Object} options - { terminators: string[] }.
-	 * @returns {Map<Object, {kind: string, by: Object}>} The lost entries.
+	 * @returns {Map<Object, {by: Object}>} The lost entries, each with the one that
+	 *   fires instead.
 	 */
-	function losses(entries, options) {
-		const ends = terminatorSet(options);
+	function losses(entries) {
 		const lost = new Map();
 		const list = (entries || []).filter(hasTrigger);
 		const index = indexByTrigger(list);
 		list.forEach((target, ti) => {
-			const typed = chars(target.trigger.toLowerCase());
 			// Of two equal triggers the first one in the file wins, as the
 			// loaders keep the first row.
-			const twins = index.get(typed.join('')) || [];
-			for (const oi of twins) {
-				if (oi >= ti) break;
-				if (sameTrigger(target, list[oi])) {
-					lost.set(target, { kind: VERDICT.taken, by: list[oi] });
-					return;
-				}
-			}
-			for (let from = 0; from < typed.length; from++) {
-				for (let to = from + 1; to <= typed.length; to++) {
-					const pieces = index.get(typed.slice(from, to).join(''));
-					if (!pieces) continue;
-					for (const oi of pieces) {
-						const other = list[oi];
-						if (oi === ti || sameTrigger(target, other)) continue;
-						if (firesWithin(other, target, ends)) {
-							lost.set(target, { kind: VERDICT.shadowed, by: other });
-							return;
-						}
-					}
-				}
-			}
+			const winner = index
+				.get(target.trigger.toLowerCase())
+				.find((oi) => oi < ti && sameTrigger(target, list[oi]));
+			if (winner !== undefined) lost.set(target, { by: list[winner] });
 		});
 		return lost;
 	}

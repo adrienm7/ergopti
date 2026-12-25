@@ -291,7 +291,8 @@ Encryptor_ConvertFile(Envelope, Mode, Input, Output, Password,
 		Handle := FileOpen(Stage, "w-")
 		if !IsObject(Handle)
 			throw OSError(A_LastError, -1, "Cannot create the stage next to the output.")
-		try Written := Write(Handle, Result)
+		; An empty file decrypts to nothing, and the native write refuses no bytes.
+		try Written := Result.Size ? Write(Handle, Result) : 0
 		finally Handle.Close()
 		; A full disk can write part of the bytes without raising: a truncated
 		; stage must never replace the output.

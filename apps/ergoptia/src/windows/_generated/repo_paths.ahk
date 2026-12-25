@@ -92,7 +92,13 @@ class RepoPaths {
 		"layouts.macos_archive", "packages/layout/layouts/catalog/platforms/macos/archive",
 		"dictionary.package", "packages/features/dictionary",
 		"apps.package", "packages/features/apps",
-		"clipboard.package", "packages/services/clipboard"
+		"clipboard.package", "packages/services/clipboard",
+		"workflows", "packages/features/workflows",
+		"actions", "packages/features/actions",
+		"gestures", "packages/features/gestures",
+		"keyboard.package", "packages/features/keyboard",
+		"shortcuts", "packages/features/shortcuts",
+		"tap_hold.package", "packages/features/tap-hold"
 	)
 
 	static Products := Map(

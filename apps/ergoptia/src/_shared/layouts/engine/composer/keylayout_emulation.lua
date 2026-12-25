@@ -465,39 +465,15 @@ function M.new_session(model, rows)
 	return { model = model, rows = rows, state = M.NEUTRAL, config = nil }
 end
 
---- The chord character of each accented letter: the letter the user picked
---- ([shortcuts]), else the layout's own letter for it. A key with neither is
---- absent and keeps the layout's Command level.
---- @param choices table id -> { letter = string|nil } (nil: unset).
---- @param letters table id -> the accented letter (è, ê, é, à, ★).
---- @param layout_letters table|nil id -> the letter the layout defines, for a
----   layout of the Ergopti family.
---- @return table accented letter -> chord letter.
-function M.accented_choices(choices, letters, layout_letters)
-	if type(choices) ~= "table" or type(letters) ~= "table" then
-		error("The accented shortcuts need the choices and their letters.")
-	end
-	if layout_letters ~= nil and type(layout_letters) ~= "table" then
-		error("The layout's accented shortcut letters are a table.")
-	end
-	local accented = {}
-	for id, letter in pairs(letters) do
-		local choice = choices[id]
-		if type(choice) ~= "table" or (choice.letter ~= nil and type(choice.letter) ~= "string") then
-			error("The accented shortcut " .. tostring(id) .. " has no resolved choice.")
-		end
-		accented[letter] = choice.letter or (layout_letters and layout_letters[id]) or nil
-	end
-	return accented
-end
-
 --- Applies the [layout] settings the session decides with. Called off the key
 --- path, at start and on every change of these settings.
 --- @param session table
 --- @param settings table { base, alt_gr, layout = the [layout] table holding the
 ---   emulate_<row> switches, number_row = direct_access_digits,
 ---   edges = number_row_reorder_edges,
----   accented = M.accented_choices, nil when no driver passes the shortcuts }
+---   accented, accented_picked = shortcut_layout.lua accented_choices, nil when no driver passes the shortcuts,
+---   shortcut_cells = the chords of another layout (shortcut_layout.lua cells), nil for
+---   the layout's own }
 --- @return table effective { [false] = {mode, reason}, [true] = {mode, reason} }
 function M.configure(session, settings)
 	if type(settings) ~= "table" or type(settings.base) ~= "boolean" or type(settings.alt_gr) ~= "boolean" then
@@ -516,8 +492,12 @@ function M.configure(session, settings)
 	if settings.accented ~= nil and type(settings.accented) ~= "table" then
 		error("The accented shortcut choices are a table of letters.")
 	end
+	if settings.shortcut_cells ~= nil and type(settings.shortcut_cells) ~= "table" then
+		error("The shortcuts of another layout are a table of characters.")
+	end
 	session.config = { base = settings.base, alt_gr = settings.alt_gr, row_on = row_on,
-		swaps = swaps, accented = settings.accented }
+		swaps = swaps, accented = settings.accented, accented_picked = settings.accented_picked or {},
+		shortcut_cells = settings.shortcut_cells }
 	session.state = M.NEUTRAL
 	return effective
 end
@@ -565,6 +545,16 @@ local function row_emulated(session, code)
 end
 M.row_emulated = row_emulated
 
+--- The character another layout's shortcuts give a key.
+--- @param session table A configured session.
+--- @param code string KeyboardEvent.code.
+--- @return string|nil char "" for a chord that keeps the system layout's key, nil while
+---   the emulated layout keeps its own shortcut there.
+function M.shortcut_cell(session, code)
+	local cells = session.config.shortcut_cells
+	return cells and cells[code] or nil
+end
+
 --- The character a Ctrl, Alt or Win chord on a key sends while the emulation
 --- runs, without changing the session: a keyboard shortcut slot matches it, as
 --- Windows registers a slot on the key that types its letter (ILX-001). nil
@@ -581,14 +571,20 @@ function M.chord_char(session, code, ctrl, alt, win)
 	if config == nil then error("The emulation session is not configured.") end
 	if not (ctrl or alt or win) or session.model.mac_codes[code] == nil then return nil, false end
 	if M.NATIVE_CHORD_KEYS[code] or not config.base or not row_emulated(session, code) then return nil, false end
+	local cell = M.shortcut_cell(session, code)
 	if config.accented ~= nil then
 		-- The key that types the accented letter unshifted carries its shortcut.
 		local model = session.model
 		local base = M.resolve(model, model.levels[combo_key(false, false, false)], model.mac_codes[code])
-		if base.kind == "text" and config.accented[base.text] ~= nil then
+		-- Another layout's shortcuts replace the letter the layout defines, never
+		-- the one the user picked.
+		if base.kind == "text" and config.accented[base.text] ~= nil
+			and (cell == nil or config.accented_picked[base.text]) then
 			return config.accented[base.text], true
 		end
 	end
+	-- An empty cell is a dead key of that layout: the system layout's key.
+	if cell ~= nil then return cell ~= "" and cell or nil, true end
 	local char = M.shortcut_char(session.model, code, ctrl and "ctrl" or (alt and "alt" or "win"))
 	if char == "" then return nil, true end
 	return char, true

@@ -94,6 +94,8 @@ end
 
 
 
+
+
 -- =====================================
 -- =====================================
 -- ======= 2/ Internal loader  =========
@@ -177,6 +179,7 @@ end
 
 --- Ensures both fallback locales are loaded, for a miss or the full catalogue.
 local function ensure_fallbacks()
+	-- ensure_loaded() already set the slot of an active en or fr catalogue
 	ensure_loaded()
 	-- ensure_loaded() already aliased the fallback that is the active locale.
 	if _state.locale ~= "en" then

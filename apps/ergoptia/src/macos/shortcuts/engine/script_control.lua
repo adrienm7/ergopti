@@ -1807,7 +1807,7 @@ function M.start(keymap, shortcuts, gestures, karabiner)
 	local generation = _tap_generation
 	local tap_candidate
 	local types = hs.eventtap.event.types
-	local ok, new_tap = pcall(hs.eventtap.new, {types.keyDown, types.flagsChanged}, function(event)
+	local ok, new_tap = pcall(require("keyboard.adapters.event_tap_gate").new, {types.keyDown, types.flagsChanged}, function(event)
 		if generation ~= _tap_generation or _tap ~= tap_candidate or not _tap_committed then
 			return false
 		end
@@ -1836,6 +1836,10 @@ function M.start(keymap, shortcuts, gestures, karabiner)
 		return false
 	end
 	_tap_committed = true
+	-- A right Option press the tap never saw opens no chord sequence.
+	require("keyboard.adapters.event_tap_gate").on_change("script control tap", function()
+		_right_option_sequence, _right_option_down = false, false
+	end)
 
 	-- Hard safety net: Hammerspoon normally recovers CoreGraphics timeout signals
 	-- in native code, but any tap still observed disabled must be re-enabled so

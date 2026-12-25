@@ -520,7 +520,7 @@ _HotstringsCacheBuildRows(CategoryPaths := 0) {
 			continue
 		CategoryLower := StrLower(Category)
 		CurrentSection := ""
-		loop parse, Content, "`n", "`r" {
+		loop parse, Content, "`n`r" {
 			Line := Trim(A_LoopField, " `t")
 			if (Line == "" or SubStr(Line, 1, 1) == "#")
 				continue

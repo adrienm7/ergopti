@@ -948,6 +948,7 @@
 			"value_too_long",
 			"verify",
 			"wait_too_long",
+			"waiting",
 			"window_policy_failed",
 			"window_unavailable",
 			"word_end",

@@ -33,6 +33,7 @@ local ManifestData = require("settings.engine.features.manifest_data")
 local NumberRowPolicy = require("layouts.engine.layout.number_row_policy")
 local Recents = require("layouts.engine.emulation.recents")
 local RowsPolicy = require("layouts.engine.layout.rows_policy")
+local ShortcutLayout = require("layouts.engine.emulation.shortcut_layout")
 local TableUtil = require("core.text.engine.table_util")
 
 local M = {}
@@ -82,6 +83,7 @@ M.LEAVES = {
 	{ name = "emulate_bottom_row", path = KEY.LAYOUT_EMULATE_BOTTOM_ROW, valid = boolean },
 	{ name = "number_row", path = KEY.LAYOUT_DIRECT_ACCESS_DIGITS, valid = number_row },
 	{ name = "edges", path = KEY.LAYOUT_NUMBER_ROW_REORDER_EDGES, valid = boolean },
+	{ name = "shortcut_layout", path = KEY.LAYOUT_SHORTCUT_LAYOUT, valid = ShortcutLayout.valid },
 }
 
 --- Resolves the emulation settings from one parsed configuration, without effects.
@@ -89,7 +91,8 @@ M.LEAVES = {
 --- @param default_for function (path) -> the manifest default.
 --- @param report function|nil (segments, detail) Called for an outdated leaf.
 --- @return table settings { id = registry id, nil while « None » is selected, base, alt_gr,
----   layout = { emulate_<row> }, number_row, edges, recents = the layouts chosen last }
+---   layout = { emulate_<row> }, number_row, edges, shortcut_layout = whose shortcuts the
+---   chords send, recents = the layouts chosen last }
 function M.resolve(config, default_for, report)
 	if type(config) ~= "table" then error("The emulation settings need a parsed configuration.") end
 	if type(default_for) ~= "function" then error("The emulation settings need the manifest defaults.") end
@@ -118,7 +121,8 @@ function M.resolve(config, default_for, report)
 	-- switches never select one.
 	local id = values.emulated_layout ~= "" and values.emulated_layout or M.VARIANT_LAYOUTS[values.variant] or nil
 	return { id = id, base = values.base, alt_gr = values.alt_gr, layout = layout,
-		number_row = values.number_row, edges = values.edges, recents = values.recents }
+		number_row = values.number_row, edges = values.edges, shortcut_layout = values.shortcut_layout,
+		recents = values.recents }
 end
 
 --- Whether the settings emulate anything: a selected layout and at least one
@@ -254,6 +258,21 @@ function M.set_switch(path, value, publish, logger, tag)
 		return false
 	end
 	return publish({ [path] = value })
+end
+
+--- Publishes whose shortcuts the emulated layout sends through the driver, or
+--- refuses an unknown choice with one error line.
+--- @param choice string One of shortcut_layout.lua's CHOICES.
+--- @param publish function publish(values) -> committed.
+--- @param logger table The driver's logger.
+--- @param tag string The driver's log tag.
+--- @return boolean committed
+function M.set_shortcut_layout(choice, publish, logger, tag)
+	if not ShortcutLayout.valid(choice) then
+		logger.error(tag, "Refused shortcut layout %s.", tostring(choice))
+		return false
+	end
+	return publish({ [KEY.LAYOUT_SHORTCUT_LAYOUT] = choice })
 end
 
 --- Publishes the choice of the emulated layout (M.choice_values) through the

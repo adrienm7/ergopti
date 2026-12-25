@@ -391,7 +391,7 @@ minus_apostrophe = { fr = "L’apostrophe sert de trait d’union : ai’je = ai
 "les notres" = { output = "les nôtres", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "les votres" = { output = "les vôtres", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "lui-meme" = { output = "lui-même", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"m'apprete" = { output = "m'apprête", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"m'apprete" = { output = "m’apprête", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "mache" = { output = "mâche", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["de"] }
 "maché" = { output = "mâché", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "macher" = { output = "mâcher", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["de"] }
@@ -714,7 +714,18 @@ minus_apostrophe = { fr = "L’apostrophe sert de trait d’union : ai’je = ai
 "m'" = { output = "m’", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "n'" = { output = "n’", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "s'" = { output = "s’", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+# The same for the hyphens of puis'je and vas't: s'mettre, s'tenir.
+"s'," = { output = "s’,", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"s'j" = { output = "s’j", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"s'm" = { output = "s’m", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"s'n" = { output = "s’n", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"s't" = { output = "s’t", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "t'" = { output = "t’", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+# Longer than t', which they take back: without them t'en would become t-en, the
+# inversion hyphen of vat'elle (minus_apostrophe).
+"t'e" = { output = "t’e", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"t'i" = { output = "t’i", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"t'o" = { output = "t’o", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 
 
 
@@ -2196,6 +2207,10 @@ minus_apostrophe = { fr = "L’apostrophe sert de trait d’union : ai’je = ai
 "a't'e" = { output = "a-t-e", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
 "a't'i" = { output = "a-t-i", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
 "a't'o" = { output = "a-t-o", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
+# After a typed hyphen, longer than the elision's t'e: va-t'elle.
+"a-t'e" = { output = "a-t-e", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
+"a-t'i" = { output = "a-t-i", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
+"a-t'o" = { output = "a-t-o", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
 # The apostrophe the elision has already made typographic: a't'il.
 "a-t’e" = { output = "a-t-e", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
 "a-t’i" = { output = "a-t-i", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }

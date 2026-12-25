@@ -49,7 +49,7 @@ DiagSnapshot_Fields() {
 DiagSnapshot_CollectionIdentity() {
 	global _SharedDir, BUNDLE_COMMIT
 	if A_IsCompiled {
-		if !IsSet(BUNDLE_COMMIT) || !RegExMatch(BUNDLE_COMMIT, "i)^[0-9a-f]{40}$")
+		if !IsSet(BUNDLE_COMMIT) || !RegExMatch(BUNDLE_COMMIT, "iD)^[0-9a-f]{40}$")
 			throw Error("Installed diagnostic collection requires its complete source build stamp.")
 		SourceSha := StrLower(BUNDLE_COMMIT)
 	} else {
@@ -258,7 +258,7 @@ DiagSnapshot_GitCommit(StartDir, Full := false) {
 	if (GitDir == "")
 		return ""
 	Head := _DiagSnapshot_ReadTrimmed(GitDir . "\HEAD")
-	if RegExMatch(Head, "^[0-9a-f]{40}$")
+	if RegExMatch(Head, "D)^[0-9a-f]{40}$")
 		return Full ? Head : SubStr(Head, 1, SHORT_SHA_LENGTH)
 	if !RegExMatch(Head, "^ref:\s*(\S+)$", &RefMatch)
 		return ""
@@ -276,7 +276,7 @@ DiagSnapshot_GitCommit(StartDir, Full := false) {
 		if RegExMatch(Packed, "m)^([0-9a-f]{40}) \Q" . Ref . "\E$", &PackedMatch)
 			Sha := PackedMatch[1]
 	}
-	return RegExMatch(Sha, "^[0-9a-f]{40}$") ? (Full ? Sha : SubStr(Sha, 1, SHORT_SHA_LENGTH)) : ""
+	return RegExMatch(Sha, "D)^[0-9a-f]{40}$") ? (Full ? Sha : SubStr(Sha, 1, SHORT_SHA_LENGTH)) : ""
 }
 
 ; The commit a compiled release was stamped with (CI replaces the placeholder in
@@ -291,7 +291,7 @@ DiagSnapshot_BuildCommit(Stamp?) {
 		Stamp := IsSet(BUNDLE_COMMIT) ? BUNDLE_COMMIT : ""
 	if (Stamp == "" || Stamp == "__BUNDLE_COMMIT__")
 		return Map("commit", "", "error", "")
-	if !RegExMatch(Stamp, "i)^[0-9a-f]{40}$")
+	if !RegExMatch(Stamp, "iD)^[0-9a-f]{40}$")
 		return Map("commit", "", "error", "BUNDLE_COMMIT '" . Stamp . "' is not a full commit id")
 	return Map("commit", SubStr(StrLower(Stamp), 1, SHORT_SHA_LENGTH), "error", "")
 }

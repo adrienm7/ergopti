@@ -1136,6 +1136,11 @@ function rowCells(m) {
 	}).join('');
 }
 
+/** A custom entry of this computer's lists; the button, keys and action agree on it. */
+function isRemovable(m) {
+	return !!m.custom && !isRemote(m);
+}
+
 function rowActions(m, current) {
 	var html = '';
 	if (isSelectable(m) && !current) {
@@ -1150,7 +1155,7 @@ function rowActions(m, current) {
 			_escHtml(_t('model_browser.download_button')) +
 			'</button>';
 	}
-	if (m.custom && !isRemote(m)) {
+	if (isRemovable(m)) {
 		html +=
 			'<button type="button" class="act danger" data-act="remove">' +
 			_escHtml(_t('model_browser.remove_button')) +
@@ -1237,7 +1242,7 @@ function buildRow(m) {
 			selectRow(key);
 		} else if (ev.key === 'Delete' || ev.key === 'Backspace') {
 			ev.preventDefault();
-			if (m.custom) runAction(m, 'remove');
+			if (isRemovable(m)) runAction(m, 'remove');
 			else if (isDeletable(m)) runAction(m, 'delete');
 		} else if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
 			ev.preventDefault();
@@ -1324,7 +1329,7 @@ function runAction(m, act, url, index) {
 	} else if (act === 'delete') {
 		if (isDeletable(m)) postRowAction('delete_model', m);
 	} else if (act === 'remove') {
-		if (m.custom) postRowAction('remove_custom_model', m);
+		if (isRemovable(m)) postRowAction('remove_custom_model', m);
 	} else if (act === 'source') {
 		postModelAction({ action: 'open_url', url: url || m.url });
 	}
