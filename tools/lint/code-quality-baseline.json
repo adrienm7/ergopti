@@ -13506,9 +13506,8 @@
 			"long_function": 2
 		},
 		"tools/lib/menu-shared-delegation.cjs": {
-			"complex_function": 3,
-			"long_file": 4,
-			"long_function": 2
+			"complex_function": 2,
+			"long_function": 1
 		},
 		"tools/lib/menu-template-binding.cjs": {
 			"complex_function": 4,
