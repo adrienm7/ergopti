@@ -1858,6 +1858,14 @@
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-ci-ollama-handoff-command.cjs"],
 			"repro": "npm run test:ci-ollama-handoff-command"
+		},
+		{
+			"id": "tools-ci-ci-macos-stage-command",
+			"ordinal": 1139,
+			"name": "each macOS stage command writes exactly what the next job reads",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-ci-macos-stage-command.cjs"],
+			"repro": "npm run test:ci-macos-stage-command"
 		}
 	]
 }

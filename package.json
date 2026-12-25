@@ -732,6 +732,7 @@
 		"test:unit-scope": "node ./tools/test/test-unit-scope.cjs",
 		"test:ci-part-plan": "node ./tools/test/test-ci-part-plan.cjs",
 		"test:common-site-verdict": "node ./tools/test/test-common-site-verdict.cjs",
+		"test:ci-macos-stage-command": "node ./tools/test/test-ci-macos-stage-command.cjs",
 		"test:ci-ollama-handoff-command": "node ./tools/test/test-ci-ollama-handoff-command.cjs",
 		"test:ci-ollama-reuse-command": "node ./tools/test/test-ci-ollama-reuse-command.cjs",
 		"test:ci-pack-package": "node ./tools/test/test-ci-pack-package.cjs",
