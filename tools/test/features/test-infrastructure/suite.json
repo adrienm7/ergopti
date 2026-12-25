@@ -1714,6 +1714,14 @@
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-ci-bounded-readers.cjs"],
 			"repro": "npm run test:ci-bounded-readers"
+		},
+		{
+			"id": "tools-ci-ci-manual-lanes",
+			"ordinal": 1121,
+			"name": "a manual CI run selects its operating systems and its verdict refuses any gap",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-ci-manual-lanes.cjs"],
+			"repro": "npm run test:ci-manual-lanes"
 		}
 	]
 }

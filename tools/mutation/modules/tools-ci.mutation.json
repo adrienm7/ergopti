@@ -5,6 +5,7 @@
 			"lane": "node",
 			"mutate": ["{tools}/ci/*.cjs"],
 			"tests": [
+				"{tools.test}/test-ci-manual-lanes.cjs",
 				"{tools.test}/test-ci-bounded-readers.cjs",
 				"{tools.test}/test-common-lot-scope.cjs",
 				"{tools.test}/test-repository-labels.cjs",
@@ -322,6 +323,34 @@
 			"original": "1",
 			"replacement": "2",
 			"reason": "Any buffer longer than the file shows that it grew."
+		},
+		{
+			"file": "{tools}/ci/check-package-sizes.cjs",
+			"source": "const budgets = JSON.parse(fs.readFileSync(BUDGETS_PATH, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "JSON.parse reads a UTF-8 buffer as the same text."
+		},
+		{
+			"file": "{tools}/ci/manual-ci-lanes.cjs",
+			"source": "typeof jobs !== 'object' ||",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "A value that is not an object cannot hold the required keys, so the key list refuses it either way."
+		},
+		{
+			"file": "{tools}/ci/manual-ci-lanes.cjs",
+			"source": "typeof outputs !== 'object' ||",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "A value that is not an object cannot hold the required keys, so the key list refuses it either way."
+		},
+		{
+			"file": "{tools}/ci/remap-runtime-run-admission.cjs",
+			"source": "const { GITHUB_REPOSITORY: repository = '', RUN_ID: id = '' } = process.env;",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "An unset run or repository fails its pattern with either fallback."
 		}
 	]
 }
