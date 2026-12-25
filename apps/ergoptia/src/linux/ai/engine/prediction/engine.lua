@@ -2033,14 +2033,12 @@ local function offer_missing_model(failure, require_enabled)
 			if type(receipt) == "table" and receipt.ok == true and current() then
 				_modal_resync_owner = owner
 			else
-				_modal_resync_owner = nil
 				_model_consent_owner = nil
 			end
 		elseif stage == "after" then
 			_modal_resync_owner = nil
 			if type(receipt) ~= "table" or receipt.ok ~= true or not current() then _model_consent_owner = nil end
 		elseif stage == "refused" then
-			_modal_resync_owner = nil
 			_model_consent_owner = nil
 		end
 	end

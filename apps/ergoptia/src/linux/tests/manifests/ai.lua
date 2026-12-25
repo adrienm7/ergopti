@@ -39,6 +39,7 @@ return {
 	"tests.unit.ai.engine.prediction.engine_input.test_engine_a_live",
 	"tests.unit.ai.engine.prediction.engine_input.test_engine_a_manual",
 	"tests.unit.ai.engine.prediction.engine_input.test_engine_a_model_offer",
+	"tests.unit.ai.engine.prediction.engine_input.test_engine_a_model_offer_window",
 	"tests.unit.ai.engine.prediction.engine_input.test_engine_a_offer",
 	"tests.unit.ai.engine.prediction.engine_input.test_engine_a_pacing",
 	"tests.unit.ai.engine.prediction.engine_input.test_engine_a_predict",
