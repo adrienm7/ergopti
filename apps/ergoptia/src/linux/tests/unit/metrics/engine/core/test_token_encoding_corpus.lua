@@ -1,16 +1,17 @@
---- tests/meta/corpus/test_corpus_keystats_token_encoding.lua
+--- tests/unit/metrics/engine/core/test_token_encoding_corpus.lua
 
 --- ==============================================================================
---- MODULE: Keystats Token Encoding Corpus (macOS)
+--- MODULE: Keystats Token Encoding Corpus (Linux)
 --- DESCRIPTION:
 --- Runs the shared token encoding contract with the vectors decoded by the
---- shared decoder. The Linux suite runs the same one.
+--- decoder this driver uses in production. The macOS suite runs the same one.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
 local Json = require("core.text.engine.json")
 
-local handle = assert(io.open(helpers.shared("tests/corpus/keystats/token_encoding_vectors.json"), "rb"))
+local handle = assert(io.open(helpers.driver_root()
+	.. "/../_shared/tests/corpus/keystats/token_encoding_vectors.json", "rb"))
 local vectors = assert(Json.decode(handle:read("*a")), "the token vectors must decode")
 handle:close()
 

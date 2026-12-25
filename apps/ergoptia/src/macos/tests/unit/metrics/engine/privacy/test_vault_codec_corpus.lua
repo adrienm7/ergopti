@@ -1,4 +1,4 @@
---- tests/meta/corpus/test_corpus_vault_codec.lua
+--- tests/unit/metrics/engine/privacy/test_vault_codec_corpus.lua
 
 --- ==============================================================================
 --- MODULE: Metrics Vault Codec Corpus (macOS)

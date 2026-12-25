@@ -1,4 +1,4 @@
---- tests/meta/corpus/test_corpus_vault_commands.lua
+--- tests/unit/metrics/engine/privacy/test_vault_commands_corpus.lua
 
 --- ==============================================================================
 --- MODULE: Metrics Vault Commands Contract (Linux)

@@ -1,4 +1,4 @@
---- tests/meta/corpus/test_corpus_vault_keyring.lua
+--- tests/unit/metrics/engine/privacy/test_vault_keyring_corpus.lua
 
 --- ==============================================================================
 --- MODULE: Metrics Vault Keyring Contract (Linux)

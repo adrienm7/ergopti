@@ -1,4 +1,4 @@
---- tests/meta/corpus/test_corpus_ledger_rewrite.lua
+--- tests/unit/metrics/engine/storage/test_ledger_rewrite_corpus.lua
 
 --- ==============================================================================
 --- MODULE: Metrics Ledger Rewrite Contract (macOS)

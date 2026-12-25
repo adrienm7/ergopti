@@ -1,4 +1,4 @@
---- tests/meta/corpus/test_corpus_ledger_rows.lua
+--- tests/unit/metrics/engine/core/test_ledger_row_corpus.lua
 
 --- ==============================================================================
 --- MODULE: Ledger Row Format Corpus (macOS)

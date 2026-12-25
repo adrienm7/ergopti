@@ -1,16 +1,17 @@
---- tests/meta/corpus/test_corpus_keystats_wpm_canon.lua
+--- tests/unit/metrics/engine/core/test_wpm_canon_corpus.lua
 
 --- ==============================================================================
---- MODULE: Words Per Minute Canon Corpus (macOS)
+--- MODULE: Words Per Minute Canon Corpus (Linux)
 --- DESCRIPTION:
 --- Runs the shared words-per-minute canon contract with the vectors decoded
---- by the decoder this driver uses. The Linux suite runs the same one.
+--- by the decoder this driver uses. The macOS suite runs the same one.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
 local Json = require("core.text.engine.json")
 
-local handle = assert(io.open(helpers.shared("tests/corpus/keystats/wpm_vectors.json"), "rb"))
+local handle = assert(io.open(helpers.driver_root()
+	.. "/../_shared/tests/corpus/keystats/wpm_vectors.json", "rb"))
 local vectors = assert(Json.decode(handle:read("*a")), "the words-per-minute vectors must decode")
 handle:close()
 
