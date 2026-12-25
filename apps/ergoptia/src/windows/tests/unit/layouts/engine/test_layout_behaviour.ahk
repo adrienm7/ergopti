@@ -77,6 +77,8 @@ for _LEB_Row in [
 	["dead_control", "", "a consumed editing key is replayed with its modifiers"],
 	["dead_reentry", "", "a second dead key cannot arm a second capture"],
 	["dead_dispatch", "", "a chained base dead key types its bare character"],
+	["roll_equal", "", "the chevron equal roll respects delay, Shift and the plus layer"],
+	["roll_hashtag", "", "the hashtag quote roll respects delay, bracket switches and Shift"],
 	["roll_handlers", "", "both roll handlers serialize and restore Critical"],
 	["roll_register", "", "both rolls register with their own live admission"],
 	["uia_context", "", "a selection context needs a window and a control"],
