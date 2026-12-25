@@ -25,7 +25,7 @@ local FILTERS = {
 --- @param id string Metrics row id.
 --- @return table
 local function find_row(menu, id)
-	local key = id == "encryption" and "menu.metrics.encrypt_toggle" or "menu.metrics." .. id
+	local key = "menu.metrics." .. id
 	for _, parent in ipairs(menu) do
 		if parent.title == I18n.get("menu.metrics.title") then
 			for _, row in ipairs(parent.menu or {}) do
@@ -102,39 +102,6 @@ helpers.describe("metrics privacy menu publication", function()
 					end)
 				end)
 			end
-		end
-	end
-
-	for _, initial in ipairs({ false, true }) do
-		for _, refused in ipairs({ false, true }) do
-			helpers.it("(metrics-privacy-publication) encryption posture initial=" .. tostring(initial)
-				.. " refused=" .. tostring(refused), function()
-				local value, rebuilds, writes = initial, 0, 0
-				-- A fresh builder does not reload its section modules, so they are reloaded here.
-				require("tests.support.menu.part_reload").forget_parts()
-				local menu = helpers.fresh_module("menu.ui.builder.builder")
-				local context = { keystats = {
-					is_enabled = function() return true end,
-					get_privacy_state = function() return { encrypt = value } end,
-					-- The real encryption setter returns its posture, not a write ACK.
-					set_encrypt_enabled = function(wanted)
-						writes = writes + 1
-						if refused then return false end
-						value = wanted
-						return value
-					end,
-				} }
-				local expected = initial
-				if not refused then expected = not initial end
-				context.on_menu_changed = function()
-					rebuilds = rebuilds + 1
-					helpers.assert_eq(find_row(menu.build(context), "encryption").checked, expected)
-				end
-				local result = find_row(menu.build(context), "encryption").fn()
-				helpers.assert_eq(value, expected)
-				helpers.assert_eq({ writes, rebuilds }, { 1, 1 })
-				helpers.assert_eq(result, not refused and expected or false)
-			end)
 		end
 	end
 

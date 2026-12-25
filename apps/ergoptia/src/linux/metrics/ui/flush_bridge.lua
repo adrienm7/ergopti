@@ -103,7 +103,7 @@ function M.new(app, push, commit)
 			Logger.error(LOG, "Dashboard request refused: the keystats has no readable flush owner.")
 			return nil
 		end
-		read_generation = read_generation + 1
+		if not mutation then read_generation = read_generation + 1 end
 		local request = { generation = status and status.generation, state = state, context = context }
 		local read_id, request_revision = read_generation, revision
 		local methods = {}
@@ -120,6 +120,10 @@ function M.new(app, push, commit)
 			return true
 		end
 
+		--- Whether the page and the statistics that made the request are still the
+		--- current ones, whatever was written since (a dialog's answer comes late).
+		request.owned = owned
+
 		function request.valid()
 			if not owned() then return false end
 			if not keystats then return true end
@@ -127,7 +131,6 @@ function M.new(app, push, commit)
 			return owned() and current ~= nil and current.generation == request.generation
 				and current.read_safe and not current.pending and not current.stopping
 		end
-
 
 		local function finish(delayed)
 			if not request.valid() then return nil end

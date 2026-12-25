@@ -28,7 +28,7 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const LINUX_ROOT = path.join(ROOT, 'apps', 'ergoptia', 'src', 'linux');
 const RUNTIMES = ['luajit', 'lua5.4', 'lua'];
 // A broken WSL startup must fail preparation instead of holding the gate forever.
-const TARGET_PROBE_TIMEOUT_MS = 30000;
+const TARGET_PROBE_TIMEOUT_MS = 60000;
 const TARGET_PROBE =
 	'assert(jit and jit.os == "Linux", "Linux LuaJIT is required"); ' +
 	'io.write(jit.version, "\\n", jit.os, "\\n")';

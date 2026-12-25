@@ -48,6 +48,11 @@ for (const [id, entry] of Object.entries(sg)) {
 		);
 		process.exit(1);
 	}
+	// A line break or NUL would end the Lua string, leaving an unloadable module.
+	if (/\p{Cc}/u.test(id + entry.emit_linux)) {
+		console.error(`[ERROR] ${id}: emit_linux or its id holds a control character.`);
+		process.exit(1);
+	}
 	// A quote or shell metacharacter would be interpolated into a command line.
 	if (/["'`$\\;|&<>]/.test(entry.emit_linux)) {
 		console.error(

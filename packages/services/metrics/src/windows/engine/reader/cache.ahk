@@ -135,6 +135,11 @@ KLR_CacheEnsureTables(db) {
 		. "write_high INTEGER NOT NULL, write_low INTEGER NOT NULL) WITHOUT ROWID;")
 }
 
+; The folder keys a sealed row was tried with, as one comparable text.
+_KLR_CacheKeysTried() {
+	return "keys:" . KL_Vault_KnownIds()
+}
+
 _KLR_CacheMetaValue(db, Key, Default := "") {
 	Rows := SQLite_Query(db,
 		"SELECT value FROM klr_cache_meta WHERE key=" . SQLite_Q(Key) . ";")
@@ -264,6 +269,14 @@ KLR_CacheAttach(md, logPath, BeforeDiscard := 0) {
 			return 0
 		}
 
+		; An image that leaves out sealed rows is good as long as no key was added.
+		Unread := _KLR_CacheMetaValue(stored, "unread_with")
+		if Unread != "" && Unread != _KLR_CacheKeysTried() {
+			KLR_PrefetchDebug(logPath, "KLR cache rejected: a key was added since it left sealed rows out")
+			rejected := true
+			return 0
+		}
+
 		Offsets := Map()
 		Snapshots := Map()
 		Rows := SQLite_Query(stored,
@@ -341,6 +354,7 @@ KLR_CacheAttach(md, logPath, BeforeDiscard := 0) {
 	}
 
 	KLRCache.db := restored
+	KLRCache.unread := Unread != ""
 	; Only a file-backed transfer is read-only; every copy is private: a bounded
 	; private disk database in a worker, memory in the resident driver
 	; (KLR_OpenCandidate).
@@ -635,7 +649,8 @@ _KLR_CacheSaveGuarded(db, sizes, md, logPath, snapshots) {
 			. "INSERT INTO klr_cache_meta (key, value) VALUES ('format_version',"
 			. SQLite_Q(KLR_CACHE_FORMAT_VERSION) . "),('saved_at',"
 			. SQLite_Q(A_Now) . "),('walker_timings',"
-			. SQLite_Q(KL_JsonEncode(KLW_TimingValues())) . ");"
+			. SQLite_Q(KL_JsonEncode(KLW_TimingValues())) . "),('unread_with',"
+			. SQLite_Q(KLRCache.unread ? _KLR_CacheKeysTried() : "") . ");"
 		for LedgerPath, EndOffset in sizes {
 			Snapshot := snapshots[LedgerPath]
 			Sql .= "INSERT INTO klr_cache_ledger (path, end_offset, volume, "

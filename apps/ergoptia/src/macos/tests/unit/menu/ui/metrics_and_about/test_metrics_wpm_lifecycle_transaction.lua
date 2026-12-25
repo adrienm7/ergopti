@@ -25,7 +25,7 @@ local function load_menu(options)
 
 	local defaults = {
 		keystats_enabled = options.keystats_enabled ~= false,
-		keystats_disabled_apps = {}, keystats_encrypt = false,
+		keystats_disabled_apps = {},
 		keystats_menubar_wpm = options.keystats_menubar_wpm == true,
 		keystats_menubar_colors = false,
 		keystats_float_wpm = options.keystats_float_wpm == true,

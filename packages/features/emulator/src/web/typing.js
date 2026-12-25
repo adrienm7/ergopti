@@ -137,6 +137,8 @@ function expand(state, expansion, typed, at, ops) {
 	const tail = expansion.consumedKey || typed.length !== 1 ? '' : typed;
 	const text = output + tail;
 	replaceEnd(state, expansion.deleteCount, text, at, ops);
+	// A longer hotstring takes back what is really written, a date for its placeholder.
+	if (hotstrings.matcher.applied) hotstrings.matcher.applied(state.buffer);
 	if (state.typography) state.typography.undo.clear();
 	if (hotstrings.undo) hotstrings.undo.record({ trigger: expansion.restore, insert: text, at });
 }

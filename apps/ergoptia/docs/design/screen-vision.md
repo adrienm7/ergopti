@@ -104,7 +104,7 @@ auto-clicker's tick: on macOS one launcher run captures, matches and reads.
 `options` of a recognition is `{ layout = "sparse" | "block", locale }`:
 sparse finds scattered words such as a button caption, block keeps the reading
 order of a region the user selected. The matcher options are the keys of
-`_shared/shortcuts/data/auto_click_defaults.json`.
+`packages/features/shortcuts/catalog/common/auto_click_defaults.json`.
 
 An image returned by the macOS service keeps its pixels in the launcher: it
 has no `pixels` field but a private `source` file, and is only ever passed
@@ -142,7 +142,7 @@ corpora.
 
 ## The « Capture → texte » action (Ctrl+O)
 
-`_shared/shortcuts/engine/ocr_capture.lua` (Windows twin
+`packages/features/actions/src/common/engine/ocr_capture.lua` (Windows twin
 `shortcuts/engine/ocr_capture.ahk`) runs it through five ports: `select`
 (the region, written to a file; reason `cancelled` on Escape), `recognize`,
 `set_clipboard`, `notify` and `remove`. Its outcomes are `copied`,
@@ -151,12 +151,12 @@ notice) and `failed`; the text is never logged, only its line and character
 counts. The selection is screencapture's own on macOS, the region cascade
 (`platform/system/region_capture.lua`) on Linux, and an overlay (`platform/system/vision/region_select.ahk`) on
 Windows, whose rectangle `ScreenVisionCaptureRegion` captures. Pinned by
-`_shared/tests/corpus/keep_awake/ocr_capture_vectors.json`.
+`packages/features/actions/tests/common/unit/ocr_capture_vectors.json`.
 
 ## Shared code and corpora
 
-- `_shared/shortcuts/engine/keep_awake/auto_click_matcher.lua`, pinned by
-  `_shared/tests/corpus/keep_awake/auto_click_match_vectors.json`. The resize
+- `packages/features/shortcuts/src/common/engine/keep_awake/auto_click_matcher.lua`, pinned by
+  `packages/features/shortcuts/tests/common/unit/keep_awake/auto_click_match_vectors.json`. The resize
   by 1.25 (5/4) and 1.5 (3/2) beside the powers of two is one integer rule
   (output floor(w \* p / q), each pixel the rounded mean of q x q cells of the
   p-times pixel copy), pinned by the corpus' `resize_vectors` and
@@ -167,8 +167,8 @@ Windows, whose rectangle `ScreenVisionCaptureRegion` captures. Pinned by
   tests, the Windows AHK suite, from the Windows CI through the C# assembly
   (`tools/test/test_screen_vision_matcher_replay.ps1`) and by the Node reference
   `tools/test/test-auto-click-resize-vectors.cjs`.
-- `_shared/shortcuts/engine/keep_awake/text_target.lua` and
+- `packages/features/shortcuts/src/common/engine/keep_awake/text_target.lua` and
   `_shared/core/text/data/text_fold.json`, pinned by
-  `_shared/tests/corpus/keep_awake/text_target_vectors.json`.
-- `_shared/shortcuts/data/ocr_languages.json`: the OCR language of each
+  `packages/features/shortcuts/tests/common/unit/keep_awake/text_target_vectors.json`.
+- `packages/features/shortcuts/catalog/common/ocr_languages.json`: the OCR language of each
   interface locale, per engine.

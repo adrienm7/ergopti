@@ -65,13 +65,16 @@
 	// What can follow a complete name: a path separator, a quote, a line break
 	var NAME_END_CHAR = /^[\\/"'\r\n]$/;
 
-	// The characters of an e-mail local part and of a domain
-	var EMAIL_LOCAL = /^[A-Za-z0-9._%+-]$/;
+	// The characters of an e-mail local part, every non-ASCII one included (josé@),
+	// and of a domain
+	var EMAIL_LOCAL = /^[A-Za-z0-9._%+\-\u0080-\uffff]$/;
 	var EMAIL_DOMAIN = /^[A-Za-z0-9.-]$/;
 	var LETTER = /^[A-Za-z]$/;
 
-	// The characters of the credential in front of the @ of a URL
-	var URL_USERINFO = /^[A-Za-z0-9._~%+:=!*-]$/;
+	// The characters that cannot be in the part of a URL that holds the credential
+	// and the host: the path, query or fragment starts there, or the text around
+	// the URL. Spelled out rather than \s, as in VALUE_STOP
+	var URL_AUTHORITY_STOP = /^[ \t\n\v\f\r"\/\\?#]$/;
 
 	// The characters a bearer token is made of
 	var BEARER_CHAR = /^[A-Za-z0-9._~+/=-]$/;
@@ -81,6 +84,9 @@
 
 	// Quotes around a key or a value
 	var QUOTE = /^["']$/;
+
+	// The end of a line, where a quoted value that never closes ends
+	var LINE_BREAK = /^[\r\n]$/;
 
 	// The characters that end an unquoted key=value secret. Spelled out rather
 	// than \s: a JavaScript \s also matches a no-break space, Lua's %s does not
@@ -214,15 +220,18 @@
 
 	/**
 	 * Replaces the credential of a URL ("scheme://user:password@host"), keeping
-	 * the scheme and the host.
+	 * the scheme and the host. A password can hold any character, an @ included,
+	 * so the credential ends at the last @ before the path, as a browser reads it.
 	 * @param {string} text
 	 * @param {object} rules
 	 * @returns {string}
 	 */
 	function redactUrlCredentials(text, rules) {
 		return replaceOccurrences(text, '://', false, function (source, first, last) {
-			var stop = runEnd(source, last + 1, URL_USERINFO);
-			if (stop <= last || !charIs(source, stop + 1, /^@$/)) return null;
+			var stop = last;
+			for (var i = last + 1; i < source.length && !charIs(source, i, URL_AUTHORITY_STOP); i++)
+				if (source.charAt(i) === '@') stop = i - 1;
+			if (stop <= last) return null;
 			return { text: '://' + rules.secret_placeholder, last: stop };
 		});
 	}
@@ -302,7 +311,8 @@
 		if (typeof dir !== 'string') return text;
 		var trimmed = dir.replace(/[\/\\]+$/, '');
 		if (trimmed === '') return text;
-		var known = {};
+		// No prototype: a folder named "constructor" is not a name the product ships
+		var known = Object.create(null);
 		rules.config_known_names.forEach(function (name) {
 			known[asciiLower(name)] = true;
 		});
@@ -389,6 +399,25 @@
 	}
 
 	/**
+	 * Returns the index of the last character of a quoted value: the one before
+	 * its closing quote, spaces and escaped quotes included. A value whose quote
+	 * never closes (a shortened log line) ends with its line, never sooner: the
+	 * rest of the line may still be the secret.
+	 * @param {string} source
+	 * @param {number} from 0-based, just after the opening quote.
+	 * @param {string} quote The opening quote.
+	 * @returns {number} The value's last index, from - 1 when it is empty.
+	 */
+	function quotedValueEnd(source, from, quote) {
+		var i = from;
+		while (i < source.length && source.charAt(i) !== quote && !charIs(source, i, LINE_BREAK)) {
+			var escapes = source.charAt(i) === '\\' && i + 1 < source.length;
+			i += escapes && !charIs(source, i + 1, LINE_BREAK) ? 2 : 1;
+		}
+		return i - 1;
+	}
+
+	/**
 	 * Replaces the value of a key=value or "key": "value" secret, keeping the key.
 	 * @param {string} text
 	 * @param {object} rules
@@ -397,17 +426,23 @@
 	function redactKeyValues(text, rules) {
 		rules.secret_keys.forEach(function (key) {
 			text = replaceOccurrences(text, key, true, function (source, first, last) {
-				if (charIs(source, first - 1, WORD_CHAR) || charIs(source, last + 1, WORD_CHAR))
+				// An underscore before the key only prefixes it (GITHUB_TOKEN)
+				if (charIs(source, first - 1, CHARSETS.alnum) || charIs(source, last + 1, WORD_CHAR))
 					return null;
 				var i = last + 1;
 				if (charIs(source, i, QUOTE)) i++;
 				i = runEnd(source, i, BLANK) + 1;
 				if (!charIs(source, i, /^[=:]$/)) return null;
 				i = runEnd(source, i + 1, BLANK) + 1;
-				if (charIs(source, i, QUOTE)) i++;
-				var stop = i;
-				while (stop < source.length && !charIs(source, stop, VALUE_STOP)) stop++;
-				stop--;
+				var stop;
+				if (charIs(source, i, QUOTE)) {
+					i++;
+					stop = quotedValueEnd(source, i, source.charAt(i - 1));
+				} else {
+					stop = i;
+					while (stop < source.length && !charIs(source, stop, VALUE_STOP)) stop++;
+					stop--;
+				}
 				if (codePointCount(source.substring(i, stop + 1)) < rules.secret_value_min_length)
 					return null;
 				return { text: source.substring(first, i) + rules.secret_placeholder, last: stop };

@@ -326,11 +326,13 @@ _LLM_Vision_ValidateConfig(Candidate, Path) {
 	if !(Candidate is Map)
 		throw ValueError(Path . ": the root must be an object.")
 	for Key in ["screen_tag", "answer_tag", "image_mime", "read_prompt"] {
-		if !(Candidate.Get(Key, "") is String) || Candidate[Key] == ""
+		Value := Candidate.Get(Key, "")
+		if !(Value is String) || Value == ""
 			throw ValueError(Path . ": " . Key . " must be a non-empty string.")
 	}
 	for Key in ["max_image_edge", "read_max_tokens", "answer_max_tokens"] {
-		if !(Candidate.Get(Key, "") is Integer) || Candidate[Key] <= 0
+		Value := Candidate.Get(Key, 0)
+		if !(Value is Integer) || Value <= 0
 			throw ValueError(Path . ": " . Key . " must be a positive integer.")
 	}
 	if !(Candidate.Get("default_models", "") is Map)
@@ -341,7 +343,7 @@ _LLM_Vision_ValidateConfig(Candidate, Path) {
 		if !(Answers is Array) || Answers.Length == 0
 			throw ValueError(Path . ": " . ListKey . " must be a non-empty array.")
 		for Answer in Answers {
-			if !(Answer is Map) || !(Answer.Get("id", "") is String) || !(Answer.Get("prompt", "") is String)
+			if !(Answer is Map) || !(Answer.Get("id", 0) is String) || !(Answer.Get("prompt", 0) is String)
 					|| Answer["prompt"] == ""
 				throw ValueError(Path . ": every entry of " . ListKey . " needs an id and a prompt.")
 		}

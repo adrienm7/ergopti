@@ -222,7 +222,7 @@ function M.new(model)
 		if next(entries) == nil then return true end
 		generation, installing, spec, native_entries = generation + 1, true, options, entries
 		local epoch = generation
-		local constructed, candidate = pcall(hs.eventtap.new, { hs.eventtap.event.types.keyDown }, handle)
+		local constructed, candidate = pcall(require("keyboard.adapters.event_tap_gate").new, { hs.eventtap.event.types.keyDown }, handle)
 		if not constructed or candidate == nil or candidate == false then
 			installing, spec, native_entries = false, nil, {}
 			return false, "tap_construction_failed"

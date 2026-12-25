@@ -17,7 +17,7 @@ local EvdevCodes = require("platform.input.evdev_codes")
 local ClipboardTargets = require("tests.support.platform.input.synthetic_input.clipboard_targets")
 
 local NAMES = { "clipboard.adapters.clipboard", "clipboard.adapters.owed_restore", "clipboard.adapters.owner",
-	"clipboard.adapters.paste_report",
+	"clipboard.adapters.paste_report", "clipboard.adapters.field_report",
 	"core.events.timer_scheduler", "core.process.adapters.shell_runner", "core.ui.engine.display_server",
 	"core.logger.engine.shim", "layouts.adapters.keyboard_layout", "layouts.adapters.xkb_capture",
 	"hotstrings.engine.injector", "platform.input.keyboard_hook" }
@@ -50,6 +50,7 @@ local function install_session(s, options)
 		available = function() return true end,
 		write = function(targets, reported)
 			s.value = targets[1].data
+			if options.refused then return false end
 			if options.early then s.lines[#s.lines + 1] = { at = s.now, name = "UTF8_STRING" } end
 			if not reported or options.unreported then return true end
 			return true, { taken = function()
@@ -108,6 +109,12 @@ local function with_session(options, body)
 	local ok, detail = xpcall(function()
 		s.clipboard = require("clipboard.adapters.clipboard")
 		s.clipboard.arm_transient_hint()
+		if options.field_after_ms then
+			require("clipboard.adapters.field_report").attach({
+				announce_paste = function(length) s.length, s.announced_at = length, s.now; return true end,
+				paste_taken = function() return s.pasted_at ~= nil and s.now >= s.pasted_at + options.field_after_ms end,
+			})
+		end
 		body(s)
 	end, debug.traceback)
 	for _, name in ipairs(NAMES) do package.loaded[name] = previous[name] end
@@ -181,6 +188,21 @@ helpers.describe("a paste holds the keyboard until its text is taken (paste-take
 		end)
 	end)
 
+	helpers.it("(paste-field-report) where no owner can tell, the focused field ends the wait", function()
+		with_session({ refused = true, field_after_ms = 10, wayland = true }, function(s)
+			deliver(s)
+			helpers.assert_eq(s.length, 3, "characters, not bytes")
+			helpers.assert_eq(s.announced_at, s.pasted_at, "the field is asked right before the chord")
+			helpers.assert_eq(s.held_ms, 10, "the text is in the field: no pipe is left to read")
+			helpers.assert_eq(s.timer.delay_ms, PASTE_DELAY_MS - 10)
+			s.timer.fire()
+			helpers.assert_eq(s.value, "mine")
+		end)
+		with_session({ refused = true, field_after_ms = 1000, wayland = true }, function(s)
+			deliver(s)
+			helpers.assert_eq(s.held_ms, PASTE_DELAY_MS, "a silent field keeps the fixed delay")
+		end)
+	end)
 end)
 
 helpers.describe("the clipboard a paste borrowed goes back (paste-taken-report)", function()

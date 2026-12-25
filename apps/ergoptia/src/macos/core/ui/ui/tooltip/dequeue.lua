@@ -38,10 +38,9 @@ function M.effective_duration_sec(caller_duration_sec, opts)
 end
 
 --- @param row table
---- @param field string|nil
+--- @param field string
 --- @return number
 local function row_duration_sec(row, field)
-	field = field or "duration"
 	local d = row[field]
 	if type(d) == "number" and d > 0 then return d end
 	return 0
@@ -128,8 +127,6 @@ function M.stamp_expiry_times(rows, now_sec, opts)
 				-- (TWD-1), like a lone no-delay preview; without the option the
 				-- reference behaviour (no expiry) stands.
 				expire_at = now_sec + opts.safety_timeout_sec
-			else
-				expire_at = nil
 			end
 		end
 

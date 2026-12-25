@@ -27,7 +27,7 @@ const path = require('node:path');
 const { shared } = require('../lib/paths.cjs');
 const { fillCatalogue } = require('../lib/products.cjs');
 
-/** The pages the site frames that read their own strings (routes/lab). */
+/** The pages the site frames that read their own strings (the Lab's). */
 const LAB_PAGES = Object.freeze([
 	'ergotype',
 	'layout_analysis',

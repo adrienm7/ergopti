@@ -97,6 +97,8 @@ DESKTOP
   # The canonical unit prevents a refused setup from looping the prompt.
   install -d "$pkgdir/usr/lib/systemd/user"
   sed 's|^ExecStart=.*|ExecStart=/usr/bin/ergoptia --service --tray|' \
-    "$bundle/linux/ergopti-hotstrings.service" \
-    > "$pkgdir/usr/lib/systemd/user/ergopti-hotstrings.service"
+    "$bundle/linux/ergoptia.service" \
+    > "$pkgdir/usr/lib/systemd/user/ergoptia.service"
+  # The unit's name up to 1.2.x: a login that wants it still starts the daemon.
+  ln -s ergoptia.service "$pkgdir/usr/lib/systemd/user/ergopti-hotstrings.service"
 }

@@ -63,7 +63,6 @@ local function with_filter(filter, options, callback)
 		DEFAULT_STATE = {
 			keystats_disabled_apps = {},
 			keystats_enabled = false,
-			keystats_encrypt = false,
 			keystats_float_colors = false,
 			keystats_float_graph = false,
 			keystats_float_wpm = false,
@@ -117,7 +116,6 @@ local function with_filter(filter, options, callback)
 	local state = {
 		keystats_disabled_apps = {},
 		keystats_enabled = false,
-		keystats_encrypt = false,
 		keystats_float_colors = false,
 		keystats_float_graph = false,
 		keystats_float_wpm = false,

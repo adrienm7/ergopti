@@ -51,7 +51,7 @@ one of:
 fallback: "<char>"}`. The longest `after` that ends the typed text wins (a
   rule list is checked for duplicate contexts); no rule matches: the fallback.
   Each output is a text of one to `types_max` characters (maintainer,
-  2026-11-26; 8, `context_keys` of `analysis_model.json`, the one source the
+  2026-11-26; 256, `context_keys` of `analysis_model.json`, the one source the
   source validator, the analysis and the importers share); a repeat key types
   one character. The tables belong to the layout, not to its keys: a table no
   key names is kept, and a key names a table the layout has.

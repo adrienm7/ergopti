@@ -23,9 +23,8 @@
 ; one site — the class of loaders was never covered.
 ;
 ; NOTE ON SCOPE: this file covers the loaders in core/text/engine/toml/loader.ahk plus
-; the cache registrar. The live personal-editor reload path
-; (ReloadPersonalSection, hotstrings/engine/catalogue/personal_toml_io.ahk) is the same class
-; and is tracked separately.
+; the cache registrar. The reload after a personal save goes through the same
+; loader (ReloadPersonalHotstrings).
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0

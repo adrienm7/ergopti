@@ -201,8 +201,8 @@ report_field_checks() {
 	local passed=0 failed=0 skipped=0 typing=0 other=0
 	: > "${out}/field_checks.txt"
 	while IFS= read -r line; do
-		check="$(printf '%s\n' "${line}" | sed -n 's/.*check=\([a-z_]*\) verdict=.*/\1/p')"
-		verdict="$(printf '%s\n' "${line}" | sed -n 's/.*check=[a-z_]* verdict=\([^ ]*\).*/\1/p')"
+		check="$(printf '%s\n' "${line}" | LC_ALL=C sed -n 's/.*check=\([a-z_]*\) verdict=.*/\1/p')"
+		verdict="$(printf '%s\n' "${line}" | LC_ALL=C sed -n 's/.*check=[a-z_]* verdict=\([^ ]*\).*/\1/p')"
 		[ -n "${check}" ] || continue
 		case "${verdict}" in
 			pass) passed=$((passed + 1)) ;;
@@ -289,7 +289,7 @@ finalize() {
 			step digest_slow grep -hE "\[HotPath\]|Slow |Main-thread hold of" "${day_logs[@]}"
 			step digest_errors grep -hE "\[(ERROR|WARNING)\]" "${day_logs[@]}"
 			step digest_snapshot grep -hE "\[Diagnostics\]" "${day_logs[@]}"
-			step digest_field_checks grep -hE "check=[a-z_]+ verdict=" "${day_logs[@]}"
+			step digest_field_checks env LC_ALL=C grep -hE "check=[a-z_]+ verdict=" "${day_logs[@]}"
 			report_field_checks "${out}/digest_field_checks.txt"
 			step digest_input grep -hE "grab|uinput|ydotool|device_finder|keymap" "${day_logs[@]}"
 		else

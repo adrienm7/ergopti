@@ -155,7 +155,6 @@ function M.start(now)
 	local refusal
 	_read, refusal = (_bind_override or bind_gio)()
 	if not _read then
-		_read = false
 		report_refusal(refusal)
 		return true
 	end

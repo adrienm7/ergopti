@@ -59,7 +59,6 @@ M.sizes = {}
 M.layout = {}
 M.colors = {}
 M.tint_config = {}
-M.llm_ui = {}
 
 -- Tooltip durations (seconds). 0 means "infinite display". Set from TOML [timing].
 local DEFAULT_TIMEOUT_SEC     = nil
@@ -70,8 +69,6 @@ local TIMEOUT_DECREMENT_SEC   = nil
 local SAFETY_TIMEOUT_SEC      = nil
 
 M.settings = {
-	timeout_sec          = 0,
-	llm_timeout_sec      = 0,
 	colorization_enabled = true,
 	-- The category glyph beside each preview row's trigger label
 	-- (hotstrings.preview_category_glyphs); set by the menu's switch.
@@ -277,12 +274,6 @@ local function load_from_shared()
 
 	local require_key = require("core.ui.engine.tooltip.constant_keys").reader(c.sections, "[tooltip/config]")
 
-	local function optional_key(section, key)
-		local s = c.sections[section]
-		if type(s) ~= "table" then return nil end
-		return s[key]
-	end
-
 	local function rgba_from_table(t, section, key)
 		if type(t) ~= "table" then
 			error(string.format("[tooltip/config] [%s].%s must be an RGBA table", section, key))
@@ -359,7 +350,7 @@ local function load_from_shared()
 	M.accent_colors.hotstring_autocorrect = rgba_from_table(require_key("accent_colors", "hotstring_autocorrect"), "accent_colors", "hotstring_autocorrect")
 	M.accent_colors.hotstring_personal    = rgba_from_table(require_key("accent_colors", "hotstring_personal"),    "accent_colors", "hotstring_personal")
 	M.accent_colors.ai_loading            = rgba_from_table(require_key("accent_colors", "ai_loading"),            "accent_colors", "ai_loading")
-	M.accent_colors.ai_prediction         = optional_key("accent_colors", "ai_prediction")
+	M.accent_colors.ai_prediction         = c.sections.accent_colors.ai_prediction
 
 	-- [llm_ui] — structural LLM tooltip chrome
 	M.llm_ui = {

@@ -14,8 +14,9 @@
 
 local helpers = require("tests.helpers")
 local Restarter = require("updater.engine.restarter")
+local COMMAND = require("updater.engine.public_names").COMMAND
 
-local UNIT_CGROUP = "0::/user.slice/user-1000.slice/user@1000.service/app.slice/ergopti-hotstrings.service\n"
+local UNIT_CGROUP = "0::/user.slice/user-1000.slice/user@1000.service/app.slice/" .. COMMAND .. ".service\n"
 
 local function quote(value) return "'" .. tostring(value):gsub("'", "'\\''") .. "'" end
 

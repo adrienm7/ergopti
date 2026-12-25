@@ -1,0 +1,143 @@
+{
+	"title": "Dvorak ou QWERTY : faut-il changer de disposition ?",
+	"description": "Dvorak et le QWERTY mesurés sur les mêmes dix textes, ce que valent les anciennes études de vitesse, et le prix du changement : raccourcis, habitudes, accents.",
+	"heading": "Dvorak ou QWERTY : faut-il changer ?",
+	"lead": "Sur le papier, Dvorak est bien plus confortable. Le QWERTY est partout, et aucun test équitable ne montre que Dvorak est plus rapide.",
+	"choose": {
+		"title": "En deux listes.",
+		"lead": "Le gain en mouvements est grand. Le gain en vitesse n’est pas prouvé.",
+		"items": {
+			"dvorak": [
+				"Pour moins de travail en anglais : {fewer.en.sfb.dvorak} de paires de lettres en moins sur un même doigt.",
+				"Pour des mains qui alternent : toutes les voyelles sont sous la gauche.",
+				"Pour une disposition déjà présente dans l’ordinateur : Windows, macOS et Linux la fournissent."
+			],
+			"qwerty": [
+				"Pour travailler sur plusieurs ordinateurs : il est gravé sur presque tous les claviers, et Dvorak sur presque aucun.",
+				"Pour garder Ctrl avec Z, X, C et V côte à côte sous la main gauche.",
+				"Pour qui s’en trouve bien : réapprendre prend des semaines, parfois pour retrouver seulement la même vitesse."
+			]
+		}
+	},
+	"facts": {
+		"kept": {
+			"dvorak": "{kept.qwerty.dvorak} sur {kept.letters}",
+			"qwerty": "Toutes"
+		},
+		"shortcuts": {
+			"dvorak": "Non",
+			"qwerty": "Oui"
+		},
+		"windows": {
+			"dvorak": "Oui",
+			"qwerty": "Oui"
+		},
+		"standard": {
+			"dvorak": "ANSI, en {quoted.ansi}",
+			"qwerty": "Par l’usage seulement"
+		},
+		"printed": {
+			"dvorak": "Rarement",
+			"qwerty": "Presque partout"
+		}
+	},
+	"uses": {
+		"title": "Ce qui change au quotidien.",
+		"lead": "Des mouvements comptés, deux vieilles études et des habitudes.",
+		"items": {
+			"english": {
+				"verdict": "Dvorak, très nettement",
+				"text": "Sur cinq textes anglais, Dvorak obtient {average.dvorak.en} de moyenne, quand le QWERTY sert de référence à {average.qwerty.en}. Les doigts tapent {en.home_row.dvorak} des touches sans quitter leur rangée, contre {en.home_row.qwerty}. Ils parcourent {en.distance.dvorak} par caractère au lieu de {en.distance.qwerty}. Le QWERTY garde deux avantages : des auriculaires moins chargés et plus de roulements vers l’index."
+			},
+			"speed": {
+				"verdict": "Rien de prouvé",
+				"text": "Dans une étude de la Navy de {quoted.navy_year}, {quoted.navy_typists} dactylos passent de {quoted.navy_before} à {quoted.navy_after} mots par minute avec Dvorak. Ses critiques rapportent qu’August Dvorak l’a menée, et que les deux groupes n’étaient pas comparables. En {quoted.gsa_year}, un test public sur {quoted.gsa_typists} dactylos conclut l’inverse : mieux valait s’entraîner en QWERTY. Lui aussi a été jugé partial."
+			},
+			"learning": {
+				"verdict": "Tout est à reprendre",
+				"text": "Seules A et M gardent leur touche : aucune habitude ne sert. Dans le test de {quoted.gsa_year}, il a fallu plus de {quoted.gsa_days} jours, à quatre heures par jour, pour retrouver l’ancienne vitesse. Il faut donc compter des semaines de frappe lente."
+			},
+			"shortcuts": {
+				"verdict": "QWERTY",
+				"text": "Dvorak envoie C, V et Z sous la main droite, celle qui tient souvent la souris. Sur Mac, il existe une réponse : un Dvorak qui redevient QWERTY tant que Commande est enfoncée."
+			},
+			"systems": {
+				"verdict": "Égalité",
+				"text": "Windows, macOS et Linux fournissent les deux : il n’y a rien à télécharger. Windows propose même un Dvorak pour la main gauche seule et un autre pour la main droite seule. Sur un ordinateur partagé, la personne suivante attendra quand même du QWERTY."
+			},
+			"french": {
+				"verdict": "Ni l’une ni l’autre",
+				"text": "Ces deux dispositions n’ont aucune lettre accentuée : environ {fr.unsupported.dvorak} des caractères d’un texte français sont impossibles à taper. Il faut une version française ou internationale."
+			}
+		}
+	},
+	"sides": {
+		"title": "Le bon et le moins bon.",
+		"lead": "Chiffres pour l’anglais, sur notre extrait de Wikipédia.",
+		"items": {
+			"dvorak": {
+				"strong": [
+					"Un même doigt tape deux lettres de suite dans {en.sfb.dvorak} des paires, contre {en.sfb.qwerty}.",
+					"Les mains alternent sur {en.alternation.dvorak} des suites de trois lettres, contre {en.alternation.qwerty}.",
+					"Les grands écarts entre rangées disparaissent presque : {en.scissors.dvorak} des paires, contre {en.scissors.qwerty}."
+				],
+				"weak": [
+					"Des auriculaires plus chargés : {en.pinky_load.dvorak} des touches, contre {en.pinky_load.qwerty}. Le L est sous le droit.",
+					"Presque toutes les touches sont à réapprendre.",
+					"Les raccourcis habituels se retrouvent dispersés sur le clavier."
+				]
+			},
+			"qwerty": {
+				"strong": [
+					"Connu de tous, gravé partout, et supposé par tous les modes d’emploi.",
+					"Les raccourcis ont été choisis pour lui, et se touchent en bas à gauche.",
+					"Deux touches enchaînées vers l’index : {en.roll_in.qwerty} des paires, et {en.roll_in.dvorak} avec Dvorak."
+				],
+				"weak": [
+					"Les doigts ne tapent que {en.home_row.qwerty} des touches sans quitter leur rangée.",
+					"Les index vont sans cesse au milieu du clavier : {en.lsb.qwerty} des paires, contre {en.lsb.dvorak}."
+				]
+			}
+		}
+	},
+	"figures": {
+		"title": "Dvorak face à la référence.",
+		"lead": "Notre note fixe le QWERTY à {reference.en} sur chaque texte : la note de Dvorak se lit donc comme un écart avec lui."
+	},
+	"boards": {
+		"title": "Voyelles d’un côté, consonnes de l’autre.",
+		"lead": "Les {kept.each_other} lettres encadrées sont les seules à ne pas bouger.",
+		"note": "Avec Dvorak, la main gauche se repose sur A O E U et la droite sur H T N S. En QWERTY, les doigts au repos trouvent A S D F et J K L : seules A et S sont parmi les huit plus fréquentes de l’anglais."
+	},
+	"story": {
+		"title": "Un professeur contre une habitude.",
+		"text": [
+			"Le QWERTY remonte à Christopher Latham Sholes et aux machines à écrire des années {quoted.qwerty_decade_fr}. August Dvorak, professeur de pédagogie, dépose avec William Dealey le brevet d’une autre disposition, accordé en {quoted.patent}. Pour la dessiner, les deux ont compté les paires de lettres de l’anglais.",
+			"La promesse de vitesse est venue ensuite, et des économistes l’ont démontée dans « The Fable of the Keys ». Les comptages ont mieux vieilli que la promesse : chacun peut les refaire sur un texte, comme ici."
+		]
+	},
+	"questions": {
+		"title": "Ce qu’on demande souvent.",
+		"items": [
+			{
+				"question": "Dvorak est-elle plus rapide que le QWERTY ?",
+				"answer": "Aucune bonne étude ne le montre. Dans deux tests plus récents, les dactylos ont fini près de leur ancienne vitesse après une centaine d’heures. Aucun des deux n’avait de groupe QWERTY pour comparer."
+			},
+			{
+				"question": "Dvorak soulage-t-elle les douleurs ?",
+				"answer": "Des personnes le disent, mais nous n’avons trouvé aucune étude contrôlée. Pour une douleur qui dure, mieux vaut commencer par un médecin que par une disposition."
+			},
+			{
+				"question": "Le QWERTY a-t-il été conçu pour ralentir ?",
+				"answer": "L’histoire est célèbre, mais mal établie. Ce qui est sûr, c’est qu’il a été dessiné pour une machine, et non pour le confort des doigts."
+			},
+			{
+				"question": "Existe-t-il un entre-deux ?",
+				"answer": "Oui, Colemak. Elle garde beaucoup de touches du QWERTY et ses raccourcis, avec une note proche de celle de Dvorak en anglais."
+			}
+		]
+	},
+	"sources": {
+		"title": "Ce que nous avons lu."
+	}
+}

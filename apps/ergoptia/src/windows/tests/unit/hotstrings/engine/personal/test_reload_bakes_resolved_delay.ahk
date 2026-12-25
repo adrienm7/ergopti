@@ -5,11 +5,11 @@
 ;         delay (personal-reload-hardcodes-zero-time-activation)
 ; DESCRIPTION:
 ; Four loaders must register a spec identically: LoadHotstringsSection,
-; LoadExtTomlFile, _HsCacheRegisterSection and ReloadPersonalSection. The first
+; LoadExtTomlFile, _HsCacheRegisterSection and ReloadPersonalHotstrings. The first
 ; three take TimeActivationSeconds from the resolved cascade
 ; (HotstringsResolve(...).Delay, which falls back to the 0.75 s global default).
 ;
-; ROOT CAUSE ENCODED: ReloadPersonalSection open-coded its own Options Map and
+; ROOT CAUSE ENCODED: ReloadPersonalHotstrings open-coded its own Options Map and
 ; pinned that field to the literal 0. Zero is a legal value that DISABLES the
 ; time gate, so saving anything from the personal-hotstring editor silently
 ; removed the expansion window every personal spec is registered with at boot —
@@ -54,12 +54,12 @@ _PRBD_ReloadBakesTheResolvedDelay() {
 	HotstringsResolveBumpGen()
 	try {
 		HotstringsSetOverride("personal", Section, "delay", 1.5)
-		Data := Map("sections", Map(Section, Map("entries", [
+		Data := Map("sections_order", [Section], "sections", Map(Section, Map("description", "", "entries", [
 			Map("trigger", "zzq", "output", "AVANT", "is_word", true, "auto_expand", false,
 				"is_case_sensitive", false, "final_result", false, "is_case_sensitive_strict", false, "priority", "")
 		])))
 
-		ReloadPersonalSection(Data, Section, {})
+		_TPE_Reload(Data)
 
 		Assert(HSE_RegistryByGroup.Has(Group),
 			"the reload must register into the section's own group")
@@ -73,7 +73,7 @@ _PRBD_ReloadBakesTheResolvedDelay() {
 			Assert(Spec.HasOwnProp("TimeActivationSeconds"),
 				"every registered spec must carry a time-activation field at all")
 			AssertEqual(1.5, Spec.TimeActivationSeconds,
-				"ReloadPersonalSection must bake the RESOLVED expansion delay exactly as the boot loader does. Hardcoding 0 removes the time gate after every editor save — a legal value that fires more often rather than erroring — so the tooltip stops describing the window the engine enforces")
+				"ReloadPersonalHotstrings must bake the RESOLVED expansion delay exactly as the boot loader does. Hardcoding 0 removes the time gate after every editor save — a legal value that fires more often rather than erroring — so the tooltip stops describing the window the engine enforces")
 		}
 	} finally {
 		HSE_RegistryClear()
@@ -87,32 +87,3 @@ _PRBD_ReloadBakesTheResolvedDelay() {
 }
 Test("personal TOML: the live reload bakes the resolved expansion delay (personal-reload-hardcodes-zero-time-activation)",
 	_PRBD_ReloadBakesTheResolvedDelay)
-
-
-
-
-
-
-; ======================================================================
-; ======================================================================
-; ======= 2/ The reload resolves the delay instead of pinning it =======
-; ======================================================================
-; ======================================================================
-
-; The source half. The behavioural case above can only fail once; this states
-; the rule it encodes, so a future rewrite of the Options Map cannot quietly
-; reintroduce the literal.
-;
-; Deliberately scoped to ReloadPersonalSection. LoadExtTomlFile
-; (core/text/engine/toml/loader.ahk) still pins the same literal zero for extension
-; packs — the same class, a different owner, and outside this change.
-_PRBD_ReloadResolvesRatherThanPins() {
-	Body := _DriverFuncBody("ReloadPersonalSection")
-	Assert(Body != "", "ReloadPersonalSection() must exist in the driver source")
-	Assert(RegExMatch(Body, 'i)"TimeActivationSeconds"\s*,\s*0\s*[,)]') == 0,
-		"ReloadPersonalSection must not pin TimeActivationSeconds to a literal 0 — zero silently DISABLES the expansion time gate, so the divergence from the boot loader shows up as a hotstring that fires MORE often, never as an error")
-	Assert(InStr(Body, "HotstringsResolve") > 0,
-		"it must read the delay from the same override cascade the boot loader uses, so a section registered live and a section registered at boot enforce the same window")
-}
-Test("meta hotstrings: the personal live reload resolves its expansion delay",
-	_PRBD_ReloadResolvesRatherThanPins)

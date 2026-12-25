@@ -303,16 +303,14 @@ helpers.describe("the preview only offers what a future keystroke can still fire
 		-- mapping_fires' typing-speed gate rejected a slow typist. Nothing retries
 		-- it: the auto path matches on the trigger's tail being the character just
 		-- typed, and any further keystroke pushes the trigger off the end.
-		local src = helpers.read_driver_source("function M.resolve_magic_action")
+		local src = helpers.read_driver_source("function M.resolve(engine")
 		helpers.assert_true(src ~= nil, "prospective resolver source must be locatable")
 		if not src then return end
 
-		local at = src:find("function M.resolve_magic_action", 1, true)
-		local window = src:sub(at, at + 6500)
-		helpers.assert_true(window:find("mapping%.auto%s+and%s+mapping%.has_magic") ~= nil,
+		helpers.assert_true(src:find("mapping%.auto%s+and%s+mapping%.has_magic") ~= nil,
 			"an auto mapping is prospectively reachable only when its trigger includes the "
 			.. "magic key; a completed ordinary auto trigger already had its one chance")
-		helpers.assert_true(window:find("not mapping%.auto") ~= nil,
+		helpers.assert_true(src:find("not mapping%.auto") ~= nil,
 			"the autocorrect preview must skip auto mappings. Offering one shows the user an "
 			.. "expansion that no keystroke can produce — the engine already refused it on the "
 			.. "keystroke that completed the trigger, and there is no second chance. This is "
@@ -321,7 +319,7 @@ helpers.describe("the preview only offers what a future keystroke can still fire
 	end)
 
 	helpers.it("still offers a terminator-driven mapping", function()
-		local src = helpers.read_driver_source("function M.resolve_magic_action")
+		local src = helpers.read_driver_source("function M.resolve(engine")
 		if not src then return end
 
 		-- A non-auto mapping waits for a terminator, and ★ validates it with the

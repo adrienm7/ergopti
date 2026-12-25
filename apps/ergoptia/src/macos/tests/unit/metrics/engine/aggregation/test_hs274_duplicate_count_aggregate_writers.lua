@@ -172,14 +172,12 @@ helpers.describe("HS-274 actual aggregate and disabled-app policy writers (wp3)"
 	local function with_policy_ports(body)
 		helpers.with_stub_scope({ "metrics.engine.privacy.text_cipher", "metrics.engine.privacy.text_migration",
 			"shortcuts.adapters.physical_observation_clock", "metrics.engine.capture.physical_configuration_observation" }, function()
-			local ports = { encrypted = false, available = true, migrating = false, accept_cipher = true }
+			local ports = { migrating = false }
 			package.loaded["metrics.engine.privacy.text_cipher"] = {
-				is_available = function() return ports.available end,
-				is_enabled = function() return ports.encrypted end,
+				is_enabled = function() return false end, is_sealing = function() return false end,
+				is_waiting = function() return false end,
+				set_never_clear = function() end,
 				vault_state = function() return "absent" end,
-				set_enabled = function(value) if ports.accept_cipher then ports.encrypted = value end; return ports.accept_cipher end,
-				prepare_roi_encryption = function() return true end,
-				abandon_roi_encryption = function() return true end,
 			}
 			package.loaded["metrics.engine.privacy.text_migration"] = { is_running = function() return ports.migrating end }
 			package.loaded["shortcuts.adapters.physical_observation_clock"] = nil
@@ -199,7 +197,6 @@ helpers.describe("HS-274 actual aggregate and disabled-app policy writers (wp3)"
 	local function plan(core)
 		local config = core.configuration_snapshot()
 		helpers.assert_eq(type(config), "table")
-		config.options.encrypt, config.cipher_enabled = false, false
 		return config
 	end
 
@@ -345,35 +342,30 @@ helpers.describe("HS-274 actual aggregate and disabled-app policy writers (wp3)"
 		end)
 	end)
 
-	for _, phase in ipairs({ "migration", "unavailable", "posture" }) do
-		helpers.it("(wp3-policy) aggregate_refuses_" .. phase .. "_without_policy_or_hold_commit", function()
-			with_policy(function(scenario, controls, core, ports)
-				press(scenario, controls)
-				local before = core.configuration_snapshot()
-				local held, timestamp = scenario.state.modifier_down_at, scenario.state.modifier_down_at[55]
-				local config = plan(core)
-				config.disabled_apps = { { bundleID = scenario.state.active_app_bundle } }
-				config.options.encrypt, config.cipher_enabled = true, true
-				local records, owner = 0, {}
-				local bound, token = core.bind_physical_configuration_observer(owner, 8,
-					function() records = records + 1; return true end, function() end)
-				helpers.assert_eq(bound, true); helpers.assert_eq(records, 1)
-				ports.migrating = phase == "migration"
-				ports.available = phase ~= "unavailable"
-				ports.accept_cipher = phase ~= "posture"
-				helpers.assert_eq(core.apply_configuration(config), false)
-				helpers.assert_eq(records, 1, "refused plans publish no receipt")
-				helpers.assert_eq(scenario.state.modifier_down_at, held)
-				helpers.assert_eq(scenario.state.modifier_down_at[55], timestamp)
-				helpers.assert_eq(scenario.state.modifier_suppressed_releases[55], nil)
-				ports.migrating, ports.available, ports.accept_cipher = false, true, true
-				helpers.assert_eq(core.configuration_snapshot(), before)
-				helpers.assert_eq(core.unbind_physical_configuration_observer(owner, token), true)
-				controls.clock_ms = 7000; scenario.flags_changed(55, {})
-				expect_events(scenario, { { "modifier_press", 55 }, { "modifier_hold", 55, 6000 } })
-			end)
+	helpers.it("(wp3-policy) aggregate_refuses_migration_without_policy_or_hold_commit", function()
+		with_policy(function(scenario, controls, core, ports)
+			press(scenario, controls)
+			local before = core.configuration_snapshot()
+			local held, timestamp = scenario.state.modifier_down_at, scenario.state.modifier_down_at[55]
+			local config = plan(core)
+			config.disabled_apps = { { bundleID = scenario.state.active_app_bundle } }
+			local records, owner = 0, {}
+			local bound, token = core.bind_physical_configuration_observer(owner, 8,
+				function() records = records + 1; return true end, function() end)
+			helpers.assert_eq(bound, true); helpers.assert_eq(records, 1)
+			ports.migrating = true
+			helpers.assert_eq(core.apply_configuration(config), false)
+			helpers.assert_eq(records, 1, "refused plans publish no receipt")
+			helpers.assert_eq(scenario.state.modifier_down_at, held)
+			helpers.assert_eq(scenario.state.modifier_down_at[55], timestamp)
+			helpers.assert_eq(scenario.state.modifier_suppressed_releases[55], nil)
+			ports.migrating = false
+			helpers.assert_eq(core.configuration_snapshot(), before)
+			helpers.assert_eq(core.unbind_physical_configuration_observer(owner, token), true)
+			controls.clock_ms = 7000; scenario.flags_changed(55, {})
+			expect_events(scenario, { { "modifier_press", 55 }, { "modifier_hold", 55, 6000 } })
 		end)
-	end
+	end)
 
 	for _, writer in ipairs({ "disabled", "aggregate" }) do
 		helpers.it("(wp3-policy) " .. writer .. "_settles_before_foreign_publication", function()

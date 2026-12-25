@@ -60,7 +60,7 @@ const TRACED = [
 function traceFunctions() {
 	return `_ReloadTrace(What) {
 	FileAppend(A_TickCount . " " . ProcessExist() . " " . What . "\`n",
-		EnvGet("ERGOPTI_RELOAD_BENCH_LEDGER") . "${TRACE_SUFFIX}")
+		EnvGet("ERGOPTI_RELOAD_BENCH_LEDGER") . "${TRACE_SUFFIX}" . ProcessExist())
 }
 ; The hotkey message that waits: its hotkey, its scan code and its tick.
 _ReloadTraceQueued() {
@@ -180,11 +180,28 @@ function describeLosses(report, trace) {
 	);
 }
 
+/**
+ * What every driver of a run traced. Each writes a file of its own: the one that leaves and
+ * the one that comes trace the same keys at once, and Windows refuses the second a file the
+ * first is writing, which ended its start (2026-12-24).
+ * @param {string} ledger The run's ledger, whose name the traces extend.
+ * @returns {string} Their lines, one driver after the other; describeLosses sorts them.
+ */
+function readTrace(ledger) {
+	const folder = path.dirname(ledger);
+	const prefix = `${path.basename(ledger)}${TRACE_SUFFIX}`;
+	return fs
+		.readdirSync(folder)
+		.filter((name) => name.startsWith(prefix))
+		.map((name) => fs.readFileSync(path.join(folder, name), 'utf8'))
+		.join('');
+}
+
 module.exports = {
 	SLOW_KEY_MS,
-	TRACE_SUFFIX,
 	describeLosses,
 	lostPresses,
+	readTrace,
 	slowKeys,
 	traceFunctions,
 	traceKeys

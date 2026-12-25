@@ -64,9 +64,12 @@ function watchedReads(folder) {
 	return [...files];
 }
 
-/** The files Git tracks. */
-function trackedFiles() {
-	const listed = execFileSync('git', ['ls-files', '-z'], {
+/**
+ * The files Git lists: the tracked ones, unless told otherwise.
+ * @param {string[]} [kinds] Options of git ls-files.
+ */
+function trackedFiles(kinds = []) {
+	const listed = execFileSync('git', ['ls-files', '-z', ...kinds], {
 		cwd: REPO_ROOT,
 		encoding: 'utf8',
 		maxBuffer: 1 << 28

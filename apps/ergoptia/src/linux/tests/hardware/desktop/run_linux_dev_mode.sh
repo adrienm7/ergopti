@@ -3,7 +3,7 @@
 #
 # Developer mode with the package installed, through the real
 # tools/dev/run-linux-dev.sh and the real daemon it starts:
-#   1. an installed ergopti-hotstrings.service is active under a REAL systemd
+#   1. an installed ergoptia.service is active under a REAL systemd
 #      user manager, and the developer run stops it;
 #   2. the tray appears (sni_host.py plays the panel's StatusNotifierWatcher);
 #   3. a second run reports "already running" (the session lock) and exits;
@@ -26,7 +26,7 @@ set -u
 DRIVER="$(cd "$(dirname "$0")/../../.." && pwd -P)" || exit 2
 REPO="$(cd "${DRIVER}/../../../.." && pwd -P)"
 SELF="${DRIVER}/tests/hardware/desktop/run_linux_dev_mode.sh"
-UNIT=ergopti-hotstrings.service
+UNIT=ergoptia.service
 PY=python3.12
 need() {
 	command -v "$1" >/dev/null 2>&1 || { echo "ENVIRONMENT: $1 is missing" >&2; exit 2; }
@@ -118,7 +118,7 @@ gcc -shared -fPIC -O2 -Wall -o "${S}/evdev_fifo_shim.so" "${DRIVER}/tests/hardwa
 # The installed package's unit, under a real user manager.
 mount -t tmpfs none /run/systemd || exit 2
 mkdir -p /run/systemd/system
-sed "s|^ExecStart=.*|ExecStart=/bin/sleep infinity|" "${DRIVER}/ergopti-hotstrings.service" \
+sed "s|^ExecStart=.*|ExecStart=/bin/sleep infinity|" "${DRIVER}/ergoptia.service" \
 	> "${HOME}/.config/systemd/user/${UNIT}"
 /usr/lib/systemd/systemd --user >"${S}/manager.log" 2>&1 &
 PIDS="${PIDS} $!"

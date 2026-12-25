@@ -1,5 +1,5 @@
 {
-	"description": "Repository files Ergoptia.app ships under Contents/Resources/apps, at their repository-relative layout. Read by tools/build/macos-bundle-payload.cjs, the only stager, and judged by tools/test/test-macos-bundle-payload.cjs against every path the macOS runtime reads.",
+	"description": "Repository files the macOS app ships under Contents/Resources/apps, at their repository-relative layout. Read by tools/build/macos-bundle-payload.cjs, the only stager, and judged by tools/test/test-macos-bundle-payload.cjs against every path the macOS runtime reads.",
 	"trees": [
 		{
 			"source": "apps/ergoptia/src/macos",
@@ -33,6 +33,11 @@
 			"target": "ergoptia/src/macos/socket/core.so",
 			"owner": "bundle-macos-luasocket.sh",
 			"reason": "The native half of the bundled LuaSocket."
+		},
+		{
+			"target": "ergoptia/src/macos/apps/Encryptor.app/Contents/Resources/Scripts/main.scpt",
+			"owner": "compile-macos-applescripts.py",
+			"reason": "The Encryptor droplet's compiled script, compiled from the staged main.applescript; a committed copy shipped an older source."
 		},
 		{
 			"target": "ergoptia/src/macos/adapters/native/installed_physical_source.so",

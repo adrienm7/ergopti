@@ -51,21 +51,3 @@ export function releaseMediaUrl(paths, products, id, tag) {
 		.replace('{tag}', encodeURIComponent(tag))
 		.replace('{asset}', encodeURIComponent(releaseAsset(paths, products, id)));
 }
-
-/**
- * Where a page plays a release medium from, given the release of its channel
- * (getRelease of getGitHubRelease.js): the download URL when that release
- * carries the asset, otherwise why not, for the page to log beside its
- * fallback. Never throws for a missing release or asset; those are states.
- * @param {object} paths The parsed manifest/paths.json.
- * @param {object} products The parsed manifest/products.json.
- * @param {string} id A key of paths.release_media.
- * @param {{tag: string, url: (name: string) => string | null} | null} release
- * @returns {{src: string, reason: null} | {src: null, reason: string}}
- */
-export function releaseMediaSource(paths, products, id, release) {
-	const name = releaseAsset(paths, products, id);
-	if (!release) return { src: null, reason: 'no release could be read for this channel' };
-	if (!release.url(name)) return { src: null, reason: `release ${release.tag} has no ${name}` };
-	return { src: releaseMediaUrl(paths, products, id, release.tag), reason: null };
-}

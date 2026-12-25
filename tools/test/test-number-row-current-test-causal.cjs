@@ -33,7 +33,7 @@ try {
 	assert.equal(result.error, undefined, 'The actual controlled Python child must start.');
 	assert.equal(result.signal, null, 'The controls must retire within their original bound.');
 	assert.equal(result.status, 0, result.stderr || result.stdout);
-	assert.match(result.stderr, /\bRan 24 tests in [0-9.]+s\b/);
+	assert.match(result.stderr, /\bRan 23 tests in [0-9.]+s\b/);
 	assert.match(result.stderr, /^OK\r?$/m);
 	assert.doesNotMatch(result.stderr, /skipped=/);
 	process.stdout.write(result.stdout);

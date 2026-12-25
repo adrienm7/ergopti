@@ -1,0 +1,8 @@
+{
+	"name": "@ergopti/shortcuts",
+	"version": "0.0.0",
+	"private": true,
+	"description": "Runs an action from the keys the user chose: single shortcuts, double taps and sequences, with the anti-sleep mode, the auto-click and the timed pause.",
+	"license": "MIT",
+	"main": "src/common/engine/assignment.lua"
+}

@@ -175,12 +175,14 @@ echo "  Config: /etc/ergopti/config.toml"
 # 8. systemd user service
 # ----------------------------------------------------------------------
 # ONE unit name across every packager. This file used to install
-# ergopti-hotstrings.service while install.sh installed ergopti-hotstrings.service, so a
+# a unit of another name than install.sh, so a
 # user who did both ended up with two enabled units — both grabbing the keyboard.
 sed 's|^ExecStart=.*|ExecStart=/usr/bin/ergoptia --service --tray|' \
-  "$BUILD_DIR/linux/ergopti-hotstrings.service" \
-  > "$DEB_ROOT/usr/lib/systemd/user/ergopti-hotstrings.service"
-echo "  systemd service: ergopti-hotstrings.service"
+  "$BUILD_DIR/linux/ergoptia.service" \
+  > "$DEB_ROOT/usr/lib/systemd/user/ergoptia.service"
+# The unit's name up to 1.2.x: a login that wants it still starts the daemon.
+ln -s ergoptia.service "$DEB_ROOT/usr/lib/systemd/user/ergopti-hotstrings.service"
+echo "  systemd service: ergoptia.service"
 
 # ----------------------------------------------------------------------
 # 9. DEBIAN control files

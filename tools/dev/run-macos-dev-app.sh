@@ -38,9 +38,11 @@ case "$#:${1:-}" in
 	*) fail "Expected no argument or --open-only." ;;
 esac
 
+DRIVER_ROOT="$REPO_ROOT/apps/ergoptia/src/macos"
+
 [ "$(uname -s)" = Darwin ] || fail "The developer app is built and run on macOS only."
-[ -f "$REPO_ROOT/apps/ergoptia/src/macos/init.lua" ] \
-	|| fail "No driver at $REPO_ROOT/apps/ergoptia/src/macos/init.lua."
+[ -f "$DRIVER_ROOT/init.lua" ] \
+	|| fail "No driver at $DRIVER_ROOT/init.lua."
 
 # Every process running a binary of an ErgoptiPlus bundle, installed or built
 # here: the launcher, its embedded Hammerspoon and the remap guardian, which
@@ -114,8 +116,13 @@ python3 "$REPO_ROOT/tools/dev/stage-macos-dev-ollama-catalogue.py" || catalogue_
 [ "$catalogue_status" -eq 0 ] \
 	|| log "WARNING: the managed Ollama was not built from this clone's pinned sources (exit $catalogue_status, reason above); the owned Ollama install stays unavailable until this runs again."
 
+# The bundled droplets open from the clone too, where no compiled AppleScript is
+# committed; a failure names its script and never blocks the driver.
+python3 "$REPO_ROOT/tools/build/compile-macos-applescripts.py" compile "$DRIVER_ROOT/apps" \
+	|| log "WARNING: an AppleScript of the clone was not compiled (reason above); its app stays unavailable."
+
 open "$APP_PATH"
-log "Opened $APP_PATH; its Lua runs from $REPO_ROOT/apps/ergoptia/src/macos."
+log "Opened $APP_PATH; its Lua runs from $DRIVER_ROOT."
 log "A saved .lua edit reloads the driver; the menu's Reload does it on demand."
 # The launcher log's folder and name come from their shared declaration.
 field_paths="$(python3 "$REPO_ROOT/tools/dev/field-report-paths.py" "$REPO_ROOT/apps/ergoptia/src/_shared")" \
