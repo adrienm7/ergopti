@@ -605,3 +605,9 @@ emulation corpus source.
 
 - `ai-macos-menu` `e262adae` replaces `f1a9c906c8`: every required gate green, five macOS fixes; one stored profile without an id hid all the user's own profiles (`d3e552a4`).
 - `ai-macos-api` `ec2c7085` replaces `2e5522f99d`: all gates green, now on dev `30acefd8fc` (one merge to skip), four fixes, dead code apart (`380eacf3`).
+
+## 25 December, 03:31 · mutation fleet → orchestrator
+
+`python-drivers` `452175b3cf` replaces `b20fafdb66`: **100 %** on its 7,046 mutants (the Linux layout installers and the network adapters in Python). On dev
+`30acefd8fc`, no behaviour change. Its complete check has not run yet, only the unit tests and the quick checks; one of them, the npm alias of
+`test-python-mutation`, stays red until `tool-ahk` is on `dev`, so take it after the tool. The older tool commits it carries are to skip.
