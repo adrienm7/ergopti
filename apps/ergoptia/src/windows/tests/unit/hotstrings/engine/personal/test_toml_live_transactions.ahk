@@ -90,7 +90,12 @@ _PTIOCR_WriteStage(StagePath, Content) {
 	return true
 }
 
-_PTIOCR_Reload(Data, SectionName, FeatureConfig) {
+_PTIOCR_Reload(Data) {
+	for SectionName in Data["sections_order"]
+		_PTIOCR_ReloadSection(Data, SectionName)
+}
+
+_PTIOCR_ReloadSection(Data, SectionName) {
 	global _PTIOCR_LiveRegistry, _PTIOCR_ReloaderWasCritical
 	global _PTIOCR_NestedData, _PTIOCR_NestedArmed
 	global _PTIOCR_NestedAttempted, _PTIOCR_NestedResult
@@ -107,7 +112,7 @@ _PTIOCR_Reload(Data, SectionName, FeatureConfig) {
 		_PTIOCR_NestedArmed := false
 		_PTIOCR_NestedAttempted := true
 		_PTIOCR_NestedResult := PersonalTomlCommitAndReload(
-			_PTIOCR_NestedData, 0, _PTIOCR_WriteStage.Bind(), 0, 0, 0,
+			_PTIOCR_NestedData, _PTIOCR_WriteStage.Bind(), 0, 0, 0,
 			_PTIOCR_Reload.Bind(), _PTIOCR_RecordCompletion.Bind())
 	}
 }
@@ -165,7 +170,7 @@ _PTIOCR_ReentrantWriterCannotSplitDurableAndLivePublication() {
 		_PTIOCR_FailRemaining := 0
 
 		AssertEqual(PERSONAL_TOML_COMMIT_OK, PersonalTomlCommitAndReload(
-			DataA, 0, _PTIOCR_WriteStage.Bind(), 0, 0, 0,
+			DataA, _PTIOCR_WriteStage.Bind(), 0, 0, 0,
 			_PTIOCR_Reload.Bind()))
 		AssertTrue(_PTIOCR_NestedAttempted,
 			"the injected B transaction must run inside A's live reload")
@@ -269,7 +274,12 @@ _PTIOCX_ReplaceStage(StagePath, TargetPath) {
 	return Replaced
 }
 
-_PTIOCX_Reload(Data, SectionName, FeatureConfig) {
+_PTIOCX_Reload(Data) {
+	for SectionName in Data["sections_order"]
+		_PTIOCX_ReloadSection(Data, SectionName)
+}
+
+_PTIOCX_ReloadSection(Data, SectionName) {
 	global _PTIOCX_ReloadCalls, _PTIOCX_ReloaderWasCritical
 	_PTIOCX_ReloadCalls += 1
 	_PTIOCX_ReloaderWasCritical := _PTIOCX_ReloaderWasCritical || A_IsCritical
@@ -300,7 +310,7 @@ _PTIOCX_SuspendStillPublishes() {
 		_PTIOCX_Reset()
 		Suspend(1)
 		AssertEqual(PERSONAL_TOML_COMMIT_OK,
-			PersonalTomlCommitAndReload(Data, 0, _PTIOCX_WriteStage.Bind(),
+			PersonalTomlCommitAndReload(Data, _PTIOCX_WriteStage.Bind(),
 				_PTIOCX_ReplaceStage.Bind(), 0, 0, _PTIOCX_Reload.Bind()))
 		AssertEqual(1, _PTIOCX_WriteCalls,
 			"a save received under Suspend is staged")
@@ -316,7 +326,7 @@ _PTIOCX_SuspendStillPublishes() {
 		AssertTrue(TerminalBundle is Object)
 		try {
 			AssertEqual(PERSONAL_TOML_COMMIT_FAILED,
-				PersonalTomlCommitAndReload(Data, 0,
+				PersonalTomlCommitAndReload(Data,
 					_PTIOCX_WriteStage.Bind(), _PTIOCX_ReplaceStage.Bind(),
 					0, 0, _PTIOCX_Reload.Bind()))
 			AssertEqual(0, _PTIOCX_WriteCalls,
@@ -326,7 +336,7 @@ _PTIOCX_SuspendStillPublishes() {
 
 		_PTIOCX_Reset("suspend-stage")
 		AssertEqual(PERSONAL_TOML_COMMIT_OK,
-			PersonalTomlCommitAndReload(Data, 0, _PTIOCX_WriteStage.Bind(),
+			PersonalTomlCommitAndReload(Data, _PTIOCX_WriteStage.Bind(),
 				_PTIOCX_ReplaceStage.Bind(), 0, 0, _PTIOCX_Reload.Bind()))
 		AssertTrue(A_IsSuspended,
 			"the injected stage seam places the final authorization under Suspend")
@@ -380,7 +390,7 @@ _PTIOCX_PathIsRevalidatedAfterStageAndBeforeReload() {
 
 		_PTIOCX_Reset("relocate-stage", PathB)
 		AssertEqual(PERSONAL_TOML_COMMIT_FAILED,
-			PersonalTomlCommitAndReload(Data, 0, _PTIOCX_WriteStage.Bind(),
+			PersonalTomlCommitAndReload(Data, _PTIOCX_WriteStage.Bind(),
 				_PTIOCX_ReplaceStage.Bind(), 0, 0, _PTIOCX_Reload.Bind()))
 		AssertEqual(0, _PTIOCX_ReplaceCalls,
 			"a stage produced for the old path must not replace it after relocation")
@@ -394,7 +404,7 @@ _PTIOCX_PathIsRevalidatedAfterStageAndBeforeReload() {
 		_PersonalTomlLiveCommitState(_PTIOCR_FreshCommitState())
 		_PTIOCX_Reset("relocate-replace", PathB)
 		AssertEqual(PERSONAL_TOML_COMMIT_FAILED,
-			PersonalTomlCommitAndReload(Data, 0, _PTIOCX_WriteStage.Bind(),
+			PersonalTomlCommitAndReload(Data, _PTIOCX_WriteStage.Bind(),
 				_PTIOCX_ReplaceStage.Bind(), 0, 0, _PTIOCX_Reload.Bind()))
 		AssertEqual(1, _PTIOCX_ReplaceCalls,
 			"the injected relocation occurs only after the durable atomic replace")
@@ -472,7 +482,7 @@ _PTIOCR_DeferredReloadFailureIsVisibleAndRetryable() {
 		_PTIOCR_FailRemaining := 2
 
 		AssertEqual(PERSONAL_TOML_COMMIT_OK, PersonalTomlCommitAndReload(
-			DataA, 0, _PTIOCR_WriteStage.Bind(), 0, 0, 0,
+			DataA, _PTIOCR_WriteStage.Bind(), 0, 0, 0,
 			_PTIOCR_Reload.Bind()))
 		AssertEqual(PERSONAL_TOML_COMMIT_DEFERRED, _PTIOCR_NestedResult)
 		AssertEqual(1, _PTIOCR_CompletionResults.Length,
@@ -498,7 +508,7 @@ _PTIOCR_DeferredReloadFailureIsVisibleAndRetryable() {
 		_PTIOCR_NestedArmed := false
 		_PTIOCR_FailRemaining := 0
 		AssertEqual(PERSONAL_TOML_COMMIT_OK, PersonalTomlCommitAndReload(
-			DataC, 0, _PTIOCR_WriteStage.Bind(), 0, 0, 0,
+			DataC, _PTIOCR_WriteStage.Bind(), 0, 0, 0,
 			_PTIOCR_Reload.Bind()))
 		AssertFalse(_PersonalTomlLiveCommitState().resync is Object,
 			"the next owned action must reconcile the retained durable snapshot before publishing C")
@@ -689,7 +699,12 @@ _PT102_Terminal(Context, Result) {
 	Context.terminal_owner_ids.Push(Owner is Object ? Owner.id : 0)
 }
 
-_PT102_Reload(Context, Data, SectionName, FeatureConfig) {
+_PT102_Reload(Context, Data) {
+	for SectionName in Data["sections_order"]
+		_PT102_ReloadSection(Context, Data, SectionName)
+}
+
+_PT102_ReloadSection(Context, Data, SectionName) {
 	Context.reloads += 1
 	Context.reload_critical := Context.reload_critical || A_IsCritical
 	if Context.fail_remaining > 0 {
@@ -704,7 +719,7 @@ _PT102_Reload(Context, Data, SectionName, FeatureConfig) {
 }
 
 _PT102_Commit(Context, Data, Deferred := false) {
-	Args := [Data, 0, _PT102_Stage.Bind(Context), _PT102_Replace.Bind(Context),
+	Args := [Data, _PT102_Stage.Bind(Context), _PT102_Replace.Bind(Context),
 		0, _PT102_Authorize.Bind(Context), _PT102_Reload.Bind(Context),
 		Deferred ? _PT102_Terminal.Bind(Context) : 0, Context.source]
 	return PersonalTomlCommitAndReload(Args*)
