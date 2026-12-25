@@ -110,7 +110,9 @@ helpers.describe("uinput_writer: issuing a kernel source", function()
 		end
 		helpers.assert_true(rawequal(ports(token), issuer))
 	end)
+end)
 
+helpers.describe("uinput_writer: issuing a kernel source, part 2", function()
 	helpers.it("keeps neither a dropped token nor a dropped library alive", function()
 		local writer, kept = dropped_session()
 		collectgarbage()
