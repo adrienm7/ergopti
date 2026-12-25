@@ -33,12 +33,11 @@ function M.new(options)
 	local stage_resume
 
 	local function read_pause_state()
-		if type(script_control) ~= "table" then return nil, nil, false end
 		local paused_ok, paused = xpcall(script_control.is_paused, debug.traceback)
 		local epoch_ok, epoch = xpcall(script_control.get_pause_epoch, debug.traceback)
 		if not paused_ok or type(paused) ~= "boolean"
 			or not epoch_ok or type(epoch) ~= "number" then
-			return nil, nil, false
+			return
 		end
 		return paused, epoch, true
 	end
@@ -49,7 +48,7 @@ function M.new(options)
 		stage.cancelled = true
 		local handle = stage.handle
 		if not timer_live(handle) then
-			if resume_stage == stage then resume_stage = nil end
+			resume_stage = nil
 			return true
 		end
 		local ok, settled_or_err = xpcall(function()
@@ -60,7 +59,7 @@ function M.new(options)
 				tostring(settled_or_err))
 			return false
 		end
-		if resume_stage == stage then resume_stage = nil end
+		resume_stage = nil
 		return true
 	end
 
@@ -125,7 +124,6 @@ function M.new(options)
 		if current ~= token or token.cancelled == true or token.pending ~= true then
 			return false
 		end
-		if cancel_resume_stage() ~= true then return false end
 		local stage = {
 			token = token,
 			epoch = epoch,
@@ -146,14 +144,13 @@ function M.new(options)
 			end)
 		end, debug.traceback)
 		acquiring = false
-		if ok and type(handle_or_err) == "table" then stage.handle = handle_or_err end
+		-- A failed acquisition leaves a message here, which is no live timer
+		stage.handle = handle_or_err
 		if not ok or committed ~= true or not timer_live(stage.handle)
 			or callback_during_acquisition == true then
 			Logger.error(LOG, "LLM activation resume-stage acquisition refused: %s.",
 				ok and tostring(committed) or tostring(handle_or_err))
-			if not timer_live(stage.handle) and resume_stage == stage then
-				resume_stage = nil
-			end
+			if not timer_live(stage.handle) then resume_stage = nil end
 			return false
 		end
 		return true
@@ -187,7 +184,7 @@ function M.new(options)
 		if requirement_join_settled ~= true then return false end
 		if token == nil then return true end
 		if token.cancelled == true then
-			if current == token then current = nil end
+			current = nil
 			return true
 		end
 		local paused, epoch, state_ok = read_pause_state()
@@ -203,7 +200,6 @@ function M.new(options)
 		token.authorized = true
 		token.paused = false
 		token.epoch = epoch
-		token.rollback_authorization = nil
 		local resumed = invoke_resume(token, requirement_replay_needed == true)
 		if resumed == true then requirement_replay_needed = false end
 		return resumed
@@ -269,7 +265,7 @@ function M.new(options)
 		if current ~= token then return false end
 		token.pending = false
 		if cancel_resume_stage() ~= true then return false end
-		if current == token then current = nil end
+		current = nil
 		return true
 	end
 
@@ -279,7 +275,7 @@ function M.new(options)
 		token.authorization = token.authorization + 1
 		token.cancelled = true
 		if cancel_resume_stage() ~= true then return false end
-		if current == token then current = nil end
+		current = nil
 		return true
 	end
 
