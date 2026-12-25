@@ -735,6 +735,48 @@
 			"original": "not catalogue",
 			"replacement": "false",
 			"reason": "the policy is nil whenever the catalogue is, and recommend_from() answers basic for a missing policy"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/listener_owner.lua",
+			"source": "if not available then native = nil end",
+			"original": "not available",
+			"replacement": "false",
+			"reason": "a failed require leaves an error string, which list() cannot call into and pcall refuses exactly like nil"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/listener_owner.lua",
+			"source": "if not available then native = nil end",
+			"original": "native = nil",
+			"replacement": "do end",
+			"reason": "a failed require leaves an error string, which list() cannot call into and pcall refuses exactly like nil"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/listener_owner.lua",
+			"source": "if name:match(\"^%d+$\") then names[#names + 1] = name end",
+			"original": "name:match(\"^%d+$\")",
+			"replacement": "true",
+			"reason": "the only other /proc entries with a stat are self and thread-self, aliases of a numeric pid already listed, and every fd entry is numeric"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/listener_owner.lua",
+			"source": "if name:match(\"^%d+$\") then names[#names + 1] = name end",
+			"original": "\"^%d+$\"",
+			"replacement": "\"\"",
+			"reason": "the only other /proc entries with a stat are self and thread-self, aliases of a numeric pid already listed, and every fd entry is numeric"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/listener_owner.lua",
+			"source": "if not descriptors then return {} end",
+			"original": "{}",
+			"replacement": "nil",
+			"reason": "the caller reads ports.links(pid) or {}, so nil and an empty list are the same"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/listener_owner.lua",
+			"source": "if inode and inodes[inode] then held[inode] = true end",
+			"original": "and",
+			"replacement": "or",
+			"reason": "an inode outside the listening set may be recorded but the loop below only asks about listening ones"
 		}
 	]
 }
