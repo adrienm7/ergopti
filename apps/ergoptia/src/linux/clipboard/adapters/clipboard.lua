@@ -81,7 +81,7 @@ local COPY_SETTLE_MS = 80
 
 -- Seconds the change-counter read may take. It runs just before a tap-hold's
 -- Ctrl+C, so a hung selection owner must not hold the copy back for long.
-local COUNTER_TIMEOUT_S = 0.5
+local COUNTER_TIMEOUT_S = "0.5"
 
 -- evdev key values.
 local VALUE_DOWN = 1
@@ -535,7 +535,7 @@ function M.change_counter()
 	if DisplayServer.is_wayland() then return require("clipboard.adapters.wayland_selection_counter").read() end
 	if not DisplayServer.is_x11() then return nil, "unsupported" end
 	if not Shell.has_command("xclip") then
-		return require("clipboard.adapters.x11_selection_stamp").read(COUNTER_TIMEOUT_S)
+		return require("clipboard.adapters.x11_selection_stamp").read(tonumber(COUNTER_TIMEOUT_S))
 	end
 	local ok, output = Shell.exec_checked(quiet("xclip", "-selection clipboard -t TIMESTAMP -o", COUNTER_TIMEOUT_S))
 	if not ok then return nil, "unreadable" end
