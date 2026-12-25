@@ -54,8 +54,8 @@ _CFW_Handles() {
 Test("crypto refusals: whichever call fails, every handle is closed once (crypto-failing-windows)", _CFW_Handles)
 
 _CFW_Digests() {
-	Zeros := Format("<{:064}>", 0), Unavailable := "CryptoSha256: CNG SHA-256 unavailable ("
-	Steps := [["text digest whole", Zeros], ["empty text digest", Zeros],
+	Digest := "<0102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f20>", Unavailable := "CryptoSha256: CNG SHA-256 unavailable ("
+	Steps := [["text digest whole", Digest], ["empty text digest", Digest],
 		["text digest BCryptOpenAlgorithmProvider1", "<>", Unavailable . "BCryptOpenAlgorithmProvider(SHA256) failed)."],
 		["text digest BCryptGetProperty1", "<>", Unavailable . "BCryptGetProperty failed)."],
 		["text digest BCryptGetProperty2", "<>", Unavailable . "BCryptGetProperty failed)."],
@@ -94,7 +94,7 @@ _CFW_Signatures() {
 		["signature check BCryptOpenAlgorithmProvider2", "<no_native>", Refused . "(no_native): no SHA-256 provider"],
 		["signature check BCryptImportKeyPair1", "<bad_key>", Refused . "(bad_key): key refused"],
 		["signature check BCryptHash1", "<no_native>", Refused . "(no_native): hash refused"],
-		["signature whole", "bytes 256"], ["signature BCryptOpenAlgorithmProvider1", "<no_provider>"],
+		["signature check of an accented text", "<>"], ["signature whole", "bytes 256"], ["signature BCryptOpenAlgorithmProvider1", "<no_provider>"],
 		["signature BCryptImportKeyPair1", "<key_refused>"], ["signature BCryptSignHash1", "<key_refused>"],
 		["signature BCryptVerifySignature1", "<key_refused>"], ["short signature", "<key_refused>"]])
 }
@@ -110,7 +110,7 @@ Test("crypto refusals: a refused key or draw says what was refused, never only a
 
 _CFW_Draws() {
 	_CFW_Expect([["random number whole", "<1>"], ["random number BCryptGenRandom1", "<>"],
-		["draw thrown away", "12,2"], ["last draw kept", "12,1"]])
+		["random number of 48 bits", "<6>"], ["draw thrown away", "12,2"], ["last draw kept", "12,1"]])
 }
 Test("crypto random: a draw that would favour a number is made again (crypto-failing-windows)", _CFW_Draws)
 
@@ -120,7 +120,7 @@ _CFW_AccountSeal() {
 		["account seal CryptProtectData1", "<>", "DPAPI protection refused (error N)."],
 		["account open CryptUnprotectData1", "<>", "DPAPI unprotection refused (error N)."],
 		["account seal of no size", "<>"], ["account seal of no address", "<>"],
-		["wipe nothing", "<<>>"], ["wipe", "<<> RtlZeroMemory>"],
+		["account seal of an accented purpose", "bytes 16"], ["base64", "<1>"], ["wipe nothing", "<<>>"], ["wipe", "<<> RtlZeroMemory>"],
 		["base64 of nothing", "<<> CryptBinaryToStringW>"], ["bytes of no base64", "<bytes 0 CryptStringToBinaryW>"]])
 }
 Test("crypto seal: opened bytes are wiped from Windows' copy before it is freed (crypto-failing-windows)", _CFW_AccountSeal)

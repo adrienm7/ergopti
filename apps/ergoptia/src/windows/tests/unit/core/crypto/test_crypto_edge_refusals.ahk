@@ -21,6 +21,8 @@ _CryEdge_Ranges() {
 	AssertEqual("ValueError: CryptoRandomInteger needs a range no wider than its random bits",
 		_CryEdge_Message(() => CryptoRandomInteger(0, 1 << 48)))
 	AssertEqual(3, CryptoRandomInteger(3, 3), "one value is a range")
+	AssertEqual("ValueError: CryptoRandomBytes needs a positive byte count", _CryEdge_Message(() => CryptoRandomBytes(0)))
+	AssertEqual("ValueError: CryptoRandomBytes needs a positive byte count", _CryEdge_Message(() => CryptoRandomBytes("4")))
 }
 Test("crypto random: a refused range says what is wrong with it", _CryEdge_Ranges)
 
@@ -30,5 +32,7 @@ _CryEdge_Nothing() {
 	AssertEqual(0, CryptoBase64Decode("").Size)
 	Message := _CryEdge_Message(() => CryptoBase64EncodeUtf8(5))
 	AssertEqual("TypeError: CryptoBase64EncodeUtf8 requires a String", Message)
+	AssertEqual("TypeError: Binary SHA-256 requires a Buffer", _CryEdge_Message(() => CryptoSha256Bytes("text")))
+	AssertEqual(CryptoSha256("text"), ADAPTER_CRYPTO["sha256"].Call("text"), "the port answers with the same digest")
 }
 Test("crypto encoding: nothing is encoded as nothing", _CryEdge_Nothing)
