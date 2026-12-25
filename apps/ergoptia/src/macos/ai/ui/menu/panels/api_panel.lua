@@ -296,6 +296,7 @@ local function add_system1_entry(add)
 	-- The admission also proves that no other mutation holds the lease
 	if add.admit() ~= true then return false end
 	local my_add_gen = begin_mutation()
+	if not my_add_gen then return false end
 	--- Restores the entries, and the prediction backend the staging invalidated.
 	local function restore_entries()
 		api_remote.set_entries(add.previous_entries)
@@ -653,6 +654,7 @@ function M.build(ctx)
 					-- Readiness also proves that no other mutation holds the lease
 					if not add_commands_ready() then return false end
 					local my_add_gen = begin_mutation()
+					if not my_add_gen then return false end
 					api_remote.set_entries(clone)
 					api_remote.set_active_entry_id(id)
 					state.llm_model = new_entry.model
@@ -864,6 +866,7 @@ function M.build(ctx)
 	-- it: the destructive action stays last.
 	local remove_row = ManifestMenu.command_row("llm_api_active_commands", require("settings.engine.keys").COMMAND.API_REMOVE_ACTIVE, {
 		api_remove_active = function()
+			if _mutation_owner ~= nil then return false end
 			-- Confirm before destroying — the saved token is gone for good once
 			-- we delete it. Worth one extra click in a small menu.
 			local ok_c, choice = pcall(dialog.block_alert,
@@ -1093,6 +1096,7 @@ function M.set_entry_token(ctx, entry_id, token)
 		return false
 	end
 	local my_generation = begin_mutation()
+	if not my_generation then return false end
 	api_remote.set_entries(changed)
 	Logger.info(LOG, "API entry key change staged (entry=%s).", tostring(entry_id))
 	persist_entries("persist_api_entries(set_token)", function(persisted, reason, durable)

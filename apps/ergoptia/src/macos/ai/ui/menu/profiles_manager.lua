@@ -317,15 +317,32 @@ local function make_profile_candidate_owner(deps)
 	--- @param label string Boundary-specific diagnostic label.
 	--- @return boolean settled
 	local function reassert_candidate_registry(debt, label)
-		PreferencesTransaction.restore_table(debt.old_profiles, debt.old_profiles_snapshot)
+		local restored = PreferencesTransaction.restore_table(
+			debt.old_profiles,
+			debt.old_profiles_snapshot
+		)
+		if restored ~= true then
+			Logger.error(LOG, "%s refused because the prior registry could not be restored in place.",
+				tostring(label))
+			return false
+		end
+
 		state.llm_user_profiles = debt.old_profiles
 		local runtime_ok = invoke_candidate_boundary(
 			label,
 			llm_mod.set_user_profiles,
 			debt.old_profiles
 		)
-		PreferencesTransaction.restore_table(debt.old_profiles, debt.old_profiles_snapshot)
+		local post_restore = PreferencesTransaction.restore_table(
+			debt.old_profiles,
+			debt.old_profiles_snapshot
+		)
 		state.llm_user_profiles = debt.old_profiles
+		if post_restore ~= true then
+			Logger.error(LOG, "%s mutated the prior registry beyond in-place recovery.",
+				tostring(label))
+			return false
+		end
 		return runtime_ok
 	end
 
@@ -501,7 +518,12 @@ local function make_profile_edit_owner(deps)
 	end
 
 	local function reassert_edit_predecessor(debt, label)
-		PreferencesTransaction.restore_table(debt.old_profiles, debt.old_profiles_snapshot)
+		local restored = PreferencesTransaction.restore_table(
+			debt.old_profiles, debt.old_profiles_snapshot)
+		if restored ~= true then
+			Logger.error(LOG, "%s could not restore the prior registry in place.", label)
+			return false
+		end
 		state.llm_user_profiles = debt.old_profiles
 		state.llm_active_profile = debt.old_active
 		local registry_ok = invoke_edit_boundary(label .. " registry",
@@ -511,10 +533,11 @@ local function make_profile_edit_owner(deps)
 			active_ok = invoke_edit_boundary(label .. " active profile",
 				llm_mod.set_active_profile, debt.old_active)
 		end
-		PreferencesTransaction.restore_table(debt.old_profiles, debt.old_profiles_snapshot)
+		local post_restored = PreferencesTransaction.restore_table(
+			debt.old_profiles, debt.old_profiles_snapshot)
 		state.llm_user_profiles = debt.old_profiles
 		state.llm_active_profile = debt.old_active
-		return registry_ok and active_ok
+		return registry_ok and active_ok and post_restored == true
 	end
 
 	local function restore_edit(debt)
@@ -564,7 +587,8 @@ local function make_profile_edit_owner(deps)
 	end
 
 	local function replace_profile(original, updated)
-		if type(original.id) ~= "string" or updated.id ~= original.id then
+		if type(original) ~= "table" or type(updated) ~= "table"
+			or type(original.id) ~= "string" or updated.id ~= original.id then
 			Logger.error(LOG, "Profile edit refused because its identity changed.")
 			return false
 		end
@@ -633,6 +657,7 @@ local function make_profile_edit_owner(deps)
 		if not action_ok then
 			Logger.error(LOG, "Profile edit transaction raised: %s.",
 				tostring(action_result))
+			if recovery_debt ~= nil then restore_edit(recovery_debt) end
 			return false
 		end
 		return action_result == true
