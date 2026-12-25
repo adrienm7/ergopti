@@ -169,7 +169,7 @@ _UiStyleRequireHex(c, section, key) {
 	if (SubStr(val, 1, 1) = "#")
 		val := SubStr(val, 2)
 	if (StrLen(val) != 6)
-		_UiStyleFatal(section, key, "valeur hex invalide : " . val)
+		_UiStyleFatal(section, key, "invalid colour: " . val)
 	return val
 }
 
