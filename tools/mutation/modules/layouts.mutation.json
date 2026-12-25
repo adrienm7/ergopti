@@ -1255,6 +1255,62 @@
 			"reason": "The value is only the tag of log lines; no behaviour or returned value reads it."
 		},
 		{
+			"file": "{ergoptia.macos}/layouts/ui/layout_manager/init.lua",
+			"source": "label = \"layout manager\",",
+			"original": "\"layout manager\"",
+			"replacement": "\"\"",
+			"reason": "Only the wording of a log line reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/ui/layout_manager/init.lua",
+			"source": "label = \"layout editor window\",",
+			"original": "\"layout editor window\"",
+			"replacement": "\"\"",
+			"reason": "Only the wording of a log line reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/ui/layout_manager/init.lua",
+			"source": "local ok_defaults, defaults = pcall(Json.decode, FileSystem.read(Paths.shared(\"layouts/data/defaults.json\")) or \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither text is JSON, so the defaults are missing alike and the same refusal follows."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/ui/layout_manager/init.lua",
+			"source": "_retiring_window_has_metadata = type(_webview) == \"userdata\" or getmetatable(_webview) ~= nil",
+			"original": "\"userdata\"",
+			"replacement": "\"\"",
+			"reason": "A window that is still open keeps its metatable, which the second half of the condition sees; one the system consumed has none and counts as gone."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/ui/layout_manager/init.lua",
+			"source": "_retiring_window_has_metadata = type(candidate) == \"userdata\" or getmetatable(candidate) ~= nil",
+			"original": "\"userdata\"",
+			"replacement": "\"\"",
+			"reason": "A window that is still open keeps its metatable, which the second half of the condition sees; one the system consumed has none and counts as gone."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/ui/layout_manager/init.lua",
+			"source": "if _extension_applier == nil then",
+			"original": "_extension_applier == nil",
+			"replacement": "false",
+			"reason": "The protected call of a missing applier fails too: one error line, worded otherwise, then the same reload."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/ui/layout_manager/init.lua",
+			"source": "id, ok and \"the applier refused\" or tostring(applied))",
+			"original": "and",
+			"replacement": "or",
+			"reason": "Only the wording of a log line reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/ui/layout_manager/init.lua",
+			"source": "id, ok and \"the applier refused\" or tostring(applied))",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Only the wording of a log line reads it."
+		},
+		{
 			"file": "{ergoptia.macos}/layouts/ui/menu/keyboard_layout.lua",
 			"source": "local LOG           = \"menu.keyboard_layout\"",
 			"original": "\"menu.keyboard_layout\"",
@@ -2492,6 +2548,13 @@
 			"original": "\"Refused a built-in corpus text read: only the editor window of a host that downloads them offers it, with a request number.\"",
 			"replacement": "\"\"",
 			"reason": "Log wording: the constant is only passed as the format of a warning, and the level is asserted."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/registry/entries.lua",
+			"source": "logger.error(tag, \"The saved layout source cannot be emulated: %s.\", tostring(deps_err or operations_err))",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Only the wording of a log line reads it."
 		},
 		{
 			"file": "{ergoptia.shared}/layouts/engine/utils.lua",

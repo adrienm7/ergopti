@@ -63,8 +63,9 @@ helpers.describe("layout manager page reads: opening a source file", function()
 	end)
 
 	helpers.it("answers the store's refusal of a chosen file", function()
-		pick({ defaults = "{}", path = "/p", picked = { code = "too_big", detail = "9 MB" } }, function(answers)
+		pick({ defaults = "{}", path = "/p", picked = { code = "too_big", detail = "9 MB" } }, function(answers, _, world)
 			helpers.assert_eq(answers, { { code = "too_big", detail = "9 MB" } })
+			helpers.assert_eq(world.told, { warn = 1 })
 		end)
 	end)
 
