@@ -60,6 +60,17 @@ helpers.describe("template calculations (hotstring-templates)", function()
 			helpers.assert_nil(Calc.parse(expression), "refused: " .. expression)
 		end
 	end)
+
+	helpers.it("prints a large value without the noise of its binary form", function()
+		helpers.assert_eq(computed("1234567.89"), "1234567.89")
+		helpers.assert_eq(computed("100000000.3"), "100000000.3")
+		helpers.assert_eq(computed("10^15"), "1000000000000000")
+		helpers.assert_eq(computed("123456789012345"), "123456789012345")
+		helpers.assert_eq(computed("-1234567.89"), "-1234567.89")
+		-- A small value keeps its ten decimals, rounded half up.
+		helpers.assert_eq(computed("1/2048"), "0.0004882813")
+		helpers.assert_eq(computed("12345+1/3"), "12345.3333333333")
+	end)
 end)
 
 helpers.describe("template numbers (hotstring-templates)", function()

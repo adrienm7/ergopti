@@ -41,6 +41,9 @@ var HOTSTRING_TEMPLATE = (function () {
 	const WORKFLOW_ID_PATTERN = /^[A-Za-z0-9_-]+$/;
 	const MILLISECONDS_PER_SECOND = 1000;
 	const DECIMALS_SCALE = 1e10;
+	const DECIMALS = 10;
+	// A double holds this many digits faithfully: past them the decimals are noise.
+	const SIGNIFICANT_DIGITS = 15;
 	const FILTERABLE_FAMILY = new Set(['text', 'time', 'generators']);
 	const ACTIONS = new Set([
 		'key',
@@ -655,7 +658,10 @@ var HOTSTRING_TEMPLATE = (function () {
 		if (rounded === 0) return '0';
 		if (rounded === Math.floor(rounded) && Math.abs(rounded) < integerMax)
 			return rounded.toFixed(0);
-		return rounded.toFixed(10).replace(/0+$/, '').replace(/\.$/, '');
+		const integerDigits = Math.floor(Math.abs(rounded)).toFixed(0).length;
+		const decimals = Math.max(0, Math.min(DECIMALS, SIGNIFICANT_DIGITS - integerDigits));
+		const text = rounded.toFixed(decimals);
+		return decimals === 0 ? text : text.replace(/0+$/, '').replace(/\.$/, '');
 	}
 
 	function runCalc(tree, integerMax) {

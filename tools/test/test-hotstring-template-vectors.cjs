@@ -76,6 +76,24 @@ const plain = (value) => JSON.parse(JSON.stringify(value));
 
 let checked = 0;
 
+// A large result carries no noise of its binary form (the Lua engine's twin of
+// these cases lives in the Linux template tests).
+for (const [expression, printed] of [
+	['1234567.89', '1234567.89'],
+	['100000000.3', '100000000.3'],
+	['123456789012345', '123456789012345'],
+	['1/2048', '0.0004882813']
+]) {
+	const compiled = engine.compile(`{calc:${expression}}`);
+	const rendered = engine.render(compiled, envOf({}));
+	assert.deepStrictEqual(
+		plain(rendered.ops),
+		[{ text: printed }],
+		`{calc:${expression}} types ${printed}`
+	);
+	checked += 1;
+}
+
 // 1. Parse vectors.
 assert.ok(corpus.parse.length >= 60, 'the corpus lists its parse vectors');
 for (const vector of corpus.parse) {
