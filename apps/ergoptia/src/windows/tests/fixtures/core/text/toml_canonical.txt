@@ -52,3 +52,21 @@ s.u|v|2
 !l
 !p
 !t & s|k|3
+=
+[s]¶k = 1¶  ¶ <- s|k|2
+[s]¶k = 1¶→¶ <- s|k|2
+[s]¶k = 1¶  ¶ <- !s
+"hotstrings" = {terminators = [{a = 1}], on = true}¶ <- hotstrings|on|false
+hotstrings = {terminators = [{a = 1}], on = true}¶s = {k = 1}¶ <- hotstrings|on|false
+hotstrings = {terminators = [{a = 1}], on = true}¶[[l]]¶m = 1 <- L|m|3
+hotstrings = {terminators = [{a = 1}], on = true}¶[[l]]¶m = 1 <- !L
+hotstrings = {terminators = [{a = 1}], on = true}¶[s]¶k = 1 <- "\q"|k|1
+hotstrings = {terminators = [{a = 1}], on = true}¶[s]¶k = 1 <- !"\q"
+[[l]]¶m = 1¶[s]¶k = 1 <- L|m|3
+[[l]]¶m = 1¶[s]¶k = 1 <- !L
+[[l]]¶m = 1¶[s]¶k = 1 <- "\q"|k|1
+[[l]]¶m = 1¶[s]¶k = 1 <- !"\q"
+[s]¶k = 1 <- !"\q"
+s = {k = 1} <- !"\q"
+^[s]¶k = 1¶ <- s|k|2
+^hotstrings = {terminators = [{a = 1}], on = true}¶ <- hotstrings|on|false

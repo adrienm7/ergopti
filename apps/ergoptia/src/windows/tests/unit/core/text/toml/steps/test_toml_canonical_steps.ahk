@@ -258,7 +258,11 @@ _TomlCanonical_Sections2() {
 		"[s]¶k = 1¶x <- !s.u", P.Unread,
 		"[s]¶k = 1¶x <- !l", P.Unread,
 		"[s]¶k = 1¶x <- !p", P.Unread,
-		"[s]¶k = 1¶x <- !t & s|k|3", P.Unread]
+		"[s]¶k = 1¶x <- !t & s|k|3", P.Unread,
+		"[s]¶k = 1¶  ¶ <- s|k|2", "^[s]¶k = 2¶",
+		"[s]¶k = 1¶→¶ <- s|k|2", "^[s]¶k = 2¶",
+		"[s]¶k = 1¶  ¶ <- !s", "^",
+		'[s]¶k = 1 <- !"\q"', "^[s]¶k = 1"]
 }
 
 ; Table arrays.
@@ -428,7 +432,13 @@ _TomlCanonical_Arrays3() {
 		"hotstrings  =  { terminators = [{a = 1}] , on = true } # c¶[s]¶k = 1 # d¶[[l]]¶m = 1 <- !s.u", "kept hotstrings  =  { terminators = [{a = 1}] , on = true } # c¶[s]¶k = 1 # d¶[[l]]¶m = 1",
 		"hotstrings  =  { terminators = [{a = 1}] , on = true } # c¶[s]¶k = 1 # d¶[[l]]¶m = 1 <- !l", P.Lent,
 		"hotstrings  =  { terminators = [{a = 1}] , on = true } # c¶[s]¶k = 1 # d¶[[l]]¶m = 1 <- !p", "kept hotstrings  =  { terminators = [{a = 1}] , on = true } # c¶[s]¶k = 1 # d¶[[l]]¶m = 1",
-		"hotstrings  =  { terminators = [{a = 1}] , on = true } # c¶[s]¶k = 1 # d¶[[l]]¶m = 1 <- !t & s|k|3", "^hotstrings  =  { terminators = [{a = 1}] , on = true } # c¶[s]¶k = 3¶[[l]]¶m = 1"]
+		"hotstrings  =  { terminators = [{a = 1}] , on = true } # c¶[s]¶k = 1 # d¶[[l]]¶m = 1 <- !t & s|k|3", "^hotstrings  =  { terminators = [{a = 1}] , on = true } # c¶[s]¶k = 3¶[[l]]¶m = 1",
+		"hotstrings = {terminators = [{a = 1}], on = true}¶[[l]]¶m = 1 <- L|m|3", "0 E<Refusing TOML build for 'C:\one.toml': An array cannot lend inline sibling write authority. No file was changed.>",
+		"hotstrings = {terminators = [{a = 1}], on = true}¶[[l]]¶m = 1 <- !L", P.Lent,
+		"[[l]]¶m = 1¶[s]¶k = 1 <- L|m|3", P.Unkept,
+		"[[l]]¶m = 1¶[s]¶k = 1 <- !L", "kept [[l]]¶m = 1¶[s]¶k = 1",
+		'[[l]]¶m = 1¶[s]¶k = 1 <- "\q"|k|1', P.Rendered,
+		'[[l]]¶m = 1¶[s]¶k = 1 <- !"\q"', "0 E<Refusing TOML build for 'C:\one.toml': A TOML key contains an invalid escape. No file was changed.>"]
 }
 
 ; Records held by an inline table.
@@ -562,7 +572,10 @@ _TomlCanonical_Inline2() {
 		"hotstrings = {on = true} <- !s.u", "kept hotstrings = {on = true}",
 		"hotstrings = {on = true} <- !l", "kept hotstrings = {on = true}",
 		"hotstrings = {on = true} <- !p", "kept hotstrings = {on = true}",
-		"hotstrings = {on = true} <- !t & s|k|3", P.Unkept]
+		"hotstrings = {on = true} <- !t & s|k|3", P.Unkept,
+		"hotstrings = {terminators = [{a = 1}], on = true}¶s = {k = 1}¶ <- hotstrings|on|false", "0 E<Refusing TOML build for 'C:\one.toml': The inline parent cannot excuse another unrepresented namespace. No file was changed.>",
+		'hotstrings = {terminators = [{a = 1}], on = true}¶[s]¶k = 1 <- "\q"|k|1', P.Rendered,
+		'hotstrings = {terminators = [{a = 1}], on = true}¶[s]¶k = 1 <- !"\q"', "0 E<Refusing TOML build for 'C:\one.toml': A TOML key contains an invalid escape. No file was changed.>"]
 }
 
 ; The others.
@@ -762,7 +775,11 @@ _TomlCanonical_Others3() {
 		"[s]¶k = [1,¶[t]¶z = 0 <- !s.u", "0 W<Unterminated multi-line array for key 'k' in [s] - aborting array, resuming section parse.> E<Refusing TOML build for 'C:\one.toml': parsing discarded 1 unterminated array(s). Repair the source before saving; no file was changed.>",
 		"[s]¶k = [1,¶[t]¶z = 0 <- !l", "0 W<Unterminated multi-line array for key 'k' in [s] - aborting array, resuming section parse.> E<Refusing TOML build for 'C:\one.toml': parsing discarded 1 unterminated array(s). Repair the source before saving; no file was changed.>",
 		"[s]¶k = [1,¶[t]¶z = 0 <- !p", "0 W<Unterminated multi-line array for key 'k' in [s] - aborting array, resuming section parse.> E<Refusing TOML build for 'C:\one.toml': parsing discarded 1 unterminated array(s). Repair the source before saving; no file was changed.>",
-		"[s]¶k = [1,¶[t]¶z = 0 <- !t & s|k|3", "0 W<Unterminated multi-line array for key 'k' in [s] - aborting array, resuming section parse.> E<Refusing TOML build for 'C:\one.toml': parsing discarded 1 unterminated array(s). Repair the source before saving; no file was changed.>"]
+		"[s]¶k = [1,¶[t]¶z = 0 <- !t & s|k|3", "0 W<Unterminated multi-line array for key 'k' in [s] - aborting array, resuming section parse.> E<Refusing TOML build for 'C:\one.toml': parsing discarded 1 unterminated array(s). Repair the source before saving; no file was changed.>",
+		'"hotstrings" = {terminators = [{a = 1}], on = true}¶ <- hotstrings|on|false', '^"hotstrings" = {terminators = [{a = 1}], on = false}¶',
+		's = {k = 1} <- !"\q"', "0 E<Refusing TOML build for 'C:\one.toml': A TOML key contains an invalid escape. No file was changed.>",
+		"^[s]¶k = 1¶ <- s|k|2", "^[s]¶k = 2¶",
+		"^hotstrings = {terminators = [{a = 1}], on = true}¶ <- hotstrings|on|false", "^hotstrings = {terminators = [{a = 1}], on = false}¶"]
 }
 
 _TomlCanonical_All() {

@@ -244,7 +244,23 @@ _TomlEditing_Inline2() {
 		"s = {}¶ <- u.v|w|1", "1 s = {}¶[u.v]¶w = 1¶",
 		"s = {}¶ <- !s", "0 ",
 		"s = {}¶ <- !s & s|k|9", "1 [s]¶k = 9¶",
-		"s = {}¶ <- !s.k", "kept s = {}¶"]
+		"s = {}¶ <- !s.k", "kept s = {}¶",
+		"s = {j = 2,→k = 1→, l = 3} <- s|k|-", "0 s = {j = 2, l = 3}",
+		"s = {j = 2 , k = 1 } <- s|k|-", "0 s = {j = 2 }"]
+}
+
+; A section written as an inline table.
+_TomlEditing_Inline3() {
+	return ["s = {j = 2 ,→k = 1→} <- s|k|-", "0 s = {j = 2	}",
+		"s = {j = 2 , k = 1 } <- s|k|- & s|n|4", "0 s = {j = 2,n = 4 }",
+		"s = {k.l = 1, m = 2} <- s.k|l|2", "0 s = {k.l = 2, m = 2}",
+		"s = {k.l = 1, m = 2} <- s.k|n|2", "refused, An inline table has no exact parent for s.k.n",
+		"s = {k.l = 1, m = 2} <- s.k|l|-", "0 s = { m = 2,k = {}}",
+		"s = {k.l = 1} <- s.k|l|-", "0 s = {k = {}}",
+		"s = {k = {l = 1}} <- s.k|n|2", "0 s = {k = {l = 1,n = 2}}",
+		"s = {k = {l = 1}} <- s.k.n|o|2", "refused, An inline table has no exact parent for s.k.n.o",
+		"s = {k = 1} <- s.n|o|2", "refused, An inline table has no exact parent for s.n.o",
+		"s = 1 <- t.u|k|1", "1 s = 1¶[t.u]¶k = 1¶"]
 }
 
 ; Keys with dots.
@@ -591,7 +607,17 @@ _TomlEditing_Sections4() {
 		'[s]¶k = ""' . '"¶one¶""' . '"¶ <- u.v|w|1', '1 [s]¶k = ""' . '"¶one¶""' . '"¶[u.v]¶w = 1¶',
 		'[s]¶k = ""' . '"¶one¶""' . '"¶ <- !s', "0 ",
 		'[s]¶k = ""' . '"¶one¶""' . '"¶ <- !s & s|k|9', "1 [s]¶k = 9¶",
-		'[s]¶k = ""' . '"¶one¶""' . '"¶ <- !s.k', "0 [s]¶"]
+		'[s]¶k = ""' . '"¶one¶""' . '"¶ <- !s.k', "0 [s]¶",
+		'[s]¶k = 1 <- "\q"|k|1', "refused, A TOML key contains an invalid escape",
+		'[s]¶k = 1 <- !"\q"', "refused, A TOML key contains an invalid escape",
+		"[s]¶k = 1 <- s|▲|1", "refused, The text source contains an unpaired UTF-16 surrogate.",
+		"[s]¶k = 1 <- ▲|k|1", "refused, The text source contains an unpaired UTF-16 surrogate."]
+}
+
+; Sections and their tables.
+_TomlEditing_Sections5() {
+	return ['[s]¶k = 1 <- "a b"."c.d"|"e|2', '1 [s]¶k = 1¶["a b"."c.d"]¶"\"e" = 2¶',
+		'[s]¶k = "a¶ <- s|k|1', "refused, A single-line TOML string contains a newline"]
 }
 
 ; Other spellings, and what cannot be read.
@@ -739,20 +765,34 @@ _TomlEditing_Others2() {
 		"x¶ <- u.v|w|1", P.Unread,
 		"x¶ <- !s", P.Unread,
 		"x¶ <- !s & s|k|9", P.Unread,
-		"x¶ <- !s.k", P.Unread]
+		"x¶ <- !s.k", P.Unread,
+		's={k=1, j="x"}¶ <- s|k|2', '0 s={k=2, j="x"}¶',
+		'"s=t" = {k = 1, j = 2} <- "s=t"|k|2', '0 "s=t" = {k = 2, j = 2}']
+}
+
+; Other spellings, and what cannot be read.
+_TomlEditing_Others3() {
+	return ['"s=t" = 1¶ <- |s=t|2', '0 "s=t" = 2¶',
+		"[[p.l]]¶m = 1¶[p.o]¶k = 1 <- p.o|k|-", "0 [[p.l]]¶m = 1¶[p.o]¶",
+		"[p.o]¶k = 1 <- p.o|k|-", "0 [p.o]¶",
+		"p.o.k = 1¶p.o.j = 2 <- p.o|n|3", "2 p.o.k = 1¶p.o.j = 2¶p.o.n = 3¶",
+		"p.o.k = 1¶p.o.j = 2 <- p.o|k|- & p.o|n|3", "2 p.o.j = 2¶p.o.n = 3¶"]
 }
 
 _TomlEditing_All() {
 	Expected := _TomlEditing_Plain()
 	Expected.Push(_TomlEditing_Inline1()*)
 	Expected.Push(_TomlEditing_Inline2()*)
+	Expected.Push(_TomlEditing_Inline3()*)
 	Expected.Push(_TomlEditing_Dotted()*)
 	Expected.Push(_TomlEditing_Sections1()*)
 	Expected.Push(_TomlEditing_Sections2()*)
 	Expected.Push(_TomlEditing_Sections3()*)
 	Expected.Push(_TomlEditing_Sections4()*)
+	Expected.Push(_TomlEditing_Sections5()*)
 	Expected.Push(_TomlEditing_Others1()*)
 	Expected.Push(_TomlEditing_Others2()*)
+	Expected.Push(_TomlEditing_Others3()*)
 	AssertChildReport(Expected, TestReportOfChild("fixtures\core\text\toml_editing_body.ahk"))
 }
 Test("toml editing: a setting is changed, added or removed and nothing else is touched (toml-editing)", _TomlEditing_All)

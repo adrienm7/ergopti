@@ -19,6 +19,41 @@ class TomlReadingPiece {
 	static Member := "refused, Empty TOML inline table member"
 }
 
+; Values alone, what is no text, and what is counted.
+_TomlReading_Alone() {
+	return ["a number as a document", "refused, TypeError, TOML document source must be a String",
+		"a number as a shared document", "refused, TypeError, TOML document source must be a String",
+		"value 1 between breaks", "1",
+		'value "x" between breaks', "'x'",
+		"value [1, 2] between breaks", "[1, 2]",
+		"value {a = 1} between breaks", "{a=1}",
+		"value true between breaks", "yes",
+		"value +5 between breaks", "5",
+		"value 1 between returns", "1",
+		'value "x" between returns', "'x'",
+		"value [1, 2] between returns", "[1, 2]",
+		"value {a = 1} between returns", "{a=1}",
+		"value true between returns", "yes",
+		"value +5 between returns", "5",
+		"value 1 between spaces", "1",
+		'value "x" between spaces', "'x'",
+		"value [1, 2] between spaces", "[1, 2]",
+		"value {a = 1} between spaces", "{a=1}",
+		"value true between spaces", "yes",
+		"value +5 between spaces", "5",
+		"value 1 between tabs", "1",
+		'value "x" between tabs', "'x'",
+		"value [1, 2] between tabs", "[1, 2]",
+		"value {a = 1} between tabs", "{a=1}",
+		"value true between tabs", "yes",
+		"value +5 between tabs", "5",
+		"counted <>", "toml.document_parse+1 toml.document_chars+0 toml.document_slow_steps+0",
+		"counted <a = 1>", "toml.document_parse+1 toml.document_chars+5 toml.document_slow_steps+0",
+		'counted <a = "x\\"y" # c>', "toml.document_parse+1 toml.document_chars+14 toml.document_slow_steps+5",
+		"counted <a = [1, {b = 'c'}]\n[t]>", "toml.document_parse+1 toml.document_chars+22 toml.document_slow_steps+20",
+		"counted twice", "toml.document_shared_miss+1 toml.document_parse+1 toml.document_chars+5 toml.document_slow_steps+0 toml.document_shared_hit+1"]
+}
+
 ; Numbers, truths and texts.
 _TomlReading_Scalars1() {
 	P := TomlReadingPiece
@@ -130,7 +165,11 @@ _TomlReading_Scalars2() {
 		"a = 2020-01-01", "{a='2020-01-01'} | a:2020-01-01 | a<a = 2020-01-01>",
 		"a = 10:30:00", "{a='10:30:00'} | a:10:30:00 | a<a = 10:30:00>",
 		"a = 1¶]", "refused, Unbalanced TOML document container",
-		"a = 1¶}", "refused, Unbalanced TOML document container"]
+		"a = 1¶}", "refused, Unbalanced TOML document container",
+		'a = a"b"', "{a='a" . '"' . "b" . '"' . "'} | a:a" . '"' . "b" . '"' . " | a<a = a" . '"' . "b" . '"' . ">",
+		'a = "a"b', "{a='" . '"' . "a" . '"' . "b'} | a:" . '"' . "a" . '"' . "b | a<a = " . '"' . "a" . '"' . "b>",
+		'a = "a"b"', P.Unended,
+		'a = "', P.Unended]
 }
 
 ; Arrays.
@@ -157,7 +196,8 @@ _TomlReading_Arrays() {
 		'a = ["a,b", "c]d"]', "{a=['a,b', 'c]d']} | a:[" . '"' . "a,b" . '"' . ", " . '"' . "c]d" . '"' . "] | a<a = [" . '"' . "a,b" . '"' . ", " . '"' . "c]d" . '"' . "]>",
 		"a = [{b = 1}, {b = 2}]", "{a=[{b=1}, {b=2}]} | a:[{b = 1}, {b = 2}] | a<a = [{b = 1}, {b = 2}]>",
 		"a = [1, # one,¶ # two¶ 2]", "{a=[1, 2]} | a:[1, \n \n 2] | a<a = [1, # one,\n # two\n 2]>",
-		'a = [¶ "x", #]¶ "y"¶]', "{a=['x', 'y']} | a:[\n " . '"' . "x" . '"' . ", \n " . '"' . "y" . '"' . "\n] | a<a = [\n " . '"' . "x" . '"' . ", #]\n " . '"' . "y" . '"' . "\n]>"]
+		'a = [¶ "x", #]¶ "y"¶]', "{a=['x', 'y']} | a:[\n " . '"' . "x" . '"' . ", \n " . '"' . "y" . '"' . "\n] | a<a = [\n " . '"' . "x" . '"' . ", #]\n " . '"' . "y" . '"' . "\n]>",
+		"a = [1,→2→]→# c", "{a=[1, 2]} | a:[1,\t2\t] | a<a = [1,\t2\t]\t# c>"]
 }
 
 ; Inline tables.
@@ -187,7 +227,8 @@ _TomlReading_Tables() {
 		"a = {¶b = 1}", "{a={b=1}} | a:{\nb = 1} | a<a = {\nb = 1}>",
 		"a = {b = 1} # c", "{a={b=1}} | a:{b = 1} | a<a = {b = 1} # c>",
 		"a = {'b' = 1}", "{a={b=1}} | a:{'b' = 1} | a<a = {'b' = 1}>",
-		"a = {b-c_1 = +1.5}", "{a={b-c_1=~1.5}} | a:{b-c_1 = +1.5} | a<a = {b-c_1 = +1.5}>"]
+		"a = {b-c_1 = +1.5}", "{a={b-c_1=~1.5}} | a:{b-c_1 = +1.5} | a<a = {b-c_1 = +1.5}>",
+		'a = {"b,c" = 1, d = "e,f"}', "{a={b,c=1, d='e,f'}} | a:{" . '"' . "b,c" . '"' . " = 1, d = " . '"' . "e,f" . '"' . "} | a<a = {" . '"' . "b,c" . '"' . " = 1, d = " . '"' . "e,f" . '"' . "}>"]
 }
 
 ; Headers and table arrays.
@@ -242,7 +283,10 @@ _TomlReading_Headers() {
 		"a.b.c = 1¶[a.d]", "{a={b={c=1}, d={}}} | a/b/c:1 | a<a.b.c = 1\n> h<[a.d]>a.d",
 		"a = 1¶[b]¶# c¶c = 2", "{a=1, b={c=2}} | a:1 b/c:2 | a<a = 1\n> h<[b]\n>b t<# c\n>b a<c = 2>b",
 		"a = {b = [¶ 1¶]}", "{a={b=[1]}} | a:{b = [\n 1\n]} | a<a = {b = [\n 1\n]}>",
-		'x = "a"¶y = [1, 2]¶[t]¶z = {k = "v"}¶[[l]]¶m = 1.5', "{l=[{m=~1.5}], t={z={k='v'}}, x='a', y=[1, 2]} | x:" . '"' . "a" . '"' . " y:[1, 2] t/z:{k = " . '"' . "v" . '"' . "} l/m:1.5 | a<x = " . '"' . "a" . '"' . "\n> a<y = [1, 2]\n> h<[t]\n>t a<z = {k = " . '"' . "v" . '"' . "}\n>t h<[[l]]\n>l a<m = 1.5>l"]
+		'x = "a"¶y = [1, 2]¶[t]¶z = {k = "v"}¶[[l]]¶m = 1.5', "{l=[{m=~1.5}], t={z={k='v'}}, x='a', y=[1, 2]} | x:" . '"' . "a" . '"' . " y:[1, 2] t/z:{k = " . '"' . "v" . '"' . "} l/m:1.5 | a<x = " . '"' . "a" . '"' . "\n> a<y = [1, 2]\n> h<[t]\n>t a<z = {k = " . '"' . "v" . '"' . "}\n>t h<[[l]]\n>l a<m = 1.5>l",
+		"[→a→]¶b = 1", "{a={b=1}} | a/b:1 | h<[\ta\t]\n>a a<b = 1>a",
+		"[ a . b ]¶c = 1", "{a={b={c=1}}} | a/b/c:1 as a . b|c | h<[ a . b ]\n>a . b a<c = 1>a . b",
+		"[[→a→]]", "{a=[{}]} | | h<[[\ta\t]]>a"]
 }
 
 ; Keys, comments and blank lines.
@@ -285,11 +329,13 @@ _TomlReading_Keys() {
 		'"a#b" = 1', '{a#b=1} | a#b:1 | a<"a#b" = 1>',
 		'"a=b" = 1', '{a=b=1} | a=b:1 | a<"a=b" = 1>',
 		"\uFEFFa = 1", "{a=1} | a:1 | a<a = 1>",
-		"\uFEFF", "{} | |"]
+		"\uFEFF", "{} | |",
+		"a =→1→", "{a=1} | a:1 | a<a =\t1\t>"]
 }
 
 _TomlReading_All() {
-	Expected := _TomlReading_Scalars1()
+	Expected := _TomlReading_Alone()
+	Expected.Push(_TomlReading_Scalars1()*)
 	Expected.Push(_TomlReading_Scalars2()*)
 	Expected.Push(_TomlReading_Arrays()*)
 	Expected.Push(_TomlReading_Tables()*)

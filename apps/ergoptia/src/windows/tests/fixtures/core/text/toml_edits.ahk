@@ -16,6 +16,7 @@
 PerfCount(Name, Count := 1) => 0
 ; Its byte order mark is shown as ^.
 Marked(Text) => StrReplace(StrReplace(StrReplace(Text, Chr(0xFEFF), "^"), "`r", "←"), "`n", "¶")
+Meant(Text) => StrReplace(StrReplace(StrReplace(StrReplace(StrReplace(Text, "¶", "`n"), "←", "`r"), "→", "`t"), "^", Chr(0xFEFF)), "▲", Chr(0xD800))
 ; What Writer makes of Source after the edits.
 Edited(Writer, Source, Edits) {
 	Updates := [], Prefixes := []
@@ -30,13 +31,16 @@ Edited(Writer, Source, Edits) {
 	}
 	return Writer(Source, Updates, Prefixes)
 }
-; Writes one line for each source and each way of the file.
+; Writes one line for each source and each way of the file, then for each pair after the second « = ».
 EditAll(Name, Writer) {
 	FileEncoding("UTF-8")
-	Sources := [], Ways := [], List := Sources
+	Sources := [], Ways := [], Pairs := [], List := Sources
 	loop read A_ScriptDir . "\" . Name
-		A_LoopReadLine == "=" ? List := Ways : List.Push(A_LoopReadLine)
+		A_LoopReadLine == "=" ? List := List == Sources ? Ways : Pairs : List.Push(A_LoopReadLine)
+	Tell(Source, Way) => FileAppend(Source . " <- " . Way . ": " . Edited(Writer, Meant(Source), Meant(Way)) . "`n", A_Args[1], "UTF-8-RAW")
 	for Source in Sources
 		for Way in Ways
-			FileAppend(Source . " <- " . Way . ": " . Edited(Writer, StrReplace(StrReplace(Source, "¶", "`n"), "←", "`r"), Way) . "`n", A_Args[1], "UTF-8-RAW")
+			Tell(Source, Way)
+	for Pair in Pairs
+		Tell(StrSplit(Pair, " <- ")*)
 }
