@@ -126,13 +126,12 @@ rebuild_cache()
 --- Returns the first UTF-8 codepoint of `s`. Used by terminator matching so
 --- that a multi-codepoint event (e.g. dead-key sequences, IME composition)
 --- whose first codepoint is a single-char terminator still triggers.
---- @param s string The input string.
---- @return string The first UTF-8 character, or "" when s is empty.
+--- @param s string The input string, not empty.
+--- @return string The first UTF-8 character, or the first byte of malformed text.
 local function first_codepoint(s)
-	if type(s) ~= "string" then return "" end
 	local ok, off = pcall(utf8_lib.offset, s, 2)
-	if ok and off then return s:sub(1, off - 1) end
-	return s:sub(1, 1)
+	-- The first byte is a character of its own, or the start of malformed text.
+	return s:sub(1, ok and off and off - 1 or 1)
 end
 
 --- Returns the last UTF-8 codepoint of `s`.
@@ -143,10 +142,9 @@ end
 --- terminators while the punctuation itself is default-enabled, so probing only
 --- the whole string and its FIRST codepoint missed every one of them - the
 --- enabled character was always the tail.
---- @param s string The input string.
---- @return string The last UTF-8 character, or "" when s is empty.
+--- @param s string The input string, not empty.
+--- @return string The last UTF-8 character.
 local function last_codepoint(s)
-	if type(s) ~= "string" then return "" end
 	local ok, len = pcall(utf8_lib.len, s)
 	if not ok or not len or len < 1 then return s:sub(-1) end
 	local ok_off, off = pcall(utf8_lib.offset, s, len)
@@ -187,7 +185,7 @@ end
 --- @return boolean
 function M.is_terminator(chars)
 	if _chars_set[chars] then return true end
-	if #chars > 0 then
+	if type(chars) == "string" and #chars > 0 then
 		local first = first_codepoint(chars)
 		if first ~= chars and _chars_set[first] then return true end
 		-- ...and the LAST codepoint. autocorrection - the flagship feature - is
@@ -213,7 +211,7 @@ end
 --- @return boolean
 function M.terminator_is_consumed(chars)
 	if _consume_set[chars] then return true end
-	if #chars > 0 then
+	if type(chars) == "string" and #chars > 0 then
 		-- The tail alias is narrower than detection by design: only a known
 		-- typographic carrier may transfer the consume policy to a multi-codepoint
 		-- event. Generic IME suffixes must be replayed rather than swallowed.
