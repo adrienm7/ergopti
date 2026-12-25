@@ -2130,8 +2130,6 @@ var LAYOUT_ANALYSER_SCORES = (function () {
 			// A character of a higher layer is pressed as its base-layer key, the
 			// one the tool resolves it to (same index, same base symbol).
 			const key = keyOf(b.code, false);
-			if (b.layer === 0 && layout.rows[b.code] && layout.rows[b.code][0] === char)
-				key.symbol = char;
 			strokes.set(char, {
 				key: b.layer === 0 ? Object.assign({}, key, { symbol: char }) : key,
 				mods: b.mods.map((m) => keyOf(m, true))
@@ -2218,7 +2216,7 @@ var LAYOUT_ANALYSER_SCORES = (function () {
 		// break to another character is left out (below); the break tables of
 		// ngramsFromText hold those n-grams, a table without them has none.
 		const tables = withBreaks(ctx.table);
-		const all = { uni: 0, bi: 0, tri: 0 };
+		const all = { uni: 0, tri: 0 };
 		// Each character's expansion with unit weight, built once: One (the key
 		// and its modifiers), Two (the pairs among them) and Three (triples).
 		for (const st of strokes.values()) {
@@ -2257,7 +2255,6 @@ var LAYOUT_ANALYSER_SCORES = (function () {
 			raw.no_handswitch_after_unbalancing_key += w * pairs[at + 3];
 		};
 		for (const [c1, c2, n] of tables.bi) {
-			all.bi += n;
 			// Left out after a line break before any lookup: found, at no cost.
 			if (c1 === '\n' && c2 !== '\n') {
 				found.bi += n;
