@@ -1033,6 +1033,7 @@ _LLM_Deps_State := "ready"
 #Include unit/layouts/engine/test_game_keys.ahk
 #Include unit/layouts/engine/test_game_keys_behaviour.ahk
 #Include unit/layouts/engine/test_layout_behaviour.ahk
+#Include unit/layouts/engine/test_layout_edges_behaviour.ahk
 #Include unit/layouts/engine/test_digit_row_bindings.ahk
 #Include unit/layouts/engine/test_accented_shortcuts_criterion.ahk
 #Include unit/hotstrings/engine/expander/test_game_chat.ahk
