@@ -420,6 +420,69 @@
 			"original": "<=",
 			"replacement": "<",
 			"reason": "Three closing quotes cannot start on the last character, so looking at it finds nothing either way."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/toml_codec/writer.lua",
+			"source": "local case_twin_noticed = { setting = nil, at = 0 }",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The time is only read together with a setting, which stays nil until a notice sets both."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/toml_codec/writer.lua",
+			"source": "local case_twin_shown_at = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The time is only read together with a setting, which stays nil until a notice sets both."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/toml_codec/writer.lua",
+			"source": "if row.delete then return \"absent\" end",
+			"original": "\"absent\"",
+			"replacement": "\"\"",
+			"reason": "Callers only compare the state with the two others: any other text says that there is nothing to change."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/toml_codec/writer.lua",
+			"source": "table.sort(additions, function(left, right) return left.path[1] < right.path[1] end)",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Two new members never share a name, a duplicate row being refused before."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/toml_codec/writer.lua",
+			"source": "and (kind ~= \"number\" or 1 / existing == 1 / desired)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Only the sign of the infinity is read, and any positive number divided by zero gives the same one."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/toml_codec/writer.lua",
+			"source": "and (kind ~= \"number\" or 1 / existing == 1 / u.value)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Only the sign of the infinity is read, and any positive number divided by zero gives the same one."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/toml_codec/writer.lua",
+			"source": "and (type(wanted) ~= \"number\" or 1 / actual == 1 / wanted)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Only the sign of the infinity is read, and any positive number divided by zero gives the same one."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/toml_codec/writer.lua",
+			"source": "or 1 / actual ~= 1 / owned.value",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Only the sign of the infinity is read, and any positive number divided by zero gives the same one."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/toml_codec/writer.lua",
+			"source": "if record_base and #record_base < #target then",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "A line that stands in the table itself has a header, and that header took the new keys before this search."
 		}
 	]
 }
