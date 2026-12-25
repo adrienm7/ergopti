@@ -258,6 +258,7 @@ _jsonBlame_Refusals4() {
 		"none of it, by _JsonSkipValue, JSON, maximum nesting depth exceeded at position N.", "document 182",
 		"a of it, by _JsonSkipValue, JSON, maximum nesting depth exceeded at position N.", "document 186",
 		"a and \E of it, by _JsonSkipValue, JSON, maximum nesting depth exceeded at position N.", "document 186",
+		"a and b of each, by _JsonSkipValue, JSON, unterminated string starting near position N.", "document 205",
 		"a member of none, by _JsonMemberSelection, JSON member selections require decoded string keys.", "document 0",
 		"contents of a quote, by JsonParse, JSON, unexpected trailing data at position N.", "document 0"]
 }

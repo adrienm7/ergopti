@@ -62,8 +62,10 @@ Read(Work) {
 Whole(Text) => (Found := JsonParseWithMemberSpans(Text, ["a"]), Dump(Found["root"]) . Spans(Found["members"]))
 Readers := [["parse", (Text) => Dump(JsonParse(Text))], ["exact", (Text) => Dump(JsonParseLossless(Text))], ["tree", (Text) => Spans(JsonObjectMemberSpanTree(Text))], ["members", (Text) => Spans(JsonObjectMemberSpans(Text))], ["members of a", (Text) => Spans(JsonObjectMemberSpans(Text, ["a"]))], ["with a", Whole], ["elements", (Text) => Listed(JsonArrayElementSpans(Text))], ["a and b of each", (Text) => Listed(JsonArrayObjectMembers(Text, ["a", "b"]))], ["a of it", (Text) => Dump(JsonObjectMembers(Text, ["a"]))], ["none of it", (Text) => Dump(JsonObjectMembers(Text, []))], ["a and \E of it", (Text) => Dump(JsonObjectMembers(Text, ["a", "\E"]))]]
 Unfolded(Line) {
-	while RegExMatch(Line, "«(\d+):([^»]*)»", &Part)
-		Line := SubStr(Line, 1, Part.Pos - 1) . StrReplace(Format("{:0" . Part[1] . "}", 0), "0", Part[2]) . SubStr(Line, Part.Pos + Part.Len)
+	while Start := InStr(Line, "«") {
+		Middle := InStr(Line, ":", , Start), End := InStr(Line, "»", , Middle)
+		Line := SubStr(Line, 1, Start - 1) . StrReplace(Format("{:0" . SubStr(Line, Start + 1, Middle - Start - 1) . "}", 0), "0", SubStr(Line, Middle + 1, End - Middle - 1)) . SubStr(Line, End + 1)
+	}
 	for Mark, Unit in Map("¶", 10, "→", 9, "←", 13, "▲", 0xD800, "▼", 0xDC00)
 		Line := StrReplace(Line, Mark, Chr(Unit))
 	return Line

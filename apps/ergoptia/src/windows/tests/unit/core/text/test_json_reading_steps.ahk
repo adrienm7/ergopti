@@ -79,7 +79,7 @@ _JsonReading_Written() {
 }
 
 ; Objects.
-_JsonReading_Objects() {
+_JsonReading_Objects1() {
 	P := JsonReadingPiece
 	return ["{}", "{}; exact; tree (); members ()" . P.Missing . "; with a {}0" . P.Unlisted . "; a of it; none of it; a and \E of it",
 		"{ }", "{}; exact; tree (); members ()" . P.Missing . "; with a {}0" . P.Unlisted . "; a of it; none of it; a and \E of it",
@@ -147,7 +147,24 @@ _JsonReading_Objects() {
 		'{"a":3,"a":{"b":1}}', '{a={b=1}}; exact; tree (a@12+7ob(b@17+1nu<1>)); members (a@12+7ob/8+11<{"b":1}>); members of a (b@17+1nu/13+5<1>); with a {a={b=1}}(b@17+1nu<1>)' . P.Unlisted . "; a of it; none of it {}; a and \E of it",
 		'{"b":«128:[»1«128:]»}', "refused maximum nesting depth exceeded at position 133." . P.Everybody,
 		'{"b":«127:[»1«127:]»}', "{b=[[[[…]]]]}; exact; tree (b@6+255ar<[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[…255>); members (b@6+255ar/2+259<[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[…255>)" . P.Missing . "; with a {b=[[[[…]]]]}0" . P.Unlisted . "; a of it {}; none of it {}; a and \E of it {}",
-		'{"c":"«300:x»","a":1}', "{a=1,c='xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…300'}; exact; tree (a@313+1nu<1>,c@6+302st<" . '"' . "xxxxxxxxxxxxxxxxxxxxxxxxxxxxx…302>); members (a@313+1nu/309+5<1>,c@6+302st/2+306<" . '"' . "xxxxxxxxxxxxxxxxxxxxxxxxxxxxx…302>)" . P.Inner . "; with a {a=1,c='xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…300'}0" . P.Unlisted . "; a of it {a=1}; none of it {}; a and \E of it {a=1}"]
+		'{"c":"«300:x»","a":1}', "{a=1,c='xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…300'}; exact; tree (a@313+1nu<1>,c@6+302st<" . '"' . "xxxxxxxxxxxxxxxxxxxxxxxxxxxxx…302>); members (a@313+1nu/309+5<1>,c@6+302st/2+306<" . '"' . "xxxxxxxxxxxxxxxxxxxxxxxxxxxxx…302>)" . P.Inner . "; with a {a=1,c='xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…300'}0" . P.Unlisted . "; a of it {a=1}; none of it {}; a and \E of it {a=1}",
+		'{"c":{ "x\t" :[ 1 , 2 ] , "y" :{ } } , "a" :{ "b\n" :1 } }', '{a={b¶=1},c={x→=[1,2],y={}}}; exact; tree (a@48+13ob(b¶@58+1nu<1>),c@6+33ob(x→@16+9ar<[ 1 , 2 ]>,y@34+3ob())); members (a@48+13ob/42+19<{ "b\n" : 1 }>,c@6+33ob/2+37<{ "x\t" : [ 1 , 2 ] , "y" : { } }>); members of a (b¶@58+1nu/50+9<1>); with a {a={b¶=1},c={x→=[1,2],y={}}}(b¶@58+1nu<1>)' . P.Unlisted . "; a of it {a={b¶=1}}; none of it {}; a and \E of it {a={b¶=1}}",
+		'{"c":{→"x\t"→:→[→1→,→2→]→,→"y"→:→{→}→}→,→"a"→:→{→"b\n"→:→1→}→}', '{a={b¶=1},c={x→=[1,2],y={}}}; exact; tree (a@48+13ob(b¶@58+1nu<1>),c@6+33ob(x→@16+9ar<[→1→,→2→]>,y@34+3ob())); members (a@48+13ob/42+19<{→"b\n"→:→1→}>,c@6+33ob/2+37<{→"x\t"→:→[→1→,→2→]→,→"y"→:→{→}→}>); members of a (b¶@58+1nu/50+9<1>); with a {a={b¶=1},c={x→=[1,2],y={}}}(b¶@58+1nu<1>)' . P.Unlisted . "; a of it {a={b¶=1}}; none of it {}; a and \E of it {a={b¶=1}}",
+		'{"c":{¶"x\t"¶:¶[¶1¶,¶2¶]¶,¶"y"¶:¶{¶}¶}¶,¶"a"¶:¶{¶"b\n"¶:¶1¶}¶}', '{a={b¶=1},c={x→=[1,2],y={}}}; exact; tree (a@48+13ob(b¶@58+1nu<1>),c@6+33ob(x→@16+9ar<[¶1¶,¶2¶]>,y@34+3ob())); members (a@48+13ob/42+19<{¶"b\n"¶:¶1¶}>,c@6+33ob/2+37<{¶"x\t"¶:¶[¶1¶,¶2¶]¶,¶"y"¶:¶{¶}¶}>); members of a (b¶@58+1nu/50+9<1>); with a {a={b¶=1},c={x→=[1,2],y={}}}(b¶@58+1nu<1>)' . P.Unlisted . "; a of it {a={b¶=1}}; none of it {}; a and \E of it {a={b¶=1}}"]
+}
+
+; Objects.
+_JsonReading_Objects2() {
+	P := JsonReadingPiece
+	return ['{"c":{←"x\t"←:←[←1←,←2←]←,←"y"←:←{←}←}←,←"a"←:←{←"b\n"←:←1←}←}', '{a={b¶=1},c={x→=[1,2],y={}}}; exact; tree (a@48+13ob(b¶@58+1nu<1>),c@6+33ob(x→@16+9ar<[←1←,←2←]>,y@34+3ob())); members (a@48+13ob/42+19<{←"b\n"←:←1←}>,c@6+33ob/2+37<{←"x\t"←:←[←1←,←2←]←,←"y"←:←{←}←}>); members of a (b¶@58+1nu/50+9<1>); with a {a={b¶=1},c={x→=[1,2],y={}}}(b¶@58+1nu<1>)' . P.Unlisted . "; a of it {a={b¶=1}}; none of it {}; a and \E of it {a={b¶=1}}",
+		'{"a":1, "b\n" :2 , "a":3}', "{a=3,b¶=2}; exact; tree (a@25+1nu<3>,b¶@17+1nu<2>); members (a@25+1nu/21+5<3>,b¶@17+1nu/9+9<2>)" . P.Inner . "; with a {a=3,b¶=2}0" . P.Unlisted . "; a of it {a=3}; none of it {}; a and \E of it {a=3}",
+		'{"b\n":1,"b":2}', "{b=2,b¶=1}; exact; tree (b@14+1nu<2>,b¶@8+1nu<1>); members (b@14+1nu/10+5<2>,b¶@8+1nu/2+7<1>)" . P.Missing . "; with a {b=2,b¶=1}0" . P.Unlisted . "; a of it {}; none of it {}; a and \E of it {}",
+		'{"b\n":{"a":1},"a":{"b\n":2,"b":3}}', '{a={b=3,b¶=2},b¶={a=1}}; exact; tree (a@20+15ob(b@33+1nu<3>,b¶@27+1nu<2>),b¶@8+7ob(a@13+1nu<1>)); members (a@20+15ob/16+19<{"b\n":2,"b":3}>,b¶@8+7ob/2+13<{"a":1}>); members of a (b@33+1nu/29+5<3>,b¶@27+1nu/21+7<2>); with a {a={b=3,b¶=2},b¶={a=1}}(b@33+1nu<3>,b¶@27+1nu<2>)' . P.Unlisted . "; a of it {a={b=3,b¶=2}}; none of it {}; a and \E of it {a={b=3,b¶=2}}",
+		'{"', "refused unterminated string starting near position 3." . P.Everybody,
+		'{"b":«127:{"x":»1«127:}»}', '{b={x={x={x={x=…}}}}}; exact; tree (b@6+763ob(x@11+757ob(x@16+751ob(x@21+745ob(x@26+739ob(x@31+733ob(x@36+727ob(x@41+721ob(x@46+715ob(x@51+709ob(x@56+703ob(x@61+697ob(x@66+691ob(x@71+685ob(x@76+679ob(x@81+673ob(x@86+667ob(x@91+661ob(x@96+655ob(x@101+649ob(x@106+643ob(x@111+637ob(x@116+631ob(x@121+625ob(x@126+619ob(x@131+613ob(x@136+607ob(x@141+601ob(x@146+595ob(x@151+589ob(x@156+583ob(x@161+577ob(x@166+571ob(x@171+565ob(x@176+559ob(x@181+553ob(x@186+547ob(x@191+541ob(x@196+535ob(x@201+529ob(x@206+523ob(x@211+517ob(x@216+511ob(x@221+505ob(x@226+499ob(x@231+493ob(x@236+487ob(x@241+481ob(x@246+475ob(x@251+469ob(x@256+463ob(x@261+457ob(x@266+451ob(x@271+445ob(x@276+439ob(x@281+433ob(x@286+427ob(x@291+421ob(x@296+415ob(x@301+409ob(x@306+403ob(x@311+397ob(x@316+391ob(x@321+385ob(x@326+379ob(x@331+373ob(x@336+367ob(x@341+361ob(x@346+355ob(x@351+349ob(x@356+343ob(x@361+337ob(x@366+331ob(x@371+325ob(x@376+319ob(x@381+313ob(x@386+307ob(x@391+301ob(x@396+295ob(x@401+289ob(x@406+283ob(x@411+277ob(x@416+271ob(x@421+265ob(x@426+259ob(x@431+253ob(x@436+247ob(x@441+241ob(x@446+235ob(x@451+229ob(x@456+223ob(x@461+217ob(x@466+211ob(x@471+205ob(x@476+199ob(x@481+193ob(x@486+187ob(x@491+181ob(x@496+175ob(x@501+169ob(x@506+163ob(x@511+157ob(x@516+151ob(x@521+145ob(x@526+139ob(x@531+133ob(x@536+127ob(x@541+121ob(x@546+115ob(x@551+109ob(x@556+103ob(x@561+97ob(x@566+91ob(x@571+85ob(x@576+79ob(x@581+73ob(x@586+67ob(x@591+61ob(x@596+55ob(x@601+49ob(x@606+43ob(x@611+37ob(x@616+31ob(x@621+25ob(x@626+19ob(x@631+13ob(x@636+7ob(x@641+1nu<1>)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))); members (b@6+763ob/2+767<{"x":{"x":{"x":{"x":{"x":{"x":…763>)' . P.Missing . "; with a {b={x={x={x={x=…}}}}}0" . P.Unlisted . "; a of it {}; none of it {}; a and \E of it {}",
+		'{"a":true,"b":false,"c":null}', "{a=1,b=0,c=null}; exact {a=true,b=false,c=null}; tree (a@6+4bo<true>,b@15+5bo<false>,c@25+4nu<null>); members (a@6+4bo/2+8<true>,b@15+5bo/11+9<false>,c@25+4nu/21+8<null>)" . P.Inner . "; with a {a=1,b=0,c=null}0" . P.Unlisted . "; a of it {a=1}; none of it {}; a and \E of it {a=1}",
+		'{"c":[true,"\n",{"d":false}],"a":[1,"\n",null]}', "{a=[1,'¶',null],c=[1,'¶',{d=0}]}; exact {a=[1,'¶',null],c=[true,'¶',{d=false}]}; tree (a@34+13ar<[1," . '"' . "\n" . '"' . ",null]>,c@6+23ar<[true," . '"' . "\n" . '"' . ",{" . '"' . "d" . '"' . ":false}]>); members (a@34+13ar/30+17<[1," . '"' . "\n" . '"' . ",null]>,c@6+23ar/2+27<[true," . '"' . "\n" . '"' . ",{" . '"' . "d" . '"' . ":false}]>)" . P.Inner . "; with a {a=[1,'¶',null],c=[1,'¶',{d=0}]}0" . P.Unlisted . "; a of it {a=[1,'¶',null]}; none of it {}; a and \E of it {a=[1,'¶',null]}",
+		'{"c":{"x":[1,2],"y":{"z":"\u0041"}},"a":2}', "{a=2,c={x=[1,2],y={z='A'}}}; exact; tree (a@41+1nu<2>,c@6+30ob(x@11+5ar<[1,2]>,y@21+14ob(z@26+8st<" . '"' . "\u0041" . '"' . ">))); members (a@41+1nu/37+5<2>,c@6+30ob/2+34<{" . '"' . "x" . '"' . ":[1,2]," . '"' . "y" . '"' . ":{" . '"' . "z" . '"' . ":" . '"' . "\u0041" . '"' . "}}>)" . P.Inner . "; with a {a=2,c={x=[1,2],y={z='A'}}}0" . P.Unlisted . "; a of it {a=2}; none of it {}; a and \E of it {a=2}"]
 }
 
 ; Arrays.
@@ -192,7 +209,13 @@ _JsonReading_Arrays() {
 		'[{"a":1}]x', "refused unexpected trailing data at position 10." . P.Everybody,
 		'[{"a":1},{"a":2', "refused expected ',' or '}' at position 16." . P.Everybody,
 		'[{"b":«126:[»1«126:]»}]', "[{b=[[[…]]]}]" . P.Scalar . "; with a [{b=[[[…]]]}]0; elements [2+259{b=[[[…]]]}]; a and b of each [2+259{b=[[[…]]]}]" . P.Unkeyed,
-		'[{"b":«127:[»1«127:]»}]', "refused maximum nesting depth exceeded at position 133." . P.Everybody]
+		'[{"b":«127:[»1«127:]»}]', "refused maximum nesting depth exceeded at position 133." . P.Everybody,
+		'[ { "c\n" :[ ] , "a" :"x\n" } , { } ] ', "[{a='x¶',c¶=[]},{}]" . P.Scalar . "; with a [{a='x¶',c¶=[]},{}]0; elements [3+29{a='x¶',c¶=[]},35+3{}]; a and b of each [3+29{a='x¶'},35+3{}]" . P.Unkeyed,
+		'[→{→"c\n"→:→[→]→,→"a"→:→"x\n"→}→,→{→}→]→', "[{a='x¶',c¶=[]},{}]" . P.Scalar . "; with a [{a='x¶',c¶=[]},{}]0; elements [3+29{a='x¶',c¶=[]},35+3{}]; a and b of each [3+29{a='x¶'},35+3{}]" . P.Unkeyed,
+		'[¶{¶"c\n"¶:¶[¶]¶,¶"a"¶:¶"x\n"¶}¶,¶{¶}¶]¶', "[{a='x¶',c¶=[]},{}]" . P.Scalar . "; with a [{a='x¶',c¶=[]},{}]0; elements [3+29{a='x¶',c¶=[]},35+3{}]; a and b of each [3+29{a='x¶'},35+3{}]" . P.Unkeyed,
+		'[←{←"c\n"←:←[←]←,←"a"←:←"x\n"←}←,←{←}←]←', "[{a='x¶',c¶=[]},{}]" . P.Scalar . "; with a [{a='x¶',c¶=[]},{}]0; elements [3+29{a='x¶',c¶=[]},35+3{}]; a and b of each [3+29{a='x¶'},35+3{}]" . P.Unkeyed,
+		'[{"', "refused unterminated string starting near position 4." . P.Everybody,
+		'["', "refused unterminated string starting near position 3." . P.Everybody]
 }
 
 ; Texts.
@@ -286,12 +309,14 @@ _JsonReading_Scalars() {
 		'«126:[»{"a":[1]}«126:]»', "[[[[[…]]]]]" . P.Scalar . "; with a [[[[[…]]]]]0; elements [2+259[[[[…]]]]]" . P.Plain . P.Unkeyed,
 		'«125:[»{"a":[1]}«125:]»', "[[[[[…]]]]]" . P.Scalar . "; with a [[[[[…]]]]]0; elements [2+257[[[[…]]]]]" . P.Plain . P.Unkeyed,
 		'«127:[»{"a":[1]}«127:]»', "refused maximum nesting depth exceeded at position 133." . P.Everybody,
-		"«40:[1,»2«40:]»", "[1,[1,[1,[1,[…,…]]]]]" . P.Scalar . "; with a [1,[1,[1,[1,[…,…]]]]]0; elements [2+11,4+157[1,[1,[1,[…,…]]]]]" . P.Plain . P.Unkeyed]
+		"«40:[1,»2«40:]»", "[1,[1,[1,[1,[…,…]]]]]" . P.Scalar . "; with a [1,[1,[1,[1,[…,…]]]]]0; elements [2+11,4+157[1,[1,[1,[…,…]]]]]" . P.Plain . P.Unkeyed,
+		'«40:["\n",»2«40:]»', "['¶',['¶',['¶',['¶',['¶',…]]]]]" . P.Scalar . "; with a ['¶',['¶',['¶',['¶',['¶',…]]]]]0; elements [2+4'¶',7+274['¶',['¶',['¶',['¶',…]]]]]" . P.Plain . P.Unkeyed]
 }
 
 _JsonReading_All() {
 	Expected := _JsonReading_Written()
-	Expected.Push(_JsonReading_Objects()*)
+	Expected.Push(_JsonReading_Objects1()*)
+	Expected.Push(_JsonReading_Objects2()*)
 	Expected.Push(_JsonReading_Arrays()*)
 	Expected.Push(_JsonReading_Texts()*)
 	Expected.Push(_JsonReading_Scalars()*)
