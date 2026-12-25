@@ -1,13 +1,13 @@
 {
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
-		"files": 4102,
-		"total": 17772,
-		"complex_function": 3055,
-		"dead_export": 538,
-		"long_function": 4890,
+		"files": 4101,
+		"total": 17765,
+		"complex_function": 3054,
+		"dead_export": 534,
+		"long_function": 4889,
 		"duplicate_block": 3323,
-		"long_file": 5654,
+		"long_file": 5653,
 		"import_cycle": 312
 	},
 	"files": {
@@ -13006,7 +13006,7 @@
 		},
 		"tools/build/import-xkb-layouts.cjs": {
 			"complex_function": 2,
-			"long_file": 2
+			"long_file": 1
 		},
 		"tools/build/macos-release-archives.cjs": {
 			"complex_function": 1,
@@ -13031,7 +13031,7 @@
 		},
 		"tools/ci/change-impact.cjs": {
 			"complex_function": 2,
-			"dead_export": 5,
+			"dead_export": 4,
 			"import_cycle": 1,
 			"long_file": 9
 		},
@@ -13064,9 +13064,6 @@
 			"long_file": 4,
 			"long_function": 2
 		},
-		"tools/ci/package-publication-plan.cjs": {
-			"complex_function": 1
-		},
 		"tools/ci/rename-drill.cjs": {
 			"complex_function": 1,
 			"dead_export": 2,
@@ -13086,9 +13083,9 @@
 		},
 		"tools/ci/site-deploy-admission.cjs": {
 			"complex_function": 1,
-			"dead_export": 5,
+			"dead_export": 2,
 			"long_file": 3,
-			"long_function": 3
+			"long_function": 2
 		},
 		"tools/ci/site-verdict.cjs": {
 			"long_function": 1
