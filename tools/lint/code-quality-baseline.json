@@ -1,19 +1,19 @@
 {
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
-		"files": 4182,
-		"total": 18367,
-		"complex_function": 3158,
-		"dead_export": 836,
+		"files": 4134,
+		"total": 18144,
+		"complex_function": 3154,
+		"dead_export": 622,
 		"long_function": 4925,
-		"duplicate_block": 3355,
-		"long_file": 5775,
+		"duplicate_block": 3351,
+		"long_file": 5774,
 		"import_cycle": 318
 	},
 	"files": {
 		"apps/ergoptia/src/_shared/core/crypto/engine/rsa_pkcs1.lua": {
 			"complex_function": 2,
-			"dead_export": 3
+			"dead_export": 2
 		},
 		"apps/ergoptia/src/_shared/core/fs/engine/file_selection.lua": {
 			"complex_function": 1
@@ -23,9 +23,6 @@
 		},
 		"apps/ergoptia/src/_shared/core/fs/engine/module_source_identity.lua": {
 			"complex_function": 1
-		},
-		"apps/ergoptia/src/_shared/core/fs/engine/ports.lua": {
-			"dead_export": 1
 		},
 		"apps/ergoptia/src/_shared/core/fs/engine/storage_owned.lua": {
 			"complex_function": 1,
@@ -58,29 +55,19 @@
 			"complex_function": 2,
 			"long_function": 1
 		},
-		"apps/ergoptia/src/_shared/core/lifecycle/engine/reload/gate.lua": {
-			"dead_export": 1
-		},
 		"apps/ergoptia/src/_shared/core/lifecycle/engine/shutdown/quit_admission.lua": {
 			"dead_export": 4
 		},
 		"apps/ergoptia/src/_shared/core/logger/engine/init.lua": {
 			"complex_function": 1,
-			"dead_export": 2,
 			"long_file": 4,
 			"long_function": 1
-		},
-		"apps/ergoptia/src/_shared/core/logger/engine/log_export.lua": {
-			"dead_export": 1
 		},
 		"apps/ergoptia/src/_shared/core/network/data/pac_helpers.js": {
 			"complex_function": 2
 		},
 		"apps/ergoptia/src/_shared/core/network/engine/failure.lua": {
 			"complex_function": 1
-		},
-		"apps/ergoptia/src/_shared/core/network/engine/field_check_network.lua": {
-			"dead_export": 3
 		},
 		"apps/ergoptia/src/_shared/core/network/engine/http_redirect.lua": {
 			"complex_function": 4,
@@ -203,7 +190,6 @@
 		},
 		"apps/ergoptia/src/_shared/core/text/engine/json.lua": {
 			"complex_function": 5,
-			"long_file": 1,
 			"long_function": 2
 		},
 		"apps/ergoptia/src/_shared/core/text/engine/toml_codec/basic_string.lua": {
@@ -262,18 +248,12 @@
 			"complex_function": 1,
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/core/ui/engine/error_dialog_core.lua": {
-			"dead_export": 1
-		},
 		"apps/ergoptia/src/_shared/core/ui/engine/native_app_switcher_owner.lua": {
 			"complex_function": 4,
 			"long_function": 1
 		},
 		"apps/ergoptia/src/_shared/core/ui/engine/tooltip/llm_line.lua": {
 			"complex_function": 1
-		},
-		"apps/ergoptia/src/_shared/core/ui/engine/tooltip/tint.lua": {
-			"dead_export": 1
 		},
 		"apps/ergoptia/src/_shared/core/ui/engine/webview/document_lease.lua": {
 			"complex_function": 1,
@@ -292,15 +272,14 @@
 			"complex_function": 4
 		},
 		"apps/ergoptia/src/_shared/diagnostics/engine/field_check/field_report.lua": {
-			"complex_function": 1,
-			"dead_export": 1
+			"complex_function": 1
 		},
 		"apps/ergoptia/src/_shared/diagnostics/engine/field_check/report.lua": {
 			"dead_export": 3
 		},
 		"apps/ergoptia/src/_shared/diagnostics/engine/field_run/in_app.lua": {
 			"complex_function": 1,
-			"dead_export": 3
+			"dead_export": 2
 		},
 		"apps/ergoptia/src/_shared/diagnostics/engine/field_run/session_core.lua": {
 			"complex_function": 1,
@@ -314,13 +293,11 @@
 		},
 		"apps/ergoptia/src/_shared/diagnostics/engine/healthcheck/share.lua": {
 			"complex_function": 5,
-			"dead_export": 1,
 			"long_file": 1,
 			"long_function": 1
 		},
 		"apps/ergoptia/src/_shared/diagnostics/engine/healthcheck/snapshot.lua": {
-			"complex_function": 1,
-			"dead_export": 3
+			"complex_function": 1
 		},
 		"apps/ergoptia/src/_shared/diagnostics/engine/reports/issue_link.lua": {
 			"complex_function": 2
@@ -329,12 +306,6 @@
 			"complex_function": 1,
 			"duplicate_block": 2,
 			"long_file": 1
-		},
-		"apps/ergoptia/src/_shared/diagnostics/engine/runtime_log.lua": {
-			"dead_export": 2
-		},
-		"apps/ergoptia/src/_shared/diagnostics/engine/snapshot.lua": {
-			"dead_export": 1
 		},
 		"apps/ergoptia/src/_shared/gestures/engine/contact_join.lua": {
 			"complex_function": 1
@@ -350,7 +321,7 @@
 		},
 		"apps/ergoptia/src/_shared/layouts/engine/composer/catalogue.lua": {
 			"complex_function": 2,
-			"dead_export": 5,
+			"dead_export": 2,
 			"long_file": 1
 		},
 		"apps/ergoptia/src/_shared/layouts/engine/composer/check_core.lua": {
@@ -358,7 +329,7 @@
 		},
 		"apps/ergoptia/src/_shared/layouts/engine/composer/composer.lua": {
 			"complex_function": 3,
-			"dead_export": 6,
+			"dead_export": 4,
 			"duplicate_block": 2,
 			"long_file": 3,
 			"long_function": 2
@@ -369,14 +340,12 @@
 		},
 		"apps/ergoptia/src/_shared/layouts/engine/composer/keylayout.lua": {
 			"complex_function": 4,
-			"dead_export": 1,
 			"duplicate_block": 1,
 			"long_file": 2,
 			"long_function": 1
 		},
 		"apps/ergoptia/src/_shared/layouts/engine/composer/keylayout_emulation.lua": {
 			"complex_function": 3,
-			"dead_export": 2,
 			"long_file": 2
 		},
 		"apps/ergoptia/src/_shared/layouts/engine/composer/keylayout_rows.lua": {
@@ -394,7 +363,6 @@
 		},
 		"apps/ergoptia/src/_shared/layouts/engine/composer/source_store.lua": {
 			"complex_function": 3,
-			"dead_export": 4,
 			"long_file": 1,
 			"long_function": 1
 		},
@@ -411,20 +379,17 @@
 			"long_file": 6
 		},
 		"apps/ergoptia/src/_shared/layouts/engine/emulation/game_chat.lua": {
-			"complex_function": 2,
-			"dead_export": 1
+			"complex_function": 2
 		},
 		"apps/ergoptia/src/_shared/layouts/engine/emulation/game_chat_vision.lua": {
 			"complex_function": 2,
-			"dead_export": 4
+			"dead_export": 2
 		},
 		"apps/ergoptia/src/_shared/layouts/engine/emulation/game_keys.lua": {
-			"complex_function": 1,
-			"dead_export": 1
+			"complex_function": 1
 		},
 		"apps/ergoptia/src/_shared/layouts/engine/emulation/menu.lua": {
-			"complex_function": 2,
-			"dead_export": 1
+			"complex_function": 2
 		},
 		"apps/ergoptia/src/_shared/layouts/engine/emulation/picker_session.lua": {
 			"complex_function": 1
@@ -437,11 +402,7 @@
 		},
 		"apps/ergoptia/src/_shared/layouts/engine/emulation/settings.lua": {
 			"complex_function": 1,
-			"dead_export": 1,
 			"import_cycle": 1
-		},
-		"apps/ergoptia/src/_shared/layouts/engine/layers/control_signals.lua": {
-			"dead_export": 1
 		},
 		"apps/ergoptia/src/_shared/layouts/engine/layers/layers.lua": {
 			"complex_function": 6,
@@ -481,9 +442,6 @@
 			"complex_function": 1,
 			"long_function": 1
 		},
-		"apps/ergoptia/src/_shared/menu/engine/feature_notice.lua": {
-			"dead_export": 2
-		},
 		"apps/ergoptia/src/_shared/menu/engine/frames/magic_frame.lua": {
 			"complex_function": 2
 		},
@@ -495,7 +453,6 @@
 		},
 		"apps/ergoptia/src/_shared/menu/engine/item_ref.lua": {
 			"complex_function": 3,
-			"dead_export": 3,
 			"import_cycle": 1
 		},
 		"apps/ergoptia/src/_shared/menu/engine/manifest_reader_core.lua": {
@@ -517,9 +474,6 @@
 		"apps/ergoptia/src/_shared/menu/engine/row_dialect.lua": {
 			"complex_function": 1
 		},
-		"apps/ergoptia/src/_shared/menu/engine/separators.lua": {
-			"dead_export": 1
-		},
 		"apps/ergoptia/src/_shared/menu/engine/wrap_mutation.lua": {
 			"complex_function": 1
 		},
@@ -537,9 +491,6 @@
 		"apps/ergoptia/src/_shared/platform/input/keycodes/evdev.lua": {
 			"complex_function": 1,
 			"long_function": 1
-		},
-		"apps/ergoptia/src/_shared/platform/input/keycodes/evdev_abs.lua": {
-			"dead_export": 3
 		},
 		"apps/ergoptia/src/_shared/platform/input/keycodes/key_names.lua": {
 			"complex_function": 1
@@ -567,7 +518,6 @@
 		},
 		"apps/ergoptia/src/_shared/settings/engine/migration/migrate.lua": {
 			"complex_function": 14,
-			"dead_export": 3,
 			"duplicate_block": 1,
 			"import_cycle": 1,
 			"long_file": 15,
@@ -581,13 +531,11 @@
 		},
 		"apps/ergoptia/src/_shared/settings/engine/migration/respell.lua": {
 			"complex_function": 1,
-			"dead_export": 1,
 			"duplicate_block": 1,
 			"long_function": 1
 		},
 		"apps/ergoptia/src/_shared/settings/engine/migration/unused_keys.lua": {
 			"complex_function": 6,
-			"dead_export": 3,
 			"import_cycle": 1,
 			"long_file": 5,
 			"long_function": 2
@@ -1078,7 +1026,7 @@
 			"long_function": 2
 		},
 		"apps/ergoptia/src/_shared/tests/lua/metrics/aggregation_corpus.lua": {
-			"dead_export": 2
+			"dead_export": 1
 		},
 		"apps/ergoptia/src/_shared/tests/lua/metrics/parent_contract.lua": {
 			"duplicate_block": 1,
@@ -1413,7 +1361,6 @@
 		},
 		"apps/ergoptia/src/linux/ai/ui/menu/backend_rows.lua": {
 			"complex_function": 3,
-			"dead_export": 1,
 			"duplicate_block": 3,
 			"import_cycle": 1,
 			"long_file": 2,
@@ -1444,9 +1391,6 @@
 			"complex_function": 1,
 			"import_cycle": 1
 		},
-		"apps/ergoptia/src/linux/apps/ui/bundled_apps.lua": {
-			"dead_export": 1
-		},
 		"apps/ergoptia/src/linux/apps/ui/chooser.lua": {
 			"complex_function": 1,
 			"import_cycle": 1
@@ -1466,7 +1410,7 @@
 		},
 		"apps/ergoptia/src/linux/core/fs/adapters/file_manager_folder.lua": {
 			"complex_function": 1,
-			"dead_export": 4,
+			"dead_export": 1,
 			"import_cycle": 1
 		},
 		"apps/ergoptia/src/linux/core/fs/adapters/file_system.lua": {
@@ -1503,11 +1447,7 @@
 			"complex_function": 1
 		},
 		"apps/ergoptia/src/linux/core/lifecycle/engine/bytecode_package.lua": {
-			"complex_function": 1,
-			"dead_export": 3
-		},
-		"apps/ergoptia/src/linux/core/lifecycle/engine/dev_source.lua": {
-			"dead_export": 1
+			"complex_function": 1
 		},
 		"apps/ergoptia/src/linux/core/lifecycle/engine/driver_control.lua": {
 			"complex_function": 2,
@@ -1548,7 +1488,6 @@
 		},
 		"apps/ergoptia/src/linux/core/logger/engine/sink.lua": {
 			"complex_function": 3,
-			"dead_export": 1,
 			"import_cycle": 1,
 			"long_file": 4
 		},
@@ -1568,9 +1507,6 @@
 		"apps/ergoptia/src/linux/core/network/adapters/http_client.lua": {
 			"complex_function": 3,
 			"import_cycle": 1
-		},
-		"apps/ergoptia/src/linux/core/network/adapters/native_proxy_runtime.lua": {
-			"dead_export": 1
 		},
 		"apps/ergoptia/src/linux/core/network/adapters/pac_runtime.lua": {
 			"complex_function": 2,
@@ -1641,7 +1577,6 @@
 			"import_cycle": 1
 		},
 		"apps/ergoptia/src/linux/core/network/engine/proxy_policy.lua": {
-			"dead_export": 1,
 			"import_cycle": 1
 		},
 		"apps/ergoptia/src/linux/core/network/engine/route_origins.lua": {
@@ -1700,7 +1635,7 @@
 			"import_cycle": 1
 		},
 		"apps/ergoptia/src/linux/core/ui/engine/gui_stack.lua": {
-			"dead_export": 5,
+			"dead_export": 3,
 			"import_cycle": 1
 		},
 		"apps/ergoptia/src/linux/core/ui/ui/choice_prompt.lua": {
@@ -1708,7 +1643,6 @@
 		},
 		"apps/ergoptia/src/linux/core/ui/ui/dialog_host.lua": {
 			"complex_function": 2,
-			"dead_export": 1,
 			"duplicate_block": 1,
 			"long_file": 2
 		},
@@ -1729,7 +1663,7 @@
 			"long_file": 1
 		},
 		"apps/ergoptia/src/linux/core/ui/ui/tooltip/preview.lua": {
-			"complex_function": 2,
+			"complex_function": 1,
 			"long_file": 3
 		},
 		"apps/ergoptia/src/linux/core/ui/ui/webkit_host.lua": {
@@ -1742,27 +1676,16 @@
 			"long_file": 13,
 			"long_function": 3
 		},
-		"apps/ergoptia/src/linux/diagnostics/adapters/session_check_ports.lua": {
-			"dead_export": 3
-		},
-		"apps/ergoptia/src/linux/diagnostics/adapters/tray_check_ports.lua": {
-			"dead_export": 1
-		},
 		"apps/ergoptia/src/linux/diagnostics/engine/field_check/session_check.lua": {
 			"complex_function": 4,
-			"dead_export": 7
-		},
-		"apps/ergoptia/src/linux/diagnostics/engine/field_check/setup_check.lua": {
-			"dead_export": 1
+			"dead_export": 6
 		},
 		"apps/ergoptia/src/linux/diagnostics/engine/field_check/tray_check.lua": {
 			"complex_function": 3,
-			"dead_export": 4,
 			"long_file": 3
 		},
 		"apps/ergoptia/src/linux/diagnostics/engine/field_run/field_run.lua": {
 			"complex_function": 2,
-			"dead_export": 1,
 			"duplicate_block": 2,
 			"long_file": 4,
 			"long_function": 1
@@ -1924,14 +1847,12 @@
 		},
 		"apps/ergoptia/src/linux/layouts/adapters/input_source_switch.lua": {
 			"complex_function": 1,
-			"dead_export": 1,
 			"import_cycle": 1,
 			"long_file": 3,
 			"long_function": 1
 		},
 		"apps/ergoptia/src/linux/layouts/adapters/keyboard_layout.lua": {
 			"complex_function": 3,
-			"dead_export": 1,
 			"import_cycle": 1,
 			"long_file": 3,
 			"long_function": 1
@@ -1941,19 +1862,16 @@
 		},
 		"apps/ergoptia/src/linux/layouts/adapters/xkb_capture.lua": {
 			"complex_function": 11,
-			"dead_export": 2,
 			"import_cycle": 1,
 			"long_file": 13,
 			"long_function": 1
 		},
 		"apps/ergoptia/src/linux/layouts/adapters/xkb_source_probe.lua": {
 			"complex_function": 23,
-			"dead_export": 4,
 			"long_file": 12,
 			"long_function": 7
 		},
 		"apps/ergoptia/src/linux/layouts/engine/emulation/number_row_live.lua": {
-			"dead_export": 1,
 			"import_cycle": 1
 		},
 		"apps/ergoptia/src/linux/layouts/engine/emulation/number_row_preferences.lua": {
@@ -1965,7 +1883,6 @@
 		},
 		"apps/ergoptia/src/linux/layouts/engine/game_keys_focus.lua": {
 			"complex_function": 1,
-			"dead_export": 4,
 			"import_cycle": 1,
 			"long_file": 2
 		},
@@ -2038,9 +1955,6 @@
 		"apps/ergoptia/src/linux/menu/ui/builder/rebuild_owner.lua": {
 			"complex_function": 2,
 			"long_function": 1
-		},
-		"apps/ergoptia/src/linux/menu/ui/builder/shortcut_hint.lua": {
-			"dead_export": 1
 		},
 		"apps/ergoptia/src/linux/menu/ui/command.lua": {
 			"import_cycle": 1
@@ -2206,8 +2120,7 @@
 			"long_function": 1
 		},
 		"apps/ergoptia/src/linux/settings/engine/migration/legacy_folder_migration.lua": {
-			"complex_function": 1,
-			"dead_export": 2
+			"complex_function": 1
 		},
 		"apps/ergoptia/src/linux/settings/engine/paths.lua": {
 			"import_cycle": 1
@@ -4304,7 +4217,6 @@
 		},
 		"apps/ergoptia/src/linux/tests/unit/layouts/engine/registry/test_registry.lua": {
 			"complex_function": 1,
-			"dead_export": 1,
 			"duplicate_block": 8,
 			"long_file": 10,
 			"long_function": 5
@@ -5287,13 +5199,9 @@
 			"long_function": 1
 		},
 		"apps/ergoptia/src/linux/tray/adapters/appindicator.lua": {
-			"dead_export": 1,
 			"import_cycle": 1,
 			"long_file": 7,
 			"long_function": 1
-		},
-		"apps/ergoptia/src/linux/tray/adapters/menu.lua": {
-			"dead_export": 1
 		},
 		"apps/ergoptia/src/linux/tray/adapters/status_notifier_host.lua": {
 			"duplicate_block": 2
@@ -5481,7 +5389,6 @@
 		},
 		"apps/ergoptia/src/macos/apps/ui/menu/apps.lua": {
 			"complex_function": 2,
-			"dead_export": 1,
 			"long_file": 1,
 			"long_function": 1
 		},
@@ -5665,7 +5572,6 @@
 		},
 		"apps/ergoptia/src/macos/diagnostics/adapters/field_probe_ports.lua": {
 			"complex_function": 2,
-			"dead_export": 1,
 			"import_cycle": 1,
 			"long_file": 7,
 			"long_function": 2
@@ -5679,7 +5585,7 @@
 			"complex_function": 1
 		},
 		"apps/ergoptia/src/macos/diagnostics/adapters/runtime_capture_port.lua": {
-			"dead_export": 2,
+			"dead_export": 1,
 			"import_cycle": 1,
 			"long_function": 1
 		},
@@ -5688,7 +5594,7 @@
 		},
 		"apps/ergoptia/src/macos/diagnostics/engine/field_check/checks.lua": {
 			"complex_function": 2,
-			"dead_export": 8,
+			"dead_export": 2,
 			"import_cycle": 1,
 			"long_file": 5,
 			"long_function": 2
@@ -5706,15 +5612,12 @@
 		"apps/ergoptia/src/macos/diagnostics/engine/field_check/local_servers.lua": {
 			"dead_export": 1
 		},
-		"apps/ergoptia/src/macos/diagnostics/engine/field_check/log_signals.lua": {
-			"dead_export": 1
-		},
 		"apps/ergoptia/src/macos/diagnostics/engine/field_check/owned_activation.lua": {
 			"dead_export": 1
 		},
 		"apps/ergoptia/src/macos/diagnostics/engine/field_check/probes.lua": {
 			"complex_function": 5,
-			"dead_export": 21,
+			"dead_export": 10,
 			"import_cycle": 1,
 			"long_file": 10,
 			"long_function": 1
@@ -5724,7 +5627,7 @@
 		},
 		"apps/ergoptia/src/macos/diagnostics/engine/field_check/session.lua": {
 			"complex_function": 3,
-			"dead_export": 10
+			"dead_export": 6
 		},
 		"apps/ergoptia/src/macos/diagnostics/engine/field_check/tap_copy.lua": {
 			"complex_function": 1
@@ -5755,11 +5658,9 @@
 			"long_function": 1
 		},
 		"apps/ergoptia/src/macos/diagnostics/ui/field_check/field_report_progress.lua": {
-			"dead_export": 2,
 			"long_function": 1
 		},
 		"apps/ergoptia/src/macos/diagnostics/ui/field_check/init.lua": {
-			"dead_export": 3,
 			"import_cycle": 1,
 			"long_function": 1
 		},
@@ -6057,8 +5958,7 @@
 			"import_cycle": 1
 		},
 		"apps/ergoptia/src/macos/layouts/engine/probe_leftovers.lua": {
-			"complex_function": 1,
-			"dead_export": 1
+			"complex_function": 1
 		},
 		"apps/ergoptia/src/macos/layouts/engine/registry/emulation.lua": {
 			"complex_function": 2,
@@ -6106,9 +6006,6 @@
 		"apps/ergoptia/src/macos/menu/ui/builder/badge_measure.lua": {
 			"complex_function": 2
 		},
-		"apps/ergoptia/src/macos/menu/ui/builder/branch_rows.lua": {
-			"dead_export": 1
-		},
 		"apps/ergoptia/src/macos/menu/ui/builder/builder.lua": {
 			"complex_function": 6,
 			"import_cycle": 1,
@@ -6133,7 +6030,6 @@
 		},
 		"apps/ergoptia/src/macos/menu/ui/init.lua": {
 			"complex_function": 4,
-			"dead_export": 2,
 			"import_cycle": 1,
 			"long_file": 17,
 			"long_function": 3
@@ -6213,9 +6109,6 @@
 			"long_file": 5,
 			"long_function": 2
 		},
-		"apps/ergoptia/src/macos/onboarding/adapters/privacy_settings_drag_panel.lua": {
-			"dead_export": 1
-		},
 		"apps/ergoptia/src/macos/onboarding/adapters/privacy_settings_probe.lua": {
 			"import_cycle": 1
 		},
@@ -6225,7 +6118,6 @@
 		},
 		"apps/ergoptia/src/macos/onboarding/ui/init.lua": {
 			"complex_function": 4,
-			"dead_export": 1,
 			"import_cycle": 1,
 			"long_file": 9,
 			"long_function": 3
@@ -6236,7 +6128,6 @@
 		},
 		"apps/ergoptia/src/macos/onboarding/ui/permission_dialog/assistant.lua": {
 			"complex_function": 1,
-			"dead_export": 1,
 			"import_cycle": 1,
 			"long_file": 1
 		},
@@ -6315,7 +6206,6 @@
 		},
 		"apps/ergoptia/src/macos/settings/engine/preferences/preferences.lua": {
 			"complex_function": 13,
-			"dead_export": 1,
 			"import_cycle": 1,
 			"long_file": 20,
 			"long_function": 3
@@ -11625,7 +11515,7 @@
 		},
 		"packages/analysis/optimizer/src/web/optimizer_page.js": {
 			"complex_function": 2,
-			"duplicate_block": 3,
+			"duplicate_block": 1,
 			"long_file": 25,
 			"long_function": 5
 		},
@@ -11653,8 +11543,7 @@
 			"duplicate_block": 1
 		},
 		"packages/features/apps/src/linux/cloner_core.lua": {
-			"complex_function": 1,
-			"dead_export": 1
+			"complex_function": 1
 		},
 		"packages/features/apps/src/linux/encryptor.lua": {
 			"duplicate_block": 1
@@ -12039,9 +11928,6 @@
 			"complex_function": 1,
 			"long_function": 1
 		},
-		"packages/layout/editor/src/web/layout_editor/unicode_names.js": {
-			"complex_function": 1
-		},
 		"packages/layout/editor/src/web/layout_editor/workspace.js": {
 			"complex_function": 2
 		},
@@ -12150,7 +12036,6 @@
 			"dead_export": 1
 		},
 		"packages/services/ai/src/common/engine/benchmark_core.lua": {
-			"dead_export": 1,
 			"long_function": 1
 		},
 		"packages/services/ai/src/common/engine/bootstrap/budget.lua": {
@@ -12181,7 +12066,7 @@
 		},
 		"packages/services/ai/src/common/engine/local_servers/ports_core.lua": {
 			"complex_function": 2,
-			"dead_export": 7,
+			"dead_export": 6,
 			"duplicate_block": 2,
 			"long_file": 3
 		},
@@ -12226,21 +12111,12 @@
 			"complex_function": 1,
 			"long_file": 1
 		},
-		"packages/services/ai/src/common/engine/prediction/rewrite.lua": {
-			"dead_export": 2
-		},
 		"packages/services/ai/src/common/engine/prediction/test_prediction.lua": {
-			"dead_export": 1
-		},
-		"packages/services/ai/src/common/engine/prediction/tone.lua": {
 			"dead_export": 1
 		},
 		"packages/services/ai/src/common/engine/prediction/vision.lua": {
 			"complex_function": 1,
 			"dead_export": 1
-		},
-		"packages/services/ai/src/common/engine/request_plan/agent.lua": {
-			"dead_export": 3
 		},
 		"packages/services/ai/src/common/engine/request_plan/debounce.lua": {
 			"complex_function": 1
@@ -12389,7 +12265,6 @@
 		},
 		"packages/services/ai/src/linux/engine/prediction/engine.lua": {
 			"complex_function": 29,
-			"dead_export": 7,
 			"import_cycle": 1,
 			"long_file": 43,
 			"long_function": 12
@@ -12438,7 +12313,6 @@
 		},
 		"packages/services/ai/src/linux/engine/settings/profile_settings.lua": {
 			"complex_function": 4,
-			"dead_export": 1,
 			"duplicate_block": 1,
 			"import_cycle": 1,
 			"long_file": 4
@@ -13018,7 +12892,7 @@
 		},
 		"packages/services/updater/src/linux/engine/appimage_update.lua": {
 			"complex_function": 1,
-			"dead_export": 2,
+			"dead_export": 1,
 			"long_function": 2
 		},
 		"packages/services/updater/src/linux/engine/archive_output.lua": {
@@ -13146,12 +13020,8 @@
 			"complex_function": 3,
 			"long_function": 2
 		},
-		"tools/bench/ai-keystroke/lib/app-request.cjs": {
-			"dead_export": 1
-		},
 		"tools/bench/ai-keystroke/lib/client.cjs": {
 			"complex_function": 1,
-			"dead_export": 1,
 			"long_function": 1
 		},
 		"tools/bench/ai-keystroke/lib/mock-server.cjs": {
@@ -13159,16 +13029,13 @@
 			"long_function": 2
 		},
 		"tools/bench/ai-keystroke/lib/phases.cjs": {
-			"complex_function": 1,
-			"dead_export": 2
+			"complex_function": 1
 		},
 		"tools/bench/ai-keystroke/lib/strategies.cjs": {
 			"complex_function": 1,
-			"dead_export": 2,
 			"long_function": 1
 		},
 		"tools/bench/ai-keystroke/suite.cjs": {
-			"dead_export": 2,
 			"long_function": 1
 		},
 		"tools/bench/linux-input-dispatch.lua": {
@@ -13189,20 +13056,13 @@
 		},
 		"tools/build/build-layouts-index.cjs": {
 			"complex_function": 4,
-			"dead_export": 1,
 			"long_file": 2,
 			"long_function": 2
-		},
-		"tools/build/build-lua-export-host.cjs": {
-			"dead_export": 1
 		},
 		"tools/build/build-menu-manifest.js": {
 			"complex_function": 2,
 			"long_file": 1,
 			"long_function": 1
-		},
-		"tools/build/build-sbom.cjs": {
-			"dead_export": 1
 		},
 		"tools/build/check-appimage-update.cjs": {
 			"complex_function": 2,
@@ -13214,16 +13074,12 @@
 		"tools/build/generators.cjs": {
 			"long_file": 3
 		},
-		"tools/build/homebrew-cask.cjs": {
-			"dead_export": 1
-		},
 		"tools/build/import-corpus-texts.cjs": {
 			"complex_function": 1,
 			"duplicate_block": 1
 		},
 		"tools/build/import-count-tables.cjs": {
 			"complex_function": 1,
-			"dead_export": 1,
 			"duplicate_block": 1,
 			"long_file": 4
 		},
@@ -13241,17 +13097,7 @@
 		},
 		"tools/build/import-xkb-layouts.cjs": {
 			"complex_function": 2,
-			"dead_export": 1,
 			"long_file": 2
-		},
-		"tools/build/linux-release-aliases.cjs": {
-			"dead_export": 1
-		},
-		"tools/build/macos-bundle-payload.cjs": {
-			"dead_export": 2
-		},
-		"tools/build/macos-release-aliases.cjs": {
-			"dead_export": 2
 		},
 		"tools/build/macos-release-archives.cjs": {
 			"complex_function": 1,
@@ -13262,25 +13108,14 @@
 			"long_function": 1
 		},
 		"tools/build/pin-ollama-release.cjs": {
-			"complex_function": 1,
-			"dead_export": 2
+			"complex_function": 1
 		},
 		"tools/build/publish-linux-rpm.cjs": {
-			"complex_function": 1,
-			"dead_export": 1
+			"complex_function": 1
 		},
 		"tools/build/publish-verified-release.cjs": {
 			"complex_function": 1,
 			"long_function": 1
-		},
-		"tools/build/release-channel.cjs": {
-			"dead_export": 2
-		},
-		"tools/build/render-appimage-libc-preflight.cjs": {
-			"dead_export": 1
-		},
-		"tools/build/render-arch-pkgbuild.cjs": {
-			"dead_export": 2
 		},
 		"tools/build/tag-hotstring-conflicts.cjs": {
 			"complex_function": 1
@@ -13491,9 +13326,6 @@
 		},
 		"tools/codegen/new-driver.js": {
 			"long_function": 1
-		},
-		"tools/deploy/fix-ahk-encoding.cjs": {
-			"dead_export": 4
 		},
 		"tools/dev/bench-ahk-startup.cjs": {
 			"complex_function": 2,
@@ -13868,16 +13700,12 @@
 		"tools/site-seo/cli.js": {
 			"complex_function": 1
 		},
-		"tools/site-seo/lib/browser-budget.js": {
-			"dead_export": 2
-		},
 		"tools/site-seo/lib/config.js": {
 			"complex_function": 1,
 			"long_function": 1
 		},
 		"tools/site-seo/lib/gate.js": {
 			"complex_function": 1,
-			"dead_export": 1,
 			"long_function": 1
 		},
 		"tools/site-seo/lib/head.js": {
@@ -13888,19 +13716,13 @@
 			"complex_function": 1
 		},
 		"tools/site-seo/lib/jsonld.js": {
-			"complex_function": 1,
-			"dead_export": 3
+			"complex_function": 1
 		},
 		"tools/site-seo/lib/llms.js": {
-			"complex_function": 2,
-			"dead_export": 1
+			"complex_function": 2
 		},
 		"tools/site-seo/lib/site-pages.js": {
-			"dead_export": 2,
 			"long_function": 1
-		},
-		"tools/site-seo/lib/sitemap.js": {
-			"dead_export": 1
 		},
 		"tools/test/ahk-machine-lock.cjs": {
 			"dead_export": 2
