@@ -13,8 +13,11 @@ local uv = require("luv")
 local Watch = require("platform.focus.atspi_focus_watch")
 local Scope = require("tests.support.platform.atspi_watch.scope")
 
---- The watcher's own constructor of its native transport.
+--- The constructor of the native transport: a module of its own where the driver
+--- has one, else the watcher's private function.
 local function constructor()
+	local found, transport = pcall(require, "platform.focus.atspi.watch_transport")
+	if found then return transport.open end
 	for index = 1, 60 do
 		local name, value = debug.getupvalue(Watch.new, index)
 		if name == "native_transport" then return value end

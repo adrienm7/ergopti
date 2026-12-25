@@ -120,6 +120,8 @@ local function authority_ports(state)
 			return { source = record.opening.path, slot = record.slot, origin = "native-evdev",
 				type = record.event.type, code = record.event.code, value = record.event.value }
 		end,
+		-- A held event stays the same one: this reader never revokes it by reading on.
+		retain_event = function(receipt) assert(state.receipts[receipt], "an event of this reader") end,
 		source_current = function(receipt) return lease_open(state.receipts[receipt]) end,
 		capture_source_owner = function(slot)
 			if not slots[slot] then return nil end
