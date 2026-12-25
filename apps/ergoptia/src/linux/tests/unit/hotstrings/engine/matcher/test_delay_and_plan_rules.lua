@@ -236,6 +236,9 @@ helpers.describe("shared.action_entry: an entry that runs an action", function()
 		refuses(function() Action.fields("x") end, "needs an entry")
 	end)
 
+end)
+
+helpers.describe("shared.action_entry: the edit and the action of an entry", function()
 	helpers.it("answers whether an action entry erases its trigger", function()
 		helpers.assert_nil(Action.erase_of({ erase_trigger = false }))
 		helpers.assert_eq(Action.erase_of({ action = "a" }), true)
