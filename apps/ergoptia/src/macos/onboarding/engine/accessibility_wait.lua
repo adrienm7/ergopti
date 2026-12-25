@@ -33,12 +33,13 @@
 --- 5. No deadline: the user may refuse, or grant it the next day. The app has
 ---    its full menu meanwhile, whose first row brings the steps back.
 --- 6. Never a dead end: the prompt and the steps can be dismissed. The menu's
----    rows (show_steps) and opening ErgoptiPlus again bring them back.
+---    rows (show_steps) and opening the app again bring them back.
 --- ==============================================================================
 
 local M = {}
 
 local Logger = require("core.logger.engine.logger")
+local APP_NAME = require("core.text.engine.identifiers").app.display_name
 
 local LOG = "accessibility_wait"
 
@@ -221,7 +222,7 @@ end
 --- @param opts table {permission, every(seconds, fn) -> handle, committed,
 ---        cancel(handle) -> settled, defer(fn) -> committed (runs fn once the
 ---        current callback has returned), watch_reopen(fn) -> stop|nil, detail (calls fn each time the user
----        opens ErgoptiPlus again), show_guide(copies) -> close|nil (shows the
+---        opens the app again), show_guide(copies) -> close|nil (shows the
 ---        steps that add and turn on the app; copies lists the other copies
 ---        that can hold the switch, empty for a lone copy), on_trusted(),
 ---        install_identity (this install's code identity), reset_memory
@@ -264,13 +265,13 @@ function M.start(opts)
 	end
 	local stop_watch, watch_err = opts.watch_reopen(function()
 		if state.finished then return end
-		Logger.info(LOG, "ErgoptiPlus was opened again while waiting; asking macOS for its prompt again.")
+		Logger.info(LOG, "%s was opened again while waiting; asking macOS for its prompt again.", APP_NAME)
 		state.ask_again()
 	end)
 	if type(stop_watch) == "function" then
 		state.stop_reopen_watch = stop_watch
 	else
-		Logger.warn(LOG, "Reopening ErgoptiPlus will not ask for the prompt again: %s.", tostring(watch_err))
+		Logger.warn(LOG, "Reopening %s will not ask for the prompt again: %s.", APP_NAME, tostring(watch_err))
 	end
 	check_copies_then_reset(opts.permission, state, opts)
 	return true

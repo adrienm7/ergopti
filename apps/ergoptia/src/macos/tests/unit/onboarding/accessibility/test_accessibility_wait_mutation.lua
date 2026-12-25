@@ -15,7 +15,7 @@ local Wait = require("tests.support.onboarding.accessibility_wait_mutation_fixtu
 
 local TAG = "accessibility_wait"
 -- The wait's log lines still spell the application's former file name.
-local FORMER_APP = require("core.text.engine.identifiers").macos_former.bundle:match("^(.+)%.app$")
+local APP = require("core.text.engine.identifiers").app.display_name
 local with_wait, IDENTITY, BUNDLE = Wait.with_wait, Wait.IDENTITY, Wait.BUNDLE
 
 local WAITING = "info|" .. TAG .. "|Waiting for the Accessibility permission, for as long as the user needs…"
@@ -395,7 +395,7 @@ helpers.it("asks again on reopen, keeping only the latest steps to close", funct
 		h.clear()
 		h.reopen()
 		helpers.assert_eq(h.lines, { "info|" .. TAG
-			.. "|" .. FORMER_APP .. " was opened again while waiting; asking macOS for its prompt again." })
+			.. "|" .. APP .. " was opened again while waiting; asking macOS for its prompt again." })
 		helpers.assert_eq(h.events, { "prompt", "settings", "guide:" })
 		h.trusted = true
 		h.clear()
@@ -420,7 +420,7 @@ helpers.it("says that reopening cannot be watched, with the reason", function()
 		h.opts.watch_reopen = function() return nil, "no launcher" end
 		h.wait.start(h.opts)
 		helpers.assert_eq(Log.level(h.lines, "warn"),
-			{ "warn|" .. TAG .. "|Reopening " .. FORMER_APP .. " will not ask for the prompt again: no launcher." })
+			{ "warn|" .. TAG .. "|Reopening " .. APP .. " will not ask for the prompt again: no launcher." })
 		h.trusted = true
 		h.clear()
 		h.tick()
