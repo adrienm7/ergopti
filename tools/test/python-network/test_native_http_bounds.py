@@ -6,6 +6,7 @@ condition: a frame valid but for its tag, a check that must come before an
 effect, a byte count at its limit, one observation of a half-retired child.
 """
 
+import io
 import json
 import os
 import sys
@@ -282,6 +283,26 @@ class AcquisitionTests(BoundsTestCase):
         self.diagnostic(error, stage="native_spawn", exception_class="OSError")
 
 
+class PipeTests(BoundsTestCase):
+    def test_a_request_without_any_wait_is_malformed_and_not_late(self):
+        self.refused("protocol", self.role, idle=0)
+
+    def test_the_shortest_request_is_sent(self):
+        self.script(terminal())
+        self.role(b"x")
+        self.assertEqual(self.received()[1], b"x")
+
+    def test_the_pipes_hold_nothing_back_and_only_the_answer_is_awaited(self):
+        for options in ({}, {"register": lambda owner: True}):
+            self.script(terminal())
+            response, _ = self.role(**options)
+            child = self.children[-1]
+            self.assertIsInstance(child.stdin, io.FileIO)
+            self.assertIsInstance(child.stdout, io.FileIO)
+            awaited = [key.fileobj for key in response._selector.get_map().values()]
+            self.assertEqual(awaited, [child.stdout])
+
+
 # =========================
 # ===== 6/ Retirement =====
 # =========================
@@ -313,6 +334,28 @@ class RetirementTests(BoundsTestCase):
                     with self.assertRaises((KeyboardInterrupt, PermissionError)) as caught:
                         self.wire(response, **options)
             self.assertIs(caught.exception, raised)
+
+    def test_a_closed_owner_retires_nothing_twice(self):
+        self.script(terminal())
+        response, _ = self.role()
+        response.close()
+        response._selector = mock.Mock()
+        response.close()
+        response._selector.close.assert_not_called()
+
+    def test_an_owner_never_opened_proves_no_retirement(self):
+        response = object.__new__(native.NativeHTTPResponse)
+        error = native.NativeHTTPError("offline")
+        response._observe_failure(error, "native_request")
+        self.assertEqual(error.native_diagnostic["cleanup"], "unconfirmed")
+
+    def test_a_child_that_cannot_say_it_was_created_stays_owed(self):
+        response = object.__new__(native.NativeHTTPResponse)
+        response._closed, response._selector = False, None
+        response._process = SimpleNamespace()
+        response._role_process_constructor, response._role_process_complete = True, False
+        self.refused("unavailable", response.close)
+        self.assertIs(response._closed, False)
 
     def observe(self, terminal_value=None, stage="native_terminal", **process):
         """What is recorded of a closed owner whose child looks like ``process``."""

@@ -83,6 +83,11 @@ class OllamaTests(native_wire.WireTestCase):
         for reason in ("offline", "secret"):
             self.assertEqual(api.NativeOllamaError(reason).reason, "protocol")
 
+    def test_a_protocol_refusal_of_the_worker_is_its_receipt(self):
+        self.script(head(), terminal("protocol", listener=None), status=74)
+        error = self.refused("protocol", self.open().read)
+        self.assertEqual(error.native_diagnostic["native_receipt_reason"], "protocol")
+
     def test_a_listener_identity(self):
         for changes in (
             {},
