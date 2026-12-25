@@ -110,7 +110,6 @@ function M.new(options)
 			if authorized_request() then request.answer = { snapshot = snapshot, reason = reason, around = around } end
 		end)
 		if not ok then
-			request.inconclusive = true
 			retire(request)
 			Logger.error("clipboard.adapters.selection_transaction", "Selection dispatch threw; native ownership remains inconclusive.")
 			return false

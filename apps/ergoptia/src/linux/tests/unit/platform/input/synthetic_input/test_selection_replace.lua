@@ -209,7 +209,9 @@ h.describe("selection replace: its place", function()
 			end
 		end
 	end)
+end)
 
+h.describe("selection replace: the check it lends", function()
 	h.it("does not lend its own check to a check made inside it", function()
 		with_selection(nil, function(w)
 			local inside
