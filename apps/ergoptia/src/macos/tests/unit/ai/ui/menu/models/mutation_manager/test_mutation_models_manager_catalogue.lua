@@ -236,3 +236,50 @@ helpers.describe("models manager: df output", function()
 		end)
 	end)
 end)
+
+-- Names nothing forbids in a catalogue, the empty one included.
+local odd_catalogue = catalogue_of({
+	{ name = "", urls = { ollama = "https://ollama.com/library/empty:1b" }, type = "completion",
+		hardware_requirements = { ollama = { ram_gb = 40, download_gb = 30 } } },
+	{ name = "mutated", urls = { ollama = "https://ollama.com/library/mutated:2b" }, type = "completion",
+		hardware_requirements = { ollama = { ram_gb = 30, download_gb = 20 } } },
+})
+
+helpers.describe("models manager: queries that name no model", function()
+	helpers.it("resolves no backend name from an entry for an empty or absent display name", function()
+		local nameless = catalogue_of({ { urls = { ollama = "https://ollama.com/library/nameless:1b" } } })
+		Fixture.with({ catalogue = nameless }, function(f)
+			eq(f.manager.backend_actual_model_name("ollama", nil), nil)
+		end)
+		Fixture.with({ catalogue = odd_catalogue }, function(f)
+			local name = f.manager.backend_actual_model_name
+			eq(name("ollama", ""), "")
+			eq(name("ollama", "mutated"), "mutated:2b")
+		end)
+	end)
+
+	helpers.it("answers the default information and RAM for them", function()
+		Fixture.with({ catalogue = odd_catalogue }, function(f)
+			eq(f.manager.get_model_info(nil).type, "completion", "an absent name reads as the empty one")
+			eq(f.manager.get_model_info("mutated").type, "completion")
+			eq(f.manager.get_model_ram(""), 8)
+			eq(f.manager.get_model_ram("mutated"), 30)
+		end)
+	end)
+
+	helpers.it("sizes the download of a check that names no model from the default RAM", function()
+		local function message(target)
+			local out
+			Fixture.with({ catalogue = odd_catalogue }, function(f)
+				f.start(target)
+				f.finish_probes(nil, "h\nfs 1 2 100\n")
+				f.settle_timer()
+				f.fire()
+				out = f.dialogs[1][2]
+			end)
+			return out
+		end
+		helpers.assert_true(message("mutated"):find("DISKOK 20.0 100", 1, true) ~= nil, message("mutated"))
+		helpers.assert_true(message(""):find("DISKOK 3.2 100", 1, true) ~= nil, message(""))
+	end)
+end)
