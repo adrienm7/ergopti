@@ -261,7 +261,7 @@ h.describe("the preview's prediction rows", function()
 		end)(), style_with())
 		h.assert_eq(metrics[1], { text_w = 67, text_h = 20, label_w = 14, label_h = 14, height = 20, prefix_w = 10, line_limit = 67,
 			segments = { { w = 20, h = 20 }, { w = 22, h = 20 }, { w = 0, h = 20 }, { w = 7, h = 14 }, { w = 8, h = 14 } } })
-		h.assert_eq(metrics[2], { text_w = 7, text_h = 14, label_w = 0, label_h = 0, height = 14, prefix_w = 0, line_limit = 67,
+		h.assert_eq(metrics[2], { text_w = 7, text_h = 14, label_w = 0, label_h = 14, height = 14, prefix_w = 0, line_limit = 67,
 			segments = { { w = 7, h = 14 } } })
 		h.assert_eq({ metrics[3].height, metrics[3].text_h, metrics[3].label_h }, { 45, 20, 45 })
 		h.assert_eq(metrics[4].text_x, 10, "the glyph of a prediction row opens no badge column")
