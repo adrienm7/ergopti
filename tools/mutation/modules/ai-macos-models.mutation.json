@@ -6632,6 +6632,41 @@
 			"original": "owner.download_completion_seen = false",
 			"replacement": "do end",
 			"reason": "A retry is offered only before an attempt completed, so the flag is still unset."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if owner.revoked ~= true and owner.retry_pending ~= true",
+			"original": "owner.revoked ~= true and owner.retry_pending ~= true\n\t\t\t\t\tand owner.terminal_sent ~= true",
+			"replacement": "false",
+			"reason": "Every caller retries the cleanup of a revoked or settled owner, so this guard never holds."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "and owner.terminal_sent ~= true then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Every caller of the cleanup retry ignores what it returns."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "cancel_owner_timers(owner, owner.retry_pending and \"retry\" or nil)",
+			"original": "and",
+			"replacement": "or",
+			"reason": "Every caller has already cancelled all timers and cleared retry_pending, so which slot is spared changes nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "cancel_owner_timers(owner, owner.retry_pending and \"retry\" or nil)",
+			"original": "\"retry\"",
+			"replacement": "\"\"",
+			"reason": "Every caller has already cancelled all timers and cleared retry_pending, so which slot is spared changes nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "cancel_owner_timers(owner, owner.retry_pending and \"retry\" or nil)",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Every caller has already cancelled all timers and cleared retry_pending, so which slot is spared changes nothing."
 		}
 	]
 }
