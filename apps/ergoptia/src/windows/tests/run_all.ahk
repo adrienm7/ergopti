@@ -1002,6 +1002,7 @@ _LLM_Deps_State := "ready"
 #Include unit/core/process/test_lifecycle_app_events.ahk
 #Include unit/core/process/test_lifecycle_focus.ahk
 #Include unit/core/process/test_lifecycle_handles.ahk
+#Include unit/core/process/test_native_diagnostic.ahk
 #Include unit/core/process/test_uia_probe_requests.ahk
 #Include unit/core/process/test_uia_probe_caret.ahk
 #Include unit/core/process/test_uia_probe_follow.ahk
@@ -2789,8 +2790,15 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/hotstrings/engine/dynamic/test_typography.ahk
 #Include unit/hotstrings/engine/dynamic/test_typography_layer.ahk
 #Include unit/core/process/shell_runner/test_legacy_state_machine.ahk
+#Include unit/core/process/shell_runner/test_shell_command.ahk
+#Include unit/core/process/shell_runner/test_direct_task.ahk
+#Include unit/core/process/shell_runner/test_direct_task_end.ahk
+#Include unit/core/process/shell_runner/test_task_ownership.ahk
+#Include unit/core/process/shell_runner/test_output_folder.ahk
 #Include unit/core/process/shell_runner/test_multiline_arg.ahk
 #Include unit/core/process/shell_runner/test_tree_owned.ahk
+#Include unit/core/process/shell_runner/test_job_task.ahk
+#Include unit/core/process/shell_runner/test_job_task_end.ahk
 #Include unit/ai/servers/test_ollama_install_files_port.ahk
 #Include unit/ai/servers/test_ollama_runtime_owner.ahk
 #Include unit/ai/servers/test_ollama_managed_bootstrap.ahk
@@ -2809,6 +2817,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/shortcuts/engine/test_run_program_actions_custody.ahk
 #Include unit/shortcuts/engine/test_program_providers.ahk
 #Include unit/core/process/shell_runner/test_launch_cleanup.ahk
+#Include unit/core/process/shell_runner/test_native_launch.ahk
 #Include unit/core/process/shell_runner/test_native_argv.ahk
 #Include unit/core/process/shell_runner/test_nul_arguments.ahk
 #Include unit/core/process/shell_runner/test_native_exit_code.ahk

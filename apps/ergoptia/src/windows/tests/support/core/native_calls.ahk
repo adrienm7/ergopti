@@ -15,6 +15,8 @@
 ; Runs Fn while some native functions answer what the test wrote.
 ; @param Answers {Array} Pairs ["Library\Function", replacement]. A replacement
 ;   receives what follows the function in the call; NativeCalls_Real asks Windows.
+;   A function known by its address alone is given as that number.
+;   A call no pair names goes to an enclosing NativeCalls_With, then to Windows.
 ; @param Fn {Func}
 ; @returns {Any} What Fn returned.
 NativeCalls_With(Answers, Fn) {
@@ -22,12 +24,17 @@ NativeCalls_With(Answers, Fn) {
 	Known.CaseSense := "Off"
 	; A call whose name is constant reaches the double as an address.
 	for Pair in Answers {
+		if Pair[1] is Integer {
+			Known[Pair[1]] := Pair[2]
+			continue
+		}
 		Parts := StrSplit(Pair[1], "\")
 		Module := DllCall("GetModuleHandleW", "Str", Parts[1], "Ptr")
 		Known[Pair[1]] := Pair[2]
 		Known[DllCall("GetProcAddress", "Ptr", Module, "AStr", Parts[2], "Ptr")] := Pair[2]
 	}
-	Answer(Target, Args*) => (Known.Has(Target) ? Known[Target](Args*) : NativeCalls_Real(Target, Args*))
+	Outer := DllCall.HasOwnProp("Call") ? DllCall.GetOwnPropDesc("Call").Call : Func.Prototype.GetOwnPropDesc("Call").Call
+	Answer(Target, Args*) => (Known.Has(Target) ? Known[Target](Args*) : Outer(DllCall, Target, Args*))
 	return UpdaterDoubles_With([[DllCall, Answer]], Fn)
 }
 
