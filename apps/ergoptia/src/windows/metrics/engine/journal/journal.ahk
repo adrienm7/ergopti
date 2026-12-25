@@ -252,8 +252,6 @@ _KL_JournalReadLines(Path, Offset, MaxLines, DecodeFn) {
 			return Map("ok", true, "offset", Offset, "entries", [], "eof", true)
 		}
 		Fh := FileOpen(Path, "r", "UTF-8")
-		if !IsObject(Fh)
-			return Map("ok", false, "offset", Offset, "entries", [], "eof", false)
 		SnapshotLength := Fh.Length
 		; EOF authorizes rollover cleanup. A stale checkpoint cannot prove that
 		; the remaining journal was consumed, and resetting it would replay rows.
@@ -264,17 +262,14 @@ _KL_JournalReadLines(Path, Offset, MaxLines, DecodeFn) {
 		; JSONL delimiter. Starting inside a record makes its suffix undecodable
 		; and would silently acknowledge the omitted event as malformed JSON.
 		if Offset != 0 && Offset != InitialPosition {
-			Fh.Seek(Offset - 1, 0)
-			Byte := Buffer(1)
-			if Fh.Pos != Offset - 1 || Fh.RawRead(Byte, 1) != 1 || NumGet(Byte, 0, "UChar") != 0x0A
+			Fh.Pos := Offset - 1
+			if Fh.RawRead(Byte := Buffer(1)) != 1 || NumGet(Byte, 0, "UChar") != 0x0A
 				throw ValueError("Journal checkpoint is not at a record boundary")
 		}
 		; FileOpen already consumed an optional UTF-8 BOM. Seeking back to zero
 		; exposes it to the JSON decoder and silently discards the first record.
 		Position := Offset = 0 ? InitialPosition : Offset
-		Fh.Seek(Position, 0)
-		if Fh.Pos != Position
-			throw Error("Cannot seek to journal checkpoint")
+		Fh.Pos := Position
 		Entries := []
 		Lines := 0
 		Checkpoint := Fh.Pos

@@ -1381,8 +1381,6 @@ KLPF_WorkerMain() {
 						KLRRebuild.index_observer := Publisher
 						if A_Args.Length >= flag + 12 && A_Args[flag + 12] != "" {
 								RequestFile := FileOpen(A_Args[flag + 12], "r", "UTF-8")
-								if !IsObject(RequestFile)
-										throw Error("Metrics history request could not be opened.")
 								try RequestJson := RequestFile.Read(KLPFWorker.MAX_SEED_HEADER_CHARS + 1)
 								finally RequestFile.Close()
 								if StrLen(RequestJson) > KLPFWorker.MAX_SEED_HEADER_CHARS
@@ -1621,8 +1619,6 @@ KLPF_RangeJsonWithDay(Json, SnapshotDay) {
 ; Read only the small provenance header; legacy snapshots have no trusted seed.
 KLPF_ReadHistorySeed(Path) {
 		SeedFile := FileOpen(Path, "r", "UTF-8")
-		if !IsObject(SeedFile)
-				throw Error("Metrics snapshot could not be opened for provenance.")
 		try Prefix := SeedFile.Read(KLPFWorker.MAX_SEED_HEADER_CHARS + 1)
 		finally SeedFile.Close()
 		return KLPF_ParseHistorySeedPrefix(Prefix)

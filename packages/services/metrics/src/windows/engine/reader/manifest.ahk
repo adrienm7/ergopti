@@ -282,7 +282,7 @@ KLR__SumBuckets(db, manifest, where) {
 }
 
 KLR_BumpMap(m, k, delta) {
-		if (delta = "" || !IsNumber(delta))
+		if !IsNumber(delta)
 				delta := 0
 		if m.Has(k)
 				m[k] := m[k] + delta

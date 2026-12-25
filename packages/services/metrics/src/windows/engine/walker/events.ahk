@@ -427,14 +427,12 @@ KLW_WalkTypingEntry(entry, Activity := unset) {
 														KLW_FinalizeBurst(date_str, app, Activity["current_burst"])
 												Activity["current_burst"] := Map(
 														"char_count", 1, "sum_delays", 0,
-														"sum_delays_sq", 0, "max_delay", 0)
+														"sum_delays_sq", 0)
 										} else {
 												b := Activity["current_burst"]
 												b["char_count"]    += 1
 												b["sum_delays"]    += delay
 												b["sum_delays_sq"] += delay * delay
-												if (delay > b["max_delay"])
-														b["max_delay"] := delay
 										}
 
 										; Session tracking.
@@ -469,16 +467,14 @@ KLW_WalkTypingEntry(entry, Activity := unset) {
 														Activity["same_finger_run"] += 1
 												else
 														Activity["same_finger_run"] := 1
-												if (Activity["same_finger_run"] > eg["same_finger_streak_max"])
-														eg["same_finger_streak_max"] := Activity["same_finger_run"]
+												eg["same_finger_streak_max"] := Max(eg["same_finger_streak_max"], Activity["same_finger_run"])
 												cur_hand  := SubStr(cur_finger, 1, 1)
 												last_hand := (Activity["last_finger"] != "") ? SubStr(Activity["last_finger"], 1, 1) : ""
 												if (last_hand = cur_hand)
 														Activity["same_hand_run"] += 1
 												else
 														Activity["same_hand_run"] := 1
-												if (Activity["same_hand_run"] > eg["same_hand_streak_max"])
-														eg["same_hand_streak_max"] := Activity["same_hand_run"]
+												eg["same_hand_streak_max"] := Max(eg["same_hand_streak_max"], Activity["same_hand_run"])
 												Activity["last_finger"] := cur_finger
 										} else {
 												Activity["last_finger"] := ""
@@ -493,20 +489,9 @@ KLW_WalkTypingEntry(entry, Activity := unset) {
 										Activity["last_char"] := k_c
 
 										; Char class of the character itself: its token escapes a typed "[".
-										cls := KLW_CharClass(char)
-										if (cls = "letter") {
-												cc["letter"] += 1
-										} else if (cls = "digit") {
-												cc["digit"] += 1
-										} else if (cls = "punct") {
-												cc["punct"] += 1
-										} else if (cls = "space") {
-												cc["space"] += 1
-										} else {
-												cc["other"] += 1
-										}
+										cc[KLW_CharClass(char)] += 1
 
-										if !cc.Has("first_typed_min") || cc["first_typed_min"] = ""
+										if !cc.Has("first_typed_min")
 												cc["first_typed_min"] := current_min5
 										cc["last_typed_min"] := current_min5
 								} else {
@@ -517,14 +502,7 @@ KLW_WalkTypingEntry(entry, Activity := unset) {
 								}
 
 								; Word boundary detection.
-								is_separator := false
-								if (StrLen(k_c) > 0) {
-										if RegExMatch(k_c, '[\s.,!?;:"' . "'" . '()%{}\[\]<>=+*/\\|\-]')
-												is_separator := true
-										else if (k_c = "`n" || k_c = Chr(0xA0) || k_c = Chr(0x202F))
-												is_separator := true
-								}
-								if is_separator {
+								if RegExMatch(k_c, '[\s.,!?;:"' . "'" . '()%{}\[\]<>=+*/\\|\-\x{A0}\x{202F}]') {
 										if (StrLen(cur_word) > 0) {
 												if (prev_word != "")
 														KLW_PushNgram("ngram_word_bigrams", date_str, app,
@@ -669,8 +647,7 @@ KLW_WalkSystemEvent(entry) {
 						r := KLW.batch["kc_hold"][key]
 						r["sum_ms"] += hold
 						r["count"]  += 1
-						if (hold > r["max_ms"])
-								r["max_ms"] := hold
+						r["max_ms"] := Max(r["max_ms"], hold)
 						if (hold <= KLWConst.HOLD_THRESHOLD_MS)
 								r["tap_count"] += 1
 						else

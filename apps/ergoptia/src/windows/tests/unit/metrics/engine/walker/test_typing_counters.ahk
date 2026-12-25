@@ -116,11 +116,11 @@ Test("Keystats walker: only a longer wait than the limit is a pause (walker-thin
 _WTC_Bursts() {
 	Activity := KLW_GetAppCtx(_WKB_APP)
 	_WKB_Type([["a", 9000], ["b", 1000], ["c", 30], ["d", 20]])
-	AssertEqual("{char_count:4 max_delay:1000 sum_delays:1050 sum_delays_sq:1001300}", _WKB_Text(Activity["current_burst"]),
+	AssertEqual("{char_count:4 sum_delays:1050 sum_delays_sq:1001300}", _WKB_Text(Activity["current_burst"]),
 		"the wait before a burst is not in it")
 	AssertEqual("", _WKB_Rows(KLW.batch["bursts"]), "an open burst is not counted yet")
 	_WKB_Type([["e", 1001], ["f", 5]])
-	AssertEqual("{char_count:2 max_delay:5 sum_delays:5 sum_delays_sq:25}", _WKB_Text(Activity["current_burst"]))
+	AssertEqual("{char_count:2 sum_delays:5 sum_delays_sq:25}", _WKB_Text(Activity["current_burst"]))
 	AssertEqual("1 4 3 1050 1001300 {5:1}", _WKB_Pick("bursts", "count_total", "max_chars", "inter_count", "inter_sum",
 		"inter_sumsq", "length_buckets"), "a longer gap closes the burst once")
 }

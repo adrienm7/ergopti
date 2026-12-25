@@ -41,8 +41,6 @@ _KL_DataSqlReceiptValid(Receipt) {
 ; @returns {Integer} The discarded byte count.
 KL_DataSqlRepairTail(Path, Receipt, FlushFn := 0) {
 	Fh := FileOpen(Path, "a-w", "UTF-8-RAW")
-	if !IsObject(Fh)
-		throw Error("data.sql could not be opened for tail repair")
 	try {
 		if !(Receipt is Map)
 			return 0

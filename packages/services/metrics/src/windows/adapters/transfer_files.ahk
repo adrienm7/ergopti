@@ -23,10 +23,7 @@
 ; Opens a file to read its bytes.
 ; @returns {File}
 KL_TransferFiles_Open(Path) {
-	Handle := FileOpen(Path, "r")
-	if !IsObject(Handle)
-		throw OSError(A_LastError, -1, "cannot open '" . Path . "'")
-	return Handle
+	return FileOpen(Path, "r")
 }
 
 ; Copies bytes of one file to the end of an open one.
@@ -60,10 +57,7 @@ KL_TransferFiles_Copy(Source, Destination, Count := -1) {
 ; Opens a file to write bytes in, emptied first.
 ; @returns {File}
 KL_TransferFiles_Create(Path) {
-	Handle := FileOpen(Path, "w", "UTF-8-RAW")
-	if !IsObject(Handle)
-		throw OSError(A_LastError, -1, "cannot write '" . Path . "'")
-	return Handle
+	return FileOpen(Path, "w", "UTF-8-RAW")
 }
 
 ; Puts a finished file in place of another.
@@ -84,8 +78,6 @@ KL_TransferFiles_Same(PathA, PathB) {
 	Identities := []
 	for Path in [PathA, PathB] {
 		Handle := FileOpen(Path, "r")
-		if !IsObject(Handle)
-			return false
 		try Snapshot := FSHandleSnapshot(Handle.Handle)
 		finally Handle.Close()
 		if !Snapshot["ok"]

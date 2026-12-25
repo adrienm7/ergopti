@@ -52,9 +52,8 @@ _KL_JournalRequireAppendBoundary(Path) {
 		; Empty text is valid, including a journal containing only its UTF-8 BOM.
 		if Reader.Pos = Reader.Length
 			return
-		Reader.Seek(Reader.Length - 1, 0)
-		Byte := Buffer(1)
-		if Reader.RawRead(Byte, 1) != 1 || NumGet(Byte, 0, "UChar") != 0x0A
+		Reader.Pos := Reader.Length - 1
+		if Reader.RawRead(Byte := Buffer(1)) != 1 || NumGet(Byte, 0, "UChar") != 0x0A
 			throw ValueError("Journal append refused: incomplete final record requires recovery.")
 	} finally {
 		Reader.Close()

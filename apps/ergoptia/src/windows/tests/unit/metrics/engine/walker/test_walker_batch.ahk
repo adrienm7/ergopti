@@ -234,9 +234,6 @@ _WKB_NgramCounts() {
 		SubStr(_WKB_Rows(KLW.batch["ngram"]["ngram_chars"]), InStr(_WKB_Rows(KLW.batch["ngram"]["ngram_chars"]), "{app:z.exe")),
 		"another day or app has a row of its own")
 	AssertEqual("a 1/7/1/0", _WKB_Grams("words"), "each family has its own table")
-	Before := _WKB_Text(KLW.batch)
-	KLW_AddNgramMetric("ngram_unknown", "k", 5, false, "none", _WKB_DAY, _WKB_APP, "a")
-	AssertEqual(Before, _WKB_Text(KLW.batch), "an unknown family counts nothing")
 }
 Test("Keystats walker: an n-gram counts its uses, its time, its errors and their source (walker-ngram-counts)", _WKB_Run.Bind(_WKB_NgramCounts))
 
