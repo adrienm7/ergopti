@@ -21,7 +21,7 @@ enum OwnedRuntimeVirtualHIDProvisionOwner {
 	static func provision(within core: OwnedRuntimeCoreProvisionOwner, adoptExisting: Bool = false) throws {
 		guard !Thread.isMainThread, getuid() == 0, geteuid() == 0 else { throw OwnedRuntimeInstallFailure.traced(.principal) }
 		try core.verifyForPlistCustody()
-		try load(adoptExisting: adoptExisting, daemonInstalled: daemonInstalled(), launchctl: OwnedRuntimeCoreLaunchctl.run) {
+		try load(adoptExisting: adoptExisting, daemonInstalled: daemonInstalled(), run: OwnedRuntimeCoreLaunchctl.run) {
 			let custody = try OwnedRuntimeCorePlistCustody.createProductionVirtualHID(owner: core, bytes: try jobBytes(), adoptExisting: adoptExisting)
 			return Job(prepare: custody.prepare, rollback: custody.rollbackUnregistered, commit: custody.commitLoaded)
 		}
@@ -33,12 +33,12 @@ enum OwnedRuntimeVirtualHIDProvisionOwner {
 		let commit: (OwnedRuntimeCoreLaunchctl.Observation) -> Bool
 	}
 	/// The order of the daemon's start, apart from what each step asks the system.
-	static func load(adoptExisting: Bool, daemonInstalled: Bool, launchctl: ([String]) throws -> OwnedRuntimeCoreLaunchctl.Observation,
+	static func load(adoptExisting: Bool, daemonInstalled: Bool, run: ([String]) throws -> OwnedRuntimeCoreLaunchctl.Observation,
 		job: () throws -> Job) throws {
 		guard daemonInstalled else {
 			OwnedRuntimeInstallTrail.note("vhid-daemon-absent"); throw OwnedRuntimeInstallFailure.traced(.source)
 		}
-		let observed = try launchctl(["print", target]).status
+		let observed = try run(["print", target]).status
 		if adoptExisting && observed == 0 { OwnedRuntimeInstallTrail.note("vhid-already-loaded"); return }
 		guard observed == unknownService else {
 			// launchctl's own status names why: 0 is a job already loaded (field report 2026-12-16).
@@ -47,14 +47,14 @@ enum OwnedRuntimeVirtualHIDProvisionOwner {
 		}
 		let custody = try job()
 		try custody.prepare()
-		let bootstrap = try launchctl(["bootstrap", "system", plistPath])
+		let bootstrap = try run(["bootstrap", "system", plistPath])
 		guard bootstrap.status == 0 else {
 			// A refused bootstrap registered nothing, so the plist and its ledger can go.
 			OwnedRuntimeInstallTrail.note("vhid-bootstrap-" + String(bootstrap.status))
 			_ = custody.rollback(); throw OwnedRuntimeInstallFailure.traced(.cleanupPending)
 		}
 		// KeepAlive starts the daemon at load; launchd answers print only for a loaded job.
-		guard custody.commit(try launchctl(["print", target])) else {
+		guard custody.commit(try run(["print", target])) else {
 			throw OwnedRuntimeInstallFailure.traced(.cleanupPending)
 		}
 	}

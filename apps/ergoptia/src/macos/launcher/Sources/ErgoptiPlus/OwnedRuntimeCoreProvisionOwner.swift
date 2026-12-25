@@ -235,7 +235,8 @@ struct OwnedRuntimeCoreStart<Core> {
 	private static var unknownService: Int32 { 113 }
 	private static var observationTimeout: TimeInterval { 10 }
 	let target: String
-	var launchctl: ([String]) throws -> Int32 = { try OwnedRuntimeCoreLaunchctl.run(arguments: $0).status }
+	/// The one closed door to launchd: it refuses any command outside the owned services.
+	var run: ([String]) throws -> Int32 = { try OwnedRuntimeCoreLaunchctl.run(arguments: $0).status }
 	let verify: () throws -> Void
 	/// Creates, or adopts when asked, the exact plist and its ledger.
 	let prepareCustody: (Bool) throws -> Void
@@ -252,14 +253,14 @@ struct OwnedRuntimeCoreStart<Core> {
 	/// The first install's start: a Core job launchd already knows is refused.
 	func provision() throws -> Core {
 		try verify()
-		let status = try launchctl(["print", target])
+		let status = try run(["print", target])
 		guard status == Self.unknownService else { throw refusal("print", status, .destination) }
 		return try start(adoptExisting: false)
 	}
 	/// The repair's start: a loaded Core job is left as it is and answers nil.
 	func repair() throws -> Core? {
 		try verify()
-		let status = try launchctl(["print", target])
+		let status = try run(["print", target])
 		if status == 0 { OwnedRuntimeInstallTrail.note("core-already-loaded"); return nil }
 		guard status == Self.unknownService else { throw refusal("print", status, .destination) }
 		return try start(adoptExisting: true)
@@ -278,10 +279,10 @@ struct OwnedRuntimeCoreStart<Core> {
 		try prepareDirectories()
 		try requireUnchanged()
 		touch()
-		let bootstrap = try launchctl(["bootstrap", "system", "/Library/LaunchDaemons/\(Identifiers.ServiceLabels.macosCore).plist"])
+		let bootstrap = try run(["bootstrap", "system", "/Library/LaunchDaemons/\(Identifiers.ServiceLabels.macosCore).plist"])
 		guard bootstrap == 0 else { throw refusal("bootstrap", bootstrap, .cleanupPending) }
 		try requireUnchanged()
-		let kickstart = try launchctl(["kickstart", target])
+		let kickstart = try run(["kickstart", target])
 		guard kickstart == 0 else { throw refusal("kickstart", kickstart, .cleanupPending) }
 		// Real dynamic code, kernel birth, launchd observation and native exit monitor are required separately.
 		let deadline = uptime() + Self.observationTimeout

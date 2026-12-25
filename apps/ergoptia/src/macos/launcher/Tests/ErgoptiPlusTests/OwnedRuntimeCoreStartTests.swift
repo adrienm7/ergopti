@@ -33,7 +33,7 @@ final class OwnedRuntimeCoreStartTests: XCTestCase {
 				touch: { self.asked.append("touch") },
 				observe: { self.count("observe") >= self.observedAfter ? "core" : nil },
 				commit: { self.asked.append("commit " + $0); return self.commits })
-			start.launchctl = { arguments in
+			start.run = { arguments in
 				self.asked.append(arguments.joined(separator: " ")); return self.statuses[arguments[0]]!
 			}
 			start.uptime = { self.clock }

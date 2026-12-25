@@ -109,7 +109,7 @@ final class OwnedRuntimeServiceOutcomeTests: XCTestCase {
 		var answers = statuses
 		let observed = try capturingInstallTrail { () -> Failure? in
 			do {
-				try OwnedRuntimeVirtualHIDProvisionOwner.load(adoptExisting: adopt, daemonInstalled: installed, launchctl: {
+				try OwnedRuntimeVirtualHIDProvisionOwner.load(adoptExisting: adopt, daemonInstalled: installed, run: {
 					self.asked.append($0[0])
 					XCTAssertTrue($0.last!.contains(Identifiers.ServiceLabels.macosVirtualHid))
 					return .init(status: answers.removeFirst(), bytes: Data())
