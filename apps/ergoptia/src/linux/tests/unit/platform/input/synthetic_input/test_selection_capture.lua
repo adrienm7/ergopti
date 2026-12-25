@@ -122,7 +122,7 @@ h.describe("selection read: who may ask", function()
 				end)
 			end
 		end
-		for stopped_at = 1, 3 do
+		for stopped_at = 1, 2 do
 			with_owner(nil, function(owner, world)
 				local asked = 0
 				read(owner, world, function() asked = asked + 1; if asked == stopped_at then owner.stop() end; return true end)

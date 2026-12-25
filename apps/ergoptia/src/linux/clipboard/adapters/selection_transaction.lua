@@ -23,43 +23,56 @@ local function carries_text(answer)
 	return answer ~= nil and (answer.snapshot ~= nil or answer.around ~= nil)
 end
 
+--- A protected call's answer when it is a plain table, which no metatable reads
+--- through; otherwise an empty one, whose every field refuses.
+--- @param ok boolean The call returned.
+--- @param value any What it returned.
+--- @return table
+local function plain(ok, value)
+	return ok and type(value) == "table" and getmetatable(value) == nil and value or {}
+end
+
+--- Whether a second look at the field found one text at one place.
+--- @param observed table|nil
+--- @param original table The observation the write began from.
+--- @param last number Offset after the text.
+--- @param text string
+--- @return boolean
+local function still_holds(observed, original, last, text)
+	return observed ~= nil and observed.bus == original.bus and observed.path == original.path and observed.role == original.role
+		and observed.first == original.first and observed.last == last and observed.text == text
+end
+
 --- Creates one explicit-action selection owner without loading native libraries.
 --- @param options table Live focus, privacy and capture_text_owner callbacks.
 --- @return table owner
 function M.new(options)
 	assert(type(options) == "table" and type(options.focus_id) == "function"
 		and type(options.privacy_guard) == "function", "selection admission callbacks required")
-	local owner, active, writing, stopped, generation = {}, nil, nil, false, 0
+	local owner, active, writing, stopped = {}, nil, nil, false
 	local capture_text_owner = options.capture_text_owner
 	local receipts = setmetatable({}, { __mode = "k" })
 	local native_owner = "selection:" .. tostring(owner)
 
+	-- Whether the action still may, in the field it was asked for. Its answer
+	-- comes first and again last, after calls that can end it.
 	local function admitted(focus, authorized)
-		if stopped or type(authorized) ~= "function" then return false end
-		local ok, allowed = pcall(authorized)
-		if not ok or allowed ~= true or stopped then return false end
-		local checked, blocked = pcall(options.privacy_guard)
-		if not checked or blocked ~= false or stopped then return false end
-		local identified, current = pcall(options.focus_id)
-		if not identified or current ~= focus or focus == "" or stopped then return false end
-		ok, allowed = pcall(authorized)
-		return ok and allowed == true and not stopped
+		local ok, allowed = pcall(function()
+			return authorized() == true and options.privacy_guard() == false and focus ~= ""
+				and options.focus_id() == focus and authorized() == true
+		end)
+		return ok and allowed and not stopped
 	end
 
 	local function settled(request)
-		local operation = request.operation
-		if type(operation) ~= "table" or type(operation.is_settled) ~= "function" then return false end
-		local ok, done = pcall(operation.is_settled, operation)
+		local ok, done = pcall(function() return request.operation:is_settled() end)
 		return ok and done == true
 	end
 
 	local function retire(request)
 		request.revoked, request.answer = true, nil
-		local operation = request.operation
-		if type(operation) == "table" and type(operation.cancel) == "function" then pcall(operation.cancel, operation) end
-		if request.inconclusive then return false end
-		if settled(request) then return true end
-		return false
+		pcall(function() request.operation:cancel() end)
+		return not request.inconclusive and settled(request)
 	end
 
 	local function capture(focus, authorized, callback, write, span, context_chars)
@@ -67,11 +80,11 @@ function M.new(options)
 		local request = { revoked = false, dispatching = true }
 		active = request
 		local function authorized_request()
-			if active ~= request or request.revoked then return false end
+			if active ~= request then return false end
 			local checked, allowed = pcall(authorized)
-			return checked and allowed == true and active == request and not request.revoked and not stopped
+			return checked and allowed == true and not request.revoked
 		end
-		if not admitted(focus, authorized) or not authorized_request() then active = nil; callback(nil); return false end
+		if not admitted(focus, authorized) or request.revoked then active = nil; callback(nil); return false end
 		local field = Atspi.cached_snapshot()
 		if not field or type(field.native_bus_name) ~= "string" or type(field.native_object_path) ~= "string"
 			or "atspi:" .. field.native_bus_name .. ":" .. field.native_object_path ~= focus then
@@ -86,7 +99,7 @@ function M.new(options)
 			local answer = current and request.answer or nil
 			request.answer = nil
 			if carries_text(answer) and (not admitted(focus, authorized) or not authorized_request()) then answer = nil end
-			if active == request then active = nil end
+			active = nil
 			answer = answer or {}
 			callback(answer.snapshot, answer.reason, answer.around)
 		end
@@ -116,7 +129,7 @@ function M.new(options)
 			return false
 		end
 		request.dispatching = false
-		if request.revoked or stopped then retire(request) end
+		if request.revoked then retire(request) end
 		complete()
 		return true
 	end
@@ -135,88 +148,74 @@ function M.new(options)
 		local length = type(text) == "string" and Utf8.len(text)
 		if not held or active or writing or stopped or not length or length == 0 or type(construct) ~= "function"
 			or (on_payload ~= nil and type(on_payload) ~= "function") then callback(false); return false end
-		local write = { generation = generation, revoked = false,
+		local write = { revoked = false, keys_clean = true,
 			deadline = Clock.now_ms() + Timings.ms("privacy", "atspi_probe_timeout_ms") }
 		writing = write
-		local function retained()
-			return writing == write and not write.revoked and not stopped and generation == write.generation
-				and Clock.now_ms() < write.deadline
-		end
+		-- A cancel or a stop revokes the write itself.
+		local function retained() return not write.revoked and Clock.now_ms() < write.deadline end
 		local function abandon()
-			write.revoked = true
-			if writing == write then writing = nil end
+			writing = nil
 			callback(false)
 		end
 		if not admitted(held.focus, authorized) or not retained() then abandon(); return false end
-		local captured, field = pcall(capture_text_owner, held.focus)
-		local current = captured and type(field) == "table" and getmetatable(field) == nil and rawget(field, "current")
-		local cached = captured and type(field) == "table" and getmetatable(field) == nil and rawget(field, "cached")
+		local place = plain(pcall(capture_text_owner, held.focus))
+		local current, cached = place.current, place.cached
 		if type(current) ~= "function" or type(cached) ~= "function" or not retained() then abandon(); return false end
 		local checking = false
 		local function check(use_cached)
 			if checking or not retained() then return false end
 			checking = true
 			local ok, allowed = pcall(function()
-				return authorized() == true and retained() and (use_cached and cached or current)() == true
-					and retained() and authorized() == true and cached() == true and retained()
+				return authorized() == true and (use_cached and cached or current)() == true
+					and authorized() == true and cached() == true
 			end)
 			checking = false
-			return ok and allowed == true and retained()
+			return ok and allowed and retained()
 		end
 		local publication = { current = function() return check(false) end, cached = function() return check(true) end }
 		if not check(false) then abandon(); return false end
 		receipts[receipt] = nil
-		local built, stage = pcall(construct, text, publication)
-		if not built or type(stage) ~= "table" or getmetatable(stage) ~= nil then
-			write.revoked = true
-			Logger.error("clipboard.adapters.selection_transaction", "Selected output construction has inconclusive cleanup.")
-			return false
+		local stage = plain(pcall(construct, text, publication))
+		for _, name in ipairs({ "prepare", "payload", "reselect", "close" }) do
+			if type(stage[name]) ~= "function" then
+				write.revoked = true
+				Logger.error("clipboard.adapters.selection_transaction", "Selected output construction has inconclusive cleanup.")
+				return false
+			end
 		end
-		local prepare, payload, reselect, close = rawget(stage, "prepare"), rawget(stage, "payload"), rawget(stage, "reselect"), rawget(stage, "close")
-		if type(prepare) ~= "function" or type(payload) ~= "function" or type(reselect) ~= "function" or type(close) ~= "function" then
-			write.revoked = true; return false
-		end
-		write.close = close
-		local completed, payload_written, keys_clean = false, false, true
+		write.close = stage.close
+		local payload_written = false
 		local function finish(committed, result)
-			if completed then return end
-			completed = true
-			local ok, cleaned = pcall(close)
-			local allowed = committed == true and check(false)
-			write.revoked, write.finished, write.native_clean = true, true, keys_clean
-			cleaned = ok and cleaned == true and keys_clean
-			if cleaned and writing == write then writing = nil end
+			local ok, closed = pcall(stage.close)
+			local allowed = committed and check(false)
+			write.revoked, write.finished = true, true
+			local cleaned = ok and closed == true and write.keys_clean
+			if cleaned then writing = nil end
 			local receipt_result = { ok = allowed and cleaned, cleanup_ok = cleaned, payload_written = payload_written,
 				failed_phase = result and result.failed_phase or "selection observation" }
 			if payload_written and not receipt_result.ok then
 				Logger.warn("clipboard.adapters.selection_transaction", "Selected payload may have been written; final selection could not be committed.")
 			end
-			callback(receipt_result.ok == true, receipt_result)
+			callback(receipt_result.ok, receipt_result)
 		end
 		if not check(false) then finish(false); return true end
-		local ok, ready = pcall(prepare)
+		local ok, ready = pcall(stage.prepare)
 		if not ok or ready ~= true or not check(false) then finish(false); return true end
 		local original = held.snapshot
 		capture(held.focus, publication.current, function(observed)
-			if not observed or observed.bus ~= original.bus or observed.path ~= original.path or observed.role ~= original.role
-				or observed.first ~= original.first or observed.last ~= original.last or observed.text ~= original.text
-				or not check(false) then finish(false); return end
-			local emitted, result = pcall(payload)
-			local valid = emitted and type(result) == "table" and getmetatable(result) == nil
-			payload_written = valid and rawget(result, "payload_written") == true
-			keys_clean = valid and rawget(result, "native_cleanup_ok") == true
+			if not still_holds(observed, original, original.last, original.text) or not check(false) then finish(false); return end
+			local result = plain(pcall(stage.payload))
+			payload_written = result.payload_written == true
+			write.keys_clean = result.native_cleanup_ok == true
 			local notified = true
 			if payload_written and on_payload then notified = pcall(on_payload) end
-			if not notified or not keys_clean or rawget(result, "ok") ~= true or not check(false) then finish(false, valid and result); return end
+			if not notified or not write.keys_clean or result.ok ~= true or not check(false) then finish(false, result); return end
 			local span = { first = original.first, last = original.first + length }
 			capture(held.focus, publication.current, function(inserted)
-				if not inserted or inserted.bus ~= original.bus or inserted.path ~= original.path or inserted.role ~= original.role
-					or inserted.first ~= span.first or inserted.last ~= span.last or inserted.text ~= text
-					or not check(false) then finish(false); return end
-				local selected, final = pcall(reselect)
-				local final_valid = selected and type(final) == "table" and getmetatable(final) == nil
-				keys_clean = keys_clean and final_valid and rawget(final, "native_cleanup_ok") == true
-				finish(keys_clean and rawget(final, "ok") == true, final_valid and final)
+				if not still_holds(inserted, original, span.last, text) or not check(false) then finish(false); return end
+				local final = plain(pcall(stage.reselect))
+				write.keys_clean = final.native_cleanup_ok == true
+				finish(write.keys_clean and final.ok == true, final)
 			end, write, span)
 		end, write)
 		return true
@@ -244,14 +243,12 @@ function M.new(options)
 	function owner.cancel()
 		-- An idle read is an immutable observation, not action authority. A new
 		-- translation may revalidate it after cancelling a superseded tone step.
-		generation = generation + 1
-		if writing then writing.revoked = true end
-		if writing and writing.close then
-			local write = writing
-			local ok, cleaned = pcall(write.close)
+		if writing then
+			writing.revoked = true
+			local ok, cleaned = pcall(function() return writing.close() end)
 			-- A cleanup ACK may arrive after the admission deadline. It retires
 			-- only an unwound frame with known wire cleanup, never an active await.
-			if ok and cleaned == true and write.finished and write.native_clean and not active and writing == write then writing = nil end
+			if ok and cleaned == true and writing.finished and writing.keys_clean then writing = nil end
 		end
 		local native_settled = not active or retire(active)
 		return not writing and native_settled
