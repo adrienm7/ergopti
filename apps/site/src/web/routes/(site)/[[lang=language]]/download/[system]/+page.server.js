@@ -11,6 +11,8 @@ import {
 	latestRelease,
 	linuxMethods
 } from '#lib/server/downloads.server.js';
+import { analyzer } from '#lib/server/analyzer.server.js';
+import { content } from '#lib/server/data.server.js';
 import { pageHead } from '#lib/server/head.server.js';
 import { translator } from '#lib/i18n/index.js';
 import { LANGUAGES, TRANSLATIONS } from '#lib/i18n/languages.js';
@@ -27,6 +29,21 @@ const COMMANDS = {
 	diagnose: `${INSTALL_COMMAND} -s -- --diagnose`
 };
 
+/** What the Android keyboard does, in the order of the page. */
+const ANDROID_FEATURES = [
+	'layouts',
+	'hotstrings',
+	'split',
+	'shapes',
+	'themes',
+	'copied',
+	'dictation',
+	'private'
+];
+/** « More than 800 layouts »: the library grows, so the page only says its hundreds. */
+const ROUND = 100;
+const hundreds = (count) => Math.floor(count / ROUND) * ROUND;
+
 /** One page per system and language. */
 export function entries() {
 	return Object.keys(DOWNLOAD_PAGES).flatMap((system) =>
@@ -42,6 +59,7 @@ export function load({ params }) {
 	const { system } = params;
 	if (!Object.hasOwn(DOWNLOAD_PAGES, system)) error(404);
 	const { t } = translator(params.lang);
+	const { app: href, appFiles: files, optional, layout } = DOWNLOADS[system];
 	const methods = system === 'linux' ? linuxMethods() : null;
 	return {
 		head: pageHead({
@@ -52,7 +70,18 @@ export function load({ params }) {
 		}),
 		...latestRelease(),
 		system,
-		file: { href: DOWNLOADS[system].app, names: DOWNLOADS[system].appFiles },
+		status: content.platforms[system].status,
+		// The latest release may not carry this file: its number would promise it.
+		kicker: optional ? t('app.download.kicker') : null,
+		file: { id: system, href, files, optional },
+		hasLayout: layout !== null,
+		features:
+			system === 'android'
+				? {
+						ids: ANDROID_FEATURES,
+						values: { count: hundreds(analyzer.engine.libraryLayouts().length) }
+					}
+				: null,
 		commands: COMMANDS,
 		methods,
 		style: methods && distributionStyle(methods),

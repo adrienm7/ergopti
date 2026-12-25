@@ -48,7 +48,9 @@ export function latestRelease() {
  * Per system, the app's file and the layout's: the link that works for every
  * release, then the files js/downloads.js looks for in the latest one, by how
  * their name ends. The macOS app has had two names, so its link opens the
- * release page, which always lists the right file.
+ * release page, which always lists the right file. So does the link of Android,
+ * whose file is `optional`: a release may not carry it, and the page then says
+ * so. A system without a layout file installs no layout on its own.
  */
 export const DOWNLOADS = Object.freeze({
 	windows: {
@@ -65,25 +67,41 @@ export const DOWNLOADS = Object.freeze({
 		app: file(`${app}-x86_64.AppImage`),
 		appFiles: [`${app}-x86_64.AppImage`],
 		layout: file(`${layout}_xkb.zip`)
+	},
+	android: {
+		app: LATEST_RELEASE,
+		appFiles: [`${app}-android.apk`],
+		optional: true,
+		layout: null
 	}
 });
 
 /**
  * The app's downloads as the pages list them, with what each system lacks.
  * @param {string} [language] The language of the reasons.
- * @returns {{id: string, app: string, files: string[], status: string|null, gaps: string[]}[]}
+ * @returns {{id: string, app: string, files: string[], optional: boolean, status: string|null,
+ *   gaps: string[]}[]}
  */
 export function appDownloads(language) {
-	return Object.entries(DOWNLOADS).map(([id, { app, appFiles }]) => {
+	return Object.entries(DOWNLOADS).map(([id, { app, appFiles, optional = false }]) => {
 		const { status, gaps } = content.platforms[id];
 		return {
 			id,
 			app,
 			files: appFiles,
+			optional,
 			status,
 			gaps: status ? gaps.map(({ reason }) => appText(reason, language)) : []
 		};
 	});
+}
+
+/**
+ * What the first button of a page offers: the file of Windows, and the maturity of the Android app.
+ * @returns {{windows: string, status: string}} The properties of MainDownload.svelte.
+ */
+export function mainDownload() {
+	return { windows: DOWNLOADS.windows.app, status: content.platforms.android.status };
 }
 
 const folder = app.toLowerCase();

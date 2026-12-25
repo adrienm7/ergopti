@@ -155,7 +155,8 @@
 	"platforms": {
 		"windows": "Windows",
 		"macos": "macOS",
-		"linux": "Linux"
+		"linux": "Linux",
+		"android": "Android"
 	},
 	"nav": {
 		"label": "Main",
@@ -249,8 +250,8 @@
 			"title": "What does not exist.",
 			"items": {
 				"phone": {
-					"title": "No phone version",
-					"text": "{@app} runs on Windows, macOS and Linux only."
+					"title": "No iPhone version",
+					"text": "{@app} runs on Windows, macOS, Linux and Android. It has no version for iPhones and iPads."
 				},
 				"cloud": {
 					"title": "No account, no cloud",
@@ -356,7 +357,7 @@
 			"link": "What the app and this site do with your data"
 		},
 		"download": {
-			"title": "Windows, macOS, Linux.",
+			"title": "Windows, macOS, Linux, Android.",
 			"lead": "No administrator rights needed.",
 			"windows": {
 				"detail": "One program, no installer.",
@@ -374,6 +375,14 @@
 				"detail": "A .deb, an .rpm, an AppImage…: the right one for your distribution.",
 				"action": "Choose your distribution",
 				"note": "For Intel and AMD processors, on X11 and Wayland."
+			},
+			"android": {
+				"detail": "A touch keyboard, in an APK file.",
+				"action": "Download for Android",
+				"missing": "No APK published yet",
+				"unknown": "See the published files",
+				"note": "For Android 8 and later. It is not on Google Play, so Android asks you to allow the source.",
+				"steps": "Step by step"
 			},
 			"gaps": {
 				"one": "{count} difference with the other systems",
@@ -1249,7 +1258,7 @@
 	},
 	"download": {
 		"title": "Download {@app} and the {@layout} layout",
-		"description": "Download {@app} for Windows, macOS and Linux, or install the {@layout} keyboard layout on its own, step by step for each system.",
+		"description": "Download {@app} for Windows, macOS, Linux and Android, or install the {@layout} keyboard layout on its own, step by step for each system.",
 		"heading": "Get it, free.",
 		"lead": "{@app} installs the layout for you. You can also take the layout alone.",
 		"app": {
@@ -1260,6 +1269,7 @@
 			"lead": "Step by step on each system. Skip this if you install {@app}."
 		},
 		"release": "{@app} {version}, {date}",
+		"status": "This version is in {status}: expect bugs, and changes from one version to the next.",
 		"steps": {
 			"windows": [
 				"Download the installer and open it.",
@@ -1285,10 +1295,11 @@
 			"macos": "Download for macOS",
 			"linux": "Download for Linux",
 			"arm": "See {@app} for Linux",
+			"android": "See {@app} for Android ({status})",
 			"phone": "See {@app} for computers",
 			"send": "Email myself the link"
 		},
-		"phone": "{@app} runs on Windows, macOS and Linux computers, not on phones or tablets.",
+		"phone": "{@app} runs on Windows, macOS and Linux computers, and on Android. It has no version for iPhones and iPads.",
 		"systems": {
 			"others": "Other systems",
 			"layout": "Only the {@layout} layout",
@@ -1363,6 +1374,69 @@
 					"remove": {
 						"title": "Removing it",
 						"text": "Uninstall it from its menu, or with your software manager. Your settings stay unless you erase them."
+					}
+				}
+			},
+			"android": {
+				"title": "Download {@app} for Android",
+				"description": "A free touch keyboard for Android: hundreds of layouts, abbreviations, a split keyboard for foldable phones, and no Internet access. How to install it.",
+				"heading": "{@app} for Android.",
+				"lead": "A touch keyboard with your layout and your abbreviations.",
+				"steps": [
+					"Download the APK file on your phone, then open it.",
+					"Android asks whether your browser may install apps: allow it, then choose Install.",
+					"Open {@app} and press its two buttons, in order. The first turns the keyboard on, the second chooses it."
+				],
+				"features": {
+					"kicker": "What it does",
+					"title": "Your keyboard, on a touch screen.",
+					"items": {
+						"layouts": {
+							"title": "Your layout",
+							"text": "More than {count} layouts to choose from, {@layout} included."
+						},
+						"hotstrings": {
+							"title": "Your abbreviations",
+							"text": "A few letters become a word or a sentence, as on a computer."
+						},
+						"split": {
+							"title": "Split in two",
+							"text": "On a foldable phone or a tablet, each thumb gets its half of the keyboard."
+						},
+						"shapes": {
+							"title": "Eight shapes",
+							"text": "Eight ways to arrange the keys, to suit your hands."
+						},
+						"themes": {
+							"title": "Themes",
+							"text": "Several looks to choose from."
+						},
+						"copied": {
+							"title": "Copied texts",
+							"text": "What you copied stays at hand, ready to be pasted again."
+						},
+						"dictation": {
+							"title": "Dictation",
+							"text": "Speak instead of typing."
+						},
+						"private": {
+							"title": "No Internet permission",
+							"text": "The app does not ask Android for access to the Internet, so it cannot send what you type."
+						}
+					}
+				},
+				"after": {
+					"first": {
+						"title": "The first start",
+						"text": "Its texts are only in French for now. To go back to your former keyboard, choose it in the keyboard list of Android."
+					},
+					"update": {
+						"title": "Updates",
+						"text": "Without Internet access it cannot tell you that a version is out: come back here and install the new file over the old one."
+					},
+					"remove": {
+						"title": "Removing it",
+						"text": "Choose another keyboard, then uninstall it like any other app."
 					}
 				}
 			}
@@ -1487,6 +1561,18 @@
 				"uninstall": {
 					"question": "How do I remove the layout?",
 					"answer": "Run this command. It finds what it installed and removes only that. It asks for your administrator password."
+				},
+				"source_android": {
+					"question": "Android refuses to install the file",
+					"answer": "Android only installs files from the apps you allow. In Settings, Apps, Special access, Install unknown apps, allow the browser you used. You can take that right away afterwards."
+				},
+				"warning_android": {
+					"question": "Android warns that the keyboard may collect what I type",
+					"answer": "Android says so for every keyboard you add. {@app} does not ask for access to the Internet, and its source code is public."
+				},
+				"missing_android": {
+					"question": "The keyboard does not appear",
+					"answer": "Open {@app} and press its two buttons again, in order: turning it on is not enough, you also have to choose it."
 				}
 			}
 		},
@@ -2150,7 +2236,7 @@
 			},
 			"systems": {
 				"question": "Which systems does it run on?",
-				"answer": "Windows, macOS and Linux. Most features are on all three. The download page lists the differences."
+				"answer": "Windows, macOS and Linux, with most features on all three, and Android, where it is a touch keyboard. The download page lists the differences."
 			},
 			"price": {
 				"question": "What does it cost?",
