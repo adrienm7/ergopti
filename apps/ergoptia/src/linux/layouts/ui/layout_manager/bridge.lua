@@ -169,8 +169,24 @@ local function new_handler(spec)
 		-- A changed layout reloads the emulation whether or not « Emulate without
 		-- installing » is offered.
 		local layout_emulation = dependency(state, "layout_emulation", "layouts.engine.registry.emulation")
-		local emulation = preferences and layout_emulation and type(layout_emulation.reload_if_started) == "function"
-			and layout_emulation or nil
+		if not layout_emulation or type(layout_emulation.reload_if_started) ~= "function" then preferences = nil end
+		-- The composed layout becomes the emulated one, as the menu's « Layout to
+		-- emulate » stores it, and the emulation reloads at once
+		-- (layouts/engine/registry/emulation.lua).
+		local emulate_composed = live(function(id, done)
+			if not preferences.choose(id) then
+				done(false, "emulate_not_saved", "the layout emulation settings were not saved")
+				return
+			end
+			if layout_emulation.reload_if_started() == false then
+				done(false, "emulate_failed", "the layout emulation did not reload the composed layout")
+				return
+			end
+			-- The tray ticks the newly emulated layout, as the menu row and macOS
+			-- do (LMH-005).
+			if type(state.on_config_changed) == "function" then state.on_config_changed() end
+			live(done)(true)
+		end)
 		local run_script = live(function(text)
 			local ran, accepted = pcall(manager.eval_js, spec.app_name, text)
 			return ran and accepted == true
@@ -274,23 +290,8 @@ local function new_handler(spec)
 			-- cache folder by the layout registry (composer/studio_corpus_text.lua).
 			read_corpus_text = spec.editor_window and type(registry.studio_corpus_text) == "function"
 				and live(function(payload, done) return registry.studio_corpus_text(payload, live(done)) end) or nil,
-			-- « Emulate without installing »: the composed layout becomes the emulated
-			-- one, as the menu's « Layout to emulate » stores it, and the emulation
-			-- reloads at once (layouts/engine/registry/emulation.lua).
-			emulate = emulation and live(function(id, done)
-				if not preferences.choose(id) then
-					done(false, "emulate_not_saved", "the layout emulation settings were not saved")
-					return
-				end
-				if emulation.reload_if_started() == false then
-					done(false, "emulate_failed", "the layout emulation did not reload the composed layout")
-					return
-				end
-				-- The tray ticks the newly emulated layout, as the menu row and macOS
-				-- do (LMH-005).
-				if type(state.on_config_changed) == "function" then state.on_config_changed() end
-				live(done)(true)
-			end) or nil,
+			-- « Emulate without installing ».
+			emulate = preferences and function(id, done) emulate_composed(id, done) end or nil,
 		})
 		local own_controller = _controller
 		owner.publish = function()
