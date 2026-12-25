@@ -693,7 +693,7 @@ _UpdateCheck_RetireHosts() {
 		} finally Critical(PreviousCritical)
 		try {
 			; A part that is gone leaves its host, so a retry never closes it twice.
-			Host.DeleteProp("subscription")
+			Host.subscription := 0
 			if Host.HasOwnProp("controller") {
 				Host.controller.Close()
 				Host.DeleteProp("controller")
