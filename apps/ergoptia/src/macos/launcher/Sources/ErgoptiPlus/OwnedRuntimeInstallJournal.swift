@@ -147,7 +147,6 @@ final class OwnedRuntimeInstallJournal {
 		let count = data.withUnsafeMutableBytes { pread(descriptor, $0.baseAddress, $0.count, 0) }
 		guard count == data.count, data.last == 10 else { throw OwnedRuntimeInstallFailure.traced(.cleanupPending) }
 		let lines = data.dropLast().split(separator: 10, omittingEmptySubsequences: false)
-		guard !lines.isEmpty, lines.count <= 12_292 else { throw OwnedRuntimeInstallFailure.traced(.cleanupPending) }
 		for (index, line) in lines.enumerated() {
 			let bytes = Data(line)
 			guard let keys = Self.closedKeys(bytes) else { throw OwnedRuntimeInstallFailure.traced(.cleanupPending) }
@@ -174,7 +173,7 @@ final class OwnedRuntimeInstallJournal {
 	private static func closedKeys(_ data: Data) -> Set<String>? {
 		let bytes = Array(data)
 		var cursor = 0, keys = Set<String>()
-		func whitespace() { while cursor < bytes.count && [UInt8(9), 10, 13, 32].contains(bytes[cursor]) { cursor += 1 } }
+		func whitespace() { while cursor < bytes.count && [UInt8(9), 13, 32].contains(bytes[cursor]) { cursor += 1 } }
 		func string() -> String? {
 			guard cursor < bytes.count, bytes[cursor] == 34 else { return nil }
 			let start = cursor; cursor += 1
@@ -184,7 +183,6 @@ final class OwnedRuntimeInstallJournal {
 					cursor += 1
 					return try? JSONDecoder().decode(String.self, from: Data(bytes[start..<cursor]))
 				}
-				guard byte >= 32 else { return nil }
 				if byte == 92 { cursor += 2 } else { cursor += 1 }
 			}
 			return nil
@@ -214,35 +212,34 @@ final class OwnedRuntimeInstallJournal {
 		}
 		return nil
 	}
+	/// Admits a record in its turn. Its fields are exactly those of its kind: load() refuses any other set.
 	private func accept(_ record: Record) throws {
 		switch record.kind {
 		case "created":
 			guard !publicationIntent, retireIntent == nil, removed.isEmpty,
 				let path = record.path, let device = record.device, let inode = record.inode, let owner = record.owner,
-				let directory = record.directory, record.leaf == nil, nodes.count < 4096,
+				let directory = record.directory, nodes.count < 4096,
 				!nodes.contains(where: { $0.path == path }), inode > 0 else { throw OwnedRuntimeInstallFailure.traced(.cleanupPending) }
 			if nodes.isEmpty {
 				guard directory, Self.stage(path) else { throw OwnedRuntimeInstallFailure.traced(.cleanupPending) }; stageName = path
 			} else {
-				guard validRelative(path), nodes.contains(where: { $0.path == parentPath(path) && $0.directory }) else {
+				let parent = parentPath(path)
+				guard validRelative(path), nodes.contains(where: { $0.path == parent && $0.directory }) else {
 					throw OwnedRuntimeInstallFailure.traced(.cleanupPending)
 				}
 			}
 			nodes.append(Node(path: path, device: device, inode: inode, owner: owner, directory: directory))
 		case "publication-intent":
-			guard nodes.count > 0, !publicationIntent, removed.isEmpty, retireIntent == nil, record.path == nil,
-				record.device == nil, record.inode == nil, record.owner == nil, record.directory == nil, record.leaf == nil else {
+			guard !nodes.isEmpty, !publicationIntent, removed.isEmpty, retireIntent == nil else {
 				throw OwnedRuntimeInstallFailure.traced(.cleanupPending)
 			}; publicationIntent = true
 		case "retire-intent":
 			guard !publicationIntent, retireIntent == nil, let path = record.path,
-				let next = nodes.reversed().first(where: { !removed.contains($0.path) }), next.path == path,
-				record.device == nil, record.inode == nil, record.owner == nil, record.directory == nil, record.leaf == nil else {
+				let next = nodes.reversed().first(where: { !removed.contains($0.path) }), next.path == path else {
 				throw OwnedRuntimeInstallFailure.traced(.cleanupPending)
 			}; retireIntent = path
 		case "retired":
-			guard let path = record.path, retireIntent == path, record.device == nil, record.inode == nil,
-				record.owner == nil, record.directory == nil, record.leaf == nil else { throw OwnedRuntimeInstallFailure.traced(.cleanupPending) }
+			guard let path = record.path, retireIntent == path else { throw OwnedRuntimeInstallFailure.traced(.cleanupPending) }
 			removed.insert(path); retireIntent = nil
 		default: throw OwnedRuntimeInstallFailure.traced(.cleanupPending)
 		}
