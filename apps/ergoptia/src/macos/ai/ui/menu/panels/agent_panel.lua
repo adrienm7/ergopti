@@ -119,7 +119,7 @@ end
 --- @param value string The setting.
 --- @return string|nil model nil for an off or remote System.
 local function local_model_of(value)
-	local parsed = type(value) == "string" and value ~= "" and Vision.parse(value) or nil
+	local parsed = type(value) == "string" and Vision.parse(value) or nil
 	if parsed == nil or parsed.backend ~= Vision.LOCAL_BACKEND then return nil end
 	return resolved_model(parsed)
 end
@@ -276,13 +276,12 @@ end
 local function system_rows(ctx, system, selection)
 	local value = selection.value
 	local selection_is_current = selection.current
-	local parsed = value ~= "" and Vision.parse(value) or nil
+	local parsed = Vision.parse(value)
 	local off = ManifestMenu.check_row("agent_system_controls", require("settings.engine.keys").COMMAND.AGENT_SYSTEM_OFF, {
 		agent_system_off = function() return apply(ctx, system.key, "", system.setter) end,
 	}, {
 		agent_system_is_off = function()
-			local current = ctx.state[system.key] or ""
-			return current == "" or Vision.parse(current) == nil
+			return Vision.parse(ctx.state[system.key]) == nil
 		end,
 		agent_system_off_ready = function()
 			return type(ctx.settings_mgr.apply_setting_transaction) == "function"
@@ -322,22 +321,17 @@ local function system_rows(ctx, system, selection)
 	local model_commands = {
 		[require("settings.engine.keys").COMMAND.AGENT_SYSTEM_MODEL] = function() return prompt_model(ctx, system, parsed) end,
 	}
+	local model_getters = {
+		agent_system_model_ready = function() return parsed ~= nil end,
+		agent_system_model_caption = function() return model or i18n.get("menu.agent.off") end,
+	}
 	local model_rows
 	if installed == true then
-		model_rows = ManifestMenu.template_rows("agent_system_model_installed_controls", model_commands, {
-			agent_system_model_ready = function() return parsed ~= nil end,
-			agent_system_model_caption = function() return model or i18n.get("menu.agent.off") end,
-		})
+		model_rows = ManifestMenu.template_rows("agent_system_model_installed_controls", model_commands, model_getters)
 	elseif installed == false then
-		model_rows = ManifestMenu.template_rows("agent_system_model_missing_controls", model_commands, {
-			agent_system_model_ready = function() return parsed ~= nil end,
-			agent_system_model_caption = function() return model or i18n.get("menu.agent.off") end,
-		})
+		model_rows = ManifestMenu.template_rows("agent_system_model_missing_controls", model_commands, model_getters)
 	else
-		model_rows = ManifestMenu.template_rows("agent_system_model_controls", model_commands, {
-			agent_system_model_ready = function() return parsed ~= nil end,
-			agent_system_model_caption = function() return model or i18n.get("menu.agent.off") end,
-		})
+		model_rows = ManifestMenu.template_rows("agent_system_model_controls", model_commands, model_getters)
 	end
 	if not model_rows then return {} end
 	for _, row in ipairs(model_rows) do
