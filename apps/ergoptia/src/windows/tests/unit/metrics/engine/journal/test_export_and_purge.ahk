@@ -1,0 +1,138 @@
+﻿; tests/unit/metrics/engine/journal/test_export_and_purge.ahk
+
+; ==============================================================================
+; MODULE: Dashboard Export and Purge Tests
+; DESCRIPTION:
+; What the dashboard's Purge and Export leave: a purge removes what was typed before
+; it from the statistics, once it is itself in the ledger, and a request that cannot
+; finish says so and changes nothing.
+; ==============================================================================
+
+#Requires AutoHotkey v2.0
+
+#Include ../../../../support/metrics/journal_home.ahk
+
+; Runs Body over a metrics folder of one device, whose journal takes the rows.
+_KEP_Run(Body, Home) {
+	global _Stub_AppendLogRows, _Stub_AppendLogAccept, _Stub_AppendLogHook, _SharedDir
+	Saved := [_Stub_AppendLogRows, _Stub_AppendLogAccept, _Stub_AppendLogHook, _SharedDir, KLMaintenance.purge_generation]
+	_SharedDir := A_ScriptDir . "\..\..\_shared"
+	Device := Home.Root . "\by_device\" . Keystats.device_id
+	DirCreate(Device)
+	Keystats.data_sql_path := Device . "\data.sql"
+	KLR_ResetCache()
+	_Stub_AppendLogRows := [], _Stub_AppendLogAccept := true
+	_Stub_AppendLogHook := (Entry) => (KL_AssignStableEventId(Entry), Keystats._pending_entries.Push(Entry))
+	try Body.Call(Home)
+	finally {
+		KLR_ResetCache()
+		_Stub_AppendLogRows := Saved[1], _Stub_AppendLogAccept := Saved[2], _Stub_AppendLogHook := Saved[3]
+		_SharedDir := Saved[4], KLMaintenance.purge_generation := Saved[5]
+	}
+}
+
+_KEP_Typed(Id, Timestamp) {
+	Entry := JournalHome_Entry(Id)
+	Entry["timestamp"] := Timestamp
+	return Entry
+}
+
+_KEP_Count(Home) {
+	Db := KLR_BuildDatabase(Home.Root)
+	AssertTrue(Db != 0, "the statistics can be read")
+	return SQLite_Query(Db, "SELECT COUNT(*) AS n FROM events_shortcut;")[1]["n"]
+}
+
+_KEP_Purge(Home) {
+	Keystats._pending_entries := [_KEP_Typed(10, "2026-01-01 10:00:00.000"), _KEP_Typed(11, "2026-01-02 10:00:00.000")]
+	AssertTrue(KL_IngestOnce(true)["ok"])
+	AssertEqual(2, _KEP_Count(Home))
+	KLR_ResetCache()
+	Generation := KL_MetricsPurgeGeneration()
+	Result := KL_RunMetricsMaintenance("purge", Home.Root)
+	AssertTrue(Result["ok"])
+	AssertEqual("", Result["path"])
+	AssertEqual(Generation + 2, KL_MetricsPurgeGeneration(), "a read begun before or during it is out of date")
+	AssertEqual(0, KLRCache.db, "no image is kept that was not there")
+	AssertFalse(KLMaintenance.active)
+	AssertEqual(0, _KEP_Count(Home), "nothing typed before it is left")
+	AssertEqual(1, JournalHome_Logged(Home, "Metrics purge done."))
+	Keystats._pending_entries := [_KEP_Typed(Keystats.next_event_id++, "2099-01-01 10:00:00.000")]
+	AssertTrue(KL_IngestOnce(true)["ok"])
+	KLR_ResetCache()
+	AssertEqual(1, _KEP_Count(Home), "what is typed after it stays")
+	Image := KLRCache.db
+	AssertTrue(KL_RunMetricsMaintenance("purge", Home.Root)["ok"])
+	AssertTrue(Image != 0 && KLRCache.db != 0, "an image that was open stays open")
+}
+Test("Export and purge: a purge removes what was typed before it (export-and-purge)",
+	JournalHome_Run.Bind(_KEP_Run.Bind(_KEP_Purge)))
+
+_KEP_Refusals(Home) {
+	global _Stub_AppendLogAccept, _Stub_AppendLogHook
+	Generation := KL_MetricsPurgeGeneration()
+	for Kind in ["", "empty", "Purges"]
+		AssertFalse(KL_RunMetricsMaintenance(Kind, Home.Root)["ok"], Kind)
+	KLMaintenance.active := true
+	try {
+		AssertFalse(KL_RunMetricsMaintenance("purge", Home.Root)["ok"], "one request at a time")
+		AssertTrue(KLMaintenance.active, "the first one goes on")
+	} finally KLMaintenance.active := false
+	AssertEqual(Generation, KL_MetricsPurgeGeneration())
+	AssertEqual(0, Home.Lines.Length)
+	Hook := _Stub_AppendLogHook
+	_Stub_AppendLogAccept := false, _Stub_AppendLogHook := 0
+	_KEP_Refused(Home, "purge", "the journal refused the tombstone")
+	_Stub_AppendLogAccept := true
+	_KEP_Refused(Home, "purge", "the tombstone is not in the replayed ledger")
+	_Stub_AppendLogHook := Hook
+	DirDelete(Home.Root . "\by_device", true)
+	FileAppend("x", Home.Root . "\by_device")
+	for Kind in ["purge", "export"]
+		_KEP_Refused(Home, Kind, "the writer did not settle")
+	AssertTrue(JournalHome_Logged(Home, "Metrics writer did not settle: sql_failed.") > 0)
+}
+_KEP_Refused(Home, Kind, Reason) {
+	JournalHome_ForgetLines(Home)
+	Generation := KL_MetricsPurgeGeneration()
+	Result := KL_RunMetricsMaintenance(Kind, Home.Root)
+	AssertFalse(Result["ok"], Reason)
+	AssertEqual("", Result["path"])
+	AssertEqual(1, JournalHome_Logged(Home, "Metrics " . Kind . " refused; the store is unchanged: " . Reason))
+	AssertFalse(KLMaintenance.active, "the next request can run")
+	AssertEqual(Generation + (Kind = "purge" ? 2 : 0), KL_MetricsPurgeGeneration())
+}
+Test("Export and purge: a request that cannot finish says so (export-and-purge)",
+	JournalHome_Run.Bind(_KEP_Run.Bind(_KEP_Refusals)))
+
+_KEP_Settles(Home) {
+	Blank := ""
+	loop KeystatsConst.INGEST_BATCH_LINES
+		Blank .= "`n"
+	FileAppend(Blank . Blank . "`n", Keystats.today_log_path, "UTF-8-RAW")
+	AssertTrue(KL_SettleMetricsWriter(), "a journal of several passes is read to its end")
+	AssertEqual(FileGetSize(Keystats.today_log_path), Keystats.today_log_offset)
+	FileAppend('{"type":"shortcut"', Keystats.today_log_path, "UTF-8-RAW")
+	AssertFalse(KL_SettleMetricsWriter(), "a line that never ends")
+	AssertEqual(1, JournalHome_Logged(Home, "Metrics writer still had journal rows after 64 ingest passes."))
+}
+Test("Export and purge: the writer reads its journal to the end first (export-and-purge)",
+	JournalHome_Run.Bind(_KEP_Run.Bind(_KEP_Settles)))
+
+_KEP_Export(Home) {
+	Keystats._pending_entries := [_KEP_Typed(10, "2026-01-01 10:00:00.000")]
+	Result := KL_RunMetricsMaintenance("export", Home.Root)
+	if !Result["ok"] {
+		AssertEqual(1, JournalHome_Logged(Home, "the Downloads folder does not exist"), "the one reason a host may have")
+		return
+	}
+	try {
+		AssertTrue(FileExist(Result["path"]) != "")
+		Copy := SQLite_Open(Result["path"], SQLiteConst.OPEN_RO)
+		try AssertEqual(1, SQLite_Query(Copy, "SELECT COUNT(*) AS n FROM events_shortcut;")[1]["n"])
+		finally SQLite_Close(Copy)
+		AssertEqual(1, JournalHome_Logged(Home, "Metrics export done."))
+	} finally FileDelete(Result["path"])
+}
+Test("Export and purge: an export is a copy that opens (export-and-purge)",
+	JournalHome_Run.Bind(_KEP_Run.Bind(_KEP_Export)))

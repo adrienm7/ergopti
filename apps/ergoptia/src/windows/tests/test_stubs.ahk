@@ -985,6 +985,17 @@ WPMWidget_Retract(Count, NowTick := unset) {
     _Stub_WpmRetractCalls.Push({ count: Count, pushes_before: _Stub_WpmPushCalls.Length })
 }
 
+; The pointer counters keystats.ahk owns, which the mouse handlers feed.
+KL_BumpMouseClick() {
+	Keystats.session_clicks += 1
+}
+KL_BumpMouseScroll() {
+	Keystats.session_scrolls += 1
+}
+KL_BumpMouseDistance(px) {
+	Keystats.mouse_distance += px
+}
+
 class Keystats {
     static rollover_pending := 0
     static data_sql_receipt := 0

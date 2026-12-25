@@ -1656,6 +1656,7 @@ global _AhkSubDir := ""
 #Include ../metrics/engine/journal/journal.ahk
 #Include ../metrics/engine/system/shutdown.ahk
 #Include unit/metrics/engine/system/test_shutdown_timers.ahk
+#Include unit/metrics/engine/system/test_shutdown_lease.ahk
 #Include unit/metrics/engine/capture/test_hook_tick_pause.ahk
 ; Event-ID recovery is a pure module extracted from keystats.ahk so its real
 ; tail parser can be exercised without loading the OS-hooking entry module.
@@ -1711,7 +1712,9 @@ global _AhkSubDir := ""
 #Include unit/core/ui/windows/test_bounded_focus_snapshot.ahk
 #Include unit/core/ui/windows/test_focus_handle_release_reentry.ahk
 #Include unit/metrics/engine/capture/test_mouse_coordinates.ahk
+#Include unit/metrics/engine/capture/test_mouse_buttons.ahk
 #Include unit/metrics/engine/system/test_window_topology.ahk
+#Include unit/metrics/engine/system/test_topology_changes.ahk
 #Include unit/metrics/engine/system/test_virtual_desktop.ahk
 #Include unit/hotstrings/engine/engine/test_fire_log_privacy.ahk
 #Include unit/metrics/engine/ergonomics/test_synthetic_typing_row_privacy.ahk
@@ -1736,6 +1739,7 @@ global _AhkSubDir := ""
 #Include unit/metrics/engine/journal/test_event_rows.ahk
 #Include unit/metrics/engine/privacy/test_text_cipher.ahk
 #Include unit/metrics/engine/privacy/test_vault.ahk
+#Include unit/metrics/engine/privacy/test_filtered_windows.ahk
 #Include unit/metrics/engine/privacy/test_transfer.ahk
 #Include unit/metrics/engine/privacy/test_held_transfer_file.ahk
 #Include unit/metrics/engine/privacy/test_backup_rules.ahk
@@ -1767,6 +1771,8 @@ global _AhkSubDir := ""
 #Include unit/metrics/engine/metrics/test_and_locale_honesty.ahk
 #Include unit/metrics/engine/test_corpus_app_category_store.ahk
 #Include unit/metrics/engine/apps/test_categories.ahk
+#Include unit/metrics/engine/apps/test_category_records.ahk
+#Include unit/metrics/engine/apps/test_category_life.ahk
 #Include unit/metrics/engine/apps/test_category_deferred_pause.ahk
 #Include unit/metrics/engine/reader/test_reader.ahk
 #Include unit/metrics/engine/reader/test_manifest_contract.ahk
@@ -1787,6 +1793,7 @@ global _AhkSubDir := ""
 #Include unit/metrics/engine/reader/test_sql_fail_loud.ahk
 #Include unit/metrics/engine/reader/test_klr_ledger_read_refusal.ahk
 #Include unit/metrics/engine/journal/test_read_progress.ahk
+#Include unit/metrics/engine/journal/test_export_and_purge.ahk
 #Include unit/metrics/engine/journal/test_journal_lines.ahk
 #Include unit/metrics/engine/reader/test_klr_sql_operational_retry.ahk
 #Include unit/core/fs/sqlite/test_read_dispatch.ahk
@@ -1811,6 +1818,7 @@ global _AhkSubDir := ""
 #Include unit/metrics/engine/metrics/test_system_manifest.ahk
 #Include unit/metrics/engine/context/test_system_intervals.ahk
 #Include unit/metrics/engine/context/test_system_event_owner.ahk
+#Include unit/metrics/engine/context/test_system_owner_edges.ahk
 #Include unit/metrics/engine/context/test_system_watcher_intervals.ahk
 #Include unit/metrics/engine/reader/test_klr_cold_projection_failure.ahk
 #Include unit/metrics/engine/reader/test_klr_cache_date_scope.ahk
@@ -1888,6 +1896,7 @@ global _AhkSubDir := ""
 #Include unit/tray/test_menu_font_pixels.ahk
 #Include unit/tray/test_menu_style.ahk
 #Include unit/metrics/engine/system/test_network_transitions.ahk
+#Include unit/metrics/engine/system/test_observed_states.ahk
 #Include ../menu/engine/command_origin.ahk
 #Include unit/menu/test_command_origin.ahk
 #Include unit/menu/test_row_order.ahk
