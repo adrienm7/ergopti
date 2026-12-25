@@ -388,8 +388,7 @@ UIASW_TerminateWorker(Handle, ProcessHandle := 0) {
 				UIASW_TerminateProcessHandle(ProcessHandle)
 			ProcessHandleReleased := UIASW_ReleaseProcessHandle(ProcessHandle)
 			if TerminationAccepted {
-				if IsObject(Handle) && HasMethod(Handle, "detach")
-					try Handle.detach()
+				try Handle.detach()
 			} else if IsObject(Handle) {
 				; If native child termination is denied, the ShellRunner tree owner
 				; remains the fallback for the launched root and its descendants.
@@ -624,8 +623,7 @@ UIASW_OnWorkerReady(WorkerHwnd, WorkerGeneration, Msg, ReceiverHwnd) {
 		return Accepted ? 1 : 0
 	}
 	RootPid := 0
-	if IsObject(UIASWState.handle) && HasMethod(UIASWState.handle, "processId")
-		try RootPid := UIASWState.handle.processId()
+	try RootPid := UIASWState.handle.processId()
 	ProcessHandle := UIASW_OpenWorkerProcess(WorkerHwnd, RootPid)
 	if !ProcessHandle {
 		UIASWState.start_diagnostic := "ready message received but the child process handle could not be opened"
@@ -885,7 +883,6 @@ UIASW_Complete(RequestGeneration, WorkerGeneration, Status, Result, StopWorker :
 	Pending := UIASWState.pending
 	UIASWState.pending := 0
 	Handle := 0
-	ProcessHandle := 0
 	if StopWorker && UIASWState.worker_generation = WorkerGeneration {
 		Handle := UIASWState.handle
 		ProcessHandle := UIASWState.worker_process_handle
@@ -948,10 +945,7 @@ UIASW_Stop(Status := "canceled") {
 	}
 	TerminationDebtReleased := UIASW_DrainTerminationDebt()
 	ProcessDebtReleased := UIASW_DrainProcessCleanupDebt()
-	HadOwnership := IsObject(Pending) || IsObject(Handle)
-		|| IsObject(StartDeadlineFn) || HadBackoff || HadDebt || HadConstruction
-	return HadOwnership && TerminationAccepted
-		&& TerminationDebtReleased && ProcessDebtReleased
+	return TerminationAccepted && TerminationDebtReleased && ProcessDebtReleased
 }
 
 UIASW_OnWorkerExit(WorkerGeneration, ExitCode, Stdout, Stderr) {

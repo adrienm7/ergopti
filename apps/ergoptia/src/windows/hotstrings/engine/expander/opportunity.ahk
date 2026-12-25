@@ -181,8 +181,8 @@ _HotstringOpportunity_TriggerGiving(Entry, Text) {
 	if (Entry.Mode != "conform")
 		return Gives(Entry.Output) ? Entry.Trigger : ""
 	for Spelling in [Entry.Trigger, StrTitle(Entry.Trigger), StrUpper(Entry.Trigger)] {
-		Output := _HSE_ConformReplacement(Entry.Output, Spelling, Entry.Trigger, Entry.OneChar, &DoFire)
-		if DoFire && Gives(Output)
+		Output := _HSE_ConformReplacement(Entry.Output, Spelling, Entry.Trigger, Entry.OneChar, &_Fires)
+		if Gives(Output)
 			return Spelling
 	}
 	return ""

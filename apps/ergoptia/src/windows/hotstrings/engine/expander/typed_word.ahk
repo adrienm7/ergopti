@@ -140,8 +140,6 @@ class TypedWordMemory {
 			return
 		}
 		Found := CaretWord_Last(Whole, Cut)
-		if (Text == "")
-			TypedMs := this.TypedMs
 		if (this.Caret == "here")
 			this.Drop()
 		if Found
@@ -249,8 +247,6 @@ _TypedWord_PublicText(&Cut) {
 		Text := SubStr(HSE_Buffer, 1, StrLen(TypedWordConfirmed)) == TypedWordConfirmed ? TypedWordConfirmed : ""
 	if (HSE_PrivateAncestry != "" && Text != "") {
 		Cut := true
-		if (SubStr(HSE_PrivateAncestry, 1, StrLen(Text)) == Text)
-			return ""
 		if (SubStr(Text, 1, StrLen(HSE_PrivateAncestry)) == HSE_PrivateAncestry)
 			return SubStr(Text, StrLen(HSE_PrivateAncestry) + 1)
 		return ""
