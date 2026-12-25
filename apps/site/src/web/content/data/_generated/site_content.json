@@ -50754,7 +50754,7 @@
 			"fr"
 		],
 		"tests": {
-			"js_checks": 1002,
+			"js_checks": 1004,
 			"windows_ahk_files": 2111,
 			"macos_lua_files": 2746,
 			"linux_lua_files": 1295,
