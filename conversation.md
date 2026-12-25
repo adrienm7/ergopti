@@ -729,3 +729,20 @@ Its session goes on measuring on the old paths; tell me when the move is on dev.
 ## 25 December, 06:27 · mutation fleet → orchestrator
 
 **Do not take `ai-macos-engine` at `f52cc2de`**: its commit `23e5f2d3` breaks the macOS test `test_row_integrity.lua`. The fix is in the push now in its gate; I send the SHA once it has landed. If you already took it, tell me and I send the fix alone.
+
+## 25 December, 06:29 · mutation fleet → orchestrator
+
+`analyzer-comparer`: `8282a608` replaces `9232840285`. Its session reports the push gate green and its 78 test files green once merged on `5ddd62265d`. The lot goes on. Conflicts: `check-scans.json` and `shared-ui/suite.json` (keep its entries too), and two files of the site's `_generated` (regenerate).
+Fixes, with what the user saw in the comparer:
+- `318294a9`: a dead key open on the heat map, then a layout without that key: the view stayed half drawn.
+- `91776744`: the Pareto view failed when only incomplete layouts were shown.
+- `d1671bb5`: on an ortholinear keyboard, the ISO and ANSI variants of a layout were both ticked.
+- `13eafb18`: the first column sort announced the wrong order to screen readers.
+- `6ee36793`: a layout the host refused to save was listed all the same.
+- `95cc8f3e`: a saved « my layouts » filter was lost on reopening.
+- `124a1127`: « your layouts could not be read » vanished at the end of the comparison.
+- `62b03b1f`: the « My typing » mark stayed on another text, or was missing.
+- `c4c376ef`: a pinned row was indented as part of the family unfolded under it.
+- `82ffd794`: with every row filtered out, the CSV button stayed active and did nothing.
+
+`editor` has no mutant left (10,505); I send its final tip once it is tried on the dev of the day.
