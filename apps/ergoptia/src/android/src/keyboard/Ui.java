@@ -88,6 +88,11 @@ final class Ui {
 		into = column;
 	}
 
+	/** The next rows go to this card, one that was begun before. */
+	void into(LinearLayout card) {
+		into = card;
+	}
+
 	LinearLayout column() {
 		return into;
 	}
@@ -290,18 +295,39 @@ final class Ui {
 		toggle(name, help, key, def, null);
 	}
 
-	void slider(String name, final String unit, final String key, int def, final int min, int max, final int step) {
+	/** Receives a number the user sets. */
+	interface Number {
+		void chosen(int value);
+	}
+
+	void slider(String name, String unit, final String key, int def, int min, int max, int step) {
+		slider(
+			name,
+			unit,
+			prefs.getInt(key, def),
+			min,
+			max,
+			step,
+			new Number() {
+				public void chosen(int value) {
+					prefs.edit().putInt(key, value).apply();
+				}
+			}
+		);
+	}
+
+	void slider(String name, final String unit, int now, final int min, int max, final int step, final Number then) {
 		LinearLayout l = new LinearLayout(a),
 			h = new LinearLayout(a);
 		l.setOrientation(LinearLayout.VERTICAL);
 		l.setPadding(0, px(10), 0, px(4));
-		final TextView v = text(prefs.getInt(key, def) + unit, 15, hot, true);
+		final TextView v = text(now + unit, 15, hot, true);
 		h.addView(text(name, 16, ink, false), new LinearLayout.LayoutParams(0, -2, 1));
 		h.addView(v);
 		l.addView(h);
 		SeekBar b = new SeekBar(a);
 		b.setMax((max - min) / step);
-		b.setProgress((prefs.getInt(key, def) - min) / step);
+		b.setProgress((now - min) / step);
 		b.setMinimumHeight(px(46));
 		b.setPadding(px(10), px(12), px(10), px(12));
 		b.setContentDescription(name);
@@ -313,10 +339,7 @@ final class Ui {
 			new SeekBar.OnSeekBarChangeListener() {
 				public void onProgressChanged(SeekBar x, int p, boolean user) {
 					v.setText(min + p * step + unit);
-					if (user) prefs
-						.edit()
-						.putInt(key, min + p * step)
-						.apply();
+					if (user) then.chosen(min + p * step);
 				}
 
 				public void onStartTrackingTouch(SeekBar x) {}

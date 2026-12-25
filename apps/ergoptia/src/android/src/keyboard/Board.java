@@ -30,7 +30,11 @@ final class Board {
 		UNDO = 21,
 		ALL = 22,
 		COPY = 23,
-		PASTE = 24;
+		PASTE = 24,
+		DELETE = 25,
+		DELETE_WORD = 26,
+		ARROW_UP = 27,
+		ARROW_DOWN = 28;
 
 	static final class Key {
 

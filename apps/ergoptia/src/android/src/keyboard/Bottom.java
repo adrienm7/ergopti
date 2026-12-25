@@ -57,6 +57,10 @@ final class Bottom {
 		"all",
 		"copy",
 		"paste",
+		"delete",
+		"deleteword",
+		"up",
+		"down",
 		"|",
 		TEXT,
 	};
@@ -84,6 +88,10 @@ final class Bottom {
 		"Tout sélectionner",
 		"Copier",
 		"Coller",
+		"Supprimer après le curseur",
+		"Supprimer le mot suivant",
+		"Curseur en haut",
+		"Curseur en bas",
 		"Coupure du pliable",
 		"Bouton personnalisé",
 	};
@@ -111,6 +119,10 @@ final class Bottom {
 		Board.ALL,
 		Board.COPY,
 		Board.PASTE,
+		Board.DELETE,
+		Board.DELETE_WORD,
+		Board.ARROW_UP,
+		Board.ARROW_DOWN,
 		-1,
 		Board.TEXT,
 	};

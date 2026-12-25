@@ -242,7 +242,7 @@ final class KeyboardView extends View {
 
 	/** Presses a key without a finger on it. */
 	private void press(Board.Key k) {
-		if (k.kind == Board.BACK || k.kind == Board.WORD || k.kind == Board.LEFT || k.kind == Board.RIGHT) again(k.kind);
+		if (repeats(k.kind)) again(k.kind);
 		else {
 			Finger f = new Finger();
 			f.key = k;
@@ -308,7 +308,9 @@ final class KeyboardView extends View {
 		float cut = compact ? 0 : s.getInt("gap" + e, open ? 14 : 0) / 100f,
 			size = s.getInt("width" + e, 100) / 100f;
 		int hand = s.getInt("hand" + e, 0);
-		gap = (cut * 15) / (1 - cut);
+		String center = compact || sym ? "" : s.getString("center" + e, "");
+		float least = Center.gap(center);
+		gap = Math.max(least, (cut * 15) / (1 - cut));
 		String row = s.getString("row" + e, open ? Bottom.ISO : Bottom.COMPACT);
 		board = sym
 			? Board.signs()
@@ -316,7 +318,15 @@ final class KeyboardView extends View {
 				? Board.compact(layout, digits, row, last, s.getString("middle" + e, "right"))
 				: shape.equals("iso") || shape.equals("ansi")
 					? Board.iso(layout, gap, digits, row, shape.equals("ansi"), hidden)
-					: Board.columns(layout, Store.board(getContext(), shape), (cut * 12) / (1 - cut), digits, row, hidden);
+					: Board.columns(
+							layout,
+							Store.board(getContext(), shape),
+							Math.max(least, (cut * 12) / (1 - cut)),
+							digits,
+							row,
+							hidden
+						);
+		if (!center.isEmpty()) Center.draw(board, center);
 		float all = w - 2 * side,
 			used = all * size;
 		shiftX = hand == 1 ? 0 : hand == 2 ? all - used : (all - used) / 2;
@@ -489,8 +499,16 @@ final class KeyboardView extends View {
 				ink,
 				false
 			);
-			else if (k.kind == Board.WORD) {
-				Icons.draw(c, Icons.BACK, x, y - 6 * dp, Math.min(w, 20 * dp), ink, false);
+			else if (k.kind == Board.WORD || k.kind == Board.DELETE_WORD) {
+				Icons.draw(
+					c,
+					k.kind == Board.WORD ? Icons.BACK : Icons.DELETE,
+					x,
+					y - 6 * dp,
+					Math.min(w, 20 * dp),
+					ink,
+					false
+				);
 				text(c, "mot", x, y + 11 * dp, 12 * dp, w, ink, false);
 			} else Icons.draw(
 				c,
@@ -534,6 +552,12 @@ final class KeyboardView extends View {
 				return Icons.ENTER;
 			case Board.GLOBE:
 				return Icons.GLOBE;
+			case Board.DELETE:
+				return Icons.DELETE;
+			case Board.ARROW_UP:
+				return Icons.ARROW_UP;
+			case Board.ARROW_DOWN:
+				return Icons.ARROW_DOWN;
 			case Board.LEFT:
 				return Icons.LEFT;
 			case Board.RIGHT:
@@ -830,7 +854,7 @@ final class KeyboardView extends View {
 			}
 			return;
 		}
-		if (kind == Board.BACK || kind == Board.WORD || kind == Board.LEFT || kind == Board.RIGHT) {
+		if (repeats(kind)) {
 			f.done = true;
 			again(kind);
 			repeat = new Runnable() {
@@ -942,6 +966,20 @@ final class KeyboardView extends View {
 		}
 	}
 
+	/** The keys that act again while they are held. */
+	private static boolean repeats(int kind) {
+		return (
+			kind == Board.BACK ||
+			kind == Board.WORD ||
+			kind == Board.LEFT ||
+			kind == Board.RIGHT ||
+			kind == Board.DELETE ||
+			kind == Board.DELETE_WORD ||
+			kind == Board.ARROW_UP ||
+			kind == Board.ARROW_DOWN
+		);
+	}
+
 	private void again(int kind) {
 		if (kind == Board.WORD) {
 			dead = null;
@@ -949,7 +987,16 @@ final class KeyboardView extends View {
 		} else if (kind == Board.BACK) {
 			if (dead != null) dead = null;
 			else host.back();
-		} else host.move(kind == Board.LEFT ? -1 : 1);
+		} else if (kind == Board.LEFT || kind == Board.RIGHT) host.move(kind == Board.LEFT ? -1 : 1);
+		else host.act(
+			kind == Board.DELETE
+				? "delete"
+				: kind == Board.DELETE_WORD
+					? "deleteword"
+					: kind == Board.ARROW_UP
+						? "lineup"
+						: "linedown"
+		);
 		invalidate();
 	}
 

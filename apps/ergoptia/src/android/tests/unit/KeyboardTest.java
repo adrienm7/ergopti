@@ -41,6 +41,7 @@ public class KeyboardTest {
 			if (k.getAction() == 0) {
 				int p = Selection.getSelectionEnd(e);
 				if (k.getKeyCode() == 67 && p > 0) e.delete(Character.isLowSurrogate(e.charAt(p - 1)) ? p - 2 : p - 1, p);
+				if (k.getKeyCode() == 112 && p < e.length()) e.delete(p, p + 1);
 				if (k.getKeyCode() == 21) Selection.setSelection(e, Math.max(0, p - 1));
 				if (k.getKeyCode() == 22) Selection.setSelection(e, Math.min(e.length(), p + 1));
 			}
@@ -1008,5 +1009,58 @@ public class KeyboardTest {
 		int star = b.getPixel(216, 216);
 		Assert.assertTrue(Palette.luminance(star) < .1);
 		Assert.assertNotEquals(star, b.getPixel(216, 340));
+	}
+
+	@Test
+	@Config(qualifiers = "w700dp-h780dp-night-420dpi")
+	public void center() throws Exception {
+		start(1838);
+		for (String shape : Store.SHAPES)
+			for (String[] m : Center.MODELS) {
+				if (shape.equals("compact")) continue;
+				Store.prefs(k).edit().putString("shapeOpen", shape).putString("centerOpen", m[2]).commit();
+				ShadowLooper.idleMainLooper();
+				lay();
+				Board b = (Board) g("board");
+				int cells = 0;
+				for (Center.Row r : Center.parse(m[2])) cells += r.cells.size();
+				String w = shape + " " + m[0];
+				for (int i = 0; i < b.keys.size(); i++) {
+					Board.Key x = b.keys.get(i);
+					Assert.assertTrue(w, x.x > -.01f && x.x + x.w < b.width + .01f && x.y + x.h < b.height() + .01f);
+					if (i >= b.keys.size() - cells) for (int j = 0; j < i; j++) {
+						Board.Key y = b.keys.get(j);
+						Assert.assertFalse(
+							w + " " + x.kind + x.code + " on " + y.kind + y.code,
+							x.x + x.w > y.x + .01f && y.x + y.w > x.x + .01f && x.y + x.h > y.y + .01f && y.y + y.h > x.y + .01f
+						);
+					}
+				}
+				if (cells > 0) Assert.assertEquals(
+					w,
+					Bottom.kind(Center.parse(m[2]).get(0).cells.get(0).id),
+					b.keys.get(b.keys.size() - cells).kind
+				);
+				if (shape.equals("iso") || shape.equals("moonlander")) shot(fr, "center_" + shape + "_" + Center.model(m[2]));
+				Assert.assertEquals(m[2], Center.write(Center.parse(m[2])).replace(".0", ""), m[2].replace(".0", ""));
+			}
+		Store.prefs(k)
+			.edit()
+			.putString("shapeOpen", "iso")
+			.putString("centerOpen", Center.MODELS[4][2])
+			.putBoolean("caps", false)
+			.putBoolean("words_fr", false)
+			.commit();
+		ShadowLooper.idleMainLooper();
+		lay();
+		v.shift = 0;
+		k.f.e.append("un deux trois");
+		Selection.setSelection(k.f.e, 2);
+		tap(Board.DELETE_WORD, null);
+		eq("un trois");
+		tap(Board.DELETE, null);
+		eq("untrois");
+		tap(Board.UNDO, null);
+		Assert.assertEquals("Personnalisé", Center.name("back:3*2"));
 	}
 }

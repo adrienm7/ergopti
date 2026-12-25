@@ -367,7 +367,15 @@ public class Clavier
 		else if (a.equals("clips")) clips();
 		else if (a.equals("speak")) speak();
 		else if (a.equals("voice")) voice();
-		else if (a.equals("redo")) {
+		else if (a.equals("delete")) {
+			last = null;
+			sendDownUpKeyEvents(KeyEvent.KEYCODE_FORWARD_DEL);
+			done();
+		} else if (a.equals("deleteword")) after();
+		else if (a.equals("lineup") || a.equals("linedown")) {
+			last = null;
+			sendDownUpKeyEvents(a.equals("lineup") ? KeyEvent.KEYCODE_DPAD_UP : KeyEvent.KEYCODE_DPAD_DOWN);
+		} else if (a.equals("redo")) {
 			last = null;
 			c.performContextMenuAction(android.R.id.redo);
 		} else if (a.equals("cut")) {
@@ -389,6 +397,21 @@ public class Clavier
 		else if (a.equals("settings")) settings();
 		else if (a.equals("hide")) hide();
 		else throw new IllegalArgumentException("action " + a);
+	}
+
+	/** Removes the word after the cursor, with the spaces before it. */
+	private void after() {
+		last = null;
+		InputConnection c = getCurrentInputConnection();
+		CharSequence t = c.getTextAfterCursor(80, 0);
+		String s = t == null ? "" : t.toString();
+		int i = 0;
+		while (i < s.length() && Character.isWhitespace(s.charAt(i)) && s.charAt(i) != '\n') i++;
+		int from = i;
+		while (i < s.length() && Character.isLetterOrDigit(s.codePointAt(i))) i += Character.charCount(s.codePointAt(i));
+		if (i == from && i < s.length()) i += Character.charCount(s.codePointAt(i));
+		if (i > 0) c.deleteSurroundingText(0, i);
+		done();
 	}
 
 	private void go(int key, int meta) {

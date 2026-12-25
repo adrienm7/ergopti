@@ -221,7 +221,7 @@ final class Dialogues {
 	}
 
 	/** The keys of the last row, one line each, changed in place. */
-	void lines(final LinearLayout l, final List<Bottom.Cell> cells, final String key) {
+	void lines(final LinearLayout l, final List<Bottom.Cell> cells, final Act save) {
 		l.removeAllViews();
 		String[] marks = { "−", "+", "←", "→", "✕" },
 			says = { "Moins large", "Plus large", "Vers la gauche", "Vers la droite", "Retirer" };
@@ -236,7 +236,7 @@ final class Dialogues {
 			if (own) name.setOnClickListener(
 				new Act() {
 					void run() {
-						own(l, cells, key, c);
+						own(l, cells, save, c);
 					}
 				}
 			);
@@ -257,8 +257,8 @@ final class Dialogues {
 								int to = n + (what == 2 ? -1 : 1);
 								if (to >= 0 && to < cells.size()) Collections.swap(cells, n, to);
 							}
-							ui.prefs.edit().putString(key, Bottom.write(cells)).apply();
-							lines(l, cells, key);
+							save.run();
+							lines(l, cells, save);
 						}
 					}
 				);
@@ -271,7 +271,7 @@ final class Dialogues {
 			false,
 			new Act() {
 				void run() {
-					own(l, cells, key, null);
+					own(l, cells, save, null);
 				}
 			}
 		);
@@ -286,8 +286,8 @@ final class Dialogues {
 							new DialogInterface.OnClickListener() {
 								public void onClick(DialogInterface d, int i) {
 									cells.add(new Bottom.Cell(Bottom.IDS[i], 1.2f));
-									ui.prefs.edit().putString(key, Bottom.write(cells)).apply();
-									lines(l, cells, key);
+									save.run();
+									lines(l, cells, save);
 								}
 							}
 						)
@@ -298,7 +298,7 @@ final class Dialogues {
 	}
 
 	/** A key that types a text of the user's choice. */
-	private void own(final LinearLayout l, final List<Bottom.Cell> cells, final String key, final Bottom.Cell was) {
+	private void own(final LinearLayout l, final List<Bottom.Cell> cells, final Act save, final Bottom.Cell was) {
 		LinearLayout v = column();
 		ui.begin(v);
 		final EditText t = ui.field("Texte écrit : @, €, une adresse, une phrase…", true),
@@ -323,8 +323,8 @@ final class Dialogues {
 						c.text = t.getText().toString();
 						c.label = n.getText().toString();
 						if (was == null) cells.add(c);
-						ui.prefs.edit().putString(key, Bottom.write(cells)).apply();
-						lines(l, cells, key);
+						save.run();
+						lines(l, cells, save);
 					}
 				}
 			)

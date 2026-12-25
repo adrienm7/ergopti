@@ -45,22 +45,24 @@ public final class Reglages
 		LAYOUTS = 0,
 		SHAPE = 1,
 		ROW = 2,
-		BAR = 3,
-		SIZE = 4,
-		THEME = 5,
-		STYLE = 6,
-		TYPING = 7,
-		GESTURES = 8,
-		HOTSTRINGS = 9,
-		SUGGESTIONS = 10,
-		CLIPS = 11,
-		VOICE = 12,
-		BACKUP = 13,
-		PRIVACY = 14;
+		CENTER = 3,
+		BAR = 4,
+		SIZE = 5,
+		THEME = 6,
+		STYLE = 7,
+		TYPING = 8,
+		GESTURES = 9,
+		HOTSTRINGS = 10,
+		SUGGESTIONS = 11,
+		CLIPS = 12,
+		VOICE = 13,
+		BACKUP = 14,
+		PRIVACY = 15;
 	static final String[] PAGES = {
 		"Disposition",
 		"Format et rangées",
 		"Rangée du bas",
+		"Centre du clavier",
 		"Barre du haut",
 		"Taille et place",
 		"Thème et fond",
@@ -78,6 +80,7 @@ public final class Reglages
 		Icons.GLOBE,
 		Icons.GRID,
 		Icons.LOW,
+		Icons.MIDDLE,
 		Icons.TOP,
 		Icons.SIZE,
 		Icons.COLORS,
@@ -225,7 +228,7 @@ public final class Reglages
 	void show(int i) {
 		final boolean same = i == page && body.getChildCount() > 0;
 		final int at = scroll.getScrollY();
-		boolean both = i == SHAPE || i == ROW || i == SIZE;
+		boolean both = i == SHAPE || i == ROW || i == CENTER || i == SIZE;
 		page = i;
 		captures = null;
 		if (wide || i == MENU) menu();
@@ -248,6 +251,9 @@ public final class Reglages
 				break;
 			case ROW:
 				row();
+				break;
+			case CENTER:
+				center();
 				break;
 			case BAR:
 				bar();
@@ -357,6 +363,12 @@ public final class Reglages
 		entry(LAYOUTS, Store.layout(this).name);
 		entry(SHAPE, Store.SHAPE_NAMES[Math.max(0, Arrays.asList(Store.SHAPES).indexOf(shapeOf(wide)))]);
 		entry(ROW, "Déplacer, ajouter, créer des boutons");
+		entry(
+			CENTER,
+			shapeOf(wide).equals("compact")
+				? "Écran ouvert seulement"
+				: Center.name(prefs.getString("center" + (wide ? "Open" : "Fold"), ""))
+		);
 		entry(BAR, prefs.getBoolean("bar", true) ? "Affichée" : "Masquée");
 		entry(SIZE, "Hauteur, largeur, marges");
 		entry(THEME, THEME_NAMES[Math.max(0, Arrays.asList(THEMES).indexOf(prefs.getString("theme", THEMES[0])))]);
@@ -623,7 +635,128 @@ public final class Reglages
 		LinearLayout l = new LinearLayout(this);
 		l.setOrientation(LinearLayout.VERTICAL);
 		ui.put(l);
-		ask.lines(l, Bottom.parse(prefs.getString(line, row)), line);
+		final List<Bottom.Cell> cells = Bottom.parse(prefs.getString(line, row));
+		ask.lines(
+			l,
+			cells,
+			new Act() {
+				void run() {
+					prefs.edit().putString(line, Bottom.write(cells)).apply();
+				}
+			}
+		);
+		ui.begin(body);
+	}
+
+	/** The keys between the two hands: a model, then each row as the user wants it. */
+	private void center() {
+		final String key = "center" + state();
+		final String now = prefs.getString(key, "");
+		if (shapeOf(open).equals("compact")) {
+			ui.card("Centre du clavier");
+			ui.note("Le format Compact ne laisse pas de place au centre.");
+			ui.link(
+				"Choisir un autre format",
+				"",
+				Store.SHAPE_NAMES[Arrays.asList(Store.SHAPES).indexOf("compact")],
+				go(SHAPE)
+			);
+			return;
+		}
+		String[] names = new String[Center.MODELS.length];
+		for (int i = 0; i < names.length; i++) names[i] =
+			Center.MODELS[i][0] + " : " + Center.MODELS[i][1].toLowerCase(java.util.Locale.FRENCH);
+		final String[] all = names;
+		ui.card("Entre les deux mains", "Les moitiés du clavier s’écartent assez pour ces touches.");
+		ui.link(
+			"Modèle",
+			"",
+			Center.name(now),
+			new Act() {
+				void run() {
+					ui.pick(
+						"Centre du clavier",
+						all,
+						Center.model(now),
+						new DialogInterface.OnClickListener() {
+							public void onClick(DialogInterface d, int i) {
+								d.dismiss();
+								prefs.edit().putString(key, Center.MODELS[i][2]).apply();
+								show(page);
+							}
+						}
+					);
+				}
+			}
+		);
+		final List<Center.Row> rows = Center.parse(now);
+		final Act save = new Act() {
+			void run() {
+				prefs.edit().putString(key, Center.write(rows)).apply();
+			}
+		};
+		for (int i = 0; i < rows.size(); i++) centerRow(rows, i, save);
+		ui.card("Lignes");
+		ui.button(
+			"Ajouter une ligne",
+			true,
+			new Act() {
+				void run() {
+					rows.add(new Center.Row(Bottom.parse("back:1.5"), 1));
+					save.run();
+					show(page);
+				}
+			}
+		);
+	}
+
+	private void centerRow(final List<Center.Row> rows, final int i, final Act save) {
+		final Center.Row row = rows.get(i);
+		ui.card("Ligne " + (i + 1));
+		LinearLayout l = new LinearLayout(this);
+		l.setOrientation(LinearLayout.VERTICAL);
+		LinearLayout inside = ui.column();
+		ui.put(l);
+		ask.lines(l, row.cells, save);
+		ui.into(inside);
+		ui.slider(
+			"Hauteur",
+			" %",
+			Math.round(row.h * 100),
+			Math.round(Center.LOWEST * 100),
+			Math.round(Center.HIGHEST * 100),
+			10,
+			new Ui.Number() {
+				public void chosen(int v) {
+					row.h = v / 100f;
+					save.run();
+				}
+			}
+		);
+		if (i > 0) ui.link(
+			"Monter cette ligne",
+			"",
+			"",
+			new Act() {
+				void run() {
+					java.util.Collections.swap(rows, i, i - 1);
+					save.run();
+					show(page);
+				}
+			}
+		);
+		ui.link(
+			"Retirer cette ligne",
+			"",
+			"",
+			new Act() {
+				void run() {
+					rows.remove(i);
+					save.run();
+					show(page);
+				}
+			}
+		);
 		ui.begin(body);
 	}
 
