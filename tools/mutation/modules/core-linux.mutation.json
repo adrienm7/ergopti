@@ -149,6 +149,13 @@
 			"reason": "The searched text is a backslash or a NUL byte alone, neither of which is a Lua pattern on its own: a lone backslash is an ordinary character of Lua patterns, so both searches agree."
 		},
 		{
+			"file": "{ergoptia.linux}/core/network/engine/managed_http_resume.lua",
+			"source": "local descriptor = uv.fs_open(path, \"r+\", 384) -- 0600.",
+			"original": "384",
+			"replacement": "385",
+			"reason": "The file is opened without being created, so its creation mode is never read."
+		},
+		{
 			"file": "{ergoptia.linux}/core/network/engine/openssl_command.lua",
 			"source": "local next_id = 0",
 			"original": "0",
