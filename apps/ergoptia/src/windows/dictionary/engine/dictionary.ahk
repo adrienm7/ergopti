@@ -393,11 +393,11 @@ Dictionary_LoadNeighbours(Path) {
 
 
 
-; =============================
-; =============================
-; ======= 4/ Construction =====
-; =============================
-; =============================
+; ===============================
+; ===============================
+; ======= 4/ Construction =======
+; ===============================
+; ===============================
 
 ; The keys every caller needs from constants.toml (init.lua checked_constants).
 _Dictionary_CheckedConstants(Constants) {
