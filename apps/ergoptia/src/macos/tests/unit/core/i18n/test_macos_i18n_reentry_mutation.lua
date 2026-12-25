@@ -71,7 +71,7 @@ helpers.describe("macOS i18n: a reload re-entered while it stops or arms", funct
 			w.clear()
 			helpers.assert_eq(i18n.persist_locale("no"), true)
 			helpers.assert_eq(count(w.journal, "cancel 1"), 0)
-			helpers.assert_eq(#w.timers, 1)
+			helpers.assert_eq(#w.timers, 2, "the first change armed the only new reload")
 		end)
 	end)
 
