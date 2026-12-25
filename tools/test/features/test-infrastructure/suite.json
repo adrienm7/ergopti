@@ -984,6 +984,22 @@
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-package-api-release.cjs"],
 			"repro": "npm run test:package-api-release"
+		},
+		{
+			"id": "tools-ci-ci-environment-lines",
+			"ordinal": 1017,
+			"name": "Workflow steps read the environment lines and the site matrix the two scripts write",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-ci-environment-lines.cjs"],
+			"repro": "npm run test:ci-environment-lines"
+		},
+		{
+			"id": "tools-ci-plan-summary",
+			"ordinal": 1018,
+			"name": "The change impact run summary shows every part, its reason and what only a complete run checks",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-plan-summary.cjs"],
+			"repro": "npm run test:plan-summary"
 		}
 	]
 }

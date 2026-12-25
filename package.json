@@ -722,6 +722,8 @@
 		"test:unit-scope": "node ./tools/test/test-unit-scope.cjs",
 		"test:ci-part-plan": "node ./tools/test/test-ci-part-plan.cjs",
 		"test:common-site-verdict": "node ./tools/test/test-common-site-verdict.cjs",
+		"test:plan-summary": "node ./tools/test/test-plan-summary.cjs",
+		"test:ci-environment-lines": "node ./tools/test/test-ci-environment-lines.cjs",
 		"test:package-api-release": "node ./tools/test/test-package-api-release.cjs",
 		"test:site-artifact-limits": "node ./tools/test/test-site-artifact-limits.cjs",
 		"test:site-admission-command": "node ./tools/test/test-site-admission-command.cjs",
