@@ -77,6 +77,9 @@ helpers.describe("Ollama manager: re-entrant deliveries", function()
 		end)
 	end)
 
+end)
+
+helpers.describe("Ollama manager: re-entrant cleanup and adoption", function()
 	helpers.it("prepares one cleanup while it runs and while it retires the pull", function()
 		Runs.pending(nil, function(w)
 			helpers.assert_eq(w.clean(), true)
