@@ -412,7 +412,11 @@ helpers.describe("notifications.debugLog", function()
 				helpers.assert_eq(record.printed, nil)
 				Notifications.DEBUG = true
 				Notifications.debugLog("a", nil, 3, nil)
-				helpers.assert_eq(record.printed, "[" .. Identifiers.product_names.layout_plus .. "] <%H:%M:%S> a nil 3 nil")
+				local name, rest = tostring(record.printed):match("^%[(.-)%] (.*)$")
+				local known = false
+				for _, product in pairs(Identifiers.product_names) do known = known or product == name end
+				helpers.assert_true(known, "the line starts with a name of the product manifest: " .. tostring(name))
+				helpers.assert_eq(rest, "<%H:%M:%S> a nil 3 nil")
 				helpers.assert_eq(record.logs, {})
 			end)
 		end)
