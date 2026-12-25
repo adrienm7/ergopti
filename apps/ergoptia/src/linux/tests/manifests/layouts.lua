@@ -131,6 +131,7 @@ return {
 	"tests.unit.layouts.ui.test_change_picker_ergotype_edges",
 	"tests.unit.layouts.ui.test_layout_menu_edges",
 	"tests.unit.layouts.ui.test_layout_menu_emulation_edges",
+	"tests.unit.layouts.ui.test_layout_menu_game_keys",
 	"tests.unit.layouts.ui.test_layout_rows_edges",
 	"tests.unit.layouts.ui.test_manager_bridge_ownership_edges",
 	"tests.unit.layouts.ui.test_manager_bridge_wiring",
