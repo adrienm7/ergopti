@@ -65,6 +65,13 @@ local function field_spans(source, scan, starts, header)
 	return fields
 end
 
+--- Whether a header ends the record before it: the next record, or another table.
+--- @param segments table|nil Decoded path, nil when the header has no readable one.
+--- @return boolean
+local function ends_record(segments)
+	return not segments or same(segments, Models.PATH) or not prefix(Models.PATH, segments)
+end
+
 --- Captures canonical physical list records without granting write authority.
 --- @param source string Exact source bytes.
 --- @return table|nil capture Actual list shape and physical member boundaries.
@@ -82,9 +89,7 @@ function M.capture(source)
 			local last = #source
 			for next_index = position + 1, #scan.headers do
 				local next_header = scan.headers[next_index]
-				-- A header no path can be read from is another table.
-				if not next_header.segments or same(next_header.segments, Models.PATH)
-					or not prefix(Models.PATH, next_header.segments) then
+				if ends_record(next_header.segments) then
 					last = starts[next_header.index] - 1
 					break
 				end
