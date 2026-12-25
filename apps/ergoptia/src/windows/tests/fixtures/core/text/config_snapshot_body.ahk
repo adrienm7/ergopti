@@ -17,7 +17,7 @@
 
 ; The manifest: three settings, one of them deep.
 class Manifest {
-	static Entries := Map("ui.theme", "light", "ui.size", 3, "llm.navigation.on", true)
+	static Entries := Map("ui.theme", "light", "ui.size", 3, "llm.navigation.on", true, "deep.er.on", 1)
 	static Rows := Manifest.All()
 	static All() {
 		Rows := []
@@ -68,7 +68,7 @@ Rows(List) {
 }
 Decoded(Source) => (Snapshot := ConfigTomlDecodeSnapshot(StrReplace(Source, "¶", "`n")), Show(Snapshot.Cache) . " rows" . Rows(Snapshot.Rows) . " arrays" . Rows(Snapshot.ArrayRows) . " skipped " . Snapshot.SkippedRecords)
 for Source in ["", "a = 1", '[ui]¶theme = "dark" # c¶size = 4', "ui.size = 4", "ui = {size = 4, more = {x = 1}}", "ui = {size = {x = 1}}", "[ui]¶size = {x = 1}", "[llm]¶navigation = {on = false}", "llm = {navigation = {on = false, n = 1}}", "[llm.navigation]¶on = false", "[llm]¶other = {a = {b = true}}", "[hotstrings]¶terminators = {a = 1}", "hotstrings = {terminators = {a = 1}}", "[hotstrings]¶personal = {mine = {a = true}}", "[hotstrings.personal]¶mine = {a = true}", "[hotstrings.personal.mine]¶a = {b = 1}", "[hotstrings.other]¶mine = {a = true}",
-		"[[ui]]¶size = 1¶[[ui]]¶size = 2", "[[ui.l]]¶a = 1¶[ui.l.b]¶c = 1¶[[ui.l]]¶a = 2", "[[l]]¶[[l.m]]¶a = 1", " [[l]]¶a = [1, {b = true}]", "[[l]]", '["a.b"]¶c = 1', '["a.b"]¶c = {d = 1}', '[ui]¶"" = {x = 1}', "[ui]¶list = [1, true, {a = 1}]", "ui.a = 1¶[ui.b]¶c = 1", '["ui"]¶"size" = 4', "[UI]¶size = 1¶[ui]¶size = 2", '[ui]¶"a b" = 1', "ui = {}", "[ui]", "[ui]¶theme = {}", "a = 1¶a = 2", "a", 'llm = {navigation = {on = "x"}, "a.b" = 2}']
+		"[[ui]]¶size = 1¶[[ui]]¶size = 2", "[[ui.l]]¶a = 1¶[ui.l.b]¶c = 1¶[[ui.l]]¶a = 2", "[[l]]¶[[l.m]]¶a = 1", " [[l]]¶a = [1, {b = true}]", "[[l]]", '["a.b"]¶c = 1', '["a.b"]¶c = {d = 1}', '[ui]¶"" = {x = 1}', "[ui]¶list = [1, true, {a = 1}]", "ui.a = 1¶[ui.b]¶c = 1", '["ui"]¶"size" = 4', "[UI]¶size = 1¶[ui]¶size = 2", '[ui]¶"a b" = 1', "ui = {}", "[ui]", "[ui]¶theme = {}", "deep = {er = {x = 1}}", '"llm.navigation" = {n = 1}', "'ui' = {n = 1}", "a = 1¶a = 2", "a", 'llm = {navigation = {on = "x"}, "a.b" = 2}']
 	Story.One("decode " . Source, Decoded.Bind(Source), , "^$")
 
 ; The file read, then read again after something changed.
@@ -147,6 +147,10 @@ Boot(Change, File) {
 }
 for Change in ["nothing", "no file name", "another file", "another cache", "no snapshot", "a snapshot of another cache", "a stretch", "a stretch and another snapshot"]
 	Tell("boot value after " . Change, Boot.Bind(Change))
+Tell("boot value of a file changed", Boot.Bind("nothing"), Map("still2", 0)), Tell("read a missing file twice", (File) => (ParseConfigTomlFile(File), Show(ParseConfigTomlFile(File))), Map("exists1", "", "exists2", ""))
+Asker(File) => ConfigTomlReadSnapshot(File)
+Askers(File) => (Asker(File), Show(ConfigTomlSnapshotReadOwnersTake()) . Show(ConfigTomlSnapshotReadOwnersTake()))
+ConfigTomlSnapshotReadOwnersTake(), Tell("who read", Askers)
 Tell("boot value that does not fit", Boot.Bind("nothing"), Map("fits1", 0))
 Bare(Key, File) => ConfigTomlBootSnapshotValue({Rows: []}, "ui", Key, &Value) . Value
 for Key in ["theme", "bare", "nobody"]

@@ -229,7 +229,9 @@ _ConfigLoading_Names() {
 ; The catalogues others publish.
 _ConfigLoading_Slots() {
 	P := ConfigLoadingPiece
-	return ["gesture slots, a number", "raised ValueError gestures: invalid published slot catalogue |",
+	return ["script slots before any is published", "0 |",
+		"tap slots before any is published", "0 |",
+		"gesture slots, a number", "raised ValueError gestures: invalid published slot catalogue |",
 		"keyboard slots, a number", "raised ValueError config_binding_identity: invalid native keyboard catalogue |",
 		"gesture slots, a text", "raised ValueError gestures: invalid published slot catalogue |",
 		"keyboard slots, a text", "0unjudged |",

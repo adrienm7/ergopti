@@ -58,6 +58,9 @@ _ConfigSnapshot_Decoded() {
 		"decode ui = {}", "{} rows" . P.NoArrays,
 		"decode [ui]", "{} rows" . P.NoArrays,
 		"decode [ui]¶theme = {}", "{ui={theme={}}} rows ui|theme={}/{}/{}/{}" . P.NoArrays,
+		"decode deep = {er = {x = 1}}", "{deep.er={x=1}} rows deep.er|x=1/1/1" . P.NoArrays,
+		'decode "llm.navigation" = {n = 1}', "{={llm.navigation={n=1}}} rows |llm.navigation={n=1}/{n=1}/{n = 1}/{n='1'}" . P.NoArrays,
+		"decode 'ui' = {n = 1}", "{ui={n=1}} rows ui|n=1/1/1" . P.NoArrays,
 		"decode a = 1¶a = 2", "raised ValueError Duplicate TOML semantic assignment |",
 		"decode a", "{} rows" . P.NoArrays,
 		'decode llm = {navigation = {on = "x"}, "a.b" = 2}', "{llm={a.b=2},llm.navigation={on='x'}} rows llm|a.b=2/2/2 llm.navigation|on='x'/'x'/" . '"' . "x" . '"' . P.NoArrays]
@@ -109,7 +112,8 @@ _ConfigSnapshot_Read() {
 		"read again, the journal raising", "0 | cached text | config.snapshot_read still(20,1) admit exists read toml.document_parse still(20,1) toml.document_parse",
 		"read with ConfigTomlDecodeSnapshot replaced", P.Replaced,
 		"read with ConfigMigrateBoot replaced", P.Replaced,
-		"read with _ConfigTomlSnapshotEqual replaced", P.Replaced]
+		"read with _ConfigTomlSnapshotEqual replaced", P.Replaced,
+		"read a missing file twice", "{} | kept cached text | config.snapshot_read admit exists toml.document_parse still(0,0) toml.document_parse forget! config.snapshot_read still(0,0) forget!"]
 }
 
 ; The values asked before the settings are loaded.
@@ -123,6 +127,7 @@ _ConfigSnapshot_Boot() {
 		"boot value after a snapshot of another cache", "0 none; 0 none; 010 | kept cached text |",
 		"boot value after a stretch", '1 dark; 1 3; 110 | kept cached text | config.snapshot_read still(20,1) fits(ui.theme,"dark") config.snapshot_read still(20,1)',
 		"boot value after a stretch and another snapshot", '1 dark; 1 3; 110 | kept cached text | config.snapshot_read still(20,1) fits(ui.theme,"dark") config.snapshot_read still(20,1)',
+		"boot value of a file changed", "refused The early configuration reader lost its admitted cache | cached text | config.snapshot_read still(20,1) admit exists read toml.document_parse still(20,1) toml.document_parse",
 		"boot value that does not fit", '1 light; 1 3; 010 | kept cached text | config.snapshot_read still(20,1) fits(ui.theme,"dark") config.snapshot_read still(20,1)',
 		"boot value of theme", "1light | |",
 		"boot value of bare", "refused Missing required feature manifest default: ui.bare | |",
@@ -152,7 +157,9 @@ _ConfigSnapshot_Shared() {
 
 ; Which values are the same, and who read.
 _ConfigSnapshot_Same() {
-	return ["same as 1", " 1 |",
+	P := ConfigSnapshotPiece
+	return ["who read", "{Asker<Askers=1}{} | | " . P.Whole,
+		"same as 1", " 1 |",
 		"same as 2", " 2 |",
 		"same as 1.0", " 1.0 |",
 		"same as '1'", " '1' |",

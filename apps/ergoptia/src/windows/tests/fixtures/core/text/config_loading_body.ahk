@@ -55,7 +55,7 @@ _ConfigBootReadFailed := false, _ConfigBootRejectedOverrides := 0, _ConfigBootOu
 class Knobs {
 	knob := 1
 }
-Settings() => Map("t", Map("yes", true, "count", 1, "wait", 1, "time_activation_seconds", 1, "word", "w", "act", "a", "list", [], "free", 0, "table", Map("x", 1), "switch", 0, "words", "on", "numbers", 1, "halves", 0.5, "zero", 0, "one", 1, "none", 0, "odd", 0, "nothing", 0), "feats", Map("f", Map("enabled", true, "time_activation_seconds", 0.5, "note", "n", "deep", Map("enabled", false))), "metrics", Map("disabled_apps", Map()), "knobs", Knobs(), "leaf", 5, "hotstrings", Map("personal", Map("known", Map("enabled", true))), "shortcuts", Map("personal", Map("mine", 1), "keyboard", Map()), "action_parameters", Map())
+Settings() => Map("t", Map("yes", true, "count", 1, "wait", 1, "time_activation_seconds", 1, "word", "w", "act", "a", "list", [], "free", 0, "table", Map("x", 1), "switch", 0, "words", "on", "numbers", 1, "halves", 0.5, "zero", 0, "one", 1, "none", 0, "odd", 0, "nothing", 0), "feats", Map("f", Map("enabled", true, "time_activation_seconds", 0.5, "note", "n", "deep", Map("enabled", false))), "metrics", Map("disabled_apps", Map()), "knobs", Knobs(), "leaf", 5, "hotstrings", Map("personal", Map("known", Map("enabled", true))), "shortcuts", Map("personal", Map("mine", 1), "keyboard", Map()), "action_parameters", Map(), "gestures", Map("auto_configure_on_next_start", false))
 Show(Value) {
 	if Value is TOML_Bool
 		return Value.Value ? "yes" : "no"
@@ -143,6 +143,7 @@ Story.One("a setting that takes nothing", Stuck)
 for Header in ["a", "a.b", " a . b ", '"a b".c', "'a.b'.c", '"a\"b"', '""', "", "  ", "a.", ".a", "a..b", "a b", '"a', "a.'b", "é", 5, "a-b_c.1"]
 	Story.One("section " . Type(Header) . " " . Header, Named.Bind(Header))
 Named(Header) => Show(TomlConfigSectionParts(Header)) . " " . TomlConfigManifestPath(Header) . "|" . TomlSectionIsDynamicPersonalNamespace(Header) . "|" . TomlConfigSectionSkipKind(Header)
+Story.One("script slots before any is published", () => Show(TomlConfigScriptSlotCatalogue())), Story.One("tap slots before any is published", () => Show(TomlConfigTapSlotCatalogue()))
 SCRIPT_SHORTCUT_SLOTS := ["one", "two"], _ScriptShortcutBindingPublication := ConfigBindingIdentityScriptPublication(SCRIPT_SHORTCUT_SLOTS), TAP_KEY_ORDER := ["k1", "k2"], TAP_KEY_SCANCODES := Map("k1", 2, "k2", 3), _TapKeyBindingPublication := ConfigBindingIdentityTapPublication(TAP_KEY_ORDER, TAP_KEY_SCANCODES)
 Status(Key) => TomlConfigActionParameterBindingStatus(Key) . " " . TomlConfigActionParameterIsOwned(Key) . " " . TomlConfigForeignOwner("action_parameters", Key)
 Keys := []
