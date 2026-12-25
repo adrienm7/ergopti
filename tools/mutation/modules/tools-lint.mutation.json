@@ -17,7 +17,8 @@
 				"{tools.test}/test-no-pinned-source-reads-lua.cjs",
 				"{tools.test}/test-editor-format-on-save.cjs",
 				"{tools.test}/test-commit-identity.cjs",
-				"{tools.test}/test-commit-scopes.cjs"
+				"{tools.test}/test-commit-scopes.cjs",
+				"{tools.test}/test-pinned-source-read.cjs"
 			]
 		}
 	],
@@ -70,6 +71,27 @@
 			"original": "changed.length",
 			"replacement": "true",
 			"reason": "Only skips reading the index when no mount file changed: the mismatches are the same."
+		},
+		{
+			"file": "{tools}/lint/hex-colours.cjs",
+			"source": "const LISTING_BYTES = 64 * 1024 * 1024;",
+			"original": "64",
+			"replacement": "65",
+			"reason": "Only a git answer as large as the limit itself would tell one huge byte count from another."
+		},
+		{
+			"file": "{tools}/lint/hex-colours.cjs",
+			"source": "const LISTING_BYTES = 64 * 1024 * 1024;",
+			"original": "1024",
+			"replacement": "1025",
+			"reason": "Only a git answer as large as the limit itself would tell one huge byte count from another."
+		},
+		{
+			"file": "{tools}/lint/hex-colours.cjs",
+			"source": "const LISTING_BYTES = 64 * 1024 * 1024;",
+			"original": "1024",
+			"replacement": "1025",
+			"reason": "Only a git answer as large as the limit itself would tell one huge byte count from another."
 		}
 	]
 }

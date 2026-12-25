@@ -1578,6 +1578,14 @@
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-site-artifact.cjs"],
 			"repro": "npm run test:site-artifact"
+		},
+		{
+			"id": "pinned-source-read",
+			"ordinal": 1094,
+			"name": "one definition of a pinned driver source read, on planted files",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-pinned-source-read.cjs"],
+			"repro": "npm run test:pinned-source-read"
 		}
 	]
 }
