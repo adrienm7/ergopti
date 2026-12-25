@@ -51,8 +51,11 @@ while [ "$#" -ge 3 ]; do
 	# The configuration folder itself is no copy: the live ledger would be replaced
 	if [ "$1" -ef "$path" ]; then echo "!same-folder"; exit 1; fi
 	@mkdir@ -p "${path%/*}" || { echo "!$2"; exit 1; }
+	# cp would write inside a folder of this name, and mv would then rename the folder
+	[ ! -d "$path.part" ] || { echo "!$2"; exit 1; }
 	if [ "$3" = - ]; then @cp@ "$1" "$path.part"; else @head@ -c "$3" "$1" >"$path.part"; fi || { @rm@ -f "$path.part"; echo "!$2"; exit 1; }
-	@mv@ -f "$path.part" "$path" || { @rm@ -f "$path.part"; echo "!$2"; exit 1; }
+	# mv puts a file inside a folder of that name, and says it succeeded
+	[ ! -d "$path" ] && @mv@ -f "$path.part" "$path" || { @rm@ -f "$path.part"; echo "!$2"; exit 1; }
 	printf '%s\n' "$2"
 	shift 3
 done

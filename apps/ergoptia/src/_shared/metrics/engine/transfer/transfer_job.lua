@@ -57,7 +57,8 @@ payload=$work/payload
 local PUBLISH_SCRIPT = [[
 set -u
 @cat@ "$1/header" "$1/payload" >"$2.part" || { @rm@ -f "$2.part"; exit 1; }
-@mv@ -f "$2.part" "$2" || { @rm@ -f "$2.part"; exit 1; }
+# mv puts a file inside a folder of that name, and says it succeeded
+[ ! -d "$2" ] && @mv@ -f "$2.part" "$2" || { @rm@ -f "$2.part"; exit 1; }
 ]]
 
 --- Arguments: work folder, transfer file, position of the payload's first byte.

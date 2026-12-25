@@ -290,6 +290,56 @@ local function copy_guard_cases()
 	end)
 end
 
+--- A destination that is already a folder.
+local function folder_cases()
+	--- What a folder holds, hidden files included.
+	local function listing(path) return (select(2, capture("ls -A " .. quote(path)))) end
+
+	it("refuses to export onto a folder, or a link to one, and leaves nothing in it", function(root)
+		local machine = computer(root)
+		assert(machine.keyring.create())
+		machine.add(OLD, LEDGER, "host")
+		assert(capture("mkdir " .. quote(root .. "/taken") .. " && ln -s " .. quote(root .. "/taken") .. " " .. quote(root .. "/link")))
+		for _, name in ipairs({ "taken", "link" }) do
+			local result, reason = outcome(machine.jobs.export, root .. "/" .. name)
+			helpers.assert_eq({ result, reason }, { nil, "publish-failed" }, name)
+			helpers.assert_eq(listing(root .. "/taken"), "", name)
+			helpers.assert_eq(listing(root):find(".part", 1, true), nil, name)
+		end
+	end)
+
+	it("does not count a file as copied when a folder has its name (metrics-backup)", function(root)
+		local Backup = require("metrics.engine.transfer.backup_job")
+		local cases = { folder = "", link = "", ["part folder"] = ".part" }
+		for name, suffix in pairs(cases) do
+			local machine = computer(root .. "/" .. name)
+			local cloud = machine.root .. "/cloud"
+			local taken = cloud .. "/metrics/vault.key" .. suffix
+			assert(capture("mkdir -p " .. quote(cloud .. "/metrics")))
+			if name == "link" then
+				assert(capture("mkdir " .. quote(cloud .. "/elsewhere") .. " && ln -s " .. quote(cloud .. "/elsewhere")
+					.. " " .. quote(taken)))
+			else
+				assert(capture("mkdir " .. quote(taken)))
+			end
+			write(machine.root .. "/vault.key", "the key")
+			local remembered = false
+			local job = Backup.new({
+				read_state = function() return env.json.encode({ folder = cloud }) end,
+				write_state = function() remembered = true return true end, json = env.json,
+				clock = function() return 1 end, vault_state = function() return "unlocked" end,
+				is_sealed = function() return true end, vault_path = function() return machine.root .. "/vault.key" end,
+				devices = function() return {} end, tool = machine.ports.tool, run = machine.ports.run,
+				hotstrings = function() return {} end, log = machine.ports.log,
+			})
+			local result = outcome(job.now)
+			helpers.assert_eq({ result.ok, result.reason, result.copied }, { false, "copy-failed:metrics/vault.key", {} }, name)
+			helpers.assert_eq(remembered, false, name .. ": the day's copy is not recorded")
+			helpers.assert_eq(listing(taken), "", name .. ": nothing was put inside")
+		end
+	end)
+end
+
 --- A transfer file damaged before its payload.
 local function header_cases()
 	it("calls a file cut or changed inside its header damaged, not a mistyped code", function(root)
@@ -332,6 +382,7 @@ function M.register(test_helpers, test_env)
 		header_cases()
 		copy_cases()
 		copy_guard_cases()
+		folder_cases()
 	end)
 end
 
