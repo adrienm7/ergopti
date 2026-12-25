@@ -176,6 +176,20 @@ function readLogs(folder, name) {
 	return { reached: readReached(files.includes(name) ? read(name) : ''), outside };
 }
 
+/** The state of a list of tests: what a source's coverage counts them by. */
+function listDigest(tests) {
+	return digest(tests.map(({ test }) => test).join('\n'));
+}
+
+/**
+ * Whether the coverage kept of a source was measured with these very tests: a
+ * later run for other sources can have settled fewer of them, and then the
+ * numbers name other tests.
+ */
+function isOf(shared, tests) {
+	return shared !== undefined && shared.of === listDigest(tests);
+}
+
 /** Measures which functions each test enters. */
 class Coverage {
 	/** @param {object} parts session, roots, suite, runner, hashes, cache and each of the lane. */
@@ -198,15 +212,20 @@ class Coverage {
 		}));
 		const own = (file) => `coverage:${COVERAGE_FORMAT}:${file}:${this.hashes.get(file)}`;
 		const pair = (file, source) => `${own(file)}:${source.file}:${source.hash}`;
-		const known = (file) =>
-			this.cache.get(own(file)) && wanted.every((source) => this.cache.get(pair(file, source)));
+		const known = (file) => {
+			const tests = this.cache.get(own(file));
+			return tests && wanted.every((source) => isOf(this.cache.get(pair(file, source)), tests));
+		};
 		const left = files.filter((file) => !known(file));
 		if (left.length > 0)
 			await this.fill(left, wanted, (file, tests, loading) => {
 				const mine = tests.filter((test) => test.file === file);
 				const list = mine.map(({ test, ms }) => ({ file, test, ms }));
 				for (const source of wanted)
-					this.cache.set(pair(file, source), share(source, mine, loading));
+					this.cache.set(pair(file, source), {
+						...share(source, mine, loading),
+						of: listDigest(list)
+					});
 				this.cache.set(own(file), list);
 			});
 		for (const file of files) {
@@ -321,4 +340,14 @@ class Coverage {
 	}
 }
 
-module.exports = { Coverage, digest, instrument, readLogs, readReached, recording, share };
+module.exports = {
+	isOf,
+	listDigest,
+	Coverage,
+	digest,
+	instrument,
+	readLogs,
+	readReached,
+	recording,
+	share
+};
