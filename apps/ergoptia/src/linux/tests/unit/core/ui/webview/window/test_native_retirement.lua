@@ -1,4 +1,4 @@
---- tests/unit/core/ui/webview/test_native_retirement.lua
+--- tests/unit/core/ui/webview/window/test_native_retirement.lua
 
 --- ==============================================================================
 --- MODULE: Giving Back What A Window Holds
