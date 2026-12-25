@@ -192,8 +192,7 @@ local function monitor_cases()
 			local see, rows, reducer = topology()
 			local window = 1
 			see()
-			see({ x = 50 })
-			see({ monitor = { id = "B" } })
+			see({ x = 50, monitor = { id = "B" } })
 			restart(see, reducer)
 			window = 3
 			see({ window = window })
