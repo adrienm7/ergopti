@@ -181,12 +181,14 @@ for _LNWS_Callback in ["eligible", "capture"]
 ; A retirement defers for its own reason, then the refresh refuses for its own.
 _LNWS_HeldCase(Within, Change, Reason, Expected, State) {
 	global _LLM_NavEventOwnerReportTimes, _LLM_NavEventOwnerTerminalRouteUnknown
-	Saved := _LLM_NavEventOwnerReportTimes
+	Saved := _LLM_NavEventOwnerReportTimes, Asked := 0, Held := State.Port["list_terminal_held_recipes"]
+	State.Port["list_terminal_held_recipes"] := (Args*) => (Asked += 1, Held.Call(Args*))
 	_LLM_NavEventOwnerReportTimes := Map()
 	try {
 		AssertEqual(Expected, _LNWS_RefreshAcross(State, "list_terminal_held_recipes", Within, Change))
 		_LNAF_AssertReported("Terminal route recipe retirement deferred: " . RTrim(Reason, "."), "the deferral names its step")
 	} finally _LLM_NavEventOwnerReportTimes := Saved
+	AssertEqual(Within || Change == "authority" ? 1 : 0, Asked, "a withdrawn frame asks for no held recipe")
 	AssertTrue(_LLM_NavEventOwnerTerminalRouteUnknown is Map, "an uncertain retirement keeps its frame")
 }
 for _LNWS_Within in [false, true]
