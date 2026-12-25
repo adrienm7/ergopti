@@ -550,6 +550,48 @@
 			"original": "true",
 			"replacement": "false",
 			"reason": "A build-time fact of each adapter entry that no runtime code reads; only the wiring reachability meta test, which reads the source, looks at it."
+		},
+		{
+			"file": "{ergoptia.shared}/diagnostics/engine/control_driver_control.lua",
+			"source": "if a:byte(index) ~= b:byte(index) then diff = diff + 1 end",
+			"original": "+",
+			"replacement": "-",
+			"reason": "only whether the count stayed zero is read, and every other byte moves it away from zero either way"
+		},
+		{
+			"file": "{ergoptia.shared}/diagnostics/engine/control_driver_control.lua",
+			"source": "if a:byte(index) ~= b:byte(index) then diff = diff + 1 end",
+			"original": "1",
+			"replacement": "2",
+			"reason": "only whether the count stayed zero is read"
+		},
+		{
+			"file": "{ergoptia.shared}/diagnostics/engine/control_driver_control.lua",
+			"source": "if type(text) ~= \"string\" or #text == 0 or #text > spec.max_request_bytes then return nil, \"malformed\" end",
+			"original": "0",
+			"replacement": "1",
+			"reason": "no text of zero or one byte decodes to an object, so both stay malformed without an identifier"
+		},
+		{
+			"file": "{ergoptia.shared}/diagnostics/engine/control_driver_control.lua",
+			"source": "if type(text) ~= \"string\" or text == \"\" or #text > spec.max_request_bytes then return nil end",
+			"original": "type(text) ~= \"string\" or text == \"\" or #text > spec.max_request_bytes",
+			"replacement": "false",
+			"reason": "the driver passes its JSON decoder, which answers nil for empty text, refused by the table check that follows"
+		},
+		{
+			"file": "{ergoptia.shared}/diagnostics/engine/control_driver_control.lua",
+			"source": "if type(text) ~= \"string\" or text == \"\" or #text > spec.max_request_bytes then return nil end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the driver JSON decoder answers nil for empty text, so the table check still ignores an empty record"
+		},
+		{
+			"file": "{ergoptia.shared}/diagnostics/engine/control_driver_control.lua",
+			"source": "if type(text) ~= \"string\" or text == \"\" or #text > spec.max_request_bytes then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "an empty record then reaches the driver JSON decoder, which answers nil, so it is still ignored"
 		}
 	]
 }
