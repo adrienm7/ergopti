@@ -1413,7 +1413,7 @@
 				// drawn now and then while the rest is scored, less often as it costs
 				// more, and only under the view that shows them.
 				if (state.tab === DEFAULT_TAB && performance.now() - drawn >= drawEvery) {
-					state.results = E.rank(scored.slice());
+					state.results = E.rank(scored);
 					const began = performance.now();
 					renderOverview();
 					frame.refresh();
@@ -1655,7 +1655,7 @@
 				details: ofLayout(renderDetails),
 				load: ofLayout(renderLoads),
 				chains: ofLayout((result) => {
-					renderNgrams();
+					renderNgrams(result);
 					renderWorst(result);
 					renderClasses(result);
 					renderMovement(result);
@@ -3077,19 +3077,13 @@
 		}
 
 		/**
-		 * The overview's worst n-grams of the layout shown in detail (else the
-		 * best ranked): each bad event's heaviest pairs and trigrams, their keys
-		 * outlined on its board when a row is hovered or focused (worst_groups.js).
+		 * The overview's worst n-grams of the layout shown in detail: each
+		 * bad event's heaviest pairs and trigrams, their keys outlined on its board
+		 * when a row is hovered or focused (worst_groups.js).
+		 * @param {object} result - The layout's analyse() result.
 		 */
-		function renderNgrams() {
-			const result =
-				state.results.find((r) => r.layout.id === state.details) || state.results[0] || null;
+		function renderNgrams(result) {
 			const box = $('la-ngrams-list');
-			if (!result) {
-				box.replaceChildren();
-				$('la-ngrams-board').replaceChildren();
-				return;
-			}
 			const layout = layoutOf(result.layout.id);
 			// Every key uncoloured: the board only shows where the n-gram's keys are.
 			const board = E.layoutKeyboard(layout, result.keyboard, result.profile || undefined);
@@ -3157,13 +3151,13 @@
 		 * QWERTY on every corpus, the layout every mark is an index on): the compared one,
 		 * else that layout analysed once on the same text with the same options
 		 * and scored with the current weights.
-		 * @returns {object|null} An analyse() result; null without a text.
+		 * Called once there are results, so a text is read.
+		 * @returns {object} An analyse() result.
 		 */
 		function referenceResult() {
 			const id = E.referenceLayout();
 			const compared = state.results.find((r) => r.layout.id === id);
 			if (compared) return compared;
-			if (!state.tables || !byId.has(id)) return null;
 			if (!referenceAnalysis || referenceAnalysis.generation !== generation)
 				referenceAnalysis = {
 					generation,
@@ -3185,6 +3179,7 @@
 		 * null when fewer are compared than E.PERCENTILE_MIN_REFERENCES.
 		 */
 		function libraryPercentile(metric, value) {
+			// Stryker disable next-line ConditionalExpression: clearing more often only rebuilds the memo.
 			if (percentileResults !== state.results) {
 				percentileResults = state.results;
 				percentileOf.clear();
@@ -3507,7 +3502,8 @@
 			table.id = `la-table-${name}`;
 			wrap.append(table);
 			section.append(title, wrap);
-			const sortOf = () => state.tabSorts[name] || { key: 'rank', descending: false };
+			// Before a column is chosen, rankingTable sorts by rank.
+			const sortOf = () => state.tabSorts[name] || {};
 			const draw = (target) =>
 				rankingTable(target, rows, metricIds, sortOf(), (sort) => {
 					state.tabSorts[name] = sort;
