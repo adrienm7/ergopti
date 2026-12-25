@@ -1391,7 +1391,7 @@
 		},
 		{
 			"id": "svelte-site-behaviour",
-			"ordinal": 1097,
+			"ordinal": 1098,
 			"name": "the website and the promo film logic behave as their tests state",
 			"cmd": "node",
 			"args": ["tools/test/test-svelte-site-behaviour.cjs"],
@@ -1399,7 +1399,7 @@
 		},
 		{
 			"id": "js-ci-jobs-install-packages",
-			"ordinal": 1098,
+			"ordinal": 1099,
 			"name": "every CI job installs the npm packages its scripts load before it starts them",
 			"cmd": "node",
 			"args": ["tools/test/test-ci-jobs-install-packages.cjs"],
@@ -1408,7 +1408,7 @@
 		},
 		{
 			"id": "js-stress-conditions",
-			"ordinal": 1099,
+			"ordinal": 1100,
 			"name": "a stress round without network keeps its environment behind a sudo that drops it",
 			"cmd": "node",
 			"args": ["tools/test/test-stress-conditions.cjs"],
@@ -1417,7 +1417,7 @@
 		},
 		{
 			"id": "corpus-replayed",
-			"ordinal": 1100,
+			"ordinal": 1101,
 			"name": "shared tables: each is read by a check and replayed on every OS, or the ledger says why not",
 			"cmd": "node",
 			"args": ["tools/test/test-corpus-replayed.cjs"],
@@ -1425,7 +1425,7 @@
 		},
 		{
 			"id": "windows-receiving-census",
-			"ordinal": 1101,
+			"ordinal": 1102,
 			"name": "the census of the Windows receiving scenarios names every case, in order",
 			"cmd": "node",
 			"args": ["tools/test/test-windows-receiving-census.cjs"],
@@ -1434,7 +1434,7 @@
 		{
 			"id": "lua-and-nil-or",
 			"always": true,
-			"ordinal": 1102,
+			"ordinal": 1103,
 			"name": "Lua `and nil or` is no ternary (a success never carries the error text of its failure)",
 			"cmd": "node",
 			"args": ["tools/test/test-lua-and-nil-or.cjs"],

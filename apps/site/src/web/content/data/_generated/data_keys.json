@@ -87895,11 +87895,11 @@
 			"unit": null
 		},
 		"counts.tests.js_checks": {
-			"value": 1102,
+			"value": 1103,
 			"unit": null
 		},
 		"counts.tests.linux_lua_files": {
-			"value": 2144,
+			"value": 2145,
 			"unit": null
 		},
 		"counts.tests.macos_lua_files": {

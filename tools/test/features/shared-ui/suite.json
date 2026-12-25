@@ -1224,7 +1224,7 @@
 		},
 		{
 			"id": "ui-pages-behaviour",
-			"ordinal": 1034,
+			"ordinal": 1035,
 			"name": "the shared pages, page scripts and page strings behave as their tests state",
 			"cmd": "node",
 			"args": ["tools/test/test-ui-pages-behaviour.cjs"],
@@ -1232,7 +1232,7 @@
 		},
 		{
 			"id": "layouts-format-behaviour",
-			"ordinal": 1036,
+			"ordinal": 1037,
 			"name": "the layouts web emulation and the layout source loader keep the behaviour their unit tests state",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": [
@@ -1244,7 +1244,7 @@
 		},
 		{
 			"id": "corpus-package",
-			"ordinal": 1085,
+			"ordinal": 1086,
 			"name": "@ergopti/corpus names the languages, folders and files its catalog holds, lists every licensed code text and refuses an unknown language",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["--test", "packages/analysis/corpus/tests/common/unit/*.test.js"],
@@ -1252,7 +1252,7 @@
 		},
 		{
 			"id": "optimizer-package",
-			"ordinal": 1087,
+			"ordinal": 1088,
 			"name": "@ergopti/optimizer: the real Optimiser page, its runner, worker and answers act as a reader sees them, and the search keeps its rules from one trial to the next",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["--test", "packages/analysis/optimizer/tests/*/unit/*.test.js"],
@@ -1260,7 +1260,7 @@
 		},
 		{
 			"id": "analyzer-comparer-behaviour",
-			"ordinal": 1093,
+			"ordinal": 1094,
 			"name": "the Comparer's real page shows, saves and hands over what its reader asks",
 			"cmd": "node",
 			"args": ["tools/test/test-analyzer-comparer-behaviour.cjs"],
@@ -1268,7 +1268,7 @@
 		},
 		{
 			"id": "analyzer-package",
-			"ordinal": 1094,
+			"ordinal": 1095,
 			"name": "@ergopti/analyzer measures, plans and scores small layouts as its documentation defines, metric by metric and analyser by analyser",
 			"cmd": "node",
 			"args": ["--test", "packages/analysis/analyzer/tests/common/unit/*/*.test.cjs"],
@@ -1276,7 +1276,7 @@
 		},
 		{
 			"id": "ergotype-behaviour",
-			"ordinal": 1095,
+			"ordinal": 1096,
 			"name": "the typing trainer and the diagnostics, versions and first-run pages keep every behaviour their tests state",
 			"cmd": "node",
 			"args": ["tools/test/test-ergotype-behaviour.cjs"],
@@ -1284,7 +1284,7 @@
 		},
 		{
 			"id": "editor-package",
-			"ordinal": 1096,
+			"ordinal": 1097,
 			"name": "the layout editor package sources behave as their formats and docs say",
 			"cmd": "node",
 			"args": ["tools/test/test-editor-package.cjs"],
