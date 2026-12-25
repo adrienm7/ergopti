@@ -30,6 +30,8 @@ const NOT_GENERATORS = {
 	'codegen/new-driver.js': 'scaffolds a new driver tree once, on request',
 	'codegen/codegen-competitors-readme.cjs':
 		'rewrites one marked section of hand-written READMEs; test-competitors.cjs fails when a section is stale',
+	'codegen/codegen-platform-status.cjs':
+		'rewrites the marked words of hand-written documents; test-platform-status.cjs fails when one is stale',
 	'codegen/codegen-site-history.cjs':
 		'writes the ignored site history from the Git log, which changes with every commit, at build time only',
 	'codegen/codegen-config-schema-metrics.cjs':
