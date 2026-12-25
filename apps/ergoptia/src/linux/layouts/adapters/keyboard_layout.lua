@@ -170,7 +170,6 @@ local function current_cohort(cached)
 		cohort.revoked = true
 		return nil
 	end
-	if _table ~= cohort.built then return refuse() end
 	if cohort.receipt then
 		if XkbCapture.inverse_table ~= inverse_table or XkbCapture.inverse_current ~= cohort.check then return refuse() end
 		local ok, current = pcall(cohort.check, cohort.receipt, cached)
