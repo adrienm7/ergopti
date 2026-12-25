@@ -778,8 +778,7 @@ KLWV_OnWebMessage(which, Epoch, sender, args) {
 								KLWV_SendCacheReset(which, Epoch, ResetId, false)
 								return
 						}
-						if KLWV_IsCurrent(which, Epoch)
-								KLWV.windows[which]["full_build_done"] := false
+						entry["full_build_done"] := false
 						try LoggerDebug("Keystats", "KLWV_OnWebMessage: dashboard caches purged.")
 						if !_KLWV_OwnsMessage(which, entry, Epoch, View, HasNavigation, NavigationUrl)
 								return
@@ -870,7 +869,7 @@ KLWV_OnRangeBuildTerminal(which, Epoch, request_id, status, stage := "") {
 				KLPF_DeletePrivateStage(stage)
 				return KLWV_SendRangeTerminal(which, Epoch, request_id, status)
 		}
-		if (stage = "") || !FSExists(stage)
+		if !FSExists(stage)
 				return KLWV_SendRangeTerminal(which, Epoch, request_id, "failed")
 		; Native execution is observed without waiting: WebView performs the file read,
 		; JSON parse and range render in its own process, not on the keyboard thread.
@@ -1228,8 +1227,7 @@ KLWV_InjectI18n(which, ExpectedEpoch := 0) {
 		locale_code := I18nGetLocale()
 		json_path := _SharedDir . "\core\i18n\data\locales\" . locale_code . ".json"
 		json_str := "{}"
-		if FileExist(json_path)
-				try json_str := FileRead(json_path, "UTF-8")
+		try json_str := FileRead(json_path, "UTF-8")
 		; Strip UTF-8 BOM if present — FileRead may leave it in.
 		if (SubStr(json_str, 1, 1) = Chr(0xFEFF))
 				json_str := SubStr(json_str, 2)
@@ -1385,8 +1383,7 @@ KLWV_DelayedFirstPush(which, Epoch, attempt := 0) {
 						KLWV_OnFirstBuildTerminal.Bind(which, Epoch, attempt))
 				return
 		}
-		FirstPaintOk := KLWV_FirstPaintPush(which, Epoch)
-		if !FirstPaintOk {
+		if !KLWV_FirstPaintPush(which, Epoch) {
 				KLWV_ScheduleFirstPaintRetry(which, Epoch, attempt, "push failed")
 				return
 		}
@@ -1395,9 +1392,8 @@ KLWV_DelayedFirstPush(which, Epoch, attempt := 0) {
 				return false
 		; Phase 2 — full historical build in a deferred timer (2 s later).
 		; Provides the historical n-gram tables without blocking the first paint.
-		if FirstPaintOk
-				KLWV_ArmFullBuildTimer(KLWV_DelayedFullBuild.Bind(which, Epoch, 0),
-						-KLWV.FULL_BUILD_DELAY_MS)
+		KLWV_ArmFullBuildTimer(KLWV_DelayedFullBuild.Bind(which, Epoch, 0),
+				-KLWV.FULL_BUILD_DELAY_MS)
 }
 
 KLWV_FullRetryBlocksIngest(entry) {

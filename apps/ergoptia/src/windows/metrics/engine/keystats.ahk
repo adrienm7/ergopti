@@ -734,7 +734,6 @@ KL_FlushBuffer(PublishGuard := unset, &DeferredByActiveFlush := false, ClosedOnl
 		Critical(previous_critical)
 	}
 
-	Published := false
 	try {
 		Published := _KL_PublishBufferSnapshot(
 			Snapshot, AttemptFlushTick, PublishGuard?, PreviousFlushTime, &Dropped)
@@ -765,10 +764,7 @@ _KL_PublishBufferSnapshot(Snapshot, AttemptFlushTick, PublishGuard := unset, Pre
 	for _, ev in Snapshot.Events {
 		meta := ev[3]
 		if !(meta is Map) || !meta.Has("s") || !meta["s"] {
-			d := ev[2]
-			if (d > KeystatsConst.WPM_MAX_DELAY_MS)
-				d := KeystatsConst.WPM_MAX_DELAY_MS
-			total_time_ms += d
+			total_time_ms += Min(ev[2], KeystatsConst.WPM_MAX_DELAY_MS)
 			total_chars += 1
 		}
 	}
@@ -912,14 +908,13 @@ KL_LogHotstringSuggestedGuarded(trigger, replacement, h_type, PublishGuard,
     if !Keystats.initialized
         return false
     app := (app_name != "") ? app_name : Keystats.session_app
-    RejectedBySuspend := false
     return KL_AppendLog(Map(
         "type",        "hotstring_suggested",
         "app",         app,
         "trigger",     trigger,
         "replacement", replacement,
         "h_type",      KL_HotstringFamily(h_type)
-    ), &RejectedBySuspend, PublishGuard, PublishCommit)
+    ), , PublishGuard, PublishCommit)
 }
 
 ; Logs that a previously-suggested hotstring tooltip was dismissed without
@@ -1105,8 +1100,6 @@ KL_BootstrapDataSql() {
 KL_Init(metrics_dir, DeferIngest := false) {
     if Keystats.initialized
 		return true
-
-    KL_MkdirP(metrics_dir)
 
     obj := KL_ResolveDevice(metrics_dir)
     Keystats.device_obj := obj

@@ -1747,6 +1747,8 @@ global _AhkSubDir := ""
 #Include unit/metrics/engine/privacy/test_text_cipher.ahk
 #Include unit/metrics/engine/privacy/test_vault.ahk
 #Include unit/metrics/engine/privacy/test_filtered_windows.ahk
+#Include unit/metrics/engine/privacy_edges/test_journal_edges.ahk
+#Include unit/metrics/engine/privacy_edges/test_filter_edges.ahk
 #Include unit/metrics/engine/privacy/test_transfer.ahk
 #Include unit/metrics/engine/privacy/test_held_transfer_file.ahk
 #Include unit/metrics/engine/privacy/test_backup_rules.ahk
@@ -1798,6 +1800,7 @@ global _AhkSubDir := ""
 #Include unit/metrics/engine/apps/test_category_records.ahk
 #Include unit/metrics/engine/apps/test_category_life.ahk
 #Include unit/metrics/engine/apps/test_category_steps.ahk
+#Include unit/metrics/engine/apps/test_category_vocabulary.ahk
 #Include unit/metrics/engine/apps/test_category_deferred_pause.ahk
 #Include unit/metrics/engine/reader/test_reader.ahk
 #Include unit/metrics/engine/reader/test_manifest_contract.ahk
@@ -1911,6 +1914,9 @@ global _AhkSubDir := ""
 #Include unit/metrics/engine/view/test_host_lifecycle.ahk
 #Include unit/metrics/engine/view/test_page_messages.ahk
 #Include unit/metrics/engine/view/test_page_ranges.ahk
+#Include unit/metrics/engine/view_edges/test_page_steps.ahk
+#Include unit/metrics/engine/view_edges/test_page_budgets.ahk
+#Include unit/metrics/engine/view_edges/test_page_limits.ahk
 #Include unit/metrics/engine/view/test_page_delivery.ahk
 #Include unit/metrics/engine/view/test_first_paint.ahk
 #Include unit/metrics/engine/view/test_ingest_notices.ahk
