@@ -46,11 +46,10 @@ CountDynamicSection(SectionName) {
 				case "DateFr", "DateLongFr", "Date", ConfigLeaf.DATE_FR, ConfigLeaf.DATE_LONG_FR, "date":
 						Count := 1
 				case "PhonePrefixes", ConfigLeaf.PHONE_PREFIXES:
-						N := 0
 						if !_DynHS_CompletesPhone(Phone) {
-								if StrLen(Phone) >= 2
-										N += 1  ; the example number keeps only phone[1:2]+★
+								N := 1  ; the example number keeps only phone[1:2]+★
 						} else {
+								N := 0
 								if StrLen(Phone) >= 2
 										N += 2  ; phone[1:2]+★ and +33+phone[1:2]
 								if StrLen(Phone) >= 4
@@ -99,8 +98,6 @@ _SetPersonalDefaultSection(SecName, PersonalMenu, TomlData, DefaultChild, Disamb
 			DefaultChild, Map("personal_default_label", (*) => _PrevDefaultLabel))
 		NewCaption := MenuRenderer_GroupRow("hotstring_personal_default_parent", "personal_default_caption",
 			DefaultChild, Map("personal_default_label", (*) => NewLabel))
-		if !(OldCaption is Map) || !(NewCaption is Map)
-			return false
 		Checked := (SecName == "") ? t("menu.hotstrings.default_none")
 				: (TomlData["sections"].Has(SecName) ? DisambiguatedLabels[SecName] : "")
 		if !MenuRenderer_RepaintTemplateChild(DefaultChild, PersonalMenu, OldCaption, NewCaption, Checked,
@@ -196,8 +193,6 @@ _ParseExtTomlSections(FilePath) {
 }
 _HS_BubbleSort(Array) {
 	n := Array.Length
-	if (n < 2)
-		return
 	Loop n - 1 {
 		i := A_Index
 		Loop n - i {
@@ -259,7 +254,7 @@ MenuSectionTitle(Text) {
 ; @param TomlData {Map} Parsed personal_hotstrings.toml (ReadPersonalToml shape).
 ; @returns {Map} SecName -> disambiguated description string.
 _HS_BuildDisambiguatedSectionLabels(TomlData) {
-		Seen := Map(), Used := Map()
+		Used := Map()
 		; AHK Menu.Add matches labels without regard to case.
 		Used.CaseSense := false
 		Out := Map()
@@ -267,13 +262,10 @@ _HS_BuildDisambiguatedSectionLabels(TomlData) {
 				if (SecName == "-" or !TomlData["sections"].Has(SecName))
 						continue
 				Desc := TomlData["sections"][SecName]["description"]
-				Ordinal := (Seen.Has(Desc) ? Seen[Desc] : 0) + 1
-				Candidate := Ordinal > 1 ? Desc . " #" . Ordinal : Desc
-				while Used.Has(Candidate) {
-						Ordinal := Max(2, Ordinal + 1)
-						Candidate := Desc . " #" . Ordinal
-				}
-				Seen[Desc] := Ordinal
+				Ordinal := 1
+				Candidate := Desc
+				while Used.Has(Candidate)
+						Candidate := Desc . " #" . ++Ordinal
 				Used[Candidate] := true
 				Out[SecName] := Candidate
 		}
