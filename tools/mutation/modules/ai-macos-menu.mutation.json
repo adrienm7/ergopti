@@ -98,6 +98,55 @@
 			"original": "nil, nil",
 			"replacement": "nil",
 			"reason": "Indexing both tables with a nil index yields the same two nils."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/panels/trigger_panel.lua",
+			"source": "local snapshot = { owner = settings_mgr, generation = 0, value = state[key],",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A snapshot that kept its initial generation is blocked, and nothing admits a blocked one."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/panels/trigger_panel.lua",
+			"source": "paused = true, blocked = true }",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Success overwrites both flags and a failure leaves the snapshot blocked either way."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/panels/trigger_panel.lua",
+			"source": "snapshot.generation = core.generation + (runtime and runtime.generation or 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Without a runtime snapshot the row is blocked, so its generation is never compared."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/panels/trigger_panel.lua",
+			"source": "snapshot.blocked = true",
+			"original": "snapshot.blocked = true",
+			"replacement": "do end",
+			"reason": "The snapshot starts blocked, so a failure stays blocked without this write."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/python_runtime_offer.lua",
+			"source": "_pending_state = nil",
+			"original": "_pending_state = nil",
+			"replacement": "do end",
+			"reason": "Every offer overwrites the pending state before the dialog work reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/owned_runtime_install.lua",
+			"source": "if ok == true then record(journal, count, M.OUTCOME.INSTALLED)",
+			"original": "ok == true",
+			"replacement": "false",
+			"reason": "Only a repair reaches this with a success, and a repair has no journal to record into."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/owned_runtime_install.lua",
+			"source": "if ok == true then record(journal, count, M.OUTCOME.INSTALLED)",
+			"original": "record(journal, count, M.OUTCOME.INSTALLED)",
+			"replacement": "do end",
+			"reason": "Only a repair reaches this with a success, and a repair has no journal to record into."
 		}
 	]
 }
