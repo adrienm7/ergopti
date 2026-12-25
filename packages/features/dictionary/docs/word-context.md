@@ -60,6 +60,11 @@ How to read it:
 - The next letter, for key areas that follow it: the likeliest one is right for
   61.0 % of the letters in French and 58.4 % in English, and the right one is
   among three for 80.1 % and 78.1 %.
+- Letters wrong after typing, with simulated touches spread around each key (a
+  slip in one French word out of five): 5.1 % with the nearest key alone, 1.5 %
+  when the areas follow the next letter, 1.1 % with the correction too. In French
+  news: 5.1, 2.2 and 1.9 %. The engine is told the true spread, which a phone does
+  not know, and real touches also lean to one side.
 - Telling a correction where the finger fell helps little: of the words with a
   simulated slip, 63.0 % are repaired against 62.2 % in French, 77.0 % against
   75.3 % in English.

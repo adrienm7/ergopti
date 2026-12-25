@@ -19,6 +19,8 @@ default on Windows, macOS and Linux.
   word forms and subtitle frequencies in one table, licence read in the
   archive's README. Its 33 MB table is not committed; the build pins it by
   SHA-256 and the raw download lives in the gitignored `.scratch/`.
+- Lexique writes « oe » where French writes « œ »: the build restores it (cœur,
+  œil, œdème) and leaves moelle or coexister, so `coeur` is corrected to `cœur`.
 - 12dicts is public domain; the AGID notice its inflections carry ships beside
   the dictionary (`en_agid_licence.txt`). The OpenSubtitles counts are already
   in the repository and only rank the 12dicts words: a subtitle typo never
@@ -81,6 +83,8 @@ correct anything.
    between two forms of one letter, 5 for a transposition, 5 for a doubled
    letter added or dropped, 15 otherwise. The best must reach zipf10 30 and
    beat the second by 10, or nothing happens (`chein`: chien / chemin).
+   A word stopped before its end is left alone: the most frequent longer word it
+   starts competes at a cost of 15 (`bonj` stays, `toujour` gives `toujours`).
 4. The output keeps the typed case shape (lower, Title, UPPER).
 
 The correction is sent as a hotstring of the autocorrection kind: same burst
@@ -168,7 +172,7 @@ its own hot-path segment.
 
 ## Known limits
 
-- Lexique keeps frequent subtitle spellings as words (`ca`, `coeur`): the layer
+- Lexique keeps frequent subtitle spellings as words (`ca`): the layer
   leaves them alone; the French autocorrection catalogue owns those.
 - Two edits and real-word errors (`ces` for `ses`) are out of scope: they need
   context, which is the AI layer's job.

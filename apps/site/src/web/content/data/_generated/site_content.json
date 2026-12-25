@@ -4260,6 +4260,33 @@
 						"source": "packages/features/dictionary/src/common/engine/init.lua"
 					},
 					{
+						"name": "_unfinished_word",
+						"kind": "function",
+						"signature": "_unfinished_word(key, languages)",
+						"description": "The most frequent longer word that letters start, or nil: the user may have\nstopped before its end.",
+						"params": [
+							{
+								"name": "key",
+								"type": "string",
+								"optional": false,
+								"description": "Folded typed word."
+							},
+							{
+								"name": "languages",
+								"type": "table",
+								"optional": false,
+								"description": ""
+							}
+						],
+						"returns": {
+							"type": "string|nil,",
+							"description": "number|nil The word and its zipf10."
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/dictionary/src/common/engine/init.lua"
+					},
+					{
 						"name": "correct",
 						"kind": "function",
 						"signature": "correct(typed, active)",

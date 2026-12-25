@@ -696,6 +696,41 @@
 			"before": "fot",
 			"touches": [4, 1.5, 8.5, 0.5, 4.5, 0.5],
 			"answer": ["edit", "for"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "coeur",
+			"answer": ["accent", "cœur"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "Soeur",
+			"answer": ["accent", "Sœur"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "bonj",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "toujour",
+			"answer": ["edit", "toujours"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "moelle",
+			"answer": []
 		}
 	],
 	"learning": [

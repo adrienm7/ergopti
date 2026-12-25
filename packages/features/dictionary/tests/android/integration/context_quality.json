@@ -3,21 +3,22 @@
 	"fr": {
 		"at_least": {
 			"next_first": 20.6,
-			"next_in_three": 32.8,
-			"keys_saved_one": 32.5,
-			"keys_saved_three": 41.8,
+			"next_in_three": 32.9,
+			"keys_saved_one": 32.7,
+			"keys_saved_three": 41.9,
 			"repaired": 79,
 			"next_letter_first": 61.0
 		},
 		"at_most": {
 			"made_another_word": 2.1,
-			"right_words_changed": 5
+			"right_words_changed": 5,
+			"wrong_letters_noisy": 1.1
 		}
 	},
 	"en": {
 		"at_least": {
-			"next_first": 19.7,
-			"next_in_three": 31.7,
+			"next_first": 19.8,
+			"next_in_three": 31.8,
 			"keys_saved_one": 33.4,
 			"keys_saved_three": 43,
 			"repaired": 75.5,
@@ -25,7 +26,8 @@
 		},
 		"at_most": {
 			"made_another_word": 2.5,
-			"right_words_changed": 13
+			"right_words_changed": 13,
+			"wrong_letters_noisy": 1.2
 		}
 	}
 }

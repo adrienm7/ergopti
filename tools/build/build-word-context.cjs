@@ -37,6 +37,7 @@ const path = require('node:path');
 const zlib = require('node:zlib');
 const { parse } = require('smol-toml');
 
+const { withLigature } = require('./build-dictionaries.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 
 const LANGUAGES_DIR = repoPaths.abs('dictionary.package', 'catalog/languages');
@@ -63,16 +64,18 @@ const sha256 = (data) => crypto.createHash('sha256').update(data).digest('hex');
  * Splits a text into words and context marks.
  * @param {string} text The text.
  * @param {string[]} elisions What stands before an apostrophe as a word of its own.
+ * @param {boolean} ligature Whether the language writes « œ ».
  * @returns {string[]} Words with their capitals, START and BREAK marks; starts with START.
  */
-function tokenise(text, elisions) {
+function tokenise(text, elisions, ligature) {
 	const tokens = [START];
 	const pattern = /\p{L}+(?:’\p{L}+)*’?|\d+|[.!?…:;]+|[,()«»"“”–—]/gu;
 	for (const [match] of text.normalize('NFC').replace(/['ʼ]/g, '’').matchAll(pattern)) {
 		if (/^[.!?…:;]/.test(match)) tokens.push(START);
 		else if (!/^\p{L}/u.test(match)) tokens.push(BREAK);
 		else {
-			let rest = match;
+			// Half of the corpus writes « soeur »: both spellings are one word.
+			let rest = ligature ? withLigature(match) : match;
 			for (let cut = rest.indexOf('’'); cut > 0; cut = rest.indexOf('’')) {
 				if (!elisions.includes(rest.slice(0, cut).toLowerCase())) break;
 				tokens.push(rest.slice(0, cut + 1));
@@ -323,14 +326,15 @@ function render(language, source, vocabulary, pairs, triples) {
  * @returns {{context: string, heldOut: string}} The two files.
  */
 function buildLanguage(language, source, lines, constants) {
-	const { elisions, stock_names: stock } = constants.languages[language];
+	const { elisions, ligature, stock_names: stock } = constants.languages[language];
 	const names = new Set(stock);
 	const refused = new Set([...stock, ...readWords(source.never_suggested)]);
 	const learned = [];
 	const aside = [];
 	for (const line of lines) {
-		const tokens = tokenise(line, elisions);
-		if (isHeldOut(tokens, constants.held_out, names)) aside.push(line);
+		const tokens = tokenise(line, elisions, ligature);
+		if (isHeldOut(tokens, constants.held_out, names))
+			aside.push(ligature ? line.replace(/\p{L}+/gu, withLigature) : line);
 		else learned.push(tokens);
 	}
 	const counts = countWords(learned);

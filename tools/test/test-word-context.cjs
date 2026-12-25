@@ -140,6 +140,7 @@ function figures(text) {
 		repaired: number('correct NORMAL', 'repaired'),
 		made_another_word: number('correct NORMAL', 'made another word'),
 		next_letter_first: number('next letter', 'likeliest'),
+		wrong_letters_noisy: number('noise 0.24, areas 1.0', 'after correction'),
 		right_words_changed: number('correct NORMAL', 'right words changed')
 	};
 }

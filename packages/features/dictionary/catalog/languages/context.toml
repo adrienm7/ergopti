@@ -30,6 +30,9 @@ cost_doubled = 4
 cost_swapped = 5
 cost_missing = 9
 cost_other = 18
+# A word stopped before its end (« bonj »): the longer word it starts competes
+# at this cost, and wins by leaving it alone.
+cost_unfinished = 15
 # An apostrophe left out: « jai », « quil », « dont » in English.
 cost_apostrophe = 2
 # Where the finger fell, when it is known: a letter costs this for each square
@@ -88,11 +91,13 @@ sentences = 2000
 key_word_min_length = 4
 
 [languages.fr]
+ligature = true
 elisions = ["c", "d", "j", "jusqu", "l", "lorsqu", "m", "n", "puisqu", "qu", "quoiqu", "s", "t"]
 # First names and places the authors of the sentences use everywhere: « Tom » is
 # in one sentence out of ten.
 stock_names = ["boston", "john", "ken", "marie", "mary", "sami", "tom", "yanni", "ziri"]
 
 [languages.en]
+ligature = false
 elisions = []
 stock_names = ["boston", "fadil", "jack", "john", "john’s", "layla", "layla’s", "mary", "mary’s", "rima", "sami", "sami’s", "skura", "tom", "tom’s", "yanni", "yanni’s", "ziri", "ziri’s"]
