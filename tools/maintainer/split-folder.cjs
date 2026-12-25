@@ -12,9 +12,13 @@
  *
  * USAGE:
  *   npm run split:folder -- --map <file.tsv> [--apply] [--touched <file>]
+ *   npm run split:folder -- --range <base>..<tip> [--apply] [--touched <file>]
  *   --map      rows of `old path<TAB>new path`. An old path may hold one `*` in
  *              its last segment; the new side is then a folder ending in `/`.
  *              An exact row wins over a `*` row, and the first `*` row wins.
+ *   --range    takes the map from Git's renames in a range already merged here. A
+ *              file the range does not know follows its neighbors; when they went to
+ *              several folders it stays and is listed.
  *   --touched  writes the rewritten paths, one per line, for an exact `git add`.
  *
  * FEATURES & RATIONALE:
@@ -41,306 +45,13 @@ const { spawnSync } = require('node:child_process');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { globToRegExp, readText } = require('../lib/literal-ratchet.cjs');
 const { gitPaths } = require('../lib/git-paths.cjs');
-const { outsideHistory } = require('./move-folder.cjs');
+const { parseMap, planSplit, rowsOfRange } = require('../lib/path-moves.cjs');
+const { bareMentions, emptied, rewriteFile, rootedPatterns } = require('../lib/path-rewrites.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;
-/** What a reference may leave out of a script's name. */
-const IMPLIED_EXTENSIONS = ['.cjs', '.js', '.mjs', '.json'];
 const posix = path.posix;
-
-/**
- * Reads the rows of a move map.
- * @param {string} text Its content; blank lines and lines opened by # are skipped.
- * @returns {{from: string, to: string}[]} The rows, in order.
- * @throws {Error} On a malformed row or a path given twice.
- */
-function parseMap(text) {
-	const rows = [];
-	const seen = new Set();
-	for (const [index, line] of text.split('\n').entries()) {
-		if (!line.trim() || line.startsWith('#')) continue;
-		const cells = line.split('\t');
-		const [from, to] = cells;
-		const at = `line ${index + 1}`;
-		if (cells.length !== 2 || !from || !to)
-			throw new Error(`${at}: expected "old path<TAB>new path".`);
-		if (seen.has(from)) throw new Error(`${at}: ${from} is given twice.`);
-		seen.add(from);
-		if (posix.dirname(from).includes('*') || from.split('*').length > 2)
-			throw new Error(`${at}: one * at most, in the last segment.`);
-		if (from.includes('*') !== to.endsWith('/'))
-			throw new Error(`${at}: a * row, and only a * row, goes to a folder ending in "/".`);
-		rows.push({ from, to });
-	}
-	return rows;
-}
-
-/**
- * The place of every file the map moves, tracked or already moved.
- * @param {{from: string, to: string}[]} rows The map.
- * @param {string[]} tracked Repository-relative tracked files.
- * @returns {{places: Map<string, string>, moves: {from: string, to: string}[]}}
- *   `places` gives old to new for the references; `moves` the files still to move.
- * @throws {Error} When two files take one place, or a file sits at both places.
- */
-function planSplit(rows, tracked) {
-	const present = new Set(tracked);
-	const exact = rows.filter((row) => !row.from.includes('*'));
-	const globs = rows
-		.filter((row) => row.from.includes('*'))
-		.map((row) => ({ ...row, dir: posix.dirname(row.from), re: globToRegExp(row.from) }));
-	const places = new Map(exact.map((row) => [row.from, row.to]));
-	for (const file of tracked) {
-		if (places.has(file)) continue;
-		const row = globs.find(({ dir, re }) => posix.dirname(file) === dir && re.test(file));
-		if (row) places.set(file, row.to + posix.basename(file));
-	}
-	// A file moved earlier by a * row keeps its old name known to late references.
-	for (const { from, to, re } of globs)
-		for (const file of tracked) {
-			if (`${posix.dirname(file)}/` !== to) continue;
-			const old = `${posix.dirname(from)}/${posix.basename(file)}`;
-			if (re.test(old) && !places.has(old)) places.set(old, file);
-		}
-	const owners = new Map();
-	const moves = [];
-	for (const [from, to] of places) {
-		if (owners.has(to)) throw new Error(`${from} and ${owners.get(to)} both go to ${to}.`);
-		owners.set(to, from);
-		if (!present.has(from)) {
-			if (!present.has(to)) throw new Error(`${from}: neither it nor ${to} is tracked.`);
-			continue;
-		}
-		if (present.has(to)) throw new Error(`${from} and ${to} both exist: merge them by hand.`);
-		moves.push({ from, to });
-	}
-	return { places, moves };
-}
-
-/**
- * Finds a moved file from a reference that may omit its extension.
- * @param {Map<string, string>} places Old to new.
- * @param {string} old The path as referenced.
- * @returns {string|null} The new path, spelled as the reference was, or null.
- */
-function placeOf(places, old) {
-	if (places.has(old)) return places.get(old);
-	for (const extension of IMPLIED_EXTENSIONS) {
-		const to = places.get(old + extension);
-		if (to) return to.slice(0, -extension.length);
-	}
-	return null;
-}
-
-/** A path without the punctuation a sentence puts after it. */
-function splitTail(text) {
-	const tail = /[./]*$/.exec(text)[0];
-	return [text.slice(0, text.length - tail.length), tail];
-}
-
-/** A text as a literal inside a regular expression. */
-const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-
-/**
- * The spellings of a file of one folder that start at the repository root or at
- * a path id. Each pattern captures what stands before the name, then the name.
- * @param {string} folder The crowded folder.
- * @param {Record<string, string>} ids Path ids and their folders.
- * @returns {{re: RegExp, whole: boolean}[]} `whole` when the folder itself is
- *   part of the match, so the new path may leave it.
- */
-function spellings(folder, ids) {
-	const at = escapeRegExp(folder);
-	const next = '\\k<q>\\s*,\\s*\\k<q>';
-	const pieces = (dir) => dir.split('/').map(escapeRegExp).join(`(?:/|${next})`);
-	const root = '\\$ROOT/|\\$\\{ROOT\\}/|\\$repo_root/';
-	const name = '(?<name>[\\w.@-]+)';
-	const list = [
-		{ re: `(?<head>(?<![\\w@$.\\-/])(?:\\./)?)${at}/${name}`, whole: true },
-		{ re: `(?<head>${root})${at}/${name}`, whole: true },
-		{ re: `(?<head>(?<q>['"])${pieces(folder)}${next})${name}(?=\\k<q>)` }
-	];
-	for (const [id, dir] of Object.entries(ids)) {
-		// An id of a folder above reaches the file through the folders between.
-		if (folder !== dir && !folder.startsWith(`${dir}/`)) continue;
-		const between = folder.slice(dir.length + 1);
-		const slash = between ? `${escapeRegExp(between)}/` : '';
-		const listed = between ? `${pieces(between)}(?:/|${next})` : '';
-		const key = escapeRegExp(id);
-		list.push(
-			{ re: `(?<head>\\{${key}\\}/${slash})${name}` },
-			{ re: `(?<head>(?:rel|abs)\\(['"]${key}['"]\\)\\}/${slash})${name}` },
-			{ re: `(?<head>(?<q>['"])${key}${next}${listed})${name}(?=\\k<q>)` }
-		);
-	}
-	return list.map(({ re, whole = false }) => ({ re: new RegExp(re, 'g'), whole }));
-}
-
-/**
- * Rewrites the spellings that start at the repository root or at an id: a plain
- * path, an `{id}` template, a rel() or abs() call and a list of path segments.
- * @param {string} text
- * @param {Map<string, string>} places Old to new.
- * @param {{folder: string, re: RegExp, whole: boolean}[]} patterns
- * @returns {string}
- */
-function rewriteRooted(text, places, patterns) {
-	let out = text;
-	for (const { folder, re, whole } of patterns)
-		out = out.replace(re, (match, ...rest) => {
-			const { head, name } = rest.at(-1);
-			const [word, tail] = splitTail(name);
-			const to = placeOf(places, `${folder}/${word}`);
-			if (!to || !(whole || to.startsWith(`${folder}/`))) return match;
-			return head + (whole ? to : to.slice(folder.length + 1)) + tail;
-		});
-	return out;
-}
-
-/**
- * Rewrites the paths a regular expression spells, with escaped dots and, in a
- * literal one, escaped slashes. The new path keeps the escapes of the old one.
- * @param {string} text
- * @param {Map<string, string>} places Old to new.
- * @param {string[]} folders The folders the map empties.
- * @returns {string}
- */
-function rewriteEscaped(text, places, folders) {
-	let out = text;
-	for (const folder of folders) {
-		const [first, ...others] = folder.split('/').map(escapeRegExp);
-		const re = new RegExp(
-			`(?<![\\w@$.-])${first}(\\\\*/)${others.map((part) => `${part}\\1`).join('')}([\\w@-]+(?:(\\\\+)\\.[\\w-]+)+)`,
-			'g'
-		);
-		out = out.replace(re, (match, slash, name, dot) => {
-			const to = placeOf(places, `${folder}/${name.replaceAll(`${dot}.`, '.')}`);
-			return to ? to.replaceAll('.', `${dot}.`).replaceAll('/', slash) : match;
-		});
-	}
-	return out;
-}
-
-/** The folders the map empties. */
-const emptied = (places) => [...new Set([...places.keys()].map((file) => posix.dirname(file)))];
-
-/** The patterns of every folder the map empties. */
-function rootedPatterns(places, ids) {
-	return emptied(places).flatMap((folder) =>
-		spellings(folder, ids).map((spelling) => ({ folder, ...spelling }))
-	);
-}
-
-/**
- * Re-points a path resolved from a file's own folder.
- * @param {string} chain The relative path as written, with / separators.
- * @param {string} oldDir The file's folder before the split.
- * @param {string} newDir Its folder after it.
- * @param {Map<string, string>} places Old to new.
- * @param {(p: string) => boolean} exists True for a tracked file or folder.
- * @param {boolean} late The file moved in an earlier run: only a chain that is
- *   broken from its new place, and right from its old one, was written late.
- * @returns {string|null} The new chain, or null to leave it as written.
- */
-function repoint(chain, oldDir, newDir, places, exists, late) {
-	const resolves = (p) => exists(p) || IMPLIED_EXTENSIONS.some((e) => exists(p + e));
-	const from = (dir) => posix.normalize(posix.join(dir, chain)).replace(/\/$/, '');
-	const full = from(oldDir);
-	if (full.startsWith('..')) return null;
-	const place = placeOf(places, full);
-	if (late && (resolves(from(newDir)) || !(place || resolves(full)))) return null;
-	// A file that stays only follows moved files. In a moved one every ../ chain
-	// changes, but a ./ word that names nothing here is no path of this folder.
-	const follows = place || (oldDir !== newDir && (chain.startsWith('..') || resolves(full)));
-	if (!follows) return null;
-	const out = posix.relative(newDir, place || full) || '.';
-	return (out.startsWith('.') ? out : `./${out}`) + (chain.endsWith('/') ? '/' : '');
-}
-
-/**
- * Re-points what a file reaches from its own folder.
- * @param {string} text
- * @param {string} oldFile Its path before the split.
- * @param {string} newFile Its path after it.
- * @param {Map<string, string>} places Old to new.
- * @param {(p: string) => boolean} exists True for a tracked file or folder.
- * @param {boolean} late True for a file an earlier run moved.
- * @returns {string}
- */
-function rewriteRelative(text, oldFile, newFile, places, exists, late) {
-	const oldDir = posix.dirname(oldFile);
-	const newDir = posix.dirname(newFile);
-	const point = (chain) => repoint(chain, oldDir, newDir, places, exists, late);
-	const dirname =
-		/(__dirname|import\.meta\.dirname|fileURLToPath\(import\.meta\.url\)\))((?:\s*,\s*(['"])(?:(?!\3)[^\\\n])*\3)+)/g;
-	const held = [];
-	let out = text.replace(dirname, (match, name, list) => {
-		const quote = /['"]/.exec(list)[0];
-		const parts = [...list.matchAll(/(['"])((?:(?!\1).)*)\1/g)].map((m) => m[2]);
-		const to = point(parts.join('/'));
-		let done = match;
-		if (to) {
-			const hops = to.replace(/^\.\//, '').split('/');
-			const joined = parts.length === 1 ? [hops.join('/')] : hops;
-			done = `${name}, ${joined.map((part) => quote + part + quote).join(', ')}`;
-		}
-		held.push(done);
-		return `\0${held.length - 1}\0`;
-	});
-	out = out.replace(/(?<![\w.*])\.\.?\/(?:[\w@.-]+\/)*[\w@.-]*/g, (match) => {
-		const [chain, tail] = /^[./]+$/.test(match) ? [match, ''] : splitTail(match);
-		const to = point(chain);
-		return to ? to + tail : match;
-	});
-	const depth = newDir.split('/').length - oldDir.split('/').length;
-	if (!late && depth && newFile.endsWith('.py')) {
-		out = out.replace(
-			/(__file__\)(?:\.resolve\(\))?\.parents\[)(\d+)(?=\])/g,
-			(match, head, level) => (level === '0' ? match : head + (Number(level) + depth))
-		);
-		out = out.replace(
-			/(__file__\)(?:\.resolve\(\))?)((?:\.parent){2,})(?!s)/g,
-			(match, head, chain) =>
-				depth > 0 ? head + chain + '.parent'.repeat(depth) : head + chain.slice(0, depth * 7)
-		);
-	}
-	return out.replace(/\0(\d+)\0/g, (_, index) => held[Number(index)]);
-}
-
-/**
- * Rewrites every reference of one file.
- * @param {string} text
- * @param {string} oldFile Its path before the split.
- * @param {string} newFile Its path after it.
- * @param {{places: Map<string, string>, patterns: object[], exists: (p: string) => boolean, late?: boolean}} context
- * @returns {string}
- */
-function rewriteFile(text, oldFile, newFile, { places, patterns, exists, late = false }) {
-	const folders = emptied(places);
-	const rooted = (part) => rewriteEscaped(rewriteRooted(part, places, patterns), places, folders);
-	return outsideHistory(
-		text,
-		(part) => rewriteRelative(rooted(part), oldFile, newFile, places, exists, late),
-		oldFile
-	);
-}
-
-/**
- * The lines that name a moved file without its new folder, for a person to read.
- * @param {string} text
- * @param {Map<string, string>} folders Each moved name and its new folder's name.
- * @returns {{line: number, text: string}[]}
- */
-function bareMentions(text, folders) {
-	const out = [];
-	for (const [index, line] of text.split('\n').entries())
-		for (const { 0: match, index: start } of line.matchAll(/[\w@-][\w.@-]*/g)) {
-			const folder = folders.get(splitTail(match)[0]);
-			if (folder && !line.slice(0, start).endsWith(`${folder}/`))
-				out.push({ line: index + 1, text: line.trim() });
-		}
-	return out;
-}
+const CODE = /\.(?:cjs|mjs|js|py|sh|ps1|lua|json|toml|ya?ml)$/;
+const CHECK_RECORD = repoPaths.rel('tools', 'data', 'check-scans.json');
 
 function git(args) {
 	const out = spawnSync('git', args, { cwd: ROOT, encoding: 'utf8', windowsHide: true });
@@ -352,19 +63,51 @@ function git(args) {
 /**
  * Parses the command line.
  * @param {string[]} argv
- * @returns {{map: string, apply: boolean, touched: string|null}}
+ * @returns {{map: string|null, range: string|null, apply: boolean, touched: string|null}}
  */
 function parseArgs(argv) {
-	const opts = { map: null, apply: false, touched: null };
+	const opts = { map: null, range: null, apply: false, touched: null };
 	for (let i = 0; i < argv.length; i++) {
 		if (argv[i] === '--apply') opts.apply = true;
-		else if (argv[i] === '--map' || argv[i] === '--touched') {
+		else if (['--map', '--range', '--touched'].includes(argv[i])) {
 			if (i + 1 >= argv.length) throw new Error(`${argv[i]} needs a value.`);
 			opts[argv[i].slice(2)] = argv[++i];
 		} else throw new Error(`Unknown argument ${argv[i]}.`);
 	}
-	if (!opts.map) throw new Error('Give the move map with --map.');
+	if (!opts.map === !opts.range) throw new Error('Give either --map or --range.');
+	if (opts.range && !/^[^.]\S*\.\.[^.]\S*$/.test(opts.range))
+		throw new Error('--range is <base>..<tip>.');
 	return opts;
+}
+
+/**
+ * The move map of a range of commits, for the merged tree.
+ * @param {string} range <base>..<tip>.
+ * @param {string[]} tracked Repository-relative tracked files.
+ * @returns {ReturnType<typeof rowsOfRange>}
+ */
+function readRange(range, tracked) {
+	const [base, tip] = range.split('..');
+	const fields = gitPaths(ROOT, [
+		'diff',
+		'-M',
+		'--diff-filter=R',
+		'--name-status',
+		'-z',
+		base,
+		tip
+	]);
+	const renames = [];
+	for (let at = 0; at < fields.length; at += 3)
+		renames.push({ from: fields[at + 1], to: fields[at + 2] });
+	const known = new Set(gitPaths(ROOT, ['ls-tree', '-r', '--name-only', '-z', tip]));
+	const present = new Set(tracked);
+	// A file the branch deleted has no place to give.
+	const kept = renames.filter(({ from, to }) => present.has(from) || present.has(to));
+	const late = tracked.filter(
+		(file) => !known.has(file) && !kept.some(({ from }) => from === file)
+	);
+	return rowsOfRange(kept, late, (file) => present.has(file));
 }
 
 /** Every tracked file and every folder that holds one. */
@@ -384,7 +127,7 @@ function knownPaths(tracked) {
  * @returns {{rewrites: {file: string, text: string}[], mentions: {file: string, line: number, text: string}[]}}
  */
 function followReferences(tracked, moves, places, mapRel) {
-	const known = knownPaths(tracked);
+	const known = knownPaths([...tracked, ...places.values()]);
 	const context = {
 		places,
 		patterns: rootedPatterns(places, repoPaths.ids),
@@ -393,9 +136,10 @@ function followReferences(tracked, moves, places, mapRel) {
 	const target = new Map(moves.map(({ from, to }) => [from, to]));
 	const origin = new Map([...places].map(([from, to]) => [to, from]));
 	const history = repoPaths.manifest.history.map((glob) => globToRegExp(repoPaths.expand(glob)));
-	const names = new Map(
-		[...places.values()].map((file) => [posix.basename(file), posix.basename(posix.dirname(file))])
-	);
+	const moved = {
+		names: new Map([...places.values()].map((file) => [posix.basename(file), posix.dirname(file)])),
+		emptied: emptied(places)
+	};
 	const rewrites = [];
 	const mentions = [];
 	for (const file of tracked) {
@@ -407,8 +151,10 @@ function followReferences(tracked, moves, places, mapRel) {
 		const before = late ? origin.get(file) : file;
 		const out = rewriteFile(text, before, now, { ...context, late });
 		if (out !== text) rewrites.push({ file: now, text: out });
-		if (/\.(cjs|mjs|js|py|sh|ps1|lua|json|toml|ya?ml)$/.test(file))
-			for (const hit of bareMentions(out, names)) mentions.push({ file: now, ...hit });
+		// In the record of the checks' reads a folder already stands for those below it.
+		if (file !== CHECK_RECORD && CODE.test(file))
+			for (const hit of bareMentions(out, posix.dirname(now), moved))
+				mentions.push({ file: now, ...hit });
 	}
 	return { rewrites, mentions };
 }
@@ -416,13 +162,18 @@ function followReferences(tracked, moves, places, mapRel) {
 function main() {
 	const opts = parseArgs(process.argv.slice(2));
 	const tracked = gitPaths(ROOT, ['ls-files', '-z']);
-	const { places, moves } = planSplit(parseMap(fs.readFileSync(opts.map, 'utf8')), tracked);
-	const mapRel = posix.relative(ROOT, path.resolve(opts.map).replaceAll('\\', '/'));
+	const { rows, unplaced } = opts.map
+		? { rows: parseMap(fs.readFileSync(opts.map, 'utf8')), unplaced: [] }
+		: readRange(opts.range, tracked);
+	const { places, moves } = planSplit(rows, tracked);
+	const mapRel = opts.map && posix.relative(ROOT, path.resolve(opts.map).replaceAll('\\', '/'));
 
 	const { rewrites, mentions } = followReferences(tracked, moves, places, mapRel);
 	console.log(opts.apply ? 'Splitting:' : 'Dry run (add --apply to act):');
 	console.log(`  ${moves.length} files to move, ${places.size - moves.length} already in place`);
 	console.log(`  ${rewrites.length} files with references to rewrite`);
+	console.log(`Added files with no single place to go: ${unplaced.length}`);
+	for (const { file, folders } of unplaced) console.log(`  ${file}: ${folders.join(', ')}`);
 	console.log(`Names without their new folder, to read by hand: ${mentions.length}`);
 	for (const { file, line, text } of mentions) console.log(`  ${file}:${line}: ${text}`);
 	if (!opts.apply) return;
@@ -439,13 +190,9 @@ function main() {
 	if (opts.touched) fs.writeFileSync(opts.touched, rewrites.map((r) => `${r.file}\n`).join(''));
 }
 
-if (require.main === module) {
-	try {
-		main();
-	} catch (error) {
-		console.error(`split-folder: ${error.message}`);
-		process.exitCode = 1;
-	}
+try {
+	main();
+} catch (error) {
+	console.error(`split-folder: ${error.message}`);
+	process.exitCode = 1;
 }
-
-module.exports = { parseMap, planSplit, rootedPatterns, rewriteFile, bareMentions };
