@@ -923,7 +923,7 @@ class CurlAsyncRequest {
 ; Returns whether a proxy URL is one curl accepts in its config file.
 SystemProxy_IsValidProxyUrl(Url) {
 	return (Url is String)
-		&& RegExMatch(Url, "i)^(https?|socks4a?|socks5h?)://[A-Za-z0-9._-]+(:\d{1,5})?$") > 0
+		&& RegExMatch(Url, "i)^(https?|socks4a?|socks5h?)://[A-Za-z0-9._-]+(:\d{1,5})?\z") > 0
 }
 
 ; Reads the signed-in user's Windows proxy settings (the WinINet settings that
@@ -1427,7 +1427,7 @@ _SystemProxy_UsableNativeProxy(List, Scheme) {
 _SystemProxy_NativeBypassIsUsable(Bypass) {
 	for Pattern in StrSplit(Bypass, [";", " ", ","]) {
 		Pattern := RegExReplace(StrLower(Trim(Pattern)), "^https?://")
-		if Pattern != "" && Pattern != "<local>" && !RegExMatch(Pattern, "^[a-z0-9.*_-]+$")
+		if Pattern != "" && Pattern != "<local>" && !RegExMatch(Pattern, "^[a-z0-9.*_-]+\z")
 			return false
 	}
 	return true
@@ -1526,7 +1526,7 @@ _SystemProxy_IsLoopbackHost(Host) {
 ; Dotted decimal to a number, -1 for anything else. A leading zero is refused, as
 ; Python's ipaddress does: resolvers read it as octal.
 _SystemProxy_Ipv4Number(Text) {
-	if !RegExMatch(Text, "^(0|[1-9]\d{0,2})\.(0|[1-9]\d{0,2})\.(0|[1-9]\d{0,2})\.(0|[1-9]\d{0,2})$", &M)
+	if !RegExMatch(Text, "^(0|[1-9]\d{0,2})\.(0|[1-9]\d{0,2})\.(0|[1-9]\d{0,2})\.(0|[1-9]\d{0,2})\z", &M)
 		return -1
 	Packed := 0
 	loop 4 {
@@ -1539,7 +1539,7 @@ _SystemProxy_Ipv4Number(Text) {
 
 ; One spelling for an IPv6 address (eight colon-separated numbers), "" when it is not one.
 _SystemProxy_Ipv6Key(Text) {
-	if !RegExMatch(Text, "^[0-9A-Fa-f:]{2,39}$") || InStr(Text, ":::") || StrSplit(Text, "::").Length > 2
+	if !RegExMatch(Text, "^[0-9A-Fa-f:]{2,39}\z") || InStr(Text, ":::") || StrSplit(Text, "::").Length > 2
 		return ""
 	Sides := StrSplit(Text, "::")
 	Head := Sides[1] == "" ? [] : StrSplit(Sides[1], ":")
