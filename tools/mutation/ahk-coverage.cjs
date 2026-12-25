@@ -190,7 +190,7 @@ function listDigest(tests) {
  */
 function isOf(shared, tests, hash) {
 	if (shared === undefined || shared.of !== listDigest(tests)) return false;
-	return shared.hash === hash || shared.reached.length + shared.loading.length === 0;
+	return shared.hash === hash || shared.reached.length === 0;
 }
 
 /** Whether a run without a result is that of one file that loaded and holds no test. */
@@ -229,6 +229,10 @@ class Coverage {
 			);
 		};
 		const left = files.filter((file) => !known(file));
+		// What the driver enters as it loads is the same beside every test: one is enough.
+		const fresh = (source) => (file) =>
+			left.includes(file) || this.cache.get(pair(file, source)).hash === source.hash;
+		if (!wanted.every((source) => files.some(fresh(source)))) left.push(files[0]);
 		if (left.length > 0)
 			await this.fill(left, wanted, (file, tests, loading) => {
 				const mine = tests.filter((test) => test.file === file);
@@ -244,7 +248,10 @@ class Coverage {
 		for (const file of files) {
 			const tests = this.cache.get(own(file));
 			this.all.push(...tests);
-			for (const source of wanted) this.read(source, tests, this.cache.get(pair(file, source)));
+			for (const source of wanted) {
+				const shared = this.cache.get(pair(file, source));
+				if (shared.hash === source.hash) this.read(source, tests, shared);
+			}
 		}
 	}
 
