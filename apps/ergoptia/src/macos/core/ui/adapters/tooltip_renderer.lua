@@ -43,7 +43,7 @@ local _tooltip  = nil
 -- =========================================
 
 local function _ensure_deps()
-	if _renderer and _tooltip then return true end
+	if _tooltip then return true end
 	local ok_r, r = pcall(require, "core.ui.ui.tooltip.renderer")
 	if not ok_r then
 		Logger.error(LOG, "_ensure_deps(): cannot load core.ui.ui.tooltip.renderer — %s", tostring(r))

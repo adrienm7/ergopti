@@ -111,8 +111,7 @@ function requireParts(parts) {
  * @throws {Error} On a time that is no number or goes back.
  */
 function clock(state, at) {
-	if (typeof at !== 'number' || !Number.isFinite(at))
-		throw new TypeError('emulator: a time is required');
+	if (!Number.isFinite(at)) throw new TypeError('emulator: a time is required');
 	if (at < state.lastAt) throw new Error('emulator: time went back');
 	state.lastAt = at;
 }
@@ -224,8 +223,8 @@ const ON_ENGINE_EVENT = Object.freeze({
 	down: engineKeyDown,
 	repeat: engineKeyDown,
 	up(state, event) {
-		const role = state.tapHold.names.modifierRole(event.key);
-		if (role !== null) state.held.delete(role);
+		// A key of no role was never held: nothing to take away.
+		state.held.delete(state.tapHold.names.modifierRole(event.key));
 	},
 	text(state, event, press, ops) {
 		typeText(state, event.text, null, press.at, ops);

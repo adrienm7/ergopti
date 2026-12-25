@@ -127,7 +127,10 @@ function compactTree(root) {
  */
 function refuseTrackedTree(root) {
 	const { spawnSync } = require('node:child_process');
-	const listed = spawnSync('git', ['-C', root, 'ls-files', '--', '.'], { encoding: 'utf8' });
+	const listed = spawnSync('git', ['-C', root, 'ls-files', '--', '.'], {
+		maxBuffer: 64 * 1024 * 1024,
+		encoding: 'utf8'
+	});
 	if (listed.status === 0 && listed.stdout !== '')
 		throw new Error(`Refusing to compact tracked sources: ${root}`);
 }

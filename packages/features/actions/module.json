@@ -1,0 +1,32 @@
+{
+	"schema": 1,
+	"name": "actions",
+	"kind": "package",
+	"description": "Runs the actions a shortcut, a gesture, a held key or a hotstring starts: windows, media, screenshots, text, applications and commands.",
+	"entry": "src/common/engine/actions/catalogue.lua",
+	"test": "npm run test:action-catalogue-codegen && npm run test:user-action-vectors-shared",
+	"platforms": {
+		"windows": true,
+		"macos": true,
+		"linux": true,
+		"web": "A browser page may not act on the windows, the volume or the other applications of a computer."
+	},
+	"where": [
+		{
+			"task": "Change what an action does on Windows",
+			"path": "src/windows/engine/actions.ahk"
+		},
+		{
+			"task": "Change what an action does on macOS",
+			"path": "src/macos/engine/actions.lua"
+		},
+		{
+			"task": "Change what an action does on Linux",
+			"path": "src/linux/engine/action_handlers.lua"
+		},
+		{
+			"task": "Change the check of the value typed for an action",
+			"path": "src/common/engine/actions/parameter_validation.lua"
+		}
+	]
+}

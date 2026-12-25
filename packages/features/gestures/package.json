@@ -1,0 +1,8 @@
+{
+	"name": "@ergopti/gestures",
+	"version": "0.0.0",
+	"private": true,
+	"description": "Turns touchpad taps and swipes into the actions the user assigned: the shared direction, step and sensitivity rules, and each driver's reader and engine.",
+	"license": "MIT",
+	"main": "src/common/direction.lua"
+}

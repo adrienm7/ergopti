@@ -48,11 +48,14 @@ const LAYOUTS_KEY = 'SYSTEM\\CurrentControlSet\\Control\\Keyboard Layouts';
 // InstallLayoutOrTip flags (input.dll): 0 adds the profile, ILOT_UNINSTALL removes it.
 const ILOT_UNINSTALL = 1;
 
-/** A string inside an NSIS double-quoted literal. */
+/** A checked string inside an NSIS double-quoted literal. */
+const nsisEscape = (text) => text.replace(/\$/g, '$$$$').replace(/"/g, '$\\"');
+
+/** A string the model's check does not cover, inside an NSIS double-quoted literal. */
 function nsisString(text, field) {
 	if (typeof text !== 'string' || /[\u0000-\u001f]/.test(text))
 		throw new Error(`kbd_installer_text: ${field}`);
-	return text.replace(/\$/g, '$$$$').replace(/"/g, '$\\"');
+	return nsisEscape(text);
 }
 
 /**
@@ -207,12 +210,12 @@ function unregistrationLines(names, checks = []) {
 		'\t\t\t${EndIf}',
 		'\t\t\tReadRegStr $2 HKCU "Keyboard Layout\\Substitutes" $1',
 		'\t\t\t${If} $2 == $KLID',
-		'\t\t\t\t; DropValues works in $0 to $2.',
+		// DropValues works in $0 to $2: the name is kept in $R0, and the list, one
+		// entry shorter, is read again from its start.
 		'\t\t\t\tStrCpy $R0 $1',
-		'\t\t\t\tStrCpy $R1 $0',
 		'\t\t\t\t!insertmacro DropValues "Keyboard Layout\\Preload"',
 		'\t\t\t\tDeleteRegValue HKCU "Keyboard Layout\\Substitutes" $R0',
-		'\t\t\t\tStrCpy $0 $R1',
+		'\t\t\t\tStrCpy $0 0',
 		'\t\t\t${Else}',
 		'\t\t\t\tIntOp $0 $0 + 1',
 		'\t\t\t${EndIf}',
@@ -244,7 +247,7 @@ function unregistrationLines(names, checks = []) {
 function emitNsis(model, options) {
 	Model.check(model);
 	const dll = model.dll_name;
-	const text = nsisString(model.layout_text, 'layout_text');
+	const text = nsisEscape(model.layout_text);
 	const names = {
 		dll,
 		text,
@@ -313,7 +316,7 @@ const STUB_FILE = 'ergopti-layout-setup.exe';
 function stubFunctions(un) {
 	const refuse = (why) => [`\t\tMessageBox MB_ICONSTOP "${why}"`, '\t\tAbort'];
 	return [
-		`; ${un ? 'Uninstall' : 'Install'} side: $OK is 1 when every character of $TEXTIN is in $ALLOWED.`,
+		`; ${un ? 'Uninstall' : 'Install'} side: $OK is 1 when every character of $TEXTIN is in $ALLOWED, $R3 its length.`,
 		'; It works in $R3 to $R9: a caller takes its own values after the call.',
 		`Function ${un}OnlyChars`,
 		'\tStrCpy $OK 1',
@@ -372,22 +375,20 @@ function stubFunctions(un) {
 		'\tStrCpy $TEXTIN $DLL 1',
 		'\tStrCpy $ALLOWED "abcdefghijklmnopqrstuvwxyz"',
 		`\tCall ${un}OnlyChars`,
-		'\tStrLen $R3 $DLL',
-		'\t${If} $R3 < 1',
-		'\t${OrIf} $R3 > 8',
-		'\t${OrIf} $OK != 1',
+		'\t${If} $OK != 1',
 		...refuse('layout.ini names no valid layout file.'),
 		'\t${EndIf}',
 		'\tStrCpy $TEXTIN $DLL',
 		'\tStrCpy $ALLOWED "abcdefghijklmnopqrstuvwxyz0123456789"',
 		`\tCall ${un}OnlyChars`,
-		'\t${If} $OK != 1',
+		'\t${If} $R3 < 1',
+		'\t${OrIf} $R3 > 8',
+		'\t${OrIf} $OK != 1',
 		...refuse('layout.ini names no valid layout file.'),
 		'\t${EndIf}',
 		'\tStrCpy $TEXTIN $LCID',
 		'\tStrCpy $ALLOWED "0123456789abcdef"',
 		`\tCall ${un}OnlyChars`,
-		'\tStrLen $R3 $LCID',
 		'\t${If} $R3 != 4',
 		'\t${OrIf} $OK != 1',
 		...refuse('layout.ini names no valid language.'),
@@ -558,7 +559,7 @@ function buildStub() {
 
 /** Whether makensis can be run. */
 function makensisAvailable() {
-	return spawnSync(MAKENSIS, ['-VERSION'], { encoding: 'utf8' }).status === 0;
+	return spawnSync(MAKENSIS, ['-VERSION']).status === 0;
 }
 
 /**

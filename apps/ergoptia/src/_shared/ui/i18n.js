@@ -168,8 +168,8 @@
 
 	// A page that builds text from data rather than from data-i18n attributes
 	// (the layer editor's keys and actions) cannot know when the strings have
-	// landed; it redraws on this event. Every host's engine has CustomEvent; the
-	// Node test stubs of this file may not, and then there is no page to tell.
+	// landed; it redraws on this event. Every engine has CustomEvent; a stub of
+	// this file may not: it has no page.
 	function announce_applied() {
 		if (typeof document.dispatchEvent !== 'function' || typeof CustomEvent !== 'function') return;
 		document.dispatchEvent(new CustomEvent('i18n:applied'));

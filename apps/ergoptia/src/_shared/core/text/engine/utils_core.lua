@@ -17,6 +17,8 @@ local strict_utf8_lib = require("core.lifecycle.engine.compat.utf8")
 -- daemon run does not. Resolved once here rather than at each call site, and
 -- table-first so a 5.4 interpreter keeps using the modern spelling.
 local table_unpack = table.unpack or unpack
+-- table.pack is absent from the same builds; the count keeps nil arguments.
+local table_pack = table.pack or function(...) return { n = select("#", ...), ... } end
 --- MODULE: Text Utilities (Shared)
 --- DESCRIPTION:
 --- Platform-neutral UTF-8 string manipulation, advanced surgical diffing
@@ -65,31 +67,25 @@ function M.utf8_chars(s)
 end
 
 --- Calculates the length of a common prefix between two UTF-8 strings.
---- Walks both `utf8_lib.codes` iterators in lockstep, so no intermediate character
---- arrays are materialised — critical because this is called per expansion.
+--- Walks both iterators in lockstep, so no intermediate character arrays are
+--- materialised — critical because this is called per expansion.
 --- @param s1 string First string.
 --- @param s2 string Second string.
 --- @return number The length of the common prefix in characters.
 function M.get_common_prefix_utf8(s1, s2)
 	if type(s1) ~= "string" or type(s2) ~= "string" then return 0 end
-	if s1 == "" or s2 == "" then return 0 end
 
-	-- pcall the whole walk so malformed UTF-8 cannot surface as an error;
-	-- worst case we stop early and report whatever prefix was already agreed.
-	local ok, count = pcall(function()
-		local iter1, inv1, ctrl1 = utf8_lib.codes(s1)
-		local iter2, inv2, ctrl2 = utf8_lib.codes(s2)
-		local matched = 0
-		while true do
-			local p1, c1 = iter1(inv1, ctrl1)
-			local p2, c2 = iter2(inv2, ctrl2)
-			if not p1 or not p2 or c1 ~= c2 then break end
-			ctrl1, ctrl2 = p1, p2
-			matched = matched + 1
-		end
-		return matched
-	end)
-	return (ok and count) and count or 0
+	-- The strict decoder raises on the malformed byte itself where a native
+	-- iterator can raise one character early: every runtime reports the same
+	-- prefix, the one agreed before that byte.
+	local next1, next2 = strict_utf8_lib.codes(s1), strict_utf8_lib.codes(s2)
+	local matched = 0
+	while true do
+		local ok1, _, c1 = pcall(next1)
+		local ok2, _, c2 = pcall(next2)
+		if not (ok1 and ok2) or c1 == nil or c1 ~= c2 then return matched end
+		matched = matched + 1
+	end
 end
 
 --- Safely extracts a substring using UTF-8 character indexing.
@@ -110,9 +106,10 @@ function M.utf8_sub(s, i, j)
 	if start_idx < 0 then start_idx = n + start_idx + 1 end
 	if end_idx < 0 then end_idx = n + end_idx + 1 end
 
-	-- Clamp to bounds (end_idx may legitimately be 0 — empty-range signal — and
-	-- must not be snapped up to 1, which would silently return a one-char slice).
-	start_idx = math.max(1, math.min(start_idx, n))
+	-- Clamp to bounds like string.sub. end_idx may legitimately be 0 and start_idx
+	-- may lie past the last character: both signal an empty range, and snapping
+	-- either one into the text would silently return a one-char slice.
+	start_idx = math.max(1, start_idx)
 	end_idx   = math.max(0, math.min(end_idx, n))
 
 	if start_idx > end_idx then return "" end
@@ -407,7 +404,8 @@ function M.diff_strings(old_str, new_str)
 		-- Backtrack ONLY to the start of the current word so the first displayed word contains the diff
 		while start_idx > 1 do
 			local prev_char = out[start_idx - 1].char
-			if prev_char:match("[%s'']") then break end
+			-- Whole characters: a byte class would also match parts of others.
+			if prev_char:match("%s") or prev_char == "'" or prev_char == "’" then break end
 			start_idx = start_idx - 1
 		end
 
@@ -633,7 +631,8 @@ function M.trig_upper(s)
 	if cached then return cached end
 
 	local results = {""}
-	for c in s:gmatch("[%z\1-\127\194-\244][\128-\191]*") do
+	-- Any byte starts a unit: one that forms no character stays as it is.
+	for c in s:gmatch(".[\128-\191]*") do
 		local map_val = M.UPPER_TRIGGERS[c]
 		local uppers = {}
 
@@ -770,7 +769,7 @@ end
 --- @param ... any Values to interpolate; every string one is escaped.
 --- @return string The formatted AppleScript source.
 function M.applescript_format(fmt, ...)
-	local args = table.pack(...)
+	local args = table_pack(...)
 	for i = 1, args.n do
 		if type(args[i]) == "string" then
 			args[i] = M.applescript_escape(args[i])

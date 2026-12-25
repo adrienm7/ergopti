@@ -165,42 +165,55 @@ var LayoutEditorModel = (function () {
 		return commit(next);
 	}
 
-	/** Every path naming a layer, a modifier or a dead key, for refusals. @param {object} doc @param {string} kind @param {string} id @returns {string[]} */
+	/** Whether a mapping names the dead key, the magic table or the modifier. */
+	const names = (mapping, kind, id) =>
+		kind === 'modifier'
+			? (mapping.modifiers || []).includes(id)
+			: own(mapping, kind) && mapping[kind] === id;
+
+	/** Whether a layer is selected by a modifier, in any of its combinations. */
+	const selectedBy = (layer, id) =>
+		[layer, ...(layer.alternatives || [])].some((selector) =>
+			[...selector.required, ...selector.optional].includes(id)
+		);
+
+	/**
+	 * Every path naming a layer, a modifier, a dead key or a magic table, for refusals.
+	 * @param {object} doc @param {string} kind @param {string} id @returns {string[]}
+	 */
 	function references(doc, kind, id) {
 		const found = [];
 		(doc.layers || []).forEach((layer, index) => {
-			if (kind === 'modifier' && [...layer.required, ...layer.optional].includes(id))
-				found.push(`layers[${index}]`);
+			if (kind === 'modifier' && selectedBy(layer, id)) found.push(`layers[${index}]`);
 			const tables = [
 				layer.keys,
 				layer.ansi_keys || {},
 				...Object.values(layer.platform_keys || {})
 			];
 			for (const table of tables)
-				for (const [code, mapping] of Object.entries(table)) {
-					if (kind === 'dead_key' && mapping.dead_key === id)
-						found.push(`layers.${layer.id}.${code}`);
-					if (kind === 'magic' && mapping.magic === id) found.push(`layers.${layer.id}.${code}`);
-					if (kind === 'modifier' && (mapping.modifiers || []).includes(id))
-						found.push(`layers.${layer.id}.${code}`);
-				}
+				for (const [code, mapping] of Object.entries(table))
+					if (names(mapping, kind, id)) found.push(`layers.${layer.id}.${code}`);
 		});
 		for (const [code, entry] of Object.entries(doc.keys || {}))
 			if (kind === 'layer' && (entry.caps_layer === id || entry.caps_shift_layer === id))
 				found.push(`keys.${code}`);
 		(doc.tap_holds || []).forEach((entry, index) => {
-			if (kind === 'layer' && entry.hold_layer === id) found.push(`tap_holds[${index}]`);
-			if (kind === 'magic' && entry.tap && entry.tap.magic === id)
-				found.push(`tap_holds[${index}]`);
-			if (kind === 'modifier' && entry.hold_modifier === id) found.push(`tap_holds[${index}]`);
+			const held =
+				(kind === 'layer' && entry.hold_layer === id) ||
+				(kind === 'modifier' && entry.hold_modifier === id);
+			if (held || (entry.tap && names(entry.tap, kind, id))) found.push(`tap_holds[${index}]`);
 		});
 		(doc.shortcuts || []).forEach((entry, index) => {
 			if (kind === 'modifier' && [...entry.modifiers, ...entry.send_modifiers].includes(id))
 				found.push(`shortcuts[${index}]`);
 		});
 		(doc.dead_keys || []).forEach((entry, index) => {
-			if (kind === 'dead_key' && entry.id !== id && entry.rules.some((rule) => rule.next === id))
+			const uses = (rule) => rule.next === id || rule.input_dead_key === id;
+			if (kind === 'dead_key' && entry.id !== id && entry.rules.some(uses))
 				found.push(`dead_keys[${index}]`);
+		});
+		((doc.windows || {}).nls || []).forEach((entry, index) => {
+			if (kind === 'modifier' && entry.modifiers.includes(id)) found.push(`windows.nls[${index}]`);
 		});
 		return found;
 	}
@@ -250,6 +263,12 @@ var LayoutEditorModel = (function () {
 		return commit(next);
 	}
 
+	function deadKey(doc, id) {
+		const entry = (doc.dead_keys || []).find((candidate) => candidate.id === id);
+		if (!entry) throw new EditError('dead_key_unknown', `dead_keys.${id}`);
+		return entry;
+	}
+
 	/**
 	 * Sets one composition of a dead key.
 	 * @param {object} doc @param {string} id @param {string} input @returns {object}
@@ -257,8 +276,7 @@ var LayoutEditorModel = (function () {
 	 */
 	function setDeadRule(doc, id, input, result) {
 		const next = editable(doc);
-		const entry = (next.dead_keys || []).find((candidate) => candidate.id === id);
-		if (!entry) throw new EditError('dead_key_unknown', `dead_keys.${id}`);
+		const entry = deadKey(next, id);
 		entry.rules = entry.rules.filter((rule) => rule.input !== input);
 		if (result !== null) entry.rules.push(Object.assign({ input }, copy(result)));
 		return commit(next);
@@ -328,11 +346,17 @@ var LayoutEditorModel = (function () {
 		return entry;
 	}
 
-	/** @param {object} doc @param {string} id @returns {object} */
+	/**
+	 * Removes a dead key nothing refers to.
+	 * @param {object} doc @param {string} id @returns {object}
+	 * @throws {EditError} dead_key_in_use naming the first use, or
+	 *   dead_key_unknown for one the layout does not have.
+	 */
 	function removeDeadKey(doc, id) {
 		const used = references(doc, 'dead_key', id);
 		if (used.length) throw new EditError('dead_key_in_use', used[0]);
 		const next = editable(doc);
+		deadKey(next, id);
 		next.dead_keys = next.dead_keys.filter((entry) => entry.id !== id);
 		if (next.dead_keys.length === 0) delete next.dead_keys;
 		return commit(next);
@@ -445,19 +469,26 @@ var LayoutEditorModel = (function () {
 	/**
 	 * Moves or copies what a key does on a layer to another key, KbdEdit's drag
 	 * and drop: a move swaps the two keys, a copy leaves the source as it was.
+	 * Under one OS the keys change there alone: each takes, as an override, what
+	 * the other did on that OS, by its own override or the shared mapping.
 	 * @param {object} doc @param {string} layerId @param {string} from @param {string} to @param {'windows'|'macos'|'linux'|null} [platform] @returns {object}
 	 * @param {boolean} [keep] - True copies, false swaps.
 	 */
 	function transferMapping(doc, layerId, from, to, platform, keep) {
 		if (from === to) return doc;
-		const source = mappingAt(doc, layerId, from, platform);
-		const target = mappingAt(doc, layerId, to, platform);
-		const pick = (found) => (found && found.scope === (platform || 'all') ? found.mapping : null);
+		const shared = doc.layers[layerIndex(doc, layerId)].keys;
+		// What a key gives the other one; an override that types nothing hides the
+		// shared mapping of the key it goes to, which clearing would show again.
+		const given = (code, other) => {
+			const found = mappingAt(doc, layerId, code, platform);
+			if (found) return found.mapping;
+			return platform && own(shared, other) ? { disabled: true } : null;
+		};
 		// Both cells change before the magic tables are counted: swapping two
 		// magic keys keeps both tables and their rules.
 		const next = editable(doc);
-		place(next, layerId, to, pick(source), platform);
-		if (!keep) place(next, layerId, from, pick(target), platform);
+		place(next, layerId, to, given(from, to), platform);
+		if (!keep) place(next, layerId, from, given(to, from), platform);
 		return commit(withMagicTables(next));
 	}
 
@@ -541,9 +572,13 @@ var LayoutEditorModel = (function () {
 		return commit(next);
 	}
 
-	/** @param {object} doc @param {string} key @param {string[]} modifiers @returns {object} */
+	/**
+	 * Removes a chord's NLS function, if it has one, as removeShortcut does.
+	 * @param {object} doc @param {string} key @param {string[]} modifiers @returns {object}
+	 */
 	function removeNls(doc, key, modifiers) {
 		const next = editable(doc);
+		if (!next.windows) return commit(next);
 		const id = nlsId({ key, modifiers });
 		next.windows.nls = (next.windows.nls || []).filter((e) => nlsId(e) !== id);
 		if (next.windows.nls.length === 0) delete next.windows.nls;
@@ -555,8 +590,12 @@ var LayoutEditorModel = (function () {
 	// ======= 5/ Preview ==========
 	// =============================
 
-	/** The either-side modifier a sided one belongs to (shift_left -> shift). */
-	const family = (id) => id.replace(/_(left|right)$/, '');
+	/**
+	 * The either-side modifier a sided one belongs to (shift_left -> shift). A
+	 * custom modifier is its own family, whatever its name ends with.
+	 */
+	const family = (id) =>
+		LayoutSource.BUILTIN_MODIFIERS.includes(id) ? id.replace(/_(left|right)$/, '') : id;
 
 	/** Whether one selector (required, optional) accepts the held modifiers. */
 	function accepts(selector, held) {
@@ -588,6 +627,18 @@ var LayoutEditorModel = (function () {
 	}
 
 	/**
+	 * The rule of a pending dead key a mapping answers: by the dead key it types,
+	 * or by the compose identity of its text, as the emulation engines do.
+	 */
+	function deadRule(pending, mapping) {
+		if (own(mapping, 'dead_key'))
+			return pending.rules.find((rule) => rule.input_dead_key === mapping.dead_key);
+		if (!own(mapping, 'text')) return undefined;
+		const identity = LayoutSource.composeIdentity(mapping);
+		return pending.rules.find((rule) => rule.input === identity);
+	}
+
+	/**
 	 * Types a sequence of key presses through the source.
 	 * @param {object} doc
 	 * @param {{code: string, held: string[]}[]} presses
@@ -612,29 +663,16 @@ var LayoutEditorModel = (function () {
 			const found = layerId ? mappingAt(doc, layerId, press.code, platform) : null;
 			if (!found) continue;
 			const mapping = found.mapping;
-			if (own(mapping, 'dead_key')) {
-				// Chains go through a rule's `next`; another dead key ends the pending one.
-				if (pending) text += pending.terminator;
-				pending = deadKeys.get(mapping.dead_key);
+			const rule = pending ? deadRule(pending, mapping) : undefined;
+			if (rule) {
+				if (own(rule, 'text')) text += rule.text;
+				pending = own(rule, 'next') ? deadKeys.get(rule.next) : null;
 				continue;
 			}
-			if (!own(mapping, 'text')) {
-				if (pending) text += pending.terminator;
-				pending = null;
-				continue;
-			}
-			if (pending) {
-				const rule = pending.rules.find((candidate) => candidate.input === mapping.text);
-				if (rule && own(rule, 'next')) {
-					if (own(rule, 'text')) text += rule.text;
-					pending = deadKeys.get(rule.next);
-					continue;
-				}
-				text += rule ? rule.text : pending.terminator + mapping.text;
-				pending = null;
-				continue;
-			}
-			text += mapping.text;
+			// A key no rule answers ends the pending dead key, then types as it would.
+			if (pending) text += pending.terminator;
+			pending = own(mapping, 'dead_key') ? deadKeys.get(mapping.dead_key) : null;
+			if (own(mapping, 'text')) text += mapping.text;
 		}
 		return { text, pending: pending ? pending.id : null };
 	}
@@ -700,8 +738,9 @@ var LayoutEditorModel = (function () {
 		return {
 			/** Whether the emulation owns this key (a custom modifier or a tap-hold). */
 			owns: (code) => session.model.modifierKeys.has(code) || session.model.tapHolds.has(code),
-			down(code, held, now) {
-				const result = LayoutSourceEmulation.press(session, code, builtins(held), now);
+			/** One press; `before` is the text typed so far, which a repeat or magic key reads. */
+			down(code, held, now, before) {
+				const result = LayoutSourceEmulation.press(session, code, builtins(held), now, before);
 				const out = entries(result.actions, held);
 				if (!result.consumed) out.push({ code, held: held.concat([...holding]) });
 				return out;

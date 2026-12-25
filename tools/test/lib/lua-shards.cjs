@@ -39,10 +39,15 @@ const WSL_LUA = { macos: 'lua5.4', linux: 'luajit' };
 // bridge. The Linux system PATH alone is what a Linux host gives them.
 const WSL_LINUX_PATH = '/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin';
 // A broken WSL startup must not hold the push for minutes.
-const WSL_PROBE_TIMEOUT_MS = 30000;
+const WSL_PROBE_TIMEOUT_MS = 60000;
 // A shard this long repays its start-up many times over.
 const SHARD_SECONDS = 10;
 const RUNNER = 'tests/run.lua';
+// A shard that hangs must end by itself: on 2026-12-25 one held a stress run, and the
+// whole run of CI with it, for five hours, and its log named nothing.
+const LIMIT_KILL_AFTER_SECONDS = 30;
+// What `timeout` exits with when it ended the command.
+const TIMED_OUT = 124;
 // The machine-readable rows of a runner's output (runner_timing.lua).
 const TIMING_PREFIX = '# lua_timing ';
 
@@ -84,17 +89,21 @@ function wslPath(file) {
 }
 
 /**
- * Lists the modules of the Linux manifest, in its order. A base checked out
- * before the meta modules had a file of their own holds them all in the first.
+ * Lists the modules of the Linux manifest, in its order: its own and those of
+ * each list it joins.
  * @param {string} driverRoot Driver folder of the checkout under test.
+ * @param {string} module The manifest or one of its lists.
  * @returns {string[]}
  */
-function linuxManifest(driverRoot) {
-	return ['test_manifest_network.lua', 'test_manifest.lua', 'test_manifest_meta.lua']
-		.map((name) => path.join(driverRoot, 'tests', name))
-		.filter((file) => path.basename(file) === 'test_manifest.lua' || fs.existsSync(file))
-		.flatMap((file) => [...fs.readFileSync(file, 'utf8').matchAll(/^\s*"(tests\.[^"]+)"/gm)])
-		.map((match) => match[1]);
+function linuxManifest(driverRoot, module = 'tests.test_manifest') {
+	const file = path.join(driverRoot, `${module.replaceAll('.', '/')}.lua`);
+	const source = fs.readFileSync(file, 'utf8');
+	const own = [...source.matchAll(/^\s*"(tests\.[^"]+)"/gm)].map((match) => match[1]);
+	const joined = /\bipairs\(\{([^}]*)\}\)/.exec(source);
+	if (!joined) return own;
+	return [...joined[1].matchAll(/\brequire\("(tests\.[^"]+)"\)|\bMODULES\b/g)].flatMap((part) =>
+		part[1] ? linuxManifest(driverRoot, part[1]) : own
+	);
 }
 
 /**
@@ -202,7 +211,8 @@ function redNames(file, failures) {
  * @param {boolean} [options.receipt] Ask for the red-module receipt; a base
  *   older than the receipt answers with its exit status alone.
  * @param {number|null} [options.shuffle] Seed of the module order; null keeps the suite's.
- * @param {{env: object, wrap: string[]}|null} [options.host] Conditions of a stress run.
+ * @param {{env: object, wrap: string[], limitSeconds?: number}|null} [options.host]
+ *   Conditions of a stress run, and how long a shard may take there (Linux only).
  * @returns {Promise<{files: string[], red: string[], names: Record<string, string[]>, status: number|null, signal: string|null, output: string, seconds: number}>}
  *   names holds what is red in each red file.
  */
@@ -222,7 +232,15 @@ function runShard({ runtime, driverRoot, files, receipt = true, shuffle = null, 
 				...['--cd', driverRoot, '--exec', 'env', `PATH=${WSL_LINUX_PATH}`, runtime.command],
 				...args
 			]
-		: [...(host?.wrap || []), runtime.command, ...args];
+		: [
+				...(host?.wrap || []),
+				// Inside the prefix, so that it may end what sudo started.
+				...(host?.limitSeconds
+					? ['timeout', `--kill-after=${LIMIT_KILL_AFTER_SECONDS}`, String(host.limitSeconds)]
+					: []),
+				runtime.command,
+				...args
+			];
 	const started = Date.now();
 	return new Promise((resolve) => {
 		const child = spawn(command, argv, {
@@ -243,7 +261,11 @@ function runShard({ runtime, driverRoot, files, receipt = true, shuffle = null, 
 			fs.rmSync(folder, { recursive: true, force: true });
 			const code = failure ? null : status;
 			const red = receipt ? redFiles(files, code, text) : code === 0 ? [] : [...files];
-			const output = Buffer.concat(chunks).toString('utf8');
+			const output =
+				Buffer.concat(chunks).toString('utf8') +
+				(host?.limitSeconds && code === TIMED_OUT
+					? `\nThe shard hung: stopped after ${host.limitSeconds} s.\n`
+					: '');
 			const failures = failuresOfLog(output);
 			resolve({
 				files,

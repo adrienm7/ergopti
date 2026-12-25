@@ -150,7 +150,8 @@ LayoutRegistry_Keycodes() {
  */
 LayoutRegistry_IsValidId(Id) {
 	global LAYOUT_REGISTRY_ID_PATTERN
-	return (Id is String) && RegExMatch(Id, LAYOUT_REGISTRY_ID_PATTERN) > 0
+	; D): the shared rule ends at the id's very end, as in Lua and JavaScript.
+	return (Id is String) && RegExMatch(Id, "D)" . LAYOUT_REGISTRY_ID_PATTERN) > 0
 }
 
 /**

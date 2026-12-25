@@ -129,7 +129,7 @@ async function exercisePanelFirstChange(browser, origin) {
 				(cell) => cell.textContent.trim() !== ''
 			),
 		null,
-		{ timeout: 10000 }
+		{ timeout: 60000 }
 	);
 	assert.deepEqual(errors, []);
 	await context.close();

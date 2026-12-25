@@ -265,14 +265,14 @@ _LocalServerPortsFromConfig(Config, Context) {
 
 /** Replaces the port, and when given the host, of a catalogue base URL. */
 LocalServerPortsWithPort(BaseUrl, Port, Host := "") {
-	if !RegExMatch(BaseUrl, "^(https?://)(\[[^\]]+\]|[^/:]+)(?::\d+)?(.*)$", &Match)
+	if !RegExMatch(BaseUrl, "^(https?://)(\[[^\]]+\]|[^/:\[]+)(?::\d+)?(.*)$", &Match)
 		throw ValueError("Catalogue base_url has no host.", -1, BaseUrl)
 	return Match[1] (Host != "" ? Host : Match[2]) ":" Port Match[3]
 }
 
-/** @returns {Integer} The catalogue default port of a base URL. */
+/** @returns {Integer} The catalogue default port of a base URL, after the bracket of an IPv6 literal. */
 LocalServerPortsDefaultPort(BaseUrl) {
-	if !RegExMatch(BaseUrl, "^https?://[^/]*?:(\d+)", &Match) || !_LocalServerPortsValid(Match[1])
+	if !RegExMatch(BaseUrl, "^https?://(?:\[[^\]]+\]|[^/:\[]+):(\d+)", &Match) || !_LocalServerPortsValid(Match[1])
 		throw ValueError("Catalogue base_url names no port.", -1, BaseUrl)
 	return Integer(Match[1])
 }

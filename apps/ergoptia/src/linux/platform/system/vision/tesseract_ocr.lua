@@ -163,14 +163,18 @@ end
 function M.write_pgm(image, path)
 	local handle, open_error = io.open(path, "wb")
 	if not handle then return false, open_error end
-	handle:write(string.format("P5\n%d %d\n255\n", image.width, image.height))
+	local written, write_error = handle:write(string.format("P5\n%d %d\n255\n", image.width, image.height))
 	local chunk, pixels = {}, image.pixels
 	local row_bytes = image.width
 	for row = 0, image.height - 1 do
+		if not written then break end
 		for col = 1, row_bytes do chunk[col] = string.char(pixels[row * row_bytes + col]) end
-		handle:write(table.concat(chunk, "", 1, row_bytes))
+		written, write_error = handle:write(table.concat(chunk, "", 1, row_bytes))
 	end
-	handle:close()
+	-- A full disk may show only when the buffered bytes are flushed.
+	local closed, close_error = handle:close()
+	if not written then return false, write_error end
+	if not closed then return false, close_error end
 	return true
 end
 

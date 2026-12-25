@@ -2,122 +2,47 @@
 
 /**
  * ==============================================================================
- * MODULE: Site Navigation Map
+ * MODULE: Former Addresses
  * DESCRIPTION:
- * Single source of the site's structure: Ergopti is the project and its three
- * products each own a section of the site. The header menu, the home page
- * cards, the local navigation of the Disposition Ergopti and Ergoptia pages
- * and the redirects of the former addresses all read this map, so a page
- * moves in one place.
+ * Every address the site no longer has, and where its content is now. A link or a
+ * bookmark of any age still opens the page it named, with its query and its anchor.
  * ==============================================================================
  */
 
 import { COMPARER_LINK_PARAMS } from './comparerLink.js';
 
-/** The three products, in the header and home page order (maintainer, 2026-11-14). */
-export const PRODUCTS = Object.freeze([
-	Object.freeze({
-		id: 'disposition',
-		route: '/ergopti',
-		menuLabel: 'Ergopti',
-		name: 'Disposition Ergopti',
-		icon: 'img/logo/logo.svg',
-		// The « français, anglais et code » wording stays on the layout's own pages.
-		summary:
-			'La disposition clavier ergonomique qui rend la frappe plus fluide, plus rapide et plus confortable.'
-	}),
-	Object.freeze({
-		id: 'ergoptia',
-		route: '/ergoptia',
-		menuLabel: 'Ergoptia',
-		name: 'Ergoptia',
-		icon: 'img/logo/logo_simple.svg',
-		summary:
-			'Le logiciel qui accélère la frappe : expansions de texte, touches tap-hold, raccourcis, statistiques de frappe et IA locale.'
-	}),
-	Object.freeze({
-		id: 'lab',
-		route: '/fr/lab',
-		menuLabel: 'Lab',
-		name: 'Ergopti Lab',
-		icon: 'img/logo/studio.svg',
-		summary: 'L’éditeur pour créer, modifier et exporter sa propre disposition de clavier.'
-	})
-]);
-
-/**
- * Sub-pages of the Disposition Ergopti section; the first one is the overview.
- * « Essayer » is Ergopti Lab's tab, opened on Ergopti (query, maintainer
- * 2026-11-21).
- */
-export const LAYOUT_PAGES = Object.freeze([
-	Object.freeze({ route: '/ergopti', label: 'Aperçu', summary: '' }),
-	Object.freeze({
-		route: '/ergopti/presentation',
-		label: 'Présentation',
-		summary: 'La disposition et ses principes : distances, SFBs, alternance, roulements, symboles.'
-	}),
-	Object.freeze({
-		route: '/fr/lab/essayer',
-		query: 'layout=ergopti',
-		label: 'Essayer',
-		summary: 'Taper avec la disposition dans le navigateur, dans Ergopti Lab.'
-	})
-]);
-
 /** What changed in each version of the layout. */
-export const LAYOUT_VERSIONS = '/fr/learn/blog/what-changed-in-each-ergopti-version';
+const LAYOUT_VERSIONS = '/fr/learn/blog/what-changed-in-each-ergopti-version';
+const APP = '/ergoptia';
 
-/** Sub-pages of the Ergoptia section (French source labels, translated by its i18n). */
-export const ERGOPTIA_PAGES = Object.freeze([
-	Object.freeze({ route: '/ergoptia', label: 'Aperçu', summary: '' }),
-	Object.freeze({
-		route: '/ergoptia/presentation',
-		label: 'Présentation',
-		summary: 'Pour qui, ce qu’il ajoute à la disposition Ergopti et comment il se compare.'
-	}),
-	Object.freeze({
-		route: '/ergoptia/fonctionnalites',
-		label: 'Fonctionnalités',
-		summary: 'Tap-holds, raccourcis, gestes trackpad et métriques de frappe.'
-	}),
-	Object.freeze({
-		route: '/ergoptia/installation',
-		label: 'Installation',
-		summary: 'Démarrer en quelques étapes et télécharger pour Windows, macOS ou Linux.'
-	})
-]);
-
-const APP = ERGOPTIA_PAGES[0].route;
-
-/** The app's former French sub-pages, by the English page that replaced each. */
-const REPLACED_APP_PAGES = Object.freeze({
-	hotstrings: `${APP}/text-expansion`,
-	ia: `${APP}/ai`,
-	configuration: `${APP}/settings`,
-	faq: `${APP}/help`
-});
-
-/**
- * Anchors of the former one-page app site and the Ergoptia sub-page that
- * now holds each of them. The overview keeps #ep-demo and #ep-promesses.
- */
-const ERGOPTI_PLUS_ANCHORS = Object.freeze({
-	'ep-pourqui': '/ergoptia/presentation',
-	'ep-ergopti': '/ergoptia/presentation',
-	'ep-comparatif': '/ergoptia/presentation',
+/** Where each anchor of the app's former pages is now; the overview keeps the others. */
+const APP_ANCHORS = Object.freeze({
+	'ep-pourqui': APP,
+	'ep-ergopti': '/ergopti/plus',
+	'ep-comparatif': '/compare/text-expanders',
 	'ep-hotstrings': `${APP}/text-expansion`,
 	'ep-perso-hotstrings': `${APP}/text-expansion`,
 	'ep-ia': `${APP}/ai`,
-	'ep-tapholds': '/ergoptia/fonctionnalites',
-	'ep-raccourcis': '/ergoptia/fonctionnalites',
-	'ep-trackpad': '/ergoptia/fonctionnalites',
-	'ep-metriques': '/ergoptia/fonctionnalites',
+	'ep-tapholds': `${APP}/keys#tap-holds`,
+	'ep-raccourcis': `${APP}/actions`,
+	'ep-trackpad': `${APP}/keys#gestures`,
+	'ep-metriques': `${APP}/statistics`,
 	'ep-personnalisation': `${APP}/settings`,
 	'ep-confidentialite': `${APP}/settings`,
-	'ep-demarrer': '/ergoptia/installation',
-	'ep-telecharger': '/ergoptia/installation',
+	'ep-demarrer': '/download',
+	'ep-telecharger': '/download',
 	'ep-faq': `${APP}/help`
+});
+
+/** The app's former French sub-pages, by the page that replaced each. */
+const FORMER_APP_PAGES = Object.freeze({
+	presentation: APP,
+	hotstrings: `${APP}/text-expansion`,
+	ia: `${APP}/ai`,
+	fonctionnalites: `${APP}/keys`,
+	configuration: `${APP}/settings`,
+	installation: '/download',
+	faq: `${APP}/help`
 });
 
 /** The former French pages about the layout, whose French pages of the new site say the same. */
@@ -187,22 +112,17 @@ export const LEGACY_PAGES = Object.freeze({
 	// The app was renamed Ergoptia for v1.2.0 (maintainer, 2026-12-14); the
 	// layout variant keeps its name. The overview's former address
 	// also sends the anchors of the one-page site to the sub-page holding them.
-	'/ergopti-plus': Object.freeze({ target: '/ergoptia', anchors: ERGOPTI_PLUS_ANCHORS }),
-	// Pages whose English version replaced them on the new site.
+	'/ergopti-plus': Object.freeze({ target: APP, anchors: APP_ANCHORS }),
 	...Object.fromEntries(
-		Object.entries(REPLACED_APP_PAGES).flatMap(([former, target]) =>
-			[`${APP}/`, '/ergopti-plus/'].map((section) => [
-				section + former,
-				Object.freeze({ target, anchors: Object.freeze({}) })
+		Object.entries(FORMER_APP_PAGES).flatMap(([former, target]) =>
+			[APP, '/ergopti-plus'].map((section) => [
+				`${section}/${former}`,
+				Object.freeze({ target, anchors: APP_ANCHORS })
 			])
 		)
 	),
-	...Object.fromEntries(
-		ERGOPTIA_PAGES.slice(1).map((entry) => [
-			entry.route.replace(/^\/ergoptia\//, '/ergopti-plus/'),
-			Object.freeze({ target: entry.route, anchors: Object.freeze({}) })
-		])
-	)
+	'/ergopti/presentation': Object.freeze({ target: '/fr/ergopti', anchors: Object.freeze({}) }),
+	'/accessibilite': Object.freeze({ target: '/fr/accessibility', anchors: Object.freeze({}) })
 });
 
 /**
@@ -211,8 +131,7 @@ export const LEGACY_PAGES = Object.freeze({
  * along, and sends an anchor that moved to another sub-page to that sub-page.
  * The base path ('' or '/dev') is read from the address itself, so the script
  * does not depend on how the page was reached (with or without a trailing
- * slash, which a relative URL would not survive). It sets
- * window.__ergoptiLegacyRedirect so the component's mount fallback stays idle.
+ * slash, which a relative URL would not survive).
  * @param {string} from - LEGACY_PAGES key, the former address.
  * @returns {string} One inline script element.
  */
@@ -223,7 +142,7 @@ export function legacyForwardScript(from) {
 	const sharedForward = shared
 		? 'if(/[?&](?:' +
 			shared.settings.join('|') +
-			')=/.test(l.search)){window.__ergoptiLegacyRedirect=true;return l.replace(b+' +
+			')=/.test(l.search)){return l.replace(b+' +
 			JSON.stringify(shared.target) +
 			'+l.search+' +
 			JSON.stringify('&' + shared.defaults) +
@@ -240,9 +159,9 @@ export function legacyForwardScript(from) {
 		',l=location,b=l.pathname.replace(/\\/+$/,"");b=b.slice(0,b.length-p.length);' +
 		sharedForward +
 		'var h=l.hash.slice(1),k=h;try{k=decodeURIComponent(h)}catch(e){}' +
-		'var m=h&&a[k],d=m||t,i=d.indexOf("#"),e=i<0?"":d.slice(i),q=l.search;if(e)d=d.slice(0,i);' +
+		'var m=h&&Object.prototype.hasOwnProperty.call(a,k)?a[k]:"",d=m||t,i=d.indexOf("#"),e=i<0?"":d.slice(i),q=l.search;if(e)d=d.slice(0,i);' +
 		'if(q&&d.indexOf("?")>=0)q="&"+q.slice(1);' +
-		'window.__ergoptiLegacyRedirect=true;l.replace(b+d+q+(m&&e||l.hash||e))})();</scr' +
+		'l.replace(b+d+q+(m&&e||l.hash||e))})();</scr' +
 		'ipt>'
 	);
 }
@@ -256,29 +175,4 @@ export function legacyForwardScript(from) {
 export function resolveWithQuery(target, resolveRoute) {
 	const at = target.indexOf('?');
 	return at < 0 ? resolveRoute(target) : resolveRoute(target.slice(0, at)) + target.slice(at);
-}
-
-/**
- * Whether a pathname is the given section route or one of its sub-pages.
- * @param {string} pathname - Current URL pathname, base path included.
- * @param {string} sectionPath - Resolved section path, base path included.
- * @returns {boolean}
- */
-export function isInSection(pathname, sectionPath) {
-	const path = pathname.replace(/\/$/, '') || '/';
-	return path === sectionPath || path.startsWith(sectionPath + '/');
-}
-
-/**
- * Pick the address an old URL's anchor now lives at.
- * @param {{target: string, anchors: Record<string, string>}} legacy - LEGACY_PAGES entry.
- * @param {string} hash - location.hash, with or without its leading '#'.
- * @returns {string} Route (without base path) followed by the anchor, if any.
- */
-export function legacyTarget(legacy, hash) {
-	const anchor = decodeURIComponent(String(hash).replace(/^#/, ''));
-	if (!anchor) return legacy.target;
-	const moved = legacy.anchors[anchor];
-	if (moved?.includes('#')) return moved;
-	return (moved ?? legacy.target).split('#')[0] + '#' + encodeURIComponent(anchor);
 }

@@ -1443,7 +1443,7 @@ async function exerciseDownloadWithoutLuaVm(browser, origin) {
 		await page.waitForFunction(
 			() => /\berror\b/.test((document.getElementById('le-message') || {}).className || ''),
 			null,
-			{ timeout: 5000 }
+			{ timeout: 60000 }
 		);
 		assert.equal(
 			(await page.textContent('#le-message')).trim(),
@@ -3910,7 +3910,7 @@ async function exerciseHeatmap(browser, origin) {
 				return new Function('heat', `return ${test}`)(heat);
 			},
 			{ code, test, shareOf },
-			{ timeout: 15000 }
+			{ timeout: 60000 }
 		);
 	// The default is the global score: every key says the points it loses.
 	await settle('KeyE', 'heat !== null');

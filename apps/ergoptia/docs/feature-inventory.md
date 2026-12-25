@@ -4,7 +4,7 @@
 
 These are complete projections of the shared configuration and action catalogues and the platform-restricted interactive menu entries, not a complete inventory of all product capabilities. An absent path or action may have an equivalent on another OS, be intentional, or be a real gap. Inclusion is a declaration, not proof of runtime behavior. Review the source, tests, and platform reason before implementing anything.
 
-Each unchecked row is a triage item, not a confirmed missing feature. To update this queue and the website data, edit the manifest and run `node tools/codegen/codegen-feature-inventory.cjs`; the Linux parity gate checks for stale outputs.
+Each unchecked row is a triage item, not a confirmed missing feature. To update this queue, edit the manifest and run `node tools/codegen/codegen-feature-inventory.cjs`; the Linux parity gate checks for stale outputs.
 
 ## windows — 115 paths not declared
 

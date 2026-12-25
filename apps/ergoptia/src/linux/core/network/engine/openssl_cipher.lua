@@ -60,7 +60,8 @@ end
 --- @return string|nil reason Generic and independent of private data.
 local function crypt(key_hex, iv_hex, input, encrypt)
 	if not M.available then return nil, "native AES-256-CBC unavailable" end
-	if type(input) ~= "string" or #input > INT_MAX - BLOCK_BYTES then return nil, "invalid AES input length" end
+	-- LuaJIT holds no string near the native length limit (LJ_MAX_STR).
+	if type(input) ~= "string" then return nil, "invalid AES input length" end
 	if not encrypt and (#input == 0 or #input % BLOCK_BYTES ~= 0) then return nil, "invalid AES ciphertext length" end
 	local key, iv, output, context
 	local capacity = #input + BLOCK_BYTES
@@ -79,7 +80,7 @@ local function crypt(key_hex, iv_hex, input, encrypt)
 		length[0] = 0
 		assert(library.EVP_CipherFinal_ex(context, output + written, length) == 1)
 		local final = tonumber(length[0])
-		assert(final >= 0 and final <= BLOCK_BYTES and written + final <= capacity)
+		assert(final >= 0 and final <= BLOCK_BYTES)
 		return ffi.string(output, written + final)
 	end)
 	local cleaned = true

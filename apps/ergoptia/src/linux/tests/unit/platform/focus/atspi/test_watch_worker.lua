@@ -9,7 +9,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local Fixture = require("tests.support.focus_watch_worker_fixture")
+local Fixture = require("tests.support.platform.focus_watch_worker_fixture")
 
 --- Connects the actual parent watcher and contextual Guard to the actual worker
 --- bodies. A controlled native callback moves from ordinary A to password B.

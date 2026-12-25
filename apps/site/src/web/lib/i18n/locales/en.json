@@ -4,6 +4,8 @@
 		"skip": "Skip to content",
 		"home": "{@layout} home",
 		"menu": "Menu",
+		"close_menu": "Close the menu",
+		"language": "Language:",
 		"footer": {
 			"title": "Site map",
 			"licence": "Free software under the MIT licence.",

@@ -1,0 +1,363 @@
+// tools/mutation/ahk-coverage.cjs
+
+/**
+ * ==============================================================================
+ * MODULE: AutoHotkey Function Coverage
+ * DESCRIPTION:
+ * AutoHotkey has no line hook, so this writes a copy of a source file whose
+ * functions report that a test entered them.
+ *
+ * FEATURES & RATIONALE:
+ * 1. A mutant can only change a test that enters the function around it. Which
+ *    tests do is measured, never guessed from names: many reach a function
+ *    through another one.
+ * 2. A child script a test starts loads the same file without the receiver: it
+ *    writes what it enters beside the parent's log. Tests of one file often share
+ *    the answer of one child, so its entries count for all of them, and such a
+ *    file is measured in a process of its own.
+ * ==============================================================================
+ */
+
+'use strict';
+
+const { createHash } = require('node:crypto');
+const fs = require('node:fs');
+const path = require('node:path');
+const wine = require('../test/lib/wine-host.cjs');
+const { runTests } = require('./ahk-process.cjs');
+
+const RECEIVER = 'MutationReached';
+const CHILD = 'MutationChild';
+const REACHED = 'ERGOPTI_MUTATION_REACHED';
+const CHILD_LOG = '.child.';
+// Test files of one coverage process, and how long it may take.
+const COVERAGE_FILES = 12;
+const COVERAGE_LIMIT_MS = 600000;
+const COVERAGE_FORMAT = 4;
+const QUOTED_OUTPUT = 2000;
+
+const digest = (value) => createHash('sha256').update(value).digest('hex').slice(0, 16);
+
+/**
+ * Makes every function of a source report its entry.
+ * @param {string} source File text.
+ * @param {object[]} functions Its functions, from listFunctions.
+ * @param {number[]} ids What each reports.
+ * @returns {string} The reporting source.
+ */
+function instrument(source, functions, ids) {
+	if (functions.length === 0) return source;
+	// A child may load several of these files: each names its own class.
+	const child = `${CHILD}${ids[0]}`;
+	const edits = functions.flatMap(({ body, end, arrow }, index) => {
+		const report = `${RECEIVER}(${ids[index]})`;
+		const outside = `${child}.Reach(${ids[index]})`;
+		if (!arrow) {
+			const other = `else if IsSet(${child})\n${outside}`;
+			return [{ at: body, text: `\nif IsSet(${RECEIVER})\n${report}\n${other}\n` }];
+		}
+		const either = `IsSet(${RECEIVER}) ? ${report} : IsSet(${child}) ? ${outside} : 0`;
+		return [
+			{ at: body, text: ` (${either},` },
+			{ at: end, text: ')' }
+		];
+	});
+	const text = edits
+		.sort((left, right) => right.at - left.at)
+		.reduce((made, { at, text: added }) => made.slice(0, at) + added + made.slice(at), source);
+	return `${text}\n${childReporter(child)}`;
+}
+
+/** What a script without the recorder reports with: each function once, in a log of its own. */
+function childReporter(name) {
+	return [
+		`class ${name} {`,
+		'\tstatic Seen := Map()',
+		'\tstatic Reach(Id) {',
+		`\t\tif this.Seen.Has(Id) || EnvGet("${REACHED}") == ""`,
+		'\t\t\treturn',
+		'\t\tthis.Seen[Id] := true',
+		`\t\tLog := EnvGet("${REACHED}") . "${CHILD_LOG}" . DllCall("GetCurrentProcessId", "UInt")`,
+		'\t\tFileAppend(Id . "`n", Log, "UTF-8-RAW")',
+		'\t}',
+		'}',
+		''
+	].join('\n');
+}
+
+/**
+ * The runner's own code. It writes « where, function » lines: where is the
+ * ordinal of the test running, or the file the script had just loaded.
+ */
+const RECORDER = [
+	'global MUTATION_REACHED := Map(), MUTATION_TEST := 0, MUTATION_FILE := EnvGet("ERGOPTI_MUTATION_REACHED")',
+	`${RECEIVER}(Id) {`,
+	'\tMUTATION_REACHED[Id] := true',
+	'}',
+	'MutationWrite(Where) {',
+	'\tglobal MUTATION_REACHED',
+	'\tLines := ""',
+	'\tfor Id in MUTATION_REACHED',
+	'\t\tLines .= Where . "`t" . Id . "`n"',
+	'\tMUTATION_REACHED := Map()',
+	'\tif (Lines != "")',
+	'\t\tFileAppend(Lines, MUTATION_FILE, "UTF-8-RAW")',
+	'}',
+	'MutationNextTest(*) {',
+	'\tglobal MUTATION_TEST',
+	'\tMutationWrite(MUTATION_TEST ? MUTATION_TEST : "loading")',
+	'\tMUTATION_TEST += 1',
+	'}',
+	''
+].join('\n');
+const HOOK = 'TEST_STATE_PUT_BACK := ProcessStatePutBack';
+const TEST_INCLUDE = /^#Include ((?:unit|meta)\/\S+)$/gm;
+
+/** Adds the recorder to a runner. */
+function recording(runner) {
+	if (!runner.includes(HOOK)) throw new Error('run_all.ahk no longer puts the state back per test');
+	const each = `TEST_STATE_PUT_BACK := (*) => (MutationNextTest(), ProcessStatePutBack())\nOnExit(MutationNextTest)`;
+	const text = runner
+		.replace(/^\uFEFF/, '')
+		.replace(HOOK, each)
+		.replace(TEST_INCLUDE, 'MutationWrite("loading")\n#Include $1\nMutationWrite("$1")');
+	return `\uFEFF${RECORDER}${text}`;
+}
+
+/**
+ * Reads what a recording runner wrote.
+ * @param {string} log Its lines.
+ * @returns {{tests: Map<number, number[]>, files: Map<string, number[]>, loading: number[]}}
+ *   The functions entered by each test ordinal, by each test file as it loaded,
+ *   and by the rest of the script as it loaded.
+ */
+function readReached(log) {
+	const tests = new Map();
+	const files = new Map();
+	const loading = [];
+	for (const line of log.split('\n').filter(Boolean)) {
+		const [where, id] = line.split('\t');
+		if (where === 'loading') loading.push(Number(id));
+		else {
+			const [map, key] = /^\d+$/.test(where) ? [tests, Number(where)] : [files, where];
+			map.set(key, [...(map.get(key) || []), Number(id)]);
+		}
+	}
+	return { tests, files, loading };
+}
+
+/**
+ * What some tests enter in one source, by the ordinals of its functions: the
+ * numbers they report change with the selection of sources.
+ */
+function share({ ids }, tests, loading) {
+	const ordinals = new Map(ids.map((id, index) => [id, index]));
+	const own = (list) => list.filter((id) => ordinals.has(id)).map((id) => ordinals.get(id));
+	const reached = tests.map((test, at) => [at, own(test.reached)]);
+	return {
+		reached: reached.filter(([, functions]) => functions.length > 0),
+		loading: own(loading)
+	};
+}
+
+/**
+ * Reads the logs of one run.
+ * @param {string} folder Where the runner and its child scripts wrote.
+ * @param {string} name The runner's own log.
+ * @returns {{reached: object, outside: number[]}} What readReached says of the
+ *   runner's log, and the functions the child scripts entered.
+ */
+function readLogs(folder, name) {
+	const read = (file) => fs.readFileSync(path.join(folder, file), 'utf8');
+	const files = fs.readdirSync(folder);
+	const outside = files
+		.filter((file) => file.startsWith(`${name}${CHILD_LOG}`))
+		.flatMap((file) => read(file).split('\n').filter(Boolean).map(Number));
+	return { reached: readReached(files.includes(name) ? read(name) : ''), outside };
+}
+
+/** The state of a list of tests: what a source's coverage counts them by. */
+function listDigest(tests) {
+	return digest(tests.map(({ test }) => test).join('\n'));
+}
+
+/**
+ * Whether the coverage kept of a source was measured with these very tests: a
+ * later run for other sources can have settled fewer of them, and then the
+ * numbers name other tests.
+ */
+function isOf(shared, tests) {
+	return shared !== undefined && shared.of === listDigest(tests);
+}
+
+/** Whether a run without a result is that of one file that loaded and holds no test. */
+function isEmpty(files, output) {
+	return files.length === 1 && !/ : ==> |^not ok 0 /m.test(output);
+}
+
+/** Measures which functions each test enters. */
+class Coverage {
+	/** @param {object} parts session, roots, suite, runner, hashes, cache and each of the lane. */
+	constructor(parts) {
+		Object.assign(this, parts);
+		this.all = [];
+		this.tests = new Map();
+		this.loading = new Set();
+	}
+
+	/**
+	 * Reads or measures the coverage of every test file for the sources given.
+	 * Each pair is kept apart, so another selection of sources reuses it.
+	 */
+	async measure(files, sources) {
+		const wanted = [...sources].map(([file, entry]) => ({
+			file,
+			hash: digest(entry.source),
+			...entry
+		}));
+		const own = (file) => `coverage:${COVERAGE_FORMAT}:${file}:${this.hashes.get(file)}`;
+		const pair = (file, source) => `${own(file)}:${source.file}:${source.hash}`;
+		const known = (file) => {
+			const tests = this.cache.get(own(file));
+			return tests && wanted.every((source) => isOf(this.cache.get(pair(file, source)), tests));
+		};
+		const left = files.filter((file) => !known(file));
+		if (left.length > 0)
+			await this.fill(left, wanted, (file, tests, loading) => {
+				const mine = tests.filter((test) => test.file === file);
+				const list = mine.map(({ test, ms }) => ({ file, test, ms }));
+				for (const source of wanted)
+					this.cache.set(pair(file, source), {
+						...share(source, mine, loading),
+						of: listDigest(list)
+					});
+				this.cache.set(own(file), list);
+			});
+		for (const file of files) {
+			const tests = this.cache.get(own(file));
+			this.all.push(...tests);
+			for (const source of wanted) this.read(source, tests, this.cache.get(pair(file, source)));
+		}
+	}
+
+	/** Takes what the tests of one file enter in one source. */
+	read({ ids }, tests, { reached, loading }) {
+		for (const index of loading) this.loading.add(ids[index]);
+		for (const [at, functions] of reached)
+			for (const index of functions) {
+				const id = ids[index];
+				if (!this.tests.has(id)) this.tests.set(id, []);
+				this.tests.get(id).push(tests[at]);
+			}
+	}
+
+	/** Measures the files the cache does not know, and hands over each one's tests. */
+	async fill(left, sources, keep) {
+		console.log(`  windows: measuring what ${left.length} test file(s) reach`);
+		const batches = [];
+		for (let index = 0; index < left.length; index += COVERAGE_FILES)
+			batches.push(left.slice(index, index + COVERAGE_FILES));
+		this.writeSources(sources, ({ source, functions, ids }) => instrument(source, functions, ids));
+		try {
+			await this.each(batches, async (batch, worker) => {
+				const { tests, loading } = await this.run(batch, worker);
+				for (const file of batch) keep(file, tests, loading);
+			});
+		} finally {
+			this.writeSources(sources, ({ source }) => source);
+		}
+	}
+
+	writeSources(sources, text) {
+		for (const root of this.roots)
+			for (const entry of sources)
+				for (const file of entry.paths) fs.writeFileSync(path.join(root, file), text(entry));
+	}
+
+	/** Runs one batch; what an aborted process never reached runs again without its last test. */
+	async run(batch, worker) {
+		const files = batch.map((file) => path.posix.relative(this.suite, file));
+		const runner = path.join(this.roots[worker], this.suite, `mutation_coverage_${worker}.ahk`);
+		fs.writeFileSync(runner, recording(this.runner.write(files)));
+		const settled = [];
+		const loading = new Set();
+		const children = new Set();
+		let names = null;
+		do {
+			const { results, reached, outside } = await this.record(worker, runner, files, names);
+			// What a helper file enters as it loads can change any test beside it.
+			const helpers = [...reached.files].filter(([file]) => !files.includes(file));
+			for (const id of [reached.loading, ...helpers.map(([, ids]) => ids)].flat()) loading.add(id);
+			outside.forEach((id) => children.add(id));
+			const open = results.findIndex(({ status }) => status === 'unfinished');
+			const ended = open === -1 ? results : results.slice(0, open);
+			settled.push(...this.settle(ended, reached));
+			names = open === -1 ? [] : results.slice(open + 1).map(({ test }) => test);
+		} while (names.length > 0);
+		fs.rmSync(runner, { force: true });
+		if (children.size > 0 && batch.length > 1) return this.runApart(batch, worker);
+		const tests = settled.map((test) => ({
+			...test,
+			reached: [...new Set([...test.reached, ...children])]
+		}));
+		return { tests, loading: [...loading] };
+	}
+
+	/** Runs each file of a batch alone, so that what a child enters names its own file. */
+	async runApart(batch, worker) {
+		const parts = [];
+		for (const file of batch) parts.push(await this.run([file], worker));
+		return {
+			tests: parts.flatMap(({ tests }) => tests),
+			loading: [...new Set(parts.flatMap(({ loading }) => loading))]
+		};
+	}
+
+	/** Runs a recording runner once. */
+	async record(worker, runner, files, names) {
+		const folder = fs.mkdtempSync(path.join(this.session.root, 'reached-'));
+		const log = path.join(folder, 'log.txt');
+		const { tests: results, output } = await runTests(
+			this.session,
+			this.session.desktops[worker],
+			runner,
+			{
+				files,
+				names,
+				limitMs: COVERAGE_LIMIT_MS,
+				env: { [REACHED]: wine.windowsPath(log) }
+			}
+		);
+		if (results.length === 0) {
+			const said = output.slice(-QUOTED_OUTPUT);
+			if (!isEmpty(files, output))
+				throw new Error(`the coverage of ${files[0]} ran nothing:\n${said}`);
+			console.log(`  windows: ${files[0]} registers no test of its own`);
+		}
+		const written = readLogs(folder, path.basename(log));
+		fs.rmSync(folder, { recursive: true, force: true });
+		return { results, ...written };
+	}
+
+	/** The passed tests with what each entered, its file's loading included. */
+	settle(ended, reached) {
+		return ended.flatMap(({ file, test, status, ms }, index) => {
+			if (status !== 'pass') return [];
+			const ids = [...(reached.tests.get(index + 1) || []), ...(reached.files.get(file) || [])];
+			return [{ file: path.posix.join(this.suite, file), test, ms, reached: [...new Set(ids)] }];
+		});
+	}
+}
+
+module.exports = {
+	isEmpty,
+	isOf,
+	listDigest,
+	Coverage,
+	digest,
+	instrument,
+	readLogs,
+	readReached,
+	recording,
+	share
+};

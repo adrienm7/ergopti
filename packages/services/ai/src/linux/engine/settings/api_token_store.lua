@@ -489,7 +489,7 @@ function M.clear_async(reference, timeout_ms, callback)
 	if unavailable then callback(false, unavailable) return end
 	if _backend then
 		local ok, reason = _backend.clear(name)
-		callback(ok == true, ok == true and nil or tostring(reason))
+		if ok == true then callback(true) else callback(false, tostring(reason)) end
 		return
 	end
 	return run_async(tool(), {

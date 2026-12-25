@@ -133,6 +133,7 @@ for _, name in ipairs(selected) do
 	log:write(name .. "\\n")
 	log:close()
 	if name:find("dies") then os.exit(9) end
+	if name:find("hangs") then os.execute("sleep 60") end
 	if name:find("escapes") then unowned = true end
 	if name:find("red") then
 		results.failed = results.failed + 1
@@ -143,8 +144,8 @@ RedFile.publish(red_file, #selected, results, unowned)
 os.exit((results.failed > 0 or unowned) and 1 or 0)
 `;
 
-/** Runs lists of the stand-in suite; returns the red files and those that ran. */
-async function standIn(work, lists) {
+/** Runs lists of the stand-in suite; returns the red files, those that ran and the logs. */
+async function standIn(work, lists, host = null) {
 	const log = path.join(work, 'ran.log');
 	fs.rmSync(log, { force: true });
 	fs.writeFileSync(
@@ -154,8 +155,15 @@ async function standIn(work, lists) {
 			.map((file) => `${file.replace(/\.lua$/, '').replaceAll('/', '.')}\n`)
 			.join('')
 	);
-	const { shards } = await runLuaShards({ driver: 'macos', driverRoot: work, lists, jobs: 3 });
+	const { shards } = await runLuaShards({
+		driver: 'macos',
+		driverRoot: work,
+		lists,
+		jobs: 3,
+		host
+	});
 	return {
+		output: shards.map((shard) => shard.output).join(''),
 		red: shards.flatMap((shard) => shard.red).sort(),
 		ran: fs.readFileSync(log, 'utf8').trim().split('\n').sort()
 	};
@@ -196,6 +204,14 @@ async function realProcesses() {
 		);
 		const green = await standIn(work, [[unit('a')], [unit('b'), unit('c')]]);
 		assert.deepEqual(green.red, [], 'a green suite has no red file');
+		// A stress run, on Linux alone, gives each shard a limit: one hung there for five
+		// hours (2026-12-25), and the run of CI it belongs to with it.
+		if (process.platform === 'linux') {
+			const host = { env: process.env, wrap: [], limitSeconds: 1 };
+			const hung = await standIn(work, [[unit('a')], [unit('b'), unit('hangs_c')]], host);
+			assert.deepEqual(hung.red, [unit('b'), unit('hangs_c')], 'the shard that hangs is red');
+			assert.match(hung.output, /The shard hung: stopped after 1 s\./, 'and says why');
+		}
 	} finally {
 		fs.rmSync(work, { recursive: true, force: true });
 	}

@@ -51,7 +51,6 @@ function M.attach(request, result)
 	local loaded, json = pcall(require, "core.text.engine.json")
 	if not loaded or type(json) ~= "table" then return result end
 	local decode = json.decode_lossless or json.decode
-	if type(decode) ~= "function" then return result end
 	local decoded, packet = pcall(decode, bytes)
 	if not decoded or type(packet) ~= "table" then return result end
 	local redirect_url = packet.redirect_url

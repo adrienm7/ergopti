@@ -47,7 +47,7 @@ local UNANSWERED_SENTINEL = {}
 local function ax_read(element, method, ...)
 	local value, err = element[method](element, ...)
 	if value == nil and type(err) == "string" and err:find(AXResponsiveness.UNANSWERED_ERROR, 1, true) then
-		error(UNANSWERED_SENTINEL, 0)
+		error(UNANSWERED_SENTINEL)
 	end
 	return value
 end
@@ -212,7 +212,6 @@ local function resolve_anchor(pid, max_height)
 		return nil
 	end)
 	if not ok then return nil, is_unanswered(position), nil end
-	if type(position) ~= "table" then return nil, false, nil end
 	return position, false, element
 end
 

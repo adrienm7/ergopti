@@ -282,20 +282,17 @@ def commit_staged_package(staged_package: Path, package_dir: Path) -> None:
     """Atomically replace a package, restoring the previous one on failure."""
     rollback_dir = package_dir.with_name(f".{PACKAGE_NAME}.rollback")
     recover_interrupted_package_swap(package_dir)
-    if rollback_dir.exists():
-        shutil.rmtree(rollback_dir)
     had_previous = package_dir.exists()
     if had_previous:
         package_dir.rename(rollback_dir)
     try:
         staged_package.rename(package_dir)
     except BaseException:
-        if package_dir.exists():
-            shutil.rmtree(package_dir, ignore_errors=True)
-        if had_previous and rollback_dir.exists():
+        shutil.rmtree(package_dir, ignore_errors=True)
+        if had_previous:
             rollback_dir.rename(package_dir)
         raise
-    if rollback_dir.exists():
+    if had_previous:
         shutil.rmtree(rollback_dir)
 
 
@@ -422,12 +419,11 @@ def write_user_text(
     descriptor, temporary_name = tempfile.mkstemp(
         prefix=f".{destination.name}.ergopti-",
         dir=destination.parent,
-        text=True,
     )
     temporary = Path(temporary_name)
     try:
-        with os.fdopen(descriptor, "w", encoding="utf-8", newline="\n") as stream:
-            stream.write(content)
+        with os.fdopen(descriptor, "wb") as stream:
+            stream.write(content.encode("utf-8"))
         temporary.chmod(previous_mode)
         chown = getattr(os, "chown", None)
         if callable(chown) and uid is not None and gid is not None:
@@ -717,8 +713,7 @@ def main(argv: list[str]) -> int:
         code = error.code
         if isinstance(code, int):
             return code
-        if code:
-            print(f"❌ {code}", file=sys.stderr)
+        print(f"❌ {code}", file=sys.stderr)
         return EXIT_INSTALL_ABORTED
     print("\n✨ Installation terminée. Redémarrez la session pour tout prendre en compte.")
     return EXIT_OK

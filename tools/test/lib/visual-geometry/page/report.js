@@ -32,8 +32,8 @@
 
 	/** Where an element stands in the site: its repeated frame, or its own page. */
 	function regionOf(element) {
-		if (element.closest('header.top, #page > header')) return 'header';
-		if (element.closest('footer.foot, #page > footer')) return 'footer';
+		if (element.closest('header.top')) return 'header';
+		if (element.closest('footer.foot')) return 'footer';
 		if (element.closest('aside.banner')) return 'ribbon';
 		return element.closest('.settings, #a11y-settings') ? 'settings' : 'page';
 	}

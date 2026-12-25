@@ -51,10 +51,17 @@ _TRS_Answer(Value, *) {
 Test("report shortcut: the layout emulation hands our chord over (report-shortcut-emulation)",
 	_TRS_EmulationHandsOverOurChord)
 
+; The tick of a press after every report this run started, in any test order: the
+; shortcut keeps the last one for the whole process.
+_TRS_FreshPress() {
+	static Presses := 0
+	Presses += 1
+	return A_TickCount + Presses * 1000000
+}
+
 _TRS_OneReportPerPress() {
 	Counts := Map("n", 0)
-	; Later than any report of this run: the last one is the function's own.
-	Now := A_TickCount + 10000
+	Now := _TRS_FreshPress()
 	AssertTrue(_ReportShortcut_Start(Now, 2000, _TRS_Count.Bind(Counts)))
 	AssertFalse(_ReportShortcut_Start(Now + 500, 2000, _TRS_Count.Bind(Counts)), "a held key opens no second form")
 	AssertTrue(_ReportShortcut_Start(Now + 2500, 2000, _TRS_Count.Bind(Counts)))

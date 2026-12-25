@@ -64,7 +64,8 @@ var lookupAddresses = func(ctx context.Context, host string) ([]net.IP, error) {
 
 // publicAddress mirrors upstream isPublicIP, including 4-in-6 mapped forms.
 func publicAddress(address net.IP) bool {
-	if !address.IsGlobalUnicast() || address.IsLoopback() || address.IsPrivate() || address.IsLinkLocalUnicast() || address.IsLinkLocalMulticast() || address.IsUnspecified() {
+	// A global unicast address is no loopback, link-local, multicast or unspecified one.
+	if !address.IsGlobalUnicast() || address.IsPrivate() {
 		return false
 	}
 	if v4 := address.To4(); v4 != nil {
@@ -97,7 +98,7 @@ type destinationPolicy struct {
 // network policy, when known, names the loopback hosts that never need DNS.
 func newDestinationPolicy(baseURL string, allowPrivate bool, policy *Policy) destinationPolicy {
 	result := destinationPolicy{allowPrivate: allowPrivate, policy: policy}
-	if base, err := url.Parse(baseURL); baseURL != "" && err == nil {
+	if base, err := url.Parse(baseURL); err == nil {
 		result.exemptHost = base.Hostname()
 	}
 	return result
@@ -129,12 +130,10 @@ func (p destinationPolicy) check(ctx context.Context, target *url.URL) error {
 	if p.policy != nil && p.policy.loopbackName(strings.TrimSuffix(strings.ToLower(host), ".")) {
 		return refuseDestination(nil)
 	}
-	addresses, err := lookupAddresses(ctx, host)
+	// A failed lookup answers no address, and the connection then names it.
+	addresses, _ := lookupAddresses(ctx, host)
 	if ctx.Err() != nil {
 		return ctx.Err()
-	}
-	if err != nil {
-		return nil
 	}
 	for _, address := range addresses {
 		if !publicAddress(address) {
@@ -165,7 +164,7 @@ func ValidateRedirectTarget(ctx context.Context, location *url.URL, baseURL stri
 	if base, err := url.Parse(baseURL); location.Scheme == "http" && err == nil && base.Scheme == "https" {
 		return errors.Join(errRedirectNotAllowed, errors.New("https registry redirecting to http"))
 	}
-	if err := newDestinationPolicy("", false, nil).check(ctx, location); err != nil {
+	if err := (destinationPolicy{}).check(ctx, location); err != nil {
 		return errors.Join(errRedirectNotAllowed, err)
 	}
 	return nil
@@ -212,10 +211,16 @@ func checkTransport(transport *Transport, baseURL string, allowPrivate bool) {
 	}
 }
 
+// relayDialer dials the hop to a relay with upstream's transfer settings and
+// none of its address checks.
+func relayDialer() *net.Dialer {
+	return &net.Dialer{Timeout: 30 * time.Second, KeepAlive: 3 * time.Minute}
+}
+
 // transferTransport repeats upstream newTransferTransport's settings.
 func transferTransport() *http.Transport {
 	return &http.Transport{
-		DialContext:         (&net.Dialer{Timeout: 30 * time.Second, KeepAlive: 3 * time.Minute}).DialContext,
+		DialContext:         relayDialer().DialContext,
 		MaxIdleConns:        100,
 		MaxIdleConnsPerHost: 100,
 		IdleConnTimeout:     90 * time.Second,

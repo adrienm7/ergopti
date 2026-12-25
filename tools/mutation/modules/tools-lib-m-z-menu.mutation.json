@@ -1,0 +1,28 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "node",
+			"mutate": [
+				"{tools.lib}/menu-parent-source-gate.cjs",
+				"{tools.lib}/menu-publication-readers.cjs",
+				"{tools.lib}/menu-row-availability.cjs",
+				"{tools.lib}/menu-shared-delegation.cjs",
+				"{tools.lib}/menu-source.cjs"
+			],
+			"tests": [
+				"{tools.test}/test-menu-declaration-rules.cjs",
+				"{tools.test}/test-menu-template-ports.cjs",
+				"{tools.test}/test-menu-parent-source-gate.cjs",
+				"{tools.test}/test-menu-caption-rules.cjs",
+				"{tools.test}/test-menu-include-and-policy-rules.cjs",
+				"{tools.test}/test-menu-native-owner-routes.cjs",
+				"{tools.test}/test-menu-delegation-evidence.cjs",
+				"{tools.test}/test-menu-shared-delegation.cjs",
+				"{tools.test}/test-menu-capability-gating.cjs",
+				"{tools.test}/test-menu-category-off-rule.cjs"
+			]
+		}
+	],
+	"equivalents": []
+}

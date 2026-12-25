@@ -65,7 +65,6 @@ const FLAGS = Object.freeze({
 
 /** Every node of a syntax tree. */
 function* nodes(node) {
-	if (!node || typeof node.type !== 'string') return;
 	yield node;
 	for (const value of Object.values(node)) {
 		for (const child of Array.isArray(value) ? value : [value])
@@ -81,7 +80,7 @@ function lateCall({ callee }) {
 			: null;
 	if (!/^(Optional)?MemberExpression$/.test(callee.type) || callee.computed) return null;
 	const method = callee.property.name;
-	const owner = callee.object.type === 'Identifier' ? `${callee.object.name}.${method}` : '';
+	const owner = `${callee.object.name}.${method}`;
 	if (Object.hasOwn(STATIC_FUNCTIONS, owner))
 		return { name: owner, since: STATIC_FUNCTIONS[owner] };
 	if (Object.hasOwn(METHODS, method)) return { name: `.${method}()`, since: METHODS[method] };

@@ -82,13 +82,13 @@ def create_layer_name(state_number: int, output: str) -> str:
     """
     layer_name = f"s{state_number}"
     output = html.unescape(output)
+    # A doubly escaped source leaves an entity behind: name its character.
     if output in ENTITY_TO_ALIAS:
-        layer_name += ENTITY_TO_ALIAS[output]
-    else:
-        for char in output:
-            if char in SYMBOL_TO_NAME:
-                layer_name += f"_{SYMBOL_TO_NAME[char]}"
-            # Otherwise, use output if it's alphanum
-            elif re.fullmatch(r"[\w]+", char, re.UNICODE):
-                layer_name += f"_{char}"
+        output = ENTITY_TO_ALIAS[output][0]
+    for char in output:
+        if char in SYMBOL_TO_NAME:
+            layer_name += f"_{SYMBOL_TO_NAME[char]}"
+        # Otherwise, use output if it's alphanum
+        elif re.fullmatch(r"[\w]+", char, re.UNICODE):
+            layer_name += f"_{char}"
     return layer_name

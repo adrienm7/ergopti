@@ -73,7 +73,6 @@ var LayoutComposer = (function () {
 	const ROW_FIELDS = ['order', 'edges'];
 
 	const NEUTRAL_STATE = 'none';
-	const ID_PATTERN = /^[a-z][a-z0-9_]*$/;
 	const MAX_OUTPUT_CODE_POINTS = 8;
 	const MAX_NAME_CODE_POINTS = 64;
 	const MAX_BASE_DEPTH = 8;
@@ -202,6 +201,7 @@ var LayoutComposer = (function () {
 		/<\/?(?:keyboard|layouts|layout|modifierMap|keyMapSelect|modifier|keyMapSet|keyMap|key|actions|action|when|terminators)(?=[\s/>])/g;
 	const ENTITY_PATTERN = /&(#x[0-9A-Fa-f]+|#[0-9]+|lt|gt|amp|quot|apos);/g;
 	const NAMED_ENTITIES = { lt: '<', gt: '>', amp: '&', quot: '"', apos: "'" };
+	const INTEGER_PATTERN = /^\s*([+-]?)(0x[0-9a-f]+|[0-9]+)\s*$/i;
 	const CONTROL_PATTERN = /[\u0000-\u001F\u007F-\u009F]/;
 
 	const hasOwn = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
@@ -243,6 +243,20 @@ var LayoutComposer = (function () {
 		while ((match = ATTRIBUTE_PATTERN.exec(raw)) !== null)
 			out[match[1]] = decodeEntities(match[2] !== undefined ? match[2] : match[3]);
 		return out;
+	}
+
+	/**
+	 * An integer attribute in the spellings the Windows and Lua readers take. A
+	 * missing or unreadable number is refused: read as NaN, its key vanished.
+	 * @param {string|undefined} value - The attribute.
+	 * @param {string} code - The refusal of this attribute.
+	 * @returns {number}
+	 */
+	function readInteger(value, code) {
+		const match = INTEGER_PATTERN.exec(value === undefined ? '' : value);
+		const number = match ? Number(match[2]) * (match[1] === '-' ? -1 : 1) : NaN;
+		if (!Number.isSafeInteger(number)) throw new ComposerError(code, value);
+		return number;
 	}
 
 	function readModifierKeys(keys) {
@@ -287,6 +301,24 @@ var LayoutComposer = (function () {
 	}
 
 	/**
+	 * The line of the file a position of its comment-free text comes from.
+	 * @param {string} text - The file content stripComments accepted.
+	 * @param {number} offset - A position in what stripComments returned.
+	 * @returns {number} The 1-based line.
+	 */
+	function sourceLine(text, offset) {
+		let position = 0;
+		let left = offset;
+		for (;;) {
+			const start = text.indexOf('<!--', position);
+			if (start === -1 || start - position > left) break;
+			left -= start - position;
+			position = text.indexOf('-->', start + 4) + 3;
+		}
+		return text.slice(0, position + left).split('\n').length;
+	}
+
+	/**
 	 * Reads the text of a .keylayout into the maps the readers walk.
 	 * @param {string} text - The file content.
 	 * @returns {object} Name, layouts, mapSet, defaultIndex, selects, keyMapSets,
@@ -321,10 +353,8 @@ var LayoutComposer = (function () {
 		while ((match = TAG_PATTERN.exec(body)) !== null) readStarts.add(match.index);
 		KNOWN_TAG_START_PATTERN.lastIndex = 0;
 		while ((match = KNOWN_TAG_START_PATTERN.exec(body)) !== null) {
-			if (!readStarts.has(match.index)) {
-				const line = body.slice(0, match.index).split('\n').length;
-				throw new ComposerError('keylayout_malformed_tag', `line ${line}`);
-			}
+			if (!readStarts.has(match.index))
+				throw new ComposerError('keylayout_malformed_tag', `line ${sourceLine(text, match.index)}`);
 		}
 		TAG_PATTERN.lastIndex = 0;
 		while ((match = TAG_PATTERN.exec(body)) !== null) {
@@ -346,15 +376,17 @@ var LayoutComposer = (function () {
 			} else if (tag === 'layout') {
 				layouts.push(attrs);
 			} else if (tag === 'modifierMap') {
+				const { defaultIndex = '0' } = attrs;
 				currentModifierMap = attrs.id;
 				modifierMaps.set(currentModifierMap, {
-					defaultIndex: parseInt(attrs.defaultIndex || '0', 10),
+					defaultIndex: readInteger(defaultIndex, 'keylayout_default_index'),
 					selects: []
 				});
 			} else if (tag === 'keyMapSelect') {
 				if (currentModifierMap !== '') {
 					// `keys` keeps the unfolded tokens: the source import tells left from right.
-					currentSelect = { index: parseInt(attrs.mapIndex, 10), modifiers: [], keys: [] };
+					const index = readInteger(attrs.mapIndex, 'keylayout_map_index');
+					currentSelect = { index, modifiers: [], keys: [] };
 					modifierMaps.get(currentModifierMap).selects.push(currentSelect);
 				}
 			} else if (tag === 'modifier') {
@@ -367,29 +399,30 @@ var LayoutComposer = (function () {
 				if (!model.keyMapSets.has(currentSet)) model.keyMapSets.set(currentSet, new Map());
 			} else if (tag === 'keyMap') {
 				if (currentSet !== '') {
-					currentKeyMap = parseInt(attrs.index, 10);
+					currentKeyMap = readInteger(attrs.index, 'keylayout_key_map_index');
 					const sets = model.keyMapSets.get(currentSet);
 					if (!sets.has(currentKeyMap)) sets.set(currentKeyMap, new Map());
 					if (attrs.baseIndex !== undefined) {
 						if (!model.bases.has(currentSet)) model.bases.set(currentSet, new Map());
-						model.bases
-							.get(currentSet)
-							.set(currentKeyMap, [attrs.baseMapSet || currentSet, parseInt(attrs.baseIndex, 10)]);
+						const base = readInteger(attrs.baseIndex, 'keylayout_base_index');
+						model.bases.get(currentSet).set(currentKeyMap, [attrs.baseMapSet || currentSet, base]);
 					}
 					if (selfClosing) currentKeyMap = null;
 				}
 			} else if (tag === 'key') {
 				if (currentSet !== '' && currentKeyMap !== null) {
 					const keys = model.keyMapSets.get(currentSet).get(currentKeyMap);
-					const code = parseInt(attrs.code, 10);
+					const code = readInteger(attrs.code, 'keylayout_key_code');
 					if (keys.has(code)) continue;
 					if (attrs.output !== undefined) keys.set(code, { kind: 'output', value: attrs.output });
 					else if (attrs.action !== undefined)
 						keys.set(code, { kind: 'action', value: attrs.action });
 				}
 			} else if (tag === 'action') {
-				if (!model.actions.has(attrs.id)) model.actions.set(attrs.id, new Map());
-				currentAction = selfClosing ? null : model.actions.get(attrs.id);
+				// A repeated id keeps the first action: the later one reads into nowhere.
+				const whens = new Map();
+				if (!model.actions.has(attrs.id)) model.actions.set(attrs.id, whens);
+				currentAction = selfClosing ? null : whens;
 			} else if (tag === 'when') {
 				const state = attrs.state === undefined ? NEUTRAL_STATE : attrs.state;
 				if (currentAction) {
@@ -536,8 +569,8 @@ var LayoutComposer = (function () {
 			for (const state of Object.keys(action)) {
 				if (state === NEUTRAL_STATE) continue;
 				if (!hasOwn(compositions, state)) compositions[state] = {};
-				const previous = compositions[state][neutral.output];
-				if (previous !== undefined) {
+				if (hasOwn(compositions[state], neutral.output)) {
+					const previous = compositions[state][neutral.output];
 					if (previous.output !== action[state].output || previous.next !== action[state].next)
 						ambiguous.add(state + '\u0000' + neutral.output);
 					continue;
@@ -918,8 +951,16 @@ var LayoutComposer = (function () {
 	// ======= 5/ Compose =======
 	// ==========================
 
+	/**
+	 * The name of a source's action or state in the composed layout. A source id
+	 * may hold the separator, or end in half of it: an underscore followed by one,
+	 * or by the end, is written "_-", so the first separator always ends the id
+	 * and two sources never share a name.
+	 */
+	const renamed = (source, name) => source.replace(/_(?=[_-]|$)/g, '_-') + STATE_SEPARATOR + name;
+
 	const renameState = (source, state) =>
-		state === NEUTRAL_STATE ? NEUTRAL_STATE : source + STATE_SEPARATOR + state;
+		state === NEUTRAL_STATE ? NEUTRAL_STATE : renamed(source, state);
 
 	const textActionId = (text) =>
 		'c_' +
@@ -1007,7 +1048,7 @@ var LayoutComposer = (function () {
 			queue.push([sourceId, state]);
 		};
 		const copyAction = (sourceId, actionId) => {
-			const name = sourceId + STATE_SEPARATOR + actionId;
+			const name = renamed(sourceId, actionId);
 			if (hasOwn(actions, name)) return name;
 			actions[name] = {};
 			for (const [state, when] of Object.entries(sources[sourceId].actions[actionId])) {
@@ -1035,9 +1076,9 @@ var LayoutComposer = (function () {
 		for (let index = 0; index < queue.length; index++) {
 			const [sourceId, state] = queue[index];
 			const source = sources[sourceId];
-			const renamed = renameState(sourceId, state);
-			if (hasOwn(source.terminators, state)) terminators[renamed] = source.terminators[state];
-			const entries = source.compositions[state] || {};
+			const pending = renameState(sourceId, state);
+			if (hasOwn(source.terminators, state)) terminators[pending] = source.terminators[state];
+			const entries = hasOwn(source.compositions, state) ? source.compositions[state] : {};
 			for (const text of typed) {
 				if (!hasOwn(entries, text)) continue;
 				if (source.ambiguous.has(state + '\u0000' + text)) {
@@ -1048,7 +1089,7 @@ var LayoutComposer = (function () {
 				}
 				const made = entries[text];
 				if (!hasOwn(compositionsOf, text)) compositionsOf[text] = {};
-				compositionsOf[text][renamed] = {
+				compositionsOf[text][pending] = {
 					output: made.output,
 					next: made.next === '' ? '' : renameState(sourceId, made.next)
 				};

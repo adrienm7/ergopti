@@ -51,7 +51,7 @@ function push(lx, value, kind, length) {
 }
 
 function lexComment(lx) {
-	const end = lx.text[lx.i + 2] === '[' ? longBracketEnd(lx.text, lx.i + 2) : -1;
+	const end = longBracketEnd(lx.text, lx.i + 2);
 	if (end !== -1) return advance(lx, end);
 	const nl = lx.text.indexOf('\n', lx.i);
 	lx.i = nl === -1 ? lx.text.length : nl;
@@ -74,8 +74,7 @@ function lexQuoted(lx) {
 }
 
 function lexPattern(lx, pattern, kind) {
-	const m = pattern.exec(lx.text.slice(lx.i, lx.i + 256));
-	const value = m ? m[0] : lx.text[lx.i];
+	const [value] = pattern.exec(lx.text.slice(lx.i, lx.i + 256));
 	push(lx, value, kind, value.length);
 }
 
@@ -188,8 +187,8 @@ function definedField(tokens, k) {
 /** The module token k requires (`require "x"`, `require("x")`), or null. */
 function requiredModule(tokens, k) {
 	if (tokens[k].value !== 'require' || tokens[k].kind !== 'name') return null;
-	const arg = tokens[k + 1] && tokens[k + 1].value === '(' ? tokens[k + 2] : tokens[k + 1];
-	return arg && arg.kind === 'str' && arg.value.length > 2 ? arg.value.slice(1, -1) : null;
+	const arg = tokens[k + 1]?.value === '(' ? tokens[k + 2] : tokens[k + 1];
+	return arg?.kind === 'str' ? arg.value.slice(1, -1) : null;
 }
 
 /**

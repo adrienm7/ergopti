@@ -37,7 +37,6 @@ const repoPaths = require('./repo-paths.cjs');
 const { parse: parseToml } = require('smol-toml');
 const { appPath } = require('./paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
 const MANIFEST_PATH = appPath('_shared/settings/data/features/manifest.toml');
 const VOCABULARY_PATH = appPath('_shared/settings/data/features/requirements.toml');
 const GENERATOR_PATH = appPath('macos/keyboard/engine/runtime/generator.lua');
@@ -86,7 +85,7 @@ function sectionPlatforms(sections, prefix) {
 	let node = sections;
 	let found = null;
 	for (const part of prefix.split('.')) {
-		node = node && typeof node === 'object' ? node[part] : undefined;
+		node = node?.[part];
 		if (node && Array.isArray(node.platforms) && node.platforms.length > 0) found = node.platforms;
 	}
 	return found;
@@ -147,7 +146,7 @@ function listDriverFiles(driver) {
 function loadSources() {
 	const vocabulary = parseToml(fs.readFileSync(VOCABULARY_PATH, 'utf8'));
 	const files = {};
-	for (const [os, driver] of Object.entries(vocabulary.drivers || {})) {
+	for (const [os, driver] of Object.entries(vocabulary.drivers)) {
 		files[os] = {};
 		for (const rel of listDriverFiles(driver)) {
 			files[os][rel] = fs.readFileSync(appPath(driver.root, rel), 'utf8');
@@ -194,7 +193,7 @@ function stripLuaComments(src) {
 			while (j < src.length && src[j] !== ch && src[j] !== '\n') j += src[j] === '\\' ? 2 : 1;
 			out += src.slice(i, j + 1);
 			i = j + 1;
-		} else if (ch === '[' && /^\[=*\[/.test(src.slice(i, i + 8))) {
+		} else if (ch === '[' && /^\[=*\[/.test(src.slice(i))) {
 			const level = src.slice(i).match(/^\[(=*)\[/)[1];
 			const close = src.indexOf(`]${level}]`, i);
 			const end = close < 0 ? src.length : close + level.length + 2;
@@ -220,13 +219,12 @@ function stripLuaComments(src) {
 /**
  * Strips line comments that start a line or follow whitespace, and blocks.
  * @param {string} src Source text.
- * @param {string} marker Line comment marker.
+ * @param {string} marker Line comment marker, no character of which is special in a pattern.
  * @param {RegExp} block Block comment pattern.
  * @returns {string}
  */
 function stripLineComments(src, marker, block) {
-	const escaped = marker.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-	const line = new RegExp(`(^|[ \\t])${escaped}.*$`, 'gm');
+	const line = new RegExp(`(^|[ \\t])${marker}.*$`, 'gm');
 	return src.replace(block, '').replace(line, '$1');
 }
 
@@ -248,14 +246,15 @@ function readLuaTable(src, name) {
 	if (!anchor) throw new Error(`generator.lua defines no M.${name} table`);
 	let i = anchor.index + anchor[0].length - 1;
 	const skip = () => {
-		while (i < code.length && /\s/.test(code[i])) i += 1;
+		while (/\s/.test(code.charAt(i))) i += 1;
 	};
 	const readString = () => {
 		const quote = code[i];
 		let j = i + 1;
 		let value = '';
 		while (code[j] !== quote) {
-			if (j >= code.length || code[j] === '\n') throw new Error(`M.${name}: unterminated string`);
+			if (code[j] === undefined || code[j] === '\n')
+				throw new Error(`M.${name}: unterminated string`);
 			if (code[j] === '\\') {
 				value += code[j + 1];
 				j += 2;
@@ -502,7 +501,7 @@ function deriveKarabiner(sources, detection, osFeatures, derived, errors) {
  */
 function deriveSignature(os, id, detection, sources, osFeatures, derived, errors) {
 	const where = `${os}/${id}`;
-	const owners = detection.owners || {};
+	const { owners } = detection;
 	const plumbing = detection.plumbing || {};
 	const hits = signatureHits(detection, sources.files[os] || {}, where, errors);
 	const used = new Set();

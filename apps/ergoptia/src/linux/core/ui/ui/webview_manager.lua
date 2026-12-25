@@ -34,7 +34,6 @@
 local M = {}
 
 local Logger = require("core.logger.engine.shim")
-local NativePath = require("core.fs.engine.native_path")
 local Monotonic = require("core.logger.engine.monotonic")
 local DisplayServer = require("core.ui.engine.display_server")
 local LOG = "core.ui.ui.webview_manager"
@@ -61,10 +60,13 @@ local ContextPrepareApi, ContextFieldsApi, ContextCurrentApi, ContextShowOwner, 
 --- @param source_opts table Actual plain picker request retained for title-only custody.
 --- @return table|nil Opaque empty receiving receipt.
 function M.prepare_app_contextual_title(presentation_id, suffix, source_opts)
-	if type(source_opts) ~= "table" or getmetatable(source_opts) ~= nil
-		or rawget(source_opts, "presentation_id") ~= presentation_id
-		or rawget(source_opts, "presentation_suffix") ~= suffix
-		or rawget(source_opts, "title") ~= nil or rawget(source_opts, "label") ~= nil then return nil end
+	--- Whether the request is still the plain one the title is prepared for.
+	local function request_plain()
+		return type(source_opts) == "table" and getmetatable(source_opts) == nil
+			and rawget(source_opts, "presentation_id") == presentation_id
+			and rawget(source_opts, "presentation_suffix") == suffix
+			and rawget(source_opts, "title") == nil and rawget(source_opts, "label") == nil
+	end
 	local Presentation = ContextPresentation
 	local I18n, Locale = require("core.i18n.engine.i18n"), require("core.i18n.engine.locale")
 	local Core = require("core.i18n.engine.core")
@@ -73,11 +75,7 @@ function M.prepare_app_contextual_title(presentation_id, suffix, source_opts)
 	local locale_get, locale_current = rawget(Locale, "get"), rawget(Locale, "current_locale")
 	local core_get, core_current = rawget(Core, "get"), rawget(Core, "current_locale")
 	local function owners_live()
-		return getmetatable(source_opts) == nil
-			and rawget(source_opts, "presentation_id") == presentation_id
-			and rawget(source_opts, "presentation_suffix") == suffix
-			and rawget(source_opts, "title") == nil and rawget(source_opts, "label") == nil
-			and getmetatable(M) == nil and rawget(package.loaded, "core.ui.ui.webview_manager") == M
+		return request_plain() and getmetatable(M) == nil and rawget(package.loaded, "core.ui.ui.webview_manager") == M
 			and getmetatable(WindowTitles) == nil and rawget(package.loaded, "core.ui.engine.window_titles") == WindowTitles
 			and getmetatable(Presentation) == nil and rawget(package.loaded, "core.ui.engine.webview.presentation") == Presentation
 			and getmetatable(I18n) == nil and rawget(package.loaded, "core.i18n.engine.i18n") == I18n
@@ -96,7 +94,6 @@ function M.prepare_app_contextual_title(presentation_id, suffix, source_opts)
 			and rawget(M, "contextual_title_current") == ContextCurrentApi
 			and rawget(M, "show") == ContextShowOwner and rawget(M, "_create_gtk_window") == ContextCreateOwner
 	end
-	if not owners_live() then return nil end
 	local ok, prepared = pcall(prepare, WindowTitles, I18n, Locale, "action_picker",
 		presentation_id, "linux", suffix, owners_live)
 	if not ok or type(prepared) ~= "table" or getmetatable(prepared) ~= nil
@@ -155,7 +152,7 @@ local _windows = {}
 local _daemon_state = {}
 
 -- Whether GTK/WebKit2GTK is available (lgi loaded successfully).
-local _gtk_available = false
+local _gtk_available
 
 -- lgi library reference (stored after successful probe, used by GTK operations).
 local _lgi = nil
@@ -163,8 +160,10 @@ local _lgi = nil
 -- Native GTK window references: { [app_name] = { window, webview } }
 local _gtk_windows = {}
 local _gtk_pump_registered = false
-local _native_ready = false
-local _native_query_generation = 0
+local _native_ready
+-- The start in progress, by identity: one a stop or a newer start interrupted
+-- does not decide the readiness.
+local _native_query
 local _shutting_down = false
 local _shutdown_gate_owner = nil
 
@@ -190,55 +189,35 @@ local _document_windows, _document_debts = {}, {}
 local function notify_document_refusal(private_current)
 	local state = _daemon_state
 	local pause = type(state) == "table" and state.is_paused or nil
-	if type(private_current) ~= "function" or type(pause) ~= "function" then return false end
 	local function admit()
 		if _daemon_state ~= state or state.is_paused ~= pause or private_current() ~= true then return false end
 		local ok, paused = pcall(pause)
 		return ok and paused == false and _daemon_state == state and state.is_paused == pause
 			and private_current() == true
 	end
-	local loaded, admitted = pcall(function()
+	pcall(function()
 		local I18n, Notifier = require("core.i18n.engine.i18n"), require("platform.focus.application_notifier")
-		if type(Notifier.send_owned) ~= "function" or not admit() then return false end
 		local title, message = I18n.get("error_dialog.heading"), I18n.get("error_dialog.intro")
 		if type(title) ~= "string" or title == "" or title == "error_dialog.heading"
 			or type(message) ~= "string" or message == "" or message == "error_dialog.intro"
-			or not admit() then return false end
-		return Notifier.send_owned(message, { title = title, level = "error" }, admit) == true
+			or not admit() then return end
+		Notifier.send_owned(message, { title = title, level = "error" }, admit)
 	end)
-	return loaded and admitted == true
 end
 
+--- Withdraws a document at once; its timer is closed later when asked to wait
+--- for the window's own cleanup.
+--- @param entry table|nil
+--- @param defer_close boolean|nil
 local function retire_document_entry(entry, defer_close)
-	if not entry then return false end
-	if not entry.retired then
-		entry.retired = true
-		-- Revocation is immediate; native cleanup can retain its exact capabilities.
-		if _document_windows[entry.app_name] == entry then _document_windows[entry.app_name] = nil end
-		if entry.owner then _document_debts[entry] = true end
-	end
-	if not entry.owner then return true end
-	if defer_close then return false end
-	entry.close_allowed = true
-	if entry.closing then return false end
-	entry.closing = true
-	local called, settled = pcall(function()
-		if not entry.close_started then
-			local accepted = entry.owner.on_settled(function() _document_debts[entry] = nil end)
-			if accepted ~= true then return false end
-			entry.close_started = true
-		end
-		return entry.owner.close()
-	end)
+	if not entry then return end
+	_document_windows[entry.app_name] = nil
+	if entry.owner then _document_debts[entry] = entry end
+	if not entry.owner or defer_close or entry.closing then return end
+	entry.close_allowed, entry.closing = true, true
+	local settled = entry.owner.close()
 	entry.closing = false
-	if called and settled == true then _document_debts[entry] = nil end
-	return called and settled == true
-end
-
-local function retire_document(app_name, epoch, view, defer_close)
-	local entry = _document_windows[app_name]
-	if not entry or (epoch ~= nil and entry.epoch ~= epoch) or (view ~= nil and entry.view ~= view) then return end
-	retire_document_entry(entry, defer_close)
+	if settled then _document_debts[entry] = nil end
 end
 
 function M.capture_document_owner(app_name)
@@ -247,24 +226,17 @@ function M.capture_document_owner(app_name)
 end
 
 function M.document_owner_current(lease)
-	if type(lease) ~= "table" then return false end
 	for _, entry in pairs(_document_windows) do
-		if entry.owner and entry.owner.current(lease) then return _document_windows[entry.app_name] == entry end
+		if entry.owner and entry.owner.current(lease) then return true end
 	end
 	return false
 end
 
 --- Pure final owner fence; fresh native observations remain required separately.
+--- A document is listed only while its window and its page are the open ones.
 function M.document_owner_retained(lease)
-	if type(lease) ~= "table" then return false end
 	for _, entry in pairs(_document_windows) do
-		local native = _gtk_windows[entry.app_name]
-		if entry.owner and entry.owner.retains(lease) then
-			return _document_windows[entry.app_name] == entry and not entry.retired
-				and native ~= nil and native.epoch == entry.epoch
-				and native.webview == entry.view and native.window == entry.window
-				and M.current_epoch(entry.app_name) == entry.epoch
-		end
+		if entry.owner and entry.owner.retains(lease) then return true end
 	end
 	return false
 end
@@ -275,7 +247,6 @@ function M.eval_owned_js(app_name, lease, js_code)
 	if not entry or not entry.owner or type(js_code) ~= "string" or js_code == ""
 		or not entry.owner.current(lease) then return false end
 	local arguments = Json.encode({ entry.bridge, lease.generation, lease.token, lease.page_nonce })
-	if type(arguments) ~= "string" then return false end
 	local code = "if(typeof runLinuxOwnedDocumentEffect==='function')runLinuxOwnedDocumentEffect.apply(null,"
 		.. arguments .. ".concat([function(){" .. js_code .. "}]));"
 	local ok = pcall(entry.view.run_javascript, entry.view, code, nil, nil, nil)
@@ -283,9 +254,9 @@ function M.eval_owned_js(app_name, lease, js_code)
 end
 
 local function poll_documents()
-	for _, entry in pairs(_document_windows) do if entry.owner then entry.owner.poll() end end
-	for entry in pairs(_document_debts) do
-		if entry.close_started and entry.owner.is_settled() then _document_debts[entry] = nil end
+	for _, entry in pairs(_document_windows) do entry.owner.poll() end
+	for _, entry in pairs(_document_debts) do
+		if entry.close_allowed and entry.owner.is_settled() then _document_debts[entry] = nil end
 	end
 end
 
@@ -320,23 +291,18 @@ end
 -- ==========================================
 -- ==========================================
 
+-- Where this module was loaded from.
+local SOURCE = debug.getinfo(1, "S").source
+
 --- Resolves the driver root from this module's location.
 --- @return string Absolute path to the linux driver root.
 local function _driver_root()
-	local src = debug.getinfo(1, "S").source
-	if src:sub(1, 1) == "@" then src = src:sub(2) end
 	-- One level up from ui/, not three: the manager moved out of modules/ui/ when
 	-- the driver's UI was reorganised by feature to match macOS and Windows, and a
 	-- stale depth here resolves to a directory that exists but holds nothing —
 	-- which is how every other wrong-depth path in this driver failed.
-	-- A backslash is a Linux filename byte: it neither splits nor is rewritten.
-	if NativePath.basename(src) == "webview_manager.lua" then src = NativePath.dirname(src) or "" end
-	if NativePath.basename(src) ~= "ui" then return "." end
-	local feature = NativePath.dirname(src) or ""
-	if NativePath.basename(feature) ~= "ui" then return "." end
-	local core = NativePath.dirname(feature) or ""
-	if NativePath.basename(core) ~= "core" then return "." end
-	return NativePath.dirname(core) or "."
+	-- Without a folder in its name, the module was found from the driver root.
+	return SOURCE:match("^@?(.*)/core/ui/ui/webview_manager%.lua$") or "."
 end
 
 --- Where each shared-UI app's bridge lives, as an explicit table rather than a
@@ -479,7 +445,7 @@ function M.page_current(app_name, epoch)
 		and native ~= nil and native.epoch == epoch and not native.settled
 		and not native.view_settled and native.registration == true and native.signal_id ~= nil
 		and owned.epoch == epoch and not owned.acquiring
-		and not owned.closing and not owned.debt and not owned.failed
+		and not owned.closing and not owned.debt
 end
 
 -- Exported for the pure-Lua lifecycle regression harness.
@@ -535,37 +501,33 @@ end
 --- Tells the user, in their language, that a window needs a missing component.
 --- @param app_name string The refused page.
 --- @param component string The missing component (a product name, untranslated).
---- @return boolean admitted Whether the notification was handed to the desktop.
 local function notify_missing_component(app_name, component)
-	local loaded, admitted = pcall(function()
+	local loaded, failure = pcall(function()
 		-- M._app_title is read at call time: its local is declared further down
 		local title = M._app_title(app_name)
 		local body = require("core.i18n.engine.i18n").get("notify.window_unavailable")
 			:gsub("{1}", function() return title end)
 			:gsub("{2}", function() return component end)
-		return require("platform.focus.application_notifier").send(body, { title = title, level = "warning" })
+		require("platform.focus.application_notifier").send(body, { title = title, level = "warning" })
 	end)
 	if not loaded then
-		Logger.error(LOG, "show(): the missing-component notice for '%s' failed: %s", app_name, tostring(admitted))
+		Logger.error(LOG, "show(): the missing-component notice for '%s' failed: %s", app_name, tostring(failure))
 	end
-	return loaded and admitted == true
 end
 
 --- Tells the user, in their language, that a window could not open although
 --- its components are present, and where the cause is named.
 --- @param app_name string The refused page.
---- @return boolean admitted Whether the notification was handed to the desktop.
 local function notify_window_failed(app_name)
-	local loaded, admitted = pcall(function()
+	local loaded, failure = pcall(function()
 		local title = M._app_title(app_name)
 		local body = require("core.i18n.engine.i18n").get("notify.window_failed")
 			:gsub("{1}", function() return title end)
-		return require("platform.focus.application_notifier").send(body, { title = title, level = "warning" })
+		require("platform.focus.application_notifier").send(body, { title = title, level = "warning" })
 	end)
 	if not loaded then
-		Logger.error(LOG, "show(): the window failure notice for '%s' failed: %s", app_name, tostring(admitted))
+		Logger.error(LOG, "show(): the window failure notice for '%s' failed: %s", app_name, tostring(failure))
 	end
-	return loaded and admitted == true
 end
 
 --- Hands a page the native window refused to its windowless delivery. A page's
@@ -662,19 +624,12 @@ function M.show(app_name, active_locale, contextual_receipt)
 
 	if not contextual_title_live(app_name, contextual_receipt) then return false end
 
-	-- If window already exists, bring to front.
-	if _windows[app_name] then
-		local previous = _windows[app_name]
+	local previous = _windows[app_name]
+	if previous then
 		if previous.acquiring or previous.closing then return false end
-		if previous.failed or previous.debt then
-			if M.hide(app_name, previous.epoch) ~= true then return false end
-			-- Final document close may have admitted a fresh page after native ACKs.
-			local replacement = _windows[app_name]
-			if replacement then
-				if replacement.acquiring or replacement.closing or replacement.failed or replacement.debt then return false end
-				return M.bring_to_front(app_name) == true and _windows[app_name] == replacement
-			end
-		else
+		if previous.debt and M.hide(app_name, previous.epoch) ~= true then return false end
+		-- Still open, or opened anew by the last step of that close.
+		if _windows[app_name] then
 			Logger.debug(LOG, "Window '%s' already open — bringing to front.", app_name)
 			return M.bring_to_front(app_name) == true
 		end
@@ -704,7 +659,6 @@ function M.show(app_name, active_locale, contextual_receipt)
 	_windows[app_name] = {
 		html    = html,
 		handler = handler,
-		visible = false,
 		epoch   = _next_window_epoch,
 		opened_ms = Monotonic.now_ms(), acquiring = true, gate_owner = gate_owner,
 	}
@@ -713,7 +667,7 @@ function M.show(app_name, active_locale, contextual_receipt)
 	if type(handler.on_window_acquiring) == "function" then
 		local called, accepted = pcall(handler.on_window_acquiring, owned.epoch)
 		if not called or accepted ~= true then
-			owned.acquiring, owned.failed = false, true
+			owned.acquiring = false
 			M.hide(app_name, owned.epoch)
 			return false
 		end
@@ -724,17 +678,14 @@ function M.show(app_name, active_locale, contextual_receipt)
 	-- while displaying nothing, and left is_visible() reporting a fictional
 	-- window. The exported creator is invoked unconditionally so unit tests can
 	-- inject a native boundary without weakening the production contract.
-	local creation_owner = _windows[app_name]
 	local create_ok, created, create_err = xpcall(function()
-		if not contextual_title_live(app_name, contextual_receipt) then return false end
 		return M._create_gtk_window(app_name, html, handler, contextual_receipt)
 	end, debug.traceback)
 	owned.acquiring = false
 	if not create_ok or created ~= true or owned.cancelled or _windows[app_name] ~= owned then
 		-- A page closed or replaced while acquiring was withdrawn, not refused
 		local withdrawn = owned.cancelled or _windows[app_name] ~= owned
-		owned.failed = true
-		if _windows[app_name] == owned then M.hide(app_name, owned.epoch) end
+		M.hide(app_name, owned.epoch)
 		local detail = create_ok and tostring(create_err or "the native creator declined") or tostring(created)
 		if not withdrawn and not _shutting_down and contextual_title_live(app_name, contextual_receipt)
 			and deliver_without_window(app_name, handler, active_locale, detail) then
@@ -743,17 +694,16 @@ function M.show(app_name, active_locale, contextual_receipt)
 		Logger.error(LOG, "show(): native window acquisition refused for '%s'.", app_name)
 		if DOCUMENT_APPS[app_name] then
 			notify_document_refusal(function()
-				return _next_window_epoch == creation_owner.epoch
-					and (_windows[app_name] == nil or _windows[app_name] == creation_owner)
+				return _next_window_epoch == owned.epoch
+					and (_windows[app_name] == nil or _windows[app_name] == owned)
 			end)
 		end
 		return false
 	end
-	if _windows[app_name] ~= creation_owner then return false end
 
-	_windows[app_name].visible = true
+	owned.visible = true
 	Logger.info(LOG, "Webview '%s' opened in %.0f ms.", app_name,
-		Monotonic.now_ms() - _windows[app_name].opened_ms)
+		Monotonic.now_ms() - owned.opened_ms)
 	return true
 end
 
@@ -772,9 +722,7 @@ function M.hide(app_name, expected_epoch)
 	end
 	if owned.closing then return false end
 	owned.closing = true
-	local native = _gtk_windows[app_name]
-	if native and native.epoch == owned.epoch then owned.document_entry = native.document_entry end
-	if native then
+	if _gtk_windows[app_name] then
 		local called, retired = pcall(M._destroy_gtk_window, app_name, owned.epoch)
 		if not called or retired ~= true then
 			owned.closing, owned.debt = false, true
@@ -785,7 +733,6 @@ function M.hide(app_name, expected_epoch)
 		owned.closing, owned.debt = false, true
 		return false
 	end
-	owned.closing = false
 	_windows[app_name] = nil
 	-- Only acknowledged native/input release permits timer-close reentry.
 	retire_document_entry(owned.document_entry)
@@ -823,7 +770,6 @@ function M.bring_to_front(app_name)
 	if M._focus_gtk_window(app_name) ~= true then return false end
 	-- GTK presentation can synchronously close the page or open a successor.
 	if _windows[app_name] ~= owned or not M.page_current(app_name, owned.epoch) then return false end
-	owned.visible = true
 	Logger.debug(LOG, "Window '%s' brought to front.", app_name)
 	return true
 end
@@ -848,9 +794,7 @@ end
 --- @param app_name string The app name.
 --- @return boolean
 function M._gtk_window_active(app_name)
-	local wref = _gtk_windows[app_name]
-	if not wref or not wref.window then return false end
-	local ok, active = pcall(function() return wref.window.is_active end)
+	local ok, active = pcall(function() return _gtk_windows[app_name].window.is_active end)
 	return ok and active == true
 end
 
@@ -1115,7 +1059,6 @@ end
 --- @param js_value any JSCore.Value from js_result:get_js_value().
 --- @return any Lua value.
 local function _js_value_to_lua(js_value)
-	if not js_value then return nil end
 	local ok, result = pcall(function()
 		if js_value:is_string() then
 			return js_value:to_string()
@@ -1152,15 +1095,9 @@ local function _send_response_to_js(webview, bridge_name, value, app_name, docum
 	-- Encode the value as JSON, then base64 to avoid any escaping hazards.
 	local json_str = Json.encode(value)
 	if not json_str then return end
-	local b64 = require("core.lifecycle.engine.compat.base64")
-	local encoded = b64 and b64.encode(json_str) or json_str:gsub("[^%w]", function(c)
-		return string.format("%%%02X", c:byte())
-	end)
-	local use_b64 = (b64 ~= nil)
+	local encoded = require("core.lifecycle.engine.compat.base64").encode(json_str)
 	local js_code = string.format(
-		[[if(window.__hostBridgeResponse)window.__hostBridgeResponse('%s',%s,'%s')]],
-		bridge_name, use_b64 and "true" or "false", encoded:gsub("'", "\\'")
-	)
+		[[if(window.__hostBridgeResponse)window.__hostBridgeResponse('%s',true,'%s')]], bridge_name, encoded)
 	if document_owner then
 		M.eval_owned_js(app_name, document_owner, js_code)
 	else
@@ -1188,7 +1125,6 @@ local function _read_app_geometry(app_name)
 	local ok_paths, Paths = pcall(require, "core.fs.engine.paths")
 	local manifest_path = ok_paths and Paths.shared("ui/apps.manifest.json") or nil
 	local raw = manifest_path and require("core.fs.engine.regular_file_reader").read_source(manifest_path) or nil
-	if not raw or raw == "" then return defaults end
 	local decoded, manifest = pcall(Json.decode, raw)
 	if not decoded or type(manifest) ~= "table" or type(manifest.apps) ~= "table" then return defaults end
 	local app = manifest.apps[app_name]
@@ -1227,6 +1163,18 @@ end
 -- =========================================
 -- =========================================
 
+--- Ends what depended on a native part that ended by itself: the logical page
+--- while it owns the window, else the window alone. A window still being built
+--- is only withdrawn; the builder gives it back.
+--- @param attempt table The native owner.
+--- @param app_name string
+--- @param window_epoch number
+--- @return boolean|nil destroyed True when the window alone was given back.
+local function native_part_ended(attempt, app_name, window_epoch)
+	if M.current_epoch(app_name) == window_epoch then M.hide(app_name, window_epoch)
+	else return M._destroy_gtk_window(app_name, window_epoch) end
+end
+
 --- Installs the exact child's terminal signal before any destruction attempt.
 --- Refused installation retains the live child for an owned retry.
 --- @return boolean observed
@@ -1235,14 +1183,7 @@ local function observe_child(attempt, app_name, window_epoch)
 	local called = pcall(function()
 		attempt.webview.on_destroy = function()
 			attempt.view_settled = true
-			retire_document(app_name, window_epoch, attempt.webview, true)
-			if attempt.retiring then return end
-			attempt.cancelled = true
-			local owned = _windows[app_name]
-			if owned and owned.epoch == window_epoch then
-				owned.cancelled = true
-				if not owned.acquiring and not owned.closing then M.hide(app_name, window_epoch) end
-			elseif not attempt.acquiring then M._destroy_gtk_window(app_name, window_epoch) end
+			native_part_ended(attempt, app_name, window_epoch)
 		end
 	end)
 	if called then attempt.view_observed = true end
@@ -1394,10 +1335,14 @@ function M._create_gtk_window(app_name, html, handler, contextual_receipt)
 		if attempt.cancelled then return false, "native acquisition revoked" end
 
 		local document_entry = nil
+		--- Whether the page of this very window may still speak for its document.
+		--- A document is listed until any of its native parts ends or closes.
+		local function document_live()
+			return document_entry ~= nil and _document_windows[app_name] == document_entry and not attempt.cancelled
+		end
 		if DOCUMENT_APPS[app_name] then
-			local previous_document = _document_windows[app_name]
-			if previous_document then retire_document_entry(previous_document) end
-			if M.current_epoch(app_name) ~= window_epoch or _document_windows[app_name] ~= nil then
+			-- Only a window that belongs to an open page can prove a document.
+			if M.current_epoch(app_name) ~= window_epoch then
 				return false, "document window replaced during initialization"
 			end
 			document_entry = { app_name = app_name, bridge = bridge_name, epoch = window_epoch, view = webview, window = window }
@@ -1408,42 +1353,33 @@ function M._create_gtk_window(app_name, html, handler, contextual_receipt)
 				local Deadline = require("core.network.engine.managed_http_deadline")
 				local Timings = require("core.timing.engine.timings")
 				assert(Monotonic.has_hires(), "document admission requires an actual monotonic clock")
-				local function native_current()
-					local native = _gtk_windows[app_name]
-					return _document_windows[app_name] == document_entry and M.current_epoch(app_name) == window_epoch
-						and native == attempt and not attempt.cancelled and not attempt.settled and not attempt.retiring
-						and native.epoch == window_epoch and native.webview == webview and native.window == window
-				end
 				local function evaluate(name, generation, token, page_nonce)
 					local arguments = Json.encode({ bridge_name, generation, token, page_nonce })
-					if not native_current() or type(arguments) ~= "string" then return false end
 					webview:run_javascript("if(typeof " .. name .. "==='function')" .. name .. ".apply(null," .. arguments .. ");", nil, nil, nil)
-					return native_current()
+					return document_live()
 				end
 				document_entry.owner = Lease.new({
 					timeout_ms = Timings.ms("ui", "document_initialization_ack_timeout_ms"), uri = "file:///",
-					clock = Monotonic.now_ms, current = native_current,
+					clock = Monotonic.now_ms, current = document_live,
 					on_refused = function(record, reason)
 						Logger.error(LOG, "Managed document initialization refused for '%s' (%s).", app_name, reason)
 						notify_document_refusal(function()
-							return native_current() and document_entry.owner ~= nil
-								and document_entry.owner.refusal_current(record) == true
+							return document_live() and document_entry.owner.refusal_current(record)
 						end)
 					end,
 					-- LGI exposes WebKit's is-loading property as a boolean, not a callable.
 					read_document = function() return webview:get_uri(), webview.is_loading end,
 					nonce = webkit_host.native_nonce, deadline = Deadline.start,
 					read_nonce = function(done)
-						if not native_current() then return false end
 						local code = "typeof getLinuxDocumentNonce==='function'?getLinuxDocumentNonce(" .. Json.encode(bridge_name) .. "):null"
 						webview:run_javascript(code, nil, function(_, result)
 							-- The ledger's callback captures exact load generation. Native result
 							-- reads may reenter; it validates that captured owner again afterward.
-							if not native_current() then return end
+							if not document_live() then return end
 							local ok, value = pcall(function() return _js_value_to_lua(webview:run_javascript_finish(result):get_js_value()) end)
-							if native_current() then done(ok and value or nil) end
+							done(ok and value or nil)
 						end)
-						return native_current()
+						return document_live()
 					end,
 					challenge = function(generation, token, page_nonce)
 						return evaluate("initializeLinuxDocumentBridge", generation, token, page_nonce)
@@ -1453,8 +1389,7 @@ function M._create_gtk_window(app_name, html, handler, contextual_receipt)
 					end,
 				})
 			end)
-			if not loaded or _document_windows[app_name] ~= document_entry or M.current_epoch(app_name) ~= window_epoch then
-				retire_document_entry(document_entry, true)
+			if not loaded then
 				Logger.error(LOG, "Managed document admission unavailable: %s", tostring(err))
 				return false, "document admission unavailable"
 			end
@@ -1479,9 +1414,7 @@ function M._create_gtk_window(app_name, html, handler, contextual_receipt)
 		local load_started_ms = Monotonic.now_ms()
 		local ok_load_signal, load_signal_err = pcall(function()
 			webview.on_load_changed = function(_view, event)
-				if document_entry and document_entry.owner and not document_entry.retired
-					and _document_windows[app_name] == document_entry and _gtk_windows[app_name] == attempt
-					and not attempt.cancelled and not attempt.settled and not attempt.retiring then
+				if document_live() then
 					if event == "STARTED" or event == WebKit2.LoadEvent.STARTED then document_entry.owner.start_load() end
 					if event == "FINISHED" or event == WebKit2.LoadEvent.FINISHED then document_entry.owner.finished_load() end
 				end
@@ -1496,7 +1429,6 @@ function M._create_gtk_window(app_name, html, handler, contextual_receipt)
 				tostring(load_signal_err))
 		end
 		if not ok_load_signal and document_entry then
-			retire_document_entry(document_entry, true)
 			return false, "document admission unavailable"
 		end
 		webview:load_html(html, "file:///")
@@ -1504,16 +1436,8 @@ function M._create_gtk_window(app_name, html, handler, contextual_receipt)
 		-- ── Window lifecycle: close → destroy the page context ──
 		window.on_destroy = function()
 			attempt.settled = true
-			retire_document_entry(document_entry, true)
-			local owned = _windows[app_name]
-			if owned and owned.epoch == window_epoch then
-				if owned.acquiring then owned.cancelled, attempt.cancelled = true, true
-				elseif not owned.closing then M.hide(app_name, window_epoch) end
-			elseif _gtk_windows[app_name] == attempt and not attempt.retiring then
-				if attempt.acquiring then attempt.cancelled = true
-				elseif M._destroy_gtk_window(app_name, window_epoch) == true and not document_entry then
-					_release_app_ownership(app_name, window_epoch, attempt.gate_owner)
-				end
+			if native_part_ended(attempt, app_name, window_epoch) and not document_entry then
+				_release_app_ownership(app_name, window_epoch, attempt.gate_owner)
 			end
 		end
 
@@ -1527,15 +1451,7 @@ function M._create_gtk_window(app_name, html, handler, contextual_receipt)
 		pcall(function()
 			webview.on_web_process_terminated = function()
 				-- Process death does not acknowledge view/signal/window cleanup.
-				retire_document_entry(document_entry, true)
-				attempt.cancelled = true
-				local owned = _windows[app_name]
-				if owned and owned.epoch == window_epoch then
-					owned.cancelled = true
-					if not owned.acquiring and not owned.closing then M.hide(app_name, window_epoch) end
-				elseif not attempt.acquiring and not attempt.retiring then
-					M._destroy_gtk_window(app_name, window_epoch)
-				end
+				native_part_ended(attempt, app_name, window_epoch)
 				-- Ergopti's own restart or shutdown ends the web processes with
 				-- the daemon (systemd stops the unit's whole cgroup, often before
 				-- this process handles its own TERM): that is no renderer crash.
@@ -1552,9 +1468,7 @@ function M._create_gtk_window(app_name, html, handler, contextual_receipt)
 		M._present_gtk_window(window, not UNFOCUSED_APPS[app_name])
 
 		-- ── Track native references ──
-		if attempt.cancelled or attempt.settled or _gtk_windows[app_name] ~= attempt then
-			return false, "native acquisition revoked"
-		end
+		if attempt.cancelled then return false end
 
 		Logger.success(LOG, "GTK window '%s' created (%dx%d).", app_name, geometry.width, geometry.height)
 
@@ -1562,10 +1476,8 @@ function M._create_gtk_window(app_name, html, handler, contextual_receipt)
 		-- in the event loop, so reopening a page accumulated an unbounded number
 		-- of dispatches and document polls on each keyboard tick.
 		if not _gtk_pump_registered then
-			local ok_pump = pcall(function()
-				local event_loop = require("core.events.loop")
-				assert(type(event_loop.add_idle_handler) == "function", "GTK event pump unavailable")
-				local accepted = event_loop.add_idle_handler(function()
+			local ok_pump, accepted = pcall(function()
+				return require("core.events.loop").add_idle_handler(function()
 					poll_documents()
 					SystemAppearance.poll()
 					-- An open window paints and answers on this cadence; without
@@ -1576,9 +1488,8 @@ function M._create_gtk_window(app_name, html, handler, contextual_receipt)
 					local ctx = GLib.MainContext.default()
 					if ctx then ctx:iteration(false) end
 				end)
-				assert(accepted ~= false, "GTK event pump refused")
 			end)
-			if not ok_pump then
+			if not ok_pump or accepted == false then
 				-- A mapped window without event-loop integration cannot be used.
 				Logger.error(LOG, "GTK event pump could not be attached for '%s'.", app_name)
 				return false, "GTK event pump unavailable"
@@ -1588,7 +1499,6 @@ function M._create_gtk_window(app_name, html, handler, contextual_receipt)
 		return true
 	end)
 	attempt.acquiring = false
-	if not called or created ~= true then retire_document_entry(attempt.document_entry, true) end
 	if not attempt.window and _gtk_windows[app_name] == attempt then _gtk_windows[app_name] = nil end
 	if not called then return false, "native construction refused" end
 	return created == true, detail
@@ -1606,18 +1516,18 @@ function M._destroy_gtk_window(app_name, expected_epoch)
 	wref.retiring = true
 	local logical = _windows[app_name]
 	if logical and logical.epoch == wref.epoch then logical.document_entry = wref.document_entry end
-	local close_without_page = wref.document_entry and (not logical or logical.epoch ~= wref.epoch)
 	local called, retired = pcall(function()
-		retire_document(app_name, wref.epoch, wref.webview, true)
+		retire_document_entry(wref.document_entry, true)
 		if wref.webview and not wref.view_settled then
 			if observe_child(wref, app_name, wref.epoch) ~= true then return false end
-			local removed, accepted = pcall(function() return wref.webview:destroy() end)
-			if not removed or accepted == false or not wref.view_settled then return false end
+			-- Only the child's own end proves it, whatever the call answers.
+			pcall(function() return wref.webview:destroy() end)
+			if not wref.view_settled then return false end
 		end
 		if wref.signal_id then
 			local GObject = _lgi.GObject
-			local detached, accepted = pcall(GObject.signal_handler_disconnect, wref.ucm, wref.signal_id)
-			if not detached or accepted == false then return false end
+			-- The signal's state answers for the disconnection itself.
+			pcall(GObject.signal_handler_disconnect, wref.ucm, wref.signal_id)
 			local checked, connected = pcall(GObject.signal_handler_is_connected, wref.ucm, wref.signal_id)
 			if not checked or connected ~= false then return false end
 			wref.signal_id = nil
@@ -1630,9 +1540,7 @@ function M._destroy_gtk_window(app_name, expected_epoch)
 		if not wref.settled and wref.window then
 			local removed, accepted = pcall(function() return wref.window:destroy() end)
 			if not removed or accepted == false then return false end
-			wref.settled = true
 		end
-		if close_without_page and _release_app_ownership(app_name, wref.epoch, wref.gate_owner) ~= true then return false end
 		return true
 	end)
 	wref.retiring = false
@@ -1641,7 +1549,6 @@ function M._destroy_gtk_window(app_name, expected_epoch)
 		return false
 	end
 	_gtk_windows[app_name] = nil
-	if close_without_page then retire_document_entry(wref.document_entry) end
 	Logger.debug(LOG, "GTK window '%s' destroyed.", app_name)
 	return true
 end
@@ -1670,9 +1577,8 @@ end
 
 --- Focuses a GTK window, bringing it to the front (Linux only).
 --- @param app_name string The app name.
---- @return boolean presented Native presentation retained the exact window.
+--- @return boolean presented GTK took the request; the caller checks the page is still its own.
 function M._focus_gtk_window(app_name)
-	if not _gtk_available or not _lgi then return false end
 	local wref = _gtk_windows[app_name]
 	if not wref or not wref.window then
 		Logger.debug(LOG, "GTK window '%s' not found — cannot focus.", app_name)
@@ -1683,7 +1589,6 @@ function M._focus_gtk_window(app_name)
 		Logger.error(LOG, "GTK window '%s' could not be presented: %s.", app_name, tostring(err))
 		return false
 	end
-	if _gtk_windows[app_name] ~= wref then return false end
 	Logger.debug(LOG, "GTK window '%s' focused.", app_name)
 	return true
 end
@@ -1702,16 +1607,15 @@ function M.native_available() return _native_ready and _gtk_available == true en
 
 --- Initialises the webview manager. Probes for GTK availability.
 function M.init()
-	_native_query_generation = _native_query_generation + 1
-	local query_generation = _native_query_generation
-	_native_ready = false
+	local query = {}
+	_native_query, _native_ready = query, false
 	local native_probe_ready
 	_gtk_available, native_probe_ready = _probe_gtk()
 	Logger.info(LOG, "WebView manager initialised (GTK available: %s).", tostring(_gtk_available))
 	if _gtk_available then
 		SystemAppearance.ensure_started(_lgi, require("core.events.loop"), require("core.timing.engine.timings"))
 	end
-	if _native_query_generation == query_generation then _native_ready = _gtk_available == true and native_probe_ready == true end
+	if _native_query == query then _native_ready = _gtk_available == true and native_probe_ready == true end
 end
 
 --- Retires owned pages without discarding a refused exact native cleanup.
@@ -1724,34 +1628,25 @@ function M.shutdown()
 		_shutdown_gate_owner = { gate = gate, release = type(gate) == "table" and gate.release_all or nil }
 	end
 	local gate_owner = _shutdown_gate_owner
-	_native_query_generation = _native_query_generation + 1
-	_native_ready = false
-	local retired = true
+	_native_query, _native_ready = nil, false
 	local app_names = {}
 	for app_name in pairs(_windows) do app_names[#app_names + 1] = app_name end
 	for _, app_name in ipairs(app_names) do
-		if M.hide(app_name) ~= true then retired = false end
+		M.hide(app_name)
 	end
 	-- Direct native harness callers can own a window without a logical page.
 	local native_names = {}
 	for app_name in pairs(_gtk_windows) do
 		if _windows[app_name] == nil then native_names[#native_names + 1] = app_name end
 	end
-	for _, app_name in ipairs(native_names) do
-		local native = _gtk_windows[app_name]
-		if native then
-			local called, accepted = pcall(M._destroy_gtk_window, app_name, native.epoch)
-			if not called or accepted ~= true then retired = false end
-		end
-	end
+	for _, app_name in ipairs(native_names) do pcall(M._destroy_gtk_window, app_name) end
 	-- Retry only captured document owners whose native/input retirement was admitted.
 	local documents = {}
-	for entry in pairs(_document_debts) do documents[#documents + 1] = entry end
+	for _, entry in pairs(_document_debts) do documents[#documents + 1] = entry end
 	for _, entry in ipairs(documents) do
-		if entry.close_allowed and retire_document_entry(entry) ~= true then retired = false end
+		if entry.close_allowed then retire_document_entry(entry) end
 	end
-	if next(_windows) ~= nil or next(_gtk_windows) ~= nil
-		or next(_document_windows) ~= nil or next(_document_debts) ~= nil then retired = false end
+	local retired = next(_windows) == nil and next(_gtk_windows) == nil and next(_document_debts) == nil
 	if retired then
 		local gate = _daemon_state.input_capture_gate
 		if gate ~= gate_owner.gate or (type(gate) == "table" and gate.release_all ~= gate_owner.release) then

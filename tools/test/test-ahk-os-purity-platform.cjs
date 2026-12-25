@@ -27,6 +27,7 @@ const ROOT = path.resolve(__dirname, '..', '..');
 
 function ratchetSource() {
 	const tracked = execFileSync('git', ['ls-files', 'apps/ergoptia/src/windows/tests'], {
+		maxBuffer: 64 * 1024 * 1024,
 		cwd: ROOT,
 		encoding: 'utf8'
 	})

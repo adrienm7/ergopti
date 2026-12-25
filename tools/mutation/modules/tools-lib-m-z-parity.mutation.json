@@ -1,0 +1,14 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "node",
+			"mutate": ["{tools.lib}/platform-parity.cjs"],
+			"tests": [
+				"{tools.test}/test-platform-parity-rules.cjs",
+				"{tools.test}/test-platform-parity-gate.cjs"
+			]
+		}
+	],
+	"equivalents": []
+}
