@@ -239,16 +239,11 @@ function M.resolve_prediction_overlap(buffer, pred_deletes, pred_to_type)
 	-- hyphen; an early return here would silently disable that too.
 	local declares_new_word = is_spacing_character(text_utils.utf8_sub(visible_to_type, 1, 1))
 
-	if best_normalized_overlap > 0 and not declares_new_word then
-		deletes = best_physical_overlap
-		to_type = tt_trim
-	else
-		-- Either no overlap, or the prediction declared a new word. Both mean the
-		-- parser's own instruction is the truth -- and it is also exactly what the
-		-- tooltip rendered, so shown and inserted stay the same text.
-		deletes = orig_deletes
-		to_type = visible_to_type
-	end
+	-- Otherwise there is no overlap, or the prediction declared a new word. Both
+	-- mean the parser's own instruction is the truth -- and it is also exactly what
+	-- the tooltip rendered, so shown and inserted stay the same text.
+	if best_normalized_overlap > 0 and not declares_new_word then deletes = best_physical_overlap end
+	to_type = visible_to_type
 
 	-- Fix spacing at the join point: remove double-spaces only.
 	-- Space insertion is the parser's responsibility — we must not add spaces here
