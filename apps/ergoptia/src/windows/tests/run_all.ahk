@@ -1418,6 +1418,12 @@ _LogBootProgress("loading gestures modules")
 #Include unit/onboarding/test_gesture_worker_outcomes.ahk
 #Include unit/onboarding/test_metrics_path.ahk
 #Include unit/onboarding/test_import_request.ahk
+#Include unit/onboarding/test_finish_commit.ahk
+#Include unit/onboarding/test_finish_imports.ahk
+#Include unit/onboarding/test_finish_rollback.ahk
+#Include unit/onboarding/test_webview_bridge.ahk
+#Include unit/onboarding/test_webview_host.ahk
+#Include unit/onboarding/test_start_at_login_gaps.ahk
 #Include unit/hotstrings/test_import_detection.ahk
 #Include unit/gestures/engine/test_gestures.ahk
 #Include unit/gestures/engine/test_menu_command_action.ahk
