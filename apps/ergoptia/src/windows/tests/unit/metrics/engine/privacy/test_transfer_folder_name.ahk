@@ -12,4 +12,4 @@
 #Include ../../../../support/metrics/child_cases.ahk
 
 Test("Transfer folder name: a name that is a folder's is refused, and nothing goes inside (transfer-folder-name)",
-	ChildCases_Run.Bind("transfer/folder_name_body.ahk", 2))
+	ChildCases_Run.Bind("transfer/folder_name_body.ahk", 4))

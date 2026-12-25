@@ -43,4 +43,23 @@ Case_CopyOntoFolder() {
 	Same("metrics\vault.key", Below(HOME . "\copy"), "nothing goes into the folder")
 }
 
-Child_RunCases(Reset, Case_ExportOntoFolder, Case_CopyOntoFolder)
+; The unfinished file's own name can be a folder's too: that folder stays as it is.
+Case_ExportOntoPartFolder() {
+	Path := HOME . "\out.stats", Folder := Taken("out.stats.part"), Reason := ""
+	FileAppend("mine", Path . ".part\kept")
+	Same("", KL_Transfer_Export(Folder, Path, &Reason))
+	Same("failed", Reason)
+	Same("kept", Below(Path . ".part"))
+	Same("no file", Read(Path))
+}
+
+Case_CopyOntoPartFolder() {
+	Name := "copy\metrics\by_device\a\data.sql.part", Folder := Taken(Name)
+	KL_Backup_SetFolder(HOME . "\copy")
+	Result := KL_Backup_Now(Folder, HOME . "\own")
+	Same("0 copy-failed:metrics/by_device/a/data.sql", Result["ok"] . " " . Result["reason"])
+	Same("D", FileExist(HOME . "\" . Name))
+	Same("metrics\vault.key", Below(HOME . "\copy"))
+}
+
+Child_RunCases(Reset, Case_ExportOntoFolder, Case_CopyOntoFolder, Case_ExportOntoPartFolder, Case_CopyOntoPartFolder)
