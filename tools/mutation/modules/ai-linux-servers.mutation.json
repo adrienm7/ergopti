@@ -1195,6 +1195,13 @@
 			"original": "native = nil",
 			"replacement": "do end",
 			"reason": "a failed require leaves an error string, which stale() refuses by its type test exactly like nil"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/runtime_seal.lua",
+			"source": "if not native then return false end",
+			"original": "not native",
+			"replacement": "false",
+			"reason": "M.write calls this port under pcall, so indexing the missing binding is refused the same way."
 		}
 	]
 }
