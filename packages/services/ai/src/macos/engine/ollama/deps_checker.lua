@@ -158,7 +158,7 @@ local _pause_controller = BootstrapPauseOwner.new({
 --- Resolves the project root from this file's own path.
 --- @return string|nil project_root Absolute path or nil.
 local function resolve_project_root()
-	local source = debug.getinfo(1, "S").source or ""
+	local source = debug.getinfo(1, "S").source
 	source = source:sub(1, 1) == "@" and source:sub(2) or source
 	local root = source:match("^(.*)/apps/ergoptia/src/macos/ai/engine/ollama/deps_checker%.lua$")
 	if root and root ~= "" and hs.fs.attributes(root, "mode") then
@@ -184,7 +184,6 @@ local function chunk_contains(chunk, marker)
 end
 
 local function forward_chunk(chunk, is_current, owns_ui)
-	if type(chunk) ~= "string" then return true end
 	for line in chunk:gmatch("([^\n\r]+)") do
 		local percent = line:match(DOWNLOAD_PROGRESS_PATTERN)
 		local install_failure = line:match(INSTALL_FAILURE_PATTERN)
@@ -285,6 +284,24 @@ local function release_window_claim()
 	_ui_claimed = false
 end
 
+--- Closes the progress window when it is still this checker's, and gives its
+--- claim up either way, unless the run is withdrawn meanwhile.
+--- @param is_current function Authorization predicate.
+--- @param skipped string What the log says when another operation took the window.
+local function close_owned_window(is_current, skipped)
+	if not is_current() then return end
+	local owned = owns_window()
+	if not is_current() then return end
+	if owned then
+		pcall(llm_progress.hide)
+		-- A run withdrawn here is replayed: it goes on in the same window.
+		if not is_current() then return end
+	else
+		Logger.debug(LOG, skipped)
+	end
+	release_window_claim()
+end
+
 --- Builds a closure consuming stdout/stderr chunks. Lazily shows the
 --- progress UI on the first marker so a silent fast-path run never paints.
 local function make_streaming_handler(is_current)
@@ -293,12 +310,9 @@ local function make_streaming_handler(is_current)
 	local frame_output = require("ai.engine.bootstrap.output").new()
 
 	return function(_, stdout_chunk, stderr_chunk, terminal)
-		if not is_current() then return false end
 		stdout_chunk, stderr_chunk = frame_output(stdout_chunk, stderr_chunk, terminal)
 		if not forward_chunk(stderr_chunk, is_current, owns_window) then return false end
 		if not forward_chunk(stdout_chunk, is_current, owns_window) then return false end
-
-		if type(stdout_chunk) ~= "string" then return true end
 
 		for marker, label in pairs(PROGRESS_LABELS) do
 			if not shown[marker] and chunk_contains(stdout_chunk, marker) then
@@ -472,16 +486,11 @@ replay_committed_intent = function(token, _epoch)
 	return schedule_hide_for_token(token, intent.session)
 end
 
-settle_replay_failure = function(token, _reason)
-	if not _pause_controller.is_committed(token) then return token.cancelled == true end
-	local intent = _resume_intent
-	_resume_intent = nil
-	if type(intent) == "table" and intent.kind == "hide" then return true end
+settle_replay_failure = function(_token, _reason)
+	if _resume_intent.kind == "hide" then return true end
 	_bootstrap_state = "failed"
 	_last_failure_message = i18n.get("ollama.deps_failed")
-	_terminal_outcome = false
-	if fire_pending_callbacks(false) ~= true then return false end
-	_terminal_outcome = nil
+	fire_pending_callbacks(false)
 	return true
 end
 
@@ -524,7 +533,6 @@ end
 
 local function discard_pending_callbacks()
 	_pending_callbacks = {}
-	_terminal_outcome = nil
 end
 
 --- Asynchronously verifies the Ollama backend, or installs Ergopti's own
@@ -556,27 +564,19 @@ function M.check_and_install_deps(on_complete, replay_token, native_choice)
 	end
 	local token = replay_token or _pause_controller.begin()
 	local authorization = token and _pause_controller.capture(token) or nil
-	if token == nil or authorization == nil then
+	if authorization == nil then
 		Logger.debug(LOG, "Ollama dependency bootstrap intent acquisition refused.")
 		return false
 	end
 	if type(on_complete) == "function" then
 		_pending_callbacks[#_pending_callbacks + 1] = on_complete
 	end
-	local function settle_registered_callbacks()
-		if fire_pending_callbacks(false) ~= true then
-			discard_pending_callbacks()
-			return false
-		end
-		_terminal_outcome = nil
-		return true
-	end
 	--- Ends a launch a pause took over. A committed intent is a replay: the next
 	--- resume launches it, so its waiters stay queued for that verdict.
 	local function settle_stale_intent()
 		if _pause_controller.is_committed(token) then return false end
 		_pause_controller.complete(token)
-		settle_registered_callbacks()
+		fire_pending_callbacks(false)
 		return false
 	end
 	local function settle_preflight_failure(message)
@@ -584,7 +584,7 @@ function M.check_and_install_deps(on_complete, replay_token, native_choice)
 		_bootstrap_state = "failed"
 		_last_failure_message = message
 		_pause_controller.complete(token)
-		settle_registered_callbacks()
+		fire_pending_callbacks(false)
 		return false
 	end
 	Logger.start(LOG, "Bootstrapping Ollama backend…")
@@ -627,7 +627,7 @@ function M.check_and_install_deps(on_complete, replay_token, native_choice)
 		_bootstrap_state = "missing"
 		_last_failure_message = i18n.get("ollama.runtime_missing_body")
 		_pause_controller.complete(token)
-		settle_registered_callbacks()
+		fire_pending_callbacks(false)
 		Logger.success(LOG, "Ollama bootstrap settled without an install (not installed).")
 		return true
 	end
@@ -646,8 +646,6 @@ function M.check_and_install_deps(on_complete, replay_token, native_choice)
 	local native_pty, native_context_current, native_bind_environment
 	local function native_context_admitted()
 		if native_choice == nil then return true end
-		if type(native_context_current) ~= "function"
-			or not _pause_controller.is_current(token, authorization) then return false end
 		local ok, current = pcall(native_context_current)
 		return ok == true and current == true
 			and _pause_controller.is_current(token, authorization)
@@ -676,8 +674,8 @@ function M.check_and_install_deps(on_complete, replay_token, native_choice)
 			{ "PROJECT_ROOT", project_root .. "/apps/ergoptia/src/macos" },
 			{ "ERGOPTI_NATIVE_ARCH", PythonInterpreter.native_arch() or "" },
 			{ "ERGOPTI_NATIVE_PYTHONS", table.concat(PythonInterpreter.native_candidates(), ":") },
-			{ "ERGOPTI_BOOTSTRAP_OLLAMA_RESOLVED_BIN", resolved_bin or "" },
-			{ "ERGOPTI_BOOTSTRAP_OLLAMA_INSTALL_DIR", install_dir or "" },
+			{ "ERGOPTI_BOOTSTRAP_OLLAMA_RESOLVED_BIN", resolved_bin },
+			{ "ERGOPTI_BOOTSTRAP_OLLAMA_INSTALL_DIR", "" },
 			{ "ERGOPTI_BOOTSTRAP_PYTHON", "" },
 		}
 		if not retire_native_preflight() then
@@ -718,7 +716,6 @@ function M.check_and_install_deps(on_complete, replay_token, native_choice)
 	}
 	local task
 	local function owner_is_current()
-		if owner.authorized ~= true then return false end
 		local admitted = _pause_controller.is_current(owner.token, owner.authorization)
 		-- Public admission queries can synchronously revoke this retained token.
 		-- Refence only captured in-memory custody after that callback boundary.
@@ -782,15 +779,13 @@ function M.check_and_install_deps(on_complete, replay_token, native_choice)
 					title    = i18n.get("ollama.install_title"),
 					subtitle = i18n.get("ollama.deps_failed"),
 				})
+				local claimed_session = owned_session()
 				if not owner_is_current() then return end
 				if shown_ok then
-					local claimed_session = owned_session()
-					if not owner_is_current() then return end
 					_ui_session = claimed_session
 					_ui_claimed = true
 				end
 			end
-			if not owner_is_current() then return end
 			if owns_window() then
 				pcall(llm_progress.set_error, message)
 				if not owner_is_current() then return end
@@ -841,14 +836,12 @@ function M.check_and_install_deps(on_complete, replay_token, native_choice)
 		_daemon_state = "pending"
 		_last_daemon_failure_message = nil
 
-		if not owner_is_current() then return end
 		local active_ok, active = pcall(llm_progress.is_active)
 		if not owner_is_current() then return end
 		local owns_active_window = active_ok and active == true and owns_window()
 		if not owner_is_current() then return end
 		if owns_active_window then
 			pcall(llm_progress.set_step, i18n.get("ollama.deps_step_starting"))
-			if not owner_is_current() then return end
 		end
 
 		local external_runtime = native_choice == nil and resolved_bin ~= nil
@@ -857,10 +850,8 @@ function M.check_and_install_deps(on_complete, replay_token, native_choice)
 		if not owner_is_current() then return end
 
 		_daemon_state = daemon_ready and "ready" or "pending"
-		_last_daemon_failure_message = nil
 
 		Logger.success(LOG, "Ollama binary provisioned; daemon readiness=%s.", tostring(daemon_ready))
-		if not owner_is_current() then return end
 		-- Native startup may settle after another operation replaces the window.
 		-- The earlier bootstrap observation cannot authorize these final writes.
 		local active_ok, active = pcall(llm_progress.is_active)
@@ -872,25 +863,13 @@ function M.check_and_install_deps(on_complete, replay_token, native_choice)
 			pcall(llm_progress.set_step, i18n.get(daemon_ready and "ollama.deps_step_ready" or "ollama.deps_step_verified"))
 			if not owner_is_current() then return end
 			pcall(llm_progress.set_progress, 100)
-			if not owner_is_current() then return end
 			hide_committed = schedule_hide_for_token(token, _ui_session)
 			if hide_committed ~= true then
-				if not owner_is_current() then return end
-				if owns_window() then
-					if not owner_is_current() then return end
-					pcall(llm_progress.hide)
-					if not owner_is_current() then return end
-				else
-					Logger.debug(LOG,
-						"Immediate hide skipped: the progress window now belongs to another operation.")
-				end
-				if not owner_is_current() then return end
-				release_window_claim()
+				close_owned_window(owner_is_current,
+					"Immediate hide skipped: the progress window now belongs to another operation.")
 			end
 		end
 		if not owner_is_current() then return end
-		_bootstrap_state = "ready"
-		_last_failure_message = nil
 		_terminal_outcome = true
 		if fire_pending_callbacks(true, owner_is_current) == true then
 			_terminal_outcome = nil
@@ -906,7 +885,6 @@ function M.check_and_install_deps(on_complete, replay_token, native_choice)
 				return ApiOllama.ensure_running({
 					is_authorized = owner_is_current,
 					on_settled = function(ready)
-						if not owner_is_current() then return end
 						if ready ~= true then
 							return publish_failure(i18n.get("ollama.daemon_fail"), -1, "daemon")
 						end
@@ -950,7 +928,6 @@ function M.check_and_install_deps(on_complete, replay_token, native_choice)
 			end
 			return
 		end
-		owner.native_terminal_retry = nil
 		release_task_owner(owner)
 		PtyProcessGroup.remove(pty_wrapper_path)
 		if owner.start_committed ~= true or not owner_is_current() then return end
@@ -988,8 +965,10 @@ function M.check_and_install_deps(on_complete, replay_token, native_choice)
 
 	_observed_install_failure = nil
 	_observed_network_fact = nil
+	-- The Python transport only verifies a runtime already found: it is given no
+	-- folder to install into.
 	local task_executable, task_arguments = python_bin,
-		{ "-u", pty_wrapper_path, "/bin/bash", script_path, resolved_bin or "", install_dir or "", python_bin }
+		{ "-u", pty_wrapper_path, "/bin/bash", script_path, resolved_bin, "", python_bin }
 	if native_pty ~= nil then task_executable, task_arguments = native_pty.executable, native_pty.arguments end
 	if native_context_admitted() then
 		task = TaskLifecycle.native("Ollama bootstrap", task_executable,
@@ -1057,7 +1036,6 @@ function M.check_and_install_deps(on_complete, replay_token, native_choice)
 	-- permission to erase its receipt or task pin.
 	if not native_context_admitted() then
 		owner.dispatching = false
-		owner.authorized = false
 		cancel_owned_timer("deadline", "Ollama dependency bootstrap deadline")
 		return settle_preflight_failure(i18n.get("ollama.deps_task_start_failed"))
 	end
@@ -1160,11 +1138,9 @@ function M.is_task_running() return _task_running == true end
 --- A healthy success-window hide is independent UI work; refused cleanup remains debt.
 --- @return boolean idle
 function M.provisioning_idle()
-	if _task_running == true or _task_owner ~= nil or _native_pty_preflight_owner ~= nil
-		or next(_active_tasks) ~= nil then return false end
+	if _task_owner ~= nil or _native_pty_preflight_owner ~= nil then return false end
 	for slot, owner in pairs(_owned_timers) do
-		if slot ~= "hide" or owner.cancel_requested == true or owner.acquisition_valid ~= true
-			or owner.acquiring == true then return false end
+		if slot ~= "hide" or owner.acquisition_valid ~= true then return false end
 	end
 	return true
 end

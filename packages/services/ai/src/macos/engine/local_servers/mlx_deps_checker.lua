@@ -379,7 +379,6 @@ end
 --- @param owns_ui function|nil Exact shared-window ownership predicate.
 --- @return boolean delivered
 local function forward_chunk(chunk, is_current, owns_ui)
-	if type(chunk) ~= "string" then return true end
 	for line in chunk:gmatch("([^\n\r]+)") do
 		if line:match("%S") and not KNOWN_MARKERS[line] then
 			if not is_current() then return false end
@@ -512,6 +511,24 @@ local function release_window_claim()
 	_ui_claimed = false
 end
 
+--- Closes the progress window when it is still this checker's, and gives its
+--- claim up either way, unless the run is withdrawn meanwhile.
+--- @param is_current function Authorization predicate.
+--- @param skipped string What the log says when another operation took the window.
+local function close_owned_window(is_current, skipped)
+	if not is_current() then return end
+	local owned = owns_window()
+	if not is_current() then return end
+	if owned then
+		pcall(llm_progress.hide)
+		-- A run withdrawn here is replayed: it goes on in the same window.
+		if not is_current() then return end
+	else
+		Logger.debug(LOG, skipped)
+	end
+	release_window_claim()
+end
+
 local function make_streaming_handler(is_current, record_output, on_real_sync)
 	-- Each marker may repeat, but only its first complete line transitions UI.
 	local shown = {}
@@ -536,8 +553,6 @@ local function make_streaming_handler(is_current, record_output, on_real_sync)
 		-- progress UI's detail line both reflect real-time progress.
 		if not forward_chunk(stderr_chunk, is_current, owns_window) then return false end
 		if not forward_chunk(stdout_chunk, is_current, owns_window) then return false end
-
-		if type(stdout_chunk) ~= "string" then return true end
 
 		-- VENV_SYNC_RAN is the first thing emitted on a slow path: that's
 		-- our cue to show the progress UI for the rest of the run.
@@ -751,16 +766,11 @@ replay_committed_intent = function(token, _epoch)
 	return schedule_hide_for_token(token, intent.session)
 end
 
-settle_replay_failure = function(token, _reason)
-	if not _pause_controller.is_committed(token) then return token.cancelled == true end
-	local intent = _resume_intent
-	_resume_intent = nil
-	if type(intent) == "table" and intent.kind == "hide" then return true end
+settle_replay_failure = function(_token, _reason)
+	if _resume_intent.kind == "hide" then return true end
 	_bootstrap_state = "failed"
 	_last_failure_message = i18n.get("mlx.deps_failed")
-	_terminal_outcome = false
-	if fire_pending_callbacks(false) ~= true then return false end
-	_terminal_outcome = nil
+	fire_pending_callbacks(false)
 	return true
 end
 
@@ -814,7 +824,6 @@ end
 
 local function discard_pending_callbacks()
 	_pending_callbacks = {}
-	_terminal_outcome = nil
 end
 
 --- Answers a replayed check whose verdict is already known.
@@ -929,7 +938,7 @@ function M.check_and_install_deps(on_complete, replay_token)
 
 	local token = replay_token or _pause_controller.begin()
 	local authorization = token and _pause_controller.capture(token) or nil
-	if token == nil or authorization == nil then
+	if authorization == nil then
 		Logger.debug(LOG, "MLX dependency bootstrap intent acquisition refused.")
 		return false
 	end
@@ -937,23 +946,13 @@ function M.check_and_install_deps(on_complete, replay_token)
 	if type(on_complete) == "function" then
 		table.insert(_pending_callbacks, on_complete)
 	end
-	-- Callback registration creates a terminal obligation even before the
-	-- subprocess intent commits. A reentrant PAUSE may still make this call
-	-- return false, but every registered waiter must then receive false once.
-	local function settle_registered_callbacks()
-		if fire_pending_callbacks(false) ~= true then
-			discard_pending_callbacks()
-			return false
-		end
-		_terminal_outcome = nil
-		return true
-	end
 	--- Ends a launch a pause took over. A committed intent is a replay: the next
-	--- resume launches it, so its waiters stay queued for that verdict.
+	--- resume launches it, so its waiters stay queued for that verdict. Before the
+	--- commit, every registered caller receives false once.
 	local function settle_stale_intent()
 		if _pause_controller.is_committed(token) then return false end
 		_pause_controller.complete(token)
-		settle_registered_callbacks()
+		fire_pending_callbacks(false)
 		return false
 	end
 	local function settle_preflight_failure(message, cause)
@@ -967,7 +966,7 @@ function M.check_and_install_deps(on_complete, replay_token)
 			_last_failure_cause = { kind = "exit", line = message, repairable = true }
 		end
 		_pause_controller.complete(token)
-		settle_registered_callbacks()
+		fire_pending_callbacks(false)
 		return false
 	end
 
@@ -1137,43 +1136,26 @@ function M.check_and_install_deps(on_complete, replay_token)
 			local hide_committed = false
 			if ran_real_sync then
 				Logger.success(LOG, "MLX virtualenv synchronised — engine ready.")
-				if owns_window() then
-					if not owner_is_current() then return false end
+				local owned = owns_window()
+				if not owner_is_current() then return false end
+				if owned then
 					pcall(llm_progress.set_step, i18n.get("mlx.deps_step_ready"))
 					if not owner_is_current() then return false end
 					pcall(llm_progress.set_progress, 100)
 					-- The progress window is a shared, single-instance surface. Arm
 					-- hide only for the exact session this checker already claimed.
-					local hide_session = _ui_session
-					hide_committed = schedule_hide_for_token(token, hide_session)
+					hide_committed = schedule_hide_for_token(token, _ui_session)
 					if hide_committed ~= true then
-						if not owner_is_current() then return false end
-						if owns_window() then
-							if not owner_is_current() then return false end
-							pcall(llm_progress.hide)
-							if not owner_is_current() then return false end
-						else
-							Logger.debug(LOG,
-								"Immediate hide skipped: the progress window now belongs to another operation.")
-						end
-						if not owner_is_current() then return false end
-						release_window_claim()
+						close_owned_window(owner_is_current,
+							"Immediate hide skipped: the progress window now belongs to another operation.")
 					end
 				end
 			else
 				Logger.success(LOG, "MLX virtualenv already in sync — fast path.")
 				-- A replay can take the fast path while this checker's earlier
 				-- progress session remains visible. Hide only that exact session.
-				if not owner_is_current() then return false end
-				if owns_window() then
-					if not owner_is_current() then return false end
-					pcall(llm_progress.hide)
-					if not owner_is_current() then return false end
-					release_window_claim()
-				else
-					Logger.debug(LOG, "Fast-path hide skipped: the window now belongs to another operation.")
-				end
-				if not owner_is_current() then return false end
+				close_owned_window(owner_is_current,
+					"Fast-path hide skipped: the window now belongs to another operation.")
 			end
 			if not owner_is_current() then return false end
 			_bootstrap_state = "ready"
@@ -1205,25 +1187,21 @@ function M.check_and_install_deps(on_complete, replay_token)
 				tostring(exit_code), tostring(cause.kind), tostring(cause.path), joined_tail(lines))
 			-- Make sure the UI is visible so the error is surfaced even when
 			-- the failure happened before the slow-path marker was emitted.
-			if not owner_is_current() then return false end
 			local active_ok, active = pcall(llm_progress.is_active)
 			if not owner_is_current() then return false end
 			if active_ok and active ~= true then
-				if not owner_is_current() then return false end
 				local shown_ok = pcall(llm_progress.show, {
 					kind     = "mlx_install",
 					title    = i18n.get("mlx.install_title"),
 					subtitle    = i18n.get("mlx.deps_failed"),
 				})
+				local claimed_session = owned_session()
 				if not owner_is_current() then return false end
 				if shown_ok then
-					local claimed_session = owned_session()
-					if not owner_is_current() then return false end
 					_ui_session = claimed_session
 					_ui_claimed = true
 				end
 			end
-			if not owner_is_current() then return false end
 			if owns_window() then
 				pcall(llm_progress.set_error, tail)
 				if not owner_is_current() then return false end
@@ -1246,7 +1224,6 @@ function M.check_and_install_deps(on_complete, replay_token)
 			end
 			return false
 		end
-		owner.native_terminal_retry = nil
 		release_task_owner(owner)
 		PtyProcessGroup.remove(pty_wrapper_path)
 		if owner.start_committed ~= true or not owner_is_current() then return false end
