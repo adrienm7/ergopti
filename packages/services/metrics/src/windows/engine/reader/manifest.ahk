@@ -123,7 +123,7 @@ KLR_ForegroundSnapshotValid(Snapshot) {
 		if NumGet(StrPtr(App), (A_Index - 1) * 2, "UShort") == 0
 			return false
 	for Field in ["origin", "activity", "now", "timeout"]
-		if !(Snapshot.Get(Field, -1) is Integer) || Snapshot[Field] < 0
+		if !(Snapshot.Get(Field, -1) is Integer) || Snapshot.Get(Field, -1) < 0
 			return false
 	return Snapshot["origin"] > 0 && Snapshot["origin"] <= Snapshot["now"]
 		&& Snapshot["activity"] <= Snapshot["now"] && Snapshot["timeout"] > 0

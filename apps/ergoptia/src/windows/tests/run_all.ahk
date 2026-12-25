@@ -1840,6 +1840,7 @@ global _AhkSubDir := ""
 #Include unit/metrics/engine/metrics/test_prefetch_orphans.ahk
 #Include unit/metrics/engine/reader/test_klr_cache_failed_refresh.ahk
 #Include unit/metrics/engine/reader/test_klr_category_order.ahk
+#Include unit/metrics/engine/reader/test_foreground_snapshot.ahk
 #Include unit/core/fs/sqlite/test_query_failure.ahk
 #Include unit/metrics/engine/reader/test_encrypted_rebuild.ahk
 #Include unit/metrics/engine/apps/test_category_projection.ahk
