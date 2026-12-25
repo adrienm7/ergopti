@@ -57,6 +57,7 @@ Shown(Handle) {
 }
 Work() => FakeTimers.Trace .= " fired"
 Clear() => (_TIMER_ADAPTER_REGISTRY.Clear(), FakeTimers.Reset())
+First := Told("first timer of the process", () => TimerAfter(10, Work)), Told("first timer of the process cancelled", () => TimerCancel(First))
 ; One armed timer, whose trace starts after it was armed.
 Armed(Priority := 0, Raised := "") {
 	Clear(), Handle := TimerAfter(2, Work, Priority), Fired := FakeTimers.Armed
