@@ -200,8 +200,6 @@ ConfigTomlDecodeSnapshot(Source) {
 			continue
 		ArrayPaths[Name] := true
 		Value := _TOML_DocumentLookup(Document, Parts)["value"]
-		if !(Value is Array)
-			throw ValueError("Configuration table-array header has no array owner")
 		ArrayRows.Push({ Section: _ConfigTomlSection(Parts), Key: Parts[Parts.Length],
 			Value: _ConfigTomlNativeValue(Value), Typed: _ConfigTomlNativeValue(Value, false),
 			Raw: TOML_RenderValue(Value) })
