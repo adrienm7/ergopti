@@ -313,6 +313,7 @@
 		flex-wrap: wrap;
 		min-block-size: var(--target);
 		min-inline-size: var(--target);
+		overflow-wrap: anywhere;
 		text-decoration: none;
 	}
 
