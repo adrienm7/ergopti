@@ -175,6 +175,132 @@
 			"original": "publishing = false",
 			"replacement": "do end",
 			"reason": "The channel is already revoked on this path, and every later call refuses on that before it reads this flag."
+		},
+		{
+			"file": "{metrics}/src/common/journal/ledger_check.lua",
+			"source": "local more = from < limit and read(from, math.min(block, limit - from)) or nil",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "At from == limit the read asks for zero bytes, which every port answers with an empty string or nil, and both end the peek the same way."
+		},
+		{
+			"file": "{metrics}/src/common/journal/row_format.lua",
+			"source": "if open > 0 and (key.context ~= context",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "With no open key, close() records nothing and only resets the count that is already 0."
+		},
+		{
+			"file": "{metrics}/src/common/privacy/network_name.lua",
+			"source": "if not text:find(QUOTED_FIELD, 1, true) then return nil end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The quoted field holds no Lua pattern character, so a plain search and a pattern search find the same place."
+		},
+		{
+			"file": "{metrics}/src/common/privacy/network_name.lua",
+			"source": "if not sql:find(QUOTED_FIELD, 1, true) then return sql, 0, 0 end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The quoted field holds no Lua pattern character, so a plain search and a pattern search find the same place."
+		},
+		{
+			"file": "{metrics}/src/common/privacy/network_name.lua",
+			"source": "if not sql:find(QUOTED_FIELD, 1, true) then return sql, 0, 0 end",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Only a statement starting with the quoted field differs, and replace_value returns any text that is no INSERT untouched."
+		},
+		{
+			"file": "{metrics}/src/common/aggregator/helpers.lua",
+			"source": "count_total = 0, max_cpm = 0, max_chars = 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every recorded burst has at least one character, so a longest burst starting at 1 ends at the same value."
+		},
+		{
+			"file": "{metrics}/src/common/aggregator/helpers.lua",
+			"source": "if burst_cursor.char_count > r.max_chars then",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "At equality the assignment stores the value already there."
+		},
+		{
+			"file": "{metrics}/src/common/aggregator/helpers.lua",
+			"source": "if cpm > r.max_cpm then r.max_cpm = cpm end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "At equality the assignment stores the value already there."
+		},
+		{
+			"file": "{metrics}/src/common/aggregator/helpers.lua",
+			"source": "if session_cursor.total_ms   > r.longest_ms    then r.longest_ms    = session_cursor.total_ms   end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "At equality the assignment stores the value already there."
+		},
+		{
+			"file": "{metrics}/src/common/aggregator/helpers.lua",
+			"source": "if session_cursor.char_count > r.longest_chars then r.longest_chars = session_cursor.char_count end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "At equality the assignment stores the value already there."
+		},
+		{
+			"file": "{metrics}/src/common/aggregator/helpers.lua",
+			"source": "local has_separator = app:find(\"\\1\", 1, true) ~= nil",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The separator byte is no Lua pattern character, so a plain search and a pattern search find the same place."
+		},
+		{
+			"file": "{metrics}/src/common/aggregator/helpers.lua",
+			"source": "count_total = 0, longest_ms = 0, longest_chars = 0, total_active_ms = 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every recorded session has at least one character, so a longest character count starting at 1 ends at the same value."
+		},
+		{
+			"file": "{metrics}/src/common/privacy/text_crypto.lua",
+			"source": "if not M.is_encrypted(value) then return nil, nil end",
+			"original": "nil, nil",
+			"replacement": "nil",
+			"reason": "unwrap documents both results as nil and every caller binds them to names, where a missing second value reads as nil"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/text_crypto.lua",
+			"source": "if not sep then return nil, nil end",
+			"original": "nil, nil",
+			"replacement": "nil",
+			"reason": "unwrap documents both results as nil and every caller binds them to names, where a missing second value reads as nil"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/text_crypto.lua",
+			"source": "if not M.is_hex(iv_hex, M.IV_HEX_LENGTH) then return nil, nil end",
+			"original": "nil, nil",
+			"replacement": "nil",
+			"reason": "unwrap documents both results as nil and every caller binds them to names, where a missing second value reads as nil"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/text_crypto.lua",
+			"source": "local sep  = rest:find(M.SEPARATOR, 1, true)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "a separator at the first byte means an empty IV, refused either way: searched from the second byte, the found IV would hold that separator and fail the hex check"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/text_crypto.lua",
+			"source": "local sep  = rest:find(M.SEPARATOR, 1, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the separator is a colon, which a pattern search and a plain search find alike"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/text_crypto.lua",
+			"source": "if program ~= nil and (type(program) ~= \"string\" or program == \"\" or program:find(\"\\0\", 1, true)) then",
+			"original": "true",
+			"replacement": "false",
+			"reason": "a lone NUL byte has no pattern meaning on either runtime, so the pattern search finds what the plain one does"
 		}
 	]
 }
