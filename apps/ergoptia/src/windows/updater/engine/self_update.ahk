@@ -1443,58 +1443,38 @@ global _UpdaterManagedFailureOwner := 0
 ; Capture callback identity and its admission epoch together before callouts.
 _Updater_CaptureInstallObservation() {
 	global _UpdaterInstallObserver, _UpdaterInstallObserverEpoch
-	PreviousCritical := Critical("On")
-	try return {Observer: _UpdaterInstallObserver, Epoch: _UpdaterInstallObserverEpoch}
-	finally Critical(PreviousCritical)
-}
-
-_Updater_InstallObservationValid(Observation) {
-	return Type(Observation) == "Object" && Observation.HasOwnProp("Observer")
-		&& Observation.HasOwnProp("Epoch") && Observation.Epoch is Integer
-		&& Observation.Epoch >= 0
+	return {Observer: _UpdaterInstallObserver, Epoch: _UpdaterInstallObserverEpoch}
 }
 
 _Updater_InstallObservationCurrent(Observation) {
 	global _UpdaterInstallObserver, _UpdaterInstallObserverEpoch
-	return _Updater_InstallObservationValid(Observation)
-		&& Observation.Epoch == _UpdaterInstallObserverEpoch
+	return IsObject(Observation) && Observation.Epoch == _UpdaterInstallObserverEpoch
 		&& Observation.Observer == _UpdaterInstallObserver
 }
 
-; Missing transaction metadata never borrows the current observer. The actual
-; reservation, artifact registration and swap constructor own this receipt.
+; The observation an install keeps with its files, or 0 when none is running.
 _Updater_ArtifactInstallObservation(Artifacts) {
-	Observation := IsObject(Artifacts) && Artifacts.HasOwnProp("InstallObservation")
-		? Artifacts.InstallObservation : 0
-	return _Updater_InstallObservationValid(Observation) ? Observation : 0
+	return IsObject(Artifacts) && Artifacts.HasOwnProp("InstallObservation") ? Artifacts.InstallObservation : 0
 }
 
-; Tells the Versions window one phase of the install it follows: "installing",
-; "restarting" or "failed" (which ends the following).
-; @param Phase {String}
-; @param ReasonKey {String} Page locale key of a failure.
-; @returns {Boolean} True when a window follows this install.
-_Updater_NotifyInstallPhase(Phase, ReasonKey := "", FailureReceipt := 0, ExpectedObserver := unset, ExpectedEpoch := unset) {
+; Tells the window that follows this install, if it still does. A failure is the
+; last thing it is told.
+; @param Observation {Object} What _Updater_CaptureInstallObservation answered at the click.
+; @returns {Boolean} Whether a window was told.
+_Updater_NotifyInstallPhase(Phase, ReasonKey := "", FailureReceipt := 0, Observation := _Updater_CaptureInstallObservation()) {
 	global _UpdaterInstallObserver, _UpdaterInstallObserverEpoch
 	PreviousCritical := Critical("On")
 	try {
-		Observer := IsSet(ExpectedObserver) ? ExpectedObserver : _UpdaterInstallObserver
-		if IsSet(ExpectedEpoch) && (ExpectedEpoch != _UpdaterInstallObserverEpoch
-			|| Observer != _UpdaterInstallObserver)
+		if !_Updater_InstallObservationCurrent(Observation) || !IsObject(Observation.Observer)
 			return false
-		if IsObject(Observer) && Phase == "failed"
-			&& IsObject(_UpdaterInstallObserver) && _UpdaterInstallObserver == Observer {
+		if Phase == "failed" {
 			_UpdaterInstallObserver := 0
 			_UpdaterInstallObserverEpoch += 1
 		}
-		DeliveryEpoch := _UpdaterInstallObserverEpoch
 	} finally {
 		Critical(PreviousCritical)
 	}
-	if IsSet(ExpectedEpoch) && _UpdaterInstallObserverEpoch != DeliveryEpoch
-		return false
-	if !IsObject(Observer)
-		return false
+	Observer := Observation.Observer
 	try {
 		if FailureReceipt is Map
 			Observer.Call(Phase, ReasonKey, FailureReceipt)
@@ -1506,16 +1486,8 @@ _Updater_NotifyInstallPhase(Phase, ReasonKey := "", FailureReceipt := 0, Expecte
 	return true
 }
 
-; Reports an install failure to the Versions window that follows the install,
-; or in the modal box an update from the menu or the prompt has always shown.
-; @param MessageKey {String} Updater locale key of the modal box.
-; @param ReasonKey {String} Page locale key of the window's failure.
-; @param Icon {String} Modal box icon option.
 _Updater_ReportInstallFailure(MessageKey, ReasonKey, Icon := "Icon!", FailureReceipt := 0, Observation := _Updater_CaptureInstallObservation()) {
-	if !_Updater_InstallObservationCurrent(Observation)
-		return false
-	if _Updater_NotifyInstallPhase("failed", ReasonKey, FailureReceipt,
-		Observation.Observer, Observation.Epoch)
+	if _Updater_NotifyInstallPhase("failed", ReasonKey, FailureReceipt, Observation)
 		return true
 	if !_Updater_InstallObservationCurrent(Observation)
 		return false
@@ -1763,7 +1735,7 @@ _Updater_PublishManagedFailure(Failure, Owner, StagingEpoch, Tag, Observation) {
 		return false
 	Verification := Failure["reason"] == "verify"
 	if _Updater_NotifyInstallPhase("failed", Verification ? "changelog_window.install_error_verify"
-		: "changelog_window.install_error_download", Failure["receipt"], Observation.Observer, Observation.Epoch)
+		: "changelog_window.install_error_download", Failure["receipt"], Observation)
 		return true
 	if !Verification && IsObject(_UpdaterManagedFailurePresenter)
 		try if _UpdaterManagedFailurePresenter.Call(Failure, Owner) == true
@@ -1901,8 +1873,7 @@ Updater_DownloadAndInstall(Release, Request := unset, IsSuspended := unset, Rebu
 	; (updater-download-reentrancy).
 	if _UpdaterDownloadInProgress {
 		try LoggerWarn("Updater", "Download already in progress -- ignoring duplicate Updater_DownloadAndInstall call.")
-		_Updater_NotifyInstallPhase("failed", "changelog_window.install_error_busy", 0,
-			InstallObserver.Observer, InstallObserver.Epoch)
+		_Updater_NotifyInstallPhase("failed", "changelog_window.install_error_busy", 0, InstallObserver)
 		return false
 	}
 	AssetName := _Updater_ReleaseAssetName()
@@ -1980,8 +1951,7 @@ Updater_DownloadAndInstall(Release, Request := unset, IsSuspended := unset, Rebu
 		return false
 	}
 	if Reservation.DuplicateDownload {
-		_Updater_NotifyInstallPhase("failed", "changelog_window.install_error_busy", 0,
-			InstallObserver.Observer, InstallObserver.Epoch)
+		_Updater_NotifyInstallPhase("failed", "changelog_window.install_error_busy", 0, InstallObserver)
 		return false
 	}
 	if !Reservation.Reserved
@@ -2042,10 +2012,6 @@ _Updater_BuildStagingTransport(WorkerPath, SwapSourcePath, AssetUrl, ExpectedSha
 	MinimumSize, TimeoutMs, DownloadModulePath := "", DeadlineMs := 0, StartedTick := 0,
 	ProxyPolicyPath := "", UpdaterDefaultsPath := "", AuthenticatedSize := 0) {
 	global _UpdaterStagingTransportCounter, UPDATER_STAGING_ENV_MAX_CHARS
-	if (Type(WorkerPath) != "String" or WorkerPath == "")
-		throw TypeError("Staging worker path must be a non-empty String")
-	if (Type(SwapSourcePath) != "String" or SwapSourcePath == "")
-		throw TypeError("Swap worker path must be a non-empty String")
 	_UpdaterStagingTransportCounter += 1
 	Prefix := "ERGOPTI_UPDATER_" . DllCall("GetCurrentProcessId", "UInt")
 		. "_" . A_TickCount . "_" . _UpdaterStagingTransportCounter
@@ -2349,7 +2315,7 @@ _Updater_RegisterDownloadArtifacts(StagingEpoch, NewExe, SwapScriptPath) {
 			or _UpdaterSelfUpdateEpoch != StagingEpoch)
 			return false
 		Observation := _Updater_ArtifactInstallObservation(_UpdaterDownloadArtifacts)
-		if !_Updater_InstallObservationValid(Observation)
+		if !IsObject(Observation)
 			return false
 		_UpdaterDownloadArtifacts := {
 			NewExe: NewExe,
@@ -2434,11 +2400,9 @@ _Updater_CancelSelfUpdateTransaction(LogMessage, RebuildMenu := true, SurfacePau
 		} else {
 			try LoggerError("Updater", LogMessage)
 		}
-		if _Updater_InstallObservationValid(Observation)
-			_Updater_NotifyInstallPhase("failed", "changelog_window.install_error_download", 0,
-				Observation.Observer, Observation.Epoch)
+		_Updater_NotifyInstallPhase("failed", "changelog_window.install_error_download", 0, Observation)
 		if RebuildMenu
-			try TimerArmOneShotMs((*) => _Updater_RebuildMenu(), 50)
+			_Updater_RebuildMenuSoon()
 	}
 	return HadTransaction
 }
@@ -2548,7 +2512,7 @@ _Updater_PollDownloadAsync(ExitCode, Stdout, Stderr, SwapScriptPath, NewExe, Cur
 	Observation := FailureOwner is Map
 		? FailureOwner["observation"]
 		: _Updater_ArtifactInstallObservation(_UpdaterDownloadArtifacts)
-	if !_Updater_InstallObservationValid(Observation) {
+	if !IsObject(Observation) {
 		_Updater_CancelSelfUpdateTransaction("Staging completion lacked its original install observation.", false, false, StagingEpoch)
 		return
 	}
@@ -2570,8 +2534,7 @@ _Updater_PollDownloadAsync(ExitCode, Stdout, Stderr, SwapScriptPath, NewExe, Cur
 	}
 	if A_IsSuspended {
 		try LoggerWarn("Updater", "Update staging completion discarded while suspended.")
-		_Updater_NotifyInstallPhase("failed", "changelog_window.install_error_download", 0,
-			Observation.Observer, Observation.Epoch)
+		_Updater_NotifyInstallPhase("failed", "changelog_window.install_error_download", 0, Observation)
 		_Updater_EndDownloadTransaction(StagingEpoch)
 		return
 	}
@@ -2584,7 +2547,7 @@ _Updater_PollDownloadAsync(ExitCode, Stdout, Stderr, SwapScriptPath, NewExe, Cur
 	try LoggerSuccess("Updater", "Update downloaded and verified for '{1}'.", Tag)
 	if !_Updater_SelfUpdateEpochIsCurrent(StagingEpoch)
 		return
-	_Updater_NotifyInstallPhase("installing", "", 0, Observation.Observer, Observation.Epoch)
+	_Updater_NotifyInstallPhase("installing", "", 0, Observation)
 	if !_Updater_StartSwapTransaction(SwapScriptPath, NewExe, CurrentExe, Tag,
 		StagingEpoch) {
 		if !_Updater_SelfUpdateEpochIsCurrent(StagingEpoch)
@@ -2595,7 +2558,7 @@ _Updater_PollDownloadAsync(ExitCode, Stdout, Stderr, SwapScriptPath, NewExe, Cur
 	}
 	if !_Updater_SelfUpdateEpochIsCurrent(StagingEpoch)
 		return
-	_Updater_NotifyInstallPhase("restarting", "", 0, Observation.Observer, Observation.Epoch)
+	_Updater_NotifyInstallPhase("restarting", "", 0, Observation)
 	_Updater_ClearNotifiedTagForStaging(StagingEpoch)
 }
 
@@ -2868,7 +2831,7 @@ _Updater_ReserveSwapOwner(TransactionId, StagingEpoch := 0) {
 		Owner["Epoch"] := StagingEpoch
 		if StagingEpoch {
 			Observation := _Updater_ArtifactInstallObservation(_UpdaterDownloadArtifacts)
-			if !_Updater_InstallObservationValid(Observation)
+			if !IsObject(Observation)
 				return 0
 			Owner["InstallObservation"] := Observation
 		}
@@ -3516,6 +3479,12 @@ _Updater_TransferExitIntentAfterShutdownGates() {
 	return true
 }
 
+; Redraws the tray menu once this thread is done: a second request before that
+; does not redraw it twice.
+_Updater_RebuildMenuSoon() {
+	SetTimer(_Updater_RebuildMenu, -TimingsGet("adapters", "updater_callback_defer_ms"))
+}
+
 ; The download guard spans HTTP polling, response persistence, integrity checks,
 ; swap-script creation, and the successful replacement hand-off. Releasing it
 ; merely because WaitForResponse completed admits a second updater transaction
@@ -3541,7 +3510,7 @@ _Updater_EndDownloadTransaction(StagingEpoch := 0) {
 	try {
 		DiscardStaging := IsObject(Artifacts) && Artifacts.HasOwnProp("StagingRetirement")
 		_Updater_RetireCurlCaptureArtifacts(Artifacts, DiscardStaging)
-		try SetTimer((*) => _Updater_RebuildMenu(), -TimingsGet("adapters", "updater_callback_defer_ms"))
+		_Updater_RebuildMenuSoon()
 	} finally _UpdaterDownloadRetirement := 0
 	return true
 }

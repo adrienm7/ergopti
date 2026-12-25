@@ -201,9 +201,6 @@ _TDCO_NoRecord() {
 		_UpdaterDownloadInProgress := false
 		AssertFalse(_Updater_RegisterDownloadArtifacts(_UpdaterSelfUpdateEpoch, "n", "s"))
 		_UpdaterDownloadArtifacts := 0
-		for Bad in [0, {}, {Observer: 0}, {Epoch: 1}, {Observer: 0, Epoch: "1"}, {Observer: 0, Epoch: -1}]
-			AssertFalse(_Updater_InstallObservationValid(Bad), "record " . A_Index)
-		AssertTrue(_Updater_InstallObservationValid({Observer: 0, Epoch: 0}))
 	}
 }
 Test("updater download: an install nobody asked for is stopped", _TDCO_NoRecord)
@@ -242,7 +239,7 @@ _TDCO_Cancelled() {
 		_TDCO_Started(Install)
 		Log := UpdaterLog_Of(() => _Updater_CancelSelfUpdateTransaction("Stopped by the test.", false))
 		AssertContains(Log, "[ERROR] [Updater] Stopped by the test.`n")
-		AssertFalse(InStr(Log, "[INFO]"), "a stop nobody asked for is an error")
+		AssertFalse(InStr(Log, "[INFO]"), "a stop nobody asked for is an error: " . Log)
 	}
 }
 Test("updater download: a cancel ends exactly its own download", _TDCO_Cancelled)
@@ -255,7 +252,7 @@ _TDCO_MenuRebuilt() {
 			Later.Push(Callback)
 		return true
 	}
-	UpdaterInstall_With(Check, [[_Updater_RebuildMenu, (*) => Rebuilt += 1], [SetTimer, Arm], [TimerArmOneShotMs, Arm]])
+	UpdaterInstall_With(Check, [[_Updater_RebuildMenu, (*) => Rebuilt += 1], [SetTimer, Arm]])
 	Check(Install) {
 		global _UpdaterSelfUpdateEpoch
 		Redraws(Fn) {

@@ -55,7 +55,7 @@ UpdaterInstall_With(Fn, Doubles := []) {
 		UpdaterDoubles_With(All, () => Fn(Install))
 	} finally {
 		_Updater_CancelSelfUpdateTransaction("test teardown", false)
-		SetTimer(_Updater_MonitorStagingWorker, 0)
+		SetTimer(_Updater_MonitorStagingWorker, 0), SetTimer(_Updater_RebuildMenu, 0)
 		EnvSet("LOCALAPPDATA", LocalAppData)
 		_UpdaterDownloadInProgress := Saved[1], _UpdaterDownloadWorker := Saved[2], _UpdaterDownloadRequest := Saved[3]
 		_UpdaterDownloadArtifacts := Saved[4], _UpdaterDownloadStartedTick := Saved[5], _UpdaterSelfUpdateEpoch := Saved[6]
