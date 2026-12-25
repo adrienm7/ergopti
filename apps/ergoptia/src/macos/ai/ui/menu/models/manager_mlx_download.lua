@@ -304,7 +304,6 @@ function M.install(ctx)
 				return true
 			end
 			if owner.paused == true and cleanup_only ~= true then
-				owner.deferred_timers = owner.deferred_timers or {}
 				owner.deferred_timers[slot] = {
 					delay = delay,
 					callback = callback,
@@ -356,7 +355,6 @@ function M.install(ctx)
 			if owner.paused == true and cleanup_only ~= true
 				and download_owner == owner and owner.revoked ~= true
 				and owner.terminal_sent ~= true then
-				owner.deferred_timers = owner.deferred_timers or {}
 				owner.deferred_timers[slot] = {
 					delay = delay,
 					callback = callback,
@@ -2195,7 +2193,7 @@ function M.install(ctx)
 			or owner.revoked == true or owner.terminal_sent == true
 			or download_owner ~= owner then return false end
 		owner.paused = false
-		for slot, pending in pairs(owner.deferred_timers or {}) do
+		for slot, pending in pairs(owner.deferred_timers) do
 			if schedule_owner_timer(owner, slot, pending.delay, pending.callback) ~= true then
 				owner.paused = true
 				return false
@@ -2216,8 +2214,7 @@ function M.install(ctx)
 		end
 		if owner.tail_completion_pending == true
 			and owner.timers.resume_commit == nil
-			and (owner.deferred_timers == nil
-				or owner.deferred_timers.resume_commit == nil) then
+			and owner.deferred_timers.resume_commit == nil then
 			local drain_after_resume_commit
 			drain_after_resume_commit = function()
 				if owner.tail_completion_pending ~= true then return true end
@@ -2882,7 +2879,7 @@ function M.install(ctx)
 			local settled = handle_done_reattached()
 			if settled == true or owner.terminal_sent == true then return true end
 			return owner.timers.poll ~= nil
-				or (owner.deferred_timers and owner.deferred_timers.poll ~= nil)
+				or owner.deferred_timers.poll ~= nil
 		end
 
 		tail_task = TaskLifecycle.native("MLX reattached download log tail", "/usr/bin/tail", function()
