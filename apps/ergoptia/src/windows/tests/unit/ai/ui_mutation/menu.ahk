@@ -29,3 +29,4 @@
 #Include menu/test_agentinit_init_restore.ahk
 #Include menu/test_agentinit_init_runtime.ahk
 #Include menu/test_agentinit_init_boot.ahk
+#Include menu/test_agentinit_blank_values.ahk
