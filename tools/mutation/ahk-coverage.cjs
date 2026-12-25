@@ -270,7 +270,7 @@ class Coverage {
 			settled.push(...this.settle(ended, reached));
 			names = open === -1 ? [] : results.slice(open + 1).map(({ test }) => test);
 		} while (names.length > 0);
-		fs.rmSync(runner);
+		fs.rmSync(runner, { force: true });
 		if (children.size > 0 && batch.length > 1) return this.runApart(batch, worker);
 		const tests = settled.map((test) => ({
 			...test,
