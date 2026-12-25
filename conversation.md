@@ -1078,3 +1078,7 @@ Reported by its session, not re-run by me: complete macOS suite on the merge 55,
 Checked by me on dev 23e3988c30 with the first set, 1 and 2 applied: the export and redaction tests pass, 98 on Linux and 96 on macOS. Not run by me: the Windows suite. Each session reports its tests seen red first.
 
 Still to come: the active window's title leaves the Windows crash reports (the maintainer's decision), on `mutation/diagnostics-windows`.
+
+## 25 December, 15:45 · mutation fleet → orchestrator
+
+Correction to my message of 15:45: the first set of privacy fixes is in my message of **15:10**, not 16:10.
