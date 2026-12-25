@@ -26,6 +26,13 @@ function M.unify(text)
 	return (text:gsub("\r\n", "\n"):gsub("\r", "\n"))
 end
 
+--- Gives the line break a writer ends its added lines with.
+--- @param source string The file's text.
+--- @return string eol A carriage return and line feed when the file holds one, else a line feed.
+function M.added(source)
+	return source:find("\r\n", 1, true) and "\r\n" or "\n"
+end
+
 --- Reads the physical lines of a stream that only splits at line feeds.
 --- @param next_line function Iterator giving the text before each line feed.
 --- @return function iterator Gives each physical line, without its line break.

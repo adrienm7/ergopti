@@ -50,6 +50,15 @@ TOML_LoneReturnsAsLineFeeds(Text) {
 	return InStr(Text, "`r", true) ? RegExReplace(Text, "\r(?!\n)", "`n") : Text
 }
 
+/**
+ * The line break a writer gives the lines it adds to a file.
+ * @param {String} Source The file's text.
+ * @returns {String} CRLF when the file holds one, else LF.
+ */
+TOML_AddedLineBreak(Source) {
+	return InStr(Source, "`r`n", true) ? "`r`n" : "`n"
+}
+
 /** Returns the line break that ends a text, or "" when none does. */
 _TOML_FinalLineBreak(Text) {
 	return RegExMatch(Text, "(?:\r\n|\r|\n)\z", &Ending) ? Ending[0] : ""
@@ -729,6 +738,9 @@ _TOML_RetainForeignRecords(Source, Candidate, Updates, Prefixes, Physical := 0, 
 			Owners[Update.Section] := Map()
 		Owners[Update.Section][Update.Key] := Update
 	}
+	; The candidate is rendered with line feeds: its lines take the source's break.
+	Eol := TOML_AddedLineBreak(Source)
+	Rendered := (Text) => StrReplace(Text, "`n", Eol)
 	Foreign := false
 	for Record in Physical {
 		if Record.Kind == "assignment" && !_TOML_RecordOwned(Record, Owners, Prefixes)
@@ -747,23 +759,23 @@ _TOML_RetainForeignRecords(Source, Candidate, Updates, Prefixes, Physical := 0, 
 		return Candidate
 	for Record in Canonical {
 		if Record.Kind == "trivia" {
-			Spacing .= Record.Text
+			Spacing .= Rendered(Record.Text)
 			continue
 		}
 		if Record.Kind == "header" {
 			if Spacing != "" && Separator == ""
 				Separator := Spacing
 			Spacing := ""
-			Headers[Record.Section] := Record.Text
+			Headers[Record.Section] := Rendered(Record.Text)
 			Rows[Record.Section] := Map()
 			Order.Push(Record.Section)
 		} else if Record.Kind == "assignment"
-			Rows[Record.Section][Record.Key] := Record.Text
+			Rows[Record.Section][Record.Key] := Rendered(Record.Text)
 	}
 	Content := "", Seen := Map(), Current := ""
 	Append(Text) {
 		if Content != "" && !TOML_EndsWithLineBreak(Content)
-			Content .= "`n"
+			Content .= Eol
 		Content .= Text
 	}
 	Flush(Section) {
@@ -1357,6 +1369,7 @@ TOML_BuildConfigDocumentCandidate(Source, Updates, Prefixes, ExpectedSnapshot :=
 	_TOML_ConfigPruneDeletedAncestors(Expected, Deleted, Records, Physical, Dropped, Owned)
 	if TOML_SameValue(Document, Expected)
 		return Map("content", Source, "preserve_source", true, "header_admission_parses", 0)
+	Eol := TOML_AddedLineBreak(Source)
 
 	; Find the deepest surviving explicit table for each newly introduced leaf.
 	; Appending a root dotted row after a header would silently change its owner.
@@ -1447,7 +1460,7 @@ TOML_BuildConfigDocumentCandidate(Source, Updates, Prefixes, ExpectedSnapshot :=
 			if !NewTables.Has(Identity)
 				NewTables[Identity] := []
 			NewTables[Identity].Push(TOML_RenderKey(Parts[Parts.Length]) . " = "
-				. TOML_RenderValue(Desired["value"]) . "`n")
+				. TOML_RenderValue(Desired["value"]) . Eol)
 			continue
 		}
 		Owner := []
@@ -1459,7 +1472,7 @@ TOML_BuildConfigDocumentCandidate(Source, Updates, Prefixes, ExpectedSnapshot :=
 		Relative := []
 		loop Parts.Length - Owner.Length
 			Relative.Push(Parts[Owner.Length + A_Index])
-		Line := _TOML_ConfigPathName(Relative) . " = " . TOML_RenderValue(Desired["value"]) . "`n"
+		Line := _TOML_ConfigPathName(Relative) . " = " . TOML_RenderValue(Desired["value"]) . Eol
 		; A table dotted keys already define takes the new key as one more dotted
 		; line after its last sibling, as the shared writer does
 		; (_shared/core/text/engine/toml_codec/writer.lua), not at its header.
@@ -1478,7 +1491,7 @@ TOML_BuildConfigDocumentCandidate(Source, Updates, Prefixes, ExpectedSnapshot :=
 	Content := "", Current := "", RecordIndex := 0
 	Append(Text) {
 		if Content != "" && !TOML_EndsWithLineBreak(Content)
-			Content .= "`n"
+			Content .= Eol
 		Content .= Text
 	}
 	Flush(Identity) {
@@ -1534,7 +1547,7 @@ TOML_BuildConfigDocumentCandidate(Source, Updates, Prefixes, ExpectedSnapshot :=
 	}
 	Flush(Current)
 	for Identity, Entries in NewTables {
-		Append("[" . Identity . "]" . "`n")
+		Append("[" . Identity . "]" . Eol)
 		for Text in Entries
 			Append(Text)
 	}

@@ -2884,6 +2884,133 @@
 			"expect": {
 				"ok": false
 			}
+		},
+		{
+			"id": "crlf-file-new-key-below-its-header",
+			"group": "toml-line-breaks",
+			"source": "# note\r\n[a]\r\nx = 1\r\n",
+			"rows": [
+				{
+					"section": "a",
+					"key": "y",
+					"value": 2
+				}
+			],
+			"expect": {
+				"ok": true,
+				"content": "# note\r\n[a]\r\ny = 2\r\nx = 1\r\n"
+			}
+		},
+		{
+			"id": "crlf-file-new-table",
+			"group": "toml-line-breaks",
+			"source": "[a]\r\nx = 1\r\n",
+			"rows": [
+				{
+					"section": "b",
+					"key": "y",
+					"value": 2
+				},
+				{
+					"section": "b",
+					"key": "z",
+					"value": "t"
+				}
+			],
+			"expect": {
+				"ok": true,
+				"contains": ["[a]\r\nx = 1\r\n", "\r\n[b]\r\ny = 2\r\nz = \"t\"\r\n"]
+			}
+		},
+		{
+			"id": "crlf-file-new-dotted-sibling",
+			"group": "toml-line-breaks",
+			"source": "[a]\r\nb.x = 1\r\n",
+			"rows": [
+				{
+					"section": "a.b",
+					"key": "y",
+					"value": 2
+				}
+			],
+			"expect": {
+				"ok": true,
+				"content": "[a]\r\nb.x = 1\r\nb.y = 2\r\n"
+			}
+		},
+		{
+			"id": "crlf-file-replaced-value",
+			"group": "toml-line-breaks",
+			"source": "[a]\r\nx = 1\r\ny = 2\r\n",
+			"rows": [
+				{
+					"section": "a",
+					"key": "x",
+					"value": 3
+				}
+			],
+			"expect": {
+				"ok": true,
+				"content": "[a]\r\nx = 3\r\ny = 2\r\n"
+			}
+		},
+		{
+			"id": "crlf-file-without-a-final-line-break",
+			"group": "toml-line-breaks",
+			"source": "[a]\r\nx = 1",
+			"rows": [
+				{
+					"section": "b",
+					"key": "y",
+					"value": 2
+				}
+			],
+			"expect": {
+				"ok": true,
+				"decoded": [
+					{
+						"path": ["a", "x"],
+						"value": 1
+					},
+					{
+						"path": ["b", "y"],
+						"value": 2
+					}
+				],
+				"not_contains": ["1\n", "1[", "\"\n"]
+			}
+		},
+		{
+			"id": "crlf-file-replaced-last-line-stays-unended",
+			"group": "toml-line-breaks",
+			"source": "[a]\r\nx = 1",
+			"rows": [
+				{
+					"section": "a",
+					"key": "x",
+					"value": 2
+				}
+			],
+			"expect": {
+				"ok": true,
+				"content": "[a]\r\nx = 2"
+			}
+		},
+		{
+			"id": "one-crlf-decides-the-added-ending",
+			"group": "toml-line-breaks",
+			"source": "[a]\nx = 1\r\n",
+			"rows": [
+				{
+					"section": "a",
+					"key": "y",
+					"value": 2
+				}
+			],
+			"expect": {
+				"ok": true,
+				"content": "[a]\ny = 2\r\nx = 1\r\n"
+			}
 		}
 	]
 }
