@@ -19,7 +19,8 @@
 				"{tools.test}/test-commit-identity.cjs",
 				"{tools.test}/test-commit-scopes.cjs",
 				"{tools.test}/test-pinned-source-read.cjs",
-				"{tools.test}/test-format-entry.cjs"
+				"{tools.test}/test-format-entry.cjs",
+				"{tools.test}/test-translation-audit.cjs"
 			]
 		}
 	],

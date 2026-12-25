@@ -3923,7 +3923,6 @@
 			"slash": 4
 		},
 		"tools/lint/audit-translations.cjs": {
-			"hop": 1,
 			"piecewise": 1,
 			"slash": 2
 		},
