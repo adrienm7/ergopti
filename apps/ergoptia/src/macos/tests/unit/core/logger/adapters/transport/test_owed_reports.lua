@@ -110,4 +110,39 @@ helpers.describe("log transport: a callback of its owner that raises", function(
 	end)
 end)
 
+helpers.describe("log transport: the pump of a session", function()
+	helpers.it("closes the socket of its first exchange once, whatever follows", function()
+		with_transport(nil, function(context)
+			helpers.assert_eq({ context.transport.stop(), context.transport.stop() }, { true, true })
+			helpers.assert_eq(context.state.bootstrap_close_calls, 1)
+		end)
+	end)
+
+	helpers.it("settles nothing for the session that replaced it", function()
+		with_transport(nil, function(context)
+			local first = context.state.pump
+			context.transport.stop()
+			context.options.session = "second"
+			context:start()
+			local drained = 0
+			context.transport.drain(function() drained = drained + 1 end)
+			first()
+			helpers.assert_eq(drained, 0)
+			context.state.pump()
+			helpers.assert_eq(drained, 1)
+		end)
+	end)
+
+	helpers.it("reports at once what raised inside it", function()
+		with_transport(nil, function(context)
+			context.transport.enqueue("line", "info")
+			context.hs.json = nil
+			tick(context)
+			helpers.assert_eq(#context.state.failures, 1)
+			helpers.assert_contains(context.state.failures[1], "logger pump callback failed: ")
+			helpers.assert_contains(context.state.failures[1], "json")
+		end)
+	end)
+end)
+
 return true
