@@ -202,7 +202,7 @@ function auditSource(source, lua, locales, relative = '', names = []) {
 	// callback results and cross-function argument flow are deliberately unresolved.
 	function alias(name, before, seen) {
 		if (seen.has(name)) return [];
-		for (let i = before - 2; i >= 0; i--) {
+		for (let i = before - 1; i >= 0; i--) {
 			if (
 				ts[before].line - ts[i].line > 8 ||
 				(!ts[i].string && ['function', '{', '}'].includes(ts[i].value))
