@@ -31,6 +31,7 @@ return {
 	"tests.unit.hotstrings.engine.matcher.test_collision_and_sentence",
 	"tests.unit.hotstrings.engine.matcher.test_delay_and_plan_rules",
 	"tests.unit.hotstrings.engine.matcher.test_longer_match",
+	"tests.unit.hotstrings.engine.matcher.test_matcher_rule_edges",
 	"tests.unit.hotstrings.engine.matcher.test_offered_rows",
 	"tests.unit.hotstrings.engine.matcher.test_suffix_index",
 	"tests.unit.hotstrings.engine.template.test_admission",

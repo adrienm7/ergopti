@@ -50,12 +50,12 @@ M.DEFAULT_LIMIT = 3
 -- ==================================
 -- ==================================
 
---- Whether record a outranks record b under the shared collision order.
+--- Whether record a outranks record b under the shared collision order. Both fold
+--- to the same trigger, so their length is equal and priority decides first.
 --- @param a table
 --- @param b table
 --- @return boolean
 local function beats(a, b)
-	if a.tlen ~= b.tlen then return a.tlen > b.tlen end
 	if a.priority ~= b.priority then return a.priority > b.priority end
 	return a.order < b.order
 end
@@ -101,7 +101,7 @@ end
 
 --- Validates and normalises the driver's records.
 --- @param records table Array of records (see the module header).
---- @return table normalised Array of copies with fold, tlen and key.
+--- @return table normalised Array of copies with fold and key.
 local function normalise(records)
 	if type(records) ~= "table" then error("collisions.detect(): records must be a table", 3) end
 	local out = {}
@@ -115,7 +115,7 @@ local function normalise(records)
 		out[#out + 1] = {
 			trigger = r.trigger, output = r.output, auto = r.auto == true, exact = r.exact == true,
 			priority = r.priority, label = r.label, personal = r.personal == true, order = r.order,
-			fold = fold, tlen = TextUtils.utf8_len(r.trigger),
+			fold = fold,
 			key = fold .. "\0" .. (r.auto == true and "a" or "e"),
 		}
 	end
@@ -137,22 +137,20 @@ function M.detect(records)
 
 	local overrides = {}
 	for _, list in pairs(by_key) do
-		if #list > 1 then
-			table.sort(list, beats)
-			local winner = list[1]
-			local losers, seen, reason = {}, { [winner.label] = true }, nil
-			for i = 2, #list do
-				local e = list[i]
-				if not seen[e.label] and conflicting(winner, e) then
-					seen[e.label] = true
-					losers[#losers + 1] = e.label
-					reason = reason or reason_of(winner, e)
-				end
+		table.sort(list, beats)
+		local winner = list[1]
+		local losers, seen, reason = {}, { [winner.label] = true }, nil
+		for i = 2, #list do
+			local e = list[i]
+			if not seen[e.label] and conflicting(winner, e) then
+				seen[e.label] = true
+				losers[#losers + 1] = e.label
+				reason = reason or reason_of(winner, e)
 			end
-			if #losers > 0 then
-				overrides[#overrides + 1] = { trigger = winner.trigger, winner = winner.label,
-					losers = losers, reason = reason }
-			end
+		end
+		if #losers > 0 then
+			overrides[#overrides + 1] = { trigger = winner.trigger, winner = winner.label,
+				losers = losers, reason = reason }
 		end
 	end
 

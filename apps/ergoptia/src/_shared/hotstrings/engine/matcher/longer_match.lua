@@ -20,10 +20,6 @@ local M = {}
 local text_utils = require("core.text.engine.utils_core")
 local AppGate = require("hotstrings.engine.matcher.app_gate")
 
--- Between two triggers of the searched text; no trigger holds it.
-local SEPARATOR = "\0"
-local CODEPOINT_START = "[^\128-\191]"
-
 -- One index per catalogue, gone with it.
 local _indexes = setmetatable({}, { __mode = "k" })
 
@@ -36,9 +32,9 @@ local function index_of(catalogue, each)
 	each(function(mapping)
 		local text = text_utils.trig_fold(mapping.trigger)
 		folded[#folded + 1], starts[#starts + 1], mappings[#mappings + 1] = text, at, mapping
-		at = at + #text + #SEPARATOR
+		at = at + #text
 	end)
-	index = { text = table.concat(folded, SEPARATOR), folded = folded, starts = starts, mappings = mappings, found = {} }
+	index = { text = table.concat(folded), folded = folded, starts = starts, mappings = mappings, found = {} }
 	_indexes[catalogue] = index
 	return index
 end
@@ -66,8 +62,7 @@ local function containing(index, mapping)
 		local longer = index.mappings[owner]
 		if longer.tlen > mapping.tlen then
 			local before = index.text:sub(index.starts[owner], from - 1)
-			local _, codepoints = before:gsub(CODEPOINT_START, "")
-			found[#found + 1] = { mapping = longer, folded = index.folded[owner], before = codepoints }
+			found[#found + 1] = { mapping = longer, folded = index.folded[owner], before = text_utils.utf8_len(before) }
 		end
 		from, to = index.text:find(trigger, from + 1, true)
 	end
