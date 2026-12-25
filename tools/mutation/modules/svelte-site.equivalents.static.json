@@ -1,0 +1,44 @@
+[
+	{
+		"file": "static/js/distribution.js",
+		"source": "if (root.dataset.system === 'linux' && ARM.test(hints?.architecture ?? ''))",
+		"mutator": "StringLiteral",
+		"replacement": "\"Stryker was here!\"",
+		"reason": "the filler holds no « arm », so it fails the test as the empty text does"
+	},
+	{
+		"file": "static/js/find.js",
+		"source": "const search = ++latest;",
+		"mutator": "UpdateOperator",
+		"replacement": "--latest",
+		"reason": "a search number is only compared for equality, and counting down keeps them distinct"
+	},
+	{
+		"file": "static/js/search.js",
+		"source": "let found = [];",
+		"mutator": "ArrayDeclaration",
+		"replacement": "[\"Stryker was here\"]",
+		"reason": "the list is read by « more » alone, which is hidden until a search has replaced it"
+	},
+	{
+		"file": "static/js/search.js",
+		"source": "const search = ++latest;",
+		"mutator": "UpdateOperator",
+		"replacement": "--latest",
+		"reason": "a search number is only compared for equality, and counting down keeps them distinct"
+	},
+	{
+		"file": "static/js/search.js",
+		"source": "if (search === latest && status.textContent === words.failed) status.textContent = summary();",
+		"mutator": "ConditionalExpression",
+		"replacement": "true",
+		"reason": "after next results came, the status holds the summary or the failure, so writing the summary again changes nothing"
+	},
+	{
+		"file": "static/js/site.js",
+		"source": "} catch {",
+		"mutator": "BlockStatement",
+		"replacement": "{}",
+		"reason": "an undefined theme matches no choice, as null does"
+	}
+]
