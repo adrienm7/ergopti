@@ -22,7 +22,7 @@ local function owed(code, holder) return { code = code, value = 0, holder = hold
 --- Spends an arm on S, withdrawn once Shift is on the wire, then removes the
 --- engine.
 --- @param case table { held = the engine's owed rows, answers?, rows?,
----   ended?(session), written?(rows, held, session) }
+---   before?(session), start?, runs_on?, owned?, ended?(session), written?(rows, held, session) }
 --- @return table { engine removed, its acknowledgements }
 --- @return table wire
 local function settled(case)
@@ -40,7 +40,10 @@ local function settled(case)
 		if code == S and value == 1 then
 			session.owner_state = "consumed"
 			for index, row in ipairs(case.held or {}) do held[index] = row end
-			return rows
+			if not case.owned then return rows end
+			local delivery = Engines.step(nil, {})
+			delivery.owned = true
+			return rows, nil, nil, delivery
 		end
 		if code ~= A or value ~= 1 then return {} end
 		local frame = Engines.step(nil, {}, { fresh = false, run = function(callback) return callback(ARM, "pair") end })
@@ -52,7 +55,8 @@ local function settled(case)
 	Dispatch.session({ engine = engine, on_tap = function() return ARM end, before = function(s)
 		session, s.engine = s, engine
 		s.on.issuer.capture_input_guard = function() return function() return allowed end end
-	end }, function(s)
+		if case.before then case.before(s) end
+	end, start = case.start }, function(s)
 		s.type({ A, 1, 5000 })
 		s.on_wire = function(code, value)
 			if code ~= SHIFT or value ~= 1 then return end
@@ -61,9 +65,9 @@ local function settled(case)
 		end
 		s.type({ S, 1 })
 		wire = s.written()
-		assert_eq(s.hook.isRunning(), false)
+		assert_eq(s.hook.isRunning(), case.runs_on == true)
 		if case.ended then case.ended(s) end
-		result = { s.hook.set_remapper(nil), acknowledged }
+		result = { s.hook.set_remapper(nil), { unpack(acknowledged) } }
 	end)
 	return result, wire
 end
@@ -101,6 +105,15 @@ helpers.describe("one-shot settlement: what the engine still counts as held", fu
 	end)
 end)
 
+--- An engine whose nth list of owed rows goes through `alter(held)`.
+local function answering(nth, alter)
+	local asked = 0
+	return { release_all = function(held)
+		asked = asked + 1
+		return asked == nth and alter(held) or asked ~= nth and held or nil
+	end }
+end
+
 helpers.describe("one-shot settlement: an engine that changes its mind", function()
 	helpers.it("is not settled when the rows it handed over were altered", function()
 		local alterations = {
@@ -113,15 +126,6 @@ helpers.describe("one-shot settlement: an engine that changes its mind", functio
 			assert_eq(settled({ held = { owed(S) }, written = written }), KEPT, name)
 		end
 	end)
-
-	--- An engine whose nth list of owed rows goes through `alter(held)`.
-	local function answering(nth, alter)
-		local asked = 0
-		return { release_all = function(held)
-			asked = asked + 1
-			return asked == nth and alter(held) or asked ~= nth and held or nil
-		end }
-	end
 
 	helpers.it("is not settled when it fails to say what it holds", function()
 		assert_eq(settled({ held = { owed(SHIFT) }, answers = answering(1, function() return nil end) }), KEPT, "no list")
@@ -160,6 +164,16 @@ helpers.describe("one-shot settlement: an engine that changes its mind", functio
 		assert_eq(result, let_go(2))
 	end)
 
+	helpers.it("is not settled by a closed virtual keyboard when it fails to answer", function()
+		local function closed(answers) return settled({ held = { owed(SHIFT), owed(D) }, answers = answers,
+			ended = function(s) assert(s.writer.close_owned(s.output)) end }) end
+		assert_eq(closed(answering(3, function() return nil end)), KEPT, "no list")
+		assert_eq(closed(answering(3, function() error("engine fault") end)), KEPT, "a failure")
+		for name, answer in pairs({ refused = function() return false end, failed = function() error("engine fault") end }) do
+			assert_eq(closed({ ack_retirement = answer }), KEPT, name)
+		end
+	end)
+
 	helpers.it("still ends the capture when the engine forgot the arm it spent", function()
 		local result, wire = settled({ held = { owed(SHIFT) }, written = function(_, _, s) s.owner_state = nil end })
 		assert_eq({ result, wire }, { let_go(1), { "42:1", "42:0" } })
@@ -172,12 +186,39 @@ helpers.describe("one-shot settlement: an engine that changes its mind", functio
 		end })
 		assert_eq({ result, other }, { KEPT, 0 })
 	end)
+end)
 
+helpers.describe("one-shot settlement: an engine that changes its mind, part 2", function()
 	helpers.it("is not settled when it does not acknowledge", function()
 		for name, answer in pairs({ refused = function() return false end, unclear = function() return "yes" end,
 			failed = function() error("engine fault") end }) do
 			assert_eq(settled({ held = { owed(SHIFT) }, answers = { ack_retirement = answer } }), KEPT, name)
 		end
+	end)
+end)
+
+helpers.describe("one-shot settlement: the devices and the output", function()
+	helpers.it("are all closed with the capture, and again with the next one", function()
+		settled({ held = { owed(SHIFT) }, before = function(s)
+			s.keyboards, s.pointers = { Dispatch.KEYBOARD, Dispatch.SECOND }, { Dispatch.MOUSE }
+			s.on.reader.reconcile_sources = nil
+		end, start = { onClick = true }, ended = function(s)
+			assert_eq(next(s.slots), nil, "no keyboard stays grabbed")
+			s.on_wire = nil
+			assert(s.hook.set_remapper(nil))
+			s.hook.start(s.start)
+			assert(s.hook.isRunning() and s.slots[Dispatch.KEYBOARD_SLOT] and s.slots[Dispatch.MOUSE_SLOT])
+			s.hook.stop()
+			assert_eq(next(s.slots), nil, "nor in the next capture")
+		end })
+	end)
+
+	helpers.it("are left to the new engine, but the output is closed, when one is installed meanwhile", function()
+		local retired
+		settled({ held = {}, written = function(_, _, s) assert(s.hook.set_remapper(Engines.new())) end, ended = function(s)
+			retired = require("platform.input.modifier_broker").for_channel(s.writer).output_retired()
+		end, runs_on = true, owned = true })
+		assert_eq(retired, true)
 	end)
 end)
 
