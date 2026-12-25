@@ -7,9 +7,9 @@ import java.util.List;
 final class Bottom {
     static final String ISO = "alt:1.5,emoji:1.2,shift:1.3,space:3.25,|,space:2,back:1.7,word:1.5,alt:1.3,globe:1.25";
     static final String COMPACT = "alt:1.4,emoji:1.1,shift:1.3,star:1.1,space:2.6,word:1.1,back:1.4,enter:1.4";
-    static final String[] IDS = { "space", "back", "word", "shift", "alt", "page", "emoji", "star", "enter", "globe", "left", "right", "hide", "tab", "|" };
-    static final String[] NAMES = { "Espace", "Effacer", "Effacer un mot", "Majuscule", "AltGr", "Chiffres et signes (?123)", "Emojis", "Touche magique ★", "Entrée", "Changer de clavier", "Curseur à gauche", "Curseur à droite", "Fermer le clavier", "Tabulation", "Coupure du pliable" };
-    private static final int[] KINDS = { Board.SPACE, Board.BACK, Board.WORD, Board.SHIFT, Board.ALT, Board.PAGE, Board.EMOJI, Board.STAR, Board.ENTER, Board.GLOBE, Board.LEFT, Board.RIGHT, Board.HIDE, Board.TAB, -1 };
+    static final String[] IDS = { "space", "back", "word", "shift", "alt", "page", "emoji", "star", "enter", "globe", "left", "right", "hide", "tab", "voice", "speak", "clips", "|" };
+    static final String[] NAMES = { "Espace", "Effacer", "Effacer un mot", "Majuscule", "AltGr", "Chiffres et signes (?123)", "Emojis", "Touche magique ★", "Entrée", "Changer de clavier", "Curseur à gauche", "Curseur à droite", "Fermer le clavier", "Tabulation", "Dictée", "Lire à voix haute", "Presse-papiers", "Coupure du pliable" };
+    private static final int[] KINDS = { Board.SPACE, Board.BACK, Board.WORD, Board.SHIFT, Board.ALT, Board.PAGE, Board.EMOJI, Board.STAR, Board.ENTER, Board.GLOBE, Board.LEFT, Board.RIGHT, Board.HIDE, Board.TAB, Board.VOICE, Board.SPEAK, Board.CLIPS, -1 };
 
     static final class Cell { String id; float w; Cell(String id, float w) { this.id = id; this.w = w; } }
 

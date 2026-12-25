@@ -53,11 +53,24 @@ final class Store {
             return o.toString("UTF-8");
         } finally { in.close(); }
     }
+    static String text(java.io.File f) throws IOException {
+        InputStream in = new java.io.FileInputStream(f);
+        try { ByteArrayOutputStream o = new ByteArrayOutputStream(); byte[] b = new byte[16384]; int n; while ((n = in.read(b)) > 0) o.write(b, 0, n); return o.toString("UTF-8"); } finally { in.close(); }
+    }
+
+    /** The layouts the user imported, one file each. */
+    static java.io.File imported(Context c) { java.io.File d = new java.io.File(c.getFilesDir(), "layouts"); if (!d.isDirectory() && !d.mkdirs()) throw new IllegalStateException("layouts folder"); return d; }
+    static String importLayout(Context c, String name, byte[] file) throws IOException, JSONException {
+        String s = new String(file, "UTF-8"); JSONObject o = s.trim().startsWith("{") ? new JSONObject(s) : Keylayout.read(file);
+        String id = "own-" + Words.fold(o.getString("name")).replaceAll("[^a-z0-9]+", "-"); Layout.parse(id, o.toString());
+        java.io.FileOutputStream out = new java.io.FileOutputStream(new java.io.File(imported(c), id + ".json")); try { out.write(o.toString().getBytes("UTF-8")); } finally { out.close(); }
+        return id;
+    }
 
     static Layout layout(Context c) {
         String id = prefs(c).getString("layout", "ergopti");
         try {
-            Layout l = Layout.parse(id, asset(c, "layouts/" + id + ".json")); JSONObject own = own(c, id);
+            Layout l = Layout.parse(id, id.startsWith("own-") ? text(new java.io.File(imported(c), id + ".json")) : asset(c, "layouts/" + id + ".json")); JSONObject own = own(c, id);
             for (java.util.Iterator<String> i = own.keys(); i.hasNext(); ) {
                 String k = i.next(); JSONArray a = own.getJSONArray(k); String[] v = new String[4];
                 for (int j = 0; j < 4; j++) v[j] = a.isNull(j) ? null : a.getString(j);
@@ -82,6 +95,7 @@ final class Store {
                 JSONArray x = a.getJSONArray(i); Item t = new Item();
                 t.id = x.getString(0); t.name = x.getString(1); t.lang = x.getString(2); t.source = x.getString(3); r.add(t);
             }
+            for (java.io.File f : imported(c).listFiles()) { Item t = new Item(); t.id = f.getName().replace(".json", ""); t.name = new JSONObject(text(f)).getString("name"); t.lang = "fr"; t.source = "Importée"; r.add(t); }
         } catch (IOException e) { throw new IllegalStateException("index", e); }
         catch (JSONException e) { throw new IllegalStateException("index", e); }
         Collections.sort(r, new Comparator<Item>() {

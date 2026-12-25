@@ -23,16 +23,16 @@ import java.util.Set;
 final class KeyboardView extends View {
     interface Host {
         void value(String v); void enter(); void back(); void move(int by); void tab(); void nextKeyboard(); void hide(); void word(); void emojis(); void list(); void settings();
-        void take(Hotstrings.Entry e); void tool(int i);
+        void tool(int i); void voice(); void speak(); void clips();
         /** A key was tapped in the preview. */
         void edit(String code);
     }
-    private static final class Finger { Board.Key key; float x, y; boolean done, moved, inside; int typed; List<String> pick; int at; Runnable hold; RectF pop; }
+    private static final class Finger { Board.Key key; float x, y; boolean done, moved, inside; int typed, swipe; List<String> pick; int at; Runnable hold; RectF pop; }
 
     final Host host; private final Handler hand = new Handler(); private final float dp;
     private Layout layout; private Board board; private boolean sym, compact; String state = ""; private boolean bubble, still; private float unit, rowH, side, gap, shiftX; private final float bar;
-    int shift, alt; private long shiftAt, altAt; String dead; List<Hotstrings.Entry> tips = new ArrayList<Hotstrings.Entry>();
-    private final List<RectF> tipBoxes = new ArrayList<RectF>(), toolBoxes = new ArrayList<RectF>(); static final String[] TOOLS = { "Annuler", "Tout", "Copier", "Coller" }; private final RectF nameBox = new RectF(), gearBox = new RectF();
+    int shift, alt; private long shiftAt, altAt; String dead; List<Tip> tips = new ArrayList<Tip>(); boolean listening;
+    private final List<RectF> tipBoxes = new ArrayList<RectF>(), toolBoxes = new ArrayList<RectF>(); static final String[] TOOLS = { "Annuler", "Tout", "Copier", "Coller", "📋", "🔊", "🎤" }; private final RectF nameBox = new RectF(), gearBox = new RectF();
     private final Map<Integer, Finger> fingers = new HashMap<Integer, Finger>(); private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
     int cBack, cInk; private int cKey, cFn, cDim, cHit, cEnter, cEnterInk; private Runnable repeat;
     private int HOT = 0xffff7a59, HOTINK = 0xff2b0d04; private float round, space, scale; private boolean second; private int solid;
@@ -111,7 +111,7 @@ final class KeyboardView extends View {
             box(k, r);
             boolean hit = false; for (Finger f : fingers.values()) hit |= f.key == k && !f.done;
             String v = value(k, lv); boolean isDead = Layout.isDead(v);
-            boolean on = (k.kind == Board.SHIFT && shift > 0) || (k.kind == Board.ALT && alt > 0) || (isDead && v.substring(1).equals(dead));
+            boolean on = (k.kind == Board.VOICE && listening) || (k.kind == Board.SHIFT && shift > 0) || (k.kind == Board.ALT && alt > 0) || (isDead && v.substring(1).equals(dead));
             int fill = k.kind == Board.STAR ? HOT : k.kind == Board.ENTER ? cEnter : k.kind == Board.CHAR || k.kind == Board.TEXT || k.kind == Board.SPACE ? cKey : cFn;
             int ink = k.kind == Board.STAR ? HOTINK : k.kind == Board.ENTER ? cEnterInk : cInk;
             if (on) { fill = cInk; ink = cBack; }
@@ -142,7 +142,7 @@ final class KeyboardView extends View {
     private String label(int k) {
         switch (k) {
             case Board.SHIFT: return "⇧"; case Board.ALT: return "AltGr"; case Board.PAGE: return sym ? "abc" : "?123"; case Board.BACK: return "⌫"; case Board.ENTER: return "⏎";
-            case Board.STAR: return "★"; case Board.GLOBE: return "⌨"; case Board.LEFT: return "←"; case Board.RIGHT: return "→"; case Board.HIDE: return "▾"; case Board.WORD: return "⌫ mot"; case Board.EMOJI: return "☺"; default: return "⇥";
+            case Board.STAR: return "★"; case Board.GLOBE: return "⌨"; case Board.LEFT: return "←"; case Board.RIGHT: return "→"; case Board.HIDE: return "▾"; case Board.WORD: return "⌫ mot"; case Board.EMOJI: return "☺"; case Board.VOICE: return "🎤"; case Board.SPEAK: return "🔊"; case Board.CLIPS: return "📋"; default: return "⇥";
         }
     }
     private void drawBar(Canvas c) {
@@ -153,18 +153,20 @@ final class KeyboardView extends View {
         nameBox.set(4 * dp, top, 4 * dp + nw, bottom); p.setColor(see(cFn)); c.drawRoundRect(nameBox, round, round, p);
         text(c, n, nameBox.centerX(), nameBox.centerY(), 14 * dp, nw, cInk, true);
         tipBoxes.clear(); float x = nameBox.right + 6 * dp;
-        for (Hotstrings.Entry e : tips) {
-            p.setTypeface(Typeface.DEFAULT); p.setTextSize(14 * dp);
-            String s = cut(e.trigger + "  " + e.output, 210 * dp); float sw = p.measureText(s) + 20 * dp;
+        for (Tip e : tips) {
+            p.setTypeface(Typeface.DEFAULT); p.setTextSize(14 * dp); float pic = e.picture == null ? 0 : bottom - top - 8 * dp;
+            String s = cut((e.hint.isEmpty() ? "" : e.hint + "  ") + e.label, 210 * dp); float sw = p.measureText(s) + 22 * dp + pic;
             if (x + sw > gearBox.left) break;
             RectF r = new RectF(x, top, x + sw, bottom); p.setColor(see(cKey)); c.drawRoundRect(r, round, round, p);
-            text(c, s, r.centerX(), r.centerY(), 14 * dp, sw, cInk, false); tipBoxes.add(r); x = r.right + 5 * dp;
+            if (e.picture != null) c.drawBitmap(e.picture, null, new RectF(x + 4 * dp, top + 4 * dp, x + 4 * dp + pic, bottom - 4 * dp), p);
+            text(c, s, r.centerX() + pic / 2, r.centerY(), 14 * dp, sw, cInk, false); tipBoxes.add(r); x = r.right + 5 * dp;
         }
         toolBoxes.clear();
         if (tips.isEmpty() && !still) {
-            float room = (gearBox.left - x) / TOOLS.length, tw = Math.min(room - 5 * dp, 96 * dp);
-            if (tw > 40 * dp) for (int i = 0; i < TOOLS.length; i++) {
-                RectF r = new RectF(x, top, x + tw, bottom); text(c, TOOLS[i], r.centerX(), r.centerY(), 14 * dp, tw - 6 * dp, cDim, false); toolBoxes.add(r); x += tw + 5 * dp;
+            // Narrow screens keep the pages; copy and paste are in the page of copied texts and in every application.
+            int from = (gearBox.left - x) / dp < 330 ? TOOLS.length - 3 : 0; float room = (gearBox.left - x) / (TOOLS.length - from), tw = Math.min(room - 5 * dp, 96 * dp);
+            for (int i = from; i < TOOLS.length; i++) {
+                RectF r = new RectF(x, top, x + tw, bottom); text(c, TOOLS[i], r.centerX(), r.centerY(), i > 3 ? 19 * dp : 14 * dp, tw - 6 * dp, cDim, false); toolBoxes.add(r); x += tw + 5 * dp;
             }
         }
     }
@@ -217,8 +219,8 @@ final class KeyboardView extends View {
         if (y < bar) {
             buzz(HapticFeedbackConstants.KEYBOARD_TAP);
             if (nameBox.contains(x, y)) host.list(); else if (gearBox.contains(x, y)) host.settings();
-            else for (int i = 0; i < tipBoxes.size(); i++) if (tipBoxes.get(i).contains(x, y)) { host.take(tips.get(i)); return; }
-            for (int i = 0; i < toolBoxes.size(); i++) if (toolBoxes.get(i).contains(x, y)) { host.tool(i); return; }
+            else for (int i = 0; i < tipBoxes.size(); i++) if (tipBoxes.get(i).contains(x, y)) { tips.get(i).run(); return; }
+            for (int i = 0; i < toolBoxes.size(); i++) if (toolBoxes.get(i).contains(x, y)) { host.tool(i + TOOLS.length - toolBoxes.size()); return; }
             return;
         }
         final Finger f = new Finger(); f.key = find(x, y); f.x = x; f.y = y;
@@ -255,6 +257,7 @@ final class KeyboardView extends View {
     private void slide(Finger f, float x, float y) {
         if (f == null) return;
         if (f.pick != null) f.at = Math.max(0, Math.min(f.pick.size() - 1, (int) ((x + f.x - f.pop.left) / (46 * dp))));
+        else if (f.key.kind == Board.CHAR && !f.done && prefs().getBoolean("swipe", false)) { f.swipe = y - f.y < -rowH * .55f ? 1 : y - f.y > rowH * .55f ? 2 : 0; if (f.swipe != 0 && f.hold != null) hand.removeCallbacks(f.hold); }
         else if (f.key.kind == Board.SPACE) { int n = (int) ((x - f.x) / (11 * dp)); if (n != 0 && (f.moved || Math.abs(x - f.x) > 22 * dp)) { f.moved = true; f.x += n * 11 * dp; host.move(n); } }
     }
     private void up(int id) { Finger f = fingers.remove(id); if (repeat != null) { hand.removeCallbacks(repeat); repeat = null; } if (f != null) fire(f); }
@@ -269,7 +272,7 @@ final class KeyboardView extends View {
             if (f.key.kind == Board.SHIFT) shift = (int) f.y; else alt = (int) f.y;
         }
         switch (f.key.kind) {
-            case Board.CHAR: case Board.TEXT: { String v = value(f.key, level()); if (v != null) host.value(v); break; }
+            case Board.CHAR: case Board.TEXT: { String v = value(f.key, f.swipe > 0 ? f.swipe : level()); if (v == null) v = value(f.key, level()); if (v != null) host.value(v); break; }
             case Board.SPACE: if (!f.moved) { String v = level() > 1 ? layout.at("Space", level()) : null; host.value(v == null ? " " : v); } break;
             case Board.STAR: host.value(Hotstrings.MAGIC); break;
             case Board.SHIFT: shift = shift == 0 ? 1 : shift == 1 && t - shiftAt < 400 ? 2 : 0; shiftAt = t; break;
@@ -280,6 +283,7 @@ final class KeyboardView extends View {
             case Board.GLOBE: host.nextKeyboard(); break;
             case Board.HIDE: host.hide(); break;
             case Board.EMOJI: host.emojis(); break;
+            case Board.VOICE: host.voice(); break; case Board.SPEAK: host.speak(); break; case Board.CLIPS: host.clips(); break;
             default: break;
         }
     }

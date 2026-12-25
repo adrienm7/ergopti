@@ -48,6 +48,7 @@ public final class Reglages extends Activity implements SharedPreferences.OnShar
         use = button("", new View.OnClickListener() { public void onClick(View v) { ime().showInputMethodPicker(); } });
         head("Disposition");
         layout = button("", new View.OnClickListener() { public void onClick(View v) { choose(); } });
+        button("Importer une disposition (.keylayout)…", new View.OnClickListener() { public void onClick(View v) { startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), LAYOUT); } });
         note("Touche une touche du dessin pour changer ce qu’elle écrit."); picture = preview(getResources().getDisplayMetrics().widthPixels / dp >= Store.WIDE ? "open" : "fold");
         button("Annuler mes changements de touches", new View.OnClickListener() { public void onClick(View v) { prefs.edit().remove("own_" + prefs.getString("layout", "ergopti")).apply(); } });
         head("Essai");
@@ -63,12 +64,24 @@ public final class Reglages extends Activity implements SharedPreferences.OnShar
         toggle("Couche tant que la touche est maintenue", "Relâcher Majuscule ou AltGr en sort", "momentary", false);
         toggle("Majuscule en début de phrase", "", "caps", true); toggle("Vibration", "", "vibrate", true); toggle("Son des touches", "", "sound", false);
         toggle("Clavier Bluetooth ou USB", "Applique la même disposition à ses touches", "physical", true);
+        toggle("Glisser sur une touche", "Vers le haut : majuscule. Vers le bas : AltGr", "swipe", false);
+        head("Suggestions de mots"); toggle("Français", "", "words_fr", true); toggle("Anglais", "", "words_en", false);
+        head("Captures d’écran et presse-papiers");
+        captures = toggle("Proposer la dernière capture", "Pendant 3 minutes, un appui l’insère. Android demande l’accès aux photos : choisis « Toujours autoriser »", "captures", false);
+        numbers("Garder les textes copiés", "clipDays", Clips.DAYS, Clips.NAMES, Clips.MONTH); note("Ils restent dans l’application. Les mots de passe signalés par Android ne sont pas gardés.");
+        head("Dictée et lecture");
+        button("Autoriser le micro…", new View.OnClickListener() { public void onClick(View v) { requestPermissions(new String[] { Dictee.PERMISSION }, MICRO); } });
+        List<String[]> e = Dictee.engines(this); String[] who = new String[e.size()], say = new String[e.size()]; for (int i = 0; i < who.length; i++) { who[i] = e.get(i)[0]; say[i] = e.get(i)[1]; } choice("Moteur de dictée", "dictation", who, say, Dictee.engine(this));
+        choice("Langue", "dictationLanguage", new String[] { "fr-FR", "en-US", "en-GB", "es-ES", "de-DE", "it-IT", "pt-PT" }, new String[] { "Français", "Anglais (États-Unis)", "Anglais (Royaume-Uni)", "Espagnol", "Allemand", "Italien", "Portugais" }, "fr-FR");
+        List<android.content.pm.ResolveInfo> v = getPackageManager().queryIntentServices(new Intent("android.intent.action.TTS_SERVICE"), 0); who = new String[v.size() + 1]; say = new String[who.length]; who[0] = ""; say[0] = "Moteur par défaut d’Android";
+        for (int i = 0; i < v.size(); i++) { who[i + 1] = v.get(i).serviceInfo.packageName; say[i + 1] = v.get(i).loadLabel(getPackageManager()).toString(); } choice("Moteur de lecture", "voiceEngine", who, say, "");
+        toggle("Autoriser les voix par Internet", "Sinon, seules les voix du téléphone lisent", "voiceNetwork", false); slider("Vitesse de lecture (%)", "voiceRate", 100, 50, 250);
         head("Mes hotstrings"); note("Une par ligne : abréviation = texte complet");
         final EditText m = new EditText(this); m.setText(Store.mine(this)); m.setMinLines(3); m.setGravity(android.view.Gravity.TOP); m.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS); box.addView(m);
         button("Enregistrer mes hotstrings", new View.OnClickListener() { public void onClick(View v) { prefs.edit().putString("mine", m.getText().toString()).apply(); android.widget.Toast.makeText(Reglages.this, "Enregistré", 0).show(); } });
         head("Hotstrings fournies");
         for (Store.Family f : Store.FAMILIES) toggle(f.name, f.hint, "family_" + f.id, Store.family(this, f.id));
-        head("Vie privée"); note("L’application n’a pas la permission d’aller sur Internet. Elle n’enregistre rien de ce qui est tapé, et les hotstrings sont coupées dans les champs de mot de passe.");
+        head("Vie privée"); note("L’application n’a pas la permission d’aller sur Internet et n’enregistre rien de ce qui est tapé. Hotstrings et suggestions sont coupées dans les champs de mot de passe. La dictée et la lecture passent par le moteur choisi : le moteur par défaut d’Android et les autres applications peuvent utiliser Internet.");
     }
     @Override protected void onResume() { super.onResume(); state(); prefs.registerOnSharedPreferenceChangeListener(this); for (Fond f : grounds) f.live(true); }
     @Override protected void onPause() { prefs.unregisterOnSharedPreferenceChangeListener(this); for (Fond f : grounds) f.live(false); super.onPause(); }
@@ -84,6 +97,16 @@ public final class Reglages extends Activity implements SharedPreferences.OnShar
         f.addView(g, new ViewGroup.LayoutParams(-1, -1)); f.addView(k, new ViewGroup.LayoutParams(-1, -2)); k.setLayout(Store.layout(this)); pictures.add(k); grounds.add(g);
         k.post(new Runnable() { public void run() { g.refresh(k.cBack); } });
         box.addView(f, new LinearLayout.LayoutParams(-1, -2)); return k;
+    }
+    private static final int PHOTOS = 2, MICRO = 3, LAYOUT = 4; private Switch captures;
+    @Override public void onRequestPermissionsResult(int q, String[] p, int[] r) {
+        boolean ok = r.length > 0 && r[0] == android.content.pm.PackageManager.PERMISSION_GRANTED;
+        if (q == PHOTOS && !ok && r.length > 0) { captures.setChecked(false); android.widget.Toast.makeText(this, "Sans l’accès à toutes les photos, la capture ne peut pas être proposée", 1).show(); }
+        if (q == MICRO) android.widget.Toast.makeText(this, ok ? "Micro autorisé" : "Micro refusé : la dictée ne marchera pas", 0).show();
+    }
+    private void numbers(String s, final String key, final int[] values, String[] names, final int def) {
+        note(s); Spinner sp = new Spinner(this); sp.setAdapter(new ArrayAdapter<String>(this, android.R.layout.simple_spinner_dropdown_item, names)); int at = 0; for (int i = 0; i < values.length; i++) if (values[i] == prefs.getInt(key, def)) at = i; sp.setSelection(at); sp.setMinimumHeight((int) (48 * dp)); box.addView(sp);
+        sp.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() { public void onItemSelected(AdapterView<?> p, View v, int i, long id) { if (values[i] != prefs.getInt(key, def)) prefs.edit().putInt(key, values[i]).apply(); } public void onNothingSelected(AdapterView<?> p) { } });
     }
     private void state(String name, String e, String shape, int gap, int side, final String row) {
         head(name); preview(e.toLowerCase(java.util.Locale.ROOT));
@@ -123,7 +146,7 @@ public final class Reglages extends Activity implements SharedPreferences.OnShar
     @Override public void list() { choose(); }
     // A picture types nothing.
     @Override public void value(String v) { } @Override public void enter() { } @Override public void back() { } @Override public void move(int by) { } @Override public void tab() { } @Override public void nextKeyboard() { }
-    @Override public void hide() { } @Override public void word() { } @Override public void emojis() { } @Override public void settings() { } @Override public void take(Hotstrings.Entry e) { } @Override public void tool(int i) { }
+    @Override public void hide() { } @Override public void word() { } @Override public void emojis() { } @Override public void settings() { } @Override public void tool(int i) { } @Override public void voice() { } @Override public void speak() { } @Override public void clips() { }
     @Override public void onWindowFocusChanged(boolean f) { super.onWindowFocusChanged(f); if (f) state(); }
 
     private InputMethodManager ime() { return (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE); }
@@ -201,6 +224,14 @@ public final class Reglages extends Activity implements SharedPreferences.OnShar
     @Override protected void onActivityResult(int q, int r, Intent d) {
         super.onActivityResult(q, r, d);
         if (r != RESULT_OK || d == null || d.getData() == null) return;
+        if (q == LAYOUT) {
+            try {
+                java.io.InputStream in = getContentResolver().openInputStream(d.getData()); java.io.ByteArrayOutputStream o = new java.io.ByteArrayOutputStream(); byte[] b = new byte[65536]; int n;
+                try { while ((n = in.read(b)) > 0) { o.write(b, 0, n); if (o.size() > 8 << 20) throw new java.io.IOException("Fichier trop gros"); } } finally { in.close(); }
+                Store.choose(this, Store.importLayout(this, "", o.toByteArray())); state();
+            } catch (java.io.IOException e) { android.widget.Toast.makeText(this, "Non importée : " + e.getMessage(), 1).show(); } catch (JSONException e) { android.widget.Toast.makeText(this, "Non importée : " + e.getMessage(), 1).show(); }
+            return;
+        }
         String m = getContentResolver().getType(d.getData()); if (m == null) m = "image/*";
         final long max = 60L << 20;
         try {
@@ -249,9 +280,9 @@ public final class Reglages extends Activity implements SharedPreferences.OnShar
     private void head(String s) { TextView t = new TextView(this); t.setText(s); t.setTextSize(20); t.setTypeface(Typeface.DEFAULT_BOLD); t.setPadding(0, (int) (26 * dp), 0, (int) (6 * dp)); box.addView(t); }
     private TextView note(String s) { TextView t = new TextView(this); t.setText(s); t.setTextSize(15); box.addView(t); return t; }
     private Button button(String s, View.OnClickListener c) { Button b = new Button(this); b.setText(s); b.setAllCaps(false); b.setTextSize(17); b.setMinHeight((int) (54 * dp)); b.setOnClickListener(c); box.addView(b); return b; }
-    private void toggle(String s, String hint, final String key, boolean def) {
+    private Switch toggle(String s, String hint, final String key, boolean def) {
         Switch w = new Switch(this); w.setText(hint.isEmpty() ? s : s + "\n" + hint); w.setTextSize(16); w.setMinHeight((int) (54 * dp)); w.setChecked(prefs.getBoolean(key, def));
-        w.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() { public void onCheckedChanged(CompoundButton b, boolean on) { prefs.edit().putBoolean(key, on).apply(); } }); box.addView(w);
+        w.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() { public void onCheckedChanged(CompoundButton b, boolean on) { prefs.edit().putBoolean(key, on).apply(); if (on && key.equals("captures")) requestPermissions(new String[] { Captures.PERMISSION }, PHOTOS); } }); box.addView(w); return w;
     }
     private void slider(String s, final String key, int def, final int min, int max) {
         final String title = s; final TextView n = note(s + " : " + prefs.getInt(key, def)); SeekBar b = new SeekBar(this); b.setMax(max - min); b.setProgress(prefs.getInt(key, def) - min); b.setMinimumHeight((int) (48 * dp)); b.setContentDescription(s);

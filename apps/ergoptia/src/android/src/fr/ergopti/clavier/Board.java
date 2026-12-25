@@ -5,7 +5,7 @@ import java.util.List;
 
 /** Where every key goes. Positions are in key units; the view scales them. */
 final class Board {
-    static final int CHAR = 0, TEXT = 1, SHIFT = 2, ALT = 3, PAGE = 4, SPACE = 5, BACK = 6, ENTER = 7, STAR = 8, GLOBE = 9, LEFT = 10, RIGHT = 11, HIDE = 12, TAB = 13, WORD = 14, EMOJI = 15;
+    static final int CHAR = 0, TEXT = 1, SHIFT = 2, ALT = 3, PAGE = 4, SPACE = 5, BACK = 6, ENTER = 7, STAR = 8, GLOBE = 9, LEFT = 10, RIGHT = 11, HIDE = 12, TAB = 13, WORD = 14, EMOJI = 15, VOICE = 16, SPEAK = 17, CLIPS = 18;
     static final class Key {
         int kind; String code; float x, y, w, h = 1;
         Key(int kind, String code, float x, float y, float w) { this.kind = kind; this.code = code; this.x = x; this.y = y; this.w = w; }

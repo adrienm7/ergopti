@@ -165,8 +165,25 @@ function cases(list, options) {
 	fs.writeFileSync(path.join(OUT, 'cases.tsv'), lines.join('\n'));
 }
 
+/** The frequent words of a dictionary, the most frequent first. */
+function words(language) {
+	const file = at('packages/features/dictionary/catalog/common/dictionaries', `${language}.txt`);
+	const lines = read(file).split('\n');
+	const from = lines.indexOf('@frequent') + 1;
+	const to = lines.indexOf('@lexicon');
+	if (from < 1 || to < from) throw new Error(`${file}: no @frequent section`);
+	fs.writeFileSync(
+		path.join(ASSETS, 'words', `${language}.txt`),
+		lines
+			.slice(from, to)
+			.map((l) => l.split('\t')[1])
+			.join('\n')
+	);
+}
+
 fs.rmSync(ASSETS, { recursive: true, force: true });
-for (const folder of ['layouts', 'hotstrings'])
+for (const folder of ['layouts', 'hotstrings', 'words'])
 	fs.mkdirSync(path.join(ASSETS, folder), { recursive: true });
+for (const language of ['fr', 'en']) words(language);
 fs.copyFileSync(path.join(ANDROID, 'data/emoji.txt'), path.join(ASSETS, 'emoji.txt'));
 console.log(`${layouts()} layouts, ${hotstrings()} hotstrings on by default.`);

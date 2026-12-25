@@ -20,15 +20,16 @@ import java.util.List;
 import java.util.Map;
 
 /** The keyboard Android shows in every application. */
-public class Clavier extends InputMethodService implements KeyboardView.Host, Emojis.Host, SharedPreferences.OnSharedPreferenceChangeListener {
+public class Clavier extends InputMethodService implements KeyboardView.Host, Emojis.Host, ClipPage.Host, Captures.Host, Dictee.Host, Lecture.Host, SharedPreferences.OnSharedPreferenceChangeListener {
     private static final int UNDO_MS = 6000;
     private KeyboardView view; private Fond fond; private FrameLayout frame; private View list;
     private Layout layout; private Hotstrings hot; private boolean secret, dirty = true;
     private Hotstrings.Edit last; private long lastAt;
+    private Captures captures; private Clips clips; private Dictee dictee; private Lecture lecture; private volatile Words[] words = new Words[0]; private String notice = "";
 
-    @Override public void onCreate() { super.onCreate(); Store.prefs(this).registerOnSharedPreferenceChangeListener(this); }
-    @Override public void onDestroy() { Store.prefs(this).unregisterOnSharedPreferenceChangeListener(this); super.onDestroy(); }
-    @Override public void onSharedPreferenceChanged(SharedPreferences p, String key) { if (!"last".equals(key) && !"lastEmoji".equals(key)) { if (key == null || key.equals("layout") || key.equals("mine") || key.startsWith("own_") || key.startsWith("family_")) dirty = true; if (view != null && isInputViewShown()) refresh(); } }
+    @Override public void onCreate() { super.onCreate(); captures = new Captures(this, this); clips = new Clips(this); dictee = new Dictee(this, this); lecture = new Lecture(this, this); words(); Store.prefs(this).registerOnSharedPreferenceChangeListener(this); }
+    @Override public void onDestroy() { captures.stop(); clips.stop(); dictee.stop(); lecture.stop(); Store.prefs(this).unregisterOnSharedPreferenceChangeListener(this); super.onDestroy(); }
+    @Override public void onSharedPreferenceChanged(SharedPreferences p, String key) { if (!"last".equals(key) && !"lastEmoji".equals(key) && !"captureSeen".equals(key)) { if (key != null && key.startsWith("words")) words(); if ("clipDays".equals(key)) clips.save(); if (key == null || key.equals("layout") || key.equals("mine") || key.startsWith("own_") || key.startsWith("family_")) dirty = true; if (view != null && isInputViewShown()) refresh(); } }
 
     private void load() { if (dirty || layout == null) { layout = Store.layout(this); hot = Store.hotstrings(this); dirty = false; if (view != null) view.setLayout(layout); } }
     private void refresh() { load(); view.requestLayout(); view.rebuild(); fond.refresh(view.cBack); auto(); tips(); view.invalidate(); }
@@ -49,8 +50,8 @@ public class Clavier extends InputMethodService implements KeyboardView.Host, Em
             || (c == InputType.TYPE_CLASS_NUMBER && v == InputType.TYPE_NUMBER_VARIATION_PASSWORD);
         if (view != null) view.dead = null;
     }
-    @Override public void onStartInputView(EditorInfo a, boolean restarting) { super.onStartInputView(a, restarting); closeList(); view.stop(); view.shift = view.alt = 0; refresh(); fond.live(true); }
-    @Override public void onFinishInputView(boolean end) { super.onFinishInputView(end); if (view != null) view.stop(); if (fond != null) fond.live(false); }
+    @Override public void onStartInputView(EditorInfo a, boolean restarting) { super.onStartInputView(a, restarting); closeList(); view.stop(); view.shift = view.alt = 0; refresh(); fond.live(true); captures.start(); }
+    @Override public void onFinishInputView(boolean end) { super.onFinishInputView(end); captures.stop(); if (dictee.on()) dictee.stop(); view.listening = false; notice = ""; if (view != null) view.stop(); if (fond != null) fond.live(false); }
     @Override public void onUpdateSelection(int os, int oe, int s, int e, int cs, int ce) {
         super.onUpdateSelection(os, oe, s, e, cs, ce);
         if (view != null && isInputViewShown()) { auto(); tips(); view.invalidate(); }
@@ -119,14 +120,66 @@ public class Clavier extends InputMethodService implements KeyboardView.Host, Em
     @Override public void move(int by) { last = null; for (int i = 0; i < Math.abs(by); i++) sendDownUpKeyEvents(by < 0 ? KeyEvent.KEYCODE_DPAD_LEFT : KeyEvent.KEYCODE_DPAD_RIGHT); }
     @Override public void tool(int i) {
         InputConnection c = getCurrentInputConnection(); if (c == null) return; last = null;
-        c.performContextMenuAction(new int[] { android.R.id.undo, android.R.id.selectAll, android.R.id.copy, android.R.id.paste }[i]);
+        if (i == 4) clips(); else if (i == 5) speak(); else if (i == 6) voice(); else c.performContextMenuAction(new int[] { android.R.id.undo, android.R.id.selectAll, android.R.id.copy, android.R.id.paste }[i]);
     }
     @Override public void edit(String code) { }
     @Override public void tab() { last = null; sendDownUpKeyEvents(KeyEvent.KEYCODE_TAB); done(); }
-    @Override public void take(Hotstrings.Entry e) { last = null; put(current().length(), e.output + " "); done(); }
 
     private String current() { String b = before(); int i = b.length(); while (i > 0 && !Character.isWhitespace(b.charAt(i - 1)) && b.charAt(i - 1) != '\u00a0' && b.charAt(i - 1) != '\u202f') i--; return b.substring(i); }
-    private void tips() { view.tips = secret ? new ArrayList<Hotstrings.Entry>() : hot.suggest(current(), 4); }
+    /** The bar: what the voice says, a fresh screenshot or copied text, the hotstrings, then the words. */
+    private void tips() {
+        List<Tip> l = new ArrayList<Tip>(); view.tips = l; if (!notice.isEmpty()) { l.add(new Tip("", notice, null) { public void run() { notice = ""; done(); } }); return; }
+        if (captures.picture != null) { final boolean direct = image(captures.mime); l.add(new Tip("", direct ? "Insérer la capture" : "Copier la capture", captures.picture) { public void run() { capture(direct); } }); }
+        if (secret) return;
+        final String w = current(); final String copied = clips.fresh();
+        if (w.isEmpty() && copied != null) l.add(new Tip("📋", copied.trim().replaceAll("\\s+", " "), null) { public void run() { clips.used(); paste(copied); } });
+        for (final Hotstrings.Entry e : hot.suggest(w, 3)) l.add(new Tip(e.trigger, e.output, null) { public void run() { take(w.length(), e.output); } });
+        final String t = Words.tail(w); Words[] lists = words;
+        for (Words x : lists) for (final String s : x.suggest(t, lists.length > 1 ? 2 : 3)) l.add(new Tip("", s, null) { public void run() { take(t.length(), s); } });
+    }
+    private void take(int remove, String text) { last = null; put(remove, text + " "); done(); }
+    private void words() {
+        new Thread("words") { @Override public void run() {
+            List<Words> l = new ArrayList<Words>(); String[][] all = { { "fr", "1" }, { "en", "" } };
+            for (String[] g : all) if (Store.prefs(Clavier.this).getBoolean("words_" + g[0], !g[1].isEmpty())) try { l.add(new Words(Store.asset(Clavier.this, "words/" + g[0] + ".txt"))); } catch (java.io.IOException e) { throw new IllegalStateException("words", e); }
+            words = l.toArray(new Words[0]);
+        } }.start();
+    }
+
+    // ----- Screenshots, copied texts and voice -----
+
+    @Override public void captured() { if (view != null) { tips(); view.invalidate(); } }
+    /** Whether the application takes an image straight into its field. */
+    private boolean image(String mime) {
+        EditorInfo a = getCurrentInputEditorInfo(); if (a == null || a.contentMimeTypes == null) return false;
+        for (String m : a.contentMimeTypes) if (android.content.ClipDescription.compareMimeTypes(mime, m)) return true;
+        return false;
+    }
+    private void capture(boolean direct) {
+        try {
+            android.net.Uri u = captures.copy(); android.content.ClipDescription d = new android.content.ClipDescription("Capture d’écran", new String[] { captures.mime }); InputConnection c = getCurrentInputConnection();
+            if (direct && c != null && c.commitContent(new android.view.inputmethod.InputContentInfo(u, d), InputConnection.INPUT_CONTENT_GRANT_READ_URI_PERMISSION, null)) { captures.done(); done(); return; }
+            ((android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(new android.content.ClipData(d, new android.content.ClipData.Item(u))); captures.done(); said("Capture copiée : colle-la dans le champ");
+        } catch (java.io.IOException e) { captures.done(); said("Capture illisible"); }
+    }
+    @Override public void clips() { view.stop(); closeList(); list = new ClipPage(this, clips, this, view.cBack, view.cInk); over(); }
+    @Override public void paste(String t) { last = null; put(0, t); closeList(); done(); }
+    @Override public void voice() { closeList(); dictee.toggle(); view.listening = dictee.on(); view.invalidate(); }
+    @Override public void heard(String t, boolean end) {
+        InputConnection c = getCurrentInputConnection(); if (c == null) return; last = null;
+        if (!end) { c.setComposingText(lead(t), 1); return; }
+        if (t.isEmpty()) c.finishComposingText(); else c.commitText(lead(t), 1);
+        view.listening = false; done();
+    }
+    private boolean led;
+    /** A space before what was heard when it follows a word. */
+    private String lead(String t) { InputConnection c = getCurrentInputConnection(); if (!led) { CharSequence b = c.getTextBeforeCursor(1, 0); space = b != null && b.length() > 0 && !Character.isWhitespace(b.charAt(0)) ? " " : ""; } led = view.listening && dictee.on(); return t.isEmpty() ? "" : space + t; }
+    private String space = "";
+    @Override public void said(String message) { notice = message; if (message.isEmpty() || !dictee.on()) { view.listening = false; led = false; } tips(); view.invalidate(); if (!message.isEmpty() && !dictee.on()) view.postDelayed(new Runnable() { public void run() { if (!dictee.on()) { notice = ""; tips(); view.invalidate(); } } }, 4000); }
+    @Override public void speak() {
+        if (secret) { said("La lecture est coupée dans les mots de passe"); return; }
+        InputConnection c = getCurrentInputConnection(); if (c == null) return; CharSequence s = c.getSelectedText(0); if (s == null || s.length() == 0) s = c.getTextBeforeCursor(3000, 0); lecture.toggle(s == null ? "" : s.toString());
+    }
     private void auto() {
         if (view.shift == 2 || view.dead != null || view.kept()) return;
         InputConnection c = getCurrentInputConnection(); EditorInfo a = getCurrentInputEditorInfo();
@@ -159,7 +212,7 @@ public class Clavier extends InputMethodService implements KeyboardView.Host, Em
     }
     @Override public void emojis() { view.stop(); closeList(); list = new Emojis(this, this, view.cBack, view.cInk); over(); }
     @Override public void emoji(String e) { last = null; put(0, e); }
-    @Override public void close() { closeList(); done(); }
+    @Override public void close() { closeList(); done(); } // Emojis and copied texts
     @Override public void erase() { back(); }
     /** Everything has the height of the keys, or a background would fill the screen. */
     static final class Frame extends FrameLayout {
