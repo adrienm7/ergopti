@@ -51,7 +51,7 @@ helpers.describe("storage owned: detached value copy (engine-storage-owned)", fu
 		helpers.assert_true(rawequal(Owned.copy(NULL), NULL))
 		helpers.assert_eq(Owned.copy(0), 0)
 		helpers.assert_eq(Owned.copy(-2.5), -2.5)
-		helpers.assert_eq(1 / Owned.copy(-0.0), -math.huge, "negative zero keeps its sign")
+		helpers.assert_eq(1 / Owned.copy(tonumber("-0.0")), -math.huge, "negative zero keeps its sign")
 	end)
 
 	helpers.it("names each refusal", function()
@@ -91,7 +91,7 @@ helpers.describe("storage owned: detached value copy (engine-storage-owned)", fu
 			end)
 		end
 		with_codec(function() return 0 end, function(Isolated)
-			raises(function() Isolated.copy(-0.0) end, "numeric backup cannot round-trip")
+			raises(function() Isolated.copy(tonumber("-0.0")) end, "numeric backup cannot round-trip")
 		end)
 	end)
 end)
