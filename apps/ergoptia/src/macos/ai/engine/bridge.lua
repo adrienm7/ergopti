@@ -241,7 +241,13 @@ local function retire_prediction_deferred_handle(handle)
 	local entry = _prediction_deferred_handles[handle]
 	if not entry then return end
 	_prediction_deferred_handles[handle] = nil
-	if entry.on_settled then entry.on_settled() end
+	if type(entry.on_settled) == "function" then
+		local ok, err = xpcall(entry.on_settled, debug.traceback)
+		if not ok then
+			Logger.error(LOG, "Deferred prediction settlement '%s' raised: %s",
+				tostring(entry.label), tostring(err))
+		end
+	end
 end
 
 
@@ -250,6 +256,7 @@ end
 --- @param label string Diagnostic label.
 --- @param on_settled function|nil Optional local-latch cleanup.
 local function own_prediction_deferred(handle, label, on_settled)
+	if type(handle) ~= "table" or handle.timer == nil then return end
 	_prediction_deferred_handles[handle] = {
 		label = label,
 		on_settled = on_settled,
@@ -269,6 +276,23 @@ end
 
 --- Schedules prediction work behind a shared lifecycle generation and retains
 --- the exact native timer until settlement.
+--- @param label string Diagnostic label.
+--- @param callback function Deferred business callback.
+--- @param on_settled function|nil Optional local-latch cleanup.
+--- @return table handle Scheduler handle.
+--- @return boolean committed True only when the timer committed.
+local function schedule_prediction_deferred(label, callback, on_settled)
+	local generation = _prediction_deferred_generation
+	local handle, committed = TimerScheduler.after(0, function()
+		if generation ~= _prediction_deferred_generation then return end
+		callback()
+	end)
+	own_prediction_deferred(handle, label, on_settled)
+	return handle, committed == true
+end
+
+
+--- The same ownership for work that waits a delay instead of one runloop turn.
 --- @param delay_sec number Delay before the callback, in seconds.
 --- @param label string Diagnostic label.
 --- @param callback function Deferred business callback.
@@ -278,23 +302,6 @@ end
 local function schedule_prediction_deferred_after(delay_sec, label, callback, on_settled)
 	local generation = _prediction_deferred_generation
 	local handle, committed = TimerScheduler.after(delay_sec, function()
-		if generation ~= _prediction_deferred_generation then return end
-		callback()
-	end)
-	own_prediction_deferred(handle, label, on_settled)
-	return handle, committed == true
-end
-
---- The same ownership for work that only waits for the next runloop turn.
---- @param label string Diagnostic label.
---- @param callback function Deferred business callback.
---- @param on_settled function|nil Optional local-latch cleanup.
---- @return table handle Scheduler handle.
---- @return boolean committed True only when the timer committed.
-local function schedule_prediction_deferred(label, callback, on_settled)
-	-- Its own timer call: a gate reads here that keystroke telemetry leaves the tap.
-	local generation = _prediction_deferred_generation
-	local handle, committed = TimerScheduler.after(0, function()
 		if generation ~= _prediction_deferred_generation then return end
 		callback()
 	end)
@@ -314,16 +321,25 @@ local function schedule_preview_render(render)
 	_preview_throttle_render = render
 	PreviewRequests.note()
 	if _preview_throttle_handle ~= nil then return _preview_throttle_handle, true end
+	-- Forward-declared: both closures compare against the handle being created.
+	local handle, committed
 	local wait_ms = DrawThrottle.wait_ms(preview_clock_ms(), _preview_drawn_ms, PREVIEW_DRAW_WINDOW_MS)
-	-- The settlement of a timer that fires precedes its callback; the callback
-	-- frees the window too, for a scheduler that refused the settlement observer.
-	local function free_window() _preview_throttle_handle = nil end
-	local handle, committed = schedule_prediction_deferred_after(wait_ms / MILLISECONDS_PER_SECOND,
+	handle, committed = schedule_prediction_deferred_after(wait_ms / MILLISECONDS_PER_SECOND,
 		"hotstring preview render", function()
-			free_window()
-			_preview_throttle_render()
-		end, free_window)
-	if committed == true then _preview_throttle_handle = handle end
+			local latest = _preview_throttle_render
+			_preview_throttle_render = nil
+			if _preview_throttle_handle == handle then _preview_throttle_handle = nil end
+			if latest then latest() end
+		end, function()
+			-- Settlement precedes the callback of a timer that fires, so only the
+			-- handle is released here; the render stays for that callback to run.
+			if _preview_throttle_handle == handle then _preview_throttle_handle = nil end
+		end)
+	if committed == true then
+		_preview_throttle_handle = handle
+	else
+		_preview_throttle_render = nil
+	end
 	return handle, committed
 end
 
@@ -418,6 +434,7 @@ end
 function M.owns_visible_magic_action(action_token, buffer)
 	local lease = _visible_magic_lease
 	if not lease or lease.action_token ~= action_token or lease.buffer ~= buffer then return false end
+	if type(tooltip.has_visible_hotstring_lease) ~= "function" then return false end
 	local ok, visible = pcall(tooltip.has_visible_hotstring_lease, action_token)
 	return ok and visible == true
 end
@@ -551,9 +568,13 @@ local _provider_error_reported = setmetatable({}, { __mode = "k" })
 --- Returns the plain-text projection of a raw provider replacement, using a
 --- module-local memoization table so the per-keystroke preview path does no
 --- tokenization work for previously-seen strings.
---- @param raw string Raw replacement returned by a provider callback, admitted as text.
+--- @param raw string Raw replacement returned by a provider callback.
 --- @return string Plain text with tokens resolved.
 local function provider_plain(raw)
+	-- Defensive: providers are external callbacks, so nothing guarantees they
+	-- return a string. A non-string key in the cache would crash downstream
+	-- concatenation in plain_text; bail out early and return empty.
+	if type(raw) ~= "string" then return "" end
 	local cached = _provider_plain_cache[raw]
 	if cached ~= nil then return cached end
 	if _provider_plain_cache_size >= PROVIDER_CACHE_MAX then
@@ -1014,6 +1035,7 @@ local function update_preview_body(buf)
 				-- shipped providers resolve personal_info.toml content.
 				is_private = true,
 				is_winner  = true,
+				validation_key = "magic",
 				action_token = action_token,
 			}
 			matches[#matches + 1] = winner_match
@@ -1055,10 +1077,14 @@ local function update_preview_body(buf)
 				type       = action.kind,
 				group      = mapping.group,
 				section    = mapping.section,
+				has_magic  = mapping.has_magic,
 				is_private = mapping.is_private,
 				field      = mapping.field,
 				mapping    = mapping,
 				is_winner  = action == resolution.winner,
+				-- Every action in this ledger was resolved for the question "what
+				-- happens if magic is pressed now?", including end-char mappings.
+				validation_key = "magic",
 				expires_at = action.remaining_delay and (preview_now + action.remaining_delay) or nil,
 			}
 			matches[#matches + 1] = match
@@ -1124,6 +1150,7 @@ local function update_preview_body(buf)
 
 		for _, m in ipairs(ordered) do
 			local is_star = (m.type == "star")
+			local validates_magic = m.validation_key == "magic"
 
 			local tint_key
 			if m.group == "personal" or m.group == "custom" or m.type == "provider" then
@@ -1179,7 +1206,7 @@ local function update_preview_body(buf)
 					-- interceptor that runs on the same key). An autocorrection may also
 					-- accept Enter, but advertising Enter is false whenever that
 					-- terminator is disabled; magic is the action actually resolved.
-					trigger_label = magic_label,
+					trigger_label = validates_magic and magic_label or "↵",
 					glyph         = glyph,
 					glyph_name_key = glyph_name_key,
 					dimmed        = not m.is_winner,
@@ -1304,7 +1331,7 @@ local function update_preview_body(buf)
 		local function publish_visible_match()
 			arm_match_timer()
 			local action_token = primary_match.action_token or primary_match.mapping
-			if action_token then
+			if primary_match.validation_key == "magic" and action_token then
 				_visible_magic_lease = { action_token = action_token, buffer = buf }
 			else
 				_visible_magic_lease = nil
@@ -1375,6 +1402,7 @@ local function update_preview_body(buf)
 						if _state.buffer == buf and _state.llm_context_generation == context_generation then M.update_preview(buf) else M.reset_predictions(false) end
 						return
 					end
+					if #live_rows == 0 then M.reset_predictions(false); return end
 					tooltip_timeout = live_timeout or tooltip_timeout
 					tooltip.set_timeout(tooltip_timeout)
 					local render_result = tooltip.show_stacked(live_rows, true)
