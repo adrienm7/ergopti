@@ -1181,6 +1181,27 @@
 			"reason": "The name of a function is a constant and the static beside it never changes: both sides of every comparison here are the same object, so each of them is false."
 		},
 		{
+			"file": "{ergoptia.windows}/core/fs/adapters/ports.ahk",
+			"source": "Text := \"\"",
+			"original": "Text := \"\"",
+			"replacement": "",
+			"reason": "AutoHotkey appends to a variable without a value as to an empty text."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/sqlite_copy_on_write.ahk",
+			"source": "FileHandle := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The call sets it before it is read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/sqlite_copy_on_write.ahk",
+			"source": "Size := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The call sets it before it is read."
+		},
+		{
 			"file": "{ergoptia.windows}/core/i18n/engine/i18n.ahk",
 			"source": "I18nFlagMenuIcon(Code, LoadFn := 0) {",
 			"original": "0",
