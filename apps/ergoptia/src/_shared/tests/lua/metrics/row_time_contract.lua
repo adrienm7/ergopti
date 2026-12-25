@@ -47,6 +47,7 @@ local INSTANTS = {
 	{ 1735689599, "2024-12-31 23:59:59" }, { 1735689600, "2025-01-01 00:00:00" }, { -62135596800, "0001-01-01 00:00:00" },
 	{ -2203891200, "1900-03-01 00:00:00" }, { -2203891201, "1900-02-28 23:59:59" },
 	{ 13569465600, "2400-01-01 00:00:00" }, { -11670912000, "1600-03-01 00:00:00" },
+	{ 1774915200, "2026-03-31 00:00:00" },
 }
 
 local function calendar_cases()
@@ -61,10 +62,8 @@ local function calendar_cases()
 
 	helpers.it("(metrics-time) reads each written instant back", function()
 		for _, case in ipairs(INSTANTS) do
-			if case[1] >= -62135596800 then
-				helpers.assert_eq(LocalTime.local_ts(case[2], 0, false), case[2])
-				helpers.assert_eq(LocalTime.offset_of_utc(case[2], zone(90)), 90, case[2])
-			end
+			helpers.assert_eq(LocalTime.local_ts(case[2], 0, false), case[2])
+			helpers.assert_eq(LocalTime.offset_of_utc(case[2], zone(90)), 90, case[2])
 		end
 	end)
 
@@ -86,6 +85,9 @@ local function calendar_cases()
 		end
 		for _, broken in ipairs({ 5, { local_fields = print }, { local_epoch = print } }) do
 			fails("local_time needs the device\x27s zone", function() LocalTime.offset_at(0, broken) end)
+			fails("local_time needs the device\x27s zone", function() LocalTime.local_fields(0, broken) end)
+			fails("local_time needs the device\x27s zone",
+				function() LocalTime.from_local("2026-01-02 03:04:05", broken) end)
 		end
 		helpers.assert_eq(LocalTime.local_fields(61.7, here).min, 1)
 		for _, ts in ipairs({ 5, "2026-01-02", "x" }) do
@@ -131,6 +133,7 @@ local function ledger_cases()
 			metadata = { utc = "1970-01-01 23:59:59.062" },
 		})
 		helpers.assert_eq(Maintenance.tombstone(0, zone(0)).ts, "1970-01-01 00:00:00.000")
+		helpers.assert_eq(Maintenance.tombstone(1023 / 1024, zone(0)).ts, "1970-01-01 00:00:00.999")
 		helpers.assert_eq(Maintenance.export_file_name(0, zone(61)), "ergopti-metrics-1970-01-01_01-01-00.sqlite")
 		helpers.assert_eq(Maintenance.KINDS, { export = true, purge = true })
 		for _, epoch in ipairs({ "1", -1 }) do
@@ -163,6 +166,21 @@ local function ledger_cases()
 		fails("the tables without the offset column are a list", function() Column.statements() end)
 		fails("not a raw metrics table: events_other", function() Column.statements({ "events_other" }) end)
 	end)
+
+	helpers.it("(metrics-time) lists every raw table of the schema with its column definition", function()
+		local path = require("core.fs.engine.paths").shared("metrics/data/db/schema.sql")
+		local handle = assert(io.open(path, "rb"), "cannot open " .. path)
+		local schema = handle:read("*a")
+		handle:close()
+		local raw = {}
+		for name in schema:gmatch("CREATE TABLE IF NOT EXISTS (events_[%w_]+)") do raw[#raw + 1] = name end
+		helpers.assert_eq(Column.TABLES, raw)
+		helpers.assert_true(schema:find("utc_offset_min " .. Column.DEFINITION .. ",", 1, true) ~= nil
+			or schema:find("utc_offset_min " .. Column.DEFINITION .. "\n", 1, true) ~= nil, Column.DEFINITION)
+		helpers.assert_eq(Column.missing_query(), "SELECT m.name FROM sqlite_master m WHERE m.type = \x27table\x27 AND m.name IN (\x27"
+			.. table.concat(raw, "\x27,\x27") .. "\x27) AND NOT EXISTS (SELECT 1 FROM pragma_table_info(m.name) p WHERE p.name = "
+			.. "\x27utc_offset_min\x27) ORDER BY m.name;")
+	end)
 end
 
 
@@ -184,6 +202,7 @@ local function speed_cases()
 			helpers.assert_eq(Metrics.compute_wpm_from_ring(ring), 0)
 		end
 		helpers.assert_eq(Metrics.compute_wpm_from_ring({ 0, 1000 }), 12)
+		helpers.assert_eq(Metrics.compute_wpm_from_ring({ 0, 2000 }), 6)
 		helpers.assert_eq(Metrics.compute_wpm_from_ring({ 0, 500, 1000 }, 2), 60)
 		for _, bad in ipairs({ 0, -1, "x" }) do
 			helpers.assert_eq(Metrics.compute_wpm_from_ring({ 0, 1000 }, bad), 12)
@@ -234,6 +253,7 @@ local function speed_cases()
 		helpers.assert_eq(Metrics.prune_wpm_ring(5, 10, 7), 0)
 		helpers.assert_eq(Metrics.prune_wpm_ring({ -1, 0 }, nil, nil), 1)
 		helpers.assert_eq(Metrics.prune_wpm_ring({}, 1, 1), 0)
+		helpers.assert_eq(Metrics.prune_wpm_ring({ 1 }, 10, 0), 1)
 	end)
 end
 
