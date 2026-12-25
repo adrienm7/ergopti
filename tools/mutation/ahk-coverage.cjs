@@ -25,6 +25,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const wine = require('../test/lib/wine-host.cjs');
 const { runTests } = require('./ahk-process.cjs');
+const { isTest } = require('./ahk-runner.cjs');
 
 const RECEIVER = 'MutationReached';
 const CHILD = 'MutationChild';
@@ -111,7 +112,7 @@ const RECORDER = [
 	''
 ].join('\n');
 const HOOK = 'TEST_STATE_PUT_BACK := ProcessStatePutBack';
-const TEST_INCLUDE = /^#Include ((?:unit|meta)\/\S+)$/gm;
+const TEST_INCLUDE = /^#Include (\S+)$/gm;
 
 /** Adds the recorder to a runner. */
 function recording(runner) {
@@ -120,7 +121,9 @@ function recording(runner) {
 	const text = runner
 		.replace(/^\uFEFF/, '')
 		.replace(HOOK, each)
-		.replace(TEST_INCLUDE, 'MutationWrite("loading")\n#Include $1\nMutationWrite("$1")');
+		.replace(TEST_INCLUDE, (line, file) =>
+			isTest(file) ? `MutationWrite("loading")\n${line}\nMutationWrite("${file}")` : line
+		);
 	return `\uFEFF${RECORDER}${text}`;
 }
 

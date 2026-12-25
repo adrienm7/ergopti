@@ -1217,7 +1217,7 @@ for (const [relative, minimum] of [
 	['tools/build/build-linux-appimage.sh', 0],
 	['tools/build/appimage-oldest-lts.sh', 0],
 	[
-		'apps/ergoptia/src/linux/tests/unit/updater/engine/check/test_manager_module_loads_without.lua',
+		'packages/services/updater/tests/linux/unit/engine/check/test_manager_module_loads_without.lua',
 		1
 	]
 ]) {

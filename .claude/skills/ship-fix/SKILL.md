@@ -79,7 +79,7 @@ fails.** Canonical example: the `DYN_HOTSTRINGS_DEFAULT_DELAY` startup crash cam
 from a menu-build global living in the late-loaded menu file
 (`hotstrings/ui/menu/hotstrings.ahk`) instead of the early
 `hotstrings/engine/catalogue/config.ahk`. The guard test
-(`tests/unit/hotstrings/engine/catalogue/test_config.ahk`) asserts the constant
+(`packages/features/hotstrings/tests/windows/unit/engine/catalogue/test_config.ahk`) asserts the constant
 is defined, and works precisely because `run_all.ahk` includes the catalogue
 config but NOT the menu file: moving the constant back makes it undefined and
 fails the test.

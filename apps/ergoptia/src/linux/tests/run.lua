@@ -223,6 +223,13 @@ for _, dir in ipairs(TEST_DIRS) do
 	for _, module_name in ipairs(modules) do discovered_modules[#discovered_modules + 1] = module_name end
 end
 
+-- The tests a module keeps in its own folder, under the same names.
+local DriverTests = require("tests.lua.core_lifecycle.driver_tests")
+DriverTests.install(driver_root)
+for _, module_name in ipairs(DriverTests.kept_names(driver_root)) do
+	discovered_modules[#discovered_modules + 1] = module_name
+end
+
 table.sort(discovered_modules)
 local manifest_ok, manifest_error = RunnerContract.audit_manifest(
 	discovered_modules,

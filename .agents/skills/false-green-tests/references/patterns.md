@@ -54,7 +54,7 @@ lands in `TEST_REGISTRY` but never in `ActiveTests`: it never executes, and the
 plan count never mentions it. No error, no warning, plan matches, suite green.
 
 The historical instance: in
-`tests/unit/hotstrings/engine/engine/test_domain_expander.ahk`, two test
+`packages/features/hotstrings/tests/windows/unit/engine/engine/test_domain_expander.ahk`, two test
 functions and their registrations were spliced into the middle of `_DE_Add`'s
 body:
 
@@ -93,7 +93,7 @@ return arity — nothing more, nothing less. When you stub a singleton
 against the real module before trusting the test.
 
 Two guards already exist; do not weaken them.
-`tests/unit/ai/engine/prediction/test_engine.lua` asserts StreamingHandler
+`packages/services/ai/tests/macos/unit/engine/prediction/test_engine.lua` asserts StreamingHandler
 exposes **no** `ngram_predict` and that `perform_check` reaches
 `fetch_llm_prediction`. `tests/meta/lua_safety/test_fs_dir_iterator_contract.lua`
 pins the stub to the faithful `(iterator, state)` shape.

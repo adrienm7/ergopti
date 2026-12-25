@@ -12,6 +12,7 @@ return {
 	"tests.meta.harness.test_document_fixture_transactional",
 	"tests.meta.harness.test_runner_double_leak_guard",
 	"tests.meta.harness.test_runner_files",
+	"tests.meta.harness.test_driver_tests",
 	"tests.meta.harness.test_hardware_resolver_owner",
 	"tests.meta.harness.test_prepared_native_port_import_isolation",
 	"tests.meta.architecture.test_curl_engine_scan",

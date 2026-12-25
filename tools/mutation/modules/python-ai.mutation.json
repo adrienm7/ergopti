@@ -19,7 +19,7 @@
 		{
 			"lane": "python",
 			"mutate": ["{ergoptia.macos}/apps/**/*.py"],
-			"tests": ["{ergoptia.macos}/tests/unit/apps/python/test_*.py"]
+			"tests": ["{apps.package}/tests/macos/unit/python/test_*.py"]
 		}
 	],
 	"equivalents": [

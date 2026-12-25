@@ -733,8 +733,16 @@ the metrics vault had landed, and so did the shared test tables of `metrics`,
 `ai` and `updater` (`tests/common/unit/`). Left for later steps: the metrics
 dashboards (they load the shared UI's theme, i18n and host bridge by relative
 path, so they move with the Lab), the shared metrics Lua tests and the
-`keystats` corpus under `_shared/tests/`, each driver's own tests, and the core
-and settings helpers the engine requires (listed in its README).
+`keystats` corpus under `_shared/tests/`, and the core and settings helpers the
+engine requires (listed in its README).
+
+Each driver's own unit tests followed on 2026-12-25, for the nine modules whose
+driver code already sat in a package: they live in
+`packages/<group>/<module>/tests/<os>/unit/` and run in place, without a mount.
+The runners, timings, groups and `--files` lists keep the name
+`tests/unit/<module>/…`; `tools/lib/driver-tests.cjs` holds the one rule. What
+another script starts by path stays in the driver: the PowerShell and Python
+helpers, and the AutoHotkey tests a fixture includes.
 
 Part 2 of the app, decided on 2026-12-22 after a rehearsal: `move-folder.cjs`
 moves `_shared`, `windows`, `macos`, `linux` and `extensions` together into

@@ -1650,6 +1650,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-driver-files-single-list.cjs"],
 			"repro": "npm run test:driver-files-single-list"
+		},
+		{
+			"id": "driver-tests",
+			"ordinal": 1113,
+			"name": "the driver tests kept beside their module are run, scoped and named like the others",
+			"cmd": "node",
+			"args": ["tools/test/test-driver-tests.cjs"],
+			"repro": "npm run test:driver-tests"
 		}
 	]
 }

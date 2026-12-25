@@ -21,19 +21,19 @@ $ErrorActionPreference = 'Stop'
 $ExpectedNames = @(
     'selection capture receiving: a real foreground change during the snapshot refuses before the clipboard (phys-w-receiving-selection-focus)',
     'selection capture receiving: an unchanged foreground delivers the copy and restores the clipboard (phys-w-receiving-selection-focus)',
-    'widget position receiving: the pair reaches the real Registry, and a refused write keeps the previous one (phys-w-receiving-widget-position)',
-    'updater swap receiving: the running image swap when the new image acknowledges boot-ready (phys-w-receiving-updater-swap)',
-    'updater swap receiving: the running image swap when the parent dies before FinalExit (phys-w-receiving-updater-swap)',
-    'updater swap receiving: the running image swap when the new image exits before boot-ready (phys-w-receiving-updater-swap)',
+    'legacy folder migration receiving: a real old tree moves byte for byte and boot selects it (phys-w-receiving-migration-tree)',
+    'legacy folder migration receiving: a rename refused by an ACL keeps paths.toml naming the data (phys-w-receiving-migration-acl)',
+    'legacy folder migration receiving: a transition interrupted at target:new:1 beside the old paths.toml settles to the old image before the move (phys-w-receiving-migration-journal)',
+    'legacy folder migration receiving: a transition interrupted at phase:committed_new beside the old paths.toml settles to the new image before the move (phys-w-receiving-migration-journal)',
     'api token crypto receiving: a token round-trips through the real DPAPI and an independent reader (phys-w-receiving-dpapi)',
     'api token crypto receiving: tampered, foreign and marker-shaped envelopes are refused by the real DPAPI (phys-w-receiving-dpapi)',
     'api token crypto receiving: the metrics vault opens again with the account''s real DPAPI (phys-w-receiving-dpapi)',
     'system actions receiving: a real Clear-RecycleBin failure after launch reaches the error channel (phys-w-receiving-recycle-bin)',
     'system actions receiving: a real worker exiting 0 is reported as done (phys-w-receiving-recycle-bin)',
-    'legacy folder migration receiving: a real old tree moves byte for byte and boot selects it (phys-w-receiving-migration-tree)',
-    'legacy folder migration receiving: a rename refused by an ACL keeps paths.toml naming the data (phys-w-receiving-migration-acl)',
-    'legacy folder migration receiving: a transition interrupted at target:new:1 beside the old paths.toml settles to the old image before the move (phys-w-receiving-migration-journal)',
-    'legacy folder migration receiving: a transition interrupted at phase:committed_new beside the old paths.toml settles to the new image before the move (phys-w-receiving-migration-journal)'
+    'widget position receiving: the pair reaches the real Registry, and a refused write keeps the previous one (phys-w-receiving-widget-position)',
+    'updater swap receiving: the running image swap when the new image acknowledges boot-ready (phys-w-receiving-updater-swap)',
+    'updater swap receiving: the running image swap when the parent dies before FinalExit (phys-w-receiving-updater-swap)',
+    'updater swap receiving: the running image swap when the new image exits before boot-ready (phys-w-receiving-updater-swap)'
 )
 
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path

@@ -39,6 +39,7 @@ const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { rel: repoRel } = require('#paths');
 const os = require('node:os');
 const { spawnSync } = require('node:child_process');
 const {
@@ -483,6 +484,12 @@ assert(load(source:sub(1, boundary - 1) .. "\n" .. checks, "@" .. entry, "t"))(e
 		}
 		for (const prefix of ['ordinary', 'literal\\backslash', 'literal\nnewline']) {
 			const checkout = path.join(temporary, prefix);
+			// The runners also look for the tests the modules keep.
+			fs.mkdirSync(checkout);
+			fs.symlinkSync(
+				path.join(ROOT, repoRel('packages')),
+				path.join(checkout, repoRel('packages'))
+			);
 			for (const name of ['linux', 'macos']) {
 				const driver = path.join(checkout, 'apps/ergoptia/src', name);
 				fs.mkdirSync(driver, { recursive: true });

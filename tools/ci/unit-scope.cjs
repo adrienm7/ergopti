@@ -34,6 +34,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const Features = require('../test/lib/change-features.cjs');
+const { runnerPath } = require('../lib/driver-tests.cjs');
 
 const REPO_ROOT = require('../lib/repo-paths.cjs').REPO_ROOT;
 const APP = Features.APP_ROOT;
@@ -105,12 +106,14 @@ function driverGroups(lane) {
  */
 function rowOf(lane, file, groups) {
 	if (lane === 'windows') {
-		const relative = file.slice((APP + '/windows/tests/').length).toLowerCase();
+		const relative = runnerPath(file)
+			.slice((APP + '/windows/tests/').length)
+			.toLowerCase();
 		const group = groups.find((candidate) => candidate.pattern.test(relative));
 		if (!group) throw new Error('No test category declares ' + relative + '.');
 		return group.name;
 	}
-	const relative = file.slice((APP + '/' + lane + '/').length);
+	const relative = runnerPath(file).slice((APP + '/' + lane + '/').length);
 	const group = groups.find(
 		(candidate) =>
 			candidate.prefixes.length === 0 ||
@@ -168,8 +171,9 @@ function everyRow(lane) {
  */
 function listedPath(lane, file) {
 	const base = APP + '/' + lane + (lane === 'windows' ? '/tests/' : '/');
-	if (!file.startsWith(base)) throw new Error(file + ' is not below ' + base);
-	return file.slice(base.length);
+	const named = runnerPath(file);
+	if (!named.startsWith(base)) throw new Error(file + ' is not below ' + base);
+	return named.slice(base.length);
 }
 
 /**

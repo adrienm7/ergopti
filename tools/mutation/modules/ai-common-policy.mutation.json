@@ -7,7 +7,7 @@
 				"{ai.package}/src/common/engine/{agent,policy,prediction,request_plan,settings}/*.lua",
 				"{ai.package}/src/common/engine/*.lua"
 			],
-			"tests": ["{ergoptia.macos}/tests/unit/ai/engine/**/test_shared_*_behaviour.lua"]
+			"tests": ["{ai.package}/tests/macos/unit/engine/**/test_shared_*_behaviour.lua"]
 		},
 		{
 			"lane": "linux",
@@ -15,7 +15,7 @@
 				"{ai.package}/src/common/engine/{agent,policy,prediction,request_plan,settings}/*.lua",
 				"{ai.package}/src/common/engine/*.lua"
 			],
-			"tests": ["{ergoptia.linux}/tests/unit/ai/engine/**/test_shared_*_behaviour.lua"]
+			"tests": ["{ai.package}/tests/linux/unit/engine/**/test_shared_*_behaviour.lua"]
 		}
 	],
 	"equivalents": [

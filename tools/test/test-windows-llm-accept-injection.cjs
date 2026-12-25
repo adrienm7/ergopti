@@ -29,6 +29,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { testPath, windowsSuite } = require('../lib/driver-tests.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const WIN = path.join(ROOT, 'apps', 'ergoptia', 'src', 'windows');
@@ -159,13 +160,13 @@ check(
 // 4. The behavioural regression runs in the AHK suite.
 const testFile = 'tests/unit/ai/navigation/test_accept_injects_exact_text.ahk';
 check(
-	/^#Include unit\/ai\/navigation\/test_accept_injects_exact_text\.ahk\s*$/m.test(
-		read('tests/run_all.ahk')
-	),
+	/^#Include unit\/ai\/navigation\/test_accept_injects_exact_text\.ahk\s*$/m.test(windowsSuite()),
 	`tests/run_all.ahk must include ${testFile}`
 );
 check(
-	read(testFile).includes('(llm-accept-injects-exact-text)'),
+	fs
+		.readFileSync(testPath('windows', testFile), 'utf8')
+		.includes('(llm-accept-injects-exact-text)'),
 	`${testFile} must carry the llm-accept-injects-exact-text slug`
 );
 

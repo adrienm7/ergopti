@@ -19,6 +19,7 @@ const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = require('../lib/repo-paths.cjs').REPO_ROOT;
 const { filesUnder } = require('../lib/driver-files.cjs');
+const { runnerRelative } = require('../lib/driver-tests.cjs');
 const framework = fs.readFileSync(
 	path.join(ROOT, `${repoPaths.rel('ergoptia.windows')}/tests/test_framework.ahk`),
 	'utf8'
@@ -81,7 +82,7 @@ const registering = [];
 for (const top of ['unit', 'meta'])
 	for (const file of filesUnder(path.join(TESTS, top)))
 		if (file.endsWith('.ahk') && /^\s*Test\(/m.test(fs.readFileSync(file, 'utf8')))
-			registering.push(path.relative(TESTS, file).replace(/\\/g, '/'));
+			registering.push(runnerRelative(TESTS, file));
 assert.ok(registering.length > 1000, 'the category scan found the registering test files');
 const undeclared = registering.filter((relative) => categoryOf(relative) === null);
 assert.deepEqual(undeclared, [], 'every registering test file belongs to a declared category');

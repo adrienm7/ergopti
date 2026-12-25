@@ -42,8 +42,10 @@
 
 const fs = require('fs');
 const path = require('path');
-const { execFileSync } = require('child_process');
 const { appPath, TREES_REL } = require('../lib/paths.cjs');
+const { rel: repoRel } = require('#paths');
+const { trackedUnder } = require('../lib/driver-files.cjs');
+const { runnerPath } = require('../lib/driver-tests.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const DRIVERS = ['macos', 'windows', 'linux'];
@@ -53,14 +55,7 @@ const TRACKED_PREFIX = `${TREES_REL}/`;
 // The architecture is the commit candidate, not every local directory under
 // the checkout. `--cached` includes newly staged files while excluding runtime
 // and personal artifacts that Git will never ship.
-const trackedFiles = execFileSync(
-	'git',
-	['ls-files', '--cached', '-z', '--', 'apps/ergoptia/src'],
-	{ maxBuffer: 64 * 1024 * 1024, cwd: ROOT, encoding: 'utf8' }
-)
-	.split('\0')
-	.filter(Boolean)
-	.map((rel) => rel.split(path.sep).join('/'));
+const trackedFiles = trackedUnder([TREES_REL]).map(runnerPath);
 
 // Not architecture: virtualenvs, caches, build output, packaging helpers and macOS app bundles.
 // Counting them would move the ratio for reasons that have nothing to do with
