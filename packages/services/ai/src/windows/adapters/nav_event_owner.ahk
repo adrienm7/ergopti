@@ -2232,10 +2232,8 @@ _LLM_NavEventOwnerPublishCurrentSurface(AllowLifecycleResume := false) {
 				&& Record.Lifecycle.Outcome != ""
 			return true
 		Token := _LLM_NavEventOwnerTokenFromSurface(Surface)
-		if !_LLM_NavEventOwnerRecords.Has(Token) {
-			if LLM_NavEventOwner_AttachRecord(Record, Surface) <= 0
-				return false
-		}
+		if !_LLM_NavEventOwnerRecords.Has(Token)
+			LLM_NavEventOwner_AttachRecord(Record, Surface)
 	}
 	Transaction := LLM_NavEventOwner_BeginSurfaceSwap(
 		0, Surface, AllowLifecycleResume)
