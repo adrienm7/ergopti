@@ -2361,6 +2361,213 @@
 			"reason": "neither placeholder is a date line, and only a leading BOM can precede one"
 		},
 		{
+			"file": "tools/diagnostics/managed_http_pac_xctest_evidence.cjs",
+			"line": 55,
+			"column": 18,
+			"mutator": "Regex",
+			"source": "const count = /^\\s*Executed (\\d+) tests?, with (\\d+) failures? \\((\\d+) unexpected\\) in /.exec(",
+			"replacement": "/^\\s*Executed (\\d+) tests?, with (\\d) failures? \\((\\d+) unexpected\\) in /",
+			"reason": "a count of ten or more failures is refused by either pattern"
+		},
+		{
+			"file": "tools/diagnostics/managed_http_pac_xctest_evidence.cjs",
+			"line": 55,
+			"column": 18,
+			"mutator": "Regex",
+			"source": "const count = /^\\s*Executed (\\d+) tests?, with (\\d+) failures? \\((\\d+) unexpected\\) in /.exec(",
+			"replacement": "/^\\s*Executed (\\d+) tests?, with (\\d+) failures? \\((\\d) unexpected\\) in /",
+			"reason": "a count of ten or more failures is refused by either pattern"
+		},
+		{
+			"file": "tools/diagnostics/managed_http_pac_xctest_evidence.cjs",
+			"line": 73,
+			"column": 34,
+			"mutator": "ConditionalExpression",
+			"source": "require(root === 'before' && suite === null && active === null);",
+			"replacement": "true",
+			"reason": "while every earlier line was accepted, no suite or case is open at this point"
+		},
+		{
+			"file": "tools/diagnostics/managed_http_pac_xctest_evidence.cjs",
+			"line": 73,
+			"column": 52,
+			"mutator": "ConditionalExpression",
+			"source": "require(root === 'before' && suite === null && active === null);",
+			"replacement": "true",
+			"reason": "while every earlier line was accepted, no suite or case is open at this point"
+		},
+		{
+			"file": "tools/diagnostics/managed_http_pac_xctest_evidence.cjs",
+			"line": 76,
+			"column": 58,
+			"mutator": "ConditionalExpression",
+			"source": "require(root === 'running' && bundle === 'before' && suite === null && active === null);",
+			"replacement": "true",
+			"reason": "while every earlier line was accepted, no suite or case is open at this point"
+		},
+		{
+			"file": "tools/diagnostics/managed_http_pac_xctest_evidence.cjs",
+			"line": 76,
+			"column": 76,
+			"mutator": "ConditionalExpression",
+			"source": "require(root === 'running' && bundle === 'before' && suite === null && active === null);",
+			"replacement": "true",
+			"reason": "while every earlier line was accepted, no suite or case is open at this point"
+		},
+		{
+			"file": "tools/diagnostics/managed_http_pac_xctest_evidence.cjs",
+			"line": 78,
+			"column": 15,
+			"mutator": "ConditionalExpression",
+			"source": "} else if (Object.hasOwn(methods, opening[1])) {",
+			"replacement": "true",
+			"reason": "an unknown suite makes the final suite count wrong or stays open"
+		},
+		{
+			"file": "tools/diagnostics/managed_http_pac_xctest_evidence.cjs",
+			"line": 82,
+			"column": 7,
+			"mutator": "ConditionalExpression",
+			"source": "suite === null &&",
+			"replacement": "true",
+			"reason": "an open case implies an open suite, and a second open suite can never close"
+		},
+		{
+			"file": "tools/diagnostics/managed_http_pac_xctest_evidence.cjs",
+			"line": 83,
+			"column": 7,
+			"mutator": "ConditionalExpression",
+			"source": "active === null &&",
+			"replacement": "true",
+			"reason": "an open case implies an open suite, and a second open suite can never close"
+		},
+		{
+			"file": "tools/diagnostics/managed_http_pac_xctest_evidence.cjs",
+			"line": 92,
+			"column": 35,
+			"mutator": "ConditionalExpression",
+			"source": "require(root === 'running' && bundle === 'after' && suite === null);",
+			"replacement": "true",
+			"reason": "the bundle cannot close with a suite open, and the end requires it closed"
+		},
+		{
+			"file": "tools/diagnostics/managed_http_pac_xctest_evidence.cjs",
+			"line": 92,
+			"column": 57,
+			"mutator": "ConditionalExpression",
+			"source": "require(root === 'running' && bundle === 'after' && suite === null);",
+			"replacement": "true",
+			"reason": "the bundle cannot close with a suite open, and the end requires it closed"
+		},
+		{
+			"file": "tools/diagnostics/managed_http_pac_xctest_evidence.cjs",
+			"line": 93,
+			"column": 12,
+			"mutator": "StringLiteral",
+			"source": "root = 'summary';",
+			"replacement": "\"\"",
+			"reason": "the marker is only compared with the three other states"
+		},
+		{
+			"file": "tools/diagnostics/managed_http_pac_xctest_evidence.cjs",
+			"line": 97,
+			"column": 14,
+			"mutator": "StringLiteral",
+			"source": "bundle = 'summary';",
+			"replacement": "\"\"",
+			"reason": "the marker is only compared with the three other states"
+		},
+		{
+			"file": "tools/diagnostics/managed_http_pac_xctest_evidence.cjs",
+			"line": 105,
+			"column": 5,
+			"mutator": "ConditionalExpression",
+			"source": "root === 'running' &&",
+			"replacement": "true",
+			"reason": "an open suite or case already implies a running bundle and run"
+		},
+		{
+			"file": "tools/diagnostics/managed_http_pac_xctest_evidence.cjs",
+			"line": 105,
+			"column": 5,
+			"mutator": "ConditionalExpression",
+			"source": "root === 'running' &&",
+			"replacement": "true",
+			"reason": "an open suite or case already implies a running bundle and run"
+		},
+		{
+			"file": "tools/diagnostics/managed_http_pac_xctest_evidence.cjs",
+			"line": 105,
+			"column": 5,
+			"mutator": "LogicalOperator",
+			"source": "root === 'running' &&",
+			"replacement": "root === 'running' || bundle === 'running'",
+			"reason": "an open suite or case already implies a running bundle and run"
+		},
+		{
+			"file": "tools/diagnostics/managed_http_pac_xctest_evidence.cjs",
+			"line": 106,
+			"column": 6,
+			"mutator": "ConditionalExpression",
+			"source": "bundle === 'running' &&",
+			"replacement": "true",
+			"reason": "an open suite or case already implies a running bundle and run"
+		},
+		{
+			"file": "tools/diagnostics/managed_http_pac_xctest_evidence.cjs",
+			"line": 115,
+			"column": 12,
+			"mutator": "ConditionalExpression",
+			"source": "require(root === 'running' && finish[1] === active && finish[2] === 'passed');",
+			"replacement": "true",
+			"reason": "an open suite or case already implies a running bundle and run"
+		},
+		{
+			"file": "tools/diagnostics/managed_http_pac_xctest_evidence.cjs",
+			"line": 122,
+			"column": 3,
+			"mutator": "ConditionalExpression",
+			"source": "bundle === 'after' &&",
+			"replacement": "true",
+			"reason": "the states required before imply each of these at the end"
+		},
+		{
+			"file": "tools/diagnostics/managed_http_pac_xctest_evidence.cjs",
+			"line": 123,
+			"column": 3,
+			"mutator": "ConditionalExpression",
+			"source": "summary === null &&",
+			"replacement": "true",
+			"reason": "the states required before imply each of these at the end"
+		},
+		{
+			"file": "tools/diagnostics/managed_http_pac_xctest_evidence.cjs",
+			"line": 124,
+			"column": 3,
+			"mutator": "ConditionalExpression",
+			"source": "suite === null &&",
+			"replacement": "true",
+			"reason": "the states required before imply each of these at the end"
+		},
+		{
+			"file": "tools/diagnostics/managed_http_pac_xctest_evidence.cjs",
+			"line": 125,
+			"column": 3,
+			"mutator": "ConditionalExpression",
+			"source": "active === null &&",
+			"replacement": "true",
+			"reason": "the states required before imply each of these at the end"
+		},
+		{
+			"file": "tools/diagnostics/managed_http_pac_xctest_evidence.cjs",
+			"line": 126,
+			"column": 3,
+			"mutator": "ConditionalExpression",
+			"source": "opened.size === Object.keys(methods).length &&",
+			"replacement": "true",
+			"reason": "the states required before imply each of these at the end"
+		},
+		{
 			"file": "tools/diagnostics/windows_group7_trace.cjs",
 			"line": 61,
 			"column": 40,

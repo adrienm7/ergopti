@@ -389,3 +389,21 @@ test('a failed or skipped case also breaks the serial cohort', () => {
 		assert.deepEqual(errors(lines), ['incomplete-failed-or-skipped', 'serial-native-cohort']);
 	}
 });
+
+test('a suite or the bundle closes once', () => {
+	const transcript = () => [...SHAPES, ...h.run(COHORT)];
+	// A closing line with the count line XCTest prints after it.
+	const closing = (lines, name) => {
+		const at = lines.findIndex((line) => line.startsWith(`Test Suite '${name}' passed`));
+		return { at, block: lines.slice(at, at + 2) };
+	};
+	const reopened = transcript();
+	const suite = closing(reopened, 'ManagedHTTPWireTests');
+	const opening = reopened.find((line) => line.startsWith("Test Suite 'ManagedHTTPWireTests' s"));
+	reopened.splice(suite.at + 2, 0, opening, ...suite.block);
+	assert.deepEqual(errors(reopened), ['serial-native-cohort']);
+	const twice = transcript();
+	const bundle = closing(twice, 'ErgoptiPlusPackageTests.xctest');
+	twice.splice(bundle.at + 2, 0, ...bundle.block);
+	assert.deepEqual(errors(twice), ['serial-native-cohort']);
+});
