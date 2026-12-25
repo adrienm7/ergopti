@@ -199,7 +199,7 @@ _HsTplRawValue(Context, Node) {
 	if (Name == "lorem")
 		return _HsTplLorem(Context, Node.n)
 	if (Name == "calc") {
-		Result := HsTplCalcRun(Node.expression, Context.Registry.Limits["calc_integer_max"])
+		Result := HsTplCalcRun(Node.expression)
 		if (Result == "")
 			throw HsTplRefusal("calc_error", , Name)
 		return Result
