@@ -39,6 +39,12 @@ local function timing_cases()
 		end
 	end)
 
+	helpers.it("(metrics-walker) accepts a timing of one millisecond", function()
+		local timings = {}
+		for key in pairs(World.TIMINGS) do timings[key] = 1 end
+		helpers.assert_type(World.walker(timings).walk_typing, "function")
+	end)
+
 	helpers.it("(metrics-walker) takes the hour and five-minute slot from the timestamp itself", function()
 		local slot = require("metrics.engine.walker.walker").timestamp_slot
 		helpers.assert_eq(slot("2026-03-04 14:27:09"), { hour = "14", min5 = "14:25" })
@@ -113,6 +119,13 @@ local function word_cases()
 		world.walk({ { "c", 2000 }, { "d", 100 }, { " ", 100 } })
 		helpers.assert_eq(world.tokens("ngram_words"), { "ab", "cd" })
 		helpers.assert_eq(world.tokens("ngram_word_bigrams"), {})
+		helpers.assert_eq({ world.gram("ngram_words", "cd").c, world.gram("ngram_words", "cd").e }, { 1, 0 })
+	end)
+
+	helpers.it("(metrics-walker) pairs words across a doubled separator", function()
+		local world = World.new()
+		world.walk(World.typed("a  b "))
+		helpers.assert_eq(world.tokens("ngram_word_bigrams"), { "a b" })
 	end)
 end
 
@@ -133,6 +146,12 @@ local function activity_cases()
 		local day = world.day()
 		helpers.assert_eq({ day.chars, day.time_ms, day.think_time_ms, day.pauses, day._category_seed }, { 2, 300, 301, 1, 0 })
 		helpers.assert_eq({ day.date, day.app }, { World.DATE, World.APP })
+	end)
+
+	helpers.it("(metrics-walker) counts no time for a keystroke without a delay", function()
+		local world = World.new()
+		world.walk({ { "a" } })
+		helpers.assert_eq({ world.day().time_ms, world.day().chars }, { 0, 1 })
 	end)
 
 	helpers.it("(metrics-walker) fills the hour and five-minute rows from the entry timestamp", function()
@@ -255,6 +274,13 @@ local function record_cases()
 		helpers.assert_eq({ sessions.count_total, sessions.durations }, { 1, { 1201 } })
 	end)
 
+	helpers.it("(metrics-walker) opens a burst and a session on one keystroke", function()
+		local world = World.new()
+		world.walk({ { "a", 100 } })
+		helpers.assert_eq(world.ctx.current_burst, { char_count = 1, sum_delays = 0, sum_delays_sq = 0, max_delay = 0 })
+		helpers.assert_eq(world.ctx.current_session, { char_count = 1, total_ms = 0 })
+	end)
+
 	helpers.it("(metrics-walker) keeps the longest pause of the open burst", function()
 		local world = World.new()
 		world.walk({ { "a", 0 }, { "b", 400 }, { "c", 100 } })
@@ -264,6 +290,9 @@ local function record_cases()
 	helpers.it("(metrics-walker) cuts sessions on the driver's uncapped gap", function()
 		local world = World.new()
 		local asked = {}
+		world.walk({ { "z", 100 }, { "z", 100 } }, nil, nil, function(index) return index == 2 and 5000 or 1 end)
+		helpers.assert_eq(world.ctx.current_session, { char_count = 2, total_ms = 100 }, "a gap at the limit continues")
+		world = World.new()
 		world.walk(World.typed("abc"), nil, nil, function(index, delay)
 			asked[#asked + 1] = { index, delay }
 			return index == 3 and 9000 or 1
@@ -282,6 +311,9 @@ local function record_cases()
 		world.walk(events)
 		helpers.assert_eq({ world.row("ergo").same_finger_streak_max, world.row("ergo").same_hand_streak_max }, { 3, 3 })
 		helpers.assert_eq({ world.ctx.same_finger_run, world.ctx.same_hand_run, world.ctx.last_finger }, { 3, 3, "r_idx" })
+		world.walk({ { "y", 100, { f = "l_idx" } } })
+		helpers.assert_eq({ world.row("ergo").same_finger_streak_max, world.row("ergo").same_hand_streak_max }, { 3, 3 },
+			"a shorter run does not replace the longest")
 		world.walk({ { "x", 100 } })
 		helpers.assert_eq({ world.ctx.same_finger_run, world.ctx.same_hand_run, world.ctx.last_finger }, { 0, 0, nil })
 	end)
@@ -296,9 +328,9 @@ local function record_cases()
 
 	helpers.it("(metrics-walker) counts a key the keyboard repeated", function()
 		local world = World.new()
-		world.walk({ { "a", 40 }, { "a", 50 }, { "a", 51 }, { "a", 0 }, { "b", 10 } })
+		world.walk({ { "a", 40 }, { "a", 50 }, { "a", 1 }, { "a", 51 }, { "a", 0 }, { "b", 10 } })
 		helpers.assert_eq(world.row("ergo"), { date = World.DATE, app = World.APP, same_finger_streak_max = 0,
-			same_hand_streak_max = 0, auto_repeat_count = 1, focus_to_first_key_sum_ms = 0, focus_to_first_key_count = 0 })
+			same_hand_streak_max = 0, auto_repeat_count = 2, focus_to_first_key_sum_ms = 0, focus_to_first_key_count = 0 })
 	end)
 
 	helpers.it("(metrics-walker) remembers the last fifty delays for a generated correction", function()
