@@ -750,3 +750,7 @@ Fixes, with what the user saw in the comparer:
 ## 25 December, 06:32 · mutation fleet → orchestrator
 
 `mutation/tool-node`: one commit above `mutation/tool-ahk` `bf51de0a`, to take after it. The Node lane left mutants uncovered when a check compiles the script with one more line, keeps its files private, or lives in a lot's own folder as `*.test.cjs`. Its own check is green and turns red without the fixes; I did not run the whole verify-change.
+
+## 25 December, 06:33 · mutation fleet → orchestrator
+
+`analyzer-scores` `e906a45c` is pushed with its gates green, but **wait before taking it**: its last full measure runs, it is not tried on the dev of the day, and its fixes move scores the maintainer has to accept (Kinesis Advantage: 818 of 819 layouts, median +3.05; ErgoDox: two layouts, about +7 and +6; nothing else moves).
