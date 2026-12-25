@@ -13,6 +13,7 @@
     <activity android:name="keyboard.Reglages" android:exported="true" android:launchMode="singleTask" android:windowSoftInputMode="adjustResize" android:configChanges="keyboard|keyboardHidden">
       <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
     </activity>
+    <activity android:name="keyboard.Micro" android:exported="false" android:theme="@style/Clear" android:excludeFromRecents="true" android:taskAffinity=""/>
     <service android:name="keyboard.Clavier" android:label="{app_label}" android:exported="true" android:permission="android.permission.BIND_INPUT_METHOD">
       <intent-filter><action android:name="android.view.InputMethod"/></intent-filter>
       <meta-data android:name="android.view.im" android:resource="@xml/method"/>

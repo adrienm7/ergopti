@@ -15,8 +15,8 @@ final class Center {
 	static final String[][] MODELS = {
 		{
 			"Effacer et se déplacer",
-			"À gauche ce qui va vers la gauche, à droite vers la droite : par mot, puis par lettre",
-			"-/word:1.5,deleteword:1.5/back:1.5,delete:1.5/wordleft:1.5,wordright:1.5/left:1,updown:1,right:1",
+			"À gauche vers la gauche, à droite vers la droite ; ce qui sert le plus est en bas",
+			"all:3/left:1,updown:1,right:1/wordleft:1.5,wordright:1.5/word:1.5,deleteword:1.5/back:1.5,delete:1.5",
 		},
 		{
 			"Flèches et suppressions",
@@ -168,6 +168,12 @@ final class Center {
 			end = Math.max(end, k.x + k.w);
 		}
 		return best;
+	}
+
+	/** The first model, without the key that stands beside the digits when they are hidden. */
+	static String usual(boolean digits) {
+		String s = MODELS[0][2];
+		return digits ? s : s.substring(s.indexOf('/') + 1);
 	}
 
 	/** Whether these rows remove a letter and a word, so that the last row need not. */

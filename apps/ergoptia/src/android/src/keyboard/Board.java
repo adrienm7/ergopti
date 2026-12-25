@@ -317,11 +317,23 @@ final class Board {
 	 * five columns on the left, the rest on the right.
 	 */
 	static Board compact(Layout l, float gap, boolean digits, String bottom, String last, String middle) {
-		return compact(l, gap, digits, bottom, last, middle, "");
+		return compact(l, gap, digits, bottom, last, middle, "", "");
 	}
 
-	/** The same, with a column of keys before the letters: `side`, a row of Bottom read from top to bottom. */
-	static Board compact(Layout l, float gap, boolean digits, String bottom, String last, String middle, String side) {
+	/**
+	 * The same, with a column of keys before the letters: `side`, a row of Bottom read from top to bottom. The keys of
+	 * `zero` fill what the digits leave at their right, so that each digit is one key wide; none, and the digits widen.
+	 */
+	static Board compact(
+		Layout l,
+		float gap,
+		boolean digits,
+		String bottom,
+		String last,
+		String middle,
+		String side,
+		String zero
+	) {
 		Board b = new Board();
 		List<Bottom.Cell> before = Bottom.parse(side);
 		float edge = before.isEmpty() ? 0 : 1;
@@ -343,8 +355,13 @@ final class Board {
 		if (mid != null && !middle.equals("center")) cols = Math.max(cols, 11 + shift);
 		if (show) cols++;
 		if (digits) {
-			float u = split ? 1 : (float) cols / 10,
-				v = split ? (cols - HAND) / 5f : u;
+			List<Bottom.Cell> then = Bottom.parse(zero);
+			int spare = shift > 0 ? 0 : Math.min(cols - 10, then.size());
+			float u = split ? 1 : (float) (cols - spare) / 10,
+				v = split ? (cols - spare - HAND) / 5f : u;
+			for (int i = 0; i < spare; i++) b
+				.put(Bottom.kind(then.get(i).id), then.get(i).text, cols - spare + i + gap, 1)
+				.label = then.get(i).label;
 			for (int i = 0; i < 10; i++) b.put(TEXT, SYM[0][i], i < 5 ? i * u : 5 * u + gap + (i - 5) * v, i < 5 ? u : v);
 			b.rows++;
 		}

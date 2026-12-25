@@ -164,6 +164,11 @@ public class Clavier
 		refresh();
 		fond.live(true);
 		captures.start();
+		if (micro > 0 && checkSelfPermission(Dictee.PERMISSION) == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+			boolean soon = SystemClock.elapsedRealtime() - micro < MICRO_MS;
+			micro = 0;
+			if (soon && !secret) voice();
+		}
 	}
 
 	/** Whether addresses are recognized, whether this field asks for one or for a site, and whether it may be learnt from. */
@@ -528,7 +533,8 @@ public class Clavier
 				new Tip("", notice, null) {
 					public void run() {
 						notice = "";
-						done();
+						if (toFix) page(Reglages.VOICE);
+						else done();
 					}
 				}
 			);
@@ -906,6 +912,33 @@ public class Clavier
 		done();
 	}
 
+	/** Whether a tap on the message opens the page that settles it. */
+	private boolean toFix;
+	/** When the microphone was asked for: the dictation starts by itself once it is allowed, if the keyboard is back soon. */
+	private long micro;
+	private static final long MICRO_MS = 60000;
+
+	@Override
+	public void ask() {
+		micro = SystemClock.elapsedRealtime();
+		Micro.ask(this);
+	}
+
+	@Override
+	public void fix(String message) {
+		said(message);
+		toFix = true;
+	}
+
+	private void page(int page) {
+		requestHideSelf(0);
+		startActivity(
+			new android.content.Intent(this, Reglages.class)
+				.putExtra(Reglages.PAGE, page)
+				.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+		);
+	}
+
 	private boolean led;
 
 	/** A space before what was heard when it follows a word. */
@@ -924,6 +957,7 @@ public class Clavier
 	@Override
 	public void said(String message) {
 		notice = message;
+		toFix = false;
 		if (message.isEmpty() || !dictee.on()) {
 			view.listening = false;
 			led = false;

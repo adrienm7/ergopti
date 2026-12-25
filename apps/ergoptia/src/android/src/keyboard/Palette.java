@@ -92,6 +92,10 @@ final class Palette {
 		return THEMES.length - (Build.VERSION.SDK_INT >= 31 ? 0 : 1);
 	}
 
+	/** How far the keys that write nothing stand from the letters: to the background under 0, to the text above it. */
+	static final String COMMANDS = "commands";
+	static final int DARKER = -60;
+	private static final float LIGHTEST = .35f;
 	/** How much of the accent the Enter key takes, in percent. */
 	static final int VIVID = 100,
 		VIVID_LEAST = 20;
@@ -161,24 +165,23 @@ final class Palette {
 		} else if (tinted) {
 			p.back = Color.HSVToColor(new float[] { HUES[hue][0], .77f, .22f });
 			p.key = Color.HSVToColor(new float[] { HUES[hue][0], .62f, .33f });
-			p.special = mix(p.key, p.back, .45f);
 			p.ink = WHITE;
 		} else if (night) {
 			p.back = mix(neutral, WHITE, .04f);
 			p.key = mix(neutral, WHITE, .17f);
-			p.special = mix(neutral, WHITE, .10f);
 			p.ink = mix(neutral, WHITE, .95f);
 		} else {
 			p.back = mix(neutral, WHITE, .88f);
 			p.key = WHITE;
-			p.special = mix(neutral, WHITE, .78f);
 			p.ink = neutral;
 		}
+		int shade = s.getInt(COMMANDS, DARKER);
+		if (!own) p.special = shade < 0 ? mix(p.key, p.back, -shade / 100f) : mix(p.key, p.ink, (LIGHTEST * shade) / 100f);
 		p.accent = accent;
 		p.accentInk = ink(accent);
 		p.deep = readable(accent, WHITE, DEEP);
 		p.vivid = mix(p.key, p.deep, s.getInt("vivid", VIVID) / 100f);
-		p.pale = mix(WHITE, accent, .16f);
+		p.pale = mix(WHITE, accent, .1f);
 		p.paleInk = readable(accent, p.pale, TEXT);
 		int enter = mix(p.key, accent, .32f);
 		for (float t = .3f; t > 0 && contrast(readable(p.ink, enter, TEXT), enter) < TEXT; t -= .04f) enter = mix(

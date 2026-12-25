@@ -140,7 +140,11 @@ final class KeyboardView extends View {
 	private Typeface face, bold;
 	private boolean capitals, bumps, named, geared;
 	private float round, space, lines, scale, below;
-	private boolean second;
+	/** What the corners of a letter key recall: the Shift sign of a punctuation, AltGr, and Shift with AltGr. */
+	static final String CORNER_SHIFT = "cornerShift",
+		CORNER_ALT = "cornerAlt",
+		CORNER_BOTH = "cornerBoth";
+	private boolean cornerShift, cornerAlt, cornerBoth;
 	private int solid;
 	private static final String[] ACCENTS = { "aàâäæáãå", "eéèêë", "iîïíì", "oôöœóòõ", "uùûüú", "cç", "nñ", "yÿý", "sß" };
 
@@ -435,7 +439,8 @@ final class KeyboardView extends View {
 						row,
 						last,
 						s.getString("middle" + e, "right"),
-						mode.edge(s)
+						mode.edge(s),
+						mode.zero(s)
 					)
 				: shape.equals("iso") || shape.equals("ansi")
 					? Board.iso(layout, gap, digits, row, shape.equals("ansi"), hidden)
@@ -471,8 +476,11 @@ final class KeyboardView extends View {
 		space = (s.getInt("space", SPACE) * dp) / 2;
 		lines = (s.getInt("lines", LINES) * dp) / 2;
 		scale = s.getInt("text", 100) / 100f;
-		second = s.getBoolean("second", true);
-		solid = (s.getInt("solid", 100) * 255) / 100;
+		cornerShift = s.getBoolean(CORNER_SHIFT, true);
+		cornerAlt = s.getBoolean(CORNER_ALT, false);
+		cornerBoth = s.getBoolean(CORNER_BOTH, false);
+		// Only a picture behind the keys is worth showing through them.
+		solid = s.getString("back", "").isEmpty() ? 255 : (s.getInt("solid", 100) * 255) / 100;
 	}
 
 	/** The colors of the theme; they need no size, so what stands behind the keys can ask for them first. */
@@ -583,7 +591,7 @@ final class KeyboardView extends View {
 			if (letter || !dress.bare || hit) key(
 				c,
 				r,
-				on || hit ? fill : see(fill),
+				on || hit || k.kind == Board.STAR || k.kind == Board.ENTER ? fill : see(fill),
 				on || hit,
 				k.kind == Board.STAR || k.kind == Board.ENTER,
 				!letter && dress.pill
@@ -601,13 +609,16 @@ final class KeyboardView extends View {
 				boolean fades = dead != null && then == null && !on;
 				if (then != null) isDead = Layout.isDead(then);
 				String s = k.label != null && !k.label.isEmpty() ? k.label : layout.show(then == null ? v : then),
-					a = second && dead == null && alt == 0 && k.kind == Board.CHAR ? layout.show(layout.at(k.code, 2)) : "",
+					a = cornerAlt && dead == null && alt == 0 && k.kind == Board.CHAR ? layout.show(layout.at(k.code, 2)) : "",
+					both = cornerBoth && dead == null && lv < 3 && k.kind == Board.CHAR ? layout.show(layout.at(k.code, 3)) : "",
 					u = "";
 				String b0 = layout.at(k.code == null ? "" : k.code, 0),
 					b1 = k.kind == Board.CHAR ? layout.at(k.code, 1) : null;
-				if (second && dead == null && lv == 0 && b1 != null && !Layout.letter(b0) && !layout.show(b1).equals(s)) u =
-					layout.show(b1);
+				if (
+					cornerShift && dead == null && lv == 0 && b1 != null && !Layout.letter(b0) && !layout.show(b1).equals(s)
+				) u = layout.show(b1);
 				if (a.equals(s)) a = "";
+				if (both.equals(s) || both.equals(a)) both = "";
 				boolean small = r.width() < 30 * dp;
 				if (capitals && then == null && Layout.letter(v)) s = Hotstrings.upper(s);
 				if (bumps && (code(k, "KeyF") || code(k, "KeyJ"))) {
@@ -626,6 +637,7 @@ final class KeyboardView extends View {
 				);
 				float t = Math.max(11 * dp, r.height() * .24f);
 				if (!a.isEmpty() && !small) text(c, a, r.right - 8 * dp, r.bottom - 9 * dp, t, 14 * dp, colors.dim, false);
+				if (!both.isEmpty() && !small) text(c, both, r.right - 8 * dp, r.top + 9 * dp, t, 14 * dp, colors.dim, false);
 				if (!u.isEmpty() && !small) text(c, u, r.left + 8 * dp, r.top + 9 * dp, t, 14 * dp, colors.dim, false);
 			} else if (k.kind == Board.SPACE) text(c, layout.name, x, y, 13 * dp, w, colors.dim, false);
 			else if ((k.kind == Board.ALT && !third.equals(THIRDS[0])) || k.kind == Board.PAGE || k.kind == Board.STAR) text(

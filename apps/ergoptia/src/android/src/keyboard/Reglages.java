@@ -209,10 +209,16 @@ public final class Reglages
 	}
 
 	/** Asks, from the keyboard, for the list of layouts and its search. */
-	static final String CHOOSE = "choose";
+	static final String CHOOSE = "choose",
+		PAGE = "page";
 
 	private void choose(Intent i) {
-		if (i == null || !i.getBooleanExtra(CHOOSE, false)) return;
+		if (i == null) return;
+		if (i.hasExtra(PAGE)) {
+			show(i.getIntExtra(PAGE, MENU));
+			i.removeExtra(PAGE);
+		}
+		if (!i.getBooleanExtra(CHOOSE, false)) return;
 		i.removeExtra(CHOOSE);
 		show(LAYOUTS);
 		list();
@@ -594,6 +600,15 @@ public final class Reglages
 			again
 		);
 		ui.toggle("Rangée des chiffres", "Masquée, les chiffres restent sur la touche ?⁠123", "digits" + e, true);
+		if (compact) ui.choice(
+			"À droite du 0",
+			"Chaque chiffre garde alors la largeur d’une touche",
+			"zero" + e,
+			Mode.ZEROS,
+			Mode.ZERO_NAMES,
+			Mode.ZEROS[0],
+			null
+		);
 		String[] ids = compact ? Board.LAST : new String[] { "show", "hide" },
 			names = compact ? Board.lastNames(Store.layout(this)) : new String[] { "Affichée", "Masquée" };
 		ui.choice(
@@ -614,7 +629,7 @@ public final class Reglages
 			"right",
 			null
 		);
-		reset("shape", "digits", "last", "dead", "middle");
+		reset("shape", "digits", "zero", "last", "dead", "middle");
 	}
 
 	/** Forgets these settings for the state shown. */
@@ -971,6 +986,15 @@ public final class Reglages
 			color("Autre couleur d’accent", "cHot", picture.colors.accent);
 		}
 		ui.slider("Force de l’accent sur Entrée", " %", "vivid", Palette.VIVID, Palette.VIVID_LEAST, 100, 1);
+		if (!Palette.theme(prefs).equals("custom")) ui.slider(
+			"Teinte des touches de commande",
+			"",
+			Palette.COMMANDS,
+			Palette.DARKER,
+			-100,
+			100,
+			10
+		);
 		if (Palette.theme(prefs).equals("custom")) {
 			ui.card("Mes couleurs", "Une palette, puis chaque couleur au besoin.");
 			presets();
@@ -1009,8 +1033,8 @@ public final class Reglages
 				}
 			);
 			ui.slider("Assombrir le fond", " %", "veil", 25, 0, 90, 1);
+			ui.slider("Opacité des touches", " %", "solid", 100, 0, 100, 1);
 		}
-		ui.slider("Opacité des touches", " %", "solid", 100, 0, 100, 1);
 	}
 
 	private void style() {
@@ -1024,9 +1048,15 @@ public final class Reglages
 		ui.toggle("Lettres grasses", "", "heavy", false);
 		ui.toggle("Toujours en capitales", "Sur le dessin seulement", "capitals", false);
 		ui.slider("Taille des lettres", " %", "text", 100, 70, 140, 5);
-		ui.toggle("Symboles dans les coins", "AltGr en bas à droite, Majuscule en haut à gauche", "second", true);
 		ui.toggle("Grossir la touche appuyée", "", "bubble", true);
 		ui.toggle("Repères sous les index", "Le petit trait des claviers d’ordinateur", "bumps", false);
+		ui.card(
+			"Symboles dans les coins",
+			"Ce que la touche écrit sur les autres couches. Moins il y en a, plus le clavier est calme."
+		);
+		ui.toggle("Signes avec Majuscule", "En haut à gauche, sur la ponctuation", KeyboardView.CORNER_SHIFT, true);
+		ui.toggle("Signes avec AltGr", "En bas à droite", KeyboardView.CORNER_ALT, false);
+		ui.toggle("Signes avec Majuscule et AltGr", "En haut à droite", KeyboardView.CORNER_BOTH, false);
 	}
 
 	/** Lays views in rows of the same number of places. */

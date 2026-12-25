@@ -47,7 +47,7 @@ final class Dress {
 			if (active) return new Dress(p.deep, Palette.WHITE, false, false);
 			if (enter) return on(p, p.vivid, false);
 			if (star) return new Dress(p.pale, p.paleInk, false, false);
-			return space ? new Dress(p.key, p.ink, false, false) : on(p, Palette.mix(p.special, p.accent, .09f), false);
+			return space ? new Dress(p.key, p.ink, false, false) : on(p, Palette.mix(p.special, p.accent, .04f), false);
 		}
 		if (style.equals("quiet")) {
 			if (active) return new Dress(p.deep, Palette.WHITE, false, false);

@@ -38,7 +38,9 @@ enum Mode {
 
 	/** The keys between the hands, and those of the left edge. */
 	String center(SharedPreferences p) {
-		return this == WHOLE ? "" : p.getString("center" + key, this == SPLIT ? Center.MODELS[0][2] : "");
+		return this == WHOLE
+			? ""
+			: p.getString("center" + key, this == SPLIT ? Center.usual(p.getBoolean("digits" + key, true)) : "");
 	}
 
 	/** The last row; until the user changes it, it leaves Backspace to the keys between the hands when they have it. */
@@ -49,6 +51,14 @@ enum Mode {
 	String edge(SharedPreferences p) {
 		return p.getString("edge" + key, this == SPLIT ? Bottom.SIDE : "");
 	}
+
+	/** The keys at the right of 0 (Bottom), and the choices for them. */
+	String zero(SharedPreferences p) {
+		return p.getString("zero" + key, ZEROS[0]);
+	}
+
+	static final String[] ZEROS = { "undo,redo", "clips,paste", "emoji,voice", "" },
+		ZERO_NAMES = { "Annuler", "Presse-papiers", "Emojis", "Rien, les chiffres s’élargissent" };
 
 	String shape(SharedPreferences p) {
 		return p.getString("shape" + key, shape);

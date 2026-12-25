@@ -11,7 +11,7 @@ final class Bottom {
 	/** The same while the keys between the hands already erase: what they leave free goes to emojis and dictation. */
 	static final String HANDS_FREE = "alt,shift,star,space:3,|,space:3,emoji,voice,enter";
 	/** The column at the left edge of a wide keyboard, from top to bottom. */
-	static final String SIDE = "undo,cut,copy,paste";
+	static final String SIDE = "clips,cut,copy,paste";
 	/** One keyboard across a wide screen: what removes after the cursor on the right, the arrows on the left. */
 	static final String WIDE = "alt,shift,left,right,star,space:3,back,word,delete,deleteword,enter";
 	static final String COMPACT = "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4";

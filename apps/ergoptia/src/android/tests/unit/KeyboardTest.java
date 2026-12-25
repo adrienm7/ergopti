@@ -685,8 +685,6 @@ public class KeyboardTest {
 	@Config(qualifiers = "w390dp-h860dp-notnight-480dpi")
 	public void voice() throws Exception {
 		start(1170);
-		k.voice();
-		Assert.assertTrue(bar(), bar().contains("Autorise le micro"));
 		Shadows.shadowOf(RuntimeEnvironment.getApplication()).grantPermissions(Dictee.PERMISSION);
 		org.robolectric.shadows.ShadowSpeechRecognizer.setIsOnDeviceRecognitionAvailable(true);
 		chars("x");
@@ -1758,5 +1756,108 @@ public class KeyboardTest {
 		lay();
 		at(Board.BACK, null);
 		at(Board.WORD, null);
+	}
+
+	/** The dictation key asks for the microphone itself, then listens as soon as it is allowed. */
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
+	public void microAsked() throws Exception {
+		start(1170);
+		org.robolectric.shadows.ShadowApplication app = Shadows.shadowOf(
+			(android.app.Application) RuntimeEnvironment.getApplication()
+		);
+		k.voice();
+		android.content.Intent i = app.getNextStartedActivity();
+		Assert.assertEquals(Micro.class.getName(), i.getComponent().getClassName());
+		Micro m = Robolectric.buildActivity(Micro.class).setup().get();
+		Assert.assertEquals(Dictee.PERMISSION, Shadows.shadowOf(m).getLastRequestedPermission().requestedPermissions[0]);
+		// Refused for good, Android does not even ask: its own page of the application opens.
+		m.onRequestPermissionsResult(1, new String[] { Dictee.PERMISSION }, new int[] { -1 });
+		Assert.assertTrue(m.isFinishing());
+		Assert.assertEquals(
+			android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+			Shadows.shadowOf(m).getNextStartedActivity().getAction()
+		);
+
+		app.grantPermissions(Dictee.PERMISSION);
+		k.onStartInputView(k.i, false);
+		Assert.assertTrue(bar(), v.listening || bar().contains("Aucune dictée"));
+		if (!v.listening) {
+			v.tips.get(0).run();
+			Assert.assertEquals(Reglages.VOICE, app.getNextStartedActivity().getIntExtra(Reglages.PAGE, -1));
+		}
+	}
+
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
+	public void corners() throws Exception {
+		start(1170);
+		Store.prefs(k).edit().putBoolean("caps", false).commit();
+		v.shift = 0;
+		Bitmap[] drawn = new Bitmap[3];
+		for (int i = 0; i < drawn.length; i++) {
+			Store.prefs(k)
+				.edit()
+				.putBoolean(KeyboardView.CORNER_ALT, i > 0)
+				.putBoolean(KeyboardView.CORNER_BOTH, i > 1)
+				.commit();
+			ShadowLooper.idleMainLooper();
+			lay();
+			shot(fr, "corners_" + i);
+			drawn[i] = Bitmap.createBitmap(v.getWidth(), v.getHeight(), Bitmap.Config.ARGB_8888);
+			v.draw(new Canvas(drawn[i]));
+		}
+		Assert.assertFalse(drawn[0].sameAs(drawn[1]));
+		Assert.assertFalse(drawn[1].sameAs(drawn[2]));
+	}
+
+	/** Each digit is one key wide, folded and open, with a key at the right of 0. */
+	private void digitsFit(String w) throws Exception {
+		Board b = (Board) g("board");
+		float undo = -1,
+			last = -1;
+		for (Board.Key q : b.keys) {
+			if (q.kind == Board.UNDO && q.y == 0) undo = q.x;
+			if (q.kind == Board.TEXT && q.code.matches("[0-9]")) {
+				Assert.assertEquals(w + q.code, 1, q.w, .001f);
+				if (q.code.equals("0")) last = q.x;
+			}
+		}
+		Assert.assertEquals(w, last + 1, undo, .001f);
+		shot(fr, "digits_" + w);
+	}
+
+	@Test
+	@Config(qualifiers = "w700dp-h780dp-night-420dpi")
+	public void digitsOpen() throws Exception {
+		start(1838);
+		digitsFit("open");
+	}
+
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
+	public void digitsFolded() throws Exception {
+		start(1170);
+		digitsFit("folded");
+	}
+
+	/** Without a picture behind them the keys are whole, whatever an earlier picture left in the settings. */
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
+	public void wholeKeys() throws Exception {
+		start(1170);
+		Store.prefs(k).edit().putInt("solid", 40).commit();
+		ShadowLooper.idleMainLooper();
+		lay();
+		Assert.assertEquals(255, g("solid"));
+		float[] p = at(Board.STAR, null);
+		for (String back : new String[] { "", "image" }) {
+			Store.prefs(k).edit().putString("back", back).commit();
+			ShadowLooper.idleMainLooper();
+			lay();
+			Bitmap b = Bitmap.createBitmap(v.getWidth(), v.getHeight(), Bitmap.Config.ARGB_8888);
+			v.draw(new Canvas(b));
+			Assert.assertEquals(v.colors.pale, b.getPixel((int) p[0] - 50, (int) p[1] + 40));
+		}
 	}
 }

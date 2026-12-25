@@ -20,11 +20,18 @@ final class Dictee implements RecognitionListener {
 	interface Host {
 		void heard(String text, boolean end);
 		void said(String message);
+		/** The microphone has to be allowed first. */
+		void ask();
+		/** Something has to be set before the engine can listen. */
+		void fix(String message);
 	}
 
 	static final String LOCAL = "local",
 		SYSTEM = "system",
 		PERMISSION = "android.permission.RECORD_AUDIO";
+	/** SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED and ERROR_LANGUAGE_UNAVAILABLE, named since Android 12. */
+	private static final int NO_LANGUAGE = 12,
+		LANGUAGE_AWAY = 13;
 	private final Context c;
 	private final Host host;
 	private SpeechRecognizer r;
@@ -66,16 +73,22 @@ final class Dictee implements RecognitionListener {
 			return;
 		}
 		if (c.checkSelfPermission(PERMISSION) != PackageManager.PERMISSION_GRANTED) {
-			host.said("Autorise le micro dans les réglages du clavier");
+			host.ask();
 			return;
 		}
-		String e = engine(c);
+		start(engine(c));
+	}
+
+	private String engine;
+
+	private void start(String e) {
+		engine = e;
 		if (e.equals(LOCAL) && !local(c)) {
-			host.said("Ce téléphone n’a pas de dictée locale : choisis un autre moteur");
+			host.fix("Pas de dictée locale : choisir un moteur");
 			return;
 		}
 		if (e.equals(SYSTEM) && !SpeechRecognizer.isRecognitionAvailable(c)) {
-			host.said("Aucune dictée sur ce téléphone");
+			host.fix("Aucune dictée sur ce téléphone");
 			return;
 		}
 		stop();
@@ -125,17 +138,29 @@ final class Dictee implements RecognitionListener {
 	@Override
 	public void onError(int e) {
 		stop();
+		// The phone's own engine lacks this language, and the user chose none: Android's usual one may know it.
+		if (
+			(e == NO_LANGUAGE || e == LANGUAGE_AWAY) &&
+			engine.equals(LOCAL) &&
+			!Store.prefs(c).contains("dictation") &&
+			SpeechRecognizer.isRecognitionAvailable(c)
+		) {
+			start(SYSTEM);
+			return;
+		}
 		host.heard("", true);
+		if (e == NO_LANGUAGE || e == LANGUAGE_AWAY) {
+			host.fix("Langue absente de ce moteur : en choisir un autre");
+			return;
+		}
 		host.said(
 			e == SpeechRecognizer.ERROR_NO_MATCH || e == SpeechRecognizer.ERROR_SPEECH_TIMEOUT
 				? "Rien entendu"
 				: e == SpeechRecognizer.ERROR_NETWORK || e == SpeechRecognizer.ERROR_NETWORK_TIMEOUT
 					? "Ce moteur demande le réseau"
-					: e == 12 || e == 13
-						? "Langue à télécharger dans les réglages de dictée d’Android"
-						: e == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS
-							? "Ce moteur n’a pas accès au micro"
-							: "Dictée interrompue (erreur " + e + ")"
+					: e == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS
+						? "Ce moteur n’a pas accès au micro"
+						: "Dictée interrompue (erreur " + e + ")"
 		);
 	}
 

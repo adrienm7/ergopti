@@ -6,4 +6,6 @@
 		<item name="android:colorAccent">@color/accent</item>
 		<item name="android:windowLightStatusBar">true</item>
 	</style>
+	<!-- Lets the application below show through, while Android asks its question. -->
+	<style name="Clear" parent="android:Theme.Translucent.NoTitleBar"/>
 </resources>
