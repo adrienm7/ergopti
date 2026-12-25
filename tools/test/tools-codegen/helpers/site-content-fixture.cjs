@@ -59,6 +59,8 @@ const STUBS = {
 		'exports.translatedReadme = (english, text, rel) => ' +
 		'({ description: `${rel}|${text}|${english.of}`, sections: [`own:${rel}`] });\n',
 	[`${repoPath('{tools.lib}')}/modules.cjs`]: HEAD + 'exports.loadModules = () => F.modules;\n',
+	[`${repoPath('{tools.lib}')}/platform-status.cjs`]:
+		HEAD + "exports.PLATFORMS = ['windows', 'macos', 'linux', 'phone'];\n",
 	[`${repoPath('{tools.lib}')}/git-paths.cjs`]: HEAD + 'exports.gitPaths = () => [...F.tracked];\n',
 	[`${repoPath('{tools.test}')}/lib/js-feature-inventory.cjs`]:
 		HEAD_DEEP + 'exports.loadInventory = () => ({ checks: F.checks });\n',
@@ -260,7 +262,7 @@ const FIXTURE_DATA = {
 			}
 		],
 		parity: {
-			platform_status: { linux: { status: 'beta' } },
+			platform_status: { linux: { status: 'beta' }, phone: { status: 'draft' } },
 			reasons: { 'why.later': { kind: 'not_yet' }, 'why.impossible': { kind: 'os_limit' } },
 			unowned: { linux: { 'p.unowned': { finding: 'F-1' } } }
 		}

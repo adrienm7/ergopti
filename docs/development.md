@@ -51,7 +51,7 @@ The installer is idempotent; any pre-existing `~/.hammerspoon/init.lua` is backe
 up first. **Don't run stock Hammerspoon and the bundled `Ergoptia.app` at the
 same time** — they compete for the same event taps.
 
-## Linux driver (alpha)
+## Linux driver
 
 The daemon lives in [`apps/ergoptia/src/linux/`](../apps/ergoptia/src/linux/)
 (entry: `ergopti_hotstrings.lua`, launcher: `install/ergopti-hotstrings`). It runs
@@ -144,7 +144,7 @@ falls back to the TOML definitions bundled in `_shared/hotstrings/data/catalogue
 
 **4. Before trusting it on your own keyboard**
 
-The driver is alpha and has never been validated on real hardware.
+The driver is in <!-- platform-status:linux -->beta<!-- /platform-status --> and has never been validated on real hardware.
 [`HARDWARE.md`](../apps/ergoptia/src/linux/HARDWARE.md) is the checklist for
 everything CI cannot answer — capture under X11 and Wayland, the keymap dump, the
 grab, the tray — and most of it is scripted:

@@ -358,7 +358,12 @@ test('an action absent from an OS without a reason stops the build', (t) => {
 
 test('each OS shows its declared status and only its real parity gaps', (t) => {
 	const p = model(t).platforms;
-	assert.deepEqual(Object.keys(p), ['windows', 'macos', 'linux']);
+	assert.deepEqual(Object.keys(p), ['windows', 'macos', 'linux', 'phone']);
+	assert.deepEqual(
+		p.phone,
+		{ status: 'draft', gaps: [] },
+		'a platform without a column has no gap'
+	);
 	assert.equal(p.windows.status, null);
 	assert.equal(p.linux.status, 'beta');
 	assert.deepEqual(p.windows.gaps, [
@@ -403,7 +408,7 @@ test('a malformed parity declaration stops the build', async (t) => {
 		[
 			'unknown OS',
 			(f) => (f.parity.parity.platform_status.bsd = { status: 'x' }),
-			/platform_status\.bsd is no OS/
+			/platform_status\.bsd is no platform/
 		],
 		[
 			'empty status',

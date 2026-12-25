@@ -257,6 +257,10 @@
 			"description": "Ergoptia's Linux maturity from the code's platform parity matrix ({ergoptia.shared}/settings/data/features/platform_parity.toml), rendered after « Linux » as a badge (e.g. « beta ») that links to the generated list of Linux's known gaps; never typed by hand.",
 			"status": "generated"
 		},
+		"platforms.ergoptia.android.badge": {
+			"description": "Ergoptia's Android maturity, from the same single place as Linux's; rendered after « Android », never typed by hand.",
+			"status": "generated"
+		},
 		"tap_hold.ergoptia.default_activation_ms": {
 			"description": "Ergoptia's default tap-hold threshold in ms, read from the timing constants (`[tap_hold] default_activation_ms`).",
 			"status": "generated"

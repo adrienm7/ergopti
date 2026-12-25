@@ -1439,6 +1439,15 @@
 			"cmd": "node",
 			"args": ["tools/test/test-lua-and-nil-or.cjs"],
 			"repro": "npm run test:lua-and-nil-or"
+		},
+		{
+			"id": "platform-status",
+			"ordinal": 1112,
+			"name": "the maturity of the app on a platform is stated in one place, and every document and release note follows it",
+			"cmd": "node",
+			"args": ["tools/test/test-platform-status.cjs"],
+			"always": true,
+			"repro": "npm run test:platform-status"
 		}
 	]
 }

@@ -587,6 +587,12 @@ runs:
         # Read by the installed apps before they offer this release; its form is
         # fixed (_shared/updater/data/minimum_system.json).
         minimum_system="$(node tools/build/release-minimum-system.cjs line)"
+        # The maturity is stated in one place, which the site reads too.
+        linux_status="$(node tools/lib/platform-status.cjs linux --title)"
+        if [ -z "$linux_status" ]; then
+            echo "::error::Linux has no platform_status any more: reword its paragraph in the release notes."
+            exit 1
+        fi
         # The downloads come first and the changelog last, folded. A "skip to
         # downloads" link could not work: the releases list page truncates long
         # notes (the anchor after the changelog was not there), and from the
@@ -739,7 +745,7 @@ runs:
 
         **Coming from Ergopti+ (1.1.x):** the package is now \`ergoptia\` and its command \`ergoptia\`. The archive and AppImage update themselves as before. Installing the new .deb, .rpm or Arch package replaces the \`ergopti\` package and keeps your settings and your start-at-login choice. The Flatpak id is now \`fr.ergopti.Ergoptia\`: install the new bundle, copy your settings with \`cp -a ~/.var/app/org.ergopti.Ergopti/config/ergopti ~/.var/app/fr.ergopti.Ergoptia/config/\`, then run \`flatpak uninstall org.ergopti.Ergopti\`. On GNOME and KDE, log out and back in once so the desktop loads the updated focus extension. The Ergopti+ file names stay published as aliases for a transition period.
 
-        > **Alpha.** CI exercises virtual input devices, display sessions and package launches. Physical keyboard behavior and desktop-shell integration still need validation on the target distribution.
+        > **${linux_status}.** CI exercises virtual input devices, display sessions and package launches. Physical keyboard behavior and desktop-shell integration still need validation on the target distribution.
 
         **Installation — app:**
         1. Open the downloaded package with your distribution's software installer and install it.

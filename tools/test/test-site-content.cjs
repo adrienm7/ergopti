@@ -253,7 +253,7 @@ assert.ok(model.packages.length > 0 && model.apps.length > 0);
 			'utf8'
 		)
 	);
-	for (const os of ['windows', 'macos', 'linux']) {
+	for (const os of ['windows', 'macos', 'linux', 'android']) {
 		const platform = model.platforms[os];
 		assert.equal(platform.status, parity.platform_status?.[os]?.status ?? null, `${os}: status`);
 		for (const gap of platform.gaps)

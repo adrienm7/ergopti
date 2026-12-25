@@ -87895,7 +87895,7 @@
 			"unit": null
 		},
 		"counts.tests.js_checks": {
-			"value": 1111,
+			"value": 1112,
 			"unit": null
 		},
 		"counts.tests.linux_lua_files": {
@@ -89361,6 +89361,14 @@
 		"pinky.qwerty.en_wikipedia_1m.rest": {
 			"value": 68,
 			"unit": "%"
+		},
+		"platforms.ergoptia.android.badge": {
+			"value": "alpha",
+			"unit": null
+		},
+		"platforms.ergoptia.android.gaps.count": {
+			"value": 0,
+			"unit": null
 		},
 		"platforms.ergoptia.linux.badge": {
 			"value": "beta",

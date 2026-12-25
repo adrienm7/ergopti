@@ -38,6 +38,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
+const { PLATFORMS } = require('../lib/platform-status.cjs');
 const { writeOrCheck } = require('../lib/generated-file.cjs');
 const products = require('../lib/products.cjs');
 const competitors = require('../lib/competitors.cjs');
@@ -325,16 +326,17 @@ function platformStatus(en) {
 	const { table, parity } = platformParity.build();
 	const declared = parity.platform_status || {};
 	for (const os of Object.keys(declared))
-		if (!Object.hasOwn(OS, os))
-			throw new Error(`platform_parity.toml: platform_status.${os} is no OS`);
+		if (!PLATFORMS.includes(os))
+			throw new Error(`platform_parity.toml: platform_status.${os} is no platform`);
 	const out = {};
-	for (const os of Object.keys(OS)) {
+	for (const os of PLATFORMS) {
 		const status = declared[os] ? declared[os].status : null;
 		if (status !== null && (typeof status !== 'string' || !status))
 			throw new Error(`platform_parity.toml: platform_status.${os}.status must be a text`);
 		// A real gap: possible on that OS but not delivered (kind not_yet), or
 		// declared supported while no code of that driver reads it (unowned).
-		const gaps = table
+		// A platform outside the matrix has no row to differ on.
+		const gaps = (Object.hasOwn(OS, os) ? table : [])
 			.filter((row) => {
 				const cell = row.cells[os];
 				const kind = cell.reason_key ? parity.reasons[cell.reason_key]?.kind : null;

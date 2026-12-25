@@ -19,10 +19,14 @@ paths manifest lists it in `legacy`, which the structure gate reads.
 | `src/_shared/`    | Code, data, locales and WebView windows every driver reads                       |
 | `src/windows/`    | The Windows driver; see its [README](src/windows/README.md)                      |
 | `src/macos/`      | The macOS driver and its native launcher; see its [README](src/macos/README.md)  |
-| `src/linux/`      | The Linux driver (alpha); see its [README](src/linux/README.md)                  |
+| `src/linux/`      | The Linux driver; see its [README](src/linux/README.md)                          |
 | `src/extensions/` | Extension packs the drivers enumerate beside `src/_shared/`                      |
 | `docs/`           | Architecture, ADRs, security notes and the test strategy of the app              |
 | `old/`            | Former releases the site's version history and the layout comparisons still read |
+
+The Linux driver is in <!-- platform-status:linux -->beta<!-- /platform-status -->:
+the word comes from `[platform_status]` in
+`src/_shared/settings/data/features/platform_parity.toml`, never typed elsewhere.
 
 Some folders of `_shared/` are module mounts: generated copies of package
 code (manifest/paths.json `mounts`). Edit the package, never the mount.

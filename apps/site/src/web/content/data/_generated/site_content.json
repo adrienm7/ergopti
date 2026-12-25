@@ -39238,6 +39238,10 @@
 					"finding": null
 				}
 			]
+		},
+		"android": {
+			"status": "alpha",
+			"gaps": []
 		}
 	},
 	"comparisons": [
@@ -52496,7 +52500,7 @@
 			"fr"
 		],
 		"tests": {
-			"js_checks": 1111,
+			"js_checks": 1112,
 			"windows_ahk_files": 2581,
 			"macos_lua_files": 3875,
 			"linux_lua_files": 2153,
