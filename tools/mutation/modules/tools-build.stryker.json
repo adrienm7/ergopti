@@ -30,6 +30,78 @@
 			"reason": "every caller passes a number or null, never undefined"
 		},
 		{
+			"file": "tools/build/build-layouts-index.cjs",
+			"line": 140,
+			"column": 10,
+			"mutator": "BlockStatement",
+			"source": "} catch {",
+			"replacement": "{}",
+			"reason": "the empty catch answers undefined, which is as false as false"
+		},
+		{
+			"file": "tools/build/build-layouts-index.cjs",
+			"line": 324,
+			"column": 48,
+			"mutator": "ArrayDeclaration",
+			"source": "} else if (!(metas.get(variant).variants || []).includes(id)) {",
+			"replacement": "[\"Stryker was here\"]",
+			"reason": "no layout is named after the placeholder"
+		},
+		{
+			"file": "tools/build/build-layouts-index.cjs",
+			"line": 449,
+			"column": 41,
+			"mutator": "StringLiteral",
+			"source": "!VERSION_RE.test(extension.version || '')",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "the version pattern refuses the placeholder as it refuses the empty text"
+		},
+		{
+			"file": "tools/build/build-layouts-index.cjs",
+			"line": 627,
+			"column": 85,
+			"mutator": "StringLiteral",
+			"source": "const current = fs.existsSync(INDEX_PATH) ? fs.readFileSync(INDEX_PATH, 'utf8') : '';",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "an absent file differs from the rendered text under either placeholder"
+		},
+		{
+			"file": "tools/build/build-lua-export-host.cjs",
+			"line": 82,
+			"column": 6,
+			"mutator": "ConditionalExpression",
+			"source": "if (at === -1) return false;",
+			"replacement": "false",
+			"reason": "an index of -1 makes the first comparison fail and answer false as well"
+		},
+		{
+			"file": "tools/build/build-lua-export-host.cjs",
+			"line": 84,
+			"column": 7,
+			"mutator": "ConditionalExpression",
+			"source": "if (line === '') {",
+			"replacement": "false",
+			"reason": "for an empty line both branches compare the header line with the empty string"
+		},
+		{
+			"file": "tools/build/build-lua-export-host.cjs",
+			"line": 84,
+			"column": 16,
+			"mutator": "StringLiteral",
+			"source": "if (line === '') {",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "for an empty line both branches compare the header line with the empty string"
+		},
+		{
+			"file": "tools/build/build-lua-export-host.cjs",
+			"line": 96,
+			"column": 51,
+			"mutator": "StringLiteral",
+			"source": "const pin = JSON.parse(fs.readFileSync(PIN_PATH, 'utf8'));",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
 			"file": "tools/build/build-module-mounts.cjs",
 			"line": 133,
 			"column": 32,
@@ -57,6 +129,78 @@
 			"reason": "the two extra entries are the node and script paths, which match no option name"
 		},
 		{
+			"file": "tools/build/build-site-static.cjs",
+			"line": 121,
+			"column": 36,
+			"mutator": "ArrayDeclaration",
+			"source": "const exclude = (entry.exclude || []).map(globToRegExp);",
+			"replacement": "[\"Stryker was here\"]",
+			"reason": "no published file is named after the placeholder"
+		},
+		{
+			"file": "tools/build/build-site-static.cjs",
+			"line": 155,
+			"column": 4,
+			"mutator": "UpdateOperator",
+			"source": "count++;",
+			"replacement": "count--",
+			"reason": "the count is only tested for zero, which a countdown also leaves only when nothing matched"
+		},
+		{
+			"file": "tools/build/build-site-static.cjs",
+			"line": 157,
+			"column": 39,
+			"mutator": "StringLiteral",
+			"source": "if (entry.generated && folder.split('/').includes('*'))",
+			"replacement": "\"\"",
+			"reason": "a segment holding \"*\" is the single character \"*\", so both splits find the same"
+		},
+		{
+			"file": "tools/build/build-site-static.cjs",
+			"line": 168,
+			"column": 20,
+			"mutator": "EqualityOperator",
+			"source": ".sort((a, b) => (a.url < b.url ? -1 : 1));",
+			"replacement": "a.url <= b.url",
+			"reason": "two files never share a URL"
+		},
+		{
+			"file": "tools/build/check-elf-needed-closure.cjs",
+			"line": 95,
+			"column": 39,
+			"mutator": "ArrayDeclaration",
+			"source": "for (const name of group.sonames || []) {",
+			"replacement": "[\"Stryker was here\"]",
+			"reason": "no library is named after the placeholder"
+		},
+		{
+			"file": "tools/build/check-elf-needed-closure.cjs",
+			"line": 99,
+			"column": 42,
+			"mutator": "ArrayDeclaration",
+			"source": "for (const prefix of group.prefixes || []) prefixes.push([prefix, group.id]);",
+			"replacement": "[\"Stryker was here\"]",
+			"reason": "a prefix that is the placeholder text matches no library"
+		},
+		{
+			"file": "tools/build/check-elf-needed-closure.cjs",
+			"line": 208,
+			"column": 15,
+			"mutator": "ConditionalExpression",
+			"source": "} else if (stat.isSymbolicLink()) {",
+			"replacement": "true",
+			"reason": "a regular file resolves to itself and its name is added by the later loop when it is bundled"
+		},
+		{
+			"file": "tools/build/check-elf-needed-closure.cjs",
+			"line": 248,
+			"column": 63,
+			"mutator": "StringLiteral",
+			"source": "const data = JSON.parse(fs.readFileSync(RECIPIENT_LIBRARIES, 'utf8'));",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
 			"file": "tools/build/gen-keyboard-web-layers.cjs",
 			"line": 121,
 			"column": 56,
@@ -64,6 +208,51 @@
 			"source": "const head = JSON.stringify(rest, null, '\\t').replace(/\\n}$/, ',');",
 			"replacement": "/\\n}/",
 			"reason": "only the closing brace of the whole object starts a line without a tab"
+		},
+		{
+			"file": "tools/build/gen-keyboard-web-rules.cjs",
+			"line": 115,
+			"column": 81,
+			"mutator": "StringLiteral",
+			"source": "new Function('require', 'module', 'exports', fs.readFileSync(TERMINATORS_PATH, 'utf8'))(",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "tools/build/gen-keyboard-web-rules.cjs",
+			"line": 140,
+			"column": 40,
+			"mutator": "ArrayDeclaration",
+			"source": "for (const entry of parsed.entries || []) byPath.set(`${entry.path_prefix}.${entry.id}`, entry);",
+			"replacement": "[\"Stryker was here\"]",
+			"reason": "the placeholder only adds an entry that no rule looks up"
+		},
+		{
+			"file": "tools/build/gen-keyboard-web-rules.cjs",
+			"line": 190,
+			"column": 63,
+			"mutator": "StringLiteral",
+			"source": "const schema = JSON.parse(fs.readFileSync(VALUE_SCHEMA_PATH, 'utf8'));",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "tools/build/gen-keyboard-web-rules.cjs",
+			"line": 214,
+			"column": 58,
+			"mutator": "StringLiteral",
+			"source": "const data = JSON.parse(fs.readFileSync(MAGIC_KEY_PATH, 'utf8'));",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "tools/build/gen-keyboard-web-rules.cjs",
+			"line": 257,
+			"column": 26,
+			"mutator": "StringLiteral",
+			"source": "`${declarations.join('\\n')}\\n(${source})(...${probe})`,",
+			"replacement": "\"\"",
+			"reason": "every declaration ends with a semicolon, so they need no line break between them"
 		},
 		{
 			"file": "tools/build/gen-layouts-web-emulation-data.cjs",
@@ -201,6 +390,78 @@
 			"reason": "the staging folder exists when it is removed, so force changes nothing"
 		},
 		{
+			"file": "tools/build/pin-ollama-release.cjs",
+			"line": 127,
+			"column": 38,
+			"mutator": "ArithmeticOperator",
+			"source": "const name = data.toString('utf8', offset + 46, offset + 46 + nameLength);",
+			"replacement": "offset - 46",
+			"reason": "only the end of the slice decides whether the name ends with a slash"
+		},
+		{
+			"file": "tools/build/pin-ollama-release.cjs",
+			"line": 172,
+			"column": 47,
+			"mutator": "Regex",
+			"source": "const text = field.toString('ascii').replace(/\\0.*$/s, '').trim();",
+			"replacement": "/\\0.*/s",
+			"reason": "with the s flag the greedy match runs to the end with or without the anchor"
+		},
+		{
+			"file": "tools/build/pin-ollama-release.cjs",
+			"line": 332,
+			"column": 9,
+			"mutator": "ConditionalExpression",
+			"source": "if (write) asset[field] = measured[field];",
+			"replacement": "true",
+			"reason": "the changed object is only written when write is set"
+		},
+		{
+			"file": "tools/build/pin-ollama-release.cjs",
+			"line": 361,
+			"column": 7,
+			"mutator": "MethodExpression",
+			"source": "main(process.argv.slice(2)).catch((error) => {",
+			"replacement": "process.argv",
+			"reason": "the two extra entries are the node and script paths, which match no flag"
+		},
+		{
+			"file": "tools/build/publish-linux-rpm.cjs",
+			"line": 69,
+			"column": 45,
+			"mutator": "ConditionalExpression",
+			"source": "(!relative.startsWith('..' + path.sep) && relative !== '..' && !path.isAbsolute(relative))",
+			"replacement": "true",
+			"reason": "its only caller tests both directions: a child that is the parent folder contains it, so the other call refuses it"
+		},
+		{
+			"file": "tools/build/publish-linux-rpm.cjs",
+			"line": 69,
+			"column": 45,
+			"mutator": "EqualityOperator",
+			"source": "(!relative.startsWith('..' + path.sep) && relative !== '..' && !path.isAbsolute(relative))",
+			"replacement": "relative === '..'",
+			"reason": "its only caller tests both directions: a child that is the parent folder contains it, so the other call refuses it"
+		},
+		{
+			"file": "tools/build/publish-linux-rpm.cjs",
+			"line": 69,
+			"column": 58,
+			"mutator": "StringLiteral",
+			"source": "(!relative.startsWith('..' + path.sep) && relative !== '..' && !path.isAbsolute(relative))",
+			"replacement": "\"\"",
+			"reason": "its only caller tests both directions: a child that is the parent folder contains it, so the other call refuses it"
+		},
+		{
+			"file": "tools/build/publish-linux-rpm.cjs",
+			"line": 157,
+			"column": 48,
+			"mutator": "BooleanLiteral",
+			"source": "fs.rmSync(staging, { recursive: true, force: true });",
+			"replacement": "false",
+			"reason": "the staging folder exists when it is removed, so force changes nothing"
+		},
+		{
 			"file": "tools/build/publish-verified-release.cjs",
 			"line": 192,
 			"column": 74,
@@ -217,6 +478,42 @@
 			"source": "for (let attempt = 0; attempt < 3; attempt++) {",
 			"replacement": "attempt <= 3",
 			"reason": "the third attempt throws, so a fourth is never reached"
+		},
+		{
+			"file": "tools/build/release-channel.cjs",
+			"line": 55,
+			"column": 48,
+			"mutator": "StringLiteral",
+			"source": "vm.runInContext(fs.readFileSync(MATCHER_PATH, 'utf8'), sandbox, { filename: MATCHER_PATH });",
+			"replacement": "\"\"",
+			"reason": "the script constructor turns the bytes into the same text, and the file name only shows in stack traces"
+		},
+		{
+			"file": "tools/build/release-channel.cjs",
+			"line": 55,
+			"column": 66,
+			"mutator": "ObjectLiteral",
+			"source": "vm.runInContext(fs.readFileSync(MATCHER_PATH, 'utf8'), sandbox, { filename: MATCHER_PATH });",
+			"replacement": "{}",
+			"reason": "the script constructor turns the bytes into the same text, and the file name only shows in stack traces"
+		},
+		{
+			"file": "tools/build/release-channel.cjs",
+			"line": 56,
+			"column": 80,
+			"mutator": "StringLiteral",
+			"source": "return sandbox.createUpdateChannels(JSON.parse(fs.readFileSync(REGISTRY_PATH, 'utf8')));",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "tools/build/release-channel.cjs",
+			"line": 89,
+			"column": 35,
+			"mutator": "MethodExpression",
+			"source": "const feeds = feedsFor(args[1], args.slice(2), await loadCompare());",
+			"replacement": "args",
+			"reason": "the two extra entries are no owned tag or repeat the released one, which wins its own tie"
 		},
 		{
 			"file": "tools/build/render-appimage-libc-preflight.cjs",
