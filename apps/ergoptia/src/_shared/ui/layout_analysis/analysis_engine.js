@@ -921,8 +921,6 @@ var LAYOUT_ANALYSIS = (function () {
 				const cell = cells[layer];
 				if (!cell || cell.text !== undefined) continue;
 				const action = source.actions[cell.dead.action];
-				// The state the key enters from none names it; without one it is not a dead key.
-				if (!action || !action.none || !action.none.next) continue;
 				for (const [state, when] of Object.entries(action)) {
 					if (state === 'none') continue;
 					const rule = when.output ? when.output : when.next ? { dead: when.next } : null;
@@ -1130,18 +1128,18 @@ var LAYOUT_ANALYSIS = (function () {
 		return out;
 	}
 
-	/** Way a then way b; state: the dead state a enters, or null for two characters in a row. */
-	function joinWays(a, b, state) {
+	/** Way a then way b, for two characters in a row. */
+	function joinWays(a, b) {
 		return {
 			keys: joined(a.keys, b.keys),
 			layers: joined(a.layers, b.layers),
 			shift: a.shift + b.shift,
 			altgr: a.altgr + b.altgr,
 			held: joinHeld(a.held, b.held),
-			dead: state !== null || a.dead || b.dead,
+			dead: a.dead || b.dead,
 			cost: a.cost + b.cost,
-			level: state === null ? b.level : `${state}/${b.level}`,
-			state: state === null ? b.state : state
+			level: b.level,
+			state: b.state
 		};
 	}
 
@@ -1298,8 +1296,6 @@ var LAYOUT_ANALYSIS = (function () {
 	// way it keeps, into a table every young way's entry stays in until a full
 	// collection.
 	const WAY_TIME = Symbol('wayTime');
-	// Passes a partial compile may take before it gives up and compiles whole.
-	const PARTIAL_PASS_LIMIT = 4 * MAX_DEAD_DEPTH;
 	// No key changed (planTyping's from.changed when the compile is the same).
 	const NO_KEYS = new Set();
 
@@ -1317,10 +1313,9 @@ var LAYOUT_ANALYSIS = (function () {
 		return 0;
 	}
 
-	/** Whether two ways on the same keys read alike (labels, levels, flags). */
+	/** Whether two ways one rule makes on the same keys read alike (label, levels). */
 	function sameLabels(a, b) {
-		if (a.level !== b.level || a.state !== b.state) return false;
-		if (a.terminated !== b.terminated || a.width !== b.width) return false;
+		if (a.level !== b.level) return false;
 		for (let i = 0; i < a.layers.length; i++) if (a.layers[i] !== b.layers[i]) return false;
 		return true;
 	}
@@ -1369,8 +1364,8 @@ var LAYOUT_ANALYSIS = (function () {
 	}
 
 	/**
-	 * Fills in a joined way of a partial compile (followRules) as joinWays
-	 * would, once offerTimed may keep it: its levels, its label, the thumb
+	 * Fills in a joined way of a partial compile (followRules) as a whole one
+	 * does, once offerTimed may keep it: its levels, its label, the thumb
 	 * that closes it (terminated) and the characters it types (width).
 	 * @param {object} way - keys, shift, altgr, dead, cost and state set.
 	 * @param {{p: object, t: object, width: number}} time - Its prefix and tail.
@@ -1423,8 +1418,8 @@ var LAYOUT_ANALYSIS = (function () {
 		const count = order === null ? rules.length : order.length;
 		// By position in the order: each rule is in it once.
 		const lastPass = new Array(count);
-		const passes = partial ? PARTIAL_PASS_LIMIT : MAX_DEAD_DEPTH;
-		for (let depth = 0; depth < passes; depth++) {
+		// A partial compile ends by itself: every offer it makes betters a list.
+		for (let depth = 0; partial || depth < MAX_DEAD_DEPTH; depth++) {
 			let changed = false;
 			for (let i = 0; i < count; i++) {
 				const r = order === null ? i : order[i];
@@ -1551,7 +1546,7 @@ var LAYOUT_ANALYSIS = (function () {
 			if (ways.has(fancy)) continue;
 			const parts = textPoints(plain).map((c) => ways.get(c));
 			if (parts.some((part) => !part)) continue;
-			const way = parts.map((list) => list[0]).reduce((a, b) => joinWays(a, b, null));
+			const way = parts.map((list) => list[0]).reduce((a, b) => joinWays(a, b));
 			ways.set(fancy, [Object.assign({}, way, { substituted: true })]);
 		}
 		const best = new Map();
@@ -1570,14 +1565,14 @@ var LAYOUT_ANALYSIS = (function () {
 	 * whose base letter was, are counted again.
 	 * @param {object} previous - The finishWays() result of the core before.
 	 * @param {object} core - From compileCoreFrom(), with changedChars.
-	 * @param {{ways, best}} [spares] - spareMaps() a score session writes the
+	 * @param {{ways, best}} spares - spareMaps() a score session writes the
 	 *   finished maps into, instead of copies of the previous ones.
 	 * @returns {object} As finishWays, plus changed: the characters whose
 	 *   lists may differ from previous.ways.
 	 */
 	function finishWaysFrom(previous, core, spares) {
-		const ways = spares ? spares.ways.copyOf(previous.ways) : new Map(previous.ways);
-		const best = spares ? spares.best.copyOf(previous.best) : new Map(previous.best);
+		const ways = spares.ways.copyOf(previous.ways);
+		const best = spares.best.copyOf(previous.best);
 		const changed = new Set(core.changedChars);
 		const substitutions = substitutionParts();
 		// The previous substitutes leave (a cell's own list is never a substitute).
@@ -1607,16 +1602,14 @@ var LAYOUT_ANALYSIS = (function () {
 			if (ways.has(fancy)) continue;
 			const parts = plain.map((c) => ways.get(c));
 			if (parts.some((part) => !part)) continue;
-			const way = parts.map((list) => list[0]).reduce((a, b) => joinWays(a, b, null));
+			const way = parts.map((list) => list[0]).reduce((a, b) => joinWays(a, b));
 			const list = [Object.assign({}, way, { substituted: true })];
 			ways.set(fancy, list);
 			best.set(fancy, list[0]);
 			changed.add(fancy);
 		}
-		if (spares) {
-			spares.ways.mark(changed);
-			spares.best.mark(changed);
-		}
+		spares.ways.mark(changed);
+		spares.best.mark(changed);
 		const out = { ways, texts: core.texts, best, distinct, changed };
 		if (!previous.accents) previous.accents = accentCounts(previous.ways);
 		let { accented, mnemonic } = previous.accents;
@@ -2286,7 +2279,7 @@ var LAYOUT_ANALYSIS = (function () {
 	 * @param {object} previous - From compileCore() or compileCoreFrom(), on the same board.
 	 * @param {object} layout - Library shape.
 	 * @param {object} board - From keyboard().
-	 * @param {{coreWays, deadWays, texts}} [spares] - spareMaps() a score session
+	 * @param {{coreWays, deadWays, texts}} spares - spareMaps() a score session
 	 *   writes the new lists into, instead of copies of the previous maps.
 	 * @returns {object} As compileCore, plus whole: true when compiled from
 	 *   nothing, or changedChars: the characters compiled again.
@@ -2349,18 +2342,18 @@ var LAYOUT_ANALYSIS = (function () {
 		const { only, order } = touchedClosure(graph, touched);
 		// The previous maps, less the lists compiled again: only those keys are written.
 		const without = (map, keys, spare) => {
-			const out = spare ? spare.copyOf(map) : new Map(map);
+			const out = spare.copyOf(map);
 			for (const key of keys) out.delete(key);
-			if (spare) spare.mark(keys);
+			spare.mark(keys);
 			return out;
 		};
 		const core = {
 			layout,
 			// The characters whose lists were compiled again (finishWaysFrom).
 			changedChars: only.chars,
-			ways: without(previous.ways, only.chars, spares && spares.coreWays),
-			deadWays: without(previous.deadWays, only.dead, spares && spares.deadWays),
-			texts: without(previous.texts, only.texts, spares && spares.texts)
+			ways: without(previous.ways, only.chars, spares.coreWays),
+			deadWays: without(previous.deadWays, only.dead, spares.deadWays),
+			texts: without(previous.texts, only.texts, spares.texts)
 		};
 		offerCells(core, layout, board, null, only);
 		if (!followRules(core, rules, order, board, 'partial'))
