@@ -1,0 +1,106 @@
+﻿; tests/unit/metrics/engine/journal_edges/test_state_edges.ahk
+
+; ==============================================================================
+; MODULE: Journal State Edge Tests
+; DESCRIPTION:
+; What state.json saves and gives back, what an unusable one leaves in place, and
+; the ingestion pass whose steps a script of its own runs.
+; ==============================================================================
+
+#Requires AutoHotkey v2.0
+
+#Include ../../../../support/metrics/child_cases.ahk
+#Include ../../../../support/metrics/journal_home.ahk
+#Include ../../../../support/metrics/refusal.ahk
+
+Test("Journal ingestion: each step of a pass, and a file that fails between two (journal-state-edges)",
+	ChildCases_Run.Bind("journal\ingest_steps_body.ahk", 11))
+
+_KSE_Write(Text) {
+	FileOpen(Keystats.state_json_path, "w", "UTF-8-RAW").Write(Text)
+}
+
+_KSE_RoundTrip(Home) {
+	AssertFalse(KL_LoadState(), "no state yet")
+	KLW.ctx := Map("éditeur.exe", Map("word", "été"))
+	Keystats.next_event_id := 42, Keystats.today_log_offset := 9, Keystats.today_log_date := "2030-01-02"
+	AssertTrue(KL_SaveState())
+	Saved := KL_JsonDecode(FileRead(Keystats.state_json_path, "UTF-8"))
+	AssertFalse(Saved.Has("data_sql_receipt"), "an unknown receipt is not written")
+	AssertFalse(Saved.Has("rollover_pending"))
+	Keystats.next_event_id := 1, Keystats.today_log_offset := 0, Keystats.today_log_date := "", KLW.ctx := Map()
+	Keystats.data_sql_receipt := Map("volume", 1), Keystats.rollover_pending := "stale"
+	AssertTrue(KL_LoadState())
+	AssertEqual("42 9 2030-01-02", Keystats.next_event_id . " " . Keystats.today_log_offset . " " . Keystats.today_log_date)
+	AssertEqual("été", KLW.ctx["éditeur.exe"]["word"])
+	AssertEqual(0, Keystats.data_sql_receipt)
+	AssertEqual(0, Keystats.rollover_pending)
+	Receipt := Map("volume", 1, "index_high", 2, "index_low", 3, "end", 4)
+	Keystats.data_sql_receipt := Receipt
+	AssertTrue(KL_SaveState())
+	Keystats.data_sql_receipt := 0
+	AssertTrue(KL_LoadState())
+	AssertEqual(KL_JsonEncode(Receipt), KL_JsonEncode(Keystats.data_sql_receipt))
+	_KSE_Write('{"next_event_id":7}')
+	AssertTrue(KL_LoadState(), "a state of a former version holds less")
+	AssertEqual("7 9", Keystats.next_event_id . " " . Keystats.today_log_offset)
+}
+Test("Journal state: what is saved comes back whole (journal-state-edges)", JournalHome_Run.Bind(_KSE_RoundTrip))
+
+_KSE_Unusable(Home) {
+	for Text in ["", "[1]", "3", "not json", "{}", '{"next_event_id":0}', '{"next_event_id":-1}', '{"next_event_id":"7"}',
+		'{"next_event_id":1.5}', '{"next_event_id":7,"data_sql_receipt":0}', '{"next_event_id":7,"data_sql_receipt":{"volume":1}}',
+		'{"next_event_id":7,"today_log_date":"2030-02-30"}'] {
+		_KSE_Write(Text)
+		AssertFalse(KL_LoadState(), Text)
+		AssertEqual("100 0", Keystats.next_event_id . " " . Keystats.rollover_pending, Text)
+	}
+	; A change of day that cannot be read keeps the journal closed.
+	for Text in ['{"next_event_id":7,"rollover_pending":0}',
+		'{"next_event_id":7,"today_log_offset":0,"today_log_date":"2030-01-02","rollover_pending":{"version":1}}',
+		'{"next_event_id":7,"today_log_date":"2030-01-02","rollover_pending":{"version":1,"date":"2030-01-03","snapshot":{"present":0}}}',
+		'{"next_event_id":7,"today_log_offset":0,"rollover_pending":{"version":1,"date":"2030-01-03","snapshot":{"present":0}}}'] {
+		Keystats.rollover_pending := 0
+		_KSE_Write(Text)
+		AssertFalse(KL_LoadState(), Text)
+		AssertEqual(100, Keystats.next_event_id)
+		AssertEqual(0, _KL_JournalEnter(), Text)
+	}
+	Keystats.rollover_pending := 0
+	_KSE_Write('{"next_event_id":7,"today_log_offset":0,"today_log_date":"2030-01-02","rollover_pending":'
+		. '{"version":1,"date":"2030-01-03","snapshot":{"present":0}}}')
+	AssertTrue(KL_LoadState())
+	AssertEqual("2030-01-03", Keystats.rollover_pending["date"])
+}
+Test("Journal state: an unusable state changes nothing (journal-state-edges)", JournalHome_Run.Bind(_KSE_Unusable))
+
+_KSE_RefusedSave(Home) {
+	AssertTrue(KL_SaveState())
+	Before := FileRead(Keystats.state_json_path, "UTF-8")
+	Keystats.rollover_pending := Map("version", 1), Keystats.next_event_id := 900
+	AssertFalse(KL_SaveState())
+	AssertEqual(Before, FileRead(Keystats.state_json_path, "UTF-8"))
+	AssertEqual(1, JournalHome_Logged(Home, "invalid pending rollover receipt"))
+}
+Test("Journal state: an unusable proof is not saved (journal-state-edges)", JournalHome_Run.Bind(_KSE_RefusedSave))
+
+_KSE_Reading(Home) {
+	FileAppend('{"type":"a"}`n', Keystats.today_log_path, "UTF-8-RAW")
+	Read := KL_ReadNewTodayLog()
+	AssertEqual(1, Read["entries"].Length)
+	Writer := KL_OpenTodayFh()
+	Token := _KL_JournalOwnerFor().Acquire()
+	try Busy := KL_ReadNewTodayLog()
+	finally _KL_JournalOwnerFor().Release(Token)
+	Writer.Close()
+	Keystats.today_log_offset := 5
+	for Refused in [Busy, KL_ReadNewTodayLog()] {
+		AssertEqual("0 0 0", Refused["ok"] . " " . Refused["eof"] . " " . Refused["entries"].Length)
+		AssertEqual(A_Index = 1 ? 0 : 5, Refused["offset"])
+	}
+	AssertFalse(IsObject(_KL_JournalOwnerFor()._Token), "the journal is given back")
+	for Count in [-1, 2, "1"]
+		AssertRefused("ValueError", "entry count", _KL_IngestRequeueUnwritten.Bind([1], Count))
+}
+Test("Journal state: a journal that cannot be read consumes nothing (journal-state-edges)",
+	JournalHome_Run.Bind(_KSE_Reading))

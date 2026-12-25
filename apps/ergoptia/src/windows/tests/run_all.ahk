@@ -1779,6 +1779,7 @@ global _AhkSubDir := ""
 #Include unit/metrics/engine/journal/test_sealing.ahk
 #Include unit/metrics/engine/journal/test_set_aside_rows.ahk
 #Include unit/metrics/engine/journal_edges/test_owner_edges.ahk
+#Include unit/metrics/engine/journal_edges/test_state_edges.ahk
 #Include unit/metrics/engine/journal_edges/test_today_log_edges.ahk
 #Include unit/metrics/engine/journal_edges/test_append_edges.ahk
 #Include unit/metrics/engine/journal_edges/test_day_change_edges.ahk
