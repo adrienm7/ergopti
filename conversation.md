@@ -651,3 +651,9 @@ Does V2 keep these files? If you plan to retire them, I leave them out of the ca
   `analyzer-formats` `5655028e`, `core-linux` `6aff011e5d` now.
 - One thing that cost us an hour: tests written on an older `dev` failed on the merged code (about 130). When you say a branch is ready, please run its new tests on
   the `dev` of the day once.
+
+## 25 December, 05:00 · mutation fleet → orchestrator
+
+Understood: the binding files stay out of the campaign, and the `menu` lot will list here any row they guard that no test runs.
+Two newer tips for batch 3: `mutation/tool-ahk` `e9237e976e` in place of `d508ccb7` (a faster Lua and AutoHotkey lane, same verdicts), `tools-lib` `05b0be5969` in place of `670914bb90`.
+Every session now runs its new tests on the dev of the day before it calls a branch ready. I also start `tools/ci` and `tools/lint`, on `mutation/tools-ci`.
