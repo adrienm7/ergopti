@@ -837,6 +837,55 @@
 			"original": "reader.matches",
 			"replacement": "true",
 			"reason": "the second pass recomputes the same verdict over the same prefix"
+		},
+		{
+			"file": "{ergoptia.shared}/diagnostics/engine/healthcheck/share.lua",
+			"source": "local first = type(entry) == \"string\" and entry:match(\"^[^\\r\\n]*\") or \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the filler only meets a literal, a prefix and a number pattern, none of which the other word satisfies either"
+		},
+		{
+			"file": "{ergoptia.shared}/diagnostics/engine/healthcheck/share.lua",
+			"source": "local reason = marker and first:sub(marker + #specs.failure_marker) or \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the filler only meets a literal, a prefix and a number pattern, none of which the other word satisfies either"
+		},
+		{
+			"file": "{ergoptia.shared}/diagnostics/engine/healthcheck/share.lua",
+			"source": "candidate = position and first:sub(position) or \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the filler only meets a literal, a prefix and a number pattern, none of which the other word satisfies either"
+		},
+		{
+			"file": "{ergoptia.shared}/diagnostics/engine/healthcheck/share.lua",
+			"source": "candidate = number_at and candidate:sub(number_at) or \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the filler only meets a literal, a prefix and a number pattern, none of which the other word satisfies either"
+		},
+		{
+			"file": "{ergoptia.shared}/diagnostics/engine/healthcheck/share.lua",
+			"source": "local token = candidate ~= \"\" and candidate:sub(#rule.message_prefix + 1):match(\"^([a-z0-9_]+)\") or nil",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the filler only meets a literal, a prefix and a number pattern, none of which the other word satisfies either"
+		},
+		{
+			"file": "{ergoptia.shared}/diagnostics/engine/healthcheck/share.lua",
+			"source": "value = finish and value:sub(1, finish - 1) or \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the filler only meets a literal, a prefix and a number pattern, none of which the other word satisfies either"
+		},
+		{
+			"file": "{ergoptia.shared}/diagnostics/engine/healthcheck/share.lua",
+			"source": "and not base:find(\"..\", 1, true) then return value end",
+			"original": "1",
+			"replacement": "2",
+			"reason": "a version starting with two dots has already failed the leading digit match"
 		}
 	]
 }

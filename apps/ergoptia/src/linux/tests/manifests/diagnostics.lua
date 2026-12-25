@@ -31,6 +31,7 @@ return {
 	"tests.unit.diagnostics.engine.healthcheck.test_report_behaviour_contract",
 	"tests.unit.diagnostics.engine.healthcheck.test_report_page_behaviour_contract",
 	"tests.unit.diagnostics.engine.healthcheck.test_share_behaviour_contract",
+	"tests.unit.diagnostics.engine.healthcheck.test_share_refusals_behaviour_contract",
 	"tests.unit.diagnostics.engine.healthcheck.test_snapshot_behaviour_contract",
 	"tests.unit.diagnostics.engine.healthcheck.test_unavailable_behaviour_contract",
 	"tests.unit.diagnostics.engine.reports.test_crash_report_behaviour_contract",
