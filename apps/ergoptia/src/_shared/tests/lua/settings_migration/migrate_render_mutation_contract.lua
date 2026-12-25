@@ -225,6 +225,52 @@ local function outcome_faults(helpers)
 end
 
 
+--- Inputs that only a guard keeps from raising or from being migrated wrongly.
+local function guard_vectors(helpers)
+	helpers.it("refuses, without raising, a file the decoder and the line scanner split apart", function()
+		-- The decoder skips what precedes a lone carriage return, the scanner does not.
+		local plan = Engine.plan("[s]\rx = 1\n", registry_of({}), "hs")
+		helpers.assert_eq(plan, { outcome = "failed", version = 1,
+			detail = "the rewritten file would not read back as the migrated configuration" })
+	end)
+
+	helpers.it("refuses a variant whose namespace an earlier op of the step filled", function()
+		local rename = { op = "rename", section = "y", key = "v", to_section = "x", to_key = "l" }
+		local variant = { op = "move_ergopti_variant", section = "x.l", key = "plus", to_key = "variant",
+			base_key = "base", alt_gr_key = "alt", source_key = "source", false_variant = "plain", true_variant = "plus" }
+		local plan = Engine.plan("[x]\nk = 1\n[x.l]\nplus = true\n[y]\nv = 1\n", registry_of({ rename, variant }), "hs")
+		helpers.assert_eq(plan, { outcome = "invalid", version = 1,
+			detail = "Ergopti variant migration refused: an intent participant has an occupied namespace" })
+	end)
+
+	helpers.it("leaves a chord that exists only as a deeper table", function()
+		local chord = { op = "move_chord_action", section = "s", key = "k", to_section = "t", action = "open",
+			conditional_key = "cmd_k", disabled_action = "none", platform = "macos" }
+		local source = "[s.k.sub]\nx = 1\n"
+		local plan = Engine.plan(source, registry_of({ chord }), "hs")
+		helpers.assert_eq(plan.detail, nil)
+		helpers.assert_eq(plan.candidate, "[_meta]\nschema_version = 2\n\n" .. source)
+	end)
+
+	helpers.it("fails a respelling that gives no readable file", function()
+		local Respell = require("settings.engine.migration.respell")
+		local respell = Respell.respell
+		Respell.respell = function() return "[a\n" end
+		local ok, plan = pcall(Engine.plan, "[a]\nb = 1\n", registry_of({}), "hs")
+		Respell.respell = respell
+		helpers.assert_eq(ok, true)
+		helpers.assert_eq(plan, { outcome = "failed", version = 1, detail = "the file is not valid TOML" })
+	end)
+
+	helpers.it("lets go of a validated registry its caller dropped", function()
+		local held = setmetatable({ registry_of({}) }, { __mode = "v" })
+		collectgarbage("collect")
+		collectgarbage("collect")
+		helpers.assert_nil(held[1])
+	end)
+end
+
+
 --- What the model holds and why there is none.
 local function model_vectors(helpers)
 	helpers.it("keeps values by section and key, and names the tables it cannot address", function()
@@ -303,6 +349,10 @@ return function(helpers)
 	helpers.describe("migration plan: outcomes", function()
 		outcome_versions(helpers)
 		outcome_faults(helpers)
+	end)
+
+	helpers.describe("migration plan: what its guards keep out", function()
+		guard_vectors(helpers)
 	end)
 
 	helpers.describe("migration model: what the text can address", function()

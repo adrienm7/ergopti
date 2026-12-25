@@ -305,6 +305,76 @@
 			"original": "\"native locale injector refused\"",
 			"replacement": "\"\"",
 			"reason": "The scope owner catches the raised text and discards it. Tried: an injector answering false; same result, locale, backend and log count."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/migrate.lua",
+			"source": "if type(ports) ~= \"function\" then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Ports are missing only after a boot that never obtained a writer; such a record also has no admitted port, so every admission check still answers false."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/migrate.lua",
+			"source": "return (spelling:sub(1, 1) == \"/\" and \"/\" or \"\") .. table.concat(parts, \"/\"), ambiguous",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "The key never leaves the module; swapping which of absolute and relative paths gets the slash keeps every pair equal or distinct. Tried: 27 path spellings, same keys and ambiguity flags."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/migrate.lua",
+			"source": "return (spelling:sub(1, 1) == \"/\" and \"/\" or \"\") .. table.concat(parts, \"/\"), ambiguous",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The key never leaves the module; prefixing every relative key keeps every pair equal or distinct. Tried: 27 path spellings."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/migrate.lua",
+			"source": "if called and type(document) == \"table\" and type(shapes) == \"table\" then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "The second and only: the decoder returns document and shapes both as tables or both nil. Tried: the migration corpus and virtual boots, identical output."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/migrate.lua",
+			"source": "answer = type(meta) == \"table\" and shapes.arrays[meta] ~= true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A decoded array holds no string key, so an array _meta has no schema_version and is refused anyway. Tried: 22 _meta shapes with both stampless settings."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/migrate.lua",
+			"source": "if respelled ~= source then",
+			"original": "respelled ~= source",
+			"replacement": "true",
+			"reason": "Rebuilding the model from identical bytes gives the same model and scan; the condition only saves work. Tried: the migration corpus, identical output."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/migrate.lua",
+			"source": "if type(context) ~= \"table\" or type(context.companions) ~= \"table\" then return outcomes end",
+			"original": "type(context) ~= \"table\" or type(context.companions) ~= \"table\"",
+			"replacement": "false",
+			"reason": "Without companions a plan with an import step raises before this point, and without one the context is never indexed. Tried: the migration corpus, identical output."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/migrate.lua",
+			"source": "if not rawequal(rawget(writer(), \"read_classified\"), native_read) then return nil, \"error\", \"migration reader changed\" end",
+			"original": "\"error\"",
+			"replacement": "\"\"",
+			"reason": "Every consumer of this read tests the status only against ok and absent. Tried: the migration corpus and virtual boots, identical output."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/migrate.lua",
+			"source": "if not called then return nil, \"error\", tostring(content) end",
+			"original": "\"error\"",
+			"replacement": "\"\"",
+			"reason": "Every consumer of this read tests the status only against ok and absent. Tried: the migration corpus and virtual boots, identical output."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/migrate.lua",
+			"source": "if not destination_live(record) then return nil, \"error\", \"config admission owner changed during read\" end",
+			"original": "\"error\"",
+			"replacement": "\"\"",
+			"reason": "Every consumer of this read tests the status only against ok and absent. Tried: the migration corpus and virtual boots, identical output."
 		}
 	]
 }

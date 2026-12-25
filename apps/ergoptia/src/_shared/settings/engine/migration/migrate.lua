@@ -47,6 +47,7 @@ local TableUtil = require("core.text.engine.table_util")
 local SourceIdentity = require("core.fs.engine.module_source_identity")
 local source_sibling, source_same = SourceIdentity.sibling, SourceIdentity.same
 local source_directory = require("core.fs.engine.module_source_directory").capture()
+local own_source = debug.getinfo(1, "S").source
 
 -- Resolved softly, like toml_codec.writer: macOS has its ring-buffer logger,
 -- the Linux daemon and the LuaJIT runners use the shim.
@@ -58,8 +59,7 @@ local TomlCodec  = require("core.text.engine.toml_codec")
 local writer_bindings = setmetatable({}, { __mode = "k" })
 local TomlWriter, native_reader, native_publisher
 local function writer()
-	local published = rawget(package.loaded, "core.text.engine.toml_codec.writer")
-	if type(published) ~= "table" then published = require("core.text.engine.toml_codec.writer") end
+	local published = require("core.text.engine.toml_codec.writer")
 	local ports = writer_bindings[published]
 	assert(type(ports) == "function", "migration writer was not issued by the constructor")
 	local origin, reader, publisher = ports()
@@ -83,10 +83,9 @@ local Respell    = require("settings.engine.migration.respell")
 local Conditions = require("settings.engine.migration.conditions")
 local KeyPath    = require("core.text.engine.toml_codec.key_path")
 local RecordScanner = require("core.text.engine.toml_codec.record_scanner")
-local Records
+--- Required on first use: unused_keys loads the writer, which loads this module.
 local function records()
-	if Records == nil then Records = require("settings.engine.migration.unused_keys") end
-	return Records
+	return require("settings.engine.migration.unused_keys")
 end
 local LOG        = "config_migrate"
 local canonical_decode = assert(rawget(TomlCodec, "decode_with_shapes"))
@@ -122,9 +121,8 @@ local function native_configuration_ports(driver)
 	if type(owner) ~= "table" then return nil end
 	local issuer = rawget(owner, "configuration_ports")
 	if type(issuer) ~= "function" then return nil end
-	local source = debug.getinfo(1, "S").source
 	local folder = driver == "hs" and "macos" or driver
-	if not native_adapter_in_layout(debug.getinfo(issuer, "S").source, source, folder) then return nil end
+	if not native_adapter_in_layout(debug.getinfo(issuer, "S").source, own_source, folder) then return nil end
 	local called, issued, reader, writer_method, publisher, remover, admitted_remover, exact_remover, delete = pcall(issuer)
 	if not called or not rawequal(issued, owner) or type(reader) ~= "function"
 		or type(writer_method) ~= "function" or type(publisher) ~= "function" or type(delete) ~= "function"
@@ -247,7 +245,6 @@ end
 local _current_memo = { content = nil, version = nil, stampless = nil, answer = nil }
 
 local function current_schema(source, version, stampless_current)
-	if type(source) ~= "table" then return false end
 	if source.status == "absent" then return true end
 	if source.status ~= "ok" or type(source.content) ~= "string" then return false end
 	local memo = _current_memo
@@ -360,8 +357,7 @@ admission_factory = function(origin, ports)
 		-- copied module or replacement getter cannot register native ports. This
 		-- is loader-cooperative authentication, not a hostile-searcher sandbox.
 		local caller = debug.getinfo(2, "S")
-		local own = debug.getinfo(1, "S").source
-		local expected = source_sibling(own, "migrate.lua", "../../../core/text/engine/toml_codec/writer.lua", source_directory)
+		local expected = source_sibling(own_source, "migrate.lua", "../../../core/text/engine/toml_codec/writer.lua", source_directory)
 		assert(type(origin) == "table" and type(ports) == "function" and caller.what == "main"
 			and source_same(caller.source, expected, source_directory), "writer admission must originate in its canonical constructor")
 		assert(writer_bindings[origin] == nil, "writer constructor was already issued")
@@ -400,7 +396,7 @@ M.same_value = same_value
 --- @param text any
 --- @return boolean
 local function is_section_path(text)
-	if type(text) ~= "string" or text == "" then return false end
+	if type(text) ~= "string" then return false end
 	for segment in (text .. "."):gmatch("([^%.]*)%.") do
 		if not segment:match("^[%w_%-]+$") then return false end
 	end
@@ -813,7 +809,6 @@ end
 -- A root scalar, inline record, quoted leaf or array namespace is not an
 -- absent participant just because the addressable flat model omits it.
 local function variant_parts_under(parts, prefix)
-	if type(parts) ~= "table" or #parts < #prefix then return false end
 	for index, part in ipairs(prefix) do if parts[index] ~= part then return false end end
 	return true
 end
@@ -959,7 +954,7 @@ function APPLY.move_chord_action(sections, op, context, model)
 	if actions[op.action] ~= true or actions[op.disabled_action] ~= true then
 		error("config_migrate: migration action is absent from the action catalogue", 2)
 	end
-	local slot = value ~= false and chord_action_slot(value, catalogue, op.platform) or nil
+	local slot = chord_action_slot(value, catalogue, op.platform)
 	if value ~= false and slot == nil then return end
 	if slot == op.conditional_key then return end
 	local target = sections[op.to_section]
@@ -1164,8 +1159,8 @@ function APPLY.delete_when(sections, op)
 	local witness = entries and entries[op.when_key]
 	if entries == nil or entries[op.key] == nil or witness == nil then return end
 	if not is_scalar(witness.value) or not same_value(op.when_value, witness.value) then return end
+	-- The witness stays, so the section never empties here.
 	entries[op.key] = nil
-	drop_if_empty(sections, op.section)
 end
 
 function APPLY.set_if_absent(sections, op)
@@ -1358,7 +1353,7 @@ local function render(source, scan, before, after)
 				placed[record.section] = placed[record.section] or {}
 				placed[record.section][record.key] = true
 				if now ~= before.sections[record.section][record.key] then
-					local indent = lines[record.first].text:match("^(%s*)") or ""
+					local indent = lines[record.first].text:match("^(%s*)")
 					replaced[record.first] = indent .. record.key .. " = " .. value_text(now)
 					for index = record.first + 1, record.last do dropped[index] = true end
 				end
@@ -1398,12 +1393,12 @@ local function render(source, scan, before, after)
 		end
 		local header = open_header[name]
 		if header then
-			if #pending > 0 then
-				local anchor = header_last[header] or header.index
-				after_line[anchor] = after_line[anchor] or {}
-				for _, text in ipairs(pending) do table.insert(after_line[anchor], text) end
-			end
-		elseif #pending > 0 or next(after.sections[name]) == nil then
+			local anchor = header_last[header] or header.index
+			after_line[anchor] = after_line[anchor] or {}
+			for _, text in ipairs(pending) do table.insert(after_line[anchor], text) end
+		else
+			-- Only a record under a table's own header is addressable, so a section
+			-- without an open one is new: all its keys are pending.
 			local block = { "[" .. name .. "]" }
 			for _, text in ipairs(pending) do block[#block + 1] = text end
 			if name == M.META_SECTION and first_header then
@@ -1417,7 +1412,7 @@ local function render(source, scan, before, after)
 
 	local out = {}
 	local function emit(text, line_eol)
-		if #out > 0 and out[#out] == "" then out[#out] = eol end
+		if out[#out] == "" then out[#out] = eol end
 		out[#out + 1] = text
 		out[#out + 1] = line_eol
 	end
@@ -1435,10 +1430,9 @@ local function render(source, scan, before, after)
 		end
 	end
 	for _, block in ipairs(appended) do
-		if #out > 0 then emit("", eol) end
+		if out[1] then emit("", eol) end
 		for _, text in ipairs(block) do emit(text, eol) end
 	end
-	if #out > 0 and out[#out] == "" and source:sub(-1) == "\n" then out[#out] = eol end
 	local candidate = table.concat(out)
 	if bom then candidate = BOM .. candidate end
 	return candidate
@@ -1514,16 +1508,12 @@ function M.plan_operations(source, operations)
 	end
 	local after = clone_model(before)
 	for _, op in ipairs(operations) do
-		if op.op == "move_ergopti_variant" or op.op == "rename_prefix" then
-			local accepted, refusal = pcall(APPLY[op.op], after.sections, op, nil, after)
-			if not accepted then
-				if is_refusal(refusal) then
-					return { outcome = "invalid", detail = tostring(refusal) }
-				end
-				error(refusal, 0)
+		local accepted, refusal = pcall(APPLY[op.op], after.sections, op, nil, after)
+		if not accepted then
+			if is_refusal(refusal) then
+				return { outcome = "invalid", detail = tostring(refusal) }
 			end
-		else
-			APPLY[op.op](after.sections, op, nil, after)
+			error(refusal, 0)
 		end
 	end
 	if same_value(M.plain(before), M.plain(after)) then
@@ -1579,9 +1569,8 @@ end
 --- @param stamp string
 --- @return string
 function M.backup_path(path, version, stamp)
-	local dir = NativePath.directory_prefix(path)
-	local name = dir and path:sub(#dir + 1)
-	if not name or name == "" then dir, name = "", path end
+	local dir = NativePath.directory_prefix(path) or ""
+	local name = path:sub(#dir + 1)
 	local stem, ext = name:match("^(.+)(%.[^%.]+)$")
 	if not stem then stem, ext = name, "" end
 	return dir .. stem .. ".pre-v" .. version_text(version) .. "-" .. stamp .. ext
@@ -1600,7 +1589,7 @@ end
 --- @return string|nil status "newer", "invalid", "unsupported" or "failed";
 ---   nil while path is writable or was refused by another owner.
 function M.read_only_status(path)
-	if type(path) ~= "string" or path == "" or writer().write_refusal(path) == nil then return nil end
+	if writer().write_refusal(path) == nil then return nil end
 	return read_only_statuses[(destination_key(path))]
 end
 
@@ -1770,12 +1759,11 @@ function M.run(opts)
 	record.shared_native = record.adapter == nil or record.native_adapter and opts.driver == "linux"
 	if type(record.adapter) == "table" then
 		record.adapter_reader = rawget(record.adapter, "read_with_status")
-		record.adapter_publisher = rawget(record.adapter, "write_if_unchanged_admitted")
 	end
 	local registry = opts.registry and detached(validated_registries[opts.registry]) or nil
 	local supplied_registry = opts.registry ~= nil
 	local log = opts.logger or Logger
-	local result = { status = "failed", read_only = false }
+	local result = { read_only = false }
 	log.start(LOG, "Checking the config schema version of '%s' (%s driver)…", path, opts.driver)
 
 	local function refuse(status, detail)
@@ -1820,7 +1808,7 @@ function M.run(opts)
 		-- The Linux adapter is exactly the shared writer delegate. Use its same
 		-- captured native owner once, rather than recursively consuming a permit.
 		local reader_source = type(record.adapter_reader) == "function" and debug.getinfo(record.adapter_reader, "S").source
-		if native_adapter_in_layout(reader_source, debug.getinfo(1, "S").source, "linux") then native_io_adapter = nil
+		if native_adapter_in_layout(reader_source, own_source, "linux") then native_io_adapter = nil
 		else native_adapter = false end
 	end
 	local native_default = opts.read == nil and opts.publish == nil and opts.create_backup == nil
@@ -1911,17 +1899,9 @@ function M.run(opts)
 		log.success(LOG, "'%s' is at schema v%s; nothing to migrate.", path, version_text(registry.current))
 		return writable("current")
 	end
-	if plan.outcome == "newer" then
-		return refuse("newer", "the file declares schema v" .. version_text(plan.version)
-			.. ", newer than this build's v" .. version_text(registry.current))
-	end
-	if plan.outcome == "invalid" then
-		-- A typed op refusal keeps its own named detail, as on Windows.
-		if type(plan.detail) == "string" and is_refusal(plan.detail) then
-			return refuse("invalid", plan.detail)
-		end
-		return refuse("invalid", "[_meta] schema_version is not a positive integer")
-	end
+	-- A newer or invalid stamp was refused above on the canonical document, so
+	-- "invalid" is here a typed op refusal, which keeps its own detail as on Windows.
+	if plan.outcome == "invalid" then return refuse("invalid", plan.detail) end
 	if plan.outcome == "unsupported" then
 		return refuse("unsupported", "no migration path from schema v" .. version_text(plan.version)
 			.. ": the oldest this build migrates is v" .. version_text(registry.oldest))
