@@ -214,7 +214,7 @@ local function measure_segmented_row(row, style, pango_layout)
 		height = math.max(height, h)
 	end
 	local label_w, label_h = 0, height
-	if row.label and row.label ~= "" then
+	if row.label then
 		label_w, label_h = measure(pango_layout, row.label, style.fonts.main, style.sizes.hint)
 	end
 	return {
@@ -492,7 +492,7 @@ local function paint(cr, rows, metrics, style, size, background)
 			cr:stroke()
 		end
 
-		if m.label_w > 0 then
+		if row.label then
 			local label_description = g.Pango.FontDescription.from_string(style.fonts.main)
 			label_description:set_size(style.sizes.hint * PANGO_SCALE)
 			pango_layout:set_font_description(label_description)

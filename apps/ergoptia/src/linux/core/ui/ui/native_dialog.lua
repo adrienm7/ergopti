@@ -90,8 +90,7 @@ function M.exit_code(status, how, code)
 	if type(status) ~= "number" then return nil end
 	-- Numeric results are POSIX wait statuses, including a signal in the low
 	-- byte. In particular, SIGHUP (1) is not the dialog's cancellation exit.
-	if status < 0 or status % 1 ~= 0 then return nil end
-	if status % 256 ~= 0 then return nil end
+	if status < 0 or status % 256 ~= 0 then return nil end
 	return math.floor(status / 256)
 end
 

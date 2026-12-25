@@ -140,8 +140,8 @@ end
 --- @param choices table|nil Values offered in the entry's drop-down list.
 --- @return string|nil The entered text, or nil when cancelled or not opened.
 function M.await(title, prompt, initial, hidden, choices)
-	local co, main = coroutine.running()
-	assert(co ~= nil and main ~= true, "text_prompt.await: call it inside text_prompt.run")
+	local co = coroutine.running() -- LuaJIT answers nil on the main thread.
+	assert(co ~= nil, "text_prompt.await: call it inside text_prompt.run")
 	local answered, value, suspended = false, nil, false
 	local opened = M.ask_async(title, prompt, initial, hidden, choices, function(answer)
 		answered, value = true, answer

@@ -100,9 +100,7 @@ end
 --- @param state table The session's page state.
 function Window:send(owner, state)
 	if self.active ~= owner then return end
-	local encoded = Json.encode(state)
-	if type(encoded) ~= "string" then error("the " .. self.name .. " state could not be encoded") end
-	webview_manager().eval_js(self.app, "if(window." .. self.receive .. ")window." .. self.receive .. "(" .. encoded .. ")")
+	webview_manager().eval_js(self.app, "if(window." .. self.receive .. ")window." .. self.receive .. "(" .. Json.encode(state) .. ")")
 end
 
 --- Handles only messages from the currently owned native page.
