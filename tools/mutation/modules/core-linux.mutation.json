@@ -7,5 +7,27 @@
 			"tests": ["{ergoptia.linux}/tests/unit/core/**/*.lua"]
 		}
 	],
-	"equivalents": []
+	"equivalents": [
+		{
+			"file": "apps/ergoptia/src/linux/core/events/loop.lua",
+			"source": "if #_deferred == 0 then return end",
+			"original": "#_deferred == 0",
+			"replacement": "false",
+			"reason": "A shortcut of the idle tick: with an empty queue the rest reads the clock, moves nothing and runs nothing."
+		},
+		{
+			"file": "apps/ergoptia/src/linux/core/fs/adapters/file_manager_folder.lua",
+			"source": "if not path then return nil end",
+			"original": "not path",
+			"replacement": "false",
+			"reason": "A refused string leaves no index, so the next read restarts at the body's first character: that is always the opening brace, never the colon expected there, and the answer is nil all the same."
+		},
+		{
+			"file": "apps/ergoptia/src/linux/core/fs/adapters/file_manager_folder.lua",
+			"source": "if not uri then return nil end",
+			"original": "not uri",
+			"replacement": "false",
+			"reason": "A refused string leaves no index, so the next read restarts at the body's first character: that is always the opening brace, neither a comma nor a closing bracket, and the answer is nil all the same."
+		}
+	]
 }
