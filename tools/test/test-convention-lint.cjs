@@ -168,6 +168,28 @@ const CONTENT = [
 	),
 	at(AHK, '  ; a `" in a comment\n'),
 	['win/wrap_symbols_config.ahk', '; win/wrap_symbols_config.ahk\nx := "`""\n', []],
+	// The typed-selection read is guarded by the active wrap pairs.
+	...[
+		['x := GetUIASelection()\n', true],
+		['x := 1\n', false],
+		['_UIA_WRAP_PAIRS.Has(c)\nx := GetUIASelection()\n', false],
+		['WrapSymbols_GetActivePairs().Has(c)\nx := GetUIASelection()\n', false],
+		['P := WrapSymbols_GetActivePairs()\nP.Has(c)\nx := GetUIASelection()\n', false],
+		[
+			'A := WrapSymbols_GetActivePairs()\nB := WrapSymbols_GetActivePairs()\nB.Has(c)\nx := GetUIASelection()\n',
+			false
+		],
+		['P := WrapSymbols_GetActivePairs()\nQ.Has(c)\nx := GetUIASelection()\n', true],
+		['; GetUIASelection()\n', false]
+	].map(([body, refused]) => [
+		'win/inputhook.ahk',
+		`; win/inputhook.ahk\n${body}`,
+		refused
+			? [
+					'win/inputhook.ahk  GetUIASelection used without an active-pairs .Has guard. This causes severe lag.'
+				]
+			: []
+	]),
 	// Blank lines before a section.
 	at(LUA, `${blank(4)}${majors('--', ['-- ===== x'])}\n`),
 	at(
