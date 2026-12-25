@@ -275,11 +275,10 @@ final class Board {
 	}
 
 	/** What becomes of the key between the two hands, on the layouts that use the key beside the left Shift. */
-	static final String[] MIDDLE = { "right", "center", "back", "inline", "hide" };
+	static final String[] MIDDLE = { "right", "center", "inline", "hide" };
 	static final String[] MIDDLE_NAMES = {
 		"À droite de la rangée, colonnes alignées",
 		"Au milieu, clavier centré dessus",
-		"Effacer au milieu, la touche à droite",
 		"À la suite, colonnes décalées",
 		"Masquée",
 	};
@@ -299,7 +298,7 @@ final class Board {
 		String up = l.rows.containsKey(R1[11]) && l.wanted(R1[11]) ? R1[11] : null,
 			low = l.rows.containsKey(R2[11]) && l.wanted(R2[11]) ? R2[11] : null;
 		boolean angle = l.rows.containsKey(R3[0]) && l.wanted(R3[0]),
-			apart = angle && (middle.equals("center") || middle.equals("back"));
+			apart = angle && middle.equals("center");
 		List<String> left = wanted(l, R3, angle ? 0 : 1, 99, angle ? 5 : 6),
 			right = wanted(l, R3, 6, 99, 11);
 		String mid = angle && l.rows.containsKey("KeyB") && !middle.equals("hide") ? "KeyB" : null;
@@ -348,13 +347,6 @@ final class Board {
 			for (int i = 0; i < left.size(); i++) b.put(CHAR, left.get(i), i, 1);
 			for (int i = 0; i < right.size(); i++) b.put(CHAR, right.get(i), 5 + shift + i, 1);
 			if (mid != null) b.put(CHAR, mid, middle.equals("center") ? 5 : 10 + shift, 1);
-		}
-		if (apart && middle.equals("back")) {
-			// Tall, between the two hands; the third row takes its place when it also holds the moved column.
-			boolean moved = !last.equals("show") && !last.equals("hide");
-			Key k = b.put(BACK, null, 5, 1);
-			k.h = moved ? 2 : 3;
-			k.y = b.rows - 2;
 		}
 		b.width = cols;
 		b.rows++;
