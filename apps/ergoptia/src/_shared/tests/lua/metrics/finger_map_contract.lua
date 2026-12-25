@@ -80,7 +80,7 @@ function M.register(helpers)
 
 		helpers.it("(metrics-fingers) remembers a catalogue it could not use", function()
 			for name, case in pairs({ absent = {}, empty = { "" }, number = { 5 }, raising = { "x", "raise" },
-				text = { "x", "not a table" }, keyless = { "x", {} } }) do
+				text = { "x", "not a table" }, number_document = { "x", 5 }, keyless = { "x", {} } }) do
 				FingerMap._reset()
 				helpers.assert_nil((load("azerty", case[1], case[2])), name)
 				local again, seen = load("azerty", "{}")
