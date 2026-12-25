@@ -12,5 +12,167 @@
 			]
 		}
 	],
-	"equivalents": []
+	"equivalents": [
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical with a blank argument turns Critical on, exactly as \"On\" does; checked with a probe under AutoHotkey 2.0."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/aux_ownership.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical with a blank argument turns Critical on, exactly as \"On\" does; checked with a probe under AutoHotkey 2.0."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/build_coordinator.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical with a blank argument turns Critical on, exactly as \"On\" does; checked with a probe under AutoHotkey 2.0."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/build_coordinator.ahk",
+			"source": "static Known := Map(\"boot\", true, \"post_pull\", true,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only Known.Has is read: the value stored under a reason is never looked at."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/build_coordinator.ahk",
+			"source": "\"aux_completion\", true, \"backend_committed\", true, \"backend_lifecycle\", true,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only Known.Has is read: the value stored under a reason is never looked at."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/build_coordinator.ahk",
+			"source": "\"deps_failure\", true, \"live_mode\", true, \"local_servers_applied\", true,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only Known.Has is read: the value stored under a reason is never looked at."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/build_coordinator.ahk",
+			"source": "\"local_servers_deferred_discovery\", true, \"local_servers_initialized\", true,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only Known.Has is read: the value stored under a reason is never looked at."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/build_coordinator.ahk",
+			"source": "\"local_servers_lifecycle_repaired\", true, \"local_servers_published\", true,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only Known.Has is read: the value stored under a reason is never looked at."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/build_coordinator.ahk",
+			"source": "\"local_servers_rescan\", true, \"local_servers_view_prepared\", true,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only Known.Has is read: the value stored under a reason is never looked at."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/build_coordinator.ahk",
+			"source": "\"model_committed\", true, \"ollama_port_committed\", true,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only Known.Has is read: the value stored under a reason is never looked at."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/build_coordinator.ahk",
+			"source": "\"standard_committed\", true, \"toggle_committed\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only Known.Has is read: the value stored under a reason is never looked at."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/init.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical with a blank argument turns Critical on, exactly as \"On\" does; checked with a probe under AutoHotkey 2.0."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/menu_main.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical with a blank argument turns Critical on, exactly as \"On\" does; checked with a probe under AutoHotkey 2.0."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
+			"source": "ClaimCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical with a blank argument turns Critical on, exactly as \"On\" does; checked with a probe under AutoHotkey 2.0."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical with a blank argument turns Critical on, exactly as \"On\" does; checked with a probe under AutoHotkey 2.0."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical with a blank argument turns Critical on, exactly as \"On\" does; checked with a probe under AutoHotkey 2.0."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/tab_accept.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical with a blank argument turns Critical on, exactly as \"On\" does; checked with a probe under AutoHotkey 2.0."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/transactions.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical with a blank argument turns Critical on, exactly as \"On\" does; checked with a probe under AutoHotkey 2.0."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical with a blank argument turns Critical on, exactly as \"On\" does; checked with a probe under AutoHotkey 2.0."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
+			"source": "EvalCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical with a blank argument turns Critical on, exactly as \"On\" does; checked with a probe under AutoHotkey 2.0."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
+			"source": "RunCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical with a blank argument turns Critical on, exactly as \"On\" does; checked with a probe under AutoHotkey 2.0."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
+			"source": "FlushCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical with a blank argument turns Critical on, exactly as \"On\" does; checked with a probe under AutoHotkey 2.0."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/prompt_editor/init.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical with a blank argument turns Critical on, exactly as \"On\" does; checked with a probe under AutoHotkey 2.0."
+		}
+	]
 }
