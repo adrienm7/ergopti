@@ -1128,7 +1128,8 @@ FSWriteBytesStrict(Path, Bytes) {
 	if !IsObject(Handle)
 		throw OSError(A_LastError, A_ThisFunc, "Cannot open '" . Path . "' for writing.")
 	try {
-		if Handle.RawWrite(Bytes, Bytes.Size) != Bytes.Size
+		; The native write refuses a length of zero: opening already emptied the file.
+		if Bytes.Size && Handle.RawWrite(Bytes, Bytes.Size) != Bytes.Size
 			throw OSError(A_LastError, A_ThisFunc, "Short write to '" . Path . "'.")
 	} finally Handle.Close()
 }
