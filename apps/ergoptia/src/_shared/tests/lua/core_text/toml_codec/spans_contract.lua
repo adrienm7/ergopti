@@ -171,6 +171,7 @@ local function register_records(helpers)
 				{ "{ a = '''x\ny\nz''', b = 'c' }", { a = "'''x\ny\nz'''", b = "'c'" } },
 				{ "{ 'a=b' = '=', 'c.d' = ',' }", { ["a=b"] = "'='", ["c.d"] = "','" } },
 				{ "\r\n{ a = 'x' }", { a = "'x'" } },
+				{ "{ a = 'x', # one\r\n # two, b = 'z'\n b = 'y' }", { a = "'x'", b = "'y'" } },
 				{ "{ a = \"\"\"\"\"\", b = '''\n''', c = '' }", { a = '""""""', b = "'''\n'''", c = "''" } },
 			}
 			for _, case in ipairs(cases) do

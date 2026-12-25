@@ -107,7 +107,6 @@ end
 local BasicString = require("core.text.engine.toml_codec.basic_string")
 local RecordScanner = require("core.text.engine.toml_codec.record_scanner")
 local Bom = require("core.text.engine.toml_codec.bom")
-local LineBreaks = require("core.text.engine.toml_codec.line_breaks")
 local SourceOpen = require("core.text.engine.toml_codec.source_open")
 local NATIVE_WRITER = "core.fs.engine.regular_file_writer"
 local has_native_writer = (package.loaded["core.lifecycle.engine.literal_module_loader"] or package).searchpath(NATIVE_WRITER, package.path) ~= nil
@@ -1275,7 +1274,7 @@ local function prepare_batch_checked(path, updates, file_adapter, expected_sourc
 		if key:match(literal and "^[A-Za-z0-9_%-]+$" or "^[A-Za-z0-9_%-%.]+$") then return key end
 		return KeyPath.render({ key })
 	end
-	local eol = LineBreaks.added(source)
+	local eol = RecordScanner.added_break(source)
 	local function key_line(row)
 		return key_text(row.key, row.literal_key) .. " = " .. to_toml_value(row) .. eol
 	end

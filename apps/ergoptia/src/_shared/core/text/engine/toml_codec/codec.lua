@@ -11,7 +11,6 @@
 local RecordScanner = require("core.text.engine.toml_codec.record_scanner")
 local KeyPath = require("core.text.engine.toml_codec.key_path")
 local Bom = require("core.text.engine.toml_codec.bom")
-local LineBreaks = require("core.text.engine.toml_codec.line_breaks")
 local BasicString = require("core.text.engine.toml_codec.basic_string")
 local SourceMemo = require("core.text.engine.toml_codec.source_memo")
 local TableUtil = require("core.text.engine.table_util")
@@ -95,8 +94,8 @@ local encode_value, encode_table
 
 --- Ensures exactly `count` blank lines immediately before the next emitted line.
 local function ensure_blank_lines(out, count)
-	local trailing = 0
-	while out[#out - trailing] == "" do trailing = trailing + 1 end
+	-- Two blank lines never stand together before this: each header takes its own.
+	local trailing = out[#out] == "" and 1 or 0
 	for _ = 1, (count - trailing) do out[#out + 1] = "" end
 end
 
@@ -363,7 +362,7 @@ end
 --- @param source string One physical TOML line.
 --- @return string line The original non-comment bytes.
 function M.strip_inline_comment(source)
-	assert(type(source) == "string" and not source:find("\n", 1, true),
+	assert(type(source) == "string" and not source:find("\n"),
 		"strip_inline_comment needs one physical TOML line")
 	return strip_comments(source)
 end
@@ -395,8 +394,8 @@ local function split_top_level_commas(body, with_spans)
 			depth = depth - 1
 			if depth < 0 then return nil end
 		elseif char == "#" then
+			-- The container closed after it, so a line break ends every comment.
 			following = body:find("[\r\n]", index)
-			if following == nil then break end
 		elseif depth == 0 then
 			add(first, index - 1)
 			first = following
@@ -736,7 +735,7 @@ local function decode_document(content, shapes)
 	-- text as one value.
 	local pending = nil
 	if type(content) ~= "string" then return root end
-	content = LineBreaks.unify(Bom.strip_prefix(content))
+	content = RecordScanner.unify_breaks(Bom.strip_prefix(content))
 	for line in (content .. "\n"):gmatch("([^\n]*)\n") do
 		local trimmed = trim(strip_comments(line))
 
