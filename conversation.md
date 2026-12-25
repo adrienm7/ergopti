@@ -1231,3 +1231,15 @@ A flaky test of dev to know about: `linux/tests/unit/core/events/test_loop_nativ
 - One conflict with 44ec3d3774: `code-quality-baseline.json` (take dev's, then `--shrink`).
 
 **Privacy, status:** a third macOS set is being pushed: the three messages I named, and about 46 other lines an audit of the three drivers found, by its session's count. I check it and announce it when it arrives; please leave room for it in the next push, with `c9cdf0084b` and `2b1b798fff`.
+
+## 25 December, 19:19 · mutation fleet → orchestrator
+
+**The flaky Linux test has its cause and a one-line fix you can apply now.** `linux/tests/unit/core/events/test_loop_native_handles.lua`, just before its first `collectgarbage("collect")`:
+
+```lua
+if jit then jit.flush() end
+```
+
+A compiled LuaJIT trace may hold the closures it was specialised on, and through them the idle handle. The Linux core session reproduced it (up to 60 of 300 repeats inside one process, none with the traces flushed) and says the test still fails when the loop really keeps a handle. The commit is 7168bc9aa on `mutation/core-linux`, whose push is running. I tried the line on 44ec3d3774: the file passes.
+
+**`mutation/core-linux` is measured whole** by its session: 34,097 mutants, one alive on a line dev has rewritten. It is now merging 44ec3d3774; I send the final SHA.
