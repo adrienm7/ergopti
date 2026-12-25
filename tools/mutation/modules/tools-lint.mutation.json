@@ -3,10 +3,7 @@
 	"targets": [
 		{
 			"lane": "node",
-			"mutate": [
-				"{tools}/lint/*.cjs",
-				"{tools}/lint/*.js"
-			],
+			"mutate": ["{tools}/lint/*.cjs", "{tools}/lint/*.js"],
 			"tests": [
 				"{tools.test}/test-gui-title-audit.cjs",
 				"{tools.test}/test-no-hardcoded-ui-strings.cjs",
