@@ -206,3 +206,30 @@ helpers.describe("AI agent menu fences, part 3", function()
 		end)
 	end)
 end)
+
+helpers.describe("AI agent menu refused frames, part 2", function()
+	helpers.it("builds nothing from a doubled frame or one without its rows", function()
+		local act = function() end
+		for _, name in ipairs({ "agent_system1_frame", "agent_system2_frame", "agent_excluded_apps_frame",
+			"agent_panel_frame" }) do
+			for _, answer in ipairs({ { { items = {}, label = "" }, { items = {} } }, { { items = 1, label = "" } } }) do
+				refusing("template_rows", name, answer, function(build)
+					helpers.assert_eq(build(), nil, name)
+				end)
+			end
+		end
+		for _, answer in ipairs({ { { action = act, label = "" }, { action = act } }, { { action = 1, label = "" } } }) do
+			refusing("template_rows", "agent_download_frame", answer, function(build, world)
+				world.listed = {}
+				helpers.assert_eq(build(), nil)
+			end, local_both())
+		end
+	end)
+
+	helpers.it("keeps the menu, with an empty System, when the Off row is refused", function()
+		refusing("check_row", "agent_system_controls", nil, function(build)
+			local item = build()
+			helpers.assert_true(item ~= nil and item.submenu ~= nil)
+		end)
+	end)
+end)
