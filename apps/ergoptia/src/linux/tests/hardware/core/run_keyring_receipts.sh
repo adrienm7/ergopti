@@ -44,6 +44,17 @@ if [ "${1:-}" != "--inside" ]; then
 fi
 
 openbox >/dev/null 2>&1 &
+export LUA_PATH='./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;'
+# First a session that never made a keyring (no display manager unlocks one):
+# the service the bus starts holds no default collection. A HOME of its own, so
+# the keyring made below is really the first one.
+EMPTY="$(mktemp -d)" && mkdir -m 700 "${EMPTY}/run" || exit 2
+HOME="${EMPTY}" XDG_RUNTIME_DIR="${EMPTY}/run" XDG_DATA_HOME="${EMPTY}/.local/share" \
+	timeout -k 5 60 dbus-run-session -- luajit tests/hardware/core/run_keyring_receipts.lua --no-keyring
+STATUS=$?
+rm -rf "${EMPTY}"
+[ "${STATUS}" -eq 0 ] || exit "${STATUS}"
+
 PASSWORD="ergopti-keyring-proof"
 # --unlock reads the password up to end of input: no trailing newline.
 eval "$(printf '%s' "${PASSWORD}" | gnome-keyring-daemon --unlock --components=secrets 2>/dev/null)"
@@ -63,7 +74,6 @@ if [ "${owned}" != "(true,)" ]; then
 	echo "FAIL: the unlocked gnome-keyring-daemon did not claim org.freedesktop.secrets within 10 s" >&2
 	exit 1
 fi
-export LUA_PATH='./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;'
 # The proof takes about 15 s. A secret-tool call waiting on a prompt nobody
 # answers would otherwise hold the step until its timeout with no message.
 timeout -k 5 120 luajit tests/hardware/core/run_keyring_receipts.lua "${PASSWORD}"

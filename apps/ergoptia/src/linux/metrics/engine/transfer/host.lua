@@ -93,7 +93,7 @@ local function dialogs(changed)
 	local function home(name) return Paths.home():gsub("/+$", "") .. "/" .. name end
 	return {
 		text = text,
-		provision = function(on_done) require("metrics.engine.privacy.vault").provision(on_done) end,
+		provision = function(on_done, asked) require("metrics.engine.privacy.vault").provision(on_done, asked) end,
 		remind = function()
 			require("platform.system.notifier").send(text("dialog.metrics.vault_reminder"),
 				{ title = text("dialog.metrics.vault_title"), level = "warning" })
