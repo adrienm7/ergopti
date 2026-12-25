@@ -470,6 +470,8 @@ local function token_diff_ops(orig, corr, budget, tail, is_rewrite)
 end
 
 M.get_chars = get_chars
+M.differing_middles = differing_middles
+M.edit_distance = edit_distance
 M.is_spacing_character = is_spacing_character
 M.is_apostrophe_character = is_apostrophe_character
 M.is_word_character = is_word_character
