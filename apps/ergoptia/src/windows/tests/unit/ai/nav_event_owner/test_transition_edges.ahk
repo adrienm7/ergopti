@@ -132,3 +132,14 @@ _LNTE_ProfileGivenUp(State) {
 }
 Test("LLM nav event owner edges: a profile key that cannot be served is released",
 	(*) => _LNAF_WithOwner(_LNTE_ProfileGivenUp))
+
+_LNTE_PublishedDefaults() {
+	Asked := []
+	_LNQF_WhileReplaced(_LLM_Menu_PublishCurrentNativeProfileOwner, (Fn, Resuming) => (Asked.Push(Resuming), 1), () => (
+		AssertEqual(true, _LLM_NavEventOwnerPublishCurrentProfileSurface()),
+		AssertEqual(true, _LLM_NavEventOwnerPublishCurrentProfileSurface(true))))
+	AssertEqual(2, Asked.Length)
+	AssertEqual(false, Asked[1], "a publication is no resume unless it says so")
+	AssertEqual(true, Asked[2])
+}
+Test("LLM nav event owner edges: a profile publication says whether it resumes", _LNTE_PublishedDefaults)

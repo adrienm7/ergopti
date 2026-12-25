@@ -30,6 +30,7 @@ class _LNWS_Port extends Map {
 ; Everything a foreign callback may change, each with the function that restores it.
 _LNWS_Change(Name) {
 	global KLE_Id, _LLM_NavEventOwnerTerminalRouteNextRecipe, _LLM_NavEventOwnerTerminalRouteOwner
+	global _LLM_NavEventOwnerTerminalRouteModels
 	Replace(Target) {
 		Object.Prototype.DefineProp.Call(Target, "Call", {Call: (*) => 1})
 		return () => Object.Prototype.DeleteProp.Call(Target, "Call")
@@ -43,6 +44,11 @@ _LNWS_Change(Name) {
 		case "authority":
 			_LLM_NavEventOwnerTerminalRouteNextRecipe += 1
 			return _LNWS_RestoreRecipe
+		case "model":
+			for Key, Cell in _LLM_NavEventOwnerTerminalRouteModels {
+				_LLM_NavEventOwnerTerminalRouteModels[Key] := Cell.Clone()
+				return _LNWS_RestoreModel.Bind(Key, Cell)
+			}
 		case "window":
 			_LLM_NavEventOwnerTerminalRouteOwner += 1
 			return _LNWS_RestoreWindow
@@ -58,6 +64,11 @@ _LNWS_RestoreLayout(Loaded) {
 _LNWS_RestoreRecipe() {
 	global _LLM_NavEventOwnerTerminalRouteNextRecipe
 	_LLM_NavEventOwnerTerminalRouteNextRecipe -= 1
+}
+
+_LNWS_RestoreModel(Key, Cell) {
+	global _LLM_NavEventOwnerTerminalRouteModels
+	_LLM_NavEventOwnerTerminalRouteModels[Key] := Cell
 }
 
 _LNWS_RestoreWindow() {
@@ -163,6 +174,22 @@ _LNWS_CaptureCase(Callback, Change, Expected) {
 	AssertEqual(0, State.Calls.Length, "nothing registers")
 	AssertTrue(_LLM_NavEventOwnerTerminalRouteUnknown is Map, "the frame waits for a stop")
 }
+
+; A layout that fails by itself changed no owner: nothing is uncertain.
+_LNWS_BrokenCase() {
+	global _LLM_NavEventOwnerTerminalRouteUnknown
+	State := _LNTR_PortState(), Source := _LNTR_Source(State), Whole := Source["capture"]
+	Source["capture"] := Broken
+	State.Port["terminal_route_source"] := (*) => Source
+	_LNQF_AssertRefused("the layout is broken", () => LLM_NavEventOwner_RefreshTerminalRoutes(State.Port))
+	AssertEqual(0, _LLM_NavEventOwnerTerminalRouteUnknown, "a certain refusal retains no frame")
+	Source["capture"] := Whole
+	AssertTrue(LLM_NavEventOwner_RefreshTerminalRoutes(State.Port), "a repaired layout registers at once")
+	Broken(*) {
+		throw Error("the layout is broken")
+	}
+}
+Test("terminal withdrawn step: a broken layout retains nothing", () => _LNQF_WithState(_LNWS_BrokenCase))
 for _LNWS_Callback in ["eligible", "capture"]
 	for _LNWS_Name, _LNWS_Refusal in Map("owner", _LNWS_Refusals["owner"], "canonical", _LNWS_Refusals["canonical"],
 			"window", "The terminal source changed during recipe capture.")
@@ -188,11 +215,13 @@ _LNWS_HeldCase(Within, Change, Reason, Expected, State) {
 		AssertEqual(Expected, _LNWS_RefreshAcross(State, "list_terminal_held_recipes", Within, Change))
 		_LNAF_AssertReported("Terminal route recipe retirement deferred: " . RTrim(Reason, "."), "the deferral names its step")
 	} finally _LLM_NavEventOwnerReportTimes := Saved
-	AssertEqual(Within || Change == "authority" ? 1 : 0, Asked, "a withdrawn frame asks for no held recipe")
+	AssertEqual(Within || Change == "authority" || Change == "model" ? 1 : 0, Asked, "a withdrawn frame asks for no held recipe")
 	AssertTrue(_LLM_NavEventOwnerTerminalRouteUnknown is Map, "an uncertain retirement keeps its frame")
 }
 for _LNWS_Within in [false, true]
-	for _LNWS_Row in [["constructor", "The original held-query constructor was withdrawn.", _LNWS_Refusals["constructor"]],
+	for _LNWS_Row in [["model", "Held-query callback withdrew the original registration authority.",
+				"The original registration owner changed during retirement."],
+			["constructor", "The original held-query constructor was withdrawn.", _LNWS_Refusals["constructor"]],
 			["owner", "The original held-query Frame was withdrawn.", _LNWS_Refusals["owner"]],
 			["canonical", "The original held-query Frame was withdrawn.", _LNWS_Refusals["canonical"]],
 			["authority", "Held-query callback withdrew the original registration authority.",
