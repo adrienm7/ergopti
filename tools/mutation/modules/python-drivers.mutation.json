@@ -18,7 +18,7 @@
 				"{ergoptia.macos}/core/network/adapters/*.py"
 			],
 			"tests": [
-				"tools/test/python-network/test_*.py"
+				"{tools.test}/python-network/test_*.py"
 			]
 		}
 	],
