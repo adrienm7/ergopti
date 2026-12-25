@@ -129,6 +129,8 @@ helpers.describe("LedgerRewriteFiles streams", function()
 end)
 
 
+local NOT_FLUSHED = "the new ledger could not be flushed to disk"
+
 helpers.describe("LedgerRewriteFiles.publish", function()
 	helpers.it("flushes once without blocking, then replaces the ledger", function()
 		with_files(function(world, files, tasks, idle)
@@ -150,19 +152,19 @@ helpers.describe("LedgerRewriteFiles.publish", function()
 		end)
 	end)
 
-	helpers.it("publishes with a warning when the flush fails", function()
+	helpers.it("replaces nothing when the flush fails, and says why", function()
 		with_files(function(world, files, tasks)
 			world.file(STAGE, "REWRITTEN")
 			files.publish(4, 9)
 			tasks[1].exit(1)
-			helpers.assert_eq({ world.levels(), world.log[1].scope }, { "warn", "core.fs.adapters.ledger_rewrite_files" })
-			returns(pack(files.publish(4, 9)), "done", nil)
+			returns(pack(files.publish(4, 9)), nil, NOT_FLUSHED)
+			helpers.assert_eq({ world.ledger(), world.bytes(STAGE) }, { "BASE", "REWRITTEN" })
 		end)
 		for _, options in ipairs({ { no_task = true }, { start = false }, { start = "yes" } }) do
 			with_files(function(world, files, tasks)
 				world.file(STAGE, "REWRITTEN")
-				returns(pack(files.publish(4, 9)), "done", nil)
-				helpers.assert_eq({ world.levels(), #tasks, world.ledger() }, { "warn", 1, "REWRITTEN" })
+				returns(pack(files.publish(4, 9)), nil, NOT_FLUSHED)
+				helpers.assert_eq({ #tasks, world.ledger() }, { 1, "BASE" })
 			end, options)
 		end
 	end)

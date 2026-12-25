@@ -9,7 +9,7 @@
 
 local helpers = require("tests.helpers")
 local Process = require("tests.support.platform.atspi_watch.worker")
-local Worker = require("platform.focus.atspi_focus_watch_worker")
+local Switch = require("platform.focus.atspi_switch")
 
 local BOUND_MS = 700
 
@@ -19,7 +19,7 @@ local function ensure(prepare)
 	prepare(world.bus, world)
 	-- What the worker declared before it asks.
 	world.ffi.api.cdef("void g_object_unref(void *object); void g_error_free(void *error);")
-	local status = Worker.ensure_accessibility(world.ffi.api, world.ffi.api.load("libglib-2.0.so.0"),
+	local status = Switch.turn_on(world.ffi.api, world.ffi.api.load("libglib-2.0.so.0"),
 		world.ffi.api.load("libgobject-2.0.so.0"), BOUND_MS)
 	return status, world
 end

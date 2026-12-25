@@ -31,7 +31,6 @@ local MISSING = {
 	{ "keyUp is", function(hs) hs.eventtap.event.types.keyUp = nil end },
 	{ "newKeyEvent is", function(hs) hs.eventtap.event.newKeyEvent = nil end },
 	{ "newMouseEvent is", function(hs) hs.eventtap.event.newMouseEvent = nil end },
-	{ "hs.eventtap.new is", function(hs) hs.eventtap.new = nil end },
 	{ "hs.timer is", function(hs) hs.timer = false end },
 	{ "hs.timer.doAfter is", function(hs) hs.timer.doAfter = nil end },
 	{ "hs.timer.delayed is", function(hs) hs.timer.delayed = nil end },
