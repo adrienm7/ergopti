@@ -1128,8 +1128,9 @@ HashtagOrQuote() {
 		: (LastSentCharacter == "[") ? "bracket_quote"
 		: ""
 	if LoggerIsDebugEnabled()
-		LoggerDebug("Rolls", "# roll: last sent '{1}', prior hotkey '{2}' {3} ms ago, delay {4} s, section '{5}'.",
-			LastSentCharacter, A_PriorHotkey, A_TimeSincePriorHotkey,
+		; Neither the typed character nor the prior hotkey (a key too) is logged.
+		LoggerDebug("Rolls", "# roll: {1} ms after the prior hotkey, delay {2} s, section '{3}'.",
+			A_TimeSincePriorHotkey,
 			HotstringsResolve("rolls", "hashtag_quote").Delay, _QuoteSection)
 	if (_QuoteSection != ""
 		and A_TimeSincePriorHotkey < (HotstringsResolve("rolls", "hashtag_quote").Delay * 1000)
