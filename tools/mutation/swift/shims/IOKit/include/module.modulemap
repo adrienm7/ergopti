@@ -1,0 +1,6 @@
+module IOKit {
+	module hid {
+		header "IOHIDAccess.h"
+		export *
+	}
+}
