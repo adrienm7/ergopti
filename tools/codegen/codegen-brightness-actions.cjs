@@ -12,14 +12,11 @@
 
 const fs = require('fs');
 const { shared } = require('../lib/paths.cjs');
+const { quoteLua } = require('../lib/text-escape.cjs');
 
 /** Serializes JSON values without introducing Lua-incompatible Unicode escapes. */
 function literal(value, depth = 0) {
-	if (typeof value === 'string')
-		return JSON.stringify(value).replace(/\\u([0-9a-f]{4})/gi, (_match, hex) => {
-			const code = parseInt(hex, 16);
-			return code < 256 ? `\\${String(code).padStart(3, '0')}` : String.fromCharCode(code);
-		});
+	if (typeof value === 'string') return quoteLua(value);
 	if (typeof value === 'number' || typeof value === 'boolean') return String(value);
 	if (value === null) return 'nil';
 	const indent = '\t'.repeat(depth + 1);

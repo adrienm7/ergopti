@@ -17,6 +17,7 @@
 const fs = require('fs');
 const path = require('path');
 const repoPaths = require('../lib/repo-paths.cjs');
+const { quoteLua } = require('../lib/text-escape.cjs');
 
 const CATALOG = repoPaths.abs('apps.package', 'catalog', 'common');
 const OUTPUT = repoPaths.abs('apps.package', '_generated', 'engine');
@@ -26,11 +27,7 @@ const OUTPUT_MOUNT = '_shared/apps/engine';
 
 /** Serializes JSON values without introducing Lua-incompatible Unicode escapes. */
 function literal(value, depth = 0) {
-	if (typeof value === 'string')
-		return JSON.stringify(value).replace(/\\u([0-9a-f]{4})/gi, (_match, hex) => {
-			const code = parseInt(hex, 16);
-			return code < 256 ? `\\${String(code).padStart(3, '0')}` : String.fromCharCode(code);
-		});
+	if (typeof value === 'string') return quoteLua(value);
 	if (typeof value === 'number' || typeof value === 'boolean') return String(value);
 	const indent = '\t'.repeat(depth + 1);
 	if (Array.isArray(value)) {

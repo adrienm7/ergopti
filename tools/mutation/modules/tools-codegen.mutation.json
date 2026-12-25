@@ -1607,20 +1607,6 @@
 		},
 		{
 			"file": "{tools.codegen}/codegen-menu-section-header.cjs",
-			"source": "return code < 256 ? `\\\\${String(code).padStart(3, '0')}` : String.fromCharCode(code);",
-			"original": "<",
-			"replacement": "<=",
-			"reason": "JSON.stringify only writes \\u escapes for code units below 32 and lone surrogates, never for 256."
-		},
-		{
-			"file": "{tools.codegen}/codegen-menu-section-header.cjs",
-			"source": "return code < 256 ? `\\\\${String(code).padStart(3, '0')}` : String.fromCharCode(code);",
-			"original": "256",
-			"replacement": "257",
-			"reason": "JSON.stringify never escapes code unit 256, so moving the bound from 256 to 257 changes no output."
-		},
-		{
-			"file": "{tools.codegen}/codegen-menu-section-header.cjs",
 			"source": "'utf8'",
 			"original": "'utf8'",
 			"replacement": "''",
@@ -1989,20 +1975,6 @@
 			"original": "'utf8'",
 			"replacement": "''",
 			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
-		},
-		{
-			"file": "{tools.codegen}/codegen-secure-apps.cjs",
-			"source": "return code < 256 ? `\\\\${String(code).padStart(3, '0')}` : String.fromCharCode(code);",
-			"original": "<",
-			"replacement": "<=",
-			"reason": "JSON.stringify only writes \\u escapes for code units below 32 and lone surrogates, never for 256."
-		},
-		{
-			"file": "{tools.codegen}/codegen-secure-apps.cjs",
-			"source": "return code < 256 ? `\\\\${String(code).padStart(3, '0')}` : String.fromCharCode(code);",
-			"original": "256",
-			"replacement": "257",
-			"reason": "JSON.stringify never escapes code unit 256, so moving the bound from 256 to 257 changes no output."
 		},
 		{
 			"file": "{tools.codegen}/codegen-secure-apps.cjs",

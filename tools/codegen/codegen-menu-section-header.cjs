@@ -22,15 +22,13 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { REPO_ROOT, shared } = require('../lib/paths.cjs');
+const { quoteLua } = require('../lib/text-escape.cjs');
 
 const PLACEHOLDER = '{label}';
 
 /** Serializes a string as a Lua literal, escaping what Lua reads differently. */
 function literal(text) {
-	return JSON.stringify(text).replace(/\\u([0-9a-f]{4})/gi, (_match, hex) => {
-		const code = parseInt(hex, 16);
-		return code < 256 ? `\\${String(code).padStart(3, '0')}` : String.fromCharCode(code);
-	});
+	return quoteLua(text);
 }
 
 /** Serializes a string as an AutoHotkey v2 double-quoted literal. */

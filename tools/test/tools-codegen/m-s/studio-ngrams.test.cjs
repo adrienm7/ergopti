@@ -20,10 +20,11 @@ const { REPO, repoPaths, withTree, runScript, read, put } = require('../helpers/
 
 const SCRIPT = `${repoPath('{tools.codegen}')}/codegen-studio-ngrams-contract.cjs`;
 const SOURCE = `${repoPaths.rel('ergoptia.shared')}/metrics/data/studio_ngrams.json`;
+const LIBRARY = `${repoPaths.rel('tools.lib')}/text-escape.cjs`;
 const OUTPUT = repoPaths.rel('metrics', '_generated', 'view', 'studio_ngrams_contract.lua');
 
 const tree = (contract) => ({
-	copy: [SCRIPT],
+	copy: [SCRIPT, LIBRARY],
 	files: {
 		[SOURCE]: typeof contract === 'string' ? contract : JSON.stringify(contract),
 		// The generator writes into an existing folder of the metrics package.
@@ -126,7 +127,7 @@ test('--check accepts the current projection only and writes nothing', () => {
 });
 
 test('the shipped contract matches the committed projection', () => {
-	const spec = { copy: [SCRIPT, SOURCE, OUTPUT] };
+	const spec = { copy: [SCRIPT, LIBRARY, SOURCE, OUTPUT] };
 	withTree(spec, (root) => {
 		const run = runScript(root, SCRIPT, ['--check']);
 		assert.equal(run.status, 0, run.stderr);

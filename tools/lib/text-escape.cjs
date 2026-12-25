@@ -67,13 +67,26 @@ function escapeTableCell(text) {
 }
 
 /**
+ * Rewrites the \uXXXX escapes of a JSON spelling. An escaped backslash is
+ * consumed first, so the text `\u0041` after one is not taken for an escape.
+ * @param {string} json Output of JSON.stringify for one string.
+ * @param {(hex: string) => string} write Spells one escaped code.
+ * @returns {string} The rewritten spelling.
+ */
+function rewriteJsonUnicodeEscapes(json, write) {
+	return json.replace(/\\\\|\\u([0-9a-f]{4})/gi, (match, hex) =>
+		hex === undefined ? match : write(hex)
+	);
+}
+
+/**
  * Writes text as a Lua string literal.
  * @param {string} text Raw text.
  * @returns {string} The quoted literal.
  */
 function quoteLua(text) {
 	// JSON's \uXXXX is no Lua escape: a low code is a byte, the rest stays text.
-	return JSON.stringify(text).replace(/\\u([0-9a-f]{4})/gi, (_match, hex) => {
+	return rewriteJsonUnicodeEscapes(JSON.stringify(text), (hex) => {
 		const code = parseInt(hex, 16);
 		return code < 256 ? `\\${String(code).padStart(3, '0')}` : String.fromCharCode(code);
 	});
@@ -97,5 +110,6 @@ module.exports = {
 	escapeSingleQuoted,
 	escapeTableCell,
 	quoteLua,
+	rewriteJsonUnicodeEscapes,
 	quoteAhk
 };
