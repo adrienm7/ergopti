@@ -173,3 +173,32 @@ helpers.describe("shared.reminder: what it answers and how often", function()
 		helpers.assert_eq(limits.pause_ms, "ms hotstrings.reminder_trigger_pause_ms")
 	end)
 end)
+
+helpers.describe("shared.reminder: what it says when something is wrong", function()
+	local Drive = require("tests.support.hotstrings.matcher_drive")
+
+	local function said(lines, level, needle)
+		for _, line in ipairs(lines) do
+			if line.level == level and line.text:find(needle, 1, true) then return true end
+		end
+		return false
+	end
+
+	helpers.it("logs why the index was not built, and when it was", function()
+		local broken = world({ entries = function() error("broken catalogue") end })
+		local lines = Drive.logged(function()
+			broken.layer.set_mode("reminder")
+			broken.turn()
+		end)
+		helpers.assert_true(said(lines, "error", "broken catalogue"))
+		lines = Drive.logged(function() ready("reminder") end)
+		helpers.assert_true(said(lines, "info", "1 hotstring(s)"))
+	end)
+
+	helpers.it("names an unknown mode at the line that set it", function()
+		local ok, failure = pcall(function() world().layer.set_mode("loud") end)
+		helpers.assert_eq(ok, false)
+		helpers.assert_contains(tostring(failure), "unknown reminder mode: loud")
+		helpers.assert_contains(tostring(failure), "test_reminder_layer.lua")
+	end)
+end)
