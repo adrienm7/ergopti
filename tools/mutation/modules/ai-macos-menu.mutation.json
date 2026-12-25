@@ -570,6 +570,13 @@
 			"original": "false, false",
 			"replacement": "nil",
 			"reason": "The pause owner only compares both answers with true, so nil reads as false; only the refusal log prints the value."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/profiles_manager.lua",
+			"source": "boundary_depth = 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Readers only compare the depth with zero, nested boundaries add and remove one each, and the transaction writes zero once its xpcall returns, so any positive opening value behaves the same."
 		}
 	]
 }
