@@ -2,12 +2,12 @@
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
 		"files": 4105,
-		"total": 17891,
-		"complex_function": 3086,
-		"dead_export": 541,
-		"long_function": 4909,
+		"total": 17858,
+		"complex_function": 3066,
+		"dead_export": 538,
+		"long_function": 4905,
 		"duplicate_block": 3325,
-		"long_file": 5714,
+		"long_file": 5708,
 		"import_cycle": 316
 	},
 	"files": {
@@ -1079,7 +1079,7 @@
 			"complex_function": 1
 		},
 		"apps/ergoptia/src/_shared/ui/changelog/script.js": {
-			"complex_function": 5,
+			"complex_function": 4,
 			"long_file": 11
 		},
 		"apps/ergoptia/src/_shared/ui/download_window/network_failure.js": {
@@ -1645,15 +1645,15 @@
 			"dead_export": 1
 		},
 		"apps/ergoptia/src/linux/layouts/adapters/xkb_capture.lua": {
-			"complex_function": 11,
+			"complex_function": 9,
 			"import_cycle": 1,
-			"long_file": 13,
+			"long_file": 12,
 			"long_function": 1
 		},
 		"apps/ergoptia/src/linux/layouts/adapters/xkb_source_probe.lua": {
-			"complex_function": 23,
-			"long_file": 12,
-			"long_function": 7
+			"complex_function": 10,
+			"long_file": 11,
+			"long_function": 6
 		},
 		"apps/ergoptia/src/linux/layouts/engine/emulation/number_row_live.lua": {
 			"import_cycle": 1
@@ -5414,9 +5414,8 @@
 			"complex_function": 1
 		},
 		"apps/ergoptia/src/macos/layouts/engine/input_sources.lua": {
-			"complex_function": 6,
-			"long_file": 11,
-			"long_function": 2
+			"complex_function": 3,
+			"long_file": 9
 		},
 		"apps/ergoptia/src/macos/layouts/engine/pending_layout_activation.lua": {
 			"complex_function": 1,
@@ -5438,7 +5437,7 @@
 			"complex_function": 3,
 			"duplicate_block": 2,
 			"import_cycle": 1,
-			"long_file": 9,
+			"long_file": 8,
 			"long_function": 4
 		},
 		"apps/ergoptia/src/macos/layouts/engine/registry/rows_build.lua": {
@@ -5453,9 +5452,8 @@
 		},
 		"apps/ergoptia/src/macos/layouts/ui/menu/keyboard_layout.lua": {
 			"complex_function": 2,
-			"dead_export": 1,
 			"long_file": 5,
-			"long_function": 3
+			"long_function": 2
 		},
 		"apps/ergoptia/src/macos/layouts/ui/menu/keyboard_slots.lua": {
 			"complex_function": 1,
@@ -11970,7 +11968,7 @@
 		},
 		"packages/services/ai/src/common/engine/api/parser_core.lua": {
 			"complex_function": 1,
-			"long_file": 5,
+			"long_file": 4,
 			"long_function": 1
 		},
 		"packages/services/ai/src/common/engine/api/token_exchange.lua": {
@@ -12027,7 +12025,7 @@
 			"complex_function": 1
 		},
 		"packages/services/ai/src/common/engine/ollama/local_model_policy.lua": {
-			"dead_export": 2
+			"dead_export": 1
 		},
 		"packages/services/ai/src/common/engine/policy/app_profile_overrides.lua": {
 			"complex_function": 1,

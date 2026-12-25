@@ -110,17 +110,18 @@ var CLIENT_FETCH_TIMEOUT_MS = 15000;
 // The install phases a host reports, in order; 'failed' ends any of them.
 // "restart_pending": installed (or armed for the quit), waiting for a restart
 // the host refused.
-var INSTALL_PHASES = [
-	'handed_off',
-	'backing_up',
-	'downloading',
-	'installing',
-	'restarting',
-	'restart_pending',
-	'failed'
-];
+var INSTALL_PHASES = {
+	handed_off: true,
+	backing_up: true,
+	downloading: true,
+	installing: true,
+	restarting: true,
+	// Installed (or armed for the quit), waiting for a restart the host refused.
+	restart_pending: true,
+	failed: true
+};
 // The restore phases a host reports.
-var RESTORE_PHASES = ['restoring', 'restored', 'failed'];
+var RESTORE_PHASES = { restoring: true, restored: true, failed: true };
 // The only locale keys a host may name for an install or a restore: a host
 // message is data, so any other key shows the generic failure instead.
 var INSTALL_REASON_KEY = /^changelog_window\.install_error_[a-z_]+$/;
@@ -1311,7 +1312,7 @@ function _postHandoff(tag, channel) {
 function setInstallProgress(message) {
 	if (!message || typeof message !== 'object') return;
 	var tag = _hostString(message.tag);
-	if (!tag || INSTALL_PHASES.indexOf(message.phase) < 0) return;
+	if (!tag || !Object.prototype.hasOwnProperty.call(INSTALL_PHASES, message.phase)) return;
 	var transfer = _installTransfer(tag, message);
 	_install = {
 		tag: tag,
@@ -1509,7 +1510,12 @@ function requestRestore() {
  * @param {Object} message
  */
 function setRestoreProgress(message) {
-	if (!message || typeof message !== 'object' || RESTORE_PHASES.indexOf(message.phase) < 0) return;
+	if (
+		!message ||
+		typeof message !== 'object' ||
+		!Object.prototype.hasOwnProperty.call(RESTORE_PHASES, message.phase)
+	)
+		return;
 	_restoreState = message.phase;
 	_restoreReasonKey = _hostKey(message.reason_key, RESTORE_REASON_KEY);
 	_restorePath = _hostString(message.backup_path) || '';

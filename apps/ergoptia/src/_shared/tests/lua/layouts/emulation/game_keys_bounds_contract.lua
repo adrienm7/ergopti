@@ -101,29 +101,8 @@ local function value_cases(helpers)
 	end)
 end
 
-local function app_cases(helpers)
-	helpers.it("refuses an unknown platform, a missing application or an unknown choice", function()
-		local settings = { choice = "physical", apps = {} }
-		local function refused(text, fn, ...)
-			local ok, failure = pcall(fn, ...)
-			helpers.assert_eq(ok, false, text)
-			helpers.assert_true(tostring(failure):find(text, 1, true) ~= nil, tostring(failure))
-		end
-		refused("Unknown platform", GameKeys.app_key, "bsd", "a")
-		refused("application identity", GameKeys.apps_with, settings, "linux", "  ", "letters")
-		refused("Not a game-key choice", GameKeys.apps_with, settings, "linux", "a", "other")
-		refused("Unknown platform", GameKeys.route, "bsd", "system", "physical")
-		refused("Not a game-key choice", GameKeys.route, "linux", "system", "other")
-		refused("Unknown Ergopti mode", GameKeys.route, "linux", "other", "physical")
-		helpers.assert_nil(GameKeys.app_key("linux", 4))
-		helpers.assert_nil(GameKeys.app_key("linux", "  "))
-		local apps = GameKeys.apps_with({ choice = "physical", apps = { a = "letters", b = "letters" } }, "linux", "a", nil)
-		helpers.assert_nil(apps.a)
-		helpers.assert_eq(apps.b, "letters")
-		helpers.assert_eq(GameKeys.choice_for(settings, "linux", nil), "physical")
-		helpers.assert_eq(select(2, GameKeys.choice_for(settings, "linux", nil)), false)
-	end)
-
+--- One game under several spellings.
+local function spelling_cases(helpers)
 	-- The user wrote the game by hand beside the menu's own entry.
 	helpers.it("forgets a game under every spelling its OS takes for one", function()
 		local settings = { choice = "physical", apps = { ["Game.exe"] = "letters", ["game.exe"] = "letters", b = "letters" } }
@@ -146,6 +125,30 @@ local function app_cases(helpers)
 		helpers.assert_eq(GameKeys.stored(apps, "windows", "GameAB"), "exact")
 		helpers.assert_nil(GameKeys.stored(apps, "windows", nil), "an entry without a name answers for nothing")
 		helpers.assert_nil(GameKeys.stored(apps, "windows", ""))
+	end)
+end
+
+local function app_cases(helpers)
+	helpers.it("refuses an unknown platform, a missing application or an unknown choice", function()
+		local settings = { choice = "physical", apps = {} }
+		local function refused(text, fn, ...)
+			local ok, failure = pcall(fn, ...)
+			helpers.assert_eq(ok, false, text)
+			helpers.assert_true(tostring(failure):find(text, 1, true) ~= nil, tostring(failure))
+		end
+		refused("Unknown platform", GameKeys.app_key, "bsd", "a")
+		refused("application identity", GameKeys.apps_with, settings, "linux", "  ", "letters")
+		refused("Not a game-key choice", GameKeys.apps_with, settings, "linux", "a", "other")
+		refused("Unknown platform", GameKeys.route, "bsd", "system", "physical")
+		refused("Not a game-key choice", GameKeys.route, "linux", "system", "other")
+		refused("Unknown Ergopti mode", GameKeys.route, "linux", "other", "physical")
+		helpers.assert_nil(GameKeys.app_key("linux", 4))
+		helpers.assert_nil(GameKeys.app_key("linux", "  "))
+		local apps = GameKeys.apps_with({ choice = "physical", apps = { a = "letters", b = "letters" } }, "linux", "a", nil)
+		helpers.assert_nil(apps.a)
+		helpers.assert_eq(apps.b, "letters")
+		helpers.assert_eq(GameKeys.choice_for(settings, "linux", nil), "physical")
+		helpers.assert_eq(select(2, GameKeys.choice_for(settings, "linux", nil)), false)
 	end)
 
 	helpers.it("logs one error for a choice the menu may not write", function()
@@ -200,6 +203,7 @@ function M.register(helpers)
 	end)
 	helpers.describe("game keys refusals: applications and keys (shared contract)", function()
 		app_cases(helpers)
+		spelling_cases(helpers)
 	end)
 end
 
