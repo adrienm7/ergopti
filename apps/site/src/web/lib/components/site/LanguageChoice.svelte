@@ -15,15 +15,14 @@ click elsewhere and with Escape.
 	const shown = $derived(languages.find(({ current }) => current));
 </script>
 
-{#snippet named(language)}
-	<img src={asset(`img/flags/${language}.png`)} alt="" width="24" height="18" />
-	<span class="language-name" lang={language}>{t(`languages.${language}`)}</span>
+{#snippet named(language, label = '')}
+	<img src={asset(`img/flags/${language}.png`)} alt={label} width="24" height="18" />
+	<bdi lang={language}>{t(`languages.${language}`)}</bdi>
 {/snippet}
 
 <details class="language">
 	<summary>
-		<span class="spoken">{t('site.language')}</span>
-		{@render named(shown.language)}
+		{@render named(shown.language, t('site.language'))}
 	</summary>
 	<ul>
 		{#each languages as { language, href, current } (language)}

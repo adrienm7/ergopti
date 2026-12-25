@@ -589,7 +589,7 @@
 
 	/* The flag alone stands on the button where the header is full; its name stays read aloud. */
 	@media (max-width: 29.99rem), (min-width: 80rem) and (max-width: 87.99rem) {
-		.language summary .language-name {
+		.language summary bdi {
 			clip-path: inset(50%);
 			position: absolute;
 		}
