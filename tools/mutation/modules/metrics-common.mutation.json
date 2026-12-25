@@ -301,6 +301,167 @@
 			"original": "true",
 			"replacement": "false",
 			"reason": "a lone NUL byte has no pattern meaning on either runtime, so the pattern search finds what the plain one does"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/text_migration_core.lua",
+			"source": "if type(value) ~= \"string\" then value = tostring(value == nil and \"\" or value) end",
+			"original": "type(value) ~= \"string\"",
+			"replacement": "true",
+			"reason": "tostring returns a string unchanged and a string is not nil, so converting a string too gives the same literal"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/text_migration_core.lua",
+			"source": "math.floor(tonumber(after_id) or 0), math.floor(tonumber(limit) or M.DEFAULT_BATCH_SIZE))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "after_id was already refused unless exact_id gave a number, so tonumber never falls back"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/text_migration_core.lua",
+			"source": "table_name or M.TABLE, table.concat(sets, \", \"), M.sql_quote(device_id), math.floor(tonumber(row_id) or 0))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "exact_id already accepted row_id, so tonumber never falls back"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/text_migration_core.lua",
+			"source": "if type(hex) ~= \"string\" or hex == \"\" then return \"\" end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the comparison only: an empty string falls to the next line, which refuses it for holding no hex digit (the returned value is pinned by a test)"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/text_migration_core.lua",
+			"source": "if type(line) ~= \"string\" or line == \"\" then return nil, nil end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the comparison only: an empty line has no id and is refused after being split"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/text_migration_core.lua",
+			"source": "if type(line) ~= \"string\" or line == \"\" then return nil, nil end",
+			"original": "nil, nil",
+			"replacement": "nil",
+			"reason": "both results are documented as nil and bound to names by every caller, where a missing second value reads as nil"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/text_migration_core.lua",
+			"source": "if not row_id or #fields ~= #columns + 1 then return nil, nil end",
+			"original": "nil, nil",
+			"replacement": "nil",
+			"reason": "both results are documented as nil and bound to names by every caller, where a missing second value reads as nil"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/text_migration_driver.lua",
+			"source": "_slice = nil",
+			"original": "_slice = nil",
+			"replacement": "do end",
+			"reason": "arm() has two callers and both leave no armed slice behind first: start() through cancel(), run_slice() on its first line"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/text_migration_runner.lua",
+			"source": "local position = 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "start() assigns this before anything can read it: nothing outside a started pass reads it"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/text_migration_runner.lua",
+			"source": "local last_logged = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "start() assigns this before anything can read it: nothing outside a started pass reads it"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/text_migration_runner.lua",
+			"source": "if not iv_event_id then return nil, true end",
+			"original": "not iv_event_id",
+			"replacement": "false",
+			"reason": "the column comes from the sealed tables and the id was already accepted by exact_id, so iv_event_id never answers nil here"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/text_migration_runner.lua",
+			"source": "if not iv_event_id then return nil, true end",
+			"original": "nil, true",
+			"replacement": "nil",
+			"reason": "the column comes from the sealed tables and the id was already accepted by exact_id, so iv_event_id never answers nil here"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/text_migration_runner.lua",
+			"source": "if not iv_event_id then return nil, true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the column comes from the sealed tables and the id was already accepted by exact_id, so iv_event_id never answers nil here"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/text_migration_runner.lua",
+			"source": "read_up_to, position = {}, 1",
+			"original": "read_up_to, position = {}, 1",
+			"replacement": "do end",
+			"reason": "the pass is aborted on the next line, and the next start() reads both again"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/text_migration_runner.lua",
+			"source": "read_up_to, position = {}, 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "the pass is aborted on the next line, and the next start() reads both again"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/token_encoding.lua",
+			"source": "if type(char) ~= \"string\" or not char:find(\"[\", 1, true) then return char end",
+			"original": "\"[\"",
+			"replacement": "\"\"",
+			"reason": "without the bracket test a text holding none matches no marker or alias and has nothing to escape: it comes back the same"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/token_encoding.lua",
+			"source": "local closing = key:find(\"]\", position, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "a closing bracket alone has no pattern meaning, so a pattern search finds what a plain one does"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/token_encoding.lua",
+			"source": "if not closing then return nil end",
+			"original": "not closing",
+			"replacement": "false",
+			"reason": "without a closing bracket the rest of the key is compared, and every marker and alias ends with one"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/token_encoding.lua",
+			"source": "local width = byte < 0x80 and 1 or byte < 0xE0 and 2 or byte < 0xF0 and 3 or 4",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "only a byte of value 0x80 is read differently, a continuation byte no UTF-8 character starts with: keys are glued from whole characters"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/token_encoding.lua",
+			"source": "local width = byte < 0x80 and 1 or byte < 0xE0 and 2 or byte < 0xF0 and 3 or 4",
+			"original": "0x80",
+			"replacement": "129",
+			"reason": "only a byte of value 0x80 is read differently, a continuation byte no UTF-8 character starts with: keys are glued from whole characters"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/token_encoding.lua",
+			"source": "if not key:find(\"[\", 1, true) then return key end",
+			"original": "not key:find(\"[\", 1, true)",
+			"replacement": "false",
+			"reason": "a key with no bracket is rebuilt byte for byte by the reading, or left as it is by the fallback: the same key either way"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/token_encoding.lua",
+			"source": "if not key:find(\"[\", 1, true) then return key end",
+			"original": "\"[\"",
+			"replacement": "\"\"",
+			"reason": "a key with no bracket is rebuilt byte for byte by the reading, or left as it is by the fallback: the same key either way"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/token_encoding.lua",
+			"source": "if left == 0 then return nil end",
+			"original": "left == 0",
+			"replacement": "false",
+			"reason": "once below zero the count never returns to zero, so the reading still ends in nil: only the time it takes differs"
 		}
 	]
 }
