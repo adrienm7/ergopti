@@ -1104,8 +1104,6 @@ local function handle_key(event_obj)
 			kc = AccountingMode.legacy_credits() and keycode or nil,
 		})
 
-		local ev_entry = nil
-
 		if keycode == 51 then
 			-- Backspace
 			if #CoreState.recent_typing_eff > 0 then
@@ -1119,25 +1117,21 @@ local function handle_key(event_obj)
 					CoreState.buffer_text = string.sub(CoreState.buffer_text, 1, last_pos - 1)
 				end
 			end
-			ev_entry = { "[BS]", delay, meta }
 			local correction = deleted_char ~= ""
 				and { type = "correction", text = deleted_char } or nil
-			append_buffer_event(ev_entry, correction, now)
+			append_buffer_event({ "[BS]", delay, meta }, correction, now)
 
 		elseif keycode == 48 then
 			-- Tab: log as bracket marker and flush (cursor navigation — breaks N-gram context)
-			ev_entry = { "[TAB]", delay, meta }
-			append_buffer_event(ev_entry, nil, now)
+			append_buffer_event({ "[TAB]", delay, meta }, nil, now)
 
 		elseif keycode == 53 then
 			-- Escape: log then flush (cancel/navigation action, breaks N-gram context)
-			ev_entry = { "[ESC]", delay, meta }
-			append_buffer_event(ev_entry, nil, now)
+			append_buffer_event({ "[ESC]", delay, meta }, nil, now)
 
 		elseif keycode == 57 then
 			-- Capslock toggle: log the state change (does not flush — no context break)
-			ev_entry = { "[CAPS]", delay, meta }
-			append_buffer_event(ev_entry, nil, now)
+			append_buffer_event({ "[CAPS]", delay, meta }, nil, now)
 
 		elseif keycode == 36 then
 			-- Enter: use bracket marker for n-gram tracking; keep "\n" only in
@@ -1146,22 +1140,19 @@ local function handle_key(event_obj)
 			-- the event key — "[ENTER]" survives the filter and appears in the
 			-- characters tab.
 			CoreState.buffer_text = CoreState.buffer_text .. "\n"
-			ev_entry = { "[ENTER]", delay, meta }
-			append_buffer_event(ev_entry, {
+			append_buffer_event({ "[ENTER]", delay, meta }, {
 				type = "text",
 				text = "\n",
 			}, now)
 
 		elseif F_KEY_CODES[keycode] then
 			-- F1–F12: log as bracket marker and flush (context-breaking navigation)
-			ev_entry = { "[" .. F_KEY_CODES[keycode] .. "]", delay, meta }
-			append_buffer_event(ev_entry, nil, now)
+			append_buffer_event({ "[" .. F_KEY_CODES[keycode] .. "]", delay, meta }, nil, now)
 
 		elseif NAV_KEY_CODES[keycode] then
 			-- Arrow keys and extended nav (Delete, Home, End, PageUp, PageDown): log as
 			-- bracket marker and flush — cursor moved, so N-gram context is broken
-			ev_entry = { "[" .. NAV_KEY_CODES[keycode] .. "]", delay, meta }
-			append_buffer_event(ev_entry, nil, now)
+			append_buffer_event({ "[" .. NAV_KEY_CODES[keycode] .. "]", delay, meta }, nil, now)
 
 		else
 			-- Normal character — a keylayout may map one physical key to a multi-codepoint
@@ -1177,22 +1168,16 @@ local function handle_key(event_obj)
 					local sub_char = utf8.char(code)
 					local ev_delay = first and delay or 0
 					CoreState.buffer_text = CoreState.buffer_text .. sub_char
-					local sub_entry = { sub_char, ev_delay, meta }
-					append_buffer_event(sub_entry, {
+					append_buffer_event({ sub_char, ev_delay, meta }, {
 						type = "text",
 						text = sub_char,
 					}, now)
-					-- Track only the first sub-char event for keyup matching
-					if first then
-						ev_entry = sub_entry
-						first    = false
-					end
+					first = false
 				end
 			else
 				-- Standard single-codepoint path
 				CoreState.buffer_text = CoreState.buffer_text .. chars
-				ev_entry = { chars, delay, meta }
-				append_buffer_event(ev_entry, {
+				append_buffer_event({ chars, delay, meta }, {
 					type = "text",
 					text = chars,
 				}, now)
