@@ -125,9 +125,9 @@ end)
 --- Runs the cascade over scripted step results.
 --- @param wayland boolean|nil
 --- @param results table step name -> result; a step without one is absent.
---- @return table outcome { path, reason, answers, log = levels, last = the last line, destinations }
+--- @return table outcome { path, reason, answers, log = levels, last = the last line, said = every line, destinations }
 local function cascade(wayland, results)
-	local outcome = { answers = 0, destinations = {} }
+	local outcome = { answers = 0, destinations = {}, said = {} }
 	local levels = {}
 	Region.select({
 		wayland = wayland, destination = "/run/x/capture.png",
@@ -143,6 +143,7 @@ local function cascade(wayland, results)
 		log = function(level, wording, ...)
 			levels[#levels + 1], outcome.last = level, string.format(wording, ...)
 			outcome.first = outcome.first or outcome.last
+			outcome.said[#outcome.said + 1] = outcome.last
 		end,
 	}, function(path, reason) outcome.path, outcome.reason, outcome.answers = path, reason, outcome.answers + 1 end)
 	outcome.log = table.concat(levels, ",")
@@ -179,6 +180,11 @@ helpers.describe("region cascade: one answer, every step logged", function()
 		helpers.assert_eq(failed.log, "info,warn,warn,warn,warn")
 		helpers.assert_contains(failed.last, "absent none; failed gnome_screenshot (1), spectacle (spawn failed), maim (2)")
 		helpers.assert_eq(failed.answers, 1)
+		helpers.assert_eq(failed.said[2], "Region capture with gnome_screenshot failed: exit code 1; trying the next tool.")
+		local one = cascade(false, { spectacle = { ok = false, code = 1 }, maim = { ok = false, code = 2 } })
+		helpers.assert_contains(one.last, "absent gnome_screenshot; failed spectacle (1), maim (2)")
+		one = cascade(false, { maim = { ok = false, code = 2 } })
+		helpers.assert_contains(one.last, "absent gnome_screenshot, spectacle; failed maim (2)")
 	end)
 
 	helpers.it("needs its ports and a destination", function()

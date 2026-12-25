@@ -86,6 +86,18 @@ helpers.describe("png format: what is read", function()
 			"105,66,171,131,59,177,169,72,196,183,81,155,140,150,144,55,154,111,188,150", "RGBA under every filter")
 	end)
 
+	helpers.it("keeps the Paeth order when two neighbours are as near", function()
+		assert_pixels(png({ height = 2, raw = "\0\10\11" .. "\4\254\0" }), "10,11,8,8", "the left one before the corner")
+		assert_pixels(png({ height = 2, raw = "\0\10\8" .. "\4\1\0" }), "10,8,11,8", "the upper one before the corner")
+	end)
+
+	helpers.it("reads a picture one pixel wide and one wider than two bytes count", function()
+		assert_pixels(png({ width = 1, height = 2, raw = "\0\7\0\9" }), "7,9", "one column")
+		local wide = { width = 65537, height = 1, pixels = {} }
+		for index = 1, wide.width do wide.pixels[index] = index % 251 end
+		helpers.assert_eq(Codec.decode_gray(assert(Codec.encode_gray(wide)), wide.width).width, wide.width)
+	end)
+
 	helpers.it("joins the picture's data chunks and passes over the others", function()
 		local data = stored("\0\10\20")
 		local split = chunk("IDAT", data:sub(1, 5)) .. chunk("tEXt", "Comment\0a note") .. chunk("IDAT", data:sub(6))
@@ -118,6 +130,7 @@ helpers.describe("png format: what is refused", function()
 			assert_unreadable(png({ width = high + 2 }), "a width of " .. (high + 2) .. " is not 2")
 			assert_unreadable(png({ height = high + 1 }), "a height of " .. (high + 1) .. " is not 1")
 		end
+		assert_unreadable(png({ width = 16777217, raw = "\0" .. ("\5"):rep(257) }), "nor is the highest byte the second one", 300)
 	end)
 
 	helpers.it("refuses pixels that do not fill the picture exactly", function()
@@ -141,6 +154,7 @@ helpers.describe("png format: what is refused", function()
 			assert_unreadable(whole:sub(1, #whole - cut), cut .. " bytes missing")
 		end
 		assert_unreadable(png({ tail = "\0\0\0\0IEND\174" }), "the end marker cut in its checksum")
+		assert_unreadable(png({ tail = "\0" }), "one byte of the next chunk")
 	end)
 
 	helpers.it("refuses what is no PNG and asks for a bound", function()
@@ -165,6 +179,13 @@ helpers.describe("png format: what is written", function()
 		helpers.assert_eq(bytes:sub(34, -13), chunk("IDAT", data), "one data chunk with its size and checksum")
 		helpers.assert_eq(data:sub(1, 2), "\120\1", "zlib's fastest level: a capture is written while the user waits")
 		helpers.assert_eq(Codec.decode_gray(bytes, 600), { width = 300, height = 2, pixels = pixels })
+	end)
+
+	helpers.it("writes the checksum of any header in full", function()
+		local pixels = {}
+		for index = 1, 297 * 49 do pixels[index] = 0 end
+		local bytes = assert(Codec.encode_gray({ width = 297, height = 49, pixels = pixels }))
+		helpers.assert_eq(bytes:sub(30, 33), "\163\0\0\28", "a checksum just over a multiple of its highest byte")
 	end)
 
 	helpers.it("needs an image", function()
