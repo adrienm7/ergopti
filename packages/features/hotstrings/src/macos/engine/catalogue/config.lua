@@ -486,7 +486,13 @@ local function refresh_after_failed_publication()
 		Logger.error(LOG, "Override publication failed and source revalidation did not commit; writes blocked.")
 		return
 	end
-	if source_snapshots_equal(source_snapshot, _state.source_snapshot) then return end
+	-- The attempt closed the gate. With the loaded bytes still there, the failed
+	-- write changed nothing and the next one may try again.
+	if source_snapshots_equal(source_snapshot, _state.source_snapshot) then
+		_state.common_admitted = common_admitted
+		_state.writes_blocked = false
+		return
+	end
 	if _state.delay_transaction
 		and _state.delay_transaction(delay_projection(overrides), function() return true end) ~= true then
 		_state.writes_blocked = true

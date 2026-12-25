@@ -214,6 +214,20 @@ helpers.describe("hotstrings config: what a change writes", function()
 		end)
 	end)
 
+	helpers.it("accepts the next change after one write that failed on an unchanged file", function()
+		with_config({ overrides = "[sfb]\npriority = 9\n" }, function(Config, world)
+			world.init()
+			world.refuse_write = true
+			helpers.assert_eq(Config.set_override("rolls", nil, "color", "#111111"), false)
+			helpers.assert_eq(read(world.path), "[sfb]\npriority = 9\n")
+			world.refuse_write = false
+			helpers.assert_eq(Config.common_autocorrection_admitted(), true)
+			helpers.assert_eq(Config.set_override("rolls", nil, "color", "#111111"), true)
+			helpers.assert_eq(Config.clear_override("sfb", nil, "priority"), true)
+			helpers.assert_contains(read(world.path), 'color = "#111111"')
+		end)
+	end)
+
 	helpers.it("keeps the category's values when a section without any is reset", function()
 		with_config({}, function(Config, world)
 			world.init()
