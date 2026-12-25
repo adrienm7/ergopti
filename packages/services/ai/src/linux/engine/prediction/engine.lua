@@ -3977,10 +3977,9 @@ function M.enable(on_changed)
 			end
 			local continuation = { claimed = false }
 			function continuation.claim()
-				if continuation.claimed or not current() then return false end
+				if continuation.claimed or not current() then return end
 				continuation.claimed = true
 				modal_generation_offset = modal_generation_offset + 1
-				return true
 			end
 			local function modal_observer(stage, receipt)
 				if stage == "before" then
@@ -4008,15 +4007,16 @@ function M.enable(on_changed)
 				local owner = _runtime_owner
 				-- Reserve teardown admission before any constructor can reenter.
 				-- This frame never acknowledges an unknown/unfinished acquisition.
-				local frame = { acquiring = true, cancelled = false, epoch = _runtime_app_epoch }
+				local frame = { cancelled = false, epoch = _runtime_app_epoch }
 				function frame:is_settled()
-					if self.acquiring or not self.operation or not self.settled then return false end
+					-- The operation and its two methods are set together, once known.
+					if not self.operation then return false end
 					local called, settled = pcall(self.settled, self.operation)
 					return called and settled == true
 				end
 				function frame:cancel()
 					self.cancelled = true
-					if self.acquiring or not self.operation or not self.retire then return false end
+					if not self.operation then return false end
 					local called, retired = pcall(self.retire, self.operation)
 					return called and retired == true and self:is_settled()
 				end
@@ -4026,7 +4026,6 @@ function M.enable(on_changed)
 						and _runtime_request == frame and _runtime_owner == owner
 						and frame.epoch == _runtime_app_epoch and type(on_changed) == "function" then on_changed() end
 				end)
-				frame.acquiring = false
 				if not called or type(request) ~= "table" or type(request.cancel) ~= "function"
 					or type(request.is_settled) ~= "function" or type(request.on_result) ~= "function" then
 					Logger.error(LOG, "Local Ollama repair construction is unknown; its exact acquisition frame remains retained.")
