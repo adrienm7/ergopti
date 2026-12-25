@@ -2000,17 +2000,13 @@ _LLM_NavEventOwnerDrain(RenderFn := 0, DegradeFn := 0, ProfileSelectFn := 0,
 				continue
 			RenderResult := 0
 			try {
-				if HasMethod(Renderer, "Call")
-					RenderResult := Renderer.Call(Entry.Record, Entry.Surface)
+				RenderResult := Renderer.Call(Entry.Record, Entry.Surface)
 			} catch as Err {
-				RepaintFailure := "Navigation receipt repaint failed: "
-					. Err.Message . "."
+				RepaintFailure := "Navigation receipt repaint failed: " . Err.Message
 			}
 			RepaintSucceeded := (RenderResult is Integer) && RenderResult > 0
 			PreviousCritical := Critical("On")
 			try {
-				PauseWon := A_IsSuspended
-					|| _LLM_NavEventOwnerLifecycleQuiesced
 				if _LLM_NavEventOwnerPendingRepaints.Has(Token)
 						&& ObjPtr(_LLM_NavEventOwnerPendingRepaints[Token])
 							== ObjPtr(Entry) {
@@ -2044,8 +2040,7 @@ _LLM_NavEventOwnerDrain(RenderFn := 0, DegradeFn := 0, ProfileSelectFn := 0,
 					"Navigation receipt repaint retry budget was exhausted; hiding its exact tooltip owner.")
 				Degraded := false
 				try {
-					if HasMethod(Degrader, "Call")
-						Degraded := Degrader.Call(Entry.Record)
+					Degraded := Degrader.Call(Entry.Record)
 				} catch as Err {
 					_LLM_NavEventOwnerReport(
 						"Navigation repaint degradation failed: " . Err.Message)
@@ -2054,8 +2049,6 @@ _LLM_NavEventOwnerDrain(RenderFn := 0, DegradeFn := 0, ProfileSelectFn := 0,
 					_LLM_NavEventOwnerReport(
 						"Navigation repaint degradation was not acknowledged.")
 			}
-			if PauseWon
-				break
 		}
 		return true
 	} finally _LLM_NavEventOwnerDrainActive := false
