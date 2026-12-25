@@ -13,8 +13,7 @@ local M = {}
 
 local NumberRowPolicy = require("layouts.engine.layout.number_row_policy")
 local Logger = require("core.logger.engine.shim")
-local ok_mm, ManifestMenu = pcall(require, "menu.engine.manifest_menu")
-if not ok_mm or type(ManifestMenu) ~= "table" then ManifestMenu = nil end
+local ManifestMenu = require("menu.engine.manifest_menu")
 
 local show_error = require("menu.ui.builder.dialogs").show_error
 local prompt_text_async = require("menu.ui.builder.dialogs").prompt_text_async
@@ -90,10 +89,13 @@ local function vision_port(app, vision_settings, changed)
 end
 
 local function _build_layouts(ctx)
-	local receive = ManifestMenu and ManifestMenu.group_receiver("top_level", "keyboard_layout")
+	local receive = ManifestMenu.group_receiver("top_level", "keyboard_layout")
 	if not receive then return nil end
 	local current = ctx.layout or "qwerty"
 	local on_change = ctx.on_layout_change
+	local function redraw()
+		if type(ctx.on_menu_changed) == "function" then ctx.on_menu_changed() end
+	end
 
 	-- Layout selection controls character interpretation here; the manifest
 	-- restricts the layout emulation switch to Windows with its reason.
@@ -157,7 +159,7 @@ local function _build_layouts(ctx)
 		if not committed then show_error(i18n_safe("menu.layout.emulation_not_saved")) end
 		local reloaded = require("layouts.engine.registry.emulation").reload_if_started()
 		if committed and reloaded == false then show_error(i18n_safe("menu.layout.emulation_failed")) end
-		if type(ctx.on_menu_changed) == "function" then ctx.on_menu_changed() end
+		redraw()
 	end
 	local EmulationRows = require("layouts.engine.emulation.menu")
 	-- One write for the radio rows and the picker window: stored, then applied live.
@@ -230,7 +232,7 @@ local function _build_layouts(ctx)
 				show_error(i18n_safe("layouts.linux_rows_not_applied"))
 			end
 			-- The participant has already had the emulation type what was restored.
-			if type(ctx.on_menu_changed) == "function" then ctx.on_menu_changed() end
+			redraw()
 		end)
 		-- The session may answer later: a dispatched request is accepted now and
 		-- its refusal is told when it settles.
@@ -259,7 +261,7 @@ local function _build_layouts(ctx)
 			if not ok and code ~= "session_unsupported" and code ~= "no_source_layout" then
 				show_error(i18n_safe("layouts.linux_rows_not_applied"))
 			end
-			if type(ctx.on_menu_changed) == "function" then ctx.on_menu_changed() end
+			redraw()
 		end
 		return NumberRowPolicy.native_rows(ManifestMenu, render_ctx.commands, {
 			available = available,
@@ -287,7 +289,7 @@ local function _build_layouts(ctx)
 			if not committed then show_error(i18n_safe("menu.layout.emulation_not_saved")) end
 			-- The focused application takes its new keys at once.
 			if committed and Focus.is_initialised() then Focus.on_focus(Focus.current_app()) end
-			if type(ctx.on_menu_changed) == "function" then ctx.on_menu_changed() end
+			redraw()
 		end
 		return EmulationRows.game_keys_rows({
 			t = i18n_safe,
@@ -326,9 +328,7 @@ local function _build_layouts(ctx)
 		return require("layouts.ui.menu.pause_layout_rows").rows({
 			t = i18n_safe,
 			show_error = show_error,
-			on_changed = function()
-				if type(ctx.on_menu_changed) == "function" then ctx.on_menu_changed() end
-			end,
+			on_changed = redraw,
 			preferences = require("layouts.engine.emulation.pause_layout_preferences"),
 			switch = ctx.pause_layout,
 		})
@@ -347,9 +347,7 @@ local function _build_layouts(ctx)
 		return require("layouts.ui.menu.active_layout_rows").rows({
 			t = i18n_safe,
 			show_error = show_error,
-			on_changed = function()
-				if type(ctx.on_menu_changed) == "function" then ctx.on_menu_changed() end
-			end,
+			on_changed = redraw,
 			switch = ctx.pause_layout,
 		})
 	end
@@ -370,7 +368,7 @@ local function _build_layouts(ctx)
 					show_error(message, i18n_safe("common.error_title"))
 				end)
 			end
-			if type(ctx.on_menu_changed) == "function" then ctx.on_menu_changed() end
+			redraw()
 		end
 		local Emulated = require("layouts.engine.registry.emulation")
 		local items = {}
@@ -425,9 +423,7 @@ local function _build_layouts(ctx)
 		end
 		return { items = child_rows }
 	end
-	local rows = ManifestMenu
-		and ManifestMenu.build("layout_menu", "Layout", nil, group_builders, render_ctx, providers)
-		or {}
+	local rows = ManifestMenu.build("layout_menu", "Layout", nil, group_builders, render_ctx, providers)
 	return receive(rows, { layout_enabled = function() return nil end })
 end
 
