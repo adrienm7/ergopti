@@ -140,6 +140,9 @@ try {
 	plant('tree/os/mod/w.cjs', '// w.cjs\n');
 	assert.equal(said().status, 1);
 	assert.equal(said('--fix').status, 0);
+	plant('tree/os/mod/x.lua', 'return 1');
+	assert.equal(said('--fix').status, 1, 'one missing header alone fails');
+	fs.rmSync(path.join(root, 'tree/os/mod/x.lua'));
 
 	plant('tree/empty/mod/a.md', '');
 	assert.throws(
