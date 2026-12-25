@@ -59,6 +59,13 @@ const PROOFS = Object.freeze({
 		page: (style) =>
 			`<div class="card" style="padding:16px 40px"><h3>Fingers</h3><section id="planted" style="${style}"><table style="border-spacing:0"><thead style="background:#ddd"><tr><th>Layout</th><th>Left</th></tr></thead><tbody><tr><td>Bépo</td><td>12</td></tr></tbody></table></section></div>`
 	},
+	// The keyboard of an article on a phone: out of both margins alike, never of one alone.
+	'shared-edge (drawing)': {
+		bad: 'margin-left:-10px',
+		good: 'margin-inline:-10px',
+		page: (style) =>
+			`<article style="padding:0 20px"><p>The Bépo layout</p><p>Its keys at rest</p><section id="planted" style="${style}">${card('Every key')}</section></article>`
+	},
 	'row-middle': {
 		bad: 'align-items:flex-start',
 		good: 'align-items:center',
