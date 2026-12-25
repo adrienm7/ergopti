@@ -1214,6 +1214,20 @@ var LAYOUT_ANALYSIS = (function () {
 		return board.hand[k] === 0 && f !== LEFT_THUMB && f !== RIGHT_THUMB ? 0 : 1;
 	}
 
+	/**
+	 * Whether a key can be typed on a level: the board has a key for each of
+	 * the level's modifiers, and none is this key itself (a tap-hold key would
+	 * have to hold for itself).
+	 * @param {object} levels - From levelTable().
+	 * @param {object} board - From keyboard().
+	 * @param {number} k - The key's index.
+	 * @param {number} layer - The level's index.
+	 */
+	function reachesLevel(levels, board, k, layer) {
+		const held = levels.held[layer][heldSide(board, k)];
+		return held !== null && !held.includes(k);
+	}
+
 	/** The held keys of way a then way b, sharing an array when one holds none. */
 	function joinHeld(a, b) {
 		if (b.length === 0) return a;
@@ -2386,12 +2400,11 @@ var LAYOUT_ANALYSIS = (function () {
 		const levels = levelTable(layout, board);
 		for (const code in layout.rows) {
 			if (!board.index.has(code) || missing.has(code)) continue;
-			const side = heldSide(board, board.index.get(code));
+			const k = board.index.get(code);
 			const row = layout.rows[code];
 			for (let layer = 0; layer < row.length; layer++) {
 				const cell = row[layer];
-				// As offerCells: a level the board holds no modifier key for types nothing.
-				if (cell === null || levels.held[layer][side] === null) continue;
+				if (cell === null || !reachesLevel(levels, board, k, layer)) continue;
 				if (typeof cell !== 'string') {
 					const s = graph.stateId.get(cell.dead);
 					if (s !== undefined) hasState[s] = 1;
