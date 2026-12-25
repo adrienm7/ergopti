@@ -48,33 +48,14 @@ final class AutomationQueryBridgeTests: XCTestCase {
 		// The guardian's input never blocks, which a shell cannot read: the script waits for its words.
 		try ("#!/bin/sh\ncd \"$(dirname \"$0\")\"\nperl -e 'use Fcntl; fcntl(STDIN, F_SETFL, 0) or die'\necho \"$@\" > arguments\n" + script + "\n").write(toFile: program, atomically: true, encoding: .utf8)
 		XCTAssertEqual(chmod(program, 0o755), 0)
-		var feed: [Int32] = [-1, -1], ends: [Int32] = [-1, -1]
-		XCTAssertEqual(pipe(&feed), 0); XCTAssertEqual(pipe(&ends), 0)
-		for descriptor in feed + ends { XCTAssertEqual(fcntl(descriptor, F_SETFD, FD_CLOEXEC), 0) }
-		fflush(stdout)
-		let output = fcntl(STDOUT_FILENO, F_DUPFD_CLOEXEC, 10), input = fcntl(STDIN_FILENO, F_DUPFD_CLOEXEC, 10)
-		XCTAssertEqual(dup2(feed[0], STDIN_FILENO), STDIN_FILENO); XCTAssertEqual(dup2(ends[1], STDOUT_FILENO), STDOUT_FILENO)
-		Darwin.close(feed[0]); Darwin.close(ends[1])
-		XCTAssertEqual(words.withCString { Darwin.write(feed[1], $0, strlen($0)) }, words.utf8.count)
-		if hangsUp { Darwin.close(feed[1]) }
-		let done = DispatchSemaphore(value: 0)
-		var said = Data()
-		Thread.detachNewThread {
-			var bytes = [UInt8](repeating: 0, count: 65_536), reply = reply
-			while true {
-				let count = Darwin.read(ends[0], &bytes, bytes.count)
-				if count <= 0 { break }
-				said.append(contentsOf: bytes.prefix(count))
-				if let words = reply, said.contains(10) { _ = words.withCString { Darwin.write(feed[1], $0, strlen($0)) }; reply = nil }
-			}
-			done.signal()
-		}
-		let status = Worker.runBridge(arguments: [program, "--automation-query-worker", "discover", "19"], system)
-		XCTAssertEqual(dup2(output, STDOUT_FILENO), STDOUT_FILENO); XCTAssertEqual(dup2(input, STDIN_FILENO), STDIN_FILENO)
-		done.wait()
-		for descriptor in [output, input, ends[0]] + (hangsUp ? [] : [feed[1]]) { Darwin.close(descriptor) }
+		var reply = reply
+		let ended = inProcessRole(words, hangsUp: hangsUp, react: { said in
+			guard said.contains("\n") else { return nil }
+			defer { reply = nil }
+			return reply
+		}) { Worker.runBridge(arguments: [program, "--automation-query-worker", "discover", "19"], self.system) }
 		XCTAssertEqual(waitpid(-1, nil, WNOHANG), -1, "no child is left")
-		return (String(decoding: said, as: UTF8.self).split(separator: "\n").map(String.init), status)
+		return ended
 	}
 	private var whole: String { "echo 'Q1 HELD'; read -r word; echo \"$word\" > heard; printf '\(data)\\nQ1 RETIRED 0\\n'" }
 	private func assertSays(_ lines: [String], _ exit: Int32, _ script: String, _ words: String = "ACTIVATE\n", hangsUp: Bool = false, name: String = "",
@@ -167,16 +148,8 @@ final class AutomationQueryBridgeTests: XCTestCase {
 	func testAProgramThatCannotStartIsRefused() throws {
 		try Data("text".utf8).write(to: folder.appendingPathComponent("text"))
 		for (name, reason) in [("absent", ESTALE), ("text", EACCES)] {
-			var ends: [Int32] = [-1, -1]
-			XCTAssertEqual(pipe(&ends), 0)
-			fflush(stdout)
-			let output = dup(STDOUT_FILENO)
-			dup2(ends[1], STDOUT_FILENO)
-			let status = Worker.runBridge(arguments: [folder.appendingPathComponent(name).path, "--automation-query-worker", "discover", "19"], system)
-			dup2(output, STDOUT_FILENO)
-			Darwin.close(ends[1]); Darwin.close(output)
-			let said = FileHandle(fileDescriptor: ends[0], closeOnDealloc: true).readDataToEndOfFile()
-			XCTAssertEqual(String(decoding: said, as: UTF8.self), "Q1 REFUSED \(reason)\n", name)
+			let (said, status) = inProcessRole { Worker.runBridge(arguments: [self.folder.appendingPathComponent(name).path, "--automation-query-worker", "discover", "19"], self.system) }
+			XCTAssertEqual(said, ["Q1 REFUSED \(reason)"], name)
 			XCTAssertEqual(status, 0, name)
 		}
 	}
