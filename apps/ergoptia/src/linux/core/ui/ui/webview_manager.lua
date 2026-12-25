@@ -302,7 +302,7 @@ local function _driver_root()
 	-- stale depth here resolves to a directory that exists but holds nothing —
 	-- which is how every other wrong-depth path in this driver failed.
 	-- Without a folder in its name, the module was found from the driver root.
-	return SOURCE:match("^@(.*)/core/ui/ui/webview_manager%.lua$") or "."
+	return SOURCE:match("^@?(.*)/core/ui/ui/webview_manager%.lua$") or "."
 end
 
 --- Where each shared-UI app's bridge lives, as an explicit table rather than a

@@ -87,7 +87,7 @@ function M.new(ports)
 		if reason == nil then reason = "tray_quit" end
 		assert(type(reason) == "string" and reason ~= "", "a user Quit names its source")
 		local returned = false
-		local result = false
+		local result
 		local state = QuitAdmission.await({
 			facts = function()
 				local reloading = ports.reload_in_flight() == true

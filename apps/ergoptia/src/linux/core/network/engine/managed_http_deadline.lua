@@ -13,8 +13,8 @@ local NativeTimer = require("core.timing.engine.native_timer")
 local Monotonic = require("core.logger.engine.monotonic")
 local Logger = require("core.logger.engine.shim")
 local LOG = "core.network.engine.managed_http_deadline"
-local loaded, luv = pcall(require, "luv")
-if not loaded then luv = nil end
+-- Without luv this names no timer constructor, and no deadline can start.
+local _, luv = pcall(require, "luv")
 
 --- Arms an absolute deadline or retains the precise failed allocation debt.
 --- @param deadline number Original monotonic deadline in milliseconds.
@@ -22,7 +22,8 @@ if not loaded then luv = nil end
 --- @return table operation { started, cancel, is_settled, on_settled }.
 function M.start(deadline, callback)
 	local operation = { started = false }
-	local timer, state, terminal = nil, "absent", false
+	-- `timer` is the handle still owed, `closing` whether its close was accepted.
+	local timer, closing, terminal
 	local listeners = {}
 
 	--- Delivers physical retirement to protected registered listeners.
@@ -39,31 +40,30 @@ function M.start(deadline, callback)
 	--- @return boolean
 	local function retire()
 		terminal = true
-		if state == "absent" or state == "closed" then return true end
-		if state == "closing" then return true end
-		local inspected, closing = pcall(luv.is_closing, timer)
-		if not inspected or closing then return false end
+		if not timer or closing then return true end
+		local inspected, scheduled = pcall(luv.is_closing, timer)
+		if not inspected or scheduled then return false end
 		local stopped, stop_ack, stop_error = pcall(luv.timer_stop, timer)
 		if not stopped or stop_ack == nil or stop_ack == false or stop_error ~= nil then return false end
-		state = "closing"
+		closing = true
 		local called, close_ack, close_error = pcall(luv.close, timer, function()
-			state = "closed"
+			timer = nil
 			settled()
 		end)
 		if not called or close_ack == false or close_error ~= nil then
-			if state ~= "closed" then state = "open" end
+			closing = false
 			return false
 		end
 		-- luv.close returns void. Its native closing bit acknowledges scheduling;
 		-- only the callback above acknowledges physical retirement.
-		if state ~= "closed" then
-			local observed, scheduled = pcall(luv.is_closing, timer)
-			if not observed or scheduled ~= true then state = "open"; return false end
+		if timer then
+			inspected, scheduled = pcall(luv.is_closing, timer)
+			closing = inspected and scheduled == true
 		end
-		return true
+		return closing
 	end
 
-	function operation:is_settled() return state == "absent" or state == "closed" end
+	function operation:is_settled() return timer == nil end
 	function operation:cancel() return retire() end
 	function operation:on_settled(listener)
 		if type(listener) ~= "function" then return false end
@@ -73,11 +73,11 @@ function M.start(deadline, callback)
 		else listeners[#listeners + 1] = listener end
 		return true
 	end
-	if not luv or type(deadline) ~= "number" or deadline ~= deadline
+	if type(deadline) ~= "number" or deadline ~= deadline
 		or math.abs(deadline) == math.huge or type(callback) ~= "function" then return operation end
 	local allocated, value = pcall(luv.new_timer)
 	if not allocated or not value then return operation end
-	timer, state = value, "open"
+	timer = value
 	local budget = math.max(0, math.ceil(deadline - Monotonic.now_ms()))
 	local armed, ack, native_error = pcall(NativeTimer.start, luv, timer, budget, 0, function()
 		if terminal then return end

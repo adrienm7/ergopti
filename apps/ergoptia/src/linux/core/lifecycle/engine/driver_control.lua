@@ -227,7 +227,7 @@ function Session:stop()
 	else
 		current = self.ports.read(path)
 	end
-	if type(current) == "string" and current:find('"token":"' .. self.token .. '"', 1, true)
+	if type(current) == "string" and current:find('"token":"' .. self.token .. '"')
 		and not self.ports.remove(path) then
 		Logger.error(LOG, "The driver control session file could not be withdrawn.")
 		return false
@@ -254,7 +254,7 @@ function Session:handle()
 		self:report({ state = "refused", reason = "failed" })
 		return false
 	end
-	local id, reason, echoed = Policy.parse_request(self.spec, text or "", self.token, Json.decode)
+	local id, reason, echoed = Policy.parse_request(self.spec, text, self.token, Json.decode)
 	if not id then
 		Logger.warn(LOG, "Reload request refused: %s.", reason)
 		self:report({ request_id = echoed, state = "refused", reason = reason })
