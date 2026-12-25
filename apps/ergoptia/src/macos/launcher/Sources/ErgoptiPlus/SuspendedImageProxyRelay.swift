@@ -113,17 +113,19 @@ final class SuspendedImageProxyRelay {
 		URL(fileURLWithPath: launcher).deletingLastPathComponent().appendingPathComponent(executableName).path
 	}
 
+	/// Whether every slice of this program is validly signed, read without the network.
+	private static func signed(_ path: String) -> Bool {
+		var code: SecStaticCode?
+		guard SecStaticCodeCreateWithPath(URL(fileURLWithPath: path) as CFURL, [], &code) == errSecSuccess, let code else { return false }
+		return SecStaticCodeCheckValidity(code, SecCSFlags(rawValue: kSecCSStrictValidate | kSecCSCheckAllArchitectures).union(.noNetworkAccess), nil) == errSecSuccess
+	}
 	/// The bundle admission the launcher has: a regular, signed, non-writable image.
-	static func admitted(_ path: String) -> Bool {
+	static func admitted(_ path: String, signed: (String) -> Bool = { signed($0) }) -> Bool {
 		var named = stat()
 		guard lstat(path, &named) == 0, (named.st_mode & S_IFMT) == S_IFREG,
 			named.st_uid == geteuid() || named.st_uid == 0, (named.st_mode & 0o6022) == 0,
 			(named.st_mode & 0o111) != 0, named.st_size > 0 else { return false }
-		var code: SecStaticCode?
-		guard SecStaticCodeCreateWithPath(URL(fileURLWithPath: path) as CFURL, [], &code) == errSecSuccess,
-			let code,
-			SecStaticCodeCheckValidity(code, SecCSFlags(rawValue: kSecCSStrictValidate | kSecCSCheckAllArchitectures).union(.noNetworkAccess), nil) == errSecSuccess
-		else { return false }
+		guard signed(path) else { return false }
 		var after = stat()
 		return lstat(path, &after) == 0 && after.st_dev == named.st_dev && after.st_ino == named.st_ino
 	}
@@ -147,10 +149,11 @@ final class SuspendedImageProxyRelay {
 	///   - errorDescriptor: The daemon log capture's stderr writer, or -1 for none.
 	///   - remaining: Whether the guardian's admission deadline still holds.
 	///   - pause: One bounded guardian wait (it drains the log capture).
+	///   - admission: The bundle admission; only a test names another one.
 	/// - Returns: The route, or the closed refusal the Python owner records.
 	func start(path: String, request: ManagedProxyRelayRequest, home: String, errorDescriptor: Int32,
-		remaining: () -> Bool, pause: () -> Void) -> Outcome {
-		guard pid == 0, Self.admitted(path) else { return .refused("relay_unavailable") }
+		remaining: () -> Bool, pause: () -> Void, admission: (String) -> Bool = { admitted($0) }) -> Outcome {
+		guard pid == 0, admission(path) else { return .refused("relay_unavailable") }
 		var stdinPipe = [Int32](repeating: -1, count: 2), stdoutPipe = [Int32](repeating: -1, count: 2)
 		guard stdinPipe.withUnsafeMutableBufferPointer({ Darwin.pipe($0.baseAddress!) }) == 0 else { return .refused("relay_unavailable") }
 		guard stdoutPipe.withUnsafeMutableBufferPointer({ Darwin.pipe($0.baseAddress!) }) == 0 else {
