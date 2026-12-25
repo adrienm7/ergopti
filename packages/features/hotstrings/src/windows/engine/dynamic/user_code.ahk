@@ -345,7 +345,6 @@ _UserHotstringsParseResult(Text) {
 }
 
 _UserHotstringsWindowProcess(Hwnd) {
-	ProcessId := 0
 	if !Hwnd || !UHN_WindowProcessId(Hwnd, &ProcessId)
 		return 0
 	return ProcessId
@@ -436,13 +435,9 @@ _UserHotstringsInvoke(Rule, Context, Done, Capture) {
 
 _UserHotstringsPublicationCurrent(Owner, Capture, Source, Generation) {
 	global _UserHotstringsOwner
-	Ready := IsObject(_UserHotstringsOwner) && _UserHotstringsOwner == Owner && _UserHotstringsOwner.enabled
-		&& _UserHotstringsOwner.ready && !_UserHotstringsOwner.stopped
-		&& Generation == _UserHotstringsOwner.generation
-	if !Ready || !_UserHotstringsCurrent(Capture, Source)
+	if !_UserHotstringsCurrent(Capture, Source)
 		return false
-	; Source and destination probes can yield; retain the same native publication
-	; owner after those reads as well as before entering them.
+	; Source and destination probes can yield: the owner is read after them.
 	return _UserHotstringsOwner == Owner && Owner.enabled && Owner.ready && !Owner.stopped
 		&& Generation == Owner.generation
 }
@@ -498,7 +493,7 @@ class UserHotstringWorker {
 		Ready := true
 		for Path in this.paths
 			Ready := FSDelete(Path) && Ready
-		if Ready && this.stage != "" && DirExist(this.stage) {
+		if Ready && DirExist(this.stage) {
 			try DirDelete(this.stage)
 			catch
 				Ready := false

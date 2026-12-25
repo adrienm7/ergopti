@@ -3,11 +3,11 @@
 ; ==============================================================================
 ; MODULE: Typography, The Same On The Three Systems
 ; DESCRIPTION:
-; 460 odd texts typed key by key: quotes, apostrophes, signs, code, pauses and
+; 549 odd texts typed key by key: quotes, apostrophes, signs, code, pauses and
 ; Backspaces in any order. Each row of the file is the text, the settings, the
 ; screen and the edits the shared Lua rules of macOS and Linux gave for it. They
 ; were picked among 60,000 random texts for the different paths they take there;
-; the last 78 were written or picked for one rule each.
+; the last 167 were written or picked for one rule each.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -25,7 +25,7 @@
 _TSL_SameAsLua() {
 	Data := _TypographyJson("\hotstrings\data\typography.json")
 	Rows := JsonParse(FileRead(A_ScriptDir . "\fixtures\hotstrings\typography_texts.json", "UTF-8"))
-	AssertEqual(460, Rows.Length)
+	AssertEqual(549, Rows.Length)
 	for Row in Rows {
 		Trace := [], Edits := ""
 		Screen := _TypographyReplay(Data, Row[1], Row[2], Trace)
@@ -45,6 +45,11 @@ _TSL_Refused() {
 	Settings.Language := "FR"
 	AssertExact("Error: Typography: unknown language FR.", _EXP_Answer(Typography_New.Bind(Data, Settings)))
 }
+_TSL_Sets() {
+	AssertExact("a|", _Typography_Without("abc", "cb") . "|" . _Typography_Without("ab", "ab"))
+}
+Test("typography: a mark that opens is not taken for one that closes (typography-odd-texts)", _TSL_Sets)
+
 Test("typography: rules that are not whole are refused (typography-odd-texts)", _TSL_Refused)
 
 ; What a second apostrophe at the same place gives after Between(Engine) ran.

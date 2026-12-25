@@ -73,7 +73,7 @@ _Typography_QuoteSides(Engine) {
 _Typography_Without(Set, Others) {
 	Rest := ""
 	loop parse Set
-		if !InStr(Others, A_LoopField, true)
+		if !InStr(Others, A_LoopField)
 			Rest .= A_LoopField
 	return Rest
 }
@@ -185,7 +185,7 @@ _Typography_IsKept(Engine, Full, Start) {
 ; ====================================
 
 _Typography_In(Set, Char) {
-	return Char != "" && InStr(Set, Char, true) > 0
+	return Char != "" && InStr(Set, Char) > 0
 }
 
 ; The character Offset places before the end of a text, "" before its start.
@@ -212,7 +212,7 @@ _Typography_EndsName(Engine, Char) {
 
 _Typography_LettersBefore(Engine, Text) {
 	Start := StrLen(Text) + 1
-	while Start > 1 && _Typography_IsLetter(Engine, SubStr(Text, Start - 1, 1))
+	while _Typography_IsLetter(Engine, SubStr(Text, Start - 1, 1))
 		Start -= 1
 	return SubStr(Text, Start)
 }
@@ -221,7 +221,7 @@ _Typography_LettersBefore(Engine, Text) {
 _Typography_WordBefore(Engine, Text) {
 	Separators := " `t" . TYPOGRAPHY_LINE_BREAKS . Engine.Data["no_break"]
 	Start := StrLen(Text) + 1
-	while Start > 1 && !InStr(Separators, SubStr(Text, Start - 1, 1), true)
+	while Start > 1 && !InStr(Separators, SubStr(Text, Start - 1, 1))
 		Start -= 1
 	return SubStr(Text, Start)
 }
@@ -327,7 +327,7 @@ _Typography_IsCode(Engine, Text, StartKnown) {
 	if (_Typography_IsTruncated(Engine, Text) ? Engine.Braces : _Typography_OpenBraces(Engine, Text)) > 0
 		return true
 	Fence := Chr(0x60) . Chr(0x60) . Chr(0x60)
-	StrReplace(Text, Fence, Fence, true, &Fences)
+	StrReplace(Text, Fence, Fence, , &Fences)
 	if Mod(Fences, 2) == 1
 		return true
 	if Engine.Settings.Quotes && _Typography_OpenQuotes(Engine, Text).Straight
@@ -337,7 +337,7 @@ _Typography_IsCode(Engine, Text, StartKnown) {
 	if (Offset > 0 || StartKnown) && SubStr(LTrim(Line, " `t"), 1, 1) == "="
 		return true
 	for Marker in Engine.Code["line_markers"]
-		if InStr(Line, Marker, true)
+		if InStr(Line, Marker)
 			return true
 	return _Typography_IsInCall(Engine, Line)
 }
@@ -373,7 +373,7 @@ _Typography_IsStringPrefix(Engine, Text) {
 _Typography_ClosesStraightQuote(Engine, Text) {
 	Open := false
 	Position := _Typography_LineOffset(Text)
-	while Position := InStr(Text, "'", true, Position + 1) {
+	while Position := InStr(Text, "'", , Position + 1) {
 		Prev := SubStr(Text, Position - 1, 1)
 		if Open
 			Open := false
@@ -416,7 +416,9 @@ _Typography_Settle(Engine, Char, Text) {
 		case "leading":
 			Mark := _Typography_IsDigit(Char) ? Engine.Data["apostrophe"]
 				: IsLetter ? Engine.Profile["leading_apostrophe"] : ""
-			return Mark == "" ? "" : _Typography_Edit("apostrophe", Held.Tail . Char, Mark . Char)
+			if Mark != ""
+				return _Typography_Edit("apostrophe", Held.Tail . Char, Mark . Char)
+			return
 		case "quote":
 			; « "" » is no quotation.
 			Refuted := Char == '"'
@@ -443,7 +445,8 @@ _Typography_Settle(Engine, Char, Text) {
 			}
 			Refuted := true
 	}
-	return Refuted ? _Typography_Edit("restore", Held.Tail . Char, Held.Original . Char, false) : ""
+	if Refuted
+		return _Typography_Edit("restore", Held.Tail . Char, Held.Original . Char, false)
 }
 
 ; The rule of the typed character.
@@ -505,7 +508,7 @@ _Typography_NoteQuote(Engine, Insert) {
 _Typography_Apostrophe(Engine, Text, StartKnown) {
 	Prev := _Typography_CharAt(Text)
 	if _Typography_OpensWord(Engine, Prev, StartKnown) || Prev == "[" {
-		Engine.Provisional := { Kind: "leading", Tail: "'", Original: "'", Detail: "" }
+		Engine.Provisional := { Kind: "leading", Tail: "'" }
 		return
 	}
 	if !_Typography_IsLetter(Engine, Prev) || _Typography_IsStringPrefix(Engine, Text)
@@ -513,7 +516,7 @@ _Typography_Apostrophe(Engine, Text, StartKnown) {
 			|| _Typography_ClosesStraightQuote(Engine, Text)
 		return
 	Mark := Engine.Data["apostrophe"]
-	Engine.Provisional := { Kind: "apostrophe", Tail: Mark, Original: "'", Detail: "" }
+	Engine.Provisional := { Kind: "apostrophe", Tail: Mark, Original: "'" }
 	return _Typography_Edit("apostrophe", "'", Mark)
 }
 
@@ -524,7 +527,7 @@ _Typography_Quote(Engine, Text, StartKnown) {
 	Open := _Typography_OpenQuotes(Engine, Text)
 	if Open.StraightOnLine
 		return
-	OpensGlued := Profile["glued_quotes"] && !Open.Outer && Prev != "" && Ord(Prev) >= TYPOGRAPHY_FIRST_WIDE
+	OpensGlued := Profile["glued_quotes"] && !Open.Outer && Ord(Prev) >= TYPOGRAPHY_FIRST_WIDE
 	if OpensGlued || _Typography_OpensWord(Engine, Prev, StartKnown) {
 		; « -m "message" »: the value of a command's option.
 		if Prev == " " && RegExMatch(_Typography_WordBefore(Engine, SubStr(Text, 1, -1)), "^-+[A-Za-z]")
@@ -534,25 +537,29 @@ _Typography_Quote(Engine, Text, StartKnown) {
 		if Prev == " " && Engine.SpacedQuote && (Open.OuterOnLine
 				|| (Open.Outer && _Typography_In(Engine.Data["sentence_ends"], Earlier)))
 			return _Typography_ClosingQuote(Engine, ' "')
-		if Open.OuterOnLine && Profile["inner_open"] != ""
-			return Open.Inner > 0 ? "" : _Typography_Edit("quotes", '"', Profile["inner_open"])
+		if Open.OuterOnLine && Profile["inner_open"] != "" {
+			if Open.Inner == 0
+				return _Typography_Edit("quotes", '"', Profile["inner_open"])
+			return
+		}
 		Insert := Profile["quote_open"] . Profile["quote_space"]
-		Engine.Provisional := { Kind: "quote", Tail: Insert, Original: '"', Detail: "" }
+		Engine.Provisional := { Kind: "quote", Tail: Insert, Original: '"' }
 		return _Typography_Edit("quotes", '"', Insert)
 	}
 	; « 'word'" »: single quotes left straight end inside the quotation.
 	if !_Typography_ClosesAfter(Engine, Prev) && !(Prev == "'" && Open.OuterOnLine)
 		return
-	if Profile["inner_close"] != "" && Open.Inner > 0
+	if Open.Inner > 0
 		return _Typography_Edit("quotes", '"', Profile["inner_close"])
-	return Open.Outer ? _Typography_ClosingQuote(Engine, '"') : ""
+	if Open.Outer
+		return _Typography_ClosingQuote(Engine, '"')
 }
 
 ; The quote that closes the quotation; Erase is what the user typed for it.
 _Typography_ClosingQuote(Engine, Erase) {
 	Insert := Engine.Profile["quote_space"] . Engine.Profile["quote_close"]
 	if Engine.Profile["quote_in_word"]
-		Engine.Provisional := { Kind: "closing", Tail: Insert, Original: Erase, Detail: "" }
+		Engine.Provisional := { Kind: "closing", Tail: Insert, Original: Erase }
 	return _Typography_Edit("quotes", Erase, Insert)
 }
 
@@ -571,9 +578,11 @@ _Typography_AfterQuote(Engine, Text, Typed) {
 ; A space: doubled after an opening quote, or what settles a glued sign or a dash.
 _Typography_Space(Engine, Text, StartKnown) {
 	Prev := _Typography_CharAt(Text)
-	if Prev == "-"
-		return Engine.Settings.Dashes && _Typography_IsDash(Text, StartKnown)
-			? _Typography_Edit("dashes", "-- ", Engine.Profile["dash"] . " ") : ""
+	if Prev == "-" {
+		if Engine.Settings.Dashes && _Typography_IsDash(Text, StartKnown)
+			return _Typography_Edit("dashes", "-- ", Engine.Profile["dash"] . " ")
+		return
+	}
 	if _Typography_In(Engine.Data["no_break"], Prev)
 		return _Typography_AfterQuote(Engine, Text, " ")
 	if !Engine.Settings.Spaces || !_Typography_In(Engine.Data["signs"], Prev)
@@ -605,7 +614,7 @@ _Typography_TakesGluedSign(Engine, Text, Sign) {
 	if Sign != ":"
 		return true
 	; A drive letter, an emoji code or an address, a URL scheme.
-	if RegExMatch(Word, "^[A-Za-z]$") || InStr(Word, ":", true)
+	if RegExMatch(Word, "^[A-Za-z]$") || InStr(Word, ":")
 		return false
 	for Scheme in Engine.Code["url_schemes"]
 		if StrLower(Word) == Scheme

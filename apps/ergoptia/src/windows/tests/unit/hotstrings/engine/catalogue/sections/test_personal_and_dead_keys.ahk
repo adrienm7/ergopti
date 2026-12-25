@@ -188,7 +188,7 @@ _PDK_Helpers() {
 		. " " . _DynHS_CompletesPhone(""))
 	for Row in [["12 34", 3, "12 3"], ["12 34", 2, "12"], ["12 34", 9, "12 34"], ["", 2, ""], ["a" . Chr(0xA0) . "b" . Chr(0x202F) . "c", 3, "a" . Chr(0xA0) . "b" . Chr(0x202F) . "c"], ["a`tb", 2, "a`tb"]]
 		AssertExact(Row[3], SpacedPrefix(Row[1], Row[2]), "prefix " . A_Index)
-	for Day, Text in Map("20260101", "jeudi 1 janvier 2026", "20260228", "samedi 28 février 2026", "20240229", "jeudi 29 février 2024", "20260301", "dimanche 1 mars 2026", "20000101", "samedi 1 janvier 2000",
+	for Day, Text in Map("20260101", "jeudi 1 janvier 2026", "20260228", "samedi 28 février 2026", "20240229", "jeudi 29 février 2024", "20260301", "dimanche 1 mars 2026", "20000101", "samedi 1 janvier 2000", "20000301", "mercredi 1 mars 2000",
 		"19000301", "jeudi 1 mars 1900", "20260412", "dimanche 12 avril 2026", "20260504", "lundi 4 mai 2026", "20260609", "mardi 9 juin 2026", "20260715", "mercredi 15 juillet 2026",
 		"20260807", "vendredi 7 août 2026", "20260930", "mercredi 30 septembre 2026", "20261010", "samedi 10 octobre 2026", "20261111", "mercredi 11 novembre 2026", "20261231", "jeudi 31 décembre 2026")
 		AssertExact(Text, _DateLongFrWithClock(((Value) => Value).Bind(Day . "120000")), Day)

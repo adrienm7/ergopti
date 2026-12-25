@@ -31,7 +31,7 @@ _UCW_With(Body, Context := 0) {
 		global _UserHotstringsJobs
 		_UCS_Write(Bench, "code")
 		Bench.answers := [], Bench.native := [], Bench.event := 9, Bench.eventError := 0, Bench.stage := true, Bench.writes := true
-		Bench.deletes := true, Bench.starts := true, Bench.ends := true, Bench.task := 0
+		Bench.deletes := true, Bench.keeps := "|", Bench.starts := true, Bench.ends := true, Bench.task := 0
 		Bench.worker := UserHotstringWorker(Map("path", Bench.path, "present", 1, "content", "code"), "execute", "clock",
 			(Code, Out, Err) => (Bench.answers.Push(Code . "|" . Out . "|" . Err), "done"), Context, "@c", "é")
 		_UserHotstringsJobs[Bench.worker] := Bench.worker
@@ -62,7 +62,7 @@ _UCW_Ports(Bench) {
 	return Map(UHN_CreateCancellationEvent, Event, UHN_SignalEvent, (_This, Handle) => Bench.native.Push("signal" . Handle),
 		UHN_CloseEvent, (_This, Handle) => Bench.native.Push("close" . Handle), ShellRunner_SpawnTreeOwned, Spawn,
 		FSCreateDirectoryExclusiveStrict, Create, FSWriteCreateDurable, Store,
-		FSDelete, (_This, Path) => Bench.deletes ? Native(Delete, Path) : false)
+		FSDelete, (_This, Path) => Bench.deletes && !InStr(Path, Bench.keeps) ? Native(Delete, Path) : false)
 }
 
 ; The deliveries, native calls and jobs left since the last call.
@@ -94,6 +94,8 @@ _UCW_Starts() {
 		AssertTrue(Bench.timers[3] == Worker.timer && Bench.timers[4] == -1, "the program is launched outside the typing")
 		AssertEqual("execute clock @c é   0 0 0 0", Worker.mode . " " . Worker.id . " " . Worker.suffix . " " . Worker.preview . " " . Worker.stage
 			. " " . " " . Worker.task . " " . Worker.event . " " . Worker.cancelled . " " . Worker.pending)
+		Reader := UserHotstringWorker(Map(), "load", "", 0)
+		AssertExact("|", Reader.suffix . "|" . Reader.preview, "a reading of the rules has no trigger")
 	}
 }
 Test("user code worker: a run is launched outside the typing (user-code-worker)", _UCW_Starts)
@@ -226,6 +228,14 @@ _UCW_WaitsForItsFiles() {
 		AssertEqual("done", Finish(Worker.pending*))
 		AssertEqual("0|out|err / terminate close9 / 0", _UCW_State(Bench))
 		AssertEqual(0, Worker.finishing)
+	}
+	; One of its two files is held.
+	_UCW_With(Held)
+	Held(Bench, Worker) {
+		Worker.Run(), Bench.keeps := "source.ahk"
+		AssertEqual(0, Worker.cancel())
+		Bench.keeps := "|"
+		AssertEqual(1, Worker.cancel())
 	}
 	_UCW_With(Foreign)
 	; A file nobody expected keeps the folder, so the run is not over.

@@ -44,7 +44,7 @@ TypographyLayer_Init() {
 	global _TypographyLayer
 	if IsObject(_TypographyLayer)
 		throw Error("The typography layer is already initialised.")
-	_TypographyLayer := { Data: 0, Engine: 0, IsOwnExcluded: 0, IsEditor: 0,
+	_TypographyLayer := { Data: 0, Engine: 0,
 		SecureFieldFn: SFD_IsSecureField, AppFn: _DictionaryLayer_ForegroundApp }
 	LoggerDebug("Typography", "Typography layer initialised.")
 }
@@ -169,7 +169,7 @@ TypographyLayer_Spec(Char) {
 		HSE_Buffer := Correction.Erase
 	; After « and its space a word starts: the matcher forgets them as it does a
 	; final output, and the layer keeps them (_HSE_ForgetFinalOutput).
-	OpensWord := InStr(Layer.Data["no_break"], SubStr(Correction.Insert, -1), true) > 0
+	OpensWord := InStr(Layer.Data["no_break"], SubStr(Correction.Insert, -1)) > 0
 	LoggerDebug("Typography", "Edit ({1}).", Correction.Kind)
 	return {
 		Trigger: Correction.Erase,

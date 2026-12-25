@@ -2235,5 +2235,204 @@
 	["' abc's", { "language": "fr" }, "' abc's", ""],
 	["'tain, jj's", { "language": "fr" }, "'tain, jj's", ""],
 	["' a b's", { "language": "fr" }, "' a b's", ""],
-	["'a bc's", { "language": "fr" }, "'a bc's", ""]
+	["'a bc's", { "language": "fr" }, "'a bc's", ""],
+	["a(b)c... x", { "language": "fr" }, "a(b)c... x", ""],
+	["a(b)c; x", { "language": "fr" }, "a(b)c; x", ""],
+	["⎋=l'a", { "language": "fr" }, "=l'a", ""],
+	["=l'a", { "language": "fr" }, "=l'a", ""],
+	["x\n=l'a", { "language": "fr" }, "x\n=l'a", ""],
+	["x\n =l'a", { "language": "fr" }, "x\n =l'a", ""],
+	["⎋x\nl'a", { "language": "fr" }, "x\nl’a", "apostrophe|'|’"],
+	["⎋ =l'a", { "language": "fr" }, " =l'a", ""],
+	["```\n```\n```\n```\nl'x", { "language": "fr" }, "```\n```\n```\n```\nl’x", "apostrophe|'|’"],
+	["{{a}} l'x", { "language": "fr" }, "{{a}} l’x", "apostrophe|'|’"],
+	["x'⌫ ab's", { "language": "fr" }, "x' ab’s", "apostrophe|'|’\u001eapostrophe|'|’"],
+	["'mot ab's", { "language": "fr" }, "'mot ab's", ""],
+	["'mot a's", { "language": "fr" }, "'mot a’s", "apostrophe|'|’"],
+	["' a's", { "language": "fr" }, "' a’s", "apostrophe|'|’"],
+	[
+		"\u0022motmot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot \nx \u0022y\u0022 z\u0022",
+		{ "language": "fr" },
+		"« motmot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot \nx « y » z\u0022",
+		"quotes|\u0022|« \u001equotes|\u0022|« \u001equotes|\u0022| »"
+	],
+	[
+		"mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot \u0022mot\nfin \u0022a\u0022 b\u0022",
+		{ "language": "fr" },
+		"mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot « mot\nfin « a » b\u0022",
+		"quotes|\u0022|« \u001equotes|\u0022|« \u001equotes|\u0022| »"
+	],
+	[
+		"mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot \u0022mot ⎋ \u0022a\u0022 b\u0022",
+		{ "language": "fr" },
+		"mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot « mot  « a » b\u0022",
+		"quotes|\u0022|« \u001equotes|\u0022|« \u001equotes|\u0022| »"
+	],
+	[
+		"\u0022mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot » \u0022x\u0022 y\u0022",
+		{ "language": "fr" },
+		"« mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot » « x » y\u0022",
+		"quotes|\u0022|« \u001espaces| »| »\u001equotes|\u0022|« \u001equotes|\u0022| »"
+	],
+	[
+		"\u0022mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot a » \u0022x\u0022 y\u0022",
+		{ "language": "fr" },
+		"« mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot a » « x » y\u0022",
+		"quotes|\u0022|« \u001espaces| »| »\u001equotes|\u0022|« \u001equotes|\u0022| »"
+	],
+	["['a", { "language": "fr" }, "['a", ""],
+	["['a'", { "language": "fr" }, "['a'", ""],
+	["['70s et l'x", { "language": "fr" }, "[’70s et l’x", "apostrophe|'7|’7\u001eapostrophe|'|’"],
+	["〿\u0022a\u0022", { "language": "ja" }, "〿「a」", "quotes|\u0022|「\u001equotes|\u0022|」"],
+	["⿿\u0022a\u0022", { "language": "ja" }, "⿿\u0022a\u0022", ""],
+	[
+		"a　\u0022b\u0022 c",
+		{ "language": "ja" },
+		"a　「b」 c",
+		"quotes|\u0022|「\u001equotes|\u0022|」"
+	],
+	[
+		"\u0022 mot. \u0022a\u0022",
+		{ "language": "fr" },
+		"« mot. »a\u0022",
+		"quotes|\u0022|« \u001espaces|  | \u001equotes| \u0022| »"
+	],
+	[
+		"\u0022 mot fin \u0022a\u0022",
+		{ "language": "fr" },
+		"« mot fin “a”",
+		"quotes|\u0022|« \u001espaces|  | \u001equotes|\u0022|“\u001equotes|\u0022|”"
+	],
+	[
+		"\u0022  mot fin \u0022a\u0022",
+		{ "language": "fr" },
+		"« mot fin »a\u0022",
+		"quotes|\u0022|« \u001espaces|  | \u001espaces|  | \u001equotes| \u0022| »"
+	],
+	[
+		"xf'a' l'b",
+		{ "language": "fr" },
+		"xf’a’ l’b",
+		"apostrophe|'|’\u001eapostrophe|'|’\u001eapostrophe|'|’"
+	],
+	[
+		"xfr'a' l'b",
+		{ "language": "fr" },
+		"xfr’a’ l’b",
+		"apostrophe|'|’\u001eapostrophe|'|’\u001eapostrophe|'|’"
+	],
+	[
+		"ab'c' d's",
+		{ "language": "fr" },
+		"ab’c’ d’s",
+		"apostrophe|'|’\u001eapostrophe|'|’\u001eapostrophe|'|’"
+	],
+	[
+		"xbcd efgh ijkl mnop qrst uvwx yzl'⌫ x bcd efgh ijkl mnop qrst uvwx yzl'a",
+		{ "language": "fr" },
+		"xbcd efgh ijkl mnop qrst uvwx yzl' x bcd efgh ijkl mnop qrst uvwx yzl'a",
+		"apostrophe|'|’"
+	],
+	[
+		"cd efgh ijkl mnop qrst uvwx yzl'⌫ x cd efgh ijkl mnop qrst uvwx yzl'a",
+		{ "language": "fr" },
+		"cd efgh ijkl mnop qrst uvwx yzl' x cd efgh ijkl mnop qrst uvwx yzl’a",
+		"apostrophe|'|’\u001eapostrophe|'|’"
+	],
+	[
+		"xx  efgh ijkl mnop qrst uvwx yzl'⌫ x bcd efgh ijkl mnop qrst uvwx yzl'a",
+		{ "language": "fr" },
+		"xx  efgh ijkl mnop qrst uvwx yzl' x bcd efgh ijkl mnop qrst uvwx yzl’a",
+		"apostrophe|'|’\u001eapostrophe|'|’"
+	],
+	[
+		"שלום \u0022גר\u0022 ב\u0022ת mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot \u0022x\u0022 y\u0022",
+		{ "language": "he" },
+		"שלום ”גר” ב\u0022ת mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot ”x” y\u0022",
+		"quotes|\u0022|”\u001equotes|\u0022|”\u001equotes|\u0022|”\u001equotes|\u0022|”"
+	],
+	[
+		"mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot \u0022גר\u0022א \u0022x\u0022 y\u0022",
+		{ "language": "he" },
+		"mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot ”גר\u0022א ”x” y\u0022",
+		"quotes|\u0022|”\u001equotes|\u0022|”\u001erestore|”א|\u0022א\u001equotes|\u0022|”\u001equotes|\u0022|”"
+	],
+	[
+		"mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot \u0022גר\u0022 \u0022x\u0022 y\u0022",
+		{ "language": "he" },
+		"mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot ”גר” ”x” y\u0022",
+		"quotes|\u0022|”\u001equotes|\u0022|”\u001equotes|\u0022|”\u001equotes|\u0022|”"
+	],
+	[
+		"\u0022a\u0022b c\u0022mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot \u0022d\u0022",
+		{ "language": "he" },
+		"”a\u0022b c\u0022mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot ”d”",
+		"quotes|\u0022|”\u001equotes|\u0022|”\u001erestore|”b|\u0022b\u001equotes|\u0022|”\u001erestore|”m|\u0022m\u001equotes|\u0022|”\u001equotes|\u0022|”"
+	],
+	[
+		"\u0022a“b\u0022 c\u0022 d",
+		{ "language": "fr" },
+		"« a“b” c » d",
+		"quotes|\u0022|« \u001equotes|\u0022|”\u001equotes|\u0022| »"
+	],
+	["5's 0's 9's :'a", { "language": "fr" }, "5's 0's 9's :'a", "spaces| :| :\u001erestore| :'| :'"],
+	["a.b's a.'s .a's", { "language": "fr" }, "a.b's a.'s .a’s", "apostrophe|'|’"],
+	["_a's a_.b's", { "language": "fr" }, "_a's a_.b's", ""],
+	["a.... x", { "language": "fr" }, "a.... x", "ellipsis|...|…\u001erestore|….|...."],
+	["[... x", { "language": "fr" }, "[… x", "ellipsis|...|…"],
+	["a[...b", { "language": "fr" }, "a[...b", ""],
+	[" , ... x", { "language": "fr" }, " , … x", "ellipsis|...|…"],
+	[
+		", ...4 5...6",
+		{ "language": "fr" },
+		", …4 5...6",
+		"ellipsis|...|…\u001eellipsis|...|…\u001erestore|…6|...6"
+	],
+	["x ,...a", { "language": "fr" }, "x ,...a", "ellipsis|...|…\u001erestore|…a|...a"],
+	["-- a\n-- b", { "language": "fr" }, "— a\n— b", "dashes|-- |— \u001edashes|-- |— "],
+	["⎋-- a", { "language": "fr" }, "-- a", ""],
+	["⎋l'a ⎋'a", { "language": "fr" }, "l’a 'a", "apostrophe|'|’"],
+	["⎋'a", { "language": "fr" }, "'a", ""],
+	["⎋\u0022a\u0022", { "language": "fr" }, "\u0022a\u0022", ""],
+	["a:b ; c", { "language": "fr" }, "a:b ; c", "spaces| ;| ;"],
+	[
+		"ab:c :d",
+		{ "language": "fr" },
+		"ab:c :d",
+		"spaces|:| :\u001erestore| :c|:c\u001espaces| :| :\u001erestore| :d| :d"
+	],
+	["x:y ? z", { "language": "fr" }, "x:y ? z", "spaces| ?| ?"],
+	["12: a", { "language": "fr" }, "12 : a", "spaces|: | : "],
+	["12 : a", { "language": "fr" }, "12 : a", "spaces| :| :"],
+	["a12: b", { "language": "fr" }, "a12 : b", "spaces|:| :"],
+	["http: a HTTP: a data: b", { "language": "fr" }, "http: a HTTP: a data: b", ""],
+	["l'⌫⌫⌫l'a", { "language": "fr" }, "l'a", "apostrophe|'|’"],
+	["⎋\n= l'a", { "language": "fr" }, "\n= l'a", ""],
+	["-a(b)c's eau", { "language": "fr" }, "-a(b)c's eau", ""],
+	["a-(b)c's eau", { "language": "fr" }, "a-(b)c’s eau", "apostrophe|'|’"],
+	["a.-b's", { "language": "fr" }, "a.-b's", ""],
+	["a.b-'s", { "language": "fr" }, "a.b-'s", ""],
+	["xy 'a b'c's", { "language": "fr" }, "xy 'a b'c’s", "apostrophe|'|’"],
+	["-'a b'c's", { "language": "fr" }, "-'a b'c’s", "apostrophe|'|’"],
+	["a-'b c'd's", { "language": "fr" }, "a-'b c’d's", "apostrophe|'|’"],
+	["'a-'b c'd's", { "language": "fr" }, "'a-'b c’d’s", "apostrophe|'|’\u001eapostrophe|'|’"],
+	["a 'b' c 'd's", { "language": "fr" }, "a 'b' c 'd's", ""],
+	["(a's b.c's d-e.f's", { "language": "fr" }, "(a’s b.c's d-e.f's", "apostrophe|'|’"],
+	["é.é's é(é's é-é's", { "language": "fr" }, "é.é's é(é's é-é's", ""],
+	["''a's", { "language": "fr" }, "''a’s", "apostrophe|'|’"],
+	["a''b's", { "language": "fr" }, "a''b's", "apostrophe|'|’\u001erestore|’'|''"],
+	["' 'a b's", { "language": "fr" }, "' 'a b's", ""],
+	["x'y 'z w's", { "language": "fr" }, "x’y 'z w’s", "apostrophe|'|’\u001eapostrophe|'|’"],
+	["1'a 'b c's", { "language": "fr" }, "1'a 'b c’s", "apostrophe|'|’"],
+	[".a.b's", { "language": "fr" }, ".a.b's", ""],
+	["a..b's", { "language": "fr" }, "a..b's", ""],
+	["a(.b's", { "language": "fr" }, "a(.b's", ""],
+	["((a's", { "language": "fr" }, "((a’s", "apostrophe|'|’"],
+	["a((b's", { "language": "fr" }, "a((b's", ""],
+	["=⎋a\n =l'a", { "language": "fr" }, "=a\n =l'a", ""],
+	["\nl'a", { "language": "fr" }, "\nl’a", "apostrophe|'|’"],
+	["\n=l'a", { "language": "fr" }, "\n=l'a", ""],
+	["⎋\n=l'a", { "language": "fr" }, "\n=l'a", ""],
+	["⎋\n\n=l'a", { "language": "fr" }, "\n\n=l'a", ""],
+	["⎋ \n=l'a", { "language": "fr" }, " \n=l'a", ""]
 ]

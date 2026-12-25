@@ -161,6 +161,8 @@ _TLS_Edits() {
 		Tail := "|autocorrection|typography"
 		AssertExact("'|1|1|1|1|typography|’|1|0|0|1|0" . Tail, Text(_TLS_Edit("'", "l")))
 		AssertExact("debug:Typography:Edit (apostrophe).", _JoinParts(Calls))
+		_TLS_Edit("'", "mot l")
+		AssertExact("mot l'", HSE_Buffer, "the text before the edit stays known")
 		Nbsp := Chr(0xA0)
 		AssertExact(Chr(34) . "|1|1|1|1|typography|«" . Nbsp . "|1|1|1|1|0" . Tail, Text(_TLS_Edit(Chr(34), "un ")), "after a no-break space a word begins")
 		AssertExact("", _TLS_Edit("a", "l"), "a letter changes nothing")
