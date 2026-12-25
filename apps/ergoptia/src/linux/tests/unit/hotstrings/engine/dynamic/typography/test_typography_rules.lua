@@ -159,6 +159,7 @@ helpers.describe("typography rules: double quotes", function()
 
 	helpers.it("leaves the quotes of code straight", function()
 		shows({ { 'f("', 'f("' }, { 'git -m "', 'git -m "' }, { '--msg "', '--msg "' }, { '("', "(" .. OPEN },
+			{ 'git -m  "', 'git -m  "' }, { '--msg   "', '--msg   "' },
 			{ 'a-m "', "a-m " .. OPEN }, { '- "', "- " .. OPEN }, { '-1 "', "-1 " .. OPEN } })
 	end)
 

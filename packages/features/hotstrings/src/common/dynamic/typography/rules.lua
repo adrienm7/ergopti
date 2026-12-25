@@ -121,8 +121,11 @@ end
 --- of a command's option, « -m "message" ».
 local function opens_code(self, chars, count)
 	if chars[count] == "(" then return Text.ends_name(self, chars[count - 1]) end
-	return chars[count] == " "
-		and table.concat(chars, "", Text.word_start(self, chars, count - 1), count - 1):find("^%-+%a") ~= nil
+	if chars[count] ~= " " then return false end
+	-- A shell takes any number of spaces between an option and its value.
+	local last = count - 1
+	while chars[last] == " " do last = last - 1 end
+	return table.concat(chars, "", Text.word_start(self, chars, last), last):find("^%-+%a") ~= nil
 end
 
 --- The quote that closes the quotation; `erase` is what the user typed for it.

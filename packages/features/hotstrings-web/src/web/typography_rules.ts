@@ -122,7 +122,8 @@ const apostrophe: TypographyRule = (state, text, startKnown) => {
  */
 function opensCode({ data }: TypographyState, text: string): boolean {
 	if (text.endsWith('(')) return endsName(data, text.slice(-2, -1));
-	return text.endsWith(' ') && /^-+[a-z]/i.test(wordBefore(data, text.slice(0, -1)));
+	// A shell takes any number of spaces between an option and its value.
+	return text.endsWith(' ') && /^-+[a-z]/i.test(wordBefore(data, text.replace(/ +$/, '')));
 }
 
 /** `"` where a word can start. */
