@@ -155,7 +155,10 @@ function removal(spans, offset, mutants, { text }) {
 	const known = new Map(mutants.map((mutant) => [mutant.id, mutant]));
 	const removed = spans.filter(({ owners }) => REMOVALS.includes(known.get(owners[0]).operator));
 	const [, name] = UNSET.exec(text) || [];
-	const assigns = new RegExp(`^(?:self\\.)?${name}\\s*=`);
+	// One value, or one of several set together: `(first, second) = …`.
+	const assigns = new RegExp(
+		`^(?:(?:self\\.)?${name}|\\((?:[^()]*,)?\\s*(?:self\\.)?${name}\\s*(?:,[^()]*)?\\))\\s*=`
+	);
 	const wanted = removed.filter(
 		({ owners }) => !name || name === 'self' || assigns.test(known.get(owners[0]).original)
 	);

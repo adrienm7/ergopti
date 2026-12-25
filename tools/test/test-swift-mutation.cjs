@@ -199,14 +199,16 @@ function checkRefusals() {
 			{ id: 1, operator: 'comparison', original: '<' },
 			{ id: 2, operator: 'number', original: '1' },
 			{ id: 3, operator: 'assignment', original: 'value = 1' },
-			{ id: 4, operator: 'statement', original: 'stop()' }
+			{ id: 4, operator: 'statement', original: 'stop()' },
+			{ id: 5, operator: 'assignment', original: '(first, second) = both' }
 		]
 	});
 	const spans = [
 		{ start: 10, end: 40, owners: [1] },
 		{ start: 20, end: 25, owners: [2] },
 		{ start: 50, end: 60, owners: [3] },
-		{ start: 62, end: 70, owners: [4] }
+		{ start: 62, end: 70, owners: [4] },
+		{ start: 5, end: 8, owners: [5] }
 	];
 	const text = `${'x'.repeat(80)}\n`;
 	const refused = (column, words) => [
@@ -215,10 +217,12 @@ function checkRefusals() {
 	const gaveUp = 'the compiler is unable to type-check this expression in reasonable time';
 	assert.deepEqual(refused(22, 'no such operator'), [2], 'the innermost part');
 	assert.deepEqual(refused(12, 'no such operator'), [1]);
-	assert.deepEqual(refused(5, 'mismatch'), [1], 'the part that follows the place');
-	assert.deepEqual(refused(5, gaveUp), [1, 2], 'every choice of an expression it gave up on');
+	assert.deepEqual(refused(9, 'mismatch'), [1], 'the part that follows the place');
+	assert.deepEqual(refused(9, gaveUp), [1, 2], 'every choice of an expression it gave up on');
 	assert.deepEqual(refused(75, 'missing return in a function'), [4], 'the nearest removal above');
 	assert.deepEqual(refused(75, "constant 'value' used before being initialized"), [3]);
+	for (const name of ['first', 'second'])
+		assert.deepEqual(refused(75, `constant '${name}' used before being initialized`), [5]);
 	assert.throws(() => refused(75, 'something else'), /fails outside a mutant/);
 }
 
