@@ -47,9 +47,7 @@ struct LauncherLocalization {
 		var candidates: [String] = []
 		for raw in [storedLocale].compactMap({ $0 }) + preferredLanguages + ["en"] {
 			let code = String(raw.lowercased().prefix(2))
-			guard code.count == 2, code.allSatisfy({ $0 >= "a" && $0 <= "z" }),
-				!candidates.contains(code)
-			else { continue }
+			guard code.count == 2, code.allSatisfy({ $0 >= "a" && $0 <= "z" }) else { continue }
 			candidates.append(code)
 		}
 		for code in candidates {

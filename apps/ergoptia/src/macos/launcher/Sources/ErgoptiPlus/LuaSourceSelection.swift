@@ -49,7 +49,7 @@ enum LuaSourceSelection: Equatable {
 		guard let value = infoDictionary?[key] else {
 			return .packaged(configDir: "\(bundlePath)/Contents/Resources/\(driverSubpath)")
 		}
-		guard let root = value as? String, root.count > 1, root.hasPrefix("/"),
+		guard let root = value as? String, root.hasPrefix("/"),
 			!root.hasSuffix("/"), !root.contains("\0"), !root.contains("\n")
 		else {
 			return .refused(reason: "The developer source key \(key) is not a plain absolute clone path.")
