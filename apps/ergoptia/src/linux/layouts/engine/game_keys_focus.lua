@@ -43,12 +43,16 @@ local REQUIRED_DEPS = { "settings", "chat_settings", "emulation", "switcher", "s
 	"held_modifiers", "indicator", "look" }
 local LOOK_METHODS = { "update", "key_changed", "settings_changed", "stop", "refused" }
 
--- XKB layout names whose letters are QWERTY, and variants that are not.
-local QWERTY_LAYOUTS = { us = 1, gb = 2, ie = 3, au = 4, ca = 5, es = 6, latam = 7, it = 8, pt = 9, br = 10,
-	nl = 11, dk = 12, no = 13, se = 14, fi = 15, is = 16, ee = 17, lv = 18, lt = 19, pl = 20, ro = 21, tr = 22,
-	jp = 23, kr = 24, cn = 25, tw = 26, ["in"] = 27, za = 28, nz = 29, ph = 30 }
-local NOT_QWERTY_VARIANTS = { "dvorak", "colemak", "workman", "bepo", "ergopti", "azerty", "qwertz", "neo", "norman",
-	"carpalx", "halmak", "f", "mac_f" }
+-- XKB layout names whose letters are QWERTY, the closest to US first.
+local QWERTY_LAYOUTS = {}
+for rank, layout in ipairs({ "us", "gb", "ie", "au", "ca", "es", "latam", "it", "pt", "br", "nl", "dk", "no", "se", "fi",
+	"is", "ee", "lv", "lt", "pl", "ro", "tr", "jp", "kr", "cn", "tw", "in", "za", "nz", "ph" }) do
+	QWERTY_LAYOUTS[layout] = rank
+end
+-- The variants of these layouts without QWERTY letters: named so, or holding the word.
+local NOT_QWERTY_NAMES = { f = true, mac_f = true }
+local NOT_QWERTY_WORDS = { "dvorak", "colemak", "workman", "bepo", "ergopti", "azerty", "qwertz", "neo", "norman",
+	"carpalx", "halmak" }
 
 -- Collaborators (M.init) and the focus state.
 local _deps = nil
@@ -115,7 +119,7 @@ end
 function M.installed_choice(switcher)
 	if type(switcher) ~= "table" or type(switcher.choices) ~= "function" then return nil end
 	for _, choice in ipairs(switcher.choices()) do
-		if type(choice.id) == "string" and choice.id:lower():find("ergopti", 1, true) then return choice end
+		if type(choice.id) == "string" and choice.id:lower():find("ergopti") then return choice end
 	end
 	return nil
 end
@@ -129,10 +133,10 @@ function M.is_qwerty(id)
 	local spec = id:lower():gsub("^xkb:", "")
 	local layout, variant = spec:match("^([%a_]+)[+(]?([%w_%-]*)%)?$")
 	if layout == nil or QWERTY_LAYOUTS[layout] == nil then return false end
-	for _, word in ipairs(NOT_QWERTY_VARIANTS) do
-		if variant == word or variant:find(word, 1, true) and #word > 2 then return false end
+	for _, word in ipairs(NOT_QWERTY_WORDS) do
+		if variant:find(word) then return false end
 	end
-	return true
+	return NOT_QWERTY_NAMES[variant] == nil
 end
 
 --- The QWERTY layout of the user's list game mode switches to, the closest to
@@ -224,7 +228,7 @@ local function wanted_layout(switcher)
 		-- Already on a layout this owner chose: keep deciding against the user's own.
 		local active = active_choice(switcher)
 		local own = _selected ~= nil and _previous or (active and active.id)
-		if own == nil or M.is_qwerty(own) then return nil, false end
+		if own == nil or M.is_qwerty(own) then return nil end
 		local qwerty = M.qwerty_choice(switcher)
 		return qwerty and qwerty.id or nil, false
 	end
@@ -232,28 +236,27 @@ local function wanted_layout(switcher)
 		local called, route = pcall(M.route, _app)
 		if not called then
 			Logger.error(LOG, "The game keys of %s could not be decided: %s.", tostring(_app), tostring(route))
-			return nil, false
+			return nil
 		end
 		if route.strategy == GameKeys.SWITCH_TO_INSTALLED then
-			local installed = M.installed_choice(switcher)
-			if installed ~= nil then return installed.id, true end
+			-- A route says so only where the session lists the installed layout.
+			return M.installed_choice(switcher).id, true
 		end
 	end
-	return nil, false
+	return nil
 end
 
 --- Selects the layout the state wants, remembering the user's own once.
 local function apply_layout()
 	local switcher = _deps.switcher()
 	local target, passing = wanted_layout(switcher)
+	-- QWERTY is wanted only over a known layout, so the user's own can come back.
 	-- Already asked for: a refusal of it stands until another layout is wanted.
 	if target == _selected then return end
 	if target ~= nil then
 		if _selected == nil then
 			local active = active_choice(switcher)
 			_previous = active and active.id or nil
-			-- QWERTY only where the user's layout can come back.
-			if _previous == nil and not passing then return end
 		end
 		_selected, _passing = target, passing
 		Logger.start(LOG, "Switching the session layout to '%s' for %s…", target, tostring(_app))
@@ -270,7 +273,6 @@ local function apply_layout()
 	end
 	_selected, _passing = nil, false
 	local previous = _previous
-	_previous = nil
 	if previous == nil or type(switcher) ~= "table" then return end
 	Logger.start(LOG, "Giving the session layout '%s' back…", previous)
 	switcher.select(previous, function(ok, detail)
@@ -305,12 +307,12 @@ function M.on_focus(app)
 		return
 	end
 	-- A game skips the tap-hold delays, in game mode and chat mode alike.
-	local game_called, game = pcall(function() return GameKeys.is_game(_deps.settings(), "linux", app) end)
-	if game_called then
+	local answered, answer = pcall(function() return GameKeys.is_game(_deps.settings(), "linux", app) end)
+	local game = answer == true
+	if answered then
 		_deps.set_game(game)
 	else
-		Logger.error(LOG, "Whether %s is a game could not be read: %s.", tostring(app), tostring(game))
-		game = false
+		Logger.error(LOG, "Whether %s is a game could not be read: %s.", tostring(app), tostring(answer))
 	end
 	local keys = nil
 	if game then
@@ -335,7 +337,6 @@ end
 --- its confirmations agree): the same effects as a change by the keys.
 --- @param visible boolean
 function M.on_vision(visible)
-	if _deps == nil then return end
 	if GameChat.vision(_machine, visible) then state_changed() end
 end
 
