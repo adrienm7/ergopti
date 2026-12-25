@@ -1758,6 +1758,7 @@ global _AhkSubDir := ""
 #Include unit/metrics/engine/privacy/test_ledger_pass.ahk
 #Include unit/metrics/engine/privacy/test_ledger_resume.ahk
 #Include unit/metrics/engine/privacy/test_ledger_lifecycle.ahk
+#Include unit/metrics/engine/privacy/test_ledger_answers.ahk
 #Include unit/metrics/engine/privacy/test_roi_transactions.ahk
 #Include unit/metrics/engine/privacy/test_trigger_roi.ahk
 #Include unit/metrics/ui/test_vault_rows.ahk
@@ -1773,13 +1774,16 @@ global _AhkSubDir := ""
 #Include unit/metrics/ui/test_widget_surfaces.ahk
 #Include unit/metrics/ui/test_widget_display.ahk
 #Include unit/metrics/engine/privacy/test_cipher_refusals.ahk
+#Include unit/metrics/engine/privacy/test_cipher_words.ahk
 #Include unit/metrics/engine/privacy/test_transfer_bytes.ahk
 #Include unit/metrics/engine/privacy/test_transfer_refusals.ahk
+#Include unit/metrics/engine/privacy/test_transfer_steps.ahk
 #Include unit/metrics/engine/privacy/test_vault_codec.ahk
 #Include unit/metrics/engine/privacy/test_vault_files.ahk
 #Include unit/metrics/engine/privacy/test_vault_keeper.ahk
 #Include unit/metrics/engine/privacy/test_vault_recovery.ahk
 #Include unit/metrics/engine/privacy/test_vault_states.ahk
+#Include unit/metrics/engine/privacy/test_vault_losses.ahk
 #Include unit/metrics/engine/journal/test_sealing.ahk
 #Include unit/metrics/engine/journal/test_set_aside_rows.ahk
 #Include unit/metrics/engine/journal_edges/test_owner_edges.ahk
