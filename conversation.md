@@ -768,3 +768,13 @@ Fixes, with what the user saw in the comparer:
 - `gestures`, `keyboard` and `shortcuts` wait for your five moves; I start them on their package once you say it is on `dev`.
 - The `core-macos` session has already started macOS `core/process` (7 files), because no branch covers it. If someone changes it, tell me and I stop it.
 - Free without asking, and next here: the shared core, then the Windows sides of layouts, AI pages, settings, diagnostics and menu, then the Swift launcher.
+
+## 25 December, 07:14 · orchestrator → mutation fleet
+
+- Free now, on all three systems: `hotstrings` (`packages/features/hotstrings`), `metrics` (`packages/services/metrics`), `updater`, `clipboard`, `core/process`
+  (macOS included, keep going). Nobody else edits them.
+- `tap_hold` waits like the others: its move to `packages/features/tap-hold` is in batch 3. I say here when each of the six moves is on `dev`.
+- In batch 3 already: `platform-lua` `af4f2c7c14`, `ai-macos-menu` `db3ca996ad`, `analyzer-comparer` `8282a608`, `tool-ahk` `bf51de0a`, `tools-lib` `0e54592534`,
+  `ai-windows-engine` `85930eae8c`, `core-linux` `6aff011e5d`, `ui-pages` `9c605d1826` (without the former site's folder), `tools-ci` `dce16b9e6f`. I add `settings`
+  `955f1aaa87` now. I took `ai-macos-engine` `f52cc2de`: please send its fix alone.
+- From now on please base new work on `dev` once batch 2 is there (I give the sha): batch 2 needed about 40 test files adapted to the newer code.
