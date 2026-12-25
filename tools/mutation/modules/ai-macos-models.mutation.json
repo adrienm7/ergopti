@@ -6401,6 +6401,139 @@
 			"original": "true",
 			"replacement": "false",
 			"reason": "The attachment holds its callback depth while the tail starts, which already refuses to call a pause settled."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "release_download_owner(prior_owner)",
+			"original": "release_download_owner(prior_owner)",
+			"replacement": "do end",
+			"reason": "The cleanup retry just above releases the prior owner itself."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if type(do_cancel) == \"function\" then",
+			"original": "type(do_cancel) == \"function\"",
+			"replacement": "true",
+			"reason": "The cancellation is defined before anything can ask whether the attempt is current."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "settle_cancel(\"stale\")",
+			"original": "settle_cancel(\"stale\")",
+			"replacement": "do end",
+			"reason": "This branch needs a missing cancellation, which is defined before anything can reach it."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "settle_cancel(\"stale\")",
+			"original": "\"stale\"",
+			"replacement": "\"\"",
+			"reason": "This branch needs a missing cancellation, which is defined before anything can reach it."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if type(do_cancel) == \"function\" then do_cancel(true, \"stale\") end",
+			"original": "type(do_cancel) == \"function\"",
+			"replacement": "true",
+			"reason": "The cancellation is defined before anything can ask whether the attempt is current."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if owner.pause_requested == true or owner.revoked == true",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A cancellation or pause sets revoked and clears retry_pending together, so another of these clauses still holds."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "or owner.terminal_sent == true or download_owner ~= owner",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A cancellation or pause sets revoked and clears retry_pending together, so another of these clauses still holds."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "or owner.retry_pending ~= true then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A cancellation or pause sets revoked and clears retry_pending together, so another of these clauses still holds."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "owner.keep_registered = false",
+			"original": "owner.keep_registered = false",
+			"replacement": "do end",
+			"reason": "The cancellation that led here already cleared these flags, or the download has its terminal and never reads them again."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "owner.retry_pending = false",
+			"original": "owner.retry_pending = false",
+			"replacement": "do end",
+			"reason": "The cancellation that led here already cleared these flags, or the download has its terminal and never reads them again."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "owner.retry_pending = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The cancellation that led here already cleared these flags, or the download has its terminal and never reads them again."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if owner.revoked or owner.terminal_sent",
+			"original": "owner.revoked or owner.terminal_sent\n\t\t\t\t\t\t\t\t\t\tor not owner.retry_pending",
+			"replacement": "false",
+			"reason": "A cancellation or pause sets revoked and clears retry_pending together, so another of these clauses still holds."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if owner.revoked or owner.terminal_sent",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A cancellation or pause sets revoked and clears retry_pending together, so another of these clauses still holds."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "or not owner.retry_pending then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A cancellation or pause sets revoked and clears retry_pending together, so another of these clauses still holds."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "owner.keep_registered = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The cancellation that led here already cleared these flags, or the download has its terminal and never reads them again."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if owner.revoked or owner.terminal_sent",
+			"original": "owner.revoked or owner.terminal_sent\n\t\t\t\t\t\t\t\t\t\tor download_owner ~= owner\n\t\t\t\t\t\t\t\t\t\tor not owner.retry_pending",
+			"replacement": "false",
+			"reason": "A cancellation or pause sets revoked and clears retry_pending together, so another of these clauses still holds."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "or download_owner ~= owner",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A cancellation or pause sets revoked and clears retry_pending together, so another of these clauses still holds."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "owner.keep_registered = true",
+			"original": "owner.keep_registered = true",
+			"replacement": "do end",
+			"reason": "The retry runs inside a callback boundary that already holds the owner, and nothing releases an owner that is neither revoked nor settled outside it."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "owner.keep_registered = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The retry runs inside a callback boundary that already holds the owner, and nothing releases an owner that is neither revoked nor settled outside it."
 		}
 	]
 }
