@@ -288,14 +288,13 @@ _Updater_ReevaluateAfterWake(*) {
 _Updater_RearmBackgroundOwner(Reason) {
 	global _UpdaterBackgroundOwner
 	Owner := 0
-	PreviousCritical := A_IsCritical
-	Critical("On")
+	PreviousCritical := Critical("On")
 	try {
 		if (IsObject(_UpdaterBackgroundOwner) and _UpdaterBackgroundOwner.Active
 			and _UpdaterBackgroundOwner.Armed and _UpdaterBackgroundOwner.Phase == "armed")
 			Owner := _UpdaterBackgroundOwner
 	} finally {
-		Critical(PreviousCritical ? PreviousCritical : "Off")
+		Critical(PreviousCritical)
 	}
 	if !IsObject(Owner) {
 		try LoggerDebug("Updater", "No armed update-check timer to re-evaluate after a {1}.", Reason)
@@ -346,8 +345,7 @@ Updater_StartBackgroundChecks(ScheduleFn := 0, IsLocalSource := unset) {
 	Owner := 0
 	AlreadyRunning := false
 	AdmissionClosed := false
-	PreviousCritical := A_IsCritical
-	Critical("On")
+	PreviousCritical := Critical("On")
 	try {
 		AdmissionClosed := IsObject(_UpdaterAsyncAdmissionBoundary)
 		AlreadyRunning := IsSet(_UpdaterBackgroundFn)
@@ -368,7 +366,7 @@ Updater_StartBackgroundChecks(ScheduleFn := 0, IsLocalSource := unset) {
 			_UpdaterBackgroundOwner := Owner
 		}
 	} finally {
-		Critical(PreviousCritical ? PreviousCritical : "Off")
+		Critical(PreviousCritical)
 	}
 	if AdmissionClosed {
 		try LoggerDebug("Updater", "Background checks refused during channel replacement.")
@@ -385,8 +383,7 @@ Updater_StartBackgroundChecks(ScheduleFn := 0, IsLocalSource := unset) {
 	FirstMs := Decision.WaitMs
 	if !_Updater_ArmBackgroundOwner(Owner, -FirstMs) {
 		Retired := false
-		PreviousCritical := A_IsCritical
-		Critical("On")
+		PreviousCritical := Critical("On")
 		try {
 			if (IsObject(_UpdaterBackgroundOwner)
 				and ObjPtr(_UpdaterBackgroundOwner) == ObjPtr(Owner)) {
@@ -398,7 +395,7 @@ Updater_StartBackgroundChecks(ScheduleFn := 0, IsLocalSource := unset) {
 				Retired := true
 			}
 		} finally {
-			Critical(PreviousCritical ? PreviousCritical : "Off")
+			Critical(PreviousCritical)
 		}
 		if Retired and IsObject(Owner.TimerFn) {
 			try _Updater_BackgroundSchedule(Owner, 0)
@@ -427,8 +424,7 @@ _Updater_ArmBackgroundOwner(Owner, DelayMs) {
 	loop UPDATER_BACKGROUND_ARM_MAX_ATTEMPTS {
 		ArmEpoch := 0
 		TimerFn := 0
-		PreviousCritical := A_IsCritical
-		Critical("On")
+		PreviousCritical := Critical("On")
 		try {
 			if IsObject(_UpdaterAsyncAdmissionBoundary) {
 				Owner.LastArmError := "channel replacement closed timer admission"
@@ -448,7 +444,7 @@ _Updater_ArmBackgroundOwner(Owner, DelayMs) {
 			Owner.TimerFn := TimerFn
 			_UpdaterBackgroundFn := TimerFn
 		} finally {
-			Critical(PreviousCritical ? PreviousCritical : "Off")
+			Critical(PreviousCritical)
 		}
 		ArmOk := false
 		ArmErr := 0
@@ -458,8 +454,7 @@ _Updater_ArmBackgroundOwner(Owner, DelayMs) {
 			ArmErr := Err
 		ExactOwner := false
 		ConsumedInline := false
-		PreviousCritical := A_IsCritical
-		Critical("On")
+		PreviousCritical := Critical("On")
 		try {
 			ExactOwner := Owner.Active and IsObject(_UpdaterBackgroundOwner)
 				and ObjPtr(_UpdaterBackgroundOwner) == ObjPtr(Owner)
@@ -481,7 +476,7 @@ _Updater_ArmBackgroundOwner(Owner, DelayMs) {
 						: "timer scheduler returned false")
 			}
 		} finally {
-			Critical(PreviousCritical ? PreviousCritical : "Off")
+			Critical(PreviousCritical)
 		}
 		if !ExactOwner {
 			; Stop may have retired this owner while its scheduler pumped messages.
@@ -525,8 +520,7 @@ Updater_StopBackgroundChecks(CancelInFlight := true, ExpectedOwner := 0) {
 	ExpectedOwnerLost := false
 	Owner := 0
 	TimerFn := 0
-	PreviousCritical := A_IsCritical
-	Critical("On")
+	PreviousCritical := Critical("On")
 	try {
 		if (IsObject(ExpectedOwner)
 			and (!IsObject(_UpdaterBackgroundOwner)
@@ -548,7 +542,7 @@ Updater_StopBackgroundChecks(CancelInFlight := true, ExpectedOwner := 0) {
 			_UpdaterBackgroundOwner := 0
 		}
 	} finally {
-		Critical(PreviousCritical ? PreviousCritical : "Off")
+		Critical(PreviousCritical)
 	}
 	StopErr := 0
 	if Stopped
@@ -615,8 +609,7 @@ Updater_BackgroundTick(Owner := 0, ArmEpoch := 0, *) {
 	}
 	InlineArm := false
 	MayRun := false
-	PreviousCritical := A_IsCritical
-	Critical("On")
+	PreviousCritical := Critical("On")
 	try {
 		Current := IsObject(Owner) and IsObject(_UpdaterBackgroundOwner)
 			and ObjPtr(Owner) == ObjPtr(_UpdaterBackgroundOwner)
@@ -630,7 +623,7 @@ Updater_BackgroundTick(Owner := 0, ArmEpoch := 0, *) {
 			MayRun := true
 		}
 	} finally {
-		Critical(PreviousCritical ? PreviousCritical : "Off")
+		Critical(PreviousCritical)
 	}
 	if InlineArm or !MayRun
 		return false
@@ -1040,9 +1033,7 @@ global UPDATER_SWAP_CLEANUP_RETRY_MS := 50
 ; an empty string for every other path. The exact 32-hex GUID suffix prevents an
 ; arbitrary similarly named executable from entering the self-repair lifecycle.
 _Updater_RecoveryTargetForExecutable(Path) {
-	if (Type(Path) != "String" or Path == "")
-		return ""
-	if !RegExMatch(Path,
+	if !(Path is String) || !RegExMatch(Path,
 		"i)^(.*\.exe)\.[0-9a-f]{32}\.recovery\.exe$", &Match)
 		return ""
 	return Match[1]
@@ -1051,9 +1042,6 @@ _Updater_RecoveryTargetForExecutable(Path) {
 ; Environment input is untrusted. A canonical process may delete a recovery
 ; executable only when that sibling's encoded target is this exact executable.
 _Updater_RecoveryCleanupPathForCurrent(CurrentPath, CandidatePath) {
-	if (Type(CurrentPath) != "String" or Type(CandidatePath) != "String"
-		or CurrentPath == "" or CandidatePath == "")
-		return ""
 	EncodedTarget := _Updater_RecoveryTargetForExecutable(CandidatePath)
 	if (EncodedTarget == ""
 		or StrCompare(EncodedTarget, CurrentPath, false) != 0)
@@ -1074,18 +1062,15 @@ _Updater_LoadRecoveryDescriptor(RecoveryPath) {
 		"i)\.recovery\.exe$", ".republish.exe")
 	ClaimPath := RecoveryPath . ".claim"
 	ClaimText := FSReadBounded(ClaimPath, RECOVERY_CLAIM_MAX_BYTES)
-	if !(ClaimText is String)
-		return 0
-	Lines := StrSplit(StrReplace(ClaimText, "`r", ""), "`n")
-	while (Lines.Length and Lines[Lines.Length] == "")
-		Lines.Pop()
+	; An unreadable claim answers false, which holds no two lines.
+	Lines := StrSplit(RTrim(StrReplace(ClaimText, "`r"), "`n"), "`n")
 	if (Lines.Length != 2
 		or StrCompare(Lines[1], TargetPath, false) != 0
 		or StrCompare(Lines[2], ExpectedStage, false) != 0)
 		return 0
 	RecoverySize := FSSize(RecoveryPath)
-	if (!FSExists(RecoveryPath) or !FSExists(ExpectedStage)
-		or RecoverySize <= 0 or FSSize(ExpectedStage) != RecoverySize)
+	; An absent file has the size -1.
+	if (RecoverySize <= 0 or FSSize(ExpectedStage) != RecoverySize)
 		return 0
 	return Map("Target", TargetPath, "Stage", ExpectedStage,
 		"Claim", ClaimPath)
@@ -1111,18 +1096,11 @@ _Updater_SwapFailureTerminalPath() {
 
 ; The inherited path is a capability, not an arbitrary file-read request. Only
 ; the exact bounded receipt owned by this updater installation is accepted.
-_Updater_LoadSwapFailureTerminal(CandidatePath, ExpectedPath := "") {
-	if (Type(CandidatePath) != "String" or CandidatePath == "")
+_Updater_LoadSwapFailureTerminal(CandidatePath, ExpectedPath := _Updater_SwapFailureTerminalPath()) {
+	if (StrCompare(CandidatePath, ExpectedPath, false) != 0)
 		return ""
-	if (ExpectedPath == "")
-		ExpectedPath := _Updater_SwapFailureTerminalPath()
-	if (Type(ExpectedPath) != "String" or ExpectedPath == ""
-		or StrCompare(CandidatePath, ExpectedPath, false) != 0)
-		return ""
-	Terminal := FSReadBounded(CandidatePath, 2048)
-	if !(Terminal is String)
-		return ""
-	Terminal := RTrim(Terminal, "`r`n")
+	; An unreadable receipt answers false, which is no receipt text.
+	Terminal := RTrim(FSReadBounded(CandidatePath, 2048), "`r`n")
 	if !RegExMatch(Terminal, "^SWAP_ERROR:[^`r`n]{1,2000}$")
 		return ""
 	return Terminal
@@ -1172,7 +1150,7 @@ _Updater_SignalInheritedBootReady() {
 _Updater_RecoveryRetryDelay(AttemptCount) {
 	global UPDATER_SWAP_RECOVERY_RETRY_BASE_MS
 	global UPDATER_SWAP_RECOVERY_RETRY_MAX_MS
-	return Min(UPDATER_SWAP_RECOVERY_RETRY_BASE_MS * Max(AttemptCount, 1),
+	return Min(UPDATER_SWAP_RECOVERY_RETRY_BASE_MS * AttemptCount,
 		UPDATER_SWAP_RECOVERY_RETRY_MAX_MS)
 }
 
@@ -1181,8 +1159,7 @@ _Updater_RecoveryRetryDelay(AttemptCount) {
 ; antivirus lock cannot trigger repeated full-executable copies on the keyboard
 ; thread.
 _Updater_RepublishRecoveryExecutable(StagePath, TargetPath, ExpectedSize) {
-	if (Type(StagePath) != "String" or Type(TargetPath) != "String"
-		or StagePath == "" or TargetPath == "" or ExpectedSize <= 0)
+	if (StagePath == "" or TargetPath == "" or ExpectedSize <= 0)
 		throw ValueError("Recovery publish requires an authorized stage and target")
 	if (FSSize(StagePath) != ExpectedSize)
 		throw Error("Recovery republish stage changed size")
@@ -1220,20 +1197,13 @@ _Updater_RecoveryRepublishPoll(*) {
 	try {
 		_Updater_RepublishRecoveryExecutable(_UpdaterRecoveryPublishStage,
 			TargetPath, FSSize(A_ScriptFullPath))
-		PreviousCritical := Critical("On")
-		try {
-			_UpdaterRecoveryPublishAttemptCount := 0
-			_UpdaterRecoveryHandoffPending := true
-		} finally {
-			Critical(PreviousCritical)
-		}
+		_UpdaterRecoveryPublishAttemptCount := 0
+		_UpdaterRecoveryHandoffPending := true
 		try LoggerInfo("Updater", "Recovery driver atomically republished canonical executable '{1}'.", TargetPath)
 		_Updater_RecoveryReadySignalPoll()
 		return
 	} catch as Err {
-		PreviousCritical := Critical("On")
-		try AttemptCount := ++_UpdaterRecoveryPublishAttemptCount
-		finally Critical(PreviousCritical)
+		AttemptCount := ++_UpdaterRecoveryPublishAttemptCount
 		DelayMs := _Updater_RecoveryRetryDelay(AttemptCount)
 		try LoggerWarn("Updater", "Recovery republish attempt {1} failed; retrying in {2} ms: {3}.", AttemptCount, DelayMs, Err.Message)
 		TimerArmOneShotMs(_Updater_RecoveryRepublishPoll, DelayMs)
@@ -1250,12 +1220,12 @@ _Updater_RecoveryReadySignalPoll(*) {
 ; Current.exe inherits exactly one validated recovery path. Deletion is deferred
 ; until this replacement has reached ready, and remains best-effort: cleanup
 ; failure never disables the driver or re-enters the swap transaction.
-_Updater_RecoveryCleanupPoll(*) {
+_Updater_RecoveryCleanupPoll(CurrentPath := A_ScriptFullPath, *) {
 	global _UpdaterRecoveryCleanupPath, _UpdaterRecoveryCleanupAttemptCount
 	CandidatePath := _UpdaterRecoveryCleanupPath
 	if (CandidatePath == "")
 		return
-	if (_Updater_RecoveryCleanupPathForCurrent(A_ScriptFullPath, CandidatePath) == "") {
+	if (_Updater_RecoveryCleanupPathForCurrent(CurrentPath, CandidatePath) == "") {
 		_UpdaterRecoveryCleanupPath := ""
 		return
 	}
@@ -1269,12 +1239,10 @@ _Updater_RecoveryCleanupPoll(*) {
 		_UpdaterRecoveryCleanupAttemptCount := 0
 		try LoggerInfo("Updater", "Retired rollback recovery executable after canonical driver reached ready.")
 	} catch as Err {
-		PreviousCritical := Critical("On")
-		try AttemptCount := ++_UpdaterRecoveryCleanupAttemptCount
-		finally Critical(PreviousCritical)
+		AttemptCount := ++_UpdaterRecoveryCleanupAttemptCount
 		DelayMs := _Updater_RecoveryRetryDelay(AttemptCount)
 		try LoggerWarn("Updater", "Recovery cleanup attempt {1} failed; retrying in {2} ms: {3}.", AttemptCount, DelayMs, Err.Message)
-		TimerArmOneShotMs(_Updater_RecoveryCleanupPoll, DelayMs)
+		TimerArmOneShotMs(_Updater_RecoveryCleanupPoll.Bind(CurrentPath), DelayMs)
 	}
 }
 
@@ -1347,7 +1315,7 @@ _Updater_DeferRecoveryHandoffRetry() {
 ; has accepted before the canonical successor is launched, so it can wait on
 ; the still-owned driver mutex for the few milliseconds until this callback
 ; returns and the recovery process exits.
-_Updater_CompleteRecoveryHandoffOnExit() {
+_Updater_CompleteRecoveryHandoffOnExit(RunFn := Run) {
 	global _UpdaterRecoveryPublishTarget, _UpdaterRecoveryHandoffPending
 	global _UpdaterRecoveryExitInvocation, _UpdaterRecoveryClaimPath
 	global _UpdaterInheritedBootReadyName, _UpdaterRecoverySuspendPrepared
@@ -1368,7 +1336,7 @@ _Updater_CompleteRecoveryHandoffOnExit() {
 		; before publishing pause intent: if the following durable promotion
 		; fails, this callback refuses exit and the child times out without ever
 		; reaching config/bootstrap state.
-		Run('"' . TargetPath . '"', , "Hide")
+		RunFn('"' . TargetPath . '"', , "Hide")
 		if _UpdaterRecoverySuspendPrepared {
 			Path := _SuspendMarkerPath()
 			if !_SuspendHandoffCommitMarker(Path)
