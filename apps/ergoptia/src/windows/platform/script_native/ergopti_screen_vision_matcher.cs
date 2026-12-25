@@ -1,4 +1,4 @@
-// shortcuts/native/ergopti_screen_vision_matcher.cs
+// platform/script_native/ergopti_screen_vision_matcher.cs
 
 // ==============================================================================
 // MODULE: Screen Vision Matcher (C# port)

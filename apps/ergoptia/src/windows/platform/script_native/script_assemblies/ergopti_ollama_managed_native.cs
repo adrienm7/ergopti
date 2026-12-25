@@ -1,4 +1,4 @@
-// windows/shortcuts/native/script_assemblies/ergopti_ollama_managed_native.cs
+// windows/platform/script_native/script_assemblies/ergopti_ollama_managed_native.cs
 
 // Compiled at build time into ergopti_ollama_managed_native.dll (tools/build/build_windows_script_assemblies.ps1);
 // ollama_managed_files.ps1 loads it instead of compiling C# at run time.

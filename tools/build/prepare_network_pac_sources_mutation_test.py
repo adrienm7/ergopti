@@ -22,7 +22,7 @@ SPEC.loader.exec_module(PAC)
 
 DATA = f"{SHARED}/core/network/data/"
 NATIVE = f"{SHARED}/core/network/native/"
-WINDOWS = f"{rel('ergoptia.windows')}/shortcuts/native/"
+WINDOWS = f"{rel('ergoptia.windows')}/platform/script_native/"
 CATALOG = DATA + "linux_native_runtime.json"
 POLICY = DATA + "proxy_policy.json"
 HELPERS = DATA + "pac_helpers.js"

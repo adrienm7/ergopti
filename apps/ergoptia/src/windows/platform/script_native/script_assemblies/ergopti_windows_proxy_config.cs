@@ -1,4 +1,4 @@
-// windows/shortcuts/native/script_assemblies/ergopti_windows_proxy_config.cs
+// windows/platform/script_native/script_assemblies/ergopti_windows_proxy_config.cs
 
 // Compiled at build time into ergopti_windows_proxy_config.dll (tools/build/build_windows_script_assemblies.ps1);
 // ergopti_windows_proxy_config.ps1 loads it instead of compiling C# at run time.

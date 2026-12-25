@@ -1,4 +1,4 @@
-// windows/shortcuts/native/script_assemblies/ergopti_updater_clock.cs
+// windows/platform/script_native/script_assemblies/ergopti_updater_clock.cs
 
 // Compiled at build time into ergopti_updater_clock.dll (tools/build/build_windows_script_assemblies.ps1);
 // ergopti_updater_download.ps1 loads it instead of compiling C# at run time.

@@ -1412,6 +1412,57 @@
 		"apps/ergoptia/src/windows/platform/input/text_sender.ahk": {
 			"slash": 1
 		},
+		"apps/ergoptia/src/windows/platform/script_native/ergopti_lua_export.c": {
+			"slash": 3
+		},
+		"apps/ergoptia/src/windows/platform/script_native/ergopti_lua_export.pin.json": {
+			"slash": 4
+		},
+		"apps/ergoptia/src/windows/platform/script_native/ergopti_lua_export_test.c": {
+			"slash": 1
+		},
+		"apps/ergoptia/src/windows/platform/script_native/ergopti_network_pac.c": {
+			"slash": 1
+		},
+		"apps/ergoptia/src/windows/platform/script_native/ergopti_screen_vision_capture.cs": {
+			"slash": 1
+		},
+		"apps/ergoptia/src/windows/platform/script_native/ergopti_screen_vision_matcher.cs": {
+			"slash": 1
+		},
+		"apps/ergoptia/src/windows/platform/script_native/script_assemblies/assemblies.json": {
+			"slash": 24
+		},
+		"apps/ergoptia/src/windows/platform/script_native/script_assemblies/ergopti_diagnostics_file_identity.cs": {
+			"slash": 1
+		},
+		"apps/ergoptia/src/windows/platform/script_native/script_assemblies/ergopti_diagnostics_uia_proxy.cs": {
+			"slash": 1
+		},
+		"apps/ergoptia/src/windows/platform/script_native/script_assemblies/ergopti_native_proxy_ex.cs": {
+			"slash": 1
+		},
+		"apps/ergoptia/src/windows/platform/script_native/script_assemblies/ergopti_network_pac.cs": {
+			"slash": 1
+		},
+		"apps/ergoptia/src/windows/platform/script_native/script_assemblies/ergopti_ollama_managed_native.cs": {
+			"slash": 1
+		},
+		"apps/ergoptia/src/windows/platform/script_native/script_assemblies/ergopti_ollama_runtime_observation.cs": {
+			"slash": 1
+		},
+		"apps/ergoptia/src/windows/platform/script_native/script_assemblies/ergopti_relay_hop.cs": {
+			"slash": 1
+		},
+		"apps/ergoptia/src/windows/platform/script_native/script_assemblies/ergopti_updater_clock.cs": {
+			"slash": 1
+		},
+		"apps/ergoptia/src/windows/platform/script_native/script_assemblies/ergopti_windows_proxy_config.cs": {
+			"slash": 1
+		},
+		"apps/ergoptia/src/windows/platform/script_native/script_assemblies/ergopti_winhttp_transport.cs": {
+			"slash": 1
+		},
 		"apps/ergoptia/src/windows/platform/system/notifier.ahk": {
 			"slash": 2
 		},
@@ -1420,57 +1471,6 @@
 		},
 		"apps/ergoptia/src/windows/settings/engine/migration/migrate.ahk": {
 			"slash": 2
-		},
-		"apps/ergoptia/src/windows/shortcuts/native/ergopti_lua_export.c": {
-			"slash": 3
-		},
-		"apps/ergoptia/src/windows/shortcuts/native/ergopti_lua_export.pin.json": {
-			"slash": 4
-		},
-		"apps/ergoptia/src/windows/shortcuts/native/ergopti_lua_export_test.c": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/windows/shortcuts/native/ergopti_network_pac.c": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/windows/shortcuts/native/ergopti_screen_vision_capture.cs": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/windows/shortcuts/native/ergopti_screen_vision_matcher.cs": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/windows/shortcuts/native/script_assemblies/assemblies.json": {
-			"slash": 24
-		},
-		"apps/ergoptia/src/windows/shortcuts/native/script_assemblies/ergopti_diagnostics_file_identity.cs": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/windows/shortcuts/native/script_assemblies/ergopti_diagnostics_uia_proxy.cs": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/windows/shortcuts/native/script_assemblies/ergopti_native_proxy_ex.cs": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/windows/shortcuts/native/script_assemblies/ergopti_network_pac.cs": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/windows/shortcuts/native/script_assemblies/ergopti_ollama_managed_native.cs": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/windows/shortcuts/native/script_assemblies/ergopti_ollama_runtime_observation.cs": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/windows/shortcuts/native/script_assemblies/ergopti_relay_hop.cs": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/windows/shortcuts/native/script_assemblies/ergopti_updater_clock.cs": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/windows/shortcuts/native/script_assemblies/ergopti_windows_proxy_config.cs": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/windows/shortcuts/native/script_assemblies/ergopti_winhttp_transport.cs": {
-			"slash": 1
 		},
 		"apps/ergoptia/src/windows/tests/fixtures/diagnostic_collection_controls.ps1": {
 			"slash": 5
