@@ -1580,8 +1580,72 @@
 			"repro": "npm run test:site-artifact"
 		},
 		{
+			"id": "pinned-source-read",
+			"ordinal": 1094,
+			"name": "one definition of a pinned driver source read, on planted files",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-pinned-source-read.cjs"],
+			"repro": "npm run test:pinned-source-read"
+		},
+		{
+			"id": "format-entry",
+			"ordinal": 1095,
+			"name": "each command of the formatter on planted checkouts, and how the tree check shares its work",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-format-entry.cjs"],
+			"repro": "npm run test:format-entry"
+		},
+		{
+			"id": "translation-audit",
+			"ordinal": 1096,
+			"name": "the translation audit on a planted checkout: what it reads, reports and writes, and a driver that yields no file",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-translation-audit.cjs"],
+			"repro": "npm run test:translation-audit"
+		},
+		{
+			"id": "gui-title-rules",
+			"ordinal": 1097,
+			"name": "what the window title audit reads and refuses, on snippets and a planted checkout, a platform without a source included",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-gui-title-rules.cjs"],
+			"repro": "npm run test:gui-title-rules"
+		},
+		{
+			"id": "pinned-read-fixer",
+			"ordinal": 1098,
+			"name": "what the pinned source-read fixer rewrites, refuses and prints on a planted driver",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-pinned-read-fixer.cjs"],
+			"repro": "npm run test:pinned-read-fixer"
+		},
+		{
+			"id": "gui-title-command",
+			"ordinal": 1099,
+			"name": "the window title audit command on a planted checkout: what it reads, prints and refuses",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-gui-title-command.cjs"],
+			"repro": "npm run test:gui-title-command"
+		},
+		{
+			"id": "convention-lint",
+			"ordinal": 1100,
+			"name": "what the convention lint refuses, rewrites and prints on a planted checkout",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-convention-lint.cjs"],
+			"repro": "npm run test:convention-lint"
+		},
+		{
+			"id": "convention-lint-fixers",
+			"ordinal": 1101,
+			"name": "what the convention lint fixers write on a planted checkout",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-convention-lint-fixers.cjs"],
+			"repro": "npm run test:convention-lint-fixers"
+		},
+		{
 			"id": "js-false-green-child-scripts",
-			"ordinal": 1104,
+			"ordinal": 1112,
 			"name": "a function of a child script is no helper of the suite for the false-green scan",
 			"cmd": "node",
 			"args": ["tools/test/test-false-green-child-scripts.cjs"],

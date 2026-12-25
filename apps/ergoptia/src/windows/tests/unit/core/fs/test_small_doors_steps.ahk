@@ -119,22 +119,25 @@ _doors_Dialog1() {
 		"browse", "1 | SHBrowseForFolderW(Shell32,Ptr,<8>,Ptr)",
 		"browse without SHBrowseForFolderW1", "0 |",
 		"browse without SHBrowseForFolderW1 raising", "raised Error no SHBrowseForFolderW1 |",
-		"caption", "1 | SetWindowTextW(User32,Ptr,5,Str,title,Int)",
+		"caption", "1 | IsWindow(User32,Ptr,5) SetWindowTextW(User32,Ptr,5,Str,title,Int)",
+		"caption without IsWindow1", "0 |",
 		"caption without SetWindowTextW1", "0 |",
+		"caption without IsWindow1 raising", "raised Error no IsWindow1 |",
 		"caption without SetWindowTextW1 raising", "raised Error no SetWindowTextW1 |",
+		"caption without IsWindow1 answering Integer -1", "1 | SetWindowTextW(User32,Ptr,5,Str,title,Int)",
 		"caption without SetWindowTextW1 answering Integer -1", "1 |",
 		"first folder", "- | SendMessageW(User32,Ptr,5,UInt,1127,Ptr,1,Str,C:\x,Ptr)",
 		"first folder without SendMessageW1", "- |",
 		"first folder without SendMessageW1 raising", "raised Error no SendMessageW1 |",
-		"close", "1 | PostMessageW(User32,Ptr,5,UInt,16,Ptr,0,Ptr,0,Int)",
-		"close without PostMessageW1", "0 |",
-		"close without PostMessageW1 raising", "raised Error no PostMessageW1 |",
-		"close without PostMessageW1 answering Integer -1", "1 |"]
+		"close", "1 | PostMessageW(User32,Ptr,5,UInt,16,Ptr,0,Ptr,0,Int)"]
 }
 
 ; The folder dialog of Windows.
 _doors_Dialog2() {
-	return ["path", "C:\chosen | SHGetPathFromIDListW(Shell32,Ptr,44,Ptr,<520>,Int)",
+	return ["close without PostMessageW1", "0 |",
+		"close without PostMessageW1 raising", "raised Error no PostMessageW1 |",
+		"close without PostMessageW1 answering Integer -1", "1 |",
+		"path", "C:\chosen | SHGetPathFromIDListW(Shell32,Ptr,44,Ptr,<520>,Int)",
 		"path without SHGetPathFromIDListW1", "- |",
 		"path without SHGetPathFromIDListW1 raising", "raised Error no SHGetPathFromIDListW1 |"]
 }

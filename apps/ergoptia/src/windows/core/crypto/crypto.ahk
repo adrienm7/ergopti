@@ -339,9 +339,14 @@ CryptoBase64EncodeUtf8(Text) {
 }
 
 ; Base64-decodes to a Buffer.
+; Windows stops at the first character that is no Base64 and answers the bytes before
+; it: a damaged secret then came back cut, as if it were whole. The text is checked first;
+; line breaks are allowed, as a PEM body has them.
 ; @param b64 String
 ; @return Buffer (size 0 on failure).
 CryptoBase64Decode(b64) {
+	if !RegExMatch(b64, "^[A-Za-z0-9+/\s]*(?:=\s*){0,2}$")
+		return Buffer(0, 0)
 		flags := 0x1   ; CRYPT_STRING_BASE64
 		required := 0
 		DllCall("Crypt32\CryptStringToBinaryW", "WStr", b64, "UInt", StrLen(b64),

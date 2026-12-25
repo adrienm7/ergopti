@@ -339,6 +339,9 @@ _FPR_PathThroughAnItemList() {
 	Native := _Ui_FolderNative
 	Folder := A_Temp . "\ui_test_fpr_" . DllCall("GetCurrentProcessId") . "_" . A_TickCount
 	DirCreate(Folder)
+	; Named in full: the temporary folder of a long user name is a short one (RUNNER~1).
+	Loop Files, Folder, "D"
+		Folder := A_LoopFileFullPath
 	Status := Native.InitCom()
 	try {
 		AssertTrue(Status == 0 || Status == 1, "the apartment is entered")

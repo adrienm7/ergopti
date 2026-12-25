@@ -212,6 +212,7 @@ _AiOffVariant_TrayChild(Title, Handle := 0) {
 ; One "menu|section|depth|state|label" line per row, children after their parent.
 ; A child built at its first open is populated first, as opening it would.
 _AiOffVariant_Dump(Section, Handle, Depth) {
+	global AI_OFF_MF_SEPARATOR
 	MenuPopulation_OnInitPopup(Handle)
 	Lines := ""
 	loop TrayMenuHandleItemCount(Handle) {
@@ -219,6 +220,9 @@ _AiOffVariant_Dump(Section, Handle, Depth) {
 		Sub := TrayMenuSubmenuHandle(Handle, Position)
 		; A submenu's high byte counts its rows, so only its low flags are kept.
 		State := TrayMenuHandleItemState(Handle, Position) & (Sub ? 0xFF : 0xFFFF)
+		; Windows calls a separator greyed as well: only its kind is kept.
+		if !Sub && (State & AI_OFF_MF_SEPARATOR)
+			State := AI_OFF_MF_SEPARATOR
 		Lines .= "menu|" . Section . "|" . Depth . "|" . State . "|"
 			. TrayMenuHandleItemText(Handle, Position) . "`n"
 		if Sub
