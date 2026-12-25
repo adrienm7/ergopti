@@ -156,7 +156,7 @@ Guard every source-scanning test with `Assert(Body != "", …)` for this reason.
 | ------------------------------------------- | ----------------------------------------- | --------------------------------------------------------------------------------------- |
 | any `.ahk`                                  | `test:ahk-encoding`                       | a lost BOM or a stray CRLF breaks the parser in ways the error message does not explain |
 | `windows/**.ahk`                            | AHK `run_all.ahk`                         | the unit + meta suite                                                                   |
-| `windows/**.ahk` outside `tests/`           | AHK `tests/e2e/run_e2e.ahk`               | behaviour, not just structure                                                           |
+| `windows/**.ahk` outside `tests/`           | AHK `tests/e2e/run_e2e.ahk`               | behavior, not just structure                                                            |
 | an `ADAPTER_*` map, `_shared/core/ports/**` | **`test:js`**                             | port compliance runs ONLY in the JS gate                                                |
 | `_shared/**`, any shared constant           | **`test:js`** (+ `test:hs`, `test:linux`) | single-source and cross-driver parity checks                                            |
 | `locales/**`, any user-facing string        | **`test:js`**                             | the translations audit                                                                  |

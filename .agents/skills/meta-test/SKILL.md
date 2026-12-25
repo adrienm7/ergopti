@@ -1,6 +1,6 @@
 ---
 name: meta-test
-description: Write resilient AHK and Lua tests that inspect driver source (helper reads, no pinned paths, comment-safe positions, registration in run_all.ahk). Use when a test scans source instead of calling behaviour, for a pinned-source-read failure, or for "test qui lit le code source", "meta-test", "source-scanning test".
+description: Write resilient AHK and Lua tests that inspect driver source (helper reads, no pinned paths, comment-safe positions, registration in run_all.ahk). Use when a test scans source instead of calling behavior, for a pinned-source-read failure, or for "test qui lit le code source", "meta-test", "source-scanning test".
 ---
 
 # Writing source-scanning meta-tests
@@ -61,7 +61,7 @@ A **comment** containing the token you scan for silently breaks naive `InStr`
 position assertions. Your own module header describing `Bundle_Init()` becomes
 the first match, and the test asserts about prose instead of code.
 
-Defences, in order of preference:
+Defenses, in order of preference:
 
 1. Scan `_DriverSourceNoComments()` / `_StripFullLineComments(...)`.
 2. Reword the comment so it does not contain the literal token.

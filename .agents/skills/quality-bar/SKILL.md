@@ -1,6 +1,6 @@
 ---
 name: quality-bar
-description: Apply the maintainer's repository-wide quality bar (best solution over the quickest, SOLID and DRY, no magic values, derived colour tokens, no px, zero !important, WCAG 2.2 AAA, performance budgets, robustness on strange setups). Use when designing, writing or reviewing any code, UI, CSS or tooling, or for "fais-le proprement", "la meilleure solution", "review this design".
+description: Apply the maintainer's repository-wide quality bar (best solution over the quickest, SOLID and DRY, no magic values, derived color tokens, no px, zero !important, WCAG 2.2 AAA, performance budgets, robustness on strange setups). Use when designing, writing or reviewing any code, UI, CSS or tooling, or for "fais-le proprement", "la meilleure solution", "review this design".
 ---
 
 # Repository quality bar
@@ -44,7 +44,7 @@ moves toward the rule, never away from it.
 
 ## Styling (every CSS: app windows, WebViews, Lab, website)
 
-- No hard-coded colour: only custom properties. One or two base hues; every
+- No hard-coded color: only custom properties. One or two base hues; every
   shade, gradient, border, shadow and dark-theme value is derived from them, so
   changing one value re-themes everything. Contrast stays AAA for any base hue.
 - No `px`: rem, em, %, ch, viewport units and clamp(), breakpoints included.
@@ -56,7 +56,7 @@ moves toward the rule, never away from it.
 
 - Blocks of one column share their edge, a control stands level with its label,
   gaps and paddings of one kind are equal, numbers line up. A lone drawing or
-  main action stands in the middle of a wide row or fills it; a greyed button
+  main action stands in the middle of a wide row or fills it; a grayed button
   or an empty progress bar with nothing to say is not shown. The visual geometry
   gate (`visual-geometry.playwright.cjs`, `npm run test:browser:app-geometry`
   and `test:browser:site-geometry`) measures it on every window and page;

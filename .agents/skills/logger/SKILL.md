@@ -54,7 +54,7 @@ switching it back to `info` without moving the data elsewhere.
 - **Swallowing an error and logging nothing.** Violates the fail-fast contract
   in `AGENTS.md`. A bare `try … catch {}` is never acceptable; at minimum log
   at `error`.
-- **`success` on a path that did not succeed.** A function that could not fulfil
+- **`success` on a path that did not succeed.** A function that could not fulfill
   its contract must say so via return value _and_ log.
 - **Setters that do not log.** Every public setter logs its new value at `debug`,
   as specified by the shared logger contract; this makes a boot log reconstruct
