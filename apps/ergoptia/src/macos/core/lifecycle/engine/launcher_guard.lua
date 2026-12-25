@@ -164,8 +164,6 @@ local function release_resources()
 	local watcher = _app_watcher
 	local timer = _backstop_timer
 	local quit_watcher = _quit_watcher
-	-- A queued tick must become inert before native stop can throw or refuse
-	_backstop_committed = false
 	local watcher_stopped = stop_resource(watcher, "application watcher")
 	local timer_stopped = stop_backstop_timer(timer)
 	local quit_stopped = stop_resource(quit_watcher, "quit request watcher")
@@ -180,7 +178,6 @@ end
 local function request_emergency_quit(reason)
 	if _emergency_requested then return end
 	_emergency_requested = true
-	_managed_launch = false
 	_launcher_app = nil
 	release_resources()
 
@@ -531,7 +528,6 @@ function M.init(emergency_quit)
 
 	_launcher_pid = parse_process_id(raw_pid)
 	if not _launcher_pid then
-		_managed_launch = true
 		Logger.error(LOG, "Invalid %s value %q — failing closed.",
 			LAUNCHER_PID_ENV, tostring(raw_pid))
 		request_emergency_quit("launcher_pid_invalid")
@@ -540,7 +536,6 @@ function M.init(emergency_quit)
 
 	local raw_bundle_id = os.getenv(LAUNCHER_BUNDLE_ID_ENV)
 	if type(raw_bundle_id) ~= "string" or raw_bundle_id == "" then
-		_managed_launch = true
 		Logger.error(LOG, "Missing %s value for managed launch — failing closed.",
 			LAUNCHER_BUNDLE_ID_ENV)
 		request_emergency_quit("launcher_bundle_id_invalid")

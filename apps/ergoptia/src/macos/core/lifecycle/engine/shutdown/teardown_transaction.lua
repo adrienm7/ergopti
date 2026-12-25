@@ -21,6 +21,7 @@
 local M = {}
 
 local Logger = require("core.logger.engine.logger")
+local TableUtil = require("core.text.engine.table_util")
 local ErrorDescription = require("diagnostics.engine.reports.error_description")
 
 local LOG = "core.lifecycle.engine.shutdown.teardown_transaction"
@@ -42,15 +43,8 @@ local function validate_steps(steps)
 		Logger.error(LOG, "Teardown steps must be a table.")
 		return false
 	end
-	local count = 0
-	for key in pairs(steps) do
-		if type(key) ~= "number" or key < 1 or key % 1 ~= 0 then
-			Logger.error(LOG, "Teardown steps must be a dense array.")
-			return false
-		end
-		count = count + 1
-	end
-	for index = 1, count do
+	-- Any key outside 1..count leaves one of these positions empty.
+	for index = 1, TableUtil.count(steps) do
 		if rawget(steps, index) == nil then
 			Logger.error(LOG, "Teardown steps must be a dense array.")
 			return false
@@ -110,13 +104,8 @@ function M.run(state, steps)
 	end
 	state.running = false
 
-	if all_complete then
-		for _, step in ipairs(snapshot) do
-			if state.completed[step.name] ~= true then
-				all_complete = false
-				break
-			end
-		end
+	for _, step in ipairs(snapshot) do
+		if state.completed[step.name] ~= true then all_complete = false end
 	end
 	return all_complete
 end
@@ -129,15 +118,11 @@ end
 --- @param finalizer table Dependent `{ name=string, run=function }` descriptor.
 --- @return boolean complete True only when owners and finalizer are complete.
 function M.run_with_finalizer(state, steps, finalizer)
-	if type(steps) ~= "table" then
-		Logger.error(LOG, "Teardown steps must be a table.")
-		return false
-	end
+	if not validate_steps(steps) then return false end
 	if type(finalizer) ~= "table" then
 		Logger.error(LOG, "Teardown finalizer must be a descriptor table.")
 		return false
 	end
-	if not validate_steps(steps) then return false end
 	local complete_transaction = {}
 	for index, step in ipairs(steps) do
 		complete_transaction[index] = step
