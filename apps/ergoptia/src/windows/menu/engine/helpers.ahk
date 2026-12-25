@@ -80,9 +80,6 @@ CountDynamicSection(SectionName) {
 		_TomlCountCache[CacheKey] := Count
 		return Count
 }
-_MakeOpenSectionFn(SecName) {
-		return (*) => OpenPersonalEditor(SecName)
-}
 ; DisambiguatedLabels is the Map built by _HS_BuildDisambiguatedSectionLabels —
 ; the tick must land on the SAME (possibly-suffixed) label the menu was
 ; actually built with, or a duplicate description would resolve to the wrong
