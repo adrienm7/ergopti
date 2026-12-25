@@ -63,6 +63,7 @@ local function register_offers(helpers)
 		eq(Records.cleanup_selection("x = 1\n", { { kind = "leaf" } }), false, "a file without a list has nothing to check")
 		local other = { { kind = "leaf", path = { "llm", "models", "other" } }, { kind = "leaf" }, { kind = "leaf", path = "llm" } }
 		eq(Records.cleanup_selection(source, other), false, "nothing selected belongs to the list")
+		eq(Records.cleanup_selection(source, { { kind = "leaf", path = { "llm" } } }), false, "a parent may go when no record is selected")
 		for _, entry in ipairs(other) do entries[#entries + 1] = entry end
 		eq(Records.cleanup_selection(source, entries, "file"), true)
 	end)
