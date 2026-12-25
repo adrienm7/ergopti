@@ -48,9 +48,11 @@ function kalamineDeadKeyCollision() {
 
 /** (kalamine-dead-key-numbering) A numbered state never takes a named one. */
 function kalamineNumberedState() {
-	const { layout } = F.fromKalamineJson({ keymap: { KeyA: ['*?', '*!', '*2'] } });
+	const { layout } = F.fromKalamineJson({ keymap: { KeyA: ['*?', '*!', '*@'] } });
 	const states = layout.rows.KeyA.slice(0, 3).map((cell) => cell.dead);
 	assert.equal(new Set(states).size, 3, states.join());
+	// The later ones are numbered from two.
+	assert.deepStrictEqual(states, ['dead', 'dead_2', 'dead_3']);
 }
 
 /** (kalamine-toml-dead-key-collision) The TOML reader keeps them apart too. */
