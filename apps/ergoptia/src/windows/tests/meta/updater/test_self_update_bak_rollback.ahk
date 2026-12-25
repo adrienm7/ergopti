@@ -186,7 +186,7 @@ _USBR_RecoveryBootLeaseAndPauseHandoff() {
 	CompleteBody := _DriverFuncBody("_Updater_CompleteRecoveryHandoffOnExit")
 	ReadyEnvPos := InStr(CompleteBody,
 		'EnvSet("ERGOPTI_UPDATER_BOOT_READY"')
-	RunPos := InStr(CompleteBody, "RunFn('", , ReadyEnvPos)
+	RunPos := InStr(CompleteBody, "Run('", , ReadyEnvPos)
 	CommitPos := InStr(CompleteBody, "_SuspendHandoffCommitMarker(Path)", , RunPos)
 	Assert(ReadyEnvPos > 0 and RunPos > ReadyEnvPos and CommitPos > RunPos,
 		"the canonical child must inherit boot-ready authority and block on the mutex before terminal pause publication")

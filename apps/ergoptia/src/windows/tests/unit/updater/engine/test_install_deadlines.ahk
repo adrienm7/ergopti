@@ -294,7 +294,7 @@ _UNT64_RecordReload(Seen, Args*) {
 	return false
 }
 
-_UNT64_RecordCancel(Seen, Message, RebuildMenu, SurfacePausedRequest) {
+_UNT64_RecordCancel(Seen, Message, RebuildMenu, SurfacePausedRequest, ExpectedEpoch) {
 	global _UpdaterDownloadInProgress, _UpdaterDownloadStartedTick
 	Seen.Cancels += 1
 	Seen.Message := Message

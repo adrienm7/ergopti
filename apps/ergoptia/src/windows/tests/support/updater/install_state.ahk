@@ -44,7 +44,7 @@ UpdaterInstall_With(Fn, Doubles := []) {
 		_UpdaterDownloadRetirement := 0, _UpdaterSwapOwner := 0, _UpdaterExitIntent := 0, _UpdaterExitInvocation := 0
 		_UpdaterInstallObserver := 0, _UpdaterInstallObserverEpoch := 7, _UpdaterManagedFailureOwner := 0
 		_UpdaterRecoveryPublishTarget := "", _UpdaterDownloadProgress := 0, _UpdaterManagedFailurePresenter := 0
-		_UpdaterManagedFailureRetireFn := 0, _UpdaterDownloadProgressPresenter := _UpdaterTestProgressWindow()
+		_UpdaterManagedFailureRetireFn := (*) => 0, _UpdaterDownloadProgressPresenter := _UpdaterTestProgressWindow()
 		_UpdaterManagedFailureContract := 0
 		AssertEqual(0, _UpdaterCurlCaptureDebt.Count, "an earlier test left a download behind")
 		DirCreate(Install.Folder)

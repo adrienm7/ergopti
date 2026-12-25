@@ -139,7 +139,7 @@ _TREX_Handover() {
 				Event: EnvGet("ERGOPTI_UPDATER_BOOT_READY")})
 		}
 		Finish(Expected) {
-			Log := UpdaterLog_Of(() => AssertEqual(Expected, _Updater_CompleteRecoveryHandoffOnExit(Start)))
+			Log := UpdaterLog_Of(() => AssertEqual(Expected, UpdaterDoubles_With([[Run, Start]], _Updater_CompleteRecoveryHandoffOnExit)))
 			return Log
 		}
 		Target := Folder . "\App.exe"
