@@ -432,7 +432,7 @@ function M.new(port)
 		end)
 		if started ~= true and not delivered then
 			delivered = true
-			on_done(nil, program .. " could not start")
+			on_done(nil, program .. " could not start", "")
 		end
 	end
 
