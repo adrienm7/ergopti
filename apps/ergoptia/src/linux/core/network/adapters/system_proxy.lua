@@ -22,6 +22,7 @@ local NativeTimer = require("core.timing.engine.native_timer")
 local ShellRunner = require("core.process.adapters.shell_runner")
 local Logger = require("core.logger.engine.shim")
 local Timings = require("core.timing.engine.timings")
+local TableUtil = require("core.text.engine.table_util")
 local LOG = "core.network.adapters.system_proxy"
 local loaded, luv = pcall(require, "luv")
 if not loaded then luv = nil end
@@ -42,50 +43,44 @@ local MAX_PAC_CHECK_MS = Timings.ms("adapters", "proxy_pac_download_max_ms")
 --- @param request table
 local function settle(request)
 	local operation = request.operation
-	if operation._settled or not request.terminal then return end
-	if request.spawned and not request.exited then return end
-	for _, handle in pairs(request.handles) do
-		if handle.state ~= "closed" then return end
+	if operation._settled then return end
+	-- The process handle is closed after its exit, and the timer with the answer:
+	-- all of them closed is a finished lookup.
+	for _, receipt in pairs(request.handles) do
+		if not receipt.closed then return end
 	end
 	operation._settled = true
-	if _owned[request.owner] == operation then _owned[request.owner] = nil end
+	_owned[request.owner] = nil
 	if not operation._cancelled then
 		local ok = pcall(request.callback, request.result)
 		if not ok then pcall(Logger.error, LOG, "Native proxy completion callback raised.") end
 	end
-	local listeners = operation._listeners
-	operation._listeners = {}
-	for _, listener in ipairs(listeners) do
+	for _, listener in ipairs(operation._listeners) do
 		local ok = pcall(listener)
 		if not ok then pcall(Logger.error, LOG, "Native proxy settlement callback raised.") end
 	end
 end
 
---- Closes one exact handle and retains debt when native closure refuses.
+--- Closes one exact handle. A refused close leaves it open, for a later retry.
 --- @param request table
 --- @param handle any
 local function close_handle(request, handle)
-	if not handle then return end
 	local receipt = request.handles[handle]
-	if not receipt or receipt.state ~= "open" then return end
+	if not receipt then return end
 	local inspected, closing = pcall(luv.is_closing, handle)
 	if not inspected or closing then return end
-	receipt.state = "closing"
-	local called, accepted, err = pcall(luv.close, handle, function()
-		receipt.state = "closed"
+	pcall(luv.close, handle, function()
+		receipt.closed = true
 		settle(request)
 	end)
-	if not called or accepted == false or err ~= nil then
-		if receipt.state ~= "closed" then receipt.state = "open" end
-	end
 end
 
 --- Retries cleanup only for handles belonging to this operation.
 --- @param request table
 local function cleanup(request)
-	if request.timer then pcall(luv.timer_stop, request.timer) end
+	pcall(luv.timer_stop, request.timer)
 	for _, field in ipairs({ "stdin", "stdout", "stderr" }) do
-		if request[field] then pcall(luv.read_stop, request[field]) end
+		pcall(luv.read_stop, request[field])
 		close_handle(request, request[field])
 	end
 	close_handle(request, request.timer)
@@ -93,15 +88,16 @@ local function cleanup(request)
 	settle(request)
 end
 
---- Stores one terminal result while retaining all physical retirement debt.
+--- Stores the first terminal result while retaining all physical retirement debt.
 --- @param request table
 --- @param result table
 local function finish(request, result)
-	if request.terminal then return end
-	request.terminal, request.result = true, result
-	if request.on_native_terminal then
-		local ok = pcall(request.on_native_terminal, result)
-		if not ok then pcall(Logger.error, LOG, "Native proxy terminal callback raised.") end
+	if not request.terminal then
+		request.terminal, request.result = true, result
+		if request.on_native_terminal then
+			local ok = pcall(request.on_native_terminal, result)
+			if not ok then pcall(Logger.error, LOG, "Native proxy terminal callback raised.") end
+		end
 	end
 	cleanup(request)
 end
@@ -146,11 +142,9 @@ local function complete(request)
 		end
 		local exact = capabilities.executable_identity_exact
 		if exact ~= nil then
-			exact = ExactIdentity.copy(exact)
-			if not exact or capabilities.executable_identity ~= nil then
+			if not ExactIdentity.copy(exact) or capabilities.executable_identity ~= nil then
 				finish(request, { ok = false, error = "proxy-receipt-invalid" }); return
 			end
-			capabilities.executable_identity_exact = exact
 		end
 		local identity = capabilities.executable_identity
 		if identity ~= nil then
@@ -182,16 +176,14 @@ local function complete(request)
 			finish(request, { ok = false, error = "proxy-receipt-invalid" })
 			return
 		end
-		local count = 0
-		for key, value in pairs(receipt.proxies) do
-			if type(key) ~= "number" or key % 1 ~= 0 or key < 1 or key > #receipt.proxies
-				or type(value) ~= "string" or value == "" or value:find("[%z\r\n]") then
+		-- A hole left by a null is no address either.
+		for index = 1, TableUtil.count(receipt.proxies) do
+			local value = receipt.proxies[index]
+			if type(value) ~= "string" or value == "" or value:find("[%z\r\n]") then
 				finish(request, { ok = false, error = "proxy-receipt-invalid" })
 				return
 			end
-			count = count + 1
 		end
-		if count ~= #receipt.proxies then finish(request, { ok = false, error = "proxy-receipt-invalid" }); return end
 		-- The one closed stage the helper reports, and only beside its DIRECT answer.
 		if receipt.pac_unavailable ~= nil and (receipt.pac_unavailable ~= "native_pac_download"
 			or #receipt.proxies ~= 1 or receipt.proxies[1] ~= "direct://") then
@@ -275,25 +267,24 @@ function M.lookup_owned(url, options, callback)
 		local accepted = stop(request)
 		if not accepted and options.logical_cancel == true then return false end
 		operation._cancelled = true
-		if not request.terminal then finish(request, { ok = false, error = "proxy-cancelled" }) else cleanup(request) end
+		finish(request, { ok = false, error = "proxy-cancelled" })
 		return accepted
 	end
 	function operation.retry_cleanup()
 		if operation._settled then return true end
 		if not request.terminal then return false end
-		if request.spawned and not request.exited and not stop(request) then return false end
+		if not stop(request) then return false end
 		cleanup(request)
 		return operation._settled
 	end
+	-- A handle libuv does not give raises where its receipt is stored.
 	local allocated = pcall(function()
 		for _, field in ipairs({ "stdin", "stdout", "stderr" }) do
 			request[field] = luv.new_pipe(false)
-			if not request[field] then error("native allocation refused") end
-			request.handles[request[field]] = { state = "open" }
+			request.handles[request[field]] = {}
 		end
 		request.timer = luv.new_timer()
-		if not request.timer then error("native allocation refused") end
-		request.handles[request.timer] = { state = "open" }
+		request.handles[request.timer] = {}
 	end)
 	if not allocated then finish(request, { ok = false, error = "proxy-handles-unavailable" }); return operation end
 	local spawned, process, pid = pcall(luv.spawn, executable, {
@@ -307,7 +298,7 @@ function M.lookup_owned(url, options, callback)
 		return operation
 	end
 	request.process, request.pid, request.spawned = process, pid, true
-	request.handles[process] = { state = "open" }
+	request.handles[process] = {}
 	local function abort(reason)
 		stop(request)
 		finish(request, { ok = false, error = reason })
