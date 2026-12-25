@@ -65,10 +65,54 @@ final class Layout {
 		return a[level];
 	}
 
+	/** The dead keys named after the one mark they add, whatever else a layout hangs on them. */
+	private static final String[] MARKS = {
+		"acute",
+		"grave",
+		"circumflex",
+		"diaeresis",
+		"tilde",
+		"cedilla",
+		"caron",
+		"breve",
+		"macron",
+		"ogonek",
+		"stroke",
+		"above",
+		"below",
+		"greek",
+		"currency",
+	};
+	private static final int SEVERAL = 3;
+	private final Map<String, Boolean> layers = new HashMap<String, Boolean>();
+
+	/**
+	 * Whether a dead key opens a whole layer rather than adding one mark, as the « 1dk » of Ergo-L, Erglace and others
+	 * does: it gives letters several different marks. Their own drawings print a star on it.
+	 */
+	boolean layer(String name) {
+		Boolean known = layers.get(name);
+		if (known != null) return known;
+		boolean marked = false;
+		for (String m : MARKS) marked |= name.contains(m);
+		java.util.Set<Character> marks = new java.util.HashSet<Character>();
+		if (!marked && dead.get(name) != null) for (Map.Entry<String, String> e : dead.get(name).entrySet()) {
+			String d = java.text.Normalizer.normalize(e.getValue(), java.text.Normalizer.Form.NFD);
+			if (
+				d.length() == 2 &&
+				Character.isLetter(d.charAt(0)) &&
+				Character.getType(d.charAt(1)) == Character.NON_SPACING_MARK
+			) marks.add(d.charAt(1));
+		}
+		layers.put(name, marks.size() >= SEVERAL);
+		return marks.size() >= SEVERAL;
+	}
+
 	/** How a value is drawn. */
 	String show(String v) {
 		if (v == null) return "";
 		if (isDead(v)) {
+			if (layer(v.substring(1))) return "★";
 			Map<String, String> t = dead.get(v.substring(1));
 			String s = t == null ? null : t.get(" ");
 			return s == null || s.trim().isEmpty() || isDead(s) ? "◌" : s.trim();
@@ -76,5 +120,11 @@ final class Layout {
 		if (v.equals(" ")) return "␣";
 		String s = v.replace('\u00a0', ' ').replace('\u202f', ' ').trim();
 		return s.isEmpty() ? "⍽" : s;
+	}
+
+	/** What a value becomes after a dead key, or null when the dead key says nothing about it. */
+	String after(String deadKey, String v) {
+		Map<String, String> t = deadKey == null || v == null ? null : dead.get(deadKey);
+		return t == null ? null : t.get(v);
 	}
 }

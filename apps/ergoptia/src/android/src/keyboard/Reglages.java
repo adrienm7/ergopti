@@ -62,7 +62,7 @@ public final class Reglages
 		"Disposition",
 		"Format et rangées",
 		"Rangée du bas",
-		"Centre du clavier",
+		"Centre et bord",
 		"Barre du haut",
 		"Taille et place",
 		"Thème et fond",
@@ -369,7 +369,7 @@ public final class Reglages
 		);
 		entry(ROW, "Déplacer, ajouter, créer des boutons");
 		Mode set = Mode.now(prefs, wide);
-		entry(CENTER, set == Mode.WHOLE ? "En mode deux mains" : Center.name(prefs.getString("center" + set.key, "")));
+		entry(CENTER, set == Mode.WHOLE ? "En mode deux mains" : Center.name(set.center(prefs)));
 		entry(BAR, prefs.getBoolean("bar", true) ? "Affichée" : "Masquée");
 		entry(SIZE, "Hauteur, largeur, marges");
 		entry(THEME, Palette.THEME_NAMES[Math.max(0, Arrays.asList(Palette.THEMES).indexOf(Palette.theme(prefs)))]);
@@ -707,7 +707,7 @@ public final class Reglages
 	/** The keys between the two hands: a model, then each row as the user wants it. */
 	private void center() {
 		final String key = "center" + mode.key;
-		final String now = prefs.getString(key, "");
+		final String now = mode.center(prefs);
 		if (mode == Mode.WHOLE) {
 			ui.card("Centre du clavier");
 			ui.note("Le clavier fusionné n’a pas de place au centre : ces touches vont avec le mode deux mains.");
@@ -722,6 +722,7 @@ public final class Reglages
 					}
 				}
 			);
+			side();
 			return;
 		}
 		String[] names = new String[Center.MODELS.length];
@@ -769,6 +770,48 @@ public final class Reglages
 				}
 			}
 		);
+		side();
+	}
+
+	/** The column at the left edge, from top to bottom. */
+	private void side() {
+		if (!mode.compact(prefs)) return;
+		final String key = "edge" + mode.key;
+		final String now = mode.edge(prefs);
+		final Switch[] shown = new Switch[1];
+		ui.card(
+			"Colonne du bord gauche",
+			"De haut en bas, à côté des lettres. La première laisse sa place quand les chiffres sont masqués."
+		);
+		shown[0] = ui.toggle(
+			"Afficher la colonne",
+			"Annuler, couper, copier, coller, ou d’autres touches",
+			!now.isEmpty(),
+			new Act() {
+				void run() {
+					prefs
+						.edit()
+						.putString(key, shown[0].isChecked() ? Bottom.SIDE : "")
+						.apply();
+					show(page);
+				}
+			}
+		);
+		if (now.isEmpty()) return;
+		LinearLayout l = new LinearLayout(this);
+		l.setOrientation(LinearLayout.VERTICAL);
+		ui.put(l);
+		final List<Bottom.Cell> cells = Bottom.parse(now);
+		ask.lines(
+			l,
+			cells,
+			new Act() {
+				void run() {
+					prefs.edit().putString(key, Bottom.write(cells)).apply();
+				}
+			}
+		);
+		ui.begin(body);
 	}
 
 	private void centerRow(final List<Center.Row> rows, final int i, final Act save) {

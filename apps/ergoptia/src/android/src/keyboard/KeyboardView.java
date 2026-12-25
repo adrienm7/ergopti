@@ -336,7 +336,7 @@ final class KeyboardView extends View {
 		float cut = mode == Mode.WHOLE ? 0 : s.getInt("gap" + e, mode.gap) / 100f,
 			size = s.getInt("width" + e, 100) / 100f;
 		int hand = s.getInt("hand" + e, 0);
-		String center = mode == Mode.WHOLE || sym ? "" : s.getString("center" + e, "");
+		String center = sym ? "" : mode.center(s);
 		float least = Center.gap(center);
 		gap = Math.max(least, (cut * 15) / (1 - cut));
 		String row = (s.getBoolean("even" + e, true) ? Bottom.EVEN : "") + s.getString("row" + e, mode.row);
@@ -350,7 +350,8 @@ final class KeyboardView extends View {
 						digits,
 						row,
 						last,
-						s.getString("middle" + e, "right")
+						s.getString("middle" + e, "right"),
+						mode.edge(s)
 					)
 				: shape.equals("iso") || shape.equals("ansi")
 					? Board.iso(layout, gap, digits, row, shape.equals("ansi"), hidden)
@@ -483,6 +484,7 @@ final class KeyboardView extends View {
 			boolean on =
 				(k.kind == Board.VOICE && listening) ||
 				(k.kind == Board.SHIFT && shift > 0) ||
+				(k.kind == Board.CAPS && shift == 2) ||
 				(k.kind == Board.ALT && alt > 0) ||
 				(isDead && v.substring(1).equals(dead));
 			boolean letter = k.kind == Board.CHAR || k.kind == Board.TEXT;
@@ -507,20 +509,34 @@ final class KeyboardView extends View {
 				w = r.width() - 4 * dp,
 				big = Math.min(r.height() * .46f, 25 * dp) * scale;
 			if (k.kind == Board.CHAR || k.kind == Board.TEXT) {
-				String s = k.label != null && !k.label.isEmpty() ? k.label : layout.show(v),
-					a = second && alt == 0 && k.kind == Board.CHAR ? layout.show(layout.at(k.code, 2)) : "",
+				// After a dead key the keys show what they will give; those it leaves alone fade.
+				String then = layout.after(dead, v);
+				boolean fades = dead != null && then == null && !on;
+				if (then != null) isDead = Layout.isDead(then);
+				String s = k.label != null && !k.label.isEmpty() ? k.label : layout.show(then == null ? v : then),
+					a = second && dead == null && alt == 0 && k.kind == Board.CHAR ? layout.show(layout.at(k.code, 2)) : "",
 					u = "";
 				String b0 = layout.at(k.code == null ? "" : k.code, 0),
 					b1 = k.kind == Board.CHAR ? layout.at(k.code, 1) : null;
-				if (second && lv == 0 && b1 != null && !Layout.letter(b0) && !layout.show(b1).equals(s)) u = layout.show(b1);
+				if (second && dead == null && lv == 0 && b1 != null && !Layout.letter(b0) && !layout.show(b1).equals(s)) u =
+					layout.show(b1);
 				if (a.equals(s)) a = "";
 				boolean small = r.width() < 30 * dp;
-				if (capitals && Layout.letter(v)) s = Hotstrings.upper(s);
+				if (capitals && then == null && Layout.letter(v)) s = Hotstrings.upper(s);
 				if (bumps && (code(k, "KeyF") || code(k, "KeyJ"))) {
 					p.setColor(colors.dim);
 					c.drawRoundRect(new RectF(x - 6 * dp, r.bottom - 6 * dp, x + 6 * dp, r.bottom - 4 * dp), dp, dp, p);
 				}
-				text(c, s, x, y, big, w, isDead && !on ? colors.mark : ink, false);
+				text(
+					c,
+					s,
+					x,
+					y,
+					big,
+					w,
+					fades ? Palette.mix(ink, fill, .65f) : (isDead || then != null) && !on ? colors.mark : ink,
+					false
+				);
 				float t = Math.max(11 * dp, r.height() * .24f);
 				if (!a.isEmpty() && !small) text(c, a, r.right - 8 * dp, r.bottom - 9 * dp, t, 14 * dp, colors.dim, false);
 				if (!u.isEmpty() && !small) text(c, u, r.left + 8 * dp, r.top + 9 * dp, t, 14 * dp, colors.dim, false);
@@ -571,7 +587,7 @@ final class KeyboardView extends View {
 				icon(k.kind),
 				x,
 				y,
-				Math.min(w, Math.min(r.height() * .5f, 24 * dp)),
+				Math.min(w, Math.min(r.height() * (k.h < 1 ? .8f : .5f), 24 * dp)),
 				ink,
 				k.kind == Board.SHIFT && shift > 0
 			);
@@ -590,7 +606,18 @@ final class KeyboardView extends View {
 				RectF b = new RectF(x - w / 2, y, x + w / 2, y + 58 * dp);
 				p.setColor(colors.ink);
 				c.drawRoundRect(b, 12 * dp, 12 * dp, p);
-				text(c, layout.show(value(f.key, lv)), x, b.centerY(), 30 * dp, w - 8 * dp, colors.back, false);
+				text(
+					c,
+					layout.show(
+						layout.after(dead, value(f.key, lv)) == null ? value(f.key, lv) : layout.after(dead, value(f.key, lv))
+					),
+					x,
+					b.centerY(),
+					30 * dp,
+					w - 8 * dp,
+					colors.back,
+					false
+				);
 			}
 	}
 
@@ -612,6 +639,12 @@ final class KeyboardView extends View {
 				return Icons.LAYERS;
 			case Board.HANDS:
 				return Icons.HANDS;
+			case Board.CAPS:
+				return Icons.CAPS;
+			case Board.CUT:
+				return Icons.CUT;
+			case Board.REDO:
+				return Icons.REDO;
 			case Board.DELETE:
 				return Icons.DELETE;
 			case Board.ARROW_UP:
@@ -1230,6 +1263,15 @@ final class KeyboardView extends View {
 				break;
 			case Board.HANDS:
 				host.act("hands");
+				break;
+			case Board.CAPS:
+				host.act("lock");
+				break;
+			case Board.CUT:
+				host.act("cut");
+				break;
+			case Board.REDO:
+				host.act("redo");
 				break;
 			case Board.LAYOUTS:
 				host.list();

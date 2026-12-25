@@ -5,7 +5,7 @@ import android.content.SharedPreferences;
 /** The three ways to show the keyboard, each with its own settings: a narrow screen, then two for a wide one. */
 enum Mode {
 	NARROW("Fold", "Écran étroit", "compact", 0, 3, Bottom.COMPACT),
-	SPLIT("Open", "Deux mains", "iso", 14, 8, Bottom.ISO),
+	SPLIT("Open", "Deux mains", "compact", 14, 8, Bottom.HANDS),
 	WHOLE("Whole", "Fusionné", "compact", 0, 8, Bottom.WIDE);
 
 	/** What ends the names of its settings. */
@@ -36,16 +36,22 @@ enum Mode {
 			.apply();
 	}
 
+	/** The keys between the hands, and those of the left edge. */
+	String center(SharedPreferences p) {
+		return this == WHOLE ? "" : p.getString("center" + key, this == SPLIT ? Center.MODELS[0][2] : "");
+	}
+
+	String edge(SharedPreferences p) {
+		return p.getString("edge" + key, this == SPLIT ? Bottom.SIDE : "");
+	}
+
 	String shape(SharedPreferences p) {
 		return p.getString("shape" + key, shape);
 	}
 
 	/** Where the rightmost column goes (Board.LAST): a letters-only keyboard starts without it. */
 	String last(SharedPreferences p) {
-		return p.getString(
-			"last" + key,
-			!p.getBoolean("dead" + key, true) || (this != SPLIT && compact(p)) ? "hide" : "show"
-		);
+		return p.getString("last" + key, !p.getBoolean("dead" + key, true) || compact(p) ? "hide" : "show");
 	}
 
 	boolean compact(SharedPreferences p) {

@@ -13,6 +13,11 @@ final class Center {
 
 	/** Ready-made centers: name, why, rows. */
 	static final String[][] MODELS = {
+		{
+			"Flèches et suppressions",
+			"En bas, sous les pouces ; le haut reste libre",
+			"-/-/-/delete:1.5,deleteword:1.5/left:1,updown:1,right:1",
+		},
 		{ "Rien", "La place reste libre", "" },
 		{ "Une colonne", "Effacer et supprimer, une lettre ou un mot", "back:1.4/word:1.4/delete:1.4/deleteword:1.4" },
 		{ "Un grand Effacer", "Une seule grosse touche", "back:1.6*3" },
@@ -29,7 +34,7 @@ final class Center {
 		{
 			"Flèches",
 			"Les quatre flèches et de quoi effacer",
-			"back:1.5,delete:1.5/word:1.5,deleteword:1.5/up:1/left:1,down:1,right:1",
+			"back:1.5,delete:1.5/word:1.5,deleteword:1.5/left:1,updown:1,right:1",
 		},
 		{
 			"Pavé numérique",
@@ -37,6 +42,8 @@ final class Center {
 			"text=7=:1,text=8=:1,text=9=:1/text=4=:1,text=5=:1,text=6=:1/text=1=:1,text=2=:1,text=3=:1/text=0=:1,text=%2C=:1,back:1",
 		},
 	};
+	/** A row left free. */
+	private static final String NOTHING = "-";
 	/** Free space around the keys, and the least width worth drawing, in key units. */
 	private static final float MARGIN = .3f,
 		LEAST = .5f;
@@ -73,6 +80,10 @@ final class Center {
 			} catch (NumberFormatException e) {
 				continue;
 			}
+			if (t.equals(NOTHING)) {
+				r.add(new Row(new ArrayList<Bottom.Cell>(), h));
+				continue;
+			}
 			List<Bottom.Cell> l = Bottom.parse(t);
 			for (int k = l.size() - 1; k >= 0; k--) if (l.get(k).id.equals("|")) l.remove(k);
 			if (!l.isEmpty()) r.add(new Row(l, h));
@@ -83,9 +94,8 @@ final class Center {
 	static String write(List<Row> rows) {
 		StringBuilder b = new StringBuilder();
 		for (Row r : rows) {
-			if (r.cells.isEmpty()) continue;
 			if (b.length() > 0) b.append('/');
-			b.append(Bottom.write(r.cells));
+			b.append(r.cells.isEmpty() ? NOTHING : Bottom.write(r.cells));
 			if (r.h != 1) b.append('*').append(Math.round(r.h * 100) / 100f);
 		}
 		return b.toString();
@@ -104,6 +114,8 @@ final class Center {
 		float all = 0,
 			y = 0;
 		for (Row r : rows) all += r.h;
+		// Free rows at the top give way first, so that the others keep their place beside the letters.
+		while (all > b.height() + .01f && !rows.isEmpty() && rows.get(0).cells.isEmpty()) all -= rows.remove(0).h;
 		float scale = Math.min(1, b.height() / Math.max(all, 1));
 		List<Board.Key> halves = new ArrayList<Board.Key>(b.keys);
 		for (Row r : rows) {
@@ -113,6 +125,15 @@ final class Center {
 				u = Math.min(1, room / r.width()),
 				x = (free[0] + free[1] - u * r.width()) / 2;
 			if (room >= LEAST) for (Bottom.Cell c : r.cells) {
+				if (c.id.equals(Bottom.UP_DOWN)) {
+					Board.Key up = new Board.Key(Board.ARROW_UP, null, x, y, c.w * u),
+						down = new Board.Key(Board.ARROW_DOWN, null, x, y, c.w * u);
+					Board.halves(up, down, h);
+					b.keys.add(up);
+					b.keys.add(down);
+					x += c.w * u;
+					continue;
+				}
 				Board.Key k = new Board.Key(Bottom.kind(c.id), c.text, x, y, c.w * u);
 				k.label = c.label;
 				k.h = h;

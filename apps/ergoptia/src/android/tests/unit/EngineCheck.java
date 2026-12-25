@@ -29,17 +29,21 @@ public class EngineCheck {
 		for (java.io.File f : new java.io.File("out/assets/layouts").listFiles()) {
 			Layout l = Layout.parse(f.getName().replace(".json", ""), new String(Files.readAllBytes(f.toPath()), "UTF-8"));
 			lay++;
+			for (String d : l.dead.keySet())
+				if (
+					l.show("\u0001" + d).equals("★") != d.matches(".*(1dk|odk|star).*") && (d.matches("1dk|odk") || l.layer(d))
+				) System.out.println("STAR " + l.id + " " + d);
 			java.util.List<Board> bl = new ArrayList<>();
 			for (boolean ansi : new boolean[] { false, true })
 				for (boolean d : new boolean[] { true, false })
-					for (float g : new float[] { 0, 2.4f }) bl.add(Board.iso(l, g, d, Bottom.ISO, ansi, false));
+					for (float g : new float[] { 0, 2.4f }) bl.add(Board.iso(l, g, d, Bottom.HANDS, ansi, false));
 			for (boolean d : new boolean[] { true, false }) {
 				bl.add(Board.compact(l, 0, d, Bottom.COMPACT, "show", "right"));
 				for (String id : BOARDS.keySet()) {
 					org.json.JSONArray q = BOARDS.getJSONArray(id);
 					String[][] k = new String[q.length()][];
 					for (int i = 0; i < k.length; i++) k[i] = q.getString(i).split(" ");
-					for (float g : new float[] { 0, 2.4f }) bl.add(Board.columns(l, k, g, d, Bottom.ISO, false));
+					for (float g : new float[] { 0, 2.4f }) bl.add(Board.columns(l, k, g, d, Bottom.HANDS, false));
 				}
 			}
 			java.util.Set<Board> small = new HashSet<>();
@@ -50,7 +54,7 @@ public class EngineCheck {
 				for (String mi : Board.MIDDLE)
 					for (boolean d : new boolean[] { true, false }) {
 						for (float g : new float[] { 0, 3 }) {
-							Board x = Board.compact(l, g, d, g > 0 ? Bottom.ISO : Bottom.COMPACT, la, mi);
+							Board x = Board.compact(l, g, d, g > 0 ? Bottom.HANDS : Bottom.COMPACT, la, mi);
 							small.add(x);
 							if (la.equals("hide") || mi.equals("hide")) bl.add(x);
 							else bl.add(kept++, x);
@@ -58,7 +62,7 @@ public class EngineCheck {
 					}
 			for (boolean ansi : new boolean[] { false, true })
 				for (boolean d : new boolean[] { true, false })
-					for (float g : new float[] { 0, 2.4f }) bl.add(Board.iso(l, g, d, Bottom.ISO, ansi, true));
+					for (float g : new float[] { 0, 2.4f }) bl.add(Board.iso(l, g, d, Bottom.HANDS, ansi, true));
 			bl.add(Board.signs());
 			Board[] bs = bl.toArray(new Board[0]);
 			for (int bi = 0; bi < kept; bi++) for (String c : l.rows.keySet())

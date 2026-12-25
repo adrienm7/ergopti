@@ -36,7 +36,10 @@ final class Board {
 		DELETE_WORD = 26,
 		ARROW_UP = 27,
 		ARROW_DOWN = 28,
-		HANDS = 29;
+		HANDS = 29,
+		CAPS = 30,
+		CUT = 31,
+		REDO = 32;
 
 	static final class Key {
 
@@ -84,7 +87,11 @@ final class Board {
 		"~ ° ^ ` $ £ § · – —".split(" "),
 	};
 
+	/** How far the letters stand from the left when a column of other keys comes before them. */
+	private float shifted;
+
 	private Key put(int kind, String code, float x, float w) {
+		x += shifted;
 		Key k = new Key(kind, code, x, rows, w);
 		keys.add(k);
 		width = Math.max(width, x + w);
@@ -118,7 +125,7 @@ final class Board {
 		else if (digits) b.put(ENTER, null, 13.75f + gap, 1.25f).h = 2;
 		else b.put(BACK, null, edge + gap, 15 - edge);
 		b.rows++;
-		b.put(STAR, null, 0, 1.75f);
+		b.put(CAPS, null, 0, 1.75f);
 		x = 1.75f;
 		for (int i = 0; i < (ansi ? 11 : 12); i++) {
 			if (i == 5) x += gap;
@@ -308,7 +315,15 @@ final class Board {
 	 * five columns on the left, the rest on the right.
 	 */
 	static Board compact(Layout l, float gap, boolean digits, String bottom, String last, String middle) {
+		return compact(l, gap, digits, bottom, last, middle, "");
+	}
+
+	/** The same, with a column of keys before the letters: `side`, a row of Bottom read from top to bottom. */
+	static Board compact(Layout l, float gap, boolean digits, String bottom, String last, String middle, String side) {
 		Board b = new Board();
+		List<Bottom.Cell> before = Bottom.parse(side);
+		float edge = before.isEmpty() ? 0 : 1;
+		b.shifted = edge;
 		List<String> r1 = wanted(l, R1, 0, 10, 11),
 			r2 = wanted(l, R2, 0, 10, 11),
 			end = new ArrayList<String>();
@@ -374,21 +389,30 @@ final class Board {
 			for (int i = 0; i < right.size(); i++) b.put(CHAR, right.get(i), 5 + shift + i, 1);
 			if (mid != null) b.put(CHAR, mid, middle.equals("center") ? 5 : 10 + shift, 1);
 		}
-		b.width = cols + gap;
+		b.shifted = 0;
+		// The last ones stand beside the letters; the first waits for the row of digits.
+		int height = b.rows + 1;
+		for (int i = 0; i < Math.min(height, before.size()); i++) {
+			Bottom.Cell c = before.get(before.size() - 1 - i);
+			Key k = b.put(Bottom.kind(c.id), c.text, 0, edge);
+			k.label = c.label;
+			k.y = height - 1 - i;
+		}
+		b.width = cols + gap + edge;
 		b.rows++;
-		b.extra(l, cols + gap, false);
+		b.extra(l, cols + gap + edge, false);
 		List<Bottom.Cell> thumbs = b.last(bottom, l, digits);
 		int cut = -1;
 		for (int i = 0; i < thumbs.size(); i++) if (thumbs.get(i).id.equals("|")) cut = i;
 		if (split && cut > 0 && cut < thumbs.size() - 1) {
 			List<Bottom.Cell> one = thumbs.subList(0, cut),
 				two = thumbs.subList(cut + 1, thumbs.size());
-			b.even(bottom, Arrays.asList(one, two), HAND, cols - HAND);
-			b.bottom(one, 0, HAND);
-			b.bottom(two, HAND + gap, cols - HAND);
+			b.even(bottom, Arrays.asList(one, two), HAND + edge, cols - HAND);
+			b.bottom(one, 0, HAND + edge);
+			b.bottom(two, HAND + edge + gap, cols - HAND);
 		} else {
-			b.even(bottom, Arrays.asList(thumbs), cols + gap);
-			b.bottom(thumbs, 0, cols + gap);
+			b.even(bottom, Arrays.asList(thumbs), cols + gap + edge);
+			b.bottom(thumbs, 0, cols + gap + edge);
 		}
 		b.rows++;
 		return b;
@@ -503,6 +527,12 @@ final class Board {
 		centered = widths.length == 1;
 	}
 
+	/** Two keys that share the height of one, as the arrows of a laptop. */
+	static void halves(Key up, Key down, float h) {
+		up.h = down.h = h / 2;
+		down.y += h / 2;
+	}
+
 	/** Whether Space stands in the middle: the side with fewer keys then has wider ones. */
 	private boolean centered;
 
@@ -528,7 +558,8 @@ final class Board {
 						? (w - shares * same) / spaces
 						: share(c) * (spaces == 0 ? w / shares : same);
 			if (space) side = 1;
-			put(Bottom.kind(c.id), c.text, x, wide).label = c.label;
+			if (c.id.equals(Bottom.UP_DOWN)) halves(put(ARROW_UP, null, x, wide), put(ARROW_DOWN, null, x, wide), 1);
+			else put(Bottom.kind(c.id), c.text, x, wide).label = c.label;
 			x += wide;
 		}
 	}

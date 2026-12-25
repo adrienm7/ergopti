@@ -6,7 +6,10 @@ import java.util.List;
 /** The last row, as the user arranged it: « key:width » separated by commas, « | » where the open foldable cuts it. */
 final class Bottom {
 
-	static final String ISO = "alt,shift,left,right,space:2,|,space:2,back,word,delete,deleteword";
+	/** Two hands: each thumb finds Space, and Enter ends the right hand. */
+	static final String HANDS = "alt,shift,star,space:3,|,space:3,back,word,enter";
+	/** The column at the left edge of a wide keyboard, from top to bottom. */
+	static final String SIDE = "undo,cut,copy,paste";
 	/** One keyboard across a wide screen: what removes after the cursor on the right, the arrows on the left. */
 	static final String WIDE = "alt,shift,left,right,star,space:3,back,word,delete,deleteword,enter";
 	static final String COMPACT = "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4";
@@ -39,6 +42,8 @@ final class Bottom {
 	};
 	/** A key of the user's own: « text=what it types=its label », both URL encoded. */
 	static final String TEXT = "text";
+	/** Two arrows in the height of one key. */
+	static final String UP_DOWN = "updown";
 	static final String[] IDS = {
 		"space",
 		"back",
@@ -68,6 +73,10 @@ final class Bottom {
 		"up",
 		"down",
 		"hands",
+		"caps",
+		"cut",
+		"redo",
+		UP_DOWN,
 		"|",
 		TEXT,
 	};
@@ -100,6 +109,10 @@ final class Bottom {
 		"Curseur en haut",
 		"Curseur en bas",
 		"Deux mains ou fusionné",
+		"Verrouiller les majuscules",
+		"Couper",
+		"Rétablir",
+		"Haut et bas, une demi-touche chacun",
 		"Coupure du pliable",
 		"Bouton personnalisé",
 	};
@@ -132,6 +145,10 @@ final class Bottom {
 		Board.ARROW_UP,
 		Board.ARROW_DOWN,
 		Board.HANDS,
+		Board.CAPS,
+		Board.CUT,
+		Board.REDO,
+		-1,
 		-1,
 		Board.TEXT,
 	};

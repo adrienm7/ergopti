@@ -52,6 +52,7 @@ public class Clavier
 
 	@Override
 	public void onCreate() {
+		setTheme(R.style.App);
 		super.onCreate();
 		captures = new Captures(this, this);
 		clips = new Clips(this);
@@ -707,7 +708,7 @@ public class Clavier
 	public void clips() {
 		view.stop();
 		closeList();
-		list = new ClipPage(this, clips, this, view.colors.back, view.colors.contrastOnBack());
+		list = new ClipPage(this, clips, this, view.colors);
 		over();
 	}
 

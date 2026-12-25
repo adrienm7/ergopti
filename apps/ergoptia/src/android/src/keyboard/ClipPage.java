@@ -26,11 +26,16 @@ final class ClipPage extends LinearLayout {
 	private final Clips clips;
 	private final BaseAdapter rows;
 
-	ClipPage(final Context c, final Clips clips, final Host host, int back, final int ink) {
+	ClipPage(final Context c, final Clips clips, final Host host, Palette colors) {
+		this(c, clips, host, colors, colors.contrastOnBack());
+	}
+
+	private ClipPage(final Context c, final Clips clips, final Host host, Palette colors, final int ink) {
 		super(c);
 		this.clips = clips;
+		this.colors = colors;
 		setOrientation(VERTICAL);
-		setBackgroundColor(back);
+		setBackgroundColor(colors.back);
 		setClickable(true);
 		final float dp = getResources().getDisplayMetrics().density;
 		LinearLayout top = new LinearLayout(c);
@@ -155,8 +160,18 @@ final class ClipPage extends LinearLayout {
 		);
 	}
 
+	private final Palette colors;
+
 	private Button button(String s, OnClickListener l) {
 		Button b = new Button(getContext());
+		float dp = getResources().getDisplayMetrics().density;
+		b.setBackground(Ui.shape(colors.special, 10 * dp));
+		b.setTextColor(Palette.readable(colors.ink, colors.special, Palette.TEXT));
+		b.setStateListAnimator(null);
+		LayoutParams p = new LayoutParams(-2, (int) (44 * dp));
+		p.setMargins((int) (4 * dp), (int) (4 * dp), (int) (4 * dp), (int) (4 * dp));
+		b.setLayoutParams(p);
+		b.setPadding((int) (14 * dp), 0, (int) (14 * dp), 0);
 		b.setText(s);
 		b.setAllCaps(false);
 		b.setTextSize(16);

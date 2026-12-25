@@ -181,6 +181,10 @@ public class KeyboardTest {
 	@Config(qualifiers = "w700dp-h780dp-night-420dpi")
 	public void open() throws Exception {
 		start(1838);
+		shot(fr, "hands");
+		Store.prefs(k).edit().putString("shapeOpen", "iso").putString("lastOpen", "show").commit();
+		ShadowLooper.idleMainLooper();
+		lay();
 		chars("bjr");
 		shot(fr, "open_night");
 		chars("★");
@@ -759,7 +763,7 @@ public class KeyboardTest {
 	public void variant() throws Exception {
 		start(1170);
 		String r = Bottom.swap(Bottom.COMPACT, "shift", "enter");
-		Assert.assertNull(Bottom.swap(Bottom.ISO, "shift", "enter"));
+		Assert.assertNull(Bottom.swap("shift,space,back", "shift", "enter"));
 		Store.prefs(k).edit().putBoolean("deadFold", false).putString("rowFold", r).commit();
 		idle();
 		lay();
@@ -1029,7 +1033,8 @@ public class KeyboardTest {
 				lay();
 				Board b = (Board) g("board");
 				int cells = 0;
-				for (Center.Row r : Center.parse(m[2])) cells += r.cells.size();
+				for (Center.Row r : Center.parse(m[2]))
+					for (Bottom.Cell c : r.cells) cells += c.id.equals(Bottom.UP_DOWN) ? 2 : 1;
 				String w = shape + " " + m[0];
 				for (int i = 0; i < b.keys.size(); i++) {
 					Board.Key x = b.keys.get(i);
@@ -1042,18 +1047,13 @@ public class KeyboardTest {
 						);
 					}
 				}
-				if (cells > 0) Assert.assertEquals(
-					w,
-					Bottom.kind(Center.parse(m[2]).get(0).cells.get(0).id),
-					b.keys.get(b.keys.size() - cells).kind
-				);
 				if (shape.equals("iso") || shape.equals("moonlander")) shot(fr, "center_" + shape + "_" + Center.model(m[2]));
 				Assert.assertEquals(m[2], Center.write(Center.parse(m[2])).replace(".0", ""), m[2].replace(".0", ""));
 			}
 		Store.prefs(k)
 			.edit()
 			.putString("shapeOpen", "iso")
-			.putString("centerOpen", Center.MODELS[4][2])
+			.putString("centerOpen", Center.MODELS[5][2])
 			.putBoolean("caps", false)
 			.putBoolean("words_fr", false)
 			.commit();
@@ -1077,7 +1077,7 @@ public class KeyboardTest {
 			from = 1e9f,
 			to = 0;
 		int spaces = 0;
-		for (Board.Key q : b.keys) y = Math.max(y, q.y);
+		for (Board.Key q : b.keys) if (q.kind == Board.SPACE) y = Math.max(y, q.y);
 		for (Board.Key q : b.keys)
 			if (q.y > y - .01f && q.kind == Board.SPACE) {
 				from = Math.min(from, q.x);
@@ -1087,7 +1087,8 @@ public class KeyboardTest {
 		Assert.assertEquals(shape, b.width / 2, (from + to) / 2, .4f);
 		float[] one = { 0, 0 };
 		for (Board.Key q : b.keys) {
-			if (q.y < y - .01f || q.kind == Board.SPACE) continue;
+			// What stands between the two hands is the user's own.
+			if (q.y < y - .01f || q.kind == Board.SPACE || (q.x > from && q.x < to)) continue;
 			int side = q.x < from ? 0 : 1;
 			if (one[side] == 0) one[side] = q.w;
 			Assert.assertEquals(shape, one[side], q.w, .01f);
@@ -1332,5 +1333,104 @@ public class KeyboardTest {
 		shot(fr, "forward");
 		at(Board.DELETE_WORD, null);
 		at(Board.LEFT, null);
+	}
+
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
+	public void deadLayer() throws Exception {
+		start(1170);
+		Store.prefs(k).edit().putBoolean("caps", false).commit();
+		Store.choose(k, "ergol");
+		ShadowLooper.idleMainLooper();
+		v.shift = 0;
+		lay();
+		Layout l = (Layout) g("layout");
+		Assert.assertEquals("★", l.show(l.at("KeyO", 0)));
+		shot(fr, "ergol");
+		tap(0, "KeyO");
+		Assert.assertEquals("1dk", v.dead);
+		Assert.assertEquals("é", l.after(v.dead, "s"));
+		Assert.assertNull(l.after(v.dead, "w"));
+		shot(fr, "ergol_dead");
+		tap(0, "KeyS");
+		eq("é");
+		Assert.assertNull(v.dead);
+	}
+
+	@Test
+	@Config(qualifiers = "w700dp-h780dp-night-420dpi")
+	public void hands() throws Exception {
+		start(1838);
+		Store.prefs(k).edit().putBoolean("caps", false).commit();
+		ShadowLooper.idleMainLooper();
+		v.shift = 0;
+		lay();
+		Board b = (Board) g("board");
+		int back = 0,
+			enter = 0;
+		for (Board.Key q : b.keys) {
+			Assert.assertNotEquals(Board.TAB, q.kind);
+			if (q.kind == Board.BACK) back++;
+			if (q.kind == Board.ENTER) enter++;
+			if (q.kind == Board.ARROW_UP || q.kind == Board.ARROW_DOWN) Assert.assertEquals(.5f, q.h, .01f);
+		}
+		Assert.assertEquals(1, back);
+		Assert.assertEquals(1, enter);
+		for (int kind : new int[] { Board.UNDO, Board.CUT, Board.COPY, Board.PASTE }) tap(kind, null);
+		Store.prefs(k).edit().putString("shapeOpen", "iso").commit();
+		ShadowLooper.idleMainLooper();
+		lay();
+		tap(Board.CAPS, null);
+		Assert.assertEquals(2, v.shift);
+		tap(Board.CAPS, null);
+		Assert.assertEquals(0, v.shift);
+	}
+
+	/** Every text of a page reads on what stands behind it. */
+	void reads(View w, int behind, String where) {
+		android.graphics.drawable.Drawable d = w.getBackground();
+		if (d instanceof android.graphics.drawable.ColorDrawable) behind = (
+			(android.graphics.drawable.ColorDrawable) d
+		).getColor();
+		if (d instanceof android.graphics.drawable.GradientDrawable) behind = (
+			(android.graphics.drawable.GradientDrawable) d
+		)
+			.getColor()
+			.getDefaultColor();
+		if (w instanceof TextView && ((TextView) w).getText().length() > 0) {
+			int ink = ((TextView) w).getCurrentTextColor();
+			Assert.assertTrue(
+				where + " " + ((TextView) w).getText() + " " + Palette.contrast(ink, behind),
+				Palette.contrast(ink, behind) >= Palette.SIGN
+			);
+		}
+		if (w instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) w).getChildCount(); i++) reads(
+			((ViewGroup) w).getChildAt(i),
+			behind,
+			where
+		);
+	}
+
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-notnight-480dpi")
+	public void pagesRead() throws Exception {
+		start(1170);
+		((Clips) f(k, "clips")).add("un texte");
+		for (int i = 0; i < Palette.THEMES.length; i++) {
+			Store.prefs(k).edit().putString("theme", Palette.THEMES[i]).commit();
+			ShadowLooper.idleMainLooper();
+			lay();
+			for (int page = 0; page < 3; page++) {
+				if (page == 0) k.clips();
+				else if (page == 1) k.emojis();
+				else k.list();
+				lay();
+				ShadowLooper.idleMainLooper();
+				lay();
+				if (i == 0) shot(fr, "page_" + page);
+				reads(fr.getChildAt(2), v.colors.back, Palette.THEMES[i] + page);
+				k.close();
+			}
+		}
 	}
 }

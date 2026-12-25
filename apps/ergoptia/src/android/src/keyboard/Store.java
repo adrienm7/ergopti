@@ -64,9 +64,9 @@ final class Store {
 		"kinesis_advantage",
 	};
 	static final String[] SHAPE_NAMES = {
-		"ISO",
-		"ANSI",
-		"Compact (lettres seules)",
+		"ISO, comme un clavier d’ordinateur",
+		"ANSI, comme un clavier américain",
+		"Compact, lettres en colonnes",
 		"Orthogonal, Planck 4 × 12",
 		"Colonnes décalées, Corne",
 		"ErgoDox",
