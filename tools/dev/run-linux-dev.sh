@@ -16,7 +16,7 @@
 #   bash tools/dev/run-linux-dev.sh [daemon options]   e.g. --verbose
 #
 # The installed user unit is stopped first: two daemons would both grab the
-# keyboard. Start it again with: systemctl --user start ergopti-hotstrings
+# keyboard. Start it again with: systemctl --user start ergoptia
 # A Reload runs this script again, detached, once the old daemon has exited.
 # ==============================================================================
 
@@ -31,7 +31,7 @@ REPO_ROOT="${REPO_ROOT%.}"
 DRIVER_ROOT="$REPO_ROOT/apps/ergoptia/src/linux"
 NATIVE_SOURCE="$DRIVER_ROOT/updater/native"
 NATIVE_LIBRARY="$DRIVER_ROOT/bin/libergopti_archive_publication.so"
-UNIT="ergopti-hotstrings.service"
+UNIT="ergoptia.service"
 
 fail() { printf '[linux-dev] ERROR: %s\n' "$*" >&2; exit 1; }
 log() { printf '[linux-dev] %s\n' "$*"; }
@@ -44,7 +44,7 @@ luajit -e 'require("luv")' >/dev/null 2>&1 \
 
 # The installed daemon holds the session lock and the keyboard grab.
 if command -v systemctl >/dev/null 2>&1 && systemctl --user is-active --quiet "$UNIT" 2>/dev/null; then
-	log "Stopping the installed $UNIT (start it again with: systemctl --user start ergopti-hotstrings)."
+	log "Stopping the installed $UNIT (start it again with: systemctl --user start ergoptia)."
 	systemctl --user stop "$UNIT"
 fi
 

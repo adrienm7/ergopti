@@ -108,6 +108,7 @@ function checkLosses() {
 				entries: [
 					{ trigger: ',date', output: 'today', auto_expand: true },
 					{ trigger: ';x', output: 'x', auto_expand: true },
+					{ trigger: 'Adr', output: 'address', auto_expand: true },
 					{ trigger: '/w', output: 'w', auto_expand: true, enabled: false }
 				]
 			}
@@ -120,6 +121,8 @@ function checkLosses() {
 					fakeResult([
 						[',d', 'the date'],
 						[';xyz', 'xyz'],
+						['adr', 'home'],
+						['ADR', 'office'],
 						['/www', 'web']
 					])
 				)
@@ -128,16 +131,16 @@ function checkLosses() {
 			{ defaultCategory: 'Imported' }
 		);
 		if (change) change(states.groups[0].rows);
-		return plain(Import.advise(states, library).filter((entry) => entry.code === 'shadowed'));
+		return plain(Import.advise(states, library).filter((entry) => entry.code === 'same_trigger'));
 	};
 	same(lost(), [
-		{ code: 'shadowed', triggers: [',date', ',d'], off: ',d' },
-		{ code: 'shadowed', triggers: [';xyz', ';x'], off: ';xyz' }
+		{ code: 'same_trigger', triggers: ['adr', 'Adr'], off: 'adr' },
+		{ code: 'same_trigger', triggers: ['ADR', 'Adr'], off: 'ADR' }
 	]);
 	same(
 		lost((rows) => {
-			rows[0].resolution = Import.RESOLUTION.OFF;
-			rows[1].resolution = Import.RESOLUTION.LEAVE;
+			rows[2].resolution = Import.RESOLUTION.OFF;
+			rows[3].resolution = Import.RESOLUTION.LEAVE;
 		}),
 		[],
 		'a row turned off or left out hides nothing and loses nothing'

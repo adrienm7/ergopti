@@ -24,6 +24,8 @@ local text_utils = require("core.text.engine.utils")
 -- The shared matcher core. Only M.decide is used: the firing DECISION is shared,
 -- the buffer traversal is not — macOS slices a byte string, the core an array of
 -- codepoints, and neither has to convert for the other.
+local LongerOver = require("hotstrings.engine.matcher.longer_over")
+local MagicAction = require("hotstrings.engine.matcher.magic_action")
 local HotstringCore = require("hotstrings.engine.matcher.engine")
 local LanguageFilter = require("hotstrings.engine.expander.language_filter")
 local TypedWordOwner = require("hotstrings.engine.catalogue.typed_word_owner")
@@ -63,6 +65,10 @@ if not ok_kl then keystats = nil end
 local _state    = nil  -- Shared CoreState injected via M.init().
 local _registry = nil  -- Registry module injected via M.init().
 local _llm      = nil  -- LLMBridge module injected via M.init().
+-- The record and the key of a longer hotstring being tried over a shorter one, or nil.
+local _over, _over_chars = nil, nil
+-- What the magic key's arbitration reads (magic_action.lua), set by M.init().
+local _magic = nil
 
 --- Guard: verifies that M.init() was called before any public function that
 --- depends on the injected dependencies. Logs an error and returns false on failure.
@@ -748,268 +754,40 @@ local function resolve_terminator_match(mapping, buffer, chars, explicit_magic)
 		is_noop         = is_noop == true,
 		extra_bs_bytes  = extra_bs_bytes,
 		consume_term    = _registry.terminator_is_consumed(chars),
+		-- Codepoints up to the caret: a magic colon typed with its own space is one.
+		covers          = mapping.tlen + text_utils.utf8_len(chars) + (extra_bs_bytes > 0 and 1 or 0),
 	}
 end
 
---- Resolves every static action reachable by pressing the magic key now.
----
---- This is the shared arbitration boundary for the keyboard engine and tooltip.
---- It returns the exact first action the engine will attempt plus the remaining
---- eligible rows. An end-character mapping beats an auto mapping by a strictly
---- higher priority, or at equal priority by a strictly longer trigger; a full
---- tie stays with the auto mapping (HotstringCore.end_beats_auto). An entry
---- that changes nothing is a mask that blocks every attempt after it. Group
---- state, terminator state, auto-expand eligibility and case/word matching are all resolved here. The
---- optional predicate is the eventtap's ordinary-auto timing gate; explicit
---- magic mappings bypass it, while literal mappings that merely happen to end
---- with a newly selected magic key retain their historical timing semantics.
----
---- `attempts` preserves the engine's fallback order. `candidates` contains each
---- displayable candidate once, in the UI's end-char then star order.
+--- The uppercase form of a letter magic key (magic_action.lua).
+M.cased_magic = MagicAction.cased_magic
+
+--- Resolves every static action reachable by pressing the magic key now
+--- (magic_action.lua). While a longer hotstring is possible under the text of a
+--- shorter one, the letters typed are asked first: `over` then carries their record.
 --- @param buffer string Buffer before the magic key is pressed.
 --- @param ordinary_auto_allowed function|nil Runtime eligibility for literal autos.
---- @param event_chars string|nil Real physical payload at commit time. Preview
----        callers omit it and resolve the configured logical action.
+--- @param event_chars string|nil Real physical payload at commit time.
 --- @return table|nil resolution
---- The uppercase form of a letter magic key, which completes an uppercase
---- trigger (HSE-004), or nil for a key without one (★, punctuation).
---- @param magic string The configured magic key.
---- @return string|nil upper
-function M.cased_magic(magic)
-	if type(magic) ~= "string" or text_utils.utf8_len(magic) ~= 1 then return nil end
-	local upper = text_utils.trig_upper(magic)[1]
-	if upper == nil or upper == magic then return nil end
-	return upper
-end
-
 function M.resolve_magic_action(buffer, ordinary_auto_allowed, event_chars)
 	if not require_state("resolve_magic_action") then return nil end
-	if type(buffer) ~= "string" then return nil end
-	if ordinary_auto_allowed ~= nil and type(ordinary_auto_allowed) ~= "function" then return nil end
-
-	local magic = _state.magic_key
-	if type(magic) ~= "string" or magic == "" then return nil end
-	local cased = event_chars ~= nil and event_chars == M.cased_magic(magic)
-	if event_chars ~= nil and not cased and not Terminators.matches_magic_event(event_chars, magic) then return nil end
-	local physical_magic = event_chars or magic
-	-- The magic key as the trigger spells it: its uppercase completes an
-	-- uppercase trigger (HSE-004).
-	local typed_magic = cased and event_chars or magic
-	local auto_buffer = nil
-	local star_attempts = {}
-	local literal_attempts = {}
-	local end_attempts = {}
-
-	do
-		local ok_tail, tail_offset = pcall(utf8.offset, buffer, -1)
-		local tail_char = (ok_tail and tail_offset) and buffer:sub(tail_offset) or nil
-		local star_bucket = tail_char and _registry.mappings_for_star_tail(tail_char, buffer) or nil
-		local bare_star_bucket = _registry.mappings_for_star_tail("")
-		auto_buffer = (star_bucket or bare_star_bucket) and (buffer .. typed_magic) or nil
-		-- The bare magic-key bucket is scanned after the tail-specific one; the
-		-- matched actions are then merged by registry rank below, because a
-		-- bare mapping of higher priority outranks a longer one.
-		for bucket_index = 1, 2 do
-			local bucket
-			if bucket_index == 1 then bucket = star_bucket else bucket = bare_star_bucket end
-			if bucket then
-				for _, mapping in ipairs(bucket) do
-					if mapping.auto and mapping.has_magic and mapping_group_active(mapping) then
-						local eff_plain, typed, eff_repl, is_noop = M.would_fire(mapping, auto_buffer)
-						if eff_plain or is_noop then
-							local action = {
-								mapping = mapping,
-								kind = "star",
-								eff_plain = eff_plain,
-								typed = typed,
-								eff_repl = eff_repl,
-								is_noop = is_noop == true,
-							}
-							star_attempts[#star_attempts + 1] = action
-						end
-					end
-				end
-			end
-		end
-
-		-- update_trigger_char deliberately leaves unrelated mappings untouched when
-		-- their literal suffix happens to equal the newly selected magic key. They
-		-- still fire through the ordinary auto path (including its timing gate), so
-		-- both the preview and magic dispatch must retain them in the same ledger.
-		local literal_tail_bucket = type(_registry.mappings_for_literal_magic_tail) == "function"
-			and tail_char and _registry.mappings_for_literal_magic_tail(tail_char, buffer) or nil
-		local literal_bare_bucket = type(_registry.mappings_for_literal_magic_tail) == "function"
-			and _registry.mappings_for_literal_magic_tail("") or nil
-		-- The ordinary auto path reads the magic key as typed, its uppercase
-		-- included (HSE-004), whether or not a star mapping shares the tail.
-		if literal_tail_bucket or literal_bare_bucket then auto_buffer = auto_buffer or (buffer .. typed_magic) end
-		for bucket_index = 1, 2 do
-			local literal_bucket = bucket_index == 1 and literal_tail_bucket or literal_bare_bucket
-			if literal_bucket then
-				for _, mapping in ipairs(literal_bucket) do
-					local timing_allowed, remaining_delay = true, nil
-					if ordinary_auto_allowed ~= nil then
-						timing_allowed, remaining_delay = ordinary_auto_allowed(mapping)
-					end
-					if mapping.auto and not mapping.has_magic and mapping_group_active(mapping)
-						and timing_allowed
-					then
-						local eff_plain, typed, eff_repl, is_noop = M.would_fire(mapping, auto_buffer)
-						if eff_plain or is_noop then
-							literal_attempts[#literal_attempts + 1] = {
-								mapping = mapping,
-								kind = "literal_auto",
-								eff_plain = eff_plain,
-								typed = typed,
-								eff_repl = eff_repl,
-								is_noop = is_noop == true,
-								remaining_delay = remaining_delay,
-							}
-						end
-					end
-				end
-			end
-		end
-
-		if buffer ~= "" and _registry.is_terminator(magic) then
-			local end_buckets = {}
-			local end_bucket = tail_char and _registry.mappings_for_tail(tail_char, buffer) or nil
-			if end_bucket then end_buckets[#end_buckets + 1] = end_bucket end
-			-- A separately typed typographic space can precede the magic colon or
-			-- semicolon; also consider the trigger ending immediately before it.
-			if physical_magic == magic and (magic == ":" or magic == ";")
-				and (tail_char == NBSP or tail_char == NNBSP) then
-				local before_space = buffer:sub(1, #buffer - #tail_char)
-				local ok, offset = pcall(utf8.offset, before_space, -1)
-				local preceding = ok and offset and before_space:sub(offset) or nil
-				local spaced_bucket = preceding and _registry.mappings_for_tail(preceding, before_space) or nil
-				-- A trigger ending in spaces can answer both questions: it is one candidate.
-				local listed = {}
-				for _, mapping in ipairs(end_bucket or {}) do listed[mapping] = true end
-				local spaced = {}
-				for _, mapping in ipairs(spaced_bucket or {}) do
-					if not listed[mapping] then spaced[#spaced + 1] = mapping end
-				end
-				if #spaced > 0 then end_buckets[#end_buckets + 1] = spaced end
-			end
-			local end_buffer = buffer .. physical_magic
-			for _, bucket in ipairs(end_buckets) do
-				for _, mapping in ipairs(bucket) do
-					if not mapping.auto and mapping_group_active(mapping) then
-						local match = resolve_terminator_match(mapping, end_buffer, physical_magic, true)
-						if match then
-							local action = {
-								mapping = mapping,
-								kind = "autocorrect",
-								eff_plain = match.eff_plain,
-								typed = match.typed_trigger,
-								eff_repl = match.eff_repl,
-								is_noop = match.is_noop,
-							}
-							end_attempts[#end_attempts + 1] = action
-						end
-					end
-				end
-			end
-			if #end_buckets > 1 then
-				table.sort(end_attempts, function(a, b)
-					return (a.mapping.registry_rank or math.huge) < (b.mapping.registry_rank or math.huge)
-				end)
-			end
+	local record = LongerOver.current(_state, buffer)
+	if record then
+		local boundary = _state.start_is_word_boundary
+		_state.start_is_word_boundary = record.boundary
+		local ran, resolution = pcall(MagicAction.resolve, _magic, record.text, ordinary_auto_allowed, event_chars)
+		_state.start_is_word_boundary = boundary
+		if not ran then error(resolution, 0) end
+		-- The first attempt is the longest one: only it can cover the shorter one.
+		local first = resolution and resolution.attempts[1]
+		if first and first.covers >= record.covered + 1 then
+			resolution.over, resolution.attempts = record, { first }
+			resolution.winner = first.eff_plain and first or nil
+			resolution.candidates = { resolution.winner }
+			return resolution
 		end
 	end
-
-	if #star_attempts == 0 and #literal_attempts == 0 and #end_attempts == 0 then return nil end
-
-	-- True star mappings and literal autos come from narrow indexes (and two
-	-- star buckets). Merge only the actions that actually matched, using the
-	-- rank assigned by the registry's one canonical comparator; this preserves
-	-- its priority/length/group/sequence order without copying that comparator
-	-- into the expander.
-	local auto_attempts = {}
-	for _, action in ipairs(star_attempts) do auto_attempts[#auto_attempts + 1] = action end
-	for _, action in ipairs(literal_attempts) do auto_attempts[#auto_attempts + 1] = action end
-	if #auto_attempts > 1 then
-		table.sort(auto_attempts, function(a, b)
-			return (a.mapping.registry_rank or math.huge) < (b.mapping.registry_rank or math.huge)
-		end)
-	end
-
-	local attempts = {}
-	-- The auto winner, a mask included: every attempt in the list matched.
-	local first_auto = auto_attempts[1]
-	if first_auto then
-		for _, candidate in ipairs(end_attempts) do
-			if HotstringCore.end_beats_auto(candidate.mapping, first_auto.mapping) then
-				attempts[#attempts + 1] = candidate
-			end
-		end
-		for _, candidate in ipairs(auto_attempts) do
-			attempts[#attempts + 1] = candidate
-		end
-		-- Preserve the historical fallback: if every auto action declines during
-		-- commit, the engine gives every end-char candidate one final chance.
-		for _, candidate in ipairs(end_attempts) do
-			attempts[#attempts + 1] = candidate
-		end
-	else
-		for _, candidate in ipairs(end_attempts) do
-			attempts[#attempts + 1] = candidate
-		end
-		for _, candidate in ipairs(auto_attempts) do
-			attempts[#attempts + 1] = candidate
-		end
-	end
-
-	-- A no-op action (a mask) wins and blocks every later attempt: try_*_expand
-	-- returns a mask reason and its callers stop there. Keep that terminal
-	-- attempt, but do not advertise or dispatch actions beyond it.
-	local attempt_count = #attempts
-	local reachable_count = attempt_count
-	for index = 1, attempt_count do
-		local action = attempts[index]
-		action.reachable = true
-		if action.is_noop then
-			reachable_count = index
-			break
-		end
-	end
-	for index = reachable_count + 1, attempt_count do attempts[index] = nil end
-
-	local end_candidates = {}
-	local star_candidates = {}
-	local literal_candidates = {}
-	local candidates = {}
-	for _, action in ipairs(end_attempts) do
-		if action.reachable and action.eff_plain then
-			end_candidates[#end_candidates + 1] = action
-			candidates[#candidates + 1] = action
-		end
-	end
-	for _, action in ipairs(auto_attempts) do
-		if action.reachable and action.eff_plain then
-			if action.kind == "star" then
-				star_candidates[#star_candidates + 1] = action
-			else
-				literal_candidates[#literal_candidates + 1] = action
-			end
-			candidates[#candidates + 1] = action
-		end
-	end
-
-	local winner = nil
-	for _, action in ipairs(attempts) do
-		if action.eff_plain then winner = action; break end
-	end
-
-	return {
-		winner = winner,
-		attempts = attempts,
-		candidates = candidates,
-		star_candidates = star_candidates,
-		literal_candidates = literal_candidates,
-		end_candidates = end_candidates,
-	}
+	return MagicAction.resolve(_magic, buffer, ordinary_auto_allowed, event_chars)
 end
 
 
@@ -1023,9 +801,8 @@ end
 -- ===============================
 
 --- Whether a final end-character entry holds an immediate candidate back: the
---- immediate one would fire on the last letter, before the end character the
---- final entry of strictly higher priority, of any length (priority comes
---- before length), is waiting for. The shared engine's final_end_outranks and
+--- immediate one would fire on the last letter, before the end character that the
+--- final entry, of strictly higher priority and not shorter, is waiting for. The shared engine's final_end_outranks and
 --- Windows `_HSE_FinalEndOutranks` apply the same rule.
 --- @param m table The immediate mapping.
 --- @param buffer string The buffer it matched against.
@@ -1038,7 +815,7 @@ local function final_end_outranks(m, buffer)
 	local own_priority = m.priority or 0
 	for _, candidate in ipairs(bucket) do
 		if not candidate.auto and candidate.final_result and mapping_group_active(candidate)
-			and (candidate.priority or 0) > own_priority then
+			and candidate.tlen >= m.tlen and (candidate.priority or 0) > own_priority then
 			local eff_plain, _, _, is_noop = M.would_fire(candidate, buffer)
 			if eff_plain or is_noop then return true end
 		end
@@ -1092,7 +869,7 @@ end
 --- Picks the mapping the virtual buffer completes, the way a typed key would: an
 --- auto mapping on the last codepoint, an end-character mapping when a
 --- terminator is still waiting to be replayed, and an end-character trigger of
---- strictly higher priority, or of equal priority and strictly longer, beats
+--- strictly longer, or of equal length and strictly higher priority, beats
 --- an auto one (HotstringCore.end_beats_auto, the order M.expand_typed applies).
 ---
 --- The link is that winner or nothing. A winner that cannot be a link (private,
@@ -1374,6 +1151,18 @@ local function plan_cascade(buffer, first, start_byte, repl, tail, consume_tail)
 	}
 end
 
+--- Makes a hotstring that cannot be taken back wait while a longer one is possible.
+--- @param m table The mapping that won.
+--- @param plain string Its text in the typed case.
+--- @param covered number Codepoints it covers, its end character included.
+--- @param back string|boolean The end character when it is typed back after its output.
+--- @return boolean waits
+local function waits_for_longer(m, plain, covered, back)
+	if _over or m.waited or not (m.action or m.template or m.plain_repl ~= m.repl) then return false end
+	return LongerOver.wait(_state, { mapping = m, plain = plain, covered = covered, back = back or "",
+		boundary = _state.start_is_word_boundary })
+end
+
 --- Commits one automatic mapping against either the live buffer or an exact
 --- prospective buffer supplied by magic-key arbitration.
 --- @param m table Mapping entry.
@@ -1396,7 +1185,8 @@ function M.try_auto_expand(m, char_len, is_ignored, match_buffer, delay_gate)
 	-- (test_auto_expand_flag_gate.lua carries the full account).
 	if not m.auto then return false end
 
-	local trigger = m.trigger
+	-- One that waited is logged by its own trigger, not by the text typed since.
+	local trigger = m.waited and m.waited.trigger or m.trigger
 
 	-- The whole match decision — length, case resolution, word boundary, no-op —
 	-- lives in M.would_fire, which the tooltip preview calls too. Keeping it in one
@@ -1428,6 +1218,7 @@ function M.try_auto_expand(m, char_len, is_ignored, match_buffer, delay_gate)
 
 	if final_end_outranks(m, active_buffer) then return false end
 	if delay_gate and not delay_gate(m) then return false, "expired" end
+	if waits_for_longer(m, eff_plain, m.tlen) then return false, "waiting" end
 
 	if m.template then
 		local ok_event, event_start = pcall(utf8.offset, active_buffer, -char_len)
@@ -1458,6 +1249,21 @@ function M.try_auto_expand(m, char_len, is_ignored, match_buffer, delay_gate)
 		is_final    = plan.final_result
 	end
 
+	-- Over a shorter hotstring, the text it wrote is erased, and the letters it had
+	-- replaced before this trigger come back.
+	local over, over_erase = _over, nil
+	if over then
+		local first
+		over_erase, first = LongerOver.reach(over, tstart_byte, _over_chars)
+		if first < tstart_byte then
+			if m.action or m.plain_repl ~= m.repl then return false end
+			repl_text   = active_buffer:sub(first, tstart_byte - 1) .. repl_text
+			tstart_byte = first
+			typed       = active_buffer:sub(first)
+			trig_len    = text_utils.utf8_len(typed)
+		end
+	end
+
 	-- What to erase and type comes from the shared injection plan: the whole
 	-- trigger is erased and the whole replacement typed, the net edit every
 	-- driver applies (no shared prefix is kept on screen). The typed event is on
@@ -1486,6 +1292,7 @@ function M.try_auto_expand(m, char_len, is_ignored, match_buffer, delay_gate)
 			event_text = ok_event and event_start and active_buffer:sub(event_start) or "",
 		})
 	end
+	if over then injection.erase = over_erase + (is_ignored and char_len or 0) end
 
 	local replaced = M.perform_text_replacement(
 		injection.erase,
@@ -1498,7 +1305,8 @@ function M.try_auto_expand(m, char_len, is_ignored, match_buffer, delay_gate)
 		function()
 			_state.buffer = active_buffer:sub(1, tstart_byte - 1) .. injection.buffer_suffix
 			if _state.llm_context_text ~= nil then
-				if m.plain_repl == m.repl then LlmContext.replace_tail(_state, trig_len, repl_text)
+				if m.plain_repl == m.repl then
+					LlmContext.replace_tail(_state, over and over_erase + char_len or trig_len, repl_text)
 				else LlmContext.reset(_state) end
 			end
 			forget_buffer_after_keys(m)
@@ -1511,6 +1319,10 @@ function M.try_auto_expand(m, char_len, is_ignored, match_buffer, delay_gate)
 	)
 	if not replaced then return false end
 	if m.action then return run_entry_action(m) end
+	if m.plain_repl == m.repl then
+		LongerOver.note(_state, { mapping = m, text = active_buffer, covered = m.tlen, stable = tstart_byte - 1,
+			shown = injection.text, boundary = boundary_before, over = over })
+	end
 	-- The auto path's plan types the replacement alone: no terminator follows it.
 	remember_undo(m.plain_repl == m.repl, typed, injection.text, nil, is_private,
 		event_prefix == "" and is_ignored ~= true, buffer_before, boundary_before)
@@ -1578,6 +1390,7 @@ function M.try_terminator_expand(m, chars, char_len, is_ignored, explicit_magic,
 		return false
 	end
 	if delay_gate and not delay_gate(m) then return false, "expired" end
+	if waits_for_longer(m, eff_plain, match.covers, not consume_term and chars) then return false, "waiting" end
 
 	if m.template then
 		return fire_template(m, {
@@ -1618,6 +1431,19 @@ function M.try_terminator_expand(m, chars, char_len, is_ignored, explicit_magic,
 				tail = plan.tail, final_result = plan.final_result,
 			}
 		end
+		-- Over a shorter hotstring (try_auto_expand has the same step).
+		local over, over_erase = _over, nil
+		if over then
+			local first
+			over_erase, first = LongerOver.reach(over, start_byte, _over_chars)
+			if first < start_byte then
+				if m.action or m.plain_repl ~= m.repl then return false end
+				repl_text     = _state.buffer:sub(first, start_byte - 1) .. repl_text
+				start_byte    = first
+				typed_trigger = _state.buffer:sub(first, #_state.buffer - #chars - extra_bs_bytes)
+				trig_len      = text_utils.utf8_len(typed_trigger)
+			end
+		end
 		-- Erase, type, then replay the terminator once the text has landed. The
 		-- terminator is the typed one unless its delimiter is consumed; a cascade
 		-- keeps it after the final text and swallows it once when consumed. In an
@@ -1627,7 +1453,7 @@ function M.try_terminator_expand(m, chars, char_len, is_ignored, explicit_magic,
 		local injection = InjectionPlan.build({
 			path = InjectionPlan.PATH_TERMINATOR, trigger_len = trig_len, event_len = char_len,
 			event_on_screen = is_ignored == true, nbsp_stripped = extra_bs_bytes > 0,
-			replacement = eff_plain, terminator = chars, consume_terminator = consume_term,
+			replacement = repl_text, terminator = chars, consume_terminator = consume_term,
 			final_result = m.final_result, cascade = cascade_edit,
 		})
 		if m.action then
@@ -1640,9 +1466,11 @@ function M.try_terminator_expand(m, chars, char_len, is_ignored, explicit_magic,
 				erase_trigger = m.erase_trigger,
 			})
 		end
+		if over then injection.erase = over_erase + (is_ignored and char_len or 0) end
 		local to_type, replay_tail, replay_spec = injection.text, injection.tail, injection.replay
 		local is_final = injection.final_result
-		local buffer_before = _state.buffer:sub(1, start_byte - 1)
+		local matched_buffer = _state.buffer
+		local buffer_before = matched_buffer:sub(1, start_byte - 1)
 		local boundary_before = _state.start_is_word_boundary
 
 		local replacement_ok = M.perform_text_replacement(
@@ -1674,7 +1502,7 @@ function M.try_terminator_expand(m, chars, char_len, is_ignored, explicit_magic,
 				_state.buffer = _state.buffer:sub(1, start_byte - 1) .. injection.buffer_suffix
 				if _state.llm_context_text ~= nil and m.plain_repl == m.repl then
 					local extra_count = extra_bs_bytes > 0 and 1 or 0
-					LlmContext.replace_tail(_state, trig_len + char_len + extra_count,
+					LlmContext.replace_tail(_state, over and over_erase + char_len or trig_len + char_len + extra_count,
 						to_type .. (replay_tail and chars or ""))
 				elseif _state.llm_context_text ~= nil then LlmContext.reset(_state) end
 				forget_buffer_after_keys(m)
@@ -1688,6 +1516,11 @@ function M.try_terminator_expand(m, chars, char_len, is_ignored, explicit_magic,
 		)
 		if not replacement_ok then return false end
 		if m.action then return run_entry_action(m) end
+		if m.plain_repl == m.repl then
+			LongerOver.note(_state, { mapping = m, text = matched_buffer, stable = start_byte - 1, over = over,
+				covered = match.covers,
+				shown = to_type .. (replay_tail and chars or ""), boundary = boundary_before })
+		end
 		-- A stripped no-break space is not typed back, as on Windows and Linux:
 		-- the trigger alone returns, then the replayed colon. A consumed
 		-- terminator was never typed after the output and does not come back.
@@ -1918,18 +1751,19 @@ end
 -- =============================
 -- =============================
 
---- Whether a try_*_expand reason is a mask: an entry that changes nothing
---- won with no edit, so no lower candidate of the keystroke may fire.
+--- Whether a try_*_expand reason is a mask: an entry that changes nothing, or
+--- that waits for the next key, won with no edit, so no lower candidate of the
+--- keystroke may fire.
 --- @param reason string|nil The second value of try_auto_expand/try_terminator_expand.
 --- @return boolean
 function M.is_mask_reason(reason)
-	return reason == "noop" or reason == "noop_final"
+	return reason == "noop" or reason == "noop_final" or reason == "waiting"
 end
 
 --- Runs the typed character's arbitration over both paths, with the buffer
 --- already ending in `chars`: the auto winner (a mask included) is found
---- first, the end-character candidates that outrank it (strictly higher
---- priority, or equal priority and strictly longer, HotstringCore.end_beats_auto)
+--- first, the end-character candidates that outrank it (strictly longer, or of
+--- equal length and strictly higher priority, HotstringCore.end_beats_auto)
 --- are tried, then the auto path, then every end-character candidate when the
 --- auto path declined after all. The same order as Windows `HSE_FindMatchAtEnd`
 --- and the shared engine's select_match.
@@ -1939,8 +1773,8 @@ end
 --- @param delay_gate function|nil Asked of a winner; false refuses it as expired.
 --- @return boolean fired True when an expansion committed.
 --- @return string|nil reason A mask reason, or "expired", when the winner stopped the scan.
-function M.expand_typed(chars, char_len, is_ignored, delay_gate)
-	if not require_state("expand_typed") then return false end
+--- @param covering number The codepoints up to the caret that a winner must cover.
+local function arbitrate(chars, char_len, is_ignored, delay_gate, covering)
 	local buffer = _state.buffer
 	local chars_is_terminator = _registry.is_terminator(chars)
 	local ok_tail, tail_off = pcall(utf8.offset, chars, -1)
@@ -1955,14 +1789,14 @@ function M.expand_typed(chars, char_len, is_ignored, delay_gate)
 		if not chars_is_terminator then return false end
 		local before_end = #buffer - #chars
 		if before_end <= 0 then return false end
-		local prev_sub = buffer:sub(1, before_end)
+		local prev_sub, spacing = buffer:sub(1, before_end), 0
 		-- A separately typed French spacing character belongs to the delimiter,
 		-- not to the trigger whose final scalar chooses the registry bucket.
 		if chars == ":" or chars == ";" then
 			if prev_sub:sub(-#NNBSP) == NNBSP then
-				prev_sub = prev_sub:sub(1, -#NNBSP - 1)
+				prev_sub, spacing = prev_sub:sub(1, -#NNBSP - 1), 1
 			elseif prev_sub:sub(-#NBSP) == NBSP then
-				prev_sub = prev_sub:sub(1, -#NBSP - 1)
+				prev_sub, spacing = prev_sub:sub(1, -#NBSP - 1), 1
 			end
 		end
 		local ok_poff, poff = pcall(utf8.offset, prev_sub, -1)
@@ -1972,7 +1806,7 @@ function M.expand_typed(chars, char_len, is_ignored, delay_gate)
 		local term_bucket = _registry.mappings_for_tail(prev_sub:sub(poff), prev_sub)
 		if not term_bucket then return false end
 		for _, m in ipairs(term_bucket) do
-			if not m.auto and mapping_group_active(m)
+			if not m.auto and mapping_group_active(m) and m.tlen + char_len + spacing >= covering
 				and (not auto_winner or HotstringCore.end_beats_auto(m, auto_winner)) then
 				local fired, reason = M.try_terminator_expand(m, chars, char_len, is_ignored, nil, delay_gate)
 				if fired then return true end
@@ -1990,7 +1824,7 @@ function M.expand_typed(chars, char_len, is_ignored, delay_gate)
 	local auto_winner = nil
 	if chars_is_terminator and auto_bucket then
 		for _, m in ipairs(auto_bucket) do
-			if m.auto and mapping_group_active(m) then
+			if m.auto and mapping_group_active(m) and m.tlen >= covering then
 				local eff_plain, _, _, is_noop = M.would_fire(m, buffer)
 				if eff_plain or is_noop then
 					auto_winner = m
@@ -2007,7 +1841,7 @@ function M.expand_typed(chars, char_len, is_ignored, delay_gate)
 	local expired = end_reason == "expired"
 	if auto_bucket and not expired then
 		for _, m in ipairs(auto_bucket) do
-			if m.auto and mapping_group_active(m) then
+			if m.auto and mapping_group_active(m) and m.tlen >= covering then
 				local fired, reason = M.try_auto_expand(m, char_len, is_ignored, nil, delay_gate)
 				if fired then return true end
 				if M.is_mask_reason(reason) then return false, reason end
@@ -2025,6 +1859,130 @@ function M.expand_typed(chars, char_len, is_ignored, delay_gate)
 		if M.is_mask_reason(reason) then return false, reason end
 	end
 	return false, expired and "expired" or nil
+end
+
+--- Runs an arbitration on the letters under a shorter hotstring's text.
+--- @param record table LongerOver.follow's.
+--- @param chars string The typed key.
+--- @param run function() → fired, reason, as arbitrate.
+--- @return boolean fired
+local function on_letters(record, chars, char_len, is_ignored, run)
+	local buffer, boundary, claimed = _state.buffer, _state.start_is_word_boundary, _state.final_noop_buffer
+	_state.buffer, _state.start_is_word_boundary, _state.final_noop_buffer = record.text, record.boundary, nil
+	_over, _over_chars = record, chars
+	local ran, fired, reason = pcall(run)
+	if ran and not fired and M.is_mask_reason(reason) then
+		-- A word to protect: its letters come back as they were typed.
+		local first = record.stable + 1
+		_state.longer_over = nil
+		fired = M.perform_text_replacement(LongerOver.reach(record, first, chars) + (is_ignored and char_len or 0),
+			function() return km_utils.emit_text(record.text:sub(first)) end,
+			function() LlmContext.reset(_state) end, false, is_ignored, "hotstring", nil, false) == true
+	end
+	_over, _over_chars = nil, nil
+	if ran and fired then return true end
+	_state.buffer, _state.start_is_word_boundary, _state.final_noop_buffer = buffer, boundary, claimed
+	if not ran then error(fired, 0) end
+	return false
+end
+
+--- Tries the longer hotstrings that a shorter one had covered, on the letters as
+--- they were typed.
+--- @return boolean fired
+local function expand_over(chars, char_len, is_ignored, delay_gate)
+	local record = LongerOver.follow(_state, chars, char_len)
+	if not record then return false end
+	if on_letters(record, chars, char_len, is_ignored, function()
+		return arbitrate(chars, char_len, is_ignored, delay_gate, record.covered)
+	end) then return true end
+	LongerOver.drop_when_impossible(_state)
+	return false
+end
+
+--- Fires the hotstring that waited, once the key typed rules every longer one out:
+--- all it covers and what was typed since is its trigger, and what is typed back
+--- follows its output.
+--- @param waiting table LongerOver.follow_waiting's.
+--- @param chars string The typed key.
+--- @return boolean fired
+--- @return string|nil reason
+local function fire_waiting(waiting, chars, char_len, is_ignored)
+	local m, after = waiting.mapping, waiting.back .. waiting.keys
+	if m.template then
+		return fire_template(m, {
+			path = InjectionPlan.PATH_TERMINATOR, trigger_len = waiting.covered - char_len, event_len = char_len,
+			is_ignored = is_ignored, event_text = chars, terminator = after, consume_term = false,
+		})
+	end
+	-- A trigger kept as typed is followed by its keys already.
+	if m.action and m.erase_trigger == false then after = "" end
+	local typed = _state.buffer:sub(utf8.offset(_state.buffer, -waiting.covered))
+	return M.try_auto_expand(setmetatable({
+		trigger = typed, trigger_bytes = #typed, tlen = waiting.covered, match_mode = "exact", is_word = false,
+		auto = true, plain_repl = waiting.plain .. after, waited = m,
+		repl = (m.plain_repl == m.repl and waiting.plain or m.repl) .. after:gsub("[{}]", { ["{"] = "{{}", ["}"] = "{}}" }),
+	}, { __index = m }), char_len, is_ignored)
+end
+
+--- Decides on a hotstring that waited, once the key typed fired nothing.
+--- @param waiting table|nil
+--- @return boolean fired
+--- @return string|nil reason
+local function settle_waiting(waiting, reason, chars, char_len, is_ignored)
+	if not waiting or M.is_mask_reason(reason) then return false, reason end
+	if LongerOver.waits_on(_state, waiting) then return false, "waiting" end
+	return fire_waiting(waiting, chars, char_len, is_ignored)
+end
+
+--- Runs the magic key, already at the end of the buffer: the action the preview
+--- shows, resolved by the same function.
+--- @param chars string The key as typed.
+--- @param char_len number Its codepoints.
+--- @param allowed function The delay gate of the literal autos.
+--- @return boolean fired
+--- @return boolean masked An entry that changes nothing won.
+function M.expand_magic(chars, char_len, allowed)
+	if not require_state("expand_magic") then return false, false end
+	local magic = _state.magic_key
+	local resolution = M.resolve_magic_action(_state.buffer:sub(1, #_state.buffer - #chars), allowed, chars)
+	local record = LongerOver.follow(_state, chars, char_len)
+	local waiting = LongerOver.follow_waiting(_state, chars, char_len)
+	local function attempt(action)
+		if action.kind == "autocorrect" then
+			return M.try_terminator_expand(action.mapping, chars, char_len, false, true)
+		end
+		-- The explicit buffer spells the key as the trigger does; the shared one
+		-- keeps the physical character for the fallbacks.
+		return M.try_auto_expand(action.mapping, text_utils.utf8_len(magic), false,
+			_state.buffer:sub(1, #_state.buffer - #chars) .. magic)
+	end
+	if record and resolution and resolution.over then
+		local action = resolution.attempts[1]
+		if on_letters(record, chars, char_len, false, function() return attempt(action) end) then return true, false end
+		resolution = nil
+	end
+	LongerOver.drop_when_impossible(_state)
+	for _, action in ipairs(resolution and resolution.attempts or {}) do
+		if not waiting or action.covers >= waiting.covered then
+			local fired, reason = attempt(action)
+			if fired then return true, false end
+			-- A mask wins without an edit, and masks the repeat fallback.
+			if action.is_noop or M.is_mask_reason(reason) then return false, true end
+		end
+	end
+	local fired, reason = settle_waiting(waiting, nil, chars, char_len, false)
+	return fired, M.is_mask_reason(reason)
+end
+
+--- Runs the typed character: a longer hotstring over a shorter one first, then
+--- arbitrate(), whose parameters and results it has.
+function M.expand_typed(chars, char_len, is_ignored, delay_gate)
+	if not require_state("expand_typed") then return false end
+	local waiting = LongerOver.follow_waiting(_state, chars, char_len)
+	if expand_over(chars, char_len, is_ignored, delay_gate) then return true end
+	local fired, reason = arbitrate(chars, char_len, is_ignored, delay_gate, waiting and waiting.covered or 0)
+	if fired then return true end
+	return settle_waiting(waiting, reason, chars, char_len, is_ignored)
 end
 
 --- Convenience entry point for testing and simple integration: appends `chars`
@@ -2092,6 +2050,11 @@ function M.init(core_state, registry_mod, llm_mod)
 	_state    = core_state
 	_registry = registry_mod
 	_llm      = llm_mod
+	_magic    = {
+		state = core_state, registry = registry_mod, group_active = mapping_group_active,
+		terminator_match = resolve_terminator_match,
+		would_fire = function(mapping, buffer) return M.would_fire(mapping, buffer) end,
+	}
 	Logger.success(LOG, "Expander initialized.")
 	return true
 end

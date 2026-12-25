@@ -177,7 +177,7 @@ AccentedShortcutTargetLetter(Id) {
 		return ""
 	Entry := Features["shortcuts"][Id]
 	Letter := (Entry is Map) ? Entry.Get("letter", "") : ""
-	return (Letter is String) && RegExMatch(Letter, "^[a-z]$") ? Letter : ""
+	return (Letter is String) && RegExMatch(Letter, "D)^[a-z]$") ? Letter : ""
 }
 
 /**
@@ -204,10 +204,15 @@ AccentedShortcutLayoutLetter(Id) {
 AccentedShortcutEmulatedLayoutLetter(Id) {
 	global KLE_Ergopti
 	if LayoutEmulationIsOn() && ErgoptiShortcutKeyIsEmulated(Id)
-		return AccentedShortcutLayoutLetter(Id)
-	if IsSet(KLE_Ergopti) && KLE_Ergopti && KeylayoutEmulation_IsActive()
-		return AccentedShortcutLayoutLetter(Id)
-	return ""
+		return ErgoptiShortcutDefaultLetter(Id)
+	if !IsSet(KLE_Ergopti) || !KeylayoutEmulation_IsActive()
+		return ""
+	; Another layout's shortcuts replace the letter the emulated layout defines.
+	Cells := ShortcutLayout_Cells()
+	Sc := Cells ? KeylayoutEmulation_AccentedScan(Id) : ""
+	if Sc != "" && Cells.Has(Sc)
+		return Cells[Sc]
+	return KLE_Ergopti ? AccentedShortcutLayoutLetter(Id) : ""
 }
 
 _AccentedShortcutLayoutLetters() {
@@ -222,7 +227,7 @@ _AccentedShortcutLayoutLetters() {
 	Read := Map()
 	for Id in ACCENTED_SHORTCUT_LETTERS {
 		Letter := Root["letters"].Get(Id, "")
-		if !(Letter is String) || !RegExMatch(Letter, "^[a-z]$")
+		if !(Letter is String) || !RegExMatch(Letter, "D)^[a-z]$")
 			throw Error("The Ergopti shortcut letter of " . Id . " is not one letter a-z: " . Path)
 		Read[Id] := Letter
 	}

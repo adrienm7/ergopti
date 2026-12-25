@@ -66,6 +66,7 @@ _KLRPP_LateFailurePreservesImage(SqlFailure := false) {
 	_KLRDC_Reset()
 	Probe := 0
 	Stored := 0
+	OpenVault_Attach()
 	try {
 		Base := _KLRDC_Header() . _KLRDC_TypingBatch(1, "2026-01-01 10:00:00.000",
 			"2026-01-01", "fixture.exe", ["a"])
@@ -80,8 +81,8 @@ _KLRPP_LateFailurePreservesImage(SqlFailure := false) {
 		BrokenTail := SqlFailure
 			? Tail . "BEGIN;CREATE TRIGGER klr_test_reject_late_count BEFORE INSERT ON klr_reader_typing_counts "
 				. "WHEN NEW.event_id=129 BEGIN SELECT RAISE(ABORT,'synthetic late count refusal');END;COMMIT;`n"
-			: Tail . "BEGIN;UPDATE events_typing SET events_json='ergopti-enc-v1:invalid' "
-				. "WHERE id=129 AND date='2026-01-01';COMMIT;`n"
+			: Tail . "BEGIN;UPDATE events_typing SET events_json=" . SQLite_Q(KL_Enc_Encrypt("{}"))
+				. " WHERE id=129 AND date='2026-01-01';COMMIT;`n"
 		; Observe the successful first page independently of the public failure path.
 		Probe := SQLite_CloneMemory(Initial)
 		AssertTrue(Probe != 0)
@@ -124,7 +125,7 @@ _KLRPP_LateFailurePreservesImage(SqlFailure := false) {
 		}
 		SawSummary := false
 		SawCause := false
-		ExpectedCause := SqlFailure ? "Typing projection cache write failed" : "Encrypted typing projection decrypt failed"
+		ExpectedCause := SqlFailure ? "Typing projection cache write failed" : "Encrypted typing projection decoded to an invalid payload"
 		for Line in Captured {
 			if !InStr(Line, "[KLReader]")
 				continue
@@ -158,6 +159,7 @@ _KLRPP_LateFailurePreservesImage(SqlFailure := false) {
 	} finally {
 		SQLite_Close(Probe)
 		SQLite_Close(Stored)
+		OpenVault_Detach()
 		_KLRDC_Cleanup()
 	}
 }

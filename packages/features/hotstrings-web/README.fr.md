@@ -19,7 +19,7 @@ les tests rejouent leur corpus commun (`apps/ergoptia/src/_shared/tests/corpus/h
 
 ## API publique
 
-<!-- translates: 0de5e44beccc -->
+<!-- translates: 129f03f02c53 -->
 
 Le point d’entrée public est `src/web/index.ts`, auquel s’ajoute l’éditeur,
 `src/web/HotstringEditor.svelte` ; npm reçoit les deux compilés dans `dist/`, avec leurs types.
@@ -56,7 +56,7 @@ if (e) {
   lit le format v2 et le format personnel v1 d’Ergopti ; `serializeHotstrings(list): string` écrit
   du v2.
 - `new HotstringMatcher(list, options?)`, `match(before, typed): Expansion | null`, où
-  `Expansion = { hotstring, deleteCount, insert, consumedKey, restore }`.
+  `Expansion = { hotstring, deleteCount, insert, consumedKey, restore }`, et `applied(before)`.
 - `expandOutput(output, { date?, selection?, values? }): { text; cursor }`.
 - `new ExpansionUndo(windowMs = 500)`, `record({ trigger, insert, at })`, `backspace(now)`, `clear()`.
 - `HotstringEditor.svelte` (point d’entrée `@ergopti/hotstrings-web/HotstringEditor.svelte`) a pour
@@ -69,12 +69,15 @@ if (e) {
 - **Le déclenchement.** Avec `expand = "terminator"` (par défaut), il a lieu sur un caractère de
   fin tapé après l’abréviation. Ceux d’Ergopti sont par défaut l’espace, Tab, Entrée, `★`, `,` `;`
   `.` `!` `?` `:`. Avec `immediate`, il a lieu sur le dernier caractère de l’abréviation elle-même ;
-  avec `enter`, `tab` et `key`, seulement sur cette touche. La `priority` la plus haute l’emporte,
-  puis l’abréviation la plus longue, puis la première de la liste. Une abréviation plus courte
-  mais de priorité plus haute passe donc avant une plus longue. Une abréviation immédiate et une
+  avec `enter`, `tab` et `key`, seulement sur cette touche. L’abréviation la plus longue l’emporte,
+  puis la `priority` la plus haute, puis la première de la liste. Une abréviation immédiate et une
   abréviation à caractère de fin peuvent se déclencher en même temps. La seconde l’emporte alors
-  si sa priorité est plus haute ou, à priorité égale, seulement si elle est strictement plus
-  longue.
+  si elle est strictement plus longue ou, à longueur égale, si sa priorité est plus haute.
+- **La plus longue l’emporte.** Avec `ab` et `abc`, `ab` se développe tout de suite. Si `c` est tapé
+  juste après, son texte est repris et remplacé par celui de `abc`. Pour cela, le moteur garde les
+  lettres tapées tant que `before` est le texte laissé par sa dernière réponse. Un retour arrière,
+  un clic ou une modification ailleurs y met fin. Un texte inséré différent de `insert` (une
+  variable remplie) se signale avec `applied(before)`.
 - **Le caractère de fin.** `echo` (par défaut) le tape après le texte développé, `consume` l’absorbe.
   La touche magique `★` est toujours absorbée. Une espace insécable, fine ou non, est tolérée avant
   `:` ou `;`. Une touche en `echo` qui n’a pas de caractère (une touche choisie, comme `F2`) revient

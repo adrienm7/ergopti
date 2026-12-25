@@ -57,7 +57,7 @@ const REPO_ROOT = require('../lib/repo-paths.cjs').REPO_ROOT;
 const LANES = Object.freeze(['windows', 'macos', 'linux']);
 const APP = Features.APP_ROOT;
 const SHARED_TREE = APP + '/_shared/';
-const { REPOSITORY_PATTERN, SHA_PATTERN } = Ledger;
+const { SHA_PATTERN } = Ledger;
 /**
  * The Common jobs of the site chain, in ci-common.yml order. Their success is
  * proven by the judge, which needs every one of them.
@@ -65,6 +65,7 @@ const { REPOSITORY_PATTERN, SHA_PATTERN } = Ledger;
 const SITE_CHAIN_JOBS = Object.freeze([
 	'common-e2e',
 	'common-e2e-studio',
+	'common-site-plan',
 	'common-build',
 	'common-site-a11y',
 	'common-testbuild',
@@ -73,7 +74,7 @@ const SITE_CHAIN_JOBS = Object.freeze([
 ]);
 // The names a persisted plan field keeps, below publication-plan's bound.
 const MAX_CARRIED = 3500;
-// Past this many guarded path names, every guarded file counts as read by every lane.
+// Past this many guarded files, the site chain counts as reading every one of them.
 const MAX_GUARDED_NAMES = 1500;
 
 // ==================================================
@@ -687,29 +688,34 @@ function quotedReadPattern(name) {
 	return quotes + name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(/[^"\']*)?' + quotes;
 }
 
+/** A path and every folder above it, the longest first. */
+function prefixesOf(name) {
+	const prefixes = [name];
+	for (let cut = name.lastIndexOf('/'); cut > 0; cut = name.lastIndexOf('/', cut - 1))
+		prefixes.push(name.slice(0, cut));
+	return prefixes;
+}
+
 /**
- * The quoted strings of a source line that read one of the spellings: the
- * spelling itself or a path below it, between two identical quotes, as
- * quotedReadPattern matches them.
- * @param {string} line One source line.
+ * The quoted strings of a source text that read one of the spellings: the
+ * spelling itself or a path below it, between two identical quotes on one
+ * line, as quotedReadPattern matches them.
+ * @param {string} text Source text.
  * @param {Set<string>} spellings The names and manifest ids looked for.
  * @returns {string[]} Each such string, without its quotes.
  */
-function quotedReadsOf(line, spellings) {
+function quotedReadsOf(text, spellings) {
 	const reads = [];
-	const quote = /["']/g;
-	const starts = [];
-	for (let match = quote.exec(line); match; match = quote.exec(line)) starts.push(match.index);
-	for (let i = 0; i + 1 < starts.length; i++) {
-		if (line[starts[i]] !== line[starts[i + 1]]) continue;
-		const text = line.slice(starts[i] + 1, starts[i + 1]);
-		const parts = text.split('/');
-		for (let k = parts.length; k > 0; k--) {
-			if (spellings.has(parts.slice(0, k).join('/'))) {
-				reads.push(text);
-				break;
-			}
+	const quote = /["'\n]/g;
+	let start = -1;
+	let opening = '';
+	for (let match = quote.exec(text); match; match = quote.exec(text)) {
+		if (match[0] === opening && opening !== '\n') {
+			const read = text.slice(start + 1, match.index);
+			if (prefixesOf(read).some((name) => spellings.has(name))) reads.push(read);
 		}
+		start = match.index;
+		opening = match[0];
 	}
 	return reads;
 }
@@ -768,36 +774,26 @@ function readerLanes(reader) {
 function quotedReadPort(files) {
 	const names = [...new Set(files.flatMap(namesOf))];
 	if (names.length === 0) return () => false;
-	// git grep slows down sharply past a few thousand patterns: a change that
-	// large counts as read by every lane rather than stall the plan.
-	if (names.length > MAX_GUARDED_NAMES) return () => true;
 	const ids = idsByPath();
-	const spellings = names.flatMap((name) => [name, ...(ids.get(name) || [])]);
+	const spelled = new Set(names.flatMap((name) => [name, ...(ids.get(name) || [])]));
 	const roots = [
 		...LANES.map((lane) => APP + '/' + lane),
 		APP + '/_shared',
 		rel('packages'),
 		...LANES.map((lane) => rel('github.workflows', 'ci-' + lane + '.yml'))
 	];
-	// A fixed-string grep for the opening quote and each spelling stays fast
-	// with thousands of patterns, where one extended regular expression per
-	// spelling made git grep run for hours on a restructure-sized change; the
-	// quoted strings of each hit line are then matched exactly in JS.
-	const patternFile = path.join(os.tmpdir(), 'change-impact-' + process.pid + '.txt');
-	fs.writeFileSync(
-		patternFile,
-		spellings.flatMap((name) => ['"' + name, "'" + name]).join('\n') + '\n',
-		'utf8'
-	);
+	// The grep looks for how the spellings start, in one pattern, and each hit
+	// line's quoted strings are then looked up exactly. One pattern per spelling took
+	// git grep six minutes on a change of 1,336 files (2026-12-24).
+	const starts = new Set([...spelled].map((name) => escaped(/^\.?[^/.]*/.exec(name)[0])));
 	let output = '';
 	try {
 		output = git([
 			'grep',
 			'-I',
 			'-z',
-			'-F',
-			'-f',
-			patternFile,
+			'-E',
+			'["\'](' + [...starts].join('|') + ')',
 			'--',
 			...roots,
 			':(exclude,glob)**/*.md',
@@ -805,25 +801,25 @@ function quotedReadPort(files) {
 		]);
 	} catch (error) {
 		if (error.status !== 1) throw error;
-	} finally {
-		fs.rmSync(patternFile, { force: true });
 	}
-	const spelled = new Set(spellings);
-	const reads = [];
+	const laneReads = new Map();
 	for (const line of output.split('\n')) {
 		const nul = line.indexOf('\0');
 		if (nul < 0) continue;
-		const lanes = readerLanes(line.slice(0, nul));
-		for (const read of quotedReadsOf(line.slice(nul + 1), spelled)) reads.push({ read, ...lanes });
+		const { lanes, shared } = readerLanes(line.slice(0, nul));
+		for (const read of quotedReadsOf(line.slice(nul + 1), spelled)) {
+			// A read counts for the path it names and for every folder above it.
+			for (const name of prefixesOf(read)) {
+				if (!laneReads.has(name)) laneReads.set(name, new Set());
+				for (const lane of lanes) laneReads.get(name).add(lane + (shared ? ':shared' : ''));
+			}
+		}
 	}
-	const under = (name, read) => read === name || read.startsWith(name + '/');
 	return (name, lane, shared = true) =>
-		reads.some(
-			(entry) =>
-				entry.lanes.includes(lane) &&
-				(shared || !entry.shared) &&
-				(under(name, entry.read) || (ids.get(name) || []).some((id) => under(id, entry.read)))
-		);
+		[name, ...(ids.get(name) || [])].some((spelling) => {
+			const reads = laneReads.get(spelling);
+			return (reads?.has(lane) || (shared && reads?.has(lane + ':shared'))) === true;
+		});
 }
 
 /**
@@ -1145,7 +1141,8 @@ function narrowedPlan(env, io, repo, selected) {
  * Common and its site chain. Writes lane_<lane>, tail_<lane>, unit_scope_<lane>
  * (the JSON the lane receives), unit_rows_<lane> (its persisted summary),
  * common_site, common_scope (the JSON the Common jobs receive), common_checks
- * (its persisted summary), carried_reds (the older reds this run runs again)
+ * (its persisted summary), complete (whether the run is complete, which every
+ * run that does not narrow is), carried_reds (the older reds this run runs again)
  * and, when the site chain is skipped, site_source_run and site_source_sha: the
  * run whose tested site the deployment reuses, since its site inputs are the
  * same. A lane the manual selection left out stays out.
@@ -1197,6 +1194,7 @@ function main(env, io) {
 				'\n'
 		);
 	}
+	io.output('complete=' + String(!scope.narrow) + '\n');
 	io.output('common_site=' + String(site.runs) + '\n');
 	io.output('common_scope=' + JSON.stringify(common.scope) + '\n');
 	io.output('common_checks=' + CommonScope.summary(common.scope) + '\n');
@@ -1247,60 +1245,6 @@ function repositoryUnitScope(lane, plan, base) {
 	return UnitScope.unitScope(lane, plan, (files) => Verify.driverTestScope(files, changedText));
 }
 
-/**
- * The nightly backstop: dispatches a full CI run of dev unless a run on the
- * current dev head already passed every native lane verdict and the site judge.
- * @param {string} repository owner/name.
- * @param {object} io
- * @param {(endpoint: string) => object} io.readApi Parsed GitHub API read.
- * @param {() => void} io.dispatch Starts `ci.yml` on dev with every lane.
- * @param {(line: string) => void} io.log Annotation writer.
- * @returns {boolean} Whether a run was dispatched.
- */
-function nightly(repository, { readApi, dispatch, log }) {
-	if (!REPOSITORY_PATTERN.test(repository)) throw new Error('Invalid repository: ' + repository);
-	const prefix = '/repos/' + repository;
-	const head = readApi(prefix + '/commits/dev');
-	if (!head || !SHA_PATTERN.test(head.sha)) throw new Error('The dev head is malformed.');
-	const listing = readApi(
-		prefix + '/actions/workflows/ci.yml/runs?branch=dev&head_sha=' + head.sha + '&per_page=20'
-	);
-	if (!listing || !Array.isArray(listing.workflow_runs))
-		throw new Error('The CI run listing is malformed.');
-	const parts = PartPlan.runParts(lotsOf('refs/heads/dev'));
-	for (const run of listing.workflow_runs) {
-		if (run.status !== 'completed' && run.event === 'workflow_dispatch') {
-			log(
-				'A manual full run of ' +
-					head.sha.slice(0, 12) +
-					' is already in progress: nothing dispatched.'
-			);
-			return false;
-		}
-		if (run.status !== 'completed') continue;
-		const [jobs] = Ledger.readJobs(
-			[prefix + '/actions/runs/' + run.id + '/jobs?filter=latest'],
-			(endpoints) => endpoints.map(readApi)
-		);
-		const passed = new Set(
-			jobs.filter((job) => job.conclusion === 'success').map((job) => job.name)
-		);
-		if (Object.values(parts).every(({ proof }) => passed.has(proof))) {
-			log(
-				'Run ' +
-					run.id +
-					' already passed every lane and the site chain on ' +
-					head.sha.slice(0, 12) +
-					': nothing dispatched.'
-			);
-			return false;
-		}
-	}
-	dispatch();
-	log('Dispatched a full CI run of dev at ' + head.sha.slice(0, 12) + '.');
-	return true;
-}
-
 // Exported before the command line runs: verify-change, which a plan loads for its
 // test selection, requires this module back.
 module.exports = {
@@ -1324,10 +1268,8 @@ module.exports = {
 	npmScriptsOf,
 	planImpact,
 	narrowing,
-	nightly,
 	laneToolClosure,
 	quotedReadPort,
-	MAX_GUARDED_NAMES,
 	toolsIndex,
 	repositoryPorts,
 	summaryTable,
@@ -1348,24 +1290,13 @@ if (require.main === module) {
 				readApi: (endpoint) => readGitHubApi(endpoint),
 				readApis: readGitHubApis
 			});
-		} else if (command === 'nightly' && rest.length === 0) {
-			nightly(process.env.GITHUB_REPOSITORY, {
-				readApi: (endpoint) => readGitHubApi(endpoint),
-				dispatch: () =>
-					execFileSync('gh', ['workflow', 'run', 'ci.yml', '--ref', 'dev', '-f', 'os_lanes=all'], {
-						stdio: 'inherit'
-					}),
-				log: (line) => console.error('::notice::' + line)
-			});
 		} else if (command === 'plan' && rest.length === 1) {
 			const files = changedSince(rest[0]);
 			if (files === null) throw new Error('HEAD does not descend from ' + rest[0]);
 			const plan = planImpact(files, repositoryPorts(files));
 			process.stdout.write(JSON.stringify({ ...plan, files: undefined }, null, 2) + '\n');
 		} else {
-			throw new Error(
-				`Usage: node ${path.relative(REPO_ROOT, __filename)} ci | nightly | plan <base>`
-			);
+			throw new Error(`Usage: node ${path.relative(REPO_ROOT, __filename)} ci | plan <base>`);
 		}
 	} catch (error) {
 		console.error(error.message);

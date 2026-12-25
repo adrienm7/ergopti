@@ -24,6 +24,10 @@
 ---    flag when the engine folder differs from the one the previous start ran
 ---    (EmbeddedEngineRename.swift), since macOS lists the grants under the name
 ---    it knew.
+--- 5. One message per update: when an earlier keyboard component is on disk,
+---    the message that offers its update (keyboard/engine/runtime/
+---    component_update.lua) announces the permission too, so this one is only
+---    cleared. The permission's own steps open either way.
 --- ==============================================================================
 
 local M = {}
@@ -52,12 +56,13 @@ M.ENGINE_RENAME_KEY = Identifiers.macos_notifications.engine_rename_notice_setti
 -- ==========================
 
 --- Shows the notice once when the launcher asked for it.
---- @param deps table { get = fn(key), clear = fn(key), notify = fn(title, body, kind), text = fn(key) }
---- @return boolean shown True when the notice was shown this boot.
+--- @param deps table { get = fn(key), clear = fn(key), notify = fn(title, body, kind), text = fn(key), covered = fn() -> boolean|nil }
+--- @return boolean told True when the notice, or the component's message, tells it this boot.
 function M.run(deps)
 	if deps.get(M.SETTING_KEY) ~= true then return false end
 	-- Cleared first: a notice that throws must not come back at every boot.
 	deps.clear(M.SETTING_KEY)
+	if deps.covered and deps.covered() then return true end
 	local ok, sent, err = pcall(deps.notify, deps.text("startup.former_identity_regrant"), nil, "info")
 	if not ok or sent ~= true then
 		Logger.error(LOG, "The renamed app's permission notice could not be shown: %s.", tostring(ok and err or sent))
@@ -74,6 +79,7 @@ function M.run_engine_rename(deps)
 	if deps.get(M.ENGINE_RENAME_KEY) ~= true then return false end
 	-- Cleared first: a notice that throws must not come back at every boot.
 	deps.clear(M.ENGINE_RENAME_KEY)
+	if deps.covered and deps.covered() then return true end
 	local ok, sent, err = pcall(deps.notify, deps.text("startup.engine_renamed_regrant"), nil, "info")
 	if not ok or sent ~= true then
 		Logger.error(LOG, "The renamed engine's permission notice could not be shown: %s.", tostring(ok and err or sent))
@@ -111,6 +117,7 @@ function M.production_deps()
 		clear = function(key) require("core.fs.adapters.storage").delete(key) end,
 		notify = function(title, body, kind) return require("core.ui.engine.notifications").notify(title, body, kind) end,
 		text = function(key) return i18n.get(key) end,
+		covered = function() return require("diagnostics.adapters.runtime_owner_ports").earlier_component_present() end,
 		format = function(key, ...) return i18n.format(key, ...) end,
 		bundle_path = function() return (require("onboarding.adapters.accessibility_permission").grant_app_path()) end,
 	}

@@ -108,8 +108,11 @@ function M.target(id)
 			local default = entry.base_url == "" or entry.base_url == server.base_url
 			local base_url = entry.base_url ~= "" and entry.base_url or server.base_url
 			if default and scan and scan.running then base_url = scan.base_url end
+			-- Not `and ... or`: a stopped server has no source, and nil would read as "user"
+			local port_source = "user"
+			if default then port_source = scan and scan.source or nil end
 			return { id = id, entry_id = entry.id, provider = entry.provider, base_url = base_url, token = entry.token,
-				port_source = default and (scan and scan.source or nil) or "user" }
+				port_source = port_source }
 		end
 	end
 	local fields = pending[id] or {}

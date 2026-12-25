@@ -22,6 +22,7 @@ const { bashExecutable } = require('../lib/git-bash.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
 const shellQuote = (value) => "'" + value.replaceAll("'", "'\\''") + "'";
+const COMMAND = require('../lib/products.cjs').name('app', 'slug');
 const recipe = path.join(ROOT, 'tools/build/PKGBUILD');
 const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-arch-package-'));
 const failures = [];
@@ -266,7 +267,7 @@ try {
 			const result = launchDaemon(...command[1].trim().split(/\s+/).slice(1));
 			assert.equal(result.status, 0, result.stderr);
 			const invoked = fs.readFileSync(calls, 'utf8');
-			assert.match(invoked, /systemctl --user start ergopti-hotstrings.service/);
+			assert.match(invoked, new RegExp(String.raw`systemctl --user start ${COMMAND}.service`));
 			assert.doesNotMatch(invoked, /luajit|pkexec/);
 		} finally {
 			stub('systemctl', 'exit 0');
@@ -282,13 +283,13 @@ try {
 		const result = launchDaemon(...command[1].trim().split(/\s+/).slice(1));
 		assert.equal(result.status, 0, result.stderr);
 		const invoked = fs.readFileSync(calls, 'utf8');
-		assert.match(invoked, /systemctl --user restart ergopti-hotstrings.service/);
+		assert.match(invoked, new RegExp(String.raw`systemctl --user restart ${COMMAND}.service`));
 		assert.doesNotMatch(invoked, /systemctl --user start |luajit|pkexec/);
 	});
 	check('arch-unit-permission-refusal-prevents-daemon-start', () => {
 		stub('id', 'if [ "$1" = -u ]; then echo 1000; else echo users; fi');
 		const unit = fs.readFileSync(
-			path.join(pkgdir, 'usr/lib/systemd/user/ergopti-hotstrings.service'),
+			path.join(pkgdir, `usr/lib/systemd/user/${COMMAND}.service`),
 			'utf8'
 		);
 		const command = unit.match(/^ExecStart=(.+)$/m);
@@ -332,7 +333,7 @@ try {
 			'utf8'
 		);
 		const unit = fs.readFileSync(
-			path.join(pkgdir, 'usr/lib/systemd/user/ergopti-hotstrings.service'),
+			path.join(pkgdir, `usr/lib/systemd/user/${COMMAND}.service`),
 			'utf8'
 		);
 		const desktopCommand = desktop.match(/^Exec=(.+)$/m);
@@ -529,14 +530,14 @@ try {
 		);
 		stub(
 			'systemctl',
-			'printf "session %s %s\\n" "$ARCH_SESSION_USER" "$*" >> "$ARCH_CALLS"\nif [ "$2" = show ]; then\nif [ "$ARCH_SESSION_USER" = desktop1000 ]; then echo /usr/lib/systemd/user/ergopti-hotstrings.service; else echo /home/desktop1001/.config/systemd/user/ergopti-hotstrings.service; fi\nfi'
+			`printf "session %s %s\\n" "$ARCH_SESSION_USER" "$*" >> "$ARCH_CALLS"\nif [ "$2" = show ]; then\nif [ "$ARCH_SESSION_USER" = desktop1000 ]; then echo /usr/lib/systemd/user/${COMMAND}.service; else echo /home/desktop1001/.config/systemd/user/${COMMAND}.service; fi\nfi`
 		);
 		const removed = runHook('pre_remove');
 		assert.equal(removed.status, 0, removed.stderr);
 		const removedCalls = fs.readFileSync(calls, 'utf8');
 		assert.match(
 			removedCalls,
-			/^session desktop1000 --user disable --now ergopti-hotstrings.service$/m
+			new RegExp(String.raw`^session desktop1000 --user disable --now ${COMMAND}.service$`, 'm')
 		);
 		assert.doesNotMatch(
 			removedCalls,

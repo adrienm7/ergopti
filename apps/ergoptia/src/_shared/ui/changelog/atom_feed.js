@@ -226,6 +226,8 @@
 		if (/^#[A-Za-z0-9_-]+$/.test(href.trim())) return href.trim();
 		if (!/^https?:\/\//i.test(href.trim())) return null;
 		return href.trim().replace(/[\s()<>\\]/g, function (ch) {
+			// Beyond ASCII a percent escape names UTF-8 bytes, not the code unit
+			if (ch.charCodeAt(0) > 0x7f) return encodeURIComponent(ch);
 			return '%' + ch.charCodeAt(0).toString(16).toUpperCase().padStart(2, '0');
 		});
 	}

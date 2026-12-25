@@ -7,8 +7,11 @@
  * `npm run i18n:missing` (i18n-missing.cjs) is the translators'
  * work list, so each of its categories must find what it names: a key the
  * locale lacks, an empty value, a value still equal to English that the
- * allowlist does not cover. The planted catalogues prove each one; the real catalogue must report every
- * locale but English, and `--strict` must fail exactly when work is left.
+ * allowlist does not cover or covers only until it is translated (what
+ * new:locale-key writes: the report once called every locale complete right
+ * after it). The planted catalogues prove each one; the real catalogue must
+ * report every locale but English, and `--strict` must fail exactly when work
+ * is left.
  * ==============================================================================
  */
 
@@ -26,6 +29,7 @@ const english = {
 	'a.absent': 'Absent',
 	'a.empty': 'Empty',
 	'a.same': 'Same',
+	'a.pending': 'Pending',
 	'a.brand': 'Ergopti',
 	'a.count': '{n} files in %s',
 	'a.done': 'Done'
@@ -34,6 +38,7 @@ const french = {
 	'_meta.name': 'Français',
 	'a.empty': '',
 	'a.same': 'Same',
+	'a.pending': 'Pending',
 	'a.brand': 'Ergopti',
 	'a.count': '{count} fichiers',
 	'a.done': 'Fait'
@@ -43,13 +48,17 @@ const found = report.missingTranslations(
 		['en', english],
 		['fr', french]
 	]),
-	{ 'a.brand': { locales: '*' } }
+	{
+		'a.brand': { reason: 'brand-or-feature-name', locales: '*' },
+		// What new:locale-key writes: the gate admits it, the translator must still see it.
+		'a.pending': { reason: 'pending-translation', locales: ['fr'] }
+	}
 );
 assert.deepEqual(found, {
 	fr: {
 		absent: ['a.absent'],
 		empty: ['a.empty'],
-		untranslated: ['a.same']
+		untranslated: ['a.same', 'a.pending']
 	}
 });
 assert.throws(() => report.missingTranslations(new Map([['fr', french]]), {}), /no en catalogue/);

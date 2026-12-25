@@ -195,7 +195,7 @@ function Session:resolve_pending()
 	if self.boot_outcome then
 		local ran, answered, why = pcall(self.boot_outcome)
 		ok = ran and answered == true
-		reason = ok and nil or (ran and why or "failed")
+		if not ok then reason = ran and why or "failed" end
 	end
 	local current = Json.decode(owed)
 	if ok then

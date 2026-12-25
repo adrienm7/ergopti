@@ -38,8 +38,8 @@ function M.run(argv)
 	assert(ffi.C.prctl(1, ffi.cast("unsigned long", 9), 0, 0, 0) == 0, "parent binding failed")
 	assert(tonumber(ffi.C.getppid()) == parent, "parent already exited")
 	local x = ffi.load(soname)
+	-- LuaJIT's NULL pointer is truthy: only the comparison tells an absent display.
 	local display = x.XOpenDisplay(nil)
-	-- NULL is a true value in LuaJIT, so it is compared, never tested.
 	assert(display ~= nil, "X display unavailable")
 	local ok, accepted = pcall(function()
 		local device = 0x100 -- XkbUseCoreKbd

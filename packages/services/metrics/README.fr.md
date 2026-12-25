@@ -2,11 +2,13 @@
 
 # @ergopti/metrics
 
-<!-- translates: 95998f44ed1a -->
+<!-- translates: 065d969c186b -->
 
 Statistiques de frappe et d’utilisation des applications. Le paquet réunit le moteur partagé, le SQL et les
 requêtes de la base keystats, la vie privée et la vitesse en mots par minute (WPM). Il contient aussi les
-scripts des tableaux de bord, ainsi que la capture et le stockage de chaque pilote.
+scripts des tableaux de bord, ainsi que la capture et le stockage de chaque pilote. Installé depuis npm, il mesure la
+frappe dans une page : la vitesse en direct, les sessions et les pauses, les appuis par touche et par doigt. Rien n’y
+est enregistré ni envoyé.
 
 ## Rôle
 
@@ -36,9 +38,10 @@ relatif au paquet ne deviendra nécessaire que lorsqu’une étape ultérieure s
 
 ## API publique
 
-<!-- translates: 1d97560b0582 -->
+<!-- translates: e101c133641d -->
 
-Le point d’entrée public est `src/common/metrics.lua` (`metrics.engine.metrics`), les fonctions pures de vitesse
+Une page importe `src/web/index.js` (la vitesse en direct, les sessions, l’enregistreur) : c’est aussi ce que reçoit
+npm. Pour les pilotes, le point d’entrée est `src/common/metrics.lua` (`metrics.engine.metrics`), les fonctions pures de vitesse
 de frappe et de n-grammes. Les autres modules de `src/common/` se chargent par leur nom de la même façon
 (`metrics.engine.capture.*`, `metrics.engine.privacy.*`, `metrics.engine.wpm.*`…). Aucun n’appelle le système :
 c’est le pilote qui leur fournit son lecteur de fichiers, sa résolution des chemins et son fuseau horaire

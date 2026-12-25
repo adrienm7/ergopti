@@ -72,7 +72,7 @@ export function titleCase(text) {
 /**
  * Builds what the one-shot Shift types for a character instead of its capital
  * (one_shot_shift.json): the magic key first, then the shared results.
- * @param {Readonly<Record<string, any>>} defaults The generated TAP_HOLD_DATA.
+ * @param {import('../../_generated/web/tap_hold_data.js').TapHoldData} defaults The generated TAP_HOLD_DATA.
  * @param {string|null} magicChar The character of the magic key, or null.
  * @returns {(char: string) => (string|null)} The lookup.
  */

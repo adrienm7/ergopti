@@ -27,8 +27,8 @@ local M = {}
 local json = require("hs.json")
 local LedgerAppend = require("core.fs.adapters.ledger_append")
 local JournalSeal = require("metrics.engine.journal.seal")
+local SetAside = require("metrics.engine.journal.set_aside")
 local TextCipher = require("metrics.engine.privacy.text_cipher")
-local TriggerRoi = require("metrics.engine.privacy.trigger_roi")
 
 local Logger = require("core.logger.engine.logger")
 local LOG    = "keystats.rotation"
@@ -62,6 +62,9 @@ local _state = nil
 
 --- Resolved path bundle injected by M.init().
 local _paths = nil
+
+--- Sealed rows the closed vault cannot open (set_aside.lua); set by init().
+local _set_aside = nil
 
 --- Watermark (byte offset) of the today.log bytes already consumed by ingest.
 --- Persisted to meta.today_log_offset so a crash mid-cycle does not duplicate.
@@ -316,17 +319,6 @@ local _UNSEAL_PORTS = {
 	decode = json.decode,
 }
 
---- Reports whether this exact entry belongs to a previously started append receipt.
---- @param entry table|nil
---- @return boolean
-function M.has_pending_entry(entry)
-	if entry == nil or _pending_append == nil then return false end
-	for _, owned in ipairs(_pending_append.entries) do
-		if owned == entry then return true end
-	end
-	return false
-end
-
 --- The exact entries of the started append receipt, in order, or nil.
 --- A refused batch must be retried with exactly these entries.
 --- @return table|nil entries A copy of the pending batch.
@@ -354,15 +346,10 @@ end
 --- @return string|nil line Complete line without framing, or nil after a logged refusal.
 local function _encode_line(entry)
 	entry.timestamp = entry.timestamp or _now_ts()
-	-- Under at-rest encryption the journal must not keep the readable
-	-- copy of what the SQL columns seal; a failed seal writes nothing.
-	local journal_entry, unsealed_field = JournalSeal.seal(entry, _seal_ports(entry))
-	if journal_entry == nil then
-		Logger.error(LOG, "At-rest encryption could not seal journal field '%s'; entry kept for retry.",
-			tostring(unsealed_field))
-		return nil
-	end
-	local encoded, str = pcall(json.encode, journal_entry)
+	-- The journal must not keep the readable copy of what the SQL columns seal
+	local journaled = JournalSeal.seal(entry, _seal_ports(entry))
+	if journaled == nil then return nil end
+	local encoded, str = pcall(json.encode, journaled)
 	if not encoded or type(str) ~= "string" then
 		Logger.error(LOG, "JSON encode failed for journal entry type '%s'.", tostring(entry.type))
 		return nil
@@ -391,16 +378,6 @@ function M.append_batch(entries)
 	if _pending_append and not _same_batch(entries) then
 		Logger.error(LOG, "Cannot append another batch while the original journal append remains pending.")
 		return false
-	end
-	-- A receipt started before an encryption request must settle exactly while
-	-- the cipher is still off; a new textual row has no such authority.
-	for _, entry in ipairs(entries) do
-		if TriggerRoi.is_text_event(entry) then
-			local allowed = type(TextCipher.roi_text_enabled) == "function" and TextCipher.roi_text_enabled() == true
-			if not allowed and (not M.has_pending_entry(entry) or TextCipher.is_enabled() ~= false) then
-				return false
-			end
-		end
 	end
 	_append_active = true
 	local attempted, accepted = pcall(function()
@@ -449,6 +426,12 @@ end
 -- ==============================================
 -- ==============================================
 
+--- Opens one raw sealed line, or answers nil.
+local function _open_line(line)
+	local ok, entry = pcall(json.decode, line)
+	return ok and type(entry) == "table" and JournalSeal.unseal(entry, _UNSEAL_PORTS) or nil
+end
+
 --- Read newly appended bytes of today.log past the stored watermark. The third
 --- result distinguishes a capped batch, committed EOF, and any I/O failure;
 --- callers must never infer EOF from an empty list. Stops after
@@ -460,6 +443,9 @@ function M.read_new_entries()
 	if not _require_init("read_new_entries") or _pending_rollover or _pending_append or _append_active or _missing_path then
 		return {}, _today_log_offset, M.READ_STATUS_FAILED
 	end
+
+	-- An open vault can read the rows set aside: they go back to the journal's end
+	if TextCipher.is_enabled() then _set_aside.take_back(_open_line, M.append_batch) end
 
 	-- The offset is only reset by M.rollover(); resetting it here would cause
 	-- double-aggregation when day_rollover() calls ingest_once() at midnight
@@ -502,7 +488,7 @@ function M.read_new_entries()
 	local seek_ok, start_offset = pcall(fh.seek, fh, "set", _today_log_offset)
 	if not seek_ok or start_offset ~= _today_log_offset then return fail_read("initial seek") end
 
-	local out, lines = {}, 0
+	local out, lines, sealed = {}, 0, {}
 	local reached_eof = false
 	while lines < INGEST_BATCH_LINES do
 		local read_ok, line, read_detail, read_code = pcall(fh.read, fh, "*l")
@@ -517,14 +503,16 @@ function M.read_new_entries()
 		if ok and type(entry) == "table" then
 			-- An unopenable sealed row is complete but unreadable: skipping it as
 			-- malformed would acknowledge typed text that never reached SQLite.
-			local opened, sealed_field = JournalSeal.unseal(entry, _UNSEAL_PORTS)
-			if opened == nil then return fail_read("sealed field " .. tostring(sealed_field)) end
+			if JournalSeal.unseal(entry, _UNSEAL_PORTS) == nil then
+				sealed[#sealed + 1] = line
+				entry = nil
+			end
 		end
 		if ok and type(entry) == "table" and type(entry.type) == "string"
 		   and type(entry.timestamp) == "string" then
 			table.insert(out, { entry = entry, raw = line })
 		end
-		lines = lines + 1
+		if entry ~= nil then lines = lines + 1 end
 	end
 
 	local offset_ok, new_offset = pcall(fh.seek, fh, "cur")
@@ -536,6 +524,9 @@ function M.read_new_entries()
 	if not close_ok or closed ~= true then
 		Logger.warn(LOG, "today.log tail-read close failed; committed offset %d preserved.",
 			_today_log_offset)
+		return {}, _today_log_offset, M.READ_STATUS_FAILED
+	end
+	if #sealed > 0 and not _set_aside.keep(sealed) then
 		return {}, _today_log_offset, M.READ_STATUS_FAILED
 	end
 	return out, new_offset, reached_eof and M.READ_STATUS_EOF or M.READ_STATUS_BATCH
@@ -636,6 +627,7 @@ function M.init(deps)
 		return
 	end
 	_paths = deps.paths
+	_set_aside = SetAside.new(_paths.today_log_path)
 	_state = deps.state
 	_recovery_turn_bytes = deps.recovery_turn_bytes
 	_today_log_offset = deps.today_log_offset or 0

@@ -99,11 +99,8 @@ _KL_IngestRequeueUnwritten(Snapshot, LoggedCount) {
 		PreviousCritical := Critical("On")
 		try {
 			Loop Snapshot.Length - LoggedCount {
-				Entry := Snapshot[LoggedCount + A_Index]
-				if KL_Roi_KeepPendingEntry(Entry) {
-					Count += 1
-					Keystats._pending_entries.InsertAt(Count, Entry)
-				}
+				Count += 1
+				Keystats._pending_entries.InsertAt(Count, Snapshot[LoggedCount + A_Index])
 			}
 		} finally Critical(PreviousCritical)
 	}
@@ -227,6 +224,7 @@ KL_IngestOnce(force := false, rollover_owned := false, Token := 0) {
 			return Map("ok", true, "eof", false, "reason", "typing",
 				"journaled", JournalResult["journaled"])
 		}
+		KL_SetAside_TakeBack(Keystats.today_log_path, () => _KL_JournalPendingEntries(0, Scope.Token))
 		; Nothing new since the last pass reached the end of today.log: no file is
 		; flushed, opened or read. The idle tick used to do all three every five
 		; seconds, each one a network round trip on a remote configuration folder.
@@ -262,7 +260,7 @@ KL_IngestOnce(force := false, rollover_owned := false, Token := 0) {
 		if source_eof {
 			previous_critical := Critical("On")
 			try {
-				pending_snapshot := KL_Roi_PreparePending(Keystats._pending_entries)
+				pending_snapshot := Keystats._pending_entries
 				Keystats._pending_entries := []
 			} finally {
 				Critical(previous_critical)
@@ -300,22 +298,15 @@ KL_IngestOnce(force := false, rollover_owned := false, Token := 0) {
 			}
 			if IsObject(fh) {
 				append_failed := false
-				pending_index := 1
-				while pending_index <= pending_snapshot.Length {
-					e := pending_snapshot[pending_index]
+				for e in pending_snapshot {
 					try {
 						; The same sealing encoder as the durable handoff: one journal form.
 						line := _KL_JournalEncodeDefault(e)
 						line := StrReplace(line, "`n", "\n")
 						line := StrReplace(line, "`r", "")
-						if !KL_Roi_ClaimTextAppend(e) {
-							pending_snapshot.RemoveAt(pending_index)
-							continue
-						}
 						if !_KL_JournalAppendDefault(fh, line)
 							throw Error("today.log append was incomplete")
 						pending_logged_count += 1
-						pending_index += 1
 					} catch as err {
 						append_failed := true
 						try LoggerError("Keystats",
@@ -326,7 +317,7 @@ KL_IngestOnce(force := false, rollover_owned := false, Token := 0) {
 				}
 				if append_failed {
 					rollback_ok := Scope.Owner.Rollback(Scope.Token, fh, batch_start,
-						KL_Roi_RepairTextAppends.Bind(pending_snapshot, _KL_JournalRollbackAppend))
+						_KL_JournalRollbackAppend)
 					_KL_JournalRestoreSnapshot(pending_snapshot)
 					try LoggerError("Keystats",
 						"Journal append failed; batch retained (rollback={1}, queued_lines={2}).",
@@ -344,7 +335,7 @@ KL_IngestOnce(force := false, rollover_owned := false, Token := 0) {
 				; source_eof, so the writer's position and the reader's bookmark agree.
 				if !KL_FlushTodayFh(fh) {
 					rollback_ok := Scope.Owner.Rollback(Scope.Token, fh, batch_start,
-						KL_Roi_RepairTextAppends.Bind(pending_snapshot, _KL_JournalRollbackAppend))
+						_KL_JournalRollbackAppend)
 					_KL_JournalRestoreSnapshot(pending_snapshot)
 					try LoggerError("Keystats",
 						"Cannot durably flush today.log; batch retained in RAM (rollback={1}).",
@@ -352,7 +343,6 @@ KL_IngestOnce(force := false, rollover_owned := false, Token := 0) {
 					return Map("ok", false, "eof", false,
 						"reason", rollback_ok ? "today_log_flush_failed" : "journal_repair_pending")
 				}
-				KL_Roi_SettleTextAppends(pending_snapshot, true)
 				new_offset := fh.Pos
 			}
 		}

@@ -30,7 +30,7 @@ helpers.describe("Main retains the ordinary expansion target", function()
 					unsuppress = function() end, on_keydown = function() end, record_roi_text = function() end,
 					discard_roi = function() end, record_roi_key = function() end },
 				engine = { reset = function() end,
-					on_char = function() return { trigger = "secret", replacement = "output", backspace_count = 1 } end },
+					is_waiting = function() return false end, on_char = function() return { trigger = "secret", replacement = "output", backspace_count = 1 } end },
 				injector = { _is_injecting = function() return false end, _begin_injection = function() end,
 					_end_injection = function() return {} end, inject = function() calls = calls + 1; return { ok = false } end },
 			}, { __index = _G })
@@ -68,7 +68,7 @@ helpers.describe("Main retains the ordinary expansion target", function()
 				keystats = { is_unrecorded_app = function() return false end, suppress = function() end,
 					unsuppress = function() end, on_keydown = function() end, record_roi_text = function() end,
 					discard_roi = function() end, record_roi_key = function() end },
-				engine = { on_char = function() return { trigger = "SECRET-TRIGGER", is_private = true,
+				engine = { is_waiting = function() return false end, on_char = function() return { trigger = "SECRET-TRIGGER", is_private = true,
 					replacement = "secret", expander_gap_ms = 2000 } end },
 				injector = { _is_injecting = function() return false end },
 			}, { __index = _G })
@@ -109,7 +109,7 @@ helpers.describe("Main retains the ordinary expansion target", function()
 					keystats = { is_password_app = function() return false end, is_unrecorded_app = function() return false end, suppress = function() end,
 						unsuppress = function() end, on_keydown = function() end, record_roi_text = function() end,
 					discard_roi = function() end, record_roi_key = function() end },
-					engine = { reset = function() end, on_char = function()
+					engine = { reset = function() end, is_waiting = function() return false end, on_char = function()
 						return { trigger = "btw", replacement = "☃", backspace_count = 3 }
 					end },
 					Logger = logger,

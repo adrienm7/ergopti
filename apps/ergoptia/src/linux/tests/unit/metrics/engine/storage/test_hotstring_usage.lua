@@ -26,10 +26,10 @@ end
 
 helpers.describe("hotstring usage read (Linux)", function()
 	helpers.it("(hotstring-ranking) counts a sealed store by range and application", function()
-		with_folder(function(start)
+		with_folder(function(start, _, create)
 			local keystats, writer, vault = start()
 			local device = keystats.ledger_status().device_id
-			assert(vault.keyring().create())
+			create(vault)
 			assert(writer.insert_hotstring_events(device, {
 				fired(TRIGGER, "2026-01-01", "editor", "magickey"), fired(TRIGGER, "2026-01-02", "editor", "magickey"),
 				fired(TRIGGER, "2026-01-02", "browser", "magickey"), fired(TRIGGER, "2026-01-03", "editor", "magickey"),
@@ -43,7 +43,7 @@ helpers.describe("hotstring usage read (Linux)", function()
 	end)
 
 	helpers.it("(hotstring-ranking) counts every row once across pages", function()
-		with_folder(function(start)
+		with_folder(function(start, _, create)
 			local keystats, writer = start()
 			local page_rows = require("core.timing.engine.timings").count("keystats", "hotstring_usage_page_rows")
 			local device, left = keystats.ledger_status().device_id, page_rows + 1
@@ -60,9 +60,9 @@ helpers.describe("hotstring usage read (Linux)", function()
 	end)
 
 	helpers.it("(hotstring-ranking) a locked vault counts what it cannot open and logs no line per row", function()
-		with_folder(function(start)
+		with_folder(function(start, _, create)
 			local keystats, writer, vault = start()
-			assert(vault.keyring().create())
+			create(vault)
 			assert(writer.insert_hotstring_events(keystats.ledger_status().device_id,
 				{ fired(TRIGGER, "2026-01-01", "editor", "magickey"), fired(TRIGGER, "2026-01-01", "editor", "magickey") }))
 			keystats = start(true)

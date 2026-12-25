@@ -362,8 +362,8 @@
 			}
 		},
 		{
-			"id": "identity-does-not-mask-a-higher-priority-rule",
-			"description": "A shorter entry of a higher priority still beats the identity.",
+			"id": "identity-masks-a-shorter-rule-of-higher-priority",
+			"description": "The longer identity masks a shorter entry whatever its priority.",
 			"records": [
 				{
 					"trigger": "prochaine",
@@ -388,8 +388,15 @@
 			],
 			"expected": {
 				"overrides": [],
-				"masks": [],
-				"line": ""
+				"masks": [
+					{
+						"trigger": "prochaine",
+						"label": "french_autocorrection.typos",
+						"hidden": "aine",
+						"hidden_label": "personal.mine"
+					}
+				],
+				"line": "Hotstring collisions: 0 overridden, 1 masked; 'prochaine' french_autocorrection.typos masks 'aine' personal.mine (mask)."
 			}
 		},
 		{

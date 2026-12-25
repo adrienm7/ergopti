@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- Replays the shared collision_priority_vectors.json corpus through the real
 --- registry and expander (try_expand, which runs the typed-character arbitration
---- the event tap runs, Expander.expand_typed), with a virtual screen fed by the
+--- the event tap runs, Expander.expand_typed; expand_magic for the magic key), with a virtual screen fed by the
 --- replacement transaction. The tap owns the completing event, so a key that
 --- fires nothing is what reaches the application. The same corpus runs on
 --- Windows (test_collision_priority.ahk) and Linux (test_collision_priority.lua).
@@ -28,8 +28,9 @@ end
 
 --- Builds a live registry and expander with the OS-facing collaborators stubbed.
 --- @param vector table One corpus vector.
+--- @param magic string|nil The magic key, ★ by default.
 --- @return table state, table expander, table view
-local function fresh_engine(vector)
+local function fresh_engine(vector, magic)
 	package.loaded["core.ui.ui.tooltip"]        = { hide = function() end, hide_forced = function() end }
 	package.loaded["metrics.engine"] = {
 		notify_synthetic = function() end,
@@ -47,7 +48,7 @@ local function fresh_engine(vector)
 
 	local Registry = require("hotstrings.engine.expander.registry")
 	local Expander = require("hotstrings.engine.expander.expander")
-	local state = State.new({ trigger_char = "\xe2\x98\x85", expansion_delay = 0.4 }, {})
+	local state = State.new({ trigger_char = magic or "\xe2\x98\x85", expansion_delay = 0.4 }, {})
 	Registry.init(state)
 	Expander.init(state, Registry, {
 		update_preview  = function() end,
@@ -64,6 +65,8 @@ local function fresh_engine(vector)
 			final_result             = rule.final_result == true,
 			is_case_sensitive        = rule.case_sensitive == true,
 			is_case_sensitive_strict = rule.case_sensitive == true,
+			action                   = rule.action,
+			erase_trigger            = rule.erase_trigger,
 		})
 	end
 	Registry.sort_mappings()
@@ -77,6 +80,9 @@ local function fresh_engine(vector)
 	end
 
 	local view = { screen = "" }
+	package.loaded["hotstrings.engine.action_runner"] = {
+		run = function() view.screen = view.screen .. "⟦run⟧" end,
+	}
 	local typed
 	require("hotstrings.engine.expander.utils").emit_text = function(text)
 		typed = text
@@ -99,15 +105,50 @@ local function fresh_engine(vector)
 	return state, Expander, view
 end
 
+local BACKSPACE = "\8"
+local LAST_CODEPOINT = "[%z\1-\127\194-\244][\128-\191]*$"
+
 --- Types a vector and returns what the application shows.
 --- @param vector table One corpus vector.
+--- @param magic string|nil A key that takes the magic key's own path.
 --- @return string screen
-local function replay(vector)
-	local _, expander, view = fresh_engine(vector)
+local function replay(vector, magic)
+	local state, expander, view = fresh_engine(vector, magic)
+	local function press(ch)
+		if ch ~= magic then return expander.try_expand(ch, false) == true end
+		local before = state.buffer
+		local offered = expander.resolve_magic_action(before)
+		state.buffer = before .. ch
+		local fired = expander.expand_magic(ch, 1)
+		-- The bubble asked this question before the key. A word to protect has no row:
+		-- its letters only come back.
+		helpers.assert_eq(offered ~= nil and (offered.winner ~= nil or offered.over ~= nil), fired,
+			"the preview must agree with the key")
+		return fired
+	end
 	for ch in vector.typed:gmatch("[%z\1-\127\194-\244][\128-\191]*") do
-		if expander.try_expand(ch, false) ~= true then view.screen = view.screen .. ch end
+		if ch == BACKSPACE then
+			-- What the keymap does with a Backspace that undoes nothing.
+			view.screen, state.buffer = (view.screen:gsub(LAST_CODEPOINT, "", 1)), (state.buffer:gsub(LAST_CODEPOINT, "", 1))
+		elseif not press(ch) then
+			view.screen = view.screen .. ch
+		end
 	end
 	return view.screen
+end
+
+--- The last letter of a vector's longest trigger, when every rule fires at once: as
+--- the magic key, which has its own path, it must give the same screen.
+--- @param vector table One corpus vector.
+--- @return string|nil
+local function last_key_of_the_longest(vector)
+	local longest = ""
+	for _, rule in ipairs(vector.rules) do
+		if not rule.auto then return nil end
+		if #rule.trigger > #longest then longest = rule.trigger end
+	end
+	local key = longest:match(LAST_CODEPOINT)
+	return key ~= " " and key or nil
 end
 
 local CORPUS = load_corpus()
@@ -121,5 +162,11 @@ helpers.describe("macOS expander: the shared collision_priority_vectors.json cor
 		helpers.it(vector.id .. " (hotstring-collision-priority)", function()
 			helpers.assert_eq(replay(vector), vector.expect_screen, vector.description)
 		end)
+		local magic = last_key_of_the_longest(vector)
+		if magic then
+			helpers.it(vector.id .. ", its last key being the magic key", function()
+				helpers.assert_eq(replay(vector, magic), vector.expect_screen, vector.description)
+			end)
+		end
 	end
 end)

@@ -10,6 +10,8 @@ that every path and npm script a recipe names exists.
 - [Add a language](add-a-language.md): a new locale of the app's interface.
 - [Add a layout](add-a-layout.md): a keyboard layout in the downloadable
   registry.
+- [Change a data format](change-a-format.md): the layout source or a catalog,
+  its version and its migration.
 - [Change the social preview picture](../../tools/social-preview/README.md): the
   image shown for a link to the repository or the website.
 - [Publish a package](publish-a-package.md): a module released on npm or PyPI.

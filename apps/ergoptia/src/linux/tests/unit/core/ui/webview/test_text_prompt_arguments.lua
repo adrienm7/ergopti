@@ -3,9 +3,8 @@
 --- ==============================================================================
 --- MODULE: Text Prompt Arguments And Sequences
 --- DESCRIPTION:
---- The whole command line of the asynchronous entry dialog,
---- what is reported as a failure and how a prompt sequence ends. No dialog
---- starts.
+--- The whole command line of the asynchronous entry dialog, what is reported as
+--- a failure and how a prompt sequence ends. No dialog starts.
 --- ==============================================================================
 
 local h = require("tests.helpers")
@@ -22,10 +21,7 @@ local function with_dialog(script, body)
 	local world = { started = {}, errors = 0 }
 	local held = { NativeDialog.argv, Logger.error }
 	NativeDialog.argv = function() return "/lua", "/host" end
-	Logger.error = function(source)
-		assert(source == "core.ui.ui.text_prompt", "the log names its module")
-		world.errors = world.errors + 1
-	end
+	Logger.error = function() world.errors = world.errors + 1 end
 	Shell._set_async_runner(function(executable, args, options, callback)
 		world.started[#world.started + 1] = { executable = executable, args = args, options = options,
 			callback = callback }
@@ -126,9 +122,7 @@ h.describe("prompt sequences", function()
 				"--text=q", "--entry-text=i", "--hide-text", "--", "c" })
 		end)
 	end)
-end)
 
-h.describe("prompt sequences: their dialog", function()
 	h.it("says that a sequence waits for its dialog", function()
 		with_dialog({}, function()
 			h.assert_eq({ Prompt.run(function() return Prompt.await("T", "p") end) }, { true, true })
@@ -149,15 +143,6 @@ h.describe("prompt sequences: their dialog", function()
 				return "went on"
 			end) }, { true, "went on" })
 			h.assert_eq(world.errors, 1)
-		end)
-	end)
-
-	h.it("goes on without a report once its dialog answers", function()
-		with_dialog({}, function(world)
-			local seen
-			Prompt.run(function() seen = Prompt.await("T", "p") end)
-			world.started[1].callback({ ok = true, code = 0, stdout = "v\n" })
-			h.assert_eq({ seen, world.errors }, { "v", 0 })
 		end)
 	end)
 

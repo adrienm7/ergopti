@@ -30,7 +30,7 @@ local function manager()
 		tap_actions = function() return {} end,
 		key_catalog = function()
 			return require("tap_hold.engine.key_catalog").load(
-				require("core.fs.engine.paths").shared("tap_hold/data/defaults.toml"), "linux")
+				require("core.fs.engine.paths").shared("tap_hold/data/defaults.toml"), "linux", require("core.fs.engine.file_head").read)
 		end,
 		global_seconds = function() return 0.2 end,
 		one_shot_timeout_ms = function() return 1000 end,

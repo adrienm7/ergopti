@@ -57,6 +57,10 @@ function pointsAtEnd(text: string, units: number): number {
 function typeKeys(matcher: HotstringMatcher, keys: string[], line = '') {
 	let last = null;
 	for (const key of keys) {
+		if (key === '\b') {
+			line = line.slice(0, -1);
+			continue;
+		}
 		last = matcher.match(line, key);
 		if (last) {
 			line = line.slice(0, line.length - last.deleteCount) + last.insert;
@@ -237,6 +241,7 @@ describe('collision_priority_vectors.json contract', () => {
 		word_start: boolean;
 		priority: number;
 		case_sensitive?: boolean;
+		action?: string;
 	}
 	interface Session {
 		id: string;
@@ -245,9 +250,14 @@ describe('collision_priority_vectors.json contract', () => {
 		start_unknown?: boolean;
 		expect_screen: string;
 	}
-	// The web reads the whole line, and has no rule that holds another back.
+	// The web reads the whole line, and has no chain, final result nor action.
+	const ABSENT = new Set([
+		'same-length-final-end-rule-holds-back-the-immediate-one',
+		'final-short-rule-leaves-nothing-to-chain',
+		'short-one-in-a-cascade'
+	]);
 	const absent = (v: Session) =>
-		v.start_unknown === true || v.id === 'final-end-rule-holds-back-a-longer-immediate-rule';
+		v.start_unknown === true || ABSENT.has(v.id) || v.rules.some((rule) => rule.action);
 	for (const v of corpus('collision_priority_vectors.json').vectors as unknown as Session[]) {
 		const run = absent(v) ? it.skip : it;
 		run(v.id, () => {

@@ -483,7 +483,7 @@
 				"metrics.private_filter_enabled",
 				"metrics.secure_filter_enabled",
 				"metrics.system_auth_filter_enabled",
-				"metrics.encrypt",
+				"metrics.never_clear",
 				"metrics.wpm_widget_visible",
 				"metrics.wpm_widget_colors",
 				"metrics.wpm_widget_graph",
@@ -1315,6 +1315,20 @@
 				"apps/ergoptia/src/linux/tests/unit/layouts/engine/emulation/test_number_row_policy.lua",
 				"apps/ergoptia/src/_shared/tests/lua/layouts/number_row_policy_contract.lua",
 				"apps/ergoptia/src/linux/menu/ui/builder/builder.lua"
+			]
+		},
+		"layout.shortcut_layout": {
+			"registered": "yes",
+			"production_caller": "yes",
+			"persisted": "yes",
+			"applied": "yes",
+			"hardware_proven": "no",
+			"proof_tier": "unit",
+			"intentional": true,
+			"evidence": [
+				"{ergoptia.linux}/tests/unit/menu/structure/test_layout_emulation_choice.lua",
+				"{ergoptia.linux}/tests/unit/layouts/engine/registry/test_emulation.lua",
+				"{ergoptia.linux}/layouts/ui/menu/layouts.lua"
 			]
 		},
 		"layout.number_row_reorder_edges": {

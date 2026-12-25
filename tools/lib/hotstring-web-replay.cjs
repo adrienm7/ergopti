@@ -70,7 +70,7 @@ function load(selected) {
 	const list = [];
 	for (const { group, file } of catalogueFiles()) {
 		const document = parse(fs.readFileSync(file, 'utf8'));
-		for (const section of document._meta.sections_order ?? []) {
+		for (const section of document._meta.sections_order) {
 			if (section === '-' || !selected(`${group}.${section}`)) continue;
 			for (const block of document[section] ?? [])
 				for (const [trigger, rule] of Object.entries(block)) list.push(hotstringOf(trigger, rule));

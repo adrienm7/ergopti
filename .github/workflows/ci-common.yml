@@ -1,9 +1,10 @@
 # .github/workflows/ci-common.yml
 #
 # Common lane: the shared JavaScript, property, mutation and formatting suites,
-# then the shared integration lots (generators, cross-driver projections,
-# installers, bundles and boots), then browser E2E, then both production sites
-# built, installed and judged. The E2E, Build and Install and launch stages
+# the shared integration lots (generators, cross-driver projections, installers,
+# bundles and boots), browser E2E and the build of both production sites start
+# together; the sites are then installed and judged, and the verdict requires every
+# stage. The E2E, Build and Install and launch stages
 # form the site chain, which runs only when the change impact plan says a
 # changed file reaches a site page or a shared UI window (input site); the
 # verdict accepts it skipped only when the persisted plan says so.
@@ -168,7 +169,6 @@ jobs:
   # a Unit lot; E2E admits the union of both stages, every check exactly once.
   common-integration:
     name: 'Integration tests'
-    needs: [shared-validation]
     runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:
@@ -260,16 +260,12 @@ jobs:
   # a red Integration still builds and publishes no site.
   common-e2e:
     name: 'E2E tests (Shared UI rendering)'
-    needs: [shared-validation]
     if: inputs.site
     # Pinned: the locked Playwright (1.58.2) supports Ubuntu up to 24.04, and
     # ubuntu-latest moved to 26.04 (2026-11), where its browser install refuses
     # the host. Return to ubuntu-latest with the Playwright upgrade that supports
     # 26.04 (tools/test/test-ubuntu-ci-acquisition.cjs reads its host check).
     runs-on: ubuntu-24.04
-    outputs:
-      site_matrix: ${{ steps.site-plan.outputs.matrix }}
-      site_metadata: ${{ steps.site-plan.outputs.metadata }}
     steps:
       - uses: actions/checkout@v4
 
@@ -439,6 +435,9 @@ jobs:
       - name: Test the shortcut sequence editor
         run: npm run test:browser:shortcut-sequences-editor
 
+      - name: Test the home row window
+        run: npm run test:browser:home-row
+
       - name: Test the keyboards editor
         run: npm run test:browser:keyboards-editor
 
@@ -454,17 +453,12 @@ jobs:
       - name: Test the social preview picture
         run: npm run test:browser:social-preview
 
-      - name: Plan both production site targets
-        id: site-plan
-        run: node tools/ci/site-matrix.cjs plan
-
   # The layout editor page's walk alone took 14.5 of the 29 minutes the shared
   # UI job lasted (run 49261451964), the longest stage of the run's critical
   # path. It runs in a job of its own in the same E2E column, beside the other
   # shared UI tests, and Build waits for both.
   common-e2e-studio:
     name: 'E2E tests (Studio layout editor)'
-    needs: [shared-validation]
     if: inputs.site
     # Pinned like the shared UI job: the locked Playwright (1.58.2) supports
     # Ubuntu up to 24.04 (tools/test/test-ubuntu-ci-acquisition.cjs).
@@ -490,23 +484,47 @@ jobs:
       - name: Test shared layout editor page
         run: npm run test:browser:layout-editor
 
+  # Which production sites Build makes. It waits for no test: every stage before
+  # Install and launch starts with the lane, and the verdict requires each of them.
+  common-site-plan:
+    name: 'Build (Site plan)'
+    if: inputs.site
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      site_matrix: ${{ steps.site-plan.outputs.matrix }}
+      site_metadata: ${{ steps.site-plan.outputs.metadata }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.node-version'
+          cache: 'npm'
+
+      - run: npm ci
+
+      - name: Plan both production site targets
+        id: site-plan
+        run: node tools/ci/site-matrix.cjs plan
+
   common-build:
     name: 'Build'
-    needs: [common-e2e, common-e2e-studio, common-integration]
+    needs: [common-site-plan]
     runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:
       fail-fast: false
-      matrix: ${{ fromJSON(needs.common-e2e.outputs.site_matrix) }}
+      matrix: ${{ fromJSON(needs.common-site-plan.outputs.site_matrix) }}
     outputs:
       site_matrix: ${{ steps.site-plan.outputs.matrix }}
       site_metadata: ${{ steps.site-plan.outputs.metadata }}
       site_a11y_matrix: ${{ steps.site-plan.outputs.a11y_matrix }}
     env:
       SITE_LOT: ${{ matrix.lot }}
-      SITE_METADATA: ${{ needs.common-e2e.outputs.site_metadata }}
-      ERGOPTI_SITE_TARGET: ${{ fromJSON(needs.common-e2e.outputs.site_metadata)[matrix.lot].target }}
-      BASE_PATH: ${{ fromJSON(needs.common-e2e.outputs.site_metadata)[matrix.lot].base_path }}
+      SITE_METADATA: ${{ needs.common-site-plan.outputs.site_metadata }}
+      ERGOPTI_SITE_TARGET: ${{ fromJSON(needs.common-site-plan.outputs.site_metadata)[matrix.lot].target }}
+      BASE_PATH: ${{ fromJSON(needs.common-site-plan.outputs.site_metadata)[matrix.lot].base_path }}
       ERGOPTI_SITE_SOURCE_SHA: ${{ github.sha }}
     steps:
       - uses: actions/checkout@v4
@@ -721,7 +739,15 @@ jobs:
   # only, so it needs no browser.
   common-site-judge:
     name: 'Install and launch (Site accessibility judge)'
-    needs: [common-site-a11y, common-testbuild, common-site-geometry]
+    # Its success stands for every stage of the site chain (job-ledger.cjs).
+    needs:
+      - shared-validation
+      - common-integration
+      - common-e2e
+      - common-e2e-studio
+      - common-site-a11y
+      - common-testbuild
+      - common-site-geometry
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -761,9 +787,11 @@ jobs:
   common-verdict:
     name: 'Verdict (All mandatory results)'
     needs:
+      - shared-validation
       - common-integration
       - common-e2e
       - common-e2e-studio
+      - common-site-plan
       - common-build
       - common-site-a11y
       - common-testbuild
@@ -777,7 +805,7 @@ jobs:
     env:
       COMMON_PLAN: ${{ inputs.common_plan }}
       COMMON_SCOPE: ${{ inputs.common_scope }}
-      COMMON_PREDECESSOR_RESULT: ${{ needs.common-integration.result }}
+      COMMON_PREDECESSOR_RESULT: ${{ needs.shared-validation.result == 'success' && needs.common-integration.result || needs.shared-validation.result }}
       SITE_PREDECESSOR_RESULT: ${{ needs.common-site-judge.result }}
       GH_TOKEN: ${{ github.token }}
       ERGOPTI_DEV_RELEASE_RELEASE: ${{ inputs.release }}

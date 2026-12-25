@@ -1,0 +1,1182 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "linux",
+			"mutate": [
+				"{ergoptia.shared}/menu/**/*.lua",
+				"{ergoptia.shared}/tray/**/*.lua",
+				"!{ergoptia.shared}/menu/**/_generated/**",
+				"{ergoptia.linux}/menu/**/*.lua",
+				"{ergoptia.linux}/tray/**/*.lua"
+			]
+		},
+		{
+			"lane": "macos",
+			"mutate": [
+				"{ergoptia.shared}/menu/**/*.lua",
+				"{ergoptia.shared}/tray/**/*.lua",
+				"!{ergoptia.shared}/menu/**/_generated/**",
+				"{ergoptia.macos}/menu/**/*.lua",
+				"{ergoptia.macos}/tray/**/*.lua"
+			]
+		}
+	],
+	"equivalents": [
+		{
+			"file": "{ergoptia.linux}/tray/adapters/appindicator.lua",
+			"source": "local _glib_wait = { native = nil, context = nil, fds = nil, capacity = 0, count = 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "count is written by the wait query before anything reads it."
+		},
+		{
+			"file": "{ergoptia.linux}/tray/adapters/appindicator.lua",
+			"source": "if not ok_cdef and not tostring(cdef_err):find(\"redefin\", 1, true) then",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The searched text has no pattern character, so a plain and a pattern search answer alike."
+		},
+		{
+			"file": "{ergoptia.linux}/tray/adapters/appindicator.lua",
+			"source": "return \"plain\"",
+			"original": "\"plain\"",
+			"replacement": "nil",
+			"reason": "The plain row kind is only compared with another result of the same function."
+		},
+		{
+			"file": "{ergoptia.linux}/tray/adapters/appindicator.lua",
+			"source": "return \"plain\"",
+			"original": "\"plain\"",
+			"replacement": "\"\"",
+			"reason": "The plain row kind is only compared with another result of the same function."
+		},
+		{
+			"file": "{ergoptia.linux}/tray/adapters/appindicator.lua",
+			"source": "for index = 1, 2 do",
+			"original": "2",
+			"replacement": "3",
+			"reason": "fill_ids holds two entries at most; a third slot is nil and skipped."
+		},
+		{
+			"file": "{ergoptia.linux}/tray/adapters/appindicator.lua",
+			"source": "image_failure(\"type:\" .. type(image), \"Menu row '%s' carries a %s image, not a PNG path; it is shown without it.\",",
+			"original": "\"type:\"",
+			"replacement": "\"\"",
+			"reason": "The key only needs to differ from the file: and export: keys, which it does without prefix."
+		},
+		{
+			"file": "{ergoptia.linux}/tray/adapters/appindicator.lua",
+			"source": "_menu_actions = {}",
+			"original": "_menu_actions = {}",
+			"replacement": "do end",
+			"reason": "Action ids are never reused, so keeping the released ids only clears nothing twice."
+		},
+		{
+			"file": "{ergoptia.linux}/tray/adapters/menu.lua",
+			"source": "local _icon_missing = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The flag is assigned by the icon lookup before every read."
+		},
+		{
+			"file": "{ergoptia.linux}/tray/adapters/menu.lua",
+			"source": "_backend = nil",
+			"original": "_backend = nil",
+			"replacement": "do end",
+			"reason": "The backend is already nil on this path: it is only set after the step that failed."
+		},
+		{
+			"file": "{ergoptia.linux}/tray/adapters/menu.lua",
+			"source": "_description = nil",
+			"original": "_description = nil",
+			"replacement": "do end",
+			"reason": "The description is assigned again before the next comparison once a tray is shown."
+		},
+		{
+			"file": "{ergoptia.linux}/tray/adapters/status_notifier_host.lua",
+			"source": "if not ok_cdef and not tostring(cdef_err):find(\"redefin\", 1, true) then",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The searched text has no pattern character, so a plain and a pattern search answer alike."
+		},
+		{
+			"file": "{ergoptia.linux}/menu/ui/builder/builder.lua",
+			"source": "if not ok_mm or type(ManifestMenu) ~= \"table\" then ManifestMenu = nil end",
+			"original": "not ok_mm or type(ManifestMenu) ~= \"table\"",
+			"replacement": "false",
+			"reason": "Every later read tests for a table or goes through the captured facade, which refuses a non-table as nil."
+		},
+		{
+			"file": "{ergoptia.linux}/menu/ui/builder/builder.lua",
+			"source": "if not ok_mm or type(ManifestMenu) ~= \"table\" then ManifestMenu = nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Every later read tests for a table or goes through the captured facade, which refuses a non-table as nil."
+		},
+		{
+			"file": "{ergoptia.linux}/menu/ui/builder/builder.lua",
+			"source": "if not ok_mm or type(ManifestMenu) ~= \"table\" then ManifestMenu = nil end",
+			"original": "ManifestMenu = nil",
+			"replacement": "do end",
+			"reason": "Every later read tests for a table or goes through the captured facade, which refuses a non-table as nil."
+		},
+		{
+			"file": "{ergoptia.linux}/menu/ui/builder/builder.lua",
+			"source": "if not header_facade_current() or type(root) ~= \"table\" or getmetatable(root) ~= nil then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The facade and the root metatable are read again by current() before any header row is returned."
+		},
+		{
+			"file": "{ergoptia.linux}/menu/ui/builder/builder.lua",
+			"source": "if not header or type(header_current) ~= \"function\" or not header_current() then return {} end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "current() ran as the last step of the header build, so the receipt cannot have gone stale yet."
+		},
+		{
+			"file": "{ergoptia.linux}/menu/ui/builder/builder.lua",
+			"source": "if not separator_facade_current() then return {} end",
+			"original": "not separator_facade_current()",
+			"replacement": "false",
+			"reason": "The facade is read again right after get_array, before anything is published."
+		},
+		{
+			"file": "{ergoptia.linux}/menu/ui/builder/builder.lua",
+			"source": "if not separator_facade_current() then return {} end",
+			"original": "{}",
+			"replacement": "nil",
+			"reason": "The facade is read again right after get_array, before anything is published."
+		},
+		{
+			"file": "{ergoptia.linux}/menu/ui/builder/dialogs.lua",
+			"source": "local printed = tostring(output or \"\"):gsub(\"[\\r\\n]+$\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A missing output only differs from a button whose label is the word mutated; none is."
+		},
+		{
+			"file": "{ergoptia.linux}/menu/ui/builder/quit.lua",
+			"source": "if not ok_mm or type(ManifestMenu) ~= \"table\" then ManifestMenu = nil end",
+			"original": "not ok_mm or type(ManifestMenu) ~= \"table\"",
+			"replacement": "false",
+			"reason": "An unreachable shared tree leaves the builder with no header, and command_row raises on a string as on nil."
+		},
+		{
+			"file": "{ergoptia.linux}/menu/ui/builder/quit.lua",
+			"source": "if not ok_mm or type(ManifestMenu) ~= \"table\" then ManifestMenu = nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "An unreachable shared tree leaves the builder with no header, and command_row raises on a string as on nil."
+		},
+		{
+			"file": "{ergoptia.linux}/menu/ui/builder/quit.lua",
+			"source": "if not ok_mm or type(ManifestMenu) ~= \"table\" then ManifestMenu = nil end",
+			"original": "ManifestMenu = nil",
+			"replacement": "do end",
+			"reason": "An unreachable shared tree leaves the builder with no header, and command_row raises on a string as on nil."
+		},
+		{
+			"file": "{ergoptia.linux}/menu/ui/builder/rebuild_owner.lua",
+			"source": "local generation, published, dirty, stopped, pumping = 0, nil, false, false, false",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The generation is only compared with other generations, never with a fixed number."
+		},
+		{
+			"file": "{ergoptia.linux}/menu/ui/builder/rebuild_owner.lua",
+			"source": "local reloads = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The reload count is only compared with an earlier reading of itself."
+		},
+		{
+			"file": "{ergoptia.linux}/menu/ui/builder/rebuild_owner.lua",
+			"source": "if on_error then pcall(on_error, reason) end",
+			"original": "on_error",
+			"replacement": "true",
+			"reason": "pcall of a nil port fails inside pcall, which is the same silence."
+		},
+		{
+			"file": "{ergoptia.linux}/menu/ui/builder/rebuild_owner.lua",
+			"source": "assert(type(items) == \"table\" and not ancestors[items], \"menu tree must be acyclic\")",
+			"original": "\"menu tree must be acyclic\"",
+			"replacement": "\"\"",
+			"reason": "The raised text is discarded: pump reports build-refused whatever it says."
+		},
+		{
+			"file": "{ergoptia.linux}/menu/ui/builder/rebuild_owner.lua",
+			"source": "generation, dirty = generation + 1, true",
+			"original": "+",
+			"replacement": "-",
+			"reason": "A generation only has to differ from every earlier one."
+		},
+		{
+			"file": "{ergoptia.linux}/menu/ui/builder/rebuild_owner.lua",
+			"source": "generation, dirty = generation + 1, true",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A generation only has to differ from every earlier one."
+		},
+		{
+			"file": "{ergoptia.linux}/menu/ui/builder/rebuild_owner.lua",
+			"source": "reloads = reloads + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A reload only has to make the count larger than the one a row captured."
+		},
+		{
+			"file": "{ergoptia.linux}/menu/ui/builder/reload.lua",
+			"source": "if not ok_mm or type(ManifestMenu) ~= \"table\" then ManifestMenu = nil end",
+			"original": "not ok_mm or type(ManifestMenu) ~= \"table\"",
+			"replacement": "false",
+			"reason": "An unreachable shared tree leaves the builder with no header, and command_row raises on a string as on nil."
+		},
+		{
+			"file": "{ergoptia.linux}/menu/ui/builder/reload.lua",
+			"source": "if not ok_mm or type(ManifestMenu) ~= \"table\" then ManifestMenu = nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "An unreachable shared tree leaves the builder with no header, and command_row raises on a string as on nil."
+		},
+		{
+			"file": "{ergoptia.linux}/menu/ui/builder/reload.lua",
+			"source": "if not ok_mm or type(ManifestMenu) ~= \"table\" then ManifestMenu = nil end",
+			"original": "ManifestMenu = nil",
+			"replacement": "do end",
+			"reason": "An unreachable shared tree leaves the builder with no header, and command_row raises on a string as on nil."
+		},
+		{
+			"file": "{ergoptia.linux}/menu/ui/builder/shortcut_hint.lua",
+			"source": "if type(template) ~= \"string\" or not template:find(\"{1}\", 1, true) or not template:find(\"{2}\", 1, true) then",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The searched text has no pattern character, so a plain and a pattern search answer alike."
+		},
+		{
+			"file": "{ergoptia.linux}/menu/ui/command.lua",
+			"source": "local at = template:find(\"{1}\", 1, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The searched text has no pattern character, so a plain and a pattern search answer alike."
+		},
+		{
+			"file": "{ergoptia.linux}/menu/ui/transactions/uninstall.lua",
+			"source": "or (other == folder and other_index < index)) then",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "other_index ~= index is already required, so less-than and less-or-equal agree."
+		},
+		{
+			"file": "{ergoptia.linux}/menu/ui/transactions/uninstall.lua",
+			"source": "local stat = read(\"/proc/self/stat\") or \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither an empty text nor the word mutated matches the stat pattern."
+		},
+		{
+			"file": "{ergoptia.linux}/menu/ui/transactions/uninstall.lua",
+			"source": "for value in (fields or \"\"):gmatch(\"%S+\") do values[#values + 1] = value end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither an empty text nor the word mutated yields a twentieth field."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/click_intent.lua",
+			"source": "if type(title) == \"string\" then return title end",
+			"original": "type(title) == \"string\"",
+			"replacement": "false",
+			"reason": "tostring returns a string unchanged; the early return only spares the pcall."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/click_intent.lua",
+			"source": "if type(title) == \"string\" then return title end",
+			"original": "\"string\"",
+			"replacement": "\"\"",
+			"reason": "tostring returns a string unchanged; the early return only spares the pcall."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/click_intent.lua",
+			"source": "if type(title) == \"userdata\" or type(title) == \"table\" then",
+			"original": "type(title) == \"userdata\" or type(title) == \"table\"",
+			"replacement": "true",
+			"reason": "The pcall already contains a value that has no getString, and tostring follows."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/frames/magic_frame.lua",
+			"source": "if type(index) ~= \"number\" or index % 1 ~= 0 or index < 1 or index > #snapshot.rows then return false end",
+			"original": "type(index) ~= \"number\" or index % 1 ~= 0 or index < 1 or index > #snapshot.rows",
+			"replacement": "false",
+			"reason": "An extra key also fails the slot count, and a missing row fails the identity loop."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/frames/magic_frame.lua",
+			"source": "if type(index) ~= \"number\" or index % 1 ~= 0 or index < 1 or index > #snapshot.rows then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "An extra key also fails the slot count, and a missing row fails the identity loop."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/frames/magic_frame.lua",
+			"source": "if slots ~= #snapshot.rows then return false end",
+			"original": "slots ~= #snapshot.rows",
+			"replacement": "false",
+			"reason": "The index check above and the identity loop below refuse the same frames."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/frames/personal_info_source.lua",
+			"source": "if type(modules) ~= \"table\" or rawget(modules, \"menu.engine.manifest_menu\") ~= renderer",
+			"original": "or",
+			"replacement": "and",
+			"reason": "current() runs these checks again before anything is returned."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/frames/personal_info_source.lua",
+			"source": "or rawget(root, \"personal_info_editor_frame\") ~= source or rawget(source, 1) == nil then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "current() runs these checks again before anything is returned."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/frames/personal_info_source.lua",
+			"source": "for index in next, source do if index ~= 1 then return nil end end",
+			"original": "index ~= 1",
+			"replacement": "false",
+			"reason": "current() runs these checks again before anything is returned."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/frames/personal_info_source.lua",
+			"source": "if not allowed[key] then return nil end",
+			"original": "not allowed[key]",
+			"replacement": "false",
+			"reason": "current() runs these checks again before anything is returned."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/frames/personal_info_source.lua",
+			"source": "if count ~= 5 then return nil end",
+			"original": "count ~= 5",
+			"replacement": "false",
+			"reason": "current() runs these checks again before anything is returned."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/frames/personal_info_source.lua",
+			"source": "or rawget(platforms, 1) ~= \"hs\" or rawget(platforms, 2) ~= \"linux\" then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "current() runs these checks again before anything is returned."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/frames/personal_info_source.lua",
+			"source": "for index in next, platforms do if index ~= 1 and index ~= 2 then return nil end end",
+			"original": "index ~= 1 and index ~= 2",
+			"replacement": "false",
+			"reason": "current() runs these checks again before anything is returned."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/frames/parent_source.lua",
+			"source": "if not ok then return nil end",
+			"original": "not ok",
+			"replacement": "false",
+			"reason": "A failed reader leaves an error text as root, which the next table check refuses alike."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/row_dialect.lua",
+			"source": "if type(index) ~= \"number\" or index % 1 ~= 0 or index < 1 then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "An index the second test would refuse also breaks the count or the row loop."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/row_dialect.lua",
+			"source": "if count ~= maximum then return nil end",
+			"original": "count ~= maximum",
+			"replacement": "false",
+			"reason": "A hole inside the count is a nil row, which the row loop refuses."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/row_dialect.lua",
+			"source": "active[list] = true",
+			"original": "active[list] = true",
+			"replacement": "do end",
+			"reason": "A cycle is also refused by the depth limit."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/row_dialect.lua",
+			"source": "active[list] = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A cycle is also refused by the depth limit."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/row_dialect.lua",
+			"source": "if title ~= nil and type(title) ~= \"string\" or label ~= nil and type(label) ~= \"string\"",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A wrong title or label becomes the label and is refused by the later label test."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/row_dialect.lua",
+			"source": "or fn ~= nil and type(fn) ~= \"function\" or action ~= nil and type(action) ~= \"function\"",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A wrong fn or action is refused by the alias comparison or the later action test."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/row_dialect.lua",
+			"source": "or submenu ~= nil and type(submenu) ~= \"table\" then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A wrong submenu is refused by the alias comparison or the later items test."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/row_order.lua",
+			"source": "local unlisted = #rule(name) + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Any rank above every listed one gives the same order."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/row_order.lua",
+			"source": "return left_rank < right_rank",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The ranks were just compared equal and returned, so less-than and less-or-equal agree."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/wrap_preferences.lua",
+			"source": "if not dictionary(shortcuts, shapes) then return nil, false end",
+			"original": "nil, false",
+			"replacement": "nil",
+			"reason": "A nil second value is as false as false to the one caller test."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/wrap_preferences.lua",
+			"source": "if origin.source ~= content then",
+			"original": "origin.source ~= content",
+			"replacement": "true",
+			"reason": "Decoding the very same content again passes the identity checks it compares."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/native_presentation_core.lua",
+			"source": "if name ~= \"kind\" and name ~= \"title_key\" and name ~= \"platforms\" then return nil end",
+			"original": "name ~= \"kind\" and name ~= \"title_key\" and name ~= \"platforms\"",
+			"replacement": "false",
+			"reason": "An extra field also raises the field count above three."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/native_presentation_core.lua",
+			"source": "if fields ~= 3 then return nil end",
+			"original": "fields ~= 3",
+			"replacement": "false",
+			"reason": "The three fields were each required above and any fourth is refused in the loop."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/native_presentation_core.lua",
+			"source": "if type(index) ~= \"number\" or index % 1 ~= 0 or index < 1 or index > 3",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A slot this test lets through leaves a gap the density loop refuses."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/native_presentation_core.lua",
+			"source": "if type(index) ~= \"number\" or index % 1 ~= 0 or index < 1 or index > 3",
+			"original": "3",
+			"replacement": "4",
+			"reason": "A slot this test lets through leaves a gap the density loop refuses."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/native_presentation_core.lua",
+			"source": "if not source_ok or not owners_live() then return nil end",
+			"original": "not source_ok or not owners_live()",
+			"replacement": "false",
+			"reason": "A raising lookup leaves a text that is no declaration, and liveness is read again."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/native_presentation_core.lua",
+			"source": "if not source_ok or not owners_live() then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A raising lookup leaves a text that is no declaration, and liveness is read again."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/native_presentation_core.lua",
+			"source": "if not lookup_ok or not owners_live() then return false end",
+			"original": "not lookup_ok or not owners_live()",
+			"replacement": "false",
+			"reason": "A raising lookup leaves a text whose key differs from the captured one."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/native_presentation_core.lua",
+			"source": "if not lookup_ok or not owners_live() then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A raising lookup leaves a text whose key differs from the captured one."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/native_presentation_core.lua",
+			"source": "if type(Lookup) ~= \"function\" or type(Prepare) ~= \"function\" or not owners_current() then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The preparation runs protected and checks the same owners again."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/native_presentation_core.lua",
+			"source": "if type(Lookup) ~= \"function\" or type(Prepare) ~= \"function\" or not owners_current() then return nil end",
+			"original": "type(Lookup) ~= \"function\" or type(Prepare) ~= \"function\" or not owners_current()",
+			"replacement": "false",
+			"reason": "The preparation runs protected and checks the same owners again."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/native_presentation_core.lua",
+			"source": "or not owners_current() then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The preparation runs protected and checks the same owners again."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/native_presentation_core.lua",
+			"source": "local receipts = setmetatable({}, { __mode = \"k\" })",
+			"original": "\"k\"",
+			"replacement": "\"\"",
+			"reason": "The weak mode only lets the collector free receipts nobody holds."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/wrap_mutation.lua",
+			"source": "local claims = setmetatable({}, { __mode = \"k\" })",
+			"original": "\"k\"",
+			"replacement": "\"\"",
+			"reason": "The weak mode only lets the collector free claims nobody holds."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "if type(format) ~= \"string\" then return nil, false end",
+			"original": "nil, false",
+			"replacement": "nil",
+			"reason": "the found flag is only tested for truth by every caller, so nil and false behave alike"
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "if type(format) ~= \"string\" or type(values) ~= \"table\" or getmetatable(values) ~= nil then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "every caller passes a plain table of values, so the non-table and metatable clauses never decide"
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "local count, maximum = 0, 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "an empty value list is refused by count == 0 whatever the starting maximum, and keys are at least 1"
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "if type(key) ~= \"number\" or key < 1 or key % 1 ~= 0 or type(value) ~= \"string\" then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "both callers pass only positive integer keys with string values, so this check never rejects anything"
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "if type(key) ~= \"number\" or key < 1 or key % 1 ~= 0 or type(value) ~= \"string\" then return nil end",
+			"original": "type(key) ~= \"number\" or key < 1 or key % 1 ~= 0 or type(value) ~= \"string\"",
+			"replacement": "false",
+			"reason": "both callers pass only positive integer keys with string values, so this check never rejects anything"
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "if count == 0 or count ~= maximum then return nil end",
+			"original": "count == 0 or count ~= maximum",
+			"replacement": "false",
+			"reason": "every caller passes a non-empty dense list (checked before or a literal pair), so it never rejects"
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "if count == 0 or count ~= maximum then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "every caller passes a non-empty dense list (checked before or a literal pair), so it never rejects"
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "if values[argument] == nil then return nil end",
+			"original": "values[argument] == nil",
+			"replacement": "false",
+			"reason": "a missing value leaves the argument counter past count + 1, which the final check refuses anyway"
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "if type(title) ~= \"string\" or title == item.i18n or not title:find(\"{1}\", 1, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the braces and digit of {1} are literal in a Lua pattern, so plain and pattern search match alike"
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "local remainder = title:gsub(\"{1}\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the replacement text holds no brace, so the following brace scan of the remainder is unchanged"
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "or type(item.id) ~= \"string\" or item.id == \"\" or type(item.i18n) ~= \"string\" or item.i18n == \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "every path reaching this function already refused an empty or non-string i18n key"
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "or type(item.id) ~= \"string\" or item.id == \"\" or type(item.i18n) ~= \"string\" or item.i18n == \"\"",
+			"original": "or",
+			"replacement": "and",
+			"reason": "every path reaching this function already refused an empty or non-string i18n key"
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "for key in next, policy do if not fields[key] then return nil end; count = count + 1 end",
+			"original": "not fields[key]",
+			"replacement": "false",
+			"reason": "six keys with an unknown one among them leave a required field missing, refused by its own check"
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "or utf8_length(policy.format) == nil or caption_values(policy.format, { \"\", \"\" }) == nil then return nil end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the two probe values are only used to see whether the format consumes two strings; any string does"
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "if type(entry) ~= \"table\" then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "every caller hands over a table: non-records are filtered before the platform filter is asked"
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "if type(entry) ~= \"table\" then return false end",
+			"original": "type(entry) ~= \"table\"",
+			"replacement": "false",
+			"reason": "every caller hands over a table: non-records are filtered before the platform filter is asked"
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "local at = text:find(mark, 1, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the colon and full-width colon bytes hold no Lua pattern magic, so both searches match alike"
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "if at and (cut == nil or at < cut) then cut = at end",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "the two marks start with different bytes, so their positions are never equal"
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "return \"plain\"",
+			"original": "\"plain\"",
+			"replacement": "\"\"",
+			"reason": "the plain role is never compared by name: only live and unreasoned are tested"
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "return \"plain\"",
+			"original": "\"plain\"",
+			"replacement": "nil",
+			"reason": "the plain role is never compared by name: only live and unreasoned are tested"
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "return nil, nil",
+			"original": "nil, nil",
+			"replacement": "nil",
+			"reason": "a single nil and two nils assign the same values to the caller's two locals"
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "if type(root) ~= \"table\" then return refs end",
+			"original": "refs",
+			"replacement": "nil",
+			"reason": "a capability can only be missing when the root manifest was read as a table, so this is unreachable"
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "if type(root) ~= \"table\" then return refs end",
+			"original": "type(root) ~= \"table\"",
+			"replacement": "false",
+			"reason": "a capability can only be missing when the root manifest was read as a table, so this is unreachable"
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "return false, nil",
+			"original": "false, nil",
+			"replacement": "nil",
+			"reason": "the only caller reads the first return and drops the second when it is false"
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "depth = depth or 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "every call passes a depth, and choice rows nest one level, far below the depth bound"
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "depth = depth or 1",
+			"original": "depth = depth or 1",
+			"replacement": "do end",
+			"reason": "every call passes a depth, and choice rows nest one level, far below the depth bound"
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "if row.image ~= nil then entry.image = row.image end",
+			"original": "row.image ~= nil",
+			"replacement": "true",
+			"reason": "assigning a nil image to the new entry leaves it absent, exactly as skipping the assignment"
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "if type(index) ~= \"number\" or index % 1 ~= 0 or index < 1 then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "a non-positive or fractional index leaves a hole in 1..count, which is refused further down"
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "if count ~= maximum then return nil end",
+			"original": "count ~= maximum",
+			"replacement": "false",
+			"reason": "fewer keys than the highest index always leave a hole in 1..count, refused by the row check"
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "active[rows] = true",
+			"original": "active[rows] = true",
+			"replacement": "do end",
+			"reason": "a cyclic tree still ends at the depth bound with the same refusal, only later"
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "active[rows] = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "a cyclic tree still ends at the depth bound with the same refusal, only later"
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "policy[index] = { id = item.id, kind = item.kind, target = item.target or false, source = item,",
+			"original": "false",
+			"replacement": "true",
+			"reason": "the stored target flag is compared with the same expression on re-admission; only the id is used"
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "policy[index] = { id = item.id, kind = item.kind, target = item.target or false, source = item,",
+			"original": "or",
+			"replacement": "and",
+			"reason": "the stored target flag is compared with the same expression on re-admission; only the id is used"
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "platforms = item.platforms, platform_values = item.platforms and table.concat(item.platforms, \",\") or nil, unavailable = item.unavailable }",
+			"original": "\",\"",
+			"replacement": "\"\"",
+			"reason": "platform tokens are prefix-free and unique, so joining them without a comma stays unambiguous"
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "platform_values = item.platforms and table.concat(item.platforms, \",\") or nil, unavailable = item.unavailable }",
+			"original": "\",\"",
+			"replacement": "\"\"",
+			"reason": "platform tokens are prefix-free and unique, so joining them without a comma stays unambiguous"
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "if not current or current_source ~= source or #current ~= #policy or current_target ~= target then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "a changed length or target with the same source list is also caught by the row-by-row comparison"
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "if item.kind == \"command\" and row and (row.title == \"\" or row.title == \"-\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "a row titled empty or dash is already refused by the slot shape checks (only a title equal to the mutation sentinel differs)"
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "if item.kind == \"command\" and row and (row.title == \"\" or row.title == \"-\"",
+			"original": "\"-\"",
+			"replacement": "\"\"",
+			"reason": "a row titled empty or dash is already refused by the slot shape checks (only a title equal to the mutation sentinel differs)"
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "if item.kind == \"command\" and row and (row.title == \"\" or row.title == \"-\"",
+			"original": "or",
+			"replacement": "and",
+			"reason": "a row titled empty or dash is already refused by the slot shape checks (only a title equal to the mutation sentinel differs)"
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "local _, source_slot = caption_format(title, \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "only the found flag of the call is read; the substituted value is discarded"
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "if stand_in and rawget(item, \"label_prefix\") ~= nil then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "the stand-in always exists here (string label and reason keys) and the absent prefix is empty"
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "if stand_in and rawget(item, \"label_prefix\") ~= nil then",
+			"original": "stand_in and rawget(item, \"label_prefix\") ~= nil",
+			"replacement": "true",
+			"reason": "the stand-in always exists here (string label and reason keys) and the absent prefix is empty"
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "if rawget(item, \"label_prefix\") ~= nil then greyed.title = prefix .. greyed.title end",
+			"original": "rawget(item, \"label_prefix\") ~= nil",
+			"replacement": "true",
+			"reason": "an absent prefix is the empty string, so prepending it to the translated title changes nothing"
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "if rawget(item, \"label_prefix\") ~= nil then built.title = prefix .. built.title end",
+			"original": "rawget(item, \"label_prefix\") ~= nil",
+			"replacement": "true",
+			"reason": "an absent prefix is the empty string, so prepending it to the translated title changes nothing"
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "local ok, supplied = false, nil",
+			"original": "false",
+			"replacement": "true",
+			"reason": "a provider that is not a function leaves supplied nil, refused by the table check either way"
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "or (item.row_id ~= nil and (type(item.row_id) ~= \"string\" or item.row_id == \"\"))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "a non-string or empty row id can match no valid inert row, so the later count refuses it"
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "or (item.row_id ~= nil and (type(item.row_id) ~= \"string\" or item.row_id == \"\"))",
+			"original": "or",
+			"replacement": "and",
+			"reason": "a non-string or empty row id can match no valid inert row, so the later count refuses it"
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "local seen, count, maximum = {}, 0, 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "an empty platform list is refused by count == 0 whatever the starting maximum"
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "if type(row_id) ~= \"string\" or row_id == \"\" or matches ~= 1 then",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the include already validated the row id and found exactly one match, so only a sentinel id differs"
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "if type(row_id) ~= \"string\" or row_id == \"\" or matches ~= 1 then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "the include already validated the row id and found exactly one match, so only a sentinel id differs"
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "if type(item) == \"table\" then",
+			"original": "type(item) == \"table\"",
+			"replacement": "true",
+			"reason": "a non-table item already returned through the literal prefix check just above"
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "if type(item.row_id) ~= \"string\" or item.row_id == \"\" then",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an empty row id is still refused by the later clause; only an id equal to the mutation sentinel differs"
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "valid = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "no child was counted on this branch, so the match count refuses the include anyway"
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "valid = false",
+			"original": "valid = false",
+			"replacement": "do end",
+			"reason": "no child was counted on this branch, so the match count refuses the include anyway"
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "valid = valid and type(item.row_id) == \"string\" and item.row_id ~= \"\" and matches == 1",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an empty row id was already marked invalid above; only an id equal to the mutation sentinel differs"
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "local ok, value = false, nil",
+			"original": "false",
+			"replacement": "true",
+			"reason": "a getter that is not a function leaves value nil, which the boolean check refuses either way"
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "and item.caption_getter ~= \"\" and type(item.id) == \"string\" and item.id ~= \"\"))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the identity was already required to be a non-empty string, so the second test is redundant"
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "if not stand_in then return nil end",
+			"original": "not stand_in",
+			"replacement": "false",
+			"reason": "a header reaching the stand-in already has string label and reason keys, so it is never nil"
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "local _, source_slot = caption_format(raw_title, \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "only the found flag of the call is read; the substituted value is discarded"
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "if layout ~= nil then value = \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "with a layout the placeholder value is overwritten by the explicit caption before use"
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "if (item.type == \"label\" or item.type == \"section_header\") and not formatted then",
+			"original": "\"label\"",
+			"replacement": "\"\"",
+			"reason": "an inert label without a layout already required a value slot, so it is always formatted here"
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "if row then rows[#rows + 1] = row end",
+			"original": "row",
+			"replacement": "true",
+			"reason": "appending nil to the row list is a no-op"
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "local pending_sep = false -- separator deferred until next real item",
+			"original": "false",
+			"replacement": "true",
+			"reason": "a pending separator is only drawn after a real row, and every row flushes the flag before counting"
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "if rawget(item, \"label_prefix\") ~= nil then stand_in.title = prefix .. stand_in.title end",
+			"original": "rawget(item, \"label_prefix\") ~= nil",
+			"replacement": "true",
+			"reason": "an absent prefix is the empty string, so prepending it to the stand-in title changes nothing"
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "item_count = item_count + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "the item counter is only compared with zero, so counting by two changes nothing"
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "if ok then item_count = item_count + 1 end",
+			"original": "1",
+			"replacement": "2",
+			"reason": "the item counter is only compared with zero, so counting by two changes nothing"
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "or (type(ctx) == \"table\" and not rawequal(rawget(ctx, \"state_getters\"), context_getters))",
+			"original": "\"table\"",
+			"replacement": "\"\"",
+			"reason": "the field-by-field context comparison just below also detects a replaced state_getters table"
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "if not row then goto continue end",
+			"original": "not row",
+			"replacement": "false",
+			"reason": "a nil row renders to an empty list, which appends nothing"
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "local rendered = render_rows({ row }, item.id, 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "choice rows nest one level only, so starting one level deeper never reaches the depth bound"
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "if not source then return nil end",
+			"original": "not source",
+			"replacement": "false",
+			"reason": "a missing snapshot is refused again by the not source test before anything is handed over"
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "if type(row) ~= \"table\" or getmetatable(row) ~= nil then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "a non-record or decorated row is never identical to an admitted record, so the match count refuses it"
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "if type(row) ~= \"table\" or getmetatable(row) ~= nil then return nil end",
+			"original": "type(row) ~= \"table\" or getmetatable(row) ~= nil",
+			"replacement": "false",
+			"reason": "a non-record or decorated row is never identical to an admitted record, so the match count refuses it"
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "if type(row_id) ~= \"string\" or row_id == \"\" or matches ~= 1",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the identity was validated at the top of the function; only an id equal to the mutation sentinel differs"
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "if type(row_id) ~= \"string\" or row_id == \"\" or matches ~= 1",
+			"original": "or",
+			"replacement": "and",
+			"reason": "the identity was validated at the top of the function; only an id equal to the mutation sentinel differs"
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "local _, source_slot = caption_format(label, \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "only the found flag of the call is read; the substituted value is discarded"
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "if word_width <= REASON_LINE_COLUMNS then",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "splitting a valid UTF-8 word that fits yields the same single piece as pushing it whole"
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "if word_width <= REASON_LINE_COLUMNS then",
+			"original": "word_width <= REASON_LINE_COLUMNS",
+			"replacement": "false",
+			"reason": "splitting a valid UTF-8 word that fits yields the same single piece as pushing it whole"
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "if piece ~= \"\" then push(piece, piece_width) end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "a word wider than the line always leaves a non-empty last piece (only a sentinel piece differs)"
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "if piece ~= \"\" then push(piece, piece_width) end",
+			"original": "piece ~= \"\"",
+			"replacement": "true",
+			"reason": "a word wider than the line always leaves a non-empty last piece (only a sentinel piece differs)"
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "if line ~= \"\" then lines[#lines + 1] = line end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "a non-blank reason always leaves a non-empty last line (only a sentinel line differs)"
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "if line ~= \"\" then lines[#lines + 1] = line end",
+			"original": "line ~= \"\"",
+			"replacement": "true",
+			"reason": "a non-blank reason always leaves a non-empty last line (only a sentinel line differs)"
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "local cut, mark_length = nil, 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the mark length is read only when a mark was found, which assigns it"
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "local at = trimmed:find(mark, 1, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the colon and full-width colon bytes hold no Lua pattern magic, so both searches match alike"
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "if at and (cut == nil or at < cut) then cut, mark_length = at, #mark end",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "the two marks start with different bytes, so their positions are never equal"
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "local best_start, best_count, start = nil, 0, nil",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a run of one row is never split, so starting the best length at one decides nothing"
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "for index = 1, #out + 1 do",
+			"original": "1",
+			"replacement": "2",
+			"reason": "one more iteration past the end reads nil with no open run, so it records nothing"
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "if chunks < 2 then chunks = 2 end",
+			"original": "2",
+			"replacement": "3",
+			"reason": "raising the threshold only rewrites two chunks to two"
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "if chunks < 2 then chunks = 2 end",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "raising the threshold only rewrites two chunks to two"
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "if #folded > limit then folded = fold_long_runs(folded, limit) end",
+			"original": "#folded > limit",
+			"replacement": "true",
+			"reason": "folding long runs returns a list already within the bound unchanged"
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "if #folded > limit then folded = fold_long_runs(folded, limit) end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "folding long runs returns a list already within the bound unchanged"
+		}
+	]
+}

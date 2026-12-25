@@ -30,14 +30,25 @@ local M = {}
 
 local utils  = require("core.text.engine.utils_core")
 local Logger = require("core.logger.engine.shim")
+local Diff   = require("ai.engine.api.parser_diff")
 local LOG    = "ai.engine.api.parser_core"
+local get_chars = Diff.get_chars
+local strict_utf8_length = Diff.strict_utf8_length
+local is_spacing_character = Diff.is_spacing_character
+local is_apostrophe_character = Diff.is_apostrophe_character
+local is_word_character = Diff.is_word_character
+local is_spacing_only = Diff.is_spacing_only
+local trailing_spacing = Diff.trailing_spacing
+local strip_leading_spacing = Diff.strip_leading_spacing
+local strip_trailing_spacing = Diff.strip_trailing_spacing
+local strip_prediction_padding = Diff.strip_prediction_padding
+local strip_bullet_prefix = Diff.strip_bullet_prefix
+local tokenize = Diff.tokenize
+local intra_word_diff = Diff.intra_word_diff
+local token_diff_ops = Diff.token_diff_ops
 -- Maximum combined token-comparison scans and dynamic-programming cells per
 -- prediction. Beyond this, refuse the prediction rather than freeze input.
 local MAX_ALIGNMENT_WORK = 65536
-local native_utf8 = rawget(_G, "utf8")
-local utf8_lib = (type(native_utf8) == "table" and native_utf8.len
-	and native_utf8.offset and native_utf8.codes and native_utf8.char)
-	and native_utf8 or require("core.lifecycle.engine.compat.utf8")
 
 
 
@@ -50,20 +61,9 @@ local utf8_lib = (type(native_utf8) == "table" and native_utf8.len
 -- =======================================
 
 -- U+00A0: used before ":" in French typography
-local NBSP  = "\194\160"
+local NBSP  = Diff.NBSP
 -- U+202F: used before "?", "!", ";" in French typography
-local NNBSP = "\226\128\175"
-
-
---- Returns the exact codepoint count, or nil when the byte sequence is malformed.
---- @param value string Candidate UTF-8 text.
---- @return number|nil length
-local function strict_utf8_length(value)
-	if type(value) ~= "string" then return nil end
-	local ok, length = pcall(utf8_lib.len, value)
-	if not ok or type(length) ~= "number" then return nil end
-	return length
-end
+local NNBSP = Diff.NNBSP
 
 
 --- Normalizes macOS NFD characters (decomposed) into standard NFC characters.
@@ -280,150 +280,6 @@ end
 -- ======================================
 -- ======================================
 
---- Extracts UTF-8 characters securely into an array.
---- @param s string The input string.
---- @return table Array of characters.
-local function get_chars(s)
-	local expected_length = strict_utf8_length(s)
-	if not expected_length then return nil end
-	local chars = {}
-	for _, codepoint in utf8_lib.codes(s) do
-		chars[#chars + 1] = utf8_lib.char(codepoint)
-	end
-	if #chars ~= expected_length then return nil end
-	return chars
-end
-
---- Tests one complete Unicode character against the parser's spacing contract.
---- @param char string One valid UTF-8 character.
---- @return boolean is_spacing
-local function is_spacing_character(char)
-	return type(char) == "string"
-		and (char:match("^%s$") ~= nil or char == NBSP or char == NNBSP)
-end
-
---- Recognizes only complete apostrophes, not shared UTF-8 bytes of punctuation.
---- @param char string One UTF-8 character.
---- @return boolean apostrophe True for straight and typographic apostrophes.
-local function is_apostrophe_character(char)
-	return char == "'" or char == "’"
-end
-
---- Applies the existing tokenizer word convention to one complete character.
---- @param char string UTF-8 character or empty string.
---- @return boolean word True for nonspacing Unicode, ASCII word, or apostrophe.
-local function is_word_character(char)
-	if is_spacing_character(char) then return false end
-	return char:match("^[%w']$") ~= nil or is_apostrophe_character(char)
-		or (char:byte() or 0) >= 128
-end
-
---- Tests whether a non-empty valid UTF-8 string contains spacing characters only.
---- @param value string Candidate token.
---- @return boolean is_spacing_only
-local function is_spacing_only(value)
-	local chars = get_chars(value)
-	if not chars or #chars == 0 then return false end
-	for _, char in ipairs(chars) do
-		if not is_spacing_character(char) then return false end
-	end
-	return true
-end
-
---- Returns the complete Unicode spacing suffix without slicing constituent bytes.
---- @param value string Valid UTF-8 text.
---- @return string suffix
-local function trailing_spacing(value)
-	local chars = get_chars(value)
-	if not chars then return "" end
-	local first = #chars + 1
-	for index = #chars, 1, -1 do
-		if not is_spacing_character(chars[index]) then break end
-		first = index
-	end
-	return table.concat(chars, "", first)
-end
-
---- Removes complete leading Unicode spacing characters.
---- @param value string Valid UTF-8 text.
---- @return string stripped
-local function strip_leading_spacing(value)
-	local chars = get_chars(value)
-	if not chars then return "" end
-	local first = 1
-	while first <= #chars and is_spacing_character(chars[first]) do first = first + 1 end
-	return table.concat(chars, "", first)
-end
-
---- Removes complete trailing Unicode spacing characters.
---- @param value string Valid UTF-8 text.
---- @return string stripped
-local function strip_trailing_spacing(value)
-	local chars = get_chars(value)
-	if not chars then return "" end
-	local last = #chars
-	while last > 0 and is_spacing_character(chars[last]) do last = last - 1 end
-	return table.concat(chars, "", 1, last)
-end
-
---- Removes only complete spacing, period, and ellipsis characters at the edges.
---- @param value string Valid UTF-8 model continuation.
---- @return string stripped Continuation with its meaningful Unicode edges intact.
-local function strip_prediction_padding(value)
-	local chars = assert(get_chars(value), "prediction padding requires valid UTF-8")
-	local function is_padding(char)
-		return is_spacing_character(char) or char == "." or char == "…"
-	end
-	local first, last = 1, #chars
-	while first <= last and is_padding(chars[first]) do first = first + 1 end
-	while last >= first and is_padding(chars[last]) do last = last - 1 end
-	return table.concat(chars, "", first, last)
-end
-
---- Removes a model list prefix without consuming bytes of unrelated punctuation.
---- @param value string Valid UTF-8 model continuation.
---- @return string stripped Text after complete leading bullet markers and spacing.
-local function strip_bullet_prefix(value)
-	local chars = assert(get_chars(value), "prediction bullet prefix requires valid UTF-8")
-	local first = 1
-	while first <= #chars and (chars[first] == "-" or chars[first] == "•" or chars[first] == "*") do
-		first = first + 1
-	end
-	if first == 1 then return value end
-	while first <= #chars and is_spacing_character(chars[first]) do first = first + 1 end
-	return table.concat(chars, "", first)
-end
-
---- Tokenizes a string into semantic elements (words, spaces, punctuation).
---- Keeps typographic apostrophes bound to the word.
---- @param s string The string to tokenize.
---- @return table Array of tokens.
-local function tokenize(s)
-	local tokens, current, current_type = {}, {}, 0
-	local chars = get_chars(s)
-	if not chars then return nil end
-	local function flush()
-		if #current > 0 then tokens[#tokens + 1] = table.concat(current); current = {} end
-	end
-	for _, c in ipairs(chars) do
-		local t = is_spacing_character(c) and 2 or (is_word_character(c) and 1 or 3)
-		if t == 3 then
-			flush()
-			tokens[#tokens + 1] = c
-			current_type = 0
-		else
-			if t ~= current_type then flush() end
-			current[#current + 1] = c
-			current_type = t
-		end
-	end
-	flush()
-	return tokens
-end
-
---- Calculates the cost of substituting two semantic tokens.
--- The shared resource policy bounds work before tokenization or any DP allocation.
--- Byte counts are conservative for both the Lua codepoints and AHK UTF-16 port.
 local diff_limits
 local function diff_within_limits(original, corrected)
 	if not diff_limits then
@@ -443,160 +299,6 @@ local function diff_within_limits(original, corrected)
 	end
 	return #original <= diff_limits.max_operand_bytes and #corrected <= diff_limits.max_operand_bytes
 		and (#original + 1) * (#corrected + 1) <= diff_limits.max_grid_cells
-end
-
---- Implements a strict similarity threshold to avoid scrambling unrelated words.
---- @param t1 string The original token.
---- @param t2 string The target token.
---- @return number The substitution cost.
-local function token_sub_cost(t1, t2, budget, c1, c2)
-	if t1 == t2 then return 0 end
-	-- Comparing and trimming long tokens also consumes work even if the
-	-- dynamic-programming middle is empty.
-	local scan = #c1 + #c2
-	if scan > budget.remaining then return nil end
-	budget.remaining = budget.remaining - scan
-
-	local type1 = (is_spacing_only(t1) and 2) or (t1:match("[%w’']") and 1) or 3
-	local type2 = (is_spacing_only(t2) and 2) or (t2:match("[%w’']") and 1) or 3
-	
-	if type1 ~= type2 then return 1000 end
-	
-	local max_len = math.max(#c1, #c2)
-	local prefix = 0
-	while prefix < #c1 and prefix < #c2 and c1[prefix + 1] == c2[prefix + 1] do prefix = prefix + 1 end
-	local suffix = 0
-	while suffix < #c1 - prefix and suffix < #c2 - prefix
-		and c1[#c1 - suffix] == c2[#c2 - suffix] do suffix = suffix + 1 end
-	local trimmed1, trimmed2 = {}, {}
-	for i = prefix + 1, #c1 - suffix do trimmed1[#trimmed1 + 1] = c1[i] end
-	for i = prefix + 1, #c2 - suffix do trimmed2[#trimmed2 + 1] = c2[i] end
-	c1, c2 = trimmed1, trimmed2
-	local cells = #c1 * #c2
-	if cells > budget.remaining then return nil end
-	budget.remaining = budget.remaining - cells
-	local matrix = {}
-	for i = 0, #c1 do matrix[i] = {[0] = i} end
-	for j = 0, #c2 do matrix[0][j] = j end
-	
-	for i = 1, #c1 do
-		for j = 1, #c2 do
-			local cost = (c1[i] == c2[j] and 0 or 1)
-			matrix[i][j] = math.min(matrix[i-1][j] + 1, matrix[i][j-1] + 1, matrix[i-1][j-1] + cost)
-		end
-	end
-	
-	local dist = matrix[#c1][#c2]
-	local threshold = math.max(1, math.floor(max_len * 0.4))
-	
-	if dist > threshold then return 1000 end
-	return dist
-end
-
---- Performs a precise character-level diff strictly bounded within a single word.
---- Uses a prefix/suffix isolation method to generate clean typo visualisations.
---- @param w1 string The original word.
---- @param w2 string The corrected word.
---- @return table Array of styled chunks.
-local function intra_word_diff(w1, w2)
-	local c1 = get_chars(w1)
-	local c2 = get_chars(w2)
-	
-	local p_len = 0
-	while p_len < #c1 and p_len < #c2 and c1[p_len+1] == c2[p_len+1] do
-		p_len = p_len + 1
-	end
-	
-	local s_len = 0
-	while s_len < (#c1 - p_len) and s_len < (#c2 - p_len) and c1[#c1 - s_len] == c2[#c2 - s_len] do
-		s_len = s_len + 1
-	end
-	
-	local prefix = table.concat(c2, "", 1, p_len)
-	local mid    = table.concat(c2, "", p_len + 1, #c2 - s_len)
-	local suffix = table.concat(c2, "", #c2 - s_len + 1, #c2)
-	
-	local chunks = {}
-	if prefix ~= "" then table.insert(chunks, {type="equal", text=prefix}) end
-	if mid ~= "" then table.insert(chunks, {type="insert", text=mid}) end
-	if suffix ~= "" then table.insert(chunks, {type="equal", text=suffix}) end
-	
-	return chunks
-end
-
---- Computes a semi-global semantic diff ops array between origin and correction.
---- Free prefix deletion on orig allows perfect overlapping without math artifacts.
---- @param orig string The original text.
---- @param corr string The corrected text.
---- @return table Raw diff operations.
-local function token_diff_ops(orig, corr, budget)
-	local tokens1 = tokenize(orig)
-	local tokens2 = tokenize(corr)
-	if not tokens1 or not tokens2 then return nil end
-	local len1, len2 = #tokens1, #tokens2
-	local cells = len1 * len2
-	if cells > budget.remaining then return nil end
-	budget.remaining = budget.remaining - cells
-
-	local chars1, chars2 = {}, {}
-	for i, token in ipairs(tokens1) do chars1[i] = get_chars(token) end
-	for i, token in ipairs(tokens2) do chars2[i] = get_chars(token) end
-	local d = {}
-	for i = 0, len1 do d[i] = {[0] = 0} end
-	
-	local sum2 = 0
-	for j = 1, len2 do
-		sum2 = sum2 + #chars2[j]
-		d[0][j] = sum2
-	end
-
-	for i = 1, len1 do
-		for j = 1, len2 do
-			local cost_del = d[i-1][j] + #chars1[i]
-			local cost_ins = d[i][j-1] + #chars2[j]
-			local sub_cost = token_sub_cost(tokens1[i], tokens2[j], budget, chars1[i], chars2[j])
-			if sub_cost == nil then return nil end
-			local cost_sub = d[i-1][j-1] + sub_cost
-			d[i][j] = math.min(cost_del, cost_ins, cost_sub)
-		end
-	end
-
-	local i, j = len1, len2
-	local ops = {}
-	while i > 0 or j > 0 do
-		if j == 0 then
-			table.insert(ops, 1, {type="del", t1=tokens1[i]})
-			i = i - 1
-		elseif i == 0 then
-			table.insert(ops, 1, {type="ins", t2=tokens2[j]})
-			j = j - 1
-		else
-			if tokens1[i] == tokens2[j] then
-				table.insert(ops, 1, {type="equal", t1=tokens1[i], t2=tokens2[j]})
-				i, j = i - 1, j - 1
-			else
-				local cost_del = d[i-1][j] + #chars1[i]
-				local cost_ins = d[i][j-1] + #chars2[j]
-				local sub_cost = token_sub_cost(tokens1[i], tokens2[j], budget, chars1[i], chars2[j])
-				if sub_cost == nil then return nil end
-				local cost_sub = d[i-1][j-1] + sub_cost
-
-				local min_cost = math.min(cost_del, cost_ins, cost_sub)
-
-				if min_cost == cost_sub then
-					table.insert(ops, 1, {type="sub", t1=tokens1[i], t2=tokens2[j]})
-					i, j = i - 1, j - 1
-				elseif min_cost == cost_del then
-					table.insert(ops, 1, {type="del", t1=tokens1[i]})
-					i = i - 1
-				else
-					table.insert(ops, 1, {type="ins", t2=tokens2[j]})
-					j = j - 1
-				end
-			end
-		end
-	end
-	return ops
 end
 
 
@@ -661,12 +363,14 @@ function M.process_prediction(full_text, tail_text, block, opts)
 		-- response must not spend unbounded work there, even with a long word.
 		local budget = { remaining = MAX_ALIGNMENT_WORK }
 		local tc, nw
+		-- Only blanks of the label's own line are skipped: an empty value must not
+		-- take the next line, which holds another label or a comment of the model.
 		if is_rewrite then
-			tc = block:match("REWRITE:%s*(.-)[\r\n]+") or block:match("REWRITE:%s*(.-)$") or ""
+			tc = block:match("REWRITE:[ \t]*(.-)[\r\n]+") or block:match("REWRITE:[ \t]*(.-)$") or ""
 			nw = ""
 		else
-			tc = block:match("TAIL_CORRECTED%s*:%s*(.-)[\r\n]+") or block:match("TAIL_CORRECTED%s*:%s*(.-)$") or ""
-			nw = block:match("NEXT_WORDS%s*:%s*(.-)[\r\n]+") or block:match("NEXT_WORDS%s*:%s*(.-)$") or ""
+			tc = block:match("TAIL_CORRECTED%s*:[ \t]*(.-)[\r\n]+") or block:match("TAIL_CORRECTED%s*:[ \t]*(.-)$") or ""
+			nw = block:match("NEXT_WORDS%s*:[ \t]*(.-)[\r\n]+") or block:match("NEXT_WORDS%s*:[ \t]*(.-)$") or ""
 		end
 
 		tc = utils.trim((tc:gsub("%s*%]$", ""):gsub("^\"", ""):gsub("\"$", "")))
@@ -861,21 +565,29 @@ function M.process_prediction(full_text, tail_text, block, opts)
 			Logger.warn(LOG, "Prediction refused: normalized correction exceeds the shared diff resource limits.")
 			return nil
 		end
-		local ops = token_diff_ops(orig_context, tc_norm, budget)
+		-- A no-break space the model put before its correction corrects nothing
+		local correction = is_rewrite and tc_norm or strip_leading_spacing(tc_norm)
+		local ops, kept_tokens, ambiguous = token_diff_ops(orig_context, correction, budget, tail_text, is_rewrite)
 		if not ops then
 			Logger.error(LOG, "Prediction parser refused invalid UTF-8 or excessive work during token alignment.")
 			return nil
 		end
+		if ambiguous then
+			Logger.warn(LOG, "Prediction refused: nothing tells which typed words the correction replaces.")
+			return nil
+		end
 
-		-- 2. Strip leading context but keep a trace of it for dynamic anchor resolution
-		-- A rewrite keeps its leading deletions: the span starts where the sentence
-		-- starts, so a replaced first word must really be erased.
-		local stripped_ops = {}
-		while not is_rewrite and #ops > 0 and ops[1].type == "del" do 
-			table.insert(stripped_ops, table.remove(ops, 1))
+		-- 2. The kept tokens are the context the model did not repeat: they stay on
+		-- screen and only serve to resolve the anchor.
+		-- A rewrite keeps nothing: the span starts where the sentence starts, so a
+		-- replaced first word must really be erased.
+		if is_rewrite then
+			for index = #kept_tokens, 1, -1 do
+				table.insert(ops, 1, { type = "del", t1 = table.remove(kept_tokens, index) })
+			end
 		end
 		while #ops > 0 and ops[1].type == "ins" and is_spacing_only(ops[1].t2) do
-			table.insert(stripped_ops, table.remove(ops, 1))
+			table.remove(ops, 1)
 		end
 		
 		-- 3. Append NEXT_WORDS strictly as downstream insertions
@@ -973,11 +685,11 @@ function M.process_prediction(full_text, tail_text, block, opts)
 		local visual_ops = {}
 		
 		-- Recover anchor from outside the TC window if it was stripped
-		if needs_anchor and first_change_idx == 1 and #stripped_ops > 0 then
+		if needs_anchor and first_change_idx == 1 and #kept_tokens > 0 then
 			local anchor_parts = {}
-			for i = #stripped_ops, 1, -1 do
-				table.insert(anchor_parts, 1, stripped_ops[i].t1)
-				if stripped_ops[i].t1:match("[%w’']") or stripped_ops[i].t1:byte() >= 128 then
+			for i = #kept_tokens, 1, -1 do
+				table.insert(anchor_parts, 1, kept_tokens[i])
+				if kept_tokens[i]:match("[%w’']") or kept_tokens[i]:byte() >= 128 then
 					break
 				end
 			end
@@ -1013,20 +725,22 @@ function M.process_prediction(full_text, tail_text, block, opts)
 		local nw_start_idx = #visual_ops + 1
 		if last_anchor_idx > 0 then
 			local anchor_op = visual_ops[last_anchor_idx]
-			if anchor_op.type == "del" then
+			local replacement = visual_ops[last_anchor_idx - 1]
+			local already_replaced = replacement ~= nil and replacement.type == "ins"
+			if anchor_op.type == "del" and not already_replaced then
 				-- Replacement scenario: NW starts after the first inserted word (Green)
 				local found_word = false
 				for j = last_anchor_idx + 1, #visual_ops do
 					if visual_ops[j].type == "ins" and visual_ops[j].t2:match("[%w’']") then
 						found_word = true
-					elseif found_word and not visual_ops[j].t2:match("[%w’']") then
+					elseif found_word and not (visual_ops[j].t2 or ""):match("[%w’']") then
 						nw_start_idx = j
 						break
 					end
                 end
 				if not found_word then nw_start_idx = #visual_ops + 1 end
 			else
-				-- Equal or Sub: NW starts immediately after the anchor.
+				-- Equal, Sub, or a word erased after its replacement: NW starts immediately after it.
 				-- Skip any trailing space-only equal ops that belong to tc_norm context
 				-- rather than to NW (e.g. orig trailing space propagated into visual_ops).
 				nw_start_idx = last_anchor_idx + 1
@@ -1046,7 +760,8 @@ function M.process_prediction(full_text, tail_text, block, opts)
 
 		local display_nw = ""
 		for k = nw_start_idx, #visual_ops do
-			display_nw = display_nw .. visual_ops[k].t2
+			-- An erased space has no text to show
+			display_nw = display_nw .. (visual_ops[k].t2 or "")
 		end
 		
 		-- Remove NW operations from visual_ops chunks

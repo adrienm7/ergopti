@@ -61,6 +61,8 @@ local Layout = require("layouts.engine.layout")
 local TableUtil = require("core.text.engine.table_util")
 local TextUtils = require("core.text.engine.utils_core")
 local CapsWordRule = require("keyboard.engine.runtime.capsword_rule")
+local HomeRowKeys = require("tap_hold.engine.home_row_keys")
+local HomeRowRules = require("tap_hold.engine.home_row_rules")
 
 local LOG = "karabiner"
 
@@ -106,6 +108,7 @@ M.REQUIREMENT_STATE_FEATURES = {
 	-- A tap's command is led by the word-reset marker (tap_hold_marker).
 	tap_hold_config           = { "tap_holds.enabled", "hotstrings.tap_hold_resets_word" }, -- config-key-literal-ok: a manifest feature selector
 	keyboards_apart           = { "tap_holds.enabled" }, -- config-key-literal-ok: a manifest feature selector
+	home_row                  = { "tap_holds.enabled" }, -- config-key-literal-ok: a manifest feature selector
 	tap_hold_timeout_ms       = { "tap_holds.enabled" }, -- config-key-literal-ok: a manifest feature selector
 	lone_modifier_tap_max_ms  = { "tap_holds.lone_modifier_tap_max_ms" }, -- config-key-literal-ok: a manifest feature selector
 	key_combinations_enabled  = { "category_enabled.key_combinations" }, -- config-key-literal-ok: a manifest feature selector
@@ -120,6 +123,7 @@ M.REQUIREMENT_STATE_FEATURES = {
 	nav_layer                 = { why = "layers.toml is deployed whenever the integration is on; it has no manifest switch, and the features that enter it reach Karabiner on their own" },
 	game_apps                 = { why = "the games of layout.game_keys_apps only narrow the tap-hold rules tap_holds.enabled owns (frontmost_application_unless); game mode itself runs in Hammerspoon and needs no Karabiner" },
 	caps_lock_level           = { why = "an emulated layout's level on Caps Lock only adds a relay rule while the integration is on; the emulation runs in Hammerspoon without Karabiner, degraded on Caps Lock (platform_reason.caps_lock_level_needs_karabiner_on_macos)" },
+	control_signals_heard     = { why = "whether an event tap hears the F19/F20 and menu-key signals (the Accessibility permission); it only removes signals nobody hears, and switches no feature" },
 }
 
 -- The modules that reach Karabiner without this generator: through the remap
@@ -133,6 +137,7 @@ M.REQUIREMENT_FACADE_FEATURES = {
 	["keyboard/engine/runtime/watchers.lua"]         = { "shortcuts.caps_word.**" },
 	["keyboard/engine/capsword_reports.lua"] = { "shortcuts.caps_word.**" },
 	["metrics/adapters/kc_bridge.lua"]      = { "metrics.**" },
+	["tap_hold/ui/home_row.lua"]            = { why = "the window of the home row modifiers, which this generator reads from the home_row state field above" },
 	["keyboard/engine/init.lua"]             = { why = "the remap engine that runs this generator; its feature inputs are the state fields above" },
 	["keyboard/engine/runtime/generator.lua"]        = { why = "this generator writes the physical key ledger rules; metrics reads them through kc_bridge" },
 }
@@ -500,7 +505,9 @@ local function apply_managed_timing_parameters(
 						)
 					end
 					local threshold = manipulator.parameters["basic.to_if_alone_timeout_milliseconds"]
-					if manipulator.to_if_held_down and manipulator.to_delayed_action
+					if manipulator.parameters["basic.to_if_held_down_threshold_milliseconds"] ~= nil then
+						-- A rule with a hold delay of its own (the home row) set all of its timers.
+					elseif manipulator.to_if_held_down and manipulator.to_delayed_action
 						and manipulator.to_delayed_action.to_if_canceled then
 						-- A rollover key: its hold and its cancelled native tap share the threshold.
 						manipulator.parameters["basic.to_if_held_down_threshold_milliseconds"] = threshold
@@ -2705,6 +2712,11 @@ function M.build_karabiner_json(
 		tap_hold_rules[key.rule], tap_dance_rules[key.rule] = true, key.dance or nil
 	end
 	all_rules = KeyboardRules.chords_first(TapDanceBuilder.first(all_rules, tap_dance_rules, tap_hold_rules), apart_keys)
+	local home_row = state.tap_holds_enabled ~= false and HomeRowKeys.machine(state.home_row, state.lone_modifier_tap_max_ms)
+	if home_row then
+		all_rules = HomeRowRules.place(all_rules, HomeRowRules.build(home_row, "layer_active"), home_row,
+			{ layer = nav_rule, tap_holds = tap_hold_rules, dances = tap_dance_rules, apart = apart_keys, owned = tap_hold_feature_rules })
+	end
 
 	-- Only a script chord that runs an action keeps its sentinel rule: an
 	-- unassigned slot, or every slot while the chords' switch is off, leaves
@@ -2822,7 +2834,16 @@ function M.build_karabiner_json(
 	-- graphs first instead of accidentally hiding the decoder's identity error.
 	local control_graph_valid, control_graph_err = validate_managed_rule_graph(all_rules)
 	if not control_graph_valid then return nil, control_graph_err end
-	rewrite_control_output(all_rules)
+	-- Without the event taps no signal is heard: the one-shot Shift stays
+	-- Karabiner's own sticky modifier, and no signal key reaches an application.
+	if state.control_signals_heard == false then
+		require("keyboard.engine.runtime.driver_signals").strip(all_rules, function(event)
+			return event.key_code == LAYER_NAV_SENTINEL_NAME or event.key_code == LAYER_EXIT_SENTINEL_NAME
+				or (event.key_code == TAP_HOLD_MODIFIER_SENTINEL_NAME and event["repeat"] == false)
+		end)
+	else
+		rewrite_control_output(all_rules)
+	end
 
 	-- A single deployed config contains both pause states. Pause and resume only
 	-- toggle the generation-scoped variable; they never rewrite karabiner.json

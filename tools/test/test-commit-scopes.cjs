@@ -23,6 +23,8 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const os = require('node:os');
+const { spawnSync } = require('node:child_process');
 const repoPaths = require('../lib/repo-paths.cjs');
 const commitScopes = require('../lib/commit-scopes.cjs');
 const projections = require('../codegen/codegen-commit-scopes.cjs');
@@ -135,6 +137,51 @@ const refused = commitScopes.refuseSubjects([
 	{ sha: 'abcdef0123456789', subject: 'fix(zz-nowhere): x' }
 ]);
 assert.match(refused[0] || '', /^abcdef0123 « fix\(zz-nowhere\): x »: unknown scope/);
+
+// 6. The command line a developer runs by hand.
+const cli = require.resolve('../lint/check-commit-scopes.cjs');
+const run = (...args) => {
+	const result = spawnSync(process.execPath, [cli, ...args], { encoding: 'utf8' });
+	return { status: result.status, stdout: result.stdout, stderr: result.stderr };
+};
+assert.deepEqual(run('--list'), { status: 0, stdout: `${real.scopes.join('\n')}\n`, stderr: '' });
+const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'commit-scopes-'));
+try {
+	const message = path.join(folder, 'MSG');
+	fs.writeFileSync(message, '# fix(zz-comment): x\r\n\r\n  \r\nfix(ci): x\r\nfix(zz-body): y\r\n');
+	assert.deepEqual(run('--pending', message), {
+		status: 0,
+		stdout: 'check-commit-scopes: OK (--pending, 1 commit(s)).\n',
+		stderr: ''
+	});
+	fs.writeFileSync(message, '\n  \nfix(zz-nowhere): x\n');
+	assert.deepEqual(run('--pending', message), {
+		status: 1,
+		stdout: '',
+		stderr:
+			'check-commit-scopes: refused.\n' +
+			'  pending « fix(zz-nowhere): x »: unknown scope « zz-nowhere »\n' +
+			`Allowed scopes (${real.scopes.length}): ${real.scopes.join(', ')}\n`
+	});
+	fs.writeFileSync(message, '# only a comment\n');
+	const { pendingSubject } = require(cli);
+	assert.equal(pendingSubject(message), '');
+} finally {
+	fs.rmSync(folder, { recursive: true, force: true });
+}
+assert.deepEqual(run('--range', 'HEAD..HEAD'), {
+	status: 0,
+	stdout: 'check-commit-scopes: OK (--range, 0 commit(s)).\n',
+	stderr: ''
+});
+for (const args of [[], ['--pending'], ['--range'], ['--bogus', 'HEAD..HEAD']]) {
+	const refused = run(...args);
+	assert.equal(refused.status, 1, args.join(' '));
+	assert.match(
+		refused.stderr,
+		/Error: usage: --list \| --pending <message-file> \| --range <base>\.\.<head>/
+	);
+}
 
 console.log(
 	`commit scopes: ok (${real.scopes.length} scopes: ${real.root.length} root, ${real.modules.length} modules, ${real.transition.length} transition)`

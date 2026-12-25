@@ -4,6 +4,7 @@
 
 <script>
 	import { pageTranslator } from '#lib/i18n/page.js';
+	import MarkedList from './MarkedList.svelte';
 
 	/** @type {{tool: object}} */
 	let { tool } = $props();
@@ -42,14 +43,10 @@
 	</h3>
 	{#if tool.ours}<p class="small">{t('compare.family.ours')}</p>{/if}
 	<p>{tool.description}</p>
-	<h4 class="side">{t('compare.family.strengths')}</h4>
-	<ul>
-		{#each tool.strengths as line (line)}<li>{line}</li>{/each}
-	</ul>
-	<h4 class="side">{t('compare.family.weaknesses')}</h4>
-	<ul>
-		{#each tool.weaknesses as line (line)}<li>{line}</li>{/each}
-	</ul>
+	<h4 class="side good">{t('compare.family.strengths')}</h4>
+	<MarkedList items={tool.strengths} good />
+	<h4 class="side bad">{t('compare.family.weaknesses')}</h4>
+	<MarkedList items={tool.weaknesses} good={false} />
 	{#if tool.move}
 		<p><a class="title-link" {...link(tool.move.href)}>{tool.move.title}</a></p>
 	{/if}
