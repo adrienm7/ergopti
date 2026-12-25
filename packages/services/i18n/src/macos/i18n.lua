@@ -266,7 +266,7 @@ local function settle_locale_storage_inner(keep)
 			local removed, _, _, retry = debt.files.remove_if_unchanged(debt.backup_path,
 				{ status = "ok", content = debt.backup_bytes })
 			if removed ~= true then
-				debt.backup_cleanup = retry
+				if type(retry) == "function" then debt.backup_cleanup = retry end
 				return false
 			end
 		elseif status ~= "absent" then return false end

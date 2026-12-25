@@ -227,11 +227,11 @@ end
 
 --- Inputs that only a guard keeps from raising or from being migrated wrongly.
 local function guard_vectors(helpers)
-	helpers.it("refuses, without raising, a file the decoder and the line scanner split apart", function()
-		-- The decoder skips what precedes a lone carriage return, the scanner does not.
+	helpers.it("migrates a file whose lines end with a lone carriage return", function()
+		-- The decoder reads such a line as the line scanner does.
 		local plan = Engine.plan("[s]\rx = 1\n", registry_of({}), "hs")
-		helpers.assert_eq(plan, { outcome = "failed", version = 1,
-			detail = "the rewritten file would not read back as the migrated configuration" })
+		helpers.assert_eq(plan.outcome, "migrated")
+		helpers.assert_eq(plan.model.sections.s.x.value, 1)
 	end)
 
 	helpers.it("refuses a variant whose namespace an earlier op of the step filled", function()

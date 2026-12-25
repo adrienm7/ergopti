@@ -66,7 +66,7 @@ helpers.describe("i18n: the log trail of a change", function()
 		end)
 	end
 
-	helpers.it("logs a switch blocked by the pending reload", function()
+	helpers.it("logs a switch blocked by the pending reload, then applies the saved one", function()
 		with_i18n(function(f)
 			f.i18n.set_locale("de")
 			f.logs, f.plan.cancel = {}, false
@@ -74,15 +74,15 @@ helpers.describe("i18n: the log trail of a change", function()
 			helpers.assert_eq(levels(f), "start error")
 			f.logs = {}
 			fire(f, 1)
-			helpers.assert_eq(levels(f), "error", "a reload blocked by its own timer")
+			helpers.assert_eq(levels(f), "warn success", "a spent timer that cannot be stopped is only worth a warning")
 		end)
 	end)
 
-	helpers.it("logs a deferred reload blocked by its timer", function()
+	helpers.it("logs a deferred reload whose spent timer cannot be stopped", function()
 		with_i18n(function(f)
 			f.plan.publish = function() fire(f, 1); f.plan.cancel = false; return true end
 			f.i18n.set_locale("de")
-			helpers.assert_eq(levels(f), "start error")
+			helpers.assert_eq(levels(f), "start warn")
 		end)
 	end)
 end)

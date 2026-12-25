@@ -185,17 +185,19 @@ helpers.describe("i18n: the reload timer", function()
 		with_i18n(function(f)
 			f.plan.publish = function() fire(f, 1); f.plan.cancel = false; return true end
 			helpers.assert_eq(f.i18n.set_locale("de"), true)
-			helpers.assert_eq(#f.timers, 1)
-			helpers.assert_eq(f.errors, 1)
+			helpers.assert_eq(#f.timers, 2, "a spent timer that cannot be stopped still hands over to a new reload")
+			helpers.assert_eq(f.errors, 0)
+			fire(f, 2)
+			helpers.assert_eq(f.reloads, 1)
 		end)
 	end)
 
-	helpers.it("does not reload over a timer it cannot cancel", function()
+	helpers.it("reloads once although its spent timer cannot be cancelled", function()
 		with_i18n(function(f)
 			f.i18n.set_locale("de")
 			f.plan.cancel = false
 			fire(f, 1)
-			helpers.assert_eq(f.reloads, 0)
+			helpers.assert_eq(f.reloads, 1)
 			f.plan = {}
 			fire(f, 1)
 			helpers.assert_eq(f.reloads, 1)
