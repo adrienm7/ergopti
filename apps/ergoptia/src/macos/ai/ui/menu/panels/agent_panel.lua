@@ -155,7 +155,6 @@ end
 --- @param value string The setting just applied.
 local function offer_missing_local_model(ctx, system, value)
 	local current = selection_current(ctx, system, value)
-	if not current() then return end
 	local model = local_model_of(value)
 	if model == nil or not current() then return end
 	local Ollama = require("ai.engine.api.ollama")
@@ -325,23 +324,13 @@ local function system_rows(ctx, system, selection)
 	local model_commands = {
 		[require("settings.engine.keys").COMMAND.AGENT_SYSTEM_MODEL] = function() return prompt_model(ctx, system, parsed) end,
 	}
-	local model_rows
-	if installed == true then
-		model_rows = ManifestMenu.template_rows("agent_system_model_installed_controls", model_commands, {
-			agent_system_model_ready = function() return parsed ~= nil end,
-			agent_system_model_caption = function() return model or i18n.get("menu.agent.off") end,
-		})
-	elseif installed == false then
-		model_rows = ManifestMenu.template_rows("agent_system_model_missing_controls", model_commands, {
-			agent_system_model_ready = function() return parsed ~= nil end,
-			agent_system_model_caption = function() return model or i18n.get("menu.agent.off") end,
-		})
-	else
-		model_rows = ManifestMenu.template_rows("agent_system_model_controls", model_commands, {
-			agent_system_model_ready = function() return parsed ~= nil end,
-			agent_system_model_caption = function() return model or i18n.get("menu.agent.off") end,
-		})
-	end
+	local model_frame = "agent_system_model_controls"
+	if installed == true then model_frame = "agent_system_model_installed_controls"
+	elseif installed == false then model_frame = "agent_system_model_missing_controls" end
+	local model_rows = ManifestMenu.template_rows(model_frame, model_commands, {
+		agent_system_model_ready = function() return parsed ~= nil end,
+		agent_system_model_caption = function() return model or i18n.get("menu.agent.off") end,
+	})
 	if not model_rows then return {} end
 	for _, row in ipairs(model_rows) do
 		items[#items + 1] = row
@@ -371,10 +360,8 @@ end
 --- @return table rows
 local function disabled_apps_rows(ctx)
 	local apps = type(ctx.state.llm_agent_disabled_apps) == "table" and ctx.state.llm_agent_disabled_apps or {}
+	-- M.build already refused a malformed declaration
 	local definition = ManifestMenu.get_array("agent_excluded_apps_frame")
-	if type(definition) ~= "table" or #definition ~= 1
-		or type(definition[1]) ~= "table" or type(definition[1].i18n) ~= "string"
-		or definition[1].i18n == "" then return nil end
 	local label = i18n.get(definition[1].i18n):gsub("{1}", function() return tostring(#apps) end)
 	local frame = ManifestMenu.template_rows("agent_excluded_apps_frame", {}, {}, {
 		agent_disabled_apps = AppPickerLib.build_menu(apps, function(new_list)
