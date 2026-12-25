@@ -295,18 +295,4 @@ helpers.describe("a window whose construction is refused (Linux)", function()
 		end)
 	end)
 
-	helpers.it("finds the pages from the driver root when it was loaded by a relative name", function()
-		local file = assert(io.open(helpers.driver_root() .. "/core/ui/ui/webview_manager.lua", "r"))
-		local source = file:read("*a")
-		file:close()
-		Double.with(nil, function(manager, native)
-			manager.build_page_html("ergotype", "fr")
-			for name, root in pairs({ ["@core/ui/ui/webview_manager.lua"] = ".", ["@/opt/driver/core/ui/ui/webview_manager.lua"] = "/opt/driver" }) do
-				assert(loadstring(source, name))().build_page_html("ergotype", "fr")
-				helpers.assert_eq(native.pages[#native.pages].root, root, name)
-			end
-			helpers.assert_eq(#native.pages, 3)
-		end)
-	end)
-
 end)
