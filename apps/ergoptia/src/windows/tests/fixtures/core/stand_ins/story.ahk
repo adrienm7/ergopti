@@ -30,7 +30,7 @@ class Story {
 			this.Mark := StrLen(this.Trace) + 1
 			if this.Kind == "raise"
 				throw Error("no " . Step)
-			return this.Kind
+			return this.Kind is Func ? this.Kind.Call() : this.Kind
 		}
 		Answer := this.Said.Get(Step, Usual)
 		if Answer is Error
@@ -52,13 +52,13 @@ class Story {
 	; From, a pattern, leaves out the calls before the first one it names.
 	static One(Label, Work, Said := 0, From := "") => (this.Reset(Said), this.Tell(Label, Work, From))
 	; Except is the pattern of the calls whose fault changes nothing worth telling, Kinds
-	; the faults that do.
+	; the faults that do: an answer, "raise", or a function to run during the call.
 	static Each(Label, Work, Said := 0, Except := "^$", Kinds := [0, "raise"]) {
 		this.One(Label, Work, Said), Steps := this.Order
 		for Kind in Kinds
 			for Step in Steps
 				if !(Step ~= Except)
-					this.Reset(Said, Step, Kind), this.Tell(Label . " without " . Step . (Kind == "raise" ? " raising" : Kind is Integer && !Kind ? "" : " answering " . Type(Kind) . " " . Kind), Work)
+					this.Reset(Said, Step, Kind), this.Tell(Label . (Kind is Func ? ", " . Kind.Name . " during " . Step : " without " . Step . (Kind == "raise" ? " raising" : Kind is Integer && !Kind ? "" : " answering " . Type(Kind) . " " . Kind)), Work)
 	}
 }
 OnError((Err, *) => (FileAppend("failed: " . Err.Message . " " . Err.What . " " . Err.Line . "`n", A_Args[1], "UTF-8-RAW"), 1))
