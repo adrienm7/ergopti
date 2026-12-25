@@ -142,12 +142,11 @@ UIAW_WorkerParentPid(ProcessHandle) {
 	; PROCESS_BASIC_INFORMATION is six pointer-sized fields; the final field is
 	; InheritedFromUniqueProcessId. Querying the already-open child handle avoids
 	; WMI/COM and binds the ready HWND to this driver's native child.
-	Info := Buffer(6 * A_PtrSize, 0)
-	ReturnLength := 0
+	Info := Buffer(6 * A_PtrSize)
 	Status := DllCall("Ntdll\NtQueryInformationProcess",
 		"Ptr", ProcessHandle, "UInt", 0,
 		"Ptr", Info.Ptr, "UInt", Info.Size,
-		"UInt*", &ReturnLength, "Int")
+		"Ptr", 0, "Int")
 	return Status = 0 ? NumGet(Info, 5 * A_PtrSize, "UPtr") : 0
 }
 
@@ -155,12 +154,11 @@ UIAW_OpenVerifiedWorkerProcess(WorkerHwnd, ExpectedRootPid,
 		RejectedReleaseFn) {
 	if !HasMethod(RejectedReleaseFn, "Call")
 		throw TypeError("RejectedReleaseFn must own rejected process handles.")
-	if !WorkerHwnd || !ExpectedRootPid
+	if !ExpectedRootPid
 		return 0
-	WorkerPid := 0
 	DllCall("User32\GetWindowThreadProcessId", "Ptr", WorkerHwnd,
-		"UInt*", &WorkerPid, "UInt")
-	if !WorkerPid || WorkerPid != ExpectedRootPid
+		"UInt*", &WorkerPid := 0, "UInt")
+	if (WorkerPid != ExpectedRootPid)
 		return 0
 	; PROCESS_TERMINATE | PROCESS_QUERY_LIMITED_INFORMATION = 0x1001.
 	ProcessHandle := DllCall("Kernel32\OpenProcess", "UInt", 0x1001,
@@ -187,7 +185,7 @@ UIAW_TerminateProcessHandle(ProcessHandle) {
 UIASW_BoundsRequestCode(Hint) {
 	global UIASW_BOUNDS_REQUEST_CODE, UIASW_CARET_LAYERS, UIASW_CARET_HINT_BASE
 	for Index, Layer in UIASW_CARET_LAYERS {
-		if (Hint != "" && Layer == Hint)
+		if (Layer == Hint)
 			return UIASW_CARET_HINT_BASE + Index
 	}
 	return UIASW_BOUNDS_REQUEST_CODE
@@ -238,43 +236,25 @@ UIAW_PostFollow(WorkerHwnd, FollowGeneration, IntervalMs) {
 ; =====================================
 
 UIASW_WorkerSendReady(ParentHwnd, WorkerGeneration) {
-	global UIASW_SEND_TIMEOUT_MS
-	Data := Buffer((StrLen(WorkerGeneration) + 1) * 2, 0)
-	StrPut(WorkerGeneration, Data, "UTF-16")
-	StructSize := (A_PtrSize = 8) ? 24 : 12
-	CopyData := Buffer(StructSize, 0)
-	; dwData = 0 is the ready tag. Real request generations start at one.
-	NumPut("UPtr", 0, CopyData, 0)
-	NumPut("UInt", Data.Size, CopyData, A_PtrSize)
-	NumPut("Ptr", Data.Ptr, CopyData, (A_PtrSize = 8) ? 16 : 8)
-	Result := 0
-	; WM_COPYDATA is the same bounded, cross-process channel as normal results. A
-	; successful parent claim returns 1; timeout/rejection simply causes a retry
-	; until the parent-owned startup watchdog expires and terminates this process.
-	Sent := DllCall("User32\SendMessageTimeoutW",
-		"Ptr", ParentHwnd, "UInt", 0x004A,
-		"UPtr", A_ScriptHwnd, "Ptr", CopyData.Ptr,
-		"UInt", 0x0003, "UInt", UIASW_SEND_TIMEOUT_MS,
-		"UPtr*", &Result, "Ptr")
-	return Sent != 0 && Result = 1
+	; Tag 0 is the ready handshake: real request generations start at one. A
+	; successful parent claim answers 1; a timeout or a refusal only causes a retry
+	; until the parent-owned startup watchdog expires and ends this process.
+	return UIASW_WorkerSendText(ParentHwnd, 0, WorkerGeneration) = 1
 }
 
 UIASW_WorkerMain() {
 	global UIASW_READY_RETRY_MS
 	if !UIASW_IsWorkerInvocation()
 		return false
-	if (A_Args.Length < 3)
-		ExitApp(2)
 	try {
 		ParentHwnd := Integer(A_Args[2])
 		WorkerGeneration := Integer(A_Args[3])
 	} catch {
 		ExitApp(2)
 	}
-	if !ParentHwnd || !DllCall("User32\IsWindow", "Ptr", ParentHwnd, "Int")
+	if !DllCall("User32\IsWindow", "Ptr", ParentHwnd, "Int")
 		ExitApp(2)
 
-	UIASWWorkerState.ready_acknowledged := false
 	OnMessage(UIASW_RequestMessage(), UIASW_WorkerHandleRequest.Bind(ParentHwnd))
 	OnMessage(UIASW_FollowMessage(), UIASW_WorkerHandleFollow.Bind(ParentHwnd))
 	while DllCall("User32\IsWindow", "Ptr", ParentHwnd, "Int") {
@@ -303,12 +283,6 @@ UIASW_WorkerUsePhysicalPixels() {
 UIASW_WorkerHandleRequest(ParentHwnd, RequestGeneration, RequestCode, Msg, ReceiverHwnd) {
 	global UIASW_MAX_TEXT_CHARS, UIASW_PASSWORD_REQUEST_CODE
 	global UIASW_BOUNDS_REQUEST_CODE, UIASW_URL_REQUEST_CODE, UIASW_CARET_TEXT_REQUEST_BASE
-	try RequestCode := Integer(RequestCode)
-	catch {
-		UIASW_WorkerSendResult(ParentHwnd, RequestGeneration,
-			"failed`n0`n0`nInvalid request code.")
-		return 0
-	}
 	UIASWWorkerState.busy := true
 	try {
 		UIASW_WorkerUsePhysicalPixels()
@@ -322,7 +296,8 @@ UIASW_WorkerHandleRequest(ParentHwnd, RequestGeneration, RequestCode, Msg, Recei
 			; The one focused-element read of the worker. The address request reads the
 			; browser window instead: its address bar is not focused while the user
 			; types in the page.
-			Element := (RequestCode = UIASW_URL_REQUEST_CODE) ? 0 : UIA.GetFocusedElement()
+			if (RequestCode != UIASW_URL_REQUEST_CODE)
+				Element := UIA.GetFocusedElement()
 			if (RequestCode = UIASW_URL_REQUEST_CODE) {
 				Body := UIASW_WorkerBrowserAddress(StartHwnd)
 				Status := (Body == "denied") ? "denied" : (Body == "" ? "no_url" : "ok")
@@ -389,27 +364,32 @@ UIASW_WorkerHandleRequest(ParentHwnd, RequestGeneration, RequestCode, Msg, Recei
 ; @returns {String}
 UIASW_WorkerCaretBounds(Element, TopHwnd, Hint, ReadFn := UIASW_WorkerCaretFrom) {
 	global UIASW_CARET_LAYERS, UIASW_CARET_LAYER_BUDGET_MS
-	Frame := 0
-	try {
-		WinGetPos(&Wx, &Wy, &Ww, &Wh, "ahk_id " . TopHwnd)
-		if (Ww > 0 && Wh > 0)
-			Frame := { X: Wx, Y: Wy, W: Ww, H: Wh }
-	}
+	Frame := UIASW_WorkerFrame(TopHwnd)
 	; The worker does not hold the shared max_caret_height: the window height
 	; bounds the rectangle here, and the parent applies the caret limit.
-	MaxHeight := IsObject(Frame) ? Frame.H : 0
 	StartTick := A_TickCount
 	for Layer in CaretGeomOrderLayers(UIASW_CARET_LAYERS, Hint) {
 		if (A_TickCount - StartTick >= UIASW_CARET_LAYER_BUDGET_MS)
 			break
-		Rect := 0
 		try Rect := ReadFn.Call(Layer, Element, TopHwnd)
-		if IsObject(Rect) && CaretGeomIsPlausible(Rect, Frame, MaxHeight > 0 ? MaxHeight : Rect.H)
+		catch
+			continue
+		if IsObject(Rect) && CaretGeomIsPlausible(Rect, Frame, IsObject(Frame) ? Frame.H : Rect.H)
 			return Rect.X . "`n" . Rect.Y . "`n" . (Rect.X + Max(1, Rect.W)) . "`n"
 				. (Rect.Y + Rect.H) . "`n" . Layer
 	}
 	Box := Element.BoundingRectangle
 	return Box.l . "`n" . Box.t . "`n" . Box.r . "`n" . Box.b . "`nelement"
+}
+
+; The rectangle { X, Y, W, H } of a window, or 0 when it is gone or has no surface.
+UIASW_WorkerFrame(Hwnd) {
+	try {
+		WinGetPos(&Wx, &Wy, &Ww, &Wh, "ahk_id " . Hwnd)
+		if (Ww > 0 && Wh > 0)
+			return { X: Wx, Y: Wy, W: Ww, H: Wh }
+	}
+	return 0
 }
 
 ; One caret source's rectangle { X, Y, W, H } in physical screen pixels, or 0.
@@ -418,8 +398,7 @@ UIASW_WorkerCaretFrom(Layer, Element, TopHwnd) {
 		return UIASW_WorkerMsaaCaret(TopHwnd)
 	if (Layer = "uia_caret") {
 		Pattern := Element.GetPattern(UIA.Pattern.Text2)
-		IsActive := 0
-		return UIASW_WorkerRangeCaret(Pattern.GetCaretRange(&IsActive))
+		return UIASW_WorkerRangeCaret(Pattern.GetCaretRange())
 	}
 	if (Layer = "uia_selection") {
 		Ranges := Element.GetPattern(UIA.Pattern.Text).GetSelection()
@@ -442,9 +421,7 @@ UIASW_WorkerCaretFrom(Layer, Element, TopHwnd) {
 ; @param {Integer} Limit - Characters wanted on each side.
 ; @param {Object} Names - The UIA enumerations, the vendored library's by default.
 ; @returns {String}
-UIASW_WorkerCaretText(Element, Limit, Names := 0) {
-	if !IsObject(Names)
-		Names := UIA
+UIASW_WorkerCaretText(Element, Limit, Names := UIA) {
 	if !Element.IsTextPatternAvailable || Element.GetCurrentPropertyValue(Names.Property.IsPassword)
 		return ""
 	Ranges := Element.GetPattern("Text").GetSelection()
@@ -466,9 +443,7 @@ UIASW_WorkerCaretText(Element, Limit, Names := 0) {
 ; characters' boxes stand in (caret_geometry.ahk). The previous character is
 ; dropped when it is a line break: its box lies on the line above the caret.
 ; @param {Object} Names - The UIA enumerations, the vendored library's by default.
-UIASW_WorkerRangeCaret(Range, Names := 0) {
-	if !IsObject(Names)
-		Names := UIA
+UIASW_WorkerRangeCaret(Range, Names := UIA) {
 	Caret := UIASW_WorkerRangeBox(Range, false)
 	if CaretGeomIsUsableBox(Caret)
 		return CaretGeomRectFromBoxes(Caret, 0, 0)
@@ -485,9 +460,10 @@ UIASW_WorkerRangeCaret(Range, Names := 0) {
 ; The first (or last) line box of a range, { X, Y, W, H }, or 0 when the
 ; provider returns none.
 UIASW_WorkerRangeBox(Range, Last) {
-	Boxes := []
 	try Boxes := Range.GetBoundingRectangles()
-	if !(Boxes is Array) || Boxes.Length = 0
+	catch
+		return 0
+	if (Boxes.Length = 0)
 		return 0
 	Box := Last ? Boxes[Boxes.Length] : Boxes[1]
 	return { X: Box.x, Y: Box.y, W: Box.w, H: Box.h }
@@ -529,10 +505,10 @@ UIASW_WorkerMsaaCaret(TopHwnd, AccessibleFn := UIASW_WorkerAccessible) {
 
 ; The focused child window of the foreground window's GUI thread.
 UIASW_WorkerFocusHwnd(TopHwnd) {
-	static InfoSize := A_PtrSize == 8 ? 72 : 48
+	static InfoSize := 8 + 6 * A_PtrSize + 16
 	static FocusOffset := 8 + A_PtrSize
 	ThreadId := DllCall("User32\GetWindowThreadProcessId", "Ptr", TopHwnd, "Ptr", 0, "UInt")
-	Info := Buffer(InfoSize, 0)
+	Info := Buffer(InfoSize)
 	NumPut("UInt", InfoSize, Info, 0)
 	if !ThreadId || !DllCall("User32\GetGUIThreadInfo", "UInt", ThreadId, "Ptr", Info, "Int")
 		return 0
@@ -675,8 +651,7 @@ UIASW_WorkerScopeFollow() {
 	static EVENT_OBJECT_FOCUS := 0x8005, EVENT_OBJECT_LOCATIONCHANGE := 0x800B
 	ProcessId := 0
 	Control := WIGetFocusedControlToken()
-	if Control
-		DllCall("User32\GetWindowThreadProcessId", "Ptr", Control, "UInt*", &ProcessId, "UInt")
+	DllCall("User32\GetWindowThreadProcessId", "Ptr", Control, "UInt*", &ProcessId, "UInt")
 	if (ProcessId && ProcessId = UIASWFollowState.process_id)
 		return
 	UIASW_WorkerDropProcessHooks()
@@ -765,12 +740,7 @@ UIASW_WorkerCaretPush(Generation) {
 		Source := "msaa_caret"
 		try Rect := UIASW_WorkerMsaaCaret(TopHwnd)
 	}
-	Frame := 0
-	try {
-		WinGetPos(&Wx, &Wy, &Ww, &Wh, "ahk_id " . TopHwnd)
-		if (Ww > 0 && Wh > 0)
-			Frame := { X: Wx, Y: Wy, W: Ww, H: Wh }
-	}
+	Frame := UIASW_WorkerFrame(TopHwnd)
 	if (TopHwnd != DllCall("User32\GetForegroundWindow", "Ptr")
 			|| Control != WIGetFocusedControlToken())
 		return ""
@@ -784,10 +754,10 @@ UIASW_WorkerCaretPush(Generation) {
 ; The Win32 caret of the foreground thread { X, Y, W, H } in screen pixels, or 0
 ; when the application has none.
 UIASW_WorkerGuiCaret() {
-	static InfoSize := A_PtrSize == 8 ? 72 : 48
+	static InfoSize := 8 + 6 * A_PtrSize + 16
 	static CaretHwndOffset := 8 + 5 * A_PtrSize
 	static RectOffset := 8 + 6 * A_PtrSize
-	Info := Buffer(InfoSize, 0)
+	Info := Buffer(InfoSize)
 	NumPut("UInt", InfoSize, Info, 0)
 	if !DllCall("User32\GetGUIThreadInfo", "UInt", 0, "Ptr", Info, "Int")
 		return 0
@@ -814,13 +784,12 @@ UIASW_WorkerSendResult(ParentHwnd, RequestGeneration, Payload) {
 ; @returns {Integer} The driver's answer, -1 when it did not answer in time.
 UIASW_WorkerSendText(ParentHwnd, Tag, Payload) {
 	global UIASW_SEND_TIMEOUT_MS
-	Data := Buffer((StrLen(Payload) + 1) * 2, 0)
+	Data := Buffer((StrLen(Payload) + 1) * 2)
 	StrPut(Payload, Data, "UTF-16")
-	StructSize := (A_PtrSize = 8) ? 24 : 12
-	CopyData := Buffer(StructSize, 0)
+	CopyData := Buffer(3 * A_PtrSize)
 	NumPut("UPtr", Tag, CopyData, 0)
 	NumPut("UInt", Data.Size, CopyData, A_PtrSize)
-	NumPut("Ptr", Data.Ptr, CopyData, (A_PtrSize = 8) ? 16 : 8)
+	NumPut("Ptr", Data.Ptr, CopyData, 2 * A_PtrSize)
 	Result := 0
 	Sent := DllCall("User32\SendMessageTimeoutW",
 		"Ptr", ParentHwnd, "UInt", 0x004A,
