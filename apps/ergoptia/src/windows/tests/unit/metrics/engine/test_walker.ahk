@@ -29,6 +29,15 @@ _KLW_CharClass_TabIsSpace() {
 }
 Test("KLW_CharClass: tab -> space", _KLW_CharClass_TabIsSpace)
 
+_KLW_CharClass_LettersAndSigns() {
+	for Letter in ["é", "ß", "ÿ", "Ω", "я", "א", "ª", "º", "µ"]
+		AssertEqual("letter", KLW_CharClass(Letter), Letter . " is a letter")
+	for Sign in ["×", "÷", "«", "»", "°", "§", "¿", "€"]
+		AssertEqual("other", KLW_CharClass(Sign), Sign . " is no letter")
+}
+Test("KLW_CharClass: a sign is no letter, whatever its place in the code table (char-class-signs)",
+	_KLW_CharClass_LettersAndSigns)
+
 ; Privacy and pause regression
 ; KLW_CharClass is a pure classifier used by both the recorder and the metrics
 ; reader, and the reader runs while the driver is paused. So the classifier must
