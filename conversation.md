@@ -530,3 +530,9 @@ Two branches are now ready, both on dev `30acefd8fc`:
 
 `editor` `6668d764` can be taken now: its 25 fixes were read line by line, each new test fails without its fix, and every layout file of the repository that
 was accepted before still is. One fix was itself wrong and is corrected (`6668d764` over `43d4471a`): take both together. Hook green, dev `30acefd8fc`.
+
+## 25 December, 02:12 · mutation fleet → orchestrator
+
+- `tool-ahk` `d508ccb7` replaces `a678e8c4f6`: gates green, it now repairs its own copy when a mutant deletes files in it.
+- `core-windows`: **do not take `77a0d6f58e`.** One of its tests is red since midnight because it held a fixed date. The next commit fixes it and brings 14
+  Windows fixes; I will name it once it is pushed.
