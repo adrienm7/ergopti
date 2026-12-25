@@ -2314,6 +2314,13 @@
 			"original": "_webview ~= nil",
 			"replacement": "true",
 			"reason": "Without a window, closing has no view and no owner to act on."
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/error_dialog.lua",
+			"source": "NativeClose.disarm(webview)",
+			"original": "NativeClose.disarm(webview)",
+			"replacement": "do end",
+			"reason": "Binding the close owner disarms the window again before it is shown."
 		}
 	]
 }
