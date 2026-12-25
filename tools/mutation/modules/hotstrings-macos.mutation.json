@@ -3,7 +3,12 @@
 	"targets": [
 		{
 			"lane": "macos",
-			"mutate": ["{hotstrings}/src/macos/**/*.lua", "{ergoptia.macos}/hotstrings/ui/**/*.lua"],
+			"mutate": ["{hotstrings}/src/macos/**/*.lua"],
+			"tests": ["{ergoptia.macos}/tests/unit/hotstrings/**/*.lua"]
+		},
+		{
+			"lane": "macos",
+			"mutate": ["{ergoptia.macos}/hotstrings/ui/**/*.lua"],
 			"tests": [
 				"{ergoptia.macos}/tests/unit/hotstrings/**/*.lua",
 				"{ergoptia.macos}/tests/unit/menu/**/*.lua",
