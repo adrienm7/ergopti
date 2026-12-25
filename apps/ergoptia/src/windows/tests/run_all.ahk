@@ -1057,6 +1057,17 @@ _LLM_Deps_State := "ready"
 #Include unit/hotstrings/engine/catalogue/test_ergopti_extension_hotstrings.ahk
 #Include unit/hotstrings/engine/catalogue/test_distances_rolls.ahk
 #Include unit/hotstrings/engine/catalogue/test_registration_order.ahk
+#Include unit/hotstrings/engine/catalogue/test_personal_file_settings.ahk
+#Include unit/hotstrings/engine/catalogue/test_personal_files.ahk
+#Include unit/hotstrings/engine/catalogue/test_masks_and_glyphs.ahk
+#Include unit/hotstrings/engine/catalogue/test_typed_languages.ahk
+#Include unit/hotstrings/engine/catalogue/test_extension_switches.ahk
+#Include unit/hotstrings/engine/catalogue/test_extension_packs.ahk
+#Include unit/hotstrings/engine/catalogue/test_common_override_migration.ahk
+#Include unit/hotstrings/engine/catalogue/test_scope_decisions.ahk
+#Include unit/hotstrings/engine/catalogue/test_scope_live.ahk
+#Include unit/hotstrings/engine/catalogue/test_scope_files.ahk
+#Include unit/hotstrings/engine/catalogue/test_scope_choices.ahk
 #Include unit/hotstrings/engine/catalogue/test_extension_live.ahk
 #Include ../layouts/ui/layout_manager/init.ahk
 #Include ../layouts/ui/layout_manager/editor_window.ahk
