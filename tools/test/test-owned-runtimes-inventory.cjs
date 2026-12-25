@@ -211,7 +211,7 @@ for (const driver of DRIVERS) {
 			missing,
 			[],
 			`add each program to the "programs" of a ${driver} row of ${DATA}, with its decision, ` +
-				'then run node tools/codegen/codegen-owned-runtimes.cjs:\n' +
+				'then run node tools/codegen/network/codegen-owned-runtimes.cjs:\n' +
 				missing.join('\n')
 		);
 	});

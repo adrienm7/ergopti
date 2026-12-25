@@ -117,7 +117,7 @@ assert(!fs.readFileSync(GENERATED_AHK, 'utf8').includes(`.config/${XDG}`), 'Wind
 const before = [GENERATED_LUA, GENERATED_SWIFT, GENERATED_AHK].map((file) =>
 	fs.readFileSync(file, 'utf8')
 );
-execFileSync(process.execPath, [path.join(ROOT, 'tools', 'codegen', 'codegen-app-dirs.cjs')], {
+execFileSync(process.execPath, [path.join(ROOT, 'tools', 'codegen', 'app/codegen-app-dirs.cjs')], {
 	cwd: ROOT,
 	stdio: 'pipe'
 });
@@ -156,17 +156,17 @@ function codegenRefuses(mutated, needle) {
 		fs.writeFileSync(source, mutated);
 		// The copy writes below its own scratch root, never into the repository.
 		const script = fs
-			.readFileSync(path.join(ROOT, 'tools', 'codegen', 'codegen-app-dirs.cjs'), 'utf8')
+			.readFileSync(path.join(ROOT, 'tools', 'codegen', 'app/codegen-app-dirs.cjs'), 'utf8')
 			.replace(
-				"require('../lib/products.cjs')",
+				/require\('[./]+\/lib\/products\.cjs'\)/,
 				`require(${JSON.stringify(path.join(ROOT, 'tools', 'lib', 'products.cjs'))})`
 			)
 			.replace(
-				"require('../lib/paths.cjs')",
+				/require\('[./]+\/lib\/paths\.cjs'\)/,
 				`require(${JSON.stringify(path.join(ROOT, 'tools', 'lib', 'paths.cjs'))})`
 			)
 			.replace(
-				"const ROOT = path.resolve(__dirname, '..', '..');",
+				/const ROOT = path\.resolve\(__dirname[^)]*\);/,
 				`const ROOT = ${JSON.stringify(scratch)};`
 			)
 			.replace(

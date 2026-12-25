@@ -13,7 +13,7 @@
  *
  * FEATURES & RATIONALE:
  * 1. Resolved From Data: names come from the generator's own tables
- *    (tools/codegen/codegen-config-keys.cjs), never from a copy.
+ *    (tools/codegen/settings/codegen-config-keys.cjs), never from a copy.
  * 2. Refused When Wrong: a name the tables do not hold is left as the plain
  *    identifier tokens, which no literal pin matches; a name that resolves to a
  *    different key yields that key's string, which differs from the pinned one.
@@ -26,7 +26,7 @@
 
 'use strict';
 
-const Codegen = require('../codegen/codegen-config-keys.cjs');
+const Codegen = require('../codegen/settings/codegen-config-keys.cjs');
 const { scriptTokens } = require('./script-source.cjs');
 
 const TABLES = ['KEY', 'LEAF', 'COMMAND'];

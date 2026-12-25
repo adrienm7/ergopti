@@ -44,7 +44,7 @@ const { scriptTokens } = require('../lib/script-source.cjs');
 const { indexArcs, quotedPaths } = require('./lib/bundle-paths.cjs');
 const { SHARED_REL } = require('../lib/paths.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
-const { OUTPUTS: REPO_PATHS_OUTPUTS } = require('../codegen/codegen-repo-paths.cjs');
+const { OUTPUTS: REPO_PATHS_OUTPUTS } = require('../codegen/repository/codegen-repo-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const BUILDER = path.join(ROOT, 'tools', 'build', 'build_static_bundle.py');

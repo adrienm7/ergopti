@@ -31,7 +31,7 @@ const { pathToFileURL } = require('node:url');
 
 const products = require('../lib/products.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
-const tokensGenerator = require('../codegen/codegen-site-tokens.cjs');
+const tokensGenerator = require('../codegen/site/codegen-site-tokens.cjs');
 
 const SITE = repoPaths.abs('site');
 const DESIGN = path.join(SITE, 'lib', 'design');

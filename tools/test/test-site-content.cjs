@@ -39,10 +39,10 @@ const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const extract = require('../lib/site-content.cjs');
 const jsApiReader = require('../lib/site-js-api.cjs');
-const siteContent = require('../codegen/codegen-site-content.cjs');
-const layoutMetrics = require('../codegen/codegen-site-layout-metrics.cjs');
-const siteHistory = require('../codegen/codegen-site-history.cjs');
-const dataKeys = require('../codegen/codegen-site-data-keys.cjs');
+const siteContent = require('../codegen/site/codegen-site-content.cjs');
+const layoutMetrics = require('../codegen/site/codegen-site-layout-metrics.cjs');
+const siteHistory = require('../codegen/site/codegen-site-history.cjs');
+const dataKeys = require('../codegen/site/codegen-site-data-keys.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { isolatedGitEnv } = require('./lib/isolated-git-env.cjs');
 

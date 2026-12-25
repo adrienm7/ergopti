@@ -756,7 +756,7 @@ try {
 		...Source.importKeylayout(xml, id, 'iso'),
 		exports: { windows: clone(windowsMetadata) }
 	});
-	const golden = require('../codegen/codegen-windows-keyboard-layout.cjs').buildSources();
+	const golden = require('../codegen/layouts/codegen-windows-keyboard-layout.cjs').buildSources();
 	for (const entry of index.layouts) {
 		const document = Source.importKeylayout(
 			fs.readFileSync(path.join(registry, entry.file), 'utf8'),

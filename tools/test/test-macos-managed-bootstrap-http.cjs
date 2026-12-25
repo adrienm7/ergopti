@@ -19,7 +19,11 @@ function receiveNativeHTTPFailureStages() {
 	const fs = require('node:fs');
 	const path = require('node:path');
 	const ROOT = path.resolve(__dirname, '../..');
-	const { render, rewrite, OUTPUTS } = require('../codegen/codegen-native-http-failure-stages.cjs');
+	const {
+		render,
+		rewrite,
+		OUTPUTS
+	} = require('../codegen/network/codegen-native-http-failure-stages.cjs');
 	const authority = fs.readFileSync(
 		path.join(ROOT, 'apps/ergoptia/src/_shared/core/network/data/native_http_failure_stages.json')
 	);

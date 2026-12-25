@@ -18,7 +18,7 @@ const {
 	LUA_LOCATOR_OUTPUT,
 	render,
 	generate
-} = require('../codegen/codegen-managed-python-release.cjs');
+} = require('../codegen/network/codegen-managed-python-release.cjs');
 const { mountFiles } = require('../build/build-module-mounts.cjs');
 
 /** Where the app ships the generated selection script. */

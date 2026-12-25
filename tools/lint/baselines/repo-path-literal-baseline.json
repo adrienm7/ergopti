@@ -2,9 +2,9 @@
 	"_comment": "Literal repository paths left outside manifest/paths.json, per file and kind (slash, backslash, piecewise, hop). Counts may only go down; after migrating a file run node tools/test/test-repo-path-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains each kind.",
 	"totals": {
 		"files": 2174,
-		"total": 9981,
+		"total": 9980,
 		"slash": 8546,
-		"hop": 940,
+		"hop": 939,
 		"piecewise": 456,
 		"backslash": 39
 	},
@@ -2919,9 +2919,43 @@
 		"tools/build/write_build_stamp.sh": {
 			"slash": 6
 		},
+		"tools/ci/drills/rename-drill.cjs": {
+			"slash": 2
+		},
 		"tools/ci/release/dev-release-qualification.cjs": {
 			"hop": 5,
 			"slash": 12
+		},
+		"tools/ci/release/managed-ollama-handoff.cjs": {
+			"hop": 1
+		},
+		"tools/ci/release/site-deploy-admission.cjs": {
+			"slash": 2
+		},
+		"tools/ci/release/windows-stable-signing.cjs": {
+			"slash": 2
+		},
+		"tools/ci/runner/install-playwright.cjs": {
+			"hop": 1,
+			"slash": 2
+		},
+		"tools/ci/runner/paths-env.cjs": {
+			"slash": 1
+		},
+		"tools/ci/runner/ubuntu_apt.py": {
+			"slash": 1
+		},
+		"tools/ci/scope/js-feature-matrix.cjs": {
+			"slash": 1
+		},
+		"tools/ci/scope/linux-install-matrix.cjs": {
+			"slash": 3
+		},
+		"tools/ci/scope/site-matrix.cjs": {
+			"slash": 1
+		},
+		"tools/ci/scope/workflow-path-filters.json": {
+			"slash": 1
 		},
 		"tools/ci/security/download-sites.cjs": {
 			"hop": 1,
@@ -2930,40 +2964,6 @@
 		"tools/ci/security/download-sites.json": {
 			"slash": 64
 		},
-		"tools/ci/runner/install-playwright.cjs": {
-			"hop": 1,
-			"slash": 2
-		},
-		"tools/ci/scope/js-feature-matrix.cjs": {
-			"slash": 1
-		},
-		"tools/ci/scope/linux-install-matrix.cjs": {
-			"slash": 3
-		},
-		"tools/ci/verdicts/macos-stage-roles.cjs": {
-			"slash": 2
-		},
-		"tools/ci/release/managed-ollama-handoff.cjs": {
-			"hop": 1
-		},
-		"tools/ci/verdicts/native_http_clock_evidence.cjs": {
-			"slash": 15
-		},
-		"tools/ci/runner/paths-env.cjs": {
-			"slash": 1
-		},
-		"tools/ci/windows/prepare_windows_key_combination_cohort_inputs.py": {
-			"slash": 19
-		},
-		"tools/ci/drills/rename-drill.cjs": {
-			"slash": 2
-		},
-		"tools/ci/verdicts/run-timing.cjs": {
-			"slash": 3
-		},
-		"tools/ci/windows/run-windows-key-combination-cohorts.cjs": {
-			"slash": 14
-		},
 		"tools/ci/security/shipped-av-surface.cjs": {
 			"hop": 1,
 			"piecewise": 4,
@@ -2971,19 +2971,6 @@
 		},
 		"tools/ci/security/shipped-av-surface.json": {
 			"slash": 5
-		},
-		"tools/ci/release/site-deploy-admission.cjs": {
-			"slash": 2
-		},
-		"tools/ci/scope/site-matrix.cjs": {
-			"slash": 1
-		},
-		"tools/ci/runner/ubuntu_apt.py": {
-			"slash": 1
-		},
-		"tools/ci/verdicts/validate-js-feature-results.cjs": {
-			"hop": 1,
-			"slash": 1
 		},
 		"tools/ci/security/windows-exe-av-sites.json": {
 			"slash": 1
@@ -2994,268 +2981,281 @@
 		"tools/ci/security/windows-exe-av-surface.json": {
 			"slash": 4
 		},
+		"tools/ci/verdicts/macos-stage-roles.cjs": {
+			"slash": 2
+		},
+		"tools/ci/verdicts/native_http_clock_evidence.cjs": {
+			"slash": 15
+		},
+		"tools/ci/verdicts/run-timing.cjs": {
+			"slash": 3
+		},
+		"tools/ci/verdicts/validate-js-feature-results.cjs": {
+			"hop": 1,
+			"slash": 1
+		},
+		"tools/ci/windows/prepare_windows_key_combination_cohort_inputs.py": {
+			"slash": 19
+		},
+		"tools/ci/windows/run-windows-key-combination-cohorts.cjs": {
+			"slash": 14
+		},
 		"tools/ci/windows/windows-exe-version-info.cjs": {
 			"slash": 6
-		},
-		"tools/ci/release/windows-stable-signing.cjs": {
-			"slash": 2
 		},
 		"tools/ci/windows/windows-test-replay.cjs": {
 			"slash": 2
 		},
-		"tools/ci/scope/workflow-path-filters.json": {
-			"slash": 1
-		},
-		"tools/codegen/codegen-action-catalogue.cjs": {
+		"tools/codegen/actions/codegen-action-catalogue.cjs": {
 			"hop": 1,
 			"slash": 4
 		},
-		"tools/codegen/codegen-adapter-errors.cjs": {
+		"tools/codegen/actions/codegen-brightness-actions.cjs": {
 			"slash": 1
 		},
-		"tools/codegen/codegen-app-dirs.cjs": {
-			"hop": 1,
-			"slash": 1
-		},
-		"tools/codegen/codegen-bootstrap-retry.cjs": {
+		"tools/codegen/actions/codegen-game-keys.cjs": {
 			"slash": 2
 		},
-		"tools/codegen/codegen-brightness-actions.cjs": {
+		"tools/codegen/actions/codegen-gesture-emit-actions-hs.cjs": {
+			"hop": 1,
 			"slash": 1
 		},
-		"tools/codegen/codegen-config-keys.cjs": {
+		"tools/codegen/actions/codegen-gesture-emit-actions-linux.cjs": {
 			"hop": 1,
-			"slash": 8
+			"slash": 1
 		},
-		"tools/codegen/codegen-config-migration-ops.cjs": {
+		"tools/codegen/actions/codegen-gesture-emit-actions.cjs": {
 			"hop": 1,
+			"slash": 1
+		},
+		"tools/codegen/actions/codegen-slot-roles.cjs": {
 			"slash": 2
 		},
-		"tools/codegen/codegen-config-schema-metrics.cjs": {
+		"tools/codegen/actions/codegen-touchpad-registry.cjs": {
 			"hop": 1,
-			"piecewise": 1,
 			"slash": 1
 		},
-		"tools/codegen/codegen-contracts-json.cjs": {
+		"tools/codegen/ai/codegen-llm-profiles-data-ahk.cjs": {
 			"slash": 3
 		},
-		"tools/codegen/codegen-exe-version-info.cjs": {
+		"tools/codegen/ai/codegen-prompt-builder-ahk.cjs": {
+			"slash": 3
+		},
+		"tools/codegen/app/codegen-adapter-errors.cjs": {
+			"slash": 1
+		},
+		"tools/codegen/app/codegen-app-dirs.cjs": {
+			"hop": 1,
+			"slash": 1
+		},
+		"tools/codegen/app/codegen-exe-version-info.cjs": {
 			"hop": 1,
 			"slash": 4
 		},
-		"tools/codegen/codegen-feature-inventory.cjs": {
-			"slash": 9
-		},
-		"tools/codegen/codegen-feature-requirements.cjs": {
-			"slash": 2
-		},
-		"tools/codegen/codegen-file-system-ports.cjs": {
+		"tools/codegen/app/codegen-file-system-ports.cjs": {
 			"piecewise": 1,
 			"slash": 1
 		},
-		"tools/codegen/codegen-game-keys.cjs": {
+		"tools/codegen/app/codegen-identifiers.cjs": {
+			"hop": 1,
+			"slash": 3
+		},
+		"tools/codegen/app/codegen-linux-shell-messages.cjs": {
+			"hop": 1,
+			"slash": 1
+		},
+		"tools/codegen/app/codegen-locale-tables.cjs": {
+			"hop": 1,
+			"slash": 1
+		},
+		"tools/codegen/app/codegen-macos-app-icon.cjs": {
+			"slash": 1
+		},
+		"tools/codegen/app/codegen-native-theme.cjs": {
 			"slash": 2
 		},
-		"tools/codegen/codegen-gesture-emit-actions-hs.cjs": {
+		"tools/codegen/app/codegen-registry-constants.cjs": {
 			"hop": 1,
 			"slash": 1
 		},
-		"tools/codegen/codegen-gesture-emit-actions-linux.cjs": {
-			"hop": 1,
+		"tools/codegen/app/codegen-secure-apps.cjs": {
 			"slash": 1
 		},
-		"tools/codegen/codegen-gesture-emit-actions.cjs": {
-			"hop": 1,
-			"slash": 1
-		},
-		"tools/codegen/codegen-hid-key-identity-hs.cjs": {
-			"hop": 1,
-			"slash": 1
-		},
-		"tools/codegen/codegen-hotstring-catalogue-js.cjs": {
+		"tools/codegen/app/codegen-windows-app-icons.cjs": {
 			"hop": 1,
 			"piecewise": 1,
 			"slash": 2
 		},
-		"tools/codegen/codegen-hotstring-template-registry.cjs": {
-			"slash": 2
-		},
-		"tools/codegen/codegen-identifiers.cjs": {
+		"tools/codegen/hotstrings/codegen-hotstring-catalogue-js.cjs": {
 			"hop": 1,
-			"slash": 3
-		},
-		"tools/codegen/codegen-kbd-setup-stub-js.cjs": {
-			"slash": 5
-		},
-		"tools/codegen/codegen-key-legend-js.cjs": {
-			"slash": 2
-		},
-		"tools/codegen/codegen-key-names.cjs": {
-			"slash": 3
-		},
-		"tools/codegen/codegen-keystats-queries.cjs": {
-			"hop": 1,
-			"slash": 4
-		},
-		"tools/codegen/codegen-keystats-roi-case.cjs": {
-			"slash": 5
-		},
-		"tools/codegen/codegen-keystats-roi-policy.cjs": {
-			"slash": 2
-		},
-		"tools/codegen/codegen-keystats-tokens.cjs": {
-			"hop": 1,
-			"slash": 3
-		},
-		"tools/codegen/codegen-layer-editor-data-js.cjs": {
-			"slash": 1
-		},
-		"tools/codegen/codegen-layout-analysis-data-js.cjs": {
-			"piecewise": 2,
-			"slash": 10
-		},
-		"tools/codegen/codegen-layout-editor-export-assets-js.cjs": {
-			"piecewise": 1,
-			"slash": 1
-		},
-		"tools/codegen/codegen-layout-editor-klc-js.cjs": {
-			"slash": 1
-		},
-		"tools/codegen/codegen-layout-editor-tables-js.cjs": {
-			"slash": 1
-		},
-		"tools/codegen/codegen-layout-source-emulation.cjs": {
-			"slash": 3
-		},
-		"tools/codegen/codegen-linux-menu-icons.cjs": {
-			"piecewise": 1,
-			"slash": 4
-		},
-		"tools/codegen/codegen-linux-native-runtime.cjs": {
-			"slash": 12
-		},
-		"tools/codegen/codegen-linux-shell-messages.cjs": {
-			"hop": 1,
-			"slash": 1
-		},
-		"tools/codegen/codegen-llm-profiles-data-ahk.cjs": {
-			"slash": 3
-		},
-		"tools/codegen/codegen-locale-tables.cjs": {
-			"hop": 1,
-			"slash": 1
-		},
-		"tools/codegen/codegen-log-export.cjs": {
-			"hop": 1,
-			"slash": 1
-		},
-		"tools/codegen/codegen-macos-app-icon.cjs": {
-			"slash": 1
-		},
-		"tools/codegen/codegen-managed-bootstrap.cjs": {
-			"slash": 4
-		},
-		"tools/codegen/codegen-managed-python-release.cjs": {
-			"hop": 1,
-			"slash": 4
-		},
-		"tools/codegen/codegen-menu-row-order.cjs": {
 			"piecewise": 1,
 			"slash": 2
 		},
-		"tools/codegen/codegen-menu-section-header.cjs": {
-			"piecewise": 1,
+		"tools/codegen/hotstrings/codegen-hotstring-template-registry.cjs": {
 			"slash": 2
 		},
-		"tools/codegen/codegen-native-http-failure-stages.cjs": {
-			"slash": 4
-		},
-		"tools/codegen/codegen-native-theme.cjs": {
-			"slash": 2
-		},
-		"tools/codegen/codegen-onboarding-catalogue.cjs": {
-			"piecewise": 1,
-			"slash": 2
-		},
-		"tools/codegen/codegen-owned-runtimes.cjs": {
+		"tools/codegen/hotstrings/codegen-personal-file-descriptors.cjs": {
 			"slash": 3
 		},
-		"tools/codegen/codegen-personal-file-descriptors.cjs": {
+		"tools/codegen/hotstrings/codegen-personal-info-defaults.cjs": {
 			"slash": 3
 		},
-		"tools/codegen/codegen-personal-info-defaults.cjs": {
+		"tools/codegen/hotstrings/codegen-terminators.cjs": {
 			"slash": 3
 		},
-		"tools/codegen/codegen-platform-parity.cjs": {
-			"hop": 1,
-			"slash": 6
-		},
-		"tools/codegen/codegen-prompt-builder-ahk.cjs": {
-			"slash": 3
-		},
-		"tools/codegen/codegen-registry-constants.cjs": {
-			"hop": 1,
-			"slash": 1
-		},
-		"tools/codegen/codegen-repo-paths.cjs": {
-			"slash": 4
-		},
-		"tools/codegen/codegen-secure-apps.cjs": {
-			"slash": 1
-		},
-		"tools/codegen/codegen-slot-roles.cjs": {
-			"slash": 2
-		},
-		"tools/codegen/codegen-terminators.cjs": {
-			"slash": 3
-		},
-		"tools/codegen/codegen-touchpad-registry.cjs": {
-			"hop": 1,
-			"slash": 1
-		},
-		"tools/codegen/codegen-unicode-case.cjs": {
+		"tools/codegen/hotstrings/codegen-unicode-case.cjs": {
 			"hop": 1,
 			"piecewise": 3,
 			"slash": 1
 		},
-		"tools/codegen/codegen-unicode-names.cjs": {
+		"tools/codegen/hotstrings/codegen-unicode-names.cjs": {
 			"slash": 2
 		},
-		"tools/codegen/codegen-update-channels.cjs": {
+		"tools/codegen/layouts/codegen-hid-key-identity-hs.cjs": {
 			"hop": 1,
 			"slash": 1
 		},
-		"tools/codegen/codegen-update-schedule.cjs": {
-			"hop": 1,
-			"slash": 1
+		"tools/codegen/layouts/codegen-kbd-setup-stub-js.cjs": {
+			"slash": 5
 		},
-		"tools/codegen/codegen-value-schema.cjs": {
-			"hop": 1,
+		"tools/codegen/layouts/codegen-key-legend-js.cjs": {
+			"slash": 2
+		},
+		"tools/codegen/layouts/codegen-key-names.cjs": {
 			"slash": 3
 		},
-		"tools/codegen/codegen-window-titles.cjs": {
-			"slash": 7
+		"tools/codegen/layouts/codegen-layer-editor-data-js.cjs": {
+			"slash": 1
 		},
-		"tools/codegen/codegen-windows-app-icons.cjs": {
-			"hop": 1,
+		"tools/codegen/layouts/codegen-layout-analysis-data-js.cjs": {
+			"piecewise": 2,
+			"slash": 10
+		},
+		"tools/codegen/layouts/codegen-layout-editor-export-assets-js.cjs": {
+			"piecewise": 1,
+			"slash": 1
+		},
+		"tools/codegen/layouts/codegen-layout-editor-klc-js.cjs": {
+			"slash": 1
+		},
+		"tools/codegen/layouts/codegen-layout-editor-tables-js.cjs": {
+			"slash": 1
+		},
+		"tools/codegen/layouts/codegen-layout-source-emulation.cjs": {
+			"slash": 3
+		},
+		"tools/codegen/layouts/codegen-windows-keyboard-layout.cjs": {
+			"piecewise": 2,
+			"slash": 2
+		},
+		"tools/codegen/menu/codegen-linux-menu-icons.cjs": {
+			"piecewise": 1,
+			"slash": 4
+		},
+		"tools/codegen/menu/codegen-menu-row-order.cjs": {
 			"piecewise": 1,
 			"slash": 2
 		},
-		"tools/codegen/codegen-windows-keyboard-layout.cjs": {
-			"piecewise": 2,
+		"tools/codegen/menu/codegen-menu-section-header.cjs": {
+			"piecewise": 1,
 			"slash": 2
 		},
-		"tools/codegen/codegen-workflow-path-filters.cjs": {
+		"tools/codegen/menu/codegen-window-titles.cjs": {
+			"slash": 7
+		},
+		"tools/codegen/metrics/codegen-config-schema-metrics.cjs": {
+			"hop": 1,
+			"piecewise": 1,
+			"slash": 1
+		},
+		"tools/codegen/metrics/codegen-keystats-queries.cjs": {
+			"hop": 1,
+			"slash": 4
+		},
+		"tools/codegen/metrics/codegen-keystats-roi-case.cjs": {
+			"slash": 5
+		},
+		"tools/codegen/metrics/codegen-keystats-roi-policy.cjs": {
+			"slash": 2
+		},
+		"tools/codegen/metrics/codegen-keystats-tokens.cjs": {
+			"hop": 1,
 			"slash": 3
 		},
-		"tools/codegen/gen-architecture-diagram.cjs": {
-			"piecewise": 2,
-			"slash": 6
+		"tools/codegen/metrics/codegen-log-export.cjs": {
+			"hop": 1,
+			"slash": 1
+		},
+		"tools/codegen/network/codegen-bootstrap-retry.cjs": {
+			"slash": 2
+		},
+		"tools/codegen/network/codegen-linux-native-runtime.cjs": {
+			"slash": 12
+		},
+		"tools/codegen/network/codegen-managed-bootstrap.cjs": {
+			"slash": 4
+		},
+		"tools/codegen/network/codegen-managed-python-release.cjs": {
+			"hop": 1,
+			"slash": 4
+		},
+		"tools/codegen/network/codegen-native-http-failure-stages.cjs": {
+			"slash": 4
+		},
+		"tools/codegen/network/codegen-owned-runtimes.cjs": {
+			"slash": 3
+		},
+		"tools/codegen/network/codegen-update-channels.cjs": {
+			"hop": 1,
+			"slash": 1
+		},
+		"tools/codegen/network/codegen-update-schedule.cjs": {
+			"hop": 1,
+			"slash": 1
 		},
 		"tools/codegen/new-driver.js": {
 			"hop": 1,
 			"piecewise": 1,
 			"slash": 12
+		},
+		"tools/codegen/repository/codegen-repo-paths.cjs": {
+			"slash": 4
+		},
+		"tools/codegen/repository/codegen-workflow-path-filters.cjs": {
+			"slash": 3
+		},
+		"tools/codegen/repository/gen-architecture-diagram.cjs": {
+			"piecewise": 2,
+			"slash": 6
+		},
+		"tools/codegen/settings/codegen-config-keys.cjs": {
+			"hop": 1,
+			"slash": 8
+		},
+		"tools/codegen/settings/codegen-config-migration-ops.cjs": {
+			"hop": 1,
+			"slash": 2
+		},
+		"tools/codegen/settings/codegen-contracts-json.cjs": {
+			"slash": 3
+		},
+		"tools/codegen/settings/codegen-feature-inventory.cjs": {
+			"slash": 9
+		},
+		"tools/codegen/settings/codegen-feature-requirements.cjs": {
+			"slash": 2
+		},
+		"tools/codegen/settings/codegen-onboarding-catalogue.cjs": {
+			"piecewise": 1,
+			"slash": 2
+		},
+		"tools/codegen/settings/codegen-platform-parity.cjs": {
+			"hop": 1,
+			"slash": 6
+		},
+		"tools/codegen/settings/codegen-value-schema.cjs": {
+			"hop": 1,
+			"slash": 3
 		},
 		"tools/compact_data_sql.py": {
 			"hop": 1,
@@ -5981,7 +5981,7 @@
 			"slash": 21
 		},
 		"tools/test/test-macos-config-folder.cjs": {
-			"hop": 2,
+			"hop": 1,
 			"piecewise": 6,
 			"slash": 1
 		},

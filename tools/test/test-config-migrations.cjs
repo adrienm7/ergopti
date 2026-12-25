@@ -41,7 +41,7 @@ const fs = require('fs');
 const path = require('path');
 const TOML = require('smol-toml');
 const { shared } = require('../lib/paths.cjs');
-const { parseOpFields } = require('../codegen/codegen-config-migration-ops.cjs');
+const { parseOpFields } = require('../codegen/settings/codegen-config-migration-ops.cjs');
 
 const REGISTRY_PATH = shared('settings/data/config_schema/migrations.toml');
 const CORPUS_DIR = shared('tests/corpus/config_migrations');
@@ -917,7 +917,7 @@ function readToml(file) {
 
 // Derive the real macOS action identities from its authoritative generator
 // model and the actual shared modifier matrix; no fixture action allowlist.
-const actionGenerator = require('../codegen/codegen-action-catalogue.cjs');
+const actionGenerator = require('../codegen/actions/codegen-action-catalogue.cjs');
 const actionModel = actionGenerator.buildModel(
 	actionGenerator.parseRegistry(
 		fs.readFileSync(shared('shortcuts/data/actions/actions.toml'), 'utf8')

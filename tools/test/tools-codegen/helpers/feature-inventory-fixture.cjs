@@ -16,9 +16,11 @@ const { name: productName } = require('../../../lib/products.cjs');
 const test = require('node:test');
 const { sandbox } = require('./script-tree-icons.cjs');
 
-const SCRIPT = `${repoPath('{tools.codegen}')}/codegen-feature-inventory.cjs`;
+const SCRIPT = `${repoPath('{tools.codegen}')}/settings/codegen-feature-inventory.cjs`;
 
-const mod = require(require('#paths').abs('tools.codegen', 'codegen-feature-inventory.cjs'));
+const mod = require(
+	require('#paths').abs('tools.codegen', 'settings/codegen-feature-inventory.cjs')
+);
 
 const DOCS = repoPath('{ergoptia.docs}');
 

@@ -12,7 +12,7 @@ and the hand-edited catalogue holds only facts the repository cannot know
 Never edit these files: run `npm run gen` (or the generator named below).
 The no-drift gate regenerates them and fails on any difference.
 
-- `site_content.json`, from `tools/codegen/codegen-site-content.cjs`
+- `site_content.json`, from `tools/codegen/site/codegen-site-content.cjs`
   (schema 1):
   - `products`: the current names of `manifest/products.json`.
   - `packages`, `apps`: every module of the module registry, with `name`,
@@ -50,7 +50,7 @@ The no-drift gate regenerates them and fails on any difference.
     hotstring languages, and the test files of each suite.
   - `gaps`: the label keys without English text and the rows restricted
     without a reason, listed rather than filled in.
-- `layout_metrics.json`, from `tools/codegen/codegen-site-layout-metrics.cjs`
+- `layout_metrics.json`, from `tools/codegen/site/codegen-site-layout-metrics.cjs`
   (schema 1): each layout of `catalog/layout_metrics_selection.json` measured
   on each of its English and French corpora by the analyzer the Comparer runs,
   with the Comparer's defaults: `metrics` (`id`, `name`, `info`, `unit`,
@@ -58,7 +58,7 @@ The no-drift gate regenerates them and fails on any difference.
   with its licence and `results` (`layout`, `mark` where QWERTY reads 100,
   `incomplete`, `finger_shares`, `metrics`).
 
-- `data_keys.json`, from `tools/codegen/codegen-site-data-keys.cjs`: the flat
+- `data_keys.json`, from `tools/codegen/site/codegen-site-data-keys.cjs`: the flat
   table behind the `{{data:<key>}}` placeholders of the written content,
   `keys` (`{value, unit}`) and the file each key family is read from
   (`sources`): `analysis.<layout>.<metric>.<corpus>` (also `.mark.` and
@@ -73,7 +73,7 @@ The no-drift gate regenerates them and fails on any difference.
 
 ## Built at site build (`_history/`, ignored)
 
-`site_history.json`, from `tools/codegen/codegen-site-history.cjs`: the
+`site_history.json`, from `tools/codegen/site/codegen-site-history.cjs`: the
 stable releases from the Git tags and the last-updated date of each module
 and catalogue, in Paris time. It needs the full history and the tags; in a
 shallow clone the generator stops, and `--allow-incomplete` writes the file

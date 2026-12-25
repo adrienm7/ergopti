@@ -22,7 +22,7 @@ const menuSource = require('../lib/menu-source.cjs');
 const { expandIdentifiers } = require('../lib/shell-identifiers.cjs');
 const commands = require('../lib/menu-command-constant.cjs');
 const { publicationReaders } = require('../lib/menu-publication-readers.cjs');
-const ConfigKeys = require('../codegen/codegen-config-keys.cjs');
+const ConfigKeys = require('../codegen/settings/codegen-config-keys.cjs');
 const { shared, MENU_SOURCE_REL } = require('../lib/paths.cjs');
 
 // =================================

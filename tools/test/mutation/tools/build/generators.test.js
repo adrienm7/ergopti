@@ -21,7 +21,7 @@ const LISTS = {
 	'./hotstring-generators.cjs': ['hotstring-generators.cjs', 'HOTSTRING_GENERATORS'],
 	'./shortcut-generators.cjs': ['shortcut-generators.cjs', 'SHORTCUT_GENERATORS']
 };
-const SCRIPT = /^(?:build|codegen)\/[a-z0-9-]+\.(?:cjs|js)$/;
+const SCRIPT = /^(?:build|codegen)(?:\/[a-z0-9-]+)+\.(?:cjs|js)$/;
 // A repository path, a folder id in braces allowed first; an output names a file.
 const SEGMENT = String.raw`[\w.][\w. -]*`;
 const PATH = new RegExp(
@@ -46,7 +46,9 @@ function registry({ mirrors = [], scopes = {} } = {}) {
 	const modules = {
 		// The marked id stands for its path: an unexpanded brace stays visible.
 		'../lib/repo-paths.cjs': { expand: (text) => text.replace(/\{([\w.]+)\}/g, '$1@') },
-		'../codegen/codegen-workflow-path-filters.cjs': { outputs: () => ['workflows/ci.yml'] },
+		'../codegen/repository/codegen-workflow-path-filters.cjs': {
+			outputs: () => ['workflows/ci.yml']
+		},
 		'./build-remote-mirrors.cjs': { mirrorOutputs: () => mirrors },
 		'./build-module-mounts.cjs': {
 			mountList: () => 'the mounts',
@@ -153,14 +155,16 @@ test('the remote mirrors are registered once they write something', () => {
 test('the computed outputs come from their owners', () => {
 	const { GENERATORS } = registry();
 	const outputs = (script) => entriesOf(GENERATORS, script).flatMap((entry) => entry.outputs);
-	assert.deepEqual(outputs('codegen/codegen-workflow-path-filters.cjs'), ['workflows/ci.yml']);
+	assert.deepEqual(outputs('codegen/repository/codegen-workflow-path-filters.cjs'), [
+		'workflows/ci.yml'
+	]);
 	assert.ok(
-		outputs('codegen/codegen-video-captions.cjs').includes(
+		outputs('codegen/site/codegen-video-captions.cjs').includes(
 			'site@/content/data/_generated/film-captions.json'
 		)
 	);
 	assert.deepEqual(
-		outputs('codegen/codegen-keyviz-bundle.cjs').map((output) => output.split('/').at(-1)),
+		outputs('codegen/layouts/codegen-keyviz-bundle.cjs').map((output) => output.split('/').at(-1)),
 		['keyviz_bundle.js', 'keyviz_drawing.js', 'keyviz_drawing.css']
 	);
 });
@@ -175,7 +179,7 @@ test('the Linux menu has a flag for each locale the shell messages cover', () =>
 
 test('the commit scopes follow the transition areas when there are some', () => {
 	const inputs = (scopes) =>
-		entriesOf(registry({ scopes }).GENERATORS, 'codegen/codegen-commit-scopes.cjs')[0]
+		entriesOf(registry({ scopes }).GENERATORS, 'codegen/repository/codegen-commit-scopes.cjs')[0]
 			.precommitInputs;
 	const fixed = ['manifest/', 'apps/', 'packages@/'];
 	assert.deepEqual(inputs({}), fixed);

@@ -46,7 +46,7 @@ const { figuresOf } = require('../lib/figures.cjs');
 const { checkJudgements } = require('./lib/competitors-judged.cjs');
 const { checkSelection } = require('./lib/layout-metrics-selection-checks.cjs');
 const productNames = require('../lib/products.cjs');
-const { expectedReadmes } = require('../codegen/codegen-competitors-readme.cjs');
+const { expectedReadmes } = require('../codegen/repository/codegen-competitors-readme.cjs');
 
 const schema = JSON.parse(
 	fs.readFileSync(path.join(repoPaths.REPO_ROOT, competitors.SCHEMA_REL), 'utf8')

@@ -559,7 +559,7 @@ application on the three OS, never after the layout. The layout's files and
 ids keep the layout's name. Mechanism: `app_dirs.toml` holds no folder
 literal; `[app]` names the `manifest/products.json` fields (`file_stem` on
 macOS and Windows, `folder` under every XDG base on Linux) that
-`tools/codegen/codegen-app-dirs.cjs` and every reader resolve. The
+`tools/codegen/app/codegen-app-dirs.cjs` and every reader resolve. The
 single-name folders of the builds up to 1.2.0 are one `folder_only` entry of
 `app.former` (kept out of the product-name spellings). Action: never spell an
 app folder; read the generated helpers.
@@ -664,7 +664,7 @@ locale value names a product with a placeholder, `{@app}` (the application),
 `{@app_file}` (its file stem, for `{@app_file}.app`), `{@layout}`
 (the layout), `{@layout_plus}` (its variant) or `{@lab}` (the editor), defined in
 `manifest/products.json` `text_placeholders` and projected into every language
-by `tools/codegen/codegen-identifiers.cjs`. Every catalogue reader fills them
+by `tools/codegen/app/codegen-identifiers.cjs`. Every catalogue reader fills them
 at load: the shared Lua core (`_shared/core/i18n/engine/product_names.lua`),
 AutoHotkey (`windows/core/i18n/engine/product_names.ahk`), the web pages
 (`_shared/ui/i18n.js`, after `_generated/identifiers.js`), the Swift launcher,
@@ -2525,7 +2525,7 @@ editable in the Comparer's score settings and round-trips in its settings
 file (version 3). `score_weights.json` is the one source; the flat grades
 (`LAYOUT_ANALYSIS.flatGrades()`, `row_jump` and `hand_run` at 0) give the
 former scores to the last bit. Action: a change of scale goes through
-`score_weights.json`, `node tools/codegen/codegen-layout-analysis-data-js.cjs`
+`score_weights.json`, `node tools/codegen/layouts/codegen-layout-analysis-data-js.cjs`
 and a new run of `node tools/dev/measure/rank-graded-costs.cjs --all` for the report.
 
 ## Layout score: SFB travel and access weights (2026-11-19)
@@ -3530,7 +3530,7 @@ A key is a run of markers from `_shared/metrics/data/keystats_tokens.json`, the 
 for a typed `[`, and single characters, so `[BS]` no longer reads as both a Backspace
 and four typed characters. The long spellings won (`[PAGEUP]`, `[PAGEDOWN]`,
 `[DELETE]`); `[PGUP]`, `[PGDN]` and `[DEL]` stay aliases because raw events keep them.
-Change the JSON, run `tools/codegen/codegen-keystats-tokens.cjs`, and replay
+Change the JSON, run `tools/codegen/metrics/codegen-keystats-tokens.cjs`, and replay
 `token_encoding_vectors.json`.
 
 Stored data moves once, and raw events are never rewritten. Windows (cache format 16)
@@ -3688,7 +3688,7 @@ The rows live in `_shared/core/network/data/owned_runtimes.json` (decision
 PIN/SYS/OPT/DELETE/NA, status done/follow_up); where a proposal named two ways,
 the first is decided and the second kept as `alternative`. WebView2 stays the
 Evergreen system runtime (2026-10-27). Edit the JSON, then run
-`node tools/codegen/codegen-owned-runtimes.cjs`; never hand-edit the generated
+`node tools/codegen/network/codegen-owned-runtimes.cjs`; never hand-edit the generated
 tables of `apps/ergoptia/docs/design/owned-runtimes.md`. Do not re-raise per-row choices.
 
 ## One shared config template for the three drivers (2026-10-31, PAR-73)
@@ -4807,7 +4807,7 @@ is one.
 
 This supersedes « System folders are named Ergopti » (2026-12-14) for the owned runtime. The maintainer decided that the macOS owned Karabiner runtime belongs to the application, not to the brand: its
 root-owned system folder is `/Library/Application Support/Ergoptia/` (manifest/products.json `app.file_stem`, derived by
-`tools/codegen/codegen-app-dirs.cjs`, no literal in `app_dirs.toml`), its release is `remap-runtime-v16.3.0-ergoptia.N`
+`tools/codegen/app/codegen-app-dirs.cjs`, no literal in `app_dirs.toml`), its release is `remap-runtime-v16.3.0-ergoptia.N`
 (`tools/build/remap_runtime_publish.py` reads the slug from the products manifest) and its identifiers sit in the
 application's namespace: `fr.ergopti.ergoptia.remap.{core,console,cli}`, `fr.ergopti.ergoptia.runtime.{core,vhid}` and
 `fr.ergopti.ergoptia.remap-guardian`. The reverse-DNS root stays `fr.ergopti` (the owned domain ergopti.fr) and the

@@ -183,7 +183,7 @@ for (const bad of ['', ' Bépo', 'B"po', 'a=b', 'x'.repeat(65)])
 	);
 // The shipped generic installer (its own file, never bytes in a script) and
 // its metadata script are the ones makensis builds now.
-const StubCodegen = require('../codegen/codegen-kbd-setup-stub-js.cjs');
+const StubCodegen = require('../codegen/layouts/codegen-kbd-setup-stub-js.cjs');
 const stub = Installer.buildStub();
 assert.ok(
 	fs.readFileSync(StubCodegen.stubPath()).equals(stub.bytes),

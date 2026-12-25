@@ -1591,7 +1591,7 @@ function assertSeparated(row, where) {
 })();
 
 (function triggerOptionProjectionRejectsInvalidDeclarations() {
-	const generatorPath = path.join(ROOT, 'tools/codegen/codegen-onboarding-catalogue.cjs');
+	const generatorPath = path.join(ROOT, 'tools/codegen/settings/codegen-onboarding-catalogue.cjs');
 	const generatorSource = fs.readFileSync(generatorPath, 'utf8');
 	const originalRequire = require('node:module').createRequire(generatorPath);
 	const manifestPath = path.join(SHARED, 'settings/data/features/manifest.toml');

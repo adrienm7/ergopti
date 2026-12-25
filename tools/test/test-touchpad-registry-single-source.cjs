@@ -30,7 +30,7 @@ const {
 	buildContract,
 	renderOutputs,
 	SOURCE
-} = require('../codegen/codegen-touchpad-registry.cjs');
+} = require('../codegen/actions/codegen-touchpad-registry.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const WIN = path.join(ROOT, 'apps', 'ergoptia', 'src', 'windows');

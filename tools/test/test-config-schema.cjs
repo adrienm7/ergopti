@@ -382,7 +382,7 @@ if (DRIVERS.length < MIN_DRIVERS) {
 // reject an undeclared key, and must not require a key a driver may omit.
 {
 	const assert = require('node:assert/strict');
-	const { generate } = require('../codegen/codegen-config-schema-metrics.cjs');
+	const { generate } = require('../codegen/metrics/codegen-config-schema-metrics.cjs');
 	const { current, next } = generate();
 	assert.equal(current, next, 'run npm run codegen:config-schema-metrics');
 	const typo = [];

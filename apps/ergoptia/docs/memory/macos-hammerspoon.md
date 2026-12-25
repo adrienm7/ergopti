@@ -145,7 +145,7 @@ shrink it onto a gray or white rounded plate. The full-bleed square logo did
 exactly that (field report 2026-11-23). `Ergoptia.icns`, shared by the
 launcher and the embedded Hammerspoon, is built from
 `apps/site/src/web/static/img/logo/logo_macos_app_icon.png`, which
-`tools/codegen/codegen-macos-app-icon.cjs` renders from
+`tools/codegen/app/codegen-macos-app-icon.cjs` renders from
 `logo_simple_square.svg`; change the logo there and regenerate, never feed
 `build_icon` a square image. The body must stay opaque: a translucent seam or a
 drop shadow outside the body counts as content past the shape.

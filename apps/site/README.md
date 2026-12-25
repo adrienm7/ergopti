@@ -58,7 +58,7 @@ Node only; the browser scans also need Playwright's Chromium.
 <!-- competitors:begin (generated from competitors.json) -->
 
 Facts, sources and dates live in [competitors.json](competitors.json); edit it, then
-run `node tools/codegen/codegen-competitors-readme.cjs`.
+run `node tools/codegen/repository/codegen-competitors-readme.cjs`.
 
 - **[Circut](https://circut.app/fr/)**, compared with Circut 1.0 (build 2000) on 2026-12-21 (macOS; proprietary, one-time €39 lifetime licence; 14-day free trial without account).
   Shared facts: [packages/features/hotstrings](../../packages/features/hotstrings/competitors.json).

@@ -13,7 +13,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const gen = require('../../../codegen/codegen-adapter-errors.cjs');
+const gen = require('../../../codegen/app/codegen-adapter-errors.cjs');
 
 test('a description with a line break is refused (adapter-errors-multiline)', () => {
 	for (const description of ['One.\nTwo.', 'One.\rTwo.', 'One.\r\nTwo.'])

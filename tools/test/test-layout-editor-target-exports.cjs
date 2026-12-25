@@ -31,8 +31,8 @@ const { REPO_ROOT, shared } = require('../lib/paths.cjs');
 const { loadLayoutSource } = require('../lib/layout-source.cjs');
 const { exportXkb } = require('../lib/layout-source-xkb.cjs');
 const { exportKlc } = require('../lib/layout-source-klc.cjs');
-const klcCodegen = require('../codegen/codegen-layout-editor-klc-js.cjs');
-const assetsCodegen = require('../codegen/codegen-layout-editor-export-assets-js.cjs');
+const klcCodegen = require('../codegen/layouts/codegen-layout-editor-klc-js.cjs');
+const assetsCodegen = require('../codegen/layouts/codegen-layout-editor-export-assets-js.cjs');
 
 const UI = shared('ui');
 const XKB_DATA = path.join(

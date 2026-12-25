@@ -328,7 +328,7 @@ function privateTouchpadKey(session) {
  * @returns {Map<string, number>}
  */
 function touchpadFactoryDefaults() {
-	const { buildContract, SOURCE } = require('../codegen/codegen-touchpad-registry.cjs');
+	const { buildContract, SOURCE } = require('../codegen/actions/codegen-touchpad-registry.cjs');
 	const contract = buildContract(require('smol-toml').parse(fs.readFileSync(SOURCE, 'utf8')));
 	return new Map(contract.factoryDefaults.map((entry) => [entry.name, entry.value]));
 }

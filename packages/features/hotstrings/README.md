@@ -98,7 +98,7 @@ replay.
 
 `_generated/web/catalogue/` is the browser projection, written by
 `node tools/build/gen-hotstrings-web-catalogue.cjs` from the same assembly as
-the Studio's catalogue (`tools/codegen/codegen-hotstring-catalogue-js.cjs`:
+the Studio's catalogue (`tools/codegen/hotstrings/codegen-hotstring-catalogue-js.cjs`:
 the catalogue, its language packs and the Ergopti extension's bound files)
 and from the feature manifest's defaults; never edit it by hand.
 `index.json` (about 13 kB, 2 kB gzipped) lists every family and section with
@@ -175,7 +175,7 @@ matcher, imported from its TypeScript sources (Node strips the types).
 <!-- competitors:begin (generated from competitors.json) -->
 
 Facts, sources and dates live in [competitors.json](competitors.json); edit it, then
-run `node tools/codegen/codegen-competitors-readme.cjs`.
+run `node tools/codegen/repository/codegen-competitors-readme.cjs`.
 
 - **[Circut](https://circut.app/fr/)**, compared with Circut 1.0 (build 2000) on 2026-12-21 (macOS; proprietary, one-time €39 lifetime licence; 14-day free trial without account).
   - [Little Big Details](https://circut.app/fr/details/): 100+ one-line quality-of-life details (editor, palette, typing, variables, packs, import, sync, system); re-read when working on hotstrings, the palette, import or app polish.

@@ -20,7 +20,7 @@ const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const { sandbox } = require('../helpers/script-tree-icons.cjs');
 const { isolatedGitEnv } = require('../../lib/isolated-git-env.cjs');
-const history = require('../../../codegen/codegen-site-history.cjs');
+const history = require('../../../codegen/site/codegen-site-history.cjs');
 
 const LEARN = repoPath('{site.learn}');
 
@@ -273,7 +273,7 @@ test('the history dates paths and posts from the first commit of each phrase', (
 	const built = history.buildHistory({ root: repo.root, paths: ['other.txt', 'mod', 'absent'] });
 
 	assert.equal(built.schema_version, 1);
-	assert.equal(built.generator, `${repoPath('{tools.codegen}')}/codegen-site-history.cjs`);
+	assert.equal(built.generator, `${repoPath('{tools.codegen}')}/site/codegen-site-history.cjs`);
 	assert.equal(built.time_zone, 'Europe/Paris');
 	assert.equal(built.complete, true);
 	assert.deepEqual(built.problems, []);
@@ -395,7 +395,7 @@ test('a shallow clone is refused: its dates would be the graft date', (t) => {
 // =================================
 
 test('a run writes the ignored history file for the modules and sources', (t) => {
-	const script = `${repoPath('{tools.codegen}')}/codegen-site-history.cjs`;
+	const script = `${repoPath('{tools.codegen}')}/site/codegen-site-history.cjs`;
 	const box = sandbox(
 		(cleanup) => t.after(cleanup),
 		[

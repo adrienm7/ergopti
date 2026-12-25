@@ -396,7 +396,7 @@ _WMPW_GeneratedTitlePoliciesExecuteNatively() {
 			. 'fs.writeFileSync(source, JSON.stringify({window_title:policy, apps:{}}));' . "`n"
 			. 'generator.main(target); } process.stdout.write(String(policies.length));' . "`n",
 			Bootstrap, "UTF-8-RAW")
-		Generator := _StaticDir . "\..\tools\codegen\codegen-window-titles.cjs"
+		Generator := _StaticDir . "\..\tools\codegen\menu\codegen-window-titles.cjs"
 		AssertEqual("5", _WMPW_TitlePolicyChild("node.exe", [Bootstrap, Root, Generator]),
 			"the actual generator must emit every private policy")
 		for Index, Spec in Cases {

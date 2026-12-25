@@ -18,7 +18,7 @@ const assert = require('node:assert/strict');
 const { SHARED_REL, TREES_REL } = require('../../../lib/paths.cjs');
 const { makeTree, loadLua } = require('../helpers/script-tree-theme.cjs');
 
-const SCRIPT = `${repoPath('{tools.codegen}')}/codegen-native-theme.cjs`;
+const SCRIPT = `${repoPath('{tools.codegen}')}/app/codegen-native-theme.cjs`;
 const UI = `${SHARED_REL}/core/ui`;
 const SOURCE = `${UI}/data/native_theme.toml`;
 const TOOLTIP = `${UI}/data/tooltip/constants.toml`;

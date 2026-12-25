@@ -14,7 +14,7 @@
 
 'use strict';
 
-const ConfigKeysCodegen = require('../codegen/codegen-config-keys.cjs');
+const ConfigKeysCodegen = require('../codegen/settings/codegen-config-keys.cjs');
 
 const COMMAND_CONSTANTS = new Map(
 	ConfigKeysCodegen.collect().COMMAND.map(([name, id]) => [id, name])

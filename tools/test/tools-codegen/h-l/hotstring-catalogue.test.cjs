@@ -20,7 +20,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const { sandbox } = require('../helpers/script-tree-apps.cjs');
 
-const SCRIPT = `${repoPath('{tools.codegen}')}/codegen-hotstring-catalogue-js.cjs`;
+const SCRIPT = `${repoPath('{tools.codegen}')}/hotstrings/codegen-hotstring-catalogue-js.cjs`;
 const CATALOG = repoPath('{hotstrings.catalog}');
 const EXT = `${repoPath('{layouts.registry}')}/ergopti`;
 const SHARED = repoPath('{ergoptia.shared}');

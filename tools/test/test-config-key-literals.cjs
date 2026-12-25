@@ -38,7 +38,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { gitPaths } = require('../lib/git-paths.cjs');
-const Codegen = require('../codegen/codegen-config-keys.cjs');
+const Codegen = require('../codegen/settings/codegen-config-keys.cjs');
 const { allOutputs } = require('../build/generators.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');

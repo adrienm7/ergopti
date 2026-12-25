@@ -133,7 +133,7 @@ try {
 	}
 
 	// Linux takes the slot arrays from linux/_generated/action_catalogue.lua,
-	// which tools/codegen/codegen-action-catalogue.cjs writes from [slots]. Pin
+	// which tools/codegen/actions/codegen-action-catalogue.cjs writes from [slots]. Pin
 	// the generated lists to the TOML in order, and assert the manager reads
 	// them and never re-hardcodes the lists.
 	{

@@ -73,7 +73,7 @@ const HOMES = {
 	},
 	path_name: {
 		home: '_shared/core/text/data/identifiers.json',
-		mechanism: 'generated constant (tools/codegen/codegen-identifiers.cjs)'
+		mechanism: 'generated constant (tools/codegen/app/codegen-identifiers.cjs)'
 	},
 	enum_name: {
 		home: '_shared/<domain>/*.json, projected by a generator',

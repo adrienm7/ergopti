@@ -20,7 +20,7 @@ const vm = require('node:vm');
 const { makeTree, loadLua, REPO } = require('../helpers/script-tree-site.cjs');
 
 const repoPaths = require(path.join(REPO, `${repoPath('{tools.lib}')}/repo-paths.cjs`));
-const SCRIPT = `${repoPath('{tools.codegen}')}/codegen-hotstring-families.cjs`;
+const SCRIPT = `${repoPath('{tools.codegen}')}/hotstrings/codegen-hotstring-families.cjs`;
 const TABLE = repoPaths.rel('metrics', 'catalog', 'common', 'hotstring_families.json');
 const CATALOGUE = repoPaths.rel('hotstrings.catalog', 'common', 'catalogue');
 const EXTENSION = repoPaths.rel('layouts.registry', 'ergopti', 'manifest.toml');

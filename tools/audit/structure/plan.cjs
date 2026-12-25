@@ -901,7 +901,7 @@ function configKeys() {
 	// The generator names its output (and the steps rewrite that name with the
 	// move): the key list is found wherever the plan has put it, renamed or not.
 	const generator = fs.readFileSync(
-		path.join(ROOT, 'tools/codegen/codegen-config-keys.cjs'),
+		path.join(ROOT, 'tools/codegen/settings/codegen-config-keys.cjs'),
 		'utf8'
 	);
 	const output = (generator.match(/\bLUA_OUTPUT\s*=\s*'([^']+)'/) || [])[1];

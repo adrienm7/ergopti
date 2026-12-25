@@ -19,7 +19,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { makeTree, REPO } = require('../helpers/script-tree-site.cjs');
 
-const SCRIPT = `${repoPath('{tools.codegen}')}/codegen-commit-scopes.cjs`;
+const SCRIPT = `${repoPath('{tools.codegen}')}/repository/codegen-commit-scopes.cjs`;
 const { OUTPUTS, TYPES, render } = require(path.join(REPO, SCRIPT));
 
 const LIST = { scopes: ['alpha', 'beta-two'], maxScopes: 4 };

@@ -181,7 +181,8 @@ const PATH_ONLY = {
 	[`${repoPaths.rel('tools.build')}/build-linux-driver.sh`]: 'copies the folder into a package',
 	[`${repoPaths.rel('tools.build')}/gen-metrics-category-aliases.cjs`]: 'reads keys, not texts',
 	[`${repoPaths.rel('tools.build')}/generators.cjs`]: 'declares the folder as a generator input',
-	[`${repoPaths.rel('tools.codegen')}/codegen-linux-menu-icons.cjs`]: 'reads the flags, not texts',
+	[`${repoPaths.rel('tools.codegen')}/menu/codegen-linux-menu-icons.cjs`]:
+		'reads the flags, not texts',
 	[`${repoPaths.rel('tools')}/diagnostics/macos_metrics_apps_page.py`]:
 		'hands the folder to the page',
 	[`${repoPaths.rel('tools.lib')}/menu-native-startup-binding.cjs`]:

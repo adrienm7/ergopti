@@ -1,5 +1,5 @@
 {
-	"_comment": "The source of the closed list of Conventional Commit scopes (restructure plan section 9.10 item 2). tools/lib/commit-scopes.cjs derives the list: the root scopes below, every module name from the module.json files, and, during the restructure, the transition scopes. The commit-msg hook and CI refuse any other scope; a subject may name up to max_scopes scopes, comma-separated, in alphabetical order. tools/codegen/codegen-commit-scopes.cjs projects the list into the commitlint configuration and the VS Code and Zed scope lists.",
+	"_comment": "The source of the closed list of Conventional Commit scopes (restructure plan section 9.10 item 2). tools/lib/commit-scopes.cjs derives the list: the root scopes below, every module name from the module.json files, and, during the restructure, the transition scopes. The commit-msg hook and CI refuse any other scope; a subject may name up to max_scopes scopes, comma-separated, in alphabetical order. tools/codegen/repository/codegen-commit-scopes.cjs projects the list into the commitlint configuration and the VS Code and Zed scope lists.",
 	"schema": 1,
 	"root": ["ci", "deps", "docs", "release", "repo"],
 	"max_scopes": 3,

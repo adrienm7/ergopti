@@ -1,5 +1,5 @@
 {
-	"_comment": "Closed log vocabulary shared by every driver. reason, phase, log_tag and evidence_field are closed enums: tools/codegen/codegen-contracts-json.cjs projects them into _shared/core/ports/contracts.json and test-logger-scalars-single-source.cjs fails on any value a driver writes that is not listed here. Adding a value is a deliberate edit of this file, never a regeneration. evidence_record_formatters are the functions whose output an evidence line carries; their name= fields count as evidence fields. Seeded from docs/audits/2026-10-24-log-vocabulary-census.json.",
+	"_comment": "Closed log vocabulary shared by every driver. reason, phase, log_tag and evidence_field are closed enums: tools/codegen/settings/codegen-contracts-json.cjs projects them into _shared/core/ports/contracts.json and test-logger-scalars-single-source.cjs fails on any value a driver writes that is not listed here. Adding a value is a deliberate edit of this file, never a regeneration. evidence_record_formatters are the functions whose output an evidence line carries; their name= fields count as evidence fields. Seeded from docs/audits/2026-10-24-log-vocabulary-census.json.",
 	"reason": [
 		"",
 		"above_maximum",

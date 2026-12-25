@@ -17,11 +17,11 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const repoPaths = require('../../../lib/repo-paths.cjs');
-const generator = require('../../../codegen/codegen-reference-keylayouts.cjs');
+const generator = require('../../../codegen/layouts/codegen-reference-keylayouts.cjs');
 const { loadComposer } = require('../../../lib/layout-composer.cjs');
 const { makeTree } = require('../helpers/script-tree-theme.cjs');
 
-const SCRIPT = `${repoPath('{tools.codegen}')}/codegen-reference-keylayouts.cjs`;
+const SCRIPT = `${repoPath('{tools.codegen}')}/layouts/codegen-reference-keylayouts.cjs`;
 const OUTPUT = repoPaths.rel('layouts.reference', 'azerty.keylayout');
 
 /** A composer that reports what it was asked to build. */

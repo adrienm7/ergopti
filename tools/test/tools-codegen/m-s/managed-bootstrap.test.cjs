@@ -18,7 +18,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { sandbox } = require('../helpers/script-tree-lua.cjs');
 
-const SCRIPT = 'codegen-managed-bootstrap.cjs';
+const SCRIPT = 'network/codegen-managed-bootstrap.cjs';
 const SHARED = repoPath('{ergoptia.shared}');
 const SWIFT = `${repoPath('{ergoptia.macos}')}/launcher/Sources/${PRODUCTS.products.app.former[0].file_stem}/ManagedBootstrapPolicy.generated.swift`;
 const GO = `${SHARED}/core/network/native/go/native_http`;

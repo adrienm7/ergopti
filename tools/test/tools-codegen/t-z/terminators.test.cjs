@@ -21,7 +21,7 @@ const vm = require('node:vm');
 const { execFileSync } = require('node:child_process');
 const { REPO, repoPaths, withTree, runScript, read } = require('../helpers/script-tree.cjs');
 
-const SCRIPT = `${repoPath('{tools.codegen}')}/codegen-terminators.cjs`;
+const SCRIPT = `${repoPath('{tools.codegen}')}/hotstrings/codegen-terminators.cjs`;
 const SHARED = repoPaths.rel('ergoptia.shared');
 const SPEC = `${SHARED}/core/text/data/domain/Terminators.spec.js`;
 const AHK = `${repoPath('{ergoptia.windows}')}/_generated/terminators.ahk`;

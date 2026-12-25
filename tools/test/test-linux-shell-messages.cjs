@@ -5,7 +5,7 @@
  * MODULE: Linux Shell Messages Contract
  * DESCRIPTION:
  * The Linux shell scripts print their sentences through linux/install/messages.sh,
- * which reads the catalogue tools/codegen/codegen-linux-shell-messages.cjs
+ * which reads the catalogue tools/codegen/app/codegen-linux-shell-messages.cjs
  * generates from the `linux_shell.*` locale keys. This gate runs the real
  * reader under bash and checks the scripts against the real catalogues.
  *

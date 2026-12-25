@@ -24,7 +24,7 @@ const { makeTree } = require('../helpers/script-tree-catalogue.cjs');
 // ==========================================
 // ==========================================
 
-const SCRIPT = `${repoPath('{tools.codegen}')}/codegen-layout-source-emulation.cjs`;
+const SCRIPT = `${repoPath('{tools.codegen}')}/layouts/codegen-layout-source-emulation.cjs`;
 const CORPUS = `${repoPath('{ergoptia.shared}')}/tests/corpus/layouts/source`;
 const CATALOG = repoPath('{layouts.registry}');
 const SOURCE = `${CATALOG}/ergopti/sources/ergopti.toml`;
@@ -137,7 +137,7 @@ test('--check names a stale table and writes nothing', (t) => {
 		assert.equal(run.status, 1, name);
 		assert.ok(
 			run.stderr.includes(
-				`${name} is stale: run node ${repoPath('{tools.codegen}')}/codegen-layout-source-emulation.cjs.`
+				`${name} is stale: run node ${repoPath('{tools.codegen}')}/layouts/codegen-layout-source-emulation.cjs.`
 			),
 			run.stderr
 		);

@@ -18,7 +18,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { REPO, repoPaths, withTree, runScript, read, put } = require('../helpers/script-tree.cjs');
 
-const SCRIPT = `${repoPath('{tools.codegen}')}/codegen-layout-composer-check.cjs`;
+const SCRIPT = `${repoPath('{tools.codegen}')}/layouts/codegen-layout-composer-check.cjs`;
 const DIR = `${repoPaths.rel('ergoptia.shared')}/layouts/data/composer_check`;
 const OUTPUT = `${DIR}/composed.keylayout`;
 

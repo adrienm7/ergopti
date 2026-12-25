@@ -19,7 +19,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { makeTree, REPO } = require('../helpers/script-tree-site.cjs');
 
-const SCRIPT = `${repoPath('{tools.codegen}')}/codegen-where.cjs`;
+const SCRIPT = `${repoPath('{tools.codegen}')}/repository/codegen-where.cjs`;
 const { OUTPUT, render, linkedPaths } = require(path.join(REPO, SCRIPT));
 
 // ===============================

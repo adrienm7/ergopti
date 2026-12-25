@@ -4317,125 +4317,125 @@
 		"tools/ci/windows/windows-test-replay.cjs": {
 			"app": 1
 		},
-		"tools/codegen/codegen-action-catalogue.cjs": {
+		"tools/codegen/actions/codegen-action-catalogue.cjs": {
 			"app": 3
 		},
-		"tools/codegen/codegen-app-dirs.cjs": {
+		"tools/codegen/app/codegen-app-dirs.cjs": {
 			"app": 2
 		},
-		"tools/codegen/codegen-bootstrap-retry.cjs": {
+		"tools/codegen/network/codegen-bootstrap-retry.cjs": {
 			"app": 1
 		},
-		"tools/codegen/codegen-config-keys.cjs": {
+		"tools/codegen/settings/codegen-config-keys.cjs": {
 			"app": 5
 		},
-		"tools/codegen/codegen-config-schema-metrics.cjs": {
+		"tools/codegen/metrics/codegen-config-schema-metrics.cjs": {
 			"app": 1
 		},
-		"tools/codegen/codegen-contracts-json.cjs": {
+		"tools/codegen/settings/codegen-contracts-json.cjs": {
 			"app": 1
 		},
-		"tools/codegen/codegen-exe-version-info.cjs": {
+		"tools/codegen/app/codegen-exe-version-info.cjs": {
 			"app": 3
 		},
-		"tools/codegen/codegen-feature-inventory.cjs": {
+		"tools/codegen/settings/codegen-feature-inventory.cjs": {
 			"app": 5
 		},
-		"tools/codegen/codegen-file-system-ports.cjs": {
+		"tools/codegen/app/codegen-file-system-ports.cjs": {
 			"app": 1
 		},
-		"tools/codegen/codegen-hotstring-catalogue-js.cjs": {
+		"tools/codegen/hotstrings/codegen-hotstring-catalogue-js.cjs": {
 			"app": 1
 		},
-		"tools/codegen/codegen-identifiers.cjs": {
+		"tools/codegen/app/codegen-identifiers.cjs": {
 			"app": 4
 		},
-		"tools/codegen/codegen-keystats-queries.cjs": {
+		"tools/codegen/metrics/codegen-keystats-queries.cjs": {
 			"app": 2
 		},
-		"tools/codegen/codegen-keystats-roi-case.cjs": {
+		"tools/codegen/metrics/codegen-keystats-roi-case.cjs": {
 			"app": 3
 		},
-		"tools/codegen/codegen-keystats-roi-policy.cjs": {
+		"tools/codegen/metrics/codegen-keystats-roi-policy.cjs": {
 			"app": 1
 		},
-		"tools/codegen/codegen-keystats-tokens.cjs": {
+		"tools/codegen/metrics/codegen-keystats-tokens.cjs": {
 			"app": 2
 		},
-		"tools/codegen/codegen-layout-analysis-data-js.cjs": {
+		"tools/codegen/layouts/codegen-layout-analysis-data-js.cjs": {
 			"app": 3
 		},
-		"tools/codegen/codegen-layout-editor-export-assets-js.cjs": {
+		"tools/codegen/layouts/codegen-layout-editor-export-assets-js.cjs": {
 			"app": 1
 		},
-		"tools/codegen/codegen-layout-source-emulation.cjs": {
+		"tools/codegen/layouts/codegen-layout-source-emulation.cjs": {
 			"app": 3
 		},
-		"tools/codegen/codegen-linux-menu-icons.cjs": {
+		"tools/codegen/menu/codegen-linux-menu-icons.cjs": {
 			"app": 2
 		},
-		"tools/codegen/codegen-linux-native-runtime.cjs": {
+		"tools/codegen/network/codegen-linux-native-runtime.cjs": {
 			"app": 4
 		},
-		"tools/codegen/codegen-llm-profiles-data-ahk.cjs": {
+		"tools/codegen/ai/codegen-llm-profiles-data-ahk.cjs": {
 			"app": 3
 		},
-		"tools/codegen/codegen-macos-app-icon.cjs": {
+		"tools/codegen/app/codegen-macos-app-icon.cjs": {
 			"app": 1
 		},
-		"tools/codegen/codegen-managed-bootstrap.cjs": {
+		"tools/codegen/network/codegen-managed-bootstrap.cjs": {
 			"app": 5
 		},
-		"tools/codegen/codegen-managed-python-release.cjs": {
+		"tools/codegen/network/codegen-managed-python-release.cjs": {
 			"app": 1
 		},
-		"tools/codegen/codegen-menu-row-order.cjs": {
+		"tools/codegen/menu/codegen-menu-row-order.cjs": {
 			"app": 1
 		},
-		"tools/codegen/codegen-menu-section-header.cjs": {
+		"tools/codegen/menu/codegen-menu-section-header.cjs": {
 			"app": 1
 		},
-		"tools/codegen/codegen-native-http-failure-stages.cjs": {
+		"tools/codegen/network/codegen-native-http-failure-stages.cjs": {
 			"app": 5
 		},
-		"tools/codegen/codegen-personal-file-descriptors.cjs": {
+		"tools/codegen/hotstrings/codegen-personal-file-descriptors.cjs": {
 			"app": 1
 		},
-		"tools/codegen/codegen-personal-info-defaults.cjs": {
+		"tools/codegen/hotstrings/codegen-personal-info-defaults.cjs": {
 			"app": 1
 		},
-		"tools/codegen/codegen-platform-parity.cjs": {
+		"tools/codegen/settings/codegen-platform-parity.cjs": {
 			"app": 2
 		},
-		"tools/codegen/codegen-prompt-builder-ahk.cjs": {
+		"tools/codegen/ai/codegen-prompt-builder-ahk.cjs": {
 			"app": 3
 		},
-		"tools/codegen/codegen-registry-constants.cjs": {
+		"tools/codegen/app/codegen-registry-constants.cjs": {
 			"app": 2
 		},
-		"tools/codegen/codegen-repo-paths.cjs": {
+		"tools/codegen/repository/codegen-repo-paths.cjs": {
 			"app": 1
 		},
-		"tools/codegen/codegen-terminators.cjs": {
+		"tools/codegen/hotstrings/codegen-terminators.cjs": {
 			"app": 3
 		},
-		"tools/codegen/codegen-unicode-case.cjs": {
+		"tools/codegen/hotstrings/codegen-unicode-case.cjs": {
 			"app": 2
 		},
-		"tools/codegen/codegen-update-channels.cjs": {
+		"tools/codegen/network/codegen-update-channels.cjs": {
 			"app": 2
 		},
-		"tools/codegen/codegen-window-titles.cjs": {
+		"tools/codegen/menu/codegen-window-titles.cjs": {
 			"app": 6,
 			"lab": 1
 		},
-		"tools/codegen/codegen-windows-app-icons.cjs": {
+		"tools/codegen/app/codegen-windows-app-icons.cjs": {
 			"app": 1
 		},
-		"tools/codegen/codegen-windows-keyboard-layout.cjs": {
+		"tools/codegen/layouts/codegen-windows-keyboard-layout.cjs": {
 			"app": 1
 		},
-		"tools/codegen/gen-architecture-diagram.cjs": {
+		"tools/codegen/repository/gen-architecture-diagram.cjs": {
 			"app": 5
 		},
 		"tools/codegen/new-driver.js": {

@@ -1614,7 +1614,7 @@ function verifyKeycraft(exe, data) {
 		if (!fs.existsSync(path.join(data, needed)))
 			throw new Error(`${data} is not keycraft's folder (no ${needed})`);
 	const { readKlf, isReference } = require('../../build/import-keycraft-layouts.cjs');
-	const { corpusText } = require('../../codegen/codegen-layout-analysis-data-js.cjs');
+	const { corpusText } = require('../../codegen/layouts/codegen-layout-analysis-data-js.cjs');
 	const root = fs.mkdtempSync(path.join(os.tmpdir(), 'keycraft-'));
 	try {
 		fs.cpSync(path.join(data, 'data', 'config'), path.join(root, 'data', 'config'), {

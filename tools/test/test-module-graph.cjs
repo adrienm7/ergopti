@@ -19,7 +19,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const graphLib = require('../lib/module-graph.cjs');
-const diagram = require('../codegen/gen-architecture-svg.cjs');
+const diagram = require('../codegen/repository/gen-architecture-svg.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;

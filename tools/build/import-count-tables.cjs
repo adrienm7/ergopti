@@ -59,7 +59,7 @@ const { spawn, spawnSync } = require('node:child_process');
 const { REPO_ROOT } = require('../lib/paths.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { stripHtmlBlocks, stripTags } = require('../lib/html-strip.cjs');
-const Analysis = require('../codegen/codegen-layout-analysis-data-js.cjs');
+const Analysis = require('../codegen/layouts/codegen-layout-analysis-data-js.cjs');
 
 // A CoMeRe anonymisation block: its content is no text of the post.
 const ANONYMISATION = /^<fs\s+type="anonymisation"\s*>$/;

@@ -46,7 +46,7 @@ const DEFAULTS_PATH = path.join(UPDATER, 'defaults.json');
 const VECTORS_PATH = path.join(UPDATER, 'schedule_vectors.json');
 const SCHEDULE_PATH = path.join(UPDATER, 'schedule.js');
 const LOCALES_DIR = appPath('_shared', 'core', 'i18n', 'data', 'locales');
-const GENERATOR_PATH = path.join(ROOT, 'tools', 'codegen', 'codegen-update-schedule.cjs');
+const GENERATOR_PATH = path.join(ROOT, 'tools', 'codegen', 'network/codegen-update-schedule.cjs');
 const LOCALE_COUNT = 21;
 const MIN_VECTORS = {
 	due: 15,
@@ -361,7 +361,10 @@ function checkLocales(timing) {
 // ==========================================
 
 function checkGeneratedData(defaults) {
-	expect(fs.existsSync(GENERATOR_PATH), 'tools/codegen/codegen-update-schedule.cjs must exist');
+	expect(
+		fs.existsSync(GENERATOR_PATH),
+		'tools/codegen/network/codegen-update-schedule.cjs must exist'
+	);
 	if (!fs.existsSync(GENERATOR_PATH)) return;
 	// eslint-disable-next-line global-require
 	const generator = require(GENERATOR_PATH);

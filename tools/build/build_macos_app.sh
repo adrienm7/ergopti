@@ -718,7 +718,7 @@ build_installed_source_module() {
 # a .iconset folder containing multiple sizes named per Apple's convention,
 # so we synthesize them with sips on the fly.
 #
-# The master is logo_macos_app_icon.png (tools/codegen/codegen-macos-app-icon.cjs):
+# The master is logo_macos_app_icon.png (tools/codegen/app/codegen-macos-app-icon.cjs):
 # the logo clipped to the 824 px rounded body of the 1024 px app icon grid. The
 # full-bleed square logo it replaces made macOS 26 shrink the icon onto a white
 # rounded plate in Finder and Quick Look (field report 2026-11-23).

@@ -135,7 +135,7 @@ for a physical Windows machine, not a claim made here.
 The first-boot file is written from `defaults.json` on every driver, through the
 generated `hotstrings/engine/personal_info/defaults.lua` (macOS and Linux) and
 `windows/_generated/personal_info_defaults.ahk` (`npm run gen` or
-`tools/codegen/codegen-personal-info-defaults.cjs`), so the editor opens on the
+`tools/codegen/hotstrings/codegen-personal-info-defaults.cjs`), so the editor opens on the
 same placeholder fields on all three. Every placeholder keeps its hotstrings,
 with one exception: the example phone number registers its explicit magic-key
 trigger (`06★`) but none of the typing completions (`0600`, `6000`, `06 00`,

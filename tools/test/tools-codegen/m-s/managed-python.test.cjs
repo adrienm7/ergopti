@@ -20,7 +20,7 @@ const path = require('node:path');
 const { execFileSync, spawnSync } = require('node:child_process');
 const { REPO, withTree, runScript, read, put } = require('../helpers/script-tree.cjs');
 
-const SCRIPT = `${repoPath('{tools.codegen}')}/codegen-managed-python-release.cjs`;
+const SCRIPT = `${repoPath('{tools.codegen}')}/network/codegen-managed-python-release.cjs`;
 const codegen = require(path.join(REPO, SCRIPT));
 const UV_SHELL = `${repoPath('{ergoptia.macos}')}/ai/engine/uv-release.sh`;
 const HOST = 'git.example-host.test';
@@ -335,7 +335,7 @@ test('the command line generates, checks and refuses unknown arguments', () => {
 			assert.equal(bad.status, 1);
 			assert.equal(
 				bad.stderr,
-				`Usage: node ${repoPath('{tools.codegen}')}/codegen-managed-python-release.cjs [--check]\n`
+				`Usage: node ${repoPath('{tools.codegen}')}/network/codegen-managed-python-release.cjs [--check]\n`
 			);
 			assert.equal(bad.stdout, '');
 		}

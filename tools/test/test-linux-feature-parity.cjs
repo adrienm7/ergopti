@@ -23,7 +23,7 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const { luaManifestSource } = require('../lib/lua-manifest-view.cjs');
 const { buildParityRows, summarize } = require('./linux-feature-parity.cjs');
 const ROOT = path.resolve(__dirname, '..', '..');
-const inventory = require('../codegen/codegen-feature-inventory.cjs');
+const inventory = require('../codegen/settings/codegen-feature-inventory.cjs');
 const { CATALOGUE, projectBehaviors } = require('../lib/behavior-capabilities.cjs');
 inventory.check();
 // The files a reviewer reads, beside the rows the website's content reads.
@@ -142,7 +142,7 @@ assert.throws(
 );
 const generators = require('../build/generators.cjs').GENERATORS;
 const inventoryGenerator = generators.find(
-	(entry) => entry.script === 'codegen/codegen-feature-inventory.cjs'
+	(entry) => entry.script === 'codegen/settings/codegen-feature-inventory.cjs'
 );
 assert.ok(inventoryGenerator, 'normal regeneration must include the public inventory');
 assert.deepStrictEqual(
@@ -600,14 +600,14 @@ assert.throws(() => build(duplicateGroupMember), /belongs to more than one evide
 // ======= The three-OS parity table ({ergoptia.docs}/platform-parity-table.md) =======
 // One build serves the freshness check and the mutations: each mutation breaks
 // one rule of tools/lib/platform-parity.cjs and must be named by the gate.
-const parityTable = require('../codegen/codegen-platform-parity.cjs');
+const parityTable = require('../codegen/settings/codegen-platform-parity.cjs');
 const Parity = require('../lib/platform-parity.cjs');
 const parityBuild = parityTable.build();
 assert.deepStrictEqual(parityBuild.errors, [], 'the platform parity rules must hold');
 assert.strictEqual(
 	fs.readFileSync(repoPaths.abs('ergoptia.docs', 'platform-parity-table.md'), 'utf8'),
 	parityTable.format(parityTable.render(parityBuild.table, parityBuild)),
-	'{ergoptia.docs}/platform-parity-table.md is stale; run node tools/codegen/codegen-platform-parity.cjs'
+	'{ergoptia.docs}/platform-parity-table.md is stale; run node tools/codegen/settings/codegen-platform-parity.cjs'
 );
 // The table and the Linux evidence above read the same catalogue.
 assert.strictEqual(

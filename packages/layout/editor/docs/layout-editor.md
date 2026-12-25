@@ -412,7 +412,7 @@ input}`, the registries' `source_export_step`, `_shared/layouts/engine/composer/
   default, at most 20000), and its results insert into the mapping or drop onto a key. The character magnifier
   shows the hovered or focused key legend, palette cell or result large, with each code point, its name and block,
   and copies it.
-- The names are Unicode 17.0.0: `_generated/unicode_names.js` (418 KB, from `tools/codegen/codegen-unicode-names.cjs`
+- The names are Unicode 17.0.0: `_generated/unicode_names.js` (418 KB, from `tools/codegen/hotstrings/codegen-unicode-names.cjs`
   over the files vendored in `tools/codegen/unicode/`) is decoded by `unicode_names.js`. The site loads the table
   lazily, beside the decoder, the first time a search or the magnifier needs a name; the layout manager page lists
   it among its scripts, because the macOS and Linux hosts inline the page and cannot fetch a file (decided by the

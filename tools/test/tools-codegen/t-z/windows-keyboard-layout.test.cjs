@@ -26,7 +26,7 @@ const { makeTree } = require('../helpers/script-tree-catalogue.cjs');
 // ==========================================
 // ==========================================
 
-const SCRIPT = `${repoPath('{tools.codegen}')}/codegen-windows-keyboard-layout.cjs`;
+const SCRIPT = `${repoPath('{tools.codegen}')}/layouts/codegen-windows-keyboard-layout.cjs`;
 const DATA = `${repoPath('{ergoptia.shared}')}/layouts/data`;
 const LAYOUT = `${repoPath('{layouts.registry}')}/demo`;
 const GENERATOR = `${repoPath('{generator}')}/src/common`;
@@ -111,7 +111,7 @@ test('the generator receives the parsed layout and the spec tables', { skip: SKI
 	});
 	assert.deepEqual(received.canonical, {
 		runtime: 'luajit',
-		script: repo.path(`${repoPath('{tools.codegen}')}/lib/keylayout_canonical.lua`),
+		script: repo.path(`${repoPath('{tools.codegen}')}/layouts/keylayout_canonical.lua`),
 		shared: repo.path(repoPath('{ergoptia.shared}')),
 		keylayout: repo.path(`${LAYOUT}/demo.keylayout`)
 	});

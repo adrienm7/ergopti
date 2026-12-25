@@ -17,7 +17,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { makeTree } = require('../helpers/script-tree-site.cjs');
 
-const SCRIPT = `${repoPath('{tools.codegen}')}/codegen-layout-composer-corpus.cjs`;
+const SCRIPT = `${repoPath('{tools.codegen}')}/layouts/codegen-layout-composer-corpus.cjs`;
 const DIR = `${repoPath('{ergoptia.shared}')}/tests/corpus/layouts/composer`;
 const OUTPUT = `${DIR}/composed.keylayout`;
 

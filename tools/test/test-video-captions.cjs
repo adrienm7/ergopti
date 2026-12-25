@@ -23,7 +23,7 @@ const products = require('../lib/products.cjs');
 const { frenchPunctuationDefect } = require('./lib/menu-row-text.cjs');
 const { secondPersonWord: secondPerson } = require('./lib/french-impersonal.cjs');
 
-const GENERATOR = repoPaths.abs('tools.codegen', 'codegen-video-captions.cjs');
+const GENERATOR = repoPaths.abs('tools.codegen', 'site/codegen-video-captions.cjs');
 
 // The detectors catch what they exist for, and pass clean text.
 assert.equal(secondPerson('Tapez vos raccourcis'), 'tapez');

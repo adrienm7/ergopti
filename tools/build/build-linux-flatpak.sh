@@ -231,7 +231,7 @@ node - "$PROJECT_ROOT" >> "$MANIFEST_FILE" << 'NETWORK_MODULES_EOF'
 const fs = require('node:fs');
 const path = require('node:path');
 const root = process.argv[2];
-const generator = require(path.join(root, 'tools/codegen/codegen-linux-native-runtime.cjs'));
+const generator = require(path.join(root, 'tools/codegen/network/codegen-linux-native-runtime.cjs'));
 const data = JSON.parse(fs.readFileSync(path.join(root, generator.SOURCE), 'utf8'));
 process.stdout.write(generator.flatpakModules(data));
 NETWORK_MODULES_EOF

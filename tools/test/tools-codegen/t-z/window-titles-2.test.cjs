@@ -15,14 +15,14 @@
 const { expand: repoPath } = require('#paths');
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const generator = require('../../../codegen/codegen-window-titles.cjs');
+const generator = require('../../../codegen/menu/codegen-window-titles.cjs');
 const { makeTree, runLua } = require('../helpers/script-tree-theme.cjs');
 const { POLICY } = require('../helpers/window-titles-fixture.cjs');
 
 test('requiring the generator writes nothing', (t) => {
 	const tree = makeTree(t, {
 		copy: [
-			`${repoPath('{tools.codegen}')}/codegen-window-titles.cjs`,
+			`${repoPath('{tools.codegen}')}/menu/codegen-window-titles.cjs`,
 			`${repoPath('{tools.lib}')}/repo-paths.cjs`,
 			`${repoPath('{tools.lib}')}/products.cjs`,
 			'manifest/paths.json',
@@ -31,7 +31,10 @@ test('requiring the generator writes nothing', (t) => {
 		files: { [generator.SOURCE]: { window_title: POLICY, apps: {} } }
 	});
 	require(
-		require('node:path').join(tree.root, `${repoPath('{tools.codegen}')}/codegen-window-titles.cjs`)
+		require('node:path').join(
+			tree.root,
+			`${repoPath('{tools.codegen}')}/menu/codegen-window-titles.cjs`
+		)
 	);
 	assert.equal(tree.exists(generator.LUA_OUTPUT), false);
 });

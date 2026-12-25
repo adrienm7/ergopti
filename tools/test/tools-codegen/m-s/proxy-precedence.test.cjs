@@ -20,7 +20,7 @@ const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const { REPO, withTree, runScript, read, put } = require('../helpers/script-tree.cjs');
 
-const SCRIPT = `${repoPath('{tools.codegen}')}/codegen-proxy-precedence.cjs`;
+const SCRIPT = `${repoPath('{tools.codegen}')}/network/codegen-proxy-precedence.cjs`;
 const { project, generate, nested, flat, SOURCE, SCRIPTS } = require(path.join(REPO, SCRIPT));
 
 // ==========================================

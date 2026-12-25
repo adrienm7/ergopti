@@ -25,7 +25,7 @@ const { makeTree } = require('../helpers/script-tree-catalogue.cjs');
 // ==========================================
 // ==========================================
 
-const SCRIPT = `${repoPath('{tools.codegen}')}/codegen-update-channels.cjs`;
+const SCRIPT = `${repoPath('{tools.codegen}')}/network/codegen-update-channels.cjs`;
 const SHARED = repoPath('{ergoptia.shared}');
 const SOURCE = `${SHARED}/updater/data/channels.json`;
 const MATCHER = `${SHARED}/ui/update_channels.js`;

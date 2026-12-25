@@ -7,7 +7,7 @@
  * The navigation layer editor (_shared/ui/layer_editor) reads everything it
  * knows about keys and actions from one generated file,
  * _shared/ui/layer_editor/_generated/layer_data.js, built by
- * tools/codegen/codegen-layer-editor-data-js.cjs from the physical-key registry,
+ * tools/codegen/layouts/codegen-layer-editor-data-js.cjs from the physical-key registry,
  * the layer vocabulary and Ergopti's recommended layer. This gate holds that
  * file to its sources.
  *
@@ -39,7 +39,7 @@ const { shared } = require('../lib/paths.cjs');
 const KeyboardForms = require('../lib/keyboard-forms.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const GENERATOR = path.join(ROOT, 'tools', 'codegen', 'codegen-layer-editor-data-js.cjs');
+const GENERATOR = path.join(ROOT, 'tools', 'codegen', 'layouts/codegen-layer-editor-data-js.cjs');
 const OUT = shared('ui', 'layer_editor', '_generated', 'layer_data.js');
 const LOCALES_DIR = shared('core', 'i18n', 'data', 'locales');
 

@@ -20,7 +20,7 @@ const path = require('node:path');
 const repoPaths = require('../../../lib/repo-paths.cjs');
 const { makeTree } = require('../helpers/script-tree-theme.cjs');
 
-const SCRIPT = `${repoPath('{tools.codegen}')}/codegen-site-data-keys.cjs`;
+const SCRIPT = `${repoPath('{tools.codegen}')}/site/codegen-site-data-keys.cjs`;
 const GENERATED = 'content/data/_generated';
 const METRICS = repoPaths.rel('site', `${GENERATED}/layout_metrics.json`);
 const CONTENT = repoPaths.rel('site', `${GENERATED}/site_content.json`);

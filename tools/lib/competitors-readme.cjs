@@ -21,7 +21,7 @@ const README_BEGIN = '<!-- competitors:begin (generated from competitors.json) -
 const README_END = '<!-- competitors:end -->';
 
 /** The command that rewrites every README section. */
-const REGENERATE = `node ${repoPaths.rel('tools.codegen', 'codegen-competitors-readme.cjs')}`;
+const REGENERATE = `node ${repoPaths.rel('tools.codegen', 'repository/codegen-competitors-readme.cjs')}`;
 
 /** The words of a Competitors section around the facts, in English; a translation has the same. */
 const SECTION_WORDS = Object.freeze({

@@ -53,10 +53,10 @@ const GENERATED_CATALOGUE = '_shared/metrics/engine/queries.lua';
 
 // Every name the shared query catalogue declares; a driver that renders one by
 // name is counted as a catalogue site rather than disappearing from the census.
-const CATALOGUE_NAMES = require('../codegen/codegen-keystats-queries.cjs')
+const CATALOGUE_NAMES = require('../codegen/metrics/codegen-keystats-queries.cjs')
 	.parse(
 		fs.readFileSync(
-			path.join(ROOT, require('../codegen/codegen-keystats-queries.cjs').SOURCE),
+			path.join(ROOT, require('../codegen/metrics/codegen-keystats-queries.cjs').SOURCE),
 			'utf8'
 		)
 	)

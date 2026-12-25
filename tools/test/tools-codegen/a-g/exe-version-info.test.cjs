@@ -16,7 +16,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { makeTree } = require('../helpers/script-tree-native.cjs');
 
-const SCRIPT = `${repoPath('{tools.codegen}')}/codegen-exe-version-info.cjs`;
+const SCRIPT = `${repoPath('{tools.codegen}')}/app/codegen-exe-version-info.cjs`;
 
 test('writes the rendered include at its declared path, creating folders', (t) => {
 	const tree = makeTree(t, [SCRIPT]);

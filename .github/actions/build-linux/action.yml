@@ -328,7 +328,7 @@ runs:
       uses: actions/cache/restore@v4
       with:
         path: build/linux-flatpak-builder
-        key: flatpak-builder-state-${{ steps.flatpak-runtime.outputs.version }}-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('tools/build/build-linux-flatpak.sh', 'apps/ergoptia/src/_shared/core/network/data/linux_native_runtime.json', 'tools/codegen/codegen-linux-native-runtime.cjs') }}
+        key: flatpak-builder-state-${{ steps.flatpak-runtime.outputs.version }}-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('tools/build/build-linux-flatpak.sh', 'apps/ergoptia/src/_shared/core/network/data/linux_native_runtime.json', 'tools/codegen/network/codegen-linux-native-runtime.cjs') }}
         restore-keys: flatpak-builder-state-${{ steps.flatpak-runtime.outputs.version }}-${{ runner.os }}-${{ runner.arch }}-
 
     - name: Build the Flatpak

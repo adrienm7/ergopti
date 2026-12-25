@@ -5,7 +5,7 @@
  * MODULE: Site Content Extractors
  * DESCRIPTION:
  * The pure readers behind the website's generated content model
- * ({tools.codegen}/codegen-site-content.cjs): a module README cut into its
+ * ({tools.codegen}/site/codegen-site-content.cjs): a module README cut into its
  * sections and code examples, a package changelog cut into its releases, and
  * the public API of a Lua module read from its LuaDoc comments. The API of a
  * JavaScript entry is read by site-js-api.cjs. Each takes text, never a path,

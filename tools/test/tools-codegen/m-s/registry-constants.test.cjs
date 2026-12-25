@@ -22,7 +22,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { makeTree, loadLua } = require('../helpers/script-tree-site.cjs');
 
-const SCRIPT = `${repoPath('{tools.codegen}')}/codegen-registry-constants.cjs`;
+const SCRIPT = `${repoPath('{tools.codegen}')}/app/codegen-registry-constants.cjs`;
 const SRC = `${repoPath('{ergoptia}')}/src`;
 const SOURCE = `${SRC}/_shared/core/timing/data/constants.toml`;
 const OUT = {

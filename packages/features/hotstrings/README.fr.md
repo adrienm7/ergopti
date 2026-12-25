@@ -96,7 +96,7 @@ désignent des fichiers `.ts`.
 
 ## Données
 
-<!-- translates: 98072940399c -->
+<!-- translates: eb73611e758d -->
 
 `_generated/engine/` contient deux tables générées à partir du catalogue
 (`catalogue/personal_files.lua` et `personal_info/defaults.lua`), qui ne se modifient jamais à la
@@ -106,7 +106,7 @@ rejouent.
 
 `_generated/web/catalogue/` est la projection destinée au navigateur, écrite par
 `node tools/build/gen-hotstrings-web-catalogue.cjs`. Elle part du même assemblage que le catalogue
-du Studio (`tools/codegen/codegen-hotstring-catalogue-js.cjs`), qui réunit le catalogue, ses packs
+du Studio (`tools/codegen/hotstrings/codegen-hotstring-catalogue-js.cjs`), qui réunit le catalogue, ses packs
 de langue et les fichiers liés de l’extension Ergopti. Les valeurs par défaut du manifeste des
 fonctionnalités s’y ajoutent. Cette projection non plus ne se modifie jamais à la main.
 

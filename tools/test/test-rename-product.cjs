@@ -87,7 +87,7 @@ const dry = spawnSync(process.execPath, [SCRIPT, '--product', 'app', '--set', 'd
 assert.equal(dry.status, 0, dry.stderr);
 assert.deepEqual(fs.readFileSync(MANIFEST), before);
 const written = /Files written: (.*)/.exec(dry.stdout)[1].split(', ');
-const { OUTPUTS } = require('../codegen/codegen-repo-paths.cjs');
+const { OUTPUTS } = require('../codegen/repository/codegen-repo-paths.cjs');
 assert.deepEqual(written.slice(0, 1 + Object.keys(OUTPUTS).length), [
 	products.MANIFEST_REL,
 	...Object.values(OUTPUTS)

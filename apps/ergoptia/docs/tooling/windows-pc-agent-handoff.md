@@ -337,7 +337,7 @@ downloaded again`). Ollama deletes that layer before it reports the
   check with a clear refusal (keeping the native fallback); check the Windows
   PowerShell 5.1 version at start and refuse in words; pin `curl.exe` (an own
   SHA-256-checked copy; SYS is the noted alternative). When a row is done, set
-  its `status` to `done` and run `node tools/codegen/codegen-owned-runtimes.cjs`.
+  its `status` to `done` and run `node tools/codegen/network/codegen-owned-runtimes.cjs`.
   The Windows rows still need an AHK spawn reader in
   `tools/test/lib/spawned-tools.cjs` before the inventory test checks them.
 - Shared config template (PAR-73, 2026-10-31): `windows/_generated/config_template.toml`

@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Windows Keyboard Layout Codegen Guard
  * DESCRIPTION:
- * Pins tools/codegen/codegen-windows-keyboard-layout.cjs, which writes the
+ * Pins tools/codegen/layouts/codegen-windows-keyboard-layout.cjs, which writes the
  * Ergopti Windows keyboard DLL sources and .klc from the registry .keylayout.
  *
  * ROOT CAUSES ENCODED:
@@ -34,7 +34,7 @@ const {
 	buildSources,
 	outputs,
 	SPEC_PATH
-} = require('../codegen/codegen-windows-keyboard-layout.cjs');
+} = require('../codegen/layouts/codegen-windows-keyboard-layout.cjs');
 const { buildModel, generate, encodeKlc } = generator('windows-keyboard-layout.cjs');
 const { GENERATORS } = require('../build/generators.cjs');
 
@@ -85,7 +85,7 @@ check('the tracked sources are what the generator writes from the registry layou
 
 check('the generator registry declares exactly these outputs', () => {
 	const entry = GENERATORS.find(
-		(item) => item.script === 'codegen/codegen-windows-keyboard-layout.cjs'
+		(item) => item.script === 'codegen/layouts/codegen-windows-keyboard-layout.cjs'
 	);
 	assert.ok(entry, 'codegen-windows-keyboard-layout.cjs is not in tools/build/generators.cjs');
 	assert.deepStrictEqual([...entry.outputs].sort(), [...outputs()].sort());

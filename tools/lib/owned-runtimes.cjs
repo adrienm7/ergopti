@@ -33,7 +33,7 @@ const DATA_PATH = path.join(
 	'apps/ergoptia/src/_shared/core/network/data/owned_runtimes.json'
 );
 const DOC_PATH = repoPaths.abs('ergoptia.docs', 'design/owned-runtimes.md');
-const GENERATOR = 'tools/codegen/codegen-owned-runtimes.cjs';
+const GENERATOR = 'tools/codegen/network/codegen-owned-runtimes.cjs';
 const OS_ORDER = Object.freeze(['macos', 'linux', 'windows']);
 const OS_LABELS = Object.freeze({ macos: 'macOS', linux: 'Linux', windows: 'Windows' });
 const ROW_KEYS = Object.freeze([

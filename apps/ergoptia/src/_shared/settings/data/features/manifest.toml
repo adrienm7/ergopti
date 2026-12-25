@@ -5635,7 +5635,7 @@ restore_exclude = []
 
 # The shared wizard (_shared/ui/onboarding) asks, after the language and
 # configuration-folder steps, one question per page in the approved menu order.
-# tools/codegen/codegen-onboarding-catalogue.cjs projects these declarations
+# tools/codegen/settings/codegen-onboarding-catalogue.cjs projects these declarations
 # into _shared/ui/_generated/onboarding_catalogue.{js,json}: the page renders
 # them and every host validates the finished answers against the same data.
 #

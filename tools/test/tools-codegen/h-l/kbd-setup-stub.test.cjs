@@ -20,7 +20,7 @@ const crypto = require('node:crypto');
 const vm = require('node:vm');
 const { withSandbox } = require('../helpers/script-tree-apps.cjs');
 
-const SCRIPT = `${repoPath('{tools.codegen}')}/codegen-kbd-setup-stub-js.cjs`;
+const SCRIPT = `${repoPath('{tools.codegen}')}/layouts/codegen-kbd-setup-stub-js.cjs`;
 const DEFAULTS = `${repoPath('{ergoptia.shared}')}/layouts/data/defaults.json`;
 const DIR = `${repoPath('{editor}')}/_generated/layout_editor`;
 const META = `${DIR}/kbd_setup_stub.js`;

@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Config-Key Constants Codegen Guard
  * DESCRIPTION:
- * Pins tools/codegen/codegen-config-keys.cjs to its two sources and to the
+ * Pins tools/codegen/settings/codegen-config-keys.cjs to its two sources and to the
  * four committed outputs:
  *
  * 1. Every schema property path and every menu `path` is a KEY, every leaf
@@ -24,7 +24,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const Codegen = require('../codegen/codegen-config-keys.cjs');
+const Codegen = require('../codegen/settings/codegen-config-keys.cjs');
 const { loadCjsModule } = require('../lib/load-cjs-module.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -109,7 +109,7 @@ try {
 		'the AutoHotkey output keeps its UTF-8 BOM'
 	);
 	const { GENERATORS } = require('../build/generators.cjs');
-	const entry = GENERATORS.find((g) => g.script === 'codegen/codegen-config-keys.cjs');
+	const entry = GENERATORS.find((g) => g.script === 'codegen/settings/codegen-config-keys.cjs');
 	assert.ok(entry, 'codegen-config-keys.cjs is not in tools/build/generators.cjs');
 	assert.deepEqual(entry.outputs, [
 		Codegen.LUA_OUTPUT,

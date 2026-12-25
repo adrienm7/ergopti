@@ -809,9 +809,10 @@ passed++;
 // lost its lgi must still be refused.
 {
 	const flatpakBuilder = read('tools/build/build-linux-flatpak.sh');
-	const flatpakModules = require('../codegen/codegen-linux-native-runtime.cjs').flatpakModules(
-		JSON.parse(read('apps/ergoptia/src/_shared/core/network/data/linux_native_runtime.json'))
-	);
+	const flatpakModules =
+		require('../codegen/network/codegen-linux-native-runtime.cjs').flatpakModules(
+			JSON.parse(read('apps/ergoptia/src/_shared/core/network/data/linux_native_runtime.json'))
+		);
 	assert.ok(
 		!/\blgi\b|girepository/.test(flatpakBuilder + flatpakModules),
 		'the Flatpak manifest builds no lgi; model it in the fixture below if it does'

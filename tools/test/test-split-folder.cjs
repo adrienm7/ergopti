@@ -112,6 +112,7 @@ for (const [before, after] of [
 	[`require('${UP}/lib/u.cjs')`, `require('${UP}/${UP}/lib/u.cjs')`],
 	["require('./b.cjs')", `require('${UP}/b.cjs')`],
 	["join(__dirname, 'x-list.json')", `join(__dirname, '${UP}/lists/x-list.json')`],
+	["name.replace(/^box\\./, '')", "name.replace(/^box\\./, '')"],
 	[`'- ${UP}/{}/: the logs'.format(LOGS)`, `'- ${UP}/{}/: the logs'.format(LOGS)`],
 	[`write('sources = "${UP}/${UP}/text/a"')`, `write('sources = "${UP}/${UP}/text/a"')`],
 	[`resolve(__dirname, '${UP}', '${UP}')`, `resolve(__dirname, '${UP}', '${UP}', '${UP}')`],

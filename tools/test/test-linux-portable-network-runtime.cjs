@@ -9,7 +9,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { bashExecutable, bashPath } = require('../lib/git-bash.cjs');
 const root = path.resolve(__dirname, '../..');
-const generator = require('../codegen/codegen-linux-native-runtime.cjs');
+const generator = require('../codegen/network/codegen-linux-native-runtime.cjs');
 const catalogue = JSON.parse(fs.readFileSync(path.join(root, generator.SOURCE), 'utf8'));
 const environmentTemplate = 'tools/build/templates/linux-portable-runtime-env.sh';
 const source = (name) => fs.readFileSync(path.join(root, name), 'utf8');

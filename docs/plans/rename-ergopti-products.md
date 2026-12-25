@@ -144,7 +144,7 @@ Partial sources already exist and phase 0 builds on them, not beside them:
 
 - `apps/ergoptia/src/_shared/core/text/data/identifiers.json` (`app`,
   `bundle_ids`, `signing_ids`, `service_labels`, `macos_notifications`,
-  `linux_launchers`, `linux_desktop`); `tools/codegen/codegen-identifiers.cjs`
+  `linux_launchers`, `linux_desktop`); `tools/codegen/app/codegen-identifiers.cjs`
   emits `identifiers.lua`, `.py`, `.sh`, `_shared/ui/_generated/identifiers.js`
   and the Swift copy; `tools/lib/identifiers.cjs` serves Node.
 - `apps/ergoptia/src/_shared/core/fs/data/paths/app_dirs.toml` (folders, log

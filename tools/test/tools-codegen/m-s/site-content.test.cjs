@@ -43,7 +43,7 @@ test('the model is written as tab-indented JSON and --check guards it', (t) => {
 	const text = repo.read(OUTPUT);
 	assert.match(
 		text,
-		/^\{\n\t"schema_version": 1,\n\t"generator": "tools\/codegen\/codegen-site-content\.cjs",/
+		/^\{\n\t"schema_version": 1,\n\t"generator": "tools\/codegen\/site\/codegen-site-content\.cjs",/
 	);
 	assert.equal(text.endsWith('}\n'), true);
 	assert.equal(text, load(repo).render());

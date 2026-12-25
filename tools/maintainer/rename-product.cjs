@@ -30,14 +30,14 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const repoPaths = require('../lib/repo-paths.cjs');
 const products = require('../lib/products.cjs');
-const { OUTPUTS } = require('../codegen/codegen-repo-paths.cjs');
+const { OUTPUTS } = require('../codegen/repository/codegen-repo-paths.cjs');
 
 const { execFileSync } = require('node:child_process');
 const { globToRegExp } = require('../lib/literal-ratchet.cjs');
 const { GENERATORS } = require('../build/generators.cjs');
 const { mountList, mountFiles, writeMounts } = require('../build/build-module-mounts.cjs');
-const CODEGEN = repoPaths.rel('tools.codegen', 'codegen-repo-paths.cjs');
-const APP_DIRS_CODEGEN = repoPaths.rel('tools.codegen', 'codegen-app-dirs.cjs');
+const CODEGEN = repoPaths.rel('tools.codegen', 'repository/codegen-repo-paths.cjs');
+const APP_DIRS_CODEGEN = repoPaths.rel('tools.codegen', 'app/codegen-app-dirs.cjs');
 const SKILLS_SYNC = repoPaths.rel('tools', 'agents', 'sync-skills.cjs');
 // The generated mirror of the agent skills, staged with the rename.
 const SKILLS_MIRROR = '.claude/skills';
@@ -206,7 +206,9 @@ function mountCopies(holders) {
 
 /** The outputs of the application folders generator. */
 function appDirsOutputs() {
-	const entry = GENERATORS.find((generator) => generator.script === 'codegen/codegen-app-dirs.cjs');
+	const entry = GENERATORS.find(
+		(generator) => generator.script === 'codegen/app/codegen-app-dirs.cjs'
+	);
 	if (!entry) throw new Error('The application folders generator is not registered.');
 	return entry.outputs.map(repoPaths.expand);
 }

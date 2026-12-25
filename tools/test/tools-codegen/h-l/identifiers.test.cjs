@@ -21,7 +21,7 @@ const { spawnSync } = require('node:child_process');
 const vm = require('node:vm');
 const { makeTree, loadLua } = require('../helpers/script-tree-site.cjs');
 
-const SCRIPT = `${repoPath('{tools.codegen}')}/codegen-identifiers.cjs`;
+const SCRIPT = `${repoPath('{tools.codegen}')}/app/codegen-identifiers.cjs`;
 const SHARED = repoPath('{ergoptia.shared}');
 const SOURCE = `${SHARED}/core/text/data/identifiers.json`;
 const OUT = {

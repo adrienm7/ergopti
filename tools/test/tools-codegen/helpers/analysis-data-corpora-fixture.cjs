@@ -20,7 +20,7 @@ const { load } = require('./memory-sandbox.cjs');
 const repoPaths = require('../../../lib/repo-paths.cjs');
 const { shared } = require('../../../lib/paths.cjs');
 
-const SCRIPT = 'codegen-layout-analysis-data-js.cjs';
+const SCRIPT = 'layouts/codegen-layout-analysis-data-js.cjs';
 
 const EXPOSED = [
 	'wordListCounts',
@@ -189,10 +189,10 @@ function catalogue(entries, results, status = 'ship') {
 		files,
 		roots: [LANGUAGES, CODE],
 		modules: {
-			'../lib/derived-cache.cjs': {
+			'../../lib/derived-cache.cjs': {
 				derived: (name, inputs) => results[JSON.parse(inputs[1]).id]
 			},
-			'../build/build-site-static.cjs': { publicUrl: (file) => `public:${file}` }
+			'../../build/build-site-static.cjs': { publicUrl: (file) => `public:${file}` }
 		}
 	});
 	return plain(api.buildCorpora({}, {}));

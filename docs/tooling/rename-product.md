@@ -25,7 +25,7 @@ node tools/maintainer/rename-product.cjs --reverse-dns-to-target --apply
 The dry run (the default) prints each change and the files it would write.
 `--apply` refuses when one of those files has uncommitted changes, writes the
 manifest (replaced values go to `former`), formats it, regenerates the
-projections (`tools/codegen/codegen-repo-paths.cjs`), stages exactly those
+projections (`tools/codegen/repository/codegen-repo-paths.cjs`), stages exactly those
 files, runs `tools/test/test-product-name-literals.cjs` and prints the manual
 checklist from `manual_actions` (SignPath, Homebrew cask renames, Flatpak
 end-of-life, AUR, macOS TCC notice, release asset aliases, external listings).
@@ -42,7 +42,7 @@ shipped without the generated files, shared corpora and the Windows `#Include`
 resolved at load time. `manifest/products.json` lists them as
 `literal_holders` (history excluded), and `--apply` rewrites every replaced
 value in them, then regenerates the repository paths and the application
-folders (`tools/codegen/codegen-app-dirs.cjs`). Every replaced value goes to
+folders (`tools/codegen/app/codegen-app-dirs.cjs`). Every replaced value goes to
 `former`, and each driver's folder migration moves the folders of every former
 name at the next start (maintainer decisions, 2026-12-16).
 

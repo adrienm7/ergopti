@@ -20,7 +20,7 @@ const { load } = require('../helpers/memory-sandbox.cjs');
 const repoPaths = require('../../../lib/repo-paths.cjs');
 const { shared } = require('../../../lib/paths.cjs');
 
-const SCRIPT = 'codegen-layout-analysis-data-js.cjs';
+const SCRIPT = 'layouts/codegen-layout-analysis-data-js.cjs';
 const catalog = (name) => repoPaths.abs('analyzer', 'catalog', 'common', name);
 const SOURCES = catalog('sources.json');
 const ANALYSERS = catalog('analyser_models.json');
@@ -155,7 +155,7 @@ function build(overrides = {}, main = false) {
 	return load(SCRIPT, {
 		main,
 		files: overrides,
-		modules: { '../lib/derived-cache.cjs': { derived: () => counted } }
+		modules: { '../../lib/derived-cache.cjs': { derived: () => counted } }
 	});
 }
 

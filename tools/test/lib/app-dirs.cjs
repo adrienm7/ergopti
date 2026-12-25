@@ -10,7 +10,7 @@
  *
  * FEATURES & RATIONALE:
  * 1. One Source: the drivers read the same TOML through their generated files
- *    (tools/codegen/codegen-app-dirs.cjs); a Node caller reads the TOML itself
+ *    (tools/codegen/app/codegen-app-dirs.cjs); a Node caller reads the TOML itself
  *    so it cannot drift from them.
  * 2. Fail Fast: a missing table or segment list throws instead of guessing.
  * ==============================================================================

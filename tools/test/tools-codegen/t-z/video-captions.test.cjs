@@ -18,7 +18,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { REPO, repoPaths, withTree, runScript, read, put } = require('../helpers/script-tree.cjs');
 
-const SCRIPT = `${repoPath('{tools.codegen}')}/codegen-video-captions.cjs`;
+const SCRIPT = `${repoPath('{tools.codegen}')}/site/codegen-video-captions.cjs`;
 const { cues, timestamp } = require(path.join(REPO, SCRIPT));
 const products = require(path.join(REPO, `${repoPath('{tools.lib}')}/products.cjs`));
 

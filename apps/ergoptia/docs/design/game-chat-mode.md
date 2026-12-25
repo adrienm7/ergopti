@@ -85,7 +85,7 @@ chat key with Ctrl, Alt or the Windows/Command key changes nothing. The gates
 are `ergopti_on(state)`, `hotstrings_on(state, disabled_apps, platform, app)`
 and `wants_qwerty(state)`.
 
-The codegen `tools/codegen/codegen-game-keys.cjs` projects the vocabulary, the
+The codegen `tools/codegen/actions/codegen-game-keys.cjs` projects the vocabulary, the
 send and cancel keys and the states to `game_keys_data.lua` and
 `windows/_generated/game_keys_names.ahk` (with the AutoHotkey scan codes),
 refusing a code absent from the physical-key registry.

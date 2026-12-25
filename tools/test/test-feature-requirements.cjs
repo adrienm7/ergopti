@@ -101,7 +101,7 @@ check('{ergoptia.docs}/design/feature-requirements.md is the generated table', (
 	assert.equal(
 		current,
 		Requirements.renderTable(sources),
-		'stale table: run node tools/codegen/codegen-feature-requirements.cjs'
+		'stale table: run node tools/codegen/settings/codegen-feature-requirements.cjs'
 	);
 });
 

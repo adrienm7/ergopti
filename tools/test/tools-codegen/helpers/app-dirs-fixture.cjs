@@ -20,7 +20,7 @@ const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
 const { withSandbox } = require('./script-tree-apps.cjs');
 
-const SCRIPT = `${repoPath('{tools.codegen}')}/codegen-app-dirs.cjs`;
+const SCRIPT = `${repoPath('{tools.codegen}')}/app/codegen-app-dirs.cjs`;
 
 const TOML_PATH = `${repoPath('{ergoptia.shared}')}/core/fs/data/paths/app_dirs.toml`;
 

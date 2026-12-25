@@ -45,11 +45,12 @@ function codegen(fixtures = {}, derivedForms = null) {
 	const modules = {};
 	// The real reader, fed the fixture boards instead of keyboard_forms.json.
 	if (derivedForms)
-		modules['../lib/keyboard-forms.cjs'] = {
+		modules['../../lib/keyboard-forms.cjs'] = {
 			...KeyboardForms,
 			readForms: (registryData) => KeyboardForms.readForms(registryData, derivedForms)
 		};
-	return load('codegen-layout-analysis-data-js.cjs', { files, modules, expose: EXPOSED }).internals;
+	return load('layouts/codegen-layout-analysis-data-js.cjs', { files, modules, expose: EXPOSED })
+		.internals;
 }
 
 // =================================

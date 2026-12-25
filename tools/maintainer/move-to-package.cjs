@@ -393,7 +393,9 @@ function lowerRatchets(prettier) {
  */
 function regenerate() {
 	run('npm', ['install', '--package-lock-only', '--ignore-scripts', '--no-audit', '--no-fund']);
-	run(process.execPath, [repoPaths.abs('tools.codegen', 'codegen-competitors-readme.cjs')]);
+	run(process.execPath, [
+		repoPaths.abs('tools.codegen', 'repository/codegen-competitors-readme.cjs')
+	]);
 	run(process.execPath, [repoPaths.abs('tools.build', 'gen-all.cjs')]);
 	run('npm', ['run', '-s', 'sync:agent-skills']);
 	const list = 'process.stdout.write(JSON.stringify(require(process.argv[1]).allOutputs()))';

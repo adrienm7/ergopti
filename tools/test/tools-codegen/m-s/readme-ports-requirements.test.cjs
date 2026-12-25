@@ -17,7 +17,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { REPO, sandbox } = require('../helpers/script-tree-lua.cjs');
-const ports = require('../../../codegen/codegen-file-system-ports.cjs');
+const ports = require('../../../codegen/app/codegen-file-system-ports.cjs');
 
 // ===================================
 // ===================================
@@ -67,7 +67,7 @@ test('the AHK table lists the contract and the sorted capabilities', () => {
 });
 
 test('running the port generator writes the Windows table from the spec', (t) => {
-	const script = 'codegen-file-system-ports.cjs';
+	const script = 'app/codegen-file-system-ports.cjs';
 	const target = `${repoPath('{ergoptia.windows}')}/_generated/file_system_ports.ahk`;
 	const box = sandbox(t, [script], {
 		[`${repoPath('{ergoptia.shared}')}/core/fs/engine/ports.lua`]: SPEC,
@@ -85,7 +85,7 @@ test('running the port generator writes the Windows table from the spec', (t) =>
 // ===================================
 // ===================================
 
-const README = 'codegen-competitors-readme.cjs';
+const README = 'repository/codegen-competitors-readme.cjs';
 const BEGIN = '<!-- competitors:begin (generated from competitors.json) -->';
 const END = '<!-- competitors:end -->';
 
@@ -174,7 +174,7 @@ test('--check lists every stale README without writing; a run rewrites them', (t
 	assert.equal(stale.status, 1);
 	assert.match(
 		stale.stderr,
-		/stale Competitors section in:\n {2}packages\/a\/README\.md\n {2}packages\/b\/README\.md\nrun node tools\/codegen\/codegen-competitors-readme\.cjs/
+		/stale Competitors section in:\n {2}packages\/a\/README\.md\n {2}packages\/b\/README\.md\nrun node tools\/codegen\/repository\/codegen-competitors-readme\.cjs/
 	);
 	assert.equal(box.read(`${repoPath('{packages}')}/a/README.md`), STALE);
 	assert.equal(box.run(README).stdout.trim(), 'rewrote 2 README(s)');
@@ -191,7 +191,7 @@ test('--check lists every stale README without writing; a run rewrites them', (t
 // ===================================
 // ===================================
 
-const REQUIREMENTS = 'codegen-feature-requirements.cjs';
+const REQUIREMENTS = 'settings/codegen-feature-requirements.cjs';
 const FEATURES = `${repoPath('{ergoptia.shared}')}/settings/data/features`;
 const TABLE = `${repoPath('{ergoptia.docs}')}/design/feature-requirements.md`;
 
@@ -222,7 +222,7 @@ test('--check fails on a missing or stale table and never edits it', (t) => {
 		assert.equal(result.status, 1, String(table));
 		assert.equal(
 			result.stderr.trim(),
-			`${TABLE} is stale: run node ${repoPath('{tools.codegen}')}/codegen-feature-requirements.cjs`
+			`${TABLE} is stale: run node ${repoPath('{tools.codegen}')}/settings/codegen-feature-requirements.cjs`
 		);
 		if (table === undefined) assert.equal(box.exists(TABLE), false);
 		else assert.equal(box.read(TABLE), table);

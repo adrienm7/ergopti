@@ -28,7 +28,7 @@ const {
 	DRAWN,
 	buildSource,
 	outputOf
-} = require('../codegen/codegen-reference-keylayouts.cjs');
+} = require('../codegen/layouts/codegen-reference-keylayouts.cjs');
 
 const HOME_KEYS = ['KeyA', 'KeyS', 'KeyD', 'KeyF', 'KeyJ', 'KeyK', 'KeyL', 'Semicolon'];
 // The reference table's columns, by keyviz layer.

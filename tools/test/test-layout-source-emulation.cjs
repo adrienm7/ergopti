@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * Pins the emulation of what no .keylayout holds: the table compileEmulation
  * writes for the emulation fixture equals its committed golden file (generated
- * by tools/codegen/codegen-layout-source-emulation.cjs), the web engine replays the shared
+ * by tools/codegen/layouts/codegen-layout-source-emulation.cjs), the web engine replays the shared
  * typing vectors the Lua drivers replay too, the engine refuses malformed
  * tables, every record the emulation cannot perform is reported, and
  * export-all publishes the emulation and web targets.
@@ -39,7 +39,7 @@ for (const platform of ['macos', 'linux', 'windows']) {
 	assert.deepEqual(
 		clone(Source.compileEmulation(fixture, { platform })),
 		golden[platform],
-		`${platform}: regenerate with node tools/codegen/codegen-layout-source-emulation.cjs`
+		`${platform}: regenerate with node tools/codegen/layouts/codegen-layout-source-emulation.cjs`
 	);
 	checks++;
 }
@@ -81,7 +81,7 @@ for (const platform of ['macos', 'linux']) {
 			)
 		),
 		JSON.parse(read(path.join(corpus, 'source_emulation.json'))),
-		'regenerate with node tools/codegen/codegen-layout-source-emulation.cjs'
+		'regenerate with node tools/codegen/layouts/codegen-layout-source-emulation.cjs'
 	);
 	checks++;
 }
@@ -352,7 +352,7 @@ let neoReplayed = 0;
 		assert.deepEqual(
 			clone(Source.compileEmulation(neo, { platform })),
 			neoGolden[platform],
-			`${platform}: regenerate with node tools/codegen/codegen-layout-source-emulation.cjs`
+			`${platform}: regenerate with node tools/codegen/layouts/codegen-layout-source-emulation.cjs`
 		);
 		const model = Engine.compile(neoGolden[platform]);
 		assert.equal(Engine.holdsModifierKey(model, 'AltRight'), true, `${platform}: AltGr holds Mod4`);
@@ -405,7 +405,7 @@ let contextReplayed = 0;
 		assert.deepEqual(
 			table,
 			contextGolden[platform],
-			`${platform}: regenerate with node tools/codegen/codegen-layout-source-emulation.cjs`
+			`${platform}: regenerate with node tools/codegen/layouts/codegen-layout-source-emulation.cjs`
 		);
 		assert.deepEqual(table.not_emulated, [], `${platform}: every repeat and magic key is emulated`);
 		assert.deepEqual(Object.keys(table.magic), ['sfb'], `${platform}: the magic table travels`);
@@ -506,7 +506,7 @@ let contextReplayed = 0;
 // Ergopti layouts are byte for byte those pinned before the emulation held
 // either key, and the engine holds neither key and no dead key for them.
 {
-	const { renderErgopti } = require('../codegen/codegen-layout-source-emulation.cjs');
+	const { renderErgopti } = require('../codegen/layouts/codegen-layout-source-emulation.cjs');
 	const pinned = read(path.join(corpus, 'ergopti_emulation.json'));
 	assert.equal(renderErgopti(Source), pinned, 'the Ergopti tables are unchanged');
 	for (const [file, tables] of Object.entries(JSON.parse(pinned)))

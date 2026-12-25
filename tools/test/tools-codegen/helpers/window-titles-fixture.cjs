@@ -15,7 +15,7 @@
 const { expand: repoPath } = require('#paths');
 const { name: productName } = require('../../../lib/products.cjs');
 const PRODUCTS = require('../../../lib/products.cjs').manifest;
-const generator = require('../../../codegen/codegen-window-titles.cjs');
+const generator = require('../../../codegen/menu/codegen-window-titles.cjs');
 const { makeTree, runLua } = require('./script-tree-theme.cjs');
 
 const POLICY = {
