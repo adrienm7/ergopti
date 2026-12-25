@@ -5607,7 +5607,7 @@
 		},
 		"tools/test/test-lint-banner-marker-safety.cjs": {
 			"hop": 1,
-			"slash": 12
+			"slash": 11
 		},
 		"tools/test/test-linux-appimage-container-path.cjs": {
 			"piecewise": 1,
