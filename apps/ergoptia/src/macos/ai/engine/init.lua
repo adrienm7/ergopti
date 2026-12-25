@@ -1539,8 +1539,10 @@ function M.set_active_profile(id)
 			local withdrawn = not owner.authorized
 			stop_profile_warmup(owner)
 			if committed ~= true then
-				Logger.error(LOG, "Deferred profile warmup timer could not be armed: %s.",
-					tostring(schedule_ok and committed or schedule_err))
+				-- What the scheduler answered, false included, or what it raised.
+				local refusal = committed
+				if not schedule_ok then refusal = schedule_err end
+				Logger.error(LOG, "Deferred profile warmup timer could not be armed: %s.", tostring(refusal))
 			elseif not withdrawn then
 				Logger.error(LOG, "Deferred profile warmup settlement observation failed: %s.", tostring(observed))
 			end

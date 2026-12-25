@@ -403,9 +403,9 @@ end)
 helpers.describe("a profile switch whose timer is refused", function()
 	for _, case in ipairs({
 		{ name = "raises", mode = "raise", detail = "native arming exploded" },
-		{ name = "returns nothing", mode = "nothing", detail = "could not be armed: nil." },
-		{ name = "is refused with nothing left", mode = "settled", detail = "timer could not be armed: " },
-		{ name = "is refused with a live timer", mode = "debt", detail = "timer could not be armed: ", cancels = 1 },
+		{ name = "returns nothing", mode = "nothing", detail = "could not be armed: false." },
+		{ name = "is refused with nothing left", mode = "settled", detail = "timer could not be armed: false." },
+		{ name = "is refused with a live timer", mode = "debt", detail = "timer could not be armed: false.", cancels = 1 },
 	}) do
 		helpers.it("is rolled back when the arming " .. case.name, function()
 			with_live_core({}, function(core, world)

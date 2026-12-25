@@ -262,7 +262,7 @@ function M.new(options)
 		if committed ~= true or not timer_live(stage.handle)
 			or stage.cancelled == true or read_control_state() ~= epoch then
 			Logger.error(LOG, "%s bootstrap resume-stage acquisition refused: %s.",
-				label, tostring(ok and committed or handle_or_error))
+				label, tostring(committed))
 			cancel_resume_stage()
 			return false
 		end
