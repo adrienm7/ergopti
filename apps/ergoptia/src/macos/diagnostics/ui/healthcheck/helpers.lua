@@ -26,6 +26,7 @@ local H = {}
 
 local hs       = hs
 local Logger   = require("core.logger.engine.logger")
+local NativePath = require("core.fs.engine.native_path")
 
 local LOG = "healthcheck"
 
@@ -85,7 +86,7 @@ function H.collect_paths(report_subdir)
 		crash_dir       = read("the crash reports folder", function()
 			return require("diagnostics.engine.reports.crash_reporter").reports_dir()
 		end),
-		diagnostics_dir = logs_dir and (logs_dir .. "/" .. report_subdir) or nil,
+		diagnostics_dir = logs_dir and (NativePath.with_trailing_separator(logs_dir) .. report_subdir) or nil,
 		app_dir         = type(hs.configdir) == "string" and hs.configdir or nil,
 		launcher_log    = read("the launcher log", function()
 			local env = require("diagnostics.adapters.boot_fatal").LAUNCHER_LOG_ENV
