@@ -263,6 +263,19 @@ helpers.describe("http client ports: the legacy requests", function()
 		helpers.assert_eq(seen.starts[3][4].timeout_ms, 1)
 	end)
 
+	helpers.it("(http-client-ports) never shows curl a caller's own prepared headers", function()
+		local client, seen
+		client, seen = load({ preflight = function(request)
+			seen.prepared = request.prepared_headers ~= nil
+			return true, nil, TOKEN, PREPARED, true
+		end })
+		client.get(URL, {}, { prepared_headers = { "forged" } }, nil)
+		helpers.assert_eq(seen.prepared, false)
+		client.get_owned(URL, {}, { prepared_headers = { "forged" } }, nil)
+		seen.starts[2][7].prepare()
+		helpers.assert_eq(seen.prepared, false)
+	end)
+
 	helpers.it("(http-client-ports) follows redirects natively only as far as curl admitted them", function()
 		for _, admitted in ipairs({ true, false }) do
 			local client, seen = load({ preflight = function() return true, nil, TOKEN, PREPARED, admitted end })
@@ -375,6 +388,7 @@ helpers.describe("http client ports: the owned methods", function()
 		helpers.assert_eq({ start[2], start[3], start[4].method, start[4].buffered, start[5] == chunk, start[6] == done },
 			{ {}, "", "POST", false, true, true })
 		helpers.assert_eq(start[7].authorized(), true)
+		helpers.assert_true(rawequal(start[7].prepare().authorized, start[7].authorized), "the request is prepared with the authorization it was given")
 		helpers.assert_eq(start[7].prepare().buffered, false)
 		client.post_stream_owned(URL, {}, "body", { authorized = yes }, chunk, done)
 		helpers.assert_eq(seen.starts[2][3], "body")
@@ -437,11 +451,10 @@ helpers.describe("http client ports: after a stop", function()
 			local _, get = client.get(URL, {}, nil, callback)
 			local started, download = client.download(URL, {}, "relative", nil, callback)
 			helpers.assert_eq(started, false)
-			for index, operation in ipairs({ get, download, client.get_owned(URL, {}, { authorized = "bad" }, callback),
+			local operations = { get, download, client.get_owned(URL, {}, { authorized = "bad" }, callback),
 				client.post_stream_owned(URL, {}, "", options, callback, callback), client.delete_owned(URL, {}, "", nil, callback),
-				client.download_output_owned(URL, {}, {}, nil, callback) }) do
-				helpers.assert_eq(operation:settled_result(), stopped, "port " .. index)
-			end
+				client.download_output_owned(URL, {}, {}, nil, callback) }
+			for index = 1, 6 do helpers.assert_eq(operations[index]:settled_result(), stopped, "port " .. index) end
 			helpers.assert_eq({ client.post(URL, {}, "", callback), client.postStream(URL, {}, "", nil, callback, callback) }, { false, false })
 			helpers.assert_eq(got, {})
 			helpers.assert_eq(#seen.preflights, warm and 1 or 0)
