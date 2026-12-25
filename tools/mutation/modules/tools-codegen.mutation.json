@@ -1,0 +1,19 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "node",
+			"mutate": [
+				"{tools.codegen}/**/*.cjs",
+				"{tools.codegen}/**/*.js",
+				"{tools}/locale/*.cjs",
+				"{tools}/agents/*.cjs",
+				"{tools}/migrate/*.cjs",
+				"{tools}/layout-source.cjs",
+				"{tools}/kbd-dll.cjs",
+				"!**/_generated/**"
+			]
+		}
+	],
+	"equivalents": []
+}
