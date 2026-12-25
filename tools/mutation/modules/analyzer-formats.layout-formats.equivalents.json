@@ -1,5 +1,5 @@
 {
-	"note": "Reported by the writers of each line range and not reviewed one by one. Match on source: line numbers are those of the run that measured them, before later fixes.",
+	"note": "Each was reported by the writer of its line range, then checked against the final survivors. Match on source: line numbers may predate later fixes.",
 	"equivalents": [
 		{
 			"file": "layout_formats.js",
@@ -896,6 +896,22 @@
 			"original": "[]",
 			"replacement": "[\"Stryker was here\"]",
 			"reason": "the added string is not an l= part"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 1620,
+			"source": "const line = raw.replace(/\\/\\/.*$/s, '').trim();",
+			"original": "/\\/\\/.*$/s",
+			"replacement": "/\\/\\/.*/s",
+			"reason": "With the s flag a greedy .* already runs to the end of the string."
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 1721,
+			"source": "const text = Array.isArray(row) ? '' : row.trim();",
+			"original": "''",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "text is only read when the row is not an array."
 		}
 	]
 }
