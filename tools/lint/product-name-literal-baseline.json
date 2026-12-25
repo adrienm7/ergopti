@@ -1,10 +1,10 @@
 {
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.",
 	"totals": {
-		"files": 2316,
-		"total": 13403,
-		"app": 12830,
-		"reverse_dns": 224,
+		"files": 2294,
+		"total": 10914,
+		"app": 10342,
+		"reverse_dns": 223,
 		"lab": 349
 	},
 	"files": {
@@ -3943,9 +3943,6 @@
 		"packages/services/updater/tests/common/unit/asset_signature_vectors.json": {
 			"app": 4
 		},
-		"packages/services/updater/tests/common/unit/feed_install_vectors.json": {
-			"app": 3
-		},
 		"packages/services/updater/tests/common/unit/release_archives.json": {
 			"app": 49
 		},
@@ -3969,9 +3966,6 @@
 		},
 		"tools/audit/parity-census.cjs": {
 			"app": 3
-		},
-		"tools/audit/shared-literal-inventory.cjs": {
-			"app": 1
 		},
 		"tools/audit/source-areas.py": {
 			"app": 1
@@ -4311,9 +4305,6 @@
 		"tools/ci/windows-exe-version-info.cjs": {
 			"app": 4
 		},
-		"tools/ci/windows-key-combination-cohort-original-inputs.json": {
-			"app": 1964
-		},
 		"tools/ci/windows-test-replay.cjs": {
 			"app": 1
 		},
@@ -4521,49 +4512,6 @@
 		},
 		"tools/diagnostics/apple_shortcuts_probe/test_chosen_id.cjs": {
 			"app": 1
-		},
-		"tools/diagnostics/fixtures/hs274-native-helper-package.json": {
-			"app": 28,
-			"reverse_dns": 1
-		},
-		"tools/diagnostics/fixtures/installed_sdk/hid_startup_manager_before.hpp.txt": {
-			"app": 1
-		},
-		"tools/diagnostics/fixtures/installed_sdk/hid_stop_manager_before.hpp.txt": {
-			"app": 1
-		},
-		"tools/diagnostics/fixtures/number-row-current-network/historical-http2-source-approvals.json.raw": {
-			"app": 4
-		},
-		"tools/diagnostics/fixtures/number-row-current-network/http-source-approvals.json.raw": {
-			"app": 8
-		},
-		"tools/diagnostics/fixtures/number-row-current-test/build-inputs.json.raw": {
-			"app": 263
-		},
-		"tools/diagnostics/fixtures/number-row-current-test/source-input-review.json.raw": {
-			"app": 4
-		},
-		"tools/diagnostics/fixtures/number-row-current-test/test-source-approval.json.raw": {
-			"app": 2
-		},
-		"tools/diagnostics/fixtures/number-row-current-test/test-source-review.json.raw": {
-			"app": 2
-		},
-		"tools/diagnostics/fixtures/number-row-native-causal/NumberRowSourceProbe.counterfactual.swift.raw": {
-			"app": 1
-		},
-		"tools/diagnostics/fixtures/number-row-native-causal/NumberRowSourceProbe.original.swift.raw": {
-			"app": 1
-		},
-		"tools/diagnostics/fixtures/number-row-native-causal/NumberRowSourceProbeTests.original.swift.raw": {
-			"app": 6
-		},
-		"tools/diagnostics/fixtures/number-row-native-causal/g5-source-approvals.json.raw": {
-			"app": 4
-		},
-		"tools/diagnostics/fixtures/number-row-native-causal/projection-manifest.original-c15.json.raw": {
-			"app": 185
 		},
 		"tools/diagnostics/hs274-hammerspoon.lua": {
 			"app": 2
@@ -4958,9 +4906,6 @@
 		"tools/locale/update_onboarding_style.ps1": {
 			"app": 2
 		},
-		"tools/maintainer/rename-product.cjs": {
-			"app": 2
-		},
 		"tools/maintainer/windows-live-checks-list.cjs": {
 			"app": 4
 		},
@@ -5083,18 +5028,6 @@
 			"app": 1
 		},
 		"tools/test/fixtures/linux-install-source.cjs": {
-			"app": 1
-		},
-		"tools/test/fixtures/linux-pre-move-ownership/v1.0.10-dev.175/ownership.sh.frozen": {
-			"app": 1
-		},
-		"tools/test/fixtures/linux-pre-move-ownership/v1.0.10-dev.175/ownership_schema.sh.frozen": {
-			"app": 1
-		},
-		"tools/test/fixtures/linux-pre-move-ownership/v1.0.9/ownership.sh.frozen": {
-			"app": 1
-		},
-		"tools/test/fixtures/linux-pre-move-ownership/v1.0.9/ownership_schema.sh.frozen": {
 			"app": 1
 		},
 		"tools/test/fixtures/macos-stage-contract.json": {
@@ -5675,7 +5608,7 @@
 			"app": 5
 		},
 		"tools/test/test-dev-tool-paths.cjs": {
-			"app": 12
+			"app": 10
 		},
 		"tools/test/test-diagnostic-snapshot-parity.cjs": {
 			"app": 1
@@ -6250,7 +6183,7 @@
 			"app": 36
 		},
 		"tools/test/test-macos-bundle-payload.cjs": {
-			"app": 128
+			"app": 126
 		},
 		"tools/test/test-macos-config-folder.cjs": {
 			"app": 1
