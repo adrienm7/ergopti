@@ -53,7 +53,8 @@ const observations = [];
 
 /** Complete process waits precede reading either private stream. */
 function execute(label, program, args, cwd = ROOT) {
-	const result = spawnSync(program, args, { cwd, env });
+	// The runner prints a timing line per module: over a megabyte, Node's own limit.
+	const result = spawnSync(program, args, { cwd, env, maxBuffer: 64 * 1024 * 1024 });
 	assert.ifError(result.error);
 	assert.equal(result.signal, null, label + ' must finish without a termination signal');
 	assert.ok(Buffer.isBuffer(result.stdout) && Buffer.isBuffer(result.stderr));
