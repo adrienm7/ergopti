@@ -102,7 +102,7 @@ class OllamaInstallFilesPort {
 			Record["building"] := false
 			if !Accepted
 				this.Cancel()
-			else if IsObject(Record["terminal"])
+			else
 				this._PublishPhysical(Record)
 		}
 	}

@@ -184,7 +184,8 @@ _LLM_ApiToken_HasPrefix(stored) {
 ; transaction refusal so plaintext can never become a persistence fallback.
 
 _LLM_DPAPI_Protect(cleartext) {
-	Sealed := _LLM_DPAPI_Call("CryptProtectData", _LLM_DPAPI_Utf8(cleartext))
+	Input := _LLM_DPAPI_Utf8(cleartext)
+	Sealed := _LLM_DPAPI_Call("CryptProtectData", Input, Input.Size - 1)
 	return Sealed is Buffer ? _LLM_Base64Encode(Sealed) : ""
 }
 
@@ -192,33 +193,32 @@ _LLM_DPAPI_Unprotect(b64) {
 	Input := _LLM_Base64Decode(b64)
 	if !(Input is Buffer)
 		return ""
-	Opened := _LLM_DPAPI_Call("CryptUnprotectData", Input)
+	Opened := _LLM_DPAPI_Call("CryptUnprotectData", Input, Input.Size)
 	return Opened is Buffer ? StrGet(Opened, "UTF-8") : ""
 }
 
-; The bytes of a text, without the null StrPut would add: DPAPI returns exactly
-; what it was given.
+; The bytes of a text and the null that ends them. DPAPI returns exactly what it
+; was given, so its callers count the text alone.
 _LLM_DPAPI_Utf8(Text) {
 	Bytes := Buffer(StrPut(Text, "UTF-8"))
 	StrPut(Text, Bytes, "UTF-8")
-	Bytes.Size -= 1
 	return Bytes
 }
 
-; A DATA_BLOB over Bytes, which the caller keeps alive.
-_LLM_DPAPI_Blob(Bytes) {
+; A DATA_BLOB over the first Size bytes of Bytes, which the caller keeps alive.
+_LLM_DPAPI_Blob(Bytes, Size) {
 	in_blob := Buffer(A_PtrSize * 2, 0)
-	NumPut("UInt", Bytes.Size, in_blob, 0)
+	NumPut("UInt", Size, in_blob, 0)
 	NumPut("Ptr", Bytes.Ptr, in_blob, A_PtrSize)  ; pbData follows cbData at native pointer alignment
 	return in_blob
 }
 
 ; One DPAPI call under the token's purpose; both functions take the same arguments.
 ; @returns {Buffer|String} The bytes answered, "" when Windows refuses.
-_LLM_DPAPI_Call(Name, Input) {
+_LLM_DPAPI_Call(Name, Input, Size) {
 	global LLM_API_TOKEN_DPAPI_ENTROPY
 	Entropy := _LLM_DPAPI_Utf8(LLM_API_TOKEN_DPAPI_ENTROPY)
-	InputBlob := _LLM_DPAPI_Blob(Input), EntropyBlob := _LLM_DPAPI_Blob(Entropy)
+	InputBlob := _LLM_DPAPI_Blob(Input, Size), EntropyBlob := _LLM_DPAPI_Blob(Entropy, Entropy.Size - 1)
 	out_blob := Buffer(A_PtrSize * 2, 0)
 	; CRYPTPROTECT_UI_FORBIDDEN = 0x1 — never prompt the user.
 	ok := DllCall("Crypt32\" . Name,

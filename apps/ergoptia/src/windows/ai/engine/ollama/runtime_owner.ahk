@@ -54,7 +54,7 @@ class OllamaRuntimeOwner {
 			throw TypeError("An installed relay requires its local path and digest.")
 		if !HasMethod(Options.Get("on_retired", 0), "Call")
 			throw TypeError("Runtime ownership requires an independent physical retirement observer.")
-		for Name in ["spawn", "factory", "read_ready", "live_identity", "clock", "on_error", "on_retired"]
+		for Name in ["spawn", "factory", "read_ready", "live_identity", "clock", "on_error"]
 			if Options.Has(Name) && !HasMethod(Options[Name], "Call")
 				throw TypeError("Runtime native port must be callable.", -1, Name)
 		this.Options := Options.Clone()
@@ -158,7 +158,7 @@ class OllamaRuntimeOwner {
 			Record["building"] := false
 			if !Accepted
 				this._CancelRecord(Record)
-			else if Record["terminal"]
+			else
 				this._Release(Record)
 		}
 	}
@@ -224,13 +224,13 @@ class OllamaRuntimeOwner {
 			Record["on_ready"] := 0
 			Task := Record["task"]
 		} finally Critical(PreviousCritical)
-		Stopped := !IsObject(Task)
+		Stopped := true
 		if IsObject(Task) {
+			Stopped := false
 			this._CaptureRetirementReceipt(Record, Task)
 			try Stopped := this._True(Task.requestTerminate())
 			catch as Err {
 				this._Report("termination", Err)
-				Stopped := false
 			}
 		}
 		PreviousCritical := Critical("On")
@@ -291,8 +291,6 @@ class OllamaRuntimeOwner {
 	_OnTerminalNonCritical(Record, ExitCode) {
 		; ShellRunner calls this only after its exact job is quiescent. This
 		; callback never reopens a numeric PID or inspects another runtime task.
-		if !this._Owns(Record)
-			return
 		Current := false
 		try Current := Record["accepted"] && !Record["cancelled"] && this._Current(Record)
 		catch as Err {
@@ -312,8 +310,7 @@ class OllamaRuntimeOwner {
 			if HasMethod(Callback, "Call")
 				Callback.Call(ExitCode, Record["target"].Clone())
 		} finally {
-			if !Record["building"]
-				this._Release(Record)
+			this._Release(Record)
 		}
 	}
 
@@ -332,9 +329,8 @@ class OllamaRuntimeOwner {
 				this.Options["on_retired"].Call(RetirementTarget))
 			catch as Err {
 				this._Report("physical retirement", Err)
-				Record["retirement_acked"] := false
 			} finally Record["retirement_busy"] := false
-			if !Record["retirement_acked"] || !this._Owns(Record)
+			if !Record["retirement_acked"]
 				return false
 		}
 		PreviousCritical := Critical("On")
@@ -342,7 +338,6 @@ class OllamaRuntimeOwner {
 			if !this._Owns(Record) || Record["building"] || IsObject(Record["task"])
 				return false
 			this.Record := 0
-			Record["on_exit"] := 0
 			return true
 		} finally Critical(PreviousCritical)
 	}
@@ -401,14 +396,12 @@ class OllamaRuntimeOwner {
 	/** A retained cleanup task alone cannot authorize another HTTP request. */
 	IdentityReady() {
 		Record := this.Record
-		if !(Record is Map) || !this._Owns(Record) || !Record["ready"]
-				|| Record["cancelled"] || Record["terminal"] || !this._Current(Record)
+		if !(Record is Map) || !Record["ready"] || !this._Current(Record)
 			return false
 		Probe := this.Options.Get("live_identity", OllamaNativeIdentityReady)
 		try {
-			Result := Probe.Call(Record.Get("process_receipt", 0), Record["target"].Clone())
-			return Result is Integer && Result == true && this._Owns(Record) && this._Current(Record)
-				&& !Record["cancelled"] && !Record["terminal"]
+			Result := Probe.Call(Record["process_receipt"], Record["target"].Clone())
+			return this._True(Result) && this._Current(Record)
 		} catch as Err {
 			this._Report("live identity", Err)
 			return false
@@ -447,10 +440,8 @@ class OllamaRuntimeOwner {
 
 	_NativeReadReady(Target) {
 		Path := Target["managed_root"] . "\.runtime-" . Target["runtime_ticket"] . ".json"
-		if !FileExist(Path)
-			return false
 		Image := FSReadUtf8ExactBounded(Path, 4096)
-		; The launcher readmits its image exclusively for an instant: not ready yet.
+		; Absent, or readmitted exclusively by the launcher for an instant: not ready yet.
 		if !(Image is String)
 			return false
 		return Map("receipt", JsonParse(Image), "image_sha256", CryptoSha256(Image))
