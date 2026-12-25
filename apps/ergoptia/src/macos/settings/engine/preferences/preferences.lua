@@ -865,10 +865,11 @@ local function sparse_updates(flat)
 			-- Elsewhere a dotted key is a path the key map spells on purpose.
 			local named = path == "hotstrings.groups" or path == "hotstrings.modules"
 				or path:sub(1, #MODULE_CHOICES_PREFIX) == MODULE_CHOICES_PREFIX
-			-- A key holding any other character than a bare TOML key is the user's
-			-- own name (a profile id, a personal shortcut): one quoted segment too.
-			local dotted = (key:find("[^%w_%-%.]") ~= nil or named and key:find(".", 1, true) ~= nil) or nil
-			local part = dotted and require("core.text.engine.toml_codec.key_path").render({ key }) or key
+			local dotted = named and key:find(".", 1, true) ~= nil or nil
+			-- A key no path can read as written is the user's own name (a profile
+			-- id, a personal shortcut with a space): one quoted segment of the path.
+			local quoted = dotted or require("core.text.engine.toml_codec.key_path").parse(key, true) == nil
+			local part = quoted and require("core.text.engine.toml_codec.key_path").render({ key }) or key
 			local leaf = path == "" and part or path .. "." .. part
 			local segments = require("core.text.engine.toml_codec.key_path").parse(path, true)
 			if segments and #segments == 3 and segments[1] == "hotstrings" and segments[2] == "modules"

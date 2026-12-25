@@ -32,8 +32,14 @@ helpers.describe("a save of names that need quoting", function()
 		end)
 
 		helpers.it("keeps the personal shortcut switch named '" .. name .. "'", function()
-			local document = saved("", { personal_shortcuts = { [name] = false } })
-			helpers.assert_eq(document.shortcuts.personal[name], false)
+			local document = saved("", { personal_shortcuts = { [name] = true, plain = true } })
+			helpers.assert_eq(document.shortcuts.personal[name], document.shortcuts.personal.plain,
+				"a quoted name is saved as a bare one is")
+			-- A switch back at its default leaves the file, as a bare name's does.
+			local off = saved('[shortcuts.personal]\n"' .. name .. '" = true\nplain = true\n',
+				{ personal_shortcuts = { [name] = false, plain = false } })
+			local kept = off.shortcuts and off.shortcuts.personal or {}
+			helpers.assert_eq(kept[name], kept.plain)
 		end)
 	end
 end)
