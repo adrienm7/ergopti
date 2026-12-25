@@ -52,7 +52,7 @@ return {
 			["hotstrings/engine/expander/registry_index.lua"] = 1,
 			["hotstrings/engine/expander/utils.lua"] = 19,
 			["shortcuts/engine/personal_shortcuts.lua"] = 1,
-			["layouts/engine/input_sources.lua"] = 13,
+			["layouts/engine/input_sources.lua"] = 10,
 			["layouts/engine/layout.lua"] = 2,
 			["layouts/engine/registry/emulation.lua"] = 4,
 			["layouts/engine/registry/install.lua"] = 4,
