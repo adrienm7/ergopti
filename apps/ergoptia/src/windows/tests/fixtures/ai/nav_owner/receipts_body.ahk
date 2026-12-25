@@ -86,6 +86,15 @@ _LNRC_Hidden() {
 	_LOCH_Equal("Navigation receipt repaint retry budget was exhausted; hiding its exact tooltip owner. | "
 		. "Navigation repaint degradation was not acknowledged.", _LNLB_Errors())
 	_LOCH_Equal("0 0", _LLM_NavEventOwnerPendingRepaints.Count . " " . _LLM_NavEventOwnerRepaintFailures.Count, "nothing is owed")
+	; Another key between two tries does not give a dead tooltip more of them.
+	_LNRC_Owner(_LNRC_Receipt(1, 3, 2))
+	_LNRC.Answer := 0, LLM_NavEventOwner_Drain(), LLM_NavEventOwner_Drain()
+	Later := [_LNRC_Receipt(1, 3, 3)], _LLM_NavEventOwnerPort["poll"] := (*) => Later.Length ? Later.RemoveAt(1) : 0
+	_LOCH_Take(), LLM_NavEventOwner_Drain()
+	_LOCH_Equal("complete 8 3 3 | render record surface 3 | hide record", _LOCH_Take())
+	_LNRC_Owner(_LNRC_Receipt(1, 3, 2))
+	_LNRC.During := _LNRC_Lost, LLM_NavEventOwner_Drain()
+	_LOCH_Equal("Navigation receipt repaint failed: the menu is lost.", _LNLB_Errors())
 	_LNRC_Owner(_LNRC_Receipt(3, 5, 1))
 	_LNRC.Answer := 0, LLM_NavEventOwner_Drain()
 	_LOCH_Equal("Profile hotkey selection was refused.", _LNLB_Errors())
@@ -118,6 +127,11 @@ _LNRC_PausedIn() {
 		Suspend(0), _LLM_NavEventOwnerLifecycleQuiesced := false
 		_LOCH_Equal("complete 8 3 2 | render record surface 2", _LOCH_Take(), Kind . ": no second tooltip is drawn")
 		_LOCH_Equal(1, _LLM_NavEventOwnerPendingRepaints.Count, "the second one is owed")
+		_LNRC_Owner(_LNRC_Receipt(2, 3, 2))
+		_LNRC.During := _LNRC_Pause.Bind(Kind)
+		LLM_NavEventOwner_Drain()
+		Suspend(0), _LLM_NavEventOwnerLifecycleQuiesced := false
+		_LOCH_Equal("complete 8 3 2 | accept record surface 2", _LOCH_Take(), Kind . ": no tooltip is drawn under a pause")
 	}
 }
 _LNRC_Pause(Kind, *) {
