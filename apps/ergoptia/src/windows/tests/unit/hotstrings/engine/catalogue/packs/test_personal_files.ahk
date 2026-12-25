@@ -83,6 +83,21 @@ _PFI_Config(Text) => StrReplace(Text, "<id>", TOML_RenderKey(PersonalFileDescrib
 ; ============================
 ; ============================
 
+; A file saved in another encoding cannot be read: the log says so, and does not
+; send the user looking for a mistake in its text.
+_PFI_WrongEncoding() {
+	Bytes := Buffer(StrPut('"x" = "?"', "UTF-8") - 1)
+	StrPut('"x" = "?"', Bytes, Bytes.Size, "UTF-8")
+	NumPut("UChar", 0xE9, Bytes, 7)
+	_PFI_With(Map("latin.toml", Bytes), "", Body)
+	Body(Folder) {
+		Found := PersonalFileControls.Scan()[1]
+		AssertTrue(Found["admitted"] == false && Found["exclusive"] == false)
+		AssertTrue(Found["reason"] == "unreadable-source", "refused as " . Found["reason"])
+	}
+}
+Test("personal files: a file in another encoding is reported as unreadable (personal-file-encoding)", _PFI_WrongEncoding)
+
 _PFI_Scans() {
 	Words := '[_meta]`ndelay = 1`n[[One]]`n"x" = "1"`n"y" = { output = "2", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false }`n'
 		. '# note`n[_meta.sections.one]`npriority = 3`n[[two]] # last`n"z" = "3"`n'

@@ -60,7 +60,7 @@ _MRL_Files() {
 		Family.Delete(Missing)
 		return Family
 	}
-	for Family in [5, Partial("base"), _MRL_Family("a", "x"), _MRL_Family("a", "", "KeyQ", "a"),
+	for Family in [5, Partial("base"), Partial("default_char"), _MRL_Family("a", "x"), _MRL_Family("a", "", "KeyQ", "a"),
 		_MRL_Family("a", 5, "KeyQ", "a"), Map("base", "KeyQ", "default_char", "x")]
 		AssertEqual("TypeError: Magic key rules: a layout family lacks its base keys or magic key.",
 			_MRL_Refusal("layout_families", [Family]), "family " . A_Index)
