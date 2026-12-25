@@ -26,8 +26,8 @@ const DEAD = '\u0001';
 const { catalogueHotstrings, defaultSelection, matcherOptions } = await import(
 	feature('hotstrings/src/web/catalogue.js')
 );
-const { HotstringMatcher } = await import(feature('hotstrings-web/src/web/matcher.ts'));
-const { expandOutput } = await import(feature('hotstrings-web/src/web/placeholders.ts'));
+const { HotstringMatcher } = await import(feature('hotstrings/web/src/web/matcher.ts'));
+const { expandOutput } = await import(feature('hotstrings/web/src/web/placeholders.ts'));
 
 /** One file per layout, and the index the lists read. */
 function layouts() {
