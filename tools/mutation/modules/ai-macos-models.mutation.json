@@ -6534,6 +6534,69 @@
 			"original": "true",
 			"replacement": "false",
 			"reason": "The retry runs inside a callback boundary that already holds the owner, and nothing releases an owner that is neither revoked nor settled outside it."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if operation_closed then return false end",
+			"original": "operation_closed",
+			"replacement": "false",
+			"reason": "Both stream callers already refuse output once the operation is closed."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if operation_closed then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Both stream callers already refuse output once the operation is closed."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "local tail_start_committed = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "A tail that failed to start closes the operation, which refuses its later output before this flag matters."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "or download_owner ~= owner then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Any cancellation that revokes the owner or releases it also closes the operation, so an earlier clause already holds."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "or owner.attempt_generation ~= attempt_generation then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Any cancellation that revokes the owner or releases it also closes the operation, so an earlier clause already holds."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "or owner.attempt_generation ~= attempt_generation",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Any cancellation that revokes the owner or releases it also closes the operation, so an earlier clause already holds."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if not still_current() then",
+			"original": "not still_current()",
+			"replacement": "false",
+			"reason": "The freshness check before the next effect cancels the same stale attempt."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "table.unpack(pending_launcher_completion, 1,",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The completion delivered on this path finds the operation cancelled or stale and never reads its arguments."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "\"MLX detached download launcher\")",
+			"original": "\"MLX detached download launcher\"",
+			"replacement": "\"\"",
+			"reason": "The label only names the signal in the log."
 		}
 	]
 }
