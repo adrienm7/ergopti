@@ -15,7 +15,8 @@
  *    Schema the schema file uses, so editors and this loader read one file.
  * 2. Location rules: an app lives at apps/<name>, a package at
  *    packages/<group>/<name> with one of the four groups, a catalog at
- *    <module>/catalog named <module>-catalog; the folder name is the name.
+ *    <module>/catalog named <module>-catalog, a package's own engine for the
+ *    browser at <package>/web named <package>-web; the folder name is the name.
  * 3. Fail fast: an invalid manifest, a duplicate name, a missing entry,
  *    README or package.json throws with every problem listed, never skipped.
  * 4. Pure core: validateModules() takes file contents, so the gate's
@@ -44,6 +45,8 @@ const APPS_DIR = 'apps';
 
 /** The four package groups (restructure plan section 9.1). */
 const PACKAGE_GROUPS = Object.freeze(['analysis', 'features', 'layout', 'services']);
+/** The folder of a package that may hold a package of its own: its engine for the browser. */
+const NESTED_WEB = 'web';
 
 /** The npm scope of every published module. */
 const NPM_SCOPE = '@ergopti';
@@ -198,6 +201,13 @@ function locationOf(dir) {
 		if (parent && parent.kind !== 'catalog')
 			return { kind: 'catalog', group: parent.group, parent: parentDir };
 	}
+	// A feature's engine for the browser, published apart from the feature itself.
+	if (parts.at(-1) === NESTED_WEB) {
+		const parentDir = parts.slice(0, -1).join('/');
+		const parent = locationOf(parentDir);
+		if (parent?.kind === 'package' && parent.parent === null)
+			return { kind: 'package', group: parent.group, parent: parentDir };
+	}
 	return null;
 }
 
@@ -235,7 +245,7 @@ function validateModules(sources, io) {
 		const folder = dir.split('/').pop();
 		if (!location) {
 			problems.push(
-				`${label}: a module lives at ${APPS_DIR}/<name>, ${repoPaths.rel('packages')}/<${PACKAGE_GROUPS.join('|')}>/<name> or <module>/catalog`
+				`${label}: a module lives at ${APPS_DIR}/<name>, ${repoPaths.rel('packages')}/<${PACKAGE_GROUPS.join('|')}>/<name>, <module>/catalog or <package>/${NESTED_WEB}`
 			);
 			continue;
 		}
@@ -244,7 +254,7 @@ function validateModules(sources, io) {
 				`${label}: kind « ${manifest.kind} » but its folder makes it « ${location.kind} »`
 			);
 		const expectedName =
-			location.kind === 'catalog' ? `${location.parent.split('/').pop()}-catalog` : folder;
+			location.parent === null ? folder : `${location.parent.split('/').pop()}-${folder}`;
 		if (manifest.name !== expectedName)
 			problems.push(`${label}: name « ${manifest.name} » must be « ${expectedName} »`);
 		if (names.has(manifest.name))
@@ -334,6 +344,7 @@ module.exports = Object.freeze({
 	SCHEMA_REL,
 	APPS_DIR,
 	PACKAGE_GROUPS,
+	NESTED_WEB,
 	NPM_SCOPE,
 	DEFAULT_ENTRY,
 	PLATFORMS,

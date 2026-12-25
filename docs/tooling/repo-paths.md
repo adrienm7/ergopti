@@ -132,8 +132,8 @@ meta group) and a macOS job (`--platform macos`: the Lua meta group and
 | `docs.plans`                     | `docs/plans`                                                             | `{docs}/plans`                                             |
 | `docs.tooling`                   | `docs/tooling`                                                           | `{docs}/tooling`                                           |
 | `github.workflows`               | `.github/workflows`                                                      | `{github}/workflows`                                       |
-| `hotstrings_web`                 | `packages/features/hotstrings-web`                                       | `{packages}/features/hotstrings-web`                       |
 | `hotstrings`                     | `packages/features/hotstrings`                                           | `{packages}/features/hotstrings`                           |
+| `hotstrings_web`                 | `packages/features/hotstrings/web`                                       | `{hotstrings}/web`                                         |
 | `hotstrings.catalog`             | `packages/features/hotstrings/catalog`                                   | `{hotstrings}/catalog`                                     |
 | `actions.catalog`                | `packages/features/actions/catalog`                                      | `{packages}/features/actions/catalog`                      |
 | `keyviz`                         | `packages/layout/keyviz`                                                 | `{packages}/layout/keyviz`                                 |

@@ -5242,7 +5242,7 @@
 					},
 					{
 						"heading": "Public API",
-						"markdown": "The public entry is `src/common/matcher/init.lua`, the matcher the drivers\nbuild their engine on. The other modules of `src/common/` (templates,\npersonal sources, languages, priorities, extensions) are required by the\ndrivers under the same `hotstrings.engine.` names as before the move.\n\n### Web adapter: `@ergopti/hotstrings/web`\n\n`src/web/index.js` turns the shipped catalogue into the `Hotstring[]` list\n[`@ergopti/hotstrings-web`](../hotstrings-web/README.md)'s `HotstringMatcher`\ntakes. It maps data only: matching, case conforming, word starts, priorities,\nplaceholders and the Backspace undo stay in that engine. It reads the\nprojection of `_generated/web/catalogue/` (see Data), which the caller loads:\n`index.json` first, then only the family files a selection needs.\n\n```js\nimport { HotstringMatcher, ExpansionUndo, expandOutput } from '@ergopti/hotstrings-web';\nimport { defaultSelection, loadCatalogue, matcherOptions } from '@ergopti/hotstrings/web';\n\nconst index = await (await fetch(`${base}/index.json`)).json();\nconst selection = defaultSelection(index, 'recommended'); // Set of \"family.section\"\nselection.delete('french_autocorrection.typos'); // a visitor switches a section off\nconst list = await loadCatalogue(index, selection, async (file) =>\n\t(await fetch(`${base}/${file}`)).json()\n);\nconst matcher = new HotstringMatcher(list, matcherOptions(index));\nconst undo = new ExpansionUndo(); // the drivers' 500 ms Backspace window\n// Then on each key, exactly as the hotstrings-web README shows: match, apply\n// expandOutput(e.insert), record the undo, clear it on any other key.\n```\n\n- `defaultSelection(index, mode)`: `mode` `'default'` (what the drivers run\n  out of the box: every bundled section ships off) or `'recommended'` (what\n  « Restore recommended » turns on): a family's switch and its section's\n  manifest row must both be on.\n- `familySections(index, familyId)`: every `\"family.section\"` of a family, to\n  switch a whole family (a menu category or a language pack) on or off.\n- `familiesToLoad(index, selection)`: `[{ id, file, bytes }]`, the files to\n  fetch; `loadCatalogue(index, selection, loadFamily)` fetches them through\n  `loadFamily(file)` and returns the hotstrings.\n- `catalogueHotstrings(index, families, selection)`: the same, synchronously,\n  from family files already loaded (a `Map` or object keyed by family id).\n- `matcherOptions(index)`: `{ terminators, consumed, magicKey }`, the drivers'\n  default end characters (`Terminators.spec.js`) and magic key.\n- Each hotstring is a hotstrings-web `Hotstring` plus `priority` (individual >\n  section > file > source tier), `tags` `[family, \"family.section\"]` and\n  `finalResult: true` for a `final_result` entry.\n- `parseOutput(output, index.outputVocabulary)` and `toMatcherOutput(...)`:\n  the drivers' output grammar (`{U+XXXX}`, `{{}`, `{}}`, `{name N}` keys,\n  line breaks as Enter), ported from `_shared/platform/input/send_input.lua`;\n  a catalogue output that presses a key is refused (none ships).\n- Every function throws on another projection format, an unknown section, a\n  missing family file or a family file that disagrees with the index.\n\nThe site builds with Vite, so it can import `@ergopti/hotstrings-web`'s\nTypeScript sources. That package is outside the npm workspaces, so the site\nneeds a Vite alias (or a workspace entry) for the bare name; a browser cannot\nimport its `src/web/index.ts` without a build (its `./types.js` specifiers name\n`.ts` files)."
+						"markdown": "The public entry is `src/common/matcher/init.lua`, the matcher the drivers\nbuild their engine on. The other modules of `src/common/` (templates,\npersonal sources, languages, priorities, extensions) are required by the\ndrivers under the same `hotstrings.engine.` names as before the move.\n\n### Web adapter: `@ergopti/hotstrings/web`\n\n`src/web/index.js` turns the shipped catalogue into the `Hotstring[]` list\n[`@ergopti/hotstrings-web`](./web/README.md)'s `HotstringMatcher`\ntakes. It maps data only: matching, case conforming, word starts, priorities,\nplaceholders and the Backspace undo stay in that engine. It reads the\nprojection of `_generated/web/catalogue/` (see Data), which the caller loads:\n`index.json` first, then only the family files a selection needs.\n\n```js\nimport { HotstringMatcher, ExpansionUndo, expandOutput } from '@ergopti/hotstrings-web';\nimport { defaultSelection, loadCatalogue, matcherOptions } from '@ergopti/hotstrings/web';\n\nconst index = await (await fetch(`${base}/index.json`)).json();\nconst selection = defaultSelection(index, 'recommended'); // Set of \"family.section\"\nselection.delete('french_autocorrection.typos'); // a visitor switches a section off\nconst list = await loadCatalogue(index, selection, async (file) =>\n\t(await fetch(`${base}/${file}`)).json()\n);\nconst matcher = new HotstringMatcher(list, matcherOptions(index));\nconst undo = new ExpansionUndo(); // the drivers' 500 ms Backspace window\n// Then on each key, exactly as the hotstrings-web README shows: match, apply\n// expandOutput(e.insert), record the undo, clear it on any other key.\n```\n\n- `defaultSelection(index, mode)`: `mode` `'default'` (what the drivers run\n  out of the box: every bundled section ships off) or `'recommended'` (what\n  « Restore recommended » turns on): a family's switch and its section's\n  manifest row must both be on.\n- `familySections(index, familyId)`: every `\"family.section\"` of a family, to\n  switch a whole family (a menu category or a language pack) on or off.\n- `familiesToLoad(index, selection)`: `[{ id, file, bytes }]`, the files to\n  fetch; `loadCatalogue(index, selection, loadFamily)` fetches them through\n  `loadFamily(file)` and returns the hotstrings.\n- `catalogueHotstrings(index, families, selection)`: the same, synchronously,\n  from family files already loaded (a `Map` or object keyed by family id).\n- `matcherOptions(index)`: `{ terminators, consumed, magicKey }`, the drivers'\n  default end characters (`Terminators.spec.js`) and magic key.\n- Each hotstring is a hotstrings-web `Hotstring` plus `priority` (individual >\n  section > file > source tier), `tags` `[family, \"family.section\"]` and\n  `finalResult: true` for a `final_result` entry.\n- `parseOutput(output, index.outputVocabulary)` and `toMatcherOutput(...)`:\n  the drivers' output grammar (`{U+XXXX}`, `{{}`, `{}}`, `{name N}` keys,\n  line breaks as Enter), ported from `_shared/platform/input/send_input.lua`;\n  a catalogue output that presses a key is refused (none ships).\n- Every function throws on another projection format, an unknown section, a\n  missing family file or a family file that disagrees with the index.\n\nThe site builds with Vite, so it can import `@ergopti/hotstrings-web`'s\nTypeScript sources. That package is outside the npm workspaces, so the site\nneeds a Vite alias (or a workspace entry) for the bare name; a browser cannot\nimport its `src/web/index.ts` without a build (its `./types.js` specifiers name\n`.ts` files)."
 					},
 					{
 						"heading": "Data",
@@ -5293,7 +5293,7 @@
 						},
 						{
 							"heading": "API publique",
-							"markdown": "Le point d’entrée public est `src/common/matcher/init.lua`, le module de reconnaissance sur\nlequel les pilotes construisent leur moteur. Les pilotes chargent les autres modules de\n`src/common/` (modèles, sources personnelles, langues, priorités, extensions) sous les mêmes\nnoms en `hotstrings.engine.` qu’avant le déplacement.\n\n### Adaptateur web : `@ergopti/hotstrings/web`\n\n`src/web/index.js` transforme le catalogue livré en la liste `Hotstring[]` qu’attend le\n`HotstringMatcher` de [`@ergopti/hotstrings-web`](../hotstrings-web/README.md). Il ne fait que\nconvertir des données. La reconnaissance, l’adaptation de la casse, les débuts de mot, les\npriorités, les variables et l’annulation par Retour arrière restent dans ce moteur. Il lit la\nprojection de `_generated/web/catalogue/` (voir Données), que l’appelant charge : d’abord\n`index.json`, puis seulement les fichiers des familles dont une sélection a besoin.\n\n```js\nimport { HotstringMatcher, ExpansionUndo, expandOutput } from '@ergopti/hotstrings-web';\nimport { defaultSelection, loadCatalogue, matcherOptions } from '@ergopti/hotstrings/web';\n\nconst index = await (await fetch(`${base}/index.json`)).json();\nconst selection = defaultSelection(index, 'recommended'); // Set of \"family.section\"\nselection.delete('french_autocorrection.typos'); // a visitor switches a section off\nconst list = await loadCatalogue(index, selection, async (file) =>\n\t(await fetch(`${base}/${file}`)).json()\n);\nconst matcher = new HotstringMatcher(list, matcherOptions(index));\nconst undo = new ExpansionUndo(); // the drivers' 500 ms Backspace window\n// Then on each key, exactly as the hotstrings-web README shows: match, apply\n// expandOutput(e.insert), record the undo, clear it on any other key.\n```\n\n- `defaultSelection(index, mode)` : `mode` vaut `'default'` (ce que font les pilotes à\n  l’installation : toutes les sections fournies sont désactivées) ou `'recommended'` (ce qu’active\n  « Restaurer les valeurs conseillées »). L’interrupteur de la famille et la ligne de la section\n  dans le manifeste doivent être activés tous les deux.\n- `familySections(index, familyId)` : tous les `\"family.section\"` d’une famille, pour activer\n  ou désactiver la famille entière (une catégorie du menu ou un pack de langue).\n- `familiesToLoad(index, selection)` : `[{ id, file, bytes }]`, les fichiers à récupérer ;\n  `loadCatalogue(index, selection, loadFamily)` les récupère avec `loadFamily(file)` et\n  renvoie les hotstrings.\n- `catalogueHotstrings(index, families, selection)` : la même chose, de façon synchrone, à\n  partir de fichiers de famille déjà chargés (une `Map` ou un objet dont les clés sont les\n  identifiants de famille).\n- `matcherOptions(index)` : `{ terminators, consumed, magicKey }`, c’est-à-dire les\n  caractères de fin (`Terminators.spec.js`) et la touche magique par défaut des pilotes.\n- Chaque hotstring est un `Hotstring` de hotstrings-web, avec en plus `priority` (individuelle >\n  section > fichier > niveau de la source), `tags` `[family, \"family.section\"]` et\n  `finalResult: true` pour une entrée `final_result`.\n- `parseOutput(output, index.outputVocabulary)` et `toMatcherOutput(...)` : la grammaire des\n  sorties des pilotes (`{U+XXXX}`, `{{}`, `{}}`, touches `{name N}`, saut de ligne lu comme\n  Entrée), portée de `_shared/platform/input/send_input.lua`. Une sortie du catalogue qui presse\n  une touche est refusée (aucune n’est livrée).\n- Chaque fonction lève une erreur si la projection a un autre format, si une section est\n  inconnue, si un fichier de famille manque ou s’il contredit l’index.\n\nConstruit avec Vite, le site peut importer les sources TypeScript de\n`@ergopti/hotstrings-web`. Comme ce paquet ne fait pas partie des workspaces npm, le site a\nbesoin d’un alias Vite (ou d’une entrée dans les workspaces) pour son nom seul. Un navigateur\nne peut pas importer `src/web/index.ts` sans compilation, car les chemins en `./types.js` y\ndésignent des fichiers `.ts`."
+							"markdown": "Le point d’entrée public est `src/common/matcher/init.lua`, le module de reconnaissance sur\nlequel les pilotes construisent leur moteur. Les pilotes chargent les autres modules de\n`src/common/` (modèles, sources personnelles, langues, priorités, extensions) sous les mêmes\nnoms en `hotstrings.engine.` qu’avant le déplacement.\n\n### Adaptateur web : `@ergopti/hotstrings/web`\n\n`src/web/index.js` transforme le catalogue livré en la liste `Hotstring[]` qu’attend le\n`HotstringMatcher` de [`@ergopti/hotstrings-web`](./web/README.md). Il ne fait que\nconvertir des données. La reconnaissance, l’adaptation de la casse, les débuts de mot, les\npriorités, les variables et l’annulation par Retour arrière restent dans ce moteur. Il lit la\nprojection de `_generated/web/catalogue/` (voir Données), que l’appelant charge : d’abord\n`index.json`, puis seulement les fichiers des familles dont une sélection a besoin.\n\n```js\nimport { HotstringMatcher, ExpansionUndo, expandOutput } from '@ergopti/hotstrings-web';\nimport { defaultSelection, loadCatalogue, matcherOptions } from '@ergopti/hotstrings/web';\n\nconst index = await (await fetch(`${base}/index.json`)).json();\nconst selection = defaultSelection(index, 'recommended'); // Set of \"family.section\"\nselection.delete('french_autocorrection.typos'); // a visitor switches a section off\nconst list = await loadCatalogue(index, selection, async (file) =>\n\t(await fetch(`${base}/${file}`)).json()\n);\nconst matcher = new HotstringMatcher(list, matcherOptions(index));\nconst undo = new ExpansionUndo(); // the drivers' 500 ms Backspace window\n// Then on each key, exactly as the hotstrings-web README shows: match, apply\n// expandOutput(e.insert), record the undo, clear it on any other key.\n```\n\n- `defaultSelection(index, mode)` : `mode` vaut `'default'` (ce que font les pilotes à\n  l’installation : toutes les sections fournies sont désactivées) ou `'recommended'` (ce qu’active\n  « Restaurer les valeurs conseillées »). L’interrupteur de la famille et la ligne de la section\n  dans le manifeste doivent être activés tous les deux.\n- `familySections(index, familyId)` : tous les `\"family.section\"` d’une famille, pour activer\n  ou désactiver la famille entière (une catégorie du menu ou un pack de langue).\n- `familiesToLoad(index, selection)` : `[{ id, file, bytes }]`, les fichiers à récupérer ;\n  `loadCatalogue(index, selection, loadFamily)` les récupère avec `loadFamily(file)` et\n  renvoie les hotstrings.\n- `catalogueHotstrings(index, families, selection)` : la même chose, de façon synchrone, à\n  partir de fichiers de famille déjà chargés (une `Map` ou un objet dont les clés sont les\n  identifiants de famille).\n- `matcherOptions(index)` : `{ terminators, consumed, magicKey }`, c’est-à-dire les\n  caractères de fin (`Terminators.spec.js`) et la touche magique par défaut des pilotes.\n- Chaque hotstring est un `Hotstring` de hotstrings-web, avec en plus `priority` (individuelle >\n  section > fichier > niveau de la source), `tags` `[family, \"family.section\"]` et\n  `finalResult: true` pour une entrée `final_result`.\n- `parseOutput(output, index.outputVocabulary)` et `toMatcherOutput(...)` : la grammaire des\n  sorties des pilotes (`{U+XXXX}`, `{{}`, `{}}`, touches `{name N}`, saut de ligne lu comme\n  Entrée), portée de `_shared/platform/input/send_input.lua`. Une sortie du catalogue qui presse\n  une touche est refusée (aucune n’est livrée).\n- Chaque fonction lève une erreur si la projection a un autre format, si une section est\n  inconnue, si un fichier de famille manque ou s’il contredit l’index.\n\nConstruit avec Vite, le site peut importer les sources TypeScript de\n`@ergopti/hotstrings-web`. Comme ce paquet ne fait pas partie des workspaces npm, le site a\nbesoin d’un alias Vite (ou d’une entrée dans les workspaces) pour son nom seul. Un navigateur\nne peut pas importer `src/web/index.ts` sans compilation, car les chemins en `./types.js` y\ndésignent des fichiers `.ts`."
 						},
 						{
 							"heading": "Données",
@@ -5578,8 +5578,8 @@
 			"package_name": "@ergopti/hotstrings-web",
 			"kind": "package",
 			"group": "features",
-			"parent": null,
-			"dir": "packages/features/hotstrings-web",
+			"parent": "packages/features/hotstrings",
+			"dir": "packages/features/hotstrings/web",
 			"description": "Text expansion for the browser: type a short trigger and get its long text, with smart casing, Backspace undo and TOML files. No dependency.",
 			"version": "0.1.0",
 			"published": false,
@@ -5605,7 +5605,7 @@
 					"reason": null
 				}
 			},
-			"entry": "packages/features/hotstrings-web/src/web/index.ts",
+			"entry": "packages/features/hotstrings/web/src/web/index.ts",
 			"test": "npm run test:hotstrings-web",
 			"where": [
 				{
@@ -5627,7 +5627,7 @@
 				"sections": [
 					{
 						"heading": "Purpose",
-						"markdown": "The browser's hotstring engine: it matches typed text against hotstrings,\nexpands their output, undoes an expansion with Backspace, reads and writes\nthe TOML hotstring files, and offers a Svelte editor for them. The site uses it\nto emulate hotstrings. The desktop engines live in\n[`@ergopti/hotstrings`](../hotstrings/README.md) and the shipped hotstrings in its\ncatalogue; the tests replay their shared corpus\n(`apps/ergoptia/src/_shared/tests/corpus/hotstrings/`)."
+						"markdown": "The browser's hotstring engine: it matches typed text against hotstrings,\nexpands their output, undoes an expansion with Backspace, reads and writes\nthe TOML hotstring files, and offers a Svelte editor for them. The site uses it\nto emulate hotstrings. The desktop engines live in\n[`@ergopti/hotstrings`](../README.md) and the shipped hotstrings in its\ncatalogue; the tests replay their shared corpus\n(`apps/ergoptia/src/_shared/tests/corpus/hotstrings/`)."
 					},
 					{
 						"heading": "Public API",
@@ -5639,11 +5639,11 @@
 					},
 					{
 						"heading": "Tests",
-						"markdown": "Run the module's tests from the repository root:\n\n```sh\nnpm --prefix packages/features/hotstrings-web ci\nnpm --prefix packages/features/hotstrings-web run coverage   # vitest, 100 % thresholds\nnpm run test:hotstrings-web                          # from the repository root\n```\n\n`tests/web/unit/` holds the unit and component tests (vitest with jsdom),\nwhich need only Node on every platform; `npm run mutation` runs Stryker,\nwhich must kill every mutant."
+						"markdown": "Run the module's tests from the repository root:\n\n```sh\nnpm --prefix packages/features/hotstrings/web ci\nnpm --prefix packages/features/hotstrings/web run coverage   # vitest, 100 % thresholds\nnpm run test:hotstrings-web                          # from the repository root\n```\n\n`tests/web/unit/` holds the unit and component tests (vitest with jsdom),\nwhich need only Node on every platform; `npm run mutation` runs Stryker,\nwhich must kill every mutant."
 					},
 					{
 						"heading": "How to add…",
-						"markdown": "- A hotstring option: add it to `Hotstring` in `src/web/types.ts`, read and\n  write it in `src/web/toml.ts`, honour it in `src/web/matcher.ts`, and pin it\n  with a case in `tests/web/unit/`.\n- A placeholder: handle it in `src/web/placeholders.ts` and test it in\n  `tests/web/unit/placeholders.test.ts`.\n- A shared contract case: add it to the drivers' shared hotstring vectors\n  (the folder named at the top of this README), which\n  `tests/web/unit/vectors.test.ts` replays.\n\nMIT, see the repository's [LICENSE](../../../LICENSE)."
+						"markdown": "- A hotstring option: add it to `Hotstring` in `src/web/types.ts`, read and\n  write it in `src/web/toml.ts`, honour it in `src/web/matcher.ts`, and pin it\n  with a case in `tests/web/unit/`.\n- A placeholder: handle it in `src/web/placeholders.ts` and test it in\n  `tests/web/unit/placeholders.test.ts`.\n- A shared contract case: add it to the drivers' shared hotstring vectors\n  (the folder named at the top of this README), which\n  `tests/web/unit/vectors.test.ts` replays.\n\nMIT, see the repository's [LICENSE](../../../../LICENSE)."
 					}
 				],
 				"examples": [
@@ -5675,7 +5675,7 @@
 					{
 						"section": "Tests",
 						"language": "sh",
-						"code": "npm --prefix packages/features/hotstrings-web ci\nnpm --prefix packages/features/hotstrings-web run coverage   # vitest, 100 % thresholds\nnpm run test:hotstrings-web                          # from the repository root"
+						"code": "npm --prefix packages/features/hotstrings/web ci\nnpm --prefix packages/features/hotstrings/web run coverage   # vitest, 100 % thresholds\nnpm run test:hotstrings-web                          # from the repository root"
 					}
 				]
 			},
@@ -5685,7 +5685,7 @@
 					"sections": [
 						{
 							"heading": "Rôle",
-							"markdown": "C’est le moteur de hotstrings du navigateur : il reconnaît les abréviations dans le texte tapé,\nles développe et annule un développement avec Retour arrière. Il sait aussi lire et écrire les\nfichiers TOML de hotstrings, et propose un éditeur Svelte pour les modifier. Le site s’en sert\npour émuler les hotstrings. Les moteurs des applications de bureau se trouvent dans\n[`@ergopti/hotstrings`](../hotstrings/README.md), et les hotstrings livrés, dans son catalogue ;\nles tests rejouent leur corpus commun (`apps/ergoptia/src/_shared/tests/corpus/hotstrings/`)."
+							"markdown": "C’est le moteur de hotstrings du navigateur : il reconnaît les abréviations dans le texte tapé,\nles développe et annule un développement avec Retour arrière. Il sait aussi lire et écrire les\nfichiers TOML de hotstrings, et propose un éditeur Svelte pour les modifier. Le site s’en sert\npour émuler les hotstrings. Les moteurs des applications de bureau se trouvent dans\n[`@ergopti/hotstrings`](../README.md), et les hotstrings livrés, dans son catalogue ;\nles tests rejouent leur corpus commun (`apps/ergoptia/src/_shared/tests/corpus/hotstrings/`)."
 						},
 						{
 							"heading": "API publique",
@@ -5697,11 +5697,11 @@
 						},
 						{
 							"heading": "Tests",
-							"markdown": "Les tests du module se lancent depuis la racine du dépôt :\n\n```sh\nnpm --prefix packages/features/hotstrings-web ci\nnpm --prefix packages/features/hotstrings-web run coverage   # vitest, 100 % thresholds\nnpm run test:hotstrings-web                          # from the repository root\n```\n\n`tests/web/unit/` contient les tests unitaires et ceux du composant (vitest avec jsdom), qui n’ont\nbesoin que de Node sur tous les systèmes. La commande `npm run mutation` lance Stryker, qui doit\ntuer tous les mutants."
+							"markdown": "Les tests du module se lancent depuis la racine du dépôt :\n\n```sh\nnpm --prefix packages/features/hotstrings/web ci\nnpm --prefix packages/features/hotstrings/web run coverage   # vitest, 100 % thresholds\nnpm run test:hotstrings-web                          # from the repository root\n```\n\n`tests/web/unit/` contient les tests unitaires et ceux du composant (vitest avec jsdom), qui n’ont\nbesoin que de Node sur tous les systèmes. La commande `npm run mutation` lance Stryker, qui doit\ntuer tous les mutants."
 						},
 						{
 							"heading": "Comment ajouter…",
-							"markdown": "- Une option de hotstring : l’ajouter à `Hotstring` dans `src/web/types.ts`, la lire et l’écrire dans\n  `src/web/toml.ts`, l’appliquer dans `src/web/matcher.ts` et la fixer par un cas dans\n  `tests/web/unit/`.\n- Une variable : la traiter dans `src/web/placeholders.ts` et la tester dans\n  `tests/web/unit/placeholders.test.ts`.\n- Un cas du contrat commun : l’ajouter aux vecteurs de hotstrings que partagent les pilotes (dans le\n  dossier nommé au début de ce README), que rejoue `tests/web/unit/vectors.test.ts`.\n\nLicence MIT, voir le fichier [LICENSE](../../../LICENSE) du dépôt."
+							"markdown": "- Une option de hotstring : l’ajouter à `Hotstring` dans `src/web/types.ts`, la lire et l’écrire dans\n  `src/web/toml.ts`, l’appliquer dans `src/web/matcher.ts` et la fixer par un cas dans\n  `tests/web/unit/`.\n- Une variable : la traiter dans `src/web/placeholders.ts` et la tester dans\n  `tests/web/unit/placeholders.test.ts`.\n- Un cas du contrat commun : l’ajouter aux vecteurs de hotstrings que partagent les pilotes (dans le\n  dossier nommé au début de ce README), que rejoue `tests/web/unit/vectors.test.ts`.\n\nLicence MIT, voir le fichier [LICENSE](../../../../LICENSE) du dépôt."
 						}
 					]
 				}
@@ -5729,7 +5729,7 @@
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/types.ts"
+						"source": "packages/features/hotstrings/web/src/web/types.ts"
 					},
 					{
 						"name": "Expansion",
@@ -5740,7 +5740,7 @@
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/types.ts"
+						"source": "packages/features/hotstrings/web/src/web/types.ts"
 					},
 					{
 						"name": "Hotstring",
@@ -5751,7 +5751,7 @@
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/types.ts"
+						"source": "packages/features/hotstrings/web/src/web/types.ts"
 					},
 					{
 						"name": "TerminatorMode",
@@ -5762,7 +5762,7 @@
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/types.ts"
+						"source": "packages/features/hotstrings/web/src/web/types.ts"
 					},
 					{
 						"name": "FORMAT_V2",
@@ -5773,7 +5773,7 @@
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/toml.ts"
+						"source": "packages/features/hotstrings/web/src/web/toml.ts"
 					},
 					{
 						"name": "parseHotstrings",
@@ -5794,7 +5794,7 @@
 						},
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/toml.ts"
+						"source": "packages/features/hotstrings/web/src/web/toml.ts"
 					},
 					{
 						"name": "quoteTomlString",
@@ -5805,7 +5805,7 @@
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/toml.ts"
+						"source": "packages/features/hotstrings/web/src/web/toml.ts"
 					},
 					{
 						"name": "serializeHotstrings",
@@ -5826,7 +5826,7 @@
 						},
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/toml.ts"
+						"source": "packages/features/hotstrings/web/src/web/toml.ts"
 					},
 					{
 						"name": "HotstringFileError",
@@ -5837,7 +5837,7 @@
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/toml.ts"
+						"source": "packages/features/hotstrings/web/src/web/toml.ts"
 					},
 					{
 						"name": "ParsedHotstrings",
@@ -5848,7 +5848,7 @@
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/toml.ts"
+						"source": "packages/features/hotstrings/web/src/web/toml.ts"
 					},
 					{
 						"name": "expandOutput",
@@ -5875,7 +5875,7 @@
 						},
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/placeholders.ts"
+						"source": "packages/features/hotstrings/web/src/web/placeholders.ts"
 					},
 					{
 						"name": "formatDate",
@@ -5902,7 +5902,7 @@
 						},
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/placeholders.ts"
+						"source": "packages/features/hotstrings/web/src/web/placeholders.ts"
 					},
 					{
 						"name": "ExpandedOutput",
@@ -5913,7 +5913,7 @@
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/placeholders.ts"
+						"source": "packages/features/hotstrings/web/src/web/placeholders.ts"
 					},
 					{
 						"name": "PlaceholderContext",
@@ -5924,7 +5924,7 @@
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/placeholders.ts"
+						"source": "packages/features/hotstrings/web/src/web/placeholders.ts"
 					},
 					{
 						"name": "DEFAULT_MAGIC_KEY",
@@ -5935,7 +5935,7 @@
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/matcher.ts"
+						"source": "packages/features/hotstrings/web/src/web/matcher.ts"
 					},
 					{
 						"name": "DEFAULT_TERMINATORS",
@@ -5946,7 +5946,7 @@
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/matcher.ts"
+						"source": "packages/features/hotstrings/web/src/web/matcher.ts"
 					},
 					{
 						"name": "HotstringMatcher",
@@ -5957,7 +5957,7 @@
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/matcher.ts"
+						"source": "packages/features/hotstrings/web/src/web/matcher.ts"
 					},
 					{
 						"name": "foldCase",
@@ -5968,7 +5968,7 @@
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/matcher.ts"
+						"source": "packages/features/hotstrings/web/src/web/matcher.ts"
 					},
 					{
 						"name": "isWordChar",
@@ -5979,7 +5979,7 @@
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/matcher.ts"
+						"source": "packages/features/hotstrings/web/src/web/matcher.ts"
 					},
 					{
 						"name": "lowerCase",
@@ -5990,7 +5990,7 @@
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/matcher.ts"
+						"source": "packages/features/hotstrings/web/src/web/matcher.ts"
 					},
 					{
 						"name": "MatcherOptions",
@@ -6001,7 +6001,7 @@
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/matcher.ts"
+						"source": "packages/features/hotstrings/web/src/web/matcher.ts"
 					},
 					{
 						"name": "TypographyEngine",
@@ -6012,7 +6012,7 @@
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/typography.ts"
+						"source": "packages/features/hotstrings/web/src/web/typography.ts"
 					},
 					{
 						"name": "TypographyData",
@@ -6023,7 +6023,7 @@
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/typography_types.ts"
+						"source": "packages/features/hotstrings/web/src/web/typography_types.ts"
 					},
 					{
 						"name": "TypographyEdit",
@@ -6034,7 +6034,7 @@
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/typography_types.ts"
+						"source": "packages/features/hotstrings/web/src/web/typography_types.ts"
 					},
 					{
 						"name": "TypographyProfile",
@@ -6045,7 +6045,7 @@
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/typography_types.ts"
+						"source": "packages/features/hotstrings/web/src/web/typography_types.ts"
 					},
 					{
 						"name": "TypographySettings",
@@ -6056,7 +6056,7 @@
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/typography_types.ts"
+						"source": "packages/features/hotstrings/web/src/web/typography_types.ts"
 					},
 					{
 						"name": "DEFAULT_UNDO_WINDOW_MS",
@@ -6067,7 +6067,7 @@
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/undo.ts"
+						"source": "packages/features/hotstrings/web/src/web/undo.ts"
 					},
 					{
 						"name": "ExpansionUndo",
@@ -6078,7 +6078,7 @@
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/undo.ts"
+						"source": "packages/features/hotstrings/web/src/web/undo.ts"
 					},
 					{
 						"name": "UndoEdit",
@@ -6089,7 +6089,7 @@
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/undo.ts"
+						"source": "packages/features/hotstrings/web/src/web/undo.ts"
 					},
 					{
 						"name": "UndoRecord",
@@ -6100,7 +6100,7 @@
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/undo.ts"
+						"source": "packages/features/hotstrings/web/src/web/undo.ts"
 					},
 					{
 						"name": "DEFAULT_LABELS",
@@ -6111,7 +6111,7 @@
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/editor_model.ts"
+						"source": "packages/features/hotstrings/web/src/web/editor_model.ts"
 					},
 					{
 						"name": "emptyDraft",
@@ -6122,7 +6122,7 @@
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/editor_model.ts"
+						"source": "packages/features/hotstrings/web/src/web/editor_model.ts"
 					},
 					{
 						"name": "errorLabel",
@@ -6133,7 +6133,7 @@
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/editor_model.ts"
+						"source": "packages/features/hotstrings/web/src/web/editor_model.ts"
 					},
 					{
 						"name": "exportToml",
@@ -6144,7 +6144,7 @@
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/editor_model.ts"
+						"source": "packages/features/hotstrings/web/src/web/editor_model.ts"
 					},
 					{
 						"name": "importToml",
@@ -6155,7 +6155,7 @@
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/editor_model.ts"
+						"source": "packages/features/hotstrings/web/src/web/editor_model.ts"
 					},
 					{
 						"name": "normalizeDraft",
@@ -6166,7 +6166,7 @@
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/editor_model.ts"
+						"source": "packages/features/hotstrings/web/src/web/editor_model.ts"
 					},
 					{
 						"name": "parseTags",
@@ -6177,7 +6177,7 @@
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/editor_model.ts"
+						"source": "packages/features/hotstrings/web/src/web/editor_model.ts"
 					},
 					{
 						"name": "problemLabel",
@@ -6188,7 +6188,7 @@
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/editor_model.ts"
+						"source": "packages/features/hotstrings/web/src/web/editor_model.ts"
 					},
 					{
 						"name": "removeAt",
@@ -6199,7 +6199,7 @@
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/editor_model.ts"
+						"source": "packages/features/hotstrings/web/src/web/editor_model.ts"
 					},
 					{
 						"name": "saveDraft",
@@ -6210,7 +6210,7 @@
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/editor_model.ts"
+						"source": "packages/features/hotstrings/web/src/web/editor_model.ts"
 					},
 					{
 						"name": "validateDraft",
@@ -6243,7 +6243,7 @@
 						},
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/editor_model.ts"
+						"source": "packages/features/hotstrings/web/src/web/editor_model.ts"
 					},
 					{
 						"name": "DraftProblem",
@@ -6254,7 +6254,7 @@
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/editor_model.ts"
+						"source": "packages/features/hotstrings/web/src/web/editor_model.ts"
 					},
 					{
 						"name": "EditorLabels",
@@ -6265,7 +6265,7 @@
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/editor_model.ts"
+						"source": "packages/features/hotstrings/web/src/web/editor_model.ts"
 					},
 					{
 						"name": "HotstringEditorProps",
@@ -6276,7 +6276,7 @@
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/editor_model.ts"
+						"source": "packages/features/hotstrings/web/src/web/editor_model.ts"
 					},
 					{
 						"name": "ImportResult",
@@ -6287,7 +6287,7 @@
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/editor_model.ts"
+						"source": "packages/features/hotstrings/web/src/web/editor_model.ts"
 					}
 				]
 			}
@@ -13974,11 +13974,11 @@
 			"sections": [
 				{
 					"heading": "Tell users what changed",
-					"markdown": "A change to a file a published package ships comes with a changeset, in the same\ncommit. `npm run test:package-changesets`, part of every push, refuses one without.\n\n1. `npm run changeset`: pick the package, say whether the change is a patch, a minor\n   or a major one, and describe it in one or two sentences for its users.\n2. Commit the `.changeset/*.md` file it wrote with the change.\n3. When it is time to release, `npm run version:packages` turns every waiting\n   changeset into a new version and a `CHANGELOG.md` entry, and moves the packages\n   that depend on it. Review and commit the result; it is published from `main`.\n\nA change that breaks a program written against the released version needs a major\nchangeset. `npm run test:package-api`, part of every push, packs the released version\nagain from Git, compares the types of both and names what is gone or no longer fits;\nthe workflow asks again before it publishes. The same check refuses `any` in the public\nAPI of a prepared package: it hides such changes, so give the name a type in its JSDoc.\n\nA private package needs none: its first publication sets its version. Until\n`packages/features/hotstrings-web` is a workspace of the root `package.json`, the tool\ndoes not see it: bump its version and write its `CHANGELOG.md` entry by hand."
+					"markdown": "A change to a file a published package ships comes with a changeset, in the same\ncommit. `npm run test:package-changesets`, part of every push, refuses one without.\n\n1. `npm run changeset`: pick the package, say whether the change is a patch, a minor\n   or a major one, and describe it in one or two sentences for its users.\n2. Commit the `.changeset/*.md` file it wrote with the change.\n3. When it is time to release, `npm run version:packages` turns every waiting\n   changeset into a new version and a `CHANGELOG.md` entry, and moves the packages\n   that depend on it. Review and commit the result; it is published from `main`.\n\nA change that breaks a program written against the released version needs a major\nchangeset. `npm run test:package-api`, part of every push, packs the released version\nagain from Git, compares the types of both and names what is gone or no longer fits;\nthe workflow asks again before it publishes. The same check refuses `any` in the public\nAPI of a prepared package: it hides such changes, so give the name a type in its JSDoc.\n\nA private package needs none: its first publication sets its version. Until\n`packages/features/hotstrings/web` is a workspace of the root `package.json`, the tool\ndoes not see it: bump its version and write its `CHANGELOG.md` entry by hand."
 				},
 				{
 					"heading": "The first version of a package",
-					"markdown": "npm accepts a trusted publisher only on a package that exists, so the maintainer\npublishes each first version from their own account, with two-factor\nauthentication and no token. The commit that removes `\"private\": true` must be on\n`dev`. Should it reach `main` first, nothing breaks: the workflow leaves out a package\nnpm does not know, with a notice, and exits without an error.\n\n1. In a new folder, take that exact commit and the pinned tools:\n\n   ```sh\n   git clone https://github.com/adrienm7/ergopti ergopti-npm\n   cd ergopti-npm\n   git checkout <commit>\n   npm ci --ignore-scripts\n   ```\n\n2. npm shows the address of the account that publishes to everyone: give the\n   account one that may be public. Sign in, then check the account and the list.\n   The last command names the packages about to be published, and nothing else:\n\n   ```sh\n   npm login\n   npm org ls ergopti\n   npm run ci:package-publication-plan\n   ```\n\n3. Build the packages. Each command prints the file it wrote:\n\n   ```sh\n   node tools/ci/pack-package.cjs packages/layout/keyviz ../npm\n   node tools/ci/pack-package.cjs packages/features/tap-hold ../npm\n   node tools/ci/pack-package.cjs packages/features/hotstrings-web ../npm\n   node tools/ci/pack-package.cjs packages/layout/layouts ../npm\n   node tools/ci/pack-package.cjs packages/analysis/analyzer ../npm\n   ```\n\n4. Rehearse: the same commands with `--dry-run` send nothing. Then publish, one at a\n   time, keyviz first because layouts needs it. npm asks for the second factor in\n   the browser. Provenance is off for this version alone: only CI can sign it.\n\n   ```sh\n   npm publish ../npm/ergopti-keyviz-0.1.0.tgz --access public --provenance=false\n   npm publish ../npm/ergopti-tap-hold-0.1.0.tgz --access public --provenance=false\n   npm publish ../npm/ergopti-hotstrings-web-0.1.0.tgz --access public --provenance=false\n   npm publish ../npm/ergopti-layouts-0.1.0.tgz --access public --provenance=false\n   npm publish ../npm/ergopti-analyzer-0.1.0.tgz --access public --provenance=false\n   ```\n\n5. Check: `npm view @ergopti/keyviz` shows version 0.1.0 and its README, and the same\n   for the other four.\n6. Just before the next version of a package, and not earlier because npm drops an\n   unused link after two days: on npmjs.com, package settings, « Trusted publisher »,\n   GitHub Actions, owner `adrienm7`, repository `ergopti`, workflow\n   `publish-packages.yml`. Then choose « Require two-factor authentication and\n   disallow tokens » under « Publishing access »."
+					"markdown": "npm accepts a trusted publisher only on a package that exists, so the maintainer\npublishes each first version from their own account, with two-factor\nauthentication and no token. The commit that removes `\"private\": true` must be on\n`dev`. Should it reach `main` first, nothing breaks: the workflow leaves out a package\nnpm does not know, with a notice, and exits without an error.\n\n1. In a new folder, take that exact commit and the pinned tools:\n\n   ```sh\n   git clone https://github.com/adrienm7/ergopti ergopti-npm\n   cd ergopti-npm\n   git checkout <commit>\n   npm ci --ignore-scripts\n   ```\n\n2. npm shows the address of the account that publishes to everyone: give the\n   account one that may be public. Sign in, then check the account and the list.\n   The last command names the packages about to be published, and nothing else:\n\n   ```sh\n   npm login\n   npm org ls ergopti\n   npm run ci:package-publication-plan\n   ```\n\n3. Build the packages. Each command prints the file it wrote:\n\n   ```sh\n   node tools/ci/pack-package.cjs packages/layout/keyviz ../npm\n   node tools/ci/pack-package.cjs packages/features/tap-hold ../npm\n   node tools/ci/pack-package.cjs packages/features/hotstrings/web ../npm\n   node tools/ci/pack-package.cjs packages/layout/layouts ../npm\n   node tools/ci/pack-package.cjs packages/analysis/analyzer ../npm\n   ```\n\n4. Rehearse: the same commands with `--dry-run` send nothing. Then publish, one at a\n   time, keyviz first because layouts needs it. npm asks for the second factor in\n   the browser. Provenance is off for this version alone: only CI can sign it.\n\n   ```sh\n   npm publish ../npm/ergopti-keyviz-0.1.0.tgz --access public --provenance=false\n   npm publish ../npm/ergopti-tap-hold-0.1.0.tgz --access public --provenance=false\n   npm publish ../npm/ergopti-hotstrings-web-0.1.0.tgz --access public --provenance=false\n   npm publish ../npm/ergopti-layouts-0.1.0.tgz --access public --provenance=false\n   npm publish ../npm/ergopti-analyzer-0.1.0.tgz --access public --provenance=false\n   ```\n\n5. Check: `npm view @ergopti/keyviz` shows version 0.1.0 and its README, and the same\n   for the other four.\n6. Just before the next version of a package, and not earlier because npm drops an\n   unused link after two days: on npmjs.com, package settings, « Trusted publisher »,\n   GitHub Actions, owner `adrienm7`, repository `ergopti`, workflow\n   `publish-packages.yml`. Then choose « Require two-factor authentication and\n   disallow tokens » under « Publishing access »."
 				}
 			]
 		},

@@ -84,7 +84,7 @@
 			"id_selector": 2,
 			"specificity": 6
 		},
-		"packages/features/hotstrings-web/src/web/HotstringEditor.svelte": {
+		"packages/features/hotstrings/web/src/web/HotstringEditor.svelte": {
 			"px": 2,
 			"specificity": 1,
 			"unlayered": 4

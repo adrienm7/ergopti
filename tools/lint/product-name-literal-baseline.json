@@ -3525,18 +3525,6 @@
 		"packages/features/gestures/src/windows/engine/init.ahk": {
 			"app": 3
 		},
-		"packages/features/hotstrings-web/src/web/matcher.ts": {
-			"app": 1
-		},
-		"packages/features/hotstrings-web/src/web/types.ts": {
-			"app": 1
-		},
-		"packages/features/hotstrings-web/src/web/undo.ts": {
-			"app": 1
-		},
-		"packages/features/hotstrings-web/tests/web/unit/vectors.test.ts": {
-			"app": 5
-		},
 		"packages/features/hotstrings/src/common/extensions.lua": {
 			"app": 1
 		},
@@ -3576,6 +3564,18 @@
 		},
 		"packages/features/hotstrings/tests/common/unit/distance_reduction_entries.json": {
 			"app": 1
+		},
+		"packages/features/hotstrings/web/src/web/matcher.ts": {
+			"app": 1
+		},
+		"packages/features/hotstrings/web/src/web/types.ts": {
+			"app": 1
+		},
+		"packages/features/hotstrings/web/src/web/undo.ts": {
+			"app": 1
+		},
+		"packages/features/hotstrings/web/tests/web/unit/vectors.test.ts": {
+			"app": 5
 		},
 		"packages/features/keyboard/src/linux/engine/layers/nav_layer_save.lua": {
 			"lab": 1
