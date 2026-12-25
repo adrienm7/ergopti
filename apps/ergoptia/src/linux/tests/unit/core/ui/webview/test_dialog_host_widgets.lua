@@ -27,7 +27,7 @@ local MADE = {
 --- @param script table { response, typed, selected, value, filename } the user's answer.
 --- @return table world { calls, lib, signals }
 local function recorder(script)
-	local world = { calls = {}, signals = {}, columns = 0, typed = script.typed }
+	local world = { calls = {}, signals = {}, casts = {}, made = {}, columns = 0, typed = script.typed }
 	local function record(name, ...)
 		world.calls[#world.calls + 1] = { name, ... }
 	end
@@ -54,10 +54,16 @@ local function recorder(script)
 	end })
 	local ffi = {
 		cast = function(kind, value)
-			if type(value) == "function" then return value end
+			if type(value) == "function" then
+				world.casts[#world.casts + 1] = kind
+				return value
+			end
 			return kind .. ":" .. tostring(value)
 		end,
-		new = function(kind) return { kind = kind } end,
+		new = function(kind)
+			world.made[#world.made + 1] = kind
+			return { kind = kind }
+		end,
 		string = function(value) return value end,
 	}
 	world.lib = {
@@ -68,7 +74,7 @@ local function recorder(script)
 			g_free = function(value) record("g_free", value) end,
 		},
 		gobject = { g_signal_connect_data = function(instance, signal, handler, ...)
-			record("g_signal_connect_data", instance, signal, select("#", ...))
+			record("g_signal_connect_data", instance, signal, select("#", ...), (select(3, ...)))
 			world.signals[signal] = handler
 		end },
 	}
@@ -164,6 +170,8 @@ h.describe("dialog host: questions and messages", function()
 				{ { "gtk_dialog_set_default_response", "dialog", OK } }, kind)
 			h.assert_eq(#calls_of(world, "gtk_widget_destroy"), 1, kind)
 		end
+		local _, _, world = run({ "--info", "--ok-label=Fine" })
+		h.assert_eq(calls_of(world, "gtk_dialog_add_button"), { { "gtk_dialog_add_button", "dialog", "Fine", OK } })
 	end)
 end)
 
@@ -216,6 +224,11 @@ h.describe("dialog host: text entry", function()
 		h.assert_eq(calls_of(world, "gtk_dialog_add_button")[2][3], "Keep")
 	end)
 
+	h.it("offers a single value in a combo too", function()
+		local _, _, world = run({ "--entry", "--", "only" }, { response = OK, typed = "only" })
+		h.assert_eq(calls_of(world, "gtk_combo_box_text_append_text"), { { "gtk_combo_box_text_append_text", "combo", "only" } })
+	end)
+
 	h.it("shows no caption without a text", function()
 		for _, argv in ipairs({ { "--entry" }, { "--entry", "--text=" } }) do
 			local _, _, world = run(argv, { response = OK, typed = "" })
@@ -233,7 +246,8 @@ h.describe("dialog host: text entry", function()
 	h.it("enables OK only while the field satisfies the answer rule", function()
 		local status, _, world = run({ "--entry", "--accept=symbol" }, { response = OK, typed = "ab" })
 		h.assert_eq(status, 1, "a refused answer never leaves")
-		h.assert_eq(calls_of(world, "g_signal_connect_data"), { { "g_signal_connect_data", "entry", "changed", 3 } })
+		h.assert_eq(calls_of(world, "g_signal_connect_data"), { { "g_signal_connect_data", "entry", "changed", 3, 0 } })
+		h.assert_eq(world.casts, { "ErgoptiDialogEntryChanged", "GCallback" })
 		h.assert_eq(calls_of(world, "gtk_dialog_set_response_sensitive"),
 			{ { "gtk_dialog_set_response_sensitive", "dialog", OK, 0 } })
 		local names = sequence(world)
@@ -255,7 +269,7 @@ h.describe("dialog host: list", function()
 		local status, out, world = run(ARGV, { response = OK, value = "a" })
 		h.assert_eq({ status, out }, { 0, "a\n" })
 		local newv = calls_of(world, "gtk_list_store_newv")[1]
-		h.assert_eq({ newv[2], newv[3][0], newv[3][1] }, { 2, 64, 64 })
+		h.assert_eq({ newv[2], newv[3][0], newv[3][1], newv[3][2] }, { 2, 64, 64 }, "one type for each column")
 		h.assert_eq(#calls_of(world, "gtk_list_store_append"), 2)
 		local cells = {}
 		for index, call in ipairs(calls_of(world, "gtk_list_store_set")) do
@@ -308,7 +322,9 @@ h.describe("dialog host: list", function()
 		world.signals["row-activated"]()
 		h.assert_eq(world.calls[#world.calls], { "gtk_dialog_response", "dialog", OK })
 		h.assert_eq(calls_of(world, "g_signal_connect_data"), { { "g_signal_connect_data", "view",
-			"row-activated", 3 } })
+			"row-activated", 3, 0 } })
+		h.assert_eq(world.casts, { "ErgoptiDialogRowActivated", "GCallback" })
+		h.assert_eq(world.made, { "GType[?]", "GtkTreeIter", "void *[1]", "char *[1]" })
 		h.assert_eq(calls_of(world, "g_free"), {})
 		h.assert_eq(answered(ARGV, { response = OK }), { 0, "\n" })
 		h.assert_eq(answered(ARGV, { response = OK, selected = 0, value = "a" }), { 0, "\n" })

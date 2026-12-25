@@ -16,8 +16,10 @@ local M = {}
 local LOADER = "core.lifecycle.engine.literal_module_loader"
 local ROOT = helpers.driver_root()
 
---- The installed path of one probe script.
-local function script_path(name) return ROOT .. "/core/network/adapters/" .. name .. ".lua" end
+--- The installed path of one probe script, or of the script of another core folder.
+local function script_path(name)
+	return ROOT .. "/core/" .. (name:find("/", 1, true) and name or "network/adapters/" .. name) .. ".lua"
+end
 
 --- Doubles the modules a script loads, and returns the restorer.
 --- @param modules table name -> double, or false for a refused require
@@ -50,11 +52,11 @@ end
 
 --- Runs one probe script over doubles of its process ports. Its global writes stay
 --- in the case; package.path and every replaced module are put back.
---- @param name string Script name.
+--- @param name string Script name, below core/ when it holds a slash.
 --- @param config table { arguments, env, modules (false refuses the require), globals, chunkname, stdin }
---- @return table outcome { output, exit, flushed, error, installs, prepends, path, read }
+--- @return table outcome { output, errors, exit, flushed, error, installs, prepends, path, read }
 function M.run(name, config)
-	local outcome = { output = "", installs = {}, prepends = {} }
+	local outcome = { output = "", errors = "", installs = {}, prepends = {} }
 	local EXIT = {}
 	local resolver = {
 		install = function(...) outcome.installs[#outcome.installs + 1] = { n = select("#", ...), ... } end,
@@ -67,6 +69,8 @@ function M.run(name, config)
 		}, stdout = {
 			write = function(_, ...) outcome.output = outcome.output .. table.concat({ ... }) end,
 			flush = function() outcome.flushed = outcome.output end,
+		}, stderr = {
+			write = function(_, ...) outcome.errors = outcome.errors .. table.concat({ ... }) end,
 		} }, { __index = io }),
 		os = setmetatable({
 			getenv = function(key) return (config.env or {})[key] end,

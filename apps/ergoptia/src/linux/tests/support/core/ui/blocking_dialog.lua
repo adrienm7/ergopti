@@ -15,7 +15,7 @@ local Logger = require("core.logger.engine.shim")
 
 --- Runs a case over a scripted dialog.
 --- @param answer table What the checked shell returns: { ok, output, message, reason, status }.
---- @param body function Receives { commands, errors, releases }.
+--- @param body function Receives { commands, errors, source of the last error, releases }.
 return function(answer, body)
 	local world = { commands = {}, errors = 0, in_modal = false, releases = 0 }
 	local held = { Shell.exec_checked, Modal.run, NativeDialog.command, Logger.error }
@@ -31,7 +31,7 @@ return function(answer, body)
 		return (table.unpack or unpack)(results, 1, 5)
 	end
 	NativeDialog.command = function() return "HOST" end
-	Logger.error = function() world.errors = world.errors + 1 end
+	Logger.error = function(source) world.errors, world.source = world.errors + 1, source end
 	local ok, failure = pcall(body, world)
 	Shell.exec_checked, Modal.run, NativeDialog.command, Logger.error = held[1], held[2], held[3], held[4]
 	if not ok then error(failure, 0) end

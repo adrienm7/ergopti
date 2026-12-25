@@ -49,7 +49,10 @@ local function with_host(check)
 	local restore = helpers.keep_loaded({ LOGGER, HOST })
 	local errors = {}
 	local logger = helpers.make_logger_stub()
-	logger.error = function(_, format, ...) errors[#errors + 1] = string.format(format, ...) end
+	logger.error = function(source, format, ...)
+		assert(source == HOST, "the log names its module")
+		errors[#errors + 1] = string.format(format, ...)
+	end
 	package.loaded[LOGGER], package.loaded[HOST] = logger, nil
 	local ok, failure = pcall(function() check(require(HOST), errors) end)
 	restore()
@@ -122,6 +125,8 @@ helpers.describe("the assets of a page (Linux)", function()
 		-- A folder named like the address holds a readable file: only the address decides
 		local html = build('<script src="//x.test/a.js"></script><link rel="stylesheet" href="https://x.test/a.css">',
 			{ ["x.test/a.js"] = "f()", ["https:/x.test/a.css"] = "b{}" })
+		helpers.assert_eq(html, REFUSED)
+		html = build('<script src="https://x.test/a.js"></script>', { ["https:/x.test/a.js"] = "f()" })
 		helpers.assert_eq(html, REFUSED)
 		html = build('<link rel="stylesheet" href="https://x.test/a.css">', { ["https:/x.test/a.css"] = "b{}" })
 		helpers.assert_eq(html, REFUSED)
@@ -378,7 +383,7 @@ helpers.describe("the page builder without its helpers (Linux)", function()
 		with_host(function(host)
 			local NAME = "core.lifecycle.engine.compat.base64"
 			local restore = helpers.keep_loaded({ NAME })
-			for index, codec in ipairs({ {}, { encode = function() error("codec") end }, { encode = function() return 3 end },
+			for index, codec in ipairs({ {}, "codec", { encode = function() error("codec") end }, { encode = function() return 3 end },
 				{ encode = function() return "short" end } }) do
 				package.loaded[NAME] = codec
 				local ok, nonce = pcall(host.native_nonce)

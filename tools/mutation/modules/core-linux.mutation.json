@@ -168,6 +168,13 @@
 			"original": "1",
 			"replacement": "2",
 			"reason": "The number only has to differ between two calls of one process, and steps of two differ as much."
+		},
+		{
+			"file": "{ergoptia.linux}/core/ui/ui/numeric_prompt.lua",
+			"source": "local _next_request_epoch = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The number only tells one request from the next; where the count starts reaches no reader."
 		}
 	]
 }

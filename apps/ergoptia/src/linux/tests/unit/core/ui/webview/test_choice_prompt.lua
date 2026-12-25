@@ -51,7 +51,7 @@ h.describe("choice prompt", function()
 		for _, failure in ipairs(failures) do
 			with_dialog(failure, function(world)
 				h.assert_nil(Prompt.pick("T", "x", CHOICES), failure[3])
-				h.assert_eq(world.errors, 1, failure[3])
+				h.assert_eq({ world.errors, world.source }, { 1, "core.ui.ui.choice_prompt" }, failure[3])
 			end)
 		end
 	end)

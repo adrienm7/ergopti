@@ -31,7 +31,7 @@ local function packaged(overrides)
 end
 
 helpers.describe("installer probes: the packaged launch", function()
-	for _, name in ipairs({ "runtime_probe", "digest_probe", "system_proxy_probe" }) do
+	for _, name in ipairs({ "runtime_probe", "digest_probe", "system_proxy_probe", "ui/ui/dialog_host" }) do
 		helpers.it("(installer-probes) " .. name .. " installs the literal loader for its launch mode", function()
 			local modes = {
 				{ {}, nil }, { { ERGOPTI_LITERAL_DIRECT = "1" }, "child-direct" }, { { ERGOPTI_LITERAL_DAEMON = "1" }, "daemon" },

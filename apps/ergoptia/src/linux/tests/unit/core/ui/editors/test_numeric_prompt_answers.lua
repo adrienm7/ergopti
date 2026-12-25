@@ -237,6 +237,7 @@ h.describe("numeric prompt: answering (4)", function()
 			h.assert_eq(Prompt.is_pending(), true)
 			world.on.hide = nil
 			h.assert_eq(world.cancel(epoch), { closed = true })
+			h.assert_eq(world.logs.debug, 1, "a cancelled prompt leaves a trace")
 			h.assert_eq(Prompt.is_pending(), false)
 			h.assert_eq(world.saved, {})
 		end)
