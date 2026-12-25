@@ -288,6 +288,38 @@ try {
 	process.env.PATH = hostPath;
 	fs.rmSync(wineFolder, { recursive: true, force: true });
 }
+
+// The budget cuts from the end: a probe that composes a changed function by its
+// quoted name must run before it (2026-12-25, five reds only Windows saw).
+const Nearest = require('./lib/nearest-ahk-tests.cjs');
+const functions = Nearest.changedFunctions(
+	[
+		'--- a/x.ahk',
+		'+++ b/x.ahk',
+		'@@ -5,0 +6 @@ FeedReset(Args*) {',
+		'+	LongerForget()',
+		'@@ -9 +10,2 @@ global State := 0',
+		'+LongerForget() {',
+		'-Former(Key) {',
+		'+	Called(Key)'
+	].join('\n')
+);
+assert.deepEqual([...functions], ['FeedReset', 'LongerForget', 'Former']);
+const bodies = {
+	'a.ahk': 'Called()',
+	'b.ahk': 'for Name in ["Other", "FeedReset"]',
+	'c.ahk': 'FeedReset()',
+	'd.ahk': ''
+};
+assert.deepEqual(
+	Nearest.nearestFirst(Object.keys(bodies), {
+		changed: new Set(['d.ahk']),
+		functions,
+		read: (file) => bodies[file]
+	}),
+	['d.ahk', 'b.ahk', 'a.ahk', 'c.ahk'],
+	'the changed test, the probe that names the function, then the others in their order'
+);
 const { provenUnits } = require('./lib/gate-evidence.cjs');
 const ran = (notRun) => ({ status: 0, wine: { ...report([]), notRun } });
 assert.deepEqual(provenUnits('ahk-suite', { files: ['a.ahk'] }, ran([])), ['a.ahk']);
