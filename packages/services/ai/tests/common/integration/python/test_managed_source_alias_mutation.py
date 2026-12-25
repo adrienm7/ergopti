@@ -1,4 +1,4 @@
-# packages/services/ai/tests/common/python/unit/test_managed_source_alias_mutation.py
+# packages/services/ai/tests/common/integration/python/test_managed_source_alias_mutation.py
 
 """Pin the admission, layout and construction of a managed source alias."""
 

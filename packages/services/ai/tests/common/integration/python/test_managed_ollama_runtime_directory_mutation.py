@@ -1,4 +1,4 @@
-# packages/services/ai/tests/common/python/unit/test_managed_ollama_runtime_directory_mutation.py
+# packages/services/ai/tests/common/integration/python/test_managed_ollama_runtime_directory_mutation.py
 
 """Pin the verification of an installed runtime directory."""
 

@@ -1,4 +1,4 @@
-# packages/services/ai/tests/common/python/unit/test_managed_ollama_operation_authority_mutation.py
+# packages/services/ai/tests/common/integration/python/test_managed_ollama_operation_authority_mutation.py
 
 """Pin the scalars, documents and status facts of the operation authority."""
 

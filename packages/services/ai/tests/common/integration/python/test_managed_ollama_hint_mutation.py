@@ -1,4 +1,4 @@
-# packages/services/ai/tests/common/python/unit/test_managed_ollama_hint_mutation.py
+# packages/services/ai/tests/common/integration/python/test_managed_ollama_hint_mutation.py
 
 """Pin retry budget parsing and the provisional installed-runtime selection."""
 

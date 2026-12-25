@@ -19,7 +19,7 @@ try:
 finally:
     sys.path.pop(0)
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "common/python/unit"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "common/integration/python"))
 try:
     from source_alias_support import buried_runtime, root_swapped_for_link
 finally:

@@ -56,6 +56,7 @@ local OWNED = {
 	"ai.engine.local_servers.ports_core",
 	"ai.engine.local_servers.model_capabilities",
 	"ai.engine.api.parser_core",
+	"ai.engine.api.parser_diff",
 	"ai.engine.settings.profile_selector",
 	"ai.engine.prediction.prompt_action",
 	"ai.engine.prediction.prompt_builder_core",

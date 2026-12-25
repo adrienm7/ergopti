@@ -1,4 +1,4 @@
-# packages/services/ai/tests/common/python/unit/test_managed_operation_receipt_fifo.py
+# packages/services/ai/tests/common/integration/python/test_managed_operation_receipt_fifo.py
 
 """A FIFO planted at the receipt path is refused at once.
 

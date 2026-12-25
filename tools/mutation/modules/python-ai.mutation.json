@@ -3,13 +3,8 @@
 	"targets": [
 		{
 			"lane": "python",
-			"mutate": [
-				"{ai.package}/src/**/*.py",
-				"!{ai.package}/src/**/test_*.py"
-			],
-			"tests": [
-				"{ai.package}/tests/**/python/**/test_*.py"
-			]
+			"mutate": ["{ai.package}/src/**/*.py", "!{ai.package}/src/**/test_*.py"],
+			"tests": ["{ai.package}/tests/**/python/**/test_*.py"]
 		},
 		{
 			"lane": "python",
@@ -19,19 +14,12 @@
 				"!{generator}/src/common/utilities/old/**",
 				"!{generator}/src/**/test_*.py"
 			],
-			"tests": [
-				"{generator}/tests/**/test_*.py",
-				"{generator}/src/**/tests/test*.py"
-			]
+			"tests": ["{generator}/tests/**/test_*.py", "{generator}/src/**/tests/test*.py"]
 		},
 		{
 			"lane": "python",
-			"mutate": [
-				"{ergoptia.macos}/apps/**/*.py"
-			],
-			"tests": [
-				"{ergoptia.macos}/tests/unit/apps/python/test_*.py"
-			]
+			"mutate": ["{ergoptia.macos}/apps/**/*.py"],
+			"tests": ["{ergoptia.macos}/tests/unit/apps/python/test_*.py"]
 		}
 	],
 	"equivalents": [

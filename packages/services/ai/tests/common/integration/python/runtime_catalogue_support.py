@@ -1,4 +1,4 @@
-# packages/services/ai/tests/common/python/unit/runtime_catalogue_support.py
+# packages/services/ai/tests/common/integration/python/runtime_catalogue_support.py
 
 """Load the runtime policy and hold the fixtures of its catalogue tests."""
 

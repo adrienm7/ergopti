@@ -1,4 +1,4 @@
-# packages/services/ai/tests/common/python/unit/test_managed_ollama_operation_authority_read_mutation.py
+# packages/services/ai/tests/common/integration/python/test_managed_ollama_operation_authority_read_mutation.py
 
 """Reader side of the Ollama operation handoff, from one exact anchor.
 
