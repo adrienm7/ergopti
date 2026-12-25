@@ -204,11 +204,9 @@ LLM_TokenExchange_Parse(Raw, &Refusal := "") {
 
 ; The stored key read as a JSON object, 0 when it is none.
 _LLM_TokenExchange_KeyFields(Key) {
-	if !RegExMatch(Key, "^\s*\{")
-		return 0
+	Decoded := 0
+	; Most keys are plain text, which is no error here
 	try Decoded := JsonParse(Key)
-	catch
-		return 0
 	return (Decoded is Map) ? Decoded : 0
 }
 
@@ -347,8 +345,6 @@ _LLM_TokenExchange_ServiceMessage(Decoded) {
 		if (Line == "")
 			continue
 		Limit := _LLM_Common_Cfg("token_exchange", "max_service_message_bytes")
-		if (StrPut(Line, "UTF-8") - 1 <= Limit)
-			return Line
 		; The longest prefix within the bound that does not split a surrogate pair.
 		Low := 0, High := StrLen(Line)
 		while (Low < High) {
@@ -358,7 +354,7 @@ _LLM_TokenExchange_ServiceMessage(Decoded) {
 			else
 				High := Middle - 1
 		}
-		if (Low > 0 && Ord(SubStr(Line, Low, 1)) >= 0xD800 && Ord(SubStr(Line, Low, 1)) <= 0xDBFF)
+		if (Ord(SubStr(Line, Low, 1)) >= 0xD800 && Ord(SubStr(Line, Low, 1)) <= 0xDBFF)
 			Low -= 1
 		return SubStr(Line, 1, Low)
 	}

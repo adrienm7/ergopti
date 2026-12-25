@@ -80,7 +80,7 @@ LLM_ApiToken_Encrypt(cleartext, ProtectFn := 0) {
 		try LoggerError("ApiTokenCrypto", "DPAPI encryption failed: {1}.", Err.Message)
 		return false
 	}
-	if !(encrypted_b64 is String) || encrypted_b64 == ""
+	if !(encrypted_b64 is String)
 		return false
 	Candidate := LLM_API_TOKEN_DPAPI_PREFIX . encrypted_b64
 	if !LLM_ApiToken_IsValidEnvelope(Candidate)
@@ -103,8 +103,6 @@ LLM_ApiToken_Encrypt(cleartext, ProtectFn := 0) {
  * on DPAPI failure, or false for a malformed envelope.
  */
 LLM_ApiToken_Decrypt(stored) {
-	if (stored == "")
-		return ""
 	if !_LLM_ApiToken_HasPrefix(stored)
 		return stored
 	if !LLM_ApiToken_IsEncrypted(stored) {
@@ -143,10 +141,8 @@ LLM_ApiToken_IsEncrypted(stored) {
 	if !_LLM_ApiToken_HasPrefix(stored)
 		return false
 	Payload := SubStr(stored, StrLen(LLM_API_TOKEN_DPAPI_PREFIX) + 1)
-	if (Payload == "")
-		return false
 	Decoded := _LLM_Base64Decode(Payload)
-	return (Decoded is Buffer) && Decoded.Size > 0
+	return (Decoded is Buffer)
 		&& _LLM_Base64Encode(Decoded) == Payload
 }
 
@@ -166,7 +162,7 @@ LLM_ApiToken_IsValidEnvelope(stored) {
 
 _LLM_ApiToken_HasPrefix(stored) {
 	global LLM_API_TOKEN_DPAPI_PREFIX
-	return (stored is String) && stored != ""
+	return (stored is String)
 		&& SubStr(stored, 1, StrLen(LLM_API_TOKEN_DPAPI_PREFIX))
 			== LLM_API_TOKEN_DPAPI_PREFIX
 }
@@ -188,31 +184,47 @@ _LLM_ApiToken_HasPrefix(stored) {
 ; transaction refusal so plaintext can never become a persistence fallback.
 
 _LLM_DPAPI_Protect(cleartext) {
-	global LLM_API_TOKEN_DPAPI_ENTROPY
-	; UTF-8 encode the cleartext so non-ASCII tokens (rare but possible)
-	; survive the round-trip.
-	bytes := Buffer(StrPut(cleartext, "UTF-8"))
-	StrPut(cleartext, bytes, "UTF-8")
-	; Strip the trailing null StrPut wrote — DPAPI doesn't care about it
-	; and excluding it makes the round-tripped string exact.
-	in_size := bytes.Size - 1
+	Sealed := _LLM_DPAPI_Call("CryptProtectData", _LLM_DPAPI_Utf8(cleartext))
+	return Sealed is Buffer ? _LLM_Base64Encode(Sealed) : ""
+}
+
+_LLM_DPAPI_Unprotect(b64) {
+	Input := _LLM_Base64Decode(b64)
+	if !(Input is Buffer)
+		return ""
+	Opened := _LLM_DPAPI_Call("CryptUnprotectData", Input)
+	return Opened is Buffer ? StrGet(Opened, "UTF-8") : ""
+}
+
+; The bytes of a text, without the null StrPut would add: DPAPI returns exactly
+; what it was given.
+_LLM_DPAPI_Utf8(Text) {
+	Bytes := Buffer(StrPut(Text, "UTF-8"))
+	StrPut(Text, Bytes, "UTF-8")
+	Bytes.Size -= 1
+	return Bytes
+}
+
+; A DATA_BLOB over Bytes, which the caller keeps alive.
+_LLM_DPAPI_Blob(Bytes) {
 	in_blob := Buffer(A_PtrSize * 2, 0)
-	NumPut("UInt", in_size, in_blob, 0)
-	NumPut("Ptr",  bytes.Ptr, in_blob, A_PtrSize)  ; pbData follows cbData at native pointer alignment
+	NumPut("UInt", Bytes.Size, in_blob, 0)
+	NumPut("Ptr", Bytes.Ptr, in_blob, A_PtrSize)  ; pbData follows cbData at native pointer alignment
+	return in_blob
+}
 
-	ent := Buffer(StrPut(LLM_API_TOKEN_DPAPI_ENTROPY, "UTF-8"))
-	StrPut(LLM_API_TOKEN_DPAPI_ENTROPY, ent, "UTF-8")
-	ent_size := ent.Size - 1
-	ent_blob := Buffer(A_PtrSize * 2, 0)
-	NumPut("UInt", ent_size, ent_blob, 0)
-	NumPut("Ptr",  ent.Ptr,  ent_blob, A_PtrSize)
-
+; One DPAPI call under the token's purpose; both functions take the same arguments.
+; @returns {Buffer|String} The bytes answered, "" when Windows refuses.
+_LLM_DPAPI_Call(Name, Input) {
+	global LLM_API_TOKEN_DPAPI_ENTROPY
+	Entropy := _LLM_DPAPI_Utf8(LLM_API_TOKEN_DPAPI_ENTROPY)
+	InputBlob := _LLM_DPAPI_Blob(Input), EntropyBlob := _LLM_DPAPI_Blob(Entropy)
 	out_blob := Buffer(A_PtrSize * 2, 0)
 	; CRYPTPROTECT_UI_FORBIDDEN = 0x1 — never prompt the user.
-	ok := DllCall("Crypt32\CryptProtectData",
-		"Ptr",  in_blob.Ptr,
+	ok := DllCall("Crypt32\" . Name,
+		"Ptr",  InputBlob.Ptr,
 		"Ptr",  0,           ; szDataDescr
-		"Ptr",  ent_blob.Ptr,
+		"Ptr",  EntropyBlob.Ptr,
 		"Ptr",  0,           ; pvReserved
 		"Ptr",  0,           ; pPromptStruct
 		"UInt", 0x1,
@@ -227,53 +239,10 @@ _LLM_DPAPI_Protect(cleartext) {
 		return ""
 
 	; Copy out to a buffer we own, then LocalFree the DPAPI allocation.
-	owned := Buffer(out_size, 0)
+	owned := Buffer(out_size)
 	DllCall("RtlMoveMemory", "Ptr", owned.Ptr, "Ptr", out_ptr, "UPtr", out_size)
 	DllCall("Kernel32\LocalFree", "Ptr", out_ptr)
-	return _LLM_Base64Encode(owned)
-}
-
-_LLM_DPAPI_Unprotect(b64) {
-	global LLM_API_TOKEN_DPAPI_ENTROPY
-	in_buf := _LLM_Base64Decode(b64)
-	if (in_buf == "" or in_buf.Size == 0)
-		return ""
-
-	in_blob := Buffer(A_PtrSize * 2, 0)
-	NumPut("UInt", in_buf.Size, in_blob, 0)
-	NumPut("Ptr",  in_buf.Ptr,  in_blob, A_PtrSize)
-
-	ent := Buffer(StrPut(LLM_API_TOKEN_DPAPI_ENTROPY, "UTF-8"))
-	StrPut(LLM_API_TOKEN_DPAPI_ENTROPY, ent, "UTF-8")
-	ent_size := ent.Size - 1
-	ent_blob := Buffer(A_PtrSize * 2, 0)
-	NumPut("UInt", ent_size, ent_blob, 0)
-	NumPut("Ptr",  ent.Ptr,  ent_blob, A_PtrSize)
-
-	out_blob := Buffer(A_PtrSize * 2, 0)
-	ok := DllCall("Crypt32\CryptUnprotectData",
-		"Ptr",  in_blob.Ptr,
-		"Ptr",  0,
-		"Ptr",  ent_blob.Ptr,
-		"Ptr",  0,
-		"Ptr",  0,
-		"UInt", 0x1,
-		"Ptr",  out_blob.Ptr,
-		"Int")
-	if !ok
-		return ""
-
-	out_size := NumGet(out_blob, 0, "UInt")
-	out_ptr  := NumGet(out_blob, A_PtrSize, "Ptr")
-	if (out_size == 0 or out_ptr == 0)
-		return ""
-
-	; Pull the UTF-8 bytes back into an AHK string.
-	owned := Buffer(out_size + 1, 0)
-	DllCall("RtlMoveMemory", "Ptr", owned.Ptr, "Ptr", out_ptr, "UPtr", out_size)
-	NumPut("UChar", 0, owned, out_size)   ; null-terminate for StrGet
-	DllCall("Kernel32\LocalFree", "Ptr", out_ptr)
-	return StrGet(owned.Ptr, "UTF-8")
+	return owned
 }
 
 
