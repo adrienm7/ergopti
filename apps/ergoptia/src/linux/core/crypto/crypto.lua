@@ -53,7 +53,7 @@ function M.sha256(data)
 		local output, native_error
 		-- The private runtime's openssl (settings/engine/preferences/owned_programs.lua), never a host copy.
 		local openssl = Shell.quote(require("settings.engine.preferences.owned_programs").path("openssl"))
-		if data:find("\0", 1, true) then
+		if data:find("%z") then
 			-- exec receives a C string: quoting cannot preserve embedded NUL.
 			-- The shared codec makes the shell input textual; OpenSSL restores
 			-- the original bytes before hashing through the existing primitive.
@@ -68,9 +68,8 @@ function M.sha256(data)
 			return ""
 		end
 		-- openssl output: "SHA2-256(stdin)= <hex>" or "(stdin)= <hex>"
-		local hex = output:match("[0-9a-f]+%s*$") or ""
-		hex = hex:gsub("%s+", "")
-		if #hex ~= 64 then
+		local hex = output:match("([0-9a-f]+)%s*$")
+		if not hex or #hex ~= 64 then
 			Logger.error(LOG, "sha256(): CLI digest output is malformed")
 			return ""
 		end
@@ -80,7 +79,7 @@ function M.sha256(data)
 		Logger.error(LOG, "sha256(): unexpected error — %s", tostring(result))
 		return ""
 	end
-	return type(result) == "string" and result or ""
+	return result
 end
 
 return M

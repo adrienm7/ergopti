@@ -73,6 +73,39 @@ helpers.describe("descriptor digest evidence", function()
 			failed(world, "first error", EIO)
 		end
 	end)
+	helpers.it("tells its caller once, whatever is asked afterwards", function()
+		for _, last in ipairs({ "", "too much" }) do
+			local world = world_of()
+			world.start()
+			world.answer("abc")
+			world.answer(last)
+			world.operation:cancel()
+			world.expire()
+			eq({ #world.delivered, world.frees, world.operation:is_settled() }, { 1, 1, true }, last)
+		end
+	end)
+	helpers.it("still owes its context while the free runs", function()
+		local during
+		local world = world_of({ ports = { digest_free = function(world) world.frees = world.frees + 1; during = world.operation:is_settled(); return true end } })
+		world.start()
+		world.answer("abc")
+		world.answer("")
+		eq({ during, world.operation:is_settled() }, { false, true })
+	end)
+	helpers.it("keeps no listener it has told", function()
+		local held = setmetatable({}, { __mode = "k" })
+		local world = world_of()
+		world.start()
+		do
+			local heavy = {}
+			held[heavy] = true
+			world.operation:on_settled(function() return heavy end)
+		end
+		world.answer("abc")
+		world.answer("")
+		collectgarbage(); collectgarbage()
+		eq({ world.operation:is_settled(), next(held) }, { true, nil })
+	end)
 	helpers.it("drops the pointer it gave to the free, and stays owed when that free is not known to have worked", function()
 		for _, freed in ipairs({ true, false }) do
 			local held = setmetatable({}, { __mode = "k" })

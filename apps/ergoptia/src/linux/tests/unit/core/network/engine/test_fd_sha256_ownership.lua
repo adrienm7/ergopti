@@ -124,6 +124,17 @@ helpers.describe("descriptor digest deadline and context", function()
 		eq(world.frees, 0)
 		eq(#world.reads, 0)
 	end)
+	helpers.it("hands every native step the one context it opened, and nothing after its end", function()
+		local seen = {}
+		local world = world_of({ ports = {
+			digest_update = function(world, context) seen[#seen + 1] = context; world.operation:cancel(); return true end } })
+		world.start()
+		local context = world.context
+		assert(context ~= nil)
+		world.answer("abc")
+		eq({ #seen, seen[1] == context, #world.reads }, { 1, true, 1 }, "a cancelled update reads no more")
+		failed(world, "cancelled while updating")
+	end)
 	helpers.it("frees a context whose creation cancelled the operation", function()
 		local world = world_of({ ports = { digest_create = function(world) world.expire(); return world.natural.digest_create() end } })
 		world.start()

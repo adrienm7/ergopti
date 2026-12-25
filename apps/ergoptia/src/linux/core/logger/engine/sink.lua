@@ -149,7 +149,7 @@ local _retired_at = {}
 local _installed = false
 
 --- True when the log directory could not be created; output is stdout-only.
-local _stdout_only = false
+local _stdout_only
 
 --- Pure redactor captured before the first output; never resolved on emission.
 local _redact = nil
@@ -197,7 +197,7 @@ local function admit_redaction(supplied)
 	end
 	assert(type(rules.token_prefixes) == "table" and type(rules.secret_keys) == "table",
 		"logger_sink: canonical privacy inventory invalid")
-	assert(pcall(Redact.apply, "", rules, captured), "logger_sink: canonical privacy rules invalid")
+	assert(pcall(Redact.apply, MAIN_PREFIX, rules, captured), "logger_sink: canonical privacy rules invalid")
 	return function(text)
 		return Redact.apply(text, rules, {
 			home = captured.home, user = captured.user, case_insensitive = captured.case_insensitive,
@@ -317,8 +317,8 @@ end
 
 --- Closes both handles, ignoring errors.
 local function close_handles()
-	if _main_handle then pcall(function() _main_handle:close() end) end
-	if _errors_handle then pcall(function() _errors_handle:close() end) end
+	pcall(function() _main_handle:close() end)
+	pcall(function() _errors_handle:close() end)
 	_main_handle   = nil
 	_errors_handle = nil
 end
@@ -330,8 +330,9 @@ end
 local function report_mirror_refusal(path, failure)
 	local description = require("diagnostics.engine.reports.error_description").describe(failure)
 	pcall(function()
-		io.stderr:write(_redact("[logger_sink] errors channel could not be opened: " .. path
-			.. " (" .. description .. ") — mirror disabled; logging continues through main and stdout.\n"))
+		io.stderr:write(_redact(string.format(
+			"[logger_sink] errors channel could not be opened: %s (%s) — mirror disabled; logging continues through main and stdout.\n",
+			path, description)))
 	end)
 end
 
@@ -342,7 +343,6 @@ end
 local function open_handles(date)
 	close_handles()
 	_date = date
-	if not _dir then return end
 	_main_handle = require("core.fs.engine.regular_file_writer").open(_dir .. "/" .. MAIN_PREFIX .. date .. LOG_EXT, "a")
 	local errors_path = _dir .. "/" .. ERRORS_PREFIX .. date .. LOG_EXT
 	local failure
@@ -350,8 +350,7 @@ local function open_handles(date)
 	if _main_handle and not _errors_handle then report_mirror_refusal(errors_path, failure) end
 	-- A refused open retires its channel now, so its next retry waits the interval
 	local now = Monotonic.now_ms()
-	_retired_at.main = (not _main_handle) and now or nil
-	_retired_at.errors = (not _errors_handle) and now or nil
+	_retired_at.main, _retired_at.errors = now, now
 end
 
 --- Whether a basename is a generated daily log for this prefix.
@@ -361,11 +360,10 @@ end
 local function rolled_name(name, prefix)
 	if name:sub(1, #prefix) ~= prefix or name:sub(-#LOG_EXT) ~= LOG_EXT then return nil end
 	local date = name:sub(#prefix + 1, #name - #LOG_EXT)
-	if not date:match("^%d%d%d%d%-%d%d%-%d%d$") then return nil end
 	local year, month, day = date:match("^(%d%d%d%d)%-(%d%d)%-(%d%d)$")
-	local ok, stamp = pcall(os.time, { year = tonumber(year), month = tonumber(month), day = tonumber(day), hour = 12 })
-	if not ok or not stamp or os.date("%Y-%m-%d", stamp) ~= date then return nil end
-	return date
+	local ok, stamp = pcall(os.time, { year = tonumber(year), month = tonumber(month), day = tonumber(day) })
+	-- A date no calendar has comes back as another one, or as an error.
+	return ok and os.date("%Y-%m-%d", stamp) == date and date or nil
 end
 
 --- The retired topical sub-files the sweep deletes, by exact name.
@@ -402,9 +400,9 @@ end
 --- @return boolean expired
 function M.dated_log_expired(date, now, days)
 	local cutoff_calendar = os.date("*t", now)
-	cutoff_calendar.day = cutoff_calendar.day - math.floor(days)
-	cutoff_calendar.hour, cutoff_calendar.min, cutoff_calendar.sec, cutoff_calendar.isdst = 12, 0, 0, nil
-	return date < os.date("%Y-%m-%d", os.time(cutoff_calendar))
+	-- Without an hour, os.time() names the day's noon.
+	return date < os.date("%Y-%m-%d", os.time({ year = cutoff_calendar.year, month = cutoff_calendar.month,
+		day = cutoff_calendar.day - math.floor(days) }))
 end
 
 --- Deletes rolled files older than the retention window.
@@ -430,7 +428,6 @@ end
 --- topical name.
 --- A refusal the purge used to discard is now reported, and never fatal.
 local function purge_old()
-	if not _dir then return end
 	-- An unreadable registry keeps every dated log; the retired names go anyway.
 	local days = retention_days()
 	-- A runtime without the native directory backend raises; for the purge that
@@ -456,7 +453,6 @@ local function purge_old()
 			local inspected, stat, stat_message, stat_code = pcall(NativeDirectory.stat, path)
 			if not inspected then
 				report_purge_refusal("inspect", path, stat)
-				stat = nil
 			elseif not stat and stat_code ~= "ENOENT" then
 				report_purge_refusal("inspect", path, stat_message)
 			end
@@ -502,6 +498,7 @@ local function append_line(handle, line, channel, quiet)
 	end)
 	if protected and accepted ~= nil and accepted ~= false then return handle end
 	pcall(function() handle:close() end)
+	_retired_at[channel] = Monotonic.now_ms()
 	if quiet then return nil end
 	local reason = protected and failure or accepted
 	-- Calling Logger here would recursively invoke this same failed sink.
@@ -551,16 +548,10 @@ local function write_channel(handle, channel, line)
 			handle = append_line(handle, string.format(
 				"%s [WARNING] [logger_sink] %d %s not written to the log file while it refused writes.",
 				stamp, missed, missed == 1 and "line was" or "lines were"), channel, true)
-			if not handle then
-				_missed[channel] = missed + 1
-				_retired_at[channel] = Monotonic.now_ms()
-				return nil
-			end
 		end
 	end
 	handle = append_line(handle, line, channel, missed > 0)
 	_missed[channel] = handle and 0 or missed + 1
-	_retired_at[channel] = (not handle) and Monotonic.now_ms() or nil
 	return handle
 end
 
@@ -584,10 +575,8 @@ local function sink(line, variant)
 
 	rollover_if_needed()
 
-	if _dir then
-		_main_handle = write_channel(_main_handle, "main", line)
-		if ERROR_VARIANTS[variant] then _errors_handle = write_channel(_errors_handle, "errors", line) end
-	end
+	_main_handle = write_channel(_main_handle, "main", line)
+	if ERROR_VARIANTS[variant] then _errors_handle = write_channel(_errors_handle, "errors", line) end
 end
 
 
@@ -663,7 +652,7 @@ end
 --- @return boolean ready
 --- @return string|nil error_message
 function M.prepare_dir(dir)
-	if type(dir) ~= "string" or dir:sub(1, 1) ~= "/" or dir:find("\0", 1, true) then
+	if type(dir) ~= "string" or dir:sub(1, 1) ~= "/" or dir:find("%z") then
 		return false, "the logs folder must be an absolute path"
 	end
 	if not ensure_dir(dir) then
@@ -679,22 +668,19 @@ function M.prepare_dir(dir)
 		-- Preserve any literal line breaks in dir; only mktemp's final LF frames it.
 		if type(path) ~= "string" or path:sub(-1) ~= "\n" then return nil end
 		path = path:sub(1, -2)
-		local prefix = dir .. "/.ergopti-log-probe-"
-		if path:sub(1, #prefix) ~= prefix or not path:sub(#prefix + 1):match("^%w+$") then return nil end
+		local name = path:sub(#dir + 2)
+		if path ~= dir .. "/" .. name or not name:match("^%.ergopti%-log%-probe%-%w+$") then return nil end
 		return path
 	end)
 	if not created or not probe_path then
 		return false, "the logs folder '" .. dir .. "' is not writable"
 	end
-	local opened, probe = pcall(require("core.fs.engine.regular_file_writer").open, probe_path, "a")
-	local wrote, accepted = false, false
-	local closed_ok, closed = false, false
-	if opened and probe then
-		wrote, accepted = pcall(function()
-			return probe:write("Ergopti logger write probe.\n") and probe:flush()
-		end)
-		closed_ok, closed = pcall(probe.close, probe)
-	end
+	-- A probe that did not open fails each step below as well.
+	local _, probe = pcall(require("core.fs.engine.regular_file_writer").open, probe_path, "a")
+	local wrote, accepted = pcall(function()
+		return probe:write("Ergopti logger write probe.\n") and probe:flush()
+	end)
+	local closed_ok, closed = pcall(function() return probe:close() end)
 	local removed_ok, removed = pcall(os.remove, probe_path)
 	if not wrote or not accepted or not closed_ok or not closed or not removed_ok or not removed then
 		return false, "the logs folder '" .. dir .. "' could not complete a write probe"
@@ -724,18 +710,17 @@ function M.repoint()
 	local errors_path = target .. "/" .. ERRORS_PREFIX .. date .. LOG_EXT
 	local errors_ok, errors, errors_failure = pcall(require("core.fs.engine.regular_file_writer").open, errors_path, "a")
 	if not main_ok or not main then
-		if errors_ok and errors then pcall(function() errors:close() end) end
+		pcall(function() errors:close() end)
 		return false, "the logs folder '" .. target .. "' is not writable"
 	end
 	local previous_main, previous_errors = _main_handle, _errors_handle
 	_dir, _date = target, date
 	_main_handle, _errors_handle = main, errors_ok and errors or nil
-	_retired_at.main = nil
-	_retired_at.errors = (not _errors_handle) and Monotonic.now_ms() or nil
+	_retired_at.errors = Monotonic.now_ms()
 	_stdout_only = false
 	if not _errors_handle then report_mirror_refusal(errors_path, errors_ok and errors_failure or errors) end
-	if previous_main then pcall(function() previous_main:close() end) end
-	if previous_errors then pcall(function() previous_errors:close() end) end
+	pcall(function() previous_main:close() end)
+	pcall(function() previous_errors:close() end)
 	purge_old()
 	return true
 end
@@ -754,14 +739,10 @@ function M.uninstall(logger)
 		logger.timestamp_fn = logger.default_timestamp
 	end
 	close_handles()
-	_dir         = nil
-	_date        = nil
-	_installed   = false
-	_stdout_only = false
-	_redact = nil
+	-- The next install names its own folder, date and redactor.
+	_installed = false
 	_config_dir = nil
 	_missed = {}
-	_retired_at = {}
 end
 
 --- Follows the configuration directory the redactor masks. infra.config_paths
@@ -798,7 +779,6 @@ function M.capture_redactor()
 			and rawequal(package.loaded["core.logger.engine.sink"], M)
 	end
 	return function(text)
-		if type(text) ~= "string" or not current() then return nil end
 		local ok, result = pcall(active, text)
 		if not ok or type(result) ~= "string" or not current() then return nil end
 		return result
