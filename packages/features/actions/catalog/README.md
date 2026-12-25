@@ -148,7 +148,7 @@ against the manifest, pinned by
   today: hotstring languages, categories, sections and files, word delimiters,
   wrap symbols and their groups, and prompt profiles. Mark another list where
   its rows have an id that survives a restart and a translation.
-- A greyed row refuses with the reason its tray shows; a row this platform
+- A grayed row refuses with the reason its tray shows; a row this platform
   hides, a row not drawn now (a state-gated row), an entry that is gone and a
   repeated row named without its entry refuse with a `menu_command.refused.*`
   reason.
@@ -173,7 +173,7 @@ and stores it like a value the page's own editor collected.
   picker was opened for (the editor host's `watch_creation`).
 - « Tray menu »: the published tray as a tree, its submenus as headings, each
   row binding `menu_command` with its reference; a switch row lists its three
-  modes, a choice its values, and a greyed row stays listed, greyed, with its
+  modes, a choice its values, and a grayed row stays listed, grayed, with its
   reason. A repeated row whose entry has no stable key is left out.
 
 A section is listed only when the picker offers its action enabled.
@@ -233,7 +233,7 @@ run in `packages/features/actions/src/windows/engine/user_actions.ahk`, which ow
   them are the user's own.
 - The selection a shortcut receives and the text it returns cross the disk
   only as `os.tmpname` files (mode 0600) that are removed after the run.
-- Cancelling a shortcut (its deadline, or pausing the action parent) stops
+- Canceling a shortcut (its deadline, or pausing the action parent) stops
   the `shortcuts` tool. Shortcuts runs a shortcut in its own service, which
   may still finish the actions already handed to it: the tool's exit is the
   only receipt the command line gives.

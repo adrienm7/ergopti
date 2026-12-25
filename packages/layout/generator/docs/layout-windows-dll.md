@@ -199,7 +199,7 @@ generic installer renamed `<dll>-setup.exe`. That installer is the same for ever
 `_generated/kbd_setup_stub.js` beside it recording its name, path, size and SHA-256 only. Approved by the coordinator
 on 2026-11-15, to review by the maintainer.
 
-- **Never in a script:** the installer once travelled as base64 inside `kbd_setup_stub.js`; a user's antivirus
+- **Never in a script:** the installer once traveled as base64 inside `kbd_setup_stub.js`; a user's antivirus
   quarantined the extracted Windows bundle for it (`GT:JS.ScareCrow`), the dropper shape heuristics flag. The site
   fetches the file beside the editor (`standalone.js`), and the app windows ask their host (`kbd_setup_stub`, answered
   by `kbdSetupStub` with the bytes as base64: `studio_store.lua` on macOS and Linux, `StudioStore_SetupStub` on

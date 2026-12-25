@@ -17,7 +17,7 @@ playground offers, what Ergopti Studio already has, and ranks the gaps.
   Versions, Metrics, Ranking, Pareto, Trace, Try Out, Keystrokes, Words,
   Corpus, Docs), and the 21 topics of its Docs pane read once. No scraping
   loop, no account, no layout saved.
-- The site publishes no licence. Nothing of its code, text or images was
+- The site publishes no license. Nothing of its code, text or images was
   copied into Ergopti: the ideas below are described in our own words, and
   every feature taken from it is reimplemented in Ergopti's architecture and
   credited as an « idea seen in the Layouts Wiki playground ».
@@ -32,14 +32,14 @@ playground offers, what Ergopti Studio already has, and ranks the gaps.
 - **Frame.** A header with three pickers: « Main » (the layout studied),
   « Comp » (an optional comparison) and the corpus (source and alphabet). The
   rest is a workspace of panes, docked in two columns, each pane a tab that can
-  be added, moved, maximised and closed; a browser tab keeps its own workspace.
+  be added, moved, maximized and closed; a browser tab keeps its own workspace.
   Panes that show one layout follow Main or Comp, or are pinned to a layout.
 - **Metrics.** Two built-in views. « Movement »: same finger (same key,
   different key), row change (concordant, discordant), lateral stretch, each
   over bigrams and skipgrams. « Trigram rhythm »: alternation (with its SFS
   share), rolls (in, out), redirects (with SFS, weak, weak + SFS), each with
   and without thumbs. Every value carries its percentile among the published
-  layouts on that corpus (P5 … P94) on a two-colour ground. A metric is a
+  layouts on that corpus (P5 … P94) on a two-color ground. A metric is a
   query in a small language over key windows (`bi.sf.freq * 100`, filters on
   fingers, rows, distances, held keys); views, metrics and layout costs are
   user-editable TOML documents with saved versions.
@@ -52,18 +52,18 @@ playground offers, what Ergopti Studio already has, and ranks the gaps.
   snapped to P0/P10/P25 and P75/P90/P100, and the exact values in a table.
 - **Pareto.** Several metrics, each told « higher » or « lower is better »; a
   layout is on the frontier when no other is at least as good on all of them
-  and better on one. A chart (X, Y and an optional colour metric) or a table,
+  and better on one. A chart (X, Y and an optional color metric) or a table,
   « frontier only », and Main, Comp or a pinned layout always shown as a
   reference without joining the population.
 - **Trace.** Example texts typed on Main, Comp, both or their difference: each
-  character over the key that types it, coloured by finger, with an alternate
+  character over the key that types it, colored by finger, with an alternate
   fingering outlined.
 - **Keystrokes, Words, Corpus.** A drill-down: an n-gram query lists the
   matching key sequences with frequency and share; one sequence opens the words
   it occurs in; one word opens the corpus lines.
-- **Inspector.** Every layer drawn with finger colours, home marks, layer
+- **Inspector.** Every layer drawn with finger colors, home marks, layer
   activators and the key sets they accept (« Shift held by the other hand »).
-- **Modelling.** Holds and one-shots of layers (Shift, AltGr, any layer), the
+- **Modeling.** Holds and one-shots of layers (Shift, AltGr, any layer), the
   hand rule of Shift as a key set, combos (chords), tap and hold keys, magic
   keys (rules that change a key's output after a context, swaps and cycles),
   repeat and skip-repeat keys, alternate fingerings, ortho, column-stagger and
@@ -88,14 +88,14 @@ Legend: ● full, ◐ partial, ○ absent.
 | Main minus Comp differences in every view                | ● since 2026-11-25: a Principal − Comparison table on every frame tab, the trace, the movements    | Closed                                                                                                            | Medium                                                                                          | Low per view |
 | Holds of Shift and AltGr with a hand rule                | ● Shift by the other hand's pinky, AltGr and custom levels held (« Levels », Neo's Mod3 and Mod4)  | —                                                                                                                 | —                                                                                               | —            |
 | Dead keys, one dead key (1DK)                            | ● dead keys and chains, `dead:<state>` (Ergo-L's 1dk twice)                                        | —                                                                                                                 | —                                                                                               | —            |
-| Magic keys (context rules) and repeat keys               | ● since 2026-11-25: analysis, source format, key panel, Kawalyzer rules import, three drivers      | Closed (`packages/layout/format/docs/magic-and-repeat-keys.md`; chogalyzer and the playground publish no licence) | Medium: growing in the English community, absent from Ergopti's own design                      | High         |
-| Combos (chords) and tap-hold in the analysis             | ● since 2026-11-25: tap-holds as levels held by their keys, `tapHoldReport()` (taps, holds, risks) | Closed (a hold of Shift or Control is not analysed)                                                               | Low                                                                                             | High         |
+| Magic keys (context rules) and repeat keys               | ● since 2026-11-25: analysis, source format, key panel, Kawalyzer rules import, three drivers      | Closed (`packages/layout/format/docs/magic-and-repeat-keys.md`; chogalyzer and the playground publish no license) | Medium: growing in the English community, absent from Ergopti's own design                      | High         |
+| Combos (chords) and tap-hold in the analysis             | ● since 2026-11-25: tap-holds as levels held by their keys, `tapHoldReport()` (taps, holds, risks) | Closed (a hold of Shift or Control is not analyzed)                                                               | Low                                                                                             | High         |
 | User metrics as queries, editable metric views           | ● since 2026-11-25: « Your metrics » (`windowMetrics()`), queries over pairs, skipgrams, trigrams  | No editable metric views as files (a list kept in the browser)                                                    | Low for most users, high for designers                                                          | High         |
 | Saved versions of a layout with a branch graph           | ● since 2026-11-25: editor « Versions » (named snapshots beside undo, diff, restore)               | Closed (each version under the one it came from, its origin said)                                                 | Medium                                                                                          | Medium       |
 | Corpus blends with weights                               | ● since 2026-11-25: « Blend corpora » (built-in and own texts, kept, linked when built-in)         | Closed                                                                                                            | Medium: French and English or prose and code in one score                                       | Medium       |
 | Dockable panes, several views side by side               | ○ (tabs)                                                                                           | Not built: tabs kept (maintainer-decisions.md, « Dockable panes are not built »)                                  | Low: our tabs are keyboard-simple; panes are hard to make accessible                            | High         |
 | Share link with the state                                | ● since 2026-11-25: the tab, Pareto values and trace text too                                      | Closed                                                                                                            | Medium: a link to a Pareto or a trace opens on it                                               | Low          |
-| In-app documentation                                     | ● since 2026-11-25: « Help » in the Comparer, the editor and the Optimiser, an « i » per metric    | Closed (the query language in Help, its names under the metrics)                                                  | Medium                                                                                          | Medium       |
+| In-app documentation                                     | ● since 2026-11-25: « Help » in the Comparer, the editor and the Optimizer, an « i » per metric    | Closed (the query language in Help, its names under the metrics)                                                  | Medium                                                                                          | Medium       |
 | Typing test                                              | ● « Essayer »                                                                                      | —                                                                                                                 | —                                                                                               | —            |
 
 ## Ranked shortlist
@@ -120,7 +120,7 @@ Legend: ● full, ◐ partial, ○ absent.
    shown (`tab`), the Pareto values (`px`, `py`), the trace text (`text`) and
    its two layouts (`details`, `versus`).
 5. **N-gram to words drill-down** (done in the trace, 2026-11-25): each
-   penalised pair or triple opens the corpus words that type its keys in a
+   penalized pair or triple opens the corpus words that type its keys in a
    row (`wordsWithKeys()`). Left: the same on the worst n-gram rows.
 6. **Movement table** (done, 2026-11-25): each pair class over adjacent pairs
    and over skipgrams, with the compared layout and the difference

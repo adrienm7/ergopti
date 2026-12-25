@@ -57,7 +57,7 @@ categories_order = ["autocorrection", "magickey"]
 Each `<language>/<stem>.toml` loads as its own group `"<language>_<stem>"`
 (`french_autocorrection`), which is also its `config.toml` section and its
 `[[features.hotstrings.<group>]]` rows in the feature manifest. Every driver
-shows the pack as a submenu of Hotstrings labelled with the language's native
+shows the pack as a submenu of Hotstrings labeled with the language's native
 name, with bulk enable/disable rows for the whole language. Adding a language is
 data only: the folder, its `[languages.<id>]` table, and its manifest rows plus
 a `[menu.hotstring_category_keys]` gate (`npm run test:hotstring-language-packs`

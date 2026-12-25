@@ -6,7 +6,7 @@
 
 Ergopti is a French and English layout by Adrien Moyaux, designed for full ISO
 keyboards (six columns on the left, seven on the right), with direct digits,
-direct French accented letters, an AltGr symbol layer and an MIT licence
+direct French accented letters, an AltGr symbol layer and an MIT license
 [1][2][3]. Work began in early 2022 as "Optim7", a derivative of Optimot; the
 first public version was v1.1 in October 2024, and the changelog runs to
 v2.2.1 (January 2026), while the layout source in the repository is v2.2.2
@@ -24,14 +24,14 @@ the shared `Ergopti`, `SFB` and extended-version name components are imported
   fewer SFBs, better English letter placement), but did not want to keep
   learning ever better layouts, so decided to build their own [1].
 - **Optim7.** The first versions, named Optim7, were direct derivatives of
-  Optimot, aiming to improve analyser scores and to fix choices the author
+  Optimot, aiming to improve analyzer scores and to fix choices the author
   disliked, chiefly digits in direct access, which Optimot does not offer [1].
   The repository keeps 37 numbered Optim7 snapshots whose file names record
   each change; v1 is titled "TSRN en SNTR + W interverti avec X", and later
   steps include "Enfin le CHW" (v22), "Retour à AIEU" (v30) and "Interversion
   du Z et du Ê" (v36) [8]. The v1 file's home row reads `a i e u , p s n t r`
   where Optimot's reads `a i e u , p t s r n` [8][9].
-- **Divergence.** Ergopti soon departed from Optimot to optimise rolls, with
+- **Divergence.** Ergopti soon departed from Optimot to optimize rolls, with
   many trials of the right home row; the left-index key changed from `Q` to
   `P` to `W`, then became the ★ key while `É` moved to the left ring finger
   [1]. About 90% of the layout stayed constant over the years [1].
@@ -45,20 +45,20 @@ the shared `Ergopti`, `SFB` and extended-version name components are imported
 
 The site describes a three-step method [1]:
 
-1. split keys between hands to maximise alternation, putting all vowels on
+1. split keys between hands to maximize alternation, putting all vowels on
    one side, as Dvorak, bépo and Optimot do;
 2. put the most used keys on the home row and the rest by accessibility (for
    example, AZERTY `C` is easier than `R` because the left index moves down
    more easily than up);
-3. move letters to reduce SFBs and scissors while maximising rolls, "the
+3. move letters to reduce SFBs and scissors while maximizing rolls, "the
    priority from the start".
 
-Other stated principles: roll-maximising "without sacrificing hand
+Other stated principles: roll-maximizing "without sacrificing hand
 alternation", the same alternation as bépo or Optimot [1]; a heavily used
 AltGr layer holding all symbols on the three letter rows, after dropping most
 of bépo's and Optimot's exotic characters and dead keys [1]; digits in direct
 access, which the author calls a large comfort gain that neither bépo nor
-Optimot offer [1]; optimisation for French, English and code [1][10].
+Optimot offer [1]; optimization for French, English and code [1][10].
 
 ## Key decisions and their rationale
 
@@ -95,7 +95,7 @@ $ 1 2 3 4 5 6 7 8 9 0 % =
   easily than down; the shorter index reaches down), `ND` more comfortable,
   `M` nearer `P`; no SFB change because finger assignment is unchanged [4].
 - **v2.1 (January 2025): `C` and `G` swapped** → `C` more accessible, `CH`
-  becomes an inward roll, `cd` loses its SFB; analysers score it slightly
+  becomes an inward roll, `cd` loses its SFB; analyzers score it slightly
   worse (`CT` replaces `SC` as SFB, on the ring finger), but the author finds
   `CT` less annoying in use [4].
 - **v2.2 (October 2025)**: `€`, `%` and `=` permuted on the digit row, `$`
@@ -131,19 +131,19 @@ The lesson: a letter must never be a dead key in a published layout.
 
 The last commit that holds the generator's code and its rolls mapping
 (`rolls_mappings`) is `fe3b39d56f`. The released files of v2.2.0 and v2.2.1 stay as
-published, so the app still recognises the variant on a computer that has it.
+published, so the app still recognizes the variant on a computer that has it.
 
 ## Tools, corpus and metrics used to design it
 
-- **Analysers**: the benchmarks page offers files for KLAnext
+- **Analyzers**: the benchmarks page offers files for KLAnext
   (https://klanext.keyboard-design.com/) in ISO, ISO+ and Ergodox versions,
-  and Kalamine files for the Ergo-L analyser; it notes that the Ergo-L
-  analyser's finger assignment differs (for example `À` on the ring finger),
+  and Kalamine files for the Ergo-L analyzer; it notes that the Ergo-L
+  analyzer's finger assignment differs (for example `À` on the ring finger),
   requiring a moved `K` [10].
 - **Corpus caveats**: results depend strongly on the corpus (dialogue raises
   "je", formal text raises `z`, a corpus about trains raises `w`), so the
   site asks readers to treat benchmarks as general trends [11].
-- **In-repository analyser**: the repository ships its own analysis engine
+- **In-repository analyzer**: the repository ships its own analysis engine
   and corpora (for example
   `packages/analysis/corpus/catalog/languages/french/original/don_quichotte.txt`)
   with recorded golden values [12].
@@ -151,19 +151,19 @@ published, so the app still recognises the variant on a computer that has it.
 ## Published metrics claims
 
 The informations pages publish no numeric score [1][2][4]. The values below
-come from the repository's own analyser golden file
+come from the repository's own analyzer golden file
 (`apps/ergoptia/src/_shared/tests/corpus/layout_analysis/library_golden.json`),
 recorded by `tools/test/test-layout-analysis-engine.cjs`; both corpora are in
 the repository [12].
 
 | Metric                            | Value                  | Tool             | Corpus              | Source |
 | --------------------------------- | ---------------------- | ---------------- | ------------------- | ------ |
-| SFB, Ergopti (ISO)                | 0.996%                 | Ergopti analyser | `fr_don_quichotte`  | [12]   |
-| SFB, Ergopti (ISO)                | 1.091%                 | Ergopti analyser | `corpus_nemolivier` | [12]   |
-| SFB, extended version             | 0.510%                 | Ergopti analyser | `fr_don_quichotte`  | [12]   |
-| SFB, Ergopti 2.1.2 1dk (Kalamine) | 0.474%                 | Ergopti analyser | `fr_don_quichotte`  | [12]   |
-| Home-row share, Ergopti           | 66.315%                | Ergopti analyser | `fr_don_quichotte`  | [12]   |
-| SFB, bépo / Optimot / Ergo-L      | 2.553 / 1.088 / 0.978% | Ergopti analyser | `fr_don_quichotte`  | [12]   |
+| SFB, Ergopti (ISO)                | 0.996%                 | Ergopti analyzer | `fr_don_quichotte`  | [12]   |
+| SFB, Ergopti (ISO)                | 1.091%                 | Ergopti analyzer | `corpus_nemolivier` | [12]   |
+| SFB, extended version             | 0.510%                 | Ergopti analyzer | `fr_don_quichotte`  | [12]   |
+| SFB, Ergopti 2.1.2 1dk (Kalamine) | 0.474%                 | Ergopti analyzer | `fr_don_quichotte`  | [12]   |
+| Home-row share, Ergopti           | 66.315%                | Ergopti analyzer | `fr_don_quichotte`  | [12]   |
+| SFB, bépo / Optimot / Ergo-L      | 2.553 / 1.088 / 0.978% | Ergopti analyzer | `fr_don_quichotte`  | [12]   |
 
 Values are rounded to three decimals from the golden file. The bépo value
 matches the 2.55% the Ergo-L site publishes for French [13].
@@ -179,11 +179,11 @@ The author's own "Autocritiques" section lists [2]:
 - `J` arguably too well placed for its frequency (reserved for the extended
   version);
 - not suited to very compact boards and not 1DFH;
-- remaining SFBs `CT`, `PT` ("sad" for an optimised layout) and, in English,
+- remaining SFBs `CT`, `PT` ("sad" for an optimized layout) and, in English,
   `EO`/`OE` (`people`, `does`), all removed by the extended version;
 - `W` on the left breaks maximal alternation;
 - `À`/`È` AltGr symbols no longer mnemonic;
-- few dead keys and symbol layers; not optimised for languages other than
+- few dead keys and symbol layers; not optimized for languages other than
   French and English.
 
 The site also states that creating a layout is a matter of compromise and
@@ -194,8 +194,8 @@ that "sometimes every position is bad for a key" [2].
 This file records Ergopti's own rationale for future comparison: its defining
 choices (vowels left, `SNTR`, `E` off the index, direct digits and accents,
 rolls first) can be checked against the regression values above, and the
-changelog shows the author accepting worse analyser SFBs (v2.1) for comfort
-the analysers miss [4].
+changelog shows the author accepting worse analyzer SFBs (v2.1) for comfort
+the analyzers miss [4].
 
 ## Sources
 
