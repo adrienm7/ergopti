@@ -1010,6 +1010,8 @@ _LLM_Deps_State := "ready"
 #Include unit/ai/servers/local_models/test_models_owner_edges.ahk
 #Include unit/ai/servers/local_models/test_port_scan_edges.ahk
 #Include unit/ai/servers/local_models/test_servers_owner_edges.ahk
+#Include unit/ai/api/ollama/test_ollama_ownership_edges.ahk
+#Include unit/ai/api/ollama/test_ollama_request_edges.ahk
 #Include unit/ai/servers/test_local_server_fingerprint.ahk
 #Include unit/ai/servers/test_local_server_fingerprint_boundaries.ahk
 #Include unit/ai/servers/test_local_server_queue_timer.ahk
