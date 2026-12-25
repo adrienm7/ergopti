@@ -175,19 +175,13 @@ _HsTplBase64Decode(Source, &Reason) {
 	Reason := "bad_base64"
 	if !RegExMatch(Compact, "^([A-Za-z0-9+/]*)(=*)\z", &Parts)
 		return ""
-	if (Mod(StrLen(Parts[1]), 4) == 1 || (Parts[2] != "" && Mod(StrLen(Compact), 4) != 0))
+	if (Mod(StrLen(Parts[1]), 4) == 1)
 		return ""
 	Padded := Parts[1] . HsTplRepeat("=", Mod(4 - Mod(StrLen(Parts[1]), 4), 4))
 	if (Parts[2] != "" && Padded !== Compact)
 		return ""
-	if (Padded == "") {
-		Reason := ""
-		return ""
-	}
 	Bytes := CryptoBase64Decode(Padded)
 	; Encoding again refuses stray bits, and refuses bytes that are not a UTF-8 text.
-	if !(Bytes is Buffer)
-		return ""
 	Decoded := StrGet(Bytes, Bytes.Size, "UTF-8")
 	if (CryptoBase64EncodeUtf8(Decoded) !== Padded)
 		return ""
@@ -210,7 +204,7 @@ _HsTplJsonEscape(Source) {
 HsTplEncodingFilters() {
 	return Map(
 		"strip_html", (Registry, Filter, Value, *) => _HsTplStripHtml(Registry, Value),
-		"base64", (Registry, Filter, Value, *) => Value == "" ? "" : CryptoBase64EncodeUtf8(Value),
+		"base64", (Registry, Filter, Value, *) => CryptoBase64EncodeUtf8(Value),
 		"base64_decode", (Registry, Filter, Value, Context, &Reason) => _HsTplBase64Decode(Value, &Reason),
 		"json_escape", (Registry, Filter, Value, *) => _HsTplJsonEscape(Value))
 }

@@ -61,7 +61,7 @@ _HsTplAreGroups(Runs, Last) {
 			return false
 		Index += 1
 	}
-	return Last > 2 || Width == 3
+	return true
 }
 
 ; The decimal mark, "" when there is none; Reason is set when two readings hold.
@@ -121,7 +121,7 @@ HsTplNumberRead(Source, Limits, Mark, &Reason) {
 	Last := Decimal == "" ? Runs.Length : Runs.Length - 1
 	Decimals := Decimal == "" ? "" : Runs[Runs.Length]
 	if (!_HsTplWholePart(Runs, Separators, Last, &Whole) || (Decimal != "" && Decimals == "")
-		|| Whole . Decimals == "" || (Decimal != "" && Last > 1 && Separators[1] == Decimal))
+		|| Whole . Decimals == "" || (Last > 1 && Separators[1] == Decimal))
 		return ""
 	Whole := LTrim(Whole, "0")
 	if (Whole == "")
@@ -180,8 +180,8 @@ HsTplNumberWrite(Number, Style) {
 		Rest := SubStr(Whole, 1, -3)
 		Width := Style["secondary"]
 		while (Rest != "") {
-			Out := SubStr(Rest, -Min(Width, StrLen(Rest))) . Style["group"] . Out
-			Rest := StrLen(Rest) > Width ? SubStr(Rest, 1, -Width) : ""
+			Out := SubStr(Rest, -Width) . Style["group"] . Out
+			Rest := SubStr(Rest, 1, -Width)
 		}
 		Whole := Out
 	}
