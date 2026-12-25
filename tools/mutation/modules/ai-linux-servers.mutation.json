@@ -1202,6 +1202,76 @@
 			"original": "not native",
 			"replacement": "false",
 			"reason": "M.write calls this port under pcall, so indexing the missing binding is refused the same way."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/managed_ollama_proxy.lua",
+			"source": "local inner, step, watched = nil, 0, nil",
+			"original": "0",
+			"replacement": "1",
+			"reason": "step is only compared with its own earlier value, so its starting value cannot matter."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/managed_ollama_proxy.lua",
+			"source": "if not child or child.is_settled() == true then watched = nil; release(); return end",
+			"original": "watched = nil",
+			"replacement": "do end",
+			"reason": "Children notify once and only after settling, so a stale value can only release an empty list."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/managed_ollama_proxy.lua",
+			"source": "watched = nil",
+			"original": "watched = nil",
+			"replacement": "do end",
+			"reason": "Children notify once and only after settling, so a stale value leaves no listener pending."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/managed_ollama_proxy.lua",
+			"source": "if inner ~= child then settle_later() else release() end",
+			"original": "inner ~= child",
+			"replacement": "true",
+			"reason": "When inner is the child it is already settled, so settle_later goes straight to release."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/managed_ollama_proxy.lua",
+			"source": "step = step + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The counter stays unique and increasing, which is all the comparison needs."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/managed_ollama_proxy.lua",
+			"source": "if step == mine then inner = child end",
+			"original": "step == mine",
+			"replacement": "true",
+			"reason": "Nothing the probe or its callback can do starts another step, so the condition always holds there."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/managed_ollama_proxy.lua",
+			"source": "choices = { { mode = \"direct\" } }",
+			"original": "\"direct\"",
+			"replacement": "\"\"",
+			"reason": "choose only tests whether the mode is selected, so both take the direct route."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/managed_ollama_proxy.lua",
+			"source": "if not operation.finished then finish({ ok = false, error = \"proxy_cancelled\" }) end",
+			"original": "not operation.finished",
+			"replacement": "true",
+			"reason": "finish already returns early once the operation is finished."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/local_model_probe.lua",
+			"source": "if type(capture) ~= \"function\" or type(current) ~= \"function\" then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Both locals are asserted to be functions at load and never reassigned, so the condition is always false."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/local_model_probe.lua",
+			"source": "if type(capture) ~= \"function\" or type(current) ~= \"function\" then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Both locals are asserted to be functions at load and never reassigned, so the condition is always false."
 		}
 	]
 }

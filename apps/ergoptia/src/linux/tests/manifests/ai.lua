@@ -7,6 +7,7 @@
 --- ==============================================================================
 
 return {
+	"tests.unit.ai.engine.ollama.managed.test_managed_proxy_admission_mutation",
 	"tests.unit.ai.engine.ollama.test_runtime_seal_native_outcomes",
 	"tests.unit.ai.engine.ollama.test_listener_owner_proc_outcomes",
 	"tests.unit.ai.engine.local_servers.test_warmup_stop_reentry",
