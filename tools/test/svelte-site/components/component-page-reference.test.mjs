@@ -373,7 +373,8 @@ const plusGroup = (id, lang) => ({
 
 /** The extended layout: each movement drawn, its examples and its whole list. */
 async function plus() {
-	const data = { groups: [plusGroup('rolls', 'fr'), plusGroup('code', 'en')] };
+	const ids = ['rolls', 'code', 'comma'];
+	const data = { groups: ids.map((id) => plusGroup(id, id === 'code' ? 'en' : 'fr')) };
 	const { out, t, navigation } = await open('ergopti/plus', data, 'fr');
 	assert.deepEqual(given(out, 'Opening'), [
 		{
@@ -385,12 +386,13 @@ async function plus() {
 	assert.deepEqual(given(out, 'Section'), [
 		section(t, 'plus.groups.rolls', { id: 'rolls', tone: 'alt' }, 'lead'),
 		section(t, 'plus.groups.code', { id: 'code', tone: '' }, 'lead'),
+		section(t, 'plus.groups.comma', { id: 'comma', tone: 'alt' }, 'lead'),
 		section(t, 'plus.lists', { id: 'lists' }, 'lead')
 	]);
 	const movement = { keys: ['a', 'b'].join(t('plus.then')), written: 'W' };
 	assert.deepEqual(
 		given(out, 'Board'),
-		['rolls', 'code'].map((id) => ({
+		ids.map((id) => ({
 			svg: `<svg data-${id}></svg>`,
 			label: t('plus.board', movement),
 			caption: t(id === 'code' ? 'plus.caption_option' : 'plus.caption', movement)
@@ -403,7 +405,7 @@ async function plus() {
 /** The examples with their movement marked, then the folded lists. */
 function plusTables(out, t) {
 	const examples = elements(out, 'table').filter((table) => classes(table).includes('examples'));
-	assert.equal(examples.length, 2);
+	assert.equal(examples.length, 3);
 	assert.equal(only(examples[0].inner, 'caption').text, t('plus.examples'));
 	const head = [t('expansion.family.typed'), t('expansion.family.written')];
 	assert.deepEqual(texts(examples[0].inner, 'th'), head);
@@ -413,8 +415,8 @@ function plusTables(out, t) {
 	assert.deepEqual(texts(out, 'a'), [t('plus.lists.link')]);
 	assert.equal(only(out, 'a').attributes.href, '/fr/ergoptia/text-expansion');
 	assert.equal(byAttribute(out, 'h2', 'id', 'list-code').text, t('plus.groups.code.kicker'));
-	assert.deepEqual(texts(out, 'small'), ['1', '1']);
-	assert.deepEqual(texts(out, 'code'), ['k-rolls', 'k-code']);
+	assert.deepEqual(texts(out, 'small'), ['1', '1', '1']);
+	assert.deepEqual(texts(out, 'code'), ['k-rolls', 'k-code', 'k-comma']);
 	const lists = elements(out, 'details');
 	assert.deepEqual(texts(lists[1].inner, 'th'), head);
 	assert.deepEqual(texts(lists[1].inner, 'td'), ['k-code', 'v-code']);
