@@ -224,6 +224,20 @@
 			"original": "true",
 			"replacement": "false",
 			"reason": "A NUL byte has no pattern meaning on LuaJIT or Lua 5.4: plain and pattern search agree."
+		},
+		{
+			"file": "{ergoptia.shared}/core/crypto/engine/rsa_pkcs1.lua",
+			"source": "local value = (a[i] or 0) + (b[i] or 0) + carry",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every second operand already holds as many limbs as the longer of the two."
+		},
+		{
+			"file": "{ergoptia.shared}/core/crypto/engine/rsa_pkcs1.lua",
+			"source": "local one_mont = mont_mul(ctx, mod(ctx, { 1, n = 1 }), ctx.r2)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "There is no second limb, so the value reduced is still one."
 		}
 	]
 }
