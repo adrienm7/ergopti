@@ -946,6 +946,10 @@ _LLM_Deps_State := "ready"
 #Include unit/ai/api/test_remote_async_registry.ahk
 #Include unit/ai/api/test_remote_requests.ahk
 #Include unit/ai/api/test_remote_catalog_refusals.ahk
+#Include unit/ai/api/remote/test_remote_catalogue_edges.ahk
+#Include unit/ai/api/remote/test_remote_request_edges.ahk
+#Include unit/ai/api/remote/test_remote_dispatch_edges.ahk
+#Include unit/ai/api/remote/test_remote_readiness_edges.ahk
 #Include unit/ai/api/test_remote_fixtures.ahk
 #Include unit/ai/api/test_remote_request_launch.ahk
 #Include unit/ai/api/test_remote_managed_dispatch.ahk
@@ -1003,6 +1007,8 @@ _LLM_Deps_State := "ready"
 #Include unit/ai/servers/test_local_server_ports_boundaries.ahk
 #Include unit/ai/servers/test_local_server_ports_resolution.ahk
 #Include unit/ai/servers/test_local_server_scan_contract.ahk
+#Include unit/ai/servers/local_models/test_models_owner_edges.ahk
+#Include unit/ai/servers/local_models/test_port_scan_edges.ahk
 #Include unit/ai/servers/test_local_server_fingerprint.ahk
 #Include unit/ai/servers/test_local_server_fingerprint_boundaries.ahk
 #Include unit/ai/servers/test_local_server_queue_timer.ahk
