@@ -100,7 +100,7 @@ function tokens(source, lua) {
 		// An operator read as one token: an appending assignment is one.
 		const value = word
 			? word[0]
-			: ([':=', '..', '.=', '+='].find((op) => source.startsWith(op, i)) ?? c);
+			: ([':=', '..', '.=', '+=', '=='].find((op) => source.startsWith(op, i)) ?? c);
 		out.push({ value, line: at });
 		i += value.length;
 	}

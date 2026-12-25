@@ -201,6 +201,7 @@ function assignments() {
 		[
 			[gap(1), flagged(2)],
 			['T = "Ergopti x"\nGui_Create(o, T)', flagged(2)],
+			['T == "Ergopti x"\nGui_Create(o, T)', lost],
 			[gap(8), flagged(9)],
 			[gap(9), lost],
 			['U := "Ergopti x"\nT := U\nGui_Create(o, T)', flagged(3)],
