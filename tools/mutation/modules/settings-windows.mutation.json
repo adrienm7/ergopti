@@ -1,0 +1,19 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "windows",
+			"mutate": [
+				"{ergoptia.windows}/settings/**/*.ahk",
+				"{ergoptia.windows}/onboarding/**/*.ahk",
+				"{ergoptia.windows}/apps/ui/**/*.ahk",
+				"{ergoptia.windows}/dictionary/menu_rows.ahk",
+				"packages/features/apps/src/windows/**/*.ahk",
+				"packages/features/dictionary/src/windows/**/*.ahk",
+				"packages/services/i18n/src/windows/**/*.ahk"
+			],
+			"tests": ["{ergoptia.windows}/tests/unit/**/*.ahk"]
+		}
+	],
+	"equivalents": []
+}
