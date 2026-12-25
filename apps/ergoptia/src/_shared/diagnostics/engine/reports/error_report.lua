@@ -47,9 +47,8 @@ local function first_line(text)
 	return (text:match("^([^\r\n]*)"))
 end
 
---- Checks the error record and returns it.
+--- Checks the error record.
 --- @param err table { kind, module, message, time, recent }
---- @return table
 local function checked(err)
 	if type(err) ~= "table" then error("error_report: the error must be a table", 3) end
 	if not M.KINDS[err.kind] then error("error_report: unknown kind " .. tostring(err.kind), 3) end
@@ -57,7 +56,6 @@ local function checked(err)
 		if type(err[field]) ~= "string" then error("error_report: " .. field .. " must be a string", 3) end
 	end
 	if type(err.recent) ~= "table" then error("error_report: recent must be a list", 3) end
-	return err
 end
 
 --- Builds the report of one error.

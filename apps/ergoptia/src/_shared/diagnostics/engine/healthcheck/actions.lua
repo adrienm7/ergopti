@@ -89,7 +89,6 @@ end
 local function valid_name(name, report)
 	if type(name) ~= "string" or #name > report.name_max_length then return false end
 	local prefix, suffix = report.name_prefix, report.name_suffix
-	if #name <= #prefix + #suffix then return false end
 	if name:sub(1, #prefix) ~= prefix or name:sub(-#suffix) ~= suffix then return false end
 	return name:sub(#prefix + 1, -#suffix - 1):match("^[A-Za-z0-9._%-]+$") ~= nil
 end

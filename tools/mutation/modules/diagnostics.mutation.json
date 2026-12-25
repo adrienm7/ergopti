@@ -2328,6 +2328,41 @@
 			"original": "session.closing",
 			"replacement": "false",
 			"reason": "The page of a closing window is ignored and no window opens meanwhile, so no other close reaches it during the deletion."
+		},
+		{
+			"file": "{ergoptia.linux}/diagnostics/engine/field_check/tray_check.lua",
+			"source": "return table.concat(labels, \"\\n\")",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"reason": "The signature is only compared between two readings of one menu, whose labels differ by whole words."
+		},
+		{
+			"file": "{ergoptia.shared}/diagnostics/engine/field_check/field_report.lua",
+			"source": "local encoded = assert(Json.encode(M.aggregate(opts)), \"field report: the aggregate does not encode\")",
+			"original": "\"field report: the aggregate does not encode\"",
+			"replacement": "\"\"",
+			"reason": "Encoding either returns text or raises its own error, so the message is never shown."
+		},
+		{
+			"file": "{ergoptia.shared}/diagnostics/engine/healthcheck/snapshot.lua",
+			"source": "if #issues <= max_lines then",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "At the bound the loop below copies the same lines."
+		},
+		{
+			"file": "{ergoptia.shared}/diagnostics/engine/healthcheck/snapshot.lua",
+			"source": "if #entries <= max_entries then return entries end",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "At the bound the loop below copies the same entries."
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/adapters/foreign_ledger_snapshot.lua",
+			"source": "stage = \"framing\" -- of this read",
+			"original": "stage = \"framing\"",
+			"replacement": "do end",
+			"reason": "The stage only names a failure, and a scan of a string cannot raise."
 		}
 	]
 }

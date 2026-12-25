@@ -43,6 +43,7 @@ return {
 	"tests.unit.diagnostics.engine.reports.test_issue_report_behaviour_contract",
 	"tests.unit.diagnostics.engine.reports.test_redact_behaviour_contract",
 	"tests.unit.diagnostics.engine.reports.test_snapshot_behaviour",
+	"tests.unit.diagnostics.engine.reports.test_snapshot_single_core",
 	"tests.unit.diagnostics.engine.test_adapter_errors_behaviour_contract",
 	"tests.unit.diagnostics.engine.test_control_driver_control_blame_contract",
 	"tests.unit.diagnostics.engine.test_control_driver_control_behaviour_contract",

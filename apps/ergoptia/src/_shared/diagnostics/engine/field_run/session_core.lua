@@ -61,7 +61,7 @@ end
 --- @return string|nil reason A declared refusal reason.
 --- @return string|nil echoed_id The request's own valid identifier, when it had one.
 function M.parse_request(spec, text, rules)
-	if type(text) ~= "string" or #text == 0 or #text > spec.max_request_bytes then return nil, "malformed" end
+	if type(text) ~= "string" or #text > spec.max_request_bytes then return nil, "malformed" end
 	local ok, request = pcall(Json.decode, text)
 	if not ok or type(request) ~= "table" then return nil, "malformed" end
 	local echoed = rules.is_request_id(request.request_id) and request.request_id or nil

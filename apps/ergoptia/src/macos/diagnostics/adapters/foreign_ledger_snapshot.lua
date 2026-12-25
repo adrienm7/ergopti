@@ -39,10 +39,8 @@ local function scan(scanner, bytes, final)
 				at = at - 1
 			end
 		elseif scanner.quoted then
-			if char == "'" then
-				if text:sub(at + 1, at + 1) == "'" then at = at + 1
-				else scanner.quoted = false end
-			end
+			-- A doubled quote closes and reopens the string, to the same effect
+			if char == "'" then scanner.quoted = false end
 		elseif char == "-" and text:sub(at + 1, at + 1) == "-" then
 			scanner.comment = true
 			at = at + 1
@@ -179,7 +177,7 @@ function M.advance(reader)
 						reader.chunks[#reader.chunks + 1] = bytes:sub(math.max(1, reader.offset - reader.at + 1))
 					end
 				end
-				stage = "framing"
+				stage = "framing" -- of this read
 				scan(reader.scanner, bytes, reader.at + count == target)
 				reader.at = reader.at + count
 				budget = budget - count

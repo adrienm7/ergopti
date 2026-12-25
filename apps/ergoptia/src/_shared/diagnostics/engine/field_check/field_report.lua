@@ -265,7 +265,6 @@ function M.aggregate(opts)
 	assert(type(accepted.steps) == "table", "field report: the accepted file lists no steps")
 	local points = {}
 	for _, entry in ipairs(summary.entries) do points[entry.step] = entry.points end
-	for _, item in ipairs(summary.not_run) do points[item.step] = item.points end
 	local steps, unfinished = {}, {}
 	for position, id in ipairs(accepted.steps) do
 		local file = string.format("%02d_%s.json", position, tostring(id))

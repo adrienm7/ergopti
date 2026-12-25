@@ -16,6 +16,57 @@ local ELLIPSIS = "\226\128\166"
 local CONTEXT = { home = "/home/zed", user = "zed", config_dir = "/home/zed/.config/app", case_insensitive = false }
 local LIMITS = { max_bytes = 1000, preview_head_lines = 2, preview_tail_lines = 2, preview_line_max_chars = 2 }
 
+--- Registers the cases that need no shared file.
+local function one_off_cases(helpers, Json)
+	helpers.describe("diagnostics engines: one-off edges", function()
+		helpers.it("logs no failure for a report the shortcut started", function()
+			local errors = {}
+			local logger = package.loaded["core.logger.engine.logger"]
+			local shortcut = require("diagnostics.engine.report_shortcut")
+			local recorded = logger and logger.error
+			if logger then logger.error = function(...) errors[#errors + 1] = { ... } end end
+			local press = shortcut.new({ now = function() return 0 end, repeat_ms = 1, report = function() end })
+			local started = press()
+			if logger then logger.error = recorded end
+			helpers.assert_eq(started, true)
+			helpers.assert_eq(errors, {})
+		end)
+
+		helpers.it("says which log it could not read", function()
+			local Host = require("diagnostics.engine.healthcheck.day_log")
+			local ok, err = pcall(Host.read_file, "/l", 10, function()
+				return { seek = function() return nil end, close = function() return true end }
+			end)
+			helpers.assert_eq(ok, false)
+			helpers.assert_contains(tostring(err), "today's log cannot be read: ")
+		end)
+
+		helpers.it("accepts an odd deadline", function()
+			local Core = require("diagnostics.engine.field_run.session_core")
+			local spec = { schema = 1, max_request_bytes = 1000, step_by_id = { a = { id = "a" } }, steps = { { id = "a" } },
+				deadline_seconds = { min = 1, default = 9, max = 99 } }
+			local request, reason = Core.parse_request(spec,
+				Json.encode({ schema = 1, request_id = "r", steps = { "a" }, deadline_seconds = 11 }),
+				{ is_request_id = function() return true end, allowed_key = function() return true end })
+			helpers.assert_nil(reason)
+			helpers.assert_eq(request.deadline_seconds, 11)
+		end)
+
+		helpers.it("blames the host that starts a session twice", function()
+			local Core = require("diagnostics.engine.field_run.session_core")
+			local Session = {}
+			Core.install(Session, { logger = helpers.make_logger_stub and helpers.make_logger_stub() or {}, log = "l" })
+			local session = setmetatable({ started = true }, { __index = Session })
+			local function inner() session:open_start("x") end
+			local function outer() inner() end
+			local ok, err = pcall(outer)
+			helpers.assert_eq(ok, false)
+			helpers.assert_contains(tostring(err), "engine_edges_behaviour_contract.lua:"
+				.. debug.getinfo(outer, "S").linedefined .. ": the field run session")
+		end)
+	end)
+end
+
 return function(helpers, shared_root)
 	local Json = require("core.text.engine.json")
 	local handle = assert(io.open(shared_root .. "/diagnostics/data/redaction.json", "rb"))
@@ -60,4 +111,6 @@ return function(helpers, shared_root)
 			helpers.assert_eq(first, "# " .. name .. " diagnostics")
 		end)
 	end)
+
+	one_off_cases(helpers, Json)
 end
