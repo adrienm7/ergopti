@@ -450,8 +450,7 @@ end
 --- Returns true when the mods table contains the sentinel "none" value
 --- (regardless of position), indicating the shortcut is disabled.
 local function mods_has_none(mods)
-		if not mods then return false end
-		for _, m in ipairs(mods) do if m == "none" then return true end end
+				for _, m in ipairs(mods) do if m == "none" then return true end end
 		return false
 end
 
@@ -464,7 +463,7 @@ local function format_shortcut_title(action, mods, none_label, mod_label)
 		if type(mods) ~= "table" then
 				return LabelValue.compose(i18n.get, action, i18n.get("common.disabled"))
 		end
-		if not mods or mods_has_none(mods) then
+		if mods_has_none(mods) then
 				return LabelValue.compose(i18n.get, action, i18n.get("common.disabled"))
 		elseif #mods == 0 then
 				return LabelValue.compose(i18n.get, action, none_label)
@@ -1448,13 +1447,12 @@ local function create_menu(deps)
 						local my_generation = activation_generation
 						local activation_backend = state.llm_backend
 						local target_enabled = not state.llm_enabled
-						local activation_terminal = false
 						local activation_published = false
 						local attempt = { phase = nil, bootstrap_result = nil }
 						local captured_source = { backend = activation_backend, model = state.llm_model,
 							origin = OllamaEndpoint.get_base_url(), generation = my_generation }
-						local source_backend_ok, source_backend = xpcall(llm_mod.get_backend, debug.traceback)
-						local source_model_ok, source_model = xpcall(llm_mod.get_current_model, debug.traceback)
+						local _, source_backend = xpcall(llm_mod.get_backend, debug.traceback)
+						local _, source_model = xpcall(llm_mod.get_current_model, debug.traceback)
 						local start_durable, request_admission
 						local token
 
@@ -1524,9 +1522,7 @@ local function create_menu(deps)
 						--- @param expected boolean|nil True when the user gets an error
 						---   that names the fix: a warning, not an unexplained failure.
 						local function compensate_activation(reason, expected)
-								if activation_terminal then return false end
-								activation_terminal = true
-								if token ~= nil then activation_controller.complete(token) end
+								activation_controller.complete(token)
 								if expected == true then
 										Logger.warn(LOG, "LLM activation stopped (%s); restoring disabled state.",
 											tostring(reason))
@@ -1544,8 +1540,7 @@ local function create_menu(deps)
 						end
 
 						local function activation_is_current(authorization)
-								return activation_terminal ~= true
-									and my_generation == activation_generation
+								return my_generation == activation_generation
 									and state.llm_backend == activation_backend
 									and state.llm_enabled == true
 									and activation_controller.is_current(token, authorization)
@@ -1554,11 +1549,10 @@ local function create_menu(deps)
 						local function preflight_is_current(authorization, repair_authority)
 							if repair_authority == true and attempt.phase ~= "repair" then return false end
 							local pause_ok, live_paused = xpcall(deps.script_control.is_paused, debug.traceback)
-							local backend_ok, runtime_backend = xpcall(llm_mod.get_backend, debug.traceback)
-							local model_ok, runtime_model = xpcall(llm_mod.get_current_model, debug.traceback)
-							local blocked = source_backend_ok ~= true or source_model_ok ~= true
-								or backend_ok ~= true or model_ok ~= true
-								or type(source_model) ~= "string" or source_backend ~= captured_source.backend
+							local _, runtime_backend = xpcall(llm_mod.get_backend, debug.traceback)
+							local _, runtime_model = xpcall(llm_mod.get_current_model, debug.traceback)
+							-- A raising getter answers its traceback, which matches no captured identity
+							local blocked = type(source_model) ~= "string" or source_backend ~= captured_source.backend
 								or runtime_backend ~= source_backend or runtime_model ~= source_model
 							for _, owner in ipairs({ prediction_locks, switcher, BackendPanel, settings_mgr, profiles_mgr }) do
 								local ok, idle = xpcall(owner.scope_idle, debug.traceback)
@@ -1570,12 +1564,11 @@ local function create_menu(deps)
 							blocked = blocked or startup_ok ~= true or startup_idle ~= true
 								or core_ok ~= true or core_idle ~= true
 							return pause_ok == true and type(live_paused) == "boolean"
-								and activation_terminal ~= true
 								and activation_controller.is_current(token, authorization)
 								and EnableAdmission.current(captured_source, {
 									backend = state.llm_backend, model = state.llm_model,
 									origin = OllamaEndpoint.get_base_url(), generation = activation_generation,
-									enabled = state.llm_enabled, paused = pause_ok == true and live_paused,
+									enabled = state.llm_enabled, paused = live_paused,
 									blocked = blocked,
 								})
 						end
@@ -1583,13 +1576,11 @@ local function create_menu(deps)
 						local function retire_stale_admission()
 							local authorization = activation_controller.capture(token)
 							if authorization ~= nil and activation_controller.is_current(token, authorization) then
-								activation_terminal = true
 								activation_controller.complete(token)
 							end
 						end
 
 						local function refuse_admission(reason)
-							activation_terminal = true
 							if activation_controller.complete(token) ~= true then return false end
 							Logger.warn(LOG, "AI remains disabled: %s.", tostring(reason))
 							return offer_unreachable_ollama(false, true)
@@ -1597,7 +1588,6 @@ local function create_menu(deps)
 
 						request_admission = function()
 							local authorization = activation_controller.capture(token)
-							if authorization == nil then return false end
 							if not preflight_is_current(authorization) then
 								retire_stale_admission()
 								return false
@@ -1638,7 +1628,7 @@ local function create_menu(deps)
 
 						local function dispatch_requirements()
 								local authorization = activation_controller.capture(token)
-								if authorization == nil or not activation_is_current(authorization) then
+								if not activation_is_current(authorization) then
 										return false
 								end
 								attempt.phase = "requirements"
@@ -1663,7 +1653,6 @@ local function create_menu(deps)
 										}
 										if dispatching then return true end
 										if not activation_is_current(authorization) then return true end
-										activation_terminal = true
 										activation_controller.complete(token)
 										publish_activation_once()
 										return true
@@ -1685,7 +1674,6 @@ local function create_menu(deps)
 												return true
 										end
 										if reason == OllamaEndpoint.UNREACHABLE then return settle_unreachable() end
-										activation_terminal = true
 										activation_controller.complete(token)
 										return true
 								end
@@ -1713,7 +1701,6 @@ local function create_menu(deps)
 										return compensate_activation("requirements dispatch refused")
 								end
 								if terminal_success then
-										activation_terminal = true
 										activation_controller.complete(token)
 										return publish_activation_once()
 								end
@@ -1726,7 +1713,6 @@ local function create_menu(deps)
 										if terminal_cancel_reason == OllamaEndpoint.UNREACHABLE then
 												return settle_unreachable()
 										end
-										activation_terminal = true
 										activation_controller.complete(token)
 										return true
 								end
@@ -1735,20 +1721,18 @@ local function create_menu(deps)
 
 						local function finish_activation()
 								local authorization = activation_controller.capture(token)
-								if authorization == nil or not activation_is_current(authorization) then
+								if not activation_is_current(authorization) then
 										Logger.debug(LOG, "Discarding stale LLM activation completion.")
 										return false
 								end
 								if state.llm_model and state.llm_model ~= "" then
 										return dispatch_requirements()
 								end
-								activation_terminal = true
 								activation_controller.complete(token)
 								return publish_activation_once()
 						end
 
 						local function resume_attempt(_, resumed_from_pause)
-								if activation_terminal then return true end
 								if my_generation ~= activation_generation
 									or state.llm_backend ~= activation_backend
 									or (attempt.phase ~= "preflight" and attempt.phase ~= "repair"
@@ -1757,7 +1741,6 @@ local function create_menu(deps)
 										-- supersede this activation without going through this
 										-- menu closure.  Settle the stale token so it cannot block
 										-- a later explicit enable or a pause rollback.
-										activation_terminal = true
 										return activation_controller.complete(token) == true
 								end
 								if attempt.phase == "committed" then
@@ -1778,7 +1761,6 @@ local function create_menu(deps)
 										if attempt.bootstrap_result ~= true then
 												return compensate_activation("runtime bootstrap reported failure")
 										end
-										attempt.phase = "requirements"
 										return finish_activation()
 								end
 								if attempt.phase == "requirements" then
@@ -1786,7 +1768,6 @@ local function create_menu(deps)
 										if type(requirements_terminal) == "table" then
 												attempt.requirements_terminal = nil
 												if requirements_terminal.success == true then
-														activation_terminal = true
 														if activation_controller.complete(token) ~= true then return false end
 														return publish_activation_once()
 												end
@@ -1794,7 +1775,6 @@ local function create_menu(deps)
 														return settle_unreachable()
 												end
 												if requirements_terminal.reason ~= "stale" then
-														activation_terminal = true
 														return activation_controller.complete(token) == true
 												end
 												attempt.requirements_stale = true
@@ -1834,7 +1814,7 @@ local function create_menu(deps)
 													attempt.bootstrap_result = ok == true
 													if bootstrap_dispatching then return true end
 													local authorization = activation_controller.capture(token)
-													if authorization ~= nil and activation_is_current(authorization) then
+													if activation_is_current(authorization) then
 															return resume_attempt(token, false)
 													end
 													return true
