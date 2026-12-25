@@ -122,6 +122,9 @@ _UpdSchedRef_Records() {
 	Due := UpdateSchedule_NextDue(1700000000, 0, 86400, Map("last_check_at", 1700000000))
 	AssertEqual(UpdateSchedule_NextDue(1700000000, 0, 86400, Map("last_check_at", 1700000000, "seed", "")).DueAt, Due.DueAt,
 		"without a seed, the delay is the one of an empty seed")
+	Mixed := UpdateSchedule_SanitizeState(Map("last_check_at", 5, "last_success_at", "yesterday"))
+	AssertEqual("last_success_at", Mixed.Dropped[1], "a success without a time is forgotten")
+	AssertEqual(1, Mixed.State.Count)
 	Whole := UpdateSchedule_SanitizeState(7)
 	AssertEqual(1, Whole.Dropped.Length)
 	AssertEqual("check_state", Whole.Dropped[1], "a record that is no record is dropped whole")

@@ -75,6 +75,24 @@ _UpdPau_Told() {
 Test("Pause notices: the end of a pause tells each stopped install (pause-notices)",
 	() => UpdaterRequests_Fresh(_UpdPau_Told))
 
+; Two ends of a pause close together: the notices are shown by one of them.
+_UpdPau_TwoEnds() {
+	Notices := UpdaterNotices(), Seen := {Outer: "unset", Inner: "unset"}
+	_UpdPau_Queue(1)
+	Meanwhile(Key) {
+		t.DeleteProp("Call")
+		Seen.Inner := Updater_OnSuspendResume(Notices, false)
+		return Key
+	}
+	Log := UpdaterLog_Of(() => UpdaterDouble_During([t, Meanwhile], () => Seen.Outer := Updater_OnSuspendResume(Notices, false)))
+	AssertEqual("[INFO] [Updater] Surfaced 1 manual update request(s) cancelled by suspend.`n", Log)
+	AssertEqual(true, Seen.Inner)
+	AssertEqual(false, Seen.Outer, "nothing was left to show")
+	AssertEqual(1, Notices.Seen.Length)
+}
+Test("Pause notices: two ends of a pause show each notice once (pause-notices)",
+	() => UpdaterRequests_Fresh(_UpdPau_TwoEnds))
+
 _UpdPau_Interrupted() {
 	global _UpdaterPauseGeneration
 	Seen := 0, Stop := 2

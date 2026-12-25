@@ -42,9 +42,9 @@ global _TUAS_AtStart := [
 	["UpdaterMenuRebuildPending", _UpdaterMenuRebuildPending],
 	["UpdaterPendingReleaseNotification", _UpdaterPendingReleaseNotification],
 	["UpdaterBackgroundOwner", _UpdaterBackgroundOwner], ["UpdaterListDiskLoaded", _UpdaterListDiskLoaded],
-	["UpdaterListDiskEntry", _UpdaterListDiskEntry]
+	["UpdaterListDiskEntry", _UpdaterListDiskEntry], ["ReleaseInstallCurrent", _ReleaseInstallCurrent]
 ]
-global _TUAS_TextsAtStart := [_UpdaterRecoveryPublishTarget, UPDATER_LAST_NOTIFIED_TAG, _UpdaterListCacheDir]
+global _TUAS_TextsAtStart := [_UpdaterRecoveryPublishTarget, UPDATER_LAST_NOTIFIED_TAG, _UpdaterListCacheDir, _ReleaseInstallTag]
 
 _TUAS_NothingUnderWay() {
 	for Fact in _TUAS_AtStart

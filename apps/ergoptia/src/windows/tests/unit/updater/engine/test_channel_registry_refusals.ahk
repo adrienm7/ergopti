@@ -122,6 +122,8 @@ _UpdChanRef_Questions() {
 	AssertEqual(1, UpdateChannels_NewerElsewhere([Map("tag", "v1.0.0", "published_at", ""), Dev], "main", "v1.0.0").Length)
 	Same := Map("tag", "v1.0.1-dev.1", "published_at", "2026-01-01T00:00:00Z")
 	AssertEqual(0, UpdateChannels_NewerElsewhere([Again, Same], "main", "v1.0.0").Length, "published together is not newer")
+	Foreign := Map("tag", "website", "published_at", "2026-01-03T00:00:00Z")
+	AssertEqual(1, UpdateChannels_NewerElsewhere([Foreign, Again, Dev], "main", "v1.0.0").Length, "a tag of no channel is not the installed build")
 }
 Test("Update channels: a question without a list or a channel has no answer", _UpdChanRef_Questions)
 
