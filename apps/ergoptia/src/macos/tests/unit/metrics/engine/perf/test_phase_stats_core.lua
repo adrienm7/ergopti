@@ -8,3 +8,4 @@
 --- ==============================================================================
 
 require("tests.lua.metrics.phase_stats_core_contract").register(require("tests.helpers"))
+require("tests.lua.metrics.perf_rules_contract").register(require("tests.helpers"))
