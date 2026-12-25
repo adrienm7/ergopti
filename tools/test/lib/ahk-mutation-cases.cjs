@@ -15,7 +15,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { judging, readSteps, refusedLine } = require('../../mutation/ahk-batch.cjs');
+const { judging, openMutants, readSteps, refusedLine } = require('../../mutation/ahk-batch.cjs');
 const {
 	instrument,
 	readLogs,
@@ -239,6 +239,27 @@ function checkBatches() {
 	assert.equal(readSteps('7\tstarted\n7\tdamaged\n').stopped, 7, 'damaged memory settles nothing');
 	assert.equal(refusedLine('Z:\\a.ahk (41) : ==> Missing operand.'), 41);
 	assert.equal(refusedLine('ready'), null);
+	const after = (result) =>
+		openMutants(
+			{ woven: [0, 1, 2, 3, 5], owners: [undefined, [1, 2, 3]] },
+			{ states: new Map(), stopped: null, refusedLine: null, output: '', ...result }
+		);
+	assert.deepEqual(
+		after({ states: new Map([[1, 'killed']]), stopped: 3 }),
+		[[1, 3, 5]],
+		'the mutant that ended the process is left out'
+	);
+	assert.deepEqual(
+		after({ refusedLine: 2 }),
+		[[0, 5], [1, 2], [3]],
+		'the refused line is searched'
+	);
+	assert.deepEqual(
+		after({ refusedLine: 1 }),
+		[[], [0, 1, 2], [3, 5]],
+		'a refused line no mutant is known for condemns none of them'
+	);
+	assert.deepEqual(openMutants({ woven: [4], owners: [] }, { refusedLine: 1 }), [[]]);
 	assert.match(judging('A()\nRunTests()\n'), /^A\(\)\nMutationJudge\(\)\n/);
 	assert.throws(() => judging('A()'), /RunTests/);
 

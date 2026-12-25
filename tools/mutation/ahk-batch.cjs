@@ -25,15 +25,17 @@ const path = require('node:path');
 const wine = require('../test/lib/wine-host.cjs');
 const { runScript } = require('./ahk-process.cjs');
 const { SWITCH, VARIABLE, weave } = require('./ahk-weave.cjs');
+const { KillOrder } = require('./kill-order.cjs');
 
 const START = '\nRunTests()';
-// A mutant silent for this long, beyond its tests' own time, runs for ever.
-const SILENCE_MS = 12000;
-const PATIENCE = 6;
+// A mutant silent for this long, beyond its tests' own time, seems to run for ever.
+// It is only set aside: its own process, far more patient, gives the verdict.
+const SILENCE_MS = 5000;
+const PATIENCE = 3;
 const LOADING_MS = 120000;
 // Mutants judged by one process, and the test time each may take there.
 const BATCH = 250;
-const BATCH_TEST_MS = 4000;
+const BATCH_TEST_MS = 2000;
 const QUOTED_OUTPUT = 300;
 
 /** The runner's own code; it reads « number, test ordinals » lines and writes « number, state » lines. */
@@ -65,6 +67,19 @@ MutationPasses(Entry) {
 		Passed := false
 	return Passed && _TestResidueLeft(ResidueMark, _TestResidueHeld()) == ""
 }
+; The tests of a mutant, those that killed another one lately first.
+MutationOrder(Ordinals, Killers) {
+	Own := Map(), Order := []
+	for Ordinal in Ordinals
+		Own[Ordinal] := true
+	for Killer in Killers
+		if Own.Has(Killer)
+			Order.Push(Killer), Own.Delete(Killer)
+	for Ordinal in Ordinals
+		if Own.Has(Ordinal)
+			Order.Push(Ordinal)
+	return Order
+}
 MutationJudge() {
 	global _TEST_RUN_STARTED
 	_TEST_RUN_STARTED := true
@@ -80,6 +95,7 @@ MutationJudge() {
 	; Twice: a test that passes only once cannot judge several mutants.
 	for Entry in Tests
 		Usable.Push(IsObject(Entry) && MutationPasses(Entry) && MutationPasses(Entry))
+	Killers := []
 	MutationTell("ready")
 	for Index, Good in Usable
 		if !Good
@@ -89,7 +105,7 @@ MutationJudge() {
 			continue
 		Fields := StrSplit(Line, "\`t"), Number := Integer(Fields[1]), State := "survived"
 		MutationTell(Number . "\`tstarted")
-		for Ordinal in StrSplit(Fields[2], ",") {
+		for Ordinal in MutationOrder(StrSplit(Fields[2], ","), Killers) {
 			if !Usable[Integer(Ordinal)]
 				continue
 			Entry := Tests[Integer(Ordinal)]
@@ -111,6 +127,12 @@ MutationJudge() {
 			}
 			if Red {
 				State := "killed"
+				for At, Killer in Killers
+					if Killer == Ordinal {
+						Killers.RemoveAt(At)
+						break
+					}
+				Killers.InsertAt(1, Ordinal)
 				break
 			}
 		}
@@ -211,6 +233,7 @@ class BatchJudge {
 	/** @param {object} parts session, roots, tree, suite, runner, reaching and each of the lane. */
 	constructor(parts) {
 		Object.assign(this, parts);
+		this.order = new KillOrder();
 	}
 
 	/**
@@ -223,7 +246,7 @@ class BatchJudge {
 	async settle(jobs, record, deadline) {
 		const files = new Map();
 		for (const job of jobs)
-			if (this.quickest(job.mutant).length > 0)
+			if (this.likeliest(job.mutant).length > 0)
 				files.set(job.mutant.file, [...(files.get(job.mutant.file) || []), job]);
 		const batches = [...files.values()].flatMap((list) =>
 			Array.from({ length: Math.ceil(list.length / BATCH) }, (_, index) =>
@@ -231,23 +254,31 @@ class BatchJudge {
 			)
 		);
 		await this.each(batches, async (batch, worker) => {
-			let left = batch;
+			const left = [batch];
 			while (left.length > 0 && !(deadline && Date.now() > deadline))
-				left = await this.settleOnce(worker, left, record);
+				left.unshift(...(await this.settleOnce(worker, left.shift(), record)));
 		});
 	}
 
-	/** The tests entering a mutant's function, quickest first, within a batch's time. */
-	quickest(mutant) {
-		let spent = 0;
-		return [...this.reaching(mutant)[0]]
-			.sort((left, right) => left.ms - right.ms)
-			.filter(({ ms }, index) => (spent += ms) <= BATCH_TEST_MS || index === 0);
+	/**
+	 * The tests entering a mutant's function, the nearest first, within a batch's
+	 * time. A test too long for it leaves its place to the next ones.
+	 */
+	likeliest(mutant) {
+		const sorted = this.order.sort(mutant.file, this.reaching(mutant)[0], (test) => test);
+		let left = BATCH_TEST_MS;
+		const fitting = sorted.filter(({ ms }) => {
+			if (ms > left) return false;
+			left -= ms;
+			return true;
+		});
+		return fitting.length > 0 ? fitting : sorted.slice(0, 1);
 	}
 
 	/**
-	 * Runs one process. The mutant that ends it is left out and the ones after it
-	 * are returned for another process, as are those one script cannot hold.
+	 * Runs one process, and returns the lists of mutants other processes can
+	 * still judge. The mutant that ended it is left out, as is the one the
+	 * script does not load with.
 	 */
 	async settleOnce(worker, jobs, record) {
 		const cloth = weave(
@@ -256,8 +287,10 @@ class BatchJudge {
 		);
 		const result = await this.run(worker, jobs, cloth);
 		for (const [number, state] of result.states) record(jobs[number - 1], state);
-		const again = [...cloth.full, ...openMutants(cloth, result)];
-		return again.length < jobs.length ? again.map((index) => jobs[index]) : [];
+		const lists = [cloth.full, ...openMutants(cloth, result)];
+		return lists
+			.filter((list) => list.length > 0 && list.length < jobs.length)
+			.map((list) => list.map((index) => jobs[index]));
 	}
 
 	/** Writes the woven source and its runner, and runs them once. */
@@ -265,7 +298,7 @@ class BatchJudge {
 		const [{ mutant }] = jobs;
 		const tests = new Map();
 		const mutants = woven.map((index) => {
-			const list = this.quickest(jobs[index].mutant);
+			const list = this.likeliest(jobs[index].mutant);
 			for (const test of list) if (!tests.has(test)) tests.set(test, tests.size);
 			return { number: index + 1, tests: list.map((test) => tests.get(test)) };
 		});
@@ -294,18 +327,28 @@ class BatchJudge {
 	}
 }
 
-/** The woven mutants another process can still judge after one ended. */
+/** The two halves of a list, or nothing of a single mutant: it is judged alone. */
+function halves(list) {
+	const middle = Math.ceil(list.length / 2);
+	return list.length > 1 ? [list.slice(0, middle), list.slice(middle)] : [];
+}
+
+/**
+ * The woven mutants another process can still judge after one ended, as the
+ * lists to run. One mutant the script does not load with never condemns the
+ * others: its line names a few, and halves of those find it.
+ */
 function openMutants({ woven, owners }, { states, stopped, refusedLine: line, output }) {
 	if (line !== null) {
 		const guilty = new Set(owners[line - 1] || woven);
-		return woven.filter((index) => !guilty.has(index));
+		return [woven.filter((index) => !guilty.has(index)), ...halves([...guilty])];
 	}
 	if (woven.length > 0 && states.size === 0 && stopped === null) {
 		const said = output.trim().slice(-QUOTED_OUTPUT);
 		console.log(`  windows: a batch of ${woven.length} mutants judged none: ${said}`);
-		return [];
+		return halves(woven);
 	}
-	return woven.filter((index) => !states.has(index + 1) && index + 1 !== stopped);
+	return [woven.filter((index) => !states.has(index + 1) && index + 1 !== stopped)];
 }
 
-module.exports = { BatchJudge, judging, readSteps, refusedLine };
+module.exports = { BatchJudge, judging, openMutants, readSteps, refusedLine };
