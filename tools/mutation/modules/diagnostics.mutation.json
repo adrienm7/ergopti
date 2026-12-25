@@ -2307,6 +2307,153 @@
 			"original": "true",
 			"replacement": "false",
 			"reason": "{1} has no Lua pattern magic, so plain and pattern search find the same text"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/engine/field_check/log_signals.lua",
+			"source": "for line in tostring(text or \"\"):gmatch(\"[^\\n]+\") do",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The fallback text only replaces a nil input, and neither an empty string nor 'mutated' has a line matching a summary pattern, so parse_summary returns nil either way."
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/engine/field_check/probes.lua",
+			"source": "return type(value) == \"string\" and value:lower():find(\"ergopti\", 1, true) ~= nil",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The argument is find's plain flag and the needle 'ergopti' has no pattern magic character, so plain and pattern searches match identically."
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/engine/field_run/field_run.lua",
+			"source": "local _, resume = pcall(Json.decode, text or \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The fallback only replaces a nil text; neither value decodes to a table, and the decode error message is discarded by the type(resume) ~= 'table' refusal."
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/engine/field_run/field_run.lua",
+			"source": "local _, running = pcall(Json.decode, running_text or \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The fallback only replaces a nil running_text; neither value decodes to a table, and type(running) ~= 'table' refuses both with the same warning."
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/engine/hid_diagnostic_mailbox.lua",
+			"source": "local KIND_PREVIEW_PROVIDER = \"preview_provider\"",
+			"original": "\"preview_provider\"",
+			"replacement": "\"\"",
+			"reason": "The private constant is only compared with itself and stays distinct from 'dynamic_resolver'; its text is never emitted."
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/engine/hid_diagnostic_mailbox.lua",
+			"source": "local KIND_DYNAMIC_RESOLVER = \"dynamic_resolver\"",
+			"original": "\"dynamic_resolver\"",
+			"replacement": "\"\"",
+			"reason": "The private constant is only stored in records and told apart from 'preview_provider'; its text is never emitted."
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/engine/reports/crash_reporter.lua",
+			"source": "local stack_trace = tostring(err or \"\"):match(\"\\n(.+)$\") or \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The fallback only applies when err is nil or false, and neither '' nor 'mutated' contains a newline, so the match yields nil and stack_trace is '' either way."
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/engine/reports/snapshot.lua",
+			"source": "local SOURCE_DIR = NativePath.dirname((debug.getinfo(1, \"S\").source:gsub(\"^@\", \"\"))) or \".\"",
+			"original": "\".\"",
+			"replacement": "\"\"",
+			"reason": "The module is required by its dotted name, so its source path always contains a directory separator and dirname never returns nil."
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/engine/reports/snapshot.lua",
+			"source": "if type(state) ~= \"table\" then return nil, nil end",
+			"original": "nil, nil",
+			"replacement": "nil",
+			"reason": "The only caller assigns both results to two locals, which are nil whether one or two nils are returned."
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/adapters/boot_fatal.lua",
+			"source": "local text = tostring(value == nil and \"\" or value)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Every caller of single_line passes a non-nil value (stage, detail and message are defaulted first, and ipairs never yields nil), so the nil branch is unreachable."
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/adapters/event_provenance.lua",
+			"source": "elseif field == \"PID\" then",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "The only other fields are 'PID' and 'adapter' and their latches are read nowhere else, so swapping which variable holds which latch changes nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/adapters/field_run_ports.lua",
+			"source": "local source = debug.getinfo(1, \"S\").source or \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "debug.getinfo(1, 'S').source is always a string for a Lua function, so the fallback is never taken."
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/adapters/foreign_ledger_snapshot.lua",
+			"source": "at = at + 1",
+			"original": "at = at + 1",
+			"replacement": "do end",
+			"reason": "This skips the second dash of a comment; left in place it is read inside the comment where only a newline has an effect, and absolute commit offsets (processed + at) are unchanged."
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/adapters/foreign_ledger_snapshot.lua",
+			"source": "stage = \"framing\"",
+			"original": "stage = \"framing\"",
+			"replacement": "do end",
+			"reason": "Applies to the SECOND occurrence only (end of the hash pass): every path reaching it has just executed the first assignment of the same value after scanning, with no other assignment between."
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/field_check/field_report_progress.lua",
+			"source": "if not running() then return end",
+			"original": "not running()",
+			"replacement": "false",
+			"reason": "reopen() is only called from ask_stop's callback right after that callback returned on not running(), with nothing run in between."
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/field_check/field_report_window.lua",
+			"source": "if view ~= nil then",
+			"original": "view ~= nil",
+			"replacement": "true",
+			"reason": "close_window only runs while _webview holds the view the builder handed to on_webview_created, which the builder never calls with nil."
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/field_check/init.lua",
+			"source": "local source = debug.getinfo(1, \"S\").source",
+			"original": "1",
+			"replacement": "2",
+			"reason": "coverage() is local and only reached as env.coverage() from run_field_report in the same file (not a tail call), so level 2 reports the same source."
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/appleevents.lua",
+			"source": "owner.process_creating = true",
+			"original": "owner.process_creating = true",
+			"replacement": "do end",
+			"reason": "process_creating is only read by retry() after its preparing guard, and preparing stays true for the whole window in which the flag is true."
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/helpers.lua",
+			"source": "return \"unknown\"",
+			"original": "\"unknown\"",
+			"replacement": "nil",
+			"reason": "The only consumer is H.read_permission, which turns a nil reader answer into 'unknown' with its `or \"unknown\"`."
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/helpers.lua",
+			"source": "input_monitoring = function() return \"unknown\" end,",
+			"original": "\"unknown\"",
+			"replacement": "nil",
+			"reason": "The only consumer is H.read_permission, which turns a nil reader answer into 'unknown' with its `or \"unknown\"`."
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/helpers.lua",
+			"source": "if type(remap) ~= \"table\" or type(remap.guardian_state) ~= \"function\" then return \"unknown\" end",
+			"original": "\"unknown\"",
+			"replacement": "nil",
+			"reason": "The only consumer is H.read_permission, which turns a nil reader answer into 'unknown' with its `or \"unknown\"`."
 		}
 	]
 }

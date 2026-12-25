@@ -1,20 +1,14 @@
---- _shared/tests/lua/diagnostics/engine_survivors_behaviour_contract.lua
+--- _shared/tests/lua/diagnostics/healthcheck_share/edges_behaviour_contract.lua
 
 --- ==============================================================================
---- MODULE: Diagnostic Engine Edge Behaviour
+--- MODULE: Sharing And Log Edge Behaviour
 --- DESCRIPTION:
---- Edges of the shared diagnostic engines that no other contract drives: the
---- refusal of an undeclared verdict, the blame of a second session start, the
---- page rows only the sharing projection refuses, and the closing of every file
---- the snapshot reads.
+--- The page rows only the sharing projection refuses, the closing of every file
+--- the snapshot reads, the day log failure, the shortcut log and the process log.
 --- ==============================================================================
 
 -- Set by the entry point below, before any case is registered.
 local helpers
-
-local Core = require("diagnostics.engine.field_run.session_core")
-
-local FieldReport = require("diagnostics.engine.field_check.field_report")
 
 local Share = require("diagnostics.engine.healthcheck.share")
 
@@ -23,45 +17,6 @@ local Snapshot = require("diagnostics.engine.healthcheck.snapshot")
 local DayLog = require("diagnostics.engine.healthcheck.day_log")
 
 local RuntimeLog = require("diagnostics.engine.runtime_log")
-
-local Json = require("core.text.engine.json")
-
---- Registers the "field run and field report edges" cases.
-local function describe_field_edges()
-	helpers.describe("field run and field report edges", function()
-		helpers.it("names the verdict it does not declare", function()
-			local made = FieldReport.summary({ results = { { step = "a", verdict = "odd" } }, not_run = {},
-				done = { request_id = "r1" }, dir = "/d" })
-			local err = tostring(helpers.assert_throws(function()
-				FieldReport.format_text(made, function(key) return key end, function() return nil end)
-			end))
-			helpers.assert_contains(err, "field report: undeclared verdict odd")
-		end)
-
-		helpers.it("accepts an odd deadline and blames a second start two frames up", function()
-			local spec = { schema = 1, max_request_bytes = 200, steps = { { id = "a" } },
-				step_by_id = { a = { id = "a" } }, deadline_seconds = { min = 30, max = 60, default = 40 } }
-			local rules = { is_request_id = function() return true end, allowed_key = function() return true end,
-				all_steps = "all" }
-			local request = Core.parse_request(spec,
-				Json.encode({ schema = 1, request_id = "r1", steps = { "a" }, deadline_seconds = 31 }), rules)
-			helpers.assert_eq(request.deadline_seconds, 31)
-
-			local Session = {}
-			Session.__index = Session
-			Core.install(Session, {})
-			local session = setmetatable({ started = true }, Session)
-			local line
-			local function start() session:open_start("no folder") end
-			local function caller()
-				line = debug.getinfo(1, "l").currentline + 1
-				start()
-			end
-			local err = tostring(helpers.assert_throws(caller))
-			helpers.assert_contains(err, "engine_survivors_behaviour_contract.lua:" .. line .. ":")
-		end)
-	end)
-end
 
 --- @param row table One page record.
 --- @param values table Reasons the sharing rule declares.
@@ -162,6 +117,5 @@ end
 
 return function(context)
 	helpers = context
-	describe_field_edges()
 	describe_sharing_edges()
 end
