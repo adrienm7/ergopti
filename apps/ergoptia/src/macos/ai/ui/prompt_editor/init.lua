@@ -76,7 +76,6 @@ local function new_context(existing, on_save)
 		epoch = _context_serial,
 		on_save = on_save,
 		profile_id = profile_id,
-		settled = false,
 		saving = false,
 		javascript_failures = {},
 		payload = {
@@ -262,7 +261,7 @@ function M.open(existing, on_save)
 		end
 		local active = _active_context
 		if not active or not message_matches(body, active) then return end
-		if window.rollback_pending or active.settled then
+		if window.rollback_pending then
 			-- A refused native delete leaves this exact page visible. Its queued
 			-- Save/Cancel may retry cleanup without persisting again; a retired
 			-- bridge whose window already closed owns no further actions.
@@ -272,7 +271,6 @@ function M.open(existing, on_save)
 		end
 
 		if body.action == "cancel" then
-			active.settled = true
 			close_window(window)
 		elseif body.action == "save" then
 			if active.saving then return end
@@ -300,7 +298,6 @@ function M.open(existing, on_save)
 				report_save_failure()
 				return
 			end
-			active.settled = true
 			if _active_context == active then close_window(window) end
 		end
 	end
