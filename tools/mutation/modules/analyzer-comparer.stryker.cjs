@@ -114,7 +114,7 @@ const config = {
 	clearTextReporter: { allowColor: false, logTests: false, maxTestsToLog: 0 },
 	jsonReporter: { fileName: path.join('reports', `analyzer-comparer-${name}.json`) },
 	thresholds: { break: 100, low: 100, high: 100 },
-	timeoutMS: 30000,
+	timeoutMS: 60000,
 	concurrency: Number(process.env.JOBS || 4),
 	tempDirName: path.join('.stryker-tmp', name),
 	cleanTempDir: true,
