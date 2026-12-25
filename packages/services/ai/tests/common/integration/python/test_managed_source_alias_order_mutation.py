@@ -1,4 +1,4 @@
-# packages/services/ai/tests/common/python/unit/test_managed_source_alias_order_mutation.py
+# packages/services/ai/tests/common/integration/python/test_managed_source_alias_order_mutation.py
 
 """Pin how early a managed source alias refuses, and what it keeps on exit."""
 

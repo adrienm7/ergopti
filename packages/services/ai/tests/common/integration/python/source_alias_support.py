@@ -1,4 +1,4 @@
-# packages/services/ai/tests/common/python/unit/source_alias_support.py
+# packages/services/ai/tests/common/integration/python/source_alias_support.py
 
 """Load the source alias owner and hold the layout its mutation tests share."""
 

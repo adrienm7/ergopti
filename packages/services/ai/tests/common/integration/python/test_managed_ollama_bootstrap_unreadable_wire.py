@@ -1,4 +1,4 @@
-# packages/services/ai/tests/common/python/unit/test_managed_ollama_bootstrap_unreadable_wire.py
+# packages/services/ai/tests/common/integration/python/test_managed_ollama_bootstrap_unreadable_wire.py
 
 """An unreadable session wire is refused as the session, not as the policy.
 

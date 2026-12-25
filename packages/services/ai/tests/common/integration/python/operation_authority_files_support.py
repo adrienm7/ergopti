@@ -1,4 +1,4 @@
-# packages/services/ai/tests/common/python/unit/operation_authority_files_support.py
+# packages/services/ai/tests/common/integration/python/operation_authority_files_support.py
 
 """Load the operation authority and hold the file fixtures of its mutation tests."""
 

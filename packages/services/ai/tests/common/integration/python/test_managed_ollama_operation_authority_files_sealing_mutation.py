@@ -1,4 +1,4 @@
-# packages/services/ai/tests/common/python/unit/test_managed_ollama_operation_authority_files_sealing_mutation.py
+# packages/services/ai/tests/common/integration/python/test_managed_ollama_operation_authority_files_sealing_mutation.py
 
 """Pin how the operation authority seals and removes its private files."""
 

@@ -1,4 +1,4 @@
-# packages/services/ai/tests/common/python/unit/test_managed_ollama_runtime_foreign_proof.py
+# packages/services/ai/tests/common/integration/python/test_managed_ollama_runtime_foreign_proof.py
 
 """A response proof that is not ASCII is refused, not raised through.
 

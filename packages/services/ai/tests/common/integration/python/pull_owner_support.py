@@ -1,4 +1,4 @@
-# packages/services/ai/tests/common/python/unit/pull_owner_support.py
+# packages/services/ai/tests/common/integration/python/pull_owner_support.py
 
 """Load the pull owner and fake the daemon its mutation tests drive."""
 

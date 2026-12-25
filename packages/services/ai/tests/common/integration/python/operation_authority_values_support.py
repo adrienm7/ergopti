@@ -1,4 +1,4 @@
-# packages/services/ai/tests/common/python/unit/operation_authority_values_support.py
+# packages/services/ai/tests/common/integration/python/operation_authority_values_support.py
 
 """Load the operation authority and hold the helpers of its value and pinned-file tests."""
 

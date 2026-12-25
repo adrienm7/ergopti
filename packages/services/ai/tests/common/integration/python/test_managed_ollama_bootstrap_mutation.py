@@ -1,4 +1,4 @@
-# packages/services/ai/tests/common/python/unit/test_managed_ollama_bootstrap_mutation.py
+# packages/services/ai/tests/common/integration/python/test_managed_ollama_bootstrap_mutation.py
 
 """Pin the private bootstrap envelope, its contract admission and the capture."""
 
