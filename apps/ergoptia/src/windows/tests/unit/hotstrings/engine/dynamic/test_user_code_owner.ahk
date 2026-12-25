@@ -341,6 +341,9 @@ _UCO_SwitchesAndStops() {
 	AssertEqual("1 0 1 0", Bench.owner.Stop() . " " . Bench.owner.enabled . " " . Bench.owner.stopped . " " . Bench.owner.ready)
 	AssertEqual("cancel", Bench.Told())
 	AssertEqual("0 0", Bench.owner.SetEnabled(true) . " " . Bench.owner.enabled, "a stopped owner never starts again")
+	Judged := [], Bench.current := () => (Judged.Push("asked"), true)
+	AssertEqual("1 0", Bench.contexts[1]["cancelled"].Call() . " " . Judged.Length, "a run of before is over without looking at its field")
+	AssertEqual("1 0", Bench.owner.Reload([_UCO_Rule()], _UCO_Source()) . " " . (Bench.owner.Preview("x@clock") is Map), "even with new rules")
 	Bench := _UCO_Bench(), Bench.Ask(), Bench.cancelAnswer := false
 	Bench.owner.Stop()
 	AssertEqual("cancel cancel cancellation-refused:stop", Bench.Told())

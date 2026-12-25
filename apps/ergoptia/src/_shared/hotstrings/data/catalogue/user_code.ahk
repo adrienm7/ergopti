@@ -84,8 +84,6 @@ UserCodeEncode(Value) {
 UserCodeDecode(Value) {
 	if !(Value is String) || Mod(StrLen(Value), 2) || !(Value ~= "^[0-9a-f]*$")
 		throw ValueError("Invalid user-code transport.")
-	if Value == ""
-		return ""
 	Bytes := StrLen(Value) // 2
 	BufferValue := Buffer(Bytes)
 	loop Bytes
@@ -196,7 +194,7 @@ class UserHotstringOwner {
 	}
 
 	Find(BufferValue) {
-		if !this.enabled || this.stopped || !this.ready || this.debt.Length || !(BufferValue is String)
+		if !this.enabled || !this.ready || this.debt.Length || !(BufferValue is String)
 			return false
 		for Rule in this.entries {
 			if SubStr(BufferValue, -StrLen(Rule["suffix"])) == Rule["suffix"]
@@ -218,7 +216,7 @@ class UserHotstringOwner {
 
 	Retained(Ticket) {
 		return this.active.Has(Ticket) && Ticket["generation"] == this.generation
-			&& this.enabled && !this.stopped && this.ready
+			&& this.enabled && this.ready
 	}
 
 	Current(Ticket) {
