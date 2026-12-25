@@ -40,7 +40,7 @@ drivers under the same `hotstrings.engine.` names as before the move.
 [`@ergopti/hotstrings-web`](./web/README.md)'s `HotstringMatcher`
 takes. It maps data only: matching, case conforming, word starts, priorities,
 placeholders and the Backspace undo stay in that engine. It reads the
-projection of `_generated/web/catalog/` (see Data), which the caller loads:
+projection of `_generated/web/catalogue/` (see Data), which the caller loads:
 `index.json` first, then only the family files a selection needs.
 
 ```js
@@ -68,7 +68,7 @@ const undo = new ExpansionUndo(); // the drivers' 500 ms Backspace window
 - `familiesToLoad(index, selection)`: `[{ id, file, bytes }]`, the files to
   fetch; `loadCatalogue(index, selection, loadFamily)` fetches them through
   `loadFamily(file)` and returns the hotstrings.
-- `catalogHotstrings(index, families, selection)`: the same, synchronously,
+- `catalogueHotstrings(index, families, selection)`: the same, synchronously,
   from family files already loaded (a `Map` or object keyed by family id).
 - `matcherOptions(index)`: `{ terminators, consumed, magicKey }`, the drivers'
   default end characters (`Terminators.spec.js`) and magic key.
@@ -91,14 +91,14 @@ import its `src/web/index.ts` without a build (its `./types.js` specifiers name
 ## Data
 
 `_generated/engine/` holds two tables generated from the catalog
-(`catalog/personal_files.lua` and `personal_info/defaults.lua`); never edit
+(`catalogue/personal_files.lua` and `personal_info/defaults.lua`); never edit
 them by hand. `tests/common/unit/` holds the cross-driver vectors: JSON tables
 of input and expected result that the Windows, macOS, Linux and browser tests
 replay.
 
-`_generated/web/catalog/` is the browser projection, written by
-`node tools/build/gen-hotstrings-web-catalog.cjs` from the same assembly as
-the Studio's catalog (`tools/codegen/codegen-hotstring-catalog-js.cjs`:
+`_generated/web/catalogue/` is the browser projection, written by
+`node tools/build/gen-hotstrings-web-catalogue.cjs` from the same assembly as
+the Studio's catalog (`tools/codegen/codegen-hotstring-catalogue-js.cjs`:
 the catalog, its language packs and the Ergopti extension's bound files)
 and from the feature manifest's defaults; never edit it by hand.
 `index.json` (about 13 kB, 2 kB gzipped) lists every family and section with
@@ -129,7 +129,7 @@ node --test "packages/features/hotstrings/tests/web/unit/*.test.js"
 
 They check that the committed projection is what the generator writes, that
 every section keeps its manifest state, replay `output_token_vectors.json`
-through the output grammar port, and type `catalog_regression_vectors.json`
+through the output grammar port, and type `catalogue_regression_vectors.json`
 and `family_samples.json` on the projection through hotstrings-web's own
 matcher, imported from its TypeScript sources (Node strips the types).
 
@@ -166,7 +166,7 @@ matcher, imported from its TypeScript sources (Node strips the types).
 - A matcher rule: change `src/common/matcher/init.lua` and pin it with a
   vector, since the Windows and browser engines must follow.
 - A hotstring the browser must type the drivers' way: nothing to do on the
-  web side; run `node tools/build/gen-hotstrings-web-catalog.cjs` (or
+  web side; run `node tools/build/gen-hotstrings-web-catalogue.cjs` (or
   `npm run gen`) after editing the catalog, and the drift test fails until
   the projection is rewritten.
 

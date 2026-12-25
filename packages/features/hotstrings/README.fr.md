@@ -32,7 +32,7 @@ hotstrings est un paquet imbriqué, `@ergopti/hotstrings-catalog`
 
 ## API publique
 
-<!-- translates: 8e11c3ee9682 -->
+<!-- translates: 768c41f983e8 -->
 
 Le point d’entrée public est `src/common/matcher/init.lua`, le module de reconnaissance sur
 lequel les pilotes construisent leur moteur. Les pilotes chargent les autres modules de
