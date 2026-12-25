@@ -28,7 +28,7 @@ const UI = repoPaths.abs('lab.ui');
 // redesign: it loads the keyboard drawing alone, not the whole keyviz bundle, and that
 // drawing has no legend for the keys that run an action, nor the package's comments.
 // The screen-time window draws without Chart.js: a third lighter.
-const BUDGET = Object.freeze({ metrics_typing: 1012888, metrics_apps: 336830 });
+const BUDGET = Object.freeze({ metrics_typing: 1012660, metrics_apps: 336628 });
 
 /**
  * The files a page loads, itself first.

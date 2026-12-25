@@ -59,6 +59,9 @@ function make_el(attrs, tag) {
 			if (name === 'title' || name === 'placeholder') this[name] = value;
 			else attrs[name] = value;
 		},
+		removeAttribute(name) {
+			delete attrs[name];
+		},
 		getAttribute(name) {
 			return Object.prototype.hasOwnProperty.call(this._attrs, name) ? this._attrs[name] : null;
 		},
@@ -94,6 +97,10 @@ function make_context(elements, locale_files, active) {
 				return elements.filter((e) => e.getAttribute('data-i18n-placeholder') !== null);
 			if (sel === 'select[data-i18n-option-prefix]')
 				return elements.filter((e) => e.getAttribute('data-i18n-option-prefix') !== null);
+			if (sel === 'section[role="region"]')
+				return elements.filter(
+					(e) => e.tagName === 'SECTION' && e.getAttribute('role') === 'region'
+				);
 			return [];
 		}
 	};
@@ -204,6 +211,44 @@ function check(label, cond, detail) {
 				e[3].placeholder === 'Type…' &&
 				e[4].getAttribute('aria-label') === 'Tip',
 			`title/placeholder attributes did not fall back (got "${e[2].title}" / "${e[3].placeholder}")`
+		);
+	}
+
+	// ── 2b. The regions the strings named are told to the screen readers ──────
+	//
+	// Firefox makes a landmark of a region once it has a name, without a word: Orca
+	// kept the role it had read before the strings and passed over it (2026-12-25).
+	{
+		const title = make_el({ 'data-i18n': 'k.one' }, 'h2');
+		const region = make_el({ role: 'region', 'aria-labelledby': 'title' }, 'section');
+		const told = [];
+		const setAttribute = region.setAttribute;
+		region.setAttribute = (name, value) => {
+			if (name === 'role')
+				told.push([region.getAttribute('role'), value, title.textContent].join('|'));
+			setAttribute(name, value);
+		};
+		await run([title, region], { en: EN }, 'en');
+		check(
+			'named-regions-told',
+			told.length > 0 && told.every((each) => each === '|region|One'),
+			`the role must go, then come back once the name is there, heard ${JSON.stringify(told)}`
+		);
+	}
+	for (const folder of fs.readdirSync(UI, { withFileTypes: true })) {
+		const page = path.join(UI, folder.name, 'index.html');
+		if (!folder.isDirectory() || !fs.existsSync(page)) continue;
+		const html = fs.readFileSync(page, 'utf8');
+		if (!html.includes('role="region"') || html.includes('/i18n.js"')) continue;
+		const scripts = fs
+			.readdirSync(path.join(UI, folder.name))
+			.filter((file) => file.endsWith('.js'))
+			.map((file) => fs.readFileSync(path.join(UI, folder.name, file), 'utf8'))
+			.filter((script) => script.includes("'[data-i18n]'"));
+		check(
+			'own-translator-tells-regions',
+			scripts.every((script) => script.includes('tellNamedRegions()')),
+			`${folder.name} writes its own strings and never calls window.tellNamedRegions()`
 		);
 	}
 

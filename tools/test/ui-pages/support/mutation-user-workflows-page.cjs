@@ -92,6 +92,8 @@ function loadPage({ random = [] } = {}) {
 		}
 	});
 	sandbox.window = sandbox;
+	// page_locale.js, of another test, gives the page this one.
+	sandbox.tellNamedRegions = () => {};
 	const context = vm.createContext(sandbox);
 	const draws = [...random];
 	vm.runInContext('Math', context).random = () => {

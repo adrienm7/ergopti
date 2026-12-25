@@ -21,6 +21,7 @@ const root = path.resolve(__dirname, '../..');
 const ui = repoPaths.abs('lab.ui');
 const html = fs.readFileSync(path.join(ui, 'paths_editor/index.html'), 'utf8');
 const bridge = fs.readFileSync(path.join(ui, 'host_bridge.js'), 'utf8');
+const pageLocale = fs.readFileSync(path.join(ui, 'page_locale.js'), 'utf8');
 const script = fs.readFileSync(path.join(ui, 'paths_editor/script.js'), 'utf8');
 const initial = {
 	configDir: '/original/config/',
@@ -66,6 +67,7 @@ function page(channel) {
 		document: { getElementById: (id) => nodes.get(id), querySelectorAll: () => [] },
 		setTimeout: (callback) => callback()
 	});
+	vm.runInContext(pageLocale, context);
 	vm.runInContext(bridge, context);
 	vm.runInContext(script, context);
 	assert.equal(posted[0].action, 'ready');
