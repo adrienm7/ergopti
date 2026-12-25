@@ -102,12 +102,36 @@ async function checkSparseLevels() {
 	assert.ok(keys.includes('Backquote'), 'a key without a row is named by its code');
 }
 
+/** A click on the compared layout's row details it, compared with nothing. */
+async function checkRowOfTheCompared() {
+	const page = await mount({
+		search: '?details=qwerty&versus=bepo&tab=fingers',
+		saved: { selected: ['qwerty', 'bepo'] }
+	});
+	await page.press(page.one('#view_fingers tr.la-versus'));
+	assert.equal(page.$('la-frame-main').value, 'bepo');
+	assert.equal(page.$('la-frame-comp').value, '');
+}
+
+/** A numeric column sorts its largest first when chosen, the rank column too. */
+async function checkTravelRankSort() {
+	const page = await mount({ saved: { selected: ['qwerty', 'bepo', 'ergol'] } });
+	await page.openView('rows');
+	const head = (key) => page.one(`#la-travel-table thead button[data-sort="${key}"]`);
+	await page.press(head('name'));
+	await page.press(head('rank'));
+	const cell = head('rank').closest('th');
+	assert.equal(cell.getAttribute('aria-sort'), 'descending');
+}
+
 async function main() {
 	const { page } = await mountFigures();
 	await checkBoards(page);
 	await checkOpenTheCompared(page);
 	await checkNoDifference();
 	await checkSparseLevels();
+	await checkRowOfTheCompared();
+	await checkTravelRankSort();
 }
 
 main().catch((error) => {
