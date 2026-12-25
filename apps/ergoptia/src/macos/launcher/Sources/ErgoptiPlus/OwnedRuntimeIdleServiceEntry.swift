@@ -19,38 +19,53 @@ enum OwnedRuntimeIdleServiceEntry {
 	static func unpublishedResult(_ state: OwnedRuntimeFirstInstallOwner.State, rollback: () -> Bool) -> Result {
 		state == .refused || rollback() ? .refused : .cleanupPending
 	}
+	/// What the first install asks of its publication, in the order it asks.
+	struct Publication {
+		let publish: () throws -> Void
+		let state: () -> OwnedRuntimeFirstInstallOwner.State
+		let rollback: () -> Bool
+		/// The services' provision under the published files; nil when it is not admitted.
+		let services: () -> OwnedRuntimeServiceSteps?
+		/// Removes this helper's own protected copy.
+		let retireStage: () -> Bool
+	}
 	static func runFirstInstallation() -> Result {
-		guard let publication = OwnedRuntimeFirstInstallOwner.acquire() else { return .refused }
+		guard let owner = OwnedRuntimeFirstInstallOwner.acquire() else { return .refused }
+		let publication = Publication(publish: owner.publishFirstInstallation, state: owner.snapshot, rollback: owner.rollbackUnpublishedFiles,
+			services: { OwnedRuntimeCoreProvisionOwner.acquire(afterPublication: owner).map(OwnedRuntimeServiceSteps.init(installing:)) },
+			retireStage: { OwnedRuntimeBootstrapStageOwner.acquire(afterPublication: owner)?.retire() == true })
 		let done = DispatchSemaphore(value: 0)
 		var result: Result = .cleanupPending
 		DispatchQueue(label: Identifiers.ServiceLabels.macosCore + ".idle-service-install", qos: .userInitiated).async {
 			defer { done.signal() }
-			var step = "publish"
-			do {
-				try publication.publishFirstInstallation()
-				guard publication.snapshot() == .filesPublished else { OwnedRuntimeInstallTrail.note("publish-unsettled"); return }
-				result = .filesPublishedServiceCleanupPending
-				step = "core-provision-acquire"
-				guard let provision = OwnedRuntimeCoreProvisionOwner.acquire(afterPublication: publication) else {
-					OwnedRuntimeInstallTrail.note(step + "-refused"); return
-				}
-				step = "core-start"
-				let core = try provision.provisionAndStartCore()
-				// Inside the same custody: the provision's observations are retired only after the daemon job loads.
-				step = "vhid-provision"
-				try OwnedRuntimeVirtualHIDProvisionOwner.provision(within: provision)
-				step = "retire"
-				guard core.retireStartedObservation(forProvision: provision), provision.retireCommittedObservations(),
-					let stage = OwnedRuntimeBootstrapStageOwner.acquire(afterPublication: publication), stage.retire() else {
-					OwnedRuntimeInstallTrail.note(step + "-refused"); return
-				}
-				result = .servicesObservedStagingRetired
-			} catch {
-				OwnedRuntimeInstallTrail.note(step + "-failed-" + String(describing: error))
-				if publication.snapshot() == .filesPublished { result = .filesPublishedServiceCleanupPending }
-				else { result = unpublishedResult(publication.snapshot(), rollback: publication.rollbackUnpublishedFiles) }
-			}
+			result = install(publication)
 		}
 		done.wait(); return result
+	}
+	/// Publishes the files, starts both services and removes the helper, and says where it stopped.
+	static func install(_ publication: Publication) -> Result {
+		var step = "publish"
+		do {
+			try publication.publish()
+			guard publication.state() == .filesPublished else { OwnedRuntimeInstallTrail.note("publish-unsettled"); return .cleanupPending }
+			step = "core-provision-acquire"
+			guard let services = publication.services() else {
+				OwnedRuntimeInstallTrail.note(step + "-refused"); return .filesPublishedServiceCleanupPending
+			}
+			step = "core-start"
+			let retire = try services.startCore()
+			// Inside the same custody: the provision's observations are retired only after the daemon job loads.
+			step = "vhid-provision"
+			try services.startVirtualHID()
+			step = "retire"
+			guard retire(), publication.retireStage() else {
+				OwnedRuntimeInstallTrail.note(step + "-refused"); return .filesPublishedServiceCleanupPending
+			}
+			return .servicesObservedStagingRetired
+		} catch {
+			OwnedRuntimeInstallTrail.note(step + "-failed-" + String(describing: error))
+			return publication.state() == .filesPublished ? .filesPublishedServiceCleanupPending
+				: unpublishedResult(publication.state(), rollback: publication.rollback)
+		}
 	}
 }

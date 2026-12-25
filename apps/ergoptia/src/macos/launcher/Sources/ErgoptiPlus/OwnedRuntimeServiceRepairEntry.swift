@@ -23,30 +23,28 @@ enum OwnedRuntimeServiceRepairEntry {
 		var result: Result = .refused
 		DispatchQueue(label: Identifiers.ServiceLabels.macosCore + ".service-repair", qos: .userInitiated).async {
 			defer { done.signal() }
-			var step = "core-provision-acquire"
-			guard let provision = OwnedRuntimeCoreProvisionOwner.acquire() else {
-				OwnedRuntimeInstallTrail.note(step + "-refused"); return
-			}
-			do {
-				step = "core-start"
-				let core = try provision.repairAndStartCore()
-				step = "vhid-provision"
-				try OwnedRuntimeVirtualHIDProvisionOwner.provision(within: provision, adoptExisting: true)
-				step = "retire"
-				let retired: Bool
-				if let core { retired = core.retireStartedObservation(forProvision: provision) && provision.retireCommittedObservations() }
-				else { retired = provision.retireUntouchedObservations() }
-				guard retired else { OwnedRuntimeInstallTrail.note(step + "-refused"); result = .servicePending; return }
-				result = .servicesObserved
-			} catch {
-				OwnedRuntimeInstallTrail.note(step + "-failed-" + String(describing: error))
-				// After a service step, or a job ledger left as debt, the next repair resumes from the recorded
-				// ledger. Before any, an adopted or created Core plist is given back exactly, or it is debt.
-				if provision.touchedService() || (error as? OwnedRuntimeInstallFailure) == .cleanupPending { result = .servicePending }
-				else if !provision.holdsPlistCustody() { result = .refused }
-				else { result = provision.rollbackUnregisteredPlist() ? .refused : .cleanupPending }
-			}
+			result = repair(with: OwnedRuntimeCoreProvisionOwner.acquire().map(OwnedRuntimeServiceSteps.init(repairing:)))
 		}
 		done.wait(); return result
+	}
+	/// Starts what is not loaded, and says what a failure left behind.
+	/// - Parameter services: The steps of an acquired provision; nil when none was admitted.
+	static func repair(with services: OwnedRuntimeServiceSteps?) -> Result {
+		guard let services else { OwnedRuntimeInstallTrail.note("core-provision-acquire-refused"); return .refused }
+		var step = "core-start"
+		do {
+			let retire = try services.startCore()
+			step = "vhid-provision"
+			try services.startVirtualHID()
+			step = "retire"
+			guard retire() else { OwnedRuntimeInstallTrail.note(step + "-refused"); return .servicePending }
+			return .servicesObserved
+		} catch {
+			OwnedRuntimeInstallTrail.note(step + "-failed-" + String(describing: error))
+			// After a service step, or a job ledger left as debt, the next repair resumes from the recorded
+			// ledger. Before any, an adopted or created Core plist is given back exactly, or it is debt.
+			if services.touchedService() || (error as? OwnedRuntimeInstallFailure) == .cleanupPending { return .servicePending }
+			return !services.holdsPlistCustody() || services.rollbackUnregisteredPlist() ? .refused : .cleanupPending
+		}
 	}
 }

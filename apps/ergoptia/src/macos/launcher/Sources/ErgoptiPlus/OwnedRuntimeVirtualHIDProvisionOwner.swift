@@ -21,26 +21,40 @@ enum OwnedRuntimeVirtualHIDProvisionOwner {
 	static func provision(within core: OwnedRuntimeCoreProvisionOwner, adoptExisting: Bool = false) throws {
 		guard !Thread.isMainThread, getuid() == 0, geteuid() == 0 else { throw OwnedRuntimeInstallFailure.traced(.principal) }
 		try core.verifyForPlistCustody()
-		guard daemonInstalled() else {
+		try load(adoptExisting: adoptExisting, daemonInstalled: daemonInstalled(), launchctl: OwnedRuntimeCoreLaunchctl.run) {
+			let custody = try OwnedRuntimeCorePlistCustody.createProductionVirtualHID(owner: core, bytes: try jobBytes(), adoptExisting: adoptExisting)
+			return Job(prepare: custody.prepare, rollback: custody.rollbackUnregistered, commit: custody.commitLoaded)
+		}
+	}
+	/// The custody of the daemon's plist and ledger, as the steps below use it.
+	struct Job {
+		let prepare: () throws -> Void
+		let rollback: () -> Bool
+		let commit: (OwnedRuntimeCoreLaunchctl.Observation) -> Bool
+	}
+	/// The order of the daemon's start, apart from what each step asks the system.
+	static func load(adoptExisting: Bool, daemonInstalled: Bool, launchctl: ([String]) throws -> OwnedRuntimeCoreLaunchctl.Observation,
+		job: () throws -> Job) throws {
+		guard daemonInstalled else {
 			OwnedRuntimeInstallTrail.note("vhid-daemon-absent"); throw OwnedRuntimeInstallFailure.traced(.source)
 		}
-		let observed = try OwnedRuntimeCoreLaunchctl.run(arguments: ["print", target]).status
+		let observed = try launchctl(["print", target]).status
 		if adoptExisting && observed == 0 { OwnedRuntimeInstallTrail.note("vhid-already-loaded"); return }
 		guard observed == unknownService else {
 			// launchctl's own status names why: 0 is a job already loaded (field report 2026-12-16).
 			OwnedRuntimeInstallTrail.note("vhid-print-status-" + String(observed))
 			throw OwnedRuntimeInstallFailure.traced(.destination)
 		}
-		let custody = try OwnedRuntimeCorePlistCustody.createProductionVirtualHID(owner: core, bytes: try jobBytes(), adoptExisting: adoptExisting)
+		let custody = try job()
 		try custody.prepare()
-		let bootstrap = try OwnedRuntimeCoreLaunchctl.run(arguments: ["bootstrap", "system", plistPath])
+		let bootstrap = try launchctl(["bootstrap", "system", plistPath])
 		guard bootstrap.status == 0 else {
 			// A refused bootstrap registered nothing, so the plist and its ledger can go.
 			OwnedRuntimeInstallTrail.note("vhid-bootstrap-" + String(bootstrap.status))
-			_ = custody.rollbackUnregistered(); throw OwnedRuntimeInstallFailure.traced(.cleanupPending)
+			_ = custody.rollback(); throw OwnedRuntimeInstallFailure.traced(.cleanupPending)
 		}
 		// KeepAlive starts the daemon at load; launchd answers print only for a loaded job.
-		guard custody.commitLoaded(try OwnedRuntimeCoreLaunchctl.run(arguments: ["print", target])) else {
+		guard custody.commit(try launchctl(["print", target])) else {
 			throw OwnedRuntimeInstallFailure.traced(.cleanupPending)
 		}
 	}
@@ -60,7 +74,10 @@ enum OwnedRuntimeVirtualHIDProvisionOwner {
 	/// Whether pqrs' package already put its root-owned daemon program on this Mac.
 	static func daemonInstalled() -> Bool {
 		var value = stat()
-		return lstat(OwnedVirtualHIDDaemonReportReference.daemonExecutable, &value) == 0
-			&& value.st_mode & mode_t(S_IFMT) == mode_t(S_IFREG) && value.st_uid == 0 && value.st_mode & 0o022 == 0
+		return lstat(OwnedVirtualHIDDaemonReportReference.daemonExecutable, &value) == 0 && isProtectedProgram(value)
+	}
+	/// A regular file only the administrator can change.
+	static func isProtectedProgram(_ value: stat) -> Bool {
+		value.st_mode & mode_t(S_IFMT) == mode_t(S_IFREG) && value.st_uid == 0 && value.st_mode & 0o022 == 0
 	}
 }
