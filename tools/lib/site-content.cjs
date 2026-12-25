@@ -105,7 +105,7 @@ function changelogReleases(text, where) {
 	const releases = [];
 	let current = null;
 	let fenced = false;
-	for (const line of text.replace(/\r\n/g, '\n').split('\n')) {
+	for (const line of text.split('\n')) {
 		if (FENCE.test(line)) fenced = !fenced;
 		if (!fenced && line.startsWith('## ')) {
 			const match = RELEASE_HEADING.exec(line);

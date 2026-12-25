@@ -74,8 +74,7 @@ function lexQuoted(lx) {
 }
 
 function lexPattern(lx, pattern, kind) {
-	const m = pattern.exec(lx.text.slice(lx.i, lx.i + 256));
-	const value = m ? m[0] : lx.text[lx.i];
+	const [value] = pattern.exec(lx.text.slice(lx.i, lx.i + 256));
 	push(lx, value, kind, value.length);
 }
 
