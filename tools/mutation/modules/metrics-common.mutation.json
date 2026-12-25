@@ -462,6 +462,153 @@
 			"original": "left == 0",
 			"replacement": "false",
 			"reason": "once below zero the count never returns to zero, so the reading still ends in nil: only the time it takes differs"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/vault_codec.lua",
+			"source": "for _ = 1, 8 do",
+			"original": "8",
+			"replacement": "9",
+			"reason": "a ninth turn reads two bytes already halved to zero and adds nothing"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/vault_codec.lua",
+			"source": "if type(a) ~= \"string\" or type(b) ~= \"string\" or #a ~= #b then return false end",
+			"original": "type(a) ~= \"string\" or type(b) ~= \"string\" or #a ~= #b",
+			"replacement": "false",
+			"reason": "same() is only given two texts of one fixed length: a 64-character MAC on both sides, or a 4-character check group on both"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/vault_codec.lua",
+			"source": "if type(a) ~= \"string\" or type(b) ~= \"string\" or #a ~= #b then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "same() is only given two texts of one fixed length: a 64-character MAC on both sides, or a 4-character check group on both"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/vault_codec.lua",
+			"source": "if type(a) ~= \"string\" or type(b) ~= \"string\" or #a ~= #b then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "same() is only given two texts of one fixed length: a 64-character MAC on both sides, or a 4-character check group on both"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/vault_codec.lua",
+			"source": "if a:byte(index) ~= b:byte(index) then differs = differs + 1 end",
+			"original": "+",
+			"replacement": "-",
+			"reason": "the count is only compared with zero, and a negative count is not zero either"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/vault_codec.lua",
+			"source": "if a:byte(index) ~= b:byte(index) then differs = differs + 1 end",
+			"original": "1",
+			"replacement": "2",
+			"reason": "the count is only compared with zero"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/vault_codec.lua",
+			"source": "while bits >= 5 do",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "five bits left in the buffer are emitted as the same character by the next turn or by the tail below"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/vault_codec.lua",
+			"source": "while bits >= 5 do",
+			"original": "5",
+			"replacement": "6",
+			"reason": "five bits left in the buffer are emitted as the same character by the next turn or by the tail below"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/vault_codec.lua",
+			"source": "if bits > 0 then",
+			"original": "bits > 0",
+			"replacement": "false",
+			"reason": "a recovery secret is 160 bits, which leaves no bit over, and the check group keeps only the first four characters of its 24 bits: what this tail appends is never read"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/vault_codec.lua",
+			"source": "if bits > 0 then",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a recovery secret is 160 bits, which leaves no bit over, and the check group keeps only the first four characters of its 24 bits: what this tail appends is never read"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/vault_codec.lua",
+			"source": "local value = buffer * 2 ^ (5 - bits)",
+			"original": "2",
+			"replacement": "3",
+			"reason": "a recovery secret is 160 bits, which leaves no bit over, and the check group keeps only the first four characters of its 24 bits: what this tail appends is never read"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/vault_codec.lua",
+			"source": "local value = buffer * 2 ^ (5 - bits)",
+			"original": "5",
+			"replacement": "6",
+			"reason": "a recovery secret is 160 bits, which leaves no bit over, and the check group keeps only the first four characters of its 24 bits: what this tail appends is never read"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/vault_codec.lua",
+			"source": "local value = buffer * 2 ^ (5 - bits)",
+			"original": "-",
+			"replacement": "+",
+			"reason": "a recovery secret is 160 bits, which leaves no bit over, and the check group keeps only the first four characters of its 24 bits: what this tail appends is never read"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/vault_codec.lua",
+			"source": "out[#out + 1] = ALPHABET:sub(value + 1, value + 1)",
+			"original": "out[#out + 1] = ALPHABET:sub(value + 1, value + 1)",
+			"replacement": "do end",
+			"reason": "a recovery secret is 160 bits, which leaves no bit over, and the check group keeps only the first four characters of its 24 bits: what this tail appends is never read"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/vault_codec.lua",
+			"source": "out[#out + 1] = ALPHABET:sub(value + 1, value + 1)",
+			"original": "+",
+			"replacement": "-",
+			"reason": "a recovery secret is 160 bits, which leaves no bit over, and the check group keeps only the first four characters of its 24 bits: what this tail appends is never read"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/vault_codec.lua",
+			"source": "out[#out + 1] = ALPHABET:sub(value + 1, value + 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "a recovery secret is 160 bits, which leaves no bit over, and the check group keeps only the first four characters of its 24 bits: what this tail appends is never read"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/vault_codec.lua",
+			"source": "if #out ~= length or buffer ~= 0 then return nil end",
+			"original": "#out ~= length or buffer ~= 0",
+			"replacement": "false",
+			"reason": "32 characters carry exactly 160 bits, so twenty bytes come out and no bit is left"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/vault_codec.lua",
+			"source": "if #out ~= length or buffer ~= 0 then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "32 characters carry exactly 160 bits, so twenty bytes come out and no bit is left"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/vault_codec.lua",
+			"source": "return base32(digest(RECOVERY.check_context .. secret):sub(1, 3)):sub(1, 4)",
+			"original": "3",
+			"replacement": "4",
+			"reason": "the first four characters are the first 20 bits, which a fourth byte does not change"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/vault_codec.lua",
+			"source": "if not same(check_group(secret, digest), text:sub(33, 36)) then return nil, \"check-mismatch\" end",
+			"original": "36",
+			"replacement": "37",
+			"reason": "the text was just checked to be 36 characters long, so there is no 37th"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/vault_wrap.lua",
+			"source": "for _ = 1, 8 do",
+			"original": "8",
+			"replacement": "9",
+			"reason": "a ninth turn reads two bytes already halved to zero and adds nothing"
 		}
 	]
 }
