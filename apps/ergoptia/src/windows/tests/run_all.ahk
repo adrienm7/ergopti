@@ -1061,6 +1061,13 @@ _LLM_Deps_State := "ready"
 #Include unit/hotstrings/engine/catalogue/test_personal_files.ahk
 #Include unit/hotstrings/engine/catalogue/test_masks_and_glyphs.ahk
 #Include unit/hotstrings/engine/catalogue/test_typed_languages.ahk
+#Include unit/hotstrings/engine/dynamic/test_user_code_worker.ahk
+#Include unit/hotstrings/engine/dynamic/test_user_code_run.ahk
+#Include unit/hotstrings/engine/dynamic/test_user_code_source.ahk
+#Include unit/hotstrings/engine/dynamic/test_user_code_owner.ahk
+#Include unit/hotstrings/engine/magic_key/test_rules.ahk
+#Include unit/hotstrings/adapters/test_registry_notify.ahk
+#Include unit/hotstrings/adapters/test_template_desktop.ahk
 #Include unit/hotstrings/engine/catalogue/test_extension_switches.ahk
 #Include unit/hotstrings/engine/catalogue/test_extension_packs.ahk
 #Include unit/hotstrings/engine/catalogue/test_common_override_migration.ahk
