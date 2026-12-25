@@ -136,10 +136,10 @@ catalogue shows the clone's folder without HTTP, so a layout under development
 is the one listed and installed. Untracked files count as changes.
 
 The check is `git status --porcelain --untracked-files=all` on that folder
-(`Catalogue.registry_changes_args`, `_shared/layouts/engine/composer/catalogue.lua`),
+(`Catalogue.registry_changes_args`, `packages/layout/layouts/src/common/engine/composer/catalogue.lua`),
 started asynchronously by each driver (`ShellRunner.run` on macOS,
 `ProcessRunner.run` on Linux, `ShellRunner_SpawnTreeOwned` on Windows) so the keyboard loop never waits; the shared
-store (`_shared/layouts/engine/registry/store.lua`) applies
+store (`packages/layout/layouts/src/common/engine/registry/store.lua`) applies
 `Catalogue.registry_source`. When git is missing or fails, the catalogue shows
 the clone's folder and logs an ERROR naming the git failure: the clone is the
 code being run, and reading the published registry instead would hide a local

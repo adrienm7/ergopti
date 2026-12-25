@@ -25,6 +25,14 @@
 			"path": "catalog/platforms/web"
 		},
 		{
+			"task": "Change how the application stores, composes or emulates a layout",
+			"path": "src/common/engine"
+		},
+		{
+			"task": "Change how one system installs or switches a layout",
+			"path": "src/linux/engine/registry"
+		},
+		{
 			"task": "Change how the browser types a layout (the web keylayout emulation)",
 			"path": "src/web/keylayout_emulation.js"
 		}

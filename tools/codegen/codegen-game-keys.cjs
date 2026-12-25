@@ -27,6 +27,7 @@
 
 const fs = require('fs');
 const { shared } = require('../lib/paths.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const NAME = /^[a-z][a-z0-9_]*$/;
 
@@ -197,6 +198,10 @@ const ahk = [
 	''
 ].join('\n');
 
-fs.writeFileSync(shared('layouts', 'engine', 'emulation', 'game_keys_data.lua'), lua, 'utf8');
+fs.writeFileSync(
+	repoPaths.abs('layouts', '_generated', 'common', 'engine', 'emulation', 'game_keys_data.lua'),
+	lua,
+	'utf8'
+);
 fs.writeFileSync(shared('..', 'windows', '_generated', 'game_keys_names.ahk'), ahk, 'utf8');
 console.log('[OK] Generated the game keys names.');

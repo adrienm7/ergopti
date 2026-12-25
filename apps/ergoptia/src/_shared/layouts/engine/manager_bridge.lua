@@ -115,7 +115,6 @@ M.ACTIONS = {
 	source_open = true,
 	source_save = true,
 	source_pick = true,
-	source_saved = true,
 	source_export = true,
 	nav_save = true,
 	open_editor = true,
@@ -358,37 +357,6 @@ local function offers_source(registry)
 	return type(registry.source_open) == "function" and type(registry.source_save) == "function"
 end
 
---- Whether the registry lists the sources the layout editor saved.
---- @param registry table
---- @return boolean
-local function offers_saved(registry)
-	return type(registry.source_saved) == "function"
-end
-
---- Answers source_saved {request [, filename]} with sourceSaved {request, ok,
---- sources | filename, text | code, detail}: the saved layout sources, or one of them.
---- @param deps table The controller's collaborators.
---- @param payload table
---- @return boolean handled
-function M.handle_saved(deps, payload)
-	local request, filename = payload.request, payload.filename
-	if not offers_saved(deps.registry) or type(request) ~= "number" or request < 1 or request % 1 ~= 0
-		or (filename ~= nil and type(filename) ~= "string") then
-		deps.log("warn", "Refused a saved layouts request: it needs a host that keeps them and a request number.")
-		return false
-	end
-	deps.registry.source_saved({ filename = filename }, function(ok, data_or_code, detail)
-		if ok then
-			deps.push("sourceSaved", { request = request, ok = true, sources = data_or_code.sources,
-				filename = data_or_code.filename, text = data_or_code.text })
-		else
-			deps.push("sourceSaved", { request = request, ok = false, code = tostring(data_or_code),
-				detail = detail ~= nil and tostring(detail) or nil })
-		end
-	end)
-	return true
-end
-
 --- Whether the registry writes the layout editor's downloads.
 --- @param registry table
 --- @return boolean
@@ -578,7 +546,7 @@ end
 --- Its snapshot declares capabilities { install_system, add_source }, each
 ---   { scope = "all" | "none" | "listed", ids?, reason? }; the registry offers
 ---   install_system(id, on_done) and add_source(id, on_done) for the layouts it
----   declares (M.capability_covers), and the page greys the others with reason.
+---   declares (M.capability_covers), and the page grays the others with reason.
 --- deps.registry also offers the composer (packages/layout/editor/docs/layout-composer.md) as
 ---   composer_open(on_done) and composer_save(payload, on_done)
 ---   (_shared/layouts/engine/composer/composer.lua); a registry without them
@@ -589,7 +557,7 @@ end
 ---   source_export(payload, on_done) writes the editor's downloads, and a
 ---   registry without it refuses source_export.
 --- deps.pick_source(on_done) optionally opens a native file panel for the
----   layout editor and answers {filename, text} or {} when cancelled, or
+---   layout editor and answers {filename, text} or {} when canceled, or
 ---   {code, detail} on a refusal (macOS); without it source_pick is refused.
 --- deps.apply_nav(text, on_done) optionally saves and applies a layers.toml the
 ---   layout editor built from its navigation layer, through the driver's
@@ -690,7 +658,6 @@ function M.new(deps)
 				source_editor = offers_source(deps.registry),
 				source_pick = type(deps.pick_source) == "function",
 				source_export = offers_export(deps.registry),
-				source_saved = editor_window and offers_saved(deps.registry),
 				nav_apply = type(deps.apply_nav) == "function",
 				emulate = offers_emulate(deps),
 				keystats = editor_window and type(deps.read_keystats) == "function",
@@ -732,13 +699,6 @@ function M.new(deps)
 		end
 		if action == "source_open" or action == "source_save" then
 			return M.handle_source(deps, action, payload)
-		end
-		if action == "source_saved" then
-			if not editor_window then
-				deps.log("warn", "Refused a saved layouts request: only the editor window lists them.")
-				return false
-			end
-			return M.handle_saved(deps, payload)
 		end
 		if action == "source_export" then
 			return M.handle_export(deps, payload)

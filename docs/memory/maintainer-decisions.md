@@ -775,7 +775,7 @@ Decided by the maintainer on 2026-12-12, from the parity continuation
 
 - A layout chosen to emulate that the layout manager has not installed is
   emulated from the copy the app ships, on the three OS
-  (`_shared/layouts/engine/emulation/settings.lua` `M.source`, Windows
+  (`packages/layout/layouts/src/common/engine/emulation/settings.lua` `M.source`, Windows
   `KeylayoutEmulation_Boot`). A damaged installed copy is reported, never
   replaced, and the boot never downloads.
 - An Ollama reasoning model is switched off by the request's `think` field
@@ -973,8 +973,8 @@ and Linux (`tap_hold_manager.set_game`); macOS and the per-application
 hotstring switch are open in TODO.md. Mechanisms, one source each:
 
 - The route table and the held-key rule are
-  `_shared/layouts/engine/emulation/game_keys.lua` and its Windows twin
-  `windows/layouts/engine/keylayout/game_keys.ahk`, held together by
+  `packages/layout/layouts/src/common/engine/emulation/game_keys.lua` and its Windows twin
+  `packages/layout/layouts/src/windows/engine/keylayout/game_keys.ahk`, held together by
   `_shared/tests/corpus/layouts/game_keys_vectors.json`.
 - Held keys in the emulation (the bug: Windows sent each emulated character as
   a `{Text}` Unicode packet, scan code 0, down and up at once; Linux typed a tap
@@ -1030,8 +1030,8 @@ mode; AltGr + `layout.game_chat_resync_key` forces game mode back. The chat keys
 are a sibling map of `game_keys_apps` (W3C codes of the physical-key registry,
 QWERTY names), so the released per-game « physical »/« letters » values keep
 their meaning. Design: [apps/ergoptia/docs/design/game-chat-mode.md](../../apps/ergoptia/docs/design/game-chat-mode.md);
-machine `_shared/layouts/engine/emulation/game_chat.lua` and its twin
-`windows/layouts/engine/keylayout/game_chat.ahk`, pinned by
+machine `packages/layout/layouts/src/common/engine/emulation/game_chat.lua` and its twin
+`packages/layout/layouts/src/windows/engine/keylayout/game_chat.ahk`, pinned by
 `_shared/tests/corpus/layouts/game_chat_vectors.json`. Optional visual chat
 detection through the screen vision service (phase 2, `layout.game_chat_vision`:
 a reference image of the open chat box, matched in its region of the game
@@ -1074,13 +1074,13 @@ Mechanisms, one source each:
   as the selection (`layouts/engine/emulation/settings.lua` `choice_values` on
   macOS and Linux, `_LayMgrWeb_SelectionOperations` on Windows, so the menu,
   the picker and the layout manager all record it); « None » is never recorded. Their length is `emulation.recent_count` of
-  `_shared/layouts/data/defaults.json` (3).
-- The rows: `_shared/layouts/engine/emulation/recents.lua` and `menu.lua`
-  (macOS, Linux), `windows/layouts/engine/keylayout/emulation_recents.ahk` and
+  `packages/layout/layouts/src/common/data/defaults.json` (3).
+- The rows: `packages/layout/layouts/src/common/engine/emulation/recents.lua` and `menu.lua`
+  (macOS, Linux), `packages/layout/layouts/src/windows/engine/keylayout/emulation_recents.ahk` and
   `layouts/ui/menu/layout.ahk`, held together by
   `_shared/tests/corpus/layouts/emulation_recents_vectors.json`; the separator
   and « Others… » are the manifest's `layout_emulation_others_commands`.
-- The picker's page contract is `_shared/layouts/engine/emulation/picker_session.lua`
+- The picker's page contract is `packages/layout/layouts/src/common/engine/emulation/picker_session.lua`
   (macOS `layouts/ui/emulation_picker.lua`, Linux `layouts/ui/emulation_picker.lua`)
   and its Windows twin `EmulationPickerSession` (`layouts/ui/emulation_picker.ahk`):
   only a choice it offered, for its own session token, is written.
@@ -1475,7 +1475,7 @@ is their one gate. With « None » selected (the default) the switches do
 nothing, so a new installation still emulates nothing; a selected layout
 emulates all four layers, and unchecking a switch turns that layer alone off.
 A choice writes the selection only, never a layer switch, and the menu shows
-« None » from the selection alone. Owners: `_shared/layouts/engine/emulation/
+« None » from the selection alone. Owners: `packages/layout/layouts/_generated/common/engine/emulation/
 settings.lua` (macOS, Linux), `ErgoptiLayout_LayoutIsSelected` and
 `_MG_GateLayersOnSelection` (Windows); regressions
 `layout-selection-is-the-gate`. Values equal to the old default were never
@@ -3384,8 +3384,8 @@ and Linux. The emulation is the first part: the user keeps any installed
 system layout and Ergopti types the selected layout over it, with the same
 options and menu rows as Windows (layers, rows, number-row ordering and edge
 keys, dead keys, AltGr, the shortcut chords' Command level, the magic key).
-macOS and Linux run one shared engine, `_shared/layouts/engine/composer/keylayout_emulation.lua`,
-the twin of `windows/layouts/engine/keylayout/emulation.ahk`; the
+macOS and Linux run one shared engine, `packages/layout/layouts/src/common/engine/composer/keylayout_emulation.lua`,
+the twin of `packages/layout/layouts/src/windows/engine/keylayout/emulation.ahk`; the
 three replay `_shared/tests/corpus/layouts/keylayout_vectors.json` (the
 cross-OS oracle) and the Lua drivers `emulation_vectors.json` for the options.
 The built-in Ergopti variants are emulated from their registry `.keylayout`
@@ -3423,7 +3423,7 @@ Plasma keyboard daemon over D-Bus, or setxkbmap; other Wayland compositors show
 system is on every OS, from the layout manager window since 2026-12-20 (below):
 macOS and Linux for the user, and Windows through « Install for all users »,
 the elevated registration of the DLLs built from the layout's source (the
-release package download it replaced was `windows/layouts/engine/system_layout_install.ahk`). The Windows installer is
+release package download it replaced was `packages/layout/layouts/src/windows/engine/system_layout_install.ahk`). The Windows installer is
 UNSIGNED by decision (2026-11-06), and the row's label says it; since 2026-11-07
 (confirmed 2026-11-08, below) the row opens its download instead of running it. Its keyboard DLL is
 generated from the registry `.keylayout` (`codegen-windows-keyboard-layout.cjs`,
@@ -3753,7 +3753,7 @@ count, untracked included); then it shows the clone's folder without HTTP. A
 git failure shows the clone's folder and logs an ERROR: the clone is the code
 being run, and the published registry would hide a local edit. The decision is
 shared (`Catalogue.registry_source` and `registry_changes_args` in
-`_shared/layouts/engine/composer/catalogue.lua`); the Windows port is in the PC handoff.
+`packages/layout/layouts/src/common/engine/composer/catalogue.lua`); the Windows port is in the PC handoff.
 
 ## Decisions moved out of TODO by its 2026-10-31 shrink
 
@@ -4168,7 +4168,7 @@ not a settled rewrite. Pinned by `test_common_autocorrection_migration.ahk`
 ## The Windows keyboard DLL folders are genuinely per-driver (2026-11-07, confirmed 2026-11-08)
 
 Proposed by the coordinator on 2026-11-07, confirmed by the maintainer on 2026-11-08.
-`windows/layouts/native` (the keyboard DLL sources generated from the
+`packages/layout/layouts/_generated/windows/native` (the keyboard DLL sources generated from the
 .keylayout) and `windows/vendor/keyboard_layout` (its elevated installer) exist
 on Windows only: macOS and Linux install the .keylayout and XKB files
 themselves and build no DLL. `test-driver-tree-parity.cjs` records them by
@@ -4185,7 +4185,7 @@ in `ErgoptiPlus.exe`: the exclude group `system-layout-installer` of
 `tools/build/windows_bundle_manifest.json` keeps them out, and no antivirus
 ceiling of `tools/ci/windows-exe-av-surface.json` is raised for them. They ship
 only as `Ergopti_windows_layout.zip` (`release_asset` of
-`_shared/layouts/data/windows_system_layout.json`), an asset of every release
+`packages/layout/layouts/src/common/data/windows_system_layout.json`), an asset of every release
 (`ci-release.yml` preflight and notes, pinned by
 `test-release-notes-assets-are-uploaded.cjs`). Layout > « Download the Ergopti
 system layout installer » (`layout_system_install`, the layout manager's
@@ -4799,7 +4799,7 @@ typing layers (base, Shift, AltGr, Shift+AltGr): è → Z, ê → X, é → C, �
 and ★ → S (the 2026-11-21 ★ decision kept). Ctrl, Alt, Win, Ctrl+Shift,
 Ctrl+Win, left Ctrl+left Alt and every other non-typing set send the same
 modifiers with that letter. The one source is
-`_shared/layouts/data/ergopti_shortcut_letters.json`, read by the Windows and
+`packages/layout/layouts/src/common/data/ergopti_shortcut_letters.json`, read by the Windows and
 Linux emulations; the four accented letters equal the Command level of the
 Ergopti `.keylayout` files macOS types natively
 (`tools/test/test-ergopti-shortcut-letters.cjs`), and ★ is the deviation: the

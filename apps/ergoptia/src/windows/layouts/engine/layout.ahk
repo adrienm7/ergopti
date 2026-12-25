@@ -55,7 +55,7 @@ DeadKey(Mapping) {
 	try {
 		; Callers dispatch dead keys from inside Critical("On") (LayerDispatch's
 		; SerializeSymbols path, AltGrShiftDispatch's unconditional wrap) so their
-		; own SendEvent-based emits serialize against neighbouring remapped keys.
+		; own SendEvent-based emits serialize against neighboring remapped keys.
 		; ih.Wait() below is a blocking, message-pumping wait with up to a 2s
 		; timeout ("L2 E C T2") -- running THAT under Critical stalls the ENTIRE AHK
 		; message pump (every hotkey/timer in the process) for up to 2 seconds on
@@ -83,7 +83,7 @@ DeadKey(Mapping) {
 		}
 		; A live InputHook bypasses native Suspend, so a pause can land DURING Wait().
 		; If the driver was paused mid-sequence, emit nothing — « pause = tout eteint »
-		; (deadkey-inputhook-post-wait-suspend-leak). The exact owner acknowledgement
+		; (deadkey-inputhook-post-wait-suspend-leak). The exact owner acknowledgment
 		; also rejects a pause which resumed before this older Wait unwound.
 		if !CaptureSettled || A_IsSuspended
 			return
@@ -238,8 +238,8 @@ _EmitReachedScreen() {
 ; still abut the cursor after unlock and mis-/non-fire the first word typed
 ; (win-l-lock-no-watcher-reset). No character is emitted (the OS lock screen
 ; eats the key), so we intentionally do NOT push 'l' into the last-sent ring.
-; Critical("On") routes this through the same serialised emit contract as
-; _RemapEmit so it cannot reorder relative to a neighbouring remap, and the two
+; Critical("On") routes this through the same serialized emit contract as
+; _RemapEmit so it cannot reorder relative to a neighboring remap, and the two
 ; statements are explicit lines so a refactor cannot silently drop one
 ; (lock-workstation-lambda-implicit-concat).
 _LockWorkstationEmit(*) {
@@ -825,7 +825,7 @@ WrapTextIfSelected(Symbol, LeftSymbol, RightSymbol) {
 ; All digit-row emitters route their SendEvent through Critical("On") so they
 ; share the SAME atomicity contract as _RemapEmit. SendMode is "Event" (globally
 ; interruptible), so a non-Critical digit handler could start its SendEvent while
-; a neighbouring remapped letter's SendEvent is still draining the OS input queue,
+; a neighboring remapped letter's SendEvent is still draining the OS input queue,
 ; re-introducing the out-of-order emission Critical was added to prevent — only
 ; with the digit as the unprotected boundary (remap-emit-critical-uneven). There
 ; is no Sleep on these paths, so Critical's guarantee holds.
@@ -944,7 +944,7 @@ for _BaseRemapScInt, _BaseRemapEntry in ErgoptiBaseMapping() {
 			_BaseRemapEntry.HasOwnProp("feature") ? _BaseRemapEntry.feature : "", LayoutEmulationHotkey)
 	}
 }
-; Dead keys (¨ and ^ on Ergopti) — their behaviour goes through DeadKey()
+; Dead keys (¨ and ^ on Ergopti) — their behavior goes through DeadKey()
 ; rather than RemapKey, so they stay next to their state machine. Their
 ; positions are also in ErgoptiBaseLabels() so the heatmap can label them.
 for DeadSc, DeadKeyEntry in ErgoptiBaseDeadKeys()
@@ -958,7 +958,7 @@ LayoutEmulationHotkeysSeal(RemappedList)
 AccentedShortcuts_Register()
 
 ; Base-layer dead-key entry point. The chained-sequence branch emits, so it has
-; to serialize like every other emit in this file — otherwise a neighbouring
+; to serialize like every other emit in this file — otherwise a neighboring
 ; remapped key's SendEvent can interleave with it in the OS input queue and the
 ; two characters come out transposed.
 ;
@@ -1031,7 +1031,7 @@ RegisterCapsLockLayer()
 ; The AltGr roll for SC012 (= / Œ / %) is registered dynamically via
 ; _RegisterRollsAltGrHotkeys() below. Static ``SC138 & SC012::`` would have AHK
 ; promote SC138 to a prefix key at parse time, which silently breaks native
-; AltGr/Kana behaviour during the first-run onboarding wizard.
+; AltGr/Kana behavior during the first-run onboarding wizard.
 ; AltGr roll pure-emit serialization: the roll SendEvents share the per-key Critical
 ; contract (remap-emit-critical-uneven / HIGH-01) so a fast follow-up key cannot
 ; interleave its remap SendEvent and reorder output. WrapTextIfSelected does NOT
@@ -1059,7 +1059,7 @@ _RollEmitCritical(Text) {
 ; passed through that dispatcher. The result was one callback with two different
 ; concurrency contracts — WrapTextIfSelected and SendNewResult ran serialized
 ; when reached from a base row and bare when reached from a roll, and the bare
-; path's SendEvent could interleave with a neighbouring remapped key's emit in
+; path's SendEvent could interleave with a neighboring remapped key's emit in
 ; the single OS input queue and reorder the output.
 ;
 ; Nesting is safe and intentional: _RollEmitCritical takes its own Critical, and
@@ -1124,9 +1124,8 @@ HashtagOrQuote() {
 		: (LastSentCharacter == "[") ? "bracket_quote"
 		: ""
 	if LoggerIsDebugEnabled()
-		; Neither the typed character nor the prior hotkey (a key too) is logged.
-		LoggerDebug("Rolls", "# roll: {1} ms after the prior hotkey, delay {2} s, section '{3}'.",
-			A_TimeSincePriorHotkey,
+		LoggerDebug("Rolls", "# roll: last sent '{1}', prior hotkey '{2}' {3} ms ago, delay {4} s, section '{5}'.",
+			LastSentCharacter, A_PriorHotkey, A_TimeSincePriorHotkey,
 			HotstringsResolve("rolls", "hashtag_quote").Delay, _QuoteSection)
 	if (_QuoteSection != ""
 		and A_TimeSincePriorHotkey < (HotstringsResolve("rolls", "hashtag_quote").Delay * 1000)
@@ -1139,7 +1138,7 @@ HashtagOrQuote() {
 }
 
 ; Dynamic registration of the two AltGr rolls. Called immediately so the
-; behaviour matches the previous static blocks, but kept as a function so
+; behavior matches the previous static blocks, but kept as a function so
 ; the onboarding wizard can defer it (the wizard temporarily blocks it by
 ; registering its hotkeys AFTER Onboarding_Run() to keep SC138 native during
 ; first-run setup).

@@ -141,7 +141,7 @@ IsRealAltGrPress(PhysicalStateFn := unset) {
         throw TypeError("AltGr eligibility requires a physical-state query.")
     ; While the onboarding wizard is on screen the user has not yet committed
     ; any Ergopti feature, so every SC138-prefixed hotkey in the driver must
-    ; defer to the host Windows layout. Returning false here neutralises every
+    ; defer to the host Windows layout. Returning false here neutralizes every
     ; #HotIf that gates on IsRealAltGrPress(), which is the gate used by every
     ; static SC138 combo in the codebase. SC138 still stays an armed prefix:
     ; the always-eligible "~SC138 & ~F24" anchor (keyboard/engine/keys/altgr.ahk)
@@ -239,7 +239,7 @@ ScriptAltGrPressedJustBefore(PriorKey := unset) {
         PriorKey := _ALTGR_PRIOR_KEY_QUERY.Call()
     JustBefore := (PriorKey != "") and (GetKeySC(PriorKey) == 0x138 or PriorKey = GetKeyName("SC138"))
     if LoggerIsDebugEnabled()
-        LoggerDebug("ScriptAltGr", "Script shortcut key: {1}.",
+        LoggerDebug("ScriptAltGr", "Script shortcut key after '{1}': {2}.", PriorKey,
             JustBefore ? "right after AltGr, a shortcut" : "not right after AltGr, typed as text")
     return JustBefore
 }
@@ -380,7 +380,7 @@ CtrlAltDispatch(Combo, *) {
 ; Register every AltGr-layer hotkey from the three tables, preserving the
 ; exact same order as the original ``SC138 & SCxxx::`` blocks so AHK’s
 ; "most-recently-registered variant wins" rule produces identical
-; behaviour when several Layout sub-features are simultaneously enabled.
+; behavior when several Layout sub-features are simultaneously enabled.
 RegisterAltGrLayer(HotkeyFn := Hotkey, HotIfFn := HotIf, DispatchFn := AltGrShiftDispatch, RealAltGrFn := IsRealAltGrPress) {
     if !HasMethod(HotkeyFn, "Call") || !HasMethod(HotIfFn, "Call") || !HasMethod(DispatchFn, "Call") || !HasMethod(RealAltGrFn, "Call")
         throw TypeError("AltGr registration requires callable native registration and dispatch ports.")

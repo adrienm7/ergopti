@@ -120,11 +120,12 @@ local function read_gvariant_string(text, pos)
 	local quote = text:sub(pos, pos)
 	if quote ~= "'" and quote ~= '"' then return nil end
 	local parts, index = {}, pos + 1
-	while true do
+	while index <= #text do
 		local char = text:sub(index, index)
-		if char == "" then return nil end
 		if char == "\\" then
-			parts[#parts + 1] = text:sub(index + 1, index + 1)
+			local escaped = text:sub(index + 1, index + 1)
+			if escaped == "" then return nil end
+			parts[#parts + 1] = escaped
 			index = index + 2
 		elseif char == quote then
 			return table.concat(parts), index + 1
@@ -133,6 +134,7 @@ local function read_gvariant_string(text, pos)
 			index = index + 1
 		end
 	end
+	return nil
 end
 
 --- Parses the KDE daemon's getLayoutsList reply, e.g.
@@ -155,9 +157,8 @@ function M.parse_kde_layouts(text)
 		for field = 1, 3 do
 			pos = body:find("%S", pos)
 			if pos == nil then return nil end
-			-- An unreadable string leaves no position: the search restarts on the
-			-- opening parenthesis, which is no separator.
 			local value, after = read_gvariant_string(body, pos)
+			if value == nil then return nil end
 			fields[field] = value
 			pos = body:find("%S", after)
 			if pos == nil then return nil end
@@ -266,6 +267,7 @@ function M.parse_setxkbmap_query(text)
 		return items
 	end
 	local layouts, variants = split(layout_line), split(variant_line)
+	if #layouts == 0 or layouts[1] == "" then return nil end
 	for index = 1, #layouts do
 		if not layouts[index]:match("^[%w_%-]+$") then return nil end
 		variants[index] = variants[index] or ""
@@ -320,10 +322,10 @@ local function choices_of(listing)
 	return choices
 end
 
---- The command that makes one listed id active.
+--- The commands that make one listed id active, in order.
 --- @param listing table Backend reading.
 --- @param id string Target id.
---- @return table|nil steps An array of one { program, args, expect?, missing? }: a step
+--- @return table|nil steps Array of { program, args, expect?, missing? }: a step
 ---   with `expect` fails unless its trimmed output is exactly that text; a
 ---   failed step whose stderr holds one of `missing.markers` reports
 ---   `missing.detail` and `missing.code` instead of the command's own error.
@@ -397,8 +399,7 @@ function M.new(port)
 	end
 	local switcher = {}
 	local choices = {}
-	-- The last listing asked for: an earlier one still under way is superseded.
-	local latest_listing = nil
+	local listing_epoch = 0
 	local refreshing = 0
 	local refresh_waiters = {}
 	local draining_refreshes = 0
@@ -426,7 +427,7 @@ function M.new(port)
 			if type(result) == "table" and result.ok == true then on_done(result.stdout or "")
 			else
 				on_done(nil, program .. " failed: " .. tostring(type(result) == "table" and result.error or result),
-					type(result) == "table" and result.stderr or nil)
+					type(result) == "table" and type(result.stderr) == "string" and result.stderr or "")
 			end
 		end)
 		if started ~= true and not delivered then
@@ -483,15 +484,15 @@ function M.new(port)
 		end
 	end
 
-	--- Runs the command of a plan.
-	local function run_step(step, on_done)
+	--- Runs steps in order; the first failure ends the sequence.
+	local function run_steps(steps, index, on_done)
+		local step = steps[index]
+		if step == nil then return on_done(true) end
 		run(step.program, step.args, function(output, reason, stderr)
 			if output == nil then
 				if step.missing ~= nil then
-					-- A command that never started printed nothing: no marker is in that.
-					local printed = tostring(stderr)
 					for _, marker in ipairs(step.missing.markers) do
-						if printed:find(marker, 1, true) then
+						if stderr:find(marker, 1, true) then
 							return on_done(false, step.missing.detail .. " (" .. reason .. ")", step.missing.code)
 						end
 					end
@@ -501,7 +502,7 @@ function M.new(port)
 			if step.expect ~= nil and TextUtils.trim(output) ~= step.expect then
 				return on_done(false, step.program .. " refused the switch: " .. TextUtils.trim(output))
 			end
-			on_done(true)
+			run_steps(steps, index + 1, on_done)
 		end)
 	end
 
@@ -526,16 +527,17 @@ function M.new(port)
 		-- A menu repaint must not supersede a pause/quit switch already reading
 		-- the desktop. Read the choices after the queued switches have finished.
 		if busy then
-			refresh_waiters[#refresh_waiters + 1] = function() switcher.refresh(on_done) end
+			refresh_waiters[#refresh_waiters + 1] = type(on_done) == "function" and on_done or false
 			return
 		end
-		local epoch = {}
-		latest_listing = epoch
+		listing_epoch = listing_epoch + 1
+		local epoch = listing_epoch
 		refreshing = refreshing + 1
 		read_listing(function(listing, reason)
 			local changed = false
-			local latest = epoch == latest_listing
-			if latest and listing then
+			if epoch ~= listing_epoch then
+				listing = nil
+			elseif listing then
 				local fresh = choices_of(listing)
 				changed = #fresh ~= #choices
 				for index, choice in ipairs(fresh) do
@@ -545,7 +547,7 @@ function M.new(port)
 					end
 				end
 				choices = fresh
-			elseif latest then
+			elseif epoch == listing_epoch then
 				Logger.warn(LOG, "Keyboard layouts not listed: %s.", tostring(reason))
 			end
 			if type(on_done) == "function" then
@@ -559,7 +561,8 @@ function M.new(port)
 
 	local function start(id, on_done)
 		busy = true
-		latest_listing = {}
+		listing_epoch = listing_epoch + 1
+		local epoch = listing_epoch
 		read_listing(function(listing, reason)
 			local function done(ok, detail, code)
 				-- Keep the slot occupied during delivery: a reentrant selection must
@@ -575,15 +578,16 @@ function M.new(port)
 				local waiting = refresh_waiters
 				refresh_waiters = {}
 				draining_refreshes = draining_refreshes + 1
-				for _, refresh in ipairs(waiting) do refresh() end
+				for _, callback in ipairs(waiting) do switcher.refresh(callback or nil) end
 				draining_refreshes = draining_refreshes - 1
 				settle_listeners()
 			end
 			if listing == nil then return done(false, reason) end
+			if epoch ~= listing_epoch then return done(false, "the keyboard layout listing was superseded") end
 			choices = choices_of(listing)
 			local steps, plan_reason = M.plan(listing, id)
 			if steps == nil then return done(false, plan_reason) end
-			run_step(steps[1], done)
+			run_steps(steps, 1, done)
 		end)
 	end
 
@@ -662,7 +666,7 @@ function M.native_port()
 			local owner = "input_source_switch:" .. sequence
 			local needs_group = program == "setxkbmap" and args[1] == "-layout"
 			local delivered = false
-			local layout_done = false
+			local phase = "layout"
 			local function finish(result)
 				if delivered then return end
 				delivered = true
@@ -671,8 +675,8 @@ function M.native_port()
 			local operation = OwnedProcess.start(program, args, {
 				owner = owner, timeout_ms = timeout_ms,
 			}, function(result)
-				if layout_done then return end
-				layout_done = true
+				if phase ~= "layout" then return end
+				phase = "group"
 				if not needs_group or type(result) ~= "table" or result.ok ~= true then return finish(result) end
 				local loaded, uv = pcall(require, "luv")
 				if not loaded or type(uv.os_getpid) ~= "function" or type(uv.exepath) ~= "function" then
@@ -681,7 +685,7 @@ function M.native_port()
 				local prepared, executable, arguments = pcall(function()
 					local Paths = require("core.fs.engine.paths")
 					local Runtime = require("_generated.native_runtime")
-					assert(type(Runtime.x11) == "string" and Runtime.x11:match("^[%w_+%.%-]+$"))
+					assert(type(Runtime.x11) == "string" and Runtime.x11:match("^[%w_+%.%-]+$"), "invalid X11 soname")
 					return uv.exepath(), {
 						Paths.driver_root() .. "/layouts/adapters/input_source_group_worker.lua",
 						string.format("%.0f", uv.os_getpid()), Runtime.x11,

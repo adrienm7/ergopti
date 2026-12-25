@@ -19,8 +19,9 @@ const { luaLiteral } = require('../lib/lua-literal.cjs');
 
 const SOURCE = repoPaths.abs('ergoptia.shared', 'layouts', 'data', 'defaults.json');
 const OUTPUT = repoPaths.abs(
-	'ergoptia.shared',
 	'layouts',
+	'_generated',
+	'common',
 	'engine',
 	'emulation',
 	'emulation_defaults.lua'

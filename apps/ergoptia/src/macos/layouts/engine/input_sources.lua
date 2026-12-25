@@ -10,7 +10,7 @@
 --- (audit F4) — the ~660-line input-source layer that the submenu builder drives.
 ---
 --- FEATURES & RATIONALE:
---- 1. Subprocess-free menu opens: the expensive HIToolbox probe is memoised in
+--- 1. Subprocess-free menu opens: the expensive HIToolbox probe is memoized in
 ---    _active_layouts_cache and refreshed asynchronously off the click path.
 --- 2. Legacy-id migration: upgrades pre-namespace Ergopti ids to the current TIS
 ---    namespace so older installs keep working.
@@ -29,7 +29,6 @@ local install = require("layouts.engine.registry.install")
 local ShellRunner = require("core.process.adapters.shell_runner")
 local TimerScheduler = require("core.events.timer_scheduler")
 local OpenStepPlist = require("core.fs.engine.openstep_plist")
-local TableUtil = require("core.text.engine.table_util")
 local PythonInterpreter = require("ai.adapters.python_interpreter")
 local InputSourceSelector = require("layouts.adapters.input_source_selector")
 local LOG     = "menu.keyboard_layout"
@@ -59,7 +58,7 @@ local _active_layouts_last_refresh = nil
 -- watchdog so a late terminal cannot overwrite a successor.
 local _active_probe_owner = nil
 -- A successful enabled-list edit retires every earlier read's cache authority.
-local _active_layouts_generation = {}
+local _active_layouts_generation = 0
 
 -- Input-source mutations are serialized. A timed-out child remains the exact
 -- owner until its native completion callback settles, so a successor cannot
@@ -90,10 +89,18 @@ local function reject_if_mutation_busy(label, on_done)
 end
 
 
---- Runs one argv subprocess behind an owned hard deadline. The child and its
---- deadline each report their own settlement exactly once, on every path that
---- ends them (ShellRunner and TimerScheduler onSettled): only those reports free
---- the slot.
+--- Releases the serialized mutation slot after both native owners settle.
+--- @param owner table Exact mutation owner.
+local function release_mutation_if_settled(owner)
+	if _mutation_owner == owner
+		and owner.task_settled == true
+		and owner.deadline_settled == true then
+		_mutation_owner = nil
+	end
+end
+
+
+--- Runs one argv subprocess behind an owned hard deadline.
 --- @param label string Operation label for logs and callback diagnostics.
 --- @param executable string Absolute executable path.
 --- @param args table Argument vector.
@@ -103,74 +110,115 @@ end
 local function run_bounded_process(label, executable, args, on_done, environment)
 	if reject_if_mutation_busy(label, on_done) then return false end
 
-	-- sent: the caller has its answer. answer: the child's, held until both settle.
-	local owner = {}
+	local owner = {
+		label = label,
+		terminal_sent = false,
+		task_settled = false,
+		deadline_settled = false,
+		pending_terminal = nil,
+	}
 	_mutation_owner = owner
 
-	local function publish(ok, stdout, reason, stderr)
-		owner.sent, owner.answer = true, nil
+	local function publish_terminal(ok, stdout, reason, stderr)
+		if owner.terminal_sent == true then return false end
+		owner.terminal_sent = true
 		invoke_mutation_done(label .. ".done", on_done, ok, stdout, reason, stderr)
+		return true
 	end
 
-	local function settled(part)
-		owner[part] = true
-		if not (owner.task and owner.deadline) then return end
-		-- Free the slot first, so a callback that starts the next mutation (a
-		-- rollback) is admitted.
-		_mutation_owner = nil
-		local answer = owner.answer
-		if answer then publish(answer.ok, answer.stdout, answer.reason, answer.stderr) end
+	local function publish_pending_terminal()
+		local pending = owner.pending_terminal
+		if pending == nil
+			or owner.task_settled ~= true
+			or owner.deadline_settled ~= true then
+			return false
+		end
+		owner.pending_terminal = nil
+		-- Both native owners have settled: free the slot first, so a terminal
+		-- callback that starts the next mutation (a rollback) is admitted.
+		release_mutation_if_settled(owner)
+		return publish_terminal(pending.ok, pending.stdout, pending.reason, pending.stderr)
 	end
 
-	local deadline = nil
 	local handle = ShellRunner.spawn(executable, args, function(exit_code, stdout, stderr)
-		if owner.sent then return end
-		owner.answer = {
+		if owner.terminal_sent == true then return end
+		local process_reason = nil
+		if exit_code ~= 0 then process_reason = "process_failed" end
+		owner.pending_terminal = {
 			ok = exit_code == 0,
 			stdout = stdout,
-			reason = exit_code ~= 0 and "process_failed" or nil,
+			reason = process_reason,
 			stderr = stderr,
 		}
-		TimerScheduler.cancel(deadline)
+		local deadline_settled = TimerScheduler.cancel(owner.deadline)
+		if deadline_settled == true then owner.deadline_settled = true end
+		publish_pending_terminal()
+		release_mutation_if_settled(owner)
 	end, nil, environment)
+	owner.handle = handle
 
-	if handle.onSettled(function() settled("task") end) ~= true then
+	local observed_task = handle.onSettled(function()
+		owner.task_settled = true
+		publish_pending_terminal()
+		release_mutation_if_settled(owner)
+	end)
+	if observed_task ~= true then
 		Logger.error(LOG, "%s could not observe subprocess settlement.", label)
 	end
 	if handle.isSettled() then
-		_mutation_owner = nil
-		publish(false, nil, "construction_failed", nil)
+		owner.task_settled = true
+		owner.deadline_settled = true
+		publish_terminal(false, nil, "construction_failed", nil)
+		release_mutation_if_settled(owner)
 		return false
 	end
 
-	local deadline_committed
-	deadline, deadline_committed = TimerScheduler.after(
+	local deadline, deadline_committed = TimerScheduler.after(
 		INPUT_SOURCE_OPERATION_TIMEOUT_SEC,
-		-- A deadline the child's end cancelled never runs, even one slow to stop.
 		function()
+			if owner.terminal_sent == true then
+				release_mutation_if_settled(owner)
+				return
+			end
 			Logger.error(LOG, "%s timed out after %.1f seconds; terminating the exact child.",
 				label, INPUT_SOURCE_OPERATION_TIMEOUT_SEC)
 			-- Fence the business terminal before terminate(): a hostile native
 			-- implementation may synchronously deliver completion from terminate().
-			publish(false, nil, "timeout", nil)
-			if handle.terminate() ~= true then
+			publish_terminal(false, nil, "timeout", nil)
+			local terminated, state = handle.terminate()
+			if terminated ~= true then
 				Logger.error(LOG, "%s termination was refused; exact ownership is retained.", label)
+			elseif state == "settled" then
+				owner.task_settled = true
 			end
+			release_mutation_if_settled(owner)
 		end)
-	if TimerScheduler.onSettled(deadline, function() settled("deadline") end) ~= true then
+	owner.deadline = deadline
+	local observed_deadline = TimerScheduler.onSettled(deadline, function()
+		owner.deadline_settled = true
+		publish_pending_terminal()
+		release_mutation_if_settled(owner)
+	end)
+	if observed_deadline ~= true then
 		Logger.error(LOG, "%s could not observe deadline settlement.", label)
 	end
 	if deadline_committed ~= true then
 		Logger.error(LOG, "%s refused: the subprocess deadline did not commit.", label)
-		publish(false, nil, "deadline_unavailable", nil)
-		handle.terminate()
+		publish_terminal(false, nil, "deadline_unavailable", nil)
+		local terminated, state = handle.terminate()
+		if terminated == true and state == "settled" then owner.task_settled = true end
+		release_mutation_if_settled(owner)
 		return false
 	end
 
-	if handle.start() ~= true then
+	local started = handle.start()
+	if started ~= true then
 		Logger.error(LOG, "%s subprocess start did not commit.", label)
-		TimerScheduler.cancel(deadline)
-		publish(false, nil, "start_failed", nil)
+		local deadline_settled = TimerScheduler.cancel(deadline)
+		if deadline_settled == true then owner.deadline_settled = true end
+		publish_terminal(false, nil, "start_failed", nil)
+		if handle.isSettled() then owner.task_settled = true end
+		release_mutation_if_settled(owner)
 		return false
 	end
 	return true
@@ -179,7 +227,7 @@ end
 --- Clears the active-layout cache and resets the throttle so the next menu open
 --- recomputes immediately. Called after the enabled input-source set changes.
 local function invalidate_active_layouts_cache()
-	_active_layouts_generation = {}
+	_active_layouts_generation = _active_layouts_generation + 1
 	_active_layouts_cache        = nil
 	_active_layouts_last_refresh = nil
 end
@@ -223,7 +271,7 @@ end
 --- Renders an Ergopti input-source identifier as a human-friendly display
 --- name (e.g. "Ergopti+ v2.2.0 ANSI"). macOS normally provides this string
 --- via the bundle's InfoPlist.strings file, but bundles generated before the
---- v2.2.2 fix used the keylayout filename as the localisation key instead of
+--- v2.2.2 fix used the keylayout filename as the localization key instead of
 --- the TISInputSourceID, so hs.keycodes fell back to the raw ID. This helper
 --- recovers the pretty form purely from the ID structure.
 --- @param id string Raw or already-prefix-stripped Ergopti identifier.
@@ -233,7 +281,7 @@ local function format_ergopti_display(id)
 	local lower = id:lower()
 	if not lower:find("ergopti", 1, true) then return nil end
 	-- Variant detection — order matters: ++ before +, and symbol forms before word forms.
-	-- "plus_plus" / "plus.plus" cover bundle IDs; "++" / "+" cover localised names
+	-- "plus_plus" / "plus.plus" cover bundle IDs; "++" / "+" cover localized names
 	-- returned by hs.keycodes (e.g. "Ergopti+" when TIS osascript is unavailable).
 	local variant
 	if lower:find("plus_plus") or lower:find("plus%.plus") or id:find("%+%+") then
@@ -247,7 +295,7 @@ local function format_ergopti_display(id)
 	local v = extract_ergopti_version(id)
 	local version_part = ""
 	if v and (v[1] ~= 0 or v[2] ~= 0 or v[3] ~= 0) then
-		version_part = string.format(" v%d.%d.%d", v[1], v[2], v[3])
+		version_part = string.format(" v%d.%d.%d", v[1] or 0, v[2] or 0, v[3] or 0)
 	end
 	local ansi_part = is_ansi and " ANSI" or ""
 	return "Ergopti" .. variant .. ansi_part .. version_part
@@ -267,7 +315,7 @@ end
 --- cannot identify the active source and therefore selects no row.
 ---
 --- A defensive Lua-side filter also drops ids that look like input methods
---- or services in case the TIS type predicate is partially honoured by
+--- or services in case the TIS type predicate is partially honored by
 --- older macOS versions.
 ---
 --- Returns an empty list when osascript or TIS fails (logged), so callers
@@ -289,11 +337,11 @@ local ACTIVE_LAYOUTS_EXECUTABLE = "/usr/bin/defaults"
 local ACTIVE_LAYOUTS_ARGS = { "read", "com.apple.HIToolbox", "AppleEnabledInputSources" }
 
 --- Returns whether a record is the currently-selected layout, comparing the raw
---- KeyboardLayout Name and the localised display against the current layout name.
---- hs.keycodes.currentLayout() may return the localised display name, the raw
+--- KeyboardLayout Name and the localized display against the current layout name.
+--- hs.keycodes.currentLayout() may return the localized display name, the raw
 --- KeyboardLayout Name, or a version-stripped variant — all three are accepted.
 --- @param kl_name string Raw KeyboardLayout Name (record id).
---- @param display string Localised display name.
+--- @param display string Localized display name.
 --- @param current_name string|nil hs.keycodes.currentLayout() value.
 --- @return boolean
 local function is_record_selected(kl_name, display, current_name)
@@ -313,7 +361,7 @@ local function select_unique_record(records, current_name)
 	local ambiguous = false
 	for _, record in ipairs(records) do
 		record.selected = false
-		if is_record_selected(record.id, record.name, current_name) then
+		if is_record_selected(record.id or "", record.name or "", current_name) then
 			if match then ambiguous = true else match = record end
 		end
 	end
@@ -328,6 +376,7 @@ end
 --- @param current_name string|nil hs.keycodes.currentLayout() value.
 --- @return table|nil records, or nil when raw_out is not a well-formed array of entries.
 local function parse_active_layouts(raw_out, current_name)
+	if type(raw_out) ~= "string" then return nil end
 	local sources = OpenStepPlist.decode(raw_out)
 	if not OpenStepPlist.is_array(sources) then return nil end
 	local names = {}
@@ -340,13 +389,13 @@ local function parse_active_layouts(raw_out, current_name)
 	end
 	local out = {}
 	for _, kl_name in ipairs(names) do
-		-- For Ergopti entries the localised name is produced by format_ergopti_display
+		-- For Ergopti entries the localized name is produced by format_ergopti_display
 		-- (e.g. "Ergopti+" for "Ergopti_v2_2_2_plus"). Other layouts: strip the
-		-- underscores and any version suffix. This localised name is what
+		-- underscores and any version suffix. This localized name is what
 		-- hs.keycodes.setLayout() and currentLayout() understand.
 		local ergopti_display = format_ergopti_display(kl_name)
 		local display = ergopti_display or kl_name:gsub("_", " "):gsub("%s+v%d.*$", "")
-		out[#out + 1] = { id = kl_name, name = display }
+		out[#out + 1] = { id = kl_name, name = display, selected = false }
 	end
 	select_unique_record(out, current_name)
 	return out
@@ -364,29 +413,64 @@ local function compute_active_layouts_fast(current_name)
 		local layouts = hs.keycodes.layouts() or {}
 		for _, name in ipairs(layouts) do
 			local display = format_ergopti_display(name) or name
-			out[#out + 1] = { id = name, name = display }
+			out[#out + 1] = { id = name, name = display, selected = false }
 		end
 	end
 	select_unique_record(out, current_name)
 	return out
 end
 
---- Name of the layout in use, nil where Hammerspoon cannot tell.
---- @return string|nil
-local function current_layout_name()
-	if hs.keycodes and type(hs.keycodes.currentLayout) == "function" then return hs.keycodes.currentLayout() end
-	return nil
+--- Delivers every completion waiter owned by one probe exactly once.
+--- @param owner table Probe owner.
+local function deliver_probe_waiters(owner)
+	local waiters = owner.waiters or {}
+	owner.waiters = {}
+	for _, waiter in ipairs(waiters) do
+		Logger.pcall(LOG, waiter)
+	end
 end
 
---- Ends one logical probe once its deadline settled and its child exited, or
---- accepted the kill of a timeout: publishes what the child answered, frees the
---- slot, then answers every waiter. ShellRunner keeps a killed child pinned until
---- its real exit, which finds another owner here, or none.
+
+--- Retires one logical probe without discarding its native task capability.
+--- ShellRunner keeps a timed-out task pinned until the real completion callback;
+--- the generation identity here only controls cache and successor publication.
 --- @param owner table Probe owner.
-local function finish_probe_if_settled(owner)
-	if _active_probe_owner ~= owner or not owner.deadline_settled then return end
-	if not (owner.task_settled or owner.termination_accepted) then return end
-	if owner.completed and owner.cache_generation == _active_layouts_generation then
+local function retire_active_probe(owner)
+	if owner.retired == true then return false end
+	owner.retired = true
+	if _active_probe_owner == owner then
+		_active_probe_owner = nil
+	end
+	deliver_probe_waiters(owner)
+	return true
+end
+
+
+--- Publishes a terminal only after every capability required by that outcome
+--- has settled. Timeout may release the read-only slot after SIGTERM acceptance;
+--- ordinary completion waits for both task and watchdog settlement.
+--- @param owner table Probe owner.
+local function finalize_active_probe(owner)
+	if owner.retired == true then return false end
+	if owner.timed_out == true then
+		if owner.deadline_settled == true
+			and (owner.termination_accepted == true or owner.task_settled == true) then
+			return retire_active_probe(owner)
+		end
+		return false
+	end
+	if owner.failure_reason ~= nil then
+		if owner.deadline_settled == true and owner.task_settled == true then
+			return retire_active_probe(owner)
+		end
+		return false
+	end
+	if owner.completion_received ~= true
+		or owner.deadline_settled ~= true
+		or owner.task_settled ~= true then
+		return false
+	end
+	if _active_probe_owner == owner and owner.cache_generation == _active_layouts_generation then
 		local records = parse_active_layouts(owner.raw_output, owner.current_name)
 		if records then
 			_active_layouts_cache = records
@@ -396,23 +480,25 @@ local function finish_probe_if_settled(owner)
 				"Async active-layout probe returned unparseable output — keeping previous cache.")
 		end
 	end
-	_active_probe_owner = nil
-	for _, waiter in ipairs(owner.waiters) do
-		Logger.pcall(LOG, waiter)
-	end
+	return retire_active_probe(owner)
 end
 
 
---- Kills a timed-out probe; the next request tries again after a refusal.
+--- Retries termination of a timed-out exact probe.
 --- @param owner table Probe owner.
-local function terminate_timed_out_probe(owner)
-	if owner.handle.terminate() ~= true then
+--- @return boolean accepted
+local function retry_active_probe_termination(owner)
+	if owner.retired == true or owner.timed_out ~= true then return false end
+	local accepted, state = owner.handle.terminate()
+	if accepted ~= true then
 		Logger.error(LOG,
 			"Active keyboard-layout probe termination was refused; exact ownership is retained.")
-		return
+		return false
 	end
 	owner.termination_accepted = true
-	finish_probe_if_settled(owner)
+	if state == "settled" then owner.task_settled = true end
+	finalize_active_probe(owner)
+	return true
 end
 
 
@@ -423,66 +509,89 @@ end
 --- @param on_done function|nil Callback invoked after this logical probe settles.
 --- @return boolean accepted True only when a new probe start commits.
 local function refresh_active_layouts_async(on_done)
-	local running = _active_probe_owner
-	if running ~= nil then
-		if type(on_done) == "function" then running.waiters[#running.waiters + 1] = on_done end
-		if running.timed_out and not running.termination_accepted then terminate_timed_out_probe(running) end
+	if _active_probe_owner ~= nil then
+		if type(on_done) == "function" then
+			_active_probe_owner.waiters[#_active_probe_owner.waiters + 1] = on_done
+		end
+		if _active_probe_owner.timed_out == true
+			and _active_probe_owner.termination_accepted ~= true then
+			retry_active_probe_termination(_active_probe_owner)
+		end
 		return false
 	end
 
 	local owner = {
 		cache_generation = _active_layouts_generation,
-		waiters = { type(on_done) == "function" and on_done or nil },
-		current_name = current_layout_name(),
+		waiters = {},
+		current_name = (hs.keycodes and type(hs.keycodes.currentLayout) == "function")
+			and hs.keycodes.currentLayout() or nil,
+		deadline_settled = false,
+		task_settled = false,
+		completion_received = false,
+		termination_accepted = false,
+		timed_out = false,
+		retired = false,
 	}
+	if type(on_done) == "function" then owner.waiters[1] = on_done end
 	_active_probe_owner = owner
 
-	local deadline = nil
 	local handle = ShellRunner.spawn(ACTIVE_LAYOUTS_EXECUTABLE, ACTIVE_LAYOUTS_ARGS,
 		function(exit_code, stdout, _stderr)
-			if owner.timed_out then return end
-			owner.completed = true
+			if owner.retired == true or owner.timed_out == true then return end
+			owner.completion_received = true
 			owner.raw_output = exit_code == 0 and stdout or nil
-			TimerScheduler.cancel(deadline)
+			if TimerScheduler.cancel(owner.deadline) == true then
+				owner.deadline_settled = true
+			end
+			finalize_active_probe(owner)
 		end)
 	owner.handle = handle
 	local observed_task = handle.onSettled(function()
 		owner.task_settled = true
-		finish_probe_if_settled(owner)
+		finalize_active_probe(owner)
 	end)
 	if observed_task ~= true then
 		Logger.error(LOG, "Active keyboard-layout probe settlement could not be observed.")
 	end
 	if handle.isSettled() then
+		owner.task_settled = true
 		owner.deadline_settled = true
-		finish_probe_if_settled(owner)
+		owner.failure_reason = "construction_failed"
+		finalize_active_probe(owner)
 		return false
 	end
 
-	local deadline_committed
-	deadline, deadline_committed = TimerScheduler.after(
+	local deadline, deadline_committed = TimerScheduler.after(
 		INPUT_SOURCE_OPERATION_TIMEOUT_SEC,
 		function()
+			if owner.retired == true or owner.completion_received == true then return end
 			owner.timed_out = true
 			Logger.error(LOG,
 				"Active keyboard-layout probe timed out after %.1f seconds; terminating the exact child.",
 				INPUT_SOURCE_OPERATION_TIMEOUT_SEC)
-			terminate_timed_out_probe(owner)
+			retry_active_probe_termination(owner)
 		end)
+	owner.deadline = deadline
 	local observed_deadline = TimerScheduler.onSettled(deadline, function()
 		owner.deadline_settled = true
-		finish_probe_if_settled(owner)
+		finalize_active_probe(owner)
 	end)
 	if observed_deadline ~= true then
 		Logger.error(LOG, "Active keyboard-layout probe deadline settlement could not be observed.")
 	end
-	-- Either refusal ends the child and its deadline, whose own settlement answers the waiters.
 	if deadline_committed ~= true then
-		handle.terminate()
+		owner.failure_reason = "deadline_unavailable"
+		local terminated, state = handle.terminate()
+		if terminated == true and state == "settled" then owner.task_settled = true end
+		finalize_active_probe(owner)
 		return false
 	end
+
 	if handle.start() ~= true then
-		TimerScheduler.cancel(deadline)
+		owner.failure_reason = "start_failed"
+		if TimerScheduler.cancel(deadline) == true then owner.deadline_settled = true end
+		if handle.isSettled() then owner.task_settled = true end
+		finalize_active_probe(owner)
 		return false
 	end
 	return true
@@ -490,9 +599,10 @@ end
 
 --- Schedules a throttled async active-layout refresh so rapid menu opens never
 --- spawn overlapping probes.
-local function maybe_refresh_active_layouts()
+--- @param force boolean|nil When true, bypasses the throttle (startup prime).
+local function maybe_refresh_active_layouts(force)
 	local now = TimerScheduler.awake_time()
-	if _active_layouts_last_refresh ~= nil
+	if not force and _active_layouts_last_refresh ~= nil
 		and (now - _active_layouts_last_refresh) < ACTIVE_LAYOUTS_REFRESH_THROTTLE_SEC then
 		return
 	end
@@ -501,20 +611,21 @@ local function maybe_refresh_active_layouts()
 end
 
 --- Returns the active keyboard-layout records for the menu WITHOUT blocking.
---- Serves the memoised HIToolbox result when available (recomputing the live
+--- Serves the memoized HIToolbox result when available (recomputing the live
 --- `selected` flag so a layout switch reflects instantly), otherwise an in-process
 --- fast list. Either way it schedules a throttled async refresh so the cache is
 --- accurate for the next open. This call used to run a python3 probe
 --- SYNCHRONOUSLY here, which is what made the menubar take ~1 s to open.
 --- @return table List of input-source records (possibly empty).
 local function list_active_keyboard_layouts()
-	local current_name = current_layout_name()
+	local current_name = (hs.keycodes and type(hs.keycodes.currentLayout) == "function")
+		and hs.keycodes.currentLayout() or nil
 	if _active_layouts_cache then
 		select_unique_record(_active_layouts_cache, current_name)
-		maybe_refresh_active_layouts()
+		maybe_refresh_active_layouts(false)
 		return _active_layouts_cache
 	end
-	maybe_refresh_active_layouts()
+	maybe_refresh_active_layouts(false)
 	return compute_active_layouts_fast(current_name)
 end
 
@@ -526,15 +637,15 @@ local build_kl_name_to_tis_id
 --- Activates the given keyboard layout.
 --- Strategy (in order):
 ---   1. hs.keycodes.setLayout(localised_name) — works for standard layouts and
----      Ergopti when the bundle localisation is intact. "French" and "Ergopti+"
+---      Ergopti when the bundle localization is intact. "French" and "Ergopti+"
 ---      are the forms macOS publishes; the raw KeyboardLayout Name (e.g.
 ---      "Ergopti_v2_2_2_plus") is NOT accepted by setLayout.
 ---   2. hs.keycodes.setLayout(kl_name) — fallback using the internal name in case
----      the localised form differs from what hs.keycodes expects.
+---      the localized form differs from what hs.keycodes expects.
 ---   3. TISSelectInputSource via the native launcher: installed Ergopti layouts
 ---      use their declared stable ID; other menu names resolve uniquely within
 ---      one native inventory, preserving the exact ID candidate when present.
---- @param localised_name string The display / localised name (r.name), e.g. "French".
+--- @param localised_name string The display / localized name (r.name), e.g. "French".
 --- @param kl_name string The raw KeyboardLayout Name (r.id), e.g. "Ergopti_v2_2_2_plus".
 --- @param on_done function|nil fn(ok, output, reason).
 --- @return boolean accepted True for an immediate switch or committed fallback child.
@@ -547,15 +658,15 @@ local function set_input_source_async(localised_name, kl_name, on_done)
 		-- `ok` true on every call: the function returned success at the first
 		-- attempt, the kl_name retry and the TIS fallback below became dead
 		-- code, and a failed switch was affirmatively logged as a success.
-		-- Try the localised name first — this is what hs.keycodes expects
+		-- Try the localized name first — this is what hs.keycodes expects
 		if type(localised_name) == "string" and localised_name ~= "" then
 			local ok, changed = pcall(hs.keycodes.setLayout, localised_name)
 			if ok and changed == true then
-				Logger.info(LOG, "Active layout switched to '%s' (hs.keycodes, localised).", localised_name)
+				Logger.info(LOG, "Active layout switched to '%s' (hs.keycodes, localized).", localised_name)
 				invoke_mutation_done("set_input_source.localised", on_done, true, nil, nil)
 				return true
 			end
-			Logger.debug(LOG, "hs.keycodes declined the localised name '%s' — trying the next strategy…", localised_name)
+			Logger.debug(LOG, "hs.keycodes declined the localized name '%s' — trying the next strategy…", localised_name)
 		end
 		-- Try the raw KeyboardLayout Name as a secondary candidate
 		if type(kl_name) == "string" and kl_name ~= "" and kl_name ~= localised_name then
@@ -573,7 +684,7 @@ local function set_input_source_async(localised_name, kl_name, on_done)
 	-- hs.keycodes.layouts() snapshots, whose ordering can change between calls.
 	local tis_id = kl_name or localised_name or ""
 	local mapped_id = nil
-	if type(kl_name) == "string" then
+	if type(kl_name) == "string" and kl_name ~= "" then
 		local kl_map = build_kl_name_to_tis_id() or {}
 		mapped_id = kl_map[kl_name]
 		tis_id = mapped_id or kl_name
@@ -621,8 +732,8 @@ function build_kl_name_to_tis_id(installed)
 	local sb_sys  = installed and installed.system or not installed and highest_installed(SYSTEM_LAYOUTS_DIR) or nil
 	local sb_user = installed and installed.user or not installed and highest_installed(USER_LAYOUTS_DIR) or nil
 	local sb      = sb_sys or sb_user
-	local sb_dir  = sb_sys and SYSTEM_LAYOUTS_DIR or USER_LAYOUTS_DIR
-	if not sb then return nil end
+	local sb_dir  = sb_sys and SYSTEM_LAYOUTS_DIR or (sb_user and USER_LAYOUTS_DIR) or nil
+	if not sb or not sb_dir then return nil end
 	local bundle_path = NativePath.without_trailing_separators(sb_dir) .. "/" .. sb.name
 	local map = {}
 	local variants = install.bundle_variants(bundle_path)
@@ -1105,7 +1216,7 @@ local function read_sources_state_async(on_done)
 		{ "-c", SOURCES_STATE_SCRIPT, tostring(child_timeout) },
 		function(process_ok, out, reason)
 			local Json = require("core.text.engine.json")
-			local decoded_ok, state = pcall(Json.decode, out)
+			local decoded_ok, state = pcall(Json.decode, tostring(out or ""))
 			if process_ok ~= true or not decoded_ok or type(state) ~= "table" then
 				Logger.warn(LOG, "The input sources could not be read from a fresh process (reason=%s).",
 					tostring(reason or "invalid_output"))
@@ -1258,15 +1369,26 @@ end
 --- @param on_done function|nil fn(ok, output, reason).
 --- @return boolean accepted True only when the child start commits.
 local function upgrade_active_list_async(legacy_active, on_done)
-	local requested_upgrades = type(legacy_active) == "table" and #legacy_active or 0
-	local replacements, accepted = {}, requested_upgrades > 0
-	for index = 1, requested_upgrades do
-		local old = legacy_active[index]
-		accepted = accepted and is_legacy_ergopti_id(old)
+	if type(legacy_active) ~= "table" or #legacy_active == 0 then
+		invoke_mutation_done("upgrade_active_list.reject", on_done, false, nil, "invalid_entries")
+		return false
+	end
+	local requested_upgrades = #legacy_active
+	local replacements = {}
+	local entry_count = 0
+	for index, old in pairs(legacy_active) do
+		if type(index) ~= "number" or index % 1 ~= 0 or index < 1 or index > requested_upgrades then
+			invoke_mutation_done("upgrade_active_list.reject", on_done, false, nil, "invalid_entries")
+			return false
+		end
+		if not is_legacy_ergopti_id(old) then
+			invoke_mutation_done("upgrade_active_list.reject", on_done, false, nil, "invalid_entries")
+			return false
+		end
+		entry_count = entry_count + 1
 		replacements[index] = { old_id = old, new_id = migrate_legacy_id(old) }
 	end
-	-- An entry outside the list would be left out of the change without a word.
-	if not accepted or TableUtil.count(legacy_active) ~= requested_upgrades then
+	if entry_count ~= requested_upgrades then
 		invoke_mutation_done("upgrade_active_list.reject", on_done, false, nil, "invalid_entries")
 		return false
 	end
@@ -1306,7 +1428,7 @@ end
 --- @return string Cleaned name suitable for display.
 local function clean_layout_name(name)
 	if type(name) ~= "string" then return tostring(name) end
-	-- For Ergopti, prefer the pretty formatter so a broken-localisation bundle
+	-- For Ergopti, prefer the pretty formatter so a broken-localization bundle
 	-- still renders nicely in the menu
 	local pretty = format_ergopti_display(name)
 	if pretty then return pretty end
@@ -1345,7 +1467,7 @@ end
 --- @return table { present = boolean, name = string|nil, id = string|nil, version = table|nil }
 local function ergopti_in_active_layouts(records, installed)
 	for _, r in ipairs(records) do
-		local id = r and r.id
+		local id = (r and r.id) or ""
 		if type(id) == "string" and id:lower():find("ergopti", 1, true) then
 			local v = extract_ergopti_version(id)
 			-- Stable-id entries (no version embedded): substitute the version

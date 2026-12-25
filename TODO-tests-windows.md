@@ -583,7 +583,7 @@ closes a point when it covers the whole of it; a run that covers a part only sho
       the typing dashboard counts about 3 min of keep-awake time today (it read 0 before). 2. Start it again, pause
       the driver after 1 min, resume after 1 min: the minute before the pause is counted once and keep-awake comes
       back. 3. In the layout editor window, with `vendor/ergopti_lua_export.exe` present, rename
-      `_shared/layouts/engine/composer/export_step.lua` in a copy of the install and download the XKB files: the
+      `packages/layout/layouts/src/common/engine/composer/export_step.lua` in a copy of the install and download the XKB files: the
       editor says « This target cannot be generated from the current layout. », not a generic error code. 4. Start
       keep-awake, quit the driver from the tray after 2 min and start it again: the log holds « Keep-awake
       stopped. » after « Exit accepted », and the dashboard counts those 2 min today (they were lost before).

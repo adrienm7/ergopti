@@ -152,7 +152,7 @@ end
 --- Participants call this before any absence shortcut or inverse publication;
 --- a cleanup retry never removes or replaces content.
 --- @param result table|nil Private import record.
---- @return boolean settled True only after exact native release acknowledgement.
+--- @return boolean settled True only after exact native release acknowledgment.
 --- @return string|nil err Why cleanup remains pending.
 function M.retry_undo_cleanup(result)
 	if type(result) ~= "table" then return true end

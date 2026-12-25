@@ -271,6 +271,8 @@ Type with the Ergopti, bépo and Ergo-L keyboard layouts in a web page or in Nod
 - Change a layout of the registry the apps download: [`packages/layout/layouts/catalog/common`](../packages/layout/layouts/catalog/common)
 - Change a layout's Ergopti source: [`packages/layout/layouts/catalog/common/ergopti/sources`](../packages/layout/layouts/catalog/common/ergopti/sources)
 - Change the layout files the site serves: [`packages/layout/layouts/catalog/platforms/web`](../packages/layout/layouts/catalog/platforms/web)
+- Change how the application stores, composes or emulates a layout: [`packages/layout/layouts/src/common/engine`](../packages/layout/layouts/src/common/engine)
+- Change how one system installs or switches a layout: [`packages/layout/layouts/src/linux/engine/registry`](../packages/layout/layouts/src/linux/engine/registry)
 - Change how the browser types a layout (the web keylayout emulation): [`packages/layout/layouts/src/web/keylayout_emulation.js`](../packages/layout/layouts/src/web/keylayout_emulation.js)
 
 ### metrics

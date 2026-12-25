@@ -5,7 +5,7 @@
 Update 2026-11-06: the maintainer asked for full layout emulation on the three
 OS (docs/memory/maintainer-decisions.md, « Layout emulation on the three OS »).
 macOS and Linux now also emulate the chosen layout over the system one through
-`_shared/layouts/engine/composer/keylayout_emulation.lua`, which applies the number-row
+`packages/layout/layouts/src/common/engine/composer/keylayout_emulation.lua`, which applies the number-row
 options itself; the live rebuild below stays the route for a user who installs
 the layout as a system input source.
 
@@ -27,7 +27,7 @@ named machine before the slice that depends on it starts.
 
 ## 1. What Windows does today (the behavior all three must type)
 
-Read in `windows/layouts/engine/registry/shift_caps.ahk`,
+Read in `packages/layout/layouts/src/windows/engine/registry/shift_caps.ahk`,
 `number_row_send.ahk`, `layouts/engine/layout.ahk` and the shared policy
 `_shared/settings/data/features/number_row_policy.ahk`.
 
@@ -203,7 +203,7 @@ Result of the second version (macOS 26.6.2, arm64):
 - A bundle with a made-up identifier was not listed at all.
 
 What the repository already does on this Mac, and why it works: the driver never calls
-`TISEnableInputSource` for a layout. `macos/layouts/engine/input_sources.lua` adds
+`TISEnableInputSource` for a layout. `packages/layout/layouts/src/macos/engine/input_sources.lua` adds
 `{InputSourceKind = "Keyboard Layout", "KeyboardLayout ID" = <integer id of the
 .keylayout>, "KeyboardLayout Name" = <name>}` to `AppleEnabledInputSources` of
 `com.apple.HIToolbox` (`defaults export`, edit, `defaults import`) and restarts
@@ -241,13 +241,13 @@ already enabled bundle is selectable without the preferences route is exactly wh
 
 Implemented (30 October), macOS:
 
-- `_shared/layouts/engine/composer/keylayout_rows.lua` applies the options to the `.keylayout` text
+- `packages/layout/layouts/src/common/engine/composer/keylayout_rows.lua` applies the options to the `.keylayout` text
   (base, Shift, Caps, Shift+Caps keyMaps of the default keyMapSet). A Cmd, Ctrl or Option
   press that selected one of those keyMaps (Ergo-L reaches Cmd and Ctrl through
   `defaultIndex`) is first routed to a verbatim copy of it, so shortcuts keep the layout's
   cells. `tools/test/test-keylayout-row-options.cjs` converts the edited file and requires
   the converter's own output for the same options.
-- `macos/layouts/engine/registry/rows_build.lua` is the sequence above with the preferences
+- `packages/layout/layouts/src/macos/engine/registry/rows_build.lua` is the sequence above with the preferences
   route in step 4 (P5) instead of `TISEnableInputSource`, and with step 6 as the launcher's
   `--keyboard-source-probe` on the exact selected source (base level; the swap is visible
   there). Builds are `~/Library/Keyboard Layouts/ErgoptiRows-<n>.keylayout`, named

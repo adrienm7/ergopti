@@ -79,20 +79,26 @@ end
 function M.acquire(settings, entry, deps, on_done)
 	local valid, reason = M.validate(entry, settings.max_file_bytes)
 	if not valid then on_done(false, reason) return end
-	-- One file at a time, and each answer is taken once: one path ends the read.
-	local output, position = {}, 0
+	local output, position, finished = {}, 0, false
+	local function finish(ok, detail, report)
+		if finished then return end
+		finished = true
+		on_done(ok, detail, report)
+	end
 	local next_file
 	next_file = function()
 		position = position + 1
 		local file = entry.extension.files[position]
-		if not file then on_done(true, output) return end
-		local accepted = false
+		if not file then finish(true, output) return end
+		local digest_started, accepted = false, false
 		local function verify(text)
-			if type(text) ~= "string" or #text ~= file.size then on_done(false, "extension file size mismatch") return end
+			if digest_started or finished then return end
+			digest_started = true
+			if type(text) ~= "string" or #text ~= file.size then finish(false, "extension file size mismatch") return end
 			deps.transport.sha256(text, function(digest, err)
-				if accepted then return end
+				if accepted or finished then return end
 				accepted = true
-				if digest ~= file.sha256 then on_done(false, "extension checksum mismatch: " .. tostring(err or file.path)) return end
+				if digest ~= file.sha256 then finish(false, "extension checksum mismatch: " .. tostring(err or file.path)) return end
 				output[file.path] = text
 				next_file()
 			end)
@@ -101,9 +107,9 @@ function M.acquire(settings, entry, deps, on_done)
 			local received = false
 			deps.transport.get(Registry.raw_url(settings, file.file), { ["User-Agent"] = Registry.USER_AGENT },
 				settings.timeout_ms, function(status, body, err, _headers, report)
-					if received then return end
+					if received or finished then return end
 					received = true
-					if tonumber(status) ~= 200 then on_done(false, tostring(err or status), report) else verify(body) end
+					if tonumber(status) ~= 200 then finish(false, tostring(err or status), report) else verify(body) end
 				end)
 		end
 		local bundled = type(deps.read_bundled) == "function" and deps.read_bundled(file.file) or nil
@@ -112,7 +118,7 @@ function M.acquire(settings, entry, deps, on_done)
 			-- extension may share the same layout bytes but carry newer hotstrings.
 			local checked = false
 			deps.transport.sha256(bundled, function(digest)
-				if checked then return end
+				if checked or finished then return end
 				checked = true
 				if digest == file.sha256 then verify(bundled) else download() end
 			end)

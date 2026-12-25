@@ -104,7 +104,7 @@ constant. Lua-only logic is one module in `_shared/<feature>/engine/`.
   `layout_emulation.lua`, `composer_check.lua`): 14 identical or near-identical
   functions on macOS and Linux (`shipped_layout`, `with_source`,
   `read_shared_json`, `sha256_text`, `extension_roots`, …). Home:
-  `_shared/layouts/engine/registry/`.
+  `packages/layout/layouts/src/common/engine/registry/`.
 - **Field run** (`infra/field_run.lua`): 10 shared functions. Home:
   `_shared/diagnostics/engine/field_run/`.
 - **Remote LLM API** (`modules/llm/api_remote.lua`): 6. Home:
@@ -226,7 +226,7 @@ OS-specific, by name and on one driver only:
   linux/install/             shell installers (bin/ folds into it)
   linux/platform/desktop_focus/  GNOME Shell and KWin focus readers
   linux/updater/native/      the updater's O_TMPFILE publication
-  windows/layouts/native/    the keyboard DLL sources
+  packages/layout/layouts/_generated/windows/native/    the keyboard DLL sources
   windows/platform/native/   the WH_KEYBOARD_LL navigation-event owner
 
 _shared/                     the same feature names
@@ -371,8 +371,8 @@ is required as `gestures.engine.direction`, exactly like a driver module in
 `<driver>/gestures/engine/`. Two consequences:
 
 - **Moving logic to `_shared` changes no caller.** When Rule A moves
-  `macos/layouts/engine/registry/layout_registry.lua` to
-  `_shared/layouts/engine/registry/layout_registry.lua`, every
+  `packages/layout/layouts/src/macos/engine/registry/layout_registry.lua` to
+  `packages/layout/layouts/src/common/engine/registry/layout_registry.lua`, every
   `require("layouts.engine.registry.layout_registry")` keeps working.
 - **One name, one root.** Both roots are on the path and the first match
   wins silently, so a module name may exist in one root only. Today 32

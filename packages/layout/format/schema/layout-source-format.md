@@ -369,7 +369,7 @@ section).
 
 `LayoutTargetCompiler.target(source, tables, platform)` compiles a structured
 source to the canonical form both writers read (schema 1 of
-`_shared/layouts/engine/composer/keylayout.lua`), through the same keyMaps,
+`packages/layout/layouts/src/common/engine/composer/keylayout.lua`), through the same keyMaps,
 actions and transitions as the `.keylayout` (`compileModel`), and a preserved
 import stays its own XML. Each target chooses which source modifier reaches
 which of its levels:
@@ -573,7 +573,7 @@ needing a sided modifier other than `alt_right` (no driver reports sides), keys
 the physical-key registry does not have (`ScrollLock`, `F13`, `Pause`) and the
 other modifier keys (Shift, Control, left Alt, the Meta keys).
 
-One engine performs it: `_shared/layouts/engine/composer/source_emulation.lua` on macOS
+One engine performs it: `packages/layout/layouts/src/common/engine/composer/source_emulation.lua` on macOS
 and Linux, its twin `packages/layout/editor/src/common/layout_composer/source_emulation.js` for the
 web. A press goes first to it, then (when it leaves the key alone) to the
 keylayout emulation or the OS. Selection is TN2056's: the first layer whose
@@ -619,9 +619,9 @@ of a composition: it sends the TOML and the `.keylayout` the shared compiler
 built from it (`composer_save` with `source` instead of `declaration`), and,
 when the source has records no `.keylayout` holds, the emulation table the
 compiler wrote for that driver's platform (`emulation`, JSON text).
-`_shared/layouts/engine/composer/composer.lua` checks the bounds (`source_file`,
+`packages/layout/layouts/src/common/engine/composer/composer.lua` checks the bounds (`source_file`,
 `max_source_bytes`, `emulation_file`, `max_emulation_bytes` in
-`_shared/layouts/data/defaults.json`), the format and version, the display
+`packages/layout/layouts/src/common/data/defaults.json`), the format and version, the display
 name, and that the layout carries the source's internal name (a preserved
 import must send its own XML); a table must compile in the shared engine and be
 this source's (`layout`) for this driver (`platform`). It stores the TOML and
@@ -631,8 +631,8 @@ emulates or installs as for any composition. The host never recompiles: what
 it stores is what the page compiled.
 
 While the composed layout is emulated, the driver's layout emulation
-(`macos/layouts/engine/registry/emulation.lua`,
-`linux/layouts/engine/registry/emulation.lua`) also loads the stored table and
+(`packages/layout/layouts/src/macos/engine/registry/emulation.lua`,
+`packages/layout/layouts/src/linux/engine/registry/emulation.lua`) also loads the stored table and
 hands each press to the source emulation first. On Linux the keyboard hook's
 consumption receipt names a `release_callback`, called once on the consumed
 press's key-up: a held custom modifier or a tap-hold key ends there; a real

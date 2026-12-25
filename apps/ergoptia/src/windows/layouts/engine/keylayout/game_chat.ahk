@@ -234,10 +234,10 @@ GameChat_AppsWith(Settings, Platform, App, Codes) {
 		throw ValueError("A game identity is required to set its chat keys.")
 	if IsObject(Codes) && !GameChat_ValidKeys(Codes)
 		throw ValueError("Not a list of chat keys.")
-	; Every spelling this OS takes for the application goes with it.
+	Stored := _GameChat_StoredKey(Settings, Platform, Key)
 	Apps := Map()
 	for Name, Value in Settings["apps"]
-		if GameKeys_AppKey(Platform, Name) !== Key
+		if Name !== Stored
 			Apps[Name] := Value
 	if IsObject(Codes)
 		Apps[Key] := _GameChat_Copy(Codes)

@@ -27,7 +27,7 @@ Ce paquet contient les données des dispositions et leur adaptateur web. Les app
 Linux téléchargent leur catalogue de dispositions depuis `catalog/common/`, et le site sert les exports KLA de
 `catalog/platforms/web/`. Avec `src/web/`, on tape dans le navigateur avec une disposition du registre. C’est
 le portage de l’émulation keylayout des pilotes
-(`_shared/layouts/engine/composer/keylayout_emulation.lua`, le moteur de macOS et de Linux, et son jumeau
+(`packages/layout/layouts/src/common/engine/composer/keylayout_emulation.lua`, le moteur de macOS et de Linux, et son jumeau
 AutoHotkey pour Windows). Le corpus de frappes partagé garantit qu’il se comporte comme eux. Lire et valider
 le format source d’Ergopti est le travail de `@ergopti/format` ; transformer une disposition en fichiers
 `.keylayout`, XKB, KLC ou DLL, celui de `@ergopti/generator`.
@@ -140,7 +140,7 @@ Le site continue de servir ces trois dossiers à leurs anciennes URL, `/ergopti/
 - `_generated/reference/azerty.keylayout` : l’AZERTY français, que le site dessine à côté d’Ergopti. Ce fichier est généré à partir de la table de référence de l’éditeur de dispositions par `npm run codegen:reference-keylayouts`. Il ne figure pas dans le registre, car les applications ne le proposent pas. À ne pas modifier.
 - `_generated/web/emulation_data.js` : la table des codes de touches de macOS, les rangées de touches physiques,
   les valeurs par défaut de `[layout]` et le catalogue que lit l’adaptateur web. Ce fichier est généré à partir de
-  `_shared/layouts/data/`, du manifeste des fonctionnalités et de `catalog/common/index.json` par
+  `packages/layout/layouts/src/common/data/`, du manifeste des fonctionnalités et de `catalog/common/index.json` par
   `node tools/build/gen-layouts-web-emulation-data.cjs` (`npm run gen`). À ne pas modifier.
 
 ## Ce que le navigateur ne peut pas faire

@@ -36,7 +36,7 @@ local LOG = "layouts.engine.layers.terminators"
 
 -- French macOS layouts deliver spaced punctuation as one multi-codepoint
 -- keyDown payload. Keep the exact carrier spellings beside the terminator
--- matcher so every magic-key consumer recognises the same physical action.
+-- matcher so every magic-key consumer recognizes the same physical action.
 local NBSP  = "\xC2\xA0"      -- U+00A0 NO-BREAK SPACE
 local NNBSP = "\xE2\x80\xAF"  -- U+202F NARROW NO-BREAK SPACE
 local ERGOPTI_SPACED_OUTPUTS = {
@@ -126,12 +126,13 @@ rebuild_cache()
 --- Returns the first UTF-8 codepoint of `s`. Used by terminator matching so
 --- that a multi-codepoint event (e.g. dead-key sequences, IME composition)
 --- whose first codepoint is a single-char terminator still triggers.
---- @param s string The input string, not empty.
---- @return string The first UTF-8 character, or the first byte of malformed text.
+--- @param s string The input string.
+--- @return string The first UTF-8 character, or "" when s is empty.
 local function first_codepoint(s)
+	if type(s) ~= "string" or s == "" then return "" end
 	local ok, off = pcall(utf8_lib.offset, s, 2)
-	-- The first byte is a character of its own, or the start of malformed text.
-	return s:sub(1, ok and off and off - 1 or 1)
+	if ok and off then return s:sub(1, off - 1) end
+	return s:sub(1, 1)
 end
 
 --- Returns the last UTF-8 codepoint of `s`.
@@ -142,9 +143,10 @@ end
 --- terminators while the punctuation itself is default-enabled, so probing only
 --- the whole string and its FIRST codepoint missed every one of them - the
 --- enabled character was always the tail.
---- @param s string The input string, not empty.
---- @return string The last UTF-8 character.
+--- @param s string The input string.
+--- @return string The last UTF-8 character, or "" when s is empty.
 local function last_codepoint(s)
+	if type(s) ~= "string" or s == "" then return "" end
 	local ok, len = pcall(utf8_lib.len, s)
 	if not ok or not len or len < 1 then return s:sub(-1) end
 	local ok_off, off = pcall(utf8_lib.offset, s, len)
@@ -185,7 +187,7 @@ end
 --- @return boolean
 function M.is_terminator(chars)
 	if _chars_set[chars] then return true end
-	if type(chars) == "string" and #chars > 0 then
+	if #chars > 0 then
 		local first = first_codepoint(chars)
 		if first ~= chars and _chars_set[first] then return true end
 		-- ...and the LAST codepoint. autocorrection - the flagship feature - is
@@ -211,7 +213,7 @@ end
 --- @return boolean
 function M.terminator_is_consumed(chars)
 	if _consume_set[chars] then return true end
-	if type(chars) == "string" and #chars > 0 then
+	if #chars > 0 then
 		-- The tail alias is narrower than detection by design: only a known
 		-- typographic carrier may transfer the consume policy to a multi-codepoint
 		-- event. Generic IME suffixes must be replayed rather than swallowed.
@@ -245,7 +247,7 @@ function M.set_terminators_enabled(changes)
 	for key, enabled in pairs(_enabled) do candidate[key] = enabled end
 	local count = 0
 	for key, enabled in pairs(changes) do
-		if _enabled[key] == nil then
+		if type(key) ~= "string" or key == "" or _enabled[key] == nil then
 			Logger.error(LOG, "set_terminators_enabled: unknown terminator key '%s'.", tostring(key))
 			return false
 		end
@@ -291,7 +293,7 @@ function M.set_terminators_consume(changes)
 	local candidate = {}
 	for key, consumed in pairs(_consume) do candidate[key] = consumed end
 	for key, consumed in pairs(changes) do
-		if _consume[key] == nil or custom[key] then
+		if type(key) ~= "string" or key == "" or _consume[key] == nil or custom[key] then
 			Logger.error(LOG, "set_terminators_consume: '%s' is not a built-in terminator key.", tostring(key))
 			return false
 		end
@@ -302,15 +304,15 @@ function M.set_terminators_consume(changes)
 		end
 		candidate[key] = consumed
 	end
-	-- Which characters terminate stays as it was: nothing is enabled or disabled here.
-	local ok, chars_or_err, consume_set = xpcall(function()
+	local ok, chars_set, consume_set = xpcall(function()
 		return build_cache(_enabled, candidate)
 	end, debug.traceback)
 	if not ok then
-		Logger.error(LOG, "set_terminators_consume: cache rebuild refused — %s.", tostring(chars_or_err))
+		Logger.error(LOG, "set_terminators_consume: cache rebuild refused — %s.", tostring(chars_set))
 		return false
 	end
 	_consume = candidate
+	_chars_set = chars_set
 	_consume_set = consume_set
 	return true
 end
@@ -357,7 +359,7 @@ end
 --- @return boolean valid
 --- @return string|nil reason Stable refusal reason.
 function M.validate_character(char)
-	if type(char) ~= "string" then return false, "invalid_character" end
+	if type(char) ~= "string" or char == "" then return false, "invalid_character" end
 	local ok, length = pcall(utf8_lib.len, char)
 	if not ok or length ~= 1 then return false, "invalid_character" end
 	return true

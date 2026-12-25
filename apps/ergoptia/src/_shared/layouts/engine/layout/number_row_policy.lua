@@ -141,7 +141,7 @@ end
 
 --- The rows of a driver that applies the options to the layout it types with.
 --- The choice and the switch read and write through `live`; where the options cannot
---- be applied now the rows stay drawn, greyed, with the reason `live.reason_key`
+--- be applied now the rows stay drawn, grayed, with the reason `live.reason_key`
 --- (the stored choice is still shown, never replaced by "native").
 --- @param renderer table Shared menu renderer (choice_row, check_row).
 --- @param choices table The declared choices, already checked.

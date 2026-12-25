@@ -45,6 +45,26 @@ local TEMPLATE_PLACEHOLDERS = { "{owner}", "{repo}", "{branch}", "{folder}", "{p
 -- ================================
 -- ================================
 
+--- Replaces every occurrence of a literal needle, without pattern magic in
+--- either the needle or the value (a value may hold "%").
+--- @param text string
+--- @param needle string
+--- @param value string
+--- @return string
+local function replace_plain(text, needle, value)
+	local parts = {}
+	local start = 1
+	while true do
+		local first, last = text:find(needle, start, true)
+		if not first then break end
+		parts[#parts + 1] = text:sub(start, first - 1)
+		parts[#parts + 1] = value
+		start = last + 1
+	end
+	parts[#parts + 1] = text:sub(start)
+	return table.concat(parts)
+end
+
 --- Reads one strictly positive integer.
 --- @param value any
 --- @return number|nil
@@ -75,7 +95,7 @@ function M.resolve(layout_defaults, updater_defaults, installed_channel)
 		return nil, "registry.raw_url_template is not an https URL template"
 	end
 	for _, placeholder in ipairs(TEMPLATE_PLACEHOLDERS) do
-		if not template:find(placeholder) then
+		if not template:find(placeholder, 1, true) then
 			return nil, "registry.raw_url_template lacks " .. placeholder
 		end
 	end
@@ -125,8 +145,7 @@ function M.raw_url(settings, relative_path)
 		folder = settings.folder,
 		path = relative_path,
 	}) do
-		-- Through a function: a value may hold "%".
-		url = url:gsub("{" .. name .. "}", function() return value end)
+		url = replace_plain(url, "{" .. name .. "}", value)
 	end
 	return url
 end

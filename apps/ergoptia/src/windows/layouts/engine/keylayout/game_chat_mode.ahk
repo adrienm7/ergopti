@@ -30,7 +30,7 @@
 ;    gives the user's layout back, or the installed Ergopti layout when the
 ;    game's « physical » route switches to it (GameKeys_PassThrough defers here).
 ; 5. Chat mode shows on its own notice banner (core/ui/adapters/notice_banner.ahk),
-;    centred at the top of the game's monitor for the whole chat, beside the
+;    centered at the top of the game's monitor for the whole chat, beside the
 ;    hotstring preview and the AI tooltip, never in their place. A pause takes
 ;    it down and the resume shows it again. The resync chord forces game mode
 ;    back when a chat closed without Ergopti seeing it.
@@ -518,7 +518,7 @@ _GCM_SyncIndicator() {
 		LoggerError("GameChat", "The chat indicator could not be updated: {1}.", Err.Message)
 }
 
-; The chat indicator on its own notice banner, centred at the top of the game
+; The chat indicator on its own notice banner, centered at the top of the game
 ; window's monitor; no auto-hide, as it lasts the chat.
 _GCM_ShowIndicator(Visible, Hwnd) {
 	GameChatPorts_Badge(Visible, Visible ? t("menu.layout.game_chat_indicator") : "", Hwnd)

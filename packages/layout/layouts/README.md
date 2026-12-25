@@ -64,7 +64,7 @@ website serves the KLA exports of `catalog/platforms/web/`.
 
 With `src/web/`, a page types a registry layout in the browser. It is the port of
 the drivers' keylayout emulation. That is
-`_shared/layouts/engine/composer/keylayout_emulation.lua` on macOS and Linux, and
+`packages/layout/layouts/src/common/engine/composer/keylayout_emulation.lua` on macOS and Linux, and
 its AutoHotkey twin on Windows. The shared keystroke corpus holds the three alike. Reading and validating the
 Ergopti source format belongs to `@ergopti/format`. Turning a layout into
 `.keylayout`, XKB, KLC or DLL files belongs to `@ergopti/generator`.

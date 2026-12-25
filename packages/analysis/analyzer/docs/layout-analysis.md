@@ -24,7 +24,7 @@ definition and of the default weights, is
 | `packages/analysis/analyzer/src/web/shortcut_typing/shortcut_option.js`      | The option the Comparer, the editor's panel and the Optimizer share (same section).                                         |
 | `packages/analysis/analyzer/_generated/hotstring_catalogue.js`               | Generated hotstring sections it types with; `npm run codegen:hotstring-catalogue:js`.                                       |
 
-Key geometry comes from `_shared/layouts/data/keycodes/physical_keys.json`; the
+Key geometry comes from `packages/layout/layouts/src/common/data/keycodes/physical_keys.json`; the
 registry layouts and the reference QWERTY and AZERTY join the library through
 the layout composer's reader (`tools/lib/layout-composer.cjs`), converted by
 the engine's own `layoutFromComposerSource`.
@@ -588,7 +588,7 @@ and `ortho`, the keyboards include `corne`, `planck`, `ergodox`, `moonlander` an
 `kinesis_advantage` (`board_geometries.json`).
 
 - `jis` (Japanese 106/109 keys) and `abnt` (Brazilian ABNT 2) take their positions from
-  `_shared/layouts/data/keycodes/keyboard_forms.json`, the ISO board with the keys each
+  `packages/layout/layouts/src/common/data/keycodes/keyboard_forms.json`, the ISO board with the keys each
   moves or adds, and the standard fingering with their own keys (`extra_fingers`: Yen and
   Ro on the right pinky). JIS has no ISO key left of Z. The Comparer ticks the ISO
   variant of a family for them (`layout_geometry`). Adding them changed no ISO or ANSI
@@ -2083,7 +2083,7 @@ downloads a text on demand:
 
 - The codegen pins each text's `sha256` and `bytes` in its `analysis_data.js`
   entry and refuses a text past `studio.max_corpus_text_bytes` of
-  `_shared/layouts/data/defaults.json`, the one bound of every host.
+  `packages/layout/layouts/src/common/data/defaults.json`, the one bound of every host.
 - The editor window defines `LAYOUT_ANALYSIS_HOST.loadCorpusText(corpus)` only
   when initData says `studio_corpus_text`; `builtinText` then uses it in place of
   `fetch`. It posts `studio_corpus_text {request, path, sha256, bytes, refresh}`
@@ -2102,7 +2102,7 @@ downloads a text on demand:
   registry, to a temporary file, checks its size and renames it into place;
   two reads of one text share one download.
 - macOS and Linux share the read
-  (`_shared/layouts/engine/composer/studio_corpus_text.lua`, reached through the
+  (`packages/layout/layouts/src/common/engine/composer/studio_corpus_text.lua`, reached through the
   layout registry's `studio_corpus_text` entry and the editor window's
   `read_corpus_text`), over
   the layout registry's HTTP owner (macOS `core.network.adapters.http_client`,

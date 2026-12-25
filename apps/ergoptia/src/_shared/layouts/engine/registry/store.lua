@@ -220,7 +220,8 @@ function M.new(ports)
 				Logger.error(LOG, "git cannot list the changes of the clone's registry (%s); the catalogue shows the clone's registry.",
 					tostring(err or "no git output"))
 			else
-				Logger.info(LOG, "The clone's registry is %s; the catalogue shows it: %s.", reason, tostring(use_clone))
+				Logger.info(LOG, "The clone's registry is %s; the catalogue shows the %s registry.", reason,
+					use_clone and "clone's" or "published")
 			end
 			refresh_from(deps, use_clone, current, on_done)
 		end)

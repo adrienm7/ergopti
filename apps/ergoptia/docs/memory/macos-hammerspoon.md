@@ -2167,7 +2167,7 @@ The stream credits the macOS virtual keycode Quartz would have reported for the
 same physical key, so history and the heatmap keep one identity:
 `metrics/engine/capture/physical_key_identity.lua` resolves through
 `_generated/hid_key_identity.lua`, generated from the registry's `hs` and
-`macos_iso.hs` and from `_shared/layouts/data/keycodes/hid_usages.json`
+`macos_iso.hs` and from `packages/layout/layouts/src/common/data/keycodes/hid_usages.json`
 (`npm run codegen:hid-key-identity:hs`). Keep HID data out of
 `physical_keys.json`: Windows parses the registry at boot whenever a
 layers.toml exists, and only macOS needs it. A usage names a position by the

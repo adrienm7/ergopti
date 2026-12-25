@@ -15,7 +15,7 @@
 ;    (executable name to choice, case ignored). A listed executable is a
 ;    game: its held keys skip the tap-hold delays (GameKeys_IsGame).
 ; 2. One route table per OS, Ergopti mode and choice (GameKeys_Route), with
-;    the reason key when a choice cannot be honoured.
+;    the reason key when a choice cannot be honored.
 ; 3. One rule for the held key (GameKeys_HeldAdmissible): one character the
 ;    system layout types with exactly the modifiers the hand holds goes out
 ;    held; any other keeps the text route.
@@ -192,10 +192,10 @@ GameKeys_AppsWith(Settings, Platform, App, Choice) {
 		throw ValueError("An application identity is required to set its game keys.")
 	if Choice != "" && !GameKeys_ValidChoice(Choice)
 		throw ValueError("Not a game-key choice: " . Choice)
-	; Every spelling this OS takes for the application goes with it.
+	Stored := _GameKeys_StoredKey(Settings, Platform, Key)
 	Apps := Map()
 	for Name, Value in Settings["apps"]
-		if GameKeys_AppKey(Platform, Name) !== Key
+		if Name !== Stored
 			Apps[Name] := Value
 	if Choice != ""
 		Apps[Key] := Choice
@@ -209,7 +209,7 @@ _GameKeys_RouteRow(Available, Identity, Strategy, ReasonKey := "", NoteKey := ""
 }
 
 /**
- * How a driver honours a choice, as the shared route table says.
+ * How a driver honors a choice, as the shared route table says.
  * @param {String} Platform "windows", "macos" or "linux".
  * @param {String} Mode "emulation", "installed" or "system".
  * @param {String} Choice "physical" or "letters".

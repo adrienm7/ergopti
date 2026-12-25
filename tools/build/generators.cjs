@@ -230,19 +230,19 @@ const GENERATORS = [
 	{
 		script: 'codegen/codegen-game-keys.cjs',
 		outputs: [
-			'{ergoptia.shared}/layouts/engine/emulation/game_keys_data.lua',
+			'{layouts}/_generated/common/engine/emulation/game_keys_data.lua',
 			'{ergoptia.windows}/_generated/game_keys_names.ahk'
 		]
 	},
 	{
 		script: 'codegen/codegen-emulation-defaults-lua.cjs',
-		outputs: ['{ergoptia.shared}/layouts/engine/emulation/emulation_defaults.lua']
+		outputs: ['{layouts}/_generated/common/engine/emulation/emulation_defaults.lua']
 	},
 	{
 		script: 'codegen/codegen-terminators.cjs',
 		outputs: [
 			'{ergoptia.windows}/_generated/terminators.ahk',
-			'{ergoptia.shared}/layouts/engine/layers/terminators_catalogue.lua'
+			'{layouts}/_generated/common/engine/layers/terminators_catalogue.lua'
 		]
 	},
 	{
@@ -439,15 +439,15 @@ const GENERATORS = [
 	},
 	{
 		script: 'codegen/codegen-layout-composer-check.cjs',
-		outputs: ['{ergoptia.shared}/layouts/data/composer_check/composed.keylayout']
+		outputs: ['{layouts}/_generated/common/data/composer_check/composed.keylayout']
 	},
 	{
 		script: 'codegen/codegen-windows-keyboard-layout.cjs',
 		outputs: [
-			'{ergoptia.windows}/layouts/native/kbdergop.c',
-			'{ergoptia.windows}/layouts/native/kbdergop.h',
-			'{ergoptia.windows}/layouts/native/kbdergop.rc',
-			'{ergoptia.windows}/layouts/native/kbdergop.def'
+			'{layouts}/_generated/windows/native/kbdergop.c',
+			'{layouts}/_generated/windows/native/kbdergop.h',
+			'{layouts}/_generated/windows/native/kbdergop.rc',
+			'{layouts}/_generated/windows/native/kbdergop.def'
 		]
 	},
 	{

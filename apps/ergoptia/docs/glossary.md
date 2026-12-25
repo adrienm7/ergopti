@@ -226,11 +226,11 @@ is active, other keys emit different characters or actions. A tap-hold key
 names the layer it activates (`hold_layer`, one of
 `[tap_hold.hold_picker].layers` in `packages/features/tap-hold/catalog/common/defaults.toml`); what the
 layer does is data keyed by physical key: Ergopti's preset in
-`_shared/layouts/data/layers.recommended.toml` and the user's `layers.toml` in the
+`packages/layout/layouts/src/common/data/layers.recommended.toml` and the user's `layers.toml` in the
 configuration folder, written in the vocabulary of
-`_shared/layouts/data/layer_actions.toml` against the physical-key registry
-`_shared/layouts/data/keycodes/physical_keys.json`. They are read by
-`_shared/layouts/engine/layers/layers.lua` (macOS, Linux) and
+`packages/layout/layouts/src/common/data/layer_actions.toml` against the physical-key registry
+`packages/layout/layouts/src/common/data/keycodes/physical_keys.json`. They are read by
+`packages/layout/layouts/src/common/engine/layers/layers.lua` (macOS, Linux) and
 `packages/features/keyboard/src/windows/engine/layers/loader.ahk`. Windows and macOS build their
 navigation layer from the user's `layers.toml` (no file = no binding): Windows
 registers hotkeys (`packages/features/keyboard/src/windows/engine/layers/nav_layer_table.ahk`) and macOS
