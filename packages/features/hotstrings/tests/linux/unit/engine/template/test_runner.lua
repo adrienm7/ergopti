@@ -62,7 +62,7 @@ end
 --- @return table result The matcher result, carrying the compiled template.
 --- @param more table|nil { alternatives, pick } of an entry with several results.
 local function fired(output, more)
-	local engine = TemplateEntry.shared_engine(Paths.shared)
+	local engine = TemplateEntry.shared_engine(Paths.shared, require("core.fs.engine.file_head").read)
 	more = more or {}
 	local admitted, refusal = TemplateEntry.admit(engine,
 		{ template = true, output = output, alternatives = more.alternatives, pick = more.pick },

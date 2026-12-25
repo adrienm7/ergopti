@@ -101,7 +101,7 @@ helpers.describe("Linux owned unknown-context reset boundaries", function()
 				local source = daemon_source()
 				local Core = require("hotstrings.engine.matcher")
 				Dynamic.reset_rules()
-				Dynamic.register_date_rules("★")
+				Dynamic.register_date_rules("★", function() return os.date("*t") end)
 				local count = 0
 				local gate_clears, wrap_clears = 0, 0
 				local privacy_owners = { end_wrap_selection = function() gate_clears = gate_clears + 1 end }

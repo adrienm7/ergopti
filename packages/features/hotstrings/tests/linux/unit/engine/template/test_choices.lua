@@ -32,7 +32,7 @@ local RECORDS = {
 --- @return table run { outcome, events, notices, asked, landed, compiled, again }
 local function fire(entry, opens)
 	entry.template = true
-	local compiled = assert(TemplateEntry.admit(TemplateEntry.shared_engine(Paths.shared), entry, { os = "linux", executor = true })).template
+	local compiled = assert(TemplateEntry.admit(TemplateEntry.shared_engine(Paths.shared, require("core.fs.engine.file_head").read), entry, { os = "linux", executor = true })).template
 	local sources = Fakes.sources()
 	local sink, events = Fakes.sink()
 	local run = { events = events, notices = {}, asked = {}, landed = 0, compiled = compiled }
