@@ -260,7 +260,7 @@ const CP1252_HIGH = [
 const CP1252_BYTE = new Map();
 for (let byte = 0xa0; byte <= 0xff; byte++) CP1252_BYTE.set(String.fromCharCode(byte), byte);
 CP1252_HIGH.forEach((code, i) => code && CP1252_BYTE.set(String.fromCharCode(code), 0x80 + i));
-const UTF8_STRICT = new TextDecoder('utf-8', { fatal: true });
+const UTF8 = new TextDecoder();
 // The code points a repaired run may yield: Latin-1 and Latin Extended-A
 // (« œ »), the spacing modifiers, the phonetic superscripts (« 1ᵉʳ ») and the
 // punctuation and symbol blocks. Anything else is a coincidence of real text:
@@ -282,23 +282,12 @@ function repairMojibake(line) {
 	let out = '';
 	for (let i = 0; i < line.length; ) {
 		const lead = CP1252_BYTE.get(line[i]);
-		const size =
-			lead >= 0xc2 && lead <= 0xdf ? 2 : lead >= 0xe0 && lead <= 0xf4 ? 3 + (lead >= 0xf0) : 0;
-		const bytes = [lead];
-		let cp1252Only = false;
-		for (let k = 1; k < size; k++) {
-			const byte = CP1252_BYTE.get(line[i + k]);
-			if (byte === undefined || byte > 0xbf) break;
-			cp1252Only ||= byte < 0xa0;
-			bytes.push(byte);
-		}
-		if (size && bytes.length === size && cp1252Only) {
-			let decoded = '';
-			try {
-				decoded = UTF8_STRICT.decode(Uint8Array.from(bytes));
-			} catch {
-				decoded = '';
-			}
+		// The decoder refuses every other lead, a missing byte and a byte that continues
+		// nothing (U+FFFD), and no four-byte character is repairable.
+		const size = lead >= 0xe0 ? 3 : lead >= 0xc0 ? 2 : 0;
+		const bytes = [...line.slice(i, i + size)].map((char) => CP1252_BYTE.get(char) ?? 0);
+		if (bytes.some((byte) => byte < 0xa0)) {
+			const decoded = UTF8.decode(Uint8Array.from(bytes));
 			if (REPAIRABLE.test(decoded)) {
 				out += decoded;
 				i += size;
