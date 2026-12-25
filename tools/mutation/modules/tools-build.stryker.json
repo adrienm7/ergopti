@@ -1236,60 +1236,6 @@
 			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
 		},
 		{
-			"file": "tools/build/import-kla-layouts.cjs",
-			"line": 179,
-			"column": 2,
-			"mutator": "StringLiteral",
-			"source": "'id',",
-			"replacement": "\"\"",
-			"reason": "an entry rewritten by the import carries the same id and source as the one it replaces"
-		},
-		{
-			"file": "tools/build/import-kla-layouts.cjs",
-			"line": 182,
-			"column": 2,
-			"mutator": "StringLiteral",
-			"source": "'source',",
-			"replacement": "\"\"",
-			"reason": "an entry rewritten by the import carries the same id and source as the one it replaces"
-		},
-		{
-			"file": "tools/build/import-kla-layouts.cjs",
-			"line": 274,
-			"column": 12,
-			"mutator": "Regex",
-			"source": ".replace(/^_+|_+$/g, '');",
-			"replacement": "/^_+|_$/g",
-			"reason": "every run of other characters, underscores included, is already one underscore"
-		},
-		{
-			"file": "tools/build/import-kla-layouts.cjs",
-			"line": 274,
-			"column": 12,
-			"mutator": "Regex",
-			"source": ".replace(/^_+|_+$/g, '');",
-			"replacement": "/^_|_+$/g",
-			"reason": "every run of other characters, underscores included, is already one underscore"
-		},
-		{
-			"file": "tools/build/import-kla-layouts.cjs",
-			"line": 306,
-			"column": 30,
-			"mutator": "EqualityOperator",
-			"source": "return rank !== 0 ? rank : a < b ? -1 : 1;",
-			"replacement": "a <= b",
-			"reason": "two files never share a name"
-		},
-		{
-			"file": "tools/build/import-kla-layouts.cjs",
-			"line": 379,
-			"column": 30,
-			"mutator": "MethodExpression",
-			"source": "if (authors.length > 0 && !authors.some((author) => COLLECTION_AUTHOR.test(author)))",
-			"replacement": "authors.every(author => COLLECTION_AUTHOR.test(author))",
-			"reason": "a file names one author at most"
-		},
-		{
 			"file": "tools/build/import-xkb-layouts.cjs",
 			"line": 138,
 			"column": 9,
@@ -1353,6 +1299,150 @@
 			"reason": "a colon in column 0 gives an empty field name, which the second test skips too"
 		},
 		{
+			"file": "tools/build/macos-bundle-payload.cjs",
+			"line": 90,
+			"column": 3,
+			"mutator": "ConditionalExpression",
+			"source": "value === '' ||",
+			"replacement": "false",
+			"reason": "splitting the value gives an empty part, which the last test refuses"
+		},
+		{
+			"file": "tools/build/macos-bundle-payload.cjs",
+			"line": 90,
+			"column": 13,
+			"mutator": "StringLiteral",
+			"source": "value === '' ||",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "splitting the value gives an empty part, which the last test refuses"
+		},
+		{
+			"file": "tools/build/macos-bundle-payload.cjs",
+			"line": 92,
+			"column": 3,
+			"mutator": "MethodExpression",
+			"source": "value.startsWith('/') ||",
+			"replacement": "value.endsWith('/')",
+			"reason": "splitting the value gives an empty part, which the last test refuses"
+		},
+		{
+			"file": "tools/build/macos-bundle-payload.cjs",
+			"line": 93,
+			"column": 3,
+			"mutator": "MethodExpression",
+			"source": "value.endsWith('/') ||",
+			"replacement": "value.startsWith('/')",
+			"reason": "splitting the value gives an empty part, which the last test refuses"
+		},
+		{
+			"file": "tools/build/macos-bundle-payload.cjs",
+			"line": 173,
+			"column": 70,
+			"mutator": "StringLiteral",
+			"source": "return parseManifest(fs.readFileSync(path.join(root, MANIFEST_REL), 'utf8'));",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "tools/build/macos-bundle-payload.cjs",
+			"line": 206,
+			"column": 35,
+			"mutator": "ArrayDeclaration",
+			"source": "return listFiles(root, manifest, []);",
+			"replacement": "[\"Stryker was here\"]",
+			"reason": "an extra path that matches nothing adds no file to the listing"
+		},
+		{
+			"file": "tools/build/macos-bundle-payload.cjs",
+			"line": 245,
+			"column": 8,
+			"mutator": "ConditionalExpression",
+			"source": "if (only) seenOnly.add(relative);",
+			"replacement": "true",
+			"reason": "the set is only read when the tree has an \"only\" list"
+		},
+		{
+			"file": "tools/build/macos-bundle-payload.cjs",
+			"line": 256,
+			"column": 4,
+			"mutator": "AssignmentOperator",
+			"source": "staged += 1;",
+			"replacement": "staged -= 1",
+			"reason": "the count is only tested for zero, which a countdown also leaves only when nothing was staged"
+		},
+		{
+			"file": "tools/build/macos-bundle-payload.cjs",
+			"line": 272,
+			"column": 3,
+			"mutator": "EqualityOperator",
+			"source": "left.target < right.target ? -1 : left.target > right.target ? 1 : 0",
+			"replacement": "left.target <= right.target",
+			"reason": "two files never share a target"
+		},
+		{
+			"file": "tools/build/macos-bundle-payload.cjs",
+			"line": 272,
+			"column": 37,
+			"mutator": "ConditionalExpression",
+			"source": "left.target < right.target ? -1 : left.target > right.target ? 1 : 0",
+			"replacement": "false",
+			"reason": "two files never share a target"
+		},
+		{
+			"file": "tools/build/macos-bundle-payload.cjs",
+			"line": 272,
+			"column": 37,
+			"mutator": "ConditionalExpression",
+			"source": "left.target < right.target ? -1 : left.target > right.target ? 1 : 0",
+			"replacement": "true",
+			"reason": "two files never share a target"
+		},
+		{
+			"file": "tools/build/macos-bundle-payload.cjs",
+			"line": 272,
+			"column": 37,
+			"mutator": "EqualityOperator",
+			"source": "left.target < right.target ? -1 : left.target > right.target ? 1 : 0",
+			"replacement": "left.target <= right.target",
+			"reason": "two files never share a target"
+		},
+		{
+			"file": "tools/build/macos-bundle-payload.cjs",
+			"line": 272,
+			"column": 37,
+			"mutator": "EqualityOperator",
+			"source": "left.target < right.target ? -1 : left.target > right.target ? 1 : 0",
+			"replacement": "left.target >= right.target",
+			"reason": "two files never share a target"
+		},
+		{
+			"file": "tools/build/macos-bundle-payload.cjs",
+			"line": 316,
+			"column": 6,
+			"mutator": "ConditionalExpression",
+			"source": "if (known.has(directory)) return;",
+			"replacement": "false",
+			"reason": "a directory verified again gives the same verdict, up to a root that is a plain directory"
+		},
+		{
+			"file": "tools/build/macos-bundle-payload.cjs",
+			"line": 318,
+			"column": 6,
+			"mutator": "ConditionalExpression",
+			"source": "if (parent !== directory) ensureDirectory(parent, known);",
+			"replacement": "true",
+			"reason": "a directory verified again gives the same verdict, up to a root that is a plain directory"
+		},
+		{
+			"file": "tools/build/macos-bundle-payload.cjs",
+			"line": 347,
+			"column": 24,
+			"mutator": "ArrayDeclaration",
+			"source": "const known = new Set([destination]);",
+			"replacement": "[]",
+			"reason": "a directory verified again gives the same verdict, up to a root that is a plain directory"
+		},
+		{
 			"file": "tools/build/macos-dev-source-guard.cjs",
 			"line": 25,
 			"column": 84,
@@ -1387,6 +1477,114 @@
 			"source": "fs.rmSync(stage, { recursive: true, force: true });",
 			"replacement": "false",
 			"reason": "the staging folder exists when it is removed, so force changes nothing"
+		},
+		{
+			"file": "tools/build/macos-release-archives.cjs",
+			"line": 45,
+			"column": 16,
+			"mutator": "OptionalChaining",
+			"source": "const name = defaults?.release_assets?.[binding?.asset_key];",
+			"replacement": "defaults.release_assets",
+			"reason": "the only caller passes a defaults object"
+		},
+		{
+			"file": "tools/build/macos-release-archives.cjs",
+			"line": 82,
+			"column": 23,
+			"mutator": "MethodExpression",
+			"source": "for (const name of fs.readdirSync(target).sort()) visit(path.join(relative, name));",
+			"replacement": "fs.readdirSync(target)",
+			"reason": "readdirSync answers sorted names, and at most one name is compared"
+		},
+		{
+			"file": "tools/build/macos-release-archives.cjs",
+			"line": 145,
+			"column": 21,
+			"mutator": "MethodExpression",
+			"source": "if (JSON.stringify(fs.readdirSync(extracted).sort()) !== JSON.stringify([basename]))",
+			"replacement": "fs.readdirSync(extracted)",
+			"reason": "readdirSync answers sorted names, and at most one name is compared"
+		},
+		{
+			"file": "tools/build/macos-release-archives.cjs",
+			"line": 164,
+			"column": 88,
+			"mutator": "StringLiteral",
+			"source": "options.defaults ?? JSON.parse(fs.readFileSync(shared('updater/data/defaults.json'), 'utf8'));",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "tools/build/macos-release-archives.cjs",
+			"line": 278,
+			"column": 88,
+			"mutator": "StringLiteral",
+			"source": "options.defaults ?? JSON.parse(fs.readFileSync(shared('updater/data/defaults.json'), 'utf8'));",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "tools/build/macos-release-archives.cjs",
+			"line": 367,
+			"column": 51,
+			"mutator": "OptionalChaining",
+			"source": "(a) => a.name === record?.name && a.format === record?.format",
+			"replacement": "record.format",
+			"reason": "an absent record fails the name comparison first"
+		},
+		{
+			"file": "tools/build/macos-release-archives.cjs",
+			"line": 403,
+			"column": 10,
+			"mutator": "ConditionalExpression",
+			"source": "(a) => a.name === selected.name && a.format === selected.format",
+			"replacement": "true",
+			"reason": "each binding has its own name, and the name fixes the format"
+		},
+		{
+			"file": "tools/build/macos-release-archives.cjs",
+			"line": 403,
+			"column": 10,
+			"mutator": "LogicalOperator",
+			"source": "(a) => a.name === selected.name && a.format === selected.format",
+			"replacement": "a.name === selected.name || a.format === selected.format",
+			"reason": "each binding has its own name, and the name fixes the format"
+		},
+		{
+			"file": "tools/build/macos-release-archives.cjs",
+			"line": 403,
+			"column": 38,
+			"mutator": "ConditionalExpression",
+			"source": "(a) => a.name === selected.name && a.format === selected.format",
+			"replacement": "true",
+			"reason": "each binding has its own name, and the name fixes the format"
+		},
+		{
+			"file": "tools/build/macos-release-archives.cjs",
+			"line": 413,
+			"column": 37,
+			"mutator": "ObjectLiteral",
+			"source": "fs.writeFileSync(payload, bytes, { flag: 'wx' });",
+			"replacement": "{}",
+			"reason": "the folder was just made, so there is no file to protect"
+		},
+		{
+			"file": "tools/build/macos-release-archives.cjs",
+			"line": 413,
+			"column": 45,
+			"mutator": "StringLiteral",
+			"source": "fs.writeFileSync(payload, bytes, { flag: 'wx' });",
+			"replacement": "\"\"",
+			"reason": "the folder was just made, so there is no file to protect"
+		},
+		{
+			"file": "tools/build/macos-release-archives.cjs",
+			"line": 460,
+			"column": 4,
+			"mutator": "ConditionalExpression",
+			"source": "args.length === 4 ? { quarantine: args[3] } : {}",
+			"replacement": "true",
+			"reason": "the missing fourth argument gives an undefined quarantine, as the empty object does"
 		},
 		{
 			"file": "tools/build/macos-release-publication.cjs",
@@ -1891,6 +2089,132 @@
 			"source": "const match = text === null ? null : /(\\d+\\.\\d+(?:\\.\\d+)?)/.exec(text);",
 			"replacement": "false",
 			"reason": "exec(null) reads the word \"null\", which holds no version number"
+		},
+		{
+			"file": "tools/dev/gen-demo-metrics.cjs",
+			"line": 71,
+			"column": 3,
+			"mutator": "StringLiteral",
+			"source": "'utf8'",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "tools/dev/gen-demo-metrics.cjs",
+			"line": 80,
+			"column": 79,
+			"mutator": "StringLiteral",
+			"source": "throw new Error(`--days needs an integer of at least 2, got ${option('days', '90')}`);",
+			"replacement": "\"\"",
+			"reason": "the fallback of an option given on the command line is never used"
+		},
+		{
+			"file": "tools/dev/gen-demo-metrics.cjs",
+			"line": 82,
+			"column": 90,
+			"mutator": "StringLiteral",
+			"source": "if (Number.isNaN(LAST_DAY.getTime())) throw new Error(`--end is no date: ${option('end', '')}`);",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "the fallback of an option given on the command line is never used"
+		},
+		{
+			"file": "tools/dev/gen-demo-metrics.cjs",
+			"line": 635,
+			"column": 3,
+			"mutator": "StringLiteral",
+			"source": "'utf8'",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "tools/dev/gen-demo-metrics.cjs",
+			"line": 1219,
+			"column": 7,
+			"mutator": "ConditionalExpression",
+			"source": "if (count <= 0) return;",
+			"replacement": "false",
+			"reason": "every count passed here comes from a table that holds it above zero"
+		},
+		{
+			"file": "tools/dev/gen-demo-metrics.cjs",
+			"line": 1219,
+			"column": 7,
+			"mutator": "EqualityOperator",
+			"source": "if (count <= 0) return;",
+			"replacement": "count < 0",
+			"reason": "every count passed here comes from a table that holds it above zero"
+		},
+		{
+			"file": "tools/dev/gen-demo-metrics.cjs",
+			"line": 1231,
+			"column": 69,
+			"mutator": "ObjectLiteral",
+			"source": "add_kc(KEYCODE_TAB, c_dict['[TAB]'].c + Math.round((sc_dict.tab || { c: 0 }).c));",
+			"replacement": "{}",
+			"reason": "the shortcut table lists tab, escape and the four arrows, so no fallback is read"
+		},
+		{
+			"file": "tools/dev/gen-demo-metrics.cjs",
+			"line": 1236,
+			"column": 44,
+			"mutator": "ObjectLiteral",
+			"source": "add_kc(KEYCODE_ESCAPE, (sc_dict.escape || { c: 0 }).c);",
+			"replacement": "{}",
+			"reason": "the shortcut table lists tab, escape and the four arrows, so no fallback is read"
+		},
+		{
+			"file": "tools/dev/gen-demo-metrics.cjs",
+			"line": 1237,
+			"column": 40,
+			"mutator": "ObjectLiteral",
+			"source": "add_kc(KEYCODE_LEFT, (sc_dict.left || { c: 0 }).c);",
+			"replacement": "{}",
+			"reason": "the shortcut table lists tab, escape and the four arrows, so no fallback is read"
+		},
+		{
+			"file": "tools/dev/gen-demo-metrics.cjs",
+			"line": 1238,
+			"column": 42,
+			"mutator": "ObjectLiteral",
+			"source": "add_kc(KEYCODE_RIGHT, (sc_dict.right || { c: 0 }).c);",
+			"replacement": "{}",
+			"reason": "the shortcut table lists tab, escape and the four arrows, so no fallback is read"
+		},
+		{
+			"file": "tools/dev/gen-demo-metrics.cjs",
+			"line": 1239,
+			"column": 36,
+			"mutator": "ObjectLiteral",
+			"source": "add_kc(KEYCODE_UP, (sc_dict.up || { c: 0 }).c);",
+			"replacement": "{}",
+			"reason": "the shortcut table lists tab, escape and the four arrows, so no fallback is read"
+		},
+		{
+			"file": "tools/dev/gen-demo-metrics.cjs",
+			"line": 1240,
+			"column": 40,
+			"mutator": "ObjectLiteral",
+			"source": "add_kc(KEYCODE_DOWN, (sc_dict.down || { c: 0 }).c);",
+			"replacement": "{}",
+			"reason": "the shortcut table lists tab, escape and the four arrows, so no fallback is read"
+		},
+		{
+			"file": "tools/dev/gen-demo-metrics.cjs",
+			"line": 1537,
+			"column": 6,
+			"mutator": "ConditionalExpression",
+			"source": "if (today_day && today_day.is_today) {",
+			"replacement": "true",
+			"reason": "the last day of the window is always present and marked today"
+		},
+		{
+			"file": "tools/dev/gen-demo-metrics.cjs",
+			"line": 1537,
+			"column": 6,
+			"mutator": "LogicalOperator",
+			"source": "if (today_day && today_day.is_today) {",
+			"replacement": "today_day || today_day.is_today",
+			"reason": "the last day of the window is always present and marked today"
 		},
 		{
 			"file": "tools/dev/install-ahk-watcher.js",
