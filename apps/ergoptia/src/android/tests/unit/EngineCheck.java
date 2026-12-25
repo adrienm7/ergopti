@@ -34,7 +34,7 @@ public class EngineCheck {
 				for (boolean d : new boolean[] { true, false })
 					for (float g : new float[] { 0, 2.4f }) bl.add(Board.iso(l, g, d, Bottom.ISO, ansi, false));
 			for (boolean d : new boolean[] { true, false }) {
-				bl.add(Board.compact(l, d, Bottom.COMPACT, "show", "right"));
+				bl.add(Board.compact(l, 0, d, Bottom.COMPACT, "show", "right"));
 				for (String id : BOARDS.keySet()) {
 					org.json.JSONArray q = BOARDS.getJSONArray(id);
 					String[][] k = new String[q.length()][];
@@ -49,10 +49,12 @@ public class EngineCheck {
 			for (String la : Board.LAST)
 				for (String mi : Board.MIDDLE)
 					for (boolean d : new boolean[] { true, false }) {
-						Board x = Board.compact(l, d, Bottom.COMPACT, la, mi);
-						small.add(x);
-						if (la.equals("hide") || mi.equals("hide")) bl.add(x);
-						else bl.add(kept++, x);
+						for (float g : new float[] { 0, 3 }) {
+							Board x = Board.compact(l, g, d, g > 0 ? Bottom.ISO : Bottom.COMPACT, la, mi);
+							small.add(x);
+							if (la.equals("hide") || mi.equals("hide")) bl.add(x);
+							else bl.add(kept++, x);
+						}
 					}
 			for (boolean ansi : new boolean[] { false, true })
 				for (boolean d : new boolean[] { true, false })

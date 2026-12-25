@@ -27,6 +27,10 @@ final class KeyboardView extends View {
 		THIRD_NAMES = { "Icône de couches", "AltGr", "Alt", "⇮", "#€@" };
 	private String third = THIRDS[0];
 	static final int HOLD_MS = 320;
+	/** How round the keys are, and the space between keys and between rows, in dp. */
+	static final int ROUND = 6,
+		SPACE = 4,
+		LINES = 4;
 
 	interface Host {
 		void value(String v);
@@ -70,7 +74,7 @@ final class KeyboardView extends View {
 	private Layout layout;
 	private Board board;
 	private boolean sym, compact;
-	String state = "";
+
 	private boolean bubble, still;
 	private float unit, rowH, side, gap, shiftX;
 	float bar;
@@ -89,6 +93,7 @@ final class KeyboardView extends View {
 			Icons.CLIPS,
 			Icons.SPEAK,
 			Icons.VOICE,
+			Icons.HANDS,
 		},
 		TOOL_NAMES = {
 			"Annuler",
@@ -98,7 +103,10 @@ final class KeyboardView extends View {
 			"Presse-papiers",
 			"Lire à voix haute",
 			"Dictée",
+			"Deux mains ou fusionné",
 		};
+	/** The tool a narrow screen has no use for. */
+	private static final int HANDS_TOOL = 7;
 	private final List<Integer> tools = new ArrayList<Integer>();
 	private final RectF nameBox = new RectF(),
 		gearBox = new RectF();
@@ -296,32 +304,43 @@ final class KeyboardView extends View {
 		return false;
 	}
 
+	/** What a preview shows; null on the real keyboard, whose screen decides. */
+	private Mode shown;
+	private boolean wide;
+
 	private void build(int w) {
 		SharedPreferences s = prefs();
 		colors(s);
 		if (layout == null || w == 0) return;
-		boolean open = state.isEmpty() ? w / dp >= Store.WIDE : state.equals("open");
-		String e = open ? "Open" : "Fold",
-			shape = s.getString("shape" + e, open ? "iso" : "compact");
+		wide = w / dp >= Store.WIDE;
+		Mode mode = shown == null ? Mode.now(s, wide) : shown;
+		String e = mode.key,
+			shape = mode.shape(s);
 		compact = shape.equals("compact");
 		bubble = s.getBoolean("bubble", true);
 		boolean digits = s.getBoolean("digits" + e, true);
-		String last = s.getString("last" + e, s.getBoolean("dead" + e, true) ? "show" : "hide");
+		String last = mode.last(s);
 		boolean hidden = last.equals("hide");
-		side = s.getInt("side" + e, open ? 8 : 3) * dp;
-		float cut = compact ? 0 : s.getInt("gap" + e, open ? 14 : 0) / 100f,
+		side = s.getInt("side" + e, mode.side) * dp;
+		float cut = mode == Mode.WHOLE ? 0 : s.getInt("gap" + e, mode.gap) / 100f,
 			size = s.getInt("width" + e, 100) / 100f;
 		int hand = s.getInt("hand" + e, 0);
-		String center = compact || sym ? "" : s.getString("center" + e, "");
+		String center = mode == Mode.WHOLE || sym ? "" : s.getString("center" + e, "");
 		float least = Center.gap(center);
 		gap = Math.max(least, (cut * 15) / (1 - cut));
-		String row =
-			(s.getBoolean("even" + e, true) ? Bottom.EVEN : "") + s.getString("row" + e, open ? Bottom.ISO : Bottom.COMPACT);
+		String row = (s.getBoolean("even" + e, true) ? Bottom.EVEN : "") + s.getString("row" + e, mode.row);
 		third = s.getString("third", THIRDS[0]);
 		board = sym
 			? Board.signs()
 			: compact
-				? Board.compact(layout, digits, row, last, s.getString("middle" + e, "right"))
+				? Board.compact(
+						layout,
+						Math.max(least, (cut * 12) / (1 - cut)),
+						digits,
+						row,
+						last,
+						s.getString("middle" + e, "right")
+					)
 				: shape.equals("iso") || shape.equals("ansi")
 					? Board.iso(layout, gap, digits, row, shape.equals("ansi"), hidden)
 					: Board.columns(
@@ -350,9 +369,9 @@ final class KeyboardView extends View {
 		bold = Typeface.create(font, Typeface.BOLD);
 		float screen = getResources().getDisplayMetrics().heightPixels;
 		rowH = Math.min(s.getInt("height" + e, 54) * dp, (Math.max(screen * .55f, 260 * dp) - bar) / board.height());
-		round = s.getInt("round", 9) * dp;
-		space = (s.getInt("space", 5) * dp) / 2;
-		lines = (s.getInt("lines", s.getInt("space", 7)) * dp) / 2;
+		round = s.getInt("round", ROUND) * dp;
+		space = (s.getInt("space", SPACE) * dp) / 2;
+		lines = (s.getInt("lines", LINES) * dp) / 2;
 		scale = s.getInt("text", 100) / 100f;
 		second = s.getBoolean("second", true);
 		solid = (s.getInt("solid", 100) * 255) / 100;
@@ -560,6 +579,8 @@ final class KeyboardView extends View {
 				return Icons.GLOBE;
 			case Board.ALT:
 				return Icons.LAYERS;
+			case Board.HANDS:
+				return Icons.HANDS;
 			case Board.DELETE:
 				return Icons.DELETE;
 			case Board.ARROW_UP:
@@ -647,7 +668,9 @@ final class KeyboardView extends View {
 			x = r.right + 5 * dp;
 		}
 		if (!tips.isEmpty()) return;
-		for (int i = 0; i < TOOLS.length; i++) if (prefs().getBoolean("tool" + i, true)) tools.add(i);
+		for (int i = 0; i < TOOLS.length; i++) if (
+			prefs().getBoolean("tool" + i, true) && (wide || i != HANDS_TOOL)
+		) tools.add(i);
 		// On a narrow screen the last ones stay: copy and paste are in the page of copied texts and in every application.
 		while (!tools.isEmpty() && (gearBox.left - x) / tools.size() < 40 * dp) tools.remove(0);
 		for (int t : tools) {
@@ -767,8 +790,8 @@ final class KeyboardView extends View {
 	}
 
 	/** A picture of the keyboard for the app's page: a tap on a key asks to change it. */
-	void preview(String state) {
-		this.state = state;
+	void preview(Mode shown) {
+		this.shown = shown;
 		still = true;
 	}
 
@@ -1156,6 +1179,9 @@ final class KeyboardView extends View {
 				break;
 			case Board.SETTINGS:
 				host.settings();
+				break;
+			case Board.HANDS:
+				host.act("hands");
 				break;
 			case Board.LAYOUTS:
 				host.list();

@@ -335,7 +335,8 @@ public class Clavier
 		InputConnection c = getCurrentInputConnection();
 		if (c == null) return;
 		last = null;
-		if (i == 4) clips();
+		if (i == 7) act("hands");
+		else if (i == 4) clips();
 		else if (i == 5) speak();
 		else if (i == 6) voice();
 		else c.performContextMenuAction(
@@ -367,7 +368,10 @@ public class Clavier
 		else if (a.equals("clips")) clips();
 		else if (a.equals("speak")) speak();
 		else if (a.equals("voice")) voice();
-		else if (a.equals("delete")) {
+		else if (a.equals("hands")) {
+			SharedPreferences p = Store.prefs(this);
+			(Mode.now(p, true) == Mode.WHOLE ? Mode.SPLIT : Mode.WHOLE).use(p);
+		} else if (a.equals("delete")) {
 			last = null;
 			sendDownUpKeyEvents(KeyEvent.KEYCODE_FORWARD_DEL);
 			done();

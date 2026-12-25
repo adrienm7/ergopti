@@ -35,7 +35,8 @@ final class Board {
 		DELETE = 25,
 		DELETE_WORD = 26,
 		ARROW_UP = 27,
-		ARROW_DOWN = 28;
+		ARROW_DOWN = 28,
+		HANDS = 29;
 
 	static final class Key {
 
@@ -302,8 +303,11 @@ final class Board {
 		return k;
 	}
 
-	/** The letters only, for a narrow screen, each under the finger that types it on a full keyboard. */
-	static Board compact(Layout l, boolean digits, String bottom, String last, String middle) {
+	/**
+	 * The letters only, each under the finger that types it on a full keyboard. With a `gap` the two hands stand apart:
+	 * five columns on the left, the rest on the right.
+	 */
+	static Board compact(Layout l, float gap, boolean digits, String bottom, String last, String middle) {
 		Board b = new Board();
 		List<String> r1 = wanted(l, R1, 0, 10, 11),
 			r2 = wanted(l, R2, 0, 10, 11),
@@ -311,7 +315,8 @@ final class Board {
 		String up = l.rows.containsKey(R1[11]) && l.wanted(R1[11]) ? R1[11] : null,
 			low = l.rows.containsKey(R2[11]) && l.wanted(R2[11]) ? R2[11] : null;
 		boolean angle = l.rows.containsKey(R3[0]) && l.wanted(R3[0]),
-			apart = angle && middle.equals("center");
+			split = gap > 0,
+			apart = angle && middle.equals("center") && !split;
 		List<String> left = wanted(l, R3, angle ? 0 : 1, 99, angle ? 5 : 6),
 			right = wanted(l, R3, 6, 99, 11);
 		String mid = angle && l.rows.containsKey("KeyB") && !middle.equals("hide") ? "KeyB" : null;
@@ -321,15 +326,16 @@ final class Board {
 		if (mid != null && !middle.equals("center")) cols = Math.max(cols, 11 + shift);
 		if (show) cols++;
 		if (digits) {
-			float u = (float) cols / 10;
-			for (int i = 0; i < 10; i++) b.put(TEXT, SYM[0][i], i * u, u);
+			float u = split ? 1 : (float) cols / 10,
+				v = split ? (cols - HAND) / 5f : u;
+			for (int i = 0; i < 10; i++) b.put(TEXT, SYM[0][i], i < 5 ? i * u : 5 * u + gap + (i - 5) * v, i < 5 ? u : v);
 			b.rows++;
 		}
 		for (int r = 0; r < 2; r++) {
 			List<String> k = r == 0 ? r1 : r2;
-			for (int i = 0; i < k.size(); i++) b.put(CHAR, k.get(i), i + (i >= 5 ? shift : 0), 1);
+			for (int i = 0; i < k.size(); i++) b.put(CHAR, k.get(i), i + (i >= 5 ? shift + gap : 0), 1);
 			String e = r == 0 ? up : low;
-			if (show && e != null) b.put(CHAR, e, cols - 1, 1);
+			if (show && e != null) b.put(CHAR, e, cols - 1 + gap, 1);
 			b.rows++;
 		}
 		List<String> all = new ArrayList<String>(left);
@@ -347,12 +353,19 @@ final class Board {
 				last.startsWith("left") && first != null ? 1 : last.startsWith("left") ? 0 : all.size(),
 				second
 			);
-			float u = Math.min(1, (float) cols / all.size()),
-				x = (cols - u * all.size()) / 2;
-			for (String c : all) {
-				b.put(CHAR, c, x, u);
-				x += u;
-			}
+			if (split) {
+				int cut = left.size() + (middle.equals("inline") || middle.equals("center") ? (mid == null ? 0 : 1) : 0);
+				if (last.startsWith("left")) cut += (first == null ? 0 : 1) + (second == null ? 0 : 1);
+				else if (last.startsWith("sides") && first != null) cut++;
+				b.fit(all.subList(0, cut), 0, HAND, false);
+				b.fit(all.subList(cut, all.size()), HAND + gap, cols - HAND, false);
+			} else b.fit(all, 0, cols, true);
+		} else if (split) {
+			List<String> one = new ArrayList<String>(left),
+				two = new ArrayList<String>(right);
+			if (mid != null) (middle.equals("right") ? two : one).add(mid);
+			b.fit(one, 0, HAND, false);
+			b.fit(two, HAND + gap, cols - HAND, false);
 		} else if (middle.equals("inline") && angle) {
 			float x = (cols - all.size()) / 2f;
 			for (String c : all) b.put(CHAR, c, x++, 1);
@@ -361,14 +374,37 @@ final class Board {
 			for (int i = 0; i < right.size(); i++) b.put(CHAR, right.get(i), 5 + shift + i, 1);
 			if (mid != null) b.put(CHAR, mid, middle.equals("center") ? 5 : 10 + shift, 1);
 		}
-		b.width = cols;
+		b.width = cols + gap;
 		b.rows++;
-		b.extra(l, cols, false);
+		b.extra(l, cols + gap, false);
 		List<Bottom.Cell> thumbs = b.last(bottom, l, digits);
-		b.even(bottom, Arrays.asList(thumbs), cols);
-		b.bottom(thumbs, 0, cols);
+		int cut = -1;
+		for (int i = 0; i < thumbs.size(); i++) if (thumbs.get(i).id.equals("|")) cut = i;
+		if (split && cut > 0 && cut < thumbs.size() - 1) {
+			List<Bottom.Cell> one = thumbs.subList(0, cut),
+				two = thumbs.subList(cut + 1, thumbs.size());
+			b.even(bottom, Arrays.asList(one, two), HAND, cols - HAND);
+			b.bottom(one, 0, HAND);
+			b.bottom(two, HAND + gap, cols - HAND);
+		} else {
+			b.even(bottom, Arrays.asList(thumbs), cols + gap);
+			b.bottom(thumbs, 0, cols + gap);
+		}
 		b.rows++;
 		return b;
+	}
+
+	/** The columns of the left hand on a compact keyboard cut in two. */
+	private static final int HAND = 5;
+
+	/** Lays keys in `w` units, narrower when they are too many, from its left edge or centered. */
+	private void fit(List<String> codes, float from, float w, boolean centered) {
+		float u = Math.min(1, w / Math.max(1, codes.size())),
+			x = from + (centered ? (w - u * codes.size()) / 2 : 0);
+		for (String c : codes) {
+			put(CHAR, c, x, u);
+			x += u;
+		}
 	}
 
 	/** The page of digits and signs. */

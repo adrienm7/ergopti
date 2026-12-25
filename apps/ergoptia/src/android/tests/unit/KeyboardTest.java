@@ -1106,4 +1106,40 @@ public class KeyboardTest {
 		tap(Board.ALT, null);
 		shot(fr, "even_alt");
 	}
+
+	@Test
+	@Config(qualifiers = "w700dp-h780dp-night-420dpi")
+	public void modes() throws Exception {
+		start(1838);
+		Assert.assertEquals(Mode.SPLIT, Mode.now(Store.prefs(k), true));
+		float apart = x("KeyY") - x("KeyT");
+		k.act("hands");
+		ShadowLooper.idleMainLooper();
+		lay();
+		shot(fr, "mode_whole");
+		Assert.assertEquals(Mode.WHOLE, Mode.now(Store.prefs(k), true));
+		Assert.assertEquals(x("KeyT") - x("KeyR"), x("KeyY") - x("KeyT"), 2);
+		Assert.assertFalse(has("Backslash"));
+		Assert.assertTrue(apart > 1.5f * (x("KeyY") - x("KeyT")));
+		// Each mode keeps its own settings.
+		Store.prefs(k).edit().putInt("heightWhole", 70).commit();
+		ShadowLooper.idleMainLooper();
+		float tall = (float) g("rowH");
+		tap(Board.EMOJI, null);
+		k.close();
+		k.act("hands");
+		ShadowLooper.idleMainLooper();
+		lay();
+		Assert.assertTrue(tall > (float) g("rowH"));
+		Store.prefs(k).edit().putString("shapeOpen", "compact").putInt("gapOpen", 25).commit();
+		for (int i = 0; i < Center.MODELS.length; i += 3) {
+			Store.prefs(k).edit().putString("centerOpen", Center.MODELS[i][2]).commit();
+			ShadowLooper.idleMainLooper();
+			lay();
+			shot(fr, "mode_split_" + i);
+			Assert.assertTrue(x("KeyY") - x("KeyT") > 2 * (x("KeyT") - x("KeyR")));
+			Assert.assertEquals(x("KeyJ"), x("KeyM"), 2);
+		}
+		Assert.assertEquals(Mode.NARROW, Mode.now(Store.prefs(k), false));
+	}
 }

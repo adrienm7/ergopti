@@ -111,7 +111,9 @@ public final class Reglages
 	private Dialogues ask;
 	private SharedPreferences prefs;
 	private int page;
-	private boolean open, wide, seen;
+	private boolean wide, seen;
+	/** The mode whose settings are on screen. */
+	private Mode mode;
 	private LinearLayout menu, body, header;
 	private ScrollView menus, scroll;
 	private TextView title;
@@ -130,7 +132,7 @@ public final class Reglages
 		wide = getResources().getDisplayMetrics().widthPixels / ui.dp >= Store.WIDE;
 		page = b == null ? (wide ? LAYOUTS : MENU) : b.getInt("page");
 		if (wide && page == MENU) page = LAYOUTS;
-		open = b == null ? wide : b.getBoolean("open");
+		mode = b == null ? Mode.now(prefs, wide) : Mode.valueOf(b.getString("mode"));
 		int all = getResources().getDisplayMetrics().widthPixels,
 			left = wide ? ui.px(MENU_DP) : all,
 			rest = wide ? all - left : all;
@@ -171,7 +173,7 @@ public final class Reglages
 		frame = new Clavier.Frame(this);
 		ground = new Fond(this);
 		picture = new KeyboardView(this, this);
-		picture.preview(open ? "open" : "fold");
+		picture.preview(mode);
 		picture.setLayout(Store.layout(this));
 		frame.addView(ground, new ViewGroup.LayoutParams(-1, -1));
 		frame.addView(picture, new ViewGroup.LayoutParams(-1, -2));
@@ -197,7 +199,7 @@ public final class Reglages
 	protected void onSaveInstanceState(Bundle b) {
 		super.onSaveInstanceState(b);
 		b.putInt("page", page);
-		b.putBoolean("open", open);
+		b.putString("mode", mode.name());
 	}
 
 	@Override
@@ -235,7 +237,7 @@ public final class Reglages
 		menus.setVisibility(wide || i == MENU ? View.VISIBLE : View.GONE);
 		right.setVisibility(i == MENU ? View.GONE : View.VISIBLE);
 		frame.setVisibility(i >= LAYOUTS && i <= STYLE ? View.VISIBLE : View.GONE);
-		if (!both && open != wide) state(wide);
+		if (!both && mode != Mode.now(prefs, wide)) state(Mode.now(prefs, wide));
 		if (i == MENU) return;
 		body.removeAllViews();
 		ui.begin(body);
@@ -301,9 +303,9 @@ public final class Reglages
 		);
 	}
 
-	private void state(boolean open) {
-		this.open = open;
-		picture.preview(open ? "open" : "fold");
+	private void state(Mode mode) {
+		this.mode = mode;
+		picture.preview(mode);
 		redraw();
 	}
 
@@ -361,14 +363,13 @@ public final class Reglages
 		if (!wide) tryOut();
 		ui.menu("Clavier");
 		entry(LAYOUTS, Store.layout(this).name);
-		entry(SHAPE, Store.SHAPE_NAMES[Math.max(0, Arrays.asList(Store.SHAPES).indexOf(shapeOf(wide)))]);
-		entry(ROW, "Déplacer, ajouter, créer des boutons");
 		entry(
-			CENTER,
-			shapeOf(wide).equals("compact")
-				? "Écran ouvert seulement"
-				: Center.name(prefs.getString("center" + (wide ? "Open" : "Fold"), ""))
+			SHAPE,
+			Store.SHAPE_NAMES[Math.max(0, Arrays.asList(Store.SHAPES).indexOf(Mode.now(prefs, wide).shape(prefs)))]
 		);
+		entry(ROW, "Déplacer, ajouter, créer des boutons");
+		Mode set = Mode.now(prefs, wide);
+		entry(CENTER, set == Mode.WHOLE ? "En mode deux mains" : Center.name(prefs.getString("center" + set.key, "")));
 		entry(BAR, prefs.getBoolean("bar", true) ? "Affichée" : "Masquée");
 		entry(SIZE, "Hauteur, largeur, marges");
 		entry(THEME, THEME_NAMES[Math.max(0, Arrays.asList(THEMES).indexOf(prefs.getString("theme", THEMES[0])))]);
@@ -428,10 +429,6 @@ public final class Reglages
 
 	private void entry(int i, String now) {
 		ui.entry(PAGE_ICONS[i], PAGES[i], now, wide && i == page, go(i));
-	}
-
-	private String shapeOf(boolean open) {
-		return prefs.getString("shape" + (open ? "Open" : "Fold"), open ? "iso" : "compact");
 	}
 
 	// ----- Layout -----
@@ -514,21 +511,20 @@ public final class Reglages
 
 	// ----- Shape of the keyboard, for each state of a foldable -----
 
-	private String state() {
-		return open ? "Open" : "Fold";
-	}
-
-	/** The two states of a foldable, each with its own settings. */
+	/** The modes, each with its own settings; choosing one for a wide screen also puts it to use. */
 	private void states() {
 		LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
 		p.topMargin = ui.px(12);
+		String[] names = new String[Mode.values().length];
+		for (int i = 0; i < names.length; i++) names[i] = Mode.values()[i].title;
 		body.addView(
 			ui.segments(
-				new String[] { "Écran plié ou étroit", "Écran ouvert" },
-				open ? 1 : 0,
+				names,
+				mode.ordinal(),
 				new DialogInterface.OnClickListener() {
 					public void onClick(DialogInterface d, int i) {
-						state(i == 1);
+						Mode.values()[i].use(prefs);
+						state(Mode.values()[i]);
 						show(page);
 					}
 				}
@@ -538,8 +534,8 @@ public final class Reglages
 	}
 
 	private void shape() {
-		String e = state(),
-			shape = shapeOf(open);
+		String e = mode.key,
+			shape = mode.shape(prefs);
 		boolean compact = shape.equals("compact");
 		ui.card("Format");
 		ui.choice(
@@ -548,7 +544,7 @@ public final class Reglages
 			"shape" + e,
 			Store.SHAPES,
 			Store.SHAPE_NAMES,
-			open ? "iso" : "compact",
+			mode.shape,
 			again
 		);
 		ui.toggle("Rangée des chiffres", "Masquée, les chiffres restent sur la touche ?⁠123", "digits" + e, true);
@@ -560,7 +556,7 @@ public final class Reglages
 			"last" + e,
 			ids,
 			names,
-			prefs.getBoolean("dead" + e, true) ? "show" : "hide",
+			mode.last(prefs),
 			null
 		);
 		if (compact) ui.choice(
@@ -583,7 +579,7 @@ public final class Reglages
 			new Act() {
 				void run() {
 					SharedPreferences.Editor x = prefs.edit();
-					for (String k : keys) x.remove(k + state());
+					for (String k : keys) x.remove(k + mode.key);
 					x.apply();
 					show(page);
 				}
@@ -592,8 +588,8 @@ public final class Reglages
 	}
 
 	private void row() {
-		final String line = "row" + state(),
-			row = open ? Bottom.ISO : Bottom.COMPACT;
+		final String line = "row" + mode.key,
+			row = mode.row;
 		ui.card("Partir d’un modèle");
 		ui.link(
 			"Modèles",
@@ -632,7 +628,7 @@ public final class Reglages
 			"Ses touches, de gauche à droite",
 			"− et + changent la largeur, les flèches déplacent. Dictée, emojis, copier, réglages ou un texte au choix : tout peut s’ajouter."
 		);
-		final String even = "even" + state();
+		final String even = "even" + mode.key;
 		ui.toggle("Même largeur pour toutes", "Espace prend la place qui reste", even, true, again);
 		LinearLayout l = new LinearLayout(this);
 		l.setOrientation(LinearLayout.VERTICAL);
@@ -677,16 +673,21 @@ public final class Reglages
 
 	/** The keys between the two hands: a model, then each row as the user wants it. */
 	private void center() {
-		final String key = "center" + state();
+		final String key = "center" + mode.key;
 		final String now = prefs.getString(key, "");
-		if (shapeOf(open).equals("compact")) {
+		if (mode == Mode.WHOLE) {
 			ui.card("Centre du clavier");
-			ui.note("Le format Compact ne laisse pas de place au centre.");
-			ui.link(
-				"Choisir un autre format",
-				"",
-				Store.SHAPE_NAMES[Arrays.asList(Store.SHAPES).indexOf("compact")],
-				go(SHAPE)
+			ui.note("Le clavier fusionné n’a pas de place au centre : ces touches vont avec le mode deux mains.");
+			ui.button(
+				"Passer à deux mains",
+				false,
+				new Act() {
+					void run() {
+						Mode.SPLIT.use(prefs);
+						state(Mode.SPLIT);
+						show(page);
+					}
+				}
 			);
 			return;
 		}
@@ -808,7 +809,7 @@ public final class Reglages
 	}
 
 	private void size() {
-		String e = state();
+		String e = mode.key;
 		ui.card("Taille et place");
 		ui.slider("Hauteur des touches", "", "height" + e, 54, 34, 80, 1);
 		ui.slider("Largeur du clavier", " %", "width" + e, 100, 55, 100, 1);
@@ -820,16 +821,8 @@ public final class Reglages
 			new String[] { "Au centre", "À gauche", "À droite" },
 			0
 		);
-		if (!shapeOf(open).equals("compact")) ui.slider(
-			"Écart entre les deux moitiés",
-			" %",
-			"gap" + e,
-			open ? 14 : 0,
-			0,
-			35,
-			1
-		);
-		ui.slider("Marge sur les côtés", "", "side" + e, open ? 8 : 3, 2, 80, 1);
+		if (mode != Mode.WHOLE) ui.slider("Écart entre les deux moitiés", " %", "gap" + e, mode.gap, 0, 35, 1);
+		ui.slider("Marge sur les côtés", "", "side" + e, mode.side, 2, 80, 1);
 		ui.slider("Marge sous le clavier", "", "below" + e, 4, 0, 80, 1);
 		reset("height", "width", "hand", "gap", "side", "below");
 	}
@@ -891,9 +884,9 @@ public final class Reglages
 	private void style() {
 		ui.card("Touches");
 		ui.choice("Style", "", "look", KeyboardView.LOOKS, KeyboardView.LOOK_NAMES, KeyboardView.LOOKS[0], null);
-		ui.slider("Arrondi", "", "round", 9, 0, 30, 1);
-		ui.slider("Espace entre les touches", "", "space", 5, 0, 16, 1);
-		ui.slider("Espace entre les lignes", "", "lines", prefs.getInt("space", 7), 0, 20, 1);
+		ui.slider("Arrondi", "", "round", KeyboardView.ROUND, 0, 30, 1);
+		ui.slider("Espace entre les touches", "", "space", KeyboardView.SPACE, 0, 16, 1);
+		ui.slider("Espace entre les lignes", "", "lines", KeyboardView.LINES, 0, 20, 1);
 		ui.card("Lettres");
 		ui.choice("Police", "", "font", KeyboardView.FONTS, KeyboardView.FONT_NAMES, KeyboardView.FONTS[0], null);
 		ui.toggle("Lettres grasses", "", "heavy", false);

@@ -63,6 +63,7 @@ final class Bottom {
 		"deleteword",
 		"up",
 		"down",
+		"hands",
 		"|",
 		TEXT,
 	};
@@ -94,6 +95,7 @@ final class Bottom {
 		"Supprimer le mot suivant",
 		"Curseur en haut",
 		"Curseur en bas",
+		"Deux mains ou fusionné",
 		"Coupure du pliable",
 		"Bouton personnalisé",
 	};
@@ -125,6 +127,7 @@ final class Bottom {
 		Board.DELETE_WORD,
 		Board.ARROW_UP,
 		Board.ARROW_DOWN,
+		Board.HANDS,
 		-1,
 		Board.TEXT,
 	};
