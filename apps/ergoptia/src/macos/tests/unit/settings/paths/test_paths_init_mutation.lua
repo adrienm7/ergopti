@@ -42,8 +42,8 @@ helpers.describe("config paths before initialization", function()
 			helpers.assert_eq(f.paths.get_config_dir(), DEFAULT_CONFIG)
 			helpers.assert_eq(f.paths.get_logs_dir(), DEFAULT_LOGS)
 			helpers.assert_eq(#f.reads, 1)
-			helpers.assert_true(f.reads[1]:sub(1, 1) == "/" and f.reads[1]:find("/macos/.*paths%.toml$") ~= nil,
-				"the source tree's own bootstrap: " .. f.reads[1])
+			helpers.assert_true(f.reads[1]:sub(1, 1) == "/" and f.reads[1]:find("/macos/paths%.toml$") ~= nil,
+				"the bootstrap beside init.lua at the driver root: " .. f.reads[1])
 			helpers.assert_eq({ f.lines, f.made }, { {}, {} })
 		end)
 	end)
