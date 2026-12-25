@@ -31,6 +31,16 @@ this file is current and that every path below exists.
 
 ## Modules
 
+### actions
+
+Runs the actions a shortcut, a gesture, a held key or a hotstring starts: windows, media, screenshots, text, applications and commands. (package, `@ergopti/actions`)
+
+- The module: [`packages/features/actions`](../packages/features/actions)
+- Change what an action does on Windows: [`packages/features/actions/src/windows/engine/actions.ahk`](../packages/features/actions/src/windows/engine/actions.ahk)
+- Change what an action does on macOS: [`packages/features/actions/src/macos/engine/actions.lua`](../packages/features/actions/src/macos/engine/actions.lua)
+- Change what an action does on Linux: [`packages/features/actions/src/linux/engine/action_handlers.lua`](../packages/features/actions/src/linux/engine/action_handlers.lua)
+- Change the check of the value typed for an action: [`packages/features/actions/src/common/engine/actions/parameter_validation.lua`](../packages/features/actions/src/common/engine/actions/parameter_validation.lua)
+
 ### actions-catalog
 
 The actions any Ergopti binding can run on each system: their ids, menu order, emitted keys, values and confirmations, and the slots and chords that carry them. (catalog, `@ergopti/actions-catalog`)

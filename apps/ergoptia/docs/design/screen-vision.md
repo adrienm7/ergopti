@@ -142,7 +142,7 @@ corpora.
 
 ## The « Capture → texte » action (Ctrl+O)
 
-`_shared/shortcuts/engine/ocr_capture.lua` (Windows twin
+`packages/features/actions/src/common/engine/ocr_capture.lua` (Windows twin
 `shortcuts/engine/ocr_capture.ahk`) runs it through five ports: `select`
 (the region, written to a file; reason `cancelled` on Escape), `recognize`,
 `set_clipboard`, `notify` and `remove`. Its outcomes are `copied`,
@@ -151,7 +151,7 @@ notice) and `failed`; the text is never logged, only its line and character
 counts. The selection is screencapture's own on macOS, the region cascade
 (`platform/system/region_capture.lua`) on Linux, and an overlay (`platform/system/vision/region_select.ahk`) on
 Windows, whose rectangle `ScreenVisionCaptureRegion` captures. Pinned by
-`_shared/tests/corpus/keep_awake/ocr_capture_vectors.json`.
+`packages/features/actions/tests/common/unit/ocr_capture_vectors.json`.
 
 ## Shared code and corpora
 

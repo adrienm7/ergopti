@@ -2,8 +2,8 @@
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.",
 	"totals": {
 		"files": 2318,
-		"total": 13480,
-		"app": 12903,
+		"total": 13479,
+		"app": 12902,
 		"reverse_dns": 224,
 		"lab": 353
 	},
@@ -1300,9 +1300,6 @@
 		"apps/ergoptia/src/macos/diagnostics/ui/healthcheck/probes.lua": {
 			"app": 3
 		},
-		"apps/ergoptia/src/macos/gestures/engine/system_actions.lua": {
-			"app": 2
-		},
 		"apps/ergoptia/src/macos/init.lua": {
 			"app": 11
 		},
@@ -1695,18 +1692,6 @@
 			"app": 2
 		},
 		"apps/ergoptia/src/macos/settings/engine/paths.lua": {
-			"app": 1
-		},
-		"apps/ergoptia/src/macos/shortcuts/adapters/apple_shortcuts_native.lua": {
-			"app": 1
-		},
-		"apps/ergoptia/src/macos/shortcuts/adapters/mouse_control.lua": {
-			"app": 1
-		},
-		"apps/ergoptia/src/macos/shortcuts/engine/actions/screen_capture_flow.lua": {
-			"app": 1
-		},
-		"apps/ergoptia/src/macos/shortcuts/engine/actions/text.lua": {
 			"app": 1
 		},
 		"apps/ergoptia/src/macos/tap_hold/ui/menu_tap_holds.lua": {
@@ -2611,9 +2596,6 @@
 		"apps/ergoptia/src/windows/gestures/adapters/window_cycle.ahk": {
 			"app": 1
 		},
-		"apps/ergoptia/src/windows/gestures/engine/actions.ahk": {
-			"lab": 1
-		},
 		"apps/ergoptia/src/windows/gestures/engine/config.ahk": {
 			"app": 1
 		},
@@ -2622,9 +2604,6 @@
 		},
 		"apps/ergoptia/src/windows/gestures/engine/init.ahk": {
 			"app": 3
-		},
-		"apps/ergoptia/src/windows/gestures/engine/system_actions.ahk": {
-			"app": 2
 		},
 		"apps/ergoptia/src/windows/hotstrings/ui/personal_toml_editor_webview.ahk": {
 			"app": 1
@@ -2752,12 +2731,6 @@
 		},
 		"apps/ergoptia/src/windows/settings/engine/preferences/feature_state.ahk": {
 			"app": 2
-		},
-		"apps/ergoptia/src/windows/shortcuts/adapters/mouse_control.ahk": {
-			"app": 1
-		},
-		"apps/ergoptia/src/windows/shortcuts/engine/take_note.ahk": {
-			"app": 1
 		},
 		"apps/ergoptia/src/windows/shortcuts/native/ergopti_lua_export.c": {
 			"app": 1
@@ -3581,6 +3554,33 @@
 		"packages/analysis/optimizer/src/web/style.css": {
 			"app": 1
 		},
+		"packages/features/actions/src/macos/adapters/apple_shortcuts_native.lua": {
+			"app": 1
+		},
+		"packages/features/actions/src/macos/adapters/mouse_control.lua": {
+			"app": 1
+		},
+		"packages/features/actions/src/macos/engine/shortcuts/screen_capture_flow.lua": {
+			"app": 1
+		},
+		"packages/features/actions/src/macos/engine/shortcuts/text.lua": {
+			"app": 1
+		},
+		"packages/features/actions/src/macos/engine/system_actions.lua": {
+			"app": 2
+		},
+		"packages/features/actions/src/windows/adapters/mouse_control.ahk": {
+			"app": 1
+		},
+		"packages/features/actions/src/windows/engine/actions.ahk": {
+			"lab": 1
+		},
+		"packages/features/actions/src/windows/engine/system_actions.ahk": {
+			"app": 2
+		},
+		"packages/features/actions/src/windows/engine/take_note.ahk": {
+			"app": 1
+		},
 		"packages/features/apps/src/macos/App Cloner.app/Contents/Info.plist": {
 			"app": 1,
 			"reverse_dns": 1
@@ -4318,7 +4318,7 @@
 			"app": 1
 		},
 		"tools/codegen/codegen-action-catalogue.cjs": {
-			"app": 4
+			"app": 3
 		},
 		"tools/codegen/codegen-app-dirs.cjs": {
 			"app": 2

@@ -207,7 +207,7 @@ readable through `archive/2026-10-31/<branch>`. Then:
   `hs` (`run_apple_shortcut`, macOS only) in `actions.toml`
   (`feat/actions-command-path-shortcut`). Their Windows half, under
   AutoHotkey: (1) `run_command` (kind `command`, versioned JSON pinned by
-  `_shared/tests/corpus/action_parameters/user_action_vectors.json`): run the
+  `packages/features/actions/tests/common/unit/parameters/user_action_vectors.json`): run the
   line with `cmd.exe /d /s /c` (or PowerShell, decide and document) hidden,
   bounded by `[gestures] run_command_timeout_ms` and
   `[limits] user_action_output_bytes`, exit code logged, first stderr line
@@ -734,7 +734,7 @@ every row that misses an OS a localized `reason_<os>` (table in
 `packages/features/actions/catalog/README.md`). These Windows rows point at an equivalent
 today, but Windows could run them itself; each one is a row of `actions.toml`
 (add `ahk` to `platform`, drop its `reason_ahk`/`equivalent_ahk`) plus a handler
-in `windows/gestures/engine/actions.ahk`:
+in `packages/features/actions/src/windows/engine/actions.ahk`:
 
 - `home`, `end`, `page_up`, `page_down`: plain keystrokes (`emit_ahk_key`
   `Home`, `End`, `PgUp`, `PgDn`).

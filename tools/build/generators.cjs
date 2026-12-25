@@ -335,7 +335,7 @@ const GENERATORS = [
 	},
 	{
 		script: 'codegen/codegen-brightness-actions.cjs',
-		outputs: ['{ergoptia.shared}/shortcuts/engine/brightness_actions_data.lua']
+		outputs: ['{actions}/_generated/common/brightness_actions_data.lua']
 	},
 	{
 		script: 'codegen/codegen-secure-apps.cjs',
@@ -532,9 +532,9 @@ const GENERATORS = [
 	{
 		script: 'codegen/codegen-action-catalogue.cjs',
 		outputs: [
-			'{ergoptia.shared}/shortcuts/engine/actions/catalogue_data.lua',
+			'{actions}/_generated/common/catalogue_data.lua',
 			'{actions.catalog}/_generated/availability.md',
-			'{ergoptia.shared}/shortcuts/engine/actions/refused_actions.lua',
+			'{actions}/_generated/common/refused_actions.lua',
 			'{ergoptia.macos}/_generated/action_catalogue.lua',
 			'{ergoptia.linux}/_generated/action_catalogue.lua',
 			'{ergoptia.windows}/_generated/action_catalogue.ahk'

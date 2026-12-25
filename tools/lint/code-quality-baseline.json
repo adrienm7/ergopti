@@ -581,13 +581,13 @@
 		"apps/ergoptia/src/_shared/settings/engine/value_check.lua": {
 			"complex_function": 2
 		},
-		"apps/ergoptia/src/_shared/shortcuts/engine/actions/parameter_validation.lua": {
+		"packages/features/actions/src/common/engine/actions/parameter_validation.lua": {
 			"complex_function": 1
 		},
-		"apps/ergoptia/src/_shared/shortcuts/engine/actions/user_action_parameter.lua": {
+		"packages/features/actions/src/common/engine/actions/user_action_parameter.lua": {
 			"dead_export": 6
 		},
-		"apps/ergoptia/src/_shared/shortcuts/engine/brightness_actions.lua": {
+		"packages/features/actions/src/common/engine/brightness_actions.lua": {
 			"complex_function": 1
 		},
 		"apps/ergoptia/src/_shared/shortcuts/engine/catalogue.lua": {
@@ -621,7 +621,7 @@
 		"apps/ergoptia/src/_shared/shortcuts/engine/keep_awake/text_target.lua": {
 			"complex_function": 1
 		},
-		"apps/ergoptia/src/_shared/shortcuts/engine/open_target.lua": {
+		"packages/features/actions/src/common/engine/open_target.lua": {
 			"complex_function": 3,
 			"dead_export": 1
 		},
@@ -1740,7 +1740,7 @@
 		"apps/ergoptia/src/linux/gestures/adapters/workspace_switcher.lua": {
 			"import_cycle": 1
 		},
-		"apps/ergoptia/src/linux/gestures/engine/background_commands.lua": {
+		"packages/features/actions/src/linux/engine/background_commands.lua": {
 			"import_cycle": 1
 		},
 		"apps/ergoptia/src/linux/gestures/engine/click_hold.lua": {
@@ -1784,7 +1784,7 @@
 			"import_cycle": 1,
 			"long_function": 1
 		},
-		"apps/ergoptia/src/linux/gestures/engine/system_actions.lua": {
+		"packages/features/actions/src/linux/engine/system_actions.lua": {
 			"dead_export": 5,
 			"import_cycle": 1
 		},
@@ -1792,7 +1792,7 @@
 			"complex_function": 2,
 			"long_function": 1
 		},
-		"apps/ergoptia/src/linux/gestures/engine/user_actions.lua": {
+		"packages/features/actions/src/linux/engine/user_actions.lua": {
 			"dead_export": 1,
 			"import_cycle": 1
 		},
@@ -2150,12 +2150,12 @@
 			"complex_function": 3,
 			"long_function": 1
 		},
-		"apps/ergoptia/src/linux/shortcuts/adapters/window_switch.lua": {
+		"packages/features/actions/src/linux/adapters/window_switch.lua": {
 			"complex_function": 2,
 			"import_cycle": 1,
 			"long_function": 1
 		},
-		"apps/ergoptia/src/linux/shortcuts/adapters/window_switch_worker.lua": {
+		"packages/features/actions/src/linux/adapters/window_switch_worker.lua": {
 			"complex_function": 1,
 			"duplicate_block": 1
 		},
@@ -2164,17 +2164,17 @@
 			"dead_export": 1,
 			"import_cycle": 1
 		},
-		"apps/ergoptia/src/linux/shortcuts/engine/actions/auto_click.lua": {
+		"packages/features/actions/src/linux/engine/shortcuts/auto_click.lua": {
 			"duplicate_block": 1,
 			"import_cycle": 1
 		},
-		"apps/ergoptia/src/linux/shortcuts/engine/actions/ocr_capture.lua": {
+		"packages/features/actions/src/linux/engine/shortcuts/ocr_capture.lua": {
 			"import_cycle": 1
 		},
 		"apps/ergoptia/src/linux/shortcuts/engine/caps_word_auto_off.lua": {
 			"import_cycle": 1
 		},
-		"apps/ergoptia/src/linux/shortcuts/engine/chatgpt.lua": {
+		"packages/features/actions/src/linux/engine/chatgpt.lua": {
 			"import_cycle": 1
 		},
 		"apps/ergoptia/src/linux/shortcuts/engine/config_load.lua": {
@@ -2202,7 +2202,7 @@
 			"import_cycle": 1,
 			"long_file": 9
 		},
-		"apps/ergoptia/src/linux/shortcuts/engine/open_selection.lua": {
+		"packages/features/actions/src/linux/engine/open_selection.lua": {
 			"import_cycle": 1
 		},
 		"apps/ergoptia/src/linux/shortcuts/engine/personal_shortcuts.lua": {
@@ -2212,7 +2212,7 @@
 			"complex_function": 4,
 			"long_function": 1
 		},
-		"apps/ergoptia/src/linux/shortcuts/engine/script_actions.lua": {
+		"packages/features/actions/src/linux/engine/script_actions.lua": {
 			"import_cycle": 1,
 			"long_function": 1
 		},
@@ -2224,7 +2224,7 @@
 		"apps/ergoptia/src/linux/shortcuts/engine/star_key_source.lua": {
 			"complex_function": 1
 		},
-		"apps/ergoptia/src/linux/shortcuts/engine/take_note.lua": {
+		"packages/features/actions/src/linux/engine/take_note.lua": {
 			"import_cycle": 1
 		},
 		"apps/ergoptia/src/linux/shortcuts/engine/tap_keys.lua": {
@@ -5693,26 +5693,26 @@
 		"apps/ergoptia/src/macos/diagnostics/ui/log_export.lua": {
 			"import_cycle": 1
 		},
-		"apps/ergoptia/src/macos/gestures/engine/actions.lua": {
+		"packages/features/actions/src/macos/engine/actions.lua": {
 			"complex_function": 11,
 			"duplicate_block": 4,
 			"import_cycle": 1,
 			"long_file": 28,
 			"long_function": 2
 		},
-		"apps/ergoptia/src/macos/gestures/engine/actions_aux_owner.lua": {
+		"packages/features/actions/src/macos/engine/actions_aux_owner.lua": {
 			"complex_function": 3,
 			"long_file": 3
 		},
-		"apps/ergoptia/src/macos/gestures/engine/actions_click.lua": {
+		"packages/features/actions/src/macos/engine/actions_click.lua": {
 			"complex_function": 6,
 			"long_file": 6,
 			"long_function": 3
 		},
-		"apps/ergoptia/src/macos/gestures/engine/app_switch.lua": {
+		"packages/features/actions/src/macos/engine/app_switch.lua": {
 			"complex_function": 1
 		},
-		"apps/ergoptia/src/macos/gestures/engine/apple_shortcut_action.lua": {
+		"packages/features/actions/src/macos/engine/apple_shortcut_action.lua": {
 			"complex_function": 1,
 			"dead_export": 2
 		},
@@ -5737,11 +5737,11 @@
 			"complex_function": 1,
 			"long_function": 1
 		},
-		"apps/ergoptia/src/macos/gestures/engine/system_actions.lua": {
+		"packages/features/actions/src/macos/engine/system_actions.lua": {
 			"dead_export": 4,
 			"long_file": 1
 		},
-		"apps/ergoptia/src/macos/gestures/engine/user_actions.lua": {
+		"packages/features/actions/src/macos/engine/user_actions.lua": {
 			"dead_export": 1
 		},
 		"apps/ergoptia/src/macos/gestures/ui/menu/gestures.lua": {
@@ -6235,19 +6235,19 @@
 		"apps/ergoptia/src/macos/settings/ui/menu/unused_keys_cleanup.lua": {
 			"import_cycle": 1
 		},
-		"apps/ergoptia/src/macos/shortcuts/adapters/apple_shortcuts.lua": {
+		"packages/features/actions/src/macos/adapters/apple_shortcuts.lua": {
 			"complex_function": 3,
 			"long_function": 1
 		},
-		"apps/ergoptia/src/macos/shortcuts/adapters/apple_shortcuts_native.lua": {
+		"packages/features/actions/src/macos/adapters/apple_shortcuts_native.lua": {
 			"complex_function": 1,
 			"long_function": 1
 		},
-		"apps/ergoptia/src/macos/shortcuts/adapters/apple_shortcuts_query.js": {
+		"packages/features/actions/src/macos/adapters/apple_shortcuts_query.js": {
 			"complex_function": 1,
 			"long_function": 1
 		},
-		"apps/ergoptia/src/macos/shortcuts/adapters/mouse_control.lua": {
+		"packages/features/actions/src/macos/adapters/mouse_control.lua": {
 			"complex_function": 2
 		},
 		"apps/ergoptia/src/macos/shortcuts/adapters/physical_history_context.lua": {
@@ -6261,50 +6261,50 @@
 			"complex_function": 2,
 			"long_function": 1
 		},
-		"apps/ergoptia/src/macos/shortcuts/engine/actions/apps.lua": {
+		"packages/features/actions/src/macos/engine/shortcuts/apps.lua": {
 			"complex_function": 3,
 			"duplicate_block": 4,
 			"long_file": 7,
 			"long_function": 1
 		},
-		"apps/ergoptia/src/macos/shortcuts/engine/actions/auto_click.lua": {
+		"packages/features/actions/src/macos/engine/shortcuts/auto_click.lua": {
 			"duplicate_block": 1,
 			"import_cycle": 1
 		},
-		"apps/ergoptia/src/macos/shortcuts/engine/actions/ocr_capture.lua": {
+		"packages/features/actions/src/macos/engine/shortcuts/ocr_capture.lua": {
 			"import_cycle": 1
 		},
-		"apps/ergoptia/src/macos/shortcuts/engine/actions/screen_capture_flow.lua": {
+		"packages/features/actions/src/macos/engine/shortcuts/screen_capture_flow.lua": {
 			"complex_function": 1
 		},
-		"apps/ergoptia/src/macos/shortcuts/engine/actions/screenshot_save.lua": {
+		"packages/features/actions/src/macos/engine/shortcuts/screenshot_save.lua": {
 			"complex_function": 1,
 			"duplicate_block": 2,
 			"long_file": 4,
 			"long_function": 1
 		},
-		"apps/ergoptia/src/macos/shortcuts/engine/actions/system.lua": {
+		"packages/features/actions/src/macos/engine/shortcuts/system.lua": {
 			"complex_function": 5,
 			"duplicate_block": 1,
 			"long_file": 9,
 			"long_function": 5
 		},
-		"apps/ergoptia/src/macos/shortcuts/engine/actions/system_mouse.lua": {
+		"packages/features/actions/src/macos/engine/shortcuts/system_mouse.lua": {
 			"complex_function": 3,
 			"long_file": 7,
 			"long_function": 1
 		},
-		"apps/ergoptia/src/macos/shortcuts/engine/actions/system_pixel.lua": {
+		"packages/features/actions/src/macos/engine/shortcuts/system_pixel.lua": {
 			"complex_function": 1,
 			"long_file": 3,
 			"long_function": 2
 		},
-		"apps/ergoptia/src/macos/shortcuts/engine/actions/text.lua": {
+		"packages/features/actions/src/macos/engine/shortcuts/text.lua": {
 			"complex_function": 9,
 			"long_file": 20,
 			"long_function": 5
 		},
-		"apps/ergoptia/src/macos/shortcuts/engine/actions/text_transform_grace.lua": {
+		"packages/features/actions/src/macos/engine/shortcuts/text_transform_grace.lua": {
 			"complex_function": 1
 		},
 		"apps/ergoptia/src/macos/shortcuts/engine/bindings.lua": {
