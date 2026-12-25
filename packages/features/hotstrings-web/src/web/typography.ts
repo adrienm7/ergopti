@@ -111,6 +111,7 @@ export class TypographyEngine {
 			this.heldIsFresh = false;
 		}
 		this.last = null;
+		this.noteTypedMark(char);
 		// Stryker disable next-line ConditionalExpression: without it `settle` and `convert` answer null for the same characters, only later.
 		if (this.state.provisional === null && !this.rules.has(char)) return null;
 		// What a reset forgot, then the buffer, until the buffer alone fills the context.
@@ -152,6 +153,16 @@ export class TypographyEngine {
 		}
 		if (edit.kind === 'quotes') this.noteQuote(edit.insert);
 		return edit;
+	}
+
+	/**
+	 * A closing mark typed by hand ends the quotation too, though no quote rule
+	 * wrote it. Where one mark both opens and closes, only the rules can tell.
+	 */
+	private noteTypedMark(char: string): void {
+		const { quote_open, quote_close } = this.state.profile;
+		if (char !== quote_close || quote_close === quote_open) return;
+		this.state.quoteOpen = this.state.quoteOpenOnLine = false;
 	}
 
 	/** Remembers whether a quotation is open, for a text longer than the context. */

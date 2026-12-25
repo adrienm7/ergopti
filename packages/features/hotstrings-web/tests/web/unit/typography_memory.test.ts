@@ -264,3 +264,18 @@ describe('an undone place', () => {
 		expect(typed(typing, '?', 'mot')?.insert).toBe(`${Q}?`);
 	});
 });
+
+describe('a closing mark typed by hand', () => {
+	// Longer than the text the engine reads, on one line: only its memory is left.
+	const long = `${'a'.repeat(DATA.context_chars + 1)} `;
+
+	it.each(['mot ', 'mot\u202f', 'mot\u00a0'])(
+		'closes the remembered quotation after %j',
+		(before) => {
+			const engine = new TypographyEngine(DATA, { ...DEFAULTS, language: 'fr' });
+			engine.typed('"', '', true);
+			engine.typed('»', `«\u00a0${before}`, false);
+			expect(engine.typed('"', long, false)?.insert.startsWith('«')).toBe(true);
+		}
+	);
+});

@@ -208,6 +208,12 @@ function Engine:typed(char, before, before_is_empty, start_known)
 		self.held_is_fresh = false
 	end
 	self.last = nil
+	-- A closing mark typed by hand ends the quotation too, though no quote rule
+	-- wrote it. Where one mark both opens and closes, only the rules can tell.
+	local mark = self.profile.quote_close
+	if char == mark and mark ~= self.profile.quote_open then
+		self.quote_open, self.quote_open_on_line = false, false
+	end
 	if self.provisional ~= nil and not Text.is_single(char) then self.provisional = nil end
 	if self.provisional == nil and self.by_char[char] == nil then return nil end
 	local buffer = type(before) == "function" and before() or before

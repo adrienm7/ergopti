@@ -318,3 +318,25 @@ helpers.describe("typography engine: the edges of an undone place", function()
 		helpers.assert_eq(typed(self, "?", "mot").insert, Q .. "?")
 	end)
 end)
+
+helpers.describe("typography engine: a closing mark typed by hand", function()
+	-- Longer than the text the engine reads, on one line: only its memory is left.
+	local long = string.rep("a", rules.data.context_chars + 1) .. " "
+
+	helpers.it("closes the quotation it remembers past a long text", function()
+		for _, before_mark in ipairs({ "mot ", "mot" .. S }) do
+			local self = engine()
+			typed(self, '"', "")
+			typed(self, "»", "« " .. before_mark)
+			local edit = typed(self, '"', long)
+			helpers.assert_eq(edit and edit.insert, OPEN)
+		end
+	end)
+
+	helpers.it("still knows an unclosed quotation past a long text", function()
+		local self = engine()
+		typed(self, '"', "")
+		local edit = typed(self, '"', long)
+		helpers.assert_eq(edit and edit.insert, rules.data.languages.fr.inner_open)
+	end)
+end)
