@@ -711,6 +711,7 @@ InstallSendNoOps()
 #Include unit/hotstrings/engine/personal/saving/test_write_steps.ahk
 #Include unit/hotstrings/engine/personal/saving/test_save_queue.ahk
 #Include unit/hotstrings/engine/personal/saving/test_window_consent.ahk
+#Include unit/hotstrings/engine/dynamic/typography/test_layer_steps.ahk
 #Include unit/hotstrings/engine/personal/saving/test_section_settings.ahk
 #Include unit/hotstrings/engine/catalogue/sections/test_names_near_meta.ahk
 #Include unit/hotstrings/engine/dynamic/typography/test_same_as_lua.ahk
