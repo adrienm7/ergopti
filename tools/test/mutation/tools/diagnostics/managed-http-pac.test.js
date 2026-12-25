@@ -407,3 +407,12 @@ test('a suite or the bundle closes once', () => {
 	twice.splice(bundle.at + 2, 0, ...bundle.block);
 	assert.deepEqual(errors(twice), ['serial-native-cohort']);
 });
+
+test('a suite that opens while another never closed is refused', () => {
+	const unclosed = [...SHAPES, ...h.run(COHORT)];
+	const at = unclosed.findIndex((line) =>
+		line.startsWith("Test Suite 'ManagedHTTPWorkerTests' passed")
+	);
+	unclosed.splice(at, 2);
+	assert(errors(unclosed).includes('serial-native-cohort'));
+});

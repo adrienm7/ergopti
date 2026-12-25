@@ -2730,6 +2730,42 @@
 			"reason": "with nothing waiting the difference is not a number, which is never the longest"
 		},
 		{
+			"file": "dev/ahk-reload-trace.cjs",
+			"line": 135,
+			"column": 32,
+			"mutator": "EqualityOperator",
+			"source": "for (let drift = -MAX_DRIFT; drift < MAX_DRIFT; drift += 1)",
+			"replacement": "drift <= MAX_DRIFT",
+			"reason": "a drift past the bound is rejected when it is kept"
+		},
+		{
+			"file": "dev/ahk-reload-trace.cjs",
+			"line": 157,
+			"column": 27,
+			"mutator": "MethodExpression",
+			"source": "const linesOf = (text) => text.split('\\n').filter((line) => line.trim());",
+			"replacement": "text.split('\\n')",
+			"reason": "a blank line has no kind and no tick, so no reader keeps it"
+		},
+		{
+			"file": "dev/ahk-reload-trace.cjs",
+			"line": 157,
+			"column": 61,
+			"mutator": "MethodExpression",
+			"source": "const linesOf = (text) => text.split('\\n').filter((line) => line.trim());",
+			"replacement": "line",
+			"reason": "a blank line has no kind and no tick, so no reader keeps it"
+		},
+		{
+			"file": "dev/ahk-reload-trace.cjs",
+			"line": 196,
+			"column": 59,
+			"mutator": "StringLiteral",
+			"source": ".map((name) => fs.readFileSync(path.join(folder, name), 'utf8'))",
+			"replacement": "\"\"",
+			"reason": "joining the buffers turns each into the same UTF-8 text"
+		},
+		{
 			"file": "dev/bench-ahk-compare.cjs",
 			"line": 156,
 			"column": 48,
@@ -2755,6 +2791,51 @@
 			"source": "'utf8'",
 			"replacement": "\"\"",
 			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "dev/bench-ahk-reload.cjs",
+			"line": 118,
+			"column": 68,
+			"mutator": "ArrayDeclaration",
+			"source": "const [, name, value] = /^--(reloads|every)=(\\d+)$/.exec(arg) || [];",
+			"replacement": "[\"Stryker was here\"]",
+			"reason": "without a match the name and value stay undefined with either fallback"
+		},
+		{
+			"file": "dev/bench-ahk-reload.cjs",
+			"line": 243,
+			"column": 22,
+			"mutator": "ObjectLiteral",
+			"source": "fs.mkdirSync(build, { recursive: true });",
+			"replacement": "{}",
+			"reason": "the folder that holds the build folder already exists and the build folder is new"
+		},
+		{
+			"file": "dev/bench-ahk-reload.cjs",
+			"line": 243,
+			"column": 35,
+			"mutator": "BooleanLiteral",
+			"source": "fs.mkdirSync(build, { recursive: true });",
+			"replacement": "false",
+			"reason": "the folder that holds the build folder already exists and the build folder is new"
+		},
+		{
+			"file": "dev/bench-ahk-reload.cjs",
+			"line": 256,
+			"column": 36,
+			"mutator": "Regex",
+			"source": "const executable = script.replace(/\\.ahk$/, '.exe');",
+			"replacement": "/\\.ahk/",
+			"reason": "the script name ends in its only \".ahk\""
+		},
+		{
+			"file": "dev/bench-ahk-reload.cjs",
+			"line": 283,
+			"column": 59,
+			"mutator": "StringLiteral",
+			"source": ".map((name) => fs.readFileSync(path.join(logDir, name), 'utf8'))",
+			"replacement": "\"\"",
+			"reason": "joining the buffers turns each into the same UTF-8 text"
 		},
 		{
 			"file": "dev/bench-ahk-startup.cjs",
@@ -3793,6 +3874,15 @@
 		},
 		{
 			"file": "diagnostics/managed_http_pac_xctest_evidence.cjs",
+			"line": 96,
+			"column": 13,
+			"mutator": "ConditionalExpression",
+			"source": "require(root === 'running' && bundle === 'running' && suite === null);",
+			"replacement": "true",
+			"reason": "the bundle cannot close after the run did: the run only closes after the bundle"
+		},
+		{
+			"file": "diagnostics/managed_http_pac_xctest_evidence.cjs",
 			"line": 97,
 			"column": 14,
 			"mutator": "StringLiteral",
@@ -3889,6 +3979,15 @@
 			"source": "opened.size === Object.keys(methods).length &&",
 			"replacement": "true",
 			"reason": "the states required before imply each of these at the end"
+		},
+		{
+			"file": "diagnostics/managed_http_pac_xctest_evidence.cjs",
+			"line": 181,
+			"column": 3,
+			"mutator": "Regex",
+			"source": "/^Test Suite 'Selected tests' (started|passed|failed) at /gm,",
+			"replacement": "/Test Suite 'Selected tests' (started|passed|failed) at /gm",
+			"reason": "a phrase renamed in the middle of a line leaves a line the anchored reader ignores"
 		},
 		{
 			"file": "diagnostics/owned_program_xctest_notice.cjs",
@@ -4258,6 +4357,51 @@
 			"source": ".sort((a, b) => b.date - a.date || (a.tag < b.tag ? 1 : -1))",
 			"replacement": "a.tag <= b.tag",
 			"reason": "two releases never carry the same tag, so the comparison never sees equal tags"
+		},
+		{
+			"file": "site-seo/lib/gate.js",
+			"line": 62,
+			"column": 15,
+			"mutator": "MethodExpression",
+			"source": "if (!raw || raw.startsWith('data:') || raw.startsWith('#')) return;",
+			"replacement": "raw.endsWith('data:')",
+			"reason": "a data: address resolves to nothing and matches no network prefix"
+		},
+		{
+			"file": "site-seo/lib/gate.js",
+			"line": 74,
+			"column": 30,
+			"mutator": "StringLiteral",
+			"source": "const rel = (attrs.rel ?? '').toLowerCase();",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "neither placeholder names a relation searched for"
+		},
+		{
+			"file": "site-seo/lib/gate.js",
+			"line": 191,
+			"column": 23,
+			"mutator": "EqualityOperator",
+			"source": "for (let index = 1; index < levels.length; index++)",
+			"replacement": "index <= levels.length",
+			"reason": "the level past the end is undefined, which is never greater"
+		},
+		{
+			"file": "site-seo/lib/gate.js",
+			"line": 207,
+			"column": 47,
+			"mutator": "StringLiteral",
+			"source": "!/aspect-ratio/.test(image.attrs.style ?? '')",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "neither placeholder names aspect-ratio"
+		},
+		{
+			"file": "site-seo/lib/gate.js",
+			"line": 303,
+			"column": 30,
+			"mutator": "ArithmeticOperator",
+			"source": "inbound.set(target.path, inbound.get(target.path) + 1);",
+			"replacement": "inbound.get(target.path) - 1",
+			"reason": "a count that only goes down never returns to zero, like one that only goes up"
 		},
 		{
 			"file": "site-seo/lib/generate.js",
