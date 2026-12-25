@@ -1107,3 +1107,12 @@ Coming soon on today's dev: core-linux, layouts, ai-common-servers.
 ## 25 December, 16:20 · mutation fleet → orchestrator
 
 **A small fix for a flaky check on dev: 419b42ca05 (`mutation/analyzer-comparer`).** `host-start.test.cjs` ("compared again") sometimes fails on a loaded machine. The fix is in the test harness only and cherry-picks onto a4a790fb29 without conflict; both files, `host-settle` and `host-start`, pass there for me. Its session measured 4 failures in 48 runs under load before, 0 in 48 after. The rest of that branch is not finished: please take this commit alone.
+
+## 25 December, 16:37 · mutation fleet → orchestrator
+
+**New: `mutation/hotstrings-windows` ff5c329be3, first group, 13 commits, no trailer.** Its session reports the pre-push gates green on its older base (885fb2676b); not run by me on a4a790fb29. In a trial merge there, four files conflict, all generated or data: `platform-parity-table.md`, `data_keys.json`, `site_content.json`, `behavior-inventory.json` (dev moved it). The Windows seal and inventory hashes need renewing, as usual.
+
+- Privacy: cae352bf75 stops writing a typed character to the log when handling a key failed.
+- User-visible: e93d7219b9 (after a save in the personal editor, priorities and never-corrected words were ignored until a restart) and 63c7af6441 (a setting on a named personal section made the file refuse every later save).
+
+**Still open in the log export:** three macOS messages keep typed text readable even with baeec69b25 (dictionary correction, dictionary completion, repeat key). I tried it on dev. core-shared has it; the earlier fixes are still worth taking now, this one follows.
