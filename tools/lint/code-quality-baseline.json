@@ -13538,7 +13538,6 @@
 		"tools/lint/audit-gui-titles.cjs": {
 			"complex_function": 5,
 			"dead_export": 1,
-			"long_file": 1,
 			"long_function": 1
 		},
 		"tools/lint/audit-translations.cjs": {
@@ -13546,9 +13545,6 @@
 		},
 		"tools/lint/check-commit-identity.cjs": {
 			"dead_export": 2
-		},
-		"tools/lint/check-commit-scopes.cjs": {
-			"dead_export": 1
 		},
 		"tools/lint/fix-pinned-source-reads.cjs": {
 			"complex_function": 1,
