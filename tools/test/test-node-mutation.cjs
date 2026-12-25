@@ -12,7 +12,8 @@
  *    so the whole list of one sample is compared.
  * 2. The small repository holds what fooled a lane before: a check that reads
  *    the source without running it, a script started without the environment,
- *    a generator that leaves wrong files behind, an endless loop, a red check.
+ *    a generator that leaves wrong files behind, an endless loop, a red check,
+ *    a script compiled with one more line by a check that keeps its files private.
  * ==============================================================================
  */
 
@@ -23,11 +24,12 @@ const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { rel } = require('../lib/repo-paths.cjs');
+const { REPO_ROOT, rel } = require('../lib/repo-paths.cjs');
 const { isolatedGitEnv } = require('./lib/isolated-git-env.cjs');
 const { listNodeMutants, parses } = require('../mutation/node-mutants.cjs');
-const { reachingScripts } = require('../mutation/node-checks.cjs');
+const { nodeChecks, reachingScripts } = require('../mutation/node-checks.cjs');
 const { openNodeLane } = require('../mutation/node-lane.cjs');
+const { openSandboxes } = require('../mutation/sandbox.cjs');
 
 const SAMPLE = `'use strict';
 const a = require('./x.cjs');
@@ -80,6 +82,14 @@ assert.equal(parses('const a = 1;'), true);
 assert.equal(parses('const a = ;'), false);
 
 const TESTS = rel('tools.test');
+const unregistered = [`${TESTS}/lot/one.test.cjs`, `${TESTS}/test-new.cjs`];
+const ignored = [`${TESTS}/fixtures/a.test.cjs`, `${TESTS}/lot/one.cjs`, 'sample/a.test.cjs'];
+assert.deepEqual(
+	nodeChecks(REPO_ROOT, [...unregistered, ...ignored])
+		.filter(({ script }) => [...unregistered, ...ignored].includes(script))
+		.map(({ script }) => script),
+	unregistered
+);
 // From the checks of the small repository to its root.
 const UP = path.posix.relative(TESTS, '');
 const FILES = {
@@ -115,6 +125,16 @@ const fs = require('node:fs');
 if (fs.readFileSync('out.txt', 'utf8') !== '4') process.exit(1);
 require('${UP}/sample/write.cjs');
 if (fs.readFileSync('out.txt', 'utf8') !== '4') process.exit(1);
+`,
+	'sample/limit.cjs': `'use strict';
+const limit = 4 + 1;
+`,
+	[`${TESTS}/lot/limit.test.cjs`]: `'use strict';
+process.umask(0o477);
+const vm = require('node:vm');
+const file = require('node:path').resolve('sample/limit.cjs');
+const text = require('node:fs').readFileSync(file, 'utf8');
+if (vm.runInThisContext(text + '\\nlimit;', { filename: file }) !== 5) process.exit(1);
 `,
 	[`${TESTS}/test-red.cjs`]: `'use strict';
 require('${UP}/sample/add.cjs');
@@ -178,13 +198,28 @@ const EXPECTED = {
 	'sample/count.cjs 3: 0 -> 1': 'killed',
 	'sample/count.cjs 3: -- -> ++': 'timeout',
 	'sample/count.cjs 4: console.log(left) -> void 0': 'killed',
+	'sample/limit.cjs 2: 4 -> 5': 'killed',
+	'sample/limit.cjs 2: + -> -': 'killed',
+	'sample/limit.cjs 2: 1 -> 2': 'killed',
 	"sample/write.cjs 3: fs.writeFileSync('out.txt', String(2 * 2)) -> void 0": 'survived',
 	"sample/write.cjs 3: 'out.txt' -> ''": 'killed',
 	'sample/write.cjs 3: 2 -> 3': 'killed',
 	'sample/write.cjs 3: * -> /': 'killed'
 };
 
+/** A folder nobody may open does not cost the report of a run. */
+function assertStubbornSandbox() {
+	const { roots, dispose } = openSandboxes(1, []);
+	const closed = path.join(roots[0], 'closed');
+	fs.mkdirSync(path.join(closed, 'inside'), { recursive: true });
+	fs.chmodSync(closed, 0);
+	assert.doesNotThrow(dispose);
+	if (fs.existsSync(closed)) fs.chmodSync(closed, 0o700);
+	fs.rmSync(path.dirname(roots[0]), { recursive: true, force: true });
+}
+
 async function main() {
+	assertStubbornSandbox();
 	const base = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-node-lane-'));
 	try {
 		const source = path.join(base, 'real');

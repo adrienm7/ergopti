@@ -9,10 +9,12 @@
  *
  * FEATURES & RATIONALE:
  * 1. A script a check copied to a temporary folder counts as the repository's
- *    own when the name, the end of the path and the length agree.
+ *    own when the name and the end of the path agree, unless it is shorter.
  * 2. A script executed by a process where the module hook never saw it (read
  *    and evaluated, or started without the environment) is marked: its mutant
  *    must be written to the disk to be seen.
+ * 3. A sandbox may compile a script with a line of its own at the end. V8 then
+ *    reports a longer text, whose first ranges are still the script's.
  * ==============================================================================
  */
 
@@ -42,7 +44,7 @@ function intervals(executed) {
 	return found;
 }
 
-/** Finds the repository file an executed script is, or null. */
+/** Finds the repository file an executed script is, with its length, or null. */
 function scriptOwner(root, files) {
 	const byName = new Map();
 	for (const file of files) {
@@ -60,7 +62,7 @@ function scriptOwner(root, files) {
 		const candidates = byName.get(path.basename(script)) || [];
 		const own = candidates.find((file) => path.join(root, file) === script);
 		const owner = own || candidates.find((file) => script.endsWith(`${path.sep}${file}`));
-		return owner && lengthOf(owner) === length ? owner : null;
+		return owner && length >= lengthOf(owner) ? { file: owner, length: lengthOf(owner) } : null;
 	};
 }
 
@@ -71,6 +73,7 @@ function hookedScripts(log) {
 
 /** The scripts one process executed, as V8 reports them. */
 function scriptsOf(file) {
+	fs.chmodSync(file, 0o600);
 	return JSON.parse(fs.readFileSync(file, 'utf8')).result.filter(({ url }) =>
 		url.startsWith('file:')
 	);
@@ -84,12 +87,15 @@ function scriptsOf(file) {
 function readNodeCoverage({ folder, log, owner }) {
 	const found = new Map();
 	const hooked = hookedScripts(log);
-	for (const name of fs.existsSync(folder) ? fs.readdirSync(folder) : []) {
+	if (!fs.existsSync(folder)) return {};
+	// A check that tightens its umask leaves reports its owner cannot read.
+	fs.chmodSync(folder, 0o700);
+	for (const name of fs.readdirSync(folder)) {
 		const [, id] = PROCESS_ID.exec(name);
 		for (const { url, functions } of scriptsOf(path.join(folder, name))) {
-			const length = functions[0].ranges[0].endOffset;
-			const file = owner(fileURLToPath(url), length);
-			if (!file) continue;
+			const script = owner(fileURLToPath(url), functions[0].ranges[0].endOffset);
+			if (!script) continue;
+			const { file, length } = script;
 			const executed = new Uint8Array(length);
 			paint(executed, functions);
 			const entry = found.get(file) || { executed: new Uint8Array(length), disk: false };
