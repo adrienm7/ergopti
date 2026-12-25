@@ -1211,6 +1211,7 @@ _LLM_Deps_State := "ready"
 #Include unit/layouts/engine/registry/test_extension_refresh.ahk
 #Include unit/hotstrings/engine/catalogue/test_ergopti_extension_hotstrings.ahk
 #Include unit/hotstrings/engine/catalogue/families/test_distances_rolls.ahk
+#Include unit/hotstrings/engine/catalogue/families/test_equals_triggers.ahk
 #Include unit/hotstrings/engine/catalogue/families/test_registration_order.ahk
 #Include unit/hotstrings/engine/catalogue/packs/test_personal_file_settings.ahk
 #Include unit/hotstrings/engine/catalogue/packs/test_personal_files.ahk

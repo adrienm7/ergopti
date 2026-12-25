@@ -87867,7 +87867,7 @@
 			"unit": null
 		},
 		"counts.hotstrings": {
-			"value": 8156,
+			"value": 8158,
 			"unit": null
 		},
 		"counts.layouts": {
@@ -87899,11 +87899,11 @@
 			"unit": null
 		},
 		"counts.tests.linux_lua_files": {
-			"value": 2150,
+			"value": 2151,
 			"unit": null
 		},
 		"counts.tests.macos_lua_files": {
-			"value": 3858,
+			"value": 3859,
 			"unit": null
 		},
 		"counts.tests.shared_lua_files": {
@@ -87911,7 +87911,7 @@
 			"unit": null
 		},
 		"counts.tests.windows_ahk_files": {
-			"value": 2690,
+			"value": 2691,
 			"unit": null
 		},
 		"counts.ui_languages.count": {
@@ -88099,7 +88099,7 @@
 			"unit": "%"
 		},
 		"hotstrings.ergoptia.count": {
-			"value": 8156,
+			"value": 8158,
 			"unit": null
 		},
 		"key_use.azerty.fr_wikipedia_1m.AltGr": {

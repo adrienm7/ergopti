@@ -119,6 +119,11 @@ def create_section_header(section_name: str, is_subsection: bool = False) -> lis
         ]
 
 
+# A key and its value. A quoted key keeps every "=" it holds: a trigger such as
+# "<=>" is one key.
+_ENTRY_RE = re.compile(r"""^((?:"(?:[^"\\]|\\.)*"|'[^']*'|[^"'=])+)=(.+)$""")
+
+
 def parse_toml_structure(content: str) -> dict:
     """Parse TOML content into a structured format."""
     # Strip UTF-8 BOM if present (written by Windows tools like AHK)
@@ -167,19 +172,20 @@ def parse_toml_structure(content: str) -> dict:
 
         # Parse key = value pairs
         if "=" in line and not stripped.startswith("#"):
-            key_match = re.match(r"^([^=]+)=(.+)$", stripped)
-            if key_match:
-                key = key_match.group(1).strip()
-                value = key_match.group(2).strip()
-                if current_section is not None:
-                    structure[current_section][key] = value
-                elif current_array is not None and current_array_index >= 0:
-                    structure[current_array][current_array_index][key] = value
-                else:
-                    # Root-level key (before any [section])
-                    if "" not in structure:
-                        structure[""] = OrderedDict()
-                    structure[""][key] = value
+            key_match = _ENTRY_RE.match(stripped)
+            if not key_match:
+                raise ValueError(f"line {i + 1} is no key and value: {stripped}")
+            key = key_match.group(1).strip()
+            value = key_match.group(2).strip()
+            if current_section is not None:
+                structure[current_section][key] = value
+            elif current_array is not None and current_array_index >= 0:
+                structure[current_array][current_array_index][key] = value
+            else:
+                # Root-level key (before any [section])
+                if "" not in structure:
+                    structure[""] = OrderedDict()
+                structure[""][key] = value
 
     return structure
 
