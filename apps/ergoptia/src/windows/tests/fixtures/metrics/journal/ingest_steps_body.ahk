@@ -95,6 +95,43 @@ Case_WaitsForTheRewrite() {
 	Same("11 none", Answered(KL_IngestOnce(true)))
 }
 
+; A timer that must not work leaves the disk alone, a file waiting for its repair too.
+Case_RefusedBeforeAnyRepair() {
+	Owner := _KL_JournalOwnerFor(), Token := Owner.Acquire(), Repairs := 0
+	Same(false, Owner.Rollback(Token, {}, 0, (*) => (Repairs += 1) > 1))
+	Owner.Release(Token)
+	for Ask in [KL_IngestOnce, KL_DayRollover] {
+		Keystats.initialized := false
+		Same("not_initialized", Ask.Call()["reason"])
+		Keystats.initialized := true
+		Suspend(true)
+		try Same("suspended", Ask.Call()["reason"])
+		finally Suspend(false)
+	}
+	Keystats.rollover_in_progress := true
+	Same("already_running", KL_DayRollover()["reason"])
+	Keystats.rollover_in_progress := false
+	KLMigration.active := true
+	Same("migrating", KL_IngestOnce()["reason"])
+	KLMigration.active := false
+	Same(1, Repairs)
+	Same("11 none", Answered(Pass()))
+	Same(2, Repairs)
+}
+
+; What the typing pass wrote to today.log is stored by the next pass that has time.
+Case_StoresWhatWaited() {
+	Same("11 none", Answered(Pass()))
+	Stored := FileGetSize(Keystats.data_sql_path)
+	KLHook.last_tick := A_TickCount, Keystats._journal_handoff_tick := 0
+	Keystats._pending_entries := [Typed(11)]
+	Same("10 typing", Answered(KL_IngestOnce()))
+	KLHook.last_tick := 0
+	Same("11 none", Answered(KL_IngestOnce()))
+	Same(true, FileGetSize(Keystats.data_sql_path) > Stored)
+	Same("11 already_current", Answered(KL_IngestOnce()))
+}
+
 Case_OtherDay() {
 	Pass()
 	Keystats.today_log_date := ""
@@ -189,7 +226,8 @@ Case_RefusedFlushUncut() {
 	Same("11 none", Answered(KL_IngestOnce(true)))
 }
 
-Child_Main([Case_TellsTheDashboards, Case_WarmUpRefused, Case_WritesOneBatch, Case_WaitsForTheRewrite, Case_OtherDay,
+Child_Main([Case_TellsTheDashboards, Case_WarmUpRefused, Case_WritesOneBatch, Case_WaitsForTheRewrite, Case_RefusedBeforeAnyRepair, Case_StoresWhatWaited, Case_OtherDay,
+	
 	Case_UnreadableWriter, Case_RefusedRow, Case_RefusedRowLogged, Case_RefusedRowUncut, Case_RefusedFlush,
 	Case_RefusedFlushUncut])
 ExitApp(0)

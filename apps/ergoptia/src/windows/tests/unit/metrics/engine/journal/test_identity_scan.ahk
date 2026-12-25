@@ -118,6 +118,11 @@ _KLIS_Journal() {
 		AssertEqual(0, _KL_RecoverJournalEventId(Path, FileGetSize(Path)))
 		FileAppend('{"type":"shortcut","_event_id":9', Path, "UTF-8-RAW")
 		AssertEqual(7, _KL_RecoverJournalEventId(Path, 0), "a line still being written is not one")
+		Said := ""
+		try _KL_RecoverJournalEventId(Path, 999)
+		catch Error as Err
+			Said := Err.Message
+		AssertEqual("Cannot read journal event identities", Said, "a start past the end is no empty journal")
 	} finally {
 		if FileExist(Path)
 			FileDelete(Path)

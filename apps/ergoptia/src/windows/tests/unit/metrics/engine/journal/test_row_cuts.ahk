@@ -104,7 +104,7 @@ _KRC_SnapshotHoldsTheRow(Home) {
 	AssertEqual("", Keystats.buffer_text)
 	AssertEqual("", Keystats.row_opened_at)
 	AssertEqual(0, Keystats.buffer_events.Length + Keystats.rich_chunks.Length)
-	AssertFalse(IsObject(_KL_DetachBufferSnapshot()), "the same row cannot be taken twice")
+	AssertEqual(0, _KL_DetachBufferSnapshot(), "the same row cannot be taken twice")
 }
 Test("Ledger rows: a detached row holds everything once (row-cuts)", JournalHome_Run.Bind(_KRC_SnapshotHoldsTheRow))
 

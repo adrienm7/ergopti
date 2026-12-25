@@ -23,9 +23,8 @@ class KLHotstringUnits {
 
 	static Read(Db) {
 		Units := Map()
-		Units.CaseSense := "On"
 		for Row in SQLite_Query(Db, "SELECT key,value FROM meta WHERE substr(key,1,"
-			. StrLen(this.Prefix) . ")=" . SQLite_Q(this.Prefix) . ";") {
+			. StrLen(this.Prefix) . ")=" . SQLite_Q(this.Prefix)) {
 			Device := SubStr(Row["key"], StrLen(this.Prefix) + 1)
 			if Device = "" || Row["value"] !== this.WindowsUnit
 				throw KLHotstringUnitError("Unsupported hotstring count unit declaration.")
@@ -62,7 +61,7 @@ _KLR_MeasureSealedTriggers(Db, Scope) {
 	static BATCH_ROWS := 500
 	Pending := "SELECT h.device_id,h.id,h.trigger FROM events_hotstring AS h WHERE h.kind='fired' AND "
 		. _KLR_SealedTriggerSql() . Scope . " AND NOT EXISTS(SELECT 1 FROM klr_reader_hotstring_units AS u "
-		. "WHERE u.device_id=h.device_id AND u.event_id=h.id) LIMIT " . BATCH_ROWS . ";"
+		. "WHERE u.device_id=h.device_id AND u.event_id=h.id) LIMIT " . BATCH_ROWS
 	if !SQLite_Exec(Db, "CREATE TABLE IF NOT EXISTS klr_reader_hotstring_units(device_id TEXT NOT NULL,"
 			. "event_id INTEGER NOT NULL,scalars INTEGER NOT NULL,utf16 INTEGER NOT NULL,"
 			. "PRIMARY KEY(device_id,event_id)) WITHOUT ROWID;")
@@ -108,14 +107,14 @@ KLR_ApplyIncrementalWithCountUnits(Db, Tails, LogPath) {
 	try {
 		Before := KLHotstringUnits.Read(Db)
 		Result := KLR_ApplyIncremental(Db, Tails, LogPath)
-		if !Result.Get("ok", false)
+		if !Result["ok"]
 			return Result
 		After := KLHotstringUnits.Read(Db)
 		for Device, Unit in Before
 			if !After.Has(Device) || After[Device] != Unit
 				throw KLHotstringUnitError("Hotstring count unit declaration changed after consumption.")
 		for Device in After
-			if !Before.Has(Device) && !KLR_RebuildHotstringCounts(Db, 0, Device)
+			if !Before.Has(Device) && !KLR_RebuildHotstringCounts(Db, , Device)
 				throw Error("Historical hotstring unit recount failed.")
 		return Result
 	} catch Error as Failure {

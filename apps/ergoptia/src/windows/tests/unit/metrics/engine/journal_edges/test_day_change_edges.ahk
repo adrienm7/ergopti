@@ -109,8 +109,11 @@ _KDE_ChangedMeanwhile(Home) {
 			Owner := _KL_JournalOwnerFor(), Token := Owner.Acquire(), Repairs := [0]
 			AssertFalse(Owner.Rollback(Token, {}, 0, _KDE_RepairOnRetry.Bind(Repairs, Change)))
 			Owner.Release(Token)
-			try AssertEqual(Reason, Ask.Call()["reason"], Ask.Name)
-			finally {
+			try {
+				Result := Ask.Call()
+				AssertEqual("0 0 " . Reason, Result["ok"] . " " . Result.Get("eof", 0) . " " . Result["reason"], Ask.Name)
+				AssertEqual(Ask == KL_IngestOnce, Result.Has("eof"))
+			} finally {
 				Suspend(false)
 				Keystats.initialized := true, Keystats.rollover_in_progress := false
 			}

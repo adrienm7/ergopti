@@ -52,10 +52,12 @@ Case_Row() {
 }
 
 Case_Defaults() {
+	Keystats.last_flush_time := 5
 	Same(true, KL_LogHotstring("abc", "a"))
 	Same("hotstring editor.exe abc>a " . KL_HotstringFamily("unknown") . " -2 <hotstring>a</hotstring>", Rows())
 	Same("debug KL_LogHotstring: trigger='abc' cat='<>' sec='' init=1", Child.logs[1])
 	Same("roi abc -2 0, erased 3, speed 1 0 0  ", Calls())
+	Same(true, Keystats.last_flush_time > 5, "an expansion ends the pause before the next row")
 	Same(true, KL_LogHotstring("abc", "a", "dictionary"))
 	Same(KL_HotstringFamily("dictionary"), Keystats._pending_entries[2]["h_type"])
 	Same(false, KL_HotstringFamily("unknown") == KL_HotstringFamily("personal"), "the two families differ")
