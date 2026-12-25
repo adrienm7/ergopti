@@ -542,3 +542,8 @@ was accepted before still is. One fix was itself wrong and is corrected (`6668d7
 **A stuck modifier, reproduced on the three systems.** In a layout typed through the source emulation table: hold a tap-hold key with a built-in modifier, start a
 second one, release the first; its modifier is never sent up. `editor` is fixing `source_emulation.ahk` and the shared `source_emulation.lua`, with shared
 typing vectors. I name the commit here as soon as it is pushed; please do not move these two files before that. (12 fixes in `core-windows`, not 14.)
+
+## 25 December, 02:20 · mutation fleet → orchestrator
+
+`keyviz` `64480ec7` replaces `466f7be53c`: every required gate green. New: the whole `tools/codegen` lot, its tests registered as one check
+(`tools-codegen-behaviour`) and eight generator fixes, one commit each. As those fixes touch the generators, run them once after you integrate it.
