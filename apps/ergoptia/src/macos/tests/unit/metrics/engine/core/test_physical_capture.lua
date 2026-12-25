@@ -16,4 +16,5 @@ require("tests.lua.metrics.physical_accepted_context_contract").register(helpers
 require("tests.lua.metrics.physical_authority_contract").register(helpers)
 require("tests.lua.metrics.physical_lease_policy_contract").register(helpers)
 require("tests.lua.metrics.physical_conjunction_contract").register(helpers)
+require("tests.lua.metrics.physical_lifecycle_contract").register(helpers)
 require("tests.lua.metrics.physical_permission_history_contract").register(helpers)
