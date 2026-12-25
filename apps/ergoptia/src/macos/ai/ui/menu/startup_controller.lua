@@ -91,11 +91,12 @@ function M.new(ctx)
 			state = state,
 			keymap = keymap,
 		})
+	--- Reads the pause epoch; nil when nothing readable publishes one.
 	local function pause_epoch()
 		local control = deps and deps.script_control
-		if not control or type(control.get_pause_epoch) ~= "function" then return 0 end
-		local ok, epoch = xpcall(control.get_pause_epoch, debug.traceback)
-		return ok and tonumber(epoch) or -1
+		if not control or type(control.get_pause_epoch) ~= "function" then return nil end
+		local _, epoch = xpcall(control.get_pause_epoch, debug.traceback)
+		return tonumber(epoch)
 	end
 	local function runtime_current(epoch)
 		local control = deps and deps.script_control
@@ -107,7 +108,6 @@ function M.new(ctx)
 		return true
 	end
 
-	local _check_startup_attempts = nil
 	-- Shared guard between the self-rescheduling primary requirements chain
 	-- (do_check_requirements) and the unrelated 3 s "backup" check below: both
 	-- independently call keymap.set_llm_enabled(true) on success with no
@@ -118,7 +118,6 @@ function M.new(ctx)
 	-- reaches a terminal outcome (success or disable_llm); each chain
 	-- captures its own generation up front and re-checks it before acting.
 	local _startup_check_generation = 0
-	local _startup_timer_generation = 0
 	local _startup_paused = false
 	local _startup_cycle_active = false
 	local _startup_requested = false
@@ -129,14 +128,13 @@ function M.new(ctx)
 	local _restart_requirements_cycle = nil
 	local _reattach_callback = nil
 	-- Set by a startup with the AI off: the switch-on arms the reattachment
-	local _reattach_awaits_enable = false
+	local _reattach_awaits_enable
 	-- The AI switch's share of this startup: arm()/disarm() of the download
 	-- reattachment an off boot left waiting, defined below the startup sequence.
 	-- The trigger orchestrator owns the profile hotkeys.
 	local runtime_switch = {}
 	local _reattach_callback_in_progress = false
 	local _reattach_active = false
-	local _reattach_dispatch_in_progress = false
 	local _pause_snapshot = nil
 	local _startup_prediction_lock = nil
 	local _startup_prediction_lock_id = {}
@@ -179,12 +177,8 @@ function M.new(ctx)
 		local owner = _timer_slots[slot]
 		if owner == nil then return true end
 		owner.authorized = false
-		owner.committed = false
-		if owner.handle == nil then
-			if owner.installing == true then return false end
-			if _timer_slots[slot] == owner then _timer_slots[slot] = nil end
-			return true
-		end
+		-- Still inside the scheduler's start: its own return path compensates
+		if owner.handle == nil then return false end
 		local ok_cancel, settled_or_error = xpcall(function()
 			return TimerScheduler.cancel(owner.handle)
 		end, debug.traceback)
@@ -194,7 +188,7 @@ function M.new(ctx)
 				slot, tostring(settled_or_error))
 			return false
 		end
-		if _timer_slots[slot] == owner then _timer_slots[slot] = nil end
+		_timer_slots[slot] = nil
 		return true
 	end
 
@@ -216,12 +210,10 @@ function M.new(ctx)
 	local function arm_startup_timer(slot, delay, callback, on_callback_failure)
 		if _startup_paused == true then return false end
 		if cancel_startup_timer(slot) ~= true then return false end
-		local generation = _startup_timer_generation
 		local owner = {
 			handle = nil,
 			authorized = true,
 			committed = false,
-			installing = true,
 			native_settled = false,
 			callback_pending = false,
 			callback_consumed = false,
@@ -233,16 +225,10 @@ function M.new(ctx)
 		local function deliver_callback()
 			if owner.callback_pending ~= true or owner.callback_consumed == true
 				or owner.native_settled ~= true or owner.committed ~= true then
-				return false
+				return
 			end
 			owner.callback_consumed = true
-			owner.callback_pending = false
-			owner.committed = false
-			if owner.authorized ~= true
-				or generation ~= _startup_timer_generation
-				or _startup_paused == true then
-				return true
-			end
+			if owner.authorized ~= true or _startup_paused == true then return end
 			_startup_callback_depth = _startup_callback_depth + 1
 			local ok_callback, callback_error = xpcall(callback, debug.traceback)
 			if not ok_callback then
@@ -257,42 +243,30 @@ function M.new(ctx)
 				end
 			end
 			_startup_callback_depth = _startup_callback_depth - 1
-			return ok_callback == true
 		end
 
 		local function timer_callback()
-			if owner.callback_consumed == true or owner.callback_pending == true then
-				return false
-			end
 			owner.callback_pending = true
-			if owner.installing == true then return true end
 			deliver_callback()
-			return true
 		end
 
 		local ok_timer, handle_or_error, timer_committed = xpcall(function()
 			return TimerScheduler.after(delay, timer_callback)
 		end, debug.traceback)
-		owner.installing = false
 		if ok_timer == true and type(handle_or_error) == "table" then
 			owner.handle = handle_or_error
 			local observed_ok, observed = xpcall(function()
 				return TimerScheduler.onSettled(handle_or_error, function()
 					owner.native_settled = true
-					if _timer_slots[slot] == owner then _timer_slots[slot] = nil end
+					_timer_slots[slot] = nil
 					deliver_callback()
 				end)
 			end, debug.traceback)
 			if observed_ok ~= true or observed ~= true then
-				owner.authorized = false
-				owner.committed = false
 				local cancel_ok, settled = xpcall(function()
 					return TimerScheduler.cancel(handle_or_error)
 				end, debug.traceback)
-				if cancel_ok == true and settled == true
-					and _timer_slots[slot] == owner then
-					_timer_slots[slot] = nil
-				end
+				if cancel_ok == true and settled == true then _timer_slots[slot] = nil end
 				Logger.error(LOG,
 					"Startup timer '%s' settlement observation failed: %s.",
 					slot, tostring(observed))
@@ -301,12 +275,10 @@ function M.new(ctx)
 		end
 		if ok_timer ~= true or type(handle_or_error) ~= "table"
 			or timer_committed ~= true then
-			owner.authorized = false
-			owner.committed = false
 			if owner.handle ~= nil then
 				xpcall(function() return TimerScheduler.cancel(owner.handle) end,
 					debug.traceback)
-			elseif _timer_slots[slot] == owner then
+			else
 				_timer_slots[slot] = nil
 			end
 			Logger.error(LOG, "Startup timer '%s' could not be armed: %s.",
@@ -314,13 +286,8 @@ function M.new(ctx)
 			return false
 		end
 		if owner.authorized ~= true then
-			local cancel_ok, settled = xpcall(function()
-				return TimerScheduler.cancel(owner.handle)
-			end, debug.traceback)
-			if cancel_ok == true and settled == true
-				and _timer_slots[slot] == owner then
-				_timer_slots[slot] = nil
-			end
+			-- The settlement observer frees the slot once the stop is proven
+			xpcall(function() return TimerScheduler.cancel(owner.handle) end, debug.traceback)
 			return false
 		end
 		owner.committed = true
@@ -328,10 +295,9 @@ function M.new(ctx)
 		return true
 	end
 
-	--- Acquires the MLX startup lock exactly once.
+	--- Acquires the startup lock exactly once; only an enabled MLX boot asks for it.
 	--- @return boolean committed
 	local function acquire_startup_prediction_lock()
-		if state.llm_backend ~= "mlx" or state.llm_enabled ~= true then return true end
 		_startup_prediction_lock = _startup_prediction_lock_id
 		return prediction_locks.acquire(_startup_prediction_lock_id) == true
 	end
@@ -348,10 +314,9 @@ function M.new(ctx)
 	--- persisted preference consumes it without re-enabling the engine.
 	--- @return boolean settled
 	local function restore_startup_prediction_lock()
-		local owner = _startup_prediction_lock
-		if owner == nil then return true end
+		if _startup_prediction_lock == nil then return true end
 		if prediction_locks.release(_startup_prediction_lock_id) ~= true then return false end
-		if _startup_prediction_lock == owner then _startup_prediction_lock = nil end
+		_startup_prediction_lock = nil
 		return true
 	end
 
@@ -387,7 +352,7 @@ function M.new(ctx)
 			Logger.error(LOG, "Startup settlement unregistration remains unsettled.")
 			return false
 		end
-		if _startup_settlement_observer == owner then _startup_settlement_observer = nil end
+		_startup_settlement_observer = nil
 		return true
 	end
 
@@ -401,11 +366,12 @@ function M.new(ctx)
 			Logger.error(LOG, "Startup requirement settlement observation is unavailable.")
 			return
 		end
-		local owner = { installing = true, authorized = true, lease = nil, ready = false }
+		local owner = { installing = true, authorized = true, lease = nil }
 		_startup_settlement_observer = owner
 		local function retired()
-			if owner.installing == true then owner.ready = true; return end
 			if _startup_settlement_observer ~= owner then return end
+			-- During the installation this only withdraws the authority: the
+			-- return path below then unregisters the already-idle snapshot
 			if cancel_settlement_observer() ~= true then return end
 			-- Not fenced by the check generation: the refused dispatch that delivered
 			-- this terminal bumps it, and the pending abort is still this one.
@@ -419,13 +385,12 @@ function M.new(ctx)
 		owner.installing = false
 		if type(lease) == "table" and type(lease.cancel) == "function" then owner.lease = lease end
 		if ok ~= true or committed ~= true or owner.lease == nil then
-			owner.authorized = false
 			if owner.lease ~= nil then cancel_settlement_observer()
-			elseif _startup_settlement_observer == owner then _startup_settlement_observer = nil end
+			else _startup_settlement_observer = nil end
 			Logger.error(LOG, "Startup requirement settlement observation was refused.")
 			return
 		end
-		if owner.ready == true or owner.authorized ~= true then
+		if owner.authorized ~= true then
 			-- An already-idle snapshot cannot pay a different refused cleanup gate.
 			-- Retain that gate for its existing retry rather than loop zero timers.
 			cancel_settlement_observer()
@@ -439,34 +404,26 @@ function M.new(ctx)
 	settle_startup_abort = function()
 		if _startup_abort_pending ~= true then return true end
 		local timers_settled = cancel_startup_timers()
-		local requirements_settled = pause_requirement_tasks()
-		local observation_settled = true
-		if requirements_settled == true then
-			observation_settled = cancel_settlement_observer()
-		else
+		if pause_requirement_tasks() ~= true then
 			observe_requirement_settlement()
+			return false
 		end
-		local prediction_settled = false
-		if requirements_settled == true then
-			prediction_settled = restore_startup_prediction_lock() == true
+		local observation_settled = cancel_settlement_observer()
+		local prediction_settled = restore_startup_prediction_lock()
+		if timers_settled ~= true or observation_settled ~= true
+			or prediction_settled ~= true then
+			return false
 		end
-		local native_settled = timers_settled == true
-			and requirements_settled == true and prediction_settled == true
-			and observation_settled == true
-		local finalize_settled = _startup_settlement_finalize == nil
-		if native_settled and type(_startup_settlement_finalize) == "function" then
+		if _startup_settlement_finalize ~= nil then
 			_startup_callback_depth = _startup_callback_depth + 1
 			local ok, result = Logger.callback(LOG,
 				"Startup terminal finalization", _startup_settlement_finalize)
 			_startup_callback_depth = _startup_callback_depth - 1
-			finalize_settled = ok == true and result == true
+			if ok ~= true or result ~= true then return false end
 		end
-		if native_settled and finalize_settled then
-			_startup_abort_pending = false
-			_startup_settlement_finalize = nil
-			return true
-		end
-		return false
+		_startup_abort_pending = false
+		_startup_settlement_finalize = nil
+		return true
 	end
 
 	--- Quiesces one startup cycle before any terminal state is published. The same
@@ -476,19 +433,9 @@ function M.new(ctx)
 	--- @param finalize function|nil Exact business terminal committed after joins.
 	--- @return boolean settled
 	local function quiesce_startup_cycle(reason, finalize)
-		if finalize ~= nil then
-			if _startup_settlement_finalize ~= nil
-				and _startup_settlement_finalize ~= finalize then
-				Logger.error(LOG,
-					"Startup terminal '%s' refused behind a prior unsettled terminal.",
-					tostring(reason))
-				return false
-			end
-			_startup_settlement_finalize = finalize
-		end
+		if finalize ~= nil then _startup_settlement_finalize = finalize end
 		_startup_cycle_active = false
 		_startup_check_generation = _startup_check_generation + 1
-		_startup_timer_generation = _startup_timer_generation + 1
 		_startup_abort_pending = true
 		if settle_startup_abort() ~= true then
 			if _startup_settlement_observer ~= nil then
@@ -549,15 +496,12 @@ function M.new(ctx)
 			opts)
 		dispatching = false
 		if dispatch_ok ~= true or dispatch_result ~= true then
-			buffered = nil
 			terminal_sent = true
 			return false
 		end
 		if buffered ~= nil then
-			local terminal = buffered
-			buffered = nil
-			return deliver(terminal.callback,
-				table.unpack(terminal.args, 1, terminal.args.n)) == true
+			return deliver(buffered.callback,
+				table.unpack(buffered.args, 1, buffered.args.n)) == true
 		end
 		return true
 	end
@@ -580,7 +524,6 @@ function M.new(ctx)
 			globally_paused = ok_paused and paused == true
 		end
 		local transactional_resume = resume_authority == _transactional_resume_authority
-			and _startup_paused ~= true
 			and pause_epoch() == resume_epoch
 		if _startup_paused == true or (globally_paused and not transactional_resume) then
 			_startup_paused = true
@@ -600,23 +543,20 @@ function M.new(ctx)
 		_reattach_callback = function()
 			local callback_epoch = pause_epoch()
 			_reattach_callback_in_progress = true
-			local callback_ok, callback_result = xpcall(function()
+			local callback_ok, callback_error = xpcall(function()
 				local sf = io.open("/tmp/hs_mlx_active_download.json", "r")
 				if sf then
 					local raw = sf:read("*a"); sf:close()
 					local sess, decode_err = JsonCodec.decode(raw)
 					if _startup_paused == true or not runtime_current(callback_epoch) then
-						return false
+						return
 					end
 					if decode_err == nil and type(sess) == "table" and type(sess.log_path) == "string" then
 					Logger.info(LOG, "Active download session found after reload — reattaching.")
 					if models_mgr and type(models_mgr.reattach_download) == "function" then
 						local reattach_epoch = pause_epoch()
 						local reattach_authorized = true
-						local dispatch_in_progress = true
-						local terminal_during_dispatch = false
 						_reattach_active = true
-						_reattach_dispatch_in_progress = true
 						local opts = {
 							is_current = function()
 								return reattach_authorized == true
@@ -624,9 +564,6 @@ function M.new(ctx)
 									and runtime_current(reattach_epoch)
 							end,
 							on_terminal = function()
-								if dispatch_in_progress then
-									terminal_during_dispatch = true
-								end
 								_reattach_active = false
 								return true
 							end,
@@ -636,13 +573,10 @@ function M.new(ctx)
 							models_mgr.reattach_download,
 							sess,
 							opts)
-						dispatch_in_progress = false
-						_reattach_dispatch_in_progress = false
 						-- A dispatch that mutates before returning false/nil/throw may
 						-- already own native download work. Keep that ambiguous owner
 						-- until the manager probe or exact compensation proves otherwise;
 						-- acceptance is not ownership evidence.
-						_reattach_active = terminal_during_dispatch ~= true
 						if type(models_mgr.has_reattached_download) == "function" then
 							local active_ok, active = Logger.callback(LOG,
 								"MLX reattachment ownership probe",
@@ -650,18 +584,13 @@ function M.new(ctx)
 							-- Only a literal false is proof that the mutating dispatch did
 							-- not retain work. A nil/non-boolean/throwing probe is itself
 							-- unsettled and must preserve ambiguous ownership for cleanup.
-							if active_ok == true and type(active) == "boolean" then
-								_reattach_active = terminal_during_dispatch ~= true and active
-							end
+							if active_ok == true and active == false then _reattach_active = false end
 						end
 						-- A PAUSE that re-entered this dispatch can fail and roll this owner
-						-- back before the manager call returns. Adopt the resulting ACTIVE
-						-- epoch only after both local and global pause gates prove reopened;
-						-- a committed PAUSE must keep the original epoch stale.
-						local resumed_epoch = pause_epoch()
-						if _startup_paused ~= true and runtime_current(resumed_epoch) then
-							reattach_epoch = resumed_epoch
-						end
+						-- back before the manager call returns, so adopt the epoch reached
+						-- now. While either pause gate is still closed, the check below
+						-- refuses and withdraws the authority for good.
+						reattach_epoch = pause_epoch()
 						local dispatch_current = opts.is_current()
 						if dispatched ~= true or result ~= true or dispatch_current ~= true then
 							reattach_authorized = false
@@ -673,25 +602,21 @@ function M.new(ctx)
 							Logger.error(LOG,
 								"MLX download reattachment was refused or superseded: %s.",
 								tostring(result))
-							return false
+							return
 						end
 						if dispatch_current
 							and deps and type(deps.update_menu) == "function" then
 							Logger.callback(LOG, "MLX reattachment menu refresh", deps.update_menu)
 						end
-						return true
 					end
 					end
 				end
-				return true
 			end, debug.traceback)
 			_reattach_callback_in_progress = false
 			if callback_ok ~= true then
 				Logger.error(LOG, "MLX reattachment callback failed: %s.",
-					tostring(callback_result))
-				return false
+					tostring(callback_error))
 			end
-			return callback_result == true
 		end
 		-- With the AI off nothing of it runs: no download reattachment, no profile
 		-- hotkey, no requirement probe. The switch-on arms them (runtime_switch and
@@ -756,7 +681,7 @@ function M.new(ctx)
 					Logger.warn(LOG, string.format("Removing invalid shortcut for profile '%s'.", profile_id))
 					apply_llm_profile_shortcut(profile_id, nil, nil, { silent = true })
 				end
-				if _startup_paused == true then return false end
+				if _startup_paused == true then return end
 			end
 
 			Logger.debug(LOG, "Activating bound hotkeys…")
@@ -764,18 +689,12 @@ function M.new(ctx)
 			for _, hk in pairs(profile_hks) do
 				if hk then
 					activate_hotkey(hk)
-					if _startup_paused == true then return false end
+					if _startup_paused == true then return end
 				end
 			end
-			return true
 		end)
 		set_startup_silence(false)
 		if _startup_paused == true then return false end
-		if ok_restore == true and restore_err ~= true then
-			Logger.error(LOG,
-				"LLM shortcut/profile restoration was superseded by PAUSE.")
-			return false
-		end
 		if not ok_restore then
 			Logger.error(LOG, "LLM shortcut/profile restoration failed at startup — continuing to model startup so the server still launches: %s",
 				tostring(restore_err))
@@ -800,7 +719,6 @@ function M.new(ctx)
 			else
 				Logger.error(LOG, "Disabling LLM (requirements check failed: %s).",
 					tostring(cause or "no reason given"))
-				cause = nil
 			end
 			state.llm_enabled = false
 			local preference_applied = false
@@ -893,7 +811,7 @@ function M.new(ctx)
 				return false
 			end
 			_startup_cycle_active = true
-			_check_startup_attempts = nil
+			local attempts = 0
 			local my_startup_gen = _startup_check_generation
 			local my_pause_epoch = pause_epoch()
 			local compensate_timer_callback
@@ -907,9 +825,9 @@ function M.new(ctx)
 			-- requests report a failure. Checking it against Ollama turned a dead
 			-- Ollama into "requirements check failed" for an oMLX user.
 			if state.llm_backend == "api" then
-				if quiesce_startup_cycle("API backend requirements") ~= true then return false end
+				if quiesce_startup_cycle("API backend requirements") ~= true then return end
 				Logger.info(LOG, "API backend: no local runtime to check at startup.")
-				return true
+				return
 			end
 			-- A backend whose runtime is not installed cannot pass this check. The
 			-- Ollama daemon restart or the MLX import probe would only add a
@@ -927,15 +845,14 @@ function M.new(ctx)
 			end
 			local installed = models_mgr.get_installed_models()
 			if _startup_paused == true or not runtime_current(my_pause_epoch) then
-				return false
+				return
 			end
 			local count = TableUtil.count(installed)
 			Logger.debug(LOG, string.format("Startup installed-models cache count: %d.", count))
 			if count == 0 then
-				if not _check_startup_attempts then _check_startup_attempts = 0 end
-				_check_startup_attempts = _check_startup_attempts + 1
-				Logger.debug(LOG, string.format("Requirements deferred (attempt %d/10).", _check_startup_attempts))
-				if _check_startup_attempts < 10 then
+				attempts = attempts + 1
+				Logger.debug(LOG, string.format("Requirements deferred (attempt %d/10).", attempts))
+				if attempts < 10 then
 					if arm_startup_timer("primary", 1, do_check_requirements,
 						compensate_timer_callback) ~= true then
 						abort_startup_cycle("primary retry timer")
@@ -944,7 +861,6 @@ function M.new(ctx)
 				end
 				-- After 10 s, proceed anyway (Ollama may simply not be running yet)
 			end
-			_check_startup_attempts = nil
 
 			local check_fn = function(model_name, on_ok, on_fail)
 				return models_mgr.check_requirements(model_name, on_ok, on_fail, {
@@ -1161,7 +1077,6 @@ function M.new(ctx)
 				or (_pause_snapshot.resume_committed == true
 					and _pause_snapshot.epoch ~= epoch) then
 				_pause_snapshot = {
-					epoch = epoch,
 					-- An acquisition published before native start is already the sole
 					-- owner of this intent. If PAUSE re-enters at that boundary, its
 					-- rollback must remain pending until the exact candidate settles and
@@ -1171,7 +1086,6 @@ function M.new(ctx)
 					reattach_active = _reattach_active == true,
 					cycle_active = _startup_cycle_active == true,
 					had_prediction_lock = _startup_prediction_lock ~= nil,
-					deferred_start_committed = false,
 					resume_committed = false,
 				}
 			else
@@ -1184,19 +1098,17 @@ function M.new(ctx)
 					_startup_requested = true
 				end
 				_pause_snapshot.resume_committed = false
-				_pause_snapshot.epoch = epoch
 			end
 			-- Fence callbacks before crossing any fallible native stop. Manager
 			-- continuations receive the same generation through `is_current`.
 			_startup_paused = true
-			_startup_timer_generation = _startup_timer_generation + 1
 			_startup_check_generation = _startup_check_generation + 1
 			local timers_settled = cancel_startup_timers()
 			local observation_settled = cancel_settlement_observer()
 			local requirements_settled = pause_requirement_tasks()
 			local callbacks_settled = _startup_callback_depth == 0
-			local reattach_settled = _reattach_dispatch_in_progress ~= true
-				and _reattach_callback_in_progress ~= true
+			-- A reattachment still dispatching runs inside a counted callback
+			local reattach_settled = true
 			if _pause_snapshot.reattach_active then
 				if type(models_mgr.pause_reattached_download) ~= "function" then
 					reattach_settled = false
@@ -1205,7 +1117,6 @@ function M.new(ctx)
 						"MLX reattached monitor pause",
 						models_mgr.pause_reattached_download)
 					reattach_settled = ok == true and result == true
-						and _reattach_dispatch_in_progress ~= true
 				end
 			end
 			local prediction_settled = true
@@ -1231,7 +1142,6 @@ function M.new(ctx)
 			if cancel_startup_timers() ~= true then return false end
 			if _pause_snapshot then _pause_snapshot.epoch = pause_epoch() end
 			_startup_paused = false
-			_startup_timer_generation = _startup_timer_generation + 1
 
 			-- An unsettled abort refuses the resume, so no branch may overwrite it
 			local committed = settle_startup_abort() == true
@@ -1288,8 +1198,6 @@ function M.new(ctx)
 			-- Roll an incomplete resume back to the same fenced startup state.
 			if deferred_start then _startup_requested = true end
 			_startup_paused = true
-			_startup_timer_generation = _startup_timer_generation + 1
-			_startup_check_generation = _startup_check_generation + 1
 			cancel_startup_timers()
 			if _pause_snapshot and _pause_snapshot.reattach_active
 				and type(models_mgr.pause_reattached_download) == "function" then
@@ -1307,11 +1215,9 @@ function M.new(ctx)
 	if script_control then
 		if requirement_owner == nil then
 			Logger.error(LOG, "LLM startup has no exact requirement-task owner.")
-			pause_owner_registered = false
 		elseif type(script_control.register_pause_owner) ~= "function" then
 			Logger.error(LOG,
 				"Script-control pause-owner registration API is unavailable for LLM startup.")
-			pause_owner_registered = false
 		else
 			local ok, registered = Logger.callback(LOG,
 				"LLM-startup pause-owner registration",
@@ -1329,7 +1235,6 @@ function M.new(ctx)
 		return not _startup_cycle_active and not _startup_requested and not _startup_abort_pending
 			and _startup_settlement_finalize == nil and _startup_callback_depth == 0
 			and not _startup_sync_in_progress and not _reattach_active
-			and not _reattach_dispatch_in_progress and not _reattach_callback_in_progress
 			and _startup_prediction_lock == nil and next(_timer_slots) == nil
 			and _startup_settlement_observer == nil
 	end
