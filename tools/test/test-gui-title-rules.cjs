@@ -307,6 +307,8 @@ function nativeDialogs() {
 	for (const assigned of [
 		`Caption := ${title}\nCaption := "x"`,
 		`Caption := ${title} . "x"`,
+		`Caption := ${title}\nCaption .= "x"`,
+		`Caption := ${title}\nCaption += 1`,
 		`Caption := Title`
 	]) {
 		const source = delegate('Ui_InputBox', `${assigned}\nInputBox(Text, Caption)`);

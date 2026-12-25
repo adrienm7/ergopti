@@ -97,13 +97,10 @@ function tokens(source, lua) {
 			continue;
 		}
 		const word = source.slice(i).match(/^[A-Za-z_][A-Za-z_0-9]*/);
+		// An operator read as one token: an appending assignment is one.
 		const value = word
 			? word[0]
-			: source.startsWith(':=', i)
-				? ':='
-				: source.startsWith('..', i)
-					? '..'
-					: c;
+			: ([':=', '..', '.=', '+='].find((op) => source.startsWith(op, i)) ?? c);
 		out.push({ value, line: at });
 		i += value.length;
 	}
