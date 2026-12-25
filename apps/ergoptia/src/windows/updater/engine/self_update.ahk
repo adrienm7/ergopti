@@ -176,7 +176,7 @@ _Updater_CheckState() {
 	try Read := _Updater_CheckStateRead(Key)
 	catch
 		return 0
-	if !(Read is Object) || !Read.HasOwnProp("Ok") || Read.Ok != true || !Read.HasOwnProp("Value")
+	if !Read.Ok
 		return 0
 	Result := UpdateSchedule_SanitizeState(Read.Value)
 	for _, Field in Result.Dropped
@@ -205,9 +205,7 @@ _Updater_SaveCheckState(State) {
 		try LoggerError("Updater", "The update-check record write raised: {1}.", Err.Message)
 	if (Saved != true) {
 		try LoggerError("Updater", "Could not save the update-check record; the schedule restarts from it next launch only if a later write succeeds.")
-		return false
 	}
-	return true
 }
 
 ; Records one completed background check. Ok means GitHub answered with a
@@ -215,13 +213,13 @@ _Updater_SaveCheckState(State) {
 ; logger and record/clock acquisition may yield after the callback's first gate.
 _Updater_RecordBackgroundCheck(Ok, Request) {
 	if !_Updater_RequestMayPublish(Request)
-		return false
+		return
 	State := _Updater_CheckState()
 	if !(State is Map)
-		return false
+		return
 	Next := UpdateSchedule_RecordCheck(State, _Updater_EpochNow(), Ok)
 	if !_Updater_RequestMayPublish(Request)
-		return false
+		return
 	_Updater_SaveCheckState(Next)
 	try LoggerInfo("Updater", "Background check recorded: {1} (consecutive failures: {2}).",
 		Ok ? "success" : "failure", Next["failures"])
@@ -231,7 +229,7 @@ _Updater_RecordBackgroundCheck(Ok, Request) {
 _Updater_RecordNotifiedTag(Tag) {
 	State := _Updater_CheckState()
 	if !(State is Map)
-		return false
+		return
 	State := State.Clone()
 	State["last_notified_tag"] := Tag
 	_Updater_SaveCheckState(State)
@@ -264,15 +262,11 @@ _Updater_ScheduleDecision() {
 
 ; WM_POWERBROADCAST handler: a resume defers one re-evaluation off the message
 ; handler (the machine may have slept through a due check).
-_Updater_OnPowerBroadcast(wParam, lParam, msg, hwnd, ReevaluateFn := 0) {
+_Updater_OnPowerBroadcast(wParam, lParam, msg, hwnd, ReevaluateFn := () => SetTimer(_Updater_ReevaluateAfterWake, -1)) {
 	global UPDATER_PBT_APMRESUMEAUTOMATIC, UPDATER_PBT_APMRESUMESUSPEND
 	if (wParam != UPDATER_PBT_APMRESUMEAUTOMATIC and wParam != UPDATER_PBT_APMRESUMESUSPEND)
 		return
-	if HasMethod(ReevaluateFn, "Call") {
-		ReevaluateFn.Call()
-		return
-	}
-	SetTimer(_Updater_ReevaluateAfterWake, -1)
+	ReevaluateFn()
 }
 
 ; Restarts the boot delay at the wake and re-arms the live cadence owner from
@@ -674,9 +668,9 @@ Updater_BackgroundTick(Owner := 0, ArmEpoch := 0, *) {
 ; for the next interval — a network blip must not silently kill the updater.
 ; @param CheckOnly {Boolean} The answer comes from the public Atom feed: a release
 ;   it names is announced, never cached for the tray's install row.
-; @param FeedFn {Func|Integer} Replaces _Updater_FetchFeedJsonAsync (tests only).
-; @param ShowFn {Func|Integer} Replaces the check-only balloon (tests only).
-_Updater_HandleBackgroundResult(Json, Current, Request, Terminal := 0, CheckOnly := false, FeedFn := 0, ShowFn := 0) {
+; @param FeedFn {Func} Replaces the feed request (tests only).
+; @param ShowFn {Func} Replaces the check-only balloon (tests only).
+_Updater_HandleBackgroundResult(Json, Current, Request, Terminal := 0, CheckOnly := false, FeedFn := _Updater_FetchFeedJsonAsync, ShowFn := _Updater_ShowReleaseBalloon) {
 	; Background work may publish only in the exact pause generation where it
 	; was born. This also closes the register-vs-suspend race in the shared owner.
 	if !_Updater_RequestMayPublish(Request)
@@ -693,8 +687,8 @@ _Updater_HandleBackgroundResult(Json, Current, Request, Terminal := 0, CheckOnly
 		; Linux: a user behind such a proxy would otherwise never hear of a release.
 		try LoggerInfo("Updater", "Background check: the GitHub API gave no list; reading the public Atom feed.")
 		OnFeed := (FeedJson, CompletedRequest, FeedTerminal := 0) => _Updater_HandleBackgroundResult(
-			FeedJson, Current, CompletedRequest, FeedTerminal, true, 0, ShowFn)
-		(IsObject(FeedFn) ? FeedFn : _Updater_FetchFeedJsonAsync).Call(Request.Channel, Request, OnFeed)
+			FeedJson, Current, CompletedRequest, FeedTerminal, true, , ShowFn)
+		FeedFn(Request.Channel, Request, OnFeed)
 		return
 	}
 	if _Updater_JsonPayloadIsFailure(Json) {
@@ -768,7 +762,7 @@ _Updater_HandleBackgroundResult(Json, Current, Request, Terminal := 0, CheckOnly
 ; from the cached release, which needs the API's asset list and digests, so
 ; nothing is cached and the balloon stays unclaimed: its click offers nothing the
 ; blocked API could not honour. Its text says why it cannot be installed yet.
-_Updater_AnnounceCheckOnlyRelease(Latest, Current, Request, ShowFn := 0) {
+_Updater_AnnounceCheckOnlyRelease(Latest, Current, Request, ShowFn) {
 	Reservation := _Updater_TryReserveReleaseNotification(Request, Latest)
 	if !IsObject(Reservation) {
 		try LoggerInfo("Updater", "Background check result: {1} available, already notified.", Latest)
@@ -781,11 +775,7 @@ _Updater_AnnounceCheckOnlyRelease(Latest, Current, Request, ShowFn := 0) {
 	}
 	try {
 		_Updater_ReleaseBalloon()
-		Text := Format(t("updater.tray_new_version_body"), Latest) . " " . t("update_check.check_only")
-		if IsObject(ShowFn)
-			ShowFn.Call(Text)
-		else
-			_Updater_ShowReleaseBalloon(Text)
+		ShowFn(Format(t("updater.tray_new_version_body"), Latest) . " " . t("update_check.check_only"))
 		if _Updater_CommitReleaseNotification(Reservation, Request)
 			_Updater_RecordNotifiedTag(Latest)
 	} catch as Err {
@@ -874,7 +864,7 @@ Updater_InitTrayNotifyHandler() {
 ; OnMessage handler for WM_TRAYICON (0x404).
 ; lParam 0x402 = NIN_BALLOONSHOW, 0x405 = NIN_BALLOONUSERCLICK (the user clicked
 ; the notification body). Returns "" to let AHK continue its own tray processing.
-_Updater_OnTrayMsg(wParam, lParam, msg, hwnd, ShowFn := 0) {
+_Updater_OnTrayMsg(wParam, lParam, msg, hwnd, ShowFn := Updater_ShowAvailableUpdate) {
 	global UPDATER_NIN_BALLOONSHOW, UPDATER_NIN_BALLOONUSERCLICK
 	if (lParam == UPDATER_NIN_BALLOONSHOW) {
 		_Updater_OnBalloonShown()
@@ -888,11 +878,7 @@ _Updater_OnTrayMsg(wParam, lParam, msg, hwnd, ShowFn := 0) {
 			try LoggerDebug("Updater", "Balloon click ignored: the balloon is not the updater's offer.")
 			return ""
 		}
-		if IsObject(ShowFn) {
-			try ShowFn.Call()
-		} else {
-			try Updater_ShowAvailableUpdate()
-		}
+		ShowFn()
 	}
 	return ""
 }
@@ -1361,12 +1347,8 @@ _Updater_CompleteRecoveryHandoffOnExit() {
 ; the asset and triggers the swap), ``Open on GitHub`` (browser fallback),
 ; and ``Later`` (close). Used both from the TrayTip click and from the
 ; explicit "Show update" menu item that appears on new-version availability.
-Updater_ShowUpdatePrompt(Release, Request := unset) {
+Updater_ShowUpdatePrompt(Release, Request) {
 	global _VendorDir, _Updater_PromptGui
-	global UPDATER_REQUEST_ORIGIN_MANUAL
-	if !IsSet(Request) {
-		Request := _Updater_NewRequestContext(UPDATER_REQUEST_ORIGIN_MANUAL)
-	}
 	if (Type(Release) != "Object")
 		return
 	if !_Updater_RequestMayPublish(Request)
@@ -1376,10 +1358,6 @@ Updater_ShowUpdatePrompt(Release, Request := unset) {
 	; (updater-download-reentrancy).
 	if IsSet(_Updater_PromptGui) {
 		try LoggerDebug("Updater", "Update prompt already open -- reusing existing window instead of opening a duplicate.")
-		if !_Updater_RequestMayPublish(Request) {
-			_Updater_CloseGui(_Updater_PromptGui)
-			return
-		}
 		WMPresentWindow(_Updater_PromptGui)
 		if !_Updater_RequestMayPublish(Request)
 			_Updater_CloseGui(_Updater_PromptGui)
@@ -1480,8 +1458,6 @@ _Updater_InstallPromptRelease(G, Release) {
 	if A_IsSuspended
 		return _Updater_RefuseInstallWhileSuspended()
 	Request := _Updater_NewRequestContext(UPDATER_REQUEST_ORIGIN_MANUAL)
-	if !_Updater_RequestMayPublish(Request)
-		return false
 	_Updater_CloseGui(G)
 	Updater_DownloadAndInstall(Release, Request)
 }
@@ -1514,18 +1490,14 @@ Updater_ShowAvailableUpdate(*) {
 
 ; A pause does not refuse the prompt (UPD-2). ContinueFn replaces the running
 ; path (tests only).
-_Updater_ShowAvailableUpdateEntry(ContinueFn := 0) {
-	if IsObject(ContinueFn)
-		return ContinueFn.Call()
-	return _Updater_ShowAvailableUpdateRunning()
+_Updater_ShowAvailableUpdateEntry(ContinueFn := _Updater_ShowAvailableUpdateRunning) {
+	return ContinueFn()
 }
 
 _Updater_ShowAvailableUpdateRunning() {
 	global UPDATER_LATEST_RELEASE, UPDATER_CHANNEL
 	global UPDATER_REQUEST_ORIGIN_MANUAL
 	Request := _Updater_NewRequestContext(UPDATER_REQUEST_ORIGIN_MANUAL)
-	if !_Updater_RequestMayPublish(Request)
-		return false
 	if IsSet(UPDATER_LATEST_RELEASE) and Type(UPDATER_LATEST_RELEASE) == "Object" {
 		Updater_ShowUpdatePrompt(UPDATER_LATEST_RELEASE, Request)
 		return
@@ -1545,7 +1517,7 @@ _Updater_ShowAvailableUpdateRunning() {
 	Current := Updater_CurrentVersion()
 	_Updater_FetchLatestJsonAsync(UPDATER_CHANNEL, Request,
 		(Json, CompletedRequest, Terminal := 0) => _Updater_ShowAvailableUpdateCallback(
-			Json, CompletedRequest, Terminal, 0, 0, Current))
+			Json, CompletedRequest, Terminal, , , Current))
 }
 
 ; Completion handler for the async fetch dispatched by Updater_ShowAvailableUpdate
@@ -1554,7 +1526,7 @@ _Updater_ShowAvailableUpdateRunning() {
 ; channel's latest, otherwise builds the release record and shows the update
 ; prompt. Runs off a poll timer so it never blocks the main thread. NotifyFn and
 ; PromptFn are test seams for the message box and the prompt.
-_Updater_ShowAvailableUpdateCallback(Json, Request, Terminal := 0, NotifyFn := 0, PromptFn := 0, Current := unset) {
+_Updater_ShowAvailableUpdateCallback(Json, Request, Terminal := 0, NotifyFn := Ui_MsgBox, PromptFn := Updater_ShowUpdatePrompt, Current := Updater_CurrentVersion()) {
 	if !_Updater_RequestMayPublish(Request)
 		return
 	if _Updater_AsyncTerminalIsCancelled(Terminal) {
@@ -1562,29 +1534,18 @@ _Updater_ShowAvailableUpdateCallback(Json, Request, Terminal := 0, NotifyFn := 0
 		return
 	}
 	if _Updater_JsonPayloadIsFailure(Json) {
-		if !_Updater_RequestMayPublish(Request)
-			return
-		if IsObject(NotifyFn)
-			NotifyFn.Call(t("updater.no_connection"), t("updater.title_update"), "Icon!")
-		else
-			Ui_MsgBox(t("updater.no_connection"), t("updater.window_title"), "Icon!")
+		NotifyFn(t("updater.no_connection"), t("updater.window_title"), "Icon!")
 		return
 	}
 	if _Updater_JsonIsNoChannelRelease(Json) {
-		if !_Updater_RequestMayPublish(Request)
-			return
-		Ui_MsgBox(_Updater_NoChannelReleaseMessage(Request.Channel), t("updater.window_title"), "Iconi")
+		NotifyFn(_Updater_NoChannelReleaseMessage(Request.Channel), t("updater.window_title"), "Iconi")
 		return
 	}
 	Tag := Updater_ParseTagName(Json)
 	if (Tag == "") {
-		if !_Updater_RequestMayPublish(Request)
-			return
-		Ui_MsgBox(t("updater.parse_failed"), t("updater.window_title"), "Icon!")
+		NotifyFn(t("updater.parse_failed"), t("updater.window_title"), "Icon!")
 		return
 	}
-	if !IsSet(Current)
-		Current := Updater_CurrentVersion()
 	; The same offer rule as the background check: this fallback used to show
 	; the prompt for whatever the list's latest tag was, so a balloon click
 	; announced "Update available" for the version already installed.
@@ -1593,11 +1554,7 @@ _Updater_ShowAvailableUpdateCallback(Json, Request, Terminal := 0, NotifyFn := 0
 			Current, Tag, Request.Channel)
 		if !_Updater_RequestMayPublish(Request)
 			return
-		Message := Format(t("updater.up_to_date"), Current)
-		if IsObject(NotifyFn)
-			NotifyFn.Call(Message, t("updater.title_update"), "Iconi")
-		else
-			Ui_MsgBox(Message, t("updater.window_title"), "Iconi")
+		NotifyFn(Format(t("updater.up_to_date"), Current), t("updater.window_title"), "Iconi")
 		return
 	}
 	Release := {
@@ -1612,10 +1569,7 @@ _Updater_ShowAvailableUpdateCallback(Json, Request, Terminal := 0, NotifyFn := 0
 	; crossed that boundary while release metadata was being parsed.
 	if !_Updater_RequestMayPublish(Request)
 		return
-	if IsObject(PromptFn)
-		PromptFn.Call(Release, Request)
-	else
-		Updater_ShowUpdatePrompt(Release, Request)
+	PromptFn(Release, Request)
 }
 
 

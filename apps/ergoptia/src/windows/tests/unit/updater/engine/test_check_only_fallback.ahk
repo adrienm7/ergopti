@@ -226,7 +226,7 @@ _TUCO_BackgroundFeed() {
 			AssertEqual(0, _UCSch_Record(Store)["failures"], "the feed answered: no failure backoff")
 			; The same release is announced once.
 			Request := _Updater_NewRequestContext(UPDATER_REQUEST_ORIGIN_BACKGROUND, false)
-			_Updater_HandleBackgroundResult('{"tag_name":"v2.0.0"}', "1.0.0", Request, 0, true, 0, Show)
+			_Updater_HandleBackgroundResult('{"tag_name":"v2.0.0"}', "1.0.0", Request, 0, true, , Show)
 			AssertEqual(1, Shown.Length, "already notified")
 		} finally {
 			UPDATER_LATEST_RELEASE := SavedLatest, UPDATER_LAST_NOTIFIED_TAG := SavedTag
