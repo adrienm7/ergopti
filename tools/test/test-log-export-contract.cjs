@@ -114,6 +114,16 @@ function driverSources() {
 	return texts;
 }
 
+check('the field report scrubber knows every marker the drivers cut at', () => {
+	const script = fs.readFileSync(SCRUB, 'utf8');
+	const list = script.slice(script.indexOf('MARKERS = ('), script.indexOf('MARKER = re.compile'));
+	// Python writes a literal in single quotes unless the text holds one.
+	const literal = (text) =>
+		text.includes("'") ? JSON.stringify(text) : `'${text.replaceAll('\\', '\\\\')}'`;
+	const unknown = data.scrub.rules.map((r) => r.marker).filter((m) => !list.includes(literal(m)));
+	assert.deepEqual(unknown, [], 'add these markers to MARKERS in field-log-scrub.py');
+});
+
 check('every scrub marker is still spelled by a log message', () => {
 	const sources = driverSources();
 	const spelled = (marker) => sources.some((text) => text.includes(marker));
