@@ -418,7 +418,7 @@ function M.remove_managed_rules(karabiner_out)
 		return false, "karabiner.json path is not resolved", 0
 	end
 	local FileSystem = require("core.fs.adapters.file_system")
-	local raw, status, read_detail = FileSystem.read_optional(karabiner_out)
+	local raw, status, read_detail = FileSystem.read_with_status(karabiner_out)
 	if status == "absent" then
 		Logger.success(LOG, "No karabiner.json at '%s' — no ErgoptiPlus rule to remove.", karabiner_out)
 		return true, "absent", 0
@@ -509,7 +509,7 @@ function M.remove_legacy_rules(karabiner_out, legacy_context)
 		return refuse("the legacy migration context is missing")
 	end
 	local FileSystem = require("core.fs.adapters.file_system")
-	local raw, status, read_detail = FileSystem.read_optional(karabiner_out)
+	local raw, status, read_detail = FileSystem.read_with_status(karabiner_out)
 	if status == "absent" then
 		Logger.success(LOG, "No karabiner.json at '%s' — no legacy ErgoptiPlus rule to remove.", karabiner_out)
 		return true, "absent", 0
