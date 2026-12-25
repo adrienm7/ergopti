@@ -101,6 +101,9 @@ helpers.describe("Ollama model delete reentry", function()
 		end)
 	end)
 
+end)
+
+helpers.describe("Ollama model delete refusals", function()
 	helpers.it("sends nothing for a caller that no longer admits it", function()
 		with_delete(function(Delete, world)
 			helpers.assert_eq(Delete.start(ORIGIN, "qwen:2b", ignore, function() return false end), false)
