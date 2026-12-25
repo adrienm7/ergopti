@@ -1500,6 +1500,13 @@
 			"reason": "Every caller passes a function, and the deferral itself refuses anything else with the same answer, which no caller reads."
 		},
 		{
+			"file": "{ergoptia.macos}/layouts/ui/menu/keyboard_layout.lua",
+			"source": "and renderer.template_rows(section, commands or {}, getters or {}, children or {}) or nil",
+			"original": "or",
+			"replacement": "and",
+			"reason": "For the third or, on children: the only caller passes no children, so the renderer receives nil instead of an empty table and itself replaces nil by an empty table. The other three are killed by the menu tests."
+		},
+		{
 			"file": "{ergoptia.macos}/layouts/ui/menu/keyboard_slots.lua",
 			"source": "local LOG = \"menu.keyboard_slots\"",
 			"original": "\"menu.keyboard_slots\"",
@@ -2333,6 +2340,13 @@
 			"reason": "Without any modifier both sides read level 1, since the base mapping was just asserted, so it never differs."
 		},
 		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/xkb_converter.lua",
+			"source": "if cell.kind == \"dead\" then dead[cell.state] = true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The set is only read by its sorted keys, never by its values, and false is kept as a value as true is."
+		},
+		{
 			"file": "{ergoptia.shared}/layouts/engine/emulation/game_chat.lua",
 			"source": "local LOG = \"layouts.game_chat\"",
 			"original": "\"layouts.game_chat\"",
@@ -2380,6 +2394,13 @@
 			"original": "assert(readable[tag.flag], \"control signal \" .. signal .. \" uses a flag its decode ignores\")",
 			"replacement": "",
 			"reason": "A load-time check of two constants of the same file: every tag uses one of the four readable flags, so the assertion never fails and its message is never built into an error."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/layers/control_signals.lua",
+			"source": "assert(readable[tag.flag], \"control signal \" .. signal .. \" uses a flag its decode ignores\")",
+			"original": "assert(readable[tag.flag], \"control signal \" .. signal .. \" uses a flag its decode ignores\")",
+			"replacement": "do end",
+			"reason": "A load-time check of two constants of the same file: every tag uses one of the four readable flags, so the assertion never fails."
 		},
 		{
 			"file": "{ergoptia.shared}/layouts/engine/layers/layers.lua",
@@ -2744,6 +2765,20 @@
 			"original": "not ok",
 			"replacement": "false",
 			"reason": "A failed call leaves its error message in length, which is never the number 1."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/layers/terminators.lua",
+			"source": "if type(chars) == \"string\" and #chars > 0 then",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "An empty event yields empty first and last characters, never in the lookups; a one-byte event is its own first and last character, already looked up. Entering or skipping the block gives the same false."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/layers/terminators.lua",
+			"source": "if type(chars) == \"string\" and #chars > 0 then",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An empty event yields empty first and last characters, never in the lookups; a one-byte event is its own first and last character, already looked up. Entering or skipping the block gives the same false."
 		},
 		{
 			"file": "{ergoptia.shared}/layouts/engine/manager_bridge.lua",
