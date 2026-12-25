@@ -139,8 +139,9 @@ end
 --- @return string
 local function identity(segments, count)
 	local parts = {}
-	for index = 1, count or #segments do parts[index] = segments[index] end
-	return table.concat(parts, "\0")
+	-- A quoted name may hold any character, so its length marks where it ends.
+	for index = 1, count or #segments do parts[index] = #segments[index] .. ":" .. segments[index] end
+	return table.concat(parts)
 end
 
 local function prefix(segments, count)

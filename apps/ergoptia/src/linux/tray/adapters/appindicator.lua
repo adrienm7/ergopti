@@ -642,7 +642,6 @@ end
 --- @param node table
 --- @param owned table
 fill_node = function(lib, node, owned)
-	if node.filled then return end
 	local started = Perf.trace("tray.fill")
 	node.filled = true
 	if node.placeholder ~= nil then
@@ -689,15 +688,13 @@ end
 --- id, and the menu only answered again after Reload rebuilt the root.
 --- @param node table
 --- @param items table
---- @param disabled boolean
 --- @return boolean
-local function fits(node, items, disabled)
-	items = items or {}
+local function fits(node, items)
 	if not node.filled then return true end
 	if not same_shape(node, items) then return false end
 	for index, item in ipairs(items) do
 		local row = node.rows[index]
-		if row.has_sub and not fits(row.sub, item.menu, disabled or item.disabled == true) then return false end
+		if row.has_sub and not fits(row.sub, item.menu) then return false end
 	end
 	return true
 end
@@ -715,7 +712,7 @@ local patch_node
 local function replace_row(lib, node, index, item, owned)
 	local old = node.rows[index]
 	if old.action_id then _actions[old.action_id] = nil end
-	if old.sub then retire_node(old.sub) end
+	retire_node(old.sub)
 	node.rows[index] = add_row(lib, node, item, owned, index)
 	lib.gtk.gtk_widget_destroy(old.widget)
 	Perf.count("tray.row_replacements")
@@ -764,7 +761,7 @@ patch_node = function(lib, node, items, disabled, owned)
 		for index, item in ipairs(items) do
 			local row = node.rows[index]
 			if node.root and row.has_sub
-				and not fits(row.sub, item.menu, disabled or item.disabled == true) then
+				and not fits(row.sub, item.menu) then
 				replace_row(lib, node, index, item, owned)
 			else
 				patch_row(lib, node, row, item, owned)

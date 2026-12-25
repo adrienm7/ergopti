@@ -305,16 +305,10 @@ OllamaWV_Create(kind, subtitle) {
 	DllCall("SystemParametersInfo", "UInt", 48, "UInt", 0, "Ptr", work_rc, "UInt", 0)
 	wa_r      := NumGet(work_rc,  8, "Int")
 	wa_b      := NumGet(work_rc, 12, "Int")
-	dpi_scale := A_ScreenDPI / 96
-	win_w     := _OllamaWV_W
-	win_h     := _OllamaWV_H
-	phy_w     := Round(win_w * dpi_scale)
-	phy_h     := Round(win_h * dpi_scale)
-	pos_x     := wa_r - phy_w - _OllamaWV_Margin
-	pos_y     := wa_b - phy_h - _OllamaWV_Margin
-	LoggerInfo("LLM", "Window position: x=" pos_x " y=" pos_y " logical=" win_w "x" win_h " physical=" phy_w "x" phy_h " (wa_r=" wa_r " wa_b=" wa_b " dpi=" A_ScreenDPI ").")
+	place     := _OllamaWV_Place(wa_r, wa_b, A_ScreenDPI)
+	LoggerInfo("LLM", "Window position: " place " (wa_r=" wa_r " wa_b=" wa_b " dpi=" A_ScreenDPI ").")
 
-	g.Show("w" win_w " h" win_h " x" pos_x " y" pos_y)
+	g.Show(place)
 	_OllamaWV_Gui := g
 
 	; Spin up WebView2
@@ -383,6 +377,22 @@ OllamaWV_Create(kind, subtitle) {
 
 	; Queue the initial setKind so it fires once the page is ready
 	OllamaWV_EvalJS("setKind(" OllamaWV_JSStr(kind) "," OllamaWV_JSStr("") "," OllamaWV_JSStr(subtitle) ")")
+}
+
+/**
+ * Where the window opens: its logical size, and the physical position that
+ * keeps its scaled size inside the bottom-right corner of the work area.
+ * @param {Integer} work_right - Right edge of the work area, in physical pixels.
+ * @param {Integer} work_bottom - Bottom edge of the work area, in physical pixels.
+ * @param {Integer} dpi - Dots per inch of the screen, 96 at 100 %.
+ * @returns {string} The Gui.Show options.
+ */
+_OllamaWV_Place(work_right, work_bottom, dpi) {
+	global _OllamaWV_W, _OllamaWV_H, _OllamaWV_Margin
+	scale := dpi / 96
+	pos_x := work_right - Round(_OllamaWV_W * scale) - _OllamaWV_Margin
+	pos_y := work_bottom - Round(_OllamaWV_H * scale) - _OllamaWV_Margin
+	return "w" _OllamaWV_W " h" _OllamaWV_H " x" pos_x " y" pos_y
 }
 
 /**
@@ -528,7 +538,6 @@ OllamaWV_RunScript(captured_epoch) {
 		View := Owner["view"]
 	} finally Critical(PreviousCritical)
 	Admitted := false
-	RetiredQueue := 0
 	try {
 		; Restore the scheduler before this final RAM-only fence. Admission is
 		; irreversible: implicit interruption after it cannot retract a COM call.
@@ -584,15 +593,10 @@ OllamaWV_FlushQueue(captured_epoch := unset) {
  */
 OllamaWV_OnResume() {
 	global _OllamaWV_PendingFlush, _OllamaWV_Delivery
-	PreviousCritical := Critical("On")
-	try Pending := _OllamaWV_PendingFlush
-	finally Critical(PreviousCritical)
+	Pending := _OllamaWV_PendingFlush
 	if Pending is Map
 		_OllamaWV_FlushOwned(Pending, Pending)
-	PreviousCritical := Critical("On")
-	try Delivery := _OllamaWV_Delivery
-	finally Critical(PreviousCritical)
-	_OllamaWV_ScheduleDelivery(Delivery)
+	_OllamaWV_ScheduleDelivery(_OllamaWV_Delivery)
 }
 
 _OllamaWV_FlushSessionCurrent(Owner) {
@@ -603,7 +607,8 @@ _OllamaWV_FlushSessionCurrent(Owner) {
 
 _OllamaWV_FlushOwned(Owner, ExpectedPending) {
 	global _OllamaWV_Ready, _OllamaWV_Queue, _OllamaWV_PendingFlush, _OllamaWV_Delivery, _I18nLocale
-	RetainedPending := 0
+	; Every caller holds ExpectedPending until this returns: a debt dropped below
+	; is released on their side, never inside a Critical section.
 	PreviousCritical := Critical("On")
 	try {
 		if !_OllamaWV_FlushSessionCurrent(Owner) or !(_OllamaWV_PendingFlush == ExpectedPending)
@@ -611,14 +616,12 @@ _OllamaWV_FlushOwned(Owner, ExpectedPending) {
 		if _OllamaWV_Ready {
 			; A newer same-session debt may survive an older successful flush.
 			; Retire only the exact current receipt, without replaying its scripts.
-			RetainedPending := _OllamaWV_PendingFlush
 			_OllamaWV_PendingFlush := 0
 			return
 		}
 		if !(Owner["queue"] == _OllamaWV_Queue)
 			return
 		if A_IsSuspended {
-			RetainedPending := _OllamaWV_PendingFlush
 			_OllamaWV_PendingFlush := Owner
 			return
 		}
@@ -638,10 +641,8 @@ _OllamaWV_FlushOwned(Owner, ExpectedPending) {
 			return
 		if A_IsSuspended {
 			; A reentrant delivery may already have installed a newer receipt.
-			if _OllamaWV_PendingFlush == ExpectedPending {
-				RetainedPending := _OllamaWV_PendingFlush
+			if _OllamaWV_PendingFlush == ExpectedPending
 				_OllamaWV_PendingFlush := Owner
-			}
 			return
 		}
 		; Keep the SAME queue: reentrant producers may append during locale I/O.
@@ -650,10 +651,8 @@ _OllamaWV_FlushOwned(Owner, ExpectedPending) {
 		_OllamaWV_Delivery := Delivery
 		_OllamaWV_Queue := []
 		_OllamaWV_Ready := true
-		if _OllamaWV_PendingFlush == ExpectedPending {
-			RetainedPending := _OllamaWV_PendingFlush
+		if _OllamaWV_PendingFlush == ExpectedPending
 			_OllamaWV_PendingFlush := 0
-		}
 	} finally Critical(PreviousCritical)
 	_OllamaWV_RetireDelivery(RetiredDelivery)
 	_OllamaWV_ScheduleDelivery(Delivery)

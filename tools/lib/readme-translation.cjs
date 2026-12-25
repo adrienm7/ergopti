@@ -82,4 +82,22 @@ function translatedReadme(english, text, where) {
 	return { description: description.markdown.replace(/\s+/g, ' ').trim(), sections };
 }
 
-module.exports = Object.freeze({ GENERATED, pairReadme, printOf, translatedReadme });
+/**
+ * Writes in a translation the prints of the README it follows, for a page
+ * prepared before its package existed.
+ * @param {object} english The parts of README.md, by readmeParts().
+ * @param {string} text The translation's text, each part under a print of any value.
+ * @param {string} where Its path, for errors.
+ * @returns {string} The text with the current prints.
+ * @throws {Error} When a part holds no print.
+ */
+function stampReadme(english, text, where) {
+	const prints = pairReadme(english, text, where).map((part) => printOf(part.english));
+	const marks = /<!-- translates: [0-9a-f]+ -->/g;
+	const held = text.match(marks)?.length ?? 0;
+	if (held !== prints.length)
+		throw new Error(`${where}: ${held} prints, where README.md has ${prints.length} parts`);
+	return text.replace(marks, () => `<!-- translates: ${prints.shift()} -->`);
+}
+
+module.exports = Object.freeze({ GENERATED, pairReadme, printOf, stampReadme, translatedReadme });

@@ -58,7 +58,9 @@ const SOURCE_ROOTS = [
  * @returns {string[]} Paths.
  */
 function gitPaths(args) {
-	return execFileSync('git', args, { cwd: ROOT, encoding: 'utf8' }).split('\0').filter(Boolean);
+	return execFileSync('git', args, { maxBuffer: 64 * 1024 * 1024, cwd: ROOT, encoding: 'utf8' })
+		.split('\0')
+		.filter(Boolean);
 }
 
 /**

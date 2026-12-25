@@ -146,6 +146,16 @@ helpers.describe("keyboard hook: whether CapsLock is locked", function()
 		end)
 	end)
 
+	helpers.it("is read again from the keyboard that lost events, not from the first one", function()
+		Session.run({ keyboards = { LEFT, RIGHT } }, function(w)
+			w.leds[RIGHT] = { [1] = true }
+			w.kernel["keyboard:" .. RIGHT].synchronized = false
+			w.queues[RIGHT] = { { type = 0, code = 3, value = 0, timestamp_us = 1 }, { type = 0, code = 0, value = 0, timestamp_us = 2 } }
+			w.hook.pump()
+			helpers.assert_eq({ w.hook.isRunning(), w.capture.caps_locked() }, { true, true })
+		end)
+	end)
+
 	helpers.it("answers nil and why when the state is unknown", function()
 		Session.run({}, function(w)
 			w.on.active_leds = function() return nil, "the light query failed" end
@@ -190,7 +200,9 @@ helpers.describe("keyboard hook: a CapsWord session takes the CapsLock", functio
 		Session.run({}, function(w)
 			local noop = function() return true end
 			for _, arguments in ipairs({ { nil, noop }, { noop, nil }, { true, noop }, { noop, "lost" } }) do
-				helpers.assert_throws(function() w.hook.lock_caps_for_word(arguments[1], arguments[2]) end)
+				local failure = tostring(helpers.assert_throws(function() w.hook.lock_caps_for_word(arguments[1], arguments[2]) end))
+				helpers.assert_contains(failure, "test_held_state.lua", "the fault is the caller's")
+				helpers.assert_contains(failure, "needs an emitter and a loss callback")
 			end
 			helpers.assert_eq(w.hook.caps_word_lock_held(), false, "a refused call holds nothing")
 		end)
@@ -249,6 +261,16 @@ helpers.describe("keyboard hook: a CapsWord session takes the CapsLock", functio
 				helpers.assert_eq(calls.count, 1, "an unknown lock is never toggled again")
 			end)
 		end
+	end)
+
+	helpers.it("never toggles an unknown lock, even once a light says CapsLock is on", function()
+		Session.run({}, function(w)
+			local emit, calls = counting_emitter({ { false, nil } })
+			w.hook.lock_caps_for_word(emit, function() end)
+			w.leds[LEFT], w.keyboards = { [1] = true }, { LEFT, RIGHT }
+			helpers.assert_eq({ w.check(), w.capture.caps_locked() }, { true, true })
+			helpers.assert_eq({ w.hook.release_caps_word_lock(), calls.count }, { false, 1 })
+		end)
 	end)
 
 end)

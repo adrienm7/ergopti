@@ -119,6 +119,13 @@ AiOffVariant_ScheduleRefresh() {
 ; A failed selection leaves the next start on whichever graph is selected; the
 ; variant itself checks the configuration again at its own boot.
 _AiOffVariant_RefreshTimer(*) {
+	; This timer can interrupt a configuration write. The file cannot be saved until
+	; that write ends, which read as a read-only configuration: the snapshot looked
+	; out of date and the driver reloaded for nothing.
+	if ConfigMutationBusy() {
+		AiOffVariant_ScheduleRefresh()
+		return
+	}
 	try AiOffVariant_Refresh()
 	catch as Err
 		LoggerError("AiOffVariant", "Selecting the next start's AI graph failed: {1}.", Err.Message)
@@ -212,6 +219,7 @@ _AiOffVariant_TrayChild(Title, Handle := 0) {
 ; One "menu|section|depth|state|label" line per row, children after their parent.
 ; A child built at its first open is populated first, as opening it would.
 _AiOffVariant_Dump(Section, Handle, Depth) {
+	global AI_OFF_MF_SEPARATOR
 	MenuPopulation_OnInitPopup(Handle)
 	Lines := ""
 	loop TrayMenuHandleItemCount(Handle) {
@@ -219,6 +227,9 @@ _AiOffVariant_Dump(Section, Handle, Depth) {
 		Sub := TrayMenuSubmenuHandle(Handle, Position)
 		; A submenu's high byte counts its rows, so only its low flags are kept.
 		State := TrayMenuHandleItemState(Handle, Position) & (Sub ? 0xFF : 0xFFFF)
+		; Windows calls a separator greyed as well: only its kind is kept.
+		if !Sub && (State & AI_OFF_MF_SEPARATOR)
+			State := AI_OFF_MF_SEPARATOR
 		Lines .= "menu|" . Section . "|" . Depth . "|" . State . "|"
 			. TrayMenuHandleItemText(Handle, Position) . "`n"
 		if Sub
@@ -317,7 +328,6 @@ _AiOffVariant_Build(Rows, &Index, Depth, Path, LiveFn) {
 		}
 		RowPath := Path.Clone()
 		RowPath.Push(Row.label)
-		Live := false
 		if HasChildren {
 			Child := _AiOffVariant_Build(Rows, &Index, Depth + 1, RowPath, LiveFn)
 			Target.Add(Row.label, Child)

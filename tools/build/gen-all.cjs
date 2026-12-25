@@ -56,7 +56,8 @@ for (const g of GENERATORS) {
 		console.log(`  \x1b[32mok\x1b[0m  ${g.script}`);
 	} catch (err) {
 		console.error(`  \x1b[31mFAILED\x1b[0m  ${g.script}`);
-		const out = (err.stdout && err.stdout.toString()) + (err.stderr && err.stderr.toString());
+		// A generator that could not start carries no stream at all
+		const out = String(err.stdout || '') + String(err.stderr || '');
 		console.error(
 			out
 				.trim()

@@ -175,7 +175,7 @@ helpers.describe("input event size: measured by the compiler", function()
 
 	helpers.it("reads and writes the size it measured, asking once", function()
 		for _, size in ipairs({ SIZE_32, SIZE_64, 32 }) do
-			local ffi = assert_size({ sizeof = function() return size end }, size, "size " .. size)
+			local ffi = assert_size({ sizeof = function(name) return name == "struct input_event" and size or nil end }, size, "size " .. size)
 			helpers.assert_eq(ffi.measures, 2, "one measure for each of the two probes")
 		end
 	end)

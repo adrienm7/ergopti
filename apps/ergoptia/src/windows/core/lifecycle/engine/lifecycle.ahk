@@ -1317,8 +1317,18 @@ Ergopti_OnShutdown(reason, code) {
 			try _Updater_DeferRecoveryHandoffRetry()
 			return _LifecycleRefuseShutdown("a synthetic mouse button release remains pending")
 		}
-		if IsSet(UserHotstringsInvalidate) && !UserHotstringsInvalidate("shutdown-preflight")
+		ProgrammableSettled := !IsSet(UserHotstringsInvalidate)
+		if !ProgrammableSettled {
+			try ProgrammableSettled := UserHotstringsInvalidate("shutdown-preflight")
+			catch as Err
+				try LoggerError("Lifecycle", "Programmable-hotstring shutdown preflight failed: {1}.", Err.Message)
+		}
+		if !ProgrammableSettled {
+			try LoggerError("Lifecycle", "Shutdown refused because a programmable hotstring process or stage remains owned.")
+			try _Updater_DeferExitIntentRetry()
+			try _Updater_DeferRecoveryHandoffRetry()
 			return _LifecycleRefuseShutdown("a programmable hotstring process or stage remains owned")
+		}
 		NavOwnerReady := false
 		try NavOwnerReady := LLM_NavEventOwner_PrepareShutdown()
 		catch as Err

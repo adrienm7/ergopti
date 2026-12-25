@@ -241,8 +241,9 @@ function M.report(err, context)
 	local uptime_sec     = 0
 	local adapters_ok    = ""
 	local adapters_failed = ""
-	local session_warnings = "0"
-	local session_errors   = "0"
+	-- Unknown until the diagnostics give them: « 0 » would claim a clean session
+	local session_warnings = "unknown"
+	local session_errors   = "unknown"
 	local collect_probes = COLLECT_SYSTEM_PROBES_DEFAULT
 	if type(context) == "table" and context.system_probes == true then
 		collect_probes = true
@@ -268,8 +269,8 @@ function M.report(err, context)
 			uptime_sec       = system.uptime or 0
 			adapters_ok      = table.concat(developer.modules_ok or {}, ", ")
 			adapters_failed  = table.concat(developer.modules_failed or {}, ", ")
-			session_warnings = tostring(issues.warn_count or 0)
-			session_errors   = tostring(issues.err_count  or 0)
+			session_warnings = tostring(issues.warn_count or "unknown")
+			session_errors   = tostring(issues.err_count  or "unknown")
 		elseif ok_run then
 			Logger.error(LOG, "The diagnostics snapshot has no sections; the report carries no system details.")
 		else

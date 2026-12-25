@@ -824,7 +824,7 @@ ships a tap-hold delay (`[tap_hold.keys.*]` has no `time_activation_seconds`;
 every key follows the global delay, the registry's
 `tap_hold.default_activation_ms`) and why `[tap_hold.retired_delays]` exists:
 tap_hold.toml carries `[_meta] schema_version`, and step `v0_to_v1` of
-`_shared/tap_hold/data/migrations.toml` (its own registry: the config.toml one
+`packages/features/tap-hold/catalog/common/migrations.toml` (its own registry: the config.toml one
 cannot express a delete-if-equal and Windows validates it at every boot)
 removes exactly the retired values, once, from a file that was never stamped
 and does not carry the old `explicit_delays = true` flag, then stamps it. The

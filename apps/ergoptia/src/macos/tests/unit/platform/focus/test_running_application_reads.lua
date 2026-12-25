@@ -107,6 +107,14 @@ helpers.describe("running application: the list, the front and this process", fu
 		end
 	end)
 
+	helpers.it("answers no process of its own when only the identifier is known", function()
+		for _, application in ipairs({ false, {}, { applicationForPID = 7 } }) do
+			with_native({ application = application, processInfo = { processID = 42 } }, function(running)
+				helpers.assert_nil(running.current(), "no lookup is offered")
+			end)
+		end
+	end)
+
 	helpers.it("never looks up a process id the system does not give", function()
 		for _, process_info in ipairs({ false, 7, {}, { processID = "42" } }) do
 			local asked = 0

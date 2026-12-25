@@ -50,8 +50,6 @@ const BRANCH_TYPES = new Set([
 	'LogicalExpression'
 ]);
 
-const SKIPPED_KEYS = new Set(['loc', 'start', 'end', 'extra', 'tokens', 'comments']);
-
 /**
  * Parses a file as a module, else as a script.
  * @param {string} rel Repository-relative path (its extension picks TypeScript).
@@ -70,7 +68,7 @@ function parse(rel, text) {
 		return babel.parse(text, { ...options, sourceType: 'module' });
 	} catch (moduleError) {
 		try {
-			return babel.parse(text, { ...options, sourceType: 'script' });
+			return babel.parse(text, options);
 		} catch {
 			throw new Error(`${rel}: does not parse: ${moduleError.message}`);
 		}
@@ -81,7 +79,7 @@ function parse(rel, text) {
 function children(node) {
 	const out = [];
 	for (const [key, value] of Object.entries(node)) {
-		if (SKIPPED_KEYS.has(key) || !value || typeof value !== 'object') continue;
+		if (!value || typeof value !== 'object') continue;
 		if (Array.isArray(value)) {
 			for (const child of value) if (child && typeof child.type === 'string') out.push(child);
 		} else if (typeof value.type === 'string') out.push(value);
@@ -172,7 +170,7 @@ function memberPath(node) {
 /** The names an `export …` declaration without a source introduces. */
 function declaredExports(node) {
 	const d = node.declaration;
-	if (!d) return (node.specifiers || []).map((s) => s.exported && s.exported.name).filter(Boolean);
+	if (!d) return node.specifiers.map((s) => s.exported && s.exported.name).filter(Boolean);
 	if (d.id && d.id.name) return [d.id.name];
 	return (d.declarations || []).map((v) => v.id && v.id.name).filter(Boolean);
 }
@@ -182,7 +180,7 @@ function assignedExports(node) {
 	const target = memberPath(node.left);
 	if (target === 'module.exports' && node.right.type === 'ObjectExpression')
 		return node.right.properties.map((p) => p.key && (p.key.name || p.key.value)).filter(Boolean);
-	const field = /^(?:module\.)?exports\.([\w$]+)$/.exec(target || '');
+	const field = /^(?:module\.)?exports\.([\w$]+)$/.exec(target);
 	return field ? [field[1]] : [];
 }
 

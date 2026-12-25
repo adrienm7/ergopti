@@ -282,7 +282,7 @@ Second follow-up commit (UPD-13): `7a5ae7ce9c`.
   under LuaJIT.
 - **Gates.** `test-update-check-dialog.cjs` (1,494 checks), the locale gates,
   `test-shared-literal-inventory.cjs`, `test-linux-feature-parity.cjs`,
-  `test-config-key-literals.cjs`, `test-macos-dev-qualification-deferral.cjs`,
+  `test-config-key-literals.cjs`, `test-macos-native-selectors.cjs`,
   `field-todo-summary.py --os macos --check-doc`,
   the formatter and `lint-conventions.js --fail-on-violations`.
   `test-desktop-ci-evidence.cjs` passes its verdict checks, then stops on a

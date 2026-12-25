@@ -80,9 +80,7 @@ function _fill(text, values) {
 function applyDomStrings() {
 	document.querySelectorAll('[data-i18n]').forEach(function (el) {
 		const key = el.getAttribute('data-i18n');
-		if (_strings[key] === undefined) return;
-		if (el.tagName === 'TITLE') document.title = _strings[key];
-		else el.textContent = _strings[key];
+		if (_strings[key] !== undefined) el.textContent = _strings[key];
 	});
 	document.querySelectorAll('[data-i18n-aria-label]').forEach(function (el) {
 		el.setAttribute('aria-label', _t(el.getAttribute('data-i18n-aria-label')));
@@ -290,7 +288,8 @@ function renderEditor() {
 function adoptEditedCommand(owner) {
 	const workflow = current();
 	const runs = owner.kind === 'shell' || owner.kind === 'run_action';
-	if (!runs || workflow.origin !== 'import' || !StepValue.needsApproval([owner], _catalogue))
+	// A late edit can arrive after its workflow was deleted.
+	if (!runs || workflow?.origin !== 'import' || !StepValue.needsApproval([owner], _catalogue))
 		return;
 	workflow.origin = 'local';
 	document.getElementById('import-banner').hidden = true;
@@ -528,7 +527,7 @@ function fieldControl(owner, name, spec, path) {
 	control.id = id;
 	control.addEventListener('change', function () {
 		const raw = control.value;
-		if (raw === '' && !spec.required) delete owner[name];
+		if (raw === '' && (!spec.required || spec.type === 'integer')) delete owner[name];
 		else if (spec.type === 'integer') owner[name] = Number(raw);
 		else owner[name] = raw;
 		if (spec.type === 'action') {
@@ -768,6 +767,7 @@ window.initData = function (data) {
 	_approved = data.approved || {};
 	_doc = data.doc || { schema_version: _catalogue.schema_version, workflows: [] };
 	applyDomStrings();
+	window.tellNamedRegions();
 	select(_doc.workflows.length > 0 ? 0 : -1);
 };
 
@@ -841,7 +841,7 @@ window.onImagePicked = function (result) {
 window.onParameterPicked = function (result) {
 	const asking = _asking;
 	_asking = null;
-	if (!asking || result.target !== asking.action || asking.step.action !== asking.action) return;
+	if (!StepValue.answers(asking, result, current())) return;
 	setStepValue(asking.step, result.value);
 	renderEditor();
 	const button = document.getElementById(asking.focusId);

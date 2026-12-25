@@ -18,7 +18,6 @@ test "$(uname -m)" = "$expected_machine"
 test "${GITHUB_ACTIONS:-}" = true
 test "${GITHUB_EVENT_NAME:-}" = workflow_dispatch
 test "${ERGOPTI_DEV_RELEASE_RELEASE:-}" = false
-test -z "${ERGOPTI_DEV_QUALIFICATION_PROFILE:-}"
 test -n "${RUNNER_TEMP:-}"
 test -n "${GITHUB_SHA:-}"
 test -n "${GITHUB_RUN_ID:-}"

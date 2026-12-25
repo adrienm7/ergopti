@@ -81,6 +81,12 @@ helpers.describe("window_info under Wayland: sway's tree", function()
 	--- What a tree gives.
 	local function tree(json) return focus(speaking("swaymsg", json)) end
 
+	helpers.it("knows nothing, without an error, when no window has the focus", function()
+		local session = speaking("swaymsg", '{"id":1,"focused":false,"nodes":[{"id":2,"focused":false}]}')
+		helpers.assert_eq(focus(session), { info("", "") })
+		helpers.assert_eq(Session.written(session.lines), { "warn " .. TAG })
+	end)
+
 	helpers.it("finds the focused window among tiled and floating ones", function()
 		helpers.assert_eq(tree('{"nodes":[{"nodes":[],"focused":false},{"floating_nodes":[{"id":9,"focused":true,"app_id":"calc"}]}]}'),
 			{ info("calc", ""), "sway::9" })
@@ -186,7 +192,7 @@ helpers.describe("window_info under Wayland: what cannot be asked", function()
 		local name = "core.text.engine.json"
 		local preload = package.preload[name]
 		package.preload[name] = function() error("no decoder here") end
-		for _, decoder in ipairs({ false, "decoder", { decode = "decoder" } }) do
+		for _, decoder in ipairs({ false, 7, "decoder", { decode = "decoder" } }) do
 			local session = speaking("niri", '{"id":5,"app_id":"editor"}')
 			helpers.assert_eq(Session.with({ [name] = decoder }, focus, session), { info("", "") })
 			helpers.assert_eq(Session.written(session.lines), { "warn " .. TAG, "warn " .. TAG }, "the decoder, then the session")

@@ -2,11 +2,13 @@
 # tools/diagnostics/windows_update_proof_test.py
 """Check the decisions of windows_update_proof.py on any host, without Windows."""
 
+import os
 import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
 
+import application_logs
 import windows_update_proof as proof
 
 GOOD = {
@@ -106,6 +108,21 @@ class Verdict(unittest.TestCase):
     def test_a_file_being_replaced_has_no_digest(self):
         with tempfile.TemporaryDirectory() as folder:
             self.assertIsNone(proof.digest(Path(folder) / "absent.exe"))
+
+
+class Logs(unittest.TestCase):
+    """The logs are read while the updater deletes its own."""
+
+    def test_a_log_deleted_after_it_was_listed_is_left_out(self):
+        with tempfile.TemporaryDirectory() as folder:
+            older, newer, gone = (Path(folder) / name for name in ("b.log", "a.log", "swap.log"))
+            for age, log in enumerate((newer, older, gone)):
+                log.write_text(log.stem, encoding="utf-8")
+                os.utime(log, (100 - age, 100 - age))
+            listed = list(os.walk(folder))
+            gone.unlink()
+            with mock.patch.object(application_logs.os, "walk", return_value=listed):
+                self.assertEqual(application_logs.read_logs(folder), "b\na")
 
 
 if __name__ == "__main__":

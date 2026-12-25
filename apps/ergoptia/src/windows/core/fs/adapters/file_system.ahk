@@ -508,6 +508,17 @@ FSListDirectoryStrict(Path, Directories := false) {
 	return Entries
 }
 
+/**
+ * The folder SplitPath gives, as the path of that folder. A drive's root comes out
+ * as "D:", which Windows reads as the folder last current on that drive: a file of
+ * the root would be written there instead.
+ * @param {String} Folder The folder part of a path.
+ * @returns {String} The same folder, a root with its backslash.
+ */
+FSFolderPath(Folder) {
+	return RegExMatch(Folder, "^[A-Za-z]:$") ? Folder . "\" : Folder
+}
+
 /** Captures an absolute lexical path without reading the target or parent. */
 FSResolveAbsolutePath(Path) {
 	_FSRequirePath(Path, "An absolute path capture")
@@ -1141,7 +1152,8 @@ FSWriteBytesStrict(Path, Bytes) {
 	if !IsObject(Handle)
 		throw OSError(A_LastError, A_ThisFunc, "Cannot open '" . Path . "' for writing.")
 	try {
-		if Handle.RawWrite(Bytes, Bytes.Size) != Bytes.Size
+		; The native write refuses a length of zero: opening already emptied the file.
+		if Bytes.Size && Handle.RawWrite(Bytes, Bytes.Size) != Bytes.Size
 			throw OSError(A_LastError, A_ThisFunc, "Short write to '" . Path . "'.")
 	} finally Handle.Close()
 }
@@ -1485,6 +1497,7 @@ _FSCloseOwnedText(Handle, Kind) {
 
 ; Opens the anchor folder: the one pathname of a held copy.
 _FSHoldRootFolder(RootDir, Access := unset) {
+	RootDir := FSFolderPath(RootDir)
 	static OPEN_EXISTING := 3, FILE_FLAG_BACKUP_SEMANTICS := 0x02000000, SYNCHRONIZE := 0x100000
 	DesiredAccess := IsSet(Access) ? Access : FS_HELD_FOLDER_ACCESS
 	Handle := DllCall("kernel32\CreateFileW", "Str", RootDir, "UInt", DesiredAccess | SYNCHRONIZE,

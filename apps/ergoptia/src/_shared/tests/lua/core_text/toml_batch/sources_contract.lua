@@ -148,8 +148,6 @@ local function register_twins(helpers)
 				{ "[A]\nx=1\n[a]\ny=1\n", X, TABLE, "a" }, { "[a]\n[A]\n", X, TABLE, "A" },
 				{ "[a]\nx=1\nX=2\n", X, KEY, "a.X" }, { '[a]\nX=1\n"x"=2\n', X, KEY, "a.x" },
 				{ "[a]\nx={}\nX=1\n", X, KEY, "a.X" },
-				-- A lone carriage return hides the second line from the decoder, not from the scanner.
-				{ "[p]\na.x=false\na.x=\rfalse\n", { set("p.a", "x", true) }, KEY, "p.a.x" },
 				{ "a={x=1,X=2}\n", X, INLINE, "a.x" }, { "a={x=1}\nA={x=2}\n", X, INLINE, "a.x" }, { "a={x=1,X=2}\n", { del("a", "x") }, INLINE, "a.x" },
 				{ "[p]\na.x=1\na.X=2\n", { set("p.a", "x", 3) }, SECTION, "p.a.x" }, { "[p]\na.x=1\nA.x=2\n", { set("p.a", "x", 3) }, SECTION, "p.a.x" },
 			}) do

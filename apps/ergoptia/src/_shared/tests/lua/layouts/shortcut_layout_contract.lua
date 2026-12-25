@@ -9,16 +9,42 @@
 --- owns the compiled layouts and the press notation.
 --- ==============================================================================
 
+local ShortcutLayout = require("layouts.engine.emulation.shortcut_layout")
+local Fixture = require("tests.lua.layouts.keylayout.keylayout_emulation_fixture")
+
 local M = {}
+
+--- The chord letter of each accented key.
+local function accented_cases(helpers)
+	helpers.it("resolves each accented letter to the pick, else to the layout's own letter", function()
+		local letters = { grave = "è", acute = "é", star = "★" }
+		local choices = { grave = { letter = "z" }, acute = {}, star = {} }
+		helpers.assert_eq({ ShortcutLayout.accented_choices(choices, letters, { grave = "k", acute = "s" }) },
+			{ { ["è"] = "z", ["é"] = "s" }, { ["è"] = true } }, "only the pick counts as picked")
+		helpers.assert_eq({ ShortcutLayout.accented_choices(choices, letters) }, { { ["è"] = "z" }, { ["è"] = true } })
+	end)
+
+	helpers.it("refuses choices it cannot resolve", function()
+		local needs, resolved = "The accented shortcuts need the choices and their letters.", "The accented shortcut grave has no resolved choice."
+		local letters = { grave = "è" }
+		local resolve = ShortcutLayout.accented_choices
+		Fixture.assert_raises(helpers, needs, resolve, nil, letters)
+		Fixture.assert_raises(helpers, needs, resolve, {}, nil)
+		Fixture.assert_raises(helpers, "The layout's accented shortcut letters are a table.", resolve, { grave = {} }, letters, "s")
+		Fixture.assert_raises(helpers, resolved, resolve, {}, letters)
+		Fixture.assert_raises(helpers, resolved, resolve, { grave = { letter = 5 } }, letters)
+	end)
+end
 
 --- Registers the contract on a driver's test helpers.
 --- @param helpers table The driver's test helpers (describe/it/assert_*).
 --- @param tools table { model(id), press(session, text), rows, json(path under _shared) }.
 function M.register(helpers, tools)
 	local Emulation = require("layouts.engine.composer.keylayout_emulation")
-	local ShortcutLayout = require("layouts.engine.emulation.shortcut_layout")
 
 	helpers.describe("shortcuts of another layout (shared contract)", function()
+		accented_cases(helpers)
+
 		helpers.it("(shortcut-layout) sends the shortcuts of the chosen layout and types the same", function()
 			local letters = { e_grave = "è", e_circ = "ê", e_acute = "é", a_grave = "à", star = "★" }
 			local own = tools.json("layouts/data/ergopti_shortcut_letters.json").letters

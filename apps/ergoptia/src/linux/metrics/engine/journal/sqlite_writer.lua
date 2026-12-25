@@ -2245,7 +2245,8 @@ function M.start_flush(device_id, payload)
 		if state.done or state.phase == "uncertain" then return state.done end
 		if not state.child then
 			if state.stopped then
-				finish(state.committed, state.committed and nil or "SQLite persistence stopped without a conclusive commit receipt")
+				if state.committed then finish(true)
+				else finish(false, "SQLite persistence stopped without a conclusive commit receipt") end
 			end
 			return state.done
 		end
