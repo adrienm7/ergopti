@@ -826,10 +826,12 @@ _LLMRemote_DispatchCurl(req_id, resolved, Url, Payload, on_success, on_fail,
     TickFn := _LLM_CurlArtifactPortFn(Port, "tick", _LLM_CurlArtifactTick)
     SweepFn := _LLM_CurlArtifactPortFn(Port, "schedule_orphan_sweep",
         _LLM_Ollama_ScheduleOrphanSweep)
+    ; Asked first: AutoHotkey names have no case, so the next line replaces the
+    ; caller's own argument.
+    owns_fallback_reservation := !(Reservation is Map)
     reservation := Reservation is Map ? Reservation
         : _LLMRemote_ReserveRequest(req_id, on_success, on_fail,
             timeout_ms, TickFn.Call(), resolved)
-    owns_fallback_reservation := !(Reservation is Map)
     if !_LLMRemote_RequestOwns(req_id, reservation)
         return true
     Remaining := _HTTP_CurlRemaining(reservation["start_tick"], reservation["timeout_ms"], TickFn)
