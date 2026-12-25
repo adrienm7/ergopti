@@ -116,12 +116,29 @@ helpers.describe("text sender ownership: a restore that is due", function()
 			helpers.assert_eq(world.payloads, { "first" })
 			helpers.assert_true(world.logger.count("error", "change count is unavailable") > 0,
 				"the paste is refused for the unreadable count itself")
+			helpers.assert_eq(world.logger.count("error", "payload refused"), 0, "nothing was written")
 			world.hooks = {}
 			world.fire_timers(DELAY)
 			helpers.assert_eq(world.content, Sender.ORIGINAL)
 		end)
 	end)
 
+	helpers.it("lets the next paste through once a stuck timer ended by itself", function()
+		with_sender(function(sender, world)
+			paste(sender, world, "first")
+			world.now = world.now + DELAY
+			world.hooks.cancel_timer = function() return false end
+			helpers.assert_eq(sender.send("second", CLIPBOARD), false, "its timer is still owed")
+			helpers.assert_eq(sender.send("third", CLIPBOARD), false)
+			helpers.assert_eq(world.logger.count("error", "prior clipboard timer cleanup remains pending"), 2, "each refusal says why")
+			world.hooks = {}
+			for _, handle in ipairs(world.live_timers()) do handle.timer = nil end
+			helpers.assert_eq(sender.send("third", CLIPBOARD), true)
+		end)
+	end)
+end)
+
+helpers.describe("text sender ownership: a restore that is due, part 2", function()
 	helpers.it("lets the user's copy go once it is given back", function()
 		with_sender(function(sender, world)
 			local held = setmetatable({}, { __mode = "v" })
