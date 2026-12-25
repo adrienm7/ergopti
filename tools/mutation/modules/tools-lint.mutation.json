@@ -21,7 +21,8 @@
 				"{tools.test}/test-pinned-source-read.cjs",
 				"{tools.test}/test-format-entry.cjs",
 				"{tools.test}/test-translation-audit.cjs",
-				"{tools.test}/test-gui-title-rules.cjs"
+				"{tools.test}/test-gui-title-rules.cjs",
+				"{tools.test}/test-pinned-read-fixer.cjs"
 			]
 		}
 	],
