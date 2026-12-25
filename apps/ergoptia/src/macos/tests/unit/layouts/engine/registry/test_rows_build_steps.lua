@@ -154,8 +154,11 @@ local function early_refusal_cases()
 			replace(deps, SYMBOLS, SOURCE, Fresh)
 			helpers.assert_eq({ Scope.count(lines, "error"), Scope.count(lines, "warn"), mac.selected }, { 1, 1, "Ergo-L" },
 				"neither the new build nor the previous one can be selected")
-			options.undeletable = true
+			options.unselectable, options.undeletable = nil, true
+			local kept = Scope.count(lines, "warn")
 			replace(deps, SYMBOLS, SOURCE, Fresh)
+			replace(deps, SYMBOLS, SOURCE, Fresh)
+			helpers.assert_true(Scope.count(lines, "warn") > kept, "a file that stays is a warning")
 			local disable = deps.disable_source
 			deps.disable_source = function(_, _, done) done(false, "", "not listed") end
 			local before = Scope.count(lines, "warn")

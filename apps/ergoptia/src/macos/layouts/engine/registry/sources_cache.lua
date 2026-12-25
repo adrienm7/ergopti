@@ -61,8 +61,6 @@ end
 --- @param value any What start() returned.
 --- @return boolean watcher
 local function is_watcher(value)
-	local kind = type(value)
-	if kind ~= "userdata" and kind ~= "table" then return false end
 	local ok, stop = pcall(function() return value.stop end)
 	return ok and type(stop) == "function"
 end
@@ -120,7 +118,7 @@ function M.start(dirs)
 		local ok, watcher = pcall(function()
 			return hs.pathwatcher.new(path, function()
 				-- Only the running owner's events count: a stopped one is gone.
-				if _owner == owner then M.invalidate("files changed under " .. path) end
+				if _owner == owner then M.invalidate(path) end
 			end):start()
 		end)
 		-- A real watcher is userdata: a table-only check refused every one of them

@@ -163,6 +163,7 @@ local function register_particulars(helpers)
 				{ { ok = true, ngrams = "a" }, { ok = false, code = "keystats_unreadable" } },
 				{ { ok = false, code = 5 }, { ok = false, code = "keystats_unreadable" } },
 				{ "a", { ok = false, code = "keystats_unreadable" } },
+				{ 5, { ok = false, code = "keystats_unreadable" } },
 			}
 			for _, answer in ipairs(answers) do
 				World.assert_completed(helpers, world, "read_keystats", { answer[1] }, { { "keystatsNgrams", answer[2] } })
