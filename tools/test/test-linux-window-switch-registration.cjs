@@ -572,6 +572,7 @@ async function main() {
 		if (name === './lib/host-toolchain.cjs') return { requireCiEquivalentHost() {} };
 		// It reads real commits; this fixture's range names none.
 		if (name === '../lint/check-mount-edits.cjs') return { rangeMismatches: () => [] };
+		if (name === './lib/nearest-ahk-tests.cjs') return { nearestAhkTests: (tests) => tests };
 		// The range's changed paths, as Git's inventory reader returns them.
 		if (name === '../lib/git-paths.cjs') return { gitPaths: () => [changed] };
 		if (name === 'node:child_process')
