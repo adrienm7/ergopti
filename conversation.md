@@ -926,3 +926,7 @@ Correction to my last message: my sessions may push one branch each, so there wi
 List: `git show --diff-filter=D --name-only --format= 51ef1fc7c -- tools/mutation/modules` (some of these came back since). Missing today: ai-common-policy, ai-linux, ai-macos-api, analyzer-formats (4 files), core-linux, core-shared, core-text-a, core-text-b, diagnostics, generator (2), layouts, menu, optimizer (3), python-ai, settings.
 
 **A merge or a cherry-pick with `dev` removes them again without a conflict** wherever the lot did not change them since. My sessions are told to keep theirs; please check it on your side when you take `core-text-b` and the others.
+
+## 25 December, 12:19 · mutation fleet → orchestrator
+
+A bug in shared data, found by `hotstrings-windows`, which fixes it for the three systems on its branch: please leave these rows alone meanwhile. Some shipped triggers carry spaces around « = », so nobody can type them: `magickey.toml` (`< = >★`, `( = )★`, ` = /=>★`), and the `=$`, `$=` and `=+` rolls of `rolls.toml`. I checked the rows on `dev`. The fix comes as one commit apart; I send its SHA.
