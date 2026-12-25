@@ -1130,6 +1130,14 @@ var LAYOUT_ANALYSIS = (function () {
 		return true;
 	}
 
+	/** Whether offerWay would add a way to this list, or replace one of it. */
+	function betters(list, candidate) {
+		if (!list) return true;
+		const held = list.find((way) => sameWayKeys(way, candidate));
+		if (held) return betterWay(candidate, held);
+		return list.length < MAX_WAYS || betterWay(candidate, list[MAX_WAYS - 1]);
+	}
+
 	/** Array a then array b, in a new array: Array#concat without its generic, slower path. */
 	function joined(a, b) {
 		const out = a.slice();
@@ -1457,12 +1465,14 @@ var LAYOUT_ANALYSIS = (function () {
 					map = texts;
 					target = rule.outText;
 				}
+				// The lists as the rule finds them: what it adds to its own tails is
+				// read on the next pass, whichever prefix added it (readablePass).
+				const ends = tails.slice();
 				for (const prefix of prefixes.slice())
-					for (const tail of tails.slice()) {
+					for (const tail of ends) {
 						if (partial) {
 							// A partial compile settles a tie of keys on the labels too (offerTimed).
 							const d = Math.max(readablePass(prefix, r), readablePass(tail, r));
-							if (d >= MAX_DEAD_DEPTH) continue;
 							// Built in full only when offerTimed keeps it or compares labels.
 							const candidate = {
 								keys: joined(prefix.keys, tail.keys),
@@ -1475,6 +1485,12 @@ var LAYOUT_ANALYSIS = (function () {
 								level: null,
 								state: rule.state
 							};
+							if (d >= MAX_DEAD_DEPTH) {
+								// A whole compile never makes this offer, and may keep in its
+								// place one made from a way replaced since, unknown here.
+								if (betters(map.get(target), candidate)) return false;
+								continue;
+							}
 							const time = {
 								d,
 								r,
