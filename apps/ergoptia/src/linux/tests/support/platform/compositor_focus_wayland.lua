@@ -19,6 +19,8 @@ local WORKER = "platform.focus.cosmic_toplevel_worker"
 local LIBRARY = "libwayland-client.so.0"
 -- Calls on a lost connection a worker may make before the test calls it stuck.
 local LOST_CALLS = 5
+-- The state an activated window reports.
+local ACTIVATED = 2
 local POINTER_BYTES = ffi.sizeof("void *")
 local C_TYPES = { n = "void *", o = "void *", s = "const char *", a = "struct wl_array *", u = "uint32_t",
 	i = "int32_t" }
@@ -188,8 +190,9 @@ local function new_library(world)
 		local proxy = native.object(pointer)
 		assert(data == nil and proxy.listener == nil, "one listener per object")
 		if world.refuses_listener == proxy.interface.name then return -1 end
-		proxy.listener = implementation
+		-- The library keeps the address alone: the worker owns the memory behind it.
 		proxy.listener_address = native.address(implementation)
+		proxy.listener = ffi.cast("void **", proxy.listener_address)
 		return 0
 	end
 	function wl.wl_proxy_marshal_array(pointer, opcode, args)
@@ -223,7 +226,10 @@ local function event_argument(world, proxy, letter, type_pointer, value)
 	end
 	if letter == "o" then return world.native.pointer(value) end
 	if letter == "a" then
-		local data = ffi.new("uint32_t[?]", math.max(#value, 1), value)
+		-- What lies past the array's size is not the event's: every word of it would say « activated ».
+		local words = (#value + 1) * 16
+		local data = ffi.new("uint32_t[?]", words)
+		for index = 0, words - 1 do data[index] = value[index + 1] or ACTIVATED end
 		return ffi.new("struct wl_array", { #value * 4, #value * 4, data }), nil, data
 	end
 	return value
