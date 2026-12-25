@@ -13,6 +13,10 @@ local Delay = require("hotstrings.engine.matcher.delay_rules")
 local Plan = require("hotstrings.engine.matcher.injection_plan")
 local Action = require("hotstrings.engine.matcher.action_entry")
 
+local function within(gap, delay, resolution, multiplier)
+	return Delay.within_expansion_delay({ expander_gap_ms = gap }, delay, resolution, multiplier)
+end
+
 local function refuses(body, needle)
 	local ok, failure = pcall(body)
 	helpers.assert_eq(ok, false, "expected a refusal mentioning " .. needle)
@@ -20,10 +24,6 @@ local function refuses(body, needle)
 end
 
 helpers.describe("shared.delay_rules: an expansion soon enough after its last letter", function()
-	local function within(gap, delay, resolution, multiplier)
-		return Delay.within_expansion_delay({ expander_gap_ms = gap }, delay, resolution, multiplier)
-	end
-
 	helpers.it("expires only a pause longer than the delay and the clock resolution", function()
 		helpers.assert_eq(within(750, 0.75, 0), true)
 		helpers.assert_eq(within(751, 0.75, 0), false)
@@ -53,6 +53,9 @@ helpers.describe("shared.delay_rules: an expansion soon enough after its last le
 		refuses(function() within(1, 1, 0, "2") end, "multiplier")
 	end)
 
+end)
+
+helpers.describe("shared.delay_rules: slower keystrokes and pauses", function()
 	helpers.it("picks the factor of a complex or just-released keystroke", function()
 		local factor = Delay.complex_delay_multiplier
 		helpers.assert_eq(factor(true, false, nil, 3, 100), 3)
@@ -93,13 +96,13 @@ helpers.describe("shared.delay_rules: an expansion soon enough after its last le
 	end)
 end)
 
-helpers.describe("shared.injection_plan: what is erased, typed and replayed", function()
-	local function count(fields)
-		local spec = { path = "auto", trigger_len = 3, event_len = 1, event_on_screen = true }
-		for key, value in pairs(fields) do spec[key] = value end
-		return Plan.erase_count(spec)
-	end
+local function count(fields)
+	local spec = { path = "auto", trigger_len = 3, event_len = 1, event_on_screen = true }
+	for key, value in pairs(fields) do spec[key] = value end
+	return Plan.erase_count(spec)
+end
 
+helpers.describe("shared.injection_plan: what is erased, typed and replayed", function()
 	helpers.it("erases the trigger, less an event the application never saw", function()
 		helpers.assert_eq(count({}), 3)
 		helpers.assert_eq(count({ event_on_screen = false }), 2)
@@ -129,6 +132,9 @@ helpers.describe("shared.injection_plan: what is erased, typed and replayed", fu
 		refuses(function() Plan.build({ replacement = 1 }) end, "replacement")
 	end)
 
+end)
+
+helpers.describe("shared.injection_plan: the replay and the whole plan", function()
 	helpers.it("replays only the end character of the end-character path", function()
 		helpers.assert_eq(Plan.tail("terminator", false, " "), " ")
 		helpers.assert_nil(Plan.tail("terminator", true, " "))
