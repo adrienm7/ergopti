@@ -376,4 +376,5 @@ return function(contract_helpers, shared_root)
 	describe_receipts()
 	require("tests.lua.diagnostics.healthcheck_report.debug_menu_behaviour_contract")(helpers, fixture)
 	require("tests.lua.diagnostics.healthcheck_report.sentences_behaviour_contract")(helpers, fixture)
+	require("tests.lua.diagnostics.healthcheck_report.supersede_behaviour_contract")(helpers, fixture)
 end

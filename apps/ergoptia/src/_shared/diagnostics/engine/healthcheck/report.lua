@@ -143,16 +143,14 @@ function M.new(ports)
 				if not log_path then error("the day log could not be saved: " .. tostring(log_detail)) end
 			end
 			local path, detail = effects.save(paths.diagnostics_dir, action.name, action.text)
-			if not current() then return end
 			if not path then error("the report could not be saved: " .. tostring(detail)) end
 			launch("reveal", path, function(receipt)
 				if ports.reveal_outcome(receipt, path, finish) then return end
-				if current() then next_step(path) end
+				next_step(path)
 			end)
 		end
 		invoke(function()
 			Logger.start(LOG, "Diagnostics action '%s'…", action.action)
-			if not current() then return end
 			if action.action == "copy" or action.action == "save" or action.action == "report" then
 				-- The opt-in day log is written by save and report only, and only from
 				-- the collection prepared for this very snapshot
@@ -195,7 +193,6 @@ function M.new(ports)
 					if created ~= true then error("cannot create " .. path) end
 				end
 				local exists = effects.exists(path)
-				if not current() then return end
 				if not exists then
 					if M.FOLDER_IDS[action.id] then error(path .. " does not exist") end
 					finish({ ok = false, missing = true }); return
