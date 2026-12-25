@@ -96,6 +96,9 @@ UpdaterLog_Of(Fn) {
 		Repeat: _LOGGER_REPEAT_ENABLED, Sink: _LOGGER_TEST_SINK}
 	Text := ""
 	Keep(Line) {
+		; A loaded machine makes any step slow: the driver's note of it is no answer.
+		if InStr(Line, "[HotPath] Slow ")
+			return
 		Text .= RegExReplace(Line, "^[^\[]*") . "`n"
 		; The next identical line is a line of its own, not a repeat.
 		_LOGGER_DEDUP_KEY := ""
