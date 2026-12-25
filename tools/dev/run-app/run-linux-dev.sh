@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# tools/dev/run-linux-dev.sh
+# tools/dev/run-app/run-linux-dev.sh
 
 # ==============================================================================
 # MODULE: Linux developer daemon runner
@@ -13,7 +13,7 @@
 # run (core/lifecycle/engine/installation.lua).
 #
 # USAGE:
-#   bash tools/dev/run-linux-dev.sh [daemon options]   e.g. --verbose
+#   bash tools/dev/run-app/run-linux-dev.sh [daemon options]   e.g. --verbose
 #
 # The installed user unit is stopped first: two daemons would both grab the
 # keyboard. Start it again with: systemctl --user start ergoptia
@@ -24,9 +24,9 @@ set -euo pipefail
 
 # Command substitution removes trailing LF bytes, even when they belong to a
 # directory name. Capture a sentinel and remove only that final byte afterward.
-REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && printf '%s.' "$(pwd -P)")"
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && printf '%s.' "$(pwd -P)")"
 REPO_ROOT="${REPO_ROOT%.}"
-# shellcheck source=../../apps/ergoptia/src/_shared/core/text/data/identifiers.sh
+# shellcheck source=../../../apps/ergoptia/src/_shared/core/text/data/identifiers.sh
 . "$REPO_ROOT/apps/ergoptia/src/_shared/core/text/data/identifiers.sh"
 DRIVER_ROOT="$REPO_ROOT/apps/ergoptia/src/linux"
 NATIVE_SOURCE="$DRIVER_ROOT/updater/native"

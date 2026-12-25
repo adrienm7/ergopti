@@ -2,7 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import { createRequire } from 'module';
 
-const { app } = createRequire(import.meta.url)('../lib/identifiers.cjs');
+const { app } = createRequire(import.meta.url)('../../lib/identifiers.cjs');
 
 // Sync the private AHK file to the public repo location.
 // Reads the path from "apps/ergoptia/src/windows/.local_ahk_path" (gitignored).

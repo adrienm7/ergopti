@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# tools/dev/field-report-git.sh
+# tools/dev/field-report/field-report-git.sh
 
 # ==============================================================================
 # MODULE: Field report branch, analysis and commit
 # DESCRIPTION:
 # The git half and the log analysis that the macOS and Linux field report
 # collectors share
-# (tools/dev/collect-macos-field-report.sh, collect-linux-field-report.sh); the
+# (tools/dev/field-report/collect-macos-field-report.sh, collect-linux-field-report.sh); the
 # Windows collector (collect-windows-field-report.ps1) follows the same steps in
 # PowerShell. The names come from the field_report group of
 # apps/ergoptia/src/_shared/core/text/data/identifiers.sh, which the caller sources
@@ -28,7 +28,7 @@
 #    ran on before anything else.
 # 5. Only the report folder is committed, with `git add -f` because the logs
 #    it holds are gitignored.
-# 6. The analysis is tools/dev/field-log-analyse.py, the one analyser of the
+# 6. The analysis is tools/dev/field-report/field-log-analyse.py, the one analyser of the
 #    three collectors: it reads only the scrubbed copies in the report folder.
 # 7. The branch is public: before the commit, every file of the report folder
 #    loses the home folder, the login (with its directory domain), the host
@@ -140,7 +140,7 @@ field_report_open_folder() {
 # Uses REPO_ROOT, out and steps; $@: the scrubbed day logs in the report
 # folder, oldest first (none when the day has no log).
 field_report_analyse() {
-	python3 "${REPO_ROOT}/tools/dev/field-log-analyse.py" --repo "${REPO_ROOT}" --out "${out}" "$@" 2>&1 \
+	python3 "${REPO_ROOT}/tools/dev/field-report/field-log-analyse.py" --repo "${REPO_ROOT}" --out "${out}" "$@" 2>&1 \
 		| tee "${out}/analysis_console.txt"
 	local status=${PIPESTATUS[0]}
 	printf '%-28s exit=%s\n' "analysis" "${status}" >> "${steps}"
@@ -150,14 +150,14 @@ field_report_analyse() {
 
 # Commits the report folder alone and pushes it with --push (push=true);
 # without it, only saves the folder and says where. The folder is redacted
-# first either way, since a saved report is meant to be attached to an issue (tools/dev/field-report-redact.py): the step outputs are
+# first either way, since a saved report is meant to be attached to an issue (tools/dev/field-report/field-report-redact.py): the step outputs are
 # raw command output, and `ls -la` or `lsof` name the account that owns a file,
 # a company directory login with its domain included. Nothing is committed
 # when the redaction cannot prove the folder clean.
 # $1: commit subject.
 field_report_commit() {
 	local subject="$1"
-	python3 "${REPO_ROOT}/tools/dev/field-report-redact.py" "${out}" \
+	python3 "${REPO_ROOT}/tools/dev/field-report/field-report-redact.py" "${out}" \
 		|| fail "${out} still names this machine or its user; nothing was committed."
 	log "Collected into ${out}:"
 	ls -1 "${out}" | sed 's/^/  /'

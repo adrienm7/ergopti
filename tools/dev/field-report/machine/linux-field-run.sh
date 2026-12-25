@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# tools/dev/linux-field-run.sh
+# tools/dev/field-report/machine/linux-field-run.sh
 
 # ==============================================================================
 # MODULE: Linux field run request

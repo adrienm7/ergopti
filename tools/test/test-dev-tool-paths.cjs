@@ -31,7 +31,7 @@ const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const DEV = path.join(ROOT, 'tools', 'dev');
+const DEV = path.join(ROOT, 'tools', 'dev', 'ahk');
 
 const SCRIPTS = [
 	'sync-private-ahk.js',
@@ -65,7 +65,7 @@ const OVERRIDE_JOIN_RE =
 const PUBLIC_JOIN_RE =
 	/['"]ergoptia['"]\s*,\s*['"]src['"]\s*,\s*['"]windows['"]\s*,\s*app\.ahk\s*\)/;
 const IDENTIFIERS_IMPORT_RE =
-	/const \{ app \} = createRequire\(import\.meta\.url\)\('\.\.\/lib\/identifiers\.cjs'\);/;
+	/const \{ app \} = createRequire\(import\.meta\.url\)\('\.\.\/\.\.\/lib\/identifiers\.cjs'\);/;
 const identifiers = JSON.parse(
 	fs.readFileSync(
 		path.join(ROOT, 'apps/ergoptia/src/_shared/core/text/data/identifiers.json'),

@@ -49,7 +49,7 @@ ce qui a été vu.
 
 ## To confirm on Linux
 
-Every open line carries a `field-point` id; one `bash tools/dev/collect-linux-field-report.sh` run (or Débogage ›
+Every open line carries a `field-point` id; one `bash tools/dev/field-report/collect-linux-field-report.sh` run (or Débogage ›
 « Lancer le field report (tous les tests) », which runs the daemon's steps without the collector) answers each
 of them in `docs/field-reports/linux-<stamp>/todo_summary.md` (probe steps read the session, guided steps prompt the
 gestures in the terminal): coverage table, verdicts and what no run can test in

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# tools/dev/field_report_redact_folder_mutation_test.py
+# tools/dev/tests/field_report_redact_folder_mutation_test.py
 """Folder rewriting, the staged-lines gate and the entry of field-report-redact.py."""
 
 from __future__ import annotations
@@ -14,7 +14,7 @@ from unittest import mock
 
 from script_loading_mutation_test import DEV, load_script, rel, run_script
 
-SCRIPT = DEV / "field-report-redact.py"
+SCRIPT = DEV / "field-report/field-report-redact.py"
 MODULE = load_script(SCRIPT, "field_report_redact_folder_m")
 
 
@@ -146,7 +146,7 @@ class MainTests(unittest.TestCase):
         self.assertEqual(
             err,
             "[identity-gate] f: adds 'box7', which names this machine or its user.\n"
-            f"[identity-gate] Remove or redact it ({rel('tools', 'dev', SCRIPT.name)})"
+            f"[identity-gate] Remove or redact it ({rel('tools', 'dev', 'field-report', SCRIPT.name)})"
             " before committing.\n",
         )
 

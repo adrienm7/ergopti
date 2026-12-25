@@ -1,4 +1,4 @@
-// tools/dev/verify-analyser-scores.cjs
+// tools/dev/measure/verify-analyser-scores.cjs
 
 /**
  * ==============================================================================
@@ -11,7 +11,7 @@
  *
  * FEATURES & RATIONALE:
  * 1. KLAnext (closed source): its own numbers, read on its site, are kept in
- *    tools/dev/analyser-reference/klanext.json; its preset texts, whose
+ *    tools/dev/measure/klanext-reference.json; its preset texts, whose
  *    licence is unknown, are downloaded at run time and never stored in the
  *    repository. Each layout is scored twice: our library's layout (what the
  *    Studio shows) and the same layout with the keys KLAnext's own layout
@@ -67,7 +67,7 @@
  *    analyser is recorded in packages/analysis/analyzer/docs/analyser-scores.md.
  *
  * Usage:
- *   node tools/dev/verify-analyser-scores.cjs [--analyser=<id>] [--verbose]
+ *   node tools/dev/measure/verify-analyser-scores.cjs [--analyser=<id>] [--verbose]
  *        [--oxeylyzer=<exe> --oxeylyzer-data=<dir> [--oxeylyzer-config=<file>]]
  *        [--genkey=<exe> --genkey-data=<dir>] [--keygen=<exe> --keygen-data=<dir>]
  *        [--perl=<exe> --carpalx-data=<dir> [--carpalx-perl5lib=<dirs>]]
@@ -85,13 +85,13 @@ const path = require('path');
 const vm = require('vm');
 const https = require('https');
 const { spawn, spawnSync } = require('child_process');
-const { REPO_ROOT, shared } = require('../lib/paths.cjs');
-const repoPaths = require('../lib/repo-paths.cjs');
-const { escapeRegExp } = require('../lib/text-escape.cjs');
+const { REPO_ROOT, shared } = require('../../lib/paths.cjs');
+const repoPaths = require('../../lib/repo-paths.cjs');
+const { escapeRegExp } = require('../../lib/text-escape.cjs');
 
 const UI = shared('ui', 'layout_analysis');
 const SCRIPTS = ['_generated/analysis_data.js', 'analysis_engine.js', 'analyser_scores.js'];
-const KLANEXT_REFERENCE = path.join(__dirname, 'analyser-reference', 'klanext.json');
+const KLANEXT_REFERENCE = path.join(__dirname, 'klanext-reference.json');
 const KLANEXT_CORPUS_URL = 'https://klanext.keyboard-design.com/corpus/';
 const DOWNLOAD_TIMEOUT_MS = 30000;
 // Oxeylyzer's layouts that our library holds with the same 3 × 10 letter block.
@@ -1613,8 +1613,8 @@ function verifyKeycraft(exe, data) {
 	for (const needed of [path.join('data', 'layouts'), path.join('data', 'config', 'weights.txt')])
 		if (!fs.existsSync(path.join(data, needed)))
 			throw new Error(`${data} is not keycraft's folder (no ${needed})`);
-	const { readKlf, isReference } = require('../build/import-keycraft-layouts.cjs');
-	const { corpusText } = require('../codegen/codegen-layout-analysis-data-js.cjs');
+	const { readKlf, isReference } = require('../../build/import-keycraft-layouts.cjs');
+	const { corpusText } = require('../../codegen/codegen-layout-analysis-data-js.cjs');
 	const root = fs.mkdtempSync(path.join(os.tmpdir(), 'keycraft-'));
 	try {
 		fs.cpSync(path.join(data, 'data', 'config'), path.join(root, 'data', 'config'), {

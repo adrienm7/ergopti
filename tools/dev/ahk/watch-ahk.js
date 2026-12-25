@@ -8,7 +8,7 @@ import { fileURLToPath } from 'url';
 // process manager on macOS, Windows, and Linux.
 
 // This file lives in tools/dev/, so the repo root is two directories up.
-const PROJECT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+const PROJECT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const NODE = process.execPath;
 
 const overrideFile = path.join(
@@ -37,8 +37,8 @@ if (!privatePath || !existsSync(privatePath)) {
 // Hotstrings are no longer generated from the AHK — the TOML catalogues under
 // _shared/hotstrings/data/catalogue/ are the single source of truth.
 const scripts = [
-	path.join(PROJECT_DIR, 'tools', 'dev', 'sync-private-ahk.js'),
-	path.join(PROJECT_DIR, 'tools', 'dev', 'remove_ahk_personal_configuration.js')
+	path.join(PROJECT_DIR, 'tools', 'dev', 'ahk/sync-private-ahk.js'),
+	path.join(PROJECT_DIR, 'tools', 'dev', 'ahk/remove_ahk_personal_configuration.js')
 ];
 
 function runPipeline() {

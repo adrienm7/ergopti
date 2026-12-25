@@ -1,4 +1,4 @@
-// tools/dev/css-px-to-rem.cjs
+// tools/dev/site/css-px-to-rem.cjs
 
 /**
  * ==============================================================================
@@ -21,7 +21,7 @@
  * 3. Dry run by default: it prints per file how many lengths it converts and
  *    writes only with --write.
  *
- * USAGE: node {tools}/dev/css-px-to-rem.cjs [--write] <file.css>...
+ * USAGE: node {tools}/dev/site/css-px-to-rem.cjs [--write] <file.css>...
  * ==============================================================================
  */
 

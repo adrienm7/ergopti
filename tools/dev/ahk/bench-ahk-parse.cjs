@@ -1,4 +1,4 @@
-// tools/dev/bench-ahk-parse.cjs
+// tools/dev/ahk/bench-ahk-parse.cjs
 
 /**
  * ==============================================================================
@@ -39,10 +39,10 @@ const { spawnSync } = require('child_process');
 const {
 	createStartupCodeFixture,
 	STARTUP_SCRATCH_REMOVAL
-} = require('../test/lib/ahk-startup-fixture.cjs');
-const { mergeIncludes } = require('../lib/ahk-include-merge.cjs');
+} = require('../../test/lib/ahk-startup-fixture.cjs');
+const { mergeIncludes } = require('../../lib/ahk-include-merge.cjs');
 
-const ROOT = path.resolve(__dirname, '../..');
+const ROOT = path.resolve(__dirname, '../../..');
 const WINDOWS = path.join(ROOT, 'apps/ergoptia/src/windows');
 // The entry script's name has one declaration, shared with every driver.
 const ENTRY = JSON.parse(

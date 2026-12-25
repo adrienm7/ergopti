@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# tools/dev/install-macos-dev-prerelease.sh
+# tools/dev/run-app/install-macos-dev-prerelease.sh
 
 # ==============================================================================
 # MODULE: macOS signed dev prerelease installer (field reports)
@@ -7,11 +7,11 @@
 # Installs or updates /Applications/Ergoptia.app from the newest signed dev
 # prerelease on GitHub, verified, then quits the running copy and opens the new
 # one with this clone as its field-run root, so
-# tools/dev/collect-macos-field-report.sh --installed can drive every field
+# tools/dev/field-report/collect-macos-field-report.sh --installed can drive every field
 # check with no click.
 #
 # USAGE:
-#   bash tools/dev/install-macos-dev-prerelease.sh
+#   bash tools/dev/run-app/install-macos-dev-prerelease.sh
 #
 # Verification: the archive's size and SHA-256 must match the release's own
 # macos-publication.json, and the unpacked app must pass a strict deep code
@@ -24,9 +24,9 @@
 
 set -euo pipefail
 
-REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && printf '%s.' "$PWD")"
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && printf '%s.' "$PWD")"
 REPO_ROOT="${REPO_ROOT%.}"
-# shellcheck source=../../apps/ergoptia/src/_shared/core/text/data/identifiers.sh
+# shellcheck source=../../../apps/ergoptia/src/_shared/core/text/data/identifiers.sh
 . "$REPO_ROOT/apps/ergoptia/src/_shared/core/text/data/identifiers.sh"
 
 fail() { printf '[dev-prerelease] REFUSED: %s\n' "$*" >&2; exit 1; }
@@ -34,7 +34,7 @@ log() { printf '[dev-prerelease] %s\n' "$*"; }
 
 [ "$(uname -s)" = Darwin ] || fail "a Mac is required."
 # /usr/bin/python3 below refuses to run while Xcode's license is pending.
-bash "$REPO_ROOT/tools/dev/macos-accept-xcode-license.sh" || fail "Xcode's license is not accepted."
+bash "$REPO_ROOT/tools/dev/run-app/macos-accept-xcode-license.sh" || fail "Xcode's license is not accepted."
 APP="/Applications/$ERGOPTI_APP_BUNDLE"
 # The repository comes from the updater defaults, the one source of every GitHub link.
 DEFAULTS="$REPO_ROOT/apps/ergoptia/src/_shared/updater/data/defaults.json"

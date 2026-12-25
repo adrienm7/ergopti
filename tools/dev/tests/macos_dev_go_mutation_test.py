@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# tools/dev/macos_dev_go_mutation_test.py
+# tools/dev/tests/macos_dev_go_mutation_test.py
 """Mutation-killing tests for macos_dev_go.py with curl and go faked."""
 
 from __future__ import annotations
@@ -18,7 +18,7 @@ from unittest import mock
 
 from script_loading_mutation_test import DEV, ROOT, imports_alone, load_script, rel, run_script
 
-SCRIPT = DEV / "macos_dev_go.py"
+SCRIPT = DEV / "run-app/macos_dev_go.py"
 MODULE = load_script(SCRIPT, "macos_dev_go_m")
 
 VERSION = "go1.2.3"
@@ -92,7 +92,7 @@ class HelperTests(unittest.TestCase):
     def test_the_declared_paths(self) -> None:
         self.assertEqual(MODULE.ROOT, ROOT)
         self.assertEqual(MODULE.CONTRACT, rel("ai", "data", "managed_ollama_runtime.json"))
-        self.assertEqual(MODULE.GO_ARCHIVES, rel("tools", "dev", "macos-dev-go.json"))
+        self.assertEqual(MODULE.GO_ARCHIVES, rel("tools", "dev", "run-app/macos-dev-go.json"))
         self.assertEqual(MODULE.GO_STATE, "build/macos-dev-go")
 
 

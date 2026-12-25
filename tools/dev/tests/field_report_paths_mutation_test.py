@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# tools/dev/field_report_paths_mutation_test.py
+# tools/dev/tests/field_report_paths_mutation_test.py
 """Mutation-killing tests for field-report-paths.py under a synthetic HOME."""
 
 from __future__ import annotations
@@ -16,7 +16,7 @@ from unittest import mock
 
 from script_loading_mutation_test import DEV, PRODUCTS, ROOT, load_script, rel, run_script
 
-SCRIPT = DEV / "field-report-paths.py"
+SCRIPT = DEV / "field-report/field-report-paths.py"
 MODULE = load_script(SCRIPT, "field_report_paths_m")
 
 SHARED = ROOT / rel("ergoptia.shared")

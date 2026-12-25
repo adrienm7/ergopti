@@ -12,8 +12,8 @@ command. The updater may stay off, with a stated reason.
 
 | OS      | Command (from the clone root)                                                                    | What it runs                                                                                                                    |
 | ------- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
-| macOS   | `bash tools/dev/run-macos-dev-app.sh` (`npm run dev:macos-app`)                                  | builds `build/macos/ErgoptiPlus.app` whose launcher points the embedded Hammerspoon at `apps/ergoptia/src/macos`, then opens it |
-| Linux   | `bash tools/dev/run-linux-dev.sh` (`npm run dev:linux`)                                          | `apps/ergoptia/src/linux/install/launch.sh --service --tray`, the packages' entry point, from the clone                         |
+| macOS   | `bash tools/dev/run-app/run-macos-dev-app.sh` (`npm run dev:macos-app`)                          | builds `build/macos/ErgoptiPlus.app` whose launcher points the embedded Hammerspoon at `apps/ergoptia/src/macos`, then opens it |
+| Linux   | `bash tools/dev/run-app/run-linux-dev.sh` (`npm run dev:linux`)                                  | `apps/ergoptia/src/linux/install/launch.sh --service --tray`, the packages' entry point, from the clone                         |
 | Windows | `powershell -ExecutionPolicy Bypass -File tools\dev\run-windows-dev.ps1` (`npm run dev:windows`) | `AutoHotkey64.exe apps\ergoptia\src\windows\ErgoptiPlus.ahk`, the source the exe embeds                                         |
 
 All three hand the clone root to the driver in one variable,
@@ -59,7 +59,7 @@ Reload in each mode:
 - Linux: a saved `.lua` of the driver or `_shared` (test folders excluded)
   restarts the daemon after the watcher's settle window; the tray's Reload does
   it on demand. Outside a checkout's systemd unit the restart relays
-  `tools/dev/run-linux-dev.sh` itself, so the successor is a developer run too.
+  `tools/dev/run-app/run-linux-dev.sh` itself, so the successor is a developer run too.
 - Windows: a saved driver `.ahk` (outside `tests\` and `_generated\`) reloads
   through `ReloadPreservingSuspend`, the tray's Reload path, after one quiet
   one-second poll.

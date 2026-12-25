@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# tools/dev/field-guided.py
+# tools/dev/field-report/field-guided.py
 
 # ==============================================================================
 # MODULE: Field report guided and probe steps (collector side)
@@ -28,7 +28,7 @@
 #    and kinds plain names, run without a shell.
 #
 # USAGE:
-#   python3 tools/dev/field-guided.py --steps <declaration> --out <report folder>
+#   python3 tools/dev/field-report/field-guided.py --steps <declaration> --out <report folder>
 #       [--log <today's day log>] [--metrics <metrics database>]
 # FIELD_GUIDED_SECONDS_OVERRIDE bounds every gesture (the contract tests).
 # ==============================================================================

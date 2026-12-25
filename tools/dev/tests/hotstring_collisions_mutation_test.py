@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# tools/dev/hotstring_collisions_mutation_test.py
+# tools/dev/tests/hotstring_collisions_mutation_test.py
 """Mutation-killing tests for hotstring-collisions.py on synthetic TOML files."""
 
 from __future__ import annotations
@@ -13,7 +13,7 @@ from unittest import mock
 
 from script_loading_mutation_test import DEV, load_script, run_script
 
-SCRIPT = DEV / "hotstring-collisions.py"
+SCRIPT = DEV / "field-report/hotstring-collisions.py"
 MODULE = load_script(SCRIPT, "hotstring_collisions_m")
 
 PERSONAL = """

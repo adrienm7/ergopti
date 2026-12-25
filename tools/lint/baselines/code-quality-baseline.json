@@ -13226,15 +13226,15 @@
 		"tools/codegen/new-driver.js": {
 			"long_function": 1
 		},
-		"tools/dev/bench-ahk-startup.cjs": {
+		"tools/dev/ahk/bench-ahk-startup.cjs": {
 			"complex_function": 2,
 			"long_function": 1
 		},
-		"tools/dev/gen-demo-metrics.cjs": {
+		"tools/dev/site/gen-demo-metrics.cjs": {
 			"long_file": 11,
 			"long_function": 3
 		},
-		"tools/dev/verify-analyser-scores.cjs": {
+		"tools/dev/measure/verify-analyser-scores.cjs": {
 			"complex_function": 5,
 			"long_file": 13,
 			"long_function": 2

@@ -8,7 +8,7 @@
  * generated driver copies of _shared/core/logger/data/log_export.toml match it,
  * every scrub rule is exercised by a vector of
  * _shared/tests/corpus/logger/log_export_vectors.json, and the field report's
- * own scrubber (tools/dev/field-log-scrub.py) withholds every secret those
+ * own scrubber (tools/dev/field-report/field-log-scrub.py) withholds every secret those
  * vectors list. The Lua and AutoHotkey suites replay the same vectors through
  * the runtime ports.
  *
@@ -33,7 +33,7 @@ const { appPath } = require('../lib/paths.cjs');
 const ROOT = path.resolve(__dirname, '..', '..');
 const SOURCE = appPath('_shared/core/logger/data/log_export.toml');
 const VECTORS = appPath('_shared/tests/corpus/logger/log_export_vectors.json');
-const SCRUB = path.join(ROOT, 'tools/dev/field-log-scrub.py');
+const SCRUB = path.join(ROOT, 'tools/dev/field-report/field-log-scrub.py');
 const BUNDLED = appPath('_shared/hotstrings/data/catalogue');
 
 const data = toml.parse(fs.readFileSync(SOURCE, 'utf8'));

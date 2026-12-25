@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# tools/dev/field_todo_summary_mutation_test.py
+# tools/dev/tests/field_todo_summary_mutation_test.py
 """Evidence reading and verdicts of field-todo-summary.py, on synthetic results."""
 
 from __future__ import annotations
@@ -10,7 +10,7 @@ from pathlib import Path
 
 from script_loading_mutation_test import DEV, PRODUCTS, ROOT, imports_alone, load_script
 
-SCRIPT = DEV / "field-todo-summary.py"
+SCRIPT = DEV / "field-report/field-todo-summary.py"
 MODULE = load_script(SCRIPT, "field_todo_summary_m")
 
 ORDER = ["fail", "timeout", "needs_person", "needs_typing", "not_run", "skip", "pass"]

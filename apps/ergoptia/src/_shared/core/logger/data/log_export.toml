@@ -21,7 +21,7 @@
 #
 # PRIVACY:
 # Every entry is copied through the [scrub] rules below before it is archived,
-# the runtime port of tools/dev/field-log-scrub.py: the user's typed text
+# the runtime port of tools/dev/field-report/field-log-scrub.py: the user's typed text
 # (expansions, prompts, model text, selections, typed characters) never leaves
 # the machine. The rule whose `marker` (a plain substring) comes first in a line
 # applies, whatever the order below: a crash report keeps several records on one

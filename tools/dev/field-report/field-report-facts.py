@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# tools/dev/field-report-facts.py
+# tools/dev/field-report/field-report-facts.py
 
 # ==============================================================================
 # MODULE: Field report facts, environment summary and timeline
@@ -7,7 +7,7 @@
 # Turns the machine-readable fact lines the three collectors write into the
 # step outputs (macOS, Linux, Windows) into env.json, and their step timings,
 # the field run's step results and the driver's own timed log lines into
-# timeline.txt and timeline.json. tools/dev/field-log-analyse.py reads both and
+# timeline.txt and timeline.json. tools/dev/field-report/field-log-analyse.py reads both and
 # adds the findings a log alone cannot give: two drivers at once, another
 # remapper, a missing permission, the process that spent the idle CPU, and the
 # slowest steps. Shared by the three collectors, run before the analysis.
@@ -21,7 +21,7 @@
 #    no timer explained: the instance and CPU facts answer both.
 # 2. step_times.tsv (one line per collector step: name, kind, start, end,
 #    status, budget; epoch seconds) is written by the collector's step runner
-#    (tools/dev/field-report-steps.sh, the Windows Invoke-Step); a step over its
+#    (tools/dev/field-report/field-report-steps.sh, the Windows Invoke-Step); a step over its
 #    budget is listed, the slowest first.
 # 3. The field run's results carry started_at, elapsed_ms and deadline_ms; a
 #    step over its deadline or timed out is over budget.
@@ -33,8 +33,8 @@
 #    no typed text; field-report-redact.py still rewrites both files after.
 #
 # USAGE:
-#   python3 tools/dev/field-report-facts.py build <report folder> --os mac|linux|win
-#   python3 tools/dev/field-report-facts.py karabiner <karabiner.json> [<devices.json>]
+#   python3 tools/dev/field-report/field-report-facts.py build <report folder> --os mac|linux|win
+#   python3 tools/dev/field-report/field-report-facts.py karabiner <karabiner.json> [<devices.json>]
 #
 # Python 3.8 and the standard library only: the Windows collector runs
 # whatever Python the PC has.

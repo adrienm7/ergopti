@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-# tools/dev/macos_dev_go.py
+# tools/dev/run-app/macos_dev_go.py
 """Give the macOS developer builds the repository's Go without installing anything.
 
 The proxy sign-in relay and the managed Ollama both compile with Go, and a
 maintainer's Mac has none: nothing asks for one, PATH stays as it is. The
 official archive of the repository's pin (go_version in
 _shared/ai/data/managed_ollama_runtime.json) is downloaded once, admitted
-only when its SHA-256 and size equal the ones tools/dev/macos-dev-go.json pins
+only when its SHA-256 and size equal the ones tools/dev/run-app/macos-dev-go.json pins
 for this architecture, and unpacked under build/macos-dev-go in the clone.
 
 Run directly, this prints the go executable of that pin: the one on PATH when it
@@ -27,12 +27,12 @@ import sys
 import tarfile
 import tempfile
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib" / "_generated"))
 from repo_paths import rel  # noqa: E402  (the generated path projection)
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 CONTRACT = rel("ai", "data/managed_ollama_runtime.json")
-GO_ARCHIVES = "tools/dev/macos-dev-go.json"
+GO_ARCHIVES = "tools/dev/run-app/macos-dev-go.json"
 GO_STATE = "build/macos-dev-go"
 DOWNLOAD_TIMEOUT_SECONDS = 1800
 

@@ -1,4 +1,4 @@
-// tools/dev/measure-issue-url-limits.cjs
+// tools/dev/measure/measure-issue-url-limits.cjs
 
 /**
  * ==============================================================================
@@ -28,10 +28,10 @@
 
 const fs = require('fs');
 const path = require('path');
-const repoPaths = require('../lib/repo-paths.cjs');
-const { hosts } = require('../lib/identifiers.cjs');
+const repoPaths = require('../../lib/repo-paths.cjs');
+const { hosts } = require('../../lib/identifiers.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = path.resolve(__dirname, '..', '..', '..');
 // The repository the bug link opens, from its single source
 const DEFAULTS = JSON.parse(
 	fs.readFileSync(path.join(ROOT, repoPaths.rel('updater'), 'data', 'defaults.json'), 'utf8')

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# tools/dev/scrub_release_notes_mutation_test.py
+# tools/dev/tests/scrub_release_notes_mutation_test.py
 """Mutation-killing tests for scrub-release-notes.py with `gh` faked at subprocess.run."""
 
 from __future__ import annotations

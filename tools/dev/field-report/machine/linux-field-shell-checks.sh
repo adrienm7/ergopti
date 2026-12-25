@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
-# tools/dev/linux-field-shell-checks.sh
+# tools/dev/field-report/machine/linux-field-shell-checks.sh
 
 # ==============================================================================
 # MODULE: Linux field shell checks
 # DESCRIPTION:
-# The checks tools/dev/collect-linux-field-report.sh runs on the real desktop
+# The checks tools/dev/field-report/collect-linux-field-report.sh runs on the real desktop
 # that need no person and no tray click: what the daemon needs from the
 # session before it can read or type a key. Each check prints one
 # "check=<id> verdict=<pass|fail|skip> codes=<closed codes>" line, the grammar
-# of tools/dev/macos-field-shell-checks.sh, then its raw evidence; the
-# collector keeps the output as one step file and tools/dev/field-log-analyse.py
+# of tools/dev/field-report/machine/macos-field-shell-checks.sh, then its raw evidence; the
+# collector keeps the output as one step file and tools/dev/field-report/field-log-analyse.py
 # prints the verdict marks and the summary line.
 #
 # FEATURES & RATIONALE:

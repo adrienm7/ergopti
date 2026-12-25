@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# tools/dev/field_todo_summary_render_mutation_test.py
+# tools/dev/tests/field_todo_summary_render_mutation_test.py
 """Markdown, documentation table and entry of field-todo-summary.py."""
 
 from __future__ import annotations
@@ -14,10 +14,10 @@ from unittest import mock
 
 from script_loading_mutation_test import DEV, load_script, rel, run_script
 
-SCRIPT = DEV / "field-todo-summary.py"
+SCRIPT = DEV / "field-report/field-todo-summary.py"
 MODULE = load_script(SCRIPT, "field_todo_summary_render_m")
 
-GENERATOR = rel("tools", "dev", "field-todo-summary.py")
+GENERATOR = rel("tools", "dev", "field-report/field-todo-summary.py")
 STEPS = [
     {"id": "auto", "kind": "auto"},
     {"id": "seen", "kind": "guided", "mode": "observe"},

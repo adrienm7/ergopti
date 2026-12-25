@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# tools/dev/stage_macos_dev_ollama_catalogue_ports_mutation_test.py
+# tools/dev/tests/stage_macos_dev_ollama_catalogue_ports_mutation_test.py
 """Commands and host ports of stage-macos-dev-ollama-catalogue.py, every command faked."""
 
 from __future__ import annotations

@@ -1,10 +1,10 @@
-# tools/dev/collect-windows-field-report.ps1
+# tools/dev/field-report/collect-windows-field-report.ps1
 
 # ==============================================================================
 # MODULE: Windows field report collector
 # DESCRIPTION:
 # One command for a maintainer session on a real Windows PC, the Windows
-# counterpart of tools/dev/collect-macos-field-report.sh and
+# counterpart of tools/dev/field-report/collect-macos-field-report.sh and
 # collect-linux-field-report.sh: it gathers the evidence the coordinator reads
 # (system, toolchain, runtime, input-language, keyboard, autostart, privilege,
 # process, memory, listener, proxy, antivirus and crash facts, the collector's
@@ -15,16 +15,16 @@
 # left alone (maintainer decision, 2026-11-24: only the maintainer can push). The logs are
 # gitignored, so they are added with `git add -f`; the logger already masks
 # secrets, the home folder, e-mail addresses and personal names, and the branch is
-# public, so only copies scrubbed of typed text by tools/dev/field-log-scrub.py
+# public, so only copies scrubbed of typed text by tools/dev/field-report/field-log-scrub.py
 # leave the PC and the digests read those copies. The whole folder then goes
-# through tools/dev/field-report-redact.py before the commit, which is refused
+# through tools/dev/field-report/field-report-redact.py before the commit, which is refused
 # when a trace of the user or the PC remains. The personal hotstrings file
-# never travels: tools/dev/hotstring-collisions.py reports which of its triggers
+# never travels: tools/dev/field-report/hotstring-collisions.py reports which of its triggers
 # share a bundled one. The facts have the profile folder and the user name
 # replaced, and the proxy facts say only whether a proxy or a PAC file is set,
 # never its address.
 #
-# The analysis: tools/dev/field-log-analyse.py, the analyser the three
+# The analysis: tools/dev/field-report/field-log-analyse.py, the analyser the three
 # collectors share, reads the scrubbed day logs and writes analysis.md and
 # analysis.json at the top of the report (errors grouped by template, every
 # measured duration against the budget its code declares, lifecycle events,
@@ -34,7 +34,7 @@
 #
 # The branch, the report folder and the base config key are the field_report
 # names of apps/ergoptia/src/_shared/core/text/data/identifiers.json; the git steps are
-# the ones tools/dev/field-report-git.sh runs for the two shell collectors. The
+# the ones tools/dev/field-report/field-report-git.sh runs for the two shell collectors. The
 # logs folder and file names, the installed paths.toml and the default
 # configuration folder come from _shared/core/fs/data/paths/app_dirs.toml
 # ([logs.windows]: %LOCALAPPDATA%\<app folder>\logs, [config.windows]:
@@ -47,7 +47,7 @@
 # (PowerToys Keyboard Manager, kanata, a Scancode Map, a keyboard filter
 # driver, text expanders), the keyboards and layouts, the machine, the idle CPU
 # per driver process, the Application and Defender events of Ergopti, and the
-# app folders. tools/dev/field-report-facts.py turns their fact lines into
+# app folders. tools/dev/field-report/field-report-facts.py turns their fact lines into
 # 0_main/env.json and the step timings into 0_main/timeline.txt; the analysis
 # reads both. Every step prints "step k/N" with the previous report's
 # duration, a heartbeat every 15 s while it runs (a .NET timer: a PowerShell
@@ -62,7 +62,7 @@
 # - The driver's own elevation is not read (querying an elevated process's
 #   token needs elevation); the console's and the UAC state are.
 # - The field run needs a developer driver of this clone already running
-#   (tools/dev/run-windows-dev.ps1): the collector asks it, through the shared
+#   (tools/dev/run-app/run-windows-dev.ps1): the collector asks it, through the shared
 #   protocol (_shared/diagnostics/data/field_run_protocol.json, diagnostics/engine/field_run/field_run.ahk), to
 #   run its steps (windows/diagnostics/data/field_run_steps.json: boot cost, network,
 #   composer, the two input probes after a notice asking not to type) without
@@ -87,7 +87,7 @@
 #
 # USAGE (base.txt in the report names the branch and the commit it ran on).
 # Windows PowerShell 5.1 or PowerShell 7:
-#   powershell -ExecutionPolicy Bypass -File tools/dev/collect-windows-field-report.ps1
+#   powershell -ExecutionPolicy Bypass -File tools/dev/field-report/collect-windows-field-report.ps1
 #                               collect and save the report locally: git is
 #                               left alone (no update, no commit, no push), and
 #                               the console says where the folder is, to
@@ -127,7 +127,7 @@ function Log([string]$Message) { [Console]::Out.WriteLine("[field-report] $Messa
 
 if ([Environment]::OSVersion.Platform -ne [PlatformID]::Win32NT) { Fail 'This collector runs on Windows only.' }
 
-$RepoRoot = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
+$RepoRoot = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..\..\..')).ProviderPath.TrimEnd('\')
 $SharedRoot = [IO.Path]::Combine($RepoRoot, 'apps', 'ergoptia', 'src', '_shared')
 $Identifiers = Get-Content -Raw -Encoding UTF8 -LiteralPath (
 	[IO.Path]::Combine($SharedRoot, 'core', 'text', 'data', 'identifiers.json')) | ConvertFrom-Json
@@ -139,7 +139,7 @@ foreach ($Key in 'branch_prefix', 'folder', 'base_config_key') {
 $AppDirsToml = Get-Content -Raw -Encoding UTF8 -LiteralPath (
 	[IO.Path]::Combine($SharedRoot, 'core', 'fs', 'data', 'paths', 'app_dirs.toml'))
 $Utf8 = New-Object System.Text.UTF8Encoding $false
-$DevTools = [IO.Path]::Combine($RepoRoot, 'tools', 'dev')
+$ReportTools = $PSScriptRoot
 $BundledHotstrings = [IO.Path]::Combine($SharedRoot, 'hotstrings', 'data', 'catalogue')
 
 # ===========================================
@@ -494,7 +494,7 @@ function Resolve-LogsDir {
 # ConfigDirPath of the installed paths.toml or of the source run's, else the default.
 function Resolve-ConfigDir {
 	if ($ConfigDir) { return $ConfigDir }
-	$Driver = [IO.Path]::Combine($SharedRoot, '..', 'windows', '_generated', 'paths.toml')
+	$Driver = [IO.Path]::Combine($SharedRoot, '..\..', 'windows', '_generated', 'paths.toml')
 	foreach ($Candidate in (Join-AppDir $ConfigBase $PathsFileSegments), $Driver) {
 		if (-not $Candidate -or -not (Test-Path -LiteralPath $Candidate -PathType Leaf)) { continue }
 		$Text = Get-Content -Raw -Encoding UTF8 -LiteralPath $Candidate
@@ -533,7 +533,7 @@ function Invoke-FieldRun {
 		catch { $DriverPid = 0 }
 	}
 	if ($DriverPid -le 0 -or -not (Get-Process -Id $DriverPid -ErrorAction SilentlyContinue)) {
-		Log 'No developer driver of this clone is ready (tools/dev/run-windows-dev.ps1 starts one); the field run is skipped.'
+		Log 'No developer driver of this clone is ready (tools/dev/run-app/run-windows-dev.ps1 starts one); the field run is skipped.'
 		Write-Text $Checks "check=field_run verdict=skip codes=no_ready_driver`n"
 		return
 	}
@@ -632,7 +632,7 @@ function Invoke-FieldRun {
 }
 
 # Prints a tab-separated fact line: its type, then key=value pairs, for
-# tools/dev/field-report-facts.py (env.json).
+# tools/dev/field-report/field-report-facts.py (env.json).
 function Format-Fact([string]$Type, [string[]]$Pairs) {
 	$Clean = @($Pairs | ForEach-Object { ($_ -replace "[`t`r`n]", ' ') })
 	return ((@('fact', $Type) + $Clean) -join "`t")
@@ -767,7 +767,7 @@ function Copy-ScrubbedLog([string]$Source) {
 	$Code = 1
 	if ($script:Python) {
 		$ErrorActionPreference = 'Continue'
-		& $script:Python (Join-Path $DevTools 'field-log-scrub.py') $Source $Target $BundledHotstrings 2>$null
+		& $script:Python (Join-Path $ReportTools 'field-log-scrub.py') $Source $Target $BundledHotstrings 2>$null
 		$Code = $LASTEXITCODE
 	}
 	if ($Code -eq 0) {
@@ -848,7 +848,7 @@ function Complete-Report {
 	# replacement text: the personal file itself never travels.
 	Invoke-Step 'hotstring_collisions' {
 		if (-not $script:Python) { throw 'No Python interpreter runs on this PC.' }
-		& $script:Python (Join-Path $DevTools 'hotstring-collisions.py') (
+		& $script:Python (Join-Path $ReportTools 'hotstring-collisions.py') (
 			[IO.Path]::Combine((Resolve-ConfigDir), 'hotstrings', 'personal_hotstrings.toml')) $BundledHotstrings
 	}
 
@@ -856,7 +856,7 @@ function Complete-Report {
 	# field run's results and the scrubbed day logs; the analysis reads both.
 	if ($script:Python) {
 		$ErrorActionPreference = 'Continue'
-		& $script:Python (Join-Path $DevTools 'field-report-facts.py') 'build' $script:Out '--os' 'win'
+		& $script:Python (Join-Path $ReportTools 'field-report-facts.py') 'build' $script:Out '--os' 'win'
 		Add-Step ('{0,-28} exit={1}' -f 'facts', $LASTEXITCODE)
 		if ($LASTEXITCODE -ne 0) { Log "step 'facts' exited $LASTEXITCODE" }
 	} else {
@@ -868,7 +868,7 @@ function Complete-Report {
 	# the verdict marks in the OEM code page.
 	if ($script:Python) {
 		$ErrorActionPreference = 'Continue'
-		$Analyser = @((Join-Path $DevTools 'field-log-analyse.py'), '--repo', $RepoRoot, '--out', $script:Out)
+		$Analyser = @((Join-Path $ReportTools 'field-log-analyse.py'), '--repo', $RepoRoot, '--out', $script:Out)
 		& $script:Python @Analyser @DayLogs
 		Add-Step ('{0,-28} exit={1}' -f 'analysis', $LASTEXITCODE)
 		if ($LASTEXITCODE -ne 0) { Log "step 'analysis' exited $LASTEXITCODE" }
@@ -881,7 +881,7 @@ function Complete-Report {
 	# steps.txt after this point.
 	if ($script:Python) {
 		$ErrorActionPreference = 'Continue'
-		& $script:Python (Join-Path $DevTools 'field-report-tidy.py') $script:Out
+		& $script:Python (Join-Path $ReportTools 'field-report-tidy.py') $script:Out
 		if ($LASTEXITCODE -eq 0) { Log "Read first: $OutRelative/0_main/analysis.md (index in 0_main/README.md)." }
 		else { Log 'WARNING: the report folder could not be sorted into subfolders; it stays flat.' }
 	}
@@ -895,7 +895,7 @@ function Complete-Report {
 	# the full name and any e-mail address, and refuses a folder it cannot clean.
 	if (-not $script:Python) { Fail "No Python interpreter runs on this PC: $OutRelative cannot be redacted, nothing was committed." }
 	$ErrorActionPreference = 'Continue'
-	& $script:Python (Join-Path $DevTools 'field-report-redact.py') $script:Out
+	& $script:Python (Join-Path $ReportTools 'field-report-redact.py') $script:Out
 	if ($LASTEXITCODE -ne 0) { Fail "$OutRelative still names this PC or its user; nothing was committed." }
 	if (-not $Push) {
 		Log "Saved locally in ${script:Out}: nothing was committed or pushed."
@@ -929,7 +929,7 @@ try {
 	Invoke-Step 'toolchain' {
 		git --version
 		if (Get-Command node -ErrorAction SilentlyContinue) { node --version } else { 'node: missing' }
-		# The interpreters tools/dev/run-windows-dev.ps1 looks for, x64 as the built exe.
+		# The interpreters tools/dev/run-app/run-windows-dev.ps1 looks for, x64 as the built exe.
 		$Candidates = @(Join-Path $env:ProgramFiles 'AutoHotkey\v2\AutoHotkey64.exe')
 		if ($env:LOCALAPPDATA) { $Candidates += Join-Path $env:LOCALAPPDATA 'Programs\AutoHotkey\v2\AutoHotkey64.exe' }
 		foreach ($Candidate in $Candidates) {
@@ -1052,7 +1052,7 @@ try {
 	}
 	# The checks that need no person, one "check=<id> verdict=<...>" line each.
 	Invoke-Step 'collector_checks' {
-		# The interpreters tools/dev/run-windows-dev.ps1 looks for; a root that is
+		# The interpreters tools/dev/run-app/run-windows-dev.ps1 looks for; a root that is
 		# not set is skipped, so every verdict below is still written.
 		$Interpreters = @()
 		if ($env:ProgramFiles) { $Interpreters += Join-Path $env:ProgramFiles 'AutoHotkey\v2\AutoHotkey64.exe' }

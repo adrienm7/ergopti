@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# tools/dev/field-report-steps.sh
+# tools/dev/field-report/field-report-steps.sh
 
 # ==============================================================================
 # MODULE: Field report step runner (progress, heartbeat, bound, timing)
 # DESCRIPTION:
 # The step runner the macOS and Linux field report collectors share
-# (tools/dev/collect-macos-field-report.sh, collect-linux-field-report.sh); the
+# (tools/dev/field-report/collect-macos-field-report.sh, collect-linux-field-report.sh); the
 # Windows collector (collect-windows-field-report.ps1) follows the same rules
 # in PowerShell. A tester could not tell a silent step from a hang (the
 # input-source probe of the 2026-11-15 macOS report ran for minutes without a
@@ -25,7 +25,7 @@
 #    the guided steps, the analysis), appends one line to step_times.tsv:
 #    name, kind, start, end, status, budget (epoch seconds). A step with no
 #    bound gets FIELD_STEP_DEFAULT_BUDGET_SECONDS as its budget;
-#    tools/dev/field-report-facts.py lists the steps over their budget.
+#    tools/dev/field-report/field-report-facts.py lists the steps over their budget.
 # 5. Background helpers (the heartbeat ticker, a bounded step's watchdog, the
 #    instance sampler) never hold the collector's standard output after it
 #    stops them: they write through /dev/null children, and
@@ -206,7 +206,7 @@ field_sampler_stop() {
 field_report_facts() {
 	local started
 	started="$(date +%s)"
-	python3 "${REPO_ROOT}/tools/dev/field-report-facts.py" build "${out}" --os "$1" > "${out}/facts_console.txt" 2>&1
+	python3 "${REPO_ROOT}/tools/dev/field-report/field-report-facts.py" build "${out}" --os "$1" > "${out}/facts_console.txt" 2>&1
 	local status=$?
 	cat "${out}/facts_console.txt"
 	printf '%-28s exit=%s\n' "facts" "${status}" >> "${steps}"

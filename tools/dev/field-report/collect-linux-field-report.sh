@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# tools/dev/collect-linux-field-report.sh
+# tools/dev/field-report/collect-linux-field-report.sh
 
 # ==============================================================================
 # MODULE: Linux field report collector
 # DESCRIPTION:
 # One command for a maintainer session on a real Linux desktop, the Linux
-# counterpart of tools/dev/collect-macos-field-report.sh: it updates the field
+# counterpart of tools/dev/field-report/collect-macos-field-report.sh: it updates the field
 # branch from its base (dev unless it was derived from another branch), gathers
 # the evidence the coordinator reads (system, session, toolchain, runtime,
 # input access and device facts, the driver's units, autostart, processes,
@@ -15,40 +15,40 @@
 # the branch. The logs are gitignored, so they are added with `git add -f`; the
 # logger already masks secrets, the home folder, e-mail addresses and personal
 # names, and the branch is public, so only copies scrubbed of typed text by
-# tools/dev/field-log-scrub.py leave the machine and the digests read those copies.
-# The whole folder then goes through tools/dev/field-report-redact.py before the
+# tools/dev/field-report/field-log-scrub.py leave the machine and the digests read those copies.
+# The whole folder then goes through tools/dev/field-report/field-report-redact.py before the
 # commit, which is refused when a trace of the user or the machine remains.
-# The personal hotstrings file never travels: tools/dev/hotstring-collisions.py
+# The personal hotstrings file never travels: tools/dev/field-report/hotstring-collisions.py
 # reports which of its triggers share a bundled one. The facts below have the home
 # folder and the user name replaced.
 #
-# The analysis: tools/dev/field-log-analyse.py, the analyser the three
+# The analysis: tools/dev/field-report/field-log-analyse.py, the analyser the three
 # collectors share, reads the scrubbed day logs and writes analysis.md and
 # analysis.json at the top of the report (errors grouped by template, every
 # measured duration against the budget its code declares, lifecycle events,
 # check verdicts, what to fix first) and prints the verdict marks and their
-# summary line: the collector's own checks (tools/dev/linux-field-shell-checks.sh),
+# summary line: the collector's own checks (tools/dev/field-report/machine/linux-field-shell-checks.sh),
 # the field run and the tray checks clicked today.
 #
-# The guided and probe steps: tools/dev/field-guided.py, after the field run,
+# The guided and probe steps: tools/dev/field-report/field-guided.py, after the field run,
 # reads the session (uinput, evdev, autostart, polkit, the focus reporter) and
 # prompts the gestures of TODO « To confirm on Linux » in this terminal; the
 # report ends with todo_summary.md, one verdict per TODO point
 # (apps/ergoptia/src/linux/diagnostics/data/field_todo_coverage.json).
 #
-# The machine facts (tools/dev/linux-field-diagnostics.sh): every Ergopti
+# The machine facts (tools/dev/field-report/machine/linux-field-diagnostics.sh): every Ergopti
 # daemon and helper at the start, before the run, every FIELD_SAMPLER_SECONDS
 # during it and at the end, the other remappers, text expanders and input
 # methods, which processes hold each keyboard's evdev node, the uinput and
 # evdev access, the machine, the idle CPU per daemon process, the unit's state
 # and restarts, its journal since the collector started (scrubbed) and the app
-# folders. tools/dev/field-report-facts.py turns their fact lines into
+# folders. tools/dev/field-report/field-report-facts.py turns their fact lines into
 # 0_main/env.json and the step timings into 0_main/timeline.txt; the analysis
 # reads both. Every step prints "step k/N", a heartbeat every 15 s while it
-# runs and its duration (tools/dev/field-report-steps.sh); a new step is
+# runs and its duration (tools/dev/field-report/field-report-steps.sh); a new step is
 # stopped at its bound.
 #
-# The field run: tools/dev/linux-field-run.sh asks the running daemon to run its
+# The field run: tools/dev/field-report/machine/linux-field-run.sh asks the running daemon to run its
 # Debug field checks with no window (linux/diagnostics/engine/field_run/field_run.lua, the macOS field
 # run's protocol), copies one result per step into field_run/ and prints their
 # marks; no click is needed.
@@ -71,10 +71,10 @@
 #   2026-11-25 (every line they held was also in the day log).
 #
 # USAGE (base.txt in the report names the branch and the commit it ran on):
-#   bash tools/dev/collect-linux-field-report.sh         collect and save the
+#   bash tools/dev/field-report/collect-linux-field-report.sh         collect and save the
 #     report locally: git is left alone (no update, no commit, no push), and
 #     the terminal says where the folder is, to attach to an issue
-#   bash tools/dev/collect-linux-field-report.sh --push  the maintainer's run:
+#   bash tools/dev/field-report/collect-linux-field-report.sh --push  the maintainer's run:
 #     from any branch outside a field/ branch it switches to
 #     field/linux-<today>-<branch>, derived from that branch and created when
 #     missing, updates it from its base, collects, commits and pushes
@@ -89,27 +89,27 @@ set -uo pipefail
 
 # Command substitution removes trailing LF bytes, even when they belong to a
 # directory name. Capture a sentinel and remove only that final byte afterward.
-REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && printf '%s.' "${PWD}")"
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && printf '%s.' "${PWD}")"
 REPO_ROOT="${REPO_ROOT%.}"
 # The collector keeps going after a failed step, but never without the shared
 # identifiers: a missing file stops it here.
 set -e
-# shellcheck source=../../apps/ergoptia/src/_shared/core/text/data/identifiers.sh
+# shellcheck source=../../../apps/ergoptia/src/_shared/core/text/data/identifiers.sh
 . "$REPO_ROOT/apps/ergoptia/src/_shared/core/text/data/identifiers.sh"
 # shellcheck source=field-report-git.sh
-. "$REPO_ROOT/tools/dev/field-report-git.sh"
+. "$REPO_ROOT/tools/dev/field-report/field-report-git.sh"
 # shellcheck source=linux-field-shell-checks.sh
-. "$REPO_ROOT/tools/dev/linux-field-shell-checks.sh"
+. "$REPO_ROOT/tools/dev/field-report/machine/linux-field-shell-checks.sh"
 # shellcheck source=linux-field-run.sh
-. "$REPO_ROOT/tools/dev/linux-field-run.sh"
+. "$REPO_ROOT/tools/dev/field-report/machine/linux-field-run.sh"
 # shellcheck source=field-report-steps.sh
-. "$REPO_ROOT/tools/dev/field-report-steps.sh"
+. "$REPO_ROOT/tools/dev/field-report/field-report-steps.sh"
 # shellcheck source=linux-field-diagnostics.sh
-. "$REPO_ROOT/tools/dev/linux-field-diagnostics.sh"
+. "$REPO_ROOT/tools/dev/field-report/machine/linux-field-diagnostics.sh"
 set +e
 DRIVER_ROOT="$REPO_ROOT/apps/ergoptia/src/linux"
 SHARED_LUA="$REPO_ROOT/apps/ergoptia/src/_shared"
-# shellcheck source=../lib/_generated/paths.env
+# shellcheck source=../../lib/_generated/paths.env
 . "$REPO_ROOT/tools/lib/_generated/paths.env"
 BUNDLED_HOTSTRINGS="$REPO_ROOT/$P_ERGOPTIA_HOTSTRINGS_CATALOGUE"
 
@@ -134,10 +134,10 @@ field_report_enter_branch linux
 # ======= 1/ Update from the base ===========
 # ===========================================
 
-field_report_update_from_base "${REPO_ROOT}/tools/dev/collect-linux-field-report.sh" "$@"
+field_report_update_from_base "${REPO_ROOT}/tools/dev/field-report/collect-linux-field-report.sh" "$@"
 field_report_open_folder linux
 # Every step prints its progress and heartbeat and is timed (field-report-steps.sh).
-field_steps_begin "${REPO_ROOT}/tools/dev/collect-linux-field-report.sh" linux
+field_steps_begin "${REPO_ROOT}/tools/dev/field-report/collect-linux-field-report.sh" linux
 # The daemon journal of the run window starts here.
 run_started_epoch="$(date +%s)"
 # Set by the INT/TERM trap; the remaining evidence is still collected.
@@ -238,7 +238,7 @@ driver_log_layout() {
 scrub_log() {
 	local source="$1" name
 	name="$(basename "${source}")"
-	if python3 "${REPO_ROOT}/tools/dev/field-log-scrub.py" "${source}" "${out}/${name}" \
+	if python3 "${REPO_ROOT}/tools/dev/field-report/field-log-scrub.py" "${source}" "${out}/${name}" \
 		"${BUNDLED_HOTSTRINGS}"; then
 		printf '%-28s copied (scrubbed)\n' "${name}" >> "${steps}"
 	else
@@ -304,7 +304,7 @@ finalize() {
 	# Which personal triggers share a bundled one, with both sides' flags and no
 	# replacement text: the personal file itself never travels.
 	if [ -n "${personal:-}" ]; then
-		step hotstring_collisions python3 "${REPO_ROOT}/tools/dev/hotstring-collisions.py" \
+		step hotstring_collisions python3 "${REPO_ROOT}/tools/dev/field-report/hotstring-collisions.py" \
 			"${personal}" "${BUNDLED_HOTSTRINGS}"
 	fi
 	# The daemon's own journal lines of today at warning or worse: they hold
@@ -335,7 +335,7 @@ finalize() {
 	# One verdict per TODO « To confirm on Linux » point, from the field run,
 	# the guided and probe steps and steps.txt; printed so the terminal ends on
 	# what to tick.
-	step todo_summary python3 "${REPO_ROOT}/tools/dev/field-todo-summary.py" --os linux --report "${out}"
+	step todo_summary python3 "${REPO_ROOT}/tools/dev/field-report/field-todo-summary.py" --os linux --report "${out}"
 	if [ -f "${out}/todo_summary.txt" ]; then
 		log "TODO « To confirm on Linux », one verdict per point (todo_summary.md):"
 		sed 's/^/[field-report]   /' "${out}/todo_summary.txt"
@@ -348,7 +348,7 @@ finalize() {
 	# After every step that reads the flat names: the synthesis goes to 0_main,
 	# the rest to numbered subfolders (field-report-tidy.py). Nothing writes
 	# ${steps} after this point.
-	python3 "${REPO_ROOT}/tools/dev/field-report-tidy.py" "${out}" \
+	python3 "${REPO_ROOT}/tools/dev/field-report/field-report-tidy.py" "${out}" \
 		&& log "Read first: ${out#"${REPO_ROOT}/"}/0_main/analysis.md (index in 0_main/README.md)." \
 		|| log "WARNING: the report folder could not be sorted into subfolders; it stays flat."
 
@@ -397,7 +397,7 @@ step services sh -c 'systemctl --user status --no-pager -n 0 "ergopti*"; systemc
 step proxy sh -c 'for v in HTTP_PROXY HTTPS_PROXY NO_PROXY http_proxy https_proxy all_proxy; do eval "x=\${$v:-}"; [ -n "$x" ] && echo "$v: set" || echo "$v: unset"; done; if command -v gsettings >/dev/null; then echo "gnome mode: $(gsettings get org.gnome.system.proxy mode 2>&1)"; [ "$(gsettings get org.gnome.system.proxy autoconfig-url 2>/dev/null)" = "'"''"'" ] && echo "gnome autoconfig-url: unset" || echo "gnome autoconfig-url: set"; fi'
 # Core dumps of today of the daemon's processes: named, not copied.
 step crash_dumps sh -c 'command -v coredumpctl >/dev/null || { echo "no coredumpctl"; exit 0; }; coredumpctl list --since today --no-pager 2>&1 | grep -iE "luajit|ergopti|ydotool|ollama|COMMAND|No coredumps" || echo "no core dump today"'
-# The checks that need no person (tools/dev/linux-field-shell-checks.sh).
+# The checks that need no person (tools/dev/field-report/machine/linux-field-shell-checks.sh).
 step collector_checks field_linux_checks "${REPO_ROOT}"
 # Every Ergopti daemon and helper now, before the run, every
 # FIELD_SAMPLER_SECONDS during it and after it: two daemons or a restart are
@@ -410,7 +410,7 @@ bstep permissions 30 field_linux_permissions
 bstep environment 30 field_linux_environment
 bstep service_state 30 field_linux_service_state
 bstep app_folders 60 field_linux_app_folders
-# The daemon's Debug field checks, run with no window (tools/dev/linux-field-run.sh).
+# The daemon's Debug field checks, run with no window (tools/dev/field-report/machine/linux-field-run.sh).
 # The composer check needs Ergopti's Python; running the collector is the consent.
 field_linux_ensure_python "${REPO_ROOT}" 2>&1 | tee "${out}/field_python.txt" | sed 's/^/[field-report] /'
 printf '%-28s exit=%s\n' "field_python" "${PIPESTATUS[0]}" >> "${steps}"
@@ -446,7 +446,7 @@ log "▶ guided steps: each prints its gesture here and waits for it."
 phase_started="$(date +%s)"
 FIELD_STEP_HINT="the gesture or the y, n or s answer the guided step above asks for"
 field_step_ticker_start field_guided "${out}/field_guided.txt" "${phase_started}"
-python3 "${REPO_ROOT}/tools/dev/field-guided.py" --steps "${DRIVER_ROOT}/diagnostics/data/field_guided_steps.json" \
+python3 "${REPO_ROOT}/tools/dev/field-report/field-guided.py" --steps "${DRIVER_ROOT}/diagnostics/data/field_guided_steps.json" \
 	--out "${out}" ${guided_sources[@]+"${guided_sources[@]}"} 2>&1 | tee "${out}/field_guided.txt"
 phase_status="${PIPESTATUS[0]}"
 field_step_ticker_stop

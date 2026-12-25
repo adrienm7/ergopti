@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# tools/dev/field-log-scrub.py
+# tools/dev/field-report/field-log-scrub.py
 """Copy one ErgoptiPlus log with the user's typed text removed.
 
 A field report is pushed to a public repository, and the DEBUG log the driver

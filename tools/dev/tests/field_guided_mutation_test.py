@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# tools/dev/field_guided_mutation_test.py
+# tools/dev/tests/field_guided_mutation_test.py
 """Mutation-killing tests for field-guided.py with a fake clock and fake probes."""
 
 from __future__ import annotations
@@ -20,7 +20,7 @@ from unittest import mock
 
 from script_loading_mutation_test import DEV, load_script
 
-SCRIPT = DEV / "field-guided.py"
+SCRIPT = DEV / "field-report/field-guided.py"
 MODULE = load_script(SCRIPT, "field_guided_m")
 
 PROBE = {"id": "p", "kind": "log_count", "pattern": "x"}

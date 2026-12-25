@@ -1,4 +1,4 @@
-// tools/dev/ahk-reload-scripts.cjs
+// tools/dev/ahk/ahk-reload-scripts.cjs
 
 /**
  * ==============================================================================

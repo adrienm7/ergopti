@@ -1,4 +1,4 @@
-// tools/dev/try-ahk-exit-while-opening.cjs
+// tools/dev/ahk/try-ahk-exit-while-opening.cjs
 
 /**
  * ==============================================================================
@@ -28,8 +28,8 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawn, spawnSync } = require('node:child_process');
 const { setTimeout } = require('node:timers/promises');
-const { app } = require('../lib/identifiers.cjs');
-const { STARTUP_SCRATCH_REMOVAL } = require('../test/lib/ahk-startup-fixture.cjs');
+const { app } = require('../../lib/identifiers.cjs');
+const { STARTUP_SCRATCH_REMOVAL } = require('../../test/lib/ahk-startup-fixture.cjs');
 const { DEFAULT_AHK } = require('./bench-ahk-keystroke.cjs');
 const { createDriver } = require('./bench-ahk-reload.cjs');
 const { benchmarkFixturePaths } = require('./bench-ahk-startup.cjs');

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# tools/dev/recompile_applescripts_mutation_test.py
+# tools/dev/tests/recompile_applescripts_mutation_test.py
 """Mutation-killing tests for recompile-applescripts.py.
 
 osacompile and osadecompile exist only on macOS: they are faked at
