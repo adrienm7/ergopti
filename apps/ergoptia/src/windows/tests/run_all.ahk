@@ -2152,6 +2152,14 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/menu/engine/test_manifest_loader_behaviour.ahk
 #Include unit/menu/engine/test_menu_formatting_behaviour.ahk
 #Include unit/menu/builder/test_menu_actions.ahk
+#Include unit/menu/builder/test_menu_command_rows.ahk
+#Include unit/menu/builder/test_menu_init_stages.ahk
+#Include unit/menu/builder/test_menu_init_hotstrings.ahk
+#Include unit/menu/builder/test_menu_init_layout.ahk
+#Include unit/menu/builder/test_menu_engine_rows.ahk
+#Include unit/menu/builder/test_menu_tray_globals.ahk
+#Include unit/menu/builder/test_menu_submenus_rows.ahk
+#Include unit/menu/builder/test_menu_rebuild_rows.ahk
 #Include unit/menu/engine/test_menu_counts_boundaries.ahk
 #Include unit/menu/engine/test_population_pure_behaviour.ahk
 #Include unit/menu/engine/test_manifest_menu_primitives_behaviour.ahk
@@ -2159,11 +2167,21 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/menu/engine/manifest/test_manifest_menu_caption_rules_behaviour.ahk
 #Include unit/menu/engine/manifest/test_manifest_menu_template_behaviour.ahk
 #Include unit/menu/engine/manifest/test_manifest_menu_build_behaviour.ahk
+#Include unit/menu/engine/manifest/test_manifest_menu_diagnostics_behaviour.ahk
 #Include unit/menu/engine/manifest/test_manifest_menu_frames_behaviour.ahk
 #Include unit/menu/engine/manifest/test_manifest_menu_data_frames_behaviour.ahk
 #Include unit/menu/engine/test_manifest_reader_values_behaviour.ahk
 #Include unit/menu/builder/test_reload_replay_parts_behaviour.ahk
 #Include unit/menu/builder/test_item_ref_tray_behaviour.ahk
+#Include unit/menu/engine/test_menu_helpers_edges_behaviour.ahk
+#Include unit/menu/engine/test_manifest_edges_behaviour.ahk
+#Include unit/menu/engine/test_manifest_reader_api_behaviour.ahk
+#Include unit/menu/engine/test_population_edges_behaviour.ahk
+#Include unit/menu/engine/test_startup_commands_edges_behaviour.ahk
+#Include unit/menu/engine/test_reload_replay_edges_behaviour.ahk
+#Include unit/menu/engine/test_item_ref_run_behaviour.ahk
+#Include unit/menu/engine/test_dispatcher_click_behaviour.ahk
+#Include unit/menu/engine/test_dispatcher_registry_behaviour.ahk
 #Include unit/apps/test_bundled_apps.ahk
 ; Drift gate: the staged tray root follows the manifest's top level, separators included.
 #Include meta/menu/test_top_level_drift_gate.ahk
