@@ -12,6 +12,7 @@
 local M = {}
 local LauncherHelper = require("keyboard.adapters.karabiner.lease_helper")
 local Timings = require("core.timing.engine.timings")
+local TableUtil = require("core.text.engine.table_util")
 local SELECT_FLAG = "--select-input-source"
 local SELECT_BY_NAME_FLAG = "--select-input-source-by-name"
 local UPGRADE_FLAG = "--upgrade-input-sources"
@@ -77,21 +78,17 @@ end
 --- @return table|nil environment
 --- @return string|nil reason
 function M.upgrade(replacements)
-	if type(replacements) ~= "table" or #replacements == 0 then
+	if type(replacements) ~= "table" or #replacements == 0
+		or TableUtil.count(replacements) ~= #replacements then
 		return nil, nil, nil, "invalid_entries"
 	end
-	local count = 0
-	for index, replacement in pairs(replacements) do
-		if type(index) ~= "number" or index % 1 ~= 0 or index < 1 or index > #replacements
-			or type(replacement) ~= "table" or not valid_identifier(replacement.old_id)
+	local arguments = { UPGRADE_FLAG }
+	for index = 1, #replacements do
+		local replacement = replacements[index]
+		if type(replacement) ~= "table" or not valid_identifier(replacement.old_id)
 			or not valid_identifier(replacement.new_id) then
 			return nil, nil, nil, "invalid_entries"
 		end
-		count = count + 1
-	end
-	if count ~= #replacements then return nil, nil, nil, "invalid_entries" end
-	local arguments = { UPGRADE_FLAG }
-	for _, replacement in ipairs(replacements) do
 		arguments[#arguments + 1] = replacement.old_id
 		arguments[#arguments + 1] = replacement.new_id
 	end

@@ -1010,11 +1010,32 @@
 			"reason": "The value is only the tag of log lines; no behaviour or returned value reads it."
 		},
 		{
+			"file": "{ergoptia.macos}/layouts/adapters/input_source_broker.lua",
+			"source": "local _native_state_uncertain = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The first subscriber installs the dispatcher either way, and its success clears the doubt."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/adapters/input_source_selector.lua",
+			"source": "and not identifier:find(\"\\0\", 1, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A zero byte has no pattern meaning, so a plain and a pattern search find it alike."
+		},
+		{
 			"file": "{ergoptia.macos}/layouts/adapters/installed_physical_source.lua",
 			"source": "local LOG = \"layouts.adapters.installed_physical_source\"",
 			"original": "\"layouts.adapters.installed_physical_source\"",
 			"replacement": "\"\"",
 			"reason": "The value is only the tag of log lines; no behaviour or returned value reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/adapters/installed_physical_source.lua",
+			"source": "live_owners[owner] = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the keys of the table are walked, at the final shutdown, never its values."
 		},
 		{
 			"file": "{ergoptia.macos}/layouts/adapters/keyboard_layout_files.lua",

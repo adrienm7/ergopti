@@ -72,6 +72,21 @@ helpers.describe("input source broker: subscribers", function()
 end)
 
 helpers.describe("input source broker: the native slot", function()
+	helpers.it("notifies many subscribers in name order, whatever they are called", function()
+		for round = 1, 12 do
+			local context = broker_context()
+			local seen, names = {}, {}
+			for index = 1, 15 do
+				local id = string.format("%d subscriber %d", index * 7 % 16, index * round)
+				names[index] = id
+				context.broker.subscribe(id, function() seen[#seen + 1] = id end)
+			end
+			context.native()
+			table.sort(names)
+			helpers.assert_eq(seen, names, "round " .. round)
+		end
+	end)
+
 	helpers.it("unsets nothing for a name that leaves while others stay or before any install", function()
 		local context = broker_context()
 		helpers.assert_eq(context.broker.unsubscribe("never"), true)
@@ -211,10 +226,13 @@ end)
 --- Loads the build files adapter over a scripted file system.
 --- @param filesystem table
 --- @return table files
-local function files_over(filesystem)
+--- @param warnings table|nil Receives one entry per warning.
+local function files_over(filesystem, warnings)
 	local previous = package.loaded["core.fs.adapters.file_system"]
 	package.loaded["core.fs.adapters.file_system"] = filesystem
-	package.loaded["core.logger.engine.logger"] = helpers.make_logger_stub()
+	local logger = helpers.make_logger_stub()
+	logger.warn = function(...) if warnings then warnings[#warnings + 1] = string.format(select(2, ...)) end end
+	package.loaded["core.logger.engine.logger"] = logger
 	package.loaded["layouts.adapters.keyboard_layout_files"] = nil
 	local files = require("layouts.adapters.keyboard_layout_files")
 	package.loaded["core.fs.adapters.file_system"] = previous
@@ -232,8 +250,7 @@ helpers.describe("keyboard layout build files: refusals", function()
 		for index, case in ipairs({ { nil, "x" }, { 3, "x" }, { "Rows.keylayout", "x" }, { "/.keylayout", "x" },
 			{ "/a.keylayout.bak", "x" }, { "/a_keylayout", "x" }, { "/a.keylayout", nil } }) do
 			local written, reason = files.write_new(case[1], case[2])
-			helpers.assert_eq(written, false, "case " .. index)
-			helpers.assert_type(reason, "string")
+			helpers.assert_eq({ written, reason }, { false, "a build is an absolute .keylayout path and its text" }, "case " .. index)
 		end
 		helpers.assert_eq(created, {})
 		helpers.assert_eq({ files.write_new("/a.keylayout", "t") }, { true })
@@ -244,25 +261,27 @@ helpers.describe("keyboard layout build files: refusals", function()
 		local cases = {
 			{ { false, "exists" }, "/a.keylayout already exists" },
 			{ { false, "error", "disk full" }, "disk full" },
-			{ { "yes", "error" }, nil },
+			{ { "yes", "error" }, "the build could not be created" },
 		}
 		for index, case in ipairs(cases) do
 			local files = files_over({ create_if_absent = function() return (table.unpack or unpack)(case[1]) end })
 			local written, reason = files.write_new("/a.keylayout", "t")
-			helpers.assert_eq(written, false, "case " .. index)
-			if case[2] then helpers.assert_eq(reason, case[2]) else helpers.assert_type(reason, "string") end
+			helpers.assert_eq({ written, reason }, { false, case[2] }, "case " .. index)
 		end
 	end)
 
 	helpers.it("removes only what is proven to be a regular file", function()
 		for index, answer in ipairs({ { nil, "error", "denied" }, { { mode = "file" }, "error" },
 			{ nil, "ok" }, { { mode = "directory" }, "ok" } }) do
-			local files = files_over({ classify_no_follow = function() return answer[1], answer[2], answer[3] end })
+			local warnings = {}
+			local files = files_over({ classify_no_follow = function() return answer[1], answer[2], answer[3] end }, warnings)
 			local real_remove, asked = os.remove, 0
 			os.remove = function() asked = asked + 1; return true end
 			local ran, removed, reason = pcall(files.remove, "/a.keylayout")
 			os.remove = real_remove
 			helpers.assert_eq({ ran, removed, reason, asked }, { true, false, "not a regular file", 0 }, "case " .. index)
+			helpers.assert_eq(#warnings, 1)
+			helpers.assert_contains(warnings[1], "(" .. ({ "denied", "file", "ok", "directory" })[index] .. ")", "why it is left in place")
 		end
 	end)
 

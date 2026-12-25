@@ -145,9 +145,7 @@ local function settlement_observers()
 	function owner.settle()
 		if done then return end
 		done = true
-		local pending = observers
-		observers = {}
-		for _, observer in ipairs(pending) do
+		for _, observer in ipairs(observers) do
 			local ok, failure = xpcall(observer, debug.traceback)
 			if not ok then Logger.error(LOG, "A settlement observer raised: %s", tostring(failure)) end
 		end
@@ -239,20 +237,16 @@ local function stream_handle(owner, timer, on_done, on_chunk)
 	local exit_reported, pumping = false, false
 
 	local function settle()
-		if state == "settled" then return end
 		state = "settled"
-		if pump_timer then timer.cancel(pump_timer); pump_timer = nil end
+		if pump_timer then timer.cancel(pump_timer) end
 		observers.settle()
 	end
 
 	--- Requests the stream's retirement once and keeps the pump until it settles.
 	local function request_stop()
-		if state == "prepared" or state == "settled" then return end
-		if state ~= "stopping" then
-			state = "stopping"
-			backlog = ""
-			owner:request_stop()
-		end
+		if state ~= "running" then return end
+		state = "stopping"
+		owner:request_stop()
 	end
 
 	--- Writes as much of the acknowledgement backlog as the pipe accepts.
@@ -288,10 +282,8 @@ local function stream_handle(owner, timer, on_done, on_chunk)
 			local code = state == "running" and owner:completion() or nil
 			if code ~= nil then
 				-- The child ended by itself: report it once, then retire the rest.
-				if not exit_reported then
-					exit_reported = true
-					if on_done then on_done(code, "", "") end
-				end
+				exit_reported = true
+				if on_done then on_done(code, "", "") end
 				request_stop()
 			end
 		end
@@ -310,7 +302,7 @@ local function stream_handle(owner, timer, on_done, on_chunk)
 	--- One guarded pump turn. A raising native call revokes the stream instead of
 	--- leaving the pump latched.
 	local function pump()
-		if pumping or state == "settled" then return end
+		if pumping then return end
 		pumping = true
 		local ok, failure = pcall(pump_once)
 		pumping = false

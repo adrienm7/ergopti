@@ -113,7 +113,6 @@ function M.unsubscribe(id)
 		return false
 	end
 	_dispatcher_installed = false
-	_native_state_uncertain = false
 	return true
 end
 
