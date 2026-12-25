@@ -50,7 +50,7 @@ helpers.describe("a document window closed as it opens (Linux)", function()
 		end)
 	end)
 
-	helpers.it("(document-withdrawn) by itself is announced", function()
+	helpers.it("(document-withdrawn) by itself is announced, and in the log as an error", function()
 		local endings = {
 			window = function(_, native) native.windows[1]:destroy() end,
 			view = function(_, native) native.views[1]:destroy() end,
@@ -59,6 +59,8 @@ helpers.describe("a document window closed as it opens (Linux)", function()
 		for label, ending in pairs(endings) do
 			opening("download_window", "window.present", ending, function(_, native, opened)
 				helpers.assert_eq({ opened, #native.notices }, { false, 1 }, label)
+				local errors = table.concat(Double.logged(native, "error"), "\n")
+				helpers.assert_true(errors:find("native window acquisition refused for 'download_window'", 1, true) ~= nil, label .. ": " .. errors)
 			end)
 			opening("download_window", "window.present", function(manager, native)
 				ending(manager, native)
