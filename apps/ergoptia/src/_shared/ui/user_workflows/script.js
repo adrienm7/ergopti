@@ -80,9 +80,7 @@ function _fill(text, values) {
 function applyDomStrings() {
 	document.querySelectorAll('[data-i18n]').forEach(function (el) {
 		const key = el.getAttribute('data-i18n');
-		if (_strings[key] === undefined) return;
-		if (el.tagName === 'TITLE') document.title = _strings[key];
-		else el.textContent = _strings[key];
+		if (_strings[key] !== undefined) el.textContent = _strings[key];
 	});
 	document.querySelectorAll('[data-i18n-aria-label]').forEach(function (el) {
 		el.setAttribute('aria-label', _t(el.getAttribute('data-i18n-aria-label')));
@@ -783,6 +781,7 @@ window.initData = function (data) {
 	_approved = data.approved || {};
 	_doc = data.doc || { schema_version: _catalogue.schema_version, workflows: [] };
 	applyDomStrings();
+	window.tellNamedRegions();
 	select(_doc.workflows.length > 0 ? 0 : -1);
 };
 
