@@ -83,7 +83,8 @@
 		"apps.package": "{packages}/features/apps",
 		"clipboard.package": "{packages}/services/clipboard",
 		"workflows": "{packages}/features/workflows",
-		"actions": "{packages}/features/actions"
+		"actions": "{packages}/features/actions",
+		"gestures": "{packages}/features/gestures"
 	},
 	"public_tree": ".site-static",
 	"public": [
@@ -1010,6 +1011,38 @@
 			"to": "{ergoptia.shared}/shortcuts/engine/brightness_actions_data.lua",
 			"from": ["{actions}/_generated/common/brightness_actions_data.lua"],
 			"generated": true
+		},
+		{
+			"to": "{ergoptia.shared}/gestures/engine",
+			"from": ["{gestures}/src/common"]
+		},
+		{
+			"to": "{ergoptia.windows}/gestures/engine",
+			"from": ["{gestures}/src/windows/engine"]
+		},
+		{
+			"to": "{ergoptia.windows}/gestures/adapters",
+			"from": ["{gestures}/src/windows/adapters"]
+		},
+		{
+			"to": "{ergoptia.macos}/gestures/engine",
+			"from": ["{gestures}/src/macos/engine"]
+		},
+		{
+			"to": "{ergoptia.macos}/gestures/adapters",
+			"from": ["{gestures}/src/macos/adapters"]
+		},
+		{
+			"to": "{ergoptia.linux}/gestures/engine",
+			"from": ["{gestures}/src/linux/engine"]
+		},
+		{
+			"to": "{ergoptia.linux}/gestures/adapters",
+			"from": ["{gestures}/src/linux/adapters"]
+		},
+		{
+			"to": "{ergoptia.shared}/tests/corpus/gestures",
+			"from": ["{gestures}/tests/common/unit"]
 		}
 	],
 	"independent_projects": ["apps/video", "packages/features/hotstrings-web"],

@@ -4778,6 +4778,401 @@
 			}
 		},
 		{
+			"name": "gestures",
+			"package_name": "@ergopti/gestures",
+			"kind": "package",
+			"group": "features",
+			"parent": null,
+			"dir": "packages/features/gestures",
+			"description": "Turns touchpad taps and swipes into the actions the user assigned: the shared direction, step and sensitivity rules, and each driver's reader and engine.",
+			"version": "0.0.0",
+			"published": false,
+			"install": {
+				"npm": null,
+				"reason": "Private: not published to npm yet (package.json \"private\")."
+			},
+			"platforms": {
+				"windows": {
+					"available": true,
+					"reason": null
+				},
+				"macos": {
+					"available": true,
+					"reason": null
+				},
+				"linux": {
+					"available": true,
+					"reason": null
+				},
+				"web": {
+					"available": false,
+					"reason": "A browser page receives no raw touchpad contacts, so it cannot tell a three-finger swipe from a scroll."
+				}
+			},
+			"entry": "packages/features/gestures/src/common/direction.lua",
+			"test": "npm run test:gesture-slots-single-source",
+			"where": [
+				{
+					"task": "Change how a swipe direction is decided",
+					"path": "src/common/direction.lua"
+				},
+				{
+					"task": "Change the steps of a continuous gesture",
+					"path": "src/common/incremental.lua"
+				},
+				{
+					"task": "Add a gesture case every driver must replay",
+					"path": "tests/common/unit"
+				}
+			],
+			"readme": {
+				"title": "@ergopti/gestures",
+				"summary": "Turns touchpad taps and swipes into the actions the user assigned: the shared\ndirection, step and sensitivity rules, and each driver's reader and engine.",
+				"sections": [
+					{
+						"heading": "Purpose",
+						"markdown": "Each driver reads the touchpad its own way: raw input and the precision\ntouchpad settings on Windows, the private multi-touch frames on macOS, evdev\nmulti-touch slots on Linux. This package holds those readers, the rules they\nshare (when travel is a direction, when a continuous gesture steps again, how\nsensitive a swipe is) and the engine that runs the action of each slot. The\ngesture menus and the conflict notices are views and stay in the app, and so\ndoes the catalogue of assignable actions.\n\nThe drivers still load these files from the app tree, under `gestures/` of the\nshared and per-driver folders: each is a generated mount of this package\n(manifest/paths.json `mounts`, restructure plan section 9.12), byte-identical,\nso the Lua module names, the AutoHotkey includes and the bundles are\nunchanged. Edit the files here, never a mount; `npm run gen` and the\npre-commit hook rewrite it."
+					},
+					{
+						"heading": "Public API",
+						"markdown": "The public entry is `src/common/direction.lua`, the direction classifier.\n`src/common/incremental.lua` is the step rule, `src/common/sensitivity.lua` the\nsensitivity options and `src/common/contact_join.lua` the late-finger rule.\nWindows ports the first two to AutoHotkey (`src/windows/engine/direction.ahk`,\n`incremental.ahk`) and replays the same cases. `src/<os>/engine/` and\n`src/<os>/adapters/` hold each driver's side.\n\nThe shared rules read `settings.engine.value_check` from the app's shared\ntree, and the driver engines the app's logger, settings and shortcuts modules."
+					},
+					{
+						"heading": "Data",
+						"markdown": "`src/windows/adapters/precision_touchpad_registry.toml` lists the Windows\ntouchpad settings the driver backs up and changes;\n`tools/codegen/codegen-touchpad-registry.cjs` projects it to AutoHotkey. The\nslots and their defaults are settings of the app's features manifest."
+					},
+					{
+						"heading": "Tests",
+						"markdown": "Run the module's tests from the repository root:\n\n```sh\nnpm run test:gesture-slots-single-source\n```\n\n`tests/common/unit/` holds the direction and step cases the three drivers\nreplay. `test:gesture-defaults-single-source` checks the defaults; each\ndriver's gesture tests still live in its `tests/` folder and run on its own\nsystem."
+					},
+					{
+						"heading": "How to add…",
+						"markdown": "- A direction or step rule: change `src/common/direction.lua` or\n  `incremental.lua` and its AutoHotkey port together, with a case in\n  `tests/common/unit/`.\n- A Windows touchpad setting: add it to\n  `src/windows/adapters/precision_touchpad_registry.toml`, then run\n  `npm run gen`."
+					},
+					{
+						"heading": "Competitors",
+						"markdown": "<!-- competitors:begin (generated from competitors.json) -->\n\nFacts, sources and dates live in [competitors.json](competitors.json); edit it, then\nrun `node tools/codegen/codegen-competitors-readme.cjs`.\n\n- **[BetterTouchTool](https://folivora.ai/)**, compared with BetterTouchTool 6.1247 on 2026-12-21 (macOS; proprietary, $15 one-time (2 years of updates); $25 lifetime).\n  Shared facts: [apps/ergoptia](../../../apps/ergoptia/competitors.json).\n  - Does better: A gesture can do something else in each app.\n- **[Touchégg](https://github.com/JoseExposito/touchegg)**, compared with Touchégg 2.0.18 on 2026-12-22 (Linux; open-source, free).\n  - Does better: Reads pinch gestures.\n  - Does better: Animates a window as the fingers move.\n\n<!-- competitors:end -->"
+					}
+				],
+				"examples": [
+					{
+						"section": "Tests",
+						"language": "sh",
+						"code": "npm run test:gesture-slots-single-source"
+					}
+				]
+			},
+			"translations": {
+				"fr": {
+					"description": "Transforme les tapotements et les balayages du pavé tactile en actions choisies par l’utilisateur. Le paquet réunit les règles partagées de direction, de pas et de sensibilité, ainsi que le lecteur et le moteur de chaque pilote.",
+					"sections": [
+						{
+							"heading": "Rôle",
+							"markdown": "Chaque pilote lit le pavé tactile à sa façon :\n\n- sur Windows, les entrées brutes et les réglages du pavé tactile de précision ;\n- sur macOS, les trames multipoints privées du système ;\n- sur Linux, les emplacements multipoints d’evdev.\n\nCe paquet contient ces lecteurs et les règles qu’ils partagent. Elles disent quand un déplacement devient une\ndirection, quand un geste continu avance d’un pas, et quelle est la sensibilité d’un balayage. Il contient aussi le\nmoteur qui lance l’action de chaque geste. Les menus des gestes et les avis de conflit sont des vues : ils restent\ndans l’application, comme le catalogue des actions.\n\nLes pilotes chargent encore ces fichiers depuis l’arborescence de l’application, dans le dossier `gestures/` de la\npartie partagée et de chaque pilote. Chacun de ces dossiers est un montage généré à partir de ce paquet\n(`mounts` dans manifest/paths.json, plan de restructuration, section 9.12). Comme il est identique à l’octet\nprès, les noms des modules Lua, les inclusions AutoHotkey et les bundles n’ont pas changé. Les modifications se\nfont ici, jamais dans un montage, que `npm run gen` et le hook pre-commit réécrivent."
+						},
+						{
+							"heading": "API publique",
+							"markdown": "Le point d’entrée public est `src/common/direction.lua`, qui reconnaît une direction. La règle des pas est dans\n`src/common/incremental.lua`, les choix de sensibilité dans `src/common/sensitivity.lua`. La règle du doigt posé en\nretard est dans `src/common/contact_join.lua`.\n\nWindows a sa version AutoHotkey des deux premières (`src/windows/engine/direction.ahk` et `incremental.ahk`), qui\nrejoue les mêmes cas. La partie propre à chaque pilote est dans `src/<os>/engine/` et `src/<os>/adapters/`.\n\nLes règles partagées lisent `settings.engine.value_check` dans la partie partagée de l’application. Les moteurs des\npilotes utilisent aussi ses modules de journal, de réglages et de raccourcis."
+						},
+						{
+							"heading": "Données",
+							"markdown": "`src/windows/adapters/precision_touchpad_registry.toml` liste les réglages du pavé tactile de Windows que le pilote\nsauvegarde et modifie. `tools/codegen/codegen-touchpad-registry.cjs` en écrit la version AutoHotkey. Les gestes\ndisponibles et leurs valeurs par défaut sont des réglages du manifeste des fonctions de l’application."
+						},
+						{
+							"heading": "Tests",
+							"markdown": "Les tests du module se lancent depuis la racine du dépôt :\n\n```sh\nnpm run test:gesture-slots-single-source\n```\n\n`tests/common/unit/` contient les cas de direction et de pas que les trois pilotes rejouent.\n`test:gesture-defaults-single-source` vérifie les valeurs par défaut. Les tests de gestes d’un pilote se trouvent\nencore dans son dossier `tests/` et s’exécutent sur son propre système."
+						},
+						{
+							"heading": "Comment ajouter…",
+							"markdown": "- Une règle de direction ou de pas : modifier ensemble `src/common/direction.lua` ou `incremental.lua` et sa\n  version AutoHotkey, avec un cas dans `tests/common/unit/`.\n- Un réglage du pavé tactile de Windows : l’ajouter à\n  `src/windows/adapters/precision_touchpad_registry.toml`, puis lancer `npm run gen`."
+						},
+						{
+							"heading": "Concurrents",
+							"markdown": "Les faits, leurs sources et leurs dates sont dans [competitors.json](competitors.json), et leur traduction dans [competitors.fr.json](competitors.fr.json).\n\n- **[BetterTouchTool](https://folivora.ai/)**, comparé dans sa version BetterTouchTool 6.1247, le 2026-12-21 (macOS ; propriétaire, 15 $ en une fois (2 ans de mises à jour) ; 25 $ à vie).\n  Faits communs : [apps/ergoptia](../../../apps/ergoptia/competitors.json).\n  - Fait mieux : Un geste peut faire autre chose dans chaque application.\n- **[Touchégg](https://github.com/JoseExposito/touchegg)**, comparé dans sa version Touchégg 2.0.18, le 2026-12-22 (Linux ; libre, gratuit).\n  - Fait mieux : Reconnaît le pincement.\n  - Fait mieux : Anime une fenêtre pendant que les doigts bougent."
+						}
+					]
+				}
+			},
+			"changelog": [
+				{
+					"version": "Unreleased",
+					"date": null,
+					"entries": [
+						"Created from the gestures folders of the app tree; the gesture menus and the conflict notices stay in the app."
+					]
+				}
+			],
+			"api": {
+				"style": "lua",
+				"items": [
+					{
+						"name": "axis",
+						"kind": "function",
+						"signature": "axis(dx, dy, minimum, diagonal_minimum)",
+						"description": "Classifies a displacement into the axis the swipe travelled on.",
+						"params": [
+							{
+								"name": "dx",
+								"type": "number",
+								"optional": false,
+								"description": "Horizontal displacement, positive rightward."
+							},
+							{
+								"name": "dy",
+								"type": "number",
+								"optional": false,
+								"description": "Vertical displacement, positive downward."
+							},
+							{
+								"name": "minimum",
+								"type": "number",
+								"optional": false,
+								"description": "Least Manhattan travel that is a swipe at all."
+							},
+							{
+								"name": "diagonal_minimum",
+								"type": "number",
+								"optional": false,
+								"description": "Least Manhattan travel that may be a diagonal."
+							}
+						],
+						"returns": {
+							"type": "string|nil",
+							"description": "axis \"horiz\", \"vert\" or \"diag\"; nil below the minimum."
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/gestures/src/common/direction.lua"
+					},
+					{
+						"name": "decided_axis",
+						"kind": "function",
+						"signature": "decided_axis(dx, dy, minimum, diagonal_minimum)",
+						"description": "The axis a swipe has already committed to, for a live lock: as M.axis, but\nnil while a swipe in the diagonal sector has not travelled the diagonal\nminimum. M.axis names the dominant straight axis there, which a finished\nshort swipe wants and a swipe still moving does not: locked on it, a slow\ndiagonal was counted on the wrong slot or dropped at its end, and a\ntracker that re-classified each frame restarted every time the name\nturned diagonal.",
+						"params": [
+							{
+								"name": "dx",
+								"type": "number",
+								"optional": false,
+								"description": "Horizontal displacement, positive rightward."
+							},
+							{
+								"name": "dy",
+								"type": "number",
+								"optional": false,
+								"description": "Vertical displacement, positive downward."
+							},
+							{
+								"name": "minimum",
+								"type": "number",
+								"optional": false,
+								"description": "Least Manhattan travel that is a swipe at all."
+							},
+							{
+								"name": "diagonal_minimum",
+								"type": "number",
+								"optional": false,
+								"description": "Least Manhattan travel that may be a diagonal."
+							}
+						],
+						"returns": {
+							"type": "string|nil",
+							"description": "axis \"horiz\", \"vert\" or \"diag\"; nil while undecided."
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/gestures/src/common/direction.lua"
+					},
+					{
+						"name": "name",
+						"kind": "function",
+						"signature": "name(axis, dx, dy)",
+						"description": "Names the direction of a displacement already classified on an axis.",
+						"params": [
+							{
+								"name": "axis",
+								"type": "string",
+								"optional": false,
+								"description": "\"horiz\", \"vert\" or \"diag\"."
+							},
+							{
+								"name": "dx",
+								"type": "number",
+								"optional": false,
+								"description": "Horizontal displacement, positive rightward."
+							},
+							{
+								"name": "dy",
+								"type": "number",
+								"optional": false,
+								"description": "Vertical displacement, positive downward."
+							}
+						],
+						"returns": {
+							"type": "string|nil",
+							"description": "name right, left, down, up or a horizontal_vertical diagonal."
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/gestures/src/common/direction.lua"
+					},
+					{
+						"name": "minimums_mm",
+						"kind": "function",
+						"signature": "minimums_mm(fingers, registry)",
+						"description": "The least travel, in millimetres, of a swipe of a finger count. The values\nare the [gestures] *_minimum_mm keys of the shared timings registry, one for\nevery driver (maintainer decision GSD-3 of 11 November 2026): a pair needs\nits own, since two fingers are also the native scroll.\n  as the driver read them (Timings.count(\"gestures\", key)).",
+						"params": [
+							{
+								"name": "fingers",
+								"type": "integer",
+								"optional": false,
+								"description": "Finger count, from 2."
+							},
+							{
+								"name": "registry",
+								"type": "table",
+								"optional": false,
+								"description": "{ swipe_minimum_mm, pair_swipe_minimum_mm, pair_diagonal_minimum_mm }"
+							}
+						],
+						"returns": {
+							"type": "number",
+							"description": "minimum, number diagonal_minimum"
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/gestures/src/common/direction.lua"
+					},
+					{
+						"name": "dominant",
+						"kind": "function",
+						"signature": "dominant(dx, dy)",
+						"description": "The straight direction of a displacement's dominant axis: the slot a\ndiagonal falls back to when its own slot is unbound (maintainer decision of\n11 November 2026, macOS and Linux). A tie is horizontal, as in M.axis.",
+						"params": [
+							{
+								"name": "dx",
+								"type": "number",
+								"optional": false,
+								"description": "Horizontal displacement, positive rightward."
+							},
+							{
+								"name": "dy",
+								"type": "number",
+								"optional": false,
+								"description": "Vertical displacement, positive downward."
+							}
+						],
+						"returns": {
+							"type": "string",
+							"description": "name right, left, down or up."
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/gestures/src/common/direction.lua"
+					},
+					{
+						"name": "classify",
+						"kind": "function",
+						"signature": "classify(dx, dy, minimum, diagonal_minimum)",
+						"description": "Classifies a displacement straight to its direction name.",
+						"params": [
+							{
+								"name": "dx",
+								"type": "number",
+								"optional": false,
+								"description": "Horizontal displacement, positive rightward."
+							},
+							{
+								"name": "dy",
+								"type": "number",
+								"optional": false,
+								"description": "Vertical displacement, positive downward."
+							},
+							{
+								"name": "minimum",
+								"type": "number",
+								"optional": false,
+								"description": "Least Manhattan travel that is a swipe at all."
+							},
+							{
+								"name": "diagonal_minimum",
+								"type": "number",
+								"optional": false,
+								"description": "Least Manhattan travel that may be a diagonal."
+							}
+						],
+						"returns": {
+							"type": "string|nil",
+							"description": "name The direction, or nil below the minimum."
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/gestures/src/common/direction.lua"
+					},
+					{
+						"name": "along",
+						"kind": "function",
+						"signature": "along(name, dx, dy)",
+						"description": "Signed travel of a displacement along a direction's own axis: its\nprojection on that axis, positive rightward, downward, toward right_down or\ntoward right_up. Signing a diagonal by dx + dy left the right_up/left_down\naxis to noise, since dx + dy is about zero along it.",
+						"params": [
+							{
+								"name": "name",
+								"type": "string",
+								"optional": false,
+								"description": "Direction name from M.name or M.classify."
+							},
+							{
+								"name": "dx",
+								"type": "number",
+								"optional": false,
+								"description": "Horizontal displacement, positive rightward."
+							},
+							{
+								"name": "dy",
+								"type": "number",
+								"optional": false,
+								"description": "Vertical displacement, positive downward."
+							}
+						],
+						"returns": {
+							"type": "number",
+							"description": "travel"
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/gestures/src/common/direction.lua"
+					},
+					{
+						"name": "slot",
+						"kind": "function",
+						"signature": "slot(fingers, name)",
+						"description": "The configuration slot of a swipe.",
+						"params": [
+							{
+								"name": "fingers",
+								"type": "number",
+								"optional": false,
+								"description": "Finger count of the gesture."
+							},
+							{
+								"name": "name",
+								"type": "string",
+								"optional": false,
+								"description": "Direction name from M.name or M.classify."
+							}
+						],
+						"returns": {
+							"type": "string",
+							"description": "slot swipe_<fingers>_<name>."
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/gestures/src/common/direction.lua"
+					}
+				]
+			}
+		},
+		{
 			"name": "hotstrings",
 			"package_name": "@ergopti/hotstrings",
 			"kind": "package",
@@ -39812,6 +40207,23 @@
 					"we_differ": [
 						"Ergoptia is free and open source, and its gestures, tap-holds and hotstrings also run on Windows and Linux."
 					]
+				},
+				{
+					"module": "gestures",
+					"features": [
+						{
+							"key": "touchpad-gestures",
+							"support": "yes",
+							"fact": "Maps multi-finger gestures of a trackpad or Magic Mouse to an action, for every app or one app.",
+							"source": "https://folivora.ai/features/trackpad-gestures/",
+							"checked": "2026-12-22",
+							"version": "BetterTouchTool 6.1247"
+						}
+					],
+					"they_do_better": [
+						"A gesture can do something else in each app."
+					],
+					"we_differ": []
 				}
 			]
 		},
@@ -48454,6 +48866,42 @@
 			]
 		},
 		{
+			"id": "touchegg",
+			"name": "Touchégg",
+			"url": "https://github.com/JoseExposito/touchegg",
+			"version": "Touchégg 2.0.18",
+			"version_source": "https://raw.githubusercontent.com/JoseExposito/touchegg/master/CHANGELOG.md",
+			"vendor": "José Expósito",
+			"platforms": [
+				"linux"
+			],
+			"licence": "open-source",
+			"spdx": "GPL-3.0-or-later",
+			"price": "free",
+			"source": "https://github.com/JoseExposito/touchegg",
+			"checked": "2026-12-22",
+			"modules": [
+				{
+					"module": "gestures",
+					"features": [
+						{
+							"key": "touchpad-gestures",
+							"support": "partial",
+							"fact": "Swipes of three fingers or more and pinches run an action; taps are read on a touchscreen only.",
+							"source": "https://raw.githubusercontent.com/JoseExposito/touchegg/master/README.md",
+							"version": "Touchégg 2.0.18",
+							"checked": "2026-12-22"
+						}
+					],
+					"they_do_better": [
+						"Reads pinch gestures.",
+						"Animates a window as the fingers move."
+					],
+					"we_differ": []
+				}
+			]
+		},
+		{
 			"id": "trialyzer",
 			"name": "trialyzer",
 			"url": "https://github.com/samuelxyz/trialyzer",
@@ -50200,6 +50648,7 @@
 			"A free trainer for browser and desktop.": "Un outil d’entraînement gratuit, dans le navigateur et sur ordinateur.",
 			"A free, simple text expander for Windows.": "Un logiciel d’abréviations gratuit et simple pour Windows.",
 			"A general, battle-tested rule system for any remapping on macOS, with a GUI for simple cases and a large set of importable rules.": "Un système de règles général et très éprouvé pour tout remappage sur macOS, avec une interface pour les cas simples et beaucoup de règles à importer.",
+			"A gesture can do something else in each app.": "Un geste peut faire autre chose dans chaque application.",
 			"A group of macros can be limited to some applications.": "Un groupe de macros peut être limité à certaines applications.",
 			"A key cannot be moved: it ranks layouts that already exist.": "On ne peut pas déplacer une touche : il classe des dispositions déjà connues.",
 			"A key or a shortcut can type a text or open an application.": "Une touche ou un raccourci peut écrire un texte ou ouvrir une application.",
@@ -50285,6 +50734,7 @@
 			"An optimizer that uses the graphics card to try many layouts at once.": "Un optimiseur qui utilise la carte graphique pour essayer beaucoup de dispositions à la fois.",
 			"Analysis article": "Article d’analyse",
 			"Anchored changelog; 1.0 (build 2000) ended the private beta.": "Un journal des versions avec une ancre par version ; la 1.0 (build 2000) a mis fin à la bêta privée.",
+			"Animates a window as the fingers move.": "Anime une fenêtre pendant que les doigts bougent.",
 			"Anything macOS exposes can be scripted, for people who want to build their own tools.": "Tout ce que macOS rend accessible peut être automatisé, pour qui veut fabriquer ses propres outils.",
 			"App polish": "Finitions de l’application",
 			"Apple support": "Assistance Apple",
@@ -50891,6 +51341,7 @@
 			"Raycast for Windows v2.18.1.0; Mac version not shown": "Raycast pour Windows v2.18.1.0 ; version Mac non affichée",
 			"Reading how a typing effort model is built.": "Lire comment se construit un modèle d’effort.",
 			"Reads Kalamine layouts only.": "Ne lit que les dispositions Kalamine.",
+			"Reads pinch gestures.": "Reconnaît le pincement.",
 			"Ready-made corrections and abbreviations in French and English, each family with its own switch.": "Des corrections et des abréviations toutes prêtes en français et en anglais, chaque famille avec son interrupteur.",
 			"Ready-made extensions exist, called Spoons.": "Des extensions prêtes à l’emploi existent, les Spoons.",
 			"Recommended family": "Famille recommandée",
@@ -51042,6 +51493,7 @@
 			"The weights of its score were chosen by the author of the Ergopti layout, which it also ranks.": "Les poids de sa note ont été choisis par l’auteur de la disposition Ergopti, qu’il classe aussi.",
 			"The whole result is visible beside the keyboard, with the worst pairs of each measure.": "Tout le résultat est visible à côté du clavier, avec les pires paires de chaque mesure.",
 			"Third-party listing": "Fiche d’un site tiers",
+			"Touchégg 2.0.18": "Touchégg 2.0.18",
 			"Trackpad gestures, mouse buttons and keys in the same window.": "Gestes du pavé tactile, boutons de la souris et touches dans la même fenêtre.",
 			"Tries far fewer arrangements a second than the fastest tools, such as Oxeylyzer.": "Essaie bien moins d’arrangements par seconde que les outils les plus rapides, comme Oxeylyzer.",
 			"Trigger, word boundary and case propagation rules": "Règles des déclencheurs, du début des mots et de la casse",

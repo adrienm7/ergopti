@@ -62,3 +62,19 @@ system.
 - A Windows touchpad setting: add it to
   `src/windows/adapters/precision_touchpad_registry.toml`, then run
   `npm run gen`.
+
+## Competitors
+
+<!-- competitors:begin (generated from competitors.json) -->
+
+Facts, sources and dates live in [competitors.json](competitors.json); edit it, then
+run `node tools/codegen/codegen-competitors-readme.cjs`.
+
+- **[BetterTouchTool](https://folivora.ai/)**, compared with BetterTouchTool 6.1247 on 2026-12-21 (macOS; proprietary, $15 one-time (2 years of updates); $25 lifetime).
+  Shared facts: [apps/ergoptia](../../../apps/ergoptia/competitors.json).
+  - Does better: A gesture can do something else in each app.
+- **[Touchégg](https://github.com/JoseExposito/touchegg)**, compared with Touchégg 2.0.18 on 2026-12-22 (Linux; open-source, free).
+  - Does better: Reads pinch gestures.
+  - Does better: Animates a window as the fingers move.
+
+<!-- competitors:end -->

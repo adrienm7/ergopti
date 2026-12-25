@@ -32,6 +32,7 @@ body:
         - ergotype-engine
         - format
         - generator
+        - gestures
         - hotstrings
         - hotstrings-catalog
         - hotstrings-web

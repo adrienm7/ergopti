@@ -117,9 +117,6 @@
 		"apps/ergoptia/src/_shared/diagnostics/engine/snapshot.lua": {
 			"slash": 2
 		},
-		"apps/ergoptia/src/_shared/gestures/engine/sensitivity.lua": {
-			"slash": 1
-		},
 		"apps/ergoptia/src/_shared/keyboard/engine/layers/script_chords.lua": {
 			"slash": 1
 		},
@@ -587,15 +584,6 @@
 		},
 		"apps/ergoptia/src/linux/ergopti_hotstrings.lua": {
 			"slash": 3
-		},
-		"apps/ergoptia/src/linux/gestures/engine/manager.lua": {
-			"slash": 3
-		},
-		"apps/ergoptia/src/linux/gestures/engine/mt_decoder.lua": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/linux/gestures/engine/tap_detector.lua": {
-			"slash": 1
 		},
 		"apps/ergoptia/src/linux/install/ergopti-hotstrings": {
 			"slash": 1
@@ -1406,15 +1394,6 @@
 		"apps/ergoptia/src/windows/diagnostics/ui/field_check/network_check.ahk": {
 			"slash": 1
 		},
-		"apps/ergoptia/src/windows/gestures/adapters/precision_touchpad_registry.toml": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/windows/gestures/adapters/raw_touchpad.ahk": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/windows/gestures/engine/config.ahk": {
-			"slash": 1
-		},
 		"apps/ergoptia/src/windows/hotstrings/ui/personal_toml_editor_webview.ahk": {
 			"slash": 3
 		},
@@ -2032,6 +2011,27 @@
 			"slash": 2
 		},
 		"packages/features/dictionary/src/common/engine/store.lua": {
+			"slash": 1
+		},
+		"packages/features/gestures/src/common/sensitivity.lua": {
+			"slash": 1
+		},
+		"packages/features/gestures/src/linux/engine/manager.lua": {
+			"slash": 3
+		},
+		"packages/features/gestures/src/linux/engine/mt_decoder.lua": {
+			"slash": 1
+		},
+		"packages/features/gestures/src/linux/engine/tap_detector.lua": {
+			"slash": 1
+		},
+		"packages/features/gestures/src/windows/adapters/precision_touchpad_registry.toml": {
+			"slash": 1
+		},
+		"packages/features/gestures/src/windows/adapters/raw_touchpad.ahk": {
+			"slash": 1
+		},
+		"packages/features/gestures/src/windows/engine/config.ahk": {
 			"slash": 1
 		},
 		"packages/features/hotstrings/catalog/common/catalogue/collision_allowlist.json": {

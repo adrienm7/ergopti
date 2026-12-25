@@ -589,9 +589,6 @@
 		"apps/ergoptia/src/linux/ergopti_hotstrings.lua": {
 			"app": 1
 		},
-		"apps/ergoptia/src/linux/gestures/engine/manager.lua": {
-			"lab": 1
-		},
 		"apps/ergoptia/src/linux/install/build_native_luv.sh": {
 			"app": 1
 		},
@@ -2593,18 +2590,6 @@
 		"apps/ergoptia/src/windows/diagnostics/ui/healthcheck/probes.ahk": {
 			"app": 1
 		},
-		"apps/ergoptia/src/windows/gestures/adapters/window_cycle.ahk": {
-			"app": 1
-		},
-		"apps/ergoptia/src/windows/gestures/engine/config.ahk": {
-			"app": 1
-		},
-		"apps/ergoptia/src/windows/gestures/engine/constants.ahk": {
-			"app": 1
-		},
-		"apps/ergoptia/src/windows/gestures/engine/init.ahk": {
-			"app": 3
-		},
 		"apps/ergoptia/src/windows/hotstrings/ui/personal_toml_editor_webview.ahk": {
 			"app": 1
 		},
@@ -3745,6 +3730,21 @@
 		},
 		"packages/features/apps/src/windows/bundled_app_entry.ahk": {
 			"app": 1
+		},
+		"packages/features/gestures/src/linux/engine/manager.lua": {
+			"lab": 1
+		},
+		"packages/features/gestures/src/windows/adapters/window_cycle.ahk": {
+			"app": 1
+		},
+		"packages/features/gestures/src/windows/engine/config.ahk": {
+			"app": 1
+		},
+		"packages/features/gestures/src/windows/engine/constants.ahk": {
+			"app": 1
+		},
+		"packages/features/gestures/src/windows/engine/init.ahk": {
+			"app": 3
 		},
 		"packages/features/hotstrings-web/src/web/matcher.ts": {
 			"app": 1

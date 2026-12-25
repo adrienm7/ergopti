@@ -2,14 +2,14 @@
 
 # @ergopti/gestures
 
-<!-- translates: 0 -->
+<!-- translates: f3ce5e423b71 -->
 
 Transforme les tapotements et les balayages du pavé tactile en actions choisies par l’utilisateur. Le paquet réunit
 les règles partagées de direction, de pas et de sensibilité, ainsi que le lecteur et le moteur de chaque pilote.
 
 ## Rôle
 
-<!-- translates: 0 -->
+<!-- translates: 2873998ec814 -->
 
 Chaque pilote lit le pavé tactile à sa façon :
 
@@ -30,7 +30,7 @@ font ici, jamais dans un montage, que `npm run gen` et le hook pre-commit rééc
 
 ## API publique
 
-<!-- translates: 0 -->
+<!-- translates: af98fe8cd7f3 -->
 
 Le point d’entrée public est `src/common/direction.lua`, qui reconnaît une direction. La règle des pas est dans
 `src/common/incremental.lua`, les choix de sensibilité dans `src/common/sensitivity.lua`. La règle du doigt posé en
@@ -44,7 +44,7 @@ pilotes utilisent aussi ses modules de journal, de réglages et de raccourcis.
 
 ## Données
 
-<!-- translates: 0 -->
+<!-- translates: 12c54b002f14 -->
 
 `src/windows/adapters/precision_touchpad_registry.toml` liste les réglages du pavé tactile de Windows que le pilote
 sauvegarde et modifie. `tools/codegen/codegen-touchpad-registry.cjs` en écrit la version AutoHotkey. Les gestes
@@ -52,7 +52,7 @@ disponibles et leurs valeurs par défaut sont des réglages du manifeste des fon
 
 ## Tests
 
-<!-- translates: 0 -->
+<!-- translates: 5678602dff0f -->
 
 Les tests du module se lancent depuis la racine du dépôt :
 
@@ -66,7 +66,7 @@ encore dans son dossier `tests/` et s’exécutent sur son propre système.
 
 ## Comment ajouter…
 
-<!-- translates: 0 -->
+<!-- translates: 3da95a55ce43 -->
 
 - Une règle de direction ou de pas : modifier ensemble `src/common/direction.lua` ou `incremental.lua` et sa
   version AutoHotkey, avec un cas dans `tests/common/unit/`.
