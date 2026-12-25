@@ -63,6 +63,16 @@ local function register_refusals(helpers)
 		end
 	end)
 
+	it("(toml-unreadable-header) ends the list at a header no path can be read from", function()
+		-- The decoder trims a vertical tab in a header, the line scanner reads no path from it.
+		for _, header in ipairs({ "[q\v]\nk = 1\n", "[[q\v]]\nk = 1\n" }) do
+			local source = header .. block("a") .. header:gsub("q", "r")
+			captures(source, { kind = "aot", before = header, list = block("a"), elements = {
+				{ before = header, raw = block("a"), valid = true, fields = { backend = "'a'", name = "'A'" } } } })
+			eq(edit(source, renamed(rows_of(source), 1, "Z"), "reclist-header"), (source:gsub("'A'", '"Z"')), "the list stays editable")
+		end
+	end)
+
 	it("refuses a list the decoder and the line scanner place differently", function()
 		-- The bytes the scanner finds would then not be the bytes that were decoded:
 		-- writing there would damage the file.

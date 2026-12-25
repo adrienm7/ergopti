@@ -88,11 +88,13 @@ function M.capture(source)
 	local starts = offsets(scan)
 	local result = { source = source, rows = rows, shapes = shapes, elements = {} }
 	for position, header in ipairs(scan.headers) do
-		if header.array and same(header.segments, Models.PATH) then
+		if header.array and header.segments and same(header.segments, Models.PATH) then
 			local last = #source
 			for next_index = position + 1, #scan.headers do
 				local next_header = scan.headers[next_index]
-				if same(next_header.segments, Models.PATH) or not prefix(Models.PATH, next_header.segments) then
+				-- A header no path can be read from is another table.
+				if not next_header.segments or same(next_header.segments, Models.PATH)
+					or not prefix(Models.PATH, next_header.segments) then
 					last = starts[next_header.index] - 1
 					break
 				end
