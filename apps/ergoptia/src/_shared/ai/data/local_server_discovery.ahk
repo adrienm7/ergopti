@@ -89,7 +89,7 @@ class LocalServerDiscoveryController {
 				throw TypeError("Local discovery target must be a map.")
 			Captured.Push(Target.Clone())
 		}
-		Sweep := Map("generation", 0, "fresh", Map(), "identified", Map(), "pending", Captured.Length)
+		Sweep := Map("fresh", Map(), "identified", Map(), "pending", Captured.Length)
 		HasObserver := HasMethod(OnDone, "Call")
 		PreviousCritical := Critical("On")
 		try {

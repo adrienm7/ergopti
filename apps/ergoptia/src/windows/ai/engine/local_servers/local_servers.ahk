@@ -364,7 +364,7 @@ class LocalServersOwner extends _LocalServersTimerNativeAdapter {
 		if Intent != this.RescanGeneration || Configuration != this.ConfigurationGeneration || this.Closed || A_IsSuspended
 			return false
 		Sweep := Map("source", Source, "targets", PrivateTargets,
-			"configuration", Configuration, "intent", Intent, "generation", 0, "accepted", false)
+			"configuration", Configuration, "intent", Intent, "accepted", false)
 		OnDone := Request["observer"]
 		Done := HasMethod(OnDone, "Call") ? ObjBindMethod(this, "_Done", Sweep, OnDone) : 0
 		; Registered ahead under the controller's next generation: without a
@@ -877,7 +877,7 @@ class LocalServersOwner extends _LocalServersTimerNativeAdapter {
 	}
 
 	_HeldWriteCurrent(Claim) {
-		if !(this.WriteClaim is Map) || ObjPtr(this.WriteClaim) != ObjPtr(Claim) || !this.Writing
+		if !this.Writing || !(this.WriteClaim is Map) || ObjPtr(this.WriteClaim) != ObjPtr(Claim)
 				|| Claim["generation"] != this.WriteGeneration
 				|| !this._HeldViewCurrent(Claim["held"], Claim["receipt"])
 				|| Claim["rescan"] != this.RescanGeneration || Claim["controller"] != this.Controller.Generation

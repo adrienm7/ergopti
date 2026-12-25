@@ -69,8 +69,7 @@ LocalServerFingerprintParse(Root, Order) {
 		Server := Servers.Get(Id, 0)
 		if !(Server is Map)
 			continue
-		Address := Server.Get("base_url", 0)
-		Group := (Address is String) && Groups.Has(Address) ? Groups[Address] : 0
+		Group := Groups.Get(Server.Get("base_url", 0), 0)
 		if (Group is Array) && Group.Length > 1 {
 			Rule := 0
 			if Server.Has("fingerprint") {
@@ -103,7 +102,7 @@ _LocalServerFingerprintSorted(Texts) {
 	Joined := ""
 	for Text in Texts
 		Joined .= (A_Index > 1 ? "`n" : "") . Text
-	return Joined == "" ? [] : StrSplit(Sort(Joined, "C"), "`n")
+	return StrSplit(Sort(Joined, "C"), "`n")
 }
 
 
@@ -129,11 +128,8 @@ LocalServerFingerprintIdentify(Body, Id, Identities) {
 	if !(Identity is Map)
 		return Map("server", "", "decision","unshared")
 	Root := 0
-	if Body is String {
-		try Root := JsonParse(Body)
-		catch
-			Root := 0
-	}
+	; What is not a JSON text is refused with the listings that hold no data
+	try Root := JsonParse(Body)
 	if !(Root is Map) || !(Root.Get("data", 0) is Array)
 		return Map("server", "", "decision","invalid")
 	Found := ""
