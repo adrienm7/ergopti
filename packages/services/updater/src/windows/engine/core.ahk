@@ -2287,7 +2287,7 @@ _Updater_IsAllowedManualUrl(Url) {
 	return !RegExMatch(Decoded, "(?:^|/)\.\.(?:/|$)|[\\\x00-\x1f\x7f]")
 }
 
-_Updater_OpenManualUrl(ResolveUrlFn, Request := unset, IsSuspended := unset, NotifyFn := 0, RunFn := Run) {
+_Updater_OpenManualUrl(ResolveUrlFn, Request := unset, IsSuspended := unset, NotifyFn := 0, RunFn := (Url) => Run(Url)) {
 	global UPDATER_REQUEST_ORIGIN_MANUAL
 	if !IsSet(Request)
 		Request := _Updater_NewRequestContext(UPDATER_REQUEST_ORIGIN_MANUAL, IsSuspended?)

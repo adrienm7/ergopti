@@ -166,7 +166,7 @@ families:core shortcuts/engine/utils.ahk 1
 families:core shortcuts/engine/win.ahk 18
 families:core shortcuts/engine/take_note.ahk 4
 families:core updater/engine/core.ahk 8
-families:core updater/engine/self_update.ahk 11
+families:core updater/engine/self_update.ahk 9
 families:core keyboard/engine/keys/altgr.ahk 9
 families:core keyboard/engine/keys/backspace.ahk 8
 families:core keyboard/engine/keys/capslock.ahk 10
