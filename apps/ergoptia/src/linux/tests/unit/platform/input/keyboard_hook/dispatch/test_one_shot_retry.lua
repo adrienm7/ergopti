@@ -15,8 +15,9 @@ local Engines = require("tests.support.platform.input.keyboard_hook.keyboard_hoo
 local assert_eq = helpers.assert_eq
 local A, ARM = 30, "one_shot_shift"
 
---- Runs `act(session, lease)` inside the action of a combination on A.
-local function in_action(before, act)
+--- Runs `act(session, lease)` inside the action of a combination on A, then
+--- `after(session)` while the capture still runs.
+local function in_action(before, act, after)
 	local session, ran = nil, false
 	local engine = Engines.new({ process = function(_, code, value)
 		if code ~= A or value ~= 1 then return {} end
@@ -28,7 +29,10 @@ local function in_action(before, act)
 	Dispatch.session({ engine = engine, before = function(s) session = s; before(s) end, on_tap = function()
 		local ok, err = pcall(act, session, session.hook.capture_input_owner())
 		ran, failure = true, not ok and err or nil
-	end }, function(s) s.type({ A, 1, 5000 }) end)
+	end }, function(s)
+		s.type({ A, 1, 5000 })
+		if after then after(s) end
+	end)
 	assert(ran, "the action ran")
 	if failure then error(failure, 0) end
 end
@@ -79,6 +83,29 @@ helpers.describe("one-shot lease: trying again", function()
 			assert_eq(s.armed.current(), true)
 			allowed = false
 			assert_eq(s.armed.current(), false)
+		end)
+	end)
+end)
+
+helpers.describe("one-shot lease: outside its action", function()
+	helpers.it("asks the engine for nothing once the action is over", function()
+		local lease
+		in_action(function() end, function(_, granted) lease = granted end, function(s)
+			assert(s.hook.isRunning())
+			assert_eq({ s.hook.arm_one_shot(lease), s.armed == nil, s.cleared == nil }, { false, true, true })
+		end)
+	end)
+
+	helpers.it("takes the arm back when the engine was replaced while it was published", function()
+		in_action(function(s)
+			s.on.issuer.arm_one_shot = function(base, ...)
+				local published = base(...)
+				assert(s.hook.set_remapper(Engines.new()))
+				return published
+			end
+		end, function(s, lease)
+			assert_eq({ s.hook.arm_one_shot(lease), s.cleared }, { false, 1 })
+			assert_eq(s.hook.input_owner_current(lease), false)
 		end)
 	end)
 end)
