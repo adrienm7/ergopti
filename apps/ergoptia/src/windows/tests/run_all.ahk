@@ -2324,6 +2324,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/menu/builder/test_language_rows.ahk
 #Include unit/dictionary/test_dictionary.ahk
 #Include unit/dictionary/test_dictionary_layer.ahk
+#Include unit/dictionary/test_dictionary_layer_sync.ahk
 #Include unit/dictionary/test_dictionary_menu_rows.ahk
 #Include unit/hotstrings/engine/engine/test_reminder.ahk
 #Include unit/hotstrings/engine/engine/test_injection_plan.ahk
