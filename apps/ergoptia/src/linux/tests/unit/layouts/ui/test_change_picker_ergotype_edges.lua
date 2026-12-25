@@ -332,6 +332,41 @@ helpers.describe("typing trainer bridge: the daemon's own ports", function()
 	end)
 end)
 
+helpers.describe("typing trainer bridge: an answer that cannot be prepared", function()
+	--- Asks for ready with an encoder that fails; `page_gone` closes the page meanwhile.
+	--- @return table outcome { handled, errors, scripts }
+	local function ready_with(encode, page_gone)
+		local Json = require("core.text.engine.json")
+		local live, real, handled = true, Json.encode, nil
+		local Bridge, state, record = trainer({ page_current = function() return live end })
+		state.layout_emulation.status = function() live = not page_gone; return {} end
+		Json.encode = encode
+		local ok, errors = pcall(lines_of, "error", function() handled = Bridge.on_message("ready", state, CONTEXT).handled end)
+		Json.encode = real
+		assert(ok, errors)
+		return { handled, errors, #record.scripts }
+	end
+
+	helpers.it("reports a payload the encoder refuses, unless its page closed first", function()
+		for label, encode in pairs({ raises = function() error("not JSON") end, empty = function() return nil end }) do
+			helpers.assert_eq(ready_with(encode, false), { false, 1, 0 }, label)
+			helpers.assert_eq(ready_with(encode, true), { false, 0, 0 }, label .. ", page gone")
+		end
+	end)
+
+	helpers.it("runs no corpus in a page that closes as the corpus arrives", function()
+		local asked, done = 0, nil
+		local Bridge, state, record = trainer({
+			-- The page answers the message and the arrival, then it is gone.
+			page_current = function() asked = asked + 1; return asked <= 2 end,
+			registry = { studio_corpus = function(_, callback) done = callback end },
+		})
+		Bridge.on_message({ action = "studio_corpus", request = 1, id = "fr" }, state, CONTEXT)
+		helpers.assert_eq(lines_of("error", function() done(true, "TABLES") end), 1, "the tables were not run")
+		helpers.assert_eq(record.scripts, {})
+	end)
+end)
+
 helpers.describe("layout change log lines", function()
 	helpers.it("opens and closes the extension reload", function()
 		local state = daemon()
