@@ -111,6 +111,17 @@ helpers.describe("a window asked for again from inside its own end (Linux)", fun
 		end)
 	end)
 
+	helpers.it("keeps a document's timer while its window is still there after a stop", function()
+		Double.with(nil, function(manager, native)
+			open(native, DOCUMENT)
+			native.views[1].on_load_changed(native.views[1], "STARTED")
+			native.on["view.destroy"] = function() return false end
+			helpers.assert_eq({ manager.shutdown(), #Double.calls(native, "timer.cancel") }, { false, 0 })
+			native.on["view.destroy"] = nil
+			helpers.assert_eq({ manager.shutdown(), #Double.calls(native, "timer.cancel") }, { true, 1 })
+		end)
+	end)
+
 	helpers.it("owes nothing more when a part ends again after it", function()
 		Double.with(nil, function(manager, native)
 			open(native, DOCUMENT)
