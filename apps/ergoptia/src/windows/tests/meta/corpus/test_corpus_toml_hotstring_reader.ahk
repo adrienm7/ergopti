@@ -22,7 +22,7 @@
 
 
 
-global _CTHR_VECTOR_COUNT := 55
+global _CTHR_VECTOR_COUNT := 60
 global _CTHR_NO_VERDICT_COUNT := 18
 
 ; None is decided: which rule the drivers share is a maintainer call.

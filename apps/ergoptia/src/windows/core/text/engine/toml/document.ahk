@@ -38,6 +38,23 @@ global _TOML_ParseRepeatOwners := Map("document", Map(), "flat", Map())
 ; reads it instead of a copy.
 global TOML_SHARED_PARSE_ENTRIES := 4
 
+/**
+ * Spells each carriage return that stands alone as a line feed. It ends a line
+ * for every TOML reader of the project: read as part of its line, it glued the
+ * setting before it to the one after it. The text keeps its length, so a
+ * position in one is a position in the other.
+ * @param {String} Text TOML source.
+ * @returns {String} The text, unchanged when it holds none.
+ */
+TOML_LoneReturnsAsLineFeeds(Text) {
+	return InStr(Text, "`r", true) ? RegExReplace(Text, "\r(?!\n)", "`n") : Text
+}
+
+/** Returns the line break that ends a text, or "" when none does. */
+_TOML_FinalLineBreak(Text) {
+	return RegExMatch(Text, "(?:\r\n|\r|\n)\z", &Ending) ? Ending[0] : ""
+}
+
 /** Returns a case-sensitive semantic table without native configuration effects. */
 _TOML_DocumentTable() {
 	Table := Map()
@@ -383,6 +400,9 @@ _TOML_ParseDocumentRecords(Source, &Records, &Physical) {
 	static Patterns := _TOML_DocumentSimpleMemberPatterns()
 	if SubStr(Source, 1, 1) == Chr(0xFEFF)
 		Source := SubStr(Source, 2)
+	; Records are found in the text whose line breaks all end in a line feed, and
+	; their physical text is cut from the exact source at the same positions.
+	Exact := Source, Source := TOML_LoneReturnsAsLineFeeds(Source)
 	Root := _TOML_DocumentTable(), Current := Root, CurrentPath := [], NativeSection := ""
 	Declared := Map(), Dotted := Map(), Arrays := Map(), Sealed := Map()
 	Records := [], Physical := [], Position := 1
@@ -392,7 +412,7 @@ _TOML_ParseDocumentRecords(Source, &Records, &Physical) {
 		; blank runs the writers render between sections.
 		if SubStr(Source, Position, 1) == Chr(10) {
 			Position += 1
-			Physical.Push({ Kind: "trivia", Section: NativeSection, Text: Chr(10) })
+			Physical.Push({ Kind: "trivia", Section: NativeSection, Text: SubStr(Exact, Start, 1) })
 			continue
 		}
 		; A one-line assignment of simple tokens, nearly every line of a
@@ -408,14 +428,14 @@ _TOML_ParseDocumentRecords(Source, &Records, &Physical) {
 		}
 		if Simple {
 			Position := LineEnd ? LineEnd + 1 : LineStop
-			RawRecord := SubStr(Source, Start, Position - Start)
+			RawRecord := SubStr(Exact, Start, Position - Start)
 			KeyText := Assignment["key"], Raw := Assignment["value"]
 			_TOML_DocumentAssign(Current, CurrentPath, NativeSection, KeyText, Raw, RawRecord,
 				Declared, Dotted, Arrays, Sealed, Records, Physical)
 			continue
 		}
 		Record := _TOML_DocumentToken(Source, &Position, Chr(10))
-		RawRecord := SubStr(Source, Start, Position - Start)
+		RawRecord := SubStr(Exact, Start, Position - Start)
 		if Record == "" {
 			Physical.Push({ Kind: "trivia", Section: NativeSection, Text: RawRecord })
 			continue
@@ -1503,7 +1523,7 @@ TOML_BuildConfigDocumentCandidate(Source, Updates, Prefixes, ExpectedSnapshot :=
 					KeyParts := TOML_ParseKeyPath(KeyText, true)
 					Append((KeyParts.Length == 1 ? TOML_RenderKey(KeyParts[1]) : KeyText) . " = "
 						. TOML_RenderValue(Desired["value"])
-						. (TOML_EndsWithLineBreak(PhysicalRecord.Text) ? "`n" : ""))
+						. _TOML_FinalLineBreak(PhysicalRecord.Text))
 				}
 				if AfterRecord.Has(RecordIndex)
 					for Text in AfterRecord[RecordIndex]
@@ -1514,7 +1534,7 @@ TOML_BuildConfigDocumentCandidate(Source, Updates, Prefixes, ExpectedSnapshot :=
 	}
 	Flush(Current)
 	for Identity, Entries in NewTables {
-		Append("[" . Identity . "]`n")
+		Append("[" . Identity . "]" . "`n")
 		for Text in Entries
 			Append(Text)
 	}

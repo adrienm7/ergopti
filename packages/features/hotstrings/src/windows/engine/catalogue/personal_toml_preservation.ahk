@@ -257,7 +257,7 @@ _PersonalTomlPreserveModel(Source, Data, Order) {
 					Current.Foreign := true
 			}
 		}
-		LineIndex += StrSplit(Row.Text, "`n").Length - 1
+		LineIndex += StrSplit(TOML_LoneReturnsAsLineFeeds(Row.Text), "`n").Length - 1
 	}
 	for Name, Group in Groups {
 		if !DesiredSections.Has(Name) {

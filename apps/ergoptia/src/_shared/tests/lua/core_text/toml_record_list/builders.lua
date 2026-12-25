@@ -87,6 +87,19 @@ function M.edit(source, desired, path)
 	return Records.apply(operation, source, source), operation
 end
 
+--- Runs an action while the decoder reads one text as another. The last checks
+--- of this owner are there for a decoder and a line scanner that disagree.
+--- @param text string Text the decoder misreads.
+--- @param as string Text it decodes in its place.
+--- @param action function
+function M.misread(text, as, action)
+	local decode = LeafRows.decode_source
+	LeafRows.decode_source = function(source) return decode(source == text and as or source) end
+	local okay, detail = pcall(action)
+	LeafRows.decode_source = decode
+	if not okay then error(detail, 0) end
+end
+
 --- Runs one complete acknowledged save.
 --- @param source string
 --- @param desired table
