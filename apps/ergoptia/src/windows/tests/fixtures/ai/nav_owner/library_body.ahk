@@ -1,4 +1,4 @@
-﻿; tests/fixtures/ai/nav_owner_library_body.ahk
+﻿; tests/fixtures/ai/nav_owner/library_body.ahk
 
 ; ==============================================================================
 ; MODULE: Navigation Owner Library Child
@@ -10,7 +10,7 @@
 
 #Requires AutoHotkey v2.0
 
-#Include %A_LineFile%\..\nav_owner_library_standins.ahk
+#Include %A_LineFile%\..\library_standins.ahk
 
 
 

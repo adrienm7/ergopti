@@ -17,4 +17,4 @@ for _LNLL_Row in [["unloaded", "a library that lacks a part is released"], ["iss
 	["outside", "a direct registration is uncertain"], ["stop", "a stop needs the retained lifetime"],
 	["diagnostic", "a stop with a diagnostic releases"], ["started", "a start registers or raises"]]
 	Test("native library lifetime: " . _LNLL_Row[2] . " (nav-owner-library)",
-		_LOCH_Verdict.Bind(_LNLL_Row[1], "LLM_NavEventOwner_RefreshTerminalRoutes", "nav_owner_library_body.ahk"))
+		_LOCH_Verdict.Bind(_LNLL_Row[1], "LLM_NavEventOwner_RefreshTerminalRoutes", "nav_owner\library_body.ahk"))

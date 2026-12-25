@@ -107,12 +107,14 @@ _LNTE_StepFails(Step, Answer, Told, State) {
 	_LNAF_AssertReported(Step[3] . Told, Step[1] . " names itself")
 	AssertTrue(_LLM_NavEventOwnerStarted == false, "an ambiguous owner is not trusted")
 }
-for Step in _LNTE_Steps() {
+_LNTE_RegisterStep(Step) {
 	Test("LLM nav event owner edges: a failing " . Step[1] . " is told by name",
-		((Case_, *) => _LNAF_WithOwner(Case_)).Bind(_LNTE_StepFails.Bind(Step, Error("step failed"), " raised an error: step failed")))
+		(*) => _LNAF_WithOwner(_LNTE_StepFails.Bind(Step, Error("step failed"), " raised an error: step failed")))
 	Test("LLM nav event owner edges: a refused " . Step[1] . " is told by name",
-		((Case_, *) => _LNAF_WithOwner(Case_)).Bind(_LNTE_StepFails.Bind(Step, 0, " was not acknowledged")))
+		(*) => _LNAF_WithOwner(_LNTE_StepFails.Bind(Step, 0, " was not acknowledged")))
 }
+for Step in _LNTE_Steps()
+	_LNTE_RegisterStep(Step)
 
 ; A profile key whose selection keeps failing is given up, and says so.
 _LNTE_ProfileGivenUp(State) {

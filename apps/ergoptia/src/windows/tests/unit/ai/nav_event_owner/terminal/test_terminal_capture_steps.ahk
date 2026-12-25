@@ -16,4 +16,4 @@ for _LNKV_Row in [["mode", "the number row has three choices"], ["rows", "ten di
 	["selected", "no step follows a changed layout"], ["completed", "a recipe identity serves once"],
 	["closed", "a scope closes once"]]
 	Test("terminal capture: " . _LNKV_Row[2] . " (nav-owner-capture)",
-		_LOCH_Verdict.Bind(_LNKV_Row[1], "LLM_NavEventOwner_RefreshTerminalRoutes", "nav_owner_capture_body.ahk"))
+		_LOCH_Verdict.Bind(_LNKV_Row[1], "LLM_NavEventOwner_RefreshTerminalRoutes", "nav_owner\capture_body.ahk"))
