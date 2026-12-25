@@ -524,10 +524,11 @@ Icons: `exports.macos.icon` names a square PNG (16, 32, 64, 128, 256, 512 or
 the same). Each variant gets `Resources/<internal>.icns`, holding the PNG as
 the element of its size, and its `KLInfo_` entry names it (`ICNS`,
 `TISIconIsTemplate` false), as the shipped Ergopti bundles do; a single
-`.keylayout` gets `<internal>.icns` beside it. The page and the CLI pass the PNG
+`.keylayout` gets `<internal>.icns` beside it. The CLI passes the PNG
 bytes in; the compiler reads only the PNG header and refuses a missing file,
 another format or an unsupported size (`source_icon_missing`, `source_icon_png`,
-`source_icon_size`). Without an icon macOS shows its generic layout icon and the
+`source_icon_size`). The editor page holds the source alone, so it exports without the icons it names and
+reports each as omitted (`source_icon_missing`); the CLI refuses a file it cannot read. Without an icon macOS shows its generic layout icon and the
 report says so. The image is the user's: the generator draws none.
 
 ### Emulation of what no `.keylayout` holds

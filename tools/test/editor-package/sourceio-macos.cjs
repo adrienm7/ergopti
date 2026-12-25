@@ -128,30 +128,6 @@ test('a preserved import downloads unchanged, never as a bundle', () => {
 	);
 });
 
-test('a single .keylayout is zipped with its icon when it has one', async () => {
-	// The page passes no icon bytes yet: the exporter gets them here, as its
-	// interface takes them (a 16 × 16 PNG header is all it reads).
-	const png = new Uint8Array(24);
-	png.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13, 0x49, 0x48, 0x44, 0x52]);
-	png[19] = 16;
-	png[23] = 16;
-	const doc = structured();
-	doc.exports.macos = { format: 'iso', icon: 'demo.png' };
-	const real = Compiler.exportMacos;
-	const download = await withFields(
-		Compiler,
-		{
-			exportMacos: (source, tables, format) => real(source, tables, format, { 'demo.png': png })
-		},
-		() => IO.macosDownload(doc)
-	);
-	assert.equal(download.filename, 'demo.zip');
-	assert.equal(download.mime, 'application/zip');
-	const files = unzip(download.bytes);
-	assert.deepEqual([...files.keys()], ['demo.keylayout', 'demo.icns']);
-	assert.equal(files.get('demo.icns').toString('latin1', 0, 4), 'icns');
-});
-
 test('a lone file that is no text is not handed over as text', async () => {
 	const bytes = Uint8Array.of(1, 2, 3);
 	const files = [{ path: 'demo.icns', bytes, encoding: 'binary' }];
