@@ -236,6 +236,31 @@ function plans() {
 	);
 }
 
+/** A folder whose name only starts like another follows none of that folder's rules. */
+function neighbours() {
+	const unclassified = ['unclassified path', { full: true }];
+	for (const folder of [
+		rel('github') + 'x',
+		'manifestx',
+		rel('docs') + 'x',
+		rel('agents') + 'x',
+		'.claudex',
+		'.huskyx',
+		rel('tools') + 'x'
+	]) {
+		gives(folder + '/a.lua', 'unclassified', ALL, ...unclassified);
+		siteSays(folder + '/a.lua', true, 'unclassified path');
+	}
+	for (const folder of [rel('tools.ci') + 'x', rel('tools.lib') + 'x']) {
+		gives(folder + '/a.cjs', 'tools', [], 'Common only');
+		siteSays(folder + '/a.cjs', false, 'not run by the site jobs');
+	}
+	const outside = 'the application outside its driver trees';
+	gives(expand('{ergoptia.docs}') + 'x/a.lua', 'application', [], outside);
+	gives(`${APP}/linux-tools/a.sh`, 'application', [], outside);
+	siteSays(rel('site') + 'x/a.js', true, 'unclassified path');
+}
+
 function helpers() {
 	assert.deepEqual(Impact.namesOf('a/b/c.lua'), ['a/b/c.lua', 'a/b']);
 	assert.deepEqual(Impact.namesOf('a.lua'), ['a.lua']);
@@ -358,6 +383,7 @@ tools();
 packages();
 siteChain();
 plans();
+neighbours();
 helpers();
 textReads();
 npmScripts();

@@ -5,6 +5,9 @@
 			"lane": "node",
 			"mutate": ["{tools}/ci/*.cjs"],
 			"tests": [
+				"{tools.test}/test-managed-ollama-no-cloud.cjs",
+				"{tools.test}/test-ahk-e2e-manifest.cjs",
+				"{tools.test}/test-native-http-clock-evidence.cjs",
 				"{tools.test}/test-change-impact-command.cjs",
 				"{tools.test}/test-change-impact-repository.cjs",
 				"{tools.test}/test-plan-summary.cjs",
