@@ -149,6 +149,15 @@ local function copy_cases(helpers)
 		helpers.assert_eq(Fixture.typed(after, {}, 18), "1")
 	end)
 
+	-- The reader takes signed numbers, but the format counts its keyMaps from 0.
+	helpers.it("numbers the copies from 0 in a file whose keyMaps are all below it", function()
+		local before = Fixture.file():gsub('(%a*[iI]ndex=")(%d)"', function(head, digit) return head .. (tonumber(digit) - 9) .. '"' end)
+		local after = applied(helpers, before).text
+		helpers.assert_contains(after, '<keyMapSelect mapIndex="0"><modifier keys="command"/></keyMapSelect>')
+		helpers.assert_contains(after, '\n    <keyMap index="0">' .. Fixture.maps()[0] .. "</keyMap>")
+		helpers.assert_eq({ Fixture.typed(after, {}, 18), Fixture.typed(after, { command = true }, 18) }, { "1", "!" })
+	end)
+
 	helpers.it("copies the one keyMap the shortcuts and AltGr share, or none", function()
 		local levels = '<keyMapSelect mapIndex="1"><modifier keys="anyShift"/></keyMapSelect><keyMapSelect mapIndex="2"><modifier keys="caps"/></keyMapSelect>'
 			.. '<keyMapSelect mapIndex="3"><modifier keys="anyShift caps"/></keyMapSelect>'
