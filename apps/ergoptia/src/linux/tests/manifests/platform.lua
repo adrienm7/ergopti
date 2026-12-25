@@ -107,6 +107,7 @@ return {
 	"tests.unit.platform.input.keyboard_hook.state.test_press_records",
 	"tests.unit.platform.input.keyboard_hook.state.test_queue_recovery",
 	"tests.unit.platform.input.keyboard_hook.state.test_recovered_state",
+	"tests.unit.platform.input.keyboard_hook.state.test_shared_wire",
 	"tests.unit.platform.input.keyboard_hook.state.test_small_promises",
 	"tests.unit.platform.input.keyboard_hook.state.test_source_receipts",
 	"tests.unit.platform.input.uinput_writer.test_channel_lifecycle",
