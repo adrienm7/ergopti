@@ -10,6 +10,7 @@
 local helpers = require("tests.helpers")
 local Fixture = require("tests.support.log_transport_fixture")
 local Driver = require("tests.support.core.logger.transport_driver")
+local without_luasocket = require("tests.support.core.logger.without_luasocket")
 
 local each, with_bootstrap = Driver.each, Driver.with_bootstrap
 
@@ -91,10 +92,12 @@ helpers.describe("log transport failed exchange", function()
 			helpers.assert_eq({ context:start() }, { false, "bootstrap UDP construction failed: " .. case[2] })
 		end)
 		helpers.with_fresh_modules({ "socket" }, function()
-			each({ { false }, { {} }, { { udp = 5 } } }, function(context, case)
-				package.loaded["socket"] = case[1]
-				context.options.bootstrap_socket_factory = nil
-				helpers.assert_eq({ context:start() }, { false, "LuaSocket UDP bootstrap capability is unavailable" })
+			without_luasocket(function()
+				each({ { false }, { {} }, { { udp = 5 } } }, function(context, case)
+					package.loaded["socket"] = case[1]
+					context.options.bootstrap_socket_factory = nil
+					helpers.assert_eq({ context:start() }, { false, "LuaSocket UDP bootstrap capability is unavailable" })
+				end)
 			end)
 			each({ {} }, function(context)
 				with_bootstrap(context, {})

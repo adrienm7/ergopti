@@ -2814,29 +2814,6 @@
 		"apps/ergoptia/src/linux/tests/unit/ai/engine/prediction/test_unicode_trigger_deletion.lua": {
 			"long_function": 1
 		},
-		"apps/ergoptia/src/linux/tests/unit/ai/engine/remote/test_api_access_token.lua": {
-			"long_function": 2
-		},
-		"apps/ergoptia/src/linux/tests/unit/ai/engine/remote/test_api_entries.lua": {
-			"duplicate_block": 2,
-			"long_file": 3,
-			"long_function": 1
-		},
-		"apps/ergoptia/src/linux/tests/unit/ai/engine/remote/test_api_entries_retired_provider.lua": {
-			"duplicate_block": 1,
-			"long_function": 1
-		},
-		"apps/ergoptia/src/linux/tests/unit/ai/engine/remote/test_api_entries_secret_service.lua": {
-			"duplicate_block": 2,
-			"long_file": 1,
-			"long_function": 2
-		},
-		"apps/ergoptia/src/linux/tests/unit/ai/engine/remote/test_api_entry_names_vectors.lua": {
-			"duplicate_block": 1
-		},
-		"apps/ergoptia/src/linux/tests/unit/ai/engine/remote/test_api_key_migration.lua": {
-			"long_function": 1
-		},
 		"apps/ergoptia/src/linux/tests/unit/ai/engine/remote/api_remote/test_api_remote.lua": {
 			"duplicate_block": 3,
 			"long_function": 3
@@ -2860,6 +2837,29 @@
 		},
 		"apps/ergoptia/src/linux/tests/unit/ai/engine/remote/api_remote/test_api_remote_thinking_off.lua": {
 			"duplicate_block": 1,
+			"long_function": 1
+		},
+		"apps/ergoptia/src/linux/tests/unit/ai/engine/remote/test_api_access_token.lua": {
+			"long_function": 2
+		},
+		"apps/ergoptia/src/linux/tests/unit/ai/engine/remote/test_api_entries.lua": {
+			"duplicate_block": 2,
+			"long_file": 3,
+			"long_function": 1
+		},
+		"apps/ergoptia/src/linux/tests/unit/ai/engine/remote/test_api_entries_retired_provider.lua": {
+			"duplicate_block": 1,
+			"long_function": 1
+		},
+		"apps/ergoptia/src/linux/tests/unit/ai/engine/remote/test_api_entries_secret_service.lua": {
+			"duplicate_block": 2,
+			"long_file": 1,
+			"long_function": 2
+		},
+		"apps/ergoptia/src/linux/tests/unit/ai/engine/remote/test_api_entry_names_vectors.lua": {
+			"duplicate_block": 1
+		},
+		"apps/ergoptia/src/linux/tests/unit/ai/engine/remote/test_api_key_migration.lua": {
 			"long_function": 1
 		},
 		"apps/ergoptia/src/linux/tests/unit/ai/engine/remote/test_api_test_admission.lua": {
