@@ -109,8 +109,8 @@ end
 --- @param path string Candidate asset path.
 --- @return boolean readable
 local function regular_file_exists(path)
-	local called, stream = pcall(require("core.fs.engine.regular_file_reader").open_source, path)
-	if not called or not stream then return false end
+	local _, stream = pcall(require("core.fs.engine.regular_file_reader").open_source, path)
+	-- Nothing opened, or a reason in its place, closes nothing.
 	local closed, acknowledged = pcall(function() return stream:close() end)
 	return closed and acknowledged == true
 end
@@ -184,7 +184,6 @@ end
 --- @param path string Full path to the file.
 --- @return string The file content, or empty string if unreadable.
 local function read_file(path)
-	if type(path) ~= "string" or path == "" then return "" end
 	return require("core.fs.engine.regular_file_reader").read_source(path) or ""
 end
 
@@ -209,7 +208,6 @@ function M.build_injected_html(assets_dir, html_name)
 	local function reject_asset(kind, reference)
 		asset_error = string.format("%s '%s' is remote or unreadable", kind, reference)
 		Logger.error(LOG, "%s", asset_error)
-		return ""
 	end
 
 	local function is_remote(reference)
@@ -229,7 +227,7 @@ function M.build_injected_html(assets_dir, html_name)
 			or attrs:match("[Rr][Ee][Ll]%s*=%s*'([^']*)'")
 			or attrs:match('[Rr][Ee][Ll]%s*=%s*([^%s>]+)')
 		if not rel or rel:lower() ~= "stylesheet" then
-			return "<link" .. attrs .. ">"
+			return nil -- Kept as written.
 		end
 		local href = attrs:match('href%s*=%s*"([^"]+)"')
 			or attrs:match("href%s*=%s*'([^']+)'")
@@ -248,7 +246,7 @@ function M.build_injected_html(assets_dir, html_name)
 		local src = attrs:match('[Ss][Rr][Cc]%s*=%s*"([^"]+)"')
 			or attrs:match("[Ss][Rr][Cc]%s*=%s*'([^']+)'")
 		if not src then
-			return "<script" .. attrs .. "></script>"
+			return nil -- Kept as written.
 		end
 		if is_remote(src) then return reject_asset("Script", src) end
 		local js = read_file(assets_dir .. "/" .. strip_asset_query(src))
@@ -279,8 +277,8 @@ function M.native_nonce()
 	local read, random = pcall(handle.read, handle, 18)
 	local closed, close_ack = pcall(handle.close, handle)
 	if not read or type(random) ~= "string" or #random ~= 18 or not closed or close_ack ~= true then return nil end
-	local ok, Base64 = pcall(require, "core.lifecycle.engine.compat.base64")
-	if not ok or type(Base64.encode) ~= "function" then return nil end
+	local _, Base64 = pcall(require, "core.lifecycle.engine.compat.base64")
+	-- Without the codec, its place holds a reason, which encodes nothing.
 	local encoded, nonce = pcall(Base64.encode, random)
 	return encoded and type(nonce) == "string" and #nonce == 24 and nonce or nil
 end
@@ -349,10 +347,9 @@ function M.build_i18n_boot_script(locales_dir, active_locale, strings)
 	end
 
 	local Json = require("core.text.engine.json")
+	local function literal(value) return (Json.encode(value):gsub("<", "\\u003c")) end
 	return string.format(
-		'<script>window.__i18n_base=%s;window._i18n_locale=%s;%s</script>',
-		Json.encode(base):gsub("<", "\\u003c"), Json.encode(active_locale):gsub("<", "\\u003c"), seed
-	)
+		'<script>window.__i18n_base=%s;window._i18n_locale=%s;%s</script>', literal(base), literal(active_locale), seed)
 end
 
 --- Injects the i18n boot script into the HTML <head> tag.
@@ -380,8 +377,6 @@ end
 --- @param strings table|nil Catalogue seeded into the page (see build_i18n_boot_script).
 --- @return string Complete HTML string ready for webkit_web_view_load_html().
 function M.build_app_html(driver_root, app_name, active_locale, strings)
-	active_locale = active_locale or "fr"
-
 	local ui_root    = M.resolve_ui_root(driver_root)
 	if ui_root == "" then
 		return "<html><body><h1>Error: _shared/ui/ not found</h1></body></html>"
@@ -405,7 +400,7 @@ function M.build_app_html(driver_root, app_name, active_locale, strings)
 	local reading_head, reading_err = Reading.head_fragment(reading, ui_root .. "/fonts", read_bytes)
 	if reading_head == nil then
 		Logger.error(LOG, "%s is built in the default font: %s.", app_name, tostring(reading_err))
-		reading_head = Reading.head_fragment({ font = "default", spacing = reading.spacing }, ui_root .. "/fonts", read_bytes)
+		reading_head = Reading.head_fragment({ font = "default", spacing = reading.spacing })
 	end
 	html = html:gsub("(<head[^>]*>)", function(tag) return tag .. reading_head end, 1)
 	html = html:gsub("(<head[^>]*>)", function(tag)
