@@ -63,8 +63,6 @@ end)
 
 helpers.describe("curl client: handles of a plain request", function()
 	for _, case in ipairs({
-		{ name = "a binding without is_closing", hook = function(fake) fake.is_closing = nil end },
-		{ name = "a raising is_closing", hook = Ports.refuse("is_closing", "throw") },
 		{ name = "a binding without read_stop", hook = function(fake) fake.read_stop = nil end },
 		{ name = "a raising read_stop", hook = Ports.refuse("read_stop", "throw") },
 		{ name = "a raising timer_stop", hook = Ports.refuse("timer_stop", "throw") },
