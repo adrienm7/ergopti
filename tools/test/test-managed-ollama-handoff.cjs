@@ -19,7 +19,6 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const crypto = require('node:crypto');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -29,90 +28,12 @@ const Handoff = require('../ci/managed-ollama-handoff.cjs');
 const { API_PAGE_SIZE } = require('../ci/github-api-page.cjs');
 const { roleLot } = require('../ci/macos-stage-roles.cjs');
 
+const { CONTRACT, sha256, producerTree } = require('./fixtures/ollama-producer-tree.cjs');
+
 const ROOT = require('../lib/repo-paths.cjs').REPO_ROOT;
-const CONTRACT_PATH = repoPaths.rel('ai', 'data/managed_ollama_runtime.json');
-const CONTRACT_BYTES = fs.readFileSync(path.join(ROOT, CONTRACT_PATH));
-const CONTRACT = JSON.parse(CONTRACT_BYTES.toString('utf8'));
-const sha256 = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');
 const SHA = 'c'.repeat(40);
 const CONTEXT = { sha: SHA, runId: '42', attempt: 2, architecture: 'amd64' };
 let controls = 0;
-
-const SOURCES = Object.fromEntries(
-	CONTRACT.source_fingerprint_paths.map((relative) => [
-		relative,
-		sha256(fs.readFileSync(path.join(ROOT, relative)))
-	])
-);
-
-/** Writes one complete, internally consistent producer output tree. */
-function producerTree(scratch, context = CONTEXT) {
-	const asset = CONTRACT.assets['macos-' + context.architecture].filename;
-	const assets = path.join(scratch, 'build', 'assets');
-	fs.mkdirSync(assets, { recursive: true });
-	const assetBytes = Buffer.from('clean native asset ' + context.architecture);
-	fs.writeFileSync(path.join(assets, asset), assetBytes);
-	const provenance = {
-		schema_version: 1,
-		capability: CONTRACT.capability,
-		version: CONTRACT.version,
-		runtime_contract_sha256: sha256(CONTRACT_BYTES),
-		repository_source_sha256: SOURCES,
-		repository_commit: context.sha,
-		platform: 'darwin',
-		source_commit: CONTRACT.source_commit,
-		go_version: CONTRACT.go_version,
-		architecture: context.architecture,
-		filename: asset,
-		sha256: sha256(assetBytes),
-		bytes: assetBytes.length
-	};
-	const provenanceBytes = Buffer.from(JSON.stringify(provenance, null, 2) + '\n');
-	fs.writeFileSync(path.join(assets, asset + '.provenance.json'), provenanceBytes);
-	fs.writeFileSync(path.join(assets, asset + '.go-tests.jsonl'), '{"Action":"pass"}\n');
-	fs.writeFileSync(path.join(assets, asset + '.go-tests.stderr.txt'), '');
-	fs.writeFileSync(
-		path.join(assets, asset + '.go-tests.receipt.json'),
-		JSON.stringify({
-			schema_version: 1,
-			repository_commit: context.sha,
-			repository_source_sha256: SOURCES,
-			runtime_contract_sha256: sha256(CONTRACT_BYTES),
-			source_commit: CONTRACT.source_commit,
-			go_version: CONTRACT.go_version,
-			platform: 'darwin',
-			architecture: context.architecture,
-			native_execution: true
-		})
-	);
-	const catalogue = path.join(scratch, 'build', 'staged', 'managed_ollama_release.json');
-	fs.mkdirSync(path.dirname(catalogue), { recursive: true });
-	fs.writeFileSync(
-		catalogue,
-		JSON.stringify({
-			schema_version: 1,
-			repository_commit: context.sha,
-			runtime_contract_sha256: sha256(CONTRACT_BYTES),
-			repository_source_sha256: SOURCES,
-			assets: {
-				['darwin-' + context.architecture]: {
-					filename: asset,
-					sha256: provenance.sha256,
-					bytes: provenance.bytes,
-					provenance_sha256: sha256(provenanceBytes)
-				}
-			}
-		})
-	);
-	fs.writeFileSync(path.join(scratch, 'build', 'official-input-receipt.json'), '{}\n');
-	fs.writeFileSync(path.join(scratch, 'managed-ollama-producer-build.log'), 'built\n');
-	return {
-		ERGOPTI_OLLAMA_ASSET: path.join(assets, asset),
-		ERGOPTI_OLLAMA_CATALOGUE: catalogue,
-		ERGOPTI_OLLAMA_BUILD_ROOT: path.join(scratch, 'build'),
-		RUNNER_TEMP: scratch
-	};
-}
 
 /** Seals a fresh producer tree and returns the handoff directory. */
 function sealed(scratch, context = CONTEXT) {
@@ -339,7 +260,7 @@ refuses(
 );
 // The producer refuses to seal what the receiver would refuse.
 withScratch((scratch) => {
-	const environment = producerTree(scratch);
+	const environment = producerTree(scratch, CONTEXT);
 	const provenance = environment.ERGOPTI_OLLAMA_ASSET + '.provenance.json';
 	const value = JSON.parse(fs.readFileSync(provenance, 'utf8'));
 	value.repository_commit = 'd'.repeat(40);

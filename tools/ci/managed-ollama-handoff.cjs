@@ -94,9 +94,9 @@ function producerJobSuffix(architecture) {
 /** The visible matrix cell name of the cell that qualifies one architecture's inputs. */
 function qualifierJobSuffix(architecture) {
 	assert.ok(Object.hasOwn(LABELS, architecture), 'Unknown handoff architecture');
-	// The Intel role runs as two cells; its runtime cell uploads the inputs.
-	const scenario = architecture === 'amd64' ? 'runtime' : '';
-	return 'E2E tests (' + roleLot('e2e', 'managed-ollama-native', architecture, scenario) + ')';
+	// The Intel role runs as two cells; the runtime one, which uploads the inputs, keeps
+	// the plain name of the role.
+	return 'E2E tests (' + roleLot('e2e', 'managed-ollama-native', architecture, '') + ')';
 }
 
 /** The qualified native inputs one qualifying cell uploads for the application build. */

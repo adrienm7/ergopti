@@ -1850,6 +1850,14 @@
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-ci-ollama-reuse-command.cjs"],
 			"repro": "npm run test:ci-ollama-reuse-command"
+		},
+		{
+			"id": "tools-ci-ci-ollama-handoff-command",
+			"ordinal": 1138,
+			"name": "the managed Ollama handoff commands download, admit and refuse exactly what they say",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-ci-ollama-handoff-command.cjs"],
+			"repro": "npm run test:ci-ollama-handoff-command"
 		}
 	]
 }
