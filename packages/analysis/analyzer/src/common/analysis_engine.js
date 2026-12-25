@@ -2050,7 +2050,6 @@ var LAYOUT_ANALYSIS = (function () {
 				add(counts, tokenOf(t, y + p), m);
 				rest -= m;
 			}
-			// The pairs with nothing before p.
 			addRest(counts, tokenOf(t, p), rest, n);
 			givenMemo.set(key, (dist = normal(counts)));
 			return dist;
@@ -2916,21 +2915,17 @@ var LAYOUT_ANALYSIS = (function () {
 		const dropped = board.leftThumbCodes.filter(
 			(code) => !kept.includes(code) && typesOn(layout, code)
 		);
-		// A left thumb key typed together with the first (the ErgoDox's outer
-		// 2-unit key, board code Space) takes part in the pairs like a thumb key
-		// when it types no space.
+		const typesSpace = (code) => (layout.rows[code] || []).includes(' ');
+		// A left thumb key typed together with another (the ErgoDox's outer 2-unit key, board
+		// code Space) takes part in the pairs when it types characters but no space.
 		const letterKeys = kept
-			.slice(1)
-			.filter((code) => !(layout.rows[code] || []).some((cell) => cell === ' '))
+			.filter((code) => board.leftThumbTogether.includes(code) && typesOn(layout, code))
+			.filter((code) => !typesSpace(code))
 			.map((code) => board.index.get(code))
 			.filter((k) => board.outOfPairs[k] === 1);
 		const spaceKeys = data()
-			.model.thumb_keys.filter(
-				(code) =>
-					board.index.has(code) &&
-					!dropped.includes(code) &&
-					(layout.rows[code] || []).includes(' ')
-			)
+			.model.thumb_keys.filter((code) => board.index.has(code) && !dropped.includes(code))
+			.filter(typesSpace)
 			.map((code) => board.index.get(code));
 		if (spaceKeys.length === 0 && dropped.length === 0 && letterKeys.length === 0) return board;
 		let copies = layoutBoardCache.get(board);
