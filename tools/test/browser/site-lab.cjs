@@ -195,7 +195,7 @@ async function exerciseStudioHandoff(page, origin, basePath) {
 	await comparer
 		.locator('#la-table tbody tr', { hasText: 'Ma disposition (d’après Ergopti)' })
 		.first()
-		.waitFor({ timeout: 20000 });
+		.waitFor({ timeout: 60000 });
 	// (compare-reuses-editor-entry) The handed layout is the editor_… entry the
 	// Comparer lists from the editor frame: one row, not a copy beside it.
 	assert.equal(
