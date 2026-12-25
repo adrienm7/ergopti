@@ -143,13 +143,14 @@ helpers.describe("AI submenu (linux): the trigger rows", function()
 	end)
 end)
 
-helpers.describe("AI submenu (linux): a retained profile click", function()
-	local function switching(extra)
-		local llm = { get_live = function() return nil end, set_live = function() return true end }
-		for key, value in pairs(extra or {}) do llm[key] = value end
-		return llm
-	end
+--- An engine whose live override can be read and retired.
+local function switching(extra)
+	local llm = { get_live = function() return nil end, set_live = function() return true end }
+	for key, value in pairs(extra or {}) do llm[key] = value end
+	return llm
+end
 
+helpers.describe("AI submenu (linux): a retained profile click", function()
 	helpers.it("retires no override when none is running", function()
 		local retired = 0
 		with_menu({ llm = switching({ set_live = function() retired = retired + 1; return true end }) }, function(w)
@@ -199,6 +200,9 @@ helpers.describe("AI submenu (linux): a retained profile click", function()
 		end)
 	end)
 
+end)
+
+helpers.describe("AI submenu (linux): the profile section without custom profiles", function()
 	helpers.it("activates the profile a clone saves", function()
 		with_menu({ llm = switching() }, function(w)
 			clone_row(w).fn()

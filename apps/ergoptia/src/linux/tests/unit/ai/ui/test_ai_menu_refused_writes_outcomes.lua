@@ -16,27 +16,7 @@ local find = World.find
 local must = World.must
 local choice = World.choice
 local with_menu = World.with_menu
-
---- Runs `body` with every logger warning and error recorded.
-local function with_log(body)
-	local Logger = require("core.logger.engine.shim")
-	local original = { warn = Logger.warn, error = Logger.error }
-	local lines = {}
-	for level in pairs(original) do
-		Logger[level] = function(_, format, ...)
-			lines[#lines + 1] = level .. ": " .. string.format(format, ...)
-		end
-	end
-	local function logged(fragment)
-		for _, line in ipairs(lines) do
-			if line:find(fragment, 1, true) then return true end
-		end
-		return false
-	end
-	local ok, err = pcall(body, logged)
-	Logger.warn, Logger.error = original.warn, original.error
-	if not ok then error(err, 0) end
-end
+local with_log = World.with_log
 
 --- Saves one user profile and hands its removal row and the stored configuration.
 local function with_profile(body)

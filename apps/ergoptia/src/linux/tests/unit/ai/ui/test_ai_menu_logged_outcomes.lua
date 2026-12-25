@@ -11,25 +11,7 @@ local helpers = require("tests.helpers")
 local World = require("tests.support.ai.ai_menu_world")
 
 local with_menu = World.with_menu
-
---- Runs `body` with the logger's warnings and errors recorded as "level: text".
-local function with_log(body)
-	local Logger = require("core.logger.engine.shim")
-	local original = { warn = Logger.warn, error = Logger.error }
-	local lines = {}
-	for level in pairs(original) do
-		Logger[level] = function(_, format, ...) lines[#lines + 1] = level .. ": " .. string.format(format, ...) end
-	end
-	local function logged(fragment)
-		for _, line in ipairs(lines) do
-			if line:find(fragment, 1, true) then return true end
-		end
-		return false
-	end
-	local ok, err = pcall(body, logged)
-	Logger.warn, Logger.error = original.warn, original.error
-	if not ok then error(err, 0) end
-end
+local with_log = World.with_log
 
 --- Builds the menu and returns the removal the model page is handed.
 local function page_delete(world)

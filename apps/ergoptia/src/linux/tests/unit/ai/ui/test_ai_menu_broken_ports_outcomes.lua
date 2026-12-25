@@ -16,27 +16,7 @@ local head = World.head
 local find = World.find
 local must = World.must
 local with_menu = World.with_menu
-
---- Runs `body` with every logger warning and error recorded.
-local function with_log(body)
-	local Logger = require("core.logger.engine.shim")
-	local original = { warn = Logger.warn, error = Logger.error }
-	local lines = {}
-	for level in pairs(original) do
-		Logger[level] = function(_, format, ...)
-			lines[#lines + 1] = level .. ": " .. string.format(format, ...)
-		end
-	end
-	local function logged(fragment)
-		for _, line in ipairs(lines) do
-			if line:find(fragment, 1, true) then return true end
-		end
-		return false
-	end
-	local ok, err = pcall(body, lines, logged)
-	Logger.warn, Logger.error = original.warn, original.error
-	if not ok then error(err, 0) end
-end
+local with_log = World.with_log
 
 --- Builds the menu while `name` cannot be required.
 local function without_module(name, body)
@@ -57,7 +37,7 @@ end
 
 --- Replaces one renderer call for the duration of `body`.
 local function with_renderer_call(name, replace, body)
-	with_log(function(lines, logged)
+	with_log(function(logged, lines)
 		with_menu({}, function(world)
 			local Renderer = require("menu.engine.manifest_menu")
 			local real = rawget(Renderer, name)
@@ -88,7 +68,7 @@ local GROUPS = {
 
 helpers.describe("AI submenu (linux): a healthy build", function()
 	helpers.it("logs no warning and no error", function()
-		with_log(function(lines)
+		with_log(function(_, lines)
 			with_menu({}, function(world)
 				helpers.assert_not_nil(world.build())
 				helpers.assert_eq(lines, {})
@@ -97,7 +77,7 @@ helpers.describe("AI submenu (linux): a healthy build", function()
 	end)
 
 	helpers.it("raises no handler for the display rows of an engine that cannot say it is on", function()
-		with_log(function(_, logged)
+		with_log(function(logged)
 			with_menu({ without = { "is_enabled" } }, function(world)
 				world.build()
 				helpers.assert_eq(logged(".llm_display' raised"), false)
@@ -122,7 +102,7 @@ helpers.describe("AI submenu (linux): a settings owner that cannot load", functi
 	end
 
 	helpers.it("says why a numeric setting only takes a preset without its prompt", function()
-		with_log(function(_, logged)
+		with_log(function(logged)
 			with_menu({}, function(world)
 				local row = must(world.build(), tr("menu.llm.generation.temperature"))
 				local custom = row.menu[#row.menu]
