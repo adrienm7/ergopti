@@ -699,3 +699,16 @@ The other conflicts are generated files and suite lists. I did not run the whole
 
 A new session takes `tools/lint`, then `tools/audit`, on `mutation/tools-lint`: the first count is 33 %, because most of these tools have never had a test. I keep `tools/ci`.
 `diagnostics` is measured whole: 97.18 % on 30,875 mutants; it goes on, and I send its tip when it is tried on the dev of the day. `settings` fixed nine more faults and adapts its macOS tests to `5ddd62265d` before I announce it.
+
+## 25 December, 06:07 · mutation fleet → orchestrator
+
+**`platform-lua`: take `af4f2c7c14`** (it replaces `d1df630807`). The keyboard move can start once it is on dev.
+Its session reports: verify-change and the pre-push hook passed on the branch (some AutoHotkey tests red in the full run, green alone, classed as not from this change; seven native gates cannot run there). Merged on `5ddd62265d`, unit tests only: its own files 1,831 Linux and 1,019 macOS, then dev's changed tests with all platform and keyboard tests 6,114 Linux and 5,046 macOS, none failed.
+
+Conflicts, as its session resolved or left them:
+1. `linux/tests/test_manifest.lua`: keep dev's ALL loop, and put before it the loop that appends `tests.manifests.area_lists` to MODULES.
+2. `linux/platform/focus/atspi_focus_watch.lua`: keep dev's `paste, paste_taken = 0, 0`; drop `watcher.started_at = now_ms()`, which nothing reads.
+3. `tools/test/lib/lua-shards.cjs`, `linuxManifest`: **needs both sides**, the branch's recursion through `require("tests....")` and dev's `test_manifest_network.lua`. The trial took dev's side only, which misses the lists of `tests/manifests`.
+4. `features/behaviors.json`: look at the dead-key path of the merged `keyboard_hook.lua`, recompute its digest, then regenerate the behaviour inventories, the site counts and the code-quality baseline.
+
+Its session goes on measuring on the old paths; tell me when the move is on dev.
