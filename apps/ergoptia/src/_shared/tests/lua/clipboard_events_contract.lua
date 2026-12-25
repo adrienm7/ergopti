@@ -77,6 +77,48 @@ function M.register(helpers)
 			helpers.assert_eq(tracker.paste(3000, "kate")[1].meta, { copy_lag_ms = -1, source_app = "" })
 		end)
 
+		helpers.it("clipboard-lag: whole milliseconds since the copy, never negative", function()
+			local tracker = ClipboardEvents.new({ window_ms = paste_window_ms })
+			tracker.copy(1000, "firefox")
+			helpers.assert_eq(tracker.paste(1500.75, "kate")[1].meta.copy_lag_ms, 500)
+			helpers.assert_eq(tracker.paste(900, "kate")[1].meta.copy_lag_ms, 0, "a clock read before the copy")
+		end)
+
+		helpers.it("clipboard-inputs: an unreadable chord is no action, a bad observation is refused", function()
+			helpers.assert_eq(ClipboardEvents.classify_chord(nil, { primary = true }), nil)
+			helpers.assert_eq(ClipboardEvents.classify_chord("v", nil), nil)
+			helpers.assert_eq(ClipboardEvents.classify_chord("insert", { primary = true, alt = true }), nil)
+			helpers.assert_eq(ClipboardEvents.classify_chord("insert", {}), nil)
+			for _, opts in ipairs({ false, {}, { window_ms = "5" }, { window_ms = 0 }, { window_ms = -1 } }) do
+				local ok, failure = pcall(ClipboardEvents.new, opts)
+				helpers.assert_true(not ok and tostring(failure):find("window_ms", 1, true) ~= nil,
+					"a tracker without a positive window")
+			end
+			local tracker = ClipboardEvents.new({ window_ms = paste_window_ms })
+			for _, method in ipairs({ tracker.copy, tracker.paste }) do
+				helpers.assert_true(not pcall(method, "1000", "kate"), "a time that is not a number")
+				helpers.assert_true(not pcall(method, 1000, nil), "an application that is not a name")
+			end
+		end)
+
+		helpers.it("clipboard-insert-refusals: no row is rendered from a value the column cannot hold", function()
+			local function row(field, value)
+				local out = { device_id = "d", id = 7, ts = "2026-11-10 10:00:00.000", date = "2026-11-10",
+					kind = "clipboard_copy", app = "a", meta_json = "{}", utc_offset_min = -90 }
+				out[field] = value
+				return out
+			end
+			helpers.assert_true(ClipboardEvents.insert_sql(row("id", 0)):match("VALUES %('d', 0,.*, %-90%);$") ~= nil)
+			for field, values in pairs({ id = { -1, 1.5, "7" }, utc_offset_min = { 1.5, "60" },
+				device_id = { 4 }, ts = { false }, date = { {} }, app = { 1 }, meta_json = { 2 } }) do
+				for _, value in ipairs(values) do
+					helpers.assert_true(not pcall(ClipboardEvents.insert_sql, row(field, value)),
+						field .. " = " .. tostring(value))
+				end
+			end
+			helpers.assert_true(not pcall(ClipboardEvents.insert_sql, nil))
+		end)
+
 		helpers.it("clipboard-windows-parity: the AHK kinds and threshold are this module's", function()
 			local windows = Paths.shared("") .. "/../windows/metrics/engine/"
 			local clip = read(windows .. "capture/clipboard.ahk")

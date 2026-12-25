@@ -3,15 +3,15 @@
 	"targets": [
 		{
 			"lane": "linux",
-			"mutate": ["packages/services/metrics/src/common/**/*.lua"]
+			"mutate": ["{metrics}/src/common/**/*.lua"]
 		},
 		{
 			"lane": "macos",
-			"mutate": ["packages/services/metrics/src/common/**/*.lua"]
+			"mutate": ["{metrics}/src/common/**/*.lua"]
 		},
 		{
 			"lane": "node",
-			"mutate": ["packages/services/metrics/src/web/**/*.js"]
+			"mutate": ["{metrics}/src/web/**/*.js"]
 		}
 	],
 	"equivalents": []

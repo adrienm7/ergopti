@@ -45,16 +45,16 @@ local function never() return false end
 
 local REFUSED = "the new ledger does not hold what the old one does"
 
---- Registers the contract cases.
---- @param helpers table The driver's test helpers.
-function M.register(helpers)
-	local function outcome(disk, options)
-		options = options or {}
-		local check = check_of(disk, options.block, options.same)
-		return check.finish(options.source_size or #disk.source, options.stage_size or #disk.stage,
-			options.rest or "", options.late or never)
-	end
+--- Runs one whole check, each size and port defaulting to the files' own.
+local function outcome(disk, options)
+	options = options or {}
+	local check = check_of(disk, options.block, options.same)
+	return check.finish(options.source_size or #disk.source, options.stage_size or #disk.stage,
+		options.rest or "", options.late or never)
+end
 
+--- The statements: what is compared, and in how many steps.
+local function statement_cases(helpers)
 	helpers.describe("metrics.engine.journal.ledger_check: what may replace the ledger", function()
 		helpers.it("accepts a stage holding the same statements, whatever the block read at once", function()
 			local ledger = "INSERT a;INSERT bb;INSERT cccccccccccc;"
@@ -126,6 +126,12 @@ function M.register(helpers)
 			end
 		end)
 
+	end)
+end
+
+--- The bytes after the last statement: written here, then read back.
+local function trailer_cases(helpers)
+	helpers.describe("metrics.engine.journal.ledger_check: the bytes after the last statement", function()
 		helpers.it("ends the stage with the ledger's trailing bytes, written once", function()
 			local disk = files("a;b;-- tail", "a;b;")
 			local check = check_of(disk)
@@ -174,6 +180,13 @@ function M.register(helpers)
 			helpers.assert_eq(reason, REFUSED)
 		end)
 	end)
+end
+
+--- Registers the contract cases.
+--- @param helpers table The driver's test helpers.
+function M.register(helpers)
+	statement_cases(helpers)
+	trailer_cases(helpers)
 end
 
 return M
