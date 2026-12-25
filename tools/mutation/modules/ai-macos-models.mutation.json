@@ -1431,6 +1431,1070 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "A name that is not a string is only compared with preset names and searched for reasoning markers; neither the empty string nor this word matches."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
+			"source": "line:match(\"CUDA\") or line:match(\"RuntimeError\") or line:match(\"ModuleNotFoundError\") then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "RuntimeError and ModuleNotFoundError both contain the word error, so a line holding either is already chosen by the first, case-insensitive test."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "or (tonumber(flow.callback_depth) or 0) > 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Only changes a fallback or guard for a value that is always present here: the flow initialises its counters, and a missing method is also caught by the protected call that follows."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "if flow.controller_releasing then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "A refused re-entrant release leaves the controller held, which already counts as live work for every caller."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "if flow.usercontent == controller then flow.usercontent = nil end",
+			"original": "flow.usercontent == controller",
+			"replacement": "true",
+			"reason": "Nothing installs another controller while this one is released, so the comparison is always true."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "if flow.terminal_sent == true then return false end",
+			"original": "flow.terminal_sent == true",
+			"replacement": "false",
+			"reason": "A second terminal is also stopped by terminal_sent inside try_release_flow, and no caller reads the returned value."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "if flow.terminal_sent == true then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "A second terminal is also stopped by terminal_sent inside try_release_flow, and no caller reads the returned value."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "try_release_flow(flow)",
+			"original": "try_release_flow(flow)",
+			"replacement": "do end",
+			"reason": "Every path that reaches a second terminal request releases the flow itself right after."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The value request_terminal returns is read by no caller."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The value request_terminal returns is read by no caller."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "if not release_flow_controller(flow) then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The only consumer of this result is close_webview without a window, whose callers already count the remaining live work."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "and (flow.callback_depth or 0) == 0 then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A flow with live work never reaches a delivery that depends on this depth: the settlement callback itself re-checks the release before doing anything."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "and (flow.callback_depth or 0) == 0 then",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A flow with live work never reaches a delivery that depends on this depth: the settlement callback itself re-checks the release before doing anything."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "flow.on_ui_timers_settled = nil",
+			"original": "flow.on_ui_timers_settled = nil",
+			"replacement": "do end",
+			"reason": "The continuation clears webview_continuation_pending before anything else and refuses to run without it, so a second call does nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "run_flow_callback(flow, \"HuggingFace script callback settlement\", callback)",
+			"original": "\"HuggingFace script callback settlement\"",
+			"replacement": "\"\"",
+			"reason": "A diagnostic label read only if the callback raises, and every call inside this callback is protected."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "if flow_has_live_work(flow) then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The only consumer of this result is close_webview without a window, whose callers already count the remaining live work."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "flow.pending_terminal = nil",
+			"original": "flow.pending_terminal = nil",
+			"replacement": "do end",
+			"reason": "terminal_sent is set on the next line and guards every later read of pending_terminal."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "flow.callback_depth = (flow.callback_depth or 0) + 1",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Only changes a fallback or guard for a value that is always present here: the flow initialises its counters, and a missing method is also caught by the protected call that follows."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "flow.callback_depth = (flow.callback_depth or 0) + 1",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Only changes a fallback or guard for a value that is always present here: the flow initialises its counters, and a missing method is also caught by the protected call that follows."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "flow.callback_depth = flow.callback_depth - 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The terminal has been delivered and every native child has ended: the flow only waits for settlement and no later callback depends on the depth."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "if flow_has_live_work(flow) then return false end",
+			"original": "flow_has_live_work(flow)",
+			"replacement": "false",
+			"reason": "The only consumer of this result is close_webview without a window, whose callers already count the remaining live work."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "if not ok_method or type(method) ~= \"function\" then return false end",
+			"original": "not ok_method or type(method) ~= \"function\"",
+			"replacement": "false",
+			"reason": "Only changes a fallback or guard for a value that is always present here: the flow initialises its counters, and a missing method is also caught by the protected call that follows."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "if not ok_method or type(method) ~= \"function\" then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Only changes a fallback or guard for a value that is always present here: the flow initialises its counters, and a missing method is also caught by the protected call that follows."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "flow.pause_depth = (flow.pause_depth or 0) + 1",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Only changes a fallback or guard for a value that is always present here: the flow initialises its counters, and a missing method is also caught by the protected call that follows."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "timer_owner.authorized = false",
+			"original": "timer_owner.authorized = false",
+			"replacement": "do end",
+			"reason": "The flow is already unauthorized, or the callback was never committed, so these timer flags change no outcome."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "timer_owner.authorized = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The flow is already unauthorized, or the callback was never committed, so these timer flags change no outcome."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "timer_owner.committed = false",
+			"original": "timer_owner.committed = false",
+			"replacement": "do end",
+			"reason": "The flow is already unauthorized, or the callback was never committed, so these timer flags change no outcome."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "timer_owner.committed = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The flow is already unauthorized, or the callback was never committed, so these timer flags change no outcome."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "settled = timer_owner.installing ~= true and settled",
+			"original": "settled = timer_owner.installing ~= true and settled",
+			"replacement": "do end",
+			"reason": "A child that could not be joined stays on the flow, and the final test of live work already reports it unsettled."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "settled = timer_owner.installing ~= true and settled",
+			"original": "~=",
+			"replacement": "==",
+			"reason": "A child that could not be joined stays on the flow, and the final test of live work already reports it unsettled."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "settled = timer_owner.installing ~= true and settled",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A child that could not be joined stays on the flow, and the final test of live work already reports it unsettled."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "settled = timer_owner.installing ~= true and settled",
+			"original": "and",
+			"replacement": "or",
+			"reason": "A child that could not be joined stays on the flow, and the final test of live work already reports it unsettled."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "if timer_owner.installing ~= true then flow.timer_owner = nil end",
+			"original": "timer_owner.installing ~= true",
+			"replacement": "false",
+			"reason": "A child that could not be joined stays on the flow, and the final test of live work already reports it unsettled."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "if timer_owner.installing ~= true then flow.timer_owner = nil end",
+			"original": "flow.timer_owner = nil",
+			"replacement": "do end",
+			"reason": "A child that could not be joined stays on the flow, and the final test of live work already reports it unsettled."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "if flow.timer_owner == timer_owner then flow.timer_owner = nil end",
+			"original": "flow.timer_owner == timer_owner",
+			"replacement": "true",
+			"reason": "The scheduler runs the settlement observer before cancel returns, so the slot is already empty here."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "settled = false",
+			"original": "settled = false",
+			"replacement": "do end",
+			"reason": "A child that could not be joined stays on the flow, and the final test of live work already reports it unsettled."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "settled = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "A child that could not be joined stays on the flow, and the final test of live work already reports it unsettled."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "if flow.webview ~= nil or flow.usercontent ~= nil then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A window or bridge that stays held is live work for the final test, and try_release_flow retries the bridge release."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "if type(flow.close_webview) ~= \"function\" then return false end",
+			"original": "type(flow.close_webview) ~= \"function\"",
+			"replacement": "false",
+			"reason": "A window or bridge that stays held is live work for the final test, and try_release_flow retries the bridge release."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "if type(flow.close_webview) ~= \"function\" then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "A window or bridge that stays held is live work for the final test, and try_release_flow retries the bridge release."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "return flow.close_webview(nil, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The flow is already unauthorized, so the pending label and token are never read."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "if close_ok ~= true or closed ~= true then",
+			"original": "close_ok ~= true or closed ~= true",
+			"replacement": "false",
+			"reason": "A window or bridge that stays held is live work for the final test, and try_release_flow retries the bridge release."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "if close_ok ~= true or closed ~= true then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A window or bridge that stays held is live work for the final test, and try_release_flow retries the bridge release."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "if flow.task ~= task then",
+			"original": "flow.task ~= task",
+			"replacement": "false",
+			"reason": "The task flag is overwritten or never read again once the task is gone or about to be signalled."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "flow.task_termination_accepted = false",
+			"original": "flow.task_termination_accepted = false",
+			"replacement": "do end",
+			"reason": "The task flag is overwritten or never read again once the task is gone or about to be signalled."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "flow.task_termination_accepted = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The task flag is overwritten or never read again once the task is gone or about to be signalled."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "flow.task_starting = false",
+			"original": "flow.task_starting = false",
+			"replacement": "do end",
+			"reason": "The task flag is overwritten or never read again once the task is gone or about to be signalled."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "flow.task_committed = false",
+			"original": "flow.task_committed = false",
+			"replacement": "do end",
+			"reason": "The task flag is overwritten or never read again once the task is gone or about to be signalled."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "flow.task_committed = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The task flag is overwritten or never read again once the task is gone or about to be signalled."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "elseif flow.task == task then",
+			"original": "flow.task == task",
+			"replacement": "false",
+			"reason": "flow.task is either this task or nil here, one login task per flow."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "if flow.task ~= nil then settled = false end",
+			"original": "flow.task ~= nil",
+			"replacement": "false",
+			"reason": "A child that could not be joined stays on the flow, and the final test of live work already reports it unsettled."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "if flow.task ~= nil then settled = false end",
+			"original": "settled = false",
+			"replacement": "do end",
+			"reason": "A child that could not be joined stays on the flow, and the final test of live work already reports it unsettled."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "if flow.task ~= nil then settled = false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "A child that could not be joined stays on the flow, and the final test of live work already reports it unsettled."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "requirement_registered = false,",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The initial value is replaced or ignored: settlement needs no flag before adoption and an idle flow is released on the next request."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "webview_delete_accepted = false,",
+			"original": "false",
+			"replacement": "true",
+			"reason": "webview_delete_accepted is written and never read."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "webview_continuation_pending = false,",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The initial value is replaced or ignored: settlement needs no flag before adoption and an idle flow is released on the next request."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "active_flow = nil",
+			"original": "active_flow = nil",
+			"replacement": "do end",
+			"reason": "The initial value is replaced or ignored: settlement needs no flag before adoption and an idle flow is released on the next request."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "return callback(table.unpack(args, 1, args.n))",
+			"original": "1",
+			"replacement": "2",
+			"reason": "No caller of run_flow_callback passes arguments to the callback."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "return ok == true, result",
+			"original": "ok == true, result",
+			"replacement": "nil",
+			"reason": "The result of the protected webview message callback is discarded by the script bridge."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "return ok == true, result",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "The result of the protected webview message callback is discarded by the script bridge."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "return ok == true, result",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The result of the protected webview message callback is discarded by the script bridge."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "if next(flow.ui_timer_owners) ~= nil then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The value returned by this timer bookkeeping is read by no caller."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "if type(flow.on_ui_timers_settled) == \"function\" then",
+			"original": "type(flow.on_ui_timers_settled) == \"function\"",
+			"replacement": "false",
+			"reason": "try_release_flow, called right after, runs the same continuation under the same conditions."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "if type(flow.on_ui_timers_settled) == \"function\" then",
+			"original": "\"function\"",
+			"replacement": "\"\"",
+			"reason": "try_release_flow, called right after, runs the same continuation under the same conditions."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "run_flow_callback(flow, \"HuggingFace webview timer settlement\",",
+			"original": "\"HuggingFace webview timer settlement\"",
+			"replacement": "\"\"",
+			"reason": "A diagnostic label read only if the callback raises, and every call inside this callback is protected."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "if flow.ui_timer_owners[owner] ~= true then return false end",
+			"original": "flow.ui_timer_owners[owner] ~= true",
+			"replacement": "false",
+			"reason": "The value returned by this timer bookkeeping is read by no caller."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "if flow.ui_timer_owners[owner] ~= true then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The value returned by this timer bookkeeping is read by no caller."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "owner.committed = false",
+			"original": "owner.committed = false",
+			"replacement": "do end",
+			"reason": "The owner is already unauthorized, so delivery runs no business whether or not it stays committed."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "owner.committed = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The owner is already unauthorized, so delivery runs no business whether or not it stays committed."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "or (owner.handle == nil and owner.installing == true) then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "A timer owner without a handle exists only while it is being armed: a failed arming releases it at once."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "elseif owner.handle == nil then",
+			"original": "owner.handle == nil",
+			"replacement": "false",
+			"reason": "A timer owner without a handle exists only while it is being armed: a failed arming releases it at once."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "release_ui_timer(flow, owner)",
+			"original": "release_ui_timer(flow, owner)",
+			"replacement": "do end",
+			"reason": "A timer owner without a handle exists only while it is being armed: a failed arming releases it at once."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "owner.native_settled = true",
+			"original": "owner.native_settled = true",
+			"replacement": "do end",
+			"reason": "The owner is released on the next line."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "owner.native_settled = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The owner is released on the next line."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "owner.callback_pending = false",
+			"original": "owner.callback_pending = false",
+			"replacement": "do end",
+			"reason": "Another consumed, committed or release guard already stops a second delivery or release, and the flag is not read once the owner is gone."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "owner.callback_pending = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Another consumed, committed or release guard already stops a second delivery or release, and the flag is not read once the owner is gone."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "owner.callback_running = false",
+			"original": "owner.callback_running = false",
+			"replacement": "do end",
+			"reason": "Another consumed, committed or release guard already stops a second delivery or release, and the flag is not read once the owner is gone."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "owner.callback_running = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Another consumed, committed or release guard already stops a second delivery or release, and the flag is not read once the owner is gone."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "return ok == true",
+			"original": "ok == true",
+			"replacement": "nil",
+			"reason": "The value returned by the delivery is read by no caller."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "return ok == true",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "The value returned by the delivery is read by no caller."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "return ok == true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The value returned by the delivery is read by no caller."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "if owner.callback_consumed == true or owner.callback_pending == true then",
+			"original": "owner.callback_consumed == true or owner.callback_pending == true",
+			"replacement": "false",
+			"reason": "Another consumed, committed or release guard already stops a second delivery or release, and the flag is not read once the owner is gone."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "if owner.callback_consumed == true or owner.callback_pending == true then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Another consumed, committed or release guard already stops a second delivery or release, and the flag is not read once the owner is gone."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "if owner.installing ~= true then deliver() end",
+			"original": "owner.installing ~= true",
+			"replacement": "true",
+			"reason": "Another consumed, committed or release guard already stops a second delivery or release, and the flag is not read once the owner is gone."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "if schedule_ok == true and type(handle_or_error) == \"table\" then",
+			"original": "schedule_ok == true and type(handle_or_error) == \"table\"",
+			"replacement": "true",
+			"reason": "A schedule that returns no handle table also fails the observer registration, so it is refused all the same."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "if schedule_ok == true and type(handle_or_error) == \"table\" then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "A schedule that returns no handle table also fails the observer registration, so it is refused all the same."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "if owner.callback_consumed == true",
+			"original": "owner.callback_consumed == true\n\t\t\t\t\t\tand owner.callback_running ~= true",
+			"replacement": "false",
+			"reason": "The observer's later branch and the delivery's own release cover this check."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "and owner.callback_running ~= true then",
+			"original": "~=",
+			"replacement": "==",
+			"reason": "Another consumed, committed or release guard already stops a second delivery or release, and the flag is not read once the owner is gone."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "and owner.callback_running ~= true then",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Another consumed, committed or release guard already stops a second delivery or release, and the flag is not read once the owner is gone."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "if owner.handle ~= nil then",
+			"original": "owner.handle ~= nil",
+			"replacement": "true",
+			"reason": "Cancelling a nil handle succeeds, which releases the same owner as the other branch."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "if type(repo) ~= \"string\" or repo == \"\" then",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "get_mlx_repo returns nil or a validated organisation/model identifier, never an empty string or this word."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "if not flow_is_authorized(flow) then",
+			"original": "not flow_is_authorized(flow)",
+			"replacement": "false",
+			"reason": "The only caller checks the same authority immediately before with nothing in between."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "and hs.pasteboard.getContents() or \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Both the replaced fallback and the original fail the token pattern, so the seed stays empty."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "and TextUtils.trim(clipboard_token_raw) or \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Both the replaced fallback and the original fail the token pattern, so the seed stays empty."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "flow.pending_token = nil",
+			"original": "flow.pending_token = nil",
+			"replacement": "do end",
+			"reason": "The continuation runs once and the page takes one action, so the other pending value is already empty or ignored."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "flow.pending_webview_terminal = nil",
+			"original": "flow.pending_webview_terminal = nil",
+			"replacement": "do end",
+			"reason": "The continuation runs once and the page takes one action, so the other pending value is already empty or ignored."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "if flow.webview_terminal_consumed == true then return end",
+			"original": "flow.webview_terminal_consumed == true",
+			"replacement": "false",
+			"reason": "Another guard or assignment on the same path already gives this state: a closed window is not handled twice."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "flow.webview_installing = false",
+			"original": "flow.webview_installing = false",
+			"replacement": "do end",
+			"reason": "Another guard or assignment on the same path already gives this state: a closed window is not handled twice."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "flow.webview_delete_accepted = false",
+			"original": "flow.webview_delete_accepted = false",
+			"replacement": "do end",
+			"reason": "webview_delete_accepted is written and never read."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "flow.webview_delete_accepted = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "webview_delete_accepted is written and never read."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "flow.webview_close_requested = false",
+			"original": "flow.webview_close_requested = false",
+			"replacement": "do end",
+			"reason": "Another guard or assignment on the same path already gives this state: a closed window is not handled twice."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "flow.webview_close_requested = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Another guard or assignment on the same path already gives this state: a closed window is not handled twice."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "if (tonumber(flow.pause_depth) or 0) == 0 then",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Only changes a fallback or guard for a value that is always present here: the flow initialises its counters, and a missing method is also caught by the protected call that follows."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "run_flow_callback(flow, \"HuggingFace webview close\", function()",
+			"original": "\"HuggingFace webview close\"",
+			"replacement": "\"\"",
+			"reason": "A diagnostic label read only if the callback raises, and every call inside this callback is protected."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "or \"HuggingFace prompt cancellation\"",
+			"original": "\"HuggingFace prompt cancellation\"",
+			"replacement": "\"\"",
+			"reason": "Every caller that does not pause passes its own label."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "if webview == nil then",
+			"original": "webview == nil",
+			"replacement": "false",
+			"reason": "close_webview reports a refusal or success that pause_flow and the other callers recompute from the live work."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "if flow.webview_installing == true then return false end",
+			"original": "flow.webview_installing == true",
+			"replacement": "false",
+			"reason": "Another guard or assignment on the same path already gives this state: a closed window is not handled twice."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "if flow.webview_installing == true then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Another guard or assignment on the same path already gives this state: a closed window is not handled twice."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "if flow.webview_close_requested == true then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Another guard or assignment on the same path already gives this state: a closed window is not handled twice."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "flow.webview_delete_accepted = true",
+			"original": "flow.webview_delete_accepted = true",
+			"replacement": "do end",
+			"reason": "webview_delete_accepted is written and never read."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "flow.webview_delete_accepted = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "webview_delete_accepted is written and never read."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "return flow.webview == nil",
+			"original": "flow.webview == nil",
+			"replacement": "nil",
+			"reason": "close_webview reports a refusal or success that pause_flow and the other callers recompute from the live work."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "if ok == true then return result end",
+			"original": "ok == true",
+			"replacement": "true",
+			"reason": "The result of the protected webview message callback is discarded by the script bridge."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "if ok == true then return result end",
+			"original": "ok == true",
+			"replacement": "false",
+			"reason": "The result of the protected webview message callback is discarded by the script bridge."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "if ok == true then return result end",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "The result of the protected webview message callback is discarded by the script bridge."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "if ok == true then return result end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The result of the protected webview message callback is discarded by the script bridge."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "if ok == true then return result end",
+			"original": "result",
+			"replacement": "nil",
+			"reason": "The result of the protected webview message callback is discarded by the script bridge."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "or { x = 0, y = 0, w = 1920, h = 1080 }",
+			"original": "1920",
+			"replacement": "1921",
+			"reason": "Flooring the centred position gives the same frame for one pixel more."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "or { x = 0, y = 0, w = 1920, h = 1080 }",
+			"original": "1080",
+			"replacement": "1081",
+			"reason": "Flooring the centred position gives the same frame for one pixel more."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "flow.webview_installing = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Another guard or assignment on the same path already gives this state: a closed window is not handled twice."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "flow.webview_closed_during_install = false",
+			"original": "flow.webview_closed_during_install = false",
+			"replacement": "do end",
+			"reason": "Another guard or assignment on the same path already gives this state: a closed window is not handled twice."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "flow.webview_closed_during_install = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Another guard or assignment on the same path already gives this state: a closed window is not handled twice."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "flow.close_webview(nil, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The flow is already unauthorized, so the pending label and token are never read."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "if ok == true then return result == true end",
+			"original": "result == true",
+			"replacement": "nil",
+			"reason": "The result of opening or continuing the prompt is read by no caller."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "owner.callback_consumed = true",
+			"original": "owner.callback_consumed = true",
+			"replacement": "do end",
+			"reason": "Another consumed, committed or release guard already stops a second delivery or release, and the flag is not read once the owner is gone."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "owner.callback_consumed = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Another consumed, committed or release guard already stops a second delivery or release, and the flag is not read once the owner is gone."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "if flow.timer_owner == owner then flow.timer_owner = nil end",
+			"original": "flow.timer_owner == owner",
+			"replacement": "true",
+			"reason": "The settlement observer has emptied the timer slot, or it holds this very owner: the only one a prompt flow ever has."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "if flow.timer_owner == owner then flow.timer_owner = nil end",
+			"original": "flow.timer_owner == owner",
+			"replacement": "false",
+			"reason": "The settlement observer has emptied the timer slot, or it holds this very owner: the only one a prompt flow ever has."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "if flow.timer_owner == owner then flow.timer_owner = nil end",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "The settlement observer has emptied the timer slot, or it holds this very owner: the only one a prompt flow ever has."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "if flow.timer_owner == owner then flow.timer_owner = nil end",
+			"original": "flow.timer_owner = nil",
+			"replacement": "do end",
+			"reason": "The settlement observer has emptied the timer slot, or it holds this very owner: the only one a prompt flow ever has."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "if owner.authorized ~= true or flow.prompt_callback_expected ~= true",
+			"original": "owner.authorized ~= true or flow.prompt_callback_expected ~= true\n\t\t\t\tor not flow_is_authorized(flow)",
+			"replacement": "false",
+			"reason": "The same authority is checked again at the start of open_hf_prompt_impl."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "if owner.authorized ~= true or flow.prompt_callback_expected ~= true",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The same authority is checked again at the start of open_hf_prompt_impl."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "or not flow_is_authorized(flow) then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "An unauthorized delivery also stops at the same check at the start of open_hf_prompt_impl."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "if owner.callback_consumed == true then return end",
+			"original": "owner.callback_consumed == true",
+			"replacement": "false",
+			"reason": "A delivered timer is also refused by the consumed check of the delivery itself."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "owner.installing = false",
+			"original": "owner.installing = false",
+			"replacement": "do end",
+			"reason": "A missing handle already refuses the start, and the observer call on nil is protected."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "owner.installing = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "A missing handle already refuses the start, and the observer call on nil is protected."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "local observer_registered = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "A missing handle already refuses the start, and the observer call on nil is protected."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "owner.authorized = false",
+			"original": "owner.authorized = false",
+			"replacement": "do end",
+			"reason": "The flow is already unauthorized, or the callback was never committed, so these timer flags change no outcome."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "owner.authorized = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The flow is already unauthorized, or the callback was never committed, so these timer flags change no outcome."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "if flow.task_terminal_consumed == true then return false end",
+			"original": "flow.task_terminal_consumed == true",
+			"replacement": "false",
+			"reason": "The task-done guard and finish_task's own guard are redundant, and its return value only reaches unused results."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "if flow.task_terminal_consumed == true then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The task-done guard and finish_task's own guard are redundant, and its return value only reaches unused results."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "if flow.task == task then flow.task = nil end",
+			"original": "flow.task == task",
+			"replacement": "true",
+			"reason": "flow.task is this task or already nil."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "run_flow_callback(flow, \"HuggingFace login terminal\", function()",
+			"original": "\"HuggingFace login terminal\"",
+			"replacement": "\"\"",
+			"reason": "A diagnostic label read only if the callback raises, and every call inside this callback is protected."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "if flow.task_terminal_consumed == true then return end",
+			"original": "flow.task_terminal_consumed == true",
+			"replacement": "false",
+			"reason": "The task-done guard and finish_task's own guard are redundant, and its return value only reaches unused results."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "if flow.task ~= task then return true end",
+			"original": "flow.task ~= task",
+			"replacement": "false",
+			"reason": "No caller reads the result of terminate_or_prove_stopped, and a finished task is refused a second terminal."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "if flow.task ~= task then return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "No caller reads the result of terminate_or_prove_stopped, and a finished task is refused a second terminal."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "return finish_task(nil, false) == true",
+			"original": "false",
+			"replacement": "true",
+			"reason": "No caller reads the result of terminate_or_prove_stopped, and a finished task is refused a second terminal."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "return finish_task(nil, false) == true",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "No caller reads the result of terminate_or_prove_stopped, and a finished task is refused a second terminal."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "return finish_task(nil, false) == true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "No caller reads the result of terminate_or_prove_stopped, and a finished task is refused a second terminal."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "return accepted == true",
+			"original": "accepted == true",
+			"replacement": "nil",
+			"reason": "No caller reads the result of terminate_or_prove_stopped, and a finished task is refused a second terminal."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "return accepted == true",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "No caller reads the result of terminate_or_prove_stopped, and a finished task is refused a second terminal."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "return accepted == true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "No caller reads the result of terminate_or_prove_stopped, and a finished task is refused a second terminal."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "finish_task(nil, false)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Without an exit code the login fails whatever the launched flag says."
 		}
 	]
 }

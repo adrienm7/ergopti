@@ -55,4 +55,18 @@ helpers.describe("MLX server settlement edges", function()
 			helpers.assert_true(event:find("Model-A ready", 1, true) == nil, "no caller is told ready")
 		end
 	end)
+
+	F.it("accepts a stop taken over by a request that also ended the server", function(world)
+		local server = F.launch(world, "Model-A")
+		local settled = {}
+		world.obj.stop_server_if_needed(function() settled[#settled + 1] = "first" end, {
+			on_cancel = function()
+				world.obj.stop_server_if_needed(function() settled[#settled + 1] = "nested" end)
+				server.complete(15)
+			end,
+		})
+		local accepted = world.obj.stop_server_if_needed(function() settled[#settled + 1] = "third" end)
+		helpers.assert_eq(accepted, true)
+		helpers.assert_eq(settled, { "nested" })
+	end)
 end)
