@@ -24,6 +24,8 @@ class LoggerLineStepPiece {
 	static Settled := " wait [] [] last none"
 	static First := "2026-01-02 10:00:01:000 "
 	static Withheld := "Bootstrap detail withheld: log privacy policy is not initialized."
+	; The former name of the product, still in the session line.
+	static Former := StrReplace(SecondLaunchEntryScripts()[2], ".ahk")
 }
 
 ; The start, the level and the folder.
@@ -35,17 +37,17 @@ _LoggerLineStep_Starts() {
 		"start without known1", " level INFO 0111 repeats 1" . P.Started . " | exists(c.toml)" . P.Timer . P.Opened,
 		"start without served1", 'raised PropertyError This value of type "Integer" has no property named "Cache". |',
 		"start without prepare1", " level WARNING 0011 repeats 1" . P.Started . " | open(L:\logs\all_2026-01-02.log,a-w,UTF-8-RAW) write(^" . P.Opened,
-		"start without open1", " level WARNING 0011 repeats 1 started 1 wait [¦===== " . P.First . "— ErgoptiPlus session opened =====] [] last open |",
-		"start without write1", " level WARNING 0011 repeats 1 started 1 wait [¦===== " . P.First . "— ErgoptiPlus session opened =====] [] last write | cut L:\logs\all_2026-01-02.log to 0 SetEndOfFile(h,Int) sync(L:\logs\all_2026-01-02.log) close(L:\logs\all_2026-01-02.log)",
+		"start without open1", " level WARNING 0011 repeats 1 started 1 wait [¦===== " . P.First . "— " . P.Former . " session opened =====] [] last open |",
+		"start without write1", " level WARNING 0011 repeats 1 started 1 wait [¦===== " . P.First . "— " . P.Former . " session opened =====] [] last write | cut L:\logs\all_2026-01-02.log to 0 SetEndOfFile(h,Int) sync(L:\logs\all_2026-01-02.log) close(L:\logs\all_2026-01-02.log)",
 		"start without close1", " level WARNING 0011 repeats 1" . P.Started . " |",
 		"start without folder1 raising", "raised Error no folder1 |",
 		"start without make1 raising", " level WARNING 0011 repeats 1" . P.Started . " | purge(L:\logs\,7)" . P.Known . P.Timer . P.Opened,
 		"start without known1 raising", "raised Error no known1 |",
 		"start without served1 raising", "raised Error no served1 |",
-		"start without prepare1 raising", " level WARNING 0011 repeats 1 started 1 wait [¦===== " . P.First . "— ErgoptiPlus session opened =====] [] last redaction |",
-		"start without open1 raising", " level WARNING 0011 repeats 1 started 1 wait [¦===== " . P.First . "— ErgoptiPlus session opened =====] [] last open |",
-		"start without write1 raising", " level WARNING 0011 repeats 1 started 1 wait [¦===== " . P.First . "— ErgoptiPlus session opened =====] [] last write | cut L:\logs\all_2026-01-02.log to 0 SetEndOfFile(h,Int) sync(L:\logs\all_2026-01-02.log) close(L:\logs\all_2026-01-02.log)",
-		"start without close1 raising", " level WARNING 0011 repeats 1 started 1 wait [¦===== " . P.First . "— ErgoptiPlus session opened =====] [] last flush | cut L:\logs\all_2026-01-02.log to 0 SetEndOfFile(h,Int) sync(L:\logs\all_2026-01-02.log) close(L:\logs\all_2026-01-02.log)",
+		"start without prepare1 raising", " level WARNING 0011 repeats 1 started 1 wait [¦===== " . P.First . "— " . P.Former . " session opened =====] [] last redaction |",
+		"start without open1 raising", " level WARNING 0011 repeats 1 started 1 wait [¦===== " . P.First . "— " . P.Former . " session opened =====] [] last open |",
+		"start without write1 raising", " level WARNING 0011 repeats 1 started 1 wait [¦===== " . P.First . "— " . P.Former . " session opened =====] [] last write | cut L:\logs\all_2026-01-02.log to 0 SetEndOfFile(h,Int) sync(L:\logs\all_2026-01-02.log) close(L:\logs\all_2026-01-02.log)",
+		"start without close1 raising", " level WARNING 0011 repeats 1 started 1 wait [¦===== " . P.First . "— " . P.Former . " session opened =====] [] last flush | cut L:\logs\all_2026-01-02.log to 0 SetEndOfFile(h,Int) sync(L:\logs\all_2026-01-02.log) close(L:\logs\all_2026-01-02.log)",
 		"start twice", " level WARNING 0011 repeats 1 started 1 level WARNING 0011 repeats 1" . P.Started . " |" . P.Folder . " purge(L:\logs\,7)" . P.Known . P.Timer . P.Opened . P.Folder . " purge(L:\logs\,7)" . P.Known,
 		"start without the days", " level WARNING 0011 repeats 1" . P.Started . " dropped=2 |" . P.Folder . P.Known . P.Timer . P.Opened,
 		"start with one day", " level WARNING 0011 repeats 1" . P.Started . " |" . P.Folder . " purge(L:\logs\,1)" . P.Known . P.Timer . P.Opened,
