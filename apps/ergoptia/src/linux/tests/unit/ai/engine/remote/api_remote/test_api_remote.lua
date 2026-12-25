@@ -1,4 +1,4 @@
---- tests/unit/ai/engine/remote/test_api_remote.lua
+--- tests/unit/ai/engine/remote/api_remote/test_api_remote.lua
 
 --- ==============================================================================
 --- MODULE: Remote LLM Providers On Linux

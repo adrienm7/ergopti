@@ -10,8 +10,8 @@
 local helpers = require("tests.helpers")
 package.loaded["tests.unit.ai.engine.api.ollama.world"] = nil
 local World = require("tests.unit.ai.engine.api.ollama.world")
-package.loaded["tests.support.ai.ollama_resume_fixture"] = nil
-local Fixture = require("tests.support.ai.ollama_resume_fixture")
+package.loaded["tests.support.ai.ollama.ollama_resume_fixture"] = nil
+local Fixture = require("tests.support.ai.ollama.ollama_resume_fixture")
 
 local OK = Fixture.OK
 local pause_warm = Fixture.pause_warm

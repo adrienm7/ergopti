@@ -1,4 +1,4 @@
---- tests/unit/ai/engine/remote/test_api_remote_capabilities.lua
+--- tests/unit/ai/engine/remote/api_remote/test_api_remote_capabilities.lua
 
 --- ==============================================================================
 --- MODULE: Capability Listings In Linux Cloud Requests

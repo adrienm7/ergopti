@@ -1,4 +1,4 @@
---- tests/unit/ai/engine/remote/test_api_remote_thinking_off.lua
+--- tests/unit/ai/engine/remote/api_remote/test_api_remote_thinking_off.lua
 
 --- ==============================================================================
 --- MODULE: Thinking Off In Every Linux Cloud Request

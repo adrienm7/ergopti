@@ -1,4 +1,4 @@
---- tests/support/ai/ollama_streams_fixture.lua
+--- tests/support/ai/ollama/ollama_streams_fixture.lua
 
 --- ==============================================================================
 --- MODULE: Ollama Streams Fixture

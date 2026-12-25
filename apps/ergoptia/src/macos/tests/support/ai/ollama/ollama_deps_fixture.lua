@@ -1,4 +1,4 @@
---- tests/support/ai/ollama_deps_fixture.lua
+--- tests/support/ai/ollama/ollama_deps_fixture.lua
 
 --- ==============================================================================
 --- MODULE: Ollama Dependency Checker Fixture

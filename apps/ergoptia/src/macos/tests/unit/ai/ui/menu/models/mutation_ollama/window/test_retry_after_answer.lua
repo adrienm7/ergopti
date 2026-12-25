@@ -8,7 +8,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local with_fixture = require("tests.support.ai.ollama_pull_fixture").with_fixture
+local with_fixture = require("tests.support.ai.ollama.ollama_pull_fixture").with_fixture
 
 --- Starts one pull whose caller stays current until told otherwise.
 --- @param f table Fixture.

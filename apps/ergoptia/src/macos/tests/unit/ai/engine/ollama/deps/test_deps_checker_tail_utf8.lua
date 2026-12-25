@@ -11,7 +11,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local F = require("tests.support.ai.ollama_deps_fixture")
+local F = require("tests.support.ai.ollama.ollama_deps_fixture")
 
 helpers.describe("Ollama checker tail on accented text", function()
 	for offset = 0, 1 do

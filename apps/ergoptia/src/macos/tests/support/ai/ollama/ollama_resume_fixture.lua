@@ -1,4 +1,4 @@
---- tests/support/ai/ollama_resume_fixture.lua
+--- tests/support/ai/ollama/ollama_resume_fixture.lua
 
 --- ==============================================================================
 --- MODULE: Ollama Resume Fixture

@@ -1,4 +1,4 @@
---- tests/unit/ai/engine/remote/test_api_remote_callback_siblings.lua
+--- tests/unit/ai/engine/remote/api_remote/test_api_remote_callback_siblings.lua
 
 --- ==============================================================================
 --- MODULE: Remote Models And Probe Callback Diagnostic Regression Tests

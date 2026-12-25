@@ -2837,28 +2837,28 @@
 		"apps/ergoptia/src/linux/tests/unit/ai/engine/remote/test_api_key_migration.lua": {
 			"long_function": 1
 		},
-		"apps/ergoptia/src/linux/tests/unit/ai/engine/remote/test_api_remote.lua": {
+		"apps/ergoptia/src/linux/tests/unit/ai/engine/remote/api_remote/test_api_remote.lua": {
 			"duplicate_block": 3,
 			"long_function": 3
 		},
-		"apps/ergoptia/src/linux/tests/unit/ai/engine/remote/test_api_remote_callback_siblings.lua": {
+		"apps/ergoptia/src/linux/tests/unit/ai/engine/remote/api_remote/test_api_remote_callback_siblings.lua": {
 			"duplicate_block": 1,
 			"long_function": 1
 		},
-		"apps/ergoptia/src/linux/tests/unit/ai/engine/remote/test_api_remote_callbacks.lua": {
+		"apps/ergoptia/src/linux/tests/unit/ai/engine/remote/api_remote/test_api_remote_callbacks.lua": {
 			"duplicate_block": 1,
 			"long_function": 1
 		},
-		"apps/ergoptia/src/linux/tests/unit/ai/engine/remote/test_api_remote_capabilities.lua": {
+		"apps/ergoptia/src/linux/tests/unit/ai/engine/remote/api_remote/test_api_remote_capabilities.lua": {
 			"long_function": 1
 		},
-		"apps/ergoptia/src/linux/tests/unit/ai/engine/remote/test_api_remote_error_envelopes.lua": {
+		"apps/ergoptia/src/linux/tests/unit/ai/engine/remote/api_remote/test_api_remote_error_envelopes.lua": {
 			"long_function": 1
 		},
-		"apps/ergoptia/src/linux/tests/unit/ai/engine/remote/test_api_remote_failure_receipts.lua": {
+		"apps/ergoptia/src/linux/tests/unit/ai/engine/remote/api_remote/test_api_remote_failure_receipts.lua": {
 			"long_function": 1
 		},
-		"apps/ergoptia/src/linux/tests/unit/ai/engine/remote/test_api_remote_thinking_off.lua": {
+		"apps/ergoptia/src/linux/tests/unit/ai/engine/remote/api_remote/test_api_remote_thinking_off.lua": {
 			"duplicate_block": 1,
 			"long_function": 1
 		},
@@ -6208,7 +6208,7 @@
 			"long_file": 3,
 			"long_function": 4
 		},
-		"apps/ergoptia/src/macos/tests/support/ai/ollama_pull_fixture.lua": {
+		"apps/ergoptia/src/macos/tests/support/ai/ollama/ollama_pull_fixture.lua": {
 			"duplicate_block": 2,
 			"long_function": 1
 		},
@@ -6853,7 +6853,7 @@
 		"apps/ergoptia/src/macos/tests/unit/ai/engine/remote/test_api_providers_test_request.lua": {
 			"duplicate_block": 1
 		},
-		"apps/ergoptia/src/macos/tests/unit/ai/engine/remote/test_api_remote_capabilities.lua": {
+		"apps/ergoptia/src/macos/tests/unit/ai/engine/remote/api_remote/test_api_remote_capabilities.lua": {
 			"duplicate_block": 2
 		},
 		"apps/ergoptia/src/macos/tests/unit/ai/engine/remote/test_api_remote_identity_generation.lua": {
@@ -6876,7 +6876,7 @@
 			"duplicate_block": 3,
 			"long_function": 1
 		},
-		"apps/ergoptia/src/macos/tests/unit/ai/engine/remote/test_api_remote_thinking_off.lua": {
+		"apps/ergoptia/src/macos/tests/unit/ai/engine/remote/api_remote/test_api_remote_thinking_off.lua": {
 			"duplicate_block": 1
 		},
 		"apps/ergoptia/src/macos/tests/unit/ai/engine/remote/test_api_remote_url_contract.lua": {

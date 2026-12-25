@@ -1,4 +1,4 @@
---- tests/support/ai/ollama_pull_fixture.lua
+--- tests/support/ai/ollama/ollama_pull_fixture.lua
 
 --- ==============================================================================
 --- MODULE: Original Ollama Pull Owner Fixture

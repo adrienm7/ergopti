@@ -1,4 +1,4 @@
---- tests/unit/ai/engine/remote/test_api_remote_lease_behaviour.lua
+--- tests/unit/ai/engine/remote/api_remote/test_api_remote_lease_behaviour.lua
 
 --- ==============================================================================
 --- MODULE: Access-Token Lease Boundaries

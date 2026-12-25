@@ -1,4 +1,4 @@
---- tests/unit/ai/engine/remote/test_api_remote_decide_behaviour.lua
+--- tests/unit/ai/engine/remote/api_remote/test_api_remote_decide_behaviour.lua
 
 --- ==============================================================================
 --- MODULE: Typed Decisions, Key Test And Listings

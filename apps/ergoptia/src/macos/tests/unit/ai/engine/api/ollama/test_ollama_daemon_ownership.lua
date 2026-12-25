@@ -10,8 +10,8 @@
 local helpers = require("tests.helpers")
 package.loaded["tests.unit.ai.engine.api.ollama.world"] = nil
 local World = require("tests.unit.ai.engine.api.ollama.world")
-package.loaded["tests.support.ai.ollama_daemon_fixture"] = nil
-local Fixture = require("tests.support.ai.ollama_daemon_fixture")
+package.loaded["tests.support.ai.ollama.ollama_daemon_fixture"] = nil
+local Fixture = require("tests.support.ai.ollama.ollama_daemon_fixture")
 
 local supervised = Fixture.supervised
 local outcome = Fixture.outcome

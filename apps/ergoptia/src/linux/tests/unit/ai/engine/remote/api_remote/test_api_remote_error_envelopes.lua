@@ -1,4 +1,4 @@
---- tests/unit/ai/engine/remote/test_api_remote_error_envelopes.lua
+--- tests/unit/ai/engine/remote/api_remote/test_api_remote_error_envelopes.lua
 
 --- ==============================================================================
 --- MODULE: Remote Multi-Step Provider Error Envelopes

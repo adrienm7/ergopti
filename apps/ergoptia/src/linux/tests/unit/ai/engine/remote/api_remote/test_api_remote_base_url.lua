@@ -1,4 +1,4 @@
---- tests/unit/ai/engine/remote/test_api_remote_base_url.lua
+--- tests/unit/ai/engine/remote/api_remote/test_api_remote_base_url.lua
 
 --- ==============================================================================
 --- MODULE: Remote Provider Base URL Authorities (Linux)

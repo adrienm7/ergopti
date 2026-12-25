@@ -1,4 +1,4 @@
---- tests/unit/ai/engine/remote/test_api_remote_failure_receipts.lua
+--- tests/unit/ai/engine/remote/api_remote/test_api_remote_failure_receipts.lua
 --- Independent production-caller controls: actual transport evidence stays
 --- private and follows only its admitted exchange. No classification is mocked
 --- or reconstructed from the adapter's error string.

@@ -1,4 +1,4 @@
---- tests/unit/ai/engine/remote/test_api_remote_callbacks.lua
+--- tests/unit/ai/engine/remote/api_remote/test_api_remote_callbacks.lua
 
 --- ==============================================================================
 --- MODULE: Remote Provider Callback Diagnostic Regression Tests

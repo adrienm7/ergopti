@@ -1,4 +1,4 @@
---- tests/support/ai/ollama_candidates_fixture.lua
+--- tests/support/ai/ollama/ollama_candidates_fixture.lua
 
 --- ==============================================================================
 --- MODULE: Ollama Candidates Fixture

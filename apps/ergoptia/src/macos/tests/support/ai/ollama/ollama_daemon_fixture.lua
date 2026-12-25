@@ -1,4 +1,4 @@
---- tests/support/ai/ollama_daemon_fixture.lua
+--- tests/support/ai/ollama/ollama_daemon_fixture.lua
 
 --- ==============================================================================
 --- MODULE: Ollama Daemon Fixture

@@ -10,8 +10,8 @@
 local helpers = require("tests.helpers")
 package.loaded["tests.unit.ai.engine.api.ollama.world"] = nil
 local World = require("tests.unit.ai.engine.api.ollama.world")
-package.loaded["tests.support.ai.ollama_streams_fixture"] = nil
-local Fixture = require("tests.support.ai.ollama_streams_fixture")
+package.loaded["tests.support.ai.ollama.ollama_streams_fixture"] = nil
+local Fixture = require("tests.support.ai.ollama.ollama_streams_fixture")
 
 local stream = Fixture.stream
 local payload_exists = Fixture.payload_exists

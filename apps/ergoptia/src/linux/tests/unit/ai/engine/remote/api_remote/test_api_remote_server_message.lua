@@ -1,4 +1,4 @@
---- tests/unit/ai/engine/remote/test_api_remote_server_message.lua
+--- tests/unit/ai/engine/remote/api_remote/test_api_remote_server_message.lua
 
 --- ==============================================================================
 --- MODULE: Provider Error Message UTF-8 Boundaries
