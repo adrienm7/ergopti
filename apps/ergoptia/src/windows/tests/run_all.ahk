@@ -1721,6 +1721,11 @@ global _AhkSubDir := ""
 ; against the recording KL_AppendLog stub rather than a copy of its row.
 #Include unit/metrics/engine/ergonomics/test_near_miss_row_privacy.ahk
 #Include unit/metrics/engine/test_walker.ahk
+#Include unit/metrics/engine/walker/test_walker_batch.ahk
+#Include unit/metrics/engine/walker/test_typing_counters.ahk
+#Include unit/metrics/engine/walker/test_typing_chain.ahk
+#Include unit/metrics/engine/walker/test_walker_events.ahk
+#Include unit/metrics/engine/walker/test_walker_sql.ahk
 #Include unit/metrics/engine/walker/test_character_counts.ahk
 #Include unit/metrics/engine/privacy/test_token_encoding.ahk
 #Include unit/metrics/engine/ergonomics/test_walker_json_flush_merge.ahk
@@ -1832,6 +1837,17 @@ global _AhkSubDir := ""
 #Include unit/metrics/engine/reader/test_klr_cache_rejection_identity.ahk
 #Include unit/metrics/engine/reader/test_klr_rebuild_publication.ahk
 #Include unit/metrics/engine/reader/test_klr_ledger_listing_failure.ahk
+#Include unit/metrics/engine/reader/test_ledger_catalog.ahk
+#Include unit/metrics/engine/reader/test_partial_read.ahk
+#Include unit/metrics/engine/reader/test_manifest_encoding.ahk
+#Include unit/metrics/engine/reader/test_ledger_frames.ahk
+#Include unit/metrics/engine/reader/test_cache_files.ahk
+#Include unit/metrics/engine/reader/test_cache_attach.ahk
+#Include unit/metrics/engine/reader/test_cache_save.ahk
+#Include unit/metrics/engine/reader/test_ngram_projection.ahk
+#Include unit/metrics/engine/reader/test_studio_ngrams.ahk
+#Include unit/metrics/engine/reader/test_manifest_cells.ahk
+#Include unit/metrics/engine/reader/test_manifest_sources.ahk
 #Include unit/metrics/engine/reader/test_klr_cache_copy_failure.ahk
 #Include unit/metrics/engine/reader/test_klr_cache_sql_read_failure.ahk
 #Include unit/metrics/engine/reader/test_klr_cache_timings.ahk
