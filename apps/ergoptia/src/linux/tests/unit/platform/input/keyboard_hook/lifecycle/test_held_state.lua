@@ -146,6 +146,16 @@ helpers.describe("keyboard hook: whether CapsLock is locked", function()
 		end)
 	end)
 
+	helpers.it("is read again from the keyboard that lost events, not from the first one", function()
+		Session.run({ keyboards = { LEFT, RIGHT } }, function(w)
+			w.leds[RIGHT] = { [1] = true }
+			w.kernel["keyboard:" .. RIGHT].synchronized = false
+			w.queues[RIGHT] = { { type = 0, code = 3, value = 0, timestamp_us = 1 }, { type = 0, code = 0, value = 0, timestamp_us = 2 } }
+			w.hook.pump()
+			helpers.assert_eq({ w.hook.isRunning(), w.capture.caps_locked() }, { true, true })
+		end)
+	end)
+
 	helpers.it("answers nil and why when the state is unknown", function()
 		Session.run({}, function(w)
 			w.on.active_leds = function() return nil, "the light query failed" end

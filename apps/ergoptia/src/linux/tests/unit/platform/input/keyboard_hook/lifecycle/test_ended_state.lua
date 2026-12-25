@@ -225,6 +225,9 @@ helpers.describe("lost keyboard: the engine's keys on the ones that stay", funct
 		Session.run({ keyboards = { LEFT, RIGHT, "/dev/input/event3" }, engine = plain }, function(w)
 			w.type(RIGHT, { 58, 1 })
 			lose_keyboard(w)
+			w.happened()
+			w.type(RIGHT, { 58, 2 })
+			helpers.assert_eq(w.happened(), {}, "its repeat is swallowed at once")
 			w.keyboards = { RIGHT, "/dev/input/event3" }
 			helpers.assert_eq(w.check(), true)
 			w.happened()

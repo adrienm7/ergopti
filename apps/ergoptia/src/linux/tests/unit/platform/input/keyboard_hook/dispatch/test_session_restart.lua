@@ -166,7 +166,8 @@ helpers.describe("next session: a number row that cannot be closed", function()
 			assert_eq(s.hook.set_remapper(engine), false)
 			assert_eq(s.hook.stop(), false)
 			assert_eq(s.hook.last_stop().detail, "native number-row stop cleanup pending")
-			assert_eq({ s.hook.start(s.start), s.hook.isRunning() }, { false, false })
+			s.device.grabs = {}
+			assert_eq({ s.hook.start(s.start), s.hook.isRunning(), s.device.grabs }, { false, false, {} })
 			rows.on.close = nil
 			assert_eq({ s.hook.start(s.start), s.hook.isRunning() }, { true, true })
 		end)
@@ -181,6 +182,40 @@ helpers.describe("next session: a number row that cannot be closed", function()
 				rows.on.close = nil
 				assert_eq({ s.hook.isRunning(), s.hook.last_stop().reason }, { false, "capture_retired" }, moved)
 			end)
+		end
+	end)
+end)
+
+helpers.describe("next session: a digit the number row held", function()
+	helpers.it("types again", function()
+		for _, how in ipairs(ENDS) do
+			Rows.session(nil, function(s)
+				s.type({ 2, 1 })
+				renew(s, how)
+				s.type({ 2, 1 })
+				assert(#s.wire > 0, how .. ": the digit was swallowed")
+			end)
+		end
+	end)
+end)
+
+helpers.describe("next session: a kept press of the last one", function()
+	helpers.it("closes the keyboard the next one opened, with or without a lease", function()
+		for _, leased in ipairs({ true, false }) do
+			for _, how in ipairs(ENDS) do
+				local engine = Engines.new({ process = function(own, code, value, at_ms)
+					if value == 1 then package.loaded["platform.input.keyboard_hook"].capture_buffered_input(own, code, at_ms) end
+					return {}
+				end })
+				Dispatch.session({ engine = engine }, function(s)
+					s.type({ A, 1 })
+					s.hook[how]("ended")
+					if not leased then s.on.reader.capture_source_owner = function() return nil end end
+					assert_eq(s.hook.start(s.start), true)
+					s.hook.stop()
+					assert_eq(next(s.slots), nil, how)
+				end)
+			end
 		end
 	end)
 end)
@@ -234,6 +269,37 @@ helpers.describe("next session: after a replayed stream", function()
 			s.hook.set_remapper(Engines.new({ process = function(_, _, _, at_ms) heard[#heard + 1] = at_ms end }))
 			s.type({ S, 1 })
 			assert_eq({ s.wire, s.first(s.chars), heard }, { { "31:1" }, { "s" }, { s.now } })
+		end)
+	end)
+
+	helpers.it("leaves no press for a due hold to name", function()
+		local owed
+		local engine = Engines.new({ process = function(_, code) if code == A then return {} end end,
+			tick = function() local batch = owed or {}; owed = nil; return batch end })
+		Dispatch.session({ idle = true, engine = engine }, function(s)
+			local replayed = {}
+			local function note(code, _, _, value, source) replayed[#replayed + 1] = code .. ":" .. value .. " " .. source:match("/dev/input/%w+$") end
+			owed = { { code = CTRL, value = 1, holder = "hold" } }
+			s.hook._test_drive({ { type = 1, code = A, value = 1, at_ms = 1 } }, { onPhysical = note, onEmitRaw = s.writer.emit }, true)
+			assert_eq(replayed, { "29:1 /dev/input/test" })
+			s.hook.start(s.start)
+			s.type({ S, 1 })
+			owed = { { code = CTRL, value = 0, owner = A, holder = "later" } }
+			s.hook.pump()
+			assert_eq(s.physical[#s.physical][5]:match("/dev/input/%w+$"), Dispatch.KEYBOARD)
+		end)
+	end)
+
+	helpers.it("reads a stream apart from the session before it, and relays its tilts", function()
+		Dispatch.session(nil, function(s)
+			s.type({ CTRL, 1 })
+			s.hook.emergency_stop("ended")
+			local chars, tilts = {}, {}
+			s.hook._test_drive({ { type = 1, code = A, value = 1 }, { type = 2, code = 6, value = 1 } }, {
+				onChar = function(char) chars[#chars + 1] = char end, onEmitRaw = function() return true end,
+				captureEvent = function(_, value) if value == 1 then return "a", "a" end end,
+				onEmitRelative = function(axis, value) tilts[#tilts + 1] = axis .. ":" .. value; return true end }, true)
+			assert_eq({ chars, tilts }, { { "a" }, { "6:1" } })
 		end)
 	end)
 end)

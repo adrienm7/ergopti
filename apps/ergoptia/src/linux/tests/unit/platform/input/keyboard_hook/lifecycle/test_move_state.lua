@@ -15,8 +15,6 @@ local LEFT, RIGHT, THIRD = "/dev/input/event1", "/dev/input/event2", "/dev/input
 local MOUSE, PAD = "/dev/input/event7", "/dev/input/event8"
 local SHIFT, HEARD = 42, { onClick = function() end }
 
-local function refuse() return false end
-
 --- Makes the next read of the first keyboard find it unplugged.
 local function lose(w)
 	w.on.read_event = function(read, slot)
@@ -123,12 +121,12 @@ end)
 
 helpers.describe("next session: after a capture that was retired", function()
 
-	--- Retires the capture by a move whose owner refuses it, then starts again.
+	--- Retires the capture by a keymap that cannot be read, then starts again.
 	local function retire_and_start(w)
-		w.on.publish = refuse
-		w.keyboards = { LEFT, RIGHT }
-		helpers.assert_eq(w.check(), false)
-		w.on, w.keyboards = {}, { LEFT }
+		w.on.inverse_table = function() return nil, "no map" end
+		w.hook.refresh_capture("azerty", function() return true end, function() return true end)
+		helpers.assert_eq(w.hook.isRunning(), false)
+		w.on = {}
 		helpers.assert_eq(w.hook.start(w.start_options), true)
 		w.happened()
 	end
