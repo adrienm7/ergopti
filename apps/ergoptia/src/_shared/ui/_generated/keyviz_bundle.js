@@ -3654,7 +3654,7 @@ var KEYVIZ = (function(exports) {
 	}
 	/** The longest start of a word that fits, with its hyphen, and what follows; null when none does. */
 	function breakWord(word, room, ems) {
-		return breaks(word).reverse().find(([start]) => ems(start) <= room) || null;
+		return breaks(word).reverse().find(([start]) => fits(start, room, ems)) || null;
 	}
 	/**
 	* The words on lines of a width, in ems.
