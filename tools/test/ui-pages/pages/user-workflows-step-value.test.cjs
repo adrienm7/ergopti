@@ -45,7 +45,7 @@ sandbox.window = sandbox;
 vm.createContext(sandbox);
 for (const file of ['program_parameter.js', 'user_workflows/step_value.js'])
 	vm.runInContext(fs.readFileSync(shared(`ui/${file}`), 'utf8'), sandbox, { filename: file });
-const { control, missing, adopt, needsApproval, forget } = sandbox.ErgoptiStepValue;
+const { control, missing, adopt, needsApproval, answers, forget } = sandbox.ErgoptiStepValue;
 const plain = (value) => (value === undefined ? value : JSON.parse(JSON.stringify(value)));
 
 const ACTIONS = [
@@ -280,4 +280,19 @@ test('commands and programs need approval, at any depth', () => {
 	assert.equal(needsApproval([{ kind: 'notify', action: 'run_prog' }], catalogue), false);
 	assert.equal(needsApproval([{ kind: 'shell' }, { kind: 'notify' }], catalogue), true);
 	assert.equal(needsApproval([], catalogue), false);
+});
+
+test('an answer is for a step the edited workflow still holds, with the action asked', () => {
+	const step = action('cmd');
+	const asking = { step, action: 'cmd' };
+	const result = { target: 'cmd' };
+	const holding = { steps: [{ kind: 'notify' }, { kind: 'repeat', steps: [step] }] };
+	assert.equal(answers(asking, result, holding), true);
+	assert.equal(answers(asking, result, { steps: [step, { kind: 'notify' }] }), true);
+	assert.equal(answers(null, result, holding), false, 'nothing was asked');
+	assert.equal(answers(asking, { target: 'key' }, holding), false, 'another question');
+	assert.equal(answers(asking, result, { steps: [action('cmd')] }), false, 'the step is gone');
+	assert.equal(answers(asking, result, undefined), false, 'no workflow is edited');
+	step.action = 'key';
+	assert.equal(answers(asking, result, holding), false, 'the step runs another action now');
 });
