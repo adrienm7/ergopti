@@ -4780,11 +4780,11 @@ var LayoutEditorPage = (function () {
 				}
 			});
 			const fill = (query) => {
-				const wanted = query.trim().toLocaleLowerCase();
+				const wanted = query.trim().toLowerCase();
 				const shown = groups.map((group) => ({
 					group,
 					layouts: group.layouts.filter(
-						(layout) => !wanted || layout.name.toLocaleLowerCase().includes(wanted)
+						(layout) => !wanted || layout.name.toLowerCase().includes(wanted)
 					)
 				}));
 				const options = (entry) =>
@@ -5255,17 +5255,18 @@ var LayoutEditorPage = (function () {
 			return engine;
 		}
 
-		/** The held modifiers of a press, Caps Lock included when it is on. */
-		function pressHeld(event) {
+		/** What the presses type so far, which a repeat or magic key reads. */
+		const shown = () => LayoutEditorModel.simulate(doc(), state.presses, state.platform || null);
+
+		/** What the emulation types for a press, Caps Lock held when it is on. */
+		function emulated(engine, event) {
 			const held = heldModifiers(event);
 			if (event.getModifierState && event.getModifierState('CapsLock')) held.push('caps_lock');
-			return held;
+			return engine.down(event.code, held, event.timeStamp, shown().text);
 		}
 
 		function preview() {
-			const result = LayoutSourceIO.isPreserved(doc())
-				? { text: '', pending: null }
-				: LayoutEditorModel.simulate(doc(), state.presses, state.platform || null);
+			const result = LayoutSourceIO.isPreserved(doc()) ? { text: '', pending: null } : shown();
 			// What the layout types, shown inside the bar; the placeholder while empty.
 			const output = el('output', {
 				class: 'le-preview-output',
@@ -5297,7 +5298,7 @@ var LayoutEditorPage = (function () {
 					event.preventDefault();
 					const engine = typist();
 					if (engine && engine.owns(event.code)) {
-						typed(engine.down(event.code, pressHeld(event), event.timeStamp));
+						typed(emulated(engine, event));
 						const threshold = engine.pendingThreshold();
 						// The hold starts at its threshold even when no other key comes.
 						if (threshold !== null)
@@ -5316,7 +5317,7 @@ var LayoutEditorPage = (function () {
 						state.heldSides.add(SIDED_MODIFIERS[event.code]);
 						return;
 					}
-					if (engine) typed(engine.down(event.code, pressHeld(event), event.timeStamp));
+					if (engine) typed(emulated(engine, event));
 					else typed([{ code: event.code, held: heldModifiers(event) }]);
 				},
 				onkeyup: (event) => {
@@ -5364,8 +5365,7 @@ var LayoutEditorPage = (function () {
 
 		function renderPreviewOnly() {
 			const output = root.querySelector('#le-preview-output');
-			const result = LayoutEditorModel.simulate(doc(), state.presses, state.platform || null);
-			if (output) output.textContent = result.text;
+			if (output) output.textContent = shown().text;
 		}
 
 		// ============================

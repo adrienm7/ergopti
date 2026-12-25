@@ -86,7 +86,7 @@ var LAYOUT_TRY_PAGE = (function () {
 <p id="lt-help" class="lt-muted" data-i18n="layout_try.help"></p>
 <p id="lt-status" class="lt-status" role="status"></p>
 <p class="lt-actions"><button id="lt-clear" type="button" data-i18n="layout_try.clear"></button></p>
-<section id="keyboard_emulation" class="lt-keyboard" aria-labelledby="lt-board-title">
+<section role="region" id="keyboard_emulation" class="lt-keyboard" aria-labelledby="lt-board-title">
 	<h2 id="lt-board-title"></h2>
 	<div id="lt-board" class="lt-board"></div>
 </section>`;

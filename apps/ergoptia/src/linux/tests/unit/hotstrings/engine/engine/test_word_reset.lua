@@ -18,7 +18,7 @@
 
 local helpers = require("tests.helpers")
 
-local Engine = require("hotstrings.engine.matcher")
+local DelayRules = require("hotstrings.engine.matcher.delay_rules")
 
 
 
@@ -31,42 +31,42 @@ local Engine = require("hotstrings.engine.matcher")
 
 helpers.describe("word reset: the shared pause rule", function()
 	helpers.it("word reset, starts a new word once the pause reaches the delay", function()
-		helpers.assert_true(Engine.idle_resets_word(1000, 4000, 3, 0), "exactly the delay starts a word")
-		helpers.assert_true(Engine.idle_resets_word(1000, 9000, 3, 0))
-		helpers.assert_eq(Engine.idle_resets_word(1000, 3999, 3, 0), false, "a shorter pause keeps the word")
-		helpers.assert_true(Engine.idle_resets_word(0, 1500, 1.5, 0), "a fractional delay is honoured")
+		helpers.assert_true(DelayRules.idle_resets_word(1000, 4000, 3, 0), "exactly the delay starts a word")
+		helpers.assert_true(DelayRules.idle_resets_word(1000, 9000, 3, 0))
+		helpers.assert_eq(DelayRules.idle_resets_word(1000, 3999, 3, 0), false, "a shorter pause keeps the word")
+		helpers.assert_true(DelayRules.idle_resets_word(0, 1500, 1.5, 0), "a fractional delay is honoured")
 	end)
 
 	helpers.it("word reset, never resets with a delay of 0 or before the first keystroke", function()
-		helpers.assert_eq(Engine.idle_resets_word(0, 1e9, 0, 0), false, "0 disables the reset")
-		helpers.assert_eq(Engine.idle_resets_word(nil, 1e9, 3, 0), false, "no previous key, no pause")
+		helpers.assert_eq(DelayRules.idle_resets_word(0, 1e9, 0, 0), false, "0 disables the reset")
+		helpers.assert_eq(DelayRules.idle_resets_word(nil, 1e9, 3, 0), false, "no previous key, no pause")
 	end)
 
 	helpers.it("word reset, takes the clock resolution off the measured gap", function()
-		helpers.assert_eq(Engine.idle_resets_word(5999, 7000, 1, 1000), false,
+		helpers.assert_eq(DelayRules.idle_resets_word(5999, 7000, 1, 1000), false,
 			"two keys across a whole-second turnover are no pause")
-		helpers.assert_true(Engine.idle_resets_word(5000, 7000, 1, 1000), "a provable pause still resets")
+		helpers.assert_true(DelayRules.idle_resets_word(5000, 7000, 1, 1000), "a provable pause still resets")
 	end)
 
 	helpers.it("word reset, refuses an invalid delay or resolution loudly", function()
 		for _, bad in ipairs({ -1, 0 / 0, math.huge, "3", false }) do
-			local ok, err = pcall(Engine.idle_resets_word, 0, 1, bad, 0)
+			local ok, err = pcall(DelayRules.idle_resets_word, 0, 1, bad, 0)
 			helpers.assert_eq(ok, false, tostring(bad))
 			helpers.assert_true(tostring(err):find("idle delay", 1, true) ~= nil, "names the delay: " .. tostring(bad))
 		end
 		for _, bad in ipairs({ -1, false }) do
-			local ok, err = pcall(Engine.idle_resets_word, 0, 1, 3, bad or nil)
+			local ok, err = pcall(DelayRules.idle_resets_word, 0, 1, 3, bad or nil)
 			helpers.assert_eq(ok, false)
 			helpers.assert_true(tostring(err):find("clock resolution", 1, true) ~= nil, "names the resolution")
 		end
 	end)
 
 	helpers.it("word reset, validates a configured delay", function()
-		for _, good in ipairs({ 0, 1, 2.5, 3600 }) do helpers.assert_true(Engine.valid_idle_reset_seconds(good)) end
+		for _, good in ipairs({ 0, 1, 2.5, 3600 }) do helpers.assert_true(DelayRules.valid_idle_reset_seconds(good)) end
 		for _, bad in ipairs({ -0.1, 0 / 0, math.huge, "3", true }) do
-			helpers.assert_eq(Engine.valid_idle_reset_seconds(bad), false, tostring(bad))
+			helpers.assert_eq(DelayRules.valid_idle_reset_seconds(bad), false, tostring(bad))
 		end
-		helpers.assert_eq(Engine.valid_idle_reset_seconds(nil), false)
+		helpers.assert_eq(DelayRules.valid_idle_reset_seconds(nil), false)
 	end)
 end)
 

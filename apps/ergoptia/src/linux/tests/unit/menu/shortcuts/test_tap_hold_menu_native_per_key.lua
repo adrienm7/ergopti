@@ -22,7 +22,6 @@ local helpers, WRITER, build, restore, key_rows, find =
 -- and the answer's continuation reports the commit in `answered`.
 local answered
 local function answering(TextPrompt, text)
-	TextPrompt.ask = function() error("the delay prompt must not block the daemon's loop", 0) end
 	TextPrompt.ask_async = function(_, _, _, _, _, on_answer) answered = on_answer(text); return true end
 end
 
@@ -32,7 +31,7 @@ helpers.describe("native per-key delay acknowledgement", function()
 		helpers.it("refuses " .. receipt.name .. " and retries the retained native owner (tap-hold-key-delay)", function()
 			local section, Manager = build({}, {})
 			local TextPrompt = require("core.ui.ui.text_prompt")
-			local original_ask, original_async, original_execute = TextPrompt.ask, TextPrompt.ask_async, os.execute
+			local original_async, original_execute = TextPrompt.ask_async, os.execute
 			local i18n = require("core.i18n.engine.i18n")
 			local calls, notices = {}, 0
 			local current = receipt
@@ -57,7 +56,7 @@ helpers.describe("native per-key delay acknowledgement", function()
 				helpers.assert_eq(calls, { { "left_shift", 0.376 }, { "left_shift", 0.376 } })
 				helpers.assert_eq(notices, 1, "accepted retry adds no false failure notification")
 			end)
-			TextPrompt.ask, TextPrompt.ask_async, os.execute = original_ask, original_async, original_execute
+			TextPrompt.ask_async, os.execute = original_async, original_execute
 			restore(Manager)
 			if not ok then error(err, 0) end
 		end)
@@ -66,7 +65,7 @@ helpers.describe("native per-key delay acknowledgement", function()
 		local calls = {}
 		local section, Manager = build(calls, {})
 		local TextPrompt = require("core.ui.ui.text_prompt")
-		local original_ask, original_async, original_execute = TextPrompt.ask, TextPrompt.ask_async, os.execute
+		local original_async, original_execute = TextPrompt.ask_async, os.execute
 		local command
 		local ok, err = pcall(function()
 			answering(TextPrompt, "<invalid & value>")
@@ -80,7 +79,7 @@ helpers.describe("native per-key delay acknowledgement", function()
 			helpers.assert_true(not command:find("<invalid", 1, true), "typed markup never reaches the dialog")
 			helpers.assert_eq(#calls, 0)
 		end)
-		TextPrompt.ask, TextPrompt.ask_async, os.execute = original_ask, original_async, original_execute
+		TextPrompt.ask_async, os.execute = original_async, original_execute
 		restore(Manager)
 		if not ok then error(err, 0) end
 	end)
@@ -90,7 +89,7 @@ helpers.describe("native per-key delay acknowledgement", function()
 			local calls = {}
 			local section, Manager = build(calls, {})
 			local TextPrompt = require("core.ui.ui.text_prompt")
-			local original_ask, original_async, original_execute = TextPrompt.ask, TextPrompt.ask_async, os.execute
+			local original_async, original_execute = TextPrompt.ask_async, os.execute
 			local ok, err = pcall(function()
 				answering(TextPrompt, value)
 				os.execute = function(command)
@@ -102,7 +101,7 @@ helpers.describe("native per-key delay acknowledgement", function()
 				helpers.assert_eq(answered, false)
 				helpers.assert_eq(#calls, 0, "invalid input reaches no mutation owner")
 			end)
-			TextPrompt.ask, TextPrompt.ask_async, os.execute = original_ask, original_async, original_execute
+			TextPrompt.ask_async, os.execute = original_async, original_execute
 			restore(Manager)
 			if not ok then error(err, 0) end
 		end)

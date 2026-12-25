@@ -83,19 +83,29 @@ LocalServerFingerprintParse(Root, Order) {
 			Errors.Push(Id . ".fingerprint is declared on an address no other row shares")
 		}
 	}
-	; Two rows of one address with the same rule could never be told apart
+	; Two rows of one address with the same rule could never be told apart.
+	; Every repeat is found before any rule is cleared: clearing on the way
+	; left a third copy with nothing to be compared with, and it kept its rule.
+	Repeated := Map()
+	Repeated.CaseSense := true
 	for Id, Identity in Identities {
+		Mine := Identity["rule"]
+		First := ""
 		for Other in Identity["group"] {
-			Mine := Identity["rule"]
 			Theirs := Identities.Has(Other) ? Identities[Other]["rule"] : 0
 			if StrCompare(Other, Id, true) < 0 && (Mine is Map) && (Theirs is Map)
-					&& Mine["model_field"] == Theirs["model_field"] && Mine["equals"] == Theirs["equals"] {
-				Errors.Push(Id . ".fingerprint repeats the one of " . Other)
-				Identity["rule"] := 0
-				Identities[Other]["rule"] := 0
-			}
+					&& Mine["model_field"] == Theirs["model_field"] && Mine["equals"] == Theirs["equals"]
+					&& (First == "" || StrCompare(Other, First, true) < 0)
+				First := Other
+		}
+		if First != "" {
+			Errors.Push(Id . ".fingerprint repeats the one of " . First)
+			Repeated[Id] := true
+			Repeated[First] := true
 		}
 	}
+	for Id in Repeated
+		Identities[Id]["rule"] := 0
 	return Map("identities", Identities, "errors", _LocalServerFingerprintSorted(Errors))
 }
 

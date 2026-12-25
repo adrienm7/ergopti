@@ -1675,12 +1675,18 @@ _OnPrefixChar(IH, Char, PrefeedFn := unset, ContextFn := unset) {
 				_PrefixAppendTypedChar(Char)
 				return
 			}
+			; A hotstring that waits for the next key keeps every fallback out.
+			if (HSEMatch == "" and HSE_LongerIsWaiting()) {
+				_PrefixAppendTypedChar(Char)
+				return
+			}
 			; A registered winner whose time gate has expired is no match: the
 			; magic-key fallbacks below answer instead, as on macOS and Linux
 			; (decision of 2026-11-06). Dispatching it only to be refused on time
 			; masked the repeat behind a hotstring the user was too slow for.
 			FallbacksStarted := HotPath_Now()
-			if (HSEMatch != "" and HSE_TimeGateExpired(HSEMatch, HSE_Buffer, HSE_LastEndChar, HSE_TypoNbspStripped)) {
+			if (HSEMatch != "" and HSE_TimeGateExpired(HSEMatch, IsObject(HSE_LongerWin) ? HSE_LongerWin.Record.Raw : HSE_Buffer,
+					HSE_LastEndChar, HSE_TypoNbspStripped)) {
 				_PrefixRecordMagicOutcome(Char, "expired_winner")
 				HSEMatch := ""
 			}
@@ -1784,7 +1790,7 @@ _OnPrefixChar(IH, Char, PrefeedFn := unset, ContextFn := unset) {
 				; metrics/WPM pipeline as one — it inflated the hotstring counters and the
 				; per-section stats with expansions that never appeared on screen.
 				if _HseFired
-					_HSE_QueueFireLog(HSEMatch.Trigger, HotstringRepl, HotstringHType, HotstringCategory, HotstringSection, HotstringIsPrivate)
+					_HSE_QueueFireLog(HSEMatch.HasOwnProp("Waited") ? HSEMatch.Waited.Trigger : HSEMatch.Trigger, HotstringRepl, HotstringHType, HotstringCategory, HotstringSection, HotstringIsPrivate)
 				; From here on the two keystroke buffers may hold the resolved value:
 				; the engine already applied the expansion to HSE_Buffer, and the sync
 				; below copies it into the watcher's. Raised for BOTH fire shapes — the

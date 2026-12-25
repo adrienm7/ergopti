@@ -43,7 +43,8 @@ function M.post_registered_action(observation, id, completed)
 			assert(not Result.is_error(failure), "native frontend evaluation failed")
 			assert(value == true, "native frontend completion was not primitive true")
 		end, debug.traceback)
-		completed(accepted, accepted and nil or detail, evaluation)
+		-- On success xpcall returns no second value, so detail is already nil.
+		completed(accepted, detail, evaluation)
 	end)
 end
 

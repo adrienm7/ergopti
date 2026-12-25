@@ -36,6 +36,7 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const { parseIssueFormYaml } = require('./support/issue-form-yaml.cjs');
+const { LABELS_FILE } = require('../ci/repository-labels.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', '_shared');
@@ -59,20 +60,11 @@ const defaults = JSON.parse(
 );
 const repository = defaults.github;
 
-// The labels the repository has (`gh label list`, GitHub's default set). A form
-// label the repository lacks is dropped from the issue without any error, so a
-// new label is created in the repository first, then added here.
-const REPOSITORY_LABELS = new Set([
-	'bug',
-	'documentation',
-	'duplicate',
-	'enhancement',
-	'good first issue',
-	'help wanted',
-	'invalid',
-	'question',
-	'wontfix'
-]);
+// The labels the repository has: labels.yml creates each one of labels.json. A
+// form label the repository lacks is dropped from the issue without any error.
+const REPOSITORY_LABELS = new Set(
+	JSON.parse(fs.readFileSync(LABELS_FILE, 'utf8')).general.map(({ name }) => name)
+);
 
 // The driver dropdown's options: the names share.lua, model.js and report.ahk
 // put in fields.driver, which the three suites replay from form_identity_vectors.json

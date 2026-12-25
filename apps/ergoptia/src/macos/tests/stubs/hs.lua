@@ -212,8 +212,7 @@ M.timer = {
 -- The driver only uses hs.json.decode / hs.json.encode. We provide a thin
 -- pass-through that delegates to a pure-Lua JSON if available, or a minimal
 -- fallback that handles the limited shapes used in tests.
-local function _json_decode(s)
-	if type(s) ~= "string" or s == "" then return nil end
+local function _json_parse(s)
 	-- All real locale JSON files are UTF-8-with-BOM by convention. The real
 	-- (native) hs.json.decode tolerates a leading BOM transparently; this
 	-- hand-rolled stub parser does not skip it, so it silently returned 0 keys
@@ -342,6 +341,8 @@ local function _json_decode(s)
 	if not ok then return nil end
 	return result
 end
+
+local _json_decode = require("tests.support.json_documents").keeping(_json_parse)
 
 local function _json_encode(v)
 	local t = type(v)

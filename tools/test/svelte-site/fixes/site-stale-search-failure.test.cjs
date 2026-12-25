@@ -36,6 +36,7 @@ function searchPage({ load = async () => {}, search }) {
 	const root = new Element('search', { dataset })
 		.on('form', form)
 		.on('input', input)
+		.on('input[name=in]', new Element('input', { name: 'in', value: 'docs', checked: false }))
 		.on('[role=status]', status)
 		.on('ol', list)
 		.on(':scope > button', new Element('button', { hidden: true }));
@@ -77,7 +78,14 @@ function finderPage(fetch) {
 		};
 		return made;
 	};
-	const dataset = { source: '/all.json', none: 'none', one: 'one', other: '#', failed: 'failed' };
+	const dataset = {
+		source: '/all.json',
+		plain: 'plain',
+		none: 'none',
+		one: 'one',
+		other: '#',
+		failed: 'failed'
+	};
 	const finder = new Element('div', { dataset })
 		.on('input', field)
 		.on('[role=status]', status)

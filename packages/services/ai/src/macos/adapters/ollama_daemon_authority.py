@@ -76,7 +76,7 @@ def read_pair(directory, name, policy, expected_uid, *, progress):
     import stat
 
     sessions = load(
-        "ergopti_daemon_bound_sessions",
+        "daemon_bound_sessions",
         Path(__file__).absolute().parents[3]
         / "_shared/ai/adapters/python/managed_ollama_sessions.py",
     )

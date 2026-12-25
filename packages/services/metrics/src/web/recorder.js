@@ -188,9 +188,9 @@ function createTypingEntry(maxDelayMs) {
 
 /**
  * @typedef {object} RecorderRun
- * @property {object} page - The page text (page_text.js).
- * @property {object} live - The live speed (live_wpm.js).
- * @property {object} session - The session tracker (session_events.js).
+ * @property {ReturnType<typeof createPageText>} page - The page text (page_text.js).
+ * @property {ReturnType<typeof createLiveWpm>} live - The live speed (live_wpm.js).
+ * @property {ReturnType<typeof createSessionTracker>} session - The session tracker (session_events.js).
  * @property {object[]} sessionEvents - The session events so far.
  * @property {object} keys - createKeyCounts().
  * @property {object} entry - createTypingEntry().
@@ -272,8 +272,12 @@ function record(run, event) {
 /**
  * Every count recorded so far.
  * @param {RecorderRun} run - The recorder's state.
- * @param {{computeWpmFromEvents: function(number, number): number}} wpm - The metrics canon.
- * @returns {object} keystrokes, typedChars, backspaces, erasedChars, perKey
+ * @param {{computeWpmFromEvents: (typedChars: number, elapsedMs: number) => number}} wpm - The metrics canon.
+ * @returns {{keystrokes: number, typedChars: number, backspaces: number, erasedChars: number,
+ *   perKey: Record<string, number>, perFinger: Record<string, number>,
+ *   unplaced: Record<string, number>, wpm: number, entryEvents: number, entryTimeMs: number,
+ *   hotstrings: {uses: number, chars: number, erased: number, savedChars: number},
+ *   repeats: {uses: number, chars: number, savedKeystrokes: number}}} keystrokes, typedChars, backspaces, erasedChars, perKey
  *   (code → presses), perFinger ("hand.finger" → presses), unplaced (codes
  *   the board does not draw → presses), hotstrings {uses, chars, erased,
  *   savedChars}, repeats {uses, chars, savedKeystrokes} and wpm (the
@@ -300,14 +304,14 @@ function summary({ counts, keys, hotstrings, repeats, entry }, wpm) {
 /**
  * A recorder for one simulated typing run.
  * @param {object} deps - What the recorder reuses.
- * @param {{computeWpmFromEvents: function(number, number): number}} deps.wpm - The
+ * @param {{computeWpmFromEvents: (typedChars: number, elapsedMs: number) => number}} deps.wpm - The
  *   metrics canon (metrics_wpm.js METRICS_WPM).
- * @param {function(string): object} deps.ngramsFromText - The analyser's counter
+ * @param {(text: string) => object} deps.ngramsFromText - The analyser's counter
  *   (LAYOUT_ANALYSIS.ngramsFromText).
  * @param {object} deps.timings - The [keystats] timings (REQUIRED_TIMINGS;
  *   RECORDER_TIMINGS of _generated/web/recorder_timings.js).
  * @param {object} deps.geometry - The keyviz geometry the page draws.
- * @returns {object} record, tick, stop, text, ngrams, liveWpm, summary, sessionEvents.
+ * @returns The recorder: record, tick, stop, text, ngrams, liveWpm, summary, sessionEvents.
  * @throws {Error} On a missing dependency or timing.
  */
 export function createRecorder(deps) {
@@ -339,6 +343,11 @@ export function createRecorder(deps) {
 		lastAt: null
 	};
 	return Object.freeze({
+		/**
+		 * Records one event.
+		 * @param {{kind: string, at: number, code?: string|null, text?: string, deletes?: number}} event
+		 * @returns {void}
+		 */
 		record: (event) => record(run, event),
 		/** Evaluates the silence at `at`, as a driver's idle watcher does. @param {number} at */
 		tick: (at) => logSession(run, run.session.tick(at), at),
@@ -350,6 +359,7 @@ export function createRecorder(deps) {
 		ngrams: run.page.ngrams,
 		/** The live readout at `at` (live_wpm.lua's rule). @param {number} at @returns {number} Whole words per minute. */
 		liveWpm: (at) => run.live.wpm(at),
+		/** Every count so far. @returns {ReturnType<typeof summary>} */
 		summary: () => summary(run, wpm),
 		/** A copy of the session events so far. @returns {object[]} */
 		sessionEvents: () => run.sessionEvents.map((event) => ({ ...event }))

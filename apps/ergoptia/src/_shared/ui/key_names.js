@@ -29,10 +29,10 @@ function keyNameLabel(spelling, platform) {
 		throw new Error('key names: unknown platform ' + platform);
 	const lower = String(spelling).toLowerCase();
 	const { keys, aliases } = KEY_NAMES_DATA;
-	const own = (of, id) => Object.prototype.hasOwnProperty.call(of, id);
-	const id = own(keys, lower) ? lower : own(aliases, lower) && aliases[lower];
-	if (!id || !own(keys, id)) throw new Error('key names: no key ' + spelling);
-	const key = keys[id][platform];
+	const names = keys[lower] || keys[aliases[lower]];
+	const key = names && names[platform];
+	// An inherited name (constructor) names no key.
+	if (typeof key !== 'string') throw new Error('key names: no key ' + spelling);
 	const strings = window._i18n_strings || {};
 	return typeof strings[key] === 'string' && strings[key] !== '' ? strings[key] : key;
 }

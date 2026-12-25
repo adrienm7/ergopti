@@ -28,17 +28,14 @@ const { withMutant } = require('../../support/mutant-sandbox.cjs');
 const { Document, dispatch, outline, plain } = require('./mutation-user-workflows-document.cjs');
 
 const PAGE_DIR = 'user_workflows';
-const BRIDGE_NAME = 'hsWorkflows';
-
-/** The scripts of index.html that the fixture runs, in its order. */
 const PAGE_SCRIPTS = [
 	'host_bridge.js',
 	'workflow_model.js',
 	'program_parameter.js',
 	`${PAGE_DIR}/step_value.js`,
-	`${PAGE_DIR}/editor_controls.js`,
 	`${PAGE_DIR}/script.js`
 ];
+const BRIDGE_NAME = 'hsWorkflows';
 
 /** @param {string} name A file of _shared/ui. @returns {string} Its text. */
 const readUi = (name) => fs.readFileSync(shared('ui', ...name.split('/')), 'utf8');
@@ -95,6 +92,8 @@ function loadPage({ random = [] } = {}) {
 		}
 	});
 	sandbox.window = sandbox;
+	// page_locale.js, of another test, gives the page this one.
+	sandbox.tellNamedRegions = () => {};
 	const context = vm.createContext(sandbox);
 	const draws = [...random];
 	vm.runInContext('Math', context).random = () => {

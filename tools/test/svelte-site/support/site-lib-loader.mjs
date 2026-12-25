@@ -23,7 +23,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import repoPaths from '../../../lib/repo-paths.cjs';
 
 export const ROOT = repoPaths.REPO_ROOT;
-export const LIB = repoPaths.abs('site.lib');
+const LIB = repoPaths.abs('site.lib');
 
 const ALIASES = {
 	'#manifest/': 'manifest/',
@@ -44,7 +44,7 @@ const mocks = [];
  * @param {string} specifier The import it writes.
  * @param {string} source The source served in its place.
  */
-export function mockImport(parentEnd, specifier, source) {
+function mockImport(parentEnd, specifier, source) {
 	mocks.push({ parentEnd, specifier, source });
 }
 

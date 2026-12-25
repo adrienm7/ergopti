@@ -22,6 +22,7 @@ local NativePath = require("core.fs.engine.native_path")
 local NoReplaceMove = require("core.fs.engine.no_replace_move")
 local SystemCommands = require("core.process.engine.system_commands")
 local Ownership = require("updater.engine.ownership_receipt")
+local PublicNames = require("updater.engine.public_names")
 local ProgramRunner = require("core.process.adapters.program_runner")
 local uv_loaded, uv = pcall(require, "luv")
 
@@ -223,7 +224,10 @@ function M.resolve(source_path, probe, getenv)
 		return { kind = "unmanaged", reason = Errors.UPDATER_INSTALL_ROOT_UNSAFE }
 	end
 
-	local wrapper = prefix .. "/bin/ergopti-hotstrings"
+	-- The command named after the application, or the former one until
+	-- install/startup/public_names.sh renames an installation of 1.2.x or earlier.
+	local wrapper = prefix .. "/bin/" .. PublicNames.COMMAND
+	if not probe(wrapper, "file") then wrapper = prefix .. "/bin/" .. PublicNames.FORMER_COMMAND end
 	local shared_root = Paths.shared_root_from(driver_root,
 		function(path) return probe(path, "file") end)
 	if not shared_root or not probe(shared_root .. "", "dir")

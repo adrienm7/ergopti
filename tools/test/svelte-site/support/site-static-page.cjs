@@ -89,7 +89,8 @@ class Element {
 
 	remove() {
 		if (!this.parentNode) return;
-		this.parentNode.children.splice(this.parentNode.children.indexOf(this), 1);
+		const siblings = this.parentNode.children;
+		siblings.splice(siblings.indexOf(this), 1);
 		this.parentNode = null;
 	}
 

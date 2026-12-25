@@ -75,7 +75,7 @@ function gitPaths(root, args, options = {}) {
 		try {
 			if (descriptor !== undefined) fs.closeSync(descriptor);
 		} finally {
-			fs.rmSync(directory, { recursive: true, force: true });
+			fs.rmSync(directory, { recursive: true });
 		}
 	}
 }

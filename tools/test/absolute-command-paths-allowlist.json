@@ -57,7 +57,7 @@
 			"reason": "linux-installer"
 		},
 		{
-			"file": "{ergoptia.linux}/install/desktop_entry.sh",
+			"file": "{ergoptia.linux}/install/startup/desktop_entry.sh",
 			"count": 3,
 			"reason": "linux-installer"
 		},

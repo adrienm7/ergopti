@@ -38,15 +38,22 @@ const SUDO = ['--non-interactive', '--preserve-env'];
 // A network namespace of its own: loopback up, IPv6 off when asked, then the
 // caller's own user again. It is opened by sudo and not by a user namespace: there
 // the system's files belong to nobody, and 212 tests saw the driver refuse them.
-const NAMESPACE = (lines) => () => [
+const NAMESPACE = (lines) => (env) => [
 	...['sudo', ...SUDO, 'unshare', '--net'],
 	...['/bin/sh', '-c', `${lines}; exec "$@"`, 'sh'],
 	...['setpriv', `--reuid=${process.getuid()}`, `--regid=${process.getgid()}`, '--init-groups'],
-	// sudo replaces the search path and the user's name. Wine takes the folders of
-	// its user from that name: as root it had no Desktop and no Startup folder.
-	...['env', ...RESTORED.map((name) => `${name}=${process.env[name] || os.userInfo().username}`)]
+	// The round's environment is given back whole. sudo replaces the search path and
+	// the user's name, from which Wine takes its user's folders, and the sudo of
+	// newer Ubuntu images ignores --preserve-env: the suite then looked for its
+	// files in root's home, without the round's language or time zone.
+	...['env', '-i', ...Object.entries(withUser(env)).map(([name, value]) => `${name}=${value}`)]
 ];
-const RESTORED = ['PATH', 'USER', 'LOGNAME'];
+/** The environment with the user's name, which a container may leave out. */
+const withUser = (env) => ({
+	...env,
+	USER: env.USER || os.userInfo().username,
+	LOGNAME: env.LOGNAME || os.userInfo().username
+});
 const LOOPBACK = 'ip link set lo up';
 // Absent where the kernel has no IPv6 at all, which is the same condition.
 const NO_IPV6 =
@@ -85,13 +92,14 @@ const CONDITIONS = {
 /**
  * Opens the conditions of one round.
  * @param {string[]} names Condition names.
- * @returns {{env: object, wrap: string[], close: () => void}} The environment
- *   and command prefix of the suite, and what ends the round.
+ * @returns {{env: object, wrap: string[], with: (variables: object) => {env: object,
+ *   wrap: string[]}, close: () => void}} The environment and command prefix of the
+ *   suite, the same with more variables, and what ends the round.
  */
 function openConditions(names) {
 	const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-stress-'));
 	const env = { ...process.env };
-	const wrap = [];
+	let namespace = null;
 	const children = [];
 	for (const name of names) {
 		const condition = CONDITIONS[name];
@@ -100,13 +108,20 @@ function openConditions(names) {
 			if (value === undefined) delete env[key];
 			else env[key] = value;
 		// Two namespaces would only nest; the first one asked for wins.
-		if (condition.wrap && wrap.length === 0) wrap.push(...condition.wrap());
+		namespace ??= condition.wrap;
 		for (const { command, args } of condition.load?.(folder) || [])
 			children.push(spawn(command, args, { stdio: 'ignore' }));
 	}
+	// The prefix restores the environment itself, so both always carry the same one:
+	// a variable set beside it alone stopped at sudo.
+	const carrying = (variables) => {
+		const whole = { ...env, ...variables };
+		return { env: whole, wrap: namespace ? namespace(whole) : [] };
+	};
 	return {
-		env,
-		wrap,
+		// Last, so that it carries what every condition of the round set.
+		...carrying({}),
+		with: carrying,
 		close() {
 			for (const child of children) child.kill('SIGKILL');
 			fs.rmSync(folder, { recursive: true, force: true });

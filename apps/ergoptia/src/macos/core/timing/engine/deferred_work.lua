@@ -22,7 +22,7 @@ local LOG = "deferred_work"
 --- @return boolean committed True only when the native timer committed.
 function M.after(delay, callback, label)
 	if type(delay) ~= "number" or delay < 0 or delay ~= delay
-		or delay == math.huge or delay == -math.huge
+		or delay == math.huge
 	then
 		Logger.error(LOG, "Deferred work refused: invalid delay for '%s'.", tostring(label))
 		return false

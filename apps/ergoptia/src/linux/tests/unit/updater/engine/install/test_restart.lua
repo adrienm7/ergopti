@@ -14,8 +14,9 @@ local helpers = require("tests.helpers")
 local Await = require("tests.support.core.await")
 local WinCompat = require("tests.win_compat")
 local Restarter = require("updater.engine.restarter")
+local COMMAND = require("updater.engine.public_names").COMMAND
 
-local UNIT_CGROUP = "0::/user.slice/user-1000.slice/user@1000.service/app.slice/ergopti-hotstrings.service\n"
+local UNIT_CGROUP = "0::/user.slice/user-1000.slice/user@1000.service/app.slice/" .. COMMAND .. ".service\n"
 local TERMINAL_CGROUP = "0::/user.slice/user-1000.slice/user@1000.service/app.slice/vte-spawn-1.scope\n"
 local SELF_STAT = "4242 (luajit) S 1 4242 4242 0 -1 4194560 812 0 0 0 3 1 0 0 20 0 1 0 1337\n"
 
@@ -32,10 +33,25 @@ helpers.describe("updater restart: starting the installed version", function()
 		local ran = {}
 		local cancelled = Restarter.cancel("systemd", { run = function(cmd) ran[#ran + 1] = cmd; return true end })
 		helpers.assert_eq(cancelled, true)
-		helpers.assert_eq(ran, { Restarter.OWN_UNIT_JOB_PREFIX .. "/usr/bin/systemctl --user --no-block stop ergopti-hotstrings.service" })
+		helpers.assert_eq(ran, { Restarter.OWN_UNIT_JOB_PREFIX .. "/usr/bin/systemctl --user --no-block stop " .. COMMAND .. ".service" })
 		local refused, detail = Restarter.cancel("systemd", { run = function() return false end })
 		helpers.assert_eq(refused, false)
 		helpers.assert_contains(detail, "systemctl")
+	end)
+
+	helpers.it("(linux-public-names) restarts and stops the former unit while the daemon still runs in it", function()
+		local former = UNIT_CGROUP:gsub(COMMAND .. "%.service", Restarter.FORMER_UNIT)
+		local ran = {}
+		local run = function(cmd) ran[#ran + 1] = cmd; return true end
+		helpers.assert_eq(select(2, Restarter.under_unit(former)), Restarter.FORMER_UNIT)
+		helpers.assert_eq(Restarter.restart({ wrapper = "/home/u/.local/bin/" .. COMMAND, args = {}, run = run, cgroup = former }),
+			"systemd")
+		helpers.assert_eq(ran[1], Restarter.OWN_UNIT_JOB_PREFIX
+			.. "/usr/bin/systemctl --user --no-block restart ergopti-hotstrings.service")
+		ran = {}
+		helpers.assert_true(Restarter.cancel("systemd", { run = run, cgroup = former }))
+		helpers.assert_eq(ran[1], Restarter.OWN_UNIT_JOB_PREFIX
+			.. "/usr/bin/systemctl --user --no-block stop ergopti-hotstrings.service")
 	end)
 
 	helpers.it("(quit-wins-over-reload) cancels a relay by its marker with no XDG_RUNTIME_DIR", function()
@@ -230,7 +246,7 @@ helpers.describe("updater restart: starting the installed version", function()
 		local how = Restarter.restart({ wrapper = "/home/u/.local/bin/ergopti-hotstrings", args = { "--tray" },
 			cgroup = UNIT_CGROUP, run = function(cmd) ran[#ran + 1] = cmd; return true end })
 		helpers.assert_eq(how, "systemd")
-		helpers.assert_eq(ran[1], Restarter.OWN_UNIT_JOB_PREFIX .. "/usr/bin/systemctl --user --no-block restart ergopti-hotstrings.service")
+		helpers.assert_eq(ran[1], Restarter.OWN_UNIT_JOB_PREFIX .. "/usr/bin/systemctl --user --no-block restart " .. COMMAND .. ".service")
 	end)
 
 	helpers.it("otherwise relaunches the installed launcher once this process has exited", function()

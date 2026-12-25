@@ -25,6 +25,9 @@ const { SITE_CHAIN_JOBS } = require('./change-impact.cjs');
 const PublicationPlan = require('./publication-plan.cjs');
 const CommonScope = require('./common-scope.cjs');
 
+// The stages every run has, which start beside the site chain.
+const TESTS = Object.freeze({ 'shared-validation': 'Unit', 'common-integration': 'Integration' });
+
 /**
  * Checks the site chain's job results against the persisted plan.
  * @param {object} record A read publication plan record.
@@ -44,11 +47,8 @@ function verdict(record, env) {
 		'The Common checks received differ from the persisted plan.'
 	);
 	const needs = JSON.parse(env.NEEDS);
-	assert.equal(
-		needs['common-integration']?.result,
-		'success',
-		'Integration tests did not succeed.'
-	);
+	for (const [job, stage] of Object.entries(TESTS))
+		assert.equal(needs[job]?.result, 'success', stage + ' tests did not succeed.');
 	const expected = site === 'true' ? 'success' : 'skipped';
 	for (const job of SITE_CHAIN_JOBS)
 		assert.equal(

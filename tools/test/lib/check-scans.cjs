@@ -19,7 +19,9 @@
  *    which picks too many checks rather than too few.
  * 3. A file of a folder or a kind that did not exist then is judged by the sources
  *    as well: the record also lists the folders it knew, by extension.
- * 4. An omission is refused: lib/read-guard.cjs fails a check that opens a file
+ * 4. A check that reads nearly every file of one name (each module.json, wherever it
+ *    is) holds the name alone: the next module's file is one it will read as well.
+ * 5. An omission is refused: lib/read-guard.cjs fails a check that opens a file
  *    no selection would run it for.
  * ==============================================================================
  */
@@ -36,14 +38,14 @@ const RECORD = repoPaths.abs('tools', 'data', 'check-scans.json');
 const LISTS = /readdirSync|readdir\(|ls-files|'grep'|globSync|opendirSync|os\.walk|rglob|\.glob\(/;
 
 /**
- * The hash an entry is recorded under: the check's own scripts and those of its
- * modules that list folders. A change to another helper moves no scan.
+ * The hash an entry is recorded under: the check's own scripts. An edited helper keeps
+ * the entries of the checks that load it, up to 24 for one file: they are picked by
+ * name for that very push, where the guard refuses any read their entry leaves out.
  * @param {{source: string, depth: number}[]} sources Sources of a check.
  */
 function sourceHash(sources) {
 	const hash = createHash('sha256');
-	for (const { source, depth } of sources)
-		if (depth === 0 || LISTS.test(source)) hash.update(source);
+	for (const { source, depth } of sources) if (depth === 0) hash.update(source);
 	return hash.digest('hex').slice(0, 16);
 }
 
@@ -65,6 +67,10 @@ function readRecord() {
 
 /** Whether an entry of the record is a folder and an extension, not one file. */
 const isPattern = (entry) => path.posix.basename(entry).startsWith('*.');
+/** The entry of a check that reads the files of one name in every folder. */
+const everywhere = (name) => `**/${name}`;
+/** Whether an entry of the record is a file name, in any folder. */
+const isName = (entry) => entry.startsWith('**/');
 
 /**
  * What a list of files and folder patterns covers, with the owners of each entry.
@@ -91,7 +97,7 @@ class Coverage {
 	 */
 	ownersOf(file) {
 		const extension = path.posix.extname(file);
-		const keys = [file];
+		const keys = [file, everywhere(path.posix.basename(file))];
 		if (extension && !file.includes('/')) keys.push(`*${extension}`);
 		else if (extension)
 			for (const folder of foldersAbove(file)) keys.push(`${folder}/*${extension}`);
@@ -225,7 +231,9 @@ module.exports = {
 	RECORD,
 	checksScanning,
 	createSelection,
+	everywhere,
 	foldersAbove,
+	isName,
 	isPattern,
 	isRecorded,
 	isRecordedRead,

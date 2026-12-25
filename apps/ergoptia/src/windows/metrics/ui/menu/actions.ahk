@@ -49,8 +49,7 @@ _MetricsReloadAfterCommit(Committed, ReloadFn := 0) {
 
 ; Every other metrics preference is read where it is used, so its commit is
 ; live: the privacy filters and the excluded applications at each keystroke
-; (MF_ShouldFilterFor, the keystats context stamp), the cipher by the
-; finalized KL_Enc_SetEnabled. Only the tray follows (menu-live-apply-2026-12-09).
+; (MF_ShouldFilterFor, the keystats context stamp). Only the tray follows (menu-live-apply-2026-12-09).
 _MetricsFollowAfterCommit(Committed, RebuildFn := 0) {
 	return _MetricsEffectAfterCommit(Committed,
 		() => (MenuFollowLiveChange("MetricsMenu", RebuildFn) ? 1 : 0), "rebuild the tray")
@@ -75,37 +74,6 @@ ToggleFilterSecureField(*) {
 
 ToggleFilterSystemAuth(*) {
 	return _MetricsToggleFilterLive("system_auth")
-}
-
-; At-rest encryption of the typed-text columns. Refuses to enable when no key can
-; be derived on this machine — a box that reports encryption while nothing
-; encrypts is exactly the macOS defect this feature set out to fix.
-;
-; The commit's finalizer already switches the cipher; the rows ALREADY in
-; data.sql are converted by the posture sync the boot also requests, armed here
-; on a timer so the pass never runs on this menu stack. Before, the handler
-; reloaded and the successor's boot requested that sync.
-ToggleAtRestEncryption(*) {
-	return _MetricsToggleEncryptionLive()
-}
-
-; @param SyncFn {Func} Replaces the posture sync request in tests.
-_MetricsToggleEncryptionLive(WriterFn := 0, NotifyFn := 0,
-		RebuildFn := 0, ApplyFn := 0, AvailableFn := 0, SyncFn := 0) {
-	Was := !!MetricsFilters.encrypt
-	Committed := MF_CommitEncryptionToggle(WriterFn, NotifyFn, ApplyFn,
-		AvailableFn)
-	if !(Committed is Integer) || Committed != 1
-		return false
-	if (!!MetricsFilters.encrypt != Was) {
-		LoggerInfo("MetricsMenu", "At-rest encryption switched {1} live; the stored rows follow in the background.",
-			MetricsFilters.encrypt ? "on" : "off")
-		if HasMethod(SyncFn, "Call")
-			SyncFn.Call()
-		else if Keystats.initialized
-			KL_Mig_RequestPostureSync(1)
-	}
-	return _MetricsFollowAfterCommit(Committed, RebuildFn)
 }
 
 ; WPM commands persist first, then let the shared renderer rebuild the tray.

@@ -422,9 +422,13 @@ _HSE_CommitTerminalOwner(Owner, TrailingText) {
 					_HSE_ForgetFinalOutput(Effect)
 				; Characters typed before the capture are typed again after the
 				; expansion and fed afterwards, which would void the record anyway.
+				if TrailingText == "" && Owner.Has("Longer")
+					HSE_LongerNote(Owner["Longer"].Spec, Owner["Longer"].Covered, PreviousBuffer,
+						PreviousBoundary, Effect, Owner["Longer"].Letters)
 				if TrailingText == "" && Owner.Get("UndoTriggerUnits", 0)
 					_HSE_RememberUndoRecord(Owner["UndoTriggerUnits"], PreviousBuffer,
-						PreviousBoundary, Effect, Owner["Hwnd"], Owner.Get("UndoRoute", "terminal"))
+						PreviousBoundary, Effect, Owner["Hwnd"], Owner.Get("UndoRoute", "terminal"),
+						Owner.Has("Longer") ? Owner["Longer"].Letters : "")
 			}
 			_HSE_MirrorCanonicalEffectToLlm(Effect)
 		} catch {
@@ -937,9 +941,12 @@ _HSE_CommitNotepadOwner(Owner) {
 	}
 	if Owner["IsPrivate"]
 		_PrefixPrivateResidue := true
+	if Owner.Has("Longer")
+		HSE_LongerNote(Owner["Longer"].Spec, Owner["Longer"].Covered, PreviousBuffer, PreviousBoundary,
+			Effect, Owner["Longer"].Letters)
 	if Owner.Get("UndoTriggerUnits", 0)
 		_HSE_RememberUndoRecord(Owner["UndoTriggerUnits"], PreviousBuffer, PreviousBoundary, Effect,
-			Owner["Hwnd"], "notepad")
+			Owner["Hwnd"], "notepad", Owner.Has("Longer") ? Owner["Longer"].Letters : "")
 	Owner["Effect"] := Effect
 	Owner["CommitBuffer"] := HSE_Buffer
 	Owner["CommitContextGeneration"] := _PrefixInputContextGeneration
@@ -1655,6 +1662,10 @@ HSE_DispatchMatch(Spec, EndChar, &CommittedEffect := 0,
 				return false
 		}
 
+		; Over a shorter hotstring, the case and the chain read the letters as typed;
+		; HSE_Buffer keeps reading the screen, so a refusal has nothing to put back.
+		LongerWin := HSE_LongerTake(Spec)
+		MatchedBuffer := IsObject(LongerWin) ? LongerWin.Record.Raw : HSE_Buffer
 		; If the currently visible row owns a resolved dynamic value, claim it only
 		; when its registry identity and exact input context still match. Preflight
 		; then rechecks the live time/case gates while reusing that shown value.
@@ -1663,13 +1674,13 @@ HSE_DispatchMatch(Spec, EndChar, &CommittedEffect := 0,
 		PreflightStarted := HotPath_Now()
 		if IsSet(HotstringPrefixWatcherClaimVisibleDecision)
 				try VisibleDecision := HotstringPrefixWatcherClaimVisibleDecision(
-						Spec, EndChar, HSE_Buffer)
+						Spec, EndChar, MatchedBuffer)
 		GateTick := GateNowTick > 0 ? GateNowTick : A_TickCount
 		Prepared := IsObject(VisibleDecision)
-				? _HSE_PrepareDispatchDecision(Spec, HSE_Buffer, EndChar,
+				? _HSE_PrepareDispatchDecision(Spec, MatchedBuffer, EndChar,
 						HSE_TypoNbspStripped, VisibleDecision.ResolvedBase, GateTick)
 				: _HSE_PrepareDispatchDecision(
-						Spec, HSE_Buffer, EndChar, HSE_TypoNbspStripped, , GateTick)
+						Spec, MatchedBuffer, EndChar, HSE_TypoNbspStripped, , GateTick)
 		HotPath_LogIfSlow("HSE.Preflight", PreflightStarted, "")
 		; A refusal changes nothing on screen, and the caller only knows it happened.
 		; These counts name the gate behind each one, with no text of the input.
@@ -1677,12 +1688,26 @@ HSE_DispatchMatch(Spec, EndChar, &CommittedEffect := 0,
 				HotPath_RecordLatency("HSE.Refused.preflight", 0, 5)
 				return false
 		}
+		; What cannot be taken back waits for the next key while a longer one is possible.
+		if !IsObject(LongerWin) and (!Prepared.OnlyText
+				or Spec.HasOwnProp("EntryAction") and IsObject(Spec.EntryAction)
+				or Spec.HasOwnProp("EntryTemplate") and IsObject(Spec.EntryTemplate))
+				and HSE_LongerWait(Spec, Prepared.Replacement, EndChar, HSE_TypoNbspStripped,
+						_HSE_EndCharConsumed(EndChar, ForceConsumeEndChar) ? "" : EndChar)
+				return false
 		; A template entry (template/expansion.ahk) is decided here like any entry
 		; (trigger, case, delay), then runs on its own timer turn: its sources may
 		; need a copy, the UIA worker or a file, which the key callback never waits
 		; for. It never chains, and its output is not this Spec's Replacement.
-		if Spec.HasOwnProp("EntryTemplate") && IsObject(Spec.EntryTemplate)
-				return HsTplDispatch(Spec, EndChar, ForceConsumeEndChar, EndCharOnScreen)
+		if Spec.HasOwnProp("EntryTemplate") && IsObject(Spec.EntryTemplate) {
+				LongerPlan := IsObject(LongerWin)
+						? HSE_LongerPlan(LongerWin, "", EndChar, HSE_TypoNbspStripped, "") : ""
+				; Letters replaced before its trigger cannot come back with its values.
+				if IsObject(LongerPlan) and LongerPlan.Kept != ""
+						return false
+				return HsTplDispatch(Spec, EndChar, ForceConsumeEndChar, EndCharOnScreen,
+						IsObject(LongerPlan) ? LongerPlan.ExtraCodepoints : 0)
+		}
 		IsConform := Prepared.IsConform
 		Replacement := Prepared.Replacement
 		OnlyText := Prepared.OnlyText
@@ -1692,7 +1717,16 @@ HSE_DispatchMatch(Spec, EndChar, &CommittedEffect := 0,
 		; reaches back over, and the last link's text as the replacement.
 		; An action entry never chains (action_entry.ahk).
 		EntryAction := Spec.HasOwnProp("EntryAction") ? Spec.EntryAction : 0
-		CascadePlan := IsObject(EntryAction) ? "" : _HSE_PlanCascade(Spec, Prepared, EndChar, GateTick)
+		CascadePlan := IsObject(EntryAction) ? "" : HSE_LongerOnLetters(LongerWin,
+				() => _HSE_PlanCascade(Spec, Prepared, EndChar, GateTick))
+		LongerLetters := "", LongerErase := 0
+		if IsObject(LongerWin) {
+				CascadePlan := HSE_LongerPlan(LongerWin, Replacement, EndChar, HSE_TypoNbspStripped, CascadePlan)
+				if CascadePlan.Kept != "" and (!OnlyText or IsObject(EntryAction))
+						return false
+				LongerLetters := CascadePlan.Letters, LongerErase := CascadePlan.ExtraCodepoints
+		}
+		LongerCovered := _HSE_ExpansionStripUnits(Spec.Length, EndChar, HSE_TypoNbspStripped)
 		CascadeUnits := IsObject(CascadePlan) ? CascadePlan.ExtraUnits : 0
 		OutputIsFinal := IsObject(CascadePlan) ? CascadePlan.FinalResult
 				: (Spec.HasOwnProp("FinalResult") and Spec.FinalResult)
@@ -1755,7 +1789,8 @@ HSE_DispatchMatch(Spec, EndChar, &CommittedEffect := 0,
 								ForceConsumeEndChar, CascadePlan, EndCharOnScreen)
 				Replacement := Plan["text"]
 				EraseUnits := _HSE_ExpansionStripUnits(Spec.Length + CascadeUnits, EndChar, HSE_TypoNbspStripped)
-				BSCount := Plan["erase"]
+				; An action entry's plan knows nothing of a chain.
+				BSCount := Plan["erase"] + (IsObject(EntryAction) and Plan["erase"] ? LongerErase : 0)
 				BackSpaceSeq := "{BackSpace " . BSCount . "}"
 				; Replacement, casing and OnlyText were frozen by the shared decision
 				; preflight above. Never resolve a callable again here: when the tooltip
@@ -1808,6 +1843,7 @@ HSE_DispatchMatch(Spec, EndChar, &CommittedEffect := 0,
 					DeferredOwner["OutputIsFinal"] := OutputIsFinal
 					DeferredOwner["OpensWord"] := Spec.HasOwnProp("OpensWord") && Spec.OpensWord
 					DeferredOwner["UndoTriggerUnits"] := _HSE_UndoTriggerUnits(Spec, CascadeUnits)
+					DeferredOwner["Longer"] := { Spec: Spec, Covered: LongerCovered, Letters: LongerLetters }
 					TerminalOwnershipTransferred := true
 					return _HSE_BeginOwnedNotepadTransaction(DeferredOwner, NativeSendFn?)
 				} else if IsTerminalApp || IsInlineProbe || IsInsertion {
@@ -1844,6 +1880,7 @@ HSE_DispatchMatch(Spec, EndChar, &CommittedEffect := 0,
 									"OutputIsFinal", OutputIsFinal,
 									"OpensWord", Spec.HasOwnProp("OpensWord") && Spec.OpensWord,
 									"UndoTriggerUnits", _HSE_UndoTriggerUnits(Spec, CascadeUnits),
+									"Longer", { Spec: Spec, Covered: LongerCovered, Letters: LongerLetters },
 									"DelayMs", TerminalDelayMs,
 									"EmitFn", EmitFn,
 									"DelayFn", 0,
@@ -1854,7 +1891,7 @@ HSE_DispatchMatch(Spec, EndChar, &CommittedEffect := 0,
 									"DecisionGeneration", HSE_RuntimeDecisionGeneration,
 									"InputGeneration", _PrefixInputContextGeneration,
 									"LifecycleGeneration", _PrefixDeferredGeneration,
-									"Trigger", Spec.Trigger,
+									"Trigger", Spec.HasOwnProp("Waited") ? Spec.Waited.Trigger : Spec.Trigger,
 									"ReplacementForLog", Spec.Replacement,
 									"HType", IsSet(_ResolveFireHType) ? _ResolveFireHType(Spec) : (EndChar != "" ? "endchar" : "star"),
 									"Category", _ResolveFireCategory(Spec),
@@ -1992,8 +2029,10 @@ HSE_DispatchMatch(Spec, EndChar, &CommittedEffect := 0,
 											Spec, Replacement, EndChar, ForceConsumeEndChar, CascadeUnits, OutputIsFinal)
 							_HSE_MirrorCanonicalEffectToLlm(ExpansionEffect)
 							CommittedEffect := ExpansionEffect
+							HSE_LongerNote(Spec, LongerCovered, BufferBeforeFire, BoundaryBeforeFire,
+									ExpansionEffect, LongerLetters)
 							_HSE_RememberUndo(Spec, BufferBeforeFire, BoundaryBeforeFire, ExpansionEffect,
-									CascadeUnits, OutputHost)
+									CascadeUnits, OutputHost, LongerLetters)
 					} finally {
 							Critical(_BufferCrit)
 					}
@@ -2070,9 +2109,10 @@ _HSE_UndoRoute(Host) {
 ; @param Effect {Object} The committed canonical effect of HSE_ApplyExpansion.
 ; @param CascadeUnits {Integer} Typed units a cascade erased beyond the trigger.
 ; @param OutputHost {Map} The receipt of the window the burst went to.
-_HSE_RememberUndo(Spec, BufferBefore, BoundaryBefore, Effect, CascadeUnits, OutputHost) {
+; @param Letters {Object|String} The letters typed, over a shorter hotstring.
+_HSE_RememberUndo(Spec, BufferBefore, BoundaryBefore, Effect, CascadeUnits, OutputHost, Letters := "") {
 		_HSE_RememberUndoRecord(_HSE_UndoTriggerUnits(Spec, CascadeUnits), BufferBefore,
-				BoundaryBefore, Effect, OutputHost["Hwnd"], "atomic")
+				BoundaryBefore, Effect, OutputHost["Hwnd"], "atomic", Letters)
 }
 
 ; Keeps a committed literal expansion for an immediate Backspace. The atomic
@@ -2087,7 +2127,9 @@ _HSE_RememberUndo(Spec, BufferBefore, BoundaryBefore, Effect, CascadeUnits, Outp
 ; @param Effect {Object} The committed canonical effect.
 ; @param Hwnd {Integer} The window the expansion went to.
 ; @param Route {String} The owned output: "atomic", "notepad" or "terminal".
-_HSE_RememberUndoRecord(TriggerUnits, BufferBefore, BoundaryBefore, Effect, Hwnd, Route) {
+; @param Letters {Object|String} Over a shorter hotstring, the letters typed
+;   (HSE_LongerPlan), which come back instead of what that one wrote.
+_HSE_RememberUndoRecord(TriggerUnits, BufferBefore, BoundaryBefore, Effect, Hwnd, Route, Letters := "") {
 		global HSE_Undoable, HSE_Buffer, _PrefixInputContextGeneration, _PrefixFocusedControlToken
 		global ScriptInformation
 		HSE_Undoable := ""
@@ -2098,8 +2140,12 @@ _HSE_RememberUndoRecord(TriggerUnits, BufferBefore, BoundaryBefore, Effect, Hwnd
 				or !HSE_BackspaceRestoreEnabledCurrent()
 				or !IsSet(_PrefixInputContextGeneration) or !IsSet(_PrefixFocusedControlToken))
 				return
-		Start := StrLen(BufferBefore) - Effect.DeleteFromEnd + 1
-		if (Start < 1 or TriggerUnits > Effect.DeleteFromEnd)
+		Deleted := Effect.DeleteFromEnd
+		if IsObject(Letters)
+				BufferBefore := Letters.Raw, BoundaryBefore := Letters.Boundary
+						, TriggerUnits := Letters.TriggerUnits, Deleted := Letters.Delete
+		Start := StrLen(BufferBefore) - Deleted + 1
+		if (Start < 1 or TriggerUnits > Deleted)
 				return
 		Trigger := SubStr(BufferBefore, Start, TriggerUnits)
 		MagicKey := (IsSet(ScriptInformation) and ScriptInformation.Has("MagicKey"))

@@ -42,7 +42,7 @@ export const GROUPS = {
 		/^download-window-/
 	],
 	user_workflows: [
-		[ui('user_workflows/script.js'), ui('user_workflows/editor_controls.js')],
+		[ui('user_workflows/script.js')],
 		/^(user-workflows|workflows)-/
 	],
 	step_value: [[ui('user_workflows/step_value.js')], /^user-workflows-step-value/],

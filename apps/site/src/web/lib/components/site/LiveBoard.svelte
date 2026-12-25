@@ -2,7 +2,8 @@
 
 <!--
 The keyboard package at work on its own page: a still drawing, then the live
-board its readers would mount, with the package's own look and selectors.
+board its readers would mount, with the package's own look and selectors and
+the words of the page's language.
 -->
 
 <script>
@@ -10,8 +11,11 @@ board its readers would mount, with the package's own look and selectors.
 	import Drawing from '#lib/components/site/Drawing.svelte';
 	import { pageTranslator } from '#lib/i18n/page.js';
 
-	/** @type {{svg: string}} The drawing shown until the live board is there. */
-	let { svg } = $props();
+	/**
+	 * @type {{svg: string, words: object|null}} The drawing shown until the live board is
+	 *   there, and the board's labels, null for the package's own.
+	 */
+	let { svg, words } = $props();
 	const { t } = pageTranslator();
 </script>
 
@@ -25,6 +29,7 @@ board its readers would mount, with the package's own look and selectors.
 	<figure
 		data-live-board="{resolve('/')}js/keyviz/index.js"
 		data-layout={t('developers.keyviz.layout')}
+		data-words={words ? JSON.stringify(words) : undefined}
 	>
 		<Drawing {svg} label={t('developers.keyviz.drawing')} />
 	</figure>

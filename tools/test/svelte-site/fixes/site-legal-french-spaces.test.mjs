@@ -31,7 +31,7 @@ async function legal() {
 			files[`${FROM_MODULE}/legal/${language}/${name}`] = read(`legal/${language}/${name}`);
 	siteGlob(files);
 	return loadSite(MODULE, {
-		'node:fs': { readFileSync },
+		'node:fs': { existsSync: () => true, readFileSync },
 		'$app/paths': { resolve: (href) => href },
 		[`${FROM_MODULE}/data/_history/site_history.json`]: { default: { last_updated: {} } },
 		[`${FROM_MODULE}/legal/facts.json`]: {
@@ -44,9 +44,7 @@ async function legal() {
 			default: JSON.parse(readFileSync(resolve(ROOT, 'manifest/products.json'), 'utf8'))
 		},
 		'#lib/i18n/index.js': i18nDouble(),
-		'./driver-files.server.js': {
-			repoPaths: { ...repoPaths, abs: (...parts) => repoPaths.abs(...parts) }
-		}
+		'./driver-files.server.js': { repoPaths }
 	});
 }
 

@@ -82,6 +82,7 @@ local LeafRows   = require("core.text.engine.toml_codec.leaf_rows")
 local Respell    = require("settings.engine.migration.respell")
 local Conditions = require("settings.engine.migration.conditions")
 local KeyPath    = require("core.text.engine.toml_codec.key_path")
+local RecordScanner = require("core.text.engine.toml_codec.record_scanner")
 local Records
 local function records()
 	if Records == nil then Records = require("settings.engine.migration.unused_keys") end
@@ -818,10 +819,10 @@ local function variant_parts_under(parts, prefix)
 end
 
 local function variant_source_witness(source, scan, before, operations)
-	local decoded
+	local decoded, paths
 	for _, op in ipairs(operations) do
 		if op.op == "move_ergopti_variant" then
-			decoded = decoded or TomlCodec.decode(source)
+			decoded, paths = decoded or TomlCodec.decode(source), paths or RecordScanner.record_paths(source)
 			local entries = before.sections[op.section] or {}
 			local function refuse(detail) error(VARIANT_REFUSAL .. " " .. detail, 0) end
 			for _, field in ipairs({ "key", "to_key", "base_key", "alt_gr_key", "source_key" }) do
@@ -835,9 +836,10 @@ local function variant_source_witness(source, scan, before, operations)
 				end
 				if (value ~= nil) ~= (entries[op[field]] ~= nil) then refuse("joint source ownership disagrees") end
 				if value ~= nil and not same_value(value, entries[op[field]].value) then refuse("joint source types disagree") end
-				for _, record in ipairs(scan.records) do
-					if variant_parts_under(record.path, parts) or variant_parts_under(parts, record.path or {}) then
-						if not record.addressable or #record.path ~= #parts then
+				for index, record in ipairs(scan.records) do
+					local path = paths[index]
+					if variant_parts_under(path, parts) or variant_parts_under(parts, path) then
+						if not record.addressable or #path ~= #parts then
 							refuse("joint source is not an addressable physical leaf")
 						end
 					end
@@ -1065,10 +1067,13 @@ function APPLY.rebuild_map(sections, op, _, model)
 		if name == root or name:sub(1, #root + 1) == root .. "." then return end
 	end
 	--- The source token of one entry, or its encoding when the text has none.
+	--- Its trailing comment stays behind: the members share one line.
 	local function token(entry)
 		local record = entry.record
-		return (record and record.first == record.last and type(record.value) == "string")
-			and record.value or TomlCodec.encode_value(entry.value)
+		if record and record.first == record.last and type(record.value) == "string" then
+			return RecordScanner.without_comment(record.value)
+		end
+		return TomlCodec.encode_value(entry.value)
 	end
 	if op.member_fields ~= nil then
 		local fields = {}

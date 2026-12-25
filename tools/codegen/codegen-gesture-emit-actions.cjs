@@ -57,6 +57,11 @@ const seqRows = [];
 
 for (const [id, entry] of Object.entries(sg)) {
 	if (!entry || typeof entry !== 'object') continue;
+	// A line break or NUL would end the AutoHotkey string before its quote.
+	if (/\p{Cc}/u.test(id + (entry.emit_ahk_key || '') + (entry.emit_ahk || ''))) {
+		console.error(`[ERROR] ${id}: emit_ahk, emit_ahk_key or its id holds a control character.`);
+		process.exit(1);
+	}
 	if (entry.emit_ahk_key) {
 		const mods = (entry.emit_ahk_mods || []).map((m) => {
 			const ahk = MOD_TO_AHK[m];

@@ -80,9 +80,7 @@ function _fill(text, values) {
 function applyDomStrings() {
 	document.querySelectorAll('[data-i18n]').forEach(function (el) {
 		const key = el.getAttribute('data-i18n');
-		if (_strings[key] === undefined) return;
-		if (el.tagName === 'TITLE') document.title = _strings[key];
-		else el.textContent = _strings[key];
+		if (_strings[key] !== undefined) el.textContent = _strings[key];
 	});
 	document.querySelectorAll('[data-i18n-aria-label]').forEach(function (el) {
 		el.setAttribute('aria-label', _t(el.getAttribute('data-i18n-aria-label')));
@@ -134,7 +132,7 @@ function newStep(kind) {
 	const fields = _catalogue.kinds[kind].fields;
 	for (const [name, spec] of Object.entries(fields)) {
 		if (!spec.required) continue;
-		step[name] = defaultValue(spec, name);
+		step[name] = StepValue.defaultValue(spec, name, _actions);
 	}
 	if (kind === 'menu_command' && _menuItems.length > 0) applyMenuItem(step, _menuItems[0]);
 	return step;
@@ -185,38 +183,9 @@ function menuItemControl(owner, id) {
 		if (!row) return;
 		applyMenuItem(owner, row);
 		// The switch and value controls follow the row just picked.
-		renderEditor();
-		focusById(id);
+		renderEditorFrom(id);
 	});
 	return control;
-}
-
-/**
- * @param {object} spec A field declaration of steps.json.
- * @param {string} name
- * @returns {*} A starting value the user then edits.
- */
-function defaultValue(spec, name) {
-	switch (spec.type) {
-		case 'integer':
-			return Math.max(spec.min, name === 'count' ? 1 : spec.min);
-		case 'enum':
-			return spec.values[0];
-		case 'shortcut':
-			return 'ctrl+a';
-		case 'variable':
-			return 'text';
-		case 'action':
-			return _actions.length > 0 ? _actions[0].id : 'select_all';
-		case 'steps':
-			return [];
-		case 'target':
-			return { type: 'text', text: '' };
-		case 'condition':
-			return { type: 'app_front', app: '' };
-		default:
-			return '';
-	}
 }
 
 /**
@@ -261,6 +230,7 @@ function renderList() {
 	document.getElementById('btn-stop').disabled = !_running;
 }
 
+/** Cancels the deletion the first press of Delete asked for. */
 function disarmDelete() {
 	const button = document.getElementById('btn-delete');
 	button.dataset.armed = 'false';
@@ -268,8 +238,9 @@ function disarmDelete() {
 }
 
 /**
- * Selects a workflow and draws its editor. A pending deletion ends here: WebKit
- * gives a clicked button no focus, so the blur that cancels it may never come.
+ * Selects a workflow and draws its editor. A pending deletion names the
+ * workflow it was asked for, so it ends here: WebKit gives a clicked button no
+ * focus, and the blur that cancels it elsewhere may never come.
  * @param {number} index
  */
 function select(index) {
@@ -277,6 +248,17 @@ function select(index) {
 	_selected = index;
 	renderList();
 	renderEditor();
+}
+
+/**
+ * Redraws the editor after a control changed which fields show, and gives the
+ * focus back to that control: the redraw replaced the element that held it.
+ * @param {string} id The control's id.
+ */
+function renderEditorFrom(id) {
+	renderEditor();
+	const again = document.getElementById(id);
+	if (again) again.focus();
 }
 
 /** Draws the editor of the selected workflow. */
@@ -306,6 +288,7 @@ function renderEditor() {
 function adoptEditedCommand(owner) {
 	const workflow = current();
 	const runs = owner.kind === 'shell' || owner.kind === 'run_action';
+	// A late edit can arrive after its workflow was deleted.
 	if (!runs || workflow?.origin !== 'import' || !StepValue.needsApproval([owner], _catalogue))
 		return;
 	workflow.origin = 'local';
@@ -384,7 +367,7 @@ function moveStep(steps, from, to, path) {
 	renderEditor();
 	const moved = path.replace(/\d+$/, String(to + 1));
 	const target = document.getElementById(stepElementId(moved));
-	if (target) focusStep(target, to < from ? '.btn-up' : '.btn-down');
+	if (target) StepValue.focusStep(target, to < from ? '.btn-up' : '.btn-down');
 	showStatus(_fill(_t('workflows.editor.moved'), [moved]), false);
 }
 
@@ -442,7 +425,7 @@ function addStepRow(steps, prefix) {
 		steps.push(newStep(choose.value));
 		renderEditor();
 		const added = document.getElementById(stepElementId(prefix + steps.length));
-		if (added) focusStep(added);
+		if (added) StepValue.focusStep(added);
 	});
 	row.append(label, choose, add);
 	return row;
@@ -606,11 +589,10 @@ function typedControl(owner, name, spec, path) {
 		const fresh = { type: choose.value };
 		const fields = table[choose.value].fields || table[choose.value];
 		for (const [field, fieldSpec] of Object.entries(fields)) {
-			if (fieldSpec.required) fresh[field] = defaultValue(fieldSpec, field);
+			if (fieldSpec.required) fresh[field] = StepValue.defaultValue(fieldSpec, field, _actions);
 		}
 		owner[name] = fresh;
-		renderEditor();
-		focusById(id);
+		renderEditorFrom(id);
 	});
 	row.append(label, choose);
 	box.append(legend, row);
@@ -702,6 +684,8 @@ function bindButtons() {
 		const copy = JSON.parse(JSON.stringify(current()));
 		copy.id = newId();
 		copy.name = _fill(_t('workflows.editor.copy_name'), [copy.name]);
+		// The copy keeps its origin: a duplicate shows no command to the user, so it
+		// approves none. Its own approval is asked for, as it has its own id.
 		_doc.workflows.push(copy);
 		select(_doc.workflows.length - 1);
 	});
@@ -783,6 +767,7 @@ window.initData = function (data) {
 	_approved = data.approved || {};
 	_doc = data.doc || { schema_version: _catalogue.schema_version, workflows: [] };
 	applyDomStrings();
+	window.tellNamedRegions();
 	select(_doc.workflows.length > 0 ? 0 : -1);
 };
 

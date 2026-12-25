@@ -25,9 +25,6 @@ local quote = require("core.text.engine.utils_core").shell_quote
 
 local LOG = "gestures.engine.desktop_state_actions"
 
--- flock's exit status when another reading holds the lock.
-local LOCK_HELD = 75
-
 -- Held as long as a text is being read (install/launch.sh creates the folder).
 local SPEECH_LOCK = '"${XDG_RUNTIME_DIR:-$HOME/.cache}/'
 	.. require("core.fs.engine.app_dirs").linux.folder_name .. '/speech.lock"'
@@ -38,9 +35,10 @@ local SPEECH_LOCK = '"${XDG_RUNTIME_DIR:-$HOME/.cache}/'
 --- @param text string
 --- @return string
 function M.speech_command(text)
-	return SystemCommands.fill("@{flock} -n -E " .. LOCK_HELD .. " " .. SPEECH_LOCK .. " @{spd-say} --wait -- ")
-		.. quote(text) .. SystemCommands.fill("; status=$?; if [ $status = " .. LOCK_HELD
-			.. " ]; then @{spd-say} --cancel; else exit $status; fi")
+	-- The shell alone keeps the lock: a speech service the reading starts would
+	-- outlive it. BusyBox's flock has no option to tell a taken lock by its status.
+	return SystemCommands.fill("{ if @{flock} -n 9; then @{spd-say} --wait -- ") .. quote(text)
+		.. SystemCommands.fill(" 9>&-; else @{spd-say} --cancel; fi; } 9>" .. SPEECH_LOCK)
 end
 
 --- Shell text that switches one boolean of GSettings.

@@ -25,7 +25,14 @@ const dialog = document.querySelector('.settings');
 const form = dialog.querySelector('form');
 const status = dialog.querySelector('[role=status]');
 const { theme: THEME_KEY } = themes.dataset;
-const { owner: OWNER, prefix: PREFIX, refused, missing, former } = dialog.dataset;
+const {
+	owner: OWNER,
+	prefix: PREFIX,
+	storage: READING_KEY,
+	refused,
+	missing,
+	former
+} = dialog.dataset;
 
 // ========================
 // ========================
@@ -122,9 +129,30 @@ document.querySelector('.settings-button').addEventListener('click', async () =>
 form.addEventListener('change', () => keep(Object.fromEntries(new FormData(form))));
 form.addEventListener('reset', () => keep({}));
 
+// =================================
+// =================================
+// ======= 3/ Language list =======
+// =================================
+// =================================
+
+const languages = document.querySelector('.language');
+
+// The browser opens the list, but closes it only from its own button.
+document.addEventListener('pointerdown', ({ target }) => {
+	if (!languages.contains(target)) languages.open = false;
+});
+languages.addEventListener('focusout', ({ relatedTarget }) => {
+	if (relatedTarget && !languages.contains(relatedTarget)) languages.open = false;
+});
+languages.addEventListener('keydown', ({ key }) => {
+	if (key !== 'Escape' || !languages.open) return;
+	languages.open = false;
+	languages.querySelector('summary').focus();
+});
+
 // ==============================
 // ==============================
-// ======= 3/ Page opened =======
+// ======= 4/ Page opened =======
 // ==============================
 // ==============================
 
@@ -157,8 +185,9 @@ if (!leaving && !stillness.matches && !root.dataset.a11yMotion)
 	(window.requestIdleCallback ?? setTimeout)(() => import('./motion.js'));
 
 addEventListener('storage', ({ key }) => {
-	if (key === THEME_KEY) showTheme(keptTheme());
-	else preferences().catch(fail);
+	// A tool in the page keeps things of its own; no key says that all of them went.
+	if (key === THEME_KEY || key === null) showTheme(keptTheme());
+	if (key === READING_KEY || key === null) preferences().catch(fail);
 });
 // The browser's Back button brings a page back as it was left.
 addEventListener('pageshow', async ({ persisted }) => {

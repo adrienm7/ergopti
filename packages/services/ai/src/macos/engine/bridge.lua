@@ -53,7 +53,6 @@ local HidDiagnosticMailbox = require("diagnostics.engine.hid_diagnostic_mailbox"
 local Timings          = require("core.timing.engine.timings")
 local ConfigKeys = require("settings.engine.keys")
 local LlmContext       = require("ai.engine.api.context")
-local ContextBuffer    = require("ai.engine.policy.context_buffer")  -- shared navigation rule of the AI context
 local DebouncePlan     = require("ai.engine.request_plan.debounce")  -- shared word-boundary rule of the trigger
 
 local LOG    = "keymap.llm_bridge"
@@ -241,13 +240,7 @@ local function retire_prediction_deferred_handle(handle)
 	local entry = _prediction_deferred_handles[handle]
 	if not entry then return end
 	_prediction_deferred_handles[handle] = nil
-	if type(entry.on_settled) == "function" then
-		local ok, err = xpcall(entry.on_settled, debug.traceback)
-		if not ok then
-			Logger.error(LOG, "Deferred prediction settlement '%s' raised: %s",
-				tostring(entry.label), tostring(err))
-		end
-	end
+	if entry.on_settled then entry.on_settled() end
 end
 
 
@@ -256,7 +249,7 @@ end
 --- @param label string Diagnostic label.
 --- @param on_settled function|nil Optional local-latch cleanup.
 local function own_prediction_deferred(handle, label, on_settled)
-	if type(handle) ~= "table" or handle.timer == nil then return end
+	if handle.timer == nil then return end
 	_prediction_deferred_handles[handle] = {
 		label = label,
 		on_settled = on_settled,
@@ -274,14 +267,15 @@ local function own_prediction_deferred(handle, label, on_settled)
 end
 
 
---- Schedules prediction work behind a shared lifecycle generation and retains
---- the exact native timer until settlement.
+--- Schedules prediction work for the next runloop turn, behind a shared lifecycle
+--- generation, and retains the exact native timer until settlement.
 --- @param label string Diagnostic label.
 --- @param callback function Deferred business callback.
 --- @param on_settled function|nil Optional local-latch cleanup.
 --- @return table handle Scheduler handle.
 --- @return boolean committed True only when the timer committed.
 local function schedule_prediction_deferred(label, callback, on_settled)
+	-- Its own timer call: a gate reads here that keystroke telemetry leaves the tap.
 	local generation = _prediction_deferred_generation
 	local handle, committed = TimerScheduler.after(0, function()
 		if generation ~= _prediction_deferred_generation then return end
@@ -292,23 +286,19 @@ local function schedule_prediction_deferred(label, callback, on_settled)
 end
 
 
---- The same ownership for work that waits a delay instead of one runloop turn.
+--- The same ownership for a render that waits a delay. It has no lifecycle fence
+--- of its own: a render checks that it is still the newest.
 --- @param delay_sec number Delay before the callback, in seconds.
 --- @param label string Diagnostic label.
---- @param callback function Deferred business callback.
---- @param on_settled function|nil Optional local-latch cleanup.
+--- @param callback function Deferred render.
+--- @param on_settled function Local-latch cleanup.
 --- @return table handle Scheduler handle.
 --- @return boolean committed True only when the timer committed.
 local function schedule_prediction_deferred_after(delay_sec, label, callback, on_settled)
-	local generation = _prediction_deferred_generation
-	local handle, committed = TimerScheduler.after(delay_sec, function()
-		if generation ~= _prediction_deferred_generation then return end
-		callback()
-	end)
+	local handle, committed = TimerScheduler.after(delay_sec, callback)
 	own_prediction_deferred(handle, label, on_settled)
 	return handle, committed == true
 end
-
 
 --- Queues a preview render for the next runloop tick, or for the end of the
 --- window the last draw opened. A request while a render waits only replaces it.
@@ -321,25 +311,16 @@ local function schedule_preview_render(render)
 	_preview_throttle_render = render
 	PreviewRequests.note()
 	if _preview_throttle_handle ~= nil then return _preview_throttle_handle, true end
-	-- Forward-declared: both closures compare against the handle being created.
-	local handle, committed
 	local wait_ms = DrawThrottle.wait_ms(preview_clock_ms(), _preview_drawn_ms, PREVIEW_DRAW_WINDOW_MS)
-	handle, committed = schedule_prediction_deferred_after(wait_ms / MILLISECONDS_PER_SECOND,
+	-- The settlement of a timer that fires precedes its callback; the callback
+	-- frees the window too, for a scheduler that refused the settlement observer.
+	local function free_window() _preview_throttle_handle = nil end
+	local handle, committed = schedule_prediction_deferred_after(wait_ms / MILLISECONDS_PER_SECOND,
 		"hotstring preview render", function()
-			local latest = _preview_throttle_render
-			_preview_throttle_render = nil
-			if _preview_throttle_handle == handle then _preview_throttle_handle = nil end
-			if latest then latest() end
-		end, function()
-			-- Settlement precedes the callback of a timer that fires, so only the
-			-- handle is released here; the render stays for that callback to run.
-			if _preview_throttle_handle == handle then _preview_throttle_handle = nil end
-		end)
-	if committed == true then
-		_preview_throttle_handle = handle
-	else
-		_preview_throttle_render = nil
-	end
+			free_window()
+			_preview_throttle_render()
+		end, free_window)
+	if committed then _preview_throttle_handle = handle end
 	return handle, committed
 end
 
@@ -434,7 +415,6 @@ end
 function M.owns_visible_magic_action(action_token, buffer)
 	local lease = _visible_magic_lease
 	if not lease or lease.action_token ~= action_token or lease.buffer ~= buffer then return false end
-	if type(tooltip.has_visible_hotstring_lease) ~= "function" then return false end
 	local ok, visible = pcall(tooltip.has_visible_hotstring_lease, action_token)
 	return ok and visible == true
 end
@@ -568,13 +548,9 @@ local _provider_error_reported = setmetatable({}, { __mode = "k" })
 --- Returns the plain-text projection of a raw provider replacement, using a
 --- module-local memoization table so the per-keystroke preview path does no
 --- tokenization work for previously-seen strings.
---- @param raw string Raw replacement returned by a provider callback.
+--- @param raw string Raw replacement returned by a provider callback, admitted as text.
 --- @return string Plain text with tokens resolved.
 local function provider_plain(raw)
-	-- Defensive: providers are external callbacks, so nothing guarantees they
-	-- return a string. A non-string key in the cache would crash downstream
-	-- concatenation in plain_text; bail out early and return empty.
-	if type(raw) ~= "string" then return "" end
 	local cached = _provider_plain_cache[raw]
 	if cached ~= nil then return cached end
 	if _provider_plain_cache_size >= PROVIDER_CACHE_MAX then
@@ -993,7 +969,7 @@ local function update_preview_body(buf)
 	local engine_blocked = preview_now < (_state.no_rescan_until or 0)
 	if engine_blocked then
 		Logger.debug(LOG, "Preview: static mappings skipped — engine suppressed for %.3fs more.",
-			(_state.no_rescan_until or 0) - deadline_now())
+			_state.no_rescan_until - deadline_now())
 	end
 
 	-- Interceptor-backed providers run before the static engine on the real
@@ -1035,7 +1011,6 @@ local function update_preview_body(buf)
 				-- shipped providers resolve personal_info.toml content.
 				is_private = true,
 				is_winner  = true,
-				validation_key = "magic",
 				action_token = action_token,
 			}
 			matches[#matches + 1] = winner_match
@@ -1077,14 +1052,10 @@ local function update_preview_body(buf)
 				type       = action.kind,
 				group      = mapping.group,
 				section    = mapping.section,
-				has_magic  = mapping.has_magic,
 				is_private = mapping.is_private,
 				field      = mapping.field,
 				mapping    = mapping,
 				is_winner  = action == resolution.winner,
-				-- Every action in this ledger was resolved for the question "what
-				-- happens if magic is pressed now?", including end-char mappings.
-				validation_key = "magic",
 				expires_at = action.remaining_delay and (preview_now + action.remaining_delay) or nil,
 			}
 			matches[#matches + 1] = match
@@ -1111,7 +1082,7 @@ local function update_preview_body(buf)
 		local rows          = {}
 		local any_enabled   = false
 		local min_timeout   = nil
-		local primary_match = winner_match or matches[1]
+		local primary_match = winner_match
 		local winner_expired_during_build = false
 		-- Re-order matches so end-char (↵) rows come first, then star (★) rows,
 		-- then providers. End-char triggers usually have a shorter delay (the
@@ -1150,7 +1121,6 @@ local function update_preview_body(buf)
 
 		for _, m in ipairs(ordered) do
 			local is_star = (m.type == "star")
-			local validates_magic = m.validation_key == "magic"
 
 			local tint_key
 			if m.group == "personal" or m.group == "custom" or m.type == "provider" then
@@ -1206,7 +1176,7 @@ local function update_preview_body(buf)
 					-- interceptor that runs on the same key). An autocorrection may also
 					-- accept Enter, but advertising Enter is false whenever that
 					-- terminator is disabled; magic is the action actually resolved.
-					trigger_label = validates_magic and magic_label or "↵",
+					trigger_label = magic_label,
 					glyph         = glyph,
 					glyph_name_key = glyph_name_key,
 					dimmed        = not m.is_winner,
@@ -1259,7 +1229,6 @@ local function update_preview_body(buf)
 			-- Resolution and row construction straddle a clock boundary. No row
 			-- derived from the old winner may paint, because its dimmed fallback is
 			-- now the action the engine would actually execute
-			invalidate_pending_preview()
 			local refresh_generation = _preview_render_generation
 			local schedule_ok, handle_or_err, refresh_committed = xpcall(function()
 				return schedule_prediction_deferred("winner-expiry refresh", function()
@@ -1331,11 +1300,7 @@ local function update_preview_body(buf)
 		local function publish_visible_match()
 			arm_match_timer()
 			local action_token = primary_match.action_token or primary_match.mapping
-			if primary_match.validation_key == "magic" and action_token then
-				_visible_magic_lease = { action_token = action_token, buffer = buf }
-			else
-				_visible_magic_lease = nil
-			end
+			_visible_magic_lease = action_token and { action_token = action_token, buffer = buf } or nil
 			if last_shown_hotstring and last_shown_hotstring.trigger == trigger_key then return end
 			-- is_private travels with the record because the DISMISS telemetry fires
 			-- from reset_predictions, long after `matches` is gone — so the flag has
@@ -1377,7 +1342,6 @@ local function update_preview_body(buf)
 			-- Off the HID thread: see _preview_render_generation. One runloop tick
 			-- is imperceptible for a preview; a blocked AX query on this thread is
 			-- not — it can trip the tap-timeout that disables the keyboard tap.
-			invalidate_pending_preview(true)
 			local my_generation = _preview_render_generation
 			local function render_preview()
 				local callback_ok, callback_err = xpcall(function()
@@ -1391,7 +1355,7 @@ local function update_preview_body(buf)
 						if row.expires_at and remaining <= 0 then
 							if row.dimmed == false then winner_expired = true end
 						else
-							if row.expires_at then row.duration = remaining end
+							row.duration = remaining
 							live_rows[#live_rows + 1] = row
 							if not live_timeout or row.duration < live_timeout then live_timeout = row.duration end
 						end
@@ -1402,7 +1366,6 @@ local function update_preview_body(buf)
 						if _state.buffer == buf and _state.llm_context_generation == context_generation then M.update_preview(buf) else M.reset_predictions(false) end
 						return
 					end
-					if #live_rows == 0 then M.reset_predictions(false); return end
 					tooltip_timeout = live_timeout or tooltip_timeout
 					tooltip.set_timeout(tooltip_timeout)
 					local render_result = tooltip.show_stacked(live_rows, true)
@@ -1548,9 +1511,6 @@ end
 --- @param trap table|userdata Candidate eventtap.
 --- @return boolean stopped True only when the tap is verified disabled.
 local function stop_escape_trap_candidate(trap)
-	local trap_type = type(trap)
-	if (trap_type ~= "table" and trap_type ~= "userdata")
-		or type(trap.stop) ~= "function" then return false end
 	local stop_ok = xpcall(function()
 		trap:stop()
 	end, debug.traceback)
@@ -1579,7 +1539,7 @@ local function arm_escape_trap()
 	end
 
 	local create_ok, candidate_or_err = xpcall(function()
-		return hs.eventtap.new({ hs.eventtap.event.types.keyDown }, function(event)
+		return require("keyboard.adapters.event_tap_gate").new({ hs.eventtap.event.types.keyDown }, function(event)
 		local fence_events = nil
 		local callback_ok, consume_or_err, returned_events = xpcall(function()
 			local provenance, status, fence = EventProvenance.classify_with_fence(
@@ -1663,7 +1623,7 @@ local function schedule_quarantine_surface_hide()
 		_quarantine_hide_pending = false
 		if not M.is_runtime_available() then
 			local hide = tooltip.hide_forced_silent or tooltip.hide_forced
-			if type(hide) == "function" then pcall(hide) end
+			pcall(hide)
 		end
 	end, function() _quarantine_hide_pending = false end)
 	if not ok or committed ~= true then
@@ -1826,7 +1786,6 @@ end
 --- @param epoch table Opaque SyntheticInput action token.
 --- @return boolean current True when this exact epoch became safe.
 function M.reset_for_action_epoch(epoch)
-	M.observe_action_epoch(epoch)
 	if epoch ~= SyntheticInput.current_action_epoch() then return false end
 	if reset_predictions_impl(false, true) ~= true then return false end
 	if epoch ~= SyntheticInput.current_action_epoch() then return false end
@@ -1925,11 +1884,8 @@ function M.apply_prediction(idx)
 		idx, tostring(text_to_type), delete_count)
 
 	-- Capture the text about to be erased for telemetry.
-	local deleted_text = ""
-	if delete_count > 0 and type(_state.buffer) == "string" and #_state.buffer > 0 then
-		local ok, offset = pcall(utf8.offset, _state.buffer, -delete_count)
-		if ok and offset then deleted_text = _state.buffer:sub(offset) end
-	end
+	local deleted_text = delete_count > 0
+		and _state.buffer:sub(utf8.offset(_state.buffer, -delete_count)) or ""
 
 	local reset_ok, reset_result = xpcall(function()
 		return M.reset_predictions()
@@ -2118,7 +2074,7 @@ function M.check_escape_reset()
 			invalidate_cursor_context(reset_buffer_on_navigation)
 			invalidate_pending_preview()
 			local hide = tooltip.hide_forced_silent or tooltip.hide_forced
-			if type(hide) == "function" then pcall(hide) end
+			pcall(hide)
 			return true
 		end
 		return false
@@ -2149,11 +2105,6 @@ function M.check_nav_reset()
 	if not require_state("check_nav_reset") then return end
 
 	if reset_buffer_on_navigation then LlmContext.reset(_state) end
-	local retained = ContextBuffer.retained_after_navigation(_state.llm_buffer, reset_buffer_on_navigation == true)
-	if retained ~= _state.llm_buffer then
-		Logger.debug(LOG, "LLM context cleared on navigation.")
-		_state.llm_buffer = retained
-	end
 	M.reset_predictions()
 end
 
@@ -2356,10 +2307,8 @@ function M.init(core_state, keymap_defaults)
 		return false
 	end
 	_state = core_state
-	if type(engine.get_llm_runtime_setting) == "function" then
-		local ok, found, configured = pcall(engine.get_llm_runtime_setting, "llm_context_length")
-		if ok and found == true then LlmContext.configure(_state, configured) end
-	end
+	local ok, found, configured = pcall(engine.get_llm_runtime_setting, "llm_context_length")
+	if ok and found == true then LlmContext.configure(_state, configured) end
 	_keymap_defaults = keymap_defaults
 	if type(engine.set_runtime_guard) == "function" then
 		engine.set_runtime_guard(M.is_runtime_available)
