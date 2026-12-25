@@ -5,6 +5,7 @@
 			"lane": "node",
 			"mutate": ["{tools}/ci/*.cjs"],
 			"tests": [
+				"{tools.test}/test-ci-feature-matrix-command.cjs",
 				"{tools.test}/test-ci-unit-admission-command.cjs",
 				"{tools.test}/test-ci-unit-admission.cjs",
 				"{tools.test}/test-github-api-read-limits.cjs",
@@ -420,6 +421,34 @@
 			"original": "''",
 			"replacement": "'mutated'",
 			"reason": "An absent scope is no JSON with either fallback."
+		},
+		{
+			"file": "{tools}/ci/js-feature-matrix.cjs",
+			"source": "if (lots('unit').length === 0 || lots('integration').length === 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The property and formatting lots always run in the Unit stage, so its count is never zero nor one."
+		},
+		{
+			"file": "{tools}/ci/js-feature-matrix.cjs",
+			"source": "!/^[0-9a-f]{40}$/.test(context.source || '') ||",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "An absent value fails the pattern, or is no JSON, with either fallback."
+		},
+		{
+			"file": "{tools}/ci/js-feature-matrix.cjs",
+			"source": "!/^[0-9a-f]{64}$/.test(inventory.digest || '')",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "An absent value fails the pattern, or is no JSON, with either fallback."
+		},
+		{
+			"file": "{tools}/ci/js-feature-matrix.cjs",
+			"source": "const scope = CommonScope.readScope(process.env.COMMON_SCOPE || '', inventory, features);",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "An absent value fails the pattern, or is no JSON, with either fallback."
 		}
 	]
 }

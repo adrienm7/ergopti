@@ -21,6 +21,7 @@ const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { assertSilentImport } = require('./lib/silent-import.cjs');
 const Matrix = require('../ci/linux-install-matrix.cjs');
 const { REPO_ROOT, rel } = require('../lib/repo-paths.cjs');
 
@@ -206,10 +207,7 @@ function theCommandAnswersTheWorkflow() {
 			assert.equal(refused.status, 1, args.join(' '));
 			assert.match(refused.stderr, /Usage: node .* distro <distro> <image\|prep>/);
 		}
-		const imported = spawnSync(process.execPath, ['-e', `require(${JSON.stringify(SCRIPT)})`], {
-			encoding: 'utf8'
-		});
-		assert.deepEqual([imported.status, imported.stdout, imported.stderr], [0, '', '']);
+		assertSilentImport(SCRIPT);
 	} finally {
 		fs.rmSync(work, { recursive: true, force: true });
 	}

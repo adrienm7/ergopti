@@ -1770,6 +1770,14 @@
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-ci-unit-admission-command.cjs"],
 			"repro": "npm run test:ci-unit-admission-command"
+		},
+		{
+			"id": "tools-ci-ci-feature-matrix-command",
+			"ordinal": 1128,
+			"name": "the Common plan and each lot job receive exactly what they run",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-ci-feature-matrix-command.cjs"],
+			"repro": "npm run test:ci-feature-matrix-command"
 		}
 	]
 }
