@@ -220,6 +220,28 @@ helpers.describe("file watchers: the programs it asks", function()
 			helpers.assert_true(opened >= 3, "a folder, its listing and a date")
 		end)
 	end)
+	helpers.it("keep to themselves why a personal folder cannot be read", function()
+		Tree.run({ backend = "shell" }, function(world)
+			local Shell = require("core.process.adapters.shell_runner")
+			local checked, noise, asked = Shell.exec_checked, "", 0
+			Shell.exec_checked = function(command, ...)
+				local errors = os.tmpname()
+				asked = asked + 1
+				local results = { checked("{ " .. command .. "; } 2>" .. errors, ...) }
+				local file = assert(io.open(errors, "rb"))
+				noise = noise .. file:read("*a")
+				file:close()
+				os.remove(errors)
+				return unpack(results, 1, 5)
+			end
+			local ok, err = pcall(world.start, { personal_dir = world.at("gone") })
+			Shell.exec_checked = checked
+			if not ok then error(err, 0) end
+			helpers.assert_true(asked > 0, "the missing folder was asked for")
+			helpers.assert_eq(noise, "")
+		end)
+	end)
+
 	helpers.it("prove nothing when they cannot run", function()
 		Tree.run({ backend = "shell" }, function(world)
 			world.mkdir("dev")
