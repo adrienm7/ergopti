@@ -181,6 +181,7 @@ return {
 	"tests.unit.core.ui.webview.test_choice_prompt",
 	"tests.unit.core.ui.webview.test_contextual_page_title",
 	"tests.unit.core.ui.webview.test_dialog_file_chooser",
+	"tests.unit.core.ui.webview.test_dialog_host_launch",
 	"tests.unit.core.ui.webview.test_dialog_host_requests",
 	"tests.unit.core.ui.webview.test_dialog_host_widgets",
 	"tests.unit.core.ui.webview.test_document_pages",
