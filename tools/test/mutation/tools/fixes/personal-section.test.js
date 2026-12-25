@@ -47,3 +47,24 @@ test('a banner line that ends a code line opens no section', () => {
 	});
 	assert.equal(fs.files.get(file), content);
 });
+
+test('each of the two section banners must open its own line', () => {
+	const folder = repoPaths.rel('ergoptia.windows');
+	const file = `${folder}/a.ahk`;
+	const whole = (title) => banner(title);
+	const half = (title) => `x := 1 ${BAR}\n${BAR}\n; === ${title} ===\n${BAR}\n${BAR}\n`;
+	const personal = '2/ PERSONAL SHORTCUTS';
+	const layout = '3/ LAYOUT MODIFICATION';
+	for (const content of [
+		`${half(personal)}mine\n${whole(layout)}`,
+		`${whole(personal)}mine\n${half(layout)}`
+	]) {
+		const fs = fakeFs({ [file]: content });
+		fs.readdirSync = () => ['a.ahk'];
+		load(tool('dev', 'remove_ahk_personal_configuration.js'), {
+			console: fakeConsole(),
+			fakes: { fs, path }
+		});
+		assert.equal(fs.files.get(file), content);
+	}
+});

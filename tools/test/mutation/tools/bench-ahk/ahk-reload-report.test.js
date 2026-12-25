@@ -381,3 +381,19 @@ test('a line near any of the foreign requests is kept, up to the stall window', 
 		at('09:000', '] Reload requested by tray')
 	]);
 });
+
+test('padded press lines still count towards the lost presses', () => {
+	const report = lines(
+		`c 0 ${PLAIN}`,
+		'  p 10',
+		'r 20',
+		`c 30 ${SERVED}`,
+		'  p 40',
+		'  p 50',
+		`c 60 ${SERVED}`
+	);
+	assert.deepEqual(
+		Report.readGaps(report).map(({ lost }) => lost),
+		[1]
+	);
+});

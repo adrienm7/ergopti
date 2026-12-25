@@ -322,3 +322,10 @@ test('a change in the blank lines after #InputLevel is synced', () => {
 	const run = sync({ [LOCAL]: '/p', '/p': content('\n'), [PUBLIC]: content('') });
 	assert.notDeepEqual(run.lines.at(-1), SKIPPED);
 });
+
+test('the layout banner too must open its own line', () => {
+	const half = `x := 1 ${BAR}\n${BAR}\n; === 3/ LAYOUT MODIFICATION ===\n${BAR}\n${BAR}\n`;
+	const content = (secret) => `${PERSONAL}${KEPT}${secret}\n${half}tail\n`;
+	const run = sync({ [LOCAL]: '/p', '/p': content('mine'), [PUBLIC]: content('theirs') });
+	assert.match(run.fs.files.get(PUBLIC), /mine/);
+});

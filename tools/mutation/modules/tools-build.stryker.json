@@ -2685,6 +2685,51 @@
 			"reason": "staging an empty list runs no git command"
 		},
 		{
+			"file": "dev/ahk-reload-report.cjs",
+			"line": 31,
+			"column": 83,
+			"mutator": "ArrayDeclaration",
+			"source": "const [, day, time, ms] = /^\\uFEFF?(\\S+) (\\d\\d:\\d\\d:\\d\\d):(\\d{3})/.exec(line) || [];",
+			"replacement": "[\"Stryker was here\"]",
+			"reason": "without a match the day and time stay undefined with either fallback"
+		},
+		{
+			"file": "dev/ahk-reload-report.cjs",
+			"line": 68,
+			"column": 16,
+			"mutator": "MethodExpression",
+			"source": "const lines = report.split('\\n').filter((text) => text.trim());",
+			"replacement": "report.split('\\n')",
+			"reason": "a blank line has no kind, so it neither counts nor changes a reload"
+		},
+		{
+			"file": "dev/ahk-reload-report.cjs",
+			"line": 68,
+			"column": 52,
+			"mutator": "MethodExpression",
+			"source": "const lines = report.split('\\n').filter((text) => text.trim());",
+			"replacement": "text",
+			"reason": "a blank line has no kind, so it neither counts nor changes a reload"
+		},
+		{
+			"file": "dev/ahk-reload-report.cjs",
+			"line": 69,
+			"column": 63,
+			"mutator": "StringLiteral",
+			"source": "const lost = lostSoFar(lines.map((line) => line.trim().split(' ')[0]));",
+			"replacement": "\"\"",
+			"reason": "every kind is one letter, so the first character is the first field"
+		},
+		{
+			"file": "dev/ahk-reload-report.cjs",
+			"line": 181,
+			"column": 23,
+			"mutator": "ConditionalExpression",
+			"source": "if (kind !== 'c' || waiting.length === 0) continue;",
+			"replacement": "false",
+			"reason": "with nothing waiting the difference is not a number, which is never the longest"
+		},
+		{
 			"file": "dev/bench-ahk-compare.cjs",
 			"line": 156,
 			"column": 48,
@@ -3181,6 +3226,42 @@
 		},
 		{
 			"file": "dev/remove_ahk_personal_configuration.js",
+			"line": 16,
+			"column": 3,
+			"mutator": "Regex",
+			"source": "/(?:^; ={5,}\\s*\\n){2,}; ={3,} 2\\/ PERSONAL SHORTCUTS ={3,}\\s*\\n(?:^; ={5,}\\s*\\n){2,}/m",
+			"replacement": "/(?:; ={5,}\\s*\\n){2,}; ={3,} 2\\/ PERSONAL SHORTCUTS ={3,}\\s*\\n(?:^; ={5,}\\s*\\n){2,}/m",
+			"reason": "in the second banner group every line already starts after a line break"
+		},
+		{
+			"file": "dev/remove_ahk_personal_configuration.js",
+			"line": 16,
+			"column": 3,
+			"mutator": "Regex",
+			"source": "/(?:^; ={5,}\\s*\\n){2,}; ={3,} 2\\/ PERSONAL SHORTCUTS ={3,}\\s*\\n(?:^; ={5,}\\s*\\n){2,}/m",
+			"replacement": "/(?:^; ={5,}\\s*\\n){2,}; ={3,} 2\\/ PERSONAL SHORTCUTS ={3,}\\s*\\n(?:; ={5,}\\s*\\n){2,}/m",
+			"reason": "in the second banner group every line already starts after a line break"
+		},
+		{
+			"file": "dev/remove_ahk_personal_configuration.js",
+			"line": 24,
+			"column": 3,
+			"mutator": "Regex",
+			"source": "/(?:^; ={5,}\\s*\\n){2,}; ={3,} 3\\/ LAYOUT MODIFICATION ={3,}\\s*\\n(?:^; ={5,}\\s*\\n){2,}/m",
+			"replacement": "/(?:; ={5,}\\s*\\n){2,}; ={3,} 3\\/ LAYOUT MODIFICATION ={3,}\\s*\\n(?:^; ={5,}\\s*\\n){2,}/m",
+			"reason": "in the second banner group every line already starts after a line break"
+		},
+		{
+			"file": "dev/remove_ahk_personal_configuration.js",
+			"line": 24,
+			"column": 3,
+			"mutator": "Regex",
+			"source": "/(?:^; ={5,}\\s*\\n){2,}; ={3,} 3\\/ LAYOUT MODIFICATION ={3,}\\s*\\n(?:^; ={5,}\\s*\\n){2,}/m",
+			"replacement": "/(?:^; ={5,}\\s*\\n){2,}; ={3,} 3\\/ LAYOUT MODIFICATION ={3,}\\s*\\n(?:; ={5,}\\s*\\n){2,}/m",
+			"reason": "in the second banner group every line already starts after a line break"
+		},
+		{
+			"file": "dev/remove_ahk_personal_configuration.js",
 			"line": 37,
 			"column": 10,
 			"mutator": "Regex",
@@ -3196,6 +3277,42 @@
 			"source": ".match(/^([\\s\\S]*?\\n#InputLevel[^\\n]*\\n(?:\\s*\\n)*)/m);",
 			"replacement": "/^([\\s\\S]*?\\n#InputLevel[^\\n]*\\n(?:\\s*\\n))/m",
 			"reason": "the leftmost match starts the file either way, and one greedy blank run takes every blank line"
+		},
+		{
+			"file": "dev/sync-private-ahk.js",
+			"line": 52,
+			"column": 3,
+			"mutator": "Regex",
+			"source": "/(?:^; ={5,}\\s*\\n){2,}; ={3,} 2\\/ PERSONAL SHORTCUTS ={3,}\\s*\\n(?:^; ={5,}\\s*\\n){2,}/m;",
+			"replacement": "/(?:^; ={5,}\\s*\\n){2,}; ={3,} 2\\/ PERSONAL SHORTCUTS ={3,}\\s*\\n(?:; ={5,}\\s*\\n){2,}/m",
+			"reason": "what precedes this point already ends a line"
+		},
+		{
+			"file": "dev/sync-private-ahk.js",
+			"line": 54,
+			"column": 3,
+			"mutator": "Regex",
+			"source": "/(?:^; ={5,}\\s*\\n){2,}; ={3,} 3\\/ LAYOUT MODIFICATION ={3,}\\s*\\n(?:^; ={5,}\\s*\\n){2,}/m;",
+			"replacement": "/(?:; ={5,}\\s*\\n){2,}; ={3,} 3\\/ LAYOUT MODIFICATION ={3,}\\s*\\n(?:^; ={5,}\\s*\\n){2,}/m",
+			"reason": "in the second banner group every line already starts after a line break"
+		},
+		{
+			"file": "dev/sync-private-ahk.js",
+			"line": 54,
+			"column": 3,
+			"mutator": "Regex",
+			"source": "/(?:^; ={5,}\\s*\\n){2,}; ={3,} 3\\/ LAYOUT MODIFICATION ={3,}\\s*\\n(?:^; ={5,}\\s*\\n){2,}/m;",
+			"replacement": "/(?:^; ={5,}\\s*\\n){2,}; ={3,} 3\\/ LAYOUT MODIFICATION ={3,}\\s*\\n(?:; ={5,}\\s*\\n){2,}/m",
+			"reason": "in the second banner group every line already starts after a line break"
+		},
+		{
+			"file": "dev/sync-private-ahk.js",
+			"line": 66,
+			"column": 40,
+			"mutator": "Regex",
+			"source": "const after2Match = after2Slice.match(/^([\\s\\S]*?\\n#InputLevel[^\\n]*\\n(?:\\s*\\n)*)/m);",
+			"replacement": "/([\\s\\S]*?\\n#InputLevel[^\\n]*\\n(?:\\s*\\n)*)/m",
+			"reason": "what precedes this point already ends a line"
 		},
 		{
 			"file": "dev/sync-private-ahk.js",
@@ -3612,6 +3729,24 @@
 			"reason": "the states required before imply each of these at the end"
 		},
 		{
+			"file": "diagnostics/owned_program_xctest_notice.cjs",
+			"line": 40,
+			"column": 79,
+			"mutator": "StringLiteral",
+			"source": "return match ? match[1] : String(name).includes('OwnedProgramWorkerTests') ? '' : null;",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "no admitted method is named after either placeholder"
+		},
+		{
+			"file": "diagnostics/owned_program_xctest_notice.cjs",
+			"line": 193,
+			"column": 41,
+			"mutator": "StringLiteral",
+			"source": "JSON.parse(fs.readFileSync(args[0], 'utf8')),",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
 			"file": "diagnostics/windows_group7_trace.cjs",
 			"line": 61,
 			"column": 40,
@@ -3826,6 +3961,24 @@
 			"source": "if (at > 0) stack.length = at;",
 			"replacement": "at >= 0",
 			"reason": "the root carries no tag name a closing tag could match"
+		},
+		{
+			"file": "site-seo/lib/llms.js",
+			"line": 61,
+			"column": 32,
+			"mutator": "EqualityOperator",
+			"source": "return rank(a) - rank(b) || (a < b ? -1 : 1);",
+			"replacement": "a <= b",
+			"reason": "two pages never share a path"
+		},
+		{
+			"file": "site-seo/lib/llms.js",
+			"line": 254,
+			"column": 40,
+			"mutator": "StringLiteral",
+			"source": "const bytes = Buffer.byteLength(text, 'utf8');",
+			"replacement": "\"\"",
+			"reason": "Buffer.byteLength takes an empty encoding as UTF-8"
 		},
 		{
 			"file": "site-seo/lib/share-image.js",
