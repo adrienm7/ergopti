@@ -102,13 +102,10 @@ AssetSignature_Record(Header, Name, Size, Sha256) {
 ; ===============================
 ; ===============================
 
-; Decodes canonical base64 into a Buffer, or returns 0.
+; Decodes canonical base64 into a Buffer, empty when the text is not canonical:
+; the system decoder skips blanks, which would admit another text than the signed one.
 _AssetSignature_Base64(Text) {
-	if !(Text is String) || Text == "" || !RegExMatch(Text, "^[A-Za-z0-9+/]+=*$")
-		return 0
-	; The pattern above already refuses anything but canonical characters
-	Bytes := CryptoBase64Decode(Text)
-	return Bytes.Size == 0 ? 0 : Bytes
+	return RegExMatch(Text, "^[A-Za-z0-9+/]+=*$") ? CryptoBase64Decode(Text) : Buffer(0)
 }
 
 ; The lowercase hexadecimal text of the first Count bytes of a Buffer.
@@ -132,11 +129,11 @@ AssetSignature_Verify(SpkiBase64, Record, SignatureBase64) {
 	if !(SignatureBase64 is String) || SignatureBase64 == ""
 		return Map("ok", false, "reason", "no_signature")
 	Signature := _AssetSignature_Base64(SignatureBase64)
-	if !(Signature is Buffer) || Signature.Size != 2 * ASSET_SIGNATURE_COMPONENT_BYTES
+	if Signature.Size != 2 * ASSET_SIGNATURE_COMPONENT_BYTES
 		return Map("ok", false, "reason", "malformed_signature")
 	Spki := _AssetSignature_Base64(SpkiBase64)
 	PrefixBytes := StrLen(ASSET_SIGNATURE_SPKI_PREFIX) // 2
-	if !(Spki is Buffer) || Spki.Size != ASSET_SIGNATURE_SPKI_BYTES
+	if Spki.Size != ASSET_SIGNATURE_SPKI_BYTES
 			|| _AssetSignature_Hex(Spki, PrefixBytes) != ASSET_SIGNATURE_SPKI_PREFIX
 			|| NumGet(Spki, PrefixBytes, "UChar") != 4
 		return Map("ok", false, "reason", "bad_key")
@@ -150,12 +147,17 @@ AssetSignature_Verify(SpkiBase64, Record, SignatureBase64) {
  * @returns {string} "" when admitted, otherwise bad_policy or required_without_key.
  */
 AssetSignature_AdmitPolicy(Policy) {
+	if !(Policy is Map)
+		return "bad_policy"
 	; Text fields compare case-sensitively (==, !==), as the Lua drivers do: AHK's
 	; = and != ignore case, which admitted « Required » or « OFF » (UPW-005).
-	if !(Policy is Map) || Policy.Get("schema_version", 0) != 1 || Policy.Get("algorithm", "") !== "ecdsa-p256-sha256"
-			|| Policy.Get("signature_bytes", 0) != 64 || !(Policy.Get("record_header", 0) is String)
-			|| !(Policy.Get("signature_suffix", 0) is String) || !(Policy.Get("public_key_spki_base64", 0) is String)
-			|| !(Policy.Get("enforcement", "") == "off" || Policy.Get("enforcement", "") == "required")
+	for Key, Wanted in Map("schema_version", 1, "algorithm", "ecdsa-p256-sha256", "signature_bytes", 64)
+		if !Policy.Has(Key) || Policy[Key] !== Wanted
+			return "bad_policy"
+	for Key in ["record_header", "signature_suffix", "public_key_spki_base64", "enforcement"]
+		if !Policy.Has(Key) || !(Policy[Key] is String)
+			return "bad_policy"
+	if !(Policy["enforcement"] == "off" || Policy["enforcement"] == "required")
 		return "bad_policy"
 	if Policy["enforcement"] == "required" && Policy["public_key_spki_base64"] == ""
 		return "required_without_key"
@@ -239,15 +241,15 @@ _AssetSignature_Fetch(Url, Request) {
  * @param {Object} Asset - The authenticated asset: Size and Digest.
  * @param {Object} Release - The offered release: RawJson and Tag.
  * @param {Object} Request - The install's request context.
- * @param {Func|Integer} ReadPolicyFn - Replaces the policy read (tests only).
- * @param {Func|Integer} FetchFn - Replaces the download (tests only), called as (Url, Request).
+ * @param {Func} ReadPolicyFn - Replaces the policy read (tests only).
+ * @param {Func} FetchFn - Replaces the download (tests only), called as (Url, Request).
  * @returns {Boolean} Whether the update may proceed.
  */
-AssetSignature_AllowsInstall(AssetName, Asset, Release, Request, ReadPolicyFn := 0, FetchFn := 0) {
+AssetSignature_AllowsInstall(AssetName, Asset, Release, Request, ReadPolicyFn := _AssetSignature_ReadPolicy, FetchFn := _AssetSignature_Fetch) {
 	global ASSET_SIGNATURE_REASON_TEXT
 	Why := "bad_policy"
 	try {
-		Policy := IsObject(ReadPolicyFn) ? ReadPolicyFn.Call() : _AssetSignature_ReadPolicy()
+		Policy := ReadPolicyFn()
 		Why := AssetSignature_AdmitPolicy(Policy)
 	} catch as Err
 		try LoggerError("Updater", "The update signing policy could not be read: {1}.", Err.Message)
@@ -259,7 +261,7 @@ AssetSignature_AllowsInstall(AssetName, Asset, Release, Request, ReadPolicyFn :=
 	if (Policy["public_key_spki_base64"] != "") {
 		SignatureAsset := _Updater_FindAsset(Release.RawJson, AssetName . Policy["signature_suffix"], Release.Tag)
 		if IsObject(SignatureAsset) {
-			try Signature := Trim((IsObject(FetchFn) ? FetchFn : _AssetSignature_Fetch).Call(SignatureAsset.Url, Request),
+			try Signature := Trim(FetchFn(SignatureAsset.Url, Request),
 				" `t`r`n")
 			catch as Err {
 				FetchFailed := true
@@ -313,12 +315,12 @@ AssetSignature_FeedAssetUrl(AssetName, Tag) {
  * Whether a release read from the public feed can be authenticated: the policy
  * is admitted and names a verification key. Without one every feed release
  * keeps the no-details refusal.
- * @param {Func|Integer} ReadPolicyFn - Replaces the policy read (tests only).
+ * @param {Func} ReadPolicyFn - Replaces the policy read (tests only).
  * @returns {Boolean}
  */
-AssetSignature_FeedInstallAvailable(ReadPolicyFn := 0) {
+AssetSignature_FeedInstallAvailable(ReadPolicyFn := _AssetSignature_ReadPolicy) {
 	try {
-		Policy := IsObject(ReadPolicyFn) ? ReadPolicyFn.Call() : _AssetSignature_ReadPolicy()
+		Policy := ReadPolicyFn()
 		return AssetSignature_AdmitPolicy(Policy) == "" && Policy["public_key_spki_base64"] != ""
 	} catch as Err {
 		try LoggerError("Updater", "The update signing policy could not be read: {1}.", Err.Message)
@@ -362,12 +364,12 @@ _AssetSignature_DownloadAsset(Url, Path, Request) {
  * @param {string} AssetName - The executable's asset name.
  * @param {string} Tag - The release tag the feed names.
  * @param {Object} Request - The install's request context.
- * @param {Func|Integer} ReadPolicyFn - Replaces the policy read (tests only).
- * @param {Func|Integer} FetchFn - Replaces the signature download (tests only), called as (Url, Request).
- * @param {Func|Integer} DownloadFn - Replaces the asset download (tests only), called as (Url, Path, Request).
+ * @param {Func} ReadPolicyFn - Replaces the policy read (tests only).
+ * @param {Func} FetchFn - Replaces the signature download (tests only), called as (Url, Request).
+ * @param {Func} DownloadFn - Replaces the asset download (tests only), called as (Url, Path, Request).
  * @returns {Object|Integer} {Url, Digest, Size} once verified, otherwise 0.
  */
-AssetSignature_AuthenticateFeedAsset(AssetName, Tag, Request, ReadPolicyFn := 0, FetchFn := 0, DownloadFn := 0) {
+AssetSignature_AuthenticateFeedAsset(AssetName, Tag, Request, ReadPolicyFn := _AssetSignature_ReadPolicy, FetchFn := _AssetSignature_Fetch, DownloadFn := _AssetSignature_DownloadAsset) {
 	global ASSET_SIGNATURE_REASON_TEXT
 	try LoggerStart("Updater", "Authenticating {1} of {2} from the public feed through its signature…", AssetName, Tag)
 	Url := AssetSignature_FeedAssetUrl(AssetName, Tag)
@@ -377,7 +379,7 @@ AssetSignature_AuthenticateFeedAsset(AssetName, Tag, Request, ReadPolicyFn := 0,
 	}
 	Why := "bad_policy"
 	try {
-		Policy := IsObject(ReadPolicyFn) ? ReadPolicyFn.Call() : _AssetSignature_ReadPolicy()
+		Policy := ReadPolicyFn()
 		Why := AssetSignature_AdmitPolicy(Policy)
 	} catch as Err
 		try LoggerError("Updater", "The update signing policy could not be read: {1}.", Err.Message)
@@ -388,7 +390,7 @@ AssetSignature_AuthenticateFeedAsset(AssetName, Tag, Request, ReadPolicyFn := 0,
 		return 0
 	}
 	Signature := ""
-	try Signature := Trim((IsObject(FetchFn) ? FetchFn : _AssetSignature_Fetch).Call(
+	try Signature := Trim(FetchFn(
 		Url . Policy["signature_suffix"], Request), " `t`r`n")
 	catch as Err {
 		try LoggerError("Updater", "Feed install refused: {1} ({2}).", ASSET_SIGNATURE_REASON_TEXT["fetch_failed"], Err.Message)
@@ -399,9 +401,8 @@ AssetSignature_AuthenticateFeedAsset(AssetName, Tag, Request, ReadPolicyFn := 0,
 		return 0
 	}
 	Path := A_Temp . "\ergopti_feed_asset_" . DllCall("Kernel32\GetCurrentProcessId", "UInt") . "_" . A_TickCount . ".bin"
-	Size := 0, Digest := ""
 	try {
-		(IsObject(DownloadFn) ? DownloadFn : _AssetSignature_DownloadAsset).Call(Url, Path, Request)
+		DownloadFn(Url, Path, Request)
 		Bytes := FileRead(Path, "RAW")
 		Size := Bytes.Size
 		Digest := CryptoSha256Bytes(Bytes)
@@ -411,15 +412,13 @@ AssetSignature_AuthenticateFeedAsset(AssetName, Tag, Request, ReadPolicyFn := 0,
 		return 0
 	}
 	_AssetSignature_RemoveFeedCopy(Path)
-	if !(Size is Integer) || Size <= 0 || Size > 2147483647 {
+	if !_Updater_AssetSizeIsAdmitted(Size) {
 		try LoggerError("Updater", "Feed install refused: {1}.", ASSET_SIGNATURE_REASON_TEXT["bad_asset"])
 		return 0
 	}
 	; Required whatever the shipped enforcement: an "off" policy must not let an
 	; unauthenticated asset through on the one path without a GitHub digest.
-	Strict := Map()
-	for Key, Value in Policy
-		Strict[Key] := Value
+	Strict := Policy.Clone()
 	Strict["enforcement"] := "required"
 	Result := AssetSignature_Evaluate(Strict, Map("name", AssetName, "size", Size, "sha256", Digest), Signature)
 	if (Result["verdict"] != "verified") {

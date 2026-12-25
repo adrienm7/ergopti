@@ -37,6 +37,14 @@ _Updater_ReleaseAssetName() {
 	return IsSet(BUNDLE_RELEASE_ASSET) and BUNDLE_RELEASE_ASSET != "" ? BUNDLE_RELEASE_ASSET : Identifiers.App.EXE
 }
 
+; The size of a release asset an install admits: a whole number of bytes that a
+; signed 32-bit counter can hold, far above any published executable.
+; @param Size {Any}
+; @returns {Boolean}
+_Updater_AssetSizeIsAdmitted(Size) {
+	return Size is Integer && Size > 0 && Size <= 2147483647
+}
+
 ; Parses the release object and returns the exact repository asset URL plus the
 ; SHA-256 digest authenticated by GitHub's release API. Asset objects contain
 ; nested metadata, so a flat-object regex cannot identify their field boundary
@@ -76,8 +84,7 @@ _Updater_FindAsset(Json, AssetName, Tag) {
 			return 0
 		if !RegExMatch(DigestField, "i)^sha256:([0-9a-f]{64})$", &Match)
 			return 0
-		if !Asset.Has("size") || Type(Asset["size"]) != "Integer"
-			|| Asset["size"] <= 0 || Asset["size"] > 2147483647
+		if !Asset.Has("size") || !_Updater_AssetSizeIsAdmitted(Asset["size"])
 			return 0
 		; JsonParse intentionally represents true as the native integer 1. Use
 		; canonical source spans of this exact selected asset to retain JSON kind,
