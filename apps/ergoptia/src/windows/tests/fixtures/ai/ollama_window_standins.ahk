@@ -184,15 +184,18 @@ LoggerError(Tag, Text, Values*) {
 ; ========================
 ; ========================
 
+; What the update window remembers before it opens for the first time.
+global _LOWV_NeverOpened := UpdateDownloadProgressWindow.Epoch
+
 /** A closed window, the files it needs, and stand-ins that all succeed. */
 _LOWV_Reset() {
-	global _LOWV_Set, _LOWV_Timers, _LOWV_Scripts, _OllamaWV_OnCancel, _OllamaWV_OnRetry, _I18nLocale, _OllamaWV_Epoch
+	global _LOWV_NeverOpened, _LOWV_Set, _LOWV_Timers, _LOWV_Scripts, _OllamaWV_OnCancel, _OllamaWV_OnRetry, _I18nLocale, _OllamaWV_Epoch
 	Suspend(false)
 	_LOWV_Set := {Alive: false, TimerFails: false, BrowserFails: false, WatchFails: false, Hooks: Map(), Window: 0, Controller: 0}
 	OllamaWV_Close()
 	_OllamaWV_OnCancel := unset, _OllamaWV_OnRetry := unset
 	_OllamaWV_Epoch := 20, _I18nLocale := "fr"
-	UpdateDownloadProgressWindow.Epoch := -1
+	UpdateDownloadProgressWindow.Epoch := _LOWV_NeverOpened
 	_LOWV_Timers := [], _LOWV_Scripts := []
 	DirCreate(_VendorDir . "\64bit")
 	DirCreate(_SharedDir . "\core\i18n\data\locales")

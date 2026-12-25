@@ -10,7 +10,10 @@
 #Requires AutoHotkey v2.0
 
 _LAMB_Refused() {
-	DllCall.DefineProp("Call", { Call: (Self, Args*) => (_LOCH_Note(Args[3]), 0) })
+	Real := (Func.Prototype.Call)
+	; The registration alone is refused; its name may reach this as an address
+	DllCall.DefineProp("Call", { Call: (Self, Name, Args*) => Args.Length == 3 && Args[1] == "Str"
+		? (_LOCH_Note(Args[2]), 0) : Real(DllCall, Name, Args*) })
 	Raised := 0
 	try LLM_Automation_AcceptMessage()
 	catch OSError as Err
