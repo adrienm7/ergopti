@@ -677,11 +677,11 @@ TOML_AdmitWriterCandidate(Source, Before, After, Candidate, Updates, Prefixes) {
 
 
 ; Only an explicit assignment or namespace replacement owns a physical value.
-; The same case-insensitive native Maps select the actual flat writer targets;
-; semantic source admission independently rejects collapsed namespace aliases.
+; TOML names are exact, as the native Maps selecting the writer's targets are: a
+; name differing in case is another section, whose lines are the user's.
 _TOML_RecordSectionDropped(Section, Prefixes) {
 	for Prefix in Prefixes {
-		if Section = Prefix || InStr(Section, Prefix . ".") == 1
+		if Section == Prefix || InStr(Section, Prefix . ".", true) == 1
 			return true
 	}
 	return false
