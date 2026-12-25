@@ -175,8 +175,8 @@ const LAYOUT = {
 	board: { id: 'b' },
 	version: '5.0',
 	measures: [
-		{ id: 'home_row', unit: '%', digits: 1, ours: 62.5, theirs: 34 },
-		{ id: 'distance', unit: 'm', digits: 2, ours: 3, theirs: 5 }
+		{ id: 'distance', unit: 'm', digits: 2, ours: 3, theirs: 5 },
+		{ id: 'home_row', unit: '%', digits: 1, ours: 62.5, theirs: 34 }
 	],
 	homeRows: { ours: ['o'], theirs: ['q'] },
 	fingers: { most: 3, hands: [] },
@@ -241,7 +241,7 @@ function layoutFigures(out, t, number) {
 		{ items: LAYOUT.measures.map((row) => item(row, 'layout.numbers.against')) },
 		{ items: LAYOUT.behind.map((row) => item(row, 'layout.honest.better')) }
 	]);
-	const home = LAYOUT.measures[0];
+	const home = LAYOUT.measures[1];
 	assert.deepEqual(given(out, 'HomeRows'), [
 		{
 			rows: [
