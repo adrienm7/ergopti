@@ -10,6 +10,7 @@
 
 local Fixture = require("tests.support.core.fs.storage_adapter_fixture")
 local helpers, with_store = Fixture.helpers, Fixture.storage_cohort_fixture
+local Logger = require("core.logger.engine.shim")
 local Reader = require("core.fs.engine.regular_file_reader")
 
 local CHANGE = { a = { present = true, value = 2 } }
@@ -114,6 +115,42 @@ helpers.describe("storage owned debt: a return after an unknown write", function
 				helpers.assert_eq(held.storage.get("a"), 1, name)
 			end)
 		end
+	end)
+
+	helpers.it("says nothing in the log when the file cannot be read, and stays owed", function()
+		with_owner('{"a":1}', function(held)
+			local errors, original, open = 0, Logger.error, Reader.open
+			Logger.error = function() errors = errors + 1 end
+			local ok, err = pcall(function()
+				publish_blind(held)
+				Reader.open = function() return nil, "EIO", 5 end
+				helpers.assert_eq({ held.restore(), held.pending() }, { false, true })
+			end)
+			Reader.open, Logger.error = open, original
+			helpers.assert_eq({ ok, err, errors }, { true, nil, 0 })
+		end)
+	end)
+
+	helpers.it("stays made once the file is the source again, whatever is written next", function()
+		with_owner('{"a":1}', function(held)
+			publish_blind(held)
+			held.write(held.path, '{"a":1}')
+			helpers.assert_eq(held.restore(), true)
+			held.write(held.path, '{"a":5}')
+			helpers.assert_eq({ held.restore(), held.pending(), held.read(held.path) }, { true, false, '{"a":5}' })
+		end)
+	end)
+
+	helpers.it("keeps what others changed when its own cleanup is owed", function()
+		with_owner('{"a":1}', function(held)
+			helpers.assert_eq(held.publish(), true)
+			held.write(held.path, '{"a":2,"free":1}')
+			local settle = false
+			held.cleanup = function() return settle, nil, true end
+			helpers.assert_eq({ held.restore(), held.pending() }, { false, true })
+			settle = true
+			helpers.assert_eq({ held.restore(), held.pending(), held.read(held.path) }, { true, false, '{"a":1,"free":1}' })
+		end)
 	end)
 
 	helpers.it("is not made by a store whose method changed under its read", function()

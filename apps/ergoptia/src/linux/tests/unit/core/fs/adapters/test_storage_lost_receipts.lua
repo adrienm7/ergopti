@@ -116,6 +116,30 @@ helpers.describe("storage lost receipts: an ordinary write", function()
 	end)
 end)
 
+helpers.describe("storage lost receipts: an ordinary write under a publication", function()
+	helpers.it("is not settled while the publication writes the store", function()
+		with_debt("refuse", function(storage, files, path, backup, _, read, state)
+			local owner, inside = {}, {}
+			helpers.assert_eq(storage.acquire_owned(owner, { "a" }), true)
+			local receipt = storage.capture_owned(owner)
+			state.native_effect, state.effect = false, false
+			local port = { delete = files.delete, write_if_unchanged = function(target, ...)
+				if target ~= path then
+					inside.set = storage.set("free", 1)
+					return files.write_if_unchanged(target, ...)
+				end
+				state.mode, state.native_effect = "settle", true
+				inside.acquired = storage.acquire_owned({}, { "z" })
+				state.mode = "normal"
+				return files.write_if_unchanged(target, ...)
+			end }
+			local published = storage.publish_owned(owner, receipt, { a = { present = true, value = 2 } }, backup, port)
+			helpers.assert_eq({ inside, published }, { { set = false, acquired = false }, true })
+			helpers.assert_eq(read(path):match('^{"a":(%d),'), "2")
+		end)
+	end)
+end)
+
 helpers.describe("storage lost receipts: a held setting", function()
 	helpers.it("whose return is refused outright leaves the other settings free", function()
 		with_owners('{"a":1}', { "a" }, function(held)

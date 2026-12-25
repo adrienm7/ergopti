@@ -141,6 +141,23 @@ helpers.describe("storage refusal logs: a read", function()
 		end)
 	end)
 
+	helpers.it("asked by an owner answers it without an error of its own", function()
+		local function refuse(kind) return function() return kind == "raise" and error("raised") or false, "ordinary" end end
+		for _, kind in ipairs({ "refuse", "raise" }) do
+			with_store('{"a":1}', function(storage)
+				local owner = {}
+				helpers.assert_eq(storage.acquire_owned(owner, { "a" }), true)
+				helpers.assert_eq(logged("error", function()
+					helpers.assert_eq({ with_field(Shell, "exec_checked", refuse(kind), function() return storage.capture_owned(owner) end) }, {}, kind)
+				end), {}, kind)
+			end)
+		end
+		with_store('{"a":1}', function(storage)
+			helpers.assert_eq(storage.acquire_owned({}, { "b" }), true)
+			helpers.assert_eq(#logged("error", function() helpers.assert_eq({ storage.read_exact("a") }, { false }) end), 1)
+		end)
+	end)
+
 	helpers.it("of a value that cannot be copied names the setting", function()
 		with_store('{"map":{"a":1}}', function(storage)
 			helpers.assert_eq(storage.has("map"), true)

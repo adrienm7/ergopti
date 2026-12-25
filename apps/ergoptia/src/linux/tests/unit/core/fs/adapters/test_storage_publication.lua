@@ -36,6 +36,14 @@ local function assert_unchanged(storage, path, read, name)
 end
 
 helpers.describe("storage publication: the stage", function()
+	helpers.it("is written whole one byte at a time", function()
+		with_store('{"a":1}', function(storage, _, path, _, _, read)
+			helpers.assert_eq(with_luv({ fs_write = function(fd, bytes, offset) return uv.fs_write(fd, bytes:sub(1, 1), offset) end },
+				function() return storage.set("a", 2) end), true)
+			helpers.assert_eq(read(path), '{"a":2}')
+		end)
+	end)
+
 	helpers.it("is written whole however little each native write takes", function()
 		with_store('{"a":1}', function(storage, _, path, _, _, read)
 			local offsets, stage_fd = {}, nil
@@ -66,16 +74,20 @@ helpers.describe("storage publication: the stage", function()
 			refused = function() return nil, "ENOSPC" end, nothing = function() return 0 end, negative = function() return -1 end,
 			["more than asked"] = function(bytes) return #bytes + 1 end, ["no number"] = function() return "5" end,
 			raising = function() error("raised") end,
+			["more than what is left"] = function(bytes, fd, offset)
+				if offset > 0 then return #bytes + 1 end
+				return uv.fs_write(fd, bytes:sub(1, 2), 0)
+			end,
 		}) do
 			with_store('{"a":1}', function(storage, _, path, _, _, read)
 				local calls = 0
-				local written = with_luv({ fs_write = function(_, bytes)
+				local written = with_luv({ fs_write = function(fd, bytes, offset)
 					calls = calls + 1
 					if calls > 20 then error("the stage is written for ever") end
-					return answer(bytes)
+					return answer(bytes, fd, offset)
 				end },
 					function() return storage.set("a", 2) end)
-				helpers.assert_eq({ written, calls }, { false, 1 }, name)
+				helpers.assert_eq({ written, calls }, { false, name == "more than what is left" and 2 or 1 }, name)
 				assert_unchanged(storage, path, read, name)
 				helpers.assert_eq(storage.set("a", 3), true, "a later write is free again")
 			end)
