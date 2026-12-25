@@ -1,4 +1,4 @@
---- tests/unit/hotstrings/engine/template/test_parse_structure.lua
+--- tests/unit/hotstrings/engine/template/parsing/test_parse_structure.lua
 
 --- ==============================================================================
 --- MODULE: Hotstring Template Parse Structure
