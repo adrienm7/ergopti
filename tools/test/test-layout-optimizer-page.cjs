@@ -210,8 +210,10 @@ check(
 	'the page offers every switch of the optimizer'
 );
 // Each stage of a run says its own failure (failRun).
-const stages = (page.match(/const RUN_STAGES = \[([\s\S]*?)\]/) || ['', ''])[1];
-const stageIds = Array.from(stages.matchAll(/'([a-z]+)'/g), (m) => m[1]);
+const stageIds = Array.from(
+	page.matchAll(/(?:let stage = |\benter\(|\bfailRun\()'([a-z]+)'/g),
+	(m) => m[1]
+);
 check(stageIds.length >= 5, `run stages: ${stageIds.join(', ')}`);
 for (const id of stageIds) keys.add(`${PREFIX}error.stage.${id}`);
 for (const id of switchIds) {

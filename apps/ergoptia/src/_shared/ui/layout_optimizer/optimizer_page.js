@@ -185,8 +185,6 @@
 	const STORAGE_KEY = 'ergopti.layout_optimizer.v1';
 	const TEXT_KEY = 'ergopti.layout_optimizer.text.v1';
 	const STANDALONE_ROOT_ID = 'layout-optimizer';
-	// The stages of a run, each with its own failure message (error.stage.<id>).
-	const RUN_STAGES = ['start', 'corpus', 'analysis', 'search', 'result'];
 	// The largest « at most N changed characters » the page takes: more units
 	// than any library layout's typing area holds.
 	const CHANGE_LIMIT_MAX = 200;
@@ -1518,14 +1516,11 @@
 		 * Ends a run that failed unexpectedly at `stage`: logs the error, stops
 		 * the runners, gives the buttons back and says what failed in words,
 		 * with « Try again ».
-		 * @param {string} stage - One of RUN_STAGES.
+		 * @param {string} stage - start, corpus, analysis, search or result; each has its own
+		 *   message (error.stage.<id>).
 		 * @param {*} error - What was thrown.
 		 */
 		function failRun(stage, error) {
-			// Stryker disable next-line all: every stage a run enters is one of them
-			if (!RUN_STAGES.includes(stage))
-				// Stryker disable next-line all: the message of the case above
-				throw new Error(`layout_optimizer: unknown run stage ${stage}`);
 			console.error(`[layout_optimizer] the run failed at its ${stage} stage:`, error);
 			const running = state.running;
 			state.running = null;
@@ -2049,7 +2044,7 @@
 			const power = Math.pow(10, Math.floor(Math.log10(raw)));
 			const step = [1, 2, 5, 10].map((f) => f * power).find((f) => f >= raw);
 			const values = [];
-			for (let v = Math.ceil(low / step) * step; v <= high + step * 1e-9; v += step) values.push(v);
+			for (let k = Math.ceil(low / step); k <= high / step; k++) values.push(k * step);
 			return { values, digits: Math.max(0, -Math.floor(Math.log10(step))) };
 		}
 
@@ -2323,9 +2318,8 @@
 					markOf,
 					swaps: () => foundSwaps
 				}),
-				// A board and a chart are drawn at the width of their box, none while hidden.
+				// A chart is drawn at the width of its box, none while hidden.
 				onShow: (view) => {
-					if (view === 'prepare') drawPinBoards();
 					if (view !== 'result') return;
 					drawResultBoards();
 					if (state.chart) drawChart();
@@ -2700,7 +2694,7 @@
 		/** Puts back the saved choices; a value this page no longer knows is skipped. */
 		function restore() {
 			const saved = readStored(STORAGE_KEY);
-			if (saved && typeof saved === 'object') restoreChoices(saved);
+			if (saved) restoreChoices(saved);
 			const text = readStored(TEXT_KEY);
 			if (text && typeof text.text === 'string') {
 				$('lo-text').value = text.text;
@@ -2725,9 +2719,9 @@
 			showShortcuts(null);
 			state.savedStart = isEditorLayout(saved.start) ? saved.start : null;
 			choose('lo-start', saved.start);
-			if (saved.startMode === 'layout' || saved.startMode === 'random')
-				root.querySelector(`input[name="lo-start-mode"][value="${saved.startMode}"]`).checked =
-					true;
+			// The page's markup ticks the other mode.
+			if (saved.startMode === 'random')
+				root.querySelector('input[name="lo-start-mode"][value="random"]').checked = true;
 			choose('lo-keyboard', saved.keyboard);
 			for (const id of SWITCHES.concat(THUMB_SWITCH))
 				if (saved.switches && typeof saved.switches[id] === 'boolean')
