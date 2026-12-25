@@ -277,7 +277,8 @@ function M.remove(path)
 	if type(path) ~= "string" or path == "" then return true end
 	local settled, had_debt = retry_file_debt_for_path(path)
 	if settled ~= true then return false end
-	if had_debt == true then return _path_cleanup_debt[path] ~= true end
+	-- Settling a close debt has already unlinked the path
+	if had_debt == true then return true end
 	return remove_exact(path, "Wrapper")
 end
 
