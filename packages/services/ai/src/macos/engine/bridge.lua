@@ -292,7 +292,14 @@ end
 --- @return table handle Scheduler handle.
 --- @return boolean committed True only when the timer committed.
 local function schedule_prediction_deferred(label, callback, on_settled)
-	return schedule_prediction_deferred_after(0, label, callback, on_settled)
+	-- Its own timer call: a gate reads here that keystroke telemetry leaves the tap.
+	local generation = _prediction_deferred_generation
+	local handle, committed = TimerScheduler.after(0, function()
+		if generation ~= _prediction_deferred_generation then return end
+		callback()
+	end)
+	own_prediction_deferred(handle, label, on_settled)
+	return handle, committed == true
 end
 
 
