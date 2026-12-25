@@ -285,6 +285,17 @@ helpers.describe("keyboard layout build files: refusals", function()
 		end
 	end)
 
+	helpers.it("removes a regular file, and an absent one is already removed", function()
+		for index, case in ipairs({ { { { mode = "file" }, "ok" }, 1 }, { { nil, "absent" }, 0 } }) do
+			local files = files_over({ classify_no_follow = function() return case[1][1], case[1][2] end })
+			local real_remove, asked = os.remove, 0
+			os.remove = function() asked = asked + 1; return true end
+			local ran, removed, reason = pcall(files.remove, "/a.keylayout")
+			os.remove = real_remove
+			helpers.assert_eq({ ran, removed, reason, asked }, { true, true, nil, case[2] }, "case " .. index)
+		end
+	end)
+
 	helpers.it("answers why the system refused to remove the file", function()
 		local files = files_over({ classify_no_follow = function() return { mode = "file" }, "ok" end })
 		local real_remove = os.remove
