@@ -179,6 +179,15 @@ assert.ok(mayReadAdded(sources, ['planted/three/*.ahk']), 'a folder added since 
 assert.ok(!mayReadAdded(sources, ['planted/three/*.ahk'], ['planted/*.ahk']), 'held already');
 assert.ok(mayReadAdded(sources, ['planted/three/*.ahk'], ['planted/one/*.ahk']));
 assert.ok(!mayReadAdded(sources, ['planted/three/*.toml']) && !mayReadAdded(sources, []));
+const split = ['planted/one/a.ahk', 'planted/one/sub/b.ahk'];
+const knew = ['planted/one/*.ahk'];
+assert.deepEqual(Recorder.addedPlaces(split, knew, new Set()), ['planted/one/sub/*.ahk']);
+assert.deepEqual(Recorder.addedPlaces(split, knew, new Set([split[1]])), [], 'files only moved');
+assert.deepEqual(
+	Recorder.addedPlaces([...split, 'planted/one/sub/a.md'], knew, new Set([split[1]])),
+	['planted/one/sub/*.md'],
+	'a kind of file no moved one has is new there'
+);
 
 // 6a/ The files of one name are said once when nearly all of them were read.
 const modules = ['a', 'b', 'c', 'd'].map((name) => `planted/${name}/module.json`);

@@ -21,6 +21,9 @@
  *                                                may read a folder added since
  *     npm run record:check-scans -- <id> [<id>]  these too, what the guard asks for
  *     npm run record:check-scans -- --all
+ *     npm run record:check-scans -- --moved-since=<commit>
+ *                                                after a move: a folder that received
+ *                                                files renamed since is not a new one
  * ==============================================================================
  */
 
@@ -32,6 +35,8 @@ const os = require('node:os');
 const path = require('node:path');
 const readline = require('node:readline');
 const repoPaths = require('#paths');
+const { cliOption } = require('../lib/cli-option.cjs');
+const { gitPaths } = require('../lib/git-paths.cjs');
 const Scans = require('./lib/check-scans.cjs');
 const Guard = require('./lib/read-guard.cjs');
 const { loadInventory } = require('./lib/change-features.cjs');
@@ -140,6 +145,29 @@ const knownPlaces = (tracked) =>
 	[...new Set(tracked.filter((file) => path.posix.extname(file)).map(Scans.placeOf))]
 		.map(fromPlace)
 		.sort();
+
+/**
+ * The places the last record did not know, without those a move made. split-folder.cjs
+ * rewrites the paths of the record, and a folder of an entry covers what is below
+ * it, so a check still reads the same files there: a split of one folder of
+ * baselines had asked for 1,064 checks under strace. A place that received a moved
+ * file is a known one that changed its path, so a new file in it is no more a
+ * reason than a new file in any other known folder.
+ * @param {string[]} tracked Every tracked file.
+ * @param {string[]} before Places of the last record.
+ * @param {Set<string>} moved Files renamed since, by their present path.
+ * @returns {string[]}
+ */
+function addedPlaces(tracked, before, moved) {
+	const known = new Set([...before, ...knownPlaces([...moved])]);
+	return knownPlaces(tracked).filter((place) => !known.has(place));
+}
+
+/** The files renamed since a commit, by their present path. */
+function movedSince(commit) {
+	const args = ['diff', '-M', '--diff-filter=R', '--name-only', '-z', commit];
+	return new Set(gitPaths(ROOT, args));
+}
 
 /**
  * Whether a check may read a folder added since the last record: its entry, true
@@ -313,10 +341,11 @@ async function main() {
 	const all = census(tracked);
 	const { checks: old, known: before } = Scans.readRecord();
 	const places = knownPlaces(tracked);
-	const added = places.filter((place) => !before.includes(place));
 	const entries = new Map();
 	const waiting = [];
 	const again = new Set(process.argv.slice(2));
+	const since = cliOption('moved-since');
+	const added = addedPlaces(tracked, before, since ? movedSince(since) : new Set());
 	const branch = { addedModules: Modules.createAddedModules(), beside: Modules.addedBeside() };
 	for (const check of loadInventory(ROOT).checks) {
 		if (check.always === true) continue;
@@ -360,6 +389,7 @@ async function main() {
 }
 
 module.exports = {
+	addedPlaces,
 	byName,
 	census,
 	filesRead,
