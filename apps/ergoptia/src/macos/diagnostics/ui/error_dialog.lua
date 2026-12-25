@@ -29,7 +29,7 @@
 ---    snapshot and redacted before the page sees it; copy, report and open go
 ---    through the diagnostics window's own actions (ui.healthcheck.report),
 ---    which redact again before anything leaves the machine.
---- 5. One window at a time, owned by a generation: a late message or callback
+--- 5. One window at a time, owned by its session: a late message or callback
 ---    of a closed window is inert.
 --- 6. Never during a controlled reload or quit: the field run's timed reload of
 ---    2026-10-30 21:06 opened a window between its lease revocation and its
@@ -82,9 +82,8 @@ local _scheduled = nil
 -- Errors folded into the pending or open window
 local _folded = 0
 
--- The open window's session: { generation, webview, controller, record, report, paths }
+-- The open window's session: { webview, controller, record, report, paths }
 local _session = nil
-local _generation = 0
 
 -- Seconds on a monotonic clock, replaceable by tests
 M.clock = function() return TimerScheduler.now_ns() / 1e9 end
@@ -162,13 +161,12 @@ end
 --- Observes native submission and completion without logging the private script.
 --- @param session table
 --- @param script string
---- @return boolean submitted
 local function evaluate(session, script)
 	local function current()
 		return package.loaded["diagnostics.ui.error_dialog"] == M and _session == session and not session.closing
 	end
-	if not current() then return false end
-	local completed, failed, reported = false, false, false
+	if not current() then return end
+	local completed, reported = false, false
 	local function report(category)
 		if not current() or reported then return end
 		reported = true
@@ -183,32 +181,25 @@ local function evaluate(session, script)
 		return session.webview:evaluateJavaScript(script, function(_, script_error)
 			if completed then return end
 			completed = true
-			if WebviewResult.is_error(script_error) then
-				failed = true
-				report("execution failed")
-			end
+			if WebviewResult.is_error(script_error) then report("execution failed") end
 		end)
 	end)
 	if not submitted or result ~= session.webview then
 		completed = true
 		report(submitted and "submission refused" or "submission raised")
-		return false
 	end
-	return current() and not failed
 end
 
 --- Sends a message into the session's page.
 --- @param session table
 --- @param message table
---- @return boolean submitted
 local function send(session, message)
-	if _session ~= session or session.closing then return false end
 	local ok_json, json = pcall(hs.json.encode, message)
 	if not ok_json or type(json) ~= "string" then
 		Logger.error(LOG, "An error window message could not be encoded.")
-		return false
+		return
 	end
-	return evaluate(session, "if(window.receiveErrorDialog)window.receiveErrorDialog(" .. json .. ")")
+	evaluate(session, "if(window.receiveErrorDialog)window.receiveErrorDialog(" .. json .. ")")
 end
 
 --- Invalidates action ownership before native cancellation can reenter the bridge.
@@ -229,14 +220,11 @@ local function retire(session)
 	_session = nil
 	_busy = false
 	_folded = 0
-	_generation = _generation + 1
 	cancel_action(session)
 	local controller = session.controller
 	session.controller = nil
-	if controller then
-		local ok, err = pcall(function() return controller:setCallback(nil) end)
-		if not ok then Logger.error(LOG, "The error window's message handler could not be released: %s.", tostring(err)) end
-	end
+	local ok, err = pcall(function() return controller:setCallback(nil) end)
+	if not ok then Logger.error(LOG, "The error window's message handler could not be released: %s.", tostring(err)) end
 end
 
 --- Closes the session's window.
@@ -297,10 +285,10 @@ local function perform(session, name)
 	else
 		action = { action = "open_path", id = session.open_id }
 	end
-	local snapshot, generation = session.snapshot, session.generation
+	local snapshot = session.snapshot
 	local revision = snapshot.export_revision
 	local function current()
-		return package.loaded["diagnostics.ui.error_dialog"] == M and _session == session and session.action_epoch == epoch and session.generation == generation
+		return package.loaded["diagnostics.ui.error_dialog"] == M and _session == session and session.action_epoch == epoch
 			and session.snapshot == snapshot and snapshot.export_revision == revision
 	end
 	local completed = false
@@ -408,9 +396,7 @@ local function open_window(record)
 		return false
 	end
 
-	_generation = _generation + 1
 	local session = {
-		generation = _generation,
 		webview    = webview,
 		controller = controller,
 		record     = record,
@@ -603,15 +589,12 @@ local function hold_recoverable(module_name, template, message)
 end
 
 --- Drops the errors held for a recovery (they stay in the log).
---- @return integer dropped How many held errors were dropped.
 local function drop_held()
-	local dropped = #_held
 	for _, entry in ipairs(_held) do
 		entry.cancelled = true
 		TimerScheduler.cancel(entry.timer)
 	end
 	_held = {}
-	return dropped
 end
 
 --- Decides what a logged ERROR does. Called by the logger's error handler
