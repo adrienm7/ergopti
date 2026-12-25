@@ -152,7 +152,7 @@
 			"tools/dev/macos-field-diagnostics.sh",
 			"tools/dev/reset-macos-owned-runtime.sh",
 			"tools/dev/run-linux-dev.sh",
-			"tools/lint/identifier-literal-baseline.json",
+			"tools/lint/baselines/identifier-literal-baseline.json",
 			"tools/test/studio-semantic-html-allowlist.json"
 		],
 		"exclude": [

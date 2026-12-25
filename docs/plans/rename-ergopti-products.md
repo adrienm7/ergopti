@@ -156,7 +156,7 @@ Partial sources already exist and phase 0 builds on them, not beside them:
 - `apps/site/src/web/lib/js/siteNavigation.js` `PRODUCTS` (site names, routes, legacy
   redirects through `LegacyRedirect.svelte`).
 - Ratchets: `tools/test/test-repo-url-single-source.cjs` with
-  `tools/lint/identifier-literal-baseline.json` (18 files, 56 typed copies
+  `tools/lint/baselines/identifier-literal-baseline.json` (18 files, 56 typed copies
   left: AHK, PowerShell, C++, Objective-C, SwiftPM have no generated copy) and
   `tools/test/test-legacy-folder-names.cjs` (old folder spellings).
 

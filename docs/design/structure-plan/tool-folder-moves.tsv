@@ -1,1 +1,4 @@
 # Folder splits of tools/: old path, new path. Read by tools/maintainer/split-folder.cjs (docs/tooling/split-folder.md).
+tools/lint/*-baseline.json	tools/lint/baselines/
+tools/lint/*-allowlist.json	tools/lint/baselines/
+tools/lint/*-exceptions.json	tools/lint/baselines/

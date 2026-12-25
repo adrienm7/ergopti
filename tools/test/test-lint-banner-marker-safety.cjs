@@ -74,7 +74,10 @@ function prepareLintFixture() {
 	);
 	// The hex-colour rule lists the tracked sources of the tree it lints, so the
 	// miniature tree is a repository with an empty baseline.
-	fs.writeFileSync(path.join(FIXTURE_ROOT, 'tools/lint/hex-literal-baseline.json'), '{}\n');
+	fs.writeFileSync(
+		path.join(FIXTURE_ROOT, 'tools/lint/baselines/hex-literal-baseline.json'),
+		'{}\n'
+	);
 	// Every tree the lint reads for Lua and AutoHotkey holds one file, taken from
 	// the lint itself: a fixed list here fell behind what the lint scanned.
 	const planted = { lua: 0, ahk: 0 };

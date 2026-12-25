@@ -30,11 +30,11 @@ All generated files are registered in `tools/build/generators.cjs`, so
 - `tools/test/test-repo-path-literals.cjs`: literal repository paths (slash,
   backslash and piecewise forms of every root and anchor) and `../` chains that
   climb out of the file's root. Baseline:
-  `tools/lint/repo-path-literal-baseline.json`.
+  `tools/lint/baselines/repo-path-literal-baseline.json`.
 - `tools/test/test-product-name-literals.cjs`: every current or former
   spelling of the application name, the reverse-DNS root and the Lab name. The
   bare « Ergopti » is also the project brand, so it is not ratcheted. Baseline:
-  `tools/lint/product-name-literal-baseline.json`.
+  `tools/lint/baselines/product-name-literal-baseline.json`.
 
 A file may only go down; a new file starts at zero. After removing literals,
 run the test with `--shrink` and commit the lower baseline in the same commit.

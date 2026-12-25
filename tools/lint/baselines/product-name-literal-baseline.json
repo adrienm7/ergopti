@@ -4919,19 +4919,19 @@
 		"tools/lint/audit-translations.cjs": {
 			"app": 1
 		},
-		"tools/lint/config-key-literal-baseline.json": {
+		"tools/lint/baselines/config-key-literal-baseline.json": {
 			"app": 1
 		},
-		"tools/lint/hex-literal-baseline.json": {
+		"tools/lint/baselines/hex-literal-baseline.json": {
 			"app": 15
 		},
 		"tools/lint/lint-conventions.js": {
 			"app": 1
 		},
-		"tools/lint/locale-identical-to-english-allowlist.json": {
+		"tools/lint/baselines/locale-identical-to-english-allowlist.json": {
 			"app": 1
 		},
-		"tools/lint/log-vocabulary-free-form-baseline.json": {
+		"tools/lint/baselines/log-vocabulary-free-form-baseline.json": {
 			"app": 10
 		},
 		"tools/locale/translate_radio_labels.ps1": {
