@@ -163,6 +163,19 @@ final class OwnedRuntimeInstallTreeTests: XCTestCase {
 		}
 	}
 
+	/// The launcher and the helper start other programs, which must not inherit the folders they hold.
+	func testEveryDescriptorOfATreeClosesInAStartedProgram() throws {
+		let open = { Set((0..<Int32(256)).filter { fcntl($0, F_GETFD) != -1 }) }
+		let before = open()
+		let held = try tree()
+		let copy = try held.duplicateRootDescriptor()
+		defer { Darwin.close(copy) }
+		let added = open().subtracting(before)
+		XCTAssertGreaterThan(added.count, 4)
+		for descriptor in added { XCTAssertNotEqual(fcntl(descriptor, F_GETFD) & FD_CLOEXEC, 0, "descriptor \(descriptor)") }
+		XCTAssertEqual(cause { try held.verify() }, "accepted")
+	}
+
 	func testTwoTreesMatchByNamesKindsAndBytes() throws {
 		let first = try tree()
 		let other = parent.appendingPathComponent("Other")

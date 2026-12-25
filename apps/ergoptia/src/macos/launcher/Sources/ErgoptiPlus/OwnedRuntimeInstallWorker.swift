@@ -315,7 +315,7 @@ final class OwnedRuntimeInstallTree {
 			parent = descriptor
 		}
 		// A separate root descriptor gives the root node normal recursive custody.
-		let descriptor = dup(parent)
+		let descriptor = fcntl(parent, F_DUPFD_CLOEXEC, STDERR_FILENO + 1)
 		guard descriptor >= 0 else { throw OwnedRuntimeInstallFailure.refusedSource("root-dup-" + OwnedRuntimeDescriptorBudget.errnoDetail(errno)) }
 		var observed = stat()
 		guard fstat(descriptor, &observed) == 0 else {

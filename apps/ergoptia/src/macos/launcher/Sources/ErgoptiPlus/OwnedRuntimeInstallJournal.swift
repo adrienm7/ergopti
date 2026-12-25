@@ -263,7 +263,7 @@ final class OwnedRuntimeInstallJournal {
 	/// Opens only previously recorded exact directories from the held protected parent, never arbitrary paths.
 	private func openParent(_ path: String) throws -> Int32 {
 		let parts = path.split(separator: "/").dropLast().map(String.init)
-		var descriptor = dup(parentDescriptor)
+		var descriptor = fcntl(parentDescriptor, F_DUPFD_CLOEXEC, STDERR_FILENO + 1)
 		guard descriptor >= 0 else { throw OwnedRuntimeInstallFailure.traced(.cleanupPending) }
 		do {
 			var prefix = ""
