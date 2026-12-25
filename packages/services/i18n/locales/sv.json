@@ -4421,7 +4421,7 @@
 	"ollama.pull_error.offline": "%s kunde inte laddas ned: ingen internetanslutning hittades. Försök igen när du är ansluten.",
 	"ollama.error_installer_refused": "{@app}s Ollama-installerare vägrade sin egen begäran, så inget installerades. Starta om {@app} och välj Ollama-backend igen; om det kvarstår, skicka diagnostikrapporten.",
 	"ollama.error_runtime_refused": "{@app} kunde inte verifiera sin fastlåsta Ollama-version (versionskatalog eller integritetskontroll), så inget installerades. Skicka diagnostikrapporten.",
-	"ollama.error_dev_catalogue_missing": "Den här utvecklarappen har ännu inte byggt sin fastlåsta Ollama från klonens källkod, så inget installerades. Kör tools/dev/run-macos-dev-app.sh igen och läs orsaken som visas (Go och Xcode-verktygen krävs).",
+	"ollama.error_dev_catalogue_missing": "Den här utvecklarappen har ännu inte byggt sin fastlåsta Ollama från klonens källkod, så inget installerades. Kör tools/dev/run-app/run-macos-dev-app.sh igen och läs orsaken som visas (Go och Xcode-verktygen krävs).",
 	"ollama.error_killed": "Systemet stoppade installationen av Ollama ({1}) innan den var klar, så inget installerades. Försök igen; om det händer igen, skicka diagnostikrapporten.",
 	"ollama.external_manual_start_body": "Den här Ollama-installationen hanteras utanför {@app}. Starta eller stoppa tjänsten själv, eller installera {@app}s hanterade miljö via erbjudandet om att konfigurera Ollama.",
 	"ollama.native_offer_body": "Installera {@app}s egen Ollama %s, den version som {@app} låser och verifierar. Den körs på en egen port bredvid en Ollama som du själv har installerat, som {@app} aldrig använder, stoppar eller ändrar. Dina modeller ligger kvar där de är.",

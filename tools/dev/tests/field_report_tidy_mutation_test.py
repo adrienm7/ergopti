@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# tools/dev/field_report_tidy_mutation_test.py
+# tools/dev/tests/field_report_tidy_mutation_test.py
 """Mutation-killing tests for field-report-tidy.py on a synthetic report folder."""
 
 from __future__ import annotations
@@ -13,7 +13,7 @@ from unittest import mock
 
 from script_loading_mutation_test import DEV, load_script, run_script
 
-SCRIPT = DEV / "field-report-tidy.py"
+SCRIPT = DEV / "field-report/field-report-tidy.py"
 MODULE = load_script(SCRIPT, "field_report_tidy_m")
 
 # The reading order the README lists, spelled here independently of MAIN_FILES.

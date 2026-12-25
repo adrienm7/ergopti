@@ -1,4 +1,4 @@
-// tools/dev/ahk-reload-trace.cjs
+// tools/dev/ahk/ahk-reload-trace.cjs
 
 /**
  * ==============================================================================

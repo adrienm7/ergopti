@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# tools/dev/stage_macos_dev_ollama_catalogue_mutation_test.py
+# tools/dev/tests/stage_macos_dev_ollama_catalogue_mutation_test.py
 """Mutation-killing tests for stage-macos-dev-ollama-catalogue.py.
 
 A synthetic clone, a fake runtime policy and fake ports stand for the Mac, the
@@ -21,7 +21,7 @@ from unittest import mock
 
 from script_loading_mutation_test import DEV, ROOT, load_script, rel
 
-SCRIPT = DEV / "stage-macos-dev-ollama-catalogue.py"
+SCRIPT = DEV / "run-app/stage-macos-dev-ollama-catalogue.py"
 MODULE = load_script(SCRIPT, "stage_catalogue_m")
 
 Refusal = MODULE.StageRefusal

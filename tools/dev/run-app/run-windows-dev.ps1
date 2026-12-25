@@ -1,4 +1,4 @@
-# tools/dev/run-windows-dev.ps1
+# tools/dev/run-app/run-windows-dev.ps1
 
 # ==============================================================================
 # MODULE: Windows developer driver runner
@@ -38,7 +38,7 @@ function Log([string]$Message) { Write-Output "[windows-dev] $Message" }
 if ([Environment]::OSVersion.Platform -ne [PlatformID]::Win32NT) {
 	Fail 'The developer driver runs on Windows only.'
 }
-$RepoRoot = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..\..')).ProviderPath.TrimEnd('\')
+$RepoRoot = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..\..\..')).ProviderPath.TrimEnd('\')
 $DriverDir = Join-Path $RepoRoot 'apps\ergoptia\src\windows'
 $Identifiers = Get-Content -Raw -Encoding UTF8 -LiteralPath (
 	Join-Path $RepoRoot 'apps\ergoptia\src\_shared\core\text\data\identifiers.json') | ConvertFrom-Json

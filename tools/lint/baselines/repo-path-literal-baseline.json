@@ -2,9 +2,9 @@
 	"_comment": "Literal repository paths left outside manifest/paths.json, per file and kind (slash, backslash, piecewise, hop). Counts may only go down; after migrating a file run node tools/test/test-repo-path-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains each kind.",
 	"totals": {
 		"files": 2174,
-		"total": 9982,
+		"total": 9981,
 		"slash": 8546,
-		"hop": 941,
+		"hop": 940,
 		"piecewise": 456,
 		"backslash": 39
 	},
@@ -3274,26 +3274,32 @@
 		"tools/deploy/fix-ahk-encoding.cjs": {
 			"hop": 1
 		},
-		"tools/dev/analyser-reference/klanext.json": {
-			"slash": 1
-		},
-		"tools/dev/bench-ahk-parse.cjs": {
+		"tools/dev/ahk/bench-ahk-parse.cjs": {
 			"slash": 2
 		},
-		"tools/dev/bench-ahk-startup.cjs": {
+		"tools/dev/ahk/bench-ahk-startup.cjs": {
 			"slash": 1
 		},
-		"tools/dev/collect-linux-field-report.sh": {
+		"tools/dev/ahk/install-ahk-watcher.js": {
 			"hop": 1,
-			"slash": 18
-		},
-		"tools/dev/collect-macos-field-report.sh": {
-			"hop": 1,
-			"slash": 21
-		},
-		"tools/dev/collect-windows-field-report.ps1": {
 			"piecewise": 1,
-			"slash": 17
+			"slash": 1
+		},
+		"tools/dev/ahk/remove_ahk_personal_configuration.js": {
+			"slash": 1
+		},
+		"tools/dev/ahk/sync-private-ahk.js": {
+			"piecewise": 2,
+			"slash": 1
+		},
+		"tools/dev/ahk/uninstall-ahk-watcher.js": {
+			"hop": 1,
+			"slash": 1
+		},
+		"tools/dev/ahk/watch-ahk.js": {
+			"hop": 1,
+			"piecewise": 1,
+			"slash": 1
 		},
 		"tools/dev/coordinator/cherry-pick-list.sh": {
 			"slash": 1
@@ -3304,132 +3310,125 @@
 		"tools/dev/coordinator/renumber-suite-ordinals.cjs": {
 			"slash": 3
 		},
-		"tools/dev/field-guided.py": {
-			"slash": 2
-		},
-		"tools/dev/field-ips-summary.py": {
-			"slash": 2
-		},
-		"tools/dev/field-log-analyse.py": {
-			"slash": 11
-		},
-		"tools/dev/field-log-scrub.py": {
-			"slash": 1
-		},
-		"tools/dev/field-report-facts.py": {
-			"slash": 4
-		},
-		"tools/dev/field-report-git.sh": {
-			"slash": 4
-		},
-		"tools/dev/field-report-paths.py": {
-			"hop": 1
-		},
-		"tools/dev/field-report-redact.py": {
-			"slash": 1
-		},
-		"tools/dev/field-report-steps.sh": {
-			"slash": 2
-		},
-		"tools/dev/field-report-tidy.py": {
-			"slash": 1
-		},
-		"tools/dev/field-todo-summary.py": {
+		"tools/dev/field-report/collect-linux-field-report.sh": {
 			"hop": 1,
 			"slash": 18
 		},
-		"tools/dev/gen-demo-metrics.cjs": {
+		"tools/dev/field-report/collect-macos-field-report.sh": {
 			"hop": 1,
-			"slash": 1
+			"slash": 21
 		},
-		"tools/dev/install-ahk-watcher.js": {
-			"hop": 1,
+		"tools/dev/field-report/collect-windows-field-report.ps1": {
 			"piecewise": 1,
+			"slash": 17
+		},
+		"tools/dev/field-report/field-guided.py": {
+			"slash": 2
+		},
+		"tools/dev/field-report/field-ips-summary.py": {
+			"slash": 2
+		},
+		"tools/dev/field-report/field-log-analyse.py": {
+			"slash": 11
+		},
+		"tools/dev/field-report/field-log-scrub.py": {
 			"slash": 1
 		},
-		"tools/dev/install-macos-dev-prerelease.sh": {
-			"hop": 1,
-			"slash": 2
+		"tools/dev/field-report/field-report-facts.py": {
+			"slash": 4
 		},
-		"tools/dev/linux-field-diagnostics.sh": {
-			"slash": 3
+		"tools/dev/field-report/field-report-git.sh": {
+			"slash": 4
 		},
-		"tools/dev/linux-field-run.sh": {
-			"slash": 2
-		},
-		"tools/dev/linux-field-shell-checks.sh": {
-			"slash": 3
-		},
-		"tools/dev/macos-accept-xcode-license.sh": {
-			"slash": 1
-		},
-		"tools/dev/macos-dev-go.json": {
-			"slash": 1
-		},
-		"tools/dev/macos-field-diagnostics.sh": {
-			"slash": 2
-		},
-		"tools/dev/macos-field-shell-checks.sh": {
-			"slash": 3
-		},
-		"tools/dev/macos_dev_go.py": {
-			"hop": 1,
-			"slash": 2
-		},
-		"tools/dev/measure-issue-url-limits.cjs": {
+		"tools/dev/field-report/field-report-paths.py": {
 			"hop": 1
 		},
-		"tools/dev/rank-graded-costs.cjs": {
+		"tools/dev/field-report/field-report-redact.py": {
+			"slash": 1
+		},
+		"tools/dev/field-report/field-report-steps.sh": {
 			"slash": 2
+		},
+		"tools/dev/field-report/field-report-tidy.py": {
+			"slash": 1
+		},
+		"tools/dev/field-report/field-todo-summary.py": {
+			"hop": 1,
+			"slash": 18
+		},
+		"tools/dev/field-report/machine/linux-field-diagnostics.sh": {
+			"slash": 3
+		},
+		"tools/dev/field-report/machine/linux-field-run.sh": {
+			"slash": 2
+		},
+		"tools/dev/field-report/machine/linux-field-shell-checks.sh": {
+			"slash": 3
+		},
+		"tools/dev/field-report/machine/macos-field-diagnostics.sh": {
+			"slash": 2
+		},
+		"tools/dev/field-report/machine/macos-field-shell-checks.sh": {
+			"slash": 3
+		},
+		"tools/dev/measure/klanext-reference.json": {
+			"slash": 1
+		},
+		"tools/dev/measure/measure-issue-url-limits.cjs": {
+			"hop": 1
+		},
+		"tools/dev/measure/rank-graded-costs.cjs": {
+			"slash": 2
+		},
+		"tools/dev/measure/verify-analyser-scores.cjs": {
+			"piecewise": 7,
+			"slash": 6
 		},
 		"tools/dev/regen-staged.cjs": {
 			"hop": 1,
 			"slash": 6
 		},
-		"tools/dev/remove_ahk_personal_configuration.js": {
-			"slash": 1
-		},
-		"tools/dev/reset-macos-owned-runtime.sh": {
-			"hop": 1,
-			"slash": 1
-		},
-		"tools/dev/run-linux-dev.sh": {
+		"tools/dev/run-app/install-macos-dev-prerelease.sh": {
 			"hop": 1,
 			"slash": 2
 		},
-		"tools/dev/run-macos-dev-app.sh": {
+		"tools/dev/run-app/macos-accept-xcode-license.sh": {
+			"slash": 1
+		},
+		"tools/dev/run-app/macos-dev-go.json": {
+			"slash": 1
+		},
+		"tools/dev/run-app/macos_dev_go.py": {
+			"hop": 1,
+			"slash": 2
+		},
+		"tools/dev/run-app/reset-macos-owned-runtime.sh": {
+			"hop": 1,
+			"slash": 1
+		},
+		"tools/dev/run-app/run-linux-dev.sh": {
+			"hop": 1,
+			"slash": 2
+		},
+		"tools/dev/run-app/run-macos-dev-app.sh": {
 			"hop": 1,
 			"slash": 3
 		},
-		"tools/dev/run-windows-dev.ps1": {
+		"tools/dev/run-app/run-windows-dev.ps1": {
 			"backslash": 3,
 			"slash": 2
+		},
+		"tools/dev/run-app/stage-macos-dev-ollama-catalogue.py": {
+			"hop": 1,
+			"slash": 7
 		},
 		"tools/dev/scrub-release-notes.py": {
 			"hop": 1,
 			"piecewise": 1,
 			"slash": 2
 		},
-		"tools/dev/stage-macos-dev-ollama-catalogue.py": {
+		"tools/dev/site/gen-demo-metrics.cjs": {
 			"hop": 1,
-			"slash": 7
-		},
-		"tools/dev/sync-private-ahk.js": {
-			"piecewise": 2,
-			"slash": 1
-		},
-		"tools/dev/uninstall-ahk-watcher.js": {
-			"hop": 1,
-			"slash": 1
-		},
-		"tools/dev/verify-analyser-scores.cjs": {
-			"hop": 1,
-			"piecewise": 7,
-			"slash": 6
-		},
-		"tools/dev/watch-ahk.js": {
-			"hop": 1,
-			"piecewise": 1,
 			"slash": 1
 		},
 		"tools/diagnostics/ahk-line-sampler.ahk": {
@@ -3925,10 +3924,16 @@
 		"tools/lint/audit-translations.cjs": {
 			"slash": 2
 		},
-		"tools/lint/check-commit-identity.cjs": {
+		"tools/lint/baselines/config-key-literal-baseline.json": {
 			"slash": 2
 		},
-		"tools/lint/baselines/config-key-literal-baseline.json": {
+		"tools/lint/baselines/locale-identical-to-english-allowlist.json": {
+			"slash": 1
+		},
+		"tools/lint/baselines/log-vocabulary-free-form-baseline.json": {
+			"slash": 25
+		},
+		"tools/lint/check-commit-identity.cjs": {
 			"slash": 2
 		},
 		"tools/lint/fix-pinned-source-reads.cjs": {
@@ -3943,12 +3948,6 @@
 		},
 		"tools/lint/lint-conventions.js": {
 			"slash": 3
-		},
-		"tools/lint/baselines/locale-identical-to-english-allowlist.json": {
-			"slash": 1
-		},
-		"tools/lint/baselines/log-vocabulary-free-form-baseline.json": {
-			"slash": 25
 		},
 		"tools/locale/check_locales.py": {
 			"hop": 1,

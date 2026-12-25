@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
-# tools/dev/linux-field-diagnostics.sh
+# tools/dev/field-report/machine/linux-field-diagnostics.sh
 
 # ==============================================================================
 # MODULE: Linux field report diagnostics
 # DESCRIPTION:
-# The machine facts tools/dev/collect-linux-field-report.sh adds to each
-# report, the Linux counterpart of tools/dev/macos-field-diagnostics.sh: a
+# The machine facts tools/dev/field-report/collect-linux-field-report.sh adds to each
+# report, the Linux counterpart of tools/dev/field-report/machine/macos-field-diagnostics.sh: a
 # failure the day log cannot explain (keys counted twice, an extra byte, idle
 # CPU no timer explains) still has its context. Each function prints raw
 # evidence plus machine-readable lines "fact<TAB><type><TAB>key=value..." that
-# tools/dev/field-report-facts.py turns into env.json, which the analysis reads.
+# tools/dev/field-report/field-report-facts.py turns into env.json, which the analysis reads.
 #
 # FEATURES & RATIONALE:
 # 1. Instances: every Ergopti daemon and helper with its executable, origin

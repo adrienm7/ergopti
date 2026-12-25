@@ -122,7 +122,7 @@ assert.match(
 // 3. The summary every OS renders fills the placeholder.
 const doc = spawnSync(
 	'python3',
-	[repoPaths.abs('tools', 'dev', 'field-todo-summary.py'), '--doc'],
+	[repoPaths.abs('tools', 'dev', 'field-report/field-todo-summary.py'), '--doc'],
 	{
 		cwd: ROOT,
 		encoding: 'utf8',

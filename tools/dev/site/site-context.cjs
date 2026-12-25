@@ -1,4 +1,4 @@
-// tools/dev/site-context.cjs
+// tools/dev/site/site-context.cjs
 
 /** Resolve an attached local branch or an explicit site target bound to the actual Git commit. */
 'use strict';
@@ -76,7 +76,7 @@ function resolveSiteContext(env, git) {
 
 // The site's assets folder, repository-relative: the public map serves it at the
 // root with the build stamp the branch writer puts in it (manifest/paths.json).
-const SITE_ASSETS = require('../lib/repo-paths.cjs').rel('site.assets');
+const SITE_ASSETS = require('../../lib/repo-paths.cjs').rel('site.assets');
 
 module.exports = {
 	resolveSiteContext,

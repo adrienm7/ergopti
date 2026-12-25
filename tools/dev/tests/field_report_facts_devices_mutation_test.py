@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# tools/dev/field_report_facts_devices_mutation_test.py
+# tools/dev/tests/field_report_facts_devices_mutation_test.py
 """Karabiner and ioreg summaries of field-report-facts.py: counts, never user text."""
 
 from __future__ import annotations
@@ -14,7 +14,7 @@ from pathlib import Path
 
 from script_loading_mutation_test import DEV, load_script, run_script
 
-SCRIPT = DEV / "field-report-facts.py"
+SCRIPT = DEV / "field-report/field-report-facts.py"
 MODULE = load_script(SCRIPT, "field_report_facts_devices_m")
 
 

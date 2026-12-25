@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# tools/dev/field-report-paths.py
+# tools/dev/field-report/field-report-paths.py
 """Print the macOS driver's folders and file names as shell assignments.
 
 The field report collector reads the logs and the personal hotstrings where
@@ -85,7 +85,7 @@ def main():
     # The folder is the application's file stem in the
     # manifest/products.json of the clone this script belongs to.
     products = json.loads(
-        (pathlib.Path(__file__).resolve().parents[2] / "manifest/products.json").read_text(
+        (pathlib.Path(__file__).resolve().parents[3] / "manifest/products.json").read_text(
             encoding="utf-8"
         )
     )

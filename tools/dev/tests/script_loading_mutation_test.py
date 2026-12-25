@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# tools/dev/script_loading_mutation_test.py
+# tools/dev/tests/script_loading_mutation_test.py
 """Loading and running of scripts, shared by the mutation tests of the Python tools.
 
 The scripts have hyphens in their names or run at import, so they are loaded by
@@ -18,7 +18,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-TOOLS = Path(__file__).resolve().parents[1]
+TOOLS = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(TOOLS / "lib" / "_generated"))
 
 from repo_paths import PRODUCTS, rel, repo_root  # noqa: E402  (the generated projection)
@@ -80,7 +80,7 @@ class HelperTests(unittest.TestCase):
         self.assertNotEqual(subprocess.run.__class__.__name__, "MagicMock")
 
     def test_a_script_run_reports_its_status_and_output(self) -> None:
-        code, out, err = run_script(DEV / "field-report-tidy.py")
+        code, out, err = run_script(DEV / "field-report/field-report-tidy.py")
         self.assertEqual((code, out), (2, ""))
         self.assertIn("usage:", err)
 

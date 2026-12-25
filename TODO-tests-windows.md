@@ -19,7 +19,7 @@ closes a point when it covers the whole of it; a run that covers a part only sho
    (`--rerun-failures`), the twelfth, the OS-call purity ratchet, was fixed. The owned daemon's proxy (743181a933)
    has still not run live.
 2. Field report: run with Windows PowerShell 5.1 on 2026-11-23 beside a developer driver
-   (`powershell -ExecutionPolicy Bypass -File tools/dev/collect-windows-field-report.ps1 -NoPush`): network,
+   (`powershell -ExecutionPolicy Bypass -File tools/dev/field-report/collect-windows-field-report.ps1 -NoPush`): network,
    composer and `driver_reload` (3,890 ms) pass, no error; the idle CPU of 7.9 % was the developer source watcher
    (fixed, 2.1 % after); the commit left a stale index (fixed). Left: the `pwsh` run (PowerShell 7 is not installed
    on the PC), and the boot cost (3,010 ms at start, 3,895 ms after the reload, budget 2,500 ms) measured on an idle

@@ -1,4 +1,4 @@
-// tools/dev/bench-ahk-reload.cjs
+// tools/dev/ahk/bench-ahk-reload.cjs
 
 /**
  * ==============================================================================
@@ -37,12 +37,12 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawn, spawnSync } = require('node:child_process');
-const { app } = require('../lib/identifiers.cjs');
-const repoPaths = require('../lib/repo-paths.cjs');
-const AppDirs = require('../test/lib/app-dirs.cjs');
+const { app } = require('../../lib/identifiers.cjs');
+const repoPaths = require('../../lib/repo-paths.cjs');
+const AppDirs = require('../../test/lib/app-dirs.cjs');
 const { benchmarkFixturePaths } = require('./bench-ahk-startup.cjs');
 const { median } = require('./bench-ahk-compare.cjs');
-const { readStages } = require('./lib/ahk-boot-profile.cjs');
+const { readStages } = require('../lib/ahk-boot-profile.cjs');
 const {
 	beforeStalls,
 	reloadSteps,
@@ -74,7 +74,7 @@ const {
 	createStartupCodeFixture,
 	prepareStartupPersonalInclude,
 	STARTUP_SCRATCH_REMOVAL
-} = require('../test/lib/ahk-startup-fixture.cjs');
+} = require('../../test/lib/ahk-startup-fixture.cjs');
 
 const DEFAULT_RELOADS = 5;
 const MAX_RELOADS = 50;

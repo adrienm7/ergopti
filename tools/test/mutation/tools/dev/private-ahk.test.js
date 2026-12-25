@@ -39,7 +39,7 @@ function remove(files) {
 		return Object.keys(files);
 	};
 	const console_ = fakeConsole();
-	load(tool('dev', 'remove_ahk_personal_configuration.js'), {
+	load(tool('dev', 'ahk/remove_ahk_personal_configuration.js'), {
 		console: console_,
 		fakes: { fs, path }
 	});
@@ -133,7 +133,7 @@ function sync(files, offset = 60) {
 	const fs = fakeFs(files);
 	const console_ = fakeConsole();
 	const code = exitCode(() =>
-		load(tool('dev', 'sync-private-ahk.js'), {
+		load(tool('dev', 'ahk/sync-private-ahk.js'), {
 			console: console_,
 			globals: { Date: clock(offset) },
 			fakes: {
@@ -142,7 +142,7 @@ function sync(files, offset = 60) {
 				module: {
 					createRequire: (url) => (id) => {
 						assert.match(url, /sync-private-ahk\.js$/);
-						assert.equal(id, '../lib/identifiers.cjs');
+						assert.equal(id, '../../lib/identifiers.cjs');
 						return { app: { ahk: 'Main.ahk' } };
 					}
 				}

@@ -1,4 +1,4 @@
-// tools/dev/gen-demo-metrics.cjs
+// tools/dev/site/gen-demo-metrics.cjs
 
 /**
  * ==============================================================================
@@ -45,8 +45,8 @@
 'use strict';
 
 const { rel: repoRel } = require('#paths');
-const { cliOption: option } = require('../lib/cli-option.cjs');
-const { sequenceTotal } = require('./lib/demo-sequences.cjs');
+const { cliOption: option } = require('../../lib/cli-option.cjs');
+const { sequenceTotal } = require('../lib/demo-sequences.cjs');
 
 const fs = require('fs');
 const path = require('path');
@@ -59,7 +59,7 @@ const vm = require('vm');
 // ==============================================
 
 // Repo root is two directories up from tools/dev/
-const PROJECT_DIR = path.resolve(__dirname, '..', '..');
+const PROJECT_DIR = path.resolve(__dirname, '..', '..', '..');
 const OUTPUT_DIR = path.resolve(option('out', path.join(PROJECT_DIR, repoRel('site_demo'))));
 const TYPING_OUTPUT = path.join(OUTPUT_DIR, 'metrics_typing_prefetch.json');
 const APPS_OUTPUT = path.join(OUTPUT_DIR, 'metrics_apps_prefetch.json');

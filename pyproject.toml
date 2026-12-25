@@ -30,8 +30,8 @@ extend-exclude = ["**/vendor/**", "**/_generated/**", ".claude/**"]
 # rewrote long `with` statements into the 3.9+ parenthesized form, which broke
 # the 3.8 floor and the ubuntu-20.04/22.04 real installs.
 # The field log analyser runs on whatever Python the maintainer's PC has
-# (tools/dev/collect-windows-field-report.ps1 takes the first that runs).
-per-file-target-version = { "**/xkb_generation/**/*.py" = "py38", "**/xkb_installation/**/*.py" = "py38", "tools/dev/field-log-analyse.py" = "py38" }
+# (tools/dev/field-report/collect-windows-field-report.ps1 takes the first that runs).
+per-file-target-version = { "**/xkb_generation/**/*.py" = "py38", "**/xkb_installation/**/*.py" = "py38", "tools/dev/field-report/field-log-analyse.py" = "py38" }
 
 [tool.ruff.lint.per-file-ignores]
 # Puts its sibling packages on sys.path before importing them.

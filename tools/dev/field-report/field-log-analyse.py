@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-# tools/dev/field-log-analyse.py
+# tools/dev/field-report/field-log-analyse.py
 """Analyse the scrubbed day logs of one field report into analysis.md and .json.
 
 Every field report collector (macOS, Linux, Windows) runs this on the copies
-tools/dev/field-log-scrub.py wrote, never on a raw log: the copies carry no
+tools/dev/field-report/field-log-scrub.py wrote, never on a raw log: the copies carry no
 typed text, and the analysis quotes only their lines. The three drivers write
 the same record grammar ("YYYY-MM-DD HH:MM:SS:mmm [LEVEL] [module] body", a
 "===== ... session opened =====" banner, an "↑ "template" repeated N more
@@ -24,7 +24,7 @@ The analysis has four parts:
   tap restarts, and the verdict lines of the field checks;
 - what to fix first: the ten items ranked by severity weight times frequency;
 - the machine, from env.json and timeline.json that
-  tools/dev/field-report-facts.py wrote beside the logs: two Ergopti drivers
+  tools/dev/field-report/field-report-facts.py wrote beside the logs: two Ergopti drivers
   at once or a restart during the run, another remapper or text expander, a
   missing permission or a foreign Secure Event Input, the process that spent
   the idle CPU against the idle budget the code declares, and the slowest

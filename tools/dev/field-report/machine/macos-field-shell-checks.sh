@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# tools/dev/macos-field-shell-checks.sh
+# tools/dev/field-report/machine/macos-field-shell-checks.sh
 
 # ==============================================================================
 # MODULE: macOS field shell checks
 # DESCRIPTION:
 # Maintainer checklist items that need no person and no driver, run by
-# tools/dev/collect-macos-field-report.sh on the real Mac. Each check prints
+# tools/dev/field-report/collect-macos-field-report.sh on the real Mac. Each check prints
 # one "check=<id> verdict=<pass|fail|info> codes=<closed codes>" line, then its
 # raw evidence; the collector keeps the output as one step file.
 #

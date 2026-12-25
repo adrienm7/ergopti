@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# tools/dev/field_log_analyse_analysis_mutation_test.py
+# tools/dev/tests/field_log_analyse_analysis_mutation_test.py
 """Accumulation, percentiles and performance rows of field-log-analyse.py."""
 
 from __future__ import annotations
@@ -8,7 +8,7 @@ import unittest
 
 from script_loading_mutation_test import DEV, load_script
 
-SCRIPT = DEV / "field-log-analyse.py"
+SCRIPT = DEV / "field-report/field-log-analyse.py"
 MODULE = load_script(SCRIPT, "field_log_analyse_analysis_m")
 
 

@@ -1,4 +1,4 @@
-// tools/dev/bench-ahk-startup.cjs
+// tools/dev/ahk/bench-ahk-startup.cjs
 
 /**
  * ==============================================================================
@@ -41,17 +41,17 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
-const { app } = require('../lib/identifiers.cjs');
+const { app } = require('../../lib/identifiers.cjs');
 const {
 	createStartupCodeFixture,
 	prepareStartupPersonalInclude,
 	STARTUP_SCRATCH_REMOVAL
-} = require('../test/lib/ahk-startup-fixture.cjs');
-const AppDirs = require('../test/lib/app-dirs.cjs');
-const Profile = require('./lib/ahk-boot-profile.cjs');
-const { writeUsedConfiguration } = require('./lib/ahk-used-config.cjs');
+} = require('../../test/lib/ahk-startup-fixture.cjs');
+const AppDirs = require('../../test/lib/app-dirs.cjs');
+const Profile = require('../lib/ahk-boot-profile.cjs');
+const { writeUsedConfiguration } = require('../lib/ahk-used-config.cjs');
 
-const ROOT = path.resolve(__dirname, '../..');
+const ROOT = path.resolve(__dirname, '../../..');
 const PROFILE_LINES = 100;
 const WINDOWS = path.join(ROOT, 'apps/ergoptia/src/windows');
 

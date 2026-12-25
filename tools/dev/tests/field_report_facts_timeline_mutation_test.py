@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# tools/dev/field_report_facts_timeline_mutation_test.py
+# tools/dev/tests/field_report_facts_timeline_mutation_test.py
 """env.json, the timeline and its text from field-report-facts.py, in UTC."""
 
 from __future__ import annotations
@@ -16,7 +16,7 @@ from unittest import mock
 
 from script_loading_mutation_test import DEV, load_script, run_script
 
-SCRIPT = DEV / "field-report-facts.py"
+SCRIPT = DEV / "field-report/field-report-facts.py"
 MODULE = load_script(SCRIPT, "field_report_facts_timeline_m")
 
 # 2026-01-01T00:00:00Z

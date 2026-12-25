@@ -1,4 +1,4 @@
-// tools/dev/rank-graded-costs.cjs
+// tools/dev/measure/rank-graded-costs.cjs
 
 /**
  * ==============================================================================
@@ -25,7 +25,7 @@
  *    one, the shipped defaults are the graded model.
  *
  * Usage:
- *   node tools/dev/rank-graded-costs.cjs [--candidate=<file>] [--corpora=<id,...>]
+ *   node tools/dev/measure/rank-graded-costs.cjs [--candidate=<file>] [--corpora=<id,...>]
  *        [--top=<n>] [--all]
  *   --all adds every layout's flat and graded score on each corpus.
  * ==============================================================================
@@ -36,7 +36,7 @@
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
-const { shared } = require('../lib/paths.cjs');
+const { shared } = require('../../lib/paths.cjs');
 
 const UI = shared('ui');
 const LA = path.join(UI, 'layout_analysis');

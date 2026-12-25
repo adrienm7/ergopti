@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# tools/dev/field_guided_steps_mutation_test.py
+# tools/dev/tests/field_guided_steps_mutation_test.py
 """Mutation-killing tests for the steps and the entry of field-guided.py (fake clock)."""
 
 from __future__ import annotations
@@ -15,7 +15,7 @@ from unittest import mock
 
 from script_loading_mutation_test import DEV, load_script, run_script
 
-SCRIPT = DEV / "field-guided.py"
+SCRIPT = DEV / "field-report/field-guided.py"
 MODULE = load_script(SCRIPT, "field_guided_m")
 
 from field_guided_mutation_test import MODULE, SCRIPT, SPEC_OK, STEP  # noqa: E402

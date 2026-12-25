@@ -10,7 +10,7 @@ const products = require('../lib/products.cjs');
 const crypto = require('node:crypto');
 const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');
-const { resolveSiteContext, resolveSiteTarget } = require('../dev/site-context.cjs');
+const { resolveSiteContext, resolveSiteTarget } = require('../dev/site/site-context.cjs');
 
 function refuse(condition, message) {
 	if (!condition) throw new Error('Site artifact refused: ' + message);

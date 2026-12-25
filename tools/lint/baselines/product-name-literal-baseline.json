@@ -4444,73 +4444,73 @@
 		"tools/control/request_driver_reload.ps1": {
 			"app": 2
 		},
-		"tools/dev/bench-ahk-parse.cjs": {
+		"tools/dev/ahk/bench-ahk-parse.cjs": {
 			"app": 2
 		},
-		"tools/dev/bench-ahk-startup.cjs": {
+		"tools/dev/ahk/bench-ahk-startup.cjs": {
 			"app": 2
 		},
-		"tools/dev/collect-linux-field-report.sh": {
+		"tools/dev/field-report/collect-linux-field-report.sh": {
 			"app": 8
 		},
-		"tools/dev/collect-windows-field-report.ps1": {
+		"tools/dev/field-report/collect-windows-field-report.ps1": {
 			"app": 7
 		},
 		"tools/dev/coordinator/integration-sweep.sh": {
 			"app": 2
 		},
-		"tools/dev/field-guided.py": {
+		"tools/dev/field-report/field-guided.py": {
 			"app": 1
 		},
-		"tools/dev/field-ips-summary.py": {
+		"tools/dev/field-report/field-ips-summary.py": {
 			"app": 2
 		},
-		"tools/dev/field-log-analyse.py": {
+		"tools/dev/field-report/field-log-analyse.py": {
 			"app": 7
 		},
-		"tools/dev/field-log-scrub.py": {
+		"tools/dev/field-report/field-log-scrub.py": {
 			"app": 1
 		},
-		"tools/dev/field-report-git.sh": {
+		"tools/dev/field-report/field-report-git.sh": {
 			"app": 1
 		},
-		"tools/dev/field-todo-summary.py": {
+		"tools/dev/field-report/field-todo-summary.py": {
 			"app": 8
 		},
-		"tools/dev/install-ahk-watcher.js": {
+		"tools/dev/ahk/install-ahk-watcher.js": {
 			"app": 1
 		},
-		"tools/dev/install-macos-dev-prerelease.sh": {
+		"tools/dev/run-app/install-macos-dev-prerelease.sh": {
 			"app": 5
 		},
-		"tools/dev/linux-field-run.sh": {
+		"tools/dev/field-report/machine/linux-field-run.sh": {
 			"app": 6
 		},
-		"tools/dev/linux-field-shell-checks.sh": {
+		"tools/dev/field-report/machine/linux-field-shell-checks.sh": {
 			"app": 1
 		},
-		"tools/dev/macos-field-shell-checks.sh": {
+		"tools/dev/field-report/machine/macos-field-shell-checks.sh": {
 			"app": 2
 		},
 		"tools/dev/regen-staged.cjs": {
 			"app": 1
 		},
-		"tools/dev/remove_ahk_personal_configuration.js": {
+		"tools/dev/ahk/remove_ahk_personal_configuration.js": {
 			"app": 1
 		},
-		"tools/dev/run-macos-dev-app.sh": {
+		"tools/dev/run-app/run-macos-dev-app.sh": {
 			"app": 11
 		},
-		"tools/dev/run-windows-dev.ps1": {
+		"tools/dev/run-app/run-windows-dev.ps1": {
 			"app": 7
 		},
-		"tools/dev/stage-macos-dev-ollama-catalogue.py": {
+		"tools/dev/run-app/stage-macos-dev-ollama-catalogue.py": {
 			"app": 1
 		},
-		"tools/dev/sync-private-ahk.js": {
+		"tools/dev/ahk/sync-private-ahk.js": {
 			"app": 3
 		},
-		"tools/dev/watch-ahk.js": {
+		"tools/dev/ahk/watch-ahk.js": {
 			"app": 1
 		},
 		"tools/diagnostics/apple_shortcuts_probe/chosen_id_backend.py": {

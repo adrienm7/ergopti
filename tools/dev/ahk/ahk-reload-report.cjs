@@ -1,4 +1,4 @@
-// tools/dev/ahk-reload-report.cjs
+// tools/dev/ahk/ahk-reload-report.cjs
 
 /**
  * ==============================================================================

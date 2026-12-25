@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# tools/dev/macos-accept-xcode-license.sh
+# tools/dev/run-app/macos-accept-xcode-license.sh
 
 # ==============================================================================
 # MODULE: Xcode license acceptance (field reports)
@@ -12,7 +12,7 @@
 # so a tester never has to run sudo xcodebuild -license by hand.
 #
 # USAGE:
-#   bash tools/dev/macos-accept-xcode-license.sh
+#   bash tools/dev/run-app/macos-accept-xcode-license.sh
 #
 # A Mac with only the Command Line Tools (no Xcode.app selected) has no license
 # to accept and is left alone. Exits 0 when nothing blocks the shims, 1 when the

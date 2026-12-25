@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# tools/dev/field_report_facts_mutation_test.py
+# tools/dev/tests/field_report_facts_mutation_test.py
 """Facts, instances and CPU windows of field-report-facts.py, on synthetic reports."""
 
 from __future__ import annotations
@@ -10,7 +10,7 @@ from pathlib import Path
 
 from script_loading_mutation_test import DEV, load_script
 
-SCRIPT = DEV / "field-report-facts.py"
+SCRIPT = DEV / "field-report/field-report-facts.py"
 MODULE = load_script(SCRIPT, "field_report_facts_m")
 
 

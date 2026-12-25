@@ -1,4 +1,4 @@
-// tools/dev/bench-ahk-compare.cjs
+// tools/dev/ahk/bench-ahk-compare.cjs
 
 /**
  * ==============================================================================
@@ -28,9 +28,10 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
-const repoPaths = require('../lib/repo-paths.cjs');
-const { readStages } = require('./lib/ahk-boot-profile.cjs');
-const { writeUsedConfiguration } = require('./lib/ahk-used-config.cjs');
+const repoPaths = require('../../lib/repo-paths.cjs');
+const { readStages } = require('../lib/ahk-boot-profile.cjs');
+const { writeUsedConfiguration } = require('../lib/ahk-used-config.cjs');
+const { placeScripts } = require('./place-baseline-scripts.cjs');
 
 const DEFAULT_ROUNDS = 6;
 const BOOTS_PER_ROUND = 3;
@@ -128,6 +129,7 @@ function comparisonLines(before, after) {
 
 function main() {
 	const { baseline, rounds } = parseArgs(process.argv.slice(2));
+	placeScripts(baseline);
 	const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-compare-benchmark-'));
 	const sides = [
 		{ root: baseline, name: 'before' },
@@ -136,7 +138,7 @@ function main() {
 	try {
 		for (const side of sides)
 			writeUsedConfiguration(side.config, path.join(side.root, repoPaths.rel('ergoptia.windows')));
-		const tools = repoPaths.rel('tools', 'dev');
+		const tools = `${repoPaths.rel('tools', 'dev')}/ahk`;
 		for (let round = 0; round < rounds; round++)
 			for (const side of round % 2 ? [...sides].reverse() : sides) {
 				const output = [

@@ -110,7 +110,7 @@ apps/ergoptia/src/windows/_generated/ai_off_menus.txt.tmp
 apps/ergoptia/src/_shared/ui/metrics_typing/prefetch.json
 apps/ergoptia/src/_shared/ui/metrics_apps/prefetch.json
 # The managed Ollama catalogue a built app seals in its bundle. The macOS
-# developer runner (tools/dev/stage-macos-dev-ollama-catalogue.py) builds one
+# developer runner (tools/dev/run-app/stage-macos-dev-ollama-catalogue.py) builds one
 # here from the clone's pinned sources for the developer app (its archive stays
 # under /build/macos-dev-ollama/); it is never committed.
 apps/ergoptia/src/_shared/ai/data/managed_ollama_release.json
@@ -256,7 +256,7 @@ version.json
 .rtk/
 .locale_work/
 .scratch/
-# Built by tools/dev/run-linux-dev.sh; the packages build their own copy.
+# Built by tools/dev/run-app/run-linux-dev.sh; the packages build their own copy.
 /apps/ergoptia/src/linux/bin/libergopti_archive_publication.so
 
 # The site's public tree (manifest/paths.json public_tree), assembled at build.

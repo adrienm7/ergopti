@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# tools/dev/field_log_analyse_fixes_mutation_test.py
+# tools/dev/tests/field_log_analyse_fixes_mutation_test.py
 """Budgets, ranking, machine findings and report lookup of field-log-analyse.py."""
 
 from __future__ import annotations
@@ -10,7 +10,7 @@ from pathlib import Path
 
 from script_loading_mutation_test import DEV, ROOT, load_script
 
-SCRIPT = DEV / "field-log-analyse.py"
+SCRIPT = DEV / "field-report/field-log-analyse.py"
 MODULE = load_script(SCRIPT, "field_log_analyse_fixes_m")
 
 

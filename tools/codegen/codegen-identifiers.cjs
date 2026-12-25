@@ -9,7 +9,7 @@
  * ErgoptiPlus file and bundle names, the bundle ids, the service labels and the
  * external hosts (GitHub, Ollama, Hugging Face) that the macOS and Linux Lua
  * drivers used to spell in dozens of files, and the field report names the
- * macOS, Linux and Windows collectors share (tools/dev/collect-*-field-report).
+ * macOS, Linux and Windows collectors share (tools/dev/field-report/collect-*-field-report).
  * It also projects the product names a user text spells through a {@name}
  * placeholder (manifest/products.json `text_placeholders`), with the fill
  * helper the shell readers of a locale value call.

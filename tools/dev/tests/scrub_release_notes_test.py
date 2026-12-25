@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# tools/dev/scrub_release_notes_test.py
+# tools/dev/tests/scrub_release_notes_test.py
 """Tests for scrub-release-notes.py: only attribution lines leave a body."""
 
 from __future__ import annotations
@@ -9,7 +9,7 @@ import unittest
 from pathlib import Path
 
 SPEC = importlib.util.spec_from_file_location(
-    "scrub_release_notes", Path(__file__).with_name("scrub-release-notes.py")
+    "scrub_release_notes", Path(__file__).parents[1] / "scrub-release-notes.py"
 )
 MODULE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(MODULE)

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# tools/dev/reset-macos-owned-runtime.sh
+# tools/dev/run-app/reset-macos-owned-runtime.sh
 
 # ==============================================================================
 # MODULE: macOS unfinished owned runtime install reset (field reports)
@@ -14,7 +14,7 @@
 # them by hand.
 #
 # USAGE:
-#   bash tools/dev/reset-macos-owned-runtime.sh
+#   bash tools/dev/run-app/reset-macos-owned-runtime.sh
 #
 # It changes nothing unless the leftovers are those of an unfinished first
 # install: no owned LaunchDaemon file and no loaded owned job. A finished
@@ -25,9 +25,9 @@
 
 set -euo pipefail
 
-REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && printf '%s.' "$PWD")"
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && printf '%s.' "$PWD")"
 REPO_ROOT="${REPO_ROOT%.}"
-# shellcheck source=../../apps/ergoptia/src/_shared/core/text/data/identifiers.sh
+# shellcheck source=../../../apps/ergoptia/src/_shared/core/text/data/identifiers.sh
 . "$REPO_ROOT/apps/ergoptia/src/_shared/core/text/data/identifiers.sh"
 
 fail() { printf '[owned-runtime-reset] REFUSED: %s\n' "$*" >&2; exit 1; }

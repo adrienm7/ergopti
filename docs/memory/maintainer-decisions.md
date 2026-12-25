@@ -694,7 +694,7 @@ The macOS field run's Shortcuts shortcut is « <app display name> Field Test »,
 never a typed product name, so an application rename covers it with no edit.
 Its declarations (`diagnostics/data/field_run.json` and
 `field_todo_coverage.json`) write `{@app} Field Test`; the macOS check derives
-it from the generated product names, and `tools/dev/field-todo-summary.py`
+it from the generated product names, and `tools/dev/field-report/field-todo-summary.py`
 fills the placeholder for the reports and the coverage docs on every OS.
 `tools/test/test-field-test-shortcut-name.cjs` refuses a typed name. Action:
 name a new user-made fixture after the app the same way.
@@ -2526,7 +2526,7 @@ file (version 3). `score_weights.json` is the one source; the flat grades
 (`LAYOUT_ANALYSIS.flatGrades()`, `row_jump` and `hand_run` at 0) give the
 former scores to the last bit. Action: a change of scale goes through
 `score_weights.json`, `node tools/codegen/codegen-layout-analysis-data-js.cjs`
-and a new run of `node tools/dev/rank-graded-costs.cjs --all` for the report.
+and a new run of `node tools/dev/measure/rank-graded-costs.cjs --all` for the report.
 
 ## Layout score: SFB travel and access weights (2026-11-19)
 
@@ -4395,7 +4395,7 @@ Geometric Shapes, General Punctuation).
 
 ## The field report saves locally; only --push publishes it (2026-11-24)
 
-The three collectors (`tools/dev/collect-macos-field-report.sh`,
+The three collectors (`tools/dev/field-report/collect-macos-field-report.sh`,
 `collect-linux-field-report.sh`, `collect-windows-field-report.ps1`) save the
 redacted report folder and touch nothing in git by default: no stash, no field
 branch, no update from the base, no commit, no push. Only the maintainer can
@@ -4603,7 +4603,7 @@ daily logs and errors mirrors of the last `[archive] days` (3) days, the
 pre-logger files (`bootstrap.log`; on macOS `launcher.log`, the fatal report,
 the reload breadcrumb and the boot journal) and `crash_reports/*.json`, each
 copied through the `[scrub]` rules of `_shared/core/logger/data/log_export.toml`,
-the runtime port of `tools/dev/field-log-scrub.py`.
+the runtime port of `tools/dev/field-report/field-log-scrub.py`.
 Action: ask testers for that one zip (TODO-tests-\*.md); do not bring back a
 topical file or a second scrub rule set — add a rule and its vector in
 `log_export.toml` and `_shared/tests/corpus/logger/log_export_vectors.json`,

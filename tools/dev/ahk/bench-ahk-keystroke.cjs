@@ -1,4 +1,4 @@
-// tools/dev/bench-ahk-keystroke.cjs
+// tools/dev/ahk/bench-ahk-keystroke.cjs
 
 /**
  * ==============================================================================
@@ -31,15 +31,15 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
-const { app } = require('../lib/identifiers.cjs');
-const repoPaths = require('../lib/repo-paths.cjs');
-const { usedConfiguration } = require('./lib/ahk-used-config.cjs');
+const { app } = require('../../lib/identifiers.cjs');
+const repoPaths = require('../../lib/repo-paths.cjs');
+const { usedConfiguration } = require('../lib/ahk-used-config.cjs');
 const { benchmarkFixturePaths } = require('./bench-ahk-startup.cjs');
 const {
 	createStartupCodeFixture,
 	prepareStartupPersonalInclude,
 	STARTUP_SCRATCH_REMOVAL
-} = require('../test/lib/ahk-startup-fixture.cjs');
+} = require('../../test/lib/ahk-startup-fixture.cjs');
 
 const WINDOWS = repoPaths.abs('ergoptia.windows');
 const BODY = path.join(WINDOWS, 'tests/fixtures/core/keystroke_benchmark_body.ahk');

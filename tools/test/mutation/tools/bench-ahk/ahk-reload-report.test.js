@@ -11,7 +11,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import Report from '../../../../dev/ahk-reload-report.cjs';
+import Report from '../../../../dev/ahk/ahk-reload-report.cjs';
 
 const PLAIN = 115;
 const SERVED = 233;

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# tools/dev/stage-macos-dev-ollama-catalogue.py
+# tools/dev/run-app/stage-macos-dev-ollama-catalogue.py
 """Build the macOS developer app's managed Ollama from this clone's pinned sources.
 
 A built app carries ``managed_ollama_release.json`` inside its sealed bundle:
@@ -25,7 +25,7 @@ repository's own pins, and depends on no published Ergopti release:
   it is that version, otherwise the exact toolchain Go downloads itself, which
   it verifies against the Go checksum database (refused when that database is
   disabled or bypassed). A Mac without any `go` gets the private copy of
-  tools/dev/macos_dev_go.py, which the developer app's proxy relay shares;
+  tools/dev/run-app/macos_dev_go.py, which the developer app's proxy relay shares;
   nothing is installed system-wide.
 
 The catalogue is generated in unpublished mode: CI alone attaches a release
@@ -49,7 +49,7 @@ import sys
 import tarfile
 import tempfile
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 SHARED = "apps/ergoptia/src/_shared"
 CONTRACT = SHARED + "/ai/data/managed_ollama_runtime.json"
 OFFICIAL_RELEASE = SHARED + "/ai/data/ollama_release.json"
@@ -243,7 +243,7 @@ class HostPorts:
         return executable
 
     def bootstrap_go(self, version):
-        """Return the private go of tools/dev/macos_dev_go.py, downloaded once."""
+        """Return the private go of tools/dev/run-app/macos_dev_go.py, downloaded once."""
         return DEV_GO.bootstrap(self.root, version, self.machine(), self.download)
 
     def produce(self, root, source, official, go, output):

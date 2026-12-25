@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# tools/dev/hotstring-collisions.py
+# tools/dev/field-report/hotstring-collisions.py
 """List the personal hotstrings whose trigger is also a bundled trigger.
 
 A field report has to show why a personal hotstring loses to, or hides, a

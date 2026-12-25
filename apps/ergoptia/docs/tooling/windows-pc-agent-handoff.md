@@ -444,7 +444,7 @@ meta tests pin names, not behaviour. Run, in order:
 2. A prediction with Ollama and one with an API provider: the log carries
    `LLM request: kind=local|remote provider=… family=… outcome=ok in N ms.`,
    and `Over budget: llm.… took …` only past `[budgets]`.
-3. Start `tools/dev/run-windows-dev.ps1`; the log shows `Developer field run
+3. Start `tools/dev/run-app/run-windows-dev.ps1`; the log shows `Developer field run
 ready (3 step(s)).` and `build/field-run/ready.json` names the driver's pid.
 4. Run `collect-windows-field-report.ps1` (Windows PowerShell 5.1, then
    `pwsh`): `field_run/` holds `accepted.json`, `01_field_boot_cost.json`,

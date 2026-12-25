@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# tools/dev/field_ips_summary_mutation_test.py
+# tools/dev/tests/field_ips_summary_mutation_test.py
 """Mutation-killing tests for field-ips-summary.py on synthetic crash reports."""
 
 from __future__ import annotations
@@ -14,7 +14,7 @@ from pathlib import Path
 
 from script_loading_mutation_test import DEV, PRODUCTS, load_script, run_script
 
-SCRIPT = DEV / "field-ips-summary.py"
+SCRIPT = DEV / "field-report/field-ips-summary.py"
 MODULE = load_script(SCRIPT, "field_ips_summary_m")
 
 APP = PRODUCTS["app.file_stem"]

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# tools/dev/collect-macos-field-report.sh
+# tools/dev/field-report/collect-macos-field-report.sh
 
 # ==============================================================================
 # MODULE: macOS field report collector
@@ -14,35 +14,35 @@
 # gitignored, so they are added with `git add -f`; the logger already masks
 # secrets, the home folder, e-mail addresses and personal names, and the
 # summary lists every file it adds. The step outputs are raw command output, so
-# the whole folder goes through tools/dev/field-report-redact.py before the
+# the whole folder goes through tools/dev/field-report/field-report-redact.py before the
 # commit, which is refused when a trace of the user or the Mac remains.
 #
 # The field run: the collector opens the developer app of this clone when it
-# is not running (tools/dev/run-macos-dev-app.sh, which builds it first when
+# is not running (tools/dev/run-app/run-macos-dev-app.sh, which builds it first when
 # no developer app exists), asks it through the clone folder it declares to run
 # every Debug field check, the diagnostics collection and the Ollama and MLX
 # download flows (diagnostics/engine/field_run/field_run.lua; contract in
 # apps/ergoptia/src/macos/diagnostics/data/field_run.json), waits for its done marker
 # until the request's own deadline plus a grace, and copies its results.
 #
-# The analysis: tools/dev/field-log-analyse.py, the analyser the three
+# The analysis: tools/dev/field-report/field-log-analyse.py, the analyser the three
 # collectors share, reads the scrubbed day logs and writes analysis.md and
 # analysis.json at the top of the report (errors grouped by template, every
 # measured duration against the budget its code declares, lifecycle events,
 # check verdicts, what to fix first) and prints its summary.
 #
 # USAGE (base.txt in the report names the branch and the commit it ran on):
-#   bash tools/dev/collect-macos-field-report.sh         collect and save the
+#   bash tools/dev/field-report/collect-macos-field-report.sh         collect and save the
 #     report locally: git is left alone (no update, no commit, no push), and
 #     the terminal says where the folder is, to attach to an issue
-#   bash tools/dev/collect-macos-field-report.sh --push  the maintainer's run:
+#   bash tools/dev/field-report/collect-macos-field-report.sh --push  the maintainer's run:
 #     from any branch outside a field/ branch it switches to
 #     field/mac-<today>-<branch>, derived from that branch and created when
 #     missing, updates it from its base, collects, commits and pushes
-#   bash tools/dev/collect-macos-field-report.sh --installed  the complete run,
+#   bash tools/dev/field-report/collect-macos-field-report.sh --installed  the complete run,
 #     Karabiner included, on the signed dev prerelease instead of the developer
 #     app: installs or updates it from GitHub, verified
-#     (tools/dev/install-macos-dev-prerelease.sh), reopens it with this clone as
+#     (tools/dev/run-app/install-macos-dev-prerelease.sh), reopens it with this clone as
 #     its field-run root, and runs every step in it, the owned runtime's first
 #     install included (field_owned_install: the macOS administrator prompt and
 #     the driver approval are the only human steps, and the terminal says so)
@@ -56,11 +56,11 @@
 # the gesture in its own state or log. No gesture within the step's bound is
 # needs_person, never a pass.
 #
-# The TODO summary: tools/dev/field-todo-summary.py maps every point of
+# The TODO summary: tools/dev/field-report/field-todo-summary.py maps every point of
 # TODO-tests-macos.md « To confirm on the Mac » to its verdict in todo_summary.md and
 # todo_summary.json (apps/ergoptia/src/macos/diagnostics/data/field_todo_coverage.json).
 #
-# The machine facts (tools/dev/macos-field-diagnostics.sh): every Ergopti
+# The machine facts (tools/dev/field-report/machine/macos-field-diagnostics.sh): every Ergopti
 # launcher, embedded Hammerspoon and owned runtime helper at the start, before
 # the run, every FIELD_SAMPLER_SECONDS during it and at the end (a second
 # driver is said at once in the terminal and first in the analysis), the other
@@ -68,10 +68,10 @@
 # permissions when readable, Secure Event Input, the keyboards, the machine,
 # the idle CPU per driver process with a `sample` of Hammerspoon over budget,
 # the unified log of the run window, the launchd jobs and the app folders.
-# tools/dev/field-report-facts.py turns their fact lines into 0_main/env.json
+# tools/dev/field-report/field-report-facts.py turns their fact lines into 0_main/env.json
 # and the step timings into 0_main/timeline.txt; the analysis reads both.
 #
-# The progress (tools/dev/field-report-steps.sh): every step prints
+# The progress (tools/dev/field-report/field-report-steps.sh): every step prints
 # "step k/N" with the previous report's duration, a heartbeat every 15 s while
 # it runs (with the hint when it waits for the person), then its verdict and
 # duration; a new step is stopped at its bound.
@@ -96,36 +96,36 @@ set -uo pipefail
 
 # Command substitution removes trailing LF bytes, even when they belong to a
 # directory name. Capture a sentinel and remove only that final byte afterward.
-REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && printf '%s.' "${PWD}")"
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && printf '%s.' "${PWD}")"
 REPO_ROOT="${REPO_ROOT%.}"
 # The collector keeps going after a failed step, but never without the shared
 # identifiers: a missing file stops it here.
 set -e
-# shellcheck source=../../apps/ergoptia/src/_shared/core/text/data/identifiers.sh
+# shellcheck source=../../../apps/ergoptia/src/_shared/core/text/data/identifiers.sh
 . "$REPO_ROOT/apps/ergoptia/src/_shared/core/text/data/identifiers.sh"
 # shellcheck source=macos-field-shell-checks.sh
-. "$REPO_ROOT/tools/dev/macos-field-shell-checks.sh"
+. "$REPO_ROOT/tools/dev/field-report/machine/macos-field-shell-checks.sh"
 # shellcheck source=field-report-git.sh
-. "$REPO_ROOT/tools/dev/field-report-git.sh"
+. "$REPO_ROOT/tools/dev/field-report/field-report-git.sh"
 # shellcheck source=field-report-steps.sh
-. "$REPO_ROOT/tools/dev/field-report-steps.sh"
+. "$REPO_ROOT/tools/dev/field-report/field-report-steps.sh"
 # shellcheck source=macos-field-diagnostics.sh
-. "$REPO_ROOT/tools/dev/macos-field-diagnostics.sh"
+. "$REPO_ROOT/tools/dev/field-report/machine/macos-field-diagnostics.sh"
 # A pending Xcode license blocks every /usr/bin shim (python3, swift, clang):
 # it is accepted first, before any of them runs (field report 2026-11-15).
-bash "$REPO_ROOT/tools/dev/macos-accept-xcode-license.sh" \
+bash "$REPO_ROOT/tools/dev/run-app/macos-accept-xcode-license.sh" \
 	|| { printf '[field-report] ERROR: the Xcode license blocks python3 and swift (reason above).\n' >&2; exit 1; }
 set +e
 # The folders and file names come from their shared declarations, never from
-# a copy here (tools/dev/field-report-paths.py).
-field_paths="$(python3 "${REPO_ROOT}/tools/dev/field-report-paths.py" "${REPO_ROOT}/apps/ergoptia/src/_shared")" \
+# a copy here (tools/dev/field-report/field-report-paths.py).
+field_paths="$(python3 "${REPO_ROOT}/tools/dev/field-report/field-report-paths.py" "${REPO_ROOT}/apps/ergoptia/src/_shared")" \
 	|| { printf '[field-report] ERROR: cannot resolve the driver folders.\n' >&2; exit 1; }
 eval "${field_paths}"
 # The application folder name, the last name of the default logs folder; the
 # support root carries the same name. Exported for the steps' child shells.
 APP_FOLDER="$(basename "${LOG_DEFAULT_DIR}")"
 export APP_FOLDER
-# shellcheck source=../lib/_generated/paths.env
+# shellcheck source=../../lib/_generated/paths.env
 . "${REPO_ROOT}/tools/lib/_generated/paths.env"
 BUNDLED_HOTSTRINGS="${P_ERGOPTIA_HOTSTRINGS_CATALOGUE}"
 FIELD_RUN_SPEC="apps/ergoptia/src/macos/diagnostics/data/field_run.json"
@@ -167,7 +167,7 @@ cd "${REPO_ROOT}" || fail "Cannot enter the repository root."
 git rev-parse --git-dir >/dev/null 2>&1 || fail "Not inside the Ergopti clone."
 
 # From dev, main or any other branch (or a detached commit) the report goes to
-# a field branch derived from it (tools/dev/field-report-git.sh), so a
+# a field branch derived from it (tools/dev/field-report/field-report-git.sh), so a
 # maintainer only has to run this script.
 field_report_enter_branch mac
 
@@ -175,10 +175,10 @@ field_report_enter_branch mac
 # ======= 1/ Update from the base ===========
 # ===========================================
 
-field_report_update_from_base "${REPO_ROOT}/tools/dev/collect-macos-field-report.sh" "$@"
+field_report_update_from_base "${REPO_ROOT}/tools/dev/field-report/collect-macos-field-report.sh" "$@"
 field_report_open_folder mac
 # Every step prints its progress and heartbeat and is timed (field-report-steps.sh).
-field_steps_begin "${REPO_ROOT}/tools/dev/collect-macos-field-report.sh" mac
+field_steps_begin "${REPO_ROOT}/tools/dev/field-report/collect-macos-field-report.sh" mac
 # The crash report summaries keep the reports written from here on.
 run_started_epoch="$(date +%s)"
 # Set by the INT/TERM trap; the remaining evidence is still collected.
@@ -237,7 +237,7 @@ copy_field_run_results() {
 scrub_log() {
 	local source="$1" name
 	name="$(basename "${source}")"
-	if python3 "${REPO_ROOT}/tools/dev/field-log-scrub.py" "${source}" "${out}/${name}" \
+	if python3 "${REPO_ROOT}/tools/dev/field-report/field-log-scrub.py" "${source}" "${out}/${name}" \
 		"${REPO_ROOT}/${BUNDLED_HOTSTRINGS}"; then
 		printf '%-28s copied (scrubbed)\n' "${name}" >> "${steps}"
 	else
@@ -261,7 +261,7 @@ finalize() {
 	# Resolved again: the app's first boot can write LogsDirPath during the run,
 	# and the folders read at start then pointed at yesterday's logs (field
 	# report 2026-11-05). Which one is said without the path, which names the home.
-	field_paths="$(python3 "${REPO_ROOT}/tools/dev/field-report-paths.py" "${REPO_ROOT}/apps/ergoptia/src/_shared")" \
+	field_paths="$(python3 "${REPO_ROOT}/tools/dev/field-report/field-report-paths.py" "${REPO_ROOT}/apps/ergoptia/src/_shared")" \
 		&& eval "${field_paths}"
 	if [ "${LOG_DIR}" = "${LOG_DEFAULT_DIR}" ]; then
 		printf '%-28s default folder\n' "log_folder" >> "${steps}"
@@ -318,13 +318,13 @@ finalize() {
 	fi
 	# Which personal triggers share a bundled one, with both sides' flags and no
 	# replacement text: the personal file itself never travels.
-	step hotstring_collisions python3 "${REPO_ROOT}/tools/dev/hotstring-collisions.py" \
+	step hotstring_collisions python3 "${REPO_ROOT}/tools/dev/field-report/hotstring-collisions.py" \
 		"${PERSONAL_HOTSTRINGS}" "${REPO_ROOT}/${BUNDLED_HOTSTRINGS}"
 	# One verdict per TODO « To confirm on the Mac » point, from the results and
 	# steps.txt above; printed here so the terminal ends on what to tick.
 	local summary_flags=()
 	"${installed}" && summary_flags+=(--installed)
-	step todo_summary python3 "${REPO_ROOT}/tools/dev/field-todo-summary.py" --report "${out}" \
+	step todo_summary python3 "${REPO_ROOT}/tools/dev/field-report/field-todo-summary.py" --report "${out}" \
 		${summary_flags[@]+"${summary_flags[@]}"}
 	if [ -f "${out}/todo_summary.txt" ]; then
 		log "TODO « To confirm on the Mac », one verdict per point (todo_summary.md):"
@@ -338,7 +338,7 @@ finalize() {
 	# After every step that reads the flat names: the synthesis goes to 0_main,
 	# the rest to numbered subfolders (field-report-tidy.py). Nothing writes
 	# ${steps} after this point.
-	python3 "${REPO_ROOT}/tools/dev/field-report-tidy.py" "${out}" \
+	python3 "${REPO_ROOT}/tools/dev/field-report/field-report-tidy.py" "${out}" \
 		&& log "Read first: ${out#"${REPO_ROOT}/"}/0_main/analysis.md (index in 0_main/README.md)." \
 		|| log "WARNING: the report folder could not be sorted into subfolders; it stays flat."
 
@@ -686,11 +686,11 @@ run_field_run() {
 		rm -f "${ready_file}" || { log "Cannot remove the previous readiness."; return 1; }
 		# An earlier install that stopped before its services blocks the next one
 		# (field report 2026-11-09): its leftovers go first, finished installs stay.
-		bash "${REPO_ROOT}/tools/dev/reset-macos-owned-runtime.sh" \
+		bash "${REPO_ROOT}/tools/dev/run-app/reset-macos-owned-runtime.sh" \
 			|| { log "The leftovers of an unfinished owned runtime install could not be removed (reason above)."; return 1; }
 		# Before the app opens: its watcher reads the declaration at start.
 		align_field_run_spec_with_prerelease
-		bash "${REPO_ROOT}/tools/dev/install-macos-dev-prerelease.sh" \
+		bash "${REPO_ROOT}/tools/dev/run-app/install-macos-dev-prerelease.sh" \
 			|| { log "The signed dev prerelease could not be installed and opened (reason above)."; return 1; }
 		# Read again from the declaration the prerelease runs with: the clone's
 		# newer default deadline (21310 s) passed the prerelease's max (10300 s)
@@ -724,17 +724,17 @@ run_field_run() {
 		:
 	elif [ -n "${stale}" ]; then
 		log "Building and opening the developer app (${stale#"${REPO_ROOT}/"} is newer than the build; a few minutes)..."
-		bash "${REPO_ROOT}/tools/dev/run-macos-dev-app.sh" || { log "The developer app could not be built."; return 1; }
+		bash "${REPO_ROOT}/tools/dev/run-app/run-macos-dev-app.sh" || { log "The developer app could not be built."; return 1; }
 	elif ! ready_pid >/dev/null; then
 		log "Opening the developer app..."
-		bash "${REPO_ROOT}/tools/dev/run-macos-dev-app.sh" --open-only \
+		bash "${REPO_ROOT}/tools/dev/run-app/run-macos-dev-app.sh" --open-only \
 			|| { log "The developer app could not be opened."; return 1; }
 	else
 		log "Reusing the running developer app: it was built from the current launcher."
 		# The runner stages the managed Ollama only when it opens the app. The
 		# installer reads the catalogue at each install, so staging it here gives
 		# the ollama_runtime step the build of this clone's current sources.
-		python3 "${REPO_ROOT}/tools/dev/stage-macos-dev-ollama-catalogue.py" \
+		python3 "${REPO_ROOT}/tools/dev/run-app/stage-macos-dev-ollama-catalogue.py" \
 			|| log "WARNING: the managed Ollama was not built from this clone's pinned sources (reason above); the ollama_runtime step will fail."
 	fi
 
@@ -946,12 +946,12 @@ step native_runtime sh -c '
 # The app's own crash reports of this run (the 2026-10-30 runs left
 # ErgoptiPlus .ips files with no cause in the report): process, exception,
 # signal, termination and the faulting thread's frames of the app's own
-# images, scrubbed of paths and user data (tools/dev/field-ips-summary.py).
-step crash_summaries python3 "${REPO_ROOT}/tools/dev/field-ips-summary.py" --since "${run_started_epoch}" \
+# images, scrubbed of paths and user data (tools/dev/field-report/field-ips-summary.py).
+step crash_summaries python3 "${REPO_ROOT}/tools/dev/field-report/field-ips-summary.py" --since "${run_started_epoch}" \
 	"${HOME}/Library/Logs/DiagnosticReports"
 # The day's reports too: a crash before the run (often the reason it was
 # started) is named with the same scrubbing.
-bstep crash_summaries_day 60 python3 "${REPO_ROOT}/tools/dev/field-ips-summary.py" --since "$((run_started_epoch - 86400))" \
+bstep crash_summaries_day 60 python3 "${REPO_ROOT}/tools/dev/field-report/field-ips-summary.py" --since "$((run_started_epoch - 86400))" \
 	"${HOME}/Library/Logs/DiagnosticReports"
 
 # The native PTY guardian runs its installer as /bin/bash /dev/fd/3 over an
@@ -985,7 +985,7 @@ step fileless_bash_probe bash -c '
 '
 
 # Checklist items that need no person: which privacy pane URL form this macOS
-# opens (ledger L29) and the system bash 3.2 (tools/dev/macos-field-shell-checks.sh)
+# opens (ledger L29) and the system bash 3.2 (tools/dev/field-report/machine/macos-field-shell-checks.sh)
 step privacy_pane_urls field_privacy_pane_urls "${REPO_ROOT}"
 step system_bash field_system_bash
 

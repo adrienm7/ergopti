@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# tools/dev/run-macos-dev-app.sh
+# tools/dev/run-app/run-macos-dev-app.sh
 
 # ==============================================================================
 # MODULE: macOS developer app runner
@@ -11,8 +11,8 @@
 # the former ~/.hammerspoon bootstrap installer.
 #
 # USAGE:
-#   bash tools/dev/run-macos-dev-app.sh             build, then open
-#   bash tools/dev/run-macos-dev-app.sh --open-only open the developer app built before
+#   bash tools/dev/run-app/run-macos-dev-app.sh             build, then open
+#   bash tools/dev/run-app/run-macos-dev-app.sh --open-only open the developer app built before
 #
 # Rebuild after a change to the Swift launcher, a native helper or LuaSocket;
 # a Lua or _shared edit needs no rebuild.
@@ -22,9 +22,9 @@ set -euo pipefail
 
 # Command substitution removes trailing LF bytes, even when they belong to a
 # directory name. Capture a sentinel and remove only that final byte afterward.
-REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && printf '%s.' "$PWD")"
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && printf '%s.' "$PWD")"
 REPO_ROOT="${REPO_ROOT%.}"
-# shellcheck source=../../apps/ergoptia/src/_shared/core/text/data/identifiers.sh
+# shellcheck source=../../../apps/ergoptia/src/_shared/core/text/data/identifiers.sh
 . "$REPO_ROOT/apps/ergoptia/src/_shared/core/text/data/identifiers.sh"
 APP_PATH="$REPO_ROOT/build/macos/$ERGOPTI_APP_BUNDLE"
 
@@ -112,7 +112,7 @@ recorded="$(plutil -extract "$ERGOPTI_DEV_SOURCE_PLIST_KEY" raw -o - "$APP_PATH/
 # (reused while those sources are unchanged), so the developer app needs no
 # published release; a failure names its cause and never blocks the driver.
 catalogue_status=0
-python3 "$REPO_ROOT/tools/dev/stage-macos-dev-ollama-catalogue.py" || catalogue_status=$?
+python3 "$REPO_ROOT/tools/dev/run-app/stage-macos-dev-ollama-catalogue.py" || catalogue_status=$?
 [ "$catalogue_status" -eq 0 ] \
 	|| log "WARNING: the managed Ollama was not built from this clone's pinned sources (exit $catalogue_status, reason above); the owned Ollama install stays unavailable until this runs again."
 
@@ -125,7 +125,7 @@ open "$APP_PATH"
 log "Opened $APP_PATH; its Lua runs from $DRIVER_ROOT."
 log "A saved .lua edit reloads the driver; the menu's Reload does it on demand."
 # The launcher log's folder and name come from their shared declaration.
-field_paths="$(python3 "$REPO_ROOT/tools/dev/field-report-paths.py" "$REPO_ROOT/apps/ergoptia/src/_shared")" \
+field_paths="$(python3 "$REPO_ROOT/tools/dev/field-report/field-report-paths.py" "$REPO_ROOT/apps/ergoptia/src/_shared")" \
 	|| fail "Cannot resolve the driver folders from app_dirs.toml."
 eval "$field_paths"
 log "Launcher trail: $LOG_DEFAULT_DIR/$LOG_LAUNCHER (look for 'developer source mode')."

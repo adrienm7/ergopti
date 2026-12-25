@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# tools/dev/field-report-redact.py
+# tools/dev/field-report/field-report-redact.py
 """Remove the machine's identity from a field report, or refuse to commit it.
 
 A field report is pushed to a public repository. The day logs go through
@@ -506,7 +506,7 @@ def main():
             )
         if found:
             print(
-                "[identity-gate] Remove or redact it (tools/dev/field-report-redact.py) before committing.",
+                "[identity-gate] Remove or redact it (tools/dev/field-report/field-report-redact.py) before committing.",
                 file=sys.stderr,
             )
         return 1 if found else 0

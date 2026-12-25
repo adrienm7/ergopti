@@ -87,7 +87,7 @@ function klanext(argv, answers, extra = {}) {
 		},
 		...extra
 	});
-	const path = repoPaths.abs('tools', 'dev', 'analyser-reference', 'klanext.json');
+	const path = repoPaths.abs('tools', 'dev', 'measure', 'klanext-reference.json');
 	world.files.set(path, JSON.stringify(reference));
 	world.responses = responses;
 	world.referencePath = path;

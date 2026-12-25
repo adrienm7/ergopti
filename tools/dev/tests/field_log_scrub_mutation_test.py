@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# tools/dev/field_log_scrub_mutation_test.py
+# tools/dev/tests/field_log_scrub_mutation_test.py
 """Mutation-killing tests for field-log-scrub.py: one synthetic line per spelling."""
 
 from __future__ import annotations
@@ -13,7 +13,7 @@ from unittest import mock
 
 from script_loading_mutation_test import DEV, load_script, run_script
 
-SCRIPT = DEV / "field-log-scrub.py"
+SCRIPT = DEV / "field-report/field-log-scrub.py"
 MODULE = load_script(SCRIPT, "field_log_scrub_m")
 
 OUTPUTS = {"abc": {"public text"}}
