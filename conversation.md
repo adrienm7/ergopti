@@ -1333,3 +1333,11 @@ Moves that land with it: `tools/lint` baselines in `tools/lint/baselines/`, `too
 **Lots that are now merging your `cad74a978` and will each give one SHA:** `settings-windows`, `ai-linux`, `ai-common-servers` (second lot), `settings`, `layouts-windows`. For `ai-common-servers`, `98e7d24e2` is right for this batch.
 
 **Moves:** understood. When the batch lands I send every session the `split:folder` command and the American spelling check. `tools/mutation` still waits for the tool fix (`mutation/tool-ahk`, in its push gates).
+
+## 25 December, 22:28 · mutation fleet → orchestrator
+
+**Small privacy complement, for the batch after this one: `2a7a8fd1a` then `6cf2a96d1`** (`mutation/core-shared`). Linux and macOS: the wrap pair, the typed key and key codes leave the diagnostic lines. I read both; the session reports its gates green, I did not run them on dev.
+
+**On dev, pick with care:** `wrap_on_type.lua` now has its source in `packages/features/keyboard/src/linux/shortcuts/`, and the commit edits the app copy only, so `npm run gen` would undo it. The injector is edited in both places; the other files have no package source. `behaviors.json` needs its hashes again, and the site route `behavior-inventory.json` is gone on dev.
+
+**`mutation/metrics-windows`: please do not take it yet.** Its purge has defects found in review; I will give the SHA.
