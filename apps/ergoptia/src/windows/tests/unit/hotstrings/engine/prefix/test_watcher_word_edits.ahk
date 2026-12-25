@@ -61,14 +61,14 @@ Test("watcher word: Backspace erases one character, or steps back into a word (w
 _HWE_BackspaceAfterPause() {
 	Calls := []
 	Forgotten(Overrides := {}) {
-		Word := { Buffer: "un ct", Preview: "ct", Boundary: false, LineStart: true, Fragment: false, Generation: 5, ContentGeneration: 6 }
+		Word := { Buffer: "un ct", Preview: "ct", Boundary: false, LineStart: true, Fragment: false, Held: 0, Generation: 5, ContentGeneration: 6 }
 		for Name, Value in Overrides.OwnProps()
 			Word.DefineProp(Name, { Value: Value })
 		return Word
 	}
 	Body() {
 		global _PrefixIdleForgotten, _PrefixContentGeneration, HSE_Buffer
-		for Word in [0, Forgotten({ Fragment: true }), Forgotten({ Generation: 4 }), Forgotten({ ContentGeneration: 4 })] {
+		for Word in [0, Forgotten({ Fragment: true, Held: 0 }), Forgotten({ Generation: 4 }), Forgotten({ ContentGeneration: 4 })] {
 			_PrefixIdleForgotten := Word
 			AssertExact("0||0", _HUI_Join([_PrefixRestoreIdleForgottenWord(), HSE_Buffer, _PrefixIdleForgotten]) . _HWX_Take(Calls), "row " . A_Index)
 		}

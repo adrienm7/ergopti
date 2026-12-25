@@ -1172,6 +1172,7 @@ _PrefixApplyIdleReset(NowTick) {
 	; The caret has not moved: a quotation opened before the pause stays open.
 	if (HSE_PrivateAncestry == "")
 		TypographyLayer_Hold(HSE_Buffer)
+	Forgotten.Held := HSE_PrivateAncestry == "" ? StrLen(HSE_Buffer) : 0
 	_PrefixInvalidateInputContext(_PrefixFocusedControlToken, true, , "here")
 	; A Backspace that follows still edits the word typed before the pause:
 	; _PrefixRestoreIdleForgottenWord gives it back as long as nothing else
@@ -2071,6 +2072,8 @@ _PrefixCommitBackspace() {
 	global _PrefixBuffer
 	_PrefixRestoreIdleForgottenWord()
 	BufferBefore := HSE_Buffer
+	if (BufferBefore == "")
+		TypographyLayer_Erased(1)
 	HSE_FeedBackspace(true, true)
 	HotstringReminder_Backspaced(BufferBefore)
 	if (_PrefixBuffer == "") {
@@ -2111,6 +2114,7 @@ _PrefixRestoreIdleForgottenWord() {
 			or Forgotten.ContentGeneration != _PrefixContentGeneration or HSE_Buffer != "")
 		return false
 	TypedWord_Restored()
+	TypographyLayer_Erased(Forgotten.Held)
 	HSE_Buffer := Forgotten.Buffer
 	HSE_StartIsWordBoundary := Forgotten.Boundary
 	HSE_StartIsLineStart := Forgotten.LineStart
