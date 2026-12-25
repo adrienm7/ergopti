@@ -134,7 +134,8 @@ _HMD_FileField() {
 	Owner.DefineProp("Commit", { Call: (This, Args*) => (Calls.Push(_HUI_Join(Args)), "done") })
 	Ask(Field, Text) {
 		Calls.Length := 0
-		Answer := _HUI_With([[ValueCheckShowRefusal, (Key, Typed, Given) => Calls.Push("refuse " . Key . "|" . Given)]],
+		Answer := _HUI_With([[ValueCheckShowRefusal, (Key, Typed, Given) => Calls.Push("refuse " . Key . "|" . Given)],
+				[t, (Key, *) => "[" . Key . "]"], [Ui_MsgBox, (Text, Title, *) => Calls.Push("told " . Text . " " . Title)]],
 			() => _HS_PersonalFileFieldAnswer(Owner, "s", Field, Text))
 		return _HUI_Join(Calls, ";") . " = " . Answer
 	}
@@ -147,7 +148,10 @@ _HMD_FileField() {
 	AssertEqual("s|color|#12abEF = done", Ask("color", " #12abEF "))
 	AssertEqual("s|color|12abEF = done", Ask("color", "12abEF"))
 	for Text in ["red", "#12345", "#1234567", "x#123456"]
-		AssertEqual(" = 0", Ask("color", Text))
+		AssertEqual("told [dialog.value_check.not_color] [dialog.value_check.title] = 0", Ask("color", Text), "the user is told why")
+	for Text in ["#123", "1234", "#12345678"]
+		AssertEqual("s|color|" . Text . " = done", Ask("color", Text), "the short and transparent forms the file may hold")
+	AssertEqual("s|color| = done", Ask("color", " "), "a blank answer gives the inherited color back")
 }
 Test("hotstring menu delays: a personal file takes the same answers (hotstring-menu-delays)", _HMD_FileField)
 

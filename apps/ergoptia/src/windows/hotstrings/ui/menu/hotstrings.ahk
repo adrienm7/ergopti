@@ -1321,8 +1321,8 @@ _HS_PromptPersonalFileField(Owner, Section, Field) {
 	return _HS_PersonalFileFieldAnswer(Owner, Section, Field, Prompt.Value)
 }
 
-; Applies a personal file field typed in its prompt. A blank delay or
-; priority removes the file's or section's own value, so the inherited one
+; Applies a personal file field typed in its prompt. A blank answer
+; removes the file's or section's own value, so the inherited one
 ; applies again (maintainer decision of 22 November 2026, PCK-13 for
 ; overrides); an out-of-range or unreadable answer is refused.
 _HS_PersonalFileFieldAnswer(Owner, Section, Field, Text) {
@@ -1336,8 +1336,11 @@ _HS_PersonalFileFieldAnswer(Owner, Section, Field, Text) {
 			return false
 		}
 		Value := Typed.Has("inherit") ? "" : Typed["value"]
-	} else if !RegExMatch(Value, "^#?[0-9A-Fa-f]{6}$")
+	} else if Value != "" && !HotstringsIsHexColor(Value) {
+		LoggerWarn("Hotstrings", "Typed color refused for a personal file.")
+		Ui_MsgBox(t("dialog.value_check.not_color"), t("dialog.value_check.title"), "Iconx")
 		return false
+	}
 	return Owner.Commit(Section, Field, Value)
 }
 
