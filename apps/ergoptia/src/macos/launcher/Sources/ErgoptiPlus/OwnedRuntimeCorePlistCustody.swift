@@ -248,6 +248,11 @@ final class OwnedRuntimeCorePlistCustody {
 			})
 	}
 	#if ERGOPTI_GUARDIAN_TEST_SUPPORT
+	/// A custody over a fixture directory, with no owner to admit it: it never touches the system's folders.
+	static func fixtureOpen(job: Job = .core, parent: URL, bytes: Data, adoptExisting: Bool = false) throws -> OwnedRuntimeCorePlistCustody {
+		try OwnedRuntimeCorePlistCustody(job: job, plistParentURL: parent, ledgerParentURL: parent, bytes: bytes, protected: false,
+			adoptExisting: adoptExisting, admission: {})
+	}
 	/// Actual temporary descriptor/flock cleanup only; retained journal bytes never become authority.
 	static func fixtureRejectedInitializerRetirement(parent: URL, rejectAt: Int) throws -> Bool? {
 		guard (0...2).contains(rejectAt), Thread.current.threadDictionary[initializerObservationKey] == nil else { throw OwnedRuntimeInstallFailure.traced(.source) }
