@@ -806,11 +806,7 @@ _KLWV_OwnsMessage(which, Entry, Epoch, View, HasNavigation, NavigationUrl) {
 ; only non-empty string app names make it into the SQLite IN clause.
 KLWV_NormalizeRangeRequest(msg) {
 		result := Map("request_id", 0, "query", 0)
-		try payload := KL_JsonDecode(msg)
-		catch {
-				try LoggerWarn("Keystats", "Range request rejected — malformed JSON payload.")
-				return result
-		}
+		payload := KL_JsonDecode(msg)
 		if !(payload is Map)
 				return result
 		if !payload.Has("request_id") || (Type(payload["request_id"]) != "Integer")
@@ -952,9 +948,7 @@ KLWV_RetireRangeStage(Entry, Owner := 0) {
 KLWV_ConsumeRangeStage(which, Epoch, Entry, Message) {
 		if !_KLWV_OwnsDelivery(which, Entry, Epoch)
 				return false
-		try Payload := KL_JsonDecode(Message)
-		catch
-				return false
+		Payload := KL_JsonDecode(Message)
 		if !(Payload is Map) || !(Payload.Get("token", 0) is String)
 				return false
 		Owner := Entry.Get("range_stage", 0)
@@ -1346,9 +1340,10 @@ KLWV_DelayedFirstPush(which, Epoch, attempt := 0) {
 				Source := View.Source
 				if !_KLWV_OwnsNavigation(which, entry, Epoch, View, HasNavigation, NavigationUrl, Controller)
 						return false
-				if Source == NavigationUrl
+				if Source == NavigationUrl {
 						Controller.IsVisible := true
 						WebView_TakeFocus(Controller)
+				}
 		}
 		if !_KLWV_OwnsNavigation(which, entry, Epoch, View, HasNavigation, NavigationUrl, Controller)
 				return false
@@ -1856,7 +1851,7 @@ KLWV_OnSuspendResume() {
 		KLWV_FlushPendingFirstPaintRetries()
 		KLWV_FlushPendingFullBuildRetries()
 		for which, entry in KLWV.windows.Clone() {
-				if !(entry is Map) || (entry.Get("pending_ingest_mode", "") = "")
+				if (entry.Get("pending_ingest_mode", "") = "")
 						continue
 				KLWV_ScheduleIngestDrain(which, entry.Get("epoch", 0))
 		}

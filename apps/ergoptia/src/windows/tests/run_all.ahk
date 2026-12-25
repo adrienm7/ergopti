@@ -1890,6 +1890,15 @@ global _AhkSubDir := ""
 #Include unit/metrics/engine/journal/test_history_receipts.ahk
 #Include unit/metrics/engine/journal/test_prefetch_blob.ahk
 #Include unit/metrics/engine/journal/test_prefetch_worker_entry.ahk
+#Include unit/metrics/engine/view/test_host_lifecycle.ahk
+#Include unit/metrics/engine/view/test_page_messages.ahk
+#Include unit/metrics/engine/view/test_page_ranges.ahk
+#Include unit/metrics/engine/view/test_page_delivery.ahk
+#Include unit/metrics/engine/view/test_first_paint.ahk
+#Include unit/metrics/engine/view/test_ingest_notices.ahk
+#Include unit/metrics/engine/view/test_rebuild_display.ahk
+#Include unit/metrics/engine/view/test_background_warmup.ahk
+#Include unit/metrics/engine/view/test_dashboard_opening.ahk
 #Include unit/metrics/engine/reader/test_usage_counter.ahk
 #Include unit/metrics/engine/journal/test_prefetch_progress.ahk
 #Include unit/metrics/engine/journal/test_prefetch_foreground.ahk
