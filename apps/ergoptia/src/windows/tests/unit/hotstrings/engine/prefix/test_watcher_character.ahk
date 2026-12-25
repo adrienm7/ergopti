@@ -20,10 +20,6 @@
 ; ==========================
 ; ==========================
 
-; The text selected in the focused field: none in the suite. Its owner installs the
-; layout's hotkeys when it loads, so the suite does not hold it.
-GetUIASelection() => ""
-
 ; The answers of a quiet evening: nothing refuses the key, nothing matches it.
 _HCK_World(Overrides := {}) {
 	World := { Playing: true, Recording: false, Replay: false, Scalar: 0, Field: [], Hook: [], Selected: "", Wrapped: false, Gate: true, InGame: true, Debug: false,

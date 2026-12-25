@@ -191,47 +191,6 @@ global _PREFIX_WATCHER_CATEGORIES := [
     "autocorrection", "magickey", "personal"
 ]
 
-; _UIA_WRAP_PAIRS is no longer the runtime lookup table.
-; The PrefixWatcher now delegates to WrapSymbols_GetActivePairs() (wrap_symbols_config.ahk)
-; so the user can enable/disable individual symbols from the menu without a Reload.
-; This global is kept as a compile-time constant for the legacy WrapTextIfSelected()
-; call in layouts/engine/layout.ahk (Win+O gesture) which does not use the active-pairs path.
-global _UIA_WRAP_PAIRS := Map(
-    "(", Map("left", "(", "right", ")"),
-    ")", Map("left", "(", "right", ")"),
-    "[", Map("left", "[", "right", "]"),
-    "]", Map("left", "[", "right", "]"),
-    "{", Map("left", "{", "right", "}"),
-    "}", Map("left", "{", "right", "}"),
-    "<", Map("left", "<", "right", ">"),
-    ">", Map("left", "<", "right", ">"),
-    Chr(0x22), Map("left", Chr(0x22), "right", Chr(0x22)),
-    "'", Map("left", "'", "right", "'"),
-    Chr(0x60), Map("left", Chr(0x60), "right", Chr(0x60)),
-    "*",  Map("left", "*",  "right", "*" ),
-    "_",  Map("left", "_",  "right", "_" ),
-    "~",  Map("left", "~",  "right", "~" ),
-    "|",  Map("left", "|",  "right", "|" ),
-    "/",  Map("left", "/",  "right", "/" ),
-    Chr(0x5C), Map("left", Chr(0x5C), "right", Chr(0x5C)),
-    "@",  Map("left", "@",  "right", "@" ),
-    "#",  Map("left", "#",  "right", "#" ),
-    "%",  Map("left", "%",  "right", "%" ),
-    "$",  Map("left", "$",  "right", "$" ),
-    "&",  Map("left", "&",  "right", "&" ),
-    "!",  Map("left", "!",  "right", "!" ),
-    "?",  Map("left", "?",  "right", "?" ),
-    "+",  Map("left", "+",  "right", "+" ),
-    "=",  Map("left", "=",  "right", "=" ),
-    ";",  Map("left", ";",  "right", ";" ),
-    ":",  Map("left", ":",  "right", ":" ),
-    Chr(0xAB) . " ", Map("left", Chr(0xAB) . " ", "right", " " . Chr(0xBB)),
-    " " . Chr(0xBB), Map("left", Chr(0xAB) . " ", "right", " " . Chr(0xBB))
-)
-
-
-
-
 ; ============================================================
 ; ============================================================
 ; ======= 1/ Public API =====================================
@@ -256,10 +215,7 @@ HotstringPrefixWatcherInit() {
 	LoggerSuccess("PrefixWatcher", "Watcher started (index build deferred off the boot path).")
 	; LLM bridge must attach to this InputHook — Ollama bootstrap often
 	; completes before we exist; honour a deferred start request here.
-	if (IsSet(LLM_Menu_TryStartBridge))
-		LLM_Menu_TryStartBridge()
-	else if (IsSet(LLM_Bridge_OnPrefixWatcherReady))
-		LLM_Bridge_OnPrefixWatcherReady()
+	LLM_Menu_TryStartBridge()
 }
 
 ; Mouse clicks move the cursor to a position we cannot observe — the
@@ -297,42 +253,13 @@ _OnMouseClickReset(*) {
 ; events back-to-back for the same trigger. The state lives in
 ; ``_KLLastShownSuggestion``: "" when no tooltip is up, an object otherwise.
 ;
-; ``_NotifySuggestionShown`` fires when a tooltip is rendered. If the same
-; trigger is re-displayed (the user kept typing characters that all map to
-; the same suggested expansion), we do NOT re-emit a suggested event — HS
-; only logs once per visibility cycle. When a different trigger replaces
-; the previous one, we emit a dismissed for the old one then a suggested
-; for the new one.
+; Redrawing the suggestion already on screen writes nothing; another one ends the
+; first, then is written.
 ;
 ; ``_NotifySuggestionDismissed`` fires when the tooltip hides for any
 ; reason other than a fire (buffer reset, prefix lost, word terminator,
 ; mouse click). The fire path uses the silent-clear variant below so the
 ; suggestion is not double-counted as both fired and dismissed.
-_NotifySuggestionShown(Trigger, Output, Category, IsPrivate := false) {
-	global _KLLastShownSuggestion
-	Prev := _KLLastShownSuggestion
-	if (IsObject(Prev) and Prev.Trigger == Trigger and Prev.Output == Output) {
-		return
-	}
-	if IsObject(Prev) {
-		_KLEmitSuggestionDismissed(Prev)
-	}
-	; The flag travels ON the record: the dismissal fires from a different
-	; function, long after this one returned, so it cannot look the answer up
-	; again.
-	_KLLastShownSuggestion := { Trigger: Trigger, Output: Output, Category: Category,
-	                            IsPrivate: IsPrivate ? true : false }
-	; A private mapping is withheld WHOLE, exactly as macOS withholds it: both
-	; columns are secrets — the replacement IS the IBAN and the trigger is a
-	; fragment of it — so redacting one and keeping the other still leaks. The
-	; state machine above still ran, so a non-private suggestion this one
-	; replaces is still paired with its dismissal.
-	if IsPrivate {
-		return
-	}
-	try KL_LogHotstringSuggested(Trigger, Output, Category)
-}
-
 ; Emit the dismissal for a previously-shown suggestion — unless it was private,
 ; in which case the suggested/dismissed pair is withheld whole and writing only
 ; the second half would put the value in the log by the back door.
@@ -505,24 +432,11 @@ _NotifySuggestionShownForSurface(Trigger, Output, Category, IsPrivate,
 		return true
 
 	Published := false
-	if IsSet(KL_LogHotstringSuggestedGuarded) {
-		try Published := KL_LogHotstringSuggestedGuarded(Trigger, Output,
-			Category, TooltipSurfaceTokenIsCurrent.Bind(SurfaceToken),
-			_PrefixSuggestionMarkPublished.Bind(Record))
-		catch as Err
-			_PrefixLogSuggestionPublishFailure(Err)
-	} else if TooltipSurfaceTokenIsCurrent(SurfaceToken) {
-		; Headless unit harnesses do not include the production keystats. Preserve
-		; their recording stub while production always uses the guarded queue path.
-		try {
-			KL_LogHotstringSuggested(Trigger, Output, Category)
-			Record.SuggestedPublished := true
-			Published := true
-		} catch as Err {
-			_PrefixLogSuggestionPublishFailure(Err)
-			Published := false
-		}
-	}
+	try Published := KL_LogHotstringSuggestedGuarded(Trigger, Output,
+		Category, TooltipSurfaceTokenIsCurrent.Bind(SurfaceToken),
+		_PrefixSuggestionMarkPublished.Bind(Record))
+	catch as Err
+		_PrefixLogSuggestionPublishFailure(Err)
 	if Published
 		return true
 
@@ -647,8 +561,6 @@ _HSE_ArmFireLogDrain(ArmTimer := true) {
 	global _HSE_FireLogScheduledGeneration, _HSE_FireLogTimer
 	global _PrefixDeferredGeneration
 	global HSE_FIRE_LOG_DEFER_MS
-	if (_HSE_FireLogQueue.Length == 0 or _HSE_FireLogScheduled or A_IsSuspended)
-		return false
 	PreviousCritical := Critical("On")
 	try {
 		if (_HSE_FireLogQueue.Length == 0 or _HSE_FireLogScheduled or A_IsSuspended)
@@ -947,7 +859,6 @@ HotstringPrefixWatcherRebuildIndex() {
 	; PersonalHotstringsDir. Indexing only the six meant a pack expanded correctly
 	; and could never be previewed — and the config window still offered it a
 	; per-pack tooltip colour, a setting with nothing behind it.
-	_extPacks := 0
 	PersonalFileControls.BuildPreview(NewIndex, NewSet)
 	_extPacks := PersonalFileControls.inventory.Length
 	global _HotstringExtensionPacks, Features
@@ -987,10 +898,8 @@ HotstringPrefixWatcherStop() {
 	; global shutdown handler). Retire every timer owner before clearing state so
 	; no captured callback can publish after teardown.
 	_PrefixInvalidateDeferredEffects()
-	if _PrefixInputHook {
-		try _PrefixInputHook.Stop()
-		_PrefixInputHook := 0
-	}
+	try _PrefixInputHook.Stop()
+	_PrefixInputHook := 0
 	_PrefixIndex := Map()
 	_PrefixSetBuffer("")
 	TooltipHide("WatcherStop")
@@ -1429,7 +1338,6 @@ _PrefixTryWrapSelection(Selection, Pair) {
 	global _PrefixFocusedControlToken
 	Left := Pair["left"]
 	Right := Pair["right"]
-	Wrapped := false
 	PrefixWatcherSuppress(true)
 	try {
 		; The pass-through InputHook already delivered Char. Keeping its erase in
@@ -2142,8 +2050,6 @@ _PrefixWordTailFromEngine() {
 ; hotstring; consulting the delimiter set alone leaves those symbols in previews.
 _PrefixWordTail(Buf) {
 	global _MAX_BUFFER_LEN
-	if (Buf == "")
-		return ""
 	Boundaries := _PrefixWordBoundaries()
 	Tail := ""
 	Position := StrLen(Buf)
@@ -3121,7 +3027,7 @@ _LookupAndRender(CollectFn := unset, ResolveFn := unset) {
 		if !HSE_PreviewSwitchCurrent(HSE_PreviewFamilySwitch(Decision))
 			continue
 		; The tint is the colour switch's: off, every bubble is neutral.
-		Color := (Cfg.Color != "" && HSE_PreviewSwitchCurrent(ConfigLeaf.PREVIEW_COLORED_TOOLTIPS))
+		Color := HSE_PreviewSwitchCurrent(ConfigLeaf.PREVIEW_COLORED_TOOLTIPS)
 			? Cfg.Color : ""
 		GateDurationMs := Decision.HasOwnProp("GateDurationMs")
 			? Decision.GateDurationMs : 0

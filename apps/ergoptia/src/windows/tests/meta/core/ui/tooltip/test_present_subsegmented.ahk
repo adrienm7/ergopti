@@ -588,7 +588,7 @@ _TPS_PostPresentTokenGuardsEveryMutation() {
 		"the re-arm must reach the caller's scheduler or the engine's timer port with the bound callback")
 }
 
-; AHK-003 / A1-03 (audit 2026-08-26): both production and headless suggestion
+; AHK-003 / A1-03 (audit 2026-08-26): the suggestion
 ; publishers used bare catches, so a metrics failure cleared the visible owner
 ; without leaving any diagnostic. Keep the sink error observable without
 ; placing trigger, output or category text in the log.
@@ -604,15 +604,9 @@ _AHK003_SuggestionPublishFailureIsObservable() {
 	GuardedCatch := InStr(Metric, "catch as Err", true, GuardedCall)
 	GuardedReport := InStr(Metric,
 		"_PrefixLogSuggestionPublishFailure(Err)", true, GuardedCatch)
-	FallbackCall := InStr(Metric, "KL_LogHotstringSuggested(", true,
-		GuardedReport)
-	FallbackCatch := InStr(Metric, "catch as Err", true, FallbackCall)
-	FallbackReport := InStr(Metric,
-		"_PrefixLogSuggestionPublishFailure(Err)", true, FallbackCatch)
 	Assert(GuardedCall > 0 and GuardedCatch > GuardedCall
-		and GuardedReport > GuardedCatch and FallbackCall > GuardedReport
-		and FallbackCatch > FallbackCall and FallbackReport > FallbackCatch,
-		"production and headless suggestion sink failures must cross the same observable rejection boundary")
+		and GuardedReport > GuardedCatch,
+		"a suggestion the journal cannot write must be reported")
 	Assert(InStr(Diagnostic, 'LoggerError("PrefixWatcher"') > 0,
 		"the failure boundary must emit through the central logger")
 	Assert(InStr(Diagnostic, "Trigger") = 0 and InStr(Diagnostic, "Output") = 0
