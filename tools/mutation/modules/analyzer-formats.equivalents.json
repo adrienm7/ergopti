@@ -679,6 +679,14 @@
 			"original": "state.rank === RANK_SELECTION",
 			"replacement": "true",
 			"reason": "The library is never empty, so no scores means the reader ranks among none ticked."
+		},
+		{
+			"file": "analysis_panel.js",
+			"line": 707,
+			"source": "} catch {",
+			"original": "{ return null; }",
+			"replacement": "{}",
+			"reason": "drawnSignature() is then undefined; state.drawn is null or a text, so it compares as null does."
 		}
 	]
 }
