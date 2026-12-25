@@ -52,6 +52,20 @@ _CRX_NoModifiers() {
 }
 Test("crash report: no modifier is reported when none is held (crash-report-modifiers)", _CRX_NoModifiers)
 
+_CRX_HealthFailed() {
+	global _HealthCheckStartMs
+	Had := IsSet(_HealthCheckStartMs), Saved := Had ? _HealthCheckStartMs : 0
+	try {
+		; A start tick that is no number makes the healthcheck itself raise
+		_HealthCheckStartMs := "not a tick"
+		Report := CrashReport_Build(Error("boom"))
+		AssertEqual("unknown", Report["session_warnings"], "an unread count is not a clean session")
+		AssertEqual("unknown", Report["session_errors"])
+		AssertEqual("-1", Report["uptime_sec"])
+	} finally _HealthCheckStartMs := Had ? Saved : unset
+}
+Test("crash report: a failed healthcheck leaves the counts unknown (crash-report-counts-unknown)", _CRX_HealthFailed)
+
 
 
 

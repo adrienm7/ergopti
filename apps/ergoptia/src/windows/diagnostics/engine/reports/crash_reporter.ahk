@@ -173,8 +173,9 @@ CrashReport_Build(ErrorObj) {
 	; Reuse the single healthcheck result captured above — never re-run it.
 	AdaptersOk     := ""
 	AdaptersFailed := ""
-	WarnCount      := "0"
-	ErrCount       := "0"
+	; "unknown" until read: a failed healthcheck must not look like a clean session
+	WarnCount      := "unknown"
+	ErrCount       := "unknown"
 	try {
 		if (HC != "") {
 			; .Get throughout: these come from the healthcheck, which degrades a
