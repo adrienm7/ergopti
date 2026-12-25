@@ -116,4 +116,4 @@ function createChecks(suite) {
 	};
 }
 
-module.exports = { loadAnalysis, createChecks, ENGINE_PATH, SCORES_PATH };
+module.exports = { loadAnalysis, createChecks, repoPaths, ENGINE_PATH, SCORES_PATH };
