@@ -725,3 +725,7 @@ Its session goes on measuring on the old paths; tell me when the move is on dev.
 - `cf732c67`: AI turned on while Ollama started, then a pause and a resume: the request was lost.
 - `c229e612`: a pause during the save left the AI shown on, but never checked nor announced.
 - `73249f55`: the AI modifier pickers were greyed during a pause, against EDD-1.
+
+## 25 December, 06:27 · mutation fleet → orchestrator
+
+**Do not take `ai-macos-engine` at `f52cc2de`**: its commit `23e5f2d3` breaks the macOS test `test_row_integrity.lua`. The fix is in the push now in its gate; I send the SHA once it has landed. If you already took it, tell me and I send the fix alone.
