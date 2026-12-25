@@ -27,8 +27,7 @@ local OwnedProcess = require("core.process.adapters.owned_process")
 local Frame = require("core.fs.engine.sqlite_frame")
 local Monotonic = require("core.logger.engine.monotonic")
 local Paths = require("core.fs.engine.paths")
-local loaded, Native = pcall(require, "luv")
-if not loaded then Native = nil end
+local _, Native = pcall(require, "luv") -- An error text without it: see M.is_available().
 
 -- The scripts answer an id, a count or nothing: more is not their protocol.
 local MAX_ANSWER_BYTES = require("core.timing.engine.timings").count("limits", "sqlite_flush_protocol_bytes")
@@ -78,7 +77,7 @@ local function new_input(pipe)
 			settle()
 		end
 		local called, request = pcall(invoke, retire)
-		if called and not request then retire("native stdin submission refused") end
+		if called and not request then retire(true) end
 	end
 
 	--- Queues one script; callback(err) comes once its bytes left the daemon.
@@ -121,7 +120,7 @@ local function receive(worker, chunk)
 	request.received = request.received .. chunk
 	local body, trailing = Frame.split(request.received, request.token)
 	if body and trailing == "" and #body <= MAX_ANSWER_BYTES then
-		request.acknowledged, request.received = body, ""
+		request.acknowledged = body
 	elseif body or #request.received > MAX_ANSWER_BYTES + #request.token + 1 then
 		request.received = ""
 		worker.operation:cancel()
@@ -163,18 +162,18 @@ end
 --- Whether a worker's process is still there to take or finish a script.
 --- An exit seen here releases the input, which the process owner waits for.
 local function is_alive(worker)
-	if worker.operation:is_settled() then return false end
 	if worker.operation:is_running() then return true end
 	worker.input:release()
 	return false
 end
 
---- Takes a worker out of service: it ends at the end of its input.
-local function retire(worker)
-	if _worker == worker then _worker = nil end
-	if worker.operation:is_settled() then return end
+--- Takes the worker out of service: it ends at the end of its input.
+local function retire()
+	local worker = _worker
+	_worker = nil
 	_retiring[#_retiring + 1] = worker
-	if is_alive(worker) then worker.input:finish() end
+	is_alive(worker) -- The input of a dead one is released: it has no end to send.
+	worker.input:finish()
 end
 
 --- Forgets the retired workers whose process is settled.
@@ -193,7 +192,7 @@ local function worker_for(path)
 	prune_retired()
 	local worker = _worker
 	if worker and (worker.path ~= path or worker.printed >= worker.recycle_bytes or not is_alive(worker)) then
-		retire(worker)
+		retire()
 	end
 	_worker = _worker or start_worker(path)
 	return _worker
@@ -236,7 +235,6 @@ function M.start(path, sql, options)
 
 	local function finish(outcome)
 		worker.request, result = nil, outcome
-		if not outcome.ok then retire(worker) end
 		return outcome
 	end
 
@@ -273,7 +271,7 @@ end
 function M.close(timeout_ms)
 	assert(type(timeout_ms) == "number" and timeout_ms > 0)
 	if _worker and _worker.request then return false end
-	if _worker then retire(_worker) end
+	if _worker then retire() end
 	local now = Monotonic.now_ms()
 	prune_retired(function(worker)
 		worker.ending_since = worker.ending_since or now
