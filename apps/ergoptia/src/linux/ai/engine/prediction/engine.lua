@@ -2300,7 +2300,6 @@ function M.read_screen(action, value)
 			flow = { generation = _vision_generation }
 			_vision_flow = flow
 		end
-		flow.waiting = nil
 		local spec = {
 			action = action,
 			label = i18n.get("sg_actions." .. action),
@@ -2325,7 +2324,8 @@ function M.read_screen(action, value)
 		end
 		if type(handle.cancel) ~= "function" or type(handle.discard) ~= "function"
 			or type(handle.path) ~= "string" or handle.path == "" then
-			if type(handle.cancel) == "function" then pcall(handle.cancel) end
+			-- A handle without a cancel makes this a refused call, which pcall absorbs.
+			pcall(handle.cancel)
 			if _vision_flow == flow then _vision_flow = nil end
 			Logger.error(LOG, "Screen capture returned no cleanup owner.")
 			show_notice(VISION_CAPTURE_FAILED_KEY, "capture_failed")
@@ -2340,7 +2340,7 @@ function M.read_screen(action, value)
 	-- its access token arrives: the request waits for it through the access
 	-- lease, and the capture starts once the address is known, so nothing is
 	-- captured for a request that is then refused
-	local settled_now, accepted = false, false
+	local settled_now, accepted = false, nil
 	local waiting = nil
 	VisionRequest.prepare_target(parsed.backend, model, function(target, target_err)
 		if waiting == nil then
@@ -2359,7 +2359,7 @@ function M.read_screen(action, value)
 	M.drop_vision("superseded")
 	_debounce.cancel()
 	if _predicting or #_suggestions > 0 then M.dismiss() end
-	waiting = { generation = _vision_generation, waiting = true }
+	waiting = { generation = _vision_generation }
 	_vision_flow = waiting
 	Logger.info(LOG, "Screen reading waits for the access token of '%s'.", parsed.backend)
 	return true
