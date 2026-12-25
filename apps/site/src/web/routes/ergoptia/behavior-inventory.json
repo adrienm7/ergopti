@@ -343,7 +343,7 @@
 				{
 					"file": "apps/ergoptia/src/macos/layouts/engine/registry/emulation.lua",
 					"symbol": "function M.key_down(e, key_code)",
-					"sha256": "a470f25cd8f5036afe0526ec1a3b186b928c35d8e5f8586fbe9931ce16f5d33a"
+					"sha256": "a77f1bc42f5e76fe4a47eed1a1431df067d30b7993f7c345edd470608de09abc"
 				},
 				{
 					"file": "apps/ergoptia/src/macos/hotstrings/engine/expander/init.lua",
