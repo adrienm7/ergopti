@@ -211,6 +211,17 @@ local function import_cases()
 		end
 	end)
 
+	helpers.it("(vault-transfer) installs no folder under a name that leaves by_device, whatever it holds", function()
+		for _, name in ipairs({ "..", "a/../b", ".hidden" }) do
+			local result, reason, seen = import_with(DEVICE_TEXT, function(ports)
+				local read = ports.read
+				ports.read = function(path, count) return read(path, count) or DEVICE_TEXT end
+			end, name .. "\n")
+			refused(seen, result, reason, "damaged")
+			helpers.assert_eq(#seen.runs, 2, name .. ": the install never ran")
+		end
+	end)
+
 	helpers.it("(vault-transfer) calls a device.json that is no object damaged", function()
 		for _, text in ipairs({ "5", "not json" }) do
 			local result, reason, seen = import_with(text)
