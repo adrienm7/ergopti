@@ -556,6 +556,13 @@
 			"original": "true",
 			"replacement": "false",
 			"reason": "The registry is only asked for its keys, and a false value is still an entry."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/panels/agent_panel.lua",
+			"source": "local submenu = ManifestMenu.build(\"agent_menu\", \"AI agent\", nil, nil, {",
+			"original": "\"AI agent\"",
+			"replacement": "\"\"",
+			"reason": "The renderer never reads the category argument of build."
 		}
 	]
 }
