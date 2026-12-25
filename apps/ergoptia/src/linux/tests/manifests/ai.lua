@@ -57,6 +57,7 @@ return {
 	"tests.unit.ai.engine.prediction.engine_output.test_engine_b_acceptance",
 	"tests.unit.ai.engine.prediction.engine_output.test_engine_b_agent_answers",
 	"tests.unit.ai.engine.prediction.engine_output.test_engine_b_agent_followup",
+	"tests.unit.ai.engine.prediction.engine_output.test_engine_b_agent_log_lines",
 	"tests.unit.ai.engine.prediction.engine_output.test_engine_b_agent_requests",
 	"tests.unit.ai.engine.prediction.engine_output.test_engine_b_agent_triage",
 	"tests.unit.ai.engine.prediction.engine_output.test_engine_b_agent_waiting",
