@@ -25,6 +25,7 @@ local function owed(code, holder) return { code = code, value = 0, holder = hold
 ---   before?(session), start?, runs_on?, owned?, ended?(session), written?(rows, held, session) }
 --- @return table { engine removed, its acknowledgements }
 --- @return table wire
+--- @return integer asks How often it was asked to acknowledge by then.
 local function settled(case)
 	local session, allowed = nil, true
 	local held, acknowledged = {}, {}
@@ -50,7 +51,7 @@ local function settled(case)
 		frame.owned = true
 		return {}, ARM, "pair", frame
 	end
-	local result, wire
+	local result, wire, asks
 	local engine = Engines.new(answers)
 	Dispatch.session({ engine = engine, on_tap = function() return ARM end, before = function(s)
 		session, s.engine = s, engine
@@ -68,8 +69,9 @@ local function settled(case)
 		assert_eq(s.hook.isRunning(), case.runs_on == true)
 		if case.ended then case.ended(s) end
 		result = { s.hook.set_remapper(nil), { unpack(acknowledged) } }
+		asks = Engines.count(engine, "ack_retirement")
 	end)
-	return result, wire
+	return result, wire, asks
 end
 
 local KEPT = { false, {} }
@@ -168,7 +170,11 @@ helpers.describe("one-shot settlement: an engine that changes its mind", functio
 		local function closed(answers) return settled({ held = { owed(SHIFT), owed(D) }, answers = answers,
 			ended = function(s) assert(s.writer.close_owned(s.output)) end }) end
 		assert_eq(closed(answering(3, function() return nil end)), KEPT, "no list")
+		assert_eq(closed(answering(3, function() return "text" end)), KEPT, "no table")
 		assert_eq(closed(answering(3, function() error("engine fault") end)), KEPT, "a failure")
+		local asked = 0
+		local later, _, asks = closed({ ack_retirement = function() asked = asked + 1; return asked > 1 end })
+		assert_eq({ later[1], asks }, { false, 1 }, "a refusal is not asked twice at once")
 		for name, answer in pairs({ refused = function() return false end, failed = function() error("engine fault") end }) do
 			assert_eq(closed({ ack_retirement = answer }), KEPT, name)
 		end
@@ -214,11 +220,13 @@ helpers.describe("one-shot settlement: the devices and the output", function()
 	end)
 
 	helpers.it("are left to the new engine, but the output is closed, when one is installed meanwhile", function()
-		local retired
-		settled({ held = {}, written = function(_, _, s) assert(s.hook.set_remapper(Engines.new())) end, ended = function(s)
-			retired = require("platform.input.modifier_broker").for_channel(s.writer).output_retired()
-		end, runs_on = true, owned = true })
-		assert_eq(retired, true)
+		for name, successor in pairs({ ["another engine"] = function() return Engines.new() end, ["the same one"] = function(s) return s.engine end }) do
+			local retired
+			settled({ held = {}, written = function(_, _, s) assert(s.hook.set_remapper(successor(s))) end, ended = function(s)
+				retired = require("platform.input.modifier_broker").for_channel(s.writer).output_retired()
+			end, runs_on = true, owned = true })
+			assert_eq(retired, true, name)
+		end
 	end)
 end)
 
