@@ -45,7 +45,9 @@ local function key_cases(helpers)
 		end
 		helpers.assert_eq(Chat.valid_key(nil), false)
 		helpers.assert_eq(Chat.label("KeyT"), "T")
-		helpers.assert_eq(pcall(Chat.label, "Escape"), false)
+		local labelled, reason = pcall(Chat.label, "Escape")
+		helpers.assert_eq(labelled, false)
+		helpers.assert_contains(tostring(reason), "Not a chat key: Escape")
 		helpers.assert_eq(Chat.format({ "Enter", "KeyT", "Comma" }), "Enter, T, ,")
 	end)
 
@@ -69,16 +71,17 @@ end
 local function outdated_cases(helpers)
 	helpers.it("reports each outdated leaf and reads its default", function()
 		for _, case in ipairs({
-			{ "game_chat_default_keys", { "Escape" } }, { "game_chat_keys", "games" },
-			{ "game_chat_keys", { [""] = { "Enter" } } }, { "game_chat_keys", { [1] = { "Enter" } } },
-			{ "game_chat_keys", { game = {} } }, { "game_chat_resync_key", "Escape" },
+			{ "game_chat_default_keys", { "Escape" }, "not a list of chat keys" }, { "game_chat_keys", "games", "games to chat keys" },
+			{ "game_chat_keys", { [""] = { "Enter" } }, "games to chat keys" },
+			{ "game_chat_keys", { [1] = { "Enter" } }, "games to chat keys" },
+			{ "game_chat_keys", { game = {} }, "games to chat keys" }, { "game_chat_resync_key", "Escape", "not a chat key" },
 		}) do
 			local reports = {}
 			local settings = Chat.resolve({ layout = { [case[1]] = case[2] } }, default_for,
 				function(segments, detail) reports[#reports + 1] = { table.concat(segments, "."), detail } end)
 			helpers.assert_eq(#reports, 1, case[1])
 			helpers.assert_eq(reports[1][1], "layout." .. case[1])
-			helpers.assert_true(reports[1][2] ~= nil)
+			helpers.assert_contains(reports[1][2], case[3])
 			helpers.assert_eq(join(settings.default_keys), "Enter")
 			helpers.assert_eq(settings.resync_key, "F12")
 			helpers.assert_nil(next(settings.apps))
@@ -132,14 +135,20 @@ local function stored_cases(helpers)
 		values = Chat.write_values(settings, "linux", "Game.exe", nil)["layout.game_chat_keys"]
 		helpers.assert_nil(values["Game.exe"])
 		helpers.assert_nil(values["game.exe"])
-		helpers.assert_nil(Chat.write_values(settings, "linux", nil, { "KeyU" }))
-		helpers.assert_nil(Chat.write_values(settings, "linux", "a", { "Escape" }))
+		local Logger = require("core.logger.engine.shim")
+		local error_line, logged = Logger.error, 0
+		Logger.error = function() logged = logged + 1 end
+		local anonymous = Chat.write_values(settings, "linux", nil, { "KeyU" })
+		local unknown = Chat.write_values(settings, "linux", "a", { "Escape" })
+		Logger.error = error_line
+		helpers.assert_eq({ anonymous, unknown, logged }, { nil, nil, 2 }, "each refusal is one error")
 	end)
 
 	helpers.it("finds an application in a list of them", function()
 		helpers.assert_eq(Chat.app_listed({ 4, "A.exe" }, "linux", "a.exe"), true)
 		helpers.assert_eq(Chat.app_listed({ "b" }, "linux", "a"), false)
-		helpers.assert_eq(Chat.app_listed({ "a" }, "linux", " "), false)
+		helpers.assert_eq(Chat.app_listed({ "a", " " }, "linux", " "), false, "no identity is listed")
+		helpers.assert_eq(Chat.app_listed(nil, "linux", "a"), false)
 		helpers.assert_eq(Chat.app_listed("a", "linux", "a"), false)
 		helpers.assert_eq(Chat.hotstrings_on(Chat.CHAT, { "a" }, "linux", "a"), false)
 		helpers.assert_eq(Chat.hotstrings_on(Chat.CHAT, {}, "linux", "a"), true)
@@ -177,7 +186,21 @@ local function focus_cases(helpers)
 		helpers.assert_eq(machine.state, Chat.GAME)
 		helpers.assert_eq(Chat.focus(machine, "h", "yes"), true)
 		helpers.assert_eq(machine.state, Chat.NONE)
-		helpers.assert_eq(pcall(Chat.focus, machine, "g", true, {}), false)
+		local entered, reason = pcall(Chat.focus, machine, "g", true, {})
+		helpers.assert_eq(entered, false)
+		helpers.assert_contains(tostring(reason), "needs its chat keys")
+	end)
+
+	helpers.it("logs each change of mode, once", function()
+		local Logger = require("core.logger.engine.shim")
+		local debug_line, logged = Logger.debug, 0
+		Logger.debug = function() logged = logged + 1 end
+		local machine = Chat.new()
+		Chat.focus(machine, "g", true, { "Enter" })
+		Chat.focus(machine, "h", true, { "Enter" })
+		Chat.vision(machine, true)
+		Logger.debug = debug_line
+		helpers.assert_eq(logged, 2)
 	end)
 end
 

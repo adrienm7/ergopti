@@ -6,8 +6,8 @@
 ; « Export the logs (zip) » in the Debug menu: one archive a tester sends
 ; instead of dozens of files (maintainer decision, 2026-11-25). It holds the
 ; daily logs and errors mirrors of the last N days, the bootstrap log and the
-; crash reports, each copied without the user's typed text (a crash report
-; also redacted, diagnostics/engine/log_export.ahk), and lands in the Downloads folder (the
+; crash reports, each copied without the user's typed text and redacted
+; (diagnostics/engine/log_export.ahk), and lands in the Downloads folder (the
 ; Desktop when there is none), selected in Explorer with its path on the
 ; clipboard and a translated notification.
 ;
@@ -165,6 +165,7 @@ _LogExport_Archive(Seams) {
 		TempRoot := Seams.Has("temp_dir") ? Seams["temp_dir"] : A_Temp . "\"
 		Staging := LogExportFiles_StagingPath(TempRoot)
 		DirCreate(Staging)
+		Passes := _LogExport_RedactionPasses(Seams)
 		Entries := []
 		for Entry in Selected {
 			Source := (Entry["folder"] == "logs" ? LogsDir
@@ -173,7 +174,7 @@ _LogExport_Archive(Seams) {
 			SplitPath(Target, , &TargetDir)
 			DirCreate(TargetDir)
 			LogExportFiles_StageScrubbed(Source, Target,
-				Entry["folder"] == "crash_reports" ? _LogExport_CrashReportFilter(Seams) : LogExport_ScrubText)
+				(Entry["folder"] == "crash_reports" ? _LogExport_CleanReport : _LogExport_CleanLog).Bind(Passes))
 			Entries.Push(Entry["archive"])
 		}
 		Destination := _LogExport_Destination(DownloadsFn)
@@ -217,12 +218,22 @@ _LogExport_Archive(Seams) {
 	return true
 }
 
-; What a crash report goes through: redacted while it is still one JSON
-; document, then scrubbed line by line like a log.
-_LogExport_CrashReportFilter(Seams) {
+; The redaction of this export, prepared once for all its files.
+_LogExport_RedactionPasses(Seams) {
 	Context := Seams.Has("redaction_context") ? Seams["redaction_context"].Call() : HealthCheck_RedactionContext()
-	Passes := Redact_Prepare(HealthCheck_Config()["redaction"], Context)
-	return (Text) => LogExport_ScrubText(LogExport_RedactJson(Text, Passes))
+	return Redact_Prepare(HealthCheck_Config()["redaction"], Context)
+}
+
+; A crash report is redacted while it is still one JSON document, then scrubbed
+; line by line like a log.
+_LogExport_CleanReport(Passes, Text) {
+	return LogExport_ScrubText(LogExport_RedactJson(Text, Passes))
+}
+
+; A log was written redacted by the logger, which does not know the
+; configuration folder: the names a user chose under it are masked here.
+_LogExport_CleanLog(Passes, Text) {
+	return Redact_ApplyPrepared(LogExport_ScrubText(Text), Passes)
 }
 
 ; Selects the archive in Explorer.
