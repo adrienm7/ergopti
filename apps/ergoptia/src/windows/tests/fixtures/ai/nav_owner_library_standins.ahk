@@ -79,14 +79,22 @@ _LNLB_Errors() {
 global KEYLAYOUT_NEUTRAL_STATE := "none"
 global _LNLB_Model := Map("name", "stub")
 
-DigitRow_BindingSource() => 0
-DigitRow_CaptureBinding(*) => 0
-NumberRowEffectiveMode() => "native"
+; The number row: its choice, what binds it and one binding per key.
+global _LNLB_Row10 := {Mode: () => "native", Factory: 0, Bind: (*) => 0}
+DigitRow_BindingSource() => _LNLB_Row10.Factory
+DigitRow_CaptureBinding(Factory, Scan) => _LNLB_Row10.Bind.Call(Factory, Scan)
+NumberRowEffectiveMode() => _LNLB_Row10.Mode.Call()
 _KLE_CanonicalSourceOwner(*) => 0
 KeylayoutEmulation_CaptureCanonicalSource() {
-	return Map("active", 1, "model", _LNLB_Model, "layout_name", "stub", "current", _LNLB_Always.Bind(), "read", _LNLB_Row.Bind())
+	return Map("active", 1, "model", _LNLB_Model, "layout_name", "stub", "current", _LNLB_IsCurrent.Bind(), "read", _LNLB_Read.Bind())
 }
-_LNLB_Always() => true
+; Whether the layout is still the captured one, and what reading it does besides.
+global _LNLB_Layout := {Current: true, OnRead: (*) => 0}
+_LNLB_IsCurrent() => _LNLB_Layout.Current
+_LNLB_Read(Args*) {
+	_LNLB_Layout.OnRead.Call()
+	return _LNLB_Row(Args*)
+}
 _LNLB_Row(Request, State, Scan, Shift) {
 	return Map("before_id", 0, "after_id", 0, "kind", 1, "output", Shift ? "A" : "a", "index", Shift, "keycode", 0, "scan", Scan)
 }
@@ -138,25 +146,35 @@ _LNLB_Critical(Body) {
 	finally Critical(Previous)
 }
 
-; Runs ``Body(Scope, Frame, Candidate)`` in a sealed registration frame.
-_LNLB_InFrame(Active, Body) {
+; Runs ``Body(Scope, Frame)`` in the registration frame the loader issues.
+_LNLB_InOpen(Body) {
 	global _LLM_NavEventOwnerTerminalRouteRefreshing
 	_LNLB_Critical(() => _LNLB_With(&_LLM_NavEventOwnerTerminalRouteRefreshing, true, Open))
 	Open() {
-		global _LLM_NavEventOwnerTerminalRouteGeneration
-		Scope := _LNLB_Loader("begin_frame"), Frame := Scope["frame"], Source := _LNLB_Source(Active)
-		try {
-			Scope["capture_digit_source"].Call()
-			_LLM_NavEventOwnerTerminalRouteGeneration += 1
-			Frame["generation"] := _LLM_NavEventOwnerTerminalRouteGeneration
-			Candidate := _LLM_NavEventOwnerTerminalRouteBuild(Source, Frame["generation"], Frame, Scope["guard"])
-			Frame["candidate"] := Candidate
-			Scope["seal_candidate"].Call()
-			_LLM_NavEventOwnerTerminalRegistrationAdvance(Frame, Candidate, Source)
-			_LLM_NavEventOwnerTerminalRegistrationRetain(Frame)
-			Body.Call(Scope, Frame, Candidate)
-		} finally _LNLB_Loader("close_scope", Scope)
+		Scope := _LNLB_Loader("begin_frame")
+		try Body.Call(Scope, Scope["frame"])
+		finally _LNLB_Loader("close_scope", Scope)
 	}
+}
+
+; Builds and seals the candidate of an open frame, as a refresh does.
+_LNLB_Seal(Scope, Frame, Active := 0) {
+	global _LLM_NavEventOwnerTerminalRouteGeneration
+	Source := _LNLB_Source(Active)
+	Scope["capture_digit_source"].Call()
+	_LLM_NavEventOwnerTerminalRouteGeneration += 1
+	Frame["generation"] := _LLM_NavEventOwnerTerminalRouteGeneration
+	Candidate := _LLM_NavEventOwnerTerminalRouteBuild(Source, Frame["generation"], Frame, Scope["guard"])
+	Frame["candidate"] := Candidate
+	Scope["seal_candidate"].Call()
+	_LLM_NavEventOwnerTerminalRegistrationAdvance(Frame, Candidate, Source)
+	_LLM_NavEventOwnerTerminalRegistrationRetain(Frame)
+	return Candidate
+}
+
+; Runs ``Body(Scope, Frame, Candidate)`` in a sealed registration frame.
+_LNLB_InFrame(Active, Body) {
+	_LNLB_InOpen((Scope, Frame) => Body.Call(Scope, Frame, _LNLB_Seal(Scope, Frame, Active)))
 }
 
 ; Registers a candidate through the library, as a refresh without a port does.

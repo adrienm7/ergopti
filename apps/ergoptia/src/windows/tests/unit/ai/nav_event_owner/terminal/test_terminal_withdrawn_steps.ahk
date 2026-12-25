@@ -29,7 +29,7 @@ class _LNWS_Port extends Map {
 
 ; Everything a foreign callback may change, each with the function that restores it.
 _LNWS_Change(Name) {
-	global KLE_Id, _LLM_NavEventOwnerTerminalRouteNextRecipe
+	global KLE_Id, _LLM_NavEventOwnerTerminalRouteNextRecipe, _LLM_NavEventOwnerTerminalRouteOwner
 	Replace(Target) {
 		Object.Prototype.DefineProp.Call(Target, "Call", {Call: (*) => 1})
 		return () => Object.Prototype.DeleteProp.Call(Target, "Call")
@@ -43,6 +43,9 @@ _LNWS_Change(Name) {
 		case "authority":
 			_LLM_NavEventOwnerTerminalRouteNextRecipe += 1
 			return _LNWS_RestoreRecipe
+		case "window":
+			_LLM_NavEventOwnerTerminalRouteOwner += 1
+			return _LNWS_RestoreWindow
 	}
 	throw ValueError("unknown change " . Name)
 }
@@ -55,6 +58,11 @@ _LNWS_RestoreLayout(Loaded) {
 _LNWS_RestoreRecipe() {
 	global _LLM_NavEventOwnerTerminalRouteNextRecipe
 	_LLM_NavEventOwnerTerminalRouteNextRecipe -= 1
+}
+
+_LNWS_RestoreWindow() {
+	global _LLM_NavEventOwnerTerminalRouteOwner
+	_LLM_NavEventOwnerTerminalRouteOwner -= 1
 }
 
 ; Refreshes while ``Change`` happens once at ``Boundary``: at its lookup, or
@@ -90,10 +98,12 @@ _LNWS_Refusals := Map(
 
 _LNWS_BoundaryCase(Boundary, Within, Change, Expected) {
 	global _LLM_NavEventOwnerTerminalRouteUnknown
-	State := _LNTR_PortState(), Refs := _LNQY_Globals()
+	State := _LNTR_PortState(), Refs := _LNQY_Globals(), Reads := 0
+	State.Port["terminal_route_source"] := (*) => (Reads += 1, _LNTR_Source(State))
 	AssertEqual(Expected, _LNWS_RefreshAcross(State, Boundary, Within, Change))
 	AssertTrue(_LLM_NavEventOwnerTerminalRouteUnknown is Map, "the uncertain frame is retained")
 	AssertEqual(0, %Refs["recipes"]%.Count, "no recipe is published")
+	AssertEqual(Boundary == "terminal_route_source" && !Within && Change != "authority" ? 0 : 1, Reads, "a withdrawn owner reads no source")
 	AssertEqual(Boundary == "register_terminal_routes" && Within ? 1 : 0, State.Calls.Length)
 }
 for _LNWS_Boundary in ["terminal_route_source", "register_terminal_routes"]
@@ -154,7 +164,8 @@ _LNWS_CaptureCase(Callback, Change, Expected) {
 	AssertTrue(_LLM_NavEventOwnerTerminalRouteUnknown is Map, "the frame waits for a stop")
 }
 for _LNWS_Callback in ["eligible", "capture"]
-	for _LNWS_Name, _LNWS_Refusal in Map("owner", _LNWS_Refusals["owner"], "canonical", _LNWS_Refusals["canonical"])
+	for _LNWS_Name, _LNWS_Refusal in Map("owner", _LNWS_Refusals["owner"], "canonical", _LNWS_Refusals["canonical"],
+			"window", "The terminal source changed during recipe capture.")
 		Test("terminal withdrawn step: " . _LNWS_Name . " while the layout answers " . _LNWS_Callback,
 			_LNQF_WithState.Bind(_LNWS_CaptureCase.Bind(_LNWS_Callback, _LNWS_Name, _LNWS_Refusal)))
 
