@@ -112,6 +112,7 @@ window.initData = function (data) {
 	if (data.strings) {
 		_strings = data.strings;
 		applyDomStrings();
+		window.tellNamedRegions();
 	}
 	Object.keys(FIELDS).forEach(function (name) {
 		const field = FIELDS[name];

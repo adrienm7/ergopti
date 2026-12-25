@@ -153,7 +153,7 @@
 	<h1 data-i18n="typing_trainer.title"></h1>
 	<p class="tr-lead" data-i18n="typing_trainer.intro"></p>
 </header>
-<section class="tr-settings" aria-labelledby="tr-settings-title">
+<section role="region" class="tr-settings" aria-labelledby="tr-settings-title">
 	<h2 id="tr-settings-title" class="tr-visually-hidden" data-i18n="typing_trainer.settings_title"></h2>
 	<fieldset class="tr-group">
 		<legend data-i18n="typing_trainer.exercise_legend"></legend>
@@ -212,7 +212,7 @@
 	</details>
 </section>
 <p id="tr-error" class="tr-error" role="alert" hidden></p>
-<section class="tr-stage" aria-labelledby="tr-typing-title">
+<section role="region" class="tr-stage" aria-labelledby="tr-typing-title">
 	<h2 id="tr-typing-title" class="tr-visually-hidden" data-i18n="typing_trainer.typing_title"></h2>
 	<dl class="tr-stats" id="tr-stats"></dl>
 	<label class="tr-typing" for="tr-input" data-geometry-intended="empty-room: keeps the height of the longest text so nothing moves from one text to the next"><strong class="tr-input-label" data-i18n="typing_trainer.input_label"></strong><kbd class="tr-text" id="tr-text" aria-hidden="true"><ins></ins><del></del><mark></mark></kbd></label>

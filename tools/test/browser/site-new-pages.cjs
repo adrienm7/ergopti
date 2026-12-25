@@ -357,6 +357,22 @@ async function exerciseKeyboardPackage(page, origin, basePath) {
 		assert.notEqual(await said(name), english[at], `The French page translates its ${name}`);
 }
 
+/**
+ * The chosen layer is cut by its own outlines: with the name of the hidden drawing it takes the
+ * place of, its hatching ran over the next keys (2026-12-25).
+ */
+async function expectOwnHatching(page, open) {
+	await open(ROUTE.layout);
+	const shown = page.locator('.layered .chosen .keyviz-dead-hatch').first();
+	await page.locator('.layer-choice select').first().selectOption('base');
+	await shown.waitFor({ state: 'visible' });
+	const twice = await page.evaluate(() => {
+		const ids = [...document.querySelectorAll('.layered [id]')].map(({ id }) => id);
+		return ids.filter((id, at) => ids.indexOf(id) !== at);
+	});
+	assert.deepEqual(twice, [], 'No drawing of the figure names a part as another does');
+}
+
 /** Phone: the tools stacked, the menu a popover that opens, closes and leads to a page. */
 async function exercisePhone(page, origin, basePath, viewport) {
 	const words = await siteWords();
@@ -382,6 +398,13 @@ async function exercisePhone(page, origin, basePath, viewport) {
 	await page.keyboard.press('Escape');
 	await lab.waitFor({ state: 'hidden' });
 	await page.locator('.menu-button').click();
+	await page.locator('.menu-close').click();
+	await lab.waitFor({ state: 'hidden' });
+	await page.mouse.wheel(0, viewport.height);
+	await page.waitForFunction(() => scrollY > 0);
+	const top = await page.evaluate(() => document.querySelector('.top').getBoundingClientRect().y);
+	assert.equal(top, 0, 'The header stays in reach once the page has scrolled');
+	await page.locator('.menu-button').click();
 	await Promise.all([page.waitForURL(origin + basePath + ROUTE.lab), lab.click()]);
 	// The Lab brings its own frame: it settles before it is left.
 	await page.waitForLoadState('networkidle');
@@ -389,6 +412,7 @@ async function exercisePhone(page, origin, basePath, viewport) {
 	await drawings.expectWholeKeyboard(page, open, ['/', ROUTE.layout]);
 	await drawings.expectSketches(page, open);
 	await expectWholeNames(page, origin, basePath);
+	await expectOwnHatching(page, open);
 }
 
 /**
@@ -409,6 +433,7 @@ async function exerciseFrame(page, origin, basePath, onOpen) {
 	await page.keyboard.press('Enter');
 	assert.equal((await focused()).id, 'content', 'The skip link leads to the content');
 	const firstLink = page.locator('#site-menu a').first();
+	const closing = page.locator('.menu-close');
 	assert.equal(await firstLink.isVisible(), false, 'A closed menu hides its links');
 	await page.focus('.menu-button');
 	await page.keyboard.press('Enter');
@@ -416,9 +441,9 @@ async function exerciseFrame(page, origin, basePath, onOpen) {
 	await onOpen();
 	await page.keyboard.press('Tab');
 	assert.equal(
-		await firstLink.evaluate((link) => link === document.activeElement),
+		await closing.evaluate((button) => button === document.activeElement),
 		true,
-		'The open menu is the next keyboard stop'
+		'The open menu is the next keyboard stop, its closing button first'
 	);
 	await page.keyboard.press('Escape');
 	await firstLink.waitFor({ state: 'hidden' });

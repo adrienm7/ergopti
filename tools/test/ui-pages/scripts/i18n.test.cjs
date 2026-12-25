@@ -86,6 +86,8 @@ async function boot(config = {}) {
 	};
 	if (events) document.dispatchEvent = (event) => dispatched.push(event.type);
 	window.setPageLocale = (code) => locales.push(code);
+	let told = 0;
+	window.tellNamedRegions = () => (told += 1);
 	const sandbox = {
 		window,
 		document,
@@ -109,7 +111,17 @@ async function boot(config = {}) {
 	vm.runInContext(source, vm.createContext(withMutant(sandbox)));
 	await settle();
 	const store = () => plain(window._i18n_strings ?? null);
-	return { window, document, fetched, warnings, locales, dispatched, listeners, store };
+	return {
+		window,
+		document,
+		fetched,
+		warnings,
+		locales,
+		dispatched,
+		listeners,
+		store,
+		told: () => told
+	};
 }
 
 /** Every attribute variant, the cascade order and what reaches the DOM. */
@@ -143,6 +155,7 @@ async function dom() {
 	assert.deepEqual(page.fetched, [url('fr'), url('en')]);
 	assert.deepEqual(page.locales, ['fr', 'fr']);
 	assert.deepEqual(page.dispatched, ['i18n:applied']);
+	assert.equal(page.told(), 1, 'the readers hear the regions the strings named');
 	assert.deepEqual(page.warnings, [
 		['[i18n] 4 key(s) unresolved after fr → en: lost, lost, lost, opt.y']
 	]);

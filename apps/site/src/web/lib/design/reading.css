@@ -439,8 +439,9 @@
 		.contents {
 			align-self: start;
 			border-block-end: 0;
-			inset-block-start: 1.5rem;
-			max-block-size: calc(100vh - 3rem);
+			/* Under the header, which stays at the top too. */
+			inset-block-start: 5rem;
+			max-block-size: calc(100vh - 6.5rem);
 			overflow-y: auto;
 			position: sticky;
 		}

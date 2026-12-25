@@ -373,6 +373,7 @@ window.initData = hostCallback(function (data) {
 	_os = data.os || _os;
 	_defaults = Object.assign(_defaults, data.defaults || {});
 	applyDomStrings();
+	window.tellNamedRegions();
 	_doc = checkedDoc(data.doc);
 	_thumbnails = data.thumbnails || {};
 	render();
