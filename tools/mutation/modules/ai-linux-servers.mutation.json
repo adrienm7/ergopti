@@ -551,6 +551,279 @@
 			"original": "false",
 			"replacement": "true",
 			"reason": "cold is only read when explicit is false."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/install_error_messages.lua",
+			"source": "return M.for_result({ ok = false, error = result.error, install_failure = evidence })",
+			"original": "false",
+			"replacement": "true",
+			"reason": "for_result reads only install_failure; the ok flag is never looked at."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/install_files.lua",
+			"source": "if not available then native = nil end",
+			"original": "not available",
+			"replacement": "false",
+			"reason": "Without luv the value left is an error string, which offers none of the native calls, so the same refusal follows."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/install_files.lua",
+			"source": "if not available then native = nil end",
+			"original": "native = nil",
+			"replacement": "do end",
+			"reason": "Without luv the value left is an error string, which offers none of the native calls, so the same refusal follows."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/install_files.lua",
+			"source": "if type(path) ~= \"string\" or path:sub(1, 1) ~= \"/\" or path:find(\"\\0\", 1, true) then return false end",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The first character was just checked to be a slash, so a NUL cannot stand there."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/install_files.lua",
+			"source": "if type(path) ~= \"string\" or path:sub(1, 1) ~= \"/\" or path:find(\"\\0\", 1, true) then return false end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The searched text has no pattern characters, so the plain and pattern searches find the same place."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/install_files.lua",
+			"source": "or path:sub(#parent + 2):find(\"/\", 1, true) then",
+			"original": "2",
+			"replacement": "3",
+			"reason": "The path is already known to start with the parent and the prefix, so the characters skipped can never be a slash."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/install_files.lua",
+			"source": "or path:sub(#parent + 2):find(\"/\", 1, true) then",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The path is already known to start with the parent and the prefix, so the characters skipped can never be a slash."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/install_files.lua",
+			"source": "or path:sub(#parent + 2):find(\"/\", 1, true) then",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The searched text has no pattern characters, so the plain and pattern searches find the same place."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/install_files.lua",
+			"source": "or name:find(\"/\", 1, true) or name:find(\"\\0\", 1, true) then return false end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The searched text has no pattern characters, so the plain and pattern searches find the same place."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/install_files.lua",
+			"source": "descriptors[descriptor] = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The table is only walked with pairs, which visits a key whatever its value."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/install_files.lua",
+			"source": "if type(asset.sha256) ~= \"string\" or #asset.sha256 ~= 64 or #tostring(digest) ~= 64",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Once the two digests are equal both lengths are equal, and unequal digests are refused by the next operand."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/install_resolver.lua",
+			"source": "if not available then native = nil end",
+			"original": "not available",
+			"replacement": "false",
+			"reason": "Without luv the value left is an error string, which offers none of the native calls, so the same refusal follows."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/install_resolver.lua",
+			"source": "if not available then native = nil end",
+			"original": "native = nil",
+			"replacement": "do end",
+			"reason": "Without luv the value left is an error string, which offers none of the native calls, so the same refusal follows."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/install_resolver.lua",
+			"source": "for _, field in ipairs({ \"uid\", \"gid\", \"mode\", \"dev\", \"ino\", \"type\" }) do",
+			"original": "\"type\"",
+			"replacement": "\"\"",
+			"reason": "A snapshot is only taken of a directory, so both types are always equal."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/install_resolver.lua",
+			"source": "if not path then return nil, \"ollama_release_unreadable\" end",
+			"original": "nil, \"ollama_release_unreadable\"",
+			"replacement": "nil",
+			"reason": "An unread release without a reason falls back to this same reason in the caller."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/install_resolver.lua",
+			"source": "if status ~= \"ok\" or type(data) ~= \"string\" then return nil, \"ollama_release_unreadable\" end",
+			"original": "nil, \"ollama_release_unreadable\"",
+			"replacement": "nil",
+			"reason": "An unread release without a reason falls back to this same reason in the caller."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/warmup.lua",
+			"source": "local _generation = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The generation is only compared for equality, so the value stays unique."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/warmup.lua",
+			"source": "local _failed = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "schedule resets the failed flag before anything reads it."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/warmup.lua",
+			"source": "if generation ~= _generation then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The only caller that reads the result passes the current generation, so this branch is never taken for it."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/warmup.lua",
+			"source": "_generation = _generation + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "The generation is only compared for equality, so the value stays unique."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/warmup.lua",
+			"source": "_generation = _generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The generation is only compared for equality, so the value stays unique."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/warmup.lua",
+			"source": "_ready_key, _chain_key, _failed = nil, nil, false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "After stop the old callbacks are stale, and the next schedule resets the flag."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/warmup.lua",
+			"source": "if not _ports then return true end",
+			"original": "not _ports",
+			"replacement": "false",
+			"reason": "Without ports there is no timer and no request, so the function answers true either way."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/ports.lua",
+			"source": "finish(nil, program .. \": \" .. cause)",
+			"original": "\": \"",
+			"replacement": "\"\"",
+			"reason": "The only caller of run ignores the cause of the failure."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/ports.lua",
+			"source": "finish(result.stdout or \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "parse_ss finds no listener in either text."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/ports.lua",
+			"source": "if admitted ~= true then finish(nil, program .. \" was not admitted\") end",
+			"original": "\" was not admitted\"",
+			"replacement": "\"\"",
+			"reason": "The only caller of run ignores the cause of the failure."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/ports.lua",
+			"source": "local read_ok, raw = pcall(file.read, file, limit + (require_complete and 1 or 0))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Both callers require a complete read, and an over long read is refused by the length check."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/ports.lua",
+			"source": "local read_ok, raw = pcall(file.read, file, limit + (require_complete and 1 or 0))",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Both callers require a complete read, and an over long read is refused by the length check."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/ports.lua",
+			"source": "tokens[#tokens + 1] = token",
+			"original": "1",
+			"replacement": "2",
+			"reason": "LuaJIT keeps every token referenced, so no entry is dropped."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/owned_timer.lua",
+			"source": "local op={started=false};local handle,state,cancelled,listeners=nil,'acquiring',false,{}",
+			"original": "'acquiring'",
+			"replacement": "\"\"",
+			"reason": "The state is overwritten before anything reads it, or the acquiring flag already covers it."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/owned_timer.lua",
+			"source": "local acquiring,early=false,false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Nothing can reach retire before acquiring is assigned."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/owned_timer.lua",
+			"source": "if state=='closed' then return end",
+			"original": "'closed'",
+			"replacement": "\"\"",
+			"reason": "A second settle only walks a listener list that is already empty."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/owned_timer.lua",
+			"source": "if state=='closed' then return end",
+			"original": "state=='closed'",
+			"replacement": "false",
+			"reason": "A second settle only walks a listener list that is already empty."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/owned_timer.lua",
+			"source": "local pending=listeners;listeners={}",
+			"original": "listeners={}",
+			"replacement": "do end",
+			"reason": "The closed guard above prevents a second walk of the listeners."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/owned_timer.lua",
+			"source": "if acquiring or state=='acquiring' or state=='unknown' then return false end",
+			"original": "'acquiring'",
+			"replacement": "\"\"",
+			"reason": "The operation is not exposed during acquisition, so retire cannot run then."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/owned_timer.lua",
+			"source": "if acquiring or state=='acquiring' or state=='unknown' then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The operation is not exposed during acquisition, so retire cannot run then."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/owned_timer.lua",
+			"source": "state='open';op.cleanup_error='native_timer_close_pending'",
+			"original": "'open'",
+			"replacement": "\"\"",
+			"reason": "cancelled is already true whenever this runs, and retire treats both states alike."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/owned_timer.lua",
+			"source": "if not ok then state='unknown';op.cleanup_error='native_timer_acquisition_unknown'",
+			"original": "state='unknown'",
+			"replacement": "do end",
+			"reason": "The state stays acquiring, which retire refuses in the same way."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/owned_timer.lua",
+			"source": "if handle then if cancelled then retire()elseif early then fired()end end",
+			"original": "handle",
+			"replacement": "true",
+			"reason": "With no handle, both cancelled and early are false."
 		}
 	]
 }

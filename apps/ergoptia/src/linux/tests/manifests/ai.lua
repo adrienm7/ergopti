@@ -7,6 +7,10 @@
 --- ==============================================================================
 
 return {
+	"tests.unit.ai.engine.local_servers.test_owned_timer_mutation",
+	"tests.unit.ai.engine.local_servers.test_ports_report_mutation",
+	"tests.unit.ai.engine.local_servers.test_warmup_chain_mutation",
+	"tests.unit.ai.engine.local_servers.test_warmup_report_mutation",
 	"tests.unit.ai.engine.local_servers.test_inventory_proof_mutation",
 	"tests.unit.ai.engine.local_servers.test_model_download_window_mutation",
 	"tests.unit.ai.engine.local_servers.test_owner_late_retirement_mutation",
