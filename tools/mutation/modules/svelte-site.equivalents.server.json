@@ -215,5 +215,19 @@
 		"mutator": "ArrayDeclaration",
 		"replacement": "[\"Stryker was here\"]",
 		"reason": "The string names no scheme, so it resolves to nothing and the filter drops it."
+	},
+	{
+		"file": "apps/site/src/web/lib/server/learn-figures.server.js",
+		"source": "})).filter(({ from, to }) => /^\\p{Lu}$/u.test(from ?? '') && to !== undefined);",
+		"mutator": "StringLiteral",
+		"replacement": "\"Stryker was here!\"",
+		"reason": "The fallback is only tested against /^\\p{Lu}$/u: a sentence is refused as the empty string is."
+	},
+	{
+		"file": "apps/site/src/web/lib/server/learn-figures.server.js",
+		"source": "({ letter }) => VOWEL.test((letter ?? '').normalize('NFD'))",
+		"mutator": "StringLiteral",
+		"replacement": "\"Stryker was here!\"",
+		"reason": "The fallback is only tested against the vowel pattern: a sentence is refused as the empty string is."
 	}
 ]
