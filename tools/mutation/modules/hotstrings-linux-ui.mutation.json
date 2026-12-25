@@ -1,0 +1,15 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "linux",
+			"mutate": ["{ergoptia.linux}/hotstrings/ui/**/*.lua"],
+			"tests": [
+				"{ergoptia.linux}/tests/unit/hotstrings/ui/**/*.lua",
+				"{ergoptia.linux}/tests/unit/hotstrings/engine/menu/**/*.lua",
+				"{ergoptia.linux}/tests/unit/menu/hotstrings/**/*.lua"
+			]
+		}
+	],
+	"equivalents": []
+}
