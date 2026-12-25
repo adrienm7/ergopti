@@ -21,15 +21,13 @@ local M = {}
 local NativePath = require("core.fs.engine.native_path")
 
 local PRIVATE_MODE = tonumber("600", 8)
-local O_RDONLY, O_WRONLY, O_CREAT, O_EXCL = 0, 1, 64, 128
-
-local _libc = nil
+local O_RDONLY = 0
+local CREATE_NEW = 193 -- O_WRONLY + O_CREAT + O_EXCL
 
 --- The libc primitives. Names of this module alone: evdev_reader and uinput_writer declare
 --- open() without its mode argument, and a second declaration of the same name
 --- is refused.
 local function libc()
-	if _libc then return _libc end
 	local ffi = require("ffi")
 	ffi.cdef([[
 		int ergopti_private_file_open(const char *pathname, int flags, int mode) __asm__("open");
@@ -37,8 +35,7 @@ local function libc()
 		int ergopti_private_file_close(int fd) __asm__("close");
 		int ergopti_private_file_fsync(int fd) __asm__("fsync");
 	]])
-	_libc = ffi.C
-	return _libc
+	return ffi.C
 end
 
 --- Creates a new private file and waits until its bytes are on disk.
@@ -47,7 +44,7 @@ end
 --- @return boolean ok, string|nil reason
 function M.create(path, text)
 	local C = libc()
-	local fd = C.ergopti_private_file_open(path, O_WRONLY + O_CREAT + O_EXCL, PRIVATE_MODE)
+	local fd = C.ergopti_private_file_open(path, CREATE_NEW, PRIVATE_MODE)
 	if fd < 0 then return false, "cannot create " .. path end
 	local written = tonumber(C.ergopti_private_file_write(fd, text, #text))
 	local synced = C.ergopti_private_file_fsync(fd)
@@ -76,7 +73,7 @@ function M.replace(path, text)
 	-- The rename itself is durable only once the folder is. Some network file
 	-- systems refuse to sync a folder; the new text is already in place then.
 	local C = libc()
-	local folder = C.ergopti_private_file_open(NativePath.dirname(path) or ".", O_RDONLY, 0)
+	local folder = C.ergopti_private_file_open(NativePath.dirname(path) or ".", O_RDONLY, PRIVATE_MODE)
 	if folder >= 0 then
 		C.ergopti_private_file_fsync(folder)
 		C.ergopti_private_file_close(folder)

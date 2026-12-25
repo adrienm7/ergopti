@@ -23,7 +23,8 @@ local TOKEN_PREFIX, TOKEN_BYTES = "ERGOPTI_SQL_ACK_", 16
 -- /dev/urandom, opened on the first token.
 local _random = nil
 
---- Draws one token absent from the script.
+--- Draws one token absent from the script. It holds letters, digits and
+--- underscores only, so it can be searched as it is.
 --- @param script string Complete SQL script.
 --- @return string token
 function M.draw_token(script)
@@ -35,7 +36,7 @@ function M.draw_token(script)
 		local bytes = _random:read(TOKEN_BYTES)
 		if type(bytes) ~= "string" or #bytes ~= TOKEN_BYTES then error("sqlite frame: /dev/urandom read failed", 0) end
 		local token = TOKEN_PREFIX .. (bytes:gsub(".", function(c) return string.format("%02x", c:byte()) end))
-		if not script:find(token, 1, true) then return token end
+		if not script:find(token) then return token end
 	end
 end
 
@@ -58,7 +59,7 @@ function M.split(output, token)
 	local ack = token .. "\n"
 	local first = output:sub(1, #ack) == ack and 1 or nil
 	if not first then
-		local newline = output:find("\n" .. ack, 1, true)
+		local newline = output:find("\n" .. ack)
 		first = newline and newline + 1
 	end
 	if not first then return nil end

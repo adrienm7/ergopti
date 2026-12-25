@@ -107,7 +107,7 @@ end
 --- @param path string Validated path.
 --- @return boolean
 local function path_test(flag, path)
-	local result = os.execute("test " .. flag .. " " .. require("core.text.engine.utils_core").shell_quote(path) .. " 2>/dev/null")
+	local result = os.execute("test " .. flag .. " " .. require("core.text.engine.utils_core").shell_quote(path))
 	return result == true or result == 0
 end
 
@@ -134,11 +134,11 @@ end
 --- @param path string Path to the source.
 --- @return string|nil bytes Complete source only after both operations acknowledge.
 function M.read_source(path)
-	local opened, stream = pcall(M.open_source, path)
-	if not opened or not stream then return nil end
+	-- A source that did not open has no stream to read, so the read refuses.
+	local _, stream = pcall(M.open_source, path)
 	local read, bytes = pcall(function() return stream:read("*a") end)
-	local closed, acknowledged = pcall(function() return stream:close() end)
-	if not read or type(bytes) ~= "string" or not closed or acknowledged ~= true then return nil end
+	local _, acknowledged = pcall(function() return stream:close() end)
+	if not read or type(bytes) ~= "string" or acknowledged ~= true then return nil end
 	return bytes
 end
 

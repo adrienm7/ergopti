@@ -18,9 +18,9 @@ M.creation_mask = Policy.creation_mask
 --- Selects actual descriptor primitives without importing an unavailable runtime.
 --- LuaJIT's FFI preserves the public synchronous SQLite reader without luv.
 local function native_backend()
-	local loaded, uv = pcall(require, "luv")
+	local _, uv = pcall(require, "luv")
 	local names = { "fs_open", "fs_fstat", "fs_lstat", "fs_stat", "fs_fchmod", "fs_close", "fs_realpath" }
-	if loaded and type(uv) == "table" then
+	if type(uv) == "table" then
 		local operations, complete = {}, true
 		for _, name in ipairs(names) do operations[name] = uv[name]; complete = complete and type(uv[name]) == "function" end
 		if complete then return operations end
@@ -49,18 +49,18 @@ local function native_backend()
 	if not supported then return nil end
 	local AT_FDCWD, AT_EMPTY_PATH, AT_SYMLINK_NOFOLLOW = -100, 4096, 256
 	local STATX_TYPE, STATX_INO, S_IFREG = 1, 256, 32768
+	--- libuv's refusal of an absent file; the callers ask nothing else of an errno.
 	local function failure()
-		local errno = ffi.errno()
-		return nil, "private SQLite native operation refused", errno == 2 and "ENOENT" or errno
+		return nil, nil, ffi.errno() == 2 and "ENOENT" or nil
 	end
 	local function metadata(descriptor, path, flags)
 		local record = ffi.new("struct ergopti_private_statx")
-		assert(ffi.sizeof(record) == 256 and ffi.offsetof("struct ergopti_private_statx", "mode") == 28,
-			"unexpected private SQLite statx layout")
-		if statx(descriptor, path, flags, STATX_TYPE + STATX_INO, record) ~= 0 then return failure() end
+		-- Another compiler's layout would be read at the wrong offsets.
+		assert(ffi.sizeof(record) == 256 and ffi.offsetof("struct ergopti_private_statx", "mode") == 28)
+		if statx(descriptor, path, flags, STATX_TYPE + STATX_INO, record) ~= 0 then return nil end
 		local mask, mode = tonumber(record.mask), tonumber(record.mode)
 		if mask % 2 ~= 1 or math.floor(mask / STATX_INO) % 2 ~= 1 then return nil end
-		return { type = mode - mode % 4096 == S_IFREG and "file" or "other", mode = mode,
+		return { type = mode - mode % 4096 == S_IFREG and "file" or nil, mode = mode,
 			ino = tostring(record.inode), dev = tostring(record.dev_major) .. ":" .. tostring(record.dev_minor) }
 	end
 	return {
@@ -72,8 +72,8 @@ local function native_backend()
 		fs_fstat = function(descriptor) return metadata(descriptor, "", AT_EMPTY_PATH) end,
 		fs_lstat = function(path) return metadata(AT_FDCWD, path, AT_SYMLINK_NOFOLLOW) end,
 		fs_stat = function(path) return metadata(AT_FDCWD, path, 0) end,
-		fs_fchmod = function(descriptor, mode) if ffi.C.ergopti_private_fchmod(descriptor, mode) == 0 then return true end; return failure() end,
-		fs_close = function(descriptor) if ffi.C.ergopti_private_close(descriptor) == 0 then return true end; return failure() end,
+		fs_fchmod = function(descriptor, mode) return ffi.C.ergopti_private_fchmod(descriptor, mode) == 0 end,
+		fs_close = function(descriptor) return ffi.C.ergopti_private_close(descriptor) == 0 end,
 		fs_realpath = function(path)
 			local buffer = ffi.new("char[4096]") -- Linux PATH_MAX, including the terminator.
 			if ffi.C.ergopti_private_realpath(path, buffer) == nil then return failure() end

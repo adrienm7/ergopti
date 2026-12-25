@@ -68,18 +68,18 @@ local _installed_refusals_reported = {}
 --- Native cwd queries also preserve legal newline bytes in directory names.
 --- @return string|nil
 function M.current_directory()
-	local ok_uv, uv = pcall(require, "luv")
-	if ok_uv and type(uv.cwd) == "function" then
+	local _, uv = pcall(require, "luv")
+	if type(uv.cwd) == "function" then
 		local ok, cwd = pcall(uv.cwd)
 		if ok and type(cwd) == "string" and cwd ~= "" then return cwd end
 	end
-	local ok_ffi, ffi = pcall(require, "ffi")
-	if ok_ffi and ffi.os ~= "Windows" then
+	local asked, cwd = pcall(function()
+		local ffi = require("ffi")
 		pcall(ffi.cdef, "char *getcwd(char *buf, size_t size);")
-		local buf = ffi.new("char[?]", 4096)
-		local ok, res = pcall(function() return ffi.C.getcwd(buf, 4096) end)
-		if ok and res ~= nil then return ffi.string(buf) end
-	end
+		local buf = ffi.new("char[4096]") -- Linux PATH_MAX, including the terminator.
+		return ffi.C.getcwd(buf, ffi.sizeof(buf)) ~= nil and ffi.string(buf)
+	end)
+	if asked and cwd then return cwd end
 	local ok, pipe = pcall(io.popen, "pwd 2>/dev/null")
 	if not ok or not pipe then return nil end
 	local out = (pipe:read("*a") or "")

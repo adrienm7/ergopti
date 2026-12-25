@@ -48,7 +48,7 @@ local CDEF = [[
 function M.is_private(user, group, accounts)
 	if type(user) ~= "table" or type(group) ~= "table" or type(accounts) ~= "table"
 		or type(user.name) ~= "string" or user.name == "" or type(user.gid) ~= "number"
-		or type(group.gid) ~= "number" or type(group.members) ~= "table" then return false end
+		or type(group.members) ~= "table" then return false end
 	if group.name ~= user.name or group.gid ~= user.gid then return false end
 	for _, member in ipairs(group.members) do
 		if member ~= user.name then return false end
@@ -62,13 +62,14 @@ end
 
 --- Reads the account facts of the current user from the system databases.
 --- @param gid number The group under test.
---- @return table|nil user, table|nil group, table|nil accounts
+--- @return any user, table|nil group, table|nil accounts Facts is_private() refuses
+---   when the databases could not be read.
 local function system_facts(gid)
-	local loaded, ffi = pcall(require, "ffi")
-	if not loaded then return nil end
+	local _, ffi = pcall(require, "ffi")
 	-- The declarations are process-wide: another instance may own them already.
+	-- Without FFI neither can be asked for, and the group stays unproven.
 	if not pcall(ffi.typeof, "struct ergopti_upg_group") and not pcall(ffi.cdef, CDEF) then return nil end
-	local read, user, group, accounts = pcall(function()
+	return select(2, pcall(function()
 		local C = ffi.C
 		local entry = C.ergopti_upg_getpwuid(C.getuid())
 		if entry == nil or entry.pw_name == nil then return nil end
@@ -86,16 +87,14 @@ local function system_facts(gid)
 		local account = C.getpwent()
 		while account ~= nil do
 			known[#known + 1] = {
-				name = account.pw_name ~= nil and ffi.string(account.pw_name) or "",
+				name = account.pw_name ~= nil and ffi.string(account.pw_name),
 				uid = tonumber(account.pw_uid), gid = tonumber(account.pw_gid),
 			}
 			account = C.getpwent()
 		end
 		C.endpwent()
 		return me, team, known
-	end)
-	if not read then return nil end
-	return user, group, accounts
+	end))
 end
 
 --- Whether `gid` is the current user's private group, from the system databases.
@@ -103,9 +102,7 @@ end
 --- @return boolean
 function M.is_current_user_private(gid)
 	if type(gid) ~= "number" or gid < 0 or gid % 1 ~= 0 then return false end
-	local user, group, accounts = system_facts(gid)
-	if not user then return false end
-	return M.is_private(user, group, accounts)
+	return M.is_private(system_facts(gid))
 end
 
 return M
