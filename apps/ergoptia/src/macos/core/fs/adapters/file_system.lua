@@ -40,6 +40,8 @@ local _temp_sequence = 0
 local STAGING_LOCK_SUFFIX = ".ergoptiplus-stage-lock"
 local STAGING_PAYLOAD_NAME = "payload"
 local ENOENT_ERROR_CODE = 2
+-- How a read names a folder of its path that does not exist.
+local MISSING_PREFIX = "missing path prefix: "
 local MAX_SYMLINK_HOPS = 32
 local MAX_STAGING_RESERVATION_ATTEMPTS = 64
 local COPY_BIN = "/bin/cp"
@@ -667,7 +669,7 @@ local function classify_read_path(path)
 			if attributes_err ~= nil then return nil, "error", attributes_err, chain end
 			if attributes == nil then
 				if index < #components then
-					return nil, "error", "missing path prefix: " .. prefix, chain
+					return nil, "error", MISSING_PREFIX .. prefix, chain
 				end
 				if final_link_requires_target then
 					return nil, "error", "dangling final symlink resolves to: " .. prefix, chain
@@ -839,6 +841,24 @@ function M.read_with_status(path, on_error, max_bytes)
 		return nil, "error", revalidate_err
 	end
 	return content, "ok"
+end
+
+--- Reads a file that another program may never have written: a missing folder
+--- proves it absent, as a missing file does. read_with_status() keeps the two
+--- apart for a caller that goes on to create the file, and logs the first as an
+--- error. Every other failure is logged here.
+--- @param path string Absolute path to the file.
+--- @return string|nil content
+--- @return string status `ok`, `absent`, or `error`.
+--- @return string|nil detail
+function M.read_optional(path)
+	local failed_step = nil
+	local content, status, detail = M.read_with_status(path, function(step) failed_step = step end)
+	if status ~= "error" then return content, status, detail end
+	if type(detail) == "string" and detail:find(MISSING_PREFIX, 1, true) == 1 then return nil, "absent" end
+	Logger.error(LOG, "read_optional(): cannot read '%s' (%s) — %s", tostring(path), tostring(failed_step),
+		tostring(detail))
+	return nil, "error", detail
 end
 
 --- Reads at most max_bytes from a regular file without trusting an earlier stat.
