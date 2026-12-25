@@ -117,7 +117,7 @@ local PROCESS_DECLARATIONS = {
 local function declare(ffi, declarations)
 	for _, declaration in ipairs(declarations) do
 		local ok, err = pcall(ffi.cdef, declaration)
-		if not ok and not tostring(err):find("redefin", 1, true) then error(err, 0) end
+		if not ok and not tostring(err):find("redefin") then error(err, 0) end
 	end
 end
 
@@ -165,10 +165,11 @@ end
 
 
 
---- Creates the report file of a pasted payload; nil without one.
+--- Creates the report file of a pasted payload; nil without one. detach()
+--- replaces the three standard descriptors, which cannot hold it.
 local function open_report(ffi, path)
-	local fd = path and ffi.C.open(path, REPORT_FLAGS, ffi.cast("int", REPORT_MODE)) or -1
-	return fd >= 0 and fd or nil
+	local fd = path and ffi.C.open(path, REPORT_FLAGS, ffi.cast("int", REPORT_MODE))
+	return fd and fd > 2 and fd or nil
 end
 
 
@@ -221,7 +222,7 @@ local function client_id_span(ffi, x11, display, window)
 	local record = ffi.cast("ErgoptiOwnerDisplay *", display)
 	if record.fd ~= x11.XConnectionNumber(display) then return nil end
 	local base, span = tonumber(record.resource_base), tonumber(record.resource_mask) + 1
-	if span < 2 or select(1, math.frexp(span)) ~= 0.5 or base % span ~= 0 then return nil end
+	if span < 2 or math.frexp(span) ~= 0.5 then return nil end
 	return tonumber(window) - tonumber(window) % span == base and span or nil
 end
 
@@ -232,7 +233,6 @@ end
 --- @return integer exit code (only on failure or probe; serving never returns).
 local function run_x11(soname, targets, report_path)
 	local ffi = require("ffi")
-	declare(ffi, PROCESS_DECLARATIONS)
 	declare(ffi, X11_DECLARATIONS)
 	local loaded, x11 = pcall(ffi.load, soname)
 	if not loaded then return EXIT_UNAVAILABLE end
@@ -311,11 +311,12 @@ local function run_x11(soname, targets, report_path)
 		local property = request.property ~= NONE and request.property or request.target
 		local target = request.target
 		if target == atom_targets then
-			local list = ffi.new("long[?]", #served + 2)
+			local count = #served + 2
+			local list = ffi.new("long[?]", count)
 			list[0], list[1] = atom_targets, atom_timestamp
 			for index, id in ipairs(served) do list[index + 1] = id end
 			x11.XChangeProperty(display, request.requestor, property, XA_ATOM, 32, PROP_MODE_REPLACE,
-				ffi.cast("const unsigned char *", list), #served + 2)
+				ffi.cast("const unsigned char *", list), count)
 			return answer(request, property)
 		end
 		if target == atom_timestamp then
@@ -400,40 +401,36 @@ local WAYLAND_DECLARATIONS = {
 --- @param ffi table
 --- @param family table One DATA_CONTROL_PROTOCOLS entry.
 --- @param seat_interface cdata wl_seat_interface.
---- @param anchor table Keeps every C object alive for the process lifetime.
+--- @param anchor table Set that keeps every C object alive for the process lifetime.
 --- @return table { manager, source, device, offer } interface pointers.
 local function build_interfaces(ffi, family, seat_interface, anchor)
-	local function str(text)
-		local buffer = ffi.new("char[?]", #text + 1, text)
-		anchor[#anchor + 1] = buffer
-		return buffer
+	local function kept(object)
+		anchor[object] = true
+		return object
 	end
 	local names = { "manager", "source", "device", "offer" }
 	local interfaces = {}
 	for _, name in ipairs(names) do
-		interfaces[name] = ffi.new("struct wl_interface[1]")
-		anchor[#anchor + 1] = interfaces[name]
+		interfaces[name] = kept(ffi.new("struct wl_interface[1]"))
 	end
 	local function types(list)
-		local array = ffi.new("const struct wl_interface *[?]", math.max(#list, 1))
+		local array = kept(ffi.new("const struct wl_interface *[?]", #list))
 		for index, value in ipairs(list) do array[index - 1] = value end
-		anchor[#anchor + 1] = array
 		return array
 	end
 	local function messages(list)
-		local array = ffi.new("struct wl_message[?]", math.max(#list, 1))
+		local array = kept(ffi.new("struct wl_message[?]", #list))
 		for index, message in ipairs(list) do
-			array[index - 1].name = str(message[1])
-			array[index - 1].signature = str(message[2])
+			array[index - 1].name = kept(message[1])
+			array[index - 1].signature = kept(message[2])
 			array[index - 1].types = types(message[3] or {})
 		end
-		anchor[#anchor + 1] = array
 		return array, #list
 	end
 	local null = ffi.cast("const struct wl_interface *", nil)
 	local m, s, d, o = interfaces.manager, interfaces.source, interfaces.device, interfaces.offer
 	local function fill(target, interface_name, requests, events)
-		target[0].name = str(interface_name)
+		target[0].name = kept(interface_name)
 		target[0].version = family.version
 		target[0].methods, target[0].method_count = messages(requests)
 		target[0].events, target[0].event_count = messages(events)
@@ -461,7 +458,6 @@ end
 --- @return integer exit code (only on failure or probe; serving never returns).
 local function run_wayland(soname, targets, report_path)
 	local ffi = require("ffi")
-	declare(ffi, PROCESS_DECLARATIONS)
 	declare(ffi, WAYLAND_DECLARATIONS)
 	local loaded, wl = pcall(ffi.load, soname)
 	if not loaded then return EXIT_UNAVAILABLE end
@@ -469,6 +465,7 @@ local function run_wayland(soname, targets, report_path)
 		"extern const struct wl_interface wl_seat_interface;" })
 	local display = wl.wl_display_connect(nil)
 	if display == nil then return EXIT_UNAVAILABLE end
+	-- What the library keeps pointers to and no local of this function holds.
 	local anchor = {}
 
 	local registry_interface = ffi.cast("const struct wl_interface *", wl.wl_registry_interface)
@@ -485,7 +482,6 @@ local function run_wayland(soname, targets, report_path)
 		end)
 	local on_global_remove = ffi.cast("void (*)(void *, void *, uint32_t)", function() end)
 	local registry_listener = ffi.new("void *[2]", { ffi.cast("void *", on_global), ffi.cast("void *", on_global_remove) })
-	anchor[#anchor + 1] = { on_global, on_global_remove, registry_listener }
 	wl.wl_proxy_add_listener(registry, registry_listener, nil)
 	if wl.wl_display_roundtrip(display) < 0 then return EXIT_UNAVAILABLE end
 
@@ -499,21 +495,18 @@ local function run_wayland(soname, targets, report_path)
 
 	local interfaces = build_interfaces(ffi, family, seat_interface, anchor)
 	local function bind(global, interface, version)
-		local name = ffi.new("char[?]", #ffi.string(interface.name) + 1, ffi.string(interface.name))
-		anchor[#anchor + 1] = name
-		local args = ffi.new("union wl_argument[4]")
-		args[0].u, args[1].s, args[2].u, args[3].n = global.name, name, version, 0
+		local args = ffi.new("union wl_argument[4]") -- The new object's id, last, stays 0.
+		args[0].u, args[1].s, args[2].u = global.name, interface.name, version
 		return wl.wl_proxy_marshal_array_constructor_versioned(registry, 0, args, interface, version)
 	end
 	local manager = bind(globals[family.manager], interfaces.manager, family.version)
 	local seat = bind(globals.wl_seat, seat_interface, 1)
 	if manager == nil or seat == nil then return EXIT_SOFTWARE end
 
-	local create = ffi.new("union wl_argument[1]")
-	create[0].n = 0
+	local create = ffi.new("union wl_argument[1]") -- A new object's id is 0, here and below.
 	local source = wl.wl_proxy_marshal_array_constructor_versioned(manager, 0, create, interfaces.source, family.version)
 	local device_args = ffi.new("union wl_argument[2]")
-	device_args[0].n, device_args[1].o = 0, seat
+	device_args[1].o = seat
 	local device = wl.wl_proxy_marshal_array_constructor_versioned(manager, 1, device_args, interfaces.device,
 		family.version)
 	if source == nil or device == nil then return EXIT_SOFTWARE end
@@ -522,10 +515,8 @@ local function run_wayland(soname, targets, report_path)
 	local report_fd = nil
 	for _, target in ipairs(targets) do
 		by_mime[target.name] = target.data
-		local mime = ffi.new("char[?]", #target.name + 1, target.name)
-		anchor[#anchor + 1] = mime
 		local offer = ffi.new("union wl_argument[1]")
-		offer[0].s = mime
+		offer[0].s = target.name
 		wl.wl_proxy_marshal_array(source, 0, offer)
 	end
 	local on_send = ffi.cast("void (*)(void *, void *, const char *, int32_t)", function(_, _, mime, fd)
@@ -537,7 +528,6 @@ local function run_wayland(soname, targets, report_path)
 	end)
 	local on_cancelled = ffi.cast("void (*)(void *, void *)", function() cancelled = true end)
 	local source_listener = ffi.new("void *[2]", { ffi.cast("void *", on_send), ffi.cast("void *", on_cancelled) })
-	anchor[#anchor + 1] = { on_send, on_cancelled, source_listener }
 	wl.wl_proxy_add_listener(source, source_listener, nil)
 
 	local selection = ffi.new("union wl_argument[1]")
@@ -592,9 +582,8 @@ function M.run(argv)
 	return run_wayland(soname, targets, report_path)
 end
 
-if type(arg) == "table" and type(arg[0]) == "string"
-	and arg[0]:gsub("\\", "/"):match("([^/]+)$") == "owner_worker.lua" then
-	os.exit(M.run(arg))
-end
+-- Importing the owner serves nothing.
+local invoked_source = debug.getinfo(1, "S").source:gsub("^@", "")
+if type(arg) == "table" and arg[0] == invoked_source then os.exit(M.run(arg)) end
 
 return M
