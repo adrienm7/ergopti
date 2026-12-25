@@ -73,7 +73,6 @@ var LayoutComposer = (function () {
 	const ROW_FIELDS = ['order', 'edges'];
 
 	const NEUTRAL_STATE = 'none';
-	const ID_PATTERN = /^[a-z][a-z0-9_]*$/;
 	const MAX_OUTPUT_CODE_POINTS = 8;
 	const MAX_NAME_CODE_POINTS = 64;
 	const MAX_BASE_DEPTH = 8;
