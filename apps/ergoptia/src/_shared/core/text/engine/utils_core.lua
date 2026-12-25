@@ -17,11 +17,13 @@ local strict_utf8_lib = require("core.lifecycle.engine.compat.utf8")
 -- daemon run does not. Resolved once here rather than at each call site, and
 -- table-first so a 5.4 interpreter keeps using the modern spelling.
 local table_unpack = table.unpack or unpack
+-- table.pack is absent from the same builds; the count keeps nil arguments.
+local table_pack = table.pack or function(...) return { n = select("#", ...), ... } end
 --- MODULE: Text Utilities (Shared)
 --- DESCRIPTION:
 --- Platform-neutral UTF-8 string manipulation, advanced surgical diffing
 --- for AI text prediction, and complex case-conversion logic for hotstrings.
---- Shared across all Ergoptia drivers (Hammerspoon, Linux, and future platforms).
+--- Shared across all Ergopti+ drivers (Hammerspoon, Linux, and future platforms).
 --- Designed to fail safely (using pcall and type checks) even with malformed strings.
 ---
 --- FEATURES & RATIONALE:
@@ -65,31 +67,25 @@ function M.utf8_chars(s)
 end
 
 --- Calculates the length of a common prefix between two UTF-8 strings.
---- Walks both `utf8_lib.codes` iterators in lockstep, so no intermediate character
---- arrays are materialised — critical because this is called per expansion.
+--- Walks both iterators in lockstep, so no intermediate character arrays are
+--- materialised — critical because this is called per expansion.
 --- @param s1 string First string.
 --- @param s2 string Second string.
 --- @return number The length of the common prefix in characters.
 function M.get_common_prefix_utf8(s1, s2)
 	if type(s1) ~= "string" or type(s2) ~= "string" then return 0 end
-	if s1 == "" or s2 == "" then return 0 end
 
-	-- pcall the whole walk so malformed UTF-8 cannot surface as an error;
-	-- worst case we stop early and report whatever prefix was already agreed.
-	local ok, count = pcall(function()
-		local iter1, inv1, ctrl1 = utf8_lib.codes(s1)
-		local iter2, inv2, ctrl2 = utf8_lib.codes(s2)
-		local matched = 0
-		while true do
-			local p1, c1 = iter1(inv1, ctrl1)
-			local p2, c2 = iter2(inv2, ctrl2)
-			if not p1 or not p2 or c1 ~= c2 then break end
-			ctrl1, ctrl2 = p1, p2
-			matched = matched + 1
-		end
-		return matched
-	end)
-	return (ok and count) and count or 0
+	-- The strict decoder raises on the malformed byte itself where a native
+	-- iterator can raise one character early: every runtime reports the same
+	-- prefix, the one agreed before that byte.
+	local next1, next2 = strict_utf8_lib.codes(s1), strict_utf8_lib.codes(s2)
+	local matched = 0
+	while true do
+		local ok1, _, c1 = pcall(next1)
+		local ok2, _, c2 = pcall(next2)
+		if not (ok1 and ok2) or c1 == nil or c1 ~= c2 then return matched end
+		matched = matched + 1
+	end
 end
 
 --- Safely extracts a substring using UTF-8 character indexing.
@@ -100,8 +96,6 @@ end
 --- @param j number|nil The ending index.
 --- @return string The extracted substring.
 function M.utf8_sub(s, i, j)
-	if type(s) ~= "string" or s == "" then return "" end
-
 	local n = M.utf8_len(s)
 	local start_idx = tonumber(i) or 1
 	local end_idx   = tonumber(j) or n
@@ -110,11 +104,13 @@ function M.utf8_sub(s, i, j)
 	if start_idx < 0 then start_idx = n + start_idx + 1 end
 	if end_idx < 0 then end_idx = n + end_idx + 1 end
 
-	-- Clamp to bounds (end_idx may legitimately be 0 — empty-range signal — and
-	-- must not be snapped up to 1, which would silently return a one-char slice).
-	start_idx = math.max(1, math.min(start_idx, n))
+	-- Clamp to bounds like string.sub. end_idx may legitimately be 0 and start_idx
+	-- may lie past the last character: both signal an empty range, and snapping
+	-- either one into the text would silently return a one-char slice.
+	start_idx = math.max(1, start_idx)
 	end_idx   = math.max(0, math.min(end_idx, n))
 
+	-- A value that is not text has no character, so it ends here too.
 	if start_idx > end_idx then return "" end
 
 	-- Translate codepoint indices to byte offsets. start_byte is the first
@@ -123,16 +119,11 @@ function M.utf8_sub(s, i, j)
 	local ok_s, start_byte = pcall(utf8_lib.offset, s, start_idx)
 	if not ok_s or not start_byte then return "" end
 
-	local end_byte
-	if end_idx == n then
-		end_byte = #s
-	else
-		local ok_e, next_byte = pcall(utf8_lib.offset, s, end_idx + 1)
-		if not ok_e or not next_byte then return "" end
-		end_byte = next_byte - 1
-	end
+	if end_idx == n then return s:sub(start_byte) end
+	local ok_e, next_byte = pcall(utf8_lib.offset, s, end_idx + 1)
+	if not ok_e or not next_byte then return "" end
 
-	return s:sub(start_byte, end_byte)
+	return s:sub(start_byte, next_byte - 1)
 end
 
 --- Returns the longest complete UTF-8 prefix within a byte budget.
@@ -149,11 +140,8 @@ function M.utf8_byte_prefix(s, max_bytes)
 	if strict_utf8_lib.len(prefix) ~= nil then return prefix end
 	if strict_utf8_lib.len(s) == nil then return prefix end
 	local cut = #prefix
-	while cut > 0 do
-		local following = s:byte(cut + 1)
-		if not following or following < 0x80 or following > 0xBF then break end
-		cut = cut - 1
-	end
+	-- A valid text never opens with a continuation byte, so this stops there.
+	while s:find("^[\128-\191]", cut + 1) do cut = cut - 1 end
 	return s:sub(1, cut)
 end
 
@@ -214,7 +202,7 @@ end
 --- @return boolean True if the string ends with the suffix.
 function M.utf8_ends_with(s, suffix)
 	if type(s) ~= "string" or type(suffix) ~= "string" then return false end
-	if s == "" or suffix == "" then return false end
+	if suffix == "" then return false end
 
 	local n = M.utf8_len(suffix)
 	local ok, start_idx = pcall(utf8_lib.offset, s, -n)
@@ -226,8 +214,6 @@ end
 --- @param s string The input string.
 --- @return boolean True if high unicode characters are found.
 function M.contains_high_unicode(s)
-	if type(s) ~= "string" then return false end
-
 	local found = false
 	pcall(function()
 		for _, c in utf8_lib.codes(s) do
@@ -260,7 +246,7 @@ function M.unescape_text(s)
 			local ok, char = pcall(utf8_lib.char, code)
 			if ok then return char end
 		end
-		return "\\u" .. hex
+		-- Nothing returned keeps the escape as written.
 	end)
 
 	-- 2. Decode standard backslash escapes
@@ -316,79 +302,66 @@ function M.diff_strings(old_str, new_str)
 
 	-- Find common prefix
 	local p = 0
-	while p < #t1 and p < #t2 and t1[p+1] == t2[p+1] do
+	while p < #t1 and t1[p+1] == t2[p+1] do
 		p = p + 1
 	end
 
 	local out = {}
 	for i = 1, p do table.insert(out, {char=t1[i], color="grey"}) end
 
-	-- If string 1 is fully contained in string 2
-	if p == #t1 then
-		for i = p + 1, #t2 do table.insert(out, {char=t2[i], color="orange"}) end
-	else
-		-- Extract remaining differing segments
-		local rem_t1, rem_t2 = {}, {}
-		for i = p + 1, #t1 do table.insert(rem_t1, t1[i]) end
-		for i = p + 1, #t2 do table.insert(rem_t2, t2[i]) end
-		local len1, len2 = #rem_t1, #rem_t2
+	-- Extract remaining differing segments
+	local rem_t1, rem_t2 = {}, {}
+	for i = p + 1, #t1 do table.insert(rem_t1, t1[i]) end
+	for i = p + 1, #t2 do table.insert(rem_t2, t2[i]) end
+	local len1, len2 = #rem_t1, #rem_t2
 
-		-- Wagner-Fischer matrix initialization
-		local m = {}
-		for i = 0, len1 do
-			m[i] = {}
-			for j = 0, len2 do
-				if i == 0 then m[i][j] = j
-				elseif j == 0 then m[i][j] = i
-				else m[i][j] = 0 end
+	-- Wagner-Fischer matrix: the first row only inserts, the first column only deletes
+	local m = { [0] = {} }
+	for j = 0, len2 do m[0][j] = j end
+	for i = 1, len1 do
+		m[i] = { [0] = i }
+		for j = 1, len2 do
+			if rem_t1[i] == rem_t2[j] then
+				m[i][j] = m[i-1][j-1]
+			else
+				m[i][j] = math.min(m[i-1][j-1], m[i-1][j], m[i][j-1]) + 1
 			end
 		end
+	end
 
-		-- Compute distances
-		for i = 1, len1 do
-			for j = 1, len2 do
-				if rem_t1[i] == rem_t2[j] then
-					m[i][j] = m[i-1][j-1]
-				else
-					m[i][j] = math.min(m[i-1][j-1], m[i-1][j], m[i][j-1]) + 1
-				end
-			end
+	-- Backtrack to find operations. Before its first character a text holds
+	-- nothing, which equals no character of the other one.
+	local i, j = len1, len2
+	local rev_ops = {}
+	while i > 0 or j > 0 do
+		if rem_t1[i] == rem_t2[j] then
+			table.insert(rev_ops, {type="eq", char=rem_t2[j]})
+			i, j = i - 1, j - 1
+		elseif i > 0 and j > 0 and m[i][j] == m[i-1][j-1] + 1 then
+			table.insert(rev_ops, {type="sub", char=rem_t2[j]})
+			i, j = i - 1, j - 1
+		elseif j > 0 and m[i][j] == m[i][j-1] + 1 then
+			table.insert(rev_ops, {type="ins", char=rem_t2[j], is_tail=(i == len1)})
+			j = j - 1
+		else
+			table.insert(rev_ops, {char=rem_t1[i]})
+			i = i - 1
 		end
+	end
 
-		-- Backtrack to find operations
-		local i, j = len1, len2
-		local rev_ops = {}
-		while i > 0 or j > 0 do
-			if i > 0 and j > 0 and rem_t1[i] == rem_t2[j] then
-				table.insert(rev_ops, {type="eq", char=rem_t2[j]})
-				i, j = i - 1, j - 1
-			elseif i > 0 and j > 0 and m[i][j] == m[i-1][j-1] + 1 then
-				table.insert(rev_ops, {type="sub", char=rem_t2[j]})
-				i, j = i - 1, j - 1
-			elseif j > 0 and (i == 0 or m[i][j] == m[i][j-1] + 1) then
-				table.insert(rev_ops, {type="ins", char=rem_t2[j], is_tail=(i == len1)})
-				j = j - 1
-			elseif i > 0 and (j == 0 or m[i][j] == m[i-1][j] + 1) then
-				table.insert(rev_ops, {type="del", char=rem_t1[i]})
-				i = i - 1
-			end
-		end
-
-		-- Apply colors based on operations
-		for k = #rev_ops, 1, -1 do
-			local op = rev_ops[k]
-			if op.type == "eq" then
-				table.insert(out, {char=op.char, color="grey"})
-			elseif op.type == "sub" then
-				table.insert(out, {char=op.char, color="green"})
-			elseif op.type == "ins" then
-				table.insert(out, {char=op.char, color=op.is_tail and "orange" or "green"})
-			elseif op.type == "del" then
-				-- Convert preceding grey characters to green if they are adjacent to a deletion
-				if #out > 0 and out[#out].color == "grey" and not op.char:match("%s") then
-					out[#out].color = "green"
-				end
-			end
+	-- Apply colors based on operations
+	for k = #rev_ops, 1, -1 do
+		local op = rev_ops[k]
+		if op.type == "eq" then
+			table.insert(out, {char=op.char, color="grey"})
+		elseif op.type == "sub" then
+			table.insert(out, {char=op.char, color="green"})
+		elseif op.type == "ins" then
+			table.insert(out, {char=op.char, color=op.is_tail and "orange" or "green"})
+		-- What is left is a deletion.
+		-- Convert preceding grey characters to green if they are adjacent to a deletion
+		elseif #out > 0 and out[#out].color == "grey" and not op.char:match("%s") then
+			out[#out].color = "green"
 		end
 	end
 
@@ -407,7 +380,8 @@ function M.diff_strings(old_str, new_str)
 		-- Backtrack ONLY to the start of the current word so the first displayed word contains the diff
 		while start_idx > 1 do
 			local prev_char = out[start_idx - 1].char
-			if prev_char:match("[%s'']") then break end
+			-- Whole characters: a byte class would also match parts of others.
+			if prev_char:match("%s") or prev_char == "'" or prev_char == "’" then break end
 			start_idx = start_idx - 1
 		end
 
@@ -472,15 +446,8 @@ for upper, lower in pairs(unicode_case_data.lower) do
 		and M.LOWER_LETTERS[upper] == nil then M.LOWER_LETTERS[upper] = lower end
 end
 -- The ASCII fast paths of trig_lower and repl_upper are exact only while both
--- tables hold multibyte keys alone; a new ASCII key must fail loudly here.
+-- tables hold multibyte keys alone; the case tables contract pins those keys.
 local NON_ASCII_BYTE = "[\128-\255]"
-for lower in pairs(M.UPPER_LETTERS) do
-	assert(lower:find(NON_ASCII_BYTE),
-		"case tables must hold multibyte keys only: " .. lower)
-end
-for upper in pairs(M.LOWER_LETTERS) do
-	assert(upper:find(NON_ASCII_BYTE), "case tables must hold multibyte keys only: " .. upper)
-end
 
 M.UPPER_TRIGGERS = {}
 for k, v in pairs(M.UPPER_LETTERS) do M.UPPER_TRIGGERS[k] = v end
@@ -521,7 +488,7 @@ M.UPPER_TRIGGERS["."] = { _NNBSP .. ":", _NBSP .. ":" }
 --- @param c string The character to test.
 --- @return boolean True if it is a letter.
 function M.is_letter_char(c)
-	if type(c) ~= "string" or c == "" then return false end
+	if type(c) ~= "string" then return false end
 	if c:match("[%w]") then return true end
 	if M.UPPER_LETTERS[c] or M.LOWER_LETTERS[c] then return true end
 	return string.upper(c) ~= string.lower(c)
@@ -633,7 +600,8 @@ function M.trig_upper(s)
 	if cached then return cached end
 
 	local results = {""}
-	for c in s:gmatch("[%z\1-\127\194-\244][\128-\191]*") do
+	-- Any byte starts a unit: one that forms no character stays as it is.
+	for c in s:gmatch(".[\128-\191]*") do
 		local map_val = M.UPPER_TRIGGERS[c]
 		local uppers = {}
 
@@ -770,7 +738,7 @@ end
 --- @param ... any Values to interpolate; every string one is escaped.
 --- @return string The formatted AppleScript source.
 function M.applescript_format(fmt, ...)
-	local args = table.pack(...)
+	local args = table_pack(...)
 	for i = 1, args.n do
 		if type(args[i]) == "string" then
 			args[i] = M.applescript_escape(args[i])

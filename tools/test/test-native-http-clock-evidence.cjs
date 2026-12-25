@@ -261,6 +261,7 @@ function sourceFixture(change = () => {}) {
 		'tools/diagnostics'
 	];
 	const original = execFileSync('git', ['ls-files', '-z', '--', ...roots], {
+		maxBuffer: 64 * 1024 * 1024,
 		cwd: repository,
 		stdio: 'pipe'
 	})

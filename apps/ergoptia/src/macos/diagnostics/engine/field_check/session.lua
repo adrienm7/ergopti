@@ -219,6 +219,15 @@ end
 -- ==============================
 -- ==============================
 
+--- Reports a step. A passing one carries no value; a failed one says what is there.
+--- @param report table The field check's report.
+--- @param name string
+--- @param passed boolean
+--- @param left string|nil What a failed step found.
+local function step(report, name, passed, left)
+	if passed then report.step(name, PASS) else report.step(name, FAIL, left) end
+end
+
 --- A FIFO is classified without being opened, and neither append nor the atomic
 --- write opens it. ports.fifo() -> { dir, mode(path), exists(path), append(path,
 --- text), write(path, text) } over the driver's file system adapter.
@@ -228,7 +237,7 @@ function M.fifo_safety(ports, report, finish)
 	local fifo = dir .. "/pipe"
 	local function cleanup()
 		ports.exec(RM, { "-rf", dir }, TOOL_SECONDS, function(code)
-			report.step("fifo_cleanup", code == 0 and PASS or FAIL, code == 0 and nil or "left_behind")
+			step(report, "fifo_cleanup", code == 0, "left_behind")
 			finish()
 		end)
 	end
@@ -253,8 +262,8 @@ function M.fifo_safety(ports, report, finish)
 				report.step("fifo_append_refused", fs.append(fifo, "field run\n") == false and PASS or FAIL)
 				report.step("fifo_write_refused", fs.write(fifo, "field run\n") ~= true and PASS or FAIL)
 				local after_status, after_mode = fs.mode(fifo)
-				report.step("fifo_kept", after_status == "present" and after_mode == "named pipe" and PASS or FAIL,
-					after_status == "present" and nil or after_status)
+				local kept = after_status == "present" and after_mode == "named pipe"
+				step(report, "fifo_kept", kept, after_status)
 				-- A writer releases the reader, so nothing waits on the pipe.
 				ports.exec(SH, { "-c", ': > "$1"', "fifo_writer", fifo }, TOOL_SECONDS, function() cleanup() end)
 			end)

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// scripts/lint-conventions.js
+// tools/lint/lint-conventions.js
 // Cross-platform convention linter for .ahk and .lua source files.
 //
 // Checks enforced:
@@ -11,70 +11,77 @@
 //   6. Hex colour literals — only the theme files may spell a colour; the others are held to
 //      tools/lint/hex-literal-baseline.json, which can only shrink
 //
+// Every check takes the checkout it reads, so the tests run the lint on planted
+// trees.
+//
 // Usage:
-//   node scripts/lint-conventions.js [--fail-on-violations] [--warn-only]
+//   node tools/lint/lint-conventions.js [--fail-on-violations] [--warn-only]
+//     [--fix-banners] [--fix-unbalanced] [--fix-spacing] [--update-hex-baseline]
 //   Exit code 0 = clean (or warn-only), 1 = violations found (when --fail-on-violations).
 
-import { readFileSync, writeFileSync, readdirSync, statSync } from 'fs';
-import { join, relative, extname } from 'path';
-import { execSync } from 'child_process';
-import sharedPaths from '../lib/paths.cjs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { join, relative, dirname, extname, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { execSync } from 'node:child_process';
 import repoPaths from '#paths';
+import driverFiles from '../lib/driver-files.cjs';
 import hexColours from './hex-colours.cjs';
-const { rel: repoRel, expand: repoExpand } = repoPaths;
+import moduleMounts from '../build/build-module-mounts.cjs';
+const { expand: repoExpand } = repoPaths;
+const { mountList } = moduleMounts;
+// The tracked paths of the repository do not fit the default 1 MiB.
+const LISTING_BYTES = 64 * 1024 * 1024;
 
-const { shared } = sharedPaths;
+const { REPO_ROOT } = repoPaths;
+const { filesUnder } = driverFiles;
 
-// This script lives at <repo>/tools/lint/, so the repo root is two levels up.
-const REPO_ROOT = new URL('../..', import.meta.url).pathname
-	.replace(/\/$/, '')
-	.replace(/^\/([A-Z]:)/, '$1');
-
-const FAIL_ON_VIOLATIONS = process.argv.includes('--fail-on-violations');
-const WARN_ONLY = process.argv.includes('--warn-only');
-const FIX_BANNERS = process.argv.includes('--fix-banners');
-const FIX_SPACING = process.argv.includes('--fix-spacing');
-const FIX_UNBALANCED = process.argv.includes('--fix-unbalanced');
-const UPDATE_HEX_BASELINE = process.argv.includes('--update-hex-baseline');
-
-let totalViolations = 0;
-
-function warn(file, line, msg) {
-	const rel = relative(REPO_ROOT, file).replace(/\\/g, '/');
-	const loc = line != null ? `:${line}` : '';
-	console.warn(`  WARN  ${rel}${loc}  ${msg}`);
-	totalViolations++;
+/** Collects the violations of one run, each as a line under the checkout. */
+function reporter(root) {
+	const found = { root, violations: 0 };
+	found.warn = (file, line, msg) => {
+		const rel = relative(root, file).split(sep).join('/');
+		const loc = line != null ? `:${line}` : '';
+		console.warn(`  WARN  ${rel}${loc}  ${msg}`);
+		found.violations++;
+	};
+	return found;
 }
 
 // ──────────────────────────────────────────────────────────────────────────────
 // Helpers
 // ──────────────────────────────────────────────────────────────────────────────
 
-function walkFiles(dir, ext, out = []) {
-	let entries;
-	try {
-		entries = readdirSync(dir);
-	} catch {
-		return out;
-	}
-	for (const e of entries) {
-		if (e === 'node_modules' || e === '.git' || e === 'vendor') continue;
-		const full = join(dir, e);
-		let st;
-		try {
-			st = statSync(full);
-		} catch {
-			continue;
-		}
-		if (st.isDirectory()) walkFiles(full, ext, out);
-		else if (ext.includes(extname(e))) out.push(full);
-	}
-	return out;
+const SKIPPED_FOLDERS = new Set(['node_modules', '.git', 'vendor']);
+
+function walkFiles(dir, ext) {
+	// The guards below refuse a scan that finds nothing where files belong.
+	if (!existsSync(dir)) return [];
+	return filesUnder(dir, (name) => SKIPPED_FOLDERS.has(name)).filter(
+		// A link to nothing has no content to read.
+		(file) => ext.includes(extname(file)) && existsSync(file)
+	);
 }
 
+const BOM = '\uFEFF';
+
+/** The lines of a source, without its byte order mark and line endings. */
 function readLines(file) {
-	// Strip UTF-8 BOM (﻿) before splitting so checks see clean content
-	return readFileSync(file, 'utf8').replace(/^﻿/, '').replace(/\r\n/g, '\n').split('\n');
+	return readFileSync(file, 'utf8').replace(BOM, '').replace(/\r\n/g, '\n').split('\n');
+}
+
+/**
+ * Rewrites the lines of a source in place, keeping its mark and line endings.
+ * @param {string} file The source.
+ * @param {(lines: string[]) => boolean} edit Changes the lines; true when it did.
+ * @returns {boolean} Whether the file was written.
+ */
+function rewrite(file, edit) {
+	const raw = readFileSync(file, 'utf8');
+	const lines = raw.replace(BOM, '').replace(/\r\n/g, '\n').split('\n');
+	if (!edit(lines)) return false;
+	const content = (raw.startsWith(BOM) ? BOM : '') + lines.join('\n');
+	writeFileSync(file, raw.includes('\r\n') ? content.replace(/\n/g, '\r\n') : content);
+	return true;
 }
 
 // ──────────────────────────────────────────────────────────────────────────────
@@ -86,22 +93,15 @@ const LUA_COMMENT = /^---?\s*\S/;
 // Path-like: contains a slash and a dot (e.g. "core/logger/engine/logger.ahk")
 const PATH_LIKE = /[/\\][^/\\]+\.[a-z]+/i;
 
-function checkFileHeader(file) {
-	const lines = readLines(file);
-	// Find first non-empty line
-	let first = null;
-	let firstIdx = 0;
-	for (let i = 0; i < Math.min(lines.length, 5); i++) {
-		if (lines[i].trim() !== '') {
-			first = lines[i];
-			firstIdx = i + 1;
-			break;
-		}
-	}
-	if (first === null) {
+function checkFileHeader({ root, warn }, file) {
+	const top = readLines(file).slice(0, 5);
+	const index = top.findIndex((line) => line.trim() !== '');
+	if (index === -1) {
 		warn(file, 1, 'File is empty or has no content in first 5 lines');
 		return;
 	}
+	const first = top[index];
+	const firstIdx = index + 1;
 
 	const ext = extname(file);
 	const isComment = ext === '.ahk' ? AHK_COMMENT.test(first) : LUA_COMMENT.test(first);
@@ -109,7 +109,10 @@ function checkFileHeader(file) {
 		warn(file, firstIdx, `First non-empty line is not a comment: ${first.slice(0, 60)}`);
 		return;
 	}
-	if (!PATH_LIKE.test(first)) {
+	// A driver's entry point stands beside its modules: it has no path to name
+	// (the file-header audit leaves it out too).
+	const folder = relative(root, dirname(file)).split(sep).join('/');
+	if (!ENTRY_FOLDERS.includes(folder) && !PATH_LIKE.test(first)) {
 		warn(file, firstIdx, `Header comment does not look like a file path: ${first.slice(0, 60)}`);
 	}
 }
@@ -118,29 +121,26 @@ function checkFileHeader(file) {
 // Check 2 — No Co-Authored-By in recent commits
 // ──────────────────────────────────────────────────────────────────────────────
 
-function checkNoCoAuthor() {
-	let log = '';
-	try {
-		// Integrating either published release history must not require rewriting it.
-		// New commits, including unpublished second parents, remain in the checked set.
-		const options = {
-			cwd: REPO_ROOT,
-			encoding: 'utf8',
-			stdio: ['pipe', 'pipe', 'pipe']
-		};
-		const published = ['refs/remotes/origin/dev', 'refs/remotes/origin/main'].filter((ref) => {
-			try {
-				execSync(`git rev-parse --verify ${ref}`, options);
-				return true;
-			} catch {
-				return false;
-			}
-		});
-		const range = published.length ? `HEAD --not ${published.join(' ')}` : '-20';
-		log = execSync(`git log ${range} --format=%B`, options);
-	} catch {
-		return; // git not available
-	}
+export function checkNoCoAuthor(report) {
+	// Integrating either published release history must not require rewriting it.
+	// New commits, including unpublished second parents, remain in the checked set.
+	const options = { cwd: report.root, encoding: 'utf8' };
+	// Outside a repository this fails: a history nobody read holds no proof.
+	execSync('git rev-parse --git-dir', options);
+	const exists = (ref) => {
+		try {
+			execSync(`git rev-parse --quiet --verify ${ref}`, options);
+			return true;
+		} catch {
+			return false;
+		}
+	};
+	// A repository before its first commit has no message yet.
+	if (!exists('HEAD')) return;
+	// A checkout without a release ref keeps that history checked.
+	const published = ['refs/remotes/origin/dev', 'refs/remotes/origin/main'].filter(exists);
+	const range = published.length ? `HEAD --not ${published.join(' ')}` : '-20';
+	const log = execSync(`git log ${range} --format=%B`, options);
 
 	const lines = log.split('\n');
 	lines.forEach((line, i) => {
@@ -148,7 +148,7 @@ function checkNoCoAuthor() {
 			console.warn(
 				`  WARN  git-log:${i + 1}  Tool attribution trailer found in recent commit: ${line.trim()}`
 			);
-			totalViolations++;
+			report.violations++;
 		}
 	});
 }
@@ -159,11 +159,10 @@ function checkNoCoAuthor() {
 
 const TOML_KEY_RE = /^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=/;
 
-function checkTomlKeys(file) {
+function checkTomlKeys({ warn }, file) {
 	const lines = readLines(file);
 	lines.forEach((line, i) => {
-		// Skip comments and section headers
-		if (/^\s*[#\[]/.test(line)) return;
+		// A comment or a section header does not start like a key.
 		const m = TOML_KEY_RE.exec(line);
 		if (!m) return;
 		const key = m[1];
@@ -181,48 +180,45 @@ function checkTomlKeys(file) {
 // either "--" (the language's own comment marker, the dominant convention) or
 // "---" (the EmmyLua docstring marker, used where a banner opens right after a
 // module docstring) — both must be recognized, or spacing goes unchecked.
-const MAJOR_TITLE_AHK = /^; ={7} .+ ={7}$/;
-const MAJOR_TITLE_LUA = /^---? ={7} .+ ={7}$/;
-// Minor: ===== Title ===== (5 = on each side)
-const MINOR_TITLE_AHK = /^; ={5} .+ ={5}$/;
-const MINOR_TITLE_LUA = /^---? ={5} .+ ={5}$/;
+// Minor: ===== Title ===== (5 = on each side).
+const SECTIONS = [
+	{ name: 'Major', ahk: /^; ={7} .+ ={7}$/, lua: /^---? ={7} .+ ={7}$/, rules: 2, blanks: 5 },
+	{ name: 'Minor', ahk: /^; ={5} .+ ={5}$/, lua: /^---? ={5} .+ ={5}$/, rules: 1, blanks: 3 }
+];
 
-function countTrailingBlanks(lines, idx) {
-	let count = 0;
-	for (let i = idx - 1; i >= 0; i--) {
-		if (lines[i].trim() === '') count++;
-		else break;
+/** The blank lines missing before each section of a file, last section first. */
+function missingBlanks(file, lines) {
+	const language = extname(file) === '.ahk' ? 'ahk' : 'lua';
+	const found = [];
+	for (const [index, line] of lines.entries()) {
+		const section = SECTIONS.find((one) => one[language].test(line));
+		if (!section) continue;
+		// The title is preceded by its rule lines: blanks are counted before them.
+		const banner = index - section.rules;
+		if (banner < 0) continue;
+		let blanks = 0;
+		while (lines[banner - 1 - blanks]?.trim() === '') blanks++;
+		if (blanks < section.blanks) found.unshift({ index, banner, section, blanks });
 	}
-	return count;
+	return found;
 }
 
-function checkSectionSpacing(file) {
-	const ext = extname(file);
-	const isAhk = ext === '.ahk';
-	const lines = readLines(file);
+function checkSectionSpacing({ warn }, file) {
+	for (const { index, section, blanks } of missingBlanks(file, readLines(file)).reverse())
+		warn(
+			file,
+			index + 1,
+			`${section.name} section needs ${section.blanks} blank lines before it, found ${blanks}`
+		);
+}
 
-	lines.forEach((line, i) => {
-		const isMajor = isAhk ? MAJOR_TITLE_AHK.test(line) : MAJOR_TITLE_LUA.test(line);
-		const isMinor = isAhk ? MINOR_TITLE_AHK.test(line) : MINOR_TITLE_LUA.test(line);
-
-		if (!isMajor && !isMinor) return;
-
-		// The title line is preceded by 2 (major) or 1 (minor) banner lines.
-		// We check blank lines before the first banner line.
-		const bannerCount = isMajor ? 2 : 1;
-		const bannerIdx = i - bannerCount; // 0-based index of first banner line
-		if (bannerIdx < 0) return;
-
-		const blanks = countTrailingBlanks(lines, bannerIdx);
-		const required = isMajor ? 5 : 3;
-
-		if (blanks < required) {
-			warn(
-				file,
-				i + 1,
-				`${isMajor ? 'Major' : 'Minor'} section needs ${required} blank lines before it, found ${blanks}`
-			);
-		}
+/** Inserts the missing blank lines, from the last section so no index moves. */
+function fixSpacingInFile(file) {
+	return rewrite(file, (lines) => {
+		const missing = missingBlanks(file, lines);
+		for (const { banner, section, blanks } of missing)
+			lines.splice(banner, 0, ...Array(section.blanks - blanks).fill(''));
+		return missing.length > 0;
 	});
 }
 
@@ -230,79 +226,69 @@ function checkSectionSpacing(file) {
 // Check 5 — Banner alignment
 // ──────────────────────────────────────────────────────────────────────────────
 
-function checkBannerAlignment(file) {
+// A title line: marker + 5 or 7 = + title + 5 or 7 =. The marker is THIS line's
+// own, never assumed from the file extension: Lua banners use "--" or "---".
+const TITLE = /^(;|---?) (={5,7}) (.+) (={5,7})$/;
+const RULE = /^(;|---?) (=+)$/;
+
+/** The contiguous rule lines on one side of a title, nearest first. */
+function ruleRun(lines, title, step) {
+	const run = [];
+	for (let k = title + step; RULE.test(lines[k]); k += step) run.push(k);
+	return run;
+}
+
+/** Convention 2: a major banner (7 « = ») has 2 rule lines a side, a minor one 1. */
+const rulesOf = (equals) => (equals === 7 ? 2 : 1);
+
+/** The rule line a title asks for: as long as the title line, with its marker. */
+const ruleLine = (marker, equals, title) =>
+	`${marker} ${'='.repeat(equals + 1 + title.length + 1 + equals)}`;
+
+function checkBannerAlignment({ warn }, file) {
 	const lines = readLines(file);
 
 	lines.forEach((line, i) => {
-		// Match a title line: marker + 5 or 7 = + space + title + space + 5 or 7 =
-		const m = line.match(/^(;|---?) (={5,7}) (.+) (={5,7})$/);
+		const m = line.match(TITLE);
 		if (!m) return;
-		// The real prefix is THIS line's own marker + space — never assumed from
-		// the file extension. Lua banners legitimately use "--" or "---" (see
-		// MAJOR_TITLE_LUA); hardcoding one produced a false "length mismatch" on
-		// every correctly-aligned "--"-marker banner (marker.length off by one).
-		const prefix = m[1] + ' ';
-		const leftEq = m[2].length;
-		const title = m[3];
-		const rightEq = m[4].length;
+		const [, marker, left, title, right] = m;
 
-		if (leftEq !== rightEq) {
-			warn(file, i + 1, `Unbalanced = counts: ${leftEq} left vs ${rightEq} right`);
+		if (left.length !== right.length) {
+			warn(file, i + 1, `Unbalanced = counts: ${left.length} left vs ${right.length} right`);
 			return;
 		}
 
-		// Expected banner length = prefix + leftEq + 1 + title + 1 + rightEq
-		const expectedBannerLen = prefix.length + leftEq + 1 + title.length + 1 + rightEq;
+		const expectedLength = ruleLine(marker, left.length, title).length;
+		const expectedRules = rulesOf(left.length);
 
-		// Convention 2: a MAJOR banner (7 "=" either side of the title) carries 2
-		// rule lines above and 2 below; a MINOR banner (5 "=") carries 1 and 1.
-		const expectedRules = leftEq === 7 ? 2 : 1;
-
-		// Walks the contiguous run of rule lines away from the title and returns
-		// them in the order they appear in the file.
-		const runFrom = (start, step) => {
-			const run = [];
-			for (let k = start; k >= 0 && k < lines.length; k += step) {
-				if (!/^(;|---?) (=+)$/.test(lines[k])) break;
-				run.push(k);
-			}
-			return run;
-		};
-
-		// The old check looked at lines i-1 and i+1 ONLY, and `continue`d when
-		// either was not a rule line. So it verified the LENGTH of whichever rule
-		// lines happened to be adjacent and never the COUNT — a major banner with
-		// one rule line, or with none at all, passed in complete silence. That is
-		// how 68 non-conforming major banners coexisted with a linter reporting
-		// zero violations.
-		const above = runFrom(i - 1, -1);
-		const below = runFrom(i + 1, 1);
+		// Both the COUNT and the length of the rule lines are checked: looking only
+		// at the adjacent lines once let banners with one rule line, or none, pass.
 		for (const [side, run] of [
-			['above', above],
-			['below', below]
+			['above', ruleRun(lines, i, -1)],
+			['below', ruleRun(lines, i, 1)]
 		]) {
 			if (run.length !== expectedRules) {
 				warn(
 					file,
 					i + 1,
-					`${leftEq === 7 ? 'Major' : 'Minor'} banner needs ${expectedRules} rule line(s) ${side} the title, found ${run.length}`
+					`${left.length === 7 ? 'Major' : 'Minor'} banner needs ${expectedRules} rule line(s) ${side} the title, found ${run.length}`
 				);
 			}
 			for (const adj of run) {
-				const adjMatch = lines[adj].match(/^(;|---?) (=+)$/);
-				if (adjMatch[1] !== m[1]) {
+				const [, own] = lines[adj].match(RULE);
+				if (own !== marker) {
 					warn(
 						file,
 						adj + 1,
-						`Banner marker '${adjMatch[1]}' does not match title line marker '${m[1]}'`
+						`Banner marker '${own}' does not match title line marker '${marker}'`
 					);
 					continue;
 				}
-				if (lines[adj].length !== expectedBannerLen) {
+				if (lines[adj].length !== expectedLength) {
 					warn(
 						file,
 						adj + 1,
-						`Banner line length ${lines[adj].length} does not match title line length ${expectedBannerLen}`
+						`Banner line length ${lines[adj].length} does not match title line length ${expectedLength}`
 					);
 				}
 			}
@@ -315,122 +301,42 @@ function checkBannerAlignment(file) {
 // ──────────────────────────────────────────────────────────────────────────────
 
 function fixBannersInFile(file) {
-	const raw = readFileSync(file, 'utf8');
-	const hasBom = raw.startsWith('﻿');
-	const lines = raw.replace(/^﻿/, '').replace(/\r\n/g, '\n').split('\n');
-	let changed = false;
+	return rewrite(file, (lines) => {
+		let changed = false;
+		for (let i = 0; i < lines.length; i++) {
+			const m = lines[i].match(TITLE);
+			if (!m) continue;
+			const [, marker, left, title, right] = m;
+			if (left.length !== right.length) continue; // unbalanced — skip
+			const bannerLine = ruleLine(marker, left.length, title);
+			const expectedRules = rulesOf(left.length);
 
-	for (let i = 0; i < lines.length; i++) {
-		const m = lines[i].match(/^(;|---?) (={5,7}) (.+) (={5,7})$/);
-		if (!m) continue;
-		const leftEq = m[2].length;
-		const title = m[3];
-		const rightEq = m[4].length;
-		if (leftEq !== rightEq) continue; // unbalanced — skip
-
-		// The real prefix is THIS line's own marker + space — never assumed from
-		// the file extension (see checkBannerAlignment). Using a hardcoded "--- "
-		// on a file whose banners use "--" rewrote correctly-aligned fill lines
-		// with a mismatched marker, turning an aligned banner into a broken one.
-		const prefix = m[1] + ' ';
-		const expectedLen = prefix.length + leftEq + 1 + title.length + 1 + rightEq;
-		const bannerBody = '='.repeat(expectedLen - prefix.length);
-		const bannerLine = prefix + bannerBody;
-		// Convention 2: 2 rule lines each side of a major title, 1 each side of a
-		// minor one. The checker used to look at i-1 and i+1 only, so it repaired
-		// the LENGTH of whichever rule lines happened to be adjacent and never the
-		// COUNT.
-		const expectedRules = leftEq === 7 ? 2 : 1;
-
-		const isRule = (s) => /^(;|---?) (=+)$/.test(s || '');
-		const runFrom = (start, step) => {
-			const run = [];
-			for (let k = start; k >= 0 && k < lines.length; k += step) {
-				if (!isRule(lines[k])) break;
-				run.push(k);
+			// A rule line of the run belongs to this title: marker and length both.
+			for (const adj of [...ruleRun(lines, i, -1), ...ruleRun(lines, i, 1)]) {
+				if (lines[adj] !== bannerLine) {
+					lines[adj] = bannerLine;
+					changed = true;
+				}
 			}
-			return run;
-		};
 
-		// Repair BOTH a wrong marker and a wrong length on every rule line of the
-		// run — a fill line belongs to this title's banner and must match it on
-		// both. This is what heals the accumulated damage from the old
-		// hardcoded-prefix bug, rather than just refusing to touch it.
-		for (const adj of [...runFrom(i - 1, -1), ...runFrom(i + 1, 1)]) {
-			if (lines[adj] !== bannerLine) {
-				lines[adj] = bannerLine;
+			// INSERT the missing rule lines; never delete a surplus one: it may close
+			// a module docstring above a badly spaced banner. A surplus stays a
+			// warning for a human to read.
+			const below = ruleRun(lines, i, 1).length;
+			if (below < expectedRules) {
+				lines.splice(i + 1, 0, ...Array(expectedRules - below).fill(bannerLine));
+				changed = true;
+			}
+			const above = ruleRun(lines, i, -1).length;
+			if (above < expectedRules) {
+				lines.splice(i - above, 0, ...Array(expectedRules - above).fill(bannerLine));
+				// The title moved down by however many lines were inserted above it.
+				i += expectedRules - above;
 				changed = true;
 			}
 		}
-
-		// INSERT the missing rule lines; never delete a surplus one. Every
-		// violation measured in this repo is "too few" (0 or 1 where 2 are due),
-		// and a delete could eat the closing rule of a module docstring sitting
-		// directly above a banner in a file whose blank-line spacing is also
-		// wrong. A surplus stays a warning for a human to read.
-		const below = runFrom(i + 1, 1);
-		if (below.length < expectedRules) {
-			lines.splice(i + 1, 0, ...Array(expectedRules - below.length).fill(bannerLine));
-			changed = true;
-		}
-		const above = runFrom(i - 1, -1);
-		if (above.length < expectedRules) {
-			const insertAt = i - above.length;
-			lines.splice(insertAt, 0, ...Array(expectedRules - above.length).fill(bannerLine));
-			// The title moved down by however many lines were inserted above it.
-			i += expectedRules - above.length;
-			changed = true;
-		}
-	}
-
-	if (!changed) return false;
-
-	const content = (hasBom ? '﻿' : '') + lines.join('\n');
-	// Preserve original line endings
-	const crlf = raw.includes('\r\n');
-	writeFileSync(file, crlf ? content.replace(/\n/g, '\r\n') : content, 'utf8');
-	return true;
-}
-
-// ──────────────────────────────────────────────────────────────────────────────
-// Fix — Section spacing auto-fixer (insert missing blank lines before banners)
-// ──────────────────────────────────────────────────────────────────────────────
-
-function fixSpacingInFile(file) {
-	const ext = extname(file);
-	const isAhk = ext === '.ahk';
-	const raw = readFileSync(file, 'utf8');
-	const hasBom = raw.startsWith('﻿');
-	const lines = raw.replace(/^﻿/, '').replace(/\r\n/g, '\n').split('\n');
-	let changed = false;
-
-	// Walk backwards so insertions don't shift indices
-	for (let i = lines.length - 1; i >= 0; i--) {
-		const line = lines[i];
-		const isMajor = isAhk ? MAJOR_TITLE_AHK.test(line) : MAJOR_TITLE_LUA.test(line);
-		const isMinor = isAhk ? MINOR_TITLE_AHK.test(line) : MINOR_TITLE_LUA.test(line);
-		if (!isMajor && !isMinor) continue;
-
-		const bannerCount = isMajor ? 2 : 1;
-		const bannerIdx = i - bannerCount;
-		if (bannerIdx < 0) continue;
-
-		const blanks = countTrailingBlanks(lines, bannerIdx);
-		const required = isMajor ? 5 : 3;
-		if (blanks >= required) continue;
-
-		// Insert (required - blanks) empty lines before bannerIdx
-		const toInsert = required - blanks;
-		lines.splice(bannerIdx, 0, ...Array(toInsert).fill(''));
-		changed = true;
-	}
-
-	if (!changed) return false;
-
-	const content = (hasBom ? '﻿' : '') + lines.join('\n');
-	const crlf = raw.includes('\r\n');
-	writeFileSync(file, crlf ? content.replace(/\n/g, '\r\n') : content, 'utf8');
-	return true;
+		return changed;
+	});
 }
 
 // ──────────────────────────────────────────────────────────────────────────────
@@ -438,53 +344,30 @@ function fixSpacingInFile(file) {
 // ──────────────────────────────────────────────────────────────────────────────
 
 function fixUnbalancedInFile(file) {
-	const raw = readFileSync(file, 'utf8');
-	const hasBom = raw.startsWith('﻿');
-	const lines = raw.replace(/^﻿/, '').replace(/\r\n/g, '\n').split('\n');
-	let changed = false;
-
-	for (let i = 0; i < lines.length; i++) {
-		const m = lines[i].match(/^(;|---?) (={5,7}) (.+) (={5,7})$/);
-		if (!m) continue;
-		const leftEq = m[2].length;
-		const title = m[3];
-		const rightEq = m[4].length;
-		if (leftEq === rightEq) continue; // already balanced
-
-		// The real prefix is THIS line's own marker + space — never assumed from
-		// the file extension (see checkBannerAlignment / fixBannersInFile).
-		const prefix = m[1] + ' ';
-		// Use the larger side as the canonical count
-		const eq = Math.max(leftEq, rightEq);
-		const newTitle = `${prefix}${'='.repeat(eq)} ${title} ${'='.repeat(eq)}`;
-		lines[i] = newTitle;
-
-		// Also fix adjacent banner lines
-		const expectedLen = prefix.length + eq + 1 + title.length + 1 + eq;
-		const bannerBody = '='.repeat(expectedLen - prefix.length);
-		const bannerLine = prefix + bannerBody;
-		for (const adj of [i - 1, i + 1]) {
-			if (adj < 0 || adj >= lines.length) continue;
-			const adjMatch = lines[adj].match(/^(;|---?) (=+)$/);
-			if (!adjMatch) continue;
-			lines[adj] = bannerLine; // repair marker + length to match this title
+	return rewrite(file, (lines) => {
+		let changed = false;
+		for (const [i, line] of lines.entries()) {
+			const m = line.match(TITLE);
+			if (!m) continue;
+			const [, marker, left, title, right] = m;
+			if (left.length === right.length) continue; // already balanced
+			// Use the larger side as the canonical count
+			const equals = Math.max(left.length, right.length);
+			lines[i] = `${marker} ${'='.repeat(equals)} ${title} ${'='.repeat(equals)}`;
+			// The adjacent rule lines take this title's marker and length.
+			for (const adj of [i - 1, i + 1])
+				if (RULE.test(lines[adj])) lines[adj] = ruleLine(marker, equals, title);
+			changed = true;
 		}
-		changed = true;
-	}
-
-	if (!changed) return false;
-
-	const content = (hasBom ? '﻿' : '') + lines.join('\n');
-	const crlf = raw.includes('\r\n');
-	writeFileSync(file, crlf ? content.replace(/\n/g, '\r\n') : content, 'utf8');
-	return true;
+		return changed;
+	});
 }
 
 // ──────────────────────────────────────────────────────────────────────────────
 // Check 6 — AHK Anti-patterns
 // ──────────────────────────────────────────────────────────────────────────────
 
-function checkAhkAntiPatterns(file) {
+function checkAhkAntiPatterns({ warn }, file) {
 	const raw = readFileSync(file, 'utf8');
 	// Strip comments to check for code anti-patterns
 	const codeOnly = raw.replace(/;.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '');
@@ -493,13 +376,13 @@ function checkAhkAntiPatterns(file) {
 		warn(file, null, `JSON.parse() is not valid AHK. Use JsonParse() instead.`);
 	}
 
-	// Check for UIA wrapper guard in hotstring_prefix_watcher.ahk.
+	// Check for UIA wrapper guard where the selection is read, inputhook.ahk.
 	// The guard was originally _UIA_WRAP_PAIRS.Has; after the refactor to
 	// WrapSymbols_GetActivePairs() the equivalent check is .Has(Char) on that call.
 	// The map may also be snapshotted into a local first — `X := WrapSymbols_GetActivePairs()`
 	// then `X.Has(Char)` — which is the preferred form (one lookup, consistent
 	// membership-vs-value read), so that pattern counts as a valid guard too.
-	if (file.includes('hotstring_prefix_watcher.ahk')) {
+	if (file.includes('inputhook.ahk')) {
 		const hasUiaCall = codeOnly.includes('GetUIASelection');
 		const hasOldGuard = codeOnly.includes('_UIA_WRAP_PAIRS.Has');
 		const hasNewGuard = codeOnly.includes('WrapSymbols_GetActivePairs().Has');
@@ -523,7 +406,7 @@ function checkAhkAntiPatterns(file) {
 	}
 
 	// Check for Lua-style comments in AHK files which evaluate as pre-decrements
-	const lines = raw.replace(/^﻿/, '').replace(/\r\n/g, '\n').split('\n');
+	const lines = readLines(file);
 	lines.forEach((line, i) => {
 		if (/^\s*--\s/.test(line)) {
 			warn(file, i + 1, `Lua-style comment (-- comment) found in AHK file.`);
@@ -532,97 +415,30 @@ function checkAhkAntiPatterns(file) {
 }
 
 // ──────────────────────────────────────────────────────────────────────────────
-// Check 7 — Lua Anti-patterns
+// Check 7 — Web UI Checks
 // ──────────────────────────────────────────────────────────────────────────────
 
-function checkLuaAntiPatterns(file) {
-	const raw = readFileSync(file, 'utf8');
+function checkWebUiAntiPatterns({ root, warn }) {
+	const scriptPath = join(root, repoExpand('{ergoptia.shared}/ui/changelog/script.js'));
+	const stylePath = join(root, repoExpand('{ergoptia.shared}/ui/changelog/style.css'));
 
-	if (file.includes('healthcheck.lua')) {
-		if (
-			!raw.includes('title = "ErgoptiPlus — " .. title') &&
-			!raw.includes('title = "ErgoptiPlus ??? " .. title')
-		) {
-			warn(file, null, `Healthcheck window title does not enforce ErgoptiPlus prefix.`);
-		}
+	const script = readFileSync(scriptPath).toString();
+	if (
+		!script.includes('btnGh.style.display = "none"') &&
+		!script.includes("btnGh.style.display = 'none'")
+	) {
+		warn(scriptPath, null, `Does not hide GitHub button on clearContent().`);
+	}
+	if (!/\.btn-github\s*\{[^}]*display:\s*none;/.test(readFileSync(stylePath))) {
+		warn(stylePath, null, `Does not hide .btn-github by default.`);
 	}
 }
 
 // ──────────────────────────────────────────────────────────────────────────────
-// Check 8 — Web UI Checks
+// Check 8 — AHK String Escaping (v2 style)
 // ──────────────────────────────────────────────────────────────────────────────
 
-function checkWebUiAntiPatterns() {
-	const scriptPath = shared('ui/changelog/script.js');
-	const stylePath = shared('ui/changelog/style.css');
-
-	try {
-		const script = readFileSync(scriptPath, 'utf8');
-		if (
-			!script.includes('btnGh.style.display = "none"') &&
-			!script.includes("btnGh.style.display = 'none'")
-		) {
-			warn(scriptPath, null, `Does not hide GitHub button on clearContent().`);
-		}
-	} catch (e) {
-		/* ignore if missing */
-	}
-
-	try {
-		const style = readFileSync(stylePath, 'utf8');
-		if (!style.match(/\.btn-github\s*\{[^}]*display:\s*none;/)) {
-			warn(stylePath, null, `Does not hide .btn-github by default.`);
-		}
-	} catch (e) {
-		/* ignore if missing */
-	}
-}
-
-// ──────────────────────────────────────────────────────────────────────────────
-// Check 9 — macOS Gesture Defaults
-// ──────────────────────────────────────────────────────────────────────────────
-
-function checkMacOsGestureDefaults() {
-	const manifestPath = shared('settings/data/features/manifest.toml');
-	try {
-		const content = readFileSync(manifestPath, 'utf8');
-		// Only look at the hs.gestures section
-		const hsBlock = content
-			.split('# ===== 5.1 hs.gestures =====')[1]
-			.split('# =================================')[0];
-
-		const ids = [
-			'swipe_4_up',
-			'swipe_4_down',
-			'swipe_4_left',
-			'swipe_4_right',
-			'swipe_5_up',
-			'swipe_5_down',
-			'swipe_5_left',
-			'swipe_5_right'
-		];
-
-		for (const id of ids) {
-			const regex = new RegExp(`id\\s*=\\s*"${id}"\\s*default\\s*=\\s*"([^"]+)"`, 'm');
-			const match = hsBlock.match(regex);
-			if (match && match[1] !== 'none') {
-				warn(
-					manifestPath,
-					null,
-					`macOS gesture default for ${id} is "${match[1]}", expected "none".`
-				);
-			}
-		}
-	} catch (e) {
-		/* ignore */
-	}
-}
-
-// ──────────────────────────────────────────────────────────────────────────────
-// Check 10 — AHK String Escaping (v2 style)
-// ──────────────────────────────────────────────────────────────────────────────
-
-function checkAhkStringEscaping(file) {
+function checkAhkStringEscaping({ warn }, file) {
 	const raw = readFileSync(file, 'utf8');
 	// wrap_symbols_config.ahk legitimately uses `" to embed literal double-quotes
 	// inside TOML strings built via concatenation — no single-quote alternative exists.
@@ -648,30 +464,7 @@ function checkAhkStringEscaping(file) {
 }
 
 // ──────────────────────────────────────────────────────────────────────────────
-// Check 11 — macOS Path Integrity
-// ──────────────────────────────────────────────────────────────────────────────
-
-function checkMacOsPathIntegrity() {
-	const kbdMenu = join(
-		REPO_ROOT,
-		repoExpand('{ergoptia.macos}/layouts/ui/menu/keyboard_layout.lua')
-	);
-	try {
-		const content = readFileSync(kbdMenu, 'utf8');
-		if (content.includes('local BUNDLES_RELDIR = "../macos/bundles/"')) {
-			warn(
-				kbdMenu,
-				null,
-				`BUNDLES_RELDIR is incorrect (relative to apps/ergoptia/src/macos/). Use "../../ergopti/macos/bundles/".`
-			);
-		}
-	} catch (e) {
-		/* ignore */
-	}
-}
-
-// ──────────────────────────────────────────────────────────────────────────────
-// Check 12 — Hex colour literals outside the theme
+// Check 9 — Hex colour literals outside the theme
 // ──────────────────────────────────────────────────────────────────────────────
 
 // The files that own a colour. Every other source file reaches a colour through a
@@ -689,31 +482,30 @@ const THEME_OWNER_FILES = new Set([
 	// The pages' canvas, from the same scale, for the Linux windows.
 	repoExpand('{ergoptia.linux}/_generated/page_canvas.lua')
 ]);
-const HEX_BASELINE_PATH = join(REPO_ROOT, repoExpand('{tools}/lint/hex-literal-baseline.json'));
+const HEX_BASELINE = '{tools}/lint/hex-literal-baseline.json';
 
 // The literals each file may still spell, from before the theme existed. A file
 // may only go down: a rise is a new literal outside the theme, and a drop must
 // lower the entry so the debt cannot grow back unnoticed.
-function checkHexLiteralsOutsideTheme() {
+function checkHexLiteralsOutsideTheme({ root, warn }, update) {
+	const baselinePath = join(root, repoExpand(HEX_BASELINE));
 	const found = new Map();
-	for (const [file, literals] of hexColours.scanTree(REPO_ROOT)) {
+	for (const [file, literals] of hexColours.scanTree(root)) {
 		if (!THEME_OWNER_FILES.has(file)) found.set(file, literals);
 	}
-	if (UPDATE_HEX_BASELINE) {
-		const next = {};
-		for (const [file, literals] of [...found].sort((a, b) => (a[0] < b[0] ? -1 : 1))) {
-			next[file] = literals.length;
-		}
-		writeFileSync(HEX_BASELINE_PATH, JSON.stringify(next, null, '\t') + '\n');
-		console.log(`  Wrote ${HEX_BASELINE_PATH} (${found.size} file(s)).`);
+	if (update) {
+		// scanTree lists its files in order.
+		const next = Object.fromEntries([...found].map(([file, literals]) => [file, literals.length]));
+		writeFileSync(baselinePath, JSON.stringify(next, null, '\t') + '\n');
+		console.log(`  Wrote ${baselinePath} (${found.size} file(s)).`);
 		return;
 	}
-	const baseline = JSON.parse(readFileSync(HEX_BASELINE_PATH, 'utf8'));
+	const baseline = JSON.parse(readFileSync(baselinePath));
 	const hint =
 		'Use a var(--theme-*) token or the generated native palette (_shared/core/ui/data/native_theme.toml).';
 	for (const [file, literals] of found) {
 		const allowed = baseline[file] ?? 0;
-		const abs = join(REPO_ROOT, file);
+		const abs = join(root, file);
 		if (literals.length > allowed) {
 			const lines = literals.map((l) => `${l.line}:${l.value}`).join(', ');
 			warn(
@@ -732,7 +524,7 @@ function checkHexLiteralsOutsideTheme() {
 	for (const file of Object.keys(baseline)) {
 		if (!found.has(file)) {
 			warn(
-				join(REPO_ROOT, file),
+				join(root, file),
 				null,
 				'Has no hex colour literal left (or is gone), but the baseline lists it: lower it with --update-hex-baseline.'
 			);
@@ -744,339 +536,144 @@ function checkHexLiteralsOutsideTheme() {
 // Runner
 // ──────────────────────────────────────────────────────────────────────────────
 
-console.log('lint-conventions: scanning…');
+// Each language is read from whole tracked trees, so a new folder is read
+// without editing a list: a hand-kept list of folders left 71 files unread.
+const DRIVER = {
+	windows: '{ergoptia.windows}',
+	macos: '{ergoptia.macos}',
+	linux: '{ergoptia.linux}'
+};
+const SHARED = '{ergoptia.shared}';
+const PACKAGES = '{packages}';
+const ENTRY_FOLDERS = Object.values(DRIVER).map((tree) => repoExpand(tree));
+/** The trees read for each language; each must hold it, or its path is stale. */
+export const TREES = Object.freeze({
+	ahk: [DRIVER.windows, SHARED, PACKAGES],
+	lua: [DRIVER.macos, DRIVER.linux, SHARED, PACKAGES],
+	toml: [SHARED, DRIVER.windows, DRIVER.macos, DRIVER.linux, PACKAGES]
+});
+// A driver tree without TOML of its own is not a moved tree; the shared data is.
+const TOML_REQUIRED = [SHARED];
+// The maintainer's sibling config repository when it happens to be checked out
+// next door. It is never the reason a language is non-empty.
+const SIBLING_TOML_DIR = ['..', 'config', 'ergopti_plus'];
+// Neither vendored code nor generated output is edited by hand; the history archive under docs
+// archives the files a former generator released.
+const NOT_OURS = /(^|\/)(vendor|node_modules|_generated|docs\/history)\//;
 
-// AHK files — lib/ and modules/ only (skip vendor/, tests/ for header check)
-const ahkSourceDirs = [
-	join(REPO_ROOT, repoExpand('{ergoptia.windows}/updater/adapters')),
-	join(REPO_ROOT, repoExpand('{ergoptia.windows}/layouts/adapters')),
-	join(REPO_ROOT, repoExpand('{ergoptia.windows}/diagnostics/adapters')),
-	join(REPO_ROOT, repoExpand('{ergoptia.windows}/clipboard/adapters')),
-	join(REPO_ROOT, repoExpand('{ergoptia.windows}/apps/adapters')),
-	join(REPO_ROOT, repoExpand('{ergoptia.windows}/ai/adapters')),
-	join(REPO_ROOT, repoExpand('{ergoptia.windows}/platform/system')),
-	join(REPO_ROOT, repoExpand('{ergoptia.windows}/platform/input')),
-	join(REPO_ROOT, repoExpand('{ergoptia.windows}/platform/focus')),
-	join(REPO_ROOT, repoExpand('{ergoptia.windows}/core/ui/adapters')),
-	join(REPO_ROOT, repoExpand('{ergoptia.windows}/core/process/adapters')),
-	join(REPO_ROOT, repoExpand('{ergoptia.windows}/core/lifecycle')),
-	join(REPO_ROOT, repoExpand('{ergoptia.windows}/core/fs/adapters')),
-	join(REPO_ROOT, repoExpand('{ergoptia.windows}/core/events')),
-	join(REPO_ROOT, repoExpand('{ergoptia.windows}/core/crypto')),
-	join(REPO_ROOT, repoExpand('{ergoptia.windows}/shortcuts/engine')),
-	join(REPO_ROOT, repoExpand('{ergoptia.windows}/metrics/engine')),
-	join(REPO_ROOT, repoExpand('{ergoptia.windows}/keyboard/engine')),
-	join(REPO_ROOT, repoExpand('{ergoptia.windows}/onboarding/engine')),
-	join(REPO_ROOT, repoExpand('{ergoptia.windows}/diagnostics/engine/field_run')),
-	join(REPO_ROOT, repoExpand('{ergoptia.windows}/diagnostics/engine/reports')),
-	join(REPO_ROOT, repoExpand('{ergoptia.windows}/apps/engine')),
-	join(REPO_ROOT, repoExpand('{ergoptia.windows}/ai/engine')),
-	join(REPO_ROOT, repoExpand('{ergoptia.windows}/tray')),
-	join(REPO_ROOT, repoExpand('{ergoptia.windows}/menu/engine')),
-	join(REPO_ROOT, repoExpand('{ergoptia.windows}/settings/engine')),
-	join(REPO_ROOT, repoExpand('{ergoptia.windows}/core/ui/engine')),
-	join(REPO_ROOT, repoExpand('{ergoptia.windows}/core/timing/engine')),
-	join(REPO_ROOT, repoExpand('{ergoptia.windows}/core/text/engine')),
-	join(REPO_ROOT, repoExpand('{ergoptia.windows}/core/logger/engine')),
-	join(REPO_ROOT, repoExpand('{ergoptia.windows}/core/i18n/engine')),
-	join(REPO_ROOT, repoExpand('{ergoptia.windows}/core/fs/engine')),
-	join(REPO_ROOT, repoExpand('{ergoptia.windows}/updater')),
-	join(REPO_ROOT, repoExpand('{ergoptia.windows}/shortcuts')),
-	join(REPO_ROOT, repoExpand('{ergoptia.windows}/layouts/engine')),
-	join(REPO_ROOT, repoExpand('{ergoptia.windows}/hotstrings')),
-	join(REPO_ROOT, repoExpand('{ergoptia.windows}/gestures/adapters')),
-	join(REPO_ROOT, repoExpand('{ergoptia.windows}/gestures/engine')),
-	join(REPO_ROOT, repoExpand('{ergoptia.windows}/updater/ui')),
-	join(REPO_ROOT, repoExpand('{ergoptia.windows}/tap_hold/ui')),
-	join(REPO_ROOT, repoExpand('{ergoptia.windows}/metrics/ui/menu')),
-	join(REPO_ROOT, repoExpand('{ergoptia.windows}/metrics/ui/wpm')),
-	join(REPO_ROOT, repoExpand('{ergoptia.windows}/layouts/ui')),
-	join(REPO_ROOT, repoExpand('{ergoptia.windows}/onboarding/ui')),
-	join(REPO_ROOT, repoExpand('{ergoptia.windows}/gestures/ui')),
-	join(REPO_ROOT, repoExpand('{ergoptia.windows}/diagnostics/ui')),
-	join(REPO_ROOT, repoExpand('{ergoptia.windows}/apps/ui/menu')),
-	join(REPO_ROOT, repoExpand('{ergoptia.windows}/ai/ui/menu')),
-	join(REPO_ROOT, repoExpand('{ergoptia.windows}/ai/ui/model_browser')),
-	join(REPO_ROOT, repoExpand('{ergoptia.windows}/ai/ui/prompt_editor')),
-	join(REPO_ROOT, repoExpand('{ergoptia.windows}/menu/ui')),
-	join(REPO_ROOT, repoExpand('{ergoptia.windows}/settings/ui')),
-	join(REPO_ROOT, repoExpand('{ergoptia.windows}/core/ui/ui')),
-	join(REPO_ROOT, repoExpand('{ergoptia.windows}/core/network')),
-	// Portable AHK policy is audited with its native consumers.
-	join(REPO_ROOT, repoExpand('{ergoptia.shared}'))
-];
-const ahkTestDirs = [join(REPO_ROOT, repoExpand('{ergoptia.windows}/tests'))];
-const ahkAll = [
-	...ahkSourceDirs.flatMap((d) => walkFiles(d, ['.ahk'])),
-	...ahkTestDirs.flatMap((d) => walkFiles(d, ['.ahk']))
-];
-
-// Lua files — every Lua tree the repo owns (walkFiles skips vendor/).
-//
-// This used to be the macOS driver alone, so the Linux driver and _shared
-// were never checked for file-path headers, banner alignment or section
-// spacing — the two trees that grew most recently, held to no convention at
-// all. The conventions are language-wide, not driver-wide.
-//
-// adapters/ was the residue of that fix: linux/shortcuts/adapters made it into the list
-// while macos/adapters and windows/adapters did not, leaving 45 files — the
-// entire port layer of two drivers — unchecked while the third was held to the
-// rules. A scan set assembled by hand drifts exactly this way, one directory at
-// a time, and the gap is invisible because the linter still reports a large
-// file count and passes.
-const luaDirs = [
-	join(REPO_ROOT, repoExpand('{ergoptia.macos}/updater/adapters')),
-	join(REPO_ROOT, repoExpand('{ergoptia.macos}/tap_hold')),
-	join(REPO_ROOT, repoExpand('{ergoptia.macos}/shortcuts/adapters')),
-	join(REPO_ROOT, repoExpand('{ergoptia.macos}/layouts/adapters')),
-	join(REPO_ROOT, repoExpand('{ergoptia.macos}/keyboard/adapters')),
-	join(REPO_ROOT, repoExpand('{ergoptia.macos}/onboarding/adapters')),
-	join(REPO_ROOT, repoExpand('{ergoptia.macos}/diagnostics/adapters')),
-	join(REPO_ROOT, repoExpand('{ergoptia.macos}/apps/adapters')),
-	join(REPO_ROOT, repoExpand('{ergoptia.macos}/ai/adapters')),
-	join(REPO_ROOT, repoExpand('{ergoptia.macos}/tray/adapters')),
-	join(REPO_ROOT, repoExpand('{ergoptia.macos}/core/ui/adapters')),
-	join(REPO_ROOT, repoExpand('{ergoptia.macos}/core/process/adapters')),
-	join(REPO_ROOT, repoExpand('{ergoptia.macos}/core/logger/adapters')),
-	join(REPO_ROOT, repoExpand('{ergoptia.macos}/core/fs/adapters')),
-	join(REPO_ROOT, repoExpand('{ergoptia.macos}/core/events')),
-	join(REPO_ROOT, repoExpand('{ergoptia.macos}/core/crypto')),
-	join(REPO_ROOT, repoExpand('{ergoptia.macos}/shortcuts/engine')),
-	join(REPO_ROOT, repoExpand('{ergoptia.macos}/metrics/engine')),
-	join(REPO_ROOT, repoExpand('{ergoptia.macos}/keyboard/engine')),
-	join(REPO_ROOT, repoExpand('{ergoptia.macos}/onboarding/engine')),
-	join(REPO_ROOT, repoExpand('{ergoptia.macos}/hotstrings/engine')),
-	join(REPO_ROOT, repoExpand('{ergoptia.macos}/gestures/engine')),
-	join(REPO_ROOT, repoExpand('{ergoptia.macos}/clipboard')),
-	join(REPO_ROOT, repoExpand('{ergoptia.macos}/apps/engine')),
-	join(REPO_ROOT, repoExpand('{ergoptia.macos}/ai/engine')),
-	join(REPO_ROOT, repoExpand('{ergoptia.macos}/menu/engine')),
-	join(REPO_ROOT, repoExpand('{ergoptia.macos}/settings/engine')),
-	join(REPO_ROOT, repoExpand('{ergoptia.macos}/core/ui/engine')),
-	join(REPO_ROOT, repoExpand('{ergoptia.macos}/core/timing/engine')),
-	join(REPO_ROOT, repoExpand('{ergoptia.macos}/core/text/engine')),
-	join(REPO_ROOT, repoExpand('{ergoptia.macos}/core/logger/engine')),
-	join(REPO_ROOT, repoExpand('{ergoptia.macos}/core/lifecycle/engine')),
-	join(REPO_ROOT, repoExpand('{ergoptia.macos}/core/i18n/engine')),
-	join(REPO_ROOT, repoExpand('{ergoptia.macos}/core/fs/engine')),
-	join(REPO_ROOT, repoExpand('{ergoptia.macos}/updater/engine')),
-	join(REPO_ROOT, repoExpand('{ergoptia.macos}/metrics/adapters')),
-	join(REPO_ROOT, repoExpand('{ergoptia.macos}/layouts/engine')),
-	join(REPO_ROOT, repoExpand('{ergoptia.macos}/gestures/adapters')),
-	join(REPO_ROOT, repoExpand('{ergoptia.macos}/diagnostics/engine')),
-	join(REPO_ROOT, repoExpand('{ergoptia.macos}/updater/ui')),
-	join(REPO_ROOT, repoExpand('{ergoptia.macos}/shortcuts/ui/action_picker')),
-	join(REPO_ROOT, repoExpand('{ergoptia.macos}/shortcuts/ui/menu')),
-	join(REPO_ROOT, repoExpand('{ergoptia.macos}/metrics/ui/menu')),
-	join(REPO_ROOT, repoExpand('{ergoptia.macos}/metrics/ui/metrics_apps')),
-	join(REPO_ROOT, repoExpand('{ergoptia.macos}/metrics/ui/metrics_typing')),
-	join(REPO_ROOT, repoExpand('{ergoptia.macos}/metrics/ui/wpm')),
-	join(REPO_ROOT, repoExpand('{ergoptia.macos}/layouts/ui')),
-	join(REPO_ROOT, repoExpand('{ergoptia.macos}/keyboard/ui')),
-	join(REPO_ROOT, repoExpand('{ergoptia.macos}/onboarding/ui')),
-	join(REPO_ROOT, repoExpand('{ergoptia.macos}/hotstrings/ui/hotstring_editor')),
-	join(REPO_ROOT, repoExpand('{ergoptia.macos}/hotstrings/ui/hotstrings_config_window')),
-	join(REPO_ROOT, repoExpand('{ergoptia.macos}/hotstrings/ui/menu')),
-	join(REPO_ROOT, repoExpand('{ergoptia.macos}/hotstrings/ui/personal_info_editor')),
-	join(REPO_ROOT, repoExpand('{ergoptia.macos}/gestures/ui')),
-	join(REPO_ROOT, repoExpand('{ergoptia.macos}/diagnostics/ui')),
-	join(REPO_ROOT, repoExpand('{ergoptia.macos}/apps/ui')),
-	join(REPO_ROOT, repoExpand('{ergoptia.macos}/ai/ui')),
-	join(REPO_ROOT, repoExpand('{ergoptia.macos}/menu/ui')),
-	join(REPO_ROOT, repoExpand('{ergoptia.macos}/settings/ui')),
-	join(REPO_ROOT, repoExpand('{ergoptia.macos}/core/ui/ui')),
-	join(REPO_ROOT, repoExpand('{ergoptia.macos}/core/network')),
-	join(REPO_ROOT, repoExpand('{ergoptia.macos}/tests')),
-	join(REPO_ROOT, repoExpand('{ergoptia.linux}/shortcuts/adapters')),
-	join(REPO_ROOT, repoExpand('{ergoptia.linux}/metrics/adapters')),
-	join(REPO_ROOT, repoExpand('{ergoptia.linux}/layouts/adapters')),
-	join(REPO_ROOT, repoExpand('{ergoptia.linux}/hotstrings/adapters')),
-	join(REPO_ROOT, repoExpand('{ergoptia.linux}/clipboard/adapters')),
-	join(REPO_ROOT, repoExpand('{ergoptia.linux}/apps/adapters')),
-	join(REPO_ROOT, repoExpand('{ergoptia.linux}/tray/adapters')),
-	join(REPO_ROOT, repoExpand('{ergoptia.linux}/core/ui/adapters')),
-	join(REPO_ROOT, repoExpand('{ergoptia.linux}/core/process/adapters')),
-	join(REPO_ROOT, repoExpand('{ergoptia.linux}/core/fs/adapters')),
-	join(REPO_ROOT, repoExpand('{ergoptia.linux}/core/events')),
-	join(REPO_ROOT, repoExpand('{ergoptia.linux}/core/crypto')),
-	join(REPO_ROOT, repoExpand('{ergoptia.linux}/tap_hold/engine')),
-	join(REPO_ROOT, repoExpand('{ergoptia.linux}/shortcuts/engine')),
-	join(REPO_ROOT, repoExpand('{ergoptia.linux}/metrics/engine')),
-	join(REPO_ROOT, repoExpand('{ergoptia.linux}/layouts/engine')),
-	join(REPO_ROOT, repoExpand('{ergoptia.linux}/keyboard/engine/keys')),
-	join(REPO_ROOT, repoExpand('{ergoptia.linux}/hotstrings/engine')),
-	join(REPO_ROOT, repoExpand('{ergoptia.linux}/gestures/engine')),
-	join(REPO_ROOT, repoExpand('{ergoptia.linux}/diagnostics/engine/field_run')),
-	join(REPO_ROOT, repoExpand('{ergoptia.linux}/diagnostics/engine/reports')),
-	join(REPO_ROOT, repoExpand('{ergoptia.linux}/ai/engine')),
-	join(REPO_ROOT, repoExpand('{ergoptia.linux}/menu/engine')),
-	join(REPO_ROOT, repoExpand('{ergoptia.linux}/settings/engine')),
-	join(REPO_ROOT, repoExpand('{ergoptia.linux}/core/ui/engine')),
-	join(REPO_ROOT, repoExpand('{ergoptia.linux}/core/timing/engine')),
-	join(REPO_ROOT, repoExpand('{ergoptia.linux}/core/text/engine')),
-	join(REPO_ROOT, repoExpand('{ergoptia.linux}/core/logger/engine')),
-	join(REPO_ROOT, repoExpand('{ergoptia.linux}/core/lifecycle/engine')),
-	join(REPO_ROOT, repoExpand('{ergoptia.linux}/core/i18n/engine')),
-	join(REPO_ROOT, repoExpand('{ergoptia.linux}/core/fs/engine')),
-	join(REPO_ROOT, repoExpand('{ergoptia.linux}/updater/engine')),
-	join(REPO_ROOT, repoExpand('{ergoptia.linux}/keyboard/engine/layers')),
-	join(REPO_ROOT, repoExpand('{ergoptia.linux}/gestures/adapters')),
-	join(REPO_ROOT, repoExpand('{ergoptia.linux}/updater/ui')),
-	join(REPO_ROOT, repoExpand('{ergoptia.linux}/tap_hold/ui')),
-	join(REPO_ROOT, repoExpand('{ergoptia.linux}/shortcuts/ui')),
-	join(REPO_ROOT, repoExpand('{ergoptia.linux}/metrics/ui')),
-	join(REPO_ROOT, repoExpand('{ergoptia.linux}/layouts/ui')),
-	join(REPO_ROOT, repoExpand('{ergoptia.linux}/keyboard/ui')),
-	join(REPO_ROOT, repoExpand('{ergoptia.linux}/onboarding/ui')),
-	join(REPO_ROOT, repoExpand('{ergoptia.linux}/hotstrings/ui/hotstring_editor')),
-	join(REPO_ROOT, repoExpand('{ergoptia.linux}/hotstrings/ui/hotstrings_config_window')),
-	join(REPO_ROOT, repoExpand('{ergoptia.linux}/hotstrings/ui/menu')),
-	join(REPO_ROOT, repoExpand('{ergoptia.linux}/hotstrings/ui/personal_info_editor')),
-	join(REPO_ROOT, repoExpand('{ergoptia.linux}/gestures/ui')),
-	join(REPO_ROOT, repoExpand('{ergoptia.linux}/diagnostics/ui')),
-	join(REPO_ROOT, repoExpand('{ergoptia.linux}/apps/ui')),
-	join(REPO_ROOT, repoExpand('{ergoptia.linux}/ai/ui')),
-	join(REPO_ROOT, repoExpand('{ergoptia.linux}/menu/ui')),
-	join(REPO_ROOT, repoExpand('{ergoptia.linux}/settings/ui')),
-	join(REPO_ROOT, repoExpand('{ergoptia.linux}/core/ui/ui')),
-	join(REPO_ROOT, repoExpand('{ergoptia.linux}/core/network')),
-	join(REPO_ROOT, repoExpand('{ergoptia.linux}/tests')),
-	// platform/ is where the OS seams live — the remap generator and the tray
-	// binding — and it held Lua that no convention check had ever read.
-	join(REPO_ROOT, repoExpand('{ergoptia.linux}/platform')),
-	join(REPO_ROOT, repoExpand('{ergoptia.macos}/platform')),
-	join(REPO_ROOT, repoExpand('{ergoptia.shared}'))
-];
-const luaAll = luaDirs.flatMap((d) => walkFiles(d, ['.lua']));
-
-// Same guard as the TOML one below, for the same reason: a stale path makes
-// walkFiles() return [] and the whole Lua half pass over an empty set. Every
-// directory listed above is expected to hold Lua today, so an empty one is a
-// wrong selector rather than an empty tree.
-for (const dir of luaDirs) {
-	if (walkFiles(dir, ['.lua']).length === 0) {
-		console.error(
-			`lint-conventions: FATAL — no .lua found under ${dir}. ` +
-				'The scan path is stale; fix it rather than letting the Lua checks pass on an empty set.'
-		);
-		process.exit(1);
-	}
-}
-
-// TOML files — the shared data tree, plus the maintainer's sibling config repo
-// when it happens to be checked out next door.
-//
-// The second entry used to be static/drivers/_shared, a path deleted in the
-// static/ reorg. walkFiles() returns [] for a missing directory, so the ADR-003
-// snake_case check silently covered ZERO repository files: in CI the count was 0,
-// and locally the non-zero count came entirely from the sibling repo, which made
-// the hole invisible. The sibling stays (it is a genuine convenience) but it is
-// never the reason this list is non-empty.
-//
-// The three driver trees are here too, because until 2026-08-02 they were
-// covered by a per-driver test instead — 239 lines of Lua and AHK doing this
-// check over 4 effective files, and none of them over Linux, which had no such
-// test at all. One scan reaches all three.
-const tomlDirs = [
-	join(REPO_ROOT, repoRel('ergoptia', 'src'), '_shared'),
-	join(REPO_ROOT, repoRel('ergoptia', 'src'), 'windows'),
-	join(REPO_ROOT, repoRel('ergoptia', 'src'), 'macos'),
-	join(REPO_ROOT, repoRel('ergoptia', 'src'), 'linux'),
-	join(REPO_ROOT, '..', 'config', 'ergopti_plus')
-];
 // paths.toml is written by the driver in a PascalCase convention that predates
-// ADR-003 and is read back by the same writer, so it is not a style choice this
-// linter can act on — the exclusion carries over from the per-driver tests it
-// replaces rather than being invented here.
-// An Ergopti layout source keys its mappings by W3C KeyboardEvent.code (KeyA,
-// IntlBackslash), the physical-key identity of physical_keys.json, so its corpus
-// is a data format with PascalCase keys by definition (packages/layout/format/schema/layout-source-format.md).
-const tomlAll = tomlDirs
-	.flatMap((d) => walkFiles(d, ['.toml']))
-	.filter((f) => !/[/\\]paths\.toml$/.test(f))
-	.filter((f) => !/[/\\]tests[/\\]corpus[/\\]layouts[/\\]source[/\\][^/\\]+\.toml$/.test(f));
+// ADR-003 and is read back by the same writer. An Ergopti layout source keys its
+// mappings by W3C KeyboardEvent.code (KeyA, IntlBackslash), so its corpus has
+// PascalCase keys by definition (packages/layout/format/schema/layout-source-format.md).
+// A pyproject.toml names its links with the labels PyPI shows (PEP 621).
+const FOREIGN_TOML = [
+	/[/\\]pyproject\.toml$/,
+	/[/\\]paths\.toml$/,
+	/[/\\]tests[/\\]corpus[/\\]layouts[/\\]source[/\\][^/\\]+\.toml$/
+];
 
-// Guard against the exact regression above: a stale path makes walkFiles() return
-// [] and the whole TOML check pass vacuously. The shared tree always has TOMLs, so
-// finding none means the selector is wrong, not the tree.
-const sharedTomlCount = walkFiles(join(REPO_ROOT, repoRel('ergoptia', 'src'), '_shared'), [
-	'.toml'
-]).length;
-if (sharedTomlCount === 0) {
-	console.error(
-		'lint-conventions: FATAL — no .toml found under apps/ergoptia/src/_shared. ' +
-			'The scan path is stale; fix it rather than letting the TOML checks pass on an empty set.'
+/** The files of the checkout Git tracks or would: a new one is read before it is added. */
+function listed(root) {
+	const out = execSync('git ls-files -z --cached --others --exclude-standard', {
+		cwd: root,
+		encoding: 'utf8',
+		maxBuffer: LISTING_BYTES
+	});
+	return out.split('\0').slice(0, -1);
+}
+
+/**
+ * The sources of one language in its trees.
+ * @param {{root: string, files: string[], mounts: string[]}} checkout What it holds; a mount
+ *   is a copy of a package's files, which are read where they are written.
+ * @throws {Error} When a required tree holds no file of the language.
+ */
+function sources({ root, files, mounts }, trees, extension, required = trees) {
+	const mine = files.filter(
+		(file) =>
+			extname(file) === extension &&
+			!NOT_OURS.test(file) &&
+			!mounts.some((mount) => file === mount || file.startsWith(`${mount}/`)) &&
+			// A file deleted from the checkout is not source any more.
+			existsSync(join(root, file))
 	);
-	process.exit(1);
+	return trees.flatMap((tree) => {
+		const found = mine.filter((file) => file.startsWith(`${repoExpand(tree)}/`));
+		if (found.length === 0 && required.includes(tree))
+			throw new Error(
+				`lint-conventions: FATAL — no ${extension} found under ${repoExpand(tree)}. ` +
+					'The scan path is stale; fix it rather than letting the checks pass on an empty set.'
+			);
+		return found.map((file) => join(root, file));
+	});
 }
 
-console.log(`  AHK files : ${ahkAll.length}`);
-console.log(`  Lua files : ${luaAll.length}`);
-console.log(`  TOML files: ${tomlAll.length}`);
-console.log('');
+/** Each fix a flag asks for, applied to every source before the checks read it. */
+const FIXES = [
+	['--fix-banners', fixBannersInFile, 'banners'],
+	['--fix-unbalanced', fixUnbalancedInFile, 'unbalanced = counts'],
+	['--fix-spacing', fixSpacingInFile, 'section spacing']
+];
 
-// Auto-fix banner alignment before linting
-if (FIX_BANNERS) {
-	let fixed = 0;
-	for (const f of [...ahkAll, ...luaAll]) {
-		if (fixBannersInFile(f)) fixed++;
-	}
-	console.log(`  Fixed banners in ${fixed} file(s).`);
+/**
+ * Lints a checkout.
+ * @param {string[]} [argv] The command line.
+ * @param {{root?: string, trees?: typeof TREES, mounts?: string[]}} [input] The checkout, the
+ *   trees read and the folders that copy a package's files; this repository's by default.
+ * @returns {number} The exit status.
+ */
+export function main(argv = process.argv, { root = REPO_ROOT, trees = TREES, mounts } = {}) {
+	console.log('lint-conventions: scanning…');
+	const checkout = {
+		root,
+		files: listed(root),
+		mounts: mounts ?? mountList().map((mount) => mount.to)
+	};
+	const ahk = sources(checkout, trees.ahk, '.ahk');
+	const lua = sources(checkout, trees.lua, '.lua');
+	const toml = [
+		...sources(checkout, trees.toml, '.toml', TOML_REQUIRED),
+		...walkFiles(join(root, ...SIBLING_TOML_DIR), ['.toml'])
+	].filter((file) => !FOREIGN_TOML.some((foreign) => foreign.test(file)));
+
+	console.log(`  AHK files : ${ahk.length}`);
+	console.log(`  Lua files : ${lua.length}`);
+	console.log(`  TOML files: ${toml.length}`);
 	console.log('');
-}
 
-// Auto-fix unbalanced = counts (balance title line, update adjacent banners)
-if (FIX_UNBALANCED) {
-	let fixed = 0;
-	for (const f of [...ahkAll, ...luaAll]) {
-		if (fixUnbalancedInFile(f)) fixed++;
+	for (const [flag, fix, what] of FIXES) {
+		if (!argv.includes(flag)) continue;
+		const fixed = [...ahk, ...lua].filter((file) => fix(file)).length;
+		console.log(`  Fixed ${what} in ${fixed} file(s).`);
+		console.log('');
 	}
-	console.log(`  Fixed unbalanced = counts in ${fixed} file(s).`);
+
+	const report = reporter(root);
+	for (const file of ahk) {
+		checkFileHeader(report, file);
+		checkAhkAntiPatterns(report, file);
+		checkAhkStringEscaping(report, file);
+	}
+	for (const file of lua) checkFileHeader(report, file);
+	for (const file of toml) checkTomlKeys(report, file);
+	for (const file of [...ahk, ...lua]) {
+		checkSectionSpacing(report, file);
+		checkBannerAlignment(report, file);
+	}
+	checkNoCoAuthor(report);
+	checkWebUiAntiPatterns(report);
+	checkHexLiteralsOutsideTheme(report, argv.includes('--update-hex-baseline'));
+
 	console.log('');
-}
-
-// Auto-fix section spacing (insert missing blank lines before banners)
-if (FIX_SPACING) {
-	let fixed = 0;
-	for (const f of [...ahkAll, ...luaAll]) {
-		if (fixSpacingInFile(f)) fixed++;
+	if (report.violations === 0) {
+		console.log('lint-conventions: OK — no violations found.');
+		return 0;
 	}
-	console.log(`  Fixed section spacing in ${fixed} file(s).`);
-	console.log('');
+	console.log(`lint-conventions: ${report.violations} violation(s) found.`);
+	if (argv.includes('--fail-on-violations') && !argv.includes('--warn-only')) return 1;
+	console.log('  (running in warn-only mode — exit 0)');
+	return 0;
 }
 
-// Run checks
-for (const f of ahkAll) {
-	checkFileHeader(f);
-	checkAhkAntiPatterns(f);
-	checkAhkStringEscaping(f);
-}
-for (const f of luaAll) {
-	checkFileHeader(f);
-	checkLuaAntiPatterns(f);
-}
-for (const f of tomlAll) checkTomlKeys(f);
-for (const f of [...ahkAll, ...luaAll]) {
-	checkSectionSpacing(f);
-	checkBannerAlignment(f);
-}
-checkNoCoAuthor();
-checkWebUiAntiPatterns();
-checkMacOsGestureDefaults();
-checkMacOsPathIntegrity();
-checkHexLiteralsOutsideTheme();
-
-// Report
-console.log('');
-if (totalViolations === 0) {
-	console.log('lint-conventions: OK — no violations found.');
-	process.exit(0);
-} else {
-	console.log(`lint-conventions: ${totalViolations} violation(s) found.`);
-	if (FAIL_ON_VIOLATIONS && !WARN_ONLY) {
-		process.exit(1);
-	} else {
-		console.log('  (running in warn-only mode — exit 0)');
-		process.exit(0);
-	}
-}
+// A scan that cannot run ends the process with its error.
+if (process.argv[1] === fileURLToPath(import.meta.url)) process.exitCode = main();

@@ -91,7 +91,7 @@ ProxyOverride_Declaration() {
  */
 ProxyOverride_IsValidRelay(Value) {
 	global PROXY_OVERRIDE_RELAY_SCHEMES
-	if !(Value is String) || !RegExMatch(Value, "^([a-z][a-z0-9]*)://(.+)$", &Url)
+	if !(Value is String) || !RegExMatch(Value, "^([a-z][a-z0-9]*)://(.+)\z", &Url)
 		return false
 	if !PROXY_OVERRIDE_RELAY_SCHEMES.Has(Url[1])
 		return false
@@ -102,7 +102,7 @@ ProxyOverride_IsValidRelay(Value) {
 			return false
 		Address := Parts[2]
 	}
-	if !RegExMatch(Address, "^([^/\s@]+):([0-9]+)$", &HostPort) || StrLen(HostPort[2]) > 5
+	if !RegExMatch(Address, "^([^/\s@]+):([0-9]+)\z", &HostPort) || StrLen(HostPort[2]) > 5
 		return false
 	Port := Integer(HostPort[2])
 	if Port < 1 || Port > 65535

@@ -19,6 +19,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
+const { gitPaths } = require('../lib/git-paths.cjs');
 const pipeline = require('./ci-pipeline.cjs');
 
 const REL = '.github/workflows/linux-layout.yml';
@@ -35,18 +36,21 @@ const script = pipeline.runOf(
 assert.ok(script && script.length > 0, 'the BOM gate has a script');
 
 /**
- * Every shared corpus file but the AutoHotkey ones that starts with a BOM.
+ * Every tracked file but the AutoHotkey ones that starts with a BOM. The whole
+ * repository is read: a fixture moved into its package kept its BOM and lost its
+ * exception, and only the complete run saw it (2026-12-25).
  * @returns {Object<string, Buffer>} Repository path to content.
  */
-function corpusFilesWithBom() {
-	const base = path.join(pipeline.ROOT, path.posix.dirname(CORPUS));
+function trackedFilesWithBom() {
 	const found = {};
-	for (const entry of fs.readdirSync(base, { recursive: true, withFileTypes: true })) {
-		if (!entry.isFile() || entry.name.endsWith('.ahk')) continue;
-		const file = path.join(entry.parentPath, entry.name);
-		const content = fs.readFileSync(file);
-		if (content.subarray(0, 3).equals(BOM))
-			found[path.relative(pipeline.ROOT, file).split(path.sep).join('/')] = content;
+	const head = Buffer.alloc(BOM.length);
+	for (const file of gitPaths(pipeline.ROOT, ['ls-files', '-z'])) {
+		if (file.endsWith('.ahk')) continue;
+		const at = path.join(pipeline.ROOT, file);
+		const descriptor = fs.openSync(at, 'r');
+		const read = fs.readSync(descriptor, head, 0, head.length, 0);
+		fs.closeSync(descriptor);
+		if (read === head.length && head.equals(BOM)) found[file] = fs.readFileSync(at);
 	}
 	return found;
 }
@@ -87,7 +91,7 @@ const corpus = { [`${CORPUS}/windows_written.toml`]: real };
 
 assert.equal(gate({ ...clean, ...corpus }).status, 0, 'the Windows-written corpus file passes');
 
-const kept = corpusFilesWithBom();
+const kept = trackedFilesWithBom();
 assert.ok(`${CORPUS}/windows_written.toml` in kept, 'the corpus walk finds the BOM files');
 const keptRun = gate({ ...clean, ...kept });
 assert.equal(

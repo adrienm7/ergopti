@@ -8,13 +8,13 @@ slot, gesture, tap-hold key, hotstring). `steps.json` declares the file
 layout, every step kind with its closed field set, the « if » conditions, the
 screen targets and the bounds. It is the one source of:
 
-| Reader                                               | Role                                             |
-| ---------------------------------------------------- | ------------------------------------------------ |
-| `_shared/ui/workflow_model.js`                       | canonical check of the editor and of an import   |
-| `_shared/shortcuts/engine/workflows/model.lua`       | the same check, placeholders, shell digest (Lua) |
-| `_shared/shortcuts/engine/workflows/interpreter.lua` | the run as a state machine of effects            |
-| `_shared/shortcuts/engine/workflows/runner.lua`      | deadlines, single run, abort (macOS and Linux)   |
-| `windows/shortcuts/engine/workflows/`                | the AutoHotkey port of the four above (Windows)  |
+| Reader                                                      | Role                                             |
+| ----------------------------------------------------------- | ------------------------------------------------ |
+| `_shared/ui/workflow_model.js`                              | canonical check of the editor and of an import   |
+| `_shared/shortcuts/engine/workflows/model.lua`              | the same check, placeholders, shell digest (Lua) |
+| `_shared/shortcuts/engine/workflows/interpreter.lua`        | the run as a state machine of effects            |
+| `_shared/shortcuts/engine/workflows/runner.lua`             | deadlines, single run, abort (macOS and Linux)   |
+| `packages/features/shortcuts/src/windows/engine/workflows/` | the AutoHotkey port of the four above (Windows)  |
 
 The vectors are `_shared/tests/corpus/workflows/`: `validation_vectors.json`
 (the first refusal of a file, its closed reason and JSON Pointer, and the
@@ -138,3 +138,4 @@ driver without the service stops such a step with `screen_service_missing`.
   are refused at run time until the user approves them in the editor. An
   imported workflow whose id is taken gets a new one, and the steps of the same
   file that run it follow, so they never run a workflow already there.
+  A duplicate keeps the mark and needs its own approval.

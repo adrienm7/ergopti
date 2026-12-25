@@ -30,7 +30,8 @@
  *    DLL tables).
  * 4. Fail fast on what a keyboard DLL cannot say and the layout needs (a
  *    Caps Lock that is neither "none" nor "like Shift", two dead keys with one
- *    dead character, a chained dead key loop); a dead-key result Windows cannot
+ *    dead character); a chained dead key may lead back to an earlier one, as
+ *    a table of transitions can say; a dead-key result Windows cannot
  *    type (more than one UTF-16 unit) is left out and listed in `omitted`,
  *    which the generated sources name and the codegen test pins.
  * ==============================================================================
@@ -69,58 +70,21 @@ const OEM_POOL = [
 // Scan code of the ISO key left of Z: it keeps its own VK_OEM_102.
 const ISO_KEY_SCAN_CODE = 0x56;
 
-// The QWERTY virtual key of every scan code a layout key can sit on (kbd.h,
-// KBD_TYPE 4): a punctuation key keeps its own when the layout leaves it free.
-const QWERTY_VK = {
-	0x02: '1',
-	0x03: '2',
-	0x04: '3',
-	0x05: '4',
-	0x06: '5',
-	0x07: '6',
-	0x08: '7',
-	0x09: '8',
-	0x0a: '9',
-	0x0b: '0',
+// The virtual key of every punctuation key of a QWERTY keyboard (kbd.h,
+// KBD_TYPE 4), by scan code: the key keeps its own when the layout leaves it
+// free. The ISO key's is OEM_102 whatever it types (ISO_KEY_SCAN_CODE).
+const PUNCTUATION_KEY_VK = {
 	0x0c: 'OEM_MINUS',
 	0x0d: 'OEM_PLUS',
-	0x10: 'Q',
-	0x11: 'W',
-	0x12: 'E',
-	0x13: 'R',
-	0x14: 'T',
-	0x15: 'Y',
-	0x16: 'U',
-	0x17: 'I',
-	0x18: 'O',
-	0x19: 'P',
 	0x1a: 'OEM_4',
 	0x1b: 'OEM_6',
-	0x1e: 'A',
-	0x1f: 'S',
-	0x20: 'D',
-	0x21: 'F',
-	0x22: 'G',
-	0x23: 'H',
-	0x24: 'J',
-	0x25: 'K',
-	0x26: 'L',
 	0x27: 'OEM_1',
 	0x28: 'OEM_7',
 	0x29: 'OEM_3',
 	0x2b: 'OEM_5',
-	0x2c: 'Z',
-	0x2d: 'X',
-	0x2e: 'C',
-	0x2f: 'V',
-	0x30: 'B',
-	0x31: 'N',
-	0x32: 'M',
 	0x33: 'OEM_COMMA',
 	0x34: 'OEM_PERIOD',
 	0x35: 'OEM_2',
-	0x39: 'SPACE',
-	0x56: 'OEM_102',
 	// The ABNT and JIS keys kbd.h's type-4 table gives a virtual key (T73, T7E).
 	0x73: 'ABNT_C1',
 	0x7e: 'ABNT_C2',
@@ -330,26 +294,27 @@ function assignVirtualKeys(keys) {
 		key.vk = vk;
 		return true;
 	};
-	const plain = (cell) => (cell.kind === 'text' && [...cell.text].length === 1 ? cell.text : null);
+	// The one character a cell types, or an empty text, which names no virtual key.
+	const plain = (cell) => (cell.kind === 'text' && [...cell.text].length === 1 ? cell.text : '');
 	for (const key of keys) {
 		const base = plain(key.cells.base);
 		const shifted = plain(key.cells.shift);
 		let wanted = null;
 		if (key.scanCode === ISO_KEY_SCAN_CODE) wanted = 'OEM_102';
-		else if (base !== null && /^[0-9]$/.test(base)) wanted = base;
-		else if (shifted !== null && /^[0-9]$/.test(shifted)) wanted = shifted;
-		else if (shifted !== null && /^[A-Z]$/.test(shifted)) wanted = shifted;
+		else if (/[0-9]/.test(base)) wanted = base;
+		else if (/[0-9]/.test(shifted)) wanted = shifted;
+		else if (/[A-Z]/.test(shifted)) wanted = shifted;
 		else if (base === ' ') wanted = 'SPACE';
-		else if (base !== null && PUNCTUATION_VK[base]) wanted = PUNCTUATION_VK[base];
-		else if (shifted !== null && PUNCTUATION_VK[shifted]) wanted = PUNCTUATION_VK[shifted];
+		else if (PUNCTUATION_VK[base]) wanted = PUNCTUATION_VK[base];
+		else if (PUNCTUATION_VK[shifted]) wanted = PUNCTUATION_VK[shifted];
 		if (wanted === null || !take(key, wanted)) pending.push(key);
 	}
 	// Every key that can keep its own QWERTY punctuation virtual key does, before
 	// the pool hands one out: otherwise a pooled key could take a later key's own.
 	const pooled = [];
 	for (const key of pending) {
-		const qwerty = QWERTY_VK[key.scanCode];
-		if (!(qwerty && /^(OEM|ABNT)_/.test(qwerty) && take(key, qwerty))) pooled.push(key);
+		const own = PUNCTUATION_KEY_VK[key.scanCode];
+		if (!(own && take(key, own))) pooled.push(key);
 	}
 	for (const key of pooled) {
 		const free = OEM_POOL.find((vk) => !used.has(vk));
@@ -488,15 +453,8 @@ function buildModel(canonical, keycodeTable, convention, columns = COLUMNS, shor
 		for (const column of columns) {
 			const cell = key.cells[column.name];
 			if (!cell.action) continue;
-			const typed =
-				cell.kind === 'dead'
-					? String.fromCharCode(cell.deadChar)
-					: cell.kind === 'text'
-						? cell.text
-						: cell.units
-							? String.fromCharCode(...cell.units)
-							: null;
-			if (typed === null) continue;
+			// Only a dead cell and one typing a text, a ligature included, has an action.
+			const typed = cell.kind === 'dead' ? String.fromCharCode(cell.deadChar) : cell.text;
 			const action = layout.actions.get(cell.action);
 			for (const state of stateOrder) {
 				const when = action.whens.get(state);
@@ -508,7 +466,11 @@ function buildModel(canonical, keycodeTable, convention, columns = COLUMNS, shor
 				// longer result cannot be typed through a dead key.
 				if (typed.length !== 1 || (result !== null && result.length !== 1)) {
 					if (!omitted.some((seen) => seen.state === state && seen.typed === typed))
-						omitted.push({ state, typed, output: result === null ? `(${when.next})` : result });
+						omitted.push(
+							when.next
+								? { state, typed, output: `(${when.next})`, next: when.next }
+								: { state, typed, output: result }
+						);
 					continue;
 				}
 				const baseUnit = typed.charCodeAt(0);
@@ -617,7 +579,7 @@ function omittedLines(model, commentPrefix) {
 		`${commentPrefix} Dead-key sequences a keyboard DLL cannot type (a key or a result of more than one UTF-16 unit), left out:`,
 		...model.omitted.map(
 			(item) =>
-				`${commentPrefix}   ${item.state}: ${codePoints(item.typed)} -> ${codePoints(item.output)}`
+				`${commentPrefix}   ${item.state}: ${codePoints(item.typed)} -> ${item.next ? `the dead key ${item.next}` : codePoints(item.output)}`
 		)
 	];
 }
@@ -779,9 +741,7 @@ function renderC(model, context) {
 	const layoutRows = [];
 	for (const key of model.keys) {
 		const cells = COLUMNS.map((column) => key.cells[column.name]);
-		layoutRows.push(
-			`{ ${[cVk(key.vk), key.attribute === 0 ? '0' : key.attribute, ...cells.map(cCell)].join(', ')} },`
-		);
+		layoutRows.push(`{ ${[cVk(key.vk), key.attribute, ...cells.map(cCell)].join(', ')} },`);
 		// The row after a dead key holds, in its columns, the dead characters.
 		if (cells.some((cell) => cell.kind === 'dead'))
 			layoutRows.push(
@@ -884,7 +844,11 @@ function renderC(model, context) {
 /** The comma-separated four-part version of a.b.c[.d]. */
 function rcVersion(version) {
 	const parts = String(version).split('.');
-	if (parts.length < 3 || parts.length > 4 || parts.some((part) => !/^\d+$/.test(part)))
+	if (
+		parts.length < 3 ||
+		parts.length > 4 ||
+		parts.some((part) => !/^\d+$/.test(part) || Number(part) > 0xffff)
+	)
 		throw new Error(`layout version '${version}' must be a.b.c[.d]`);
 	while (parts.length < 4) parts.push('0');
 	return parts.join(',');
@@ -1030,6 +994,12 @@ function renderKlc(model, context) {
 	return lines.join('\n');
 }
 
+// The metadata the sources quote.
+const QUOTED_TEXTS = Object.freeze({
+	meta: ['name', 'author', 'licence'],
+	spec: ['layout_text', 'layout_description', 'locale_name', 'language_name']
+});
+
 /**
  * Every generated source of one layout.
  * @param {object} canonical - Canonical keylayout.
@@ -1046,6 +1016,11 @@ function generate(canonical, context) {
 		);
 	if (!/^[0-9A-F]{4}$/.test(context.spec.language_id))
 		throw new Error(`language_id '${context.spec.language_id}' must be four upper-case hex digits`);
+	// These texts are written between quotes, one a line, in the KLC and the resource script.
+	for (const [part, fields] of Object.entries(QUOTED_TEXTS))
+		for (const field of fields)
+			if (/["\u0000-\u001f]/.test(context[part][field]))
+				throw new Error(`${part}.${field} holds a quote or a control character`);
 	const bits = context.modifierBits || [];
 	const model = buildModel(
 		canonical,

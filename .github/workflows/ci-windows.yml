@@ -130,7 +130,7 @@ jobs:
 
       # The C# the shipped PowerShell workers load (vendor/ergopti_*.dll and the managed
       # Ollama assemblies), built here instead of compiled by Add-Type at run time
-      # (apps/ergoptia/src/windows/shortcuts/native/script_assemblies/assemblies.json).
+      # (apps/ergoptia/src/windows/platform/script_native/script_assemblies/assemblies.json).
       - name: Build the script assemblies
         shell: pwsh
         run: ./tools/build/build_windows_script_assemblies.ps1
@@ -165,7 +165,7 @@ jobs:
             apps/ergoptia/src/windows/vendor/ergopti_network_pac.json
             apps/ergoptia/src/windows/vendor/ergopti_network_pac.LICENSE.txt
             apps/ergoptia/src/windows/build/native/network_pac/artifact_receipt.json
-          key: windows-native-pac-unit-${{ steps.native-pac-inputs.outputs.toolchain }}-${{ hashFiles('tools/build/build_windows_network_pac.ps1', 'tools/build/prepare_network_pac_sources.py', 'tools/build/build_windows_nav_owner.ps1', 'apps/ergoptia/src/windows/shortcuts/native/**', 'apps/ergoptia/src/_shared/core/network/native/**', 'apps/ergoptia/src/_shared/core/network/data/pac_helpers.js', 'apps/ergoptia/src/_shared/core/network/data/proxy_policy.json', 'apps/ergoptia/src/_shared/updater/data/defaults.json', 'apps/ergoptia/src/_shared/core/network/data/linux_native_runtime.json') }}
+          key: windows-native-pac-unit-${{ steps.native-pac-inputs.outputs.toolchain }}-${{ hashFiles('tools/build/build_windows_network_pac.ps1', 'tools/build/prepare_network_pac_sources.py', 'tools/build/build_windows_nav_owner.ps1', 'apps/ergoptia/src/windows/platform/script_native/**', 'apps/ergoptia/src/_shared/core/network/native/**', 'apps/ergoptia/src/_shared/core/network/data/pac_helpers.js', 'apps/ergoptia/src/_shared/core/network/data/proxy_policy.json', 'apps/ergoptia/src/_shared/updater/data/defaults.json', 'apps/ergoptia/src/_shared/core/network/data/linux_native_runtime.json') }}
 
       - name: Build and test native full-URL PAC evaluator
         id: native-pac-build
@@ -559,7 +559,7 @@ jobs:
 
       # The C# the shipped PowerShell workers load (vendor/ergopti_*.dll and the managed
       # Ollama assemblies), built here instead of compiled by Add-Type at run time
-      # (apps/ergoptia/src/windows/shortcuts/native/script_assemblies/assemblies.json).
+      # (apps/ergoptia/src/windows/platform/script_native/script_assemblies/assemblies.json).
       - name: Build the script assemblies
         shell: pwsh
         run: ./tools/build/build_windows_script_assemblies.ps1
@@ -589,7 +589,7 @@ jobs:
             apps/ergoptia/src/windows/vendor/ergopti_network_pac.json
             apps/ergoptia/src/windows/vendor/ergopti_network_pac.LICENSE.txt
             apps/ergoptia/src/windows/build/native/network_pac/artifact_receipt.json
-          key: windows-native-pac-unit-${{ steps.native-pac-inputs.outputs.toolchain }}-${{ hashFiles('tools/build/build_windows_network_pac.ps1', 'tools/build/prepare_network_pac_sources.py', 'tools/build/build_windows_nav_owner.ps1', 'apps/ergoptia/src/windows/shortcuts/native/**', 'apps/ergoptia/src/_shared/core/network/native/**', 'apps/ergoptia/src/_shared/core/network/data/pac_helpers.js', 'apps/ergoptia/src/_shared/core/network/data/proxy_policy.json', 'apps/ergoptia/src/_shared/updater/data/defaults.json', 'apps/ergoptia/src/_shared/core/network/data/linux_native_runtime.json') }}
+          key: windows-native-pac-unit-${{ steps.native-pac-inputs.outputs.toolchain }}-${{ hashFiles('tools/build/build_windows_network_pac.ps1', 'tools/build/prepare_network_pac_sources.py', 'tools/build/build_windows_nav_owner.ps1', 'apps/ergoptia/src/windows/platform/script_native/**', 'apps/ergoptia/src/_shared/core/network/native/**', 'apps/ergoptia/src/_shared/core/network/data/pac_helpers.js', 'apps/ergoptia/src/_shared/core/network/data/proxy_policy.json', 'apps/ergoptia/src/_shared/updater/data/defaults.json', 'apps/ergoptia/src/_shared/core/network/data/linux_native_runtime.json') }}
 
       - name: Build and test native full-URL PAC evaluator
         if: steps.native-pac-cache.outputs.cache-hit != 'true'
@@ -1577,7 +1577,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PYTHONIOENCODING: utf-8
         run: |
-          python -B tools/diagnostics/windows_update_proof.py run \
+          # The steps above started the application on this runner.
+          python -B tools/diagnostics/windows_update_proof.py run --disposable \
               "$RUNNER_TEMP/package/apps/ergoptia/src/windows/Ergoptia.exe" "$RUNNER_TEMP/update-proof"
 
   windows-ok:

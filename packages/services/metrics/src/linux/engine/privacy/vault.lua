@@ -15,7 +15,9 @@
 ---    state folder, outside the synced metrics folder.
 --- 2. The key is cached: the keyring reads it at once, and only reload() and
 ---    provision() ask the Secret Service, off the event loop where they can and
----    never through a locked one, whose password prompt nobody asked for. Until
+---    never through a locked one, whose password prompt nobody asked for, nor
+---    one that has no keyring yet unless a person asked: storing there opens a
+---    window that asks for a new password. Until
 ---    it answers a vault that exists is « pending ». Without a Secret Service the
 ---    refusal names the reason, and the statistics are recorded in clear.
 --- 3. The vault file is replaced whole and synced (core/fs/engine/private_file.lua),
@@ -120,13 +122,17 @@ local function store_put()
 	return nil, "the device key is stored by provision() before a vault is created or opened"
 end
 
---- Whether the Secret Service can be asked without opening a password prompt.
---- @param on_answer function Receives (ready, reason).
-local function probe(on_answer)
+--- Whether the Secret Service can be asked without opening a password prompt
+--- that nobody asked for.
+--- @param on_answer function Receives (ready, reason, prompts): `prompts` when a
+---   store will ask the person who started it for a new keyring's password.
+--- @param asked boolean|nil Whether a person started this.
+local function probe(on_answer, asked)
 	local reason = M.unavailable()
 	if reason then return on_answer(false, reason) end
 	token_store().probe_lock_async(STORE_TIMEOUT_MS, function(state, detail)
 		if state == "locked" then return on_answer(false, "the system's key store is locked") end
+		if state == "none" then return on_answer(asked == true, tostring(detail), true) end
 		-- One that cannot say is asked once a start: a prompt may follow
 		if state == "unknown" and _asked_blind then return on_answer(false, tostring(detail or state)) end
 		_asked_blind = _asked_blind or state == "unknown"
@@ -158,19 +164,23 @@ local function ask_store(on_answer)
 end
 
 --- Stores a new device key in the Secret Service, which holds none.
-local function store_fresh_key(callback)
+--- @param callback function Receives (ok, reason).
+--- @param asked boolean|nil Whether a person started this.
+local function store_fresh_key(callback, asked)
 	local fresh = Random.bytes(Codec.KEY_BYTES)
 	if not fresh then return callback(false, "no random source") end
-	probe(function(ready, refusal)
+	probe(function(ready, refusal, prompts)
 		if not ready then return callback(false, refusal) end
-		token_store().store_async(DEVICE_ENTRY_ID, Codec.to_hex(fresh), STORE_TIMEOUT_MS, function(reference, reason)
+		-- Whoever chooses a password needs more time than a silent store
+		local deadline = prompts and require("core.ui.ui.native_dialog").UNATTENDED_DIALOG_TIMEOUT_MS or STORE_TIMEOUT_MS
+		token_store().store_async(DEVICE_ENTRY_ID, Codec.to_hex(fresh), deadline, function(reference, reason)
 			if not reference then return callback(false, tostring(reason)) end
 			local kept, write_reason = PrivateFile.replace(state_path(DEVICE_REFERENCE_FILE), reference .. "\n")
 			if not kept then return callback(false, tostring(write_reason)) end
 			_device_key, _device_reason = fresh, nil
 			callback(true)
 		end)
-	end)
+	end, asked)
 end
 
 
@@ -233,12 +243,14 @@ end
 --- code. A key the Secret Service already holds is kept: a new one would orphan
 --- the copies of the folder key wrapped before.
 --- @param callback function Receives (ok, reason).
-function M.provision(callback)
+--- @param asked boolean|nil Whether a person started this: only then may the
+---   Secret Service ask for a new keyring's password.
+function M.provision(callback, asked)
 	if _device_key then return callback(true) end
-	if _device_key == false then return store_fresh_key(callback) end
+	if _device_key == false then return store_fresh_key(callback, asked) end
 	ask_store(function()
 		if _device_key then return callback(true) end
-		if _device_key == false then return store_fresh_key(callback) end
+		if _device_key == false then return store_fresh_key(callback, asked) end
 		callback(false, _device_reason)
 	end)
 end

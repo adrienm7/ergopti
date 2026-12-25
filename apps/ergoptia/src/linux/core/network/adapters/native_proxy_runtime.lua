@@ -15,8 +15,7 @@ local M = {}
 --- @return table|nil
 function M.load()
 	local loaded, ffi = pcall(require, "ffi")
-	if not loaded then return nil end
-	local declared = pcall(ffi.cdef, [[
+	local declared = loaded and pcall(ffi.cdef, [[
 		typedef struct { unsigned int domain; int code; char *message; } ErgoptiProxyError;
 		void *g_proxy_resolver_get_default(void);
 		int g_proxy_resolver_is_supported(void *resolver);
@@ -130,7 +129,7 @@ function M.inspect()
 	local native = M.load()
 	if not native then return { ok = false, error = "proxy-native-unavailable" } end
 	local resolver, _, refusal = M.default_resolver(native)
-	if not resolver then return { ok = false, error = refusal or "proxy-backend-unavailable" } end
+	if not resolver then return { ok = false, error = refusal } end
 	return { ok = true, acknowledgement = "native-runtime", schema_available = true,
 		schema_required = true, selection_scope = "native-selection" }
 end

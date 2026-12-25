@@ -179,6 +179,94 @@ try {
 		1,
 		'a pending attribution trailer must be refused'
 	);
+	// What the developer reads: who is refused, in which commit, and why.
+	const said = (args, env) => {
+		const run = spawnSync(process.execPath, [GATE, ...args], { cwd: root, env, encoding: 'utf8' });
+		return { status: run.status, stdout: run.stdout, stderr: run.stderr };
+	};
+	const report = (...refusals) =>
+		[
+			'check-commit-identity: refused.',
+			...refusals.map((refusal) => `  ${refusal}`),
+			"Commit in the maintainer's name (git config user.name / user.email) without AI trailers,",
+			'with scopes from the closed list (npm run lint:commit-scopes -- --list).',
+			''
+		].join('\n');
+	const refusedAs = (role, { name, email }, kind = 'an AI assistant identity') =>
+		`${role} « ${name} <${email}> » is ${kind}`;
+	const short = (sha) => sha.slice(0, 10);
+
+	assert.deepEqual(said(['--range', `${base}..${good}`], clean), {
+		status: 0,
+		stdout: 'check-commit-identity: OK (--range).\n',
+		stderr: ''
+	});
+	const named = { name: 'claude', email: 'someone@example.org' };
+	const mailed = { name: 'Somebody', email: 'bot@Anthropic.com' };
+	const byName = commit('feat: by name', named, MAINTAINER);
+	const byMail = commit('feat: by address', MAINTAINER, mailed);
+	// Long enough to need more than a few hundred bytes of log.
+	const scoped = commit(`fix(zz-nowhere): x\n\n${'detail '.repeat(200)}`, MAINTAINER, MAINTAINER);
+	const mixed = said(['--range', `${leaked}..${scoped}`], clean);
+	assert.equal(mixed.status, 1);
+	assert.equal(mixed.stdout, '');
+	assert.ok(
+		mixed.stderr.startsWith(
+			[
+				'check-commit-identity: refused.',
+				`  ${short(byMail)}: ${refusedAs('committer', mailed)}`,
+				`  ${short(byName)}: ${refusedAs('author', named)}`,
+				`  ${short(scoped)} « fix(zz-nowhere): x »: unknown scope « zz-nowhere »`,
+				''
+			].join('\n')
+		),
+		mixed.stderr
+	);
+	const signed = commit('feat: signed\n\n  Claude-Session: x  ', MAINTAINER, MAINTAINER);
+	assert.equal(
+		said(['--range', `${scoped}..${signed}`], clean).stderr,
+		report(`${short(signed)}: message carries an AI attribution trailer: « Claude-Session: »`)
+	);
+
+	assert.deepEqual(said(['--pending'], clean), {
+		status: 0,
+		stdout: 'check-commit-identity: OK (--pending).\n',
+		stderr: ''
+	});
+	assert.equal(
+		said(['--pending'], identityEnv(ASSISTANT, ASSISTANT)).stderr,
+		report(refusedAs('author', ASSISTANT), refusedAs('committer', ASSISTANT))
+	);
+	// Comment lines are Git's, and the subject is the first line that says something.
+	const comments = '# Co-Authored-By: Claude\n#fix(zz-comment): x\n\n  \n';
+	fs.writeFileSync(messageFile, `${comments}fix(zz-nowhere): x\n\nfix(zz-body): y\n`);
+	const pending = said(['--pending', messageFile], clean);
+	assert.equal(pending.status, 1);
+	assert.ok(
+		pending.stderr.startsWith(
+			'check-commit-identity: refused.\n' +
+				'  pending « fix(zz-nowhere): x »: unknown scope « zz-nowhere »\n'
+		),
+		pending.stderr
+	);
+	assert.doesNotMatch(pending.stderr, /zz-comment|zz-body|attribution/);
+	fs.writeFileSync(messageFile, '# only comments\n');
+	assert.equal(said(['--pending', messageFile], clean).status, 0);
+
+	for (const args of [[], ['--range'], ['--bogus', 'x']]) {
+		const run = said(args, clean);
+		assert.equal(run.status, 1, args.join(' '));
+		assert.match(
+			run.stderr,
+			/Error: usage: check-commit-identity\.cjs --pending \[message-file\] \| --range <base>\.\.<head>/
+		);
+	}
+	const { parseIdent } = require(GATE);
+	assert.deepEqual(parseIdent('A Name <a@b.c> 1 +0000'), { name: 'A Name', email: 'a@b.c' });
+	assert.throws(
+		() => parseIdent('no address'),
+		/^Error: check-commit-identity: unparsable identity « no address »$/
+	);
 	console.log('PASS commit identity gate refuses assistant identities and attribution trailers');
 } finally {
 	fs.rmSync(root, { recursive: true, force: true });

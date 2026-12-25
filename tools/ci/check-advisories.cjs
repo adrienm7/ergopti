@@ -43,7 +43,11 @@ const BINARIES = [
 
 /** Tracked files that end with a name. */
 function tracked(name) {
-	return execFileSync('git', ['ls-files', '-z', `*${name}`], { cwd: ROOT, encoding: 'utf8' })
+	return execFileSync('git', ['ls-files', '-z', `*${name}`], {
+		maxBuffer: 64 * 1024 * 1024,
+		cwd: ROOT,
+		encoding: 'utf8'
+	})
 		.split('\0')
 		.filter((file) => path.basename(file) === name);
 }

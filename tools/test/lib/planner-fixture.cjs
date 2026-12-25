@@ -22,6 +22,7 @@ const { APP_ROOT, FEATURE_ROOTS } = require('./change-features.cjs');
 /** Repository-relative files the planner requires beside the ones it names. */
 const PLANNER_DEPENDENCIES = Object.freeze([
 	repoPaths.rel('tools.test', 'lib/change-features.cjs'),
+	repoPaths.rel('tools.lib', 'driver-files.cjs'),
 	repoPaths.rel('tools.test', 'lib/js-feature-inventory.cjs'),
 	repoPaths.rel('tools.test', 'lib/check-scans.cjs'),
 	repoPaths.rel('tools.test', 'lib/check-sources.cjs'),
@@ -43,6 +44,7 @@ const PLANNER_DEPENDENCIES = Object.freeze([
 	repoPaths.rel('tools.test', 'lib/gate-interruption.cjs'),
 	repoPaths.rel('tools.test', 'lib/source-bound-gates.cjs'),
 	repoPaths.rel('tools.test', 'lib/wine-gate.cjs'),
+	repoPaths.rel('tools.test', 'lib/nearest-ahk-tests.cjs'),
 	repoPaths.rel('tools.test', 'lib/wine-host.cjs'),
 	repoPaths.rel('tools.test', 'lib/wine-kernel32.cjs'),
 	repoPaths.rel('tools.test', 'lib/pe-export-forwards.cjs'),

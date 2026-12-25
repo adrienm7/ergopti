@@ -5242,7 +5242,7 @@
 					},
 					{
 						"heading": "Public API",
-						"markdown": "The public entry is `src/common/matcher/init.lua`, the matcher the drivers\nbuild their engine on. The other modules of `src/common/` (templates,\npersonal sources, languages, priorities, extensions) are required by the\ndrivers under the same `hotstrings.engine.` names as before the move.\n\n### Web adapter: `@ergopti/hotstrings/web`\n\n`src/web/index.js` turns the shipped catalogue into the `Hotstring[]` list\n[`@ergopti/hotstrings-web`](../hotstrings-web/README.md)'s `HotstringMatcher`\ntakes. It maps data only: matching, case conforming, word starts, priorities,\nplaceholders and the Backspace undo stay in that engine. It reads the\nprojection of `_generated/web/catalogue/` (see Data), which the caller loads:\n`index.json` first, then only the family files a selection needs.\n\n```js\nimport { HotstringMatcher, ExpansionUndo, expandOutput } from '@ergopti/hotstrings-web';\nimport { defaultSelection, loadCatalogue, matcherOptions } from '@ergopti/hotstrings/web';\n\nconst index = await (await fetch(`${base}/index.json`)).json();\nconst selection = defaultSelection(index, 'recommended'); // Set of \"family.section\"\nselection.delete('french_autocorrection.typos'); // a visitor switches a section off\nconst list = await loadCatalogue(index, selection, async (file) =>\n\t(await fetch(`${base}/${file}`)).json()\n);\nconst matcher = new HotstringMatcher(list, matcherOptions(index));\nconst undo = new ExpansionUndo(); // the drivers' 500 ms Backspace window\n// Then on each key, exactly as the hotstrings-web README shows: match, apply\n// expandOutput(e.insert), record the undo, clear it on any other key.\n```\n\n- `defaultSelection(index, mode)`: `mode` `'default'` (what the drivers run\n  out of the box: every bundled section ships off) or `'recommended'` (what\n  « Restore recommended » turns on): a family's switch and its section's\n  manifest row must both be on.\n- `familySections(index, familyId)`: every `\"family.section\"` of a family, to\n  switch a whole family (a menu category or a language pack) on or off.\n- `familiesToLoad(index, selection)`: `[{ id, file, bytes }]`, the files to\n  fetch; `loadCatalogue(index, selection, loadFamily)` fetches them through\n  `loadFamily(file)` and returns the hotstrings.\n- `catalogueHotstrings(index, families, selection)`: the same, synchronously,\n  from family files already loaded (a `Map` or object keyed by family id).\n- `matcherOptions(index)`: `{ terminators, consumed, magicKey }`, the drivers'\n  default end characters (`Terminators.spec.js`) and magic key.\n- Each hotstring is a hotstrings-web `Hotstring` plus `priority` (individual >\n  section > file > source tier), `tags` `[family, \"family.section\"]` and\n  `finalResult: true` for a `final_result` entry.\n- `parseOutput(output, index.outputVocabulary)` and `toMatcherOutput(...)`:\n  the drivers' output grammar (`{U+XXXX}`, `{{}`, `{}}`, `{name N}` keys,\n  line breaks as Enter), ported from `_shared/platform/input/send_input.lua`;\n  a catalogue output that presses a key is refused (none ships).\n- Every function throws on another projection format, an unknown section, a\n  missing family file or a family file that disagrees with the index.\n\nThe site builds with Vite, so it can import `@ergopti/hotstrings-web`'s\nTypeScript sources. That package is outside the npm workspaces, so the site\nneeds a Vite alias (or a workspace entry) for the bare name; a browser cannot\nimport its `src/web/index.ts` without a build (its `./types.js` specifiers name\n`.ts` files)."
+						"markdown": "The public entry is `src/common/matcher/init.lua`, the matcher the drivers\nbuild their engine on. The other modules of `src/common/` (templates,\npersonal sources, languages, priorities, extensions) are required by the\ndrivers under the same `hotstrings.engine.` names as before the move.\n\n### Web adapter: `@ergopti/hotstrings/web`\n\n`src/web/index.js` turns the shipped catalogue into the `Hotstring[]` list\n[`@ergopti/hotstrings-web`](./web/README.md)'s `HotstringMatcher`\ntakes. It maps data only: matching, case conforming, word starts, priorities,\nplaceholders and the Backspace undo stay in that engine. It reads the\nprojection of `_generated/web/catalogue/` (see Data), which the caller loads:\n`index.json` first, then only the family files a selection needs.\n\n```js\nimport { HotstringMatcher, ExpansionUndo, expandOutput } from '@ergopti/hotstrings-web';\nimport { defaultSelection, loadCatalogue, matcherOptions } from '@ergopti/hotstrings/web';\n\nconst index = await (await fetch(`${base}/index.json`)).json();\nconst selection = defaultSelection(index, 'recommended'); // Set of \"family.section\"\nselection.delete('french_autocorrection.typos'); // a visitor switches a section off\nconst list = await loadCatalogue(index, selection, async (file) =>\n\t(await fetch(`${base}/${file}`)).json()\n);\nconst matcher = new HotstringMatcher(list, matcherOptions(index));\nconst undo = new ExpansionUndo(); // the drivers' 500 ms Backspace window\n// Then on each key, exactly as the hotstrings-web README shows: match, apply\n// expandOutput(e.insert), record the undo, clear it on any other key.\n```\n\n- `defaultSelection(index, mode)`: `mode` `'default'` (what the drivers run\n  out of the box: every bundled section ships off) or `'recommended'` (what\n  « Restore recommended » turns on): a family's switch and its section's\n  manifest row must both be on.\n- `familySections(index, familyId)`: every `\"family.section\"` of a family, to\n  switch a whole family (a menu category or a language pack) on or off.\n- `familiesToLoad(index, selection)`: `[{ id, file, bytes }]`, the files to\n  fetch; `loadCatalogue(index, selection, loadFamily)` fetches them through\n  `loadFamily(file)` and returns the hotstrings.\n- `catalogueHotstrings(index, families, selection)`: the same, synchronously,\n  from family files already loaded (a `Map` or object keyed by family id).\n- `matcherOptions(index)`: `{ terminators, consumed, magicKey }`, the drivers'\n  default end characters (`Terminators.spec.js`) and magic key.\n- Each hotstring is a hotstrings-web `Hotstring` plus `priority` (individual >\n  section > file > source tier), `tags` `[family, \"family.section\"]` and\n  `finalResult: true` for a `final_result` entry.\n- `parseOutput(output, index.outputVocabulary)` and `toMatcherOutput(...)`:\n  the drivers' output grammar (`{U+XXXX}`, `{{}`, `{}}`, `{name N}` keys,\n  line breaks as Enter), ported from `_shared/platform/input/send_input.lua`;\n  a catalogue output that presses a key is refused (none ships).\n- Every function throws on another projection format, an unknown section, a\n  missing family file or a family file that disagrees with the index.\n\nThe site builds with Vite, so it can import `@ergopti/hotstrings-web`'s\nTypeScript sources. That package is outside the npm workspaces, so the site\nneeds a Vite alias (or a workspace entry) for the bare name; a browser cannot\nimport its `src/web/index.ts` without a build (its `./types.js` specifiers name\n`.ts` files)."
 					},
 					{
 						"heading": "Data",
@@ -5293,7 +5293,7 @@
 						},
 						{
 							"heading": "API publique",
-							"markdown": "Le point d’entrée public est `src/common/matcher/init.lua`, le module de reconnaissance sur\nlequel les pilotes construisent leur moteur. Les pilotes chargent les autres modules de\n`src/common/` (modèles, sources personnelles, langues, priorités, extensions) sous les mêmes\nnoms en `hotstrings.engine.` qu’avant le déplacement.\n\n### Adaptateur web : `@ergopti/hotstrings/web`\n\n`src/web/index.js` transforme le catalogue livré en la liste `Hotstring[]` qu’attend le\n`HotstringMatcher` de [`@ergopti/hotstrings-web`](../hotstrings-web/README.md). Il ne fait que\nconvertir des données. La reconnaissance, l’adaptation de la casse, les débuts de mot, les\npriorités, les variables et l’annulation par Retour arrière restent dans ce moteur. Il lit la\nprojection de `_generated/web/catalogue/` (voir Données), que l’appelant charge : d’abord\n`index.json`, puis seulement les fichiers des familles dont une sélection a besoin.\n\n```js\nimport { HotstringMatcher, ExpansionUndo, expandOutput } from '@ergopti/hotstrings-web';\nimport { defaultSelection, loadCatalogue, matcherOptions } from '@ergopti/hotstrings/web';\n\nconst index = await (await fetch(`${base}/index.json`)).json();\nconst selection = defaultSelection(index, 'recommended'); // Set of \"family.section\"\nselection.delete('french_autocorrection.typos'); // a visitor switches a section off\nconst list = await loadCatalogue(index, selection, async (file) =>\n\t(await fetch(`${base}/${file}`)).json()\n);\nconst matcher = new HotstringMatcher(list, matcherOptions(index));\nconst undo = new ExpansionUndo(); // the drivers' 500 ms Backspace window\n// Then on each key, exactly as the hotstrings-web README shows: match, apply\n// expandOutput(e.insert), record the undo, clear it on any other key.\n```\n\n- `defaultSelection(index, mode)` : `mode` vaut `'default'` (ce que font les pilotes à\n  l’installation : toutes les sections fournies sont désactivées) ou `'recommended'` (ce qu’active\n  « Restaurer les valeurs conseillées »). L’interrupteur de la famille et la ligne de la section\n  dans le manifeste doivent être activés tous les deux.\n- `familySections(index, familyId)` : tous les `\"family.section\"` d’une famille, pour activer\n  ou désactiver la famille entière (une catégorie du menu ou un pack de langue).\n- `familiesToLoad(index, selection)` : `[{ id, file, bytes }]`, les fichiers à récupérer ;\n  `loadCatalogue(index, selection, loadFamily)` les récupère avec `loadFamily(file)` et\n  renvoie les hotstrings.\n- `catalogueHotstrings(index, families, selection)` : la même chose, de façon synchrone, à\n  partir de fichiers de famille déjà chargés (une `Map` ou un objet dont les clés sont les\n  identifiants de famille).\n- `matcherOptions(index)` : `{ terminators, consumed, magicKey }`, c’est-à-dire les\n  caractères de fin (`Terminators.spec.js`) et la touche magique par défaut des pilotes.\n- Chaque hotstring est un `Hotstring` de hotstrings-web, avec en plus `priority` (individuelle >\n  section > fichier > niveau de la source), `tags` `[family, \"family.section\"]` et\n  `finalResult: true` pour une entrée `final_result`.\n- `parseOutput(output, index.outputVocabulary)` et `toMatcherOutput(...)` : la grammaire des\n  sorties des pilotes (`{U+XXXX}`, `{{}`, `{}}`, touches `{name N}`, saut de ligne lu comme\n  Entrée), portée de `_shared/platform/input/send_input.lua`. Une sortie du catalogue qui presse\n  une touche est refusée (aucune n’est livrée).\n- Chaque fonction lève une erreur si la projection a un autre format, si une section est\n  inconnue, si un fichier de famille manque ou s’il contredit l’index.\n\nConstruit avec Vite, le site peut importer les sources TypeScript de\n`@ergopti/hotstrings-web`. Comme ce paquet ne fait pas partie des workspaces npm, le site a\nbesoin d’un alias Vite (ou d’une entrée dans les workspaces) pour son nom seul. Un navigateur\nne peut pas importer `src/web/index.ts` sans compilation, car les chemins en `./types.js` y\ndésignent des fichiers `.ts`."
+							"markdown": "Le point d’entrée public est `src/common/matcher/init.lua`, le module de reconnaissance sur\nlequel les pilotes construisent leur moteur. Les pilotes chargent les autres modules de\n`src/common/` (modèles, sources personnelles, langues, priorités, extensions) sous les mêmes\nnoms en `hotstrings.engine.` qu’avant le déplacement.\n\n### Adaptateur web : `@ergopti/hotstrings/web`\n\n`src/web/index.js` transforme le catalogue livré en la liste `Hotstring[]` qu’attend le\n`HotstringMatcher` de [`@ergopti/hotstrings-web`](./web/README.md). Il ne fait que\nconvertir des données. La reconnaissance, l’adaptation de la casse, les débuts de mot, les\npriorités, les variables et l’annulation par Retour arrière restent dans ce moteur. Il lit la\nprojection de `_generated/web/catalogue/` (voir Données), que l’appelant charge : d’abord\n`index.json`, puis seulement les fichiers des familles dont une sélection a besoin.\n\n```js\nimport { HotstringMatcher, ExpansionUndo, expandOutput } from '@ergopti/hotstrings-web';\nimport { defaultSelection, loadCatalogue, matcherOptions } from '@ergopti/hotstrings/web';\n\nconst index = await (await fetch(`${base}/index.json`)).json();\nconst selection = defaultSelection(index, 'recommended'); // Set of \"family.section\"\nselection.delete('french_autocorrection.typos'); // a visitor switches a section off\nconst list = await loadCatalogue(index, selection, async (file) =>\n\t(await fetch(`${base}/${file}`)).json()\n);\nconst matcher = new HotstringMatcher(list, matcherOptions(index));\nconst undo = new ExpansionUndo(); // the drivers' 500 ms Backspace window\n// Then on each key, exactly as the hotstrings-web README shows: match, apply\n// expandOutput(e.insert), record the undo, clear it on any other key.\n```\n\n- `defaultSelection(index, mode)` : `mode` vaut `'default'` (ce que font les pilotes à\n  l’installation : toutes les sections fournies sont désactivées) ou `'recommended'` (ce qu’active\n  « Restaurer les valeurs conseillées »). L’interrupteur de la famille et la ligne de la section\n  dans le manifeste doivent être activés tous les deux.\n- `familySections(index, familyId)` : tous les `\"family.section\"` d’une famille, pour activer\n  ou désactiver la famille entière (une catégorie du menu ou un pack de langue).\n- `familiesToLoad(index, selection)` : `[{ id, file, bytes }]`, les fichiers à récupérer ;\n  `loadCatalogue(index, selection, loadFamily)` les récupère avec `loadFamily(file)` et\n  renvoie les hotstrings.\n- `catalogueHotstrings(index, families, selection)` : la même chose, de façon synchrone, à\n  partir de fichiers de famille déjà chargés (une `Map` ou un objet dont les clés sont les\n  identifiants de famille).\n- `matcherOptions(index)` : `{ terminators, consumed, magicKey }`, c’est-à-dire les\n  caractères de fin (`Terminators.spec.js`) et la touche magique par défaut des pilotes.\n- Chaque hotstring est un `Hotstring` de hotstrings-web, avec en plus `priority` (individuelle >\n  section > fichier > niveau de la source), `tags` `[family, \"family.section\"]` et\n  `finalResult: true` pour une entrée `final_result`.\n- `parseOutput(output, index.outputVocabulary)` et `toMatcherOutput(...)` : la grammaire des\n  sorties des pilotes (`{U+XXXX}`, `{{}`, `{}}`, touches `{name N}`, saut de ligne lu comme\n  Entrée), portée de `_shared/platform/input/send_input.lua`. Une sortie du catalogue qui presse\n  une touche est refusée (aucune n’est livrée).\n- Chaque fonction lève une erreur si la projection a un autre format, si une section est\n  inconnue, si un fichier de famille manque ou s’il contredit l’index.\n\nConstruit avec Vite, le site peut importer les sources TypeScript de\n`@ergopti/hotstrings-web`. Comme ce paquet ne fait pas partie des workspaces npm, le site a\nbesoin d’un alias Vite (ou d’une entrée dans les workspaces) pour son nom seul. Un navigateur\nne peut pas importer `src/web/index.ts` sans compilation, car les chemins en `./types.js` y\ndésignent des fichiers `.ts`."
 						},
 						{
 							"heading": "Données",
@@ -5578,8 +5578,8 @@
 			"package_name": "@ergopti/hotstrings-web",
 			"kind": "package",
 			"group": "features",
-			"parent": null,
-			"dir": "packages/features/hotstrings-web",
+			"parent": "packages/features/hotstrings",
+			"dir": "packages/features/hotstrings/web",
 			"description": "Text expansion for the browser: type a short trigger and get its long text, with smart casing, Backspace undo and TOML files. No dependency.",
 			"version": "0.1.0",
 			"published": false,
@@ -5605,7 +5605,7 @@
 					"reason": null
 				}
 			},
-			"entry": "packages/features/hotstrings-web/src/web/index.ts",
+			"entry": "packages/features/hotstrings/web/src/web/index.ts",
 			"test": "npm run test:hotstrings-web",
 			"where": [
 				{
@@ -5627,7 +5627,7 @@
 				"sections": [
 					{
 						"heading": "Purpose",
-						"markdown": "The browser's hotstring engine: it matches typed text against hotstrings,\nexpands their output, undoes an expansion with Backspace, reads and writes\nthe TOML hotstring files, and offers a Svelte editor for them. The site uses it\nto emulate hotstrings. The desktop engines live in\n[`@ergopti/hotstrings`](../hotstrings/README.md) and the shipped hotstrings in its\ncatalogue; the tests replay their shared corpus\n(`apps/ergoptia/src/_shared/tests/corpus/hotstrings/`)."
+						"markdown": "The browser's hotstring engine: it matches typed text against hotstrings,\nexpands their output, undoes an expansion with Backspace, reads and writes\nthe TOML hotstring files, and offers a Svelte editor for them. The site uses it\nto emulate hotstrings. The desktop engines live in\n[`@ergopti/hotstrings`](../README.md) and the shipped hotstrings in its\ncatalogue; the tests replay their shared corpus\n(`apps/ergoptia/src/_shared/tests/corpus/hotstrings/`)."
 					},
 					{
 						"heading": "Public API",
@@ -5639,11 +5639,11 @@
 					},
 					{
 						"heading": "Tests",
-						"markdown": "Run the module's tests from the repository root:\n\n```sh\nnpm --prefix packages/features/hotstrings-web ci\nnpm --prefix packages/features/hotstrings-web run coverage   # vitest, 100 % thresholds\nnpm run test:hotstrings-web                          # from the repository root\n```\n\n`tests/web/unit/` holds the unit and component tests (vitest with jsdom),\nwhich need only Node on every platform; `npm run mutation` runs Stryker,\nwhich must kill every mutant."
+						"markdown": "Run the module's tests from the repository root:\n\n```sh\nnpm --prefix packages/features/hotstrings/web ci\nnpm --prefix packages/features/hotstrings/web run coverage   # vitest, 100 % thresholds\nnpm run test:hotstrings-web                          # from the repository root\n```\n\n`tests/web/unit/` holds the unit and component tests (vitest with jsdom),\nwhich need only Node on every platform; `npm run mutation` runs Stryker,\nwhich must kill every mutant."
 					},
 					{
 						"heading": "How to add…",
-						"markdown": "- A hotstring option: add it to `Hotstring` in `src/web/types.ts`, read and\n  write it in `src/web/toml.ts`, honour it in `src/web/matcher.ts`, and pin it\n  with a case in `tests/web/unit/`.\n- A placeholder: handle it in `src/web/placeholders.ts` and test it in\n  `tests/web/unit/placeholders.test.ts`.\n- A shared contract case: add it to the drivers' shared hotstring vectors\n  (the folder named at the top of this README), which\n  `tests/web/unit/vectors.test.ts` replays.\n\nMIT, see the repository's [LICENSE](../../../LICENSE)."
+						"markdown": "- A hotstring option: add it to `Hotstring` in `src/web/types.ts`, read and\n  write it in `src/web/toml.ts`, honour it in `src/web/matcher.ts`, and pin it\n  with a case in `tests/web/unit/`.\n- A placeholder: handle it in `src/web/placeholders.ts` and test it in\n  `tests/web/unit/placeholders.test.ts`.\n- A shared contract case: add it to the drivers' shared hotstring vectors\n  (the folder named at the top of this README), which\n  `tests/web/unit/vectors.test.ts` replays.\n\nMIT, see the repository's [LICENSE](../../../../LICENSE)."
 					}
 				],
 				"examples": [
@@ -5675,7 +5675,7 @@
 					{
 						"section": "Tests",
 						"language": "sh",
-						"code": "npm --prefix packages/features/hotstrings-web ci\nnpm --prefix packages/features/hotstrings-web run coverage   # vitest, 100 % thresholds\nnpm run test:hotstrings-web                          # from the repository root"
+						"code": "npm --prefix packages/features/hotstrings/web ci\nnpm --prefix packages/features/hotstrings/web run coverage   # vitest, 100 % thresholds\nnpm run test:hotstrings-web                          # from the repository root"
 					}
 				]
 			},
@@ -5685,7 +5685,7 @@
 					"sections": [
 						{
 							"heading": "Rôle",
-							"markdown": "C’est le moteur de hotstrings du navigateur : il reconnaît les abréviations dans le texte tapé,\nles développe et annule un développement avec Retour arrière. Il sait aussi lire et écrire les\nfichiers TOML de hotstrings, et propose un éditeur Svelte pour les modifier. Le site s’en sert\npour émuler les hotstrings. Les moteurs des applications de bureau se trouvent dans\n[`@ergopti/hotstrings`](../hotstrings/README.md), et les hotstrings livrés, dans son catalogue ;\nles tests rejouent leur corpus commun (`apps/ergoptia/src/_shared/tests/corpus/hotstrings/`)."
+							"markdown": "C’est le moteur de hotstrings du navigateur : il reconnaît les abréviations dans le texte tapé,\nles développe et annule un développement avec Retour arrière. Il sait aussi lire et écrire les\nfichiers TOML de hotstrings, et propose un éditeur Svelte pour les modifier. Le site s’en sert\npour émuler les hotstrings. Les moteurs des applications de bureau se trouvent dans\n[`@ergopti/hotstrings`](../README.md), et les hotstrings livrés, dans son catalogue ;\nles tests rejouent leur corpus commun (`apps/ergoptia/src/_shared/tests/corpus/hotstrings/`)."
 						},
 						{
 							"heading": "API publique",
@@ -5697,11 +5697,11 @@
 						},
 						{
 							"heading": "Tests",
-							"markdown": "Les tests du module se lancent depuis la racine du dépôt :\n\n```sh\nnpm --prefix packages/features/hotstrings-web ci\nnpm --prefix packages/features/hotstrings-web run coverage   # vitest, 100 % thresholds\nnpm run test:hotstrings-web                          # from the repository root\n```\n\n`tests/web/unit/` contient les tests unitaires et ceux du composant (vitest avec jsdom), qui n’ont\nbesoin que de Node sur tous les systèmes. La commande `npm run mutation` lance Stryker, qui doit\ntuer tous les mutants."
+							"markdown": "Les tests du module se lancent depuis la racine du dépôt :\n\n```sh\nnpm --prefix packages/features/hotstrings/web ci\nnpm --prefix packages/features/hotstrings/web run coverage   # vitest, 100 % thresholds\nnpm run test:hotstrings-web                          # from the repository root\n```\n\n`tests/web/unit/` contient les tests unitaires et ceux du composant (vitest avec jsdom), qui n’ont\nbesoin que de Node sur tous les systèmes. La commande `npm run mutation` lance Stryker, qui doit\ntuer tous les mutants."
 						},
 						{
 							"heading": "Comment ajouter…",
-							"markdown": "- Une option de hotstring : l’ajouter à `Hotstring` dans `src/web/types.ts`, la lire et l’écrire dans\n  `src/web/toml.ts`, l’appliquer dans `src/web/matcher.ts` et la fixer par un cas dans\n  `tests/web/unit/`.\n- Une variable : la traiter dans `src/web/placeholders.ts` et la tester dans\n  `tests/web/unit/placeholders.test.ts`.\n- Un cas du contrat commun : l’ajouter aux vecteurs de hotstrings que partagent les pilotes (dans le\n  dossier nommé au début de ce README), que rejoue `tests/web/unit/vectors.test.ts`.\n\nLicence MIT, voir le fichier [LICENSE](../../../LICENSE) du dépôt."
+							"markdown": "- Une option de hotstring : l’ajouter à `Hotstring` dans `src/web/types.ts`, la lire et l’écrire dans\n  `src/web/toml.ts`, l’appliquer dans `src/web/matcher.ts` et la fixer par un cas dans\n  `tests/web/unit/`.\n- Une variable : la traiter dans `src/web/placeholders.ts` et la tester dans\n  `tests/web/unit/placeholders.test.ts`.\n- Un cas du contrat commun : l’ajouter aux vecteurs de hotstrings que partagent les pilotes (dans le\n  dossier nommé au début de ce README), que rejoue `tests/web/unit/vectors.test.ts`.\n\nLicence MIT, voir le fichier [LICENSE](../../../../LICENSE) du dépôt."
 						}
 					]
 				}
@@ -5729,7 +5729,7 @@
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/types.ts"
+						"source": "packages/features/hotstrings/web/src/web/types.ts"
 					},
 					{
 						"name": "Expansion",
@@ -5740,7 +5740,7 @@
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/types.ts"
+						"source": "packages/features/hotstrings/web/src/web/types.ts"
 					},
 					{
 						"name": "Hotstring",
@@ -5751,7 +5751,7 @@
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/types.ts"
+						"source": "packages/features/hotstrings/web/src/web/types.ts"
 					},
 					{
 						"name": "TerminatorMode",
@@ -5762,7 +5762,7 @@
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/types.ts"
+						"source": "packages/features/hotstrings/web/src/web/types.ts"
 					},
 					{
 						"name": "FORMAT_V2",
@@ -5773,7 +5773,7 @@
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/toml.ts"
+						"source": "packages/features/hotstrings/web/src/web/toml.ts"
 					},
 					{
 						"name": "parseHotstrings",
@@ -5794,7 +5794,7 @@
 						},
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/toml.ts"
+						"source": "packages/features/hotstrings/web/src/web/toml.ts"
 					},
 					{
 						"name": "quoteTomlString",
@@ -5805,7 +5805,7 @@
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/toml.ts"
+						"source": "packages/features/hotstrings/web/src/web/toml.ts"
 					},
 					{
 						"name": "serializeHotstrings",
@@ -5826,7 +5826,7 @@
 						},
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/toml.ts"
+						"source": "packages/features/hotstrings/web/src/web/toml.ts"
 					},
 					{
 						"name": "HotstringFileError",
@@ -5837,7 +5837,7 @@
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/toml.ts"
+						"source": "packages/features/hotstrings/web/src/web/toml.ts"
 					},
 					{
 						"name": "ParsedHotstrings",
@@ -5848,7 +5848,7 @@
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/toml.ts"
+						"source": "packages/features/hotstrings/web/src/web/toml.ts"
 					},
 					{
 						"name": "expandOutput",
@@ -5875,7 +5875,7 @@
 						},
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/placeholders.ts"
+						"source": "packages/features/hotstrings/web/src/web/placeholders.ts"
 					},
 					{
 						"name": "formatDate",
@@ -5902,7 +5902,7 @@
 						},
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/placeholders.ts"
+						"source": "packages/features/hotstrings/web/src/web/placeholders.ts"
 					},
 					{
 						"name": "ExpandedOutput",
@@ -5913,7 +5913,7 @@
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/placeholders.ts"
+						"source": "packages/features/hotstrings/web/src/web/placeholders.ts"
 					},
 					{
 						"name": "PlaceholderContext",
@@ -5924,7 +5924,7 @@
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/placeholders.ts"
+						"source": "packages/features/hotstrings/web/src/web/placeholders.ts"
 					},
 					{
 						"name": "DEFAULT_MAGIC_KEY",
@@ -5935,7 +5935,7 @@
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/matcher.ts"
+						"source": "packages/features/hotstrings/web/src/web/matcher.ts"
 					},
 					{
 						"name": "DEFAULT_TERMINATORS",
@@ -5946,7 +5946,7 @@
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/matcher.ts"
+						"source": "packages/features/hotstrings/web/src/web/matcher.ts"
 					},
 					{
 						"name": "HotstringMatcher",
@@ -5957,7 +5957,7 @@
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/matcher.ts"
+						"source": "packages/features/hotstrings/web/src/web/matcher.ts"
 					},
 					{
 						"name": "foldCase",
@@ -5968,7 +5968,7 @@
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/matcher.ts"
+						"source": "packages/features/hotstrings/web/src/web/matcher.ts"
 					},
 					{
 						"name": "isWordChar",
@@ -5979,7 +5979,7 @@
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/matcher.ts"
+						"source": "packages/features/hotstrings/web/src/web/matcher.ts"
 					},
 					{
 						"name": "lowerCase",
@@ -5990,7 +5990,7 @@
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/matcher.ts"
+						"source": "packages/features/hotstrings/web/src/web/matcher.ts"
 					},
 					{
 						"name": "MatcherOptions",
@@ -6001,7 +6001,7 @@
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/matcher.ts"
+						"source": "packages/features/hotstrings/web/src/web/matcher.ts"
 					},
 					{
 						"name": "TypographyEngine",
@@ -6012,7 +6012,7 @@
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/typography.ts"
+						"source": "packages/features/hotstrings/web/src/web/typography.ts"
 					},
 					{
 						"name": "TypographyData",
@@ -6023,7 +6023,7 @@
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/typography_types.ts"
+						"source": "packages/features/hotstrings/web/src/web/typography_types.ts"
 					},
 					{
 						"name": "TypographyEdit",
@@ -6034,7 +6034,7 @@
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/typography_types.ts"
+						"source": "packages/features/hotstrings/web/src/web/typography_types.ts"
 					},
 					{
 						"name": "TypographyProfile",
@@ -6045,7 +6045,7 @@
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/typography_types.ts"
+						"source": "packages/features/hotstrings/web/src/web/typography_types.ts"
 					},
 					{
 						"name": "TypographySettings",
@@ -6056,7 +6056,7 @@
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/typography_types.ts"
+						"source": "packages/features/hotstrings/web/src/web/typography_types.ts"
 					},
 					{
 						"name": "DEFAULT_UNDO_WINDOW_MS",
@@ -6067,7 +6067,7 @@
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/undo.ts"
+						"source": "packages/features/hotstrings/web/src/web/undo.ts"
 					},
 					{
 						"name": "ExpansionUndo",
@@ -6078,7 +6078,7 @@
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/undo.ts"
+						"source": "packages/features/hotstrings/web/src/web/undo.ts"
 					},
 					{
 						"name": "UndoEdit",
@@ -6089,7 +6089,7 @@
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/undo.ts"
+						"source": "packages/features/hotstrings/web/src/web/undo.ts"
 					},
 					{
 						"name": "UndoRecord",
@@ -6100,7 +6100,7 @@
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/undo.ts"
+						"source": "packages/features/hotstrings/web/src/web/undo.ts"
 					},
 					{
 						"name": "DEFAULT_LABELS",
@@ -6111,7 +6111,7 @@
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/editor_model.ts"
+						"source": "packages/features/hotstrings/web/src/web/editor_model.ts"
 					},
 					{
 						"name": "emptyDraft",
@@ -6122,7 +6122,7 @@
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/editor_model.ts"
+						"source": "packages/features/hotstrings/web/src/web/editor_model.ts"
 					},
 					{
 						"name": "errorLabel",
@@ -6133,7 +6133,7 @@
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/editor_model.ts"
+						"source": "packages/features/hotstrings/web/src/web/editor_model.ts"
 					},
 					{
 						"name": "exportToml",
@@ -6144,7 +6144,7 @@
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/editor_model.ts"
+						"source": "packages/features/hotstrings/web/src/web/editor_model.ts"
 					},
 					{
 						"name": "importToml",
@@ -6155,7 +6155,7 @@
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/editor_model.ts"
+						"source": "packages/features/hotstrings/web/src/web/editor_model.ts"
 					},
 					{
 						"name": "normalizeDraft",
@@ -6166,7 +6166,7 @@
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/editor_model.ts"
+						"source": "packages/features/hotstrings/web/src/web/editor_model.ts"
 					},
 					{
 						"name": "parseTags",
@@ -6177,7 +6177,7 @@
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/editor_model.ts"
+						"source": "packages/features/hotstrings/web/src/web/editor_model.ts"
 					},
 					{
 						"name": "problemLabel",
@@ -6188,7 +6188,7 @@
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/editor_model.ts"
+						"source": "packages/features/hotstrings/web/src/web/editor_model.ts"
 					},
 					{
 						"name": "removeAt",
@@ -6199,7 +6199,7 @@
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/editor_model.ts"
+						"source": "packages/features/hotstrings/web/src/web/editor_model.ts"
 					},
 					{
 						"name": "saveDraft",
@@ -6210,7 +6210,7 @@
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/editor_model.ts"
+						"source": "packages/features/hotstrings/web/src/web/editor_model.ts"
 					},
 					{
 						"name": "validateDraft",
@@ -6243,7 +6243,7 @@
 						},
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/editor_model.ts"
+						"source": "packages/features/hotstrings/web/src/web/editor_model.ts"
 					},
 					{
 						"name": "DraftProblem",
@@ -6254,7 +6254,7 @@
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/editor_model.ts"
+						"source": "packages/features/hotstrings/web/src/web/editor_model.ts"
 					},
 					{
 						"name": "EditorLabels",
@@ -6265,7 +6265,7 @@
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/editor_model.ts"
+						"source": "packages/features/hotstrings/web/src/web/editor_model.ts"
 					},
 					{
 						"name": "HotstringEditorProps",
@@ -6276,7 +6276,7 @@
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/editor_model.ts"
+						"source": "packages/features/hotstrings/web/src/web/editor_model.ts"
 					},
 					{
 						"name": "ImportResult",
@@ -6287,7 +6287,566 @@
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/editor_model.ts"
+						"source": "packages/features/hotstrings/web/src/web/editor_model.ts"
+					}
+				]
+			}
+		},
+		{
+			"name": "keyboard",
+			"package_name": "@ergopti/keyboard",
+			"kind": "package",
+			"group": "features",
+			"parent": null,
+			"dir": "packages/features/keyboard",
+			"description": "What the keyboard does beyond typing: CapsWord, the navigation layer, key combinations, keys tapped twice, and the remapping each system needs for them.",
+			"version": "0.0.0",
+			"published": false,
+			"install": {
+				"npm": null,
+				"reason": "Private: not published to npm yet (package.json \"private\")."
+			},
+			"platforms": {
+				"windows": {
+					"available": true,
+					"reason": null
+				},
+				"macos": {
+					"available": true,
+					"reason": null
+				},
+				"linux": {
+					"available": true,
+					"reason": null
+				},
+				"web": {
+					"available": false,
+					"reason": "The browser version is a package of its own, keyboard-web."
+				}
+			},
+			"entry": "packages/features/keyboard/src/common/engine/caps_word_auto_off.lua",
+			"test": "npm run test:caps-word-auto-off-single-source && npm run test:nav-layer-keys && npm run test:keyboard-map-model",
+			"where": [
+				{
+					"task": "Change what ends CapsWord",
+					"path": "src/common/engine/caps_word_auto_off.lua"
+				},
+				{
+					"task": "Change the pairs of symbols typed around a selection",
+					"path": "catalog/common/wrap_symbols/wrap_symbols.json"
+				},
+				{
+					"task": "Change a key on Windows",
+					"path": "src/windows/engine/keys"
+				},
+				{
+					"task": "Change the rules given to Karabiner on macOS",
+					"path": "src/macos/engine/runtime/generator.lua"
+				},
+				{
+					"task": "Change the navigation layer on Linux",
+					"path": "src/linux/engine/layers/nav_layer.lua"
+				}
+			],
+			"readme": {
+				"title": "@ergopti/keyboard",
+				"summary": "What the keyboard does beyond typing: CapsWord, the navigation layer, key\ncombinations, keys tapped twice, and the remapping each system needs for them.",
+				"sections": [
+					{
+						"heading": "Purpose",
+						"markdown": "- **CapsWord** types one word in capitals, then ends by itself.\n- **Layers**: while a key is held, the others become arrows, Home, End or a\n  shortcut.\n- **Key combinations**: two keys pressed together, or one tapped twice, do\n  something else.\n- **Symbols around a selection**: typing a bracket wraps the selected text.\n- **The keyboard map** says what each key does, for the window that draws it.\n\nEach system reaches the keys its own way. Windows uses AutoHotkey hotkeys, Linux\nits own engine over evdev, and macOS a private Karabiner runtime: this package\ninstalls it, gives it its rules and removes it. The windows and menus stay in the\napplication, under `keyboard/ui/`. The tap-hold keys have their own module.\n\nThe drivers still load these files from the app tree, under `keyboard/` of the\nshared and per-driver folders: each is a generated mount of this package\n(manifest/paths.json `mounts`, restructure plan section 9.12), byte-identical, so\nthe Lua module names, the AutoHotkey includes and the bundles are unchanged. Edit\nthe files here, never a mount; `npm run gen` and the pre-commit hook rewrite it."
+					},
+					{
+						"heading": "Public API",
+						"markdown": "The public entry is `src/common/engine/caps_word_auto_off.lua`, the rule that ends\nCapsWord. The rest of `src/common/engine/` holds the other rules macOS and Linux\nshare. `src/<os>/engine/` and `src/<os>/adapters/` hold each driver's side.\n`src/windows/shared/` holds one AutoHotkey file the drivers' shared folder serves."
+					},
+					{
+						"heading": "Data",
+						"markdown": "`catalog/common/wrap_symbols/` lists the symbols typed around a selection.\n`catalog/platforms/macos/` holds the keys and rules the Karabiner generator reads."
+					},
+					{
+						"heading": "Tests",
+						"markdown": "Run the module's tests from the repository root:\n\n```sh\nnpm run test:caps-word-auto-off-single-source\nnpm run test:nav-layer-keys\nnpm run test:keyboard-map-model\n```\n\n`tests/common/unit/` holds the cases the drivers replay. Each driver's own tests\nstill live in its `tests/` folder and run on its own system."
+					},
+					{
+						"heading": "How to add…",
+						"markdown": "- A key that ends CapsWord: change `src/common/engine/caps_word_auto_off.lua`,\n  with a case in `tests/common/unit/caps_word/auto_off_vectors.json`; the three\n  drivers replay it.\n- A pair of symbols: add it to\n  `catalog/common/wrap_symbols/wrap_symbols.json`."
+					}
+				],
+				"examples": [
+					{
+						"section": "Tests",
+						"language": "sh",
+						"code": "npm run test:caps-word-auto-off-single-source\nnpm run test:nav-layer-keys\nnpm run test:keyboard-map-model"
+					}
+				]
+			},
+			"translations": {
+				"fr": {
+					"description": "Ce que le clavier fait en plus de taper : CapsWord, la couche de navigation, les combinaisons de touches et les touches tapées deux fois. Le paquet contient aussi la réaffectation des touches que chaque système demande pour cela.",
+					"sections": [
+						{
+							"heading": "Rôle",
+							"markdown": "- **CapsWord** tape un mot en majuscules, puis s’arrête tout seul.\n- **Les couches** : tant qu’une touche est maintenue, les autres deviennent des flèches, Début, Fin ou un raccourci.\n- **Les combinaisons** : deux touches pressées ensemble, ou une touche tapée deux fois, font autre chose.\n- **Les symboles autour d’une sélection** : taper une parenthèse entoure le texte sélectionné.\n- **La carte du clavier** dit ce que fait chaque touche, pour la fenêtre qui la dessine.\n\nChaque système atteint les touches à sa façon. Windows passe par les raccourcis d’AutoHotkey, et Linux par son\npropre moteur au-dessus d’evdev. Sur macOS, un moteur Karabiner privé fait ce travail : ce paquet l’installe, lui\ndonne ses règles et le retire. Les fenêtres et les menus restent dans l’application, sous `keyboard/ui/`. Les touches\nà double fonction ont leur propre module.\n\nLes pilotes chargent encore ces fichiers depuis l’arborescence de l’application, dans le dossier `keyboard/` de la\npartie partagée et de chaque pilote. Chacun de ces dossiers est un montage généré à partir de ce paquet\n(`mounts` dans manifest/paths.json, plan de restructuration, section 9.12). Comme il est identique à l’octet\nprès, les noms des modules Lua, les inclusions AutoHotkey et les bundles n’ont pas changé. Les modifications se\nfont ici, jamais dans un montage, que `npm run gen` et le hook pre-commit réécrivent."
+						},
+						{
+							"heading": "API publique",
+							"markdown": "Le point d’entrée public est `src/common/engine/caps_word_auto_off.lua`, la règle qui arrête CapsWord. Le reste de\n`src/common/engine/` contient les autres règles que partagent macOS et Linux. La partie propre à chaque pilote est\ndans `src/<os>/engine/` et `src/<os>/adapters/`. `src/windows/shared/` contient un fichier AutoHotkey servi par le\ndossier partagé des pilotes."
+						},
+						{
+							"heading": "Données",
+							"markdown": "`catalog/common/wrap_symbols/` liste les symboles tapés autour d’une sélection. `catalog/platforms/macos/` contient\nles touches et les règles que lit le générateur Karabiner."
+						},
+						{
+							"heading": "Tests",
+							"markdown": "Les tests du module se lancent depuis la racine du dépôt :\n\n```sh\nnpm run test:caps-word-auto-off-single-source\nnpm run test:nav-layer-keys\nnpm run test:keyboard-map-model\n```\n\n`tests/common/unit/` contient les cas que les pilotes rejouent. Les tests propres à chaque pilote se trouvent encore\ndans son dossier `tests/` et s’exécutent sur son propre système."
+						},
+						{
+							"heading": "Comment ajouter…",
+							"markdown": "- Une touche qui arrête CapsWord : modifier `src/common/engine/caps_word_auto_off.lua`, avec un cas dans\n  `tests/common/unit/caps_word/auto_off_vectors.json`, que les trois pilotes rejouent.\n- Une paire de symboles : l’ajouter à `catalog/common/wrap_symbols/wrap_symbols.json`."
+						}
+					]
+				}
+			},
+			"changelog": [
+				{
+					"version": "Unreleased",
+					"date": null,
+					"entries": [
+						"Moved out of the application: CapsWord, the layers, the key combinations and each driver's key remapping."
+					]
+				}
+			],
+			"api": {
+				"style": "lua",
+				"items": [
+					{
+						"name": "is_deletion_key",
+						"kind": "function",
+						"signature": "is_deletion_key(key)",
+						"description": "Whether `key` deletes text, whatever modifiers extend what it deletes.",
+						"params": [
+							{
+								"name": "key",
+								"type": "any",
+								"optional": false,
+								"description": "Neutral key name."
+							}
+						],
+						"returns": {
+							"type": "boolean",
+							"description": ""
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/keyboard/src/common/engine/caps_word_auto_off.lua"
+					},
+					{
+						"name": "is_terminator_key",
+						"kind": "function",
+						"signature": "is_terminator_key(key)",
+						"description": "Whether `key` names a built-in delimiter of the hotstring catalogue.",
+						"params": [
+							{
+								"name": "key",
+								"type": "any",
+								"optional": false,
+								"description": "Candidate delimiter key."
+							}
+						],
+						"returns": {
+							"type": "boolean",
+							"description": ""
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/keyboard/src/common/engine/caps_word_auto_off.lua"
+					},
+					{
+						"name": "validate_idle_timeout",
+						"kind": "function",
+						"signature": "validate_idle_timeout(value)",
+						"description": "Validates the stored inactivity delay.\nIts type and range are the shared value schema declaration (0 to 3600 s,\n0 = never). A positive delay that rounds to 0 ms would expire at once here\nand mean \"never\" on the AHK port, so it is refused instead of quantized.",
+						"params": [
+							{
+								"name": "value",
+								"type": "any",
+								"optional": false,
+								"description": "Candidate number of seconds (0 = never)."
+							}
+						],
+						"returns": {
+							"type": "string|nil",
+							"description": "reason Stable refusal reason."
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/keyboard/src/common/engine/caps_word_auto_off.lua"
+					},
+					{
+						"name": "validate_terminators",
+						"kind": "function",
+						"signature": "validate_terminators(value)",
+						"description": "Validates the stored delimiter list.",
+						"params": [
+							{
+								"name": "value",
+								"type": "any",
+								"optional": false,
+								"description": "Candidate array of delimiter keys."
+							}
+						],
+						"returns": {
+							"type": "string|nil",
+							"description": "reason Stable refusal reason."
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/keyboard/src/common/engine/caps_word_auto_off.lua"
+					},
+					{
+						"name": "compile",
+						"kind": "function",
+						"signature": "compile(values, pointer_kinds)",
+						"description": "Compiles validated settings into an immutable-by-convention policy.",
+						"params": [
+							{
+								"name": "values",
+								"type": "table",
+								"optional": false,
+								"description": "{ idle_timeout_seconds, terminators, pointer, key_kinds }."
+							},
+							{
+								"name": "pointer_kinds",
+								"type": "table",
+								"optional": false,
+								"description": "Dense array of the declared pointer kind ids."
+							}
+						],
+						"returns": {
+							"type": "string|nil",
+							"description": "reason Stable refusal reason."
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/keyboard/src/common/engine/caps_word_auto_off.lua"
+					},
+					{
+						"name": "ends_on_text",
+						"kind": "function",
+						"signature": "ends_on_text(policy, text)",
+						"description": "Whether one typed payload ends CapsWord: any of its characters belongs to\na checked delimiter. A composed or multi-codepoint payload (a French\nspaced punctuation carrier, an IME commit) is read character by character.",
+						"params": [
+							{
+								"name": "policy",
+								"type": "table",
+								"optional": false,
+								"description": "Compiled policy."
+							},
+							{
+								"name": "text",
+								"type": "any",
+								"optional": false,
+								"description": "Characters of one typed event."
+							}
+						],
+						"returns": {
+							"type": "boolean",
+							"description": ""
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/keyboard/src/common/engine/caps_word_auto_off.lua"
+					},
+					{
+						"name": "ends_on_key",
+						"kind": "function",
+						"signature": "ends_on_key(policy, key)",
+						"description": "Whether a native key the driver binds itself ends CapsWord, by the\ndelimiter key it types.",
+						"params": [
+							{
+								"name": "policy",
+								"type": "table",
+								"optional": false,
+								"description": "Compiled policy."
+							},
+							{
+								"name": "key",
+								"type": "string",
+								"optional": false,
+								"description": "Built-in delimiter key."
+							}
+						],
+						"returns": {
+							"type": "boolean",
+							"description": ""
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/keyboard/src/common/engine/caps_word_auto_off.lua"
+					},
+					{
+						"name": "ends_on_chord",
+						"kind": "function",
+						"signature": "ends_on_chord(policy, mods)",
+						"description": "Whether a character key ends CapsWord by the modifiers held with it.",
+						"params": [
+							{
+								"name": "policy",
+								"type": "table",
+								"optional": false,
+								"description": "Compiled policy."
+							},
+							{
+								"name": "mods",
+								"type": "table",
+								"optional": false,
+								"description": "Set of neutral modifier names (SHORTCUT_MODIFIERS spelling)."
+							}
+						],
+						"returns": {
+							"type": "boolean",
+							"description": ""
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/keyboard/src/common/engine/caps_word_auto_off.lua"
+					},
+					{
+						"name": "ends_on_keystroke",
+						"kind": "function",
+						"signature": "ends_on_keystroke(policy, key, mods)",
+						"description": "Whether a key that types no letter ends CapsWord, by the key that comes out\n(of a tap-hold, a layer or a remap too). A deletion stays one under any\nmodifier; another key under Ctrl, Alt or Cmd is a shortcut; a bare delimiter\nkey follows its own box. A key that types a character is judged by\nends_on_text, and by ends_on_chord under held modifiers.",
+						"params": [
+							{
+								"name": "policy",
+								"type": "table",
+								"optional": false,
+								"description": "Compiled policy."
+							},
+							{
+								"name": "key",
+								"type": "string",
+								"optional": false,
+								"description": "Neutral key name."
+							},
+							{
+								"name": "mods",
+								"type": "table",
+								"optional": false,
+								"description": "Set of neutral modifier names held with it."
+							}
+						],
+						"returns": {
+							"type": "boolean",
+							"description": ""
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/keyboard/src/common/engine/caps_word_auto_off.lua"
+					},
+					{
+						"name": "ends_on_action",
+						"kind": "function",
+						"signature": "ends_on_action(policy, action)",
+						"description": "Whether the catalogue action a tap-hold's tap runs ends CapsWord. An action\nthat only presses a key follows that key's box, any other the tap-hold one.\nA tap whose output is a key the caller knows (its own key, a send_key\nparameter) is judged by ends_on_keystroke instead.",
+						"params": [
+							{
+								"name": "policy",
+								"type": "table",
+								"optional": false,
+								"description": "Compiled policy."
+							},
+							{
+								"name": "action",
+								"type": "string",
+								"optional": false,
+								"description": "Catalogue action id."
+							}
+						],
+						"returns": {
+							"type": "boolean",
+							"description": ""
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/keyboard/src/common/engine/caps_word_auto_off.lua"
+					},
+					{
+						"name": "ends_on_command",
+						"kind": "function",
+						"signature": "ends_on_command(policy)",
+						"description": "Whether a tap-hold's command ends CapsWord, for a driver that sees the\ncommand arrive without its action id.",
+						"params": [
+							{
+								"name": "policy",
+								"type": "table",
+								"optional": false,
+								"description": "Compiled policy."
+							}
+						],
+						"returns": {
+							"type": "boolean",
+							"description": ""
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/keyboard/src/common/engine/caps_word_auto_off.lua"
+					},
+					{
+						"name": "new_contact_watch",
+						"kind": "function",
+						"signature": "new_contact_watch(armed_ms, resting_ms)",
+						"description": "Watches the contacts of touch devices for one that is new. A driver whose\ndevice repeats its frames while a finger rests cannot tell a landing from a\nfinger already there when CapsWord starts: the contacts seen within\nresting_ms of the activation are that finger. It ends nothing until it lifts\nand lands again; moving it is pointer motion. A contact the device itself\nnames a palm is no touch.",
+						"params": [
+							{
+								"name": "armed_ms",
+								"type": "number",
+								"optional": false,
+								"description": "Clock of the activation."
+							},
+							{
+								"name": "resting_ms",
+								"type": "number",
+								"optional": false,
+								"description": "How long after it a contact counts as already there."
+							}
+						],
+						"returns": {
+							"type": "table",
+							"description": "watch `observe(source, contacts, now_ms)`."
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/keyboard/src/common/engine/caps_word_auto_off.lua"
+					},
+					{
+						"name": "ends_on_pointer",
+						"kind": "function",
+						"signature": "ends_on_pointer(policy, kind)",
+						"description": "Whether a pointer event of a declared kind ends CapsWord.",
+						"params": [
+							{
+								"name": "policy",
+								"type": "table",
+								"optional": false,
+								"description": "Compiled policy."
+							},
+							{
+								"name": "kind",
+								"type": "string",
+								"optional": false,
+								"description": "Declared pointer kind id."
+							}
+						],
+						"returns": {
+							"type": "boolean",
+							"description": ""
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/keyboard/src/common/engine/caps_word_auto_off.lua"
+					},
+					{
+						"name": "idle_delay_ms",
+						"kind": "function",
+						"signature": "idle_delay_ms(policy)",
+						"description": "The inactivity delay in milliseconds, or nil when CapsWord never times out.",
+						"params": [
+							{
+								"name": "policy",
+								"type": "table",
+								"optional": false,
+								"description": "Compiled policy."
+							}
+						],
+						"returns": {
+							"type": "number|nil",
+							"description": ""
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/keyboard/src/common/engine/caps_word_auto_off.lua"
+					},
+					{
+						"name": "idle_expired",
+						"kind": "function",
+						"signature": "idle_expired(policy, last_ms, now_ms)",
+						"description": "Whether the delay has passed since the last keystroke.",
+						"params": [
+							{
+								"name": "policy",
+								"type": "table",
+								"optional": false,
+								"description": "Compiled policy."
+							},
+							{
+								"name": "last_ms",
+								"type": "number",
+								"optional": false,
+								"description": "Clock of the last keystroke (or the activation)."
+							},
+							{
+								"name": "now_ms",
+								"type": "number",
+								"optional": false,
+								"description": "Same clock, now."
+							}
+						],
+						"returns": {
+							"type": "boolean",
+							"description": ""
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/keyboard/src/common/engine/caps_word_auto_off.lua"
+					},
+					{
+						"name": "terminator_rows",
+						"kind": "function",
+						"signature": "terminator_rows()",
+						"description": "The delimiter checkbox rows, in catalogue order with its separators.",
+						"params": [],
+						"returns": {
+							"type": "table",
+							"description": "Dense array of { key, label_key } or { separator = true }."
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/keyboard/src/common/engine/caps_word_auto_off.lua"
+					},
+					{
+						"name": "with_terminator",
+						"kind": "function",
+						"signature": "with_terminator(list, key, checked)",
+						"description": "Returns the delimiter list with `key` checked or unchecked, in catalogue\norder, so every driver stores the same array for the same choice.",
+						"params": [
+							{
+								"name": "list",
+								"type": "table",
+								"optional": false,
+								"description": "Valid current delimiter list."
+							},
+							{
+								"name": "key",
+								"type": "string",
+								"optional": false,
+								"description": "Built-in delimiter key."
+							},
+							{
+								"name": "checked",
+								"type": "boolean",
+								"optional": false,
+								"description": "Wanted state."
+							}
+						],
+						"returns": {
+							"type": "string|nil",
+							"description": "reason Stable refusal reason."
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/keyboard/src/common/engine/caps_word_auto_off.lua"
 					}
 				]
 			}
@@ -6333,7 +6892,7 @@
 				"sections": [
 					{
 						"heading": "Purpose",
-						"markdown": "The site's emulator (`@ergopti/emulator`) lets a visitor try Ergoptia in the\npage. This package gives it the keyboard rules the drivers run, as pure ES\nmodules fed events with their timestamps: no DOM, no timer, no clock.\n\n- **CapsWord**: the browser port of the shared auto-off policy\n  (`_shared/keyboard/engine/caps_word_auto_off.lua` and its AutoHotkey twin)\n  and the session the Linux manager runs around it.\n- **Navigation layer**: the recommended layer file resolved per OS by the\n  reference loader `tools/lib/keymap-layers.cjs`, and the drivers' repeat count.\n- **Repeat and magic key**: the mid-word repeat (`po★` gives `poo`) and the\n  magic key's default character per layout family.\n\nIt leaves the hotstrings to `packages/features/hotstrings`, whose composer calls\n`repeatKey()` when nothing matched. The tap-hold decision (which key holds a\nlayer) belongs to `@ergopti/tap-hold`, and typing through a layout to the layout\npackages. It carries no user-facing text: labels are locale keys."
+						"markdown": "The site's emulator (`@ergopti/emulator`) lets a visitor try Ergoptia in the\npage. This package gives it the keyboard rules the drivers run, as pure ES\nmodules fed events with their timestamps: no DOM, no timer, no clock.\n\n- **CapsWord**: the browser port of the shared auto-off policy\n  (`packages/features/keyboard/src/common/engine/caps_word_auto_off.lua` and its AutoHotkey twin)\n  and the session the Linux manager runs around it.\n- **Navigation layer**: the recommended layer file resolved per OS by the\n  reference loader `tools/lib/keymap-layers.cjs`, and the drivers' repeat count.\n- **Repeat and magic key**: the mid-word repeat (`po★` gives `poo`) and the\n  magic key's default character per layout family.\n\nIt leaves the hotstrings to `packages/features/hotstrings`, whose composer calls\n`repeatKey()` when nothing matched. The tap-hold decision (which key holds a\nlayer) belongs to `@ergopti/tap-hold`, and typing through a layout to the layout\npackages. It carries no user-facing text: labels are locale keys."
 					},
 					{
 						"heading": "Public API",
@@ -6390,7 +6949,7 @@
 					"sections": [
 						{
 							"heading": "Rôle",
-							"markdown": "L’émulateur du site (`@ergopti/emulator`) permet d’essayer Ergoptia dans la page. Ce paquet lui\nfournit les règles du clavier qu’appliquent les pilotes, sous forme de modules ES purs qui\nreçoivent des événements horodatés : ni DOM, ni minuteur, ni horloge.\n\n- **CapsWord** : le portage pour navigateur de la règle commune de désactivation automatique\n  (`_shared/keyboard/engine/caps_word_auto_off.lua` et son équivalent AutoHotkey), et la session\n  que gère autour d’elle le gestionnaire Linux.\n- **La couche de navigation** : le fichier de la couche recommandée, résolu pour chaque système par\n  le chargeur de référence `tools/lib/keymap-layers.cjs`, et le nombre de répétitions des pilotes.\n- **La touche de répétition et la touche magique** : la répétition au milieu d’un mot (`po★` donne\n  `poo`) et le caractère magique par défaut de chaque famille de dispositions.\n\nLes hotstrings restent à `packages/features/hotstrings`, et le code qui assemble le tout appelle\n`repeatKey()` quand aucune abréviation ne correspond. La décision du tap-hold (quelle touche\nmaintient une couche) revient à `@ergopti/tap-hold`, et la frappe à travers une disposition, aux\npaquets des dispositions. Ce paquet ne contient aucun texte destiné à l’utilisateur : les libellés\nsont des clés de traduction."
+							"markdown": "L’émulateur du site (`@ergopti/emulator`) permet d’essayer Ergoptia dans la page. Ce paquet lui\nfournit les règles du clavier qu’appliquent les pilotes, sous forme de modules ES purs qui\nreçoivent des événements horodatés : ni DOM, ni minuteur, ni horloge.\n\n- **CapsWord** : le portage pour navigateur de la règle commune de désactivation automatique\n  (`packages/features/keyboard/src/common/engine/caps_word_auto_off.lua` et son équivalent AutoHotkey), et la session\n  que gère autour d’elle le gestionnaire Linux.\n- **La couche de navigation** : le fichier de la couche recommandée, résolu pour chaque système par\n  le chargeur de référence `tools/lib/keymap-layers.cjs`, et le nombre de répétitions des pilotes.\n- **La touche de répétition et la touche magique** : la répétition au milieu d’un mot (`po★` donne\n  `poo`) et le caractère magique par défaut de chaque famille de dispositions.\n\nLes hotstrings restent à `packages/features/hotstrings`, et le code qui assemble le tout appelle\n`repeatKey()` quand aucune abréviation ne correspond. La décision du tap-hold (quelle touche\nmaintient une couche) revient à `@ergopti/tap-hold`, et la frappe à travers une disposition, aux\npaquets des dispositions. Ce paquet ne contient aucun texte destiné à l’utilisateur : les libellés\nsont des clés de traduction."
 						},
 						{
 							"heading": "API publique",
@@ -7132,6 +7691,287 @@
 			}
 		},
 		{
+			"name": "shortcuts",
+			"package_name": "@ergopti/shortcuts",
+			"kind": "package",
+			"group": "features",
+			"parent": null,
+			"dir": "packages/features/shortcuts",
+			"description": "Runs an action from the keys the user chose: single shortcuts, double taps and sequences, with the anti-sleep mode, the auto-click and the timed pause.",
+			"version": "0.0.0",
+			"published": false,
+			"install": {
+				"npm": null,
+				"reason": "Private: not published to npm yet (package.json \"private\")."
+			},
+			"platforms": {
+				"windows": {
+					"available": true,
+					"reason": null
+				},
+				"macos": {
+					"available": true,
+					"reason": null
+				},
+				"linux": {
+					"available": true,
+					"reason": null
+				},
+				"web": {
+					"available": false,
+					"reason": "A browser page only hears the keys typed in it, so it holds no shortcut for the whole computer."
+				}
+			},
+			"entry": "packages/features/shortcuts/src/common/engine/assignment.lua",
+			"test": "npm run test:shortcut-sequences-corpus && npm run test:auto-click-resize-vectors",
+			"where": [
+				{
+					"task": "Change how a shortcut sequence is recognised",
+					"path": "src/common/engine/sequences/engine.lua"
+				},
+				{
+					"task": "Change the anti-sleep presets",
+					"path": "catalog/common/keep_awake_presets.json"
+				},
+				{
+					"task": "Change a shortcut on Windows",
+					"path": "src/windows/engine/physical_slots.ahk"
+				},
+				{
+					"task": "Change a shortcut on macOS",
+					"path": "src/macos/engine/keyboard_shortcuts.lua"
+				},
+				{
+					"task": "Change a shortcut on Linux",
+					"path": "src/linux/engine/keyboard_shortcuts.lua"
+				}
+			],
+			"readme": {
+				"title": "@ergopti/shortcuts",
+				"summary": "Runs an action from the keys the user chose, and keeps the computer awake or the\napplication paused when asked.",
+				"sections": [
+					{
+						"heading": "Purpose",
+						"markdown": "- **Shortcuts**: a combination of keys runs one action, on each letter and digit of\n  the keyboard and on the ★ key.\n- **Double taps and sequences**: a key tapped twice, or two combinations in a row.\n- **Anti-sleep mode**: the computer stays awake for a chosen time, with a choice of\n  presets and an auto-click that looks for an image or a text.\n- **Timed pause**: the application stops for a while, then starts again by itself.\n\nThe actions themselves, the workflows and the CapsWord, layer and combination keys\neach have their own module. The menus and the windows stay in the application.\n\nThe drivers still load these files from the app tree, under `shortcuts/` of the\nshared and per-driver folders: each is a generated mount of this package\n(manifest/paths.json `mounts`, restructure plan section 9.12), byte-identical, so\nthe Lua module names, the AutoHotkey includes and the bundles are unchanged. Edit\nthe files here, never a mount; `npm run gen` and the pre-commit hook rewrite it."
+					},
+					{
+						"heading": "Public API",
+						"markdown": "The public entry is `src/common/engine/assignment.lua`, the rule that ties keys to an\naction. `sequences/` and `keep_awake/` beside it hold the double taps, the\nsequences and the anti-sleep mode. Each driver's side is `src/<os>/engine/` and\n`src/<os>/adapters/`. `src/windows/shared/` holds one AutoHotkey file the drivers'\nshared folder serves, and `_generated/common/` the Lua copies of the data."
+					},
+					{
+						"heading": "Data",
+						"markdown": "`catalog/common/` holds the grammar of the sequences, the anti-sleep presets and\ntheir library, the auto-click defaults and the languages the screen reader knows."
+					},
+					{
+						"heading": "Tests",
+						"markdown": "Run the module's tests from the repository root:\n\n```sh\nnpm run test:shortcut-sequences-corpus\nnpm run test:auto-click-resize-vectors\n```\n\n`tests/common/unit/` holds the cases the drivers replay. Each driver's own tests\nstill live in its `tests/` folder and run on its own system."
+					},
+					{
+						"heading": "How to add…",
+						"markdown": "- A preset of the anti-sleep mode: add it to\n  `catalog/common/keep_awake_library.json`; the drivers read the same file.\n- A rule of the sequences: change `src/common/engine/sequences/`, with a case in\n  `tests/common/unit/shortcuts/sequence_vectors.json`."
+					}
+				],
+				"examples": [
+					{
+						"section": "Tests",
+						"language": "sh",
+						"code": "npm run test:shortcut-sequences-corpus\nnpm run test:auto-click-resize-vectors"
+					}
+				]
+			},
+			"translations": {
+				"fr": {
+					"description": "Exécute une action à partir des touches choisies par l’utilisateur. Garde aussi l’ordinateur éveillé, ou l’application en pause, quand on le demande.",
+					"sections": [
+						{
+							"heading": "Rôle",
+							"markdown": "- **Raccourcis** : une combinaison de touches lance une action, sur chaque lettre et chaque chiffre du clavier et sur la\n  touche ★.\n- **Doubles appuis et suites** : une touche tapée deux fois, ou deux combinaisons l’une après l’autre.\n- **Mode anti-veille** : l’ordinateur reste éveillé pendant une durée choisie, avec des préréglages et un clic\n  automatique qui cherche une image ou un texte.\n- **Pause minutée** : l’application s’arrête un moment, puis reprend toute seule.\n\nLes actions elles-mêmes ont leur propre module. C’est aussi le cas des workflows, et des touches CapsWord, des couches\net des combinaisons. Les menus et les fenêtres restent dans l’application.\n\nLes pilotes chargent encore ces fichiers depuis l’arborescence de l’application, dans le dossier `shortcuts/` de la partie partagée et\nde chaque pilote. Chacun de ces emplacements est un montage généré à partir de ce paquet (`mounts` dans\nmanifest/paths.json, plan de restructuration, section 9.12). Comme il est identique à l’octet près, les noms des\nmodules Lua, les inclusions AutoHotkey et les bundles n’ont pas changé. Les modifications se font ici, jamais dans un\nmontage, que `npm run gen` et le hook pre-commit réécrivent."
+						},
+						{
+							"heading": "API publique",
+							"markdown": "Le point d’entrée public est `src/common/engine/assignment.lua`, la règle qui relie des touches à une action. À côté,\n`sequences/` et `keep_awake/` contiennent les doubles appuis, les suites et le mode anti-veille. La partie propre à\nchaque pilote est dans `src/<os>/engine/` et `src/<os>/adapters/`. Le dossier\n`src/windows/shared/` contient un fichier AutoHotkey servi par le dossier partagé des pilotes. Les copies Lua des\ndonnées sont dans `_generated/common/`."
+						},
+						{
+							"heading": "Données",
+							"markdown": "`catalog/common/` contient la grammaire des suites de touches, les préréglages du mode anti-veille et leur\nbibliothèque. On y trouve aussi les réglages de départ du clic automatique et les langues que connaît la lecture de\nl’écran."
+						},
+						{
+							"heading": "Tests",
+							"markdown": "Les tests du module se lancent depuis la racine du dépôt :\n\n```sh\nnpm run test:shortcut-sequences-corpus\nnpm run test:auto-click-resize-vectors\n```\n\n`tests/common/unit/` contient les cas que les pilotes rejouent. Les tests propres à chaque pilote se trouvent encore\ndans son dossier `tests/` et s’exécutent sur son propre système."
+						},
+						{
+							"heading": "Comment ajouter…",
+							"markdown": "- Un préréglage du mode anti-veille : l’ajouter à `catalog/common/keep_awake_library.json`, que lisent tous les pilotes.\n- Une règle des suites de touches : modifier `src/common/engine/sequences/`, avec un cas dans\n  `tests/common/unit/shortcuts/sequence_vectors.json`."
+						}
+					]
+				}
+			},
+			"changelog": [
+				{
+					"version": "Unreleased",
+					"date": null,
+					"entries": [
+						"Moved out of the application: the shortcuts a user assigns, the double taps and sequences, the anti-sleep mode and the timed pause."
+					]
+				}
+			],
+			"api": {
+				"style": "lua",
+				"items": [
+					{
+						"name": "operation",
+						"kind": "function",
+						"signature": "operation(slot_id, action_id, is_owned, is_assignable)",
+						"description": "Builds one user assignment after the actual host validates both catalogues.",
+						"params": [
+							{
+								"name": "slot_id",
+								"type": "string",
+								"optional": false,
+								"description": "Stable ordinary owned slot, contextual slots included."
+							},
+							{
+								"name": "action_id",
+								"type": "string",
+								"optional": false,
+								"description": "Assignable action, including explicit \"none\"."
+							},
+							{
+								"name": "is_owned",
+								"type": "function",
+								"optional": false,
+								"description": "Exact native ordinary-slot catalogue predicate."
+							},
+							{
+								"name": "is_assignable",
+								"type": "function",
+								"optional": false,
+								"description": "Exact native assignable-action predicate."
+							}
+						],
+						"returns": {
+							"type": "table",
+							"description": "operation Nondelete row for the existing acknowledged writer."
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/shortcuts/src/common/engine/assignment.lua"
+					},
+					{
+						"name": "is_intentional",
+						"kind": "function",
+						"signature": "is_intentional(row)",
+						"description": "Recognizes only the closed keyboard assignment intent at the writer boundary.",
+						"params": [
+							{
+								"name": "row",
+								"type": "table",
+								"optional": false,
+								"description": "Writer operation before neutral projection."
+							}
+						],
+						"returns": {
+							"type": "boolean",
+							"description": "intentional Whether sparse normalization must preserve value."
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/shortcuts/src/common/engine/assignment.lua"
+					},
+					{
+						"name": "manifest_defaults",
+						"kind": "function",
+						"signature": "manifest_defaults(features)",
+						"description": "The default action of every ordinary keyboard slot the feature manifest\ndeclares.",
+						"params": [
+							{
+								"name": "features",
+								"type": "table",
+								"optional": false,
+								"description": "The manifest's feature rows."
+							}
+						],
+						"returns": {
+							"type": "table",
+							"description": "defaults slot id -> default action id."
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/shortcuts/src/common/engine/assignment.lua"
+					},
+					{
+						"name": "walk",
+						"kind": "function",
+						"signature": "walk(decoded, consume, owns_slot, candidate, logger)",
+						"description": "Walks the [shortcuts.keyboard] assignments of a decoded configuration: an\nowned slot reaches consume, a physical slot is refused in a candidate and\notherwise reported, and any other key is reported once as unknown.",
+						"params": [
+							{
+								"name": "decoded",
+								"type": "table",
+								"optional": false,
+								"description": "The decoded configuration."
+							},
+							{
+								"name": "consume",
+								"type": "function",
+								"optional": false,
+								"description": "consume(slot, action) for each owned slot."
+							},
+							{
+								"name": "owns_slot",
+								"type": "function",
+								"optional": false,
+								"description": "The driver's ordinary-slot predicate."
+							},
+							{
+								"name": "candidate",
+								"type": "boolean|nil",
+								"optional": false,
+								"description": "True for a candidate about to be written."
+							},
+							{
+								"name": "logger",
+								"type": "table",
+								"optional": false,
+								"description": "The driver's logger, for the reports."
+							}
+						],
+						"returns": null,
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/shortcuts/src/common/engine/assignment.lua"
+					},
+					{
+						"name": "physical_rows",
+						"kind": "function",
+						"signature": "physical_rows(explicit, label_of)",
+						"description": "The explicit physical-slot assignments, sorted by slot id.",
+						"params": [
+							{
+								"name": "explicit",
+								"type": "table",
+								"optional": false,
+								"description": "slot id -> action id of the explicit assignments."
+							},
+							{
+								"name": "label_of",
+								"type": "function",
+								"optional": false,
+								"description": "label_of(slot) -> the slot's label."
+							}
+						],
+						"returns": {
+							"type": "table",
+							"description": "rows Array of { id, label, action }."
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/shortcuts/src/common/engine/assignment.lua"
+					}
+				]
+			}
+		},
+		{
 			"name": "tap-hold",
 			"package_name": "@ergopti/tap-hold",
 			"kind": "package",
@@ -7147,16 +7987,16 @@
 			},
 			"platforms": {
 				"windows": {
-					"available": false,
-					"reason": "The Windows driver decides tap-holds in AutoHotkey (keyboard/engine/keys); this package is its browser emulation."
+					"available": true,
+					"reason": null
 				},
 				"macos": {
-					"available": false,
-					"reason": "The macOS driver decides tap-holds in Karabiner, at the next key's press; this package emulates the Windows and Linux semantics."
+					"available": true,
+					"reason": null
 				},
 				"linux": {
-					"available": false,
-					"reason": "The Linux driver decides tap-holds in its own Lua engine (tap_hold/engine/engine.lua); this package is its browser port."
+					"available": true,
+					"reason": null
 				},
 				"web": {
 					"available": true,
@@ -7172,7 +8012,7 @@
 				"sections": [
 					{
 						"heading": "Purpose",
-						"markdown": "The site lets a visitor try Ergoptia's tap-hold keys live. This package is the\nbrowser port of the Linux engine (`apps/ergoptia/src/linux/tap_hold/engine/engine.lua`),\nwhich follows the Windows hotkeys. It is pure: it takes physical key events and\ntheir time, and returns the key events, actions and layer changes applications\nwould receive. It draws nothing, reads no DOM and never reads the clock. What a\nkey types in a layout, what a catalogue action does and what the navigation\nlayer maps belong to the caller (the layout, actions and layer modules)."
+						"markdown": "The site lets a visitor try Ergoptia's tap-hold keys live. This package is the\nbrowser port of the Linux engine (`packages/features/tap-hold/src/linux/engine/engine.lua`),\nwhich follows the Windows hotkeys. It is pure: it takes physical key events and\ntheir time, and returns the key events, actions and layer changes applications\nwould receive. It draws nothing, reads no DOM and never reads the clock. What a\nkey types in a layout, what a catalogue action does and what the navigation\nlayer maps belong to the caller (the layout, actions and layer modules).\n\nThe same folder holds the desktop app's own side, which the npm package leaves\nout: the rules macOS and Linux share in `src/common/`, each driver's code in\n`src/<os>/`, the shipped settings in `catalog/common/` and the cases every driver\nreplays in `tests/common/unit/`. The app still loads them from its `tap_hold/`\nfolders, generated copies of this package: edit them here, never there."
 					},
 					{
 						"heading": "Public API",
@@ -7180,11 +8020,11 @@
 					},
 					{
 						"heading": "Data",
-						"markdown": "None hand-edited. `_generated/web/tap_hold_data.js` is generated by\n`node tools/build/gen-tap-hold-web-data.cjs` from `_shared/tap_hold/data/defaults.toml`\n(catalogue, rollover keys, hold picker, preset), `_shared/core/timing/data/constants.toml`\n(tap minimum, global delay, one-shot timeout), the value schema and the features manifest\n(lone-tap window bounds and default), `one_shot_shift.json`, and `physical_keys.json` with\nthe Linux engine's `KEY_CODES` (each key's KeyboardEvent.code). Never edit it by hand."
+						"markdown": "None hand-edited. `_generated/web/tap_hold_data.js` is generated by\n`node tools/build/gen-tap-hold-web-data.cjs` from `packages/features/tap-hold/catalog/common/defaults.toml`\n(catalogue, rollover keys, hold picker, preset), `_shared/core/timing/data/constants.toml`\n(tap minimum, global delay, one-shot timeout), the value schema and the features manifest\n(lone-tap window bounds and default), `one_shot_shift.json`, and `physical_keys.json` with\nthe Linux engine's `KEY_CODES` (each key's KeyboardEvent.code). Never edit it by hand."
 					},
 					{
 						"heading": "Tests",
-						"markdown": "```sh\nnpm test --workspace @ergopti/tap-hold\n```\n\n`tests/web/unit/` holds every test; they need Node only. `decision_corpus.test.js`\nreplays every vector of `_shared/tests/corpus/tap_hold/decision_vectors.json` (count\npinned by the Lua contract) and `thumb_backspace_vectors.json`, the corpora the Linux\nsuite replays. `engine.test.js` checks the generated data is fresh and the browser-only\nbehaviour."
+						"markdown": "```sh\nnpm test --workspace @ergopti/tap-hold\n```\n\n`tests/web/unit/` holds every test; they need Node only. `decision_corpus.test.js`\nreplays every vector of `packages/features/tap-hold/tests/common/unit/tap_hold/decision_vectors.json` (count\npinned by the Lua contract) and `thumb_backspace_vectors.json`, the corpora the Linux\nsuite replays. `engine.test.js` checks the generated data is fresh and the browser-only\nbehaviour."
 					},
 					{
 						"heading": "What the browser cannot run",
@@ -7224,7 +8064,7 @@
 					"sections": [
 						{
 							"heading": "Rôle",
-							"markdown": "Le site permet d’essayer en direct les touches tap-hold d’Ergoptia. Ce paquet est le portage pour\nnavigateur du moteur Linux (`apps/ergoptia/src/linux/tap_hold/engine/engine.lua`), qui suit les\nraccourcis de Windows. Il est pur : à partir des événements de touches physiques et de leur heure,\nil renvoie les touches, les actions et les changements de couche que recevraient les applications.\nIl ne dessine rien, ne lit pas le DOM et ne consulte jamais l’horloge. L’appelant décide de ce\nqu’une touche tape dans une disposition, de ce que fait une action du catalogue et de ce que\ncontient la couche de navigation. Cet appelant, ce sont les modules des dispositions, des actions et des\ncouches."
+							"markdown": "Le site permet d’essayer en direct les touches tap-hold d’Ergoptia. Ce paquet est le portage pour\nnavigateur du moteur Linux (`packages/features/tap-hold/src/linux/engine/engine.lua`), qui suit les\nraccourcis de Windows. Il est pur : à partir des événements de touches physiques et de leur heure,\nil renvoie les touches, les actions et les changements de couche que recevraient les applications.\nIl ne dessine rien, ne lit pas le DOM et ne consulte jamais l’horloge. L’appelant décide de ce\nqu’une touche tape dans une disposition, de ce que fait une action du catalogue et de ce que\ncontient la couche de navigation. Cet appelant, ce sont les modules des dispositions, des actions et des\ncouches.\n\nLe même dossier contient la partie propre à l’application de bureau, que le paquet npm laisse de côté. Les règles que\npartagent macOS et Linux sont dans `src/common/`, et le code de chaque pilote dans `src/<os>/`. Les réglages livrés sont\ndans `catalog/common/`, et les cas que rejouent tous les pilotes dans `tests/common/unit/`. L’application les charge\nencore depuis ses dossiers `tap_hold/`, des copies générées de ce paquet : les modifications se font ici."
 						},
 						{
 							"heading": "API publique",
@@ -7232,11 +8072,11 @@
 						},
 						{
 							"heading": "Données",
-							"markdown": "Aucune n’est écrite à la main. `_generated/web/tap_hold_data.js` est généré par\n`node tools/build/gen-tap-hold-web-data.cjs` à partir de :\n\n- `_shared/tap_hold/data/defaults.toml` (le catalogue, les touches dont les appuis se\n  chevauchent, le sélecteur d’appui long, le préréglage) ;\n- `_shared/core/timing/data/constants.toml` (la durée minimale d’un appui bref, le délai\n  global, l’expiration de la touche rémanente) ;\n- le schéma des valeurs et le manifeste des fonctionnalités (les bornes et la valeur par\n  défaut du délai de l’appui isolé) ;\n- `one_shot_shift.json` ;\n- `physical_keys.json` et les `KEY_CODES` du moteur Linux (le KeyboardEvent.code de chaque\n  touche).\n\nCe fichier ne se modifie jamais à la main."
+							"markdown": "Aucune n’est écrite à la main. `_generated/web/tap_hold_data.js` est généré par\n`node tools/build/gen-tap-hold-web-data.cjs` à partir de :\n\n- `packages/features/tap-hold/catalog/common/defaults.toml` (le catalogue, les touches dont les appuis se\n  chevauchent, le sélecteur d’appui long, le préréglage) ;\n- `_shared/core/timing/data/constants.toml` (la durée minimale d’un appui bref, le délai\n  global, l’expiration de la touche rémanente) ;\n- le schéma des valeurs et le manifeste des fonctionnalités (les bornes et la valeur par\n  défaut du délai de l’appui isolé) ;\n- `one_shot_shift.json` ;\n- `physical_keys.json` et les `KEY_CODES` du moteur Linux (le KeyboardEvent.code de chaque\n  touche).\n\nCe fichier ne se modifie jamais à la main."
 						},
 						{
 							"heading": "Tests",
-							"markdown": "```sh\nnpm test --workspace @ergopti/tap-hold\n```\n\n`tests/web/unit/` contient tous les tests, qui n’ont besoin que de Node. Le fichier\n`decision_corpus.test.js` rejoue tous les vecteurs de\n`_shared/tests/corpus/tap_hold/decision_vectors.json` (dont le contrat Lua fixe le nombre) et de\n`thumb_backspace_vectors.json`, les corpus que rejoue aussi la suite Linux. De son côté,\n`engine.test.js` vérifie que les données générées sont à jour et teste le comportement propre au\nnavigateur."
+							"markdown": "```sh\nnpm test --workspace @ergopti/tap-hold\n```\n\n`tests/web/unit/` contient tous les tests, qui n’ont besoin que de Node. Le fichier\n`decision_corpus.test.js` rejoue tous les vecteurs de\n`packages/features/tap-hold/tests/common/unit/tap_hold/decision_vectors.json` (dont le contrat Lua fixe le nombre) et de\n`thumb_backspace_vectors.json`, les corpus que rejoue aussi la suite Linux. De son côté,\n`engine.test.js` vérifie que les données générées sont à jour et teste le comportement propre au\nnavigateur."
 						},
 						{
 							"heading": "Ce que le navigateur ne peut pas faire",
@@ -7979,8 +8819,15 @@
 						"name": "references",
 						"kind": "function",
 						"signature": "references(doc, kind, id)",
-						"description": "Every path naming a layer, a modifier or a dead key, for refusals. @param {object} doc @param {string} kind @param {string} id @returns {string[]}",
-						"params": [],
+						"description": "Every path naming a layer, a modifier, a dead key or a magic table, for refusals.",
+						"params": [
+							{
+								"name": "doc",
+								"type": "object",
+								"optional": false,
+								"description": "@param {string} kind @param {string} id @returns {string[]}"
+							}
+						],
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
@@ -8054,7 +8901,7 @@
 						"name": "removeDeadKey",
 						"kind": "function",
 						"signature": "removeDeadKey(doc, id)",
-						"description": "",
+						"description": "Removes a dead key nothing refers to.",
 						"params": [
 							{
 								"name": "doc",
@@ -8064,7 +8911,9 @@
 							}
 						],
 						"returns": null,
-						"throws": [],
+						"throws": [
+							"dead_key_in_use naming the first use, or dead_key_unknown for one the layout does not have."
+						],
 						"deprecated": false,
 						"source": "packages/layout/editor/src/common/layout_editor/editor_model.js"
 					},
@@ -8302,7 +9151,7 @@
 						"name": "transferMapping",
 						"kind": "function",
 						"signature": "transferMapping(doc, layerId, from, to, platform, keep)",
-						"description": "Moves or copies what a key does on a layer to another key, KbdEdit's drag\nand drop: a move swaps the two keys, a copy leaves the source as it was.",
+						"description": "Moves or copies what a key does on a layer to another key, KbdEdit's drag\nand drop: a move swaps the two keys, a copy leaves the source as it was.\nUnder one OS the keys change there alone: each takes, as an override, what\nthe other did on that OS, by its own override or the shared mapping.",
 						"params": [
 							{
 								"name": "doc",
@@ -8405,7 +9254,7 @@
 						"name": "removeNls",
 						"kind": "function",
 						"signature": "removeNls(doc, key, modifiers)",
-						"description": "",
+						"description": "Removes a chord's NLS function, if it has one, as removeShortcut does.",
 						"params": [
 							{
 								"name": "doc",
@@ -12898,7 +13747,7 @@
 					},
 					{
 						"heading": "Data",
-						"markdown": "- `src/web/static/`: the hand-edited public assets (`img/`, `media/`,\n  `documents/`, `demo/`, `CNAME`, `favicon.ico`), served at the site root.\n- The `*-inventory.json` and `menu-gaps.json` files of the app's pages under\n  `src/web/routes/`: generated by `tools/codegen/codegen-feature-inventory.cjs`;\n  never edit them by hand."
+						"markdown": "- `src/web/static/`: the hand-edited public assets (`img/`, `media/`,\n  `documents/`, `demo/`, `CNAME`, `favicon.ico`), served at the site root.\n- `src/web/content/data/_generated/`: what the pages read about the products,\n  written by the generators of `tools/codegen/`; never edit it by hand."
 					},
 					{
 						"heading": "Tests",
@@ -12990,7 +13839,7 @@
 				"sections": [
 					{
 						"heading": "Purpose",
-						"markdown": "The two-minute promo film and the README feature GIFs, made with\n[Remotion](https://www.remotion.dev/) (React components rendered frame by frame\nto MP4). The plan of the film, scene by scene, is in\n[Storyboard](#storyboard) below.\n\n### Nothing here is a copy\n\nThe project reads the repository instead of duplicating it, so a change to the\ndriver or the site shows up at the next render with no synchronisation step:\n\n| On screen                                     | Comes from                                                                                     |\n| --------------------------------------------- | ---------------------------------------------------------------------------------------------- |\n| Hotstring editor, model catalogue, dashboards | The driver's real windows (`apps/ergoptia/src/_shared/ui/`), rendered live                     |\n| Data those windows show                       | `apps/site/src/web/lib/js/driverWindowHost.js`, the host module the website uses too           |\n| Dashboard demo data                           | `<site_demo>/*_prefetch.json` (`tools/dev/gen-demo-metrics.cjs`)                               |\n| Figures (2,994 hotstrings, 110 models…)       | The sales page's build-time loader, `apps/site/src/web/routes/ergoptia/+page.server.js`        |\n| Hotstring outputs (`pex★` → `par exemple`)    | The driver's hotstring TOML files; only the triggers live in `catalog/common/demo-script.json` |\n| Tap-holds, action labels, gesture count       | `_shared/tap_hold/data/defaults.toml`, `actions.toml`, `en.json`, the menu manifest            |\n| Tooltip look and AI line colours              | `_shared/core/ui/data/tooltip/constants.toml`                                                  |\n| Colours, gradients, radii, fonts              | The site's CSS (`global.css`, `ergopti_name.css`, `ergoptia.css`), imported                    |\n| Music and interface sounds                    | Synthesised by `src/common/scripts/make-audio.mjs`; no licensed asset                          |\n\n`src/common/scripts/prepare.mjs` runs before every studio session and render. It fails\nwhen a demonstrated trigger, locale key or source folder no longer exists, so\na rename in the driver cannot silently produce a wrong video.\n\n`public/` is generated: a tree of hard links to the `static/` folders the\nwindows need (no disk space, no privilege on any system). Never format or edit\nfiles through it; the root `.prettierignore` and `.eslintignore` exclude it."
+						"markdown": "The two-minute promo film and the README feature GIFs, made with\n[Remotion](https://www.remotion.dev/) (React components rendered frame by frame\nto MP4). The plan of the film, scene by scene, is in\n[Storyboard](#storyboard) below.\n\n### Nothing here is a copy\n\nThe project reads the repository instead of duplicating it, so a change to the\ndriver or the site shows up at the next render with no synchronisation step:\n\n| On screen                                     | Comes from                                                                                              |\n| --------------------------------------------- | ------------------------------------------------------------------------------------------------------- |\n| Hotstring editor, model catalogue, dashboards | The driver's real windows (`apps/ergoptia/src/_shared/ui/`), rendered live                              |\n| Data those windows show                       | `apps/site/src/web/lib/js/driverWindowHost.js`, the host module the website uses too                    |\n| Dashboard demo data                           | `<site_demo>/*_prefetch.json` (`tools/dev/gen-demo-metrics.cjs`)                                        |\n| Figures (2,994 hotstrings, 110 models…)       | `src/node/scripts/driver-facts.mjs`, from the driver's files                                            |\n| Hotstring outputs (`pex★` → `par exemple`)    | The driver's hotstring TOML files; only the triggers live in `catalog/common/demo-script.json`          |\n| Tap-holds, action labels, gesture count       | `packages/features/tap-hold/catalog/common/defaults.toml`, `actions.toml`, `en.json`, the menu manifest |\n| Tooltip look and AI line colours              | `_shared/core/ui/data/tooltip/constants.toml`                                                           |\n| Colours, gradients, radii, fonts              | `src/common/styles/theme.css`                                                                           |\n| Music and interface sounds                    | Synthesised by `src/node/scripts/make-audio.mjs`; no licensed asset                                     |\n\n`src/node/scripts/prepare.mjs` runs before every studio session and render. It fails\nwhen a demonstrated trigger, locale key or source folder no longer exists, so\na rename in the driver cannot silently produce a wrong video.\n\n`public/` is generated: a tree of hard links to the `static/` folders the\nwindows need (no disk space, no privilege on any system). Never format or edit\nfiles through it; the root `.prettierignore` and `.eslintignore` exclude it."
 					},
 					{
 						"heading": "Public API",
@@ -12998,7 +13847,7 @@
 					},
 					{
 						"heading": "Data",
-						"markdown": "- `catalog/common/timeline.json`: the scenes, their order and length, and the\n  ones rendered as GIFs; the soundtrack follows it.\n- `catalog/common/demo-script.json`: the hotstring triggers the scenes\n  demonstrate; their outputs come from the driver's own hotstring files.\n- `catalog/common/real/`: the unedited real-capture recordings and their\n  `clips.json`, written by `npm run capture:screen`.\n- `catalog/languages/<language>/captions.json`: one caption per film scene,\n  `{@app}` for the application's name. `tools/codegen/codegen-video-captions.cjs`\n  (`npm run gen`) times them on the timeline and writes the site's WebVTT files\n  (`apps/site/src/web/static/media/film/captions.<code>.vtt`) and the page's\n  transcript; `test-video-captions` checks them.\n- `catalog/platforms/windows/scenarios.json`: the real-capture scenarios.\n- `_generated/driver-data.json`: written by `src/common/scripts/prepare.mjs`\n  at every run, never edited."
+						"markdown": "- `catalog/common/timeline.json`: the scenes, their order and length, and the\n  ones rendered as GIFs; the soundtrack follows it.\n- `catalog/common/demo-script.json`: the hotstring triggers the scenes\n  demonstrate; their outputs come from the driver's own hotstring files.\n- `catalog/common/real/`: the unedited real-capture recordings and their\n  `clips.json`, written by `npm run capture:screen`.\n- `catalog/languages/<language>/captions.json`: one caption per film scene,\n  `{@app}` for the application's name. `tools/codegen/codegen-video-captions.cjs`\n  (`npm run gen`) times them on the timeline and writes the site's WebVTT files\n  (`apps/site/src/web/static/media/film/captions.<code>.vtt`) and the page's\n  transcript; `test-video-captions` checks them.\n- `catalog/platforms/windows/scenarios.json`: the real-capture scenarios.\n- `_generated/driver-data.json`: written by `src/node/scripts/prepare.mjs`\n  at every run, never edited."
 					},
 					{
 						"heading": "Tests",
@@ -13010,11 +13859,11 @@
 					},
 					{
 						"heading": "Commands",
-						"markdown": "Run from this folder after `npm install`:\n\n```bash\nnpm run studio\n```\n\nOpens Remotion Studio to preview and scrub every scene (`Promo` is the film,\n`Scenes/Scene-<id>` one scene each).\n\n```bash\nnpm run render\n```\n\nRenders the film to `out/<asset stem>-promo.draft.mp4`, checks it for flicker\n(below), and only then moves it to `out/<asset stem>-promo.mp4`; the asset stem\nis the application's, from `manifest/products.json`, as is every name the film\nshows. `node src/common/scripts/render.mjs --out <folder>` writes elsewhere.\n\n```bash\nnpm run poster\n```\n\nRenders the film's poster, one still of the opening scene, to\n`apps/site/src/web/static/media/film/poster.jpg`. The site shows it before the\nfilm plays and alone when a build has no release film; it is committed, so\nrerun this after changing the opening scene.\n\n```bash\nnpm run gifs\n```\n\nRenders every scene flagged `gif` in `catalog/common/timeline.json` to\n`apps/site/src/web/static/media/ergopti_plus/<id>.gif` for the README, at 800 px and 12 fps. A GIF\nover 3 MB, or a scene that flickers, fails the run instead of landing in git.\n`npm run gifs -- metrics` renders one.\n\n```bash\nnpm run stills\n```\n\nWrites a few frames of every scene to `out/stills/` for a quick visual review.\n\n```bash\nnpm run capture:screen\n```\n\nWindows only. Records the unedited \"real capture\" clips of the film on a\nmachine where the driver runs, then updates `catalog/common/real/`. See below."
+						"markdown": "Run from this folder after `npm install`:\n\n```bash\nnpm run studio\n```\n\nOpens Remotion Studio to preview and scrub every scene (`Promo` is the film,\n`Scenes/Scene-<id>` one scene each).\n\n```bash\nnpm run render\n```\n\nRenders the film to `out/<asset stem>-promo.draft.mp4`, checks it for flicker\n(below), and only then moves it to `out/<asset stem>-promo.mp4`; the asset stem\nis the application's, from `manifest/products.json`, as is every name the film\nshows. `node src/node/scripts/render.mjs --out <folder>` writes elsewhere.\n\n```bash\nnpm run poster\n```\n\nRenders the film's poster, one still of the opening scene, to\n`apps/site/src/web/static/media/film/poster.jpg`. The site shows it before the\nfilm plays and alone when a build has no release film; it is committed, so\nrerun this after changing the opening scene.\n\n```bash\nnpm run gifs\n```\n\nRenders every scene flagged `gif` in `catalog/common/timeline.json` to\n`apps/site/src/web/static/media/ergopti_plus/<id>.gif` for the README, at 800 px and 12 fps. A GIF\nover 3 MB, or a scene that flickers, fails the run instead of landing in git.\n`npm run gifs -- metrics` renders one.\n\n```bash\nnpm run stills\n```\n\nWrites a few frames of every scene to `out/stills/` for a quick visual review.\n\n```bash\nnpm run capture:screen\n```\n\nWindows only. Records the unedited \"real capture\" clips of the film on a\nmachine where the driver runs, then updates `catalog/common/real/`. See below."
 					},
 					{
 						"heading": "No flicker, ever",
-						"markdown": "Remotion captures frames in several browser tabs at once. A scene whose look\ndepends on anything but the frame then alternates between the tabs' states,\nwhich reads as stutter. The real driver windows are the risk: they compute in\nthe background, draw charts on canvas and read the clock. `DriverWindow`\ntherefore, before any capture:\n\n- waits for the window's DOM to stay unchanged, after loading and after each\n  scripted change (scroll, tab switch), then for the window to paint;\n- turns off CSS and Chart.js animations and stops the window's clock at one\n  instant shared by every tab;\n- calls `settleDriverWindow()` (`apps/site/src/web/lib/js/driverWindowHost.js`), which\n  redraws the window once it is idle, so charts drawn early on canvas (raw\n  legend keys, half-height) reach the same final state in every tab.\n\n`src/common/scripts/check-flicker.mjs` enforces it: a picture that leaves a state for one\nto three frames and returns to it exactly is flicker, which no real animation\ndoes. `npm run render` and `npm run gifs` refuse to publish a video that fails\nit; `npm run check-flicker -- <file.mp4>` checks any render. A new window or\nscene that fails it needs its source of non-determinism found and frozen, not\nthe check relaxed."
+						"markdown": "Remotion captures frames in several browser tabs at once. A scene whose look\ndepends on anything but the frame then alternates between the tabs' states,\nwhich reads as stutter. The real driver windows are the risk: they compute in\nthe background, draw charts on canvas and read the clock. `DriverWindow`\ntherefore, before any capture:\n\n- waits for the window's DOM to stay unchanged, after loading and after each\n  scripted change (scroll, tab switch), then for the window to paint;\n- turns off CSS and Chart.js animations and stops the window's clock at one\n  instant shared by every tab;\n- calls `settleDriverWindow()` (`apps/site/src/web/lib/js/driverWindowHost.js`), which\n  redraws the window once it is idle, so charts drawn early on canvas (raw\n  legend keys, half-height) reach the same final state in every tab.\n\n`src/node/scripts/check-flicker.mjs` enforces it: a picture that leaves a state for one\nto three frames and returns to it exactly is flicker, which no real animation\ndoes. `npm run render` and `npm run gifs` refuse to publish a video that fails\nit; `npm run check-flicker -- <file.mp4>` checks any render. A new window or\nscene that fails it needs its source of non-determinism found and frozen, not\nthe check relaxed."
 					},
 					{
 						"heading": "The real capture",
@@ -13022,7 +13871,7 @@
 					},
 					{
 						"heading": "Storyboard",
-						"markdown": "The single plan for the promo film and the README feature GIFs. Scenes, copy\nand timing live here; the Remotion code under `src/` implements them with one\ncomponent per scene, so a scene can be reworded, retimed or swapped without\ntouching the others.\n\n### Intent\n\n- Audience: people who type all day (developers, writers, multilingual users)\n  and have never heard of the app.\n- Message: one free app that augments typing everywhere on the computer, on\n  Windows, macOS and Linux, from the same configuration files. Typing data\n  stays local; the AI runs locally or through an API the user chooses.\n- Language: English for every on-screen word. French appears only inside\n  demonstrated text when a French expansion is the honest example.\n- Proof: motion design explains the features; a section of real screen\n  captures on Windows 11 shows the same things happening on a real machine.\n\n### Deliverables\n\n| Composition     | Size      | FPS | Length | Output                                   |\n| --------------- | --------- | --- | ------ | ---------------------------------------- |\n| `Promo`         | 1920×1080 | 30  | ~2 min | `out/<asset stem>-promo.mp4`             |\n| `Gif-<feature>` | 1920×1080 | 30  | 6–12 s | `out/gif/<feature>.gif` (scaled to 800w) |\n\nEvery scene is designed once at 1920×1080. A feature GIF is the same scene\ncomponent rendered alone, scaled to 800 px wide at 12 fps with a generated\npalette. Each GIF must stay under 3 MB so the README stays light; the README\nshows them in a feature table, one GIF per row.\n\n### Visual language\n\n- Ground: the site's navy gradient (hsl 205 100% 5% → hsl 207 100% 32%).\n- Accents: brand blue `rgb(49,190,255)`, blue gradient `#3088ed → #02c9db`,\n  the name gradient `#0084ff → #4af0ff → #c1d6ff → #ff40fc → #ff2a2a`.\n- Feature colours come from the driver tooltips: magic ★ `#e53935`,\n  autocorrect `#43a047`, rolls `#1e88e5`, personal `#8e8e93`, AI `#ec407a`.\n- Type: Noto Sans for copy, a monospace for typed text.\n- Motion: one easing everywhere, `cubic-bezier(0.16, 1, 0.3, 1)`; springs for\n  entrances; nothing moves without a reason.\n- Every scene opens with a chapter label that mirrors the tray menu\n  (Hotstrings, AI, Tap-holds, Shortcuts, Gestures, Metrics), so the film reads\n  like a tour of the menu.\n- Real driver windows (hotstring editor, model browser, action picker,\n  dashboards) are captured from their own HTML with the site's demo data,\n  never redrawn.\n\n### Scenes (`Promo`, ~3 min 20)\n\nAfter the overview, the film follows the tray menu's order: Tap-Holds,\nShortcuts, Gestures, Hotstrings, Metrics, Artificial Intelligence.\n\n| #   | Len  | Scene / GIF id        | On screen                                                                                                                                                                                                      |\n| --- | ---- | --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |\n| 1   | 5 s  | `hook`                | \"Type less. Write more.\" and the name.                                                                                                                                                                         |\n| 2   | 11 s | `three-os`            | \"Works on every system.\": a hotstring fires on Windows, then macOS, then Linux, one at a time, full frame.                                                                                                     |\n| 3   | 15 s | `menu`                | The tray menu exactly as `menu_manifest.json` lays it out for Windows, every row, walked from top to bottom with a liquid highlight; each submenu fans out with all its rows (placeholders for run-time rows). |\n| 4   | 13 s | `tap-holds`           | One key, two jobs (Space: tap = space, hold = an example layer), then any key every system has, with tap and hold chosen per key.                                                                              |\n| 5   | 9 s  | `nav-layer`           | The recommended navigation layer on a legend-free keyboard, group by group.                                                                                                                                    |\n| 6   | 6 s  | `shortcuts`           | The recommended Win + letter slots, each re-assignable.                                                                                                                                                        |\n| 7   | 33 s | `shortcut-*` (×6)     | Teleport the mouse (why: lost pointer, unknown screen edges), select the line, change case, colour under the cursor, open anything selected (file, link or web search), wrap the selection with any symbol.    |\n| 8   | 6 s  | `gestures`            | Trackpad gestures.                                                                                                                                                                                             |\n| 9   | 13 s | `personal-hotstrings` | The real editor: \"+ Add a hotstring\", the real form, Save, then the hotstring fires.                                                                                                                           |\n| 10  | 12 s | `extreme-hotstrings`  | The best-of list, then \"pex★ tu peux écrire\" completed by an AI prediction (\"à la vitesse de l’éclair\"), with a keys / characters counter.                                                                     |\n| 11  | 15 s | `metrics`             | A tour of the real typing dashboard: savings, speed, most typed words, most used shortcuts, distance per finger.                                                                                               |\n| 12  | 9 s  | `screen-time`         | The real screen-time dashboard scrolled to the time per app, then the day's timeline.                                                                                                                          |\n| 13  | 42 s | `ai-*` (×4)           | Prediction with Tab; every app on every system; local models or an API; rewrite, translate, ask.                                                                                                               |\n| 14  | 6 s  | `private`             | Privacy promises.                                                                                                                                                                                              |\n| 15  | 25 s | `real`                | \"<app name> in real life.\": Notepad, tooltips at the caret, each AI prediction shown then inserted, the waits cut and marked.                                                                                  |\n| 16  | 5 s  | `outro`               | Name, systems, URL.                                                                                                                                                                                            |\n\nThe exact length comes from `catalog/common/timeline.json`.\n\nTap-holds and shortcuts never suggest a forced setup: every example is\nlabelled as one choice among many, and only keys every system has (Space,\nShift, CapsLock, Tab, Enter…) illustrate tap-holds.\n\n### Feature GIFs (README)\n\nOne GIF per scene flagged `gif` in `timeline.json`, shown in the README in the\nfilm's order.\n\n### Assets and their owners\n\n| Asset                  | Owner                                     | Refresh with             |\n| ---------------------- | ----------------------------------------- | ------------------------ |\n| Driver window captures | `apps/ergoptia/src/_shared/ui/*`          | `npm run capture:ui`     |\n| Dashboard demo data    | `tools/dev/gen-demo-metrics.cjs`          | regenerate, then capture |\n| Real screen recordings | the installed driver on a Windows machine | `npm run capture:screen` |\n| Logo                   | `apps/site/src/web/static/img/logo/`      | copied by `capture:ui`   |\n\nFeature counts shown on screen (2,994 hotstrings, 110 models, 173 actions,\n335 settings, 21 languages) are the figures the sales page measures at build\ntime; `src/common/scripts/prepare.mjs` reads them at every run."
+						"markdown": "The single plan for the promo film and the README feature GIFs. Scenes, copy\nand timing live here; the Remotion code under `src/` implements them with one\ncomponent per scene, so a scene can be reworded, retimed or swapped without\ntouching the others.\n\n### Intent\n\n- Audience: people who type all day (developers, writers, multilingual users)\n  and have never heard of the app.\n- Message: one free app that augments typing everywhere on the computer, on\n  Windows, macOS and Linux, from the same configuration files. Typing data\n  stays local; the AI runs locally or through an API the user chooses.\n- Language: English for every on-screen word. French appears only inside\n  demonstrated text when a French expansion is the honest example.\n- Proof: motion design explains the features; a section of real screen\n  captures on Windows 11 shows the same things happening on a real machine.\n\n### Deliverables\n\n| Composition     | Size      | FPS | Length | Output                                   |\n| --------------- | --------- | --- | ------ | ---------------------------------------- |\n| `Promo`         | 1920×1080 | 30  | ~2 min | `out/<asset stem>-promo.mp4`             |\n| `Gif-<feature>` | 1920×1080 | 30  | 6–12 s | `out/gif/<feature>.gif` (scaled to 800w) |\n\nEvery scene is designed once at 1920×1080. A feature GIF is the same scene\ncomponent rendered alone, scaled to 800 px wide at 12 fps with a generated\npalette. Each GIF must stay under 3 MB so the README stays light; the README\nshows them in a feature table, one GIF per row.\n\n### Visual language\n\n- Ground: the site's navy gradient (hsl 205 100% 5% → hsl 207 100% 32%).\n- Accents: brand blue `rgb(49,190,255)`, blue gradient `#3088ed → #02c9db`,\n  the name gradient `#0084ff → #4af0ff → #c1d6ff → #ff40fc → #ff2a2a`.\n- Feature colours come from the driver tooltips: magic ★ `#e53935`,\n  autocorrect `#43a047`, rolls `#1e88e5`, personal `#8e8e93`, AI `#ec407a`.\n- Type: Noto Sans for copy, a monospace for typed text.\n- Motion: one easing everywhere, `cubic-bezier(0.16, 1, 0.3, 1)`; springs for\n  entrances; nothing moves without a reason.\n- Every scene opens with a chapter label that mirrors the tray menu\n  (Hotstrings, AI, Tap-holds, Shortcuts, Gestures, Metrics), so the film reads\n  like a tour of the menu.\n- Real driver windows (hotstring editor, model browser, action picker,\n  dashboards) are captured from their own HTML with the site's demo data,\n  never redrawn.\n\n### Scenes (`Promo`, ~3 min 20)\n\nAfter the overview, the film follows the tray menu's order: Tap-Holds,\nShortcuts, Gestures, Hotstrings, Metrics, Artificial Intelligence.\n\n| #   | Len  | Scene / GIF id        | On screen                                                                                                                                                                                                      |\n| --- | ---- | --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |\n| 1   | 5 s  | `hook`                | \"Type less. Write more.\" and the name.                                                                                                                                                                         |\n| 2   | 11 s | `three-os`            | \"Works on every system.\": a hotstring fires on Windows, then macOS, then Linux, one at a time, full frame.                                                                                                     |\n| 3   | 15 s | `menu`                | The tray menu exactly as `menu_manifest.json` lays it out for Windows, every row, walked from top to bottom with a liquid highlight; each submenu fans out with all its rows (placeholders for run-time rows). |\n| 4   | 13 s | `tap-holds`           | One key, two jobs (Space: tap = space, hold = an example layer), then any key every system has, with tap and hold chosen per key.                                                                              |\n| 5   | 9 s  | `nav-layer`           | The recommended navigation layer on a legend-free keyboard, group by group.                                                                                                                                    |\n| 6   | 6 s  | `shortcuts`           | The recommended Win + letter slots, each re-assignable.                                                                                                                                                        |\n| 7   | 33 s | `shortcut-*` (×6)     | Teleport the mouse (why: lost pointer, unknown screen edges), select the line, change case, colour under the cursor, open anything selected (file, link or web search), wrap the selection with any symbol.    |\n| 8   | 6 s  | `gestures`            | Trackpad gestures.                                                                                                                                                                                             |\n| 9   | 13 s | `personal-hotstrings` | The real editor: \"+ Add a hotstring\", the real form, Save, then the hotstring fires.                                                                                                                           |\n| 10  | 12 s | `extreme-hotstrings`  | The best-of list, then \"pex★ tu peux écrire\" completed by an AI prediction (\"à la vitesse de l’éclair\"), with a keys / characters counter.                                                                     |\n| 11  | 15 s | `metrics`             | A tour of the real typing dashboard: savings, speed, most typed words, most used shortcuts, distance per finger.                                                                                               |\n| 12  | 9 s  | `screen-time`         | The real screen-time dashboard scrolled to the time per app, then the day's timeline.                                                                                                                          |\n| 13  | 42 s | `ai-*` (×4)           | Prediction with Tab; every app on every system; local models or an API; rewrite, translate, ask.                                                                                                               |\n| 14  | 6 s  | `private`             | Privacy promises.                                                                                                                                                                                              |\n| 15  | 25 s | `real`                | \"<app name> in real life.\": Notepad, tooltips at the caret, each AI prediction shown then inserted, the waits cut and marked.                                                                                  |\n| 16  | 5 s  | `outro`               | Name, systems, URL.                                                                                                                                                                                            |\n\nThe exact length comes from `catalog/common/timeline.json`.\n\nTap-holds and shortcuts never suggest a forced setup: every example is\nlabelled as one choice among many, and only keys every system has (Space,\nShift, CapsLock, Tab, Enter…) illustrate tap-holds.\n\n### Feature GIFs (README)\n\nOne GIF per scene flagged `gif` in `timeline.json`, shown in the README in the\nfilm's order.\n\n### Assets and their owners\n\n| Asset                  | Owner                                     | Refresh with             |\n| ---------------------- | ----------------------------------------- | ------------------------ |\n| Driver window captures | `apps/ergoptia/src/_shared/ui/*`          | `npm run capture:ui`     |\n| Dashboard demo data    | `tools/dev/gen-demo-metrics.cjs`          | regenerate, then capture |\n| Real screen recordings | the installed driver on a Windows machine | `npm run capture:screen` |\n| Logo                   | `apps/site/src/web/static/img/logo/`      | copied by `capture:ui`   |\n\nFeature counts shown on screen (2,994 hotstrings, 110 models, 173 actions,\n335 settings, 21 languages) are the figures the sales page measures at build\ntime; `src/node/scripts/prepare.mjs` reads them at every run."
 					}
 				],
 				"examples": [
@@ -13083,7 +13932,7 @@
 			"name": "add-a-language",
 			"source": "docs/howto/add-a-language.md",
 			"title": "Add a language",
-			"summary": "The interface text lives once, in the `@ergopti/i18n` package; the drivers\nread a generated mount of it. Never edit the mount. The example below adds\nFinnish, `fi`.\n\n1. Add the code to the `order` array of\n   `packages/services/i18n/catalog/common/locale_order.json`, the one list of\n   locales. Add it at the same place to the `enum_values` of the typography\n   language in `apps/ergoptia/src/_shared/settings/data/features/manifest.toml`,\n   which offers every interface language in that order.\n2. Give it its native name and flag emoji in\n   `packages/services/i18n/catalog/common/locale_names.json`. A right-to-left\n   script is detected from the native name, so nothing else marks the\n   direction.\n3. Create `packages/services/i18n/locales/<code>.json` from `en.json`, the\n   canonical key set, and translate every value. `npm run new:locale-key`\n   adds a key to every locale at once later on.\n4. Translate the texts that live beside their data, one entry per language:\n   - the descriptions of the hotstring packs, in\n     `packages/features/hotstrings/catalog/common/catalogue/`,\n     `packages/features/hotstrings/catalog/languages/` and\n     `packages/layout/layouts/catalog/common/ergopti/hotstrings/`;\n   - the quotes, dash and example of\n     `packages/features/hotstrings/catalog/common/typography.json`;\n   - the screen reading language of\n     `apps/ergoptia/src/_shared/shortcuts/data/ocr_languages.json`.\n5. Draw the flag: add a builder to `REGISTRY` in\n   `tools/locale/generate_flags.py`, then run\n   `python tools/locale/generate_flags.py` (it needs Pillow) to write the PNG\n   and BMP icons. Commit the new flag only: another Pillow version can redraw\n   the others by a few pixels.\n6. Add the code to the Linux menu flag outputs listed in\n   `tools/build/generators.cjs`. Then run `npm run gen`, which regenerates the\n   mount, the Windows and macOS locale tables and the flag icons. It stops with\n   the name of any text step 4 left out.\n7. List what is still untranslated with `npm run i18n:missing -- --locale <code>`.\n8. Run the gates: `npm run test:locale-order`, `npm run test:locale-names`,\n   `npm run gen:check` and `node ./tools/test/verify-change.cjs`. Some driver\n   tests state the number of languages on purpose, so that none disappears\n   unseen: raise that number where the gate names it.",
+			"summary": "The interface text lives once, in the `@ergopti/i18n` package; the drivers\nread a generated mount of it. Never edit the mount. The example below adds\nFinnish, `fi`.\n\n1. Add the code to the `order` array of\n   `packages/services/i18n/catalog/common/locale_order.json`, the one list of\n   locales. Add it at the same place to the `enum_values` of the typography\n   language in `apps/ergoptia/src/_shared/settings/data/features/manifest.toml`,\n   which offers every interface language in that order.\n2. Give it its native name and flag emoji in\n   `packages/services/i18n/catalog/common/locale_names.json`. A right-to-left\n   script is detected from the native name, so nothing else marks the\n   direction.\n3. Create `packages/services/i18n/locales/<code>.json` from `en.json`, the\n   canonical key set, and translate every value. `npm run new:locale-key`\n   adds a key to every locale at once later on.\n4. Translate the texts that live beside their data, one entry per language:\n   - the descriptions of the hotstring packs, in\n     `packages/features/hotstrings/catalog/common/catalogue/`,\n     `packages/features/hotstrings/catalog/languages/` and\n     `packages/layout/layouts/catalog/common/ergopti/hotstrings/`;\n   - the quotes, dash and example of\n     `packages/features/hotstrings/catalog/common/typography.json`;\n   - the screen reading language of\n     `packages/features/shortcuts/catalog/common/ocr_languages.json`.\n5. Draw the flag: add a builder to `REGISTRY` in\n   `tools/locale/generate_flags.py`, then run\n   `python tools/locale/generate_flags.py` (it needs Pillow) to write the PNG\n   and BMP icons. Commit the new flag only: another Pillow version can redraw\n   the others by a few pixels.\n6. Add the code to the Linux menu flag outputs listed in\n   `tools/build/generators.cjs`. Then run `npm run gen`, which regenerates the\n   mount, the Windows and macOS locale tables and the flag icons. It stops with\n   the name of any text step 4 left out.\n7. List what is still untranslated with `npm run i18n:missing -- --locale <code>`.\n8. Run the gates: `npm run test:locale-order`, `npm run test:locale-names`,\n   `npm run gen:check` and `node ./tools/test/verify-change.cjs`. Some driver\n   tests state the number of languages on purpose, so that none disappears\n   unseen: raise that number where the gate names it.",
 			"sections": []
 		},
 		{
@@ -13125,11 +13974,11 @@
 			"sections": [
 				{
 					"heading": "Tell users what changed",
-					"markdown": "A change to a file a published package ships comes with a changeset, in the same\ncommit. `npm run test:package-changesets`, part of every push, refuses one without.\n\n1. `npm run changeset`: pick the package, say whether the change is a patch, a minor\n   or a major one, and describe it in one or two sentences for its users.\n2. Commit the `.changeset/*.md` file it wrote with the change.\n3. When it is time to release, `npm run version:packages` turns every waiting\n   changeset into a new version and a `CHANGELOG.md` entry, and moves the packages\n   that depend on it. Review and commit the result; it is published from `main`.\n\nA change that breaks a program written against the released version needs a major\nchangeset. `npm run test:package-api`, part of every push, packs the released version\nagain from Git, compares the types of both and names what is gone or no longer fits;\nthe workflow asks again before it publishes. The same check refuses `any` in the public\nAPI of a prepared package: it hides such changes, so give the name a type in its JSDoc.\n\nA private package needs none: its first publication sets its version. Until\n`packages/features/hotstrings-web` is a workspace of the root `package.json`, the tool\ndoes not see it: bump its version and write its `CHANGELOG.md` entry by hand."
+					"markdown": "A change to a file a published package ships comes with a changeset, in the same\ncommit. `npm run test:package-changesets`, part of every push, refuses one without.\n\n1. `npm run changeset`: pick the package, say whether the change is a patch, a minor\n   or a major one, and describe it in one or two sentences for its users.\n2. Commit the `.changeset/*.md` file it wrote with the change.\n3. When it is time to release, `npm run version:packages` turns every waiting\n   changeset into a new version and a `CHANGELOG.md` entry, and moves the packages\n   that depend on it. Review and commit the result; it is published from `main`.\n\nA change that breaks a program written against the released version needs a major\nchangeset. `npm run test:package-api`, part of every push, packs the released version\nagain from Git, compares the types of both and names what is gone or no longer fits;\nthe workflow asks again before it publishes. The same check refuses `any` in the public\nAPI of a prepared package: it hides such changes, so give the name a type in its JSDoc.\n\nA private package needs none: its first publication sets its version. Until\n`packages/features/hotstrings/web` is a workspace of the root `package.json`, the tool\ndoes not see it: bump its version and write its `CHANGELOG.md` entry by hand."
 				},
 				{
 					"heading": "The first version of a package",
-					"markdown": "npm accepts a trusted publisher only on a package that exists, so the maintainer\npublishes each first version from their own account, with two-factor\nauthentication and no token. The commit that removes `\"private\": true` must be on\n`dev`. Should it reach `main` first, nothing breaks: the workflow leaves out a package\nnpm does not know, with a notice, and exits without an error.\n\n1. In a new folder, take that exact commit and the pinned tools:\n\n   ```sh\n   git clone https://github.com/adrienm7/ergopti ergopti-npm\n   cd ergopti-npm\n   git checkout <commit>\n   npm ci --ignore-scripts\n   ```\n\n2. npm shows the address of the account that publishes to everyone: give the\n   account one that may be public. Sign in, then check the account and the list.\n   The last command names the packages about to be published, and nothing else:\n\n   ```sh\n   npm login\n   npm org ls ergopti\n   npm run ci:package-publication-plan\n   ```\n\n3. Build the packages. Each command prints the file it wrote:\n\n   ```sh\n   node tools/ci/pack-package.cjs packages/layout/keyviz ../npm\n   node tools/ci/pack-package.cjs packages/features/tap-hold ../npm\n   node tools/ci/pack-package.cjs packages/features/hotstrings-web ../npm\n   node tools/ci/pack-package.cjs packages/layout/layouts ../npm\n   node tools/ci/pack-package.cjs packages/analysis/analyzer ../npm\n   ```\n\n4. Rehearse: the same commands with `--dry-run` send nothing. Then publish, one at a\n   time, keyviz first because layouts needs it. npm asks for the second factor in\n   the browser. Provenance is off for this version alone: only CI can sign it.\n\n   ```sh\n   npm publish ../npm/ergopti-keyviz-0.1.0.tgz --access public --provenance=false\n   npm publish ../npm/ergopti-tap-hold-0.1.0.tgz --access public --provenance=false\n   npm publish ../npm/ergopti-hotstrings-web-0.1.0.tgz --access public --provenance=false\n   npm publish ../npm/ergopti-layouts-0.1.0.tgz --access public --provenance=false\n   npm publish ../npm/ergopti-analyzer-0.1.0.tgz --access public --provenance=false\n   ```\n\n5. Check: `npm view @ergopti/keyviz` shows version 0.1.0 and its README, and the same\n   for the other four.\n6. Just before the next version of a package, and not earlier because npm drops an\n   unused link after two days: on npmjs.com, package settings, « Trusted publisher »,\n   GitHub Actions, owner `adrienm7`, repository `ergopti`, workflow\n   `publish-packages.yml`. Then choose « Require two-factor authentication and\n   disallow tokens » under « Publishing access »."
+					"markdown": "npm accepts a trusted publisher only on a package that exists, so the maintainer\npublishes each first version from their own account, with two-factor\nauthentication and no token. The commit that removes `\"private\": true` must be on\n`dev`. Should it reach `main` first, nothing breaks: the workflow leaves out a package\nnpm does not know, with a notice, and exits without an error.\n\n1. In a new folder, take that exact commit and the pinned tools:\n\n   ```sh\n   git clone https://github.com/adrienm7/ergopti ergopti-npm\n   cd ergopti-npm\n   git checkout <commit>\n   npm ci --ignore-scripts\n   ```\n\n2. npm shows the address of the account that publishes to everyone: give the\n   account one that may be public. Sign in, then check the account and the list.\n   The last command names the packages about to be published, and nothing else:\n\n   ```sh\n   npm login\n   npm org ls ergopti\n   npm run ci:package-publication-plan\n   ```\n\n3. Build the packages. Each command prints the file it wrote:\n\n   ```sh\n   node tools/ci/pack-package.cjs packages/layout/keyviz ../npm\n   node tools/ci/pack-package.cjs packages/features/tap-hold ../npm\n   node tools/ci/pack-package.cjs packages/features/hotstrings/web ../npm\n   node tools/ci/pack-package.cjs packages/layout/layouts ../npm\n   node tools/ci/pack-package.cjs packages/analysis/analyzer ../npm\n   ```\n\n4. Rehearse: the same commands with `--dry-run` send nothing. Then publish, one at a\n   time, keyviz first because layouts needs it. npm asks for the second factor in\n   the browser. Provenance is off for this version alone: only CI can sign it.\n\n   ```sh\n   npm publish ../npm/ergopti-keyviz-0.1.0.tgz --access public --provenance=false\n   npm publish ../npm/ergopti-tap-hold-0.1.0.tgz --access public --provenance=false\n   npm publish ../npm/ergopti-hotstrings-web-0.1.0.tgz --access public --provenance=false\n   npm publish ../npm/ergopti-layouts-0.1.0.tgz --access public --provenance=false\n   npm publish ../npm/ergopti-analyzer-0.1.0.tgz --access public --provenance=false\n   ```\n\n5. Check: `npm view @ergopti/keyviz` shows version 0.1.0 and its README, and the same\n   for the other four.\n6. Just before the next version of a package, and not earlier because npm drops an\n   unused link after two days: on npmjs.com, package settings, « Trusted publisher »,\n   GitHub Actions, owner `adrienm7`, repository `ergopti`, workflow\n   `publish-packages.yml`. Then choose « Require two-factor authentication and\n   disallow tokens » under « Publishing access »."
 				}
 			]
 		},
@@ -51647,11 +52496,11 @@
 			"fr"
 		],
 		"tests": {
-			"js_checks": 1002,
-			"windows_ahk_files": 2115,
-			"macos_lua_files": 2515,
-			"linux_lua_files": 1164,
-			"shared_lua_files": 2
+			"js_checks": 1112,
+			"windows_ahk_files": 2581,
+			"macos_lua_files": 3875,
+			"linux_lua_files": 2153,
+			"shared_lua_files": 4
 		}
 	},
 	"gaps": {

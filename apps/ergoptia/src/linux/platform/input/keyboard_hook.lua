@@ -1776,13 +1776,18 @@ function _number_row.preview(ev, source)
 		_number_row.retire(); return { suppressed = true }
 	end
 	if record.owners.has(key) and ev.value == InputEvent.VALUE_UP then return { record = record, key = key, release = true } end
+	-- The raw path has no down of a key this row pressed: the repeats of one it
+	-- can no longer plan are dropped, or that path would end the capture.
+	local unplanned = record.owners.has(key) and { suppressed = true } or nil
 	if ev.code < 2 or ev.code > 11 or ev.value == InputEvent.VALUE_UP
 		or (ev.value == InputEvent.VALUE_REPEAT and not record.owners.has(key)) or _consumed_down[key]
-		or _shortcut_modifier_held() or _held.altgr or not _number_row.event_current(record, ev, source) then return nil end
+		or _shortcut_modifier_held() or _held.altgr or not _number_row.event_current(record, ev, source) then return unplanned end
+	-- A Shift no finger holds on its own key (a tap-hold's) cannot be lifted.
+	if _held.shift and not _number_row.shift_codes(record) then return unplanned end
 	local plan = record.rows.prepare({ 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 }, record.mode, ev.code - 1, _held.shift)
-	if not plan then return nil end
+	if not plan then return unplanned end
 	local preview = record.rows.preview(plan)
-	if not preview or not _number_row.event_current(record, ev, source) then record.rows.retire(plan); return nil end
+	if not preview or not _number_row.event_current(record, ev, source) then record.rows.retire(plan); return unplanned end
 	return { record = record, key = key, plan = plan, text = preview.text, identity = preview.identity }
 end
 function _number_row.abandon(plan, ev, consumed)
@@ -1792,7 +1797,7 @@ function _number_row.abandon(plan, ev, consumed)
 	end
 end
 function _number_row.deliver(plan, ev, source)
-	if plan.suppressed then return true, nil, nil end
+	if plan.suppressed then return false end
 	local record = plan.record
 	record.event, record.source = ev, source
 	local called, accepted, outcome = pcall(record.owners.event, plan.key, ev, record.mode, ev.code - 1, _held.shift, plan.plan)
@@ -3185,13 +3190,7 @@ local function _read_source(source)
 			M.emergency_stop("could not release keys from failed source: " .. tostring(release_err))
 			return nil
 		end
-		local any_open = false
-		for _, path in ipairs(_devices) do
-			if EvdevReader.is_open(keyboard_slot(path)) then
-				any_open = true
-				break
-			end
-		end
+		local any_open = _source_recovery.any_open(_devices)
 		if not any_open and not LayerPointer.release_for_recovery(session) then return nil end
 		_running = any_open
 		_reacquiring = true
@@ -3740,6 +3739,16 @@ local function _all_keyboards_open(paths)
 	return true
 end
 
+--- Whether one keyboard of the set can still be read.
+--- @param paths table Keyboard source paths.
+--- @return boolean
+function _source_recovery.any_open(paths)
+	for _, path in ipairs(paths) do
+		if EvdevReader.is_open(keyboard_slot(path)) then return true end
+	end
+	return false
+end
+
 local function _all_pointers_open(paths)
 	for _, path in ipairs(paths) do
 		if not EvdevReader.is_open(pointer_slot(path)) then return false end
@@ -4202,10 +4211,10 @@ function _source_recovery.run(paths, consume_held, existing)
 			end
 			if not selected_snapshot or not _resynchronise(selected_snapshot.source, selected_snapshot, snapshots)
 				or not _source_transaction_current(tx) then return false end
-			-- activate() retired the remapper's old private issuer epoch too.
+			-- activate() retired the old issuer epoch too; only combinations issue one.
 			if tx.engine then
 				local issuer = _input_ports.capture_input_owner(tx.engine)
-				if not issuer or not _input_ports.input_owner_current(issuer) or not _source_transaction_current(tx) then return false end
+				if tx.engine.has_combinations and (not issuer or not _input_ports.input_owner_current(issuer)) or not _source_transaction_current(tx) then return false end
 				_remapper_input_owner, tx.issuer = issuer, issuer
 			end
 			if tx.publisher then
@@ -4237,7 +4246,7 @@ function M.refresh_capture(layout, refresh, selected)
 	local function current()
 		return _source_cohort_current(tx) and package.loaded["layouts.adapters.xkb_capture"] == XkbCapture
 			and rawget(XkbCapture, "inverse_table") == inverse and rawget(XkbCapture, "inverse_current") == inverse_current
-			and (not tx.engine or _input_ports.input_owner_current(tx.issuer) == true)
+			and (not tx.engine or not tx.engine.has_combinations or _input_ports.input_owner_current(tx.issuer) == true)
 	end
 	local called, accepted = pcall(function()
 		-- Freeze the output roster before an inverse provider or menu callback runs.
@@ -4501,8 +4510,10 @@ function M.check_device()
 				return false
 			end
 			if tx.managed then return false end
-			_running = _all_keyboards_open(_devices)
-			_reacquiring = not _running
+			-- A keyboard that still works stays grabbed, so it must stay read
+			-- while the one that was lost cannot be opened yet.
+			_running = _source_recovery.any_open(_devices)
+			_reacquiring = not _all_keyboards_open(_devices)
 			tx.changed = false; tx.waiting = true
 		end
 		return true

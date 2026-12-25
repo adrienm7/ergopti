@@ -42,6 +42,7 @@ const { createCarrier, selectionSince } = require('./lib/carried-evidence.cjs');
 const { runStaticFirst } = require('./lib/static-gates.cjs');
 const { runLuaShards } = require('./lib/lua-shards.cjs');
 const { gitPaths } = require('../lib/git-paths.cjs');
+const { filesUnder } = require('../lib/driver-files.cjs');
 const { validateAhkSuiteManifest } = require('./validate-ahk-suite-manifest.cjs');
 // The shared tree's tests folder, spelled once for the gate selectors below.
 const SHARED_TESTS = repoExpand('{ergoptia.shared}/tests/');
@@ -57,6 +58,7 @@ const Verdict = require('./lib/change-verdict.cjs');
 const Impact = require('../ci/change-impact.cjs');
 const { GATE_REQUIRES, missingPrerequisites } = require('./lib/host-prerequisites.cjs');
 const WineGate = require('./lib/wine-gate.cjs');
+const { nearestAhkTests } = require('./lib/nearest-ahk-tests.cjs');
 const { sourceBoundEnvironment } = require('./lib/source-bound-gates.cjs');
 const { INTERRUPTED_EXIT, wasInterrupted } = require('./lib/gate-interruption.cjs');
 const commitScopes = require('../lib/commit-scopes.cjs');
@@ -1122,16 +1124,10 @@ let trackedCache = null;
  */
 function trackedFiles() {
 	if (trackedCache !== null) return trackedCache;
-	const files = [];
-	const walk = (relative) => {
-		for (const entry of fs.readdirSync(path.join(REPO_ROOT, relative), { withFileTypes: true })) {
-			if (SCOPE_SKIPPED.has(entry.name)) continue;
-			const child = `${relative}/${entry.name}`;
-			if (entry.isDirectory()) walk(child);
-			else if (entry.isFile()) files.push(child);
-		}
-	};
-	for (const tree of SCOPE_TREES) if (fs.existsSync(path.join(REPO_ROOT, tree))) walk(tree);
+	const files = SCOPE_TREES.map((tree) => path.join(REPO_ROOT, tree))
+		.filter(fs.existsSync)
+		.flatMap((tree) => filesUnder(tree, (name) => SCOPE_SKIPPED.has(name)))
+		.map((file) => path.relative(REPO_ROOT, file).split(path.sep).join('/'));
 	trackedCache = files.sort();
 	return trackedCache;
 }
@@ -1841,6 +1837,8 @@ function main() {
 	}
 
 	const changeGates = selectGates(files, { changedText: diffTextReader(range) });
+	const suite = changeGates.get('ahk-suite');
+	if (suite?.files) suite.files = nearestAhkTests(suite.files, range);
 	let gates = all
 		? omitCoveredGates(new Map(Object.keys(GATE_COMMANDS).map((gate) => [gate, {}])))
 		: changeGates;
@@ -2076,6 +2074,7 @@ function judgeRed(gate, info, res, baseline, proven = () => {}) {
 		// A red run that names no red check failed outside any check: it blocks.
 		if (red.length === 0) return res;
 		const { inventory } = loadFeatureContext();
+		const { changedFiles = () => [] } = baseline;
 		verdict = Verdict.classifyFailures({
 			failed: red,
 			requiresOf: (id) => inventory.checks.find((check) => check.id === id)?.requires || [],
@@ -2083,10 +2082,12 @@ function judgeRed(gate, info, res, baseline, proven = () => {}) {
 			retry: (ids) => {
 				console.log(`verify-change: re-running ${ids.length} red JS check(s) alone...`);
 				const again = runJsChecks('test:js', [`--checks=${ids.join(',')}`]);
-				proven(again);
+				// A re-run on files the run changed is no proof about the commit.
+				if (changedFiles().length === 0) proven(again);
 				return again.status === 0 ? [] : Verdict.redChecksFromJournals(again.journal);
 			},
-			baseline: (ids) => baseline.js(ids)
+			baseline: (ids) => baseline.js(ids),
+			changedFiles
 		});
 	} else
 		verdict = Verdict.classifyFailures({

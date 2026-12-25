@@ -46,14 +46,14 @@ _HCShare_SettingRow(Value) {
 		return 0
 	Setting := Value.Get("setting", 0), Kind := Value.Get("type", 0), Text := Value.Get("value", 0)
 	if !(Setting is String) || !(Kind is String) || !(Text is String) || StrLen(Setting) > 96
-		|| !RegExMatch(Setting, "^[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*$")
+		|| !RegExMatch(Setting, "D)^[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*$")
 		return 0
 	switch Kind {
 		case "boolean": Fits := Text == "true" || Text == "false"
-		case "number": Fits := StrLen(Text) <= 24 && RegExMatch(Text, "i)^-?\d[\d.]*e?[+-]?\d*$") && IsNumber(Text)
+		case "number": Fits := StrLen(Text) <= 24 && RegExMatch(Text, "iD)^-?\d[\d.]*e?[+-]?\d*$") && IsNumber(Text)
 			&& Abs(Number(Text)) < 1.7e308
-		case "enum": Fits := RegExMatch(Text, "^[A-Za-z0-9_+-]{1,40}$")
-		case "text", "list": Fits := RegExMatch(Text, "^\d{1,6}$")
+		case "enum": Fits := RegExMatch(Text, "D)^[A-Za-z0-9_+-]{1,40}$")
+		case "text", "list": Fits := RegExMatch(Text, "D)^\d{1,6}$")
 		default: Fits := false
 	}
 	return Fits ? Map("setting", Setting, "type", Kind, "value", Text) : 0
@@ -110,7 +110,7 @@ _HCShare_Project(Value, Rule, &Present) {
 			&& (!Rule.Has("maximum") || Value <= Rule["maximum"]) && (Kind != "integer" || Value == Floor(Value))
 			return Value
 		if Value is String {
-			if Kind == "commit" && RegExMatch(Value, "^([a-fA-F0-9]{7,64})(?: \((?:build|git)\))?$", &Binding)
+			if Kind == "commit" && RegExMatch(Value, "D)^([a-fA-F0-9]{7,64})(?: \((?:build|git)\))?$", &Binding)
 				return Binding[1]
 			if Kind == "runtime" {
 				for Prefix in Rule["prefixes"]
@@ -134,11 +134,11 @@ _HCShare_Project(Value, Rule, &Present) {
 						return Value
 				}
 			}
-			if Kind == "version" && RegExMatch(Value, "^\d+(?:\.\d+){1,3}(?:-dev\.\d+|-beta\d+)?$")
+			if Kind == "version" && RegExMatch(Value, "D)^\d+(?:\.\d+){1,3}(?:-dev\.\d+|-beta\d+)?$")
 				return Value
-			if Kind == "hash" && RegExMatch(Value, "^[a-fA-F0-9]{7,64}$")
+			if Kind == "hash" && RegExMatch(Value, "D)^[a-fA-F0-9]{7,64}$")
 				return Value
-			if Kind == "utc" && RegExMatch(Value, "^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,9})?Z$")
+			if Kind == "utc" && RegExMatch(Value, "D)^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,9})?Z$")
 				return Value
 		}
 	}
@@ -185,7 +185,7 @@ HealthCheck_RecentErrorFacts(Entries, Source, Schema) {
 						Finish := InStr(Value, Rule["suffix"], true)
 						Value := Finish ? SubStr(Value, 1, Finish - 1) : ""
 					}
-					if StrLen(Value) <= 11 && Value != "-0" && RegExMatch(Value, "^-?(?:0|[1-9]\d*)$") {
+					if StrLen(Value) <= 11 && Value != "-0" && RegExMatch(Value, "D)^-?(?:0|[1-9]\d*)$") {
 						ValueNumber := _HCShare_Project(Number(Value), Map("kind", "integer", "minimum", Rule["minimum"], "maximum", Rule["maximum"]), &Present)
 						if Present
 							Event := Map("entry_index", Index, "code", Rule["code"], Rule["field"], ValueNumber)

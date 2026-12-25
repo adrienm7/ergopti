@@ -82,6 +82,23 @@ function M.run(helpers, read, parse_text)
 			helpers.assert_eq(answer.cascade_max_arrows, 2)
 		end)
 
+		helpers.it("leaves out an entry turned off in the editor (studio-disabled-entry-2026-12-24)", function()
+			local flags = "is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false"
+			local text = table.concat({
+				"[[mail]]",
+				"\"a\" = { output = \"one\", " .. flags .. " }",
+				"\"b\" = { output = \"two\", " .. flags .. ", enabled = false }",
+				"\"c\" = { output = \"three\", " .. flags .. ", enabled = true }",
+				"",
+			}, "\n")
+			local ok, answer = read({}, fakes({ personal = {
+				{ group = "personal", path = "/home/u/personal.toml", text = text } } }))
+			helpers.assert_true(ok, tostring(answer))
+			local typed = {}
+			for index, entry in ipairs(answer.personal) do typed[index] = entry.trigger end
+			helpers.assert_eq(typed, { "a", "c" }, "no loader registers the entry, so the Studio does not type it")
+		end)
+
 		helpers.it("encodes every empty list as a JSON array", function()
 			local Json = require("core.text.engine.json")
 			local ok, answer = read({}, fakes({ personal = {} }))

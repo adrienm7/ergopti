@@ -132,8 +132,8 @@ meta group) and a macOS job (`--platform macos`: the Lua meta group and
 | `docs.plans`                     | `docs/plans`                                                             | `{docs}/plans`                                             |
 | `docs.tooling`                   | `docs/tooling`                                                           | `{docs}/tooling`                                           |
 | `github.workflows`               | `.github/workflows`                                                      | `{github}/workflows`                                       |
-| `hotstrings_web`                 | `packages/features/hotstrings-web`                                       | `{packages}/features/hotstrings-web`                       |
 | `hotstrings`                     | `packages/features/hotstrings`                                           | `{packages}/features/hotstrings`                           |
+| `hotstrings_web`                 | `packages/features/hotstrings/web`                                       | `{hotstrings}/web`                                         |
 | `hotstrings.catalog`             | `packages/features/hotstrings/catalog`                                   | `{hotstrings}/catalog`                                     |
 | `actions.catalog`                | `packages/features/actions/catalog`                                      | `{packages}/features/actions/catalog`                      |
 | `keyviz`                         | `packages/layout/keyviz`                                                 | `{packages}/layout/keyviz`                                 |
@@ -162,5 +162,8 @@ meta group) and a macOS job (`--platform macos`: the Lua meta group and
 | `workflows`                      | `packages/features/workflows`                                            | `{packages}/features/workflows`                            |
 | `actions`                        | `packages/features/actions`                                              | `{packages}/features/actions`                              |
 | `gestures`                       | `packages/features/gestures`                                             | `{packages}/features/gestures`                             |
+| `keyboard.package`               | `packages/features/keyboard`                                             | `{packages}/features/keyboard`                             |
+| `shortcuts`                      | `packages/features/shortcuts`                                            | `{packages}/features/shortcuts`                            |
+| `tap_hold.package`               | `packages/features/tap-hold`                                             | `{packages}/features/tap-hold`                             |
 
 <!-- END GENERATED: repo-paths table -->

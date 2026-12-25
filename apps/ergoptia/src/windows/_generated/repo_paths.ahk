@@ -66,8 +66,8 @@ class RepoPaths {
 		"docs.plans", "docs/plans",
 		"docs.tooling", "docs/tooling",
 		"github.workflows", ".github/workflows",
-		"hotstrings_web", "packages/features/hotstrings-web",
 		"hotstrings", "packages/features/hotstrings",
+		"hotstrings_web", "packages/features/hotstrings/web",
 		"hotstrings.catalog", "packages/features/hotstrings/catalog",
 		"actions.catalog", "packages/features/actions/catalog",
 		"keyviz", "packages/layout/keyviz",
@@ -95,7 +95,10 @@ class RepoPaths {
 		"clipboard.package", "packages/services/clipboard",
 		"workflows", "packages/features/workflows",
 		"actions", "packages/features/actions",
-		"gestures", "packages/features/gestures"
+		"gestures", "packages/features/gestures",
+		"keyboard.package", "packages/features/keyboard",
+		"shortcuts", "packages/features/shortcuts",
+		"tap_hold.package", "packages/features/tap-hold"
 	)
 
 	static Products := Map(

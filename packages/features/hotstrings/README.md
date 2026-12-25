@@ -37,7 +37,7 @@ drivers under the same `hotstrings.engine.` names as before the move.
 ### Web adapter: `@ergopti/hotstrings/web`
 
 `src/web/index.js` turns the shipped catalogue into the `Hotstring[]` list
-[`@ergopti/hotstrings-web`](../hotstrings-web/README.md)'s `HotstringMatcher`
+[`@ergopti/hotstrings-web`](./web/README.md)'s `HotstringMatcher`
 takes. It maps data only: matching, case conforming, word starts, priorities,
 placeholders and the Backspace undo stay in that engine. It reads the
 projection of `_generated/web/catalogue/` (see Data), which the caller loads:

@@ -49,6 +49,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { filesUnder } = require('../lib/driver-files.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const WINDOWS = path.join(ROOT, 'apps', 'ergoptia', 'src', 'windows');
@@ -802,26 +803,11 @@ function selfTest() {
 // ==============================
 // ==============================
 
-/**
- * Collects every AutoHotkey file below a directory, vendored code aside.
- * @param {string} dir Directory to walk.
- * @param {string[]} acc Accumulator.
- * @returns {string[]} Absolute paths.
- */
-function walk(dir, acc = []) {
-	for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-		const full = path.join(dir, entry.name);
-		if (entry.isDirectory()) {
-			if (entry.name !== 'vendor') walk(full, acc);
-		} else if (entry.name.endsWith('.ahk')) acc.push(full);
-	}
-	return acc;
-}
-
 selfTest();
 
 const findings = [];
-for (const file of walk(WINDOWS)) {
+for (const file of filesUnder(WINDOWS, (name) => name === 'vendor')) {
+	if (!file.endsWith('.ahk')) continue;
 	for (const finding of analyse(fs.readFileSync(file, 'utf8')))
 		findings.push({ file: path.relative(ROOT, file).replace(/\\/g, '/'), ...finding });
 }

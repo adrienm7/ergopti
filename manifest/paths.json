@@ -54,8 +54,8 @@
 		"docs.plans": "{docs}/plans",
 		"docs.tooling": "{docs}/tooling",
 		"github.workflows": "{github}/workflows",
-		"hotstrings_web": "{packages}/features/hotstrings-web",
 		"hotstrings": "{packages}/features/hotstrings",
+		"hotstrings_web": "{hotstrings}/web",
 		"hotstrings.catalog": "{hotstrings}/catalog",
 		"actions.catalog": "{packages}/features/actions/catalog",
 		"keyviz": "{packages}/layout/keyviz",
@@ -84,7 +84,10 @@
 		"clipboard.package": "{packages}/services/clipboard",
 		"workflows": "{packages}/features/workflows",
 		"actions": "{packages}/features/actions",
-		"gestures": "{packages}/features/gestures"
+		"gestures": "{packages}/features/gestures",
+		"keyboard.package": "{packages}/features/keyboard",
+		"shortcuts": "{packages}/features/shortcuts",
+		"tap_hold.package": "{packages}/features/tap-hold"
 	},
 	"public_tree": ".site-static",
 	"public": [
@@ -1043,9 +1046,187 @@
 		{
 			"to": "{ergoptia.shared}/tests/corpus/gestures",
 			"from": ["{gestures}/tests/common/unit"]
+		},
+		{
+			"to": "{ergoptia.shared}/keyboard/data",
+			"from": ["{keyboard.package}/catalog/common"]
+		},
+		{
+			"to": "{ergoptia.shared}/keyboard/engine",
+			"from": ["{keyboard.package}/src/common/engine", "{keyboard.package}/src/windows/shared"]
+		},
+		{
+			"to": "{ergoptia.shared}/tests/corpus/keyboard",
+			"from": ["{keyboard.package}/tests/common/unit/keyboard"]
+		},
+		{
+			"to": "{ergoptia.shared}/tests/corpus/caps_word",
+			"from": ["{keyboard.package}/tests/common/unit/caps_word"]
+		},
+		{
+			"to": "{ergoptia.shared}/tests/corpus/keyboard_map",
+			"from": ["{keyboard.package}/tests/common/unit/keyboard_map"]
+		},
+		{
+			"to": "{ergoptia.shared}/tests/corpus/keymap_layers",
+			"from": ["{keyboard.package}/tests/common/unit/keymap_layers"]
+		},
+		{
+			"to": "{ergoptia.shared}/tests/corpus/desktop_navigation",
+			"from": ["{keyboard.package}/tests/common/unit/desktop_navigation"]
+		},
+		{
+			"to": "{ergoptia.windows}/keyboard/adapters",
+			"from": ["{keyboard.package}/src/windows/adapters"]
+		},
+		{
+			"to": "{ergoptia.windows}/keyboard/engine",
+			"from": ["{keyboard.package}/src/windows/engine"]
+		},
+		{
+			"to": "{ergoptia.macos}/keyboard/adapters",
+			"from": ["{keyboard.package}/src/macos/adapters"]
+		},
+		{
+			"to": "{ergoptia.macos}/keyboard/engine",
+			"from": ["{keyboard.package}/src/macos/engine"]
+		},
+		{
+			"to": "{ergoptia.macos}/keyboard/data",
+			"from": ["{keyboard.package}/catalog/platforms/macos"]
+		},
+		{
+			"to": "{ergoptia.linux}/keyboard/engine",
+			"from": ["{keyboard.package}/src/linux/engine"]
+		},
+		{
+			"to": "{ergoptia.windows}/shortcuts/engine/capsword.ahk",
+			"from": ["{keyboard.package}/src/windows/shortcuts/capsword.ahk"]
+		},
+		{
+			"to": "{ergoptia.windows}/shortcuts/engine/capsword_auto_off.ahk",
+			"from": ["{keyboard.package}/src/windows/shortcuts/capsword_auto_off.ahk"]
+		},
+		{
+			"to": "{ergoptia.windows}/shortcuts/engine/capsword_touch.ahk",
+			"from": ["{keyboard.package}/src/windows/shortcuts/capsword_touch.ahk"]
+		},
+		{
+			"to": "{ergoptia.linux}/shortcuts/engine/caps_word_auto_off.lua",
+			"from": ["{keyboard.package}/src/linux/shortcuts/caps_word_auto_off.lua"]
+		},
+		{
+			"to": "{ergoptia.linux}/shortcuts/engine/caps_word_contacts.lua",
+			"from": ["{keyboard.package}/src/linux/shortcuts/caps_word_contacts.lua"]
+		},
+		{
+			"to": "{ergoptia.linux}/shortcuts/engine/key_combinations.lua",
+			"from": ["{keyboard.package}/src/linux/shortcuts/key_combinations.lua"]
+		},
+		{
+			"to": "{ergoptia.linux}/shortcuts/engine/layout_switch.lua",
+			"from": ["{keyboard.package}/src/linux/shortcuts/layout_switch.lua"]
+		},
+		{
+			"to": "{ergoptia.linux}/shortcuts/engine/wrap_on_type.lua",
+			"from": ["{keyboard.package}/src/linux/shortcuts/wrap_on_type.lua"]
+		},
+		{
+			"to": "{ergoptia.linux}/shortcuts/engine/wrap_symbol_settings.lua",
+			"from": ["{keyboard.package}/src/linux/shortcuts/wrap_symbol_settings.lua"]
+		},
+		{
+			"to": "{ergoptia.macos}/platform/script_native/SystemSwitcherState.swift",
+			"from": ["{keyboard.package}/src/macos/native/SystemSwitcherState.swift"]
+		},
+		{
+			"to": "{ergoptia.shared}/shortcuts/data",
+			"from": ["{shortcuts}/catalog/common", "{shortcuts}/src/windows/shared"]
+		},
+		{
+			"to": "{ergoptia.shared}/shortcuts/engine",
+			"from": ["{shortcuts}/src/common/engine"]
+		},
+		{
+			"to": "{ergoptia.shared}/tests/corpus/shortcuts",
+			"from": ["{shortcuts}/tests/common/unit/shortcuts"]
+		},
+		{
+			"to": "{ergoptia.shared}/tests/corpus/keep_awake",
+			"from": ["{shortcuts}/tests/common/unit/keep_awake"]
+		},
+		{
+			"to": "{ergoptia.windows}/shortcuts/shortcuts.ahk",
+			"from": ["{shortcuts}/src/windows/shortcuts.ahk"]
+		},
+		{
+			"to": "{ergoptia.windows}/shortcuts/engine",
+			"from": ["{shortcuts}/src/windows/engine"]
+		},
+		{
+			"to": "{ergoptia.macos}/shortcuts/engine",
+			"from": ["{shortcuts}/src/macos/engine"]
+		},
+		{
+			"to": "{ergoptia.macos}/shortcuts/adapters",
+			"from": ["{shortcuts}/src/macos/adapters"]
+		},
+		{
+			"to": "{ergoptia.linux}/shortcuts/engine",
+			"from": ["{shortcuts}/src/linux/engine"]
+		},
+		{
+			"to": "{ergoptia.shared}/shortcuts/engine/sequences/sequences_data.lua",
+			"from": ["{shortcuts}/_generated/common/sequences/sequences_data.lua"],
+			"generated": true
+		},
+		{
+			"to": "{ergoptia.shared}/shortcuts/engine/slot_roles_data.lua",
+			"from": ["{shortcuts}/_generated/common/slot_roles_data.lua"],
+			"generated": true
+		},
+		{
+			"to": "{ergoptia.shared}/tap_hold/data",
+			"from": ["{tap_hold.package}/catalog/common"]
+		},
+		{
+			"to": "{ergoptia.shared}/tap_hold/engine",
+			"from": ["{tap_hold.package}/src/common/engine", "{tap_hold.package}/src/windows/shared"]
+		},
+		{
+			"to": "{ergoptia.shared}/tests/corpus/tap_hold",
+			"from": ["{tap_hold.package}/tests/common/unit/tap_hold"]
+		},
+		{
+			"to": "{ergoptia.shared}/tests/corpus/tap_dance",
+			"from": ["{tap_hold.package}/tests/common/unit/tap_dance"]
+		},
+		{
+			"to": "{ergoptia.shared}/tests/corpus/tap_hold_migrations",
+			"from": ["{tap_hold.package}/tests/common/unit/tap_hold_migrations"]
+		},
+		{
+			"to": "{ergoptia.shared}/tests/corpus/tap_hold_shared_file",
+			"from": ["{tap_hold.package}/tests/common/unit/tap_hold_shared_file"]
+		},
+		{
+			"to": "{ergoptia.shared}/tests/corpus/tap_hold_spellings",
+			"from": ["{tap_hold.package}/tests/common/unit/tap_hold_spellings"]
+		},
+		{
+			"to": "{ergoptia.windows}/tap_hold/engine",
+			"from": ["{tap_hold.package}/src/windows/engine"]
+		},
+		{
+			"to": "{ergoptia.macos}/tap_hold/engine",
+			"from": ["{tap_hold.package}/src/macos/engine"]
+		},
+		{
+			"to": "{ergoptia.linux}/tap_hold/engine",
+			"from": ["{tap_hold.package}/src/linux/engine"]
 		}
 	],
-	"independent_projects": ["apps/video", "packages/features/hotstrings-web"],
+	"independent_projects": ["apps/video", "packages/features/hotstrings/web"],
 	"_where_comment": "The task-to-path map of docs/WHERE.md, which tools/codegen/codegen-where.cjs generates from this list and the where recipes of each module.json. A path is a {id}/suffix template, so a folder move keeps the map right; tools/test/test-where-map.cjs checks every path exists.",
 	"where": [
 		{
@@ -1191,7 +1372,7 @@
 		"layouts": ["static/layouts"],
 		"generator.kbd_dll": ["tools/lib/kbd-dll"],
 		"video": ["video"],
-		"hotstrings_web": ["packages/hotstrings-web"],
+		"hotstrings_web": ["packages/hotstrings-web", "packages/features/hotstrings-web"],
 		"layouts.windows_installers": ["static/ergopti/windows"],
 		"layouts.macos_bundles": ["static/ergopti/macos/bundles"],
 		"layouts.macos_archive": ["static/ergopti/macos/0_old"],

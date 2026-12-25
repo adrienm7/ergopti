@@ -617,7 +617,7 @@ still carrying its Mark-of-the-Web. Hide the console through the launcher
 load counts like a compile. Load a framework assembly by strong name
 (`[Reflection.Assembly]::Load`), a prebuilt file with `LoadFrom`, and compile
 new worker C# at build time like `tools/build/build_windows_screen_vision.ps1`
-or `windows/shortcuts/native/script_assemblies` (`assemblies.json`, one assembly per
+or `windows/platform/script_native/script_assemblies` (`assemblies.json`, one assembly per
 script block, built by `tools/build/build_windows_script_assemblies.ps1`)
 (a `built_by` required asset of the bundle manifest, built in every Windows
 job that runs the AHK suites or writes the bundle; a Windows source run builds
@@ -1426,7 +1426,7 @@ list the probe's `#32770` windows rather than its hot lines.
 
 ### project-llm-tap-hold-tab-is-the-users-tab
 
-The recommended AltGr taps Tab (`_shared/tap_hold/data/defaults.toml`), and a
+The recommended AltGr taps Tab (`packages/features/tap-hold/catalog/common/defaults.toml`), and a
 tap-hold's tap runs on its key's release, so Tab is never physically down and
 the old "physical Tab" policy refused it as synthetic: the Tab was typed over
 every prediction. `TapHoldDispatchTap` names the key whose tap it runs

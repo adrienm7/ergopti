@@ -584,15 +584,7 @@ const GENERATORS = [
 	},
 	{
 		script: 'codegen/codegen-feature-inventory.cjs',
-		outputs: [
-			'{ergoptia.docs}/feature-inventory.md',
-			'{site.routes}/ergoptia/feature-inventory.json',
-			'{site.routes}/ergoptia/action-inventory.json',
-			'{site.routes}/ergoptia/menu-gaps.json',
-			'{site.routes}/ergoptia/input-inventory.json',
-			'{site.routes}/ergoptia/behavior-inventory.json',
-			'{ergoptia.docs}/behavior-inventory.md'
-		]
+		outputs: ['{ergoptia.docs}/feature-inventory.md', '{ergoptia.docs}/behavior-inventory.md']
 	},
 	{
 		script: 'codegen/codegen-site-tokens.cjs',

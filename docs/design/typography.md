@@ -21,7 +21,7 @@ not its context, so the rules are a small engine:
   included) and the text it puts there. macOS and Linux share the Lua engine
   (`packages/features/hotstrings/src/common/dynamic/typography/`), Windows runs a port
   (`packages/features/hotstrings/src/windows/engine/dynamic/typography/typography.ahk`) and so does the browser
-  (`packages/features/hotstrings-web/src/web/typography.ts`).
+  (`packages/features/hotstrings/web/src/web/typography.ts`).
 - **Vectors**: `packages/features/hotstrings/tests/common/unit/typography_vectors.json`,
   replayed by the three engines (the Lua one under LuaJIT and Lua 5.4).
 

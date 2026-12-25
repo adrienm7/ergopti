@@ -18,7 +18,7 @@ import (
 // stdin and expects the relay to end and its port to close.
 func TestListenServesUntilItsOwnerClosesStdin(t *testing.T) {
 	proxy := startFakeProxy(t, "negotiate")
-	token, _ := NewToken()
+	token := NewToken()
 	events := &recorder{}
 	server := &Server{Upstream: proxy.upstream(t), Auth: fakeAuth{}, Token: token, Timings: testTimings, Log: events.log}
 	stdinReader, ownerWriter := io.Pipe()
@@ -87,7 +87,7 @@ func (failingWriter) Write([]byte) (int, error) { return 0, errors.New("closed")
 
 func TestListenRefusesWhatItCannotServe(t *testing.T) {
 	proxy := startFakeProxy(t, "open")
-	token, _ := NewToken()
+	token := NewToken()
 	valid := func() *Server {
 		return &Server{Upstream: proxy.upstream(t), Auth: fakeAuth{}, Token: token, Timings: testTimings, Log: (&recorder{}).log}
 	}

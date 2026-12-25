@@ -200,10 +200,10 @@ The hotstring catalogue every Ergopti engine loads: the shared rules, the French
 
 Text expansion for the browser: type a short trigger and get its long text, with smart casing, Backspace undo and TOML files. No dependency. (package, `@ergopti/hotstrings-web`)
 
-- The module: [`packages/features/hotstrings-web`](../packages/features/hotstrings-web)
-- Change how the browser matches and expands hotstrings: [`packages/features/hotstrings-web/src/web/matcher.ts`](../packages/features/hotstrings-web/src/web/matcher.ts)
-- Change the hotstring TOML reader and writer: [`packages/features/hotstrings-web/src/web/toml.ts`](../packages/features/hotstrings-web/src/web/toml.ts)
-- Change the browser's hotstring editor: [`packages/features/hotstrings-web/src/web/HotstringEditor.svelte`](../packages/features/hotstrings-web/src/web/HotstringEditor.svelte)
+- The module: [`packages/features/hotstrings/web`](../packages/features/hotstrings/web)
+- Change how the browser matches and expands hotstrings: [`packages/features/hotstrings/web/src/web/matcher.ts`](../packages/features/hotstrings/web/src/web/matcher.ts)
+- Change the hotstring TOML reader and writer: [`packages/features/hotstrings/web/src/web/toml.ts`](../packages/features/hotstrings/web/src/web/toml.ts)
+- Change the browser's hotstring editor: [`packages/features/hotstrings/web/src/web/HotstringEditor.svelte`](../packages/features/hotstrings/web/src/web/HotstringEditor.svelte)
 
 ### i18n
 
@@ -214,6 +214,17 @@ Loads the user-facing strings of every locale with their fallback cascade, for t
 - Add a locale or change the locale order: [`packages/services/i18n/catalog/common/locale_order.json`](../packages/services/i18n/catalog/common/locale_order.json)
 - Change how a locale is resolved and falls back: [`packages/services/i18n/src/common/core.lua`](../packages/services/i18n/src/common/core.lua)
 - Change how a WebView page loads its strings: [`packages/services/i18n/src/web/i18n.js`](../packages/services/i18n/src/web/i18n.js)
+
+### keyboard
+
+What the keyboard does beyond typing: CapsWord, the navigation layer, key combinations, keys tapped twice, and the remapping each system needs for them. (package, `@ergopti/keyboard`)
+
+- The module: [`packages/features/keyboard`](../packages/features/keyboard)
+- Change what ends CapsWord: [`packages/features/keyboard/src/common/engine/caps_word_auto_off.lua`](../packages/features/keyboard/src/common/engine/caps_word_auto_off.lua)
+- Change the pairs of symbols typed around a selection: [`packages/features/keyboard/catalog/common/wrap_symbols/wrap_symbols.json`](../packages/features/keyboard/catalog/common/wrap_symbols/wrap_symbols.json)
+- Change a key on Windows: [`packages/features/keyboard/src/windows/engine/keys`](../packages/features/keyboard/src/windows/engine/keys)
+- Change the rules given to Karabiner on macOS: [`packages/features/keyboard/src/macos/engine/runtime/generator.lua`](../packages/features/keyboard/src/macos/engine/runtime/generator.lua)
+- Change the navigation layer on Linux: [`packages/features/keyboard/src/linux/engine/layers/nav_layer.lua`](../packages/features/keyboard/src/linux/engine/layers/nav_layer.lua)
 
 ### keyboard-web
 
@@ -276,6 +287,17 @@ Searches for better keyboard layouts by swapping keys under the analyzer's score
 - The module: [`packages/analysis/optimizer`](../packages/analysis/optimizer)
 - Change the layout optimizer's search: [`packages/analysis/optimizer/src/common/optimizer_core.js`](../packages/analysis/optimizer/src/common/optimizer_core.js)
 - Change the layout optimizer page: [`packages/analysis/optimizer/src/web`](../packages/analysis/optimizer/src/web)
+
+### shortcuts
+
+Runs an action from the keys the user chose: single shortcuts, double taps and sequences, with the anti-sleep mode, the auto-click and the timed pause. (package, `@ergopti/shortcuts`)
+
+- The module: [`packages/features/shortcuts`](../packages/features/shortcuts)
+- Change how a shortcut sequence is recognised: [`packages/features/shortcuts/src/common/engine/sequences/engine.lua`](../packages/features/shortcuts/src/common/engine/sequences/engine.lua)
+- Change the anti-sleep presets: [`packages/features/shortcuts/catalog/common/keep_awake_presets.json`](../packages/features/shortcuts/catalog/common/keep_awake_presets.json)
+- Change a shortcut on Windows: [`packages/features/shortcuts/src/windows/engine/physical_slots.ahk`](../packages/features/shortcuts/src/windows/engine/physical_slots.ahk)
+- Change a shortcut on macOS: [`packages/features/shortcuts/src/macos/engine/keyboard_shortcuts.lua`](../packages/features/shortcuts/src/macos/engine/keyboard_shortcuts.lua)
+- Change a shortcut on Linux: [`packages/features/shortcuts/src/linux/engine/keyboard_shortcuts.lua`](../packages/features/shortcuts/src/linux/engine/keyboard_shortcuts.lua)
 
 ### site
 

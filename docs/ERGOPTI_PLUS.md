@@ -164,7 +164,7 @@ ne jamais l'éditer à la main.
 | `_shared/shortcuts/data/actions/modifier_chords.json`                                | **le seul fichier exprimant une équivalence de modificateur par OS**         | non                        | les trois + le générateur Karabiner                 | —                                                 |
 | `packages/features/hotstrings/catalog/common/catalogue/*.toml` (2 994 entrées)       | les hotstrings livrées, par catégorie                                        | non                        | les trois                                           | corpus `hotstrings/`                              |
 | `packages/features/hotstrings/catalog/common/catalogue/priority.json`                | les 3 rangs de priorité (10/30/50)                                           | non                        | Windows + macOS                                     | `test:priority-parity`                            |
-| `_shared/tap_hold/data/defaults.toml` (430 l)                                        | défauts tap-hold ⚠ **deux espaces de noms non reliés dans un seul fichier** | non                        | Windows + Linux (`[tap_hold.*]`) ; macOS (`[hs_*]`) | corpus `tap_hold/`                                |
+| `packages/features/tap-hold/catalog/common/defaults.toml` (430 l)                    | défauts tap-hold ⚠ **deux espaces de noms non reliés dans un seul fichier** | non                        | Windows + Linux (`[tap_hold.*]`) ; macOS (`[hs_*]`) | corpus `tap_hold/`                                |
 | `_shared/core/timing/data/constants.toml` (523 l)                                    | tous les délais nommés                                                       | non                        | les trois                                           | `test-keystats-timings-single-source` etc.        |
 | `_shared/core/ui/data/tooltip/constants.toml` (360 l)                                | style visuel de l'infobulle                                                  | non                        | Windows + macOS (échec bruyant si manquant)         | `test:tooltip-shared-style` (partiel)             |
 | `_shared/ai/data/*.json`                                                             | fournisseurs, modèles, profils, défauts, layout du menu IA                   | `models.json` **oui**      | les trois (partiellement)                           | famille `*-single-source`                         |
@@ -310,7 +310,7 @@ aujourd'hui.
 | #   | Implémentation                                                                                    | Utilisée par                                                                                |
 | --- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
 | 1   | `packages/features/hotstrings/src/common/matcher/init.lua` (281 l)                                | **Linux uniquement** — malgré une docstring affirmant « partagée par tous les drivers Lua » |
-| 2   | `macos/tap_hold/engine/{registry*,expander}.lua` (2 302 l)                                        | macOS                                                                                       |
+| 2   | `packages/features/tap-hold/src/macos/engine/{registry*,expander}.lua` (2 302 l)                  | macOS                                                                                       |
 | 3   | `packages/features/hotstrings/src/windows/engine/matcher/match.ahk` + `hotstring_engine_main.ahk` | Windows                                                                                     |
 | 4   | un matcher **écrit dans un fichier de test AHK**                                                  | personne (fixture)                                                                          |
 | 5   | un algorithme de référence JS dans un script de mutation                                          | personne                                                                                    |
@@ -363,7 +363,7 @@ antislash.
 | Touches mortes      | machine à états dans `layout.ahk`                                            | dans le bundle `.keylayout`                            | un seul `@deadtrema`                        |
 | Seuil de maintien   | **par touche**, 200–350 ms                                                   | **un seul global, 1000 ms**                            | **par touche**, 200–350 ms                  |
 
-`_shared/tap_hold/data/defaults.toml` **n'est pas un fichier partagé** : les lignes 17–163
+`packages/features/tap-hold/catalog/common/defaults.toml` **n'est pas un fichier partagé** : les lignes 17–163
 servent Windows et kanata, les lignes 168–430 servent macOS, avec des ids différents
 (`left_ctrl` vs `left_control`), des actions différentes (`paste` vs `cut` sur la même
 touche) et un seuil 3 à 5 fois différent. Le chargeur AHK ignore chaque en-tête `[hs_*]`,
@@ -374,7 +374,7 @@ le lecteur macOS ignore chaque `[tap_hold.*]`, et rien ne les recoupe.
 
 > **Caduc depuis le 2026-09-24.** kanata, son générateur et `kanata.kbd` ont été retirés :
 > la colonne Linux ci-dessus décrit l'ancien chemin. Les tap-holds et la couche navigation
-> tournent désormais dans le daemon (`linux/tap_hold/engine/engine.lua`), avec la
+> tournent désormais dans le daemon (`packages/features/tap-hold/src/linux/engine/engine.lua`), avec la
 > sémantique et les seuils par touche de Windows, lus depuis `[tap_hold.*]`.
 
 > **Décidé le 2026-09-29 ([ADR 011](../apps/ergoptia/docs/adr/011-owned-karabiner-runtime.md)).**

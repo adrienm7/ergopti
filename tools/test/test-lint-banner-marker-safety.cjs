@@ -35,13 +35,14 @@ const { spawnSync } = require('child_process');
 
 const REPO_ROOT = path.resolve(__dirname, '..', '..');
 const Paths = require('../lib/repo-paths.cjs');
+const { TREES, checkNoCoAuthor } = require('../lint/lint-conventions.js');
 const LINT_SCRIPT = path.join(REPO_ROOT, 'tools/lint/lint-conventions.js');
 // The fixer must only see an owned miniature tree; a gate must never rewrite
 // unrelated source files in the checkout it is validating.
 const assert = require('node:assert/strict');
 const os = require('node:os');
 const FIXTURE_ROOT = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-banner-owner-'));
-const FIXTURE_DIR = path.join(FIXTURE_ROOT, 'apps/ergoptia/src/macos/updater/engine');
+const FIXTURE_DIR = path.join(FIXTURE_ROOT, 'apps/ergoptia/src/macos/infrastructure');
 const FIXTURE_PATH = path.join(FIXTURE_DIR, '_zzz_lint_banner_marker_safety_fixture.lua');
 const FIXTURE_LINT = path.join(FIXTURE_ROOT, 'tools/lint/lint-conventions.js');
 
@@ -53,9 +54,13 @@ function prepareLintFixture() {
 	for (const relative of [
 		'tools/lint/lint-conventions.js',
 		'tools/lint/hex-colours.cjs',
+		// The module mounts the lint leaves out.
+		path.relative(REPO_ROOT, require.resolve('../build/build-module-mounts.cjs')),
 		// The hex-colour rule reads the keyviz bundle's path from its generator.
 		path.relative(REPO_ROOT, require.resolve('../codegen/codegen-keyviz-bundle.cjs')),
 		'tools/lib/paths.cjs',
+		Paths.rel('tools.lib', 'driver-files.cjs'),
+		Paths.rel('tools.lib', 'git-paths.cjs'),
 		// The manifest and its reader, which the lint's '#paths' import loads.
 		path.relative(REPO_ROOT, require.resolve('../lib/repo-paths.cjs')),
 		Paths.MANIFEST_REL
@@ -72,28 +77,28 @@ function prepareLintFixture() {
 	// The hex-colour rule lists the tracked sources of the tree it lints, so the
 	// miniature tree is a repository with an empty baseline.
 	fs.writeFileSync(path.join(FIXTURE_ROOT, 'tools/lint/hex-literal-baseline.json'), '{}\n');
-	// Every Lua folder of a driver the lint scans holds one file, read from the
-	// lint itself: a fixed list here fell behind the first folder the structure
-	// plan added to the lint's scan.
-	const lint = fs.readFileSync(path.join(REPO_ROOT, 'tools/lint/lint-conventions.js'), 'utf8');
-	const scanned = [
-		...lint.matchAll(/join\(REPO_ROOT, repoExpand\('\{ergoptia\.(macos|linux)\}\/([\w/]+)'\)\)/g)
-	];
-	assert.ok(scanned.length >= 2, 'the lint names the Lua folders of the drivers it scans');
-	for (const [, driver, directory] of scanned) {
-		const target = path.join(
-			FIXTURE_ROOT,
-			Paths.rel(`ergoptia.${driver}`),
-			directory,
-			'fixture.lua'
-		);
-		fs.mkdirSync(path.dirname(target), { recursive: true });
-		fs.writeFileSync(target, `-- ${directory}/fixture.lua\nreturn {}\n`);
-	}
-	const shared = path.join(FIXTURE_ROOT, 'apps/ergoptia/src/_shared');
-	fs.mkdirSync(path.join(shared, '.'), { recursive: true });
-	fs.writeFileSync(path.join(shared, 'fixture.lua'), '-- lua/fixture.lua\nreturn {}\n');
+	// Every tree the lint reads for Lua and AutoHotkey holds one file, taken from
+	// the lint itself: a fixed list here fell behind what the lint scanned.
+	const planted = { lua: 0, ahk: 0 };
+	for (const [language, comment] of [
+		['lua', '--'],
+		['ahk', ';']
+	])
+		for (const tree of TREES[language]) {
+			const target = path.join(FIXTURE_ROOT, Paths.expand(tree), `fixture.${language}`);
+			fs.mkdirSync(path.dirname(target), { recursive: true });
+			fs.writeFileSync(target, `${comment} fixture/fixture.${language}\n`);
+			planted[language]++;
+		}
+	const shared = path.join(FIXTURE_ROOT, Paths.rel('ergoptia.shared'));
 	fs.writeFileSync(path.join(shared, 'fixture.toml'), 'enabled = true\n');
+	// The changelog page the lint reads.
+	fs.mkdirSync(path.join(shared, 'ui/changelog'), { recursive: true });
+	fs.writeFileSync(path.join(shared, 'ui/changelog/script.js'), "btnGh.style.display = 'none';\n");
+	fs.writeFileSync(
+		path.join(shared, 'ui/changelog/style.css'),
+		'.btn-github {\n\tdisplay: none;\n}\n'
+	);
 	for (const args of [
 		['init', '-q'],
 		['add', '-A']
@@ -101,7 +106,7 @@ function prepareLintFixture() {
 		const result = spawnSync('git', args, { cwd: FIXTURE_ROOT, encoding: 'utf8' });
 		assert.equal(result.status, 0, result.stderr);
 	}
-	return scanned.length;
+	return planted.lua;
 }
 
 /**
@@ -166,13 +171,8 @@ function runLint(extraArgs) {
 function checkPublishedCommitBoundaries() {
 	const assert = require('node:assert/strict');
 	const os = require('node:os');
-	const vm = require('node:vm');
-	const { execFileSync, execSync } = require('node:child_process');
+	const { execFileSync } = require('node:child_process');
 	const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-commit-scope-'));
-	const owner = fs
-		.readFileSync(LINT_SCRIPT, 'utf8')
-		.match(/function checkNoCoAuthor\(\) \{[\s\S]*?\n\}/);
-	assert(owner, 'the actual commit-admission owner must exist');
 	const options = { cwd: fixture, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] };
 	const git = (...args) => execFileSync('git', args, options).trim();
 	const commit = (subject, forbidden = false) => {
@@ -184,13 +184,15 @@ function checkPublishedCommitBoundaries() {
 		git('commit', '--allow-empty', '-F', message);
 	};
 	const check = (name, expected) => {
-		const scope = { execSync, REPO_ROOT: fixture, totalViolations: 0, console: { warn() {} } };
-		vm.runInNewContext(owner[0] + '\ncheckNoCoAuthor();', scope);
-		test(
-			name,
-			scope.totalViolations === expected,
-			`expected ${expected}, got ${scope.totalViolations}`
-		);
+		const report = { root: fixture, violations: 0 };
+		const { warn } = console;
+		console.warn = () => {};
+		try {
+			checkNoCoAuthor(report);
+		} finally {
+			console.warn = warn;
+		}
+		test(name, report.violations === expected, `expected ${expected}, got ${report.violations}`);
 	};
 	try {
 		git('init', '--initial-branch=main');
@@ -231,6 +233,7 @@ function checkPublishedCommitBoundaries() {
 try {
 	checkPublishedCommitBoundaries();
 	const driverFolders = prepareLintFixture();
+	fs.mkdirSync(path.dirname(FIXTURE_PATH), { recursive: true });
 	fs.writeFileSync(FIXTURE_PATH, FIXTURE_CONTENT, 'utf8');
 
 	// 1) The checker must not flag an already-aligned "--"-marker banner.
@@ -239,8 +242,8 @@ try {
 	assert.equal(checkResult.status, 0, checkResult.stderr);
 	assert.match(
 		checkResult.stdout,
-		// One file per driver folder, the shared one and the banner fixture.
-		new RegExp(`Lua files\\s*:\\s*${driverFolders + 2}\\b`),
+		// One file per tree, and the banner fixture.
+		new RegExp(`Lua files\\s*:\\s*${driverFolders + 1}\\b`),
 		'every declared Lua scan root was exercised'
 	);
 	const flaggedThisFixture = (checkResult.stdout + checkResult.stderr)
@@ -263,6 +266,7 @@ try {
 		FIXTURE_ROOT,
 		'apps/ergoptia/src/macos/menu/ui/_zzz_hex_outside_theme_fixture.lua'
 	);
+	fs.mkdirSync(path.dirname(hexFixture), { recursive: true });
 	fs.writeFileSync(hexFixture, '-- menu/ui/_zzz_hex_outside_theme_fixture.lua\nreturn "#123456"\n');
 	spawnSync('git', ['add', '-A'], { cwd: FIXTURE_ROOT, encoding: 'utf8' });
 	const hexResult = runLint([]);

@@ -49,7 +49,7 @@ figures, quotations, typography, and that no English word changed since.
 - No « il est important de noter », no « en effet » by habit, no
   « permettre de » where a plain verb does.
 - Several of the posts on Ergopti retell the project's first French pages
-  (`apps/site/src/web/routes/ergopti/informations/`): take their words and
+  (`apps/site/src/web/routes/ergopti/informations/` at commit e258df37b1): take their words and
   examples again when they say the same thing, without their mistakes.
 - An example that depends on English (`brb`, "other") becomes a French one that
   shows the same thing, unless it comes from a source or from a measure.

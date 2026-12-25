@@ -33,9 +33,6 @@ local MAC_KEYCODES_NUMBERS = {
 	[22] = 6, [26] = 7, [28] = 8, [25] = 9, [29] = 10
 }
 
--- Zero-width space the prediction engine passes for an empty validation chord.
-local EMPTY_SHORTCUT_PLACEHOLDER = "\226\128\139"
-
 
 
 
@@ -53,16 +50,16 @@ local _state = {
 	on_accept          = nil,
 	on_cancel          = nil,
 	info_bar           = nil,
-	shortcut_mod       = "alt",
+	shortcut_mod       = nil,
 	nav_mods           = {},
-	nav_mod_str        = "none",
-	indent             = 0,
+	nav_mod_str        = nil,
+	indent             = nil,
 	fixed_width        = nil,
 	bg_color           = nil,
 	loading_text       = nil,
 	enter_validates    = false,
 	session_id         = nil,
-	reserved_count     = 0,
+	reserved_count     = nil,
 	-- Set to true the first time the user navigates within an open tooltip
 	-- (arrow keys, shift+Tab). Used by the Enter handler to choose between
 	-- "accept current prediction" (post-navigation) and "let Enter through"
@@ -79,8 +76,8 @@ local _watcher_session_active = false
 local _watcher_epoch = 0
 local _ui_generation = 0
 local _navigation_revision = 0
-local REQUIRED_WATCHER_COUNT = 3
-local REQUIRED_CONTEXT_WATCHER_COUNT = 2
+-- Whether the whole watcher set of the current session was started.
+local _watchers_ready = false
 
 -- ── Chain timing instrumentation ─────────────────────────────────────────────
 -- Backend-agnostic TTFT / TTLT measurement done at the tooltip level.
@@ -224,9 +221,8 @@ end
 --- @param reason string Why the tooltip is being dismissed, for the log.
 local function dismiss(reason)
 	Logger.debug(LOG, "Dismissing predictions tooltip (%s).", reason)
-	local callback_ok = invoke_user_callback("Prediction cancel", _state.on_cancel)
-	local hidden = M.hide()
-	return callback_ok and hidden == true
+	invoke_user_callback("Prediction cancel", _state.on_cancel)
+	M.hide()
 end
 
 
@@ -268,12 +264,9 @@ local function stop_timer_verified(timer, label)
 	end
 	local status_ok, running = timer_running(timer)
 	if status_ok and running == false then return true end
-	if not status_ok or running ~= false then
-		Logger.error(LOG, "Cannot verify stopped %s: %s.", label,
-			tostring(status_ok and "timer remained running" or running))
-		return false
-	end
-	return true
+	Logger.error(LOG, "Cannot verify stopped %s: %s.", label,
+		tostring(status_ok and "timer remained running" or running))
+	return false
 end
 
 --- Clears active timers and sets a new idle timeout if applicable.
@@ -302,12 +295,10 @@ local function reset_idle_timer()
 			end
 			dismiss("idle timeout")
 		end)
-		if timer_ok then timer_handle = timer_or_err end
+		timer_handle = timer_or_err
 		if timer_ok and timer_or_err then _idle_timer = timer_or_err end
-		local status_ok, running = false, nil
-		if timer_ok then status_ok, running = timer_running(timer_or_err) end
-		if not timer_ok or not timer_or_err or type(timer_or_err.stop) ~= "function"
-			or not status_ok or running ~= true then
+		local status_ok, running = timer_running(timer_or_err)
+		if not status_ok or running ~= true or type(timer_or_err.stop) ~= "function" then
 			Logger.error(LOG, "Cannot arm tooltip idle timer: %s.",
 				tostring(timer_ok and (status_ok and "timer did not start" or running) or timer_or_err))
 			if _idle_timer and stop_timer_verified(_idle_timer, "invalid tooltip idle timer") then
@@ -326,8 +317,8 @@ end
 --- @return boolean True when every watcher and the idle timer were revoked.
 local function stop_watchers()
 	advance_ui_generation()
-	_watcher_epoch = _watcher_epoch + 1
 	_watcher_session_active = false
+	_watchers_ready = false
 	local residual_watchers = {}
 	for _, watcher in ipairs(_watchers) do
 		local stop_ok = false
@@ -339,10 +330,7 @@ local function stop_watchers()
 			Logger.error(LOG, "Cannot stop dismissal event listener: invalid watcher.")
 		end
 
-		local status_ok, enabled = false, nil
-		if watcher and type(watcher.isEnabled) == "function" then
-			status_ok, enabled = pcall(watcher.isEnabled, watcher)
-		end
+		local status_ok, enabled = pcall(watcher.isEnabled, watcher)
 		if not status_ok or enabled ~= false then
 			if stop_ok then
 				Logger.error(LOG, "Dismissal event listener remained enabled after stop.")
@@ -382,16 +370,10 @@ end
 --- Reports whether every dismissal watcher exists and remains enabled.
 --- @return boolean True when the complete watcher set can be reused.
 local function watchers_are_active()
-	if not _watcher_session_active then return false end
-	if #_watchers ~= REQUIRED_WATCHER_COUNT then return false end
-	if #_context_watchers ~= REQUIRED_CONTEXT_WATCHER_COUNT then return false end
+	if not _watchers_ready then return false end
 	for _, watcher in ipairs(_watchers) do
-		if not watcher or type(watcher.isEnabled) ~= "function" then return false end
 		local ok, enabled = pcall(watcher.isEnabled, watcher)
 		if not ok or enabled ~= true then return false end
-	end
-	for _, owner in ipairs(_context_watchers) do
-		if not owner or owner.active ~= true then return false end
 	end
 	return true
 end
@@ -445,7 +427,7 @@ local function activate_context_watcher(watcher, label, events, watcher_epoch)
 		Logger.error(LOG, "Cannot start %s context watcher: invalid watcher.", label)
 		return false
 	end
-	local owner = { handle = watcher, label = label, active = false }
+	local owner = { handle = watcher, label = label }
 	_context_watchers[#_context_watchers + 1] = owner
 	local ok, result
 	if events then
@@ -465,21 +447,19 @@ local function activate_context_watcher(watcher, label, events, watcher_epoch)
 		end
 		return false
 	end
-	owner.active = true
 	return true
 end
 
 --- Parses the display-form validation shortcut into the modifiers it requires.
---- The prediction engine renders an empty chord as EMPTY_SHORTCUT_PLACEHOLDER so
---- the footer keeps its layout slot; that glyph is layout, never a modifier.
+--- The prediction engine renders an empty chord as a zero-width space so the
+--- footer keeps its layout slot; that glyph names no modifier, so it requires none.
 --- @param shortcut any Display shortcut such as "alt", "cmd+shift" or "none".
 --- @return table|nil mods Required modifiers ({} for bare digits), or nil when disabled.
 local function parse_validation_shortcut(shortcut)
 	if type(shortcut) ~= "string" or shortcut == "none" then return nil end
 	local mods = {}
 	for token in shortcut:gmatch("[^+]+") do
-		local mod = TextUtils.trim(token):lower()
-		if mod ~= "" and mod ~= EMPTY_SHORTCUT_PLACEHOLDER then mods[#mods + 1] = mod end
+		mods[#mods + 1] = TextUtils.trim(token):lower()
 	end
 	return mods
 end
@@ -489,8 +469,6 @@ end
 --- @param target_mods table List of required modifiers.
 --- @return boolean True if matched exactly.
 local function evaluate_modifiers(current_flags, target_mods)
-	if type(target_mods) ~= "table" then return false end
-	
 	local flattened_mods = {}
 	for _, mod in ipairs(target_mods) do
 		if type(mod) == "string" then table.insert(flattened_mods, mod:lower())
@@ -502,7 +480,7 @@ local function evaluate_modifiers(current_flags, target_mods)
 	if #flattened_mods == 1 and flattened_mods[1] == "none" then return false end
 	
 	local target_map = { cmd = false, alt = false, shift = false, ctrl = false }
-	for _, mod in ipairs(flattened_mods) do if target_map[mod] ~= nil then target_map[mod] = true end end
+	for _, mod in ipairs(flattened_mods) do target_map[mod] = true end
 	
 	if (current_flags.cmd or false)   ~= target_map.cmd   then return false end
 	if (current_flags.alt or false)   ~= target_map.alt   then return false end
@@ -517,15 +495,13 @@ end
 --- this tooltip between classification and the timer callback.
 --- @param label string Diagnostic label.
 --- @param fn function Deferred mutation.
---- @param ... any Arguments.
 --- @return boolean scheduled
-local function defer_runtime_action(label, fn, ...)
-	local args = table.pack(...)
+local function defer_runtime_action(label, fn)
 	local generation = _ui_generation
 	return SyntheticInput.defer_after_callback(label, function()
 		if generation ~= _ui_generation or not _watcher_session_active then return end
 		if not runtime_available() then return end
-		return fn(table.unpack(args, 1, args.n))
+		return fn()
 	end)
 end
 
@@ -568,8 +544,7 @@ end
 --- @param delta number Relative row movement.
 --- @return boolean scheduled
 local function defer_navigation(label, delta)
-	local active_count = type(_state.raw_predictions) == "table" and #_state.raw_predictions or 0
-	if active_count < 2 then return false end
+	local active_count = #_state.raw_predictions
 	local previous_index = _state.current_index
 	local previous_navigation = _state.navigation_started
 	local previous_revision = _navigation_revision
@@ -702,10 +677,8 @@ local function start_watchers()
 		local ok, err = xpcall(function()
 			local keycode = event:getKeyCode()
 			local flags = event:getFlags()
-			if not flags.shift then
+			if not flags.shift or keycode == 56 then
 				_shift_side = nil
-			elseif keycode == 56 then
-				_shift_side = "left"
 			elseif keycode == 60 then
 				_shift_side = "right"
 			end
@@ -752,7 +725,7 @@ local function start_watchers()
 			local code = event:getKeyCode()
 			local event_flags = event:getFlags()
 			local event_chars = event:getCharacters(true)
-				or event:getCharacters(false) or ""
+				or event:getCharacters(false)
 			return code, event_flags, event_chars
 		end, debug.traceback)
 		if not read_ok then
@@ -769,7 +742,7 @@ local function start_watchers()
 					defer_dismiss("modified Tab")
 					return finish(false)
 				end
-				local preds_count = type(_state.raw_predictions) == "table" and #_state.raw_predictions or 0
+				local preds_count = #_state.raw_predictions
 				if preds_count > 1 then
 					-- Left shift → back (-1), right shift → forward (+1)
 					local direction = (_shift_side == "right") and 1 or -1
@@ -822,7 +795,7 @@ local function start_watchers()
 
 		-- Handling Arrow Navigation
 		if keycode >= Keycodes.LEFT_ARROW and keycode <= Keycodes.UP_ARROW then
-			local preds_count = type(_state.raw_predictions) == "table" and #_state.raw_predictions or 0
+			local preds_count = #_state.raw_predictions
 			if preds_count > 1 and evaluate_modifiers(flags, _state.nav_mods) then
 				local nav_direction = (keycode == Keycodes.LEFT_ARROW or keycode == Keycodes.UP_ARROW) and -1 or 1
 				-- Any arrow consumed for navigation marks the session as "user is engaged"
@@ -840,7 +813,7 @@ local function start_watchers()
 		local pred_index = MAC_KEYCODES_NUMBERS[keycode]
 		local validation_mods = pred_index and parse_validation_shortcut(_state.shortcut_mod)
 		if validation_mods and evaluate_modifiers(flags, validation_mods) then
-			local preds_count = type(_state.raw_predictions) == "table" and #_state.raw_predictions or 0
+			local preds_count = #_state.raw_predictions
 			if pred_index <= preds_count then
 				local scheduled = defer_consumed_action("LLM tooltip numbered acceptance",
 					accept_prediction, pred_index)
@@ -955,7 +928,9 @@ local function start_watchers()
 		end
 	end
 
-	if not activation_ok or not watchers_are_active() then
+	-- A render nested in the activation above owns the watchers from then on.
+	_watchers_ready = activation_ok and watcher_epoch == _watcher_epoch
+	if not watchers_are_active() then
 		stop_watchers()
 		if runtime_available() then
 			dismiss("watcher activation failure")
@@ -969,15 +944,13 @@ end
 
 --- Runs watcher activation across the renderer callback boundary. Renderer
 --- catches callback exceptions internally, so callers need an explicit status.
---- @return boolean ready Full verified set is active.
---- @return boolean crashed Activation raised unexpectedly.
+--- @return boolean ready Full verified set is active; the tooltip was dismissed otherwise.
 local function activate_watchers_safely()
 	local ok, result = xpcall(start_watchers, debug.traceback)
-	if not ok then
-		Logger.error(LOG, "Crash during dismissal watcher activation: %s.", tostring(result))
-		return false, true
-	end
-	return result == true, false
+	if ok then return result end
+	Logger.error(LOG, "Crash during dismissal watcher activation: %s.", tostring(result))
+	dismiss("watcher activation crash")
+	return false
 end
 
 
@@ -1016,9 +989,8 @@ function M.footer_hints(ui, nav_mod_str)
 end
 
 local function append_segment(result, text, color, is_bold, paragraph)
-	if not text or tostring(text) == "" then return result end
 	local font_name = is_bold and Config.fonts.bold or Config.fonts.main
-	local segment = hs.styledtext.new(tostring(text), { font = { name = font_name, size = Config.sizes.main }, color = color, paragraphStyle = paragraph })
+	local segment = hs.styledtext.new(text, { font = { name = font_name, size = Config.sizes.main }, color = color, paragraphStyle = paragraph })
 	return result and (result .. segment) or segment
 end
 
@@ -1048,16 +1020,10 @@ end
 
 --- Assembles all lines and bottom hints into styled blocks ready for rendering.
 --- @param state table The global orchestrator state.
---- @param reserved_count number Spaces to reserve for loading predictions.
+--- @param reserved_count number Rows to draw at least, one or more.
 --- @return table The block components.
 local function assemble_blocks(state, reserved_count)
-	local active_count = type(state.raw_predictions) == "table" and #state.raw_predictions or 0
-	local display_count = math.max(active_count, tonumber(reserved_count) or active_count)
-
-	if active_count == 0 and (not reserved_count or tonumber(reserved_count) == 0) then 
-		return { preds = hs.styledtext.new("") } 
-	end
-
+	local display_count = math.max(#state.raw_predictions, reserved_count)
 	local ui = Config.llm_ui
 	local prefix_selected, prefix_unselected = LlmLine.prefixes(
 		state.indent, display_count, ui.active_prefix, ui.inactive_align_char)
@@ -1329,10 +1295,12 @@ local function hide_impl(log_callsite, expected_session, commit_guard)
 		-- Debug lens for the "prediction vanished the instant it appeared" class of
 		-- bug: record WHO hid the tooltip. The action-epoch path uses hide_silent()
 		-- because Logger.debug may write synchronously from the keyboard eventtap.
-		local info = debug.getinfo(3, "Sl")
+		-- M.hide and M.hide_session return this call as a tail call, which leaves no
+		-- frame of theirs: the caller is the second level, not the third.
+		local info = debug.getinfo(2, "Sl")
 		local caller = info and (tostring(info.short_src) .. ":" .. tostring(info.currentline)) or "?"
 		Logger.debug(LOG, "HIDE predictions tooltip (was showing %d) — caller %s.",
-			type(_state.raw_predictions) == "table" and #_state.raw_predictions or 0, caller)
+			#_state.raw_predictions, caller)
 	end
 	local stop_ok, stop_result = xpcall(stop_watchers, debug.traceback)
 	local watchers_stopped = stop_ok and stop_result == true
@@ -1399,37 +1367,30 @@ end
 --- but no logger sink may run inside the eventtap callback.
 function M.hide_silent() return hide_impl(false) end
 
+-- Its two callers have just checked that the runtime is available.
 render_navigation = function()
-	if not runtime_available() then return false end
 	local completed = false
 	local ok, err = pcall(function()
-		local active_count = type(_state.raw_predictions) == "table" and #_state.raw_predictions or 0
-		if active_count < 2 then
+		if #_state.raw_predictions < 2 then
 			completed = true
 			return
 		end
 		
-		local watcher_callback_ran = false
-		local watcher_activation_ok = false
-		local watcher_activation_crashed = false
+		-- Unset until the renderer says that the canvas is shown.
+		local watchers_ready
 		local render_committed = Renderer.render(
 			assemble_blocks(_state, _state.reserved_count), _state, function()
-			watcher_callback_ran = true
-			watcher_activation_ok, watcher_activation_crashed = activate_watchers_safely()
+			watchers_ready = activate_watchers_safely()
 		end)
 		if render_committed ~= true then
 			dismiss("navigation render did not commit")
 			return
 		end
-		if watcher_activation_crashed then
-			dismiss("watcher activation crash")
-			return
-		end
-		if not watcher_callback_ran then
+		if watchers_ready == nil then
 			dismiss("render did not arm watchers")
 			return
 		end
-		if not watcher_activation_ok then return end
+		if not watchers_ready then return end
 		
 		if not invoke_user_callback("Prediction navigation", _state.on_navigate,
 			_state.current_index) then
@@ -1448,10 +1409,9 @@ end
 
 function M.navigate(delta)
 	if not runtime_available() then return false end
-	local active_count = type(_state.raw_predictions) == "table" and #_state.raw_predictions or 0
+	local active_count = #_state.raw_predictions
 	if active_count < 2 then return true end
 	advance_ui_generation()
-	_navigation_revision = _navigation_revision + 1
 	_state.current_index = ((_state.current_index - 1 + delta) % active_count) + 1
 	_state.navigation_started = true
 	return render_navigation()
@@ -1492,10 +1452,7 @@ function M.show_predictions(predictions, current_index, is_enabled, info_bar, sh
 			-- A streaming frame can arrive after an arrow was consumed but before its
 			-- deferred render/callback; accepting the producer's older index here
 			-- would silently undo that physical key action.
-			local latest_count = #_state.raw_predictions
-			_state.current_index = latest_count > 0
-				and math.max(1, math.min(_state.current_index or 1, latest_count))
-				or 1
+			_state.current_index = math.max(1, math.min(_state.current_index, #_state.raw_predictions))
 		else
 			_state.current_index = current_index or 1
 		end
@@ -1516,7 +1473,7 @@ function M.show_predictions(predictions, current_index, is_enabled, info_bar, sh
 		end
 
 		local nav_modifier_string = "none"
-		if #flattened_nav_modifiers > 0 and not (#flattened_nav_modifiers == 1 and flattened_nav_modifiers[1] == "none") then
+		if not (#flattened_nav_modifiers == 1 and flattened_nav_modifiers[1] == "none") then
 			-- The glyphs of the shared key name table, one per modifier, and the
 			-- translated name of one it draws no glyph for (Fn); the substitutions
 			-- here left any other spelling as its raw id.
@@ -1531,8 +1488,6 @@ function M.show_predictions(predictions, current_index, is_enabled, info_bar, sh
 				end
 			end
 			nav_modifier_string = table.concat(glyphs)
-		elseif #flattened_nav_modifiers == 0 then 
-			nav_modifier_string = "" 
 		end
 		_state.nav_mod_str = nav_modifier_string
 
@@ -1566,22 +1521,11 @@ function M.show_predictions(predictions, current_index, is_enabled, info_bar, sh
 		local width_predictions = blocks.preds_w
 		-- minimumTextSize is an ObjC text-layout call; each footer piece is
 		-- measured once.
-		local width_hint = blocks.hint_st and Renderer.canvas:minimumTextSize(3, blocks.hint_st).w or 0
+		local width_hint = Renderer.canvas:minimumTextSize(3, blocks.hint_st).w
 		local width_info = blocks.info_st and Renderer.canvas:minimumTextSize(3, blocks.info_st).w or 0
-		local calculated_max_width = width_predictions
-		if blocks.info_st and blocks.hint_st then
-			local ui = Config.llm_ui
-			local space_divider = blocks.SP or ui.footer_space_divider
-			local combined_sep  = ui.footer_combined_sep
-			local separator_styled = hs.styledtext.new(space_divider .. combined_sep .. space_divider, { font = { name = Config.fonts.main, size = Config.sizes.hint } })
-			local combined_styled = hs.styledtext.new("") .. blocks.hint_st .. separator_styled .. blocks.info_st
-			local width_combined = Renderer.canvas:minimumTextSize(3, combined_styled).w
-			if width_combined > width_predictions then
-				calculated_max_width = math.max(width_predictions, width_hint, width_info)
-			end
-		else
-			calculated_max_width = math.max(width_predictions, width_hint, width_info)
-		end
+		-- The footer on one line needs more than the predictions only when it is
+		-- wider, and each of its pieces fits in it: the widest piece decides alone.
+		local calculated_max_width = math.max(width_predictions, width_hint, width_info)
 
 		if not still_owned() then return end
 		_state.fixed_width        = calculated_max_width
@@ -1593,27 +1537,21 @@ function M.show_predictions(predictions, current_index, is_enabled, info_bar, sh
 			_state.navigation_started = false
 		end
 
-		local watcher_callback_ran = false
-		local watcher_activation_ok = false
-		local watcher_activation_crashed = false
+		-- Unset until the renderer says that the canvas is shown.
+		local watchers_ready
 		local render_committed = Renderer.render(assemble_blocks(_state, render_count), _state, function()
-			watcher_callback_ran = true
-			watcher_activation_ok, watcher_activation_crashed = activate_watchers_safely()
+			watchers_ready = activate_watchers_safely()
 		end)
 		if not still_owned() then return end
 		if render_committed ~= true then
 			dismiss("prediction render did not commit")
 			return
 		end
-		if watcher_activation_crashed then
-			dismiss("watcher activation crash")
-			return
-		end
-		if not watcher_callback_ran then
+		if watchers_ready == nil then
 			dismiss("render did not arm watchers")
 			return
 		end
-		if not watcher_activation_ok then return end
+		if not watchers_ready then return end
 
 		-- Only flip the visibility flag after Renderer.render() has returned
 		-- without raising. Setting it earlier (before the width-calc loop and
@@ -1632,8 +1570,7 @@ function M.show_predictions(predictions, current_index, is_enabled, info_bar, sh
 		end
 	elseif rendered then
 		Logger.debug(LOG, "SHOW predictions: %d active, %d reserved (idle timer armed in start_watchers).",
-			type(_state.raw_predictions) == "table" and #_state.raw_predictions or 0,
-			tonumber(_state.reserved_count) or 0)
+			#_state.raw_predictions, _state.reserved_count)
 	end
 	HotPath.log_if_slow("tooltip.show_predictions", _hot_t0)
 	return ok and rendered and still_owned()
@@ -1641,7 +1578,7 @@ end
 
 function M.make_diff_styled(diff_chunks, next_words, fallback_text)
 	local ok, result = pcall(function()
-		local prediction_mock = { chunks = type(diff_chunks) == "table" and diff_chunks or {}, nw = tostring(next_words or ""), has_corrections = true }
+		local prediction_mock = { chunks = type(diff_chunks) == "table" and diff_chunks or {}, nw = tostring(next_words or "") }
 		return build_line(prediction_mock, true)
 	end)
 	return ok and result or hs.styledtext.new(tostring(fallback_text))

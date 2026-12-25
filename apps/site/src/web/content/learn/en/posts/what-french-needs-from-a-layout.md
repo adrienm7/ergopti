@@ -68,7 +68,7 @@ sources:
     publisher: Ergopti repository
     accessed: 2026-12-21
   - title: Ponctuations avec espace insécable automatique (Ergopti presentation page source)
-    url: https://github.com/adrienm7/ergopti/blob/dev/apps/site/src/web/routes/ergopti/presentation/espace_insecable_automatique.svelte
+    url: https://github.com/adrienm7/ergopti/blob/30acefd8fc2f3f7e715001fbbc42da284f3fa21c/apps/site/src/web/routes/ergopti/presentation/espace_insecable_automatique.svelte
     publisher: Ergopti repository
     accessed: 2026-12-21
   - title: Reflection on Semimak, 3 months later
@@ -177,7 +177,7 @@ presentation page also notes that ; : ! and ? are on Shift, so the typist stays 
 ([bépo wiki](https://bepo.fr/wiki/Pr%C3%A9sentation)). Ergopti's Shift layer
 goes one step further: it types ; : ? and ! with a no-break space already in
 front (the narrow one before ; ? and !, the layout source shows), while AltGr gives the bare sign for code and English
-([Ergopti presentation page source](https://github.com/adrienm7/ergopti/blob/dev/apps/site/src/web/routes/ergopti/presentation/espace_insecable_automatique.svelte)).
+([Ergopti presentation page source](https://github.com/adrienm7/ergopti/blob/30acefd8fc2f3f7e715001fbbc42da284f3fa21c/apps/site/src/web/routes/ergopti/presentation/espace_insecable_automatique.svelte)).
 The AFNOR AZERTY kept the 26 letters where they were and placed the special
 characters with an optimizer; that story is in
 [The AFNOR 2019 AZERTY standard](post:the-afnor-2019-azerty-standard).

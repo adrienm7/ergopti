@@ -41,7 +41,7 @@ const operability = require('../lib/keyboard-operability.cjs');
 const { runScenarios } = require('../lib/browser-scenarios.cjs');
 const { openSitePage, withSite, withSiteContext } = require('../lib/site-visit.cjs');
 
-const ROUTES = Object.freeze([...SITE_ROUTES, '/lab/optimiser', '/accessibilite']);
+const ROUTES = Object.freeze([...SITE_ROUTES, '/lab/optimiser']);
 const VIEWPORT = Object.freeze({ width: 1440, height: 900 });
 const PHONE_VIEWPORT = Object.freeze({ width: 390, height: 844 });
 

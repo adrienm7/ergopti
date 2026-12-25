@@ -28,6 +28,7 @@ const wine = require('./lib/wine-host.cjs');
 const { pinnedNodeVersion } = require('./lib/host-toolchain.cjs');
 const { addExportForwards, readExports } = require('./lib/pe-export-forwards.cjs');
 const { FORWARDS, completeKernel32 } = require('./lib/wine-kernel32.cjs');
+const { filesUnder } = require('../lib/driver-files.cjs');
 
 // The ledger's size. It only goes down: a red test is fixed, never listed.
 const LEDGER_CEILING = 404;
@@ -207,9 +208,8 @@ const driver = repoPaths.abs('ergoptia.windows');
 const files = suite.allFiles(driver);
 // Test files include other test files: a reader of run_all.ahk alone missed 233.
 const onDisk = ['meta', 'unit'].flatMap((folder) =>
-	fs
-		.readdirSync(path.join(driver, 'tests', folder), { recursive: true })
-		.map((name) => `${folder}/${name}`)
+	filesUnder(path.join(driver, 'tests', folder))
+		.map((file) => path.relative(path.join(driver, 'tests'), file).split(path.sep).join('/'))
 		.filter((name) => /\/test_[^/]+\.ahk$/.test(name))
 );
 assert.ok(onDisk.length > 1000, `only ${onDisk.length} test files on disk; the reader broke`);
@@ -288,6 +288,38 @@ try {
 	process.env.PATH = hostPath;
 	fs.rmSync(wineFolder, { recursive: true, force: true });
 }
+
+// The budget cuts from the end: a probe that composes a changed function by its
+// quoted name must run before it (2026-12-25, five reds only Windows saw).
+const Nearest = require('./lib/nearest-ahk-tests.cjs');
+const functions = Nearest.changedFunctions(
+	[
+		'--- a/x.ahk',
+		'+++ b/x.ahk',
+		'@@ -5,0 +6 @@ FeedReset(Args*) {',
+		'+	LongerForget()',
+		'@@ -9 +10,2 @@ global State := 0',
+		'+LongerForget() {',
+		'-Former(Key) {',
+		'+	Called(Key)'
+	].join('\n')
+);
+assert.deepEqual([...functions], ['FeedReset', 'LongerForget', 'Former']);
+const bodies = {
+	'a.ahk': 'Called()',
+	'b.ahk': 'for Name in ["Other", "FeedReset"]',
+	'c.ahk': 'FeedReset()',
+	'd.ahk': ''
+};
+assert.deepEqual(
+	Nearest.nearestFirst(Object.keys(bodies), {
+		changed: new Set(['d.ahk']),
+		functions,
+		read: (file) => bodies[file]
+	}),
+	['d.ahk', 'b.ahk', 'a.ahk', 'c.ahk'],
+	'the changed test, the probe that names the function, then the others in their order'
+);
 const { provenUnits } = require('./lib/gate-evidence.cjs');
 const ran = (notRun) => ({ status: 0, wine: { ...report([]), notRun } });
 assert.deepEqual(provenUnits('ahk-suite', { files: ['a.ahk'] }, ran([])), ['a.ahk']);
@@ -297,9 +329,11 @@ assert.deepEqual(
 	'a run the budget cut short is not reused as a pass'
 );
 assert.deepEqual(
-	['TMPDIR', 'HTTPS_PROXY', 'no_proxy', 'PATH', 'HOME'].filter(wine.reachesWindows),
+	['TMPDIR', 'HTTPS_PROXY', 'no_proxy', 'CI', 'GITHUB_ACTIONS', 'PATH', 'HOME'].filter(
+		wine.reachesWindows
+	),
 	['PATH', 'HOME'],
-	'neither the temporary folder of the host nor its proxy reaches a desktop'
+	'neither the temporary folder of the host, its proxy nor its CI reaches a desktop'
 );
 const { GATE_COMMANDS } = require('./verify-change.cjs');
 const modes = { 'ahk-suite': 'suite', 'ahk-parse': 'load-check', 'ahk-e2e': 'e2e' };

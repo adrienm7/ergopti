@@ -235,16 +235,22 @@ assert.deepEqual(
 	[],
 	'the first file of its folder is judged by the sources'
 );
+// The file added beside them loads one more, which the same record must hold too.
+assert.deepEqual(
+	Modules.unrecorded({ scans: scripts('a', 'b') }, [], {
+		addedModules: (file) => (file === program ? loaded : []),
+		beside: new Map([[program, scripts('a', 'b', 'c')]])
+	}),
+	[program, ...loaded],
+	'one record leaves nothing to a second'
+);
 // So is no entry of this branch, or the guard of the whole suite says it much later.
-const addedModules = Modules.createAddedModules();
-const added = Modules.addedBeside();
-const lacking = checks.flatMap((check) => {
-	const entry = record.checks[check.id] ?? { scans: [] };
-	return [
-		...Modules.unrecordedModules(entry, checkSources(check), addedModules),
-		...Modules.unrecordedNeighbours(entry, added)
-	].map((file) => `${check.id} reads ${file}`);
-});
+const branch = { addedModules: Modules.createAddedModules(), beside: Modules.addedBeside() };
+const lacking = checks.flatMap((check) =>
+	Modules.unrecorded(record.checks[check.id] ?? { scans: [] }, checkSources(check), branch).map(
+		(file) => `${check.id} reads ${file}`
+	)
+);
 assert.deepEqual(lacking, [], 'run npm run record:check-scans');
 
 // 7/ The record is JSON with one line for each check.

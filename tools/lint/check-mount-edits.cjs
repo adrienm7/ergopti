@@ -12,11 +12,15 @@
  *
  * FEATURES & RATIONALE:
  * 1. The staged check compares index blobs before the hook regenerates, so it
- *    sees exactly what would be committed.
+ *    sees exactly what would be committed. It judges every mount, not only the
+ *    files that differ from HEAD: git cherry-pick runs no hook, so an amended pick
+ *    already holds the edit, and the next regeneration undid it (2026-12-25).
  * 2. The range check reads each pushed commit, because git cherry-pick runs no
  *    pre-commit hook, and because a later regeneration hides the loss from the
- *    final tree: a commit's edit counts as lost while no later commit of the
- *    range changes its package file.
+ *    final tree. A commit's edit is carried over once a later commit of the range
+ *    makes the same edit in the package file. Any later change of that file was
+ *    enough until 2026-12-25, when a folder move hid the loss of four lines. A
+ *    commit that edits both files is sound when they differ by white space alone.
  * 3. Each commit is judged by its own manifest: a file that was no mount yet
  *    is an ordinary source.
  *
@@ -50,41 +54,131 @@ function git(root, args) {
 	return run.stdout;
 }
 
+/** The entries of a list git ends with a separator after each one. */
+const records = (text, separator = '\0') => text.split(separator).slice(0, -1);
+
+/** The blob id of each path of « <mode> ... \t<path> » records, the id in the given column. */
+const blobMap = (text, column) =>
+	new Map(
+		records(text)
+			.map((record) => record.split('\t'))
+			.map(([head, file]) => [file, head.split(' ')[column]])
+	);
+
+/**
+ * The mount files among changed paths, each with the mount that owns it.
+ * @param {string[]} names The paths.
+ * @param {{to: string, from: string[]}[]} mounts The expanded mounts.
+ * @returns {{file: string, owner: {to: string, from: string[]}}[]} The mount files.
+ */
+function mountFiles(names, mounts) {
+	// The innermost mount owns the file: a generated file mount sits in a folder mount.
+	const innermost = [...mounts].sort((a, b) => b.to.length - a.to.length);
+	return names
+		.map((file) => ({
+			file,
+			owner: innermost.find((mount) => file === mount.to || file.startsWith(`${mount.to}/`))
+		}))
+		.filter(({ owner }) => owner);
+}
+
 /**
  * Pairs a changed mount file with its package file and compares their blobs.
- * @param {string} file A changed path.
- * @param {{to: string, from: string[]}[]} mounts The expanded mounts.
+ * @param {{file: string, owner: {to: string, from: string[]}}} changed A mount file.
  * @param {Map<string, string>} blobs Path to blob id, of the index or a commit.
  * @returns {{file: string, source: string} | null} The mismatch, or null.
  */
-function mismatch(file, mounts, blobs) {
-	// The innermost mount owns the file: a generated file mount sits in a folder mount.
-	const owner = mounts
-		.filter((mount) => file === mount.to || file.startsWith(`${mount.to}/`))
-		.sort((a, b) => b.to.length - a.to.length)[0];
-	if (!owner) return null;
+function mismatch({ file, owner }, blobs) {
 	const sources = owner.from.map((from) => from + file.slice(owner.to.length));
 	const source = sources.find((candidate) => blobs.has(candidate)) ?? sources[0];
 	return blobs.get(file) === blobs.get(source) ? null : { file, source };
 }
 
 /**
- * The staged mount files whose package file is not staged with the same text.
+ * The mount files the index holds, or drops, unlike their package file.
  * @param {string} root The repository root.
  * @param {{to: string, from: string[]}[]} mounts The expanded mounts.
  * @returns {{file: string, source: string}[]} The mismatches.
  */
 function stagedMismatches(root, mounts) {
-	const changed = git(root, ['diff', '--cached', '--no-renames', '--name-only', '-z'])
-		.split('\0')
-		.filter((file) => file && mounts.some((m) => file === m.to || file.startsWith(`${m.to}/`)));
-	if (!changed.length) return [];
-	const blobs = new Map();
-	for (const record of git(root, ['ls-files', '-s', '-z']).split('\0')) {
-		const [head, file] = record.split('\t');
-		if (file) blobs.set(file, head.split(' ')[1]);
+	// A cherry-pick runs no hook: an amended one already holds its edit in HEAD, so the
+	// whole index is judged, not only what is staged.
+	const blobs = blobMap(git(root, ['ls-files', '-s', '-z']), 1);
+	const deleted = git(root, [
+		'diff',
+		'--cached',
+		'--no-renames',
+		'--name-only',
+		'--diff-filter=D',
+		'-z'
+	]);
+	return mountFiles([...blobs.keys(), ...records(deleted)].sort(), mounts)
+		.map((entry) => mismatch(entry, blobs))
+		.filter(Boolean);
+}
+
+/**
+ * The lines a commit adds to and removes from one file, counted, blank ones left out.
+ * @param {string} root The repository root.
+ * @param {string} commit The commit.
+ * @param {string} file The path.
+ * @returns {Map<string, number>} Count by line, its sign first; one entry for a binary file.
+ */
+function editOf(root, commit, file) {
+	const diff = git(root, [
+		'diff-tree',
+		'-p',
+		'--root',
+		'--no-commit-id',
+		'--no-renames',
+		'--no-ext-diff',
+		'-U0',
+		commit,
+		'--',
+		file
+	]);
+	const lines = new Map();
+	let inHunk = false;
+	for (const line of diff.split('\n')) {
+		if (line.startsWith('@@')) inHunk = true;
+		else if (inHunk ? /^[+-]\s*\S/.test(line) : line.startsWith('Binary files'))
+			lines.set(inHunk ? line : 'binary', (lines.get(line) ?? 0) + 1);
 	}
-	return changed.map((file) => mismatch(file, mounts, blobs)).filter(Boolean);
+	return lines;
+}
+
+/**
+ * Whether a commit's mount file and package file hold the same text, white space aside.
+ * @param {string} root The repository root.
+ * @param {string} commit The commit.
+ * @param {{file: string, source: string}} found Both paths.
+ * @returns {boolean} False when the commit deletes one of them.
+ */
+function sameButLayout(root, commit, { file, source }) {
+	const [copy, original] = [file, source].map((name) => {
+		if (!git(root, ['ls-tree', '--name-only', commit, '--', name]).trim()) return null;
+		return git(root, ['show', `${commit}:${name}`]).replace(/\s+/g, '');
+	});
+	return copy !== null && copy === original;
+}
+
+/**
+ * Whether a commit after another makes the same edit in the package file.
+ * @param {string} root The repository root.
+ * @param {string} commit The commit that edits the mount.
+ * @param {string} head The end of the range.
+ * @param {{file: string, source: string}} found The edited mount file and its package file.
+ * @returns {boolean}
+ */
+function isCarriedOver(root, commit, head, { file, source }) {
+	const edit = [...editOf(root, commit, file)];
+	return git(root, ['log', '--format=%H', '--no-merges', `${commit}..${head}`, '--', source])
+		.split('\n')
+		.filter(Boolean)
+		.some((later) => {
+			const made = editOf(root, later, source);
+			return edit.every(([line, count]) => (made.get(line) ?? 0) >= count);
+		});
 }
 
 /**
@@ -94,62 +188,37 @@ function stagedMismatches(root, mounts) {
  * @returns {{commit: string, file: string, source: string}[]} The lost edits.
  */
 function rangeMismatches(root, range) {
-	const [, head] = /^(?:.*?)\.{2,3}(.+)$/.exec(range) ?? [];
+	const [, head] = /\.{2,3}(.+)$/.exec(range) ?? [];
 	if (!head) throw new Error(`"${range}" is no <base>..<head> range.`);
 	const today = mountsAt(root, head);
 	if (!today.length) return [];
 	const lost = [];
-	const commits = git(root, [
-		'log',
-		'--format=%H',
-		'--no-merges',
-		range,
-		'--',
-		...today.map((mount) => mount.to)
-	])
-		.split('\n')
-		.filter(Boolean);
+	const commits = records(
+		git(root, ['log', '--format=%H', range, '--', ...today.map((mount) => mount.to)]),
+		'\n'
+	);
 	for (const commit of commits) {
-		const mounts = mountsAt(root, commit);
-		const changed = git(root, [
-			'diff-tree',
-			'-r',
-			'--root',
-			'--no-commit-id',
-			'--no-renames',
-			'--name-only',
-			'-z',
-			commit
-		])
-			.split('\0')
-			.filter((file) => file && mounts.some((m) => file === m.to || file.startsWith(`${m.to}/`)));
-		if (!changed.length) continue;
-		const blobs = blobsAt(root, commit);
-		for (const file of changed) {
-			const found = mismatch(file, mounts, blobs);
-			if (!found) continue;
-			const later = git(root, [
-				'log',
-				'-1',
-				'--format=%H',
-				`${commit}..${head}`,
-				'--',
-				found.source
-			]);
-			if (!later.trim()) lost.push({ commit, ...found });
+		const names = records(
+			git(root, [
+				'diff-tree',
+				'-r',
+				'--root',
+				'--no-commit-id',
+				'--no-renames',
+				'--name-only',
+				'-z',
+				commit
+			])
+		);
+		const changed = mountFiles(names, mountsAt(root, commit));
+		const blobs = blobMap(git(root, ['ls-tree', '-r', '-z', commit]), 2);
+		for (const entry of changed) {
+			const found = mismatch(entry, blobs);
+			if (!found || (names.includes(found.source) && sameButLayout(root, commit, found))) continue;
+			if (!isCarriedOver(root, commit, head, found)) lost.push({ commit, ...found });
 		}
 	}
 	return lost;
-}
-
-/** Every path of a commit and its blob id. */
-function blobsAt(root, commit) {
-	const blobs = new Map();
-	for (const record of git(root, ['ls-tree', '-r', '-z', commit]).split('\0')) {
-		const [head, file] = record.split('\t');
-		if (file) blobs.set(file, head.split(' ')[2]);
-	}
-	return blobs;
 }
 
 /** The mounts a commit's own manifest declares. */
@@ -176,29 +245,53 @@ function refusal(found, base) {
 }
 
 /**
+ * What the back-port tool must compare the tree with to see the staged edits: HEAD,
+ * or the parent of the commit that made one when HEAD already holds it.
+ * @param {string} root The repository root.
+ * @param {{file: string}[]} found The mismatches.
+ * @returns {string} A commit-ish.
+ */
+function stagedBase(root, found) {
+	const paths = found.map(({ file }) => file);
+	if (git(root, ['diff', '--cached', '--name-only', '--', ...paths]).trim()) return 'HEAD';
+	return `${git(root, ['log', '-1', '--format=%h', '--', ...paths]).trim()}^`;
+}
+
+/**
  * Runs the gate from the command line.
  * @param {string[]} argv Arguments.
+ * @param {{root?: string, mounts?: {to: string, from: string[]}[]}} [input] The checkout and its
+ *   mounts; this repository's by default.
  * @returns {number} The exit code.
  */
-function main(argv) {
-	const root = repoPaths.REPO_ROOT;
+function main(argv, { root = repoPaths.REPO_ROOT, mounts } = {}) {
 	const range = argv.length === 1 && /^--range=(.+)$/.exec(argv[0])?.[1];
 	if (!range && !(argv.length === 1 && argv[0] === '--staged'))
 		throw new Error('usage: check-mount-edits.cjs --staged | --range=<base>..<head>');
-	const found = range ? rangeMismatches(root, range) : stagedMismatches(root, mountList());
+	const found = range
+		? rangeMismatches(root, range)
+		: stagedMismatches(root, mounts ?? mountList());
 	if (!found.length) return 0;
-	const base = range ? `${found.at(-1).commit.slice(0, 10)}^` : 'HEAD';
+	const base = range ? `${found.at(-1).commit.slice(0, 10)}^` : stagedBase(root, found);
 	for (const line of refusal(found, base)) console.error(line);
 	return 1;
 }
 
-if (require.main === module) {
+/**
+ * Runs main and turns a failure into its message and code 2.
+ * @param {string[]} argv Arguments.
+ * @param {{root?: string}} [input] As for main.
+ * @returns {number} The exit code.
+ */
+function run(argv, input) {
 	try {
-		process.exitCode = main(process.argv.slice(2));
+		return main(argv, input);
 	} catch (error) {
 		console.error(`check-mount-edits: ${error.message}`);
-		process.exitCode = 2;
+		return 2;
 	}
 }
 
-module.exports = { stagedMismatches, rangeMismatches, refusal };
+if (require.main === module) process.exitCode = run(process.argv.slice(2));
+
+module.exports = { stagedMismatches, stagedBase, rangeMismatches, refusal, run };

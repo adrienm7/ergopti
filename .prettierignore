@@ -19,11 +19,6 @@ yarn.lock
 # Feature inventory projections are owned by codegen-feature-inventory.cjs.
 **/docs/feature-inventory.md
 **/docs/behavior-inventory.md
-apps/site/src/web/routes/ergoptia/behavior-inventory.json
-apps/site/src/web/routes/ergoptia/feature-inventory.json
-apps/site/src/web/routes/ergoptia/action-inventory.json
-apps/site/src/web/routes/ergoptia/menu-gaps.json
-apps/site/src/web/routes/ergoptia/input-inventory.json
 apps/ergoptia/src/_shared/core/ports/contracts.json
 apps/ergoptia/src/_shared/metrics/data/metrics_general_category_aliases.json
 apps/ergoptia/src/_shared/tests/corpus/keystats/roi_lowercase_vectors.json
@@ -168,6 +163,48 @@ tools/data/check-scans.json
 **/linux/gestures/engine/
 **/linux/gestures/adapters/
 **/_shared/tests/corpus/gestures/
+**/_shared/keyboard/data/
+**/_shared/keyboard/engine/
+**/_shared/tests/corpus/keyboard/
+**/_shared/tests/corpus/caps_word/
+**/_shared/tests/corpus/keyboard_map/
+**/_shared/tests/corpus/keymap_layers/
+**/_shared/tests/corpus/desktop_navigation/
+**/windows/keyboard/adapters/
+**/windows/keyboard/engine/
+**/macos/keyboard/adapters/
+**/macos/keyboard/engine/
+**/macos/keyboard/data/
+**/linux/keyboard/engine/
+**/windows/shortcuts/engine/capsword.ahk
+**/windows/shortcuts/engine/capsword_auto_off.ahk
+**/windows/shortcuts/engine/capsword_touch.ahk
+**/linux/shortcuts/engine/caps_word_auto_off.lua
+**/linux/shortcuts/engine/caps_word_contacts.lua
+**/linux/shortcuts/engine/key_combinations.lua
+**/linux/shortcuts/engine/layout_switch.lua
+**/linux/shortcuts/engine/wrap_on_type.lua
+**/linux/shortcuts/engine/wrap_symbol_settings.lua
+**/macos/platform/script_native/SystemSwitcherState.swift
+**/_shared/shortcuts/data/
+**/_shared/shortcuts/engine/
+**/_shared/tests/corpus/shortcuts/
+**/_shared/tests/corpus/keep_awake/
+**/windows/shortcuts/shortcuts.ahk
+**/windows/shortcuts/engine/
+**/macos/shortcuts/engine/
+**/macos/shortcuts/adapters/
+**/linux/shortcuts/engine/
+**/_shared/tap_hold/data/
+**/_shared/tap_hold/engine/
+**/_shared/tests/corpus/tap_hold/
+**/_shared/tests/corpus/tap_dance/
+**/_shared/tests/corpus/tap_hold_migrations/
+**/_shared/tests/corpus/tap_hold_shared_file/
+**/_shared/tests/corpus/tap_hold_spellings/
+**/windows/tap_hold/engine/
+**/macos/tap_hold/engine/
+**/linux/tap_hold/engine/
 # The mounted copy of packages/features/actions/catalog (manifest/paths.json).
 **/_shared/shortcuts/data/actions/
 **/_shared/tests/corpus/hotstrings/
@@ -238,10 +275,6 @@ docs/tooling/repo-paths.md
 # Owned by codegen-platform-parity.cjs.
 **/docs/platform-parity-table.md
 **/docs/feature-inventory.md
-apps/site/src/web/routes/ergoptia/action-inventory.json
-apps/site/src/web/routes/ergoptia/feature-inventory.json
-apps/site/src/web/routes/ergoptia/input-inventory.json
-apps/site/src/web/routes/ergoptia/menu-gaps.json
 packages/features/actions/catalog/_generated/availability.md
 packages/layout/layouts/catalog/common/index.json
 

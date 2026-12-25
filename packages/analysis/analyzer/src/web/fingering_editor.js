@@ -23,7 +23,9 @@
  *    localStorage; another page of the same site follows through the
  *    'storage' event.
  * 3. Checked by the engine (fingeringProfile, keyboard) before it is kept: an
- *    invalid change is refused with its reason, never half applied.
+ *    invalid change is refused with its reason, never half applied, and the
+ *    controls go back to what is kept. A saved set that is refused is said by
+ *    every editor, those mounted afterwards too, until a set is used.
  * 4. Reset (with an « Undo » line, undo_offer.js), export and import as
  *    JSON, for the keyboard shown.
  * 5. Mounted where the user analyses: the Comparer and the editor's analysis
@@ -46,6 +48,8 @@ var LAYOUT_ANALYSIS_FINGERING = (function () {
 	const PROFILE_ID = 'custom';
 	// The Lab's keyviz boards (board/keyviz_board.js).
 	const KEYS = window.LAYOUT_KEYVIZ;
+	// How far below the highest key of a row, in keys, another one of it may be centred.
+	const ROW_SPREAD = 0.5;
 	// The class of each finger's home key on the map (fingering_editor.css).
 	const HOME_CLASS = 'la-fingering-home';
 	// The board the key map is drawn on when the page names none.
@@ -58,6 +62,8 @@ var LAYOUT_ANALYSIS_FINGERING = (function () {
 	// Told of every change the user made ({before, after} as stored), for the
 	// Studio's undo history (edit_history.js); a load or a restore is not one.
 	const editListeners = [];
+	// Why the saved set was not used, until one is: a page mounts its editor later.
+	let unread = null;
 
 	function el(tag, className, text) {
 		const node = document.createElement(tag);
@@ -71,7 +77,9 @@ var LAYOUT_ANALYSIS_FINGERING = (function () {
 	/** A profile the engine accepts on its keyboard, or an error. */
 	function checked(keyboardId, candidate) {
 		if (!DATA.model.keyboards[keyboardId])
-			throw new Error(`layout_analysis: unknown keyboard ${keyboardId}`);
+			throw Object.assign(new Error(`layout_analysis: unknown keyboard ${keyboardId}`), {
+				name: 'UnknownKeyboard'
+			});
 		const clean = E.fingeringProfile(candidate);
 		E.keyboard(keyboardId, clean);
 		return clean;
@@ -130,6 +138,7 @@ var LAYOUT_ANALYSIS_FINGERING = (function () {
 	function commit(next, persist, keyboardId, quiet) {
 		const before = snapshot();
 		profiles = next;
+		unread = null;
 		if (persist) {
 			const store = host();
 			if (store && typeof store.saveProfile === 'function')
@@ -173,6 +182,20 @@ var LAYOUT_ANALYSIS_FINGERING = (function () {
 	const errorSinks = [];
 	function notifyError(key, values) {
 		for (const sink of errorSinks) sink(t(key, values));
+	}
+
+	/** Says, now and to later mounts, why the saved set was not used. */
+	function notRead(words) {
+		unread = words;
+		for (const sink of errorSinks) sink(words(), true);
+	}
+
+	const loadFailed = () => t('layout_analysis.fingering.load_failed');
+
+	/** Says why a saved set was refused (INFO.refusal rethrows a programming error). */
+	function refuseSaved(error) {
+		if (error.name === 'UnknownKeyboard') notRead(loadFailed);
+		else notRead(() => t('layout_analysis.fingering.invalid', { reason: INFO.refusal(error) }));
 	}
 
 	/**
@@ -267,10 +290,14 @@ var LAYOUT_ANALYSIS_FINGERING = (function () {
 		const status = el('p', 'la-muted');
 		status.setAttribute('role', 'status');
 		root.append(head, help, baseLabel, mapBox, keyLine, actions, undo.node, status);
-		errorSinks.push((text) => {
+		// Whether the line speaks of the saved set, then said again on a redraw.
+		let ofSavedSet = false;
+		const say = (text, saved) => {
 			status.textContent = text;
 			status.className = 'la-error';
-		});
+			ofSavedSet = Boolean(saved);
+		};
+		errorSinks.push(say);
 		const profile = () => profiles[keyboardId()] || null;
 
 		function draw() {
@@ -294,19 +321,16 @@ var LAYOUT_ANALYSIS_FINGERING = (function () {
 			homeButton.textContent = t('layout_analysis.fingering.set_home');
 			mapBox.setAttribute('aria-label', t('layout_analysis.fingering.title'));
 			const board = E.keyboard(keyboardId(), profile() || undefined);
-			const rows = Array.from(new Set(board.y)).sort((a, b) => a - b);
+			const places = keyPlaces(board, board.codes);
 			const cells = {};
 			const keys = {};
 			board.codes.forEach((code, k) => {
 				const finger = DATA.model.fingers[board.finger[k]];
 				cells[code] = { base: { kind: 'text', text: finger } };
-				const row = board.y[k];
-				const column =
-					board.codes.filter((_, j) => board.y[j] === row && board.x[j] < board.x[k]).length + 1;
 				keys[code] = {
 					// The visible finger code first (WCAG 2.5.3), then its finger in words
 					// and where the key is, which the drawing shows by place.
-					name: `${finger} — ${t(`layout_analysis.finger.${finger}`)}, ${t('layout_analysis.heat.position', { row: rows.indexOf(row) + 1, column })}`,
+					name: `${finger} — ${t(`layout_analysis.finger.${finger}`)}, ${t('layout_analysis.heat.position', places.get(code))}`,
 					pressed: code === selected,
 					classes: board.homeOf[board.finger[k]] === k ? [HOME_CLASS] : []
 				};
@@ -328,8 +352,9 @@ var LAYOUT_ANALYSIS_FINGERING = (function () {
 					draw();
 				}
 			});
-			keyLine.hidden = !selected;
-			if (selected) {
+			// Another keyboard may lack the selected key (IntlBackslash on ANSI).
+			keyLine.hidden = !drawn.has(selected);
+			if (!keyLine.hidden) {
 				const k = board.index.get(selected);
 				keyName.textContent = selected;
 				fingerSelect.replaceChildren(
@@ -342,22 +367,27 @@ var LAYOUT_ANALYSIS_FINGERING = (function () {
 				fingerSelect.value = DATA.model.fingers[board.finger[k]];
 				homeButton.disabled = board.homeOf[board.finger[k]] === k;
 			}
+			if (unread && (status.className !== 'la-error' || ofSavedSet)) say(unread(), true);
 			if (status.className !== 'la-error')
 				status.textContent = profile() ? t('layout_analysis.fingering.custom') : '';
 		}
 
+		// A refused change goes back to what is kept, under its reason.
+		const change = (apply) => {
+			if (!edit(keyboardId(), apply)) draw();
+		};
 		baseSelect.addEventListener('change', () =>
-			edit(keyboardId(), (next) => {
+			change((next) => {
 				next.base = baseSelect.value;
 			})
 		);
 		fingerSelect.addEventListener('change', () =>
-			edit(keyboardId(), (next) => {
+			change((next) => {
 				next.fingers[selected] = fingerSelect.value;
 			})
 		);
 		homeButton.addEventListener('click', () =>
-			edit(keyboardId(), (next) => {
+			change((next) => {
 				next.home[fingerSelect.value] = selected;
 			})
 		);
@@ -407,6 +437,27 @@ var LAYOUT_ANALYSIS_FINGERING = (function () {
 		return { draw };
 	}
 
+	/**
+	 * Where each shown key of an engine board is, as { row, column } by code. A row
+	 * of staggered columns holds the keys within ROW_SPREAD of its highest.
+	 */
+	function keyPlaces(board, shown) {
+		const keys = shown.map((code) => {
+			const k = board.codes.indexOf(code);
+			return { code, x: board.x[k], y: board.y[k] };
+		});
+		const rows = [];
+		for (const key of keys.sort((a, b) => a.y - b.y)) {
+			const last = rows[rows.length - 1];
+			if (last && key.y - last[0].y <= ROW_SPREAD) last.push(key);
+			else rows.push([key]);
+		}
+		const places = rows.flatMap((row, r) =>
+			row.sort((a, b) => a.x - b.x).map(({ code }, c) => [code, { row: r + 1, column: c + 1 }])
+		);
+		return new Map(places);
+	}
+
 	// The saved profile: the host's first, else this browser's.
 	function start() {
 		const store = host();
@@ -416,10 +467,10 @@ var LAYOUT_ANALYSIS_FINGERING = (function () {
 					try {
 						commit(checkedSet(saved || null), false, null);
 					} catch (error) {
-						notifyError('layout_analysis.fingering.invalid', { reason: INFO.refusal(error) });
+						refuseSaved(error);
 					}
 				},
-				() => notifyError('layout_analysis.fingering.load_failed')
+				() => notRead(loadFailed)
 			);
 			return;
 		}
@@ -427,14 +478,14 @@ var LAYOUT_ANALYSIS_FINGERING = (function () {
 			commit(checkedSet(readLocal()), false, null);
 		} catch (error) {
 			// A saved set the engine no longer accepts: said, and the defaults.
-			notifyError('layout_analysis.fingering.invalid', { reason: INFO.refusal(error) });
+			refuseSaved(error);
 		}
 		window.addEventListener('storage', (event) => {
 			if (event.key !== STORAGE_KEY) return;
 			try {
 				commit(checkedSet(readLocal()), false, null);
 			} catch (error) {
-				notifyError('layout_analysis.fingering.invalid', { reason: INFO.refusal(error) });
+				refuseSaved(error);
 			}
 		});
 	}
@@ -445,5 +496,5 @@ var LAYOUT_ANALYSIS_FINGERING = (function () {
 		else start();
 	}
 
-	return { current, onChange, onEdit, snapshot, restore, mount };
+	return { current, onChange, onEdit, snapshot, restore, mount, keyPlaces };
 })();

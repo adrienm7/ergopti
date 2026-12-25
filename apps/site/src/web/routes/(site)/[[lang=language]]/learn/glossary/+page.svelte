@@ -51,6 +51,8 @@
 			align-items: center;
 			display: flex;
 			min-block-size: var(--target);
+			/* At the largest text a category's name is wider than a narrow phone. */
+			overflow-wrap: anywhere;
 		}
 
 		dl {

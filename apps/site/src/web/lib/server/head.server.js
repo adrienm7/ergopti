@@ -45,7 +45,7 @@ export function pageHead({
 		dateModified: page.modified
 	});
 	const site =
-		path === '/' ? [website(seo, { inLanguage: language }), organization(seo), person(seo)] : [];
+		neutral === '/' ? [website(seo, { inLanguage: language }), organization(seo), person(seo)] : [];
 	return headTags(seo, {
 		translations: isTranslated(neutral) ? LANGUAGES : [DEFAULT_LANGUAGE],
 		...page,
