@@ -199,7 +199,9 @@ function members(directory) {
 			else {
 				refuse(rows.length < LIMITS.members, 'too many site members.');
 				refuse(totalBytes + stat.size <= LIMITS.totalBytes, 'site exceeds total byte limit.');
-				const captured = fileHash(target);
+				const captured = fileHash(target, {
+					maximumBytes: Math.min(LIMITS.fileBytes, LIMITS.totalBytes - totalBytes)
+				});
 				totalBytes += captured.bytes;
 				rows.push({ path: relative, ...captured });
 			}
