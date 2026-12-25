@@ -1123,6 +1123,7 @@ _LLM_Deps_State := "ready"
 #Include unit/ai/prediction/test_output_wpm_privacy.ahk
 #Include unit/ai/navigation/test_pointer_watch_transaction.ahk
 #Include unit/ai/navigation/test_tab_accept_policy.ahk
+#Include unit/ai/navigation/test_automation_request.ahk
 #Include unit/ai/navigation/test_accept_injects_exact_text.ahk
 #Include unit/ai/navigation/test_accept_refusal_gates.ahk
 #Include unit/ai/navigation/test_accept_claim_dispatch.ahk
@@ -2935,6 +2936,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/ai/servers/test_ollama_install_errors.ahk
 #Include unit/ai/servers/test_ollama_install_error_data.ahk
 #Include unit/ai/servers/test_ollama_managed_origin.ahk
+#Include unit/ai/servers/test_ollama_native_identity.ahk
 #Include unit/ai/servers/test_ollama_owned_only.ahk
 #Include unit/ai/prediction/test_request_plan.ahk
 #Include unit/ai/prediction/test_request_latency.ahk
