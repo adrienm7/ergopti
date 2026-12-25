@@ -182,6 +182,24 @@ function landmarkMismatch(spoken, landmark) {
 }
 
 /**
+ * Why Orca's phrase does not announce one landmark, or null when it does. Entering a
+ * region named by the heading it starts with, Orca leaves out the region's name, as the
+ * heading says it, and its role with the name (generator.py,
+ * _generate_accessible_label_and_name, and speech_generator.py, _generate_region,
+ * Orca 51): « Settings, heading 2 » is its whole announcement of the region « Settings ».
+ * @param {string} spoken
+ * @param {{role: string, name: string}} landmark
+ * @returns {string|null}
+ */
+function orcaLandmarkMismatch(spoken, landmark) {
+	const reason = landmarkMismatch(spoken, landmark);
+	if (reason === null || landmark.role !== 'region' || !normalize(landmark.name)) return reason;
+	const heading = /^(.*?), heading \d(?:,|$)/.exec(spoken);
+	const isItsName = heading && normalize(heading[1]).endsWith(normalize(landmark.name));
+	return isItsName ? null : reason;
+}
+
+/**
  * Why the phrases said when a control took the focus do not announce it, or
  * null when they do: its name, a word for its role, and its checked, pressed,
  * expanded or disabled state when it has one.
@@ -289,13 +307,14 @@ function headingProblems(phrases, headings) {
  * The landmarks a reader's next-landmark walk did not announce.
  * @param {string[]} phrases
  * @param {{role: string, name: string}[]} landmarks
+ * @param {string} [reader] - The reader's name: Orca words a region its own way.
  * @returns {string[]}
  */
-function landmarkProblems(phrases, landmarks) {
+function landmarkProblems(phrases, landmarks, reader = '') {
 	return subsequenceProblems(
 		phrases,
 		landmarks.filter((landmark) => LANDMARK_ROLES.includes(landmark.role)),
-		landmarkMismatch,
+		reader === 'orca' ? orcaLandmarkMismatch : landmarkMismatch,
 		(landmark) => landmark.role + (landmark.name ? ' « ' + landmark.name + ' »' : ''),
 		{ nested: true }
 	);

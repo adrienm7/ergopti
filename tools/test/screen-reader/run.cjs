@@ -167,7 +167,11 @@ async function walkTarget(reader, page, target) {
 		await reader.toContent(page);
 		const landmarks = await walkMoves(() => reader.nextLandmark(), maxMoves('landmarks'));
 		spoken += landmarks.spoken;
-		problems.landmarks = phrases.landmarkProblems(landmarks.phrases, outline.landmarks);
+		problems.landmarks = phrases.landmarkProblems(
+			landmarks.phrases,
+			outline.landmarks,
+			reader.name
+		);
 		heard.landmarks = landmarks.phrases;
 	}
 
