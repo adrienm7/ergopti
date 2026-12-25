@@ -329,6 +329,118 @@
 			"original": "true",
 			"replacement": "false",
 			"reason": "{1} and {2} hold no pattern magic: a plain and a pattern search find the same place."
+		},
+		{
+			"file": "{metrics}/src/common/view/hotstring_usage.lua",
+			"source": "if a.family ~= b.family then return a.family < b.family end",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Reached only when the two families differ, where both comparisons agree."
+		},
+		{
+			"file": "{metrics}/src/common/view/private_window.lua",
+			"source": "local lowered_keywords, keywords_owner, keyword_count = {}, nil, 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The lowercase cache only saves work: every entry is checked against its source before use, so the answer is the same."
+		},
+		{
+			"file": "{metrics}/src/common/view/private_window.lua",
+			"source": "if keywords_owner ~= M.KEYWORDS then",
+			"original": "keywords_owner ~= M.KEYWORDS",
+			"replacement": "true",
+			"reason": "The lowercase cache only saves work: every entry is checked against its source before use, so the answer is the same."
+		},
+		{
+			"file": "{metrics}/src/common/view/private_window.lua",
+			"source": "if keywords_owner ~= M.KEYWORDS then",
+			"original": "keywords_owner ~= M.KEYWORDS",
+			"replacement": "false",
+			"reason": "The lowercase cache only saves work: every entry is checked against its source before use, so the answer is the same."
+		},
+		{
+			"file": "{metrics}/src/common/view/private_window.lua",
+			"source": "if keywords_owner ~= M.KEYWORDS then",
+			"original": "~=",
+			"replacement": "==",
+			"reason": "The lowercase cache only saves work: every entry is checked against its source before use, so the answer is the same."
+		},
+		{
+			"file": "{metrics}/src/common/view/private_window.lua",
+			"source": "lowered_keywords, keywords_owner, keyword_count = {}, M.KEYWORDS, 0",
+			"original": "lowered_keywords, keywords_owner, keyword_count = {}, M.KEYWORDS, 0",
+			"replacement": "do end",
+			"reason": "The lowercase cache only saves work: every entry is checked against its source before use, so the answer is the same."
+		},
+		{
+			"file": "{metrics}/src/common/view/private_window.lua",
+			"source": "lowered_keywords, keywords_owner, keyword_count = {}, M.KEYWORDS, 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The lowercase cache only saves work: every entry is checked against its source before use, so the answer is the same."
+		},
+		{
+			"file": "{metrics}/src/common/view/private_window.lua",
+			"source": "for index = current_count + 1, keyword_count do lowered_keywords[index] = nil end",
+			"original": "+",
+			"replacement": "-",
+			"reason": "The lowercase cache only saves work: every entry is checked against its source before use, so the answer is the same."
+		},
+		{
+			"file": "{metrics}/src/common/view/private_window.lua",
+			"source": "for index = current_count + 1, keyword_count do lowered_keywords[index] = nil end",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Slots past the current list are never read; dropping them only frees memory."
+		},
+		{
+			"file": "{metrics}/src/common/view/private_window.lua",
+			"source": "for index = current_count + 1, keyword_count do lowered_keywords[index] = nil end",
+			"original": "lowered_keywords[index] = nil",
+			"replacement": "do end",
+			"reason": "Slots past the current list are never read; dropping them only frees memory."
+		},
+		{
+			"file": "{metrics}/src/common/view/private_window.lua",
+			"source": "keyword_count = current_count",
+			"original": "keyword_count = current_count",
+			"replacement": "do end",
+			"reason": "The count only bounds the cleanup of slots that are never read."
+		},
+		{
+			"file": "{metrics}/src/common/view/private_window.lua",
+			"source": "if not cached or cached.source ~= keyword then",
+			"original": "not cached or cached.source ~= keyword",
+			"replacement": "true",
+			"reason": "The lowercase cache only saves work: every entry is checked against its source before use, so the answer is the same."
+		},
+		{
+			"file": "{metrics}/src/common/view/private_window.lua",
+			"source": "lowered_keywords[index] = cached",
+			"original": "lowered_keywords[index] = cached",
+			"replacement": "do end",
+			"reason": "The lowercase cache only saves work: every entry is checked against its source before use, so the answer is the same."
+		},
+		{
+			"file": "{metrics}/src/common/view/private_window.lua",
+			"source": "if not value:find(\"[\\128-\\255]\") then return value:lower() end",
+			"original": "not value:find(\"[\\128-\\255]\")",
+			"replacement": "false",
+			"reason": "The Unicode lowercase gives an ASCII value the same result as the byte lowercase; only the cost differs."
+		},
+		{
+			"file": "{metrics}/src/common/view/private_window.lua",
+			"source": "if not value:find(\"[\\128-\\255]\") then return value:lower() end",
+			"original": "\"[\\128-\\255]\"",
+			"replacement": "\"\"",
+			"reason": "The Unicode lowercase gives an ASCII value the same result as the byte lowercase; only the cost differs."
+		},
+		{
+			"file": "{metrics}/src/common/view/private_window.lua",
+			"source": "local ascii_title = not title:find(\"[\\128-\\255]\")",
+			"original": "\"[\\128-\\255]\"",
+			"replacement": "\"\"",
+			"reason": "Treating a title as non-ASCII lowercases it the same and tries markers an ASCII title cannot hold."
 		}
 	]
 }
