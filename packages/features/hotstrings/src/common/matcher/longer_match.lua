@@ -82,6 +82,18 @@ local function is_immediate(mapping)
 	return (mapping.auto_expand or mapping.auto) == true
 end
 
+--- Whether `typed_len` codepoints can still grow into `longer`, and where its
+--- letters end in `cps`. An end-character trigger typed whole still waits for its
+--- end character, also past the no-break space typed before it.
+--- @return boolean open
+--- @return number last
+local function still_open(longer, typed_len, cps)
+	if typed_len < longer.tlen then return true, #cps end
+	if is_immediate(longer) then return false, #cps end
+	if typed_len == longer.tlen then return true, #cps end
+	return typed_len == longer.tlen + 1 and NO_BREAK_SPACES[cps[#cps]] == true, #cps - 1
+end
+
 --- Whether a longer hotstring that covers `mapping` can still complete: what is
 --- typed since its first letter is the beginning of it.
 --- @param catalogue table The driver's catalogue; its identity names the index.
@@ -97,13 +109,9 @@ function M.expected(catalogue, each, mapping, cps, covered, start_is_boundary, a
 	for _, candidate in ipairs(containing(index_of(catalogue, each), mapping)) do
 		local longer, typed_len = candidate.mapping, candidate.before + covered
 		local before = #cps - typed_len
-		-- An end-character trigger typed whole still waits for its end character,
-		-- also past the no-break space typed before it.
-		local spaced = typed_len == longer.tlen + 1 and NO_BREAK_SPACES[cps[#cps]] == true
-		local open = typed_len < longer.tlen
-			or (not is_immediate(longer) and (typed_len == longer.tlen or spaced))
+		local open, last = still_open(longer, typed_len, cps)
 		if open and before >= 0 and (allowed == nil or allowed(longer)) then
-			local typed = table.concat(cps, "", before + 1, spaced and #cps - 1 or #cps)
+			local typed = table.concat(cps, "", before + 1, last)
 			local wanted = candidate.folded
 			if longer.match_mode == "exact" then wanted = longer.trigger else typed = text_utils.trig_fold(typed) end
 			local starts_word = not longer.is_word

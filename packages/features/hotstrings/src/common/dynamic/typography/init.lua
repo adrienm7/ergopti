@@ -171,6 +171,15 @@ local function note_quote(self, insert)
 	self.spaced_quote = false
 end
 
+--- A closing mark typed by hand ends the quotation too, though no quote rule
+--- wrote it. Where one mark both opens and closes, only the rules can tell.
+local function note_typed_mark(self, char)
+	local mark = self.profile.quote_close
+	if char == mark and mark ~= self.profile.quote_open then
+		self.quote_open, self.quote_open_on_line = false, false
+	end
+end
+
 --- The rule of the typed character, unless the caret is in code.
 local function convert(self, char, text, start_known)
 	local rule = self.by_char[char]
@@ -208,12 +217,7 @@ function Engine:typed(char, before, before_is_empty, start_known)
 		self.held_is_fresh = false
 	end
 	self.last = nil
-	-- A closing mark typed by hand ends the quotation too, though no quote rule
-	-- wrote it. Where one mark both opens and closes, only the rules can tell.
-	local mark = self.profile.quote_close
-	if char == mark and mark ~= self.profile.quote_open then
-		self.quote_open, self.quote_open_on_line = false, false
-	end
+	note_typed_mark(self, char)
 	if self.provisional ~= nil and not Text.is_single(char) then self.provisional = nil end
 	if self.provisional == nil and self.by_char[char] == nil then return nil end
 	local buffer = type(before) == "function" and before() or before
