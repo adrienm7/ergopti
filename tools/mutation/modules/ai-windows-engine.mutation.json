@@ -181,6 +181,13 @@
 			"reason": "the expression after it requires a first character, so it refuses the empty text by itself"
 		},
 		{
+			"file": "{ai.package}/src/windows/data/display_policy.ahk",
+			"source": "|| !(Feature.Get(\"choice_values\", 0) is Array)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the check beside it refuses either way"
+		},
+		{
 			"file": "{ai.package}/src/windows/data/enable_admission.ahk",
 			"source": "&& (Live.Get(\"generation\", -1) is Integer)",
 			"original": "-",
@@ -319,6 +326,678 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "an absent body and that word are both no JSON table, which gives the same answer"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/local_server_auth.ahk",
+			"source": "Declared := _LocalServerAuthLoopbackIdentity(Servers[ServerId].Get(\"base_url\", 0))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the type check beside it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/local_server_auth.ahk",
+			"source": "Desc := Root[\"servers\"].Get(Id, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the type check beside it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/local_server_auth.ahk",
+			"source": "Descriptor := Providers.Get(Provider, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the type check beside it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/local_server_auth.ahk",
+			"source": "Label := Descriptor is Map ? Descriptor.Get(\"Label\", Descriptor.Get(\"label\", 0)) : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object is read there: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/local_server_auth.ahk",
+			"source": "Server := (Servers is Map) ? Servers.Get(ProviderId, 0) : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object is read there: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/local_server_auth.ahk",
+			"source": "if !(Entry is Map) || !(Entry.Get(\"Id\", 0) is String) || Entry[\"Id\"] == \"\"",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the type check beside it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/local_server_auth.ahk",
+			"source": "if !(Result is Map) || !(Result.Get(\"ok\", 0) is Integer) || Result[\"ok\"] != true",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the type check beside it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/local_server_auth.ahk",
+			"source": "if !(Result.Get(\"body\", 0) is String) || Result.Get(\"body_truncated\", false) == true",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the type check beside it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/local_server_auth.ahk",
+			"source": "if !(Root is Map) || !(Root.Get(\"data\", 0) is Array)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the type check beside it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/local_server_auth.ahk",
+			"source": "if !(Row is Map) || !(Row.Get(\"id\", 0) is String) || StrLen(Row[\"id\"]) == 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the type check beside it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/local_server_auth.ahk",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "the caller only asks whether the address is a Map: neither boolean is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/local_server_auth.ahk",
+			"source": "|| !(Desc.Get(\"label\", 0) is String) || StrLen(Desc[\"label\"]) == 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the type check beside it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/local_server_auth.ahk",
+			"source": "|| !(Entry.Get(\"Provider\", 0) is String) || !(Entry.Get(\"BaseUrl\", 0) is String)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the type check beside it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/local_server_auth.ahk",
+			"source": "|| !(Entry.Get(\"Token\", 0) is String)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the type check beside it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/local_server_auth.ahk",
+			"source": "|| !(Result.Get(\"status\", 0) is Integer) || Result[\"status\"] != 200",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the type check beside it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/local_server_auth.ahk",
+			"source": "|| !(Root.Get(\"server_order\", 0) is Array) || !(Root.Get(\"servers\", 0) is Map)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the type check beside it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/local_server_auth.ahk",
+			"source": "|| !(Servers is Map) || !(Servers.Get(ServerId, 0) is Map)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the type check beside it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/local_server_discovery.ahk",
+			"source": "&& Response.Get(\"probe_error\", 0) is Integer && Response.Get(\"probe_error\", 0) == true",
+			"original": "0",
+			"replacement": "1",
+			"reason": "without the field the comparison beside it reads its own default, which is no error"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/local_server_discovery.ahk",
+			"source": "Identity := Identities.Get(Id, 0), Verdict := Fresh.Get(Id, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object is an answer, a result or a port: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/local_server_discovery.ahk",
+			"source": "Key := Identity[\"group\"][1] . \"`n\" . Verdict[\"base_url\"]",
+			"original": "\"`n\"",
+			"replacement": "\"\"",
+			"reason": "every member of a group carries the same list, and an address starts with its scheme, so another place of the list or no separator names the same bucket"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/local_server_discovery.ahk",
+			"source": "Key := Identity[\"group\"][1] . \"`n\" . Verdict[\"base_url\"]",
+			"original": "1",
+			"replacement": "2",
+			"reason": "every member of a group carries the same list, and an address starts with its scheme, so another place of the list or no separator names the same bucket"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/local_server_discovery.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "an empty text turns Critical on as \"On\" does"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/local_server_discovery.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "PreviousCritical := Critical(\"On\")",
+			"replacement": "",
+			"reason": "the variable still holds the caller's state from the section before; only the protection from an interruption goes, which no test can place"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/local_server_discovery.ahk",
+			"source": "Publish := this.Options.Get(\"on_publish\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object is an answer, a result or a port: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/local_server_discovery.ahk",
+			"source": "Report := this.Options.Get(\"on_error\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object is an answer, a result or a port: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/local_server_discovery.ahk",
+			"source": "Seen[Id] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the key of the set is read"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/local_server_discovery.ahk",
+			"source": "Settle.Call(0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object is an answer, a result or a port: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/local_server_discovery.ahk",
+			"source": "Status := Response.Get(\"status\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "neither is a status that names a missing key"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/local_server_discovery.ahk",
+			"source": "Verdict := Results.Get(Id, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object is an answer, a result or a port: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/local_server_discovery.ahk",
+			"source": "_Settle(Sweep, Record, Response := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object is an answer: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/local_server_discovery.ahk",
+			"source": "if !(Options is Map) || !(Options.Get(\"order\", 0) is Array)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object is an answer, a result or a port: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/local_server_discovery.ahk",
+			"source": "if !this._TicketCurrent(Sweep, Record)",
+			"original": "!this._TicketCurrent(Sweep, Record)",
+			"replacement": "(false)",
+			"reason": "the same two conditions are read again before the answer is kept: this check only saves its decoding"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/local_server_discovery.ahk",
+			"source": "if this._VerdictChanged(Before.Get(Id, 0), Fresh.Get(Id, 0))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object is a verdict: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/local_server_discovery.ahk",
+			"source": "|| !HasMethod(Options.Get(\"clock\", 0), \"Call\")",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object is an answer, a result or a port: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/local_server_discovery.ahk",
+			"source": "|| !HasMethod(Options.Get(\"max_age\", 0), \"Call\")",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object is an answer, a result or a port: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/local_server_fingerprint.ahk",
+			"source": "Address := (Server is Map) ? Server.Get(\"base_url\", 0) : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a missing value stands for a type its check refuses, and neither 0 nor 1 is an object, a text or a list"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/local_server_fingerprint.ahk",
+			"source": "Equals := Raw.Get(\"equals\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a missing value stands for a type its check refuses, and neither 0 nor 1 is an object, a text or a list"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/local_server_fingerprint.ahk",
+			"source": "Field := Raw.Get(\"model_field\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a missing value stands for a type its check refuses, and neither 0 nor 1 is an object, a text or a list"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/local_server_fingerprint.ahk",
+			"source": "Group := Groups.Get(Server.Get(\"base_url\", 0), 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a missing value stands for a type its check refuses, and neither 0 nor 1 is an object, a text or a list"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/local_server_fingerprint.ahk",
+			"source": "Identity := (Identities is Map) ? Identities.Get(Id, 0) : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a missing value stands for a type its check refuses, and neither 0 nor 1 is an object, a text or a list"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/local_server_fingerprint.ahk",
+			"source": "Root := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a missing value stands for a type its check refuses, and neither 0 nor 1 is an object, a text or a list"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/local_server_fingerprint.ahk",
+			"source": "Row := Identities.Get(Candidate, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a missing value stands for a type its check refuses, and neither 0 nor 1 is an object, a text or a list"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/local_server_fingerprint.ahk",
+			"source": "Rule := (Row is Map) ? Row[\"rule\"] : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a missing value stands for a type its check refuses, and neither 0 nor 1 is an object, a text or a list"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/local_server_fingerprint.ahk",
+			"source": "Server := Servers.Get(Id, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a missing value stands for a type its check refuses, and neither 0 nor 1 is an object, a text or a list"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/local_server_fingerprint.ahk",
+			"source": "Value := (Model is Map) ? Model.Get(Rule[\"model_field\"], 0) : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a missing value stands for a type its check refuses, and neither 0 nor 1 is an object, a text or a list"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/local_server_fingerprint.ahk",
+			"source": "if !(Root is Map) || !(Root.Get(\"data\", 0) is Array)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a missing value stands for a type its check refuses, and neither 0 nor 1 is an object, a text or a list"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/local_server_menu.ahk",
+			"source": "Row[\"checked\"] := _LocalServerMenuActive(Options, Id) && Active.Get(\"model\", \"\") == Model",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an active server without that field equals no listed one, whichever text stands for it"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/local_server_menu.ahk",
+			"source": "if Verdict is Map && Verdict.Get(\"status\", \"\") == \"unavailable\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "neither text is the status that is looked for"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/local_server_menu.ahk",
+			"source": "return Active.Get(\"provider\", \"\") == Id",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an active server without that field equals no listed one, whichever text stands for it"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/local_server_menu.ahk",
+			"source": "return EntryId is String && EntryId != \"\" && Active.Get(\"id\", \"\") == EntryId",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an active server without that field equals no listed one, whichever text stands for it"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/local_server_menu.ahk",
+			"source": "return Servers[Servers.Get(Named, 0) is Map ? Named : Id][\"label\"]",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object is a row: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/local_server_ports.ahk",
+			"source": "&& (Config.Get(\"file\", 0) is String) && Config[\"file\"] != \"\"",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object, a text or a list is read there: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/local_server_ports.ahk",
+			"source": "&& (Config.Get(\"port_key\", 0) is String) && RegExMatch(Config[\"port_key\"], \"^\\w[\\w.]*$\")",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object, a text or a list is read there: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/local_server_ports.ahk",
+			"source": "Address := Columns.Length >= 4 ? _LocalServerPortsSplitAddress(Columns[4]) : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object, a text or a list is read there: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/local_server_ports.ahk",
+			"source": "Address := Word ? _LocalServerPortsSplitAddress(Word[0]) : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object, a text or a list is read there: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/local_server_ports.ahk",
+			"source": "Cli := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object, a text or a list is read there: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/local_server_ports.ahk",
+			"source": "Listed := \"\"",
+			"original": "Listed := \"\"",
+			"replacement": "",
+			"reason": "adding to a variable that holds nothing starts from an empty text"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/local_server_ports.ahk",
+			"source": "Owned[Pid] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the key of the set is read"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/local_server_ports.ahk",
+			"source": "Valid := (Config is Map) && _LocalServerPortsStringList(Config.Get(\"os\", 0)) && Config[\"os\"].Length > 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object, a text or a list is read there: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/local_server_ports.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "\"\"",
+			"reason": "the callers only ask whether the address is a Map"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/local_server_ports.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object, a text or a list is read there: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/model_capabilities.ahk",
+			"source": "\"types\", _LLM_ModelCapsChildren(Caps[\"thinking\"].Get(\"types\", 0)))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the type check that reads it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/model_capabilities.ahk",
+			"source": "LLM_ModelCapsParse(Listing, Decoded, &Reason := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the parameter receives its value before anything reads it"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/model_capabilities.ahk",
+			"source": "Params[Param] := 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "only the key of the set is read"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/model_capabilities.ahk",
+			"source": "Thinking := Item.Get(\"thinking\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "only the number 0 says no, and only a number is kept: neither text is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/model_capabilities.ahk",
+			"source": "if !(Decoded is Map) || !(Decoded.Get(Key, 0) is Array) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the type check that reads it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/model_capabilities.ahk",
+			"source": "if !(Item.Get(\"id\", 0) is String) || !(Item.Get(\"capabilities\", 0) is Map)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the type check that reads it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/model_capabilities.ahk",
+			"source": "if !(Item.Get(\"id\", 0) is String) || !(Item.Get(\"supported_parameters\", 0) is Array)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the type check that reads it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/model_capabilities.ahk",
+			"source": "if !(Item.Get(\"name\", 0) is String) || !(Thinking is Integer && (Thinking == 0 || Thinking == 1))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the type check that reads it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/model_capabilities.ahk",
+			"source": "if !(Raw.Get(\"page_query\", 0) is Map)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the type check that reads it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/model_capabilities.ahk",
+			"source": "if !(Raw.Get(\"providers\", 0) is Map) || Raw[\"providers\"].Count == 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the type check that reads it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/model_capabilities.ahk",
+			"source": "if (Caps.Get(\"effort\", 0) is Map)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the type check that reads it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/model_capabilities.ahk",
+			"source": "if (Caps.Get(\"thinking\", 0) is Map)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the type check that reads it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/model_capabilities.ahk",
+			"source": "return _LLM_ModelCapsNo(Node[\"supported\"]) || (Level is String && _LLM_ModelCapsNo(Node[\"levels\"].Get(Level, \"\")))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "only the number 0 says no, and only a number is kept: neither text is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/model_capabilities.ahk",
+			"source": "return _LLM_ModelCapsNo(Node[\"supported\"]) || (Level is String && _LLM_ModelCapsNo(Node[\"types\"].Get(Level, \"\")))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "only the number 0 says no, and only a number is kept: neither text is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/model_capabilities.ahk",
+			"source": "return _LLM_ModelCapsNo(Record.Get(\"gemini_thinking\", \"\"))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "only the number 0 says no, and only a number is kept: neither text is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/thinking_off.ahk",
+			"source": "\"anthropic_effort\", 1, \"gemini_budget\", 1, \"gemini_level\", 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "only the keys of the set are read"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/thinking_off.ahk",
+			"source": "Families.Capability := LLM_ModelCapsParseConfig(Root.Get(\"capability_listing\", 0))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the check beside it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/thinking_off.ahk",
+			"source": "Found := Position <= StrLen(Subject) ? InStr(Subject, Part, true, Position) : 0",
+			"original": "true",
+			"replacement": "false",
+			"reason": "both texts are lowercase there, so case makes no difference"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/thinking_off.ahk",
+			"source": "LLM_ThinkingOffApply(Families, Dialect, Model, BodyText, Refused := \"\", &Family := 0, &Kind := \"\", &Added := \"\", Lacks := 0) {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "only a map holds refusals and only a function tells what a model lacks: neither text nor number is one, and the parameters by reference are set first"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/thinking_off.ahk",
+			"source": "LLM_ThinkingOffApply(Families, Dialect, Model, BodyText, Refused := \"\", &Family := 0, &Kind := \"\", &Added := \"\", Lacks := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a map holds refusals and only a function tells what a model lacks: neither text nor number is one, and the parameters by reference are set first"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/thinking_off.ahk",
+			"source": "LLM_ThinkingOffMerge(BodyText, FieldsText, &Added := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the parameter receives its value before anything reads it"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/thinking_off.ahk",
+			"source": "LLM_ThinkingOffRefusalsParse(Raw, Now, ExpirySec, &Dropped := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the count is set before anything reads it"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/thinking_off.ahk",
+			"source": "LLM_ThinkingOffResolve(Families, Dialect, Model, Refused := \"\", &Kind := \"\", Lacks := 0) {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "only a map holds refusals and only a function tells what a model lacks: neither text nor number is one, and the parameters by reference are set first"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/thinking_off.ahk",
+			"source": "LLM_ThinkingOffResolve(Families, Dialect, Model, Refused := \"\", &Kind := \"\", Lacks := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a map holds refusals and only a function tells what a model lacks: neither text nor number is one, and the parameters by reference are set first"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/thinking_off.ahk",
+			"source": "OllamaLevels[Level] := 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "only the keys of the set are read"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/thinking_off.ahk",
+			"source": "global LLM_THINKING_OFF_GENERIC_KEYS := Map(\"type\", 1, \"effort\", 1, \"enabled\", 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "only the keys of the set are read"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/thinking_off.ahk",
+			"source": "global LLM_THINKING_OFF_KINDS := Map(\"toggle\", 1, \"effort\", 1, \"anthropic_thinking\", 1,",
+			"original": "1",
+			"replacement": "2",
+			"reason": "only the keys of the set are read"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/thinking_off.ahk",
+			"source": "if !(Control is Map) || !LLM_THINKING_OFF_KINDS.Has(Control.Get(\"kind\", \"\"))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the default only stands for an absent value, which the check beside it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/thinking_off.ahk",
+			"source": "if !(Family.Get(\"controls\", 0) is Array)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the check beside it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/thinking_off.ahk",
+			"source": "if !(Family.Get(\"models\", 0) is Array) || Family[\"models\"].Length == 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the check beside it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/thinking_off.ahk",
+			"source": "if !(Root is Map) || !(Root.Get(\"families\", 0) is Array) || Root[\"families\"].Length == 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the check beside it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/thinking_off.ahk",
+			"source": "if (Candidate[\"start\"] > Edits[Latest][\"start\"])",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "two members never start at the same place, and a member compared with itself changes nothing"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/thinking_off.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "\"\"",
+			"reason": "the callers only ask whether a family was found: 0 and an empty text both say no"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/thinking_off.ahk",
+			"source": "return InStr(Text, StrLower(Name), true) || InStr(Text, Snake, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "both texts are lowercase there, so case makes no difference"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/thinking_off.ahk",
+			"source": "|| !(Control.Get(\"intent\", \"\") == \"off\" || Control.Get(\"intent\", \"\") == \"lowest\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the default only stands for an absent value, which the check beside it refuses either way"
 		},
 		{
 			"file": "{ai.package}/src/windows/engine/agent/action.ahk",
@@ -991,6 +1670,160 @@
 			"original": "-",
 			"replacement": "+",
 			"reason": "the two more characters hold the closing mark and what follows it, never a whole quoted name or value"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/option_validation.ahk",
+			"source": "\"backend\", true, \"api_entry_id\", true,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the key of the set is read"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/option_validation.ahk",
+			"source": "\"disable_password_fields\", true, ConfigLeaf.SHOW_INFO_BAR, true,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the key of the set is read"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/option_validation.ahk",
+			"source": "\"enabled\", true, ConfigLeaf.AUTO_PROFILE_FOR_MODEL, true,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the key of the set is read"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/option_validation.ahk",
+			"source": "\"model\", true, \"profile_id\", true, \"language\", true,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the key of the set is read"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/option_validation.ahk",
+			"source": "\"streaming\", true, \"show_all_at_once\", true,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the key of the set is read"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/option_validation.ahk",
+			"source": "AggregateChars := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "one text alone is refused by its own limit long before the limit of them all"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/option_validation.ahk",
+			"source": "Chord := \"\"",
+			"original": "Chord := \"\"",
+			"replacement": "",
+			"reason": "adding to a variable that holds nothing starts from an empty text"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/option_validation.ahk",
+			"source": "ConfigLeaf.AGENT_SYSTEM1, true, ConfigLeaf.AGENT_SYSTEM2, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the key of the set is read"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/option_validation.ahk",
+			"source": "ConfigLeaf.AUTO_RAISE_TEMP, true, ConfigLeaf.ONBOARDING_SEEN, true,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the key of the set is read"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/option_validation.ahk",
+			"source": "ConfigLeaf.INLINE_AUTOTYPE, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the key of the set is read"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/option_validation.ahk",
+			"source": "ConfigLeaf.INSTANT_ON_WORD_END, true, ConfigLeaf.AFTER_HOTSTRING, true,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the key of the set is read"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/option_validation.ahk",
+			"source": "ConfigLeaf.RESET_ON_NAV, true, \"disable_url_bars\", true,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the key of the set is read"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/option_validation.ahk",
+			"source": "Out := \"\"",
+			"original": "Out := \"\"",
+			"replacement": "",
+			"reason": "adding to a variable that holds nothing starts from an empty text"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/option_validation.ahk",
+			"source": "SeenIds[Copy[\"id\"]] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the key of the set is read"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/option_validation.ahk",
+			"source": "SeenIds[EntryId] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the key of the set is read"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/option_validation.ahk",
+			"source": "Seen[Normalized] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the key of the set is read"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/option_validation.ahk",
+			"source": "for Key in [\"Id\", \"Name\", \"Provider\", \"BaseUrl\", \"Token\", \"Model\"]",
+			"original": "\"Id\"",
+			"replacement": "\"\"",
+			"reason": "an identifier that is no text was refused before the record was copied"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/option_validation.ahk",
+			"source": "if !LLM_Option_TryNormalize(ConfigLeaf.DEBOUNCE_MS, Value, &Normalized) || Normalized < 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the declared delays are minus one and fifty or more: zero never comes here"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/option_validation.ahk",
+			"source": "if !LLM_Option_TryNormalize(ConfigLeaf.DEBOUNCE_MS, Value, &Normalized) || Normalized < 0",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "the declared delays are minus one and fifty or more: zero never comes here"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/option_validation.ahk",
+			"source": "if (Value == \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an empty text splits into no part and gives an empty text again"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/option_validation.ahk",
+			"source": "if (Value == \"\")",
+			"original": "(Value == \"\")",
+			"replacement": "(false)",
+			"reason": "an empty text splits into no part and gives an empty text again"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/option_validation.ahk",
+			"source": "if Abs(Candidate - Rounded) > 0.0000000001",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "no value of two decimals is exactly that far from its rounding"
 		},
 		{
 			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
@@ -1838,6 +2671,384 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "the default stands for a key every request or stage holds, and neither number is a Map or a callback"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote_formats.ahk",
+			"source": "Answers := (Response is Map) ? Response.Get(\"answers\", \"\") : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the default only stands for an absent value, which the check that reads it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote_formats.ahk",
+			"source": "Content := (Response is Map) ? Response.Get(\"content\", 0) : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the check that reads it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote_formats.ahk",
+			"source": "Decoded := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the default only stands for an absent value, which the check that reads it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote_formats.ahk",
+			"source": "Split := LLM_RemoteFormats_BackboardSplitModel(Spec.Get(\"model\", \"\"))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the default only stands for an absent value, which the check that reads it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote_formats.ahk",
+			"source": "SystemOne := Response.Get(\"system_one\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the default only stands for an absent value, which the check that reads it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote_formats.ahk",
+			"source": "if !(Item is Map) || Item.Get(\"type\", \"\") != \"message\" || !(Item.Get(\"content\", \"\") is Array)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the default only stands for an absent value, which the check that reads it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote_formats.ahk",
+			"source": "if (Decoded is Map) && _LLM_RemoteFormats_IsTable(Decoded.Get(\"answers\", \"\")) {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the default only stands for an absent value, which the check that reads it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote_formats.ahk",
+			"source": "if (Part is Map) && Part.Get(\"type\", \"\") == \"output_text\" && (Part.Get(\"text\", 0) is String)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the default only stands for an absent value, which the check that reads it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote_formats.ahk",
+			"source": "if (Part is Map) && Part.Get(\"type\", \"\") == \"output_text\" && (Part.Get(\"text\", 0) is String)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the check that reads it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote_formats.ahk",
+			"source": "if (SystemOne is Map) && _LLM_RemoteFormats_IsTable(SystemOne.Get(\"answers\", \"\")) {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the default only stands for an absent value, which the check that reads it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote_formats.ahk",
+			"source": "if _LLM_RemoteFormats_IsTable(Response.Get(\"answers\", \"\")) {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the default only stands for an absent value, which the check that reads it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote_formats.ahk",
+			"source": "return Response.Get(\"status\", \"\") == \"failed\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the default only stands for an absent value, which the check that reads it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/rs256_signer.ahk",
+			"source": "? _LLM_Rs256_DerChildren(Der, Items[2][\"at\"], Items[2][\"next\"]) : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "only a buffer or a list is an answer there: neither text is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/rs256_signer.ahk",
+			"source": "DivisorTop := _LLM_Rs256_Top(Divisor, Length) + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "a larger divisor only lowers the factor, and a further pass takes what is left"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/rs256_signer.ahk",
+			"source": "LLM_Rs256_Sign(Pem, Message, &Refusal := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the parameter receives its value before anything reads it"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/rs256_signer.ahk",
+			"source": "Values := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object holds values to wipe: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/rs256_signer.ahk",
+			"source": "Values := 0",
+			"original": "Values := 0",
+			"replacement": "",
+			"reason": "reading the values always answers, by a Map or by its refusal"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/rs256_signer.ahk",
+			"source": "return \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "only a buffer or a list is an answer there: neither text is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/rs256_signer.ahk",
+			"source": "return A.Length < B.Length ? -1 : 1",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "the two are known to differ there"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/rs256_signer.ahk",
+			"source": "return A[Index] < B[Index] ? -1 : 1",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "the two are known to differ there"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/rs256_signer.ahk",
+			"source": "return Limb < Divisor[Index] ? -1 : 1",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "the two are known to differ there"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/rs256_signer.ahk",
+			"source": "return Value.Length < Length ? -1 : 1",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "the two are known to differ there"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/rs256_signer.ahk",
+			"source": "|| _LLM_Rs256_Compare(Values[\"qinv\"], Values[\"p\"]) >= 0 || _LLM_Rs256_Compare(Values[\"d\"], Values[\"n\"]) >= 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a value equal to its modulus is refused below as well: its product is no 1"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/rs256_signer.ahk",
+			"source": "|| _LLM_Rs256_Compare(Values[\"qinv\"], Values[\"p\"]) >= 0 || _LLM_Rs256_Compare(Values[\"d\"], Values[\"n\"]) >= 0)",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "a value equal to its modulus is refused below as well: its product is no 1"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/token_crypto.ahk",
+			"source": "LLM_ApiToken_Encrypt(cleartext, ProtectFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only something callable is a stand-in: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/token_crypto.ahk",
+			"source": "in_blob := Buffer(A_PtrSize * 2, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "both fields are written before they are read, and the padding never is"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/token_crypto.ahk",
+			"source": "in_blob := Buffer(A_PtrSize * 2, 0)",
+			"original": "2",
+			"replacement": "3",
+			"reason": "what follows the structure is never read"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/token_crypto.ahk",
+			"source": "out_blob := Buffer(A_PtrSize * 2, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "both fields are written before they are read, and the padding never is"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/token_crypto.ahk",
+			"source": "out_blob := Buffer(A_PtrSize * 2, 0)",
+			"original": "2",
+			"replacement": "3",
+			"reason": "what follows the structure is never read"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/token_crypto.ahk",
+			"source": "return \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the callers only ask whether the bytes are a Buffer: no text is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/token_exchange.ahk",
+			"source": "Decoded := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object holds fields: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/token_exchange.ahk",
+			"source": "Default := Raw.Get(\"default_expires_seconds\", 0), Margin := Raw.Get(\"refresh_margin_seconds\", -1)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the check that reads it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/token_exchange.ahk",
+			"source": "LLM_TokenExchange_Parse(Raw, &Refusal := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the parameter receives its value before anything reads it"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/token_exchange.ahk",
+			"source": "LLM_TokenExchange_Read(Auth, Status, Decoded, Now, &Refusal := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the parameter receives its value before anything reads it"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/token_exchange.ahk",
+			"source": "LLM_TokenExchange_Request(Auth, Key, UnixNow, &Refusal := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the parameter receives its value before anything reads it"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/token_exchange.ahk",
+			"source": "Lifetime := Decoded.Get(Auth[\"expires_field\"], \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "neither text is a whole number, so the default lifetime applies"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/token_exchange.ahk",
+			"source": "Middle := (Low + High + 1) // 2",
+			"original": "1",
+			"replacement": "2",
+			"reason": "the middle still falls between the two bounds, and the search ends on the same length"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/token_exchange.ahk",
+			"source": "Nested := Decoded.Get(\"error\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "neither text is a key type, and only text of the service is shown"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/token_exchange.ahk",
+			"source": "Request := \"\", Refusal := \"the assertion signer failed: \" . Err.Message",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "only a Map is a request: neither text is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/token_exchange.ahk",
+			"source": "SetTimer(_LLM_TokenExchange_Begin.Bind(Slot, ProviderId, Auth, Key), -1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "a one-shot timer of one or two milliseconds is as soon as it can"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/token_exchange.ahk",
+			"source": "TokenUrl := Raw.Get(\"token_url\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the check that reads it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/token_exchange.ahk",
+			"source": "_LLM_TokenExchange_Post(Request, OnAnswer, Port := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a map of ports is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/token_exchange.ahk",
+			"source": "global _LLM_TokenExchange_PostFn := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only something callable is a stand-in: 0 and 1 are not"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/token_exchange.ahk",
+			"source": "if !(Cached is Map) || !(Cached.Get(\"expires_at\", \"\") is Number) || Cached.Get(\"token\", \"\") == \"\" {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "neither text is a number: an absent end is refused either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/token_exchange.ahk",
+			"source": "if !_LLM_TokenExchange_BodyIsValid(Raw.Get(\"body\", 0), \"auth.assertion.body\", true, &Refusal)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the check that reads it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/token_exchange.ahk",
+			"source": "if !_LLM_TokenExchange_BodyIsValid(Raw.Get(\"body\", 0), \"auth.body\", false, &Refusal)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the check that reads it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/token_exchange.ahk",
+			"source": "if !_LLM_TokenExchange_IsField(Raw.Get(\"key_type\", 0)) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the check that reads it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/token_exchange.ahk",
+			"source": "if !_LLM_TokenExchange_IsField(Raw.Get(Field, 0)) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the check that reads it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/token_exchange.ahk",
+			"source": "if (Ord(SubStr(Line, Low, 1)) >= 0xD800 && Ord(SubStr(Line, Low, 1)) <= 0xDBFF)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "a character read with its low half is still a high surrogate: its code is the pair's, never below"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/token_exchange.ahk",
+			"source": "if (Raw.Get(\"kind\", \"\") != \"token_exchange\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the default only stands for an absent value, which the check that reads it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/token_exchange.ahk",
+			"source": "if Auth.Has(\"assertion\") && (Fields is Map) && Fields.Get(\"type\", \"\") == Auth[\"assertion\"][\"key_type\"]",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "neither text is a key type, and only text of the service is shown"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/token_exchange.ahk",
+			"source": "return \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the caller reads what is missing before the form"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/token_exchange.ahk",
+			"source": "return (Decoded is Map) ? Decoded : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object holds fields: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/token_exchange.ahk",
+			"source": "try Decoded := JsonParse(Answer.Get(\"body\", \"\"))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "neither text is JSON"
 		},
 		{
 			"file": "{ai.package}/src/windows/engine/defaults.ahk",
