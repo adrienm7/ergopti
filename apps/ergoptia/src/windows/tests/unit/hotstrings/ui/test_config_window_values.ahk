@@ -287,6 +287,7 @@ _HWV_Patch() {
 		"or added at the end of its table, the others kept")
 	AssertEqual('[_meta]`npriority = 3`ndelay = 0.500', Patch("", "delay", 0.5, '[_meta]`npriority = 3'), "also in the last table")
 	AssertEqual('[_meta]`ndelay = 0.500', Patch("", "delay", 0.5, '[_meta]`ndelay = 1'))
+	AssertEqual('[[my-words]]`n`n[_meta.sections.my-words]`ncolor = "#abc"', Patch("my-words", "color", "#abc", "[[my-words]]"), "a name with a hyphen, as the loader reads it")
 	AssertEqual('[[s]]`n`n[_meta.sections.s]`ncolor = "#abc"', Patch("s", "color", "#abc", '[[s]]'), "a missing table is added")
 	AssertEqual('[_meta]`ncolor = "#111"`n[_meta.sections.s]`ncolor = "#abc"`n[_meta.sections.t]`ncolor = "#222"',
 		Patch("s", "color", "#abc", '[_meta]`ncolor = "#111"`n[_meta.sections.s]`ncolor = "#000"`n[_meta.sections.t]`ncolor = "#222"'),
@@ -296,7 +297,7 @@ _HWV_Patch() {
 	AssertEqual('[_meta]`npriority = 3', Patch("", "color", "", '[_meta]`npriority = 3'))
 	AssertEqual('[[s]]', Patch("s", "color", "", '[[s]]'), "nothing to remove, nothing added")
 	AssertEqual('[_meta]`ncolor_name = 1`nshow_tooltip = false', Patch("", "show_tooltip", 0, '[_meta]`ncolor_name = 1`n  show_tooltip = true'))
-	for Row in [["S", "color"], ["a-b", "color"], ["s", "glyph"], [1, "color"], ["", ""]] {
+	for Row in [["S", "color"], ["a.b", "color"], ["s", "glyph"], [1, "color"], ["", ""]] {
 		Refusal := ""
 		try Patch(Row[1], Row[2], "", "")
 		catch ValueError as Err
@@ -318,7 +319,7 @@ _HWV_PatchFile() {
 	Errors := [LoggerError, (*) => Calls.Push("error")]
 	_HUI_With([[_PersonalTomlCommitPatch, Commit], Errors], () => (
 		AssertEqual("stored", _HCW_PatchTomlMeta("x.toml", "s", "priority", 7)),
-		AssertTrue(_HCW_PatchTomlMeta("x.toml", "a-b", "priority", 7) == false, "refused before the file is touched")))
+		AssertTrue(_HCW_PatchTomlMeta("x.toml", "a.b", "priority", 7) == false, "refused before the file is touched")))
 	AssertEqual("x.toml=[_meta]`n`n[_meta.sections.s]`npriority = 7;error", _HUI_Join(Calls, ";"))
 	Calls := []
 	_HUI_With([[_PersonalTomlCommitPatch, Fails], Errors], () => AssertTrue(_HCW_PatchTomlMeta("x.toml", "", "priority", 7) == false))
