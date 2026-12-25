@@ -12,7 +12,7 @@
 #Include %A_LineFile%\..\..\..\..\..\..\support\core\report_child.ahk
 
 ; Texts several lines share.
-class _PHSPiece {
+class PageHostPiece {
 	static Asked := "exists(V:\64bit\WebView2Loader.dll) exists(S:\ui\apps.manifest.json) read(S:\ui\apps.manifest.json,UTF-8) exists(V:\64bit\WebView2Loader.dll) screen 2"
 	static Whole := "messages pages map(ergopti.page,S:,1) track seed(window.__i18n_base='https://ergopti.page/core/i18n/data/locales/';window._i18n_locale='fr';reading;) go(https://ergopti.page/ui/page/index.html?cb=NOW) fit(9) fill focus(0) timer(bound,-70) OK<page shown via WebView2.>"
 	static Loaded := "track seed(window.__i18n_base='https://ergopti.page/core/i18n/data/locales/';window._i18n_locale='fr';reading;) go(https://ergopti.page/ui/page/index.html?cb=NOW) fit(9) fill focus(0) timer(bound,-70) OK<page shown via WebView2.>"
@@ -32,8 +32,8 @@ class _PHSPiece {
 }
 
 ; The browser every page shares.
-__PHS_Shared() {
-	P := _PHSPiece
+_PageHost_Shared() {
+	P := PageHostPiece
 	return ["same browser", "1 " . P.Idle . " identity(11,{00000000-0000-0000-C000-000000000046}) identity(12,{00000000-0000-0000-C000-000000000046})",
 		"same browser without identity1", "0 " . P.Idle . " identity(12,{00000000-0000-0000-C000-000000000046})",
 		"same browser without identity2", "0 " . P.Idle,
@@ -95,8 +95,8 @@ __PHS_Shared() {
 }
 
 ; What the declaration says of a window.
-__PHS_Declared() {
-	P := _PHSPiece
+_PageHost_Declared() {
+	P := PageHostPiece
 	return ["size", "700x500 " . P.Idle . " " . P.Look,
 		"size without exists1", "raised ValueError Missing app geometry: page. | W<apps.manifest.json not found at S:\ui\apps.manifest.json — geometry will be missing.>",
 		"size without read1", "raised ValueError Missing app geometry: page. | W<Failed to parse apps.manifest.json: Expected a String but got an Integer.>",
@@ -127,6 +127,7 @@ __PHS_Declared() {
 		"size, no width", "raised ValueError Invalid app geometry page.width. | " . P.Look,
 		"window, no width", "600x5 at least 600x5 0 ergopti.page " . P.Untitled . " env 0 host 0 queue 0 open 0 waiting 0 | " . P.Look . " screen 2",
 		"window", "700x500 at least 300x200 0 ergopti.page page.title env 0 host 0 queue 0 open 0 waiting 0 | " . P.Look . " screen 2",
+		"window on a dense screen", "445x357 at least 300x200 0 ergopti.page page.title env 0 host 0 queue 0 open 0 waiting 0 | " . P.Look . " screen 2",
 		"window titled", "700x500 at least 300x200 0 ergopti.page mine env 0 host 0 queue 0 open 0 waiting 0 | " . P.Look . " screen 2",
 		"window on a small screen", "290x165 at least 290x165 0 ergopti.page page.title env 0 host 0 queue 0 open 0 waiting 0 | " . P.Look . " screen 2",
 		"window, a least size above", "300x200 at least 300x200 0 ergopti.page " . P.Untitled . " env 0 host 0 queue 0 open 0 waiting 0 | " . P.Look . " screen 2",
@@ -139,8 +140,8 @@ __PHS_Declared() {
 }
 
 ; A page opened.
-__PHS_Open1() {
-	P := _PHSPiece
+_PageHost_Open1() {
+	P := PageHostPiece
 	return ["open", "WebViewHost env E1 host 1 " . P.Live . " " . P.One . " " . P.Asked . " window(+Resize +MinSize300x200,page.title) " . P.Win . " " . P.Boot . "V:\64bit\WebView2Loader.dll) " . P.Wait . " controller(8,none,E1) core settings " . P.Settings . " " . P.Whole,
 		"open without exists1", "- " . P.Idle . " " . P.Need . "WebView2Loader.dll is missing).> " . P.Box,
 		"open without exists2", "raised ValueError WebViewHost: the manifest declares no title_key for this window. at WebViewHost.Prototype._CaptionLabel [page] | W<apps.manifest.json not found at S:\ui\apps.manifest.json — geometry will be missing.> exists(V:\64bit\WebView2Loader.dll) screen 2",
@@ -214,18 +215,19 @@ __PHS_Open1() {
 }
 
 ; A page opened.
-__PHS_Open2() {
-	P := _PHSPiece
+_PageHost_Open2() {
+	P := PageHostPiece
 	return ["open, no language", "WebViewHost env E1 host 1 " . P.Live . " " . P.One . " " . P.Asked . " window(+Resize +MinSize300x200,page.title) " . P.Win . " " . P.Boot . "V:\64bit\WebView2Loader.dll) " . P.Wait . " controller(8,none,E1) core settings " . P.Settings . " messages pages map(ergopti.page,S:,1) track seed(window.__i18n_base='https://ergopti.page/core/i18n/data/locales/';window._i18n_locale='en';reading;) " . P.Shown,
 		"open while a page of the others closes it", "WebViewHost env E1 host 3 closing over queue 0 open 0 waiting 0 | " . P.Asked . " window(+Resize +MinSize300x200,page.title) " . P.Win . " " . P.Boot . "V:\64bit\WebView2Loader.dll) " . P.Wait . " controller(8,none,E1) core settings " . P.Settings . " messages pages map(ergopti.page,S:,1) map(h1,p1,1) hide released messages released pages close destroy",
+		"open while the last page of the others closes it", "WebViewHost env E1 host 3 closing over queue 0 open 0 waiting 0 | " . P.Asked . " window(+Resize +MinSize300x200,page.title) " . P.Win . " " . P.Boot . "V:\64bit\WebView2Loader.dll) " . P.Wait . " controller(8,none,E1) core settings " . P.Settings . " messages pages map(ergopti.page,S:,1) map(h1,p1,1) map(h2,p2,1) hide released messages released pages close destroy",
 		"open several", "WebViewHost env E1 host 1 " . P.Live . " queue 0 open 0 waiting 0 | " . P.Asked . " window(+Resize +MinSize300x200,page.title) " . P.Win . " " . P.Boot . "V:\64bit\WebView2Loader.dll) " . P.Wait . " controller(8,none,E1) core settings " . P.Settings . " " . P.Whole,
 		"open, no browser", "- " . P.Idle . " exists(V:\64bit\WebView2Loader.dll) " . P.Need . "the WebView2 Runtime is below 87.0.664.8).> box(webview.runtime_too_old,common.error_title,Iconx)",
 		"open, no browser in the end", "raised ValueError WebViewHost: the manifest declares no title_key for this window. at WebViewHost.Prototype._CaptionLabel [page] | exists(V:\64bit\WebView2Loader.dll) exists(S:\ui\apps.manifest.json) W<apps.manifest.json not found at S:\ui\apps.manifest.json — geometry will be missing.> exists(V:\64bit\WebView2Loader.dll) screen 2"]
 }
 
 ; A page opened with every wish.
-__PHS_OpenFull() {
-	P := _PHSPiece
+_PageHost_OpenFull() {
+	P := PageHostPiece
 	return ["open in full", "WebViewHost env E1 host 1 " . P.Live . " " . P.One . " " . P.Asked . " window(+Resize +MinSize9x8,mine) Hwnd=7 dress MarginX=0 MarginY=0 add(Text,x0 y0 w700 h500,) event(Close) event(Size) show(NoActivate w700 h500 Center) " . P.Boot . "V:\64bit\WebView2Loader.dll) " . P.Wait . " controller(8,none,E1) core settings " . P.Settings . " messages pages map(ergopti.page,S:,1) map(h1,p1,1) map(h4,p4,1) track seed(window.__i18n_base='https://ergopti.page/core/i18n/data/locales/';window._i18n_locale='fr';reading;) go(https://ergopti.page/x.html?cb=NOW) fit(9) fill timer(bound,-70) OK<page shown via WebView2.>",
 		"open in full without exists1", "- " . P.Idle . " " . P.Need . "WebView2Loader.dll is missing).> " . P.Box,
 		"open in full without exists2", "WebViewHost env E1 host 1 " . P.Live . " " . P.One . " W<apps.manifest.json not found at S:\ui\apps.manifest.json — geometry will be missing.> exists(V:\64bit\WebView2Loader.dll) screen 2 window(+Resize +MinSize9x8,mine) Hwnd=7 dress MarginX=0 MarginY=0 add(Text,x0 y0 w600 h400,) event(Close) event(Size) show(NoActivate w600 h400 Center) " . P.Boot . "V:\64bit\WebView2Loader.dll) " . P.Wait . " controller(8,none,E1) core settings " . P.Settings . " messages pages map(ergopti.page,S:,1) map(h1,p1,1) map(h4,p4,1) track seed(window.__i18n_base='https://ergopti.page/core/i18n/data/locales/';window._i18n_locale='fr';reading;) go(https://ergopti.page/x.html?cb=NOW) fit(9) fill timer(bound,-70) OK<page shown via WebView2.>",
@@ -296,8 +298,8 @@ __PHS_OpenFull() {
 }
 
 ; A page closed while it opens.
-__PHS_Meanwhile() {
-	P := _PHSPiece
+_PageHost_Meanwhile() {
+	P := PageHostPiece
 	return ["open, closed meanwhile", "WebViewHost env E1 host 1 " . P.Live . " " . P.One . " " . P.Asked . " window(+Resize +MinSize300x200,page.title) " . P.Win . " " . P.Boot . "V:\64bit\WebView2Loader.dll) " . P.Wait . " controller(8,none,E1) core settings " . P.Settings . " " . P.Whole,
 		"open, closed meanwhile, Closing during dress1", "WebViewHost env 0 host 3 closing over queue 0 open 0 waiting 0 | hide MarginX=0 MarginY=0 add(Text,x0 y0 w700 h500,) event(Close) event(Size) show(w700 h500 Center) destroy",
 		"open, closed meanwhile, Closing during add1", "WebViewHost env 0 host 3 closing over queue 0 open 0 waiting 0 | hide event(Close) event(Size) show(w700 h500 Center) destroy",
@@ -321,12 +323,13 @@ __PHS_Meanwhile() {
 		"open, closed meanwhile, Closing during fit1", "WebViewHost env E1 host 3 closing over queue 0 open 0 waiting 0 | hide fill released messages released pages close destroy",
 		"open, closed meanwhile, Closing during fill1", "WebViewHost env E1 host 3 closing over queue 0 open 0 waiting 0 | hide released messages released pages close destroy",
 		"open, closed meanwhile, Closing during focus1", "WebViewHost env E1 host 3 closing over queue 0 open 0 waiting 0 | hide released messages released pages close destroy",
-		"open, closed meanwhile, Closing during timer1", "WebViewHost env E1 host 3 closing over queue 0 open 0 waiting 0 | hide OK<page shown via WebView2.> " . P.Released]
+		"open, closed meanwhile, Closing during timer1", "WebViewHost env E1 host 3 closing over queue 0 open 0 waiting 0 | hide OK<page shown via WebView2.> " . P.Released,
+		"open, closed while its browser is refused", "WebViewHost env E1 host 3 closing over queue 0 open 0 waiting 0 | " . P.Asked . " window(+Resize +MinSize300x200,page.title) " . P.Win . " " . P.Boot . "V:\64bit\WebView2Loader.dll) " . P.Wait . " controller(8,none,E1) hide destroy"]
 }
 
 ; A page opened again.
-__PHS_Again() {
-	P := _PHSPiece
+_PageHost_Again() {
+	P := PageHostPiece
 	return ["open again", "WebViewHost same env E1 host 1 " . P.Live . " " . P.One . " exists(V:\64bit\WebView2Loader.dll) present focus(0)",
 		"open again without exists1", "- another env E1 open 1 waiting 0 | " . P.Need . "WebView2Loader.dll is missing).> " . P.Box,
 		"open again without present1", "WebViewHost same env E1 host 1 " . P.Live . " " . P.One . " focus(0)",
@@ -350,8 +353,8 @@ __PHS_Again() {
 }
 
 ; What a page says.
-__PHS_Hearing() {
-	P := _PHSPiece
+_PageHost_Hearing() {
+	P := PageHostPiece
 	return ["hear", "ticks - env E1 host 1 " . P.Live . " " . P.One . " message timer(bound,-1) heard 1 1",
 		"hear without message1", "ticks env E1 host 1 " . P.Live . " " . P.One,
 		"hear without timer1", "ticks - env E1 host 1 " . P.Live . " " . P.One . " heard 1 1",
@@ -408,8 +411,8 @@ __PHS_Hearing() {
 }
 
 ; What waits for the resume.
-__PHS_Paused() {
-	P := _PHSPiece
+_PageHost_Paused() {
+	P := PageHostPiece
 	return ["resume", "ticks - env E1 host 1 ready told " . P.Live . " queue 1 open 1 waiting 0 | timer(bound,-1) timer(bound,-1)! resumed 1 greeted 1",
 		"resume twice", "ticks env E1 host 1 ready told " . P.Live . " queue 1 open 1 waiting 0 | timer(bound,-1) timer(bound,-1)! resumed 1 greeted 1 resumed 1",
 		"resume while paused", "0 env E1 host 1 told " . P.Live . " queue 1 open 1 waiting 1 | timer(bound,-1)",
@@ -431,8 +434,8 @@ __PHS_Paused() {
 }
 
 ; The scripts given to a page.
-__PHS_Scripts() {
-	P := _PHSPiece
+_PageHost_Scripts() {
+	P := PageHostPiece
 	return ["run", "ticks - env E1 host 1 ready " . P.Live . " " . P.One . " timer(bound,-1) run(js) watch script",
 		"run without timer1", "ticks - env E1 host 1 ready " . P.Live . " " . P.One . " run(js) watch script",
 		"run without run1", "ticks - env E1 host 1 ready " . P.Live . " " . P.One . " watch script",
@@ -484,8 +487,8 @@ __PHS_Scripts() {
 }
 
 ; A window resized, then closed.
-__PHS_Closing() {
-	P := _PHSPiece
+_PageHost_Closing() {
+	P := PageHostPiece
 	return ["resize", "- env E1 host 1 " . P.Live . " " . P.One . " fit(9) fill",
 		"resize without fit1", "- env E1 host 1 " . P.Live . " " . P.One . " fill",
 		"resize without fill1", "- env E1 host 1 " . P.Live . " " . P.One,
@@ -521,18 +524,18 @@ __PHS_Closing() {
 		"reset without page", "- env E1 host 2 over window " . P.One . " timer(bound,0) released messages released pages"]
 }
 
-__PHS_All() {
-	Expected := __PHS_Shared()
-	Expected.Push(__PHS_Declared()*)
-	Expected.Push(__PHS_Open1()*)
-	Expected.Push(__PHS_Open2()*)
-	Expected.Push(__PHS_OpenFull()*)
-	Expected.Push(__PHS_Meanwhile()*)
-	Expected.Push(__PHS_Again()*)
-	Expected.Push(__PHS_Hearing()*)
-	Expected.Push(__PHS_Paused()*)
-	Expected.Push(__PHS_Scripts()*)
-	Expected.Push(__PHS_Closing()*)
+_PageHost_All() {
+	Expected := _PageHost_Shared()
+	Expected.Push(_PageHost_Declared()*)
+	Expected.Push(_PageHost_Open1()*)
+	Expected.Push(_PageHost_Open2()*)
+	Expected.Push(_PageHost_OpenFull()*)
+	Expected.Push(_PageHost_Meanwhile()*)
+	Expected.Push(_PageHost_Again()*)
+	Expected.Push(_PageHost_Hearing()*)
+	Expected.Push(_PageHost_Paused()*)
+	Expected.Push(_PageHost_Scripts()*)
+	Expected.Push(_PageHost_Closing()*)
 	AssertChildReport(Expected, TestReportOfChild("fixtures\core\ui\page_host_body.ahk"))
 }
-Test("page host: a page opens once, says what it is told, and leaves nothing behind when it closes (page-host-steps)", __PHS_All)
+Test("page host: a page opens once, says what it is told, and leaves nothing behind when it closes (page-host-steps)", _PageHost_All)
