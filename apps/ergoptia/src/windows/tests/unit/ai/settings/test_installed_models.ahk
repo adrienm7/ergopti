@@ -131,7 +131,7 @@ _LMIN_Snapshot() {
 		AssertEqual(0, _LLM_GetInstalledTagsCached().Length, "an answer that is no list means none")
 		AssertEqual(true, LLM_InstalledTagsCacheReady(), "which is an answer all the same")
 	}
-	for Row in [[["a", "b"], ["b", "a"], false], [["a"], ["a", "b"], true], [["a", "b"], ["a", "c"], true], [[], [], false],
+	for Row in [[["a", "b"], ["b", "a"], false], [["a"], ["a", "b"], true], [["a", "b"], ["a"], true], [["a", "b"], ["a", "c"], true], [[], [], false],
 			["", [], true], [[], "", true]]
 		AssertEqual(Row[3], _LLM_InstalledTagsListChanged(Row[1], Row[2]), "changed, case " . A_Index)
 }

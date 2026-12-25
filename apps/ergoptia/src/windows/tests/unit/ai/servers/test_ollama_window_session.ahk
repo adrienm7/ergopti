@@ -19,7 +19,9 @@ for _LOWP_Row in [["open", "opens its window, browser and page in order"], ["aga
 	["paused", "delivers nothing during a pause"], ["nested", "never delivers one script inside another"],
 	["timer", "keeps a script whose timer was refused"], ["owner", "refuses a ready page without its delivery owner"],
 	["flush-paused", "remembers a page that became ready during a pause"], ["flush-stale", "ignores another window's readiness"],
-	["flush-interrupted", "keeps what changed while its words were read"], ["messages", "obeys the page's buttons"],
+	["flush-interrupted", "keeps what changed while its words were read"], ["place", "keeps its gap from the edges at every scale"],
+	["released", "releases what it replaced last"], ["fenced", "keeps a script whose page changed as it was taken"],
+	["committed", "changes the page's state in one piece"], ["messages", "obeys the page's buttons"],
 	["message-refused", "ignores a page that changed meanwhile"], ["presenter", "shows an update in its own window only"]]
 	Test("Ollama download window: " . _LOWP_Row[2] . " (ollama-window-session)",
 		_LOCH_Verdict.Bind(_LOWP_Row[1], "OllamaWV_FlushQueue", "ollama_window_session_body.ahk",

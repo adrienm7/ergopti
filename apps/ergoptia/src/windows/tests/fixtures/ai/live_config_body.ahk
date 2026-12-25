@@ -36,4 +36,11 @@ _LLCF_FirstReads() {
 }
 _LOCH_Case("reads", _LLCF_FirstReads)
 
+_LLCF_AtRest() {
+	global _LLM_Live
+	_LOCH_Equal(false, _LLM_Live["active"], "live mode is off until it is asked for")
+	_LOCH_Equal("|0", _LLM_Live["profile_id"] . "|" . _LLM_Live["num_predictions"], "with no prompt and no count")
+}
+_LOCH_Case("rest", _LLCF_AtRest)
+
 _LOCH_RunAll()

@@ -121,8 +121,10 @@ _LAOM_WriteRefusals() {
 	}
 	_LAOM_Published(_LAOM_Menu(), 0, NoAgent)
 	NoAgent(Root) {
+		global _LAOM_ROWS
 		AssertEqual(true, AiOffVariant_WriteSnapshot(), "the agent menu may be absent")
-		AssertFalse(InStr(FileRead(Root . "\menus.txt", "UTF-8"), "menu|agent"))
+		AssertEqual(StrLen(_LAOM_ROWS), StrLen(FileRead(Root . "\menus.txt", "UTF-8")) - InStr(FileRead(Root . "\menus.txt", "UTF-8"), "menu|") + 1,
+			"the file ends with the AI menu")
 		Refused := "the AI-off menu snapshot could not be written to " . Root . "\menus.txt"
 		for Stub in [[FSWrite, (*) => false], [FSAtomicMoveReplace, (*) => false]]
 			_LAOV_With([Stub], () => AssertContains(_LNQF_Refusal(AiOffVariant_WriteSnapshot), Refused))
@@ -188,6 +190,8 @@ _LAOM_Render() {
 		_LAOM_Shown(Target.Handle), "marks kept, dead rows greyed, a parent open only for a live row")
 	AssertEqual("On;Marked;More|Deep;More|Live;Dead|Inner;Last;", Asked, "each row is named by its path")
 	AssertEqual(0, TrayMenuHandleItemCount(AiOffVariant_RenderMenu([], Live).Handle))
+	AssertEqual("0 3 Grey`n0 16 More`n1 0 Live`n", _LAOM_Shown(AiOffVariant_RenderMenu([Row(0, 3, "Grey"), Row(0, 16, "More"), Row(1, 0, "Live")],
+		Live).Handle), "a greyed row carries no mark, and the last row may be a submenu's only one")
 	AssertEqual("A greyed AI-off menu row was invoked.", _LNQF_Refusal(_AiOffVariant_Inert.Bind("row", 1)))
 }
 Test("AI-off menus: the snapshot is shown greyed but for the live rows", _LAOM_Render)

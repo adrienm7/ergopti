@@ -15,6 +15,7 @@ global LLM_AGENT_MODES := ["off", "auto", "manual"]
 global AI_OFF_MF_GRAYED := 3
 global _LOGO_Snapshot := false
 global _LOGO_Rendered := []
+global _LOGO_Renders := 0
 
 class ConfigLeaf {
 	static AGENT_MODE := "agent_mode"
@@ -41,8 +42,8 @@ AiOffVariant_ReadSnapshot() {
 }
 
 AiOffVariant_RenderMenu(Rows, LiveFn) {
-	global _LOGO_Rendered
-	_LOGO_Rendered := [Rows, LiveFn]
+	global _LOGO_Rendered, _LOGO_Renders
+	_LOGO_Rendered := [Rows, LiveFn], _LOGO_Renders += 1
 	return "menu of " . Rows.Length
 }
 
@@ -122,8 +123,9 @@ _LOGO_Settings() {
 }
 
 _LOGO_Menus() {
-	global _LOGO_Rendered, _LLM_Menu, _LLM_Menu_Handle
+	global _LOGO_Rendered, _LOGO_Renders, _LLM_Menu, _LLM_Menu_Handle
 	_LOGO_Fresh(_LOGO_Recorded())
+	_LOGO_Renders := 0
 	LLM_Menu_Init(Map(), false)
 	_LOCH_Equal("read | stage <menu.llm.title> menu of 2", _LOCH_Take(), "the recorded menu is staged")
 	_LOCH_Equal(5, _LLM_Menu["n_predictions"])
@@ -134,6 +136,7 @@ _LOGO_Menus() {
 		_LOCH_Equal(0, _LOGO_Rendered[2].Call(Path), "another row is dead")
 	LLM_Menu_Init()
 	_LOCH_Equal("stage <menu.llm.title> menu of 2 | shortcuts follow | info LLM", _LOCH_Take(), "staged again without a new reading")
+	_LOCH_Equal(1, _LOGO_Renders, "nor a second menu")
 	_LOCH_Equal(false, LLM_Menu_ActivateRuntime(), "activated once")
 	_LOCH_Equal("", _LOCH_Take())
 	_LOGO_Fresh(_LOGO_Recorded(3))

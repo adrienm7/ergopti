@@ -188,6 +188,7 @@ _LAOV_Commit(Key, Value, Saves) {
 	global Features
 	Saved := Features["llm"], Steps := "", Update := 0
 	Commit(Path, Updates, Context, WriterFn, NotifyFn, PublishFn) {
+		AssertEqual("the AI-off variant's '" . Key . "' switch|0|0", Context . "|" . WriterFn . "|" . NotifyFn, "the save names its cause")
 		Update := Updates[1]
 		if Saves
 			PublishFn.Call()

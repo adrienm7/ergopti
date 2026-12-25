@@ -30,6 +30,10 @@ _LOWV_OpenOrder() {
 		. " | subscribe | seed window.__i18n_base='" . _LOWV_Url("/core/i18n/data/locales/")
 		. "';window._i18n_locale='fr';window.__ergopti_reading={};"
 		. " | navigate " . _LOWV_Url("/ui/download_window/index.html") . " | fill | focus 1 | timer -2000", _LOCH_Take())
+	_LOCH_Equal("Window position: w460 h420 " . Place . " (wa_r=1920 wa_b=1040 dpi=" . A_ScreenDPI . "). | i18n seed injected: base="
+		. _LOWV_Short(_LOWV_Url("/core/i18n/data/locales/")) . " locale=fr. | WebView navigating to: "
+		. _LOWV_Short(_LOWV_Url("/ui/download_window/index.html")) . ".", _LOWV_Join(_LOWV_Infos), "the opening tells what it does")
+	_LOCH_Equal(PageBackgroundOf(WebView_AppsAreDark()), _LOWV_Set.Window.BackColor, "the window has the page's colour")
 	_LOCH_Equal(21, _OllamaWV_Epoch)
 	_LOCH_Equal("0 0", _LOWV_Set.Window.MarginX . " " . _LOWV_Set.Window.MarginY)
 	_LOCH_Equal(true, InStr(FileExist(A_Args[1] . "\ergopti_ollama_wv_one"), "D") > 0, "the browser's profile folder is made")
@@ -52,6 +56,12 @@ _LOWV_OpenOrder() {
 	_LOCH_Take()
 	CloseBox()
 	_LOCH_Equal("", _LOCH_Take(), "a retired window's close box closes no other")
+}
+
+; The scaled window keeps its gap from both edges at every scale of the screen.
+_LOWV_Place() {
+	for Row in [[96, "x1450 y610"], [120, "x1335 y505"], [144, "x1220 y400"], [192, "x990 y190"]]
+		_LOCH_Equal("w460 h420 " . Row[2], _OllamaWV_Place(1920, 1040, Row[1]), Row[1] . " dots per inch")
 }
 
 _LOWV_ShowAgain() {
@@ -136,6 +146,14 @@ _LOWV_Closed() {
 	_LOCH_Equal("0 0 0 0", _OllamaWV_Ready . " " . _OllamaWV_Queue.Length . " " . _OllamaWV_PendingFlush . " " . _OllamaWV_Delivery)
 	OllamaWV_Close()
 	_LOCH_Equal("", _LOCH_Take(), "a closed window has nothing left to close")
+	; A page that became ready during a pause owes nothing once closed.
+	_LOWV_Open()
+	Suspend(true)
+	OllamaWV_FlushQueue()
+	Suspend(false)
+	OllamaWV_Close()
+	_LOCH_Equal(0, _OllamaWV_PendingFlush)
+	_LOCH_Take()
 	; A browser or a window that refuses still leaves no profile behind.
 	_LOWV_Open()
 	_LOWV_Set.Hooks["close"] := _LOWV_Throw
@@ -206,4 +224,49 @@ _LOWV_Locales() {
 	}
 	_LOCH_Equal(_LOWV_Url("/core/i18n/data/locales/"), OllamaWV_LocalesUrl())
 	_LOCH_Equal(_LOWV_Url("/ui/download_window/index.html"), OllamaWV_HtmlUrl())
+	_LOWV_RelativePage()
+}
+
+; A shared folder given from the working one still makes a whole address.
+_LOWV_RelativePage() {
+	global _SharedDir
+	Shared := _SharedDir, Folder := A_WorkingDir
+	Expected := OllamaWV_HtmlUrl()
+	try {
+		SetWorkingDir(A_Args[1])
+		_SharedDir := "shared"
+		_LOCH_Equal(Expected, OllamaWV_HtmlUrl())
+	} finally _SharedDir := Shared, SetWorkingDir(Folder)
+}
+
+/** Notes when it is released, and whether the thread could be interrupted then. */
+class _LOWV_Freed {
+	__New(Name) => this.Name := Name
+	__Delete() => _LOCH_Note(this.Name . " freed " . (A_IsCritical ? "too early" : "last"))
+}
+
+/** A detached owner is released once the native cleanup is over: its release may run anything. */
+_LOWV_Released() {
+	global _OllamaWV_Queue, _OllamaWV_PendingFlush, _OllamaWV_WebView
+	_LOWV_Open()
+	_OllamaWV_Queue := [_LOWV_Freed("queue")]
+	OllamaWV_Close()
+	_LOCH_Equal(_LOWV_Closing() . " | queue freed last", _LOCH_Take())
+	_LOWV_Open()
+	_OllamaWV_PendingFlush := _LOWV_Freed("debt")
+	OllamaWV_Close()
+	_LOCH_Equal(_LOWV_Closing() . " | debt freed last", _LOCH_Take())
+	_LOWV_Open()
+	_OllamaWV_WebView := _LOWV_Freed("view")
+	OllamaWV_Close()
+	_LOCH_Equal(_LOWV_Closing() . " | view freed last", _LOCH_Take())
+	for Name in ["queue", "debt"] {
+		_LOWV_Open()
+		if Name == "queue"
+			_OllamaWV_Queue := [_LOWV_Freed(Name)]
+		else
+			_OllamaWV_PendingFlush := _LOWV_Freed(Name)
+		OllamaWV_Create("ollama_install", "")
+		_LOCH_Equal(true, InStr(_LOCH_Take(), " | " . Name . " freed last") > 0, "the replaced " . Name)
+	}
 }
