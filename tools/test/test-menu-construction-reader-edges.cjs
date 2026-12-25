@@ -18,6 +18,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { shortcutConstructionReaderEvidence } = require('../lib/menu-row-availability.cjs');
 const { appPath, shared } = require('../lib/paths.cjs');
+const { gate, masker, servedBy } = require('./lib/served-loop-gate.cjs');
 
 const RECIPE = 'shortcut_extension_construction_ahk';
 const read = (file) => fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '');
@@ -99,23 +100,16 @@ for (const [key, list, why] of [
 // ======= 3/ The comment masker it borrows =======
 // ==============================
 
-const GATE = path.join(__dirname, 'test-ahk-loop-capture.cjs');
-const gate = read(GATE);
-const start = gate.indexOf('function codeLines(src) {');
-const masker = gate.slice(start, gate.indexOf('/**', start));
-/** The evidence with another text served as the loop gate. */
-function servedBy(text) {
-	const { readFileSync } = fs;
-	fs.readFileSync = (file, ...rest) =>
-		path.resolve(String(file)) === GATE ? text : readFileSync.call(fs, file, ...rest);
-	try {
-		return evidence();
-	} finally {
-		fs.readFileSync = readFileSync;
-	}
-}
-assert.notEqual(servedBy(`${masker}/** next */\n`), null, 'the masker opens the file');
-assert.equal(servedBy(`'use strict';\n${masker}\n\n`), null, 'no doc comment ends the masker');
-assert.equal(servedBy(gate.replace('function codeLines(', 'function other(')), null, 'renamed');
+assert.notEqual(servedBy(`${masker}/** next */\n`, evidence), null, 'the masker opens the file');
+assert.equal(
+	servedBy(`'use strict';\n${masker}\n\n`, evidence),
+	null,
+	'no doc comment ends the masker'
+);
+assert.equal(
+	servedBy(gate.replace('function codeLines(', 'function other('), evidence),
+	null,
+	'renamed'
+);
 
 console.log('menu construction reader edges: ok');

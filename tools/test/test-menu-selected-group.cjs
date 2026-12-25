@@ -16,6 +16,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { publishesSelectedMenuGroup } = require('../lib/menu-shared-delegation.cjs');
+const { gate, masker, servedBy } = require('./lib/served-loop-gate.cjs');
 
 const ROW = { type: 'group', id: 'g' };
 const CALL = 'MenuRenderer_GroupRow("s", "g", Menu)';
@@ -140,23 +141,16 @@ for (const receiver of ['x.', 'x:'])
 // ======= 4/ The comment masker it borrows =======
 // ==============================
 
-const GATE = path.join(__dirname, 'test-ahk-loop-capture.cjs');
-const gate = fs.readFileSync(GATE, 'utf8');
-const start = gate.indexOf('function codeLines(src) {');
-const masker = gate.slice(start, gate.indexOf('/**', start));
-/** The verdict with another text served as the loop gate. */
-function servedBy(text) {
-	const { readFileSync } = fs;
-	fs.readFileSync = (file, ...rest) =>
-		path.resolve(String(file)) === GATE ? text : readFileSync.call(fs, file, ...rest);
-	try {
-		return judge();
-	} finally {
-		fs.readFileSync = readFileSync;
-	}
-}
-assert.equal(servedBy(`${masker}/** next */\n`), true, 'the masker opens the file');
-assert.equal(servedBy(`'use strict';\n${masker}\n\n`), false, 'no doc comment ends the masker');
-assert.equal(servedBy(gate.replace('function codeLines(', 'function other(')), false, 'renamed');
+assert.equal(servedBy(`${masker}/** next */\n`, judge), true, 'the masker opens the file');
+assert.equal(
+	servedBy(`'use strict';\n${masker}\n\n`, judge),
+	false,
+	'no doc comment ends the masker'
+);
+assert.equal(
+	servedBy(gate.replace('function codeLines(', 'function other('), judge),
+	false,
+	'renamed'
+);
 
 console.log('menu selected group: ok');
