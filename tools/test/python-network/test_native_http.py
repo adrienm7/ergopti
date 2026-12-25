@@ -568,7 +568,8 @@ class ResponseTests(HTTPTestCase):
             self.script(terminal(reason, **more), status=74, **options)
             return self.refused(reason if reason in native.REASONS else "protocol", self.open)
 
-        self.diagnostic(end("offline"), stage="native_terminal", native_receipt_reason="offline")
+        for reason in ("offline", "protocol"):
+            self.diagnostic(end(reason), stage="native_terminal", native_receipt_reason=reason)
         self.diagnostic(
             end("proxy", "native_proxy_dictionary"),
             stage="native_proxy_dictionary",
