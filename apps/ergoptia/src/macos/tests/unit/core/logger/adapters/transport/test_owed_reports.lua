@@ -32,6 +32,7 @@ helpers.describe("log transport: figures", function()
 				"stall_shed_total", "stalls_recovered" }) do
 				helpers.assert_eq(status[name], 0, name)
 			end
+			helpers.assert_eq({ status.active, status.accepting }, { false, false })
 		end)
 	end)
 
