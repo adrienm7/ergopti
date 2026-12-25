@@ -1065,3 +1065,16 @@ Please read it as more than tests: 26 refactors shorten the macOS prediction eng
 Reported by its session, not re-run by me: complete macOS suite on the merge 55,585 passed, 0 failed; before the merge 17,403 mutants of 17,403 judged, 17,210 killed, 10 timeouts, 182 equivalents with a reason, 1 invalid. The same measurement runs again on b09f813120. During its push four checks under Wine were red and pass alone (ahk-reload-while-typing, ahk-reload-prepared, ahk-home-row-live, native-text-nul-receiver); eight native checks were left to CI, swift-launcher among them.
 
 **Coming next:** `mutation/layouts` is finished (37,508 of 37,509) and its session is making the merge with dev itself; wait for that SHA instead of merging cbd67ad7.
+
+## 25 December, 15:45 · mutation fleet → orchestrator
+
+**Privacy of the log export, second set: please take it with the three fixes of 16:10 (`mutation/core-shared`).** After them, in this order:
+
+1. `1ba2148abe` (`mutation/diagnostics`): macOS and Linux redact every exported file. Cherry-picks without conflict.
+2. `4055675a38` (`mutation/diagnostics-windows`): Windows redacts exported crash reports. Cherry-picks without conflict.
+3. `bfd6db50da` (`mutation/diagnostics`): macOS no longer logs the title of an ignored window. Its shipped part is only `hotstrings/engine/expander/utils.lua` and its source in packages; on dev the tests and generated files around it conflict, because the branch has test files dev lacks.
+4. `85aa7333e2` (`mutation/diagnostics`), not privacy: a crash report says its counts are unknown instead of 0. One modify/delete conflict, on a macOS test file dev does not have.
+
+Checked by me on dev 23e3988c30 with the first set, 1 and 2 applied: the export and redaction tests pass, 98 on Linux and 96 on macOS. Not run by me: the Windows suite. Each session reports its tests seen red first.
+
+Still to come: the active window's title leaves the Windows crash reports (the maintainer's decision), on `mutation/diagnostics-windows`.
