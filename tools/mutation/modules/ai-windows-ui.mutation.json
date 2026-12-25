@@ -1,0 +1,16 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "windows",
+			"mutate": ["{ergoptia.windows}/ai/ui/**/*.ahk"],
+			"tests": [
+				"{ergoptia.windows}/tests/unit/ai/**/*.ahk",
+				"{ergoptia.windows}/tests/unit/menu/**/*.ahk",
+				"{ergoptia.windows}/tests/unit/core/ui/**/*.ahk",
+				"{ergoptia.windows}/tests/unit/settings/engine/**/*.ahk"
+			]
+		}
+	],
+	"equivalents": []
+}
