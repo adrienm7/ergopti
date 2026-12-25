@@ -215,7 +215,9 @@ HotstringPrefixWatcherInit() {
 	LoggerSuccess("PrefixWatcher", "Watcher started (index build deferred off the boot path).")
 	; LLM bridge must attach to this InputHook — Ollama bootstrap often
 	; completes before we exist; honour a deferred start request here.
-	LLM_Menu_TryStartBridge()
+	; It does not exist when the driver runs without its AI.
+	if IsSet(LLM_Menu_TryStartBridge)
+		LLM_Menu_TryStartBridge()
 }
 
 ; Mouse clicks move the cursor to a position we cannot observe — the
