@@ -14,7 +14,8 @@
 --- 2. told() answers which levels were logged since the last call, so a case can
 ---    require that a failure was reported without pinning a sentence.
 --- 3. The whole run is a stub scope: modules and globals are put back, and a
----    task or timer still owned at the end fails the case.
+---    task or timer still owned at the end, or a call of a missing callback,
+---    fails the case.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
@@ -83,6 +84,14 @@ local function timer_api(world)
 	}
 end
 
+--- Notes a call of something else than a function: an assertion raised here would
+--- end inside the process runner, which reports a raising callback and goes on.
+--- @param world table
+--- @param call any
+local function note_uncallable(world, call)
+	if type(call) ~= "function" then world.uncallable = type(call) end
+end
+
 --- Builds a logger that keeps each line's level and checks it can be written.
 --- @param world table
 --- @return table logger
@@ -96,13 +105,13 @@ local function new_logger(world)
 	end
 	logger.callback = function(component, label, call, ...)
 		helpers.assert_eq(component, LOG, "a callback that raises is reported under this component")
-		helpers.assert_type(call, "function", "only a callback is called")
+		note_uncallable(world, call)
 		world.label, world.labels[label] = label, true
 		return xpcall(call, debug.traceback, ...)
 	end
 	logger.pcall = function(component, call, ...)
 		helpers.assert_eq(component, LOG, "a waiter that raises is reported under this component")
-		helpers.assert_type(call, "function", "only a waiter is called")
+		note_uncallable(world, call)
 		return pcall(call, ...)
 	end
 	return logger
@@ -183,6 +192,7 @@ function M.run(options, body)
 		end
 		blind(world)
 		body(require("layouts.engine.input_sources"), world)
+		helpers.assert_nil(world.uncallable, "only a callback or a waiter is called")
 		for _, task in ipairs(world.tasks) do helpers.assert_eq(task.live, false, "a child was left running") end
 		for _, timer in ipairs(world.timers) do helpers.assert_eq(timer.armed, false, "a timer was left armed") end
 	end)
