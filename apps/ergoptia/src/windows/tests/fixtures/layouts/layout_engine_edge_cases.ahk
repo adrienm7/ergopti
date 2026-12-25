@@ -89,6 +89,14 @@ _LE_edge_replies() {
 	Eq("", _UIA_CurrentSelectionContext()["ProcName"], "an unnamed context names no process")
 }
 
+_LE_edge_publish_serialized() {
+	global _SeenCritical := []
+	WIGetForegroundHwnd.DefineProp("Call", {call: (This) => (_SeenCritical.Push(A_IsCritical > 0), 11)})
+	Critical("Off")
+	_UIA_OnSelectionWorkerTerminal("ok", _LE_Ctx(), _LE_Reply("x"))
+	Eq("1", Join(_SeenCritical), "the live context is checked and published in one transaction")
+}
+
 _LE_edge_typing_gate() {
 	global _Requests, _UIA_SelectionCache, _Host, UIA_SELECTION_IDLE_REQUIRED_MS
 	UIA_SELECTION_IDLE_REQUIRED_MS := 0x7FFFFFFF
@@ -168,6 +176,13 @@ _LE_edge_roll_debug() {
 	global _Last := "a", _Debug := true
 	HashtagOrQuote(0)
 	Eq(true, InStr(Logged("debug:"), "section ''") > 0, "no roll section outside a bracket")
+}
+
+_LE_edge_held() {
+	global _Held := true
+	Critical("Off")
+	_RemapHeldEmit("SC010", "{Blind}a", "a")
+	Eq(true, Integer(StrSplit(Logged("hold:"), ":")[3]) > 0, "the key is taken and held in one transaction")
 }
 
 _LE_edge_lock() {
