@@ -143,7 +143,7 @@ test('a link of a file leads to a page, a section or the repository', async () =
 		['add.md', '/base/docs/add'],
 		['../../apps/app/', '/base/docs/app'],
 		['../../apps/app', '/base/docs/app'],
-		['../../apps/app/README.md#a', '/base/docs/app'],
+		['../../apps/app/README.md#a', '/base/docs/app#a'],
 		['../../packages/pkg', '/base/dev/pkg'],
 		['../../packages/pkg/README.md', '/base/dev/pkg'],
 		['../httpx.md', `${BLOB}/docs/httpx.md`],
