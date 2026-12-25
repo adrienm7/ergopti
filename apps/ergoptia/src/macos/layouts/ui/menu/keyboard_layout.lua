@@ -106,7 +106,6 @@ local SYSTEM_LAYOUTS_DIR   = install.SYSTEM_LAYOUTS_DIR
 local extract_ergopti_version       = input_sources.extract_ergopti_version
 local format_ergopti_display        = input_sources.format_ergopti_display
 local parse_active_layouts          = input_sources.parse_active_layouts
-local compute_active_layouts_fast   = input_sources.compute_active_layouts_fast
 local refresh_active_layouts_async  = input_sources.refresh_active_layouts_async
 local list_active_keyboard_layouts  = input_sources.list_active_keyboard_layouts
 local set_input_source_async        = input_sources.set_input_source_async
@@ -131,10 +130,9 @@ local resolve_installed_ergopti_version = input_sources.resolve_installed_ergopt
 --- we wait POST_INSTALL_REFRESH_DELAY seconds before refreshing.
 --- @param update_menu function|nil Callback that rebuilds the menu structure.
 local function schedule_menu_refresh(update_menu)
-	if type(update_menu) ~= "function" then return false end
-	return DeferredWork.after(POST_INSTALL_REFRESH_DELAY,
-		update_menu,
-		"menu_keyboard_layout.refresh")
+	if type(update_menu) == "function" then
+		DeferredWork.after(POST_INSTALL_REFRESH_DELAY, update_menu, "menu_keyboard_layout.refresh")
+	end
 end
 
 --- Defers `fn` so it runs AFTER the current menu-click handler has unwound.
@@ -146,7 +144,6 @@ end
 --- to return before the TIS mutation is dispatched.
 --- @param fn function The TIS-touching callback to defer.
 local function defer_tis_call(fn)
-	if type(fn) ~= "function" then return false end
 	return DeferredWork.after(TIS_CALL_DELAY,
 		fn,
 		"menu_keyboard_layout.tis_call")
@@ -243,9 +240,8 @@ function M.build(ctx)
 		Logger.error(LOG, "Manifest renderer unavailable — the layout list is not rendered.")
 		return nil
 	end
-	local function redraw()
-		if type(update_menu) == "function" then pcall(update_menu) end
-	end
+	-- Without a redraw port, the protected call simply fails.
+	local function redraw() pcall(update_menu) end
 	--- Redeploys the remapper's rules now rather than at the next unrelated change.
 	--- @param what string The change that is waiting, for the log.
 	local function redeploy_remapper(what)
@@ -465,7 +461,7 @@ function M.build(ctx)
 		Logger.info(LOG, "Menubar icon set to %s.", tostring(variant))
 		-- refresh_icon comes from ui.menu.init through ctx: a require() round-trip
 		-- could re-enter that module while it is still initialising.
-		if type(refresh_icon) == "function" then pcall(refresh_icon) end
+		pcall(refresh_icon)
 		redraw()
 		return true
 	end
@@ -716,7 +712,6 @@ M._migrate_legacy_id       = migrate_legacy_id
 -- Latency / cache test hooks — let the suite assert the menu-open path stays
 -- subprocess-free and that the async probe still parses HIToolbox output.
 M._parse_active_layouts         = parse_active_layouts
-M._compute_active_layouts_fast  = compute_active_layouts_fast
 M._list_active_keyboard_layouts = list_active_keyboard_layouts
 M._refresh_active_layouts_async = refresh_active_layouts_async
 M._set_active_layouts_cache     = input_sources.set_active_layouts_cache
@@ -735,7 +730,7 @@ end
 --- @return boolean accepted True for an immediate switch or committed fallback child.
 function M.set_layout_by_kl_name_async(kl_name, on_done)
 	if type(kl_name) ~= "string" or kl_name == "" then
-		if type(on_done) == "function" then pcall(on_done, false, nil, "invalid_name") end
+		pcall(on_done, false, nil, "invalid_name") -- Nobody to answer: the call simply fails.
 		return false
 	end
 	-- Resolve the localised display name from the live record list so
@@ -811,7 +806,7 @@ function M.capture_scope(state, source)
 	local result = {}
 	local Preferences = require("settings.engine.preferences.preferences")
 	for _, row in ipairs(Manifest.scope_operations("keyboard_layout", "clear")) do
-		local key = assert(Preferences.flat_key_for(row.section .. "." .. row.key), "layout preference owner missing")
+		local key = assert(Preferences.flat_key_for(row.section .. "." .. row.key))
 		result[#result + 1] = { key = key, value = state[key] }
 	end
 	return result
@@ -831,7 +826,7 @@ function M.apply_scope(state, rows)
 	for _, row in ipairs(rows) do
 		local path = row.section .. "." .. row.key
 		assert(allowed[path], "unexpected layout scope field: " .. path)
-		local key = assert(Preferences.flat_key_for(path), "layout preference owner missing")
+		local key = assert(Preferences.flat_key_for(path))
 		local value = row.value
 		if row.delete then value = Manifest.default_for(path) end
 		values[#values + 1] = { key = key, value = value }

@@ -142,6 +142,31 @@ helpers.describe("keyboard layout menu: its commands", function()
 		end)
 	end)
 
+	helpers.it("draws nothing without a renderer that can build, and says so", function()
+		local name = "menu.engine.manifest_menu"
+		for label, loaded in pairs({ unbuilt = {}, unloadable = false }) do
+			Ports.with_menu(function(world)
+				local real, preload = package.loaded[name], package.preload[name]
+				package.loaded[name] = loaded or nil
+				package.preload[name] = function() error("no renderer") end
+				local ok, menu = pcall(world.build)
+				package.loaded[name], package.preload[name] = real, preload
+				helpers.assert_eq({ ok, menu, world.errors }, { true, nil, 1 }, label)
+			end)
+		end
+	end)
+
+	helpers.it("builds without a context, and hands the renderer all of one it has", function()
+		Ports.with_menu(function(world)
+			world.build()
+			helpers.assert_eq(world.layout.build().submenu, { "submenu" })
+			local ctx = world.context_of()
+			ctx.extra = "kept"
+			world.build(ctx)
+			helpers.assert_eq(world.context.extra, "kept")
+		end)
+	end)
+
 	helpers.it("answers nothing to a missing state without storing", function()
 		Ports.with_menu(function(world)
 			world.build({})
@@ -149,6 +174,8 @@ helpers.describe("keyboard layout menu: its commands", function()
 			helpers.assert_eq(world.context.commands[keys().COMMAND.VIRTUAL_KEYBOARD]("iso"), false)
 			helpers.assert_nil(world.context.state_getters[keys().KEY.UI_MENUBAR_ICON]())
 			helpers.assert_eq(world.providers.layout_switching(), {})
+			world.providers.number_row_policy()
+			helpers.assert_eq(Ports.calls(world, "native_rows")[1].n, 2, "no choice to read or store")
 		end)
 	end)
 end)

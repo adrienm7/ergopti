@@ -85,10 +85,12 @@ helpers.describe("keyboard layout menu: what the game rows are handed", function
 			local set = Ports.calls(world, "set_game_keys")[1]
 			helpers.assert_eq({ set[1], set[2] }, { "org.example.game", "layout" })
 			helpers.assert_eq({ #Ports.calls(world, "chat_reload"), #world.deploys, world.errors }, { 1, 1, 0 })
+			helpers.assert_eq(#Ports.calls(world, "reload"), 1, "the emulation reads the game too")
 			world.deploys[1](false, "busy")
 			world.committed = false
 			rows.choose_app("layout")
 			helpers.assert_eq({ #Ports.calls(world, "chat_reload"), #world.deploys }, { 1, 1 })
+			helpers.assert_eq(Ports.calls(world, "notify")[1][1], t("menu.layout.emulation_not_saved"))
 		end)
 		Ports.with_menu(function(world)
 			game_rows(world, with_remapper(world, true)).choose_app("layout")
@@ -114,6 +116,8 @@ helpers.describe("keyboard layout menu: the chat keys", function()
 				:gsub("{1}", "Sample game"):gsub("{2}", "[defaults]")))
 			local set = Ports.calls(world, "set_chat")[1]
 			helpers.assert_eq({ set[1], set[2] }, { "org.example.game", "codes:enter" })
+			helpers.assert_eq(#Ports.calls(world, "info"), 1)
+			helpers.assert_contains(Ports.calls(world, "info")[1][1], "[codes:enter]")
 			helpers.assert_eq(#Ports.calls(world, "chat_reload"), 1)
 			helpers.assert_eq(world.deferred[#world.deferred].name, "menu_keyboard_layout.refresh")
 		end)
@@ -135,6 +139,7 @@ helpers.describe("keyboard layout menu: the chat keys", function()
 			edit(world, { { t("button.ok"), "  " } })
 			local set = Ports.calls(world, "set_chat")[1]
 			helpers.assert_eq({ set[1], set[2] }, { "org.example.game", nil })
+			helpers.assert_contains(Ports.calls(world, "info")[1][1], "default")
 		end)
 	end)
 
