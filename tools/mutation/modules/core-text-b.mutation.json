@@ -98,6 +98,174 @@
 			"original": "1",
 			"replacement": "2",
 			"reason": "What follows the first character is only read for a sigma that has a cased character before it, which the first character never has."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/toml_codec/line_breaks.lua",
+			"source": "if not text:find(\"\\r\") then return text end",
+			"original": "not text:find(\"\\r\")",
+			"replacement": "false",
+			"reason": "The early return only spares the work: a text without a carriage return goes through both replacements unchanged."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/toml_codec/line_breaks.lua",
+			"source": "if not text:find(\"\\r\") then return text end",
+			"original": "\"\\r\"",
+			"replacement": "\"\"",
+			"reason": "The early return only spares the work: a text without a carriage return goes through both replacements unchanged."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/toml_codec/line_breaks.lua",
+			"source": "if not text or not text:find(\"\\r\") then return text end",
+			"original": "\"\\r\"",
+			"replacement": "\"\"",
+			"reason": "The early return only spares the work: a line without a carriage return is split into itself."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/toml_codec/reader.lua",
+			"source": "local j = s:find('[\\\\\"]', i + 3)",
+			"original": "'[\\\\\"]'",
+			"replacement": "\"\"",
+			"reason": "The first search then stops at the first character of the text, which the loop handles like any other before it searches with the real pattern: one more step, the same result."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/toml_codec/reader.lua",
+			"source": "return s:find(\"%S\", i) or (#s + 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Every index past the end reads as the empty string and ends every loop, so one or two past the end cannot be told apart."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/toml_codec/reader.lua",
+			"source": "while i <= #s do",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "At the last index the only character left is the bracket or nothing: the loop's own exit and the next test give the same result, since a value that never closes is refused before it is parsed."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/toml_codec/reader.lua",
+			"source": "return PARSE_ERROR",
+			"original": "PARSE_ERROR",
+			"replacement": "nil",
+			"reason": "The caller then iterates over nil, which raises inside parse_lines' pcall: the document is refused with the same empty result."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/toml_codec/reader.lua",
+			"source": "if trigger == nil then return PARSE_ERROR end",
+			"original": "trigger == nil",
+			"replacement": "false",
+			"reason": "A nil trigger ends in a refusal all the same: the missing index finds no equals sign, the plain-value reader meets the damaged key, or claiming a nil name raises inside the pcall."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/toml_codec/reader.lua",
+			"source": "if trigger == nil then return PARSE_ERROR end",
+			"original": "PARSE_ERROR",
+			"replacement": "nil",
+			"reason": "A nil entry sends the same line to parse_kv_value, which meets the same damaged string and returns PARSE_ERROR: the document is refused either way."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/toml_codec/reader.lua",
+			"source": "if output == nil then return PARSE_ERROR end",
+			"original": "PARSE_ERROR",
+			"replacement": "nil",
+			"reason": "A nil entry sends the same line to parse_kv_value, which meets the same damaged string and returns PARSE_ERROR: the document is refused either way."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/toml_codec/reader.lua",
+			"source": "while i <= #line do",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "A member needs a key, an equals sign and a value, so the pattern cannot match from the last character: both versions end the table there."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/toml_codec/reader.lua",
+			"source": "i = line:find(\"[,}]\", i) or (#line + 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Reached only when no separator is left: the value then runs to the end of the line and no member can follow; the slice up to one past the end is the same text."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/toml_codec/reader.lua",
+			"source": "while i <= #s and s:sub(i, i):match(\"[%w_%-]\") do i = i + 1 end",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "The last character of the line is never part of a member's key that is followed by an equals sign, so a table cut there is refused in both versions."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/toml_codec/reader.lua",
+			"source": "while k <= #s do",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "The table is closed before it is parsed, so its brace stops the number before the last index matters; without one the table is not returned in either version."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/toml_codec/reader.lua",
+			"source": "if cc:match(\"[%s,}]\") or cc == \"#\" then break end",
+			"original": "\"#\"",
+			"replacement": "\"\"",
+			"reason": "A hash outside a string starts a comment that hides the closing brace; comments of spanning values are already removed, so none reaches a number, and a token holding one is no number in either version."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/toml_codec/reader.lua",
+			"source": "while j <= #line and line:sub(j, j):match(\"[%w_%-]\") do j = j + 1 end",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "Only a line made of one bare word differs: no equals sign follows the shorter key either, so nothing is returned."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/toml_codec/reader.lua",
+			"source": "if #value_lines > 0 or value_depth > 0 or value_quote ~= nil then",
+			"original": "#value_lines > 0 or value_depth > 0 or value_quote ~= nil",
+			"replacement": "true",
+			"reason": "A line that opens no value is then joined alone, which gives the same line without its comment: every reader of a one-line value stops before a comment anyway."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/toml_codec/reader.lua",
+			"source": "if #value_lines > 0 or value_depth > 0 or value_quote ~= nil then",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "A line that opens no value is then joined alone, which gives the same line without its comment: every reader of a one-line value stops before a comment anyway."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/toml_codec/reader.lua",
+			"source": "local _, _, comment_offset = RecordScanner.advance(line, 0, nil)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Only the comment offset is kept, and it does not depend on the starting depth."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/toml_codec/reader.lua",
+			"source": "if key then",
+			"original": "key",
+			"replacement": "true",
+			"reason": "With a nil key none of the comparisons below holds, so nothing is written."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/toml_codec/reader.lua",
+			"source": "if entry == PARSE_ERROR then",
+			"original": "entry == PARSE_ERROR",
+			"replacement": "false",
+			"reason": "Without this refusal the nil value is indexed or used as a key, which raises inside parse_lines' pcall: the document is refused with the same empty result."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/toml_codec/reader.lua",
+			"source": "local read_ok, source = false, nil",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The next test also needs a text source, and source stays nil when the hook is not called."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/toml_codec/reader.lua",
+			"source": "if type(read_snapshot) == \"function\" then read_ok, source = pcall(read_snapshot, path, source_identity) end",
+			"original": "type(read_snapshot) == \"function\"",
+			"replacement": "true",
+			"reason": "pcall of a value that is not a function returns false, as read_ok already is."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/toml_codec/reader.lua",
+			"source": "if type(index) == \"number\" and index > last then last = index end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "An equal index assigns the value last already holds."
 		}
 	]
 }
