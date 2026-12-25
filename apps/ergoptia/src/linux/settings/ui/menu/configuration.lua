@@ -13,9 +13,8 @@ local M = {}
 local Logger = require("core.logger.engine.shim")
 local COMMAND = require("settings.engine.keys").COMMAND
 local ParentSource = require("menu.engine.frames.parent_source")
--- A load failure leaves the error text here, which the parent admission
--- refuses like any value that is not a renderer.
-local renderer_loaded, ManifestMenu = pcall(require, "menu.engine.manifest_menu")
+local ok_mm, ManifestMenu = pcall(require, "menu.engine.manifest_menu")
+if not ok_mm or type(ManifestMenu) ~= "table" then ManifestMenu = nil end
 
 local _fill = require("menu.ui.builder.dialogs")._fill
 local show_error = require("menu.ui.builder.dialogs").show_error

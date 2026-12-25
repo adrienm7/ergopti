@@ -648,6 +648,27 @@
 			"original": "\"native logger setter refused\"",
 			"replacement": "\"\"",
 			"reason": "publish is only called under pcall by the scope owner, which discards the raised text."
+		},
+		{
+			"file": "{ergoptia.linux}/settings/ui/menu/configuration.lua",
+			"source": "if not ok_mm or type(ManifestMenu) ~= \"table\" then ManifestMenu = nil end",
+			"original": "not ok_mm or type(ManifestMenu) ~= \"table\"",
+			"replacement": "false",
+			"reason": "The guard stays in the form the menu composer shares between parts; a value that is no renderer is refused by the parent admission with or without it. Tried: a renderer that raises on load, or returns a string, a boolean, a number or an empty table; same menu rows."
+		},
+		{
+			"file": "{ergoptia.linux}/settings/ui/menu/configuration.lua",
+			"source": "if not ok_mm or type(ManifestMenu) ~= \"table\" then ManifestMenu = nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The guard stays in the form the menu composer shares between parts; a value that is no renderer is refused by the parent admission with or without it. Tried: a renderer that raises on load, or returns a string, a boolean, a number or an empty table; same menu rows."
+		},
+		{
+			"file": "{ergoptia.linux}/settings/ui/menu/configuration.lua",
+			"source": "if not ok_mm or type(ManifestMenu) ~= \"table\" then ManifestMenu = nil end",
+			"original": "\"table\"",
+			"replacement": "\"\"",
+			"reason": "The guard stays in the form the menu composer shares between parts; a value that is no renderer is refused by the parent admission with or without it. Tried: a renderer that raises on load, or returns a string, a boolean, a number or an empty table; same menu rows."
 		}
 	]
 }
