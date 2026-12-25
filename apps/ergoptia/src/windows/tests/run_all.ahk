@@ -733,6 +733,12 @@ InstallSendNoOps()
 #Include unit/settings/engine/persistence/test_snapshot_inline_records.ahk
 #Include unit/settings/engine/persistence/test_snapshot_obsolete_parent.ahk
 #Include unit/settings/engine/persistence/test_snapshot_equal.ahk
+#Include unit/settings/engine/test_io_commit.ahk
+#Include unit/settings/engine/test_io_commit_plan.ahk
+#Include unit/settings/engine/test_io_writer.ahk
+#Include unit/settings/engine/test_io_save_queue.ahk
+#Include unit/settings/engine/test_io_collection.ahk
+#Include unit/settings/engine/test_io_script_shortcuts.ahk
 #Include unit/settings/engine/persistence/test_neutral_config_manifest.ahk
 #Include unit/test_config_scope_manifest.ahk
 #Include unit/settings/engine/scope/test_menus.ahk
