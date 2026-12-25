@@ -88,12 +88,12 @@ helpers.describe("owned runtime manifest: what ships", function()
 
 	helpers.it("pins the artifact of the green hosted build, under its release tag", function()
 		local runtime = shipped().runtime
-		helpers.assert_eq(runtime.version, "16.3.0-ergoptia.9")
-		helpers.assert_eq(runtime.file_name, "Ergoptia-Remap-Runtime-16.3.0-ergoptia.9.tar.gz")
+		helpers.assert_eq(runtime.version, "16.3.0-ergoptia.11")
+		helpers.assert_eq(runtime.file_name, "Ergoptia-Remap-Runtime-16.3.0-ergoptia.11.tar.gz")
 		helpers.assert_eq(runtime.source_url, "https://github.com/adrienm7/ergopti/releases/download/"
-			.. "remap-runtime-v16.3.0-ergoptia.9/Ergoptia-Remap-Runtime-16.3.0-ergoptia.9.tar.gz")
-		helpers.assert_eq(runtime.sha256, "2a04e9859d725b7e8ea6f64e41f08a0a7a66ffb0661a57e290a65f79e8fe17cc")
-		helpers.assert_eq(runtime.size, 12415117)
+			.. "remap-runtime-v16.3.0-ergoptia.11/Ergoptia-Remap-Runtime-16.3.0-ergoptia.11.tar.gz")
+		helpers.assert_eq(runtime.sha256, "945b317afb42a54aa72f99af84b717398781f54cebb50ad82d7b2208a1af7f4b")
+		helpers.assert_eq(runtime.size, 12444330)
 	end)
 
 	helpers.it("pins the capture to the launcher signed by the stable identity", function()
