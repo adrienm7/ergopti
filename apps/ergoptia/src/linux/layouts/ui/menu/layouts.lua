@@ -90,7 +90,7 @@ local function vision_port(app, vision_settings, changed)
 end
 
 local function _build_layouts(ctx)
-	local receive = ManifestMenu.group_receiver("top_level", "keyboard_layout")
+	local receive = ManifestMenu and ManifestMenu.group_receiver("top_level", "keyboard_layout")
 	if not receive then return nil end
 	local current = ctx.layout or "qwerty"
 	local on_change = ctx.on_layout_change
