@@ -135,6 +135,7 @@ try {
 			links.map((link) => `${link}: no such file`),
 			'only whole lines open and close a block'
 		);
+	assert.deepEqual(dead('[a]`b`(none)'), [], 'code between two parts joins no link');
 	assert.deepEqual(dead('No link.', { homepage: `${SITE}/none`, bugs: `${REPO}/none` }), [
 		`${SITE}/none: no such page of the site`,
 		`${REPO}/none: no such file of the repository on main`
@@ -157,7 +158,7 @@ try {
 assert.equal(Links.isSitePage('/'), true);
 assert.equal(Links.isSitePage('/404'), true, 'a page without a language');
 assert.equal(
-	Links.isSitePage('/app/text-expansion/entries.json'),
+	Links.isSitePage(`/${require('#products').name('app', 'slug')}/text-expansion/entries.json`),
 	false,
 	'a folder that serves data is no page'
 );

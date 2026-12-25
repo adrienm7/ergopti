@@ -45,6 +45,8 @@ const LUA = {
 		['sy', '2', 7, 8],
 		['sy', '3', 8, 9]
 	],
+	// A text that never ends still reads its escape on the last character.
+	'"a\\"': [['st', 'a"', 0, 4]],
 	'a:b': [
 		['id', 'a', 0, 1],
 		['sy', ':', 1, 2],
