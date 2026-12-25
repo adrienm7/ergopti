@@ -6,4 +6,6 @@
 --- Test modules added for keyboard layouts.
 --- ==============================================================================
 
-return {}
+return {
+	"tests.unit.layouts.adapters.test_group_worker_without_display",
+}

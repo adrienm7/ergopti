@@ -6,4 +6,6 @@
 --- Test modules added for platform adapters.
 --- ==============================================================================
 
-return {}
+return {
+	"tests.unit.platform.focus.compositor_focus.test_worker_null_pointers",
+}

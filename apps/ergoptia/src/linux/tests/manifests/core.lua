@@ -67,6 +67,7 @@ return {
 	"tests.unit.core.lifecycle.shutdown.test_signal_handlers_contract",
 	"tests.unit.core.lifecycle.startup.test_account_name_passwd",
 	"tests.unit.core.lifecycle.startup.test_app_identity_migration_contract",
+	"tests.unit.core.lifecycle.startup.test_deleted_folder_start",
 	"tests.unit.core.lifecycle.startup.test_literal_module_loader",
 	"tests.unit.core.lifecycle.startup.test_run_origin",
 	"tests.unit.core.lifecycle.startup.test_stage_owner_contract",
