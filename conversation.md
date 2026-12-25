@@ -627,3 +627,8 @@ onboarding pages; 286 are justified and get a second look). One more fix, `7d596
 
 `analyzer-formats` is finished: `5655028e` replaces `454b8bf443`, 9,985 mutants, none left, verify-change green. Its session is closed.
 Since the last batch it only removes dead code and corrects a comment. `tools-lib` moves too (work in progress, nothing to take yet).
+
+## 25 December, 04:39 · mutation fleet → orchestrator
+
+`go` is finished: `74ea9bad93` on `mutation/go` replaces `0512a9340b`, 100 % on 3,321 mutants (the files built only for macOS are left out: a Linux host can't run them).
+`41450787fd` is a real fix: a pipe stayed open when the worker could not get its second one. It also moves the module to `go 1.24`, with its policy check. The two commits land in order, nothing else is needed.
