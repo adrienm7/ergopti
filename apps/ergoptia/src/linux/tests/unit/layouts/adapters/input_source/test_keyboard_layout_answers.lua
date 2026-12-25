@@ -81,7 +81,14 @@ local function plans()
 			local plan, missing, receipt = layout.plan(text)
 			helpers.assert_eq({ plan, missing, receipt }, {}, tostring(text))
 		end
-		helpers.assert_eq(select("#", layout.plan(nil)), 2)
+		helpers.assert_eq({ layout.plan(nil) }, {})
+	end)
+
+	helpers.it("types a character two keys share on the lowest key of the lowest level", function()
+		local shared = {}
+		for index = 1, 12 do shared[index] = "[ a, b ]" end
+		local built = fresh().build(keymap((table.unpack or unpack)(shared)))
+		helpers.assert_eq({ built.a.keycode, built.b.keycode, built.b.level }, { 16, 16, 2 })
 	end)
 
 	helpers.it("forgets a plan its caller forgot", function()
