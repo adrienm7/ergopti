@@ -1746,6 +1746,14 @@
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-ci-linux-install-matrix.cjs"],
 			"repro": "npm run test:ci-linux-install-matrix"
+		},
+		{
+			"id": "tools-ci-github-api-limits",
+			"ordinal": 1125,
+			"name": "the CI GitHub reader keeps its pauses, its request and its size limit",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-github-api-read-limits.cjs"],
+			"repro": "npm run test:github-api-read-limits"
 		}
 	]
 }
