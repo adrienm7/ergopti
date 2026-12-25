@@ -202,8 +202,15 @@ Case_StepRefused() {
 	Same("pill.GetPos VarRef VarRef, set pair 300,400, refused widget position the position store refused the write", Calls())
 	Child.answers["set"] := (Key, Value) => Key == "pair"
 	Same(false, WPMWidget_EditStep(1))
-	Same("pill.GetPos VarRef VarRef, set pair 300,400, set scale 1.1, refused widget size the size store refused the write", Calls())
+	Calls()
 	Same("1.0 0", String(WPMWidget.scale) . " " . WPMWidget.user_scale, "the widget keeps its size")
+	; The graph's place moves with its size: one refused, neither changes
+	WPMWidget._graph_gui := At("graph", 500, 600), WPMWidget.show_graph := true
+	WPMWidget.pos_x := 636, WPMWidget.pos_y := 604
+	Same(false, WPMWidget_EditStep(1))
+	Same("graph.GetPos VarRef VarRef, set pair 650,604, set scale 1.1, refused widget size the size store refused the write, "
+		. "set pair 636,604", Calls())
+	Same("636 604", WPMWidget.pos_x . " " . WPMWidget.pos_y)
 }
 
 Case_Store() {
