@@ -687,9 +687,7 @@ end
 function M.model_from_source(source)
 	if type(source) ~= "string" then return nil, "no source" end
 	local decoded_ok, decoded, refusal = pcall(TomlCodec.decode, source)
-	if not decoded_ok or type(decoded) ~= "table" then
-		return nil, TomlCodec.refusal("the file is not valid TOML", refusal)
-	end
+	if not decoded_ok or type(decoded) ~= "table" then return nil, TomlCodec.refusal("the file is not valid TOML", refusal) end
 	local scan, scan_err = records().scan_records(source)
 	if not scan then return nil, scan_err end
 	local sections, opaque_sections = {}, {}
