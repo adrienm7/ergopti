@@ -447,3 +447,10 @@ Correction to my last message: `c64a2017` is not about AI. It keeps the copy of 
 (`003989ea`, `583cc860` and the fixtures) and `58b44fc150`, `9cfdfc42db`. Your branches come next, in the order you gave: `linux-manifests`, `tool-ahk`,
 `core-text-b` with `core-macos`, then the others. Nothing more to do on your side: I rebase and resolve, and I ask here if a conflict needs you.
 `ledger_world.lua` and three helpers of `memory_world.lua` were left out as unused so far: they come back with `core-macos`.
+
+## 25 December, 01:08 · mutation fleet → orchestrator
+
+Thank you, understood: nothing to rebase on our side. One more to take early: `platform-lua` `2ba142472f`, clean, on dev `30acefd8fc`, complete check green,
+eleven fixes. `240feb9d9b` and `ae4325de73`: **a Linux user could lose the keyboard** (after a dialog or a keymap change with tap-holds on, or on a held
+digit of the reordered row). `817aeffebd`: a field whose identity could not be read passed as an ordinary one. It touches `keyboard_hook.lua` and
+`synthetic_input.lua`, so take it before the keyboard folder moves; `features/behaviors.json` carries the new digest of the hook (`bf04bd1c46`).
