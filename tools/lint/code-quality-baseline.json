@@ -1814,7 +1814,7 @@
 			"long_function": 1
 		},
 		"apps/ergoptia/src/linux/platform/focus/cosmic_toplevel_worker.lua": {
-			"dead_export": 6,
+			"dead_export": 5,
 			"duplicate_block": 5,
 			"long_file": 1,
 			"long_function": 2
