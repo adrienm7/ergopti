@@ -258,6 +258,15 @@ _HWL_SectionOrder() {
 }
 Test("hotstring window lists: sections follow the order the file gives (hotstring-window-lists)", _HWL_SectionOrder)
 
+; A section added by hand, which the order of the file does not name, is shown
+; too: its delay and colour are set there, and « reset all » reaches it.
+_HWL_UnlistedSections() {
+	Listed := '[_meta]`nsections_order = ["two", "-", "one"]`n'
+	AssertEqual("two=two;one=one;new=new;last=last;", _HWL_Sections(Listed . "[[one]]`n[[new]]`n[[two]]`n[[last]]"), "after the others, in the order of the file")
+	AssertEqual("one=one;new=new;", _HWL_Sections('[_meta]`nsections_order = ["one", "one"]`n[[new]]`n[[one]]'), "each once")
+}
+Test("hotstring window lists: a section the order does not name is shown last (section-missing-from-order)", _HWL_UnlistedSections)
+
 _HWL_SectionSource() {
 	Body(Folder) {
 		global ScriptInformation

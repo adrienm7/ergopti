@@ -408,26 +408,21 @@ _HCW_GetSections(Entry, ReadFn := ReadTomlFile) {
 		}
 	}
 
-	Order := []
-	if (SectionsOrderRaw != "") {
-		Ordered := Map()
-		Pos := 1
-		while (RegExMatch(SectionsOrderRaw, '"([^"]*)"', &Tok, Pos)) {
-			TokenLower := StrLower(Tok[1])
-			if (TokenLower != "-" and Seen.Has(TokenLower)) {
-				Order.Push(TokenLower)
-				Ordered[TokenLower] := true
-			}
-			Pos := Tok.Pos + Tok.Len
+	; The order the file gives, then every section it does not name (one added by
+	; hand, one an extension binds), as the shared reader of macOS and Linux lists them.
+	Order := [], Ordered := Map()
+	Pos := 1
+	while (RegExMatch(SectionsOrderRaw, '"([^"]*)"', &Tok, Pos)) {
+		TokenLower := StrLower(Tok[1])
+		if (Seen.Has(TokenLower) and !Ordered.Has(TokenLower)) {
+			Order.Push(TokenLower)
+			Ordered[TokenLower] := true
 		}
-		; A bound section the category's own order does not name goes last.
-		for Section, _ in Bound {
-			if Seen.Has(Section) and !Ordered.Has(Section)
-				Order.Push(Section)
-		}
+		Pos := Tok.Pos + Tok.Len
 	}
-	if (Order.Length == 0) {
-		Order := SectionsOrder
+	for Section in SectionsOrder {
+		if !Ordered.Has(Section)
+			Order.Push(Section)
 	}
 	for _, Name in Order {
 		Title := Descs.Has(Name) ? Descs[Name] : Name
