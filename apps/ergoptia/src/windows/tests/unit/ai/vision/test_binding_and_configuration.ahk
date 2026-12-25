@@ -159,14 +159,23 @@ _LVBC_AnswerRefusals() {
 		}
 		AssertEqual("", _LVBC_Verdict(_LVBC_Config(Key, [Good, Good])), Key . ": several entries")
 	}
-	for Key in ["screen_tag", "max_image_edge", "default_models", "answers", "error_answers"] {
+	; What is absent is refused with the same words as what is wrong.
+	for Key, Needed in Map("screen_tag", "a non-empty string", "answer_tag", "a non-empty string", "image_mime", "a non-empty string",
+			"read_prompt", "a non-empty string", "max_image_edge", "a positive integer", "read_max_tokens", "a positive integer",
+			"answer_max_tokens", "a positive integer", "default_models", "an object", "answers", "a non-empty array",
+			"error_answers", "a non-empty array") {
 		Config := _LVBC_Config()
 		Config.Delete(Key)
-		AssertTrue(_LVBC_Verdict(Config) != "", "a file without " . Key . " is refused")
+		AssertEqual("v.json: " . Key . " must be " . Needed . ".", _LVBC_Verdict(Config), "a file without " . Key)
 	}
-	AssertTrue(_LVBC_Verdict(_LVBC_Config("answers", [Map("id", "a")])) != "", "so is an answer without a prompt")
+	for Entry in [Map("id", "a"), Map("prompt", "P")]
+		AssertEqual("v.json: every entry of answers needs an id and a prompt.", _LVBC_Verdict(_LVBC_Config("answers", [Entry])),
+			"an incomplete answer, case " . A_Index)
 }
 Test("vision configuration: each answer needs an id and a prompt", _LVBC_AnswerRefusals)
+
+Test("vision configuration: the file is checked at its first use, then kept",
+	_LOCH_Verdict.Bind("reads", "LLM_Vision_Config", "vision_file_body.ahk"))
 
 _LVBC_ReadOnce() {
 	First := LLM_Vision_Config()
