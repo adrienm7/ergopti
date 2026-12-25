@@ -199,7 +199,6 @@ function functionRanges(ts) {
 function auditSource(source, lua, locales, relative = '', names = []) {
 	const ts = tokens(source, lua),
 		findings = [],
-		debt = [],
 		stats = { checked: 0, dynamic: 0 };
 	const scopes = lua ? [] : functionRanges(ts);
 	// Only simple same-line assignments are followed. Parameters, table paths,
@@ -436,7 +435,7 @@ function auditSource(source, lua, locales, relative = '', names = []) {
 				values: bad
 			});
 	}
-	return { findings, debt, ...stats };
+	return { findings, ...stats };
 }
 
 function main(root = ROOT) {
@@ -454,14 +453,18 @@ function main(root = ROOT) {
 	const names = productNames(root);
 	let violations = 0,
 		checked = 0,
-		dynamic = 0,
-		rawDebt = 0;
+		dynamic = 0;
 	for (const [platform, extension] of [
 		['windows', '.ahk'],
 		['macos', '.lua'],
 		['linux', '.lua']
 	]) {
-		const files = walk(path.join(root, 'apps/ergoptia/src', platform), extension);
+		const tree = path.join(root, 'apps/ergoptia/src', platform);
+		const files = walk(tree, extension);
+		if (files.length === 0)
+			throw new Error(
+				`audit-gui-titles: no ${extension} source under ${path.relative(root, tree).replaceAll('\\', '/')}.`
+			);
 		for (const file of files) {
 			const relative = path
 				.relative(path.join(root, 'apps/ergoptia/src'), file)
@@ -475,12 +478,6 @@ function main(root = ROOT) {
 			);
 			checked += result.checked;
 			dynamic += result.dynamic;
-			for (const item of result.debt) {
-				rawDebt++;
-				console.log(
-					`[DEBT] ${path.relative(root, file).replaceAll('\\', '/')}:${item.line}: ${item.reason || 'possible unbranded raw title; manual review required'}.`
-				);
-			}
 			for (const finding of result.findings) {
 				violations++;
 				const details = [
@@ -495,7 +492,7 @@ function main(root = ROOT) {
 		}
 	}
 	console.log(
-		`GUI title audit: ${checked} call sites across Windows/macOS/Linux; ${dynamic} dynamic inputs unresolved; ${Object.keys(locales).length} locales; ${violations} violations; ${rawDebt} non-blocking raw-title review items.`
+		`GUI title audit: ${checked} call sites across Windows/macOS/Linux; ${dynamic} dynamic inputs unresolved; ${Object.keys(locales).length} locales; ${violations} violations; 0 non-blocking raw-title review items.`
 	);
 	return violations ? 1 : 0;
 }
