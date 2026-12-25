@@ -16,6 +16,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -96,6 +97,11 @@ function reading() {
 	assert.deepEqual(read('"a`'), ['1:"a`"']);
 	// Outside Lua, brackets and dashes are what they are.
 	assert.deepEqual(read('[[a]] -- b').length, 8);
+	// An end found at once, or right after the opening.
+	assert.deepEqual(read(';\nb'), ['2:b']);
+	assert.deepEqual(read('[[x]]y /* z */w', true).slice(0, 2), ['1:"x"', '1:y']);
+	assert.deepEqual(read('/* z */w'), ['1:w']);
+	assert.deepEqual(read('"a`b'), ['1:"ab"']);
 	const [text] = audit.tokens('"a`nb"', false);
 	assert.deepEqual([text.value, text.raw], ['anb', 'a`nb']);
 	assert.equal(audit.tokens('[[a`n]]', true)[0].raw, 'a`n');
@@ -179,6 +185,16 @@ function wrappers() {
 		],
 		['show_webview({ title = { "A" }, c = "Ergopti" })', clean(1), { lua: true }],
 		['show_webview({ width = 1 })', clean(0), { lua: true }],
+		...[
+			'{ a = x[1], title = "Ergopti x" }',
+			'{ "{", title = "Ergopti x" }',
+			'{ title = pick({}, "Ergopti x"), c = 1 }',
+			'{ title = t[1] .. "Ergopti x" }'
+		].map((table) => [
+			`show_webview(${table})`,
+			one(`1|show_webview|${DOUBLE}|Ergopti x`),
+			{ lua: true }
+		]),
 		['show_webview({ title = "Ergopti"', clean(0), { lua: true }]
 	]);
 }
@@ -229,12 +245,13 @@ function assignments() {
 			['T := "Ergopti x"\nGui_Create(o, "" T)', flagged(2)],
 			['T := "Ergopti x"\nGui_Create(o, "" . a.T)', clean(1)],
 			['T := "Ergopti x"\nGui_Create(o, "" . a:T)', clean(1)],
-			['T := "Ergopti x"\nGui_Create(o, "" . T())', clean(1)],
-			['T := "Ergopti x"\nGui_Create(o, "" . T[1])', clean(1)],
-			['T := "Ergopti x"\nGui_Create(o, "" . T.a)', clean(1)],
+			['T := "Ergopti x"\nGui_Create(o, "" T())', clean(1)],
+			['T := "Ergopti x"\nGui_Create(o, "" T[1])', clean(1)],
+			['T := "Ergopti x"\nGui_Create(o, "" T.a)', clean(1)],
 			['Gui_Create(o, row["Ergopti"])', lost],
 			['Gui_Create(o, t(K))', lost],
 			['K := "brand"\nGui_Create(o, t(K))', one(`2|Gui_Create|${DOUBLE}|en:brand`)],
+			['T := t("brand"\nGui_Create(o, T)', clean(1)],
 			['Gui_Create(o, "Ergopti x" . t("plain"', one('1|Gui_Create|x'), { skip: true }]
 		].filter(([, , options]) => !options?.skip)
 	);
@@ -252,6 +269,7 @@ function hostTitles() {
 		['Opts["Title"] := "Paths"\n"Ergopti"', clean(1)],
 		['Opts["Other"] := "Ergopti"', clean(0)],
 		['Opts("Title") := "Ergopti"', clean(0)],
+		['"[" "Title"] := "Ergopti"', clean(0)],
 		['Opts[Title] := "Ergopti"', clean(0)],
 		['Opts["Title") := "Ergopti"', clean(0)],
 		['Opts["Title"] . "Ergopti"', clean(0)],
@@ -287,7 +305,22 @@ function nativeDialogs() {
 	const inner = `Outer() {\n${delegate('Ui_MsgBox', `MsgBox(Text, ${title})`)}\n}`;
 	assert.deepEqual(verdict(inner, owner), clean(2, 1), 'the innermost function owns the call');
 
+	// A block inside the delegate is not another function.
+	for (const keyword of ['if', 'while', 'for', 'switch', 'catch', 'If']) {
+		const body = `${keyword} (x)\n{\n}\n${keyword} (x) {\nMsgBox(Text, ${title})\n}`;
+		assert.deepEqual(verdict(delegate('Ui_MsgBox', body), owner), clean(2, 1), keyword);
+	}
+	// Nor is a quoted name or a parenthesis followed by a brace.
+	for (const opening of ['"Other"(x) {', '% (x) {', 'y := Other(x) {']) {
+		const body = `${opening}\nMsgBox(Text, ${title})\n}`;
+		assert.deepEqual(verdict(delegate('Ui_MsgBox', body), owner), clean(2, 1), opening);
+	}
+	const nested = `Ui_MsgBox(Text, Title) {\n{ \n} "}"\nMsgBox(Text, ${title})\n}`;
+	assert.deepEqual(verdict(nested, owner), clean(2, 1));
+
 	hold([
+		['MsgBox("a", Caption)', lone(1, 'MsgBox')],
+		['Ui_MsgBox(a, b) {', clean(1, 1)],
 		['MsgBox("a", "b")', lone(1, 'MsgBox')],
 		['InputBox("a")', lone(1, 'InputBox')],
 		['x := FileSelect()', lone(1, 'FileSelect')],
@@ -369,6 +402,15 @@ function command() {
 		plant(`${rel('ergoptia.macos')}/skipped.txt`, 'window_title("Ergopti")');
 		assert.deepEqual(run(), { status: 0, lines: [summary(3, 1, 0)] });
 
+		// Only each driver's own language is read, below its own folder.
+		plant(`${rel('ergoptia.windows')}/notes.txt`, 'Gui_Create(o, "Ergopti")');
+		plant(`${rel('ergoptia.shared')}/aside.ahk`, 'Gui_Create(o, "Ergopti")');
+		plant(`${rel('ergoptia.shared')}/aside.lua`, 'window_title("Ergopti")');
+		assert.deepEqual(run(), { status: 0, lines: [summary(3, 1, 0)] });
+		plant(`${locales}/fr.json`, JSON.stringify({ brand: 'Ergopti - Chemins' }));
+		plant(windows, 'Gui_Create(o, t("brand"))\n');
+		assert.equal(run().lines[0], `${windows}:1: Gui_Create: ${DOUBLE} (en:brand, fr:brand).`);
+		plant(`${locales}/fr.json`, JSON.stringify({ brand: 'Chemins' }));
 		plant(windows, 'Gui_Create(o, t("brand"))\nGui_Create(o, "Ergopti x")\n');
 		plant(linux, '\nwindow_title(flag and "Ergopti b" or "Ergopti b")\n');
 		const { status, lines } = run();
@@ -385,29 +427,42 @@ function command() {
 			'Ui_MsgBox(Text, Title) {\nMsgBox(Text, WindowTitle(Title))\n}\n'
 		);
 		assert.equal(run().lines.at(-1), summary(6, 2, 3));
+		// From the command line, on the checkout it is given.
+		const cli = require.resolve('../lint/audit-gui-titles.cjs');
+		const given = spawnSync(process.execPath, [cli, root], { encoding: 'utf8' });
+		assert.deepEqual([given.status, given.stdout], [1, `${summary(6, 2, 3)}\n`]);
+		const loaded = spawnSync(process.execPath, ['-e', `require(${JSON.stringify(cli)})`], {
+			encoding: 'utf8'
+		});
+		assert.deepEqual([loaded.status, loaded.stdout], [0, '']);
 
-		for (const names of [undefined, 'Ergopti', [''], [1]]) {
-			named(names);
-			assert.throws(() => audit.productNames(root), {
-				name: 'TypeError',
-				message: /window_title\.product_names must list non-empty names\.$/
-			});
-		}
-		plant(manifest, '{}');
-		assert.throws(() => run(), /must list non-empty names/);
-		named([]);
-		assert.deepEqual(audit.productNames(root), []);
-		assert.throws(() => audit.isBranded('Ergopti', undefined), {
-			message: 'isBranded requires the policy product names.'
-		});
-		// A platform folder without a source has moved: nothing was audited.
-		fs.rmSync(path.join(root, macos));
-		assert.throws(() => run(), {
-			message: `audit-gui-titles: no .lua source under ${rel('ergoptia.macos')}.`
-		});
+		refusals({ root, plant, named, run, manifest, macos });
 	} finally {
 		fs.rmSync(root, { recursive: true, force: true });
 	}
+}
+
+/** The manifest it refuses, and a platform it no longer finds. */
+function refusals({ root, plant, named, run, manifest, macos }) {
+	for (const names of [undefined, 'Ergopti', [''], [1]]) {
+		named(names);
+		assert.throws(() => audit.productNames(root), {
+			name: 'TypeError',
+			message: /window_title\.product_names must list non-empty names\.$/
+		});
+	}
+	plant(manifest, '{}');
+	assert.throws(() => run(), /must list non-empty names/);
+	named([]);
+	assert.deepEqual(audit.productNames(root), []);
+	assert.throws(() => audit.isBranded('Ergopti', undefined), {
+		message: 'isBranded requires the policy product names.'
+	});
+	// A platform folder without a source has moved: nothing was audited.
+	fs.rmSync(path.join(root, macos));
+	assert.throws(() => run(), {
+		message: `audit-gui-titles: no .lua source under ${rel('ergoptia.macos')}.`
+	});
 }
 
 reading();

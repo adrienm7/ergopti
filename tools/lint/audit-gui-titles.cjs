@@ -23,8 +23,7 @@ const MANIFEST = 'apps/ergoptia/src/_shared/ui/apps.manifest.json';
  * @returns {string[]} The declared product names.
  */
 function productNames(root = ROOT) {
-	const names = JSON.parse(fs.readFileSync(path.join(root, MANIFEST), 'utf8')).window_title
-		?.product_names;
+	const names = JSON.parse(fs.readFileSync(path.join(root, MANIFEST))).window_title?.product_names;
 	if (!Array.isArray(names) || !names.every((name) => typeof name === 'string' && name !== ''))
 		throw new TypeError(`${MANIFEST} window_title.product_names must list non-empty names.`);
 	return names;
@@ -50,6 +49,11 @@ function tokens(source, lua) {
 		line += (source.slice(i, end).match(/\n/g) || []).length;
 		i = end;
 	};
+	/** Where a needle next stands, or the end of the source. */
+	const find = (needle, from) => {
+		const found = source.indexOf(needle, from);
+		return found === -1 ? source.length : found;
+	};
 	while (i < source.length) {
 		const start = i,
 			at = line,
@@ -61,23 +65,20 @@ function tokens(source, lua) {
 		const long = lua && source.slice(i).match(/^(?:--)?\[(=*)\[/);
 		if (long) {
 			const close = ']' + long[1] + ']';
-			const end = source.indexOf(close, i + long[0].length);
-			const stop = end < 0 ? source.length : end + close.length;
+			const end = find(close, i + long[0].length);
 			if (!long[0].startsWith('--')) {
-				const value = source.slice(i + long[0].length, end < 0 ? source.length : end);
+				const value = source.slice(i + long[0].length, end);
 				out.push({ value, raw: value, string: true, line: at });
 			}
-			consume(stop);
+			consume(end + close.length);
 			continue;
 		}
 		if ((!lua && c === ';') || (lua && source.startsWith('--', i))) {
-			const end = source.indexOf('\n', i);
-			consume(end < 0 ? source.length : end);
+			consume(find('\n', i));
 			continue;
 		}
 		if (!lua && source.startsWith('/*', i)) {
-			const end = source.indexOf('*/', i + 2);
-			consume(end < 0 ? source.length : end + 2);
+			consume(find('*/', i + 2) + 2);
 			continue;
 		}
 		if (c === '"' || c === "'") {
@@ -107,48 +108,43 @@ function tokens(source, lua) {
 	return out;
 }
 
+const NESTING = { '(': 1, '[': 1, '{': 1, ')': -1, ']': -1, '}': -1 };
+/** How a token changes the bracket depth; a string never does. */
+const nesting = (token) => (token.string ? 0 : (NESTING[token.value] ?? 0));
+
 /** Return balanced call arguments, keeping nested expressions intact. */
 function argumentsAt(ts, open) {
 	const args = [];
 	let current = [],
 		depth = 0;
 	for (let i = open + 1; i < ts.length; i++) {
-		const t = ts[i],
-			v = t.value;
-		if (!t.string && v === ')' && depth === 0) {
+		const t = ts[i];
+		if (!t.string && depth === 0 && (t.value === ')' || t.value === ',')) {
 			args.push(current);
-			return { args, end: i };
-		}
-		if (!t.string && v === ',' && depth === 0) {
-			args.push(current);
+			if (t.value === ')') return { args, end: i };
 			current = [];
 			continue;
 		}
-		if (!t.string && ['(', '[', '{'].includes(v)) depth++;
-		if (!t.string && [')', ']', '}'].includes(v)) depth--;
+		depth += nesting(t);
 		current.push(t);
 	}
 	return null;
 }
 
+/** The expression a table writes under its own `title` key, or null. */
 function inlineTitle(ts) {
 	let depth = 0;
-	for (let i = 0; i < ts.length; i++) {
-		const t = ts[i];
-		if (t.string) continue;
-		if (['{', '(', '['].includes(t.value)) depth++;
-		if (['}', ')', ']'].includes(t.value)) depth--;
-		if (depth === 1 && t.value === 'title' && ts[i + 1]?.value === '=') {
-			const out = [];
-			let nested = 0;
-			for (let j = i + 2; j < ts.length; j++) {
-				const n = ts[j];
-				if (!n.string && nested === 0 && [',', '}'].includes(n.value)) return out;
-				if (!n.string && ['{', '(', '['].includes(n.value)) nested++;
-				if (!n.string && ['}', ')', ']'].includes(n.value)) nested--;
-				out.push(n);
-			}
+	for (const [i, t] of ts.entries()) {
+		depth += nesting(t);
+		if (t.string || depth !== 1 || t.value !== 'title' || ts[i + 1]?.value !== '=') continue;
+		const out = [];
+		let nested = 0;
+		for (const next of ts.slice(i + 2)) {
+			if (!next.string && nested === 0 && [',', '}'].includes(next.value)) break;
+			nested += nesting(next);
+			out.push(next);
 		}
+		return out;
 	}
 	return null;
 }
@@ -166,26 +162,19 @@ function walk(dir, extension, out = []) {
 /** Identify native function ownership independently of dialog call arguments. */
 function functionRanges(ts) {
 	const ranges = [];
-	for (let i = 0; i < ts.length - 1; i++) {
-		if (ts[i].string || !/^[A-Za-z_]\w*$/.test(ts[i].value) || ts[i + 1].value !== '(') continue;
-		if (['if', 'while', 'for', 'switch', 'catch'].includes(ts[i].value.toLowerCase())) continue;
+	for (const [i, t] of ts.entries()) {
+		if (t.string || !/^[A-Za-z_]\w*$/.test(t.value) || ts[i + 1]?.value !== '(') continue;
+		if (['if', 'while', 'for', 'switch', 'catch'].includes(t.value.toLowerCase())) continue;
+		// A definition opens its line, after at most a brace or `static`.
 		const previous = ts[i - 1];
-		if (
-			previous &&
-			(['if', 'while', 'return', 'try', '.', ':', '=', '!', '?'].includes(
-				previous.value.toLowerCase()
-			) ||
-				(previous.line === ts[i].line && !['{', '}'].includes(previous.value)))
-		)
-			continue;
+		if (previous?.line === t.line && !['{', '}', 'static'].includes(previous.value)) continue;
 		const call = argumentsAt(ts, i + 1);
 		if (!call || ts[call.end + 1]?.value !== '{') continue;
-		let depth = 1;
-		for (let end = call.end + 2; end < ts.length; end++) {
-			if (!ts[end].string && ts[end].value === '{') depth++;
-			if (!ts[end].string && ts[end].value === '}') depth--;
+		let depth = 0;
+		for (let end = call.end + 1; end < ts.length; end++) {
+			depth += nesting(ts[end]);
 			if (depth === 0) {
-				ranges.push({ name: ts[i].value, start: call.end + 1, end });
+				ranges.push({ name: t.value, start: call.end + 1, end });
 				break;
 			}
 		}
@@ -193,15 +182,17 @@ function functionRanges(ts) {
 	return ranges;
 }
 
+const DIALOG_WRAPPERS = ['Ui_MsgBox', 'Ui_InputBox', 'Ui_FileSelect', 'Ui_DirSelect'];
+
 function auditSource(source, lua, locales, relative = '', names = []) {
 	const ts = tokens(source, lua),
 		findings = [],
 		stats = { checked: 0, dynamic: 0 };
-	const scopes = lua ? [] : functionRanges(ts);
+	const scopes = functionRanges(ts);
 	// Only simple same-line assignments are followed. Parameters, table paths,
 	// callback results and cross-function argument flow are deliberately unresolved.
-	function alias(name, before, seen) {
-		if (seen.has(name)) return [];
+	// Each step looks further back, so a chain of aliases always ends.
+	function alias(name, before) {
 		for (let i = before - 1; i >= 0; i--) {
 			if (
 				ts[before].line - ts[i].line > 8 ||
@@ -210,16 +201,12 @@ function auditSource(source, lua, locales, relative = '', names = []) {
 				break;
 			if (ts[i].value !== name || !['=', ':='].includes(ts[i + 1]?.value)) continue;
 			if (['.', ':', '['].includes(ts[i - 1]?.value)) continue;
-			const line = ts[i].line,
-				expr = [];
-			for (let j = i + 2; j < before && ts[j].line === line; j++) expr.push(ts[j]);
-			return values(expr, i, new Set([...seen, name]));
+			const expr = ts.slice(i + 2, before).filter((token) => token.line === ts[i].line);
+			return values(expr, i);
 		}
 		return [];
 	}
-	function values(expr, before, seen = new Set()) {
-		if (!expr?.length) return [];
-		if (expr.length === 1 && !expr[0].string) return alias(expr[0].value, before, seen);
+	function values(expr, before) {
 		const found = [];
 		for (let i = 0; i < expr.length; i++) {
 			const t = expr[i];
@@ -233,13 +220,13 @@ function auditSource(source, lua, locales, relative = '', names = []) {
 				expr[i + 1]?.value !== '(' &&
 				!['[', '.'].includes(expr[i + 1]?.value)
 			)
-				found.push(...alias(t.value, before, seen));
+				found.push(...alias(t.value, before));
 			if (['window_title', 'WindowTitle'].includes(t.value) && expr[i + 1]?.value === '(')
-				found.push({ value: 'ErgoptiPlus', composed: true });
+				found.push({ value: 'ErgoptiPlus' });
 			if (['t', 'get'].includes(t.value) && expr[i + 1]?.value === '(') {
 				const call = argumentsAt(expr, i + 1);
 				if (!call) continue;
-				const keys = values(call.args[0], before, seen);
+				const keys = values(call.args[0], before);
 				for (const key of keys)
 					for (const [locale, data] of Object.entries(locales)) {
 						if (typeof data[key.value] === 'string')
@@ -255,7 +242,7 @@ function auditSource(source, lua, locales, relative = '', names = []) {
 	// reads that option dynamically; the label is only resolvable at its writer.
 	function auditHostTitle(expr, line, call) {
 		stats.checked++;
-		const resolved = values(expr, expr[0] ? ts.indexOf(expr[0]) : 0);
+		const resolved = values(expr, ts.indexOf(expr[0]));
 		if (resolved.length === 0) {
 			stats.dynamic++;
 			return;
@@ -270,18 +257,17 @@ function auditSource(source, lua, locales, relative = '', names = []) {
 			});
 	}
 	if (!lua)
-		for (let i = 1; i + 3 < ts.length; i++) {
-			const [open, key, close, assign] = ts.slice(i, i + 4);
-			if (open.string || open.value !== '[' || !key.string || key.value !== 'Title') continue;
-			if (close.string || close.value !== ']' || assign.string || assign.value !== ':=') continue;
-			const expr = [];
-			for (let j = i + 4; j < ts.length && ts[j].line === assign.line; j++) expr.push(ts[j]);
+		for (const [i, open] of ts.entries()) {
+			const [key, close, assign] = ts.slice(i + 1);
+			if (open.string || open.value !== '[' || !key?.string || key.value !== 'Title') continue;
+			if (close?.string || close?.value !== ']' || assign?.string || assign?.value !== ':=')
+				continue;
+			const expr = ts.slice(i + 4).filter((token) => token.line === assign.line);
 			auditHostTitle(expr, key.line, '["Title"]');
 		}
-	for (let i = 0; i < ts.length - 1; i++) {
-		const t = ts[i],
-			name = t.value;
-		if (t.string || ts[i + 1].value !== '(') continue;
+	for (const [i, t] of ts.entries()) {
+		const name = t.value;
+		if (t.string || ts[i + 1]?.value !== '(') continue;
 		if (ts[i - 1]?.value === 'function' || ts[i - 3]?.value === 'function') continue;
 		if (!lua && name === 'Map') {
 			const call = argumentsAt(ts, i + 1);
@@ -311,21 +297,18 @@ function auditSource(source, lua, locales, relative = '', names = []) {
 		if (!wrapper && !raw) continue;
 		const call = argumentsAt(ts, i + 1);
 		if (!call) continue;
-		const dialogWrapper = ['Ui_MsgBox', 'Ui_InputBox', 'Ui_FileSelect', 'Ui_DirSelect'].includes(
-			name
-		);
-		const definition = scopes.some((s) => s.start === call.end + 1 && s.name === name);
-		if (
-			(nativeDialog || dialogWrapper ? definition : ts[call.end + 1]?.value === '{') ||
-			(!nativeDialog &&
-				!['Ui_MsgBox', 'Ui_InputBox', 'Ui_FileSelect', 'Ui_DirSelect'].includes(name) &&
-				call.args.some((a) => a.some((n) => n.value === ':=')))
-		)
-			continue;
+		const definition = scopes.some((s) => s.start === call.end + 1);
+		// A parameter list with defaults is a definition too; a dialog delegate
+		// receives its options by assignment, so only its brace tells.
+		const defaults =
+			!nativeDialog &&
+			!DIALOG_WRAPPERS.includes(name) &&
+			call.args.some((a) => a.some((n) => n.value === ':='));
+		const dialog = nativeDialog || DIALOG_WRAPPERS.includes(name);
+		if ((dialog ? definition : ts[call.end + 1]?.value === '{') || defaults) continue;
 		if (nativeDialog) {
-			const scope = scopes
-				.filter((s) => s.start < i && i < s.end)
-				.sort((a, b) => a.end - a.start - (b.end - b.start))[0];
+			// Ranges are listed as they open, so the last one around is the innermost.
+			const scope = scopes.findLast((s) => s.start < i && i < s.end);
 			const caption = call.args[name === '_Ui_FolderSelect' ? 3 : name === 'FileSelect' ? 2 : 1];
 			const isComposedTitle = (expr) =>
 				expr.length === 4 &&
@@ -340,10 +323,14 @@ function auditSource(source, lua, locales, relative = '', names = []) {
 			const namedOnce = (expr) => {
 				if (!scope || expr?.length !== 1 || expr[0].string) return false;
 				const local = expr[0].value;
-				const sites = [];
-				for (let k = scope.start; k + 1 < scope.end; k++)
-					if (!ts[k].string && ts[k].value === local && /^[.:+]=$/.test(ts[k + 1].value))
-						sites.push(k);
+				const sites = [...ts.keys()].filter(
+					(k) =>
+						k > scope.start &&
+						k < scope.end &&
+						!ts[k].string &&
+						ts[k].value === local &&
+						[':=', '.=', '+='].includes(ts[k + 1].value)
+				);
 				if (sites.length !== 1 || ts[sites[0] + 1].value !== ':=') return false;
 				const after = ts[sites[0] + 6];
 				return (
@@ -444,7 +431,7 @@ function main(root = ROOT) {
 			// The drivers show each text with its {@app}... product names filled.
 			.map((n) => [
 				n.slice(0, -5),
-				fillCatalogue(JSON.parse(fs.readFileSync(path.join(localeDir, n), 'utf8')))
+				fillCatalogue(JSON.parse(fs.readFileSync(path.join(localeDir, n))))
 			])
 	);
 	const names = productNames(root);
@@ -465,7 +452,8 @@ function main(root = ROOT) {
 		for (const file of files) {
 			const relative = path
 				.relative(path.join(root, 'apps/ergoptia/src'), file)
-				.replaceAll('\\', '/');
+				.split(path.sep)
+				.join('/');
 			const result = auditSource(
 				fs.readFileSync(file, 'utf8'),
 				extension === '.lua',

@@ -109,7 +109,7 @@ const CASES = {
 			'\t\tlocal src = fh:read("*a")\n' +
 			'\t\tfh:close()\n' +
 			'\t\tassert(src, "cannot open " .. rel)\n' +
-			'\t\treturn src\n' +
+			'\t\treturn src \n' +
 			'\tend\n' +
 			'\tlocal function pinned(rel)\n' +
 			'\t\treturn read_source(rel)\n' +
@@ -125,7 +125,7 @@ const CASES = {
 			'\tlocal function read_source(selector, marker)\n' +
 			'\t\tlocal src = helpers.read_driver_source(selector)\n' +
 			'\t\tassert(src, "cannot open " .. selector)\n' +
-			'\t\treturn src\n' +
+			'\t\treturn src \n' +
 			'\tend\n' +
 			helperDoc('\t') +
 			'\tlocal function pinned(selector)\n' +
@@ -145,14 +145,14 @@ const CASES = {
 			'\tlocal path = driver_root() .. name\n' +
 			'\tlocal fh = io.open(path, "r")\n' +
 			'\tlocal src = fh:read("*a")\n' +
-			'\treturn src\n' +
+			'\treturn src \n' +
 			'end\n' +
 			'load("core/beta.lua")\n',
 		fixed:
 			helperDoc('') +
 			'local function load(selector)\n' +
 			'\tlocal src = helpers.read_driver_source(selector)\n' +
-			'\treturn src\n' +
+			'\treturn src \n' +
 			'end\n' +
 			`load("${BETA}") -- core/beta.lua\n`,
 		converted: 1
