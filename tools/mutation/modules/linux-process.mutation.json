@@ -16,6 +16,34 @@
 	],
 	"equivalents": [
 		{
+			"file": "{ergoptia.linux}/clipboard/adapters/clipboard.lua",
+			"source": "if delivered and restore_left_ms > 0 and not revoked then",
+			"original": "0",
+			"replacement": "1",
+			"reason": "What is left of the fixed delay is that delay less whole polls and one settle, so it is never a single millisecond."
+		},
+		{
+			"file": "{ergoptia.linux}/clipboard/adapters/clipboard.lua",
+			"source": "if paste_ok and issued and restore_left_ms > 0 then OwedRestore.owe(restore, restore_left_ms) else restore() end",
+			"original": "0",
+			"replacement": "1",
+			"reason": "What is left of the fixed delay is that delay less whole polls and one settle, so it is never a single millisecond."
+		},
+		{
+			"file": "{ergoptia.linux}/clipboard/adapters/clipboard.lua",
+			"source": "local b1, b2, b3, b4 = raw:byte(1, 4)",
+			"original": "4",
+			"replacement": "5",
+			"reason": "Four names receive the bytes: a fifth value has nowhere to go."
+		},
+		{
+			"file": "{ergoptia.linux}/clipboard/adapters/owner_worker.lua",
+			"source": "anchor[object] = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The object is the key of the table: it is what keeps the object alive, whatever value stands beside it."
+		},
+		{
 			"file": "{ergoptia.linux}/core/process/adapters/owned_process.lua",
 			"source": "held.state = \"closing\"",
 			"original": "\"closing\"",
