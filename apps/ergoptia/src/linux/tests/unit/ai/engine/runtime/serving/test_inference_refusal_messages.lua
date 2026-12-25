@@ -1,4 +1,4 @@
---- tests/unit/ai/engine/runtime/test_inference_refusal_messages.lua
+--- tests/unit/ai/engine/runtime/serving/test_inference_refusal_messages.lua
 
 --- ==============================================================================
 --- MODULE: Shared Inference Policy Refusal Messages

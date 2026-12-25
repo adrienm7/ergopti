@@ -1,4 +1,4 @@
---- tests/unit/ai/engine/ollama/test_model_warmup_log_outcomes.lua
+--- tests/unit/ai/engine/ollama/managed/test_model_warmup_log_outcomes.lua
 
 --- ==============================================================================
 --- MODULE: Ollama Model Warmup, What Each Step Says

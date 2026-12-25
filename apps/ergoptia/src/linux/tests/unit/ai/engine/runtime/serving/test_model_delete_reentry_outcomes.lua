@@ -1,4 +1,4 @@
---- tests/unit/ai/engine/runtime/test_model_delete_reentry_outcomes.lua
+--- tests/unit/ai/engine/runtime/serving/test_model_delete_reentry_outcomes.lua
 
 --- ==============================================================================
 --- MODULE: Ollama Model Delete, A Newer Removal During An Older One

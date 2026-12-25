@@ -1,4 +1,4 @@
---- tests/unit/ai/engine/runtime/test_model_profile_source_outcomes.lua
+--- tests/unit/ai/engine/runtime/serving/test_model_profile_source_outcomes.lua
 
 --- ==============================================================================
 --- MODULE: Model Profile Recommendation, Its Sources

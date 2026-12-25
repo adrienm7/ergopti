@@ -1,4 +1,4 @@
---- tests/unit/ai/engine/ollama/test_backend_brands_refusal_messages.lua
+--- tests/unit/ai/engine/ollama/managed/test_backend_brands_refusal_messages.lua
 
 --- ==============================================================================
 --- MODULE: Backend Brand Table Refusal Messages

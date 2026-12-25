@@ -1,4 +1,4 @@
---- tests/unit/ai/engine/runtime/test_owned_timer_delivery_outcomes.lua
+--- tests/unit/ai/engine/runtime/serving/test_owned_timer_delivery_outcomes.lua
 
 --- ==============================================================================
 --- MODULE: Native Bootstrap Timer Delivery

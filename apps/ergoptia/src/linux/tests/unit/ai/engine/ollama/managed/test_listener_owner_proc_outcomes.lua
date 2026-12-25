@@ -1,4 +1,4 @@
---- tests/unit/ai/engine/ollama/test_listener_owner_proc_outcomes.lua
+--- tests/unit/ai/engine/ollama/managed/test_listener_owner_proc_outcomes.lua
 
 --- ==============================================================================
 --- MODULE: Listener Owner Over The Real /proc

@@ -1,4 +1,4 @@
---- tests/unit/ai/engine/ollama/test_runtime_seal_native_outcomes.lua
+--- tests/unit/ai/engine/ollama/managed/test_runtime_seal_native_outcomes.lua
 
 --- ==============================================================================
 --- MODULE: Managed Runtime Seal Without Its Native Ports
