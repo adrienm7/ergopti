@@ -489,7 +489,7 @@
 			// The pasted or opened text's tables: {hash, chars, tables}.
 			custom: null,
 			// A run reading its choices, corpus and start, before its runners start.
-			loading: false,
+			launch: null,
 			// The saved start layout, until the reader picks another.
 			savedStart: null,
 			// The editor layout « Optimize this layout » handed over, said once it is chosen.
@@ -1380,26 +1380,31 @@
 		 * Starts a search. Each stage that can fail (reading the choices,
 		 * loading the corpus, measuring the start, starting the runners) ends
 		 * in failRun on an unexpected error: logged, said in words, with
-		 * « Try again », never a page left on « Loading the corpus… ».
+		 * « Try again », never a page left on « Loading the corpus… ». « Stop »
+		 * shows as soon as it loads: a host may never answer for its corpus.
 		 */
 		async function run() {
-			if (state.running || state.loading) return;
+			if (state.running || state.launch) return;
+			const launch = {};
+			state.launch = launch;
 			showLaunch('lo-run');
 			let stage = 'start';
-			state.loading = true;
 			try {
-				await runStages((next) => {
+				await runStages(launch, (next) => {
 					stage = next;
 				});
 			} catch (error) {
 				failRun(stage, error);
 			} finally {
-				state.loading = false;
+				if (state.launch === launch) state.launch = null;
 			}
 		}
 
-		/** run()'s stages; `enter` names the stage under way for failRun. */
-		async function runStages(enter) {
+		/**
+		 * run()'s stages; `enter` names the stage under way for failRun. A
+		 * `launch` stopped while its corpus loads goes no further.
+		 */
+		async function runStages(launch, enter) {
 			const start = startLayout();
 			if (!start) return;
 			// A run starts from the layout shown: the zones of a saved one still awaited go.
@@ -1424,6 +1429,7 @@
 				return;
 			}
 			enter('corpus');
+			showLaunch('lo-stop');
 			setStatus(t(`${PREFIX}status.loading`));
 			// A text typed just now is read before the run, not after its pause.
 			if ($('lo-corpus').value === CUSTOM_ID) useText($('lo-text').value);
@@ -1431,16 +1437,20 @@
 			let typed;
 			try {
 				({ tables, typed } = await runTables($('lo-corpus').value, start));
+				if (state.launch !== launch) return;
 			} catch (error) {
+				if (state.launch !== launch) return;
 				// A corpus the shortcuts cannot type says why beside the option.
 				if (SHORTCUT_OPTION.isRefusal(error)) {
 					state.shortcutRefusal = error.code;
 					showShortcuts(null);
+					showLaunch('lo-run');
 					setStatus(t(SHORTCUT_OPTION.REFUSALS[error.code]), true);
 					return;
 				}
 				// A missing text is the reader's to give, not a failure to retry.
 				if (error.code !== 'text_missing') throw error;
+				showLaunch('lo-run');
 				setStatus(errorText(error.code, error.message), true);
 				return;
 			}
@@ -1496,7 +1506,6 @@
 			}
 			const running = { shares, runners: [], finished: 0, stopped: false, seconds };
 			state.running = running;
-			showLaunch('lo-stop');
 			shares.forEach((part) => {
 				const runner = makeRunner((message) => receive(running, part, message, began, iterations));
 				running.runners.push(runner);
@@ -1669,8 +1678,16 @@
 		}
 
 		function stop() {
-			// « Stop » shows, and a failed worker stops the others, only during a run.
 			const running = state.running;
+			// Its corpus still loads: nothing to keep, the page is as before the click.
+			if (!running) {
+				state.launch = null;
+				showLaunch('lo-run');
+				setStatus('');
+				root.querySelector('.lo-launch').classList.add('is-ready');
+				sayReady();
+				return;
+			}
 			running.stopped = true;
 			for (const runner of running.runners) runner.stop();
 		}
