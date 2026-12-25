@@ -1136,8 +1136,8 @@
 			"from": ["{keyboard.package}/src/linux/shortcuts/wrap_symbol_settings.lua"]
 		},
 		{
-			"to": "{ergoptia.macos}/shortcuts/native",
-			"from": ["{keyboard.package}/src/macos/native"]
+			"to": "{ergoptia.macos}/platform/script_native/SystemSwitcherState.swift",
+			"from": ["{keyboard.package}/src/macos/native/SystemSwitcherState.swift"]
 		},
 		{
 			"to": "{ergoptia.shared}/shortcuts/data",

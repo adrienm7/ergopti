@@ -1,4 +1,4 @@
-/* apps/ergoptia/src/windows/shortcuts/native/ergopti_lua_export_test.c
+/* apps/ergoptia/src/windows/platform/script_native/ergopti_lua_export_test.c
  *
  * Self-test of the Lua export host, built from the same file and Lua objects as
  * the shipped executable and run by the build before it is published

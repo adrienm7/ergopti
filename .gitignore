@@ -209,7 +209,7 @@ apps/ergoptia/src/windows/vendor/keyboard_layout/build_receipt.json
 apps/ergoptia/src/windows/vendor/ergopti_screen_vision.dll
 
 # Script assemblies built by tools/build/build_windows_script_assemblies.ps1
-# (apps/ergoptia/src/windows/shortcuts/native/script_assemblies/assemblies.json)
+# (apps/ergoptia/src/windows/platform/script_native/script_assemblies/assemblies.json)
 apps/ergoptia/src/windows/vendor/ergopti_native_proxy_ex.dll
 apps/ergoptia/src/windows/vendor/ergopti_network_pac.dll
 apps/ergoptia/src/windows/vendor/ergopti_updater_clock.dll

@@ -185,7 +185,7 @@ tools/data/check-scans.json
 **/linux/shortcuts/engine/layout_switch.lua
 **/linux/shortcuts/engine/wrap_on_type.lua
 **/linux/shortcuts/engine/wrap_symbol_settings.lua
-**/macos/shortcuts/native/
+**/macos/platform/script_native/SystemSwitcherState.swift
 **/_shared/shortcuts/data/
 **/_shared/shortcuts/engine/
 **/_shared/tests/corpus/shortcuts/

@@ -1,4 +1,4 @@
-// shortcuts/native/ergopti_screen_vision_capture.cs
+// platform/script_native/ergopti_screen_vision_capture.cs
 
 // ==============================================================================
 // MODULE: Screen Vision Capture (Windows)

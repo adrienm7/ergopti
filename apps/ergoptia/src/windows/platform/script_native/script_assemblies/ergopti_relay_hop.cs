@@ -1,4 +1,4 @@
-// windows/shortcuts/native/script_assemblies/ergopti_relay_hop.cs
+// windows/platform/script_native/script_assemblies/ergopti_relay_hop.cs
 
 // Compiled at build time into ergopti_relay_hop.dll (tools/build/build_windows_script_assemblies.ps1);
 // ergopti_network_routes.ps1 loads it instead of compiling C# at run time.

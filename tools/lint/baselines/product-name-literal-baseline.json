@@ -2612,6 +2612,27 @@
 		"apps/ergoptia/src/windows/platform/input/text_sender.ahk": {
 			"app": 1
 		},
+		"apps/ergoptia/src/windows/platform/script_native/ergopti_lua_export.c": {
+			"app": 1
+		},
+		"apps/ergoptia/src/windows/platform/script_native/ergopti_lua_export.pin.json": {
+			"app": 1
+		},
+		"apps/ergoptia/src/windows/platform/script_native/ergopti_lua_export_test.c": {
+			"app": 1
+		},
+		"apps/ergoptia/src/windows/platform/script_native/ergopti_network_pac.c": {
+			"app": 1
+		},
+		"apps/ergoptia/src/windows/platform/script_native/script_assemblies/assemblies.json": {
+			"app": 20
+		},
+		"apps/ergoptia/src/windows/platform/script_native/script_assemblies/ergopti_native_proxy_ex.cs": {
+			"app": 1
+		},
+		"apps/ergoptia/src/windows/platform/script_native/script_assemblies/ergopti_winhttp_transport.cs": {
+			"app": 2
+		},
 		"apps/ergoptia/src/windows/platform/system/notifier.ahk": {
 			"app": 3
 		},
@@ -2625,27 +2646,6 @@
 			"app": 1
 		},
 		"apps/ergoptia/src/windows/settings/engine/preferences/feature_state.ahk": {
-			"app": 2
-		},
-		"apps/ergoptia/src/windows/shortcuts/native/ergopti_lua_export.c": {
-			"app": 1
-		},
-		"apps/ergoptia/src/windows/shortcuts/native/ergopti_lua_export.pin.json": {
-			"app": 1
-		},
-		"apps/ergoptia/src/windows/shortcuts/native/ergopti_lua_export_test.c": {
-			"app": 1
-		},
-		"apps/ergoptia/src/windows/shortcuts/native/ergopti_network_pac.c": {
-			"app": 1
-		},
-		"apps/ergoptia/src/windows/shortcuts/native/script_assemblies/assemblies.json": {
-			"app": 20
-		},
-		"apps/ergoptia/src/windows/shortcuts/native/script_assemblies/ergopti_native_proxy_ex.cs": {
-			"app": 1
-		},
-		"apps/ergoptia/src/windows/shortcuts/native/script_assemblies/ergopti_winhttp_transport.cs": {
 			"app": 2
 		},
 		"apps/ergoptia/src/windows/tests/e2e/run_e2e.ahk": {
