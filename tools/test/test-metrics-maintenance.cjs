@@ -313,6 +313,15 @@ check(
 			element('metrics_maintenance_text').textContent,
 			'ui_typing.maintenance_purge_failed'
 		);
+		// Deleted with a copy still in use: said, and the page redraws all the same.
+		vm.runInContext("ask_metrics_maintenance('purge')", context);
+		id = vm.runInContext('confirm_metrics_maintenance()', context);
+		vm.runInContext(`complete_metrics_maintenance(${id}, true, '', true)`, context);
+		assert.equal(context.resets, 1);
+		assert.equal(
+			element('metrics_maintenance_text').textContent,
+			'ui_typing.maintenance_purge_held'
+		);
 		vm.runInContext("ask_metrics_maintenance('export')", context);
 		id = vm.runInContext('confirm_metrics_maintenance()', context);
 		timers[timers.length - 1]();

@@ -95,14 +95,14 @@ _KEP_PurgeLeavesNoCopy(Home) {
 Test("Export and purge: a purge leaves no copy in the temporary folder (purge-leaves-no-copy)",
 	JournalHome_Run.Bind(_KEP_Run.Bind(_KEP_PurgeLeavesNoCopy)))
 
-; A copy that another program holds is said, not left without a word.
+; A copy that another program holds does not make the purge a failure.
 _KEP_PurgeHeldCopy(Home) {
 	Path := KLPF_PrefetchPath("apps", Home.Root), Debts := _KLPF_CLEANUP_DEBTS.Clone()
 	FileAppend("typed words", Path)
 	Guard := FSOpenExclusiveGuard(Path)
 	try {
-		AssertFalse(KL_RunMetricsMaintenance("purge", Home.Root)["ok"])
-		AssertEqual(1, JournalHome_Logged(Home, "Metrics purge applied, but a dashboard file of the temporary folder could not be removed yet."))
+		Result := KL_RunMetricsMaintenance("purge", Home.Root)
+		AssertEqual("1 1", Result["ok"] . " " . Result["held"], "done, with a copy still in use")
 		AssertTrue(_KLPF_CLEANUP_DEBTS.Has(Path), "it is tried again later")
 	} finally FSCloseExclusiveGuard(Guard)
 	KLPF_RetryPrivateStageCleanup()
@@ -127,21 +127,21 @@ _KEP_Refusals(Home) {
 	_Stub_AppendLogAccept := false, _Stub_AppendLogHook := 0
 	_KEP_Refused(Home, "purge", "the journal refused the tombstone")
 	_Stub_AppendLogAccept := true
-	_KEP_Refused(Home, "purge", "the tombstone is not in the replayed ledger")
+	_KEP_Refused(Home, "purge", "the tombstone is not in the replayed ledger", "Metrics purge not finished: ")
 	_Stub_AppendLogHook := Hook
 	DirDelete(Home.Root . "\by_device", true)
 	FileAppend("x", Home.Root . "\by_device")
-	for Kind in ["purge", "export"]
-		_KEP_Refused(Home, Kind, "the writer did not settle")
+	_KEP_Refused(Home, "purge", "the writer did not settle", "Metrics purge not finished: ")
+	_KEP_Refused(Home, "export", "the writer did not settle")
 	AssertTrue(JournalHome_Logged(Home, "Metrics writer did not settle: sql_failed.") > 0)
 }
-_KEP_Refused(Home, Kind, Reason) {
+_KEP_Refused(Home, Kind, Reason, Said := "") {
 	JournalHome_ForgetLines(Home)
 	Generation := KL_MetricsPurgeGeneration()
 	Result := KL_RunMetricsMaintenance(Kind, Home.Root)
 	AssertFalse(Result["ok"], Reason)
 	AssertEqual("", Result["path"])
-	AssertEqual(1, JournalHome_Logged(Home, "Metrics " . Kind . " refused; the store is unchanged: " . Reason))
+	AssertEqual(1, JournalHome_Logged(Home, (Said != "" ? Said : "Metrics " . Kind . " refused; the store is unchanged: ") . Reason))
 	AssertFalse(KLMaintenance.active, "the next request can run")
 	AssertEqual(Generation + (Kind = "purge" ? 2 : 0), KL_MetricsPurgeGeneration())
 }
@@ -181,4 +181,4 @@ Test("Export and purge: an export is a copy that opens (export-and-purge)",
 	JournalHome_Run.Bind(_KEP_Run.Bind(_KEP_Export)))
 
 Test("Export and purge: each step, and what is said when one refuses (export-and-purge)",
-	ChildCases_Run.Bind("journal\maintenance_steps_body.ahk", 8))
+	ChildCases_Run.Bind("journal\maintenance_steps_body.ahk", 9))

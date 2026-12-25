@@ -5531,6 +5531,7 @@
 	"ui_typing.maintenance_export_failed": "Eksporten mislyktes: ingenting ble skrevet. Sjekk at mappen er skrivbar og har ledig plass, og prøv igjen.",
 	"ui_typing.maintenance_purge_done": "Målinger tømt på hver enhet.",
 	"ui_typing.maintenance_purge_failed": "Tømmingen mislyktes: målingene er uendret.",
+	"ui_typing.maintenance_purge_held": "Målinger tømt på hver enhet. En midlertidig kopi er fortsatt i bruk: den fjernes så snart den er ledig.",
 	"ui_typing.maintenance_timeout": "Målingsskriveren har ikke svart ennå.",
 	"ui_typing.btn_restore_zoom": "Tilbakestill zoom",
 	"ui_typing.btn_toggle_hs_title": "Hotstrings: legger hotstring-tegn til statistikk. Deaktivert: kun manuelle tastetrykk.",

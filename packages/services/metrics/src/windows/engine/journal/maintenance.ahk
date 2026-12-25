@@ -22,10 +22,9 @@
 ;    export.vacuum_into) into the user's Downloads folder, taken after the
 ;    flush settles. Names and the tombstone match the macOS and Linux helper
 ;    (_shared/metrics/engine/maintenance.lua) and the shared vectors.
-; 4. A Purge also removes Ergopti Studio's saved « My typing » read and bumps a
-;    generation on both ends, so a Studio read that overlapped it is read again
-;    rather than saved (KL_MetricsPurgeGeneration). It removes the dashboards' saved
-;    snapshots and what dead drivers left in the temporary folder too.
+; 4. A Purge also removes every saved copy (KLPF_ForgetPurged) and bumps a generation
+;    on both ends, so a read that overlapped it, Ergopti Studio's or a dashboard's, is
+;    read again rather than saved (KL_MetricsPurgeGeneration).
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -114,47 +113,53 @@ KL_MetricsPurgeGeneration() {
 	return KLMaintenance.purge_generation
 }
 
+; Removes the saved copies of what a purge deleted. The purge itself is done by then:
+; whatever happens here, it did not fail.
+; @returns {Boolean} False while a copy stays.
+_KL_ForgetPurgedCopies(MetricsDir) {
+	try {
+		if KLPF_ForgetPurged(MetricsDir)
+			return true
+		LoggerWarn("Keystats", "Metrics purge applied; a saved copy is still in use and goes as soon as it is free.")
+	} catch as err
+		LoggerError("Keystats", "Metrics purge applied, but its saved copies could not all be looked for: {1}.", err.Message)
+	return false
+}
+
 ; Runs one dashboard Export or Purge through the single owning writer.
 ; @param Kind {String} "export" or "purge".
 ; @param MetricsDir {String} The metrics folder the reader replays.
-; @returns {Map} ok {Boolean} and path {String} (the Export copy, else "").
+; @returns {Map} ok {Boolean}, path {String} (the Export copy, else "") and held {Boolean}:
+;   true for a purge that is done while a saved copy is still in use somewhere.
 KL_RunMetricsMaintenance(Kind, MetricsDir) {
-	Refused := Map("ok", false, "path", "")
+	Refused := Map("ok", false, "path", "", "held", false)
 	if (Kind != "export" && Kind != "purge") || KLMaintenance.active
 		return Refused
 	KLMaintenance.active := true
 	LoggerStart("Keystats", "Metrics {1} requested; waiting for the writer to settle.", Kind)
 	HadImage := KLRCache.db != 0
 	db := 0
+	Tombstone := 0
 	try {
-		Tombstone := 0
 		if (Kind = "purge") {
 			KLMaintenance.purge_generation += 1
-			Tombstone := KL_MetricsTombstone(KL_NowTimestamp())
-			if !KL_AppendLog(Tombstone)
+			Row := KL_MetricsTombstone(KL_NowTimestamp())
+			if !KL_AppendLog(Row)
 				throw Error("the journal refused the tombstone")
+			Tombstone := Row
 		}
 		if !KL_SettleMetricsWriter()
 			throw Error("the writer did not settle")
 		db := KLR_BuildDatabase(MetricsDir)
 		if !db
 			throw Error("the reader image could not be built")
-		Path := ""
+		Path := "", Held := false
 		if (Kind = "purge") {
 			Rows := SQLite_Query(db, "SELECT count(*) AS n FROM events_system WHERE action="
 				. SQLite_Q(KLMaintenance.TOMBSTONE_ACTION) . " AND ts=" . SQLite_Q(Tombstone["utc"]) . ";")
 			if (Rows.Length != 1 || Rows[1]["n"] < 1)
 				throw Error("the tombstone is not in the replayed ledger")
-			; Ergopti Studio shows its saved read at once: it must not show what was purged.
-			if !KLR_StudioSnapshotRetire(MetricsDir) {
-				LoggerError("Keystats", "Metrics purge applied, but the saved Ergopti Studio read {1} could not be removed.",
-					KLR_StudioSnapshotPath(MetricsDir))
-				return Refused
-			}
-			if !KLPF_ForgetSnapshots(MetricsDir) || !KLPF_InitializeCleanup() {
-				LoggerError("Keystats", "Metrics purge applied, but a dashboard file of the temporary folder could not be removed yet.")
-				return Refused
-			}
+			Held := !_KL_ForgetPurgedCopies(MetricsDir)
 		} else {
 			; The known folder follows a relocated Downloads (another drive, OneDrive).
 			Folder := RTrim(GetKnownFolderDownloads(, true), "\/")
@@ -165,9 +170,12 @@ KL_RunMetricsMaintenance(Kind, MetricsDir) {
 				throw Error("VACUUM INTO refused the copy")
 		}
 		LoggerSuccess("Keystats", "Metrics {1} done.", Kind)
-		return Map("ok", true, "path", Path)
+		return Map("ok", true, "path", Path, "held", Held)
 	} catch as err {
-		LoggerError("Keystats", "Metrics {1} refused; the store is unchanged: {2}.", Kind, err.Message)
+		if Tombstone
+			LoggerError("Keystats", "Metrics purge not finished: {1}. Its row is in the journal and applies once it is read.", err.Message)
+		else
+			LoggerError("Keystats", "Metrics {1} refused; the store is unchanged: {2}.", Kind, err.Message)
 		return Refused
 	} finally {
 		; The resident process keeps no image it did not already own.

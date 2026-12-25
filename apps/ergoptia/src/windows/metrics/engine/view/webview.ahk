@@ -977,6 +977,7 @@ KLWV_RunMaintenance(which, Epoch, Kind, MaintenanceId, MetricsDir) {
 		; Built by hand: the page requires a JSON boolean, which AHK has no type for.
 		msg := '{"type":"metrics_maintenance","maintenance_id":' . MaintenanceId
 				. ',"ok":' . (Result["ok"] ? "true" : "false")
+				. ',"held":' . (Result["held"] ? "true" : "false")
 				. ',"path":' . JsonStringLiteral(Result["path"]) . '}'
 		try entry["webview"].PostWebMessageAsString(KLWV_PageMessage(entry, msg))
 		catch as err {

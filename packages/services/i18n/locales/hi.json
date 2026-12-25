@@ -5531,6 +5531,7 @@
 	"ui_typing.maintenance_export_failed": "निर्यात विफल: कुछ भी नहीं लिखा गया। जाँचें कि फ़ोल्डर में लिखा जा सकता है और खाली जगह है, फिर से कोशिश करें।",
 	"ui_typing.maintenance_purge_done": "हर डिवाइस पर मेट्रिक्स साफ़ किए गए।",
 	"ui_typing.maintenance_purge_failed": "साफ़ करना विफल: मेट्रिक्स अपरिवर्तित हैं।",
+	"ui_typing.maintenance_purge_held": "हर डिवाइस पर मेट्रिक्स साफ़ किए गए। एक अस्थायी प्रति अभी उपयोग में है: मुक्त होते ही उसे हटा दिया जाएगा।",
 	"ui_typing.maintenance_timeout": "मेट्रिक्स लेखक ने अभी तक उत्तर नहीं दिया है।",
 	"ui_typing.btn_restore_zoom": "ज़ूम रीसेट करें",
 	"ui_typing.btn_toggle_hs_title": "Hotstrings: सांख्यिकी में hotstring वर्ण जोड़ता है। अक्षम: केवल मैनुअल कीस्ट्रोक।",

@@ -44,6 +44,7 @@ const METRICS_MAINTENANCE_TEXT = {
 	purge: {
 		confirm: 'ui_typing.maintenance_confirm_purge',
 		done: 'ui_typing.maintenance_purge_done',
+		held: 'ui_typing.maintenance_purge_held',
 		failed: 'ui_typing.maintenance_purge_failed'
 	}
 };
@@ -163,9 +164,10 @@ function confirm_metrics_maintenance() {
  * @param {number} id - Owner id the page sent.
  * @param {boolean} ok - Whether the writer committed the operation.
  * @param {string|null} path - The Export copy, when one was written.
+ * @param {boolean} [held] - Whether a purge that is done leaves a copy in use for now.
  * @returns {boolean} Whether this answer completed the active request.
  */
-function complete_metrics_maintenance(id, ok, path) {
+function complete_metrics_maintenance(id, ok, path, held = false) {
 	if (!Number.isSafeInteger(id) || id <= 0 || id !== metrics_maintenance_state.active_id)
 		return false;
 	if (typeof ok !== 'boolean') return false;
@@ -175,8 +177,9 @@ function complete_metrics_maintenance(id, ok, path) {
 	metrics_maintenance_state.active_id = 0;
 	metrics_maintenance_state.active_kind = null;
 	set_metrics_maintenance_busy(false);
-	const outcome = ok ? 'done' : 'failed';
-	const text = _t(METRICS_MAINTENANCE_TEXT[kind][outcome]).replace('{path}', String(path ?? ''));
+	const texts = METRICS_MAINTENANCE_TEXT[kind];
+	const outcome = ok ? (held && texts.held ? 'held' : 'done') : 'failed';
+	const text = _t(texts[outcome]).replace('{path}', String(path ?? ''));
 	show_metrics_maintenance(text, false);
 	if (ok && kind === 'purge' && typeof request_cache_reset === 'function') request_cache_reset();
 	return true;

@@ -5531,6 +5531,7 @@
 	"ui_typing.maintenance_export_failed": "Export fehlgeschlagen: Es wurde nichts geschrieben. Prüfen Sie, ob der Ordner beschreibbar ist und freier Speicherplatz bleibt, und versuchen Sie es erneut.",
 	"ui_typing.maintenance_purge_done": "Metriken auf jedem Gerät gelöscht.",
 	"ui_typing.maintenance_purge_failed": "Löschen fehlgeschlagen: Die Metriken sind unverändert.",
+	"ui_typing.maintenance_purge_held": "Metriken auf jedem Gerät gelöscht. Eine temporäre Kopie wird noch verwendet: Sie wird entfernt, sobald sie frei ist.",
 	"ui_typing.maintenance_timeout": "Der Metrik-Schreiber hat noch nicht geantwortet.",
 	"ui_typing.btn_restore_zoom": "Zoom zurücksetzen",
 	"ui_typing.btn_toggle_hs_title": "Hotstrings: fügt Hotstring-Zeichen zur Statistik hinzu. Deaktiviert: nur manuelle Tastenanschläge.",

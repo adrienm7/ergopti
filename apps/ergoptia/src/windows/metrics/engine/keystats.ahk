@@ -1310,7 +1310,9 @@ KL_LiveStop() {
 		}
 	} finally Critical(PreviousCritical)
 	; Metrics that are off keep no typed word of a dead driver in the temporary folder.
+	; The dashboards' own snapshots stay, as the history they show does.
 	KLPF_InitializeCleanup()
+	LoggerInfo("Keystats", "Metrics are off: the files dead drivers left are removed, the history and its dashboards' snapshots stay.")
 	return true
 }
 

@@ -5531,6 +5531,7 @@
 	"ui_typing.maintenance_export_failed": "Falha na exportação: nada foi gravado. Verifique se a pasta permite escrita e tem espaço livre e tente novamente.",
 	"ui_typing.maintenance_purge_done": "Métricas apagadas em todos os dispositivos.",
 	"ui_typing.maintenance_purge_failed": "Falha na limpeza: as métricas não foram alteradas.",
+	"ui_typing.maintenance_purge_held": "Métricas apagadas em todos os dispositivos. Uma cópia temporária ainda está em uso: será removida assim que ficar livre.",
 	"ui_typing.maintenance_timeout": "O gravador de métricas ainda não respondeu.",
 	"ui_typing.btn_restore_zoom": "Redefinir zoom",
 	"ui_typing.btn_toggle_hs_title": "Hotstrings: adiciona caracteres de hotstrings às estatísticas. Desativado: apenas digitação manual.",

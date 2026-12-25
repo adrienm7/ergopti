@@ -5531,6 +5531,7 @@
 	"ui_typing.maintenance_export_failed": "Dışa aktarma başarısız: hiçbir şey yazılmadı. Klasörün yazılabilir olduğunu ve boş alan bulunduğunu kontrol edip yeniden deneyin.",
 	"ui_typing.maintenance_purge_done": "Ölçümler her cihazda temizlendi.",
 	"ui_typing.maintenance_purge_failed": "Temizleme başarısız: ölçümler değişmedi.",
+	"ui_typing.maintenance_purge_held": "Ölçümler her cihazda temizlendi. Geçici bir kopya hâlâ kullanımda: serbest kalır kalmaz silinecek.",
 	"ui_typing.maintenance_timeout": "Ölçüm yazıcısı henüz yanıt vermedi.",
 	"ui_typing.btn_restore_zoom": "Yakınlaştırmayı sıfırla",
 	"ui_typing.btn_toggle_hs_title": "Hotstrings: hotstring karakterlerini istatistiklere ekler. Devre dışı: yalnızca manuel tuş vuruşları.",

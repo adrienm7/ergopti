@@ -5531,6 +5531,7 @@
 	"ui_typing.maintenance_export_failed": "Exporteren mislukt: er is niets geschreven. Controleer of de map beschrijfbaar is en vrije ruimte heeft en probeer het opnieuw.",
 	"ui_typing.maintenance_purge_done": "Statistieken gewist op elk apparaat.",
 	"ui_typing.maintenance_purge_failed": "Wissen mislukt: de statistieken zijn ongewijzigd.",
+	"ui_typing.maintenance_purge_held": "Statistieken gewist op elk apparaat. Een tijdelijke kopie is nog in gebruik: die wordt verwijderd zodra ze vrij is.",
 	"ui_typing.maintenance_timeout": "De statistiekenschrijver heeft nog niet geantwoord.",
 	"ui_typing.btn_restore_zoom": "Zoom herstellen",
 	"ui_typing.btn_toggle_hs_title": "Hotstrings: voegt hotstring-tekens toe aan statistieken. Uitgeschakeld: alleen handmatige toetsaanslagen.",

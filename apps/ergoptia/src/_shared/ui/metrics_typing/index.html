@@ -1902,7 +1902,8 @@
 								window.complete_metrics_maintenance(
 									payload.maintenance_id,
 									payload.ok,
-									payload.path
+									payload.path,
+									payload.held === true
 								);
 							}
 							return;

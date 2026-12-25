@@ -5,7 +5,8 @@
 ; DESCRIPTION:
 ; Tells whether the process a temporary file is named after can still own it. Its
 ; number alone proves nothing: Windows gives it again, after a restart above all, and
-; a file of typed words would then be kept for ever.
+; a file of typed words would then be kept for ever. The times alone prove nothing
+; either: a clock set back makes a living owner look younger than its own file.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -13,14 +14,18 @@
 ; @param Path {String} The file or folder.
 ; @param ProcessId {Integer} The process its name holds.
 ; @param StartedFn {Func} (ProcessId) => its start as KL_LeftFiles_Started tells it.
-; @returns {Boolean} True when no such process runs, or it started after the file was
-;   written. A file whose time cannot be read is not called left.
+; @returns {Boolean} True when no such process runs, or when the file is older than this
+;   computer's start and than the process. A clock set back moves that start with it, so
+;   what was written since is never older; a clock set forward leaves the process older
+;   than its file. A file whose time cannot be read is not called left.
 KL_LeftFiles_OwnerIsGone(Path, ProcessId, StartedFn := KL_LeftFiles_Started) {
 	if !ProcessExist(ProcessId)
 		return true
 	Written := KL_LeftFiles_Written(Path)
-	; A process that cannot be asked runs since this computer's start at the earliest
-	return Written > 0 && (StartedFn(ProcessId) || KL_LeftFiles_Boot()) > Written
+	if !Written || Written >= KL_LeftFiles_Boot()
+		return false
+	Started := StartedFn(ProcessId)
+	return !Started || Started > Written
 }
 
 ; The last write of a file or folder, 100 ns since 1601 (UTC); 0 when it cannot be read.
