@@ -3265,6 +3265,20 @@
 			"original": "pause_owner_registered = false",
 			"replacement": "do end",
 			"reason": "With script control present the flag already starts false."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "if not ok then return false, false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The second value is read only when the first is true, and here the first is false."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "return false, false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The second value is read only when the first is true, and here the first is false."
 		}
 	]
 }
