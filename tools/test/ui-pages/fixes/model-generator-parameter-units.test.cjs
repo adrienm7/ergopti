@@ -22,8 +22,10 @@ const GENERATOR = path.join(
 	repoPaths.rel('ergoptia.macos'),
 	'ai/data/generate_models.py'
 );
+// Sizing a count asks no server: the package that does is not on every CI machine.
 const PROGRAM = [
-	'import json, runpy, sys',
+	'import json, runpy, sys, types',
+	'sys.modules["requests"] = types.ModuleType("requests")',
 	'parse = runpy.run_path(sys.argv[1])["parse_params_billions"]',
 	'print(json.dumps([parse(value) for value in json.loads(sys.argv[2])]))'
 ].join('\n');
