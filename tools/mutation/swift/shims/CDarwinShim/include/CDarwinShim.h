@@ -16,6 +16,9 @@
 
 int ergopti_shim_renameatx(int from_fd, const char *from, int to_fd, const char *to, unsigned int flags);
 
+/* Reads an attribute of a file: how many bytes it holds, or -1. Glibc's module leaves the call out. */
+ssize_t ergopti_shim_attribute(const char *path, const char *name, void *value, size_t capacity);
+
 /* posix_spawn with the two macOS flags Glibc lacks. The Darwin module gives them bits Glibc leaves free:
  * macOS START_SUSPENDED is 0x80, which Glibc already uses for SETSID. */
 #define ERGOPTI_SPAWN_START_SUSPENDED 0x2000

@@ -7,6 +7,7 @@
 // and a child it holds. Who signed it is not known here: a requirement, a certificate
 // or the signature of a file on the disk needs a Mac.
 
+import CDarwinShim
 import CryptoKit
 import Foundation
 import Glibc
@@ -59,4 +60,22 @@ public func SecCodeCopySigningInformation(_ code: SecStaticCode, _ flags: SecCSF
 	guard let bytes = try? Data(contentsOf: code.program) else { return errSecCSStaticCodeNotFound }
 	information.pointee = [kSecCodeInfoUnique: Data(Insecure.SHA1.hash(data: bytes)), kSecCodeInfoMainExecutable: code.program] as CFDictionary
 	return errSecSuccess
+}
+
+public func SecStaticCodeCreateWithPath(_ path: CFURL, _ flags: SecCSFlags, _ code: UnsafeMutablePointer<SecStaticCode?>) -> OSStatus {
+	let program = path as URL
+	var attributes = stat()
+	guard stat(program.path, &attributes) == 0 else { return errSecCSStaticCodeNotFound }
+	guard attributes.st_mode & S_IFMT == S_IFREG else { needsMac() }
+	code.pointee = SecStaticCode(program: program)
+	return errSecSuccess
+}
+
+public func SecStaticCodeCheckValidity(_ code: SecStaticCode, _ flags: SecCSFlags, _ requirement: SecRequirement?) -> OSStatus {
+	guard requirement == nil else { needsMac() }
+	var seal = [UInt8](repeating: 0, count: 64)
+	guard ergopti_shim_attribute(code.program.path, "user.ergopti.adhoc", &seal, seal.count) == seal.count else { return errSecCSUnsigned }
+	guard let bytes = try? Data(contentsOf: code.program) else { return errSecCSStaticCodeNotFound }
+	let current = SHA256.hash(data: bytes).map { String(format: "%02x", $0) }.joined()
+	return Array(current.utf8) == seal ? errSecSuccess : errSecCSSignatureFailed
 }

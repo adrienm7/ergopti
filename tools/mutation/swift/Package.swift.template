@@ -9,7 +9,7 @@ let shims = ["NeedsMac", "DarwinShim", "CoreFoundationShim", "Security", "Crypto
 let shimDependencies: [String: [String]] = [
 	"CFNetwork": ["NeedsMac", "CoreFoundationShim", "Security"],
 	"NeedsMac": ["CNeedsMac"], "DarwinShim": ["NeedsMac", "CDarwinShim"], "CoreFoundationShim": ["NeedsMac"],
-	"Security": ["NeedsMac", "CoreFoundationShim", "CryptoKit"], "CryptoKit": ["CDarwinShim"], "Cocoa": ["AppKit"],
+	"Security": ["NeedsMac", "CoreFoundationShim", "CryptoKit", "CDarwinShim"], "CryptoKit": ["CDarwinShim"], "Cocoa": ["AppKit"],
 	"AppKit": ["NeedsMac", "CoreFoundationShim", "DarwinShim", "Carbon"], "ScriptingBridge": ["NeedsMac", "CoreFoundationShim", "Carbon"],
 ]
 

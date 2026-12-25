@@ -28,6 +28,8 @@ done
 mount -t proc proc "$root/proc"
 mount -t tmpfs -o mode=1777 tmpfs "$root/dev/shm"
 mount -t tmpfs -o mode=1777 tmpfs "$root/tmp"
+# The commands of a Mac a test may start, over the host's own.
+mount -t overlay -o "ro,lowerdir=$(dirname "$(realpath "$0")")/commands:/usr/bin" overlay "$root/usr/bin"
 mkdir "$root/tmp/home"
 # A test may start a copy of the launcher from a folder of its own: the switch is
 # also found above /tmp, and what the copy reaches is written beside the original.

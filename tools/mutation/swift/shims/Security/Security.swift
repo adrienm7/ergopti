@@ -70,9 +70,7 @@ public func SecRandomCopyBytes(_ source: SecRandomRef?, _ count: Int, _ bytes: U
 }
 
 public func SecCodeCopyPath(_ code: SecStaticCode, _ flags: SecCSFlags, _ path: UnsafeMutablePointer<CFURL?>) -> OSStatus { needsMac() }
-public func SecStaticCodeCreateWithPath(_ path: CFURL, _ flags: SecCSFlags, _ code: UnsafeMutablePointer<SecStaticCode?>) -> OSStatus { needsMac() }
 public func SecStaticCodeCreateWithPathAndAttributes(_ path: CFURL, _ flags: SecCSFlags, _ attributes: CFDictionary, _ code: UnsafeMutablePointer<SecStaticCode?>) -> OSStatus { needsMac() }
-public func SecStaticCodeCheckValidity(_ code: SecStaticCode, _ flags: SecCSFlags, _ requirement: SecRequirement?) -> OSStatus { needsMac() }
 public func SecRequirementCreateWithString(_ text: CFString, _ flags: SecCSFlags, _ requirement: UnsafeMutablePointer<SecRequirement?>) -> OSStatus { needsMac() }
 public func SecCertificateCreateWithData(_ allocator: CFAllocator?, _ data: CFData) -> SecCertificate? { needsMac() }
 public func SecCertificateCopyData(_ certificate: SecCertificate) -> CFData { needsMac() }

@@ -12,6 +12,7 @@
 #include <string.h>
 #include <sys/socket.h>
 #include <sys/syscall.h>
+#include <sys/xattr.h>
 #include <unistd.h>
 
 // macOS flags of renamex_np, which Linux spells differently.
@@ -183,4 +184,8 @@ void ergopti_shim_sha_final(ergopti_shim_sha *context, uint8_t *digest) {
 	for (unsigned int i = 0; i < context->words * 4; i++) {
 		digest[i] = (uint8_t)(context->state[i / 4] >> (24 - 8 * (i % 4)));
 	}
+}
+
+ssize_t ergopti_shim_attribute(const char *path, const char *name, void *value, size_t capacity) {
+	return getxattr(path, name, value, capacity);
 }

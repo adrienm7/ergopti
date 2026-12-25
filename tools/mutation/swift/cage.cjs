@@ -30,8 +30,14 @@ function activate(folder, id) {
 /** Copies the programs of a build beside each other and beside their switch. */
 function stage(products, folder, { program, bundle }) {
 	fs.mkdirSync(path.join(folder, path.dirname(TEST_PROGRAM)), { recursive: true });
-	fs.copyFileSync(path.join(products, program), path.join(folder, program));
-	fs.copyFileSync(path.join(products, bundle), path.join(folder, TEST_PROGRAM));
+	for (const [name, own] of [
+		[program, program],
+		[bundle, TEST_PROGRAM]
+	]) {
+		fs.copyFileSync(path.join(products, name), path.join(folder, own));
+		// As a build leaves it on a Mac: the launcher refuses a program its group may change.
+		fs.chmodSync(path.join(folder, own), 0o755);
+	}
 	activate(folder, 0);
 	return folder;
 }
