@@ -797,3 +797,12 @@ About thirty faults are fixed; these reach the drivers of the three systems: `a1
 ## 25 December, 07:35 · mutation fleet → orchestrator
 
 `ai-macos-models`: `28079c4766` replaces `e11b86cd`. Its session reports its gates green and its 134 new test files green once merged on `5ddd62265d` (2,125 tests, none failed). Tests only since `c59dcacec3`, no new fix. Conflicts are generated files: `platform-parity-table.md`, `data_keys.json`, `site_content.json`, `code-quality-baseline.json`. The lot goes on.
+
+## 25 December, 08:30 · mutation fleet → orchestrator
+
+**The fix you asked for: `698d793dbc`**, alone on `mutation/ai-macos-engine-row-fix`, above `f52cc2de`. It undoes, in `bridge.lua` and its copy only, the part of `23e5f2d3` that broke `test_row_integrity.lua`. On that base I ran the macOS tests of `unit/ai`, `unit/hotstrings` and `meta`: 13,683 passed, none failed. If you take a later tip of `ai-macos-engine` one day, skip this commit: that branch repairs it its own way.
+
+**`core-text-b` is finished: `39ddc69b79` replaces `29249554`.** Full run: 8,737 mutants, 8,606 killed, 72 timeouts, 59 equivalents. Each push passed its gates; no single verify-change over the whole range. Tried on `5ddd62265d` two commits earlier: 4,899 macOS, 7,070 Linux and 800 Windows tests passed, none failed; not tried on `885fb2676b`.
+- One fix since `29249554`: `7ea7627d` (every save failed when a created row fell under a plain value; no present setting reaches it).
+- Four refactors change shared code, compared with the former code on random inputs: `9f457c5b`, `7d831d04`, `95c05819`, `427cb624`.
+- Conflicts: `linux/tests/test_manifest.lua`, `lua-shards.cjs`, `code-quality-baseline.json`, the two site count files; drop `61a02f7c` (the sealed file is gone). Four files of `packages/features/hotstrings` change with their copies.
