@@ -255,7 +255,7 @@ async function main() {
 	assert.equal(full.path, `${VIDEO}/_generated/driver-data.json`);
 	assert.equal(full.raw, `${JSON.stringify(data, null, '\t')}\n`);
 	assert.deepEqual(full.log.at(-2), ['mkdir', `${VIDEO}/_generated`, true]);
-	assert.deepEqual(full.cwd, Array(5).fill('/repo'), 'the loaders run at the repository root');
+	assert.deepEqual(full.cwd, Array(3).fill('/repo'), 'the loaders run at the repository root');
 	assert.equal(full.directory(), '/somewhere');
 	checkMirrors(full);
 	checkFacts(data);

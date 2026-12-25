@@ -40,12 +40,13 @@ const PACKAGE = path.dirname(findPackageJSON('.', path.join(SITE, 'app.html')));
 /** The folders and packages the site's files name with a `#` or a build alias. */
 const ALIASES = Object.entries({
 	...Object.fromEntries(
-		Object.entries(
-			JSON.parse(fs.readFileSync(path.join(PACKAGE, 'package.json'), 'utf8')).imports
-		).map(([name, target]) => [
-			name.replace(/\/\*$/, ''),
-			path.join(PACKAGE, target.replace(/\/\*$/, ''))
-		])
+		Object.entries(JSON.parse(fs.readFileSync(path.join(PACKAGE, 'package.json'), 'utf8')).imports)
+			// A target that names a package is Node's to resolve.
+			.filter(([, target]) => target.startsWith('./'))
+			.map(([name, target]) => [
+				name.replace(/\/\*$/, ''),
+				path.join(PACKAGE, target.replace(/\/\*$/, ''))
+			])
 	),
 	...islands.aliases()
 });

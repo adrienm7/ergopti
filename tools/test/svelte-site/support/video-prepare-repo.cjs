@@ -348,6 +348,19 @@ function stubsOf(site, families, fs, onLoad) {
 	};
 	return {
 		'node:fs': fs,
+		'./action-platforms.mjs': {
+			isActionOnPlatform: (platform, tag) => platform.includes(tag)
+		},
+		'./driver-facts.mjs': {
+			driverFacts: loaded({
+				actionGroups: site.actionGroups,
+				webviews: site.webviews,
+				localesCount: site.localesCount,
+				hotstringTotal: site.hotstringTotal,
+				hotstringCategories: site.hotstringCategories,
+				aiTotalModels: site.aiTotalModels
+			})
+		},
 		'smol-toml': { parse: (text) => JSON.parse(text) },
 		'./repo-paths.mjs': {
 			repoPaths: {
@@ -361,26 +374,16 @@ function stubsOf(site, families, fs, onLoad) {
 			},
 			products: { name: (id, form) => `${id}:${form}` }
 		},
-		[at(`/repo/routes/${APP_ROUTE}/site-data.server.js`)]: {
-			overviewData: loaded({
-				actionGroups: site.actionGroups,
-				webviews: site.webviews,
-				localesCount: site.localesCount
-			}),
-			hotstringsData: loaded({
-				hotstringTotal: site.hotstringTotal,
-				hotstringCategories: site.hotstringCategories
-			}),
-			featuresData: loaded({ llmDefaults: site.llmDefaults, apiProviders: site.apiProviders })
-		},
 		[at('/repo/lib/server/ai-catalogue.server.js')]: {
-			aiData: loaded({ aiTotalModels: site.aiTotalModels, aiTotalProviders: site.aiTotalProviders })
+			aiData: loaded({
+				aiTotalModels: site.aiTotalModels,
+				aiTotalProviders: site.aiTotalProviders,
+				apiProviders: site.apiProviders,
+				llmDefaults: site.llmDefaults
+			})
 		},
 		[at('/repo/lib/server/hotstring-catalogue.server.js')]: {
 			hotstringFamilies: loaded(families)
-		},
-		[at(`/repo/${repoPaths.rel('site.routes', APP_ROUTE, 'action-platforms.js')}`)]: {
-			isActionOnPlatform: (platform, tag) => platform.includes(tag)
 		}
 	};
 }

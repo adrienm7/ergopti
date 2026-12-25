@@ -26,14 +26,11 @@ import {
 } from '../../../mutation/modules/svelte-site/index.mjs';
 import { compileFile } from '../../../mutation/modules/svelte-site/compile.mjs';
 import { wrapObjects } from '../../../mutation/modules/svelte-site/instrumenter.mjs';
-import siteNames from '../support/site-names.cjs';
 import { spawnSync } from 'node:child_process';
 import { timeLimit } from '../../../mutation/modules/svelte-site/infrastructure.mjs';
 
-const { APP_ROUTE } = siteNames;
-
 const VARIABLE = '__STRYKER_ACTIVE_MUTANT__';
-const STATE = `routes/${APP_ROUTE}/state.svelte.js`;
+const NAVIGATION = 'lib/navigation.js';
 /** A button that says what Stryker's own switch reads: the id of the active mutant. */
 const SWITCH = '{globalThis.__stryker__?.activeMutant ?? "none"}';
 
@@ -81,11 +78,11 @@ async function isolatesEachSite() {
 	assert.equal((await stubbed.render(probe)).html, '<a href="/dev/a/c">en x</a>');
 	assert.throws(() => openSite({ stubs: { 'lib/js/none.js': {} } }), /Stub of no file/);
 
-	// Runes are live in Node when the site is opened as a browser's.
-	const { ui } = await openSite({ client: true }).import(STATE);
-	const { ui: other } = await openSite({ client: true }).import(STATE);
-	ui.osStyle = 'linux';
-	assert.equal(other.osStyle, 'windows');
+	// Each site has its own instance of a module.
+	const first = await openSite({ client: true }).import(NAVIGATION);
+	const second = await openSite({ client: true }).import(NAVIGATION);
+	const [name] = Object.keys(first);
+	assert.notEqual(first[name], second[name]);
 
 	// Children, stubs of components and recorders, rendered.
 	const parent = {
