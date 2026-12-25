@@ -215,7 +215,7 @@ local function import(run)
 		local ok, failure = pcall(function() outcome.path, outcome.reason = answer(Service.import_image, "/in file.gif", "/out.png") end)
 		Shell._reset_async_runner()
 		if not ok then error(failure, 0) end
-		outcome.log = log[lines + 1] and log[lines + 1].level
+		outcome.log, outcome.said = log[lines + 1] and log[lines + 1].level, log[lines + 1] and log[lines + 1].text
 	end)
 	return outcome
 end
@@ -236,6 +236,8 @@ helpers.describe("screen vision requests: importing an image", function()
 			local outcome = import(function() return cases[index][1], "spawn failed" end)
 			helpers.assert_nil(outcome.path)
 			helpers.assert_eq({ outcome.reason, outcome.log }, { cases[index][2], cases[index][3] }, "import " .. index)
+			local failure = cases[index][3] and cases[index][1].error
+			helpers.assert_eq(outcome.said, failure and "The image could not be converted to PNG: " .. failure .. "." or nil)
 		end
 	end)
 

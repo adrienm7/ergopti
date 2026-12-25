@@ -33,6 +33,8 @@ helpers.describe("screen vision service: its start", function()
 			helpers.assert_eq(seen.binds, { "a transport" })
 			helpers.assert_eq(Service.display_scale(), 1.5)
 			helpers.assert_eq(log.levels(), "start,info,success")
+			helpers.assert_eq({ log[2].text, log[3].text, log[3].tag }, { "Display scale: 1.5 (source scripted).",
+				"Screen vision service started (capture ready).", "platform.system.vision.screen_vision" })
 			local refusal = helpers.assert_throws(function() Service.init(Vision.session(X11)) end, "a second start")
 			helpers.assert_contains(tostring(refusal), "already initialised")
 			helpers.assert_eq(#seen.binds, 1)
@@ -49,6 +51,7 @@ helpers.describe("screen vision service: its start", function()
 		started({ unbound = true }, X11, function(Service, _, log)
 			helpers.assert_eq(Service.availability().capture, { ok = false, reason = "capture_unavailable" })
 			helpers.assert_eq(log.levels(), "start,warn,info,success", "the missing library is a warning")
+			helpers.assert_eq(log[4].text, "Screen vision service started (capture capture_unavailable).")
 		end)
 	end)
 
@@ -159,9 +162,10 @@ helpers.describe("screen vision service: what works", function()
 		local scale
 		local options = Vision.session(X11)
 		options.display_scale = function() return scale, "scripted" end
-		Vision.with_service({}, function(Service)
+		Vision.with_service({}, function(Service, _, log)
 			Service.init(options)
 			helpers.assert_nil(Service.display_scale())
+			helpers.assert_eq(log[2].text, "Display scale: unknown (source scripted).")
 			scale = 2
 			helpers.assert_nil(Service.display_scale(), "the last reading stands")
 			helpers.assert_eq(Service.refresh_display_scale(), 2)

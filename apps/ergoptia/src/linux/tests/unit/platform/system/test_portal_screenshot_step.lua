@@ -31,6 +31,12 @@ end
 local PICTURE = "'uri': <'file:///home/me/shot%20one.png'>"
 local ANSWER = response("ergopti_$PPID", 0, PICTURE)
 
+--- The step with a wait of seconds in place of the minutes a user is given, so
+--- that an answer never heard fails its case instead of holding the suite.
+local function command(interactive)
+	return (Portal.command(interactive):gsub("%-lt " .. Portal.WAIT_STEPS, "-lt 50"))
+end
+
 --- Whether the box's monitor still runs, once a stopped one had the time to end.
 local function monitor_runs(box)
 	local process = Box.read(box.root .. "/monitor")
@@ -58,7 +64,7 @@ local function step(lines, variables, others)
 	for name, script in pairs(others or {}) do programs[name] = script end
 	Box.open(programs, function(box)
 		Box.write(box.out, "")
-		outcome.code = box:run(Portal.command(true) .. ' "$1"', { box.out }, environment)
+		outcome.code = box:run(command(true) .. ' "$1"', { box.out }, environment)
 		outcome.calls, outcome.picture, outcome.left = box.calls(), Box.read(box.out), Box.entries(box.tmp)
 		for index, line in ipairs(outcome.calls) do outcome.calls[index] = line:gsub(box.out:gsub("%p", "%%%0"), "OUT") end
 		outcome.monitor = monitor_runs(box)
@@ -138,9 +144,9 @@ helpers.describe("portal step: what it leaves", function()
 		for _, signal in ipairs({ "HUP", "TERM" }) do
 			local code, left, runs
 			Box.open({ gdbus = MONITOR, gio = GIO }, function(box)
-				local command = Portal.command(true) .. ' "$1" & step=$!; until [ -e "$BOX/called" ]; do sleep 0.02; done; '
+				local run = command(true) .. ' "$1" & step=$!; until [ -e "$BOX/called" ]; do sleep 0.02; done; '
 					.. "kill -" .. signal .. " $step; wait $step; echo $?"
-				local _, output = box:run(command, { box.out }, { WAYLAND_DISPLAY = "wayland-0", SILENT = "1" })
+				local _, output = box:run(run, { box.out }, { WAYLAND_DISPLAY = "wayland-0", SILENT = "1" })
 				code, left, runs = tonumber(output:match("(%d+)%s*$")), Box.entries(box.tmp), monitor_runs(box)
 			end)
 			helpers.assert_eq({ code, left }, { 1, {} }, "stopped by " .. signal)
@@ -151,7 +157,7 @@ helpers.describe("portal step: what it leaves", function()
 	helpers.it("runs nothing without Wayland or without a portal client", function()
 		for index, case in ipairs({ { { gdbus = MONITOR, gio = GIO }, {} }, { { gio = GIO }, WAYLAND }, { { gdbus = MONITOR }, WAYLAND } }) do
 			Box.open(case[1], function(box)
-				helpers.assert_eq((box:run(Portal.command(true) .. ' "$1"', { box.out }, case[2])), 1, "session " .. index)
+				helpers.assert_eq((box:run(command(true) .. ' "$1"', { box.out }, case[2])), 1, "session " .. index)
 				helpers.assert_eq({ box.calls(), Box.entries(box.tmp) }, { {}, {} }, "session " .. index)
 			end)
 		end
