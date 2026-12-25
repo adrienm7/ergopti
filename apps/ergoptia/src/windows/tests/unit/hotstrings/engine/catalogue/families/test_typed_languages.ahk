@@ -1,4 +1,4 @@
-﻿; tests/unit/hotstrings/engine/catalogue/test_typed_languages.ahk
+﻿; tests/unit/hotstrings/engine/catalogue/families/test_typed_languages.ahk
 
 ; ==============================================================================
 ; MODULE: Typed Languages and Corrections Turned Off
@@ -9,7 +9,7 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
-#Include ../../../../../hotstrings/engine/catalogue/language_conflicts.ahk
+#Include ../../../../../../hotstrings/engine/catalogue/language_conflicts.ahk
 
 
 

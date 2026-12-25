@@ -1,4 +1,4 @@
-﻿; tests/unit/hotstrings/engine/catalogue/test_scope_live.ahk
+﻿; tests/unit/hotstrings/engine/catalogue/scope/test_scope_live.ahk
 
 ; ==============================================================================
 ; MODULE: Hotstring Reset Without a Restart
@@ -9,7 +9,7 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
-#Include ../../../../../hotstrings/engine/catalogue/scope.ahk
+#Include ../../../../../../hotstrings/engine/catalogue/scope.ahk
 
 
 

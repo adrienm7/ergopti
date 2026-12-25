@@ -1,4 +1,4 @@
-﻿; tests/unit/hotstrings/engine/catalogue/test_scope_decisions.ahk
+﻿; tests/unit/hotstrings/engine/catalogue/scope/test_scope_decisions.ahk
 
 ; ==============================================================================
 ; MODULE: Advised Delays and Personal File Admission
@@ -9,8 +9,8 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
-#Include ../../../../../../_shared/hotstrings/data/catalogue/scope_overrides.ahk
-#Include ../../../../../../_shared/hotstrings/data/catalogue/personal_scope.ahk
+#Include ../../../../../../../_shared/hotstrings/data/catalogue/scope_overrides.ahk
+#Include ../../../../../../../_shared/hotstrings/data/catalogue/personal_scope.ahk
 
 
 

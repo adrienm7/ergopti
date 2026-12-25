@@ -1,4 +1,4 @@
-﻿; tests/unit/hotstrings/engine/catalogue/test_terminator_record_rules.ahk
+﻿; tests/unit/hotstrings/engine/catalogue/terminators/test_terminator_record_rules.ahk
 
 ; ==============================================================================
 ; MODULE: Rules of the User's Own Delimiters

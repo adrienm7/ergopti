@@ -1,4 +1,4 @@
-﻿; tests/unit/hotstrings/engine/catalogue/test_personal_file_settings.ahk
+﻿; tests/unit/hotstrings/engine/catalogue/packs/test_personal_file_settings.ahk
 
 ; ==============================================================================
 ; MODULE: Settings Kept in the User's Own Hotstring Files
@@ -9,7 +9,7 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
-#Include ../../../../../hotstrings/engine/catalogue/personal_file_controls.ahk
+#Include ../../../../../../hotstrings/engine/catalogue/personal_file_controls.ahk
 
 
 

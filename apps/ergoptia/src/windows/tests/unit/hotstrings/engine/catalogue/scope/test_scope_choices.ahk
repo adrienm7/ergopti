@@ -1,4 +1,4 @@
-﻿; tests/unit/hotstrings/engine/catalogue/test_scope_choices.ahk
+﻿; tests/unit/hotstrings/engine/catalogue/scope/test_scope_choices.ahk
 
 ; ==============================================================================
 ; MODULE: Hotstring Category and Extension Choices
@@ -9,8 +9,8 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
-#Include ../../../../../hotstrings/engine/catalogue/extension_packs.ahk
-#Include ../../../../../hotstrings/engine/catalogue/scope.ahk
+#Include ../../../../../../hotstrings/engine/catalogue/extension_packs.ahk
+#Include ../../../../../../hotstrings/engine/catalogue/scope.ahk
 
 
 
