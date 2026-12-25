@@ -6,9 +6,14 @@
  * DESCRIPTION:
  * tools/maintainer/rename-product.cjs must move every replaced value to
  * `former` (so the product-name ratchet keeps refusing the old spelling),
- * refuse unknown products and fields, write nothing in a dry run, and name
- * only the manifest, the generated projections, the literal holders and the
- * module mount copies of package holders as the files it writes.
+ * refuse unknown products and fields, write nothing in a dry run, rewrite every
+ * text that types a replaced name, move the files named after it, carry the
+ * digests that pin a rewritten file, and leave the repository's folders alone.
+ *
+ * ROOT CAUSE ENCODED:
+ * The rename rewrote the name inside repository paths too, though no folder
+ * moved: a trial of 2026-12-25 broke 734 paths in 171 files, the CI workflows
+ * among them, while some 280 shipped files kept the old name.
  * ==============================================================================
  */
 
@@ -24,10 +29,13 @@ const {
 	parseArgs,
 	planRename,
 	literalPairs,
-	rewriteLiterals,
-	literalHolders,
-	mountCopies
+	planTree
 } = require('../maintainer/rename-product.cjs');
+const { rewriter } = require('../lib/product-rewrite.cjs');
+const { restampTranslations } = require('../lib/translation-prints.cjs');
+const { splitFrontMatter } = require('./lib/learn-content-check.cjs');
+const { printOf } = require('./lib/learn-translation-check.cjs');
+const { followDigests } = require('../lib/digest-follow.cjs');
 const { makeCounter } = require('./test-product-name-literals.cjs');
 
 const SCRIPT = repoPaths.abs('tools.maintainer', 'rename-product.cjs');
@@ -79,76 +87,160 @@ assert.throws(
 assert.throws(() => parseArgs(['--set', 'display=x']), /need --product/);
 assert.throws(() => parseArgs([]), /Nothing to rename/);
 
-// A dry run writes nothing and names only the manifest and generated outputs.
+// One name gives every field, each cased as its value is today.
+const NEW = 'Qwortle';
+const plan = (...args) => planRename(products.manifest, parseArgs(['--product', 'app', ...args]));
+const renamed = plan('--name', NEW);
+for (const [field, value] of Object.entries(renamed.next.products.app.current))
+	assert.equal(value.toLowerCase(), NEW.toLowerCase(), field);
+assert.equal(renamed.next.products.app.current.env_prefix, NEW.toUpperCase());
+assert.equal(renamed.next.products.app.current.slug, NEW.toLowerCase());
+assert.equal(renamed.next.products.app.target.cask, NEW.toLowerCase(), 'the settled name follows');
+assert.throws(() => plan('--name', 'Two Words'), /one capitalised word/);
+
+// Two fields that share a value are renamed together, to one value: a text
+// cannot tell which of them it spells.
+const pairs = literalPairs(products.manifest, renamed.next, 'app');
+assert.deepEqual(
+	pairs.map((pair) => pair.to).sort(),
+	[...new Set(Object.values(renamed.next.products.app.current))].sort()
+);
+if (oldApp.display === oldApp.file_stem)
+	for (const fields of [['display=Aaa'], ['display=Aaa', 'file_stem=Bbb']])
+		assert.throws(
+			() =>
+				literalPairs(
+					products.manifest,
+					plan(...fields.flatMap((field) => ['--set', field])).next,
+					'app'
+				),
+			/renamed to both/
+		);
+
+// The reverse-DNS root is a name the texts type too.
+const rootRename = planRename(products.manifest, parseArgs(['--reverse-dns', 'org.qwortle']));
+assert.deepEqual(literalPairs(products.manifest, rootRename.next, null), [
+	{ from: products.manifest.reverse_dns.current, to: 'org.qwortle' }
+]);
+
+// ----- What a text becomes, on a planted product -----
+const planted = rewriter(
+	[
+		{ from: 'Oldapp', to: 'Newapp' },
+		{ from: 'oldapp', to: 'newapp' },
+		{ from: 'OLDAPP', to: 'NEWAPP' }
+	],
+	{
+		oldapp: 'apps/oldapp',
+		'oldapp.shared': 'apps/oldapp/src/_shared',
+		'oldapp.linux': 'apps/oldapp/src/linux'
+	}
+);
+for (const [text, expected] of [
+	[
+		'Oldapp_2026.log, OLDAPP_HOME, /usr/bin/oldapp',
+		'Newapp_2026.log, NEWAPP_HOME, /usr/bin/newapp'
+	],
+	['oldapp.service, fr.x.oldapp, Oldapp.exe', 'newapp.service, fr.x.newapp, Newapp.exe'],
+	['layout.oldappaltgr and MyOldapp', null],
+	// The repository's folders, however a source writes the path.
+	['apps/oldapp/src/linux/oldapp.service', 'apps/oldapp/src/linux/newapp.service'],
+	['"apps\\oldapp\\src" /^apps\\/oldapp\\//', null],
+	['/[\\\\/]apps[\\\\/]oldapp[\\\\/].*/', null],
+	["path.join(root, 'apps', 'oldapp', 'src')", null],
+	["path.join(\n\t'apps',\n\t'oldapp',\n)", null],
+	['"target": "oldapp/src/linux"', null],
+	// The path ids and what is made from them.
+	['/\\{oldapp\\.(linux|macos)\\}/', null],
+	// An escape before the name is no letter of it.
+	['a\\nOldapp /\\boldapp/', 'a\\nNewapp /\\bnewapp/'],
+	["{oldapp.shared}/x {oldapp} rel('oldapp.linux') abs('oldapp', 'src')", null],
+	['rel(`oldapp.${os}`) $P_OLDAPP_SHARED Ids["oldapp"] the `oldapp` id', null],
+	['`oldapp` starts', '`newapp` starts']
+])
+	assert.equal(planted(text), expected ?? text, text);
+
+// ----- A pin follows the file it names, and the file that pins it -----
+{
+	const { createHash } = require('node:crypto');
+	const digest = (text) => createHash('sha256').update(text).digest('hex');
+	const originals = new Map([
+		['a', '\uFEFFOldapp\r\n'],
+		['b', `a ${digest('Oldapp\n')}`],
+		['c', `b ${digest(`a ${digest('Oldapp\n')}`).toUpperCase()} other ${digest('other')}`]
+	]);
+	const texts = new Map([['a', '\uFEFFNewapp\r\n']]);
+	followDigests(texts, originals);
+	assert.equal(texts.get('b'), `a ${digest('Newapp\n')}`);
+	assert.equal(
+		texts.get('c'),
+		`b ${digest(texts.get('b')).toUpperCase()} other ${digest('other')}`
+	);
+}
+
+// ----- A translation follows its page, unless it already waited for a reading -----
+{
+	const at = (language) => `x/content/learn/${language}/posts/a.md`;
+	const english = (name) => `---\ntitle: ${name}\n---\n\n${name} works.\n`;
+	const print = (text) => printOf(splitFrontMatter(text));
+	const french = (mark) => `---\ntranslates: '${mark}'\ntitle: T\n---\n\nTout va.\n`;
+	for (const [mark, expected] of [
+		[print(english('Oldapp')), print(english('Newapp'))],
+		['0123456789ab', '0123456789ab']
+	]) {
+		const texts = new Map([[at('en'), english('Newapp')]]);
+		restampTranslations(
+			texts,
+			new Map([
+				[at('en'), english('Oldapp')],
+				[at('fr'), french(mark)]
+			])
+		);
+		assert.equal(texts.get(at('fr')) ?? french(mark), french(expected));
+	}
+}
+
+// ----- The repository -----
+const tree = planTree(products.manifest, pairs);
+const stem = oldApp.file_stem;
+const folder = repoPaths.rel(repoPaths.APP_ID);
+assert(
+	[...tree.moves].some(([from, to]) => from.endsWith(`/${stem}.ahk`) && to.endsWith(`/${NEW}.ahk`)),
+	'the entry script moves'
+);
+for (const [from, to] of tree.moves)
+	assert.equal(to.startsWith(`${folder}/`), from.startsWith(`${folder}/`), `${from} -> ${to}`);
+const written = [...tree.texts.keys()];
+for (const kind of ['.md', '.yml', '.lua', '.ahk', '.swift', '.sh'])
+	assert(
+		written.some((rel) => rel.endsWith(kind)),
+		`${kind} files follow a rename`
+	);
+const { globToRegExp } = require('../lib/literal-ratchet.cjs');
+const asWritten = [...repoPaths.manifest.history, ...products.manifest.literal_holders.exclude].map(
+	(glob) => globToRegExp(repoPaths.expand(glob))
+);
+for (const rel of [...written, ...tree.moves.keys()])
+	assert(!asWritten.some((re) => re.test(rel)), `${rel} is history or evidence, not rewritten`);
+// After a rename the folder no longer carries the current name: nothing to lose.
+const lost = folder.replace(oldApp.slug, NEW.toLowerCase());
+for (const [rel, text] of tree.texts)
+	assert(
+		lost === folder || !text.includes(lost),
+		`${rel} names ${lost}, a folder that does not exist`
+	);
+
+// A dry run writes nothing.
 const before = fs.readFileSync(MANIFEST);
-const dry = spawnSync(process.execPath, [SCRIPT, '--product', 'app', '--set', 'display=Zzz Fake'], {
-	encoding: 'utf8'
+const dry = spawnSync(process.execPath, [SCRIPT, '--product', 'app', '--name', NEW], {
+	encoding: 'utf8',
+	maxBuffer: 1 << 28
 });
 assert.equal(dry.status, 0, dry.stderr);
 assert.deepEqual(fs.readFileSync(MANIFEST), before);
-const written = /Files written: (.*)/.exec(dry.stdout)[1].split(', ');
-const { OUTPUTS } = require('../codegen/codegen-repo-paths.cjs');
-assert.deepEqual(written.slice(0, 1 + Object.keys(OUTPUTS).length), [
-	products.MANIFEST_REL,
-	...Object.values(OUTPUTS)
-]);
-assert(
-	written.some((rel) => rel.endsWith('app_dirs.lua')),
-	'the application folders are regenerated'
-);
-
-// The literal holders follow a rename (maintainer decision, 2026-12-16).
-const folderRename = planRename(
-	products.manifest,
-	parseArgs(['--product', 'app', '--set', 'file_stem=Zorblax', '--set', 'folder=zorblax'])
-);
-const pairs = literalPairs(products.manifest, folderRename.next, 'app');
-assert.deepEqual(
-	pairs.map((pair) => pair.to).sort(),
-	['Zorblax', 'zorblax'].filter((to) => pairs.some((pair) => pair.to === to)).sort()
-);
-const stem = oldApp.file_stem;
-assert.equal(
-	rewriteLiterals(`~/Library/Logs/${stem}/x ${stem}_2026.log layout.${oldApp.folder}altgr`, pairs),
-	`~/Library/Logs/Zorblax/x Zorblax_2026.log layout.${oldApp.folder}altgr`,
-	'a hit is rewritten, a longer word is not'
-);
-// Two fields sharing one value cannot be renamed apart in a literal holder.
-if (oldApp.display === oldApp.file_stem)
-	assert.throws(
-		() =>
-			literalPairs(
-				products.manifest,
-				planRename(
-					products.manifest,
-					parseArgs(['--product', 'app', '--set', 'display=Aaa', '--set', 'file_stem=Bbb'])
-				).next,
-				'app'
-			),
-		/renamed to both/
-	);
-const holders = literalHolders(products.manifest);
-assert(
-	holders.some((rel) => rel.endsWith('.md')),
-	'Markdown is a literal holder'
-);
-const { globToRegExp } = require('../lib/literal-ratchet.cjs');
-const history = repoPaths.manifest.history.map((glob) => globToRegExp(repoPaths.expand(glob)));
-assert(!holders.some((rel) => history.some((re) => re.test(rel))), 'history is not rewritten');
-// A package holder ships through its module mount: the copy is rewritten with
-// it, or the app tree keeps the old name after a rename (rename drill, 2026-12-20).
-const { mountFiles, mountList } = require('../build/build-module-mounts.cjs');
-const mountedHolders = mountFiles(mountList()).filter(({ source }) => holders.includes(source));
-assert(mountedHolders.length > 0, 'some literal holder ships through a module mount');
-for (const { source, mount } of mountedHolders)
-	assert(mountCopies([source]).includes(mount), `${source} rewrites its mount ${mount}`);
-assert.deepEqual(mountCopies(['README.md']), [], 'a holder outside every package has no copy');
-const writtenHolders = written.filter((rel) => holders.includes(rel));
-for (const { source, mount } of mountFiles(mountList()))
-	if (writtenHolders.includes(source))
-		assert(written.includes(mount), `the rename writes the mount ${mount} of ${source}`);
+assert(dry.stdout.includes('Dry run'));
 
 // The renamed manifest names the replaced folders as former ones.
-assert.equal(products.formerFolders(folderRename.next)[0].file_stem, stem);
+assert.equal(products.formerFolders(renamed.next)[0].file_stem, stem);
 
 console.log('rename-product: ok');

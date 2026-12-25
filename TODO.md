@@ -301,10 +301,6 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
 
 ### macOS
 
-- [ ] **Instant application rename.** One `manifest/products.json` value renames the application: code derives it,
-      `literal_holders` are rewritten by `rename-product.cjs`, and the product rename drill proves it on the three OS.
-      Left: the other literal spellings of the product-name ratchet (asset names, texts) still need deriving or a
-      place in `literal_holders` before every surface follows a rename.
 - [ ] **Ship the Encryptor with its current code.** Its compiled `main.scpt` is older than `main.applescript`: the change
       of 2026-12-07 (7038d09b44) never reached the packaged application. Compile it on a Mac (`osacompile`), in the
       build itself, so that a source edited elsewhere can never ship uncompiled again.

@@ -26,6 +26,7 @@
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const fs = require('fs');
 const path = require('path');
+const repoPaths = require('../lib/repo-paths.cjs');
 const os = require('os');
 const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
@@ -59,11 +60,14 @@ const DEAD = [
 ];
 
 // path.join segment form of the canonical override: 'ergoptia', 'windows', '.local_ahk_path'.
-const OVERRIDE_JOIN_RE =
-	/['"]ergoptia['"]\s*,\s*['"]src['"]\s*,\s*['"]windows['"]\s*,\s*['"]\.local_ahk_path['"]/;
+const APP_FOLDER = path.basename(repoPaths.rel(repoPaths.APP_ID));
+const OVERRIDE_JOIN_RE = new RegExp(
+	String.raw`['"]${APP_FOLDER}['"]\s*,\s*['"]src['"]\s*,\s*['"]windows['"]\s*,\s*['"]\.local_ahk_path['"]`
+);
 // The entry file name comes from the shared identifiers (app.ahk), never typed again.
-const PUBLIC_JOIN_RE =
-	/['"]ergoptia['"]\s*,\s*['"]src['"]\s*,\s*['"]windows['"]\s*,\s*app\.ahk\s*\)/;
+const PUBLIC_JOIN_RE = new RegExp(
+	String.raw`['"]${APP_FOLDER}['"]\s*,\s*['"]src['"]\s*,\s*['"]windows['"]\s*,\s*app\.ahk\s*\)`
+);
 const IDENTIFIERS_IMPORT_RE =
 	/const \{ app \} = createRequire\(import\.meta\.url\)\('\.\.\/\.\.\/lib\/identifiers\.cjs'\);/;
 const identifiers = JSON.parse(

@@ -16,20 +16,42 @@ Every product name and identifier is defined once, in
 ## Command
 
 ```sh
-node tools/maintainer/rename-product.cjs --product app --to-target            # dry run
+node tools/maintainer/rename-product.cjs --product app --name Newname         # dry run
+node tools/maintainer/rename-product.cjs --product app --name Newname --apply
 node tools/maintainer/rename-product.cjs --product app --to-target --apply
-node tools/maintainer/rename-product.cjs --product lab --set display="Ergopti Lab" --apply
+node tools/maintainer/rename-product.cjs --product lab --set display="New Lab" --apply
 node tools/maintainer/rename-product.cjs --reverse-dns-to-target --apply
 ```
 
-The dry run (the default) prints each change and the files it would write.
-`--apply` refuses when one of those files has uncommitted changes, writes the
-manifest (replaced values go to `former`), formats it, regenerates the
-projections (`tools/codegen/codegen-repo-paths.cjs`), stages exactly those
-files, runs `tools/test/test-product-name-literals.cjs` and prints the manual
-checklist from `manual_actions` (SignPath, Homebrew cask renames, Flatpak
+`--name` gives every field of the product, each cased as its value is today.
+Two fields that share a value are renamed together: a text cannot tell which one
+it spells.
+
+The dry run (the default) prints each change, the files that move and the files
+it would rewrite. `--apply` needs a clean tree. It writes the manifest (replaced
+values go to `former`), rewrites and moves the files, runs `npm run gen`, stages
+the result, runs `tools/test/test-product-name-literals.cjs` and prints the
+manual checklist from `manual_actions` (SignPath, Homebrew cask renames, Flatpak
 end-of-life, AUR, macOS TCC notice, release asset aliases, external listings).
-It commits nothing.
+It commits nothing. Record the check scans after it (`npm run record:check-scans`):
+they are keyed by the sources the checks read.
+
+## What a rename changes, and what it leaves
+
+- **Texts.** Every tracked text that types a replaced name gets the new one: the
+  literal holders, and the files the ratchet still counts. A name inside a longer
+  word stays.
+- **Files and site routes** named after the product move, and every path to them
+  follows.
+- **Pins.** Where a file pins another by its SHA-256 digest, the digest follows
+  the rewritten text (`tools/lib/digest-follow.cjs`). So does the print that ties a
+  translated README or Learn page to its English page
+  (`tools/lib/translation-prints.cjs`).
+- **Repository folders stay** (`tools/lib/product-rewrite.cjs`): `apps/<folder>`,
+  the ids of `manifest/paths.json` and the variables made from them.
+  `move-folder.cjs` moves a folder ([Move a folder](move-folder.md)).
+- **History and evidence stay**: `literal_holders.exclude` and the history of
+  `manifest/paths.json`.
 
 ## Literal holders, folders and the drill
 
@@ -39,12 +61,10 @@ never removed, so this command is the whole rename on the user side.
 
 A few files must spell the application's name: Markdown read by users, helpers
 shipped without the generated files, shared corpora and the Windows `#Include`
-resolved at load time. `manifest/products.json` lists them as
-`literal_holders` (history excluded), and `--apply` rewrites every replaced
-value in them, then regenerates the repository paths and the application
-folders (`tools/codegen/codegen-app-dirs.cjs`). Every replaced value goes to
-`former`, and each driver's folder migration moves the folders of every former
-name at the next start (maintainer decisions, 2026-12-16).
+resolved at load time. `manifest/products.json` lists them as `literal_holders`,
+and the ratchet does not count them. Every replaced value goes to `former`, and
+each driver's folder migration moves the folders of every former name at the
+next start (maintainer decisions, 2026-12-16).
 
 `node tools/ci/rename-drill.cjs --product [--platform linux|macos|windows]`
 renames the application to a dummy name (its current name reversed) in a scratch copy of HEAD and runs the

@@ -14,7 +14,8 @@ local Migration = require("settings.engine.migration.legacy_folder_migration")
 local AppDirs = require("core.fs.engine.app_dirs")
 
 local LOG = "settings.engine.migration.legacy_folder_migration"
-local NEWEST, OLDER = AppDirs.migration.former_linux[1], AppDirs.migration.former_linux[2]
+local FORMER = AppDirs.migration.former_linux
+local NEWEST = FORMER[1]
 local NAME, BACKUP = AppDirs.linux.folder_name, AppDirs.migration.backup_folder
 local CONFIG_KEY, LOGS_KEY = "paths.config_dir", AppDirs.linux_storage_key
 local CATALOGUE = { profile_folder = "clones", window_class_prefix = "app-clone-" }
@@ -82,15 +83,18 @@ end
 -- ===========================
 
 helpers.describe("legacy folder run: the plan", function()
-	helpers.it("merges both former names of each base, clones left to their own move", function()
+	helpers.it("merges every former name of each base, clones left to their own move", function()
 		local function step(base, legacy, left)
 			return { from_dir = "/h/" .. base .. "/" .. legacy, to_dir = "/h/" .. base .. "/" .. NAME,
 				backup_dir = "/h/" .. base .. "/" .. NAME .. "/" .. BACKUP .. "/" .. legacy, left = left }
 		end
-		helpers.assert_eq(Migration.plan(paths_below("/h"), CATALOGUE), {
-			step("config", NEWEST), step("config", OLDER), step("state", NEWEST), step("state", OLDER),
-			step("data", NEWEST, { "clones" }), step("data", OLDER, { "clones" }),
-			step("cache", NEWEST), step("cache", OLDER) })
+		local expected = {}
+		for _, base in ipairs({ "config", "state", "data", "cache" }) do
+			for _, legacy in ipairs(FORMER) do
+				expected[#expected + 1] = step(base, legacy, base == "data" and { "clones" } or nil)
+			end
+		end
+		helpers.assert_eq(Migration.plan(paths_below("/h"), CATALOGUE), expected)
 	end)
 
 	helpers.it("runs on the real home, its settings and its folders by default", function()
