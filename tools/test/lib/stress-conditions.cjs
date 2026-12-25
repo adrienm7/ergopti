@@ -92,8 +92,9 @@ const CONDITIONS = {
 /**
  * Opens the conditions of one round.
  * @param {string[]} names Condition names.
- * @returns {{env: object, wrap: string[], close: () => void}} The environment
- *   and command prefix of the suite, and what ends the round.
+ * @returns {{env: object, wrap: string[], with: (variables: object) => {env: object,
+ *   wrap: string[]}, close: () => void}} The environment and command prefix of the
+ *   suite, the same with more variables, and what ends the round.
  */
 function openConditions(names) {
 	const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-stress-'));
@@ -111,10 +112,16 @@ function openConditions(names) {
 		for (const { command, args } of condition.load?.(folder) || [])
 			children.push(spawn(command, args, { stdio: 'ignore' }));
 	}
+	// The prefix restores the environment itself, so both always carry the same one:
+	// a variable set beside it alone stopped at sudo.
+	const carrying = (variables) => {
+		const whole = { ...env, ...variables };
+		return { env: whole, wrap: namespace ? namespace(whole) : [] };
+	};
 	return {
-		env,
 		// Last, so that it carries what every condition of the round set.
-		wrap: namespace ? namespace(env) : [],
+		...carrying({}),
+		with: carrying,
 		close() {
 			for (const child of children) child.kill('SIGKILL');
 			fs.rmSync(folder, { recursive: true, force: true });
