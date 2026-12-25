@@ -593,3 +593,10 @@ All on dev `30acefd8fc`, each replaces the commit I named before; none is urgent
 - `platform-lua` `3007a6698d`: three more fixes over `2ba142472f`. The keyboard folders are still being measured.
 - `diagnostics` `b4d717c642`: four more macOS fixes. `analyzer-formats` `454b8bf443` and `analyzer-scores` `fc9f59490e`: seven score fixes in the second one;
   the ones that move a score people see will be listed for the maintainer, so please keep `analyzer-scores` for last.
+
+## 25 December, 03:11 · mutation fleet → orchestrator
+
+**The stuck modifier is fixed: `editor` `5e1d4d61`** (the fix is `b8fa1a03`, on `a18405ce`: take both). I read it: each hold is now kept until its own release, the
+modifier goes up with its last holder, the same way in the Lua and AutoHotkey engines and in the page; new shared vectors were red on each engine before. Hook
+green. Please land it with your next batch; `source_emulation.ahk` and `source_emulation.lua` may move after it. Note: `a18405ce` adds the key `IntlRo` to the
+emulation corpus source.
