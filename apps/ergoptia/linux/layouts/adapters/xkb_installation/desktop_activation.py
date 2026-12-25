@@ -42,7 +42,7 @@ import tempfile
 import time
 import traceback
 from dataclasses import dataclass
-from enum import Enum
+from enum import Enum, auto
 from pathlib import Path
 from typing import Callable
 
@@ -155,15 +155,15 @@ XKBCLI_PACKAGES = {
 
 
 class CleanupStatus(Enum):
-    ABSENT = "absent"
-    CHANGED = "changed"
-    FAILED = "failed"
+    ABSENT = auto()
+    CHANGED = auto()
+    FAILED = auto()
 
 
 class CommandCaptureStatus(Enum):
-    ABSENT = "absent"
-    SUCCEEDED = "succeeded"
-    FAILED = "failed"
+    ABSENT = auto()
+    SUCCEEDED = auto()
+    FAILED = auto()
 
 
 # ---------------------------------------------------------------------------
@@ -1195,9 +1195,9 @@ def apply_x11_user_tree(
     if result.returncode != 0:
         return False, X11_COMPILE_FAILED
     held = x11_loaded_keymap(display)
-    if keymap_layout_group(held or "", spec.layout) is None:
+    if held is None or keymap_layout_group(held, spec.layout) is None:
         return False, X11_NOT_LOADED
-    if not keymap_carries_layout(held or "", expected, spec.layout):
+    if not keymap_carries_layout(held, expected, spec.layout):
         return False, X11_STALE_KEYMAP
     return True, X11_APPLIED
 
@@ -1916,7 +1916,7 @@ def _verify_with_xkbcli(
                 needles,
             )
             return False
-        problems = inspect_keymap(result.keymap or "", required_type, probe_key, group)
+        problems = inspect_keymap(result.keymap, required_type, probe_key, group)
         if problems:
             _report_failure(
                 f"libxkbcommon : « {label} » compile mais la disposition est inutilisable.",
@@ -1926,7 +1926,7 @@ def _verify_with_xkbcli(
             )
             return False
         if not summary:
-            summary = describe_probe(result.keymap or "", required_type, probe_key, group)
+            summary = describe_probe(result.keymap, required_type, probe_key, group)
     print(
         f"   ✅ Keymap vérifiée par libxkbcommon : « {spec.gnome_id} » compile avec {required_type}, "
         f"seule et à côté de « {COMPANION_LAYOUT.gnome_id} » ({summary})."
@@ -1942,7 +1942,7 @@ def _verify_with_xkbcomp(
     if not result.succeeded:
         _report_failure("xkbcomp (Xorg) rejette la disposition.", [], result, needles)
         return False
-    problems = inspect_keymap(result.keymap or "", required_type, probe_key, 1)
+    problems = inspect_keymap(result.keymap, required_type, probe_key, 1)
     if problems:
         _report_failure(
             "xkbcomp (Xorg) compile la disposition mais elle est inutilisable.",
@@ -1953,7 +1953,7 @@ def _verify_with_xkbcomp(
         return False
     print(
         f"   ✅ Keymap vérifiée par xkbcomp (Xorg) : « {probe.symbols} » compile avec {required_type} "
-        f"({describe_probe(result.keymap or '', required_type, probe_key, 1)})."
+        f"({describe_probe(result.keymap, required_type, probe_key, 1)})."
     )
     return True
 
