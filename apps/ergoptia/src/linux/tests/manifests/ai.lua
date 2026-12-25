@@ -155,6 +155,7 @@ return {
 	"tests.unit.ai.ui.test_agent_rows_outcomes",
 	"tests.unit.ai.ui.test_ai_dialog_helpers_outcomes",
 	"tests.unit.ai.ui.test_ai_menu_choice_gaps",
+	"tests.unit.ai.ui.test_ai_menu_click_answers",
 	"tests.unit.ai.ui.test_ai_menu_delays_behaviour",
 	"tests.unit.ai.ui.test_ai_menu_logged_outcomes",
 	"tests.unit.ai.ui.test_ai_menu_numeric_gaps",
