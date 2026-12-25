@@ -29,8 +29,7 @@ function pathOnlyPair(before, after) {
 const HEADERS = {
 	'rename from ': (file, rest) => (file.from = rest),
 	'rename to ': (file, rest) => (file.to = rest),
-	'new file mode': (file) => (file.added = true),
-	'deleted file mode': (file) => (file.deleted = true)
+	'new file mode': (file) => (file.added = true)
 };
 
 function header(file, text) {
@@ -48,9 +47,9 @@ function patchParser() {
 	let file = null;
 	let removed = [];
 	let added = [];
-	let inHunk = false;
+	let inHunk;
 	const flush = () => {
-		if (file === null || (removed.length === 0 && added.length === 0)) return;
+		if (file === null) return;
 		file.lines += removed.length + added.length;
 		const mechanical =
 			removed.length === added.length &&
@@ -69,8 +68,7 @@ function patchParser() {
 				to: match[2].slice(2),
 				lines: 0,
 				behaviour: 0,
-				added: false,
-				deleted: false
+				added: false
 			};
 			files.push(file);
 			inHunk = false;

@@ -44,7 +44,12 @@ const PINNED = {
 	'macos/x/four.lua': code('r', 2),
 	'linux/y/four.lua': code('s', 2),
 	'macos/y/four.lua': code('u', 2),
-	'_shared/ui/prompt_editor/index.html': code('e', 2),
+	// One character and no newline is still one line.
+	'_shared/ui/prompt_editor/index.html': 'e',
+	'macos/ui/wpm_widget.lua': code('v', 2),
+	// A blank last line is a line too.
+	'macos/ui/wpm_surface.lua': `${code('f', 2)}\n`,
+	'linux/dot.ted/d.lua': code('d', 2),
 	'linux/never/seen.lua': 'no final newline',
 	'linux/never/empty.lua': '',
 	'linux/modules/tests/test_x.lua': code('x', 2)
@@ -56,7 +61,8 @@ Audited source: \`${sha.slice(0, 12)}\`
 
 Read \`windows/modules/llm/\`, ./moved.lua, ${APP}/linux/modules/changed.{lua,sh} and
 linux/modules/gone.lua. init.lua is everywhere, four.lua in four places.
-Not taken: \`modules/never/\`, only \`linux\`.
+Not taken: \`modules/never/\`, only \`linux\`, and \`linux/neve./\` is no folder of it.
+But \`linux/dot.ted/\` is.
 `;
 
 const censusOf = (repo, sha, groups) => ({
@@ -92,6 +98,7 @@ function plantCensus(repo) {
 	repo.write(`${CAMPAIGNS}/not-a-campaign/report.md`, 'linux/never/seen.lua\n');
 	repo.write(`${CAMPAIGNS}/2026-11-30-own/report.md`, 'linux/never/seen.lua\n');
 	const added = repo.commit('reports');
+	const between = (repo.write('note.txt', 'x\n'), repo.commit('nothing campaigned here'));
 	// Renamed with only its require rewritten, deleted, edited, and new.
 	repo.git('mv', at('linux/modules/moved.lua'), at('linux/modules/renamed.lua'));
 	repo.write(
@@ -101,6 +108,9 @@ function plantCensus(repo) {
 	repo.remove(at('linux/modules/gone.lua'));
 	repo.write(at('linux/modules/changed.lua'), `${code('h', 2)}local edited = 1\nmore\n`);
 	repo.write(at('windows/modules/llm/new.ahk'), code('n', 5));
+	// A pure rename, and one line of behaviour.
+	repo.git('mv', at('macos/ui/tooltip/t.lua'), at('macos/ui/tooltip/u.lua'));
+	repo.write(at('macos/ui/wpm/w.lua'), `${code('w', 3)}extra\n`);
 	repo.write(at('linux/modules/tests/test_x.lua'), 'rewritten\n');
 	const head = repo.commit('drift');
 	const census = censusOf(repo, head, {
@@ -110,21 +120,28 @@ function plantCensus(repo) {
 			'windows/modules/llm/new.ahk',
 			'windows/modules/llm/deep/c.ahk'
 		],
-		'macos/ui': ['macos/ui/tooltip/t.lua', 'macos/ui/wpm/w.lua'],
+		'macos/ui': [
+			'macos/ui/tooltip/u.lua',
+			'macos/ui/wpm/w.lua',
+			'macos/ui/wpm_widget.lua',
+			'macos/ui/wpm_surface.lua'
+		],
+		'linux/dot.ted': ['linux/dot.ted/d.lua'],
 		'linux/modules': ['linux/modules/renamed.lua', 'linux/modules/changed.lua'],
 		'linux/never': ['linux/never/seen.lua', 'linux/never/empty.lua'],
 		'_shared/ui': ['_shared/ui/prompt_editor/index.html'],
 		'macos/x': ['macos/x/one.lua', 'linux/x/one.lua', 'linux/y/four.lua', 'macos/y/four.lua'],
 		'linux/x': ['linux/x/four.lua', 'linux/core/init.lua']
 	});
-	const previous = censusOf(repo, pin, {
+	// Taken at a commit of its own, which no campaign pins.
+	const previous = censusOf(repo, between, {
 		'linux/old': ['linux/modules/moved.lua', 'linux/modules/changed.lua', 'linux/modules/gone.lua'],
 		'linux/mixed': ['linux/never/seen.lua', 'linux/x/four.lua', 'linux/core/init.lua'],
 		'linux/tied': ['linux/never/empty.lua', 'linux/modules/changed.lua']
 	});
 	repo.write(`${CAMPAIGNS}/2026-11-30-own/census.json`, JSON.stringify(census));
 	repo.write('previous.json', JSON.stringify(previous));
-	return { pin, added, head, census: `${CAMPAIGNS}/2026-11-30-own/census.json` };
+	return { pin, added, between, head, census: `${CAMPAIGNS}/2026-11-30-own/census.json` };
 }
 
-module.exports = { plantCensus, CAMPAIGNS };
+module.exports = { plantCensus, CAMPAIGNS, at };

@@ -39,8 +39,9 @@ const { execFileSync, spawn } = require('node:child_process');
 const readline = require('node:readline');
 const { TREES_REL } = require('../lib/paths.cjs');
 const { patchParser } = require('./parity-patch.cjs');
+const { REPO_ROOT } = require('../lib/repo-paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = REPO_ROOT;
 const BASE = `${TREES_REL}/`;
 const CAMPAIGNS_DIR = 'docs/audits/platform-parity';
 // One name per driver plus _shared: a bare name past that is a common file
@@ -63,7 +64,7 @@ const FOLDER_TOKEN =
 const PIN_LINE =
 	/(?:Audited (?:source|SHA|revision)|Revision inspected|Reviewed [^\n]*? at)[^`\n]*`([0-9a-f]{7,40})`/;
 // Rename-aware patches from the oldest pins reach tens of megabytes.
-const MAX_BUFFER = 1024 * 1024 * 1024;
+const MAX_BUFFER = Infinity;
 // Scope of reports that name no file, as census-commit paths. Each entry is
 // read from the report's own Scope section.
 const DECLARED_SCOPE = {
@@ -104,10 +105,10 @@ function campaignTokens(dir) {
 				for (const raw of text.match(PATH_TOKEN) || [])
 					for (const token of expandBraces(raw)) {
 						const clean = token.replace(/^\.?\/+/, '').replace(/^apps\/ergoptia\//, '');
-						if (clean && !clean.includes('{') && !clean.includes(',')) files.add(clean);
+						files.add(clean);
 					}
-				for (const match of text.matchAll(FOLDER_TOKEN))
-					if (!new RegExp(`\\.(?:${SOURCE_SUFFIX})$`).test(match[1])) folders.add(match[1]);
+				// A file path in backticks names no folder: nothing lies below it.
+				for (const match of text.matchAll(FOLDER_TOKEN)) folders.add(match[1]);
 			}
 		}
 	};
@@ -117,10 +118,9 @@ function campaignTokens(dir) {
 
 /** The commit a campaign pinned: its report's pin line, else the commit that added the report. */
 function campaignPin(root, dir) {
-	const files = fs
-		.readdirSync(dir)
-		.filter((name) => name.endsWith('.md'))
-		.sort((a, b) => (a === 'report.md' ? -1 : b === 'report.md' ? 1 : a.localeCompare(b)));
+	// The report speaks for its campaign, before any note beside it.
+	const notes = fs.readdirSync(dir).filter((name) => name.endsWith('.md'));
+	const files = notes.includes('report.md') ? ['report.md', ...notes] : notes;
 	for (const name of files) {
 		const match = PIN_LINE.exec(fs.readFileSync(path.join(dir, name), 'utf8'));
 		if (match)
@@ -129,7 +129,7 @@ function campaignPin(root, dir) {
 				source: 'pin line'
 			};
 	}
-	const report = path.relative(root, path.join(dir, files[0])).replace(/\\/g, '/');
+	const report = path.relative(root, path.join(dir, files[0])).split(path.sep).join('/');
 	const added = git(root, ['log', '--diff-filter=A', '--format=%H', '--', report])
 		.trim()
 		.split('\n')
@@ -177,15 +177,15 @@ function driftSince(root, sha, head) {
 			const toHead = new Map();
 			const byNew = new Map();
 			for (const file of parser.end()) {
-				toHead.set(file.from, file.deleted ? null : file.to);
-				if (!file.deleted) byNew.set(file.to, file);
+				toHead.set(file.from, file.to);
+				byNew.set(file.to, file);
 			}
 			resolve({ toHead, byNew });
 		});
 	});
 }
 
-/** Where a pin path lives at the census commit (null when deleted). */
+/** Where a pin path lives at the census commit; a deleted one is in no census. */
 function headPath(drift, oldPath) {
 	return drift.toHead.has(oldPath) ? drift.toHead.get(oldPath) : oldPath;
 }

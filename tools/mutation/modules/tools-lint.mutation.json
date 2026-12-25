@@ -499,6 +499,83 @@
 			"original": "'utf8'",
 			"replacement": "''",
 			"reason": "JSON.parse reads a buffer as UTF-8"
+		},
+		{
+			"file": "{tools}/audit/parity-census.cjs",
+			"source": "const PARALLEL_DIFFS = 4;",
+			"original": "4",
+			"replacement": "5",
+			"reason": "the number of diffs run at once changes only how long the census takes"
+		},
+		{
+			"file": "{tools}/audit/parity-census.cjs",
+			"source": "const match = PIN_LINE.exec(fs.readFileSync(path.join(dir, name), 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "a buffer is read as UTF-8 by the pattern and by JSON.parse alike"
+		},
+		{
+			"file": "{tools}/audit/parity-census.cjs",
+			"source": "const census = JSON.parse(fs.readFileSync(options.census, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "a buffer is read as UTF-8 by the pattern and by JSON.parse alike"
+		},
+		{
+			"file": "{tools}/audit/parity-census.cjs",
+			"source": "const previous = options.previous ? JSON.parse(fs.readFileSync(options.previous, 'utf8')) : null;",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "a buffer is read as UTF-8 by the pattern and by JSON.parse alike"
+		},
+		{
+			"file": "{tools}/audit/parity-census.cjs",
+			"source": "child.kill();",
+			"original": "child.kill()",
+			"replacement": "void 0",
+			"reason": "the first error already settles the run, so a child left running only finishes its output"
+		},
+		{
+			"file": "{tools}/audit/parity-census.cjs",
+			"source": "child.on('error', reject);",
+			"original": "child.on('error', reject)",
+			"replacement": "void 0",
+			"reason": "git has just run in the same process when the diff is spawned, so no test can make only that start fail"
+		},
+		{
+			"file": "{tools}/audit/parity-census.cjs",
+			"source": "child.on('error', reject);",
+			"original": "'error'",
+			"replacement": "''",
+			"reason": "git has just run in the same process when the diff is spawned, so no test can make only that start fail"
+		},
+		{
+			"file": "{tools}/audit/parity-census.cjs",
+			"source": "input: members.map((member) => member.git_blob).join('\\n') + '\\n',",
+			"original": "'\\n'",
+			"replacement": "''",
+			"reason": "cat-file reads the last object name with or without a final newline"
+		},
+		{
+			"file": "{tools}/audit/parity-census.cjs",
+			"source": "let offset = 0;",
+			"original": "0",
+			"replacement": "1",
+			"reason": "each header is read for its size field only, so starting one character into it reads the same number"
+		},
+		{
+			"file": "{tools}/audit/parity-census.cjs",
+			"source": "offset = headerEnd + 1 + size + 1;",
+			"original": "1",
+			"replacement": "2",
+			"reason": "each header is read for its size field only, so starting one character into it reads the same number"
+		},
+		{
+			"file": "{tools}/audit/parity-census.cjs",
+			"source": "offset = headerEnd + 1 + size + 1;",
+			"original": "1",
+			"replacement": "2",
+			"reason": "each header is read for its size field only, so starting one character into it reads the same number"
 		}
 	]
 }

@@ -22,7 +22,7 @@ const { spawnSync } = require('node:child_process');
 const Census = require('../audit/parity-census.cjs');
 const Patch = require('../audit/parity-patch.cjs');
 const { withScratchRepository } = require('./lib/scratch-repository.cjs');
-const { plantCensus, CAMPAIGNS } = require('./lib/parity-census-fixture.cjs');
+const { plantCensus, CAMPAIGNS, at } = require('./lib/parity-census-fixture.cjs');
 const { rel } = require('../lib/repo-paths.cjs');
 
 /** Runs the reconciliation; the document and what went to the two streams. */
@@ -44,7 +44,8 @@ const NO_DRIFT = { changed_members: 0, new_members: 0, lines: 0, behavioural_lin
 
 /** Area, members, code members, lines, status, `campaign:members`, drift. */
 const AREAS = [
-	['_shared/ui', 1, 0, 2, 'stable', '11-12:1', NO_DRIFT],
+	['_shared/ui', 1, 0, 1, 'stable', '11-12:1', NO_DRIFT],
+	['linux/dot.ted', 1, 1, 2, 'stable', '11-05:1', NO_DRIFT],
 	[
 		'linux/modules',
 		2,
@@ -58,7 +59,15 @@ const AREAS = [
 	['linux/never', 2, 2, 1, 'never-campaigned', '', undefined],
 	// init.lua lies in five places and says nothing; four.lua lies in four.
 	['linux/x', 2, 2, 4, 'stable', '11-05:1', NO_DRIFT],
-	['macos/ui', 2, 2, 6, 'stable', '11-13:2', NO_DRIFT],
+	[
+		'macos/ui',
+		4,
+		4,
+		12,
+		'drifted',
+		'11-13:4',
+		{ changed_members: 1, new_members: 0, lines: 1, behavioural_lines: 1 }
+	],
 	['macos/x', 4, 4, 8, 'stable', '11-05:2 11-06:4', NO_DRIFT],
 	[
 		'windows/modules/llm',
@@ -89,7 +98,7 @@ async function document(repo) {
 	const printed = await reconcile(repo, argv);
 	assert.equal(
 		printed.err,
-		'parity-census: 7 areas (2 drifted, 1 never campaigned), 9 units (2 drifted, 1 never campaigned)\n'
+		'parity-census: 8 areas (3 drifted, 1 never campaigned), 11 units (3 drifted, 1 never campaigned)\n'
 	);
 	assert.ok(printed.out.endsWith('}\n') && printed.out.includes('\n\t"schema_version": 1,'));
 	const written = await reconcile(repo, [...argv, '--output', file('out.json')]);
@@ -97,7 +106,7 @@ async function document(repo) {
 	assert.equal(repo.read('out.json'), printed.out);
 	const read = JSON.parse(printed.out);
 	assert.equal(read.census_sha, planted.head);
-	assert.equal(read.previous_sha, planted.pin);
+	assert.equal(read.previous_sha, planted.between);
 	assert.match(read.meaning, /Not proof of review/);
 	assert.equal(read.tool, [rel('tools'), 'audit', 'parity-census.cjs'].join('/'));
 	const row = (campaign, sha, source, named, scope = []) => ({
@@ -109,14 +118,14 @@ async function document(repo) {
 	});
 	const [editors, tooltips] = [read.campaigns[2], read.campaigns[3]];
 	assert.deepEqual(read.campaigns.slice(0, 2), [
-		row('2026-11-05-one', planted.pin, 'pin line', 8),
+		row('2026-11-05-one', planted.pin, 'pin line', 9),
 		row('2026-11-06-two', planted.added, 'commit that added the report', 5)
 	]);
 	// Two reports that name no file have their scope declared.
 	assert.equal(editors.census_members_named, 1);
 	assert.equal(editors.declared_scope.length, 1);
 	assert.match(editors.declared_scope[0], /^\/\^apps.+_editor\\\/\/$/);
-	assert.equal(tooltips.census_members_named, 2);
+	assert.equal(tooltips.census_members_named, 4);
 	assert.deepEqual(tooltips.declared_scope.slice(0, 2), ['/\\/tooltip\\//', '/\\/wpm\\//']);
 	assert.deepEqual(read.areas.map(summary), AREAS);
 	const llm = read.areas.at(-1);
@@ -126,9 +135,11 @@ async function document(repo) {
 		read.units.map((unit) => `${unit.key} ${unit.members}`),
 		[
 			'_shared/ui/prompt_editor 1',
+			'linux/dot.ted 1',
 			'linux/modules 2',
 			'linux/never 2',
 			'linux/x 2',
+			'macos/ui 2',
 			'macos/ui/tooltip 1',
 			'macos/ui/wpm 1',
 			'macos/x 4',
@@ -183,7 +194,43 @@ async function refusals(repo) {
 	const lost = JSON.parse(repo.read(planted.census));
 	lost.audited_sha = 'f'.repeat(40);
 	repo.write(planted.census, JSON.stringify(lost));
-	await assert.rejects(reconcile(repo, ['--census', census]), /git diff [0-9a-f]+ failed \(128\)/);
+	await assert.rejects(
+		reconcile(repo, ['--census', census]),
+		/git diff [0-9a-f]+ failed \(128\): fatal: /
+	);
+}
+
+/** A report without a pin line leaves it to the first note beside it. */
+async function notes(repo) {
+	const planted = plantCensus(repo);
+	const folder = `${CAMPAIGNS}/2026-11-07-new`;
+	repo.write(`${folder}/report.md`, 'no pin\n');
+	repo.write(`${folder}/b.md`, `Audited source: \`${planted.pin}\`\n`);
+	repo.write(`${folder}/c.md`, 'Audited source: `0000000000`\n');
+	// A campaign with no report at all is dated by the commit of its note.
+	repo.write(`${CAMPAIGNS}/2026-11-08-bare/only.md`, 'no pin\n');
+	const added = repo.commit('a bare campaign');
+	const argv = ['--census', path.join(repo.root, planted.census)];
+	const read = JSON.parse((await reconcile(repo, argv)).out);
+	const found = (name) => {
+		const row = read.campaigns.find((campaign) => campaign.campaign === name);
+		return [row.sha, row.pin_source];
+	};
+	assert.deepEqual(found('2026-11-07-new'), [planted.pin, 'pin line']);
+	assert.deepEqual(found('2026-11-08-bare'), [added, 'commit that added the report']);
+}
+
+/** A file Git has to quote in a header stops the run rather than being misread. */
+async function quoted(repo) {
+	const planted = plantCensus(repo);
+	const census = JSON.parse(repo.read(planted.census));
+	repo.write(at('linux/modules/q"uote.lua'), 'x\n');
+	census.audited_sha = repo.commit('a quoted name');
+	repo.write(planted.census, JSON.stringify(census));
+	await assert.rejects(
+		reconcile(repo, ['--census', path.join(repo.root, planted.census)]),
+		/unparsed patch header: diff --git /
+	);
 }
 
 /** A removed and an added line that differ only where a path stands. */
@@ -235,7 +282,11 @@ function patch() {
 		'new file mode 100644',
 		'@@ -0,0 +1 @@',
 		'+rename to nowhere',
-		'diff --git a/p b/q'
+		'diff --git a/p b/q',
+		// The rename lines are exact where a header with spaces is not.
+		'diff --git a/m b/n b/o',
+		'rename from m',
+		'rename to n b/o'
 	])
 		parser.line(line);
 	const file = (from, to, more) => ({
@@ -244,14 +295,14 @@ function patch() {
 		lines: 0,
 		behaviour: 0,
 		added: false,
-		deleted: false,
 		...more
 	});
 	assert.deepEqual(parser.end(), [
 		file('x/o ld.lua', 'x/n ew.lua', { lines: 7, behaviour: 5 }),
-		file('y', 'y', { lines: 1, behaviour: 1, deleted: true }),
+		file('y', 'y', { lines: 1, behaviour: 1 }),
 		file('z', 'z', { lines: 1, behaviour: 1, added: true }),
-		file('p', 'q')
+		file('p', 'q'),
+		file('m', 'n b/o')
 	]);
 	assert.throws(() => Patch.patchParser().line('diff --git nonsense'), {
 		message: 'unparsed patch header: diff --git nonsense'
@@ -272,18 +323,23 @@ function command() {
 	const bad = run([script]);
 	assert.equal(bad.status, 1);
 	assert.match(bad.stderr, /^parity-census: Error: --census is required\n {4}at /);
+	const absent = run([script, '--census', path.join(__dirname, 'no-such-census.json')]);
+	assert.match(absent.stderr, /ENOENT.+no-such-census\.json/);
 	const loaded = run(['-e', `require(${JSON.stringify(script)})`]);
 	assert.deepEqual([loaded.status, loaded.stderr], [0, '']);
 }
 
+// A promise that never settles would otherwise let this process end green.
+process.exitCode = 1;
+
 (async () => {
-	await withScratchRepository(document);
-	await withScratchRepository(refusals);
+	for (const scenario of [document, refusals, notes, quoted]) await withScratchRepository(scenario);
 	pathOnly();
 	patch();
 	braces();
 	command();
 	console.log('parity census: ok');
+	process.exitCode = 0;
 })().catch((error) => {
 	console.error(error);
 	process.exitCode = 1;
