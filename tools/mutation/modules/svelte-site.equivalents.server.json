@@ -47,5 +47,89 @@
 		"mutator": "ConditionalExpression",
 		"replacement": "false",
 		"reason": "indexOf(undefined) searches the text « undefined », which none of the words written in this module holds, so it answers -1 and the same error is thrown."
+	},
+	{
+		"file": "apps/site/src/web/lib/server/readme.server.js",
+		"source": "const [first, ...others] = text?.tokens ?? [];",
+		"mutator": "ArrayDeclaration",
+		"replacement": "[\"Stryker was here\"]",
+		"reason": "The only element is a text of the fallback, which has no type: it is no link, so nothing is marked, as with no element."
+	},
+	{
+		"file": "apps/site/src/web/lib/server/ai-catalogue.server.js",
+		"source": "if (b >= 10) return `${Math.round(b)} B`;",
+		"mutator": "EqualityOperator",
+		"replacement": "b > 10",
+		"reason": "At exactly 10 the line below prints the same « 10 B »: toFixed(1) gives « 10.0 », whose « .0 » is removed."
+	},
+	{
+		"file": "apps/site/src/web/lib/server/ai-catalogue.server.js",
+		"source": "if (v < min) min = v;",
+		"mutator": "EqualityOperator",
+		"replacement": "v <= min",
+		"reason": "On equality the variable is assigned the number it already holds."
+	},
+	{
+		"file": "apps/site/src/web/lib/server/ai-catalogue.server.js",
+		"source": "if (v > max) max = v;",
+		"mutator": "EqualityOperator",
+		"replacement": "v >= max",
+		"reason": "On equality the variable is assigned the number it already holds."
+	},
+	{
+		"file": "apps/site/src/web/lib/server/ai-catalogue.server.js",
+		"source": "if (v < globalMin) globalMin = v;",
+		"mutator": "EqualityOperator",
+		"replacement": "v <= globalMin",
+		"reason": "On equality the variable is assigned the number it already holds."
+	},
+	{
+		"file": "apps/site/src/web/lib/server/ai-catalogue.server.js",
+		"source": "if (v > globalMax) globalMax = v;",
+		"mutator": "EqualityOperator",
+		"replacement": "v >= globalMax",
+		"reason": "On equality the variable is assigned the number it already holds."
+	},
+	{
+		"file": "apps/site/src/web/lib/server/ai-catalogue.server.js",
+		"source": "return (doc.provider_order ?? [])",
+		"mutator": "ArrayDeclaration",
+		"replacement": "[\"Stryker was here\"]",
+		"reason": "The providers file has no provider of that id, so the entry is mapped to null and filtered out: the list stays empty."
+	},
+	{
+		"file": "apps/site/src/web/lib/server/driver-files.server.js",
+		"source": "return JSON.parse(readFileSync(path, 'utf-8'));",
+		"mutator": "StringLiteral",
+		"replacement": "\"\"",
+		"reason": "Without an encoding the file is read as a Buffer, which JSON.parse turns into the same UTF-8 string."
+	},
+	{
+		"file": "apps/site/src/web/lib/server/hotstring-catalogue.server.js",
+		"source": "const order = (doc._meta?.sections_order ?? []).filter((name) => name !== '-');",
+		"mutator": "ArrayDeclaration",
+		"replacement": "[\"Stryker was here\"]",
+		"reason": "The added name is no table of the file, so the loop skips it, and it changes no key that is reported as unordered."
+	},
+	{
+		"file": "apps/site/src/web/lib/server/hotstring-catalogue.server.js",
+		"source": "if (typeof entry?.output !== 'string')",
+		"mutator": "OptionalChaining",
+		"replacement": "entry.output",
+		"reason": "A value parsed from TOML is never null or undefined: TOML has no null."
+	},
+	{
+		"file": "apps/site/src/web/lib/server/hotstring-catalogue.server.js",
+		"source": "if ((declared?.categories_order ?? []).includes(category))",
+		"mutator": "ArrayDeclaration",
+		"replacement": "[\"Stryker was here\"]",
+		"reason": "The fallback only matters for a category named by that very string, which names no file of the catalogue."
+	},
+	{
+		"file": "apps/site/src/web/lib/server/template-variables.server.js",
+		"source": "if (files[0] !== REGISTRY_SCRIPT || last < 0)",
+		"mutator": "EqualityOperator",
+		"replacement": "last <= 0",
+		"reason": "The picker is at index 0 only when the first script is not the registry, which the left operand already refuses."
 	}
 ]
