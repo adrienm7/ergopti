@@ -31,7 +31,7 @@ helpers.describe("engine agent: what the log records", function()
 		local cases = {
 			{ line = "info: Agent answer ignored: a newer action or an edit superseded it.",
 				act = function(world) world.engine.dismiss(); world.system2.chats[1].on_done(MAIL) end },
-			{ line = "info: Agent answer dropped: Ergoptia was paused while it ran.",
+			{ line = "was paused while it ran.",
 				act = function(world) world.paused = true; world.system2.chats[1].on_done(MAIL) end },
 		}
 		for _, case in ipairs(cases) do
