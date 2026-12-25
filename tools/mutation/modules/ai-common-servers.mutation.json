@@ -6,14 +6,18 @@
 			"mutate": [
 				"{ai.package}/src/common/engine/{api,bootstrap,local_servers,ollama,runtimes}/**/*.lua"
 			],
-			"tests": ["{ergoptia.linux}/tests/unit/**/*.lua"]
+			"tests": [
+				"{ergoptia.linux}/tests/unit/**/*.lua"
+			]
 		},
 		{
 			"lane": "macos",
 			"mutate": [
 				"{ai.package}/src/common/engine/{api,bootstrap,local_servers,ollama,runtimes}/**/*.lua"
 			],
-			"tests": ["{ergoptia.macos}/tests/unit/**/*.lua"]
+			"tests": [
+				"{ergoptia.macos}/tests/unit/**/*.lua"
+			]
 		}
 	],
 	"equivalents": [
@@ -716,13 +720,6 @@
 			"original": "type(is_paused) ~= \"function\"",
 			"replacement": "false",
 			"reason": "Calling a value that is no function fails inside pcall, which returns the same nil."
-		},
-		{
-			"file": "{ai.package}/src/common/engine/local_servers/model_catalogue.lua",
-			"source": "if value:upper():find(\"M\", 1, true) and not value:upper():find(\"B\", 1, true) then",
-			"original": "true",
-			"replacement": "false",
-			"reason": "The searched text holds no pattern character, so the plain and pattern searches find the same place."
 		},
 		{
 			"file": "{ai.package}/src/common/engine/local_servers/model_catalogue.lua",
@@ -1626,6 +1623,27 @@
 			"original": "or",
 			"replacement": "and",
 			"reason": "A server leaves the stopping state only when its process exits, so both conditions hold together."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/model_catalogue.lua",
+			"source": "if not upper:find(\"B\", 1, true) then",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A lone capital letter has no special meaning in a Lua pattern, so the plain and pattern searches find the same character."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/model_catalogue.lua",
+			"source": "if upper:find(\"M\", 1, true) then",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A lone capital letter has no special meaning in a Lua pattern, so the plain and pattern searches find the same character."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/model_catalogue.lua",
+			"source": "elseif upper:find(\"K\", 1, true) then",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A lone capital letter has no special meaning in a Lua pattern, so the plain and pattern searches find the same character."
 		}
 	]
 }
