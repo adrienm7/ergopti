@@ -1599,7 +1599,7 @@ var LAYOUT_ANALYSER_SCORES = (function () {
 		// texts measured). A whole total is Oxeylyzer's own (the held-Shift
 		// chain was exact): its round trip is followed. A fractional one is the
 		// chain's estimate: each count loses its mean loss over the totals
-		// within HELD_TOTAL_WINDOW of it.
+		// within HELD_TOTAL_WINDOW of it, a table's total being 1 at least.
 		const roundTrip = (n, T) => Math.trunc((n / (T / 100) / 100) * T);
 		const stored = (map, total) => {
 			if (!(total > 0)) return;
@@ -1608,13 +1608,14 @@ var LAYOUT_ANALYSER_SCORES = (function () {
 				for (const [key, n] of map) map.set(key, roundTrip(n, whole));
 				return;
 			}
+			const lowest = Math.max(1, whole - HELD_TOTAL_WINDOW);
+			const highest = whole + HELD_TOTAL_WINDOW;
 			const loss = new Map();
 			for (const [key, n] of map) {
 				if (!loss.has(n)) {
 					let lost = 0;
-					for (let T = whole - HELD_TOTAL_WINDOW; T <= whole + HELD_TOTAL_WINDOW; T++)
-						lost += n - roundTrip(n, T);
-					loss.set(n, lost / (2 * HELD_TOTAL_WINDOW + 1));
+					for (let T = lowest; T <= highest; T++) lost += n - roundTrip(n, T);
+					loss.set(n, lost / (highest - lowest + 1));
 				}
 				map.set(key, n - loss.get(n));
 			}
