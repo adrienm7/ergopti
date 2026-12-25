@@ -89,7 +89,9 @@ Test("apps adapters: a started program receives its arguments whole (bundled-app
 TestAppsLauncher_NamesAndQuoting() {
 	Names := [['"C:\a b\tool.exe"', "tool.exe"], ["mailto:me@example.com?body=private", "mailto:"],
 		["ms-settings:display", "ms-settings:"], ["https://example.com/private", "https:"], ["notepad.exe", "notepad.exe"],
-		["C:\folder\", "unknown"], ["", "unknown"]]
+		["C:\folder\", "unknown"], ["", "unknown"],
+		; Windows accepts forward slashes: the directory must not reach a log or a message.
+		["C:/Users/someone/tool.exe", "tool.exe"], ["//server/share/tool.exe", "tool.exe"]]
 	for Pair in Names
 		AssertEqual(Pair[2], AL_ProgramName(Pair[1]), Pair[1])
 	Quoted := [["", '""'], ["plain\", "plain\"], ["a b", '"a b"'], ["a`tb", '"a`tb"'], ["a`nb", '"a`nb"'],
