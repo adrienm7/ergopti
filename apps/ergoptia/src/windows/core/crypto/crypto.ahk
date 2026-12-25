@@ -275,7 +275,7 @@ CryptoAesCbc(keyBuf, ivBuf, dataPtr, dataLen, encrypt, padding := true) {
 				return ""
 		} finally {
 				if (hKey)
-						DllCall("bcrypt\BCryptDestroyKey", "Ptr", hKey, "UInt", 0)
+						DllCall("bcrypt\BCryptDestroyKey", "Ptr", hKey, "UInt")
 				if (hAlg)
 						DllCall("bcrypt\BCryptCloseAlgorithmProvider", "Ptr", hAlg, "UInt", 0)
 		}
@@ -469,7 +469,7 @@ CryptoHmacSha256(Key, DataPtr, DataLen) {
 	try {
 		if DllCall("bcrypt\BCryptOpenAlgorithmProvider", "Ptr*", &HashAlg, "WStr", CRYPTO_BCRYPT_SHA256_ALG, "Ptr", 0,
 				"UInt", CRYPTO_BCRYPT_HMAC_FLAG, "UInt")
-			throw OSError(0, -1, "no HMAC-SHA256 provider")
+			throw Error("no HMAC-SHA256 provider")
 		; CNG refuses a NULL input address even for zero bytes
 		if DataLen == 0 {
 			Empty := Buffer(1, 0)
@@ -482,7 +482,7 @@ CryptoHmacSha256(Key, DataPtr, DataLen) {
 		Digest := Buffer(32)
 		if DllCall("bcrypt\BCryptHash", "Ptr", HashAlg, "Ptr", Key, "UInt", Key.Size, "Ptr", DataPtr, "UInt", DataLen,
 				"Ptr", Digest, "UInt", Digest.Size, "UInt")
-			throw OSError(0, -1, "HMAC-SHA256 refused")
+			throw Error("HMAC-SHA256 refused")
 		return Digest
 	} finally {
 		if HashAlg
@@ -541,7 +541,7 @@ CryptoRandomBytes(Count) {
 		throw ValueError("CryptoRandomBytes needs a positive byte count")
 	Bytes := Buffer(Count, 0)
 	if DllCall("bcrypt\BCryptGenRandom", "Ptr", 0, "Ptr", Bytes, "UInt", Count, "UInt", 2, "UInt") != 0
-		throw OSError(0, -1, "BCryptGenRandom refused")
+		throw Error("BCryptGenRandom refused")
 	return Bytes
 }
 
