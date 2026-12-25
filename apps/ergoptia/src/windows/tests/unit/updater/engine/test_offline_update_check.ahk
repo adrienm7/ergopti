@@ -14,6 +14,8 @@
 
 #Requires AutoHotkey v2.0
 
+#Include %A_LineFile%\..\..\..\..\support\updater\scripted_request.ahk
+
 ; Runs a manual check's completion with the window, the log and the genuine
 ; canonical managed-network contract captured.
 _TOUC_Case(Scenario) {
@@ -37,7 +39,9 @@ _TOUC_Case(Scenario) {
 		Request := _Updater_NewRequestContext(UPDATER_REQUEST_ORIGIN_MANUAL, false, "main")
 		UpdateCheck_Begin(Request, "1.0.0")
 		LoggerSetTestSink((Line) => Lines.Push(Line))
-		Scenario.Call(Request, Shown, Lines)
+		; The tray menu is not redrawn: its log lines would reach the next case's.
+		UpdaterDoubles_With([[_Updater_ScheduleMenuRebuildForRequest, (*) => true]],
+			() => Scenario.Call(Request, Shown, Lines))
 	} finally {
 		LoggerClearTestSink()
 		_UC_PresentFn := SavedPresent

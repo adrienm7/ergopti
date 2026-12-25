@@ -5,7 +5,8 @@
 ; DESCRIPTION:
 ; Gives a test an updater where nothing is being installed, in a temporary user
 ; folder, and puts every global back afterwards. The message boxes are recorded
-; instead of shown, and no worker process can start: a double answers for it.
+; instead of shown, no worker process can start: a double answers for it, and
+; the real tray menu is not redrawn: its own log lines would join the test's.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -49,7 +50,7 @@ UpdaterInstall_With(Fn, Doubles := []) {
 		AssertEqual(0, _UpdaterCurlCaptureDebt.Count, "an earlier test left a download behind")
 		DirCreate(Install.Folder)
 		EnvSet("LOCALAPPDATA", Install.Folder)
-		All := [[Ui_MsgBox, Box], [Updater_IsLocalSource, () => false],
+		All := [[Ui_MsgBox, Box], [Updater_IsLocalSource, () => false], [_Updater_RebuildMenu, (*) => true],
 			[ProxyOverride_SpawnWorker, (Args*) => UpdaterInstall_Spawn(Install, Args*)]]
 		All.Push(Doubles*)
 		UpdaterDoubles_With(All, () => Fn(Install))
