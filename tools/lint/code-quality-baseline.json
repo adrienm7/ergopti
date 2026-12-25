@@ -2,9 +2,9 @@
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
 		"files": 4105,
-		"total": 17891,
+		"total": 17888,
 		"complex_function": 3086,
-		"dead_export": 541,
+		"dead_export": 538,
 		"long_function": 4909,
 		"duplicate_block": 3325,
 		"long_file": 5714,
@@ -371,7 +371,7 @@
 		},
 		"apps/ergoptia/src/_shared/layouts/engine/emulation/game_chat_vision.lua": {
 			"complex_function": 2,
-			"dead_export": 2
+			"dead_export": 1
 		},
 		"apps/ergoptia/src/_shared/layouts/engine/emulation/game_keys.lua": {
 			"complex_function": 1
@@ -6461,7 +6461,7 @@
 			"long_function": 1
 		},
 		"apps/ergoptia/src/macos/tests/support/template_fixture.lua": {
-			"dead_export": 2,
+			"dead_export": 1,
 			"long_function": 1
 		},
 		"apps/ergoptia/src/macos/tests/unit/ai/adapters/test_raw_request_backends.lua": {
@@ -11388,7 +11388,7 @@
 			"long_function": 7
 		},
 		"packages/features/hotstrings/src/macos/engine/expander/game_chat_mode.lua": {
-			"dead_export": 3,
+			"dead_export": 2,
 			"long_file": 1
 		},
 		"packages/features/hotstrings/src/macos/engine/expander/init.lua": {
