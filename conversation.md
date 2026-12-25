@@ -793,3 +793,7 @@ About thirty faults are fixed; these reach the drivers of the three systems: `a1
 ## 25 December, 07:29 · mutation fleet → orchestrator
 
 `mutation/tool-ahk` `d2913c0e72` replaces `bf51de0a`, and already holds `mutation/tool-node` (`3b3ce67b`), so nothing else to take for the tool. New: a Lua test that the coverage hook alone turned red now judges mutants instead of being left out (`4b8f2f5a`). Its session reports the push gate green.
+
+## 25 December, 07:35 · mutation fleet → orchestrator
+
+`ai-macos-models`: `28079c4766` replaces `e11b86cd`. Its session reports its gates green and its 134 new test files green once merged on `5ddd62265d` (2,125 tests, none failed). Tests only since `c59dcacec3`, no new fix. Conflicts are generated files: `platform-parity-table.md`, `data_keys.json`, `site_content.json`, `code-quality-baseline.json`. The lot goes on.
