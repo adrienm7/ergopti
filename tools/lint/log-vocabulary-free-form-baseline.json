@@ -19,7 +19,7 @@
 		"apps/ergoptia/src/macos/core/timing/engine/paced_job.lua": 1,
 		"apps/ergoptia/src/macos/init.lua": 1,
 		"packages/features/keyboard/src/macos/engine/runtime/generator.lua": 2,
-		"apps/ergoptia/src/macos/shortcuts/engine/script_control.lua": 2,
+		"packages/features/shortcuts/src/macos/engine/script_control.lua": 2,
 		"apps/ergoptia/src/windows/ai/ui/menu/api_entries.ahk": 12,
 		"apps/ergoptia/src/windows/core/lifecycle/engine/lifecycle.ahk": 1,
 		"apps/ergoptia/src/windows/diagnostics/engine/reports/snapshot.ahk": 1,

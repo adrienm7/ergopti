@@ -288,6 +288,17 @@ Searches for better keyboard layouts by swapping keys under the analyzer's score
 - Change the layout optimizer's search: [`packages/analysis/optimizer/src/common/optimizer_core.js`](../packages/analysis/optimizer/src/common/optimizer_core.js)
 - Change the layout optimizer page: [`packages/analysis/optimizer/src/web`](../packages/analysis/optimizer/src/web)
 
+### shortcuts
+
+Runs an action from the keys the user chose: single shortcuts, double taps and sequences, with the anti-sleep mode, the auto-click and the timed pause. (package, `@ergopti/shortcuts`)
+
+- The module: [`packages/features/shortcuts`](../packages/features/shortcuts)
+- Change how a shortcut sequence is recognised: [`packages/features/shortcuts/src/common/engine/sequences/engine.lua`](../packages/features/shortcuts/src/common/engine/sequences/engine.lua)
+- Change the anti-sleep presets: [`packages/features/shortcuts/catalog/common/keep_awake_presets.json`](../packages/features/shortcuts/catalog/common/keep_awake_presets.json)
+- Change a shortcut on Windows: [`packages/features/shortcuts/src/windows/engine/physical_slots.ahk`](../packages/features/shortcuts/src/windows/engine/physical_slots.ahk)
+- Change a shortcut on macOS: [`packages/features/shortcuts/src/macos/engine/keyboard_shortcuts.lua`](../packages/features/shortcuts/src/macos/engine/keyboard_shortcuts.lua)
+- Change a shortcut on Linux: [`packages/features/shortcuts/src/linux/engine/keyboard_shortcuts.lua`](../packages/features/shortcuts/src/linux/engine/keyboard_shortcuts.lua)
+
 ### site
 
 The project website, a SvelteKit app prerendered to static pages that presents the layout, the app and the Lab. (app, `@ergopti/site`)

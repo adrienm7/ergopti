@@ -3571,6 +3571,128 @@
 				"typing_burst.neutral_codes[]": ["string"]
 			}
 		},
+		"shortcuts-auto-click-defaults": {
+			"version": 1,
+			"shape": {
+				"_comment": ["string"],
+				"coarse_candidates": ["number"],
+				"coarse_margin": ["number"],
+				"coarse_min_px": ["number"],
+				"display_scales": ["list"],
+				"display_scales[]": ["number"],
+				"library_folder": ["string"],
+				"library_index": ["string"],
+				"scales": ["list"],
+				"scales[]": ["number"],
+				"text_max_distance": ["number"],
+				"threshold": ["number"],
+				"threshold_max": ["number"],
+				"threshold_min": ["number"]
+			}
+		},
+		"shortcuts-keep-awake-library": {
+			"version": 1,
+			"shape": {
+				"_comment": ["string"],
+				"edits": ["table"],
+				"edits.add": ["number"],
+				"edits.duplicate": ["number"],
+				"edits.put_target": ["number"],
+				"edits.remove": ["number"],
+				"edits.remove_target": ["number"],
+				"edits.rename": ["number"],
+				"edits.set_active": ["number"],
+				"edits.set_apps": ["number"],
+				"edits.set_switch": ["number"],
+				"export_format": ["string"],
+				"export_version": ["number"],
+				"page_keys": ["list"],
+				"page_keys[]": ["string"]
+			}
+		},
+		"shortcuts-keep-awake-presets": {
+			"version": 1,
+			"shape": {
+				"_comment": ["string"],
+				"default_active": ["string"],
+				"presets": ["list"],
+				"presets[]": ["table"],
+				"presets[].allowed_apps": ["table"],
+				"presets[].allowed_apps.linux": ["list"],
+				"presets[].allowed_apps.linux[]": ["string"],
+				"presets[].allowed_apps.macos": ["list"],
+				"presets[].allowed_apps.macos[]": ["string"],
+				"presets[].allowed_apps.windows": ["list"],
+				"presets[].allowed_apps.windows[]": ["string"],
+				"presets[].auto_click": ["boolean"],
+				"presets[].id": ["string"],
+				"presets[].images": ["list"],
+				"presets[].keep_awake": ["boolean"],
+				"presets[].name_key": ["string"],
+				"presets[].texts": ["list"],
+				"presets[].texts[]": ["table"],
+				"presets[].texts[].enabled": ["boolean"],
+				"presets[].texts[].id": ["string"],
+				"presets[].texts[].max_distance": ["number"],
+				"presets[].texts[].variants": ["list"],
+				"presets[].texts[].variants[]": ["string"],
+				"version": ["number"]
+			}
+		},
+		"shortcuts-ocr-languages": {
+			"version": 1,
+			"shape": {
+				"_comment": ["string"],
+				"fallback": ["string"],
+				"languages": ["table"],
+				"languages.*": ["table"],
+				"languages.*.bcp47": ["string"],
+				"languages.*.tesseract": ["string"]
+			}
+		},
+		"shortcuts-physical-shortcuts": {
+			"version": 1,
+			"shape": {
+				"_comment": ["string"],
+				"slot_prefix": ["string"]
+			}
+		},
+		"shortcuts-shortcut-sequences": {
+			"version": 1,
+			"shape": {
+				"cancel_key": ["string"],
+				"description": ["string"],
+				"editor": ["table"],
+				"editor.apps_max": ["number"],
+				"editor.text_max": ["number"],
+				"key_signs": ["table"],
+				"key_signs.*": ["string"],
+				"kinds": ["table"],
+				"kinds.double": ["string"],
+				"kinds.release": ["string"],
+				"kinds.sequence": ["string"],
+				"kinds.taps": ["string"],
+				"leader_token": ["string"],
+				"max_steps": ["number"],
+				"no_action": ["string"],
+				"no_modifier_reason": ["string"],
+				"os_reserved": ["table"],
+				"os_reserved.linux": ["list"],
+				"os_reserved.linux[]": ["string"],
+				"os_reserved.macos": ["list"],
+				"os_reserved.macos[]": ["string"],
+				"os_reserved.windows": ["list"],
+				"os_reserved.windows[]": ["string"],
+				"release_keys": ["list"],
+				"release_keys[]": ["string"],
+				"schema_version": ["number"],
+				"scope_modes": ["list"],
+				"scope_modes[]": ["string"],
+				"separator": ["string"],
+				"unknown_continuation": ["list"],
+				"unknown_continuation[]": ["string"]
+			}
+		},
 		"updater-asset-signing": {
 			"version": 1,
 			"shape": {

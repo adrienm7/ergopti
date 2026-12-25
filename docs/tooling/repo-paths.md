@@ -163,5 +163,6 @@ meta group) and a macOS job (`--platform macos`: the Lua meta group and
 | `actions`                        | `packages/features/actions`                                              | `{packages}/features/actions`                              |
 | `gestures`                       | `packages/features/gestures`                                             | `{packages}/features/gestures`                             |
 | `keyboard.package`               | `packages/features/keyboard`                                             | `{packages}/features/keyboard`                             |
+| `shortcuts`                      | `packages/features/shortcuts`                                            | `{packages}/features/shortcuts`                            |
 
 <!-- END GENERATED: repo-paths table -->

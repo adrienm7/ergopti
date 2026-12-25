@@ -45,6 +45,7 @@ body:
         - layouts
         - metrics
         - optimizer
+        - shortcuts
         - site
         - tap-hold
         - updater

@@ -270,9 +270,6 @@
 		"apps/ergoptia/src/_shared/tests/corpus/healthcheck/snapshot_vectors.json": {
 			"slash": 1
 		},
-		"apps/ergoptia/src/_shared/tests/corpus/keep_awake/auto_click_match_vectors.json": {
-			"slash": 1
-		},
 		"apps/ergoptia/src/_shared/tests/corpus/keylayout/edge_cases.json": {
 			"slash": 1
 		},
@@ -373,12 +370,6 @@
 			"slash": 1
 		},
 		"apps/ergoptia/src/_shared/tests/corpus/security/keystats_no_persist_vectors.json": {
-			"slash": 2
-		},
-		"apps/ergoptia/src/_shared/tests/corpus/shortcuts/keep_awake_end_notice_vectors.json": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/_shared/tests/corpus/shortcuts/neutral_slots.json": {
 			"slash": 2
 		},
 		"apps/ergoptia/src/_shared/tests/corpus/tap_hold_migrations/cases.toml": {
@@ -634,12 +625,6 @@
 			"slash": 1
 		},
 		"apps/ergoptia/src/linux/settings/engine/preferences/owned_programs.lua": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/linux/shortcuts/engine/keyboard_shortcuts.lua": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/linux/shortcuts/engine/manager.lua": {
 			"slash": 1
 		},
 		"apps/ergoptia/src/linux/tap_hold/engine/loader.lua": {
@@ -1035,9 +1020,6 @@
 			"slash": 1
 		},
 		"apps/ergoptia/src/macos/pyproject.toml": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/macos/shortcuts/engine/keyboard_shortcuts.lua": {
 			"slash": 1
 		},
 		"apps/ergoptia/src/macos/tests/e2e/boot/boot_scenarios.lua": {
@@ -2114,6 +2096,24 @@
 		},
 		"packages/features/keyboard/tests/common/unit/keymap_layers/vectors.json": {
 			"slash": 1
+		},
+		"packages/features/shortcuts/src/linux/engine/keyboard_shortcuts.lua": {
+			"slash": 1
+		},
+		"packages/features/shortcuts/src/linux/engine/manager.lua": {
+			"slash": 1
+		},
+		"packages/features/shortcuts/src/macos/engine/keyboard_shortcuts.lua": {
+			"slash": 1
+		},
+		"packages/features/shortcuts/tests/common/unit/keep_awake/auto_click_match_vectors.json": {
+			"slash": 1
+		},
+		"packages/features/shortcuts/tests/common/unit/shortcuts/keep_awake_end_notice_vectors.json": {
+			"slash": 1
+		},
+		"packages/features/shortcuts/tests/common/unit/shortcuts/neutral_slots.json": {
+			"slash": 2
 		},
 		"packages/features/workflows/tests/common/unit/validation_vectors.json": {
 			"slash": 1

@@ -530,6 +530,40 @@
 			"version": 1
 		},
 		{
+			"id": "shortcuts-auto-click-defaults",
+			"files": ["{shortcuts}/catalog/common/auto_click_defaults.json"],
+			"version": 1
+		},
+		{
+			"id": "shortcuts-keep-awake-library",
+			"files": ["{shortcuts}/catalog/common/keep_awake_library.json"],
+			"version": 1
+		},
+		{
+			"id": "shortcuts-keep-awake-presets",
+			"files": ["{shortcuts}/catalog/common/keep_awake_presets.json"],
+			"version": 1,
+			"field": "version"
+		},
+		{
+			"id": "shortcuts-ocr-languages",
+			"files": ["{shortcuts}/catalog/common/ocr_languages.json"],
+			"version": 1,
+			"data_keys": ["languages"]
+		},
+		{
+			"id": "shortcuts-physical-shortcuts",
+			"files": ["{shortcuts}/catalog/common/physical_shortcuts.json"],
+			"version": 1
+		},
+		{
+			"id": "shortcuts-shortcut-sequences",
+			"files": ["{shortcuts}/catalog/common/shortcut_sequences.json"],
+			"version": 1,
+			"field": "schema_version",
+			"data_keys": ["key_signs"]
+		},
+		{
 			"id": "updater-asset-signing",
 			"files": ["{updater.package}/catalog/common/asset_signing.json"],
 			"version": 1,

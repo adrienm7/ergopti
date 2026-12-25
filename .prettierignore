@@ -186,6 +186,15 @@ tools/data/check-scans.json
 **/linux/shortcuts/engine/wrap_on_type.lua
 **/linux/shortcuts/engine/wrap_symbol_settings.lua
 **/macos/shortcuts/native/
+**/_shared/shortcuts/data/
+**/_shared/shortcuts/engine/
+**/_shared/tests/corpus/shortcuts/
+**/_shared/tests/corpus/keep_awake/
+**/windows/shortcuts/shortcuts.ahk
+**/windows/shortcuts/engine/
+**/macos/shortcuts/engine/
+**/macos/shortcuts/adapters/
+**/linux/shortcuts/engine/
 # The mounted copy of packages/features/actions/catalog (manifest/paths.json).
 **/_shared/shortcuts/data/actions/
 **/_shared/tests/corpus/hotstrings/

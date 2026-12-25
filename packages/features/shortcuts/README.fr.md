@@ -2,14 +2,14 @@
 
 # @ergopti/shortcuts
 
-<!-- translates: 0 -->
+<!-- translates: 96712569c545 -->
 
 Exécute une action à partir des touches choisies par l’utilisateur. Garde aussi l’ordinateur éveillé, ou l’application
 en pause, quand on le demande.
 
 ## Rôle
 
-<!-- translates: 0 -->
+<!-- translates: f7b4f4e68984 -->
 
 - **Raccourcis** : une combinaison de touches lance une action, sur chaque lettre et chaque chiffre du clavier et sur la
   touche ★.
@@ -29,7 +29,7 @@ montage, que `npm run gen` et le hook pre-commit réécrivent.
 
 ## API publique
 
-<!-- translates: 0 -->
+<!-- translates: 31f067a52680 -->
 
 Le point d’entrée public est `src/common/engine/assignment.lua`, la règle qui relie des touches à une action. À côté,
 `sequences/` et `keep_awake/` contiennent les doubles appuis, les suites et le mode anti-veille. La partie propre à
@@ -39,7 +39,7 @@ données sont dans `_generated/common/`.
 
 ## Données
 
-<!-- translates: 0 -->
+<!-- translates: 29eb9e6c01d6 -->
 
 `catalog/common/` contient la grammaire des suites de touches, les préréglages du mode anti-veille et leur
 bibliothèque. On y trouve aussi les réglages de départ du clic automatique et les langues que connaît la lecture de
@@ -47,7 +47,7 @@ l’écran.
 
 ## Tests
 
-<!-- translates: 0 -->
+<!-- translates: 77efd88b3f42 -->
 
 Les tests du module se lancent depuis la racine du dépôt :
 
@@ -61,7 +61,7 @@ dans son dossier `tests/` et s’exécutent sur son propre système.
 
 ## Comment ajouter…
 
-<!-- translates: 0 -->
+<!-- translates: c65b073026ea -->
 
 - Un préréglage du mode anti-veille : l’ajouter à `catalog/common/keep_awake_library.json`, que lisent tous les pilotes.
 - Une règle des suites de touches : modifier `src/common/engine/sequences/`, avec un cas dans

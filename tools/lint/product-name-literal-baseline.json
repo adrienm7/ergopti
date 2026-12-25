@@ -2,8 +2,8 @@
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.",
 	"totals": {
 		"files": 2318,
-		"total": 13477,
-		"app": 12900,
+		"total": 13476,
+		"app": 12899,
 		"reverse_dns": 224,
 		"lab": 353
 	},
@@ -704,12 +704,6 @@
 			"app": 1
 		},
 		"apps/ergoptia/src/linux/platform/input/keyboard_hook.lua": {
-			"app": 1
-		},
-		"apps/ergoptia/src/linux/shortcuts/engine/manager.lua": {
-			"app": 1
-		},
-		"apps/ergoptia/src/linux/shortcuts/engine/script_chords.lua": {
 			"app": 1
 		},
 		"apps/ergoptia/src/linux/tap_hold/engine/writer.lua": {
@@ -3655,6 +3649,12 @@
 		"packages/features/keyboard/src/windows/engine/wrap_symbols_config.ahk": {
 			"app": 2
 		},
+		"packages/features/shortcuts/src/linux/engine/manager.lua": {
+			"app": 1
+		},
+		"packages/features/shortcuts/src/linux/engine/script_chords.lua": {
+			"app": 1
+		},
 		"packages/layout/editor/src/common/layer_editor/layer_model.js": {
 			"app": 1
 		},
@@ -4953,7 +4953,7 @@
 			"app": 1
 		},
 		"tools/lint/log-vocabulary-free-form-baseline.json": {
-			"app": 11
+			"app": 10
 		},
 		"tools/locale/translate_radio_labels.ps1": {
 			"app": 19

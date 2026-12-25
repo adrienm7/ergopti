@@ -19,6 +19,7 @@
 
 const fs = require('fs');
 const { shared } = require('../lib/paths.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const DRIVERS = ['windows', 'macos', 'linux'];
 
@@ -163,6 +164,10 @@ const ahk = [
 	''
 ].join('\n');
 // Both texts are built first, so a refused label leaves neither file half updated.
-fs.writeFileSync(shared('shortcuts', 'engine', 'slot_roles_data.lua'), lua, 'utf8');
+fs.writeFileSync(
+	repoPaths.abs('shortcuts', '_generated', 'common', 'slot_roles_data.lua'),
+	lua,
+	'utf8'
+);
 fs.writeFileSync(shared('..', 'windows', '_generated', 'slot_roles.ahk'), ahk, 'utf8');
 console.log('[OK] Generated the neutral slot role table.');

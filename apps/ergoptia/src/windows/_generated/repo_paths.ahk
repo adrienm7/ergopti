@@ -96,7 +96,8 @@ class RepoPaths {
 		"workflows", "packages/features/workflows",
 		"actions", "packages/features/actions",
 		"gestures", "packages/features/gestures",
-		"keyboard.package", "packages/features/keyboard"
+		"keyboard.package", "packages/features/keyboard",
+		"shortcuts", "packages/features/shortcuts"
 	)
 
 	static Products := Map(

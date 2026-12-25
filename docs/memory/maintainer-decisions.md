@@ -1073,7 +1073,7 @@ the existing Ctrl+M anti-sleep action (`sg_actions.activity_simulation`), with
 no shortcut of its own: Ctrl+M still toggles the whole mode, and an
 « Anti-veille » submenu switches its parts, keep awake (on by default) and
 auto-click (off by default), persisted through the single defaults source
-(`_shared/shortcuts/data/auto_click_defaults.json`).
+(`packages/features/shortcuts/catalog/common/auto_click_defaults.json`).
 
 - Placement (2026-11-26, maintainer: « totalement nul » at the top level,
   answer « Dans Paramètres/Configuration »): the submenu is the `keep_awake`
@@ -1105,7 +1105,7 @@ auto-click (off by default), persisted through the single defaults source
 - Scope: allowed apps only, VS Code and VS Code Insiders by default (bundle id
   on macOS, executable on Windows, WM class on Linux), inside that window's
   bounds; an empty list allows every app (maintainer, 2026-12-09); never when the screen is locked, Ergopti is paused or a secure field
-  has the focus (`_shared/shortcuts/engine/keep_awake/auto_click_policy.lua`).
+  has the focus (`packages/features/shortcuts/src/common/engine/keep_awake/auto_click_policy.lua`).
 - Matching: deterministic normalised cross-correlation on grayscale with a
   tolerance per image (default 0.92), resized by the exact ratio of the
   screen's display scale to the one the image was captured at (the image entry's
@@ -1113,24 +1113,24 @@ auto-click (off by default), persisted through the single defaults source
   2026-12-01), the fixed factors 1, 0.5, 2, 1.25 and 1.5 only for an image of
   unknown capture scale (an imported file, an older image) or a scale outside
   `display_scales` of `auto_click_defaults.json`
-  (`_shared/shortcuts/engine/keep_awake/auto_click_matcher.lua`; Windows defaults
+  (`packages/features/shortcuts/src/common/engine/keep_awake/auto_click_matcher.lua`; Windows defaults
   to 125 %, also 150 %, so ratios such as 6/5 and 5/6 are not in the fixed list).
   Do not add the fixed list back after a miss at the known ratio: it costs five
   passes on every tick that finds nothing. The same corpus is replayed by every driver
-  (`_shared/tests/corpus/keep_awake/`). Do not replace it by a learned or
+  (`packages/features/shortcuts/tests/common/unit/keep_awake/`). Do not replace it by a learned or
   OCR-based detector: the maintainer chose a predictable tolerance.
 - Text targets too (2026-11-25, later the same day): a target may be a
   caption (« Autoriser une fois », « Allow once » and variants) found by the
   OS's own OCR on the allowed window (Vision on macOS, Windows.Media.Ocr,
   tesseract on Linux as an optional dependency), compared without case,
   accents or spacing with an edit distance per target
-  (`_shared/shortcuts/engine/keep_awake/text_target.lua`), so a red theme still matches.
+  (`packages/features/shortcuts/src/common/engine/keep_awake/text_target.lua`), so a red theme still matches.
 - Import: every common image format the OS decodes (PNG, JPEG, WebP, GIF's
   first frame, BMP, TIFF, HEIC where available) is converted to the library's
   PNG; anything else is refused with a translated message.
 - Presets: the library persists; named presets hold the allowed apps, the
   targets and the keep-awake and auto-click switches. Starters are data
-  (`_shared/shortcuts/data/keep_awake_presets.json`): « Anti-veille simple »
+  (`packages/features/shortcuts/catalog/common/keep_awake_presets.json`): « Anti-veille simple »
   and « Acceptation auto + anti-veille (VS Code) » (Copilot captions,
   auto-click on), renamed from « Anti-veille dans VS Code » on 2026-11-26
   (maintainer) because it also auto-accepts « Autoriser une fois »; its id
@@ -1834,7 +1834,7 @@ the driver's exit stays silent (macOS `stop_awake`, Linux `M.stop` with
 `quiet`; Windows does not stop it at exit, SNU-11). Linux has no activity
 cause: its logind inhibitor does not move the pointer. The retired keys
 `keepawake.stopped` and `shortcuts.keep_awake_off` must not come back. The
-three suites replay `_shared/tests/corpus/shortcuts/keep_awake_end_notice_vectors.json`.
+three suites replay `packages/features/shortcuts/tests/common/unit/shortcuts/keep_awake_end_notice_vectors.json`.
 
 ## Keep-awake texts never name its binding (2026-12-10)
 
@@ -2303,7 +2303,7 @@ Decided by the maintainer on 2026-11-21 for Windows, macOS and Linux
   shortcut: Win+★ (`meta_star`, Super+★ on Linux) and Ctrl+★ on macOS
   (`secondary_star`) open the hotstrings editor. They are ordinary slots of
   the « with Win » / « with Ctrl » submenu, which the user may clear; a layout
-  without such a key binds nothing. Policy: `_shared/shortcuts/engine/star_slot_core.lua`
+  without such a key binds nothing. Policy: `packages/features/shortcuts/src/common/engine/star_slot_core.lua`
   and its AHK twin, replaying `star_slot_vectors.json`.
 - The accented-letter shortcuts (é è ê à) gain the key that types ★ at its
   base level (`shortcuts.star`, off by default, letter « s »): a user who wants
@@ -2966,7 +2966,7 @@ bridge and the compiled-upgrade pin with it.
 ## The Windows physical shortcut delivery stays refused (2026-11-11)
 
 Decided by the maintainer on 2026-11-11: the production getter
-`PhysicalShortcutDeliveryAvailable` (`windows/shortcuts/engine/physical_delivery.ahk`,
+`PhysicalShortcutDeliveryAvailable` (`packages/features/shortcuts/src/windows/engine/physical_delivery.ahk`,
 the Windows `physical_delivery_available`) answers false until the maintainer
 qualifies physical delivery on real hardware; only the maintainer turns it true.
 The editor window and its WebView2 host this decision first built were removed

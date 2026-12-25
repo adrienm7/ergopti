@@ -85,7 +85,8 @@
 		"workflows": "{packages}/features/workflows",
 		"actions": "{packages}/features/actions",
 		"gestures": "{packages}/features/gestures",
-		"keyboard.package": "{packages}/features/keyboard"
+		"keyboard.package": "{packages}/features/keyboard",
+		"shortcuts": "{packages}/features/shortcuts"
 	},
 	"public_tree": ".site-static",
 	"public": [
@@ -1136,6 +1137,52 @@
 		{
 			"to": "{ergoptia.macos}/shortcuts/native",
 			"from": ["{keyboard.package}/src/macos/native"]
+		},
+		{
+			"to": "{ergoptia.shared}/shortcuts/data",
+			"from": ["{shortcuts}/catalog/common", "{shortcuts}/src/windows/shared"]
+		},
+		{
+			"to": "{ergoptia.shared}/shortcuts/engine",
+			"from": ["{shortcuts}/src/common/engine"]
+		},
+		{
+			"to": "{ergoptia.shared}/tests/corpus/shortcuts",
+			"from": ["{shortcuts}/tests/common/unit/shortcuts"]
+		},
+		{
+			"to": "{ergoptia.shared}/tests/corpus/keep_awake",
+			"from": ["{shortcuts}/tests/common/unit/keep_awake"]
+		},
+		{
+			"to": "{ergoptia.windows}/shortcuts/shortcuts.ahk",
+			"from": ["{shortcuts}/src/windows/shortcuts.ahk"]
+		},
+		{
+			"to": "{ergoptia.windows}/shortcuts/engine",
+			"from": ["{shortcuts}/src/windows/engine"]
+		},
+		{
+			"to": "{ergoptia.macos}/shortcuts/engine",
+			"from": ["{shortcuts}/src/macos/engine"]
+		},
+		{
+			"to": "{ergoptia.macos}/shortcuts/adapters",
+			"from": ["{shortcuts}/src/macos/adapters"]
+		},
+		{
+			"to": "{ergoptia.linux}/shortcuts/engine",
+			"from": ["{shortcuts}/src/linux/engine"]
+		},
+		{
+			"to": "{ergoptia.shared}/shortcuts/engine/sequences/sequences_data.lua",
+			"from": ["{shortcuts}/_generated/common/sequences/sequences_data.lua"],
+			"generated": true
+		},
+		{
+			"to": "{ergoptia.shared}/shortcuts/engine/slot_roles_data.lua",
+			"from": ["{shortcuts}/_generated/common/slot_roles_data.lua"],
+			"generated": true
 		}
 	],
 	"independent_projects": ["apps/video", "packages/features/hotstrings-web"],

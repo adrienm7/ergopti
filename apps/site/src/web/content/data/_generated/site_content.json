@@ -7691,6 +7691,287 @@
 			}
 		},
 		{
+			"name": "shortcuts",
+			"package_name": "@ergopti/shortcuts",
+			"kind": "package",
+			"group": "features",
+			"parent": null,
+			"dir": "packages/features/shortcuts",
+			"description": "Runs an action from the keys the user chose: single shortcuts, double taps and sequences, with the anti-sleep mode, the auto-click and the timed pause.",
+			"version": "0.0.0",
+			"published": false,
+			"install": {
+				"npm": null,
+				"reason": "Private: not published to npm yet (package.json \"private\")."
+			},
+			"platforms": {
+				"windows": {
+					"available": true,
+					"reason": null
+				},
+				"macos": {
+					"available": true,
+					"reason": null
+				},
+				"linux": {
+					"available": true,
+					"reason": null
+				},
+				"web": {
+					"available": false,
+					"reason": "A browser page only hears the keys typed in it, so it holds no shortcut for the whole computer."
+				}
+			},
+			"entry": "packages/features/shortcuts/src/common/engine/assignment.lua",
+			"test": "npm run test:shortcut-sequences-corpus && npm run test:auto-click-resize-vectors",
+			"where": [
+				{
+					"task": "Change how a shortcut sequence is recognised",
+					"path": "src/common/engine/sequences/engine.lua"
+				},
+				{
+					"task": "Change the anti-sleep presets",
+					"path": "catalog/common/keep_awake_presets.json"
+				},
+				{
+					"task": "Change a shortcut on Windows",
+					"path": "src/windows/engine/physical_slots.ahk"
+				},
+				{
+					"task": "Change a shortcut on macOS",
+					"path": "src/macos/engine/keyboard_shortcuts.lua"
+				},
+				{
+					"task": "Change a shortcut on Linux",
+					"path": "src/linux/engine/keyboard_shortcuts.lua"
+				}
+			],
+			"readme": {
+				"title": "@ergopti/shortcuts",
+				"summary": "Runs an action from the keys the user chose, and keeps the computer awake or the\napplication paused when asked.",
+				"sections": [
+					{
+						"heading": "Purpose",
+						"markdown": "- **Shortcuts**: a combination of keys runs one action, on each letter and digit of\n  the keyboard and on the ★ key.\n- **Double taps and sequences**: a key tapped twice, or two combinations in a row.\n- **Anti-sleep mode**: the computer stays awake for a chosen time, with a choice of\n  presets and an auto-click that looks for an image or a text.\n- **Timed pause**: the application stops for a while, then starts again by itself.\n\nThe actions themselves, the workflows and the CapsWord, layer and combination keys\neach have their own module. The menus and the windows stay in the application.\n\nThe drivers still load these files from the app tree, under `shortcuts/` of the\nshared and per-driver folders: each is a generated mount of this package\n(manifest/paths.json `mounts`, restructure plan section 9.12), byte-identical, so\nthe Lua module names, the AutoHotkey includes and the bundles are unchanged. Edit\nthe files here, never a mount; `npm run gen` and the pre-commit hook rewrite it."
+					},
+					{
+						"heading": "Public API",
+						"markdown": "The public entry is `src/common/engine/assignment.lua`, the rule that ties keys to an\naction. `sequences/` and `keep_awake/` beside it hold the double taps, the\nsequences and the anti-sleep mode. Each driver's side is `src/<os>/engine/` and\n`src/<os>/adapters/`. `src/windows/shared/` holds one AutoHotkey file the drivers'\nshared folder serves, and `_generated/common/` the Lua copies of the data."
+					},
+					{
+						"heading": "Data",
+						"markdown": "`catalog/common/` holds the grammar of the sequences, the anti-sleep presets and\ntheir library, the auto-click defaults and the languages the screen reader knows."
+					},
+					{
+						"heading": "Tests",
+						"markdown": "Run the module's tests from the repository root:\n\n```sh\nnpm run test:shortcut-sequences-corpus\nnpm run test:auto-click-resize-vectors\n```\n\n`tests/common/unit/` holds the cases the drivers replay. Each driver's own tests\nstill live in its `tests/` folder and run on its own system."
+					},
+					{
+						"heading": "How to add…",
+						"markdown": "- A preset of the anti-sleep mode: add it to\n  `catalog/common/keep_awake_library.json`; the drivers read the same file.\n- A rule of the sequences: change `src/common/engine/sequences/`, with a case in\n  `tests/common/unit/shortcuts/sequence_vectors.json`."
+					}
+				],
+				"examples": [
+					{
+						"section": "Tests",
+						"language": "sh",
+						"code": "npm run test:shortcut-sequences-corpus\nnpm run test:auto-click-resize-vectors"
+					}
+				]
+			},
+			"translations": {
+				"fr": {
+					"description": "Exécute une action à partir des touches choisies par l’utilisateur. Garde aussi l’ordinateur éveillé, ou l’application en pause, quand on le demande.",
+					"sections": [
+						{
+							"heading": "Rôle",
+							"markdown": "- **Raccourcis** : une combinaison de touches lance une action, sur chaque lettre et chaque chiffre du clavier et sur la\n  touche ★.\n- **Doubles appuis et suites** : une touche tapée deux fois, ou deux combinaisons l’une après l’autre.\n- **Mode anti-veille** : l’ordinateur reste éveillé pendant une durée choisie, avec des préréglages et un clic\n  automatique qui cherche une image ou un texte.\n- **Pause minutée** : l’application s’arrête un moment, puis reprend toute seule.\n\nLes actions elles-mêmes ont leur propre module. C’est aussi le cas des workflows, et des touches CapsWord, des couches\net des combinaisons. Les menus et les fenêtres restent dans l’application.\n\nLes pilotes chargent encore ces fichiers depuis l’arborescence de l’application, dans le dossier `shortcuts/` de la partie partagée et\nde chaque pilote. Chacun de ces emplacements est un montage généré à partir de ce paquet (`mounts` dans\nmanifest/paths.json, plan de restructuration, section 9.12). Comme il est identique à l’octet près, les noms des\nmodules Lua, les inclusions AutoHotkey et les bundles n’ont pas changé. Les modifications se font ici, jamais dans un\nmontage, que `npm run gen` et le hook pre-commit réécrivent."
+						},
+						{
+							"heading": "API publique",
+							"markdown": "Le point d’entrée public est `src/common/engine/assignment.lua`, la règle qui relie des touches à une action. À côté,\n`sequences/` et `keep_awake/` contiennent les doubles appuis, les suites et le mode anti-veille. La partie propre à\nchaque pilote est dans `src/<os>/engine/` et `src/<os>/adapters/`. Le dossier\n`src/windows/shared/` contient un fichier AutoHotkey servi par le dossier partagé des pilotes. Les copies Lua des\ndonnées sont dans `_generated/common/`."
+						},
+						{
+							"heading": "Données",
+							"markdown": "`catalog/common/` contient la grammaire des suites de touches, les préréglages du mode anti-veille et leur\nbibliothèque. On y trouve aussi les réglages de départ du clic automatique et les langues que connaît la lecture de\nl’écran."
+						},
+						{
+							"heading": "Tests",
+							"markdown": "Les tests du module se lancent depuis la racine du dépôt :\n\n```sh\nnpm run test:shortcut-sequences-corpus\nnpm run test:auto-click-resize-vectors\n```\n\n`tests/common/unit/` contient les cas que les pilotes rejouent. Les tests propres à chaque pilote se trouvent encore\ndans son dossier `tests/` et s’exécutent sur son propre système."
+						},
+						{
+							"heading": "Comment ajouter…",
+							"markdown": "- Un préréglage du mode anti-veille : l’ajouter à `catalog/common/keep_awake_library.json`, que lisent tous les pilotes.\n- Une règle des suites de touches : modifier `src/common/engine/sequences/`, avec un cas dans\n  `tests/common/unit/shortcuts/sequence_vectors.json`."
+						}
+					]
+				}
+			},
+			"changelog": [
+				{
+					"version": "Unreleased",
+					"date": null,
+					"entries": [
+						"Moved out of the application: the shortcuts a user assigns, the double taps and sequences, the anti-sleep mode and the timed pause."
+					]
+				}
+			],
+			"api": {
+				"style": "lua",
+				"items": [
+					{
+						"name": "operation",
+						"kind": "function",
+						"signature": "operation(slot_id, action_id, is_owned, is_assignable)",
+						"description": "Builds one user assignment after the actual host validates both catalogues.",
+						"params": [
+							{
+								"name": "slot_id",
+								"type": "string",
+								"optional": false,
+								"description": "Stable ordinary owned slot, contextual slots included."
+							},
+							{
+								"name": "action_id",
+								"type": "string",
+								"optional": false,
+								"description": "Assignable action, including explicit \"none\"."
+							},
+							{
+								"name": "is_owned",
+								"type": "function",
+								"optional": false,
+								"description": "Exact native ordinary-slot catalogue predicate."
+							},
+							{
+								"name": "is_assignable",
+								"type": "function",
+								"optional": false,
+								"description": "Exact native assignable-action predicate."
+							}
+						],
+						"returns": {
+							"type": "table",
+							"description": "operation Nondelete row for the existing acknowledged writer."
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/shortcuts/src/common/engine/assignment.lua"
+					},
+					{
+						"name": "is_intentional",
+						"kind": "function",
+						"signature": "is_intentional(row)",
+						"description": "Recognizes only the closed keyboard assignment intent at the writer boundary.",
+						"params": [
+							{
+								"name": "row",
+								"type": "table",
+								"optional": false,
+								"description": "Writer operation before neutral projection."
+							}
+						],
+						"returns": {
+							"type": "boolean",
+							"description": "intentional Whether sparse normalization must preserve value."
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/shortcuts/src/common/engine/assignment.lua"
+					},
+					{
+						"name": "manifest_defaults",
+						"kind": "function",
+						"signature": "manifest_defaults(features)",
+						"description": "The default action of every ordinary keyboard slot the feature manifest\ndeclares.",
+						"params": [
+							{
+								"name": "features",
+								"type": "table",
+								"optional": false,
+								"description": "The manifest's feature rows."
+							}
+						],
+						"returns": {
+							"type": "table",
+							"description": "defaults slot id -> default action id."
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/shortcuts/src/common/engine/assignment.lua"
+					},
+					{
+						"name": "walk",
+						"kind": "function",
+						"signature": "walk(decoded, consume, owns_slot, candidate, logger)",
+						"description": "Walks the [shortcuts.keyboard] assignments of a decoded configuration: an\nowned slot reaches consume, a physical slot is refused in a candidate and\notherwise reported, and any other key is reported once as unknown.",
+						"params": [
+							{
+								"name": "decoded",
+								"type": "table",
+								"optional": false,
+								"description": "The decoded configuration."
+							},
+							{
+								"name": "consume",
+								"type": "function",
+								"optional": false,
+								"description": "consume(slot, action) for each owned slot."
+							},
+							{
+								"name": "owns_slot",
+								"type": "function",
+								"optional": false,
+								"description": "The driver's ordinary-slot predicate."
+							},
+							{
+								"name": "candidate",
+								"type": "boolean|nil",
+								"optional": false,
+								"description": "True for a candidate about to be written."
+							},
+							{
+								"name": "logger",
+								"type": "table",
+								"optional": false,
+								"description": "The driver's logger, for the reports."
+							}
+						],
+						"returns": null,
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/shortcuts/src/common/engine/assignment.lua"
+					},
+					{
+						"name": "physical_rows",
+						"kind": "function",
+						"signature": "physical_rows(explicit, label_of)",
+						"description": "The explicit physical-slot assignments, sorted by slot id.",
+						"params": [
+							{
+								"name": "explicit",
+								"type": "table",
+								"optional": false,
+								"description": "slot id -> action id of the explicit assignments."
+							},
+							{
+								"name": "label_of",
+								"type": "function",
+								"optional": false,
+								"description": "label_of(slot) -> the slot's label."
+							}
+						],
+						"returns": {
+							"type": "table",
+							"description": "rows Array of { id, label, action }."
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/shortcuts/src/common/engine/assignment.lua"
+					}
+				]
+			}
+		},
+		{
 			"name": "tap-hold",
 			"package_name": "@ergopti/tap-hold",
 			"kind": "package",
@@ -13651,7 +13932,7 @@
 			"name": "add-a-language",
 			"source": "docs/howto/add-a-language.md",
 			"title": "Add a language",
-			"summary": "The interface text lives once, in the `@ergopti/i18n` package; the drivers\nread a generated mount of it. Never edit the mount. The example below adds\nFinnish, `fi`.\n\n1. Add the code to the `order` array of\n   `packages/services/i18n/catalog/common/locale_order.json`, the one list of\n   locales. Add it at the same place to the `enum_values` of the typography\n   language in `apps/ergoptia/src/_shared/settings/data/features/manifest.toml`,\n   which offers every interface language in that order.\n2. Give it its native name and flag emoji in\n   `packages/services/i18n/catalog/common/locale_names.json`. A right-to-left\n   script is detected from the native name, so nothing else marks the\n   direction.\n3. Create `packages/services/i18n/locales/<code>.json` from `en.json`, the\n   canonical key set, and translate every value. `npm run new:locale-key`\n   adds a key to every locale at once later on.\n4. Translate the texts that live beside their data, one entry per language:\n   - the descriptions of the hotstring packs, in\n     `packages/features/hotstrings/catalog/common/catalogue/`,\n     `packages/features/hotstrings/catalog/languages/` and\n     `packages/layout/layouts/catalog/common/ergopti/hotstrings/`;\n   - the quotes, dash and example of\n     `packages/features/hotstrings/catalog/common/typography.json`;\n   - the screen reading language of\n     `apps/ergoptia/src/_shared/shortcuts/data/ocr_languages.json`.\n5. Draw the flag: add a builder to `REGISTRY` in\n   `tools/locale/generate_flags.py`, then run\n   `python tools/locale/generate_flags.py` (it needs Pillow) to write the PNG\n   and BMP icons. Commit the new flag only: another Pillow version can redraw\n   the others by a few pixels.\n6. Add the code to the Linux menu flag outputs listed in\n   `tools/build/generators.cjs`. Then run `npm run gen`, which regenerates the\n   mount, the Windows and macOS locale tables and the flag icons. It stops with\n   the name of any text step 4 left out.\n7. List what is still untranslated with `npm run i18n:missing -- --locale <code>`.\n8. Run the gates: `npm run test:locale-order`, `npm run test:locale-names`,\n   `npm run gen:check` and `node ./tools/test/verify-change.cjs`. Some driver\n   tests state the number of languages on purpose, so that none disappears\n   unseen: raise that number where the gate names it.",
+			"summary": "The interface text lives once, in the `@ergopti/i18n` package; the drivers\nread a generated mount of it. Never edit the mount. The example below adds\nFinnish, `fi`.\n\n1. Add the code to the `order` array of\n   `packages/services/i18n/catalog/common/locale_order.json`, the one list of\n   locales. Add it at the same place to the `enum_values` of the typography\n   language in `apps/ergoptia/src/_shared/settings/data/features/manifest.toml`,\n   which offers every interface language in that order.\n2. Give it its native name and flag emoji in\n   `packages/services/i18n/catalog/common/locale_names.json`. A right-to-left\n   script is detected from the native name, so nothing else marks the\n   direction.\n3. Create `packages/services/i18n/locales/<code>.json` from `en.json`, the\n   canonical key set, and translate every value. `npm run new:locale-key`\n   adds a key to every locale at once later on.\n4. Translate the texts that live beside their data, one entry per language:\n   - the descriptions of the hotstring packs, in\n     `packages/features/hotstrings/catalog/common/catalogue/`,\n     `packages/features/hotstrings/catalog/languages/` and\n     `packages/layout/layouts/catalog/common/ergopti/hotstrings/`;\n   - the quotes, dash and example of\n     `packages/features/hotstrings/catalog/common/typography.json`;\n   - the screen reading language of\n     `packages/features/shortcuts/catalog/common/ocr_languages.json`.\n5. Draw the flag: add a builder to `REGISTRY` in\n   `tools/locale/generate_flags.py`, then run\n   `python tools/locale/generate_flags.py` (it needs Pillow) to write the PNG\n   and BMP icons. Commit the new flag only: another Pillow version can redraw\n   the others by a few pixels.\n6. Add the code to the Linux menu flag outputs listed in\n   `tools/build/generators.cjs`. Then run `npm run gen`, which regenerates the\n   mount, the Windows and macOS locale tables and the flag icons. It stops with\n   the name of any text step 4 left out.\n7. List what is still untranslated with `npm run i18n:missing -- --locale <code>`.\n8. Run the gates: `npm run test:locale-order`, `npm run test:locale-names`,\n   `npm run gen:check` and `node ./tools/test/verify-change.cjs`. Some driver\n   tests state the number of languages on purpose, so that none disappears\n   unseen: raise that number where the gate names it.",
 			"sections": []
 		},
 		{
