@@ -13,7 +13,6 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import repoPaths from '#paths';
-import ranking from '../../../../../tools/build/site-library-ranking.cjs';
 
 const ANDROID = repoPaths.abs('ergoptia.android');
 const OUT = path.join(ANDROID, 'out');
@@ -24,6 +23,7 @@ const read = (file) => fs.readFileSync(file, 'utf8');
 // A value that starts with this character names a dead key (Layout.java isDead).
 const DEAD = '\u0001';
 
+const { default: ranking } = await import(repoPaths.abs('tools.build', 'site-library-ranking.cjs'));
 const { catalogueHotstrings, defaultSelection, matcherOptions } = await import(
 	feature('hotstrings/src/web/catalogue.js')
 );
