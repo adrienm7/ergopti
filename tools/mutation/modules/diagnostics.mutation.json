@@ -1859,6 +1859,27 @@
 			"original": "\"hammerspoon\"",
 			"replacement": "\"\"",
 			"reason": "The engine executable is declared as Hammerspoon, so the first entry already names those reports."
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/engine/reports/crash_reporter.lua",
+			"source": "return \"unknown\"",
+			"original": "\"unknown\"",
+			"replacement": "nil",
+			"reason": "The shared record writes unknown for a nil version."
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/engine/reports/crash_reporter.lua",
+			"source": "return \"unknown\", \"unknown\"",
+			"original": "\"unknown\", \"unknown\"",
+			"replacement": "nil",
+			"reason": "The shared record writes unknown for a nil commit and source."
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/engine/reports/crash_reporter.lua",
+			"source": "local ok_hc, hc = false, nil",
+			"original": "false",
+			"replacement": "true",
+			"reason": "With hc still nil the next test refuses whatever ok_hc says."
 		}
 	]
 }
