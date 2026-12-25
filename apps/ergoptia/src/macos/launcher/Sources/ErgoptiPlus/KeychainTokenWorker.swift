@@ -62,7 +62,28 @@ protocol KeychainTokenStoring {
 	func delete(account: String) -> OSStatus
 }
 
+/// The four Keychain calls of the store, passed in so its decisions are judged without a Keychain.
+struct KeychainItemCalls {
+	var update: ([CFString: Any], [CFString: Any]) -> OSStatus
+	var add: ([CFString: Any]) -> OSStatus
+	var copy: ([CFString: Any]) -> (OSStatus, Any?)
+	var delete: ([CFString: Any]) -> OSStatus
+
+	static let system = KeychainItemCalls(
+		update: { SecItemUpdate($0 as CFDictionary, $1 as CFDictionary) },
+		add: { SecItemAdd($0 as CFDictionary, nil) },
+		copy: { query in
+			var result: CFTypeRef?
+			let status = SecItemCopyMatching(query as CFDictionary, &result)
+			return (status, result)
+		},
+		delete: { SecItemDelete($0 as CFDictionary) }
+	)
+}
+
 struct SystemKeychainTokenStore: KeychainTokenStoring {
+	var calls = KeychainItemCalls.system
+
 	private func query(account: String) -> [CFString: Any] {
 		return [
 			kSecClass: kSecClassGenericPassword,
@@ -74,32 +95,28 @@ struct SystemKeychainTokenStore: KeychainTokenStoring {
 	func write(account: String, secret: Data) -> OSStatus {
 		let match = query(account: account)
 		let update: [CFString: Any] = [kSecValueData: secret]
-		let updateStatus = SecItemUpdate(match as CFDictionary, update as CFDictionary)
+		let updateStatus = calls.update(match, update)
 		if updateStatus != errSecItemNotFound { return updateStatus }
 
 		var add = match
 		add[kSecValueData] = secret
-		let addStatus = SecItemAdd(add as CFDictionary, nil)
-		if addStatus == errSecDuplicateItem {
-			// Another exact helper may have won the add race after our lookup.
-			return SecItemUpdate(match as CFDictionary, update as CFDictionary)
-		}
-		return addStatus
+		let addStatus = calls.add(add)
+		// Another exact helper may have won the add race after our lookup.
+		return addStatus == errSecDuplicateItem ? calls.update(match, update) : addStatus
 	}
 
 	func read(account: String) -> (OSStatus, Data?) {
 		var match = query(account: account)
 		match[kSecReturnData] = true
 		match[kSecMatchLimit] = kSecMatchLimitOne
-		var result: CFTypeRef?
-		let status = SecItemCopyMatching(match as CFDictionary, &result)
+		let (status, result) = calls.copy(match)
 		guard status == errSecSuccess else { return (status, nil) }
 		guard let secret = result as? Data else { return (errSecDecode, nil) }
 		return (errSecSuccess, secret)
 	}
 
 	func delete(account: String) -> OSStatus {
-		return SecItemDelete(query(account: account) as CFDictionary)
+		return calls.delete(query(account: account))
 	}
 }
 
@@ -111,24 +128,18 @@ enum KeychainTokenWorker {
 			|| arguments[1] == kKeychainTokenDeleteFlag
 	}
 
-	static func run(arguments: [String]) -> Int32 {
-		guard let invocation = KeychainTokenInvocation.parse(arguments: arguments) else {
-			return KeychainTokenWorkerExit.invalidArguments.rawValue
+	/// The worker's process: the token crosses the two given descriptors only.
+	static func run(
+		arguments: [String],
+		store: KeychainTokenStoring = SystemKeychainTokenStore(),
+		input: Int32 = STDIN_FILENO,
+		output: Int32 = STDOUT_FILENO
+	) -> Int32 {
+		var secret: Data?
+		if case .write = KeychainTokenInvocation.parse(arguments: arguments) {
+			secret = readBoundedInput(input)
 		}
-		let input: Data?
-		switch invocation {
-		case .write:
-			input = readBoundedInput()
-			if input == nil { return KeychainTokenWorkerExit.inputFailure.rawValue }
-		default:
-			input = nil
-		}
-		return execute(
-			invocation: invocation,
-			input: input,
-			store: SystemKeychainTokenStore(),
-			writeOutput: writeStandardOutput
-		)
+		return run(arguments: arguments, input: secret, store: store) { writeOutput($0, to: output) }
 	}
 
 	/// Testable operation boundary. The input is supplied separately from argv so
@@ -184,36 +195,31 @@ enum KeychainTokenWorker {
 		}
 	}
 
-	private static func readBoundedInput() -> Data? {
+	/// The whole input, or nil when it cannot be read or passes the token's limit.
+	private static func readBoundedInput(_ descriptor: Int32) -> Data? {
 		var result = Data()
 		var buffer = [UInt8](repeating: 0, count: 4_096)
 		while true {
-			let count = Darwin.read(STDIN_FILENO, &buffer, buffer.count)
+			let count = Darwin.read(descriptor, &buffer, buffer.count)
 			if count == 0 { return result }
-			if count < 0 {
-				if errno == EINTR { continue }
-				return nil
-			}
+			if count < 0 && errno == EINTR { continue }
+			guard count > 0 else { return nil }
 			if result.count + count > kMaximumKeychainTokenBytes { return nil }
 			result.append(contentsOf: buffer[0..<count])
 		}
 	}
 
-	private static func writeStandardOutput(_ data: Data) -> Bool {
+	private static func writeOutput(_ data: Data, to descriptor: Int32) -> Bool {
 		return data.withUnsafeBytes { rawBuffer in
-			guard let base = rawBuffer.baseAddress else { return data.isEmpty }
 			var offset = 0
 			while offset < rawBuffer.count {
 				let written = Darwin.write(
-					STDOUT_FILENO,
-					base.advanced(by: offset),
+					descriptor,
+					rawBuffer.baseAddress?.advanced(by: offset),
 					rawBuffer.count - offset
 				)
-				if written < 0 {
-					if errno == EINTR { continue }
-					return false
-				}
-				if written == 0 { return false }
+				if written < 0 && errno == EINTR { continue }
+				guard written > 0 else { return false }
 				offset += written
 			}
 			return true
