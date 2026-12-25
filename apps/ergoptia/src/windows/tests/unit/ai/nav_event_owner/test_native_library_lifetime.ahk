@@ -14,6 +14,7 @@ for _LNLL_Row in [["unloaded", "a library that lacks a part is released"], ["iss
 	["resident", "a changed issuance is refused, never loaded again"], ["registered", "a held recipe outlives its registration"],
 	["held", "an unusable held list retires nothing"], ["refused", "an unknown answer waits for the stop"],
 	["pruned", "a retirement matches the held list"], ["custody", "a registered row needs its layout"],
+	["supplied", "a port retires no row the library holds"],
 	["outside", "a direct registration is uncertain"], ["stop", "a stop needs the retained lifetime"],
 	["diagnostic", "a stop with a diagnostic releases"], ["started", "a start registers or raises"]]
 	Test("native library lifetime: " . _LNLL_Row[2] . " (nav-owner-library)",

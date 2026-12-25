@@ -234,6 +234,20 @@ _LNLC_Custody() {
 }
 _LOCH_Case("custody", _LNLC_Custody)
 
+; A port that registers and lists by itself cannot retire what the library holds.
+_LNLC_Supplied() {
+	_LOCH_Equal(1, _LNLB_Refresh(1))
+	Model := ObjPtr(_LNLB_Model), _LNLB_Errors()
+	Port := Map("terminal_route_source", (*) => _LNLB_Source(0), "register_terminal_routes", (*) => 0,
+		"list_terminal_held_recipes", (*) => Map("status", 0, "count", 0))
+	_LOCH_Equal(1, LLM_NavEventOwner_RefreshTerminalRoutes(Port))
+	_LOCH_Equal("", _LNLB_Errors(), "nothing is deferred")
+	_LNLC_AssertRecipes(34)
+	_LOCH_Equal(1, _LLM_NavEventOwnerTerminalRouteModels.Has(Model), "nor is the layout of a held row")
+	_LNLB_Stopped()
+}
+_LOCH_Case("supplied", _LNLC_Supplied)
+
 ; Another caller registers by itself while a frame uses its own port.
 _LNLC_Outside() {
 	_LNLB_InFrame(0, (Scope, *) => (Scope["custom"].Call(), _LNLB_Loader("export", "ErgoptiNav_Stop")))

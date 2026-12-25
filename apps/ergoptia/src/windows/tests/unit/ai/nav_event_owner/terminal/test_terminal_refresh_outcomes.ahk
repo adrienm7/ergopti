@@ -233,12 +233,13 @@ _LNQO_DeferredCase(State) {
 	global _LLM_NavEventOwnerReportTimes
 	Observed := _LNQO_Held([])
 	Observed.Answer.DefineProp("Seen", {Value: 1})
+	Derived := _LNQW_DerivedMap(), Derived["status"] := 0, Derived["count"] := 0
 	Malformed := "Held terminal recipe query returned a malformed ACK"
 	Count := "Held terminal recipe query returned an invalid count"
 	Unknown := "Held terminal recipe query returned an unknown or duplicate identity"
 	SavedReports := _LLM_NavEventOwnerReportTimes
 	try {
-		for Row in [[Malformed, {Ids: [], Answer: 0}], [Malformed, {Ids: [], Answer: _LNQW_DerivedMap()}],
+		for Row in [[Malformed, {Ids: [], Answer: 0}], [Malformed, {Ids: [], Answer: _LNQW_DerivedMap()}], [Malformed, {Ids: [], Answer: Derived}],
 				["Held terminal recipe query cannot invoke a map observer", Observed],
 				[Malformed, _LNQO_Held([], "status", "0")], [Malformed, {Ids: [], Answer: Map()}],
 				["Held terminal recipe query refused with status 5", _LNQO_Held([], "status", 5)],
