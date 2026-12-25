@@ -1,4 +1,4 @@
-package fr.ergopti.clavier;
+package keyboard;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -7,7 +7,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/** The hotstring rules of the Ergopti engine (packages/features/hotstrings-web matcher.ts), without the overlap rule. */
+/** The hotstring rules of the Ergopti engine (matcher.ts of the browser package), without the overlap rule. */
 final class Hotstrings {
     static final int WORD = 1, AUTO = 2, FOLD = 4, STRICT = 8;
     static final String MAGIC = "★", ENDS = " \t\n\r★,;.!?:";

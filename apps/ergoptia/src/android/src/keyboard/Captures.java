@@ -1,4 +1,4 @@
-package fr.ergopti.clavier;
+package keyboard;
 
 import android.Manifest;
 import android.content.ContentResolver;
@@ -71,6 +71,6 @@ final class Captures {
         String name = "capture." + (mime.endsWith("jpeg") ? "jpg" : mime.endsWith("webp") ? "webp" : "png"); File f = new File(c.getCacheDir(), name);
         InputStream in = c.getContentResolver().openInputStream(uri); OutputStream out = new FileOutputStream(f);
         try { byte[] b = new byte[65536]; int n; while ((n = in.read(b)) > 0) out.write(b, 0, n); } finally { in.close(); out.close(); }
-        return new Uri.Builder().scheme("content").authority(Partage.AUTHORITY).appendPath(name).appendQueryParameter("t", String.valueOf(f.lastModified())).build();
+        return new Uri.Builder().scheme("content").authority(Partage.authority(c)).appendPath(name).appendQueryParameter("t", String.valueOf(f.lastModified())).build();
     }
 }

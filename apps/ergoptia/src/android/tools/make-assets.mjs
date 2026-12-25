@@ -1,5 +1,3 @@
-// apps/ergoptia/src/android/tools/make-assets.mjs
-
 /**
  * ==============================================================================
  * MODULE: Android Keyboard Assets
@@ -14,34 +12,29 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
-import { fileURLToPath } from 'node:url';
+import repoPaths from '#paths';
 
-const HERE = path.dirname(fileURLToPath(import.meta.url));
-const ANDROID = path.dirname(HERE);
-const ROOT = path.resolve(ANDROID, '../../../..');
+const ANDROID = repoPaths.abs('ergoptia.android');
 const OUT = path.join(ANDROID, 'out');
 const ASSETS = path.join(OUT, 'assets');
-const at = (...p) => path.join(ROOT, ...p);
+const shared = (...p) => repoPaths.abs('ergoptia.shared', ...p);
+const feature = (...p) => repoPaths.abs('packages', 'features', ...p);
 const read = (file) => fs.readFileSync(file, 'utf8');
 // A value that starts with this character names a dead key (Layout.java isDead).
 const DEAD = '\u0001';
 
 const { catalogueHotstrings, defaultSelection, matcherOptions } = await import(
-	at('packages/features/hotstrings/src/web/catalogue.js')
+	feature('hotstrings/src/web/catalogue.js')
 );
-const { HotstringMatcher } = await import(
-	at('packages/features/hotstrings-web/src/web/matcher.ts')
-);
-const { expandOutput } = await import(
-	at('packages/features/hotstrings-web/src/web/placeholders.ts')
-);
+const { HotstringMatcher } = await import(feature('hotstrings-web/src/web/matcher.ts'));
+const { expandOutput } = await import(feature('hotstrings-web/src/web/placeholders.ts'));
 
 /** One file per layout, and the index the lists read. */
 function layouts() {
 	const context = {};
 	vm.createContext(context);
 	vm.runInContext(
-		`${read(at('apps/ergoptia/src/_shared/ui/layout_analysis/_generated/analysis_data.js'))}; this.data = LAYOUT_ANALYSIS_DATA`,
+		`${read(shared('ui/layout_analysis/_generated/analysis_data.js'))}; this.data = LAYOUT_ANALYSIS_DATA`,
 		context
 	);
 	const { data } = context;
@@ -98,7 +91,7 @@ const field = (text) => text.replaceAll('\n', '\\n').replaceAll('\t', '\\t');
 
 /** The shipped hotstrings, one file per family: trigger, output, flags (Hotstrings.java), priority. */
 function hotstrings() {
-	const folder = at('packages/features/hotstrings/_generated/web/catalogue');
+	const folder = feature('hotstrings/_generated/web/catalogue');
 	const index = JSON.parse(read(path.join(folder, 'index.json')));
 	const families = Object.fromEntries(
 		index.families.map((f) => [f.id, JSON.parse(read(path.join(folder, f.file)))])
@@ -167,7 +160,7 @@ function cases(list, options) {
 
 /** The frequent words of a dictionary, the most frequent first. */
 function words(language) {
-	const file = at('packages/features/dictionary/catalog/common/dictionaries', `${language}.txt`);
+	const file = feature('dictionary/catalog/common/dictionaries', `${language}.txt`);
 	const lines = read(file).split('\n');
 	const from = lines.indexOf('@frequent') + 1;
 	const to = lines.indexOf('@lexicon');

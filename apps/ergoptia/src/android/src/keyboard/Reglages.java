@@ -1,4 +1,4 @@
-package fr.ergopti.clavier;
+package keyboard;
 
 import android.app.Activity;
 import android.app.AlertDialog;
@@ -160,10 +160,11 @@ public final class Reglages extends Activity implements SharedPreferences.OnShar
     private void state() {
         boolean on = false; for (InputMethodInfo i : ime().getEnabledInputMethodList()) on |= i.getPackageName().equals(getPackageName());
         String now = Settings.Secure.getString(getContentResolver(), Settings.Secure.DEFAULT_INPUT_METHOD); boolean mine = now != null && now.startsWith(getPackageName() + "/");
-        enable.setText(on ? "✓ Clavier activé" : "1. Activer le clavier Ergopti"); use.setText(mine ? "✓ Clavier utilisé" : "2. Choisir le clavier Ergopti"); use.setEnabled(on);
+        enable.setText(on ? "✓ Clavier activé" : "1. Activer « " + label() + " »"); use.setText(mine ? "✓ Clavier utilisé" : "2. Choisir « " + label() + " »"); use.setEnabled(on);
         if (picture != null) picture.requestLayout();
         layout.setText(Store.layout(this).name + "  ▾");
     }
+    private String label() { return getApplicationInfo().loadLabel(getPackageManager()).toString(); }
     private static String plain(String s) { return Normalizer.normalize(s.toLowerCase(), Normalizer.Form.NFD).replaceAll("\\p{M}", ""); }
     private void choose() {
         final List<Store.Item> all = Store.items(this), shown = new ArrayList<Store.Item>(all);

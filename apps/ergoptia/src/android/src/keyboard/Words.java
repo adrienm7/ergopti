@@ -1,4 +1,4 @@
-package fr.ergopti.clavier;
+package keyboard;
 
 import java.text.Normalizer;
 import java.util.ArrayList;

@@ -1,4 +1,4 @@
-package fr.ergopti.clavier;
+package keyboard;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;

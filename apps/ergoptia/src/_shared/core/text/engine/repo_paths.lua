@@ -34,6 +34,7 @@ return {
 		["ergoptia.windows"] = "apps/ergoptia/src/windows",
 		["ergoptia.macos"] = "apps/ergoptia/src/macos",
 		["ergoptia.linux"] = "apps/ergoptia/src/linux",
+		["ergoptia.android"] = "apps/ergoptia/src/android",
 		["ergoptia.docs"] = "apps/ergoptia/docs",
 		["ergoptia.extensions"] = "apps/ergoptia/src/extensions",
 		["layouts.kalamine"] = "packages/layout/layouts/docs/history/kalamine",

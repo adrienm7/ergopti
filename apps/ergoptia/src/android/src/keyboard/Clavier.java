@@ -1,4 +1,4 @@
-package fr.ergopti.clavier;
+package keyboard;
 
 import android.content.Intent;
 import android.content.SharedPreferences;

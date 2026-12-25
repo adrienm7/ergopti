@@ -1,4 +1,4 @@
-package fr.ergopti.clavier;
+package keyboard;
 
 import android.content.ClipData;
 import android.content.ClipDescription;

@@ -1,4 +1,4 @@
-package fr.ergopti.clavier;
+package keyboard;
 
 import java.util.HashMap;
 import java.util.Iterator;

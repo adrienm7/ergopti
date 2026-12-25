@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="fr.ergopti.clavier" android:versionCode="5" android:versionName="0.3.2">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="{application_id}" android:versionCode="{version_code}" android:versionName="{version_name}">
   <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34"/>
   <!-- Each is asked only when the user turns the matching option on. None of them is the Internet permission. -->
   <uses-permission android:name="android.permission.READ_MEDIA_IMAGES"/>
@@ -9,14 +9,14 @@
     <intent><action android:name="android.speech.RecognitionService"/></intent>
     <intent><action android:name="android.intent.action.TTS_SERVICE"/></intent>
   </queries>
-  <application android:label="Clavier Ergopti" android:icon="@drawable/icon" android:theme="@style/App" android:allowBackup="false" android:supportsRtl="true">
-    <activity android:name=".Reglages" android:exported="true" android:launchMode="singleTask" android:windowSoftInputMode="adjustResize" android:configChanges="keyboard|keyboardHidden">
+  <application android:label="{app_label}" android:icon="@drawable/icon" android:theme="@style/App" android:allowBackup="false" android:supportsRtl="true">
+    <activity android:name="keyboard.Reglages" android:exported="true" android:launchMode="singleTask" android:windowSoftInputMode="adjustResize" android:configChanges="keyboard|keyboardHidden">
       <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
     </activity>
-    <service android:name=".Clavier" android:label="Ergopti" android:exported="true" android:permission="android.permission.BIND_INPUT_METHOD">
+    <service android:name="keyboard.Clavier" android:label="{layout_name}" android:exported="true" android:permission="android.permission.BIND_INPUT_METHOD">
       <intent-filter><action android:name="android.view.InputMethod"/></intent-filter>
       <meta-data android:name="android.view.im" android:resource="@xml/method"/>
     </service>
-    <provider android:name=".Partage" android:authorities="fr.ergopti.clavier.partage" android:exported="false" android:grantUriPermissions="true"/>
+    <provider android:name="keyboard.Partage" android:authorities="{application_id}.partage" android:exported="false" android:grantUriPermissions="true"/>
   </application>
 </manifest>

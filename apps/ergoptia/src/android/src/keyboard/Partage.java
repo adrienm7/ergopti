@@ -1,4 +1,4 @@
-package fr.ergopti.clavier;
+package keyboard;
 
 import android.content.ContentProvider;
 import android.content.ContentValues;
@@ -12,7 +12,8 @@ import java.io.FileNotFoundException;
 
 /** Lets one application read the screenshot the user sent to it, and nothing else. */
 public final class Partage extends ContentProvider {
-    static final String AUTHORITY = "fr.ergopti.clavier.partage";
+    /** The authority of the manifest: the application's identifier and this suffix. */
+    static String authority(android.content.Context c) { return c.getPackageName() + ".partage"; }
 
     private File file(Uri u) throws FileNotFoundException {
         String n = u.getLastPathSegment();

@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<input-method xmlns:android="http://schemas.android.com/apk/res/android" android:settingsActivity="fr.ergopti.clavier.Reglages">
-  <subtype android:label="Ergopti" android:imeSubtypeLocale="fr_FR" android:imeSubtypeMode="keyboard" android:isAsciiCapable="true"/>
+<input-method xmlns:android="http://schemas.android.com/apk/res/android" android:settingsActivity="keyboard.Reglages">
+  <subtype android:label="@string/layout_name" android:imeSubtypeLocale="fr_FR" android:imeSubtypeMode="keyboard" android:isAsciiCapable="true"/>
 </input-method>

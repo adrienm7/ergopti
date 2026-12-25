@@ -7,7 +7,7 @@ types with any layout of the repository's library and expands the shipped hotstr
   (drawing and touch), `Board` and `Bottom` (where the keys go), `Layout`, `Hotstrings`
   (the engine), `Fond` (background), `Emojis`, `Reglages` (the app's page), `Store`.
 - `tools/make-assets.mjs` writes the layouts and hotstrings from the shared data;
-  `tools/build.sh` builds and signs the APK.
+  `tools/build-apk.cjs` builds and signs the APK.
 - `tests/unit/EngineCheck.java` compares the engine with the web engine and lays out
   every layout; `KeyboardTest.java` runs the keyboard under Robolectric.
 

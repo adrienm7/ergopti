@@ -1,4 +1,4 @@
-package fr.ergopti.clavier;
+package keyboard;
 
 import java.util.ArrayList;
 import java.util.List;
