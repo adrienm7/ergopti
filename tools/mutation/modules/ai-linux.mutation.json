@@ -581,6 +581,104 @@
 			"original": "\"LLM\"",
 			"replacement": "\"\"",
 			"reason": "R.build declares its category argument unused (renderer.lua), so any string builds the same rows"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/runtime_retention.lua",
+			"source": "if not available then native = nil end",
+			"original": "not available",
+			"replacement": "false",
+			"reason": "a failed require leaves an error string, which stale() refuses by its type test exactly like nil"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/runtime_retention.lua",
+			"source": "if not available then native = nil end",
+			"original": "native = nil",
+			"replacement": "do end",
+			"reason": "a failed require leaves an error string, which stale() refuses by its type test exactly like nil"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/runtime_retention.lua",
+			"source": "if type(done) == \"function\" then pcall(done, removed) end",
+			"original": "type(done) == \"function\"",
+			"replacement": "true",
+			"reason": "done is called under pcall, so calling a value that is no function changes nothing"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/owned_timer.lua",
+			"source": "local op={started=false};local handle,state,cancelled,listeners=nil,'acquiring',false,{}",
+			"original": "'acquiring'",
+			"replacement": "\"\"",
+			"reason": "the operation is returned only after create and start, and no caller can reach retire() before, so this value is never compared apart from 'unknown', 'closing' and 'closed'"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/owned_timer.lua",
+			"source": "local acquiring,early=false,nil",
+			"original": "false",
+			"replacement": "true",
+			"reason": "acquiring is assigned true before create; on the refused admission before it, the state is already closed and retire() returns on that first"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/owned_timer.lua",
+			"source": "if state=='closed' then return end",
+			"original": "state=='closed'",
+			"replacement": "false",
+			"reason": "a second settlement finds the listeners already taken or closed once, and cleanup_error already nil"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/owned_timer.lua",
+			"source": "if state=='closed' then return end",
+			"original": "'closed'",
+			"replacement": "\"\"",
+			"reason": "a second settlement finds the listeners already taken and cleanup_error already nil"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/owned_timer.lua",
+			"source": "local pending=listeners;listeners={}",
+			"original": "listeners={}",
+			"replacement": "do end",
+			"reason": "settle() returns on its closed guard before it could run the list twice"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/owned_timer.lua",
+			"source": "if acquiring or state=='acquiring' or state=='unknown' then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "retire() cannot be reached while acquiring is true (no caller holds the operation yet, fired() only stages); the other or of this line is killed by the unknown-creation case"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/owned_timer.lua",
+			"source": "if acquiring or state=='acquiring' or state=='unknown' then return false end",
+			"original": "'acquiring'",
+			"replacement": "\"\"",
+			"reason": "the operation is returned only after create and start, and no caller can reach retire() before, so this value is never compared apart from 'unknown', 'closing' and 'closed'"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/owned_timer.lua",
+			"source": "state='open';op.cleanup_error='native_timer_close_pending'",
+			"original": "'open'",
+			"replacement": "\"\"",
+			"reason": "retire() only runs with cancelled already true, so fired(), the one reader that tells open apart, has returned before"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/owned_timer.lua",
+			"source": "if not ok then state='unknown';op.cleanup_error='native_timer_acquisition_unknown'",
+			"original": "state='unknown'",
+			"replacement": "do end",
+			"reason": "the state stays acquiring, which retire() refuses on the same line, and fired() cannot run without a handle"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/owned_timer.lua",
+			"source": "if handle then if cancelled then retire()elseif early then fired()end end",
+			"original": "handle",
+			"replacement": "true",
+			"reason": "without a handle, cancelled and early are both unset, so neither branch runs"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/enable_refusal.lua",
+			"source": "if not restored then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "shown also requires restored, which is false on this branch, whatever the callback answers"
 		}
 	]
 }
