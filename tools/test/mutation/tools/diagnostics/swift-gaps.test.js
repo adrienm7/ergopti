@@ -127,5 +127,6 @@ test('the command line reads a receipt given alone, and only in its own shapes',
 		{ preload: [FAKE], env: { DIAG_FAKE_QUALIFICATION: '{"owned":null}', GITHUB_SHA: SOURCE } }
 	);
 	assert.notEqual(extra.status, 0);
-	assert.equal(extra.stdout, '');
+	// It is judged as a verdict call of the wrong shape, not answered with a pattern.
+	assert.match(extra.stdout, /could not be judged/);
 });
