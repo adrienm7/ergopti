@@ -2444,7 +2444,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/hotstrings/engine/template/test_vectors.ahk
 #Include unit/hotstrings/engine/template/regex/test_patterns.ahk
 #Include unit/hotstrings/engine/template/regex/test_search.ahk
-#Include unit/hotstrings/engine/template/text/test_text_pieces.ahk
+#Include unit/hotstrings/engine/template/values/test_text_pieces.ahk
 #Include unit/hotstrings/engine/template/dates/test_calendar.ahk
 #Include unit/hotstrings/engine/template/dates/test_formats.ahk
 #Include unit/hotstrings/engine/template/tags/test_plain_tags.ahk
@@ -2455,10 +2455,10 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/hotstrings/engine/template/render/test_preview_and_needs.ahk
 #Include unit/hotstrings/engine/template/values/test_calculator_parts.ahk
 #Include unit/hotstrings/engine/template/values/test_function_edges.ahk
-#Include unit/hotstrings/engine/template/registry/test_registry_checks.ahk
-#Include unit/hotstrings/engine/template/choices/test_result_lists.ahk
-#Include unit/hotstrings/engine/template/output/test_operations_in_order.ahk
-#Include unit/hotstrings/engine/template/counters/test_counter_refusals.ahk
+#Include unit/hotstrings/engine/template/tags/test_registry_checks.ahk
+#Include unit/hotstrings/engine/template/run/test_result_lists.ahk
+#Include unit/hotstrings/engine/template/run/test_operations_in_order.ahk
+#Include unit/hotstrings/engine/template/run/test_counter_refusals.ahk
 #Include unit/hotstrings/engine/template/test_calculator.ahk
 #Include unit/hotstrings/engine/template/test_filter_limits.ahk
 #Include unit/hotstrings/engine/template/test_several_results.ahk
@@ -2467,7 +2467,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/hotstrings/engine/template/test_counter_store.ahk
 #Include unit/hotstrings/engine/template/test_value_sources.ahk
 #Include unit/hotstrings/engine/template/test_driver_sources.ahk
-#Include unit/hotstrings/engine/template/sources/test_reading_values.ahk
+#Include unit/hotstrings/engine/template/values/test_reading_values.ahk
 #Include unit/hotstrings/engine/template/test_driver_ports.ahk
 #Include unit/hotstrings/engine/template/test_operation_run.ahk
 #Include unit/hotstrings/engine/template/test_expansion_flow.ahk
