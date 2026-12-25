@@ -279,8 +279,6 @@ _Redact_NameEnd(Text, From, MaxWords) {
 		return FirstEnd
 	Stop := FirstEnd
 	Loop MaxWords - 1 {
-		if (Stop + 1 > StrLen(Text) || _Redact_CharIs(Text, Stop + 1, "name_end"))
-			return Stop
 		if (SubStr(Text, Stop + 1, 1) !== " ")
 			break
 		NextEnd := _Redact_RunEnd(Text, Stop + 2, "name")

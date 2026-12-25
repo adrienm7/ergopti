@@ -89,7 +89,7 @@ LogExport_Select(Listing) {
 		Selected.Push(Map("folder", "default", "name", Bootstrap, "archive", Bootstrap))
 	Extension := Data["crash_report_extension"]
 	for Name in Listing.Get("crash_reports", []) {
-		if StrLen(Name) > StrLen(Extension) && SubStr(Name, -StrLen(Extension)) == Extension
+		if SubStr(Name, -StrLen(Extension)) == Extension
 			&& SubStr(Name, 1, 1) != "." && !InStr(Name, "/") && !InStr(Name, "\")
 			Selected.Push(Map("folder", "crash_reports", "name", Name,
 				"archive", AppDirsCrashReportsDir() . "/" . Name))
