@@ -21,7 +21,7 @@ public final class Rules {
 		}
 	}
 
-	private final Map<String, String> values = new HashMap<>();
+	private final Map<String, String> values = new HashMap<String, String>();
 
 	/** @param toml The content of context.toml. */
 	public Rules(String toml) {

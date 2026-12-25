@@ -24,6 +24,8 @@ public final class Measure {
 	private static final String[] QWERTY = { "qwertyuiop", "asdfghjkl", " zxcvbnm" };
 	private static final float[] QWERTY_SHIFT = { 0f, 0.5f, 0.5f };
 	private static final float[] AZERTY_SHIFT = { 0f, 0f, 0f };
+	/** How far a finger falls from the middle of a key, in key widths: a slip in about one word out of six. */
+	private static final float SPREAD = 0.24f;
 	private static final long SEED = 20261225L;
 	private static final double NANOS_PER_MILLI = 1e6;
 
@@ -99,7 +101,8 @@ public final class Measure {
 			read(catalog.resolve("languages/" + arguments[2] + "/context.txt")), letters);
 		System.out.printf("load %.0f ms%n", (System.nanoTime() - start) / NANOS_PER_MILLI);
 		boolean french = language.equals("fr");
-		KeyNeighbours near = new KeyNeighbours(french ? keys(AZERTY, AZERTY_SHIFT) : keys(QWERTY, QWERTY_SHIFT));
+		List<KeyNeighbours.Key> keys = french ? keys(AZERTY, AZERTY_SHIFT) : keys(QWERTY, QWERTY_SHIFT);
+		KeyNeighbours near = new KeyNeighbours(keys);
 		List<Vocabulary> all = Collections.singletonList(vocabulary);
 		WordEngine engine = new WordEngine(letters, rules, all, all, near, new UserWords(letters, rules));
 		String[] elisions = rules.elisions(language);
@@ -116,6 +119,8 @@ public final class Measure {
 				cases.add(new Case(context, word, name));
 			}
 		}
+		measureNextLetters(engine, cases);
+		measureTouches(engine, letters, keys, cases);
 		measureSuggestions(engine, letters, cases);
 		measureCorrections(engine, letters, near, cases, arguments.length > 4 ? Paths.get(arguments[4]) : null);
 	}
@@ -156,6 +161,74 @@ public final class Measure {
 		}
 	}
 
+	/** How often the next letter is among the ones the key areas would favour. */
+	private static void measureNextLetters(WordEngine engine, List<Case> cases) {
+		int letters = 0;
+		int first = 0;
+		int three = 0;
+		double share = 0;
+		List<Long> nanos = new ArrayList<>();
+		for (Case c : cases) {
+			for (int typed = 0; typed < c.word.length(); typed++) {
+				Context at = new Context(c.context.first, c.context.second, c.word.substring(0, typed));
+				long before = System.nanoTime();
+				java.util.Map<Character, Float> shares = engine.nextLetters(at);
+				nanos.add(System.nanoTime() - before);
+				Float mine = shares.get(c.word.charAt(typed));
+				letters++;
+				if (mine == null) continue;
+				share += mine;
+				int ahead = 0;
+				for (float other : shares.values()) if (other > mine) ahead++;
+				if (ahead == 0) first++;
+				if (ahead < 3) three++;
+			}
+		}
+		System.out.println("next letter: " + letters + " letters; likeliest " + percent(first, letters) + " %, among three "
+			+ percent(three, letters) + " %, mean share of the right one " + percent(share, letters) + " %; " + times(nanos));
+	}
+
+	/** Slips simulated as touches: with and without telling the engine where the finger fell. */
+	private static void measureTouches(WordEngine engine, Letters letters, List<KeyNeighbours.Key> keys, List<Case> cases) {
+		Random random = new Random(SEED);
+		int[] told = new int[3];
+		int[] untold = new int[3];
+		int touched = 0;
+		int wrong = 0;
+		for (Case c : cases) {
+			if (c.word.length() < 3 || c.name || letters.fold(c.word).length() != c.word.length()) continue;
+			String plain = letters.fold(c.word);
+			float[] touches = new float[2 * plain.length()];
+			StringBuilder typed = new StringBuilder();
+			for (int i = 0; i < plain.length(); i++) {
+				KeyNeighbours.Key meant = null;
+				for (KeyNeighbours.Key key : keys) if (key.letter.charAt(0) == plain.charAt(i)) meant = key;
+				if (meant == null) break;
+				touches[2 * i] = meant.left + meant.width / 2 + (float) random.nextGaussian() * SPREAD;
+				touches[2 * i + 1] = meant.top + meant.height / 2 + (float) random.nextGaussian() * SPREAD;
+				KeyNeighbours.Key hit = null;
+				double nearest = Double.MAX_VALUE;
+				for (KeyNeighbours.Key key : keys) {
+					double dx = touches[2 * i] - key.left - key.width / 2;
+					double dy = touches[2 * i + 1] - key.top - key.height / 2;
+					if (key.letter.equals(" ") || dx * dx + dy * dy >= nearest) continue;
+					nearest = dx * dx + dy * dy;
+					hit = key;
+				}
+				typed.append(hit.letter);
+			}
+			if (typed.length() != plain.length()) continue;
+			touched++;
+			if (typed.toString().equals(plain)) continue;
+			wrong++;
+			tally(engine, letters, c, typed.toString(), Rules.Strength.NORMAL, touches, told);
+			tally(engine, letters, c, typed.toString(), Rules.Strength.NORMAL, null, untold);
+		}
+		System.out.println("touches: " + touched + " words, " + wrong + " with a slip; repaired when told where "
+			+ percent(told[1], wrong) + " %, made another word " + percent(told[2], wrong) + " %; when not told "
+			+ percent(untold[1], wrong) + " % and " + percent(untold[2], wrong) + " %");
+	}
+
 	private static void measureCorrections(WordEngine engine, Letters letters, KeyNeighbours near, List<Case> cases,
 		Path replay) throws IOException {
 		Random random = new Random(SEED);
@@ -176,15 +249,15 @@ public final class Measure {
 				String plain = letters.fold(c.word);
 				if (mistaken != null && !mistaken.equals(c.word)) {
 					long before = System.nanoTime();
-					tally(engine, letters, c, mistaken, strength, typo);
+					tally(engine, letters, c, mistaken, strength, null, typo);
 					nanos.add(System.nanoTime() - before);
 				}
 				if (c.word.length() >= 3 && !plain.equals(c.word) && plain.length() == c.word.length() && !c.name) {
-					tally(engine, letters, c, plain, strength, accent);
+					tally(engine, letters, c, plain, strength, null, accent);
 				}
 				clean[0]++;
 				// As written, capitals included: a name is left alone.
-				WordEngine.Correction changed = engine.correct(c.context, strength);
+				WordEngine.Correction changed = engine.correct(c.context, strength, null);
 				if (changed != null) {
 					clean[1]++;
 					if (strength == Rules.Strength.NORMAL && clean[1] <= 12) {
@@ -205,9 +278,10 @@ public final class Measure {
 		if (replay != null) Files.write(replay, written.toString().getBytes(StandardCharsets.UTF_8));
 	}
 
-	private static void tally(WordEngine engine, Letters letters, Case c, String typed, Rules.Strength strength, int[] counts) {
+	private static void tally(WordEngine engine, Letters letters, Case c, String typed, Rules.Strength strength,
+		float[] touches, int[] counts) {
 		counts[0]++;
-		WordEngine.Correction made = engine.correct(new Context(c.context.first, c.context.second, typed), strength);
+		WordEngine.Correction made = engine.correct(new Context(c.context.first, c.context.second, typed), strength, touches);
 		if (made == null) return;
 		counts[c.word.equals(letters.toLower(made.text.replace(" ", ""))) && made.text.indexOf(' ') < 0 ? 1 : 2]++;
 	}

@@ -14,9 +14,9 @@ public final class Letters {
 
 	public static final char APOSTROPHE = '’';
 
-	private final Map<Character, Character> upper = new HashMap<>();
-	private final Map<Character, Character> lower = new HashMap<>();
-	private final Map<Character, String> base = new HashMap<>();
+	private final Map<Character, Character> upper = new HashMap<Character, Character>();
+	private final Map<Character, Character> lower = new HashMap<Character, Character>();
+	private final Map<Character, String> base = new HashMap<Character, String>();
 	private final String all;
 
 	/** @param text The content of charset.txt. */

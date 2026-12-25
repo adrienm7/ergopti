@@ -71,7 +71,8 @@ function replayLines() {
 			[...c.languages, ...(c.typed ?? [])].join(','),
 			c.keyboard,
 			c.strength,
-			c.before
+			c.before,
+			c.touches?.join(',') ?? ''
 		].join('\t');
 	for (const c of vectors.context) {
 		lines.push({
@@ -80,8 +81,12 @@ function replayLines() {
 			where: `context « ${c.before} »`
 		});
 	}
-	for (const kind of ['suggest', 'correct']) {
-		for (const c of vectors[kind]) {
+	for (const [table, kind] of [
+		['suggest', 'suggest'],
+		['correct', 'correct'],
+		['next_letters', 'next-letters']
+	]) {
+		for (const c of vectors[table]) {
 			lines.push({
 				line: question(kind, c),
 				expected: c.answer?.join('|'),
@@ -134,6 +139,7 @@ function figures(text) {
 		keys_saved_three: number('suggest NORMAL', 'one [\\d.]+ %, three'),
 		repaired: number('correct NORMAL', 'repaired'),
 		made_another_word: number('correct NORMAL', 'made another word'),
+		next_letter_first: number('next letter', 'likeliest'),
 		right_words_changed: number('correct NORMAL', 'right words changed')
 	};
 }

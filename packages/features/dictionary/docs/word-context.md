@@ -57,9 +57,15 @@ How to read it:
   almost nothing.
 - News holds many names. Prediction is worth less there, and nothing here tells
   how it does in text messages.
-- One question takes 0.05 to 0.17 ms in the middle, and 1.8 ms at most 99 times
-  out of 100; loading a language takes half a second. That is a server's
-  processor: a phone is to be measured.
+- The next letter, for key areas that follow it: the likeliest one is right for
+  60.9 % of the letters in French and 58.4 % in English, and the right one is
+  among three for 80.1 % and 78.1 %.
+- Telling a correction where the finger fell helps little: of the words with a
+  simulated slip, 63.0 % are repaired against 62.2 % in French, 77.0 % against
+  75.3 % in English.
+- A question takes 0.01 to 0.03 ms in the middle, and under 0.25 ms 99 times out
+  of 100; loading a language takes about half a second and 14 MB. That is a
+  server's processor: a phone is to be measured.
 
 `npm run test:word-context` measures the first and third columns again and
 refuses a figure worse than the recorded one.

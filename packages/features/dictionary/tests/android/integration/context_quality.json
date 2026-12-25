@@ -6,7 +6,8 @@
 			"next_in_three": 32.7,
 			"keys_saved_one": 32.5,
 			"keys_saved_three": 41.8,
-			"repaired": 79
+			"repaired": 79,
+			"next_letter_first": 60.9
 		},
 		"at_most": {
 			"made_another_word": 2.1,
@@ -19,7 +20,8 @@
 			"next_in_three": 31.7,
 			"keys_saved_one": 33.4,
 			"keys_saved_three": 43,
-			"repaired": 75.5
+			"repaired": 75.5,
+			"next_letter_first": 58.4
 		},
 		"at_most": {
 			"made_another_word": 2.5,

@@ -8,12 +8,13 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Which letters are beside each other on the keyboard in use, whatever its
- * layout and shape, and which are beside the space bar. Built again when the
- * layout or its shape changes.
+ * Where the letters are on the keyboard in use, whatever its layout and shape:
+ * which are beside each other, which are beside the space bar, and how far a
+ * touch fell from each. Never changes: the app makes another when the layout
+ * or its shape does.
  */
 public final class KeyNeighbours {
-	/** A key as drawn, in any unit. */
+	/** A key as drawn, in widths of a usual key. */
 	public static final class Key {
 		final String letter;
 		final float left;
@@ -44,19 +45,29 @@ public final class KeyNeighbours {
 	private static final float SLACK = 0.25f;
 	private static final String SPACE = " ";
 
-	private final Map<Character, Set<Character>> beside = new HashMap<>();
-	private final Set<Character> besideSpace = new HashSet<>();
+	private final Map<Character, Set<Character>> beside = new HashMap<Character, Set<Character>>();
+	private final Set<Character> besideSpace = new HashSet<Character>();
+	private final Map<Character, Key> keys = new HashMap<Character, Key>();
 
-	public KeyNeighbours(List<Key> keys) {
-		for (Key a : keys) {
-			for (Key b : keys) {
-				if (a == b || a.letter.length() != 1 || b.letter.length() != 1 || !a.touches(b)) continue;
+	public KeyNeighbours(List<Key> drawn) {
+		for (Key a : drawn) {
+			if (a.letter.length() != 1) continue;
+			keys.put(a.letter.charAt(0), a);
+			for (Key b : drawn) {
+				if (a == b || b.letter.length() != 1 || !a.touches(b)) continue;
 				if (a.letter.equals(SPACE)) besideSpace.add(b.letter.charAt(0));
-				else if (!b.letter.equals(SPACE)) {
-					beside.computeIfAbsent(a.letter.charAt(0), c -> new HashSet<>()).add(b.letter.charAt(0));
-				}
+				else if (!b.letter.equals(SPACE)) add(a.letter.charAt(0), b.letter.charAt(0));
 			}
 		}
+	}
+
+	private void add(char a, char b) {
+		Set<Character> found = beside.get(a);
+		if (found == null) {
+			found = new HashSet<Character>();
+			beside.put(a, found);
+		}
+		found.add(b);
 	}
 
 	/** Whether two lower-case letters are on keys that touch. */
@@ -68,5 +79,14 @@ public final class KeyNeighbours {
 	/** Whether a lower-case letter is on a key beside the space bar. */
 	public boolean besideSpace(char letter) {
 		return besideSpace.contains(letter);
+	}
+
+	/** The square of the distance from a point to the centre of a letter's key, or -1 without such a key. */
+	float squareFrom(char letter, float x, float y) {
+		Key key = keys.get(letter);
+		if (key == null) return -1;
+		float dx = x - key.left - key.width / 2;
+		float dy = y - key.top - key.height / 2;
+		return dx * dx + dy * dy;
 	}
 }
