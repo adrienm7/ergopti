@@ -667,6 +667,7 @@ final class LeaseGuardianRegistration: LeaseGuardianRegistering {
 	private let record: LeaseGuardianRecord
 	private let paths: LeaseGuardianPaths
 	private let activationAuthorized: () -> Bool
+	private let armTimeout: TimeInterval
 	private var recordDescriptor: Int32 = -1
 	private var guardianLockDescriptor: Int32 = -1
 	private var activationGateDescriptor: Int32 = -1
@@ -689,6 +690,7 @@ final class LeaseGuardianRegistration: LeaseGuardianRegistering {
 	init(
 		identity: LeaseIdentity,
 		paths: LeaseGuardianPaths = LeaseGuardianPaths(),
+		armTimeout: TimeInterval = kGuardianArmTimeoutSeconds,
 		activationAuthorized: @escaping () -> Bool
 	) {
 		record = LeaseGuardianRecord(
@@ -701,6 +703,7 @@ final class LeaseGuardianRegistration: LeaseGuardianRegistering {
 			runtime: identity.runtime ?? .shared
 		)
 		self.paths = paths
+		self.armTimeout = armTimeout
 		self.activationAuthorized = activationAuthorized
 	}
 
@@ -743,7 +746,7 @@ final class LeaseGuardianRegistration: LeaseGuardianRegistering {
 			return false
 		}
 
-		let deadline = ProcessInfo.processInfo.systemUptime + kGuardianArmTimeoutSeconds
+		let deadline = ProcessInfo.processInfo.systemUptime + armTimeout
 		while ProcessInfo.processInfo.systemUptime < deadline {
 			if guardianLockDescriptor < 0 {
 				guardianLockDescriptor = Darwin.open(
@@ -1930,6 +1933,17 @@ protocol GuardianLaunchctlRunning {
 /// Runs one exact launchctl child whose unreaped PID remains owned until every
 /// timeout signal is complete, so PID reuse cannot redirect termination.
 final class PosixGuardianLaunchctlRunner: GuardianLaunchctlRunning {
+	private let program: String
+	private let timeout: TimeInterval
+
+	/// - Parameters:
+	///   - program: The one executable this runner starts.
+	///   - timeout: How long that child may take before it is signalled.
+	init(program: String = "/bin/launchctl", timeout: TimeInterval = kLegacyLaunchctlTimeoutSeconds) {
+		self.program = program
+		self.timeout = timeout
+	}
+
 	/// Spawns and reaps only the exact launchctl child, with bounded owned-PID signals.
 	func run(arguments: [String]) -> Bool {
 		return exitStatus(arguments: arguments) == 0
@@ -1965,8 +1979,7 @@ final class PosixGuardianLaunchctlRunner: GuardianLaunchctlRunning {
 			else { return nil }
 		}
 
-		let launchctlPath = "/bin/launchctl"
-		guard let rawArguments = duplicateLeaseArguments([launchctlPath] + arguments)
+		guard let rawArguments = duplicateLeaseArguments([program] + arguments)
 		else { return nil }
 		defer { for case let pointer? in rawArguments { free(pointer) } }
 		guard let rawEnvironment = duplicateProcessEnvironment() else { return nil }
@@ -1978,7 +1991,7 @@ final class PosixGuardianLaunchctlRunner: GuardianLaunchctlRunning {
 			mutableEnvironment.withUnsafeMutableBufferPointer { environment in
 				posix_spawn(
 					&childPID,
-					launchctlPath,
+					program,
 					&fileActions,
 					nil,
 					arguments.baseAddress,
@@ -1988,8 +2001,7 @@ final class PosixGuardianLaunchctlRunner: GuardianLaunchctlRunning {
 		}
 		guard spawnStatus == 0 else { return nil }
 
-		let deadline = ProcessInfo.processInfo.systemUptime
-			+ kLegacyLaunchctlTimeoutSeconds
+		let deadline = ProcessInfo.processInfo.systemUptime + timeout
 		var status: Int32 = 0
 		while ProcessInfo.processInfo.systemUptime < deadline {
 			let waited = Darwin.waitpid(childPID, &status, WNOHANG)
