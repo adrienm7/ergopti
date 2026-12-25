@@ -95,4 +95,18 @@ function M.keep_drafts(current, proposed)
 	return Json.encode(after)
 end
 
+--- Writes the drafts file the page sends.
+--- @param files table The file system adapter.
+--- @param path string The drafts file.
+--- @param text string The text the page sends.
+--- @param keep boolean Whether the last save was refused, so no draft may leave.
+--- @return boolean written
+function M.write_drafts(files, path, text, keep)
+	if keep then
+		local current, status = files.read_with_status(path)
+		if status == "ok" then text = M.keep_drafts(current, text) end
+	end
+	return files.write(path, text) == true
+end
+
 return M
