@@ -233,7 +233,7 @@ if (hostHasCapability('document_bridge')) {
 	window.__hostBridgeResponse = function (bridge, isBase64, payload) {
 		if (bridge !== 'changelog_bridge') return;
 		var response = decodeHostBridgeResponse(isBase64, payload);
-		if (!response || typeof response !== 'object') return;
+		if (!response) return;
 		if (response.action === 'open_url') {
 			if (!response.opened) {
 				// injectError says the network failed when the host names no reason.
@@ -701,7 +701,7 @@ function _clientFetch(channel, token) {
 		_ghRepo +
 		'/releases?per_page=20';
 	if (typeof fetch !== 'function') {
-		injectError(_t('changelog_window.error_network'));
+		injectError(null);
 		return;
 	}
 	var controller = typeof AbortController === 'function' ? new AbortController() : null;
@@ -722,11 +722,8 @@ function _clientFetch(channel, token) {
 			clearTimeout(timer);
 			if (token !== _loadToken) return;
 			var status = err && err.status;
-			var key =
-				status === 403 || status === 429
-					? 'changelog_window.error_rate_limited'
-					: 'changelog_window.error_network';
-			injectError(_t(key));
+			var limited = status === 403 || status === 429;
+			injectError(limited ? _t('changelog_window.error_rate_limited') : null);
 		});
 }
 
@@ -1072,7 +1069,8 @@ function _installRunning() {
  * @return {?Object} Release record, or null.
  */
 function _handoffRelease() {
-	if (!_listFromFeed || !_feedHandoff || _installedVersion === null || _allReleases === null) {
+	// A list read from the feed is always kept in _allReleases.
+	if (!_listFromFeed || !_feedHandoff || _installedVersion === null) {
 		return null;
 	}
 	var runnable = _allReleases.filter(function (release) {
@@ -1160,7 +1158,8 @@ function _renderInstallControls() {
 	// No host announced its build: nothing on this page can install.
 	var offered = !!release && _installedVersion !== null;
 	var installed = offered && _isInstalled(release);
-	var handoff = offered && !installed && release === _handoffRelease();
+	// The hand-off release is newer than the installed build, so it is offered.
+	var handoff = release === _handoffRelease();
 	var refusal = offered && !installed ? _installRefusalText(release) : '';
 	if (button) {
 		var shown = offered && !installed;

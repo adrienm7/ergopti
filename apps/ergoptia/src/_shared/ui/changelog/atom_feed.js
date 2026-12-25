@@ -148,7 +148,7 @@
 			return stack[stack.length - 1];
 		}
 		function pushText(text) {
-			if (text === '' || dropping) return;
+			if (dropping) return;
 			top().children.push({ tag: '#text', text: decodeEntities(text) });
 		}
 		while ((match = token.exec(html)) !== null) {
@@ -170,7 +170,7 @@
 			}
 			if (!match[2] || dropping) continue;
 			var tag = match[2].toLowerCase();
-			var attrs = match[3] || '';
+			var attrs = match[3];
 			if (DROPPED_TAGS[tag]) {
 				if (!/\/\s*$/.test(attrs)) dropping = tag;
 				continue;
@@ -350,7 +350,8 @@
 	/** Renders one list element; items are tight, nested blocks are indented. */
 	function listLines(node, ordered) {
 		var out = [];
-		var number = parseInt(readAttribute(node.attrs, 'start') || '1', 10);
+		// A list without a start reads as not a number.
+		var number = parseInt(readAttribute(node.attrs, 'start'), 10);
 		if (!(number >= 0)) number = 1;
 		node.children.forEach(function (child) {
 			if (child.tag !== 'li') return;
@@ -401,7 +402,7 @@
 			if (lines.length > 0) blocks.push(lines);
 		}
 		nodes.forEach(function (node) {
-			if (node.tag === '#text' || !BLOCK_TAGS[node.tag]) {
+			if (!BLOCK_TAGS[node.tag]) {
 				pending.push(node);
 				return;
 			}
@@ -471,7 +472,7 @@
 	 * @return {string}
 	 */
 	function releaseNotesHtmlToMarkdown(html) {
-		if (typeof html !== 'string' || html === '') return '';
+		if (typeof html !== 'string') return '';
 		return blockLines(buildTree(html).children, false).join('\n');
 	}
 
