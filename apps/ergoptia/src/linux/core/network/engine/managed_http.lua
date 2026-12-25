@@ -13,8 +13,6 @@ local M = {}
 local ExactIdentity = require("core.network.engine.curl_identity")
 local Timings = require("core.timing.engine.timings")
 
--- What a cancelled request's final result says; its caller is told nothing.
-local CANCELLED = "cancelled"
 
 --- Constructs one initialized native coordinator against explicit owners.
 --- @param dependencies table { policy, proxy, curl, clock, deadline, environment, report }
@@ -109,6 +107,10 @@ function M.new(dependencies)
 			and type(child.on_settled) == "function" and type(child[stop]) == "function"
 	end
 
+	--- The answer of a request nobody wants any more.
+	--- @return table
+	local function cancellation() return refusal("cancelled") end
+
 	--- Computes remaining time from the one original monotonic deadline.
 	--- @param record table
 	--- @return number
@@ -139,7 +141,7 @@ function M.new(dependencies)
 
 	--- Ends a request whose caller, or whose client, no longer wants it.
 	--- @param record table
-	local function finish_cancelled(record) finish(record, refusal(CANCELLED)) end
+	local function finish_cancelled(record) finish(record, cancellation()) end
 
 	--- Removes only private hop metadata; ordinary result identity is unchanged.
 	local function copy_etag(receipt)
@@ -241,7 +243,7 @@ function M.new(dependencies)
 		-- This lexical receipt becomes available only at genuine final retirement.
 		-- A writable public _settled field cannot manufacture receipt authority.
 		record.settled_receipt = snapshot_result(record.operation._cancelled
-			and refusal(CANCELLED) or record.pending_settled_result)
+			and cancellation() or record.pending_settled_result)
 		if record.predecessor and record.predecessor.successor == record then
 			record.predecessor.successor = nil
 		end
@@ -796,7 +798,7 @@ function M.new(dependencies)
 		function operation:request_cancel() return request_cancel(record) end
 		if stopping then
 			operation._cancelled = true
-			return refuse(refusal(CANCELLED))
+			return refuse(cancellation())
 		end
 		--- Fixes the one deadline of the request, by the first reading of the clock.
 		--- @return number|nil started Nil when the clock cannot be read.
@@ -808,7 +810,7 @@ function M.new(dependencies)
 		end
 		if not admission then
 			local started = fix_deadline()
-			if operation._cancelled then return refuse(refusal(CANCELLED)) end
+			if operation._cancelled then return refuse(cancellation()) end
 			if not started then return refuse(refusal("managed-http-clock-unavailable")) end
 		else
 			-- Reserve before caller source/preflight metadata. Unlike boolean
@@ -840,9 +842,9 @@ function M.new(dependencies)
 				if admission.authorized then operation._cancelled = true end
 				return refuse(refusal("previous request cleanup pending"))
 			end
-			if not source_admitted(record) then return refuse(refusal(CANCELLED)) end
+			if not source_admitted(record) then return refuse(cancellation()) end
 			local prepared, native_options, preparation_error, prepared_headers = pcall(admission.prepare)
-			if not source_admitted(record) then return refuse(refusal(CANCELLED)) end
+			if not source_admitted(record) then return refuse(cancellation()) end
 			if not prepared or type(native_options) ~= "table" then
 				return refuse(refusal(prepared and preparation_error or "owned request admission failed"))
 			end
@@ -902,7 +904,7 @@ function M.new(dependencies)
 		if fetched then routed, route, err = pcall(dependencies.policy.route, url, environment) end
 		if not routed then route, err = nil, "proxy-environment-unavailable" end
 		if admission then
-			if not source_admitted(record) then return refuse(refusal(CANCELLED)) end
+			if not source_admitted(record) then return refuse(cancellation()) end
 			if not route then
 				return refuse(refusal(err or "proxy-environment-unavailable"))
 			end
