@@ -16,6 +16,13 @@
 	],
 	"equivalents": [
 		{
+			"file": "{ergoptia.linux}/core/process/adapters/shell_runner.lua",
+			"source": "local refusal = M.validate_spawn_args(\"sh\", { \"-c\", command })",
+			"original": "\"-c\"",
+			"replacement": "\"\"",
+			"reason": "The option only keeps the command the second argument of the vector that is checked; the check admits any text there and no child is given it."
+		},
+		{
 			"file": "{ergoptia.linux}/core/process/engine/system_commands.lua",
 			"source": "if covers and #point > best then best, read_only = #point, flag end",
 			"original": ">",
