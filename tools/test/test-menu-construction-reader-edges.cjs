@@ -54,6 +54,11 @@ refused(
 	{ renderer: `${renderer}\n_MR_GetManifestRoot(x := Map()) {\n}\n` },
 	'a second definition with a call as default'
 );
+for (const text of ['")"', '"("'])
+	refused(
+		{ renderer: `${renderer}\n_MR_GetManifestRoot(x := ${text}) {\n}\n` },
+		'a second definition with a parenthesis in a default string'
+	);
 refused({ renderer: `}\n${renderer}` }, 'a brace closed before any was opened');
 refused({ renderer: new String(renderer) }, 'a boxed string is not text');
 refused({ windows: new String(windows) }, 'a boxed producer');
