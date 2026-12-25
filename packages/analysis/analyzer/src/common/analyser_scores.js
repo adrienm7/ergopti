@@ -350,7 +350,7 @@ var LAYOUT_ANALYSER_SCORES = (function () {
 	 * @param {object} bigrams - klaBigrams().
 	 * @param {Function} move - (finger, fromKey, toKey, pressing) → distance.
 	 * @returns {object} {presses, distance[f], usage[f], sameFinger[f],
-	 *   sameFingerNoRepeat[f], sameHand[g], sameHandNoRepeat[g], sameSide[h]}
+	 *   sameFingerNoRepeat[f], sameHandNoRepeat[g], sameSide[h]}
 	 *   with g 0 left, 1 right, 2 thumbs, and h the hand, its thumb included
 	 *   (repeats counted).
 	 */
@@ -361,7 +361,6 @@ var LAYOUT_ANALYSER_SCORES = (function () {
 			usage: new Float64Array(10),
 			sameFinger: new Float64Array(10),
 			sameFingerNoRepeat: new Float64Array(10),
-			sameHand: new Float64Array(3),
 			sameHandNoRepeat: new Float64Array(3),
 			sameSide: new Float64Array(2)
 		};
@@ -402,10 +401,7 @@ var LAYOUT_ANALYSER_SCORES = (function () {
 					}
 					if (handOf(prevFinger) === handOf(f)) c.sameSide[handOf(f)] += n;
 					const g = group(f);
-					if (group(prevFinger) === g) {
-						c.sameHand[g] += n;
-						if (prevKey !== key) c.sameHandNoRepeat[g] += n;
-					}
+					if (group(prevFinger) === g && prevKey !== key) c.sameHandNoRepeat[g] += n;
 				}
 				prevFinger = f;
 				prevKey = key;
@@ -924,8 +920,7 @@ var LAYOUT_ANALYSER_SCORES = (function () {
 			a: new Uint8Array(size),
 			b: new Uint8Array(size),
 			c: new Uint8Array(size),
-			n: new Float64Array(size),
-			total: 0
+			n: new Float64Array(size)
 		};
 		let i = 0;
 		for (const [key, n] of triads) {
@@ -933,7 +928,6 @@ var LAYOUT_ANALYSER_SCORES = (function () {
 			out.b[i] = key.charCodeAt(1) - 97;
 			out.c[i] = key.charCodeAt(2) - 97;
 			out.n[i] = n;
-			out.total += n;
 			i++;
 		}
 		return out;
@@ -2634,7 +2628,6 @@ var LAYOUT_ANALYSER_SCORES = (function () {
 	const KC_KEYS = 42;
 	const KC_COLUMNS = 12;
 	const KC_THUMB_ROW = 3;
-	const KC_FIRST_THUMB = 36;
 	const KC_MAIN_ROWS = 3;
 	const KC_HOME_ROW = 1;
 	const KC_TYPES = ['rowstag', 'anglemod', 'ortho', 'colstag'];
@@ -2670,14 +2663,12 @@ var LAYOUT_ANALYSER_SCORES = (function () {
 		const tri = new Map();
 		const skip = new Map();
 		const add = (map, key, n) => map.set(key, (map.get(key) || 0) + n);
-		let uniTotal = 0;
 		let biTotal = 0;
 		let triTotal = 0;
 		for (const [c, n] of table.uni) {
 			const x = id(c);
 			if (x < 0) continue;
 			add(uniById, x, n);
-			uniTotal += n;
 		}
 		const pairs = [];
 		for (const [a, b, n] of table.bi) {
@@ -2718,32 +2709,24 @@ var LAYOUT_ANALYSER_SCORES = (function () {
 			tN[i] = n;
 			i++;
 		}
-		return { ids, K, uni, bi, skip, tA, tB, tC, tN, uniTotal, biTotal, triTotal };
+		return { ids, K, uni, bi, skip, tA, tB, tC, tN, biTotal, triTotal };
 	}
 
 	/** Row and column of a grid key (a thumb key: row 3, its column 0 to 5). */
 	function kcRowCol(k) {
-		return k >= KC_FIRST_THUMB
-			? [KC_THUMB_ROW, k - KC_FIRST_THUMB]
-			: [Math.floor(k / KC_COLUMNS), k % KC_COLUMNS];
+		return [Math.floor(k / KC_COLUMNS), k % KC_COLUMNS];
 	}
 
 	/**
-	 * Column and row distances of two grid keys on keycraft's geometry: a
-	 * row stagger (rowstag, anglemod), a column stagger (colstag) or none.
+	 * Columns between two grid keys on keycraft's geometry, which a row stagger
+	 * (rowstag, anglemod) shifts from one row to the next.
 	 */
-	function kcDistance(model, type, k1, k2) {
+	function kcColumnDistance(model, type, k1, k2) {
 		const [r1, c1] = kcRowCol(k1);
 		const [r2, c2] = kcRowCol(k2);
-		const rowStag = type === 'rowstag' || type === 'anglemod';
-		const col = rowStag
+		return type === 'rowstag' || type === 'anglemod'
 			? Math.abs(c1 + model.row_stagger[r1] - (c2 + model.row_stagger[r2]))
 			: Math.abs(c1 - c2);
-		const row =
-			type === 'colstag'
-				? Math.abs(r1 + model.column_stagger[c1] - (r2 + model.column_stagger[c2]))
-				: Math.abs(r1 - r2);
-		return { col, row };
 	}
 
 	/**
@@ -2865,7 +2848,7 @@ var LAYOUT_ANALYSER_SCORES = (function () {
 			for (let k2 = 0; k2 < KC_KEYS; k2++) {
 				if (k1 === k2 || !used(k2)) continue;
 				const min = lsbMin.get(`${keys[k1].finger}/${keys[k2].finger}`);
-				if (min !== undefined && kcDistance(model, type, k1, k2).col >= min) lsb.push([k1, k2]);
+				if (min !== undefined && kcColumnDistance(model, type, k1, k2) >= min) lsb.push([k1, k2]);
 			}
 		}
 		// Its fixed stretches of the row-staggered bottom row, whatever the keys hold.
