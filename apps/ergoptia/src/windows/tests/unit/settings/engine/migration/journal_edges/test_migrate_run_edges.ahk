@@ -83,13 +83,23 @@ _MJM_PrefixCollisionIsInvalid() {
 Test("config migrate: an occupied renamed prefix is an invalid file (config-migrate-prefix-invalid)",
 	_MJM_PrefixCollisionIsInvalid)
 
+; The variant handoff of the shared migration corpus: the one owner of the
+; historic key and choices now that the shipped step is squashed away.
+_MJM_VariantOp() {
+	global _SharedDir
+	Registry := ConfigMigrateLoadRegistry(_SharedDir . "\tests\corpus\config_migrations\joint_variant_true_full\migrations.toml")
+	for Step in Registry["steps"]
+		for Op in Step["ops"]
+			if Op["op"] == "move_ergopti_variant"
+				return Op
+	throw Error("the shared corpus has no variant handoff")
+}
+
 _MJM_OccupiedVariantNamespaceRefuses() {
-	Op := Map("section", "layout", "key", "ergopti_plus", "to_key", "ergopti_variant", "base_key", "ergopti_base",
-		"alt_gr_key", "ergopti_alt_gr", "source_key", "emulated_layout", "false_variant", "ergopti",
-		"true_variant", "ergopti_plus")
+	Op := _MJM_VariantOp()
 	Message := ""
-	try _ConfigMigrateMoveErgoptiVariant(Map("layout", Map("ergopti_plus", TOML_Bool(true)),
-		"layout.ergopti_variant", Map("future", "kept")), Op)
+	try _ConfigMigrateMoveErgoptiVariant(Map("layout", Map(Op["key"], TOML_Bool(true)),
+		"layout." . Op["to_key"], Map("future", "kept")), Op)
 	catch as Err
 		Message := Err.Message
 	AssertContains(Message, "occupied namespace")
@@ -98,7 +108,8 @@ Test("config migrate: a variant never lands on an occupied table (config-migrate
 	_MJM_OccupiedVariantNamespaceRefuses)
 
 _MJM_GateTypeIsStillChecked() {
-	_MJM_With('[layout]`nergopti_variant = "ergopti"`nergopti_base = 5`n', Body)
+	Op := _MJM_VariantOp()
+	_MJM_With("[layout]`n" . Op["to_key"] . ' = "' . Op["false_variant"] . '"`n' . Op["base_key"] . " = 5`n", Body)
 	Body(Path, Dir) {
 		AssertContains(_ConfigMigrateVariantBootRefusal(Map(), Path), "independent layer gate")
 	}

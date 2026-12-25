@@ -169,7 +169,7 @@ Test("config boot: a file lost after the migration is not declared ready (config
 	_MJM_FileLostAfterTheMigrationIsNotReady)
 
 _MJM_RefusedVariantStaysReadable() {
-	_MJM_With("[layout]`nergopti_plus = 5`n", Body)
+	_MJM_With("[layout]`n" . _MJM_VariantOp()["key"] . " = 5`n", Body)
 	Body(Path, Dir) {
 		AssertThrows(() => ConfigMigrateBoot(Path))
 		AssertTrue(HasMethod(ConfigMigrateBoot(Path, "capture_read"), "Call"),
