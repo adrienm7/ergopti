@@ -23,12 +23,13 @@
 ; ===========================
 
 ; Two reasoning families, one that only takes the default sampling, and
-; capability listings for "listed" (with a page query) and "unpaged".
+; capability listings for "listed" (with a page query) and "unpaged", and for
+; the provider test_token_exchange.ahk installs. Its name is written here: read
+; from that file, it has no value when these tests run without it.
 _LRTS_Table() {
-	global LTE_PROVIDER
 	return '{"refusal_expiry_days": 1, "ollama_think_levels": ["low"],'
-		. ' "capability_listing": {"ttl_hours": 1, "providers": {"listed": "openrouter", "unpaged": "anthropic", "'
-		. LTE_PROVIDER . '": "openrouter"}, "page_query": {"openrouter": "limit=5"}},'
+		. ' "capability_listing": {"ttl_hours": 1, "providers": {"listed": "openrouter", "unpaged": "anthropic",'
+		. ' "token_fixture": "openrouter"}, "page_query": {"openrouter": "limit=5"}},'
 		. ' "families": [{"models": ["qwen*"], "controls": [{"kind": "toggle", "intent": "off"}]},'
 		. ' {"models": ["oss*"], "controls": [{"kind": "effort", "intent": "lowest", "level": "low"}]},'
 		. ' {"models": ["fixed*"], "controls": [], "default_sampling_only": true},'

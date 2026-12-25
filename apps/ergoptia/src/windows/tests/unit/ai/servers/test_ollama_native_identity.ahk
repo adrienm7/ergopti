@@ -125,7 +125,7 @@ _LONI_Ask(Machine, Receipt := 0, Target := 0) {
 	DllCall.DefineProp("Call", { Call: _LONI_Kernel.Bind(Machine, Doors) })
 	try return OllamaNativeIdentityReady(Receipt, Target)
 	catch as Err
-		return Type(Err) . ": " . Err.Message
+		return Type(Err) . " " . Err.What . ": " . Err.Extra
 	finally DllCall.DeleteProp("Call")
 }
 
@@ -247,7 +247,7 @@ _LONI_Debt() {
 	AssertEqual(false, OllamaNativeIdentityHasDebt())
 	Machine := _LONI_Machine()
 	Machine.Closed := 0
-	AssertContains(_LONI_Ask(Machine), "OSError: ")
+	AssertEqual("OSError CloseHandle: Managed listener identity handle retirement failed.", _LONI_Ask(Machine))
 	AssertEqual(1, _OllamaIdentityPendingHandles.Count, "a handle Windows kept is remembered")
 	AssertEqual(true, OllamaNativeIdentityHasDebt())
 	Again := _LONI_Machine()
