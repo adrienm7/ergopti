@@ -1,10 +1,10 @@
-; apps/ergoptia/src/mine/adapters/keyboard_hook.ahk
+; <src>/mine/adapters/keyboard_hook.ahk
 
 ; ==============================================================================
 ; MODULE: KeyboardHook Adapter (mine)
 ; DESCRIPTION:
 ; mine implementation of the KeyboardHook port contract defined in
-; apps/ergoptia/src/_shared/core/ports/KeyboardHook.spec.js.
+; <src>/_shared/core/ports/KeyboardHook.spec.js.
 ;
 ; TODO: Replace every stub below with a real implementation that satisfies
 ; the contract described in the spec file referenced above.
@@ -21,4 +21,4 @@
 ; ============================================================
 
 ; TODO: implement KeyboardHook contract
-; See: apps/ergoptia/src/_shared/core/ports/KeyboardHook.spec.js
+; See: <src>/_shared/core/ports/KeyboardHook.spec.js

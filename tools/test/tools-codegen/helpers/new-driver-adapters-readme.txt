@@ -1,7 +1,7 @@
 # mine — Adapters
 
 Each file in this directory implements one port contract from
-`apps/ergoptia/src/_shared/core/ports/`.
+`<src>/_shared/core/ports/`.
 
 | File | Port | Spec | Status |
 |------|------|------|--------|

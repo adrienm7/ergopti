@@ -38,8 +38,12 @@ function scaffold(t, args) {
 	return { tree, run };
 }
 
+// The reviewed copies write <src> where the tool writes the source folder.
 const expected = (name) =>
-	fs.readFileSync(path.join(__dirname, '../helpers', `new-driver-${name}.txt`), 'utf8');
+	fs
+		.readFileSync(path.join(__dirname, '../helpers', `new-driver-${name}.txt`), 'utf8')
+		.split('<src>')
+		.join(`${repoPath('{ergoptia}')}/src`);
 
 test('a Lua scaffold writes the reviewed stub, READMEs and report', (t) => {
 	const { tree, run } = scaffold(t, ['mine']);
