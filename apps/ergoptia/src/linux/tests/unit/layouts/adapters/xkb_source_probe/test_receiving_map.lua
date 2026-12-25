@@ -241,6 +241,56 @@ local function race_cases()
 	end)
 end
 
+--- Inspects while the writer leaves inside the nth call of a native function from now.
+--- @return number received How often the callback ran, table count The calls by name.
+local function left_during(name, rank)
+	local received, count = 0, nil
+	Receiving.settled(function(ports, x)
+		local first = x.count[name] or 0
+		x.count.xkb_x11_get_core_keyboard_device_id = 0
+		x.on[name] = function(default, ...)
+			if x.count[name] == first + rank then x.on["writer.current"] = function() return false end end
+			return default(...)
+		end
+		helpers.assert_nil(ports.inspect(MAP, 2, function() received = received + 1 return "value" end), name)
+		count = { core = x.count.xkb_x11_get_core_keyboard_device_id, maps = x.count.xkb_x11_keymap_new_from_device or 0 }
+	end)
+	return received, count
+end
+
+local function departure_cases()
+	helpers.it("asks the server for nothing more once the writer left", function()
+		-- The first synchronization is the drive's, the second the inspection's own.
+		local received, count = left_during("XSync", 2)
+		helpers.assert_eq({ received, count.core, count.maps }, { 0, 0, 0 })
+		received, count = left_during("xkb_x11_keymap_new_from_device", 1)
+		helpers.assert_eq({ received, count.core, count.maps }, { 0, 1, 1 })
+		helpers.assert_eq((left_during("xkb_keymap_mod_get_index", 2)), 0, "nothing is lent")
+	end)
+
+	helpers.it("lends nothing when its own queue reading fails, and can be asked again", function()
+		Receiving.settled(function(ports, x)
+			local first, received = x.count.XSync, 0
+			x.on.XSync = function(default, ...)
+				if x.count.XSync == first + 2 then error("connection lost") end
+				return default(...)
+			end
+			helpers.assert_nil(ports.inspect(MAP, 2, function() received = received + 1 return "value" end))
+			helpers.assert_eq(received, 0)
+			helpers.assert_eq(ports.inspect(MAP, 2, function() return "value" end), "value")
+		end)
+	end)
+
+	helpers.it("releases nothing for an object whose creation is unknown", function()
+		Receiving.settled(function(ports, x)
+			x.on.xkb_x11_keymap_new_from_device = function() error("native failure") end
+			local released = x.count.xkb_keymap_unref or 0
+			helpers.assert_nil(ports.inspect(MAP, 2, function() return "value" end))
+			helpers.assert_eq(x.count.xkb_keymap_unref or 0, released)
+		end)
+	end)
+end
+
 local function custody_cases()
 	helpers.it("inspects nothing more once an object is unresolved", function()
 		local throws = function() error("native failure") end
@@ -288,4 +338,5 @@ helpers.describe("xkb receiving map: scope", scope_cases)
 helpers.describe("xkb receiving map: refusals", refusal_cases)
 helpers.describe("xkb receiving map: state bounds", bound_cases)
 helpers.describe("xkb receiving map: races", race_cases)
+helpers.describe("xkb receiving map: departure", departure_cases)
 helpers.describe("xkb receiving map: custody", custody_cases)
