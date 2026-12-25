@@ -8,7 +8,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const http = require('node:http');
 const artifact = require('../../ci/site-artifact.cjs');
-const { SITE_ROUTES } = artifact;
+const { SITE_ROUTES, TRANSLATED_ROUTES } = artifact;
 
 // Site structure (apps/site/src/web/lib/js/siteNavigation.js): the Disposition Ergopti pages
 // carry the reference keyboard; their « Essayer » link opens Ergopti Studio's
@@ -25,9 +25,12 @@ const NAVIGATION_LINK = 'main a[href$="lab/essayer?layout=ergopti"]';
 const LAYOUT_DOWNLOADS_ROUTE = '/download';
 const PLUS_DOWNLOADS_ROUTE = '/ergoptia/installation';
 
-/** Whether a site route is a former page of the Disposition Ergopti section. */
+/**
+ * Whether a site route is a former page of the Disposition Ergopti section. The
+ * section's pages in every language (/ergopti/plus) have the site's new frame.
+ */
 function isLayoutRoute(route) {
-	return route.startsWith(LAYOUT_SECTION + '/');
+	return route.startsWith(LAYOUT_SECTION + '/') && !TRANSLATED_ROUTES.includes(route);
 }
 
 const FIXTURE_TAG = 'v0.0.0-smoke-fixture';

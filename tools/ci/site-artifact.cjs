@@ -488,6 +488,7 @@ module.exports = {
 	validateReceipt,
 	LIMITS,
 	SITE_ROUTES,
+	TRANSLATED_ROUTES,
 	SITE_BROWSERS,
 	recordTestbuild,
 	readTestbuild,
