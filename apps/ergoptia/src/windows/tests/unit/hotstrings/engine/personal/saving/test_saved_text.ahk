@@ -157,7 +157,7 @@ _PSV_Sections() {
 	_PSV_AssertSaves("a described empty file", "", (Data) => (First(Data), Data["meta_description"] := "Mine"), Head . X . '`n[_meta]`ndescription = "Mine"`n' . SubStr(_PSV_Meta('a = "First"'), 9))
 	_PSV_AssertSaves("a file with only its mark", Mark, First, Mark . Head . X . "`n" . _PSV_Meta('a = "First"'))
 	_PSV_AssertSaves("a marked file", Mark . Head . X, Edited, Mark . Head . Z . "`n" . Meta)
-	_PSV_AssertSaves("Windows line ends", "[[a]]`r`n" . X . "`r`n", Edited, "[[a]]`r`n" . Z . "`r`n" . Meta)
+	_PSV_AssertSaves("Windows line ends", "[[a]]`r`n" . X . "`r`n", Edited, "[[a]]`r`n" . Z . "`r`n" . StrReplace(Meta, "`n", "`r`n"))
 	_PSV_AssertSaves("a new section", Head . X, (Data) => _PSV_Section(Data, "b", "Second", _PSV_Row("n"), _PSV_Row("m")),
 		Head . X . "`n[[b]]`n" . _PSV_Line("n") . "`n" . _PSV_Line("m") . "`n" . _PSV_Meta('a = "a"`nb = "Second"', '"a", "b"'))
 	_PSV_AssertSaves("a section removed", Head . X . "`n[[b]] # gone`n" . X . " # and this`n# free`n[other]`nk = 1`n", _PSV_Drop.Bind("b"),

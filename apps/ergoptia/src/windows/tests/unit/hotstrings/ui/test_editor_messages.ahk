@@ -182,7 +182,7 @@ Test("editor messages: personal information is saved from the file the window sh
 ; ====================================
 ; ====================================
 
-_EDM_Resize() {
+_EDM_WindowResize() {
 	Body() {
 		global _HCWWeb_Controller, _HsEdWeb_Controller, _PiEdWeb_Controller
 		Fitted := []
@@ -200,7 +200,7 @@ _EDM_Resize() {
 	}
 	_EDM_WithState(Body)
 }
-Test("editor messages: the page follows the size of its window (editor-messages)", _EDM_Resize)
+Test("editor messages: the page follows the size of its window (editor-messages)", _EDM_WindowResize)
 
 _EDM_Scripts() {
 	Body() {
