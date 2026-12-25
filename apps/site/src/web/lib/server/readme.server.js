@@ -5,8 +5,8 @@
  * MODULE: README Renderer
  * DESCRIPTION:
  * Renders a passage of a module's README or changelog for the developer pages.
- * HTML written in the Markdown is shown as text, its comments left out, and a relative link opens the
- * file in the repository, since the site does not serve it.
+ * HTML written in the Markdown is shown as text, its comments left out, a relative link opens the
+ * file in the repository, since the site does not serve it, and a wide table scrolls in its own frame.
  * ==============================================================================
  */
 

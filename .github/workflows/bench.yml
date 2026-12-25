@@ -36,6 +36,11 @@ on:
         type: boolean
         required: false
         default: false
+      fresh_executables:
+        description: 'How many fresh compiled drivers to start and reload once each'
+        type: number
+        required: false
+        default: 6
       native_patch:
         description: 'Native source to publish with the pinned toolset: a git diff, gzip then base64'
         required: false
@@ -160,13 +165,7 @@ jobs:
 
       - name: Keep a dump of any driver that crashes
         shell: pwsh
-        run: |
-          $dumps = Join-Path $env:RUNNER_TEMP 'dumps'
-          New-Item -ItemType Directory -Force $dumps | Out-Null
-          $key = 'HKLM:\SOFTWARE\Microsoft\Windows\Windows Error Reporting\LocalDumps\AutoHotkey64.exe'
-          New-Item -Force $key | Out-Null
-          Set-ItemProperty $key DumpFolder $dumps -Type ExpandString
-          Set-ItemProperty $key DumpType 2 -Type DWord
+        run: ./tools/ci/driver-crash-dumps.ps1 -Keep AutoHotkey64.exe
 
       - name: Time the callbacks of a keystroke
         run: npm run bench:ahk-keystroke
@@ -198,24 +197,10 @@ jobs:
         if: ${{ !cancelled() }}
         run: node tools/dev/try-ahk-exit-while-opening.cjs
 
-      # The driver of these steps runs on the neutral configuration, so a stack names
-      # nothing personal; the dumps themselves stay on the runner.
       - name: Show where a driver crashed
         if: ${{ !cancelled() }}
         shell: pwsh
-        run: |
-          $cdb = 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\cdb.exe'
-          $symbols = 'srv*C:\symbols*https://msdl.microsoft.com/download/symbols'
-          $found = @(Get-ChildItem (Join-Path $env:RUNNER_TEMP 'dumps') -Filter *.dmp)
-          "$($found.Count) crash dump(s)"
-          $found | ForEach-Object { "$($_.Name) $($_.LastWriteTime.ToUniversalTime().ToString('HH:mm:ss'))" }
-          foreach ($dump in $found | Select-Object -First 6) {
-            "Stack of $($dump.Name)"
-            if (Test-Path $cdb) {
-              & $cdb -z $dump.FullName -y $symbols -c '.lastevent; .ecxr; kn 40; q' |
-                Select-String -Pattern '^Last event|^[0-9a-f]{2} |^AutoHotkey64\+'
-            }
-          }
+        run: ./tools/ci/driver-crash-dumps.ps1 -Show
 
       - name: Checkout the baseline
         if: inputs.baseline != ''
@@ -294,6 +279,10 @@ jobs:
           "ERGOPTI_AHK_EXE=$(Join-Path $env:RUNNER_TEMP 'ahk-runtime/AutoHotkey64.exe')" >> $env:GITHUB_ENV
           "ERGOPTI_AHK2EXE=$(Join-Path $env:RUNNER_TEMP 'ahk-compiler/Ahk2Exe.exe')" >> $env:GITHUB_ENV
 
+      - name: Keep a dump of any driver that crashes
+        shell: pwsh
+        run: ./tools/ci/driver-crash-dumps.ps1 -Keep .ergopti_reload_benchmark.exe
+
       - name: Reload the compiled driver while typing
         run: node tools/dev/bench-ahk-reload.cjs --reloads=5 --every=120 --compiled
 
@@ -321,11 +310,18 @@ jobs:
       - name: Repeat the first prepared reload of a fresh executable
         if: ${{ !cancelled() }}
         shell: pwsh
+        env:
+          FRESH_EXECUTABLES: ${{ inputs.fresh_executables }}
         run: |
-          foreach ($try in 1..6) {
+          foreach ($try in 1..[int]$env:FRESH_EXECUTABLES) {
             node tools/dev/bench-ahk-reload.cjs --reloads=1 --every=120 --prepared --compiled --trace
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
+
+      - name: Show where a driver crashed
+        if: ${{ !cancelled() }}
+        shell: pwsh
+        run: ./tools/ci/driver-crash-dumps.ps1 -Show
 
   windows-reload-losses:
     name: Windows reload losses (${{ matrix.tree }}, prepared ${{ matrix.prepared }}, ${{ matrix.keys }} keys, ${{ matrix.part }})

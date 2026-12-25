@@ -10,7 +10,7 @@
  * spacing, shorter lines, text aligned to the start, high contrast and
  * colours that colour-blind readers tell apart. Each preference becomes a
  * data attribute on the document's root element, which the site stylesheet
- * (apps/site/src/web/lib/css/accessibility.css) and the shared theme (theme.css) style.
+ * (apps/site/src/web/lib/design/settings.css) and the shared theme (theme.css) style.
  *
  * FEATURES & RATIONALE:
  * 1. Classic script, loaded synchronously in the head, so the preferences

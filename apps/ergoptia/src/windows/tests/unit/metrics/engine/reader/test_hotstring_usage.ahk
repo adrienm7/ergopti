@@ -74,7 +74,7 @@ _KHU_SealedStage(Db) {
 }
 _KHU_SealedStageIn(Db) {
 	KL_Vault_Create(&Reason)
-	_KHU_Database(Db, (Text) => KL_Enc_Encrypt("dev", "1", Text))
+	_KHU_Database(Db, (Text) => KL_Enc_Encrypt(Text))
 	Stage := KLR_BuildHotstringUsageJson(Db, "2026-01-01", "2026-01-02", ["editor"])
 	for Trigger in ["tel", "adr", "other", "offered", "late"]
 		AssertFalse(InStr(Stage, '"' . Trigger . '"'), "the stage names no hotstring in clear: " . Trigger)
@@ -90,7 +90,7 @@ _KHU_LockedVault(Db) {
 _KHU_LockedVaultIn(Db) {
 	global KL_VAULT_State
 	KL_Vault_Create(&Reason)
-	_KHU_Database(Db, (Text) => KL_Enc_Encrypt("dev", "1", Text))
+	_KHU_Database(Db, (Text) => KL_Enc_Encrypt(Text))
 	AssertTrue(SQLite_Exec(Db, _KHU_Row(7, "2026-01-01", "editor", "fired", "clear", "magickey", 2)))
 	_KL_Vault_Lock("test")
 	Usage := KL_JsonDecode(KLR_OpenHotstringUsage(KLR_BuildHotstringUsageJson(Db, "", "", ["editor"])))

@@ -34,6 +34,12 @@
 #Include ../engine/keys/constants.ahk
 #Include ../../tap_hold/engine/roll.ahk
 #Include ../../tap_hold/engine/tap_dance.ahk
+#Include ../../tap_hold/engine/home_row.ahk
+#Include ../../tap_hold/engine/home_row_settings.ahk
+#Include ../../tap_hold/engine/home_row_input.ahk
+; The home row, before every other hotkey: a key struck while a letter waits
+; waits behind it.
+#Include home_row_keys.ahk
 ; The second key of a key combination, before every other hotkey of a
 ; tap-hold key: the earliest-created eligible variant fires.
 #Include ../engine/keys/combination_keys.ahk

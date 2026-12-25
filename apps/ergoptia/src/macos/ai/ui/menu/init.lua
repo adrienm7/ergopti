@@ -1063,7 +1063,9 @@ local function create_menu(deps)
 				-- Windows honoured: this menu inserted its rows as it built them, so
 				-- the model row sat ninth here and second there, from one description.
 				local group_builders = {}
-				local list_providers = {}
+				local list_providers = {
+					llm_accessibility = require("menu.ui.builder.accessibility_rows").provider("llm_menu", "llm_accessibility"),
+				}
 				local function child_group_for(id, children, disabled)
 						local rows = ManifestMenu.native_child_rows(children)
 						group_builders[id] = function()
@@ -1798,6 +1800,9 @@ local function create_menu(deps)
 										activation_terminal = true
 										return activation_controller.complete(token) == true
 								end
+								if attempt.phase == "committed" then
+										return finish_activation(state.llm_backend == "ollama")
+								end
 								if attempt.phase == "preflight" then return request_admission() end
 								if attempt.phase == "repair" then
 									if attempt.install_result == false then return refuse_admission("installation refused") end
@@ -1848,6 +1853,8 @@ local function create_menu(deps)
 										activation_controller.cancel()
 										return false
 								end
+								-- A pause delivered by that save finishes the activation on resume
+								attempt.phase = "committed"
 
 								-- MLX retains its explicit runtime selection after durable enable.
 								-- Ollama already proved readiness and never dispatches an installer here.
@@ -1910,7 +1917,9 @@ local function create_menu(deps)
 													repair_pending = false
 													attempt.repair_result = committed
 													if dispatching then return end
-													if not preflight_is_current(authorization, true) then retire_stale_admission() return end
+													-- Captured now: a pause and resume since the start revoked its authorization
+													local current = activation_controller.capture(token)
+													if current == nil or not preflight_is_current(current, true) then retire_stale_admission() return end
 													if committed then request_admission() else refuse_admission("service repair refused") end
 												end,
 											})

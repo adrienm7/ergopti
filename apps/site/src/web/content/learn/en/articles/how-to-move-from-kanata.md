@@ -3,7 +3,7 @@ type: article
 slug: how-to-move-from-kanata
 locale: en
 title: Should you move from Kanata to Ergoptia?
-summary: Often not. Kanata changes any key and allows as many layers as you want. Ergoptia sets the keys around the letters, any key of one chosen keyboard on macOS and Linux, and one navigation layer. It suits people who use Kanata for Caps Lock, Space or the thumbs.
+summary: Often not. Kanata changes any key and allows as many layers as you want. Ergoptia sets the keys around the letters, puts modifiers on the home row and has one navigation layer. It suits people who use Kanata for Caps Lock, Space, the thumbs or the home row.
 description: 'Kanata or Ergoptia: what Ergoptia can take over from a .kbd file, what it cannot, and who should keep Kanata.'
 sources:
   - title: Import remaps from Kanata
@@ -53,23 +53,28 @@ the settings to copy for:
 Nothing is changed for you. The report is described in
 [how to import key remaps](article:how-to-import-key-remaps).
 
+[Modifiers on the letters](article:what-are-home-row-mods) are not in the report. They
+have a window of their own, in the Tap-Holds menu, and stay off until you turn them on.
+There you choose the order, try it, and set which hand types each key.
+
 ## What would you lose?
 
-- [Modifiers on the letters](article:what-are-home-row-mods) that work well at speed.
-  On macOS and Linux, a letter can hold a modifier on one chosen keyboard, without a
-  rule for each hand. On Windows, no letter can change.
+- Times of its own for each letter. In Ergoptia, the letters of the home row share the
+  same ones.
+- Letters that do anything else. On every keyboard at once, a letter can only hold a
+  modifier. On macOS and Linux, any key of one chosen keyboard can change.
 - [Layers](article:what-are-keyboard-layers) other than navigation.
 - Macros, and keys pressed together to do something else.
 
 ## Who should keep Kanata?
 
-Anyone whose hands rely on one of these. Kanata has rules to tell the two hands apart,
-which makes modifiers on letters usable, and Ergoptia has nothing like it.
+Anyone whose hands rely on one of these. For modifiers on the letters alone, both do the
+main thing. By default, a held letter is a modifier only for the keys of the other hand.
 
 ## Who would gain from Ergoptia?
 
-People who use Kanata for a few thumb keys and would rather set them from a menu than in
-a file. They also get text expansion and corrections in the same app.
+People who use Kanata for a few thumb keys or for the home row, and would rather set them
+from a menu than in a file. They also get text expansion and corrections in the same app.
 
 ## Can both run together?
 

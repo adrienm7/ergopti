@@ -13,35 +13,36 @@
 // Handler name contract — every host MUST register a message handler for the
 // bridge name of its app, a folder of _shared/ui. These are stable API:
 //
-//   action_picker_bridge      — action_picker
-//   changelog_bridge          — changelog
-//   config_cleanup_bridge     — config_cleanup
-//   dl_bridge                 — download_window
-//   emulation_picker_bridge   — emulation_picker
-//   ergotype_bridge           — ergotype
-//   error_dialog              — error_dialog
-//   hsEditor                  — hotstring_editor
-//   hotstring_palette_bridge  — hotstring_palette
-//   hotstrings_config_bridge  — hotstrings_config_window
-//   hsOnboarding              — onboarding
-//   keyboard_map_bridge       — keyboard_map
-//   keyboards_editor_bridge   — keyboards_editor
+//   action_picker_bridge — action_picker
+//   changelog_bridge — changelog
+//   config_cleanup_bridge — config_cleanup
+//   dl_bridge — download_window
+//   emulation_picker_bridge — emulation_picker
+//   ergotype_bridge — ergotype
+//   error_dialog — error_dialog
+//   hsEditor — hotstring_editor
+//   home_row_bridge — home_row
+//   hotstring_palette_bridge — hotstring_palette
+//   hotstrings_config_bridge — hotstrings_config_window
+//   hsOnboarding — onboarding
+//   keyboard_map_bridge — keyboard_map
+//   keyboards_editor_bridge — keyboards_editor
 //   layout_editor_window_bridge — layout_editor_window
-//   hsPaths                   — paths_editor
-//   hsWorkflows               — user_workflows
-//   hsKeepAwake               — keep_awake_library
-//   hsPersonalInfo            — personal_info_editor
-//   layout_manager_bridge     — layout_manager
-//   metrics_apps_bridge       — metrics_apps
-//   metrics_typing_bridge     — metrics_typing
-//   model_browser_bridge      — model_browser
-//   numeric_prompt_bridge     — numeric_prompt
-//   prompt_bridge             — prompt_editor
-//   release_notes_bridge      — release_notes (Windows update prompt)
+//   hsPaths — paths_editor
+//   hsWorkflows — user_workflows
+//   hsKeepAwake — keep_awake_library
+//   hsPersonalInfo — personal_info_editor
+//   layout_manager_bridge — layout_manager
+//   metrics_apps_bridge — metrics_apps
+//   metrics_typing_bridge — metrics_typing
+//   model_browser_bridge — model_browser
+//   numeric_prompt_bridge — numeric_prompt
+//   prompt_bridge — prompt_editor
+//   release_notes_bridge — release_notes (on Windows)
 //   shortcut_sequences_bridge — shortcut_sequences_editor
-//   token_bridge              — token_prompt
-//   update_check_bridge       — update_check
-//   healthcheck               — healthcheck
+//   token_bridge — token_prompt
+//   update_check_bridge — update_check
+//   healthcheck — healthcheck
 //
 // The Linux host (WebKit2GTK) MUST register only the current page's handler via
 // webkit_user_content_manager_register_script_message_handler() for the

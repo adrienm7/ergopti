@@ -225,9 +225,11 @@ function M.run(opts, body)
 			replace_selection = function() error("the agent never replaces the selection") end,
 			focus_id = function() return world.window.app .. "\1" .. world.window.title end,
 			focused_window = function() return world.window end,
-			ask_text = function(title, prompt)
-				world.dialogs[#world.dialogs + 1] = { title = title, prompt = prompt }
-				return world.command
+			ask_text = function(title, prompt, on_answer)
+				world.dialogs[#world.dialogs + 1] = { title = title, prompt = prompt, answer = on_answer }
+				if opts.dialog_refused then return false end
+				if not opts.dialog_waits then on_answer(world.command) end
+				return true
 			end,
 			now = function() return M.NOW end,
 			timezone = function() return "Europe/Paris" end,

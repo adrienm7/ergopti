@@ -66,10 +66,11 @@ function decode(bytes) {
 	return new TextDecoder('utf-8', { fatal: true }).decode(view).replace(/^﻿/, '');
 }
 
-/** Strips a // comment that starts a field (a literal « / » cell is kept). */
+/** Strips a // comment that starts a field (a « / » cell and a quoted « // » are kept). */
 function stripComment(line) {
-	const match = /(^|\s)\/\//.exec(line);
-	return (match ? line.slice(0, match.index) : line).trim();
+	for (const match of line.matchAll(/(?:^|\s)(?:"[^"]*"(?=\s|$)|(\/\/))/g))
+		if (match[1]) return line.slice(0, match.index).trim();
+	return line.trim();
 }
 
 /** Splits fields, keeping a double-quoted value whole. */
@@ -94,6 +95,12 @@ function hexUnit(text, line) {
 	return parseInt(text, 16);
 }
 
+/** One scan code: one or two hexadecimal digits. */
+function scanCode(text, line) {
+	if (!/^[0-9a-fA-F]{1,2}$/.test(text)) throw new KlcError(`scan code ${text}`, line);
+	return parseInt(text, 16);
+}
+
 /** One LAYOUT cell: -1, %%, a 4-digit hex unit or a one-unit literal, « @ » for dead. */
 function cellOf(token, line) {
 	if (token === '-1') return null;
@@ -115,19 +122,19 @@ function cellOf(token, line) {
  */
 function fromKlc(bytes, options = {}) {
 	const lines = decode(bytes).split(/\r?\n/);
+	// The KBD and LOCALEID lines name the DLL and its language: without them
+	// the model's check refuses null.
 	const model = {
 		format: Model.FORMAT,
 		version: Model.VERSION,
-		dll_name: '',
+		dll_name: null,
 		layout_text: '',
 		locale_name: '',
-		lcid: '',
+		lcid: null,
 		version_string: '1.0',
 		copyright: '',
 		company: '',
-		flags: [],
 		columns: [],
-		scancodes: [],
 		keys: [],
 		dead_keys: [],
 		key_names: [],
@@ -157,7 +164,7 @@ function fromKlc(bytes, options = {}) {
 			else if (head === 'COMPANY') model.company = parts[1] || '';
 			else if (head === 'LOCALENAME') model.locale_name = parts[1] || '';
 			else if (head === 'LOCALEID') {
-				if (!/^0000[0-9a-fA-F]{4}$/.test(parts[1] || ''))
+				if (!/^0000[0-9a-fA-F]{4}$/.test(parts[1]))
 					throw new KlcError('LOCALEID is not 0000xxxx', number);
 				model.lcid = parts[1].slice(4).toLowerCase();
 			} else if (head === 'VERSION') model.version_string = parts[1] || '1.0';
@@ -183,14 +190,13 @@ function fromKlc(bytes, options = {}) {
 			}
 			case 'LAYOUT': {
 				if (sgFor && head === '-1' && parts[1] === '-1') {
-					// The SGCap row: the Caps Lock characters of the key above.
-					sgFor.caps_cells = parts.slice(2).map((t) => cellOf(t, number));
+					// The SGCap row (-1, -1, a Cap column): the Caps Lock characters of the key above.
+					sgFor.caps_cells = parts.slice(3).map((t) => cellOf(t, number));
 					while (sgFor.caps_cells.length < model.columns.length) sgFor.caps_cells.push(null);
 					sgFor = null;
 					return;
 				}
-				const sc = parseInt(head, 16);
-				if (!/^[0-9a-fA-F]{1,2}$/.test(head)) throw new KlcError(`scan code ${head}`, number);
+				const sc = scanCode(head, number);
 				const vk = vkOf(parts[1], number);
 				const cap = parts[2];
 				let attr;
@@ -201,7 +207,7 @@ function fromKlc(bytes, options = {}) {
 				if (cells.length > model.columns.length)
 					throw new KlcError('more cells than shift states', number);
 				while (cells.length < model.columns.length) cells.push(null);
-				const key = { vk, attributes: attr, cells, sc };
+				const key = { vk, attributes: attr, cells, sc, line: number };
 				model.keys.push(key);
 				sgFor = cap === 'SGCap' ? key : null;
 				return;
@@ -219,7 +225,6 @@ function fromKlc(bytes, options = {}) {
 				return;
 			}
 			case 'DEADKEY': {
-				if (!dead) throw new KlcError('rule outside a DEADKEY', number);
 				const chained = parts[1] && parts[1].endsWith('@');
 				const rule = {
 					base: hexUnit(head, number),
@@ -232,7 +237,7 @@ function fromKlc(bytes, options = {}) {
 			case 'KEYNAME':
 			case 'KEYNAME_EXT': {
 				const list = section === 'KEYNAME' ? model.key_names : model.key_names_ext;
-				list.push({ sc: parseInt(head, 16), name: parts.slice(1).join(' ') });
+				list.push({ sc: scanCode(head, number), name: parts.slice(1).join(' ') });
 				return;
 			}
 			case 'KEYNAME_DEAD': {
@@ -261,7 +266,8 @@ function fromKlc(bytes, options = {}) {
 	}
 	model.keys.forEach((key) => {
 		key.cells.forEach((cell) => {
-			if (cell && cell.ligature === null) throw new KlcError(`%% cell without a LIGATURE row`, 0);
+			if (cell && cell.ligature === null)
+				throw new KlcError('%% cell without a LIGATURE row', key.line);
 		});
 	});
 	// The LAYOUT section moves character keys between scan codes.
@@ -271,7 +277,10 @@ function fromKlc(bytes, options = {}) {
 		.filter((key) => !(C.DEFAULT_SCANCODES[key.sc] & C.SC_FLAGS.NUMPAD))
 		.filter((key) => (C.DEFAULT_SCANCODES[key.sc] & 0xff) !== key.vk)
 		.map((key) => ({ sc: key.sc, vk: key.vk }));
-	model.keys.forEach((key) => delete key.sc);
+	model.keys.forEach((key) => {
+		delete key.sc;
+		delete key.line;
+	});
 	if (options.dll_name) model.dll_name = options.dll_name;
 	model.flags = attributes !== null ? attributes : model.columns.includes(6) ? ['altgr'] : [];
 	return Model.check(model);

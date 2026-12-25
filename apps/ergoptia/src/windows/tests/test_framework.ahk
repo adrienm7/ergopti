@@ -89,9 +89,6 @@ if !IsSet(_AHK_DRY_RUN)
 if !IsSet(_AHK_ONLY_FILTER)
 	global _AHK_ONLY_FILTER := ""
 
-if !IsSet(_AHK_QUALIFICATION_PROFILE)
-	global _AHK_QUALIFICATION_PROFILE := ""
-
 ; Optional selection flags (run_all sets them): --module=<group>,
 ; --list=<file>, --list-order, --files=<file>, --dump-plan=<file>, --reverse and
 ; --shuffle=<seed>.
@@ -111,12 +108,9 @@ if !IsSet(_AHK_REVERSE)
 if !IsSet(_AHK_SHUFFLE)
 	global _AHK_SHUFFLE := 0
 
-; Only the principal runner owns parser registration. Including assertion
-; helpers alone must not create an undeclared function dependency at load time.
-global _TEST_QUALIFICATION_PARSER := 0
-
 ; What the driver holds for the whole process (support/core/process_residue.ahk),
-; registered by the principal runner alone for the same reason.
+; registered by the principal runner alone: including assertion helpers alone must
+; not create an undeclared function dependency at load time.
 global TEST_RESIDUE_PROBE := 0
 ; Run before each test, to put back the state that no test owns.
 global TEST_STATE_PUT_BACK := 0
@@ -873,7 +867,7 @@ Test(Name, Callback, Interactive := false) {
 ; folder must join or add a category. A category is split only when one runner
 ; would be far too long, and then by sub-domain with a name that says it.
 ; unit/test_updater.ahk, unit/updater/ and unit/test_config_scope_manifest.ahk
-; keep their flat paths because the sealed updater source roster names them.
+; keep their flat paths.
 global TEST_MODULE_GROUPS := [
 	; Source-scanning meta tests of the whole driver.
 	["meta", "^meta/"],
@@ -1055,67 +1049,6 @@ _SelectTests(Registry, Filter, AllowInteractive, &Excluded) {
 		else
 			Selected.Push(Entry)
 	}
-	return Selected
-}
-
-/**
- * Registers the principal runner's parser once, after its implementation loads.
- * @param {Func} Parser The actual parser retained by the principal runner.
- * @returns {Integer} One after exact registration; invalid or repeated calls throw.
- */
-TestQualificationRegisterParser(Parser) {
-	global _TEST_QUALIFICATION_PARSER
-	if _TEST_QUALIFICATION_PARSER is Func
-		throw Error("The qualification parser is already registered.")
-	if !(Parser is Func)
-		throw TypeError("Qualification parser registration requires a function.")
-	_TEST_QUALIFICATION_PARSER := Parser
-	return 1
-}
-
-; Qualification deferrals are execution metadata, never native permission.
-_TestDevQualificationName() {
-	global _AHK_DRY_RUN, _AHK_ONLY_FILTER, _AHK_QUALIFICATION_PROFILE
-	global _TEST_QUALIFICATION_PARSER
-	Profile := _AHK_QUALIFICATION_PROFILE
-	if Profile == "" || _AHK_DRY_RUN
-		return ""
-	if _AHK_ONLY_FILTER != ""
-		throw Error("Qualification deferral requires the complete eligible registry.")
-	Parser := _TEST_QUALIFICATION_PARSER
-	if !(Parser is Func)
-		throw Error("The principal runner has not registered its qualification parser.")
-	SplitPath(A_LineFile, , &TestsDir)
-	Policy := Parser.Call(FileRead(TestsDir . "\..\..\..\..\..\.github\ci\dev_release_qualification_exceptions.json", "UTF-8"))
-	if !(Policy is Map) || !(Profile == Policy["id"]) || !(EnvGet("GITHUB_ACTIONS") == "true")
-		throw Error("Qualification profile is not authorized.")
-	for Pair in [["GITHUB_REPOSITORY", "repository"], ["GITHUB_EVENT_NAME", "event_name"], ["GITHUB_REF", "ref"],
-		["ERGOPTI_DEV_RELEASE_PRERELEASE", "prerelease"], ["ERGOPTI_DEV_RELEASE_CHANNEL", "channel"],
-		["ERGOPTI_DEV_RELEASE_TAG", "tag"], ["ERGOPTI_DEV_RELEASE_VERSION", "version"]] {
-		if !(EnvGet(Pair[1]) == Policy[Pair[2]])
-			throw Error("Qualification context does not match its release boundary.")
-	}
-	Expiry := RegExReplace(Policy["expires_at"], "[-:TZ]", "")
-	if !(EnvGet("ERGOPTI_DEV_RELEASE_RELEASE") == "true") || Policy["release"] != true
-		|| !RegExMatch(Expiry, "^[0-9]{14}$") || A_NowUTC >= Expiry
-		throw Error("Qualification release profile expired or was refused.")
-	return Policy["scopes"]["windows-pac-full-url"]["name"]
-}
-
-; Preserve the full eligible snapshot and remove only one exact declared name.
-_SelectQualificationTests(Eligible, Name, &Deferred) {
-	Deferred := []
-	if Name == ""
-		return Eligible
-	Selected := []
-	for Entry in Eligible {
-		if Entry.name == Name
-			Deferred.Push(Entry)
-		else
-			Selected.Push(Entry)
-	}
-	if Deferred.Length != 1
-		throw Error("Qualification test must match the complete registry exactly once.")
 	return Selected
 }
 
@@ -1315,14 +1248,6 @@ RunTests(PlanModuleOf := 0) {
 		Plan := _TestBuildPlan(ActiveTests, PlanClassifier)
 		FileAppend(Plan, _AHK_DUMP_PLAN, "UTF-8")
 	}
-	DeferredName := _TestDevQualificationName()
-	if DeferredName != "" {
-		for Index, Entry in ActiveTests
-			_TestPrint("# QUALIFICATION_ELIGIBLE " . Index . " - " . Entry.name)
-	}
-	ActiveTests := _SelectQualificationTests(ActiveTests, DeferredName, &Deferred)
-	for Entry in Deferred
-		_TestPrint("# DEFERRED qualification - " . Entry.name)
 	_TestPrint("1.." . ActiveTests.Length)
 	for Entry in Excluded
 		_TestPrint("# excluded (requires --interactive): " . Entry.name)

@@ -41,6 +41,8 @@ const FORBIDDEN_EMAIL = /@anthropic\.com$/i;
 const FORBIDDEN_TRAILER = /^\s*(co-authored-by:.*(claude|anthropic)|claude-session:)/im;
 // RFC 2606 reserves .invalid: only a test fixture's identity uses it.
 const FIXTURE_EMAIL = /\.invalid$/i;
+// The history of a long pushed range does not fit the default 1 MiB.
+const LOG_BYTES = 256 * 1024 * 1024;
 const EXCEPTIONS = require('./commit-identity-exceptions.json');
 const commitScopes = require('../lib/commit-scopes.cjs');
 /** The full commit ids exempt from the fixture-identity refusal, and no other. */
@@ -70,7 +72,7 @@ function refuseIdentity(role, name, email) {
  */
 function refuseMessage(message) {
 	const match = message.match(FORBIDDEN_TRAILER);
-	return match ? `message carries an AI attribution trailer: « ${match[0].trim()} »` : null;
+	return match ? `message carries an AI attribution trailer: « ${match[1]} »` : null;
 }
 
 /**
@@ -109,7 +111,7 @@ function checkPending(messageFile) {
 			.join('\n');
 		const refusal = refuseMessage(message);
 		if (refusal) refusals.push(refusal);
-		const subject = message.split('\n').find((line) => line.trim() !== '') || '';
+		const subject = message.split('\n').find((line) => line.trim() !== '');
 		refusals.push(...commitScopes.refuseSubjects([{ sha: 'pending', subject }]));
 	}
 	return refusals;
@@ -138,7 +140,7 @@ function checkRange(range) {
 		['log', '--format=%H%x1f%an%x1f%ae%x1f%cn%x1f%ce%x1f%B' + separator, range],
 		{
 			encoding: 'utf8',
-			maxBuffer: 256 * 1024 * 1024
+			maxBuffer: LOG_BYTES
 		}
 	);
 	const refusals = [];
@@ -187,4 +189,11 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { refuseIdentity, refuseMessage, checkRange, isExempt, FIXTURE_EXEMPT };
+module.exports = {
+	parseIdent,
+	refuseIdentity,
+	refuseMessage,
+	checkRange,
+	isExempt,
+	FIXTURE_EXEMPT
+};

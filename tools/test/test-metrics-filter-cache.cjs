@@ -14,9 +14,10 @@ const { fillCatalogue } = require('../lib/products.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const v8 = require('node:v8');
 const vm = require('node:vm');
 const { installHostCapabilities } = require('./support/host-capabilities.cjs');
-const { createShardedTests } = require('./support/sharded-tests.cjs');
+const { SHARD_HEAP_MB, createShardedTests } = require('./support/sharded-tests.cjs');
 const { installThemeTokens } = require('./support/theme-tokens.cjs');
 const root = path.resolve(__dirname, '../../apps/ergoptia/src/_shared/ui');
 const read = (name) => fs.readFileSync(path.join(root, name), 'utf8');
@@ -5178,4 +5179,10 @@ for (const host of ['linux', 'macos', 'windows'])
 			else process.env.TZ = previousTimezone;
 		}
 	});
+// 1,304 page contexts left to Node's own pace took 5 GB, and the system then killed a
+// shard whenever another program needed the memory (2026-12-24).
+test('a shard frees its page contexts instead of filling the machine', () => {
+	const limit = v8.getHeapStatistics().heap_size_limit / 1024 / 1024;
+	assert.ok(limit < 2 * SHARD_HEAP_MB, `a shard may take ${Math.round(limit)} MB`);
+});
 run();

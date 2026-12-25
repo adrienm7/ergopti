@@ -36,6 +36,9 @@ inputs:
   source_sha:
     description: Full SHA of the checked-out source, stamped as the build commit
     required: true
+  launch_check:
+    description: "'false' when the caller starts the release archives on another Mac: the panels of macOS 26 on Intel never answer"
+    required: true
   build_number:
     description: CFBundleVersion and Sparkle version of a release build, which Sparkle compares to the installed one
     required: true
@@ -293,15 +296,16 @@ runs:
         node tools/build/macos-bundle-payload.cjs require-externals "$PWD" "$PWD/build/macos/Ergoptia.app"
         node tools/build/macos-release-archives.cjs --ci-receipt "$PWD/build/macos/Ergoptia.app" "$PWD/build/macos"
 
-    # The one test Build keeps: a release archive that crashes on launch is
-    # never signed. The cold MLX bootstrap of the build host runs in the
-    # macOS 26 lot of Install and launch, from an application that lot builds.
+    # The one test of the build host: a release archive that crashes on launch is
+    # never signed. ci-macos.yml runs it in Install and launch, on both processors,
+    # before Release publishes anything. The cold MLX bootstrap runs in the macOS 26
+    # lot of that stage, from an application that lot builds.
     - name: Smoke test built Ergoptia.app (crash-on-launch guard)
       # Test the extracted release archive through the same Launch Services
       # path as an installation. Early log creation is not startup readiness.
       # A composite action step takes no timeout-minutes: perl's alarm cuts
       # the whole guard at three minutes (macOS ships no timeout command).
-      if: ${{ inputs.release == 'true' }}
+      if: ${{ inputs.release == 'true' && inputs.launch_check == 'true' }}
       shell: bash
       run: |
         set -euo pipefail
@@ -313,7 +317,7 @@ runs:
         '
 
     - name: Retain packaged application startup evidence
-      if: ${{ always() && inputs.release == 'true' }}
+      if: ${{ always() && inputs.release == 'true' && inputs.launch_check == 'true' }}
       uses: actions/upload-artifact@v4
       with:
         overwrite: true

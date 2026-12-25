@@ -1,9 +1,57 @@
 {
 	"name": "@ergopti/metrics",
-	"version": "0.0.0",
+	"version": "0.1.0",
 	"private": true,
-	"description": "Typing and app-use metrics: the shared engine, the keystats store's SQL and queries, privacy, WPM, the dashboard helpers and each driver's capture and store.",
+	"description": "Measures typing in the browser: live words per minute, typing sessions and pauses, and counts per key and finger, from plain timed events.",
+	"keywords": [
+		"typing",
+		"wpm",
+		"words-per-minute",
+		"typing-speed",
+		"typing-test",
+		"keystrokes",
+		"session",
+		"metrics"
+	],
+	"homepage": "https://github.com/adrienm7/ergopti/tree/main/packages/services/metrics#readme",
+	"bugs": "https://github.com/adrienm7/ergopti/issues",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/adrienm7/ergopti.git",
+		"directory": "packages/services/metrics"
+	},
 	"license": "MIT",
 	"type": "module",
-	"main": "src/common/metrics.lua"
+	"main": "src/common/metrics.lua",
+	"exports": {
+		".": "./src/web/index.js",
+		"./package.json": "./package.json"
+	},
+	"files": [
+		"src/web/index.js",
+		"src/web/live_wpm.js",
+		"src/web/page_text.js",
+		"src/web/recorder.js",
+		"src/web/session_events.js",
+		"_generated/web/recorder_timings.js",
+		"_generated/web/wpm.js",
+		"types",
+		"README.md",
+		"CHANGELOG.md"
+	],
+	"sideEffects": false,
+	"engines": {
+		"node": ">=20"
+	},
+	"publishConfig": {
+		"access": "public",
+		"provenance": true,
+		"exports": {
+			".": {
+				"types": "./types/src/web/index.d.ts",
+				"default": "./src/web/index.js"
+			},
+			"./package.json": "./package.json"
+		}
+	}
 }

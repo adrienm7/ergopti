@@ -204,10 +204,15 @@ AccentedShortcutLayoutLetter(Id) {
 AccentedShortcutEmulatedLayoutLetter(Id) {
 	global KLE_Ergopti
 	if LayoutEmulationIsOn() && ErgoptiShortcutKeyIsEmulated(Id)
-		return AccentedShortcutLayoutLetter(Id)
-	if IsSet(KLE_Ergopti) && KLE_Ergopti && KeylayoutEmulation_IsActive()
-		return AccentedShortcutLayoutLetter(Id)
-	return ""
+		return ErgoptiShortcutDefaultLetter(Id)
+	if !IsSet(KLE_Ergopti) || !KeylayoutEmulation_IsActive()
+		return ""
+	; Another layout's shortcuts replace the letter the emulated layout defines.
+	Cells := ShortcutLayout_Cells()
+	Sc := Cells ? KeylayoutEmulation_AccentedScan(Id) : ""
+	if Sc != "" && Cells.Has(Sc)
+		return Cells[Sc]
+	return KLE_Ergopti ? AccentedShortcutLayoutLetter(Id) : ""
 }
 
 _AccentedShortcutLayoutLetters() {

@@ -191,47 +191,6 @@ global _PREFIX_WATCHER_CATEGORIES := [
     "autocorrection", "magickey", "personal"
 ]
 
-; _UIA_WRAP_PAIRS is no longer the runtime lookup table.
-; The PrefixWatcher now delegates to WrapSymbols_GetActivePairs() (wrap_symbols_config.ahk)
-; so the user can enable/disable individual symbols from the menu without a Reload.
-; This global is kept as a compile-time constant for the legacy WrapTextIfSelected()
-; call in layouts/engine/layout.ahk (Win+O gesture) which does not use the active-pairs path.
-global _UIA_WRAP_PAIRS := Map(
-    "(", Map("left", "(", "right", ")"),
-    ")", Map("left", "(", "right", ")"),
-    "[", Map("left", "[", "right", "]"),
-    "]", Map("left", "[", "right", "]"),
-    "{", Map("left", "{", "right", "}"),
-    "}", Map("left", "{", "right", "}"),
-    "<", Map("left", "<", "right", ">"),
-    ">", Map("left", "<", "right", ">"),
-    Chr(0x22), Map("left", Chr(0x22), "right", Chr(0x22)),
-    "'", Map("left", "'", "right", "'"),
-    Chr(0x60), Map("left", Chr(0x60), "right", Chr(0x60)),
-    "*",  Map("left", "*",  "right", "*" ),
-    "_",  Map("left", "_",  "right", "_" ),
-    "~",  Map("left", "~",  "right", "~" ),
-    "|",  Map("left", "|",  "right", "|" ),
-    "/",  Map("left", "/",  "right", "/" ),
-    Chr(0x5C), Map("left", Chr(0x5C), "right", Chr(0x5C)),
-    "@",  Map("left", "@",  "right", "@" ),
-    "#",  Map("left", "#",  "right", "#" ),
-    "%",  Map("left", "%",  "right", "%" ),
-    "$",  Map("left", "$",  "right", "$" ),
-    "&",  Map("left", "&",  "right", "&" ),
-    "!",  Map("left", "!",  "right", "!" ),
-    "?",  Map("left", "?",  "right", "?" ),
-    "+",  Map("left", "+",  "right", "+" ),
-    "=",  Map("left", "=",  "right", "=" ),
-    ";",  Map("left", ";",  "right", ";" ),
-    ":",  Map("left", ":",  "right", ":" ),
-    Chr(0xAB) . " ", Map("left", Chr(0xAB) . " ", "right", " " . Chr(0xBB)),
-    " " . Chr(0xBB), Map("left", Chr(0xAB) . " ", "right", " " . Chr(0xBB))
-)
-
-
-
-
 ; ============================================================
 ; ============================================================
 ; ======= 1/ Public API =====================================
@@ -256,10 +215,9 @@ HotstringPrefixWatcherInit() {
 	LoggerSuccess("PrefixWatcher", "Watcher started (index build deferred off the boot path).")
 	; LLM bridge must attach to this InputHook — Ollama bootstrap often
 	; completes before we exist; honour a deferred start request here.
-	if (IsSet(LLM_Menu_TryStartBridge))
+	; It does not exist when the driver runs without its AI.
+	if IsSet(LLM_Menu_TryStartBridge)
 		LLM_Menu_TryStartBridge()
-	else if (IsSet(LLM_Bridge_OnPrefixWatcherReady))
-		LLM_Bridge_OnPrefixWatcherReady()
 }
 
 ; Mouse clicks move the cursor to a position we cannot observe — the
@@ -297,42 +255,13 @@ _OnMouseClickReset(*) {
 ; events back-to-back for the same trigger. The state lives in
 ; ``_KLLastShownSuggestion``: "" when no tooltip is up, an object otherwise.
 ;
-; ``_NotifySuggestionShown`` fires when a tooltip is rendered. If the same
-; trigger is re-displayed (the user kept typing characters that all map to
-; the same suggested expansion), we do NOT re-emit a suggested event — HS
-; only logs once per visibility cycle. When a different trigger replaces
-; the previous one, we emit a dismissed for the old one then a suggested
-; for the new one.
+; Redrawing the suggestion already on screen writes nothing; another one ends the
+; first, then is written.
 ;
 ; ``_NotifySuggestionDismissed`` fires when the tooltip hides for any
 ; reason other than a fire (buffer reset, prefix lost, word terminator,
 ; mouse click). The fire path uses the silent-clear variant below so the
 ; suggestion is not double-counted as both fired and dismissed.
-_NotifySuggestionShown(Trigger, Output, Category, IsPrivate := false) {
-	global _KLLastShownSuggestion
-	Prev := _KLLastShownSuggestion
-	if (IsObject(Prev) and Prev.Trigger == Trigger and Prev.Output == Output) {
-		return
-	}
-	if IsObject(Prev) {
-		_KLEmitSuggestionDismissed(Prev)
-	}
-	; The flag travels ON the record: the dismissal fires from a different
-	; function, long after this one returned, so it cannot look the answer up
-	; again.
-	_KLLastShownSuggestion := { Trigger: Trigger, Output: Output, Category: Category,
-	                            IsPrivate: IsPrivate ? true : false }
-	; A private mapping is withheld WHOLE, exactly as macOS withholds it: both
-	; columns are secrets — the replacement IS the IBAN and the trigger is a
-	; fragment of it — so redacting one and keeping the other still leaks. The
-	; state machine above still ran, so a non-private suggestion this one
-	; replaces is still paired with its dismissal.
-	if IsPrivate {
-		return
-	}
-	try KL_LogHotstringSuggested(Trigger, Output, Category)
-}
-
 ; Emit the dismissal for a previously-shown suggestion — unless it was private,
 ; in which case the suggested/dismissed pair is withheld whole and writing only
 ; the second half would put the value in the log by the back door.
@@ -505,24 +434,11 @@ _NotifySuggestionShownForSurface(Trigger, Output, Category, IsPrivate,
 		return true
 
 	Published := false
-	if IsSet(KL_LogHotstringSuggestedGuarded) {
-		try Published := KL_LogHotstringSuggestedGuarded(Trigger, Output,
-			Category, TooltipSurfaceTokenIsCurrent.Bind(SurfaceToken),
-			_PrefixSuggestionMarkPublished.Bind(Record))
-		catch as Err
-			_PrefixLogSuggestionPublishFailure(Err)
-	} else if TooltipSurfaceTokenIsCurrent(SurfaceToken) {
-		; Headless unit harnesses do not include the production keystats. Preserve
-		; their recording stub while production always uses the guarded queue path.
-		try {
-			KL_LogHotstringSuggested(Trigger, Output, Category)
-			Record.SuggestedPublished := true
-			Published := true
-		} catch as Err {
-			_PrefixLogSuggestionPublishFailure(Err)
-			Published := false
-		}
-	}
+	try Published := KL_LogHotstringSuggestedGuarded(Trigger, Output,
+		Category, TooltipSurfaceTokenIsCurrent.Bind(SurfaceToken),
+		_PrefixSuggestionMarkPublished.Bind(Record))
+	catch as Err
+		_PrefixLogSuggestionPublishFailure(Err)
 	if Published
 		return true
 
@@ -558,6 +474,15 @@ _ResolveFireCategory(Spec) {
 	if (Spec.HasOwnProp("IsRepeat") and Spec.IsRepeat)
 		return MenuCommand.REPEAT_KEY
 	return Spec.HasOwnProp("Category") ? Spec.Category : ""
+}
+
+; Queues the row of a fired Spec. A hotstring that waited for a longer one is
+; logged by its own trigger, not by the text typed since.
+_PrefixJournalFire(Spec, IsPrivate) {
+	_HSE_QueueFireLog(Spec.HasOwnProp("Waited") ? Spec.Waited.Trigger : Spec.Trigger,
+		Spec.HasOwnProp("Replacement") ? Spec.Replacement : Spec.Trigger,
+		_ResolveFireHType(Spec), _ResolveFireCategory(Spec),
+		Spec.HasOwnProp("Section") ? Spec.Section : "", IsPrivate)
 }
 
 ; Toggle the render/depth guard around an output transaction.  Synthetic
@@ -638,8 +563,6 @@ _HSE_ArmFireLogDrain(ArmTimer := true) {
 	global _HSE_FireLogScheduledGeneration, _HSE_FireLogTimer
 	global _PrefixDeferredGeneration
 	global HSE_FIRE_LOG_DEFER_MS
-	if (_HSE_FireLogQueue.Length == 0 or _HSE_FireLogScheduled or A_IsSuspended)
-		return false
 	PreviousCritical := Critical("On")
 	try {
 		if (_HSE_FireLogQueue.Length == 0 or _HSE_FireLogScheduled or A_IsSuspended)
@@ -895,8 +818,7 @@ HotstringPrefixWatcherRebuildIndex() {
 	; scan (the 6422 ms boot-tail rebuild seen in the logs). Ensuring it here makes
 	; the in-memory path the guaranteed choice for every bundled category.
 	_ensureStart := A_TickCount
-	if IsSet(HotstringsCacheEnsure)
-		try HotstringsCacheEnsure()
+	try HotstringsCacheEnsure()
 	_ensureMs := TickElapsed(_ensureStart)
 	; Build each category from the in-memory precompiled cache when available
 	; (_HS_CACHE_ROWS, populated once at boot for the HSE fast path) instead of
@@ -938,7 +860,6 @@ HotstringPrefixWatcherRebuildIndex() {
 	; PersonalHotstringsDir. Indexing only the six meant a pack expanded correctly
 	; and could never be previewed — and the config window still offered it a
 	; per-pack tooltip colour, a setting with nothing behind it.
-	_extPacks := 0
 	PersonalFileControls.BuildPreview(NewIndex, NewSet)
 	_extPacks := PersonalFileControls.inventory.Length
 	global _HotstringExtensionPacks, Features
@@ -978,10 +899,8 @@ HotstringPrefixWatcherStop() {
 	; global shutdown handler). Retire every timer owner before clearing state so
 	; no captured callback can publish after teardown.
 	_PrefixInvalidateDeferredEffects()
-	if _PrefixInputHook {
-		try _PrefixInputHook.Stop()
-		_PrefixInputHook := 0
-	}
+	try _PrefixInputHook.Stop()
+	_PrefixInputHook := 0
 	_PrefixIndex := Map()
 	_PrefixSetBuffer("")
 	TooltipHide("WatcherStop")
@@ -1251,8 +1170,9 @@ _PrefixApplyIdleReset(NowTick) {
 		Boundary: HSE_StartIsWordBoundary, LineStart: HSE_StartIsLineStart,
 		Fragment: _PrefixHasIncompleteFragment() }
 	; The caret has not moved: a quotation opened before the pause stays open.
-	if (HSE_PrivateAncestry == "" and IsSet(TypographyLayer_Hold))
+	if (HSE_PrivateAncestry == "")
 		TypographyLayer_Hold(HSE_Buffer)
+	Forgotten.Held := HSE_PrivateAncestry == "" ? StrLen(HSE_Buffer) : 0
 	_PrefixInvalidateInputContext(_PrefixFocusedControlToken, true, , "here")
 	; A Backspace that follows still edits the word typed before the pause:
 	; _PrefixRestoreIdleForgottenWord gives it back as long as nothing else
@@ -1291,7 +1211,7 @@ _PrefixEnsureInputContext(FocusToken := unset) {
 		; line it promised (HSE_StartIsLineStart) is still the one being bound.
 		Unbound := (_PrefixFocusedControlToken == 0)
 		KnownBoundary := Unbound ? HSE_StartIsWordBoundary : true
-		if (!Unbound and IsSet(TypographyLayer_Forget))
+		if (!Unbound)
 			TypographyLayer_Forget()
 		_PrefixInvalidateInputContext(FocusToken, KnownBoundary, Unbound and HSE_StartIsLineStart,
 			Unbound ? "unsure" : "elsewhere")
@@ -1420,7 +1340,6 @@ _PrefixTryWrapSelection(Selection, Pair) {
 	global _PrefixFocusedControlToken
 	Left := Pair["left"]
 	Right := Pair["right"]
-	Wrapped := false
 	PrefixWatcherSuppress(true)
 	try {
 		; The pass-through InputHook already delivered Char. Keeping its erase in
@@ -1593,7 +1512,7 @@ _OnPrefixChar(IH, Char, PrefeedFn := unset, ContextFn := unset) {
 							return
 					}
 				} catch as _UIAErr {
-					LoggerError("PrefixWatcher", "UIA wrap error for char '{1}': {2}.", Char, _UIAErr.Message)
+					LoggerError("PrefixWatcher", "Wrapping the selection failed: {1}.", _UIAErr.Message)
 				}
 			}
 		}
@@ -1675,12 +1594,18 @@ _OnPrefixChar(IH, Char, PrefeedFn := unset, ContextFn := unset) {
 				_PrefixAppendTypedChar(Char)
 				return
 			}
+			; A hotstring that waits for the next key keeps every fallback out.
+			if (HSEMatch == "" and HSE_LongerIsWaiting()) {
+				_PrefixAppendTypedChar(Char)
+				return
+			}
 			; A registered winner whose time gate has expired is no match: the
 			; magic-key fallbacks below answer instead, as on macOS and Linux
 			; (decision of 2026-11-06). Dispatching it only to be refused on time
 			; masked the repeat behind a hotstring the user was too slow for.
 			FallbacksStarted := HotPath_Now()
-			if (HSEMatch != "" and HSE_TimeGateExpired(HSEMatch, HSE_Buffer, HSE_LastEndChar, HSE_TypoNbspStripped)) {
+			if (HSEMatch != "" and HSE_TimeGateExpired(HSEMatch, IsObject(HSE_LongerWin) ? HSE_LongerWin.Record.Raw : HSE_Buffer,
+					HSE_LastEndChar, HSE_TypoNbspStripped)) {
 				_PrefixRecordMagicOutcome(Char, "expired_winner")
 				HSEMatch := ""
 			}
@@ -1696,7 +1621,7 @@ _OnPrefixChar(IH, Char, PrefeedFn := unset, ContextFn := unset) {
 				HSEMatch := HSE_TryPersonalInfoCombo(ScriptInformation["MagicKey"])
 			}
 			if (HSEMatch == "" and IsSet(ScriptInformation) and ScriptInformation.Has("MagicKey")) {
-				if IsSet(UserHotstringsOnChar) && UserHotstringsOnChar(HSE_Buffer) {
+				if UserHotstringsOnChar(HSE_Buffer) {
 					HotPath_LogIfSlow("Prefix.Fallbacks", FallbacksStarted)
 					_PrefixCancelRender()
 					_PrefixAppendTypedChar(Char)
@@ -1715,7 +1640,7 @@ _OnPrefixChar(IH, Char, PrefeedFn := unset, ContextFn := unset) {
 				_PrefixRecordMagicOutcome(Char, "typed_text_erased")
 				return
 			}
-			if (HSEMatch == "" and IsSet(DictionaryLayer_CorrectionSpec)) {
+			if (HSEMatch == "") {
 				DictionaryStarted := HotPath_Now()
 				HSEMatch := DictionaryLayer_CorrectionSpec(Char)
 				HotPath_LogIfSlow("Prefix.Dictionary", DictionaryStarted)
@@ -1724,7 +1649,7 @@ _OnPrefixChar(IH, Char, PrefeedFn := unset, ContextFn := unset) {
 			}
 			; Typography comes last of all: apostrophes, quotes, spaces, ellipsis and
 			; dashes (design page typography.md), an immediate Spec with no end character.
-			if (HSEMatch == "" and IsSet(TypographyLayer_Spec)) {
+			if (HSEMatch == "") {
 				HSEMatch := TypographyLayer_Spec(Char)
 				if (HSEMatch != "")
 					HSE_LastEndChar := "", HSE_TypoNbspStripped := false
@@ -1764,18 +1689,6 @@ _OnPrefixChar(IH, Char, PrefeedFn := unset, ContextFn := unset) {
 						_PrefixAppendTypedChar(Char)
 					return
 				}
-				; Log the fired hotstring. ``h_type`` is taken from the
-				; preceding suggestion when available (richest categorisation —
-				; "autocorrection", "personal", …) and falls back to a basic
-				; star/endchar tag so dispatch paths that bypass the tooltip
-				; (single-char-after-magic-key triggers that fire below
-				; _MIN_PREFIX_LEN) still carry meaningful metadata.
-				HotstringHType := _ResolveFireHType(HSEMatch)
-				HotstringRepl := HSEMatch.HasOwnProp("Replacement") ? HSEMatch.Replacement : HSEMatch.Trigger
-				; A repeat is classified "repeat_key" so the WPM widget stays at the
-				; default colour, the same value every deferred owner logs.
-				HotstringCategory := _ResolveFireCategory(HSEMatch)
-				HotstringSection := HSEMatch.HasOwnProp("Section") ? HSEMatch.Section : ""
 				; Metrics logging is analytics — enqueue it and return; the heavy
 				; KL_LogHotstring work runs off the keystroke path (see
 				; _HSE_QueueFireLog) so a disk/lookup spike can never stall the fire
@@ -1784,7 +1697,7 @@ _OnPrefixChar(IH, Char, PrefeedFn := unset, ContextFn := unset) {
 				; metrics/WPM pipeline as one — it inflated the hotstring counters and the
 				; per-section stats with expansions that never appeared on screen.
 				if _HseFired
-					_HSE_QueueFireLog(HSEMatch.Trigger, HotstringRepl, HotstringHType, HotstringCategory, HotstringSection, HotstringIsPrivate)
+					_PrefixJournalFire(HSEMatch, HotstringIsPrivate)
 				; From here on the two keystroke buffers may hold the resolved value:
 				; the engine already applied the expansion to HSE_Buffer, and the sync
 				; below copies it into the watcher's. Raised for BOTH fire shapes — the
@@ -1845,7 +1758,7 @@ _OnPrefixChar(IH, Char, PrefeedFn := unset, ContextFn := unset) {
 			_PrefixAppendTypedChar(Char)
 			HotPath_LogIfSlow("Prefix.AppendChar", AppendStarted)
 		} catch as Err {
-			LoggerError("PrefixWatcher", "OnChar error for char '{1}': {2}.", Char, Err.Message)
+			LoggerError("PrefixWatcher", "OnChar failed: {1}.", Err.Message)
 		}
 	} finally {
 		; A return between the open and the close of a stretch still closes it.
@@ -1877,8 +1790,7 @@ _OnPrefixKeyDown(IH, VK, SC) {
 	; acceptance before HookDispatcher sees the same physical down. Record it
 	; here; the shared key-state owner deduplicates the later dispatcher callback.
 	KS_RecordPhysicalKeyDown(VK, SC, "prefix")
-	if IsSet(UserHotstringsObserveInput)
-		UserHotstringsObserveInput()
+	UserHotstringsObserveInput()
 	; Inert while paused — pairs with the _OnPrefixChar guard so this watcher's
 	; private InputHook is fully silent during suspend.
 	if A_IsSuspended
@@ -1896,7 +1808,7 @@ _OnPrefixKeyDown(IH, VK, SC) {
 	}
 	; This Tab accepts a dictionary completion: the acceptance reads the buffers
 	; (or has already updated them), so the Tab must not reset them.
-	if (VK == 0x09 and IsSet(DictionaryLayer_ClaimTabKeyDown) and DictionaryLayer_ClaimTabKeyDown())
+	if (VK == 0x09 and DictionaryLayer_ClaimTabKeyDown())
 		return
 	; Synthetic key events are rejected by InputHook I1.  Only an explicit
 	; engine-level suppression (used by standalone/manual callers) blocks a
@@ -2001,7 +1913,7 @@ _OnPrefixKeyDown(IH, VK, SC) {
 			; follows is empty, and a Backspace there deletes nothing. Shift+Enter
 			; inserts a newline in the multi-line TUIs and keeps no such promise.
 			; Enter starts a new line of the same text.
-			if (VK == 0x0D and HSE_PrivateAncestry == "" and IsSet(TypographyLayer_Hold))
+			if (VK == 0x0D and HSE_PrivateAncestry == "")
 				TypographyLayer_Hold(HSE_Buffer)
 			AtLineStart := (VK == 0x0D and !_PrefixModifierIsDown.Call("LShift")
 				and !_PrefixModifierIsDown.Call("RShift") and _PrefixTerminalHostFocused())
@@ -2099,9 +2011,7 @@ HotstringCompleteEndKey(Char, GateTick := 0) {
 		if IsPrivate
 			_PrefixPrivateResidue := true
 		_PrefixCommitPostFireEffect(Effect)
-		_HSE_QueueFireLog(Match.Trigger, Match.Replacement, "endchar",
-			Match.HasOwnProp("Category") ? Match.Category : "",
-			Match.HasOwnProp("Section") ? Match.Section : "", IsPrivate)
+		_PrefixJournalFire(Match, IsPrivate)
 		return true
 	} finally {
 		Critical(PreviousCritical)
@@ -2141,8 +2051,6 @@ _PrefixWordTailFromEngine() {
 ; hotstring; consulting the delimiter set alone leaves those symbols in previews.
 _PrefixWordTail(Buf) {
 	global _MAX_BUFFER_LEN
-	if (Buf == "")
-		return ""
 	Boundaries := _PrefixWordBoundaries()
 	Tail := ""
 	Position := StrLen(Buf)
@@ -2164,6 +2072,8 @@ _PrefixCommitBackspace() {
 	global _PrefixBuffer
 	_PrefixRestoreIdleForgottenWord()
 	BufferBefore := HSE_Buffer
+	if (BufferBefore == "")
+		TypographyLayer_Erased(1)
 	HSE_FeedBackspace(true, true)
 	HotstringReminder_Backspaced(BufferBefore)
 	if (_PrefixBuffer == "") {
@@ -2204,6 +2114,7 @@ _PrefixRestoreIdleForgottenWord() {
 			or Forgotten.ContentGeneration != _PrefixContentGeneration or HSE_Buffer != "")
 		return false
 	TypedWord_Restored()
+	TypographyLayer_Erased(Forgotten.Held)
 	HSE_Buffer := Forgotten.Buffer
 	HSE_StartIsWordBoundary := Forgotten.Boundary
 	HSE_StartIsLineStart := Forgotten.LineStart
@@ -2365,7 +2276,7 @@ _PrefixDismissStaleSuggestion(DbgTag := "PrefixChanged", HideFn := 0) {
 	HasVisibleDecision := IsObject(_PrefixVisibleFireDecisions)
 		and _PrefixVisibleFireDecisions.Length > 0
 	; A dictionary completion carries no hotstring decision but is hidden the same way.
-	HadOffer := IsSet(DictionaryLayer_TakeOffer) && DictionaryLayer_TakeOffer()
+	HadOffer := DictionaryLayer_TakeOffer()
 	if !IsObject(_KLLastShownSuggestion) and !HasVisibleDecision and !HadOffer
 		return false
 	if HasMethod(HideFn, "Call")
@@ -2387,10 +2298,8 @@ _PrefixInvalidateVisibleSuggestion() {
 	PreviousCritical := Critical("On")
 	try _PrefixVisibleFireDecisions := []
 	finally Critical(PreviousCritical)
-	if IsSet(DictionaryLayer_TakeOffer)
-		DictionaryLayer_TakeOffer()
-	if IsSet(TooltipCancelPendingRequest)
-		TooltipCancelPendingRequest()
+	DictionaryLayer_TakeOffer()
+	TooltipCancelPendingRequest()
 }
 
 _PrefixRenderStillCurrent(PrefixSnapshot, ContentGeneration) {
@@ -2419,7 +2328,7 @@ _PrefixFireDecisionStillCurrent(Decision, CompletedBuffer := unset,
 	; context. The decision must retain both epochs through pixel publication and
 	; the later dispatch claim.
 	if Decision.HasOwnProp("UserCodeGeneration")
-		&& (!IsSet(UserHotstringsPreviewStillCurrent) || !UserHotstringsPreviewStillCurrent(Decision))
+		&& !UserHotstringsPreviewStillCurrent(Decision)
 		return false
 	if (Decision.PrefixContentGeneration != _PrefixContentGeneration
 		or Decision.PrefixInputContextGeneration
@@ -2541,8 +2450,7 @@ HotstringPrefixWatcherOnSurfacePresented(Items, SurfaceToken) {
 	}
 	if ClosesHotstringSuggestion {
 		; A dictionary completion becomes acceptable only once its bubble is painted.
-		if IsSet(DictionaryLayer_CompletionPresented)
-			DictionaryLayer_CompletionPresented(Items, SurfaceToken)
+		DictionaryLayer_CompletionPresented(Items, SurfaceToken)
 		return _NotifySuggestionDismissedForSurfaceReplacement(SurfaceToken)
 	}
 	if !IsObject(PrimaryItem)
@@ -2942,8 +2850,6 @@ _PrefixDecisionDisplayText(Decision) {
 	; that will fire. Mask that snapshot for display without re-reading mutable
 	; personal state or changing the complete value frozen for dispatch.
 	if (Spec.HasOwnProp("PreviewFields") and Spec.HasOwnProp("PreviewValues")) {
-		if !IsSet(_PIPreviewMaskedText)
-			return ""
 		try return _PIPreviewMaskedText(Spec.PreviewFields, Spec.PreviewValues)
 		catch
 			return ""
@@ -3120,7 +3026,7 @@ _LookupAndRender(CollectFn := unset, ResolveFn := unset) {
 		if !HSE_PreviewSwitchCurrent(HSE_PreviewFamilySwitch(Decision))
 			continue
 		; The tint is the colour switch's: off, every bubble is neutral.
-		Color := (Cfg.Color != "" && HSE_PreviewSwitchCurrent(ConfigLeaf.PREVIEW_COLORED_TOOLTIPS))
+		Color := HSE_PreviewSwitchCurrent(ConfigLeaf.PREVIEW_COLORED_TOOLTIPS)
 			? Cfg.Color : ""
 		GateDurationMs := Decision.HasOwnProp("GateDurationMs")
 			? Decision.GateDurationMs : 0
@@ -3181,8 +3087,7 @@ _LookupAndRender(CollectFn := unset, ResolveFn := unset) {
 ; of the word (dictionary/engine/layer.ahk); otherwise the empty answer retires
 ; the surface. The offer passes the same last currency check as a hotstring row.
 _PrefixRenderDictionaryOrRetire(Owner, DbgTag, PrefixSnapshot, ContentGeneration, InputContextGeneration) {
-	Items := IsSet(DictionaryLayer_CompletionItems)
-		? DictionaryLayer_CompletionItems(PrefixSnapshot, ContentGeneration, InputContextGeneration) : ""
+	Items := DictionaryLayer_CompletionItems(PrefixSnapshot, ContentGeneration, InputContextGeneration)
 	if !IsObject(Items)
 		return _PrefixRetireEmptyLookup(Owner, DbgTag)
 	if !_PrefixRenderStillCurrent(PrefixSnapshot, ContentGeneration)

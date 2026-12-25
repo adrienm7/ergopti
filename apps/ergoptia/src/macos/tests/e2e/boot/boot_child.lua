@@ -193,6 +193,8 @@ elseif ACTION == "python_helper" then
 		World.record("SCENARIO_FAILED", "display_mirror_toggle did not run: " .. tostring(result))
 	end
 	idle(5)
+elseif ACTION == "grant_accessibility" then
+	require("tests.e2e.boot.accessibility").exercise(World, hs, idle)
 elseif ACTION == "gesture_conflict" then
 	local gestures = require("gestures.engine")
 	World.record("FACT", "system_tap_3_state=" .. tostring(gestures.system_slot_state("tap_3")))

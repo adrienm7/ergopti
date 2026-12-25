@@ -317,7 +317,7 @@ helpers.describe("The shared tap_hold.toml on macOS (tap-hold-shared-file)", fun
 			local rest = '# My keys\n[_meta]\nschema_version = 1\n\n[tap_hold.keys.caps_lock]\ntap_action = "copy" # the best one\n'
 			write(f.path, rest .. '\n[keyboards.046d_c31c]\nname = "Pad"\n\n[keyboards.046d_c31c.keys.KeyA]\ntap_action = "copy"\n')
 			local state = f.load()
-			state.edit_keyboards = function(document)
+			state.edit_document = function(document)
 				document.keyboards["046d_c31c"].keys.KeyB = { tap_action = "cut" }
 				document.keyboards["046d_c31c"].keys.KeyA = nil
 			end
@@ -332,7 +332,7 @@ helpers.describe("The shared tap_hold.toml on macOS (tap-hold-shared-file)", fun
 	helpers.it("a first change creates the file with that keyboard alone (keyboards-editor-save)", function()
 		with_folder(function(f)
 			local state = f.load()
-			state.edit_keyboards = function(document) document.keyboards = { built_in = { chords = { ctrl_KeyA = "copy" } } } end
+			state.edit_document = function(document) document.keyboards = { built_in = { chords = { ctrl_KeyA = "copy" } } } end
 			helpers.assert_eq(f.config.save_user_config(state, f.path), true)
 			helpers.assert_eq(Fixture.decode(Fixture.read(f.path)).keyboards, { built_in = { chords = { ctrl_KeyA = "copy" } } })
 		end)

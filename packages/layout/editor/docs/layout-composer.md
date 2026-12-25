@@ -49,7 +49,9 @@ implementation; Node tests and the page run the same file).
   everything else) and can be overridden key by key.
 - **A cell** is nothing, a text of 1 to 8 code points, or a dead key. A dead
   key carries its whole state machine (actions, terminator, the states it
-  enters), renamed `<source>__<name>` so two sources never collide. Dead keys
+  enters), renamed `<source>__<name>` so two sources never collide (a `_` of the
+  source id that another `_` or the id's end follows is written `_-`, so an id
+  holding `__` cannot spell another source's name). Dead keys
   compose by **character**, not by position: for every text cell of the
   composed layout, each dead state the layout can reach gets the composition
   its source defines for that character (the rule `_KLE_BuildCompositions` of
@@ -174,7 +176,7 @@ sends (bounds, schema, name, map set) and never trust it.
 - **macOS.** The file is installed as a system input source by the code that
   installs a registry layout (`macos/layouts/engine/registry/registry.lua`,
   `install_local`). Karabiner is not involved: the system types the layout. No
-  file of `macos/tap_hold/engine/` is touched. As for an updated registry
+  file of `packages/features/tap-hold/src/macos/engine/` is touched. As for an updated registry
   layout, macOS may read a rewritten file only after the input source is
   toggled or the user logs in again.
 - **Linux.** The file goes through the converter the registry layouts use

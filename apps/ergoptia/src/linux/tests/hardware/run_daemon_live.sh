@@ -31,7 +31,7 @@ BUS_LAUNCHER=""
 for candidate in /usr/libexec/at-spi-bus-launcher /usr/lib/at-spi2-core/at-spi-bus-launcher; do
 	[ -x "${candidate}" ] && BUS_LAUNCHER="${candidate}" && break
 done
-for tool in Xvfb dbus-launch openbox python3 luajit xkbcomp xclip; do
+for tool in Xvfb dbus-launch openbox python3 luajit xkbcomp xclip gdbus; do
 	command -v "${tool}" >/dev/null 2>&1 || { echo "ENVIRONMENT: ${tool} is missing" >&2; exit 2; }
 done
 [ -n "${BUS_LAUNCHER}" ] || { echo "ENVIRONMENT: at-spi-bus-launcher is missing" >&2; exit 2; }
@@ -57,7 +57,16 @@ PIDS="${PIDS} ${DBUS_SESSION_BUS_PID}"
 SECRET_TOOL_SHIM="$(mktemp -d)"
 export ERGOPTI_LIVE_SECRET_TOOL_MARKER="${SECRET_TOOL_SHIM}/blocked"
 printf '#!/bin/sh\n: > "%s"\nexec sleep 600\n' "${ERGOPTI_LIVE_SECRET_TOOL_MARKER}" > "${SECRET_TOOL_SHIM}/secret-tool"
-chmod 700 "${SECRET_TOOL_SHIM}/secret-tool"
+# Without a default keyring the daemon stores nothing unasked, and this bus has none:
+# its keyring says it is unlocked, and the store then blocks.
+cat > "${SECRET_TOOL_SHIM}/gdbus" <<GDBUS
+#!/bin/sh
+case "\$*" in
+*/org/freedesktop/secrets/aliases/default*) echo '(<false>,)' ;;
+*) exec "$(command -v gdbus)" "\$@" ;;
+esac
+GDBUS
+chmod 700 "${SECRET_TOOL_SHIM}/secret-tool" "${SECRET_TOOL_SHIM}/gdbus"
 "${BUS_LAUNCHER}" --launch-immediately >/dev/null 2>&1 &
 PIDS="${PIDS} $!"
 sleep 1
@@ -78,29 +87,8 @@ fi
 # Saved simultaneous configuration crosses the original Manager and publisher.
 # Its distinct kernel supplement retains the existing subreaper deadline.
 if [ "${CUSTODY}" = "0" ]; then
-	if [ "${GITHUB_ACTIONS:-}" = true ]; then
-		mode=full
-		if [ -z "${RUNNER_TEMP:-}" ]; then CUSTODY=2; fi
-		receipt="${RUNNER_TEMP:-}/stable-linux-simultaneous-native.json"
-		if [ "$CUSTODY" = "0" ]; then
-			node ../../../../tools/ci/dev-release-qualification.cjs --scope linux-simultaneous-native --receipt "$receipt" || CUSTODY=$?
-		fi
-		if [ "$CUSTODY" = "0" ]; then
-			mode="$(node ../../../../tools/ci/dev-release-qualification.cjs --scope linux-simultaneous-native --validate-scope-receipt "$receipt")" || CUSTODY=$?
-		fi
-	else
-		mode=full
-	fi
-	if [ "$CUSTODY" != "0" ]; then
-		: # The existing owned-host failure enclosure below performs cleanup.
-	elif [ "$mode" = deferred ]; then
-		echo '[DEFERRED] linux-simultaneous-native: qualified=false; saved-configuration supplement not executed.'
-	elif [ "$mode" = full ]; then
-		python3 tests/hardware/core/run_native_subreaper.py luajit tests/hardware/run_simultaneous_configuration_real.lua
-		CUSTODY=$?
-	else
-		CUSTODY=2
-	fi
+	python3 tests/hardware/core/run_native_subreaper.py luajit tests/hardware/run_simultaneous_configuration_real.lua
+	CUSTODY=$?
 fi
 if [ "${CUSTODY}" != "0" ]; then
 	# shellcheck disable=SC2086

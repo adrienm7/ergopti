@@ -20,14 +20,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { REPO_ROOT, shared } = require('../lib/paths.cjs');
-
-/** Serializes a string as a Lua literal, escaping what Lua reads differently. */
-function literal(text) {
-	return JSON.stringify(text).replace(/\\u([0-9a-f]{4})/gi, (_match, hex) => {
-		const code = parseInt(hex, 16);
-		return code < 256 ? `\\${String(code).padStart(3, '0')}` : String.fromCharCode(code);
-	});
-}
+const { quoteAhk, quoteLua } = require('../lib/text-escape.cjs');
 
 const source = shared('menu', 'data', 'row_order.json');
 const target = shared('menu', 'engine', '_generated', 'row_order_data.lua');
@@ -43,7 +36,7 @@ const blocks = names.map((name) => {
 		`${name}: an order is a non-empty list of strings`
 	);
 	assert.equal(new Set(order).size, order.length, `${name}: duplicate entry`);
-	return `\t[${literal(name)}] = {\n${order.map((item) => `\t\t${literal(item)},`).join('\n')}\n\t},`;
+	return `\t[${quoteLua(name)}] = {\n${order.map((item) => `\t\t${quoteLua(item)},`).join('\n')}\n\t},`;
 });
 fs.mkdirSync(path.dirname(target), { recursive: true });
 fs.writeFileSync(
@@ -55,8 +48,8 @@ fs.writeFileSync(
 	'utf8'
 );
 const ahkEntries = names.map((name) => {
-	const items = data.rules[name].order.map((item) => JSON.stringify(item)).join(', ');
-	return `\t${JSON.stringify(name)}, [${items}]`;
+	const items = data.rules[name].order.map(quoteAhk).join(', ');
+	return `\t${quoteAhk(name)}, [${items}]`;
 });
 fs.writeFileSync(
 	path.join(REPO_ROOT, 'apps', 'ergoptia', 'src', 'windows', '_generated', 'menu_row_order.ahk'),

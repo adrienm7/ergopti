@@ -888,6 +888,7 @@ function M.build(ctx)
 	-- assignments, so the manifest can name the section but not enumerate it. The
 	-- provider returns row DATA and the renderer draws it.
 	local list_providers = {
+		shortcuts_accessibility = require("menu.ui.builder.accessibility_rows").provider("shortcuts_menu", "shortcuts_accessibility"),
 		-- Its rows are the user's own symbol pairs, so no static entry can
 		-- enumerate them — and the manifest called this Windows-only until
 		-- 2026-08-06 while this driver had been building it all along.
@@ -1010,11 +1011,10 @@ function M.build(ctx)
 	timed_stages(list_providers)
 
 	local s_menu = ManifestMenu.build("shortcuts_menu", "Shortcuts", dyn_handlers, group_builders, sc_ctx, list_providers)
-
 	local item = receive(s_menu, { shortcuts_enabled = function() return state.shortcuts or nil end })
 	-- A pause does not grey the parent: a pause stops typing, not configuration
 	-- (EDD-1, maintainer decision 2026-11-12).
-	return item
+	return require("menu.ui.builder.accessibility_rows").decorate(item)
 end
 
 return M

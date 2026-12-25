@@ -66,8 +66,8 @@ end)
 
 helpers.describe("Ctrl+Caps Lock evidence sources (capslock-chord-field)", function()
 	helpers.it("the keymap modifier tap counts a Caps Lock change only with Control held", function()
-		local src = assert(helpers.read_driver_source("shift_tap = eventtap.new("))
-		local tap = assert(src:match("shift_tap = eventtap.new%((.-)\nmouse_tap = "), "the modifier tap must exist")
+		local src = assert(helpers.read_driver_source("shift_tap = EventTapGate.new("))
+		local tap = assert(src:match("shift_tap = EventTapGate.new%((.-)\nmouse_tap = "), "the modifier tap must exist")
 		local caps = tap:find("kc == CAPS_LOCK_KC and f.ctrl", 1, true)
 		helpers.assert_true(caps ~= nil, "a Caps Lock change is judged with the Control flag")
 		helpers.assert_true(tap:find("CapsLockChordEvidence.note_press()", caps, true) ~= nil,

@@ -105,6 +105,9 @@ LiveServe(*) {
 	global _LiveStopped
 	; This session outlives a smoke by design; its orchestrator owns its end.
 	SetTimer(StartupSmokeDeadlineExit, 0)
+	; A driver at rest runs no thread, and this one never ends: at the normal priority
+	; it held back every timer below it, and no hotstring bubble was ever drawn.
+	Thread("Priority", PREVIEW_RENDER_TIMER_PRIORITY)
 	Dir := LiveDir()
 	LiveWrite(Dir . "\alive.txt", ProcessExist() . "`n")
 	LiveTrace("serving")
@@ -316,6 +319,8 @@ _LiveCloseUnanswered(Hwnd, Control, *) {
 /**
  * Flattens the live native tray tree into rows, completing every deferred
  * submenu on the way as opening it would.
+ * A caption is what the row says: the chord Windows right-aligns after a tab
+ * (menu/ui/builder/tray_shortcut_hint.ahk) follows the user's own shortcuts.
  * @returns {Array} Objects with Path (captions from the root), Caption, Id,
  *     Handle, Pos (zero-based), Flags, IsSub.
  */
@@ -335,7 +340,7 @@ _LiveWalk(Handle, Path, Rows, Seen) {
 	Count := TrayMenuHandleItemCount(Handle)
 	loop Count {
 		Pos := A_Index - 1
-		Caption := TrayMenuHandleItemCaption(Handle, Pos)
+		Caption := RegExReplace(TrayMenuHandleItemCaption(Handle, Pos), "`t.*$")
 		Flags := TrayMenuHandleItemState(Handle, Pos)
 		Sub := TrayMenuSubmenuHandle(Handle, Pos)
 		Row := {Path: _LiveAppend(Path, Caption), Caption: Caption, Id: TrayMenuHandleItemId(Handle, Pos),

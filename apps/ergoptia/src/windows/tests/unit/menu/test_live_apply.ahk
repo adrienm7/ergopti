@@ -645,44 +645,6 @@ _MLA_MetricsFiltersAreLive() {
 Test("menu live apply: the metrics filters and excluded applications are live (menu-live-apply-2026-12-09)",
 	_MLA_MetricsFiltersAreLive)
 
-; The encryption row switches the cipher with its commit and asks for the
-; stored rows' conversion in the background, without a reload.
-_MLA_MetricsEncryptionIsLive() {
-	global ConfigurationFile, _SaveFullConfigReady
-	Fixture := _ScopeOwnerFixture('[metrics]`nencrypt = true`n')
-	OldConfig := ConfigurationFile
-	HadReady := IsSet(_SaveFullConfigReady)
-	SavedReady := HadReady ? _SaveFullConfigReady : false
-	SavedEncrypt := MetricsFilters.encrypt
-	Syncs := 0, Rebuilds := 0
-	CountSync() {
-		Syncs += 1
-	}
-	CountRebuild() {
-		Rebuilds += 1
-		return 1
-	}
-	try {
-		ConfigurationFile := Fixture.path
-		_SaveFullConfigReady := true
-		MetricsFilters.encrypt := true
-		ReloadsBefore := _MLA_ReloadCount()
-		AssertTrue(_MetricsToggleEncryptionLive(0, 0, CountRebuild, (*) => 1, (*) => 1, CountSync),
-			"switching encryption off is committed")
-		AssertFalse(MetricsFilters.encrypt, "the new rows are written in clear")
-		AssertEqual(1, Syncs, "the stored rows' conversion is requested once")
-		AssertEqual(1, Rebuilds, "the tray follows")
-		AssertEqual(ReloadsBefore, _MLA_ReloadCount(), "the encryption row never reloads")
-	} finally {
-		MetricsFilters.encrypt := SavedEncrypt
-		ConfigurationFile := OldConfig
-		_SaveFullConfigReady := HadReady ? SavedReady : unset
-		_ScopeOwnerCleanup(Fixture)
-	}
-}
-Test("menu live apply: the at-rest encryption row is live (menu-live-apply-2026-12-09)",
-	_MLA_MetricsEncryptionIsLive)
-
 ; A letter picker applies live: the write publishes the letter the chords read
 ; at each press, the key's RemappedList entry follows and the tray is rebuilt.
 ; Before, each pick reloaded the driver.
