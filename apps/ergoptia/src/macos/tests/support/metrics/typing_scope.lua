@@ -23,6 +23,7 @@ local OWNERS = {
 	-- The dashboard and the reader name the shared metric keys through this table.
 	"metrics.engine.view.manifest_keys",
 	"core.timing.engine.paced_job", "core.timing.engine.paced_json", "metrics.ui.metrics_typing.projection", "metrics.ui.metrics_typing.snapshot",
+	"metrics.adapters.private_copies",
 }
 
 --- Runs construction and every callback within the same native and cache scope.

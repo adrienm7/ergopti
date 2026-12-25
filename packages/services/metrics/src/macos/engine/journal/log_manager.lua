@@ -2030,6 +2030,7 @@ end
 --- the copy of the old token encoding, and a cache left behind in TMPDIR.
 --- @return table paths
 function M.kept_cache_copies()
+	if not _paths.sqlite_path then return {} end
 	return { _paths.sqlite_path .. PRE_ENCODING_BACKUP_SUFFIX, _paths.legacy_sqlite_path }
 end
 
@@ -2413,12 +2414,10 @@ _advance_maintenance = function(db, settled)
 			found = true
 		end
 		if found then
-			-- Ergopti Studio shows its saved read at once: it must not show what was purged.
-			local retired = require("metrics.engine.studio_snapshot").retire(_paths.sqlite_path)
-			if not retired then
-				Logger.error(LOG, "Metrics purge applied, but the saved Ergopti Studio read could not be removed.")
-			end
-			return _finish_maintenance(request, retired)
+			-- The store is purged whatever follows: every copy of it goes now, and the
+			-- page resets even when one file stays for the next start to remove.
+			require("metrics.adapters.private_copies").forget_purged(_paths.sqlite_path, M.kept_cache_copies())
+			return _finish_maintenance(request, true)
 		end
 		if settled then _finish_maintenance(request, false) end
 		return
@@ -3034,6 +3033,7 @@ local function _init(core_state)
 	_device_id = device_id
 	_paths = paths
 	_adopt_legacy_cache(_paths)
+	require("metrics.adapters.private_copies").start(_paths.sqlite_path, M.kept_cache_copies())
 	local cache_was_fresh = fs.attributes(_paths.sqlite_path) == nil
 	-- A rebuilt cache counts meta.rev from zero again: a saved Studio read of the
 	-- previous one could carry a revision the new one reaches with other counts.

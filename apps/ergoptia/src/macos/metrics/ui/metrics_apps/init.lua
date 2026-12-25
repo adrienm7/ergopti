@@ -45,6 +45,7 @@ local FileSystem = require("core.fs.adapters.file_system")
 local ConfigPaths = require("settings.engine.paths")
 local TimerScheduler = require("core.events.timer_scheduler")
 local CategoryStore = require("metrics.engine.apps.category_store")
+local PrivateCopies = require("metrics.adapters.private_copies")
 
 local LOG = "metrics_apps"
 
@@ -469,8 +470,7 @@ local function default_app_category()
 end
 
 --- On-disk snapshot of the last successful render (instant pre-fill).
-local UI_TMP_DIR    = (os.getenv("TMPDIR") or "/tmp/"):gsub("/?$", "/")
-local UI_CACHE_FILE = UI_TMP_DIR .. "ergopti_metrics_apps_cache_v3.json"
+local UI_CACHE_FILE = PrivateCopies.apps_path()
 
 
 
@@ -975,6 +975,7 @@ local function load_and_inject(generation, webview)
 	if not is_current_window(generation, webview) then return false end
 	local manifest_revision = next_publication_revision(_focus_owner, "manifest_revision")
 	local categories_revision = next_publication_revision(_focus_owner, "categories_revision")
+	local purge_generation = PrivateCopies.generation()
 
 	local log_manager   = require("metrics.engine.journal.log_manager")
 	local sqlite_reader = require("metrics.engine.reader.sqlite_reader")
@@ -1063,6 +1064,7 @@ local function load_and_inject(generation, webview)
 			-- Only a complete read may become the snapshot the next open paints
 			if not complete then return end
 			continue_load("Apps dashboard disk cache save", function()
+				if not PrivateCopies.may_save(purge_generation) then return end
 				save_disk_cache({ manifest = cached_manifest_json, user_cats = user_cats_json,
 					app_icons = app_icons_json })
 			end)

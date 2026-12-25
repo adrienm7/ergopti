@@ -17,7 +17,7 @@ local helpers = require("tests.helpers")
 local SLOTS = {
 	"metrics.engine.journal.log_manager", "metrics.engine.journal.rotation",
 	"metrics.engine.journal.sqlite_writer", "metrics.engine.aggregator.aggregator",
-	"metrics.engine.reader.export", "metrics.engine.studio_snapshot",
+	"metrics.engine.reader.export", "metrics.engine.studio_snapshot", "metrics.adapters.private_copies",
 	"metrics.engine.capture.physical_accounting_mode", "metrics.engine.privacy.text_cipher",
 	"core.fs.adapters.file_system", "core.fs.adapters.ledger_append", "core.events.timer_scheduler",
 	"core.logger.engine.logger",

@@ -15,7 +15,7 @@
 local helpers = require("tests.helpers")
 local with_manager = require("tests.unit.metrics.engine.journal.manager_fixture")
 
-local SLOTS = { "metrics.engine.reader.export", "metrics.engine.reader.ledger_replay", "metrics.engine.reader.rebuild_snapshot",
+local SLOTS = { "metrics.engine.reader.export", "metrics.adapters.private_copies", "metrics.engine.reader.ledger_replay", "metrics.engine.reader.rebuild_snapshot",
 	"platform.system.power_source", "metrics.engine.journal.ingest_trace" }
 
 local LEVELS = { "debug", "info", "warn", "error", "done", "success" }

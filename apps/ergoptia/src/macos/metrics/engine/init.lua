@@ -2510,6 +2510,7 @@ function M.start(script_control)
 			end
 	
 			CoreState.is_enabled = true
+			require("metrics.adapters.private_copies").set_off(false)
 			Logger.success(LOG, "Keystats engine started.")
 		end, debug.traceback)
 		if not acquired then
@@ -2578,6 +2579,10 @@ end
 --- Halts all tracking, stops all timers and watchers, and flushes the buffer.
 --- Idempotent: calling it while not running is a no-op.
 function M.stop()
+	-- Metrics that are off save no copy of the history and keep no half-written one
+	local PrivateCopies = require("metrics.adapters.private_copies")
+	PrivateCopies.set_off(true)
+	PrivateCopies.remove_leftovers()
 	return _physical_lifecycle.run("stop", function()
 		local was_enabled = CoreState.is_enabled
 		if was_enabled then Logger.start(LOG, "Stopping keystats engine…") end

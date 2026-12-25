@@ -125,8 +125,9 @@ end
 helpers.describe("a dashboard Purge", function()
 	for _, case in ipairs({
 		{ "succeeds once its tombstone is stored", true, true, "success Metrics purge done." },
-		{ "fails when the saved Studio read stays", true, false,
-			"error Metrics purge applied, but the saved" },
+		-- The store is purged whatever stays behind: the page must drop its data
+		{ "answers purged and reports a saved read that stays", true, false,
+			"error A copy of the purged history could not be removed", true },
 		{ "is refused when the ingest settles without it", false, true,
 			"error Metrics purge refused; the store is unchanged." },
 	}) do
@@ -136,7 +137,9 @@ helpers.describe("a dashboard Purge", function()
 				world.rows[TOMBSTONE] = case[2] and { {} } or nil
 				local replies = {}
 				helpers.assert_eq(request(manager, "purge", replies), true)
-				helpers.assert_eq(replies, { { case[2] and case[3] } })
+				local purged = case[5]
+				if purged == nil then purged = case[2] and case[3] end
+				helpers.assert_eq(replies, { { purged } })
 				helpers.assert_eq(world.appended[1].action, "metrics_purge")
 				helpers.assert_true(logged(world, case[4]) ~= nil, case[4])
 			end)
