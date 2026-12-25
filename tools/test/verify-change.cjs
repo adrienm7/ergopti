@@ -57,6 +57,7 @@ const Verdict = require('./lib/change-verdict.cjs');
 const Impact = require('../ci/change-impact.cjs');
 const { GATE_REQUIRES, missingPrerequisites } = require('./lib/host-prerequisites.cjs');
 const WineGate = require('./lib/wine-gate.cjs');
+const { nearestAhkTests } = require('./lib/nearest-ahk-tests.cjs');
 const { sourceBoundEnvironment } = require('./lib/source-bound-gates.cjs');
 const { INTERRUPTED_EXIT, wasInterrupted } = require('./lib/gate-interruption.cjs');
 const commitScopes = require('../lib/commit-scopes.cjs');
@@ -1841,6 +1842,8 @@ function main() {
 	}
 
 	const changeGates = selectGates(files, { changedText: diffTextReader(range) });
+	const suite = changeGates.get('ahk-suite');
+	if (suite?.files) suite.files = nearestAhkTests(suite.files, range);
 	let gates = all
 		? omitCoveredGates(new Map(Object.keys(GATE_COMMANDS).map((gate) => [gate, {}])))
 		: changeGates;
