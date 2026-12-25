@@ -129,7 +129,7 @@ rebuild_cache()
 --- @param s string The input string.
 --- @return string The first UTF-8 character, or "" when s is empty.
 local function first_codepoint(s)
-	if type(s) ~= "string" or s == "" then return "" end
+	if type(s) ~= "string" then return "" end
 	local ok, off = pcall(utf8_lib.offset, s, 2)
 	if ok and off then return s:sub(1, off - 1) end
 	return s:sub(1, 1)
@@ -146,7 +146,7 @@ end
 --- @param s string The input string.
 --- @return string The last UTF-8 character, or "" when s is empty.
 local function last_codepoint(s)
-	if type(s) ~= "string" or s == "" then return "" end
+	if type(s) ~= "string" then return "" end
 	local ok, len = pcall(utf8_lib.len, s)
 	if not ok or not len or len < 1 then return s:sub(-1) end
 	local ok_off, off = pcall(utf8_lib.offset, s, len)
@@ -247,7 +247,7 @@ function M.set_terminators_enabled(changes)
 	for key, enabled in pairs(_enabled) do candidate[key] = enabled end
 	local count = 0
 	for key, enabled in pairs(changes) do
-		if type(key) ~= "string" or key == "" or _enabled[key] == nil then
+		if _enabled[key] == nil then
 			Logger.error(LOG, "set_terminators_enabled: unknown terminator key '%s'.", tostring(key))
 			return false
 		end
@@ -293,7 +293,7 @@ function M.set_terminators_consume(changes)
 	local candidate = {}
 	for key, consumed in pairs(_consume) do candidate[key] = consumed end
 	for key, consumed in pairs(changes) do
-		if type(key) ~= "string" or key == "" or _consume[key] == nil or custom[key] then
+		if _consume[key] == nil or custom[key] then
 			Logger.error(LOG, "set_terminators_consume: '%s' is not a built-in terminator key.", tostring(key))
 			return false
 		end
@@ -304,15 +304,15 @@ function M.set_terminators_consume(changes)
 		end
 		candidate[key] = consumed
 	end
-	local ok, chars_set, consume_set = xpcall(function()
+	-- Which characters terminate stays as it was: nothing is enabled or disabled here.
+	local ok, chars_or_err, consume_set = xpcall(function()
 		return build_cache(_enabled, candidate)
 	end, debug.traceback)
 	if not ok then
-		Logger.error(LOG, "set_terminators_consume: cache rebuild refused — %s.", tostring(chars_set))
+		Logger.error(LOG, "set_terminators_consume: cache rebuild refused — %s.", tostring(chars_or_err))
 		return false
 	end
 	_consume = candidate
-	_chars_set = chars_set
 	_consume_set = consume_set
 	return true
 end
@@ -359,7 +359,7 @@ end
 --- @return boolean valid
 --- @return string|nil reason Stable refusal reason.
 function M.validate_character(char)
-	if type(char) ~= "string" or char == "" then return false, "invalid_character" end
+	if type(char) ~= "string" then return false, "invalid_character" end
 	local ok, length = pcall(utf8_lib.len, char)
 	if not ok or length ~= 1 then return false, "invalid_character" end
 	return true
