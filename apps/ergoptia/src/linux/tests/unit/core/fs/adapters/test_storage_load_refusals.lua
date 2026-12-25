@@ -141,6 +141,38 @@ helpers.describe("storage load: a malformed store", function()
 	end)
 end)
 
+helpers.describe("storage load: a malformed store beside names that cannot be opened", function()
+	--- Loads a malformed store whose first recovery name is held by something.
+	--- @param hold function Receives the path to hold.
+	--- @param free function Undoes what would stop the removal of the folder.
+	local function assert_passed_over(hold, free)
+		with_store("broken", function(storage, _, path, _, _, read)
+			local held = path .. ".corrupt"
+			hold(held)
+			local ok, err = pcall(function()
+				helpers.assert_eq(first_read(storage), "d")
+				helpers.assert_eq(storage.recovery_status(), { reason = "invalid_json", path = held .. ".1", preserved = true })
+				helpers.assert_eq(read(held .. ".1"), "broken")
+				helpers.assert_eq({ storage.set("a", 1), read(path) }, { true, '{"a":1}' })
+			end)
+			free(held)
+			if not ok then error(err, 0) end
+		end)
+	end
+
+	helpers.it("passes over a socket, whose opening is refused, and keeps saving settings", function()
+		local uv = require("luv")
+		local socket = uv.new_pipe(false)
+		assert_passed_over(function(held) assert(uv.pipe_bind(socket, held)) end,
+			function() uv.close(socket); uv.run("nowait") end)
+	end)
+
+	helpers.it("passes over a folder its owner cannot read, and keeps saving settings", function()
+		local uv = require("luv")
+		assert_passed_over(function(held) assert(uv.fs_mkdir(held, 0)) end, function(held) assert(uv.fs_chmod(held, 448)) end)
+	end)
+end)
+
 helpers.describe("storage load: a malformed store that another writer disturbs", function()
 	helpers.it("looks for another name when a writer takes the chosen one first", function()
 		with_store("broken", function(storage, _, path, _, write, read)

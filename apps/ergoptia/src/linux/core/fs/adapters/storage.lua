@@ -176,9 +176,11 @@ local function _next_recovery_path()
 	local candidate = _CORRUPT_PATH
 	local suffix = 0
 	while true do
-		-- Opening is not an existence probe: a dangling link looks absent. Skip any
-		-- link without following it; the descriptor below classifies the rest.
-		local query = "if test -L " .. Shell.quote(candidate) .. "; then printf special; else printf ordinary; fi"
+		-- Opening is not an existence probe: a dangling link looks absent, and a
+		-- socket or an unreadable folder refuses to open: skip these taken names.
+		-- A regular file that refuses to open stays a refusal.
+		local path = Shell.quote(candidate)
+		local query = ("if test -L %s || { test -e %s && test ! -f %s; }; then printf special; else printf ordinary; fi"):format(path, path, path)
 		local queried, inspected, kind = pcall(Shell.exec_checked, query)
 		if not queried or inspected ~= true or (kind ~= "special" and kind ~= "ordinary") then return nil end
 		if kind == "ordinary" then
