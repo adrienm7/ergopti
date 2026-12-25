@@ -108,6 +108,15 @@ _KRC_SnapshotHoldsTheRow(Home) {
 }
 Test("Ledger rows: a detached row holds everything once (row-cuts)", JournalHome_Run.Bind(_KRC_SnapshotHoldsTheRow))
 
+_KRC_RowIsDatedOnce(Home) {
+	_KRC_Reset()
+	KL_LedgerRowBeforePush(100, "2026-12-21 10:00:00.000")
+	Keystats.buffer_events := [["a", 70, Map()]]
+	KL_LedgerRowBeforePush(100, "2026-12-21 10:00:01.000")
+	AssertEqual("2026-12-21 10:00:00.000", Keystats.row_opened_at, "a row keeps the time of its first key")
+}
+Test("Ledger rows: a row is dated by its first key (row-cuts)", JournalHome_Run.Bind(_KRC_RowIsDatedOnce))
+
 _KRC_PointerRows(Home) {
 	for Name, Field in Map("session_clicks", "Clicks", "session_scrolls", "Scrolls", "mouse_distance", "Distance") {
 		_KRC_Reset()
@@ -120,6 +129,9 @@ _KRC_PointerRows(Home) {
 		AssertTrue(StrCompare(Row.OpenedAt, Before) >= 0 && StrLen(Row.OpenedAt) = StrLen(Before),
 			"a row without a key is dated when it is taken")
 	}
+	_KRC_Reset()
+	Keystats.buffer_events := [["a", 70, Map()]]
+	AssertEqual(70, _KL_DetachBufferSnapshot().Pause, "the pause before a single key")
 }
 Test("Ledger rows: a click, a scroll or a move alone is a row (row-cuts)", JournalHome_Run.Bind(_KRC_PointerRows))
 

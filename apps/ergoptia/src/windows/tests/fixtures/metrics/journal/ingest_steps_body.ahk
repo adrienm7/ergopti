@@ -32,6 +32,15 @@ Answered(Result) => Result["ok"] . Result["eof"] . " " . Result.Get("reason", "n
 ; ==========================
 ; ==========================
 
+; Before anyone said that a driver follows, this one stores its own events.
+Case_NobodyFollows() {
+	KL_SaveState()
+	Same(false, KL_NextDriverIngests())
+	KL_LetNextDriverIngest(true)
+	Same(true, KL_NextDriverIngests())
+	KL_LetNextDriverIngest(false)
+}
+
 Case_TellsTheDashboards() {
 	Before := A_TickCount
 	Same("11 none", Answered(Pass()))
@@ -226,7 +235,7 @@ Case_RefusedFlushUncut() {
 	Same("11 none", Answered(KL_IngestOnce(true)))
 }
 
-Child_Main([Case_TellsTheDashboards, Case_WarmUpRefused, Case_WritesOneBatch, Case_WaitsForTheRewrite, Case_RefusedBeforeAnyRepair, Case_StoresWhatWaited, Case_OtherDay,
+Child_Main([Case_NobodyFollows, Case_TellsTheDashboards, Case_WarmUpRefused, Case_WritesOneBatch, Case_WaitsForTheRewrite, Case_RefusedBeforeAnyRepair, Case_StoresWhatWaited, Case_OtherDay,
 	
 	Case_UnreadableWriter, Case_RefusedRow, Case_RefusedRowLogged, Case_RefusedRowUncut, Case_RefusedFlush,
 	Case_RefusedFlushUncut])

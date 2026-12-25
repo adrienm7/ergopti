@@ -14,7 +14,7 @@
 #Include ../../../../support/metrics/refusal.ahk
 
 Test("Journal ingestion: each step of a pass, and a file that fails between two (journal-state-edges)",
-	ChildCases_Run.Bind("journal\ingest_steps_body.ahk", 13))
+	ChildCases_Run.Bind("journal\ingest_steps_body.ahk", 14))
 
 _KSE_Write(Text) {
 	FileOpen(Keystats.state_json_path, "w", "UTF-8-RAW").Write(Text)
@@ -99,6 +99,10 @@ _KSE_Reading(Home) {
 		AssertEqual(A_Index = 1 ? 0 : 5, Refused["offset"])
 	}
 	AssertFalse(IsObject(_KL_JournalOwnerFor()._Token), "the journal is given back")
+	Keystats.next_event_id := 0x7FFFFFFFFFFFFFFE
+	AssertEqual(0x7FFFFFFFFFFFFFFE, KL_AllocEventId())
+	AssertRefused("ValueError", "capacity is exhausted", KL_AllocEventId)
+	AssertEqual(0x7FFFFFFFFFFFFFFF, Keystats.next_event_id, "the last number is not given")
 	for Count in [-1, 2, "1"]
 		AssertRefused("ValueError", "entry count", _KL_IngestRequeueUnwritten.Bind([1], Count))
 }
