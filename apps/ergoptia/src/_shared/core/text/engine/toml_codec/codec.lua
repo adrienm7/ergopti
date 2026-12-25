@@ -319,77 +319,50 @@ end
 -- Sentinel returned by coerce_value on parse failure; propagated to M.decode.
 local PARSE_ERROR = {}
 
+--- Finds the end of the string opened at `index`, one-line or multiline.
+--- @param text string Source holding the string.
+--- @param index number Index of its first quote.
+--- @return number|nil next_index Index after its closing quotes, nil when it never closes.
+local function string_end(text, index)
+	local quote, triple = text:sub(index, index), text:sub(index, index + 2)
+	local multiline = triple == '"""' or triple == "'''"
+	-- Only a basic string has escapes.
+	local stops = quote == '"' and '[\\"]' or "'"
+	index = text:find(stops, index + (multiline and 3 or 1))
+	while index do
+		local step = 1
+		if text:sub(index, index) == "\\" then step = 2
+		elseif not multiline then return index + 1
+		elseif text:sub(index, index + 2) == triple then return RecordScanner.closing_quote_end(text, index) end
+		index = text:find(stops, index + step)
+	end
+	return nil
+end
+
 --- Removes comments only when they occur outside every TOML string form.
 --- Newlines are preserved so multiline-string and array coercion retain their
 --- record structure.
 --- @param source string Complete value or physical line.
 --- @return string uncommented
 local function strip_comments(source)
-	-- Every state copies its characters verbatim and only `#` removes any, so a
-	-- source without one is returned as it is.
-	if not source:find("#", 1, true) then return source end
-	local out = {}
-	local quote = nil
-	local index = 1
-	while index <= #source do
-		-- A run of characters no state reacts to is copied in one slice; the
-		-- stop sets are exactly the characters each branch below acts on.
-		local stop = nil
-		if quote == nil then stop = source:find("[\"'#]", index)
-		elseif quote == '"' then stop = source:find('[\\"]', index)
-		elseif quote == "'" then stop = source:find("'", index, true) end
-		if quote == nil or quote == '"' or quote == "'" then
-			local run_end = (stop or (#source + 1)) - 1
-			if run_end >= index then
-				out[#out + 1] = source:sub(index, run_end)
-				index = run_end + 1
-				if index > #source then break end
-			end
+	-- Only `#` removes any character, so a source without one is returned as it is.
+	if not source:find("#") then return source end
+	local out, kept = {}, 1
+	local index = source:find("[\"'#]")
+	while index do
+		if source:sub(index, index) == "#" then
+			out[#out + 1] = source:sub(kept, index - 1)
+			index = source:find("\n", index)
+			if index == nil then return table.concat(out) end
+			kept = index
+		else
+			index = string_end(source, index)
+			-- A string that never closes owns the rest of the text.
+			if index == nil then break end
 		end
-		local char = source:sub(index, index)
-		local triple = source:sub(index, index + 2)
-		if quote == '"""' or quote == "'''" then
-			if quote == '"""' and char == "\\" then
-				out[#out + 1] = source:sub(index, math.min(index + 1, #source))
-				index = index + 2
-			elseif triple == quote then
-				local finish = RecordScanner.closing_quote_end(source, index)
-				out[#out + 1] = source:sub(index, finish - 1)
-				quote = nil
-				index = finish
-			else
-				out[#out + 1] = char
-				index = index + 1
-			end
-		elseif quote == '"' then
-			out[#out + 1] = char
-			if char == "\\" then
-				if index < #source then out[#out + 1] = source:sub(index + 1, index + 1) end
-				index = index + 2
-			elseif char == '"' then
-				quote = nil
-				index = index + 1
-			end
-		elseif quote == "'" then
-			out[#out + 1] = char
-			if char == "'" then quote = nil end
-			index = index + 1
-		elseif triple == '"""' or triple == "'''" then
-			quote = triple
-			out[#out + 1] = triple
-			index = index + 3
-		elseif char == '"' or char == "'" then
-			quote = char
-			out[#out + 1] = char
-			index = index + 1
-		elseif char == "#" then
-			local newline = source:find("\n", index + 1, true)
-			if not newline then break end
-			out[#out + 1] = "\n"
-			index = newline + 1
-		end
+		index = source:find("[\"'#]", index)
 	end
-	return table.concat(out)
+	return table.concat(out) .. source:sub(kept)
 end
 
 --- Removes the comment of one physical line without treating quoted hashes as comments.
@@ -409,99 +382,36 @@ end
 --- @return table|nil fragments
 local function split_top_level_commas(body, with_spans)
 	local fragments, spans = {}, with_spans and {} or nil
-	local first = 1
-	local current = {}
-	local quote = nil
-	local depth = 0
-	local index = 1
-	local plain_stop = with_spans and "[\"'%[%]{},#]" or "[\"'%[%]{},]"
-	-- No delimiter, quote or comment at all: the body is the single fragment.
-	if not body:find(plain_stop) then
-		if #body > 0 then
-			fragments[1] = body
-			if spans then spans[1] = { first = 1, last = #body } end
-		end
-		return fragments, spans
+	local function add(first, last)
+		fragments[#fragments + 1] = body:sub(first, last)
+		if spans then spans[#spans + 1] = { first = first, last = last } end
 	end
-	while index <= #body do
-		-- Plain runs are appended in one slice (see strip_comments).
-		local stop = nil
-		if quote == nil then stop = body:find(plain_stop, index)
-		elseif quote == '"' then stop = body:find('[\\"]', index)
-		elseif quote == "'" then stop = body:find("'", index, true) end
-		if quote == nil or quote == '"' or quote == "'" then
-			local run_end = (stop or (#body + 1)) - 1
-			if run_end >= index then
-				current[#current + 1] = body:sub(index, run_end)
-				index = run_end + 1
-				if index > #body then break end
-			end
-		end
+	-- A body read for its spans still holds its comments.
+	local stops = with_spans and "[\"'%[%]{},#]" or "[\"'%[%]{},]"
+	local first, depth = 1, 0
+	local index = body:find(stops)
+	while index do
 		local char = body:sub(index, index)
-		local triple = body:sub(index, index + 2)
-		if quote == '"""' or quote == "'''" then
-			if quote == '"""' and char == "\\" then
-				current[#current + 1] = body:sub(index, math.min(index + 1, #body))
-				index = index + 2
-			elseif triple == quote then
-				local finish = RecordScanner.closing_quote_end(body, index)
-				current[#current + 1] = body:sub(index, finish - 1)
-				quote = nil
-				index = finish
-			else
-				current[#current + 1] = char
-				index = index + 1
-			end
-		elseif quote == '"' then
-			current[#current + 1] = char
-			if char == "\\" then
-				if index < #body then current[#current + 1] = body:sub(index + 1, index + 1) end
-				index = index + 2
-			elseif char == '"' then
-				quote = nil
-				index = index + 1
-			end
-		elseif quote == "'" then
-			current[#current + 1] = char
-			if char == "'" then quote = nil end
-			index = index + 1
-		elseif triple == '"""' or triple == "'''" then
-			quote = triple
-			current[#current + 1] = triple
-			index = index + 3
-		elseif char == '"' or char == "'" then
-			quote = char
-			current[#current + 1] = char
-			index = index + 1
+		local following = index + 1
+		if char == '"' or char == "'" then
+			following = string_end(body, index)
+			if following == nil then return nil end
 		elseif char == "[" or char == "{" then
 			depth = depth + 1
-			current[#current + 1] = char
-			index = index + 1
 		elseif char == "]" or char == "}" then
 			depth = depth - 1
 			if depth < 0 then return nil end
-			current[#current + 1] = char
-			index = index + 1
-		elseif with_spans and char == "#" then
-			local finish = body:find("[\r\n]", index) or (#body + 1)
-			current[#current + 1] = body:sub(index, finish - 1)
-			index = finish
-		elseif char == "," and depth == 0 then
-			fragments[#fragments + 1] = table.concat(current)
-			if spans then spans[#spans + 1] = { first = first, last = index - 1 } end
-			first = index + 1
-			current = {}
-			index = index + 1
-		else
-			current[#current + 1] = char
-			index = index + 1
+		elseif char == "#" then
+			following = body:find("[\r\n]", index)
+			if following == nil then break end
+		elseif depth == 0 then
+			add(first, index - 1)
+			first = following
 		end
+		index = body:find(stops, following)
 	end
-	if quote ~= nil or depth ~= 0 then return nil end
-	if #current > 0 then
-		fragments[#fragments + 1] = table.concat(current)
-		if spans then spans[#spans + 1] = { first = first, last = #body } end
-	end
+	if depth ~= 0 then return nil end
+	if first <= #body then add(first, #body) end
 	return fragments, spans
 end
 
