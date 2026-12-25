@@ -24,9 +24,7 @@
 	z-index: 100;
 }
 
-/* The row is a box of its own, not the header: Orca 51 joins the children of a
-   flex landmark into one line and puts its cursor back on the title, so its
-   « next landmark » never left the tabs. */
+/* A box in the header: Orca never leaves the tabs of a flex landmark. */
 .page-top-row {
 	align-items: center;
 	display: flex;
