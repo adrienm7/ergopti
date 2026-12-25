@@ -4,20 +4,20 @@
 		{
 			"lane": "linux",
 			"mutate": [
-				"packages/features/hotstrings/src/common/**/*.lua",
+				"{hotstrings}/src/common/**/*.lua",
 				"{ergoptia.shared}/hotstrings/engine/catalogue/personal_files.lua"
 			]
 		},
 		{
 			"lane": "macos",
 			"mutate": [
-				"packages/features/hotstrings/src/common/**/*.lua",
+				"{hotstrings}/src/common/**/*.lua",
 				"{ergoptia.shared}/hotstrings/engine/catalogue/personal_files.lua"
 			]
 		},
 		{
 			"lane": "node",
-			"mutate": ["packages/features/hotstrings/src/web/**/*.js"]
+			"mutate": ["{hotstrings}/src/web/**/*.js"]
 		}
 	],
 	"equivalents": []

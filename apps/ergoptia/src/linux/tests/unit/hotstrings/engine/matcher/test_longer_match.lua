@@ -68,6 +68,11 @@ helpers.describe("shared.longer_match: what can still be typed over a completed 
 		helpers.assert_eq(expected({ ab, twin }, ab, "ab", 2, true), false)
 	end)
 
+end)
+
+helpers.describe("shared.longer_match: which longer entry is still open", function()
+	local ab, abc = entry("ab"), entry("abc")
+
 	helpers.it("still waits for the end character of an entry typed whole", function()
 		local waiting = entry("abc", { auto_expand = false })
 		helpers.assert_eq(expected({ ab, waiting }, ab, "abc", 3, true), true)
