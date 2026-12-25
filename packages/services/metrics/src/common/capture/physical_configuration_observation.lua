@@ -123,8 +123,8 @@ function M.new(capacity, clock, receive, on_refused, identity)
 			snapshot.kind, snapshot.revision, snapshot.at = "physical_configuration", revision + 1, observed_ns
 			return snapshot
 		end)
-		if not ok then return refuse(tostring(record)) end
-		if not active then return false, "Physical configuration subscription was revoked" end
+		if not ok then publishing = false; return refuse(tostring(record)) end
+		if not active then publishing = false; return false, "Physical configuration subscription was revoked" end
 		local observed_ns = record.at
 		local delivered, accepted = pcall(receive, record)
 		publishing = false

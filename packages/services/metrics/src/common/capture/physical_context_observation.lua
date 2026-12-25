@@ -45,9 +45,9 @@ function M.new(capacity, clock, receive, on_refused, correlated, identity)
 		local ok, observed = pcall(clock)
 		if not ok or not integral(observed)
 			or (previous and observed <= previous) then
-			return channel.refuse("Invalid or unordered native context clock")
+			dispatching = false; return channel.refuse("Invalid or unordered native context clock")
 		end
-		if not active then return false, "Physical context subscription was revoked" end
+		if not active then dispatching = false; return false, "Physical context subscription was revoked" end
 		local record = { kind = "physical_context", revision = revision + 1, at = observed,
 			source = source, stage = stage, complete = false, allowed = false }
 		if correlated then record.fields_complete, record.correlated = false, false end
@@ -71,6 +71,7 @@ function M.new(capacity, clock, receive, on_refused, correlated, identity)
 
 	--- Denies before a writer enters its native multi-field transaction.
 	function channel.begin(source)
+		if not active then return nil end
 		if pending or dispatching then channel.refuse("Physical context writer reentered"); return nil end
 		local ticket = { source = source }; pending = ticket
 		-- Native window identity belongs to this writer, never to a prior completion.
@@ -90,12 +91,16 @@ function M.new(capacity, clock, receive, on_refused, correlated, identity)
 
 	--- Retains the app PID actually supplied by a conclusive native app writer.
 	function channel.mark_app_pid(ticket, pid)
-		if channel.owns(ticket) then app_pid = pid end
+		if correlated and channel.owns(ticket) then
+			app_pid = integral(pid) and pid > 0 and pid or nil
+		end
 	end
 
 	--- Records a native identity only for the current correlated writer generation.
 	function channel.mark_window_pid(ticket, pid)
-		if channel.owns(ticket) then window_pid = pid end
+		if correlated and channel.owns(ticket) then
+			window_pid = integral(pid) and pid > 0 and pid or nil
+		end
 	end
 
 	--- Records only evidence supplied by the exact current native transaction.
@@ -123,11 +128,12 @@ function M.new(capacity, clock, receive, on_refused, correlated, identity)
 			if decision.complete then
 				local ok, allowed = pcall(may_persist)
 				if not ok or type(allowed) ~= "boolean" then return channel.refuse("Physical persistence predicate failed") end
+				if not active or not rawequal(pending, ticket) then return false end
 				decision.allowed = allowed
 			end
 		end
 		local accepted = publish(ticket.source, decision and decision.complete and "complete" or "incomplete", decision)
-		pending = nil
+		if rawequal(pending, ticket) then pending = nil end
 		return accepted
 	end
 
