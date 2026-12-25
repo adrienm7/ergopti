@@ -106,9 +106,9 @@ local KEYBOARD_DEFAULTS = { "/etc/default/keyboard", "/etc/vconsole.conf" }
 local MIN_PLAUSIBLE_ENTRIES = 60
 
 -- char → { keycode = integer, level = integer, mods = table }. nil until built.
-local _table = nil
 local _cohort = nil
-local _refresh_epoch = 0
+-- A new table at each resolution: a reading compares it to the one it began in.
+local _refresh_epoch = {}
 local _selection_override = nil
 local _plan_receipts = setmetatable({}, { __mode = "k" })
 
@@ -175,7 +175,7 @@ local function current_cohort(cached)
 		local ok, current = pcall(cohort.check, cohort.receipt, cached)
 		if not ok or current ~= true then return refuse() end
 	end
-	if _cohort ~= cohort or _table ~= cohort.built then return refuse() end
+	if _cohort ~= cohort then return refuse() end
 	return cohort
 end
 
@@ -185,7 +185,6 @@ end
 local function publish(built, receipt)
 	local owned = {}
 	for char, row in pairs(built) do owned[char] = copy_step(row) end
-	_table = owned
 	_cohort = { built = owned, receipt = receipt, check = inverse_current }
 end
 
@@ -229,7 +228,7 @@ local function typing_cohort()
 		return rawequal(package.loaded["layouts.adapters.keyboard_layout"], M)
 			and rawequal(_cohort, previous) and _refresh_epoch == epoch and _source == source
 			and rawequal(_base, base) and _selection_override == selection
-			and previous ~= nil and rawequal(_table, previous.built)
+			and previous ~= nil
 			and rawequal(package.loaded["layouts.adapters.xkb_capture"], XkbCapture)
 			and rawequal(package.loaded["core.ui.engine.display_server"], DisplayServer)
 			and rawequal(DisplayServer.is_x11, retarget_is_x11)
@@ -239,8 +238,8 @@ local function typing_cohort()
 	local called, result = pcall(function()
 		local current = current_cohort()
 		if current then return current end
-		if not selection_current() or not previous.revoked or not previous.receipt
-			or selection ~= nil or source == "override" or type(inverse_retarget) ~= "function" then return nil end
+		-- Only a native receipt is ever revoked; an override stays the user's choice.
+		if not selection_current() or selection ~= nil then return nil end
 		if not retarget_is_x11() or not selection_current() then return nil end
 		local built, _, receipt = inverse_retarget(previous.receipt)
 		if not selection_current() or type(built) ~= "table" or getmetatable(built) ~= nil or not receipt then return nil end
@@ -336,7 +335,7 @@ end
 --- @return string|nil problem Why the desktop could not answer.
 local function desktop_active_group(source)
 	if source == "override" or not DisplayServer.is_wayland() or not DisplayServer.desktop_is("kde") then
-		return nil, nil
+		return nil
 	end
 	if not Shell.has_command("gdbus") then return nil, "gdbus is not installed" end
 	local ok, out = Shell.exec_checked(SystemCommands.fill(KDE_ACTIVE_LAYOUT))
@@ -356,7 +355,7 @@ local function dump_keymap()
 	-- commands below remain the route when the native libraries are absent.
 	if DisplayServer.is_x11() then
 		local text, reason = require("layouts.adapters.xkb_source_probe").dump_keymap()
-		if text and text:find("xkb_keymap", 1, true) then return text, NATIVE_X11_DUMP end
+		if text and text:find("xkb_keymap") then return text, NATIVE_X11_DUMP end
 		Logger.debug(LOG, "In-process X11 keymap dump unavailable (%s); trying the dump tools.", tostring(reason))
 	end
 	local candidates = {}
@@ -369,13 +368,13 @@ local function dump_keymap()
 		candidates[#candidates + 1] = X11_FALLBACK
 	else
 		-- No display server means no keymap to read and nothing to type into.
-		return nil, nil
+		return nil
 	end
 
 	for _, candidate in ipairs(candidates) do
 		local cmd = SystemCommands.fill(candidate)
 		local ok, out = Shell.exec_checked(cmd)
-		if ok and out:find("xkb_keymap", 1, true) then
+		if ok and out:find("xkb_keymap") then
 			return out, cmd
 		end
 	end
@@ -384,13 +383,13 @@ local function dump_keymap()
 	if desc then
 		local cmd = XkbRmlvo.compile_command(desc)
 		local ok, out = Shell.exec_checked(cmd)
-		if ok and out:find("xkb_keymap", 1, true) then
+		if ok and out:find("xkb_keymap") then
 			return out, cmd .. " (layout names from " .. desc.source .. ")"
 		end
 		Logger.warn(LOG, "Compiling the session layout (%s from %s) produced no keymap.",
 			desc.layout, desc.source)
 	end
-	return nil, nil
+	return nil
 end
 
 --- Reads a user-supplied keymap file, when one is configured.
@@ -427,7 +426,7 @@ end
 --- @return table char → { keycode, level, mods }, and the count.
 function M.build(text, group)
 	local built = {}
-	local entries = XkbKeymap.parse(text or "", group)
+	local entries = XkbKeymap.parse(text, group)
 
 	for _, entry in ipairs(entries) do
 		local char = Keysym.to_char(entry.keysym)
@@ -435,8 +434,10 @@ function M.build(text, group)
 			local existing = built[char]
 			-- Lowest level wins. Every extra level is a synthetic modifier held
 			-- across the keystroke, and a modifier is the thing that stays stuck
-			-- when an injection is interrupted.
-			if not existing or entry.level < existing.level then
+			-- when an injection is interrupted. The lowest key settles a tie, as in
+			-- the native table.
+			if not existing or entry.level < existing.level
+				or entry.level == existing.level and entry.keycode < existing.keycode then
 				built[char] = {
 					keycode = entry.keycode,
 					level   = entry.level,
@@ -487,12 +488,12 @@ function M.publish_current_capture(override_path)
 	local ok, built, reason, receipt = pcall(inverse_republish, cohort.receipt, require_source)
 	if not same_selection() then return false end
 	if not ok or not built or not receipt then
-		_table, _cohort = nil, nil
-		Logger.error(LOG, "Current capture inverse publication refused — %s.", tostring(ok and reason or built))
+		_cohort = nil
+		Logger.error(LOG, "Current capture inverse publication refused — %s, %s.", tostring(reason), tostring(built))
 		return false
 	end
 	local count = TableUtil.count(built)
-	if count < MIN_PLAUSIBLE_ENTRIES then _table, _cohort = nil, nil; return false end
+	if count < MIN_PLAUSIBLE_ENTRIES then _cohort = nil; return false end
 	local checked, current = pcall(inverse_current, receipt)
 	if not checked or current ~= true or not same_selection() then return false end
 	Logger.success(LOG, "Current capture inverse published: %d typable character(s).", count)
@@ -509,9 +510,10 @@ end
 --- @return boolean True when a usable table is loaded.
 function M.refresh(override_path)
 	_selection_override = override_path
-	_refresh_epoch = _refresh_epoch + 1
-	local epoch = _refresh_epoch
-	_table, _base, _cohort, _layout_name, _renewed_group = nil, nil, nil, nil, nil
+	local epoch = {}
+	_refresh_epoch = epoch
+	-- Nothing is published before the end: each refusal below leaves no layout.
+	_base, _cohort, _layout_name, _renewed_group = nil, nil, nil, nil
 	Logger.start(LOG, "Resolving the active keyboard layout…")
 
 	local text, source = read_override(override_path), "override"
@@ -519,7 +521,6 @@ function M.refresh(override_path)
 	if not text then text, source = dump_keymap() end
 
 	if not text then
-		if _refresh_epoch == epoch then _table, _base, _cohort = nil, nil, nil end
 		if not _reported_absent then
 			_reported_absent = true
 			Logger.error(LOG,
@@ -539,7 +540,6 @@ function M.refresh(override_path)
 	local capture_ok, capture_err = XkbCapture.load(text)
 	if _refresh_epoch ~= epoch then return false end
 	if not capture_ok then
-		if _refresh_epoch == epoch then _table, _base, _cohort = nil, nil, nil end
 		Logger.error(LOG, "Active keymap cannot initialise XKB capture via %s — %s.",
 			tostring(source), tostring(capture_err))
 		return false
@@ -554,9 +554,8 @@ function M.refresh(override_path)
 		local selected, select_err = XkbCapture.select_group(desktop_group)
 		if _refresh_epoch ~= epoch then return false end
 		if not selected then
-			_table, _base, _cohort = nil, nil, nil
-			Logger.error(LOG, "The desktop's active layout %d cannot be followed via %s — %s.",
-				desktop_group + 1, tostring(source), tostring(select_err))
+			Logger.error(LOG, "The desktop's active layout (index %d) cannot be followed via %s — %s.",
+				desktop_group, tostring(source), tostring(select_err))
 			return false
 		end
 	end
@@ -571,7 +570,6 @@ function M.refresh(override_path)
 	local built, inverse_err, receipt = inverse_table(require_source)
 	if _refresh_epoch ~= epoch then return false end
 	if not built or not receipt then
-		if _refresh_epoch == epoch then _table, _cohort = nil, nil end
 		Logger.error(LOG, "Cannot enumerate the keymap via %s — %s.", tostring(source), tostring(inverse_err))
 		return false
 	end
@@ -580,7 +578,6 @@ function M.refresh(override_path)
 		-- A keymap that parsed to almost nothing is a parse failure wearing the
 		-- shape of a success, and the consequence is silent: every expansion
 		-- quietly reroutes to the clipboard and nobody knows why.
-		if _refresh_epoch == epoch then _table, _base, _cohort = nil, nil, nil end
 		Logger.error(LOG, "Keymap parsed to %d character(s) via %s — refusing it as a parse failure.",
 			count, tostring(source))
 		return false
@@ -590,7 +587,6 @@ function M.refresh(override_path)
 	-- layouts active, group 1's symbols would name another layout's keys.
 	local group, group_err = XkbCapture.inverse_receipt_group(receipt)
 	if not group then
-		if _refresh_epoch == epoch then _table, _base, _cohort = nil, nil, nil end
 		Logger.error(LOG, "Cannot read the active XKB group via %s — %s.", tostring(source), tostring(group_err))
 		return false
 	end
@@ -602,8 +598,8 @@ function M.refresh(override_path)
 	_source = source
 	publish_labels(text, group, base, names)
 	_reported_absent = false
-	Logger.success(LOG, "Layout resolved: \"%s\" (group %d of %d), %d typable character(s) via %s.",
-		_layout_name or "unnamed", group, math.max(TableUtil.count(names), group), count, tostring(source))
+	Logger.success(LOG, "Layout resolved: %s (group %d of %d), %d typable character(s) via %s.",
+		tostring(_layout_name), group, math.max(TableUtil.count(names), group), count, tostring(source))
 	return true
 end
 
@@ -700,9 +696,8 @@ end
 --- @return string|nil The untypable character; nil when the input is malformed.
 --- @return table|nil Opaque receipt retaining the exact cohort and plan.
 function M.plan(text)
-	if type(text) ~= "string" then return nil, nil end
 	-- A pattern walk can skip malformed bytes and falsely approve a partial plan.
-	if not Utf8.len(text) then return nil, nil end
+	if not Utf8.len(text) then return nil end
 	local cohort = typing_cohort()
 	if not cohort then return nil, text:sub(1, 1) end
 
@@ -748,7 +743,7 @@ end
 --- @return table evdev keycode → keysym name.
 function M.build_base(text, group)
 	local base = {}
-	for _, entry in ipairs(XkbKeymap.parse(text or "", group)) do
+	for _, entry in ipairs(XkbKeymap.parse(text, group)) do
 		if entry.level == 1 then base[entry.keycode] = entry.keysym end
 	end
 	return base
@@ -762,21 +757,20 @@ function M.base_symbol(keycode)
 	follow_renewed_group()
 	if not _base then return nil end
 	local keysym = _base[keycode]
-	if type(keysym) ~= "string" then return nil end
 	local dead = DEAD_SYMBOLS[keysym]
 	if dead then return { text = dead, dead = true } end
 	local char = Keysym.to_char(keysym)
-	if type(char) ~= "string" or char == "" or char:match("^%s+$") then return nil end
+	if type(char) ~= "string" or char:match("^%s*$") then return nil end
 	return { text = char, dead = false }
 end
 
 --- Test seam: loads both tables from a keymap dump, or clears them with nil.
 --- @param text string|nil
 function M._load_keymap_for_test(text)
-	_refresh_epoch = _refresh_epoch + 1
+	_refresh_epoch = {}
 	_renewed_group = nil
 	if text == nil then
-		_table, _base, _cohort = nil, nil, nil
+		_base, _cohort = nil, nil
 	else
 		publish(M.build(text), nil)
 		_base = M.build_base(text)
@@ -787,8 +781,8 @@ end
 --- Test seam: installs a table directly, bypassing the probe.
 --- @param built table|nil
 function M._set_table_for_test(built)
-	_refresh_epoch = _refresh_epoch + 1
-	if built then publish(built, nil) else _table, _cohort = nil, nil end
+	_refresh_epoch = {}
+	if built then publish(built, nil) else _cohort = nil end
 	_reported_absent = false
 end
 

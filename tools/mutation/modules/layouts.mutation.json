@@ -45,17 +45,24 @@
 		},
 		{
 			"file": "{ergoptia.linux}/layouts/adapters/keyboard_layout.lua",
-			"source": "local _refresh_epoch = 0",
-			"original": "0",
-			"replacement": "1",
-			"reason": "The epoch is only compared for equality with an earlier value of itself."
+			"source": "if not Shell.has_command(\"gdbus\") then return nil, \"gdbus is not installed\" end",
+			"original": "\"gdbus is not installed\"",
+			"replacement": "\"\"",
+			"reason": "The reason is only written in the warning that the active layout is unknown; log wording is not a contract."
 		},
 		{
 			"file": "{ergoptia.linux}/layouts/adapters/keyboard_layout.lua",
-			"source": "if _cohort ~= cohort or _table ~= cohort.built then return refuse() end",
-			"original": "refuse()",
-			"replacement": "nil",
-			"reason": "The cohort was just replaced, so no later reader reaches this one to see it marked revoked."
+			"source": "if index == nil then return nil, \"the KDE keyboard daemon did not report its active layout\" end",
+			"original": "\"the KDE keyboard daemon did not report its active layout\"",
+			"replacement": "\"\"",
+			"reason": "The reason is only written in the warning that the active layout is unknown; log wording is not a contract."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/keyboard_layout.lua",
+			"source": "or entry.level == existing.level and entry.keycode < existing.keycode then",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Two entries of one level and one key are the same entry: only their order in the comparison changes."
 		},
 		{
 			"file": "{ergoptia.linux}/layouts/adapters/xkb_capture.lua",
