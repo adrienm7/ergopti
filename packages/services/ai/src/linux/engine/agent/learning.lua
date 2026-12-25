@@ -183,7 +183,8 @@ function M.flush()
 	local text = Json.encode({ version = VERSION, apps = _map.apps })
 	local temp = path .. ".tmp"
 	local opened, fh, _, _, remove_owned, current_image = pcall(RegularFileWriter.open, temp, "wx")
-	if not opened or not fh then
+	if not opened or not fh or not text then
+		if opened and fh then pcall(fh.close, fh); remove_owned() end
 		Logger.error(LOG, "The agent's learning could not be written.")
 		return false
 	end

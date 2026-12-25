@@ -11,6 +11,7 @@ return {
 	"tests.unit.ai.engine.agent.test_connectors_handoff_behaviour",
 	"tests.unit.ai.engine.agent.test_connectors_tools_behaviour",
 	"tests.unit.ai.engine.agent.test_learning_behaviour",
+	"tests.unit.ai.engine.agent.test_learning_encoder_refusal",
 	"tests.unit.ai.engine.agent.test_learning_refusal_outcomes",
 	"tests.unit.ai.engine.context.test_context_log_outcomes",
 	"tests.unit.ai.engine.context.test_typing_context_ports_outcomes",
