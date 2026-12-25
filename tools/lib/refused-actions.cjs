@@ -15,7 +15,7 @@
 
 const repoPaths = require('./repo-paths.cjs');
 
-const OUTPUT = repoPaths.expand('{ergoptia.shared}/shortcuts/engine/actions/refused_actions.lua');
+const OUTPUT = repoPaths.expand('{actions}/_generated/common/refused_actions.lua');
 const LUA_PLATFORMS = ['hs', 'linux'];
 
 const luaQ = (text) => JSON.stringify(text);

@@ -89,6 +89,12 @@ command -v winepath >/dev/null || die "winepath is not on PATH; it ships with wi
 prefix="${WINEPREFIX:-$HOME/.wine}"
 [ -d "$prefix/drive_c" ] || die "WINEPREFIX $prefix is not initialised; run wineboot -i first"
 
+# Whether a file name is AutoHotkey's, in any case and in every language.
+is_autohotkey() {
+	local LC_ALL=C
+	[[ "${1,,}" == autohotkey*.exe ]]
+}
+
 # Another AutoHotkey in this prefix would be killed by #SingleInstance Force,
 # or would kill this run: both leave a truncated receipt that looks like a red.
 # Only argv[0] names the Windows image Wine runs; a launcher (this script, wine,
@@ -100,10 +106,7 @@ for proc in /proc/[0-9]*; do
 		continue
 	fi
 	image="${image##*[/\\]}"
-	case "${image,,}" in
-		autohotkey*.exe) ;;
-		*) continue ;;
-	esac
+	is_autohotkey "$image" || continue
 	other="$(tr '\0' '\n' <"$proc/environ" 2>/dev/null | sed -n 's/^WINEPREFIX=//p')"
 	if [ "${other:-$HOME/.wine}" = "$prefix" ]; then
 		die "AutoHotkey already runs in $prefix (pid ${proc#/proc/}); use another WINEPREFIX"

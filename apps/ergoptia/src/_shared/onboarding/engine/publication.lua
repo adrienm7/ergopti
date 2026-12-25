@@ -193,7 +193,11 @@ function M.new(options)
 		local called, committed, detail = pcall(function()
 			local read_ok, content, status, read_detail = pcall(read, path)
 			if not read_ok or not classified(content, status) or not provider_current() then
-				return false, tostring(read_ok and read_detail or content or "source capture refused")
+				-- Hosts log this detail, and a returned content is the user's private
+				-- configuration: only a read that raised answers its first value.
+				local refusal = read_detail
+				if not read_ok then refusal = content end
+				return false, tostring(refusal or "source capture refused")
 			end
 			local source = { status = status, content = content }
 			local write_ok, written, write_detail, published_content, receipt, candidate = pcall(write, path, rows, source)

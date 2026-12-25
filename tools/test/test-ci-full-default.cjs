@@ -28,13 +28,15 @@ function changed(rel, before, after) {
 		return { ...entry, text: entry.text.replace(before, () => after) };
 	});
 }
-// The macOS 26 launcher cell decides the Brew and Shortcuts deferrals where
-// its tests run and hands those two receipts to Build, which admits exactly
-// them for this source and republishes them byte for byte as release assets.
+// The macOS 26 launcher cell decides the Brew and Shortcuts deferrals where its tests
+// run and hands those two receipts to the Apple silicon verdict, which admits exactly
+// them for this source and republishes them byte for byte as release assets. Build
+// waits for no Apple silicon Mac, so it cannot.
+const RECEIPTS_CONDITION = "${{ inputs.release && steps.judge.outputs.receipts == 'true' }}";
 const NATIVE_HANDOFF = 'macos-native-qualification-${{ github.sha }}-${{ github.run_id }}';
 const NATIVE_RECEIPTS = ['stable-macos-brew-archive.json', 'stable-macos-shortcuts-discovery.json'];
 /**
- * Lists every way the launcher-to-Build receipt handoff breaks.
+ * Lists every way the launcher-to-verdict receipt handoff breaks.
  * @param {string} text ci-macos.yml.
  * @returns {string[]}
  */
@@ -43,13 +45,16 @@ function nativeReceiptHandoffProblems(text) {
 	const jobs = require('yaml').parse(text).jobs;
 	const named = (id, name) => (jobs[id]?.steps ?? []).filter((step) => step.name === name);
 	const e2e = jobs['e2e-hs']?.steps ?? [];
-	const build = jobs['package-macos']?.steps ?? [];
-	const hand = named('e2e-hs', 'Hand the source-bound native qualification receipts to Build');
+	const verdict = jobs['apple-ok']?.steps ?? [];
+	const hand = named(
+		'e2e-hs',
+		'Hand the source-bound native qualification receipts to the verdict'
+	);
 	if (
 		hand.length !== 1 ||
 		JSON.stringify(hand[0]) !==
 			JSON.stringify({
-				name: 'Hand the source-bound native qualification receipts to Build',
+				name: 'Hand the source-bound native qualification receipts to the verdict',
 				if: macRole.condition('launcher-native'),
 				uses: 'actions/upload-artifact@v4',
 				with: {
@@ -61,44 +66,44 @@ function nativeReceiptHandoffProblems(text) {
 				}
 			})
 	)
-		problems.push('the launcher cell hands exactly its two receipts to Build');
+		problems.push('the launcher cell hands exactly its two receipts to the verdict');
 	const issued = [
 		'Prepare scoped native qualification profile',
 		'Observe native Apple Shortcuts discovery'
 	].map((name) => e2e.indexOf(named('e2e-hs', name)[0]));
 	if (issued.some((at) => at < 0 || at >= e2e.indexOf(hand[0])))
 		problems.push('the receipts are handed over after the steps that issue them');
-	const receive = named('package-macos', 'Receive the source-bound native qualification receipts');
+	const receive = named('apple-ok', 'Receive the source-bound native qualification receipts');
 	if (
 		receive.length !== 1 ||
 		JSON.stringify(receive[0]) !==
 			JSON.stringify({
 				name: 'Receive the source-bound native qualification receipts',
-				// Only a release holds the launcher cell in its stage, and publishes.
-				if: macRole.condition('package-macos', '${{ inputs.release }}'),
+				// Only a release publishes, and only once the launcher cell passed.
+				if: RECEIPTS_CONDITION,
 				uses: 'actions/download-artifact@v4',
 				with: { name: NATIVE_HANDOFF, path: '${{ runner.temp }}/native-qualification' }
 			})
 	)
-		problems.push('Build receives the exact handoff of this run');
-	const admit = named('package-macos', 'Admit the received native qualification receipts');
+		problems.push('the verdict receives the exact handoff of this run');
+	const admit = named('apple-ok', 'Admit the received native qualification receipts');
 	const order = [
 		receive[0],
 		admit[0],
 		...[
 			'Retain source-bound package native qualification receipt',
 			'Retain source-bound Shortcuts native qualification receipt'
-		].map((name) => named('package-macos', name)[0])
-	].map((step) => build.indexOf(step));
+		].map((name) => named('apple-ok', name)[0])
+	].map((step) => verdict.indexOf(step));
 	if (admit.length !== 1 || order.some((at, index) => at < 0 || (index && at <= order[index - 1])))
-		problems.push('Build admits the receipts before it republishes them');
+		problems.push('the verdict admits the receipts before it republishes them');
 	for (const [id, steps] of Object.entries(jobs))
 		for (const step of steps.steps ?? [])
 			if (
 				/^assets-qualification-(?:package|shortcuts)-macos$/.test(step.with?.name ?? '') &&
-				id !== 'package-macos'
+				id !== 'apple-ok'
 			)
-				problems.push('only Build publishes the native qualification assets: ' + id);
+				problems.push('only the verdict publishes the native qualification assets: ' + id);
 	return problems;
 }
 function assertNativeHTTPClockWorkflow(workflow, expected) {
@@ -337,6 +342,7 @@ check('every scoped full body remains owned; all other product scripts remain ex
 			'common-integration',
 			'common-e2e',
 			'common-e2e-studio',
+			'common-site-plan',
 			'common-build',
 			'common-site-a11y',
 			'common-testbuild',
@@ -346,7 +352,7 @@ check('every scoped full body remains owned; all other product scripts remain ex
 		],
 		'Common preserves every unit and integration lot and browser E2E before production Build and Testbuild'
 	);
-	assert.equal(jobs, 51);
+	assert.equal(jobs, 57);
 	assert.equal(
 		source
 			.flatMap((entry) => Raw.jobsOfText(entry.text, entry.rel))
@@ -571,9 +577,11 @@ for (const entry of source) {
 			assert.notEqual(body, job.body);
 			assert.throws(() => Full.fromFiles(changed(entry.rel, job.body, body)), /full job condition/);
 		});
-		check(`${job.id} cannot forgive its failure`, () => {
-			const forgiven =
-				'    continue-on-error: true\n' + job.body.replace(/^ {4}continue-on-error: .*\n/m, '');
+		// The Apple silicon jobs are forgiven already, by a verdict that judges them:
+		// losing that would let a Mac GitHub does not have fail the run.
+		check(`${job.id} cannot change whether its failure is forgiven`, () => {
+			const bare = job.body.replace(/^ {4}continue-on-error: .*\n/m, '');
+			const forgiven = bare === job.body ? '    continue-on-error: true\n' + bare : bare;
 			assert.throws(
 				() => Full.fromFiles(changed(entry.rel, job.body, forgiven)),
 				/failure must remain fatal/
@@ -765,14 +773,14 @@ check('release keeps real full predicates and implicit successful dependency adm
 	assert.equal(Raw.field(preflight, 'if'), null);
 	assert.deepEqual(Raw.needsOf(preflight), []);
 	assert.equal(Raw.field(publication, 'if'), 'always() && !cancelled()');
-	assert.deepEqual(Raw.needsOf(publication), ['macos', 'windows', 'linux', 'core']);
+	assert.deepEqual(Raw.needsOf(publication), ['macos', 'windows', 'linux', 'core', 'complete']);
 	assert.equal(Raw.field(publication, 'uses'), './.github/workflows/ci-release.yml');
 	assert.deepEqual(Raw.needsOf(Raw.job('release')), [
 		'publication-plan',
 		'promo-film',
 		'macos-update'
 	]);
-	const names = ['validate', 'core', 'macos', 'windows', 'linux'];
+	const names = ['validate', 'core', 'macos', 'windows', 'linux', 'complete'];
 	let cases = 0;
 	for (const failure of names)
 		for (const status of ['success', 'failure', 'cancelled', 'skipped', 'unknown', null])
@@ -822,23 +830,18 @@ check('release keeps real full predicates and implicit successful dependency adm
 						);
 						cases++;
 					}
-	assert.equal(cases, 240);
+	assert.equal(cases, 288);
 });
-check('full Linux package has the default admission and no manual receiving allowance', () => {
-	assert.equal(Raw.field(Raw.job('package-linux'), 'if'), null);
+check('a released Linux package keeps the strict chain and no manual receiving allowance', () => {
+	const seam = require('./fixtures/lane-start-conditions.cjs')['package-linux'];
+	assert.equal(Raw.field(Raw.job('package-linux'), 'if'), seam);
 	const LINUX = '.github/workflows/ci-linux.yml';
-	const seam =
-		"  package-linux:\n    name: 'Build (.deb, .rpm, AppImage and archive)'\n    runs-on: ubuntu-latest\n    needs: [e2e-linux]\n";
 	for (const condition of [
 		'${{ !cancelled() }}',
 		"${{ !cancelled() && (needs.e2e-linux.result == 'success' || github.event_name == 'workflow_dispatch') }}",
 		'always()'
 	])
-		assert.throws(
-			() => Full.fromFiles(changed(LINUX, seam, seam + '    if: ' + condition + '\n')),
-			undefined,
-			condition
-		);
+		assert.throws(() => Full.fromFiles(changed(LINUX, seam, condition)), undefined, condition);
 });
 check('launcher duplicate HTTP receiving scopes only the native wire command', () => {
 	const job = Raw.jobsOfText(source.find((entry) => entry.rel === MAC).text, MAC).find(
@@ -1196,7 +1199,7 @@ check('v101 retains the full dispatch-only Item36 cohort and public Brew receipt
 			'cp "$RUNNER_TEMP/dev-release-qualification/macos-brew-archive.json" "$RUNNER_TEMP/stable-macos-brew-archive.json"'
 		)
 	);
-	// The launcher cell hands its receipt to Build, which admits and republishes it.
+	// The launcher cell hands its receipt to the verdict, which admits and republishes it.
 	assert.deepEqual(nativeReceiptHandoffProblems(entry.text), []);
 	for (const [what, from, to] of [
 		[
@@ -1228,12 +1231,9 @@ check('v101 retains the full dispatch-only Item36 cohort and public Brew receipt
 		assert.equal(entry.text.split(from).length, 2, 'one handoff mutation seam: ' + what);
 		assert.ok(nativeReceiptHandoffProblems(entry.text.replace(from, to)).length > 0, what);
 	}
-	const build = Raw.jobsOfText(entry.text, MAC).find((row) => row.id === 'package-macos');
-	const retain = Raw.step(build.body, 'Retain source-bound package native qualification receipt');
-	assert.equal(
-		Raw.stepField(retain, 'if'),
-		macRole.condition('package-macos', '${{ inputs.release }}')
-	);
+	const verdict = Raw.jobsOfText(entry.text, MAC).find((row) => row.id === 'apple-ok');
+	const retain = Raw.step(verdict.body, 'Retain source-bound package native qualification receipt');
+	assert.equal(Raw.stepField(retain, 'if'), RECEIPTS_CONDITION);
 	assert.ok(retain.includes('name: assets-qualification-package-macos'));
 	assert.ok(
 		retain.includes('path: ${{ runner.temp }}/native-qualification/stable-macos-brew-archive.json')
@@ -1566,14 +1566,12 @@ check('v101 Shortcuts keeps portable/full work and publishes its validated exact
 	);
 	assert(code.includes("{ flag: 'wx' }"));
 	assert(code.includes('python3 tools/diagnostics/apple_shortcuts_probe/run_probe.py'));
-	const build = Raw.jobsOfText(entry.text, MAC).find(
-		(candidate) => candidate.id === 'package-macos'
+	const verdict = Raw.jobsOfText(entry.text, MAC).find((candidate) => candidate.id === 'apple-ok');
+	const upload = Raw.step(
+		verdict.body,
+		'Retain source-bound Shortcuts native qualification receipt'
 	);
-	const upload = Raw.step(build.body, 'Retain source-bound Shortcuts native qualification receipt');
-	assert.equal(
-		Raw.stepField(upload, 'if'),
-		macRole.condition('package-macos', '${{ inputs.release }}')
-	);
+	assert.equal(Raw.stepField(upload, 'if'), RECEIPTS_CONDITION);
 	assert(upload.includes('name: assets-qualification-shortcuts-macos'));
 	assert(
 		upload.includes(

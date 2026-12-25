@@ -64,6 +64,14 @@ local function fixture(app)
 		read_safe = function(keep_debt) pending, debt = false, keep_debt == true end }
 end
 
+--- Sends one category edit whose dialogs answer at once and returns what the
+--- page finally receives: the answer to its message, or the later delivery.
+local function edit(F, payload)
+	local delivered = nil
+	F.B._push = function(reply) delivered = reply; return true end
+	return F.B.on_message(payload, F.state, F.context) or delivered
+end
+
 H.describe("metrics flush bridge", function()
 	H.it("category edit obtains confirmed choices and respects cancellation", function()
 		local F = fixture("metrics_apps")
@@ -77,7 +85,7 @@ H.describe("metrics flush bridge", function()
 			saved = { app, category, score, type(receipt) }
 			return true
 		end
-		local result = F.B.on_message({ action = "edit", app = "Editor", cat = "Work", score = 0 }, F.state, F.context)
+		local result = edit(F, { action = "edit", app = "Editor", cat = "Work", score = 0 })
 		H.assert_eq(seen, { "Work", "0" })
 		H.assert_eq(saved, { "Editor", "Research", 1.5, "table" })
 		H.assert_eq(result.saved, true)
@@ -98,7 +106,7 @@ H.describe("metrics flush bridge", function()
 				if calls == 1 then return "Work" end
 				return mode == "invalid" and "3" or nil
 			end
-			local result = F.B.on_message({ action = "edit", app = "Editor", cat = "Work", score = 0 }, F.state, F.context)
+			local result = edit(F, { action = "edit", app = "Editor", cat = "Work", score = 0 })
 			H.assert_eq(F.c.writes, 0)
 			if mode == "invalid" then H.assert_eq(result.saved, false) else H.assert_nil(result) end
 		end
@@ -118,7 +126,7 @@ H.describe("metrics flush bridge", function()
 			end
 			local saved = false
 			F.K.set_app_category = function() saved = true; return true end
-			local result = F.B.on_message({ action = "edit", app = "Editor", cat = "Work", score = 0 }, F.state, F.context)
+			local result = edit(F, { action = "edit", app = "Editor", cat = "Work", score = 0 })
 			H.assert_eq(result.saved, false)
 			H.assert_eq(saved, false, "nothing reaches the store")
 			H.assert_eq(notified[1], "dialog.value_check.title")

@@ -59,6 +59,7 @@ M.APP_BRIDGES = {
 	model_browser            = "model_browser_bridge",
 	numeric_prompt           = "numeric_prompt_bridge",
 	onboarding               = "hsOnboarding",
+	home_row                 = "home_row_bridge",
 	keyboards_editor         = "keyboards_editor_bridge",
 	layout_manager           = "layout_manager_bridge",
 	layout_editor_window     = "layout_editor_window_bridge",

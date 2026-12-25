@@ -44,7 +44,7 @@ for entry in "${classes[@]}"; do
   class="${entry%:*}"
   count="${entry##*:}"
   grep -Fq "Test Suite '$class' passed" "$transcript" || { echo "::error::$class did not pass"; exit 1; }
-  passed="$(grep -Ec "^Test Case '-\[ErgoptiPlusTests\.$class test[A-Za-z0-9_]*\]' passed" "$transcript")"
+  passed="$(LC_ALL=C grep -Ec "^Test Case '-\[ErgoptiPlusTests\.$class test[A-Za-z0-9_]*\]' passed" "$transcript")"
   test "$passed" -eq "$count" || { echo "::error::$class passed $passed of $count cases"; exit 1; }
 done
 grep -Fq "Executed $total tests, with 0 failures" "$transcript" || { echo "::error::daemon-report cohort did not execute $total cases"; exit 1; }

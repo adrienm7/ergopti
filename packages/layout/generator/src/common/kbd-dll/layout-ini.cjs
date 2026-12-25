@@ -55,13 +55,10 @@ function layoutIni(model) {
 		'\r\n'
 	);
 	const bytes = new Uint8Array(2 + text.length * 2);
-	bytes[0] = 0xff;
-	bytes[1] = 0xfe;
-	for (let i = 0; i < text.length; i++) {
-		const unit = text.charCodeAt(i);
-		bytes[2 + i * 2] = unit & 0xff;
-		bytes[3 + i * 2] = unit >> 8;
-	}
+	// A DataView refuses a write past the end, which a byte array drops silently.
+	const view = new DataView(bytes.buffer);
+	view.setUint16(0, 0xfeff, true);
+	for (let i = 0; i < text.length; i++) view.setUint16(2 + i * 2, text.charCodeAt(i), true);
 	return bytes;
 }
 

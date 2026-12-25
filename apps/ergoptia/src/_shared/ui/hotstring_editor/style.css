@@ -1711,9 +1711,7 @@ details.tpl-panel.tpl-disabled summary {
 	min-height: 1lh;
 }
 
-.trig-verdict[data-verdict='taken'],
-.trig-verdict[data-verdict='shadowed'],
-.trig-verdict[data-verdict='shadows'] {
+.trig-verdict[data-verdict='taken'] {
 	/* Small text: the danger red is below 7:1 (WCAG 1.4.6). */
 	color: var(--warning-text);
 }
@@ -1727,8 +1725,7 @@ details.tpl-panel.tpl-disabled summary {
 	padding: 0;
 }
 
-.trig-suggestion[data-verdict='taken'],
-.trig-suggestion[data-verdict='shadowed'] {
+.trig-suggestion[data-verdict='taken'] {
 	text-decoration: line-through;
 }
 

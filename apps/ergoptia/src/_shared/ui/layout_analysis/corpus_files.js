@@ -293,6 +293,10 @@ var LAYOUT_ANALYSIS_FILES = (function () {
 		return BASE ? new URL(path, BASE).href : null;
 	}
 
+	/** A table that did not load, in the words of the loader, coded for the pages. */
+	const tablesFailure = (message) =>
+		Object.assign(new Error(message), { code: 'corpus_tables_unavailable' });
+
 	/** Loads a script of this folder once. */
 	function loadScript(path) {
 		if (!BASE)
@@ -309,7 +313,7 @@ var LAYOUT_ANALYSIS_FILES = (function () {
 					script.onload = resolve;
 					script.onerror = () => {
 						loadedScripts.delete(src);
-						reject(new Error(src));
+						reject(tablesFailure(src));
 					};
 					document.head.append(script);
 				})
@@ -321,7 +325,8 @@ var LAYOUT_ANALYSIS_FILES = (function () {
 	 * The n-gram tables of a built-in corpus, loaded once.
 	 * @param {{id: string, script: string}} corpus - An entry of LAYOUT_ANALYSIS_DATA.corpora.
 	 * @returns {Promise<object>} Its {chars, bigrams, trigrams} tables.
-	 * @throws {Error} When the script fails to load or defines no tables.
+	 * @throws {Error} corpus_tables_unavailable when the script fails to load or
+	 *   defines no tables.
 	 */
 	async function builtinTables(corpus) {
 		const loaded = () =>
@@ -331,7 +336,7 @@ var LAYOUT_ANALYSIS_FILES = (function () {
 		if (typeof host.loadCorpus === 'function') await host.loadCorpus(corpus.id);
 		else await loadScript(corpus.script);
 		const tables = loaded();
-		if (!tables) throw new Error(`layout_analysis: ${corpus.script} defines no ${corpus.id}`);
+		if (!tables) throw tablesFailure(`layout_analysis: ${corpus.script} defines no ${corpus.id}`);
 		return tables;
 	}
 

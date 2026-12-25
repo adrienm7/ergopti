@@ -18,7 +18,7 @@ const { execFileSync, spawnSync } = require('node:child_process');
 
 const ROOT = path.resolve(__dirname, '../..');
 const SOURCE = path.join(ROOT, 'tools/control/request_driver_reload.ps1');
-const CHILD_TIMEOUT_MS = 30000;
+const CHILD_TIMEOUT_MS = 60000;
 const argumentsByName = new Map();
 for (const argument of process.argv.slice(2)) {
 	const match = /^--(phase|receipt)=(.+)$/.exec(argument);

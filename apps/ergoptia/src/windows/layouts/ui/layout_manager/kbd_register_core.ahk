@@ -54,7 +54,7 @@ KbdRegister_Constant(Name) {
 		case "uninstall_prefix": return "Ergopti_kbd_"
 		case "substitutes_key": return "HKCU\Keyboard Layout\Substitutes"
 		case "preload_key": return "HKCU\Keyboard Layout\Preload"
-		case "dll_name": return "^[a-z][a-z0-9]{0,7}$"
+		case "dll_name": return "D)^[a-z][a-z0-9]{0,7}$"
 		case "max_dll_bytes": return 1048576
 		case "ilot_uninstall": return 1
 		case "elevation_cancelled": return 1223
@@ -99,7 +99,7 @@ KbdRegister_CheckRequest(Request) {
 		return "the request is not an object"
 	if !(Request.Get("dll", 0) is String) || !RegExMatch(Request["dll"], KbdRegister_Constant("dll_name"))
 		return "the DLL name is not a keyboard layout DLL name"
-	if !(Request.Get("lcid", 0) is String) || !RegExMatch(Request["lcid"], "^[0-9a-f]{4}$")
+	if !(Request.Get("lcid", 0) is String) || !RegExMatch(Request["lcid"], "D)^[0-9a-f]{4}$")
 		return "the LCID is not four lowercase hexadecimal digits"
 	for Field in ["text", "company"]
 		if !(Request.Get(Field, 0) is String) || RegExMatch(Request[Field], "[\x00-\x1F]")
@@ -109,7 +109,7 @@ KbdRegister_CheckRequest(Request) {
 	if !(Request.Get("sha256", 0) is Map)
 		return "the request lists no image digest"
 	for Arch in KbdRegister_Architectures()
-		if !(Request["sha256"].Get(Arch, 0) is String) || !RegExMatch(Request["sha256"][Arch], "^[0-9a-f]{64}$")
+		if !(Request["sha256"].Get(Arch, 0) is String) || !RegExMatch(Request["sha256"][Arch], "D)^[0-9a-f]{64}$")
 			return "the " . Arch . " image has no digest"
 	return ""
 }
@@ -193,7 +193,7 @@ KbdRegister_AllocateLayoutId(Ports) {
 	Highest := 0
 	for Klid in Ports["reg_subkeys"].Call(LayoutsKey) {
 		Value := Ports["reg_read"].Call(LayoutsKey . "\" . Klid, "Layout Id")
-		if RegExMatch(Value, "^[0-9A-Fa-f]{1,4}$") && Integer("0x" . Value) > Highest
+		if RegExMatch(Value, "D)^[0-9A-Fa-f]{1,4}$") && Integer("0x" . Value) > Highest
 			Highest := Integer("0x" . Value)
 	}
 	return Format("{:04X}", Highest + 1)
@@ -324,7 +324,7 @@ KbdRegister_Uninstall(Dll, Ports) {
 		return _KbdRegister_Result(false, "uninstall_failed", "the DLL name is not a keyboard layout DLL name")
 	Entry := KbdRegister_UninstallKey(Dll)
 	Klid := Ports["reg_read"].Call(Entry, "KLID")
-	if !RegExMatch(Klid, "^[0-9a-fA-F]{8}$")
+	if !RegExMatch(Klid, "D)^[0-9a-fA-F]{8}$")
 		return _KbdRegister_Result(false, "uninstall_failed", "Ergopti did not install " . Dll . ".dll")
 	try {
 		Ports["install_tip"].Call(StrUpper(SubStr(Klid, 5)) . ":" . Klid, KbdRegister_Constant("ilot_uninstall"))

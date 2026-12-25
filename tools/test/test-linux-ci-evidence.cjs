@@ -31,6 +31,7 @@ const SHARED_DIR = repoPaths.abs('ergoptia.shared');
 const { findRuntime, run: runLinux } = require('./run-linux-lua.cjs');
 const { verifyAggregate } = require('./linux-ci-evidence.cjs');
 const pipeline = require('./ci-full-default.cjs');
+const START = require('./fixtures/lane-start-conditions.cjs');
 const installMatrix = require('../ci/linux-install-matrix.cjs');
 const AppDirs = require('./lib/app-dirs.cjs');
 const LINUX_E2E_SHARDS = require('./fixtures/linux-e2e-shards.json');
@@ -1275,15 +1276,24 @@ exit "$UPDATER_TEST_STATUS"
 const INTEGRATION_DISTROS = ['debian', 'fedora', 'arch', 'alpine', 'opensuse'];
 const INTEGRATION_SUBJECTS = {
 	driver: ['integration-driver'],
-	native: ['native-metrics-equivalence', 'native-xi2-abi'],
-	...Object.fromEntries(INTEGRATION_DISTROS.map((distro) => [distro, ['integration-' + distro]]))
+	native: ['native-metrics-equivalence', 'native-xi2-abi']
 };
-assert.deepEqual(
-	Object.values(INTEGRATION_SUBJECTS).flat().sort(),
-	Object.keys(MANIFEST.jobs['integration-linux'].subjects).sort(),
-	'the integration rows together record every integration subject'
+const DISTRO_JOB = 'integration-linux-distros';
+const DISTRO_SUBJECTS = Object.fromEntries(
+	INTEGRATION_DISTROS.map((distro) => [distro, ['integration-' + distro]])
 );
-assert.deepEqual(Object.keys(INTEGRATION_SUBJECTS), MANIFEST.jobs['integration-linux'].shards);
+for (const [job, subjects] of [
+	['integration-linux', INTEGRATION_SUBJECTS],
+	[DISTRO_JOB, DISTRO_SUBJECTS]
+]) {
+	assert.deepEqual(
+		Object.values(subjects).flat().sort(),
+		Object.keys(MANIFEST.jobs[job].subjects).sort(),
+		job + ': the rows together record every subject'
+	);
+	assert.deepEqual(Object.keys(subjects), MANIFEST.jobs[job].shards);
+}
+assert.equal(MANIFEST.jobs[DISTRO_JOB].classification, 'complete');
 
 function fixtures() {
 	const needs = {};
@@ -1308,7 +1318,9 @@ function fixtures() {
 							? ['unit-' + shard]
 							: job === 'integration-linux'
 								? INTEGRATION_SUBJECTS[shard]
-								: LINUX_E2E_SHARDS.subjects[shard]
+								: job === DISTRO_JOB
+									? DISTRO_SUBJECTS[shard]
+									: LINUX_E2E_SHARDS.subjects[shard]
 						).map((subject) => [subject, contract.subjects[subject]])
 					)
 				});
@@ -1354,10 +1366,23 @@ verifyAggregate({ manifest: MANIFEST, ...fixtures(), expectedSha: SHA });
 	const { create } = require('../ci/publication-plan.cjs');
 	// A persisted plan binds a full commit SHA; the rows here carry it too.
 	const PLAN_SHA = 'a'.repeat(40);
-	const planFixtures = () => {
+	const wholeFixtures = () => {
 		const state = fixtures();
 		for (const doc of state.evidence) doc.sha = PLAN_SHA;
 		return state;
+	};
+	// What a dev push delivers: no distribution row, and the lots of the machine it has.
+	const KEPT = ['smoke-deb-install', 'smoke-appimage-run', 'smoke-tarball-install'];
+	const planFixtures = () => {
+		const { needs, evidence } = wholeFixtures();
+		needs[DISTRO_JOB].result = 'skipped';
+		for (const doc of evidence.filter((one) => one.job === 'install-linux'))
+			for (const subject of Object.keys(doc.subjects))
+				if (!KEPT.includes(subject)) delete doc.subjects[subject];
+		return {
+			needs,
+			evidence: evidence.filter((doc) => doc.job !== DISTRO_JOB && Object.keys(doc.subjects).length)
+		};
 	};
 	const plan = (rows) =>
 		create({
@@ -1422,6 +1447,15 @@ verifyAggregate({ manifest: MANIFEST, ...fixtures(), expectedSha: SHA });
 		scopedOut(state, shard);
 		assert.throws(() => verifyWith(state, record), /scoped out/, label);
 	}
+	require('./fixtures/linux-dev-push-evidence.cjs')({
+		DISTRO_JOB,
+		KEPT,
+		plan,
+		planFixtures,
+		verifyWith,
+		wholeFixtures
+	});
+
 	// A plan of another source proves nothing.
 	const foreign = planFixtures();
 	scopedOut(foreign, 'meta');
@@ -1430,27 +1464,25 @@ verifyAggregate({ manifest: MANIFEST, ...fixtures(), expectedSha: SHA });
 	assert.throws(() => verifyWith(foreign, other));
 }
 
-// A distribution row of the Integration stage always runs: its receipt can be
-// neither missing, duplicated nor replaced by a dated suite deferral.
+// In a complete run every distribution row runs: its receipt can be neither
+// missing, duplicated nor replaced by a dated suite deferral.
 for (const distro of INTEGRATION_DISTROS) {
 	rejects(
 		({ evidence }) => {
 			evidence.splice(
-				evidence.findIndex((doc) => doc.job === 'integration-linux' && doc.shard === distro),
+				evidence.findIndex((doc) => doc.job === DISTRO_JOB && doc.shard === distro),
 				1
 			);
 		},
-		new RegExp('integration-linux has no evidence from shard ' + distro)
+		new RegExp(DISTRO_JOB + ' has no evidence from shard ' + distro)
 	);
 	rejects(({ evidence }) => {
 		evidence.push(
-			structuredClone(
-				evidence.find((doc) => doc.job === 'integration-linux' && doc.shard === distro)
-			)
+			structuredClone(evidence.find((doc) => doc.job === DISTRO_JOB && doc.shard === distro))
 		);
-	}, /duplicate evidence document for integration-linux shard/);
+	}, /duplicate evidence document for integration-linux-distros shard/);
 	rejects(({ evidence }) => {
-		const row = evidence.find((doc) => doc.job === 'integration-linux' && doc.shard === distro);
+		const row = evidence.find((doc) => doc.job === DISTRO_JOB && doc.shard === distro);
 		row.subjects = {};
 		row.suite_qualification = {};
 	}, /Invalid deferred Linux suite envelope/);
@@ -1587,7 +1619,7 @@ assert.strictEqual(
 );
 // The immediate Testbuild dependency forwards the genuine complete scheduler
 // chain; the unchanged evidence verifier still requires every manifest job.
-assert.deepStrictEqual(pipeline.needsOf(GATE.body), ['install-linux']);
+assert.deepStrictEqual(pipeline.needsOf(GATE.body), Object.keys(MANIFEST.jobs));
 assert.match(
 	pipeline
 		.runOf(pipeline.step(GATE.body, 'Assert all mandatory subjects ran and passed'))
@@ -1596,7 +1628,10 @@ assert.match(
 );
 assert.deepStrictEqual(
 	Object.keys(MANIFEST.jobs).sort(),
-	['test-linux', 'integration-linux', 'e2e-linux', 'package-linux', 'install-linux'].sort()
+	['test', 'integration', 'e2e', 'package', 'install']
+		.map((stage) => stage + '-linux')
+		.concat(DISTRO_JOB)
+		.sort()
 );
 for (const job of Object.keys(MANIFEST.jobs)) {
 	assert.strictEqual(
@@ -1754,12 +1789,15 @@ function assertInstallProducer(body) {
 			['install_metadata', '${{ steps.install-plan.outputs.metadata }}']
 		]
 	);
-	const producer = pipeline.step(body, 'Plan every authored installation lot');
+	const producer = pipeline.step(body, 'Plan the authored installation lots of this run');
 	assert.strictEqual(pipeline.stepField(producer, 'id'), 'install-plan');
 	assert.strictEqual(pipeline.stepField(producer, 'if'), null);
 	assert.strictEqual(pipeline.stepField(producer, 'continue-on-error'), null);
 	assert.deepStrictEqual(pipeline.runOf(producer), ['node tools/ci/linux-install-matrix.cjs']);
-	assert.strictEqual(pipeline.steps(body).at(-1).name, 'Plan every authored installation lot');
+	assert.strictEqual(
+		pipeline.steps(body).at(-1).name,
+		'Plan the authored installation lots of this run'
+	);
 	assert.ok(
 		body.indexOf(pipeline.step(body, 'Record mandatory package evidence')) < body.indexOf(producer)
 	);
@@ -1775,7 +1813,7 @@ function assertInstallMatrix(body, metadata = installationMetadata, producer = i
 	assertInstallRows(metadata);
 	assertInstallProducer(producer);
 	assert.strictEqual(pipeline.field(body, 'runs-on'), 'ubuntu-latest');
-	assert.strictEqual(pipeline.field(body, 'if'), null);
+	assert.strictEqual(pipeline.field(body, 'if'), START['install-linux']);
 	assert.deepStrictEqual(pipeline.needsOf(body), ['package-linux']);
 	assert.strictEqual(
 		pipeline.field(body, 'strategy'),
@@ -1829,6 +1867,7 @@ assert.deepStrictEqual(
 		'e2e-linux',
 		'install-linux',
 		'integration-linux',
+		DISTRO_JOB,
 		'linux-ok',
 		'linux-rows-ok',
 		'package-linux',
@@ -1982,20 +2021,19 @@ for (const [what, mutate] of [
 	],
 	[
 		'a distribution without its Integration row',
-		(coverage) => coverage.jobs['integration-linux'].shards.pop()
+		(coverage) => coverage.jobs[DISTRO_JOB].shards.pop()
 	],
 	[
 		'reordered Integration distribution rows',
-		(coverage) => coverage.jobs['integration-linux'].shards.reverse()
+		(coverage) => coverage.jobs[DISTRO_JOB].shards.reverse()
 	],
 	[
 		'a deferrable Integration row',
-		(coverage) => (coverage.jobs['integration-linux'].deferrable_shards = ['debian'])
+		(coverage) => (coverage.jobs[DISTRO_JOB].deferrable_shards = ['debian'])
 	],
 	[
 		'an Integration distribution row recording another subject',
-		(coverage) =>
-			(coverage.jobs['integration-linux'].shard_subjects.alpine = ['integration-driver'])
+		(coverage) => (coverage.jobs[DISTRO_JOB].shard_subjects.alpine = ['integration-driver'])
 	]
 ]) {
 	const coverage = structuredClone(MANIFEST);
@@ -2071,7 +2109,7 @@ for (const [before, after] of [
 	['run: node tools/ci/linux-install-matrix.cjs', 'run: node tools/ci/foreign-plan.cjs'],
 	['id: install-plan', 'id: install-plan\n        if: false'],
 	['id: install-plan', 'id: install-plan\n        continue-on-error: true'],
-	[pipeline.step(installProducer, 'Plan every authored installation lot'), '']
+	[pipeline.step(installProducer, 'Plan the authored installation lots of this run'), '']
 ]) {
 	const changed = installProducer.replace(before, after);
 	assert.notStrictEqual(
@@ -2195,24 +2233,13 @@ assert.ok(
 	!pipeline.jobs(LINUX_BOX).some((job) => job.id === 'package-flatpak'),
 	'no job builds the Flatpak beside the install cells'
 );
-// Packaging has the admission of every other lane: a successful E2E and nothing
-// else, on a manual dispatch as well. A failed E2E skips the build.
+// Every job starts with the lane, so no red test hides whether the application is
+// built and starts; the verdict refuses each stage that did not succeed.
 const manualPackageJob = pipeline.job('package-linux');
-assert.deepStrictEqual(pipeline.needsOf(manualPackageJob), ['e2e-linux']);
-assert.match(manualPackageJob, /node tools\/ci\/ci-stage-status\.cjs admit-build linux/);
-assert.ok(
-	!pipeline.job('e2e-linux').includes('ci_integration_result'),
-	'E2E forwards no integration predicate: only a successful chain admits packaging'
-);
-assert.deepStrictEqual(pipeline.needsOf(pipeline.job('e2e-linux')), ['integration-linux']);
-assert.deepStrictEqual(pipeline.needsOf(pipeline.job('integration-linux')), ['test-linux']);
-assert.strictEqual(pipeline.field(pipeline.job('integration-linux'), 'if'), 'inputs.tail');
-assert.strictEqual(pipeline.field(pipeline.job('e2e-linux'), 'if'), null);
-assert.strictEqual(
-	pipeline.field(manualPackageJob, 'if'),
-	null,
-	'packaging must not carry a manual-dispatch exception after a failed E2E'
-);
+for (const job of ['integration-linux', 'e2e-linux', 'package-linux']) {
+	assert.deepStrictEqual(pipeline.needsOf(pipeline.job(job)), []);
+	assert.strictEqual(pipeline.field(pipeline.job(job), 'if'), 'inputs.tail');
+}
 
 assert.strictEqual(
 	pipeline.field(pipeline.job('release'), 'if'),
@@ -3114,7 +3141,7 @@ assert.deepStrictEqual(distroUnitEvidenceProblems(testLinux), []);
 // every Integration row does.
 /**
  * Lists every way an Integration distribution row loses its own executed evidence.
- * @param {string} job The actual integration-linux job.
+ * @param {string} job The actual integration-linux-distros job.
  * @returns {string[]}
  */
 function distroIntegrationEvidenceProblems(job) {
@@ -3124,8 +3151,7 @@ function distroIntegrationEvidenceProblems(job) {
 		"The integration group on this distribution's LuaJIT",
 		'Upload the native distro integration log',
 		'Record mandatory distro integration evidence',
-		'Record mandatory integration evidence',
-		'Upload mandatory integration evidence'
+		'Upload mandatory distro integration evidence'
 	];
 	const at = names.indexOf(order[0]);
 	if (at < 0 || order.some((name, index) => names[at + index] !== name))
@@ -3136,8 +3162,8 @@ function distroIntegrationEvidenceProblems(job) {
 	} catch {
 		return [...found, 'the distribution record step is missing'];
 	}
-	if (pipeline.stepField(record, 'if') !== 'matrix.distro')
-		found.push('only a distribution row records distribution evidence');
+	if (pipeline.stepField(record, 'if') !== null)
+		found.push('every distribution row records its evidence');
 	for (const line of [
 		'          DISTRO_INTEGRATION_PASSED: ${{ steps.distro_integration.outputs.passed }}\n',
 		'          DISTRO_INTEGRATION_INTERPRETER: ${{ steps.distro_integration.outputs.interpreter }}\n'
@@ -3147,7 +3173,7 @@ function distroIntegrationEvidenceProblems(job) {
 	const run = (pipeline.runOf(record) ?? []).map((line) => line.trim().replace(/ \\$/, ''));
 	for (const line of [
 		'node tools/test/linux-ci-evidence.cjs record',
-		'--job integration-linux',
+		'--job integration-linux-distros',
 		'--shard "$LINUX_INTEGRATION_DISTRO"',
 		'--output "$RUNNER_TEMP/linux-ci-evidence/integration-linux-$LINUX_INTEGRATION_DISTRO.json"',
 		'--sha "$GITHUB_SHA"',
@@ -3158,30 +3184,30 @@ function distroIntegrationEvidenceProblems(job) {
 	])
 		if (run.filter((value) => value === line).length !== 1)
 			found.push('the distribution record must pass exactly: ' + line);
-	// The host rows keep their own record, and no distribution row runs it.
-	if (pipeline.stepField(pipeline.step(job, order[3]), 'if') !== 'matrix.group')
-		found.push('only a host row records host integration evidence');
-	const upload = pipeline.step(job, order[4]);
+	const upload = pipeline.step(job, order[3]);
 	if (pipeline.stepField(upload, 'if') !== null)
 		found.push('every Integration row uploads its evidence');
 	for (const line of [
-		'          name: linux-ci-evidence-integration-linux-${{ matrix.group || matrix.distro }}\n',
-		'          path: ${{ runner.temp }}/linux-ci-evidence/integration-linux-${{ matrix.group || matrix.distro }}.json\n',
+		'          name: linux-ci-evidence-integration-linux-${{ matrix.distro }}\n',
+		'          path: ${{ runner.temp }}/linux-ci-evidence/integration-linux-${{ matrix.distro }}.json\n',
 		'          if-no-files-found: error'
 	])
 		if (upload.split(line).length !== 2)
 			found.push('the Integration evidence upload names its row: ' + line.trim());
 	return found;
 }
-const integrationLinux = pipeline.job('integration-linux');
+const integrationLinux = pipeline.job('integration-linux-distros');
 assert.deepStrictEqual(distroIntegrationEvidenceProblems(integrationLinux), []);
 {
 	const record = pipeline.step(integrationLinux, 'Record mandatory distro integration evidence');
-	const host = pipeline.step(integrationLinux, 'Record mandatory integration evidence');
-	const upload = pipeline.step(integrationLinux, 'Upload mandatory integration evidence');
+	const upload = pipeline.step(integrationLinux, 'Upload mandatory distro integration evidence');
 	for (const [what, step, from, to] of [
-		['an every-row record', record, '        if: matrix.distro\n', ''],
-		['a host-row record', record, 'if: matrix.distro', 'if: matrix.group'],
+		[
+			'a conditional record',
+			record,
+			'        shell: bash\n',
+			'        if: false\n        shell: bash\n'
+		],
 		['a literal count', record, '=$DISTRO_INTEGRATION_PASSED"', '=1"'],
 		[
 			'a count from another step',
@@ -3198,12 +3224,11 @@ assert.deepStrictEqual(distroIntegrationEvidenceProblems(integrationLinux), []);
 		['a foreign shard', record, '--shard "$LINUX_INTEGRATION_DISTRO"', '--shard debian'],
 		['a host distribution', record, '--distro "$LINUX_INTEGRATION_DISTRO"', '--distro ubuntu'],
 		['a unit subject', record, '--subject "integration-$LINUX', '--subject "unit-$LINUX'],
-		['a host record on every row', host, '        if: matrix.group\n', ''],
 		[
 			'a row-less upload',
 			upload,
-			'integration-linux-${{ matrix.group || matrix.distro }}\n',
-			'integration-linux-${{ matrix.group }}\n'
+			'integration-linux-${{ matrix.distro }}\n',
+			'integration-linux\n'
 		],
 		['an empty upload', upload, 'if-no-files-found: error', 'if-no-files-found: warn']
 	]) {
@@ -3267,41 +3292,37 @@ function unitMatrixProblems(workflow, groupsSource, manifest = MANIFEST, install
 		.filter((lot) => lot.kind === 'install')
 		.map((lot) => lot.distro);
 	if (distros.length < 2) found.push('the install map must author several archive distributions');
-	// The Integration stage: its two host rows, then the integration group on
-	// every archive distribution, in lot order, none of them deferrable.
-	const integrationMatrix =
-		/^ {4}strategy:\n {6}fail-fast: false\n {6}matrix:\n {8}include:\n((?: {10}- [a-z]+: [a-z0-9_-]+\n)+) {4}env:\n/m.exec(
-			integrationJob
-		);
-	const integrationRows = integrationMatrix
-		? [...integrationMatrix[1].matchAll(/^ {10}- ([a-z]+): ([a-z0-9_-]+)$/gm)].map((match) =>
-				match.slice(1, 3).join('=')
-			)
-		: [];
-	const expectedIntegration = [
-		'group=driver',
-		'group=native',
-		...distros.map((distro) => 'distro=' + distro)
-	];
-	if (JSON.stringify(integrationRows) !== JSON.stringify(expectedIntegration))
-		found.push(
-			'the integration-linux rows must be driver, native, then the archive distributions, in order: ' +
-				expectedIntegration.join(', ')
-		);
-	for (const line of [
-		'      LINUX_INTEGRATION_GROUP: ${{ matrix.group }}\n',
-		'      LINUX_INTEGRATION_DISTRO: ${{ matrix.distro }}\n'
-	])
-		if (!integrationJob.includes(line))
-			found.push('each Integration row must name itself: ' + line.trim());
-	const integrationContract = manifest.jobs['integration-linux'];
+	// The Integration stage: its two host rows on every push, then the integration
+	// group on every archive distribution in a complete run, none of them deferrable.
 	if (
-		(integrationContract.shards ?? []).join(',') !==
-		expectedIntegration.map((row) => row.split('=')[1]).join(',')
+		!integrationJob.includes(
+			'        include:\n          - group: driver\n          - group: native\n    env:\n'
+		)
 	)
-		found.push('linux-ci-coverage.json must expect evidence from every Integration row');
-	if (integrationContract.deferrable_shards !== undefined)
-		found.push('no Integration row may defer its evidence');
+		found.push('the integration-linux rows must be driver and native');
+	if (!integrationJob.includes('      LINUX_INTEGRATION_GROUP: ${{ matrix.group }}\n'))
+		found.push('each Integration row must name itself');
+	const distroJob =
+		/\n {2}integration-linux-distros:\n([\s\S]*?)\n {2}[a-z0-9-]+:\n/.exec(workflow)?.[1] ?? '';
+	if (
+		!distroJob.includes(
+			`      fail-fast: false\n      matrix:\n        distro: [${distros.join(', ')}]\n    env:\n      LINUX_INTEGRATION_DISTRO: \${{ matrix.distro }}\n`
+		)
+	)
+		found.push(
+			'the integration-linux-distros rows must be the archive distributions, in order: ' +
+				distros.join(', ')
+		);
+	for (const [id, rows] of [
+		['integration-linux', ['driver', 'native']],
+		[DISTRO_JOB, distros]
+	]) {
+		const integrationContract = manifest.jobs[id];
+		if ((integrationContract.shards ?? []).join(',') !== rows.join(','))
+			found.push(`linux-ci-coverage.json must expect evidence from every row of ${id}`);
+		if (integrationContract.deferrable_shards !== undefined)
+			found.push('no Integration row may defer its evidence');
+	}
 	const job = /\n {2}test-linux:\n([\s\S]*?)\n {2}[a-z0-9-]+:\n/.exec(workflow)?.[1] ?? '';
 	// One include row per line, each setting exactly one of its two keys.
 	const matrix =
@@ -3398,12 +3419,7 @@ const INTEGRATION_ROW = (key, value) => '          - ' + key + ': ' + value + '\
 for (const [what, mutate] of [
 	[
 		'an Integration distribution row dropped',
-		// Anchored on the native row: the Unit matrix holds the same distro rows.
-		(text) =>
-			text.replace(
-				INTEGRATION_ROW('group', 'native') + INTEGRATION_ROW('distro', 'debian'),
-				INTEGRATION_ROW('group', 'native')
-			)
+		(text) => text.replace('        distro: [debian, ', '        distro: [')
 	],
 	[
 		'Integration rows reordered',
@@ -3437,7 +3453,7 @@ for (const [what, mutate] of [
 	['an Integration row the verdict ignores', (contract) => contract.shards.pop()]
 ]) {
 	const manifest = structuredClone(MANIFEST);
-	mutate(manifest.jobs['integration-linux']);
+	mutate(manifest.jobs[DISTRO_JOB]);
 	assert.ok(
 		unitMatrixProblems(WORKFLOW, MODULE_GROUPS_SOURCE, manifest).length > 0,
 		'integration coverage: ' + what

@@ -319,8 +319,8 @@ Test("Terminators: without a configuration owner the derived strings are the cat
 ; ADDITION to its dedicated star-trigger role on Windows. These tests prove the
 ; two mechanisms coexist in the engine: a non-star trigger fires when the magic
 ; key terminates it, a star trigger still fires on the magic key, and when both
-; could match the longer star trigger wins (no double fire — the engine's
-; _HSE_StarTriggerCoversBody guard). Regression guard for the alignment change.
+; could match the longer star trigger wins (no double fire, _HSE_Beats).
+; Regression guard for the alignment change.
 
 TestTerminators_MagicKeyTerminatesNonStarTrigger() {
     global HSE_WORD_TERMINATORS, HSE_CONSUMED_DELIMITERS

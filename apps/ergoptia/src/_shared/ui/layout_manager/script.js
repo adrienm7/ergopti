@@ -776,6 +776,8 @@ document.getElementById('btn-close').addEventListener('click', function () {
 // sees the key (LTP-07). The window keeps no unsaved work, and an operation
 // in flight goes on without it.
 document.addEventListener('keydown', function (event) {
+	// An input method composition keeps its own Escape.
+	if (event.isComposing || event.keyCode === 229) return;
 	if (event.key !== 'Escape' || event.defaultPrevented) return;
 	event.preventDefault();
 	send('close');

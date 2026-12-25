@@ -5,12 +5,9 @@
  * MODULE: Site Structure Browser Regression
  * DESCRIPTION:
  * Drives a built static site in Chromium and WebKit, on desktop and phone
- * viewports, against the structure the maintainer set on 2026-11-14: a short
- * home page presenting the three products, a three-entry header menu with an
- * icon each, the layout version selector only on the Disposition Ergopti
- * pages, the local navigation of each section, Ergoptia sub-pages that render
- * only their own sections, and every former address (with its anchors)
- * forwarded by a prerendered redirect. Page errors, local HTTP failures and
+ * viewports: a home page that presents the products, the pages of the site with
+ * their live parts, the Lab's workspace, and every former address (with its
+ * anchors) forwarded by a prerendered redirect. Page errors, local HTTP failures and
  * unexpected remote requests fail the gate. CI runs it on the received
  * production site right after the artifact smoke test.
  * ==============================================================================
@@ -22,8 +19,6 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
-const { pathToFileURL } = require('node:url');
-const repoPaths = require('../../lib/repo-paths.cjs');
 const products = require('../../lib/products.cjs');
 const { stripHtmlBlocks } = require('../../lib/html-strip.cjs');
 const smoke = require('./site-artifact-smoke.playwright.cjs');
@@ -32,73 +27,27 @@ const newPages = require('./site-new-pages.cjs');
 const { exerciseBoardLayers } = require('./site-board-layers.cjs');
 const { exerciseSiteDownloads } = require('./site-downloads.cjs');
 const { exerciseEntryFinder } = require('./site-entry-finder.cjs');
+const { HANG_BOUND_MS } = require('../lib/hang-bound.cjs');
+const { exerciseLab } = require('./site-lab.cjs');
 const { exerciseLanguages } = require('./site-languages.cjs');
 const { exerciseLiveParts } = require('./site-live-parts.cjs');
 const { exerciseMotion } = require('./site-motion.cjs');
 const { exercisePreferences } = require('./site-preferences.cjs');
-const { compared, openSheet, openTable, shownView } = require('./comparer-frame.cjs');
 
-const { menuOf, siteLayoutModel, visit } = newPages;
+const { MENU, visit } = newPages;
 
-// Header menu: the three products, in the maintainer's order.
-const MENU = Object.freeze([
-	['disposition', 'Ergopti', '/ergopti'],
-	['ergoptia', 'Ergoptia', '/ergoptia'],
-	['lab', 'Lab', '/lab']
-]);
-// Ergopti Studio tabs: the editor, the layout comparison, the layout optimizer
-// and the typing try (maintainer, 2026-11-21).
-const STUDIO_TABS = Object.freeze([
-	['/lab', 'Éditer'],
-	['/lab/comparer', 'Analyser'],
-	// A tab of the analyser's own bar: the Lab's bar shows the analyser there.
-	['/lab/optimiser', 'Analyser'],
-	['/lab/essayer', 'Essayer'],
-	// The typing trainer's tab shows its product name (manifest/products.json).
-	['/lab/ergotype', products.name('trainer', 'display')]
-]);
-// Where the layout version selector must and must not be.
-const VERSION_SELECTOR = Object.freeze({
-	present: ['/ergopti/presentation'],
-	absent: ['/', '/ergopti', '/ergoptia', '/lab']
-});
-// The floating button that shows the Ergopti layout belongs to the layout
-// pages only (maintainer, 2026-11-14).
-// How long a former address may take to land on its new page.
-const REDIRECT_TIMEOUT_MS = 15000;
-const REFERENCE_KEYBOARD = Object.freeze({
-	present: ['/ergopti/presentation'],
-	absent: [
-		'/',
-		'/ergopti',
-		'/ergoptia',
-		'/ergoptia/installation',
-		'/lab',
-		'/lab/comparer',
-		'/lab/optimiser',
-		'/lab/essayer',
-		'/lab/ergotype'
-	]
-});
-// Each Ergoptia page renders exactly these sections, so a page never pays
-// for another one's demos, frames and images.
-const ERGOPTI_PLUS_SECTIONS = Object.freeze({
-	'/ergoptia/presentation': ['ep-pourqui', 'ep-ergopti', 'ep-comparatif'],
-	'/ergoptia/fonctionnalites': ['ep-tapholds', 'ep-raccourcis', 'ep-trackpad', 'ep-metriques'],
-	'/ergoptia/installation': ['ep-demarrer', 'ep-telecharger']
-});
 /** What changed in each version of the layout, on the new site. */
 const LAYOUT_VERSIONS = '/fr/learn/blog/what-changed-in-each-ergopti-version';
 // Former addresses and where each must land, anchors included.
 const REDIRECTS = Object.freeze([
-	['/editeur', '/lab'],
-	['/studio', '/lab'],
-	['/studio/', '/lab'],
-	['/editeur/', '/lab'],
-	['/studio/comparer', '/lab/comparer'],
-	['/studio/optimiser', '/lab/optimiser'],
-	['/studio/essayer?layout=ergopti', '/lab/essayer?layout=ergopti'],
-	['/studio/essayer?layout=ergopti#input-text', '/lab/essayer?layout=ergopti#input-text'],
+	['/editeur', '/fr/lab'],
+	['/studio', '/fr/lab'],
+	['/studio/', '/fr/lab'],
+	['/editeur/', '/fr/lab'],
+	['/studio/comparer', '/fr/lab/comparer'],
+	['/studio/optimiser', '/fr/lab/optimiser'],
+	['/studio/essayer?layout=ergopti', '/fr/lab/essayer?layout=ergopti'],
+	['/studio/essayer?layout=ergopti#input-text', '/fr/lab/essayer?layout=ergopti#input-text'],
 	['/ergopti-plus-old', '/ergoptia'],
 	['/benchmarks', '/fr/compare'],
 	['/ergopti/benchmarks', '/fr/compare'],
@@ -110,262 +59,39 @@ const REDIRECTS = Object.freeze([
 	['/utilisation#linux', '/fr/download#linux'],
 	['/ergopti/installation', '/fr/download#layout'],
 	['/ergopti/installation#linux-solutions', '/fr/download/linux#problems'],
-	['/utilisation#keyboard_emulation', '/lab/essayer?layout=ergopti#keyboard_emulation'],
+	['/utilisation#keyboard_emulation', '/fr/lab/essayer?layout=ergopti#keyboard_emulation'],
 	// The former « Essayer » page is the Studio's tab on Ergopti (maintainer, 2026-11-21).
-	['/ergopti/utilisation', '/lab/essayer?layout=ergopti'],
-	['/ergopti/utilisation#input-text', '/lab/essayer?layout=ergopti#input-text'],
+	['/ergopti/utilisation', '/fr/lab/essayer?layout=ergopti'],
+	['/ergopti/utilisation#input-text', '/fr/lab/essayer?layout=ergopti#input-text'],
 	// The app was renamed Ergoptia (v1.2.0): its overview, its sub-pages and
 	// the anchors of the former one-page site.
 	['/ergopti-plus', '/ergoptia'],
 	['/ergopti-plus/', '/ergoptia'],
-	['/ergopti-plus/presentation', '/ergoptia/presentation'],
+	['/ergopti-plus/presentation', '/ergoptia'],
+	['/ergoptia/presentation', '/ergoptia'],
 	['/ergopti-plus/hotstrings', '/ergoptia/text-expansion'],
 	['/ergoptia/hotstrings', '/ergoptia/text-expansion'],
 	['/ergopti-plus#ep-hotstrings', '/ergoptia/text-expansion#ep-hotstrings'],
 	['/ergopti-plus/ia', '/ergoptia/ai'],
 	['/ergoptia/ia', '/ergoptia/ai'],
-	['/ergopti-plus/fonctionnalites', '/ergoptia/fonctionnalites'],
+	['/ergopti-plus/fonctionnalites', '/ergoptia/keys'],
+	['/ergoptia/fonctionnalites#ep-metriques', '/ergoptia/statistics#ep-metriques'],
 	['/ergopti-plus/configuration', '/ergoptia/settings'],
 	['/ergoptia/configuration', '/ergoptia/settings'],
-	['/ergopti-plus/installation#ep-telecharger', '/ergoptia/installation#ep-telecharger'],
+	['/ergopti-plus/installation#ep-telecharger', '/download#ep-telecharger'],
+	['/ergoptia/installation', '/download'],
+	['/ergopti/presentation', '/fr/ergopti'],
+	['/accessibilite', '/fr/accessibility'],
 	['/ergopti-plus/faq', '/ergoptia/help'],
 	['/ergoptia/faq', '/ergoptia/help'],
 	['/ergopti-plus#ep-ia', '/ergoptia/ai#ep-ia'],
-	['/ergopti-plus#ep-telecharger', '/ergoptia/installation#ep-telecharger'],
+	['/ergopti-plus#ep-telecharger', '/download#ep-telecharger'],
 	['/ergopti-plus#ep-faq', '/ergoptia/help#ep-faq'],
 	['/ergopti-plus#ep-demo', '/ergoptia#ep-demo']
 ]);
 const APP_ROUTE = `/${products.name('app', 'route')}`;
 const DESKTOP_VIEWPORT = Object.freeze({ width: 1440, height: 900 });
 const PHONE_VIEWPORT = Object.freeze({ width: 390, height: 844 });
-
-/** Header menu: three products in order, each with its icon and the current one marked. */
-async function expectMenu(page, current) {
-	const entries = await page.locator('#menu-pages > a').evaluateAll((links) =>
-		links.map((link) => ({
-			product: link.dataset.product,
-			title: link.querySelector('.title').textContent.replace(/\s+/g, ''),
-			icon: link.querySelector('img.product-icon')?.naturalWidth > 0,
-			current: link.getAttribute('aria-current') === 'page'
-		}))
-	);
-	assert.deepEqual(
-		entries,
-		MENU.map(([product, title]) => ({ product, title, icon: true, current: product === current })),
-		'Header menu: three products with icons, current one marked'
-	);
-}
-
-/**
- * Each framed page (driver window, Studio tab) loads once: hydration once replaced the
- * prerendered (relative) frame address with the client's absolute one, which
- * reloaded every window and cut off its first load. The frames are lazy, so
- * the first one is brought into view before its load is awaited.
- */
-async function expectSingleFrameLoads(
-	page,
-	origin,
-	basePath,
-	route,
-	frames = '.frame-wrap iframe'
-) {
-	const loads = [];
-	const record = (request) => {
-		if (request.isNavigationRequest() && request.frame() !== page.mainFrame())
-			loads.push(request.url());
-	};
-	page.on('request', record);
-	try {
-		await visit(page, origin, basePath, route);
-		const first = page.locator(frames + '[src]').first();
-		await first.waitFor({ state: 'attached' });
-		// The frames are lazy: a browser starts one only near the viewport, and
-		// how near depends on the engine and the connection (WebKit waits until
-		// it is close; on a phone the first window sits screens below the fold).
-		// Scroll to it as a reader does, so the frame starts in every engine.
-		await first.scrollIntoViewIfNeeded();
-		await page.waitForFunction((selector) => {
-			const frame = document.querySelector(selector);
-			return Boolean(
-				frame && frame.contentWindow && frame.contentWindow.location.href !== 'about:blank'
-			);
-		}, frames + '[src]');
-		await smoke.settleFrames(page);
-		// Hydration ran before networkidle; give a late replacement time to show.
-		await page.waitForTimeout(500);
-	} finally {
-		page.off('request', record);
-	}
-	assert.ok(loads.length > 0, 'The page embeds framed pages: ' + route);
-	assert.equal(
-		new Set(loads).size,
-		loads.length,
-		'Each framed page loads once: ' + loads.join(', ')
-	);
-}
-
-/** Version selector only on the layout pages; section navigation marks the page. */
-/** The contents were once built before the page chose the visitor's system: one entry led nowhere. */
-async function expectLiveContents(page, route) {
-	const dead = await page
-		.locator('a.toc-link')
-		.evaluateAll((links) =>
-			links
-				.map((link) => decodeURIComponent(link.hash.slice(1)))
-				.filter((id) => !document.getElementById(id))
-		);
-	assert.deepEqual(dead, [], 'Every entry of the contents leads to its heading: ' + route);
-}
-
-async function exerciseSections(page, origin, basePath) {
-	for (const route of VERSION_SELECTOR.present) {
-		await visit(page, origin, basePath, route);
-		await page.locator('#version-selection').waitFor({ state: 'visible' });
-		await expectMenu(page, 'disposition');
-	}
-	for (const route of REFERENCE_KEYBOARD.present) {
-		await visit(page, origin, basePath, route);
-		await page.locator('#afficher-clavier-reference').waitFor({ state: 'visible' });
-	}
-	for (const route of REFERENCE_KEYBOARD.absent) {
-		await visit(page, origin, basePath, route);
-		assert.equal(
-			await page.locator('#afficher-clavier-reference, #clavier-ref').count(),
-			0,
-			'No reference keyboard on ' + route
-		);
-	}
-	for (const route of VERSION_SELECTOR.absent) {
-		await visit(page, origin, basePath, route);
-		assert.equal(
-			await page.locator('#version-selection, #layout-selection').count(),
-			0,
-			'No selector on ' + route
-		);
-	}
-	await visit(page, origin, basePath, '/ergopti/presentation');
-	const current = page.locator('nav.subnav a[aria-current="page"]');
-	assert.equal(await current.textContent(), 'Présentation');
-
-	for (const [route, ids] of Object.entries(ERGOPTI_PLUS_SECTIONS)) {
-		await visit(page, origin, basePath, route);
-		await expectMenu(page, 'ergoptia');
-		const shown = await page
-			.locator('section[id^="ep-"]')
-			.evaluateAll((sections) => sections.map((section) => section.id));
-		assert.deepEqual(shown, ids, 'Ergoptia page renders only its own sections: ' + route);
-		await expectLiveContents(page, route);
-		assert.equal(await page.locator('nav.subnav a[aria-current="page"]').count(), 1);
-	}
-	await expectSingleFrameLoads(page, origin, basePath, '/ergoptia/fonctionnalites');
-	// The Ergoptia version (the release the page resolved) shows on its pages.
-	await page.locator('.ep-version', { hasText: /^Ergoptia v\d/ }).waitFor();
-
-	await visit(page, origin, basePath, '/lab');
-	await expectMenu(page, 'lab');
-	assert.equal((await page.locator('h1').first().textContent()).trim(), 'Ergopti Lab');
-	assert.equal(await page.title(), 'Ergopti Lab');
-	for (const [route, current] of STUDIO_TABS) {
-		await visit(page, origin, basePath, route);
-		await expectMenu(page, 'lab');
-		const tabs = await page
-			.locator('nav.subnav a')
-			.evaluateAll((links) =>
-				links.map((link) => [link.textContent.trim(), link.getAttribute('aria-current') === 'page'])
-			);
-		assert.deepEqual(
-			tabs,
-			[...new Set(STUDIO_TABS.map(([, label]) => label))].map((label) => [
-				label,
-				label === current
-			]),
-			'Studio tabs on ' + route
-		);
-	}
-	for (const [route] of STUDIO_TABS)
-		await expectSingleFrameLoads(page, origin, basePath, route, 'main iframe');
-	for (const [route] of STUDIO_TABS) await expectStudioWorkspace(page, origin, basePath, route);
-}
-
-/**
- * Ergopti Studio is an app-like workspace (maintainer, 2026-11-14): no title
- * block, introduction or table of contents around the tool, whose frame
- * spans the full width and reaches the bottom of the screen.
- */
-async function expectStudioWorkspace(page, origin, basePath, route) {
-	await visit(page, origin, basePath, route);
-	assert.equal(await page.locator('#sidebar, .bloc-introduction').count(), 0, 'Bare workspace');
-	const frame = page.locator('main iframe.studio-frame');
-	await frame.waitFor({ state: 'visible' });
-	const box = await frame.boundingBox();
-	const viewport = page.viewportSize();
-	// The workspace fills the screen and the page itself never scrolls: a page
-	// taller than the screen shows a classic scrollbar (WebKit, desktop Chrome
-	// on Windows and Linux) that narrows the tool, which headless Chromium hides.
-	const overflow = await page.evaluate(
-		() => document.documentElement.scrollHeight - window.innerHeight
-	);
-	assert.ok(
-		overflow <= 1,
-		`The page around the Studio does not scroll on ${route} (${overflow} px)`
-	);
-	assert.ok(
-		box.x <= 1 && Math.abs(box.x + box.width - viewport.width) <= 1,
-		'Studio frame spans the full width on ' + route
-	);
-	assert.ok(
-		Math.abs(box.y + box.height - viewport.height) <= 2,
-		'Studio frame reaches the bottom of the screen on ' + route
-	);
-	// The tab bar continues the top menu's dark band, in the menu's style: no
-	// page background between the header, the tabs and the tool (maintainer,
-	// 2026-11-15), and text tabs, not pills. The band is the whole bar (the
-	// Studio's name, its tabs and « Apparence », 2026-11-18), not the tabs
-	// alone, which share its width with the name.
-	const bar = await page.evaluate(() => {
-		const band = document.querySelector('.studio-shell .studio-bar');
-		const nav = band.querySelector('nav.subnav');
-		const header = document.querySelector('header');
-		const tab = nav.querySelector('a');
-		return {
-			background: getComputedStyle(band).backgroundColor,
-			tabsBackground: getComputedStyle(nav).backgroundColor,
-			headerBackground: getComputedStyle(header).backgroundColor,
-			top: band.getBoundingClientRect().top,
-			bottom: band.getBoundingClientRect().bottom,
-			// On a phone the dev banner is a band right under the header.
-			headerBottom: Math.max(
-				header.getBoundingClientRect().bottom,
-				...[...document.querySelectorAll('.banner')]
-					.filter((banner) => getComputedStyle(banner).transform === 'none')
-					.map((banner) => banner.getBoundingClientRect().bottom)
-			),
-			left: band.getBoundingClientRect().left,
-			width: band.getBoundingClientRect().width,
-			tabRadius: getComputedStyle(tab).borderTopLeftRadius
-		};
-	});
-	assert.equal(
-		bar.background,
-		bar.headerBackground,
-		'Studio tab bar in the header color on ' + route
-	);
-	assert.equal(
-		bar.tabsBackground,
-		bar.headerBackground,
-		'Studio tabs in the header color on ' + route
-	);
-	assert.ok(
-		Math.abs(bar.top - bar.headerBottom) <= 1,
-		'Studio tab bar under the header on ' + route
-	);
-	assert.ok(Math.abs(bar.bottom - box.y) <= 1, 'Studio frame right under the tab bar on ' + route);
-	assert.ok(
-		bar.left <= 1 && Math.abs(bar.width - viewport.width) <= 1,
-		'Studio tab bar spans the width'
-	);
-	assert.equal(bar.tabRadius, '0px', 'Studio tabs are text links, not pills, on ' + route);
-}
 
 /**
  * The engine a page runs in, so a failure names it (both engines run the walk).
@@ -457,28 +183,25 @@ async function exerciseRedirects(page, origin, basePath) {
 		// No client app boots on a prerendered redirect page, which is leaving:
 		// SvelteKit's start wrote history and loaded its modules while the inline
 		// replacement was pending, and WebKit stayed on the former address (or
-		// failed those loads as internal errors). An anchor moved off a live
-		// page (/#keyboard_frequences) is forwarded by that page's own app.
-		if (html.includes('__ergoptiLegacyRedirect'))
-			assert.doesNotMatch(
-				html,
-				/rel=["']?modulepreload|__sveltekit_|type=["']?module/i,
-				'Former address ' + from + ' boots no client app'
-			);
+		// failed those loads as internal errors).
+		assert.doesNotMatch(
+			html,
+			/rel=["']?modulepreload|__sveltekit_|type=["']?module/i,
+			'Former address ' + from + ' boots no client app'
+		);
 		// The redirect replaces the location while the first page is still
 		// loading; a long-lived page then sometimes never settled its next
 		// navigation, so each former address opens in a page of its own.
 		const fresh = await page.context().newPage();
 		const hops = traceHops(fresh);
 		try {
-			if (html.includes('__ergoptiLegacyRedirect'))
-				await holdUntilForwarded(fresh, basePath + from.split(/[?#]/)[0]);
+			await holdUntilForwarded(fresh, basePath + from.split(/[?#]/)[0]);
 			await fresh.goto(origin + basePath + from, { waitUntil: 'commit' });
 			// WebKit can lose the events of the replaced navigation: its load,
 			// and once on the runner the commit waitForURL waited 15 s for. The
 			// document itself is asked where it stands until it names the target,
 			// and the page's own menu proves it rendered.
-			const deadline = Date.now() + REDIRECT_TIMEOUT_MS;
+			const deadline = Date.now() + HANG_BOUND_MS;
 			let landed = '';
 			while (landed !== target && Date.now() < deadline) {
 				// A document being replaced has no context left to answer: asked again.
@@ -490,434 +213,31 @@ async function exerciseRedirects(page, origin, basePath) {
 				target,
 				'Former address ' + from + ' in ' + browserName(page) + ', hops:\n' + hops.report()
 			);
-			await fresh.locator(menuOf(to)).waitFor({ state: 'attached' });
+			await fresh.locator(MENU).waitFor({ state: 'attached' });
 		} finally {
 			await fresh.close();
 		}
 	}
 }
 
-/** Phone: stacked home cards, a folding menu, section tabs inside the screen. */
+/** Phone: the pages in a narrow window. */
 async function exercisePhone(page, origin, basePath) {
 	await page.setViewportSize(PHONE_VIEWPORT);
 	try {
 		await newPages.exercisePhone(page, origin, basePath, PHONE_VIEWPORT);
 		await exerciseBoardLayers(page, origin, basePath, 'base');
-		await visit(page, origin, basePath, '/ergoptia/installation');
-		const menuHeight = () => page.locator('#menu').evaluate((menu) => menu.clientHeight);
-		assert.equal(await menuHeight(), 0, 'Phone menu starts folded');
-		await page.locator('label.menu-icon').click();
-		await page.waitForFunction(() => document.getElementById('menu').clientHeight > 0);
-		await expectMenu(page, 'ergoptia');
-		const studio = page.locator('#menu-pages a[data-product="lab"]');
-		await studio.waitFor({ state: 'visible' });
-		await Promise.all([page.waitForURL(origin + basePath + '/lab'), studio.click()]);
-		// Left while it loads, the page would report its own modules as failed.
-		await page.waitForLoadState('networkidle');
-
-		for (const [route] of STUDIO_TABS) await expectStudioWorkspace(page, origin, basePath, route);
-		for (const route of ['/ergopti/presentation', '/ergoptia/installation']) {
-			await visit(page, origin, basePath, route);
-			const tab = page.locator('nav.subnav a[aria-current="page"]');
-			await tab.waitFor({ state: 'visible' });
-			const box = await tab.boundingBox();
-			assert.ok(
-				box.x >= 0 && box.x + box.width <= PHONE_VIEWPORT.width,
-				'Current section tab is in view on a phone: ' + route
-			);
-			assert.ok(
-				(await page.evaluate(() => document.documentElement.scrollWidth)) <= PHONE_VIEWPORT.width,
-				'No sideways page scroll on a phone: ' + route
-			);
-		}
 	} finally {
 		await page.setViewportSize(DESKTOP_VIEWPORT);
 	}
 }
 
-/**
- * (dead-key-legend) The site's keyboard shows a dead key as its bare accent,
- * marked (@ergopti/keyviz), never as a combining mark on a dotted circle, and
- * says it is a dead key in its name.
- */
-async function exerciseDeadKeyLegends(page, origin, basePath) {
-	await visit(page, origin, basePath, '/ergopti/presentation');
-	const dead = page.locator('#keyboard_presentation .keyviz-key.keyviz-has-dead');
-	await dead.first().waitFor({ state: 'attached' });
-	const keys = await dead.evaluateAll((nodes) =>
-		nodes.map((node) => ({
-			id: node.dataset.keyId,
-			label: node.querySelector('.keyviz-button').getAttribute('aria-label'),
-			texts: [...node.querySelectorAll('.keyviz-kind-dead')].map((text) => text.textContent)
-		}))
-	);
-	assert.ok(keys.length > 0, 'The Ergopti keyboard shows dead keys');
-	for (const key of keys) {
-		assert.ok(key.texts.length > 0, `Dead key ${key.id} carries the dead legend class`);
-		assert.ok(
-			key.texts.every((text) => !text.includes('\u25cc')),
-			`Dead key ${key.id} without a dotted circle`
-		);
-		assert.match(key.label, /touche morte/, `Dead key ${key.id} is named as one`);
-	}
-	assert.ok(
-		keys.some((key) => key.texts.includes('^')),
-		'The circumflex dead key reads as « ^ »'
-	);
-}
-
-/**
- * (studio-site-handoff) The site's two framed Studio pages share one keyboard
- * format, and the editor's « Compare with other layouts » opens « Comparer »
- * with the edited layout ranked, as the app's Studio window does.
- */
-async function exerciseStudioHandoff(page, origin, basePath) {
-	await visit(page, origin, basePath, '/lab');
-	// A visitor without a tab of their own yet: the views they last chose stay shown.
-	await page.evaluate(() => window.localStorage.removeItem('ergopti.layout_analysis.v1'));
-	const editor = page.frameLocator('iframe.studio-frame');
-	await editor.locator('#le-board .keyviz-legend.keyviz-kind-dead').first().waitFor();
-	await editor.locator('#le-board-format').selectOption('65');
-	await editor.locator('#la-panel-compare').click();
-	await page.waitForURL(origin + basePath + '/lab/comparer');
-	const comparer = page.frameLocator('iframe.studio-frame');
-	// (compare-shows-ranking) The handed layout asks for a comparison: its ranking shows.
-	await compared(comparer);
-	assert.equal(await shownView(comparer), 'overview', 'the handoff shows the ranking');
-	await openTable(comparer);
-	assert.equal(
-		await comparer.locator('#la-format').inputValue(),
-		'65',
-		"the Comparer keeps the editor's format"
-	);
-	await comparer
-		.locator('#la-table tbody tr', { hasText: 'Ma disposition (d’après Ergopti)' })
-		.first()
-		.waitFor({ timeout: 20000 });
-	// (compare-reuses-editor-entry) The handed layout is the editor_… entry the
-	// Comparer lists from the editor frame: one row, not a copy beside it.
-	assert.equal(
-		await comparer
-			.locator('#la-layout-list .la-layout', { hasText: 'Ma disposition (d’après Ergopti)' })
-			.count(),
-		1,
-		'the edited layout is listed once'
-	);
-	// The format chosen in the Comparer is the editor's next time.
-	await openSheet(comparer, 'board');
-	await comparer.locator('#la-format').selectOption('tkl');
-	await visit(page, origin, basePath, '/lab');
-	await page.frameLocator('iframe.studio-frame').locator('#le-board').waitFor();
-	assert.equal(
-		await page.frameLocator('iframe.studio-frame').locator('#le-board-format').inputValue(),
-		'tkl',
-		'the editor takes the format chosen in the Comparer'
-	);
-	// (editor-layouts-in-comparer) The layout open in the editor frame is in the
-	// Comparer frame's list on a later visit, the handoff long taken.
-	await visit(page, origin, basePath, '/lab/comparer');
-	const later = page.frameLocator('iframe.studio-frame');
-	await compared(later);
-	assert.equal(await shownView(later), 'table', 'the view the visitor chose last');
-	await openSheet(later, 'layouts');
-	await later
-		.locator('#la-layout-list .la-layout', { hasText: 'Ma disposition (d’après Ergopti)' })
-		.first()
-		.waitFor();
-}
-
-/** The text of one legend of a drawn key, or null when the key shows none. */
-function drawnLegend(board, id) {
-	return board
-		.locator(`.keyviz-key[data-key-id="${id}"]`)
-		.evaluate((node) => node.querySelector('.keyviz-legend')?.textContent ?? null);
-}
-
-/**
- * (dead-key-keycaps) An open dead key prints its outputs as keycaps do: a
- * letter shows its capital, as in the keycap view of the layout itself.
- */
-async function assertDeadKeyOutput(board, outputs, id) {
-	const { base, shift } = outputs[id];
-	assert.equal(shift?.text, base.text.toLocaleUpperCase(), `${id} gives a letter and its capital`);
-	assert.equal(
-		await drawnLegend(board, id),
-		shift.text,
-		`The circumflex prints ${shift.text} on ${id}`
-	);
-}
-
-/**
- * (keylayout-keyboard) The drawing renders the layout's .keylayout through
- * @ergopti/keyviz: a named group of keys, each a button named by its
- * characters (the two half-height arrows are pictures), the base layer showing the file's characters, every dead key of
- * the Shift AltGr layer marked and named, and a dead key showing what it gives.
- */
-async function exerciseGeneratedKeyboard(page, origin, basePath) {
-	const { visibleText } = await import('@ergopti/keyviz');
-	const model = await siteLayoutModel('ergopti/ergopti.keylayout');
-	await visit(page, origin, basePath, '/ergopti/presentation');
-	const board = page.locator('#keyboard_presentation');
-	await board.locator('.keyviz-key[data-key-id="KeyA"]').waitFor({ state: 'attached' });
-	const svg = board.locator('svg.keyviz');
-	assert.equal(await svg.getAttribute('role'), 'group', 'The keyboard drawing is a group');
-	assert.ok(await svg.getAttribute('aria-label'), 'The keyboard drawing is named');
-	const keys = await board.locator('.keyviz-button').evaluateAll((nodes) =>
-		nodes.map((node) => ({
-			id: node.closest('[data-key-id]').dataset.keyId,
-			role: node.getAttribute('role'),
-			label: node.getAttribute('aria-label')
-		}))
-	);
-	assert.ok(keys.length >= 60, 'The ISO drawing shows its keys');
-	assert.ok(
-		keys.every((key) => key.label),
-		'Each key is named'
-	);
-	assert.deepEqual(
-		keys.filter((key) => key.role !== 'button').map((key) => key.id),
-		['ArrowUp', 'ArrowDown'],
-		'Each key is a button, but the half-height arrows, too small to aim at'
-	);
-	assert.ok(
-		await board.locator('table.keyviz-table').count(),
-		'The same data is offered as a table'
-	);
-	const layer = page.locator('#keyboard-layer-presentation');
-	await layer.selectOption('Primary');
-	const letters = ['KeyA', 'KeyS', 'KeyD', 'KeyQ', 'KeyW', 'KeyE', 'Digit1', 'Comma'];
-	for (const id of letters) {
-		const cell = model.keys[id].base;
-		await page.waitForFunction(
-			([key, expected]) =>
-				document.querySelector(`#keyboard_presentation [data-key-id="${key}"] .keyviz-legend`)
-					?.textContent === expected,
-			[id, visibleText(cell.text)]
-		);
-	}
-	await layer.selectOption('ShiftAltGr');
-	await board.locator('.keyviz-dead').first().waitFor({ state: 'attached' });
-	const dead = Object.entries(model.keys).filter(
-		([, cells]) => cells.shift_option?.kind === 'dead'
-	);
-	assert.ok(dead.length >= 5, 'The Shift AltGr layer of the file has dead keys');
-	for (const [id] of dead)
-		assert.match(
-			await board.locator(`[data-key-id="${id}"] > .keyviz-button`).getAttribute('aria-label'),
-			/^touche morte /,
-			`Dead key on ${id} is named`
-		);
-	await layer.selectOption('Primary');
-	const circumflex = Object.entries(model.keys).find(
-		([, cells]) => cells.base?.kind === 'dead' && cells.base.terminator === '^'
-	);
-	assert.ok(circumflex, 'Ergopti has a circumflex dead key on its base layer');
-	await board.locator(`[data-key-id="${circumflex[0]}"]`).click();
-	const outputs = model.deadKeys[circumflex[1].base.state].keys;
-	for (const id of ['KeyA', 'KeyE']) {
-		await assertDeadKeyOutput(board, outputs, id);
-		const { shift } = outputs[id];
-		const name = await board
-			.locator(`[data-key-id="${id}"] > .keyviz-button`)
-			.getAttribute('aria-label');
-		assert.ok(name.includes(shift.text), `${id} is named with ${shift.text}: ${name}`);
-	}
-	assert.equal(
-		await board
-			.locator(`[data-key-id="${circumflex[0]}"] > .keyviz-button`)
-			.getAttribute('aria-pressed'),
-		'true',
-		'The open dead key says it is pressed'
-	);
-	await board.locator(`[data-key-id="${circumflex[0]}"] > .keyviz-button`).press('Escape');
-	await layer.selectOption('Visuel');
-}
-
-/**
- * (other-layout-keyboard) The same drawing shows another layout from its own
- * .keylayout: « Bépo » in the layout select beside the version select
- * (maintainer, 2026-11-24; Ergopti first) shows bépo's characters, disables
- * the Ergopti version select, lists bépo's dead keys in the layer select and
- * its circumflex shows what it gives; « Ergopti » brings Ergopti back.
- */
-async function exerciseOtherLayoutKeyboard(page, origin, basePath) {
-	const { visibleText } = await import('@ergopti/keyviz');
-	const model = await siteLayoutModel('bepo/bepo.keylayout');
-	await visit(page, origin, basePath, '/ergopti/presentation');
-	const select = page.locator('#layout-selection');
-	assert.deepEqual(
-		await select.locator('option').evaluateAll((nodes) => nodes.map((node) => node.value)),
-		['ergopti', 'bepo'],
-		'The layout select offers Ergopti first, then bépo'
-	);
-	assert.equal(await select.inputValue(), 'ergopti', 'Ergopti is drawn by default');
-	await select.selectOption('bepo');
-	assert.ok(
-		await page.locator('#version-selection').isDisabled(),
-		'The Ergopti version select is off while bépo is drawn'
-	);
-	const board = page.locator('#keyboard_presentation');
-	await page.locator('#keyboard-layer-presentation').selectOption('Primary');
-	for (const id of ['KeyQ', 'KeyW', 'KeyE', 'KeyA'])
-		await page.waitForFunction(
-			([key, expected]) =>
-				document.querySelector(`#keyboard_presentation [data-key-id="${key}"] .keyviz-legend`)
-					?.textContent === expected,
-			[id, visibleText(model.keys[id].base.text)]
-		);
-	const options = await page
-		.locator('#keyboard-layer-presentation option')
-		.evaluateAll((nodes) => nodes.map((node) => node.value));
-	const circumflex = Object.entries(model.keys).find(
-		([, cells]) => cells.base?.kind === 'dead' && cells.base.terminator === '^'
-	);
-	assert.ok(circumflex, 'bépo has its circumflex dead key on the base layer');
-	assert.ok(
-		options.includes('dead:' + circumflex[1].base.state),
-		"The layer select offers bépo's circumflex"
-	);
-	assert.ok(!options.includes('Layer'), 'bépo has no Ergopti+ layer');
-	await board.locator(`[data-key-id="${circumflex[0]}"]`).click();
-	const outputs = model.deadKeys[circumflex[1].base.state].keys;
-	for (const id of ['KeyA', 'KeyF']) await assertDeadKeyOutput(board, outputs, id);
-	await select.selectOption('ergopti');
-	assert.ok(
-		!(await page.locator('#version-selection').isDisabled()),
-		'The version select is back with Ergopti'
-	);
-	await page.locator('#keyboard-layer-presentation').selectOption('Visuel');
-}
-
 /** The whole structure check, in one browser page. */
-/**
- * The presentation page's film, in its two states. A release of the page's
- * channel that carries the film (named by manifest/paths.json release_media)
- * gives a playable, captioned video from the release's download URL; one
- * without it keeps the poster, adds the localized note and logs why. Neither
- * autoplays, and no film byte is fetched before play (preload="none").
- */
-async function exercisePromoFilm(page, origin, basePath) {
-	const { releaseAsset } = await import(
-		pathToFileURL(path.join(repoPaths.abs('site.lib'), 'releaseMedia.js')).href
-	);
-	const film = releaseAsset(repoPaths.manifest, products.manifest, 'promo_film');
-	const repo = 'https://api.github.com/repos/adrienm7/ergopti';
-	for (const carries of [false, true]) {
-		const tag = carries ? 'v0.0.0-film' : 'v0.0.0-no-film';
-		const assets = [carries ? film : `${products.name('app', 'asset_stem')}.exe`].map((name) => ({
-			name,
-			browser_download_url: `https://github.com/adrienm7/ergopti/releases/download/${tag}/${name}`
-		}));
-		const release = {
-			tag_name: tag,
-			prerelease: true,
-			draft: false,
-			published_at: '2026-12-20T00:00:00Z',
-			assets
-		};
-		const answer = (route) => {
-			const url = route.request().url();
-			const body =
-				url === repo + '/releases/latest' ? { ...release, prerelease: false } : [release];
-			return route.fulfill({
-				status: 200,
-				contentType: 'application/json',
-				headers: { 'Access-Control-Allow-Origin': '*' },
-				body: JSON.stringify(body)
-			});
-		};
-		const releases = (url) => url.href.startsWith(repo + '/releases');
-		await page.route(releases, answer);
-		const warnings = [];
-		const onConsole = (message) => {
-			if (message.type() === 'warning' && message.text().startsWith('promo film:'))
-				warnings.push(message.text());
-		};
-		page.on('console', onConsole);
-		try {
-			await visit(page, origin, basePath, `/${products.name('app', 'route')}/presentation`);
-			const video = page.locator('video.ep-film-video');
-			await video.scrollIntoViewIfNeeded();
-			await page.waitForFunction(
-				() => document.querySelector('video.ep-film-video')?.dataset.filmStatus !== 'checking'
-			);
-			const state = await video.evaluate((element) => ({
-				status: element.dataset.filmStatus,
-				src: element.getAttribute('src'),
-				controls: element.controls,
-				autoplay: element.autoplay,
-				preload: element.getAttribute('preload'),
-				paused: element.paused,
-				poster: element.getAttribute('poster'),
-				label: element.getAttribute('aria-label'),
-				described: element.getAttribute('aria-describedby'),
-				tracks: Array.from(element.querySelectorAll('track'), (track) => ({
-					kind: track.kind,
-					lang: track.srclang,
-					src: track.getAttribute('src'),
-					default: track.default
-				})),
-				shown: Array.from(element.textTracks)
-					.filter((track) => track.mode === 'showing')
-					.map((track) => track.language),
-				pageLang: document.documentElement.lang
-			}));
-			assert.equal(state.autoplay, false, 'The film never autoplays');
-			assert.equal(state.paused, true, 'The film waits for its own controls');
-			assert.equal(state.preload, 'none', 'No film byte before play');
-			assert.ok(state.poster?.endsWith('/media/film/poster.jpg'), 'Film poster: ' + state.poster);
-			assert.ok(state.label, 'The film is labelled');
-			// Both languages stay in the markup; the page language is the default
-			// and the only one shown.
-			assert.deepEqual(state.tracks.map((track) => [track.kind, track.lang]).sort(), [
-				['captions', 'en'],
-				['captions', 'fr']
-			]);
-			const defaults = state.tracks.filter((track) => track.default);
-			assert.equal(defaults.length, 1, 'One default captions track');
-			assert.deepEqual(state.shown, [defaults[0].lang], 'The default captions are shown');
-			for (const track of state.tracks) {
-				assert.ok(track.src.endsWith(`/media/film/captions.${track.lang}.vtt`), track.src);
-				const vtt = await page.request.get(new URL(track.src, page.url()).href);
-				assert.ok(
-					vtt.ok() && (await vtt.text()).startsWith('WEBVTT'),
-					'Captions served: ' + track.lang
-				);
-			}
-			const transcript = page.locator('#' + state.described);
-			assert.equal((await transcript.locator('li').count()) > 0, true, 'The transcript is filled');
-			const note = page.locator('.ep-film-note');
-			if (carries) {
-				assert.equal(state.status, 'ready');
-				assert.equal(
-					state.src,
-					`https://github.com/adrienm7/ergopti/releases/download/${tag}/${film}`
-				);
-				assert.equal(state.controls, true, 'A playable film shows its controls');
-				assert.equal(await note.count(), 0, 'No note beside a playable film');
-				assert.deepEqual(warnings, []);
-			} else {
-				assert.equal(state.status, 'missing');
-				assert.equal(state.src, null, 'No source without a release film');
-				assert.equal(state.controls, false, 'No dead controls on the poster');
-				await note.waitFor({ state: 'visible' });
-				assert.ok((await note.innerText()).trim().length > 0, 'The note is written');
-				assert.deepEqual(warnings, [
-					`promo film: release ${tag} has no ${film}; showing the poster.`
-				]);
-			}
-		} finally {
-			page.off('console', onConsole);
-			await page.unroute(releases, answer);
-		}
-	}
-}
-
 async function exerciseSiteStructure(page, origin, basePath) {
 	await newPages.exerciseHome(page, origin, basePath);
 	await newPages.exerciseNewPages(page, origin, basePath);
 	await newPages.exercisePlayground(page, origin, basePath);
 	await newPages.exerciseKeyboardPackage(page, origin, basePath);
+	await newPages.exerciseDocumentation(page, origin, basePath);
 	await exercisePreferences(page, origin, basePath);
 	await exerciseEntryFinder(page, origin, basePath);
 	await exerciseBoardLayers(page, origin, basePath, 'all');
@@ -925,13 +245,8 @@ async function exerciseSiteStructure(page, origin, basePath) {
 	await exerciseSiteDownloads(page, origin, basePath, APP_ROUTE);
 	await exerciseLanguages(page, origin, basePath);
 	await exerciseMotion(page, origin, basePath);
-	await exerciseSections(page, origin, basePath);
-	await exercisePromoFilm(page, origin, basePath);
-	await exerciseDeadKeyLegends(page, origin, basePath);
-	await exerciseGeneratedKeyboard(page, origin, basePath);
-	await exerciseOtherLayoutKeyboard(page, origin, basePath);
 	await exerciseKeyboardBoard(page, origin, basePath, visit);
-	await exerciseStudioHandoff(page, origin, basePath);
+	await exerciseLab(page, origin, basePath);
 	await exerciseRedirects(page, origin, basePath);
 	await exercisePhone(page, origin, basePath);
 }
@@ -1102,27 +417,28 @@ async function main(args = process.argv.slice(2)) {
 	const [site, basePath] = [path.resolve(args[0]), args[1]];
 	assert.ok(basePath === '' || basePath === '/dev', 'Unknown site base path');
 	const playwright = require('playwright');
-	for (const name of ['chromium', 'webkit']) {
-		// Every failure of the walk names its engine, not only the redirects'.
-		console.log('Site structure: ' + name + ' under "' + basePath + '"');
-		await runEngine(playwright[name], site, basePath);
-	}
+	// Side by side: each engine serves the site for itself and uses one core.
+	const walks = await Promise.allSettled(
+		['chromium', 'webkit'].map((name) =>
+			runEngine(playwright[name], site, basePath).catch((cause) => {
+				// Every failure of the walk names its engine, not only the redirects'.
+				throw new Error(`${name} under "${basePath}": ${cause.message}`, { cause });
+			})
+		)
+	);
+	const failures = walks.flatMap(({ reason }) => reason ?? []);
+	if (failures.length > 0)
+		throw new AggregateError(failures, failures.map((failure) => failure.message).join('\n'));
 	console.log(
-		'Site structure: home, menu, version selector, section pages and former addresses PASS on desktop and phone in Chromium and WebKit.'
+		'Site structure: home, pages, live parts, Lab and former addresses PASS on desktop and phone in Chromium and WebKit.'
 	);
 }
 
 module.exports = {
 	MENU,
 	HOME_CARDS: newPages.HOME_CARDS,
-	VERSION_SELECTOR,
-	REFERENCE_KEYBOARD,
-	ERGOPTI_PLUS_SECTIONS,
 	REDIRECTS,
-	STUDIO_TABS,
 	exerciseSiteStructure,
-	exerciseGeneratedKeyboard,
-	exerciseOtherLayoutKeyboard,
 	directorySlash,
 	directorySlashTargets,
 	cutByLeaving,

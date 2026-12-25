@@ -39,9 +39,11 @@ async function runScenarios(scenarios, { launch, origin, jobs, log = console.log
 	const failures = [];
 	const queue = [...scenarios];
 	const worker = async () => {
-		const browser = await launch();
+		let browser = await launch();
 		try {
 			while (queue.length > 0) {
+				// One that crashed fails the scenario it ran, not all those after it.
+				if (!browser.isConnected()) browser = await launch();
 				const scenario = queue.shift();
 				const started = Date.now();
 				let state = 'ok';

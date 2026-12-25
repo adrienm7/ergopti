@@ -1286,4 +1286,4 @@ if (require.main === module)
 			console.error(error.stack);
 			process.exitCode = 1;
 		});
-module.exports = { run, fixture, reader };
+module.exports = { run, fixture, reader, producerPlan };

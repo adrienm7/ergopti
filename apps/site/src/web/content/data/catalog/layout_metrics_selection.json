@@ -43,6 +43,9 @@
 		"en_news_1m",
 		"en_books_words",
 		"en_subtitles_words",
-		"en_tatoeba_all"
+		"en_tatoeba_all",
+		"code_javascript",
+		"code_python",
+		"code_rust"
 	]
 }

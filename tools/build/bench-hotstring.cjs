@@ -187,7 +187,8 @@ function simulateScan(registry, buffer, keystroke) {
 	if (!bucket) return false;
 
 	const fullBuf = buffer + keystroke;
-	const bufLen = fullBuf.length;
+	// triggerBytes counts UTF-8 bytes, so the buffer must be measured the same way
+	const bufLen = Buffer.byteLength(fullBuf, 'utf8');
 
 	for (const m of bucket) {
 		// Suffix match: the buffer must end with the trigger

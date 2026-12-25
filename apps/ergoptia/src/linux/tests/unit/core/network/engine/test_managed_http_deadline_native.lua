@@ -19,16 +19,20 @@ local Logger = require("core.logger.engine.shim")
 local logs = {}
 Logger.error = function(_, message) logs[#logs + 1] = message end
 local Deadline = helpers.fresh_module("core.network.engine.managed_http_deadline")
-local function handles()
+-- An earlier test of the same process may leave a handle that closes only once a loop
+-- turns: this one stands for it. A plain count then fell below its start (2026-12-24).
+uv.close(assert(uv.new_timer()))
+local foreign = {}
+uv.walk(function(handle) foreign[handle] = true end)
+local function own_handles()
 	local count = 0
-	uv.walk(function() count = count + 1 end)
+	uv.walk(function(handle) if not foreign[handle] then count = count + 1 end end)
 	return count
 end
-local baseline = handles()
 local count = 0
 local function control(name, callback)
 	callback()
-	assert(handles() == baseline, "Exact native handle retirement required")
+	assert(own_handles() == 0, "Exact native handle retirement required")
 	count = count + 1
 	print("PASS " .. name .. ": native handles retired")
 end

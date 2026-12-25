@@ -16,7 +16,7 @@ _KLMRR_NativeReadRefusal(LockedOffset) {
 	Before := KLR_LedgerSnapshot(Path)
 	Source := FileRead(Path, "UTF-8")
 	Probe := Map("file", 0, "locked", false, "page_size", 1, "overlap", Buffer(32, 0))
-	KL_Enc_SetEnabled(true)
+	OpenVault_Attach()
 	_KLMigSuccesses := []
 	KLMigration.success_fn := _KLMig_RecordSuccess
 	try {
@@ -25,7 +25,7 @@ _KLMRR_NativeReadRefusal(LockedOffset) {
 		Probe["locked"] := DllCall("Kernel32\LockFileEx", "Ptr", Probe["file"].Handle,
 			"UInt", 3, "UInt", 0, "UInt", 1, "UInt", 0, "Ptr", Probe["overlap"], "Int")
 		AssertTrue(Probe["locked"])
-		AssertTrue(KL_Mig_Start(KL_MIG_MODE_ENCRYPT, false))
+		AssertTrue(KL_Mig_Start(false))
 		_KLMig_Drain()
 		_KLRCC_ReleaseLock(Probe)
 		AssertTrue(KLR_LedgerSnapshotIsSame(Before, KLR_LedgerSnapshot(Path)),
@@ -34,7 +34,7 @@ _KLMRR_NativeReadRefusal(LockedOffset) {
 		AssertEqual(0, _KLMigSuccesses.Length, "a refused source read must not announce success")
 		AssertFalse(KL_Mig_IsActive())
 		AssertFalse(FileExist(Path . KL_MIG_STAGING_SUFFIX))
-		AssertTrue(KL_Mig_Start(KL_MIG_MODE_ENCRYPT, false))
+		AssertTrue(KL_Mig_Start(false))
 		_KLMig_Drain()
 		AssertEqual(1, _KLMigSuccesses.Length, "the unchanged source must migrate after unlock")
 		AssertEqual(Payload, KL_Enc_Decrypt(
@@ -42,7 +42,7 @@ _KLMRR_NativeReadRefusal(LockedOffset) {
 	} finally {
 		_KLRCC_ReleaseLock(Probe)
 		KL_Mig_Cancel()
-		KL_Enc_SetEnabled(false)
+		OpenVault_Detach()
 		KLMigration.success_fn := 0
 	}
 }
@@ -63,10 +63,10 @@ _KLMRR_NulSource(Leading) {
 		Writer := 0
 		if Leading
 			FileAppend(Body, Path, "UTF-8-RAW")
-		KL_Enc_SetEnabled(true)
+		OpenVault_Attach()
 		_KLMigSuccesses := []
 		KLMigration.success_fn := _KLMig_RecordSuccess
-		AssertTrue(KL_Mig_Start(KL_MIG_MODE_ENCRYPT, false))
+		AssertTrue(KL_Mig_Start(false))
 		_KLMig_Drain()
 		Output := _KL_ReadRecoveryText(Path)
 		Recovered := KL_Enc_Decrypt(_KLMig_FieldOf(Output, 1, "text"))
@@ -74,7 +74,7 @@ _KLMRR_NulSource(Leading) {
 		AssertEqual(1, _KLMigSuccesses.Length)
 		AssertFalse(KL_Mig_IsActive())
 		AssertFalse(FileExist(Path . KL_MIG_STAGING_SUFFIX))
-		AssertEqual("on", KL_Mig_ReadMarker())
+		AssertEqual("vault:" . KL_VAULT_FolderId, KL_Mig_ReadMarker())
 		Reader := FileOpen(Path, "r")
 		try {
 			Reader.Seek(Leading ? 0 : Reader.Length - 4, 0)
@@ -87,7 +87,7 @@ _KLMRR_NulSource(Leading) {
 		if IsObject(Writer)
 			Writer.Close()
 		KL_Mig_Cancel()
-		KL_Enc_SetEnabled(false)
+		OpenVault_Detach()
 		KLMigration.success_fn := 0
 	}
 }
@@ -105,11 +105,11 @@ _KLMRR_IncompleteSqlTail() {
 	FileAppend(SubStr(Tail, 1, StrLen(Tail) - 1), Path, "UTF-8-RAW")
 	Before := KLR_LedgerSnapshot(Path)
 	Source := FileRead(Path, "UTF-8")
-	KL_Enc_SetEnabled(true)
+	OpenVault_Attach()
 	_KLMigSuccesses := []
 	KLMigration.success_fn := _KLMig_RecordSuccess
 	try {
-		AssertTrue(KL_Mig_Start(KL_MIG_MODE_ENCRYPT, false))
+		AssertTrue(KL_Mig_Start(false))
 		_KLMig_Drain()
 		if _KLMigSuccesses.Length
 			AssertTrue(KL_Enc_IsEncrypted(_KLMig_FieldOf(FileRead(Path, "UTF-8"), 2, "text")),
@@ -121,16 +121,16 @@ _KLMRR_IncompleteSqlTail() {
 		AssertFalse(FileExist(Keystats.by_device_dir . KL_MIG_MARKER_FILE))
 		AssertFalse(FileExist(Path . KL_MIG_STAGING_SUFFIX))
 		FileAppend(";`n", Path, "UTF-8-RAW")
-		AssertTrue(KL_Mig_Start(KL_MIG_MODE_ENCRYPT, false))
+		AssertTrue(KL_Mig_Start(false))
 		_KLMig_Drain()
 		AssertEqual(1, _KLMigSuccesses.Length)
 		Converted := FileRead(Path, "UTF-8")
 		AssertEqual("complete synthetic row", KL_Enc_Decrypt(_KLMig_FieldOf(Converted, 1, "text")))
 		AssertEqual("unfinished synthetic row", KL_Enc_Decrypt(_KLMig_FieldOf(Converted, 2, "text")))
-		AssertEqual("on", KL_Mig_ReadMarker())
+		AssertEqual("vault:" . KL_VAULT_FolderId, KL_Mig_ReadMarker())
 	} finally {
 		KL_Mig_Cancel()
-		KL_Enc_SetEnabled(false)
+		OpenVault_Detach()
 		KLMigration.success_fn := 0
 	}
 }
@@ -154,18 +154,18 @@ _KLMRR_TrailingComment() {
 	Tail := "/* trailing ' " . Chr(59) . " comment */`n-- final quote '"
 	Path := Keystats.data_sql_path
 	FileAppend(Tail, Path, "UTF-8-RAW")
-	KL_Enc_SetEnabled(true)
+	OpenVault_Attach()
 	try {
 		AssertEqual(0, _KL_Mig_StatementEnd(Tail), "a comment semicolon cannot end a SQL statement")
-		AssertTrue(KL_Mig_Start(KL_MIG_MODE_ENCRYPT, false))
+		AssertTrue(KL_Mig_Start(false))
 		_KLMig_Drain()
 		Output := FileRead(Path, "UTF-8")
 		AssertEqual(Tail, SubStr(Output, -StrLen(Tail)), "valid trailing comments must remain byte-exact")
 		AssertEqual("comment control", KL_Enc_Decrypt(_KLMig_FieldOf(Output, 1, "text")))
-		AssertEqual("on", KL_Mig_ReadMarker())
+		AssertEqual("vault:" . KL_VAULT_FolderId, KL_Mig_ReadMarker())
 	} finally {
 		KL_Mig_Cancel()
-		KL_Enc_SetEnabled(false)
+		OpenVault_Detach()
 	}
 }
 Test("KL_Mig: valid trailing comments remain publishable (migration-incomplete-tail)",
@@ -176,10 +176,10 @@ _KLMRR_CommentCannotRedirectConversion(Block) {
 	Fake := "INSERT OR IGNORE INTO events_typing (device_id,id,text) VALUES ('test-device',999,'comment only');"
 	Comment := Block ? "/* " . Fake . " */`n" : "-- " . Fake . "`n"
 	Sql := Comment . _KLMig_TypingSql("actual synthetic event")
-	KL_Enc_SetEnabled(true)
+	OpenVault_Attach()
 	try {
 		AssertEqual(StrLen(Sql), _KL_Mig_StatementEnd(Sql))
-		Result := KL_Mig_ConvertStatement(Sql, Keystats._device_id_lit, KL_MIG_MODE_ENCRYPT)
+		Result := KL_Mig_ConvertStatement(Sql, Keystats._device_id_lit)
 		AssertTrue(Result["ok"])
 		AssertEqual(Comment, SubStr(Result["sql"], 1, StrLen(Comment)),
 			"SQL-shaped comments must remain untouched by the row converter")
@@ -188,17 +188,17 @@ _KLMRR_CommentCannotRedirectConversion(Block) {
 		AssertEqual("actual synthetic event", KL_Enc_Decrypt(Actual))
 		Path := Keystats.data_sql_path
 		FileAppend(Sql, Path, "UTF-8-RAW")
-		AssertTrue(KL_Mig_Start(KL_MIG_MODE_ENCRYPT, false))
+		AssertTrue(KL_Mig_Start(false))
 		_KLMig_Drain()
 		Published := FileRead(Path, "UTF-8")
 		AssertEqual(Comment, SubStr(Published, 1, StrLen(Comment)))
 		Actual := _KLMig_FieldOf(Published, 2, "text")
 		AssertTrue(KL_Enc_IsEncrypted(Actual), "the native pass must publish the converted real row")
 		AssertEqual("actual synthetic event", KL_Enc_Decrypt(Actual))
-		AssertEqual("on", KL_Mig_ReadMarker())
+		AssertEqual("vault:" . KL_VAULT_FolderId, KL_Mig_ReadMarker())
 	} finally {
 		KL_Mig_Cancel()
-		KL_Enc_SetEnabled(false)
+		OpenVault_Detach()
 	}
 }
 for Block in [false, true]

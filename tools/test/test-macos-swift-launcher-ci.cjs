@@ -65,6 +65,7 @@ const macPlans = require('../ci/macos-stage-roles.cjs');
 const { canRunSymlinkCase } = require('./lib/host-capabilities.cjs');
 const appDirs = require('./lib/app-dirs.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
+const { isBeside } = require('./lib/ci-beside-jobs.cjs');
 
 const ROOT = require('../lib/repo-paths.cjs').REPO_ROOT;
 const MACOS_BOX = `${repoPaths.rel('github.workflows')}/ci-macos.yml`;
@@ -145,13 +146,11 @@ check(
 const swiftJob = withoutFullLineComments(pipeline.job('package-macos'));
 check(swiftJob.length > 100, '`package-macos` is absent or empty');
 check(
-	/^\s+runs-on:\s*\$\{\{ inputs\.release && 'macos-latest' \|\| 'macos-26-intel' \}\}\s*$/m.test(
-		swiftJob
-	),
+	/^\s+runs-on:\s*macos-26-intel\s*$/m.test(swiftJob),
 	'`package-macos` must build the launcher on a real macOS runner'
 );
-// The launcher is tested on Apple silicon macOS 26, beside the stages of a run that
-// publishes nothing, whose Build runs on Intel.
+// The launcher is tested on Apple silicon macOS 26, beside the stages, whose Build
+// runs on Intel.
 for (const release of [true, false]) {
 	const context = { source_sha: 'a'.repeat(40), run_id: '1', event_name: 'push', release };
 	const runners = ['e2e', 'build']
@@ -163,7 +162,7 @@ for (const release of [true, false]) {
 		.filter(({ role }) => ['launcher-native', 'package-macos'].includes(role))
 		.map(({ runner }) => runner);
 	check(
-		runners.join() === ['macos-latest', release ? 'macos-latest' : 'macos-26-intel'].join(),
+		runners.join() === 'macos-latest,macos-26-intel',
 		`the launcher cell and Build run on their own machine (release: ${release})`
 	);
 }
@@ -207,7 +206,7 @@ check(
 
 // The launcher build precedes the app build, which precedes its smoke test.
 // LauncherLogTests append to the real ~/Library/Logs/<app folder>/launcher.log,
-// and the release smoke refuses a launcher log it did not start fresh: the
+// and the crash-on-launch guard refuses a launcher log it did not start fresh: the
 // tests run on the launcher cell's own runner, so the build host never has one.
 const PACKAGE_ORDER = [
 	'Build release launcher',
@@ -677,7 +676,9 @@ const ALLOWED_JOB_IFS = {
 	'linux-ok': 'always() && inputs.tail',
 	'windows-rows-ok': 'always() && !inputs.tail',
 	'macos-rows-ok': 'always() && !inputs.tail',
-	// Its cells wait for the native builds to end; Build still needs both jobs green.
+	// Build and Install and launch run outside a release whatever the tests said.
+	...require('./fixtures/lane-start-conditions.cjs'),
+	// Its cells wait for the native builds to end.
 	'e2e-hs': require('./fixtures/macos-stage-source.cjs').E2E_CONDITION,
 	// The Apple silicon cells of a run that publishes nothing, and their verdict.
 	...require('./fixtures/macos-stage-source.cjs').APPLE_CONDITIONS,
@@ -764,7 +765,7 @@ check(
 		JSON.stringify([{ id: 'publication', uses: `./${RELEASE_REL}` }]),
 	`ci.yml must call Release once, as publication, got ${JSON.stringify(publicationCalls)}`
 );
-const callers = pipeline.calls().filter((call) => call.id !== 'publication');
+const callers = pipeline.calls().filter((call) => call.id !== 'publication' && !isBeside(call.id));
 check(
 	rootCallersMatch(callers),
 	`ci.yml must call exactly Common and the three OS lanes, got ${JSON.stringify(callers)}`
@@ -793,8 +794,8 @@ check(
 );
 check(
 	JSON.stringify(pipeline.needsOf(pipeline.job('publication')).sort()) ===
-		JSON.stringify(['core', 'macos', 'windows', 'linux'].sort()),
-	'publication admission requires the four actual lane results'
+		JSON.stringify(['core', 'macos', 'windows', 'linux', 'complete'].sort()),
+	'publication admission requires the four actual lane results and the complete checks'
 );
 check(
 	pipeline
@@ -879,32 +880,28 @@ check(
 );
 for (const release of [false, true]) {
 	const scenarios = ['clean', 'karabiner_config', 'upgraded', 'source_logs'];
-	const cells = macPlans
-		.plan('testbuild', {
-			source_sha: 'a'.repeat(40),
-			run_id: '1',
-			event_name: 'push',
-			release,
-			scenarios
-		})
+	const context = {
+		source_sha: 'a'.repeat(40),
+		run_id: '1',
+		event_name: 'push',
+		release,
+		scenarios
+	};
+	const cells = ['plan', 'applePlan']
+		.flatMap((plan) => macPlans[plan]('testbuild', context))
 		.filter((cell) => cell.role === 'launch');
-	// Each processor launches every scenario exactly once, in canonical order. A
-	// release holds both, the last Apple silicon lot on macOS 26; any other run
-	// launches on Intel, its last lot on macOS 26, and on Apple silicon beside.
-	const expected = release
-		? [
-				['macos-15', 'clean'],
-				['macos-15', 'karabiner_config'],
-				['macos-latest', 'upgraded'],
-				['macos-latest', 'source_logs'],
-				...scenarios.map((scenario) => ['macos-15-intel', scenario])
-			]
-		: [
-				['macos-15-intel', 'clean'],
-				['macos-15-intel', 'karabiner_config'],
-				['macos-15-intel', 'upgraded'],
-				['macos-15-intel', 'source_logs']
-			];
+	// Each processor launches every scenario exactly once, in canonical order: Intel in
+	// the stage, Apple silicon beside it, its last lot on macOS 26.
+	const expected = [
+		['macos-15-intel', 'clean'],
+		['macos-15-intel', 'karabiner_config'],
+		['macos-15-intel', 'upgraded'],
+		['macos-15-intel', 'source_logs'],
+		['macos-15', 'clean'],
+		['macos-15', 'karabiner_config'],
+		['macos-latest', 'upgraded'],
+		['macos-latest', 'source_logs']
+	];
 	check(
 		JSON.stringify(
 			cells.flatMap((cell) =>

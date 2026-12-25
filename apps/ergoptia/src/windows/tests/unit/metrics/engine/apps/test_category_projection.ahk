@@ -55,7 +55,6 @@ _KLACP_AssertCategory(Db, DeviceId, Date, App, Expected) {
 }
 
 _KLACP_WarmAndColdRebuildKeepLatestCategory() {
-	global KL_ENC_Enabled
 	static ModuleHandle := 0
 	Root := A_Temp . "\ergopti_app_category_projection_" . A_TickCount
 	DeviceId := "category-device"
@@ -65,7 +64,6 @@ _KLACP_WarmAndColdRebuildKeepLatestCategory() {
 	LedgerPath := DeviceDir . "\data.sql"
 	SavedDeviceId := Keystats.device_id
 	SavedDeviceLit := Keystats._device_id_lit
-	SavedEncryption := KL_ENC_Enabled
 	try {
 		if !ModuleHandle
 			ModuleHandle := DllCall("kernel32\LoadLibraryW", "WStr", SQLiteConst.DLL, "Ptr")
@@ -73,7 +71,7 @@ _KLACP_WarmAndColdRebuildKeepLatestCategory() {
 		DirCreate(DeviceDir)
 		Keystats.device_id := DeviceId
 		Keystats._device_id_lit := KL_SqlStr(DeviceId)
-		KL_Enc_SetEnabled(false)
+		OpenVault_Detach()
 
 		FirstSql := KL_BuildInsertTyping(
 			_KLACP_Entry(Date . " 10:00:00.000", App, "development"), 1)
@@ -101,7 +99,6 @@ _KLACP_WarmAndColdRebuildKeepLatestCategory() {
 		try DirDelete(Root, true)
 		Keystats.device_id := SavedDeviceId
 		Keystats._device_id_lit := SavedDeviceLit
-		KL_ENC_Enabled := SavedEncryption
 	}
 }
 

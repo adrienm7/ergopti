@@ -242,7 +242,9 @@
 		var mask = _fenceMask(trimmed);
 		if (trimmed.length < 3 || !DETAILS_OPEN.test(trimmed[0])) return trimmed;
 		if (_foldEnd(trimmed, mask, 0) !== trimmed.length - 1) return trimmed;
-		if (!DETAILS_CLOSE.test(trimmed[trimmed.length - 1])) return trimmed;
+		// An unclosed fold ends on the last line too: a </details> there may be code.
+		var last = trimmed.length - 1;
+		if (mask[last] || !DETAILS_CLOSE.test(trimmed[last])) return trimmed;
 		var summary = _nextContent(trimmed, 1);
 		if (summary === -1 || !SUMMARY.test(trimmed[summary])) return trimmed;
 		return trimmed.slice(summary + 1, trimmed.length - 1);

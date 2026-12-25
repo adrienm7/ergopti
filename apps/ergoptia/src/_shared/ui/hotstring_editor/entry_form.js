@@ -298,7 +298,7 @@ function saveEntry(andNew) {
 	};
 	const taken = entryWithTrigger(entry.trigger);
 	// A turned-off entry cannot hide or lose to another: no question to ask.
-	const asks = entry.enabled !== false;
-	if (asks && taken && taken.entry.enabled !== false) askAboutTaken(entry.trigger, taken, save);
-	else if (!asks || !TRIGGER_INSIGHT.confirmShadowed(save)) save();
+	const bothOn = entry.enabled !== false && taken && taken.entry.enabled !== false;
+	if (bothOn) askAboutTaken(entry.trigger, taken, save);
+	else save();
 }

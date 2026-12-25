@@ -309,6 +309,9 @@ helpers.describe("metrics apps bridge: every reply is dashboard data", function(
 	helpers.it("answers a category edit and the picker with the manifest", function()
 		local Bridge = helpers.load_module("metrics.ui.metrics_apps.bridge")
 		Bridge._category_prompt = function(_, _, initial) return initial end
+		-- An edit answers the page once its dialogs are answered, by a delivery.
+		local delivered = nil
+		Bridge._push = function(reply) delivered = reply; return true end
 		local state = { keystats = require("tests.fakes.metrics_keystats").synchronous({
 			get_dashboard_payload = function() return { metrics_manifest = { ["2026-09-24"] = {} } } end,
 			capture_app_category_edit = function() return {} end,
@@ -320,11 +323,11 @@ helpers.describe("metrics apps bridge: every reply is dashboard data", function(
 			{ action = "edit", app = "firefox", cat = "web" },
 			{ action = "pick" },
 		}) do
-			local reply = Bridge.on_message(message, state)
+			local reply = Bridge.on_message(message, state) or delivered
 			helpers.assert_true(type(reply) == "table" and reply.metrics_manifest ~= nil,
 				message.action .. " must answer with the manifest")
 		end
-		helpers.assert_true(Bridge.on_message({ action = "edit", app = "firefox", cat = "web" }, state).saved)
+		helpers.assert_true(delivered.saved)
 		helpers.assert_eq(Bridge.on_message({ action = "pick" }, state).supported, false)
 		Bridge._reset()
 	end)

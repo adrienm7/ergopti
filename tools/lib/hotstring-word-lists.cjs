@@ -91,7 +91,6 @@ function readWordList(source) {
 	const words = new Set();
 	for (const raw of text.split('\n')) {
 		const line = raw.trim();
-		if (!line) continue;
 		let word;
 		if (source.format === 'words') word = line.replace(WORD_MARKERS, '');
 		else if (source.format === 'counted') word = line.split(' ')[0];

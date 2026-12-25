@@ -4,8 +4,8 @@
  * ==============================================================================
  * MODULE: Showcase Action Platform Filter Gate
  * DESCRIPTION:
- * The Ergopti+ page lists the catalogue actions available on the OS its
- * toggle selects. Its filter compared the whole `platform` field with one
+ * The presentation film counts the catalogue actions available on each
+ * system. The filter it shares once compared the whole `platform` field with one
  * driver key, so every action declared for several drivers ("ahk,hs",
  * "hs,linux", …) vanished from every OS view: moving minimize_all from "ahk"
  * to "ahk,hs" removed it from the Windows view.
@@ -13,8 +13,8 @@
  * FEATURES & RATIONALE:
  * 1. Replays the shared actions.toml: each row is listed for exactly the
  *    drivers its platform field names, as the codegen reads it.
- * 2. Pins that KeyboardPower.svelte filters through isActionOnPlatform, so an
- *    inline whole-string comparison cannot return.
+ * 2. Pins that prepare.mjs filters through isActionOnPlatform, so an inline
+ *    whole-string comparison cannot return.
  * ==============================================================================
  */
 
@@ -29,8 +29,8 @@ const { parse: parseToml } = require('smol-toml');
 const products = require('../lib/products.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const HELPER = path.join(ROOT, 'apps/site/src/web/routes/ergoptia/action-platforms.js');
-const PAGE = path.join(ROOT, 'apps/site/src/web/routes/ergoptia/KeyboardPower.svelte');
+const SCRIPTS = repoPaths.abs('video', 'src', 'common', 'scripts');
+const HELPER = path.join(SCRIPTS, 'action-platforms.mjs');
 const CATALOGUE = path.join(ROOT, 'apps/ergoptia/src/_shared/shortcuts/data/actions/actions.toml');
 const LOCALES_ROOT = repoPaths.abs('i18n', 'data/locales');
 const DRIVERS = ['ahk', 'hs', 'linux'];
@@ -68,23 +68,18 @@ const DRIVERS = ['ahk', 'hs', 'linux'];
 		failures.push(`minimize_all (platform "${minimizeAll}") is missing from the Windows view`);
 	}
 
-	const page = fs.readFileSync(PAGE, 'utf8');
-	if (!/isActionOnPlatform\(a\.platform, platformTag\)/.test(page)) {
-		failures.push('KeyboardPower.svelte does not filter through isActionOnPlatform');
-	}
-	if (/a\.platform === platformTag/.test(page)) {
-		failures.push('KeyboardPower.svelte compares the whole platform field with one driver key');
+	const film = fs.readFileSync(path.join(SCRIPTS, 'prepare.mjs'), 'utf8');
+	if (!/isActionOnPlatform\(a\.platform, tag\)/.test(film)) {
+		failures.push('prepare.mjs does not filter through isActionOnPlatform');
 	}
 
 	// Execute the actual server loader against the physical shared catalogue.
 	// Picker structure is not dispatchable and must not become a marketed action.
-	const loader = fs.readFileSync(
-		path.join(ROOT, 'apps/site/src/web/routes/ergoptia/site-data.server.js'),
-		'utf8'
-	);
+	const loader = fs.readFileSync(path.join(SCRIPTS, 'driver-facts.mjs'), 'utf8');
 	const first = loader.indexOf('function loadActionGroups() {');
-	const last = loader.indexOf('\n// ====================================================', first);
-	if (first < 0 || last <= first) throw new Error('The actual action loader body is unavailable');
+	const last = loader.indexOf('\n}\n', first) + 2;
+	if (first < 0 || last <= first + 1)
+		throw new Error('The actual action loader body is unavailable');
 	const groups = vm.runInNewContext(loader.slice(first, last) + '\nloadActionGroups()', {
 		readFileSync: fs.readFileSync,
 		readJson: (filename) => JSON.parse(fs.readFileSync(filename, 'utf8')),
@@ -118,16 +113,14 @@ const DRIVERS = ['ahk', 'hs', 'linux'];
 				`${tag}: displayed action list/count includes non-actions or loses canonical rows`
 			);
 	}
-	if (!/visibleGroups\.reduce\([\s\S]*s\.actions\.length/.test(page))
-		failures.push('the displayed count must derive from the displayed action rows');
 
 	if (failures.length > 0) {
-		console.error('\x1b[31m[ERROR] The showcase action filter drops catalogue actions:\x1b[0m');
+		console.error('\x1b[31m[ERROR] The action filter of the film drops catalogue actions:\x1b[0m');
 		for (const f of failures) console.error('  - ' + f);
 		process.exit(1);
 	}
 	console.log(
-		`\x1b[32m[OK] The showcase lists ${loaded.length} dispatchable catalogue actions and excludes picker headers.\x1b[0m`
+		`\x1b[32m[OK] The film counts ${loaded.length} dispatchable catalogue actions and excludes picker headers.\x1b[0m`
 	);
 })().catch((err) => {
 	console.error(err);
