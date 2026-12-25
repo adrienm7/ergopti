@@ -1,4 +1,4 @@
---- tests/unit/hotstrings/engine/expander/expansion/test_expansion_boundaries.lua
+--- tests/unit/hotstrings/engine/expander/output/test_expansion_boundaries.lua
 
 --- ==============================================================================
 --- MODULE: Expansion Boundaries
@@ -61,6 +61,9 @@ helpers.describe("expansion boundaries", function()
 		end)
 	end)
 
+end)
+
+helpers.describe("expansion boundaries, part 2", function()
 	helpers.it("hides the preview for any try_expand flag but true", function()
 		World.with(nil, function(w)
 			w.add("ab", "xyz", { auto_expand = true })

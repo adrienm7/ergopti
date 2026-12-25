@@ -1,4 +1,4 @@
---- tests/unit/hotstrings/engine/expander/expansion/test_replacement_refusals.lua
+--- tests/unit/hotstrings/engine/expander/output/test_replacement_refusals.lua
 
 --- ==============================================================================
 --- MODULE: Refused Replacements

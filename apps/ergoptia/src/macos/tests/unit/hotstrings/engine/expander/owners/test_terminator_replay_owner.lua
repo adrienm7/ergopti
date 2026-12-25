@@ -225,6 +225,9 @@ helpers.describe("held end characters: timers and refusals", function()
 		end)
 	end)
 
+end)
+
+helpers.describe("held end characters: timers and refusals, part 2", function()
 	helpers.it("withdraws the reservation when its completion cannot be watched", function()
 		for _, which in ipairs({ "reserved", "replacement" }) do
 			with_replay(function(_, w)

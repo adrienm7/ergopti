@@ -1,4 +1,4 @@
---- tests/unit/hotstrings/engine/expander/expansion/test_longer_over_output.lua
+--- tests/unit/hotstrings/engine/expander/output/test_longer_over_output.lua
 
 --- ==============================================================================
 --- MODULE: A Longer Hotstring Over a Shorter One, Its Output
