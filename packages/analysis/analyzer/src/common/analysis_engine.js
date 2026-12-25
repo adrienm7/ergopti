@@ -1850,10 +1850,13 @@ var LAYOUT_ANALYSIS = (function () {
 			const T = codePoints(rule.text);
 			const C = rule.after === null ? [] : codePoints(rule.after);
 			const L = T.length;
-			let m = estimate(C.concat(T));
+			const whole = estimate(C.concat(T));
+			let m = whole;
 			if (rule.after === null)
 				for (const other of rule.others) m -= estimate(codePoints(other).concat(T));
-			if (!(m > 0.5)) return;
+			// What the other rules leave, but for a rounding: a share of the count,
+			// since a blend of texts counts in parts of an occurrence.
+			if (!(m > whole * COUNT_ROUNDING)) return;
 			const S = rule.text + CONTEXT_SEP + 't' + index;
 			tokens.set(S, { text: rule.text, keys: rule.keys });
 			const W = C.concat(T);
