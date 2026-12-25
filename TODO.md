@@ -119,7 +119,6 @@ TODO-tests-windows.md and `tray_shortcut_hint` in TODO-tests-macos.md. Left:
   fast-forward `main` to `dev` (`ci-release.yml` publishes only when every lane is green). `main` is still at
   v1.2.0 (e3a25fe23f, 2026-12-16).
 - **Follow-ups found on 2026-12-21:**
-  - The Lab's home library lists only bundled layouts, not saved ones. Only « Ouvrir… » reaches a saved file.
   - The slow `Menu.deferred_build` of the AI and layout submenus has no known cause yet; the PC's
     `Deferred submenu '<list>' probe:` lines (`deferred_submenu_probe` in TODO-tests-windows.md) name the slowest
     parts.

@@ -289,6 +289,8 @@ Hands needed:
       read is shown (the same SQL took 0.75 s warm and 4.5 s with a cold page cache on a 1.1 GB Windows image); time
       that freeze on the largest store at hand, warm and after a reboot. Past about one second, open an issue to
       move the read off the main thread (`hs.task` over the shared Lua projection).
+      « Partir de » (2026-12-25): save two layouts, choose « Nouvelle »: both are first in the list, « Ouvrir cette
+      disposition » opens one under its own name and saving updates that file, not a copy.
 - [ ] <!-- field-point: one_shot_modifiers --> One-shot modifiers (worker A, 2026-11-13): the sticky delay row accepts 0 and shows « no time limit », the
       one-shot Shift and a gesture-armed `sticky_*` then never auto-cancel; a Karabiner tap-hold key set to tap
       `sticky_altgr` and hold Option types one Option-level character after a tap.
