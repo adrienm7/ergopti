@@ -35,6 +35,7 @@ const { openRunner } = require('./ahk-runner.cjs');
 const { functionAt, listFunctions } = require('./ahk-syntax.cjs');
 const { applyMutant } = require('./mutants.cjs');
 const { twins } = require('./sandbox.cjs');
+const { TreeGuard } = require('./ahk-tree.cjs');
 
 // The quickest tests judge first; most mutants never meet the others.
 const FIRST_STAGE_MS = 1000;
@@ -93,7 +94,7 @@ const passed = ({ tests }) =>
 	new Set(tests.filter(({ status }) => status === 'pass').map(({ test }) => test));
 
 class AhkLane {
-	/** @param {object} parts session, roots, suite, runner, hashes, sources, coverage and each. */
+	/** @param {object} parts session, roots, tree, suite, runner, hashes, sources, coverage and each. */
 	constructor(parts) {
 		Object.assign(this, parts);
 		this.baselines = new Map();
@@ -172,9 +173,7 @@ class AhkLane {
 
 	/** Gives one mutant its own processes, stage by stage until one kills it. */
 	async judgeMutant(worker, mutant, tests) {
-		const write = (text) => {
-			for (const file of mutant.paths) fs.writeFileSync(path.join(this.roots[worker], file), text);
-		};
+		const write = (text) => this.tree.write(worker, mutant.paths, text);
 		let state = 'survived';
 		for (const stage of this.reaching(mutant).flatMap(stagesOf)) {
 			const expected = await this.baseline(worker, stage);
@@ -184,6 +183,7 @@ class AhkLane {
 				if (state === 'lost') state = await this.judgeStage(worker, stage, expected);
 			} finally {
 				write(mutant.source);
+				this.tree.mend(worker);
 			}
 			if (state !== 'survived') break;
 		}
@@ -220,7 +220,10 @@ async function openAhkLane({ tests, files, mutated, roots, cache, each }) {
 		session.dispose();
 		throw error;
 	}
-	return new AhkLane({ ...parts, sources, coverage });
+	const folders = [rel('ergoptia.windows'), rel('ergoptia.shared')];
+	const watched = files.filter((file) => folders.some((folder) => file.startsWith(`${folder}/`)));
+	const tree = new TreeGuard(REPO_ROOT, roots, watched);
+	return new AhkLane({ ...parts, sources, coverage, tree });
 }
 
 module.exports = { openAhkLane, stagesOf };
