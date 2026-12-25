@@ -45,20 +45,6 @@ const CASES = [
 	[
 		WINDOWS,
 		'hotstrings/engine/matcher/inputhook.ahk',
-		"OnChar error for char '{1}': {2}.",
-		[CANARY, 'boom'],
-		': boom.'
-	],
-	[
-		WINDOWS,
-		'hotstrings/engine/matcher/inputhook.ahk',
-		"UIA wrap error for char '{1}': {2}.",
-		[CANARY, 'boom'],
-		': boom.'
-	],
-	[
-		WINDOWS,
-		'hotstrings/engine/matcher/inputhook.ahk',
 		"DBG calling TooltipShow: {1} item(s), first='{2}'.",
 		['1', CANARY],
 		'1 item(s)'
@@ -201,6 +187,13 @@ function check(name, body) {
 	console.log(`PASS ${name}`);
 }
 
+// The driver no longer writes the character, but a machine's older logs still hold it.
+for (const head of ['OnChar error', 'UIA wrap error'])
+	check(`no typed text survives in an older log: ${head}`, () => {
+		const copy = runScrub(`${STAMP} [ERROR] [PrefixWatcher] ${head} for char '${CANARY}': boom.\n`);
+		assert(!copy.includes(CANARY) && copy.includes(': boom.'), copy);
+	});
+
 for (const [driver, file, template, values, kept] of CASES) {
 	check(`no typed text survives: ${template}`, () => {
 		const source = fs.readFileSync(path.join(driver, file), 'utf8');
@@ -212,6 +205,48 @@ for (const [driver, file, template, values, kept] of CASES) {
 		if (kept) assert(copy.includes(kept), `the scrubbed line keeps "${kept}": ${copy}`);
 	});
 }
+
+// A crash report keeps its log tail on one line, its line breaks written "\\n": the
+// text typed in any record of it must go, whichever record comes first.
+check('a serialized log tail keeps no typed text, whatever record comes first', () => {
+	const records = CASES.map(([, , template, values]) => render(template, values)).concat(
+		`Auto-expand: '${CANARY}' → '${CANARY}'.`,
+		`Terminator-expand: '${CANARY}' → '${CANARY}'.`,
+		`#1 STREAM_PROMPT (9 chars) -> ${CANARY}`,
+		`#1 STREAM chunk (9 bytes): '${CANARY}'`,
+		'Config loaded in 12 ms.'
+	);
+	const lines = [];
+	for (const first of records) {
+		for (const second of records) {
+			lines.push(
+				`${STAMP} [ERROR] [crash] "log_tail": "${STAMP} [DEBUG] [A] ${first}\\n${STAMP} [DEBUG] [B] ${second}",`
+			);
+		}
+	}
+	const copy = runScrub(`${lines.join('\n')}\n`);
+	const leaked = copy.split('\n').filter((line) => line.includes(CANARY));
+	assert.equal(leaked.length, 0, `${leaked.length} lines keep typed text, first: ${leaked[0]}`);
+});
+
+// The same report as the drivers write it: a pretty JSON document, the log tail
+// one of its values
+check('a crash report of a driver keeps no typed text', () => {
+	const tails = {
+		macos: [
+			`Terminator-expand: '${CANARY}' → '${CANARY}'.`,
+			`#1 STREAM chunk (9 bytes): '${CANARY}'`
+		],
+		linux: [`inject(): bc=3 text='${CANARY}'`, `Auto-expand: '${CANARY}' → '${CANARY}'.`]
+	};
+	for (const [driver, records] of Object.entries(tails)) {
+		const tail = records.map((record) => `${STAMP} [DEBUG] [x] ${record}`).join('\n');
+		const report = JSON.stringify({ driver, error_msg: 'boom', log_tail: tail }, null, 2);
+		const copy = runScrub(`${report}\n`);
+		assert(!copy.includes(CANARY), copy);
+		assert(copy.includes('"error_msg": "boom"'), copy);
+	}
+});
 
 check('the continuation of a withheld multi-line body goes with it', () => {
 	const copy = runScrub(

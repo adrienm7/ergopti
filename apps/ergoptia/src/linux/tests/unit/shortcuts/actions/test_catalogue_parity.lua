@@ -23,6 +23,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local NoNativePrograms = require("tests.support.core.no_native_programs")
 
 local MANAGER = "gestures.engine.manager"
 
@@ -164,13 +165,16 @@ helpers.describe("action catalogue parity (Linux)", function()
 	helpers.it("drives every listed action through the real dispatcher without an unknown one", function()
 		local M, warnings = recording_manager()
 		M.init({ enabled = false, persist = false, action_handlers = daemon_handlers() })
-		local driven = 0
+		local driven, refused = 0, nil
 		with_recorded_shell(function()
-			for _, id in ipairs(M.get_action_names()) do
-				M.execute_action(id, "parity__slot")
-				driven = driven + 1
-			end
+			refused = NoNativePrograms.run(function()
+				for _, id in ipairs(M.get_action_names()) do
+					M.execute_action(id, "parity__slot")
+					driven = driven + 1
+				end
+			end)
 		end)
+		helpers.assert_true(#refused > 0, "an action that owns its process asks for it, and the test starts none")
 		helpers.assert_true(driven >= 600, "only " .. driven .. " action(s) driven — the catalogue walk collapsed")
 		local unknown = {}
 		for _, message in ipairs(warnings) do

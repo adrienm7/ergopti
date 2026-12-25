@@ -12,6 +12,153 @@
 	],
 	"equivalents": [
 		{
+			"file": "{ergoptia.windows}/core/crypto/crypto.ahk",
+			"source": "Bytes := Buffer(8, 0)",
+			"original": "8",
+			"replacement": "9",
+			"reason": "A buffer longer than what is written and read changes nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/core/crypto/crypto.ahk",
+			"source": "Discarded := 0, ObjectLength := 0, DigestLength := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows writes this value before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/crypto/crypto.ahk",
+			"source": "DllCall(\"RtlMoveMemory\", \"Ptr\", ivWork.Ptr, \"Ptr\", ivBuf.Ptr, \"UPtr\", ivBuf.Size)",
+			"original": "DllCall(\"RtlMoveMemory\", \"Ptr\", ivWork.Ptr, \"Ptr\", ivBuf.Ptr, \"UPtr\", ivBuf.Size)",
+			"replacement": "",
+			"reason": "The first of the two copies feeds the call that only asks for the size, which no byte of the vector changes. The second one is killed."
+		},
+		{
+			"file": "{ergoptia.windows}/core/crypto/crypto.ahk",
+			"source": "Empty := Buffer(1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A buffer longer than what is written and read changes nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/core/crypto/crypto.ahk",
+			"source": "EntropyBlob := Buffer(A_PtrSize * 2, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Both fields are written before Windows reads them; the four bytes between them belong to nobody."
+		},
+		{
+			"file": "{ergoptia.windows}/core/crypto/crypto.ahk",
+			"source": "EntropyBlob := Buffer(A_PtrSize * 2, 0)",
+			"original": "2",
+			"replacement": "3",
+			"reason": "A buffer longer than what is written and read changes nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/core/crypto/crypto.ahk",
+			"source": "Handle.Close()",
+			"original": "Handle.Close()",
+			"replacement": "",
+			"reason": "AutoHotkey closes the file when its only variable goes, as the function returns on the next lines."
+		},
+		{
+			"file": "{ergoptia.windows}/core/crypto/crypto.ahk",
+			"source": "InBlob := Buffer(A_PtrSize * 2, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Both fields are written before Windows reads them; the four bytes between them belong to nobody."
+		},
+		{
+			"file": "{ergoptia.windows}/core/crypto/crypto.ahk",
+			"source": "InBlob := Buffer(A_PtrSize * 2, 0)",
+			"original": "2",
+			"replacement": "3",
+			"reason": "A buffer longer than what is written and read changes nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/core/crypto/crypto.ahk",
+			"source": "OutBlob := Buffer(A_PtrSize * 2, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Both fields are written before Windows reads them; the four bytes between them belong to nobody."
+		},
+		{
+			"file": "{ergoptia.windows}/core/crypto/crypto.ahk",
+			"source": "OutBlob := Buffer(A_PtrSize * 2, 0)",
+			"original": "2",
+			"replacement": "3",
+			"reason": "A buffer longer than what is written and read changes nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/core/crypto/crypto.ahk",
+			"source": "Utf8 := Buffer(ByteCount + 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A buffer longer than what is written and read changes nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/core/crypto/crypto.ahk",
+			"source": "Written := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows writes this value before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/crypto/crypto.ahk",
+			"source": "emptyInput := Buffer(1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A buffer longer than what is written and read changes nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/core/crypto/crypto.ahk",
+			"source": "if (required <= 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The shortest base64 text takes four characters and a terminator: no answer is 1."
+		},
+		{
+			"file": "{ergoptia.windows}/core/crypto/crypto.ahk",
+			"source": "objLen := 0, discarded := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows writes this value before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/crypto/crypto.ahk",
+			"source": "out := \"\"",
+			"original": "out := \"\"",
+			"replacement": "",
+			"reason": "AutoHotkey appends to a variable without a value as to an empty text."
+		},
+		{
+			"file": "{ergoptia.windows}/core/crypto/crypto.ahk",
+			"source": "out := Buffer(required * 2)",
+			"original": "2",
+			"replacement": "3",
+			"reason": "A buffer longer than what is written and read changes nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/core/crypto/crypto.ahk",
+			"source": "outLen := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows writes this value before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/crypto/crypto.ahk",
+			"source": "required := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows writes this value before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/crypto/crypto.ahk",
+			"source": "result := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows writes this value before anything reads it."
+		},
+		{
 			"file": "{ergoptia.windows}/core/i18n/engine/i18n.ahk",
 			"source": "I18nFlagMenuIcon(Code, LoadFn := 0) {",
 			"original": "0",

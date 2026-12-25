@@ -100,9 +100,9 @@ local function settle_file_cleanup()
 	return true
 end
 
-local function retain_file_cleanup(retry)
-	if type(retry) == "function" then _file_cleanup[#_file_cleanup + 1] = retry end
-end
+--- Keeps the retry of a file change whose end is unknown.
+--- @param retry function|nil Nil when nothing is left to retry.
+local function retain_file_cleanup(retry) _file_cleanup[#_file_cleanup + 1] = retry end
 
 -- Catalogue, shipped index, installed record and refresh, shared with Linux.
 local Store = RegistryStore.new({
@@ -499,10 +499,9 @@ local function acquire_slot(id, action, on_done)
 		on_done(false, M.FAILURE_BUSY, "another layout operation is still running")
 		return false
 	end
-	local owner = { id = id, action = action }
-	_busy = owner
+	_busy = { id = id, action = action }
 	if not settle_file_cleanup() then
-		if _busy == owner then _busy = nil end
+		_busy = nil
 		on_done(false, M.FAILURE_WRITE, "a previous layout file cleanup remains pending")
 		return false
 	end
@@ -626,7 +625,6 @@ local function publish_update(deps, entry, text, previous)
 	if not encoded_ok or type(encoded) ~= "string" then return nil, M.FAILURE_RECORD, "cannot encode the installed layout record" end
 	local loaded, inverse_module = pcall(require, "settings.engine.migration.file_inverse")
 	local factory = loaded and type(inverse_module) == "table" and inverse_module.for_current_writer or nil
-	if type(factory) ~= "function" then return nil, M.FAILURE_WRITE, "layout compensation owner is unavailable" end
 	local built, inverse, writer = pcall(factory)
 	if not built or type(inverse) ~= "table" or type(writer) ~= "table"
 		or type(inverse.restore) ~= "function" or type(inverse.settle_publication) ~= "function"
@@ -663,7 +661,6 @@ local function publish_update(deps, entry, text, previous)
 	end
 	local effects = {}
 	local function rollback()
-		if not current_owner() then return false end
 		for index = #effects, 1, -1 do
 			if not current_owner() or restore(effects[index], files) ~= true then return false end
 			table.remove(effects, index)
@@ -675,7 +672,6 @@ local function publish_update(deps, entry, text, previous)
 		return called and settled == true
 	end
 	local function fail(code, detail)
-		if #effects == 0 then return nil, code, detail end
 		if not retry_rollback() then
 			retain_file_cleanup(retry_rollback)
 			return nil, code, tostring(detail) .. "; conditional rollback remains pending"
@@ -689,7 +685,7 @@ local function publish_update(deps, entry, text, previous)
 		local effect = { path = step[1], source = source, candidate = step[2] }
 		if not current_owner() then return fail(step[4], "layout publication owner changed") end
 		local called, written, detail, receipt = pcall(publish_exact, step[1], step[2], files, source)
-		if not called then detail, written, receipt = tostring(written), false, nil end
+		if not called then detail = tostring(written) end
 		if written ~= true then
 			if type(receipt) == "function" then
 				effect.publication_cleanup = receipt
@@ -725,26 +721,21 @@ local function publish(deps, entry, text, previous)
 		if #created_paths == 0 then return tostring(detail) end
 		return tostring(detail) .. "; created copies retained at " .. table.concat(created_paths, ", ")
 	end
-	if previous == nil and type(deps.create) ~= "function" then
+	if type(deps.create) ~= "function" then
 		return nil, M.FAILURE_WRITE, "exclusive layout creation is unavailable"
 	end
 	for _, step in ipairs({
 		{ deps.local_dir .. entry.id .. ".keylayout", text },
 		{ installed_path, text },
 	}) do
-		if previous == nil then
-			local prepared, prepare_err = deps.prepare_parent(step[1])
-			if not prepared then return nil, M.FAILURE_WRITE, retained(prepare_err) end
-			local created, status, detail = deps.create(step[1], step[2])
-			if created ~= true then
-				local code = status == "exists" and M.FAILURE_FOREIGN_FILE or M.FAILURE_WRITE
-				return nil, code, retained("cannot create " .. step[1] .. ": " .. tostring(detail or status))
-			end
-			created_paths[#created_paths + 1] = step[1]
-		else
-			local ok, err = write_file(deps, step[1], step[2])
-			if not ok then return nil, M.FAILURE_WRITE, err end
+		local prepared, prepare_err = deps.prepare_parent(step[1])
+		if not prepared then return nil, M.FAILURE_WRITE, retained(prepare_err) end
+		local created, status, detail = deps.create(step[1], step[2])
+		if created ~= true then
+			local code = status == "exists" and M.FAILURE_FOREIGN_FILE or M.FAILURE_WRITE
+			return nil, code, retained("cannot create " .. step[1] .. ": " .. tostring(detail or status))
 		end
+		created_paths[#created_paths + 1] = step[1]
 	end
 	local record, record_err = read_installed(deps)
 	if not record then return nil, M.FAILURE_RECORD, retained(record_err) end
@@ -1110,7 +1101,15 @@ function M.install_local(entry, text, on_done, deps)
 	return true
 end
 
-local composer_operations = _entries.composer_operations
+--- The composer's operations over the resolved collaborators.
+--- @param deps table|nil
+--- @return table|nil operations
+--- @return string|nil error
+local function composer_operations(deps)
+	local resolved, deps_err = resolve_deps(deps)
+	if not resolved then return nil, deps_err end
+	return _entries.composer_operations(resolved)
+end
 
 --- The composer's own settings (the reserved id, its folder and bounds).
 --- @return table|nil settings
@@ -1137,11 +1136,9 @@ end
 --- @param deps table|nil
 --- @return boolean dispatched
 function M.composer_open(on_done, deps)
-	local resolved, deps_err = resolve_deps(deps)
-	local operations, operations_err
-	if resolved then operations, operations_err = composer_operations(resolved) end
+	local operations, operations_err = composer_operations(deps)
 	if not operations then
-		Logger.error(LOG, "The layout composer is unusable: %s.", tostring(deps_err or operations_err))
+		Logger.error(LOG, "The layout composer is unusable: %s.", tostring(operations_err))
 		return false
 	end
 	operations.open(on_done)
@@ -1154,11 +1151,9 @@ end
 --- @param deps table|nil
 --- @return boolean dispatched
 function M.composer_save(payload, on_done, deps)
-	local resolved, deps_err = resolve_deps(deps)
-	local operations, operations_err
-	if resolved then operations, operations_err = composer_operations(resolved) end
+	local operations, operations_err = composer_operations(deps)
 	if not operations then
-		on_done(false, M.FAILURE_WRITE, deps_err or operations_err, false)
+		on_done(false, M.FAILURE_WRITE, operations_err, false)
 		return false
 	end
 	operations.save(payload, on_done)
@@ -1172,11 +1167,9 @@ end
 --- @param deps table|nil
 --- @return boolean dispatched
 function M.composer_emulate(payload, on_done, deps)
-	local resolved, deps_err = resolve_deps(deps)
-	local operations, operations_err
-	if resolved then operations, operations_err = composer_operations(resolved) end
+	local operations, operations_err = composer_operations(deps)
 	if not operations then
-		on_done(false, M.FAILURE_WRITE, deps_err or operations_err)
+		on_done(false, M.FAILURE_WRITE, operations_err)
 		return false
 	end
 	operations.store(payload, on_done)
@@ -1188,11 +1181,9 @@ end
 --- @param deps table|nil
 --- @return boolean dispatched
 function M.composer_remove(on_done, deps)
-	local resolved, deps_err = resolve_deps(deps)
-	local operations, operations_err
-	if resolved then operations, operations_err = composer_operations(resolved) end
+	local operations, operations_err = composer_operations(deps)
 	if not operations then
-		on_done(false, M.FAILURE_WRITE, deps_err or operations_err)
+		on_done(false, M.FAILURE_WRITE, operations_err)
 		return false
 	end
 	operations.remove(on_done)

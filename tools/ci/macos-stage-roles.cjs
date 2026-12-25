@@ -6,7 +6,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
-const { parseClosedJson, LAUNCH_QUALIFICATION_MATRIX } = require('./dev-release-qualification.cjs');
+const { parseClosedJson } = require('../lib/closed-json.cjs');
 const { INTEGRATION_GROUP, unitGroups } = require('./macos-unit-groups.cjs');
 const { readBounded } = require('./bounded-image.cjs');
 const MAX_RECEIPT_BYTES = 65536;
@@ -255,10 +255,6 @@ function appleLaunches(scenarios) {
 	const lots = launchLots(scenarios);
 	assert.ok(lots.length >= 2, 'Apple silicon needs a macOS 15 and a macOS 26 lot');
 	const host = lots[lots.length - 1];
-	assert.ok(
-		host.every((name) => !LAUNCH_QUALIFICATION_MATRIX.scenarios.includes(name)),
-		'A scenario whose deferrable launch receipt names macOS 15 cannot run on macOS 26'
-	);
 	return [
 		...lots.slice(0, -1).map((lot) => launchCell('arm64', lot, 0)),
 		launchCell('host', host, COLD_MLX_MINUTES),

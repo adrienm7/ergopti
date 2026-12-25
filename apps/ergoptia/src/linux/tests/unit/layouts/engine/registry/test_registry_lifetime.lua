@@ -40,8 +40,13 @@ local function shutdown()
 		for name, call in pairs(OPERATIONS) do
 			local R, deps, stage = machine({})
 			helpers.assert_eq(R.shutdown(), true)
+			local looked = 0
+			for _, port in ipairs({ "exists", "read" }) do
+				local ask = deps[port]
+				deps[port] = function(...) looked = looked + 1; return ask(...) end
+			end
 			local outcome = Stage.ask(function(done) return call(R, done, deps) end)
-			helpers.assert_eq({ outcome.dispatched, outcome.answers, #stage.runs }, { false, {}, 0 }, name)
+			helpers.assert_eq({ outcome.dispatched, outcome.answers, #stage.runs, looked }, { false, {}, 0, 0 }, name)
 		end
 		local quiet, unsupported, elsewhere = machine({ session = "tty" })
 		quiet.shutdown()
@@ -76,7 +81,9 @@ local function shutdown()
 			end
 		end
 	end)
+end
 
+local function stopped_changes()
 	helpers.it("ends an operation at the change the stop happened in, whichever it was", function()
 		--- Runs an operation that is stopped inside its nth change of the disk.
 		--- @return boolean reached False when it makes fewer changes.
@@ -394,6 +401,7 @@ local function unusable()
 end
 
 helpers.describe("layout registry lifetime: shutdown", shutdown)
+helpers.describe("layout registry lifetime: a stop inside a change", stopped_changes)
 helpers.describe("layout registry lifetime: what a shutdown ends", shutdown_owners)
 helpers.describe("layout registry lifetime: the operation slot", slot)
 helpers.describe("layout registry lifetime: the next start", next_start)

@@ -192,6 +192,9 @@ _LOCH_Report(Symbol, Body, Leading := "") {
 		. "#Include " . Fixtures . "ollama_case_child.ahk`n#Include " . Owner . "`n#Include " . Fixtures . Body . "`n"
 	Directory := A_Temp . "\ergopti_ollama_cases_" . A_ScriptHwnd . "_" . A_TickCount . "_" . Random(1000, 999999)
 	FSCreateDirectoryExclusiveStrict(Directory)
+	; Named in full: the temporary folder of a long user name is a short one (RUNNER~1).
+	Loop Files, Directory, "D"
+		Directory := A_LoopFileFullPath
 	State := {Code: -1, Output: "", ErrorText: "", Calls: 0}
 	Handle := 0
 	PreviousCritical := Critical("Off")

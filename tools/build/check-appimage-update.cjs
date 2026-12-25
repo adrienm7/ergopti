@@ -104,7 +104,8 @@ function readEmbeddedUpdateInformation(image) {
 	const entrySize = image.readUInt16LE(0x3a);
 	const count = image.readUInt16LE(0x3c);
 	const namesIndex = image.readUInt16LE(0x3e);
-	if (sectionTable === 0 || entrySize < 64 || count === 0 || namesIndex >= count) return null;
+	// An image without sections is refused too: no unsigned index is below a count of 0.
+	if (sectionTable === 0 || entrySize < 64 || namesIndex >= count) return null;
 	const section = (index) => {
 		const at = sectionTable + index * entrySize;
 		if (at + 64 > image.length) throw new Error('the ELF section table is truncated');
@@ -238,9 +239,9 @@ function verify(image, zsync, published = {}) {
 	const lengthsText = header.get('Hash-Lengths') ?? '1,4,16';
 	const lengthsMatch = /^\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*$/.exec(lengthsText);
 	const lengths = lengthsMatch?.slice(1).map(Number);
+	// The three lengths are digit runs: one too large to be exact also exceeds its bound.
 	const validLengths =
 		lengths &&
-		lengths.every(Number.isSafeInteger) &&
 		lengths[0] >= 1 &&
 		lengths[0] <= 2 &&
 		lengths[1] >= 1 &&
