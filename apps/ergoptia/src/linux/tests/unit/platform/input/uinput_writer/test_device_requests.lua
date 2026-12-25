@@ -139,6 +139,7 @@ helpers.describe("uinput_writer: published constants and struct fields", functio
 			{ "type and code keep their low 16 bits", { 0x12345, 0x23456, 0 }, zero .. zero .. "\69\35\86\52\0\0\0\0" },
 			{ "a high type byte survives", { 0xC801, 0xC802, 1 }, zero .. zero .. "\1\200\2\200\1\0\0\0" },
 			{ "every byte of the value", { 1, 2, 0x12C8D9E8 }, zero .. zero .. "\1\0\2\0\232\217\200\18" },
+			{ "the lowest value of each byte", { 1, 2, 0x1000000 }, zero .. zero .. "\1\0\2\0\0\0\0\1" },
 			{ "a negative value is two's complement", { 2, 8, -2 }, zero .. zero .. "\2\0\8\0\254\255\255\255" },
 			{ "seconds alone", { 1, 30, 1, 5 }, time(5) .. zero .. "\1\0\30\0\1\0\0\0" },
 			{ "microseconds alone", { 1, 30, 1, nil, 7 }, zero .. time(7) .. "\1\0\30\0\1\0\0\0" },
