@@ -1225,10 +1225,11 @@ local function finish_batch(batch, status)
 	tx.pending_batches = tx.pending_batches - 1
 	assert(tx.pending_batches >= 0,
 		"platform.input.synthetic_input: transaction batch count underflow")
-	-- The original of a physical replay was consumed when it was queued, so a
-	-- replay that ends before its post is a typed key the user never sees.
+	-- The original of a physical replay is consumed once it is queued, so such a
+	-- replay that ends before its post is a typed key the user never sees. One
+	-- refused while it was prepared let the original through: nothing is lost.
 	if batch.mode == "physical" and status ~= "dispatched"
-		and batch.physical_owner and batch.physical_owner.ordinal == 1 then
+		and batch.original_consumed == true and batch.physical_owner.ordinal == 1 then
 		pcall(require("core.logger.engine.keystroke_integrity").report_drop, string.format(
 			"their delayed replay ended %s before it was posted (%s)",
 			status, tostring(tx.failure or "no failure detail")))
@@ -3881,6 +3882,7 @@ end
 --- @param owner table Owner returned by prepare_physical_replay().
 function _ordered_input.commit_replay(owner)
 	local batch = owner.batch
+	batch.original_consumed = true
 	batch.status = "queued"
 	_pending_count = _pending_count + 1
 	batch.pending_counted = true
