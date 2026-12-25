@@ -204,7 +204,6 @@ local CoreState = {
 	backend_generation     = 0,
 	backend_transition_generation = 0,
 	ollama_model_transition_generation = 0,
-	mlx_model_transition_generation = 0,
 	profile_generation     = 0,
 	profile_warmup_generation = 0,
 	profile_warmup_timer   = nil,
@@ -1193,9 +1192,10 @@ end
 --- owner keeps a refused timer that could not be stopped, and no second one is
 --- armed beside it.
 --- @param step BootStep
---- @return string|false outcome "done", "pending", "scheduled", or false when refused.
+--- @return string|boolean outcome "scheduled" when armed now, "pending" when it
+---   already was, true once the step ran, or false when refused.
 local function arm_boot_step(step)
-	if CoreState[step.done] then return "done" end
+	if CoreState[step.done] then return true end
 	local prior = CoreState[step.timer]
 	if prior then
 		if prior.busy then
@@ -1213,7 +1213,7 @@ local function arm_boot_step(step)
 			Logger.error(LOG, "%s cleanup was superseded during native settlement.", step.label)
 			return false
 		end
-		if CoreState[step.done] then return "done" end
+		if CoreState[step.done] then return true end
 	end
 
 	local owner = { busy = true, committed = false, delivered = false }
@@ -1254,7 +1254,7 @@ local API_ENTRIES_LOAD = {
 }
 
 local function schedule_api_entries_load()
-	return arm_boot_step(API_ENTRIES_LOAD) ~= false
+	return arm_boot_step(API_ENTRIES_LOAD)
 end
 
 schedule_api_entries_load()
@@ -1375,6 +1375,24 @@ local function profile_warmup_runtime_current(epoch)
 	return true
 end
 
+--- Gives the timer slot up, unless a successor already holds it.
+--- @param owner table Warmup owner.
+local function release_profile_warmup(owner)
+	if CoreState.profile_warmup_timer == owner then CoreState.profile_warmup_timer = nil end
+end
+
+--- Stops a warmup's native timer; the owner of one that refuses keeps its slot.
+--- @param owner table Warmup owner.
+--- @return boolean settled
+--- @return any detail Why it is not settled.
+local function stop_profile_warmup(owner)
+	owner.authorized = false
+	local ok, settled = xpcall(function() return TimerScheduler.cancel(owner.handle) end, debug.traceback)
+	if not ok or settled ~= true then return false, settled end
+	release_profile_warmup(owner)
+	return true
+end
+
 --- Fences and joins the exact deferred profile-warmup timer. The generation is
 --- bumped before native cancellation, so false/nil/throw cleanup debt and every
 --- late delivery are already logically inert.
@@ -1386,37 +1404,19 @@ settle_deferred_profile_warmup = function(reason)
 	local owner = CoreState.profile_warmup_timer
 	if owner == nil then return true end
 	owner.authorized = false
-	owner.committed = false
-	if owner.callback_running == true then return false end
-	if owner.handle == nil then
-		if owner.installing == true then return false end
-		if CoreState.profile_warmup_timer == owner then
-			CoreState.profile_warmup_timer = nil
-		end
-		return true
-	end
-	local cancel_ok, settled_or_error = xpcall(function()
-		return TimerScheduler.cancel(owner.handle)
-	end, debug.traceback)
-	if cancel_ok ~= true or settled_or_error ~= true then
+	if owner.busy then return false end
+	local settled, detail = stop_profile_warmup(owner)
+	if not settled then
 		Logger.error(LOG,
 			"Deferred profile warmup cancellation for %s remains unsettled: %s.",
-			tostring(reason), tostring(settled_or_error))
+			tostring(reason), tostring(detail))
 		return false
 	end
 	-- Native cancellation may synchronously re-enter a profile writer through
 	-- the timer's running() probe. That nested transaction is allowed to install
-	-- a successor, but the outer transaction must neither overwrite it nor
-	-- report that its own settlement remained authoritative.
-	if CoreState.profile_warmup_generation ~= settlement_generation
-		or (CoreState.profile_warmup_timer ~= nil
-			and CoreState.profile_warmup_timer ~= owner) then
-		return false
-	end
-	if CoreState.profile_warmup_timer == owner then
-		CoreState.profile_warmup_timer = nil
-	end
-	return true
+	-- a successor, but the outer transaction must not report that its own
+	-- settlement remained authoritative.
+	return CoreState.profile_warmup_generation == settlement_generation
 end
 
 --- Reports an exact fenced owner that still needs a physical settlement retry.
@@ -1454,7 +1454,6 @@ function M.set_active_profile(id)
 		if CoreState.profile_generation == my_profile_generation
 			and CoreState.active_profile_id == id then
 			CoreState.active_profile_id = previous_profile_id
-			CoreState.profile_generation = CoreState.profile_generation + 1
 		end
 		return false
 	end
@@ -1476,149 +1475,78 @@ function M.set_active_profile(id)
 		local my_warmup_generation = CoreState.profile_warmup_generation
 		local my_pause_epoch = profile_warmup_pause_epoch()
 		local runtime_current = profile_warmup_runtime_current(my_pause_epoch)
-		local model_ok, current_model = xpcall(M.get_current_model, debug.traceback)
+		-- A change of profile, backend, model or AI switch fences the warmup
+		-- generation; only an edited API entry does not.
 		local current_remote_identity = CoreState.backend == "api"
 			and ApiRemote.get_identity_generation() or nil
-		if runtime_current ~= true or model_ok ~= true
-			or CoreState.profile_generation ~= my_profile_generation
-			or CoreState.active_profile_id ~= id
-			or CoreState.profile_warmup_generation ~= my_warmup_generation
-			or CoreState.backend_generation ~= my_backend_generation
-			or current_model ~= model
-			or current_remote_identity ~= my_remote_identity
-			or CoreState.profile_warmup_timer ~= nil then
+		if not runtime_current or CoreState.profile_warmup_generation ~= my_warmup_generation
+			or current_remote_identity ~= my_remote_identity then
 			Logger.debug(LOG,
 				"set_active_profile: stale or paused runtime refused deferred warmup for '%s'.",
 				tostring(model))
 			return rollback_profile_identity()
 		end
 
-		local owner = {
-			handle = nil,
-			authorized = true,
-			committed = false,
-			installing = true,
-			native_settled = false,
-			callback_pending = false,
-			callback_running = false,
-			callback_consumed = false,
-		}
+		-- Busy while its timer is armed and while the warmup runs: neither can be
+		-- withdrawn from inside.
+		local owner = { authorized = true, busy = true, armed = false, delivered = false, settled = false }
 		CoreState.profile_warmup_timer = owner
 
+		--- Runs the warmup once its timer is armed, delivered and natively stopped.
 		local function deliver_warmup()
-			if owner.callback_pending ~= true or owner.callback_consumed == true
-				or owner.native_settled ~= true or owner.committed ~= true then
-				return false
-			end
-			owner.callback_consumed = true
-			owner.callback_pending = false
-			owner.committed = false
-			if owner.authorized ~= true
-				or CoreState.profile_warmup_generation ~= my_warmup_generation
-				or not profile_warmup_runtime_current(my_pause_epoch) then
-				if owner.native_settled == true
-					and CoreState.profile_warmup_timer == owner then
-					CoreState.profile_warmup_timer = nil
-				end
-				return true
-			end
-			owner.callback_running = true
-			local ok, err = xpcall(function()
-				if CoreState.backend_generation ~= my_backend_generation
-					or CoreState.profile_generation ~= my_profile_generation
-					or M.get_current_model() ~= model
-					or (CoreState.backend == "api"
-						and ApiRemote.get_identity_generation() ~= my_remote_identity) then
-					Logger.debug(LOG, "set_active_profile: backend/model/profile identity changed before deferred warmup fired — discarding stale dispatch for '%s'.",
-						tostring(model))
-					return
-				end
-				if not CoreState.runtime_llm_enabled then
-					Logger.debug(LOG, "set_active_profile: runtime LLM disabled before deferred warmup — discarding dispatch for '%s'.",
-						tostring(model))
-					return
-				end
-				M.warmup_model(model, new_profile)
-			end, debug.traceback)
-			owner.callback_running = false
-			if not ok then
-				Logger.error(LOG, "Deferred profile warmup callback raised: %s", tostring(err))
-			end
-			if owner.native_settled == true
-				and CoreState.profile_warmup_timer == owner then
-				CoreState.profile_warmup_timer = nil
-			end
-			return ok == true
-		end
-
-		local function timer_callback()
-			if owner.callback_consumed == true or owner.callback_pending == true then
-				return false
-			end
-			owner.callback_pending = true
-			if owner.installing == true then return true end
-			deliver_warmup()
-			return true
-		end
-
-		local schedule_ok, handle_or_error, timer_committed = xpcall(function()
-			return TimerScheduler.after(0, timer_callback)
-		end, debug.traceback)
-		owner.installing = false
-		if schedule_ok == true and type(handle_or_error) == "table" then
-			owner.handle = handle_or_error
-			local observed_ok, observed = xpcall(function()
-				return TimerScheduler.onSettled(handle_or_error, function()
-					owner.native_settled = true
-					deliver_warmup()
-					if owner.callback_consumed == true
-						and owner.callback_running ~= true
-						and CoreState.profile_warmup_timer == owner then
-						CoreState.profile_warmup_timer = nil
+			if not (owner.armed and owner.delivered and owner.settled) then return end
+			owner.armed = false
+			if CoreState.profile_warmup_generation == my_warmup_generation
+				and profile_warmup_runtime_current(my_pause_epoch) then
+				owner.busy = true
+				local ok, err = xpcall(function()
+					if CoreState.backend_generation ~= my_backend_generation
+						or CoreState.profile_generation ~= my_profile_generation
+						or M.get_current_model() ~= model
+						or (CoreState.backend == "api"
+							and ApiRemote.get_identity_generation() ~= my_remote_identity) then
+						Logger.debug(LOG, "set_active_profile: backend/model/profile identity changed before deferred warmup fired — discarding stale dispatch for '%s'.",
+							tostring(model))
+						return
 					end
-				end)
-			end, debug.traceback)
-			if observed_ok ~= true or observed ~= true then
-				owner.authorized = false
-				owner.committed = false
-				local cancel_ok, settled = xpcall(function()
-					return TimerScheduler.cancel(handle_or_error)
+					if not CoreState.runtime_llm_enabled then
+						Logger.debug(LOG, "set_active_profile: runtime LLM disabled before deferred warmup — discarding dispatch for '%s'.",
+							tostring(model))
+						return
+					end
+					M.warmup_model(model, new_profile)
 				end, debug.traceback)
-				if cancel_ok == true and settled == true
-					and CoreState.profile_warmup_timer == owner then
-					CoreState.profile_warmup_timer = nil
-				end
-				Logger.error(LOG,
-					"Deferred profile warmup settlement observation failed: %s.",
-					tostring(observed))
-				return rollback_profile_identity()
+				if not ok then Logger.error(LOG, "Deferred profile warmup callback raised: %s", tostring(err)) end
 			end
+			release_profile_warmup(owner)
 		end
-		if schedule_ok ~= true or type(handle_or_error) ~= "table"
-			or timer_committed ~= true then
-			owner.authorized = false
-			owner.committed = false
-			if owner.handle ~= nil then
-				xpcall(function() return TimerScheduler.cancel(owner.handle) end,
-					debug.traceback)
-			elseif CoreState.profile_warmup_timer == owner then
-				CoreState.profile_warmup_timer = nil
-			end
-			Logger.error(LOG, "Deferred profile warmup timer could not be armed: %s.",
-				tostring(schedule_ok and timer_committed or handle_or_error))
-			return rollback_profile_identity()
-		end
-		if owner.authorized ~= true then
-			local cancel_ok, settled = xpcall(function()
-				return TimerScheduler.cancel(owner.handle)
-			end, debug.traceback)
-			if cancel_ok == true and settled == true
-				and CoreState.profile_warmup_timer == owner then
-				CoreState.profile_warmup_timer = nil
+
+		local committed
+		local schedule_ok, schedule_err = xpcall(function()
+			owner.handle, committed = TimerScheduler.after(0, function()
+				owner.delivered = true
+				deliver_warmup()
+			end)
+		end, debug.traceback)
+		local observed_ok, observed = xpcall(function()
+			return TimerScheduler.onSettled(owner.handle, function()
+				owner.settled = true
+				deliver_warmup()
+			end)
+		end, debug.traceback)
+		owner.busy = false
+		if committed ~= true or not observed_ok or observed ~= true or not owner.authorized then
+			local withdrawn = not owner.authorized
+			stop_profile_warmup(owner)
+			if committed ~= true then
+				Logger.error(LOG, "Deferred profile warmup timer could not be armed: %s.",
+					tostring(schedule_ok and committed or schedule_err))
+			elseif not withdrawn then
+				Logger.error(LOG, "Deferred profile warmup settlement observation failed: %s.", tostring(observed))
 			end
 			return rollback_profile_identity()
 		end
-		owner.committed = true
+		owner.armed = true
 		deliver_warmup()
 		return true
 	end
@@ -1794,15 +1722,14 @@ function M.apply_configuration(candidate)
 	if M.set_llm_model_mlx(candidate.llm_model_mlx) ~= true then return false end
 	if M.set_llm_model_ollama(candidate.llm_model_ollama) ~= true or CoreState.runtime_llm_enabled ~= false then return false end
 	if M.set_user_profiles(clone_configuration(candidate.user_profiles)) ~= true then return false end
-	if M.set_active_profile(candidate.active_profile_id) ~= true then return false end
 	CoreState.user_override_backend = candidate.user_override_backend
-	return true
+	return M.set_active_profile(candidate.active_profile_id)
 end
 
 --- Returns the currently active LLM backend identifier.
 --- @return string The backend identifier.
 function M.get_backend()
-	return CoreState.backend or "inconnu"
+	return CoreState.backend
 end
 
 --- Tracks whether the runtime prediction engine currently allows LLM activity.
@@ -1859,17 +1786,17 @@ local BACKGROUND_BOOTSTRAP = {
 --- Schedules the background backend probes explicitly once boot state has
 --- confirmed that LLM is actually enabled for this session.
 function M.start_background_network_bootstrap()
-	if schedule_api_entries_load() ~= true then
+	if not schedule_api_entries_load() then
 		Logger.error(LOG, "Background LLM bootstrap refused — persisted API entries are not owned.")
 		return false
 	end
 	local outcome = arm_boot_step(BACKGROUND_BOOTSTRAP)
-	if outcome == false then return false end
+	if not outcome then return false end
 	if outcome == "scheduled" then
 		Logger.debug(LOG, "Background LLM network bootstrap scheduled.")
 	else
 		Logger.debug(LOG, "start_background_network_bootstrap: already %s — skipping duplicate call.",
-			outcome == "done" and "started" or "scheduled")
+			outcome == "pending" and "scheduled" or "started")
 	end
 	return true
 end
@@ -1884,14 +1811,12 @@ local function get_model_index()
 	local Paths = require("core.fs.engine.paths")
 	local path = Paths.shared_llm_path("models.json")
 	local presets = {}
-	if path then
-		local ok, fh = pcall(io.open, path, "r")
-		if ok and fh then
-			local raw = fh:read("*a")
-			pcall(function() fh:close() end)
-			local data, decode_err = JsonCodec.decode(raw)
-			if decode_err == nil and type(data) == "table" then presets = data end
-		end
+	local ok, fh = pcall(io.open, path, "r")
+	if ok and fh then
+		local raw = fh:read("*a")
+		pcall(function() fh:close() end)
+		local data, decode_err = JsonCodec.decode(raw)
+		if decode_err == nil and type(data) == "table" then presets = data end
 	end
 	-- Flatten all models into a single index keyed by label
 	local index = {}
@@ -1899,11 +1824,10 @@ local function get_model_index()
 		for _, family in ipairs(provider.families or {}) do
 			for _, m in ipairs(family.models or {}) do
 				if type(m) == "table" and type(m.name) == "string" then
-					local ollama_url = m.urls and m.urls.ollama or ""
-					local mlx_url    = m.urls and m.urls.mlx    or ""
+					local urls = m.urls or {}
 					index[m.name] = {
-						ollama = (ollama_url ~= "" and ollama_url:match("/([^/]+)$")) or nil,
-						mlx    = (mlx_url    ~= "" and mlx_url:match("/([^/]+)$"))    or nil,
+						ollama = urls.ollama and urls.ollama:match("/([^/]+)$"),
+						mlx    = urls.mlx and urls.mlx:match("/([^/]+)$"),
 					}
 				end
 			end
@@ -1934,7 +1858,7 @@ function M.get_current_model()
 		-- that don't appear in the llm_models.json catalogue, so no
 		-- backend-specific resolution is meaningful.
 		local entry = ApiRemote.get_active_entry()
-		if entry and type(entry.model) == "string" and entry.model ~= "" then
+		if entry and type(entry.model) == "string" then
 			return entry.model
 		end
 		return ""
@@ -2012,14 +1936,7 @@ function M.set_llm_model_mlx(model_name)
 			"set_llm_model_mlx: deferred profile warmup cleanup remains owned.")
 		return false
 	end
-	CoreState.mlx_model_transition_generation =
-		CoreState.mlx_model_transition_generation + 1
-	local my_transition_generation = CoreState.mlx_model_transition_generation
 	CoreState.llm_model_mlx = model_name
-	if CoreState.mlx_model_transition_generation ~= my_transition_generation
-		or CoreState.llm_model_mlx ~= model_name then
-		return false
-	end
 	return true
 end
 
@@ -2176,7 +2093,7 @@ function M.check_modifiers(eventFlags, targetMods)
 	if #targetMods == 1 and targetMods[1] == "none" then return false end
 	
 	local target_map = { cmd = false, alt = false, shift = false, ctrl = false }
-	for _, mod in ipairs(targetMods) do if target_map[mod] ~= nil then target_map[mod] = true end end
+	for _, mod in ipairs(targetMods) do target_map[mod] = true end
 	
 	if (eventFlags.cmd or false)   ~= target_map.cmd   then return false end
 	if (eventFlags.alt or false)   ~= target_map.alt   then return false end
