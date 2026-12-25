@@ -4925,7 +4925,7 @@
 			$('la-user-metrics-full').textContent = full
 				? t('layout_analysis.user_metrics.full', { count: E.WINDOW_MAX_METRICS })
 				: '';
-			if ($('la-user-metrics-names').children.length === 0) fillUserMetricNames();
+			fillUserMetricNames();
 			const versus = state.results.find(
 				(r) => r.layout.id === state.versus && r.layout.id !== result.layout.id
 			);
