@@ -126,4 +126,13 @@ return {
 	"tests.unit.platform.system.vision.test_vision_session",
 	"tests.unit.platform.system.vision.test_x11_capture_server",
 	"tests.unit.platform.system.vision.test_x11_capture_targets",
+	"tests.unit.platform.input.devices.test_keysym_alphabet",
+	"tests.unit.platform.input.uinput_writer.test_kernel_source_issuer",
+	"tests.unit.platform.focus.compositor_focus.test_desktop_endings",
+	"tests.unit.platform.focus.compositor_focus.test_worker_start",
+	"tests.unit.platform.input.keyboard_hook.dispatch.test_due_holds",
+	"tests.unit.platform.input.keyboard_hook.dispatch.test_key_callbacks",
+	"tests.unit.platform.input.keyboard_hook.dispatch.test_layer_pointer_custody",
+	"tests.unit.platform.input.keyboard_hook.dispatch.test_lost_sources",
+	"tests.unit.platform.input.keyboard_hook.dispatch.test_ordered_journal",
 }
