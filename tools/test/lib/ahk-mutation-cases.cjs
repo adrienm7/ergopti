@@ -26,6 +26,7 @@ const {
 const { stagesOf } = require('../../mutation/ahk-lane.cjs');
 const { openRunner } = require('../../mutation/ahk-runner.cjs');
 const { functionAt, listFunctions } = require('../../mutation/ahk-syntax.cjs');
+const { TreeGuard } = require('../../mutation/ahk-tree.cjs');
 const { listSlots, weave } = require('../../mutation/ahk-weave.cjs');
 const { listMutants } = require('../../mutation/mutants.cjs');
 
@@ -310,6 +311,35 @@ function checkRunner() {
 	}
 }
 
+/** What a mutant did to its copy of the driver never reaches the next one. */
+function checkTree() {
+	const base = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-mutation-tree-'));
+	const files = ['core/deleted.ahk', 'core/rewritten.ahk', 'core/kept.ahk', 'code.ahk'];
+	const at = (root, file) => path.join(base, root, file);
+	try {
+		for (const root of ['origin', 'copy'])
+			for (const file of files) {
+				fs.mkdirSync(path.dirname(at(root, file)), { recursive: true });
+				fs.writeFileSync(at(root, file), `${file} as it was`);
+			}
+		const tree = new TreeGuard(path.join(base, 'origin'), [path.join(base, 'copy')], files);
+		tree.write(0, ['code.ahk'], 'a mutant');
+		assert.deepEqual(tree.mend(0), [], 'what the lane writes is no damage');
+		assert.equal(fs.readFileSync(at('copy', 'code.ahk'), 'utf8'), 'a mutant');
+		fs.rmSync(at('copy', 'core'), { recursive: true });
+		fs.mkdirSync(at('copy', 'core'));
+		fs.writeFileSync(at('copy', 'core/rewritten.ahk'), 'x');
+		fs.writeFileSync(at('copy', 'core/kept.ahk'), 'core/kept.ahk as it was');
+		tree.write(0, ['code.ahk'], 'code.ahk as it was');
+		assert.ok(tree.mend(0).includes('core/deleted.ahk'));
+		for (const file of files)
+			assert.equal(fs.readFileSync(at('copy', file), 'utf8'), `${file} as it was`);
+		assert.deepEqual(tree.mend(0), [], 'a copy put back is whole');
+	} finally {
+		fs.rmSync(base, { recursive: true, force: true });
+	}
+}
+
 /** Runs every case. */
 function checkAhkLane() {
 	checkFunctions();
@@ -317,6 +347,7 @@ function checkAhkLane() {
 	checkWeaving();
 	checkBatches();
 	checkRunner();
+	checkTree();
 }
 
 module.exports = { checkAhkLane };

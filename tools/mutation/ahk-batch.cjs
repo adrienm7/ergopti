@@ -208,7 +208,7 @@ function refusedLine(output) {
 
 /** Judges the mutants of a lane, many in each process. */
 class BatchJudge {
-	/** @param {object} parts session, roots, suite, runner, reaching and each of the lane. */
+	/** @param {object} parts session, roots, tree, suite, runner, reaching and each of the lane. */
 	constructor(parts) {
 		Object.assign(this, parts);
 	}
@@ -278,12 +278,18 @@ class BatchJudge {
 		const runner = at(path.posix.join(this.suite, `mutation_batch_${worker}.ahk`));
 		const files = [...new Set(listed.map(({ file }) => file))].sort();
 		fs.writeFileSync(runner, judging(this.runner.write(files)));
-		for (const file of mutant.paths) fs.writeFileSync(at(file), text);
+		this.tree.write(worker, mutant.paths, text);
 		try {
 			return await judgeBatch(this.session, this.session.desktops[worker], runner, listed, mutants);
 		} finally {
-			for (const file of mutant.paths) fs.writeFileSync(at(file), mutant.source);
-			fs.rmSync(runner);
+			this.tree.write(worker, mutant.paths, mutant.source);
+			// A mutant can delete the runner itself.
+			fs.rmSync(runner, { force: true });
+			const mended = this.tree.mend(worker);
+			if (mended.length > 0)
+				console.log(
+					`  windows: mutants of ${mutant.file} changed ${mended.length} driver files, put back: ${mended[0]}`
+				);
 		}
 	}
 }
