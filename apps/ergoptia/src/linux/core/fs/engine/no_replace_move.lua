@@ -9,15 +9,14 @@
 local M = {}
 local AT_FDCWD, RENAME_NOREPLACE, EEXIST = -100, 1, 17 -- Linux ABI constants.
 local native_rename, native_errno
-local ffi_ok, ffi = pcall(require, "ffi")
-if ffi_ok then
-	local declared = pcall(ffi.cdef, [[
-		int renameat2(int olddirfd, const char *oldpath, int newdirfd, const char *newpath, unsigned int flags);
-	]])
-	if declared then
-		local found, symbol = pcall(function() return ffi.C.renameat2 end)
-		if found then native_rename, native_errno = symbol, ffi.errno end
-	end
+-- Without FFI, `ffi` is the reason why: it declares nothing.
+local _, ffi = pcall(require, "ffi")
+local declared = pcall(ffi.cdef, [[
+	int renameat2(int olddirfd, const char *oldpath, int newdirfd, const char *newpath, unsigned int flags);
+]])
+if declared then
+	local found, symbol = pcall(function() return ffi.C.renameat2 end)
+	if found then native_rename, native_errno = symbol, ffi.errno end
 end
 
 --- Moves a file only if the destination is still unoccupied at publication.

@@ -50,8 +50,8 @@ local function valid_path(path)
 end
 
 local Native = (function()
-	local ok, uv = pcall(require, "luv")
-	if not ok or type(uv) ~= "table" then return nil end
+	-- Without luv, `uv` is the reason why: it has none of these functions.
+	local _, uv = pcall(require, "luv")
 	for _, name in ipairs({ "fs_opendir", "fs_readdir", "fs_closedir", "fs_lstat", "fs_stat" }) do
 		if type(uv[name]) ~= "function" then return nil end
 	end
