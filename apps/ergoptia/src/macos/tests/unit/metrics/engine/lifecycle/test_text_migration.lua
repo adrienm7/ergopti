@@ -474,3 +474,4 @@ require("tests.lua.core.text_migration_durability").register(helpers, {
 	logger = function() return require("core.logger.engine.logger") end,
 	log_tag = "metrics.engine.privacy.text_migration_core", device = DEVICE,
 })
+require("tests.lua.metrics.text_migration_plan_contract").register(helpers)
