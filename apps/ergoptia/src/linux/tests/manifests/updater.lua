@@ -7,10 +7,11 @@
 --- ==============================================================================
 
 return {
-	"tests.unit.updater.engine.channels.test_registry_admission",
+	"tests.unit.updater.engine.vectors.test_registry_admission",
 	"tests.unit.updater.engine.check.test_check_wording",
 	"tests.unit.updater.engine.install.test_boot_ready_token",
 	"tests.unit.updater.engine.install.test_budgets",
+	"tests.unit.updater.engine.install.test_ownership_receipt",
 	"tests.unit.updater.engine.check.test_version_identity",
 	"tests.unit.updater.engine.install.test_signature_refusals",
 	"tests.unit.updater.engine.vectors.test_release_decisions",

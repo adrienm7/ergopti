@@ -1,4 +1,4 @@
---- tests/unit/updater/engine/channels/test_registry_admission.lua
+--- tests/unit/updater/engine/vectors/test_registry_admission.lua
 
 --- ==============================================================================
 --- MODULE: Update Channel Registry Admission
