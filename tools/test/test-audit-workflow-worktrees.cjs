@@ -221,10 +221,7 @@ const TRAILER = (id) => `fix: a thing\n\nAudit-Finding: ${id}`;
 
 /** A fix commit: its parents, its trailer and the files it must and must not hold. */
 function fixes(fixture) {
-	const report = fixture.report(
-		(m) => (m.findings[1].root_cause = `${TOOLS_TEST}/run.cjs exits early`),
-		{ ids: ['AHK-001', 'AHK-002'] }
-	);
+	const report = fixture.report(undefined, { ids: ['AHK-001', 'AHK-002'] });
 	const verify = (...argv) => run(fixture, 'verify-commit', '--report', report, ...argv);
 	assert.throws(() => verify(), { message: 'verify-commit requires --id' });
 	assert.throws(() => verify('--id', 'ahk-009'), {
@@ -298,7 +295,21 @@ function fixes(fixture) {
 		],
 		untested
 	);
-	// The second finding's cause is the test runner itself.
+}
+
+/** A finding about the test runner is fixed by the runner's own files. */
+function runners(fixture) {
+	const report = fixture.report(
+		(m) => (m.findings[0].root_cause = `${TOOLS_TEST}/run.cjs exits early`)
+	);
+	const tree = fixture.worktree('proj-fix-ahk', 'fix/ahk');
+	const production = `${WINDOWS}/core/a.ahk`;
+	const tool = `${TOOLS_TEST}/test-a.cjs`;
+	const verify = () => run(fixture, 'verify-commit', '--report', report, '--id', 'AHK-001');
+	const accepts = (files) => {
+		tree.commit(TRAILER('AHK-001'), files);
+		return verify();
+	};
 	const infrastructure = [
 		`${WORKFLOWS}/ci.yml`,
 		'package.json',
@@ -307,28 +318,36 @@ function fixes(fixture) {
 		`${TOOLS_TEST}/lib/helper.js`,
 		`${TOOLS_TEST}/runner.cjs`
 	];
-	assert.deepEqual(
-		accepts([...infrastructure, tool], 'AHK-002').production,
-		[...infrastructure].sort()
-	);
-	refuses(
-		[tool, `x/${TOOLS_TEST}/runner.cjs`, `${TOOLS_TEST}/runner.cjs.bak`, `x/${WORKFLOWS}/a.yml`],
-		unproduced,
-		'AHK-002'
-	);
+	assert.deepEqual(accepts([...infrastructure, tool]).production, [...infrastructure].sort());
+	const others = [
+		`x/${TOOLS_TEST}/runner.cjs`,
+		`${TOOLS_TEST}/runner.cjs.bak`,
+		`x/${WORKFLOWS}/a.yml`
+	];
+	assert.throws(() => accepts([tool, ...others]), /no production change/);
 	// With a driver change the runner files are not counted as production.
-	assert.deepEqual(accepts([production, 'package.json', tool], 'AHK-002').production, [production]);
+	assert.deepEqual(accepts([production, 'package.json', tool]).production, [production]);
+}
+
+/** A fix is one commit on the line of the audited one. */
+function history(fixture) {
+	const report = fixture.report();
+	const tree = fixture.worktree('proj-fix-ahk', 'fix/ahk');
+	const files = [`${WINDOWS}/core/a.ahk`, `${WINDOWS}/tests/unit/test_a.ahk`];
+	const verify = (...argv) =>
+		run(fixture, 'verify-commit', '--report', report, '--id', 'AHK-001', ...argv);
+	tree.commit(TRAILER('AHK-001'), files);
 	tree.git('switch', '-q', '-c', 'side', 'HEAD~1');
-	commit(['side.txt'], 'chore: side');
+	tree.commit('chore: side', ['side.txt']);
 	tree.git('switch', '-q', 'fix/ahk');
 	tree.git('merge', '-q', '--no-ff', 'side', '-m', TRAILER('AHK-001'));
-	assert.throws(() => verify('--id', 'AHK-001'), {
+	assert.throws(() => verify(), {
 		message: 'audit fix commit must be a non-merge commit with one parent'
 	});
 	tree.git('switch', '-q', '--orphan', 'alone');
-	const orphan = commit([production, test]);
+	const orphan = tree.commit(TRAILER('AHK-001'), files);
 	tree.git('switch', '-q', 'fix/ahk');
-	assert.throws(() => verify('--id', 'AHK-001', '--commit', orphan), {
+	assert.throws(() => verify('--commit', orphan), {
 		message: 'commit does not descend from the audited SHA'
 	});
 }
@@ -408,6 +427,16 @@ function status(fixture) {
 
 listing();
 branches();
-for (const scenario of [absent, competing, canonical, casing, fixes, causes, status])
+for (const scenario of [
+	absent,
+	competing,
+	canonical,
+	casing,
+	fixes,
+	runners,
+	history,
+	causes,
+	status
+])
 	withAudit(scenario);
 console.log('audit workflow worktrees: ok');

@@ -20,6 +20,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const Workflow = require('../audit/workflow.cjs');
+const { REPO_ROOT } = require('../lib/repo-paths.cjs');
 const { withAudit, finding, AUDITS } = require('./lib/audit-workflow-fixture.cjs');
 
 const run = (fixture, ...argv) => Workflow.run([...argv, '--root', fixture.root]);
@@ -244,7 +245,7 @@ function findings(fixture) {
 
 /** The command: this checkout by default, one JSON line, and a failure of one. */
 function command(fixture) {
-	const checkout = path.resolve(__dirname, '..', '..');
+	const checkout = path.resolve(REPO_ROOT);
 	assert.equal(Workflow.run(['preflight', '--scope', 'ahk']).root, checkout);
 	const script = require.resolve('../audit/workflow.cjs');
 	const node = (args) => spawnSync(process.execPath, args, { encoding: 'utf8' });
