@@ -55,7 +55,9 @@ const MAX_GIT_OUTPUT = 256 * 1024 * 1024;
  * @throws {Error} When git fails.
  */
 function git(root, args) {
-	const run = spawnSync('git', args, { cwd: root, maxBuffer: MAX_GIT_OUTPUT });
+	// In English whatever the user's language: its message becomes this tool's.
+	const env = { ...process.env, LC_ALL: 'C' };
+	const run = spawnSync('git', args, { cwd: root, env, maxBuffer: MAX_GIT_OUTPUT });
 	if (run.error) throw run.error;
 	if (run.status !== 0) throw new Error(`git ${args[0]} failed: ${run.stderr.toString().trim()}`);
 	return run.stdout;
