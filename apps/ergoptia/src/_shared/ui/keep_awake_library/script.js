@@ -504,6 +504,8 @@ function wire() {
 		edit('set_apps', [_selected, _os, apps]);
 	});
 	document.addEventListener('keydown', function (e) {
+		// An input method composition keeps its own Escape.
+		if (e.isComposing || e.keyCode === 229) return;
 		if (e.key === 'Escape') _post({ action: 'close' });
 	});
 }
