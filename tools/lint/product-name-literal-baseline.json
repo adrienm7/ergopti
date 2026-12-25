@@ -1586,7 +1586,7 @@
 			"reverse_dns": 1
 		},
 		"apps/ergoptia/src/macos/onboarding/engine/accessibility_wait.lua": {
-			"app": 5
+			"app": 1
 		},
 		"apps/ergoptia/src/macos/onboarding/engine/former_identity_notice.lua": {
 			"app": 1
