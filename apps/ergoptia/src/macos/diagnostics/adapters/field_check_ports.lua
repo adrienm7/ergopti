@@ -85,7 +85,7 @@ local function exec(executable, args, timeout_s, callback, environment)
 		retire("deadline expired")
 	end)
 	if settled then
-		if timer then Timer.cancel(timer); timer = nil end
+		if timer then Timer.cancel(timer) end
 		return
 	end
 	if timer_committed ~= true then
@@ -297,7 +297,7 @@ end
 --- @param timeout_s number|nil Seconds before the helper is terminated.
 local function network_chain(callback, mode, timeout_s)
 	local python = require("ai.adapters.python_interpreter").resolve()
-	local source = debug.getinfo(1, "S").source or ""
+	local source = debug.getinfo(1, "S").source
 	local root = (source:sub(1, 1) == "@" and source:sub(2) or source):match("^(.*)/diagnostics/adapters/field_check_ports%.lua$")
 	if not python or not root then
 		Logger.warn(LOG, "Network helper unavailable: %s.", python and "no driver root" or "no native Python")

@@ -127,7 +127,6 @@ local function open_with(args, done, current)
 		terminal, retiring = true, true
 		stop_timer()
 		local admitted = active
-		active = false
 		release()
 		if admitted then
 			-- A probe that raises acknowledges nothing: the cleanup stays pending.
@@ -167,7 +166,8 @@ local function open_with(args, done, current)
 			refuse("desktop opener deadline")
 		end)
 	timer = scheduled and handle or nil
-	if terminal or not active then stop_timer(); release(); return request end
+	-- Nobody holds the request yet, so only a completion can have retired it
+	if terminal then stop_timer(); release(); return request end
 	if current() ~= true then request.cancel(); return request end
 	if not scheduled or committed ~= true then refuse("desktop opener deadline refused"); return request end
 	local started, admitted = pcall(task.start)
@@ -273,7 +273,7 @@ local Runner = ReportRunner.new({
 	reveal_outcome = function(receipt, path, finish)
 		if receipt.cleanup_pending then
 			finish({ ok = false, path = path }, "desktop reveal retirement remains pending")
-			return true
+			return true -- finished here
 		end
 		if receipt.ok ~= true then
 			Logger.warn(LOG, "The saved report could not be revealed in Finder (status=%s, reason=%s).",

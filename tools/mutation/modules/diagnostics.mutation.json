@@ -2090,6 +2090,48 @@
 			"original": "_window_generation = _window_generation + 1",
 			"replacement": "do end",
 			"reason": "Every check that reads the generation also compares the window, which is new at each opening."
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/report.lua",
+			"source": "local settled = task == nil",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "An opener without a task only stays listed, where cancelling it does nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/report.lua",
+			"source": "stem, extension = stem or name, extension or \"\"",
+			"original": "stem, extension = stem or name, extension or \"\"",
+			"replacement": "do end",
+			"reason": "Every report name carries an extension, so both captures are set."
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/report.lua",
+			"source": "return { cancel = function() end }",
+			"original": "{ cancel = function() end }",
+			"replacement": "nil",
+			"reason": "The completion was already delivered inline, so the handle is never used."
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/report.lua",
+			"source": "return true -- finished here",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The action is already finished, so the next step finds no current owner."
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/adapters/field_check_ports.lua",
+			"source": "if timer then Timer.cancel(timer) end",
+			"original": "timer",
+			"replacement": "true",
+			"reason": "Timer.cancel answers true for a nil handle and does nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/adapters/field_check_ports.lua",
+			"source": "if not ok then return nil, nil end",
+			"original": "nil, nil",
+			"replacement": "nil",
+			"reason": "One nil and two nils read alike in both named results."
 		}
 	]
 }
