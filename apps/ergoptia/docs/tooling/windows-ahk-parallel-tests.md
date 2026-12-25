@@ -39,7 +39,7 @@ Everything lives in the ignored `.ahk-parallel/` folder (`--run-dir` moves it).
   resource must be named by some test file, or carry
   `; ahk-parallel: operator-only <why>` when the suite never launches it:
   `npm run test:ahk-parallel-tool` fails otherwise, because such a test would run
-  among neighbours unnoticed.
+  among neighbors unnoticed.
 - **Failures.** A failure in the shared phase may still owe it to a shared native
   resource. Read a failure as real only once `--rerun-failures` reproduces it
   alone. That run answers for those failures only, in its exit status and its

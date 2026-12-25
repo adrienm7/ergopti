@@ -146,7 +146,7 @@ Tree-owned completion reads its stdout capture with `FileRead(path)` in
 UTF-8 without a BOM can therefore produce mojibake under a test runner's native
 code page. For native caption probes, write the actual `Gui.Title` to a private
 UTF-8 receipt and read it with an explicit encoding; retain an ASCII completion
-acknowledgement, the exact exit status and strict error checks. Do not change
+acknowledgment, the exact exit status and strict error checks. Do not change
 the general process port's decoding contract to repair one fixture.
 
 ### project-ahk-unit-suite-runs-under-wine
@@ -413,7 +413,7 @@ to detect an embedded NUL.
 ### project-ahk-strreplace-stops-at-nul
 
 `StrReplace` treats its haystack as ending at the first NUL: nothing after it
-is replaced, while `RegExMatch` and `SubStr` honour the stored length. Bulk text
+is replaced, while `RegExMatch` and `SubStr` honor the stored length. Bulk text
 escaping should still use native `StrReplace` passes (a per-code-unit script
 loop took 3 s on a 2 MB release list), but split the text on NUL with
 `RegExMatch(text, "\x00")` first, as `JsonStringLiteral` does.
@@ -495,7 +495,7 @@ One TOML parse per section and field made the menu take 9-45 s (2026-10-17).
 An AI submenu repaint swaps only its own row in a settled root
 (`_LLM_Menu_ReplacePublishedRow`); re-staging the root re-renders every feature
 menu. A module whose function the first render reaches must have its globals
-initialised before tray staging: `user_code.ahk` is included early in
+initialized before tray staging: `user_code.ahk` is included early in
 `ErgoptiPlus.ahk` for that reason. The declared DATA frame machinery
 (`MenuRenderer_AppendFrameData`) re-runs its deep checks only after a call to
 code it cannot vouch for (`Guard.Foreign`: the provider, a replaced `Fill`);
@@ -1442,7 +1442,7 @@ I1 prefix watcher, because AutoHotkey ranks unmarked input at the highest
 level, but it is never `GetKeyState("Tab", "P")`; the driver cannot tell it
 from its own level-2+ Tabs (remap output, roll replay), so the physical gate
 must stay. External tools (the `apps/video/` real capture) accept through the
-registered message `Ergopti.LLM.AcceptPrediction.v1` instead, honoured by
+registered message `Ergopti.LLM.AcceptPrediction.v1` instead, honored by
 `LLM_Tooltip_TryAcceptAutomation` only while the bridge is active, with the
 chord's focus and held-modifier gates. Injected Ctrl combinations are not
 usable either: the LCtrl tap-hold turns them into a tap (Paste). Action: add
@@ -1868,7 +1868,7 @@ The Ergopti emulation has no hand-written character table: `layout_ergopti.ahk`
 reads the shipped `packages/layout/layouts/catalog/common` Ergopti `.keylayout` files at boot
 and every layer table is derived from that data. To change what a key types,
 change the `.keylayout` (through its macOS bundle), never AHK source.
-Windows-only behaviour lives in the overlays and the two deviation tables of
+Windows-only behavior lives in the overlays and the two deviation tables of
 that module; `tests/fixtures/ergopti_emulation_golden.json` freezes what the
 emulation typed when the hand-written tables were retired, so an intended change
 to Windows output updates that file in the same commit, and a deviation the

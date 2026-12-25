@@ -8,7 +8,7 @@ a finished word that is not a word of any language the user types, and offers
 the most frequent word that starts with the letters being typed. It is off by
 default on Windows, macOS and Linux.
 
-## Sources and licences
+## Sources and licenses
 
 | Language | Words                                   | Frequencies                         | SPDX of the shipped file | Size   |
 | -------- | --------------------------------------- | ----------------------------------- | ------------------------ | ------ |
@@ -16,7 +16,7 @@ default on Windows, macOS and Linux.
 | en       | 12dicts 2of12inf, 81,883 words          | OpenSubtitles 2018 (FrequencyWords) | CC-BY-SA-4.0             | 1.1 MB |
 
 - Lexique is already an accepted source (`packages/analysis/corpus/catalog/common/register.json`):
-  word forms and subtitle frequencies in one table, licence read in the
+  word forms and subtitle frequencies in one table, license read in the
   archive's README. Its 33 MB table is not committed; the build pins it by
   SHA-256 and the raw download lives in the gitignored `.scratch/`.
 - 12dicts is public domain; the AGID notice its inflections carry ships beside
@@ -113,7 +113,7 @@ nor accepts an AI offer. Accepting erases the typed prefix only when its accents
   front (`hotstrings.typed_languages`, per application
   `typed_languages_apps`). A word of any guard language is never corrected.
 - A typed language with no dictionary (de, es, it today) leaves its words
-  unrecognisable, so autocorrection is off in that window; completion, which
+  unrecognizable, so autocorrection is off in that window; completion, which
   changes nothing without the user's key, stays on.
 
 ## Safety and priority

@@ -40,11 +40,11 @@ from doing.
 | `ACTIVE`          | `SUSPENDED`       | `ToggleSuspend` with prefixes clear                         | `Suspend(1)`, then `_SuspendStateWatchdog` → `UpdateTrayIcon()` + `Ergopti_OnSuspendEnter()`.                                                                                                                                          |
 | `SUSPENDED`       | `ACTIVE`          | `ToggleSuspend`                                             | `Suspend(0)`, then `_SuspendStateWatchdog` → `UpdateTrayIcon()` + `Ergopti_OnSuspendResume()`. Every teardown done on entry must have a matching re-arm here, gated on the same feature flag.                                          |
 | `ACTIVE`          | `UPDATING`        | `Updater_DownloadAndInstall`                                | Mutex: the `_UpdaterDownloadInProgress` flag rejects a duplicate call (two dialogs can both reach it). `_Updater_StartStagingWorker` spawns the PowerShell worker and arms `_Updater_MonitorStagingWorker` at `UPDATER_ASYNC_POLL_MS`. |
-| `UPDATING`        | `ACTIVE`          | worker failed, or was cancelled                             | `_Updater_EndDownloadTransaction()` clears the mutex and rebuilds the menu. It is the ONLY way out of the mutex — every failure path must call it or the updater latches until restart.                                                |
+| `UPDATING`        | `ACTIVE`          | worker failed, or was canceled                              | `_Updater_EndDownloadTransaction()` clears the mutex and rebuilds the menu. It is the ONLY way out of the mutex — every failure path must call it or the updater latches until restart.                                                |
 | `UPDATING`        | `EXITING`         | worker returned the `READY` token                           | `_Updater_PollDownloadAsync` launches the swap script and calls `ExitApp(0)`. It re-checks `A_IsSuspended` first and discards the completion if the driver was paused meanwhile.                                                       |
 | any               | `EXITING`         | `ExitApp` / `Reload`                                        | `Ergopti_OnShutdown` flushes the RAM-buffered keystats and closes WebViews. Every step is `try`-wrapped: an `OnExit` callback that throws is swallowed by AHK and can hang the exit.                                                   |
 
-`_SuspendStateWatchdog` serialises the two suspend reactors behind a `_TransitionBusy`
+`_SuspendStateWatchdog` serializes the two suspend reactors behind a `_TransitionBusy`
 static. AHK pseudo-threads are interruptible, so without it a rapid double toggle could
 interrupt `Ergopti_OnSuspendEnter` with `Ergopti_OnSuspendResume` and leave a resumed
 driver half torn down; the repeating watchdog tick re-detects the real state afterwards
@@ -69,7 +69,7 @@ and dispatches the correct reactor once.
 
 2. **Making the completion path non-interruptible**
 
-   _Why_: the obvious defence — wrapping the monitor in `Critical` — is the WRONG one,
+   _Why_: the obvious defense — wrapping the monitor in `Critical` — is the WRONG one,
    and this document used to prescribe it. `Critical` on the monitor would stop
    `Suspend` from terminating a staging worker that is already running, which is exactly
    the outcome the illegal transition above forbids. Cancellation must stay possible.

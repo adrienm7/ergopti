@@ -52,7 +52,7 @@ caller, which reads them from `_shared/core/timing/data/constants.toml`
 
 The caller runs the relay only when the probe answered `required`. A direct
 route, a proxy that needs no sign-in, a Basic proxy with credentials in its URL,
-or a proxy the user exported keep their current behaviour.
+or a proxy the user exported keep their current behavior.
 
 ## Protocol
 
@@ -87,7 +87,7 @@ the Windows logon session. GSS-API is opened at run time, so no Kerberos
 development package is needed to build and a machine without the library gets a
 named refusal instead of a loader error. A build without cgo answers
 `sign_in_unavailable` for Negotiate on macOS and Linux. No third-party module is
-used, so there is no dependency to pin or licence to record.
+used, so there is no dependency to pin or license to record.
 
 ## Refusals
 

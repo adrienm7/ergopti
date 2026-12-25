@@ -166,7 +166,7 @@ its interpreter from `ai/adapters/python_interpreter.lua`, which reads Mach-O
 slices without executing anything and refuses one without the native slice;
 a refusal opens `ai/ui/python_runtime_offer.lua`. Never start `python3` by a
 fixed path or PATH, and never run an interpreter to ask its architecture.
-Unit tests get the real resolver over a modelled Mac through
+Unit tests get the real resolver over a modeled Mac through
 `helpers.load_with_stubs` (`HEALTHY_PYTHON`); the boot harness declares each
 spawned executable's slices and fails on E2E_ROSETTA (`hardening-h-no-rosetta`).
 The App Cloner's own scripts still run `python3` from PATH/`/usr/bin`.
@@ -294,7 +294,7 @@ folders 0700 and owned by the user, file created O_EXCL at 0400, its identity
 (inode, size, mode, mtime, ctime) and SHA-256 proved through the retained
 read-only descriptor after the copy and again right before bash is activated, and
 removed after the group retires; folders of dead guardians are swept at start.
-The installer recognises its own snapshot by `ERGOPTI_BOOTSTRAP_SNAPSHOT`. Never
+The installer recognizes its own snapshot by `ERGOPTI_BOOTSTRAP_SNAPSHOT`. Never
 reintroduce `/dev/fd`, `bash -s` or stdin scripts for a child that must run on a
 managed Mac, and keep a field probe of the exact exec shape when changing it.
 
@@ -378,7 +378,7 @@ tap-hold or combination can name an `llm_*` action, so there is nothing to
 disarm there. Action: a new key-claiming layer asks `AiActions.blocked`; extend
 `test_ai_off_disarms_ai_actions.lua`. The agent's manual actions refuse with the
 AI off (`agent_runner.admit`, notice `llm.manual_prediction.disabled`) and the
-picker greys them: `shortcut_utils.picker_parameter_fields` reads the `ai:on`
+picker grays them: `shortcut_utils.picker_parameter_fields` reads the `ai:on`
 token of the generated catalogue. The agent's automatic mode is disarmed too:
 `agent_runner.observe_typing` arms no pause and `auto_blocker` refuses a triage
 or System 2 request while the AI is off, `set_llm_enabled(false)` cancels the
@@ -505,7 +505,7 @@ It redirects instead of refusing because hosted CI runs with the runner's real
 HOME. A child started with `io.popen` still sees the real environment, so a test
 that spawns one must pass its own HOME. A fixture that owns a config path still
 routes it explicitly (`Config._set_config_file_for_test` with
-`tests/support/hotstrings/choices.lua`): the redirect is a net, not a licence.
+`tests/support/hotstrings/choices.lua`): the redirect is a net, not a license.
 
 ### project-hs-suite-order-contamination
 
@@ -579,7 +579,7 @@ API's actual return contract, including false/nil operational refusal.
 `hs.pasteboard.clearContents()` returns no Lua values in the pinned native
 binding. Normalize a successful call at its consumer boundary; requiring a
 boolean `true` rejects healthy clearing. `writeAllData()` still requires its
-actual boolean acknowledgement. Preserve both thrown errors and false/nil
+actual boolean acknowledgment. Preserve both thrown errors and false/nil
 write refusals in tests and diagnostics.
 
 ### project-hs-json-native-test-conversions
@@ -872,7 +872,7 @@ A restart can keep failing (a revoked Accessibility or Input Monitoring
 permission): the keymap watchdog then records the tap in `_restart_failed`,
 logs its outage once and its recovery once, and retries quietly
 (`start_eventtap(name, tap, true)`). `taps_down()` feeds the Hotstrings
-title's red dot and greyed reason row (`hotstrings/ui/menu/status.lua`,
+title's red dot and grayed reason row (`hotstrings/ui/menu/status.lua`,
 `tap-outage-reported`, `hotstrings-taps-down-dot`). A new watchdog must keep
 that state instead of logging an ERROR per tick with nothing in the menu.
 
@@ -1167,7 +1167,7 @@ VirtualHID processes. `tests/meta/architecture/test_karabiner_stock_process_isol
 enforces this; keep it strict until WP6 of the HS-274 plan (item 31 of
 `TODO.md`, [ADR 011](../adr/011-owned-karabiner-runtime.md)) lands
 the owned runtime together with the exact code it must allow. ADR 011 then
-permits two things only: controlling the Ergopti-labelled runtime peers, and
+permits two things only: controlling the Ergopti-labeled runtime peers, and
 quitting stock Karabiner through the default-on « close other Karabiner
 instances » option while the owned runtime runs. Any other control of stock
 `/Library/Application Support/org.pqrs/Karabiner-Elements` processes remains a
@@ -1205,7 +1205,7 @@ through a stock tool that may not exist, which would retry forever.
 The activation rule has one owner, `keyboard/adapters/runtime/activation.lua`
 (maintainer, 2026-10-31): Ergopti running and not paused starts ours, which
 closes theirs under the default-on consent row (`close_other_instances`;
-unticked, the owner reports `other_karabiner_running`); a pause stops ours. Theirs is restored
+unchecked, the owner reports `other_karabiner_running`); a pause stops ours. Theirs is restored
 (`register-core-agents`, the inverse of the quit step) only when the
 `closed-other-karabiner` marker records that Ergopti closed it, so a user who
 quit their own Karabiner never sees Ergopti start it; the marker is a file, so
@@ -1282,7 +1282,7 @@ rules.
 ### project-hs-layout-name-forms
 
 One macOS layout has two names: `hs.keycodes.currentLayout()` returns its
-localised name (`Ergopti+`, `Français`), `defaults read com.apple.HIToolbox
+localized name (`Ergopti+`, `Français`), `defaults read com.apple.HIToolbox
 AppleSelectedInputSources` its KeyboardLayout Name (`Ergopti_v2_2_2_plus`,
 `French`), quoted only when not purely alphanumeric. The remap input-source
 watcher seeded its baseline with the first and compared the poll's second
@@ -1427,7 +1427,7 @@ opens; only the callback form runs, from NSMenu's menuNeedsUpdate, as AppKit
 opens it. hs.timer timers are added in the run loop's common modes, so one
 armed there fires while the menu tracks, and hs.window.list (CGWindowList, no
 permission, no message to this process) then shows the open menu as a window
-of this pid at layer 101. The header pill is centred that way
+of this pid at layer 101. The header pill is centered that way
 (`menu/ui/builder/badge_measure.lua`): four photo calibrations of an estimated
 menu width each drifted (2026-11-24 to 2026-12-19, up to 13 points). Action:
 never recalibrate the column constants from a photo; read the field check's
@@ -1544,7 +1544,7 @@ replays the whole class.
 
 ### project-karabiner-v16-rule-semantics
 
-Read from the pinned v16.0.0 source (`src/share/manipulator`) and modelled in
+Read from the pinned v16.0.0 source (`src/share/manipulator`) and modeled in
 `tests/support/karabiner_model.lua`. A mandatory `any` claims every pressed
 flag, Caps Lock too while the lock is on, and lifts it around `to`,
 `to_if_alone` and `to_after_key_up`, one press per flag, so a flag two keys
@@ -1580,7 +1580,7 @@ output back to the rules, but v16.3.0 evaluates each to-event's own
 key-up). The tap minimum uses it: the key-down clears a `ke_held_<key>_tap_min`
 variable, a `to_delayed_action` timed by `tap_hold.tap_min_duration_ms` raises
 it, and every tap event requires it (`generator.lua` `apply_tap_minimum`). The
-delayed action is cancelled by any later key-down, never by its own key-up
+delayed action is canceled by any later key-down, never by its own key-up
 (`basic.hpp` calls `cancel` for key-downs only), so a late raise after a
 bounce is harmless: the next press clears it first. Keep the name a `ke_held_`
 logical name inside a `name` field, which the deploy scopes to the lease;
@@ -1685,7 +1685,7 @@ third contact joining a pair on ONE frame, and a count drop shifted startPos
 without endPos, so a palm touching below two scrolling fingers committed a
 vertical three-finger swipe (tab switching). `gestures/engine/engine.lua` now
 lets a third finger join a pair only before the pair has scrolled (direction
-locked, `Geometry.SWIPE_MIN_2` travelled, a macOS scroll phase) and within
+locked, `Geometry.SWIPE_MIN_2` traveled, a macOS scroll phase) and within
 `multi_finger_landing_ms`, once it held `pair_join_confirm_ms`; checks that every
 contact covered `Geometry.COHESION_MIN_SHARE` of the travel since the promotion;
 aborts a three-finger gesture that continues as a moving pair; and holds
@@ -2012,7 +2012,7 @@ for a visible window it still schedules a fade. Its close notification precedes
 native userdata consumption. Latch the exact request before calling delete and
 never repeat an uncertain request while its metatable remains. Observe retirement
 outside the notification, and release bridge callbacks only after userdata
-consumption and the exact observation timer's stop acknowledgement. A callback
+consumption and the exact observation timer's stop acknowledgment. A callback
 delivery alone does not prove that its timer retired.
 Do not require another closing notification after an accepted delete: the
 window may already be closed when native destruction runs. Start the owned
@@ -2069,7 +2069,7 @@ consumer's own WebView returned AX `Messaging failed` despite true Accessibility
 trust and a matching foreground PID. The separate Cocoa target passed exact AX
 field/window checks and all four privacy transitions through the same consumer
 modules. Reuse `tools/diagnostics/hs274-context-target.swift` and its owned
-controller; target command acknowledgements are not substitutes for independent
+controller; target command acknowledgments are not substitutes for independent
 AX observations. Native acceptance and its remaining coverage limits are in the
 external target receipt (`docs/audits/hammerspoon/2026_09_09/native-hammerspoon.md, section "external-target-acceptance-on-native-macos"` at 49c62d77a1).
 
@@ -2130,11 +2130,11 @@ empty consumer-only interfaces. Pages are bounded because the native IPC limit
 is 32 KiB; do not serialize all 64 interfaces into the opening frame.
 
 `baseline_ack` names the exact pending row cursor independently of raw sequence
-acknowledgements. Every page and the final completion check use the controller's
+acknowledgments. Every page and the final completion check use the controller's
 shared session identity and sticky loss verdict. Overflow or topology loss must
 invalidate even an already frozen snapshot. The last page is acknowledged once;
 `baseline_ready` has no second downstream receipt. Raw pulling starts only after
-the final page acknowledgement. Keep these rules aligned across source, CLI,
+the final page acknowledgment. Keep these rules aligned across source, CLI,
 Python fixture reader and Lua transport.
 
 Lua delivery requires the descriptor and completed baseline before any credit.
@@ -2287,7 +2287,7 @@ The Seatbelt sandbox network grammar accepts the host `localhost` or `*` only,
 not `127.0.0.1:*`. Carbon `RunApplicationEventLoop` is 32-bit only: use
 `ReceiveNextEvent` with `AEProcessEvent`. `codesign --display` prints the
 designated requirement as a commented `# designated => ` record, so a parser
-must accept the bare and the commented prefix. In Swift, an unparenthesised cast
+must accept the bare and the commented prefix. In Swift, an unparenthesized cast
 in a `case` pattern parses as an as-pattern, `lipo -verify_arch` is greedy (put
 the file first), and an Apple SSL server-policy leaf certificate needs the
 serverAuth EKU. A native Ollama build needs an explicit macOS SDK and a writable

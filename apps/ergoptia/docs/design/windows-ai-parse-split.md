@@ -65,7 +65,7 @@ count: 76 symbols, 87 references, in four groups.
   parameters, and the action picker lists prompts, vision back ends and
   translation targets. These must answer the same with the AI off.
 - **Menus and persistence.** The tray stages the IA and agent submenus, which
-  with the AI off render the full menu greyed with only the switch live (the
+  with the AI off render the full menu grayed with only the switch live (the
   macOS parity rule in `ai/ui/menu/menu_main.ahk`). The full save skips the
   `[llm]` keys until the AI menu has loaded, and `TOML_BatchWrite` keeps keys
   it does not collect, so a variant without the menu loses no setting.
@@ -152,9 +152,9 @@ the directory include in `;@Ahk2Exe-IgnoreBegin/End`.
    agent submenus once its tray is published (labels, separators, nesting and check
    marks, read back through `GetMenuItemCount`, `GetMenuString`,
    `GetMenuState` and `GetSubMenu` on the published handles). The off variant
-   renders the same rows greyed, with the AI switch and the agent mode live;
+   renders the same rows grayed, with the AI switch and the agent mode live;
    using either saves the choice and reloads. On Windows the agent row is a
-   greyed leaf (manifest `disabled`, « not ready »), so only the IA submenu
+   grayed leaf (manifest `disabled`, « not ready »), so only the IA submenu
    is a snapshot today; the agent rows are recorded when the manifest enables
    them. The snapshot (`_generated/ai_off_menus.txt`) names its version,
    locale and menu manifest; the smoke compares the variant's menus with the

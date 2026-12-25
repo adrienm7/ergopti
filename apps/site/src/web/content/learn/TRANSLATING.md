@@ -26,7 +26,7 @@ figures, quotations, typography, and that no English word changed since.
 ## Voice
 
 - Address nobody (maintainer, 2026-12-23): no « vous », « tu », « votre », « vos »
-  and no imperative. The privacy, contact and licences pages keep « vous »: when a
+  and no imperative. The privacy, contact and licenses pages keep « vous »: when a
   page speaks of a person's rights, naming that person is clearer (maintainer,
   2026-12-23). `test-site-design.cjs` names these exceptions.
 - Write whole, natural sentences that flow when read aloud, never telegraphic
@@ -66,7 +66,7 @@ figures, quotations, typography, and that no English word changed since.
 - A quotation is translated, faithfully, with its original right after the closing
   guillemet: « un roulement rapide »{en: a fast roll}. The site marks it « traduit
   de l’anglais » and lists the originals at the end of the page. The original is
-  copied from the English page to the letter; the full stop of the French sentence
+  copied from the English page to the letter; the period of the French sentence
   comes after the brace, unless the quotation has its own.
 - When the English page translates a French sentence, give the French original of
   the source, copied from its page or from this repository, followed by {fr: the English words of our

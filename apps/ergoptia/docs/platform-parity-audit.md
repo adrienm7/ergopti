@@ -19,7 +19,7 @@ changes (layers, AltGr, emulated rows, number row, accented-letter shortcuts,
 magic key) on top of the OS layout or the emulated one.
 `tools/test/test-layout-capability-contract.cjs` now pins every path below per
 OS and surface (44 code paths, the six Studio messages each host accepts, the
-Optimiser's Download / Install / Emulate, and the reason of every row drawn on
+Optimizer's Download / Install / Emulate, and the reason of every row drawn on
 fewer than three OS), each with a mutation that must fail.
 
 | Capability                    | Windows menu                       | Windows Studio                             | macOS menu                                    | macOS Studio                    | Linux menu                                             | Linux Studio                                  |
@@ -231,7 +231,7 @@ icon file is replaced silently on the three.
 The update-windows campaign (November 21, 2026) fixed UPD-01 to UPD-04: a
 Windows update started from the Updates window whose digest is refused now
 names the integrity check instead of asking the user to check the
-connection; a cancelled Linux update no longer reads « Ollama download
+connection; a canceled Linux update no longer reads « Ollama download
 cancelled »; and the shared Updates page closes on Escape and announces the
 answer that replaces « checking », on the three drivers. Left open: UPD-05,
 closing the Linux download window throws the downloaded update away (a
@@ -545,7 +545,7 @@ The originating failed job was **Common / Install and launch (Stable site)**,
 at **Install production site browsers**; Common's verdict and the final lane
 verification consequently failed. That step is not a successful browser/render
 receipt. The root TODO retains the final-source CI checkpoint and the separate
-native/physical qualification work. No CI workflow is cancelled or relaunched
+native/physical qualification work. No CI workflow is canceled or relaunched
 as part of this documentation checkpoint.
 
 ## Dead-key composition continuation

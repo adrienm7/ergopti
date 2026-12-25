@@ -30,7 +30,7 @@ needs more than trigger→replacement:
   an expansion is a per-entry setting in ergopti's TOML; espanso has no
   equivalent.
 - **Magic key** — ergopti's star-key combinator is a first-class concept with
-  no espanso analogue.
+  no espanso analog.
 - **Shared state with the keymap engine** — rolls, SFB reduction, and
   context-aware expansions need the same in-process state as tap-hold and layer
   switching.
