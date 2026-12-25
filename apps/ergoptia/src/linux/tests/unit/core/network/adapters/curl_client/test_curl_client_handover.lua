@@ -63,8 +63,9 @@ helpers.describe("curl client: a plain request that keeps an open handle", funct
 		local signals = #state.kills
 		helpers.assert_eq(client.cancel(), false, "the handle is still open")
 		helpers.assert_true(#state.kills > signals, "the running process is asked again")
-		state.exit(0, 15)
 		state.stuck = nil
+		helpers.assert_eq({ client.cancel(), state.options.stdio[2].closing }, { false, true }, "the handle closes before the process ends")
+		state.exit(0, 15)
 		signals = #state.kills
 		helpers.assert_eq({ client.cancel(), #state.kills }, { true, signals }, "an ended process is signalled no more")
 	end)
