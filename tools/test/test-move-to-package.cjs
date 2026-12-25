@@ -38,6 +38,7 @@ const {
 	refuseIgnored,
 	refuseStrangers,
 	refuseWritten,
+	offerModule,
 	registerFormats,
 	withoutMounted
 } = require('../lib/package-move.cjs');
@@ -156,6 +157,11 @@ refuseStrangers(SPLIT, 'pkg/f', files);
 // A generated file needs its own rule, or two writers fight over the old place.
 assert.throws(() => refuseWritten(files, [], ['app/win/f/engine/x.ahk']), /a generator writes app/);
 refuseWritten(files, ['app/win/f/engine/x.ahk'], ['app/win/f/engine/x.ahk']);
+
+// The contributor's form offers every module, in order.
+const FORM = '      label: Module\n      options:\n        - a\n        - c\n    validations:\n';
+assert.equal(offerModule(FORM, 'b'), FORM.replace('- a\n', '- a\n        - b\n'));
+assert.throws(() => offerModule('label: Goal\n', 'b'), /lists no module/);
 
 // A catalogue file enters the register of formats with the version it carries.
 const DATA = { 'pkg/f/catalog/common/a_b.json': { schema_version: 2 }, 'pkg/f/catalog/c.toml': {} };

@@ -53,6 +53,23 @@ function assignFiles(moves, dir, tracked) {
 		.sort((a, b) => (a.from < b.from ? -1 : 1));
 }
 
+/**
+ * Offers a new module in the contributor's issue form, whose list is sorted.
+ * @param {string} text The form.
+ * @param {string} name The module's name.
+ * @returns {string} The new text.
+ * @throws {Error} When the form has no list of modules.
+ */
+function offerModule(text, name) {
+	const list = /(label: Module\n(?:.*\n)*?( +)options:\n)((?:\2 +- .*\n)+)/;
+	if (!list.test(text)) throw new Error('the contributor form lists no module.');
+	return text.replace(list, (_, head, indent, options) => {
+		const names = options.match(/(?<=- ).*/g);
+		const sorted = [...new Set([...names, name])].sort();
+		return head + sorted.map((option) => `${indent}  - ${option}\n`).join('');
+	});
+}
+
 /** A data file the register of formats covers: any catalogue file but a package's own. */
 const isCatalogData = (file) =>
 	/\/catalog\/.*\.(?:json|toml)$/.test(file) &&
@@ -340,6 +357,7 @@ module.exports = Object.freeze({
 	refuseIgnored,
 	refuseStrangers,
 	refuseWritten,
+	offerModule,
 	registerFormats,
 	withoutMounted
 });

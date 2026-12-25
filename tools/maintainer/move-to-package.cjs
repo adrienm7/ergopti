@@ -76,6 +76,7 @@ const {
 	refuseIgnored,
 	refuseStrangers,
 	refuseWritten,
+	offerModule,
 	registerFormats,
 	withoutMounted
 } = require('../lib/package-move.cjs');
@@ -95,6 +96,8 @@ const RATCHETS = Object.freeze(['test-repo-path-literals.cjs', 'test-product-nam
 const CODE_DIR = 'src';
 /** Counted where the application holds the file, its mount, so a move leaves it alone. */
 const MOUNT_BASELINE = 'hex-literal-baseline.json';
+/** The issue form a contributor names a module in. */
+const CONTRIBUTOR_FORM = Object.freeze(['ISSUE_TEMPLATE', 'contributor_task.yml']);
 /** The register of versioned formats, the shapes recorded for it and its gate. */
 const FORMATS_REL = 'manifest/formats.json';
 const SHAPES_REL = 'manifest/format-shapes.json';
@@ -314,6 +317,10 @@ function applyChanges(move) {
 	if (move.internal)
 		edit(repoPaths.rel('tools.lib', 'competitors.cjs'), (text) =>
 			declareInternal(text, path.posix.basename(move.dir), move.internal)
+		);
+	if (move.module)
+		edit(repoPaths.rel('github', ...CONTRIBUTOR_FORM), (text) =>
+			offerModule(text, path.posix.basename(move.dir))
 		);
 	for (const { file, replace } of move.edits ?? []) {
 		const target = repoPaths.expand(file);
