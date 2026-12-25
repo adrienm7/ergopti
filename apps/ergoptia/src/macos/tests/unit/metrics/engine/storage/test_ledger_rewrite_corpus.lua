@@ -9,3 +9,4 @@
 local helpers = require("tests.helpers")
 
 require("tests.lua.metrics.ledger_rewrite_contract").register(helpers)
+require("tests.lua.metrics.ledger_rewrite_edge_contract").register(helpers)
