@@ -1,0 +1,124 @@
+﻿; tests/fixtures/core/stand_ins/shared_bubble_windows.ahk
+
+; ==============================================================================
+; MODULE: The Shared Bubble Over Its Windows
+; DESCRIPTION:
+; The real bubble over stand-ins of the windows and of the clock, with what tells
+; what is on the screen. Its neighbours are added by shared_bubble_doors.ahk.
+; ==============================================================================
+
+#Requires AutoHotkey v2.0
+#Include stories.ahk
+
+LoggerDebug(Owner, Text, Values*) => Story.Say("D<" . Format(Text, Values*) . ">")
+class Control {
+	__New(Text) => (this.Shown := Text)
+	Text {
+		get => this.Shown
+		set => (Story.Say("retext(" . Value . ")"), this.Shown := Value)
+	}
+	Move(X, Y, W, H) => Story.Say("move(" . X . "," . Y . "," . W . "," . H . ")")
+}
+class Window {
+	static Made := 0
+	Alive := true
+	__New(Options) => (this.Number := ++Window.Made, Story.Ask("window", 1, Options))
+	Hwnd {
+		get {
+			if !this.Alive
+				throw Error("The Gui has no window.")
+			return "w" . this.Number
+		}
+	}
+	BackColor {
+		set => Story.Say("back(" . Value . ")")
+	}
+	SetFont(Style, Name) => Story.Say("font(" . Style . "," . Name . ")")
+	Add(Kind, Options, Text) => (Story.Ask("text", 1, Options . "|" . Text), Control(Text))
+	Show(Options) => Story.Ask("show", 1, Options)
+	Destroy() => (this.Alive := false, Story.Ask("destroy", 1, "w" . this.Number))
+}
+Gui.DefineProp("Call", {call: (Self, Options := "") => Window(Options)})
+SetTimer(Fn, Period := "", Priority := "") => (Timers.Push({Fn: Fn, Period: Period}), Story.Say("timer(" . (Fn is BoundFunc ? "bound" : Fn is Closure ? "closure" : Fn.Name) . "," . Period . (Priority == "" ? "" : "," . Priority) . ")"))
+global Timers := []
+DllCall(Name, Parts*) {
+	Answer := Story.Ask(RegExReplace(Name, ".*\\"), 1, Parts[2] . (Parts.Has(4) ? "," . Parts[4] : "")), A_LastError := 5
+	return Answer
+}
+HotPath_Now() => 0
+HotPath_BreakdownBegin() => []
+HotPath_BreakdownMark(Name, Start, Breakdown) => Breakdown.Push(Name)
+HotPath_BreakdownDetail(Breakdown) => Joined(Breakdown)
+HotPath_LogIfSlow(Name, Start, Text) => Story.Say("slow<" . Name . "," . Text . ">")
+HotPath_RecordLatency(Name, Elapsed, Slow) => Story.Say("late<" . Name . "," . (Elapsed is Integer) . "," . Slow . ">")
+BootClockWallMs() => 1000
+TickExpired64(Origin, Duration, NowTick := 0) => Origin == "over"
+TickRemaining64(Origin, Duration, NowTick := 0) => Origin == "over" ? 0 : Duration
+TimingsGet(Section, Key) => 70
+GR_Hide(Hwnd) => Story.Ask("hide border", 1, Hwnd)
+GR_DestroyWindow(Hwnd) => Story.Ask("release", 1, Hwnd)
+TooltipRWindowIsVisible(Hwnd) => Story.Ask("visible", 0, Hwnd)
+TooltipRWindowSetRedraw(Hwnd, On) => Story.Say("redraw(" . Hwnd . "," . On . ")")
+TooltipRWindowPlace(Hwnd, X, Y, W, H, Flags) => Story.Ask("place", 1, Hwnd . "," . X . "," . Y . "," . W . "," . H . "," . Flags)
+TooltipRWindowMoveOnTop(Hwnd, X, Y) => Story.Ask("on top", 1, Hwnd . "," . X . "," . Y)
+TooltipRWindowRedrawNow(Hwnd) => Story.Say("redraw now " . Hwnd)
+_TooltipApplyOwnedRegion(Hwnd, W, H, Diameter) => Story.Ask("region", 1, Hwnd . "," . W . "," . H . "," . Diameter)
+_TooltipPreparePreviewPosition(Request) => Story.Ask("position", 0)
+_TooltipPreparedPositionStillCurrent(Context) => Story.Ask("still there", 1, Context)
+_TooltipCancelPositionRefinement() => Story.Say("refine no more")
+HSE_PreviewSwitchCurrent(Key) => Story.Ask("switch", 0, Key)
+A11ySystem_ScreenReaderOn() => Story.Ask("reader", 1)
+A11ySystem_Announce(Hwnd, Text) => Story.Say("announce(" . Hwnd . "," . Text . ")")
+LLM_TooltipOwnsSurface() => Story.Ask("owned", 0)
+_LLM_SlotIsPlaceholder(Slot) => Slot == ""
+_LLM_SlotGetText(Slot) => Slot
+class ConfigLeaf {
+	static PREVIEW_ANNOUNCEMENTS := "announcements"
+}
+#Include tooltip_style.ahk
+#Include ..\..\..\..\core\ui\ui\tooltip\core.ahk
+#Include ..\..\..\..\core\ui\ui\tooltip\helpers.ahk
+; What the settings give before the style is read a second time.
+global LoadedDecrement := _TOOLTIP_TIMEOUT_DECREMENT_SEC
+Tooltip_UpdateStyles()
+
+Replace(Function, By) => Function.DefineProp("Call", {call: (Self, Values*) => By(Values*)})
+Replace(_TooltipDpiScale, () => 1), Replace(_TooltipMixTintHex, (Color) => "tint" . Color), Replace(_TooltipMeasureTextSize, (Text, Size, *) => {W: StrLen(Text) * Size, H: Size * 2}), Replace(_TooltipDisableDwmRounding, (Hwnd) => 0)
+Replace(_TooltipResolvePosition, (Later := false) => Story.Ask("where", {Type: "caret", X: 100, Y: 200, H: 20}, Later)), Replace(_TooltipWorkAreaAt, (X, Y) => {L: 0, T: 0, R: 800, B: 600})
+Replace(_TooltipBuildBorder, (X, Y, W, H, Target := 0) => Story.Ask("border", IsObject(Target) ? Target : {Hwnd: "b" . Window.Made, _TooltipPoolKey: _TooltipBorderPoolKey(W, H, 12, 51)}, X . "," . Y . "," . W . "," . H . "," . IsObject(Target)))
+Replace(_TooltipRecycleBorder, (Border) => Story.Ask("recycle", 1, Border.Hwnd))
+
+Joined(Items) {
+	Text := ""
+	for Item in Items
+		Text .= (A_Index > 1 ? "," : "") . Item
+	return Text
+}
+; What is on the screen, what waits and what the timers hold.
+Seen() {
+	Surface := _TooltipActiveSurface
+	return " gen " . _TooltipGeneration . "/" . _TooltipTimerGeneration . " serial " . _TooltipRequestSerial . (IsObject(_TooltipPendingRequest) ? " waiting" : "") . (IsObject(_TooltipParkedSurface) ? " one parked" : "") . (_TooltipDequeueActive ? " taking down" : "") . (IsObject(_TooltipDequeueItems) ? " " . _TooltipDequeueItems.Length . " rows" : "") . (IsObject(_TooltipDequeueDeadlineTimer) ? " exact" : "")
+		. (IsObject(Surface) ? " shown " . Surface.Generation . " at " . Surface.Pos.X . "," . Surface.Pos.Y . " rows " . Surface.Rows.Length . " windows " . Joined(Surface.ContentHwnds) . " " . Joined(Surface.BorderHwnds) . " words " . Surface.DecisionItems.Length : " nothing")
+}
+Fresh() {
+	global _TooltipActiveSurface := 0, _TooltipGeneration := 10, _TooltipTimerGeneration := 0, _TooltipPendingRequest := 0, _TooltipRequestSerial := 20, _TooltipDequeueItems := 0, _TooltipDequeueDeadlineTimer := 0, _TooltipDequeueActive := false, _TooltipParkedSurface := 0, _TooltipLastAnnouncement := "", _TooltipLastAnnouncementTick := 0, _TooltipRenderCount := 0, Timers := [], UI_HIGH_CONTRAST := false
+	Window.Made := 0, Suspend(0), Critical("Off")
+}
+Run(Label, Work, Said := 0, Every := false, From := "", Except := "^(text|window)[2-9]") {
+	Before() => (Fresh(), Work() . Seen())
+	Every ? Story.Each(Label, Before, Said, Except) : Story.One(Label, Before, Said, From)
+}
+; The same after a first bubble, which is told no more.
+global First := [{Text: "abc", ColorHex: "R", TriggerLabel: "*"}, {Text: "de", ColorHex: "R"}]
+After(Label, Work, Said := 0, Every := false, Except := "^(text|window)[2-9]", Items := First, Rest*) {
+	Before() {
+		Fresh(), Fault := Story.Fault, Kind := Story.Kind, Story.Fault := "", Story.Said := Map(), _TooltipShowNow(Items, Rest*), Story.Reset(Said, Fault, Kind), Timers.Length := 0
+		return Work(_TooltipActiveSurface) . Seen()
+	}
+	Every ? Story.Each(Label, Before, Said, Except) : Story.One(Label, Before, Said)
+}
+Shown(Answer) => Answer is String && Answer == "" ? "-" : IsObject(Answer) ? Type(Answer) : Answer
+; The timer a call armed last, run as it would be.
+Fire(Index := 0) => (Row := Timers[Index ? Index : Timers.Length], Shown(Row.Fn.Call()))
+; The words Windows gives with an error number depend on its language.
+Story.Tidy := (Text) => RegExReplace(Text, "\(5\) [^>|]*", "(5)")
