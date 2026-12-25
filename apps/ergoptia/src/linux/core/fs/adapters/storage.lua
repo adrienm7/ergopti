@@ -176,12 +176,9 @@ local function _next_recovery_path()
 	local candidate = _CORRUPT_PATH
 	local suffix = 0
 	while true do
-		-- Opening is not an existence probe: FIFO endpoints block and dangling
-		-- links look absent. Skip known occupied special paths without following
-		-- them; keep ordinary-file read refusals conservative as before.
-		local path = Shell.quote(candidate)
-		local query = "if test -L " .. path .. " || { test -e " .. path .. " && test ! -f " .. path
-			.. "; }; then printf special; else printf ordinary; fi"
+		-- Opening is not an existence probe: a dangling link looks absent. Skip any
+		-- link without following it; the descriptor below classifies the rest.
+		local query = "if test -L " .. Shell.quote(candidate) .. "; then printf special; else printf ordinary; fi"
 		local queried, inspected, kind = pcall(Shell.exec_checked, query)
 		if not queried or inspected ~= true or (kind ~= "special" and kind ~= "ordinary") then return nil end
 		if kind == "ordinary" then
@@ -291,12 +288,12 @@ local function prepare_config_dir(directory)
 	return Shell.run(string.format(SystemCommands.path("mkdir") .. " -p -m 700 %s 2>/dev/null", Shell.quote(directory))) == true
 end
 
---- Replaces the store file atomically. Whether the rename took effect is left in
---- `prepared.effect`: false before it, nil while it is unknown, true once it is
---- acknowledged. The source read back afterwards decides the outcome.
---- @param prepared table { payload = string, admit = function, effect = false }
-local function _flush(prepared)
-	local payload = prepared.payload
+--- Replaces the store file atomically. The source read back afterwards decides
+--- the outcome; without an admission, nothing was written.
+--- @param payload string
+--- @param admit function Whether the rename may still start.
+--- @return boolean|nil acknowledged True once the rename says it is done.
+local function _flush(payload, admit)
 	local open_ok, fh = pcall(_open_owned_temp)
 	if not open_ok or not fh then
 		-- Create the directory only after a direct open proved it is needed. This
@@ -325,19 +322,18 @@ local function _flush(prepared)
 		Logger.error(LOG, "_flush(): temporary file could not be closed.")
 		return
 	end
-	local called, admitted = pcall(prepared.admit)
+	local called, admitted = pcall(admit)
 	if not called or admitted ~= true then
 		pcall(os.remove, _TMP_PATH)
 		return
 	end
-	prepared.effect = nil -- Native rename may have a partial effect.
 	local rename_ok, renamed = pcall(os.rename, _TMP_PATH, _STORE_PATH)
 	if not rename_ok or renamed ~= true then
 		pcall(os.remove, _TMP_PATH)
 		Logger.error(LOG, "_flush(): atomic rename failed.")
 		return
 	end
-	prepared.effect = true
+	return true
 end
 
 --- Initialises the ordinary cache only while native recovery is permitted.
@@ -416,8 +412,8 @@ local function owned_decimal_identity(token)
 	if digits == "" then return sign end
 	-- An exponent too large to count exactly never reaches this comparison equal:
 	-- its value reads back as infinite or as zero.
-	local suffix = digits:match("0*$")
-	return string.format("%s%se%.0f", sign, digits:sub(1, #digits - #suffix), tonumber(exponent) - #fractional + #suffix)
+	local kept = digits:match("^(.-)0*$")
+	return string.format("%s%se%.0f", sign, kept, tonumber(exponent) - #fractional + #digits - #kept)
 end
 
 --- Checks only raw numeric receipts outside escaped JSON strings.
@@ -540,7 +536,7 @@ end
 --- @return any detail
 --- @return any cleanup
 local function owned_file_effect(callback, path)
-	if _owned_effect_paths[path] or _owned_io_busy then return false end
+	if _owned_effect_paths[path] or _owned_io_busy then return end
 	_owned_effect_paths[path], _owned_io_busy = true, path == _STORE_PATH
 	local _, committed, detail, cleanup = pcall(callback)
 	_owned_effect_paths[path], _owned_io_busy = nil, false
@@ -602,8 +598,7 @@ end
 local function owned_storage_settle(record)
 	if record.backup and owned_writer().retry_publication_cleanup(record.backup) ~= true then return false end
 	if record.forward and owned_inverse().settle_publication(record.forward) ~= true then return false end
-	if rawequal(_owned_file_debt, record) and (not record.inverse or (record.inverse.inverse_receipt == nil
-		and record.inverse.removal_cleanup == nil)) then _owned_file_debt = nil end
+	if rawequal(_owned_file_debt, record) and (not record.inverse or record.inverse.inverse_receipt == nil) then _owned_file_debt = nil end
 	return true
 end
 
@@ -732,7 +727,7 @@ function M.restore_owned(owner, receipt)
 			record.inverse = { path = _STORE_PATH, source = target, candidate = current.content }
 		end
 		if not record.inverse_effect and owned_inverse().restore(record.inverse, record.files) ~= true then
-			if record.inverse.inverse_receipt ~= nil or record.inverse.removal_cleanup ~= nil then _owned_file_debt = record end
+			if record.inverse.inverse_receipt ~= nil then _owned_file_debt = record end
 			return false
 		end
 		record.inverse_effect = true
@@ -815,14 +810,14 @@ end
 --- @param updates table|nil Explicit root cells; nil only for clear_all.
 --- @param clear_all boolean
 --- @return boolean proceed A new write may start.
---- @return boolean committed Otherwise, whether the settled write is this very request.
+--- @return boolean|nil committed Otherwise, whether the settled write is this very request.
 local function settle_previous(updates, clear_all)
 	local previous = _ordinary_debt
-	if previous == nil then return true, false end
+	if previous == nil then return true end
 	local called, same = pcall(ordinary_same_request, previous, clear_all and previous.clear_all and previous.updates or updates or {})
 	if not settle_ordinary_debt() then return false, false end
 	-- Proven refusal before publication permits this new explicit attempt.
-	if previous.outcome == "no_effect" then return true, false end
+	if previous.outcome == "no_effect" then return true end
 	return false, previous.outcome == "ack" and called and same and clear_all == previous.clear_all
 end
 
@@ -835,7 +830,7 @@ end
 --- @param clear_all boolean
 --- @return table record
 local function ordinary_record(source, proof, updates, readback, clear_all)
-	assert(source, "the settings file cannot be read")
+	assert(source)
 	local payload, model = assert(json.splice_root_object_source(proof, updates))
 	local native, writer = require("core.fs.adapters.file_system"), owned_writer()
 	local record = { methods = owned_methods(), file_owner = native, writer_owner = writer,
@@ -873,7 +868,7 @@ local function owned_foreign_commit(updates)
 		local files = owned_file_adapter(record.file_owner)
 		local publish = files.write_if_unchanged
 		files.write_if_unchanged = function(...)
-			if not ordinary_live(record) then return false end
+			if not ordinary_live(record) then return end
 			return publish(...)
 		end
 		_ordinary_debt = record -- Retain authority before an actual native effect.
@@ -917,14 +912,19 @@ local function released_source_commit(updates, clear_all, expected)
 			renew(updates)
 			return true
 		end
-		_ordinary_debt = record
 		local function admit()
 			local current = record.readback()
-			return current ~= nil and ordinary_live(record) and current.content == source.content
+			if not current or not ordinary_live(record) or current.content ~= source.content then return false end
+			_ordinary_debt = record -- The rename may have a partial effect.
+			return true
 		end
-		local prepared = { payload = record.candidate, admit = admit, effect = false }
-		_flush(prepared)
-		record.publication_effect = prepared.effect
+		record.publication_effect = _flush(record.candidate, admit)
+		if _ordinary_debt == nil then
+			-- No rename started: nothing is owed, and the file is what the store answers.
+			local current = record.readback()
+			if current then owned_cache_source(current) end
+			return false
+		end
 		if not settle_ordinary_record(record) or record.outcome ~= "ack" then return false end
 		if clear_all then Logger.debug(LOG, "clear(): removed %d key(s).", TableUtil.count(document)) end
 		return true
@@ -1040,8 +1040,8 @@ end
 
 --- Reads a key while distinguishing absence from an unavailable store.
 function M.read_exact(key)
-	local loaded, ready = pcall(_ensure_loaded)
-	if not loaded or ready ~= true then return false, nil end
+	local _, ready = pcall(_ensure_loaded)
+	if ready ~= true then return false, nil end
 	return cached(key)
 end
 
