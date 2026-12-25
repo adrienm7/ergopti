@@ -136,7 +136,7 @@ function M.is_qwerty(id)
 	for _, word in ipairs(NOT_QWERTY_WORDS) do
 		if variant:find(word) then return false end
 	end
-	return NOT_QWERTY_NAMES[variant] == nil
+	return not NOT_QWERTY_NAMES[variant]
 end
 
 --- The QWERTY layout of the user's list game mode switches to, the closest to
