@@ -342,24 +342,6 @@ helpers.describe("LLM setting source publication guard, part 2", function()
 	end)
 end)
 
-helpers.describe("LLM setting pause reads", function()
-	helpers.it("fails closed on a throwing pause reader and open without one", function()
-		for _, case in ipairs({
-			{ control = false, disabled = false },
-			{ control = {}, disabled = false },
-			{ control = { is_paused = function() return false end }, disabled = false },
-			{ control = { is_paused = function() return "yes" end }, disabled = false },
-			{ control = { is_paused = function() return true end }, disabled = true },
-			{ control = { is_paused = function() error("x") end }, disabled = true },
-		}) do
-			H.run({ deps = { script_control = case.control } }, function(env)
-				local rows = env.manager.build_nav_modifier_menu()
-				helpers.assert_eq(rows[1].disabled == true, case.disabled)
-			end)
-		end
-	end)
-end)
-
 helpers.describe("LLM setting diagnostics ownership", function()
 	helpers.it("logs every line under the settings module", function()
 		H.run({}, function(env)

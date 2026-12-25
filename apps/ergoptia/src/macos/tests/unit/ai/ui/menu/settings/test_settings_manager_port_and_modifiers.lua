@@ -247,13 +247,14 @@ helpers.describe("modifier pickers", function()
 		end
 	end)
 
-	helpers.it("greys the fixed rows and drops the chord actions while paused", function()
+	helpers.it("keeps every modifier choice clickable while paused (EDD-1)", function()
 		picker("build_val_modifier_menu",
-			{ deps = { script_control = { is_paused = function() return true end } } }, function(env, rows)
-			helpers.assert_eq(rows[1].disabled, true)
-			helpers.assert_eq(rows[2].disabled, true)
-			for i = 3, 8 do helpers.assert_eq(rows[i].fn, nil, "chord row " .. i .. " is inert") end
-			helpers.assert_eq(env.labels[1], "Modifier menu pause-state read")
+			{ deps = { script_control = { is_paused = function() return true end } } }, function(_, rows)
+			helpers.assert_eq(#rows, 8)
+			for index, row in ipairs(rows) do
+				helpers.assert_true(row.disabled ~= true, "row " .. index .. " is offered")
+				helpers.assert_eq(type(row.fn), "function", "row " .. index .. " has its action")
+			end
 		end)
 	end)
 end)
