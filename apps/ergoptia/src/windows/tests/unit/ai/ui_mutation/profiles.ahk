@@ -9,14 +9,14 @@
 
 #Requires AutoHotkey v2.0
 
-#Include profiles/profiles_labels.ahk
-#Include profiles/profiles_codec.ahk
-#Include profiles/profiles_source.ahk
-#Include profiles/profiles_actions.ahk
-#Include profiles/profiles_hotkeys.ahk
-#Include profiles/profiles_empty_app.ahk
+#Include profiles/test_profiles_labels.ahk
+#Include profiles/test_profiles_codec.ahk
+#Include profiles/test_profiles_source.ahk
+#Include profiles/test_profiles_actions.ahk
+#Include profiles/test_profiles_hotkeys.ahk
+#Include profiles/test_profiles_empty_app.ahk
 #Include profiles/editor_world.ahk
-#Include profiles/editor_opening.ahk
-#Include profiles/editor_host.ahk
-#Include profiles/editor_context.ahk
-#Include profiles/editor_persist.ahk
+#Include profiles/test_editor_opening.ahk
+#Include profiles/test_editor_host.ahk
+#Include profiles/test_editor_context.ahk
+#Include profiles/test_editor_persist.ahk
