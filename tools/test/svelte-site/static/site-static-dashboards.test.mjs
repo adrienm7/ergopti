@@ -86,6 +86,14 @@ await run('dashboards starter', async () => {
 		language: 'en',
 		animate: true
 	});
+	// The window takes the focus without a jump of its own: the page scrolls it once.
+	await view.page.evaluate(() => {
+		const focus = HTMLElement.prototype.focus;
+		HTMLIFrameElement.prototype.focus = function (options) {
+			window.focusOptions = options;
+			focus.call(this, options);
+		};
+	});
 	await view.page.evaluate(() => window.opens());
 	await view.page.waitForFunction(() => document.querySelector('button').disabled === false);
 	assert.deepEqual(await state(view), {
@@ -98,6 +106,7 @@ await run('dashboards starter', async () => {
 		focused: 'IFRAME',
 		scrolled: true
 	});
+	assert.deepEqual(await view.page.evaluate(() => window.focusOptions), { preventScroll: true });
 	const offset = await view.page.evaluate(() => {
 		const box = document.querySelector('iframe').getBoundingClientRect();
 		return Math.abs(box.top + box.height / 2 - innerHeight / 2);
