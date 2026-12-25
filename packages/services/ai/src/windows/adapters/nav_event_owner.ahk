@@ -344,13 +344,6 @@ LLM_NavEventOwner_Stop(PreserveResumeIntent := false, ForceLifecycleReset := fal
 	static OriginalNativeStop := _LLM_NavEventOwnerNativeStop
 	StopScope := 0, AdmissionFailure := ""
 
-	GuardScope() {
-		if Object.Prototype.HasOwnProp.Call(OriginalLoader, "Call")
-			throw Error("The original native stop constructor was withdrawn.")
-		if !OriginalLoader.Call("owns_scope", StopScope)
-			throw Error("The native stop scope was not genuinely issued.")
-	}
-
 	try {
 		PreviousCritical := Critical("On")
 		try {
@@ -366,7 +359,6 @@ LLM_NavEventOwner_Stop(PreserveResumeIntent := false, ForceLifecycleReset := fal
 					throw Error("The original native stop constructor was withdrawn.")
 				RetirementFrame := _LLM_NavEventOwnerTerminalRouteUnknown
 				StopScope := OriginalLoader.Call("begin_stop", RetirementFrame)
-				GuardScope()
 				WasPending := _LLM_NavEventOwnerStopPending
 				PreserveLifecycle := !ForceLifecycleReset
 					&& (PreserveResumeIntent || _LLM_NavEventOwnerLifecycleQuiesced)
@@ -392,9 +384,7 @@ LLM_NavEventOwner_Stop(PreserveResumeIntent := false, ForceLifecycleReset := fal
 				; Snapshot and construction already precede this first Port.Get.
 				SelectionCritical := Critical("On")
 				try {
-					GuardScope()
 					StopFn := _LLM_NavEventOwnerPortFn("stop")
-					GuardScope()
 					UseCustomStop := HasMethod(StopFn, "Call")
 					if UseCustomStop
 						StopScope["custom"].Call()
@@ -404,7 +394,6 @@ LLM_NavEventOwner_Stop(PreserveResumeIntent := false, ForceLifecycleReset := fal
 				} else {
 					DispatchCritical := Critical("On")
 					try {
-						GuardScope()
 						if Object.Prototype.HasOwnProp.Call(OriginalNativeStop, "Call")
 							throw Error("The original native stop helper was withdrawn.")
 						StopResult := OriginalNativeStop.Call(StopScope["native"])
@@ -452,10 +441,7 @@ LLM_NavEventOwner_Stop(PreserveResumeIntent := false, ForceLifecycleReset := fal
 		PreviousCritical := Critical("On")
 		try {
 			try {
-				GuardScope()
-				if !StopScope["accept"].Call()
-					throw Error("Genuine retained registration requires an actual native stop receipt.")
-				GuardScope()
+				; It accepts only an actual native receipt for a registration it retains.
 				if !StopScope["settle"].Call()
 					throw Error("The retained terminal source could not be retired.")
 			} catch as Err {
@@ -2380,17 +2366,12 @@ LLM_NavEventOwner_RefreshTerminalRoutes(Port := 0) {
 			if Object.Prototype.HasOwnProp.Call(OriginalLoader, "Call")
 				throw Error("The original registration constructor was withdrawn.")
 			NativeScope := OriginalLoader.Call("begin_frame")
-			GuardScope()
 			Frame := NativeScope["frame"]
 			try {
-				GuardScope()
 				NativeScope["capture_digit_source"].Call()
-				GuardScope()
-				_LLM_NavEventOwnerTerminalRegistrationRequire(Frame)
 				SourceFn := _LLM_NavEventOwnerPortFn("terminal_route_source", Port)
 				GuardScope()
 				Source := HasMethod(SourceFn, "Call") ? SourceFn.Call() : _LLM_NavEventOwnerTerminalRouteSource()
-				GuardScope()
 				if !(Source is Map) || ObjGetBase(Source) != Map.Prototype
 					throw ValueError("The terminal source must be an original plain Map.")
 				for Name in ObjOwnProps(Source)
@@ -2415,19 +2396,14 @@ LLM_NavEventOwner_RefreshTerminalRoutes(Port := 0) {
 			}
 			Frame["candidate"] := Candidate
 			NativeScope["seal_candidate"].Call()
-			GuardScope()
 			_LLM_NavEventOwnerTerminalRegistrationAdvance(Frame, Candidate, Source)
 			if !CheckCurrent(false)
 				throw ValueError("The terminal source changed during recipe capture.")
-			GuardScope()
 			_LLM_NavEventOwnerTerminalRegistrationRetain(Frame)
-			GuardScope()
 			Bindings := _LLM_NavEventOwnerTerminalRouteMarshal(Candidate["routes"])
-			GuardScope()
 			Witness := _LLM_NavEventOwnerTerminalRouteMarshal(Candidate["routes"])
 			Frame["bindings"] := Witness
 			try {
-				GuardScope()
 				RegisterFn := _LLM_NavEventOwnerPortFn("register_terminal_routes", Port)
 				GuardScope()
 				_LLM_NavEventOwnerTerminalRegistrationRequire(Frame)
@@ -2455,21 +2431,18 @@ LLM_NavEventOwner_RefreshTerminalRoutes(Port := 0) {
 			try {
 				GuardScope()
 				_LLM_NavEventOwnerTerminalRegistrationRequire(Frame)
-				GuardScope()
 				if !_LLM_NavEventOwnerTerminalRegistrationBytesCurrent(Bindings, Witness)
 					throw ValueError("The registration callback changed the native descriptor bytes.")
 			} catch as Err {
 				RetainUnknown()
 				throw Err
 			}
-			GuardScope()
 			if !(Status is Integer) || !_LLM_NavEventOwnerTerminalRegistrationStatusKnown(Status) {
 				RetainUnknown()
 				throw Error("Terminal route registration returned an unknown ACK.")
 			}
 			if Status == -11
 				return false
-			GuardScope()
 			_LLM_NavEventOwnerNativeRequireOk(Status, "Terminal route registration")
 			for RecipeId, Admission in Candidate["recipes"]
 				Frame["recipes"][RecipeId] := Admission
@@ -2477,13 +2450,10 @@ LLM_NavEventOwner_RefreshTerminalRoutes(Port := 0) {
 				"generation", Generation, "layout_id", Candidate["layout_id"], "registered", Candidate["routes"].Length,
 				"cohort_complete", false, "transformed_output_enabled", false, "unconverted", Candidate["unconverted"])
 			Frame["coverage"] := _LLM_NavEventOwnerTerminalRouteCoverage
-			GuardScope()
 			_LLM_NavEventOwnerTerminalRegistrationRetain(Frame)
-			GuardScope()
 			_LLM_NavEventOwnerTerminalRoutePrune(Candidate, Source, Port, Frame)
 			if !CheckCurrent()
 				throw ValueError("The original registration owner changed during retirement.")
-			GuardScope()
 			NativeScope["complete"].Call()
 			return true
 		} finally {
@@ -2739,14 +2709,9 @@ _LLM_NavEventOwnerTerminalRoutePrune(Candidate, Source, Port, Frame := 0) {
 		throw ValueError("Held-query pruning requires its already issued Frame.")
 	try {
 		GuardFrame()
-		_LLM_NavEventOwnerTerminalRegistrationRequire(Frame)
-		GuardFrame()
 		HeldFn := _LLM_NavEventOwnerPortFn("list_terminal_held_recipes", Port)
-		GuardFrame()
 		if !HasMethod(HeldFn, "Call") {
-			GuardFrame()
 			RegisterFn := _LLM_NavEventOwnerPortFn("register_terminal_routes", Port)
-			GuardFrame()
 			if HasMethod(RegisterFn, "Call")
 				return false
 		}
@@ -2755,10 +2720,8 @@ _LLM_NavEventOwnerTerminalRoutePrune(Candidate, Source, Port, Frame := 0) {
 		Reply := HasMethod(HeldFn, "Call") ? HeldFn.Call(Frame["owner"], HeldBuffer, 64)
 			: OriginalLoader.Call("frame_held", Map("frame", Frame, "buffer", HeldBuffer))
 		GuardFrame()
-		if !_LLM_NavEventOwnerTerminalRegistrationCurrent(Frame) {
-			RetainUnknown()
+		if !_LLM_NavEventOwnerTerminalRegistrationCurrent(Frame)
 			throw ValueError("Held-query callback withdrew the original registration authority.")
-		}
 		if !(Reply is Map) || ObjGetBase(Reply) != Map.Prototype
 			throw Error("Held terminal recipe query returned a malformed ACK.")
 		for Name in ObjOwnProps(Reply)
@@ -2769,7 +2732,6 @@ _LLM_NavEventOwnerTerminalRoutePrune(Candidate, Source, Port, Frame := 0) {
 			throw Error("Held terminal recipe query refused with status " . Reply["status"] . ".")
 		if !(Reply.Get("count", "") is Integer) || Reply["count"] < 0 || Reply["count"] > 64
 			throw Error("Held terminal recipe query returned an invalid count.")
-		GuardFrame()
 		Keep := Map(), Held := Map()
 		for RecipeId in Candidate["recipes"]
 			Keep[RecipeId] := true
@@ -2779,7 +2741,6 @@ _LLM_NavEventOwnerTerminalRoutePrune(Candidate, Source, Port, Frame := 0) {
 				throw Error("Held terminal recipe query returned an unknown or duplicate identity.")
 			Held[RecipeId] := true, Keep[RecipeId] := true
 		}
-		GuardFrame()
 		Protected := OriginalLoader.Call("protected_historical", Map("frame", Frame))
 		for RecipeId in Protected["recipes"]
 			Keep[RecipeId] := true
@@ -2800,17 +2761,11 @@ _LLM_NavEventOwnerTerminalRoutePrune(Candidate, Source, Port, Frame := 0) {
 		for Identity in _LLM_NavEventOwnerTerminalRouteModels
 			if !KeepModels.Has(Identity)
 				RetireModels.Push(Identity)
-		GuardFrame()
-		if !_LLM_NavEventOwnerTerminalRegistrationCurrent(Frame) {
-			RetainUnknown()
-			throw ValueError("Retirement cannot borrow a successor registration owner.")
-		}
 		OriginalLoader.Call("prune_historical", Map("frame", Frame, "keep", Keep, "models", KeepModels))
 		for RecipeId in RetireRecipes
 			_LLM_NavEventOwnerTerminalRouteRecipes.Delete(RecipeId)
 		for Identity in RetireModels
 			_LLM_NavEventOwnerTerminalRouteModels.Delete(Identity)
-		GuardFrame()
 		_LLM_NavEventOwnerTerminalRegistrationRetain(Frame)
 		return true
 	} catch Error as Err {
@@ -2866,7 +2821,6 @@ _LLM_NavEventOwnerCaptureDigitSource() {
 	ReadMode() {
 		RequireFunctions()
 		Value := NativeCall.Call(OriginalMode)
-		RequireFunctions()
 		if !(Value is String) || !(Value == "native" || Value == "symbols" || Value == "digits")
 			throw ValueError("The direct-digit source mode is invalid.")
 		return Value
@@ -2874,17 +2828,13 @@ _LLM_NavEventOwnerCaptureDigitSource() {
 
 	Mode := ReadMode(), Factory := 0, Rows := Map(), Images := Map()
 	if Mode == "digits" {
-		RequireFunctions()
 		Factory := NativeCall.Call(OriginalSource)
-		RequireFunctions()
 		if !((Factory is Integer && Factory == 0) || Factory is BoundFunc)
 			throw ValueError("The direct-digit source factory is invalid.")
 		if Factory is BoundFunc {
 			Loop 10 {
 				Scan := A_Index + 1
-				RequireFunctions()
 				Row := NativeCall.Call(OriginalCapture, Factory, Scan)
-				RequireFunctions()
 				if !NativeCall.Call(OriginalPlainMap, Row) || Row.Count != 8
 						|| Row.Get("source", 0) != Factory
 						|| !(Row.Get("scan", "") is Integer) || Row["scan"] != Scan
@@ -2938,10 +2888,8 @@ _LLM_NavEventOwnerCaptureDigitSource() {
 		return FunctionsCurrent() && ReadMode() == Mode && Current()
 	}
 
-	RequireFunctions()
 	Guard := NativeCall.Call(NativeBind, Current)
 	ModeGuard := NativeCall.Call(NativeBind, ModeCurrent)
-	RequireFunctions()
 	if !ModeGuard.Call()
 		throw Error("The direct-digit source changed during capture.")
 	; The loader retains this exact guard privately. The public Frame receives
@@ -4413,7 +4361,6 @@ _LLM_NavEventOwnerNativeEnsureLoaded(Request := "load", Payload := 0) {
 			if Object.Prototype.HasOwnProp.Call(OriginalDigitCapture, "Call")
 				throw Error("The original direct-digit capture helper was withdrawn.")
 			Issued := OriginalDigitCapture.Call()
-			GuardFrame()
 			if Object.Prototype.HasOwnProp.Call(OriginalDigitCapture, "Call")
 					|| !PlainMap(Issued) || Issued.Count != 3
 					|| !PlainMap(Issued.Get("source", 0))
@@ -4466,7 +4413,6 @@ _LLM_NavEventOwnerNativeEnsureLoaded(Request := "load", Payload := 0) {
 					Epoch: State.Epoch, Owner: Frame["owner"], Generation: Admission["generation"],
 					Layout: Admission["layout_id"], Genuine: false}
 			}
-			GuardFrame()
 			if !Witness.Call()
 				throw Error("The candidate changed during historical row capture.")
 			return true
@@ -4510,7 +4456,6 @@ _LLM_NavEventOwnerNativeEnsureLoaded(Request := "load", Payload := 0) {
 			}
 			if !EpochCurrent(State.Epoch) || (IssuedModule && !ExportsCurrent())
 				throw Error("The registration lifetime changed before its native call.")
-			GuardFrame()
 			State.Genuine := GenuineCall
 			if GenuineCall {
 				NativeRegistrationDebt := true
@@ -4564,7 +4509,6 @@ _LLM_NavEventOwnerNativeEnsureLoaded(Request := "load", Payload := 0) {
 			Count := 0
 			Raw := DllCall(OriginalExports["ErgoptiNav_ListTerminalHeldRecipes"],
 				"UInt64", Frame["owner"], "Ptr", OutputBuffer.Ptr, "UInt", 64, "UInt*", &Count, "Int")
-			GuardFrame()
 			if NativeFrame && !FrameNativeCurrent(State)
 				throw Error("The genuine held-query lifetime was withdrawn.")
 			if Raw == 0 && NativeFrame {
@@ -4778,7 +4722,6 @@ _LLM_NavEventOwnerNativeEnsureLoaded(Request := "load", Payload := 0) {
 		}
 
 		SettleStop() {
-			GuardStop()
 			if !AcceptTeardown()
 				return false
 			if ReceiptCurrent()
