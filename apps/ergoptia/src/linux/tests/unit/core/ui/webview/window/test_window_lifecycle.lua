@@ -1,4 +1,4 @@
---- tests/unit/core/ui/webview/test_window_lifecycle.lua
+--- tests/unit/core/ui/webview/window/test_window_lifecycle.lua
 
 --- ==============================================================================
 --- MODULE: Opening, Raising And Closing A Page's Window

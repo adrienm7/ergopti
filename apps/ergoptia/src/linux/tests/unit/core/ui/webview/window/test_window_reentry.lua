@@ -1,4 +1,4 @@
---- tests/unit/core/ui/webview/test_window_reentry.lua
+--- tests/unit/core/ui/webview/window/test_window_reentry.lua
 
 --- ==============================================================================
 --- MODULE: Requests That Arrive Inside Another
