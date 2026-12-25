@@ -130,6 +130,7 @@ function load(name, options = {}) {
 		version: process.version,
 		versions: process.versions,
 		env: process.env,
+		execPath: process.execPath,
 		platform: process.platform,
 		cwd: () => ROOT,
 		stdout: { write: (text) => logs.push(String(text)) },
