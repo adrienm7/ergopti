@@ -2,12 +2,12 @@
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
 		"files": 4193,
-		"total": 18456,
-		"complex_function": 3171,
+		"total": 18447,
+		"complex_function": 3168,
 		"dead_export": 861,
 		"long_function": 4941,
-		"duplicate_block": 3369,
-		"long_file": 5796,
+		"duplicate_block": 3365,
+		"long_file": 5794,
 		"import_cycle": 318
 	},
 	"files": {
@@ -1475,7 +1475,7 @@
 		},
 		"apps/ergoptia/src/linux/core/fs/adapters/storage.lua": {
 			"complex_function": 7,
-			"duplicate_block": 3,
+			"duplicate_block": 2,
 			"import_cycle": 1,
 			"long_file": 7
 		},
@@ -5523,7 +5523,6 @@
 		},
 		"apps/ergoptia/src/macos/core/fs/adapters/storage.lua": {
 			"complex_function": 3,
-			"duplicate_block": 3,
 			"long_file": 2
 		},
 		"apps/ergoptia/src/macos/core/fs/adapters/toml_cache.lua": {
@@ -5648,7 +5647,7 @@
 			"long_function": 1
 		},
 		"apps/ergoptia/src/macos/core/ui/ui/tooltip/hotstring.lua": {
-			"complex_function": 3,
+			"complex_function": 2,
 			"duplicate_block": 8,
 			"long_file": 4,
 			"long_function": 1
@@ -5657,15 +5656,15 @@
 			"long_file": 1
 		},
 		"apps/ergoptia/src/macos/core/ui/ui/tooltip/llm.lua": {
-			"complex_function": 8,
+			"complex_function": 6,
 			"duplicate_block": 6,
-			"long_file": 12,
+			"long_file": 11,
 			"long_function": 5
 		},
 		"apps/ergoptia/src/macos/core/ui/ui/tooltip/renderer.lua": {
 			"complex_function": 2,
 			"dead_export": 1,
-			"long_file": 6,
+			"long_file": 5,
 			"long_function": 4
 		},
 		"apps/ergoptia/src/macos/core/ui/ui/webview_close_owner.lua": {
