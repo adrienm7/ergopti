@@ -259,7 +259,7 @@ None of this can be done from AutoHotkey, which cannot read `dwExtraInfo`:
    handler conversion and chained or repeat semantics.
 4. Open: removing the parked cycle routes, which only the DLL's `NavPlanIsValid`
    requires. It changes the twelve-entry plan shape across the adapter and its
-   tests, for no change of behaviour.
+   tests, for no change of behavior.
 
 ### Native press ledger (2026-10-31)
 

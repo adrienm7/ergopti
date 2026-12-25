@@ -97,7 +97,7 @@ placeholder stamped with the current version.
 - **Change a value's domain** (an enum renamed, `0`/`1` turned into booleans):
   add a `map_value` op; its `from` and `to` sets are disjoint so a replay
   changes nothing.
-- **Change a default** while existing files must keep the old behaviour: add a
+- **Change a default** while existing files must keep the old behavior: add a
   `set_if_absent` op that writes the previous effective value into files that
   never set it.
 - **Bump** `current_version` by exactly one per step; steps form a gap-free

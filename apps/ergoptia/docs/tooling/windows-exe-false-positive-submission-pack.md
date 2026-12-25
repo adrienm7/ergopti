@@ -53,7 +53,7 @@ is 51 and `inline_csharp_compile` is 18.
 Done: the `KeylogConst` identifier is renamed `KeystatsConst` (shipped wording is now free of
 "keylog"; the gate forbids it); the families above are capped; a record of counts and hash per build.
 
-Left, as proposals with trade-offs. None of these hides behaviour, and none is implemented:
+Left, as proposals with trade-offs. None of these hides behavior, and none is implemented:
 
 1. **`input_probe.ahk` installs a real `WH_KEYBOARD_LL` hook (`SetWindowsHookExW`, id 13) inside the
    release exe** for the Debug input probe. Trade-off: it is the one place that spells the hook
@@ -109,7 +109,7 @@ Portal: https://www.microsoft.com/wdsi/filesubmission, signed in with a Microsof
 - Verdict wanted: "Incorrectly detected as malware/malicious".
 - Additional information (paste, replace `<tag>` and `<sha256>`):
 
-> ErgoptiPlus.exe is the Windows build of Ergopti+, a free open-source (MIT licence) keyboard
+> ErgoptiPlus.exe is the Windows build of Ergopti+, a free open-source (MIT license) keyboard
 > productivity tool: text expansion, key remapping and tap-hold keys, built with AutoHotkey v2.
 > It is compiled by GitHub Actions from https://github.com/adrienm7/ergopti (workflow
 > .github/workflows/ci-windows.yml) and published at
@@ -150,7 +150,7 @@ an allow-list or re-scan).
 
 | Item                                       | Evidence in the repository                                                                       | Status                                           |
 | ------------------------------------------ | ------------------------------------------------------------------------------------------------ | ------------------------------------------------ |
-| OSI licence                                | `LICENSE` (MIT); README "License"                                                                | Ready                                            |
+| OSI license                                | `LICENSE` (MIT); README "License"                                                                | Ready                                            |
 | Code signing policy page with roles        | README "Code signing policy": built-by-workflow rule, committers, approver, MFA statement        | Ready; the MFA sentence is the maintainer's word |
 | Privacy policy                             | README "Privacy"                                                                                 | Ready                                            |
 | Artifact configuration                     | `.signpath/artifact-configuration.xml`, slug `ergoptiplus-exe`, one `ErgoptiPlus.exe`            | Ready, to paste into SignPath                    |

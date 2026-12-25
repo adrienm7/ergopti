@@ -43,7 +43,7 @@ reads `menu_manifest.json`, `priority.json`, the 21 locale JSONs, every hotstrin
 TOML and `profiles.json` **at runtime**. Codegen here is therefore never about
 capability — only about boot cost and pre-resolution.
 
-So a behaviour shared with the AHK driver reaches it in exactly one of two ways:
+So a behavior shared with the AHK driver reaches it in exactly one of two ways:
 
 1. **Generated data** — the shared source is collapsed into a pre-resolved literal
    (`_generated/features_manifest.ahk`, `_generated/terminators.ahk`).

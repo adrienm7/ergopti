@@ -165,7 +165,7 @@ Both need an open vault, and both are refused while a stored row still waits to 
 | Secure field flag checked before any `buffer_events.Push`    | ✅ `init.lua:391`                    | ✅ `keystats_hook.ahk:197,270`                        |
 | System-auth app blocked before any buffer mutation           | ✅ `init.lua:394`                    | ✅ `metrics_filters.ahk:183`                          |
 | Private window blocked before any buffer mutation            | ✅ `init.lua:391`                    | ✅ `metrics_filters.ahk:191`                          |
-| Password filter also checked in `KL_AppendLog` hot path      | N/A (filter is in handle_key)        | ✅ `keystats.ahk:605` (redundant defence-in-depth)    |
+| Password filter also checked in `KL_AppendLog` hot path      | N/A (filter is in handle_key)        | ✅ `keystats.ahk:605` (redundant defense-in-depth)    |
 | Secure field transitions flush normal buffer before blocking | ✅ `context_tracker.lua`             | ✅ buffer reset on new `is_secure_field=true` context |
 | Filter toggle state exposed as user-configurable defaults    | ✅ `DEFAULT_STATE` in `init.lua:132` | ✅ `MetricsFilters` class in `metrics_filters.ahk`    |
 

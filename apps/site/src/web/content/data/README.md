@@ -54,8 +54,8 @@ The no-drift gate regenerates them and fails on any difference.
   (schema 1): each layout of `catalog/layout_metrics_selection.json` measured
   on each of its English and French corpora by the analyzer the Comparer runs,
   with the Comparer's defaults: `metrics` (`id`, `name`, `info`, `unit`,
-  `better`, `digits`), `layouts` (credits and licence) and `corpora`, each
-  with its licence and `results` (`layout`, `mark` where QWERTY reads 100,
+  `better`, `digits`), `layouts` (credits and license) and `corpora`, each
+  with its license and `results` (`layout`, `mark` where QWERTY reads 100,
   `incomplete`, `finger_shares`, `metrics`).
 
 - `data_keys.json`, from `tools/codegen/codegen-site-data-keys.cjs`: the flat

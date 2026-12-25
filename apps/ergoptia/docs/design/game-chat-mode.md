@@ -7,7 +7,7 @@ three drivers; field checks open in the TODO-tests files. Answers the tester
 request of 2026-11-26 « Games with an in-game chat »: switching Ergopti off and
 on (AltGr+Enter) to chat was not fluid.
 
-## Behaviour
+## Behavior
 
 An application listed in `layout.game_keys_apps` (the « Touches de jeu »
 per-application row, which already made it a game) runs in two modes:
@@ -17,17 +17,17 @@ per-application row, which already made it a game) runs in two modes:
   and AI capture are off for that window; tap-holds are skipped in games in both
   modes. Where the system layout is not QWERTY, the game window is switched to a
   QWERTY layout of the user's own list (restored afterwards); without one the
-  keys keep their physical scan codes and the menu greys
+  keys keep their physical scan codes and the menu grays
   `platform_reason.game_chat_no_qwerty_layout`.
 - **Chat mode**: pressing one of the game's chat keys (passed through, so the
   game opens its chat) hands the keyboard to Ergopti: its layout or emulation
-  and its hotstrings type the message. Enter (sent) or Escape (cancelled),
+  and its hotstrings type the message. Enter (sent) or Escape (canceled),
   both passed through, give game mode back; Shift+Enter stays in the chat (a new
   line). A focus change always returns to game mode.
 
 A small indicator (`menu.layout.game_chat_indicator`) shows while chat mode is
 on, on a surface of its own that never takes the focus: the driver's banner on
-macOS (centred on the screen), a notice banner centred at the top of the game's
+macOS (centered on the screen), a notice banner centered at the top of the game's
 monitor on Windows, in the shared tooltip look and beside the hotstring preview
 and the AI tooltip, and a transient desktop notification on Linux, where the
 daemon owns no other surface it could hold for a whole chat. A pause takes the
@@ -66,7 +66,7 @@ packs (`_shared/hotstrings/engine/catalogue/app_scope.lua`).
 
 Game mode also answers the open « letters over the installed Ergopti layout »
 item for games: a listed game gets QWERTY in game mode whatever the system
-layout, so no per-game « letters » switch is built; the row stays greyed with
+layout, so no per-game « letters » switch is built; the row stays grayed with
 `platform_reason.game_keys_letters_needs_base_layout` for other applications.
 
 ## Shared logic
@@ -96,7 +96,7 @@ The drivers observe keys without consuming them, keep tap-holds skipped in
 games, and own the window layout switch in one place each (the switch to the
 installed Ergopti layout of `game_keys.lua`'s `switch_to_installed` route only
 applies in chat mode). Details live in each driver's module header; the
-platform-specific limits are greyed rows with their `platform_reason.*` text.
+platform-specific limits are grayed rows with their `platform_reason.*` text.
 
 - Windows: a non-consuming observer of the physical keys, the emulation and
   hotstring gates, the per-window QWERTY KLID switch.
