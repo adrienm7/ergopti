@@ -11,10 +11,17 @@
 
 'use strict';
 
+const util = require('node:util');
 const { EventTarget } = require('./comparer-dom-events.cjs');
 const { matchesSelector } = require('./comparer-dom-selectors.cjs');
 
 class Node extends EventTarget {
+	/** A failed assertion names a node in one line: printing its tree exhausts memory. */
+	[util.inspect.custom]() {
+		const id = this.getAttribute && this.getAttribute('id');
+		return `<${this.localName || this.constructor.name}${id ? ` id=${id}` : ''}>`;
+	}
+
 	constructor(document) {
 		super();
 		this.ownerDocument = document;
