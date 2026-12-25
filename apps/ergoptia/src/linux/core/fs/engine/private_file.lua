@@ -24,10 +24,16 @@ local PRIVATE_MODE = tonumber("600", 8)
 local O_RDONLY = 0
 local CREATE_NEW = 193 -- O_WRONLY + O_CREAT + O_EXCL
 
+local _libc = nil
+
 --- The libc primitives. Names of this module alone: evdev_reader and uinput_writer declare
 --- open() without its mode argument, and a second declaration of the same name
---- is refused.
+--- is refused. They are declared once: LuaJIT keeps 65536 C types for the whole
+--- process and frees none, so a declaration at each write fills the table and
+--- every later write of a key is refused until the driver restarts.
+--- @return ffi.namespace*
 local function libc()
+	if _libc then return _libc end
 	local ffi = require("ffi")
 	ffi.cdef([[
 		int ergopti_private_file_open(const char *pathname, int flags, int mode) __asm__("open");
@@ -35,7 +41,8 @@ local function libc()
 		int ergopti_private_file_close(int fd) __asm__("close");
 		int ergopti_private_file_fsync(int fd) __asm__("fsync");
 	]])
-	return ffi.C
+	_libc = ffi.C
+	return _libc
 end
 
 --- Creates a new private file and waits until its bytes are on disk.
