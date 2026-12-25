@@ -113,9 +113,11 @@ helpers.describe("evdev_reader recovery", function()
 		with_held(nil, function(reader)
 			local lease = reader.capture_source_owner("a")
 			reader.ungrab("a"); reader.grab("a")
-			local function restore() error("a refused request restored something") end
+			local restored = 0
+			local function restore() restored = restored + 1; return true end
 			helpers.assert_eq(reader.reconcile_sources(holed("a"), restore), false)
 			helpers.assert_eq(reader.reconcile_sources({ "a", "a", "a", "a" }, restore, holed(lease)), false)
+			helpers.assert_eq(restored, 0)
 		end)
 	end)
 
@@ -222,6 +224,10 @@ helpers.describe("evdev_reader waits of a hand-made backend", function()
 			helpers.assert_eq({ reader.wait_any_readable(5) }, {}, "a count is no answer")
 			backend.poll_many = function() return true, true end
 			helpers.assert_eq({ reader.wait_any_readable(5) }, { true, true })
+			local inside
+			backend.poll_many = function() inside = reader._reset_backend(); return true, true end
+			reader.wait_any_readable(5)
+			helpers.assert_eq({ inside, reader.is_open("t") }, { false, true }, "a wait under way keeps its backend")
 		end)
 	end)
 end)
