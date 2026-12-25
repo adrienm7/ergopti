@@ -386,7 +386,7 @@ function M.store(path, parsed, source_identity)
 
 	local ok, failure = pcall(function()
 		local fh = io.open(snapshot_path(path), "w")
-		if not fh then error("open failed") end
+		if not fh then error("open failed", 0) end
 		-- Lua reports ordinary I/O failures as nil, not exceptions. Retire the
 		-- exact stream once even after a refused write; close consumes it before
 		-- reporting a late flush failure, so retrying close would use a dead file.

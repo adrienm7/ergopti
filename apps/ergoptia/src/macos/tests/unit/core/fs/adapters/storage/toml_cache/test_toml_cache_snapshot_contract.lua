@@ -465,7 +465,7 @@ helpers.describe("toml_cache store outcome", function()
 				helpers.assert_eq(cache.store(SOURCE, {}, token), false, case[2])
 				stats(cache, 0, 0, 0, state.dir)
 				helpers.assert_eq(state.take(), { "warn" }, case[2])
-				helpers.assert_contains(state.last, case[2])
+				helpers.assert_contains(state.last, "(" .. case[2] .. ")", "the cause alone, without the place that raised it")
 			end)
 		end
 	end)
