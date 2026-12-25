@@ -59,7 +59,7 @@ const BASELINE_PATH = repoPaths.abs('tools.lint', 'audit-translations-unused-bas
 const NOT_READERS = [
 	BASELINE_PATH,
 	repoPaths.abs('tools.lint', 'locale-identical-to-english-allowlist.json'),
-	repoPaths.abs('tools', 'ci', 'windows-exe-av-sites.json')
+	repoPaths.abs('tools.ci', 'windows-exe-av-sites.json')
 ];
 // A file this large is data, not a source that names keys.
 const LARGEST_SOURCE_BYTES = 3e6;
