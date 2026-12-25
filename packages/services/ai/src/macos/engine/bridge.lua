@@ -479,8 +479,7 @@ for _, name in ipairs({ "F13_KARABINER_RETURN", "F14_KARABINER_BACKSPACE",
 	"F15_KARABINER_ESCAPE", "F18_KARABINER_DELETE", "F16_LLM_CHAIN_SIGNAL",
 	"F17_CYCLE_WINDOWS", "F20_LAYER_NAV_ENTERED", "F19_LAYER_NAV_EXITED",
 	"LAYER_SYN_1", "LAYER_SYN_2", "LAYER_SYN_3", "CONTEXT_MENU_TAP_HOLD_MODIFIER" }) do
-	local code = Keycodes[name]
-	if code ~= nil then ACTIVITY_NEUTRAL_KEYCODES[code] = true end
+	ACTIVITY_NEUTRAL_KEYCODES[Keycodes[name]] = true
 end
 
 --- Cancels a pending prediction for a physical key the tooltip did not own.
@@ -544,13 +543,9 @@ local _provider_error_reported = setmetatable({}, { __mode = "k" })
 --- Returns the plain-text projection of a raw provider replacement, using a
 --- module-local memoization table so the per-keystroke preview path does no
 --- tokenization work for previously-seen strings.
---- @param raw string Raw replacement returned by a provider callback.
+--- @param raw string Raw replacement returned by a provider callback, admitted as text.
 --- @return string Plain text with tokens resolved.
 local function provider_plain(raw)
-	-- Defensive: providers are external callbacks, so nothing guarantees they
-	-- return a string. A non-string key in the cache would crash downstream
-	-- concatenation in plain_text; bail out early and return empty.
-	if type(raw) ~= "string" then return "" end
 	local cached = _provider_plain_cache[raw]
 	if cached ~= nil then return cached end
 	if _provider_plain_cache_size >= PROVIDER_CACHE_MAX then
