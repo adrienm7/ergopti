@@ -18,13 +18,14 @@ const { loadAnalysis, createChecks } = require('../lib/layout_analysis_modules.c
 const check = createChecks('session: compact_fit_reach');
 const { engine } = loadAnalysis();
 
-const LEVELS = [
-	{ id: 'base' },
-	{ id: 'shift', shift: true },
-	{ id: 'mod3', hold: ['mod3'] },
-	{ id: 'shift_mod3', shift: true, hold: ['mod3'] },
-	{ id: 'mod4', hold: ['mod4'] }
-];
+const held = (hold, more = {}) => ({ hold: [hold], ...more });
+const LEVELS = Object.entries({
+	base: {},
+	shift: { shift: true },
+	mod3: held('mod3'),
+	shift_mod3: held('mod3', { shift: true }),
+	mod4: held('mod4')
+}).map(([id, keys]) => ({ id, ...keys }));
 // ISO has no KanaMode key: the right hand has nothing to hold Mod4 with.
 const MODIFIERS = {
 	mod3: { label: 'Mod3', for_left_hand: ['CapsLock'], for_right_hand: ['CapsLock'] },

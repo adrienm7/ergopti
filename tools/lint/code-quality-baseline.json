@@ -1,14 +1,14 @@
 {
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
-		"files": 4195,
-		"total": 18468,
-		"complex_function": 3172,
-		"dead_export": 872,
-		"long_function": 4941,
-		"duplicate_block": 3367,
-		"long_file": 5798,
-		"import_cycle": 318
+		"files": 4107,
+		"total": 17937,
+		"complex_function": 3100,
+		"dead_export": 544,
+		"long_function": 4913,
+		"duplicate_block": 3333,
+		"long_file": 5731,
+		"import_cycle": 316
 	},
 	"files": {
 		"apps/ergoptia/src/_shared/core/crypto/engine/rsa_pkcs1.lua": {
@@ -536,7 +536,7 @@
 			"long_function": 1
 		},
 		"apps/ergoptia/src/_shared/settings/engine/publication/keyboard_publication.lua": {
-			"complex_function": 2
+			"complex_function": 1
 		},
 		"apps/ergoptia/src/_shared/settings/engine/scope/composition.lua": {
 			"complex_function": 1,
@@ -550,11 +550,11 @@
 			"long_function": 1
 		},
 		"apps/ergoptia/src/_shared/settings/engine/scope/owner.lua": {
-			"complex_function": 2,
+			"complex_function": 1,
 			"long_function": 2
 		},
 		"apps/ergoptia/src/_shared/settings/engine/scope/script_config_authority.lua": {
-			"complex_function": 2,
+			"complex_function": 1,
 			"import_cycle": 1
 		},
 		"apps/ergoptia/src/_shared/settings/engine/scope/script_scope_runtime.lua": {
@@ -5107,7 +5107,7 @@
 			"long_function": 1
 		},
 		"apps/ergoptia/src/macos/core/logger/adapters/log_transport.lua": {
-			"complex_function": 7,
+			"complex_function": 6,
 			"long_file": 9,
 			"long_function": 2
 		},
@@ -5134,10 +5134,6 @@
 			"complex_function": 1,
 			"long_file": 5
 		},
-		"apps/ergoptia/src/macos/core/process/adapters/lifecycle.lua": {
-			"complex_function": 1,
-			"long_function": 1
-		},
 		"apps/ergoptia/src/macos/core/process/adapters/owned_program_runner.lua": {
 			"complex_function": 2,
 			"long_function": 1
@@ -5146,9 +5142,8 @@
 			"complex_function": 1
 		},
 		"apps/ergoptia/src/macos/core/process/adapters/shell_runner.lua": {
-			"complex_function": 6,
-			"long_file": 6,
-			"long_function": 2
+			"long_file": 5,
+			"long_function": 1
 		},
 		"apps/ergoptia/src/macos/core/process/adapters/task_output_turn.lua": {
 			"dead_export": 1
@@ -10786,10 +10781,10 @@
 			"long_function": 9
 		},
 		"packages/analysis/analyzer/src/common/analysis_engine.js": {
-			"complex_function": 36,
-			"duplicate_block": 4,
+			"complex_function": 35,
+			"duplicate_block": 2,
 			"long_file": 93,
-			"long_function": 19
+			"long_function": 18
 		},
 		"packages/analysis/analyzer/src/common/layout_formats.js": {
 			"complex_function": 12,
@@ -12468,9 +12463,6 @@
 		},
 		"packages/services/clipboard/src/linux/adapters/wayland_selection_counter.lua": {
 			"import_cycle": 1
-		},
-		"packages/services/clipboard/src/macos/adapters/clipboard.lua": {
-			"complex_function": 1
 		},
 		"packages/services/i18n/src/common/core.lua": {
 			"complex_function": 1

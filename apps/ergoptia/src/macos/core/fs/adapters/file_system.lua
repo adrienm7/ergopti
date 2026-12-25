@@ -1365,7 +1365,7 @@ function M.create_if_absent(path, content)
 		if not call_ok then
 			-- The raised error is the answer; the retained stage only completes it.
 			created = tostring(created) .. "; " .. result_detail
-		elseif created ~= true or status ~= "created" then
+		elseif created ~= true then
 			created = false
 			status = "error"
 		end
