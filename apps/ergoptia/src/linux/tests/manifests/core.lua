@@ -66,6 +66,7 @@ return {
 	"tests.unit.core.lifecycle.reload.test_reload_owner_contract",
 	"tests.unit.core.lifecycle.reload.test_restart_pause_contract",
 	"tests.unit.core.lifecycle.runtime.test_libuv_receipts",
+	"tests.unit.core.lifecycle.runtime.test_runner_exit_status",
 	"tests.unit.core.lifecycle.runtime.test_runtime_guard_contract",
 	"tests.unit.core.lifecycle.shutdown.test_coordinator_contract",
 	"tests.unit.core.lifecycle.shutdown.test_quit_request_contract",
