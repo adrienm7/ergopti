@@ -18,6 +18,7 @@ const path = require('node:path');
 const { rel, expand } = require('../lib/repo-paths.cjs');
 const products = require('../lib/products.cjs');
 const { withScratchRepository } = require('./lib/scratch-repository.cjs');
+const { mountList } = require('../build/build-module-mounts.cjs');
 const { main, TREES, checkNoCoAuthor } = require('../lint/lint-conventions.js');
 const fixture = require('./lib/convention-lint-fixture.cjs');
 
@@ -375,6 +376,11 @@ function layout(repo) {
 	// The maintainer's configuration repository still bears the former folder name.
 	const sibling = products.manifest.products.app.former[0].folder;
 	repo.write(`config/${sibling}/sibling.toml`, 'a = 1\n');
+	repo.write(`config/${sibling}/deep/nested.toml`, 'a = 1\n');
+	repo.write(`config/${sibling}/deep/note.txt`, 'A = 1\n');
+	repo.write(`config/${sibling}/vendor/foreign.toml`, 'A = 1\n');
+	// A folder a package is copied into holds nothing of its own.
+	put(`${mountList()[0].to}/copy.lua`, 'x\n');
 	put(`${SHARED}/ui/changelog/script.js`, "btnGh.style.display = 'none';\n");
 	put(`${SHARED}/ui/changelog/style.css`, '.btn-github {\n\tdisplay: none;\n}\n');
 	put(`${rel('tools.lint')}/hex-literal-baseline.json`, '{}\n');
@@ -383,7 +389,7 @@ function layout(repo) {
 	assert.deepEqual(run.printed.slice(1, 4), [
 		`  AHK files : ${counts.ahk}`,
 		`  Lua files : ${counts.lua + 1}`,
-		`  TOML files: ${TREES.toml.length + 1}`
+		`  TOML files: ${TREES.toml.length + 2}`
 	]);
 	assert.deepEqual(run.warned, []);
 	// The shared data always holds TOML: an empty one is a stale path.

@@ -19,7 +19,7 @@
 //     [--fix-banners] [--fix-unbalanced] [--fix-spacing] [--update-hex-baseline]
 //   Exit code 0 = clean (or warn-only), 1 = violations found (when --fail-on-violations).
 
-import { existsSync, readFileSync, writeFileSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { join, relative, dirname, extname, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execSync } from 'node:child_process';
@@ -28,8 +28,6 @@ import hexColours from './hex-colours.cjs';
 import moduleMounts from '../build/build-module-mounts.cjs';
 const { expand: repoExpand } = repoPaths;
 const { mountList } = moduleMounts;
-// The tracked paths of the repository do not fit the default 1 MiB.
-const LISTING_BYTES = 64 * 1024 * 1024;
 
 const { REPO_ROOT } = repoPaths;
 
@@ -49,18 +47,12 @@ function reporter(root) {
 // Helpers
 // ──────────────────────────────────────────────────────────────────────────────
 
-function walkFiles(dir, ext, out = []) {
-	// The guards below refuse a scan that finds nothing where files belong.
-	if (!existsSync(dir)) return out;
-	for (const e of readdirSync(dir)) {
-		if (e === 'node_modules' || e === '.git' || e === 'vendor') continue;
-		const full = join(dir, e);
-		// A link to nothing has no content to read.
-		const st = statSync(full, { throwIfNoEntry: false });
-		if (st?.isDirectory()) walkFiles(full, ext, out);
-		else if (st && ext.includes(extname(e))) out.push(full);
-	}
-	return out;
+/** The TOML files of the maintainer's configuration checkout, where there is one. */
+function siblingToml(folder) {
+	if (!existsSync(folder)) return [];
+	return readdirSync(folder, { recursive: true })
+		.filter((file) => file.endsWith('.toml') && !NOT_OURS.test(file.split(sep).join('/')))
+		.map((file) => join(folder, file));
 }
 
 const BOM = '\uFEFF';
@@ -578,7 +570,8 @@ function listed(root) {
 	const out = execSync('git ls-files -z --cached --others --exclude-standard', {
 		cwd: root,
 		encoding: 'utf8',
-		maxBuffer: LISTING_BYTES
+		// The tracked paths of the repository do not fit the default limit.
+		maxBuffer: Infinity
 	});
 	return out.split('\0').slice(0, -1);
 }
@@ -634,7 +627,7 @@ export function main(argv = process.argv, { root = REPO_ROOT, trees = TREES, mou
 	const lua = sources(checkout, trees.lua, '.lua');
 	const toml = [
 		...sources(checkout, trees.toml, '.toml', TOML_REQUIRED),
-		...walkFiles(join(root, ...SIBLING_TOML_DIR), ['.toml'])
+		...siblingToml(join(root, ...SIBLING_TOML_DIR))
 	].filter((file) => !FOREIGN_TOML.some((foreign) => foreign.test(file)));
 
 	console.log(`  AHK files : ${ahk.length}`);
