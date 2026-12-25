@@ -62,6 +62,19 @@ h.describe("trusted commands: the native binding", function()
 		end)
 	end)
 
+	h.it("(command-ports) closes the file it read", function()
+		with_libraries({}, nil, function(production)
+			local ports, open, closed = production(), io.open, 0
+			io.open = function(path, mode) -- luacheck: ignore
+				h.assert_eq({ path, mode }, { "/x", "rb" })
+				return { read = function() return "text" end, close = function() closed = closed + 1 end }
+			end
+			local ok, text = pcall(ports.read_file, "/x")
+			io.open = open -- luacheck: ignore
+			h.assert_eq({ ok, text, closed }, { true, "text", 1 })
+		end)
+	end)
+
 	h.it("(command-ports) reads a real folder", function()
 		local present, luv = pcall(require, "luv")
 		if not present then return end
@@ -71,9 +84,10 @@ h.describe("trusted commands: the native binding", function()
 	h.it("(command-ports) cannot do without any", function()
 		for _, ffi in ipairs({ false, { os = "OSX" } }) do
 			with_libraries(nil, ffi or nil, function(production)
-				local ok, err = pcall(production)
+				local line = debug.getinfo(1, "l").currentline + 1
+				local ok, err = pcall(function() return (production()) end)
 				h.assert_eq(ok, false)
-				h.assert_contains(err, "system_commands: this runtime has neither luv nor LuaJIT's FFI to inspect programs")
+				h.assert_contains(err, "test_system_commands_ports.lua:" .. line .. ": system_commands: this runtime has neither luv nor LuaJIT's FFI to inspect programs")
 			end)
 		end
 	end)
@@ -98,9 +112,10 @@ h.describe("trusted commands: the C library", function()
 
 	h.it("(command-ports) says when it is too old", function()
 		with_libraries(nil, library({ statx = false }), function(production)
-			local ok, err = pcall(production)
+			local line = debug.getinfo(1, "l").currentline + 1
+			local ok, err = pcall(function() return (production()) end)
 			h.assert_eq(ok, false)
-			h.assert_contains(err, "system_commands: the C library has no statx")
+			h.assert_contains(err, "test_system_commands_ports.lua:" .. line .. ": system_commands: the C library has no statx")
 		end)
 	end)
 
@@ -137,6 +152,8 @@ h.describe("trusted commands: the C library", function()
 			local function stat(...) mask, mode, status = ...; return ports.stat("/x") end
 			h.assert_eq(stat(11, 33261, 0), { type = "file", uid = 70000, mode = 33261 })
 			h.assert_eq(stat(2047, 16877, 0), { type = "directory", uid = 70000, mode = 16877 })
+			h.assert_eq({ real_ffi.sizeof("struct ergopti_commands_statx"), real_ffi.offsetof("struct ergopti_commands_statx", "uid"), real_ffi.offsetof("struct ergopti_commands_statx", "mode") }, { 256, 20, 28 }, "the kernel's own layout")
+			h.assert_eq(stat(43, 33261, 0).type, "file", "more than was asked")
 			h.assert_eq(stat(11, 4516, 0).type, "other")
 			h.assert_eq(stat(11, 41471, 0).type, "other", "a link")
 			for _, partial in ipairs({ 0, 1, 2, 3, 8, 9, 10, 2036 }) do h.assert_nil(stat(partial, 33261, 0), tostring(partial)) end

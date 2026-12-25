@@ -77,9 +77,10 @@ h.describe("trusted commands: a file it refuses", function()
 			with_files(case[1], function(commands, w)
 				h.assert_eq({ commands.resolve("tool") }, { nil, "/usr/bin/tool " .. case[2] }, "case " .. index)
 				h.assert_eq(commands.has("tool"), false)
+				local line = debug.getinfo(1, "l").currentline + 1
 				local ok, err = pcall(function() return (commands.path("tool")) end)
 				h.assert_eq(ok, false)
-				h.assert_contains(err, "test_system_commands_refusals.lua")
+				h.assert_contains(err, "test_system_commands_refusals.lua:" .. line .. ":")
 				h.assert_contains(err, "system_commands: no trusted tool: /usr/bin/tool " .. case[2])
 				h.assert_eq(w.logs, { "info: Programs resolve through the root-owned system folders rule.", "error: The program 'tool' has no trusted copy: /usr/bin/tool " .. case[2] .. "." })
 			end)
@@ -204,12 +205,14 @@ end)
 h.describe("trusted commands: its own use", function()
 	h.it("(command-refusals) is given its ports once, whole", function()
 		with_files({}, function(commands, w)
+			-- The error is the caller's: it names the line below.
+			local line = debug.getinfo(1, "l").currentline + 2
 			local function raised(call, ...)
-				local ok, err = pcall(call, ...)
+				local ok, err = pcall(function(...) call(...) end, ...)
 				h.assert_eq(ok, false)
+				h.assert_contains(err, "test_system_commands_refusals.lua:" .. line .. ":")
 				return err
 			end
-			h.assert_contains(raised(function() commands.init(w.deps) end), "test_system_commands_refusals.lua")
 			h.assert_contains(raised(commands.init, w.deps), "system_commands.init called twice")
 			commands._reset()
 			h.assert_nil(commands.rule())
@@ -231,8 +234,10 @@ h.describe("trusted commands: its own use", function()
 		with_files({ ["/usr/bin/tool"] = program(), ["/usr/bin"] = folder() }, function(commands)
 			h.assert_eq(commands.fill("@{tool} -a || @{no-tool} | @{tool} @x {y}"), "/usr/bin/tool -a || /nonexistent/no-tool | /usr/bin/tool @x {y}")
 			for _, text in ipairs({ "@{}", "@{a b}", "x @{tool", "@{-a}" }) do
-				local ok, err = pcall(commands.fill, text)
+				local line = debug.getinfo(1, "l").currentline + 1
+				local ok, err = pcall(function() return (commands.fill(text)) end)
 				h.assert_eq(ok, false, text)
+				h.assert_contains(err, "test_system_commands_refusals.lua:" .. line .. ":")
 				h.assert_contains(err, "system_commands.fill: malformed program marker in " .. text)
 			end
 		end)
