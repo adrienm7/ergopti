@@ -529,8 +529,9 @@ _Typography_Quote(Engine, Text, StartKnown) {
 		return
 	OpensGlued := Profile["glued_quotes"] && !Open.Outer && Ord(Prev) >= TYPOGRAPHY_FIRST_WIDE
 	if OpensGlued || _Typography_OpensWord(Engine, Prev, StartKnown) {
-		; « -m "message" »: the value of a command's option.
-		if Prev == " " && RegExMatch(_Typography_WordBefore(Engine, SubStr(Text, 1, -1)), "^-+[A-Za-z]")
+		; « -m "message" »: the value of a command's option. A shell takes any
+		; number of spaces between the two.
+		if Prev == " " && RegExMatch(_Typography_WordBefore(Engine, RTrim(Text, " ")), "^-+[A-Za-z]")
 			return
 		; The user puts spaces inside the quotes: this one closes. A quotation
 		; opened in an earlier paragraph closes only where a sentence ends.
