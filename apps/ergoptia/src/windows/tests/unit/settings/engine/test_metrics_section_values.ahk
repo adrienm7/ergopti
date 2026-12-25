@@ -8,6 +8,7 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
+#Include %A_LineFile%\..\..\..\..\support\long_temp.ahk
 
 
 
@@ -105,7 +106,7 @@ _MSV_Reported() {
 		IsSet(_BootConfigSnapshot) ? _BootConfigSnapshot : 0,
 		IsSet(_ConfigBootOutdatedEntries) ? _ConfigBootOutdatedEntries : 0]
 	try {
-		ConfigurationFile := A_Temp . "\metrics_reported.toml"
+		ConfigurationFile := TestLongTemp() . "\metrics_reported.toml"
 		_BootConfigSnapshot := {Source: "s"}
 		_ConfigBootOutdatedEntries := Map("metrics`nenabled", true)
 		Same := {Source: "s"}
@@ -129,7 +130,7 @@ Test("metrics values: the boot's own report is not repeated (metrics-reported)",
 _MSV_TomlPath() {
 	global _ConfigDir, _AhkSubDir
 	Saved := [_ConfigDir, _AhkSubDir]
-	Root := A_Temp . "\metrics_path_" . A_ScriptHwnd . "_" . A_TickCount . "\"
+	Root := TestLongTemp() . "\metrics_path_" . A_ScriptHwnd . "_" . A_TickCount . "\"
 	try {
 		_ConfigDir := Root, _AhkSubDir := "sub\"
 		AssertEqual(Root . "sub\config.toml", CS_GetTomlPath())
@@ -155,7 +156,7 @@ _MSV_SaveBeforeReady() {
 	Notices := [], Calls := []
 	Build := (*) => Calls.Push(1)
 	try {
-		for State in [[false, A_Temp . "\x.toml"], [true, ""]] {
+		for State in [[false, TestLongTemp() . "\x.toml"], [true, ""]] {
 			_SaveFullConfigReady := State[1], ConfigurationFile := State[2]
 			AssertFalse(CS_Save([], "ctx", 0, _MSV_Notify.Bind(Notices)))
 			AssertFalse(CS_SaveBuilt("ctx", Build, 0, _MSV_Notify.Bind(Notices)))

@@ -6,16 +6,17 @@
 ; What the Windows dictionary engine (dictionary/engine/dictionary.ahk) answers
 ; about the files it reads: the charset, the case shapes, the keyboard
 ; neighbours, a language's file and its indexes, the thresholds it requires and
-; the excluded applications. Every fixture is written under A_Temp, so each
+; the excluded applications. Every fixture is written under TestLongTemp(), so each
 ; refusal and each boundary is named exactly.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
+#Include %A_LineFile%\..\..\..\support\long_temp.ahk
 
 ; Writes Text as a fresh temporary file, hands its path to Body and removes it.
 _DCS_WithFile(Text, Body) {
 	static Serial := 0
-	Path := A_Temp . "\dct_store_" . A_TickCount . "_" . (++Serial) . ".txt"
+	Path := TestLongTemp() . "\dct_store_" . A_TickCount . "_" . (++Serial) . ".txt"
 	FileAppend(Text, Path, "UTF-8-RAW")
 	try
 		return Body.Call(Path)
@@ -72,7 +73,7 @@ TestDictionaryStore_CharsetAndCase() {
 	AssertEqual("abe", Dictionary_Fold(Set, ["a", "b", "é"]))
 	AssertContains(_DCS_Error(() => _DCS_WithFile("a A`n", Dictionary_LoadCharset)), "malformed line « a A »")
 	AssertContains(_DCS_Error(() => _DCS_WithFile("# only`n", Dictionary_LoadCharset)), "charset is empty")
-	AssertContains(_DCS_Error(() => Dictionary_LoadCharset(A_Temp . "\dct_absent.txt")), "charset missing: ")
+	AssertContains(_DCS_Error(() => Dictionary_LoadCharset(TestLongTemp() . "\dct_absent.txt")), "charset missing: ")
 }
 Test("dictionary files: the charset gives case and fold (dictionary-autocorrect)", TestDictionaryStore_CharsetAndCase)
 
@@ -147,7 +148,7 @@ TestDictionaryStore_Refusals() {
 		Text := Row[1]
 		AssertContains(_DCS_Error(() => _DCS_Load(Text)), Row[2], "refused: " . Text)
 	}
-	AssertContains(_DCS_Error(() => Dictionary_LoadStore(A_Temp . "\dct_absent.txt")), "Dictionary file missing: ")
+	AssertContains(_DCS_Error(() => Dictionary_LoadStore(TestLongTemp() . "\dct_absent.txt")), "Dictionary file missing: ")
 }
 Test("dictionary files: each malformed line is refused by name (dictionary-autocorrect)", TestDictionaryStore_Refusals)
 
@@ -206,7 +207,7 @@ Test("dictionary files: every threshold and ledger name is required (dictionary-
 	TestDictionaryStore_Constants)
 
 TestDictionaryStore_EngineAndLanguages() {
-	Dir := A_Temp . "\dct_engine_" . A_TickCount
+	Dir := TestLongTemp() . "\dct_engine_" . A_TickCount
 	DirCreate(Dir . "\dictionaries")
 	try {
 		FileAppend("a A a`n", Dir . "\charset.txt", "UTF-8-RAW")

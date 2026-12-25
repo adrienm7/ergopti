@@ -10,10 +10,11 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
+#Include %A_LineFile%\..\..\..\support\long_temp.ahk
 
 _NAG_Dir() {
 	static Serial := 0
-	Dir := A_Temp . "\nag_" . A_TickCount . "_" . (++Serial)
+	Dir := TestLongTemp() . "\nag_" . A_TickCount . "_" . (++Serial)
 	DirCreate(Dir)
 	return Dir
 }

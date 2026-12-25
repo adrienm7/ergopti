@@ -9,6 +9,7 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
+#Include %A_LineFile%\..\..\..\support\long_temp.ahk
 
 
 
@@ -50,7 +51,7 @@ _OBF_WithWorld(Body) {
 	Saved['sub'] := IsSet(_AhkSubDir) ? [_AhkSubDir] : [], Saved['paths'] := IsSet(_PathsFile) ? [_PathsFile] : []
 	Saved['locale'] := IsSet(_ob_locale) ? [_ob_locale] : []
 	Sent := _Stub_SentText, Rejected := _ConfigBootRejectedOverrides, Outdated := _ConfigBootOutdatedEntries
-	Folder := A_Temp . '\ergopti-onboarding-finish-' . A_ScriptHwnd . '-' . A_TickCount . '-' . ++Serial
+	Folder := TestLongTemp() . '\ergopti-onboarding-finish-' . A_ScriptHwnd . '-' . A_TickCount . '-' . ++Serial
 	World := { folder: Folder, path: Folder . '\config.toml', paths: Folder . '\paths.toml', source: _OBF_Source(), dialogs: [] }
 	DirCreate(Folder)
 	try {

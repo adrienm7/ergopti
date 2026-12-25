@@ -9,6 +9,7 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
+#Include %A_LineFile%\..\..\..\support\long_temp.ahk
 
 
 
@@ -23,7 +24,7 @@
 ; A private folder holding an inert script and interpreter; never run.
 _SALG_WithFolder(Body) {
 	static Serial := 0
-	Folder := A_Temp . '\ergopti-startup-gaps-' . A_ScriptHwnd . '-' . A_TickCount . '-' . ++Serial
+	Folder := TestLongTemp() . '\ergopti-startup-gaps-' . A_ScriptHwnd . '-' . A_TickCount . '-' . ++Serial
 	DirCreate(Folder)
 	try {
 		AssertTrue(FSWriteDurable(Folder . '\driver.ahk', '; inert'))

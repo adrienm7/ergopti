@@ -6,16 +6,17 @@
 ; Behaviour of the entry moves of the legacy folder migration: every byte of an
 ; old entry is either at its destination, in the backup slot or still where it
 ; was, and the report says which. Races and refusals are injected through the
-; file write gate on a private tree under A_Temp.
+; file write gate on a private tree under TestLongTemp().
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
+#Include %A_LineFile%\..\..\..\..\..\support\long_temp.ahk
 
 ; Runs Body(Root) on a private tree, with any write gate removed afterwards.
 _LFE_WithTree(Body) {
 	static Seq := 0
 	Seq += 1
-	Root := A_Temp . "\driver_test_legacy_entries_" . A_TickCount . "_" . Seq
+	Root := TestLongTemp() . "\driver_test_legacy_entries_" . A_TickCount . "_" . Seq
 	DirCreate(Root)
 	SavedGate := FSWriteGate.Fn
 	try Body(Root)

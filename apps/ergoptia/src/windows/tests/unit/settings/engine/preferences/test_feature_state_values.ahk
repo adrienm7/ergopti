@@ -8,6 +8,7 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
+#Include %A_LineFile%\..\..\..\..\..\support\long_temp.ahk
 
 
 
@@ -15,7 +16,7 @@
 
 _FSV_RunHarness() {
 	Harness := A_ScriptDir . "\support\feature_state_values_smoke.ahk"
-	Report := A_Temp . "\feature_state_values_" . A_ScriptHwnd . "_" . A_TickCount . ".txt"
+	Report := TestLongTemp() . "\feature_state_values_" . A_ScriptHwnd . "_" . A_TickCount . ".txt"
 	try {
 		ExitCode := RunWait(Chr(34) . A_AhkPath . Chr(34) . " " . Chr(34) . Harness
 			. Chr(34) . " " . Chr(34) . Report . Chr(34), A_ScriptDir, "Hide")

@@ -6,10 +6,11 @@
 ; What dictionary/engine/layer.ahk loads, reloads and releases as the settings
 ; and the typed languages change, what it reads from a setting of the wrong
 ; shape, and what a menu row writes. The dictionaries are two small ones under
-; A_Temp, and the load turns are run one by one.
+; TestLongTemp(), and the load turns are run one by one.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
+#Include %A_LineFile%\..\..\..\support\long_temp.ahk
 
 ; The French words of the fixture; the English file holds one word of its own.
 _DCL_WriteData(Dir) {
@@ -47,7 +48,7 @@ _DCL_Features(Autocorrect := true, Completion := true, Languages := ["fr"], Disa
 _DCL_With(Body) {
 	global _DictionaryLayer, Features, _LC_Settings
 	Saved := { Layer: _DictionaryLayer, Features: Features, Languages: _LC_Settings }
-	Dir := A_Temp . "\dct_layer_" . A_TickCount
+	Dir := TestLongTemp() . "\dct_layer_" . A_TickCount
 	_DCL_WriteData(Dir)
 	Previous := Critical("On")
 	try {

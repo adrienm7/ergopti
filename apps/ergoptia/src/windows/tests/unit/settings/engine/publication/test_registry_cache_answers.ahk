@@ -8,6 +8,7 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
+#Include %A_LineFile%\..\..\..\..\..\support\long_temp.ahk
 
 
 
@@ -168,7 +169,7 @@ Test("registry cache envelope: damage and staleness are told apart (registry-cac
 _RCA_InFolder(Body) {
 	global _ConfigRegistryCachePending
 	Saved := _ConfigRegistryCachePending
-	Root := A_Temp . "\registry_answers_" . A_ScriptHwnd . "_" . A_TickCount
+	Root := TestLongTemp() . "\registry_answers_" . A_ScriptHwnd . "_" . A_TickCount
 		. "_" . Random(1, 999999)
 	DirCreate(Root)
 	_ConfigRegistryCachePending := false
