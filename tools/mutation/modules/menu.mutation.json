@@ -281,6 +281,167 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "Neither an empty text nor the word mutated yields a twentieth field."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/click_intent.lua",
+			"source": "if type(title) == \"string\" then return title end",
+			"original": "type(title) == \"string\"",
+			"replacement": "false",
+			"reason": "tostring returns a string unchanged; the early return only spares the pcall."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/click_intent.lua",
+			"source": "if type(title) == \"string\" then return title end",
+			"original": "\"string\"",
+			"replacement": "\"\"",
+			"reason": "tostring returns a string unchanged; the early return only spares the pcall."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/click_intent.lua",
+			"source": "if type(title) == \"userdata\" or type(title) == \"table\" then",
+			"original": "type(title) == \"userdata\" or type(title) == \"table\"",
+			"replacement": "true",
+			"reason": "The pcall already contains a value that has no getString, and tostring follows."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/frames/magic_frame.lua",
+			"source": "if type(index) ~= \"number\" or index % 1 ~= 0 or index < 1 or index > #snapshot.rows then return false end",
+			"original": "type(index) ~= \"number\" or index % 1 ~= 0 or index < 1 or index > #snapshot.rows",
+			"replacement": "false",
+			"reason": "An extra key also fails the slot count, and a missing row fails the identity loop."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/frames/magic_frame.lua",
+			"source": "if type(index) ~= \"number\" or index % 1 ~= 0 or index < 1 or index > #snapshot.rows then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "An extra key also fails the slot count, and a missing row fails the identity loop."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/frames/magic_frame.lua",
+			"source": "if slots ~= #snapshot.rows then return false end",
+			"original": "slots ~= #snapshot.rows",
+			"replacement": "false",
+			"reason": "The index check above and the identity loop below refuse the same frames."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/frames/personal_info_source.lua",
+			"source": "if type(modules) ~= \"table\" or rawget(modules, \"menu.engine.manifest_menu\") ~= renderer",
+			"original": "or",
+			"replacement": "and",
+			"reason": "current() runs these checks again before anything is returned."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/frames/personal_info_source.lua",
+			"source": "or rawget(root, \"personal_info_editor_frame\") ~= source or rawget(source, 1) == nil then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "current() runs these checks again before anything is returned."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/frames/personal_info_source.lua",
+			"source": "for index in next, source do if index ~= 1 then return nil end end",
+			"original": "index ~= 1",
+			"replacement": "false",
+			"reason": "current() runs these checks again before anything is returned."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/frames/personal_info_source.lua",
+			"source": "if not allowed[key] then return nil end",
+			"original": "not allowed[key]",
+			"replacement": "false",
+			"reason": "current() runs these checks again before anything is returned."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/frames/personal_info_source.lua",
+			"source": "if count ~= 5 then return nil end",
+			"original": "count ~= 5",
+			"replacement": "false",
+			"reason": "current() runs these checks again before anything is returned."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/frames/personal_info_source.lua",
+			"source": "or rawget(platforms, 1) ~= \"hs\" or rawget(platforms, 2) ~= \"linux\" then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "current() runs these checks again before anything is returned."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/frames/personal_info_source.lua",
+			"source": "for index in next, platforms do if index ~= 1 and index ~= 2 then return nil end end",
+			"original": "index ~= 1 and index ~= 2",
+			"replacement": "false",
+			"reason": "current() runs these checks again before anything is returned."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/frames/parent_source.lua",
+			"source": "if not ok then return nil end",
+			"original": "not ok",
+			"replacement": "false",
+			"reason": "A failed reader leaves an error text as root, which the next table check refuses alike."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/row_dialect.lua",
+			"source": "if type(index) ~= \"number\" or index % 1 ~= 0 or index < 1 then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "An index the second test would refuse also breaks the count or the row loop."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/row_dialect.lua",
+			"source": "if count ~= maximum then return nil end",
+			"original": "count ~= maximum",
+			"replacement": "false",
+			"reason": "A hole inside the count is a nil row, which the row loop refuses."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/row_dialect.lua",
+			"source": "active[list] = true",
+			"original": "active[list] = true",
+			"replacement": "do end",
+			"reason": "A cycle is also refused by the depth limit."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/row_dialect.lua",
+			"source": "active[list] = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A cycle is also refused by the depth limit."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/row_dialect.lua",
+			"source": "if title ~= nil and type(title) ~= \"string\" or label ~= nil and type(label) ~= \"string\"",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A wrong title or label becomes the label and is refused by the later label test."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/row_dialect.lua",
+			"source": "or fn ~= nil and type(fn) ~= \"function\" or action ~= nil and type(action) ~= \"function\"",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A wrong fn or action is refused by the alias comparison or the later action test."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/row_dialect.lua",
+			"source": "or submenu ~= nil and type(submenu) ~= \"table\" then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A wrong submenu is refused by the alias comparison or the later items test."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/row_order.lua",
+			"source": "local unlisted = #rule(name) + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Any rank above every listed one gives the same order."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/row_order.lua",
+			"source": "return left_rank < right_rank",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The ranks were just compared equal and returned, so less-than and less-or-equal agree."
 		}
 	]
 }
