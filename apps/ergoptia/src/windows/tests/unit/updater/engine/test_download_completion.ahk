@@ -323,6 +323,28 @@ _TDCO_Deadline() {
 }
 Test("updater download: a download that never ends is stopped at its deadline", _TDCO_Deadline)
 
+; The same deadline, seen by the timer that watches the download.
+_TDCO_WatchedDeadline() {
+	Set := [], Redraws := 0
+	UpdaterInstall_With(Check, [[NotifierSend, (*) => true], [_Updater_RebuildMenuSoon, (*) => Redraws += 1]])
+	Check(Install) {
+		global _UpdaterDownloadStartedTick, UPDATER_HTTP_DOWNLOAD_DEADLINE_MS
+		Worker := _TDCO_Started(Install)
+		_Updater_MonitorStagingWorker()
+		AssertEqual(0, Worker.Ended, "a download in time goes on")
+		_UpdaterDownloadStartedTick := A_TickCount - UPDATER_HTTP_DOWNLOAD_DEADLINE_MS
+		UpdaterDoubles_With([[SetTimer, (Fn, Period := 250) => Set.Push([Fn, Period])]], _Updater_MonitorStagingWorker)
+		AssertTrue(Worker.Ended > 0)
+		AssertEqual(1, Redraws, "the tray row leaves its « downloading » words")
+		Stopped := 0
+		for Timer in Set
+			Stopped += Timer[1] == _Updater_MonitorStagingWorker && Timer[2] == 0
+		AssertEqual(1, Stopped, "nothing is left to watch")
+		_TDCO_Free("a download past its deadline")
+	}
+}
+Test("updater download: the watch ends a download past its deadline", _TDCO_WatchedDeadline)
+
 ; The worker's last word can come after its deadline and before the monitor's.
 _TDCO_LateWord() {
 	SwapStand_With(Check)

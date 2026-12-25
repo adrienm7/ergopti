@@ -1794,10 +1794,8 @@ _Updater_BeginDownloadTransaction(Request, BoundarySuspended, Tag, AssetUrl, Exp
 		try LoggerWarn("Updater", "Download start cancelled before reservation because request policy changed.")
 	} else if Outcome.RecoveryBusy {
 		try LoggerWarn("Updater", "Update reservation refused while recovery or resource retirement is pending.")
-	} else if Outcome.DuplicateDownload {
-		try LoggerWarn("Updater", "Download reservation lost to a concurrent install request.")
 	} else {
-		try LoggerError("Updater", "Download reservation returned no terminal classification after START.")
+		try LoggerWarn("Updater", "Download reservation lost to a concurrent install request.")
 	}
 	return Outcome
 }
@@ -1935,8 +1933,6 @@ Updater_DownloadAndInstall(Release, Request := unset, IsSuspended := unset, Rebu
 		_Updater_NotifyInstallPhase("failed", "changelog_window.install_error_busy", InstallObserver)
 		return false
 	}
-	if !Reservation.Reserved
-		return false
 	StagingEpoch := Reservation.Epoch
 	if !_Updater_SelfUpdateEpochIsCurrent(StagingEpoch)
 		return false
@@ -2486,7 +2482,7 @@ _Updater_PollDownloadAsync(ExitCode, Stdout, Stderr, SwapScriptPath, NewExe, Cur
 		? FailureOwner["observation"]
 		: _Updater_ArtifactInstallObservation(_UpdaterDownloadArtifacts)
 	if !IsObject(Observation) {
-		_Updater_CancelSelfUpdateTransaction("Staging completion lacked its original install observation.", false, false, StagingEpoch)
+		_Updater_CancelSelfUpdateTransaction("Staging completion lacked its original install observation.", , , StagingEpoch)
 		return
 	}
 	if ExitCode == 0 && Stdout == "READY" {
@@ -2732,7 +2728,6 @@ _Updater_NewSwapOwner(TransactionId) {
 		"ProcessInfo", 0,
 		"Phase", "Starting",
 		"PhaseStartedTick", A_TickCount,
-		"FinalExitSignaled", false,
 		"ExitRetryCount", 0,
 		"InstallObservation", _Updater_CaptureInstallObservation())
 }
@@ -3281,18 +3276,17 @@ _Updater_RequestExitForIntent(TransactionId) {
 	; shutdown I/O.
 	PreviousCritical := Critical("On")
 	try {
-		InvocationPublished := _Updater_PublishExitInvocation(TransactionId, Owner)
-		if InvocationPublished {
+		if _Updater_PublishExitInvocation(TransactionId, Owner) {
 			LifecycleNoteExitRequester("the updater's swap")
+			; Ends this thread even when a shutdown gate refuses the exit.
 			ExitApp(0)
 		}
 	} finally {
 		_Updater_ClearExitInvocation(Owner)
 		Critical(PreviousCritical)
 	}
-	if !InvocationPublished
-		_Updater_FailSwapTransaction(TransactionId,
-			"the guarded updater ExitApp invocation could not be published")
+	_Updater_FailSwapTransaction(TransactionId,
+		"the guarded updater ExitApp invocation could not be published")
 }
 
 ; Called only from Ergopti_OnShutdown after every refusal gate has accepted the
@@ -3309,8 +3303,8 @@ _Updater_SignalFinalExitForIntent() {
 	try {
 		if (_Updater_ExitInvocationOwner() == Owner and _Updater_ExitIntentStillAuthorized(Owner)) {
 			Authorized := true
-			Signaled := Owner["FinalExitSignaled"] or _Updater_SetSwapEvent(Owner["FinalExitHandle"])
-			Owner["FinalExitSignaled"] := Signaled
+			; Signalled twice, the event says the same.
+			Signaled := _Updater_SetSwapEvent(Owner["FinalExitHandle"])
 		}
 	} finally {
 		Critical(PreviousCritical)

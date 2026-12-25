@@ -327,14 +327,15 @@ _TSWE_ExitRetries() {
 		_Updater_DeferExitIntentRetry()
 		AssertEqual(0, Owner["ExitRetryCount"], "the user's own exit is not asked again")
 		_Updater_PublishExitIntent(Owner["Id"], Owner)
-		Asked := 0
-		Gate(*) => (Asked += 1, Asked == 1 ? _Updater_DeferExitIntentRetry() : 0, 1)
+		Asked := 0, Codes := ""
+		Gate(Reason, Code) => (Asked += 1, Codes .= Code, Asked == 1 ? _Updater_DeferExitIntentRetry() : 0, 1)
 		OnExit(Gate, -1)
 		try {
 			SetTimer(() => _Updater_RequestExitForIntent(Owner["Id"]), -1)
 			SwapStand_Until(() => Asked == 2, "a refused exit is asked again")
 		} finally
 			OnExit(Gate, 0)
+		AssertEqual("00", Codes, "the driver ends well for its successor")
 		AssertEqual(1, Owner["ExitRetryCount"])
 		Owner["ExitRetryCount"] := 49
 		AssertTrue(_TSWE_Shutdown(Owner["Id"], () => (_Updater_DeferExitIntentRetry(), _Updater_ClearExitInvocation(0))))

@@ -59,7 +59,9 @@ _TILA_FeedLaunch() {
 	UpdaterInstall_With(Check, [[AssetSignature_AuthenticateFeedAsset, (Name, Tag, *) => (Asked.Push(Name . " " . Tag), Verified)],
 		[AssetSignature_AllowsInstall, (*) => (Asked.Push("api"), false)]])
 	Check(Install) {
-		AssertEqual(true, Updater_DownloadAndInstall({Tag: "v9.9.9", RawJson: "", FeedOnly: true}))
+		Click := _Updater_NewRequestContext("manual", false)
+		AssertEqual(true, Updater_DownloadAndInstall({Tag: "v9.9.9", RawJson: "", FeedOnly: true}, Click))
+		AssertTrue(_UpdaterDownloadRequest == Click, "the click that asked owns the download")
 		AssertEqual(1, Asked.Length, "the signature is checked once")
 		AssertEqual(_Updater_ReleaseAssetName() . " v9.9.9", Asked[1])
 		Given := Install.Workers[1].Environment

@@ -878,6 +878,7 @@ InstallSendNoOps()
 #Include unit/updater/engine/test_swap_cleanup.ahk
 #Include unit/updater/engine/test_swap_worker_owner.ahk
 #Include unit/updater/engine/test_swap_handles.ahk
+#Include unit/updater/engine/test_update_at_start.ahk
 #Include unit/updater/engine/test_swap_exit.ahk
 #Include unit/gestures/engine/actions/test_emit_actions.ahk
 #Include unit/gestures/engine/actions/test_terminal_chords.ahk

@@ -30,13 +30,14 @@ _TREX_AsksUntilAccepted() {
 		global _UpdaterRecoveryHandoffPending, _UpdaterRecoveryExitInvocation, UpdaterExit_Asker
 		AssertEqual(0, UpdaterExit_Asked(_Updater_RequestRecoveryHandoffExit), "nothing to hand over, no exit")
 		_UpdaterRecoveryHandoffPending := true, UpdaterExit_Asker := ""
-		Refuse(*) => (Asked.Push(_UpdaterRecoveryExitInvocation), 1)
-		Asked := []
+		Refuse(Reason, Code) => (Asked.Push(_UpdaterRecoveryExitInvocation), Codes.Push(Code), 1)
+		Asked := [], Codes := []
 		OnExit(Refuse, -1)
 		try {
 			SetTimer(_Updater_RecoveryReadySignalPoll, -1)
 			_TRHO_Until(() => Asked.Length == 2, "a refused exit is asked again")
 			AssertTrue(Asked[1], "the shutdown knows whose exit it is")
+			AssertEqual("0 0", Codes[1] . " " . Codes[2], "the recovery ends well")
 			AssertFalse(_UpdaterRecoveryExitInvocation, "a refused exit leaves no trace for the user's own exit")
 			AssertContains(UpdaterExit_Asker, "recovery")
 		} finally {
