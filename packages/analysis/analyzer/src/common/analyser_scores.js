@@ -1019,7 +1019,7 @@ var LAYOUT_ANALYSER_SCORES = (function () {
 				key = { r: ext.row, finger: fingerFor(ctx, hit.code, ext.finger), base: ext.base };
 			} else continue;
 			const w = model.weights;
-			key.hand = key.finger > 5 ? 1 : 0;
+			key.hand = handOf(key.finger);
 			key.penalty =
 				w.hand * model.hand_penalty[key.hand === 0 ? 'left' : 'right'] +
 				w.row * model.row_penalty[key.r] +
