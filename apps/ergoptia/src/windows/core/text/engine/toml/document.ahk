@@ -1375,8 +1375,6 @@ TOML_BuildConfigDocumentCandidate(Source, Updates, Prefixes, ExpectedSnapshot :=
 	; Appending a root dotted row after a header would silently change its owner.
 	Headers := [], RecordIndex := 0, HeaderSource := ""
 	for PhysicalRecord in Physical {
-		if PhysicalRecord.Kind == "opaque"
-			throw ValueError("Cannot retain an unclassified configuration source record")
 		if PhysicalRecord.Kind == "header" {
 			Parts := _TOML_ConfigPath(PhysicalRecord.Section)
 			if _TOML_ConfigPathDropped(Parts, Dropped)
@@ -1836,7 +1834,7 @@ _TOML_AdmitInlineTerminatorParent(Source, Document, Physical, Before, After, Can
 			&& TOML_SameValue(_TOML_WithoutNamespaces(NewProjection, InlineRoots),
 				_TOML_WithoutNamespaces(OldProjection, InlineRoots))
 		return Map("content", Source, "preserve_source", true)
-	InlineSource := SubStr(Source, 1, 1) == Chr(0xFEFF) ? Chr(0xFEFF) : ""
+	InlineSource := ""
 	for ParentRow in Physical {
 		ParentParts := ParentRow.Kind == "assignment" && ParentRow.Section == ""
 			? TOML_ParseKeyPath(ParentRow.Key) : []
