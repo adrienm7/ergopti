@@ -159,3 +159,195 @@ cut = ""
 [[scrub.rules]]
 marker = "«"
 cut = ""
+
+# Windows: typed or inserted text, triggers and selections.
+[[scrub.rules]]
+marker = "Synthetic payload '"
+cut = ""
+
+[[scrub.rules]]
+marker = "[LLM] Synthetic "
+cut = ""
+
+[[scrub.rules]]
+marker = "HSE.Dispatch detail: "
+cut = ""
+
+[[scrub.rules]]
+marker = "ActivateHotstrings: committing '"
+cut = ""
+
+[[scrub.rules]]
+marker = "could not open '"
+cut = ""
+
+[[scrub.rules]]
+marker = "Could not open '"
+cut = ""
+
+[[scrub.rules]]
+marker = "The notice for '"
+cut = ""
+
+# macOS: previews, predictions, model answers and the selection.
+[[scrub.rules]]
+marker = "Hotstring '"
+cut = ""
+
+[[scrub.rules]]
+marker = "Applying prediction #"
+cut = ""
+
+[[scrub.rules]]
+marker = "RAW ("
+cut = " -> "
+
+[[scrub.rules]]
+marker = "STREAM_DONE ("
+cut = " -> "
+
+[[scrub.rules]]
+marker = "SSE line: "
+cut = ""
+
+[[scrub.rules]]
+marker = "prédiction ignorée"
+cut = " → "
+
+[[scrub.rules]]
+marker = "Opened the selected path '"
+cut = ""
+
+[[scrub.rules]]
+marker = "LLM bridge initialized (buffer: "
+cut = ""
+
+[[scrub.rules]]
+marker = "MLX server: "
+cut = ""
+
+[[scrub.rules]]
+marker = "MTPLX server ["
+cut = ""
+
+# Provider answers to a failed request can quote what was sent.
+[[scrub.rules]]
+marker = "server_msg="
+cut = ""
+
+[[scrub.rules]]
+marker = "' failed in "
+cut = " ("
+
+[[scrub.rules]]
+marker = "Backboard assistant creation failed: "
+cut = ""
+
+# The collision report names personal triggers; the two counts stay.
+[[scrub.rules]]
+marker = "Hotstring collisions: "
+cut = "; "
+
+# Window titles and notices the desktop could not show.
+[[scrub.rules]]
+marker = "Window '"
+cut = ""
+
+[[scrub.rules]]
+marker = "wmctrl -lp line ignored: "
+cut = ""
+
+[[scrub.rules]]
+marker = "[notification] "
+cut = ""
+
+# Single typed keys written by earlier versions.
+[[scrub.rules]]
+marker = "# roll: last sent '"
+cut = ""
+
+[[scrub.rules]]
+marker = "Script shortcut key after '"
+cut = ""
+
+[[scrub.rules]]
+marker = "wrap key="
+cut = ""
+
+[[scrub.rules]]
+marker = "Invalid active wrap pair for key "
+cut = ""
+
+# Text typed into a settings dialog.
+[[scrub.rules]]
+marker = "Typed value '"
+cut = ""
+
+[[scrub.rules]]
+marker = "Typed delay '"
+cut = ""
+
+[[scrub.rules]]
+marker = "Invalid idle delay '"
+cut = ""
+
+[[scrub.rules]]
+marker = "Invalid Backspace undo window '"
+cut = ""
+
+[[scrub.rules]]
+marker = "Invalid idle reset '"
+cut = ""
+
+[[scrub.rules]]
+marker = "Invalid Backspace restore window '"
+cut = ""
+
+[[scrub.rules]]
+marker = "set_mlx_port: invalid input '"
+cut = ""
+
+[[scrub.rules]]
+marker = "Delay input dialog: "
+cut = ""
+
+[[scrub.rules]]
+marker = "Sticky delay input: "
+cut = ""
+
+[[scrub.rules]]
+marker = "Simultaneous threshold input: "
+cut = ""
+
+# Applications, folders and files the user picked.
+[[scrub.rules]]
+marker = "Opened the application '"
+cut = ""
+
+[[scrub.rules]]
+marker = "The application '"
+cut = ""
+
+[[scrub.rules]]
+marker = "Open application "
+cut = ""
+
+[[scrub.rules]]
+marker = "open_app refused an invalid application '"
+cut = ""
+
+[[scrub.rules]]
+marker = "Terminal opened in '"
+cut = ""
+
+[[scrub.rules]]
+marker = "terminal could not be opened in '"
+cut = ""
+
+[[scrub.rules]]
+marker = "text file '"
+cut = ""
+
+[[scrub.rules]]
+marker = "new text files are taken in '"
+cut = ""

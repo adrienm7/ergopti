@@ -362,6 +362,410 @@
 			"secrets": ["ŵ"]
 		},
 		{
+			"name": "withholds what follows Synthetic payload '",
+			"input": [
+				"2026-11-25 10:00:00:000 [DEBUG] [HotstringBuffers] Synthetic payload 'bonjour inventé' moved the caret — both buffers reset."
+			],
+			"expected": [
+				"2026-11-25 10:00:00:000 [DEBUG] [HotstringBuffers] Synthetic payload '<text withheld>"
+			],
+			"secrets": ["bonjour inventé"]
+		},
+		{
+			"name": "withholds what follows [LLM] Synthetic",
+			"input": [
+				"2026-11-25 10:00:00:000 [DEBUG] [LLM] Synthetic poire inventée: AI typing context dropped (unknown edit)."
+			],
+			"expected": ["2026-11-25 10:00:00:000 [DEBUG] [LLM] Synthetic <text withheld>"],
+			"secrets": ["poire inventée"]
+		},
+		{
+			"name": "withholds what follows HSE.Dispatch detail:",
+			"input": ["2026-11-25 10:00:00:000 [DEBUG] [HotPath] Slow HSE.Dispatch detail: zqkx."],
+			"expected": [
+				"2026-11-25 10:00:00:000 [DEBUG] [HotPath] Slow HSE.Dispatch detail: <text withheld>"
+			],
+			"secrets": ["zqkx"]
+		},
+		{
+			"name": "withholds what follows ActivateHotstrings: committing '",
+			"input": [
+				"2026-11-25 10:00:00:000 [DEBUG] [Hotstrings] ActivateHotstrings: committing 'zqkx' failed: boom"
+			],
+			"expected": [
+				"2026-11-25 10:00:00:000 [DEBUG] [Hotstrings] ActivateHotstrings: committing '<text withheld>"
+			],
+			"secrets": ["zqkx"]
+		},
+		{
+			"name": "withholds what follows could not open '",
+			"input": [
+				"2026-11-25 10:00:00:000 [DEBUG] [gestures] open_file_manager could not open 'C:\\Utilisateurs\\Inventé': boom"
+			],
+			"expected": [
+				"2026-11-25 10:00:00:000 [DEBUG] [gestures] open_file_manager could not open '<text withheld>"
+			],
+			"secrets": ["Inventé"]
+		},
+		{
+			"name": "withholds what follows Could not open '",
+			"input": [
+				"2026-11-25 10:00:00:000 [DEBUG] [Search] Could not open 'https://exemple.invalid/secret': refused."
+			],
+			"expected": ["2026-11-25 10:00:00:000 [DEBUG] [Search] Could not open '<text withheld>"],
+			"secrets": ["exemple.invalid/secret"]
+		},
+		{
+			"name": "withholds what follows The notice for '",
+			"input": [
+				"2026-11-25 10:00:00:000 [DEBUG] [Search] The notice for 'https://exemple.invalid/secret' could not be shown: boom."
+			],
+			"expected": ["2026-11-25 10:00:00:000 [DEBUG] [Search] The notice for '<text withheld>"],
+			"secrets": ["exemple.invalid/secret"]
+		},
+		{
+			"name": "withholds what follows Hotstring '",
+			"input": [
+				"2026-11-25 10:00:00:000 [DEBUG] [llm] Hotstring 'zqkx' → 'une adresse inventée' [star]."
+			],
+			"expected": ["2026-11-25 10:00:00:000 [DEBUG] [llm] Hotstring '<text withheld>"],
+			"secrets": ["zqkx", "une adresse inventée"]
+		},
+		{
+			"name": "withholds what follows Applying prediction #",
+			"input": [
+				"2026-11-25 10:00:00:000 [DEBUG] [llm] Applying prediction #1: 'kiwi inventé' (0 deletion(s))."
+			],
+			"expected": ["2026-11-25 10:00:00:000 [DEBUG] [llm] Applying prediction #<text withheld>"],
+			"secrets": ["kiwi inventé"]
+		},
+		{
+			"name": "withholds what follows RAW (",
+			"input": [
+				"2026-11-25 10:00:00:000 [DEBUG] [mlx] [m] #1 RAW (12ms, 9 chars) -> figue inventée"
+			],
+			"expected": [
+				"2026-11-25 10:00:00:000 [DEBUG] [mlx] [m] #1 RAW (12ms, 9 chars) -> <text withheld>"
+			],
+			"secrets": ["figue inventée"]
+		},
+		{
+			"name": "withholds what follows STREAM_DONE (",
+			"input": [
+				"2026-11-25 10:00:00:000 [DEBUG] [ollama] [m] #1 STREAM_DONE (12ms) -> datte inventée"
+			],
+			"expected": [
+				"2026-11-25 10:00:00:000 [DEBUG] [ollama] [m] #1 STREAM_DONE (12ms) -> <text withheld>"
+			],
+			"secrets": ["datte inventée"]
+		},
+		{
+			"name": "withholds what follows SSE line:",
+			"input": ["2026-11-25 10:00:00:000 [DEBUG] [mlx] [m] #1 SSE line: 'data: noix inventée'"],
+			"expected": ["2026-11-25 10:00:00:000 [DEBUG] [mlx] [m] #1 SSE line: <text withheld>"],
+			"secrets": ["noix inventée"]
+		},
+		{
+			"name": "withholds what follows prédiction ignorée",
+			"input": [
+				"2026-11-25 10:00:00:000 [DEBUG] [llm] Déduplication: prédiction ignorée (doublon exact) → mangue inventée"
+			],
+			"expected": [
+				"2026-11-25 10:00:00:000 [DEBUG] [llm] Déduplication: prédiction ignorée (doublon exact) → <text withheld>"
+			],
+			"secrets": ["mangue inventée"]
+		},
+		{
+			"name": "withholds what follows Opened the selected path '",
+			"input": [
+				"2026-11-25 10:00:00:000 [DEBUG] [apps] Opened the selected path '/Users/inventé/secret'."
+			],
+			"expected": [
+				"2026-11-25 10:00:00:000 [DEBUG] [apps] Opened the selected path '<text withheld>"
+			],
+			"secrets": ["inventé/secret"]
+		},
+		{
+			"name": "withholds what follows LLM bridge initialized (buffer:",
+			"input": [
+				"2026-11-25 10:00:00:000 [DEBUG] [llm] LLM bridge initialized (buffer: 'pêche inventée', 3 mapping(s))."
+			],
+			"expected": [
+				"2026-11-25 10:00:00:000 [DEBUG] [llm] LLM bridge initialized (buffer: <text withheld>"
+			],
+			"secrets": ["pêche inventée"]
+		},
+		{
+			"name": "withholds what follows MLX server:",
+			"input": ["2026-11-25 10:00:00:000 [DEBUG] [mlx] MLX server: prompt: litchi inventé"],
+			"expected": ["2026-11-25 10:00:00:000 [DEBUG] [mlx] MLX server: <text withheld>"],
+			"secrets": ["litchi inventé"]
+		},
+		{
+			"name": "withholds what follows MTPLX server [",
+			"input": [
+				"2026-11-25 10:00:00:000 [DEBUG] [mtplx] MTPLX server [8080]: prompt: coing inventé"
+			],
+			"expected": ["2026-11-25 10:00:00:000 [DEBUG] [mtplx] MTPLX server [<text withheld>"],
+			"secrets": ["coing inventé"]
+		},
+		{
+			"name": "withholds what follows server_msg=",
+			"input": [
+				"2026-11-25 10:00:00:000 [DEBUG] [LLM.remote] curl terminal failure server_msg=cassis inventé."
+			],
+			"expected": [
+				"2026-11-25 10:00:00:000 [DEBUG] [LLM.remote] curl terminal failure server_msg=<text withheld>"
+			],
+			"secrets": ["cassis inventé"]
+		},
+		{
+			"name": "withholds what follows ' failed in",
+			"input": [
+				"2026-11-25 10:00:00:000 [DEBUG] [remote] Chat request to provider 'p' failed in 12ms: HTTP 400 (cassis inventé)."
+			],
+			"expected": [
+				"2026-11-25 10:00:00:000 [DEBUG] [remote] Chat request to provider 'p' failed in 12ms: HTTP 400 (<text withheld>"
+			],
+			"secrets": ["cassis inventé"]
+		},
+		{
+			"name": "withholds what follows Backboard assistant creation failed:",
+			"input": [
+				"2026-11-25 10:00:00:000 [DEBUG] [remote] Backboard assistant creation failed: HTTP 400 (cassis inventé)."
+			],
+			"expected": [
+				"2026-11-25 10:00:00:000 [DEBUG] [remote] Backboard assistant creation failed: <text withheld>"
+			],
+			"secrets": ["cassis inventé"]
+		},
+		{
+			"name": "withholds what follows Hotstring collisions:",
+			"input": [
+				"2026-11-25 10:00:00:000 [DEBUG] [keymap] Hotstring collisions: 1 overridden, 0 masked; 'zqkx' a wins over b (order)"
+			],
+			"expected": [
+				"2026-11-25 10:00:00:000 [DEBUG] [keymap] Hotstring collisions: 1 overridden, 0 masked; <text withheld>"
+			],
+			"secrets": ["zqkx"]
+		},
+		{
+			"name": "withholds what follows Window '",
+			"input": [
+				"2026-11-25 10:00:00:000 [DEBUG] [keymap] Window 'Budget inventé.ods' ignored (exact match)."
+			],
+			"expected": ["2026-11-25 10:00:00:000 [DEBUG] [keymap] Window '<text withheld>"],
+			"secrets": ["Budget inventé"]
+		},
+		{
+			"name": "withholds what follows wmctrl -lp line ignored:",
+			"input": [
+				"2026-11-25 10:00:00:000 [DEBUG] [window] Unexpected wmctrl -lp line ignored: '0x1 bad Budget inventé'."
+			],
+			"expected": [
+				"2026-11-25 10:00:00:000 [DEBUG] [window] Unexpected wmctrl -lp line ignored: <text withheld>"
+			],
+			"secrets": ["Budget inventé"]
+		},
+		{
+			"name": "withholds what follows [notification]",
+			"input": ["2026-11-25 10:00:00:000 [DEBUG] [notification] Ergopti: groseille inventée"],
+			"expected": ["2026-11-25 10:00:00:000 [DEBUG] [notification] <text withheld>"],
+			"secrets": ["groseille inventée"]
+		},
+		{
+			"name": "withholds what follows # roll: last sent '",
+			"input": [
+				"2026-11-25 10:00:00:000 [DEBUG] [Rolls] # roll: last sent 'ŵ', prior hotkey 'x' 1 ms ago, delay 1 s, section 'a'."
+			],
+			"expected": ["2026-11-25 10:00:00:000 [DEBUG] [Rolls] # roll: last sent '<text withheld>"],
+			"secrets": ["ŵ"]
+		},
+		{
+			"name": "withholds what follows Script shortcut key after '",
+			"input": [
+				"2026-11-25 10:00:00:000 [DEBUG] [ScriptAltGr] Script shortcut key after 'ŵ': not right after AltGr, typed as text."
+			],
+			"expected": [
+				"2026-11-25 10:00:00:000 [DEBUG] [ScriptAltGr] Script shortcut key after '<text withheld>"
+			],
+			"secrets": ["ŵ"]
+		},
+		{
+			"name": "withholds what follows wrap key=",
+			"input": [
+				"2026-11-25 10:00:00:000 [DEBUG] [actions] wrap key=\"ŵ\" alt=false match=false sel=false => pass"
+			],
+			"expected": ["2026-11-25 10:00:00:000 [DEBUG] [actions] wrap key=<text withheld>"],
+			"secrets": ["ŵ"]
+		},
+		{
+			"name": "withholds what follows Invalid active wrap pair for key",
+			"input": [
+				"2026-11-25 10:00:00:000 [DEBUG] [actions] Invalid active wrap pair for key \"ŵ\"."
+			],
+			"expected": [
+				"2026-11-25 10:00:00:000 [DEBUG] [actions] Invalid active wrap pair for key <text withheld>"
+			],
+			"secrets": ["ŵ"]
+		},
+		{
+			"name": "withholds what follows Typed value '",
+			"input": [
+				"2026-11-25 10:00:00:000 [DEBUG] [taphold] Typed value 'mirabelle' for a refused (b)."
+			],
+			"expected": ["2026-11-25 10:00:00:000 [DEBUG] [taphold] Typed value '<text withheld>"],
+			"secrets": ["mirabelle"]
+		},
+		{
+			"name": "withholds what follows Typed delay '",
+			"input": [
+				"2026-11-25 10:00:00:000 [DEBUG] [menu] Typed delay 'mirabelle' for a refused (b)."
+			],
+			"expected": ["2026-11-25 10:00:00:000 [DEBUG] [menu] Typed delay '<text withheld>"],
+			"secrets": ["mirabelle"]
+		},
+		{
+			"name": "withholds what follows Invalid idle delay '",
+			"input": ["2026-11-25 10:00:00:000 [DEBUG] [menu] Invalid idle delay 'mirabelle' ignored."],
+			"expected": ["2026-11-25 10:00:00:000 [DEBUG] [menu] Invalid idle delay '<text withheld>"],
+			"secrets": ["mirabelle"]
+		},
+		{
+			"name": "withholds what follows Invalid Backspace undo window '",
+			"input": [
+				"2026-11-25 10:00:00:000 [DEBUG] [menu] Invalid Backspace undo window 'mirabelle' ignored."
+			],
+			"expected": [
+				"2026-11-25 10:00:00:000 [DEBUG] [menu] Invalid Backspace undo window '<text withheld>"
+			],
+			"secrets": ["mirabelle"]
+		},
+		{
+			"name": "withholds what follows Invalid idle reset '",
+			"input": ["2026-11-25 10:00:00:000 [DEBUG] [menu] Invalid idle reset 'mirabelle' ignored."],
+			"expected": ["2026-11-25 10:00:00:000 [DEBUG] [menu] Invalid idle reset '<text withheld>"],
+			"secrets": ["mirabelle"]
+		},
+		{
+			"name": "withholds what follows Invalid Backspace restore window '",
+			"input": [
+				"2026-11-25 10:00:00:000 [DEBUG] [menu] Invalid Backspace restore window 'mirabelle' ignored."
+			],
+			"expected": [
+				"2026-11-25 10:00:00:000 [DEBUG] [menu] Invalid Backspace restore window '<text withheld>"
+			],
+			"secrets": ["mirabelle"]
+		},
+		{
+			"name": "withholds what follows set_mlx_port: invalid input '",
+			"input": [
+				"2026-11-25 10:00:00:000 [DEBUG] [menu] set_mlx_port: invalid input 'mirabelle' (expected an integer 1-9)."
+			],
+			"expected": [
+				"2026-11-25 10:00:00:000 [DEBUG] [menu] set_mlx_port: invalid input '<text withheld>"
+			],
+			"secrets": ["mirabelle"]
+		},
+		{
+			"name": "withholds what follows Delay input dialog:",
+			"input": [
+				"2026-11-25 10:00:00:000 [DEBUG] [taphold] Delay input dialog: ok=true result={ \"OK\", \"mirabelle\" }."
+			],
+			"expected": ["2026-11-25 10:00:00:000 [DEBUG] [taphold] Delay input dialog: <text withheld>"],
+			"secrets": ["mirabelle"]
+		},
+		{
+			"name": "withholds what follows Sticky delay input:",
+			"input": [
+				"2026-11-25 10:00:00:000 [DEBUG] [taphold] Sticky delay input: ok=true result={ \"OK\", \"mirabelle\" }."
+			],
+			"expected": ["2026-11-25 10:00:00:000 [DEBUG] [taphold] Sticky delay input: <text withheld>"],
+			"secrets": ["mirabelle"]
+		},
+		{
+			"name": "withholds what follows Simultaneous threshold input:",
+			"input": [
+				"2026-11-25 10:00:00:000 [DEBUG] [taphold] Simultaneous threshold input: ok=true result={ \"OK\", \"mirabelle\" }."
+			],
+			"expected": [
+				"2026-11-25 10:00:00:000 [DEBUG] [taphold] Simultaneous threshold input: <text withheld>"
+			],
+			"secrets": ["mirabelle"]
+		},
+		{
+			"name": "withholds what follows Opened the application '",
+			"input": [
+				"2026-11-25 10:00:00:000 [DEBUG] [gestures] Opened the application 'Carnet inventé'."
+			],
+			"expected": [
+				"2026-11-25 10:00:00:000 [DEBUG] [gestures] Opened the application '<text withheld>"
+			],
+			"secrets": ["Carnet inventé"]
+		},
+		{
+			"name": "withholds what follows The application '",
+			"input": [
+				"2026-11-25 10:00:00:000 [DEBUG] [gestures] The application 'Carnet inventé' could not be opened: boom"
+			],
+			"expected": ["2026-11-25 10:00:00:000 [DEBUG] [gestures] The application '<text withheld>"],
+			"secrets": ["Carnet inventé"]
+		},
+		{
+			"name": "withholds what follows Open application",
+			"input": ["2026-11-25 10:00:00:000 [DEBUG] [gestures] Open application Carnet inventé…"],
+			"expected": ["2026-11-25 10:00:00:000 [DEBUG] [gestures] Open application <text withheld>"],
+			"secrets": ["Carnet inventé"]
+		},
+		{
+			"name": "withholds what follows open_app refused an invalid application '",
+			"input": [
+				"2026-11-25 10:00:00:000 [DEBUG] [gestures] open_app refused an invalid application 'Carnet inventé'."
+			],
+			"expected": [
+				"2026-11-25 10:00:00:000 [DEBUG] [gestures] open_app refused an invalid application '<text withheld>"
+			],
+			"secrets": ["Carnet inventé"]
+		},
+		{
+			"name": "withholds what follows Terminal opened in '",
+			"input": ["2026-11-25 10:00:00:000 [DEBUG] [gestures] Terminal opened in 'C:\\Inventé'."],
+			"expected": [
+				"2026-11-25 10:00:00:000 [DEBUG] [gestures] Terminal opened in '<text withheld>"
+			],
+			"secrets": ["Inventé"]
+		},
+		{
+			"name": "withholds what follows terminal could not be opened in '",
+			"input": [
+				"2026-11-25 10:00:00:000 [DEBUG] [gestures] The terminal could not be opened in 'C:\\Inventé': boom"
+			],
+			"expected": [
+				"2026-11-25 10:00:00:000 [DEBUG] [gestures] The terminal could not be opened in '<text withheld>"
+			],
+			"secrets": ["Inventé"]
+		},
+		{
+			"name": "withholds what follows text file '",
+			"input": [
+				"2026-11-25 10:00:00:000 [DEBUG] [gestures] Created the text file 'C:\\Inventé\\a.txt'."
+			],
+			"expected": [
+				"2026-11-25 10:00:00:000 [DEBUG] [gestures] Created the text file '<text withheld>"
+			],
+			"secrets": ["Inventé"]
+		},
+		{
+			"name": "withholds what follows new text files are taken in '",
+			"input": [
+				"2026-11-25 10:00:00:000 [DEBUG] [gestures] All 9 new text files are taken in 'C:\\Inventé\\'."
+			],
+			"expected": [
+				"2026-11-25 10:00:00:000 [DEBUG] [gestures] All 9 new text files are taken in '<text withheld>"
+			],
+			"secrets": ["Inventé"]
+		},
+		{
 			"name": "a macOS crash report keeps no typed text of its log tail",
 			"input": [
 				"{",
