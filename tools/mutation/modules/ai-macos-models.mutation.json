@@ -5683,34 +5683,6 @@
 		},
 		{
 			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
-			"source": "m_table = m",
-			"original": "m_table = m",
-			"replacement": "do end",
-			"reason": "The window sizes table is built and never read, so its source and its unit label change nothing."
-		},
-		{
-			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
-			"source": "if m_table then",
-			"original": "m_table",
-			"replacement": "false",
-			"reason": "The window sizes table is built and never read, so its source and its unit label change nothing."
-		},
-		{
-			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
-			"source": "ui_sizes = {",
-			"original": "ui_sizes = {\n\t\t\t\t\tdl     = hw.download_gb and (hw.download_gb .. \" Go\"),\n\t\t\t\t\tparams = m_table.parameters and m_table.parameters.total\n\t\t\t\t}",
-			"replacement": "do end",
-			"reason": "The window sizes table is built and never read, so its source and its unit label change nothing."
-		},
-		{
-			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
-			"source": "dl     = hw.download_gb and (hw.download_gb .. \" Go\"),",
-			"original": "\" Go\"",
-			"replacement": "\"\"",
-			"reason": "The window sizes table is built and never read, so its source and its unit label change nothing."
-		},
-		{
-			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
 			"source": "local clean_repo = repo:gsub(\"[%c%s]\", \"\")",
 			"original": "\"[%c%s]\"",
 			"replacement": "\"\"",
