@@ -2,12 +2,12 @@
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
 		"files": 4192,
-		"total": 18447,
-		"complex_function": 3170,
+		"total": 18436,
+		"complex_function": 3167,
 		"dead_export": 853,
 		"long_function": 4940,
-		"duplicate_block": 3369,
-		"long_file": 5797,
+		"duplicate_block": 3363,
+		"long_file": 5795,
 		"import_cycle": 318
 	},
 	"files": {
@@ -12603,7 +12603,7 @@
 		"packages/services/ai/src/macos/engine/bridge.lua": {
 			"complex_function": 5,
 			"import_cycle": 1,
-			"long_file": 20,
+			"long_file": 19,
 			"long_function": 3
 		},
 		"packages/services/ai/src/macos/engine/init.lua": {
@@ -12621,8 +12621,8 @@
 		},
 		"packages/services/ai/src/macos/engine/local_servers/mlx_deps_checker.lua": {
 			"complex_function": 4,
-			"duplicate_block": 8,
-			"long_file": 12,
+			"duplicate_block": 5,
+			"long_file": 11,
 			"long_function": 4
 		},
 		"packages/services/ai/src/macos/engine/local_servers/warmup_controller.lua": {
@@ -12630,8 +12630,8 @@
 			"long_function": 1
 		},
 		"packages/services/ai/src/macos/engine/ollama/deps_checker.lua": {
-			"complex_function": 6,
-			"duplicate_block": 8,
+			"complex_function": 4,
+			"duplicate_block": 5,
 			"long_file": 8,
 			"long_function": 2
 		},
@@ -12646,7 +12646,7 @@
 			"long_function": 1
 		},
 		"packages/services/ai/src/macos/engine/prediction/engine.lua": {
-			"complex_function": 9,
+			"complex_function": 8,
 			"duplicate_block": 2,
 			"long_file": 30,
 			"long_function": 7
