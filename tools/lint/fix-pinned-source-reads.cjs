@@ -150,12 +150,13 @@ function selectorCandidates(body) {
  * Uniqueness is the whole safety argument: read_driver_source concatenates every
  * file containing the symbol, so a selector matching two files changes what the
  * calling test is actually asserting about.
- * @param {{folder: string, sources: {file: string, body: string}[]}} driver - The driver.
+ * @param {{folder: string, sources: {file: string, body: string}[]|null}} driver - The driver.
  * @param {string} relTarget - Driver-relative path of the module, e.g. "core/logger/engine/logger.lua".
  * @returns {string|null} A proven-unique selector, or null when none exists.
  */
 function uniqueSelectorFor(driver, relTarget) {
-	const { sources } = driver;
+	// Read once, and only when a test holds a read to convert.
+	const sources = (driver.sources ??= productionSources(driver.folder));
 	const entry = sources.find((s) => s.file === fileOf(driver, relTarget));
 	if (!entry) return null;
 
@@ -410,7 +411,7 @@ function main(argv = process.argv, root = REPO_ROOT) {
 	const all = argv.includes('--all');
 	const folder = path.join(root, rel('ergoptia.macos'));
 	const targets = testFiles(root, folder, all);
-	const driver = { folder, sources: targets.length ? productionSources(folder) : [] };
+	const driver = { folder, sources: null };
 
 	let totalConverted = 0;
 	const offenders = [];
