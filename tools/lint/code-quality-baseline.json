@@ -2,12 +2,12 @@
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
 		"files": 4192,
-		"total": 18428,
-		"complex_function": 3163,
+		"total": 18426,
+		"complex_function": 3162,
 		"dead_export": 853,
 		"long_function": 4938,
 		"duplicate_block": 3363,
-		"long_file": 5793,
+		"long_file": 5792,
 		"import_cycle": 318
 	},
 	"files": {
@@ -12601,7 +12601,7 @@
 			"complex_function": 1
 		},
 		"packages/services/ai/src/macos/engine/bridge.lua": {
-			"complex_function": 5,
+			"complex_function": 4,
 			"import_cycle": 1,
 			"long_file": 19,
 			"long_function": 3
@@ -12632,7 +12632,7 @@
 		"packages/services/ai/src/macos/engine/ollama/deps_checker.lua": {
 			"complex_function": 4,
 			"duplicate_block": 5,
-			"long_file": 8,
+			"long_file": 7,
 			"long_function": 2
 		},
 		"packages/services/ai/src/macos/engine/ollama/local_model_offer.lua": {
