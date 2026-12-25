@@ -66,11 +66,11 @@ final class OwnedRuntimeCoreServiceOwner {
 	}
 	private static func acquireOriginalNamespace(lifecycle: OwnedRuntimeServiceLifecycleLock, provisionParent: OwnedRuntimeCoreProvisionOwner?,
 		site: OwnedRuntimeCoreSite) -> OwnedRuntimeCoreServiceOwner? {
+		var completed = false; defer { if !completed && provisionParent == nil { _ = lifecycle.retire() } }
 		let helperSite = site.helper
 		guard !Thread.isMainThread, helperSite.isAdministratorHelper(), let publisher = helperSite.publisher() else { return nil }
 		let leaf = publisher.leaf
 		guard let principal = helperSite.principal(signedBy: publisher), lifecycle.current() else { return nil }
-		var completed = false; defer { if !completed && provisionParent == nil { _ = lifecycle.retire() } }
 		do {
 			let helper = try helperSite.tree(helperSite.surroundings.bundle())
 			let runtime = try helperSite.tree(helperSite.runtime)

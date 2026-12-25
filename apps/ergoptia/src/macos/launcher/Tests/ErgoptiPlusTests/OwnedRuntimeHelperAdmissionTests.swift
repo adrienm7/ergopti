@@ -59,6 +59,10 @@ final class OwnedRuntimeHelperAdmissionTests: XCTestCase {
 	func testOnlyTheStagedHelperProvisions() throws {
 		try assertRefusesStrangers({ try offMainThread { OwnedRuntimeCoreProvisionOwner.acquire(self.fixture.site) != nil } }, prepare: { try self.fixture.writeInstalled() })
 	}
+	func testOnlyTheStagedHelperHoldsTheRunningCore() throws {
+		try assertRefusesStrangers({ try offMainThread { OwnedRuntimeCoreServiceOwner.acquire(self.fixture.site) != nil } },
+								   prepare: { try self.fixture.writeInstalled(); try self.fixture.startCore() })
+	}
 
 	func testTheHelpersOwnersNeverBlockTheMainThread() throws {
 		try fixture.writeInstalled(); try fixture.startCore()
