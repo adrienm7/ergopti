@@ -150,6 +150,8 @@ return {
 	"tests.unit.core.process.test_program_provider_ports",
 	"tests.unit.core.process.test_program_runner",
 	"tests.unit.core.process.test_runner_claims",
+	"tests.unit.core.process.test_shell_runner_async_answers",
+	"tests.unit.core.process.test_shell_runner_commands",
 	"tests.unit.core.process.test_sqlite_process_worker",
 	"tests.unit.core.text.engine.test_gvariant_string",
 	"tests.unit.core.text.engine.test_gvariant_typed_text",
