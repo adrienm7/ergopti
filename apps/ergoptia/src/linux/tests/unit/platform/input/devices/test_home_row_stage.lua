@@ -87,6 +87,16 @@ helpers.describe("home row stage: a letter", function()
 		helpers.assert_eq(world.stage.take(release.event, KEYBOARD, 99, A), false)
 	end)
 
+	helpers.it("is forgotten once it is typed", function()
+		local world = new_stage()
+		local seen = setmetatable({}, { __mode = "k" })
+		seen[select(2, world.take(A, DOWN, 10))] = true
+		seen[select(2, world.take(A, UP, 60))] = true
+		world.sent = {}
+		collectgarbage(); collectgarbage()
+		helpers.assert_nil(next(seen), "a keyboard sends events all day long")
+	end)
+
 	helpers.it("no home row key passes on, and nothing keeps its origin", function()
 		local world = new_stage()
 		local taken, event = world.take(X, DOWN, 10)
