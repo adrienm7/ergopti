@@ -815,11 +815,11 @@ end
 local function complete_local_state(snapshot)
 	local started = hs.timer.absoluteTime()
 	local steps, sections = M.local_state_steps(snapshot)
-	local failures = {}
+	local failed = false
 	for index, step in ipairs(steps) do
 		local ok, err = pcall(step)
 		if not ok then
-			failures[#failures + 1] = tostring(err):match("^[^\n]*")
+			failed = true
 			Logger.error(LOG, "Local state step %d raised: %s.", index, tostring(err))
 		end
 	end
@@ -827,7 +827,7 @@ local function complete_local_state(snapshot)
 		for key, value in pairs(values) do snapshot.sections[id][key] = value end
 	end
 	snapshot.probes.local_state = {
-		state   = #failures == 0 and "ok" or "error",
+		state   = failed and "error" or "ok",
 		cleanup = "settled",
 		ms      = math.floor((hs.timer.absoluteTime() - started) / 1e6 + 0.5),
 	}
