@@ -7,6 +7,7 @@
 --- ==============================================================================
 
 return {
+	"tests.unit.ai.engine.runtime.test_runtime_repair_retired_mutation",
 	"tests.unit.ai.engine.ollama.test_archive_installer_lifetime_mutation",
 	"tests.unit.ai.engine.local_servers.test_remaining_edges_mutation",
 	"tests.unit.ai.engine.runtime.test_runtime_repair_withdrawals_mutation",
