@@ -480,8 +480,10 @@ class CurlAsyncRequest {
 			Input .= ',"Bypass":' . JsonStringLiteral(Settings["bypass"]) . '}'
 		}
 		Input .= '}'
-		if !this._ManagedIsLive()
-			return this.Abort()
+		if !this._ManagedIsLive() {
+			this.Abort()
+			return false
+		}
 		if !FSWrite(this.ManagedCapture["TmpFile"], Input)
 			throw Error("The exact managed request input could not be staged.")
 		if !this._ManagedIsLive() {
@@ -740,8 +742,10 @@ class CurlAsyncRequest {
 			this.DeadlineStart := A_TickCount
 			this.DeadlineTimeout := this.TotalTimeoutMs
 		}
-		if this._Remaining() <= 0
-			return this.Abort()
+		if this._Remaining() <= 0 {
+			this.Abort()
+			return false
+		}
 		DeadlineFn := ObjBindMethod(this, "_Deadline")
 		this.DeadlineFn := DeadlineFn
 		SetTimer(DeadlineFn, -Max(1, this._Remaining()))
