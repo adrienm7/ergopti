@@ -1883,6 +1883,15 @@ global _AhkSubDir := ""
 #Include unit/metrics/engine/reader/test_event_rollups.ahk
 #Include unit/metrics/engine/reader/test_replay_scope.ahk
 #Include unit/metrics/engine/reader/test_event_replay.ahk
+#Include unit/metrics/engine/journal/test_prefetch_jobs.ahk
+#Include unit/metrics/engine/journal/test_prefetch_private_reads.ahk
+#Include unit/metrics/engine/journal/test_prefetch_cleanup.ahk
+#Include unit/metrics/engine/journal/test_history_receipts.ahk
+#Include unit/metrics/engine/journal/test_prefetch_blob.ahk
+#Include unit/metrics/engine/journal/test_prefetch_worker_entry.ahk
+#Include unit/metrics/engine/view/test_usage_counter.ahk
+#Include unit/metrics/engine/journal/test_prefetch_progress.ahk
+#Include unit/metrics/engine/journal/test_prefetch_foreground.ahk
 #Include unit/metrics/engine/reader/test_klr_cache_copy_failure.ahk
 #Include unit/metrics/engine/reader/test_klr_cache_sql_read_failure.ahk
 #Include unit/metrics/engine/reader/test_klr_cache_timings.ahk
