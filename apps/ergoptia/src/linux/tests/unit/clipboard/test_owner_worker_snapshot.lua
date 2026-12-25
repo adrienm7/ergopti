@@ -32,6 +32,16 @@ h.describe("clipboard owner snapshot", function()
 end)
 
 h.describe("clipboard owner command line", function()
+	h.it("is run by the interpreter alone, never by an import", function()
+		local script = "/" .. ("clipboard.adapters.owner_worker"):gsub("%.", "/")
+		local start = require("tests.support.core.network.probe_script").run
+		h.assert_eq(start(script, { arguments = { [0] = "/opt/owner_worker.lua", "probe" }, chunkname = "@/opt/owner_worker.lua" }).exit, 64)
+		for _, arguments in ipairs({ { [0] = "/opt/daemon.lua", "probe" }, { "probe" } }) do
+			local outcome = start(script, { arguments = arguments, chunkname = "@/opt/owner_worker.lua" })
+			h.assert_eq({ outcome.exit, outcome.error }, {})
+		end
+	end)
+
 	h.it("is refused unless it says what to serve, and where", function()
 		for index, argv in ipairs({ {}, { "serve", "x11", "lib" }, { "probe" }, { "probe", "mir", "lib" }, { "probe", "x11" }, { "probe", "x11", "" },
 			{ "probe", "x11", 7 }, { "probe", "x11", "lib", "/snapshot" }, { "own", "x11", "lib" }, { "own", "wayland", "lib" },
@@ -82,6 +92,17 @@ h.describe("clipboard owner probe and bad snapshots", function()
 		h.assert_eq((run({ "probe", "x11", X11.SONAME }, { refuse_cdef = "attempt to redefine 'fork'" })), 0)
 		local ok, err = pcall(run, { "probe", "x11", X11.SONAME }, { refuse_cdef = "syntax" })
 		h.assert_eq({ ok, err }, { false, "syntax" })
+	end)
+
+	h.it("closes the snapshot it read", function()
+		local open, closed = io.open, 0
+		io.open = function(path, ...)
+			if path ~= "/private/snapshot" then return open(path, ...) end
+			return { read = function() return "broken" end, close = function() closed = closed + 1 end }
+		end
+		local ok, status = pcall(run, { "own", "x11", X11.SONAME, "/private/snapshot" })
+		io.open = open
+		h.assert_eq({ ok, status, closed }, { true, 65, 1 })
 	end)
 
 	h.it("a snapshot that is absent or broken serves nothing, and is removed", function()

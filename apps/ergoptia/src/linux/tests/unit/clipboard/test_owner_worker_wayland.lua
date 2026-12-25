@@ -60,6 +60,8 @@ h.describe("Wayland clipboard owner: taking the selection", function()
 				"destroy  " }, events = {} })
 			h.assert_eq(compositor.interfaces.source, { name = prefix .. "_source_v1", version = 1,
 				requests = { "offer s -", "destroy  " }, events = { "send sh -,-", "cancelled  " } })
+			h.assert_eq(compositor.interfaces.offer, { name = prefix .. "_offer_v1", version = 1, requests = { "receive sh -,-", "destroy  " },
+				events = { "offer s -" } })
 			local source, offer = prefix .. "_source_v1", prefix .. "_offer_v1"
 			h.assert_eq(compositor.interfaces.device, { name = prefix .. "_device_v1", version = 1,
 				requests = { "set_selection ?o " .. source, "destroy  ", "set_primary_selection ?o " .. source },
@@ -122,6 +124,18 @@ h.describe("Wayland clipboard owner: serving", function()
 		h.assert_nil(world.written[30], "a reader that left took nothing")
 		_, _, world = own({ dispatches = { asked("text/plain", 40) } })
 		h.assert_eq(#world.opens, 1, "no report is made unasked")
+	end)
+
+	h.it("keeps what the library points to for as long as it serves", function()
+		local kept = {}
+		local _, _, world = own({ dispatches = { function()
+			for _, kind in ipairs({ "struct wl_interface[1]", "const struct wl_interface *[?]", "struct wl_message[?]", "void *[2]" }) do
+				kept[kind] = { Native.kept(Native.current(), kind) }
+			end
+		end } })
+		h.assert_true(world ~= nil)
+		for kind, counts in pairs(kept) do h.assert_eq(counts[1], counts[2], kind) end
+		h.assert_eq(kept["struct wl_interface[1]"], { 4, 4 })
 	end)
 
 	h.it("reports nothing read before the daemon knows the selection is taken", function()

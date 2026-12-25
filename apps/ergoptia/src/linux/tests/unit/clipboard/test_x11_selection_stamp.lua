@@ -83,11 +83,12 @@ h.describe("X11 clipboard owner", function()
 	end)
 
 	h.it("binds the library once", function()
-		local _, _, world = ask({ owner = 9 }, function(stamp)
+		local answers, _, world = ask({ owner = 9 }, function(stamp)
 			stamp.owned()
 			return stamp.owned()
 		end)
 		local first = #world.declared
+		h.assert_eq(answers, { true })
 		_, _, world = ask({ owner = 9 }, owned)
 		h.assert_eq(first, #world.declared)
 	end)

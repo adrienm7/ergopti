@@ -95,6 +95,8 @@ h.describe("X11 clipboard owner: taking the selection", function()
 		end
 		_, _, world = own({ world = { descriptors = { ["/dev/null"] = 2 } } })
 		h.assert_eq({ world.dups[3], world.closed[2] }, { { 2, 2 } })
+		_, _, world = own({ world = { descriptors = { ["/dev/null"] = 3 } } })
+		h.assert_eq(world.closed[3], 2)
 		_, _, world = own({ world = { descriptors = {} } })
 		h.assert_eq(world.dups, {})
 		_, _, world = own({ world = { descriptors = { ["/dev/null"] = 0 } } })
@@ -104,6 +106,7 @@ h.describe("X11 clipboard owner: taking the selection", function()
 	h.it("tells the daemon the selection is taken, or that no child could start", function()
 		local status, server, world = own({ world = { pid = 41 } })
 		h.assert_eq({ status, world.child_exit, world.sessions, server.flushes }, { nil, 0, 0, 1 })
+		h.assert_eq(select(3, own({ world = { pid = 1 } })).child_exit, 0)
 		status, _, world = own({ world = { pid = -1 } })
 		h.assert_eq({ status, world.exit, world.child_exit, world.sessions }, { nil, 70, nil, 0 })
 	end)
@@ -160,7 +163,7 @@ h.describe("X11 clipboard owner: answering", function()
 
 	h.it("until another client copies, whatever else is cleared", function()
 		local _, sent = answers_to({ events = function(server)
-			return { cleared(server, "PRIMARY"), event(12, "Clear", {}), request(server, "TEXT", "DEST") }
+			return { cleared(server, "PRIMARY"), event(12, "Clear", {}), event(29, "Clear", { selection = 0 }), request(server, "TEXT", "DEST") }
 		end })
 		h.assert_eq(#sent, 1)
 	end)
@@ -189,6 +192,14 @@ h.describe("X11 clipboard owner: a payload larger than one request", function()
 		h.assert_eq(server.selected[2], { REQUESTOR, PROPERTY_CHANGE }, "it watches the reader's window")
 	end)
 
+	h.it("goes on only when the last piece was taken", function()
+		local changes = answers_to({ server = SMALL, targets = { { name = "UTF8_STRING", data = "123456789" } }, events = function(server)
+			local taken = property_event(server, REQUESTOR, "DEST", 1)
+			return { request(server, "UTF8_STRING", "DEST"), property_event(server, REQUESTOR, "DEST", 0), { type = 12, record = taken.record, fields = taken.fields }, taken }
+		end })
+		h.assert_eq({ #changes, changes[2].value }, { 2, "1234" })
+	end)
+
 	h.it("is only what does not fit", function()
 		local changes = answers_to({ server = SMALL, targets = { { name = "TEXT", data = "1234" } },
 			events = function(server) return { request(server, "TEXT", "DEST") } end })
@@ -215,6 +226,16 @@ h.describe("X11 clipboard owner: the report of a paste", function()
 		h.assert_nil(reported({ focus = REQUESTOR - 11 }), "nor the client next to it")
 	end)
 
+	h.it("tells clients of two ids apart", function()
+		h.assert_eq((reported({ focus = REQUESTOR + 1, id_mask = 1 })), "UTF8_STRING\n")
+		h.assert_nil((reported({ focus = REQUESTOR + 2, id_mask = 1 })))
+	end)
+
+	h.it("needs a descriptor the child keeps", function()
+		h.assert_eq(select(2, reported({ focus = REQUESTOR }, nil, { descriptors = { ["/report"] = 3 } })).written[3], "UTF8_STRING\n")
+		h.assert_nil(select(2, reported({ focus = REQUESTOR }, nil, { descriptors = { ["/report"] = 2 } })).written[2], "the standard ones are replaced")
+	end)
+
 	h.it("is whole however little each write takes, and stops at a reader that left", function()
 		h.assert_eq((reported({ focus = REQUESTOR }, nil, { write_answers = { 3, 1 } })), "UTF8_STRING\n")
 		h.assert_eq((reported({ focus = REQUESTOR }, nil, { write_answers = { -1, 4 }, errno = 4 })), "UTF8_STRING\n")
@@ -223,8 +244,8 @@ h.describe("X11 clipboard owner: the report of a paste", function()
 	end)
 
 	h.it("is not made when it cannot tell applications apart", function()
-		for name, changes in pairs({ connection = { connection = 6 }, ["no span"] = { id_mask = 0 }, ["odd span"] = { id_mask = 2097150 },
-			["odd base"] = { id_base = 4194305 }, window = { window = 8388609 } }) do
+		for name, changes in pairs({ connection = { connection = 6 }, ["no span"] = { id_mask = 0 }, ["one id"] = { id_mask = 0, window = 4194304 },
+			["odd span"] = { id_mask = 2097150, id_base = 4194302, window = 4194303 }, ["odd base"] = { id_base = 4194305 }, window = { window = 8388609 } }) do
 			changes.focus = REQUESTOR
 			local text, world, server = reported(changes)
 			h.assert_nil(text, name)

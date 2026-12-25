@@ -63,6 +63,7 @@ local function started(world, options)
 	local handle, told = handle_of(world, options)
 	h.assert_eq(handle.start(), true)
 	handle.onSettled(function() told.settled = told.settled + 1 end)
+	h.assert_eq(told.settled, 0, "a running program is not over")
 	return handle, told
 end
 
@@ -78,7 +79,7 @@ h.describe("program runner: what may start", function()
 		local function available(mode, kind, path)
 			return Runner.available(path or PROGRAM, { spawn = print, kill = print, fs_stat = function() return { type = kind or "file", mode = mode } end })
 		end
-		for mode, expected in pairs({ [73] = true, [64] = true, [8] = true, [1] = true, [493] = true, [420] = false, [0] = false, [438] = false }) do
+		for mode, expected in pairs({ [73] = true, [64] = true, [8] = true, [1] = true, [493] = true, [420] = false, [0] = false, [438] = false, [128] = false, [192] = true, [16] = false, [24] = true, [2] = false, [3] = true }) do
 			h.assert_eq(available(mode), expected, "mode " .. mode)
 		end
 		h.assert_eq({ available(493, "directory"), available("493"), available(nil) }, { false, false, false })
@@ -162,7 +163,9 @@ h.describe("program runner: when it is over", function()
 		world.closed()
 		h.assert_eq({ handle.isSettled(), #told.statuses, told.settled }, { true, 1, 1 })
 	end)
+end)
 
+h.describe("program runner: what the system refuses", function()
 	h.it("(program-runner) asks the group again while the system refuses to tell", function()
 		local world = native({ refused = true })
 		local handle = started(world)
@@ -203,6 +206,23 @@ h.describe("program runner: when it is over", function()
 		local handle = started(world)
 		world.exit(0, 0)
 		h.assert_eq(handle.isSettled(), false, "a close that says no closed nothing, whatever it called")
+	end)
+
+	h.it("(program-runner) keeps the first exit it was told", function()
+		local world = native()
+		local handle, told = started(world)
+		world.exit(3, 0)
+		world.exit(4, 0)
+		finish(world, 5, 0)
+		h.assert_eq({ handle.isSettled(), told.statuses }, { true, { { 3 } } })
+	end)
+
+	h.it("(program-runner) names the smallest process there can be", function()
+		local world = native()
+		world.spawn = function() return world.process, 2 end
+		local handle = started(world)
+		handle.terminate()
+		h.assert_eq(world.kills, { { -2, "sigterm" } })
 	end)
 
 	h.it("(program-runner) hears an exit that comes before the start returns", function()
@@ -299,7 +319,7 @@ h.describe("program runner: a start that fails", function()
 		local handle = handle_of(world)
 		h.assert_eq({ handle.start(), handle.isSettled() }, { false, false })
 		h.assert_eq({ handle.terminate() }, { false, "pending" })
-		for _, pid in ipairs({ "40", 1.5, 0, -3, "none" }) do
+		for _, pid in ipairs({ "40", 1.5, 0, 1, -3, "none" }) do
 			world = native()
 			world.spawn = function() return world.process, pid ~= "none" and pid or nil end
 			handle = handle_of(world)

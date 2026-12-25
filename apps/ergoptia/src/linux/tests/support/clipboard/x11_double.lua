@@ -24,7 +24,7 @@ M.ID_BASE, M.ID_MASK = 4194304, 2097151
 --- @return string|table
 local function property_value(format, data, count)
 	if format == 8 then
-		if data == nil then return "" end
+		if data == nil then assert(count == 0, "no byte to read"); return "" end
 		return type(data) == "string" and data:sub(1, count) or real.string(data, count)
 	end
 	local longs, values = real.cast("const long *", data), {}

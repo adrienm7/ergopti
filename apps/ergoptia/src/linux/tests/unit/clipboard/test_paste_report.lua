@@ -44,6 +44,15 @@ h.describe("paste report file", function()
 		h.assert_eq(pcall(report.taken), false, "closed")
 	end)
 
+	h.it("says nothing was taken when it cannot be read", function()
+		local remove = os.remove
+		os.remove = function() end -- The system's own file: it opens, and its first byte cannot be read.
+		local ok, report = pcall(Report.open, "/proc/self/mem")
+		os.remove = remove
+		h.assert_eq({ ok, report.taken() }, { true, {} })
+		report.close()
+	end)
+
 	h.it("is absent when the owner wrote none", function()
 		local path = os.tmpname()
 		os.remove(path)

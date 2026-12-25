@@ -18,6 +18,7 @@ local ROOT = helpers.driver_root()
 
 --- The installed path of one probe script, or of the script of another core folder.
 local function script_path(name)
+	if name:sub(1, 1) == "/" then return ROOT .. name .. ".lua" end
 	return ROOT .. "/core/" .. (name:find("/", 1, true) and name or "network/adapters/" .. name) .. ".lua"
 end
 
@@ -52,7 +53,7 @@ end
 
 --- Runs one probe script over doubles of its process ports. Its global writes stay
 --- in the case; package.path and every replaced module are put back.
---- @param name string Script name, below core/ when it holds a slash.
+--- @param name string Script name, below core/ when it holds a slash, below the driver when it starts with one.
 --- @param config table { arguments, env, modules (false refuses the require), globals, chunkname, stdin }
 --- @return table outcome { output, errors, exit, flushed, error, installs, prepends, path, read }
 function M.run(name, config)

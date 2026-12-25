@@ -95,8 +95,9 @@ function M.new(changes)
 				if bound ~= "wl_seat" then compositor.interfaces.manager = M.describe(interface) end
 				return make(bound == "wl_seat" and "seat" or "manager")
 			end
-			local kind = opcode == 0 and "source" or "device"
+			local kind = assert(({ [0] = "source", [1] = "device" })[opcode], "a request of the manager")
 			compositor.interfaces[kind] = M.describe(interface)
+			if kind == "device" then compositor.interfaces.offer = M.describe(interface.events[0].types[0]) end
 			compositor.requests[#compositor.requests + 1] = { from .. "." .. kind, arguments[0].n,
 				kind == "device" and names[id_of(arguments[1].o)] or nil, version }
 			return make(kind)

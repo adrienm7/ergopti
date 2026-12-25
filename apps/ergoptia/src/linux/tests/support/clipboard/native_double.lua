@@ -19,6 +19,21 @@ local helpers = require("tests.helpers")
 local real = require("ffi")
 
 local EXIT = {}
+-- The world of the running case.
+local current
+
+--- A library that has only the functions the driver declared, as the FFI does.
+--- @param world table
+--- @param library table
+--- @return table
+local function declared_only(world, library)
+	return setmetatable({}, { __index = function(_, name)
+		for _, text in ipairs(world.declared) do
+			if text:find("%f[%w_]" .. name .. "[(;]") then return library[name] end
+		end
+		error("missing declaration for symbol '" .. name .. "'", 0)
+	end })
+end
 
 --- The C calls of the detaching child, recorded.
 --- @param world table
@@ -52,9 +67,8 @@ end
 --- @return table world { ffi, callbacks, opens, dups, closed, written, signals, forks, ... }
 function M.new(libraries)
 	local world = { pid = 0, forks = 0, sessions = 0, opens = {}, dups = {}, closed = {}, written = {}, signals = {},
-		write_answers = {}, descriptors = { ["/dev/null"] = 9 }, callbacks = {}, declared = {}, errno = 0, anchors = {} }
+		write_answers = {}, descriptors = { ["/dev/null"] = 9 }, callbacks = {}, declared = {}, made = {}, alive = setmetatable({}, { __mode = "k" }), errno = 0, anchors = {} }
 	world.ffi = setmetatable({
-		C = c_calls(world),
 		errno = function() return world.errno end,
 		cdef = function(text)
 			world.declared[#world.declared + 1] = text
@@ -63,15 +77,35 @@ function M.new(libraries)
 		end,
 		load = function(soname)
 			world.loaded = soname
-			return assert(libraries[soname], "cannot open " .. tostring(soname))(world)
+			return declared_only(world, assert(libraries[soname], "cannot open " .. tostring(soname))(world))
 		end,
 		cast = function(kind, value)
 			if type(value) ~= "function" then return real.cast(kind, value) end
+			assert(tostring(real.typeof(kind)):find("(*", 1, true), "a callback takes a function pointer's type")
 			world.callbacks[#world.callbacks + 1] = value
 			return real.cast("void *", #world.callbacks)
 		end,
+		new = function(kind, ...)
+			local object = real.new(kind, ...)
+			world.made[#world.made + 1] = kind
+			world.alive[object] = kind
+			return object
+		end,
 	}, { __index = real })
+	world.ffi.C = declared_only(world, c_calls(world))
 	return world
+end
+
+--- The objects of one type the driver made and still keeps.
+--- @param world table
+--- @param kind string
+--- @return integer kept, integer made
+function M.kept(world, kind)
+	collectgarbage(); collectgarbage()
+	local kept, made = 0, 0
+	for _, alive in pairs(world.alive) do if alive == kind then kept = kept + 1 end end
+	for _, one in ipairs(world.made) do if one == kind then made = made + 1 end end
+	return kept, made
 end
 
 --- The callback a pointer stands for.
@@ -80,11 +114,15 @@ end
 --- @return function
 function M.callback(world, pointer) return assert(world.callbacks[tonumber(real.cast("intptr_t", pointer))], "a callback") end
 
+--- @return table world The world of the running case.
+function M.current() return current end
+
 --- Runs a body with the world's FFI in place of the interpreter's.
 --- @param world table
 --- @param body function
 --- @return any result What the body answered, nil once it exited.
 function M.run(world, body)
+	current = world
 	local restore = helpers.keep_loaded({ "ffi", "jit" })
 	local exit = os.exit
 	package.loaded.ffi = world.ffi
