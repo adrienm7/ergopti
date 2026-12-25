@@ -238,6 +238,20 @@
 			"original": "1",
 			"replacement": "2",
 			"reason": "There is no second limb, so the value reduced is still one."
+		},
+		{
+			"file": "{ergoptia.shared}/core/crypto/engine/rsa_pkcs1.lua",
+			"source": "mont_mul = assert(load(source, \"rsa_pkcs1_mont_mul\", \"t\"))(trim, compare, sub)",
+			"original": "\"rsa_pkcs1_mont_mul\"",
+			"replacement": "\"\"",
+			"reason": "Names the compiled chunk in a traceback, and no input raises inside it."
+		},
+		{
+			"file": "{ergoptia.shared}/core/crypto/engine/sha256.lua",
+			"source": "]], \"sha256_bit_ops\", \"t\"))",
+			"original": "\"sha256_bit_ops\"",
+			"replacement": "\"\"",
+			"reason": "Names the compiled chunk in a traceback, and no input raises inside it."
 		}
 	]
 }
