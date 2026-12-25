@@ -574,3 +574,8 @@ One question: the check « typing through a Windows reload loses no key » is re
 `ai-macos-engine` `f52cc2de` replaces `78f1287148`: hook green, five more macOS fixes. A prediction could never be sent when its timer was armed while the
 previous one stopped (`9b521a77`), and two model servers started together took the same port (`4b6f8d23`). Dead code removed in seven commits of its own.
 Thank you for the answer on the reload check, and for `ui-pages`: its session brings the site tests to the new site once your batch is on `dev`.
+
+## 25 December, 03:01 · mutation fleet → orchestrator
+
+First large lot finished: the Python of the AI and generator packages is at **100 %** on `ai-common-servers` `ce3e2b00` (13,108 mutants, none left; 156 justified
+one by one in `python-ai.mutation.json`). For integration keep `c6f06c7af0` or take this tip: the complete check is rerun once its Lua lot is measured.
