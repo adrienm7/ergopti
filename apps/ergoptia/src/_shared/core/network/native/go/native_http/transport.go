@@ -374,6 +374,9 @@ type Transport struct {
 	Destination func(context.Context, *url.URL) error
 }
 
+// networkBootstrap reads the private bootstrap; only macOS qualifies one.
+var networkBootstrap = loadNetworkBootstrap
+
 // Wrap preserves the original client when the caller did not select this
 // packaged capability. Enabling it without an actual native worker fails closed.
 func Wrap(original http.RoundTripper) http.RoundTripper {
@@ -383,7 +386,7 @@ func Wrap(original http.RoundTripper) http.RoundTripper {
 	if os.Getenv("ERGOPTI_OLLAMA_NATIVE_HTTP") != "1" {
 		return original
 	}
-	snapshot, bootstrapErr := loadNetworkBootstrap()
+	snapshot, bootstrapErr := networkBootstrap()
 	if bootstrapErr != nil {
 		return unavailableTransport{}
 	}
@@ -499,30 +502,22 @@ func (t *Transport) RoundTrip(request *http.Request) (*http.Response, error) {
 	if err != nil {
 		return nil, err
 	}
-	stdout, err := command.StdoutPipe()
-	if err != nil {
-		return nil, fail("unavailable")
-	}
-	stdin, err := command.StdinPipe()
-	if err != nil {
-		stdout.Close()
-		return nil, fail("unavailable")
-	}
+	stdout, stdoutErr := command.StdoutPipe()
+	stdin, stdinErr := command.StdinPipe()
+	// Start refuses such a command and closes both ends of the pipe it did get.
+	command.Err = errors.Join(command.Err, stdoutErr, stdinErr)
 	body := &nativeBody{command: command, reader: bufio.NewReader(stdout), idle: t.IdleTimeout, context: request.Context()}
 	if err := command.Start(); err != nil {
-		// A failed start closes both pipes itself.
 		return nil, fail("unavailable")
 	}
 	body.physicalRetire = track(&nativeHelpers)
 	body.timer = time.AfterFunc(t.IdleTimeout, func() {
-		if !body.closed.Load() {
-			body.timedOut.Store(true)
-			command.Process.Kill()
-		}
+		body.timedOut.Store(true)
+		command.Process.Kill()
 	})
 	_, err = stdin.Write(input)
-	closeErr := stdin.Close()
-	if err != nil || closeErr != nil {
+	stdin.Close()
+	if err != nil {
 		body.Close()
 		return nil, body.failure("protocol")
 	}
@@ -552,7 +547,7 @@ func (t *Transport) RoundTrip(request *http.Request) (*http.Response, error) {
 		body.Close()
 		return nil, fail("protocol")
 	}
-	response := &http.Response{StatusCode: metadata.Status, Status: strconv.Itoa(metadata.Status) + " " + http.StatusText(metadata.Status), Proto: "HTTP/1.1", ProtoMajor: 1, ProtoMinor: 1, Header: make(http.Header), Body: body, ContentLength: -1, Request: request}
+	response := &http.Response{StatusCode: metadata.Status, Status: strconv.Itoa(metadata.Status) + " " + http.StatusText(metadata.Status), Proto: "HTTP/1.1", ProtoMajor: 1, ProtoMinor: 1, Header: make(http.Header), Body: body, ContentLength: unknownLength, Request: request}
 	for _, pair := range metadata.Headers {
 		if len(pair) != 2 || !validHeaderName(pair[0]) || strings.ContainsAny(pair[1], "\r\n\x00") {
 			body.Close()
@@ -615,6 +610,9 @@ func validHeaderName(name string) bool {
 	return true
 }
 
+// unknownLength is how net/http marks an answer that announced no length.
+const unknownLength = -1
+
 type nativeBody struct {
 	command        *exec.Cmd
 	reader         *bufio.Reader
@@ -667,7 +665,8 @@ func decodeObject(payload []byte, target any, fields ...string) error {
 	return nil
 }
 
-func (b *nativeBody) failure(reason string) error {
+// interruption is what ended the exchange from outside, if anything did.
+func (b *nativeBody) interruption() error {
 	if b.context.Err() != nil {
 		return b.context.Err()
 	}
@@ -676,6 +675,14 @@ func (b *nativeBody) failure(reason string) error {
 	}
 	if b.timedOut.Load() {
 		return fail("deadline")
+	}
+	return nil
+}
+
+// failure names an interruption before the reason it brought about.
+func (b *nativeBody) failure(reason string) error {
+	if err := b.interruption(); err != nil {
+		return err
 	}
 	return fail(reason)
 }
@@ -735,14 +742,10 @@ func (b *nativeBody) terminal(payload []byte) error {
 	if !terminal.Success {
 		return &Error{Reason: terminal.Reason, NativeFailureStage: terminal.Stage}
 	}
-	if b.context.Err() != nil || b.timedOut.Load() {
-		return b.failure("deadline")
-	}
-	if deadline, ok := b.context.Deadline(); ok && !time.Now().Before(deadline) {
-		return context.DeadlineExceeded
+	if err := b.interruption(); err != nil {
+		return err
 	}
 	b.complete.Store(true)
-	b.timer.Stop()
 	return nil
 }
 
@@ -772,13 +775,13 @@ func (b *nativeBody) Read(output []byte) (int, error) {
 			}
 		} else if tag == 'D' && len(payload) > 0 {
 			b.received += int64(len(payload))
-			if b.expected >= 0 && b.received > b.expected {
+			if b.expected != unknownLength && b.received > b.expected {
 				b.Close()
 				return 0, fail("protocol")
 			}
 			// A caller such as io.CopyN can stop at Content-Length. Verify the
 			// native terminal and physical exit before publishing the final bytes.
-			if b.expected >= 0 && b.received == b.expected {
+			if b.received == b.expected {
 				tag, terminal, err := b.frame()
 				if err == nil && tag == 'C' {
 					err = b.terminal(terminal)
@@ -797,7 +800,7 @@ func (b *nativeBody) Read(output []byte) (int, error) {
 		}
 	}
 	if len(b.pending) == 0 && b.complete.Load() {
-		if b.expected >= 0 && b.received != b.expected {
+		if b.expected != unknownLength && b.received != b.expected {
 			b.Close()
 			return 0, fail("protocol")
 		}

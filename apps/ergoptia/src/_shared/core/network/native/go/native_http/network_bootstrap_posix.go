@@ -47,7 +47,7 @@ func readBootstrapFiles(path, device, inode, sessionPath string, admitted *Sessi
 		return nil, fail("protocol")
 	}
 	// A number that does not parse does not print back as its own text either.
-	expectedDevice, _ := strconv.ParseUint(device, 10, 32)
+	expectedDevice, _ := strconv.ParseUint(device, 10, 64)
 	if strconv.FormatUint(expectedDevice, 10) != device {
 		return nil, fail("protocol")
 	}

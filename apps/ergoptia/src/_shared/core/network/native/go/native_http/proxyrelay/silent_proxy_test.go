@@ -13,7 +13,7 @@ import (
 // whole handshake time.
 func TestSilentProxyIsNamedToTheClient(t *testing.T) {
 	proxy := startFakeProxy(t, "silent")
-	token, _ := NewToken()
+	token := NewToken()
 	events := &recorder{}
 	server := &Server{Upstream: proxy.upstream(t), Auth: fakeAuth{}, Token: token, Log: events.log,
 		Timings: Timings{Dial: time.Second, Handshake: time.Second, Idle: time.Second}}

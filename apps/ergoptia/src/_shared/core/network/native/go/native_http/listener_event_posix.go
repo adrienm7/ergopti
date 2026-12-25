@@ -92,7 +92,17 @@ func (event *listenerEvent) publish(ln net.Listener, session *Session, guardian 
 	if guardian <= 1 || listenerGuardian(connection, guardian) != nil {
 		return listenerRefusal()
 	}
-	frame := []byte("V1 LISTENER_BOUND " + event.nonce + "\n")
+	return publishFrame(connection, []byte("V1 LISTENER_BOUND "+event.nonce+"\n"))
+}
+
+// frameStream is the part of a Unix connection a publication uses.
+type frameStream interface {
+	io.ReadWriter
+	CloseWrite() error
+}
+
+// publishFrame sends one whole frame and waits for the guardian's bare EOF.
+func publishFrame(connection frameStream, frame []byte) error {
 	if _, err := connection.Write(frame); err != nil {
 		return listenerRefusal()
 	}

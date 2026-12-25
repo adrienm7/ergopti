@@ -40,7 +40,7 @@ func TestLongDownloadKeepsTheSilentDirectionOpen(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	token, _ := NewToken()
+	token := NewToken()
 	server := &Server{Upstream: upstream, Auth: fakeAuth{}, Token: token, Log: (&recorder{}).log,
 		Timings: Timings{Dial: 5 * time.Second, Handshake: 5 * time.Second, Idle: 2 * time.Second}}
 	if err := server.Listen(); err != nil {
