@@ -203,6 +203,14 @@ end
 
 --- Refused, raised and concurrent removals.
 local function outcome_cases()
+	helpers.it("answers nothing once the adoption closed the window", function()
+		local session
+		session = session_with({ status = "removed", removed = 1, backup = "/cfg/b" },
+			{ on_removed = function() session:close() end })
+		local token = session:handle("ready").session
+		helpers.assert_nil(session:handle({ action = "clean", session = token }))
+	end)
+
 	helpers.it("keeps the preview when the file changed under it", function()
 		local session, _, lines, _, keys = session_with({ status = "changed" },
 			{ on_removed = function() error("nothing was removed") end })
