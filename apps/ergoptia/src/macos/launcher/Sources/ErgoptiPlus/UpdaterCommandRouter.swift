@@ -180,7 +180,7 @@ final class UpdaterCommandRouter {
 			return false
 		}
 		let components = commandPath.split(separator: "/", omittingEmptySubsequences: false).map(String.init)
-		guard components.first == "" else { return false }
+		// The path of a URL that names a host is empty or starts with a slash.
 		let command = Array(components.dropFirst())
 		if command == ["check"] {
 			requestCheck(consentedVersion: nil)
