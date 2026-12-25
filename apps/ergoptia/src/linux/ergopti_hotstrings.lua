@@ -137,11 +137,9 @@ local literal_direct = false
 local function working_folder()
 	local ffi = require("ffi")
 	ffi.cdef[[char *getcwd(char *, size_t); void free(void *);]]
-	local cwd = ffi.C.getcwd(nil, 0)
+	local cwd = ffi.gc(ffi.C.getcwd(nil, 0), ffi.C.free)
 	if cwd == nil then error("cannot resolve the working folder; was it deleted?", 0) end
-	local path = ffi.string(cwd)
-	ffi.C.free(cwd)
-	return path
+	return ffi.string(cwd)
 end
 if literal_driver and literal_driver ~= "" then
 	-- A host program may start a different checkout with our environment.
@@ -172,7 +170,6 @@ if (not literal_driver or literal_driver == "") and SCRIPT_DIR:find("[;?]") then
 	-- point too.  Give app-owned child entry points the same literal roots.
 	local ffi = require("ffi")
 	ffi.cdef[[int setenv(const char *, const char *, int);]]
-	if SCRIPT_DIR:sub(1, 1) ~= "/" then SCRIPT_DIR = working_folder() .. "/" .. SCRIPT_DIR end
 	SHARED_LUA_DIR = shared_tree_of(SCRIPT_DIR)
 	assert(ffi.C.setenv("ERGOPTI_LITERAL_DRIVER_ROOT", SCRIPT_DIR, 1) == 0, "cannot export driver root")
 	assert(ffi.C.setenv("ERGOPTI_LITERAL_SHARED_ROOT", SHARED_LUA_DIR, 1) == 0, "cannot export shared root")
