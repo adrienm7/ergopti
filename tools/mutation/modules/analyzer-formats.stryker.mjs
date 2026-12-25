@@ -42,7 +42,8 @@ const config = {
 	reporters: ['clear-text', 'json'],
 	jsonReporter: { fileName: `reports/mutation/analyzer-formats/${run}.json` },
 	thresholds: { break: 100, low: 100, high: 100 },
-	timeoutMS: 8000,
+	// Generous: a timeout counts as a kill, so a loaded machine must not reach it.
+	timeoutMS: 60000,
 	concurrency: Number(process.env.MUTATION_WORKERS || Math.max(1, os.availableParallelism() - 1)),
 	tempDirName: `.stryker-tmp/${run}`,
 	cleanTempDir: true,
