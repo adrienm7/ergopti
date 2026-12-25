@@ -104,7 +104,7 @@ private func ownedProgramWaitReadable(_ descriptor: Int32) {
 }
 
 /// A raw-byte source fence, including a UTF-8 BOM. No unbounded file buffer.
-private func ownedProgramSourceAdmitted(
+func ownedProgramSourceAdmitted(
 	_ request: OwnedProgramRequest,
 	interrupted: () -> Bool
 ) -> Bool {
