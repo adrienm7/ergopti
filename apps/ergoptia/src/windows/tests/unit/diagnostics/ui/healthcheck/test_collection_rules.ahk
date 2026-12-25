@@ -33,6 +33,10 @@ _HCCO_Row(D, Status := "UNRUN", Evidence := "unexecuted", Index := 1) {
 	return Map("id", D.Contract["checks"][Index], "status", Status, "evidence_class", Evidence)
 }
 
+_HCCO_Accept(D, Row) {
+	D.AcceptProgress(_HCCO_Progress(D, [Row]))
+}
+
 _HCCO_Census(D) {
 	Refuse(Key, Value) {
 		Value_ := _HCCO_Progress(D)
@@ -47,7 +51,7 @@ _HCCO_Census(D) {
 	Refuse("completed", "0")
 	Refuse("total", D.Contract["checks"].Length + 1)
 	for Bad in [_HCCO_Row(D, "nope"), _HCCO_Row(D, "UNRUN", "nope"), Map("id", "nope"), "row"]
-		AssertThrows(() => D.AcceptProgress(_HCCO_Progress(D, [Bad])))
+		AssertThrows(_HCCO_Accept.Bind(D, Bad))
 	AssertThrows(() => D.AcceptProgress(_HCCO_Progress(D, [_HCCO_Row(D), _HCCO_Row(D)])), "duplicate id")
 	AssertThrows(() => D.AcceptProgress("x"))
 	AssertEqual("collecting", D.Result["phase"], "a refused progress changes nothing")
@@ -81,8 +85,8 @@ _HCCO_Acknowledge(Key, Value, D) {
 for _HCCO_Case in [["schema_version", 2], ["session_id", "foreign"], ["archive_committed", false],
 	["bytes", 4], ["bytes", "5"], ["sha256", "0"], ["extra", 1]]
 	Test("diagnostics collection: an inexact archive receipt is refused, " . _HCCO_Case[1] . " " . A_Index
-		. " (healthcheck-collection-ack)", ((Item, *) => _HCCO_With(_HCCO_Acknowledge.Bind(Item[1], Item[2]))).Bind(
-		_HCCO_Case))
+		. " (healthcheck-collection-ack)", _HCCO_With.Bind(_HCCO_Acknowledge.Bind(
+		_HCCO_Case[1], _HCCO_Case[2])))
 
 _HCCO_Terminal(D) {
 	AssertFalse(D.OpenFolder(), "nothing opens before retirement")
@@ -114,7 +118,7 @@ _HCCO_Failure(Reason, Partial, D) {
 }
 for _HCCO_Case in [["archive_creation_failed", 1], ["archive_creation_failed", 0], ["other", 1]]
 	Test("diagnostics collection: the archive failure receipt " . A_Index . " (healthcheck-collection-failure)",
-		((Item, *) => _HCCO_With(_HCCO_Failure.Bind(Item[1], Item[2]))).Bind(_HCCO_Case))
+		_HCCO_With.Bind(_HCCO_Failure.Bind(_HCCO_Case[1], _HCCO_Case[2])))
 
 _HCCO_Write(D) {
 	D.Contract["max_output_bytes"] := 4

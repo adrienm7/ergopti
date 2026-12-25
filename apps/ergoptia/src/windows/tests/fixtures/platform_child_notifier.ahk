@@ -1,4 +1,4 @@
-﻿; tests/support/platform_child/notifier.ahk
+﻿; tests/fixtures/platform_child_notifier.ahk
 
 ; ==============================================================================
 ; MODULE: Notifier Fixture
@@ -7,8 +7,8 @@
 ; the catalogue and the clock, so no balloon is shown.
 ; ==============================================================================
 
-#Include %A_LineFile%\..\common.ahk
-#Include %A_LineFile%\..\..\..\..\platform\system\notifier.ahk
+#Include %A_LineFile%\..\platform_child_common.ahk
+#Include %A_LineFile%\..\..\..\platform\system\notifier.ahk
 
 global State := Map("elapsed", 0, "traythrows", false, "tthrows", false)
 

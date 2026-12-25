@@ -6,7 +6,7 @@
 ; What platform/input/probe_native.ahk asks of Windows for the input probe: the
 ; focus test, the low-level hook it installs and removes, and its own hotkey
 ; variant. The native boundary is recorded in a child process
-; (support/platform_child/input_hooks.ahk), so no hook is installed.
+; (fixtures/platform_child_input_hooks.ahk), so no hook is installed.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0

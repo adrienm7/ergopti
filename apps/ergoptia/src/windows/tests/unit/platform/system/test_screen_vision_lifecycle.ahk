@@ -6,7 +6,7 @@
 ; What platform/system/vision/screen_vision.ahk answers around its worker: how
 ; it is spawned, each refused start, readiness, its timeout and its end, the
 ; stop, the stale queue sweep and the capture retention. The worker, the shell
-; and the timers are recorded in a child process (support/platform_child), since
+; and the timers are recorded in a child process (fixtures/platform_child_*), since
 ; no PowerShell exists under Wine; the queue files are written by hand.
 ; ==============================================================================
 

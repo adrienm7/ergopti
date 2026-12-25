@@ -156,9 +156,10 @@ _IPP_Progress() {
 	AssertEqual(3, Progress.Plan.Length)
 	AssertEqual(1000, Progress.Plan[1])
 	Progress.StepStart := A_TickCount - 100000
+	Before := A_TickCount
 	_IP_ProgressStep(Progress, 9)
 	AssertEqual(3, Progress.Done, "never past the plan")
-	AssertTrue(A_TickCount - Progress.StepStart < 50000, "a new step restarts its clock")
+	AssertTrue(Progress.StepStart >= Before, "a new step restarts its clock")
 	AssertEqual(Format(t("test_progress.step_left"), 3, 3, 0), Target["status"].Value)
 	AssertFalse(_IP_ProgressStep(Progress), "nothing changed to redraw")
 	for Sample in [[0, 1], [1, 1], [1000, 1], [1001, 2], [2500.9, 3]]

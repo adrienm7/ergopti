@@ -1,4 +1,4 @@
-﻿; tests/support/platform_child/second_launch.ahk
+﻿; tests/fixtures/platform_child_second_launch.ahk
 
 ; ==============================================================================
 ; MODULE: Second Launch Fixture
@@ -7,8 +7,8 @@
 ; the process adapter and the decision engine it asks.
 ; ==============================================================================
 
-#Include %A_LineFile%\..\common.ahk
-#Include %A_LineFile%\..\..\..\..\platform\system\second_launch.ahk
+#Include %A_LineFile%\..\platform_child_common.ahk
+#Include %A_LineFile%\..\..\..\platform\system\second_launch.ahk
 
 global State := Map("post", 1, "error", 5, "pidfail", 0, "attrs", 1, "times", 1, "image", 1,
 	"versize", 100, "verread", 1, "translation", 1, "translation_length", 4, "product", 1, "product_length", 9,

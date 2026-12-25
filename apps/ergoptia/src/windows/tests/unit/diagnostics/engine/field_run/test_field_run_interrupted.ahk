@@ -218,6 +218,7 @@ _FRI_ResumeUsable() {
 		Absent := _FRI_Read(Folder, "")
 		AssertEqual(0, Absent.run)
 		AssertFalse(Absent.read)
+		Before := A_TickCount
 		Got := _FRI_Read(Folder, _FRI_Resume())
 		AssertTrue(Got.read)
 		Run := Got.run
@@ -230,7 +231,7 @@ _FRI_ResumeUsable() {
 		AssertEqual("c1", Run.ResumeCodes[1])
 		AssertEqual("S", Run.StartedAt)
 		AssertEqual(60000, Run.DeadlineTick - Run.StartTick)
-		AssertTrue(A_TickCount - Run.StartTick >= 1000 && A_TickCount - Run.StartTick < 30000)
+		AssertTrue(Run.StartTick >= Before - 1000 && Run.StartTick <= A_TickCount - 1000, "started 1000 ms ago")
 		AssertFalse(Run.Reloading)
 		AssertEqual(0, Run.Observer)
 		AssertTrue(IsObject(_FRI_Read(Folder, _FRI_Resume((D) => D["elapsed_ms"] := 0)).run), "zero elapsed")

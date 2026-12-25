@@ -1,4 +1,4 @@
-﻿; tests/unit/diagnostics/engine/progress/test_test_progress_edges.ahk
+﻿; tests/unit/diagnostics/engine/test_test_progress_edges.ahk
 
 ; ==============================================================================
 ; MODULE: Test Progress Edge Tests

@@ -1,4 +1,4 @@
-﻿; tests/support/platform_child/raw_input_hub.ahk
+﻿; tests/fixtures/platform_child_raw_input_hub.ahk
 
 ; ==============================================================================
 ; MODULE: Raw Input Hub Fixture
@@ -7,9 +7,9 @@
 ; message registration, so the hub's own registration and handlers are driven.
 ; ==============================================================================
 
-#Include %A_LineFile%\..\common.ahk
-#Include %A_LineFile%\..\..\..\..\platform\system\raw_input.ahk
-#Include %A_LineFile%\..\..\..\..\platform\system\raw_input_hub.ahk
+#Include %A_LineFile%\..\platform_child_common.ahk
+#Include %A_LineFile%\..\..\..\platform\system\raw_input.ahk
+#Include %A_LineFile%\..\..\..\platform\system\raw_input_hub.ahk
 
 global TOUCHPAD_HID := {page_digitizer: 13}
 global State := Map("register", 1, "usages", Map(100, 5, 200, 4, 300, 0), "payload", "", "raise", "")

@@ -1,4 +1,4 @@
-﻿; tests/support/platform_child/ports.ahk
+﻿; tests/fixtures/platform_child_ports.ahk
 
 ; ==============================================================================
 ; MODULE: Game Chat Ports And Session End Fixture
@@ -7,8 +7,8 @@
 ; for the Win32 and AutoHotkey boundary they call.
 ; ==============================================================================
 
-#Include %A_LineFile%\..\common.ahk
-#Include %A_LineFile%\..\..\..\..\platform\system\session_end_watch.ahk
+#Include %A_LineFile%\..\platform_child_common.ahk
+#Include %A_LineFile%\..\..\..\platform\system\session_end_watch.ahk
 
 global Handlers := Map()
 global Native := Map("register", 1, "monitor", 9, "info", 1, "left", 0, "top", 0, "right", 800, "bottom", 600)

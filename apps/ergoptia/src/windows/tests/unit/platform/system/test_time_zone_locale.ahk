@@ -6,7 +6,7 @@
 ; What platform/system/time_zone.ahk and locale.ahk answer from kernel32: the
 ; offset of each daylight state, the year-rule conversions and their failures,
 ; and the UI language code. The native boundary is recorded in a child process
-; (support/platform_child/native_facts.ahk); the live calls are checked against
+; (fixtures/platform_child_native_facts.ahk); the live calls are checked against
 ; independent Windows answers.
 ; ==============================================================================
 

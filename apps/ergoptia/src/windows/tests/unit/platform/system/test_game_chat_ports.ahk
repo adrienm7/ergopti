@@ -6,7 +6,7 @@
 ; What platform/system/game_chat_ports.ahk and session_end_watch.ahk ask of
 ; Windows and answer their owners: which messages call back, which window frame
 ; and monitor cover are reported, what is bound and scheduled. The native
-; boundary is recorded in a child process (support/platform_child/ports.ahk).
+; boundary is recorded in a child process (fixtures/platform_child_ports.ahk).
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0

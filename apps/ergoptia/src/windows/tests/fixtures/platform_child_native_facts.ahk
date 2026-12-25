@@ -1,4 +1,4 @@
-﻿; tests/support/platform_child/native_facts.ahk
+﻿; tests/fixtures/platform_child_native_facts.ahk
 
 ; ==============================================================================
 ; MODULE: Time Zone, Language And Raw Input Fixture
@@ -7,11 +7,11 @@
 ; kernel32, user32 and hid: each call writes the values a scenario sets.
 ; ==============================================================================
 
-#Include %A_LineFile%\..\common.ahk
-#Include %A_LineFile%\..\..\..\..\platform\system\time_zone.ahk
-#Include %A_LineFile%\..\..\..\..\platform\system\locale.ahk
-#Include %A_LineFile%\..\..\..\..\gestures\adapters\touchpad_hid.ahk
-#Include %A_LineFile%\..\..\..\..\platform\system\raw_input.ahk
+#Include %A_LineFile%\..\platform_child_common.ahk
+#Include %A_LineFile%\..\..\..\platform\system\time_zone.ahk
+#Include %A_LineFile%\..\..\..\platform\system\locale.ahk
+#Include %A_LineFile%\..\..\..\gestures\adapters\touchpad_hid.ahk
+#Include %A_LineFile%\..\..\..\platform\system\raw_input.ahk
 
 global State := Map("tz", 0, "bias", -60, "standard", 5, "daylight", -30, "zone", 1, "ok", 1, "language", 0x040C,
 	"length", 3, "register", 1, "raw", [], "size", 0, "size2", 1, "type", 2, "devinfo", 1, "page", 0x0D,

@@ -7,7 +7,7 @@
 ; session file is read and how far, which refusal is reported, when the process
 ; handle is released, what is asked of the owner and shown to the user. The
 ; native boundary is recorded in a child process
-; (support/platform_child/second_launch.ahk); a real owner is exercised by the
+; (fixtures/platform_child_second_launch.ahk); a real owner is exercised by the
 ; takeover tests.
 ; ==============================================================================
 
@@ -119,7 +119,7 @@ _SLN_RelaunchRunsThisCopyAgain() {
 	Output := PlatformChildRun("second_launch.ahk", "relaunch")
 	Expected := "run " . Chr(34) . A_AhkPath . Chr(34) . " " . Chr(34)
 	AssertEqual(Expected, SubStr(Output, 1, StrLen(Expected)), "through this interpreter")
-	AssertTrue(RegExMatch(Output, "i)\\platform_child\\second_launch\.ahk" . Chr(34) . " \| initial`n$") > 0,
+	AssertTrue(RegExMatch(Output, "i)\\platform_child_second_launch\.ahk" . Chr(34) . " \| initial`n$") > 0,
 		"this script, from the initial working folder: " . Output)
 }
 Test("second launch: a retry launches this copy again from where it was launched", _SLN_RelaunchRunsThisCopyAgain)

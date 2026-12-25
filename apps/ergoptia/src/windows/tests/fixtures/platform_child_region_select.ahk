@@ -1,4 +1,4 @@
-﻿; tests/support/platform_child/region_select.ahk
+﻿; tests/fixtures/platform_child_region_select.ahk
 
 ; ==============================================================================
 ; MODULE: Screen Region Selection Fixture
@@ -8,8 +8,8 @@
 ; overlay appears.
 ; ==============================================================================
 
-#Include %A_LineFile%\..\common.ahk
-#Include %A_LineFile%\..\..\..\..\platform\system\vision\region_select.ahk
+#Include %A_LineFile%\..\platform_child_common.ahk
+#Include %A_LineFile%\..\..\..\platform\system\vision\region_select.ahk
 
 global State := Map("x", 0, "y", 0, "button", true)
 global Handlers := Map(), Events := Map(), Timers := Map()

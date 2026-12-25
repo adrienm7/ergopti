@@ -7,7 +7,7 @@
 ; the shared hook, the foreground context, the character and key events, and the
 ; physical position capture of the key editor. The dispatcher, the key state
 ; and the clock are recorded in a child process
-; (support/platform_child/input_hooks.ahk).
+; (fixtures/platform_child_input_hooks.ahk).
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0

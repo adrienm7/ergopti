@@ -1,4 +1,4 @@
-﻿; tests/support/platform_child/app_identity.ahk
+﻿; tests/fixtures/platform_child_app_identity.ahk
 
 ; ==============================================================================
 ; MODULE: Application Identity Fixture
@@ -7,8 +7,8 @@
 ; process identity is never changed.
 ; ==============================================================================
 
-#Include %A_LineFile%\..\common.ahk
-#Include %A_LineFile%\..\..\..\..\platform\system\app_identity.ahk
+#Include %A_LineFile%\..\platform_child_common.ahk
+#Include %A_LineFile%\..\..\..\platform\system\app_identity.ahk
 
 global Answer := 0
 

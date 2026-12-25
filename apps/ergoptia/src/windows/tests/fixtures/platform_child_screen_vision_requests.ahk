@@ -1,4 +1,4 @@
-﻿; tests/support/platform_child/screen_vision_requests.ahk
+﻿; tests/fixtures/platform_child_screen_vision_requests.ahk
 
 ; ==============================================================================
 ; MODULE: Screen Vision Requests Fixture
@@ -7,8 +7,8 @@
 ; worker of screen_vision.ahk. A scenario writes nothing when every check holds.
 ; ==============================================================================
 
-#Include %A_LineFile%\..\screen_vision.ahk
-#Include %A_LineFile%\..\screen_vision_worker.ahk
+#Include %A_LineFile%\..\platform_child_screen_vision.ahk
+#Include %A_LineFile%\..\platform_child_screen_vision_worker.ahk
 
 ; A ready service over the stubbed worker.
 _SVQ_Start() {

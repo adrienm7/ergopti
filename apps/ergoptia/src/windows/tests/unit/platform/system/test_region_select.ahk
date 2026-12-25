@@ -7,7 +7,7 @@
 ; over the virtual screen, the frame following the drag, the least rectangle,
 ; and every way to cancel, each answering once. The pointer, the timers and the
 ; showing are recorded in a child process
-; (support/platform_child/region_select.ahk).
+; (fixtures/platform_child_region_select.ahk).
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0

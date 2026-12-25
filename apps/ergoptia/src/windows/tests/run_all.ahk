@@ -614,6 +614,7 @@ InstallSendNoOps()
 #Include unit/diagnostics/engine/input_probe/test_input_probe.ahk
 #Include unit/diagnostics/engine/test_test_progress.ahk
 #Include unit/diagnostics/engine/reports/test_redact_edges.ahk
+#Include unit/diagnostics/engine/reports/test_report_texts_edges.ahk
 #Include unit/core/ui/tooltip/test_tint_contract.ahk
 #Include unit/core/ui/tooltip/test_border_alpha.ahk
 #Include unit/core/ui/tooltip/test_border_pool.ahk
@@ -1105,7 +1106,7 @@ _LLM_Deps_State := "ready"
 #Include unit/diagnostics/engine/field_run/test_field_run_session.ahk
 #Include unit/diagnostics/engine/field_run/test_field_run_interrupted.ahk
 #Include unit/diagnostics/engine/field_run/test_startup_smoke.ahk
-#Include unit/diagnostics/engine/progress/test_test_progress_edges.ahk
+#Include unit/diagnostics/engine/test_test_progress_edges.ahk
 #Include unit/diagnostics/engine/input_probe/test_input_probe_pure.ahk
 #Include unit/diagnostics/engine/input_probe/test_input_probe_owner.ahk
 #Include unit/hotstrings/engine/expander/test_ergopti_keylayout_tables.ahk

@@ -7,7 +7,7 @@
 ; delivers to them: one registration per collection, the message handlers only
 ; while somebody listens, one device lookup, removals, pause and failures. The
 ; native boundary is recorded in a child process
-; (support/platform_child/raw_input_hub.ahk).
+; (fixtures/platform_child_raw_input_hub.ahk).
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0

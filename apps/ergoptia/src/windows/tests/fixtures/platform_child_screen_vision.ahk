@@ -1,4 +1,4 @@
-﻿; tests/support/platform_child/screen_vision.ahk
+﻿; tests/fixtures/platform_child_screen_vision.ahk
 
 ; ==============================================================================
 ; MODULE: Screen Vision Fixture Ground
@@ -8,9 +8,9 @@
 ; and the assertions its scenarios use.
 ; ==============================================================================
 
-#Include %A_LineFile%\..\common.ahk
-#Include %A_LineFile%\..\..\..\..\core\text\engine\json.ahk
-#Include %A_LineFile%\..\..\..\..\platform\system\vision\screen_vision.ahk
+#Include %A_LineFile%\..\platform_child_common.ahk
+#Include %A_LineFile%\..\..\..\core\text\engine\json.ahk
+#Include %A_LineFile%\..\..\..\platform\system\vision\screen_vision.ahk
 
 global _VendorDir := CHILD_OUT . ".vendor"
 global Logged := "", PollPeriod := 0

@@ -7,7 +7,7 @@
 ; setting's flag and failure, the text scale bounds, the colour order, the
 ; screen reader flag put back, and the annotations of a named or announced
 ; window. The native boundary is recorded in a child process
-; (support/platform_child/accessibility.ahk); the live calls are exercised by
+; (fixtures/platform_child_accessibility.ahk); the live calls are exercised by
 ; test_accessibility.ahk.
 ; ==============================================================================
 

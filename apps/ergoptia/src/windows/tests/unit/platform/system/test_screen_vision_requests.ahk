@@ -6,7 +6,7 @@
 ; What platform/system/vision/screen_vision.ahk writes for each operation and
 ; answers from the worker's reply: the request JSON, the deadlines, the image,
 ; match, words, scan and import answers, in a child process
-; (support/platform_child) with a stubbed worker.
+; (fixtures/platform_child_*) with a stubbed worker.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0

@@ -53,8 +53,8 @@ _NCP_PacPending() {
 	try {
 		_NetworkCheck_PollPac(_NCP_Whr(false, 200, 3, Log), A_TickCount + 60000, (*) => Got.Push(1), State)
 		Started := A_TickCount
-		while !Ticks.Count && A_TickCount - Started < 3000
-			Sleep(20)
+		while !Ticks.Count && A_TickCount - Started < TEST_NATIVE_SETTLE_TIMEOUT_MS
+			Sleep(20)  ; host-bound: the timer under test fires on the message loop
 	} finally
 		SetTimer(Tick, 0)
 	AssertEqual(1, Ticks.Count, "polls again before the deadline")
@@ -104,8 +104,8 @@ _NCP_RequestPending() {
 		_NetworkCheck_PollRequest(_NCP_Request(false, false, 0), A_TickCount - NETWORK_CHECK_REQUEST_TIMEOUT_MS - 1000,
 			(Result) => Got.Push(Result), {Poll: Tick})
 		Started := A_TickCount
-		while !Ticks.Count && A_TickCount - Started < 3000
-			Sleep(20)
+		while !Ticks.Count && A_TickCount - Started < TEST_NATIVE_SETTLE_TIMEOUT_MS
+			Sleep(20)  ; host-bound: the timer under test fires on the message loop
 	} finally
 		SetTimer(Tick, 0)
 	AssertEqual(0, Got.Length, "the grace past the timeout still waits")

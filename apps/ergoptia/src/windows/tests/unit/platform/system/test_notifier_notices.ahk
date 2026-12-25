@@ -7,7 +7,7 @@
 ; flags, the display's answer, each switch, pause and refusal notice, and the
 ; one notice per repeat window of a refused click. TrayTip, the catalogue and
 ; the clock are recorded in a child process
-; (support/platform_child/notifier.ahk).
+; (fixtures/platform_child_notifier.ahk).
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0

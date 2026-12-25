@@ -1,4 +1,4 @@
-﻿; tests/support/platform_child/common.ahk
+﻿; tests/fixtures/platform_child_common.ahk
 
 ; ==============================================================================
 ; MODULE: Platform Child Prelude

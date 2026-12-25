@@ -1,4 +1,4 @@
-﻿; tests/support/platform_child/screen_vision_lifecycle.ahk
+﻿; tests/fixtures/platform_child_screen_vision_lifecycle.ahk
 
 ; ==============================================================================
 ; MODULE: Screen Vision Lifecycle Fixture
@@ -7,8 +7,8 @@
 ; worker of screen_vision.ahk. A scenario writes nothing when every check holds.
 ; ==============================================================================
 
-#Include %A_LineFile%\..\screen_vision.ahk
-#Include %A_LineFile%\..\screen_vision_worker.ahk
+#Include %A_LineFile%\..\platform_child_screen_vision.ahk
+#Include %A_LineFile%\..\platform_child_screen_vision_worker.ahk
 
 _SVL_AssertUnavailable(Reason := "capture_unavailable") {
 	AssertEqual("failed", ScreenVisionOwner.state)

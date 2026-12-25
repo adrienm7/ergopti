@@ -1,4 +1,4 @@
-﻿; tests/support/platform_child/accessibility.ahk
+﻿; tests/fixtures/platform_child_accessibility.ahk
 
 ; ==============================================================================
 ; MODULE: System Accessibility Fixture
@@ -7,8 +7,8 @@
 ; registry and the annotation calls, so no session setting is ever written.
 ; ==============================================================================
 
-#Include %A_LineFile%\..\common.ahk
-#Include %A_LineFile%\..\..\..\..\platform\system\accessibility.ahk
+#Include %A_LineFile%\..\platform_child_common.ahk
+#Include %A_LineFile%\..\..\..\platform\system\accessibility.ahk
 
 global State := Map("spi", 1, "flags", 0, "reader", 0, "window", 1, "guid", 0, "scale", 100, "color", 0x00332211,
 	"refuse", false)

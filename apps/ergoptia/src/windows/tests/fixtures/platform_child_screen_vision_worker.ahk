@@ -1,4 +1,4 @@
-﻿; tests/support/platform_child/screen_vision_worker.ahk
+﻿; tests/fixtures/platform_child_screen_vision_worker.ahk
 
 ; ==============================================================================
 ; MODULE: Screen Vision Stubbed Worker

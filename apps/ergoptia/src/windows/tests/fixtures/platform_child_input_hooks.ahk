@@ -1,4 +1,4 @@
-﻿; tests/support/platform_child/input_hooks.ahk
+﻿; tests/fixtures/platform_child_input_hooks.ahk
 
 ; ==============================================================================
 ; MODULE: Probe And Keyboard Hook Port Fixture
@@ -8,9 +8,9 @@
 ; state, so no hook or hotkey is installed.
 ; ==============================================================================
 
-#Include %A_LineFile%\..\common.ahk
-#Include %A_LineFile%\..\..\..\..\platform\input\probe_native.ahk
-#Include %A_LineFile%\..\..\..\..\platform\input\keyboard_hook.ahk
+#Include %A_LineFile%\..\platform_child_common.ahk
+#Include %A_LineFile%\..\..\..\platform\input\probe_native.ahk
+#Include %A_LineFile%\..\..\..\platform\input\keyboard_hook.ahk
 
 global State := Map("foreground", 10, "focus", 20, "hook", 900, "unhook", 1, "window", "Title", "process", "app.exe",
 	"refresh", true, "throwhotkey", false)

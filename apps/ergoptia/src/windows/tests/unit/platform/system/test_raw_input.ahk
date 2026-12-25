@@ -7,7 +7,7 @@
 ; structure handed to user32, one WM_INPUT's HID payload, the buffer growth, the
 ; device descriptor and the HidP values of a report, and each failure. The
 ; native boundary is recorded in a child process
-; (support/platform_child/native_facts.ahk).
+; (fixtures/platform_child_native_facts.ahk).
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0

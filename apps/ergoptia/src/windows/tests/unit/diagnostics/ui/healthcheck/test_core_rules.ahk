@@ -62,7 +62,7 @@ _HCCR2_Collect() {
 	AssertEqual("", _HealthCheck_SlowestCollectors(List, 0))
 	AssertEqual("", _HealthCheck_SlowestCollectors([], 3))
 	Before := _HealthCheck_NowMs()
-	Sleep(50)
+	Sleep(50)  ; host-bound: the clock under test is read across a real wait
 	Spent := _HealthCheck_NowMs() - Before
 	AssertTrue(Spent >= 30 && Spent < 2000, "milliseconds: " . Spent)
 }
