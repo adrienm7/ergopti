@@ -378,7 +378,7 @@
 			},
 			"android": {
 				"detail": "A touch keyboard, in an APK file.",
-				"action": "Download for Android",
+				"action": "Download for Android{stage}",
 				"missing": "No APK published yet",
 				"unknown": "See the published files",
 				"note": "For Android 8 and later. It is not on Google Play, so Android asks you to allow the source.",
@@ -1401,7 +1401,7 @@
 						},
 						"split": {
 							"title": "Split in two",
-							"text": "On a foldable phone or a tablet, each thumb gets its half of the keyboard."
+							"text": "On a wide screen, such as a foldable phone or a tablet, each hand gets its half of the keyboard."
 						},
 						"shapes": {
 							"title": "Eight shapes",
@@ -1417,11 +1417,11 @@
 						},
 						"dictation": {
 							"title": "Dictation",
-							"text": "Speak instead of typing."
+							"text": "Speak instead of typing, with the speech engine of your phone."
 						},
 						"private": {
 							"title": "No Internet permission",
-							"text": "The app does not ask Android for access to the Internet, so it cannot send what you type."
+							"text": "The app does not ask Android for access to the Internet, so it cannot send what you type. It has no AI."
 						}
 					}
 				},

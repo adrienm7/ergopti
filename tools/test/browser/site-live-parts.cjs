@@ -111,7 +111,7 @@ async function exerciseDownloads(page, address) {
 		'No answer, no size'
 	);
 	assert.ok(
-		refused.every(({ href }) => href.includes('/releases/latest')),
+		refused.every(({ href }) => href.includes('/adrienm7/ergopti/releases')),
 		'The links remain'
 	);
 	assert.deepEqual(

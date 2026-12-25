@@ -122,34 +122,45 @@ async function exerciseDistribution(browser, address) {
 }
 
 /**
- * The Android button follows the latest release: its file, or that there is none yet. When
- * nothing answers it leads to the published files, never to a file that may not exist.
+ * The Android button takes its file from the stable release, else from the newest prerelease that
+ * has it, and says when none does. When nothing answers it leads to the list of the releases,
+ * never to a file that may not exist.
  */
 async function exerciseAndroid(browser, address, routes) {
 	const name = `${products.name('app', 'asset_stem')}-android.apk`;
-	const href = `https://github.com/adrienm7/ergopti/releases/download/v9.9.9/${name}`;
-	const released = [{ name, size: 2.5e6, browser_download_url: href }];
-	const list = /\/releases\/latest$/;
-	for (const [answer, text, target] of [
-		[{ json: { assets: released } }, 'Download for Android 2.5 MB', href],
-		[
-			{ json: { assets: [{ ...released[0], name: `${name}.sha256` }] } },
-			'No APK published yet',
-			''
-		],
-		[{ status: 403, json: {} }, 'See the published files', list]
+	const carrying = (tag, file = name) => ({
+		assets: [
+			{
+				name: file,
+				size: 2.5e6,
+				browser_download_url: `https://github.com/adrienm7/ergopti/releases/download/${tag}/${file}`
+			}
+		]
+	});
+	const without = carrying('v9.9.9', `${name}.sha256`);
+	const found = `Download for Android${STAGE && ` (${STAGE})`} 2.5 MB`;
+	const unknown = ['See the published files', /\/releases$/];
+	for (const [stable, newest, text, target] of [
+		[carrying('v9.9.9'), null, found, /\/v9\.9\.9\/[^/]+\.apk$/],
+		[without, [without, carrying('v9.9.9-dev.3'), carrying('v9.9.9-dev.2')], found, /-dev\.3\//],
+		[without, [without], 'No APK published yet', /^$/],
+		[without, null, ...unknown],
+		[null, null, ...unknown]
 	])
 		await withVisitor(browser, 'Android 15; Mobile; rv:140.0', {}, async (page) => {
-			await page.route('https://api.github.com/**', (route) =>
-				route.fulfill({ ...answer, headers: { 'access-control-allow-origin': '*' } })
-			);
+			await page.route('https://api.github.com/**', (route) => {
+				const json = route.request().url().endsWith('/latest') ? stable : newest;
+				return route.fulfill({
+					status: json ? 200 : 403,
+					json: json ?? {},
+					headers: { 'access-control-allow-origin': '*' }
+				});
+			});
 			for (const route of routes) {
 				await page.goto(address + route, { waitUntil: 'networkidle' });
 				const button = page.locator(`.button[data-files="${name}"]`);
 				assert.equal((await button.textContent()).trim(), text, route);
-				const link = await button.evaluate((element) => element.href);
-				if (target instanceof RegExp) assert.match(link, target);
-				else assert.equal(link, target, `${route}: where « ${text} » leads`);
+				assert.match(await button.evaluate((element) => element.href), target, route);
 				const shown = await page.locator('main').textContent();
 				assert.match(shown, new RegExp(STAGE, 'i'), `${route} states the stage`);
 			}

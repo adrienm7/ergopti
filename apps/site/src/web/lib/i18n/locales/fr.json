@@ -378,7 +378,7 @@
 			},
 			"android": {
 				"detail": "Un clavier tactile, dans un fichier APK.",
-				"action": "Télécharger pour Android",
+				"action": "Télécharger pour Android{stage}",
 				"missing": "Pas encore d’APK publié",
 				"unknown": "Voir les fichiers publiés",
 				"note": "Pour Android 8 et suivants. L’application n’est pas sur Google Play : Android demande donc d’en autoriser la source.",
@@ -1401,7 +1401,7 @@
 						},
 						"split": {
 							"title": "En deux parties",
-							"text": "Sur un téléphone pliable ou une tablette, chaque pouce a sa moitié du clavier."
+							"text": "Sur un écran large, comme un téléphone pliable ou une tablette, chaque main a sa moitié du clavier."
 						},
 						"shapes": {
 							"title": "Huit formes",
@@ -1417,11 +1417,11 @@
 						},
 						"dictation": {
 							"title": "La dictée",
-							"text": "Parler remplace la frappe quand c’est plus pratique."
+							"text": "Parler remplace la frappe, avec le moteur vocal du téléphone."
 						},
 						"private": {
 							"title": "Aucune permission Internet",
-							"text": "L’application ne demande pas à Android l’accès à Internet : elle ne peut donc pas envoyer le texte tapé."
+							"text": "L’application ne demande pas à Android l’accès à Internet : elle ne peut donc pas envoyer le texte tapé. Elle n’a pas d’IA."
 						}
 					}
 				},

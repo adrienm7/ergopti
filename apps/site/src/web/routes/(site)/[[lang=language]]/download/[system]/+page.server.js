@@ -60,6 +60,7 @@ export function load({ params }) {
 	if (!Object.hasOwn(DOWNLOAD_PAGES, system)) error(404);
 	const { t } = translator(params.lang);
 	const { app: href, appFiles: files, optional, layout } = DOWNLOADS[system];
+	const status = stageWord(system, params.lang);
 	const methods = system === 'linux' ? linuxMethods() : null;
 	return {
 		head: pageHead({
@@ -70,10 +71,10 @@ export function load({ params }) {
 		}),
 		...latestRelease(),
 		system,
-		status: stageWord(system, params.lang),
+		status,
 		// The latest release may not carry this file: its number would promise it.
 		kicker: optional ? t('app.download.kicker') : null,
-		file: { id: system, href, files, optional },
+		file: { id: system, href, files, optional, stage: status },
 		hasLayout: layout !== null,
 		features:
 			system === 'android'

@@ -8,7 +8,7 @@
 	import { pageTranslator } from '#lib/i18n/page.js';
 	import { RELEASE_API } from '#lib/navigation.js';
 
-	/** @type {{file: {id: string, href: string, files: string[], optional?: boolean}, steps: string[]}} */
+	/** @type {{file: {id: string, href: string, files: string[], optional?: boolean, stage?: string|null}, steps: string[]}} */
 	let { file, steps } = $props();
 	const { locale } = pageTranslator();
 </script>

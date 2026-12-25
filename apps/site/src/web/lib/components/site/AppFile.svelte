@@ -2,17 +2,19 @@
 
 <!--
 The button of the app's file on one system. js/downloads.js adds its size, and for a
-file that not every release carries, whether it is there: until it has answered,
-the button leads to the list of the published files, which is right in both cases.
+file that not every release carries, where it is: in the stable release, else in the
+newest prerelease. Until it has answered, the button leads to the list of the releases,
+which is right in every case. `stage` is the release stage of the app on the system.
 -->
 
 <script>
 	import { pageTranslator } from '#lib/i18n/page.js';
+	import { NEWEST_RELEASES_API } from '#lib/navigation.js';
 
-	/** @type {{id: string, href: string, files: string[], optional?: boolean}} */
-	let { id, href, files, optional = false } = $props();
+	/** @type {{id: string, href: string, files: string[], optional?: boolean, stage?: string|null}} */
+	let { id, href, files, optional = false, stage = null } = $props();
 	const { t } = pageTranslator();
-	const say = (what) => t(`app.download.${id}.${what}`);
+	const say = (what) => t(`app.download.${id}.${what}`, { stage: stage ? ` (${stage})` : '' });
 </script>
 
 {#if optional}
@@ -20,6 +22,7 @@ the button leads to the list of the published files, which is right in both case
 		class="button"
 		{href}
 		data-files={files.join(' ')}
+		data-releases={NEWEST_RELEASES_API}
 		data-found={say('action')}
 		data-missing={say('missing')}>{say('unknown')}</a
 	>

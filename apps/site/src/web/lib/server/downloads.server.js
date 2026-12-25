@@ -13,7 +13,7 @@ import history from '../../content/data/_history/site_history.json' with { type:
 import linux from '../../content/downloads/linux.json' with { type: 'json' };
 import statuses from '../../content/learn/statuses.json' with { type: 'json' };
 import { DEFAULT_LANGUAGE } from '../i18n/languages.js';
-import { LATEST_RELEASE, REPOSITORY } from '../navigation.js';
+import { LATEST_RELEASE, RELEASES, REPOSITORY } from '../navigation.js';
 import { IS_COPY } from './build.server.js';
 import { content } from './data.server.js';
 import { appText, repoPaths } from './driver-files.server.js';
@@ -50,9 +50,9 @@ export function latestRelease() {
  * Per system, the app's file and the layout's: the link that works for every
  * release, then the files js/downloads.js looks for in the latest one, by how
  * their name ends. The macOS app has had two names, so its link opens the
- * release page, which always lists the right file. So does the link of Android,
- * whose file is `optional`: a release may not carry it, and the page then says
- * so. A system without a layout file installs no layout on its own.
+ * release page, which always lists the right file. The file of Android is
+ * `optional`: its link opens the list of the releases, since the stable one may
+ * not carry it when a prerelease does. A system without a layout file installs no layout on its own.
  */
 export const DOWNLOADS = Object.freeze({
 	windows: {
@@ -71,7 +71,7 @@ export const DOWNLOADS = Object.freeze({
 		layout: file(`${layout}_xkb.zip`)
 	},
 	android: {
-		app: LATEST_RELEASE,
+		app: RELEASES,
 		appFiles: [`${app}-android.apk`],
 		optional: true,
 		layout: null
