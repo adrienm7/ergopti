@@ -841,6 +841,7 @@ InstallSendNoOps()
 #Include unit/updater/engine/test_check_schedule.ahk
 #Include unit/updater/engine/test_balloon_click_ownership.ahk
 #Include unit/updater/engine/test_update_prompt.ahk
+#Include unit/updater/engine/test_update_prompt_layout.ahk
 #Include unit/updater/engine/test_background_check.ahk
 #Include unit/updater/engine/test_background_cadence.ahk
 #Include unit/updater/engine/test_channel_selection.ahk

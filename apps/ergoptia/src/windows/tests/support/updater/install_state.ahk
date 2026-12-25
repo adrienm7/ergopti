@@ -35,9 +35,9 @@ UpdaterInstall_With(Fn, Doubles := []) {
 	Requests := _UpdaterTest_SaveRequestState()
 	LocalAppData := EnvGet("LOCALAPPDATA")
 	Install := {Folder: A_Temp . "\ergopti_install_" . DllCall("GetCurrentProcessId", "UInt") . "_" . A_TickCount
-		. "_" . ++Serial, Boxes: [], Phases: [], Workers: [], Starts: true}
+		. "_" . ++Serial, Boxes: [], Phases: [], Workers: [], Starts: true, Titles: []}
 	Install.DefineProp("Follow", {Call: UpdaterInstall_Follow})
-	Box(Text := "", Title := "", Options := "") => (Install.Boxes.Push(Text . "|" . Options), "OK")
+	Box(Text := "", Title := "", Options := "") => (Install.Boxes.Push(Text . "|" . Options), Install.Titles.Push(Title), "OK")
 	try {
 		_UpdaterTest_ResetRequestState()
 		_UpdaterDownloadInProgress := false, _UpdaterDownloadWorker := 0, _UpdaterDownloadRequest := 0
@@ -55,6 +55,8 @@ UpdaterInstall_With(Fn, Doubles := []) {
 			[ProxyOverride_SpawnWorker, (Args*) => UpdaterInstall_Spawn(Install, Args*)]]
 		All.Push(Doubles*)
 		UpdaterDoubles_With(All, () => Fn(Install))
+		for Title in Install.Titles
+			AssertEqual(t("updater.window_title"), Title, "a box says who speaks: " . A_Index)
 	} finally {
 		_Updater_CancelSelfUpdateTransaction("test teardown", false)
 		SetTimer(_Updater_MonitorStagingWorker, 0), SetTimer(_Updater_RebuildMenu, 0)

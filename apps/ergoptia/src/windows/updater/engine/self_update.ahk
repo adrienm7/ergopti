@@ -1223,14 +1223,13 @@ Updater_ShowUpdatePrompt(Release, Request) {
 	BtnInstall.OnEvent("Click", (*) => _Updater_InstallPromptRelease(G, Release))
 	BtnOpen.OnEvent("Click",    (*) => _Updater_OpenPromptReleaseUrl(Release))
 	BtnLater.OnEvent("Click",   (*) => _Updater_CloseGui(G))
-	G.WVC := 0
 	G.OnEvent("Close",  (*) => _Updater_CloseGui(G))
 	G.OnEvent("Escape", (*) => _Updater_CloseGui(G))
 	if !_Updater_RequestMayPublish(Request) {
 		_Updater_CloseGui(G)
 		return
 	}
-	G.Show("w740 AutoSize")
+	G.Show()
 	if !_Updater_RequestMayPublish(Request) {
 		_Updater_CloseGui(G)
 		return
@@ -1300,9 +1299,9 @@ _Updater_CloseGui(G) {
 	IsPromptGui := IsSet(_Updater_PromptGui) && (G.Hwnd == _Updater_PromptGui.Hwnd)
 	; Release the notes pane's bridge subscription while its controller is still
 	; alive: freeing it unsubscribes on the controller, which fails once closed.
-	if G.HasProp("WVSub")
-		G.WVSub := 0
-	if G.HasProp("WVC") && G.WVC
+	G.WVSub := 0
+	; A window closed before its page exists has none.
+	if G.HasProp("WVC")
 		try G.WVC.Close()
 	try G.Destroy()
 	if IsPromptGui
@@ -1539,20 +1538,17 @@ _Updater_StagingNativeDebtToken(Stdout) {
 		Key := _JsonParseString(&Stdout, &Position, true)
 		if Seen.Has(Key)
 			throw ValueError("Duplicate private staging envelope field")
-		Seen[Key] := true
+		Seen[Key] := Key
 		_JsonSkipWs(&Stdout, &Position)
 		Position += 1
 		_JsonSkipWs(&Stdout, &Position)
 		Start := Position
 		_JsonParseValue(&Stdout, &Position, 1)
-		if StrCompare(Key, "native_cleanup_debt", true) == 0 {
+		if Key == "native_cleanup_debt" {
 			Token := SubStr(Stdout, Start, Position - Start)
-			if StrCompare(Token, "true", true) == 0
-				NativeDebt := true
-			else if StrCompare(Token, "false", true) == 0
-				NativeDebt := false
-			else
+			if !(Token == "true" || Token == "false")
 				throw ValueError("Native cleanup flag is not a JSON boolean")
+			NativeDebt := Token == "true"
 		}
 		_JsonSkipWs(&Stdout, &Position)
 		if SubStr(Stdout, Position, 1) == ","
@@ -1593,7 +1589,7 @@ _Updater_ParseStagingFailure(Stdout) {
 		RawDebt := Envelope["cleanup_debt"]
 		Resources := Map()
 		for Name in ["request", "output", "input", "response", "staged_executable", "swap_worker", "staging_directory"]
-			Resources[Name] := true
+			Resources[Name] := Name
 		if !(RawDebt is Array) || RawDebt.Length > Resources.Count
 			return Unknown
 		for Entry in RawDebt {
@@ -2072,7 +2068,6 @@ _Updater_StartStagingWorker(AssetUrl, ExpectedSha256, NewExe, SwapScriptPath, Cu
 	Transport := 0
 	Worker := 0
 	Started := false
-	Published := false
 	StartError := ""
 	Capture := 0
 	try {
@@ -2115,12 +2110,11 @@ _Updater_StartStagingWorker(AssetUrl, ExpectedSha256, NewExe, SwapScriptPath, Cu
 				if (_UpdaterDownloadInProgress
 					and _UpdaterSelfUpdateEpoch == StagingEpoch) {
 					_UpdaterDownloadWorker := Worker
-					Published := true
 				}
 			} finally {
 				Critical(PreviousCritical)
 			}
-			if Published
+			if _UpdaterDownloadWorker == Worker
 				Started := Worker.start()
 		}
 	} catch as Err {
@@ -2131,12 +2125,10 @@ _Updater_StartStagingWorker(AssetUrl, ExpectedSha256, NewExe, SwapScriptPath, Cu
 		_Updater_ClearStagingTransport(Transport)
 	}
 	if !Started {
-		if IsObject(Capture)
-			_Updater_RetireCurlCapture(Capture)
+		_Updater_RetireCurlCapture(Capture)
 		PreviousCritical := Critical("On")
 		try {
-			if (IsObject(Worker) and IsObject(_UpdaterDownloadWorker)
-				and _UpdaterDownloadWorker == Worker)
+			if _UpdaterDownloadWorker == Worker
 				_UpdaterDownloadWorker := 0
 		} finally {
 			Critical(PreviousCritical)

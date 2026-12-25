@@ -54,7 +54,7 @@ _TDFA_Fields() {
 	}
 	for Name in ["schema_version", "state", "operation", "reason", "receipt"]
 		AssertFalse(_TDFA_Parsed(Map(Name, ""))["valid"], "a report without its " . Name)
-	for Text in [7, "", "ERR:disk", "[]", "{"]
+	for Text in [7, "", "ERR:disk", "[]", "{", "7", '"text"', "null", "[7]"]
 		AssertFalse(_Updater_ParseStagingFailure(Text)["valid"])
 	Long := _TDFA_Report()
 	Padded := (Length) => Long . StrReplace(Format("{:0" . (Length - StrLen(Long)) . "}", 0), "0", " ")
