@@ -96,3 +96,13 @@ helpers.describe("hotstring editor: a draft and a refused save", function()
 		end)
 	end)
 end)
+
+helpers.describe("hotstring editor: a drafts file that cannot be written", function()
+	helpers.it("tells the user", function()
+		with_drafts(function(world)
+			world.refuse_store = true
+			world.send("store_write", { content = store({}) })
+			helpers.assert_eq(world.notices, { "editor.hotstrings.save_error" })
+		end)
+	end)
+end)
