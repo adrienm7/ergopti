@@ -6597,6 +6597,41 @@
 			"original": "\"MLX detached download launcher\"",
 			"replacement": "\"\"",
 			"reason": "The label only names the signal in the log."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if predecessor ~= nil then",
+			"original": "predecessor ~= nil",
+			"replacement": "true",
+			"reason": "Cancelling an empty slot answers true and leaves it empty, so the replacement proceeds the same way."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "owner.task_acquisition_depth - 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Task acquisitions are never nested and the depth is floored at zero."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "self.closed = true",
+			"original": "self.closed = true",
+			"replacement": "do end",
+			"reason": "Each writer is closed once by its owner."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "self.closed = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Each writer is closed once by its owner."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "owner.download_completion_seen = false",
+			"original": "owner.download_completion_seen = false",
+			"replacement": "do end",
+			"reason": "A retry is offered only before an attempt completed, so the flag is still unset."
 		}
 	]
 }
