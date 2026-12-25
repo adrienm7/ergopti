@@ -1441,6 +1441,538 @@
 			"reason": "adding or subtracting 0 turns the digits into the same number"
 		},
 		{
+			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
+			"source": "\"models_generation\", Models, \"models\", CapturedModels, \"cache\", CacheCurrent ? Cache : 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a Map is a cache: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
+			"source": "\"models_generation\", Stamp[\"models\"], \"models\", Models, \"cache\", CacheCurrent ? Cache : 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a Map is a cache: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
+			"source": "&& Entry.Get(\"Provider\", \"\") == Server.Get(\"provider\", 0)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an entry without this field is refused either way: neither text is a known provider or address"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
+			"source": "&& Entry.Get(\"Provider\", \"\") == Server.Get(\"provider\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, and the type check that follows refuses 0 and 1 alike"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
+			"source": "&& _LocalServerAuthLoopbackIdentity(Entry.Get(\"BaseUrl\", 0)) is Map",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, and the type check that follows refuses 0 and 1 alike"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
+			"source": "Accepted := false, ReportFailure := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a Map is a kept failure: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
+			"source": "Claim := Map(\"generation\", ++this.WriteGeneration, \"held\", Held, \"receipt\", Receipt,",
+			"original": "++",
+			"replacement": "--",
+			"reason": "a generation is only compared for equality with an earlier copy: any change retires that copy"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
+			"source": "ClaimCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
+			"source": "Claim[\"candidate\"] := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object is a candidate: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
+			"source": "Copy := this._CopyVerdict(Cache[\"results\"].Get(Id, 0))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, and the type check that follows refuses 0 and 1 alike"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
+			"source": "Current := this.Views.Get(ObjPtr(Receipt), 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, and the type check that follows refuses 0 and 1 alike"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
+			"source": "Entry := Entries.Get(Id, -1), Server := this.Servers[Id]",
+			"original": "-",
+			"replacement": "",
+			"reason": "the default only stands for a missing verdict, and only a Map or 0 is a verdict"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
+			"source": "Entry := Entries.Get(Id, -1), Server := this.Servers[Id]",
+			"original": "1",
+			"replacement": "2",
+			"reason": "the default only stands for a missing verdict, and only a Map or 0 is a verdict"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
+			"source": "Held := this.Jobs.Get(Job[\"id\"], 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, and the type check that follows refuses 0 and 1 alike"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
+			"source": "Held := this.Views.Get(ObjPtr(Receipt), 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, and the type check that follows refuses 0 and 1 alike"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
+			"source": "NativeRecord := this.Models.Records.Get(Id, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, and the type check that follows refuses 0 and 1 alike"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
+			"source": "NativeRecord := this.Models.Records.Get(Job[\"id\"], 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, and the type check that follows refuses 0 and 1 alike"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
+			"source": "Notify := this.Options.Get(\"on_publish\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, and the type check that follows refuses 0 and 1 alike"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
+			"source": "Old := this.Jobs.Get(Id, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, and the type check that follows refuses 0 and 1 alike"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
+			"source": "Original := Claim[\"pending_values\"], Current := this.Pending.Get(Claim[\"target\"][\"id\"], 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, and the type check that follows refuses 0 and 1 alike"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
+			"source": "Pending := this.Pending.Get(Claim[\"target\"][\"id\"], 0), Original := Claim[\"pending\"]",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, and the type check that follows refuses 0 and 1 alike"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
+			"source": "PendingOwner := this.Pending.Get(Id, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, and the type check that follows refuses 0 and 1 alike"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
+			"source": "PendingValues := PendingOwner is Map ? PendingOwner.Clone() : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a Map is a set of typed fields: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
+			"source": "Proof := Claim.Get(\"candidate\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, and the type check that follows refuses 0 and 1 alike"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
+			"source": "Report := this.Options.Get(\"on_error\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, and the type check that follows refuses 0 and 1 alike"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
+			"source": "Scan := this.PortScans.Get(Id, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, and the type check that follows refuses 0 and 1 alike"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
+			"source": "Server := this.Servers.Get(Id, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, and the type check that follows refuses 0 and 1 alike"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
+			"source": "Snapshot.Push(Map(\"job\", Job, \"native\", this.Models.Records.Get(Job[\"id\"], 0)))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, and the type check that follows refuses 0 and 1 alike"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
+			"source": "Sweep := this.Sweeps.Get(Generation, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, and the type check that follows refuses 0 and 1 alike"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
+			"source": "Target := this._TargetFromEntry(Job[\"id\"], this.Servers.Get(Job[\"id\"], 0), Batch[\"entries\"][Job[\"id\"]])",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, and the type check that follows refuses 0 and 1 alike"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
+			"source": "Targets[Id] := this._TargetFromEntry(Id, Server, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a Map is an entry: 0 and 1 are both its absence"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
+			"source": "Verdict := CacheCurrent ? Cache[\"results\"].Get(Id, 0) : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a Map is a verdict or a record: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
+			"source": "Verdict := Cache[\"results\"].Get(Held[\"target\"][\"id\"], 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, and the type check that follows refuses 0 and 1 alike"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
+			"source": "Verdict := Cache[\"results\"].Get(Id, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, and the type check that follows refuses 0 and 1 alike"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
+			"source": "Verdict := Cache[\"results\"].Get(Target[\"id\"], 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, and the type check that follows refuses 0 and 1 alike"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
+			"source": "Verdict := Results.Get(Id, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, and the type check that follows refuses 0 and 1 alike"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
+			"source": "_SettleJob(Job, Response := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the shared controller reads anything but a Map as no answer"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
+			"source": "else Successor := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a Map is a successor: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
+			"source": "if !(Batch is Map) || Batch.Get(\"source\", 0) != Job[\"source\"]",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, and the type check that follows refuses 0 and 1 alike"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
+			"source": "if !(Entries is Map) || Entries.Get(\"source\", 0) != Source",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, and the type check that follows refuses 0 and 1 alike"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
+			"source": "if !(Entry.Get(\"Id\", 0) is String) || !this._EntryMatches(Id, Server, Entry)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, and the type check that follows refuses 0 and 1 alike"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
+			"source": "if !(Options is Map) || !(Options.Get(\"order\", 0) is Array)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, and the type check that follows refuses 0 and 1 alike"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
+			"source": "if !(Projection is Map) || Projection.Get(\"source\", 0) != Source",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, and the type check that follows refuses 0 and 1 alike"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
+			"source": "if !(Result is Map) || !((Result.Get(\"saved\", 0) is Integer) && Result[\"saved\"] == true)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, and the type check that follows refuses 0 and 1 alike"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
+			"source": "if !HasMethod(Options.Get(Name, 0), \"Call\")",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, and the type check that follows refuses 0 and 1 alike"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
+			"source": "if !HasMethod(this.Options.Get(\"entries_bound\", 0), \"Call\")",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, and the type check that follows refuses 0 and 1 alike"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
+			"source": "if Options.Has(\"scan_ports\") && !(Options.Get(\"discovery\", 0) is Map)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, and the type check that follows refuses 0 and 1 alike"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
+			"source": "return Entry.Get(\"Id\", \"\") == Server.Get(\"entry_id\", 0)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an entry without this field is refused either way: neither text is a known provider or address"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
+			"source": "return Entry.Get(\"Id\", \"\") == Server.Get(\"entry_id\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, and the type check that follows refuses 0 and 1 alike"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
+			"source": "return LocalServerAuthEntryMatches(Entry.Get(\"Provider\", \"\"), Entry.Get(\"BaseUrl\", \"\"), Id, this.Servers)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an entry without this field is refused either way: neither text is a known provider or address"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
+			"source": "this.Cache := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the value for \"none\" is only told from an Array or a Map: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
+			"source": "this.ConfigurationGeneration += 1",
+			"original": "+=",
+			"replacement": "-=",
+			"reason": "a generation is only compared for equality with an earlier copy: any change retires that copy"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
+			"source": "this.ConfigurationGeneration += 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "a generation is only compared for equality with an earlier copy: any change retires that copy"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
+			"source": "this.ConfigurationGeneration := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a generation is only ever compared with an earlier copy of itself: its first value decides nothing"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
+			"source": "this.ModelGeneration += 1",
+			"original": "+=",
+			"replacement": "-=",
+			"reason": "a generation is only compared for equality with an earlier copy: any change retires that copy"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
+			"source": "this.ModelGeneration += 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "a generation is only compared for equality with an earlier copy: any change retires that copy"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
+			"source": "this.ModelGeneration := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a generation is only ever compared with an earlier copy of itself: its first value decides nothing"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
+			"source": "this.QueuedRescan := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the value for \"none\" is only told from an Array or a Map: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
+			"source": "this.RescanGeneration += 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "a generation is only compared for equality with an earlier copy: any change retires that copy"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
+			"source": "this.RescanGeneration := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a generation is only ever compared with an earlier copy of itself: its first value decides nothing"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
+			"source": "this.ScanWaiters := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the value for \"none\" is only told from an Array or a Map: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
+			"source": "this.ViewGeneration += 1",
+			"original": "+=",
+			"replacement": "-=",
+			"reason": "a generation is only compared for equality with an earlier copy: any change retires that copy"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
+			"source": "this.ViewGeneration += 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "a generation is only compared for equality with an earlier copy: any change retires that copy"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
+			"source": "this.ViewGeneration := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a generation is only ever compared with an earlier copy of itself: its first value decides nothing"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
+			"source": "this.WriteClaim := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the value for \"none\" is only told from an Array or a Map: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
+			"source": "this.WriteGeneration := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a generation is only ever compared with an earlier copy of itself: its first value decides nothing"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
+			"source": "this._SettleJob(Job, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the shared controller reads anything but a Map as no answer"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
+			"source": "try NativeRecord := this._OwnsJob(Job) ? this.Models.Records.Get(Job[\"id\"], 0) : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a Map is a verdict or a record: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
+			"source": "|| !(Batch.Get(\"entries\", 0) is Map) || Batch[\"entries\"].Count != 1",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, and the type check that follows refuses 0 and 1 alike"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
+			"source": "|| !(Entry.Get(\"BaseUrl\", 0) is String) || !(Entry.Get(\"Token\", 0) is String)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, and the type check that follows refuses 0 and 1 alike"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
+			"source": "|| !(Entry.Get(\"Model\", 0) is String)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, and the type check that follows refuses 0 and 1 alike"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
+			"source": "|| !(Options.Get(\"models_owner\", 0) is LocalServerModelsOwner)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, and the type check that follows refuses 0 and 1 alike"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
+			"source": "|| !(Options.Get(\"poll_ms\", 0) is Integer) || Options[\"poll_ms\"] <= 0 || Options[\"poll_ms\"] > 0x7FFFFFFF",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, and the type check that follows refuses 0 and 1 alike"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
+			"source": "|| !(Projection.Get(\"order\", 0) is Array) || !(Projection.Get(\"servers\", 0) is Map)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, and the type check that follows refuses 0 and 1 alike"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
+			"source": "|| Options[\"order\"].Length == 0 || !(Options.Get(\"servers\", 0) is Map)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, and the type check that follows refuses 0 and 1 alike"
+		},
+		{
 			"file": "{ai.package}/src/windows/engine/local_servers/models.ahk",
 			"source": "\"ticket\", Current, \"settle\", Settle, \"request\", 0,",
 			"original": "0",
