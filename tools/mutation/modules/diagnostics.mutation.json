@@ -2055,6 +2055,41 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "The text is only searched for the product's names, which the substitute does not hold."
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/core.lua",
+			"source": "session.probes = nil",
+			"original": "session.probes = nil",
+			"replacement": "do end",
+			"reason": "A retired session is dropped and never retired again; this only frees a reference."
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/core.lua",
+			"source": "session.controller = nil",
+			"original": "session.controller = nil",
+			"replacement": "do end",
+			"reason": "A retired session is dropped and never retired again; this only frees a reference."
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/core.lua",
+			"source": "_open_revision = _open_revision + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "Revisions are only compared for equality."
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/core.lua",
+			"source": "_open_revision = _open_revision + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Revisions are only compared for equality."
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/core.lua",
+			"source": "_window_generation = _window_generation + 1",
+			"original": "_window_generation = _window_generation + 1",
+			"replacement": "do end",
+			"reason": "Every check that reads the generation also compares the window, which is new at each opening."
 		}
 	]
 }

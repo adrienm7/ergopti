@@ -136,7 +136,7 @@ end
 local function close_owned_window(webview, reason)
 	if _window ~= webview then return true end
 	if _closing_window ~= nil then return false end
-	local session, generation = _session, _window_generation
+	local session = _session
 	local consumed = session and session.native_delete_metatable ~= nil and getmetatable(webview) == nil
 	if session and session.native_delete_pending and not consumed then return false end
 	_focus_owner = nil
@@ -159,7 +159,6 @@ local function close_owned_window(webview, reason)
 		if _closing_window == webview then _closing_window = nil end
 	end
 	if _window == webview then _window = nil end
-	if _window_generation == generation then _window_generation = generation + 1 end
 	retire_session(session)
 	return true
 end
@@ -1109,7 +1108,8 @@ end
 --- @param session table
 --- @param message table The usercontent message ({ body = … }).
 local function on_page_message(session, message)
-	if _session ~= session or _window ~= session.webview or _closing_window == session.webview or session.native_delete_pending then return end
+	-- A retired session never has its window back, so the window speaks for both
+	if _window ~= session.webview or _closing_window == session.webview or session.native_delete_pending then return end
 	local body = type(message) == "table" and message.body or nil
 	if body == "ready" then
 		Logger.info(LOG, "Diagnostics page ready.")
@@ -1280,7 +1280,6 @@ local function open_window(opts)
 			if generation ~= _window_generation or _window ~= wv then return end
 			if _closing_window == wv then return end
 			_window = nil
-			_window_generation = _window_generation + 1
 			retire_session(session)
 			Logger.debug(LOG, "Window closing callback received.")
 		end)
