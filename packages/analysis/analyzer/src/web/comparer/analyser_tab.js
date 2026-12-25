@@ -229,7 +229,7 @@ var LAYOUT_ANALYSER_TAB = (function () {
 			const out = new Map();
 			const scored = state.results.filter((r) => state.scores.has(r.layout.id));
 			for (const a of analysers) {
-				if (a.better === 'none') continue;
+				// A score-less analyser's value is null: none of its layouts is ranked.
 				for (const fingering of FINGERINGS) {
 					const value = (r) => state.scores.get(r.layout.id)[a.id][fingering].value;
 					const sorted = scored

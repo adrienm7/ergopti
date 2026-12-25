@@ -1390,7 +1390,7 @@
 						const [layout, table] = pending[scored.length];
 						scored.push(E.analyse(layout, table, options));
 						// Its presses of the text typed as written: its own saving.
-						if (shortcutTyped && table !== raw)
+						if (shortcutTyped)
 							plainResults.set(
 								layout.id,
 								E.analyse(layout, SHORTCUT_OPTION.plainTables(shortcutTyped), options)
@@ -1466,7 +1466,8 @@
 		function showStatus(text) {
 			$('la-status').textContent = text;
 			// Without a result, the answer block says why: loading, refused, nothing chosen.
-			if (frame && state.results.length === 0) frame.refresh();
+			// Stryker disable next-line ConditionalExpression: with results, a refresh redraws the same answer.
+			if (state.results.length === 0) frame.refresh();
 		}
 
 		/**
