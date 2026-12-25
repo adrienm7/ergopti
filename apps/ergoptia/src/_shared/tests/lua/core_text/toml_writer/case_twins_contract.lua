@@ -78,6 +78,11 @@ local function literal_name(helpers)
 		eq(shown, {}, "a notice that cannot name the setting is not shown"); eq(env.take_levels(), "error")
 		helpers.assert_contains(env.last_text, "menu.KEY")
 		helpers.assert_nil(writer.take_case_twin_notice())
+		local acknowledged = 0
+		eq((writer.prepare_batch("/twin.toml", { { section = "menu", key = "key", value = 3 } },
+			{ read_with_status = function() return "[menu]\nkey = 1\nKEY = 2\n", "ok" end }, nil, nil,
+			function() acknowledged = acknowledged + 1 end)), false)
+		eq(acknowledged, 0, "a notice nobody saw is not acknowledged")
 	end)
 end
 
