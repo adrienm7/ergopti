@@ -85,7 +85,7 @@ local function choice_cases()
 				helpers.assert_eq({ #Ports.calls(world, "save"), world.redraws }, { index, index })
 			end
 			world.saved = false
-			helpers.assert_eq({ rows[1].action(), rows[2].items[3].action() }, { false, false })
+			helpers.assert_eq({ rows[1].action(), rows[2].items[3].action(), rows[3].items[3].action() }, { false, false, false })
 			helpers.assert_eq(world.redraws, #picks, "a refused save redraws nothing")
 		end)
 	end)
@@ -107,6 +107,8 @@ local function choice_cases()
 			local rows = switching(world, ctx)
 			helpers.assert_eq(rows[1].action(), nil)
 			helpers.assert_eq(world.state.layout_pause_switch_enabled, true)
+			for _, row in ipairs({ rows[2], rows[3] }) do helpers.assert_eq(row.items[3].action(), nil) end
+			helpers.assert_eq({ world.state.layout_on_pause, world.state.layout_on_resume }, { "Alpha_one v2", "Alpha_one v2" })
 			helpers.assert_eq(world.context.commands[keys().COMMAND.MENUBAR_ICON]("v2"), true)
 			world.providers.active_layouts()[1].action()
 			world.deferred[1].run()
@@ -136,6 +138,22 @@ local function withdrawal_cases()
 				helpers.assert_true(nth > 3, section .. " is drawn more than once")
 			end
 		end
+	end)
+
+	helpers.it("draws no choice under a picker that was not admitted, and none after a refused one", function()
+		local function choices_after(section)
+			local drawn
+			Ports.with_menu(function(world)
+				world.records = { { id = "Alpha", name = "Alpha" }, { id = "Beta", name = "Beta layout" } }
+				if section ~= "layout_native_record_choice" then drawn = withdraw("layout_native_record_choice", 99) end
+				local refused = withdraw(section, 1, WRONG.nothing)
+				helpers.assert_nil(world.build())
+				drawn = (drawn or refused)()
+			end)
+			return drawn
+		end
+		helpers.assert_eq(choices_after("layout_switch_picker_frame"), 0)
+		helpers.assert_eq(choices_after("layout_native_record_choice"), 2, "one for each picker")
 	end)
 
 	helpers.it("stores nothing for a menu whose frame is withdrawn while it is open", function()

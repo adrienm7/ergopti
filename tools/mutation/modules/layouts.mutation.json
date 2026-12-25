@@ -1136,6 +1136,20 @@
 			"reason": "Only the keys of the table are walked, at the final shutdown, never its values."
 		},
 		{
+			"file": "{ergoptia.macos}/layouts/adapters/installed_physical_source.lua",
+			"source": "Logger.error(LOG, \"The native clock was unavailable%s.\", failure and (\": \" .. tostring(failure)) or \"\")",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Only the wording of a log line changes: that the line is logged, and at which level, stays the same."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/adapters/installed_physical_source.lua",
+			"source": "Logger.error(LOG, \"The native clock was unavailable%s.\", failure and (\": \" .. tostring(failure)) or \"\")",
+			"original": "and",
+			"replacement": "or",
+			"reason": "Only the wording of a log line changes: that the line is logged, and at which level, stays the same."
+		},
+		{
 			"file": "{ergoptia.macos}/layouts/adapters/keyboard_layout_files.lua",
 			"source": "local LOG = \"layouts.adapters.keyboard_layout_files\"",
 			"original": "\"layouts.adapters.keyboard_layout_files\"",
@@ -1449,6 +1463,20 @@
 			"original": "\"menu.keyboard_layout\"",
 			"replacement": "\"\"",
 			"reason": "The value is only the tag of log lines; no behaviour or returned value reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/ui/menu/keyboard_layout.lua",
+			"source": "redeploy_remapper(\"The Karabiner virtual keyboard\")",
+			"original": "\"The Karabiner virtual keyboard\"",
+			"replacement": "\"\"",
+			"reason": "Only the wording of a log line changes: that the line is logged, and at which level, stays the same."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/ui/menu/keyboard_layout.lua",
+			"source": "redeploy_remapper(\"The tap-holds of the games\")",
+			"original": "\"The tap-holds of the games\"",
+			"replacement": "\"\"",
+			"reason": "Only the wording of a log line changes: that the line is logged, and at which level, stays the same."
 		},
 		{
 			"file": "{ergoptia.macos}/layouts/ui/menu/keyboard_slots.lua",
