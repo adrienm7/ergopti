@@ -6324,6 +6324,83 @@
 			"original": "false",
 			"replacement": "true",
 			"reason": "A timer callback and a post-release successor are called for their effect only."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "owner.remove_session()",
+			"original": "owner.remove_session()",
+			"replacement": "do end",
+			"reason": "Releasing the owner on the next line removes the session itself."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "return defer_poll_exit_reattached()",
+			"original": "defer_poll_exit_reattached()",
+			"replacement": "nil",
+			"reason": "A timer delivery ignores what parking the poll answers."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if owner.paused == true then return defer_poll_exit_reattached() end",
+			"original": "defer_poll_exit_reattached()",
+			"replacement": "nil",
+			"reason": "A timer delivery ignores what parking the poll answers."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if deps.active_tasks and owner.tasks.tail == nil then",
+			"original": "deps.active_tasks and owner.tasks.tail == nil",
+			"replacement": "false",
+			"reason": "Clearing the stopped tail has already put the monitor back in the shared slot."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "deps.active_tasks[\"download_tail\"] = owner",
+			"original": "deps.active_tasks[\"download_tail\"] = owner",
+			"replacement": "do end",
+			"reason": "Clearing the stopped tail has already put the monitor back in the shared slot."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "deps.active_tasks[\"download_tail\"] = owner",
+			"original": "\"download_tail\"",
+			"replacement": "\"\"",
+			"reason": "Clearing the stopped tail has already put the monitor back in the shared slot."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if owner.paused == true then return finish_reattach_dispatch(false) end",
+			"original": "owner.paused == true",
+			"replacement": "false",
+			"reason": "A pause during the arming makes the arming refused, which takes the branch above."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if owner.paused == true then return finish_reattach_dispatch(false) end",
+			"original": "finish_reattach_dispatch(false)",
+			"replacement": "nil",
+			"reason": "A pause during the arming makes the arming refused, which takes the branch above."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if owner.paused == true then return finish_reattach_dispatch(false) end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "A pause during the arming makes the arming refused, which takes the branch above."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "owner.tail_starting = true",
+			"original": "owner.tail_starting = true",
+			"replacement": "do end",
+			"reason": "The attachment holds its callback depth while the tail starts, which already refuses to call a pause settled."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "owner.tail_starting = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The attachment holds its callback depth while the tail starts, which already refuses to call a pause settled."
 		}
 	]
 }
