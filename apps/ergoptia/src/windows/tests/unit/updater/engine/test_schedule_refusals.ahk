@@ -81,8 +81,10 @@ _UpdSchedRef_Presets() {
 Test("Update schedule: the presets run from the shortest to never", _UpdSchedRef_Presets)
 
 _UpdSchedRef_Intervals() {
+	; The closure reads a parameter: a loop variable is unset inside a closure.
+	Snapped(Value) => () => UpdateSchedule_SnapInterval(Value)
 	for Value in [-1, 1.5, "3600", ""]
-		AssertThrows(() => UpdateSchedule_SnapInterval(Value), "not an interval: " . Value)
+		AssertThrows(Snapped(Value), "not an interval: " . Value)
 	try UpdateSchedule_SnapInterval(-1)
 	catch ValueError as Refusal
 		AssertContains(Refusal.Message, "whole number of seconds")
