@@ -562,13 +562,17 @@ ToggleHotstringsPreviewSwitch(Key, WriterFn := 0, NotifyFn := 0, RebuildFn := 0)
 		return false
 	}
 	Candidate := !HSE_PreviewSwitchCurrent(Key)
-	if !_EditorCommitWordReset(Key, Candidate, "the " . Key . " toggle",
-			WriterFn, NotifyFn, RebuildFn)
+	Redrawn := _EditorCommitWordReset(Key, Candidate, "the " . Key . " toggle",
+		WriterFn, NotifyFn, RebuildFn)
+	if !Redrawn && HSE_PreviewSwitchCurrent(Key) != Candidate
 		return false
 	; Retire what the old value promised: a bubble on screen, a prediction timer.
+	; A tray that could not be redrawn leaves the new value saved and in force.
 	TooltipHide("PreviewSwitch", true)
 	if (Key == ConfigLeaf.PREVIEW_AI_ENABLED && !Candidate && IsSet(LLM_Engine_CancelTimer))
 		LLM_Engine_CancelTimer()
+	if !Redrawn
+		return false
 	static NoticeKeys := Map(ConfigLeaf.PREVIEW_STAR_ENABLED, "menu.hotstrings.notify_bubble_star",
 		ConfigLeaf.PREVIEW_AUTOCORRECT_ENABLED, "menu.hotstrings.notify_bubble_autocorrect",
 		ConfigLeaf.PREVIEW_AI_ENABLED, "menu.hotstrings.notify_bubble_ai",
