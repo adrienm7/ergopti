@@ -68,7 +68,7 @@ _HandoffStep_Contents() {
 	S := HandoffStep, Write := "OSError (5) at private handoff write |"
 	return ["whole", S.Whole(), "in pieces", S.Done . " | WriteFile(p#4,p*,u5,u&0,p0):i WriteFile(p#4,p*,u3,u&0,p0):i WriteFile(p#4,p*,u1,u&0,p0):i FlushFileBuffers(p#4):i" . S.Kept,
 		"empty", StrReplace(S.Written, "caf\C3\A9"), "slash", StrReplace(S.Written, "C:\temp", "C:/temp"),
-		"nothing written", Write . S.File, "too much written", Write . S.File,
+		"nothing written", Write . S.File, "too much written", Write . S.File, "too much written later", Write . S.File,
 		"stuck file", "OSError (5); owned handoff file cleanup failed at private handoff write |" . S.File,
 		"stuck folder", "OSError (5); owned handoff directory cleanup failed at private handoff write |" . S.File,
 		"stuck both", "OSError (5); owned handoff file cleanup failed; owned handoff directory cleanup failed at private handoff write |" . S.File]

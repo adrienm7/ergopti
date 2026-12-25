@@ -96,6 +96,7 @@ FakeWindows.Reset(), FakeWindowsTell("empty", PrivateHandoff.Bind(, ""), "FlushF
 FakeWindows.Reset(), FakeWindowsTell("slash", PrivateHandoff.Bind("C:/temp/"), "FlushFileBuffers")
 PrivateHandoffWith("nothing written", "", "write limit", 0)
 PrivateHandoffWith("too much written", "", "write excess", 1)
+PrivateHandoffWith("too much written later", "", "write limit", 2, "write excess", 1)
 for Row in [["no size", "needed", 7], ["least size", "needed", 8], ["nobody", "nobody", 1]]
 	FakeWindows.Reset(, , Map(Row[2], Row[3])), FakeWindowsTell(Row[1], Handoff)
 PrivateHandoffWith("stuck file", "WriteFile1 SetFileInformationByHandle1")

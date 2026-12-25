@@ -16,6 +16,8 @@ class FakeWindows {
 	static Trace := "", Mark := 0, Faults := "", Counts := Map(), Order := [], Handles := Map(), Memory := Map(), Bytes := Map(), Places := Map()
 	; Handles start where no other number of these calls is.
 	static NextHandle := 0x5000
+	; The functions asked by their address, by the address given for them.
+	static Addresses := Map()
 	; What the files hold when they are opened by their path: a text of one byte a character, or bytes.
 	static Files := Map()
 
@@ -58,7 +60,7 @@ class FakeWindows {
 	}
 	; One argument: the first letter of its type, then what it is worth reading of its value.
 	static Show(Type, Value) {
-		static Letters := Map("Ptr", "p", "UInt", "u", "Int", "i", "Int64", "l", "UPtr", "q", "Str", "s", "WStr", "w",
+		static Letters := Map("Ptr", "p", "UInt", "u", "Int", "i", "Int64", "l", "UPtr", "q", "Str", "s", "WStr", "w", "AStr", "a",
 			"Ptr*", "p&", "UInt*", "u&", "Int64*", "l&", "UShort*", "h&")
 		Letter := Letters.Get(Type, "?" . Type)
 		if Value is VarRef
@@ -76,7 +78,7 @@ class FakeWindows {
 		return Letter . (Value > 255 ? Format("0x{:X}", Value) : Value)
 	}
 	static Call(Target, Parts) {
-		Name := RegExReplace(Target, "^.*\\"), Items := [], Shown := ""
+		Name := RegExReplace(this.Addresses.Get(Target, Target), "^.*\\"), Items := [], Shown := ""
 		if Name == "GetCurrentProcessId"
 			return ProcessExist()
 		loop Parts.Length // 2
@@ -100,6 +102,11 @@ DllCall(Target, Parts*) => FakeWindows.Call(Target, Parts)
 
 ; The answer of each call, by its name.
 class FakeWindowsCalls {
+	static GetModuleHandle(Items, Refused) => 0x44
+	static GetProcAddress(Items, Refused) {
+		Address := 0x9000 + 16 * FakeWindows.Addresses.Count, FakeWindows.Addresses[Address] := Items[2]
+		return Address
+	}
 	static SetLastError(Items, Refused) => A_LastError := Items[1]
 	static CreateFileW(Items, Refused) {
 		if Refused
