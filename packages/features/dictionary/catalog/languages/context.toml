@@ -34,6 +34,9 @@ cost_missing = 9
 cost_other = 18
 # An apostrophe left out: « jai », « quil », « dont » in English.
 cost_apostrophe = 2
+# Where the finger fell, when it is known: a letter costs this for each square
+# of a key width its centre is further from the touch than the typed one is.
+cost_touch_square = 9
 # A missing space, or a key beside the space bar typed instead of it. Each part
 # has at least this many letters and this score.
 cost_space = 10
@@ -42,7 +45,7 @@ min_part_score = 45
 
 [learning]
 # A word or a pair is used once it was typed this many times.
-min_times = 3
+min_times = 2
 # What a learned word gains over its own frequency, and its score when it is in
 # no dictionary.
 gain = 6

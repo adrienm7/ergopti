@@ -302,6 +302,17 @@
 			"version": 1
 		},
 		{
+			"id": "dictionary-context-rules",
+			"files": ["{dictionary.package}/catalog/languages/context.toml"],
+			"version": 1,
+			"data_keys": ["languages"]
+		},
+		{
+			"id": "dictionary-context-sources",
+			"files": ["{dictionary.package}/catalog/languages/context_sources.json"],
+			"version": 1
+		},
+		{
 			"id": "dictionary-dictionaries-sources",
 			"files": ["{dictionary.package}/catalog/common/dictionaries/sources.json"],
 			"version": 1

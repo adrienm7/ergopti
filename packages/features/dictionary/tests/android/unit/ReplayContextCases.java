@@ -59,6 +59,24 @@ public final class ReplayContextCases {
 		return out;
 	}
 
+	/** The touches of a question, « x,y,x,y », or null when it has none. */
+	private static float[] touches(String[] f) {
+		if (f.length < 7 || f[6].isEmpty()) return null;
+		String[] numbers = f[6].split(",");
+		float[] out = new float[numbers.length];
+		for (int i = 0; i < out.length; i++) out[i] = Float.parseFloat(numbers[i]);
+		return out;
+	}
+
+	/** The letters expected at least one time in twenty, most likely first. */
+	private static String likeliest(Map<Character, Float> shares) {
+		List<Character> order = new ArrayList<>(shares.keySet());
+		order.sort((a, b) -> shares.get(a).equals(shares.get(b)) ? a - b : Float.compare(shares.get(b), shares.get(a)));
+		StringBuilder out = new StringBuilder();
+		for (char letter : order) if (shares.get(letter) >= 0.05f) out.append(letter);
+		return out.toString();
+	}
+
 	private String answer(String[] f) {
 		switch (f[0]) {
 			case "keyboard":
@@ -86,15 +104,20 @@ public final class ReplayContextCases {
 			case "context":
 				Context read = Context.of(f[2], rules.elisions(f[1]), letters);
 				return read.first + "|" + read.second + "|" + read.typed;
+			case "min-times":
+				user.setMinTimes(Integer.parseInt(f[1]));
+				return "";
 			case "suggest":
 			case "correct":
+			case "next-letters":
 				Context context = Context.of(f[5], rules.elisions(f[1].split(",")[0]), letters);
 				WordEngine engine = new WordEngine(letters, rules, named(f[1]), named(f[2]), keyboards.get(f[3]), user);
 				Rules.Strength strength = Rules.Strength.valueOf(f[4].toUpperCase());
 				if (f[0].equals("correct")) {
-					WordEngine.Correction made = engine.correct(context, strength);
+					WordEngine.Correction made = engine.correct(context, strength, touches(f));
 					return made == null ? "" : made.kind.toString().toLowerCase() + "|" + made.text;
 				}
+				if (f[0].equals("next-letters")) return likeliest(engine.nextLetters(context));
 				List<String> texts = new ArrayList<>();
 				for (WordEngine.Suggestion offer : engine.suggest(context, strength)) texts.add(offer.text);
 				return String.join("|", texts);

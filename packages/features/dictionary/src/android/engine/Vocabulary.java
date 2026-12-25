@@ -7,6 +7,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * One language: its dictionary (build-dictionaries.cjs) and its words in
@@ -36,16 +37,17 @@ public final class Vocabulary {
 
 	public final String language;
 	private final Letters letters;
-	private final Map<String, String> lexicon = new HashMap<>();
-	private final Map<String, String> accents = new HashMap<>();
-	private final Map<String, Integer> places = new HashMap<>();
-	private final Map<String, Object> pairs = new HashMap<>();
-	private final Map<String, Object> triples = new HashMap<>();
-	private final List<String> words = new ArrayList<>();
-	private final List<String> shown = new ArrayList<>();
-	private final List<Integer> alone = new ArrayList<>();
+	private final Map<String, String> lexicon = new HashMap<String, String>();
+	private final Map<String, String> accents = new HashMap<String, String>();
+	private final Map<String, Integer> places = new HashMap<String, Integer>();
+	private final Map<String, Object> pairs = new ConcurrentHashMap<String, Object>();
+	private final Map<String, Object> triples = new ConcurrentHashMap<String, Object>();
+	private final List<String> words = new ArrayList<String>();
+	private final List<String> shown = new ArrayList<String>();
+	private final List<Integer> alone = new ArrayList<Integer>();
 	private int predicted;
 	private int[] byFold;
+	private int[] aloneByFold;
 	private String[] folds;
 	private String alphabet = "";
 
@@ -103,39 +105,45 @@ public final class Vocabulary {
 	}
 
 	private String readContext(String text) {
-		String named = readSections(text, (section, line) -> {
-			if (section.equals("words")) {
-				int colon = line.indexOf(':');
-				int score = Integer.parseInt(line.substring(0, colon));
-				for (String display : line.substring(colon + 1).split(" ")) {
-					place(letters.toLower(display), display, score);
+		String named = readSections(text, new Line() {
+			@Override
+			public void read(String section, String line) {
+				if (section.equals("words")) {
+					int colon = line.indexOf(':');
+					int score = Integer.parseInt(line.substring(0, colon));
+					for (String display : line.substring(colon + 1).split(" ")) {
+						place(letters.toLower(display), display, score);
+					}
+					return;
 				}
-				return;
+				int tab = line.indexOf('\t');
+				(section.equals("pairs") ? pairs : triples).put(line.substring(0, tab), line.substring(tab + 1));
 			}
-			int tab = line.indexOf('\t');
-			(section.equals("pairs") ? pairs : triples).put(line.substring(0, tab), line.substring(tab + 1));
 		});
 		predicted = words.size();
 		return named;
 	}
 
 	private String readDictionary(String text) {
-		return readSections(text, (section, line) -> {
-			if (section.startsWith("completions")) return;
-			int tab = line.indexOf('\t');
-			String head = line.substring(0, tab);
-			String rest = line.substring(tab + 1);
-			if (section.equals("frequent")) {
-				int score = Integer.parseInt(head);
-				for (String word : rest.split(" ")) place(word, word, score);
-			} else if (section.equals("lexicon")) lexicon.put(head, " " + rest + " ");
-			else if (section.equals("accents")) accents.put(head, rest);
+		return readSections(text, new Line() {
+			@Override
+			public void read(String section, String line) {
+				if (section.startsWith("completions")) return;
+				int tab = line.indexOf('\t');
+				String head = line.substring(0, tab);
+				String rest = line.substring(tab + 1);
+				if (section.equals("frequent")) {
+					int score = Integer.parseInt(head);
+					for (String word : rest.split(" ")) place(word, word, score);
+				} else if (section.equals("lexicon")) lexicon.put(head, " " + rest + " ");
+				else if (section.equals("accents")) accents.put(head, rest);
+			}
 		});
 	}
 
 	private void sortByFold() {
 		Integer[] order = new Integer[words.size()];
-		String[] plain = new String[words.size()];
+		final String[] plain = new String[words.size()];
 		boolean[] used = new boolean[Character.MAX_VALUE];
 		StringBuilder found = new StringBuilder();
 		for (int i = 0; i < order.length; i++) {
@@ -145,15 +153,24 @@ public final class Vocabulary {
 		}
 		for (char c : letters.all().toCharArray()) if (used[c]) found.append(c);
 		alphabet = found.toString();
-		Arrays.sort(order, Comparator.comparing((Integer i) -> plain[i]).thenComparing(i -> i));
+		Arrays.sort(order, new Comparator<Integer>() {
+			@Override
+			public int compare(Integer a, Integer b) {
+				int folded = plain[a].compareTo(plain[b]);
+				return folded != 0 ? folded : a - b;
+			}
+		});
 		byFold = new int[order.length];
 		folds = new String[order.length];
+		aloneByFold = new int[order.length];
 		for (int i = 0; i < order.length; i++) {
 			byFold[i] = order[i];
+			aloneByFold[i] = alone.get(order[i]);
 			folds[i] = plain[order[i]];
 		}
 	}
 
+	/** Two threads may both read a line the first time: they get the same answer. */
 	private static Followers followers(Map<String, Object> table, String context) {
 		Object found = table.get(context);
 		if (found instanceof String) {
@@ -250,6 +267,11 @@ public final class Vocabulary {
 
 	String fold(int position) {
 		return folds[position];
+	}
+
+	/** The score without context of the word at a position. */
+	int aloneAtFold(int position) {
+		return aloneByFold[position];
 	}
 
 	int placeAtFold(int position) {

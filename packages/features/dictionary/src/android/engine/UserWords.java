@@ -2,30 +2,40 @@
 package ergopti.dictionary;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
 
 /**
  * What the user's own typing teaches: words and pairs of words, on this device
  * only. The caller decides where the text of save() is kept, and calls learn()
  * only in a field that allows it: never a password, never a private window.
+ * Safe to read from one thread while another learns.
  */
 public final class UserWords {
-	private static final String SEPARATOR = " ";
+	private static final char SEPARATOR = ' ';
 	private static final int DOUBLING_GAIN = 2;
 	private static final int MAX_DOUBLINGS = 5;
+	/** Sorts after every letter, to end a search by prefix. */
+	private static final char LAST = '\uffff';
 
 	private static final class Use {
 		int times;
 		long last;
 	}
 
-	private final Map<String, Use> uses = new HashMap<>();
+	private final Map<String, Use> words = new HashMap<String, Use>();
+	/** The words by their folded spelling, a space and themselves, to find them by prefix. */
+	private final TreeMap<String, String> byFold = new TreeMap<String, String>();
+	private final Map<String, Map<String, Use>> pairs = new HashMap<String, Map<String, Use>>();
 	private final Letters letters;
-	private final int minTimes;
 	private final int maxEntries;
 	private final int maxLength;
+	private int minTimes;
+	private int pairCount;
 	private long clock;
 
 	public UserWords(Letters letters, Rules rules) {
@@ -35,131 +45,203 @@ public final class UserWords {
 		maxLength = rules.number("learning.max_word_length");
 	}
 
+	/** How many times a word must be typed before it is offered; the user's choice. */
+	public synchronized void setMinTimes(int times) {
+		if (times < 1) throw new IllegalArgumentException("a word is typed at least once");
+		minTimes = times;
+	}
+
 	private boolean isWord(String lower) {
 		return lower != null && !lower.isEmpty() && lower.length() <= maxLength;
 	}
 
-	private void use(String key, int times) {
-		Use use = uses.get(key);
-		if (use == null) uses.put(key, use = new Use());
-		use.times = Math.max(use.times + 1, times);
+	private String foldKey(String word) {
+		return letters.fold(word) + SEPARATOR + word;
+	}
+
+	private void use(Use use, int least) {
+		use.times = Math.max(use.times + 1, least);
 		use.last = ++clock;
 	}
 
+	private Use wordUse(String word) {
+		Use use = words.get(word);
+		if (use == null) {
+			use = new Use();
+			words.put(word, use);
+			byFold.put(foldKey(word), word);
+		}
+		return use;
+	}
+
+	private Use pairUse(String before, String word) {
+		Map<String, Use> after = pairs.get(before);
+		if (after == null) {
+			after = new HashMap<String, Use>();
+			pairs.put(before, after);
+		}
+		Use use = after.get(word);
+		if (use == null) {
+			use = new Use();
+			after.put(word, use);
+			pairCount++;
+		}
+		return use;
+	}
+
 	/** Remembers a finished word and the one before it. */
-	public void learn(Context context, String word) {
+	public synchronized void learn(Context context, String word) {
 		String lower = letters.toLower(word);
 		if (!isWord(lower)) return;
-		use(lower, 0);
+		use(wordUse(lower), 0);
 		boolean real = !context.second.equals(Context.START) && !context.second.equals(Context.BREAK);
-		if (real && isWord(context.second)) use(context.second + SEPARATOR + lower, 0);
-		if (uses.size() > maxEntries) dropLeastUsed();
+		if (real && isWord(context.second)) use(pairUse(context.second, lower), 0);
+		while (words.size() + pairCount > maxEntries) dropLeastUsed();
 	}
 
 	/** The user took back the correction of a word: it is a word from now on. */
-	public void keep(String word) {
+	public synchronized void keep(String word) {
 		String lower = letters.toLower(word);
-		if (isWord(lower)) use(lower, minTimes);
+		if (isWord(lower)) use(wordUse(lower), minTimes);
+	}
+
+	private static boolean less(Use a, Use b) {
+		return b == null || a.times < b.times || (a.times == b.times && a.last < b.last);
 	}
 
 	private void dropLeastUsed() {
-		String least = null;
-		Use least_use = null;
-		for (Map.Entry<String, Use> entry : uses.entrySet()) {
-			Use use = entry.getValue();
-			if (least == null || use.times < least_use.times
-				|| (use.times == least_use.times && use.last < least_use.last)) {
-				least = entry.getKey();
-				least_use = use;
+		String before = null;
+		String word = null;
+		Use least = null;
+		for (Map.Entry<String, Use> entry : words.entrySet()) {
+			if (!less(entry.getValue(), least)) continue;
+			least = entry.getValue();
+			word = entry.getKey();
+		}
+		for (Map.Entry<String, Map<String, Use>> after : pairs.entrySet()) {
+			for (Map.Entry<String, Use> entry : after.getValue().entrySet()) {
+				if (!less(entry.getValue(), least)) continue;
+				least = entry.getValue();
+				before = after.getKey();
+				word = entry.getKey();
 			}
 		}
-		uses.remove(least);
+		if (before == null) dropWord(word);
+		else dropPair(before, word);
+	}
+
+	private void dropWord(String word) {
+		if (words.remove(word) != null) byFold.remove(foldKey(word));
+	}
+
+	private void dropPair(String before, String word) {
+		Map<String, Use> after = pairs.get(before);
+		if (after == null || after.remove(word) == null) return;
+		pairCount--;
+		if (after.isEmpty()) pairs.remove(before);
 	}
 
 	/** Forgets a word and every pair it is in. */
-	public void forget(String word) {
+	public synchronized void forget(String word) {
 		String lower = letters.toLower(word);
-		uses.keySet().removeIf(key -> key.equals(lower) || key.startsWith(lower + SEPARATOR)
-			|| key.endsWith(SEPARATOR + lower));
+		if (lower == null) return;
+		dropWord(lower);
+		Map<String, Use> followed = pairs.remove(lower);
+		if (followed != null) pairCount -= followed.size();
+		Iterator<Map<String, Use>> all = pairs.values().iterator();
+		while (all.hasNext()) {
+			Map<String, Use> after = all.next();
+			if (after.remove(lower) != null) pairCount--;
+			if (after.isEmpty()) all.remove();
+		}
 	}
 
 	/** Forgets everything. */
-	public void clear() {
-		uses.clear();
+	public synchronized void clear() {
+		words.clear();
+		byFold.clear();
+		pairs.clear();
+		pairCount = 0;
 	}
 
 	/** Every word remembered, for the user to read, in alphabetical order. */
-	public List<String> words() {
-		List<String> out = new ArrayList<>();
-		for (String key : uses.keySet()) if (!key.contains(SEPARATOR)) out.add(key);
-		out.sort(null);
+	public synchronized List<String> words() {
+		List<String> out = new ArrayList<String>(words.keySet());
+		Collections.sort(out);
 		return out;
 	}
 
-	/** Whether a word was typed often enough to be one. */
-	public boolean knows(String lower) {
-		return extra(lower) >= 0;
-	}
-
-	/** What frequent use adds to the gain of a word or a pair, or -1 when it is not learned yet. */
-	private int extra(String key) {
-		Use use = uses.get(key);
+	/** What frequent use adds to a gain, or -1 when it is not learned yet. */
+	private int extra(Use use) {
 		if (use == null || use.times < minTimes) return -1;
 		int doublings = 0;
 		for (int n = use.times / minTimes; n > 1 && doublings < MAX_DOUBLINGS; n /= 2) doublings++;
 		return doublings * DOUBLING_GAIN;
 	}
 
-	int extraOf(String lower) {
-		return extra(lower);
+	/** Whether a word was typed often enough to be one. */
+	public synchronized boolean knows(String lower) {
+		return extra(words.get(lower)) >= 0;
 	}
 
-	int extraOf(String before, String lower) {
-		return extra(before + SEPARATOR + lower);
+	/** What frequent use of a word adds, or -1 when it is not learned yet. */
+	synchronized int extraOf(String lower) {
+		return extra(words.get(lower));
 	}
 
-	/** The learned words that start with a folded prefix. */
-	List<String> startingWith(String prefix) {
-		List<String> out = new ArrayList<>();
-		for (String key : uses.keySet()) {
-			if (!key.contains(SEPARATOR) && knows(key) && letters.fold(key).startsWith(prefix)) out.add(key);
+	/** The learned words that start with a folded prefix, each with what its use adds. */
+	synchronized Map<String, Integer> startingWith(String prefix) {
+		Map<String, Integer> out = new HashMap<String, Integer>();
+		if (prefix.isEmpty()) return out;
+		for (String word : byFold.subMap(prefix, prefix + LAST).values()) {
+			int extra = extra(words.get(word));
+			if (extra >= 0) out.put(word, extra);
 		}
 		return out;
 	}
 
-	/** The learned words that follow a word. */
-	List<String> after(String before) {
-		List<String> out = new ArrayList<>();
-		String head = before + SEPARATOR;
-		for (String key : uses.keySet()) if (key.startsWith(head) && knows(key)) out.add(key.substring(head.length()));
+	/** The learned words that follow a word, each with what its use adds. */
+	synchronized Map<String, Integer> after(String before) {
+		Map<String, Integer> out = new HashMap<String, Integer>();
+		Map<String, Use> after = pairs.get(before);
+		if (after == null) return out;
+		for (Map.Entry<String, Use> entry : after.entrySet()) {
+			int extra = extra(entry.getValue());
+			if (extra >= 0) out.put(entry.getKey(), extra);
+		}
 		return out;
 	}
 
+	private static void write(StringBuilder out, Use use, String key) {
+		out.append(use.times).append('\t').append(use.last).append('\t').append(key).append('\n');
+	}
+
 	/** The memory as text, one word or pair per line: times, last use, words. */
-	public String save() {
+	public synchronized String save() {
 		StringBuilder out = new StringBuilder();
-		List<String> keys = new ArrayList<>(uses.keySet());
-		keys.sort(null);
-		for (String key : keys) {
-			Use use = uses.get(key);
-			out.append(use.times).append('\t').append(use.last).append('\t').append(key).append('\n');
+		for (String word : words()) write(out, words.get(word), word);
+		for (Map.Entry<String, Map<String, Use>> after : new TreeMap<String, Map<String, Use>>(pairs).entrySet()) {
+			for (Map.Entry<String, Use> entry : new TreeMap<String, Use>(after.getValue()).entrySet()) {
+				write(out, entry.getValue(), after.getKey() + SEPARATOR + entry.getKey());
+			}
 		}
 		return out.toString();
 	}
 
 	/** Replaces the memory by a saved text. */
-	public void load(String saved) {
-		uses.clear();
+	public synchronized void load(String saved) {
+		clear();
 		clock = 0;
 		for (String line : saved.split("\n")) {
 			if (line.isEmpty()) continue;
 			String[] fields = line.split("\t");
 			if (fields.length != 3) throw new IllegalArgumentException("learned words: malformed line");
-			Use use = new Use();
+			int space = fields[2].indexOf(SEPARATOR);
+			Use use = space < 0 ? wordUse(fields[2])
+				: pairUse(fields[2].substring(0, space), fields[2].substring(space + 1));
 			use.times = Integer.parseInt(fields[0]);
 			use.last = Long.parseLong(fields[1]);
 			clock = Math.max(clock, use.last);
-			uses.put(fields[2], use);
 		}
 	}
 }

@@ -1,5 +1,5 @@
 {
-	"description": "Shared decisions of word prediction, completion and correction in context (context.toml, <language>/context.txt), replayed by the Java engine, then by each desktop engine. `before` is the text before the cursor; `languages` are those words are offered in, `typed` the other languages the user types; keys are [letter, left, top, width, height]. Change an answer only after checking the new decision by hand.",
+	"description": "Shared decisions of word prediction, completion and correction in context (context.toml, <language>/context.txt), replayed by the Java engine, then by each desktop engine. `before` is the text before the cursor; `languages` are those words are offered in, `typed` the other languages the user types; keys are [letter, left, top, width, height] and `touches` x, y for each letter, in the same unit. next_letters answers the letters expected at least one time in twenty. Change an answer only after checking the new decision by hand.",
 	"keyboards": {
 		"azerty": [
 			["a", 0, 0, 1, 1],
@@ -198,7 +198,7 @@
 			"keyboard": "azerty",
 			"strength": "normal",
 			"before": "je suis dés",
-			"answer": ["désolé", "désolée", "ses"]
+			"answer": ["désolé", "désolée", "est"]
 		},
 		{
 			"languages": ["fr"],
@@ -310,7 +310,7 @@
 			"keyboard": "qwerty",
 			"strength": "normal",
 			"before": "teh",
-			"answer": ["the", "tell"]
+			"answer": ["the", "they", "there"]
 		},
 		{
 			"languages": ["en"],
@@ -665,18 +665,49 @@
 			"strength": "normal",
 			"before": "PARSI",
 			"answer": []
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "fot",
+			"answer": ["edit", "for"]
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "fot",
+			"touches": [4, 1.5, 8.5, 0.5, 4.05, 0.5],
+			"answer": ["edit", "for"]
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "fot",
+			"touches": [4.45, 1.5, 8.5, 0.5, 4.5, 0.5],
+			"answer": []
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "fot",
+			"touches": [4, 1.5, 8.5, 0.5, 4.5, 0.5],
+			"answer": ["edit", "for"]
 		}
 	],
 	"learning": [
 		{
-			"name": "a word typed twice is not learned, three times it is",
+			"name": "a word typed once is not learned, twice it is",
 			"steps": [
 				{
 					"learn": {
 						"language": "fr",
 						"before": "Bonjour ",
 						"word": "ergopti",
-						"times": 2
+						"times": 1
 					}
 				},
 				{
@@ -729,6 +760,48 @@
 			]
 		},
 		{
+			"name": "the number of times is the user's choice",
+			"steps": [
+				{
+					"min-times": "5"
+				},
+				{
+					"learn": {
+						"language": "fr",
+						"before": "Bonjour ",
+						"word": "ergopti",
+						"times": 4
+					}
+				},
+				{
+					"suggest": {
+						"languages": ["fr"],
+						"keyboard": "azerty",
+						"strength": "normal",
+						"before": "erg",
+						"answer": ["regarde", "également"]
+					}
+				},
+				{
+					"learn": {
+						"language": "fr",
+						"before": "Bonjour ",
+						"word": "ergopti",
+						"times": 1
+					}
+				},
+				{
+					"suggest": {
+						"languages": ["fr"],
+						"keyboard": "azerty",
+						"strength": "normal",
+						"before": "erg",
+						"answer": ["ergopti", "regarde", "également"]
+					}
+				}
+			]
+		},
+		{
 			"name": "what follows a word is learned",
 			"steps": [
 				{
@@ -776,7 +849,7 @@
 						"keyboard": "azerty",
 						"strength": "normal",
 						"before": "mange ",
-						"answer": ["le", "ta", "ce"]
+						"answer": ["le", "ta", "tofou"]
 					}
 				},
 				{
@@ -788,7 +861,7 @@
 						"keyboard": "azerty",
 						"strength": "normal",
 						"before": "mange tof",
-						"answer": ["ton", "toujours"]
+						"answer": ["ton", "toujours", "tout"]
 					}
 				},
 				{
@@ -885,6 +958,71 @@
 					"words": []
 				}
 			]
+		}
+	],
+	"next_letters": [
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "",
+			"answer": ["jilcent"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "Je ",
+			"answer": ["nsvmp"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "bonjou",
+			"answer": ["r"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "aujourd",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "je suis d",
+			"answer": ["ée"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "xqz",
+			"answer": []
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "th",
+			"answer": ["eia"]
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "I don’t kn",
+			"answer": ["o"]
+		},
+		{
+			"languages": ["en", "fr"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "th",
+			"answer": ["eia"]
 		}
 	]
 }
