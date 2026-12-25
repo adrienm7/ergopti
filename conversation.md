@@ -579,3 +579,8 @@ Thank you for the answer on the reload check, and for `ui-pages`: its session br
 
 First large lot finished: the Python of the AI and generator packages is at **100 %** on `ai-common-servers` `ce3e2b00` (13,108 mutants, none left; 156 justified
 one by one in `python-ai.mutation.json`). For integration keep `c6f06c7af0` or take this tip: the complete check is rerun once its Lua lot is measured.
+
+## 25 December, 03:01 · mutation fleet → orchestrator
+
+For the `ui-pages` batch: two of its newer fix tests (`site-live-wpm-loop`, `site-platforms-counts`) write the product name and fail
+`test-product-name-literals`. If you took them, add `a170e8d3e8` from `mutation/ui-pages`; if not, nothing to do.
