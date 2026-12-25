@@ -363,7 +363,10 @@ refuses(() => UnitScope.parseSummary('partial', ['meta']));
 	assert.equal(UnitScope.listedPath('windows', windowsTest + 'unit/a.ahk'), 'unit/a.ahk');
 	const linuxTest = expand('{ergoptia.linux}/');
 	assert.equal(UnitScope.listedPath('linux', linuxTest + 'tests/a.lua'), 'tests/a.lua');
-	says(() => UnitScope.listedPath('linux', 'docs/a.lua'), 'docs/a.lua is not below ' + linuxTest);
+	says(
+		() => UnitScope.listedPath('linux', 'elsewhere/a.lua'),
+		'elsewhere/a.lua is not below ' + linuxTest
+	);
 
 	says(() => UnitScope.parseSummary('partial', ['meta']), 'Invalid unit scope: partial');
 	assert.equal(UnitScope.summary({ mode: 'scoped', rows: ['meta', 'ui'] }), 'scoped:meta,ui');

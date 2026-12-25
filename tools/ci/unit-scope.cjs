@@ -280,6 +280,16 @@ function composed(lane, whole, scoped, files) {
 	return { mode: SCOPED, rows: inOrder([...whole, ...scoped]), whole: inOrder(whole), files };
 }
 
+/** A listed test file reaches a runner's command line, so only a plain relative path may. */
+function refuseForeignFile(file) {
+	if (
+		typeof file !== 'string' ||
+		!/^[A-Za-z0-9_][A-Za-z0-9_./-]*$/.test(file) ||
+		file.includes('..')
+	)
+		throw new Error('The Unit scope input lists an invalid file: ' + file);
+}
+
 /**
  * Reads the Unit scope a lane received as its workflow input.
  * @param {string} lane
@@ -303,13 +313,7 @@ function readInput(lane, text) {
 		throw new Error('A full Unit scope lists every row and no file.');
 	if (value.whole.some((row) => !value.rows.includes(row)))
 		throw new Error('The Unit scope runs a row whole that it leaves out.');
-	for (const file of value.files)
-		if (
-			typeof file !== 'string' ||
-			!/^[A-Za-z0-9_][A-Za-z0-9_./-]*$/.test(file) ||
-			file.includes('..')
-		)
-			throw new Error('The Unit scope input lists an invalid file: ' + file);
+	value.files.forEach(refuseForeignFile);
 	return value;
 }
 

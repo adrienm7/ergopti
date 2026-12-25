@@ -183,13 +183,8 @@ function reader(files) {
 	assert.equal(read('[project]\nname = "mine"\n[tool.x]\nname = "other"\n').name, 'mine');
 }
 
-/**
- * The command as the workflow runs it, on planted modules: a preloaded module
- * registry and registry answers, since the repository publishes nothing yet.
- */
-function commandLine() {
-	const folder = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'packages-'));
-	const planted = path.relative(repoPaths.REPO_ROOT, folder);
+/** Two npm packages, one npm knows, and a PyPI one, behind a preloaded registry. */
+function plantPackages(folder, planted) {
 	const write = (name, content) => {
 		const file = path.join(folder, name);
 		fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -218,6 +213,16 @@ require.cache[registry].exports = { ...real, loadModules: () => ${JSON.stringify
 globalThis.fetch = async (url) => ({ status: url.endsWith('%2Fzz-known') ? 200 : 404 });
 `
 	);
+}
+
+/**
+ * The command as the workflow runs it, on planted modules: a preloaded module
+ * registry and registry answers, since the repository publishes nothing yet.
+ */
+function commandLine() {
+	const folder = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'packages-'));
+	const planted = path.relative(repoPaths.REPO_ROOT, folder);
+	plantPackages(folder, planted);
 	const output = path.join(folder, 'output');
 	const run = (args, env = { GITHUB_OUTPUT: output }) =>
 		spawnSync(
@@ -273,6 +278,31 @@ globalThis.fetch = async (url) => ({ status: url.endsWith('%2Fzz-known') ? 200 :
 	}
 }
 
+/** The documents asked for, on the two registries themselves. */
+async function documentsAsked(realFetch) {
+	const asked = [];
+	globalThis.fetch = async (url, options) => {
+		asked.push([url, options.headers.accept]);
+		return { status: url.endsWith('%2Fsent') ? 200 : 404 };
+	};
+	try {
+		await Plan.unpublished({
+			npm: [{ name: '@ergopti/sent', version: '1.0.0' }],
+			pypi: [{ name: 'a b', version: '2.0.0' }]
+		});
+	} finally {
+		globalThis.fetch = realFetch;
+	}
+	assert.deepEqual(
+		asked,
+		[
+			'https://registry.npmjs.org/@ergopti%2Fsent/1.0.0',
+			'https://registry.npmjs.org/@ergopti%2Fsent',
+			'https://pypi.org/pypi/a%20b/2.0.0/json'
+		].map((url) => [url, 'application/json'])
+	);
+}
+
 // The registry answer: 200 is released, 404 is new, anything else stops the plan.
 (async () => {
 	const realFetch = globalThis.fetch;
@@ -310,29 +340,7 @@ globalThis.fetch = async (url) => ({ status: url.endsWith('%2Fzz-known') ? 200 :
 		globalThis.fetch = realFetch;
 	}
 
-	// The documents asked for, on the two registries themselves.
-	const asked = [];
-	globalThis.fetch = async (url, options) => {
-		asked.push([url, options.headers.accept]);
-		return { status: url.endsWith('%2Fsent') ? 200 : 404 };
-	};
-	try {
-		await Plan.unpublished({
-			npm: [{ name: '@ergopti/sent', version: '1.0.0' }],
-			pypi: [{ name: 'a b', version: '2.0.0' }]
-		});
-	} finally {
-		globalThis.fetch = realFetch;
-	}
-	assert.deepEqual(
-		asked,
-		[
-			'https://registry.npmjs.org/@ergopti%2Fsent/1.0.0',
-			'https://registry.npmjs.org/@ergopti%2Fsent',
-			'https://pypi.org/pypi/a%20b/2.0.0/json'
-		].map((url) => [url, 'application/json'])
-	);
-
+	await documentsAsked(realFetch);
 	commandLine();
 
 	// The real tree plans without a problem.
