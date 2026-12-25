@@ -73,18 +73,18 @@ helpers.describe("descriptor digest evidence", function()
 			failed(world, "first error", EIO)
 		end
 	end)
-	helpers.it("drops the pointer of a freed context and keeps that of an unknown free", function()
-		for _, case in ipairs({ { true, false }, { false, true } }) do
+	helpers.it("drops the pointer it gave to the free, and stays owed when that free is not known to have worked", function()
+		for _, freed in ipairs({ true, false }) do
 			local held = setmetatable({}, { __mode = "k" })
-			local world = world_of({ ports = { digest_free = function() return case[1] end } })
+			local world = world_of({ ports = { digest_free = function() return freed end } })
 			world.start()
 			held[world.context] = true
 			world.answer("abc")
 			world.answer("")
 			world.context = nil
 			collectgarbage(); collectgarbage()
-			eq(next(held) ~= nil, case[2])
-			eq(world.operation:is_settled(), case[1])
+			eq(next(held), nil)
+			eq(world.operation:is_settled(), freed)
 		end
 	end)
 end)
