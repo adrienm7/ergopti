@@ -127,7 +127,7 @@
 				"{ergoptia.macos}/metrics/adapters/clipboard_telemetry.lua"
 			],
 			"tests": [
-				"{ergoptia.macos}/tests/unit/clipboard/**/*.lua",
+				"{ergoptia.macos}/tests/unit/core/fs/adapters/storage/test_clipboard_{borrowers,text,ownership}.lua",
 				"{ergoptia.macos}/tests/unit/metrics/adapters/test_clipboard_telemetry.lua"
 			]
 		}
