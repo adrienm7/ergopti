@@ -559,10 +559,10 @@ function M.sync_state_to_modules(state, saved, config_absent, deps)
 		_keystats_start_pending = false
 		if type(kl.set_options) == "function" then
 			try("metrics", "keystats.set_options", kl.set_options, {
-				encrypt     = state.keystats_encrypt,
 				menubar     = state.keystats_menubar_wpm,
 				float       = state.keystats_float_wpm,
 				float_graph = state.keystats_float_graph,
+				never_clear = state.keystats_never_clear,
 			})
 		end
 		if type(kl.set_disabled_apps) == "function" then try("metrics", "keystats.set_disabled_apps", kl.set_disabled_apps, state.keystats_disabled_apps or {}) end
@@ -670,15 +670,6 @@ function M.sync_state_to_modules(state, saved, config_absent, deps)
 			end
 		end
 	end
-	local cipher_ok, TextCipher = pcall(require, "metrics.engine.privacy.text_cipher")
-	if cipher_ok and type(TextCipher) == "table" and type(TextCipher.set_enabled) == "function" then
-		local called, committed = try("metrics", "keystats.text_cipher.set_enabled", TextCipher.set_enabled,
-			state.keystats_encrypt == true, state.keystats_encrypt ~= false)
-		if not called or committed ~= true then
-			Logger.error(LOG, "Configured encryption remains unpublished while a prior journal write is pending.")
-		end
-	end
-
 	-- Start/stop engines
 	if keymap then
 		if state.keymap then

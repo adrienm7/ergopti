@@ -305,12 +305,13 @@
 			"repro": "node tools/test/test-macos-guardian-signature-flags.cjs"
 		},
 		{
-			"id": "js-0431",
+			"id": "bundle-trusted-types",
 			"ordinal": 337,
-			"name": "Windows original updater Source and local context retain frozen native diagnostics",
-			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-windows-updater-original-source.cjs"],
-			"repro": "npm run test:windows-updater-original-source"
+			"name": "a compiled boot trusts on size and date no bundled file Windows runs, and every type shipped is classed",
+			"cmd": "node",
+			"args": ["tools/test/test-bundle-trusted-types.cjs"],
+			"repro": "npm run test:bundle-trusted-types",
+			"requires": ["python3"]
 		},
 		{
 			"id": "js-0342",
@@ -824,17 +825,7 @@
 			"name": "test:scratch-copies",
 			"cmd": "node",
 			"args": ["tools/test/test-scratch-copies.cjs"],
-			"repro": "npm run test:scratch-copies",
-			"requires": ["python3"]
-		},
-		{
-			"id": "bundle-trusted-types",
-			"ordinal": 978,
-			"name": "a compiled boot trusts on size and date no bundled file Windows runs, and every type shipped is classed",
-			"cmd": "node",
-			"args": ["tools/test/test-bundle-trusted-types.cjs"],
-			"repro": "npm run test:bundle-trusted-types",
-			"requires": ["python3"]
+			"repro": "npm run test:scratch-copies"
 		}
 	]
 }

@@ -166,6 +166,9 @@ async function jsRound(options, plan, host, folder) {
 		env: { ...host.env, RUNNER_TEMP: journal }
 	});
 	const { red, passed } = checksFromJournals(journal);
+	// A round whose journal went elsewhere once counted as 0 files, 0 red.
+	if (red.length + passed.length === 0)
+		throw new Error(`round ${plan.round} left no journal: nothing says which checks ran`);
 	return { files: [...red, ...passed], red: new Map(red.map((id) => [id, ''])) };
 }
 

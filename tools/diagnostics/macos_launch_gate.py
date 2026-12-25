@@ -15,20 +15,20 @@ starts, then applies the same machine-checked verdict:
 4. both exact processes are still alive after the observation window;
 5. a normal application Quit ends both processes within a bounded time.
 
-Hosted runners cannot grant Accessibility without interactive approval, so a
-state that contains config.toml waits for that grant. Every other healthy
-scenario therefore omits config.toml and completes at the first-run wizard,
-which sits after config-path resolution, the logger handshake, and the
-factory-reset recovery that all of these user states exercise.
+Hosted runners cannot grant Accessibility without interactive approval. A state
+that contains config.toml boots completely all the same, its event taps waiting
+for the grant. Every other healthy scenario omits config.toml and completes at
+the first-run wizard, which sits after config-path resolution, the logger
+handshake, and the factory-reset recovery that all of these user states exercise.
 
 v0.0.0-dev.128 passed every such scenario and still vanished on a real Mac
 with a completed config.toml: the post-onboarding boot died after the logger
 handshake, and the launcher took Hammerspoon's exit status 0 for a Quit. The
 configured_symlink scenario rebuilds that user (completed config.toml in a
-symlinked, Git-versioned folder). The runner's missing Accessibility must now
-keep the application running and waiting for the grant, with that wait in the
-driver log, never an exit: a user whose grant went stale with a new build was
-otherwise told to relaunch into the same refusal. plain_open launches the way
+symlinked, Git-versioned folder). Without the runner's Accessibility the boot
+must complete and the application keep running, never exit: a user whose grant
+went stale with a new build was otherwise told to relaunch into the same
+refusal, then had an app that did nothing until the grant. plain_open launches the way
 a double-click does, without `open -n`.
 
 symlinked_applications, spaced_accented_path and translocated launch the same
@@ -104,9 +104,9 @@ from hs_native_bootstrap_probe import (
 from hs_script_scope_probe import require_summary
 
 READY_MARKER = "Onboarding wizard opened."
-# The configured boot on a runner without Accessibility waits for the grant
-# (onboarding/engine/accessibility_wait.lua) instead of reaching the wizard.
-ACCESSIBILITY_WAIT_MARKER = "Waiting for the Accessibility permission"
+# The configured boot completes on a runner without Accessibility: only the
+# event taps wait for the grant (keyboard/adapters/event_tap_gate.lua).
+BOOT_COMPLETE_MARKER = "Hammerspoon boot SUCCESSFUL."
 # The launcher's own fatal line; the Lua runtime writes "... FATAL at boot stage".
 LAUNCHER_FATAL = "FATAL:"
 LUA_FATAL = "FATAL at boot stage"
@@ -185,7 +185,7 @@ EXPECTED_REFUSALS = {
 }
 # The completed-startup marker of a scenario that does not reach the wizard.
 READY_MARKERS = {
-    "configured_symlink": ACCESSIBILITY_WAIT_MARKER,
+    "configured_symlink": BOOT_COMPLETE_MARKER,
 }
 
 

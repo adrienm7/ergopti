@@ -201,6 +201,7 @@ function M.new(config, provenance, policy)
 			entry.lease = acquire(cap, admission)
 			entry.lease_unknown = false
 			if entry.lease == nil or entry.lease == false or not source(entry) then return end
+			-- ungated-tap-ok: reads the permission at each step, holds its tap for one switch
 			entry.tap = native.eventtap.new({ types.flagsChanged, types.keyDown, types.keyUp },
 				function(event) return observe(entry, event) end)
 			if not entry.tap then return end

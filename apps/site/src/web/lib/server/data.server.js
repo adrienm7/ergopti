@@ -19,12 +19,15 @@ import metrics from '../../content/data/_generated/layout_metrics.json';
 import { appText } from './driver-files.server.js';
 import { hotstringFamilies } from './hotstring-catalogue.server.js';
 import { HOME_KEYS, referenceLayout, stillBoard } from './layout-keys.server.js';
+import { translator } from '../i18n/index.js';
 
 export { content };
 
 const LAYOUT = 'ergopti';
 /** The layouts of the comparison table; the others are measured for their own page. */
 const COMPARED = metrics.layouts.filter(({ compared }) => compared).map(({ id }) => id);
+/** The layouts whose name is made of English words; the others keep their own name everywhere. */
+const DESCRIBED_LAYOUTS = Object.freeze(['qwerty_fr_us_dead']);
 
 /**
  * Find an entry by its id.
@@ -105,18 +108,30 @@ export function requiredValue(key) {
 }
 
 /**
+ * A layout's name in the language of a page.
+ * @param {string} id The layout.
+ * @param {string|undefined} lang The language of the page's address, none for the default one.
+ * @returns {string} Its name.
+ */
+function layoutName(id, lang) {
+	if (DESCRIBED_LAYOUTS.includes(id)) return translator(lang).t(`compare.layouts.names.${id}`);
+	return byId(metrics.layouts, id).name;
+}
+
+/**
  * Layouts ranked by their score on one corpus.
  * @param {string} corpusId The corpus.
  * @param {string[]} ids The layouts to rank.
+ * @param {string|undefined} lang The language of the page's address, none for the default one.
  * @returns {{id: string, name: string, score: number, share: number, ours: boolean}[]}
  *   Best first; `share` is the bar's length in % of the best score.
  */
-export function ranking(corpusId, ids) {
+export function ranking(corpusId, ids, lang) {
 	const { results } = byId(metrics.corpora, corpusId);
 	const rows = ids.map((id) => {
 		const result = results.find((r) => r.layout === id);
 		if (!result) throw new Error(`site data: ${id} is not measured on ${corpusId}`);
-		return { id, name: byId(metrics.layouts, id).name, score: result.mark, ours: id === LAYOUT };
+		return { id, name: layoutName(id, lang), score: result.mark, ours: id === LAYOUT };
 	});
 	rows.sort((a, b) => b.score - a.score);
 	return rows.map((row) => ({ ...row, share: (row.score / rows[0].score) * 100 }));
@@ -187,7 +202,7 @@ export function metricTable(lang, corpusId, metricIds, ids = COMPARED) {
 			.sort((a, b) => b.mark - a.mark)
 			.map((result) => ({
 				id: result.layout,
-				name: byId(metrics.layouts, result.layout).name,
+				name: layoutName(result.layout, lang),
 				ours: result.layout === LAYOUT,
 				values: columns.map(({ read, best: top, better, digits }) => ({
 					value: read(result),
@@ -331,14 +346,15 @@ export function board(layers, id = 'board') {
 }
 
 /**
- * What each key types alone and with Shift.
- * @returns {Object<string, {base?: string, shift?: string}>} The texts by key code; a dead key has none.
+ * What each key types alone, with Shift and with AltGr.
+ * @returns {Object<string, {base?: string, shift?: string, option?: string}>} The texts by key
+ *   code; a dead key has none.
  */
 export function keyTexts() {
 	return Object.fromEntries(
-		Object.entries(model.keys).map(([code, { base, shift }]) => [
+		Object.entries(model.keys).map(([code, { base, shift, option }]) => [
 			code,
-			{ base: base?.text, shift: shift?.text }
+			{ base: base?.text, shift: shift?.text, option: option?.text }
 		])
 	);
 }
@@ -380,12 +396,13 @@ export function layerBoard(id) {
 }
 
 /**
- * The keys alone, with marks of the page on some of them.
+ * One layer, the keys alone without a name, with marks of the page on some of them.
  * @param {string} id The drawing's own name.
  * @param {Object<string, object>} keys Keyviz's customization by key code.
+ * @param {string} [shown] The layer, an id of boardLayers.
  * @returns {string} SVG.
  */
-export function markedBoard(id, keys) {
-	const { state } = boardLayers().find((layer) => layer.id === 'base');
+export function markedBoard(id, keys, shown = 'base') {
+	const { state } = boardLayers().find((layer) => layer.id === shown);
 	return board({ ...layerStateOptions(state), keys }, `board-${id}`);
 }

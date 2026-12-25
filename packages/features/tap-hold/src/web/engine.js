@@ -73,7 +73,7 @@ import { DOWN, REPEAT, UP, cancelTaps } from './output.js';
 
 /**
  * @typedef {object} EngineOptions
- * @property {Readonly<Record<string, any>>} defaults The generated TAP_HOLD_DATA.
+ * @property {import('../../_generated/web/tap_hold_data.js').TapHoldData} defaults The generated TAP_HOLD_DATA.
  * @property {Record<string, Binding>} bindings Catalogue id -> binding.
  * @property {number} [loneTapMaxMs] tap_holds.lone_modifier_tap_max_ms; absent, the shared default.
  * @property {number} [oneShotTimeoutMs] tap_holds.sticky_timeout_ms; absent, the shared default.
@@ -127,17 +127,21 @@ export class TapHoldEngine {
 		if (!defaults || !defaults.timings || !defaults.hold_picker) {
 			throw new TypeError('options.defaults must be the generated TAP_HOLD_DATA');
 		}
+		/** @private */
 		this.names = createKeyNames(defaults);
 		const timings = defaults.timings;
 		const lone = defaults.lone_modifier_tap_max_ms;
 		const oneShotBounds = defaults.one_shot_timeout_bounds;
+		/** @private */
 		this.tapMinMs = timings.tap_min_ms;
+		/** @private */
 		this.loneTapMaxMs = requireMs(
 			'loneTapMaxMs',
 			options.loneTapMaxMs === undefined ? lone.default : options.loneTapMaxMs,
 			lone.min,
 			lone.max
 		);
+		/** @private */
 		this.oneShotTimeoutMs = requireMs(
 			'oneShotTimeoutMs',
 			options.oneShotTimeoutMs === undefined
@@ -146,15 +150,24 @@ export class TapHoldEngine {
 			oneShotBounds.min,
 			oneShotBounds.max
 		);
+		/** @private */
 		this.keyText = optionalFunction('keyText', options.keyText);
+		/** @private */
 		this.planText = optionalFunction('planText', options.planText);
+		/** @private */
 		this.oneShotResult = optionalFunction('oneShotResult', options.oneShotResult);
+		/** @private */
 		this.titleCase = optionalFunction('titleCase', options.titleCase) || titleCase;
+		/** @private */
 		this.capsLocked = optionalFunction('capsLocked', options.capsLocked);
+		/** @private */
 		this.layerMaps = optionalFunction('layerMaps', options.layerMaps);
+		/** @private */
 		this.tapBlocked = optionalFunction('tapBlocked', options.tapBlocked);
+		/** @private */
 		this.lastAt = -Infinity;
 		this.reset();
+		/** @private */
 		this.byKey = compileBindings(
 			options.bindings,
 			defaults,
@@ -167,20 +180,35 @@ export class TapHoldEngine {
 	 * Forgets every runtime state (release_all's bookkeeping).
 	 */
 	reset() {
-		this.held = new Map(); // key -> { downAt, cancelled, emitted, layer, tapped, ... }
+		/** @private key -> { downAt, cancelled, emitted, layer, tapped, ... } */
+		this.held = new Map();
+		/** @private */
 		this.layerDepth = 0;
+		/** @private */
 		this.layerName = null;
-		this.layerKeys = new Map(); // key -> layer it was pressed on
+		/** @private key -> layer it was pressed on */
+		this.layerKeys = new Map();
+		/** @private */
 		this.oneShotUntil = null;
-		this.oneShotKeys = new Map(); // key -> 'shift' | 'spent' | 'rolled'
+		/** @private key -> 'shift' | 'spent' | 'rolled' */
+		this.oneShotKeys = new Map();
+		/** @private */
 		this.oneShotSwallowed = new Set();
+		/** @private */
 		this.nativeKeys = new Set();
+		/** @private */
 		this.instantDown = new Set();
+		/** @private */
 		this.keyRefs = new Map();
+		/** @private */
 		this.keyOrder = [];
+		/** @private */
 		this.passedDown = new Set();
+		/** @private */
 		this.modifiersDown = new Set();
+		/** @private */
 		this.physicalDown = new Set();
+		/** @private */
 		this.undecided = null;
 	}
 

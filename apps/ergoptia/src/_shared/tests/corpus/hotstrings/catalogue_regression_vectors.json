@@ -57,6 +57,11 @@
 			"d’en",
 			"m’en",
 			"t’en",
+			"t’inquiète",
+			"t’offrir",
+			"s’mettre",
+			"s’nourrir",
+			"s’tenir",
 			"s’en",
 			"n’en",
 			"j’en",
@@ -122,11 +127,31 @@
 			"typed": "l'ia ",
 			"expected": "l’IA "
 		},
-		{ "id": "ellipsis-after-a-letter", "typed": "attends... ", "expected": "attends… " },
-		{ "id": "ellipsis-after-an-accent", "typed": "cet été...", "expected": "cet été…" },
-		{ "id": "ellipsis-keeps-the-capital", "typed": "OK... bon ", "expected": "OK… bon " },
-		{ "id": "ellipsis-leaves-a-spread", "typed": "[...a, ...b] ", "expected": "[...a, ...b] " },
-		{ "id": "ellipsis-leaves-a-number", "typed": "1...5 ", "expected": "1...5 " },
+		{
+			"id": "ellipsis-after-a-letter",
+			"typed": "attends... ",
+			"expected": "attends… "
+		},
+		{
+			"id": "ellipsis-after-an-accent",
+			"typed": "cet été...",
+			"expected": "cet été…"
+		},
+		{
+			"id": "ellipsis-keeps-the-capital",
+			"typed": "OK... bon ",
+			"expected": "OK… bon "
+		},
+		{
+			"id": "ellipsis-leaves-a-spread",
+			"typed": "[...a, ...b] ",
+			"expected": "[...a, ...b] "
+		},
+		{
+			"id": "ellipsis-leaves-a-number",
+			"typed": "1...5 ",
+			"expected": "1...5 "
+		},
 		{
 			"id": "prochaine-keeps-its-spelling",
 			"typed": "la prochaine fois ",
@@ -137,70 +162,226 @@
 			"typed": "une chaine ",
 			"expected": "une chaîne "
 		},
-		{ "id": "dechainer-takes-its-circumflex", "typed": "dechainer ", "expected": "déchaîner " },
-		{ "id": "accueil-keeps-its-spelling", "typed": "accueil ", "expected": "accueil " },
-		{ "id": "recueil-keeps-its-spelling", "typed": "recueil ", "expected": "recueil " },
-		{ "id": "cueillir-keeps-its-spelling", "typed": "cueillir ", "expected": "cueillir " },
-		{ "id": "orgueil-keeps-its-spelling", "typed": "orgueil ", "expected": "orgueil " },
-		{ "id": "ecueil-keeps-its-spelling", "typed": "écueil ", "expected": "écueil " },
-		{ "id": "cercueil-keeps-its-spelling", "typed": "cercueil ", "expected": "cercueil " },
-		{ "id": "preparait-keeps-its-spelling", "typed": "il préparait ", "expected": "il préparait " },
-		{ "id": "comparait-keeps-its-spelling", "typed": "il comparait ", "expected": "il comparait " },
-		{ "id": "separait-keeps-its-spelling", "typed": "il séparait ", "expected": "il séparait " },
-		{ "id": "reparait-keeps-its-spelling", "typed": "il réparait ", "expected": "il réparait " },
-		{ "id": "parait-takes-its-circumflex", "typed": "il parait ", "expected": "il paraît " },
-		{ "id": "apparait-takes-its-circumflex", "typed": "il apparait ", "expected": "il apparaît " },
-		{ "id": "batifoler-keeps-its-spelling", "typed": "batifoler ", "expected": "batifoler " },
-		{ "id": "bati-takes-its-circumflex", "typed": "bati ", "expected": "bâti " },
-		{ "id": "batiment-takes-its-circumflex", "typed": "batiment ", "expected": "bâtiment " },
-		{ "id": "rotin-keeps-its-spelling", "typed": "rotin ", "expected": "rotin " },
-		{ "id": "roti-takes-its-circumflex", "typed": "roti ", "expected": "rôti " },
-		{ "id": "indu-keeps-its-spelling", "typed": "indu indus ", "expected": "indu indus " },
-		{ "id": "fame-keeps-its-spelling", "typed": "mal famé ", "expected": "mal famé " },
-		{ "id": "infamie-keeps-its-spelling", "typed": "infamie ", "expected": "infamie " },
-		{ "id": "infame-takes-its-circumflex", "typed": "infame ", "expected": "infâme " },
-		{ "id": "english-trainer-keeps-its-spelling", "typed": "trainer ", "expected": "trainer " },
-		{ "id": "trainait-takes-its-circumflex", "typed": "il trainait ", "expected": "il traînait " },
-		{ "id": "english-aid-keeps-its-spelling", "typed": "first aid ", "expected": "first aid " },
+		{
+			"id": "dechainer-takes-its-circumflex",
+			"typed": "dechainer ",
+			"expected": "déchaîner "
+		},
+		{
+			"id": "accueil-keeps-its-spelling",
+			"typed": "accueil ",
+			"expected": "accueil "
+		},
+		{
+			"id": "recueil-keeps-its-spelling",
+			"typed": "recueil ",
+			"expected": "recueil "
+		},
+		{
+			"id": "cueillir-keeps-its-spelling",
+			"typed": "cueillir ",
+			"expected": "cueillir "
+		},
+		{
+			"id": "orgueil-keeps-its-spelling",
+			"typed": "orgueil ",
+			"expected": "orgueil "
+		},
+		{
+			"id": "ecueil-keeps-its-spelling",
+			"typed": "écueil ",
+			"expected": "écueil "
+		},
+		{
+			"id": "cercueil-keeps-its-spelling",
+			"typed": "cercueil ",
+			"expected": "cercueil "
+		},
+		{
+			"id": "preparait-keeps-its-spelling",
+			"typed": "il préparait ",
+			"expected": "il préparait "
+		},
+		{
+			"id": "comparait-keeps-its-spelling",
+			"typed": "il comparait ",
+			"expected": "il comparait "
+		},
+		{
+			"id": "separait-keeps-its-spelling",
+			"typed": "il séparait ",
+			"expected": "il séparait "
+		},
+		{
+			"id": "reparait-keeps-its-spelling",
+			"typed": "il réparait ",
+			"expected": "il réparait "
+		},
+		{
+			"id": "parait-takes-its-circumflex",
+			"typed": "il parait ",
+			"expected": "il paraît "
+		},
+		{
+			"id": "apparait-takes-its-circumflex",
+			"typed": "il apparait ",
+			"expected": "il apparaît "
+		},
+		{
+			"id": "batifoler-keeps-its-spelling",
+			"typed": "batifoler ",
+			"expected": "batifoler "
+		},
+		{
+			"id": "bati-takes-its-circumflex",
+			"typed": "bati ",
+			"expected": "bâti "
+		},
+		{
+			"id": "batiment-takes-its-circumflex",
+			"typed": "batiment ",
+			"expected": "bâtiment "
+		},
+		{
+			"id": "rotin-keeps-its-spelling",
+			"typed": "rotin ",
+			"expected": "rotin "
+		},
+		{
+			"id": "roti-takes-its-circumflex",
+			"typed": "roti ",
+			"expected": "rôti "
+		},
+		{
+			"id": "indu-keeps-its-spelling",
+			"typed": "indu indus ",
+			"expected": "indu indus "
+		},
+		{
+			"id": "fame-keeps-its-spelling",
+			"typed": "mal famé ",
+			"expected": "mal famé "
+		},
+		{
+			"id": "infamie-keeps-its-spelling",
+			"typed": "infamie ",
+			"expected": "infamie "
+		},
+		{
+			"id": "infame-takes-its-circumflex",
+			"typed": "infame ",
+			"expected": "infâme "
+		},
+		{
+			"id": "english-trainer-keeps-its-spelling",
+			"typed": "trainer ",
+			"expected": "trainer "
+		},
+		{
+			"id": "trainait-takes-its-circumflex",
+			"typed": "il trainait ",
+			"expected": "il traînait "
+		},
+		{
+			"id": "english-aid-keeps-its-spelling",
+			"typed": "first aid ",
+			"expected": "first aid "
+		},
 		{
 			"id": "aid-el-kebir-takes-its-diaeresis",
 			"typed": "aid el kebir ",
 			"expected": "Aïd el-Kébir "
 		},
-		{ "id": "y-a-is-not-rewritten", "typed": "ya ", "expected": "ya " },
-		{ "id": "y-a-keeps-its-space", "typed": "il y a ", "expected": "il y a " },
+		{
+			"id": "y-a-is-not-rewritten",
+			"typed": "ya ",
+			"expected": "ya "
+		},
+		{
+			"id": "y-a-keeps-its-space",
+			"typed": "il y a ",
+			"expected": "il y a "
+		},
 		{
 			"id": "boiter-keeps-its-spelling",
 			"typed": "boiter boiteux ",
 			"expected": "boiter boiteux "
 		},
-		{ "id": "boite-takes-its-circumflex", "typed": "une boite ", "expected": "une boîte " },
+		{
+			"id": "boite-takes-its-circumflex",
+			"typed": "une boite ",
+			"expected": "une boîte "
+		},
 		{
 			"id": "symptomatique-keeps-its-spelling",
 			"typed": "symptomatique ",
 			"expected": "symptomatique "
 		},
-		{ "id": "symptome-takes-its-circumflex", "typed": "symptome ", "expected": "symptôme " },
+		{
+			"id": "symptome-takes-its-circumflex",
+			"typed": "symptome ",
+			"expected": "symptôme "
+		},
 		{
 			"id": "english-ambiguity-keeps-its-spelling",
 			"typed": "ambiguity ",
 			"expected": "ambiguity "
 		},
-		{ "id": "ambiguite-takes-its-diaeresis", "typed": "ambiguite ", "expected": "ambiguïté " },
-		{ "id": "english-coincidence-word-fires-whole", "typed": "coincide ", "expected": "coïncide " },
+		{
+			"id": "ambiguite-takes-its-diaeresis",
+			"typed": "ambiguite ",
+			"expected": "ambiguïté "
+		},
+		{
+			"id": "english-coincidence-word-fires-whole",
+			"typed": "coincide ",
+			"expected": "coïncide "
+		},
 		{
 			"id": "english-theatrical-keeps-its-spelling",
 			"typed": "theatrical ",
 			"expected": "theatrical "
 		},
-		{ "id": "theatral-takes-its-accents", "typed": "theatral ", "expected": "théâtral " },
-		{ "id": "openai-takes-its-casing", "typed": "openai ", "expected": "OpenAI " },
-		{ "id": "humanoide-takes-its-diaeresis", "typed": "humanoide ", "expected": "humanoïde " },
-		{ "id": "surete-takes-its-circumflex", "typed": "surete ", "expected": "sûreté " },
-		{ "id": "contrecoeur-takes-its-ligature", "typed": "contrecoeur ", "expected": "contrecœur " },
-		{ "id": "etre-takes-its-circumflex", "typed": "peut etre ", "expected": "peut être " },
-		{ "id": "enquete-takes-its-circumflex", "typed": "une enquete ", "expected": "une enquête " },
-		{ "id": "english-sure-keeps-its-spelling", "typed": "sure ", "expected": "sure " },
+		{
+			"id": "theatral-takes-its-accents",
+			"typed": "theatral ",
+			"expected": "théâtral "
+		},
+		{
+			"id": "openai-takes-its-casing",
+			"typed": "openai ",
+			"expected": "OpenAI "
+		},
+		{
+			"id": "humanoide-takes-its-diaeresis",
+			"typed": "humanoide ",
+			"expected": "humanoïde "
+		},
+		{
+			"id": "surete-takes-its-circumflex",
+			"typed": "surete ",
+			"expected": "sûreté "
+		},
+		{
+			"id": "contrecoeur-takes-its-ligature",
+			"typed": "contrecoeur ",
+			"expected": "contrecœur "
+		},
+		{
+			"id": "etre-takes-its-circumflex",
+			"typed": "peut etre ",
+			"expected": "peut être "
+		},
+		{
+			"id": "enquete-takes-its-circumflex",
+			"typed": "une enquete ",
+			"expected": "une enquête "
+		},
+		{
+			"id": "english-sure-keeps-its-spelling",
+			"typed": "sure ",
+			"expected": "sure "
+		},
 		{
 			"id": "capitalized-proper-name-takes-its-diaeresis",
 			"typed": "Dubai est loin. ",
@@ -211,7 +392,11 @@
 			"typed": "DUBAI ET HAITI ",
 			"expected": "DUBAÏ ET HAÏTI "
 		},
-		{ "id": "haiti-takes-its-diaeresis", "typed": "haiti ", "expected": "Haïti " },
+		{
+			"id": "haiti-takes-its-diaeresis",
+			"typed": "haiti ",
+			"expected": "Haïti "
+		},
 		{
 			"id": "arapaima-takes-its-diaeresis",
 			"typed": "un arapaima, des arapaimas ",
@@ -237,7 +422,11 @@
 			"typed": "francoise et Francoise ",
 			"expected": "Françoise et Françoise "
 		},
-		{ "id": "francois-takes-its-cedilla", "typed": "Francois ", "expected": "François " },
+		{
+			"id": "francois-takes-its-cedilla",
+			"typed": "Francois ",
+			"expected": "François "
+		},
 		{
 			"id": "francophone-keeps-its-spelling",
 			"typed": "francophone et franco ",
@@ -478,6 +667,11 @@
 			"id": "owners-before-a-comma",
 			"typed": "the parents', puis',e ",
 			"expected": "the parents', puis-je "
+		},
+		{
+			"id": "inversion-hyphen-inside-a-word-elision-at-its-start",
+			"typed": "où vat'elle, je t'en prie, ne t'inquiète pas ",
+			"expected": "où vat-elle, je t’en prie, ne t’inquiète pas "
 		}
 	]
 }

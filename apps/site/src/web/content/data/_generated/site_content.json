@@ -545,13 +545,13 @@
 						"params": [
 							{
 								"name": "layout",
-								"type": "object",
+								"type": "Layout",
 								"optional": false,
 								"description": "{id, name, rows: code → [base, shift, altgr, shift_altgr, ...its own levels], dead?: state → {typed: output | {dead: state}} (typed is a character, or « dead:<state> » for the dead key entering <state>), command?: code → letter, fingering?: 'standard' | 'angle', levels? and modifiers? (checkLevels): [{id, shift?, hold?: modifier names}] and name → {label, for_left_hand, for_right_hand, tap_keys?: those of its keys that also type when tapped (tap-holds)}}, context? and magic? (checkContext): code → [null | {repeat: 1|2} | {magic: id} per level] and id → {rules: [{after, types}], fallback?}. A cell is a string, null, or {dead: state}."
 							}
 						],
 						"returns": {
-							"type": "object",
+							"type": "Layout",
 							"description": "The same layout, with empty dead/command maps filled in."
 						},
 						"throws": [
@@ -851,7 +851,7 @@
 						"name": "defaultKeyboardFormat",
 						"kind": "function",
 						"signature": "defaultKeyboardFormat()",
-						"description": "The format a keyboard has when nothing chose one.",
+						"description": "The format a keyboard has when nothing chose one. @returns {string} A keyboard_formats id.",
 						"params": [],
 						"returns": null,
 						"throws": [],
@@ -885,9 +885,12 @@
 						"name": "libraryLayouts",
 						"kind": "function",
 						"signature": "libraryLayouts()",
-						"description": "The layouts of the shared library, in the library shape.",
+						"description": "The layouts of the shared library, in the library shape (layoutFromRows says each part).",
 						"params": [],
-						"returns": null,
+						"returns": {
+							"type": "Array<{id: string, name: string, language: string, origin: string, source: string, authors: string[], year?: number, url: string, licence: string, fingering: string, family: string, geometry: string, rows: Record<string, Array<string|{dead: string}|null>>, command: Record<string, string>, dead: Record<string, Record<string, string|{dead: string}>>}>",
+							"description": ""
+						},
 						"throws": [],
 						"deprecated": false,
 						"source": "packages/analysis/analyzer/src/common/analysis_engine.js"
@@ -984,7 +987,7 @@
 							}
 						],
 						"returns": {
-							"type": "{board: object, chords: string[], ways: Map, choose: function}",
+							"type": "{board: object, chords: string[], ways: Map<string, object[]>, choose: (before: string|null, token: string, after: string|null) => number}",
 							"description": "choose(before, token, after) → index in ways.get(token); before and after are tokens the layout types, or null at an edge."
 						},
 						"throws": [],
@@ -1179,8 +1182,8 @@
 							}
 						],
 						"returns": {
-							"type": "{layout: object, keyboard: string, metrics: Object<string, number>, incomplete: boolean, score: {total: number, reference: number, mark: number, contributions: Object<string, number>}, [part: string]: any}",
-							"description": "Also parts, fingers, fingerShares, idealLoad, hands, rows, coverage, trigramClasses, keys, typing, simplicity and referenceBasis (QWERTY's measures on the same table and options, which the mark reads the score against: score())."
+							"type": "{layout: {id: string, name: string}, keyboard: string, metrics: Object<string, number>, incomplete: boolean, score: {total: number, reference: number, mark: number, contributions: Object<string, number>}, parts: Record<string, Record<string, number>>, fingers: Record<string, number>, fingerShares: Record<string, number>, idealLoad: Record<string, number>, fingerDistance: Record<string, number>, hands: {left: number, right: number}, rows: Record<string, number>, trigramClasses: Record<string, number>, keys: Record<string, object>, coverage: object, typing: object, simplicity: object, referenceBasis: object}",
+							"description": "referenceBasis: QWERTY's measures on the same table and options, which the mark reads the score against (score())."
 						},
 						"throws": [],
 						"deprecated": false,
@@ -1618,7 +1621,7 @@
 						"name": "wordsFromText",
 						"kind": "function",
 						"signature": "wordsFromText(text)",
-						"description": "The bounded word table of a text: wordTable(countWords(text)).",
+						"description": "The bounded word table of a text: wordTable(countWords(text)). @param {string} text @returns {Record<string, number>}",
 						"params": [],
 						"returns": null,
 						"throws": [],
@@ -1639,7 +1642,7 @@
 							},
 							{
 								"name": "words",
-								"type": "object|Array",
+								"type": "Record<string, number>|Array<[string, number]>",
 								"optional": false,
 								"description": "word → count, or [[word, count], ...]."
 							},
@@ -2029,7 +2032,7 @@
 							},
 							{
 								"name": "words",
-								"type": "object|Array",
+								"type": "Record<string, number>|Array<[string, number]>",
 								"optional": false,
 								"description": "word → count, or [[word, count], ...]."
 							},
@@ -2192,7 +2195,7 @@
 						"name": "defaultWeights",
 						"kind": "function",
 						"signature": "defaultWeights()",
-						"description": "A copy of the default weights (score_weights.json).",
+						"description": "A copy of the default weights (score_weights.json). @returns {Record<string, number>}",
 						"params": [],
 						"returns": null,
 						"throws": [],
@@ -2335,7 +2338,7 @@
 						"params": [
 							{
 								"name": "value",
-								"type": "*",
+								"type": "unknown",
 								"optional": false,
 								"description": "The file's parsed JSON."
 							}
@@ -2354,7 +2357,7 @@
 						"name": "defaultIdealLoad",
 						"kind": "function",
 						"signature": "defaultIdealLoad()",
-						"description": "A copy of the default ideal finger load (analysis_model.json).",
+						"description": "A copy of the default ideal finger load (analysis_model.json). @returns {Record<string, number>} Finger → %.",
 						"params": [],
 						"returns": null,
 						"throws": [],
@@ -2390,7 +2393,10 @@
 						"signature": "defaultShortcuts()",
 						"description": "A copy of the model's shortcut table: each letter's usefulness, each key's ease.",
 						"params": [],
-						"returns": null,
+						"returns": {
+							"type": "{letters: Record<string, number>, ease: Record<string, number>}",
+							"description": ""
+						},
 						"throws": [],
 						"deprecated": false,
 						"source": "packages/analysis/analyzer/src/common/analysis_engine.js"
@@ -2422,7 +2428,7 @@
 						"name": "defaultFormFactorWeights",
 						"kind": "function",
 						"signature": "defaultFormFactorWeights()",
-						"description": "A copy of the compact form factors' weights (analysis_model.json form_factors).",
+						"description": "A copy of the compact form factors' weights (form_factors). @returns {Record<string, number>}",
 						"params": [],
 						"returns": null,
 						"throws": [],
@@ -2740,7 +2746,7 @@
 			"parent": null,
 			"dir": "packages/analysis/corpus",
 			"description": "The text corpus the layout analysis counts: texts, word frequency lists and count tables per language, with their licence register.",
-			"version": "0.0.0",
+			"version": "0.1.0",
 			"published": false,
 			"install": {
 				"npm": null,
@@ -2786,7 +2792,7 @@
 			],
 			"readme": {
 				"title": "@ergopti/corpus",
-				"summary": "The text corpus the layout analysis counts: texts, word frequency lists and count tables per language, with their licence register.",
+				"summary": "How often each word, letter, letter pair and letter triple comes, in seven languages.\n\n- **Seven languages**: English, French, German, Spanish, Italian, Portuguese and Dutch.\n- **Many registers**: news, Wikipedia, books, subtitles, text messages, everyday sentences.\n- **Ready to use**: each table is already counted, so a layout analyser, a typing trainer or a word game loads it in\n  one call.\n- **Credited**: every table comes with its source, its licence and the credit to give.\n\nIt runs in Node and has no dependency. The licence of the code is MIT; **each table keeps its own**, CC BY or\nCC BY-SA, which `listTables()` gives with the credit it asks for.\n\n```sh\nnpm install @ergopti/corpus\n```\n\n<!-- example -->\n\n```js\nimport { listTables, readTable } from '@ergopti/corpus';\n\nfor (const table of listTables('dutch')) console.log(table.id, '|', table.licence);\n\nconst { words, bigrams } = readTable('french/leipzig/fr_news_2024_1M');\nconsole.log(Object.keys(words).slice(0, 5).join(' '));\n\nconst pairs = Object.entries(bigrams).filter(([pair]) => !pair.includes(' '));\npairs.sort(([, a], [, b]) => b - a);\nconsole.log(\n\tpairs\n\t\t.slice(0, 5)\n\t\t.map(([pair]) => pair)\n\t\t.join(' ')\n);\n```\n\nIt prints:\n\n```text\ndutch/leipzig/nl_wikipedia_2021_1M | CC BY 4.0\nde la le les et\nes de en on le\n```\n\nThe 0.x versions may still change their API; the [changelog](CHANGELOG.md) says how. The package comes from\n[Ergopti](https://github.com/adrienm7/ergopti), an ergonomic layout and its apps.",
 				"sections": [
 					{
 						"heading": "Purpose",
@@ -2794,7 +2800,7 @@
 					},
 					{
 						"heading": "Public API",
-						"markdown": "The public entry is `src/common/index.js`. It exports where the data lives,\nso a consumer never spells the layout: `CATALOG_DIR`, `COMMON_DIR`,\n`LANGUAGES_DIR`, `LANGUAGES` (the language folder names), `languageDir(name)`\n(refuses an unknown language), `REGISTER_PATH`, `TEXT_SOURCES_PATH`,\n`COUNT_TABLE_SOURCES_PATH` and `CODE_DIR`. Repository tools read the same\nfolders through the `corpus`, `corpus.common` and `corpus.languages` ids of\n`manifest/paths.json`.\n\n`src/common/conversion_corpus.py` is the Python script the site offers for\ndownload, which rewrites a folder of texts for Ergopti+ shortcuts."
+						"markdown": "The public entry is `src/common/index.js`. It exports where the data lives,\nso a consumer never spells the layout: `CATALOG_DIR`, `COMMON_DIR`,\n`LANGUAGES_DIR`, `LANGUAGES` (the language folder names), `languageDir(name)`\n(refuses an unknown language), `REGISTER_PATH`, `TEXT_SOURCES_PATH`,\n`COUNT_TABLE_SOURCES_PATH` and `CODE_DIR`. Repository tools read the same\nfolders through the `corpus`, `corpus.common` and `corpus.languages` ids of\n`manifest/paths.json`.\n\nnpm receives `src/node/index.js` (`listTables`, `readTable`) and the frequency\ntables whose licence is open, without the texts.\n\n`src/common/conversion_corpus.py` is the Python script the site offers for\ndownload, which rewrites a folder of texts for Ergopti+ shortcuts."
 					},
 					{
 						"heading": "Data",
@@ -2811,6 +2817,21 @@
 				],
 				"examples": [
 					{
+						"section": "",
+						"language": "sh",
+						"code": "npm install @ergopti/corpus"
+					},
+					{
+						"section": "",
+						"language": "js",
+						"code": "import { listTables, readTable } from '@ergopti/corpus';\n\nfor (const table of listTables('dutch')) console.log(table.id, '|', table.licence);\n\nconst { words, bigrams } = readTable('french/leipzig/fr_news_2024_1M');\nconsole.log(Object.keys(words).slice(0, 5).join(' '));\n\nconst pairs = Object.entries(bigrams).filter(([pair]) => !pair.includes(' '));\npairs.sort(([, a], [, b]) => b - a);\nconsole.log(\n\tpairs\n\t\t.slice(0, 5)\n\t\t.map(([pair]) => pair)\n\t\t.join(' ')\n);"
+					},
+					{
+						"section": "",
+						"language": "text",
+						"code": "dutch/leipzig/nl_wikipedia_2021_1M | CC BY 4.0\nde la le les et\nes de en on le"
+					},
+					{
 						"section": "Tests",
 						"language": "sh",
 						"code": "npm test --workspace @ergopti/corpus"
@@ -2819,7 +2840,7 @@
 			},
 			"translations": {
 				"fr": {
-					"description": "Le corpus que compte l’analyse des dispositions : des textes, des listes de fréquences de mots et des tables de comptage par langue, avec le registre de leurs licences.",
+					"description": "Le corpus que compte l’analyse des dispositions : des textes, des listes de fréquences de mots et des tables de comptage par langue, avec le registre de leurs licences. Installé depuis npm, il donne les fréquences des mots, des lettres, des paires et des triplets de lettres dans sept langues. Chaque table vient avec sa source, sa licence et la mention à citer.",
 					"sections": [
 						{
 							"heading": "Rôle",
@@ -2827,7 +2848,7 @@
 						},
 						{
 							"heading": "API publique",
-							"markdown": "Le point d’entrée public est `src/common/index.js`. Il exporte l’emplacement des données, pour que\npersonne n’ait à écrire l’arborescence en dur. Ses exports sont `CATALOG_DIR`, `COMMON_DIR`,\n`LANGUAGES_DIR`, `LANGUAGES` (les noms des dossiers de langue), `languageDir(name)` (qui refuse\nune langue inconnue), `REGISTER_PATH`, `TEXT_SOURCES_PATH`, `COUNT_TABLE_SOURCES_PATH` et\n`CODE_DIR`. Les outils du dépôt lisent les mêmes dossiers par les identifiants `corpus`,\n`corpus.common` et `corpus.languages` de `manifest/paths.json`.\n\n`src/common/conversion_corpus.py` est le script Python que le site propose au\ntéléchargement : il réécrit un dossier de textes avec les raccourcis d’Ergopti+."
+							"markdown": "Le point d’entrée public est `src/common/index.js`. Il exporte l’emplacement des données, pour que\npersonne n’ait à écrire l’arborescence en dur. Ses exports sont `CATALOG_DIR`, `COMMON_DIR`,\n`LANGUAGES_DIR`, `LANGUAGES` (les noms des dossiers de langue), `languageDir(name)` (qui refuse\nune langue inconnue), `REGISTER_PATH`, `TEXT_SOURCES_PATH`, `COUNT_TABLE_SOURCES_PATH` et\n`CODE_DIR`. Les outils du dépôt lisent les mêmes dossiers par les identifiants `corpus`,\n`corpus.common` et `corpus.languages` de `manifest/paths.json`.\n\nnpm reçoit `src/node/index.js` (`listTables`, `readTable`) et les tables de fréquences dont la\nlicence est ouverte, sans les textes.\n\n`src/common/conversion_corpus.py` est le script Python que le site propose au\ntéléchargement : il réécrit un dossier de textes avec les raccourcis d’Ergopti+."
 						},
 						{
 							"heading": "Données",
@@ -2846,10 +2867,10 @@
 			},
 			"changelog": [
 				{
-					"version": "Unreleased",
+					"version": "0.1.0",
 					"date": null,
 					"entries": [
-						"Created."
+						"First version: the frequency tables of seven languages, with their licences and credits."
 					]
 				}
 			],
@@ -3016,7 +3037,7 @@
 			],
 			"readme": {
 				"title": "@ergopti/optimizer",
-				"summary": "Search for a better keyboard layout on your own texts.\n\nIt moves keys, scores each arrangement with [`@ergopti/analyzer`](https://www.npmjs.com/package/@ergopti/analyzer) and\nkeeps the best, within the limits you set: keys that must stay (the Ctrl + Z X C V shortcuts), letters only or\npunctuation too, digits, the AltGr level. The same seed gives the same layout on every machine, in Node or in a Web\nWorker.\n\n```sh\nnpm install @ergopti/optimizer @ergopti/analyzer\n```\n\n<!-- example -->\n\n```js\nimport * as analyzer from '@ergopti/analyzer';\nimport { incrementalObjective, problem, run } from '@ergopti/optimizer';\n\nconst text = 'The quick brown fox jumps over the lazy dog, then the others follow it there.';\nconst ngrams = analyzer.prepareNgrams(analyzer.ngramsFromText(text));\n\n// Start from QWERTY; Z, X, C and V keep their place for the shortcuts.\nconst [qwerty] = analyzer.libraryLayouts();\nconst search = problem(analyzer, qwerty, { pinnedCodes: ['KeyZ', 'KeyX', 'KeyC', 'KeyV'] });\nconst { layout } = run(search, {\n\tobjective: incrementalObjective(analyzer, ngrams),\n\tseed: 1,\n\titerations: 2000,\n\trestarts: 1\n});\n\nfor (const [name, candidate] of [\n\t['QWERTY', qwerty],\n\t['Found', layout]\n]) {\n\tconst { score } = analyzer.analyse(candidate, ngrams);\n\tconsole.log(`${name}: mark ${Math.round(score.mark)}`);\n}\nconsole.log(\n\t['KeyA', 'KeyS', 'KeyD', 'KeyF'].map((code) => layout.rows[code][0]).join(' '),\n\t'under the left hand'\n);\n```\n\nIt prints:\n\n```text\nQWERTY: mark 100\nFound: mark 229\nk r o l under the left hand\n```\n\nOne sentence is only an example, and the search fits it too closely. Use a long text in the languages you type, and\nseveral restarts. The result is the best arrangement for the analyzer's weights, not the best layout for everybody.\n\nThe 0.x versions may still change their API; the [changelog](CHANGELOG.md) says how. The package comes from\n[Ergopti](https://github.com/adrienm7/ergopti), an ergonomic layout and its apps.",
+				"summary": "Search for a better keyboard layout on your own texts.\n\nIt moves keys, scores each arrangement with [`@ergopti/analyzer`](https://www.npmjs.com/package/@ergopti/analyzer) and\nkeeps the best, within the limits you set: keys that must stay (the Ctrl + Z X C V shortcuts), letters only or\npunctuation too, digits, the AltGr level. The same seed gives the same layout on every machine, in Node or in a Web\nWorker.\n\n```sh\nnpm install @ergopti/optimizer @ergopti/analyzer\n```\n\n<!-- example -->\n\n```js\nimport * as analyzer from '@ergopti/analyzer';\nimport { incrementalObjective, problem, run } from '@ergopti/optimizer';\n\nconst text = 'The quick brown fox jumps over the lazy dog, then the others follow it there.';\nconst ngrams = analyzer.prepareNgrams(analyzer.ngramsFromText(text));\n\n// Start from QWERTY; Z, X, C and V keep their place for the shortcuts.\nconst [qwerty] = analyzer.libraryLayouts();\nconst search = problem(analyzer, qwerty, { pinnedCodes: ['KeyZ', 'KeyX', 'KeyC', 'KeyV'] });\nconst { layout } = run(search, {\n\tobjective: incrementalObjective(analyzer, ngrams),\n\tseed: 1,\n\titerations: 2000,\n\trestarts: 1\n});\n\nfor (const [name, candidate] of Object.entries({ QWERTY: qwerty, Found: layout })) {\n\tconst { score } = analyzer.analyse(candidate, ngrams);\n\tconsole.log(`${name}: mark ${Math.round(score.mark)}`);\n}\nconsole.log(\n\t['KeyA', 'KeyS', 'KeyD', 'KeyF'].map((code) => layout.rows[code][0]).join(' '),\n\t'under the left hand'\n);\n```\n\nIt prints:\n\n```text\nQWERTY: mark 100\nFound: mark 229\nk r o l under the left hand\n```\n\nOne sentence is only an example, and the search fits it too closely. Use a long text in the languages you type, and\nseveral restarts. The result is the best arrangement for the analyzer's weights, not the best layout for everybody.\n\nThe 0.x versions may still change their API; the [changelog](CHANGELOG.md) says how. The package comes from\n[Ergopti](https://github.com/adrienm7/ergopti), an ergonomic layout and its apps.",
 				"sections": [
 					{
 						"heading": "Purpose",
@@ -3052,7 +3073,7 @@
 					{
 						"section": "",
 						"language": "js",
-						"code": "import * as analyzer from '@ergopti/analyzer';\nimport { incrementalObjective, problem, run } from '@ergopti/optimizer';\n\nconst text = 'The quick brown fox jumps over the lazy dog, then the others follow it there.';\nconst ngrams = analyzer.prepareNgrams(analyzer.ngramsFromText(text));\n\n// Start from QWERTY; Z, X, C and V keep their place for the shortcuts.\nconst [qwerty] = analyzer.libraryLayouts();\nconst search = problem(analyzer, qwerty, { pinnedCodes: ['KeyZ', 'KeyX', 'KeyC', 'KeyV'] });\nconst { layout } = run(search, {\n\tobjective: incrementalObjective(analyzer, ngrams),\n\tseed: 1,\n\titerations: 2000,\n\trestarts: 1\n});\n\nfor (const [name, candidate] of [\n\t['QWERTY', qwerty],\n\t['Found', layout]\n]) {\n\tconst { score } = analyzer.analyse(candidate, ngrams);\n\tconsole.log(`${name}: mark ${Math.round(score.mark)}`);\n}\nconsole.log(\n\t['KeyA', 'KeyS', 'KeyD', 'KeyF'].map((code) => layout.rows[code][0]).join(' '),\n\t'under the left hand'\n);"
+						"code": "import * as analyzer from '@ergopti/analyzer';\nimport { incrementalObjective, problem, run } from '@ergopti/optimizer';\n\nconst text = 'The quick brown fox jumps over the lazy dog, then the others follow it there.';\nconst ngrams = analyzer.prepareNgrams(analyzer.ngramsFromText(text));\n\n// Start from QWERTY; Z, X, C and V keep their place for the shortcuts.\nconst [qwerty] = analyzer.libraryLayouts();\nconst search = problem(analyzer, qwerty, { pinnedCodes: ['KeyZ', 'KeyX', 'KeyC', 'KeyV'] });\nconst { layout } = run(search, {\n\tobjective: incrementalObjective(analyzer, ngrams),\n\tseed: 1,\n\titerations: 2000,\n\trestarts: 1\n});\n\nfor (const [name, candidate] of Object.entries({ QWERTY: qwerty, Found: layout })) {\n\tconst { score } = analyzer.analyse(candidate, ngrams);\n\tconsole.log(`${name}: mark ${Math.round(score.mark)}`);\n}\nconsole.log(\n\t['KeyA', 'KeyS', 'KeyD', 'KeyF'].map((code) => layout.rows[code][0]).join(' '),\n\t'under the left hand'\n);"
 					},
 					{
 						"section": "",
@@ -3211,7 +3232,7 @@
 						"name": "restartSeed",
 						"kind": "function",
 						"signature": "restartSeed(seed, k)",
-						"description": "The seed of restart k: the run's seed mixed with k, so restarts differ.",
+						"description": "The seed of restart k: the run's mixed with k. @param {number} seed @param {number} k @returns {number}",
 						"params": [],
 						"returns": null,
 						"throws": [],
@@ -3223,7 +3244,14 @@
 						"kind": "function",
 						"signature": "kindOf(cells)",
 						"description": "What kind of unit a pair of cells is, the first that matches of: empty,\nspace, digit, letter (on the base level), dead, punctuation, symbol.",
-						"params": [],
+						"params": [
+							{
+								"name": "cells",
+								"type": "Array<string|{dead: string}|null>",
+								"optional": false,
+								"description": "The cells, base level first."
+							}
+						],
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
@@ -3581,7 +3609,14 @@
 						"kind": "function",
 						"signature": "bestOf(results)",
 						"description": "The best of several partial results (one per worker): highest score, then\nlowest restart, so the split between workers never changes the winner.",
-						"params": [],
+						"params": [
+							{
+								"name": "results",
+								"type": "Result[]",
+								"optional": false,
+								"description": "@returns {Result|undefined}"
+							}
+						],
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
@@ -4341,7 +4376,7 @@
 							}
 						],
 						"returns": {
-							"type": "object",
+							"type": "KeyInput",
 							"description": ""
 						},
 						"throws": [],
@@ -4435,7 +4470,7 @@
 			"parent": null,
 			"dir": "packages/features/ergotype-engine",
 			"description": "The typing trainer's engine: strokes of a layout, exercise drills on corpus frequencies, the strict or insert typing session and its measures.",
-			"version": "0.0.0",
+			"version": "0.1.0",
 			"published": false,
 			"install": {
 				"npm": null,
@@ -4464,7 +4499,7 @@
 			"where": [],
 			"readme": {
 				"title": "@ergopti/ergotype-engine",
-				"summary": "The typing trainer's engine: strokes of a layout, exercise drills on corpus frequencies, the strict or insert typing session and its measures.",
+				"summary": "The engine of a typing trainer, without its page.\n\n- **Drills**: words, letter pairs, rows, hands or fingers, drawn from the frequencies you give, or passages of a text.\n- **Session**: strict (a wrong key is refused) or insert (it must be erased), with accents, case, apostrophes and\n  no-break spaces as strict as you want. A text expander that corrects while you type counts no error.\n- **Statistics**: speed, raw speed, accuracy and the characters missed most.\n- **Board**: the next key to strike, as a model for `@ergopti/keyviz`.\n\nIt has no DOM, no timer and no dependency, and every call takes its time, so a test replays a session exactly.\n\n```sh\nnpm install @ergopti/ergotype-engine\n```\n\n<!-- example -->\n\n```js\nimport { drills, session, stats } from '@ergopti/ergotype-engine';\n\n// An exercise from word frequencies; the same seed gives the same text.\nconst text = drills.words({\n\tdrill: 'words_100',\n\tlanguages: [\n\t\t{\n\t\t\tid: 'english',\n\t\t\tweight: 1,\n\t\t\twords: [\n\t\t\t\t['the', 50],\n\t\t\t\t['and', 30],\n\t\t\t\t['typing', 5]\n\t\t\t]\n\t\t}\n\t],\n\ttypable: () => true,\n\trandom: drills.seeded(7),\n\tcount: 6\n});\nconsole.log(text);\n\n// Typed at one key every 200 ms, with one mistake that strict mode refuses.\nconst run = session.create('the end');\nlet now = 0;\nfor (const key of 'thre end') run.type(key, (now += 200));\n\n/** @param {number} characters @param {number} ms */\nconst wpm = (characters, ms) => (ms > 0 ? characters / 5 / (ms / 60_000) : 0);\nconst result = stats.measure(run.snapshot(), now, { computeWpmFromEvents: wpm });\nconsole.log(`${Math.round(result.wpm)} words per minute, ${Math.round(result.accuracy)} % right`);\n```\n\nIt prints:\n\n```text\nthe typing and the typing the\n60 words per minute, 88 % right\n```\n\nThe 0.x versions may still change their API; the [changelog](CHANGELOG.md) says how. The package comes from\n[Ergopti](https://github.com/adrienm7/ergopti), an ergonomic layout and its apps.",
 				"sections": [
 					{
 						"heading": "Purpose",
@@ -4472,7 +4507,7 @@
 					},
 					{
 						"heading": "Public API",
-						"markdown": "The browser loads the five classic scripts of `src/common/engine/`, each\ndefining one global: `TYPING_TRAINER_KEYS` (keys.js: `strokeIndex`,\n`typableBy`, `emulatedInput`), `TYPING_TRAINER_DRILLS` (drills.js: `DRILLS`,\n`allowedKeys`, `words`, `passage`, `seeded`), `TYPING_TRAINER_SESSION`\n(session.js: `MODES`, `REPLACE_MS`, `create`), `TYPING_TRAINER_STATS` (stats.js: `measure`)\nand `TYPING_TRAINER_BOARD` (board.js: `keyvizModel`, `marks`, `drawing`).\nThe Lab tree serves them through the mount of `manifest/paths.json`.\n\nThe Node entry is `src/common/index.js`: `load()` reads the same scripts into\none context and returns `{keys, drills, session, stats, board}`."
+						"markdown": "The browser loads the five classic scripts of `src/common/engine/`, each\ndefining one global: `TYPING_TRAINER_KEYS` (keys.js: `strokeIndex`,\n`typableBy`, `emulatedInput`), `TYPING_TRAINER_DRILLS` (drills.js: `DRILLS`,\n`allowedKeys`, `words`, `passage`, `seeded`), `TYPING_TRAINER_SESSION`\n(session.js: `MODES`, `REPLACE_MS`, `create`), `TYPING_TRAINER_STATS` (stats.js: `measure`)\nand `TYPING_TRAINER_BOARD` (board.js: `keyvizModel`, `marks`, `drawing`).\nThe Lab tree serves them through the mount of `manifest/paths.json`.\n\nThe Node entry is `src/common/index.js`: `load()` reads the same scripts into\none context and returns `{keys, drills, session, stats, board}`. npm receives the\nsame five as one ES module, under the same names."
 					},
 					{
 						"heading": "Data",
@@ -4489,6 +4524,21 @@
 				],
 				"examples": [
 					{
+						"section": "",
+						"language": "sh",
+						"code": "npm install @ergopti/ergotype-engine"
+					},
+					{
+						"section": "",
+						"language": "js",
+						"code": "import { drills, session, stats } from '@ergopti/ergotype-engine';\n\n// An exercise from word frequencies; the same seed gives the same text.\nconst text = drills.words({\n\tdrill: 'words_100',\n\tlanguages: [\n\t\t{\n\t\t\tid: 'english',\n\t\t\tweight: 1,\n\t\t\twords: [\n\t\t\t\t['the', 50],\n\t\t\t\t['and', 30],\n\t\t\t\t['typing', 5]\n\t\t\t]\n\t\t}\n\t],\n\ttypable: () => true,\n\trandom: drills.seeded(7),\n\tcount: 6\n});\nconsole.log(text);\n\n// Typed at one key every 200 ms, with one mistake that strict mode refuses.\nconst run = session.create('the end');\nlet now = 0;\nfor (const key of 'thre end') run.type(key, (now += 200));\n\n/** @param {number} characters @param {number} ms */\nconst wpm = (characters, ms) => (ms > 0 ? characters / 5 / (ms / 60_000) : 0);\nconst result = stats.measure(run.snapshot(), now, { computeWpmFromEvents: wpm });\nconsole.log(`${Math.round(result.wpm)} words per minute, ${Math.round(result.accuracy)} % right`);"
+					},
+					{
+						"section": "",
+						"language": "text",
+						"code": "the typing and the typing the\n60 words per minute, 88 % right"
+					},
+					{
 						"section": "Tests",
 						"language": "sh",
 						"code": "npm test --workspace @ergopti/ergotype-engine"
@@ -4497,7 +4547,7 @@
 			},
 			"translations": {
 				"fr": {
-					"description": "Le moteur de l’entraîneur de frappe : les frappes d’une disposition, des exercices tirés des fréquences du corpus, la session de frappe, stricte ou en insertion, et ses mesures.",
+					"description": "Le moteur de l’entraîneur de frappe : les frappes d’une disposition, des exercices tirés des fréquences du corpus, la session de frappe, stricte ou en insertion, et ses mesures. Il n’a besoin ni de page, ni de minuteur : chaque appel reçoit l’heure, et un test rejoue une session à l’identique.",
 					"sections": [
 						{
 							"heading": "Rôle",
@@ -4505,7 +4555,7 @@
 						},
 						{
 							"heading": "API publique",
-							"markdown": "Le navigateur charge les cinq scripts classiques de `src/common/engine/`, qui définissent chacun\nune variable globale :\n\n- `TYPING_TRAINER_KEYS` (keys.js) : `strokeIndex`, `typableBy`, `emulatedInput` ;\n- `TYPING_TRAINER_DRILLS` (drills.js) : `DRILLS`, `allowedKeys`, `words`, `passage`, `seeded` ;\n- `TYPING_TRAINER_SESSION` (session.js) : `MODES`, `REPLACE_MS`, `create` ;\n- `TYPING_TRAINER_STATS` (stats.js) : `measure` ;\n- `TYPING_TRAINER_BOARD` (board.js) : `keyvizModel`, `marks`, `drawing`.\n\nL’arborescence du Lab les sert par le montage de\n`manifest/paths.json`.\n\nLe point d’entrée pour Node est `src/common/index.js` : `load()` lit les mêmes\nscripts dans un seul contexte et renvoie `{keys, drills, session, stats, board}`."
+							"markdown": "Le navigateur charge les cinq scripts classiques de `src/common/engine/`, qui définissent chacun\nune variable globale :\n\n- `TYPING_TRAINER_KEYS` (keys.js) : `strokeIndex`, `typableBy`, `emulatedInput` ;\n- `TYPING_TRAINER_DRILLS` (drills.js) : `DRILLS`, `allowedKeys`, `words`, `passage`, `seeded` ;\n- `TYPING_TRAINER_SESSION` (session.js) : `MODES`, `REPLACE_MS`, `create` ;\n- `TYPING_TRAINER_STATS` (stats.js) : `measure` ;\n- `TYPING_TRAINER_BOARD` (board.js) : `keyvizModel`, `marks`, `drawing`.\n\nL’arborescence du Lab les sert par le montage de\n`manifest/paths.json`.\n\nLe point d’entrée pour Node est `src/common/index.js`. Sa fonction `load()` lit les mêmes\nscripts dans un seul contexte et renvoie `{keys, drills, session, stats, board}`. npm reçoit les\nmêmes cinq objets, sous les mêmes noms, dans un seul module ES."
 						},
 						{
 							"heading": "Données",
@@ -4524,12 +4574,10 @@
 			},
 			"changelog": [
 				{
-					"version": "Unreleased",
+					"version": "0.1.0",
 					"date": null,
 					"entries": [
-						"Created.",
-						"`board.js` writes the board's options for the next stroke (`drawing`): the keycap view, the AltGr layer alone, the waiting dead key, the layout's name.",
-						"The session keeps the field as a driver sees it: a Backspace within `REPLACE_MS` of the previous input is a driver's replacement and takes back what it erases, so a hotstring that yields the text is no error; `erase` takes its time, and `standing` says whether a wrong character still counts."
+						"First version: the drills, the typing session, its statistics and the board model, with type declarations."
 					]
 				}
 			],
@@ -4870,7 +4918,7 @@
 						"name": "final_end_outranks",
 						"kind": "function",
 						"signature": "final_end_outranks(buf_cps, buckets, body_len, start_is_boundary, auto_map)",
-						"description": "Whether a final end-character entry holds an immediate candidate back.\n\nThe immediate entry would fire on the last letter, before the end character\nthat the final entry of strictly higher priority is waiting for, so priority\nalone could never reach it. Priority comes before length, so the final entry\nholds it back whatever its trigger length. Windows `_HSE_FinalEndOutranks`\nand macOS `final_end_outranks` apply the same rule.",
+						"description": "Whether a final end-character entry holds an immediate candidate back.\n\nThe immediate entry would fire on the last letter, before the end character\nthat the final entry is waiting for. A final entry of strictly higher priority,\nand not shorter, holds it back. Windows `_HSE_FinalEndOutranks` and macOS\n`final_end_outranks` apply the same rule.",
 						"params": [
 							{
 								"name": "buf_cps",
@@ -4915,7 +4963,7 @@
 						"name": "end_beats_auto",
 						"kind": "function",
 						"signature": "end_beats_auto(end_map, auto_map)",
-						"description": "Whether an end-character winner beats the immediate winner of the same\nkeystroke: a strictly higher priority, or an equal priority and a strictly\nlonger trigger. The immediate entry keeps a full tie. Windows\n`_HSE_EndCharBeats` and the macOS `end_beats_auto` apply the same rule.",
+						"description": "Whether an end-character winner beats the immediate winner of the same\nkeystroke: a strictly longer trigger, or an equal length and a strictly\nhigher priority. The immediate entry keeps a full tie. Windows\n`_HSE_EndCharBeats` and the macOS `end_beats_auto` apply the same rule.",
 						"params": [
 							{
 								"name": "end_map",
@@ -4939,156 +4987,6 @@
 						"source": "packages/features/hotstrings/src/common/matcher/init.lua"
 					},
 					{
-						"name": "candidates_at",
-						"kind": "function",
-						"signature": "candidates_at(buf_cps, buckets, body_len, start_is_boundary, limit)",
-						"description": "Every mapping the engine would CONSIDER at this position, not just the winner.\n\nWHY THIS EXISTS SEPARATELY FROM best_match_at:\nThe preview bubble is not a completion list. It shows what the driver is about\nto do, which is the only way a user can learn a trigger they half-remember and\nthe only way they can tell \"nothing happened\" from \"something else won\". So it\nneeds the losers as well as the winner, in the order the engine ranked them,\nand it needs to know WHY each loser lost.\n\nbest_match_at returns on the first survivor by design — it is the hot path, and\ncollecting the rest there would allocate a table on every keystroke for a\nresult nothing reads when no preview is drawn.",
-						"params": [
-							{
-								"name": "buf_cps",
-								"type": "table",
-								"optional": false,
-								"description": "Array of UTF-8 codepoint strings (the rolling buffer)."
-							},
-							{
-								"name": "buckets",
-								"type": "table",
-								"optional": false,
-								"description": "Tail-char buckets, longest-trigger-first within each."
-							},
-							{
-								"name": "body_len",
-								"type": "number",
-								"optional": false,
-								"description": "Index in `buf_cps` the candidate trigger must end at."
-							},
-							{
-								"name": "start_is_boundary",
-								"type": "boolean",
-								"optional": false,
-								"description": "Whether the buffer's start abuts a terminator."
-							},
-							{
-								"name": "limit",
-								"type": "number|nil",
-								"optional": false,
-								"description": "Stop after this many; the panel shows a handful."
-							}
-						],
-						"returns": {
-							"type": "table",
-							"description": "Array of { trigger, replacement, group, section, fires, blocked }."
-						},
-						"throws": [],
-						"deprecated": false,
-						"source": "packages/features/hotstrings/src/common/matcher/init.lua"
-					},
-					{
-						"name": "within_expansion_delay",
-						"kind": "function",
-						"signature": "within_expansion_delay(result, delay_sec, resolution_ms, multiplier)",
-						"description": "Whether a timed match stayed within its configured expansion delay: the time\nbetween the LAST LETTER OF THE INPUT and the EXPANDER, to decide whether to\ngive the output (the expander is the magic key when the trigger ends with it,\notherwise the end character that completes the trigger).\nA zero delay disables expiry. A positive delay fails closed when the caller\ndid not provide monotonic timestamps for the letter and its expander.\n\nA gap is the difference of two clock readings, which overstates the real\npause by up to the clock's resolution: on a whole-second clock two keys\ntyped a millisecond apart read 1000 ms apart when the second turns over\nbetween them, and a 0.75 s delay then dropped the trigger. So only a pause\nthat exceeds the delay by more than the resolution expires the match.",
-						"params": [
-							{
-								"name": "result",
-								"type": "table",
-								"optional": false,
-								"description": "Match returned by engine:on_char()."
-							},
-							{
-								"name": "delay_sec",
-								"type": "number",
-								"optional": false,
-								"description": "Maximum last-letter-to-expander pause in seconds; zero disables it."
-							},
-							{
-								"name": "resolution_ms",
-								"type": "number",
-								"optional": false,
-								"description": "Resolution of the clock that stamped the keys; zero when exact."
-							}
-						],
-						"returns": {
-							"type": "boolean",
-							"description": ""
-						},
-						"throws": [],
-						"deprecated": false,
-						"source": "packages/features/hotstrings/src/common/matcher/init.lua"
-					},
-					{
-						"name": "complex_delay_multiplier",
-						"kind": "function",
-						"signature": "complex_delay_multiplier(expander_complex, reference_complex, gap_ms, multiplier, carry_ms, widenable)",
-						"description": "The factor that widens the expansion delay for a complex keystroke (PAR-7).\n\nA Shift, Alt or AltGr/Option keystroke is slower than a bare letter, so the\nallowed delay is multiplied when the EXPANDER keystroke is complex, or when\nthe REFERENCE keystroke (the last letter of the input) was complex and the\ngap to the expander is at most `carry_ms` (the lag between releasing Shift\nand pressing the next key). The factor and the carry are the shared timing\nregistry's `[hotstrings] complex_key_delay_multiplier` / `complex_key_carry_ms`,\npassed in by each driver; this function owns the rule, never the values.\nAutocorrections are not widened: they fire on letter combinations.",
-						"params": [
-							{
-								"name": "expander_complex",
-								"type": "boolean",
-								"optional": false,
-								"description": "Shift/Alt/AltGr was held on the expander keystroke."
-							},
-							{
-								"name": "reference_complex",
-								"type": "boolean",
-								"optional": false,
-								"description": "Shift/Alt/AltGr was held on the reference keystroke."
-							},
-							{
-								"name": "gap_ms",
-								"type": "number|nil",
-								"optional": false,
-								"description": "Reference-to-expander gap in milliseconds; nil when unknown."
-							},
-							{
-								"name": "multiplier",
-								"type": "number",
-								"optional": false,
-								"description": "The registry's complex_key_delay_multiplier (at least 1)."
-							},
-							{
-								"name": "carry_ms",
-								"type": "number",
-								"optional": false,
-								"description": "The registry's complex_key_carry_ms (not negative)."
-							},
-							{
-								"name": "widenable",
-								"type": "boolean|nil",
-								"optional": false,
-								"description": "False for a category that is never widened (autocorrection)."
-							}
-						],
-						"returns": {
-							"type": "number",
-							"description": "factor `multiplier` or 1."
-						},
-						"throws": [],
-						"deprecated": false,
-						"source": "packages/features/hotstrings/src/common/matcher/init.lua"
-					},
-					{
-						"name": "valid_idle_reset_seconds",
-						"kind": "function",
-						"signature": "valid_idle_reset_seconds(value)",
-						"description": "Whether a value is a valid `hotstrings.idle_reset_seconds`: a finite\nnon-negative number of seconds, 0 meaning the reset is disabled.",
-						"params": [
-							{
-								"name": "value",
-								"type": "any",
-								"optional": false,
-								"description": "Candidate read from config.toml or a menu prompt."
-							}
-						],
-						"returns": {
-							"type": "boolean",
-							"description": ""
-						},
-						"throws": [],
-						"deprecated": false,
-						"source": "packages/features/hotstrings/src/common/matcher/init.lua"
-					},
-					{
 						"name": "valid_cascade_max_arrows",
 						"kind": "function",
 						"signature": "valid_cascade_max_arrows(value)",
@@ -5099,45 +4997,6 @@
 								"type": "any",
 								"optional": false,
 								"description": "Candidate read from config.toml or a menu."
-							}
-						],
-						"returns": {
-							"type": "boolean",
-							"description": ""
-						},
-						"throws": [],
-						"deprecated": false,
-						"source": "packages/features/hotstrings/src/common/matcher/init.lua"
-					},
-					{
-						"name": "idle_resets_word",
-						"kind": "function",
-						"signature": "idle_resets_word(last_ms, now_ms, idle_seconds, resolution_ms)",
-						"description": "Whether the pause before the current keystroke starts a new word.\n\nWithout it the buffer kept the last word for as long as the user stayed\naway, so the first key typed after a pause was read as the middle of that\nword and every word-start hotstring stayed silent until a delimiter. The\ncaller resets its buffer at a known word boundary when this is true. The\nWindows engine applies the same rule in HSE_IdleResetsWord.\nAs in within_expansion_delay, a gap read on a coarse clock overstates the\nreal pause by up to its resolution, so only a gap that still reaches the\ndelay once the resolution is taken off starts a new word: two keys typed\ntogether across a whole-second turnover must not split a word.",
-						"params": [
-							{
-								"name": "last_ms",
-								"type": "number|nil",
-								"optional": false,
-								"description": "Monotonic time of the previous keystroke, nil before any."
-							},
-							{
-								"name": "now_ms",
-								"type": "number",
-								"optional": false,
-								"description": "Monotonic time of the current keystroke."
-							},
-							{
-								"name": "idle_seconds",
-								"type": "number",
-								"optional": false,
-								"description": "`hotstrings.idle_reset_seconds`; 0 disables the reset."
-							},
-							{
-								"name": "resolution_ms",
-								"type": "number",
-								"optional": false,
-								"description": "Resolution of the clock that stamped the keys; zero when exact."
 							}
 						],
 						"returns": {
@@ -5223,7 +5082,7 @@
 					},
 					{
 						"heading": "Public API",
-						"markdown": "The public entry is `src/web/index.ts`, plus the editor at\n`src/web/HotstringEditor.svelte`; npm receives both compiled in `dist/`, with\ntheir types. Nothing else of the package may be imported\nfrom outside it.\n\n```ts\nimport {\n\tHotstringMatcher,\n\tExpansionUndo,\n\texpandOutput,\n\tparseHotstrings,\n\tserializeHotstrings\n} from '@ergopti/hotstrings-web';\n\nconst { hotstrings, errors } = parseHotstrings(tomlText);\nconst matcher = new HotstringMatcher(hotstrings); // options: { terminators, consumed, magicKey }\nconst undo = new ExpansionUndo(500);\n\n// On each key: `before` is the line's text before the caret.\nconst e = matcher.match(before, key); // key: a character, 'Enter', 'Tab' or a key name\nif (e) {\n\tconst { text, cursor } = expandOutput(e.insert, { selection, values: { title: 'My Book' } });\n\t// remove e.deleteCount UTF-16 units before the caret, insert `text`,\n\t// do not insert the key when e.consumedKey is true\n\tundo.record({ trigger: e.restore, insert: text, at: performance.now() });\n} else if (key === 'Backspace') {\n\tconst edit = undo.backspace(performance.now()); // null: delete one character as usual\n} else {\n\tundo.clear();\n}\n```\n\n- `parseHotstrings(text): { version: 1 | 2; hotstrings: Hotstring[]; errors: { line; message }[] }`\n  reads v2 and Ergopti's v1 personal format; `serializeHotstrings(list): string` writes v2.\n- `new HotstringMatcher(list, options?)`, `match(before, typed): Expansion | null` where\n  `Expansion = { hotstring, deleteCount, insert, consumedKey, restore }`.\n- `expandOutput(output, { date?, selection?, values? }): { text; cursor }`.\n- `new ExpansionUndo(windowMs = 500)`, `record({ trigger, insert, at })`, `backspace(now)`, `clear()`.\n- `HotstringEditor.svelte` (entry `@ergopti/hotstrings-web/HotstringEditor.svelte`): props\n  `hotstrings` (bindable), `labels` (partial, English defaults in `DEFAULT_LABELS`), `onchange`.\n  Its rules are exported as plain functions (`validateDraft`, `saveDraft`, `importToml`, ...).\n\n### Semantics (Ergopti's contract)\n\n- **When it fires.** `expand = \"terminator\"` (default) fires on a terminator typed after the\n  trigger: Ergopti's defaults are space, Tab, Enter, `★`, `,` `;` `.` `!` `?` `:`.\n  `immediate` fires on the trigger's own last character; `enter`, `tab`, `key` only on that key.\n  The higher `priority` wins, then the longest trigger, then the first listed, so a shorter\n  trigger of higher priority beats a longer one. When an immediate and a terminator trigger\n  both fire, the terminator one wins on a higher priority, or at equal priority only when it is\n  strictly longer.\n- **Terminator.** `echo` (default) types it after the output, `consume` swallows it. The magic\n  key `★` is always consumed. A no-break or narrow no-break space before `:` or `;` is tolerated.\n  An echoed key with no character (a custom key such as `F2`) comes back with\n  `consumedKey: false`, so the caller lets the key do its usual work.\n- **Case.** By default the trigger fires typed in lower, Title or UPPER case and the output follows\n  (`ppt` → `PowerPoint`, `Ppt` → `PowerPoint`, `PPT` → `POWERPOINT`); another casing fires nothing.\n  `conform_case = false` folds the case and keeps the output verbatim (acronyms: `Adn` → `ADN`).\n  `case_sensitive = true` fires only on the casing written. Placeholders are never re-cased.\n- **Word start.** With `word_start = true` the character before the trigger must not be an ASCII\n  letter, a digit, `_`, `@` or any non-ASCII character (the magic key included).\n- An output equal to the typed trigger fires nothing.\n\n### The Backspace rule\n\nWithin the window (500 ms by default, inclusive) after an expansion, a Backspace removes the\ninserted text and gives back what was typed: the trigger as typed, casing included, without a\nfinal magic key, then the terminator when it was echoed (`adn` + Space → `ADN ` → Backspace →\n`adn `). A consumed terminator was never typed and does not come back (`btw★` → `btw`). Past the\nwindow, after one undo, or after any other key (`clear()`), Backspace deletes only the output's\nlast character. This is `_shared/hotstrings/engine/backspace_restore.lua`.\n\n### TOML v2\n\n```toml\nformat = \"ergopti-hotstrings/2\"\n\n[[hotstring]]\ntrigger = \"btw\"\noutput = \"by the way\"\nexpand = \"terminator\"     # terminator | immediate | enter | tab | key\nterminator = \"echo\"       # echo | consume\ncase_sensitive = false\nword_start = true\ntags = [\"common\"]\n\n[[hotstring]]\ntrigger = \"sig\"\noutput = \"Best regards,\\n{cursor}\"\nexpand = \"key\"\nkey = \"F2\"\nterminator = \"consume\"\ncase_sensitive = false\nconform_case = false      # optional, default true\nword_start = false\npriority = 50             # optional\ndescription = \"Mail signature\"\n```\n\nOmitted fields take the defaults above; an unknown key or a wrong type is reported with its line\nand the entry is skipped. A file without `format` is read as v1 (`personal_hotstrings.toml`):\n`is_word` → `word_start`, `auto_expand` → `immediate`, `is_case_sensitive_strict` →\n`case_sensitive`, `is_case_sensitive` alone → `conform_case = false`, the section → a tag;\n`final_result` (cascades) is not kept.\n\n### Placeholders\n\n`{cursor}` (caret position, removed), `{selection}`, `{date}` (yyyy-mm-dd), `{date:DD/MM/YYYY}`\n(tokens YYYY, MM, DD), `{value:NAME}` from `values`, `{{` and `}}` for literal braces. Anything\nelse, such as Typst `#mention(\"id\")[Name]`, is plain text."
+						"markdown": "The public entry is `src/web/index.ts`, plus the editor at\n`src/web/HotstringEditor.svelte`; npm receives both compiled in `dist/`, with\ntheir types. Nothing else of the package may be imported\nfrom outside it.\n\n```ts\nimport {\n\tHotstringMatcher,\n\tExpansionUndo,\n\texpandOutput,\n\tparseHotstrings,\n\tserializeHotstrings\n} from '@ergopti/hotstrings-web';\n\nconst { hotstrings, errors } = parseHotstrings(tomlText);\nconst matcher = new HotstringMatcher(hotstrings); // options: { terminators, consumed, magicKey }\nconst undo = new ExpansionUndo(500);\n\n// On each key: `before` is the line's text before the caret.\nconst e = matcher.match(before, key); // key: a character, 'Enter', 'Tab' or a key name\nif (e) {\n\tconst { text, cursor } = expandOutput(e.insert, { selection, values: { title: 'My Book' } });\n\t// remove e.deleteCount UTF-16 units before the caret, insert `text`,\n\t// do not insert the key when e.consumedKey is true\n\tundo.record({ trigger: e.restore, insert: text, at: performance.now() });\n} else if (key === 'Backspace') {\n\tconst edit = undo.backspace(performance.now()); // null: delete one character as usual\n} else {\n\tundo.clear();\n}\n```\n\n- `parseHotstrings(text): { version: 1 | 2; hotstrings: Hotstring[]; errors: { line; message }[] }`\n  reads v2 and Ergopti's v1 personal format; `serializeHotstrings(list): string` writes v2.\n- `new HotstringMatcher(list, options?)`, `match(before, typed): Expansion | null` where\n  `Expansion = { hotstring, deleteCount, insert, consumedKey, restore }`, and `applied(before)`.\n- `expandOutput(output, { date?, selection?, values? }): { text; cursor }`.\n- `new ExpansionUndo(windowMs = 500)`, `record({ trigger, insert, at })`, `backspace(now)`, `clear()`.\n- `HotstringEditor.svelte` (entry `@ergopti/hotstrings-web/HotstringEditor.svelte`): props\n  `hotstrings` (bindable), `labels` (partial, English defaults in `DEFAULT_LABELS`), `onchange`.\n  Its rules are exported as plain functions (`validateDraft`, `saveDraft`, `importToml`, ...).\n\n### Semantics (Ergopti's contract)\n\n- **When it fires.** `expand = \"terminator\"` (default) fires on a terminator typed after the\n  trigger: Ergopti's defaults are space, Tab, Enter, `★`, `,` `;` `.` `!` `?` `:`.\n  `immediate` fires on the trigger's own last character; `enter`, `tab`, `key` only on that key.\n  The longest trigger wins, then the higher `priority`, then the first listed. When an immediate\n  and a terminator trigger both fire, the terminator one wins when it is strictly longer, or at\n  equal length on a higher priority.\n- **The longer one wins.** With `ab` and `abc`, `ab` fires at once; typing `c` right after takes\n  its text back and writes the one of `abc`. The matcher keeps the letters typed for this, as long\n  as `before` reads what its last answer left: a Backspace, a click or an edit elsewhere ends it.\n  When you insert another text than `insert` (a placeholder filled in), tell it with\n  `applied(before)`.\n- **Terminator.** `echo` (default) types it after the output, `consume` swallows it. The magic\n  key `★` is always consumed. A no-break or narrow no-break space before `:` or `;` is tolerated.\n  An echoed key with no character (a custom key such as `F2`) comes back with\n  `consumedKey: false`, so the caller lets the key do its usual work.\n- **Case.** By default the trigger fires typed in lower, Title or UPPER case and the output follows\n  (`ppt` → `PowerPoint`, `Ppt` → `PowerPoint`, `PPT` → `POWERPOINT`); another casing fires nothing.\n  `conform_case = false` folds the case and keeps the output verbatim (acronyms: `Adn` → `ADN`).\n  `case_sensitive = true` fires only on the casing written. Placeholders are never re-cased.\n- **Word start.** With `word_start = true` the character before the trigger must not be an ASCII\n  letter, a digit, `_`, `@` or any non-ASCII character (the magic key included).\n- An output equal to the typed trigger fires nothing.\n\n### The Backspace rule\n\nWithin the window (500 ms by default, inclusive) after an expansion, a Backspace removes the\ninserted text and gives back what was typed: the trigger as typed, casing included, without a\nfinal magic key, then the terminator when it was echoed (`adn` + Space → `ADN ` → Backspace →\n`adn `). A consumed terminator was never typed and does not come back (`btw★` → `btw`). Past the\nwindow, after one undo, or after any other key (`clear()`), Backspace deletes only the output's\nlast character. This is `_shared/hotstrings/engine/backspace_restore.lua`.\n\n### TOML v2\n\n```toml\nformat = \"ergopti-hotstrings/2\"\n\n[[hotstring]]\ntrigger = \"btw\"\noutput = \"by the way\"\nexpand = \"terminator\"     # terminator | immediate | enter | tab | key\nterminator = \"echo\"       # echo | consume\ncase_sensitive = false\nword_start = true\ntags = [\"common\"]\n\n[[hotstring]]\ntrigger = \"sig\"\noutput = \"Best regards,\\n{cursor}\"\nexpand = \"key\"\nkey = \"F2\"\nterminator = \"consume\"\ncase_sensitive = false\nconform_case = false      # optional, default true\nword_start = false\npriority = 50             # optional\ndescription = \"Mail signature\"\n```\n\nOmitted fields take the defaults above; an unknown key or a wrong type is reported with its line\nand the entry is skipped. A file without `format` is read as v1 (`personal_hotstrings.toml`):\n`is_word` → `word_start`, `auto_expand` → `immediate`, `is_case_sensitive_strict` →\n`case_sensitive`, `is_case_sensitive` alone → `conform_case = false`, the section → a tag;\n`final_result` (cascades) is not kept.\n\n### Placeholders\n\n`{cursor}` (caret position, removed), `{selection}`, `{date}` (yyyy-mm-dd), `{date:DD/MM/YYYY}`\n(tokens YYYY, MM, DD), `{value:NAME}` from `values`, `{{` and `}}` for literal braces. Anything\nelse, such as Typst `#mention(\"id\")[Name]`, is plain text."
 					},
 					{
 						"heading": "Data",
@@ -5281,7 +5140,7 @@
 						},
 						{
 							"heading": "API publique",
-							"markdown": "Le point d’entrée public est `src/web/index.ts`, auquel s’ajoute l’éditeur,\n`src/web/HotstringEditor.svelte` ; npm reçoit les deux compilés dans `dist/`, avec leurs types.\nRien d’autre ne doit être importé depuis l’extérieur du paquet.\n\n```ts\nimport {\n\tHotstringMatcher,\n\tExpansionUndo,\n\texpandOutput,\n\tparseHotstrings,\n\tserializeHotstrings\n} from '@ergopti/hotstrings-web';\n\nconst { hotstrings, errors } = parseHotstrings(tomlText);\nconst matcher = new HotstringMatcher(hotstrings); // options: { terminators, consumed, magicKey }\nconst undo = new ExpansionUndo(500);\n\n// On each key: `before` is the line's text before the caret.\nconst e = matcher.match(before, key); // key: a character, 'Enter', 'Tab' or a key name\nif (e) {\n\tconst { text, cursor } = expandOutput(e.insert, { selection, values: { title: 'My Book' } });\n\t// remove e.deleteCount UTF-16 units before the caret, insert `text`,\n\t// do not insert the key when e.consumedKey is true\n\tundo.record({ trigger: e.restore, insert: text, at: performance.now() });\n} else if (key === 'Backspace') {\n\tconst edit = undo.backspace(performance.now()); // null: delete one character as usual\n} else {\n\tundo.clear();\n}\n```\n\n- `parseHotstrings(text): { version: 1 | 2; hotstrings: Hotstring[]; errors: { line; message }[] }`\n  lit le format v2 et le format personnel v1 d’Ergopti ; `serializeHotstrings(list): string` écrit\n  du v2.\n- `new HotstringMatcher(list, options?)`, `match(before, typed): Expansion | null`, où\n  `Expansion = { hotstring, deleteCount, insert, consumedKey, restore }`.\n- `expandOutput(output, { date?, selection?, values? }): { text; cursor }`.\n- `new ExpansionUndo(windowMs = 500)`, `record({ trigger, insert, at })`, `backspace(now)`, `clear()`.\n- `HotstringEditor.svelte` (point d’entrée `@ergopti/hotstrings-web/HotstringEditor.svelte`) a pour\n  props `hotstrings` (bindable), `labels` (partiel, avec les valeurs anglaises par défaut de\n  `DEFAULT_LABELS`) et `onchange`. Ses règles sont exportées sous forme de simples fonctions\n  (`validateDraft`, `saveDraft`, `importToml`, …).\n\n### Sémantique (le contrat d’Ergopti)\n\n- **Le déclenchement.** Avec `expand = \"terminator\"` (par défaut), il a lieu sur un caractère de\n  fin tapé après l’abréviation. Ceux d’Ergopti sont par défaut l’espace, Tab, Entrée, `★`, `,` `;`\n  `.` `!` `?` `:`. Avec `immediate`, il a lieu sur le dernier caractère de l’abréviation elle-même ;\n  avec `enter`, `tab` et `key`, seulement sur cette touche. La `priority` la plus haute l’emporte,\n  puis l’abréviation la plus longue, puis la première de la liste. Une abréviation plus courte\n  mais de priorité plus haute passe donc avant une plus longue. Une abréviation immédiate et une\n  abréviation à caractère de fin peuvent se déclencher en même temps. La seconde l’emporte alors\n  si sa priorité est plus haute ou, à priorité égale, seulement si elle est strictement plus\n  longue.\n- **Le caractère de fin.** `echo` (par défaut) le tape après le texte développé, `consume` l’absorbe.\n  La touche magique `★` est toujours absorbée. Une espace insécable, fine ou non, est tolérée avant\n  `:` ou `;`. Une touche en `echo` qui n’a pas de caractère (une touche choisie, comme `F2`) revient\n  avec `consumedKey: false`, pour que l’appelant lui laisse faire son travail habituel.\n- **La casse.** Par défaut, l’abréviation se déclenche en minuscules, avec une majuscule initiale\n  ou tout en majuscules, et le texte développé suit (`ppt` → `PowerPoint`, `Ppt` → `PowerPoint`,\n  `PPT` → `POWERPOINT`). Une autre casse ne déclenche rien. Avec `conform_case = false`, la casse\n  est ignorée et le texte développé reste tel quel (pour les sigles : `Adn` → `ADN`). Avec\n  `case_sensitive = true`, seule la casse écrite est acceptée. La casse des variables n’est jamais\n  modifiée.\n- **Le début de mot.** Avec `word_start = true`, le caractère qui précède l’abréviation ne doit être\n  ni une lettre ASCII, ni un chiffre, ni `_`, ni `@`, ni un caractère non ASCII (touche magique\n  comprise).\n- Un texte développé identique à l’abréviation tapée ne déclenche rien.\n\n### La règle du Retour arrière\n\nPendant un court délai après un développement (500 ms par défaut, bornes comprises), Retour\narrière enlève le texte inséré et rend ce qui avait été tapé. L’abréviation revient telle quelle,\navec sa casse mais sans la touche magique finale, suivie du caractère de fin s’il avait été écrit\n(`adn` + Espace → `ADN ` → Retour arrière → `adn `). Un caractère de fin absorbé n’a jamais été\nécrit et ne revient pas (`btw★` → `btw`). Une fois le délai passé, après une première annulation\nou après toute autre touche (`clear()`), Retour arrière n’efface que le dernier caractère du texte\ndéveloppé. C’est la règle de `_shared/hotstrings/engine/backspace_restore.lua`.\n\n### TOML v2\n\n```toml\nformat = \"ergopti-hotstrings/2\"\n\n[[hotstring]]\ntrigger = \"btw\"\noutput = \"by the way\"\nexpand = \"terminator\"     # terminator | immediate | enter | tab | key\nterminator = \"echo\"       # echo | consume\ncase_sensitive = false\nword_start = true\ntags = [\"common\"]\n\n[[hotstring]]\ntrigger = \"sig\"\noutput = \"Best regards,\\n{cursor}\"\nexpand = \"key\"\nkey = \"F2\"\nterminator = \"consume\"\ncase_sensitive = false\nconform_case = false      # optional, default true\nword_start = false\npriority = 50             # optional\ndescription = \"Mail signature\"\n```\n\nUn champ omis prend la valeur par défaut donnée plus haut ; une clé inconnue ou un mauvais type est\nsignalé avec sa ligne, et l’entrée est ignorée. Un fichier sans `format` est lu comme du v1\n(`personal_hotstrings.toml`) : `is_word` → `word_start`, `auto_expand` → `immediate`,\n`is_case_sensitive_strict` → `case_sensitive`, `is_case_sensitive` seul → `conform_case = false`, la\nsection → une étiquette ; `final_result` (les cascades) n’est pas conservé.\n\n### Variables\n\n`{cursor}` (la position du curseur, retirée du texte), `{selection}`, `{date}` (yyyy-mm-dd),\n`{date:DD/MM/YYYY}` (avec les éléments YYYY, MM et DD), `{value:NAME}`, lu dans `values`. Pour de\nvraies accolades, il faut écrire `{{` et `}}`. Tout le reste, comme `#mention(\"id\")[Name]` en\nTypst, est du simple texte."
+							"markdown": "Le point d’entrée public est `src/web/index.ts`, auquel s’ajoute l’éditeur,\n`src/web/HotstringEditor.svelte` ; npm reçoit les deux compilés dans `dist/`, avec leurs types.\nRien d’autre ne doit être importé depuis l’extérieur du paquet.\n\n```ts\nimport {\n\tHotstringMatcher,\n\tExpansionUndo,\n\texpandOutput,\n\tparseHotstrings,\n\tserializeHotstrings\n} from '@ergopti/hotstrings-web';\n\nconst { hotstrings, errors } = parseHotstrings(tomlText);\nconst matcher = new HotstringMatcher(hotstrings); // options: { terminators, consumed, magicKey }\nconst undo = new ExpansionUndo(500);\n\n// On each key: `before` is the line's text before the caret.\nconst e = matcher.match(before, key); // key: a character, 'Enter', 'Tab' or a key name\nif (e) {\n\tconst { text, cursor } = expandOutput(e.insert, { selection, values: { title: 'My Book' } });\n\t// remove e.deleteCount UTF-16 units before the caret, insert `text`,\n\t// do not insert the key when e.consumedKey is true\n\tundo.record({ trigger: e.restore, insert: text, at: performance.now() });\n} else if (key === 'Backspace') {\n\tconst edit = undo.backspace(performance.now()); // null: delete one character as usual\n} else {\n\tundo.clear();\n}\n```\n\n- `parseHotstrings(text): { version: 1 | 2; hotstrings: Hotstring[]; errors: { line; message }[] }`\n  lit le format v2 et le format personnel v1 d’Ergopti ; `serializeHotstrings(list): string` écrit\n  du v2.\n- `new HotstringMatcher(list, options?)`, `match(before, typed): Expansion | null`, où\n  `Expansion = { hotstring, deleteCount, insert, consumedKey, restore }`, et `applied(before)`.\n- `expandOutput(output, { date?, selection?, values? }): { text; cursor }`.\n- `new ExpansionUndo(windowMs = 500)`, `record({ trigger, insert, at })`, `backspace(now)`, `clear()`.\n- `HotstringEditor.svelte` (point d’entrée `@ergopti/hotstrings-web/HotstringEditor.svelte`) a pour\n  props `hotstrings` (bindable), `labels` (partiel, avec les valeurs anglaises par défaut de\n  `DEFAULT_LABELS`) et `onchange`. Ses règles sont exportées sous forme de simples fonctions\n  (`validateDraft`, `saveDraft`, `importToml`, …).\n\n### Sémantique (le contrat d’Ergopti)\n\n- **Le déclenchement.** Avec `expand = \"terminator\"` (par défaut), il a lieu sur un caractère de\n  fin tapé après l’abréviation. Ceux d’Ergopti sont par défaut l’espace, Tab, Entrée, `★`, `,` `;`\n  `.` `!` `?` `:`. Avec `immediate`, il a lieu sur le dernier caractère de l’abréviation elle-même ;\n  avec `enter`, `tab` et `key`, seulement sur cette touche. L’abréviation la plus longue l’emporte,\n  puis la `priority` la plus haute, puis la première de la liste. Une abréviation immédiate et une\n  abréviation à caractère de fin peuvent se déclencher en même temps. La seconde l’emporte alors\n  si elle est strictement plus longue ou, à longueur égale, si sa priorité est plus haute.\n- **La plus longue l’emporte.** Avec `ab` et `abc`, `ab` se développe tout de suite. Si `c` est tapé\n  juste après, son texte est repris et remplacé par celui de `abc`. Pour cela, le moteur garde les\n  lettres tapées tant que `before` est le texte laissé par sa dernière réponse. Un retour arrière,\n  un clic ou une modification ailleurs y met fin. Un texte inséré différent de `insert` (une\n  variable remplie) se signale avec `applied(before)`.\n- **Le caractère de fin.** `echo` (par défaut) le tape après le texte développé, `consume` l’absorbe.\n  La touche magique `★` est toujours absorbée. Une espace insécable, fine ou non, est tolérée avant\n  `:` ou `;`. Une touche en `echo` qui n’a pas de caractère (une touche choisie, comme `F2`) revient\n  avec `consumedKey: false`, pour que l’appelant lui laisse faire son travail habituel.\n- **La casse.** Par défaut, l’abréviation se déclenche en minuscules, avec une majuscule initiale\n  ou tout en majuscules, et le texte développé suit (`ppt` → `PowerPoint`, `Ppt` → `PowerPoint`,\n  `PPT` → `POWERPOINT`). Une autre casse ne déclenche rien. Avec `conform_case = false`, la casse\n  est ignorée et le texte développé reste tel quel (pour les sigles : `Adn` → `ADN`). Avec\n  `case_sensitive = true`, seule la casse écrite est acceptée. La casse des variables n’est jamais\n  modifiée.\n- **Le début de mot.** Avec `word_start = true`, le caractère qui précède l’abréviation ne doit être\n  ni une lettre ASCII, ni un chiffre, ni `_`, ni `@`, ni un caractère non ASCII (touche magique\n  comprise).\n- Un texte développé identique à l’abréviation tapée ne déclenche rien.\n\n### La règle du Retour arrière\n\nPendant un court délai après un développement (500 ms par défaut, bornes comprises), Retour\narrière enlève le texte inséré et rend ce qui avait été tapé. L’abréviation revient telle quelle,\navec sa casse mais sans la touche magique finale, suivie du caractère de fin s’il avait été écrit\n(`adn` + Espace → `ADN ` → Retour arrière → `adn `). Un caractère de fin absorbé n’a jamais été\nécrit et ne revient pas (`btw★` → `btw`). Une fois le délai passé, après une première annulation\nou après toute autre touche (`clear()`), Retour arrière n’efface que le dernier caractère du texte\ndéveloppé. C’est la règle de `_shared/hotstrings/engine/backspace_restore.lua`.\n\n### TOML v2\n\n```toml\nformat = \"ergopti-hotstrings/2\"\n\n[[hotstring]]\ntrigger = \"btw\"\noutput = \"by the way\"\nexpand = \"terminator\"     # terminator | immediate | enter | tab | key\nterminator = \"echo\"       # echo | consume\ncase_sensitive = false\nword_start = true\ntags = [\"common\"]\n\n[[hotstring]]\ntrigger = \"sig\"\noutput = \"Best regards,\\n{cursor}\"\nexpand = \"key\"\nkey = \"F2\"\nterminator = \"consume\"\ncase_sensitive = false\nconform_case = false      # optional, default true\nword_start = false\npriority = 50             # optional\ndescription = \"Mail signature\"\n```\n\nUn champ omis prend la valeur par défaut donnée plus haut ; une clé inconnue ou un mauvais type est\nsignalé avec sa ligne, et l’entrée est ignorée. Un fichier sans `format` est lu comme du v1\n(`personal_hotstrings.toml`) : `is_word` → `word_start`, `auto_expand` → `immediate`,\n`is_case_sensitive_strict` → `case_sensitive`, `is_case_sensitive` seul → `conform_case = false`, la\nsection → une étiquette ; `final_result` (les cascades) n’est pas conservé.\n\n### Variables\n\n`{cursor}` (la position du curseur, retirée du texte), `{selection}`, `{date}` (yyyy-mm-dd),\n`{date:DD/MM/YYYY}` (avec les éléments YYYY, MM et DD), `{value:NAME}`, lu dans `values`. Pour de\nvraies accolades, il faut écrire `{{` et `}}`. Tout le reste, comme `#mention(\"id\")[Name]` en\nTypst, est du simple texte."
 						},
 						{
 							"heading": "Données",
@@ -5304,7 +5163,8 @@
 					"date": null,
 					"entries": [
 						"First version: the matcher, the placeholders, the Backspace undo, the typography engine, the TOML reader and writer and the Svelte editor, compiled to JavaScript with type declarations.",
-						"A rule whose output is its own trigger masks the shorter rules under it, as in the desktop drivers."
+						"A rule whose output is its own trigger masks the shorter rules under it, as in the desktop drivers.",
+						"The longest trigger wins whatever the priorities, and takes back the text of a shorter one that fired on its first letters."
 					]
 				}
 			],
@@ -6936,7 +6796,7 @@
 						"params": [
 							{
 								"name": "defaults",
-								"type": "Readonly<Record<string, any>>",
+								"type": "import('../../_generated/web/tap_hold_data.js').TapHoldData",
 								"optional": false,
 								"description": "The generated TAP_HOLD_DATA."
 							},
@@ -6984,7 +6844,7 @@
 						"params": [
 							{
 								"name": "defaults",
-								"type": "Readonly<Record<string, any>>",
+								"type": "import('../../_generated/web/tap_hold_data.js').TapHoldData",
 								"optional": false,
 								"description": "The generated TAP_HOLD_DATA."
 							}
@@ -7005,7 +6865,7 @@
 						"params": [
 							{
 								"name": "defaults",
-								"type": "Readonly<Record<string, any>>",
+								"type": "import('../../_generated/web/tap_hold_data.js').TapHoldData",
 								"optional": false,
 								"description": "The generated TAP_HOLD_DATA."
 							}
@@ -7047,7 +6907,7 @@
 						"params": [
 							{
 								"name": "defaults",
-								"type": "Readonly<Record<string, any>>",
+								"type": "import('../../_generated/web/tap_hold_data.js').TapHoldData",
 								"optional": true,
 								"description": "The data; TAP_HOLD_DATA when absent."
 							}
@@ -7071,7 +6931,7 @@
 			"parent": null,
 			"dir": "packages/layout/editor",
 			"description": "Edits an Ergopti layout source and compiles it to every target (macOS keylayout, Windows KLC and DLL, Linux XKB). It holds the model, the per-layer composer and the layer editor the Lab assembles.",
-			"version": "0.0.0",
+			"version": "0.1.0",
 			"published": false,
 			"install": {
 				"npm": null,
@@ -7117,7 +6977,7 @@
 			],
 			"readme": {
 				"title": "@ergopti/editor",
-				"summary": "Edits an Ergopti layout source and compiles it to every target (macOS\nkeylayout, Windows KLC and DLL, Linux XKB). It holds the model, the per-layer composer\nand the layer editor the Lab assembles.",
+				"summary": "Edits a keyboard layout in code, checks every change, and exports it to macOS and Windows.\n\n- **Every edit is checked**: a change returns a new layout, or throws a stable code that names what refuses it.\n- **Everything a layout holds**: layers, dead keys, custom modifiers, tap-holds, shortcuts, magic and repeat keys.\n- **Undo and redo**, each step named, and a typist that types through the layout as the keyboard would.\n- **Exports**: the macOS bundle and `.keylayout`, and the four keyboard DLLs of Windows, without a compiler.\n\nIt is the model of the layout editor of [ergopti.fr](https://ergopti.fr), without its page: no DOM and no dependency.\n\n```sh\nnpm install @ergopti/editor\n```\n\n<!-- example -->\n\n```js\nimport { editor, files } from '@ergopti/editor';\n\n// A new layout: two keys, a capital, and a circumflex dead key.\nlet layout = files.create('demo', 'Demo');\nlayout = editor.setMapping(layout, 'base', 'KeyQ', { text: 'a' });\nlayout = editor.addLayer(layout, 'shift', ['shift'], []);\nlayout = editor.setMapping(layout, 'shift', 'KeyQ', { text: 'A' });\nlayout = editor.setDeadKey(layout, 'circumflex', 'Circumflex', '^');\nlayout = editor.setDeadRule(layout, 'circumflex', 'a', { text: 'â' });\nlayout = editor.setMapping(layout, 'base', 'KeyW', { dead_key: 'circumflex' });\n\nconst typed = editor.simulate(layout, [\n\t{ code: 'KeyQ', held: ['shift'] },\n\t{ code: 'KeyW', held: [] },\n\t{ code: 'KeyQ', held: [] }\n]);\nconsole.log(typed.text);\n\nconsole.log(files.keylayoutFile(layout, 'iso').filename);\nconst ready = editor.setExport(layout, 'windows', {\n\tdll_name: 'demo',\n\tlocale: 'fr-FR',\n\tlayout_id: '0000040c'\n});\nconsole.log(Object.keys(files.windowsDlls(ready).dlls).join(' '));\n```\n\nIt prints:\n\n```text\nAâ\ndemo.keylayout\nx86 wow64 x64 arm64\n```\n\nThe 0.x versions may still change their API; the [changelog](CHANGELOG.md) says how. The package comes from\n[Ergopti](https://github.com/adrienm7/ergopti), an ergonomic layout and its apps.",
 				"sections": [
 					{
 						"heading": "Purpose",
@@ -7125,7 +6985,7 @@
 					},
 					{
 						"heading": "Public API",
-						"markdown": "Every file is a classic script that defines one global. The public entry is\n`src/common/layout_editor/editor_model.js` (`LAYOUT_EDITOR_MODEL`), which\nreads `src/common/layout_composer/source_model.js`, `source_compiler.js`,\n`target_compiler.js` and the generated tables in `_generated/`.\n`src/common/` holds the pure scripts (no DOM, no fetch); `src/web/` holds\nthose that need a browser: `layout_editor/workspace.js` (IndexedDB) and\n`layout_editor/unicode_names.js`, and `layout_composer/target_export.js`\n(downloads). Their relative links to the app's shared UI helpers resolve in\nthe mount."
+						"markdown": "Every file is a classic script that defines one global. The public entry is\n`src/common/layout_editor/editor_model.js` (`LAYOUT_EDITOR_MODEL`), which\nreads `src/common/layout_composer/source_model.js`, `source_compiler.js`,\n`target_compiler.js` and the generated tables in `_generated/`.\n`src/common/` holds the pure scripts (no DOM, no fetch); `src/web/` holds\nthose that need a browser: `layout_editor/workspace.js` (IndexedDB) and\n`layout_editor/unicode_names.js`, and `layout_composer/target_export.js`\n(downloads). Their relative links to the app's shared UI helpers resolve in\nthe mount.\n\nnpm receives the pure scripts joined into one ES module, which exports the\nediting model as `editor` and the reading and export of files as `files`."
 					},
 					{
 						"heading": "Data",
@@ -7146,6 +7006,21 @@
 				],
 				"examples": [
 					{
+						"section": "",
+						"language": "sh",
+						"code": "npm install @ergopti/editor"
+					},
+					{
+						"section": "",
+						"language": "js",
+						"code": "import { editor, files } from '@ergopti/editor';\n\n// A new layout: two keys, a capital, and a circumflex dead key.\nlet layout = files.create('demo', 'Demo');\nlayout = editor.setMapping(layout, 'base', 'KeyQ', { text: 'a' });\nlayout = editor.addLayer(layout, 'shift', ['shift'], []);\nlayout = editor.setMapping(layout, 'shift', 'KeyQ', { text: 'A' });\nlayout = editor.setDeadKey(layout, 'circumflex', 'Circumflex', '^');\nlayout = editor.setDeadRule(layout, 'circumflex', 'a', { text: 'â' });\nlayout = editor.setMapping(layout, 'base', 'KeyW', { dead_key: 'circumflex' });\n\nconst typed = editor.simulate(layout, [\n\t{ code: 'KeyQ', held: ['shift'] },\n\t{ code: 'KeyW', held: [] },\n\t{ code: 'KeyQ', held: [] }\n]);\nconsole.log(typed.text);\n\nconsole.log(files.keylayoutFile(layout, 'iso').filename);\nconst ready = editor.setExport(layout, 'windows', {\n\tdll_name: 'demo',\n\tlocale: 'fr-FR',\n\tlayout_id: '0000040c'\n});\nconsole.log(Object.keys(files.windowsDlls(ready).dlls).join(' '));"
+					},
+					{
+						"section": "",
+						"language": "text",
+						"code": "Aâ\ndemo.keylayout\nx86 wow64 x64 arm64"
+					},
+					{
 						"section": "Tests",
 						"language": "sh",
 						"code": "npm run test:layout-editor-model\nnpm run test:layout-composer-model\nnpm run test:layer-editor-model\nnpm run test:layout-editor-target-exports"
@@ -7154,7 +7029,7 @@
 			},
 			"translations": {
 				"fr": {
-					"description": "Modifie une source de disposition Ergopti et la compile pour chaque cible (keylayout de macOS, KLC et DLL de Windows, XKB de Linux). Le paquet contient le modèle, l’outil qui compose une disposition couche par couche et l’éditeur de couches que le Lab assemble.",
+					"description": "Modifie une source de disposition Ergopti et la compile pour chaque cible (keylayout de macOS, KLC et DLL de Windows, XKB de Linux). Le paquet contient le modèle, l’outil qui compose une disposition couche par couche et l’éditeur de couches que le Lab assemble. Installé depuis npm, il modifie une disposition par le code, vérifie chaque changement et l’exporte pour macOS et Windows, sans page ni compilateur.",
 					"sections": [
 						{
 							"heading": "Rôle",
@@ -7162,7 +7037,7 @@
 						},
 						{
 							"heading": "API publique",
-							"markdown": "Chaque fichier est un script classique qui définit une seule variable globale. Le point d’entrée public est\n`src/common/layout_editor/editor_model.js` (`LAYOUT_EDITOR_MODEL`), qui lit\n`src/common/layout_composer/source_model.js`, `source_compiler.js`, `target_compiler.js` et les tables\ngénérées de `_generated/`. Les scripts purs (sans DOM ni fetch) sont dans `src/common/`. Ceux qui ont besoin\nd’un navigateur sont dans `src/web/` : `layout_editor/workspace.js` (IndexedDB),\n`layout_editor/unicode_names.js` et `layout_composer/target_export.js` (téléchargements). Leurs liens\nrelatifs vers les utilitaires d’interface partagés de l’application se résolvent dans le montage."
+							"markdown": "Chaque fichier est un script classique qui définit une seule variable globale. Le point d’entrée public est\n`src/common/layout_editor/editor_model.js` (`LAYOUT_EDITOR_MODEL`), qui lit\n`src/common/layout_composer/source_model.js`, `source_compiler.js`, `target_compiler.js` et les tables\ngénérées de `_generated/`. Les scripts purs (sans DOM ni fetch) sont dans `src/common/`. Ceux qui ont besoin\nd’un navigateur sont dans `src/web/` : `layout_editor/workspace.js` (IndexedDB),\n`layout_editor/unicode_names.js` et `layout_composer/target_export.js` (téléchargements). Leurs liens\nrelatifs vers les utilitaires d’interface partagés de l’application se résolvent dans le montage.\n\nnpm reçoit les scripts purs réunis en un seul module ES. Il exporte le modèle d’édition sous le nom `editor`,\net la lecture et l’export des fichiers sous le nom `files`."
 						},
 						{
 							"heading": "Données",
@@ -7185,10 +7060,10 @@
 			},
 			"changelog": [
 				{
-					"version": "Unreleased",
+					"version": "0.1.0",
 					"date": null,
 					"entries": [
-						"Created from the Lab's layout_editor, layout_composer and layer_editor folders of the app tree."
+						"First version: the editing model, its history and typist, and the exports to macOS and Windows, with type declarations."
 					]
 				}
 			],
@@ -7243,7 +7118,7 @@
 						"name": "layers",
 						"kind": "function",
 						"signature": "layers(doc)",
-						"description": "The layers in declaration order.",
+						"description": "The layers in declaration order. @param {object} doc @returns {{id: string, required: string[], optional: string[]}[]}",
 						"params": [],
 						"returns": null,
 						"throws": [],
@@ -7255,7 +7130,14 @@
 						"kind": "function",
 						"signature": "mappingAt(doc, layerId, code, platform)",
 						"description": "What a key does on a layer: the platform override when one is given and\npresent, else the shared mapping.",
-						"params": [],
+						"params": [
+							{
+								"name": "doc",
+								"type": "object",
+								"optional": false,
+								"description": "@param {string} layerId @param {string} code @param {'windows'|'macos'|'linux'|null} [platform]"
+							}
+						],
 						"returns": {
 							"type": "{mapping: object, scope: string}|null",
 							"description": ""
@@ -7271,6 +7153,12 @@
 						"description": "Sets or clears what a key does on a layer.",
 						"params": [
 							{
+								"name": "doc",
+								"type": "object",
+								"optional": false,
+								"description": "@param {string} layerId @param {string} code @returns {object}"
+							},
+							{
 								"name": "mapping",
 								"type": "object|null",
 								"optional": false,
@@ -7278,8 +7166,8 @@
 							},
 							{
 								"name": "platform",
-								"type": "string|null",
-								"optional": false,
+								"type": "'windows'|'macos'|'linux'|null",
+								"optional": true,
 								"description": "Null for every OS, else one OS."
 							}
 						],
@@ -7292,7 +7180,7 @@
 						"name": "addLayer",
 						"kind": "function",
 						"signature": "addLayer(doc, id, required, optional)",
-						"description": "Adds a layer reached by holding its required modifiers.",
+						"description": "Adds a layer reached by holding its required modifiers. @param {object} doc @param {string} id @param {string[]} required @param {string[]} optional @returns {object}",
 						"params": [],
 						"returns": null,
 						"throws": [],
@@ -7303,7 +7191,7 @@
 						"name": "removeLayer",
 						"kind": "function",
 						"signature": "removeLayer(doc, id)",
-						"description": "Removes a layer nothing refers to; the base layer stays.",
+						"description": "Removes a layer nothing refers to; the base layer stays. @param {object} doc @param {string} id @returns {object}",
 						"params": [],
 						"returns": null,
 						"throws": [],
@@ -7314,7 +7202,7 @@
 						"name": "references",
 						"kind": "function",
 						"signature": "references(doc, kind, id)",
-						"description": "Every path naming a layer, a modifier or a dead key, for refusals.",
+						"description": "Every path naming a layer, a modifier or a dead key, for refusals. @param {object} doc @param {string} kind @param {string} id @returns {string[]}",
 						"params": [],
 						"returns": null,
 						"throws": [],
@@ -7325,7 +7213,7 @@
 						"name": "setModifier",
 						"kind": "function",
 						"signature": "setModifier(doc, id, mode, keys)",
-						"description": "Adds or replaces a user-defined modifier (Kana, Roya, Loya...).",
+						"description": "Adds or replaces a user-defined modifier (Kana, Roya, Loya...). @param {object} doc @param {string} id @param {string} mode @param {string[]} keys @returns {object}",
 						"params": [],
 						"returns": null,
 						"throws": [],
@@ -7334,10 +7222,17 @@
 					},
 					{
 						"name": "removeModifier",
-						"kind": "value",
-						"signature": "removeModifier",
+						"kind": "function",
+						"signature": "removeModifier(doc, id)",
 						"description": "",
-						"params": [],
+						"params": [
+							{
+								"name": "doc",
+								"type": "object",
+								"optional": false,
+								"description": "@param {string} id @returns {object}"
+							}
+						],
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
@@ -7347,7 +7242,7 @@
 						"name": "setDeadKey",
 						"kind": "function",
 						"signature": "setDeadKey(doc, id, name, terminator)",
-						"description": "Adds a dead key, or changes its name and terminator, keeping its rules.",
+						"description": "Adds a dead key, or changes its name and terminator, keeping its rules. @param {object} doc @param {string} id @param {string} name @param {string} terminator @returns {object}",
 						"params": [],
 						"returns": null,
 						"throws": [],
@@ -7360,6 +7255,12 @@
 						"signature": "setDeadRule(doc, id, input, result)",
 						"description": "Sets one composition of a dead key.",
 						"params": [
+							{
+								"name": "doc",
+								"type": "object",
+								"optional": false,
+								"description": "@param {string} id @param {string} input @returns {object}"
+							},
 							{
 								"name": "result",
 								"type": "{text?: string, next?: string}|null",
@@ -7374,10 +7275,17 @@
 					},
 					{
 						"name": "removeDeadKey",
-						"kind": "value",
-						"signature": "removeDeadKey",
+						"kind": "function",
+						"signature": "removeDeadKey(doc, id)",
 						"description": "",
-						"params": [],
+						"params": [
+							{
+								"name": "doc",
+								"type": "object",
+								"optional": false,
+								"description": "@param {string} id @returns {object}"
+							}
+						],
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
@@ -7389,6 +7297,12 @@
 						"signature": "setMagicRule(doc, id, after, types)",
 						"description": "Sets one rule of a magic key's table: after this context, the key types\nthat text.",
 						"params": [
+							{
+								"name": "doc",
+								"type": "object",
+								"optional": false,
+								"description": "@param {string} id @returns {object}"
+							},
 							{
 								"name": "after",
 								"type": "string",
@@ -7411,7 +7325,7 @@
 						"name": "setMagicRules",
 						"kind": "function",
 						"signature": "setMagicRules(doc, id, rules)",
-						"description": "Replaces every rule of a magic key's table at once (an imported table).",
+						"description": "Replaces every rule of a magic key's table at once (an imported table). @param {object} doc @param {string} id @param {{after: string, types: string}[]} rules @returns {object}",
 						"params": [],
 						"returns": null,
 						"throws": [],
@@ -7422,7 +7336,7 @@
 						"name": "setMagicFallback",
 						"kind": "function",
 						"signature": "setMagicFallback(doc, id, fallback)",
-						"description": "What a magic key types when no rule's context ends the text typed.",
+						"description": "What a magic key types when no rule's context ends the text typed. @param {object} doc @param {string} id @param {string} fallback @returns {object}",
 						"params": [],
 						"returns": null,
 						"throws": [],
@@ -7434,7 +7348,14 @@
 						"kind": "function",
 						"signature": "addMagicTable(doc, id)",
 						"description": "Adds an empty magic table, which no key need name.",
-						"params": [],
+						"params": [
+							{
+								"name": "doc",
+								"type": "object",
+								"optional": false,
+								"description": "@param {string} id @returns {object}"
+							}
+						],
 						"returns": null,
 						"throws": [
 							"magic_exists for an id the layout already has."
@@ -7447,7 +7368,14 @@
 						"kind": "function",
 						"signature": "removeMagicTable(doc, id)",
 						"description": "Removes a magic table no key names.",
-						"params": [],
+						"params": [
+							{
+								"name": "doc",
+								"type": "object",
+								"optional": false,
+								"description": "@param {string} id @returns {object}"
+							}
+						],
 						"returns": null,
 						"throws": [
 							"magic_in_use naming the first key that types it."
@@ -7459,7 +7387,7 @@
 						"name": "setKeyProperties",
 						"kind": "function",
 						"signature": "setKeyProperties(doc, code, properties)",
-						"description": "Sets a key's properties (name, Caps Lock mode...), or clears them with null.",
+						"description": "Sets a key's properties (name, Caps Lock mode...), or clears them with null. @param {object} doc @param {string} code @param {object|null} properties @returns {object}",
 						"params": [],
 						"returns": null,
 						"throws": [],
@@ -7471,7 +7399,14 @@
 						"kind": "function",
 						"signature": "setShortcutKey(doc, code, target)",
 						"description": "Makes every modifier combination of a key but the text levels act as another\nphysical key (keys.<code>.shortcut_key), or clears it with null.",
-						"params": [],
+						"params": [
+							{
+								"name": "doc",
+								"type": "object",
+								"optional": false,
+								"description": "@param {string} code @param {string|null} target @returns {object}"
+							}
+						],
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
@@ -7481,7 +7416,7 @@
 						"name": "setRemap",
 						"kind": "function",
 						"signature": "setRemap(doc, code, target)",
-						"description": "Makes a physical key act as another one ('' disables it), or clears it.",
+						"description": "Makes a physical key act as another one ('' disables it), or clears it. @param {object} doc @param {string} code @param {string|null} target @returns {object}",
 						"params": [],
 						"returns": null,
 						"throws": [],
@@ -7492,7 +7427,7 @@
 						"name": "setShortcut",
 						"kind": "function",
 						"signature": "setShortcut(doc, shortcut)",
-						"description": "Adds or replaces a shortcut that sends another chord than the typed text.",
+						"description": "Adds or replaces a shortcut that sends another chord than the typed text. @param {object} doc @param {object} shortcut @returns {object}",
 						"params": [],
 						"returns": null,
 						"throws": [],
@@ -7501,10 +7436,17 @@
 					},
 					{
 						"name": "removeShortcut",
-						"kind": "value",
-						"signature": "removeShortcut",
+						"kind": "function",
+						"signature": "removeShortcut(doc, key, modifiers)",
 						"description": "",
-						"params": [],
+						"params": [
+							{
+								"name": "doc",
+								"type": "object",
+								"optional": false,
+								"description": "@param {string} key @param {string[]} modifiers @returns {object}"
+							}
+						],
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
@@ -7514,7 +7456,7 @@
 						"name": "setTapHold",
 						"kind": "function",
 						"signature": "setTapHold(doc, entry)",
-						"description": "Adds or replaces a key's tap-hold (tap mapping, hold layer or modifier).",
+						"description": "Adds or replaces a key's tap-hold (tap mapping, hold layer or modifier). @param {object} doc @param {object} entry @returns {object}",
 						"params": [],
 						"returns": null,
 						"throws": [],
@@ -7523,10 +7465,17 @@
 					},
 					{
 						"name": "removeTapHold",
-						"kind": "value",
-						"signature": "removeTapHold",
+						"kind": "function",
+						"signature": "removeTapHold(doc, key)",
 						"description": "",
-						"params": [],
+						"params": [
+							{
+								"name": "doc",
+								"type": "object",
+								"optional": false,
+								"description": "@param {string} key @returns {object}"
+							}
+						],
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
@@ -7536,7 +7485,7 @@
 						"name": "setLayout",
 						"kind": "function",
 						"signature": "setLayout(doc, fields)",
-						"description": "Changes the layout metadata (name, description, author).",
+						"description": "Changes the layout metadata (name, description, author). @param {object} doc @param {object} fields @returns {object}",
 						"params": [],
 						"returns": null,
 						"throws": [],
@@ -7548,7 +7497,14 @@
 						"kind": "function",
 						"signature": "setKeyboard(doc, keyboard)",
 						"description": "Sets the keyboard the layout is for beyond ISO (physical.keyboard: 'jis'\nor 'abnt'), or clears it with '' (an ISO keyboard).",
-						"params": [],
+						"params": [
+							{
+								"name": "doc",
+								"type": "object",
+								"optional": false,
+								"description": "@param {string} keyboard @returns {object}"
+							}
+						],
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
@@ -7558,7 +7514,7 @@
 						"name": "setExport",
 						"kind": "function",
 						"signature": "setExport(doc, target, settings)",
-						"description": "Changes one target's export settings, or clears them with null.",
+						"description": "Changes one target's export settings, or clears them with null. @param {object} doc @param {string|null} target @param {object|null} settings @returns {object}",
 						"params": [],
 						"returns": null,
 						"throws": [],
@@ -7572,9 +7528,15 @@
 						"description": "Moves or copies what a key does on a layer to another key, KbdEdit's drag\nand drop: a move swaps the two keys, a copy leaves the source as it was.",
 						"params": [
 							{
+								"name": "doc",
+								"type": "object",
+								"optional": false,
+								"description": "@param {string} layerId @param {string} from @param {string} to @param {'windows'|'macos'|'linux'|null} [platform] @returns {object}"
+							},
+							{
 								"name": "keep",
 								"type": "boolean",
-								"optional": false,
+								"optional": true,
 								"description": "True copies, false swaps."
 							}
 						],
@@ -7588,7 +7550,14 @@
 						"kind": "function",
 						"signature": "caseLayer(doc, layerId)",
 						"description": "The layer holding the other case of a layer: the same selector with Shift\nadded or removed, or null when the source has none.",
-						"params": [],
+						"params": [
+							{
+								"name": "doc",
+								"type": "object",
+								"optional": false,
+								"description": "@param {string} layerId @returns {{id: string, upper: boolean}|null}"
+							}
+						],
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
@@ -7599,7 +7568,14 @@
 						"kind": "function",
 						"signature": "setMappingWithCase(doc, layerId, code, mapping, platform, overwrite)",
 						"description": "KbdEdit's automatic case mapping: sets a mapping and, when it types one\nletter with a one-letter other case, fills that case on the case layer.\nA non-empty partner cell is kept unless `overwrite` is set.",
-						"params": [],
+						"params": [
+							{
+								"name": "doc",
+								"type": "object",
+								"optional": false,
+								"description": "@param {string} layerId @param {string} code @param {object|null} mapping @param {'windows'|'macos'|'linux'|null} [platform] @param {boolean} [overwrite]"
+							}
+						],
 						"returns": {
 							"type": "object",
 							"description": "The edited document."
@@ -7613,7 +7589,14 @@
 						"kind": "function",
 						"signature": "transferLayer(doc, from, to, keep)",
 						"description": "KbdEdit's « move all keys »: every shared mapping of a layer goes to\nanother layer, replacing its cells; `keep` copies instead of moving.",
-						"params": [],
+						"params": [
+							{
+								"name": "doc",
+								"type": "object",
+								"optional": false,
+								"description": "@param {string} from @param {string} to @param {boolean} [keep] @returns {object}"
+							}
+						],
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
@@ -7623,7 +7606,7 @@
 						"name": "setWindowsFlags",
 						"kind": "function",
 						"signature": "setWindowsFlags(doc, flags)",
-						"description": "Replaces the Windows layout flags (KLLF and similar identifiers).",
+						"description": "Replaces the Windows layout flags (KLLF and similar identifiers). @param {object} doc @param {string[]} flags @returns {object}",
 						"params": [],
 						"returns": null,
 						"throws": [],
@@ -7634,7 +7617,7 @@
 						"name": "setNls",
 						"kind": "function",
 						"signature": "setNls(doc, entry)",
-						"description": "Adds or replaces a Windows NLS special function on a key chord.",
+						"description": "Adds or replaces a Windows NLS special function on a key chord. @param {object} doc @param {object} entry @returns {object}",
 						"params": [],
 						"returns": null,
 						"throws": [],
@@ -7643,10 +7626,17 @@
 					},
 					{
 						"name": "removeNls",
-						"kind": "value",
-						"signature": "removeNls",
+						"kind": "function",
+						"signature": "removeNls(doc, key, modifiers)",
 						"description": "",
-						"params": [],
+						"params": [
+							{
+								"name": "doc",
+								"type": "object",
+								"optional": false,
+								"description": "@param {string} key @param {string[]} modifiers @returns {object}"
+							}
+						],
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
@@ -7658,6 +7648,12 @@
 						"signature": "layerFor(doc, held)",
 						"description": "The layer a set of held modifiers reaches: a selector (the layer's own or\none of its alternatives) whose required modifiers are all held, with\nnothing held outside required and optional; the most specific wins. Held\nmodifiers may be sided (shift_left) or either-side (shift).",
 						"params": [
+							{
+								"name": "doc",
+								"type": "object",
+								"optional": false,
+								"description": ""
+							},
 							{
 								"name": "held",
 								"type": "string[]",
@@ -7680,6 +7676,12 @@
 						"description": "Types a sequence of key presses through the source.",
 						"params": [
 							{
+								"name": "doc",
+								"type": "object",
+								"optional": false,
+								"description": ""
+							},
+							{
 								"name": "presses",
 								"type": "{code: string, held: string[]}[]",
 								"optional": false,
@@ -7687,8 +7689,8 @@
 							},
 							{
 								"name": "platform",
-								"type": "string|null",
-								"optional": false,
+								"type": "'windows'|'macos'|'linux'|null",
+								"optional": true,
 								"description": "The OS whose overrides apply."
 							}
 						],
@@ -7719,7 +7721,10 @@
 								"description": ""
 							}
 						],
-						"returns": null,
+						"returns": {
+							"type": "{owns: (code: string) => boolean, down: (code: string, held: string[], now: number) => TypedEntry[], up: (code: string, now: number) => TypedEntry[], tick: (now: number) => TypedEntry[], pendingThreshold: () => (number|null)}",
+							"description": ""
+						},
 						"throws": [],
 						"deprecated": false,
 						"source": "packages/layout/editor/src/common/layout_editor/editor_model.js"
@@ -7728,7 +7733,7 @@
 						"name": "kindOf",
 						"kind": "function",
 						"signature": "kindOf(mapping)",
-						"description": "The kind of a mapping (text, dead_key, action, key, disabled, repeat or magic).",
+						"description": "The kind of a mapping (text, dead_key, action, key, disabled, repeat or magic). @param {object|null} mapping @returns {string|undefined}",
 						"params": [],
 						"returns": null,
 						"throws": [],
@@ -7767,8 +7772,18 @@
 						"kind": "function",
 						"signature": "createHistory(doc)",
 						"description": "Undo and redo over document snapshots, each step named (the Studio's\none history, _shared/ui/edit_history.js, bounded by its HISTORY_LIMIT).",
-						"params": [],
-						"returns": null,
+						"params": [
+							{
+								"name": "doc",
+								"type": "object",
+								"optional": false,
+								"description": ""
+							}
+						],
+						"returns": {
+							"type": "{current: () => object, reset: (next: object) => object, undo: () => object, redo: () => object, canUndo: () => boolean, canRedo: () => boolean, push: (next: object, label: {key: string, values?: object}) => object}",
+							"description": "push: records the document an edit returned, under the name of that edit."
+						},
 						"throws": [],
 						"deprecated": false,
 						"source": "packages/layout/editor/src/common/layout_editor/editor_model.js"
@@ -7784,7 +7799,7 @@
 			"parent": null,
 			"dir": "packages/layout/format",
 			"description": "The Ergopti layout source format: its specification and the loader that reads, validates and compiles a source.",
-			"version": "0.0.0",
+			"version": "0.1.0",
 			"published": false,
 			"install": {
 				"npm": null,
@@ -7822,7 +7837,7 @@
 			],
 			"readme": {
 				"title": "@ergopti/format",
-				"summary": "The Ergopti layout source format: its specification and the loader that reads,\nvalidates and compiles a source.",
+				"summary": "Read, check, write and compile keyboard layouts written in TOML.\n\nOne text file describes a layout: its keys on every layer, its dead keys, tap-holds, shortcuts and custom modifiers.\nThis package is its reader and its compiler.\n\n- **Read and check**: a mistake is refused with its place in the document, never guessed around.\n- **From and to macOS**: an existing `.keylayout` becomes a source, and a source compiles to one that behaves the same.\n- **Other systems**: `target()` gives a converter for Windows or Linux every key, action and dead key, and names what\n  that system cannot hold.\n\nThe [specification of the format](schema/layout-source-format.md) is in the package. It runs in Node; a page can use the\nlayout editor of [ergopti.fr](https://ergopti.fr) instead.\n\n```sh\nnpm install @ergopti/format\n```\n\n<!-- example -->\n\n```js\nimport { compileKeylayout, read, write } from '@ergopti/format';\n\nconst source = read(`\nformat = \"ergopti-layout\"\nversion = 1\n\n[layout]\nid = \"tiny\"\nname = \"Tiny\"\n\n[physical]\nbase = \"iso\"\n\n[[layers]]\nid = \"base\"\nrequired = []\noptional = [\"caps_lock\"]\nkeys = { KeyQ = { text = \"a\" }, KeyW = { text = \"é\" } }\n\n[[layers]]\nid = \"shift\"\nrequired = [\"shift\"]\noptional = [\"caps_lock\"]\nkeys = { KeyQ = { text = \"A\" }, KeyW = { text = \"É\" } }\n`);\n\nconsole.log(source.layout.name, source.layers?.length);\nconst { text, omitted } = compileKeylayout(source);\nconsole.log(text.includes('output=\"é\"'), omitted.length);\nconsole.log(read(write(source)).layout.id);\n```\n\nIt prints:\n\n```text\nTiny 2\ntrue 0\ntiny\n```\n\nThe 0.x versions may still change their API; the [changelog](CHANGELOG.md) says how. The package comes from\n[Ergopti](https://github.com/adrienm7/ergopti), an ergonomic layout and its apps.",
 				"sections": [
 					{
 						"heading": "Purpose",
@@ -7830,7 +7845,7 @@
 					},
 					{
 						"heading": "Public API",
-						"markdown": "The public entry is `src/common/index.js`. It exports:\n\n- `MODEL_SCRIPTS`: the model's script names, in the order a page loads them;\n- `TABLE_NAMES`: the key tables the compiler reads;\n- `createLayoutSource({ scripts, codec, tables })`: runs the scripts and the\n  TOML codec in one vm context and returns the source API (`read`, `write`,\n  `validate`, `compileKeylayout`, `compileEmulation`, `target` and the rest).\n\nIt reads no file and knows no repository path. In this repository,\n`tools/lib/layout-source.cjs` loads the scripts, codec and tables and calls it."
+						"markdown": "The public entry is `src/common/index.js`. It exports:\n\n- `MODEL_SCRIPTS`: the model's script names, in the order a page loads them;\n- `TABLE_NAMES`: the key tables the compiler reads;\n- `createLayoutSource({ scripts, codec, tables })`: runs the scripts and the\n  TOML codec in one vm context and returns the source API (`read`, `write`,\n  `validate`, `compileKeylayout`, `compileEmulation`, `target` and the rest).\n\nnpm receives `src/node/index.js`, which calls it on copies of the model, the codec and the tables.\n\nThis entry reads no file and knows no repository path. In this repository,\n`tools/lib/layout-source.cjs` loads the scripts, codec and tables and calls it."
 					},
 					{
 						"heading": "Data",
@@ -7847,6 +7862,21 @@
 				],
 				"examples": [
 					{
+						"section": "",
+						"language": "sh",
+						"code": "npm install @ergopti/format"
+					},
+					{
+						"section": "",
+						"language": "js",
+						"code": "import { compileKeylayout, read, write } from '@ergopti/format';\n\nconst source = read(`\nformat = \"ergopti-layout\"\nversion = 1\n\n[layout]\nid = \"tiny\"\nname = \"Tiny\"\n\n[physical]\nbase = \"iso\"\n\n[[layers]]\nid = \"base\"\nrequired = []\noptional = [\"caps_lock\"]\nkeys = { KeyQ = { text = \"a\" }, KeyW = { text = \"é\" } }\n\n[[layers]]\nid = \"shift\"\nrequired = [\"shift\"]\noptional = [\"caps_lock\"]\nkeys = { KeyQ = { text = \"A\" }, KeyW = { text = \"É\" } }\n`);\n\nconsole.log(source.layout.name, source.layers?.length);\nconst { text, omitted } = compileKeylayout(source);\nconsole.log(text.includes('output=\"é\"'), omitted.length);\nconsole.log(read(write(source)).layout.id);"
+					},
+					{
+						"section": "",
+						"language": "text",
+						"code": "Tiny 2\ntrue 0\ntiny"
+					},
+					{
 						"section": "Tests",
 						"language": "sh",
 						"code": "npm test --workspace @ergopti/format"
@@ -7855,7 +7885,7 @@
 			},
 			"translations": {
 				"fr": {
-					"description": "Le format source des dispositions Ergopti : sa spécification et le chargeur qui lit, valide et compile une source.",
+					"description": "Le format source des dispositions Ergopti : sa spécification et le chargeur qui lit, valide et compile une source. Un seul fichier TOML décrit les couches, les touches mortes, les tap-holds et les raccourcis d’une disposition. Installé depuis npm, le paquet convertit aussi un fichier `.keylayout` de macOS en source, et une source en `.keylayout`.",
 					"sections": [
 						{
 							"heading": "Rôle",
@@ -7863,7 +7893,7 @@
 						},
 						{
 							"heading": "API publique",
-							"markdown": "Le point d’entrée public est `src/common/index.js`. Il exporte :\n\n- `MODEL_SCRIPTS` : les noms des scripts du modèle, dans l’ordre où une page les charge ;\n- `TABLE_NAMES` : les tables de touches que lit le compilateur ;\n- `createLayoutSource({ scripts, codec, tables })` : exécute les scripts et le codec TOML dans un même\n  contexte vm et renvoie l’API des sources (`read`, `write`, `validate`, `compileKeylayout`,\n  `compileEmulation`, `target` et les autres).\n\nIl ne lit aucun fichier et ne connaît aucun chemin du dépôt. Dans ce dépôt, c’est\n`tools/lib/layout-source.cjs` qui charge les scripts, le codec et les tables, puis l’appelle."
+							"markdown": "Le point d’entrée public est `src/common/index.js`. Il exporte :\n\n- `MODEL_SCRIPTS` : les noms des scripts du modèle, dans l’ordre où une page les charge ;\n- `TABLE_NAMES` : les tables de touches que lit le compilateur ;\n- `createLayoutSource({ scripts, codec, tables })` : exécute les scripts et le codec TOML dans un même\n  contexte vm et renvoie l’API des sources (`read`, `write`, `validate`, `compileKeylayout`,\n  `compileEmulation`, `target` et les autres).\n\nnpm reçoit `src/node/index.js`, qui l’appelle avec des copies du modèle, du codec et des tables.\n\nCe point d’entrée ne lit aucun fichier et ne connaît aucun chemin du dépôt. Dans ce dépôt, c’est\n`tools/lib/layout-source.cjs` qui charge les scripts, le codec et les tables, puis l’appelle."
 						},
 						{
 							"heading": "Données",
@@ -7882,10 +7912,10 @@
 			},
 			"changelog": [
 				{
-					"version": "Unreleased",
+					"version": "0.1.0",
 					"date": null,
 					"entries": [
-						"Created from the layout source loader and the format specification."
+						"First version: reading, checking and writing a layout source, and its compilation to .keylayout, with type declarations."
 					]
 				}
 			],
@@ -7946,7 +7976,7 @@
 			"parent": null,
 			"dir": "packages/layout/generator",
 			"description": "Turns a keyboard layout into the files each system installs: the Windows KLC and keyboard layout DLLs, and the generators of the other formats as they join.",
-			"version": "0.0.0",
+			"version": "0.1.0",
 			"published": false,
 			"install": {
 				"npm": null,
@@ -7992,15 +8022,15 @@
 			],
 			"readme": {
 				"title": "@ergopti/generator",
-				"summary": "Turns a keyboard layout into the files each system installs: the Windows KLC\nand keyboard layout DLLs, and the generators of the other formats as they join.",
+				"summary": "Builds Windows keyboard layout DLLs on any system, without Microsoft Keyboard Layout Creator or a compiler.\n\n- **From a `.klc`** to the four DLLs Windows wants: x86, WOW64, x64 and ARM64, which MSKLC cannot build.\n- **Back again**: any layout DLL, yours or one shipped with Windows, becomes a layout you can read or change.\n- **Checked**: a key, a ligature or a dead key that a DLL cannot hold is refused by its name, never dropped.\n- **Reproducible**: the same layout gives the same bytes, on Linux, macOS and Windows.\n\nIt writes files in memory; installing a layout (the registry entry and the copy to `System32`) stays yours. With\n`@ergopti/format`, the same layout is one TOML file for the three systems.\n\n```sh\nnpm install @ergopti/generator\n```\n\n<!-- example -->\n\n```js\nimport { buildDlls, readDll, readKlc } from '@ergopti/generator';\n\nconst layout = readKlc(`KBD\\ttiny\\t\"Tiny\"\nCOPYRIGHT\\t\"(c) 2027 Example\"\nCOMPANY\\t\"Example\"\nLOCALENAME\\t\"en-US\"\nLOCALEID\\t\"00000409\"\nVERSION\\t1.0\n\nSHIFTSTATE\n\n0\\t//Column 4\n1\\t//Column 5 : Shft\n\nLAYOUT\\t\\t;\n\n10\\tQ\\t\\t1\\ta\\tA\n11\\tW\\t\\t1\\t00e9\\t00c9\n\nKEYNAME\n\n01\\tEsc\n\nKEYNAME_EXT\n\n1c\\t\"Num Enter\"\n\nDESCRIPTIONS\n\n0409\\tTiny\n\nLANGUAGENAMES\n\n0409\\tEnglish (United States)\n\nENDKBD\n`);\n\nconst dlls = buildDlls(layout);\nconsole.log(Object.keys(dlls).join(' '));\nconsole.log(String.fromCharCode(...dlls.arm64.slice(0, 2)));\nconsole.log(JSON.stringify(readDll(dlls.x64)) === JSON.stringify(readDll(dlls.arm64)));\n```\n\nIt prints:\n\n```text\nx86 wow64 x64 arm64\nMZ\ntrue\n```\n\nThe 0.x versions may still change their API; the [changelog](CHANGELOG.md) says how. The package comes from\n[Ergopti](https://github.com/adrienm7/ergopti), an ergonomic layout and its apps.",
 				"sections": [
 					{
 						"heading": "Purpose",
-						"markdown": "The generator writes what an operating system installs from a layout:\n\n- Windows: the KLC generator (`.keylayout` to MSKLC file and keyboard DLL\n  sources) and the DLL writer, which builds the x86, x64, ARM64 and WOW64\n  images and their installer on any OS (`src/common/`);\n- macOS: the Python generator that turns a KbdEdit export into the corrected\n  ISO, ANSI, Plus and Plus Plus `.keylayout` files and their `.bundle`\n  (`src/macos/`), with its shared Python helpers (`src/common/utilities/`).\n- Linux: the Python converter from a `.keylayout` to the XKB symbols, types\n  and XCompose files, with the conversion data the Linux app ships\n  (`src/linux/xkb_generation/`). It writes the version folders of\n  `@ergopti/layouts` (`catalog/platforms/linux/`), which the app's XKB\n  installer (`ergopti.linux.xkb_installation`) installs.\n\nThe layout data lives in `@ergopti/layouts`, the source format in\n`@ergopti/format`. The browser model's target compilers join in a later step\n(restructure plan section 9.8)."
+						"markdown": "The generator writes what an operating system installs from a layout:\n\n- Windows: the KLC generator (`.keylayout` to MSKLC file and keyboard DLL\n  sources) and the DLL writer, which builds the x86, x64, ARM64 and WOW64\n  images and their installer on any OS (`src/common/`);\n- macOS: the Python generator that turns a KbdEdit export into the corrected\n  ISO, ANSI and Plus `.keylayout` files and their `.bundle`\n  (`src/macos/`), with its shared Python helpers (`src/common/utilities/`).\n- Linux: the Python converter from a `.keylayout` to the XKB symbols, types\n  and XCompose files, with the conversion data the Linux app ships\n  (`src/linux/xkb_generation/`). It writes the version folders of\n  `@ergopti/layouts` (`catalog/platforms/linux/`), which the app's XKB\n  installer (`ergopti.linux.xkb_installation`) installs.\n\nThe layout data lives in `@ergopti/layouts`, the source format in\n`@ergopti/format`. The browser model's target compilers join in a later step\n(restructure plan section 9.8)."
 					},
 					{
 						"heading": "Public API",
-						"markdown": "The public entry is `src/common/index.js`. It exports `windowsKeyboardLayout`\n(`buildModel`, `generate`, `encodeKlc` and the rest) and `kbdDll`, one object\nper DLL writer module (`klc`, `model`, `source`, `peWriter`, `build`,\n`installer`, `reader`, `compare` and the rest). No module reads a repository\nfile: `kbdDll.source.toSource` and `fromSource` take the physical-key registry\nas `physicalKeys`. In this repository, `tools/lib/generator.cjs` binds them.\nThe layout editor page bundles the same files through its codegen, so they\nrequire only each other.\n\nThe macOS generator is `src/macos/generate_keylayouts.py`: its `main()` takes\nthe KbdEdit export folder and the bundle output folder. In this repository,\n`python3 tools/build/generate_macos_keylayouts.py` passes the exports of\n`@ergopti/layouts` and the bundle folder the site links."
+						"markdown": "The public entry is `src/common/index.js`. It exports `windowsKeyboardLayout`\n(`buildModel`, `generate`, `encodeKlc` and the rest) and `kbdDll`, one object\nper DLL writer module (`klc`, `model`, `source`, `peWriter`, `build`,\n`installer`, `reader`, `compare` and the rest). No module reads a repository\nfile: `kbdDll.source.toSource` and `fromSource` take the physical-key registry\nas `physicalKeys`. In this repository, `tools/lib/generator.cjs` binds them.\nThe layout editor page bundles the same files through its codegen, so they\nrequire only each other.\n\nnpm receives `src/node/index.js`: the Windows part, bound to a copy of the\nregistry (`readKlc`, `readDll`, `buildDlls`, `checkLayout`, `fromSource`,\n`toSource`).\n\nPyPI receives the Linux converter as `ergopti` (`pip install \"ergopti[xkb]\"`):\n`pyproject.toml` names its files, `src/linux/xkb_package/` is its entry and\n[docs/pypi.md](docs/pypi.md) its page.\n\nThe macOS generator is `src/macos/generate_keylayouts.py`: its `main()` takes\nthe KbdEdit export folder and the bundle output folder. In this repository,\n`python3 tools/build/generate_macos_keylayouts.py` passes the exports of\n`@ergopti/layouts` and the bundle folder the site links."
 					},
 					{
 						"heading": "Data",
@@ -8017,6 +8047,21 @@
 				],
 				"examples": [
 					{
+						"section": "",
+						"language": "sh",
+						"code": "npm install @ergopti/generator"
+					},
+					{
+						"section": "",
+						"language": "js",
+						"code": "import { buildDlls, readDll, readKlc } from '@ergopti/generator';\n\nconst layout = readKlc(`KBD\\ttiny\\t\"Tiny\"\nCOPYRIGHT\\t\"(c) 2027 Example\"\nCOMPANY\\t\"Example\"\nLOCALENAME\\t\"en-US\"\nLOCALEID\\t\"00000409\"\nVERSION\\t1.0\n\nSHIFTSTATE\n\n0\\t//Column 4\n1\\t//Column 5 : Shft\n\nLAYOUT\\t\\t;\n\n10\\tQ\\t\\t1\\ta\\tA\n11\\tW\\t\\t1\\t00e9\\t00c9\n\nKEYNAME\n\n01\\tEsc\n\nKEYNAME_EXT\n\n1c\\t\"Num Enter\"\n\nDESCRIPTIONS\n\n0409\\tTiny\n\nLANGUAGENAMES\n\n0409\\tEnglish (United States)\n\nENDKBD\n`);\n\nconst dlls = buildDlls(layout);\nconsole.log(Object.keys(dlls).join(' '));\nconsole.log(String.fromCharCode(...dlls.arm64.slice(0, 2)));\nconsole.log(JSON.stringify(readDll(dlls.x64)) === JSON.stringify(readDll(dlls.arm64)));"
+					},
+					{
+						"section": "",
+						"language": "text",
+						"code": "x86 wow64 x64 arm64\nMZ\ntrue"
+					},
+					{
 						"section": "Tests",
 						"language": "sh",
 						"code": "npm test --workspace @ergopti/generator"
@@ -8025,15 +8070,15 @@
 			},
 			"translations": {
 				"fr": {
-					"description": "Transforme une disposition de clavier en fichiers à installer sur chaque système. Ce sont le KLC et les DLL de disposition de Windows, auxquels s’ajoutent les générateurs des autres formats à mesure qu’ils rejoignent le paquet.",
+					"description": "Transforme une disposition de clavier en fichiers à installer sur chaque système. Ce sont le KLC et les DLL de disposition de Windows, auxquels s’ajoutent les générateurs des autres formats à mesure qu’ils rejoignent le paquet. Installé depuis npm, il construit les DLL de Windows à partir d’un fichier `.klc` et les relit, sur n’importe quel système, sans MSKLC ni compilateur.",
 					"sections": [
 						{
 							"heading": "Rôle",
-							"markdown": "À partir d’une disposition, le générateur écrit ce qu’un système d’exploitation installe :\n\n- Windows : le générateur KLC (du `.keylayout` au fichier MSKLC et aux sources de la DLL du clavier) et le\n  module d’écriture des DLL (`src/common/`). Ce dernier construit sur n’importe quel système les images x86,\n  x64, ARM64 et WOW64, ainsi que leur programme d’installation ;\n- macOS : le générateur Python qui, d’un export KbdEdit, tire les fichiers `.keylayout` corrigés (ISO,\n  ANSI, Plus et Plus Plus) et leur `.bundle` (`src/macos/`), avec ses utilitaires Python partagés\n  (`src/common/utilities/`) ;\n- Linux : le convertisseur Python qui passe d’un `.keylayout` aux symboles et types XKB et aux fichiers\n  XCompose, avec les données de conversion livrées dans l’application Linux\n  (`src/linux/xkb_generation/`). Il écrit les dossiers de version de `@ergopti/layouts`\n  (`catalog/platforms/linux/`), que l’installeur XKB de l’application\n  (`ergopti.linux.xkb_installation`) met en place.\n\nLes données des dispositions se trouvent dans `@ergopti/layouts`, et le format source dans\n`@ergopti/format`. Les compilateurs de cibles du modèle pour navigateur rejoindront le paquet lors d’une\nprochaine étape (plan de restructuration, section 9.8)."
+							"markdown": "À partir d’une disposition, le générateur écrit ce qu’un système d’exploitation installe :\n\n- Windows : le générateur KLC (du `.keylayout` au fichier MSKLC et aux sources de la DLL du clavier) et le\n  module d’écriture des DLL (`src/common/`). Ce dernier construit sur n’importe quel système les images x86,\n  x64, ARM64 et WOW64, ainsi que leur programme d’installation ;\n- macOS : le générateur Python qui, d’un export KbdEdit, tire les fichiers `.keylayout` corrigés (ISO,\n  ANSI et Plus) et leur `.bundle` (`src/macos/`), avec ses utilitaires Python partagés\n  (`src/common/utilities/`) ;\n- Linux : le convertisseur Python qui passe d’un `.keylayout` aux symboles et types XKB et aux fichiers\n  XCompose, avec les données de conversion livrées dans l’application Linux\n  (`src/linux/xkb_generation/`). Il écrit les dossiers de version de `@ergopti/layouts`\n  (`catalog/platforms/linux/`), que l’installeur XKB de l’application\n  (`ergopti.linux.xkb_installation`) met en place.\n\nLes données des dispositions se trouvent dans `@ergopti/layouts`, et le format source dans\n`@ergopti/format`. Les compilateurs de cibles du modèle pour navigateur rejoindront le paquet lors d’une\nprochaine étape (plan de restructuration, section 9.8)."
 						},
 						{
 							"heading": "API publique",
-							"markdown": "Le point d’entrée public est `src/common/index.js`. Il exporte `windowsKeyboardLayout` (`buildModel`,\n`generate`, `encodeKlc` et les autres) et `kbdDll`. Celui-ci contient un objet par module d’écriture des DLL\n(`klc`, `model`, `source`, `peWriter`, `build`, `installer`, `reader`, `compare` et les autres). Aucun\nmodule ne lit de fichier du dépôt : `kbdDll.source.toSource` et `fromSource` reçoivent le registre des\ntouches physiques dans `physicalKeys`. Dans ce dépôt, c’est `tools/lib/generator.cjs` qui fait le lien. Ces\nmodules ne dépendent que les uns des autres, car la page de l’éditeur de dispositions embarque les mêmes\nfichiers au moyen de son générateur de code.\n\nLe générateur pour macOS est `src/macos/generate_keylayouts.py` : sa fonction `main()` prend le dossier des\nexports KbdEdit et le dossier où écrire le bundle. Dans ce dépôt,\n`python3 tools/build/generate_macos_keylayouts.py` lui passe les exports de `@ergopti/layouts` et le dossier\nde bundles vers lequel pointe le site."
+							"markdown": "Le point d’entrée public est `src/common/index.js`. Il exporte `windowsKeyboardLayout` (`buildModel`,\n`generate`, `encodeKlc` et les autres) et `kbdDll`. Celui-ci contient un objet par module d’écriture des DLL\n(`klc`, `model`, `source`, `peWriter`, `build`, `installer`, `reader`, `compare` et les autres). Aucun\nmodule ne lit de fichier du dépôt : `kbdDll.source.toSource` et `fromSource` reçoivent le registre des\ntouches physiques dans `physicalKeys`. Dans ce dépôt, c’est `tools/lib/generator.cjs` qui fait le lien. Ces\nmodules ne dépendent que les uns des autres, car la page de l’éditeur de dispositions embarque les mêmes\nfichiers au moyen de son générateur de code.\n\nnpm reçoit `src/node/index.js` : la partie Windows, liée à une copie du registre (`readKlc`,\n`readDll`, `buildDlls`, `checkLayout`, `fromSource`, `toSource`).\n\nPyPI reçoit le convertisseur pour Linux sous le nom `ergopti` (`pip install \"ergopti[xkb]\"`). Ses fichiers sont\nlistés dans `pyproject.toml`, son point d’entrée est `src/linux/xkb_package/` et sa page est\n[docs/pypi.md](docs/pypi.md).\n\nLe générateur pour macOS est `src/macos/generate_keylayouts.py` : sa fonction `main()` prend le dossier des\nexports KbdEdit et le dossier où écrire le bundle. Dans ce dépôt,\n`python3 tools/build/generate_macos_keylayouts.py` lui passe les exports de `@ergopti/layouts` et le dossier\nde bundles vers lequel pointe le site."
 						},
 						{
 							"heading": "Données",
@@ -8052,12 +8097,11 @@
 			},
 			"changelog": [
 				{
-					"version": "Unreleased",
+					"version": "0.1.0",
 					"date": null,
 					"entries": [
-						"Created from the Windows KLC generator and the keyboard layout DLL writer.",
-						"Took the macOS .keylayout and bundle generator and its Python helpers; the generator now takes its input and output folders as arguments.",
-						"The source converter takes the physical-key registry as input instead of reading it from the repository."
+						"First version on PyPI too: the converter from .keylayout to XKB and XCompose, as `ergopti`.",
+						"First version: the Windows layout DLLs from a .klc file or a layout source and back, with type declarations."
 					]
 				}
 			],
@@ -8612,8 +8656,24 @@
 						"kind": "function",
 						"signature": "selectIndex(canonical, pressed)",
 						"description": "The keyMap index the modifierMap selects when exactly `pressed` are down.",
-						"params": [],
-						"returns": null,
+						"params": [
+							{
+								"name": "canonical",
+								"type": "object",
+								"optional": false,
+								"description": "The canonical form of a layout."
+							},
+							{
+								"name": "pressed",
+								"type": "string[]|Set<string>",
+								"optional": false,
+								"description": "The modifiers down."
+							}
+						],
+						"returns": {
+							"type": "number",
+							"description": ""
+						},
 						"throws": [],
 						"deprecated": false,
 						"source": "packages/layout/keyviz/src/common/keylayout.js"
@@ -8798,7 +8858,7 @@
 							}
 						],
 						"returns": {
-							"type": "object",
+							"type": "Readonly<import('../geometry.js').Geometry>",
 							"description": "The geometry."
 						},
 						"throws": [
@@ -9174,7 +9234,7 @@
 						"name": "format",
 						"kind": "function",
 						"signature": "format(template, values)",
-						"description": "Replaces {name} placeholders.",
+						"description": "Replaces {name} placeholders. @param {string} template @param {Record<string, string|number>} values @returns {string}",
 						"params": [],
 						"returns": null,
 						"throws": [],
@@ -9230,7 +9290,38 @@
 						"kind": "function",
 						"signature": "fitLegend(entry, room, unit, scale = TYPE_SCALE, width)",
 						"description": "The font size of a legend, shrunk until it fits the room it has, and the\nforced length when even the smallest size would overflow. The scale is\nTYPE_SCALE, or CLASSIC_TYPE_SCALE for the classic look; `width` measures it.",
-						"params": [],
+						"params": [
+							{
+								"name": "entry",
+								"type": "object",
+								"optional": false,
+								"description": "The legend, from the view model."
+							},
+							{
+								"name": "room",
+								"type": "number",
+								"optional": false,
+								"description": "Pixels it may take across."
+							},
+							{
+								"name": "unit",
+								"type": "number",
+								"optional": false,
+								"description": "Pixels of one key unit."
+							},
+							{
+								"name": "scale",
+								"type": "object",
+								"optional": true,
+								"description": ""
+							},
+							{
+								"name": "width",
+								"type": "(entry: object) => (number|undefined)",
+								"optional": true,
+								"description": "Its width in ems, when measured."
+							}
+						],
 						"returns": {
 							"type": "{size: number, length: number|null, step: string}",
 							"description": "Sizes in pixels."
@@ -9292,8 +9383,18 @@
 						"kind": "function",
 						"signature": "textEms(text)",
 						"description": "The width of a text in ems, from the kind of each character.",
-						"params": [],
-						"returns": null,
+						"params": [
+							{
+								"name": "text",
+								"type": "string",
+								"optional": false,
+								"description": ""
+							}
+						],
+						"returns": {
+							"type": "number",
+							"description": ""
+						},
 						"throws": [],
 						"deprecated": false,
 						"source": "packages/layout/keyviz/src/common/render.js"
@@ -10221,7 +10322,7 @@
 			"parent": null,
 			"dir": "packages/services/ai",
 			"description": "Runs local and remote language models for text prediction: the model catalogue, the Ollama and MLX servers it installs, and the request engine of each driver.",
-			"version": "0.0.0",
+			"version": "0.1.0",
 			"published": false,
 			"install": {
 				"npm": null,
@@ -10267,7 +10368,7 @@
 			],
 			"readme": {
 				"title": "@ergopti/ai",
-				"summary": "Runs local and remote language models for text prediction: the model\ncatalogue, the Ollama and MLX servers it installs, and the request engine of\neach driver.",
+				"summary": "A catalogue that lets your users choose a language model.\n\n- **Remote providers**: over fifty, with the address of their API, its dialect and a sensible first model.\n- **Local servers**: Ollama's neighbours, from LM Studio to llama.cpp, with the address each listens on.\n- **Open models**: who made each one, and the disk and memory it needs with Ollama or MLX, so you offer only what the\n  computer can run.\n\nIt is data and three functions, without a dependency or a request: calling the model stays yours.\n\n```sh\nnpm install @ergopti/ai\n```\n\n<!-- example -->\n\n```js\nimport { listLocalServers, listModels, listProviders } from '@ergopti/ai';\n\nconst mistral = listProviders().find(({ id }) => id === 'mistral');\nconsole.log(mistral?.label, mistral?.baseUrl, mistral?.format);\n\nconst lmStudio = listLocalServers().find(({ id }) => id === 'lmstudio');\nconsole.log(lmStudio?.baseUrl);\n\nconst fits = listModels({ engine: 'ollama', maxRamGb: 8 });\nconsole.log(fits.every(({ memory }) => memory.ollama && memory.ollama.ramGb <= 8));\n```\n\nIt prints:\n\n```text\nMistral https://api.mistral.ai/v1 openai\nhttp://127.0.0.1:1234/v1\ntrue\n```\n\nThe 0.x versions may still change their API; the [changelog](CHANGELOG.md) says how. The package comes from\n[Ergopti](https://github.com/adrienm7/ergopti), an ergonomic layout and its apps.",
 				"sections": [
 					{
 						"heading": "Purpose",
@@ -10275,7 +10376,7 @@
 					},
 					{
 						"heading": "Public API",
-						"markdown": "The public entry is `catalog/common/models.json`, the model catalogue (name,\nsize, memory estimate, engine compatibility). `src/common/engine/` is the\nshared Lua engine (request plans, prediction, policies, local servers, the\nAPI clients) and `src/common/adapters/python/` the managed Ollama helpers;\n`src/<os>/engine/` and `src/<os>/adapters/` hold each driver's side."
+						"markdown": "The public entry is `catalog/common/models.json`, the model catalogue (name,\nsize, memory estimate, engine compatibility). `src/common/engine/` is the\nshared Lua engine (request plans, prediction, policies, local servers, the\nAPI clients) and `src/common/adapters/python/` the managed Ollama helpers;\n`src/<os>/engine/` and `src/<os>/adapters/` hold each driver's side.\n\nnpm receives `src/common/index.js` (`listProviders`, `listLocalServers`,\n`listModels`) and the three files it reads."
 					},
 					{
 						"heading": "Data",
@@ -10296,6 +10397,21 @@
 				],
 				"examples": [
 					{
+						"section": "",
+						"language": "sh",
+						"code": "npm install @ergopti/ai"
+					},
+					{
+						"section": "",
+						"language": "js",
+						"code": "import { listLocalServers, listModels, listProviders } from '@ergopti/ai';\n\nconst mistral = listProviders().find(({ id }) => id === 'mistral');\nconsole.log(mistral?.label, mistral?.baseUrl, mistral?.format);\n\nconst lmStudio = listLocalServers().find(({ id }) => id === 'lmstudio');\nconsole.log(lmStudio?.baseUrl);\n\nconst fits = listModels({ engine: 'ollama', maxRamGb: 8 });\nconsole.log(fits.every(({ memory }) => memory.ollama && memory.ollama.ramGb <= 8));"
+					},
+					{
+						"section": "",
+						"language": "text",
+						"code": "Mistral https://api.mistral.ai/v1 openai\nhttp://127.0.0.1:1234/v1\ntrue"
+					},
+					{
 						"section": "Tests",
 						"language": "sh",
 						"code": "npm run test:llm-model-single-source"
@@ -10304,7 +10420,7 @@
 			},
 			"translations": {
 				"fr": {
-					"description": "Fait tourner des modèles de langage locaux et distants pour la prédiction de texte. Le paquet réunit le catalogue des modèles, les serveurs Ollama et MLX que l’application installe et le moteur de requêtes de chaque pilote.",
+					"description": "Fait tourner des modèles de langage locaux et distants pour la prédiction de texte. Le paquet réunit le catalogue des modèles, les serveurs Ollama et MLX que l’application installe et le moteur de requêtes de chaque pilote. Installé depuis npm, il donne le catalogue seul : les fournisseurs distants, les serveurs locaux et les modèles ouverts, avec la mémoire que chacun demande.",
 					"sections": [
 						{
 							"heading": "Rôle",
@@ -10312,7 +10428,7 @@
 						},
 						{
 							"heading": "API publique",
-							"markdown": "Le point d’entrée public est `catalog/common/models.json`, le catalogue des modèles (nom, taille, mémoire\nestimée, moteurs compatibles). Dans `src/common/engine/` se trouve le moteur Lua partagé (préparation des\nrequêtes, prédiction, règles, serveurs locaux, clients des API). Les utilitaires de l’Ollama géré par\nl’application sont dans `src/common/adapters/python/`. La partie propre à chaque pilote se trouve dans\n`src/<os>/engine/` et `src/<os>/adapters/`."
+							"markdown": "Le point d’entrée public est `catalog/common/models.json`, le catalogue des modèles (nom, taille, mémoire\nestimée, moteurs compatibles). Dans `src/common/engine/` se trouve le moteur Lua partagé (préparation des\nrequêtes, prédiction, règles, serveurs locaux, clients des API). Les utilitaires de l’Ollama géré par\nl’application sont dans `src/common/adapters/python/`. La partie propre à chaque pilote se trouve dans\n`src/<os>/engine/` et `src/<os>/adapters/`.\n\nnpm reçoit `src/common/index.js` (`listProviders`, `listLocalServers`, `listModels`) et les trois fichiers\nqu’il lit."
 						},
 						{
 							"heading": "Données",
@@ -10335,10 +10451,10 @@
 			},
 			"changelog": [
 				{
-					"version": "Unreleased",
+					"version": "0.1.0",
 					"date": null,
 					"entries": [
-						"Created from the ai folders of the app tree; the AI menus and windows stay in the app."
+						"First version: the providers, the local servers and the open models, with their memory needs."
 					]
 				}
 			],
@@ -10843,7 +10959,7 @@
 			"parent": null,
 			"dir": "packages/services/i18n",
 			"description": "Loads the user-facing strings of every locale with their fallback cascade, for the three drivers and the WebView pages.",
-			"version": "0.0.0",
+			"version": "0.1.0",
 			"published": false,
 			"install": {
 				"npm": null,
@@ -10889,7 +11005,7 @@
 			],
 			"readme": {
 				"title": "@ergopti/i18n",
-				"summary": "Loads the user-facing strings of every locale with their fallback cascade,\nfor the three drivers and the WebView pages.",
+				"summary": "The interface strings of a keyboard app in 21 languages, ready for a tool or a port of your own.\n\nKeys, layers, shortcuts, tap-holds, settings, typing statistics: over 8,000 strings, each in every language. A string\nmissing in one language comes in English, then in French, so nothing is ever blank. The names of the products are\nyours to give.\n\nIt runs in Node, reads a language only when it is asked for, and has no dependency.\n\n```sh\nnpm install @ergopti/i18n\n```\n\n<!-- example -->\n\n```js\nimport { createTranslator, listLocales } from '@ergopti/i18n';\n\nconst locales = listLocales();\nconsole.log(\n\tlocales.length,\n\tlocales\n\t\t.map(({ code }) => code)\n\t\t.slice(0, 5)\n\t\t.join(' ')\n);\n\nfor (const code of ['en', 'fr', 'de', 'ja']) {\n\tconst { get } = createTranslator(code, { names: { app: 'My app' } });\n\tconsole.log(`${get('button.cancel')} | ${get('accessibility.tray_tip_paused')}`);\n}\n```\n\nIt prints:\n\n```text\n21 da de en es fr\nCancel | My app (paused)\nAnnuler | My app (en pause)\nAbbrechen | My app (pausiert)\nキャンセル | My app（一時停止中）\n```\n\nThe 0.x versions may still change their API; the [changelog](CHANGELOG.md) says how. The package comes from\n[Ergopti](https://github.com/adrienm7/ergopti), an ergonomic layout and its apps.",
 				"sections": [
 					{
 						"heading": "Purpose",
@@ -10897,7 +11013,7 @@
 					},
 					{
 						"heading": "Public API",
-						"markdown": "The public entry is `src/common/core.lua`, the shared cascade: the\nfallback chain, the key lookup and the ★ substitution, with its JSON\ndecoder and file paths injected by each driver. `src/common/scope.lua` and `src/common/label_value.lua` are its\nhelpers. The macOS and Linux drivers wrap it in `src/<os>/locale.lua` and\n`src/<os>/i18n.lua`; Windows reads the same locale files through its own\nAutoHotkey loader, `src/windows/locale.ahk` and `src/windows/i18n.ahk`. `src/web/i18n.js` fills a page's\n`data-i18n` elements from the seeded strings or the locale files."
+						"markdown": "The public entry is `src/common/core.lua`, the shared cascade: the\nfallback chain, the key lookup and the ★ substitution, with its JSON\ndecoder and file paths injected by each driver. `src/common/scope.lua` and `src/common/label_value.lua` are its\nhelpers. The macOS and Linux drivers wrap it in `src/<os>/locale.lua` and\n`src/<os>/i18n.lua`; Windows reads the same locale files through its own\nAutoHotkey loader, `src/windows/locale.ahk` and `src/windows/i18n.ahk`. `src/web/i18n.js` fills a page's\n`data-i18n` elements from the seeded strings or the locale files.\n\nnpm receives `src/node/index.js` (`listLocales`, `createTranslator`), the\nsame cascade in JavaScript for a tool outside the app, with the locale files."
 					},
 					{
 						"heading": "Data",
@@ -10918,6 +11034,21 @@
 				],
 				"examples": [
 					{
+						"section": "",
+						"language": "sh",
+						"code": "npm install @ergopti/i18n"
+					},
+					{
+						"section": "",
+						"language": "js",
+						"code": "import { createTranslator, listLocales } from '@ergopti/i18n';\n\nconst locales = listLocales();\nconsole.log(\n\tlocales.length,\n\tlocales\n\t\t.map(({ code }) => code)\n\t\t.slice(0, 5)\n\t\t.join(' ')\n);\n\nfor (const code of ['en', 'fr', 'de', 'ja']) {\n\tconst { get } = createTranslator(code, { names: { app: 'My app' } });\n\tconsole.log(`${get('button.cancel')} | ${get('accessibility.tray_tip_paused')}`);\n}"
+					},
+					{
+						"section": "",
+						"language": "text",
+						"code": "21 da de en es fr\nCancel | My app (paused)\nAnnuler | My app (en pause)\nAbbrechen | My app (pausiert)\nキャンセル | My app（一時停止中）"
+					},
+					{
 						"section": "Tests",
 						"language": "sh",
 						"code": "npm run test:locale-resolution-single-source"
@@ -10926,7 +11057,7 @@
 			},
 			"translations": {
 				"fr": {
-					"description": "Charge les textes de l’interface dans toutes les langues, avec leur cascade de repli, pour les trois pilotes et les pages WebView.",
+					"description": "Charge les textes de l’interface dans toutes les langues, avec leur cascade de repli, pour les trois pilotes et les pages WebView. Installé depuis npm, il donne ces textes en 21 langues à un outil ou à un portage, qui choisit lui-même les noms de produits.",
 					"sections": [
 						{
 							"heading": "Rôle",
@@ -10934,7 +11065,7 @@
 						},
 						{
 							"heading": "API publique",
-							"markdown": "Le point d’entrée public est `src/common/core.lua`, la cascade partagée : la chaîne de repli, la recherche\ndes clés et le remplacement de ★. Chaque pilote lui fournit son décodeur JSON et ses chemins de fichiers.\n`src/common/scope.lua` et `src/common/label_value.lua` l’assistent. Les pilotes macOS et Linux l’enveloppent\ndans `src/<os>/locale.lua` et `src/<os>/i18n.lua`. Windows lit les mêmes fichiers de langue avec son propre\nchargeur AutoHotkey, `src/windows/locale.ahk` et `src/windows/i18n.ahk`. Sur le web, `src/web/i18n.js` remplit\nles éléments `data-i18n` d’une page à partir des textes fournis d’avance ou des fichiers de langue."
+							"markdown": "Le point d’entrée public est `src/common/core.lua`, la cascade partagée : la chaîne de repli, la recherche\ndes clés et le remplacement de ★. Chaque pilote lui fournit son décodeur JSON et ses chemins de fichiers.\n`src/common/scope.lua` et `src/common/label_value.lua` l’assistent. Les pilotes macOS et Linux l’enveloppent\ndans `src/<os>/locale.lua` et `src/<os>/i18n.lua`. Windows lit les mêmes fichiers de langue avec son propre\nchargeur AutoHotkey, `src/windows/locale.ahk` et `src/windows/i18n.ahk`. Sur le web, `src/web/i18n.js` remplit\nles éléments `data-i18n` d’une page à partir des textes fournis d’avance ou des fichiers de langue.\n\nnpm reçoit `src/node/index.js` (`listLocales`, `createTranslator`) et les fichiers de langue. C’est la même\ncascade en JavaScript, pour un outil extérieur à l’application."
 						},
 						{
 							"heading": "Données",
@@ -10957,10 +11088,10 @@
 			},
 			"changelog": [
 				{
-					"version": "Unreleased",
+					"version": "0.1.0",
 					"date": null,
 					"entries": [
-						"Created from the shared and per-driver i18n folders of the app tree and the WebView loader."
+						"First version: the strings of 21 languages and their fallback cascade."
 					]
 				}
 			],
@@ -11151,7 +11282,7 @@
 			"parent": null,
 			"dir": "packages/services/metrics",
 			"description": "Typing and app-use metrics: the shared engine, the keystats store's SQL and queries, privacy, WPM, the dashboard helpers and each driver's capture and store.",
-			"version": "0.0.0",
+			"version": "0.1.0",
 			"published": false,
 			"install": {
 				"npm": null,
@@ -11201,7 +11332,7 @@
 			],
 			"readme": {
 				"title": "@ergopti/metrics",
-				"summary": "Typing and app-use metrics: the shared engine, the keystats store's SQL and\nqueries, privacy, WPM, the dashboard helpers and each driver's capture and\nstore.",
+				"summary": "Measures typing in the browser: the live speed, the sessions and the counts per key.\n\n- **Live words per minute** over a sliding window, which falls back to 0 after a pause.\n- **Typing sessions**: when one starts, idles and ends, as a time tracker needs them.\n- **A recorder** that joins both with the presses per key and finger, the corrections and the letter pairs typed. It\n  takes the n-gram counter of `@ergopti/analyzer` and a keyboard of `@ergopti/keyviz`.\n\nEvery call takes the time of its event: there is no clock, no storage, no network and no dependency, so nothing typed\nleaves the page.\n\n```sh\nnpm install @ergopti/metrics\n```\n\n<!-- example -->\n\n```js\nimport {\n\tMETRICS_WPM,\n\tRECORDER_TIMINGS,\n\tcreateLiveWpm,\n\tcreateSessionTracker\n} from '@ergopti/metrics';\n\nconst speed = createLiveWpm(\n\t{\n\t\twindow_ms: RECORDER_TIMINGS.wpm_window_ms,\n\t\tmin_duration_ms: RECORDER_TIMINGS.wpm_min_duration_ms,\n\t\tidle_reset_ms: RECORDER_TIMINGS.wpm_idle_reset_ms\n\t},\n\tMETRICS_WPM\n);\nconst session = createSessionTracker({ micro_idle_ms: 30_000, session_timeout_ms: 300_000 });\n\n// One character every 150 ms, for six seconds.\nfor (let at = 0; at <= 6000; at += 150) {\n\tspeed.record(1, at);\n\tfor (const event of session.input(at, true)) console.log(event.kind);\n}\nconsole.log(`${speed.wpm(6000)} words per minute`);\nconsole.log(`${speed.wpm(20_000)} after a pause`);\nfor (const event of session.tick(400_000)) console.log(event.kind, event.duration_ms);\n```\n\nIt prints:\n\n```text\nsession_start\n82 words per minute\n0 after a pause\nsession_end 6000\n```\n\nThe 0.x versions may still change their API; the [changelog](CHANGELOG.md) says how. The package comes from\n[Ergopti](https://github.com/adrienm7/ergopti), an ergonomic layout and its apps.",
 				"sections": [
 					{
 						"heading": "Purpose",
@@ -11209,7 +11340,7 @@
 					},
 					{
 						"heading": "Public API",
-						"markdown": "The public entry is `src/common/metrics.lua` (`metrics.engine.metrics`), the\npure typing-speed and n-gram functions. The other modules of `src/common/`\nare required by name the same way (`metrics.engine.capture.*`,\n`metrics.engine.privacy.*`, `metrics.engine.wpm.*`…). None of them makes an\nOS call: a driver hands its file reader, path resolver and time zone in\n(`wpm_widget_model.load`, `wpm.typing_keys.native_index`, `local_time`,\n`maintenance`), which `npm run test:metrics-shared-purity` enforces. The\nscripts of `src/web/` define the dashboard helpers' globals\n(`metrics_calendar.js`, `metrics_freshness.js`…).\n\n`metrics_hotstrings.js` ranks hotstrings and families and measures the habit of\nusing them. The typing dashboard draws the habit from the daily totals it\nalready holds. The rankings name triggers, which are user text, so the page\nasks for them apart: action `hotstring_usage` with `request_id`, `start_date`,\n`end_date` and `apps`, sent only while the card is on screen. The host answers\n`window.receive_hotstring_usage(usage, request_id)`, with `null` when it could\nnot read its store:\n\n```json\n{\n\t\"rows\": [{ \"trigger\": \"ct★\", \"family\": \"magickey\", \"uses\": 12, \"saved_chars\": 72 }],\n\t\"unreadable\": 0,\n\t\"locked\": false,\n\t\"incomplete\": false\n}\n```\n\n`unreadable` counts the uses whose trigger the vault could not open, `locked`\nsays the vault is locked on this computer, `incomplete` that a query failed.\nThe answer never joins the range payload, which macOS and Windows save in clear\nso the next window opens at once. The rules live in\n`src/common/view/hotstring_usage.lua` (open each row, count, page by page) and\n`src/common/privacy/hotstring_family.lua`: `events_hotstring.h_type` stays in\nclear, so it holds a shipped family's name and nothing else, `personal` for a\ngroup the user made and `extensions` for a pack's. Windows runs twins of both\nand replays the same vectors (`corpus/metrics/hotstring_usage_vectors.json`).\n\nThe engine still requires these modules of the app's shared tree, an explicit\ndependency until they get a home of their own (the services and core\nbatches):\n\n- `core.fs.engine.native_path` (path text)\n- `core.fs.engine.sqlite.literal` and `core.fs.engine.sqlite.event_id_policy`\n- `core.text.engine.json`, `core.text.engine.toml_codec`,\n  `core.text.engine.table_util` and `core.text.engine.unicode_case`\n- `settings.engine.keys` and `settings.engine.value_check`"
+						"markdown": "A page imports `src/web/index.js` (the live speed, the sessions, the recorder);\nit is what npm receives. For the drivers the entry is `src/common/metrics.lua` (`metrics.engine.metrics`), the\npure typing-speed and n-gram functions. The other modules of `src/common/`\nare required by name the same way (`metrics.engine.capture.*`,\n`metrics.engine.privacy.*`, `metrics.engine.wpm.*`…). None of them makes an\nOS call: a driver hands its file reader, path resolver and time zone in\n(`wpm_widget_model.load`, `wpm.typing_keys.native_index`, `local_time`,\n`maintenance`), which `npm run test:metrics-shared-purity` enforces. The\nscripts of `src/web/` define the dashboard helpers' globals\n(`metrics_calendar.js`, `metrics_freshness.js`…).\n\n`metrics_hotstrings.js` ranks hotstrings and families and measures the habit of\nusing them. The typing dashboard draws the habit from the daily totals it\nalready holds. The rankings name triggers, which are user text, so the page\nasks for them apart: action `hotstring_usage` with `request_id`, `start_date`,\n`end_date` and `apps`, sent only while the card is on screen. The host answers\n`window.receive_hotstring_usage(usage, request_id)`, with `null` when it could\nnot read its store:\n\n```json\n{\n\t\"rows\": [{ \"trigger\": \"ct★\", \"family\": \"magickey\", \"uses\": 12, \"saved_chars\": 72 }],\n\t\"unreadable\": 0,\n\t\"locked\": false,\n\t\"incomplete\": false\n}\n```\n\n`unreadable` counts the uses whose trigger the vault could not open, `locked`\nsays the vault is locked on this computer, `incomplete` that a query failed.\nThe answer never joins the range payload, which macOS and Windows save in clear\nso the next window opens at once. The rules live in\n`src/common/view/hotstring_usage.lua` (open each row, count, page by page) and\n`src/common/privacy/hotstring_family.lua`: `events_hotstring.h_type` stays in\nclear, so it holds a shipped family's name and nothing else, `personal` for a\ngroup the user made and `extensions` for a pack's. Windows runs twins of both\nand replays the same vectors (`corpus/metrics/hotstring_usage_vectors.json`).\n\nThe engine still requires these modules of the app's shared tree, an explicit\ndependency until they get a home of their own (the services and core\nbatches):\n\n- `core.fs.engine.native_path` (path text)\n- `core.fs.engine.sqlite.literal` and `core.fs.engine.sqlite.event_id_policy`\n- `core.text.engine.json`, `core.text.engine.toml_codec`,\n  `core.text.engine.table_util` and `core.text.engine.unicode_case`\n- `settings.engine.keys` and `settings.engine.value_check`"
 					},
 					{
 						"heading": "Data",
@@ -11234,6 +11365,21 @@
 				],
 				"examples": [
 					{
+						"section": "",
+						"language": "sh",
+						"code": "npm install @ergopti/metrics"
+					},
+					{
+						"section": "",
+						"language": "js",
+						"code": "import {\n\tMETRICS_WPM,\n\tRECORDER_TIMINGS,\n\tcreateLiveWpm,\n\tcreateSessionTracker\n} from '@ergopti/metrics';\n\nconst speed = createLiveWpm(\n\t{\n\t\twindow_ms: RECORDER_TIMINGS.wpm_window_ms,\n\t\tmin_duration_ms: RECORDER_TIMINGS.wpm_min_duration_ms,\n\t\tidle_reset_ms: RECORDER_TIMINGS.wpm_idle_reset_ms\n\t},\n\tMETRICS_WPM\n);\nconst session = createSessionTracker({ micro_idle_ms: 30_000, session_timeout_ms: 300_000 });\n\n// One character every 150 ms, for six seconds.\nfor (let at = 0; at <= 6000; at += 150) {\n\tspeed.record(1, at);\n\tfor (const event of session.input(at, true)) console.log(event.kind);\n}\nconsole.log(`${speed.wpm(6000)} words per minute`);\nconsole.log(`${speed.wpm(20_000)} after a pause`);\nfor (const event of session.tick(400_000)) console.log(event.kind, event.duration_ms);"
+					},
+					{
+						"section": "",
+						"language": "text",
+						"code": "session_start\n82 words per minute\n0 after a pause\nsession_end 6000"
+					},
+					{
 						"section": "Public API",
 						"language": "json",
 						"code": "{\n\t\"rows\": [{ \"trigger\": \"ct★\", \"family\": \"magickey\", \"uses\": 12, \"saved_chars\": 72 }],\n\t\"unreadable\": 0,\n\t\"locked\": false,\n\t\"incomplete\": false\n}"
@@ -11252,7 +11398,7 @@
 			},
 			"translations": {
 				"fr": {
-					"description": "Statistiques de frappe et d’utilisation des applications. Le paquet réunit le moteur partagé, le SQL et les requêtes de la base keystats, la vie privée et la vitesse en mots par minute (WPM). Il contient aussi les scripts des tableaux de bord, ainsi que la capture et le stockage de chaque pilote.",
+					"description": "Statistiques de frappe et d’utilisation des applications. Le paquet réunit le moteur partagé, le SQL et les requêtes de la base keystats, la vie privée et la vitesse en mots par minute (WPM). Il contient aussi les scripts des tableaux de bord, ainsi que la capture et le stockage de chaque pilote. Installé depuis npm, il mesure la frappe dans une page : la vitesse en direct, les sessions et les pauses, les appuis par touche et par doigt. Rien n’y est enregistré ni envoyé.",
 					"sections": [
 						{
 							"heading": "Rôle",
@@ -11260,7 +11406,7 @@
 						},
 						{
 							"heading": "API publique",
-							"markdown": "Le point d’entrée public est `src/common/metrics.lua` (`metrics.engine.metrics`), les fonctions pures de vitesse\nde frappe et de n-grammes. Les autres modules de `src/common/` se chargent par leur nom de la même façon\n(`metrics.engine.capture.*`, `metrics.engine.privacy.*`, `metrics.engine.wpm.*`…). Aucun n’appelle le système :\nc’est le pilote qui leur fournit son lecteur de fichiers, sa résolution des chemins et son fuseau horaire\n(`wpm_widget_model.load`, `wpm.typing_keys.native_index`, `local_time`, `maintenance`). La commande\n`npm run test:metrics-shared-purity` fait respecter cette règle. Les scripts de `src/web/` définissent les variables globales dont se\nservent les tableaux de bord (`metrics_calendar.js`, `metrics_freshness.js`…).\n\n`metrics_hotstrings.js` classe les hotstrings et leurs familles, et mesure l’habitude de s’en servir. Le tableau\nde bord de la frappe dessine cette habitude à partir des totaux quotidiens qu’il possède déjà. Les classements,\neux, citent les abréviations, qui sont du texte de l’utilisateur. La page les demande donc à part, avec l’action\n`hotstring_usage` et ses champs `request_id`, `start_date`, `end_date` et `apps`, envoyée seulement tant que la\ncarte est à l’écran. L’hôte répond par `window.receive_hotstring_usage(usage, request_id)`, avec `null` s’il n’a pas\npu lire sa base :\n\n```json\n{\n\t\"rows\": [{ \"trigger\": \"ct★\", \"family\": \"magickey\", \"uses\": 12, \"saved_chars\": 72 }],\n\t\"unreadable\": 0,\n\t\"locked\": false,\n\t\"incomplete\": false\n}\n```\n\n`unreadable` compte les utilisations dont le coffre n’a pas pu déchiffrer l’abréviation, `locked` indique que le\ncoffre est verrouillé sur cet ordinateur, et `incomplete` qu’une requête a échoué. La réponse n’est jamais jointe\naux données de la période, que macOS et Windows enregistrent en clair pour que la fenêtre suivante s’ouvre tout de\nsuite. Les règles se trouvent dans `src/common/view/hotstring_usage.lua` (déchiffrer chaque ligne, compter, page par\npage) et dans `src/common/privacy/hotstring_family.lua`. Comme `events_hotstring.h_type` reste en clair, il ne\ncontient que le nom d’une famille livrée avec l’application. Un groupe créé par l’utilisateur y devient `personal`,\net celui d’un pack d’extension `extensions`. Windows a son propre équivalent des deux modules et rejoue les mêmes\nvecteurs (`corpus/metrics/hotstring_usage_vectors.json`).\n\nLe moteur dépend encore de quelques modules de l’arborescence partagée de l’application. Cette dépendance reste\nexplicite jusqu’à ce qu’ils aient leur propre place, lors des lots consacrés aux services et au cœur :\n\n- `core.fs.engine.native_path` (texte des chemins)\n- `core.fs.engine.sqlite.literal` et `core.fs.engine.sqlite.event_id_policy`\n- `core.text.engine.json`, `core.text.engine.toml_codec`, `core.text.engine.table_util` et\n  `core.text.engine.unicode_case`\n- `settings.engine.keys` et `settings.engine.value_check`"
+							"markdown": "Une page importe `src/web/index.js` (la vitesse en direct, les sessions, l’enregistreur) : c’est aussi ce que reçoit\nnpm. Pour les pilotes, le point d’entrée est `src/common/metrics.lua` (`metrics.engine.metrics`), les fonctions pures de vitesse\nde frappe et de n-grammes. Les autres modules de `src/common/` se chargent par leur nom de la même façon\n(`metrics.engine.capture.*`, `metrics.engine.privacy.*`, `metrics.engine.wpm.*`…). Aucun n’appelle le système :\nc’est le pilote qui leur fournit son lecteur de fichiers, sa résolution des chemins et son fuseau horaire\n(`wpm_widget_model.load`, `wpm.typing_keys.native_index`, `local_time`, `maintenance`). La commande\n`npm run test:metrics-shared-purity` fait respecter cette règle. Les scripts de `src/web/` définissent les variables globales dont se\nservent les tableaux de bord (`metrics_calendar.js`, `metrics_freshness.js`…).\n\n`metrics_hotstrings.js` classe les hotstrings et leurs familles, et mesure l’habitude de s’en servir. Le tableau\nde bord de la frappe dessine cette habitude à partir des totaux quotidiens qu’il possède déjà. Les classements,\neux, citent les abréviations, qui sont du texte de l’utilisateur. La page les demande donc à part, avec l’action\n`hotstring_usage` et ses champs `request_id`, `start_date`, `end_date` et `apps`, envoyée seulement tant que la\ncarte est à l’écran. L’hôte répond par `window.receive_hotstring_usage(usage, request_id)`, avec `null` s’il n’a pas\npu lire sa base :\n\n```json\n{\n\t\"rows\": [{ \"trigger\": \"ct★\", \"family\": \"magickey\", \"uses\": 12, \"saved_chars\": 72 }],\n\t\"unreadable\": 0,\n\t\"locked\": false,\n\t\"incomplete\": false\n}\n```\n\n`unreadable` compte les utilisations dont le coffre n’a pas pu déchiffrer l’abréviation, `locked` indique que le\ncoffre est verrouillé sur cet ordinateur, et `incomplete` qu’une requête a échoué. La réponse n’est jamais jointe\naux données de la période, que macOS et Windows enregistrent en clair pour que la fenêtre suivante s’ouvre tout de\nsuite. Les règles se trouvent dans `src/common/view/hotstring_usage.lua` (déchiffrer chaque ligne, compter, page par\npage) et dans `src/common/privacy/hotstring_family.lua`. Comme `events_hotstring.h_type` reste en clair, il ne\ncontient que le nom d’une famille livrée avec l’application. Un groupe créé par l’utilisateur y devient `personal`,\net celui d’un pack d’extension `extensions`. Windows a son propre équivalent des deux modules et rejoue les mêmes\nvecteurs (`corpus/metrics/hotstring_usage_vectors.json`).\n\nLe moteur dépend encore de quelques modules de l’arborescence partagée de l’application. Cette dépendance reste\nexplicite jusqu’à ce qu’ils aient leur propre place, lors des lots consacrés aux services et au cœur :\n\n- `core.fs.engine.native_path` (texte des chemins)\n- `core.fs.engine.sqlite.literal` et `core.fs.engine.sqlite.event_id_policy`\n- `core.text.engine.json`, `core.text.engine.toml_codec`, `core.text.engine.table_util` et\n  `core.text.engine.unicode_case`\n- `settings.engine.keys` et `settings.engine.value_check`"
 						},
 						{
 							"heading": "Données",
@@ -11287,16 +11433,10 @@
 			},
 			"changelog": [
 				{
-					"version": "Unreleased",
+					"version": "0.1.0",
 					"date": null,
 					"entries": [
-						"Added the ledger row format 2 (`catalog/common/ledger_rows.json`, `src/common/journal/row_format.lua`): one rule cuts the typing ledger into rows on Windows, macOS and Linux, and each keystroke keeps only the metadata a reader uses. A row is dated by its first keystroke and never holds keys of two local days.",
-						"Added the pure codec of the metrics vault (`src/common/privacy/vault_codec.lua`): the version 2 envelope that names its key and carries an HMAC, key ids, and the recovery code. No driver writes version 2 envelopes yet.",
-						"Added the metrics vault keyring (`src/common/privacy/vault_keyring.lua`): a random folder key wrapped in `vault.key` by the recovery code and by each device's own key. Once a keyring is attached, the shared typed-text cipher seals version 2, refuses a value whose MAC fails, and refuses to store typed text while the vault is locked on the device.",
-						"Added the vault pass of the typed-text migration: clear and version 1 values are sealed row by row, each new envelope is opened again before the old form is dropped, and a value of another machine is kept. `journal/ledger_rewrite.lua` seals a stored `data.sql` the same way, resumably, while rows are appended.",
-						"Hardened the metrics vault before any driver creates one: values are sealed under random IVs, a write of `vault.key` counts only once it reads back, each device heals a lost file or line from its own copy, two vaults created before a sync keep both keys, a cut line refuses the file, and a file cannot ask for an unbounded derivation. `text_crypto.lua` no longer composes commands that carry a key.",
-						"Created from the shared metrics engine, its data and its dashboard helpers, served to the app at their old paths by generated mounts.",
-						"`src/web/metrics_hotstrings.js`: rank hotstrings and families by uses or time saved, and compare the habit of using them with the previous period."
+						"First version: the live speed, the session tracker and the typing recorder, with type declarations."
 					]
 				}
 			],
@@ -11470,7 +11610,7 @@
 			"parent": null,
 			"dir": "packages/services/updater",
 			"description": "Finds, checks and installs the app's new releases on each update channel, with the signed assets and the version ordering every driver shares.",
-			"version": "0.0.0",
+			"version": "0.1.0",
 			"published": false,
 			"install": {
 				"npm": null,
@@ -11520,7 +11660,7 @@
 			],
 			"readme": {
 				"title": "@ergopti/updater",
-				"summary": "Finds, checks and installs the app's new releases on each update channel,\nwith the signed assets and the version ordering every driver shares.",
+				"summary": "Decides whether a release is newer than the installed one, and when to look for one.\n\n- **Version ordering**: the SemVer order, prereleases included, exact even for numbers above 2^53. A tag that is not\n  a version is never « newer », so an odd tag cannot start an update.\n- **Check schedule** (`@ergopti/updater/schedule`): when the next check is due, from the last success, the failures\n  since and the time the app started.\n\nBoth are pure functions: no network, no timer, no dependency. Downloading and installing stay yours.\n\n```sh\nnpm install @ergopti/updater\n```\n\n<!-- example -->\n\n```js\nimport { compareVersions, isNewerVersion } from '@ergopti/updater';\n\nconsole.log(isNewerVersion('v2.5.0', '2.5.0-dev.4'));\nconsole.log(isNewerVersion('nightly', '2.5.0'));\nconsole.log(['2.5.0', '2.5.0-dev.10', '2.4.9', '2.5.0-dev.9'].sort(compareVersions).join(' < '));\n```\n\nIt prints:\n\n```text\ntrue\nfalse\n2.4.9 < 2.5.0-dev.9 < 2.5.0-dev.10 < 2.5.0\n```\n\nThe 0.x versions may still change their API; the [changelog](CHANGELOG.md) says how. The package comes from\n[Ergopti](https://github.com/adrienm7/ergopti), an ergonomic layout and its apps.",
 				"sections": [
 					{
 						"heading": "Purpose",
@@ -11528,7 +11668,7 @@
 					},
 					{
 						"heading": "Public API",
-						"markdown": "The public entry is `src/common/data/version.js`, the canonical version\nordering every driver replays (`catalog/common/version_vectors.json`);\n`src/common/data/schedule.js` is the check schedule. `src/common/engine/` is\nthe shared Lua engine, and `src/<os>/engine/` and `src/<os>/adapters/` hold\neach driver's side (`src/linux/native/` the archive publication helper in C)."
+						"markdown": "The public entry is `src/common/data/version.js`, the canonical version\nordering every driver replays (`catalog/common/version_vectors.json`);\n`src/common/data/schedule.js` is the check schedule. `src/common/engine/` is\nthe shared Lua engine, and `src/<os>/engine/` and `src/<os>/adapters/` hold\neach driver's side (`src/linux/native/` the archive publication helper in C).\n\nnpm receives the two JavaScript files alone."
 					},
 					{
 						"heading": "Data",
@@ -11549,6 +11689,21 @@
 				],
 				"examples": [
 					{
+						"section": "",
+						"language": "sh",
+						"code": "npm install @ergopti/updater"
+					},
+					{
+						"section": "",
+						"language": "js",
+						"code": "import { compareVersions, isNewerVersion } from '@ergopti/updater';\n\nconsole.log(isNewerVersion('v2.5.0', '2.5.0-dev.4'));\nconsole.log(isNewerVersion('nightly', '2.5.0'));\nconsole.log(['2.5.0', '2.5.0-dev.10', '2.4.9', '2.5.0-dev.9'].sort(compareVersions).join(' < '));"
+					},
+					{
+						"section": "",
+						"language": "text",
+						"code": "true\nfalse\n2.4.9 < 2.5.0-dev.9 < 2.5.0-dev.10 < 2.5.0"
+					},
+					{
 						"section": "Tests",
 						"language": "sh",
 						"code": "npm run test:version-compare-contract"
@@ -11557,7 +11712,7 @@
 			},
 			"translations": {
 				"fr": {
-					"description": "Trouve, vérifie et installe les nouvelles versions de l’application sur chaque canal de mise à jour, avec les fichiers signés et l’ordre des versions que partagent tous les pilotes.",
+					"description": "Trouve, vérifie et installe les nouvelles versions de l’application sur chaque canal de mise à jour, avec les fichiers signés et l’ordre des versions que partagent tous les pilotes. Installé depuis npm, il dit si une version est plus récente qu’une autre et quand chercher la suivante ; le téléchargement et l’installation restent à l’application qui s’en sert.",
 					"sections": [
 						{
 							"heading": "Rôle",
@@ -11565,7 +11720,7 @@
 						},
 						{
 							"heading": "API publique",
-							"markdown": "Le point d’entrée public est `src/common/data/version.js`, l’ordre des versions qui fait référence et que tous\nles pilotes rejouent (`catalog/common/version_vectors.json`). Le calendrier des recherches de mises à jour est\ndéfini dans `src/common/data/schedule.js`. Le moteur Lua partagé se trouve dans `src/common/engine/`, et la\npartie propre à chaque pilote dans `src/<os>/engine/` et `src/<os>/adapters/`. L’utilitaire en C qui publie les\narchives est dans `src/linux/native/`."
+							"markdown": "Le point d’entrée public est `src/common/data/version.js`, l’ordre des versions qui fait référence et que tous\nles pilotes rejouent (`catalog/common/version_vectors.json`). Le calendrier des recherches de mises à jour est\ndéfini dans `src/common/data/schedule.js`. Le moteur Lua partagé se trouve dans `src/common/engine/`, et la\npartie propre à chaque pilote dans `src/<os>/engine/` et `src/<os>/adapters/`. L’utilitaire en C qui publie les\narchives est dans `src/linux/native/`.\n\nnpm ne reçoit que les deux fichiers JavaScript."
 						},
 						{
 							"heading": "Données",
@@ -11588,10 +11743,10 @@
 			},
 			"changelog": [
 				{
-					"version": "Unreleased",
+					"version": "0.1.0",
 					"date": null,
 					"entries": [
-						"Created from the updater folders of the app tree; the update windows and menus stay in the app."
+						"First version: the version ordering and the update-check schedule, with type declarations."
 					]
 				}
 			],
@@ -11815,7 +11970,7 @@
 			"group": null,
 			"parent": null,
 			"dir": "apps/lab",
-			"description": "The layout workshop of the app window and of the site's /lab page: it assembles the editor, keyviz, the analyzer and the optimizer into the editor page and the try-a-layout page.",
+			"description": "The layout workshop of the app window and of the site's /lab page. It assembles the editor, keyviz, the analyzer and the optimizer into the editor page and the try-a-layout page.",
 			"version": "0.0.0",
 			"published": false,
 			"install": {
@@ -12144,6 +12299,69 @@
 				"style": "app",
 				"items": []
 			}
+		}
+	],
+	"recipes": [
+		{
+			"name": "add-a-language",
+			"source": "docs/howto/add-a-language.md",
+			"title": "Add a language",
+			"summary": "The interface text lives once, in the `@ergopti/i18n` package; the drivers\nread a generated mount of it. Never edit the mount. The example below adds\nFinnish, `fi`.\n\n1. Add the code to the `order` array of\n   `packages/services/i18n/catalog/common/locale_order.json`, the one list of\n   locales. Add it at the same place to the `enum_values` of the typography\n   language in `apps/ergoptia/src/_shared/settings/data/features/manifest.toml`,\n   which offers every interface language in that order.\n2. Give it its native name and flag emoji in\n   `packages/services/i18n/catalog/common/locale_names.json`. A right-to-left\n   script is detected from the native name, so nothing else marks the\n   direction.\n3. Create `packages/services/i18n/locales/<code>.json` from `en.json`, the\n   canonical key set, and translate every value. `npm run new:locale-key`\n   adds a key to every locale at once later on.\n4. Translate the texts that live beside their data, one entry per language:\n   - the descriptions of the hotstring packs, in\n     `packages/features/hotstrings/catalog/common/catalogue/`,\n     `packages/features/hotstrings/catalog/languages/` and\n     `packages/layout/layouts/catalog/common/ergopti/hotstrings/`;\n   - the quotes, dash and example of\n     `packages/features/hotstrings/catalog/common/typography.json`;\n   - the screen reading language of\n     `apps/ergoptia/src/_shared/shortcuts/data/ocr_languages.json`.\n5. Draw the flag: add a builder to `REGISTRY` in\n   `tools/locale/generate_flags.py`, then run\n   `python tools/locale/generate_flags.py` (it needs Pillow) to write the PNG\n   and BMP icons. Commit the new flag only: another Pillow version can redraw\n   the others by a few pixels.\n6. Add the code to the Linux menu flag outputs listed in\n   `tools/build/generators.cjs`. Then run `npm run gen`, which regenerates the\n   mount, the Windows and macOS locale tables and the flag icons. It stops with\n   the name of any text step 4 left out.\n7. List what is still untranslated with `npm run i18n:missing -- --locale <code>`.\n8. Run the gates: `npm run test:locale-order`, `npm run test:locale-names`,\n   `npm run gen:check` and `node ./tools/test/verify-change.cjs`. Some driver\n   tests state the number of languages on purpose, so that none disappears\n   unseen: raise that number where the gate names it.",
+			"sections": []
+		},
+		{
+			"name": "add-a-layout",
+			"source": "docs/howto/add-a-layout.md",
+			"title": "Add a layout",
+			"summary": "The layouts the apps download live in the `@ergopti/layouts` catalog.\n\n1. Copy `packages/layout/layouts/catalog/common/ergol/` to\n   `packages/layout/layouts/catalog/common/<id>/` and replace its\n   `<id>.keylayout`, `meta.toml` and `manifest.toml`. The `id` of\n   `manifest.toml` is the folder's name, and the `name` inside the\n   `.keylayout` is one no other layout declares, since the systems list the\n   layout under it. The allowed `meta.toml`\n   keys are listed in `packages/layout/layouts/catalog/common/README.md`; a\n   layout under another licence than MIT carries its `LICENSE` file.\n2. Optionally add its source, `sources/<id>.toml`, in the format of\n   `packages/layout/format/schema/layout-source-format.md`, and rebuild the\n   `.keylayout` from it with `node tools/layout-source.cjs`.\n3. Regenerate the registry index with `npm run build:layouts-index`; the\n   index is generated, never edited. Then run `npm run gen`: the analyser,\n   the web emulation and the site read the index.\n4. Run the gates: `npm run test:layouts-registry`,\n   `npm test --workspace @ergopti/layouts` and, with a source,\n   `npm run test:layout-sources`.\n\nImporting third-party layouts into the analyser's library is another task:\nthe `tools/build/import-*-layouts.cjs` scripts re-encode them, then\n`npm run codegen:layout-analysis-data:js` rebuilds the library. The Ergopti\nWindows keyboard DLL has its own recipe in\n[Windows keyboard layout](../../packages/layout/generator/docs/windows-keyboard-layout.md).\n\nA new version of Ergopti is also written again for the Linux keyboard database:\nrun `packages/layout/generator/src/linux/xkb_generation/upstream_variant.py`, then follow\n[Proposing Ergopti to xkeyboard-config](../../packages/layout/generator/docs/xkeyboard-config/README.md).",
+			"sections": []
+		},
+		{
+			"name": "change-a-format",
+			"source": "docs/howto/change-a-format.md",
+			"title": "Change a data format",
+			"summary": "A format is the set of fields a file may hold: the Ergopti layout source, and\nevery catalog a package ships. Each one has a version in\n`manifest/formats.json`, and `manifest/format-shapes.json` records the fields of\nthat version with the types they hold. A reader and its files do not always\ntravel together: a published package, an app of last month or a file somebody\nkept can meet the other half later. So a format changes by these rules.",
+			"sections": [
+				{
+					"heading": "Which change needs what",
+					"markdown": "| Change                                         | What it needs                                   |\n| ---------------------------------------------- | ----------------------------------------------- |\n| Add a field a reader may ignore                | Record the shape                                |\n| Remove or rename a field                       | The next version and its migration              |\n| Give a field a new type                        | The next version and its migration              |\n| Change what a value means, its unit or default | The next version and its migration              |\n| Make a field of every record optional          | The next version, unless every reader allows it |\n| Add an entry to a table keyed by data          | Nothing                                         |\n\nThe gate sees fields and types. It cannot see a new meaning, nor a field that\nsome records stopped carrying: those two rows are yours to judge."
+				},
+				{
+					"heading": "Steps",
+					"markdown": "1. Change the files and their readers in one commit. A reader accepts an unknown\n   field without failing, unless its format says that it is strict.\n2. A change that breaks a reader raises `version` in `manifest/formats.json`,\n   and in the files when the entry has a `field`. Write under `migrations`, by\n   the new version, what a reader does with a file of the version before.\n3. A format with `user_kept` is one people save and exchange. Its reader keeps\n   reading every version it ever wrote: it migrates the document in memory, one\n   version at a time, and writes the newest one at the next save. A reader that\n   meets a newer version refuses it and says to update the app. It never guesses,\n   and never overwrites the file.\n4. A catalog of a published package follows the package's own version: a new\n   version of the format is a major change of the package\n   ([Publish a package](publish-a-package.md)).\n5. Record the shape. The command refuses a change that breaks a reader while its\n   version has not moved:\n\n   ```sh\n   npm run formats:record\n   ```"
+				},
+				{
+					"heading": "Add a format",
+					"markdown": "Add an entry to `manifest/formats.json`, then record it. A file no entry covers\nturns the gate red. Name in `data_keys` the tables whose keys are data (a\nlanguage, an id), so that a new entry is not read as a new field. A file in\nanother tool's format, or only read by the tests, goes under `unversioned` with\nits reason."
+				},
+				{
+					"heading": "Check",
+					"markdown": "```sh\nnpm run test:format-versions\n```"
+				}
+			]
+		},
+		{
+			"name": "publish-a-package",
+			"source": "docs/howto/publish-a-package.md",
+			"title": "Publish a package",
+			"summary": "Packages are released from CI by trusted publishing, with provenance and the\nrepository licence inside; no token is stored. The details live in\n[CI and releases](../tooling/ci-and-releases.md#package-publication).\n\n1. Create the module with `npm run new:module -- <group>/<name> \"<description>\"`.\n   It starts `private`, so nothing is published by accident.\n2. To make it public, remove `\"private\": true` from its `package.json` (the\n   last commit, just before [its first version](#the-first-version-of-a-package)) and\n   give it a SemVer `version`, a `license`, `\"README.md\"` in `files` and\n   `publishConfig` with `access: \"public\"` and `provenance: true`. A PyPI\n   package needs a `pyproject.toml` with its name, its SemVer version and its files\n   (`[tool.ergopti.files]`, see `tools/ci/pack-python.cjs`), without\n   the `Private :: Do Not Upload` classifier.\n3. Once per package, the maintainer links the trusted publisher: the\n   `@ergopti` npm organisation with this repository and\n   `.github/workflows/publish-packages.yml`, or a PyPI pending publisher with\n   the `pypi` environment.\n4. Preview what would be released with `npm run ci:package-publication-plan`\n   and run `npm run test:package-publication`.\n5. Release it: once a new version reaches `main`, `publish-packages.yml`\n   publishes every package whose version npm or PyPI does not have yet.",
+			"sections": [
+				{
+					"heading": "Tell users what changed",
+					"markdown": "A change to a file a published package ships comes with a changeset, in the same\ncommit. `npm run test:package-changesets`, part of every push, refuses one without.\n\n1. `npm run changeset`: pick the package, say whether the change is a patch, a minor\n   or a major one, and describe it in one or two sentences for its users.\n2. Commit the `.changeset/*.md` file it wrote with the change.\n3. When it is time to release, `npm run version:packages` turns every waiting\n   changeset into a new version and a `CHANGELOG.md` entry, and moves the packages\n   that depend on it. Review and commit the result; it is published from `main`.\n\nA change that breaks a program written against the released version needs a major\nchangeset. `npm run test:package-api`, part of every push, packs the released version\nagain from Git, compares the types of both and names what is gone or no longer fits;\nthe workflow asks again before it publishes. The same check refuses `any` in the public\nAPI of a prepared package: it hides such changes, so give the name a type in its JSDoc.\n\nA private package needs none: its first publication sets its version. Until\n`packages/features/hotstrings-web` is a workspace of the root `package.json`, the tool\ndoes not see it: bump its version and write its `CHANGELOG.md` entry by hand."
+				},
+				{
+					"heading": "The first version of a package",
+					"markdown": "npm accepts a trusted publisher only on a package that exists, so the maintainer\npublishes each first version from their own account, with two-factor\nauthentication and no token. The commit that removes `\"private\": true` must be on\n`dev`. Should it reach `main` first, nothing breaks: the workflow leaves out a package\nnpm does not know, with a notice, and exits without an error.\n\n1. In a new folder, take that exact commit and the pinned tools:\n\n   ```sh\n   git clone https://github.com/adrienm7/ergopti ergopti-npm\n   cd ergopti-npm\n   git checkout <commit>\n   npm ci --ignore-scripts\n   ```\n\n2. npm shows the address of the account that publishes to everyone: give the\n   account one that may be public. Sign in, then check the account and the list.\n   The last command names the packages about to be published, and nothing else:\n\n   ```sh\n   npm login\n   npm org ls ergopti\n   npm run ci:package-publication-plan\n   ```\n\n3. Build the packages. Each command prints the file it wrote:\n\n   ```sh\n   node tools/ci/pack-package.cjs packages/layout/keyviz ../npm\n   node tools/ci/pack-package.cjs packages/features/tap-hold ../npm\n   node tools/ci/pack-package.cjs packages/features/hotstrings-web ../npm\n   node tools/ci/pack-package.cjs packages/layout/layouts ../npm\n   node tools/ci/pack-package.cjs packages/analysis/analyzer ../npm\n   ```\n\n4. Rehearse: the same commands with `--dry-run` send nothing. Then publish, one at a\n   time, keyviz first because layouts needs it. npm asks for the second factor in\n   the browser. Provenance is off for this version alone: only CI can sign it.\n\n   ```sh\n   npm publish ../npm/ergopti-keyviz-0.1.0.tgz --access public --provenance=false\n   npm publish ../npm/ergopti-tap-hold-0.1.0.tgz --access public --provenance=false\n   npm publish ../npm/ergopti-hotstrings-web-0.1.0.tgz --access public --provenance=false\n   npm publish ../npm/ergopti-layouts-0.1.0.tgz --access public --provenance=false\n   npm publish ../npm/ergopti-analyzer-0.1.0.tgz --access public --provenance=false\n   ```\n\n5. Check: `npm view @ergopti/keyviz` shows version 0.1.0 and its README, and the same\n   for the other four.\n6. Just before the next version of a package, and not earlier because npm drops an\n   unused link after two days: on npmjs.com, package settings, « Trusted publisher »,\n   GitHub Actions, owner `adrienm7`, repository `ergopti`, workflow\n   `publish-packages.yml`. Then choose « Require two-factor authentication and\n   disallow tokens » under « Publishing access »."
+				}
+			]
+		},
+		{
+			"name": "debug-a-windows-keyboard-stall",
+			"source": "docs/howto/debug-a-windows-keyboard-stall.md",
+			"title": "Debug a Windows keyboard stall",
+			"summary": "Windows silently removes a low-level keyboard hook whose callback runs longer\nthan its `LowLevelHooksTimeout`: keys then stop answering or lag until the hook\nis back. The driver's guard,\n`apps/ergoptia/src/windows/platform/input/keyboard_hook_guard.ahk`, reinstalls it\nwhile the keyboard is idle and runs a stall watchdog.\n\n1. Open the logs, under `%LOCALAPPDATA%` in the folder that\n   `apps/ergoptia/src/_shared/core/fs/data/paths/app_dirs.toml` names\n   (`[logs.windows]`).\n2. Search for `[HotPath] Keyboard hook stall`: the line names the culprit.\n   `Main thread busy` only means late timers behind a thread that still\n   pumps messages, not a stall.\n3. Collect a field report with\n   `powershell -ExecutionPolicy Bypass -File tools/dev/collect-windows-field-report.ps1`\n   (`-LogsDir` when the logs moved). It scrubs the logs, records the other\n   remappers, the CPU per driver and any second driver, and writes its\n   analysis beside them. `python3 tools/dev/field-todo-summary.py --os windows --report <folder>`\n   gives the verdict per field point.\n4. Reproduce: suspend the driver process in Process Explorer while typing;\n   the watchdog must log the stall and the hook must come back.\n5. Tune only through `apps/ergoptia/src/_shared/core/timing/data/constants.toml`\n   (`[adapters]`, the `keyboard_hook_*` intervals), never with a literal.\n6. A fix that adds a long synchronous path must serve the hook as the menu\n   renderer does (`KeyboardHookGuard_ServeHook`). The background is in\n   [Windows and AutoHotkey](../../apps/ergoptia/docs/memory/windows-ahk.md) and the live checks in\n   [Windows maintainer checks](../../apps/ergoptia/docs/tooling/windows-maintainer-checks.md).",
+			"sections": []
 		}
 	],
 	"modules": [
@@ -19267,15 +19485,15 @@
 					}
 				},
 				{
-					"path": "metrics.encrypt",
-					"id": "encrypt",
+					"path": "metrics.never_clear",
+					"id": "never_clear",
 					"family": "setting",
 					"type": "boolean",
 					"default": false,
 					"recommended": false,
 					"active_by_default": false,
-					"label": "Encrypt typed text (it can no longer be read back; only totals stay)",
-					"label_key": "menu.metrics.encrypt_toggle",
+					"label": "Never write the typed text in clear",
+					"label_key": "menu.metrics.never_clear",
 					"platforms": {
 						"windows": {
 							"available": true,
@@ -22635,6 +22853,44 @@
 					"active_by_default": false,
 					"label": null,
 					"label_key": "menu.layout.ergopti_alt_gr",
+					"platforms": {
+						"windows": {
+							"available": true,
+							"reason": null
+						},
+						"macos": {
+							"available": true,
+							"reason": null
+						},
+						"linux": {
+							"available": true,
+							"reason": null
+						}
+					},
+					"requires": {
+						"macos": [],
+						"linux": [
+							"evdev",
+							"uinput"
+						],
+						"windows": []
+					}
+				},
+				{
+					"path": "layout.shortcut_layout",
+					"id": "shortcut_layout",
+					"family": "setting",
+					"type": "enum",
+					"default": "own",
+					"recommended": "own",
+					"enum_values": [
+						"own",
+						"azerty",
+						"qwerty"
+					],
+					"active_by_default": false,
+					"label": "Shortcut layout",
+					"label_key": "menu.layout.shortcut_layout",
 					"platforms": {
 						"windows": {
 							"available": true,
@@ -34880,7 +35136,7 @@
 			"question",
 			"colon"
 		],
-		"total": 8145,
+		"total": 8156,
 		"families": [
 			{
 				"id": "autocorrection",
@@ -36120,7 +36376,7 @@
 				"languages": [
 					"fr"
 				],
-				"count": 2176,
+				"count": 2187,
 				"sections": [
 					{
 						"id": "french_autocorrection.circumflex",
@@ -36426,7 +36682,7 @@
 						"language": "fr",
 						"label": "Elisions with a typographic apostrophe: l' = l’, ju' = jusqu’, …",
 						"priority": 10,
-						"count": 10,
+						"count": 18,
 						"examples": [
 							{
 								"trigger": "c'",
@@ -36682,7 +36938,7 @@
 						"language": "fr",
 						"label": "Apostrophe acts as a hyphen: ai’je = ai-je, a’t’il = a-t-il, …",
 						"priority": 10,
-						"count": 22,
+						"count": 25,
 						"examples": [
 							{
 								"trigger": "a't",
@@ -36701,11 +36957,11 @@
 								"output": "a-t-o"
 							},
 							{
-								"trigger": "a-t’e",
+								"trigger": "a-t'e",
 								"output": "a-t-e"
 							},
 							{
-								"trigger": "a-t’i",
+								"trigger": "a-t'i",
 								"output": "a-t-i"
 							}
 						]
@@ -42377,8 +42633,6 @@
 					],
 					"they_do_better": [
 						"One cross-platform config format for layers and tap-hold.",
-						"Supports home-row mods on letter keys.",
-						"Has opposite-hand and prior-idle rules.",
 						"Has an online simulator to test a configuration.",
 						"Reloads its configuration live.",
 						"One plain-text configuration describes firmware-grade behaviour (layers, tap-hold, chords, macros, leader keys) on all three systems.",
@@ -42519,9 +42773,9 @@
 						},
 						{
 							"key": "prior-idle",
-							"support": "no",
-							"fact": "There is no prior-idle condition without user-managed variables.",
-							"source": "https://gregorias.github.io/posts/home-row-mods-karabiner-elements",
+							"support": "partial",
+							"fact": "No built-in setting; since expression conditions, a rule can compare the time with a variable that every typing key sets.",
+							"source": "https://karabiner-elements.pqrs.org/docs/json/complex-modifications-manipulator-definition/conditions/expression/",
 							"version": "Karabiner-Elements 17.0.0",
 							"checked": "2026-12-21"
 						},
@@ -43510,8 +43764,6 @@
 						}
 					],
 					"they_do_better": [
-						"Supports home-row mods on letter keys through lettermod.",
-						"Has a prior-idle rule.",
 						"Works on X11, Wayland and the console with very little overhead.",
 						"A short INI-like file is enough for layers, overloads and chords."
 					],
@@ -44436,7 +44688,6 @@
 						}
 					],
 					"they_do_better": [
-						"Supports home-row mods on letter keys.",
 						"QMK-style layers and multi-tap buttons from a single config language on every system.",
 						"MIT licence and a long track record."
 					],
@@ -46653,9 +46904,6 @@
 					],
 					"they_do_better": [
 						"Mature tap-hold tuning (Permissive Hold, Chordal Hold) on the keyboard itself.",
-						"Supports home-row mods on letter keys.",
-						"Has an opposite-hand rule (Chordal Hold).",
-						"Has a prior-idle rule (Flow Tap) so a key struck mid-word is always a tap.",
 						"Lets a tap then a hold repeat the tap key.",
 						"Sends the modifier speculatively for mod-click.",
 						"Offers a leader key, tap dance and a one-shot tap toggle.",
@@ -49216,9 +49464,6 @@
 						}
 					],
 					"they_do_better": [
-						"Supports home-row mods on letter keys.",
-						"Has an opposite-hand rule through positional hold-tap.",
-						"Has a prior-idle rule.",
 						"Lets a tap then a hold repeat the tap key.",
 						"Offers tap dance.",
 						"Shows a diagram comparing its flavours against the term.",
@@ -49239,17 +49484,18 @@
 			"description": "Tap-holds and a navigation layer inside Ergoptia, our own app.",
 			"strengths": [
 				"Works with any keyboard, and is set from a menu.",
+				"Letters of the home row can be Ctrl or Shift when held, with a rule for each hand.",
 				"On macOS and Linux, any key of one chosen keyboard can do something else, letters included.",
 				"The same settings on Windows, macOS and Linux, free and open source.",
 				"Text expansion, corrections and typing statistics come in the same app."
 			],
 			"weaknesses": [
-				"On all keyboards at once, only the keys around the letters can change.",
+				"On all keyboards at once, a letter can only hold a modifier.",
 				"On Windows, one keyboard cannot have settings of its own.",
 				"One navigation layer, where other tools allow as many as needed.",
 				"A tap-hold cannot differ from one application to another."
 			],
-			"best_for": "Better use of the thumbs and of Caps Lock, without writing a file.",
+			"best_for": "Better use of the thumbs, of Caps Lock and of the home row, without writing a file.",
 			"features": [
 				{
 					"key": "key-remapping",
@@ -49261,7 +49507,15 @@
 				},
 				{
 					"key": "home-row-mods",
-					"support": "partial"
+					"support": "yes"
+				},
+				{
+					"key": "opposite-hand",
+					"support": "yes"
+				},
+				{
+					"key": "prior-idle",
+					"support": "yes"
 				},
 				{
 					"key": "layers",
@@ -49611,7 +49865,7 @@
 			"Beeftext 16.0 (git tag)": "Beeftext 16.0 (tag git)",
 			"Beeftext wiki": "Wiki de Beeftext",
 			"Beginner-friendly course with certificates and classroom integration.": "Un cours facile à suivre pour débuter, avec des certificats et des outils pour la classe.",
-			"Better use of the thumbs and of Caps Lock, without writing a file.": "Mieux utiliser les pouces et Verr. Maj, sans écrire de fichier.",
+			"Better use of the thumbs, of Caps Lock and of the home row, without writing a file.": "Mieux utiliser les pouces, Verr. Maj et la rangée de repos, sans écrire de fichier.",
 			"BetterTouchTool 6.1247": "BetterTouchTool 6.1247",
 			"Beyond simple swaps, a rule is written as JSON.": "Au-delà des simples échanges, une règle s’écrit en JSON.",
 			"Both keep the left-hand shortcuts, but Colemak does it by staying close to QWERTY.": "Les deux gardent les raccourcis de la main gauche, mais Colemak y arrive en restant proche du QWERTY.",
@@ -49848,17 +50102,12 @@
 			"Hands Down is English first, while Ergopti is French first.": "Hands Down est d’abord pour l’anglais, alors qu’Ergopti est d’abord pour le français.",
 			"Hands Down's full benefit needs programmable firmware, while Ergopti works as an OS-level layout.": "Pour en profiter pleinement, Hands Down demande un micrologiciel programmable, alors qu’Ergopti s’installe dans le système.",
 			"Has a free plan.": "Propose une formule gratuite.",
-			"Has a prior-idle rule (Flow Tap) so a key struck mid-word is always a tap.": "A une règle de pause préalable (Flow Tap) : une touche pressée en plein mot est toujours un appui bref.",
-			"Has a prior-idle rule.": "A une règle de pause préalable.",
 			"Has a search bar to pick a snippet by name.": "A une barre de recherche pour choisir un extrait par son nom.",
 			"Has a snippet search UI.": "A une fenêtre de recherche des extraits.",
 			"Has a snippet search hotkey.": "A un raccourci pour chercher un extrait.",
 			"Has a snippet search window.": "A une fenêtre pour chercher un extrait.",
 			"Has an online simulator to test a configuration.": "A un simulateur en ligne pour essayer une configuration.",
-			"Has an opposite-hand rule (Chordal Hold).": "A une règle de la main opposée (Chordal Hold).",
-			"Has an opposite-hand rule through positional hold-tap.": "A une règle de la main opposée, selon la position des touches.",
 			"Has an opposite-shift drill.": "A un exercice sur l’usage du Maj de l’autre main.",
-			"Has opposite-hand and prior-idle rules.": "A les règles de la main opposée et de la pause préalable.",
 			"Has texts of code as well as prose, French included.": "Propose des textes de code en plus de la prose, dont du français.",
 			"Historical Firefox lack of support": "Absence de prise en charge, autrefois, dans Firefox",
 			"History": "Histoire",
@@ -50005,6 +50254,7 @@
 			"Letters and digits stay in place, so switching costs almost nothing; built into Windows 11 and Linux.": "Les lettres et les chiffres restent en place : en changer ne coûte presque rien ; présent d’origine dans Windows 11 et Linux.",
 			"Letters can be Shift or Ctrl when held, with rules for each hand.": "Une lettre maintenue peut devenir Maj ou Ctrl, avec des règles pour chaque main.",
 			"Letters can be Shift or Ctrl when held, with rules for fast typing.": "Une lettre maintenue peut devenir Maj ou Ctrl, avec des règles pour la frappe rapide.",
+			"Letters of the home row can be Ctrl or Shift when held, with a rule for each hand.": "Une lettre de la rangée de repos maintenue peut devenir Ctrl ou Maj, avec une règle pour chaque main.",
 			"Letters only, without a window; no license is stated.": "Lettres uniquement, sans fenêtre ; aucune licence n’est indiquée.",
 			"Letters that are Shift or Ctrl when held need many rules written by hand.": "Pour qu’une lettre maintenue devienne Maj ou Ctrl, il faut écrire beaucoup de règles à la main.",
 			"Licensed CC BY-NC-SA 4.0; the latest code archive dates from 2015.": "Sous licence CC BY-NC-SA 4.0 ; la dernière archive du code date de 2015.",
@@ -50113,7 +50363,7 @@
 			"On Windows, Win+L locks before its hook can act, and the issue was closed as not planned.": "Sur Windows, Win+L verrouille la session avant que Kanata puisse agir ; le problème signalé a été fermé, sans correction prévue.",
 			"On Windows, nothing expands inside a word.": "Sur Windows, rien n’est remplacé à l’intérieur d’un mot.",
 			"On Windows, one keyboard cannot have settings of its own.": "Sur Windows, un clavier ne peut pas avoir ses propres réglages.",
-			"On all keyboards at once, only the keys around the letters can change.": "Pour tous les claviers à la fois, seules les touches autour des lettres peuvent changer.",
+			"On all keyboards at once, a letter can only hold a modifier.": "Pour tous les claviers à la fois, une lettre ne peut que devenir un modificateur.",
 			"On macOS and Linux, any key of one chosen keyboard can do something else, letters included.": "Sur macOS et Linux, toutes les touches d’un clavier choisi peuvent changer, lettres comprises.",
 			"On the same MonkeyRacer text Colemak scores 1.53% SFB in cmini and 1.20% in genkey because of the denominator; a regression test must pin the tool commit, the corpus hash, the fingering and the denominator.": "Sur le même texte de MonkeyRacer, Colemak obtient 1,53 % de SFB dans cmini et 1,20 % dans genkey, à cause du dénominateur. Un test de non-régression doit fixer le commit de l’outil, l’empreinte du corpus, le doigté et le dénominateur.",
 			"One YAML config and a public package hub (Espanso Hub) for sharing snippet sets.": "Une configuration YAML et une bibliothèque publique de paquets (Espanso Hub) pour partager ses extraits.",
@@ -50277,8 +50527,6 @@
 			"Studies partial changes to QWERTY as well as full layouts.": "Étudie des changements partiels de QWERTY autant que des dispositions complètes.",
 			"Suggests the swaps that improve a given layout.": "Propose les échanges de touches qui améliorent une disposition donnée.",
 			"Summary of the user manual and release notes": "Résumé du mode d’emploi et des notes de version",
-			"Supports home-row mods on letter keys through lettermod.": "Accepte les modificateurs sur les lettres de la rangée de repos, avec lettermod.",
-			"Supports home-row mods on letter keys.": "Accepte les modificateurs sur les lettres de la rangée de repos.",
 			"Supports regex abbreviations on Mac.": "Accepte les abréviations en expressions régulières sur Mac.",
 			"Supports regex triggers.": "Accepte des déclencheurs écrits en expressions régulières.",
 			"Swapping a few keys on Windows, without a file.": "Échanger quelques touches sur Windows, sans fichier.",
@@ -50461,7 +50709,7 @@
 		}
 	},
 	"counts": {
-		"hotstrings": 8145,
+		"hotstrings": 8156,
 		"hotstring_sections": 80,
 		"hotstring_families": 10,
 		"actions": 334,
@@ -50470,11 +50718,11 @@
 			"macos": 299,
 			"linux": 280
 		},
-		"settings": 406,
+		"settings": 407,
 		"settings_per_os": {
-			"windows": 293,
-			"macos": 369,
-			"linux": 349
+			"windows": 294,
+			"macos": 370,
+			"linux": 350
 		},
 		"settings_modules": 42,
 		"layouts": 7,
@@ -50506,10 +50754,10 @@
 			"fr"
 		],
 		"tests": {
-			"js_checks": 989,
-			"windows_ahk_files": 2112,
-			"macos_lua_files": 2504,
-			"linux_lua_files": 1159,
+			"js_checks": 1004,
+			"windows_ahk_files": 2115,
+			"macos_lua_files": 2518,
+			"linux_lua_files": 1167,
 			"shared_lua_files": 2
 		}
 	},

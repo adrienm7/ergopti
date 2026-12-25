@@ -520,6 +520,46 @@
 			"cmd": "node",
 			"args": ["tools/test/test-dev-site-publication.cjs"],
 			"repro": "npm run test:dev-site-publication"
+		},
+		{
+			"id": "remap-runtime-run-admission",
+			"ordinal": 982,
+			"name": "the remap runtime is published only from a build whose required jobs succeeded, each read by its name",
+			"cmd": "node",
+			"args": ["tools/test/test-remap-runtime-run-admission.cjs"],
+			"repro": "npm run test:remap-runtime-run-admission"
+		},
+		{
+			"id": "package-api",
+			"ordinal": 983,
+			"name": "packages type their whole public API and break it only in a major version",
+			"cmd": "node",
+			"args": ["tools/test/test-package-api.cjs"],
+			"repro": "npm run test:package-api"
+		},
+		{
+			"id": "package-units",
+			"ordinal": 984,
+			"name": "the packages npm receives pass their own unit tests",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": [
+				"--test",
+				"packages/analysis/corpus/tests/common/unit/*.test.js",
+				"packages/features/ergotype-engine/tests/common/unit/*.test.js",
+				"packages/layout/format/tests/common/unit/*.test.cjs",
+				"packages/layout/generator/tests/common/unit/*.test.cjs",
+				"packages/services/ai/tests/common/integration/*.test.js",
+				"packages/services/i18n/tests/common/unit/*.test.js"
+			],
+			"repro": "npm run test:package-units"
+		},
+		{
+			"id": "package-python",
+			"ordinal": 985,
+			"name": "the Python package runs on its own and converts as the repository does",
+			"cmd": "node",
+			"args": ["tools/test/test-package-python.cjs"],
+			"repro": "npm run test:package-python"
 		}
 	]
 }

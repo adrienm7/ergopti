@@ -43,8 +43,7 @@ pages:
   - ergotype
 ---
 
-Des heures de clavier chaque jour, et le résultat du test n’a pas bougé depuis un an. C’est le cas de presque tout le
-monde, et cela s’explique assez bien.
+Des heures de clavier chaque jour, et le résultat du test n’a pas bougé depuis un an. Le cas est courant, et il s’explique assez bien.
 
 ## Pourquoi l’habitude ne suffit-elle pas ?
 
@@ -63,17 +62,16 @@ automatiques avant que les plus grands se mettent en place.
 
 Une étude publiée en 2018 a porté sur 168 000 personnes. En voici les 10 % les plus rapides et les 10 % les plus lents.
 
-| En moyenne                                          | Les plus rapides | Les plus lents |
-| --------------------------------------------------- | ---------------- | -------------- |
-| Vitesse, en mots par minute                         | 90               | 21             |
-| Touches enfoncées avant d’avoir relâché la dernière | 50 %             | 8 %            |
-| Doigts utilisés, selon les participants             | 8,4              | 5,3            |
+| En moyenne                                            | Les plus rapides | Les plus lents |
+| ----------------------------------------------------- | ---------------- | -------------- |
+| Vitesse, en mots par minute                           | 90               | 21             |
+| Touches enfoncées avant d’avoir relâché la précédente | 50 %             | 8 %            |
+| Doigts utilisés, selon les participants               | 8,4              | 5,3            |
 
 La deuxième ligne est la plus parlante. Les plus rapides **chevauchent** leurs frappes : la touche suivante part avant
 que la précédente soit remontée. Il faut pour cela savoir ce qui vient, donc lire quelques lettres en avance.
 
-Le nombre de doigts compte moins qu’il n’y paraît. Dans une étude plus petite, qui suivait les mains avec des caméras en 2016, des personnes sans méthode
-apprise allaient aussi vite que d’autres, formées aux dix doigts. Deux choses allaient avec la vitesse : un doigt
+Le nombre de doigts compte moins qu’il n’y paraît. Dans une étude plus petite, qui suivait les mains avec des caméras en 2016, des personnes qui avaient appris seules allaient aussi vite que d’autres, formées aux dix doigts. Deux choses allaient avec la vitesse : un doigt
 toujours le même pour chaque touche, et des mains qui bougent peu.
 
 ## Quelle habitude travailler en premier ?

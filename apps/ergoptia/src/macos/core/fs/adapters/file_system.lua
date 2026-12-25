@@ -1381,7 +1381,10 @@ function M.create_if_absent(path, content)
 	end
 	if cleanup_completed ~= true then
 		result_detail = cleanup_err or "prior staging cleanup remains pending"
-		if created ~= true or status ~= "created" then
+		if not call_ok then
+			-- The raised error is the answer; the retained stage only completes it.
+			created = tostring(created) .. "; " .. result_detail
+		elseif created ~= true or status ~= "created" then
 			created = false
 			status = "error"
 		end
@@ -2226,8 +2229,10 @@ local function write_atomic(path, content, expected_source, on_error, admission,
 
 		if type(expected_source) == "table" then
 			local current, current_status, current_detail = M.read_with_status(path, on_error)
+			-- Two failed reads are equal states but prove nothing: replacing the file
+			-- then would lose bytes nobody has seen.
 			local source_unchanged = current_status == expected_source.status
-				and (current_status ~= "ok" or current == expected_source.content)
+				and (current_status == "absent" or current_status == "ok" and current == expected_source.content)
 			if not source_unchanged then
 				local reason = tostring(current_detail or current_status or "source changed before publication")
 				report("publication", "error",

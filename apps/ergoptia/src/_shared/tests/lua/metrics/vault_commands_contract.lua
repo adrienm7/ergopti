@@ -13,11 +13,11 @@ local M = {}
 local Quick = require("tests.lua.metrics.vault_quick")
 
 -- Set by register().
-local helpers, env, Commands, Keyring, digest
+local helpers, env, Commands, Keeper, Keyring, digest
 
 --- One computer over a possibly shared folder.
 local function desk(folder, answers)
-	local self = { shown = {}, log = {}, clipboard = nil, codes = {}, opened = 0, sealed = true, runs = {}, own = {} }
+	local self = { shown = {}, log = {}, clipboard = nil, codes = {}, opened = 0, sealed = true, runs = {}, own = {}, reminders = 0, now = 0 }
 	answers = answers or {}
 	self.answers = answers
 	self.keyring = Keyring.new({
@@ -30,16 +30,27 @@ local function desk(folder, answers)
 	})
 	self.keyring.load()
 	local function show(_, body) self.shown[#self.shown + 1] = body end
+	self.keeper = Keeper.new({
+		keyring = function() return self.keyring end, wanted = function() return true end,
+		provision = function(on_done) on_done(answers.provision ~= false, "no-store") end,
+		reload = function(on_done) on_done(self.keyring.load()) end,
+		opened = function() self.opened = self.opened + 1 end, remind = function() self.reminders = self.reminders + 1 end,
+		read_mark = function() return self.own.mark end, write_mark = function(id) self.own.mark = id return true end,
+		now_ms = function() return self.now end, retry_ms = 1000,
+		log = function(message) self.log[#self.log + 1] = message end,
+	})
 	self.commands = Commands.new({
 		text = function(key) return key .. (key == "dialog.metrics.vault_code" and " {1}" or "") end,
 		keyring = function() return self.keyring end,
 		provision = function(on_done) on_done(answers.provision ~= false, "no-store") end,
 		opened = function() self.opened = self.opened + 1 end,
 		is_sealed = function() return self.sealed end,
+		is_sealing = function() return self.former == true end,
 		confirm = function(_, body, on_answer) show(nil, body) on_answer(answers.confirm == true) end,
-		show_code = function(_, body, _, on_copy)
+		show_code = function(_, body, _, on_copy, on_closed)
 			self.codes[#self.codes + 1] = body:match("(%S+)$")
 			if answers.copy then on_copy() end
+			on_closed()
 		end,
 		copy = function(text) self.clipboard = text end,
 		ask = function(_, body, on_answer) show(nil, body) on_answer(answers.code) end,
@@ -47,6 +58,7 @@ local function desk(folder, answers)
 		choose_save = function(_, name, on_answer) self.name = name on_answer(answers.path) end,
 		choose_open = function(_, on_answer) on_answer(answers.path) end,
 		choose_folder = function(_, on_answer) on_answer(answers.path) end,
+		keeper = self.keeper,
 		jobs = {
 			export = function(path, on_done) self.runs[#self.runs + 1] = "export " .. path on_done(answers.count, answers.reason) end,
 			open = function(path) self.runs[#self.runs + 1] = "open " .. path return answers.file, answers.reason end,
@@ -71,24 +83,33 @@ end
 
 --- Recovery codes.
 local function code_cases()
-	it("creates the vault once asked, and shows its code in one dialog only", function()
+	it("shows a code in one dialog only, and remembers that it was noted", function()
 		local folder = {}
 		local first = desk(folder, { confirm = false })
-		first.commands.show_code()
-		helpers.assert_eq(first.keyring.state(), "absent", "a refused question creates nothing")
-		first.answers.confirm = true
 		first.commands.show_code()
 		helpers.assert_eq(first.keyring.state(), "unlocked")
 		helpers.assert_eq(first.opened, 1, "the stored rows are sealed")
 		helpers.assert_eq(#first.codes, 1)
+		helpers.assert_eq(first.commands.notice(), "code", "it was not noted")
 		helpers.assert_nil(first.clipboard, "nothing reaches the clipboard unasked")
+		first.answers.confirm = true
+		first.commands.answer_notice()
+		helpers.assert_eq(#first.codes, 2, "nobody held the first code: no question before the second")
+		helpers.assert_nil(first.commands.notice(), "it is noted")
 		for _, line in ipairs(first.log) do
-			helpers.assert_nil(line:find(first.codes[1], 1, true), "the code is never logged")
+			for _, code in ipairs(first.codes) do
+				helpers.assert_nil(line:find(code, 1, true), "the code is never logged")
+			end
 		end
-		local second = desk(folder, { code = first.codes[1] })
-		second.commands.import()
+		first.answers.confirm = false
+		first.commands.show_code()
+		helpers.assert_eq(#first.codes, 2, "a refused question replaces nothing")
+		local second = desk(folder, { code = first.codes[2] })
+		helpers.assert_eq(second.commands.notice(), "recovery")
+		second.commands.answer_notice()
 		helpers.assert_eq(second.keyring.state(), "unlocked", "the code opens the synced folder")
 		helpers.assert_eq(last(second.shown), "dialog.metrics.vault_opened")
+		helpers.assert_nil(second.commands.notice(), "whoever typed the code has it")
 	end)
 
 	it("copies the code when its button is pressed, and a new code retires the first", function()
@@ -125,8 +146,51 @@ local function code_cases()
 		local machine = desk({}, { confirm = true, provision = false })
 		machine.commands.show_code()
 		helpers.assert_eq(machine.keyring.state(), "absent")
-		helpers.assert_eq(last(machine.shown), "dialog.metrics.vault_unavailable")
+		helpers.assert_eq(last(machine.shown), "dialog.metrics.vault_clear")
+		helpers.assert_eq(machine.commands.notice(), "clear")
+		machine.former = true
+		helpers.assert_eq(machine.commands.notice(), "former", "sealed under the former key meanwhile")
+		machine.former = false
 		helpers.assert_true(last(machine.log):find("no-store", 1, true) ~= nil)
+	end)
+end
+
+--- The vault nobody has to ask for.
+local function keeper_cases()
+	it("(vault-always) the keeper creates a vault without a dialog and reminds of its code once a start", function()
+		local folder = {}
+		local first = desk(folder)
+		first.keeper.tick()
+		helpers.assert_eq(first.keyring.state(), "unlocked")
+		helpers.assert_eq({ first.opened, first.reminders, #first.codes, #first.shown }, { 1, 1, 0, 0 })
+		first.keeper.tick()
+		helpers.assert_eq(first.reminders, 1)
+		helpers.assert_true(first.keeper.note())
+		helpers.assert_eq(first.own.mark ~= nil, true)
+	end)
+
+	it("(vault-always) the keeper asks again for a key store that was not there, a minute apart, and logs it once", function()
+		local machine = desk({}, { provision = false })
+		machine.keeper.tick()
+		machine.keeper.tick()
+		helpers.assert_eq(machine.keyring.state(), "absent")
+		helpers.assert_eq(#machine.log, 1)
+		machine.answers.provision = true
+		machine.keeper.tick()
+		helpers.assert_eq(machine.keyring.state(), "absent", "not before the interval")
+		machine.now = 1000
+		machine.keeper.tick()
+		helpers.assert_eq(machine.keyring.state(), "unlocked")
+	end)
+
+	it("(vault-always) the keeper waits for the code of a folder another computer sealed", function()
+		local folder = {}
+		desk(folder).keeper.tick()
+		local file, second = folder.file, desk(folder)
+		second.keeper.tick()
+		helpers.assert_eq(second.keyring.state(), "locked")
+		helpers.assert_eq(folder.file, file, "the other computer's vault is never replaced")
+		helpers.assert_eq(second.reminders, 0)
 	end)
 end
 
@@ -183,10 +247,12 @@ function M.register(test_helpers, test_env)
 	helpers = test_helpers
 	env = test_env
 	Commands = require("metrics.engine.view.vault_commands")
+	Keeper = require("metrics.engine.privacy.vault_keeper")
 	Keyring = require("metrics.engine.privacy.vault_keyring")
 	digest = require("core.crypto.engine.sha256").digest
 	helpers.describe("metrics vault commands (vault-commands)", function()
 		code_cases()
+		keeper_cases()
 		file_cases()
 	end)
 end

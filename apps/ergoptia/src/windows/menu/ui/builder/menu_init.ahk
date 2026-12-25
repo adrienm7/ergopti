@@ -269,9 +269,11 @@ _LAY_BuildLayoutMenu(Target, GroupBuilders, ListProviders) {
 		throw Error("The layout_game_keys rows are provided by the Layout menu build alone.")
 	Providers := ListProviders.Clone()
 	Providers["layout_game_keys"] := (*) => _LAY_GameKeysRows()
+	Commands := _LAY_ScopeCommands()
+	Commands[MenuCommand.SHORTCUT_LAYOUT] := ShortcutLayout_Choose
 	MenuRenderer_Build("layout_menu", "Layout", "", GroupBuilders,
-		Providers, _LAY_ScopeCommands(),
-		Map("layout_enabled", () => IsCategoryGated("Layout")), Target)
+		Providers, Commands,
+		Map("layout_enabled", () => IsCategoryGated("Layout"), ConfigKey.LAYOUT_SHORTCUT_LAYOUT, ShortcutLayout_Choice), Target)
 }
 
 ; Builds the live Layout submenu again at a pause or a resume, so its rows show

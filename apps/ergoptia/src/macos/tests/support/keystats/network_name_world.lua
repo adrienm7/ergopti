@@ -74,6 +74,7 @@ local function ledger_files(world)
 					world.stage = world.stage:sub(1, offset) .. text
 					return true
 				end,
+				read_stage = function(offset, count) return world.stage:sub(offset + 1, offset + count) end,
 				publish = function()
 					if world.flushing then return "wait" end
 					world.ledger, world.stage = world.stage, ""

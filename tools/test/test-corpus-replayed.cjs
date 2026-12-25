@@ -94,8 +94,16 @@ function readersOf(table, tests) {
 			names(sources.get(file), table)
 		);
 	const contracts = readIn(tests.shared).map((file) => path.posix.basename(file, '.lua'));
-	const loadsContract = ({ holding }) =>
-		[...holding.keys()].some((word) => contracts.some((contract) => word.endsWith(`.${contract}`)));
+	const loading = ({ holding }, contract) =>
+		[...holding].flatMap(([word, files]) => (word.endsWith(`.${contract}`) ? files : []));
+	// A contract may register others: the drivers then load the first alone.
+	for (const contract of contracts)
+		for (const file of loading(tests.shared, contract)) {
+			const above = path.posix.basename(file, '.lua');
+			if (!contracts.includes(above)) contracts.push(above);
+		}
+	const loadsContract = (group) =>
+		contracts.some((contract) => loading(group, contract).length > 0);
 	const readers = new Set(
 		SYSTEMS.filter(
 			(system) =>
@@ -116,6 +124,17 @@ const planted = {
 };
 assert.deepEqual([...readersOf('c/x/tables.json', planted)], ['windows', 'macos']);
 assert.deepEqual([...readersOf('c/x/unread.json', planted)], []);
+planted.shared = indexed(
+	new Map([
+		['x/tables_contract.lua', 'shared("tests/corpus/x/tables.json")'],
+		['x/other_contract.lua', 'require("tests.lua.x.tables_contract")']
+	])
+);
+assert.deepEqual(
+	[...readersOf('c/x/tables.json', planted)],
+	['windows', 'macos', 'linux'],
+	'through a contract that registers another'
+);
 assert.ok(names("read('tables')", 'c/x/tables.json') && names('x/tables', 'c/x/tables.json'));
 assert.ok(!names('more_tables', 'c/x/tables.json'), 'a longer name is another table');
 

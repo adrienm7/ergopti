@@ -50,8 +50,8 @@ const KeyboardMapList = (function () {
 		return node;
 	}
 
-	/** Folds case and accents, so a search matches what it reads like. */
-	const fold = (text) => text.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase();
+	/** Folds case and accents, so a search matches what it reads like, in Turkish too. */
+	const fold = (text) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
 	/** One entry: what it does, how it is asked, and a button to change it. */
 	function line(shown, entry, number) {

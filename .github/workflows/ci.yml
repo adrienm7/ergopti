@@ -140,6 +140,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version-file: '.node-version'
+          cache: 'npm'
+
+      # The runner reads the application's folder names from a TOML declaration.
+      - run: npm ci
 
       - name: Install Wine and the pinned AutoHotkey
         id: wine

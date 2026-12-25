@@ -2,10 +2,12 @@
 
 # @ergopti/updater
 
-<!-- translates: 01038f4ff904 -->
+<!-- translates: 32ca8b6c6a57 -->
 
 Trouve, vérifie et installe les nouvelles versions de l’application sur chaque canal de mise à jour, avec
-les fichiers signés et l’ordre des versions que partagent tous les pilotes.
+les fichiers signés et l’ordre des versions que partagent tous les pilotes. Installé depuis npm, il dit si une
+version est plus récente qu’une autre et quand chercher la suivante ; le téléchargement et l’installation restent à
+l’application qui s’en sert.
 
 ## Rôle
 
@@ -28,13 +30,15 @@ réécrivent.
 
 ## API publique
 
-<!-- translates: 2ee0f294440d -->
+<!-- translates: 33928bdef3b9 -->
 
 Le point d’entrée public est `src/common/data/version.js`, l’ordre des versions qui fait référence et que tous
 les pilotes rejouent (`catalog/common/version_vectors.json`). Le calendrier des recherches de mises à jour est
 défini dans `src/common/data/schedule.js`. Le moteur Lua partagé se trouve dans `src/common/engine/`, et la
 partie propre à chaque pilote dans `src/<os>/engine/` et `src/<os>/adapters/`. L’utilitaire en C qui publie les
 archives est dans `src/linux/native/`.
+
+npm ne reçoit que les deux fichiers JavaScript.
 
 ## Données
 

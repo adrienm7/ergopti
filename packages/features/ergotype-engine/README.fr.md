@@ -2,9 +2,9 @@
 
 # @ergopti/ergotype-engine
 
-<!-- translates: f00037b8fd98 -->
+<!-- translates: 7e27ecf380f8 -->
 
-Le moteur de l’entraîneur de frappe : les frappes d’une disposition, des exercices tirés des fréquences du corpus, la session de frappe, stricte ou en insertion, et ses mesures.
+Le moteur de l’entraîneur de frappe : les frappes d’une disposition, des exercices tirés des fréquences du corpus, la session de frappe, stricte ou en insertion, et ses mesures. Il n’a besoin ni de page, ni de minuteur : chaque appel reçoit l’heure, et un test rejoue une session à l’identique.
 
 ## Rôle
 
@@ -33,7 +33,7 @@ Ce moteur relie des modules existants et leur laisse :
 
 ## API publique
 
-<!-- translates: 058af7d09656 -->
+<!-- translates: 615354e13d36 -->
 
 Le navigateur charge les cinq scripts classiques de `src/common/engine/`, qui définissent chacun
 une variable globale :
@@ -47,8 +47,9 @@ une variable globale :
 L’arborescence du Lab les sert par le montage de
 `manifest/paths.json`.
 
-Le point d’entrée pour Node est `src/common/index.js` : `load()` lit les mêmes
-scripts dans un seul contexte et renvoie `{keys, drills, session, stats, board}`.
+Le point d’entrée pour Node est `src/common/index.js`. Sa fonction `load()` lit les mêmes
+scripts dans un seul contexte et renvoie `{keys, drills, session, stats, board}`. npm reçoit les
+mêmes cinq objets, sous les mêmes noms, dans un seul module ES.
 
 ## Données
 

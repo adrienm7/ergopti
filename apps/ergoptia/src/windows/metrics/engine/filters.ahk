@@ -42,9 +42,9 @@
 ; ===============================
 
 class MetricsFilters {
-		; Privacy filters and the at-rest encryption opt-in. The values below are
-		; placeholders only: MetricsFiltersApplyManifestDefaults() overwrites all
-		; four from the shared manifest before CS_Load() applies the user's config,
+		; Privacy filters. The values below are
+		; placeholders only: MetricsFiltersApplyManifestDefaults() overwrites
+		; them from the shared manifest before CS_Load() applies the user's config,
 		; so the effective default has exactly one declaration
 		; (_shared/settings/data/features/manifest.toml, [[features.metrics]]).
 		;
@@ -56,12 +56,14 @@ class MetricsFilters {
 		; logging keystrokes the user asked not to log.
 		;
 		; They are NOT left unset: this is a privacy fail-closed. If the manifest
-		; ever fails to resolve, filtering stays ON and encryption stays OFF rather
+		; ever fails to resolve, filtering stays ON rather
 		; than the reverse.
 		static private_browsing  := true
 		static secure_field      := true   ; Ignorer les champs mot de passe (UIA)
 		static system_auth       := true
-		static encrypt           := false
+		; Whether typed text may never be written in clear, even while the vault cannot
+		; open: set by the update for whoever had turned encryption on before it.
+		static never_clear       := false
 
 		; Per-app exclusion list. Keys are process names (e.g. "chrome.exe");
 		; presence of the key means « do not log this app ». Map for O(1)
@@ -70,7 +72,7 @@ class MetricsFilters {
 }
 
 
-; Seed the four configurable filter flags from the shared manifest. Called by
+; Seed the configurable filter flags from the shared manifest. Called by
 ; CS_Load() before it applies the user's config, so the order is
 ; manifest default -> user override, with no third source in between.
 ;
@@ -82,7 +84,7 @@ MetricsFiltersApplyManifestDefaults() {
 			"private_browsing", ConfigKey.METRICS_PRIVATE_FILTER_ENABLED,
 			"secure_field",     ConfigKey.METRICS_SECURE_FILTER_ENABLED,
 			"system_auth",      ConfigKey.METRICS_SYSTEM_AUTH_FILTER_ENABLED,
-			"encrypt",          ConfigKey.METRICS_ENCRYPT
+			"never_clear",      ConfigKey.METRICS_NEVER_CLEAR
 		)
 		for Prop, Path in Pairs {
 				Entry := ManifestFindEntryByPath(Path)
@@ -139,8 +141,6 @@ _MF_FilterConfigKey(Prop) {
 
 _MF_PublishFlagCandidate(Prop, Target) {
 	MetricsFilters.%Prop% := Target
-	if Prop == "encrypt" && !KL_Roi_CommitEncryptionPolicy(Target)
-		throw Error("ROI text policy did not acknowledge the encryption preference.")
 }
 
 _MF_BuildFilterTogglePlan(Prop) {
@@ -157,94 +157,6 @@ _MF_BuildFilterTogglePlan(Prop) {
 MF_CommitFilterToggle(Prop, WriterFn := 0, NotifyFn := 0) {
 	return MF_SaveBuiltToIni("the '" . Prop . "' metrics filter",
 		_MF_BuildFilterTogglePlan.Bind(Prop), WriterFn, NotifyFn)
-}
-
-_MF_ApplyEncryptionCandidate(Target, ApplyFn := 0) {
-	if Target && !KL_Roi_EncryptionReady()
-		return false
-	if HasMethod(ApplyFn, "Call") {
-		Applied := ApplyFn.Call(Target)
-		return (Applied is Integer) && Applied == 1
-	}
-	KL_Enc_SetEnabled(Target)
-	; A vault stays on: turning the preference off changes nothing it could refuse
-	return (_KL_Enc_VaultPresent() || KL_Enc_IsEnabled() == Target) ? 1 : 0
-}
-
-_MF_EncryptionCandidateAvailable(AvailableFn := 0) {
-	Available := HasMethod(AvailableFn, "Call")
-		? AvailableFn.Call()
-		: KL_Enc_IsAvailable()
-	return (Available is Integer) && Available == 1
-}
-
-_MF_BuildEncryptionTogglePlan(Outcome, ApplyFn := 0, AvailableFn := 0) {
-	OldValue := !!MetricsFilters.encrypt
-	Target := !OldValue
-	Outcome["roi_owner"] := KL_Roi_BeginEncryptionRequest(Target)
-	if !IsObject(Outcome["roi_owner"])
-		throw Error("An encryption preference transition already owns ROI admission.")
-	if Target && !KL_Roi_EncryptionReady() {
-		Outcome["pending_write"] := true
-		return { noop: true }
-	}
-	if Target && !_MF_EncryptionCandidateAvailable(AvailableFn) {
-		try LoggerError("Keystats", "At-rest encryption requested but no key can be derived - staying off.")
-		return { noop: true }
-	}
-	Outcome["accepted"] := true
-	return {
-		updates: [{ Section: "metrics", Key: "encrypt", Value: Target }],
-		rollback_updates: [{ Section: "metrics", Key: "encrypt",
-			Value: OldValue }],
-		finalize: _MF_ApplyEncryptionCandidate.Bind(Target, ApplyFn),
-		compensate: _MF_ApplyEncryptionCandidate.Bind(OldValue, ApplyFn),
-		publish: _MF_PublishFlagCandidate.Bind("encrypt", Target)
-	}
-}
-
-_MF_NotifyEncryptionUnavailable(NotifyFn := 0, PendingWrite := false) {
-	InheritedCritical := A_IsCritical
-	if InheritedCritical {
-		Critical("Off")
-		try return _MF_NotifyEncryptionUnavailable(NotifyFn, PendingWrite)
-		finally Critical(InheritedCritical)
-	}
-	try {
-		Message := t(PendingWrite ? "dialog.metrics.encryption_pending_write" : "dialog.metrics.encryption_unavailable")
-		Options := Map("title", t("dialog.metrics.encrypt_confirm_title"),
-			"level", "error")
-		Presented := HasMethod(NotifyFn, "Call")
-			? NotifyFn.Call(Message, Options)
-			: NotifierSend(Message, Options)
-		if !(Presented is Integer) || Presented != 1 {
-			try LoggerError("MetricsFilters",
-				"The at-rest encryption unavailable notification was refused.")
-		}
-	} catch as Err {
-		try LoggerError("MetricsFilters",
-			"Could not present the at-rest encryption unavailable notification: {1}.",
-			Err.Message)
-	}
-	return false
-}
-
-MF_CommitEncryptionToggle(WriterFn := 0, NotifyFn := 0, ApplyFn := 0,
-		AvailableFn := 0) {
-	Outcome := Map("accepted", false)
-	try {
-		Committed := MF_SaveBuiltToIni("the at-rest encryption preference",
-			_MF_BuildEncryptionTogglePlan.Bind(Outcome, ApplyFn, AvailableFn),
-			WriterFn, NotifyFn)
-		if !Committed
-			return false
-		if Outcome.Get("accepted", false)
-			return true
-		return _MF_NotifyEncryptionUnavailable(NotifyFn, Outcome.Get("pending_write", false))
-	} finally {
-		if IsObject(Outcome.Get("roi_owner", 0))
-			KL_Roi_EndEncryptionRequest(Outcome["roi_owner"])
-	}
 }
 
 _MF_BuildDisabledAppsPlan(Selected, Receipt := 0, DurableOutcome := 0) {

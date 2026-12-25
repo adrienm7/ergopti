@@ -239,20 +239,20 @@ TestHSE_GroupTogglesRejectMetadataIdentityCollisions() {
 Test("HSE group toggles preserve foreign specs despite repeated caller sequence metadata (hotstring-sequence-owner)",
     TestHSE_GroupTogglesRejectMetadataIdentityCollisions)
 
-TestHSE_HigherPriorityBeatsLonger() {
+TestHSE_LongerBeatsHigherPriority() {
     HSE_TestReset()
-    ; Priority is primary (maintainer decision 2026-12-04): a shorter trigger of
-    ; higher priority wins against a longer one.
+    ; Length is primary (maintainer decision 2026-12-24): a longer trigger wins
+    ; against a shorter one of higher priority.
     HSE_Register("*?", "x",  () => 0, Map("group", "short", "Priority", 99))
     HSE_Register("*?", "vx", () => 0, Map("group", "long",  "Priority", 1))
     HSE_FeedReset(true)
     HSE_FeedChar("v")
     Match := HSE_FeedChar("x")
-    AssertEqual("short", Match.Group,
-        "priority must be primary — a shorter higher-priority trigger beats a longer one")
+    AssertEqual("long", Match.Group,
+        "length must be primary — a longer trigger beats a shorter one of higher priority")
 }
-Test("HSE a shorter higher-priority trigger wins over a longer one",
-    TestHSE_HigherPriorityBeatsLonger)
+Test("HSE a longer trigger wins over a shorter one of higher priority",
+    TestHSE_LongerBeatsHigherPriority)
 
 TestHSE_EqualPriorityLongerWins() {
     HSE_TestReset()

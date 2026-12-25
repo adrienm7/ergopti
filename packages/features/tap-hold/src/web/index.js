@@ -31,7 +31,7 @@ export { createStrokeReader, spellStroke } from './strokes.js';
 
 /**
  * The shipped Ergopti tap-hold preset, as engine bindings.
- * @param {Readonly<Record<string, any>>} [defaults] The data; TAP_HOLD_DATA when absent.
+ * @param {import('../../_generated/web/tap_hold_data.js').TapHoldData} [defaults] The data; TAP_HOLD_DATA when absent.
  * @returns {Record<string, import('./engine.js').Binding>} A fresh, mutable copy.
  */
 export function recommendedBindings(defaults = TAP_HOLD_DATA) {

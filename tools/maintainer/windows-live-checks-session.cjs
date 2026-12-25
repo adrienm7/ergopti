@@ -468,4 +468,4 @@ class LiveSession {
  */
 const removeScratch = (scratch) => fs.rmSync(scratch, STARTUP_SCRATCH_REMOVAL);
 
-module.exports = { LiveSession, WINDOWS, otherDriverPids, removeScratch, sleep };
+module.exports = { LiveSession, WINDOWS, otherDriverPids, processesMatching, removeScratch, sleep };

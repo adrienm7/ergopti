@@ -143,7 +143,7 @@ main > section {
 	display: flex;
 	gap: 0.5rem;
 }
-/* The group's name is a paragraph: a legend cannot stand beside its boxes in WebKit. */
+/* A paragraph shows the hidden legend's words: WebKit sets no legend beside its boxes. */
 .modifiers {
 	align-items: center;
 	display: flex;

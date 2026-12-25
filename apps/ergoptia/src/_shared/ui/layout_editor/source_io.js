@@ -58,6 +58,7 @@ var LayoutSourceIO = (function () {
 
 	/** A refusal of this module, with a stable code and the place it concerns. */
 	class SourceIOError extends Error {
+		/** @param {string} code @param {string} path */
 		constructor(code, path) {
 			super(`${code}: ${path}`);
 			this.name = 'SourceIOError';
@@ -112,6 +113,7 @@ var LayoutSourceIO = (function () {
 
 	/**
 	 * Validates a document without changing it.
+	 * @param {object} doc
 	 * @returns {{ok: true}|{ok: false, error: {code: string, path: string}}}
 	 */
 	function check(doc) {
@@ -129,6 +131,7 @@ var LayoutSourceIO = (function () {
 
 	/**
 	 * A new editable source with an empty base layer.
+	 * @returns {object}
 	 * @param {string} id - Source identifier ([a-z][a-z0-9_]*).
 	 * @param {string} name - Display name.
 	 */
@@ -142,17 +145,17 @@ var LayoutSourceIO = (function () {
 		});
 	}
 
-	/** Whether the document keeps an imported .keylayout verbatim. */
+	/** Whether the document keeps an imported .keylayout verbatim. @param {object} doc @returns {boolean} */
 	function isPreserved(doc) {
 		return own(doc, 'imported_keylayout');
 	}
 
-	/** Imports a .keylayout losslessly; the XML stays the mapping owner. */
+	/** Imports a .keylayout losslessly; the XML stays the mapping owner. @param {string} xml @param {string} id @param {'iso'|'ansi'} convention @returns {object} */
 	function importKeylayout(xml, id, convention) {
 		return LayoutSource.importKeylayout(xml, id, convention);
 	}
 
-	/** The preserved .keylayout, refused once the source holds edits it cannot compile. */
+	/** The preserved .keylayout, refused once the source holds edits it cannot compile. @param {object} doc @returns {string} */
 	function exportKeylayout(doc) {
 		return LayoutSource.exportKeylayout(doc);
 	}
@@ -175,6 +178,7 @@ var LayoutSourceIO = (function () {
 	 * macOS and driver rows for a structured source, as tools/lib/layout-source-report.cjs
 	 * builds them. The Linux XKB and Windows KLC rows stay the format owner's
 	 * until a download runs their converters (xkbArchive, klcFile).
+	 * @param {object} doc @returns {object[]}
 	 */
 	function capabilities(doc) {
 		const report = LayoutSource.capabilities(doc);
@@ -581,7 +585,7 @@ var LayoutSourceIO = (function () {
 		return LayoutSourceCompiler.compileEmulation(doc, tables(), { platform });
 	}
 
-	/** An identifier the format accepts, derived from free text. */
+	/** An identifier the format accepts, derived from free text. @param {string} text @param {string} fallback @returns {string} */
 	function identifierFrom(text, fallback) {
 		const slug = String(text)
 			.normalize('NFD')
@@ -680,6 +684,7 @@ var LayoutSourceIO = (function () {
 		return { layers, deadKeys: converted.deadKeys };
 	}
 
+	/** @param {object} doc @returns {{doc: object, lost: string[]}} */
 	function approximateImport(doc) {
 		if (!isPreserved(doc)) throw new SourceIOError('source_not_imported', 'imported_keylayout');
 		const { text, convention } = doc.imported_keylayout;
@@ -789,6 +794,7 @@ var LayoutSourceIO = (function () {
 	/**
 	 * The composer's job inside the editor: replaces one layer's keys with one
 	 * level of another layout, and brings that level's dead keys along.
+	 * @returns {object}
 	 * @param {object} doc - An editable source.
 	 * @param {{id: string, parsed: object}} source - From fillSources.
 	 * @param {string} level - base, shift, altgr, shift_altgr or command.

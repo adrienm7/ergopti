@@ -76,19 +76,22 @@ const IDLE_KEY = `${CAPS_WORD_SECTION}.idle_timeout_seconds`;
 const TRIGGER_CHAR_KEY = KEY.HOTSTRINGS_TRIGGER_CHAR;
 const REPEAT_KEY = KEY.HOTSTRINGS_REPEAT_KEY_ENABLED;
 // The analyzer's names of the two rules, the names this package exports, the
-// analyzer character sets each one reads, and arguments that run its whole body.
+// analyzer character sets each one reads, arguments that run its whole body, and
+// its type, which the declarations of the package give their users.
 const REUSED_RULES = [
 	{
 		from: 'isWordChar',
 		as: 'isHotstringWordChar',
 		sets: ['QUOTE_WORD_BOUNDARIES'],
-		probe: '["-"]'
+		probe: '["-"]',
+		type: '(char: string|null|undefined) => boolean'
 	},
 	{
 		from: 'layoutMagicChar',
 		as: 'layoutMagicChar',
 		sets: [],
-		probe: '[() => "", { families: [], fallback: "" }]'
+		probe: '[() => "", { families: [], fallback: "" }]',
+		type: '(baseOf: (code: string) => (string|null), magicKey: {families: object[], fallback: string}) => string'
 	}
 ];
 
@@ -244,7 +247,7 @@ function readSet(typing, name) {
  */
 function readRules() {
 	const typing = require(TYPING_PATH);
-	return REUSED_RULES.flatMap(({ from, as, sets, probe }) => {
+	return REUSED_RULES.flatMap(({ from, as, sets, probe, type }) => {
 		const fn = typing[from];
 		if (typeof fn !== 'function') throw new Error(`shortcut_typing.js exports no ${from}`);
 		const source = fn.toString();
@@ -259,7 +262,7 @@ function readRules() {
 		}
 		// The analyzer indents it one level inside its closure.
 		const body = source.replace(/\n\t/g, '\n');
-		return [...declarations, `export const ${as} = ${body};`];
+		return [...declarations, `/** @type {${type}} */\nexport const ${as} = ${body};`];
 	});
 }
 

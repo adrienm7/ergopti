@@ -104,6 +104,7 @@ local OWNED = {
 	"onboarding.adapters.accessibility_permission",
 	"clipboard.adapters.clipboard",
 	"diagnostics.adapters.event_provenance",
+	"keyboard.adapters.event_tap_gate",
 	"core.fs.adapters.file_system",
 	"diagnostics.adapters.metadata_command_stats",
 	"core.fs.adapters.write_lock_path",

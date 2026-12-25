@@ -57,7 +57,6 @@ local PowerSource = require("platform.system.power_source")
 local LOG     = "keystats.log_manager"
 
 local TextCipher = require("metrics.engine.privacy.text_cipher")
-local TriggerRoi = require("metrics.engine.privacy.trigger_roi")
 local RebuildSnapshot = require("metrics.engine.reader.rebuild_snapshot")
 local SqliteWriter = require("metrics.engine.journal.sqlite_writer")
 local Aggregator   = require("metrics.engine.aggregator.aggregator")
@@ -178,6 +177,10 @@ local _pending_rollover = false
 --- Aggregator state while it runs, so ingest waits for it (today.log buffers).
 local _recovery = nil
 local _staging_recovery = false
+-- Sealed rows no key opened here, by device, of its last walk.
+local _unread_rows = {}
+-- Whether a vault was opened since those walks.
+local _reread_due = false
 
 --- Runtime fence mirroring the durable pending replay row until publication commits.
 local _local_ledger_replay_pending = false
@@ -686,58 +689,6 @@ local function _typing_entry_from_snapshot(snapshot)
 end
 
 
---- Reads an explicit policy without treating an unavailable cipher as permission.
-local function roi_text_allowed()
-	if type(TextCipher.roi_text_enabled) ~= "function" then return false end
-	local called, allowed = pcall(TextCipher.roi_text_enabled)
-	return called and allowed == true
-end
-
---- Drops selected operations while retaining the exact order of every other owner.
-local function compact_deferred_logs(keep)
-	local retained = {}
-	for index = _deferred_log_head, _deferred_log_tail do
-		local operation = assert(_deferred_log_queue[index], "keystats deferred-log queue is sparse")
-		if keep(operation) then retained[#retained + 1] = operation end
-	end
-	_deferred_log_queue, _deferred_log_head, _deferred_log_tail = retained, 1, #retained
-end
-
---- Retires unwritten ROI text and settles only a receipt already started before the request.
---- No plaintext row is rebuilt or truncated. A failed receipt keeps its exact FIFO owner.
---- @return boolean settled Whether encryption may now publish its new posture.
-function M.retire_roi_text()
-	if _deferred_log_busy then return false end
-	local pending_roi = false
-	compact_deferred_logs(function(operation)
-		if not operation.roi_text then return true end
-		if operation.entry ~= nil and type(Rotation.has_pending_entry) == "function"
-			and Rotation.has_pending_entry(operation.entry) then
-			pending_roi = true
-			return true
-		end
-		return false
-	end)
-	if not pending_roi then return true end
-	-- The started receipt is a whole batch: settle it exactly, then drop its rows.
-	local entries = Rotation.pending_entries()
-	_deferred_log_busy = true
-	local called, accepted = pcall(Rotation.append_batch, entries)
-	_deferred_log_busy = false
-	if not called or accepted ~= true then return false end
-	local settled = {}
-	for _, entry in ipairs(entries) do settled[entry] = true end
-	compact_deferred_logs(function(operation) return not (operation.entry ~= nil and settled[operation.entry]) end)
-	return true
-end
-
---- A started receipt is historical work; every unstarted textual operation is revocable.
-local function retire_deferred_roi(operation)
-	return operation.roi_text and not roi_text_allowed()
-		and not (operation.entry ~= nil and type(Rotation.has_pending_entry) == "function"
-			and Rotation.has_pending_entry(operation.entry))
-end
-
 --- Prepares one operation's journal entry, building a deferred snapshot once.
 --- @param operation table FIFO operation.
 --- @return table|nil entry Nil after a logged builder failure.
@@ -772,7 +723,6 @@ local function prepare_deferred_entry(operation)
 		operation.entry = (operation.kind == "entry" or operation.kind == "entry_builder")
 			and operation.value or _typing_entry_from_snapshot(operation.value)
 	end
-	operation.roi_text = operation.roi_text or TriggerRoi.is_text_event(operation.entry)
 	return operation.entry
 end
 
@@ -783,8 +733,7 @@ local function advance_deferred_head()
 end
 
 --- Collects the next batch from the FIFO head: the started receipt when one is
---- pending, else consecutive prepared entries. Revoked ROI rows at the head are
---- dropped; one later in the queue ends the batch.
+--- pending, else consecutive prepared entries.
 --- @return table|nil batch Ordered entries, nil after a builder failure.
 local function collect_deferred_batch()
 	local pending = Rotation.pending_entries()
@@ -800,22 +749,11 @@ local function collect_deferred_batch()
 	local index = _deferred_log_head
 	while index <= _deferred_log_tail do
 		local operation = assert(_deferred_log_queue[index], "keystats deferred-log queue is sparse")
-		local retired = retire_deferred_roi(operation)
-		if not retired then
-			if prepare_deferred_entry(operation) == nil then
-				if #batch == 0 then return nil end
-				break
-			end
-			-- A builder may reenter the encryption boundary. Check the policy
-			-- again after construction, before any new receipt can start.
-			retired = retire_deferred_roi(operation)
+		if prepare_deferred_entry(operation) == nil then
+			if #batch == 0 then return nil end
+			break
 		end
-		if retired then
-			if #batch > 0 then break end
-			advance_deferred_head()
-		else
-			batch[#batch + 1] = operation.entry
-		end
+		batch[#batch + 1] = operation.entry
 		index = index + 1
 	end
 	return batch
@@ -826,6 +764,9 @@ end
 --- thrown or non-throwing filesystem refusal leaves the exact batch for retry.
 --- @return boolean drained Whether the queue is now empty.
 local function drain_deferred_operations()
+	-- The Keychain answers in a moment: the rows wait here until then, rather than
+	-- reach the journal in clear
+	if TextCipher.is_waiting() and Rotation.pending_entries() == nil then return false end
 	while _has_deferred_logs() do
 		local batch = collect_deferred_batch()
 		if batch == nil then return false end
@@ -847,7 +788,7 @@ local function drain_deferred_operations()
 end
 
 
---- Prevents an encryption transition from mutating an in-flight FIFO traversal.
+--- Keeps a drain reached from inside another from mutating the FIFO it traverses.
 _drain_deferred_logs = function()
 	if _deferred_log_busy then return false end
 	_deferred_log_busy = true
@@ -866,9 +807,7 @@ end
 --- @param entry table The event entry. Must contain a `type` field.
 --- @return boolean accepted True once the ordered outbox owns the entry.
 function M.append_log(entry)
-	local roi_text = TriggerRoi.is_text_event(entry)
-	if roi_text and not roi_text_allowed() then return false end
-	_queue_deferred_log({ kind = "entry", value = entry, roi_text = roi_text })
+	_queue_deferred_log({ kind = "entry", value = entry })
 	-- Queue insertion is the acceptance boundary. Persistence never runs in the
 	-- caller because append_log is reached from keyboard and mouse eventtaps.
 	-- The ingest tick and stop path independently retry accepted work if timer
@@ -879,18 +818,15 @@ end
 
 --- Defers construction and persistence of one non-typing entry.
 --- @param builder function Zero-argument function returning an entry table.
---- @param roi_text boolean|nil Whether encryption revokes this textual ROI operation.
 --- @return boolean accepted True once the ordered outbox owns the builder.
-function M.defer_entry_builder(builder, roi_text)
+function M.defer_entry_builder(builder)
 	if not _require_state("defer_entry_builder") then return false end
 	if type(builder) ~= "function" then
 		Logger.error(LOG, "defer_entry_builder(): builder must be a function.")
 		return false
 	end
-	if roi_text == true and not roi_text_allowed() then return false end
 	_queue_deferred_log({
 		kind = "entry_builder",
-		roi_text = roi_text == true,
 		build = builder,
 		prepared = false,
 	})
@@ -1308,6 +1244,10 @@ local LEDGER_REPLAY_KEY = "local_ledger_replay"
 
 --- Bytes between two progress lines of a long replay.
 local LEDGER_REPLAY_PROGRESS_BYTES = 32 * 1024 * 1024
+
+--- Meta key of a device with sealed rows no key opens here; its value is the keys
+--- that were tried.
+local UNREAD_PREFIX = "aggregate_unread:"
 
 --- Meta key holding the resume point of a full aggregate rebuild. It commits in
 --- the same transaction as the rows it counts, so an interrupted rebuild resumes
@@ -1755,6 +1695,7 @@ local function _rebuild_aggregates_from_raw(db, requested_device_ids)
 		end
 		if start == nil and not _clear_derived_device_rows(db, replay_device_id) then return false end
 		Aggregator.set_device_id(replay_device_id)
+		_unread_rows[replay_device_id] = 0
 		Aggregator.reset_ngram_ctx()
 		Aggregator.reset_batch()
 		if start ~= nil then Aggregator.set_ngram_ctx(start.ctx or {})
@@ -1814,8 +1755,15 @@ local function _rebuild_aggregates_from_raw(db, requested_device_ids)
 					range = range .. after_resume_point("typing", segment)
 					for row in db:nrows("SELECT ts, app, title, layout, events_json, id, utc_offset_min FROM events_typing WHERE device_id="
 						.. quoted_device .. range .. " ORDER BY ts, id") do
-						local decrypt_ok, plaintext = pcall(TextCipher.decrypt, row.events_json)
+						local decrypt_ok, plaintext = pcall(TextCipher.decrypt, row.events_json, true)
 						if not decrypt_ok or type(plaintext) ~= "string" then error("typing event decryption failed", 0) end
+						-- A sealed row no key opens here (another computer's vault, before
+						-- its code is typed) counts for nothing: refusing the rebuild would
+						-- hold every other row back. reread_sealed() walks it again.
+						if plaintext == "" and row.events_json ~= "" then
+							_unread_rows[replay_device_id] = _unread_rows[replay_device_id] + 1
+							plaintext = "[]"
+						end
 						-- The producer writes an event array; older empty records may be
 						-- encoded as {}. A JSON object or sparse/malformed array must not
 						-- be certified as an empty successful reconstruction.
@@ -1929,6 +1877,18 @@ local function _rebuild_aggregates_from_raw(db, requested_device_ids)
 	return true
 end
 
+--- Records whether a device's published totals miss sealed rows, and which keys
+--- were tried.
+---@param device_id string
+---@return string sql
+local function _unread_mark_sql(device_id)
+	local key = _sq(UNREAD_PREFIX .. device_id)
+	if (_unread_rows[device_id] or 0) == 0 then return "DELETE FROM meta WHERE key=" .. key .. ";" end
+	Logger.warn(LOG, "%d sealed row(s) of a %s device cannot be opened with the keys of this Mac.",
+		_unread_rows[device_id], device_id == _device_id and "local" or "foreign")
+	return "INSERT OR REPLACE INTO meta(key,value) VALUES(" .. key .. "," .. _sq(TextCipher.readable_keys()) .. ");"
+end
+
 --- Rebuild each partition in a private SQLite snapshot, then publish it day by
 --- day only while the canonical handle and its complete change witness are
 --- unchanged. No intermediate stage cursor is durable: an interrupted job starts
@@ -2021,7 +1981,8 @@ local function _publish_rebuilt_partitions(owner, requested_device_ids)
 			if result ~= true then return false, string.format("walk of the %s failed (see the error above)", partition(index)) end
 			-- Every published partition invalidates readers even if a later
 			-- partition fails; only the last can certify the whole rebuild.
-			local finish_sql = Queries.render("meta.rev_bump", "native")
+			local unread_mark = _unread_mark_sql(device) .. "\n"
+			local finish_sql = unread_mark .. Queries.render("meta.rev_bump", "native")
 			if index == #devices then
 				local full = requested_device_ids == nil
 				local compatible = full or previous_revision == AGGREGATE_CACHE_REVISION
@@ -2036,7 +1997,7 @@ local function _publish_rebuilt_partitions(owner, requested_device_ids)
 					parts[#parts + 1] = "DELETE FROM meta WHERE key=" .. _sq(RECOVERY_PROGRESS_KEY) .. ";"
 				end
 				parts[#parts + 1] = Queries.render("meta.rev_bump", "native")
-				finish_sql = table.concat(parts, "\n")
+				finish_sql = unread_mark .. table.concat(parts, "\n")
 			end
 			local published_at = timer.absoluteTime()
 			local published, next_witness, publish_poisoned, detail = RebuildSnapshot.publish(snapshot, _sq(device), finish_sql)
@@ -2410,6 +2371,17 @@ local function _recovery_pause_sec(job, slice_ns)
 		math.max(RECOVERY_RESUME_SEC, slice_ns / 1e9 / RECOVERY_BATTERY_CPU_SHARE))
 end
 
+--- Whether a recovery waits: a longer job asked for it, or the Keychain answers in
+--- a moment and the sealed rows can be read then.
+---@param job table
+---@return boolean
+local function _is_recovery_held(job)
+	if TextCipher.is_waiting() then return true end
+	if job.held_until_ns ~= nil and timer.absoluteTime() < job.held_until_ns then return true end
+	job.held_until_ns = nil
+	return false
+end
+
 --- Runs one budgeted slice of the recovery and schedules the next one.
 --- @param job table The exact recovery owned by `_recovery`.
 local function _run_recovery_slice(job)
@@ -2429,10 +2401,7 @@ local function _run_recovery_slice(job)
 			_cancel_aggregate_recovery()
 		end
 	end
-	if job.held_until_ns ~= nil then
-		if timer.absoluteTime() < job.held_until_ns then return schedule(RECOVERY_HOLD_RECHECK_SEC) end
-		job.held_until_ns = nil
-	end
+	if _is_recovery_held(job) then return schedule(RECOVERY_HOLD_RECHECK_SEC) end
 	job.slice_start_ns = timer.absoluteTime()
 	job.slices = job.slices + 1
 	local resumed, resume_err = coroutine.resume(job.co)
@@ -2524,6 +2493,30 @@ function M.hold_recovery(seconds)
 	local job = _recovery
 	if job == nil then return false end
 	job.held_until_ns = seconds > 0 and timer.absoluteTime() + seconds * 1e9 or nil
+	return true
+end
+
+--- A vault was opened: the next ingest walks again what no key opened before.
+function M.reread_sealed() _reread_due = true end
+
+--- Starts a full walk when a vault was opened and this Mac holds other keys than
+--- when it left sealed rows out.
+---@param db userdata
+---@return boolean started
+local function _reread_sealed_rows(db)
+	if not _reread_due then return false end
+	_reread_due = false
+	local stale = false
+	for _ in db:nrows("SELECT key FROM meta WHERE substr(key,1," .. #UNREAD_PREFIX .. ")=" .. _sq(UNREAD_PREFIX)
+		.. " AND value<>" .. _sq(TextCipher.readable_keys())) do stale = true end
+	if not stale then return false end
+	-- Revoked first: a stop before the end leaves the walk to the next start
+	if db:exec("UPDATE meta SET value='0' WHERE key='aggregate_cache_revision';") ~= sqlite3.OK then
+		_reread_due = true
+		return false
+	end
+	Logger.info(LOG, "A key was added; the sealed rows left out of the totals are read again.")
+	_start_aggregate_recovery(db, nil)
 	return true
 end
 
@@ -2635,6 +2628,10 @@ function M.ingest_once()
 	local db = SqliteWriter.get_db()
 	trace.mark("drain")
 	if not db then return end
+	if _reread_sealed_rows(db) then
+		trace.finish()
+		return false
+	end
 
 	local foreign_devices = _sync_foreign_data_sql(function(device_id)
 		local published, failure = _publish_rebuilt_partitions(db, { device_id })

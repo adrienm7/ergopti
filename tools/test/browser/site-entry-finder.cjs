@@ -24,6 +24,7 @@ const repoPaths = require('../../lib/repo-paths.cjs');
 const products = require('../../lib/products.cjs');
 
 const LISTS = `/${products.name('app', 'route')}/text-expansion`;
+const ACTIONS = `/${products.name('app', 'route')}/actions`;
 const SEARCHED = 'french-magickey';
 const CATALOGUE = repoPaths.abs('ergoptia.shared', 'hotstrings/data/catalogue');
 
@@ -148,11 +149,38 @@ async function exerciseVariables(page, address) {
 	assert.match(await output.textContent(), /nothing/, 'A refusal names what is wrong');
 }
 
+/**
+ * The actions page: every picker heading that holds actions is a list, an action no system
+ * shares is found by its system, and a name is plain text, without the picker's picture.
+ */
+async function exerciseActions(page, address) {
+	const catalogue = parse(
+		fs
+			.readFileSync(repoPaths.abs('ergoptia.shared', 'shortcuts/data/actions/actions.toml'), 'utf8')
+			.replace(/^\uFEFF+/, '')
+	);
+	await page.goto(address, { waitUntil: 'networkidle' });
+	const { all, lists } = await shown(page);
+	const headings = catalogue.sg_order.items.filter((item) => item.startsWith('##'));
+	// One more list than the headings: the swipes that follow the finger.
+	assert.equal(lists, headings.length + 1, 'Each heading of the pickers is a list');
+	for (const [name, systems] of all) {
+		assert.match(name, /^(?:\p{L}|⌘)/u, `« ${name} » starts with its first word`);
+		assert.notEqual(systems, '', `« ${name} » says where it runs`);
+	}
+	await page.locator('.finder input').fill('macos');
+	await said(page, /\d/);
+	const { found } = await shown(page);
+	assert.ok(found.length > 0 && found.every((row) => /macOS/.test(row[1])), 'A system is a search');
+	assert.equal(await page.locator('.finder td code').count(), 0, 'A name is no code');
+}
+
 async function exerciseEntryFinder(page, origin, basePath) {
 	const address = origin + basePath + LISTS;
 	await exerciseLists(page, address);
 	await exerciseWholeFinder(page, `${origin}${basePath}/`, address);
 	await exerciseVariables(page, address);
+	await exerciseActions(page, `${origin}${basePath}${ACTIONS}`);
 	await page.goto(`${address}/${SEARCHED}`, { waitUntil: 'networkidle' });
 	const before = await shown(page);
 	assert.ok(before.all.length > 0 && before.lists > 0, 'The lists are there without a search');

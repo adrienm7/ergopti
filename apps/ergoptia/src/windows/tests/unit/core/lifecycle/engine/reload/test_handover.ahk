@@ -26,6 +26,17 @@ _RHO_EveryDoubtKeepsTheOrdinaryReload() {
 Test("reload hand-over: off, paused or unsaved, a reload stays ordinary (reload-handover-refusals)",
 	_RHO_EveryDoubtKeepsTheOrdinaryReload)
 
+; Joined first, the native thread waited behind each key for one second an answer: the
+; previous driver took 2 to 4 s to release its keys (2026-12-24).
+_RHO_NoKeyHoldsTheJoin() {
+	Steps := []
+	Removed := ReloadHandover_EndHooks(() => (Steps.Push("remove"), false), () => Steps.Push("join"))
+	AssertEqual("remove", Steps[1], "AutoHotkey's hooks go before the native one's thread is joined")
+	AssertEqual("join", Steps[2])
+	AssertFalse(Removed, "a hook that stays is said")
+}
+Test("reload hand-over: no key holds the end of the native hook (reload-handover-join)", _RHO_NoKeyHoldsTheJoin)
+
 _RHO_TheOfferIsReadBack() {
 	Text := ReloadHandover_Offer("bundle", true, false, (*) => 1)
 	try {

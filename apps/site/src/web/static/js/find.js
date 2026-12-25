@@ -72,9 +72,9 @@ function matches(all, query) {
 /** A row of the results. */
 function drawn({ row: [typed, written] }) {
 	const row = document.createElement('tr');
-	const code = document.createElement('code');
-	code.textContent = typed;
-	row.insertCell().append(code);
+	const first = row.insertCell();
+	if (words.plain) first.textContent = typed;
+	else first.appendChild(document.createElement('code')).textContent = typed;
 	row.insertCell().textContent = written;
 	return row;
 }

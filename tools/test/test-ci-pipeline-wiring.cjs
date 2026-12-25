@@ -4751,8 +4751,9 @@ errors.push(
 		errors.push(
 			`${rel} must check out the Karabiner-Elements revision ${pinned} of remap_runtime_patch.py`
 		);
-	if (!/\n {2}vendor-header-tests:\n/.test(text) || /continue-on-error|\|\| true/.test(text))
-		errors.push(`${rel} must keep one vendor-header-tests job that no step forgives`);
+	// test-remap-runtime-run-admission.cjs holds which job of it may be forgiven.
+	if (!/\n {2}vendor-header-tests:\n/.test(text))
+		errors.push(`${rel} must keep one vendor-header-tests job`);
 	const names = fs.readdirSync(path.join(root, 'tools/diagnostics'));
 	const runner = read('tools/test/run-hs274-diagnostics-tests.cjs');
 	const pythonTests = names

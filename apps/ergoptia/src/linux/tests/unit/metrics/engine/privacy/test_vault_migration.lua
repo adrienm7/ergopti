@@ -42,12 +42,27 @@ local function settle(keystats)
 	for _ = 1, 40 do
 		keystats.pump_migration()
 		keystats.pump_ledger()
+		-- The ledger's flushes answer from the event loop
+		require("luv").run("once")
 	end
+end
+
+--- Turns statistics on, without the user's configuration file.
+local function enabled(keystats)
+	require("metrics.engine.transfer.host").attach({ vault_opened = keystats.vault_opened,
+		is_vault_sealed = keystats.is_vault_sealed, is_enabled = function() return true end })
+end
+
+--- Counts the notifications shown from now on.
+local function count_reminders()
+	local shown = { count = 0 }
+	require("platform.system.notifier").send = function() shown.count = shown.count + 1 return true end
+	return shown
 end
 
 helpers.describe("metrics vault migration (Linux)", function()
 	helpers.it("(vault-migration) seals the stored rows and the ledger, and leaves no clear byte behind", function()
-		with_folder(function(start, folder)
+		with_folder(function(start, folder, create)
 			local keystats, writer, vault = start()
 			local device = keystats.ledger_status().device_id
 			insert(writer, device, 5)
@@ -56,7 +71,7 @@ helpers.describe("metrics vault migration (Linux)", function()
 			local ledger = folder .. "/metrics/by_device/" .. device .. "/data.sql"
 			helpers.assert_true(read(ledger):find(SECRET, 1, true) ~= nil, "the ledger held them in clear")
 			helpers.assert_eq(keystats.is_vault_sealed(), false, "no vault")
-			assert(vault.keyring().create())
+			create(vault)
 			helpers.assert_true(keystats.migrate_stored_text())
 			helpers.assert_eq(keystats.is_vault_sealed(), false, "the stored rows still wait")
 			settle(keystats)
@@ -85,13 +100,13 @@ helpers.describe("metrics vault migration (Linux)", function()
 	end)
 
 	helpers.it("(vault-migration) finishes the ledger after a stop between the rows and the file", function()
-		with_folder(function(start, folder)
+		with_folder(function(start, folder, create)
 			local keystats, writer, vault = start()
 			local device = keystats.ledger_status().device_id
 			insert(writer, device, 3)
 			settle(keystats)
 			local ledger = folder .. "/metrics/by_device/" .. device .. "/data.sql"
-			assert(vault.keyring().create())
+			create(vault)
 			assert(keystats.migrate_stored_text())
 			for _ = 1, 20 do keystats.pump_migration() end
 			helpers.assert_true(read(ledger):find(SECRET, 1, true) ~= nil, "the daemon stops before the regeneration")
@@ -107,23 +122,23 @@ end)
 
 helpers.describe("metrics vault migration across starts (Linux)", function()
 	helpers.it("(vault-migration) starts at the next start when the daemon stopped right after the vault opened", function()
-		with_folder(function(start, folder)
+		with_folder(function(start, folder, create)
 			local keystats, writer, vault = start()
 			local device = keystats.ledger_status().device_id
 			insert(writer, device, 2)
-			assert(vault.keyring().create())
+			create(vault)
 			settle((start()))
 			helpers.assert_nil(read(folder .. "/metrics.sqlite"):find(SECRET, 1, true))
 		end)
 	end)
 
 	helpers.it("(vault-migration) goes on in the table where the daemon stopped", function()
-		with_folder(function(start, folder)
+		with_folder(function(start, folder, create)
 			local keystats, writer, vault = start()
 			local device = keystats.ledger_status().device_id
 			insert(writer, device, 2)
 			insert_history(writer, device)
-			assert(vault.keyring().create())
+			create(vault)
 			assert(keystats.migrate_stored_text())
 			keystats.pump_migration()
 			keystats.pump_migration()
@@ -133,26 +148,74 @@ helpers.describe("metrics vault migration across starts (Linux)", function()
 			helpers.assert_nil(read(folder .. "/metrics.sqlite"):find(SECRET, 1, true))
 		end)
 	end)
+end)
 
-	helpers.it("(vault-migration) collects word candidates again once a vault seals them", function()
-		with_folder(function(start)
-			local _, _, vault = start()
-			local Policy = require("metrics.engine.privacy.roi_policy")
-			helpers.assert_eq(Policy.text_enabled(true), false, "the version 1 option does not seal them")
-			assert(vault.keyring().create())
-			helpers.assert_eq(Policy.text_enabled(true), true)
-			helpers.assert_eq(Policy.text_enabled(false), true)
+helpers.describe("always-on metrics vault (Linux)", function()
+	helpers.it("(vault-always) creates the vault for whoever has statistics on, seals what was stored and reminds once", function()
+		with_folder(function(start, folder)
+			local keystats, writer, vault = start()
+			local device = keystats.ledger_status().device_id
+			insert(writer, device, 3)
+			local reminders = count_reminders()
+			settle(keystats)
+			helpers.assert_eq(vault.keyring().state(), "absent", "statistics are off: no vault")
+			enabled(keystats)
+			settle(keystats)
+			helpers.assert_eq(vault.keyring().state(), "unlocked")
+			helpers.assert_eq(keystats.is_vault_sealed(), true)
+			helpers.assert_nil(read(folder .. "/metrics.sqlite"):find(SECRET, 1, true))
+			helpers.assert_nil(read(folder .. "/metrics/by_device/" .. device .. "/data.sql"):find(SECRET, 1, true))
+			helpers.assert_eq(#writer.query_rows("SELECT id FROM events_typing;"), 3)
+			helpers.assert_eq(reminders.count, 1, "the code is still to be noted")
+			local Host = require("metrics.engine.transfer.host")
+			helpers.assert_eq(require("tests.lua.metrics.open_vault").notices(Host), { "code" })
+			helpers.assert_true(Host.service().keeper.note())
+			helpers.assert_eq(require("tests.lua.metrics.open_vault").notices(Host), {})
 		end)
 	end)
 
-	helpers.it("keeps encryption on while a vault exists, whatever the toggle asks", function()
-		with_folder(function(start)
-			local keystats, _, vault = start()
-			assert(vault.keyring().create())
-			helpers.assert_true(keystats.set_encrypt_enabled(false), "the posture in force is reported")
-			helpers.assert_eq(keystats.get_privacy_state().encrypt, true)
-			helpers.assert_eq(keystats.get_privacy_state().vault, "unlocked")
-			helpers.assert_true(require("metrics.engine.privacy.text_cipher").is_enabled())
+	helpers.it("(vault-always) records in clear without a key store, and seals everything once it answers", function()
+		with_folder(function(start, folder, _, store)
+			store().lock = "locked"
+			local keystats, writer, vault = start()
+			local device = keystats.ledger_status().device_id
+			enabled(keystats)
+			insert(writer, device, 2)
+			settle(keystats)
+			helpers.assert_eq(vault.keyring().state(), "absent")
+			helpers.assert_eq(#writer.query_rows("SELECT id FROM events_typing;"), 2, "nothing is lost")
+			local rows = require("tests.lua.metrics.open_vault").notices(require("metrics.engine.transfer.host"))
+			helpers.assert_eq(rows, { "clear" }, "the menu says so")
+			store().lock = "unlocked"
+			keystats = start()
+			enabled(keystats)
+			settle(keystats)
+			helpers.assert_eq(keystats.is_vault_sealed(), true)
+			helpers.assert_nil(read(folder .. "/metrics.sqlite"):find(SECRET, 1, true))
+		end)
+	end)
+
+	helpers.it("(vault-always) seals again what was stored in clear while the key store was locked", function()
+		with_folder(function(start, folder, create, store)
+			local keystats, writer, vault = start()
+			local device = keystats.ledger_status().device_id
+			create(vault)
+			keystats.vault_opened()
+			insert(writer, device, 2)
+			settle(keystats)
+			helpers.assert_eq(keystats.is_vault_sealed(), true)
+			store().lock = "locked"
+			keystats, writer = start()
+			enabled(keystats)
+			insert(writer, device, 2)
+			require("metrics.engine.privacy.vault_pass").recording_in_clear()
+			settle(keystats)
+			local ledger = folder .. "/metrics/by_device/" .. device .. "/data.sql"
+			helpers.assert_true(read(ledger):find(SECRET, 1, true) ~= nil)
+			store().lock = "unlocked"
+			settle((start()))
+			helpers.assert_nil(read(folder .. "/metrics.sqlite"):find(SECRET, 1, true))
+			helpers.assert_nil(read(ledger):find(SECRET, 1, true), "the ledger is written again too")
 		end)
 	end)
 end)

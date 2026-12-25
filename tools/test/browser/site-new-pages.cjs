@@ -20,6 +20,7 @@ const { pathToFileURL } = require('node:url');
 const repoPaths = require('../../lib/repo-paths.cjs');
 const products = require('../../lib/products.cjs');
 const { isNewPage } = require('../lib/site-frames.cjs');
+const drawings = require('./site-drawings.cjs');
 const smoke = require('./site-artifact-smoke.playwright.cjs');
 
 const ROUTE = Object.freeze(
@@ -42,6 +43,7 @@ const HOME_CARDS = Object.freeze([
 	['trainer', `${ROUTE.lab}/${products.name('trainer', 'route')}`]
 ]);
 const APP_SECTIONS = Object.freeze([
+	'film',
 	'expansion',
 	'taphold',
 	'features',
@@ -50,7 +52,16 @@ const APP_SECTIONS = Object.freeze([
 	'community'
 ]);
 /** The pages about the app, which each of them lists. */
-const APP_PAGES = Object.freeze(['', '/text-expansion', '/ai', '/settings', '/help']);
+const APP_PAGES = Object.freeze([
+	'',
+	'/text-expansion',
+	'/keys',
+	'/actions',
+	'/ai',
+	'/statistics',
+	'/settings',
+	'/help'
+]);
 // The new pages this check visits: the home page and those of the header.
 const NEW_PAGES = ['/', ...NEW_HEADER.map(([, route]) => route)].filter(isNewPage);
 // New pages checked for motion, and how long each is watched.
@@ -64,7 +75,8 @@ const PAGE_SCRIPTS = Object.freeze({
 	'/': ['find.js'],
 	'/search': ['search.js'],
 	[ROUTE.layout]: ['board.js'],
-	[ROUTE.app]: ['taphold.js', 'downloads.js']
+	[ROUTE.lab]: ['lab.js'],
+	[ROUTE.app]: ['film.js', 'taphold.js', 'downloads.js']
 });
 const STILL_MS = 1500;
 /** The pages with a wide table of named products. */
@@ -80,6 +92,9 @@ async function visit(page, origin, basePath, route) {
 	const response = await page.goto(origin + basePath + route, { waitUntil: 'networkidle' });
 	assert.ok(response?.ok(), 'Route refused: ' + route);
 	await page.locator(menuOf(route)).waitFor({ state: 'attached' });
+	// The former frame marks its entry, and answers, once its scripts have run.
+	if (!isNewPage(route))
+		await page.locator('#menu-pages > a[aria-current="page"]').waitFor({ state: 'attached' });
 }
 
 /**
@@ -124,7 +139,8 @@ async function expectNewHeader(page, origin, basePath, t, current) {
 		})),
 		'New header: every section, the current one marked'
 	);
-	for (const place of ['#site-menu', '.foot'])
+	// A tool of the Lab fills the screen: its page has no footer.
+	for (const place of current === ROUTE.lab ? ['#site-menu'] : ['#site-menu', '.foot'])
 		assert.deepEqual(
 			await page
 				.locator(`${place} .community-links a`)
@@ -301,6 +317,30 @@ async function exercisePlayground(page, origin, basePath) {
 	);
 }
 
+/** The documentation's search leads to the search page, which answers with its pages alone until told otherwise. */
+async function exerciseDocumentation(page, origin, basePath) {
+	await visit(page, origin, basePath, '/docs');
+	await page.locator('#docs-query').fill('layout');
+	await page.locator('main search button').click();
+	const scope = page.locator('search input[name=in]');
+	await scope.waitFor({ state: 'visible' });
+	assert.ok(await scope.isChecked(), 'The search opens on the documentation');
+	const results = page.locator('search ol a');
+	await results.first().waitFor({ state: 'visible' });
+	const outside = (await results.evaluateAll((links) => links.map((link) => link.pathname))).filter(
+		(path) => !/\/(?:docs|developers)\//.test(path)
+	);
+	assert.deepEqual(outside, [], 'Only pages of the documentation answer');
+	const count = page.locator('search [role=status]');
+	const narrow = Number.parseInt(await count.textContent(), 10);
+	await scope.uncheck();
+	await page.waitForFunction(
+		(before) =>
+			Number.parseInt(document.querySelector('search [role=status]').textContent, 10) > before,
+		narrow
+	);
+}
+
 /** The keyboard package's page draws its layout without a script, then mounts the package itself. */
 async function exerciseKeyboardPackage(page, origin, basePath) {
 	await visit(page, origin, basePath, '/developers/keyviz');
@@ -313,6 +353,14 @@ async function exerciseKeyboardPackage(page, origin, basePath) {
 	assert.equal(await legend(), model.keys.KeyA.shift.text, 'The live board shows the layer chosen');
 	await stage.locator('.keyviz-geometry-control select').selectOption('split_3x6_3');
 	await stage.locator('svg.keyviz-geometry-split_3x6_3').waitFor({ state: 'attached' });
+	// The package's own words are English: another language gives the board its own.
+	const said = (name) => stage.locator(`.keyviz-${name}`).first().textContent();
+	const english = [await said('layer-control'), await said('geometry-control')];
+	await visit(page, origin, basePath, '/fr/developers/keyviz');
+	await stage.scrollIntoViewIfNeeded();
+	await stage.locator('.keyviz-geometry-control select').waitFor({ state: 'visible' });
+	for (const [at, name] of ['layer-control', 'geometry-control'].entries())
+		assert.notEqual(await said(name), english[at], `The French page translates its ${name}`);
 }
 
 /** Phone: the tools stacked, the menu a popover that opens, closes and leads to a page. */
@@ -343,51 +391,10 @@ async function exercisePhone(page, origin, basePath, viewport) {
 	await Promise.all([page.waitForURL(origin + basePath + ROUTE.lab), lab.click()]);
 	// A new page opens the former frame as a document: it settles before it is left.
 	await page.waitForLoadState('networkidle');
-	await expectWholeKeyboard(page, origin, basePath);
-	await expectSketches(page, origin, basePath);
+	const open = (route) => visit(page, origin, basePath, route);
+	await drawings.expectWholeKeyboard(page, open, ['/', ROUTE.layout]);
+	await drawings.expectSketches(page, open);
 	await expectWholeNames(page, origin, basePath);
-}
-
-/** A drawn keyboard is whole on a phone; one to tap keeps finger-wide keys and scrolls. */
-async function expectWholeKeyboard(page, origin, basePath) {
-	// The faces: a dead key's hatch is longer than its key and clipped by it.
-	const faces = () =>
-		page.locator('.board .keyviz-key .keyviz-cap').evaluateAll((nodes) =>
-			nodes.map((node) => {
-				const { left, right, width } = node.getBoundingClientRect();
-				return { left, right, width };
-			})
-		);
-	for (const route of ['/', ROUTE.layout]) {
-		await visit(page, origin, basePath, route);
-		const drawn = await faces();
-		const { width } = page.viewportSize();
-		assert.ok(drawn.length > 0, `${route} draws a keyboard`);
-		assert.deepEqual(
-			drawn.filter((key) => key.left < 0 || key.right > width),
-			[],
-			`${route} shows every key within the screen`
-		);
-	}
-	await visit(page, origin, basePath, '/playground');
-	const reach = await page.locator('.board .scroll').evaluate((box) => {
-		box.scrollLeft = box.scrollWidth;
-		return box.getBoundingClientRect().right;
-	});
-	const tapped = await faces();
-	const left = Math.max(...tapped.map((key) => key.right)) - reach;
-	const narrowest = Math.min(...tapped.map((key) => key.width));
-	assert.ok(left <= 1, `The keyboard's box scrolls to its last key: ${left} px left`);
-	assert.ok(narrowest >= 44, `A key is a finger wide: ${narrowest} px`);
-}
-
-/** Every bar of the home page's small drawings has a surface. */
-async function expectSketches(page, origin, basePath) {
-	await visit(page, origin, basePath, '/');
-	const bars = await page
-		.locator('.sketch [style*="--share"]')
-		.evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().width));
-	assert.ok(bars.length > 0 && Math.min(...bars) > 1, `The bars are drawn: ${bars.join(', ')} px`);
 }
 
 /**
@@ -458,6 +465,7 @@ module.exports = {
 	exerciseHome,
 	exerciseNewPages,
 	exercisePlayground,
+	exerciseDocumentation,
 	exerciseKeyboardPackage,
 	exercisePhone,
 	exerciseStillness,

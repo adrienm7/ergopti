@@ -777,6 +777,7 @@ needs, and never invents others:
   src/
     common/             pure shared code: no OS call
     windows/  macos/  linux/  web/   each may hold its own locales/
+    node/               the npm entry that reads the package's files (2026-12-24)
   tests/
     common/  windows/  macos/  linux/  web/
                         each with unit/, integration/, e2e/

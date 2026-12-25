@@ -740,7 +740,7 @@ function M.start(show_graph)
 	-- the typing burst (TWD-2, decided by the maintainer on 2026-11-16).
 	local types = hs.eventtap.event.types
 	local tap_ok, tap_candidate = xpcall(function()
-		return hs.eventtap.new({
+		return require("keyboard.adapters.event_tap_gate").new({
 			types.mouseMoved, types.leftMouseDragged, types.rightMouseDragged, types.otherMouseDragged,
 			types.leftMouseDown, types.rightMouseDown, types.otherMouseDown, types.scrollWheel,
 		}, function(event)

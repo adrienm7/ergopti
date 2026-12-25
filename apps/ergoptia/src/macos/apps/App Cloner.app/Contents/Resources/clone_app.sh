@@ -1081,7 +1081,11 @@ esac
 #                            a URL as positional argv to Electron silently
 #                            no-ops because the app isn't yet a registered
 #                            URL handler in this process tree.
-URL_SCHEME_RE='^[a-zA-Z][a-zA-Z0-9+.-]*:'
+# In Turkish, [a-z] leaves the letter i out.
+has_url_scheme() {
+	local LC_ALL=C
+	[[ "$1" =~ ^[a-zA-Z][a-zA-Z0-9+.-]*: ]]
+}
 # A browser clone opens a web URL itself, as an argument: `open -a` would hand
 # it to the browser's main instance, not the clone's profile. A standalone web
 # window is the PWA mode's WKWebView launcher, so no browser app window is asked
@@ -1092,7 +1096,7 @@ if [[ -n "$OPEN_ARG" && "$OPEN_ARG" =~ $WEB_URL_RE ]]; then
 		chromium|firefox) ARGS+=("$OPEN_ARG"); OPEN_ARG="" ;;
 	esac
 fi
-if [[ -n "$OPEN_ARG" && ! "$OPEN_ARG" =~ $URL_SCHEME_RE ]]; then
+if [[ -n "$OPEN_ARG" ]] && ! has_url_scheme "$OPEN_ARG"; then
 	ARGS+=("$OPEN_ARG")
 fi
 
@@ -1120,7 +1124,7 @@ __CFBundleIdentifier="$UNIQUE_ID" \
 	/usr/bin/arch -"$NATIVE_ARCH" "$SRC_EXE" "${ARGS[@]}" &
 APP_PID=$!
 
-if [[ -n "$OPEN_ARG" && "$OPEN_ARG" =~ $URL_SCHEME_RE ]]; then
+if [[ -n "$OPEN_ARG" ]] && has_url_scheme "$OPEN_ARG"; then
 	# Give the app ~1 s to register its URL handler with macOS, then
 	# dispatch the URL via `open -a $SOURCE_APP` so the URL is opened
 	# specifically by the source app, not the system default handler.

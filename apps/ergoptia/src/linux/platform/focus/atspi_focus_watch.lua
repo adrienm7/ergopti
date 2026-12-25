@@ -23,99 +23,6 @@ local LOG = "platform.focus.atspi_focus_watch"
 local MAX_FOCUS_OUTPUT_BYTES = require("ai.engine.policy.process_limits").defaults().max_output_bytes
 local MAX_FRAMES = 128
 
---- Allocates only daemon-owned FIFO endpoints with close-on-exec descriptors.
---- @return table transport
-local function native_transport()
-	local ffi = require("ffi")
-	local uv = require("luv")
-	ffi.cdef([[
-		int mkfifo(const char *path, unsigned int mode);
-		int open(const char *path, int flags, ...);
-		long read(int fd, void *buffer, unsigned long count);
-		long write(int fd, const void *buffer, unsigned long count);
-		int close(int fd);
-	]])
-	-- evdev_reader declares the same structure; whichever loads second is refused.
-	pcall(ffi.cdef, "struct pollfd { int fd; short events; short revents; };")
-	ffi.cdef("int poll(struct pollfd *fds, unsigned long nfds, int timeout);")
-	local awaited = ffi.new("struct pollfd[1]")
-	local directory = assert(uv.fs_mkdtemp("/tmp/ergopti-focus-XXXXXX"))
-	local transport = { directory = directory, events_path = directory .. "/events", control_path = directory .. "/control" }
-	local events_fd, control_fd = nil, nil
-	-- A failed close is ambiguous: Linux may already have released the number,
-	-- so retrying it could close a different owner's descriptor.
-	local close_ambiguous = false
-	local files = {}
-	local buffer = ffi.new("char[4096]")
-	function transport.close()
-		for _, descriptor in ipairs({ events_fd or -1, control_fd or -1 }) do
-			if descriptor >= 0 then
-				local called, result = pcall(ffi.C.close, descriptor)
-				if not called or result ~= 0 then close_ambiguous = true end
-			end
-		end
-		events_fd, control_fd = nil, nil
-		return not close_ambiguous
-	end
-	function transport.cleanup()
-		local accepted = true
-		for path in pairs(files) do
-			local ok, _, code = uv.fs_unlink(path)
-			if ok or code == "ENOENT" then files[path] = nil else accepted = false end
-		end
-		if next(files) == nil and directory then
-			local ok, _, code = uv.fs_rmdir(directory)
-			if ok or code == "ENOENT" then directory = nil else accepted = false end
-		end
-		return accepted and directory == nil
-	end
-	local ok = pcall(function()
-		assert(uv.fs_chmod(directory, 448)) -- 0700, independently of the caller's umask.
-		for _, path in ipairs({ transport.events_path, transport.control_path }) do
-			assert(ffi.C.mkfifo(path, 384) == 0, "private focus FIFO creation failed") -- 0600.
-			files[path] = true
-		end
-		events_fd = ffi.C.open(transport.events_path, 2048 + 524288) -- O_RDONLY | O_NONBLOCK | O_CLOEXEC.
-		assert(events_fd >= 0, "private focus output could not be opened")
-		control_fd = ffi.C.open(transport.control_path, 2 + 2048 + 524288) -- O_RDWR | O_NONBLOCK | O_CLOEXEC.
-		assert(control_fd >= 0, "private focus control could not be opened")
-	end)
-	if not ok then
-		transport.error = "native endpoint allocation failed"
-		transport.close()
-		transport.cleanup()
-		return transport
-	end
-	function transport.read()
-		if events_fd == nil then return nil, "closed" end
-		local count = tonumber(ffi.C.read(events_fd, buffer, 4096))
-		if count > 0 then return ffi.string(buffer, count) end
-		if count == 0 then return nil, "eof" end
-		local code = ffi.errno()
-		if code == 11 then return nil, "again" end -- EAGAIN.
-		if code == 4 then return "" end -- EINTR retries within the pump's work bound.
-		return nil, "read failed"
-	end
-	--- Sleeps until the worker writes, or for `longest_ms`.
-	function transport.wait(longest_ms)
-		awaited[0].fd, awaited[0].events = events_fd or -1, 1 -- POLLIN; a negative descriptor only times out.
-		ffi.C.poll(awaited, 1, longest_ms)
-	end
-	function transport.request(request, selection)
-		if control_fd == nil then return false end
-		local encoded = (selection == true and "S" or "R") .. tostring(request) .. "\n"
-		return ffi.C.write(control_fd, encoded, #encoded) == #encoded
-	end
-	function transport.command()
-		local executable = assert(uv.exepath(), "native interpreter identity unavailable")
-		local shared_lua = assert(Paths.shared_root(), "shared Lua library unavailable")
-		return executable, { Paths.driver_root() .. "/platform/focus/atspi_focus_watch_worker.lua",
-			transport.events_path, tostring(uv.os_getpid()),
-			tostring(Timings.ms("privacy", "focus_settle_ms")), transport.control_path, shared_lua }
-	end
-	return transport
-end
-
 --- Creates one independently owned native focus watcher. Test transports model native ownership without requiring LuaJIT or libatspi.
 --- @param options table|nil { now_ms?, create_transport?, start_process?, restore_accessibility?,
 ---   on_session_left? = fn(), called when the session locks or sleeps }
@@ -124,7 +31,7 @@ function M.new(options)
 	options = options or {}
 	local now_ms = options.now_ms or Monotonic.now_ms
 	local on_session_left = options.on_session_left or function() end
-	local create_transport = options.create_transport or native_transport
+	local create_transport = options.create_transport or require("platform.focus.atspi.watch_transport").open
 	local start_process = options.start_process or OwnedProcess.start
 	local restore_accessibility = options.restore_accessibility or require("platform.focus.atspi_switch").restore
 	local lease_ms = Timings.ms("privacy", "atspi_probe_timeout_ms")
@@ -153,6 +60,8 @@ function M.new(options)
 	local cleanup_ok = true
 	-- Whether a caret frame arrived since take_caret_move() last answered.
 	local caret_moved = false
+	-- The last paste announced to the worker, and the last one a field took.
+	local paste, paste_taken = 0, 0
 	-- The field of the last receipt, which the published caret belongs to.
 	local caret_field = nil
 
@@ -226,6 +135,7 @@ function M.new(options)
 		answered_selected = nil
 		-- A new worker reads the caret itself: none of an earlier one is kept.
 		caret_field, caret_moved = nil, false
+		paste, paste_taken = 0, 0
 		watcher.started_at = now_ms()
 		local ok, owned = pcall(create_transport)
 		if not ok or type(owned) ~= "table" then fail("transport unavailable"); return false end
@@ -290,6 +200,7 @@ function M.new(options)
 			return true
 		end
 		if kind == "title" then publish_title(message); return true end
+		if kind == "pasted" then paste_taken = message.paste; return true end
 		if kind == "ready" or message.request ~= request or kind == "heartbeat" then return true end
 		answered_request, answered_at, answered_kind = request, message.at_ms, kind
 		answered_selected = kind == "snapshot" and message.selected or nil
@@ -349,6 +260,24 @@ function M.new(options)
 		local moved = caret_moved
 		caret_moved = false
 		return moved
+	end
+
+	--- Tells the worker that `length` characters are about to be pasted into the
+	--- focused field, whose caret then says when it took them (paste_watch.lua).
+	--- @param length integer
+	--- @return boolean announced
+	function watcher.announce_paste(length)
+		if not active or failed or not ready or not transport then return false end
+		paste = paste + 1
+		if not transport.announce_paste(paste, length) then fail("paste announcement refused"); return false end
+		return true
+	end
+
+	--- Whether the focused field took the last announced paste.
+	--- @return boolean taken
+	function watcher.paste_taken()
+		watcher.pump()
+		return paste > 0 and paste_taken == paste
 	end
 
 	--- Invalidates locally before requesting a fresh resident traversal.

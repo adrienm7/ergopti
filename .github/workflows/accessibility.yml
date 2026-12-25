@@ -4,7 +4,7 @@
 # NVDA on Windows, VoiceOver on macOS, Orca on Linux,
 # each driven by Guidepup beside a headed browser
 # (the screen-reader run.cjs). Each walks the Studio pages, every
-# WebView window of Ergopti+ (fake host and
+# WebView window of Ergoptia (fake host and
 # fixture data) and every page of the built site, and asserts what the
 # reader said: headings with their level, landmarks with their name, the
 # first Tab stops with their name, role and state, and each live region a

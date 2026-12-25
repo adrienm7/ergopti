@@ -1,0 +1,154 @@
+{
+	"title": "{@layout} vs Ergo-L: which modern French layout?",
+	"description": "{@layout} and Ergo-L, two layouts for French, English and code: accents, rolls, compact keyboards, shortcuts and community, with figures for each.",
+	"heading": "{@layout} or Ergo‑L: which modern layout?",
+	"lead": "{@layout} types accents directly and does better in French and English. Ergo‑L does better in code, fits the smallest keyboards and has a larger community.",
+	"choose": {
+		"title": "Two answers to one need.",
+		"lead": "Both are recent, open source, and made for French and English alike.",
+		"items": {
+			"ergopti": [
+				"For é, è, ê and à with a single key: Ergo‑L types every accent with a dead key.",
+				"For English: {average.ergopti.en} on average, against {average.ergo-l.en}.",
+				"For one hand that rarely turns back on itself: {fr.redirect.ergopti} of three-letter runs in French, against {fr.redirect.ergo-l}."
+			],
+			"ergo-l": [
+				"For programming: {average.ergo-l.code} on average on three projects of code, against {average.ergopti.code}.",
+				"For a compact keyboard, from {quoted.ergol_keys} keys up.",
+				"To keep Ctrl with Z, X, C and V in the left hand.",
+				"For Linux, which includes it.",
+				"For its community: {quoted.ergol_members} members on Discord."
+			]
+		}
+	},
+	"facts": {
+		"accents": {
+			"ergopti": "é è ê à direct",
+			"ergo-l": "With a dead key"
+		},
+		"open_source": {
+			"ergopti": "Yes, {license.ergopti}",
+			"ergo-l": "Yes, {license.ergo-l}"
+		},
+		"shortcuts": {
+			"ergopti": "Copies under the accents",
+			"ergo-l": "Yes"
+		},
+		"digits": {
+			"ergopti": "Yes",
+			"ergo-l": "Yes"
+		},
+		"compact": {
+			"ergopti": "No",
+			"ergo-l": "Yes, {quoted.ergol_keys} keys"
+		},
+		"linux": {
+			"ergopti": "No",
+			"ergo-l": "Yes"
+		},
+		"community": {
+			"ergopti": "A few dozen users",
+			"ergo-l": "{quoted.ergol_members} members on Discord"
+		}
+	},
+	"uses": {
+		"title": "By kind of work.",
+		"lead": "Each wins on what it was drawn for.",
+		"items": {
+			"french": {
+				"verdict": "{@layout}, with measures on both sides",
+				"text": "{@layout} averages {average.ergopti.fr} in French, against {average.ergo-l.fr}, and film subtitles leave the two level. Under the score, Ergo‑L has fewer pairs on one finger, {fr.sfb.ergo-l} against {fr.sfb.ergopti}, and more rolls. {@layout} alternates hands far more and avoids changes of direction."
+			},
+			"english": {
+				"verdict": "{@layout}",
+				"text": "It leads on {ahead.ergopti.en} of {ahead.texts.en} English texts. On Ergo‑L, the index reaches for the middle of the keyboard on {en.lsb.ergo-l} of pairs, against {en.lsb.ergopti}. Its authors say it plainly: a layout made for English alone does better in English."
+			},
+			"accents": {
+				"verdict": "{@layout}, for fewer key presses",
+				"text": "Ergo‑L sends every French accent through one dead key, the star. The rule is easy to remember, but its authors count {quoted.dead_least} to {quoted.dead_most}% more key presses in French. {@layout} spends four keys on é, è, ê and à; ç, ù and œ take AltGr."
+			},
+			"code": {
+				"verdict": "Ergo‑L, clearly",
+				"text": "On three projects in JavaScript, Python and Rust, Ergo‑L wins every time. In Python, one finger types {code_python.sfb.ergo-l} of its pairs, against {code_python.sfb.ergopti}. {@layout} keeps nearly all its symbols on AltGr: Shift or AltGr is needed for {code_python.modifier_usage.ergopti} of the characters, against {code_python.modifier_usage.ergo-l}. Both give the digits without Shift."
+			},
+			"keyboards": {
+				"verdict": "Ergo‑L",
+				"text": "No letter of Ergo‑L is more than one key away from a resting finger. That is why it fits split and column keyboards with three rows of five keys. {@layout} uses the keys on the right edge and needs a full keyboard."
+			},
+			"community": {
+				"verdict": "Ergo‑L",
+				"text": "Its Discord server, the Ergonautes, has {quoted.ergol_members} members, and its team also publishes an analyzer and a tool to make layouts. {@layout} has a few dozen users."
+			}
+		}
+	},
+	"sides": {
+		"title": "Where each one wins.",
+		"lead": "On French Wikipedia, unless the line says English.",
+		"items": {
+			"ergopti": {
+				"strong": [
+					"A lively back and forth between the hands: {fr.alternation.ergopti} of three-letter runs, against {fr.alternation.ergo-l}.",
+					"Long runs of one hand are rare: {fr.hand_run.ergopti}, against {fr.hand_run.ergo-l}.",
+					"Nearly no dead key: {fr.dead_key_usage.ergopti} of characters, against {fr.dead_key_usage.ergo-l}."
+				],
+				"weak": [
+					"Less at ease with code: more pairs on one finger, and nearly all its symbols on AltGr.",
+					"More pairs on one finger, in French and in English.",
+					"Heavier little fingers: {fr.pinky_load.ergopti} of the keys, against {fr.pinky_load.ergo-l}.",
+					"No version for small keyboards, and nothing included in Linux yet."
+				]
+			},
+			"ergo-l": {
+				"strong": [
+					"The lowest rate of pairs on one finger of the layouts compared here: {fr.sfb.ergo-l}.",
+					"More rolls toward the index: {fr.roll_in.ergo-l} of pairs, against {fr.roll_in.ergopti}.",
+					"Neighboring fingers rarely stretch apart: {fr.scissors.ergo-l}, against {fr.scissors.ergopti}."
+				],
+				"weak": [
+					"A word with accents takes more key presses.",
+					"The same hand often turns back: {en.redirect.ergo-l} of three-letter runs in English."
+				]
+			}
+		}
+	},
+	"figures": {
+		"title": "Ahead in prose, behind in code.",
+		"lead": "We chose the weights, and they reward alternation. Someone who prefers rolls can change them in {@lab}, and the order may flip."
+	},
+	"boards": {
+		"title": "Two maps with little in common.",
+		"lead": "Only {kept.each_other} letters share a key.",
+		"note": "{@layout} gathers the vowels in the left hand. Ergo‑L spreads them over both, puts the rare letters around the little fingers, and leaves a key to its star."
+	},
+	"story": {
+		"title": "Two families.",
+		"text": [
+			"Ergo‑L grew out of QWERTY-Lafayette, a French QWERTY of {quoted.lafayette_year} by Fabien Cazenave, already built around one dead key. The first stable version came out in {quoted.ergol_release}, led by Léo Cazenave after more than four years of work.",
+			"{@layout} comes from bépo and Optimot, and kept their taste for alternating hands. The Ergo‑L team rejects single scores: for them, a layout is worth its worst measure. The table below lets both views be checked."
+		]
+	},
+	"questions": {
+		"title": "To settle it.",
+		"items": [
+			{
+				"question": "Which is easier to learn from AZERTY?",
+				"answer": "Neither is close to it. Ergo‑L leaves {kept.azerty.ergo-l} letters in place, {@layout} none, and Ergo‑L keeps the shortcuts of QWERTY."
+			},
+			{
+				"question": "Is the star key a problem?",
+				"answer": "It adds a press to each accent but frees four keys. People who type mostly English or code will hardly notice it."
+			},
+			{
+				"question": "Is {@layout} usable on a split keyboard?",
+				"answer": "On a large one, yes. On one with three rows of five keys, no: letters would be missing."
+			},
+			{
+				"question": "Can both be compared on my own text?",
+				"answer": "Yes, {@lab} opens the two side by side and takes any text."
+			}
+		]
+	},
+	"sources": {
+		"title": "What this page relies on."
+	}
+}

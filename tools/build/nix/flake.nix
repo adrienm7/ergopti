@@ -79,7 +79,7 @@
               # daemon resolves it that way, so the layout above is part of the
               # contract rather than a convenience.
               mkdir -p $out/bin
-              makeWrapper ${runtimeLuaJIT}/bin/luajit $out/bin/ergopti-hotstrings \
+              makeWrapper ${runtimeLuaJIT}/bin/luajit $out/bin/ergoptia \
                 --add-flags "$out/lib/ergopti/ergopti_hotstrings.lua" \
                 --set LUA_PATH "$out/lib/ergopti/?.lua;$out/lib/ergopti/?/init.lua;$out/lib/ergopti/_shared/?.lua;$out/lib/ergopti/_shared/?/init.lua;;" \
                 --prefix PATH : ${nixpkgs.lib.makeBinPath (with pkgs; [
@@ -102,7 +102,9 @@
             # wrap-gapps collects schemas in preFixup, after installPhase.
             # Apply the completed owned environment to this single entry point.
             postFixup = ''
-              wrapGApp "$out/bin/ergopti-hotstrings"
+              wrapGApp "$out/bin/ergoptia"
+              # The command up to 1.2.x, an alias.
+              ln -s ergoptia "$out/bin/ergopti-hotstrings"
             '';
 
             meta = with nixpkgs.lib; {
@@ -184,9 +186,9 @@
           config = lib.mkIf cfg.enable {
             home.packages = [ cfg.package ];
 
-            systemd.user.services.ergopti-hotstrings = {
+            systemd.user.services.ergoptia = {
               Unit = {
-                Description = "Ergopti — expansion de texte et métriques clavier";
+                Description = "Ergoptia — expansion de texte et métriques clavier";
                 # PartOf as well as After: without it the daemon outlives the
                 # session it probed at startup, and logging back in under the
                 # other display server finds it holding a stale answer.
@@ -196,7 +198,7 @@
 
               Service = {
                 Type = "simple";
-                ExecStart = "${cfg.package}/bin/ergopti-hotstrings"
+                ExecStart = "${cfg.package}/bin/ergoptia"
                   + lib.optionalString cfg.tray " --tray";
                 Restart = "on-failure";
                 RestartSec = 3;

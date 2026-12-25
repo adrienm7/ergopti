@@ -1,0 +1,190 @@
+{
+	"description": "Cross-driver corpus of the home row settings (_shared/tap_hold/engine/home_row_settings.lua and its AutoHotkey port windows/tap_hold/engine/home_row_settings.ahk): what a tap_hold.toml means over _shared/tap_hold/data/home_row.toml. `expected` lists fields of the settings; `keys` is the whole table, `hands` the hands of the keys it names, `preset` null when the keys are the user's own, and `machine` whether the settings make a machine. `refused` is every path told to the user, sorted.",
+	"version": "1.0.0",
+	"cases": [
+		{
+			"id": "nothing_stored_is_off",
+			"description": "No table is the feature off, with the system's own order.",
+			"system": "linux",
+			"toml": "",
+			"expected": {
+				"enabled": false,
+				"layer_one_shots": false,
+				"one_shot_hand": "left",
+				"opposite_hand": true,
+				"hold_ms": 250,
+				"prior_idle_ms": 150,
+				"quick_tap_ms": 175,
+				"preset": "gacs",
+				"keys": {
+					"KeyA": "super",
+					"KeyS": "alt",
+					"KeyD": "ctrl",
+					"KeyF": "shift",
+					"KeyJ": "shift",
+					"KeyK": "ctrl",
+					"KeyL": "alt",
+					"Semicolon": "super"
+				},
+				"machine": false
+			},
+			"refused": []
+		},
+		{
+			"id": "a_mac_starts_with_cmd_under_the_shortcut_finger",
+			"description": "The same empty choice puts Cmd where Ctrl is elsewhere.",
+			"system": "macos",
+			"toml": "[home_row]\nenabled = true\n",
+			"expected": {
+				"preset": "cags",
+				"keys": {
+					"KeyA": "ctrl",
+					"KeyS": "alt",
+					"KeyD": "super",
+					"KeyF": "shift",
+					"KeyJ": "shift",
+					"KeyK": "super",
+					"KeyL": "alt",
+					"Semicolon": "ctrl"
+				},
+				"machine": true
+			},
+			"refused": []
+		},
+		{
+			"id": "windows_starts_with_gacs",
+			"description": "",
+			"system": "windows",
+			"toml": "[home_row]\nenabled = true\n",
+			"expected": {
+				"preset": "gacs",
+				"machine": true
+			},
+			"refused": []
+		},
+		{
+			"id": "a_preset_is_kept_everywhere",
+			"description": "A chosen order is the same on every system.",
+			"system": "macos",
+			"toml": "[home_row]\nenabled = true\npreset = \"gasc\"\n",
+			"expected": {
+				"preset": "gasc",
+				"keys": {
+					"KeyA": "super",
+					"KeyS": "alt",
+					"KeyD": "shift",
+					"KeyF": "ctrl",
+					"KeyJ": "ctrl",
+					"KeyK": "shift",
+					"KeyL": "alt",
+					"Semicolon": "super"
+				}
+			},
+			"refused": []
+		},
+		{
+			"id": "own_keys_replace_the_preset",
+			"description": "A table of keys is the whole choice: a key it does not name holds nothing.",
+			"system": "linux",
+			"toml": "[home_row]\nenabled = true\npreset = \"gasc\"\n[home_row.keys]\nKeyF = \"ctrl\"\nKeyJ = \"super\"\nKeyD = \"\"\n",
+			"expected": {
+				"preset": null,
+				"keys": {
+					"KeyF": "ctrl",
+					"KeyJ": "super"
+				},
+				"machine": true
+			},
+			"refused": []
+		},
+		{
+			"id": "every_value_can_be_set",
+			"description": "",
+			"system": "linux",
+			"toml": "[home_row]\nenabled = true\nlayer_one_shots = true\none_shot_hand = \"both\"\nopposite_hand = false\nhold_ms = 400\nprior_idle_ms = 0\nquick_tap_ms = 0\n",
+			"expected": {
+				"enabled": true,
+				"layer_one_shots": true,
+				"one_shot_hand": "both",
+				"opposite_hand": false,
+				"hold_ms": 400,
+				"prior_idle_ms": 0,
+				"quick_tap_ms": 0,
+				"machine": true
+			},
+			"refused": []
+		},
+		{
+			"id": "a_key_changes_hand",
+			"description": "The user's own fingering moves a key to the other hand.",
+			"system": "linux",
+			"toml": "[home_row]\nenabled = true\n[home_row.hands]\nKeyB = \"right\"\nDigit6 = \"left\"\n",
+			"expected": {
+				"hands": {
+					"KeyB": "right",
+					"Digit6": "left",
+					"KeyG": "left",
+					"KeyH": "right",
+					"KeyY": "right"
+				}
+			},
+			"refused": []
+		},
+		{
+			"id": "a_bad_value_keeps_its_default",
+			"description": "Each value that cannot be read is told and its default applies; the others stand.",
+			"system": "linux",
+			"toml": "[home_row]\nenabled = \"yes\"\nlayer_one_shots = true\none_shot_hand = \"feet\"\nhold_ms = 20\nprior_idle_ms = 90.5\nquick_tap_ms = 501\npreset = \"qwer\"\nspeed = 3\n",
+			"expected": {
+				"enabled": false,
+				"layer_one_shots": true,
+				"one_shot_hand": "left",
+				"hold_ms": 250,
+				"prior_idle_ms": 150,
+				"quick_tap_ms": 175,
+				"preset": "gacs",
+				"machine": true
+			},
+			"refused": [
+				"home_row.enabled",
+				"home_row.hold_ms",
+				"home_row.one_shot_hand",
+				"home_row.preset",
+				"home_row.prior_idle_ms",
+				"home_row.quick_tap_ms",
+				"home_row.speed"
+			]
+		},
+		{
+			"id": "a_bad_key_is_left_out",
+			"description": "",
+			"system": "linux",
+			"toml": "[home_row]\nenabled = true\n[home_row.keys]\nKeyF = \"ctrl\"\nKeyG = \"alt\"\nKeyD = \"hyper\"\n[home_row.hands]\nSpace = \"left\"\nKeyB = \"both\"\n",
+			"expected": {
+				"keys": {
+					"KeyF": "ctrl"
+				},
+				"hands": {
+					"KeyB": "left"
+				}
+			},
+			"refused": [
+				"home_row.hands.KeyB",
+				"home_row.hands.Space",
+				"home_row.keys.KeyD",
+				"home_row.keys.KeyG"
+			]
+		},
+		{
+			"id": "no_key_is_no_machine",
+			"description": "Turned on with every key empty, nothing runs.",
+			"system": "linux",
+			"toml": "[home_row]\nenabled = true\n[home_row.keys]\nKeyF = \"\"\n",
+			"expected": {
+				"keys": {},
+				"machine": false
+			},
+			"refused": []
+		}
+	]
+}

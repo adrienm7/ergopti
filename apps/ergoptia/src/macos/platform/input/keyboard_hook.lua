@@ -224,7 +224,7 @@ function M.start(opts)
 	}
 	_handler_generation = _handler_generation + 1
 	local handler = _make_handler(_handler_generation)
-	local ok, tap_or_err = pcall(hs.eventtap.new, event_types, handler)
+	local ok, tap_or_err = pcall(require("keyboard.adapters.event_tap_gate").new, event_types, handler)
 	if not ok or not tap_or_err then
 		Logger.error(LOG, "start(): hs.eventtap.new failed — %s", tostring(tap_or_err))
 		clear_callbacks()

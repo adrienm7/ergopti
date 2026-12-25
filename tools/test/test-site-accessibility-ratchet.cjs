@@ -729,6 +729,7 @@ function checkLocales() {
  */
 function checkUnfoldedDisclosures() {
 	const problems = repoPaths.rel('site.lib', 'components', 'site', 'Problems.svelte');
+	const folded = repoPaths.rel('site.lib', 'components', 'site', 'FoldedList.svelte');
 	const sources = {
 		'/download/windows': problems,
 		'/download/linux': [
@@ -740,10 +741,8 @@ function checkUnfoldedDisclosures() {
 			repoPaths.rel('keyviz', 'src', 'common', 'panels.js')
 		],
 		[`${APP}/ai`]: repoPaths.rel('site.routes', `(site)/[[lang=language]]${APP}/ai/+page.svelte`),
-		[`${APP}/text-expansion/french-autocorrection`]: repoPaths.rel(
-			'site.routes',
-			`(site)/[[lang=language]]${APP}/text-expansion/[family]/+page.svelte`
-		)
+		[`${APP}/text-expansion/french-autocorrection`]: folded,
+		[`${APP}/actions`]: folded
 	};
 	assert.deepEqual(
 		Object.keys(scan.UNFOLDED_DISCLOSURES).sort(),

@@ -1,4 +1,4 @@
-# Ergopti+ — unified configuration schema (v2)
+# Ergoptia — unified configuration schema (v2)
 
 This folder describes the target user-configuration schema after the Scope C refactor. The files under `examples/*.toml` are **reviewable drafts** — no driver reads them. They illustrate a configured file; the neutral first-run state is each driver's generated `config_template.toml`, and the `[layout]` values of the Windows example are held equal to the manifest defaults by `tools/test/test-neutral-installation.cjs`.
 

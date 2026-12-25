@@ -313,6 +313,10 @@ technical = "Windows documents only reading its focus state (UserNotificationLis
 kind = "os_api"
 technical = "A PC keyboard resolves Fn in its firmware and never reports it to the OS, so Windows and Linux can neither receive nor send it."
 
+[reasons."platform_reason.accessibility_permission_is_macos"]
+kind = "os_concept"
+technical = "macOS enables a CGEventTap only for a process trusted for Accessibility (TCC); the Windows AutoHotkey hook asks for no grant, and the Linux installer adds the user to the input and uinput groups before the daemon's first start."
+
 [reasons."platform_reason.event_tap_outage_is_macos"]
 kind = "os_concept"
 technical = "macOS disables a CGEventTap (timeout, revoked Accessibility or Input Monitoring) and the keymap watchdog can fail to re-enable it; the Windows AutoHotkey hook and the Linux evdev daemon have no such tap state to report."

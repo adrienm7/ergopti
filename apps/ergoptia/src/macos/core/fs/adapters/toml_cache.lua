@@ -27,6 +27,9 @@
 --- 3. Fail-safe: every filesystem call is wrapped in pcall. A read-only cache
 ---    dir, a partial write, or a syntax error in a snapshot degrades to a parse,
 ---    never to a crash or — worse — stale data.
+--- 4. Data only: a snapshot is loaded as text, with no global in reach, so a file
+---    another program plants in the cache folder cannot act with this driver's
+---    rights.
 --- ==============================================================================
 
 local M = {}
@@ -115,9 +118,9 @@ local function serialize(v, out)
 		if v ~= v then
 			out[#out + 1] = "(0/0)"          -- NaN (never produced, defensive)
 		elseif v == math.huge then
-			out[#out + 1] = "math.huge"
+			out[#out + 1] = "1e999"          -- Overflows to infinity: a snapshot names no global.
 		elseif v == -math.huge then
-			out[#out + 1] = "-math.huge"
+			out[#out + 1] = "-1e999"
 		elseif math.type(v) == "integer" then
 			out[#out + 1] = string.format("%d", v)
 		else
@@ -298,7 +301,11 @@ function M.load(path)
 	if not attr then _misses = _misses + 1; return nil end
 
 	local file = snapshot_path(path)
-	local ok_lf, chunk = pcall(loadfile, file)
+	-- Any program of the user can write in the cache folder, and this one holds
+	-- the Accessibility rights: a snapshot is data. "t" refuses bytecode, which
+	-- Lua does not verify, and the empty environment leaves a planted chunk no
+	-- function to call.
+	local ok_lf, chunk = pcall(loadfile, file, "t", {})
 	if not ok_lf or type(chunk) ~= "function" then _misses = _misses + 1; return nil end
 
 	local ok_run, snap = pcall(chunk)

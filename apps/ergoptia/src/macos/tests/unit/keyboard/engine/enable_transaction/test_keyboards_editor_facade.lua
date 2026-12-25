@@ -32,13 +32,13 @@ helpers.describe("the keyboards editor through the remap facade (keyboards-edito
 				local paths = package.loaded["settings.engine.paths"]
 				paths.get = function() return path end
 				paths.get_config_dir = function() return directory end
-				helpers.assert_eq(remap.edit_keyboards(function(document)
+				helpers.assert_eq(remap.edit_document(function(document)
 					document.keyboards = { built_in = { keys = { KeyA = { hold_layer = "nav" } } } }
 				end), true)
 				local saved = content()
 				helpers.assert_true(saved:find("[keyboards.built_in.keys.KeyA]", 1, true) ~= nil, saved)
 				helpers.assert_true(saved:find("[tap_hold.keys.left_shift]", 1, true) ~= nil, saved)
-				helpers.assert_eq(remap.edit_keyboards(function() error("refused") end), false)
+				helpers.assert_eq(remap.edit_document(function() error("refused") end), false)
 				helpers.assert_eq(content(), saved)
 			end)
 		end, debug.traceback)

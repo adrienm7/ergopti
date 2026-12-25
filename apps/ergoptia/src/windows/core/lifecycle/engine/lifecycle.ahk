@@ -677,7 +677,7 @@ Ergopti_OnSuspendEnter() {
 		; Pausing ends live mode: it is not resumed with the driver, the user
 		; turns it on again ("pause = tout éteint").
 	_LifecycleRunRequiredStep(Transition, "llm-live-mode",
-		() => LLM_Engine_LiveStop("Ergopti+ was paused"))
+		() => LLM_Engine_LiveStop("Ergoptia was paused"))
 	_LifecycleRunRequiredStep(Transition, "llm-generation-timer", LLM_Engine_CancelTimer)
 		; Stop in-flight generation AND clear the prediction cache so a suggestion
 		; produced before the pause cannot re-render after resume on a rebuilt
@@ -1068,6 +1068,7 @@ _LifecycleRefuseShutdown(Gate, RequireNativeRetirement := false, ReloadRetry := 
 	}
 	_LifecycleShutdownVetoAttempts += 1
 	if Honored {
+		try LoggerDeferStableFlush(false)
 		try ExitKeysServeAgain()
 		catch as Err
 			try LoggerError("Lifecycle", "The hooks could not be installed again after a refused exit: {1}.", Err.Message)
@@ -1282,6 +1283,7 @@ Ergopti_OnShutdown(reason, code) {
 		} catch as Err {
 			try LoggerError("Lifecycle", "The hooks could not be removed for the exit: {1}.", Err.Message)
 		}
+		try LoggerDeferStableFlush(true)
 		if _LifecycleReloadExitRetrying {
 			_LifecycleReloadExitRetrying := false
 			reason := "Reload"
@@ -1691,6 +1693,7 @@ Ergopti_OnShutdown(reason, code) {
 		catch as Err
 			try LoggerError("Lifecycle", "Keep-awake shutdown stop failed: {1}.", Err.Message)
 		KeystatsStopped := false
+		try KL_LetNextDriverIngest(TerminalHandoff is Map)
 		try KeystatsStopped := KL_Stop()
 		catch as Err
 			try LoggerError("Lifecycle", "Terminal keystats stop failed: {1}.", Err.Message)
@@ -1734,9 +1737,12 @@ Ergopti_OnShutdown(reason, code) {
 		} catch as Err {
 			try LoggerError("Lifecycle", "Keyboard hook guard teardown failed: {1}.", Err.Message)
 		}
-		; This stop joins the native hook's thread, which a key asked about at the very
-		; moment of the release would still hold.
-		try KeyboardHookGuard_AnswerUntilQuiet()
+		; This stop joins the native hook's thread, whose keys go through AutoHotkey's hook
+		; next. The release put that one back for the hotkeys exempt from the suspension: a
+		; key struck now waited one second for each answer of this thread, which joins.
+		try ExitKeysLetThrough()
+		catch as Err
+			try LoggerError("Lifecycle", "The hooks could not be removed before the native one: {1}.", Err.Message)
 		try LLM_NavEventOwner_Stop(false, true)
 		try TooltipReleaseRenderResources()
 		try MenuPopulation_Shutdown()

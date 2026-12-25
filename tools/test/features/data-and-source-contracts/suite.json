@@ -1365,12 +1365,63 @@
 			"repro": "npm run test:key-use"
 		},
 		{
-			"id": "corpus-replayed",
+			"id": "product-name-occurrences",
+			"ordinal": 978,
+			"name": "the product-name inventory classifies the tree with rules whose path ids exist",
+			"cmd": "node",
+			"args": ["tools/test/test-product-name-occurrences.cjs"],
+			"repro": "npm run test:product-name-occurrences",
+			"always": true
+		},
+		{
+			"id": "format-versions",
 			"ordinal": 989,
+			"name": "every data format of the packages has a version, and a change that breaks its readers has the next one with a written migration",
+			"cmd": "node",
+			"args": ["tools/test/test-format-versions.cjs"],
+			"repro": "npm run test:format-versions"
+		},
+		{
+			"id": "shortcut-layouts",
+			"ordinal": 990,
+			"name": "the shortcuts of QWERTY and AZERTY an emulated layout can send are those of the reference keyboards, on the same keys and choices everywhere",
+			"cmd": "node",
+			"args": ["tools/test/test-shortcut-layouts.cjs"],
+			"repro": "npm run test:shortcut-layouts"
+		},
+		{
+			"id": "js-ci-jobs-install-packages",
+			"ordinal": 1001,
+			"name": "every CI job installs the npm packages its scripts load before it starts them",
+			"cmd": "node",
+			"args": ["tools/test/test-ci-jobs-install-packages.cjs"],
+			"repro": "npm run test:ci-jobs-install-packages",
+			"platforms": ["linux", "darwin"]
+		},
+		{
+			"id": "js-stress-conditions",
+			"ordinal": 1002,
+			"name": "a stress round without network keeps its environment behind a sudo that drops it",
+			"cmd": "node",
+			"args": ["tools/test/test-stress-conditions.cjs"],
+			"repro": "npm run test:stress-conditions",
+			"platforms": ["linux", "darwin"]
+		},
+		{
+			"id": "corpus-replayed",
+			"ordinal": 1003,
 			"name": "shared tables: each is read by a check and replayed on every OS, or the ledger says why not",
 			"cmd": "node",
 			"args": ["tools/test/test-corpus-replayed.cjs"],
 			"repro": "npm run test:corpus-replayed"
+		},
+		{
+			"id": "windows-receiving-census",
+			"ordinal": 1004,
+			"name": "the census of the Windows receiving scenarios names every case, in order",
+			"cmd": "node",
+			"args": ["tools/test/test-windows-receiving-census.cjs"],
+			"repro": "npm run test:windows-receiving-census"
 		}
 	]
 }

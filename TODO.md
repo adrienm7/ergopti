@@ -2,7 +2,7 @@
 
 # ErgoptiPlus continuation checklist
 
-Open work only. Latest stable: [v1.1.3](https://github.com/adrienm7/ergopti/releases/tag/v1.1.3). Conventions and
+Open work only. Latest stable: [v1.2.0](https://github.com/adrienm7/ergopti/releases/tag/v1.2.0). Conventions and
 tags: [workflow and verification memory](docs/memory/workflow-and-verification.md#project-todo-checklist-conventions).
 Finished items and their history stay in Git: `git show e20edbf92b:TODO.md` is the long form before the 2026-11-17
 pruning.
@@ -20,20 +20,9 @@ This file lists features and fixes. The checks only real hardware can answer are
 - [ ] **[macOS] The first start on a work Mac whose user is no administrator is tried on a real Mac:** the app copies
       itself to `~/Applications` and opens that copy. It started it the way that left nothing running after an update,
       and now uses the same repaired handover (`CopyHandover.swift`), but no run covers this path.
-- [ ] **CI has installed and launched the built package on the three systems** since the move to `apps/ergoptia/src/`.
-
-## After 2.0: what works without the Accessibility permission (2026-12-23)
-
-- [ ] **[macOS] Start everything that does not need Accessibility before it is granted.** Since 2026-12-23 the app keeps
-      a menu-bar icon that names the missing permission and never closes by itself, but the rest of the boot
-      (`init.lua`, `finish_boot_after_onboarding`) still waits for the grant. First try the icon on a real Mac. Then the
-      full menu, the remap engine, keep-awake, the AI models and the windows should start at once, and only the owners of
-      an event tap later. Two of them stop the whole boot when their taps do not enable: `shortcuts.start` with
-      `start_script_control` (one transaction), and `keymap.start` (four taps, all or none). To check too:
-      `gestures/engine` (engine and primer), `shortcuts/engine/actions` (system, system_mouse),
-      `platform/input` (modifier_injector, keyboard_hook, synthetic_input), `keyboard/engine/runtime/watchers.lua`,
-      `keyboard/adapters/system_switcher_input.lua`, `ai/engine/bridge.lua`, `metrics/ui/wpm/widget.lua` and the two
-      tooltips of `core/ui/ui/tooltip`.
+- [ ] **CI has installed and launched the built macOS app** since the move to `apps/ergoptia/src/`. Linux did (20 of 20,
+      run 51370923366) and Windows too (run 51348244415); the macOS job was skipped in every `dev` run from 2026-12-22 to
+      2026-12-24, a macOS end-to-end or build job being red before it.
 
 ## Priority: finish the source reorganisation (maintainer, 2026-12-22)
 
@@ -44,20 +33,8 @@ This file lists features and fixes. The checks only real hardware can answer are
       `steps.md`. One module per batch, first those no branch in flight touches, then each other one as soon as its
       branches have landed. Details and the finished moves: « Restructure batches after v1.2.0 » below.
 
-## Website: last English on the French pages (2026-12-23)
-
-- [ ] **The live keyboard of `/fr/developers/keyviz`** shows the package's own English words (layer and keyboard lists,
-      exports). `mountKeyviz` takes `labels`: give it French ones from the site's catalogue.
-- [ ] **One layout name of `/fr/compare`** comes from the analyzer's library in English: « QWERTY French (US with dead
-      keys) ».
-
 ## Requests of 2026-12-24 (comparison pages)
 
-- [ ] **Shortcuts of another layout in one choice.** An emulated layout can already keep the Ctrl, Alt and Win or Cmd
-      shortcuts of AZERTY or QWERTY: the layout editor fills those levels from another layout, and Base, Shift, AltGr and
-      Shift+AltGr stay (`shortcuts` of the composition, `packages/layout/editor/docs/layout-composer.md`). It takes a
-      composed layout. Offer it directly in the « Layouts and emulation » menu, on the three systems: « Shortcuts of: this
-      layout / AZERTY / QWERTY », which changes no typing layer. Then say so on `/compare/optimot-vs-ergopti`.
 - [ ] **What the « Ergopti or Bépo » page must say:** Bépo's strength is to be a French standard (NF Z71-300, April 2019)
       and to come with Windows 11. Neither Ergopti nor Optimot has either, and they probably never will: the process is
       long. The improved AZERTY is in the same standard. Sources: `packages/layout/layouts/competitors.json`.
@@ -94,24 +71,6 @@ method, RFC 1928) is dismissed as a false positive with its reason. CodeQL Go (d
 The 2026-12-16 release broke three times on lanes only `main` runs: every other ref now runs a « Mutation rehearsal »
 lot (`tools/ci/mutation-rehearsal.cjs`) and the macOS release launch observer's unit tests on every build.
 
-- [x] **[macOS, release-blocking for v1.1.4] Every reload refuses the capture owner** (maintainer field log
-      2026-12-09 10:53–11:04, v1.1.3): 15 × 1 s retries then capture_lost and « Ergopti Karabiner lease preparation
-      failed » at every reload of the session. Root cause: the native module's owner is process-global and only a
-      strict retirement released it (capture child exit 0, 74 or 77, after a final shutdown). A child of an earlier
-      VM that ended otherwise (exit 70 or a signal) or blocked on its unread stdout kept it forever, and every refusal
-      was the same reasonless nil. Fix: each Lua VM is stamped with a generation, a collected owner is orphaned (its
-      pipes closed, SIGTERM), acquisition reclaims an earlier VM's owner once its exact child (pid + birth time) is
-      gone (SIGKILL on that exact child after 5 s), each refusal is named and only `retiring` is retried;
-      hs.shutdownCallback asks for the final retirement. Needs the rebuilt native module (next release), then the
-      `owned_karabiner_runtime` reload-takeover steps in TODO-tests-macos.md. The 10:53:54 lines (no retry warning,
-      outdated hotstring keys) match v1.1.2 code still running then.
-- [x] **[macOS] `hotstrings.typed_languages_apps` reported outdated** (same field log, 10:53:52): the sparse preferences
-      save split app-keyed maps into one row per app and wrote the bundle id bare (`com.apple.Safari = ["en"]`), a
-      dotted key read back as nested tables; removing an app or emptying the map never persisted either (also
-      `layout.game_keys_apps` and `game_chat_*`). Manifest maps are now saved as one value, as on Linux and Windows
-      (Windows quotes its keys). The retired `hotstrings.modules.*` keys of that boot were reported by v1.1.2 (no v27
-      step yet): v27 migrates the macOS header shape, no reload of v1.1.3 reported them.
-
 ## Resume here
 
 Any agent can continue from this file alone. Follow [AGENTS.md](AGENTS.md) and the skills it routes; report to the
@@ -123,7 +82,7 @@ every maintainer request here.
   into them), never `main`, a tag, a release or a `Dev-Prerelease: yes` trailer. Do not touch
   `remap-runtime-v16.3.0-ergopti.6` or the ci-seed tags. `vendor/remap-runtime/manifest.json` moves only with a
   published runtime build (the maintainer authorised the 16.3.0-ergopti.8 pin of the Ergoptia rename on 2026-12-14).
-- **Branches** (maintainer, 2026-12-06): land every finished branch on `dev` at once (rebase, reseal, push), then
+- **Branches** (maintainer, 2026-12-06): land every finished branch on `dev` at once (rebase, push), then
   delete its worktree and branch; GitHub keeps only `main`, `dev`, `gh-pages`, `sparkle-appcasts` and `mutation`
   (never touch `mutation`). Helper tools go in the repository; nothing large on C: (WSL Debian lives in
   `D:\WSL\Debian`; never copy the repository into WSL `/root`).
@@ -161,56 +120,17 @@ TODO-tests-windows.md and `tray_shortcut_hint` in TODO-tests-macos.md. Left:
   v1.2.0 (e3a25fe23f, 2026-12-16).
 - **Follow-ups found on 2026-12-21:**
   - The Lab's home library lists only bundled layouts, not saved ones. Only « Ouvrir… » reaches a saved file.
-  - Windows « Personnels » hotstrings row still ticks by "every section on", not by the family rule.
   - The slow `Menu.deferred_build` of the AI and layout submenus has no known cause yet; the PC's
     `Deferred submenu '<list>' probe:` lines (`deferred_submenu_probe` in TODO-tests-windows.md) name the slowest
     parts.
 - **Runtime names still visible to users (left by `fix-hide-runtime-names`):**
-  - macOS launcher error dialogs (Swift `fail()`, `EmbeddedFatalReport`) still say Hammerspoon or ErgoptiPlus.
-    They need a Swift rebuild.
-  - The macOS console title and About credits still name Hammerspoon.
-  - The login shortcut's description is « Ergopti login startup ».
   - [ ] **Rename the embedded Hammerspoon.app, with its TCC migration (maintainer decision, 2026-12-21).** The
         macOS embedded bundle and binary are still named Hammerspoon.app in Activity Monitor and in the permission lists.
         Rename them after the app and carry the users' grants over (the TCC identity changes, so the app guides the
         re-grant once). The Mac check is `embedded_runtime_rename_regrant` in TODO-tests-macos.md.
+  - The start-up shortcut Windows retargets after the exe's rename (`legacy_exe_rename.ahk`) still gets the former
+    description, « Ergopti login startup »; a new one has the application's name.
   - The site's Compare and Platforms pages keep naming AutoHotkey and Hammerspoon (maintainer decision, 2026-12-21).
-- **Shortcut menu follow-ups (from `feat-personal-shortcuts-submenu`):**
-  - The personal shortcuts template (`windows/menu/ui/builder/actions.ahk`) shows
-    `RegisterPersonalFeature("lock_screen", true, …)`. That reads as « on by default », but every personal
-    part starts off.
-  - More submenus could show a count: CapsWord auto-off, Anti-veille, the per-extension submenus and each
-    wrap-symbol family.
-- **Metrics vault, ledger parity, backup:** deferred, see the section below.
-
-## Metrics vault, ledger parity and backup (maintainer decisions, 2026-12-21; deferred for quota)
-
-Research of 2026-12-21. Nothing is implemented. The maintainer chose all three items and deferred them.
-
-- **Ledger row parity first.** The typing ledger (`by_device/<id>/data.sql`) is written differently on each OS.
-  The maintainer requires total parity, and says it should already hold.
-  - Windows writes a row every 200 ms (`hook_flush_period_ms`): about 400 bytes a keystroke, 10 GB a year at
-    100k keys a day.
-  - macOS cuts rows on Enter, Tab, Esc or navigation, but writes about 95 bytes of meta per key. `r` and `d` repeat
-    the char and the delay, and false booleans are written.
-  - Linux cuts rows on the 5 s tick.
-  - The fix: define one segmentation rule and one compact meta schema in `packages/services/metrics`, used by all
-    three drivers. Readers keep reading old rows as an explicit format version.
-  - Add a cross-driver parity test and a bytes-per-keystroke bound.
-  - Update the sizes in `keystats_spec.md`; its "5-10 MB/month, Git-friendly" claim is obsolete.
-- **Always-on encryption vault** (option « Coffre + code »), replacing `features.metrics.encrypt`. Today's key is
-  derived from the machine id, so it does not protect a stolen disk and is lost on a reinstall.
-  - Keys: one random folder key wrapped by a recovery code shown once, plus a random key per device. Both are held
-    in the OS secure store: DPAPI, Keychain, secret-tool.
-  - Envelope: a v2 envelope with a key id and an HMAC.
-  - Menu: « Afficher un nouveau code de secours… », « Transférer mes statistiques vers un nouvel ordinateur… »
-    (compressed, then encrypted) and « Importer… ».
-  - Word candidates and hotstring history are encrypted too, and still collected.
-  - Migration: a v1 or plaintext → v2 migration. macOS must also rewrite its `data.sql`.
-  - macOS needs native AES in the launcher, in place of one `openssl` process per value with the key in argv.
-  - Effort: about 5 to 8 weeks.
-- **Backup:** « Garder une copie de mes statistiques dans… », pointing at a synced folder (OneDrive, iCloud,
-  Dropbox). Today, metrics are excluded from every backup.
 
 ## Full accessibility (maintainer request, 2026-11-16, very important)
 
@@ -247,9 +167,11 @@ and its codegen are retired, and the plus variant reads its hotstring layers and
       part), with its own `package.json` (`exports`, `files`, version), README, LICENSE and tests, and no import of
       repository internals. Python parts offer the same split as pip extras (`pip install ergopti[keyviz]`).
       Prepared, still `private`: the first wave (keyviz, tap-hold, hotstrings-web, layouts, analyzer), then keyboard-web,
-      emulator and optimizer (2026-12-24), then layout-optimot. Left out on purpose: `ergotype-engine`, whose key reader
-      and measures its caller passes in, and `hotstrings-catalog` until the provenance of its derived sections is
-      settled. Next candidates: the layout parsers of the Lab, the format, the corpus texts whose licence allows it.
+      emulator, optimizer and layout-optimot, then metrics, updater, ergotype-engine, format and generator (2026-12-24).
+      Then corpus (the frequency tables whose licence is open), i18n, ai and editor. The Linux converter is the pip package `ergopti`
+      (`pip install "ergopti[xkb]"`; the name is free on PyPI); the other Python parts are repository scripts. Next:
+      `hotstrings` and `hotstrings-catalog` once their folders have moved and the provenance of the derived sections is
+      settled, and the modules that leave the app tree.
 
 ## Ergopti Studio
 
@@ -263,21 +185,6 @@ waits for the maintainer's review).
 The [coverage and remaining-work register](apps/ergoptia/docs/platform-parity-audit.md#review-status-at-pause--november-5-2026)
 and the campaign reports under [docs/audits/platform-parity/](docs/audits/platform-parity/) record what is done.
 Native receiving stays unqualified everywhere; the real-machine scenarios are in the TODO-tests files.
-
-- [x] **[CODE] Parity audit continuation.** Closed 2026-12-13: every unit of the
-      [2026-11-19 census](docs/audits/platform-parity/2026-11-19-census/report.md) is covered, its nine campaigns, the
-      timing engines and the re-campaigns for drift are done, and every finding is fixed or decided
-      (`docs/memory/maintainer-decisions.md`), the last ones in the
-      [2026-12-12 report](docs/audits/platform-parity/2026-12-12-parity-continuation/report.md) (TAIL-01: Windows
-      sends an empty TAIL empty; AI-03: macOS MLX switches reasoning off by its request option alone; macOS keeps
-      `hs.http` for corpus texts, why stated there). Not parity work and kept where it belongs: SFC-06 has no fix by
-      process name (field path only), the Linux note settings stay `not_yet`, OLL-06 is a field check in the
-      TODO-tests files, the Swift logger retention replay runs in macOS CI only. Only follow-up: a new census when
-      the code drifts.
-- [x] **[CODE] Pin the unpacked Ollama sizes.** Closed 2026-12-13: `ollama_release.json` holds the measured unpacked
-      sizes of the five v0.40.6 archives (`pin-ollama-release.cjs --write`, every pinned digest and size checked first),
-      and `.github/workflows/ollama-release-pin.yml` downloads them and runs its `--check` on each catalogue or tool
-      change.
 
 ## Carried over from the 1.0.9 requests
 
@@ -311,8 +218,7 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
   with its Accessibility rights. Comparing the sources does not detect altered bytecode. It needs an authenticated
   cache, for example signed with a key kept in the Keychain; whether that is feasible and keeps the gain is not known.
   Linux's package (docs/memory/maintainer-decisions.md, 2026-11-11) is a different case: it belongs to the installed
-  tree. (3) Independent of the cache: `core/fs/adapters/toml_cache.lua` already runs Lua files from that same folder
-  (the parsed hotstring files). Load them as data, or authenticate them.
+  tree.
 - **Owned runtime reinstall over a complete install (field log 2026-12-16, 1.2.0).** Fixed: the install's stale step
   now retires the VirtualHIDDevice job, its plist and its ledger too (the first-install helper refused a loaded job
   after publishing, so every reinstall ended `install_cleanup_pending`); the shell relays the helper's trail after a
@@ -323,11 +229,6 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
   reinstall only for `runtime` and name an app reinstall for the bundle proofs (today every identity refusal offers
   the runtime reinstall); (2) the helper's `vhid-print-status-<n>` note ships with the next runtime build. The
   application name placeholder is done (`{@app}`, filled by `_shared/core/i18n/engine/product_names.lua`).
-- **Localized-reason leftovers (2026-12-16).** The sweep moved every raw reason it found into the log
-  (tools/test/test-i18n-no-raw-reasons.cjs guards the call sites). Left: the AI benchmark's progress banner still
-  shows English labels (`%dw sequential`, `start`, `stop`, \_shared/ai/engine/benchmark_runner.lua); a
-  `layout.game_chat_vision` map split by 1.1.3 on macOS is not rebuilt (its members are tables, which a nested path
-  cannot tell from the bundle identifier) and keeps its outdated-entry warning.
 - **Ergoptia rename, macOS (maintainer decision, 2026-12-14; every identifier moved with the maintainer's
   authorisation).** Done in code: `fr.ergopti.*` bundle, signing and launchd identifiers, `Ergoptia.app`, the owned
   runtime under `/Library/Application Support/Ergoptia` with its per-user `karabiner` home in the Ergopti support
@@ -340,20 +241,29 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
 
 ### Windows
 
+- [ ] **A stopped digit-producer test leaves `apps/ergoptia/src/windows/tests/.digit_producer_*.tmp`** (seen 2026-12-23,
+      three gate runs under Wine). `_DDP_Run` (`test_number_row_native_hkl.ahk`) writes its child beside the tests and
+      moves it away only once the child ended, so a runner stopped or retried before that leaves it. The tree then reads
+      dirty, and the pre-push hook runs every gate again. The runner should remove it once its processes have ended.
 - **What is left of the keys around a reload (2026-12-23, hosted Windows).** The first key of a prepared reload is
   served within 0.2 to 0.3 s, 0.63 s at worst (143 compiled reloads, one press that gave two characters). The first
   ordinary reload takes 1.2 to 2.9 s, against 3.6 to 9.3 s while the suspend watchdog still paused a driver that was
   ending. A press still gives two characters when the main thread is held longer than the 300 ms Windows allows: 4 of
   203 compiled reloads. Since the Wi-Fi read of the metrics has its own thread, no stall names it (3 machines, 153
   reloads, 2 presses doubled). The stalls left name nothing and use no processor: a blocking call or a pause of the
-  hosted machine, which only a real PC can tell apart. Not explained: two earlier prepared reloads whose previous driver
-  took 2.0 and 4.4 s to release its keys. The same key pressed again within 15 ms while the thread is busy can be
-  dropped once: AutoHotkey runs one thread per hotkey. A press at the very instant of a Quit is lost: only a reload
-  waits for it. At a typing pace a reload loses none (0 in 1600, 2026-12-24, half of them with keys that took 100 ms;
-  224 in 1450 before), prepared or not. Not explained: the bench once in a while finds one reload more than it asked (3
-  runs of 50 in about 100, and one prepared reload under Wine); its error now names that reload. Linux may open its
-  error window while its daemon stops, as Windows did: not measured. Before `script.prepared_reload` can be on by
-  default: the maintainer's own PC, with his log.
+  hosted machine, which only a real PC can tell apart. The same key pressed again within 15 ms while the thread is busy
+  can be dropped once: AutoHotkey runs one thread per hotkey. A press at the very instant of a Quit is lost: only a
+  reload waits for it. At a typing pace a reload loses 1 press in 2800
+  (2026-12-24, half of them with keys that took 100 ms; 224 in 1450 before): the same key again while its first press was
+  still served, the case above. A driver run from its sources (never the executable) once reloaded again by
+  itself 2 s after a start, its AI-off menu snapshot judged stale: seen once in 76 benches of 3 reloads under load, not
+  since; the log now names what differs. An ordinary exit of more than 2 s makes
+  AutoHotkey ask « Could not close the previous instance », which takes the focus: 13 of 1550 before the exit waited for
+  the disk 4 times instead of 15, 8 of them on one machine, the window 8 times; 1 of 1600 since (2.3 s), the window never.
+  A compiled driver of dev died once before its first reload (0xC000041D, 2026-12-24), without a
+  warning in its log, the only lines the bench then showed: cause unknown, not seen again in 200 compiled reloads from 136
+  fresh executables (9f7258c8a18). The compiled job of bench.yml keeps and reads the dump of the next one. Linux may open its error window while its daemon stops, as Windows did: not
+  measured. Before `script.prepared_reload` can be on by default: the maintainer's own PC, with his log.
 - **Keyboard hook stalls on a PC out of memory (maintainer's field report, 2026-12-17, dev 04cdc7ca9).** The errors log
   of the day holds 203 « Keyboard hook stall » lines (9 errors, up to 8.8 s), 175 naming no segment, mostly « it waited
   rather than computed: paging » with 92-98 % of memory in use. Fixed: the one named culprit, « UIA.SelectionPoll
@@ -375,15 +285,10 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
 - **Ergopti+ ★ key (maintainer, 2026-12-09).** Fixed: the emulated Ergopti+ typed Ergopti's j on its ★ key since
   the ★ remap was removed on 2026-11-22; its base level now comes from `ergopti_plus.keylayout` too (★ on KeyC, j on
   the ¨ key, ¨ on AltGr+Shift).
-- **SendInput to 0 in the compiled script (maintainer choice, 2026-11-25: after the v1.0.10 release).** The exe
-  AV surface counts 73 `SendInput` occurrences (`tools/ci/windows-exe-av-surface.json`). Rewrite the `SendInput()`
-  calls as `Send()` where no other `SendMode` is active, rename the internal wrappers (`_AHK_SendInput`,
-  `_TextSenderSendInput`, `SendInputFn`, `_LLM_TerminalOutputSendInput*`) and lower the ceiling to 0, in a dedicated
-  pass with Windows field checks. Cosmetic for antivirus engines (the AutoHotkey runtime imports the API anyway).
 - **Tests.** Maintainer request (2026-12-16, « fais la conversion des tests Windows »): convert the Windows tests that
   read driver source into behaviour tests, highest value first, each converted test seen failing once against a
   deliberately broken production line; 3,672 source reads when the request was made.
-  Source assertions left to convert to behaviour (3,567 `_Driver*` source reads in 980 files; 67 meta
+  Source assertions left to convert to behaviour (3,534 `_Driver*` source reads in 977 files; 67 meta
   files still name `A_IsSuspended`, 56 of them outside comments; `tools/test/source-read-baseline.json` may only
   shrink). Counted over `windows/tests/**/*.ahk` as calls to
   `_DriverFuncBody`, `_DriverFuncBodyOrEmpty`, `_DriverSourceConcat`, `_DriverSourceNoComments`, `_DriverDirConcat`,
@@ -402,6 +307,9 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
       `literal_holders` are rewritten by `rename-product.cjs`, and the product rename drill proves it on the three OS.
       Left: the other literal spellings of the product-name ratchet (asset names, texts) still need deriving or a
       place in `literal_holders` before every surface follows a rename.
+- [ ] **Ship the Encryptor with its current code.** Its compiled `main.scpt` is older than `main.applescript`: the change
+      of 2026-12-07 (7038d09b44) never reached the packaged application. Compile it on a Mac (`osacompile`), in the
+      build itself, so that a source edited elsewhere can never ship uncompiled again.
 - [ ] **Item 31, owned Karabiner runtime** ([ADR 011](apps/ergoptia/docs/adr/011-owned-karabiner-runtime.md),
       [acceptance pass](apps/ergoptia/docs/tooling/owned-karabiner-runtime.md)). After the maintainer's WP9 pass (`owned_runtime_wp9` in
       TODO-tests-macos.md), delete the shared mode and set the three macOS `follow_up` rows of
@@ -411,13 +319,6 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
 
 ### Linux
 
-- [ ] **On GNOME's Wayland a character the layout lacks still holds the keyboard for the fixed paste delay** (2026-12-24).
-      Everywhere else the clipboard owner says when the application took the text (next key about 55 ms after instead
-      of 199 ms on X11, 123 instead of 253 ms on sway). Mutter offers no data-control, so the session's writer sets the
-      clipboard there and nothing tells when it was read: `wait_taken` in `clipboard/adapters/clipboard.lua` waits its
-      120 ms. The same holds where the owner is refused (seen once on KDE Plasma's Wayland). A lead: the accessibility
-      event of the text inserted in the focused field.
-
 - [ ] **[FIELD] A layout install keeps the layout manager open (maintainer decision, 2026-11-25).** Arch, KDE Plasma
       Wayland: installing Ergopti from the layout manager restarted the daemon and closed the window, and logged a
       spurious « WebKit process for 'layout_manager' terminated » ERROR. Linux now reloads the layout's hotstring
@@ -426,11 +327,14 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
       layout manager: the window stays open with the result line, the tray follows, Ergopti's hotstrings still expand
       and the log has no « Restarting the daemon » line.
 
-- [ ] **[LATER] Legacy Linux updater probes.** `tools/build/add-linux-legacy-update-probes.sh` adds
+- [ ] **[AFTER 2.0] Legacy Linux updater probes, kept in 2.0.0 (2026-12-24).** `tools/build/add-linux-legacy-update-probes.sh` adds
       `_shared/data/locales/en.json` and an empty `_shared/lua/` to the release tarball so pre-move updaters (v1.0.9
       … v1.0.10-dev.175) admit it. Remove that step, its call, `test-linux-legacy-update-probes.cjs` and the frozen
       helpers of `tools/test/fixtures/linux-pre-move-ownership` once the first release whose updater finds a staged
-      shared root by `build_stamp.txt` has been out for one full release cycle. The structure step that moves
+      shared root by `build_stamp.txt` has been out for one full release cycle. That release is v1.0.10 (2026-11-26) and
+      seven stable ones followed, so the condition is met; removing the step means that v1.0.9 and older can no longer
+      update themselves. Proposed: keep it in 2.0.0, whose `common` folder needs such a probe for v1.0.10 to v1.2.0
+      anyway, and remove both parts together in a later release. The structure step that moves
       `linux/updater/engine/version.lua` (also required by v1.0.9) must add that probe too.
 
 ## Ergopti's own fields: emulation and hotstrings everywhere, recording fields raw (maintainer decision, 2026-11-25)
@@ -441,9 +345,8 @@ Linux holds the capture gate, macOS the keymap's per-field claim (`set_recording
 `publish_focus`), Windows `platform/input/recording_field.ahk` (read by the layout rows, the dead keys, the number
 row and the hotstring watcher, next to the game mode gate). The Linux magic key prompt is asynchronous
 (`text_prompt.ask_async`), and so is every other tray text prompt since 2026-12-09 (`text_prompt.run` and
-`await` for the multi-dialog ones), so the emulation and the hotstrings type in them. Still blocking, outside the
-tray: the application dashboard's category and score prompts (`metrics/ui/metrics_apps/bridge.lua`, answered inside the
-flush-guarded request) and the AI agent's command dialog (`ergopti_hotstrings.lua` `ask_text`). Left: make those two prompts asynchronous too. The macOS check of a
+`await` for the multi-dialog ones). The application dashboard's category edit and the AI agent's command dialog follow
+since 2026-12-24: no text prompt blocks the daemon any more, so the emulation and the hotstrings type in all of them. The macOS check of a
 Karabiner-driven layout in the trigger field is `recording_field_karabiner` in TODO-tests-macos.md.
 
 ## CI acceptance
@@ -497,7 +400,7 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
       in bb5e0174, its data under `catalog/` in 24186db6, its former URLs kept in 40232687), `layout/format` +
       `layout/layouts` + `layout/generator` (`static/ergopti` with the 1.3 MB mirror of `ergopti.linux`, the folder
       the pasted install.sh clones, and `static/layouts`), `features`,
-      `services`, then the apps: `site`, `lab`, the app itself (its current root, reseal in the same commit). Each
+      `services`, then the apps: `site`, `lab`, the app itself (its current root). Each
       move also adds: the root npm workspaces `apps/*` and `packages/**`, the gates that refuse an app reaching into
       package internals or a package depending on an app, and the per-folder locales (a string lives beside the
       code that shows it) under a new no-duplicate-string-across-folders gate. Last, done without waiting for D8
@@ -514,10 +417,6 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
       probe `_shared/build_stamp.txt` in what they download: the 2.0.0 packages keep that one file at its old place, and
       an update from each published version is proven on the real packages. It then ends the one exception to the
       `src/common` of the module template.
-- [ ] **Site package imports that stay inside a package** (maintainer, 2026-12-19). `#lib/*` is declared once, by
-      `apps/site/package.json`, since 2026-12-24. Left: its `#manifest/*`, `#site-seo/*` and `#layouts-registry/*` target
-      `../../…`, which Vite accepts and Node refuses. Node accepts a package name there, so `manifest/`,
-      `tools/site-seo/` and the layout catalogue each need to be reachable as a workspace package; no import changes.
 - [ ] **Runtime module roots through the module mount** (maintainer, 2026-12-19; restructure plan section 9.8). The
       `hotstrings`, `ai`, `updater`, `i18n` and `lab.ui` anchors are clear of tool literals but stay out of `movable`:
       the drivers reach them as `_shared/<name>` through Lua module names, AHK includes and page URL hops. Once the
@@ -542,8 +441,6 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
   - [x] 3. (first, done 2026-12-18: `docs/templates/module-readme.md`, required sections checked by
        `test-module-readmes.cjs` for every folder with a `module.json`) One README template for every module (purpose, public API, where its data lives, how to test,
        « how to add… » recipes), with a gate that checks the sections.
-  - [ ] 4. Scaffolding commands `npm run new:hotstring`, `new:action`, `new:geometry` and `new:locale-key` that create
-       the files, their tests and empty translations in the right place.
   - [ ] 5. Tests colocated in each module's `tests/`.
   - [ ] 6. (schema `manifest/module.schema.json`, registry `tools/lib/modules.cjs` and gate done 2026-12-18; each
        module gets its file when it moves; `keyviz` has its own since 63fd8216fa) A `module.json` per module (description, public entry, test command, platforms) feeding `docs/WHERE.md`,
@@ -552,11 +449,9 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
        the same file on Windows and macOS: names from `manifest/products.json`, terms from `manifest/glossary.json`)
        `docs/GLOSSARY.md`: the product names (from the manifest), tap-hold, magic key, repeat key,
        hotstring, workflow, roll, SFB, …
-  - [ ] 8. `npm run i18n:missing`, then later a web translation platform (Weblate, for instance) so translators never
-       touch code.
-  - [ ] 9. `docs/howto/` short recipes: add a language, add a layout, publish a package, debug a Windows keyboard
-       stall.
-
+  - [ ] 8. **After 2.0.0, agreed by the maintainer on 2026-12-24:** a web translation platform (Weblate, for instance) so
+       translators never touch code; `npm run i18n:missing` lists their work until then. It needs an account the maintainer
+       opens, and its pull requests must pass the same locale gates.
 - [ ] **Universal module template** (maintainer, 2026-12-18; restructure plan section 9.9). Every package and app uses
       `catalog/{common,languages/<lang>,platforms/<os>}/` and `defaults.toml`, `schema/`, `locales/`,
       `src/{common,windows,macos,linux,web}/` (pure `common`, per-OS `locales/` allowed), `tests/`, `module.json`,
@@ -575,10 +470,44 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
       Done 2026-12-24: the cases-replay gate (`test-corpus-replayed.cjs`): each of the 405 shared tables is read by a
       check and replayed on every OS, or `corpus-replay-ledger.json` says why not. Left: emptying both ledgers (in the
       second, 3 tables to replay and 12 to decide), and requiring a `module.json` in every `packages/<group>/` child.
-- [ ] **Mutation testing per module at 100 %** (maintainer, 2026-12-18; restructure plan section 9.9). A mutation
+- [ ] **After 2.0: mutation testing per module at 100 %** (postponed by the maintainer on 2026-12-24; 2026-12-18; restructure plan section 9.9). A mutation
       config at each module root lists its code to mutate; the required score is 100 %. Extend beyond JavaScript
       (Stryker) with an in-house mutator for Lua (macOS, Linux) and AutoHotkey (Windows) that reruns that OS's unit
       tests, starting with `hotstrings`, `tapholds`, `updater` and `actions`.
+      Postponed after 2.0, the tool's speed included (maintainer, 2026-12-24). Results so far: 19 shared JavaScript
+      files at 100 % (5,686 mutants, last run on `main` on 2026-12-16), and a sixth of the hotstring matcher's Lua, 288 of
+      344 mutants caught (83.7 %, 2026-12-24). `hotstrings-web` asks for 100 %, but no CI job runs it. The Lua tool is on
+      the branch `mutation-tool`, not landed; AutoHotkey has none.
+      Mutants in the code that decides, by folder name, so the scope still has to be written file by file with a reason
+      for each file left out. Lua and JavaScript were counted, AutoHotkey is estimated from its operators:
+
+      | Module                            | Lua     | AutoHotkey | JavaScript |
+      | --------------------------------- | ------- | ---------- | ---------- |
+      | hotstrings                        | 39,200  | 20,500     | 0          |
+      | tap-hold                          | 8,900   | 3,300      | 0          |
+      | updater                           | 14,400  | 6,800      | 500        |
+      | shortcuts, with most actions      | 28,200  | 7,500      | 0          |
+      | ai                                | 58,600  | 20,600     | 0          |
+      | core                              | 42,700  | 12,200     | 1,000      |
+      | metrics                           | 36,000  | 16,600     | 0          |
+      | keyboard                          | 21,100  | 7,200      | 0          |
+      | layouts                           | 20,300  | 6,800      | 0          |
+      | settings                          | 14,900  | 11,600     | 400        |
+      | gestures                          | 14,600  | 2,600      | 0          |
+      | menu                              | 7,100   | 7,300      | 0          |
+      | diagnostics                       | 11,100  | 2,600      | 0          |
+      | analyzer, editor, keyviz          | 0       | 0          | 36,300     |
+      | generator, optimizer, ergotype    | 0       | 0          | 8,100      |
+      | all, the small modules included   | 326,000 | 128,000    | 47,000     |
+
+      Cost: 16 % of the matcher's mutants were caught by no test. At that rate about 80,000 have to be read one by one.
+      A Lua mutant took 7 s on a quiet 4-core machine and 24 s on a busy one, so all of them take about 160 hours.
+      Plan: - make the tool much faster first: load the tests once and fork per mutant, run only the test cases that reach
+      the line, choose the mutants of one compiled AutoHotkey program at run time, keep each result until the code or its
+      tests change; - then CI shards, and in every module a count of uncaught mutants that can only go down; - then
+      hotstrings, tap-hold, updater and the actions; - then the others by risk, the JavaScript modules at any time.
+      Open question: is 100 % required of every module, or of the first four with the falling count on the others?
+
 - [ ] **Engineering platform** (maintainer, 2026-12-18; restructure plan section 9.10). All eleven items validated.
       Item 1 is the top priority. Done and gated since 2026-12-21: 5, 6, 7 and 11.
   - [ ] 1. (first, URGENT) A monorepo task runner with a dependency graph and a cache (Turborepo or Nx), so local runs
@@ -616,16 +545,11 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
         scopes are allowed, comma-separated (`feat(ci,docs,hotstrings): …`), each from the list, at most 3 and in
         alphabetical order (gate); atomic commits stay the rule. Generate from the same source a commitlint
         configuration and the VS Code and Zed conventional-commit scope lists, so editors offer a dropdown.
-  - [ ] 3. A controlled public API: published types (TypeScript or typed JSDoc) and breaking-change detection that
-       forces a major bump.
-  - [ ] 4. Versioned formats (the Ergopti source format, the metrics journal, the catalogs) with written evolution and
-       migration rules.
-  - [ ] 8. A generated documentation site (ergopti.fr/docs) built from the module READMEs and how-tos.
+  - [ ] 4. Versioned formats: the Ergopti source format and the catalogs are registered in `manifest/formats.json`, with
+       written rules ([Change a data format](docs/howto/change-a-format.md)) and a gate. Left: the metrics journal.
   - [ ] 9. Supply chain: built and gated (`test-supply-chain.cjs`: npm provenance, the release's SBOM, Dependabot
        grouped per lockfile, the Scorecard badge). Check once 2.0.0 is on main: `ergoptia-sbom.cdx.json` is among the
        release's files and the first Scorecard run fills the badge.
-  - [ ] 10. Contributor onboarding: CODEOWNERS and the pull request template are in place and gated. Left: a label
-        per module on issues and pull requests, and the first issues marked « good first issue ».
 - [ ] **Rename drill on every root and every OS** (maintainer, 2026-12-15). `tools/ci/rename-drill.cjs` runs in
       the Common integration lot and moves only the movable roots no file spells any more (`--list` shows which).
       Done on 2026-12-16: every Markdown file and the two bundle manifests are literal holders; `site_media`,
@@ -638,9 +562,7 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
       `layout_library.json`, the codegens and tests), `site` (~444, 305 of them in
       `site-semantic-html-allowlist.json`) and the app root (~5,070); `--list` gives the current counts. Runtime
       lookups relative to a base folder (the macOS `base_dir .. "../../img/logo/"`) are invisible to the counter.
-- [ ] **[CI] macOS release cells.** The Ollama Go cell (cda1e10c5e) passes on the release candidate's own source;
-      item 31's lane runs once its runtime build is green. The Developer ID signed run of item 40 is
-      `karabiner_variants_signed` in TODO-tests-macos.md.
+- [ ] **[CI] macOS release cells.** Item 31's lane runs once its runtime build is green.
 
 - [ ] **(2026-12-24, maintainer) Make macOS 26 on Apple silicon required again once GitHub serves it reliably.** It
       runs beside every run and holds none back: a real failure is red, « no machine » reads « not proven » with the last
@@ -652,9 +574,6 @@ Each names the default kept meanwhile; an answer moves into the item or into
 [maintainer decisions](docs/memory/maintainer-decisions.md). Coverage and mutation gates are no longer tracked here
 (the maintainer handles them separately, 2026-12-01).
 
-- [ ] **Where a tray setting shows its help (2026-12-16).** Each of the 17 tray settings that needed a help text
-      says its effect in its own label in the 21 locales (`docs/audits/accessibility/tray-settings-help-review.json`,
-      `npm run test:menu-settings-help-review`). Review that choice. Meanwhile: the labels carry the help.
 - [ ] **108. Per-keyboard bindings** (decided on 2026-12-23, for 2.0.0; branch `v2-per-device`). Any key of a chosen
       keyboard runs any action, on Linux and macOS; Windows cannot (`docs/memory/maintainer-decisions.md`). Done: the
       file's shape, every key and the chords on Linux and macOS, the ones known only by their HID usage included, their
@@ -663,11 +582,14 @@ Each names the default kept meanwhile; an answer moves into the item or into
       by its number, on a Mac and by pressing it on Linux; the media keys of a USB keyboard on Linux; two keyboards on
       Linux; two on a Mac, one of them the built-in one, with the typing delay measured while every tap-hold key is set
       apart (71 rules more per keyboard); and `keyboard_device_windows_probe.ps1 -Physical` on a PC with two keyboards.
-- [ ] **Windows audit item 36, the updater's first trusted PowerShell host** ([2026-10-28 audit](docs/audits/windows-2026-10-28/README.md)).
-      The inactive « original23 » collector (`tools/ci/run-windows-updater-original-diagnostic-cohort.cjs`) needs a
-      first trusted PowerShell host, which a PowerShell script cannot acquire for itself before it runs: a native
-      pre-host launcher with an approved image contract and a new tracked binary from the MSVC build. Decide which
-      signed `powershell.exe` image, checked how. Meanwhile: the collector stays inactive.
+- [ ] **109. Home row modifiers** (asked on 2026-12-24, for 2.0.0; branch `v2-per-device`). Letters of the home row that
+      are modifiers while held, for the keys of the other hand, and one-shot modifiers on a layer (« Callum mods »).
+      Done: the settings (`tap_hold.toml` `[home_row]`), the shared decision machine with its corpus
+      (`_shared/tests/corpus/home_row/`), the three drivers and the window (Tap-Holds menu, `_shared/ui/home_row`). Left,
+      by hand on a real PC, Mac and Linux machine: write a page of text fast, with no wrong shortcut; Ctrl+C, Ctrl+V and a
+      two-modifier shortcut with each hand; hold a letter and click; tap then hold a letter, which repeats; the one-shots
+      on the navigation layer; the test field of the window; lock the screen while a letter is held; two keyboards at
+      once. To confirm by the maintainer: the one-shots take the left hand of the navigation layer by default.
 
 ## Maintainer's own tasks
 
@@ -705,5 +627,3 @@ were closed on 2026-12-09 (history in Git: `git log -p -- TODO.md`).
   `constants.toml`), `test-duplicate-constant-names`, `test-no-pinned-source-reads`, the AHK gates `test-ahk-loop-capture`
   (no loop variable read in a closure: use `.Bind`) and `test-ahk-local-same-as-global`, no dynamic `%Name%` read of a
   global inside a function, and `npm run gen` (a generated file must match its source).
-- Windows source seal: after a reviewed change to a sealed AHK file, reseal with
-  `node tools/ci/seal-windows-updater-original-source.cjs --ref <HEAD> --write` (see its header).

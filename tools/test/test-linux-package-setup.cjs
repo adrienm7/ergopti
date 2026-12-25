@@ -12,6 +12,8 @@
 'use strict';
 
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
+// The command and its systemd unit bear the application's name.
+const COMMAND = require('../lib/products.cjs').name('app', 'slug');
 const assert = require('assert/strict');
 const fs = require('fs');
 const os = require('os');
@@ -1103,7 +1105,7 @@ else echo "users input uinput"; fi`
 		assert.equal(launched.status, 0, `${label}: ${launched.stderr}`);
 		const invoked = fs.readFileSync(callLog, 'utf8');
 		const importAt = invoked.indexOf(`systemctl --user import-environment ${imported}\n`);
-		const startAt = invoked.indexOf('systemctl --user start ergopti-hotstrings.service');
+		const startAt = invoked.indexOf(`systemctl --user start ${COMMAND}.service`);
 		assert.ok(
 			importAt >= 0 && importAt < startAt,
 			`${label}: the display is published before the start: ${invoked}`
@@ -1129,21 +1131,21 @@ else echo "users input uinput"; fi`
 			'desktop',
 			['--tray'],
 			0,
-			/systemctl --user start ergopti-hotstrings.service/,
+			new RegExp(String.raw`systemctl --user start ${COMMAND}.service`),
 			/luajit|pkexec|enable/
 		],
 		[
 			'desktop-restart',
 			['--tray'],
 			0,
-			/systemctl --user restart ergopti-hotstrings.service/,
+			new RegExp(String.raw`systemctl --user restart ${COMMAND}.service`),
 			/luajit|pkexec|enable|--user start/
 		],
 		[
 			'autostart',
 			['--session-start', '--tray'],
 			0,
-			/systemctl --user start ergopti-hotstrings.service/,
+			new RegExp(String.raw`systemctl --user start ${COMMAND}.service`),
 			/luajit|pkexec|enable|restart/
 		],
 		...[
@@ -1330,7 +1332,7 @@ else echo "users input uinput"; fi`
 		});
 		assert.equal(launched.status, 0, launched.stderr);
 		const invoked = fs.readFileSync(callLog, 'utf8');
-		assert.match(invoked, /systemctl --user start ergopti-hotstrings.service/);
+		assert.match(invoked, new RegExp(String.raw`systemctl --user start ${COMMAND}.service`));
 		assert.doesNotMatch(invoked, /luajit|pkexec/);
 	}
 	const stopScript = path.join(sandbox, 'install', 'stop-sessions.sh');
@@ -1357,8 +1359,8 @@ else echo "users input uinput"; fi`
 		'systemctl',
 		`printf '%s %s\\n' "$SESSION_ACCOUNT" "$*" >> "$CALL_LOG"
 if [ "$2" = show ]; then
-if [ "$SESSION_ACCOUNT" = user1000 ]; then echo /usr/lib/systemd/user/ergopti-hotstrings.service
-else echo /home/user1001/.config/systemd/user/ergopti-hotstrings.service; fi
+if [ "$SESSION_ACCOUNT" = user1000 ]; then echo /usr/lib/systemd/user/${COMMAND}.service
+else echo /home/user1001/.config/systemd/user/${COMMAND}.service; fi
 fi`
 	);
 	fs.writeFileSync(callLog, '');
@@ -1369,7 +1371,10 @@ fi`
 	});
 	assert.equal(stopped.status, 0, stopped.stderr || stopped.error?.message);
 	const stopCalls = fs.readFileSync(callLog, 'utf8');
-	assert.match(stopCalls, /^user1000 --user disable --now ergopti-hotstrings.service$/m);
+	assert.match(
+		stopCalls,
+		new RegExp(String.raw`^user1000 --user disable --now ${COMMAND}.service$`, 'm')
+	);
 	assert.doesNotMatch(
 		stopCalls,
 		/^user1001 .*disable/m,

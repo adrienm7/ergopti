@@ -317,8 +317,7 @@ async function main() {
 	const entries = new Map();
 	const waiting = [];
 	const again = new Set(process.argv.slice(2));
-	const addedModules = Modules.createAddedModules();
-	const beside = Modules.addedBeside();
+	const branch = { addedModules: Modules.createAddedModules(), beside: Modules.addedBeside() };
 	for (const check of loadInventory(ROOT).checks) {
 		if (check.always === true) continue;
 		const sources = checkSources(check);
@@ -346,10 +345,7 @@ async function main() {
 		loadInventory(ROOT).checks.map((check) => [check.id, checkSources(check)])
 	);
 	const complete = (id, { source, scans }) => {
-		const missing = [
-			...Modules.unrecordedModules({ scans }, sourcesOf[id], addedModules),
-			...Modules.unrecordedNeighbours({ scans }, beside)
-		].map(fromPlace);
+		const missing = Modules.unrecorded({ scans }, sourcesOf[id], branch).map(fromPlace);
 		return { source, scans: withNames([...scans, ...missing], named) };
 	};
 	const checks = Object.fromEntries(

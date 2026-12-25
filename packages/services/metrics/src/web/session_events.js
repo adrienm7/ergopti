@@ -46,13 +46,15 @@ function requireTime(nowMs, what) {
 		throw new Error(`session events: ${what} needs a time, got ${nowMs}`);
 }
 
+/** @typedef {{kind: string, duration_ms?: number}} SessionEvent */
+
 /**
  * A fresh session tracker.
  * @param {{micro_idle_ms: number, session_timeout_ms: number}} opts - From the
  *   shared timings ([keystats] micro_idle_timeout_ms and session_timeout_ms).
- * @returns {{input: function(number, boolean): object[], tick: function(number): object[],
- *   stop: function(): object[]}} Each call returns the events it produced, in
- *   order: {kind, duration_ms?}.
+ * @returns {{input: (nowMs: number, isKeystroke: boolean) => SessionEvent[],
+ *   tick: (nowMs: number) => SessionEvent[], stop: () => SessionEvent[]}} Each call returns
+ *   the events it produced, in order.
  * @throws {Error} On a missing or non-positive timing, or a timeout not above the idle one.
  */
 export function createSessionTracker(opts) {

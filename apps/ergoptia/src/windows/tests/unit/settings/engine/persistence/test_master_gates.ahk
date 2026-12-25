@@ -340,6 +340,15 @@ _A1_DesiredMenu() {
 Test("master intent: disabled masters retain editable checked children (a1-desired)",
 	_A1_WithDesiredFixture.Bind(_A1_DesiredMenu))
 
+; A second initialization would record the disabled runtime as the user's intent.
+_A1_SecondInitializationIsRefused() {
+	global Features, TapHold
+	AssertThrows(() => MasterGateInitialize(Features, TapHold, IsCategoryGated), "the desired state has one initialization")
+	AssertEqual(true, MasterGateState()["features"]["layout"]["number_row_reorder_edges"], "the retained intent is untouched")
+}
+Test("master intent: a second initialization is refused and keeps the first intent (a1-desired)",
+	_A1_WithDesiredFixture.Bind(_A1_SecondInitializationIsRefused))
+
 _A1_DesiredWrite() {
 	global Features
 	Observed := { updates: [] }
@@ -413,6 +422,20 @@ _A1_RefusedWriteRetainsBothStates() {
 }
 Test("master intent: refused persistence preserves desired and raw runtime (a1-desired)",
 	_A1_WithDesiredFixture.Bind(_A1_RefusedWriteRetainsBothStates))
+
+_A1_RefusedCategorySwitchChangesNothing() {
+	global Features, CategoryEnabled
+	Gates := CategoryEnabled, Runtime := Features["layout"]
+	Seen := { notices: 0, applied: 0 }
+	AssertFalse(ToggleCategoryAllFeatures("Layout", true, (*) => false, (*) => Seen.notices += 1, (*) => Seen.applied += 1),
+		"a refused write is no success")
+	AssertEqual(1, Seen.notices, "the user is told once")
+	AssertEqual(0, Seen.applied, "nothing follows a switch that was not saved")
+	AssertEqual(ObjPtr(Gates), ObjPtr(CategoryEnabled), "the category keeps its state")
+	AssertEqual(ObjPtr(Runtime), ObjPtr(Features["layout"]), "the running features keep theirs")
+}
+Test("master intent: a refused category switch is reported and applies nothing (a1-desired)",
+	_A1_WithDesiredFixture.Bind(_A1_RefusedCategorySwitchChangesNothing))
 
 _A1_ReenableDesiredOnly() {
 	global Features

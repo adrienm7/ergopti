@@ -22,16 +22,28 @@ export const TRY_DEFAULT_LAYOUT = 'ergopti';
 export const TRY_ANCHORS = Object.freeze(['input-text', 'keyboard_emulation']);
 
 /**
- * The frame's address: French, the visited address's layout and a known anchor.
- * @param {string} page - The framed page's index.html URL.
- * @param {string} search - The visited address's query (location.search), '' when prerendering.
- * @param {string} hash - The visited address's anchor (location.hash), '' when prerendering.
- * @returns {string} The frame's src.
+ * The address of a tool that types with a layout.
+ * @param {string} page - The tool's page.
+ * @param {string} lang - The language it speaks.
+ * @param {string} search - The visited address's query, whose « layout » it takes.
+ * @returns {string}
  */
-export function trySrc(page, search, hash) {
-	const query = new URLSearchParams({ lang: 'fr' });
+export function layoutSrc(page, lang, search) {
+	const query = new URLSearchParams({ lang });
 	const layout = new URLSearchParams(search).get('layout');
 	if (layout !== null && layout !== '') query.set('layout', layout);
+	return page + '?' + query.toString();
+}
+
+/**
+ * The address of the framed « Essayer » page.
+ * @param {string} page - Its page.
+ * @param {string} lang - The language it speaks.
+ * @param {string} search - The visited address's query.
+ * @param {string} hash - The visited address's anchor: a former one names a part of the page.
+ * @returns {string}
+ */
+export function trySrc(page, lang, search, hash) {
 	const anchor = String(hash).replace(/^#/, '');
-	return page + '?' + query.toString() + (TRY_ANCHORS.includes(anchor) ? '#' + anchor : '');
+	return layoutSrc(page, lang, search) + (TRY_ANCHORS.includes(anchor) ? '#' + anchor : '');
 }
