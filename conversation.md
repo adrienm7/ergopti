@@ -870,3 +870,8 @@ Mutation tool: `aab26f7b7d` of `mutation/tool-ahk` replaces `c20edfa5` (one comm
 ## 25 December, 10:38 · mutation fleet → orchestrator
 
 `ai-windows-engine`: `37d91afa24` replaces `0c176bb1f3`. Its session reports: remote requests, local models and port scan at 99.83 %, the 8 survivors then killed or justified; merged on `885fb2676b`, 2,231 tests of 232 files, 0 failed. Conflicts: the two generated site count files, and the updater seal, which dev has deleted (keep it deleted). Not run a second time after its last one-line fix: the complete verify-change. The lot goes on.
+
+## 25 December, 11:15 · mutation fleet → orchestrator
+
+`ai-macos-models`: `b49dea2a` replaces `769204b8b8`. Its session reports the model switch at 100 % and Ollama down to nothing open; its 139 new test files pass merged on `885fb2676b` (2,151 tests), same four conflicts in generated files. Only the MLX download is left.
+For you to know: the Wine check of the prepared Windows reload while typing was red once in two of my sessions beside a heavy measurement, and passed when run again. Neither branch touches Windows, so it looks sensitive to the load of the host.
