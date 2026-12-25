@@ -52,14 +52,14 @@ end
 -- =========================================
 -- =========================================
 
---- Closes the libuv handle a request keeps under a name, at most once.
+--- Closes the libuv handle a request keeps under a name. Each is asked once: at
+--- the request's end, or at the exit for the process.
 --- @param request table
 --- @param field string
 --- @param stop function|nil The libuv call that ends its events first.
 local function close_field(request, field, stop)
 	local handle = request[field]
 	if not handle then return end
-	request[field] = nil
 	pcall(stop, handle)
 	local inspected, closing = pcall(luv.is_closing, handle)
 	if not inspected or not closing then pcall(luv.close, handle) end
