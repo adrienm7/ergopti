@@ -1536,6 +1536,14 @@ var LAYOUT_ANALYSIS = (function () {
 		return core;
 	}
 
+	/** How many characters some ways type, those of the texts included. */
+	function distinctChars(ways, texts) {
+		const extra = new Set();
+		for (const text of texts.keys())
+			for (const char of textPoints(text)) if (!ways.has(char)) extra.add(char);
+		return ways.size + extra.size;
+	}
+
 	/**
 	 * The distinct characters, the substitutes and the cheapest way of each
 	 * character, from the ways before the substitutes.
@@ -1544,11 +1552,7 @@ var LAYOUT_ANALYSIS = (function () {
 	 * @returns {{ways, texts, best, distinct}} As compileWays.
 	 */
 	function finishWays(ways, texts) {
-		let distinct = ways.size;
-		const extra = new Set();
-		for (const text of texts.keys())
-			for (const char of textPoints(text)) if (!ways.has(char)) extra.add(char);
-		distinct += extra.size;
+		const distinct = distinctChars(ways, texts);
 		// A typographic character the layout lacks is typed as its plain form; a
 		// copy, so the plain character's own way stays unmarked.
 		for (const [fancy, plain] of Object.entries(data().model.substitutions)) {
@@ -1602,11 +1606,7 @@ var LAYOUT_ANALYSIS = (function () {
 				best.delete(char);
 			}
 		}
-		let distinct = core.ways.size;
-		const extra = new Set();
-		for (const text of core.texts.keys())
-			for (const char of textPoints(text)) if (!core.ways.has(char)) extra.add(char);
-		distinct += extra.size;
+		const distinct = distinctChars(core.ways, core.texts);
 		for (const [fancy, plain] of substitutions) {
 			if (ways.has(fancy)) continue;
 			const parts = plain.map((c) => ways.get(c));
@@ -2201,18 +2201,22 @@ var LAYOUT_ANALYSIS = (function () {
 		return closure;
 	}
 
-	/** Whether two cells (or dead-key rule results) are alike: null and undefined are no cell. */
+	/** Whether two cells (or dead-key rule results) are alike: the same text, state or nothing. */
 	function sameCell(a, b) {
-		if (a === b) return true;
-		if (a === undefined || b === undefined)
-			return (a === undefined ? null : a) === (b === undefined ? null : b);
-		return (
-			a !== null &&
-			b !== null &&
-			typeof a === 'object' &&
-			typeof b === 'object' &&
-			a.dead === b.dead
-		);
+		return a === b || (isDeadCell(a) && isDeadCell(b) && a.dead === b.dead);
+	}
+
+	/** Whether a cell (or a dead-key rule result) is a dead state. */
+	const isDeadCell = (cell) => cell !== null && typeof cell === 'object';
+
+	/** The keys of two layouts' rows, or the entries of two tables, those of the first first. */
+	const unionKeys = (a, b) => new Set(Object.keys(a).concat(Object.keys(b)));
+
+	/** The levels on which two rows of one width differ, a missing row being empty: [cell, cell]. */
+	function differingCells(a, b) {
+		if (a === b) return [];
+		const pairs = (a || b).map((_, i) => [a ? a[i] : null, b ? b[i] : null]);
+		return pairs.filter(([x, y]) => !sameCell(x, y));
 	}
 
 	/**
@@ -2297,27 +2301,16 @@ var LAYOUT_ANALYSIS = (function () {
 		const before = previous.layout;
 		const touched = new Set();
 		const touch = (cell) => {
-			if (cell === null || cell === undefined) return;
+			if (cell === null) return;
 			if (typeof cell !== 'string') touched.add(`d${cell.dead}`);
 			else if (codeLength(cell) === 1) touched.add(`c${cell}`);
 			else if (cell.length > 0) touched.add(`t${cell}`);
 		};
-		const compareRows = (a, b) => {
-			if (a === b) return;
-			const width = Math.max(a ? a.length : 0, b ? b.length : 0);
-			for (let layer = 0; layer < width; layer++) {
-				const ca = a ? a[layer] : null;
-				const cb = b ? b[layer] : null;
-				if (sameCell(ca, cb)) continue;
-				touch(ca);
-				touch(cb);
-			}
-		};
-		for (const code of Object.keys(layout.rows))
-			if (board.index.has(code)) compareRows(before.rows[code], layout.rows[code]);
-		for (const code of Object.keys(before.rows))
-			if (board.index.has(code) && !(code in layout.rows))
-				compareRows(before.rows[code], undefined);
+		for (const code of unionKeys(layout.rows, before.rows))
+			if (board.index.has(code))
+				differingCells(before.rows[code], layout.rows[code]).forEach((cells) =>
+					cells.forEach(touch)
+				);
 		const rules = deadRules(layout.dead);
 		const graph = ruleGraph(rules);
 		const { outputs } = graph;
@@ -2325,16 +2318,11 @@ var LAYOUT_ANALYSIS = (function () {
 			const changedStates = new Set();
 			const compareStates = (ra, rb, state) => {
 				if (ra === rb) return;
-				const a = ra || {};
-				const b = rb || {};
-				for (const t of Object.keys(a)) if (!sameCell(a[t], b[t])) return changedStates.add(state);
-				for (const t of Object.keys(b))
-					if (!(t in a) && !sameCell(a[t], b[t])) return changedStates.add(state);
+				const [a, b] = [ra || {}, rb || {}];
+				for (const t of unionKeys(a, b)) if (!sameCell(a[t], b[t])) return changedStates.add(state);
 			};
-			for (const state of Object.keys(layout.dead))
+			for (const state of unionKeys(layout.dead, before.dead))
 				compareStates(before.dead[state], layout.dead[state], state);
-			for (const state of Object.keys(before.dead))
-				if (!(state in layout.dead)) compareStates(before.dead[state], undefined, state);
 			// Every output of a changed state's rules, before and after, is compiled again.
 			if (changedStates.size) {
 				const previousRules = deadRules(before.dead);
@@ -4511,25 +4499,10 @@ var LAYOUT_ANALYSIS = (function () {
 		}
 
 		/** The keys whose cells differ between two layouts. */
-		function changedCodes(before, after) {
-			const out = [];
-			const cellAt = (layout, code, i) =>
-				layout.rows[code] && layout.rows[code][i] !== undefined ? layout.rows[code][i] : null;
-			const differs = (code) => {
-				if (before.rows[code] === after.rows[code]) return false;
-				const width = Math.max(
-					before.rows[code] ? before.rows[code].length : 0,
-					after.rows[code] ? after.rows[code].length : 0
-				);
-				for (let i = 0; i < width; i++)
-					if (!sameCell(cellAt(before, code, i), cellAt(after, code, i))) return true;
-				return false;
-			};
-			for (const code of Object.keys(after.rows)) if (differs(code)) out.push(code);
-			for (const code of Object.keys(before.rows))
-				if (!(code in after.rows) && differs(code)) out.push(code);
-			return out;
-		}
+		const changedCodes = (before, after) =>
+			[...unionKeys(after.rows, before.rows)].filter(
+				(code) => differingCells(before.rows[code], after.rows[code]).length > 0
+			);
 
 		// The maps the trials write their compile and plan into (spareMaps): a
 		// trial's maps are its own until the next trial.
@@ -4665,6 +4638,23 @@ var LAYOUT_ANALYSIS = (function () {
 			};
 		}
 
+		/** Empties the buffers a trial's changes go to, and gives the visitor that fills them. */
+		function startDelta() {
+			for (const name of names) delta.c[name] = 0;
+			delta.counts.fill(0);
+			delta.keyCount.fill(0);
+			return deltaVisitor;
+		}
+
+		/** The state's counters with the trial's changes added, in copies. */
+		function withDelta(changed) {
+			const c = streamCounts();
+			for (const name of names) c[name] = state.c[name] + delta.c[name];
+			const counts = state.counts.map((n, j) => n + delta.counts[j]);
+			const keyCount = state.keyCount.map((n, k) => n + delta.keyCount[k]);
+			return { c, counts, keyCount, changed };
+		}
+
 		/**
 		 * The counters of a trial whose characters each have one way: the
 		 * current ones, less the n-grams holding a changed character walked with
@@ -4672,11 +4662,7 @@ var LAYOUT_ANALYSIS = (function () {
 		 * @returns {{c, counts, keyCount, changed}} changed: characters whose sequence changed.
 		 */
 		function walkChanged(old, seqs) {
-			// The trial's changes go to the delta buffers, then onto a copy of the state.
-			for (const name of names) delta.c[name] = 0;
-			delta.counts.fill(0);
-			delta.keyCount.fill(0);
-			const visit = deltaVisitor;
+			const visit = startDelta();
 			stamp += 1;
 			let changed = 0;
 			for (let ch = 0; ch < chars.length; ch++) {
@@ -4710,13 +4696,7 @@ var LAYOUT_ANALYSIS = (function () {
 					walkTriple(seqs[a], seqs[b], seqs[d], n, visit);
 				}
 			}
-			const nextC = streamCounts();
-			for (const name of names) nextC[name] = state.c[name] + delta.c[name];
-			const nextCounts = state.counts.slice();
-			for (let j = 0; j < nextCounts.length; j++) nextCounts[j] += delta.counts[j];
-			const nextKeys = state.keyCount.slice();
-			for (let k = 0; k < K; k++) nextKeys[k] += delta.keyCount[k];
-			return { c: nextC, counts: nextCounts, keyCount: nextKeys, changed };
+			return withDelta(changed);
 		}
 
 		/**
@@ -4729,10 +4709,7 @@ var LAYOUT_ANALYSIS = (function () {
 		 * @returns {{c, counts, keyCount, changed}} changed: tokens whose ways changed.
 		 */
 		function walkContext(old, plan) {
-			for (const name of names) delta.c[name] = 0;
-			delta.counts.fill(0);
-			delta.keyCount.fill(0);
-			const visit = deltaVisitor;
+			const visit = startDelta();
 			const { dirty, picks, leftKeys, rightKeys, tokens } = plan.changed;
 			const was = old.ctx;
 			const now = plan.ctx;
@@ -4814,13 +4791,7 @@ var LAYOUT_ANALYSIS = (function () {
 				const p = rightKeys.list[j];
 				for (let k = byLast.start[p]; k < byLast.start[p + 1]; k++) triple(byLast.items[k]);
 			}
-			const nextC = streamCounts();
-			for (const name of names) nextC[name] = state.c[name] + delta.c[name];
-			const nextCounts = state.counts.slice();
-			for (let j = 0; j < nextCounts.length; j++) nextCounts[j] += delta.counts[j];
-			const nextKeys = state.keyCount.slice();
-			for (let k = 0; k < K; k++) nextKeys[k] += delta.keyCount[k];
-			return { c: nextC, counts: nextCounts, keyCount: nextKeys, changed: dirty.size };
+			return withDelta(dirty.size);
 		}
 
 		return {
