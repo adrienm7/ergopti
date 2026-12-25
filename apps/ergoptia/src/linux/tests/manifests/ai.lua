@@ -75,6 +75,7 @@ return {
 	"tests.unit.ai.engine.prediction.engine_output.test_engine_b_lifetime_guards",
 	"tests.unit.ai.engine.prediction.engine_output.test_engine_b_managed_runtime",
 	"tests.unit.ai.engine.prediction.engine_output.test_engine_b_models",
+	"tests.unit.ai.engine.prediction.engine_output.test_engine_b_pause_transition",
 	"tests.unit.ai.engine.prediction.engine_output.test_engine_b_paused_accept",
 	"tests.unit.ai.engine.prediction.engine_output.test_engine_b_repair",
 	"tests.unit.ai.engine.prediction.engine_output.test_engine_b_tooltip_keys",
