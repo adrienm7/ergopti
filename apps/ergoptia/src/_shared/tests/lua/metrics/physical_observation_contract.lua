@@ -194,7 +194,12 @@ local function lifecycle_cases(helpers, kind)
 			helpers.assert_eq(kind.send(channel), false)
 			helpers.assert_eq({ #w.records, #w.refusals }, { 1, 0 })
 		end)
+	end)
+end
 
+--- Who detaches a channel, and what construction demands.
+local function detach_cases(helpers, kind)
+	helpers.describe("metrics.engine.capture detach: " .. kind.name, function()
 		helpers.it("lets its exact subscriber detach it once every writer returned", function()
 			local identity = { owner = {}, token = {} }
 			local w = ports()
@@ -207,6 +212,30 @@ local function lifecycle_cases(helpers, kind)
 			helpers.assert_eq(during, { 1, 2, false })
 			helpers.assert_eq(subscription.retired(identity.owner, identity.token), true)
 			helpers.assert_eq(kind.send(channel), false)
+		end)
+
+		helpers.it("tells a channel closed while it reads the clock nothing more", function()
+			for _, clock_fails in ipairs({ false, true }) do
+				local channel, w = open(kind)
+				w.tick = function()
+					channel.close()
+					if clock_fails then error("no clock") end
+					return 101
+				end
+				local accepted, why = kind.send(channel)
+				helpers.assert_eq(accepted, false)
+				helpers.assert_eq({ #w.records, #w.refusals }, { 0, 0 })
+				if not clock_fails then helpers.assert_contains(why, "subscription was revoked") end
+			end
+		end)
+
+		helpers.it("is no longer current once it has refused", function()
+			local identity = { owner = {}, token = {} }
+			local w = ports()
+			local channel = kind.new(w, 8, identity)
+			w.accept = false
+			kind.send(channel)
+			helpers.assert_eq(channel.subscription().current(identity.owner, identity.token), false)
 		end)
 
 		helpers.it("uses the caller's detach, when it has one", function()
@@ -260,8 +289,10 @@ function M.register(helpers)
 	copy_cases(helpers)
 	channel_cases(helpers, CONFIGURATION)
 	lifecycle_cases(helpers, CONFIGURATION)
+	detach_cases(helpers, CONFIGURATION)
 	channel_cases(helpers, CONTEXT)
 	lifecycle_cases(helpers, CONTEXT)
+	detach_cases(helpers, CONTEXT)
 	helpers.describe("metrics.engine.capture.physical_configuration_observation: its receipt", function()
 		helpers.it("is the copied filters with their place and time", function()
 			local w = ports()
@@ -272,10 +303,18 @@ function M.register(helpers)
 			helpers.assert_eq(w.records[1], expected)
 		end)
 
+		helpers.it("says a clock reading is not a whole number of nanoseconds", function()
+			local w = ports()
+			w.tick = function() return 1.5 end
+			local _, why = CONFIGURATION.new(w, 8).publish(filters())
+			helpers.assert_contains(why, "Invalid native observation clock representation")
+		end)
+
 		helpers.it("accepts a clock starting at zero", function()
 			local w = ports()
 			w.tick = function() return 0 end
 			helpers.assert_eq(CONFIGURATION.new(w, 8).publish(filters()), true)
+			helpers.assert_eq(CONTEXT.new(w, 8).seed(), true)
 		end)
 	end)
 end

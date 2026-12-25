@@ -200,6 +200,17 @@ local function wiring_cases(helpers)
 			helpers.assert_eq(w.refusals, { "Accepted context reentered" })
 		end)
 
+		helpers.it("reports one refusal when the call it refused also fails", function()
+			local w = world()
+			w.script.calendar = function()
+				w.projection.context("2")
+				error("calendar failed", 0)
+			end
+			local ok, why = pcall(w.projection.context, "1")
+			helpers.assert_eq({ ok, why }, { false, "calendar failed" })
+			helpers.assert_eq(w.refusals, { "Accepted context reentered" })
+		end)
+
 		helpers.it("refuses to start without its owner or one of its ports", function()
 			local ports = world().ports
 			for _, arguments in ipairs({ { nil, ports }, { "owner", ports }, { {}, nil }, { {}, "ports" } }) do

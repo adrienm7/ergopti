@@ -50,7 +50,10 @@ function M.register(helpers)
 			helpers.assert_eq(Json.decode(converted), { ssid_hash = "#4", up = true })
 			helpers.assert_eq(Name.scrub_text('{"ssid":""}', hash), "{}", "an emptied event stays an object")
 			helpers.assert_nil(Name.scrub_text('{"other":"ssid"}', hash))
-			helpers.assert_nil(Name.scrub_text("not json at all", hash), "no name in it")
+			for _, text in ipairs({ "not json at all", "not json about an ssid", '{"ssid_hash":"#4' }) do
+				local replaced, reason = Name.scrub_text(text, hash)
+				helpers.assert_eq({ replaced, reason }, {}, "no name in " .. text)
+			end
 		end)
 
 		helpers.it("says why a text could not be converted, without quoting it", function()
@@ -62,6 +65,17 @@ function M.register(helpers)
 			local converted, reason = Name.scrub_text('{"ssid":"Secret"}', function() return "" end)
 			helpers.assert_nil(converted)
 			helpers.assert_eq(reason, "a name could not be hashed")
+		end)
+
+		helpers.it("marks a cleaned cache under the key stored ones already carry", function()
+			helpers.assert_eq(Name.CLEANED, { key = "network_names_hashed", value = "1" })
+		end)
+
+		helpers.it("counts nothing for a statement that names no network", function()
+			local sql = "INSERT OR IGNORE INTO events_system (device_id, id, action, metadata_json) "
+				.. "VALUES ('d', 1, 'wifi_change', '{\"ssid_hash\":\"#4\"}');"
+			local converted, changed, kept = Name.statement_converter(hash)(sql)
+			helpers.assert_eq({ converted, changed, kept }, { sql, 0, 0 })
 		end)
 
 		helpers.it("converts the Wi-Fi events of a ledger statement and leaves every other statement", function()

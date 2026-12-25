@@ -146,6 +146,23 @@ local function refusal_cases(helpers)
 			helpers.assert_eq({ accepted, record.stage }, { false, "boundary" })
 		end)
 
+		helpers.it("knows nothing before its first activation", function()
+			for _, case in ipairs({ { "private", "window" }, { "secure_field", "secure" } }) do
+				helpers.assert_eq(write(fresh(), { source = case[1], marks = { case[2] } }).complete, false, case[1])
+			end
+		end)
+
+		helpers.it("asks and tells nothing once closed", function()
+			local w = fresh()
+			local ticket = w.channel.begin("activation")
+			w.channel.close()
+			local asked = 0
+			helpers.assert_eq(w.channel.finish(ticket, state(), false, function() asked = asked + 1; return true end), false)
+			w.channel.refuse("late")
+			helpers.assert_eq({ asked, #w.refusals }, { 0, 0 })
+			helpers.assert_nil(w.channel.begin("activation"))
+		end)
+
 		helpers.it("refuses a second writer while one is open", function()
 			local w = fresh()
 			local ticket = w.channel.begin("activation")
@@ -210,6 +227,18 @@ local function correlation_cases(helpers)
 					helpers.assert_eq(w.records[#w.records].correlated, false, method .. " " .. tostring(bad))
 				end
 			end
+		end)
+
+		helpers.it("takes no identity from a stranger's ticket", function()
+			local w = fresh(true)
+			local ticket = w.channel.begin("activation")
+			for _, component in ipairs(ALL) do w.channel.mark(ticket, component, true) end
+			w.channel.mark_app_pid(ticket, 42)
+			w.channel.mark_window_pid(ticket, 42)
+			w.channel.mark_app_pid({}, 7)
+			w.channel.mark_window_pid({}, 7)
+			w.channel.finish(ticket, state(), false, w.persist)
+			helpers.assert_eq(w.records[#w.records].correlated, true)
 		end)
 
 		helpers.it("takes one correlation mode", function()

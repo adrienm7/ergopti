@@ -129,6 +129,31 @@ local function statement_cases(helpers)
 	end)
 end
 
+--- What the caller's comparison is given, and ports that answer as Lua's io does.
+local function port_cases(helpers)
+	helpers.describe("metrics.engine.journal.ledger_check: what it hands on", function()
+		helpers.it("never asks the caller to compare a statement one file lacks", function()
+			for name, pair in pairs({ source = { "a;", "a;b;" }, stage = { "a;b;", "a;" } }) do
+				local asked = 0
+				local status = outcome(files(pair[1], pair[2]),
+					{ source_size = 4, same = function() asked = asked + 1; return true end })
+				helpers.assert_eq({ status, asked }, { "failed", 0 }, name .. " is short")
+			end
+		end)
+
+		helpers.it("reads nothing back when there are no trailing bytes", function()
+			local disk = files("a;", "a;")
+			local read_stage = disk.port.read_stage
+			disk.port.read_stage = function(offset, count)
+				local bytes = read_stage(offset, count)
+				if bytes == "" then return nil end
+				return bytes
+			end
+			helpers.assert_eq((outcome(disk)), "done")
+		end)
+	end)
+end
+
 --- The bytes after the last statement: written here, then read back.
 local function trailer_cases(helpers)
 	helpers.describe("metrics.engine.journal.ledger_check: the bytes after the last statement", function()
@@ -186,6 +211,7 @@ end
 --- @param helpers table The driver's test helpers.
 function M.register(helpers)
 	statement_cases(helpers)
+	port_cases(helpers)
 	trailer_cases(helpers)
 end
 
