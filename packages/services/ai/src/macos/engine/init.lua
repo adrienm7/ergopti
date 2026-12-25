@@ -462,8 +462,7 @@ end
 --- @return number|nil length
 local function dense_array_length(value)
 	if type(value) ~= "table" then return nil end
-	local count = 0
-	for _ in pairs(value) do count = count + 1 end
+	local count = TableUtil.count(value)
 	-- As many keys as values from one on: any other key would leave one missing.
 	for index = 1, count do
 		if value[index] == nil then return nil end
