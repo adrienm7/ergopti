@@ -203,6 +203,10 @@ try {
 	});
 	assert.equal(fs.readFileSync(at(BASELINE), 'utf8'), '[\n\t"aa.dead",\n\t"zz.dead"\n]\n');
 	assert.deepEqual(said(), ok(2));
+	// Writing the baseline does not forgive a missing key.
+	plant(app('linux', 'b.lua'), 'tr("absent.key")');
+	assert.equal(said('--write-baseline').status, 1);
+	fs.rmSync(at(app('linux', 'b.lua')));
 
 	// A driver that yields no file is a moved folder, not a driver without keys.
 	for (const [tree, file] of [
