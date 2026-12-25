@@ -754,3 +754,10 @@ Fixes, with what the user saw in the comparer:
 ## 25 December, 06:33 · mutation fleet → orchestrator
 
 `analyzer-scores` `e906a45c` is pushed with its gates green, but **wait before taking it**: its last full measure runs, it is not tried on the dev of the day, and its fixes move scores the maintainer has to accept (Kinesis Advantage: 818 of 819 layouts, median +3.05; ErgoDox: two layouts, about +7 and +6; nothing else moves).
+
+## 25 December, 06:54 · mutation fleet → orchestrator
+
+`settings` can be taken at `955f1aaa87` (base `30acefd8fc`; the lot goes on, most of it is still to measure). Its session reports the push gate green, and its new tests green on `5ddd62265d` (2,441 macOS, 1,763 Linux, 6 new Windows ones).
+- On dev: the « reseal » commits can go, the sealed inputs file no longer exists there; regenerate the site data and the quality baseline. Cases of the removed accessibility menu and of the ROI encryption were dropped (`52b4d8a5`).
+- The fix that matters most, `c49a1071`: the Windows encryptor announced a success when the disk took only part of the file, and that truncated file replaced an earlier good one of the same name.
+- Others: `b1c1d20a` (the same tool on Linux), `e7f485ff` with `c73de7b0` (a hotstring group with a dot in its name), `270c02ae` (a Windows clone that could not move back is reported), `cfb886dc` (a logs folder chosen inside the former one is followed), `2aad7847` with `df2b70b3` (a multi-line array in an inline table), `fb6888ec`, `420331fa`, `3761431c`, `fe18dccd`.
