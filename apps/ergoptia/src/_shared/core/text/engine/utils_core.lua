@@ -73,16 +73,17 @@ end
 --- @param s2 string Second string.
 --- @return number The length of the common prefix in characters.
 function M.get_common_prefix_utf8(s1, s2)
-	-- The strict decoder reads no character from a value that is not text, and
-	-- ends at a malformed byte where the native iterator
-	-- raises, sometimes one character early: every runtime reports the same
+	if type(s1) ~= "string" or type(s2) ~= "string" then return 0 end
+
+	-- The strict decoder raises on the malformed byte itself where a native
+	-- iterator can raise one character early: every runtime reports the same
 	-- prefix, the one agreed before that byte.
 	local next1, next2 = strict_utf8_lib.codes(s1), strict_utf8_lib.codes(s2)
 	local matched = 0
 	while true do
-		local _, c1 = next1()
-		local _, c2 = next2()
-		if c1 == nil or c1 ~= c2 then return matched end
+		local ok1, _, c1 = pcall(next1)
+		local ok2, _, c2 = pcall(next2)
+		if not (ok1 and ok2) or c1 == nil or c1 ~= c2 then return matched end
 		matched = matched + 1
 	end
 end
