@@ -197,6 +197,7 @@ return {
 	"tests.unit.ai.ui.test_model_browser_page_actions_outcomes",
 	"tests.unit.ai.ui.test_model_browser_payload_outcomes",
 	"tests.unit.ai.ui.test_model_browser_supersession_outcomes",
+	"tests.unit.ai.ui.test_prompt_editor_log_outcomes",
 	"tests.unit.ai.ui.test_prompt_editor_opening_outcomes",
 	"tests.unit.ai.ui.test_prompt_editor_saving_outcomes",
 }

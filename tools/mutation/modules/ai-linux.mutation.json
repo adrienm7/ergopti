@@ -966,6 +966,41 @@
 			"original": "not _ports",
 			"replacement": "false",
 			"reason": "without ports there is no timer and no request, so the rest of stop() returns true as well"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/prompt_editor/bridge.lua",
+			"source": "if not ok_json or type(encoded) ~= \"string\" then return false, nil end",
+			"original": "false, nil",
+			"replacement": "nil",
+			"reason": "the caller reads two values, and a bare nil gives it the same falsy pair"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/prompt_editor/bridge.lua",
+			"source": "or type(state.notify_error) ~= \"function\" then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "the one caller of notify_save_refused() ignores what it returns"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/prompt_editor/bridge.lua",
+			"source": "if type(current) ~= \"function\" or type(epoch) ~= \"number\" then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "the one caller of notify_save_refused() ignores what it returns"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/prompt_editor/bridge.lua",
+			"source": "or state.notify_error ~= notify then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "the one caller of notify_save_refused() ignores what it returns"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/prompt_editor/bridge.lua",
+			"source": "_active_session = nil",
+			"original": "_active_session = nil",
+			"replacement": "do end",
+			"reason": "assigned again below before anything can read it"
 		}
 	]
 }
