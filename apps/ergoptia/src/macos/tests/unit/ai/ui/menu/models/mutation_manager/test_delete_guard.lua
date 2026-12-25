@@ -1,10 +1,11 @@
 --- tests/unit/ai/ui/menu/models/mutation_manager/test_delete_guard.lua
 
 --- ==============================================================================
---- MODULE: Model Selector Deletion Guard
+--- MODULE: Model Selector Refused Row Actions
 --- DESCRIPTION:
---- A row the page offers no deletion for must delete nothing, whatever message
---- reaches the handler: an MTPLX pack used to delete the Ollama model.
+--- A message the page offers no control for must do nothing: deletion of a row
+--- without a button (an MTPLX pack used to delete the Ollama model), and any
+--- action of a greyed backend.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
@@ -23,6 +24,24 @@ helpers.describe("model selector page: undeletable rows", function()
 			helpers.assert_eq(Fixture.count(f, "delete_ollama_model"), 0)
 			helpers.assert_eq(Fixture.count(f, "delete_mlx_model"), 0)
 			helpers.assert_eq(Fixture.count(f, "alert"), 0)
+		end)
+	end)
+end)
+
+helpers.describe("model selector page: blocked backends", function()
+	helpers.it("runs no API row action while the configuration refuses writes", function()
+		Fixture.with(nil, function(f)
+			f.collected.entries = { { id = "e1", name = "P/m", model = "m", active = true } }
+			f.collected.test_active = function() f.log("test_active") end
+			f.read_only = "config.read_only"
+			f.prompt_answer = { "button.ok", "other" }
+			f.set_model_answer = true
+			for _, id in ipairs({ "other_model", "test" }) do
+				helpers.assert_eq(Fixture.act(f,
+					{ action = "row_action", backend = "api", name = "P/m", id = id }), false, id)
+			end
+			helpers.assert_eq(Fixture.count(f, "prompt"), 0)
+			helpers.assert_eq(Fixture.count(f, "test_active"), 0)
 		end)
 	end)
 end)
