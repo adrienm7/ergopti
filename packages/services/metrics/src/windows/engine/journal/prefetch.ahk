@@ -2088,7 +2088,7 @@ KLPF_RebuildProgressPath(metrics_dir) {
 		return RegExReplace(KLPF_PrefetchPath("typing", metrics_dir), "_typing\.json$", "_rebuild.json")
 }
 
-; Removes every copy a purge must not leave: what dead drivers left, Ergopti Studio's
+; Removes every copy a purge must not leave: what dead drivers left, the layout editor's
 ; saved read, the reader image, and what the dashboards of the store saved between two
 ; openings. The workers that read before the purge are stopped first, or they would
 ; write their copy again.
