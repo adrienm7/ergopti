@@ -2363,6 +2363,20 @@
 			"original": "stage = \"framing\"",
 			"replacement": "do end",
 			"reason": "The stage only names a failure, and a scan of a string cannot raise."
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/adapters/runtime_owner_ports.lua",
+			"source": "local directory = NativePath.directory_prefix(debug.getinfo(1, \"S\").source:sub(2)) or \"./\"",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Its only callers are in this file, so the caller's source is the same."
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/adapters/runtime_owner_ports.lua",
+			"source": "local directory = NativePath.directory_prefix(debug.getinfo(1, \"S\").source:sub(2)) or \"./\"",
+			"original": "\"./\"",
+			"replacement": "\"\"",
+			"reason": "The module's source always holds a folder, so the fallback is never taken."
 		}
 	]
 }

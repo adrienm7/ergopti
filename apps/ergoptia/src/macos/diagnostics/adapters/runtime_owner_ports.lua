@@ -114,20 +114,14 @@ function M.artifact_receipt_state()
 	return FileSystem.read(receipt) == runtime.sha256 .. "\n" and ("fetched:" .. runtime.version) or "mismatch"
 end
 
---- Whether a developer field run drives the runtime: it must get no modal dialog.
---- @return boolean active
-local function field_run()
-	return os.getenv(require("core.text.engine.identifiers").field_report.environment) ~= nil
-		or require("core.lifecycle.engine.dev_source").is_active()
-end
-
 --- A progress reporter for one part of the install.
 --- @param origin string The part (artifact_fetch, install, driver_update, approval).
 --- @param retry_by_reload boolean Whether a failure offers « Retry » as a reload.
 --- @return table reporter
 local function reporter(origin, retry_by_reload)
 	local retry = nil
-	if retry_by_reload and not field_run() then retry = function() hs.reload() end end
+	-- Only the approval watch retries by a reload, and a field run never starts it
+	if retry_by_reload then retry = function() hs.reload() end end
 	return require("keyboard.engine.runtime.install_progress").reporter(origin, retry)
 end
 
