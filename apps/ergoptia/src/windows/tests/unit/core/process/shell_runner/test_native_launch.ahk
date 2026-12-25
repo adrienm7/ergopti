@@ -203,6 +203,19 @@ _SRN_FailedLate(World) {
 }
 _SRN_Test("a child outside of its job stays owned until it is closed", _SRN_FailedLate)
 
+_SRN_UnseenLater(World) {
+	Task := _SRN_FailedStart(World, (Handle) => World.Refuse("wait process", 6))
+	AssertContains(Task.Log, "native teardown diagnostic: WaitForSingleObject(process) failed (Win32 6).")
+	AssertEqual("", _SRN_Log(_SR_TreePoll), "the same reason is said once")
+	World.Refuse("wait process", 7)
+	AssertContains(_SRN_Log(_SR_TreePoll), "native teardown diagnostic: WaitForSingleObject(process) failed (Win32 7).")
+	World.Accept("wait process")
+	World.Exited := true
+	_SR_TreePoll()
+	AssertEqual(0, World.Held())
+}
+_SRN_Test("a child outside of its job that cannot be seen is said", _SRN_UnseenLater)
+
 _SRN_Capsule(World) {
 	Handle := ShellRunner_SpawnTreeOwned(A_ComSpec, ["x"])
 	Handle.start()

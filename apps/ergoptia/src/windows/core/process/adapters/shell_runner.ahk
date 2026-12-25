@@ -2315,6 +2315,8 @@ _SR_TreeQuiesceNative(Claim, TerminateTree, WaitForExit := true) {
 			local process_diagnostic := ""
 			process_exited := WaitForExit ? _SR_TreeConfirmProcessExit(process_handle, errors)
 				: _SR_TreeProcessHasExited(process_handle, &process_diagnostic)
+			if process_diagnostic != ""
+				errors.Push(process_diagnostic)
 			if process_exited {
 				local final_observed_code := 0
 				local final_exit_diagnostic := ""
