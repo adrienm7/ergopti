@@ -82,8 +82,8 @@ const SHAPE_B = new RegExp(
 
 // Group indices differ between the two shapes; name them once.
 const SHAPES = [
-	{ name: 'var-then-open', re: SHAPE_A, indent: 1, quoted: 3, srcVar: 5 },
-	{ name: 'inline-open', re: SHAPE_B, indent: 1, quoted: 3, srcVar: 4 }
+	{ re: SHAPE_A, indent: 1, quoted: 3, srcVar: 5 },
+	{ re: SHAPE_B, indent: 1, quoted: 3, srcVar: 4 }
 ];
 
 /** The production modules of the driver: every Lua file outside its tests. */
@@ -232,7 +232,8 @@ function convertHelperPass(driver, src, convertedNames, blocked) {
 
 	for (const def of [...src.matchAll(defRe)]) {
 		const [whole, indent, name, param, moreParams, body] = def;
-		const P = param.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+		// A Lua parameter name holds word characters only: no pattern escaping.
+		const P = param;
 
 		// Does the body read the file its own parameter names?
 		const inline = new RegExp(
@@ -262,7 +263,6 @@ function convertHelperPass(driver, src, convertedNames, blocked) {
 		// "*a" is not a driver source path.
 		const callRe = new RegExp(`(?<![:.\\w])${name}\\(\\s*("[^"\\n]*")\\s*([,)])`, 'g');
 		const calls = [...src.matchAll(callRe)];
-		if (calls.length === 0) continue;
 		// A helper whose every call names a file outside the driver (a shared JSON
 		// corpus read from SHARED .. path) is not a source reader: there is no
 		// driver source to select, so it is neither converted nor refused.
@@ -272,7 +272,6 @@ function convertHelperPass(driver, src, convertedNames, blocked) {
 		let refused = null;
 		for (const c of calls) {
 			const literal = c[1];
-			if (selectors.has(literal)) continue;
 			if (!driverFile(c)) {
 				refused = `${name}(${literal}) [not a driver source file]`;
 				break;
@@ -367,7 +366,7 @@ function convertFile(driver, file, apply) {
 	src = viaHelper.src;
 	converted += viaHelper.converted;
 
-	if (apply && converted > 0) fs.writeFileSync(file, src, 'utf8');
+	if (apply && converted > 0) fs.writeFileSync(file, src);
 	return { converted, blocked };
 }
 
@@ -391,7 +390,7 @@ function testFiles(root, folder, all) {
 	const staged = execFileSync(
 		'git',
 		['diff', '--cached', '--name-only', '-z', '--diff-filter=ACM', '--', tests],
-		{ cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }
+		{ cwd: root, encoding: 'utf8' }
 	);
 	return staged
 		.split('\0')
@@ -416,7 +415,7 @@ function main(argv = process.argv, root = REPO_ROOT) {
 	let totalConverted = 0;
 	const offenders = [];
 	for (const file of targets) {
-		const name = path.relative(root, file).replace(/\\/g, '/');
+		const name = path.relative(root, file).split(path.sep).join('/');
 		const { converted, blocked } = convertFile(driver, file, apply);
 		if (converted > 0) {
 			totalConverted += converted;
