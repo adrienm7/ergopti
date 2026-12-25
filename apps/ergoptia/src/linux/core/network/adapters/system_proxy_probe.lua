@@ -34,6 +34,7 @@ else
 	package.path = shared_root .. "/?.lua;" .. shared_root .. "/?/init.lua;" .. package.path
 end
 local Json = require("core.text.engine.json")
+local TableUtil = require("core.text.engine.table_util")
 
 -- Resolve the installed native module only from this helper's actual source.
 -- The helper keeps its existing one-argument shared-root contract.
@@ -54,7 +55,7 @@ end
 -- These exact descriptor owners remain reachable until this contained helper
 -- exits. An uncertain fs_close is not retried or converted into a close ACK;
 -- the parent's actual helper-exit ACK is the later kernel retirement boundary.
-local identity_owners = {}
+local identity_owner
 local NativeRuntime
 local PacRuntime
 if driver_root then
@@ -77,58 +78,60 @@ local function native_backend()
 	return NativeRuntime and NativeRuntime.load() or nil
 end
 
---- The selection limits of the shared proxy policy (the parent applies the same
---- ones to the receipt), read from the policy file beside this helper's shared root.
---- @return table|nil limits { max_selections, max_proxy_bytes }
-local function policy_limits()
-	local loaded, reader = pcall(require, "core.fs.engine.regular_file_reader")
-	if not loaded or type(reader) ~= "table" or type(reader.open_source) ~= "function" then return nil end
-	local file = reader.open_source(shared_root .. "/core/network/data/proxy_policy.json")
-	if not file then return nil end
-	local read_ok, bytes = pcall(file.read, file, 32769)
-	local close_ok, closed = pcall(file.close, file)
-	if not read_ok or not close_ok or not closed or type(bytes) ~= "string" or #bytes > 32768 then return nil end
-	local decoded, policy = pcall(Json.decode, bytes or "")
-	if not decoded or type(policy) ~= "table" then return nil end
-	for _, key in ipairs({ "max_selections", "max_proxy_bytes" }) do
-		local value = policy[key]
-		if type(value) ~= "number" or value < 1 or value % 1 ~= 0 then return nil end
-	end
-	return { max_selections = policy.max_selections, max_proxy_bytes = policy.max_proxy_bytes }
-end
-
 --- Reads one bounded shared file through the regular-file owner.
 --- @param relative string Path below the shared root.
 --- @param limit number Largest admitted size in bytes.
 --- @return string|nil bytes
 local function shared_file(relative, limit)
-	local loaded, reader = pcall(require, "core.fs.engine.regular_file_reader")
-	if not loaded or type(reader) ~= "table" or type(reader.open_source) ~= "function" then return nil end
-	local file = reader.open_source(shared_root .. "/" .. relative)
+	local _, reader = pcall(require, "core.fs.engine.regular_file_reader")
+	-- A missing or foreign reader opens nothing.
+	local _, file = pcall(function() return reader.open_source(shared_root .. "/" .. relative) end)
 	if not file then return nil end
-	local read_ok, bytes = pcall(file.read, file, limit + 1)
-	local close_ok, closed = pcall(file.close, file)
-	if not read_ok or not close_ok or not closed or type(bytes) ~= "string" or #bytes > limit then return nil end
+	local read, bytes = pcall(file.read, file, limit + 1)
+	local _, closed = pcall(file.close, file)
+	if not read or closed ~= true or type(bytes) ~= "string" or #bytes > limit then return nil end
 	return bytes
+end
+
+--- Reads the shared proxy policy (the parent applies the same one to the receipt)
+--- and the whole positive bounds a caller needs of it.
+--- @param pick function policy -> table of its values by name; raising refuses.
+--- @param names table Every bound that must be there.
+--- @return table|nil limits
+local function policy_limits(pick, names)
+	local picked, limits = pcall(function()
+		return pick(Json.decode(shared_file("core/network/data/proxy_policy.json", 32768)))
+	end)
+	if not picked then return nil end
+	for _, name in ipairs(names) do
+		local value = limits[name]
+		if type(value) ~= "number" or value < 1 or value % 1 ~= 0 then return nil end
+	end
+	return limits
+end
+
+--- The bounds of a selection.
+--- @return table|nil limits { max_selections, max_proxy_bytes }
+local function selection_limits()
+	return policy_limits(function(policy)
+		return { max_selections = policy.max_selections, max_proxy_bytes = policy.max_proxy_bytes }
+	end, { "max_selections", "max_proxy_bytes" })
 end
 
 --- The PAC bounds of the shared proxy policy (native_pac, redirects).
 --- @return table|nil limits
 local function pac_limits()
-	local bytes = shared_file("core/network/data/proxy_policy.json", 32768)
-	local decoded, policy = pcall(Json.decode, bytes or "")
-	if not decoded or type(policy) ~= "table" or type(policy.native_pac) ~= "table"
-		or type(policy.redirects) ~= "table" then return nil end
-	local limits = {
-		max_script_bytes = policy.native_pac.max_script_bytes, max_heap_bytes = policy.native_pac.max_heap_bytes,
-		max_native_queries = policy.native_pac.max_native_queries, max_output_bytes = policy.max_proxy_bytes,
-		max_selections = policy.max_selections, max_redirects = policy.redirects.max_hops,
-	}
-	for _, value in pairs(limits) do
-		if type(value) ~= "number" or value < 1 or value % 1 ~= 0 then return nil end
-	end
-	return limits
+	return policy_limits(function(policy)
+		return {
+			max_script_bytes = policy.native_pac.max_script_bytes, max_heap_bytes = policy.native_pac.max_heap_bytes,
+			max_native_queries = policy.native_pac.max_native_queries, max_output_bytes = policy.max_proxy_bytes,
+			max_selections = policy.max_selections, max_redirects = policy.redirects.max_hops,
+		}
+	end, { "max_script_bytes", "max_heap_bytes", "max_native_queries", "max_output_bytes", "max_selections", "max_redirects" })
 end
+
+-- What curl writes after the body of a complete answer (--write-out).
+local ANSWERED = "200"
 
 --- Downloads the configured PAC once with the owned curl, without a proxy, as
 --- libproxy does, following at most the policy's redirects and never from
@@ -150,7 +153,7 @@ local function pac_download(url, timeout_ms, limits)
 		return nil
 	end
 	local secure = url:lower():match("^https://") ~= nil
-	local code, chunks, bytes, overflow = nil, {}, 0, false
+	local code, chunks, bytes = nil, {}, 0
 	-- The status follows the body as three digits ("000" when none came).
 	local process, pid = uv.spawn(require("settings.engine.preferences.owned_programs").resolve("curl"), {
 		args = { "--disable", "--silent", "--noproxy", "*", "--location",
@@ -161,14 +164,14 @@ local function pac_download(url, timeout_ms, limits)
 			"--write-out", "%{http_code}", "--config", "-" },
 		stdio = { stdin, stdout, nil },
 	}, function(exit_code, signal)
-		code = signal == 0 and exit_code or -1
+		code = signal == 0 and exit_code
 	end)
 	if not process then uv.close(stdin); uv.close(stdout); uv.run(); return nil end
 	uv.read_start(stdout, function(native_error, chunk)
 		if native_error or not chunk then uv.close(stdout); return end
 		bytes = bytes + #chunk
-		if bytes > limits.max_script_bytes + 3 then
-			overflow = true
+		if bytes > limits.max_script_bytes + #ANSWERED then
+			chunks = {} -- Whatever its exit says, what it sent is not the script.
 			uv.kill(pid, "sigkill")
 			uv.close(stdout)
 			return
@@ -181,8 +184,8 @@ local function pac_download(url, timeout_ms, limits)
 	uv.close(process)
 	uv.run()
 	local output = table.concat(chunks)
-	if code ~= 0 or overflow or #output < 3 or output:sub(-3) ~= "200" then return nil end
-	return output:sub(1, -4)
+	if code ~= 0 or output:sub(-#ANSWERED) ~= ANSWERED then return nil end
+	return output:sub(1, -#ANSWERED - 1)
 end
 
 --- Evaluates the GNOME-configured PAC for one destination.
@@ -218,19 +221,20 @@ end
 --- @param url string
 --- @return table
 local function lookup(url, exclusions, pac_timeout_ms)
-	local limits = policy_limits()
+	local limits = selection_limits()
 	if not limits then return { ok = false, error = "proxy-policy-unavailable" } end
 	local native = native_backend()
 	if not native then return { ok = false, error = "proxy-native-unavailable" } end
 	local ffi = native.ffi
 	if exclusions ~= nil then
 		if type(exclusions) ~= "table" or #exclusions > 32 then return { ok = false, error = "proxy-request-invalid" } end
-		for key, name in pairs(exclusions) do
-			if type(key) ~= "number" or key % 1 ~= 0 or key < 1 or key > #exclusions
-				or type(name) ~= "string" or not name:match("^[%a_][%w_]*$") then
+		-- A hole or a named key leaves an index without a name.
+		for index = 1, TableUtil.count(exclusions) do
+			local name = exclusions[index]
+			if type(name) ~= "string" or not name:match("^[%a_][%w_]*$") then
 				return { ok = false, error = "proxy-request-invalid" }
 			end
-			if ffi.C.unsetenv(name) ~= 0 then return { ok = false, error = "proxy-native-failed" } end
+			assert(ffi.C.unsetenv(name) == 0) -- Raised, it is a native failure.
 		end
 	end
 	local resolver, backend, refusal = NativeRuntime.default_resolver(native)
@@ -302,7 +306,6 @@ end
 --- @param executable string
 --- @return table|nil
 local function observed_identity(uv, image, executable)
-	if type(uv.fs_stat) ~= "function" then return nil end
 	local called, live, native_error, native_status = pcall(uv.fs_stat, image)
 	if not called or native_error ~= nil or native_status ~= nil then return nil end
 	live = image_identity(live)
@@ -317,16 +320,15 @@ end
 --- Observes the actual curl executable's version in an owned shell-free child.
 --- The outer helper deadline owns this process group. The native event loop
 --- retains the child until exit and its captured pipes/handles have closed.
---- @return table
+--- @return table|nil capabilities Nothing is claimed for a curl it could not observe.
 local function curl_capabilities()
-	local loaded, uv = pcall(require, "luv")
-	if not loaded then return { proxy_used = false } end
+	local uv = require("luv")
 	local stdout, stderr = uv.new_pipe(false), uv.new_pipe(false)
 	if not stdout or not stderr then
 		if stdout then uv.close(stdout) end
 		if stderr then uv.close(stderr) end
 		uv.run()
-		return { proxy_used = false }
+		return nil
 	end
 	local output, bytes, code, exited = "", 0, nil, false
 	local process, pid
@@ -344,24 +346,21 @@ local function curl_capabilities()
 	process, pid = uv.spawn(require("settings.engine.preferences.owned_programs").resolve("curl"), {
 		args = { "--disable", "--version" }, stdio = { nil, stdout, stderr },
 	}, function(exit_code, signal)
-		exited, code = true, signal == 0 and exit_code or -1
+		exited, code = true, signal == 0 and exit_code
 		close(process)
 	end)
-	if not process or not pid then close(stdout); close(stderr); uv.run(); return { proxy_used = false } end
+	if not process or not pid then close(stdout); close(stderr); uv.run(); return nil end
 	-- Observe the owned version child's actual native image, never a PATH guess.
 	-- Wrapper interpreters/deleted images cannot admit new write-out features.
 	local executable, executable_identity, executable_identity_exact
-	if type(uv.fs_readlink) == "function" then
-		local observed, value, native_error, native_status = pcall(uv.fs_readlink, "/proc/" .. tostring(pid) .. "/exe")
-		if observed and native_error == nil and native_status == nil and type(value) == "string" and #value <= 4096
-			and value:sub(1, 1) == "/" and value:match("/curl$") and not value:find("[%z\r\n]") then
-			executable_identity = observed_identity(uv, "/proc/" .. tostring(pid) .. "/exe", value)
-			if executable_identity then executable = value end
-		end
+	local observed, value, native_error, native_status = pcall(uv.fs_readlink, "/proc/" .. tostring(pid) .. "/exe")
+	if observed and native_error == nil and native_status == nil and type(value) == "string" and #value <= 4096
+		and value:sub(1, 1) == "/" and value:match("/curl$") and not value:find("[%z\r\n]") then
+		executable_identity = observed_identity(uv, "/proc/" .. tostring(pid) .. "/exe", value)
+		if executable_identity then executable = value end
 	end
 	if not executable_identity and ExactIdentity then
-		local identity_owner = ExactIdentity.new(uv)
-		identity_owners[#identity_owners + 1] = identity_owner
+		identity_owner = ExactIdentity.new(uv)
 		local exact, planned = identity_owner:observe_owned_child(pid)
 		if exact and identity_owner:is_settled() then
 			executable_identity_exact, executable = exact, planned
@@ -381,7 +380,7 @@ local function curl_capabilities()
 	end
 	uv.run()
 	local major, minor, patch = output:match("^curl (%d+)%.(%d+)%.(%d+) ")
-	if code ~= 0 or not major then return { proxy_used = false } end
+	if code ~= 0 or not major then return nil end
 	major, minor, patch = tonumber(major), tonumber(minor), tonumber(patch)
 	return {
 		version = string.format("%d.%d.%d", major, minor, patch),
@@ -402,7 +401,7 @@ end
 -- Bounded stdin keeps the destination and any signed query out of argv, logs
 -- and temporary files. The HTTP owner admits schemes before this native seam.
 local bytes = io.stdin:read(65537)
-local decoded, request = pcall(Json.decode, bytes or "")
+local decoded, request = pcall(Json.decode, bytes)
 if not decoded or type(request) ~= "table" or type(request.url) ~= "string"
 	or request.url == "" or #bytes > 65536 or request.url:find("[%z\r\n]") then
 	emit({ ok = false, error = "proxy-request-invalid" })
