@@ -136,24 +136,18 @@ helpers.describe("text prompt: asynchronous dialog (own-fields-recording)", func
 		end)
 	end)
 
-	-- Every tray prompt the user types in must be asynchronous: a blocking one
-	-- (text_prompt.ask through core/ui/ui/modal.lua) hands the keyboard to the
-	-- desktop, so the emulation and the hotstrings do not type in it. The two
-	-- left are not tray prompts: the AI agent's command dialog, opened by a key
-	-- or a gesture from the prediction engine's synchronous action, and the
-	-- application dashboard's category edit, answered inside one page request.
-	helpers.it("(own-fields-async-prompts) no tray prompt blocks the daemon's loop", function()
+	-- A blocking prompt (a dialog run through core/ui/ui/modal.lua) hands the
+	-- keyboard to the desktop, so the emulation and the hotstrings do not type in
+	-- it. The prompt has no blocking entry left, and nothing may bring one back.
+	helpers.it("(own-fields-async-prompts) no text prompt blocks the daemon's loop", function()
+		helpers.assert_nil(require("core.ui.ui.text_prompt").ask, "the prompt has no blocking entry")
 		local Directory = require("core.fs.engine.native_directory")
 		local root = require("tests.runner_root")
-		-- Keyed by module name, as the code requires it, not by path.
-		local allowed = { ["ergopti_hotstrings"] = true, ["metrics.ui.metrics_apps.bridge"] = true,
-			["core.ui.ui.text_prompt"] = true }
 		local offenders = {}
 		Directory.walk(root, nil, function(path, kind)
 			if kind ~= "file" or not path:match("%.lua$") then return end
 			local relative = path:sub(#root + 2)
-			local module = relative:gsub("%.lua$", ""):gsub("/", ".")
-			if relative:match("^tests/") or allowed[module] then return end
+			if relative:match("^tests/") then return end
 			local file = assert(io.open(path, "rb"))
 			local source = file:read("*a")
 			file:close()
@@ -164,7 +158,7 @@ helpers.describe("text prompt: asynchronous dialog (own-fields-recording)", func
 				end
 			end
 		end, function(path, message) error(path .. ": " .. tostring(message), 0) end)
-		helpers.assert_eq(offenders, {}, "every tray prompt is asynchronous")
+		helpers.assert_eq(offenders, {}, "every text prompt is asynchronous")
 	end)
 end)
 

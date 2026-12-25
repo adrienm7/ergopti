@@ -26,7 +26,6 @@ local COMMAND = require("settings.engine.keys").COMMAND
 M.PORTS = {
 	collection = { "toggle" },
 	scope = { "restore" },
-	encryption = { "toggle" },
 	vault = { "show_code", "transfer", "import", "backup" },
 	filters = { "private", "secure", "sysauth" },
 	windows = { "typing", "apps" },
@@ -38,7 +37,6 @@ M.PORTS = {
 M.WIRING = {
 	{ id = COMMAND.METRICS_TOGGLE, group = "collection", port = "toggle" },
 	{ id = COMMAND.SCOPE_RESTORE, group = "scope", port = "restore" },
-	{ id = COMMAND.ENCRYPTION, group = "encryption", port = "toggle" },
 	{ id = COMMAND.VAULT_SHOW_CODE, group = "vault", port = "show_code" },
 	{ id = COMMAND.VAULT_TRANSFER, group = "vault", port = "transfer" },
 	{ id = COMMAND.VAULT_IMPORT, group = "vault", port = "import" },

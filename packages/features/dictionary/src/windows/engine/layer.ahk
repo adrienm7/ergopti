@@ -147,8 +147,14 @@ DictionaryLayer_Sync() {
 	Wanted := _DictionaryLayer_Join(Needed)
 	if IsObject(Layer.Job) && _DictionaryLayer_Join(Layer.Job.Languages) == Wanted
 		return
-	if IsObject(Layer.Engine) && _DictionaryLayer_Join(Layer.Loaded) == Wanted
+	if IsObject(Layer.Engine) && _DictionaryLayer_Join(Layer.Loaded) == Wanted {
+		; A load still queued for other languages would replace this engine.
+		if IsObject(Layer.Job) {
+			Layer.Generation += 1
+			Layer.Job := 0
+		}
 		return
+	}
 	Layer.Generation += 1
 	Layer.Job := { Languages: Needed, Next: 1, Engine: 0, Started: PerfClockTicks() }
 	LoggerStart("Dictionary", "Loading the dictionaries: {1}.", Wanted == "" ? "none" : Wanted)

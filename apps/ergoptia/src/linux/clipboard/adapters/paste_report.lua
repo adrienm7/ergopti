@@ -39,10 +39,13 @@ function M.open(path)
 end
 
 --- Forgets what was taken so far: a read before the paste chord, the driver's
---- own or a clipboard manager's, is not the application's paste.
+--- own or a clipboard manager's, is not the application's paste. Called right
+--- before that chord, which a field's report (field_report.lua) is told of.
 --- @param report table|nil
 function M.discard(report)
-	if report then report.taken() end
+	if not report then return end
+	report.taken()
+	if report.announce then report.announce() end
 end
 
 --- Gives the session time to see a new clipboard before the paste chord. The
@@ -80,8 +83,9 @@ function M.wait_taken(report, session)
 		waited_ms = waited_ms + session.poll_ms
 		if took(report, session.wanted) then
 			-- On X11 the answer is already in the application's own queue. A
-			-- Wayland reader has the bytes in its pipe but may not have read them.
-			if session.wayland then
+			-- Wayland reader has the bytes in its pipe but may not have read them,
+			-- unless its field already shows them.
+			if session.wayland and not report.inserted then
 				if not wait(session.settle_ms) then return false, 0 end
 				waited_ms = waited_ms + session.settle_ms
 			end

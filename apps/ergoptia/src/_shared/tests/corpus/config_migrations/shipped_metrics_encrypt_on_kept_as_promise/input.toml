@@ -1,0 +1,9 @@
+# _shared/tests/corpus/config_migrations/shipped_metrics_encrypt_on_kept_as_promise/input.toml
+
+[_meta]
+schema_version = 31
+
+[metrics]
+enabled = true
+encrypt = true
+private_filter_enabled = false

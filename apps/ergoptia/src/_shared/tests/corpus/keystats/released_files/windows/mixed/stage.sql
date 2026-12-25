@@ -1,0 +1,10 @@
+-- ergopti metrics — device 00000000-0000-4000-8000-00000000000a — schema_version 1
+-- This file is APPEND-ONLY. Do not edit by hand.
+-- The launcher rebuilds db.sqlite from this file on demand.
+PRAGMA foreign_keys = OFF;
+
+-- === ingest batch 2026-12-24 15:18:56.336 (offset 0 -> 2268, 9 entry(ies)) ===
+BEGIN TRANSACTION;
+INSERT OR IGNORE INTO events_typing (device_id, id, ts, date, app, app_category, title, url, field_role, layout, document_path, is_fullscreen, in_meeting, mouse_clicks, mouse_scrolls, mouse_distance_px, pause_before_ms, battery_level, audio_volume, wpm, text, rich_text, events_json, utc_offset_min) VALUES ('00000000-0000-4000-8000-00000000000a', 1, '2026-12-24 10:00:01.000', '2026-12-24', 'editor.exe', NULL, NULL, NULL, NULL, NULL, NULL, 0, 0, 0, 0, 0, 0, NULL, NULL, 42,'ergopti-enc-v1:83fdb79cec0be186fac50fbdbbd1aa87:31fMLXXndAet13+BxRyCNum0i9yydKMK4O8yedcmUXc=', NULL,'ergopti-enc-v1:cc43ac986c71c9dced0cd03089837275:2jrZxKip43nZB+66OSIK978r1E70w+DpjmO8xiQnOMRgUqJ2dd0vnfoXRTBr1Y5T', 0);
+INSERT OR IGNORE INTO events_hotstring (device_id, id, ts, date, app, kind, trigger, replacement, h_type, net_saved_chars, utc_offset_min) VALUES ('00000000-0000-4000-8000-00000000000a', 2, '2026-12-24 10:00:01.000', '2026-12-24', 'editor.exe', 'fired', 'phrase tapée avant le coffre', 'phrase tapée avant le coffre!', 'static', 1, 0);INSERT OR IGNORE INTO meta (key, value) VALUES ('hotstring_count_unit:00000000-0000-4000-8000-00000000000a', 'utf16');
+INSERT OR IGNORE INTO events_llm (device_id, id, ts, date, app, kind, context, predictions_json, prediction, all_predictions_json, chosen_index, deletes, deleted_text, net_saved_chars, count, prompt_tokens, completion_tokens, total_tokens, est_cost_usd, utc_offset_min) VALUES ('00000000-0000-4000-8000-00000000000a', 3, '2026-12-24 10:00:01.000', '2026-12-24', 'editor.exe', 'accepted', 'phrase tapée avant le coffre', '["phrase tapée avant le coffre","b"]', 'phrase tapée avant le coffre', NULL, NULL, 2, 'phrase tapée avant le coffre', NULL, NULL, NULL, NULL, NULL, NULL, 0);

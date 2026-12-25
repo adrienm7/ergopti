@@ -101,7 +101,7 @@ class PersonalFileControls {
 				Record["reason"] := "malformed-source"
 			}
 			Record["content"] := ExactContent
-			loop parse, this.ParseContent(ExactContent), "`n", "`r" {
+			loop parse, this.ParseContent(ExactContent), "`n`r" {
 				if RegExMatch(TOML_StripInlineComment(Trim(A_LoopField)), HS_TOML_SECTION_HEADER_PATTERN, &Header) {
 					Original := Trim(Header[1])
 					try Folded := this.SectionName(Original)
@@ -254,7 +254,7 @@ class PersonalFileAdoptedOwner {
 		this.sections := Sections.Get("value", 0) is Map ? Sections["value"] : Map()
 		this.sectionNames := Map(), this.counts := Map(), Current := ""
 		global HS_TOML_SECTION_HEADER_PATTERN, _HOTSTRING_ENTRY_PATTERN, _HOTSTRING_SIMPLE_ENTRY_PATTERN
-		loop parse, this.parsedContent, "`n", "`r" {
+		loop parse, this.parsedContent, "`n`r" {
 			if RegExMatch(TOML_StripInlineComment(Trim(A_LoopField)), HS_TOML_SECTION_HEADER_PATTERN, &Match) {
 				Name := PersonalFileControls.SectionName(Match[1])
 				if Name != "_meta" && !InStr(Name, "_meta.") {

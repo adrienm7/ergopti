@@ -83,6 +83,7 @@ const PATH_LEDGER = {};
  */
 function trackedDriverFiles(root = ROOT, env) {
 	return execFileSync('git', ['ls-files', '--cached', '-z', '--', 'apps/ergoptia/src'], {
+		maxBuffer: 64 * 1024 * 1024,
 		cwd: root,
 		encoding: 'utf8',
 		env

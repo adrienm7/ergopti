@@ -464,10 +464,6 @@ local function publish_failure_cause(cause)
 	})
 end
 
---- @return boolean True when the Lua-side knows a real sync ran (slow path).
-local function chunk_marked_real_sync(stdout)
-	return chunk_contains(stdout or "", SYNC_MARKER_LINE)
-end
 
 
 
@@ -521,7 +517,7 @@ local function release_window_claim()
 	_ui_session = nil
 end
 
-local function make_streaming_handler(is_current, record_output)
+local function make_streaming_handler(is_current, record_output, on_real_sync)
 	is_current = type(is_current) == "function" and is_current or function() return true end
 	-- Each marker may repeat, but only its first complete line transitions UI.
 	local shown = {}
@@ -556,6 +552,7 @@ local function make_streaming_handler(is_current, record_output)
 		if not shown[SYNC_MARKER_LINE] and chunk_contains(stdout_chunk, SYNC_MARKER_LINE) then
 			if not is_current() then return false end
 			shown[SYNC_MARKER_LINE] = true
+			on_real_sync()
 			Logger.debug(LOG, "Slow-path marker observed (real sync in progress).")
 			local already_visible = ui_already_visible()
 			if not is_current() then return false end
@@ -965,28 +962,25 @@ function M.check_and_install_deps(on_complete, replay_token)
 		_terminal_outcome = nil
 		return true
 	end
-	local function settle_preflight_failure(message, cause)
-		local current = _pause_controller.is_current(token, authorization)
-		if current then
-			_bootstrap_state = "failed"
-			if cause ~= nil then
-				publish_failure_cause(cause)
-			else
-				_last_failure_message = message
-				_failure_revision = _failure_revision + 1
-				_last_failure_cause = { kind = "exit", line = message, repairable = true }
-			end
-			_pause_controller.complete(token)
-		elseif not _pause_controller.is_committed(token) then
-			_pause_controller.complete(token)
-		end
+	--- Ends a launch a pause took over. A committed intent is a replay: the next
+	--- resume launches it, so its waiters stay queued for that verdict.
+	local function settle_stale_intent()
+		if _pause_controller.is_committed(token) then return false end
+		_pause_controller.complete(token)
 		settle_registered_callbacks()
 		return false
 	end
-	local function settle_stale_intent()
-		if not _pause_controller.is_committed(token) then
-			_pause_controller.complete(token)
+	local function settle_preflight_failure(message, cause)
+		if not _pause_controller.is_current(token, authorization) then return settle_stale_intent() end
+		_bootstrap_state = "failed"
+		if cause ~= nil then
+			publish_failure_cause(cause)
+		else
+			_last_failure_message = message
+			_failure_revision = _failure_revision + 1
+			_last_failure_cause = { kind = "exit", line = message, repairable = true }
 		end
+		_pause_controller.complete(token)
 		settle_registered_callbacks()
 		return false
 	end
@@ -1149,14 +1143,16 @@ function M.check_and_install_deps(on_complete, replay_token)
 		owner.output_tail.push(stdout_chunk, "stdout")
 		owner.output_tail.push(stderr_chunk, "stderr")
 	end
-	local consume_stream = make_streaming_handler(owner_is_current, record_output)
+	-- The marker is the script's first line: the stream takes it long before the
+	-- completion, which then no longer holds it.
+	local ran_real_sync = false
+	local consume_stream = make_streaming_handler(owner_is_current, record_output,
+		function() ran_real_sync = true end)
 	local function process_terminal(exit_code, stdout, stderr)
 		-- Completion callback: fires when the process exits
 		-- Final pass: forward any residual lines the streaming callback may
 		-- have missed if the task ended before its final flush.
 		if not consume_stream(nil, stdout, stderr, true) then return false end
-
-		local ran_real_sync = chunk_marked_real_sync(stdout or "")
 
 		if exit_code == 0 then
 			if not owner_is_current() then return false end
@@ -1381,12 +1377,12 @@ function M.check_and_install_deps(on_complete, replay_token)
 		_bootstrap_state = "failed"
 		publish_failure_cause(cause)
 		_terminal_outcome = false
-		if fire_pending_callbacks(false, owner_is_current) ~= true then
-			discard_pending_callbacks()
-		else
+		-- A caller may pause the script from its own answer: the others stay queued
+		-- and the resume answers them, as after an ordinary failure.
+		if fire_pending_callbacks(false, owner_is_current) == true then
 			_terminal_outcome = nil
+			_pause_controller.complete(token)
 		end
-		_pause_controller.complete(token)
 		terminate_task_owner(owner, "MLX dependency bootstrap timeout")
 		return true
 	end, "MLX dependency bootstrap deadline")

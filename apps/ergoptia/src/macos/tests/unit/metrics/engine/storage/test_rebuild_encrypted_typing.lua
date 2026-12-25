@@ -1,6 +1,7 @@
 --- tests/unit/metrics/engine/storage/test_rebuild_encrypted_typing.lua
 
---- Recovery decrypts typing JSON and refuses unreadable encrypted rows.
+--- Recovery decrypts typing JSON, leaves out and marks sealed rows no key opens, and
+--- refuses readable rows that are malformed.
 local function child()
  local root, temporary = assert(arg[3]), assert(arg[2])
  local driver, shared = root .. '/apps/ergoptia/src/macos', root .. '/apps/ergoptia/src/_shared'
@@ -40,9 +41,10 @@ local function child()
   ready = function() return true end,
   encrypt = function(_, _, text) return (text:gsub('.', function(c) return string.format('%02x', c:byte()) end)) end,
   decrypt = function(_, _, data) if fail_decrypt then return nil end; if bad_json then return 'invalid-json' end; if bad_shape then return bad_shape end; return (data:gsub('..', function(c) return string.char(tonumber(c, 16)) end)) end })
- cipher.set_enabled(true)
- local envelope = assert(cipher.encrypt('device', '1j', '[["x",100,{}]]'))
- cipher.set_enabled(false) -- Old encrypted rows remain readable after disabling encryption.
+ -- A row a former version sealed under the machine's own key.
+ local clear = '[["x",100,{}]]'
+ local envelope = require('metrics.engine.privacy.text_crypto').wrap(string.rep('c', 32),
+  (clear:gsub('.', function(c) return string.format('%02x', c:byte()) end)))
  package.loaded['metrics.engine.privacy.text_cipher'] = cipher
  local aggregator = helpers.load_with_stubs('metrics.engine.aggregator.aggregator', { sqlite3 = sqlite })
  aggregator.init({ device_id = 'device' })
@@ -118,17 +120,21 @@ local function child()
  local foreign_count, source_rev
  for row in read_db:nrows("SELECT c FROM ngram_chars WHERE device_id='foreign' AND token='x'") do foreign_count = row.c end
  for row in read_db:nrows("SELECT value FROM meta WHERE key='rev'") do source_rev = tonumber(row.value) end
+ local unread, retry_unread
+ for row in read_db:nrows("SELECT value FROM meta WHERE key='aggregate_unread:device'") do unread = row.value end
  local retry, retry_count, retry_revision
  if case ~= 'encrypted' and case ~= 'plaintext' and case ~= 'empty' and case ~= 'rollback' and case ~= 'fencerollback' then
   fail_decrypt, bad_json, bad_shape = false, false, nil
   retry = publish(db, devices)
   for row in db:nrows("SELECT c FROM ngram_chars WHERE device_id='device' AND token='x'") do retry_count = row.c end
   for row in db:nrows("SELECT value FROM meta WHERE key='aggregate_cache_revision'") do retry_revision = row.value end
+  for row in db:nrows("SELECT value FROM meta WHERE key='aggregate_unread:device'") do retry_unread = row.value end
  end
  if other then assert(other:close() == sqlite.OK) end
  if case ~= 'rollback' and case ~= 'fencerollback' then assert(db:close() == sqlite.OK) end
  print(json.encode({ kind = 'done', rebuilt = ok, count = count, old = old, revision = revision,
-  retry = retry, retry_count = retry_count, retry_revision = retry_revision, foreign_count = foreign_count, source_rev = source_rev }))
+  retry = retry, retry_count = retry_count, retry_revision = retry_revision, foreign_count = foreign_count, source_rev = source_rev,
+  unread = unread, retry_unread = retry_unread }))
 end
 if arg and arg[0] and arg[0]:match('test_rebuild_encrypted_typing%.lua$') then child(); return end
 local helpers = require('tests.helpers')
@@ -148,6 +154,10 @@ os.environ['ERGOPTI_REBUILD_CASE']=sys.argv[4]
 with tempfile.TemporaryDirectory(prefix='ergopti-staged-rebuild-') as tmp:
  result=bridge.run_fixture(sys.argv[2],Path(sys.argv[3]).resolve(),root,tmp)
  if sys.argv[4]=='empty': assert result['rebuilt'] is True and result['count']==0 and result['old']==0 and result['revision']=='6',result
+ elif sys.argv[4]=='unreadable':
+  assert result['rebuilt'] is True and result['count']==0 and result['old']==0 and result['revision']=='6',result
+  assert result.get('unread')=='',result
+  assert result['retry'] is True and result['retry_count']==1 and result.get('retry_unread') is None,result
  elif sys.argv[4] in ('encrypted','plaintext'): assert result['rebuilt'] is True and result['count']==1 and result['old']==0 and result['revision']=='6',result
  else:
   assert result['rebuilt'] is False and result['count']==0 and result['old']==9 and result['revision']==('6' if sys.argv[4]=='fencerollback' else '0'),result

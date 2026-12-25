@@ -932,7 +932,7 @@ local function arm_spotlight_move_tap(operation)
 	if not spotlight_is_authorized(operation) then return false end
 	operation.acquisitions = operation.acquisitions + 1
 	local create_ok, tap_or_error = xpcall(function()
-		return hs.eventtap.new({ hs.eventtap.event.types.mouseMoved }, function()
+		return require("keyboard.adapters.event_tap_gate").new({ hs.eventtap.event.types.mouseMoved }, function()
 			if spotlight_is_authorized(operation) then
 				cleanup_spotlight_operation(operation, "spotlight mouse movement")
 			end

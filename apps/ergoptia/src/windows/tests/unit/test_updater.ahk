@@ -3,10 +3,8 @@
 ; ==============================================================================
 ; MODULE: Updater Channel Replacement and Operation Leasing Tests
 ; DESCRIPTION:
-; AHK-31 channel replacement transaction and operation leasing. This file
-; keeps its flat path and only these sections because the sealed updater
-; diagnostic cohort (tools/ci/seal-windows-updater-original-source.cjs) pins
-; its bytes; the other updater tests live in unit/updater/.
+; AHK-31 channel replacement transaction and operation leasing. The other updater
+; tests live in unit/updater/.
 ; ==============================================================================
 
 

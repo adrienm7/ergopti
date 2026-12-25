@@ -276,6 +276,27 @@ helpers.describe("keymap: the Backspace undo", function()
 
 	-- The repeat key's trigger is the lone magic key, an action and not text: the
 	-- Backspace erases the repeated character and types nothing back.
+	-- « abde » completes over « S » that « ab » wrote, and over « T » that « xSd » made
+	-- of it: one Backspace gives back every letter typed, not what they had shown.
+	helpers.it("a longer hotstring over a shorter one gives the letters typed back (undo-longer)", function()
+		with_clock(function()
+			for _, case in ipairs({ { "wab", "w", "de" }, { "wxab", "wx", "de" } }) do
+				local state, expander, log = fresh_engine({
+					{ "ab", "S" }, { "xSd", "T", { is_case_sensitive = true, is_case_sensitive_strict = true } },
+					{ "abde", "L" },
+				}, 1)
+				local typed = case[1] .. case[3]
+				for key in typed:gmatch(".") do expander.try_expand(key, false) end
+				helpers.assert_eq(state.buffer, case[2] .. "L", "the longer one took the shorter one's text back")
+				local restored, transaction = press_backspace(state, expander, log)
+				helpers.assert_true(restored)
+				helpers.assert_eq(state.buffer, typed, "the buffer reads the letters typed")
+				local before = case[2] == "wx" and "w" or case[2]
+				helpers.assert_eq(before .. transaction.typed, typed, "and so does the line")
+			end
+		end)
+	end)
+
 	helpers.it("the magic-key repeat gives nothing of the star back (backspace-restore-repeat)", function()
 		with_clock(function()
 			local state, expander, log = fresh_engine({}, 1)

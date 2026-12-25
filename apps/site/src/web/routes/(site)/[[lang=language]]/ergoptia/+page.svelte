@@ -5,6 +5,7 @@
 	import Community from '#lib/components/site/Community.svelte';
 	import Downloads from '#lib/components/site/Downloads.svelte';
 	import Figures from '#lib/components/site/Figures.svelte';
+	import Film from '#lib/components/site/Film.svelte';
 	import Ideas from '#lib/components/site/Ideas.svelte';
 	import Keys from '#lib/components/site/Keys.svelte';
 	import MainDownload from '#lib/components/site/MainDownload.svelte';
@@ -15,9 +16,10 @@
 
 	let { data } = $props();
 	const { t, list, number, link } = pageTranslator();
-	const FEATURES = ['autocorrect', 'ai', 'gestures', 'metrics'];
+	const FEATURES = ['autocorrect', 'ai', 'gestures', 'metrics', 'wrap', 'tools'];
+	const READERS = ['code', 'writing', 'languages', 'comfort'];
 	/** The features that have a page of their own. */
-	const PAGES = { autocorrect: 'expansion', ai: 'ai', gestures: 'settings' };
+	const PAGES = { autocorrect: 'expansion', ai: 'ai', gestures: 'actions', metrics: 'statistics' };
 </script>
 
 <svelte:head>{@html data.head}</svelte:head>
@@ -32,6 +34,15 @@
 	</div>
 </div>
 <AppPages />
+
+<Section
+	id="film"
+	kicker={t('app.film.kicker')}
+	title={t('app.film.title')}
+	lead={t('app.film.lead')}
+>
+	<Film />
+</Section>
 
 <Section
 	id="expansion"
@@ -64,6 +75,8 @@
 >
 	<TapHold threshold={data.threshold} />
 	<p class="note">{t('app.taphold.mac')}</p>
+	<p class="note">{t('app.taphold.letters')}</p>
+	<p class="next-page"><a class="more" {...link(ROUTES.keys)}>{t('app.taphold.link')}</a></p>
 </Section>
 
 <Section
@@ -82,7 +95,11 @@
 	</Ideas>
 </Section>
 
-<Section kicker={t('app.figures.kicker')} title={t('app.figures.title')}>
+<Section kicker={t('app.readers.kicker')} title={t('app.readers.title')}>
+	<Ideas path="app.readers.items" ids={READERS} pairs />
+</Section>
+
+<Section tone="alt" kicker={t('app.figures.kicker')} title={t('app.figures.title')}>
 	<Figures
 		items={[
 			...Object.entries(data.counts).map(([id, value]) => ({

@@ -330,6 +330,20 @@ FSFlushFileBuffers(FileObject) {
 		return false
 }
 
+/**
+ * Forces to the disk what the system still holds of a file that nobody writes any more.
+ * @param {String} Path
+ * @returns {Boolean} False when the file could not be opened or forced.
+ */
+FSFlushPath(Path) {
+	try {
+		FileObject := FileOpen(Path, "a", "UTF-8-RAW")
+		try return FSFlushFileBuffers(FileObject)
+		finally FileObject.Close()
+	} catch OSError
+		return false
+}
+
 ; Opens a change notification on a folder (FindFirstChangeNotificationW), read
 ; later without waiting by FSChangeNotificationTaken.
 ; @param Dir {String} Absolute folder path.
@@ -1081,10 +1095,9 @@ FSOpenReadStrict(Path) {
 ; Opens a file for STREAMED reading and hands the handle back.
 ; FSRead loads a whole file; the at-rest migration walks data.sql, which can be
 ; hundreds of megabytes, and would have to hold all of it in memory to rewrite
-; two columns of a few statements. The handle is UTF-8-RAW so a byte-exact
-; passthrough is possible: the byte-order mark, if any, arrives as content and
-; leaves as content instead of being stripped on one side and re-added on the
-; other.
+; two columns of a few statements. The handle stands after the byte order mark,
+; if any: its Pos, not 0, is where the content starts. The writer opened by
+; FSOpenWrite adds none.
 ; @param Path {String} Absolute path to the file.
 ; @return {Object|String} An AHK file object, or "" on any error.
 FSOpenRead(Path) {
@@ -1128,7 +1141,8 @@ FSWriteBytesStrict(Path, Bytes) {
 	if !IsObject(Handle)
 		throw OSError(A_LastError, A_ThisFunc, "Cannot open '" . Path . "' for writing.")
 	try {
-		if Handle.RawWrite(Bytes, Bytes.Size) != Bytes.Size
+		; The native write refuses a length of zero: opening already emptied the file.
+		if Bytes.Size && Handle.RawWrite(Bytes, Bytes.Size) != Bytes.Size
 			throw OSError(A_LastError, A_ThisFunc, "Short write to '" . Path . "'.")
 	} finally Handle.Close()
 }
@@ -1272,6 +1286,12 @@ FSWriteFiletime(Path) {
 			throw OSError(A_LastError, A_ThisFunc, Path)
 		return (Snapshot["write_high"] << 32) | Snapshot["write_low"]
 	} finally Reader.Close()
+}
+
+; Whether two texts hold the same characters. `==` stops at a NUL, which is what a
+; lost block of a file reads as.
+FSSameText(A, B) {
+	return _FSSameBuffers({Ptr: StrPtr(A), Size: StrLen(A) * 2}, {Ptr: StrPtr(B), Size: StrLen(B) * 2})
 }
 
 _FSSameBuffers(A, B) {

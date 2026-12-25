@@ -37,5 +37,5 @@ def create_keylayout_ansi(content: str, variant_number: int):
 
     validate_keylayout(content)
 
-    logger.success("Keylayout plus creation complete.")
+    logger.success("Keylayout ANSI creation complete.")
     return content

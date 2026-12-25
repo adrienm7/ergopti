@@ -286,12 +286,11 @@ helpers.describe("hotstring delay rows: durable owner acknowledgement", function
 	end
 	local function observe(action, answer, before_return)
 		local prompt, modal = require("core.ui.ui.text_prompt"), require("core.ui.ui.modal")
-		local ask, ask_async, run, execute = prompt.ask, prompt.ask_async, modal.run, os.execute
+		local ask_async, run, execute = prompt.ask_async, modal.run, os.execute
 		local asks, notices, releases = {}, {}, 0
 		-- The delay prompt is asynchronous (own-fields-async-prompts): the row opens
 		-- it, and the answer's continuation returns the commit's outcome.
 		local outcome
-		prompt.ask = function() error("the delay prompt must not block the daemon's loop", 0) end
 		prompt.ask_async = function(...)
 			local args = { ... }
 			asks[#asks + 1] = args
@@ -305,8 +304,8 @@ helpers.describe("hotstring delay rows: durable owner acknowledgement", function
 			return execute(command)
 		end
 		local called, opened = pcall(action)
-		prompt.ask, prompt.ask_async, modal.run, os.execute = ask, ask_async, run, execute
-		assert(prompt.ask == ask and modal.run == run and os.execute == execute, "every held modal transport is restored before assertions")
+		prompt.ask_async, modal.run, os.execute = ask_async, run, execute
+		assert(prompt.ask_async == ask_async and modal.run == run and os.execute == execute, "every held modal transport is restored before assertions")
 		assert(not called or opened == true, "the row opens the dialog")
 		return called, outcome, asks, notices, releases
 	end

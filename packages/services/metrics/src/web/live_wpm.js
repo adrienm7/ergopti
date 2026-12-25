@@ -44,10 +44,11 @@ function requireCount(count, what) {
  * @param {{window_ms: number, min_duration_ms: number, idle_reset_ms: number}} opts
  *   - From the shared timings ([keystats] wpm_window_ms, wpm_min_duration_ms,
  *   wpm_idle_reset_ms).
- * @param {{computeWpmFromEvents: function(number, number): number}} wpm - The
+ * @param {{computeWpmFromEvents: (typedChars: number, elapsedMs: number) => number}} wpm - The
  *   metrics canon (metrics_wpm.js METRICS_WPM).
- * @returns {{record: function(number, number): void, retract: function(number, number): void,
- *   wpm: function(number): number, count: function(number): number}} The tracker.
+ * @returns {{record: (count: number, nowMs: number) => void,
+ *   retract: (count: number, nowMs: number) => void, wpm: (nowMs: number) => number,
+ *   count: (nowMs: number) => number}} The tracker.
  * @throws {Error} On a missing timing or canon.
  */
 export function createLiveWpm(opts, wpm) {

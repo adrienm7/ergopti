@@ -118,15 +118,17 @@ helpers.describe("models manager: model metadata", function()
 		eq(info_of(model, "moe:other").params, 0)
 	end)
 
-	helpers.it("treats a missing, unreadable or non-string active count as the total", function()
-		for index, active in ipairs({ false, "", "none", ".", 3, "0B" }) do
+	helpers.it("treats a missing or unreadable active count as the total, and a number as billions", function()
+		for index, active in ipairs({ false, "", "none", ".", "0B" }) do
 			local out = info_of({ name = "m", parameters = { total = "8B", active = active or nil } })
 			eq(out.params_active, 8, index)
 			eq(out.is_moe, false, index)
 		end
+		eq(info_of({ name = "m", parameters = { total = "8B", active = 3 } }).params_active, 3)
 		eq(info_of({ name = "m", parameters = { total = "8B", active = "8B" } }).is_moe, false)
 		eq(info_of({ name = "m", parameters = { total = "8B", active = "9B" } }).is_moe, false)
-		for index, total in ipairs({ "none", ".", 8 }) do
+		eq(info_of({ name = "m", parameters = { total = 8, active = "2B" } }).is_moe, true)
+		for index, total in ipairs({ "none", "." }) do
 			local out = info_of({ name = "m", parameters = { total = total, active = "2B" } })
 			eq(out.params_total, 0, index)
 			eq(out.params_active, 2, index)

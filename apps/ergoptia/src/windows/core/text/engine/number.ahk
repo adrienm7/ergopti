@@ -23,7 +23,7 @@
 /** Parses a decimal integer only when it fits the signed 64-bit domain. */
 NumberTryParseSignedInteger(Raw, &Value) {
 	Value := ""
-	if !RegExMatch(Raw, "^-?\d+$")
+	if !RegExMatch(Raw, "^-?\d+\z")
 		return false
 	Negative := SubStr(Raw, 1, 1) == "-"
 	Digits := Negative ? SubStr(Raw, 2) : Raw

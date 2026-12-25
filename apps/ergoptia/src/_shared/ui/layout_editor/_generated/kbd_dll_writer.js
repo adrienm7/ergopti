@@ -499,7 +499,7 @@ module.exports = {
  *    combination of the six modifier bits, so the Kana level is first-class.
  * 3. Fail fast: a cell naming an undeclared dead key, a dead chain to nowhere,
  *    a reserved code unit (WCH_NONE, WCH_DEAD, WCH_LGTR), a duplicate key, a
- *    column count over 126 or a ligature over 15 units refuses the model.
+ *    column count over 15 or a ligature over 15 units refuses the model.
  * ==============================================================================
  */
 
@@ -509,12 +509,16 @@ const C = require('./constants.cjs');
 
 const FORMAT = 'ergopti-kbd-tables';
 const VERSION = 1;
-// The VK_TO_WCHAR_TABLE row size is a BYTE: 2 + 2 * columns must fit.
-const MAX_COLUMNS = 126;
+// A ModNumber entry gives a combination's column, and SHFT_INVALID (15) says it
+// has none: columns 0 to 14 are the ones Windows can select.
+const MAX_COLUMNS = C.SHFT_INVALID;
 // A LIGATURE entry's size (cbLgEntry) is a BYTE: 4 + 2 * units must fit, and
 // Windows' own tables never exceed 16 units.
 const MAX_LIGATURE_UNITS = 15;
+// The masks of every modifier bit and every key attribute. Both are runs of
+// bits from the lowest, so a valid value is any integer up to the mask.
 const ALL_BITS = Object.values(C.MOD_BITS).reduce((a, b) => a | b, 0);
+const ALL_ATTRIBUTES = Object.values(C.ATTRIBUTES).reduce((a, b) => a | b, 0);
 
 /** A refused model: a stable code and the path that refuses it. */
 class ModelError extends Error {
@@ -579,6 +583,14 @@ function check(model) {
 			fail('kbd_text_invalid', field);
 	if (typeof model.lcid !== 'string' || !/^[0-9a-f]{4}$/.test(model.lcid) || model.lcid === '0000')
 		fail('kbd_lcid', 'lcid');
+	// Each part fills one 16-bit half of VERSIONINFO's FILEVERSION.
+	if (
+		model.version_string &&
+		(!/^\d+(\.\d+){0,3}$/.test(model.version_string) ||
+			typeof model.version_string !== 'string' ||
+			model.version_string.split('.').some((part) => Number(part) > 0xffff))
+	)
+		fail('kbd_version_string', 'version_string');
 	const flags = model.flags || [];
 	if (
 		!Array.isArray(flags) ||
@@ -593,17 +605,19 @@ function check(model) {
 		fail('kbd_columns', 'columns');
 	if (columns[0] !== 0) fail('kbd_columns_base', 'columns[0]');
 	columns.forEach((bits, i) => {
-		if (!Number.isInteger(bits) || bits < 0 || (bits & ~ALL_BITS) !== 0)
+		if (!Number.isInteger(bits) || bits < 0 || bits > ALL_BITS)
 			fail('kbd_column_bits', `columns[${i}]`);
 	});
 	if (new Set(columns).size !== columns.length) fail('kbd_column_duplicate', 'columns');
+	for (const field of ['keys', 'dead_keys'])
+		if (!Array.isArray(model[field])) fail('kbd_list_missing', field);
 	const deadIds = new Set();
-	(model.dead_keys || []).forEach((dead, i) => {
+	model.dead_keys.forEach((dead, i) => {
 		checkUnit(dead.dead, `dead_keys[${i}].dead`);
 		if (deadIds.has(dead.dead)) fail('kbd_dead_duplicate', `dead_keys[${i}]`);
 		deadIds.add(dead.dead);
 	});
-	(model.dead_keys || []).forEach((dead, i) => {
+	model.dead_keys.forEach((dead, i) => {
 		if (!Array.isArray(dead.rules) || dead.rules.length === 0)
 			fail('kbd_dead_empty', `dead_keys[${i}]`);
 		const bases = new Set();
@@ -642,14 +656,13 @@ function check(model) {
 		});
 	}
 	const vks = new Set();
-	(model.keys || []).forEach((key, i) => {
+	model.keys.forEach((key, i) => {
 		const path = `keys[${i}]`;
 		if (!Number.isInteger(key.vk) || key.vk < 1 || key.vk >= C.VK_FOLLOW_ROW)
 			fail('kbd_vk', `${path}.vk`);
 		if (vks.has(key.vk)) fail('kbd_key_duplicate', path);
 		vks.add(key.vk);
-		const known = Object.values(C.ATTRIBUTES).reduce((a, b) => a | b, 0);
-		if (!Number.isInteger(key.attributes) || (key.attributes & ~known) !== 0)
+		if (!Number.isInteger(key.attributes) || key.attributes < 0 || key.attributes > ALL_ATTRIBUTES)
 			fail('kbd_attributes', `${path}.attributes`);
 		if (!Array.isArray(key.cells) || key.cells.length !== columns.length)
 			fail('kbd_cells_count', `${path}.cells`);
@@ -680,7 +693,7 @@ function check(model) {
 			if (typeof entry.name !== 'string' || entry.name === '')
 				fail('kbd_text_invalid', `${field}[${i}].name`);
 		});
-	(model.dead_keys || []).forEach((dead, i) => {
+	model.dead_keys.forEach((dead, i) => {
 		if (dead.name !== undefined && (typeof dead.name !== 'string' || dead.name === ''))
 			fail('kbd_text_invalid', `dead_keys[${i}].name`);
 	});
@@ -732,9 +745,18 @@ function scanTable(model) {
 	return scan;
 }
 
+/** The four version numbers of a checked model, 1.0 when it names none. */
+function versionParts(model) {
+	const parts = (model.version_string || '1.0').split('.').map(Number);
+	return [...parts, 0, 0, 0].slice(0, 4);
+}
+
 /** The locale flags word: KLLF bits low, KBD_VERSION high. */
 function localeFlags(model) {
-	const bits = (model.flags || []).reduce((a, f) => a | C.LOCALE_FLAGS[f], 0);
+	const bits = Object.entries(C.LOCALE_FLAGS).reduce(
+		(word, [flag, bit]) => (model.flags && model.flags.includes(flag) ? word | bit : word),
+		0
+	);
 	return ((C.KBD_VERSION << 16) | bits) >>> 0;
 }
 
@@ -750,6 +772,7 @@ module.exports = {
 	e0Table,
 	scanTable,
 	keyboardType,
+	versionParts,
 	localeFlags
 };
 	};
@@ -874,7 +897,7 @@ function emitC(input) {
 			});
 	const named = model.dead_keys.filter((dead) => dead.name);
 	const out = [];
-	const line = (text = '') => out.push(text);
+	const line = (text) => out.push(text);
 	line(
 		`/* ${model.dll_name}.c: generated by tools/kbd-dll.cjs from the kbd tables model; do not edit. */`
 	);
@@ -1073,17 +1096,6 @@ function rcString(text) {
 	return `L"${out}"`;
 }
 
-/** The version as four numbers for VERSIONINFO. */
-function versionParts(text) {
-	const parts = String(text || '1.0')
-		.split('.')
-		.map((p) => Number(p));
-	if (parts.some((p) => !Number.isInteger(p) || p < 0 || p > 65535) || parts.length > 4)
-		throw new Model.ModelError('kbd_version_string', 'version_string');
-	while (parts.length < 4) parts.push(0);
-	return parts;
-}
-
 /**
  * The resource script: the display name string (Layout Display Name points at
  * it) and a version resource typed as a keyboard driver (VFT_DRV, VFT2_DRV_KEYBOARD).
@@ -1092,7 +1104,7 @@ function versionParts(text) {
  */
 function emitRc(input) {
 	const model = Model.check(input);
-	const v = versionParts(model.version_string).join(',');
+	const v = Model.versionParts(model).join(',');
 	const field = (name, value) => `\t\t\tVALUE "${name}", ${rcString(value)}`;
 	return [
 		`// ${model.dll_name}.rc: generated by tools/kbd-dll.cjs; do not edit.`,
@@ -1321,7 +1333,7 @@ const keypad = (sc) => Boolean(C.DEFAULT_SCANCODES[sc] & C.SC_FLAGS.NUMPAD);
 
 /** The virtual key of a scan code in the standard table (0: none), keypad keys under Num Lock. */
 function defaultVk(sc) {
-	if (keypad(sc) && NUM_LOCK_VK.has(sc)) return NUM_LOCK_VK.get(sc);
+	if (NUM_LOCK_VK.has(sc)) return NUM_LOCK_VK.get(sc);
 	const vk = C.DEFAULT_SCANCODES[sc] & 0xff;
 	return vk === C.VK_FOLLOW_ROW ? 0 : vk;
 }
@@ -1384,8 +1396,13 @@ function toSource(model, options) {
 	const { bySc } = scanTable(options.physicalKeys);
 	// Effective scan code -> virtual key, the layout's moves applied.
 	const vkOfSc = new Map();
-	for (let sc = 1; sc < 0x80; sc++) if (defaultVk(sc)) vkOfSc.set(sc, defaultVk(sc));
-	for (const move of model.scancodes) vkOfSc.set(move.sc, move.vk);
+	for (const sc of C.DEFAULT_SCANCODES.keys()) vkOfSc.set(sc, defaultVk(sc));
+	const movedVks = new Set();
+	model.scancodes.forEach((move, index) => {
+		if (movedVks.has(move.vk)) fail('source_scancode_shared', `scancodes[${index}]`);
+		movedVks.add(move.vk);
+		vkOfSc.set(move.sc, move.vk);
+	});
 	const scOfVk = new Map();
 	for (const [sc, vk] of vkOfSc)
 		if (!scOfVk.has(vk) || model.scancodes.some((m) => m.sc === sc)) scOfVk.set(vk, sc);
@@ -1399,7 +1416,7 @@ function toSource(model, options) {
 	const unplacedNames = {};
 	model.keys.forEach((key, index) => {
 		const sc = scOfVk.get(key.vk);
-		const code = sc === undefined ? undefined : bySc.get(sc);
+		const code = bySc.get(sc);
 		if (code === undefined) fail('source_key_unplaced', `keys[${index}]`);
 		if (key.attributes & C.ATTRIBUTES.sgcaps) fail('source_sgcaps_unsupported', `keys[${index}]`);
 		if (key.attributes & C.ATTRIBUTES.kanalok) fail('source_kanalok_unsupported', `keys[${index}]`);
@@ -1508,11 +1525,15 @@ function selectorMask(selector, altgr) {
 function fromSource(source, options) {
 	const windows = source.exports && source.exports.windows;
 	if (!windows) fail('source_windows_metadata', 'exports.windows');
-	const altgr =
-		((source.windows && source.windows.flags) || []).includes('altgr') ||
-		source.layers.some(
-			(layer) => layer.required.includes('alt_right') || layer.required.includes('alt')
-		);
+	// A layer's own mappings for Windows replace those of every system, key by key.
+	const layers = source.layers.map((layer) => ({
+		...layer,
+		keys: { ...layer.keys, ...(layer.platform_keys || {}).windows }
+	}));
+	const flags = (source.windows && source.windows.flags) || [];
+	const altgr = layers.some(
+		(layer) => layer.required.includes('alt_right') || layer.required.includes('alt')
+	);
 	const { byCode } = scanTable(options.physicalKeys);
 	const omitted = [];
 	const columns = [];
@@ -1520,25 +1541,31 @@ function fromSource(source, options) {
 	// A Caps Lock layer of the base or Shift column becomes the key's CAPLOK or
 	// SGCAPS row, as kbd.h holds Caps Lock: an attribute, not a column.
 	const capsLayers = new Map();
-	for (const layer of source.layers) {
-		if (!layer.required.includes('caps_lock')) continue;
-		const mask = selectorMask(
-			{ required: layer.required.filter((id) => id !== 'caps_lock'), optional: layer.optional },
-			altgr
-		);
-		if (mask !== null) capsLayers.set(mask, layer);
-	}
-	const capsLayerIds = new Set([...capsLayers.values()].map((layer) => layer.id));
-	for (const layer of source.layers) {
-		if (capsLayerIds.has(layer.id)) continue;
-		const mask = selectorMask(layer, altgr);
+	const listAlternatives = (layer, mask, maskOf) =>
 		(layer.alternatives || []).forEach((alternative, i) => {
-			if (selectorMask(alternative, altgr) !== mask)
+			if (maskOf(alternative) !== mask)
 				omitted.push({
 					path: `layers.${layer.id}.alternatives[${i}]`,
 					reason: 'alternative_selector_not_on_windows'
 				});
 		});
+	// The column Caps Lock changes under a selector, or null without Caps Lock.
+	const capsMask = (selector) =>
+		selector.required.includes('caps_lock')
+			? selectorMask({ required: selector.required.filter((id) => id !== 'caps_lock') }, altgr)
+			: null;
+	for (const layer of layers) {
+		const mask = capsMask(layer);
+		if (mask === null) continue;
+		if (capsLayers.has(mask)) fail('source_column_duplicate', `layers.${layer.id}`);
+		capsLayers.set(mask, layer);
+		listAlternatives(layer, mask, capsMask);
+	}
+	const capsLayerIds = new Set([...capsLayers.values()].map((layer) => layer.id));
+	for (const layer of layers) {
+		if (capsLayerIds.has(layer.id)) continue;
+		const mask = selectorMask(layer, altgr);
+		listAlternatives(layer, mask, (alternative) => selectorMask(alternative, altgr));
 		if (mask === null) {
 			omitted.push({ path: `layers.${layer.id}`, reason: 'no_windows_column' });
 			continue;
@@ -1561,10 +1588,12 @@ function fromSource(source, options) {
 			takenUnits.add(units[0]);
 		}
 	}
+	// The units a cell stores as a mark (WCH_NONE…) are no character to give.
+	const marks = Object.values(C.WCH);
 	let privateUnit = PRIVATE_DEAD_FIRST;
 	for (const dead of source.dead_keys || []) {
 		if (deadUnit.has(dead.id)) continue;
-		while (takenUnits.has(privateUnit)) privateUnit++;
+		while (takenUnits.has(privateUnit) || marks.includes(privateUnit)) privateUnit++;
 		if (privateUnit > PRIVATE_DEAD_LAST) fail('source_dead_private_units', `dead_keys.${dead.id}`);
 		deadUnit.set(dead.id, privateUnit);
 		takenUnits.add(privateUnit);
@@ -1582,8 +1611,7 @@ function fromSource(source, options) {
 	const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 	const placedCodes = [...byCode.keys()].filter((c) => codes.has(c));
 	// An E0 key (keypad divide, keypad Enter…) keeps its standard virtual key.
-	const e0Of = (sc) =>
-		sc >= 0x100 ? C.DEFAULT_E0.find(([low]) => low === (sc & 0xff)) : undefined;
+	const e0Of = (sc) => C.DEFAULT_E0.find(([low]) => (low | 0x100) === sc);
 	const ownVk = new Map();
 	for (const code of placedCodes) {
 		const sc = byCode.get(code);
@@ -1602,10 +1630,8 @@ function fromSource(source, options) {
 	// A key's shortcut_key: it takes the named key's virtual key, which Windows
 	// matches its shortcuts on (shortcut-keys.cjs). Only a plain, non-keypad key
 	// with its own row can move; two keys of one virtual key share one row.
-	const movable = placedCodes.filter((code) => {
-		const sc = byCode.get(code);
-		return sc < 0x100 && !keypad(sc);
-	});
+	const plain = (sc) => e0Of(sc) === undefined && !keypad(sc);
+	const movable = placedCodes.filter((code) => plain(byCode.get(code)));
 	const firstOfVk = new Map();
 	for (const code of movable)
 		if (!firstOfVk.has(ownVk.get(code))) firstOfVk.set(ownVk.get(code), code);
@@ -1645,42 +1671,42 @@ function fromSource(source, options) {
 		const cells = columnLayers.map(cellOf);
 		let attributes = 0;
 		let capsCells;
-		if (capsLayers.size) {
-			const cellAt = (mask) => (columns.includes(mask) ? cells[columns.indexOf(mask)] : null);
-			const capsAt = (mask) => (capsLayers.has(mask) ? cellOf(capsLayers.get(mask)) : cellAt(mask));
-			// Each pair of a column and its Shift: unchanged, swapped (CAPLOK for the
-			// base pair, CAPLOKALTGR for the AltGr pair), or anything else, which only
-			// a Caps Lock row (SGCAPS) holds: Kana has no Caps Lock attribute of its own.
-			const swapped = (low) => {
-				const high = low | C.MOD_BITS.shift;
-				return (
-					same(capsAt(low), cellAt(high)) &&
-					same(capsAt(high), cellAt(low)) &&
-					!same(cellAt(low), cellAt(high))
-				);
-			};
-			const unchanged = (mask) => same(capsAt(mask), cellAt(mask));
-			const pairs = [...new Set(columns.map((mask) => mask & ~C.MOD_BITS.shift))];
-			const kinds = pairs.map((low) =>
-				unchanged(low) && unchanged(low | C.MOD_BITS.shift)
-					? 'same'
-					: swapped(low) && (low === 0 || (altgr && low === ALTGR))
-						? 'swap'
-						: 'row'
+		const cellAt = (mask) => (columns.includes(mask) ? cells[columns.indexOf(mask)] : null);
+		// Read once: a mapping that is no character is listed once in `omitted`.
+		const capsCell = new Map([...capsLayers].map(([mask, layer]) => [mask, cellOf(layer)]));
+		const capsAt = (mask) => (capsCell.has(mask) ? capsCell.get(mask) : cellAt(mask));
+		// Each pair of a column and its Shift: unchanged, swapped (CAPLOK for the
+		// base pair, CAPLOKALTGR for the AltGr pair), or anything else, which only
+		// a Caps Lock row (SGCAPS) holds: Kana has no Caps Lock attribute of its own.
+		const swapped = (low) => {
+			const high = low | C.MOD_BITS.shift;
+			return (
+				same(capsAt(low), cellAt(high)) &&
+				same(capsAt(high), cellAt(low)) &&
+				!same(cellAt(low), cellAt(high))
 			);
-			if (kinds.includes('row')) {
-				attributes |= C.ATTRIBUTES.sgcaps;
-				capsCells = columns.map((mask) => capsAt(mask));
-				if (capsCells.some((cell) => cell && (own(cell, 'dead') || own(cell, 'ligature'))))
-					fail('source_caps_lock_row_dead_or_ligature', `keys.${code}`);
-				if (cells.some((cell) => cell && own(cell, 'dead')))
-					fail('source_caps_lock_row_beside_dead_key', `keys.${code}`);
-			} else
-				pairs.forEach((low, i) => {
-					if (kinds[i] !== 'swap') return;
-					attributes |= low === 0 ? C.ATTRIBUTES.caplok : C.ATTRIBUTES.caplokaltgr;
-				});
-		}
+		};
+		const unchanged = (mask) => same(capsAt(mask), cellAt(mask));
+		const pairs = [...new Set(columns.map((mask) => mask & ~C.MOD_BITS.shift))];
+		const kinds = pairs.map((low) =>
+			unchanged(low) && unchanged(low | C.MOD_BITS.shift)
+				? null
+				: swapped(low) && (low === 0 || low === ALTGR)
+					? 'swap'
+					: 'row'
+		);
+		if (kinds.includes('row')) {
+			attributes |= C.ATTRIBUTES.sgcaps;
+			capsCells = columns.map(capsAt);
+			if (capsCells.some((cell) => cell && (own(cell, 'dead') || own(cell, 'ligature'))))
+				fail('source_caps_lock_row_dead_or_ligature', `keys.${code}`);
+			if (cells.some((cell) => cell && own(cell, 'dead')))
+				fail('source_caps_lock_row_beside_dead_key', `keys.${code}`);
+		} else
+			pairs.forEach((low, i) => {
+				if (kinds[i] !== 'swap') return;
+				attributes |= low === 0 ? C.ATTRIBUTES.caplok : C.ATTRIBUTES.caplokaltgr;
+			});
 		if (fields.caps_lock === 'shift') attributes |= C.ATTRIBUTES.caplok;
 		if (fields.caps_lock === 'separate') fail('source_sgcaps_unsupported', `keys.${code}`);
 		if (fields.caps_altgr) attributes |= C.ATTRIBUTES.caplokaltgr;
@@ -1761,9 +1787,14 @@ function fromSource(source, options) {
 		const kanaKey = (source.windows && source.windows.kana_key) || DEFAULT_KANA_KEY;
 		const sc = byCode.get(kanaKey);
 		if (sc === undefined) fail('source_kana_key_unplaced', 'windows.kana_key');
+		if (codes.has(kanaKey)) omitted.push({ path: `keys.${kanaKey}`, reason: 'key_holds_kana' });
 		extra.modifier_vks = { kana: C.VK.OEM_8 };
 		if (sc >= 0x100) extra.scancodes_e0 = [{ sc: sc & 0xff, vk: C.VK.OEM_8 }];
-		else scancodes.push({ sc, vk: C.VK.OEM_8 });
+		else {
+			const moved = scancodes.find((move) => move.sc === sc);
+			if (moved) moved.vk = C.VK.OEM_8;
+			else scancodes.push({ sc, vk: C.VK.OEM_8 });
+		}
 	}
 	// A JIS layout sends the input-method keys' virtual keys even where it types
 	// nothing on them, so the input method still reads them.
@@ -1781,7 +1812,7 @@ function fromSource(source, options) {
 		version_string: '1.0',
 		copyright: windows.copyright || '',
 		company: windows.company || '',
-		flags: altgr ? ['altgr'] : [],
+		flags: altgr && !flags.includes('altgr') ? [...flags, 'altgr'] : flags.slice(),
 		...(jis ? { keyboard_type: 'jis' } : {}),
 		columns,
 		scancodes,
@@ -1876,10 +1907,7 @@ const Bytes = Object.freeze({
 	of: (values) => Uint8Array.from(values),
 	utf16: (text) => {
 		const out = new Uint8Array(2 * text.length);
-		for (let i = 0; i < text.length; i++) {
-			out[2 * i] = text.charCodeAt(i) & 0xff;
-			out[2 * i + 1] = text.charCodeAt(i) >>> 8;
-		}
+		for (let i = 0; i < text.length; i++) Bytes.u16(out, text.charCodeAt(i), 2 * i);
 		return out;
 	},
 	concat: (parts) => {
@@ -1898,7 +1926,10 @@ const Bytes = Object.freeze({
 	u64: (bytes, v, at) => Bytes.view(bytes).setBigUint64(at, BigInt(v), true),
 	read16: (bytes, at) => Bytes.view(bytes).getUint16(at, true),
 	latin1: (bytes, text, at) => {
-		for (let i = 0; i < text.length; i++) bytes[at + i] = text.charCodeAt(i);
+		bytes.set(
+			Array.from(text, (ch) => ch.charCodeAt(0)),
+			at
+		);
 	}
 });
 
@@ -2187,8 +2218,7 @@ function versionNode(key, value, type, children) {
 
 /** The keyboard-driver version resource emitRc describes. */
 function versionResource(model) {
-	const v = (model.version_string || '1.0').split('.').map(Number);
-	while (v.length < 4) v.push(0);
+	const v = Model.versionParts(model);
 	const fixed = Bytes.alloc(52);
 	const words = [
 		0xfeef04bd,
@@ -2300,10 +2330,13 @@ function resources(model, rva) {
 	return out;
 }
 
-/** The .reloc section: one block per 4 KiB page, padded to a 4-byte size. */
+/**
+ * The .reloc section: one block per 4 KiB page, padded to a 4-byte size. The
+ * relocations come in ascending order: the code's, then each table's in turn.
+ */
 function relocationSection(relocations) {
 	const pages = new Map();
-	for (const r of relocations.slice().sort((a, b) => a.rva - b.rva)) {
+	for (const r of relocations) {
 		const page = r.rva & ~0xfff;
 		if (!pages.has(page)) pages.set(page, []);
 		pages.get(page).push(((r.type << 12) | (r.rva & 0xfff)) >>> 0);
@@ -2328,7 +2361,6 @@ function peChecksum(bytes, checksumOffset) {
 		sum += i + 1 < bytes.length ? Bytes.read16(bytes, i) : bytes[i];
 		sum = (sum & 0xffff) + Math.floor(sum / 0x10000);
 	}
-	sum = (sum & 0xffff) + (sum >>> 16);
 	return (sum + bytes.length) >>> 0;
 }
 
@@ -2339,12 +2371,11 @@ function peChecksum(bytes, checksumOffset) {
  * @returns {Uint8Array}
  */
 function writeImage(model, arch) {
+	if (!Object.keys(IMAGES).includes(arch)) throw new Model.ModelError('kbd_arch_unknown', arch);
 	const image = IMAGES[arch];
-	if (!image) throw new Model.ModelError('kbd_arch_unknown', arch);
 	const codeRva = SECTION_ALIGN;
-	const codeSize =
-		image.machine === 0x014c ? (image.width === 8 ? 7 : 6) : image.machine === 0x8664 ? 8 : 12;
-	const rdataRva = codeRva + align(codeSize, SECTION_ALIGN);
+	// The code, 12 bytes at most (arm64), fits in one page.
+	const rdataRva = codeRva + SECTION_ALIGN;
 	const data = rdata(model, image, rdataRva);
 	const code = descriptorCode(image, codeRva, data.tablesRva);
 	data.exportsDir.patch(data.bytes, codeRva);
@@ -2381,7 +2412,6 @@ function writeImage(model, arch) {
 	file[opt + 2] = 14;
 	Bytes.u32(file, sizeOf(SCN.code), opt + 4);
 	Bytes.u32(file, sizeOf(SCN.rdata) + sizeOf(SCN.reloc), opt + 8);
-	Bytes.u32(file, 0, opt + 16);
 	Bytes.u32(file, codeRva, opt + 20);
 	if (image.plus) Bytes.u64(file, image.base, opt + 24);
 	else {
@@ -2503,13 +2533,10 @@ function layoutIni(model) {
 		'\r\n'
 	);
 	const bytes = new Uint8Array(2 + text.length * 2);
-	bytes[0] = 0xff;
-	bytes[1] = 0xfe;
-	for (let i = 0; i < text.length; i++) {
-		const unit = text.charCodeAt(i);
-		bytes[2 + i * 2] = unit & 0xff;
-		bytes[3 + i * 2] = unit >> 8;
-	}
+	// A DataView refuses a write past the end, which a byte array drops silently.
+	const view = new DataView(bytes.buffer);
+	view.setUint16(0, 0xfeff, true);
+	for (let i = 0; i < text.length; i++) view.setUint16(2 + i * 2, text.charCodeAt(i), true);
 	return bytes;
 }
 

@@ -32,7 +32,6 @@ local Paths    = require("core.fs.engine.paths")
 local Snapshot = require("diagnostics.engine.healthcheck.snapshot")
 local Cleanup = require("diagnostics.engine.healthcheck.cleanup")
 local Actions  = require("diagnostics.engine.healthcheck.actions")
-local TimerScheduler = require("core.events.timer_scheduler")
 local DeferredWork = require("core.timing.engine.deferred_work")
 local TableUtil = require("core.text.engine.table_util")
 local NativeClose = require("core.ui.ui.webview_close_owner").new(DeferredWork, Logger)
@@ -69,7 +68,6 @@ local _menu_state = nil
 local _window = nil
 local _window_generation = 0
 local _session = nil
-local _continuation_timers = {}
 local _closing_window = nil
 local _focus_owner = nil
 local _open_revision = 0
@@ -131,32 +129,6 @@ local function retire_session(session)
 	end
 end
 
---- Cancels every delayed window continuation independently.
---- @return boolean settled True only when all exact handles were released.
-local function continuation_snapshot()
-	local snapshot = {}
-	for handle in pairs(_continuation_timers) do snapshot[#snapshot + 1] = handle end
-	return snapshot
-end
-
-local function stop_continuations(snapshot)
-	snapshot = snapshot or continuation_snapshot()
-	local settled = true
-	for _, handle in ipairs(snapshot) do
-		local ok, cancelled = xpcall(function()
-			return TimerScheduler.cancel(handle)
-		end, debug.traceback)
-		if ok and cancelled == true then
-			_continuation_timers[handle] = nil
-		else
-			settled = false
-			Logger.error(LOG, "Healthcheck continuation cleanup failed; exact handle retained: %s.",
-				tostring(ok and cancelled or cancelled))
-		end
-	end
-	return settled
-end
-
 --- Deletes the published exact window before invalidating its logical owner.
 --- @param webview table Exact published WebView.
 --- @param reason string Diagnostic close reason.
@@ -167,7 +139,6 @@ local function close_owned_window(webview, reason)
 	local session, generation = _session, _window_generation
 	local consumed = session and session.native_delete_metatable ~= nil and getmetatable(webview) == nil
 	if session and session.native_delete_pending and not consumed then return false end
-	local continuations = continuation_snapshot()
 	_focus_owner = nil
 	if not consumed then
 		local delete = webview.delete
@@ -190,51 +161,6 @@ local function close_owned_window(webview, reason)
 	if _window == webview then _window = nil end
 	if _window_generation == generation then _window_generation = generation + 1 end
 	retire_session(session)
-	local continuations_stopped = stop_continuations(continuations)
-	if not continuations_stopped then
-		Logger.error(LOG, "Healthcheck %s retained timer cleanup debt.", reason)
-	end
-	return continuations_stopped
-end
-
---- Schedules one exact window-generation continuation.
---- @param delay number Delay in seconds.
---- @param generation integer Window generation.
---- @param webview table Exact webview owner.
---- @param callback function Continuation body.
---- @param label string Diagnostic label.
---- @return boolean committed True only when the timer was armed.
-local function schedule_continuation(delay, generation, webview, callback, label)
-	local handle
-	local timer_committed = false
-	local ok, candidate, committed = xpcall(function()
-		return TimerScheduler.after(delay, function()
-			if timer_committed ~= true then return end
-			if handle and handle.timer ~= nil then
-				-- One-shot delivery is already fenced by TimerScheduler. Retain the
-				-- cleanup capability without turning a committed focus action into a no-op.
-				Logger.error(LOG, "%s retained timer cleanup debt.", label)
-			else
-				if handle then _continuation_timers[handle] = nil end
-			end
-			if generation ~= _window_generation or _window ~= webview then return end
-			callback()
-		end)
-	end, debug.traceback)
-	handle = candidate
-	if type(handle) == "table" then _continuation_timers[handle] = true end
-	if not ok or type(handle) ~= "table" or committed ~= true then
-		if type(handle) == "table" then
-			local cancel_ok, cancelled = xpcall(function()
-				return TimerScheduler.cancel(handle)
-			end, debug.traceback)
-			if cancel_ok and cancelled == true then _continuation_timers[handle] = nil end
-		end
-		Logger.error(LOG, "%s timer was not committed: %s.", label,
-			tostring(ok and committed or candidate))
-		return false
-	end
-	timer_committed = true
 	return true
 end
 
@@ -1262,9 +1188,6 @@ local function open_window(opts)
 		Logger.debug(LOG, "Closing existing healthcheck window before reopening.")
 		-- The window already open stays on screen
 		if not close_owned_window(_window, "reopen") then return false, true end
-	elseif not stop_continuations() then
-		Logger.error(LOG, "Healthcheck startup refused: prior timer cleanup remains pending.")
-		return false
 	end
 
 	if revision ~= _open_revision or package.loaded["diagnostics.ui.healthcheck.core"] ~= M then return false, true end
@@ -1359,13 +1282,9 @@ local function open_window(opts)
 		NativeClose.bind(wv, function()
 			if generation ~= _window_generation or _window ~= wv then return end
 			if _closing_window == wv then return end
-			local continuations = continuation_snapshot()
 			_window = nil
 			_window_generation = _window_generation + 1
 			retire_session(session)
-			if not stop_continuations(continuations) then
-				Logger.error(LOG, "Healthcheck close retained timer cleanup debt.")
-			end
 			Logger.debug(LOG, "Window closing callback received.")
 		end)
 	end)

@@ -2,6 +2,7 @@
 
 /** Keeps portable registration separate from mandatory native execution. */
 'use strict';
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const { loadInventory } = require('./lib/js-feature-inventory.cjs');
 const LinuxE2E = require('./fixtures/linux-e2e-shards.cjs');
 /** Admit exactly one literal Node owner, retaining the declared command token. */
@@ -149,7 +150,7 @@ function exercisePrivateFailure(mode) {
 		assert.equal(metadata.pid, child.pid);
 		assert.equal(metadata.status, child.status);
 		assert.equal(metadata.signal, child.signal);
-		assert.equal(captures[0].options.timeout, 10000);
+		assert.equal(captures[0].options.timeout, HANG_BOUND_MS);
 		assert.equal(captures[1].options.timeout, undefined);
 		assert.equal(captures[1].options.maxBuffer, 65536);
 		for (const name of ['stdout', 'stderr']) {

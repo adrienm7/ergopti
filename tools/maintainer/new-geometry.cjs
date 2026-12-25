@@ -8,7 +8,8 @@
  * geometry to @ergopti/keyviz: its file under
  * {keyviz}/src/common/geometries/, starting as a copy of the
  * keys of the geometry it comes from, its line in the catalogue (index.js),
- * its id in the catalogue test's expected list and a test of its own.
+ * its id in the catalogue test's expected list, its files in the list of what
+ * the npm package holds (package-tarballs.json) and a test of its own.
  *
  * FEATURES & RATIONALE:
  * 1. The copy passes the closed geometry schema from the first commit; the
@@ -30,15 +31,37 @@ const KEYVIZ = `${repoPaths.rel('packages')}/layout/keyviz`;
 const DIR = `${KEYVIZ}/src/common/geometries`;
 const INDEX_REL = `${DIR}/index.js`;
 const CATALOGUE_TEST_REL = `${KEYVIZ}/tests/common/unit/geometry.test.js`;
+const TARBALLS_REL = repoPaths.rel('tools.ci', 'package-tarballs.json');
 const SOURCES = Object.freeze(['staggered.js', 'ergonomic.js']);
 const DECLARATION = /export const ([A-Z0-9_]+) = freezeGeometry\(\{\s*id: '([a-z0-9_]+)'/g;
 
 /**
  * Lists the paths a plan reads.
- * @returns {string[]} The catalogue, its sources and its test.
+ * @returns {string[]} The catalogue, its sources, its test and the npm file list.
  */
 function inputs() {
-	return [INDEX_REL, CATALOGUE_TEST_REL, ...SOURCES.map((file) => `${DIR}/${file}`)];
+	return [INDEX_REL, CATALOGUE_TEST_REL, TARBALLS_REL, ...SOURCES.map((file) => `${DIR}/${file}`)];
+}
+
+/**
+ * Adds a geometry's module and its type declaration to what the npm package holds.
+ * @param {string} text The text of package-tarballs.json.
+ * @param {string} file The module's file name.
+ * @returns {string} The new text.
+ */
+function withPackedFiles(text, file) {
+	const ledger = JSON.parse(text);
+	const { files } = ledger.packages['@ergopti/keyviz'];
+	const stem = file.replace(/\.js$/, '');
+	for (const [root, name] of [
+		[files, file],
+		[files.types, `${stem}.d.ts`]
+	]) {
+		const { common } = root.src;
+		const names = Object.keys({ ...common.geometries, [name]: true }).sort();
+		common.geometries = Object.fromEntries(names.map((entry) => [entry, true]));
+	}
+	return `${JSON.stringify(ledger, null, '\t')}\n`;
 }
 
 /**
@@ -126,6 +149,7 @@ function plan(texts, { id, name, from }) {
 		[rel]: module,
 		[INDEX_REL]: nextIndex,
 		[CATALOGUE_TEST_REL]: `${catalogueTest.slice(0, expectedEnd)},\n\t'${id}'${catalogueTest.slice(expectedEnd)}`,
+		[TARBALLS_REL]: withPackedFiles(texts[TARBALLS_REL], file),
 		[testRel]: ownTest
 	};
 }
@@ -147,4 +171,4 @@ async function main() {
 
 if (require.main === module) lib.run('new:geometry', main);
 
-module.exports = { plan, inputs };
+module.exports = { plan, inputs, TARBALLS_REL };

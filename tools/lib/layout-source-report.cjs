@@ -16,21 +16,6 @@ const { loadLayoutSource } = require('./layout-source.cjs');
 const { exportXkb } = require('./layout-source-xkb.cjs');
 const { exportKlc } = require('./layout-source-klc.cjs');
 
-// The .keylayout omissions the emulation table takes over; what it cannot
-// perform comes back in its own not_emulated list.
-const EMULATED_REASONS = new Set([
-	'custom_modifier_not_in_keylayout',
-	'modifier_not_in_keylayout',
-	'shortcut_output_not_in_keylayout',
-	'shortcut_key_types_nothing_in_keylayout',
-	'shortcut_level_types_text_in_keylayout',
-	'tap_hold_not_in_keylayout',
-	'system_or_modifier_key_remap',
-	'key_chord_not_in_keylayout',
-	'action_not_in_keylayout',
-	'context_key_not_in_keylayout'
-]);
-
 /**
  * Run target admission before claiming an artifact can be produced.
  * @param {object} document - A validated source.
@@ -79,13 +64,11 @@ function targetReport(document, icons) {
 	]) {
 		const index = reports.findIndex((entry) => entry.target === target);
 		try {
-			const compiled = source.targetKeylayout(document, 'macos');
-			const emulated = document.imported_keylayout
-				? { not_emulated: [] }
-				: source.compileEmulation(document, { platform });
-			const omitted = compiled.omitted
-				.filter((entry) => !EMULATED_REASONS.has(entry.reason))
-				.concat(emulated.not_emulated);
+			const compiled = source.targetKeylayout(document, platform);
+			// A preserved import is installed as it is, with no table beside it.
+			const omitted = document.imported_keylayout
+				? compiled.omitted
+				: source.driverOmissions(document, platform, compiled.omitted);
 			reports[index] = {
 				target,
 				status: omitted.length ? 'partial' : 'emulated',

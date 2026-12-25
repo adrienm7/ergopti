@@ -226,6 +226,9 @@ local function run_to_exit(command)
 	end)
 	assert(handle, pid)
 	local expired = false
+	-- A timer counts from the loop's cached clock, which stands still while a
+	-- long suite runs no loop: the deadline would already be over.
+	uv.update_time()
 	deadline:start(DEADLINE_MS, 0, function()
 		expired = true
 		uv.kill(-pid, "sigkill")

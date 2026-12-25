@@ -99,6 +99,18 @@ _KRX_SeesAKeyBeingServed() {
 }
 Test("exit key release: input just before an exit may still be served (exit-key-release)", _KRX_SeesAKeyBeingServed)
 
+_KRX_TheGuardLeavesTheHooksOut() {
+	State := _ExitKeyReleaseState()
+	Saved := State["let_through"]
+	try {
+		State["let_through"] := false
+		AssertFalse(ExitKeysAreOut(), "a driver that serves the keys has its hooks")
+		State["let_through"] := true
+		AssertTrue(_KeyboardHookGuardInputBusy(), "the guard installs no hook between two requests of an exit")
+	} finally State["let_through"] := Saved
+}
+Test("exit key release: the hook guard waits while an exit has the hooks out (exit-key-release)", _KRX_TheGuardLeavesTheHooksOut)
+
 ; How often the last drain of the system events treated the driver as paused.
 _KRX_DrainPauses() {
 	Counted := { pauses: 0 }

@@ -7,7 +7,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local with_fixture = require("tests.support.ai.ollama_pull_fixture").with_fixture
+local with_fixture = require("tests.support.ai.ollama.ollama_pull_fixture").with_fixture
 
 local TOO_OLD = "Error: pull model manifest: 412:\nThe model you are attempting to pull requires a newer version of Ollama."
 

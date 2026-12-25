@@ -459,6 +459,7 @@ local _warmup_explicitly_stopped = false
 local _warmup_resume_timer = nil
 local _warmup_resume_observers = {}
 local _warmup_resume_activation_pending = false
+local _warmup_resume_activation = nil
 local _warmup_token_lease = nil
 local WARMUP_RESUME_COMMIT_DELAY_SEC = 0.05
 local _token_cache = {}
@@ -637,8 +638,9 @@ local function arm_warmup_resume(epoch)
 		if type(handle) == "table" and handle.timer ~= nil then
 			observe_warmup_resume_settlement(handle, epoch, generation)
 		end
-		Logger.error(LOG, "Remote warmup resume staging failed: %s.",
-			tostring(arm_ok and committed or arm_error))
+		local cause = arm_error
+		if arm_ok then cause = committed end
+		Logger.error(LOG, "Remote warmup resume staging failed: %s.", tostring(cause))
 		return false
 	end
 	handle.committed = true
@@ -708,18 +710,19 @@ begin_warmup_resume_activation = function(epoch, allow_direct_recovery)
 	local terminal = false
 	local outcome = false
 	_warmup_resume_activation_pending = true
+	_warmup_resume_activation = function(committed)
+		if terminal then return end
+		terminal = true
+		_warmup_resume_activation_pending = false
+		if committed == true then
+			_warmup_resume_pending = false
+			outcome = true
+			return
+		end
+		outcome = recover_warmup_after_client(epoch, allow_direct_recovery)
+	end
 	local call_ok, accepted_or_err = xpcall(function()
-		return M.warmup(_warmup_last_model, _warmup_last_profile, function(committed)
-			if terminal then return end
-			terminal = true
-			_warmup_resume_activation_pending = false
-			if committed == true then
-				_warmup_resume_pending = false
-				outcome = true
-				return
-			end
-			outcome = recover_warmup_after_client(epoch, allow_direct_recovery)
-		end)
+		return M.warmup(_warmup_last_model, _warmup_last_profile, _warmup_resume_activation)
 	end, debug.traceback)
 	local accepted = call_ok == true and accepted_or_err or false
 	if not call_ok then
@@ -1930,11 +1933,24 @@ function M.is_ready()
 	return _is_ready
 end
 
+--- A warmup that replaces a resume's key read answers for it, so it stays owed.
+--- @param on_acquired function|nil The caller's own acquisition report.
+--- @return function|nil report
+local function take_over_resume_report(on_acquired)
+	local resume = _warmup_resume_activation
+	if _warmup_resume_activation_pending ~= true or on_acquired == resume then return on_acquired end
+	return function(committed)
+		resume(committed)
+		if on_acquired then on_acquired(committed) end
+	end
+end
+
 --- API "warmup" maps to a cheap availability check rather than a model load —
 --- remote providers don't have a GPU-cache cold-start the way Ollama/MLX do.
 --- A successful ping flips ``_is_ready`` so the prediction engine starts
 --- dispatching real requests immediately.
 function M.warmup(_model_name, _profile, on_acquired)
+	on_acquired = take_over_resume_report(on_acquired)
 	local acquisition_reported = false
 	local function report_acquisition(committed)
 		if acquisition_reported then return end
@@ -2201,6 +2217,9 @@ function M.resume_warmup()
 			tostring(cancel_result))
 		return false
 	end
+	-- Everything an earlier resume had started is cancelled, without a final
+	-- answer: it no longer counts as pending, or this resume would wait on it.
+	_warmup_resume_activation_pending = false
 	if _warmup_resume_pending ~= true or _warmup_explicitly_stopped == true then
 		_warmup_resume_pending = false
 		return true
@@ -2673,13 +2692,17 @@ local function post_and_parse_resolved(entry, model_name, system_prompt, full_te
 	end
 
 	local headers = build_headers(provider.format, entry.token or "")
-	-- Sends the payload once more, after a refused thinking field
+	-- Sends the payload once more, after a refused thinking field. Returns true
+	-- when the first answer owes nothing more: the request was sent again, or
+	-- its authority ended and the refusal already failed the caller.
 	thinking_retry.resend = function(callback)
 		local again = JsonCodec.encode(thinking_retry.payload)
-		if not again or not request_authorized("Raw text", current, function(reason)
+		if not again then return false end
+		if request_authorized("Raw text", current, function(reason)
 			if type(on_fail) == "function" then ApiCommon.protected_call(on_fail, "on_fail", reason) end
-		end) then return false end
-		_infer_client.post(url, headers, again, callback)
+		end) then
+			_infer_client.post(url, headers, again, callback)
+		end
 		return true
 	end
 
@@ -2982,11 +3005,14 @@ local function request_prebuilt(client, label, use, provider_id, model, body, on
 		-- at the actual transport boundary, independently of provider selection.
 		if not request_authorized(label, current, fail) then return end
 		--- Sends the body once more, after a refused thinking field.
-		--- @return boolean sent
+		--- @return boolean settled True when the first answer owes nothing more:
+		---   the body was sent again, or a revoked authority already failed the caller.
 		local function resend(callback)
 			local again = JsonCodec.encode(body)
-			if not again or not request_authorized(label, current, fail) then return false end
-			client.post(url, build_headers(provider.format, token), again, callback)
+			if not again then return false end
+			if request_authorized(label, current, fail) then
+				client.post(url, build_headers(provider.format, token), again, callback)
+			end
 			return true
 		end
 		local function on_answer(r)
@@ -3461,14 +3487,14 @@ function M.fetch_sequential(full_text, tail_text, model_name, temperature,
 					-- outside it one prediction at multiplier 2 sent four requests, not two.
 					if attempt < 2 and attempt_index <= max_attempts then
 						attempt_index = attempt_index + 1
-						local retry_tokens = tokens + _R_EXTRA_TOKENS
+						local retry_tokens = tokens and tokens + _R_EXTRA_TOKENS
 						local retry_temp   = math.min(1.30, (tonumber(temp) or ApiCommon.DEFAULT_TEMPERATURE) + _R_TEMP_STEP)
 						request_variant(attempt + 1, retry_tokens, retry_temp)
 						return
 					end
 					do_next()
 				end,
-				dedup_stats)
+				ApiCommon.new_dedup_stats())
 		end
 
 		request_variant(1, primary_tokens, variant_temp)
@@ -3720,7 +3746,7 @@ local function sweep_after_scan(waiters)
 	-- A pause during the scan holds the sweep: its callers are dropped, as a
 	-- sweep the pause cut short, and the resume's menu sweeps again (EDD-1).
 	if LocalServers.is_paused() then
-		Logger.info(LOG, "Local server sweep dropped after its port scan: Ergopti+ is paused.")
+		Logger.info(LOG, "Local server sweep dropped after its port scan: Ergoptia is paused.")
 		return
 	end
 	M.refresh_local_server_views()
@@ -3803,7 +3829,7 @@ function M.detect_local_servers(on_done)
 	end
 	-- The scan and the probes are network work: a pause holds them (EDD-1)
 	if LocalServers.is_paused() then
-		Logger.info(LOG, "Local server detection refused: Ergopti+ is paused.")
+		Logger.info(LOG, "Local server detection refused: Ergoptia is paused.")
 		return false
 	end
 	if _port_scan_waiters then

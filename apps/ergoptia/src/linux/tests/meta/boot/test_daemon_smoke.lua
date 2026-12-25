@@ -381,7 +381,7 @@ helpers.describe("daemon smoke (ergopti_hotstrings)", function()
       -- hotstrings/engine/expansion_delay, selected by a declaration unique to it.
       local gate_src = helpers.read_driver_unit("function M.allows(")
       helpers.assert_true(gate_src ~= nil, "expansion delay gate is readable")
-      helpers.assert_true(gate_src:find("Engine.within_expansion_delay(result, delay_sec, resolution_ms, factor)", 1, true) ~= nil,
+      helpers.assert_true(gate_src:find("DelayRules.within_expansion_delay(result, delay_sec, resolution_ms, factor)", 1, true) ~= nil,
         "the gate must hand the stamping clock's resolution to the shared engine rule")
       helpers.assert_true(src:find("_last_key_ms", 1, true) == nil,
         "a single previous-key timestamp cannot be reset at every text-context boundary")

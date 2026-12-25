@@ -34,14 +34,14 @@
 				<select id="form"></select>
 			</p>
 		</header>
+		<p id="message" class="message" role="status"></p>
 		<main>
-			<p id="message" class="message" role="status"></p>
 			<article id="map" class="map" hidden>
 				<header id="views" class="views">
 					<fieldset id="view" class="view"></fieldset>
 					<fieldset id="narrow" class="narrow" hidden></fieldset>
 				</header>
-				<section id="drawing" class="drawing" aria-labelledby="note">
+				<section role="region" id="drawing" class="drawing" aria-labelledby="note">
 					<ul id="kinds" class="kinds"></ul>
 					<p id="note"></p>
 					<figure id="board" class="board"></figure>
@@ -57,7 +57,7 @@
 						<label for="off" data-i18n="keyboard_map.off.show"></label>
 					</p>
 				</section>
-				<section id="list" class="list" aria-labelledby="list-title">
+				<section role="region" id="list" class="list" aria-labelledby="list-title">
 					<h2 id="list-title" tabindex="-1"></h2>
 					<section class="search-field" role="search" aria-labelledby="search-label">
 						<label for="search" id="search-label" data-i18n="keyboard_map.search.label"></label>

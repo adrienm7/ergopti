@@ -4,8 +4,6 @@
 // tools/diagnostics/macos_helper_registration.py writes on a passing run.
 'use strict';
 
-const macRoles = require('../../ci/macos-stage-roles.cjs');
-
 /** One passing collector receipt. */
 function guardianReceipt() {
 	const invoked = (exit, stdout) => ({ exit, stdout, stderr: '' });
@@ -35,15 +33,4 @@ function guardianRecord(sha = 'a'.repeat(40), runner = 'macos-15', lot = 'clean'
 	return { schema_version: 1, platform: 'macos', sha, runner, lot, receipt: guardianReceipt() };
 }
 
-/**
- * One record per launch lot of the test-build plan, for tests whose subject is
- * another part of the verdict. test-desktop-ci-evidence authors its lots by hand.
- */
-function guardianRecordsForPlan(sha, scenarios, release) {
-	return macRoles
-		.testbuildCells(scenarios, release)
-		.filter((cell) => cell.role === 'launch')
-		.map((cell) => guardianRecord(sha, cell.runner, cell.scenario));
-}
-
-module.exports = { guardianReceipt, guardianRecord, guardianRecordsForPlan };
+module.exports = { guardianReceipt, guardianRecord };

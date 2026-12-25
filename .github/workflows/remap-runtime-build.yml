@@ -316,7 +316,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-15, macos-15-intel, macos-26]
+        os: [macos-15, macos-15-intel, macos-26-intel]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:
@@ -339,3 +339,79 @@ jobs:
           archive="$(find "$RUNNER_TEMP/runtime-artifact" -maxdepth 1 -name 'Ergoptia-Remap-Runtime-*.tar.gz' -print)"
           [ "$(printf '%s\n' "$archive" | grep -c .)" = 1 ] || { echo "::error::expected one artifact archive, got: $archive"; exit 1; }
           bash tools/build/owned_runtime_install_acceptance.sh "$archive"
+
+  # The same install on macOS 26 with Apple silicon, apart because GitHub often
+  # has no such machine: it cancels the job unstarted, and a build that passed
+  # everywhere else could not be published. Its failure is forgiven here only for
+  # the verdict below to tell the two apart.
+  install-acceptance-apple:
+    name: 'Owned runtime first install with sudo (macos-26, Apple silicon)'
+    needs: runtime-artifact
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.runtime_artifact }}
+    continue-on-error: true
+    runs-on: macos-26
+    timeout-minutes: 20
+    outputs:
+      started: ${{ steps.machine.outputs.started }}
+      installed: ${{ steps.install.outputs.installed }}
+    steps:
+      # The verdict below reads it: a job GitHub never gave a machine leaves none.
+      - name: Record that a machine took this job
+        id: machine
+        run: echo "started=true" >> "$GITHUB_OUTPUT"
+
+      - name: Acquire the Ergopti sources
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: ergopti
+
+      - name: Download the artifact of this run
+        uses: actions/download-artifact@v4
+        with:
+          name: owned-remap-runtime
+          path: ${{ runner.temp }}/runtime-artifact
+
+      - name: Install the owned runtime as the launcher's role does, with sudo
+        id: install
+        working-directory: ergopti
+        run: |
+          set -euo pipefail
+          archive="$(find "$RUNNER_TEMP/runtime-artifact" -maxdepth 1 -name 'Ergoptia-Remap-Runtime-*.tar.gz' -print)"
+          [ "$(printf '%s\n' "$archive" | grep -c .)" = 1 ] || { echo "::error::expected one artifact archive, got: $archive"; exit 1; }
+          bash tools/build/owned_runtime_install_acceptance.sh "$archive"
+          echo "installed=true" >> "$GITHUB_OUTPUT"
+
+  # A machine that ran the install and failed it turns the run red. One GitHub
+  # never gave is « not proven »: named here, and shown in red by the next job.
+  install-verdict-apple:
+    name: 'Verdict (first install on macos-26, Apple silicon)'
+    needs: install-acceptance-apple
+    if: ${{ always() && github.event_name == 'workflow_dispatch' && inputs.runtime_artifact && needs.install-acceptance-apple.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    outputs:
+      unproven: ${{ steps.judge.outputs.unproven }}
+    steps:
+      - name: Tell a failed install from one no machine ran
+        id: judge
+        env:
+          STARTED: ${{ needs.install-acceptance-apple.outputs.started }}
+          INSTALLED: ${{ needs.install-acceptance-apple.outputs.installed }}
+        run: |
+          set -euo pipefail
+          if [ "$INSTALLED" = true ]; then echo "The runtime installs on macOS 26 with Apple silicon."; exit 0; fi
+          if [ "$STARTED" = true ]; then echo "::error::The first install failed on macOS 26 with Apple silicon."; exit 1; fi
+          echo "unproven=true" >> "$GITHUB_OUTPUT"
+          echo "### Not proven: first install on macOS 26 with Apple silicon (GitHub gave no machine)" >> "$GITHUB_STEP_SUMMARY"
+
+  install-unproven-apple:
+    name: 'Verdict (Not proven on macos-26, Apple silicon)'
+    needs: install-verdict-apple
+    if: ${{ always() && needs.install-verdict-apple.outputs.unproven == 'true' }}
+    continue-on-error: true
+    runs-on: ubuntu-latest
+    steps:
+      - name: Show the missing proof in red
+        run: |
+          echo "::error::Not proven: GitHub gave no Apple silicon machine on macOS 26 for the first install."
+          exit 1

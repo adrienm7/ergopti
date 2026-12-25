@@ -10,7 +10,7 @@
 
 _KLRER_EncryptedTypingRebuildMatchesPlaintextOracle() {
 	global _AhkSubDir
-	global KL_ENC_Enabled, KL_ENC_KeyBuffer, KL_ENC_DerivationFailed
+	global KL_ENC_KeyBuffer, KL_ENC_DerivationFailed
 	global KL_ENC_MachineIdOverride, KL_ENC_MachineIdOverrideActive
 	static ModuleHandle := 0
 
@@ -30,7 +30,6 @@ _KLRER_EncryptedTypingRebuildMatchesPlaintextOracle() {
 		"ahk_subdir", IsSet(_AhkSubDir) ? _AhkSubDir : "",
 		"device_id", Keystats.device_id,
 		"device_lit", Keystats._device_id_lit,
-		"enabled", KL_ENC_Enabled,
 		"key", KL_ENC_KeyBuffer,
 		"derivation_failed", KL_ENC_DerivationFailed,
 		"override", KL_ENC_MachineIdOverride,
@@ -45,7 +44,7 @@ _KLRER_EncryptedTypingRebuildMatchesPlaintextOracle() {
 		Keystats.device_id := DeviceId
 		Keystats._device_id_lit := KL_SqlStr(DeviceId)
 		KL_Enc_SetMachineIdOverride("00000000-0000-0000-0000-000000000004")
-		KL_Enc_SetEnabled(true)
+		OpenVault_Attach()
 		Events := [
 			["a", 25, Map("kc", 65, "sk", 30)],
 			["b", 30, Map("kc", 66, "sk", 48)]
@@ -62,7 +61,7 @@ _KLRER_EncryptedTypingRebuildMatchesPlaintextOracle() {
 		InsertSql := KL_BuildInsertTyping(Entry, 1)
 		AssertTrue(InsertSql != "",
 			"the production writer must emit the encrypted typing row")
-		AssertContains(InsertSql, "ergopti-enc-v1:",
+		AssertContains(InsertSql, KL_VAULT_MARKER . ":",
 			"the durable fixture must use the production cipher envelope")
 		AssertFalse(InStr(InsertSql, "audit-secret-typed") > 0,
 			"the writer fixture must not leak its literal typed text")
@@ -72,8 +71,9 @@ _KLRER_EncryptedTypingRebuildMatchesPlaintextOracle() {
 			"BEGIN IMMEDIATE;" . InsertSql . "COMMIT;")
 		Keystats.device_id := PlainDeviceId
 		Keystats._device_id_lit := KL_SqlStr(PlainDeviceId)
-		KL_Enc_SetEnabled(false)
+		OpenVault_Detach()
 		PlainInsertSql := KL_BuildInsertTyping(Entry, 1)
+		OpenVault_Attach()
 		AssertContains(PlainInsertSql, "audit-secret-typed",
 			"the control ledger must be the exact plaintext writer oracle")
 		DirCreate(PlainDeviceDir)
@@ -147,7 +147,7 @@ _KLRER_EncryptedTypingRebuildMatchesPlaintextOracle() {
 		DurableAfter := FileRead(LedgerPath, "UTF-8")
 		AssertEqual(DurableBefore, DurableAfter,
 			"a rebuild must be read-only with respect to the durable ledger")
-		AssertContains(DurableAfter, "ergopti-enc-v1:",
+		AssertContains(DurableAfter, KL_VAULT_MARKER . ":",
 			"the persisted bytes must remain encrypted after projection rebuild")
 	} finally {
 		if Candidate is Map
@@ -155,7 +155,7 @@ _KLRER_EncryptedTypingRebuildMatchesPlaintextOracle() {
 		try DirDelete(Root, true)
 		Keystats.device_id := Saved["device_id"]
 		Keystats._device_id_lit := Saved["device_lit"]
-		KL_ENC_Enabled := Saved["enabled"]
+		OpenVault_Detach()
 		KL_ENC_KeyBuffer := Saved["key"]
 		KL_ENC_DerivationFailed := Saved["derivation_failed"]
 		KL_ENC_MachineIdOverride := Saved["override"]
