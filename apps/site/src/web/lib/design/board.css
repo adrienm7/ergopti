@@ -186,9 +186,10 @@
 	}
 
 	@media (max-width: 47.99rem) {
-		/* A drawing takes the screen's whole width, every key and character on it. */
+		/* A drawing takes nearly the screen's whole width: only a narrow margin on each side. */
 		.board {
-			margin-inline: calc(-1 * var(--gutter));
+			--side: calc(var(--gutter) / 2);
+			margin-inline: calc(-1 * var(--side));
 		}
 
 		.layered :where(.on-narrow) {
@@ -209,11 +210,11 @@
 		}
 
 		.board::before {
-			inset-inline: 0;
+			inset-inline: calc(-1 * var(--side));
 		}
 
 		.board figcaption {
-			padding-inline: var(--gutter);
+			padding-inline: var(--side);
 		}
 	}
 }

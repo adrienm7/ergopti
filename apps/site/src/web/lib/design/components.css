@@ -71,6 +71,16 @@
 		font-size: var(--text-small);
 	}
 
+	/* It stays in reach, but on a low screen, where it would hide too much of the page. */
+	@media (min-height: 30rem) {
+		.top {
+			border-block-end: var(--hairline) solid var(--line);
+			inset-block-start: 0;
+			position: sticky;
+			z-index: 2;
+		}
+	}
+
 	.top-row {
 		align-items: center;
 		display: flex;
@@ -78,7 +88,7 @@
 		gap: 0 1rem;
 		justify-content: space-between;
 		/* Room for the longest menu, the French one, on one line. */
-		max-inline-size: calc(71rem + 2 * var(--gutter));
+		max-inline-size: calc(75rem + 2 * var(--gutter));
 		min-block-size: 3.25rem;
 		padding-block: 0.25rem;
 	}
@@ -126,7 +136,8 @@
 		text-underline-offset: 0.5em;
 	}
 
-	.menu-button {
+	.menu-button,
+	.menu-close {
 		display: none;
 	}
 
@@ -265,6 +276,25 @@
 				padding: 0.75rem;
 			}
 
+			.menu-close {
+				align-items: center;
+				background: none;
+				border: var(--hairline) solid var(--edge);
+				border-radius: var(--round);
+				color: var(--ink);
+				cursor: pointer;
+				display: flex;
+				font-weight: 600;
+				gap: 0.375rem;
+				margin-inline-start: auto;
+				min-block-size: var(--target);
+				padding-inline: 1rem 0.75rem;
+			}
+
+			.menu-close:hover {
+				background: var(--tint);
+			}
+
 			.menu ul {
 				flex-direction: column;
 			}
@@ -282,6 +312,10 @@
 				font-size: 1.25rem;
 				justify-content: start;
 				min-block-size: 3.25rem;
+			}
+
+			.menu .button {
+				justify-content: center;
 			}
 		}
 	}
@@ -493,17 +527,72 @@
 	}
 
 	.language {
-		align-items: center;
-		color: var(--muted);
-		display: inline-flex;
 		margin-inline-start: auto;
+		position: relative;
+	}
+
+	.language :is(summary, a) {
+		align-items: center;
+		border-radius: var(--round);
+		color: var(--ink);
+		cursor: pointer;
+		display: flex;
+		gap: 0.5rem;
 		min-block-size: var(--target);
+		padding-inline: 0.75rem;
 		text-decoration: none;
 	}
 
-	.language:hover {
-		color: var(--ink);
-		text-decoration: underline;
+	.language > summary::-webkit-details-marker {
+		display: none;
+	}
+
+	.language > summary::after {
+		block-size: 0.4375rem;
+		border: solid;
+		border-width: 0 0.125rem 0.125rem 0;
+		content: '';
+		inline-size: 0.4375rem;
+		rotate: 45deg;
+		translate: 0 -0.125rem;
+	}
+
+	.language:where([open]) > summary::after {
+		rotate: 225deg;
+		translate: 0 0.125rem;
+	}
+
+	.language :is(summary, a):hover {
+		background: var(--tint);
+	}
+
+	.language ul {
+		background: var(--raised);
+		border: var(--hairline) solid var(--line);
+		border-radius: var(--radius);
+		box-shadow: 0 1.5rem 4rem color-mix(in srgb, var(--shade) 28%, transparent);
+		inset-block-start: calc(100% + 0.25rem);
+		inset-inline-end: 0;
+		padding: 0.5rem;
+		position: absolute;
+		z-index: 1;
+	}
+
+	.language [aria-current] {
+		font-weight: 600;
+	}
+
+	.language img {
+		flex: none;
+		outline: var(--hairline) solid var(--line);
+	}
+
+	/* The flag alone stands on the button where the header is full; its name stays read aloud. */
+	@media (max-width: 29.99rem), (min-width: 80rem) and (max-width: 87.99rem) {
+		.language summary .language-name {
+			clip-path: inset(50%);
+			position: absolute;
+		}
 	}
 
 	.more:hover {
