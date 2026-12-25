@@ -113,7 +113,8 @@ function staleBuild(build, published = PINNED.published_build) {
 	const numbers = (text) => (/^\d+(\.\d+)*$/.test(text ?? '') ? text.split('.').map(Number) : null);
 	const [mine, theirs] = [numbers(build), numbers(published)];
 	const at = mine?.findIndex((number, index) => number !== (theirs[index] ?? 0));
-	if (mine && at >= 0 && mine[at] > (theirs[at] ?? 0)) return [];
+	// Equal or unreadable numbers have no first difference, so nothing compares above.
+	if (mine?.[at] > (theirs[at] ?? 0)) return [];
 	return [
 		`the build number is ${build ?? 'absent'}, not above the published ${published}: no installed copy would ` +
 			'see this release. It is the run number of ci.yml, which starts again when that file is renamed.'

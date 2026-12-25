@@ -73,7 +73,8 @@ function validatePolicy(policy) {
 			format: 'der',
 			type: 'spki'
 		});
-		if (key.asymmetricKeyType !== 'ec' || key.asymmetricKeyDetails.namedCurve !== 'prime256v1') {
+		// Only an EC key names a curve, so the curve alone decides.
+		if (key.asymmetricKeyDetails.namedCurve !== 'prime256v1') {
 			throw new Error('The update signing public key is not an ECDSA P-256 key.');
 		}
 	} else if (policy.enforcement === 'required') {
@@ -127,7 +128,8 @@ function recordOfFile(policy, file) {
  */
 function signRecord(privateKeyPem, record) {
 	const key = crypto.createPrivateKey(privateKeyPem);
-	if (key.asymmetricKeyType !== 'ec' || key.asymmetricKeyDetails.namedCurve !== 'prime256v1') {
+	// Only an EC key names a curve, so the curve alone decides.
+	if (key.asymmetricKeyDetails.namedCurve !== 'prime256v1') {
 		throw new Error('The signing key is not an ECDSA P-256 key.');
 	}
 	const signature = crypto.sign('sha256', Buffer.from(record, 'utf8'), {
