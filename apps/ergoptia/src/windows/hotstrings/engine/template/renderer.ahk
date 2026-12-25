@@ -229,7 +229,6 @@ _HsTplEvaluate(Context, Node, Lenient, &Sink := "") {
 	; A calculation writes its decimals with a dot until a function rewrites it.
 	FilterContext := { lang: Context.Lang, mark: Node.name == "calc" ? "dot" : "" }
 	HasDefault := false, HasHide := false
-	Sink := ""
 	for Filter in Node.filters {
 		if (Filter.name == "default")
 			HasDefault := true

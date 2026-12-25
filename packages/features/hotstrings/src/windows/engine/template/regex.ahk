@@ -76,8 +76,6 @@ _HsTplRegexShorthand(Letter) {
 
 ; Whether a character is ASCII punctuation or a space (Lua's [%p ]).
 _HsTplRegexIsPunctuation(Character) {
-	if (StrLen(Character) != 1)
-		return false
 	Code := Ord(Character)
 	return Code == 32 || (Code >= 33 && Code <= 47) || (Code >= 58 && Code <= 64)
 		|| (Code >= 91 && Code <= 96) || (Code >= 123 && Code <= 126)
@@ -95,7 +93,7 @@ _HsTplRegexIsPunctuation(Character) {
 
 ; The character at an index, "" past the end.
 _HsTplRegexAt(Characters, Index) {
-	return (Index >= 1 && Index <= Characters.Length) ? Characters[Index] : ""
+	return Index <= Characters.Length ? Characters[Index] : ""
 }
 
 ; Reads a decimal count at an index.
@@ -175,8 +173,7 @@ _HsTplRegexClass(Characters, Index) {
 		First := false
 		LowCode := ""
 		if (Character == "\") {
-			Letter := _HsTplRegexAt(Characters, Index + 1)
-			Escaped := Letter == "" ? "" : _HsTplRegexEscape(Letter, true)
+			Escaped := _HsTplRegexEscape(_HsTplRegexAt(Characters, Index + 1), true)
 			if !IsObject(Escaped)
 				return ""
 			Index += 2
@@ -197,8 +194,7 @@ _HsTplRegexClass(Characters, Index) {
 		if (_HsTplRegexAt(Characters, Index) == "-" && Following != "" && Following != "]") {
 			Upper := Following
 			if (Upper == "\") {
-				Letter := _HsTplRegexAt(Characters, Index + 2)
-				Escaped := Letter == "" ? "" : _HsTplRegexEscape(Letter, true)
+				Escaped := _HsTplRegexEscape(_HsTplRegexAt(Characters, Index + 2), true)
 				if (!IsObject(Escaped) || Escaped.t != "char")
 					return ""
 				Upper := Escaped.c
@@ -221,7 +217,7 @@ _HsTplRegexAtom(Characters, &Index) {
 	Index += 1
 	if (Character == "[") {
 		Parsed := _HsTplRegexClass(Characters, Index)
-		if (!IsObject(Parsed) || Parsed.Node.items.Length == 0)
+		if !IsObject(Parsed)
 			return ""
 		Index := Parsed.Next
 		return Parsed.Node
@@ -233,8 +229,7 @@ _HsTplRegexAtom(Characters, &Index) {
 	if (Character == "$")
 		return { t: "eol" }
 	if (Character == "\") {
-		Letter := _HsTplRegexAt(Characters, Index)
-		Escaped := Letter == "" ? "" : _HsTplRegexEscape(Letter, false)
+		Escaped := _HsTplRegexEscape(_HsTplRegexAt(Characters, Index), false)
 		if !IsObject(Escaped)
 			return ""
 		Index += 1
@@ -370,7 +365,7 @@ _HsTplRegexIsSingle(Node) {
 _HsTplRegexStep(State) {
 	State.Steps += 1
 	if (State.Steps > State.MaxSteps)
-		throw HsTplRegexBudget("regex step budget")
+		throw HsTplRegexBudget()
 }
 
 ; Tries to match the program at one start index.
@@ -394,7 +389,7 @@ _HsTplRegexMatchAt(Program, State, Start) {
 		if (Mode == "run") {
 			Depth += 1
 			if (Depth > State.MaxDepth)
-				throw HsTplRegexBudget("regex depth budget")
+				throw HsTplRegexBudget()
 			_HsTplRegexStep(State)
 			Kind := Node.t
 			if _HsTplRegexIsSingle(Node) {
@@ -506,7 +501,7 @@ _HsTplRegexRepeatFrom(Repetition, Count, Cursor, &Node, &Next, Choices, Depth, C
 		Node := Repetition.node
 		return "run"
 	}
-	return Count >= Repetition.min ? "continue" : "fail"
+	return "continue"
 }
 
 ; Finds the first match of a program in a text.
