@@ -65,6 +65,7 @@ return {
 	"tests.unit.platform.input.evdev_reader.test_source_owners",
 	"tests.unit.platform.input.evdev_reader.test_state_queries",
 	"tests.unit.platform.input.evdev_reader.test_waits",
+	"tests.unit.platform.input.keyboard_hook.dispatch.test_buffered_request",
 	"tests.unit.platform.input.keyboard_hook.dispatch.test_consumed_press_ends",
 	"tests.unit.platform.input.keyboard_hook.dispatch.test_engine_rows",
 	"tests.unit.platform.input.keyboard_hook.dispatch.test_hook_queries",

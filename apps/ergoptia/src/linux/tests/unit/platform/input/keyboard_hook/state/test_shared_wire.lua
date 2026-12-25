@@ -47,6 +47,22 @@ helpers.describe("layout state: a modifier", function()
 	end)
 end)
 
+helpers.describe("layout state: a modifier whose release was lost", function()
+	helpers.it("is up once the keys are read again, and its next press is a new one", function()
+		for _, code in ipairs({ SHIFT, 100, 125 }) do
+			Dispatch.session(nil, function(s)
+				s.type({ code, 1 })
+				s.device.down = {}
+				s.keyboard({ Dispatch.EV_SYN, 3, 0 }, { Dispatch.EV_SYN, 0, 0 })
+				assert_eq({ s.hook.held_text_modifiers(), s.hook.held_modifiers() }, { {}, {} }, "key " .. code)
+				s.captures = {}
+				s.type({ code, 1 })
+				assert_eq(s.captures, { code .. ":1" }, "key " .. code)
+			end)
+		end
+	end)
+end)
+
 helpers.describe("layout state: a key held on the wire", function()
 	helpers.it("hears no release of a key that was never pressed", function()
 		Dispatch.session(nil, function(s)
@@ -63,6 +79,18 @@ helpers.describe("layout state: a key held on the wire", function()
 			s.type({ A, 2 }, { A, 0 })
 			assert_eq({ s.captures, s.first(s.chars) }, { { "30:1", "30:0" }, { "a" } })
 			assert_eq(s.wire, { "30:1", "30:0" }, "the desktop saw it go up once")
+		end)
+	end)
+
+	helpers.it("hears no repeat of a spent key that another keyboard presses again", function()
+		Dispatch.session({ keyboards = { Dispatch.KEYBOARD, Dispatch.SECOND } }, function(s)
+			s.type({ A, 1 })
+			local injection = assert(broker_of(s).begin())
+			assert(injection.emit(A, 0) and injection.finish())
+			s.queue(Dispatch.SECOND_SLOT, { Dispatch.EV_KEY, A, 1 })
+			s.hook.pump()
+			s.type({ A, 2 })
+			assert_eq({ s.captures, s.first(s.chars) }, { { "30:1", "30:1" }, { "a", "a" } })
 		end)
 	end)
 

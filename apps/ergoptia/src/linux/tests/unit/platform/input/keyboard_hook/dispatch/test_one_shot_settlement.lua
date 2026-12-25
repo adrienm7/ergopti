@@ -21,7 +21,8 @@ local function owed(code, holder) return { code = code, value = 0, holder = hold
 
 --- Spends an arm on S, withdrawn once Shift is on the wire, then removes the
 --- engine.
---- @param case table { held = the engine's owed rows, answers?, rows?, written?(rows, held) }
+--- @param case table { held = the engine's owed rows, answers?, rows?,
+---   ended?(session), written?(rows, held, session) }
 --- @return table { engine removed, its acknowledgements }
 --- @return table wire
 local function settled(case)
@@ -47,19 +48,21 @@ local function settled(case)
 		return {}, ARM, "pair", frame
 	end
 	local result, wire
-	Dispatch.session({ engine = Engines.new(answers), on_tap = function() return ARM end, before = function(s)
-		session = s
+	local engine = Engines.new(answers)
+	Dispatch.session({ engine = engine, on_tap = function() return ARM end, before = function(s)
+		session, s.engine = s, engine
 		s.on.issuer.capture_input_guard = function() return function() return allowed end end
 	end }, function(s)
 		s.type({ A, 1, 5000 })
 		s.on_wire = function(code, value)
 			if code ~= SHIFT or value ~= 1 then return end
 			allowed = false
-			if case.written then case.written(rows, held) end
+			if case.written then case.written(rows, held, s) end
 		end
 		s.type({ S, 1 })
 		wire = s.written()
 		assert_eq(s.hook.isRunning(), false)
+		if case.ended then case.ended(s) end
 		result = { s.hook.set_remapper(nil), acknowledged }
 	end)
 	return result, wire
@@ -125,10 +128,94 @@ helpers.describe("one-shot settlement: an engine that changes its mind", functio
 		assert_eq(settled({ held = { owed(SHIFT) }, answers = answering(1, function() error("engine fault") end) }), KEPT, "a failure")
 	end)
 
+	helpers.it("is not settled when what it holds changes while the capture ends", function()
+		local changes = {
+			["another key"] = function(held) held[1].code = D; return held end,
+			["another value"] = function(held) held[1].value = 1; return held end,
+			["another holder"] = function(held) held[1].holder = "other"; return held end,
+			["another row"] = function(held) held[1] = owed(SHIFT); return held end,
+			["one key more"] = function(held) held[2] = owed(D); return held end,
+		}
+		for name, change in pairs(changes) do
+			assert_eq(settled({ held = { owed(SHIFT) }, answers = answering(2, change) }), KEPT, name)
+		end
+	end)
+
+	helpers.it("is settled later when its last answer is not the rows it gave first", function()
+		assert_eq(settled({ held = { owed(SHIFT) }, answers = answering(3, function() return { owed(SHIFT) } end) }), let_go(1), "a copy")
+		assert_eq(settled({ held = { owed(SHIFT) }, answers = answering(3, function() error("engine fault") end) }), let_go(1), "a failure")
+	end)
+
+	helpers.it("is asked again when it acknowledged nothing the first time", function()
+		local asked = 0
+		local result = settled({ held = { owed(SHIFT) }, answers = { ack_retirement = function()
+			asked = asked + 1
+			return asked > 1
+		end } })
+		assert_eq({ result[1], asked }, { true, 3 })
+	end)
+
+	helpers.it("is settled without a word once its virtual keyboard is closed", function()
+		local result = settled({ held = { owed(SHIFT), owed(D) }, ended = function(s) assert(s.writer.close_owned(s.output)) end })
+		assert_eq(result, let_go(2))
+	end)
+
+	helpers.it("still ends the capture when the engine forgot the arm it spent", function()
+		local result, wire = settled({ held = { owed(SHIFT) }, written = function(_, _, s) s.owner_state = nil end })
+		assert_eq({ result, wire }, { let_go(1), { "42:1", "42:0" } })
+	end)
+
+	helpers.it("is asked what it holds through the function it was installed with", function()
+		local other = 0
+		local result = settled({ held = { owed(SHIFT) }, written = function(_, _, s)
+			s.engine.release_all = function() other = other + 1; return {} end
+		end })
+		assert_eq({ result, other }, { KEPT, 0 })
+	end)
+
 	helpers.it("is not settled when it does not acknowledge", function()
 		for name, answer in pairs({ refused = function() return false end, unclear = function() return "yes" end,
 			failed = function() error("engine fault") end }) do
 			assert_eq(settled({ held = { owed(SHIFT) }, answers = { ack_retirement = answer } }), KEPT, name)
 		end
+	end)
+end)
+
+helpers.describe("one-shot settlement: a key the engine held before, from another keyboard", function()
+	helpers.it("is found on the keyboard it was pressed on", function()
+		local CTRL = 29
+		local first = { { code = CTRL, value = 1, holder = "caps" } }
+		local owned = { owed(CTRL, "caps"), owed(SHIFT) }
+		local session, allowed, held, answered = nil, true, {}, 0
+		local engine = Engines.new({ release_all = function() return held end,
+			ack_retirement = function(_, _, rows)
+				answered = answered + 1
+				for index = #rows, 1, -1 do rows[index] = nil end
+				return true
+			end,
+			process = function(_, code, value)
+				if code == D and value == 1 then return first end
+				if code == S and value == 1 then
+					session.owner_state, held[1], held[2] = "consumed", owned[1], owned[2]
+					return { { code = SHIFT, value = 1, holder = "shot" }, { code = S, value = 1, holder = "shot" }, owed(SHIFT) }
+				end
+				if code ~= A or value ~= 1 then return {} end
+				local frame = Engines.step(nil, {}, { fresh = false, run = function(callback) return callback(ARM, "pair") end })
+				frame.owned = true
+				return {}, ARM, "pair", frame
+			end })
+		Dispatch.session({ engine = engine, keyboards = { Dispatch.KEYBOARD, Dispatch.SECOND }, on_tap = function() return ARM end,
+			before = function(s)
+				session = s
+				s.on.issuer.capture_input_guard = function() return function() return allowed end end
+			end }, function(s)
+			s.queue(Dispatch.SECOND_SLOT, { Dispatch.EV_KEY, D, 1 })
+			s.hook.pump()
+			s.type({ A, 1, 5000 })
+			s.on_wire = function(code) if code == SHIFT then allowed = false end end
+			s.type({ S, 1 })
+			assert_eq({ s.wire[1], s.wire[2], #s.wire }, { "29:1", "42:1", 4 }, "both keys went up")
+			assert_eq({ s.hook.set_remapper(nil), answered }, { true, 2 })
+		end)
 	end)
 end)
