@@ -134,7 +134,7 @@ function newStep(kind) {
 	const fields = _catalogue.kinds[kind].fields;
 	for (const [name, spec] of Object.entries(fields)) {
 		if (!spec.required) continue;
-		step[name] = defaultValue(spec, name);
+		step[name] = StepValue.defaultValue(spec, name, _actions);
 	}
 	if (kind === 'menu_command' && _menuItems.length > 0) applyMenuItem(step, _menuItems[0]);
 	return step;
@@ -188,34 +188,6 @@ function menuItemControl(owner, id) {
 		renderEditorFrom(id);
 	});
 	return control;
-}
-
-/**
- * @param {object} spec A field declaration of steps.json.
- * @param {string} name
- * @returns {*} A starting value the user then edits.
- */
-function defaultValue(spec, name) {
-	switch (spec.type) {
-		case 'integer':
-			return Math.max(spec.min, name === 'count' ? 1 : spec.min);
-		case 'enum':
-			return spec.values[0];
-		case 'shortcut':
-			return 'ctrl+a';
-		case 'variable':
-			return 'text';
-		case 'action':
-			return _actions.length > 0 ? _actions[0].id : 'select_all';
-		case 'steps':
-			return [];
-		case 'target':
-			return { type: 'text', text: '' };
-		case 'condition':
-			return { type: 'app_front', app: '' };
-		default:
-			return '';
-	}
 }
 
 /**
@@ -383,23 +355,6 @@ function renderSteps(container, steps, prefix) {
 }
 
 /**
- * Gives the focus to the first control of a step that can take it: a disabled
- * button takes none, and the only step of a list has Up and Down disabled.
- * Remove is never chosen, or a second press of Enter would undo the addition.
- * @param {HTMLElement} node The step's element.
- * @param {string} [preferred] Selector of the button to try first.
- */
-function focusStep(node, preferred = '.btn-up') {
-	const target = [
-		node.querySelector(preferred),
-		node.querySelector('.btn-up'),
-		node.querySelector('.btn-down'),
-		node.querySelector('.step-fields').querySelector('input, select, textarea')
-	].find((control) => control && !control.disabled);
-	if (target) target.focus();
-}
-
-/**
  * Moves a step within its list and keeps the keyboard focus on it.
  * @param {Array<object>} steps
  * @param {number} from
@@ -413,7 +368,7 @@ function moveStep(steps, from, to, path) {
 	renderEditor();
 	const moved = path.replace(/\d+$/, String(to + 1));
 	const target = document.getElementById(stepElementId(moved));
-	if (target) focusStep(target, to < from ? '.btn-up' : '.btn-down');
+	if (target) StepValue.focusStep(target, to < from ? '.btn-up' : '.btn-down');
 	showStatus(_fill(_t('workflows.editor.moved'), [moved]), false);
 }
 
@@ -471,7 +426,7 @@ function addStepRow(steps, prefix) {
 		steps.push(newStep(choose.value));
 		renderEditor();
 		const added = document.getElementById(stepElementId(prefix + steps.length));
-		if (added) focusStep(added);
+		if (added) StepValue.focusStep(added);
 	});
 	row.append(label, choose, add);
 	return row;
@@ -635,7 +590,7 @@ function typedControl(owner, name, spec, path) {
 		const fresh = { type: choose.value };
 		const fields = table[choose.value].fields || table[choose.value];
 		for (const [field, fieldSpec] of Object.entries(fields)) {
-			if (fieldSpec.required) fresh[field] = defaultValue(fieldSpec, field);
+			if (fieldSpec.required) fresh[field] = StepValue.defaultValue(fieldSpec, field, _actions);
 		}
 		owner[name] = fresh;
 		renderEditorFrom(id);
