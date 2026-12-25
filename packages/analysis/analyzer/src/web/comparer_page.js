@@ -3846,7 +3846,6 @@
 					}
 				]);
 			const drawTable = () => {
-				const target = $(`la-table-${name}`) || table;
 				const tbody = el('tbody');
 				for (const result of sortedBy(rows, columns, tabSort(name))) {
 					const tr = heatTableRow(result);
@@ -3855,7 +3854,7 @@
 					tr.append(el('td', RANK_CELL, format(result.rank, 0)));
 					tbody.append(tr);
 				}
-				target.replaceChildren(tabSortHead(columns, name, drawTable), tbody);
+				table.replaceChildren(tabSortHead(columns, name, drawTable), tbody);
 			};
 			box.append(legend, bars);
 			if (rows.length > shown.length) box.append(moreNote(shown.length, rows.length));
@@ -4070,7 +4069,8 @@
 				const track = el('td', 'la-chart-track la-signed');
 				const bar = el('span', value >= 0 ? 'la-bar la-bar-gain' : 'la-bar la-bar-loss');
 				const width = (Math.abs(value) / extent) * 50;
-				bar.style.left = value >= 0 ? '50%' : `${50 - width}%`;
+				// A loss grows leftwards from the middle.
+				bar.style.left = `${50 + Math.min(0, value / extent) * 50}%`;
 				bar.style.width = `${width}%`;
 				track.append(bar);
 				const text = withUnit(`${value > 0 ? '+' : ''}${format(value, digits)}`, unit);
@@ -4144,9 +4144,8 @@
 		 * @param {{unit?: string, digits?: number}} [written] The unit (%) and
 		 *   decimals (1) of the values.
 		 */
-		function loadBars(box, entries, scale, written) {
-			const unit = (written && written.unit) || '%';
-			const digits = written && written.digits !== undefined ? written.digits : 1;
+		function loadBars(box, entries, scale, written = {}) {
+			const { unit = '%', digits = 1 } = written;
 			const value = (v) => measure(v, digits, unit);
 			box.replaceChildren();
 			for (const entry of entries) {
@@ -4186,9 +4185,9 @@
 		function levelText(layout, code, level) {
 			if (code === 'Space' && level === 0) return '␣';
 			// The layout's own repeat or magic key shows its label (E.contextLabel).
-			const own = level < 0 ? '' : E.contextLabel(layout, code, level);
+			const own = E.contextLabel(layout, code, level);
 			if (own !== '') return own;
-			const cell = level < 0 ? null : (layout.rows[code] || [])[level];
+			const cell = (layout.rows[code] || [])[level];
 			if (cell && typeof cell === 'object')
 				return (
 					KEY_LEGEND.deadKeyText(((layout.dead || {})[cell.dead] || {})[' '] || '') || cell.dead
