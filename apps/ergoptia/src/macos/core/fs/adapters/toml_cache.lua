@@ -182,7 +182,6 @@ local function read_source_bytes(path)
 			while true do
 				local chunk, read_error = f:read(SOURCE_CHUNK_BYTES)
 				if chunk == nil then return read_error == nil end
-				if #chunk == 0 then return true end
 				chunks[#chunks + 1] = chunk
 			end
 		end)
@@ -253,7 +252,6 @@ end
 --- @param dir string Absolute directory path.
 --- @return boolean True when the directory exists or was created.
 local function ensure_dir(dir)
-	if type(dir) ~= "string" or dir == "" then return false end
 	local ok = pcall(function()
 		local accum = dir:sub(1, 1) == "/" and "" or "."
 		for _, seg in ipairs(NativePath.components(dir)) do
@@ -356,7 +354,6 @@ end
 --- @param token table Opaque identity returned by capture_source().
 --- @return string|nil source Captured bytes, or nil for a foreign token or path.
 function M.read_snapshot(path, token)
-	if not _cache_dir or type(path) ~= "string" or type(token) ~= "table" then return nil end
 	local identity = _source_tokens[token]
 	if not identity or identity.path ~= path then return nil end
 	return identity.source
