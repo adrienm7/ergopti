@@ -209,7 +209,7 @@ _KL_Transfer_ExportIn(MetricsDir, Path, Work) {
 
 ; Opens a transfer file with its recovery code. Nothing is written yet.
 ; @returns {Map|String} For KL_Transfer_Import, or "" with a reason:
-;   "not-a-transfer", "malformed", "check-mismatch", "wrong-code", "damaged", …
+;   "not-a-transfer", "damaged", "malformed" or "check-mismatch" (the code), "wrong-code", …
 KL_Transfer_Open(Path, Code, &Reason := "") {
 	Reason := "unreadable"
 	try Size := FileGetSize(Path)
@@ -223,7 +223,8 @@ KL_Transfer_Open(Path, Code, &Reason := "") {
 	Reason := "not-a-transfer"
 	if SubStr(Text, 1, StrLen(KL_TRANSFER_HEADER) + 1) != KL_TRANSFER_HEADER . "`n"
 		return ""
-	Reason := "malformed"
+	; Never "malformed": that is a mistyped code, and the code is not read yet
+	Reason := "damaged"
 	Close := InStr(Text, "`n`n")
 	if !Close || !RegExMatch(SubStr(Text, 1, Close), "s)\A[^`n]+`n(.+`n)payload:([^`n]+)`n\z", &Parts)
 		return ""

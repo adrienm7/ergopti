@@ -190,7 +190,8 @@ _KLVR_OpenTransfer(Home) {
 	Text := KL_Vault_TransferText(), Sealed := KL_Vault_SealText("password é", &Reason)
 	AssertTrue(KL_Vault_IsWholeEnvelope(Sealed))
 	VaultHome_Restart(Home, "other")
-	for Row in [["damaged", Code, "unknown-format"], [Text, _KLVR_OtherCode(), "wrong-code"], [Text, "typed", "malformed"]] {
+	for Row in [["damaged", Code, "unknown-format"], [SubStr(Text, 1, -20), Code, "damaged"], [Text, _KLVR_OtherCode(), "wrong-code"],
+		[Text, "typed", "malformed"]] {
 		AssertEqual("", KL_Vault_OpenTransfer(Row[1], Row[2], &Reason))
 		AssertEqual(Row[3], Reason)
 	}

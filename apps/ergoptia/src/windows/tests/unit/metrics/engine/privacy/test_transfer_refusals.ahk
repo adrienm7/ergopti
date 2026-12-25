@@ -181,9 +181,9 @@ _KLTR_OpenDamaged(Home) {
 	Payload := "payload:" . Made.Sealed . "`n", Head := KL_TRANSFER_HEADER . "`n"
 	for Row in [["", "not-a-transfer"], [KL_TRANSFER_HEADER, "not-a-transfer"], [KL_TRANSFER_HEADER . "2`n`n", "not-a-transfer"],
 		[StrUpper(KL_TRANSFER_HEADER), "not-a-transfer"], [" " . Head . Made.Vault . Payload . "`n", "not-a-transfer"],
-		[Head, "malformed"], [Head . Made.Vault . Payload, "malformed"], [Head . Made.Vault . "`n", "malformed"],
-		[Head . "`n" . Made.Vault . Payload . "`n", "malformed"], [Head . Payload . "`n", "malformed"],
-		[Head . Made.Vault . Payload . "more`n`n", "malformed"], [Head . "unknown`n" . Payload . "`n", "unknown-format"],
+		[Head, "damaged"], [Head . Made.Vault . Payload, "damaged"], [Head . Made.Vault . "`n", "damaged"],
+		[Head . "`n" . Made.Vault . Payload . "`n", "damaged"], [Head . Payload . "`n", "damaged"],
+		[Head . Made.Vault . Payload . "more`n`n", "damaged"], [Head . "unknown`n" . Payload . "`n", "unknown-format"],
 		[Head . Made.Vault . "payload:" . _KL_Vault_SealText(Buffer(32, 9), "text") . "`n`n", "damaged"]] {
 		VaultHome_Put(Path, Row[1])
 		_KLTR_AssertUnopened(Path, Made.Code, Row[2], "file " . A_Index)
