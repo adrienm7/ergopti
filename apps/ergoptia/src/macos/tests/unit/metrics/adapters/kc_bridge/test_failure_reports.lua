@@ -94,6 +94,9 @@ helpers.describe("KC bridge reads and reports", function()
 		end)
 	end)
 
+end)
+
+helpers.describe("KC bridge restart and stop reports", function()
 	helpers.it("says why a restart could not prove the end of the ledger", function()
 		with_bridge(function(ctx)
 			helpers.assert_eq(ctx.init(), true)

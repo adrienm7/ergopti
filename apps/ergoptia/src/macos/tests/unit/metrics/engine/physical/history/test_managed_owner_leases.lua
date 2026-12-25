@@ -202,6 +202,9 @@ helpers.describe("managed history lease retirement", function()
 		end
 	end)
 
+end)
+
+helpers.describe("managed history lease continuation", function()
 	helpers.it("reports a policy that raises while it continues", function()
 		world.managed(function(w, manager)
 			start(w, manager, true)

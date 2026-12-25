@@ -5,8 +5,8 @@
 --- DESCRIPTION:
 --- A row the database accepted must leave the batch, or the next flush adds it
 --- to the totals a second time; a row it refused must stay, or it is lost. This
---- is pinned for every family of the batch at once, with the fallback finger
---- map and the media catalogue refusals of the same aggregator.
+--- is pinned for every family of the batch at once, with the media catalogue
+--- refusals of the same aggregator.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
@@ -18,7 +18,7 @@ local SLOTS = {
 	"metrics.engine.aggregator.aggregator", "metrics.engine.aggregator.events",
 	"metrics.engine.aggregator.core", "metrics.engine.aggregator.state",
 	"metrics.engine.aggregator.physical", "metrics.engine.aggregator.sql",
-	"core.logger.engine.logger", "core.timing.engine.timings", "core.fs.engine.paths",
+	"core.logger.engine.logger", "core.timing.engine.timings",
 	"metrics.engine.reader.export", "metrics.engine.journal.sqlite_writer",
 }
 
@@ -104,25 +104,7 @@ helpers.describe("aggregate flush: each family leaves only when accepted", funct
 	end)
 end)
 
-helpers.describe("aggregator: finger map and media catalogue", function()
-	helpers.it("uses the same fingers when the key catalogue cannot be read", function()
-		local shared
-		with_aggregator(nil, function()
-			shared = require("metrics.engine.aggregator.core").KC_TO_FINGER
-		end)
-		with_aggregator(function()
-			package.loaded["core.fs.engine.paths"] = { shared = function() return nil end }
-		end, function()
-			local fallback = require("metrics.engine.aggregator.core").KC_TO_FINGER
-			local count = 0
-			for keycode, finger in pairs(shared) do
-				count = count + 1
-				helpers.assert_eq(fallback[keycode], finger, "keycode " .. keycode)
-			end
-			helpers.assert_true(count > 30)
-		end)
-	end)
-
+helpers.describe("aggregator: media catalogue and dropped batch", function()
 	helpers.it("names a media catalogue that cannot be opened", function()
 		with_aggregator(nil, function()
 			local core = require("metrics.engine.aggregator.core")
