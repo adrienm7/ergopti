@@ -151,7 +151,7 @@ function M.is_utf8(text)
 	local i, n = 1, #text
 	while i <= n do
 		local c = text:byte(i)
-		local length, low, high = 1, nil, nil
+		local length, low, high
 		if c < 0x80 then length = 1
 		elseif c >= 0xC2 and c <= 0xDF then length = 2
 		elseif c == 0xE0 then length, low = 3, 0xA0
@@ -229,7 +229,7 @@ function M.check_export(settings, payload)
 	if type(payload) ~= "table" then return nil, "the download request is not a table" end
 	local name, data = payload.filename, payload.data
 	local extension = type(name) == "string" and #name <= settings.max_name_length and name:match(EXPORT_NAME)
-	if not extension or name:find("..", 1, true) then return nil, "the download name is not a plain file name" end
+	if not extension or name:find("%.%.") then return nil, "the download name is not a plain file name" end
 	if not settings.export_extensions[extension] then return nil, "the download type is not one the editor writes" end
 	-- Bounded before decoding: base64 carries three bytes in four characters.
 	if type(data) ~= "string" or data == "" or #data > math.ceil(settings.max_file_bytes / 3) * 4 then
@@ -449,7 +449,7 @@ function M.new(env)
 	--- @return string|nil detail Why a present file is unusable.
 	local function read_compiled(name)
 		local path = folder() .. M.compiled_name(settings, name)
-		if not env.exists(path) then return nil, nil end
+		if not env.exists(path) then return nil end
 		-- The two compiled texts, each within the file bound, and their JSON escapes.
 		local text, status = env.read_bounded(path, settings.max_file_bytes * 4)
 		if type(text) ~= "string" or status ~= "ok" then return nil, "unreadable (" .. tostring(status) .. ")" end
@@ -485,7 +485,7 @@ function M.new(env)
 			if M.is_source(settings, name) and M.check(settings, { filename = name, text = "x" }) then
 				local entry = { file = name, name = name, emulable = false, composed = false }
 				local text, status = env.read_bounded(folder() .. name, settings.max_file_bytes)
-				local decoded_ok, document = false, nil
+				local decoded_ok, document
 				if type(text) == "string" and status == "ok" then decoded_ok, document = pcall(env.decode_toml, text) end
 				local layout = decoded_ok and type(document) == "table" and document.layout or nil
 				if type(layout) ~= "table" or type(layout.name) ~= "string" or not layout.name:match("%S") then
