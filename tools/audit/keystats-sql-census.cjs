@@ -194,6 +194,8 @@ function chains(tokens) {
 	let sawConcat = false;
 	let awaiting = false;
 	const flush = () => {
+		// A file may end while an operand is still open.
+		if (current) closeOperand();
 		if (current && STATEMENT_START.test(current.parts[0] || '')) {
 			out.push({ text: current.parts.join(''), line: current.line });
 		}
