@@ -1,4 +1,4 @@
---- tests/unit/clipboard/test_clipboard_ownership.lua
+--- tests/unit/core/fs/adapters/storage/test_clipboard_ownership.lua
 
 --- ==============================================================================
 --- MODULE: Clipboard Snapshot and Ownership

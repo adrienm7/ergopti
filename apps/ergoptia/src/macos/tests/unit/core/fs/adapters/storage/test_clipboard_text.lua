@@ -1,4 +1,4 @@
---- tests/unit/clipboard/test_clipboard_text.lua
+--- tests/unit/core/fs/adapters/storage/test_clipboard_text.lua
 
 --- ==============================================================================
 --- MODULE: Clipboard Text Answers
