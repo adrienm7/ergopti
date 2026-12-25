@@ -196,10 +196,12 @@ function repoint(chain, oldDir, newDir, places, exists, late, anchored) {
 	if (full.startsWith('..')) return null;
 	const place = placeOf(places, full);
 	if (late && (resolves(from(newDir)) || !(place || resolves(full)))) return null;
-	// A chain of dots alone climbs from the file; one that leads nowhere belongs to
-	// another folder, such as a line of a file the script writes.
-	const climbs = chain.startsWith('..') && (anchored || /^[./]+$/.test(chain));
-	const isOwn = oldDir !== newDir && (climbs || resolves(full));
+	// A chain of dots alone climbs from the file. One that ends with a slash is text to
+	// compare or to join, such as a refusal of « ../ » in a foreign path; one that
+	// leads nowhere belongs to another folder, such as a line of a file the script writes.
+	const climbs = chain.startsWith('..') && (anchored || /^\.\.(?:\/\.\.)*$/.test(chain));
+	const names = /[^./]/.test(chain) && resolves(full);
+	const isOwn = oldDir !== newDir && (climbs || names);
 	return place || isOwn ? spelled(posix.relative(newDir, place || full), chain) : null;
 }
 
@@ -210,9 +212,13 @@ function repoint(chain, oldDir, newDir, places, exists, late, anchored) {
  * @returns {string}
  */
 function climbFromPython(text, depth) {
+	// A program held in a string spells the module out where its host imports Path.
+	const isHost = /^from pathlib import .*\bPath\b/m.test(text);
+	const own = isHost ? '(?<!pathlib\\.)\\bPath' : '\\bPath';
+	const resolved = `(${own}\\(__file__\\)(?:\\.resolve\\(\\))?`;
 	let out = text;
 	out = out.replace(
-		/(__file__\)(?:\.resolve\(\))?\.parents\[)(\d+)(?=\])/g,
+		new RegExp(`${resolved}\\.parents\\[)(\\d+)(?=\\])`, 'g'),
 		(match, head, level) => (level === '0' ? match : head + (Number(level) + depth))
 	);
 	if (depth > 0)
@@ -221,7 +227,7 @@ function climbFromPython(text, depth) {
 			(match) => 'os.path.dirname('.repeat(depth) + match + ')'.repeat(depth)
 		);
 	out = out.replace(
-		/(__file__\)(?:\.resolve\(\))?)((?:\.parent){2,})(?!s)/g,
+		new RegExp(`${resolved})((?:\\.parent){2,})(?!s)`, 'g'),
 		(match, head, chain) =>
 			depth > 0 ? head + chain + '.parent'.repeat(depth) : head + chain.slice(0, depth * 7)
 	);
