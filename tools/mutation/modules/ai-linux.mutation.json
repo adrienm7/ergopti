@@ -854,6 +854,48 @@
 			"original": "native = nil",
 			"replacement": "do end",
 			"reason": "a failed require leaves an error string, which write() cannot call into and its pcall refuses exactly like nil"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/install_resolver.lua",
+			"source": "if not available then native = nil end",
+			"original": "not available",
+			"replacement": "false",
+			"reason": "a failed require leaves an error string, which every native call refuses under pcall exactly like nil"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/install_resolver.lua",
+			"source": "if not available then native = nil end",
+			"original": "native = nil",
+			"replacement": "do end",
+			"reason": "a failed require leaves an error string, which every native call refuses under pcall exactly like nil"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/agent/learning.lua",
+			"source": "_source = nil",
+			"original": "_source = nil",
+			"replacement": "do end",
+			"reason": "load() runs again only for a blocked source, which never recorded one, so it is nil here already"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/agent/learning.lua",
+			"source": "if not _load_blocked then _source = { path = path, status = \"absent\" } end",
+			"original": "not _load_blocked",
+			"replacement": "true",
+			"reason": "a blocked load refuses every save before the recorded source is read, and the next load clears it"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/agent/learning.lua",
+			"source": "if entry.used > _map.clock then _map.clock = entry.used end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "assigning the clock the value it already holds changes nothing"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/agent/learning.lua",
+			"source": "if a.entry.used ~= b.entry.used then return a.entry.used < b.entry.used end",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "inside this branch the two ages differ, so <= orders them as < does"
 		}
 	]
 }
