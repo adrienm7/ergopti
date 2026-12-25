@@ -128,12 +128,7 @@ local function child()
  package.path = driver .. '/?.lua;' .. driver .. '/?/init.lua;' .. shared_dir .. '/?.lua;' .. shared_dir
   .. '/?/init.lua;' .. package.path
  local json = require('core.text.engine.json')
- local function request(message)
-  message.kind = 'request'
-  assert(io.stdout:write(json.encode(message) .. '\n')); assert(io.stdout:flush())
-  return assert(json.decode(assert(io.stdin:read('*l'))))
- end
- local sqlite = require('tests.support.keystats.rebuild_sqlite_bridge').new(request)
+ local sqlite = require('tests.support.metrics.python_fixture').sqlite_over_stdio()
  local with_manager = require('tests.unit.metrics.engine.journal.manager_fixture')
  local World = require('tests.support.metrics.log_manager_recovery_world')
  local device_dir = temporary .. '/metrics/by_device/mine'
@@ -161,7 +156,6 @@ end
 if arg and arg[0] and arg[0]:match('test_log_manager_rebuild_sqlite%.lua$') then child(); return end
 
 local helpers = require('tests.helpers')
-local source = assert(debug.getinfo(1, 'S').source):gsub('^@', '')
 helpers.describe('a fresh cache rebuilt from the ledger on real SQLite', function()
  helpers.it('counts each row once, replaces every derived table and rereads for a new key', function()
   local script = [[
@@ -183,6 +177,6 @@ with tempfile.TemporaryDirectory(prefix='rebuild-ledger-') as tmp:
 print('PASS')
 ]]
   require('tests.support.metrics.python_fixture').assert_script(script,
-   { helpers.driver_root(), os.getenv('LUA') or arg[-1], source }, 'PASS\n')
+   { helpers.driver_root(), os.getenv('LUA') or arg[-1] }, 'PASS\n')
  end)
 end)
