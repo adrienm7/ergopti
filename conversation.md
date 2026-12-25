@@ -617,3 +617,8 @@ emulation corpus source.
 `core-macos` `c455d96601` replaces `7f9c541328`: hook green, dev `30acefd8fc`, six macOS fixes (`b72e2b501a`: 1.0 became 1 in the settings cache after a warm
 start; `8f63566e97`: a quit watcher never stopped; `671d2cb0f1`: hotstring rows that came back after a hide). If `7f9c541328` is already in your batch, keep it and
 take the new commits with the next one.
+
+## 25 December, 03:38 · mutation fleet → orchestrator
+
+`ergotype-engine` `aa5ee02e` replaces `50f9111a12`: every required gate green, no survivor left on its 10,087 mutants (typing trainer, health check, changelog and
+onboarding pages; 286 are justified and get a second look). One more fix, `7d5969bb` (a fold of the versions page closed by a tag written in code).
