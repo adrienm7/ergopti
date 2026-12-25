@@ -627,10 +627,7 @@ var LAYOUT_ANALYSIS = (function () {
 			for (const [name, modifier] of Object.entries(modifiers))
 				for (const side of ['for_left_hand', 'for_right_hand'])
 					for (const code of modifier[side])
-						if (
-							!(modifier.tap_keys || []).includes(code) &&
-							(layout.rows[code] || []).some((cell) => cell !== null)
-						)
+						if (!(modifier.tap_keys || []).includes(code) && typesOn(layout, code))
 							fail(`types on ${code}, which holds its modifier ${name}`);
 		};
 		if (checkedLevels.has(levels) && checkedLevels.get(levels) === modifiers) {
@@ -960,7 +957,7 @@ var LAYOUT_ANALYSIS = (function () {
 	 * @returns {string[]} KeyboardEvent codes.
 	 */
 	function heldCodesOf(layout) {
-		return heldCodes().filter((code) => !(layout.rows[code] || []).some((cell) => cell !== null));
+		return heldCodes().filter((code) => !typesOn(layout, code));
 	}
 
 	/**
@@ -2066,7 +2063,6 @@ var LAYOUT_ANALYSIS = (function () {
 			anyMemo.set(t, (dist = normal(counts)));
 			return dist;
 		};
-		const uniCount = new Map(table.uni.map(([t, n]) => [t, n]));
 		const uni = [];
 		for (const entry of table.uni) {
 			const [t, n] = entry;
@@ -2808,9 +2804,7 @@ var LAYOUT_ANALYSIS = (function () {
 	 * @returns {boolean}
 	 */
 	function typesOnOptionalKeys(layout) {
-		return data().model.optional_keys.some((code) =>
-			(layout.rows[code] || []).some((cell) => cell !== null)
-		);
+		return data().model.optional_keys.some((code) => typesOn(layout, code));
 	}
 
 	/**
@@ -2842,6 +2836,11 @@ var LAYOUT_ANALYSIS = (function () {
 
 	const layoutBoardCache = new WeakMap();
 
+	/** Whether a layout puts anything on a key. */
+	function typesOn(layout, code) {
+		return (layout.rows[code] || []).some((cell) => cell !== null);
+	}
+
 	/**
 	 * The one key the left thumb types on for a layout (maintainer, 2026-11-21:
 	 * its second key is Alt, or Cmd on macOS, and the others are further away):
@@ -2853,10 +2852,9 @@ var LAYOUT_ANALYSIS = (function () {
 	 * @returns {string} A code of board.leftThumbCodes, or the rest key.
 	 */
 	function leftThumbKey(board, layout) {
-		const cells = (code) => layout.rows[code] || [];
-		const used = board.leftThumbCodes.filter((code) => cells(code).some((cell) => cell !== null));
+		const used = board.leftThumbCodes.filter((code) => typesOn(layout, code));
 		return (
-			used.find((code) => cells(code).some((cell) => cell === ' ')) ||
+			used.find((code) => layout.rows[code].includes(' ')) ||
 			(used.length === 0 || used.includes(board.leftThumbRest) ? board.leftThumbRest : used[0])
 		);
 	}
@@ -2888,10 +2886,9 @@ var LAYOUT_ANALYSIS = (function () {
 	function leftThumbKeys(board, layout) {
 		const first = leftThumbKey(board, layout);
 		if (!board.leftThumbTogether.includes(first)) return [first];
-		const typed = (code) => (layout.rows[code] || []).some((cell) => cell !== null);
 		return [first].concat(
 			board.leftThumbTogether.filter(
-				(code) => code !== first && board.leftThumbCodes.includes(code) && typed(code)
+				(code) => code !== first && board.leftThumbCodes.includes(code) && typesOn(layout, code)
 			)
 		);
 	}
@@ -2908,9 +2905,10 @@ var LAYOUT_ANALYSIS = (function () {
 	 * @returns {object} The board, or its copy.
 	 */
 	function layoutBoard(board, layout) {
-		const typed = (code) => (layout.rows[code] || []).some((cell) => cell !== null);
 		const kept = leftThumbKeys(board, layout);
-		const dropped = board.leftThumbCodes.filter((code) => !kept.includes(code) && typed(code));
+		const dropped = board.leftThumbCodes.filter(
+			(code) => !kept.includes(code) && typesOn(layout, code)
+		);
 		// A left thumb key typed together with the first (the ErgoDox's outer
 		// 2-unit key, board code Space) takes part in the pairs like a thumb key
 		// when it types no space.
@@ -2924,7 +2922,7 @@ var LAYOUT_ANALYSIS = (function () {
 				(code) =>
 					board.index.has(code) &&
 					!dropped.includes(code) &&
-					(layout.rows[code] || []).some((cell) => cell === ' ')
+					(layout.rows[code] || []).includes(' ')
 			)
 			.map((code) => board.index.get(code));
 		if (spaceKeys.length === 0 && dropped.length === 0 && letterKeys.length === 0) return board;
