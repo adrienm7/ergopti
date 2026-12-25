@@ -103,7 +103,6 @@ local _ollama_started = false
 local _ollama_starting = false
 local _ollama_start_generation = 0
 local _ollama_start_transaction = nil
-local _ollama_launch_timer = nil
 local _ollama_serve_task = nil
 local _ollama_ambiguous_task = nil
 local _ollama_start_resume_pending = false
@@ -115,7 +114,6 @@ local _ollama_start_pause_fenced = false
 -- revalidated, so PAUSE/RESUME must refuse cleanup while this depth is non-zero.
 local _ollama_start_acquisition_depth = 0
 local _ollama_server_retirement_depth = 0
-local _ollama_launch_cleanup_observers = {}
 local DEDUPLICATION_ENABLED = ApiCommon.DEFAULT_DEDUPLICATION_ENABLED
 -- Retry policy lives in _shared/ai/data/inference.json so the AHK twin can read
 -- the same numbers. ``max_mult`` is the upper bound on attempts as a
@@ -512,8 +510,7 @@ end
 --- A published daemon deliberately remains outside pause ownership.
 --- @return boolean pending
 has_pending_ollama_start_owner = function()
-	return _ollama_launch_timer ~= nil
-		or _ollama_ambiguous_task ~= nil
+	return _ollama_ambiguous_task ~= nil
 		or (_ollama_serve_task ~= nil and _ollama_started ~= true)
 end
 
@@ -542,56 +539,10 @@ local function settle_ollama_start_task(label, task, owns, release)
 	return false
 end
 
---- Observes exact settlement of a launch timer retained after stop refusal.
---- @param handle table TimerScheduler handle.
---- @return boolean registered
-local function observe_ollama_launch_cleanup(handle)
-	if type(handle) ~= "table" then return false end
-	if _ollama_launch_cleanup_observers[handle] == true then return true end
-	if type(TimerScheduler.onSettled) ~= "function" then return false end
-	_ollama_launch_cleanup_observers[handle] = true
-	local ok, registered_or_err = xpcall(function()
-		return TimerScheduler.onSettled(handle, function()
-			if _ollama_launch_cleanup_observers[handle] ~= true then return end
-			_ollama_launch_cleanup_observers[handle] = nil
-			if _ollama_launch_timer ~= handle then return end
-			_ollama_launch_timer = nil
-			if type(recover_ollama_start_after_settlement) == "function" then
-				recover_ollama_start_after_settlement()
-			end
-		end)
-	end, debug.traceback)
-	if not ok or registered_or_err ~= true then
-		_ollama_launch_cleanup_observers[handle] = nil
-		return false
-	end
-	return true
-end
-
---- Cancels the exact daemon launch timer while retaining refusal debt.
---- @return boolean settled
-local function settle_ollama_launch_timer()
-	local handle = _ollama_launch_timer
-	if type(handle) ~= "table" or handle.timer == nil then
-		_ollama_launch_timer = nil
-		return true
-	end
-	observe_ollama_launch_cleanup(handle)
-	local ok, result = xpcall(function()
-		return TimerScheduler.cancel(handle)
-	end, debug.traceback)
-	if _ollama_launch_timer ~= handle then return true end
-	if ok ~= true or result ~= true then return false end
-	_ollama_launch_cleanup_observers[handle] = nil
-	_ollama_launch_timer = nil
-	return true
-end
-
 --- Retries every non-terminal daemon-start cleanup owner.
 --- @return boolean settled
 local function settle_ollama_start_cleanup()
 	if _ollama_start_acquisition_depth > 0 then return false end
-	local timer_settled = settle_ollama_launch_timer()
 	local serve_settled = true
 	if _ollama_started ~= true then
 		local serve_task = _ollama_serve_task
@@ -605,7 +556,7 @@ local function settle_ollama_start_cleanup()
 		"Ollama ambiguous startup task", ambiguous_task,
 		function() return _ollama_ambiguous_task == ambiguous_task end,
 		function() if _ollama_ambiguous_task == ambiguous_task then _ollama_ambiguous_task = nil end end)
-	local settled = timer_settled and serve_settled
+	local settled = serve_settled
 		and ambiguous_settled and not has_pending_ollama_start_owner()
 	if settled then _ollama_start_cleanup_pending = false end
 	return settled
