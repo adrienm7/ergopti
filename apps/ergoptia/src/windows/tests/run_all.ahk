@@ -531,6 +531,8 @@ InstallSendNoOps()
 #Include unit/platform/system/test_game_chat_ports.ahk
 #Include unit/platform/system/test_second_launch_native.ahk
 #Include unit/platform/system/test_time_zone_locale.ahk
+#Include unit/platform/system/test_system_control_native.ahk
+#Include unit/platform/system/test_system_adapters_native.ahk
 #Include unit/platform/system/test_raw_input.ahk
 #Include unit/platform/system/test_raw_input_hub.ahk
 #Include unit/platform/system/test_accessibility_native.ahk
@@ -575,6 +577,7 @@ InstallSendNoOps()
 #Include unit/menu/test_tray_pause_greys_features.ahk
 #Include unit/layouts/test_active_layout_rows.ahk
 #Include unit/platform/input/dispatch/test_hook_dispatcher.ahk
+#Include unit/platform/input/dispatch/test_hook_dispatcher_native.ahk
 #Include unit/platform/input/test_own_injection_is_not_activity.ahk
 #Include unit/core/logger/test_logger.ahk
 #Include unit/core/logger/test_exit_stable_flush.ahk
@@ -777,6 +780,10 @@ InstallSendNoOps()
 #Include unit/core/i18n/test_product_names.ahk
 #Include unit/core/i18n/test_probe_is_silent.ahk
 #Include unit/platform/focus/test_window_utils.ahk
+#Include unit/platform/focus/test_secure_field_detector_cache.ahk
+#Include unit/platform/focus/test_secure_field_detector_probe.ahk
+#Include unit/platform/focus/test_window_info_native.ahk
+#Include unit/platform/focus/test_window_manager_native.ahk
 #Include unit/core/network/test_external_url_policy.ahk
 #Include unit/core/lifecycle/engine/test_value_check_vectors.ahk
 #Include unit/core/text/test_utils.ahk
@@ -2013,6 +2020,11 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/platform/input/test_hotkey_registrar_transactions.ahk
 #Include unit/platform/input/test_hotkey_registrar_aliases.ahk
 #Include unit/platform/input/test_hotkey_registrar_modifier_keys.ahk
+#Include unit/platform/input/test_hotkey_registrar_identity.ahk
+#Include unit/platform/input/test_hotkey_registrar_lifecycle.ahk
+#Include unit/platform/input/test_key_state_probes.ahk
+#Include unit/platform/input/test_text_sender_output_guards.ahk
+#Include unit/platform/input/test_keyboard_hook_guard_answers.ahk
 #Include unit/hotstrings/engine/magic_key/test_star_slot.ahk
 #Include unit/core/ui/editors/test_magic_key_capture_settlement.ahk
 #Include unit/core/ui/editors/test_magic_key_startup_close.ahk
@@ -2596,6 +2608,8 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/diagnostics/engine/test_error_net_rules.ahk
 #Include unit/diagnostics/adapters/test_crash_worker_launch.ahk
 #Include unit/diagnostics/engine/test_diag_snapshot_identity.ahk
+#Include unit/diagnostics/engine/test_diag_snapshot_line.ahk
+#Include unit/diagnostics/engine/test_error_net_lines.ahk
 #Include unit/diagnostics/ui/test_log_openers_commands.ahk
 #Include unit/diagnostics/ui/test_report_shortcut_window.ahk
 #Include unit/core/ui/webview/test_reading_preferences.ahk
@@ -2623,6 +2637,10 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/diagnostics/ui/healthcheck/test_core_rules.ahk
 #Include unit/diagnostics/ui/healthcheck/test_session_guards.ahk
 #Include unit/diagnostics/ui/healthcheck/test_collection_rules.ahk
+#Include unit/diagnostics/ui/healthcheck/test_collection_start.ahk
+#Include unit/diagnostics/ui/healthcheck/test_page_actions.ahk
+#Include unit/diagnostics/ui/healthcheck/test_actions_normalized.ahk
+#Include unit/diagnostics/ui/healthcheck/test_collectors_devices.ahk
 #Include unit/diagnostics/ui/healthcheck/test_probe_transport.ahk
 #Include meta/corpus/test_corpus_diagnostics.ahk
 

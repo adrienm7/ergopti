@@ -111,3 +111,25 @@ _KNM_NumpadPositions() {
 	_KNM_Throws(() => KeyNamePhysicalLabel("Numpad", Translate), "ValueError", "no key at all")
 }
 Test("key names: a numpad position reads through the numpad template", _KNM_NumpadPositions)
+
+; The refusal a user's log carries: which function refused, what and why.
+_KNM_Refusal(Fn) {
+	try Fn.Call()
+	catch Error as Err
+		return Err
+	throw Error("accepted")
+}
+
+_KNM_RefusalsSayWhere() {
+	Err := _KNM_Refusal(() => KeyNameLabel("tab", (Key) => ""))
+	AssertEqual("KeyNameLabel", Err.What, "a textless key is refused by the label lookup")
+	Err := _KNM_Refusal(() => KeyNameModifiersLabel([], _KNM_Show))
+	AssertEqual("KeyNameModifiersLabel", Err.What)
+	Err := _KNM_Refusal(() => KeyNameChordLabel([], Map("label", "A"), _KNM_Show))
+	AssertEqual("KeyNameChordLabel", Err.What)
+	Err := _KNM_Refusal(() => KeyNamePhysicalLabel(65, _KNM_Show))
+	AssertContains(Err.Message, "physical code must be a string")
+	Err := _KNM_Refusal(() => KeyNamePhysicalLabel("NumpadNothing", _KNM_Show))
+	AssertEqual("NumpadNothing", Err.Extra, "the refusal names the physical code, not its suffix")
+}
+Test("key names: a refusal says which lookup refused which key", _KNM_RefusalsSayWhere)

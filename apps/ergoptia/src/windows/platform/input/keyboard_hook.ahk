@@ -108,12 +108,9 @@ KHStop() {
 	if !_KH_RUNNING
 		return
 	; Unregister the SAME cached BoundFunc objects registered in KHStart.
-	if _KH_CB_CHAR != 0
-		HookDispatcher.Unregister(HookDispatcherConst.EVT_KB_CHAR, _KH_CB_CHAR)
-	if _KH_CB_KEY_DOWN != 0
-		HookDispatcher.Unregister(HookDispatcherConst.EVT_KB_DOWN, _KH_CB_KEY_DOWN)
-	if _KH_CB_KEY_UP != 0
-		HookDispatcher.Unregister(HookDispatcherConst.EVT_KB_UP, _KH_CB_KEY_UP)
+	HookDispatcher.Unregister(HookDispatcherConst.EVT_KB_CHAR, _KH_CB_CHAR)
+	HookDispatcher.Unregister(HookDispatcherConst.EVT_KB_DOWN, _KH_CB_KEY_DOWN)
+	HookDispatcher.Unregister(HookDispatcherConst.EVT_KB_UP, _KH_CB_KEY_UP)
 	; Reset cached callbacks so a subsequent KHStart() creates fresh BoundFunc
 	; objects and can re-register with HookDispatcher (identity-based guard).
 	_KH_CB_CHAR := 0
