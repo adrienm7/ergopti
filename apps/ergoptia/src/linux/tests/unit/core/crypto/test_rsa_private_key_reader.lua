@@ -155,6 +155,13 @@ helpers.describe("the envelopes of an RSA key", function()
 		helpers.assert_type(key, "table")
 	end)
 
+	helpers.it("takes an rsaEncryption algorithm that leaves its NULL parameters out", function()
+		-- openssl signs with such a key too
+		local key, reason = read_pkcs8(der(2, "\0"), der(0x30, RSA_OID), wrapped())
+		helpers.assert_nil(reason)
+		helpers.assert_type(key, "table")
+	end)
+
 	helpers.it("refuses a PKCS#8 key that is not three known elements", function()
 		local version = der(2, "\0")
 		assert_refused("is no PKCS#8 key", "two elements", read_pkcs8(version, RSA_ALGORITHM))

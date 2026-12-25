@@ -6,8 +6,8 @@
 --- Covers what the shared RS256 corpus, made of ordinary keys, never reaches in
 --- core/crypto/engine/rsa_pkcs1.lua: primes that fill their limbs, a prime far
 --- below the other, one-digit primes whose residues meet every borrow and every
---- zero, a modulus one bit past a byte, a product that carries into the last
---- limb, and the number of pauses of a sliced signature.
+--- zero, a two-limb prime, a modulus one bit past a byte, a product that carries
+--- into the last limb, and the pauses of a sliced signature.
 ---
 --- FEATURES & RATIONALE:
 --- 1. Expected signatures were computed outside the driver, with Python integers
@@ -69,6 +69,17 @@ local TOP_CARRY = {
 	qinv = "011f3ea0bbccb89b86b8",
 }
 
+-- p = 2^31 - 1, two limbs, q that of the tiny-prime key: 2078 bits
+local TWO_LIMBS = {
+	n = "3fffffff80" .. string.rep("00", 249) .. "03bf7ffff881",
+	e = "010001",
+	p = "7fffffff",
+	q = Keys.TINY_PRIME.q,
+	dp = "5555aaa9",
+	dq = Keys.TINY_PRIME.dq,
+	qinv = "3d4d28e9",
+}
+
 helpers.describe("the RS256 signer under extreme keys", function()
 	helpers.it("signs with primes that fill every limb", function()
 		local key = assert(Keys.read(FULL_LIMBS))
@@ -121,6 +132,13 @@ helpers.describe("the RS256 signer under extreme keys", function()
 		end
 	end)
 
+	helpers.it("signs with a prime of two limbs", function()
+		local signature, reason = Rsa.sign_sha256(assert(Keys.read(TWO_LIMBS)), "abc")
+		helpers.assert_nil(reason)
+		helpers.assert_eq(#signature, 260)
+		helpers.assert_eq(Sha256.hex(signature), "813c11e6aa849906adf43ae46b0c8297819cc9f1c15e845de9618169652bfc5c")
+	end)
+
 	helpers.it("signs with the primes in either order", function()
 		-- Swapped, the inverse is that of 3 modulo q: (2 q + 1) / 3
 		local key = assert(Keys.read(Keys.TINY_PRIME, { p = Keys.TINY_PRIME.q, q = Keys.TINY_PRIME.p, dp = Keys.TINY_PRIME.dq,
@@ -130,7 +148,20 @@ helpers.describe("the RS256 signer under extreme keys", function()
 	end)
 end)
 
-helpers.describe("the refusals and the pauses of the RS256 signer", function()
+--- Signs while slices are of a given size, then restores the size.
+--- @param limit integer Limb products per slice.
+--- @return integer pauses
+--- @return string signature
+local function sign_in_slices(limit, key, message)
+	local slice, pauses = Rsa.SLICE_LIMB_PRODUCTS, 0
+	Rsa.SLICE_LIMB_PRODUCTS = limit
+	local ok, signature = pcall(Rsa.sign_sha256, key, message, function() pauses = pauses + 1 end)
+	Rsa.SLICE_LIMB_PRODUCTS = slice
+	helpers.assert_true(ok and type(signature) == "string", tostring(signature))
+	return pauses, signature
+end
+
+helpers.describe("the refusals of the RS256 signer", function()
 	helpers.it("refuses to sign when an exponent or the inverse is wrong", function()
 		for name, value in pairs({ e = "00", dp = "00", dq = "01", qinv = "00" }) do
 			local key = assert(Keys.read(Keys.TINY_PRIME, { [name] = value }))
@@ -141,6 +172,22 @@ helpers.describe("the refusals and the pauses of the RS256 signer", function()
 		end
 	end)
 
+	helpers.it("reports a wrong argument at the caller's line", function()
+		local key = assert(Keys.read(Keys.TINY_PRIME))
+		for _, case in ipairs({
+			{ "requires a read key", function() Rsa.sign_sha256(nil, "m") end },
+			{ "requires a read key", function() Rsa.sign_sha256("key", "m") end },
+			{ "requires a read key", function() Rsa.sign_sha256({ n = 1 }, "m") end },
+			{ "requires a message", function() Rsa.sign_sha256(key, nil) end },
+			{ "pause must be a function", function() Rsa.sign_sha256(key, "m", true) end },
+		}) do
+			local position, message = tostring(helpers.assert_throws(case[2])):match("([^/]+):%d+: (.*)$")
+			helpers.assert_eq({ position, message }, { THIS_FILE, "rsa_pkcs1.sign_sha256 " .. case[1] })
+		end
+	end)
+end)
+
+helpers.describe("the pauses of the RS256 signer", function()
 	helpers.it("pauses once per 32 products of a 2048-bit key's primes", function()
 		-- Limb products of this key, counted by hand: 43 limbs a prime, 86 the
 		-- modulus. The first signature prepares three moduli, 48 products each;
@@ -159,30 +206,39 @@ helpers.describe("the refusals and the pauses of the RS256 signer", function()
 		end
 	end)
 
+	helpers.it("pauses when the products of a slice reach the limit, not one product before", function()
+		-- The 5571037 limb products of a first signature, counted above
+		for limit, expected in pairs({ [5571037] = 1, [5571038] = 0 }) do
+			local pauses = sign_in_slices(limit, assert(Keys.read(FULL_LIMBS)), "abc")
+			helpers.assert_eq(pauses, expected, "slices of " .. limit)
+		end
+	end)
+
+	helpers.it("starts every slice from nothing", function()
+		-- One limb product more than a product of the primes (43^2 = 1849):
+		-- those pause every second time, a product of the modulus at once.
+		--   first:  96 of the primes (48), 48 of the modulus (48), 2577 of the
+		--           primes (1288, one left over), 37 of the modulus (37): 1421
+		--   second: 2577 (1288, one left over), 37 (37): 1325
+		local key = assert(Keys.read(FULL_LIMBS))
+		for round, expected in ipairs({ 1421, 1325 }) do
+			helpers.assert_eq((sign_in_slices(43 * 43 + 1, key, "abc")), expected, "signature " .. round)
+		end
+	end)
+
 	helpers.it("counts every product of a signature, those of a one-limb prime included", function()
 		-- 3 x 48 to prepare the moduli, then 15 for a table, 4 a digit and 1
 		-- a non-zero digit: 20 for dp = 1, 2511 for dq (512 digits, 448 of them
 		-- not zero), 37 for 65537
-		local key = assert(Keys.read(Keys.TINY_PRIME))
-		local slice, pauses = Rsa.SLICE_LIMB_PRODUCTS, 0
-		Rsa.SLICE_LIMB_PRODUCTS = 1
-		local ok, signature = pcall(Rsa.sign_sha256, key, "m0", function() pauses = pauses + 1 end)
-		Rsa.SLICE_LIMB_PRODUCTS = slice
-		helpers.assert_true(ok and type(signature) == "string", tostring(signature))
-		helpers.assert_eq(pauses, 2712)
+		helpers.assert_eq((sign_in_slices(1, assert(Keys.read(Keys.TINY_PRIME)), "m0")), 2712)
 	end)
 
-	helpers.it("reports a wrong argument at the caller's line", function()
-		local key = assert(Keys.read(Keys.TINY_PRIME))
-		for _, case in ipairs({
-			{ "requires a read key", function() Rsa.sign_sha256(nil, "m") end },
-			{ "requires a read key", function() Rsa.sign_sha256("key", "m") end },
-			{ "requires a read key", function() Rsa.sign_sha256({ n = 1 }, "m") end },
-			{ "requires a message", function() Rsa.sign_sha256(key, nil) end },
-			{ "pause must be a function", function() Rsa.sign_sha256(key, "m", true) end },
-		}) do
-			local position, message = tostring(helpers.assert_throws(case[2])):match("([^/]+):%d+: (.*)$")
-			helpers.assert_eq({ position, message }, { THIS_FILE, "rsa_pkcs1.sign_sha256 " .. case[1] })
-		end
+	helpers.it("spends no window on a null exponent", function()
+		-- The residue of "m6" modulo 3 is 1, so a null dp still signs it. Its
+		-- power is the 15 products of the table alone: 5 fewer than with dp = 1,
+		-- whose one digit costs 4 squarings and 1 product
+		local pauses, signature = sign_in_slices(1, assert(Keys.read(Keys.TINY_PRIME, { dp = "00" })), "m6")
+		helpers.assert_eq(Sha256.hex(signature), "b8775232f31f749dfc83448b3b17b327db8ed4e78a17584d5c1d647d739ec579")
+		helpers.assert_eq(pauses, 2707)
 	end)
 end)
