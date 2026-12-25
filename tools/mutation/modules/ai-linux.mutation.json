@@ -777,6 +777,83 @@
 			"original": "and",
 			"replacement": "or",
 			"reason": "an inode outside the listening set may be recorded but the loop below only asks about listening ones"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/install_state.lua",
+			"source": "if not built or type(resolver) ~= \"table\" then return \"unavailable\" end",
+			"original": "\"unavailable\"",
+			"replacement": "nil",
+			"reason": "every reader of the managed status only compares it with installed, so any other word reads the same"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/install_state.lua",
+			"source": "if not built or type(resolver) ~= \"table\" then return \"unavailable\" end",
+			"original": "\"unavailable\"",
+			"replacement": "\"\"",
+			"reason": "every reader of the managed status only compares it with installed, so any other word reads the same"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/install_state.lua",
+			"source": "return ok and type(verdict) == \"table\" and type(verdict.status) == \"string\" and verdict.status or \"unavailable\"",
+			"original": "\"unavailable\"",
+			"replacement": "\"\"",
+			"reason": "every reader of the managed status only compares it with installed, so any other word reads the same"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/model_delete.lua",
+			"source": "if not request.operation then return true end",
+			"original": "not request.operation",
+			"replacement": "false",
+			"reason": "an absent operation means creating or unknown, which the line above already answered, so this line is never reached without one"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/model_delete.lua",
+			"source": "if not request.operation then return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "an absent operation means creating or unknown, which the line above already answered, so this line is never reached without one"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/model_delete.lua",
+			"source": "if type(result.body) == \"string\" and result.body ~= \"\" then",
+			"original": "type(result.body) == \"string\" and result.body ~= \"\"",
+			"replacement": "true",
+			"reason": "a body that is no string, or empty, fails the pcall'd decode below and falls through the same way"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/model_delete.lua",
+			"source": "if type(result.body) == \"string\" and result.body ~= \"\" then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "a body that is no string, or empty, fails the pcall'd decode below and falls through the same way"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/model_delete.lua",
+			"source": "if type(result.body) == \"string\" and result.body ~= \"\" then",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "a body that is no string, or empty, fails the pcall'd decode below and falls through the same way"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/model_delete.lua",
+			"source": "if request.operation then",
+			"original": "request.operation",
+			"replacement": "true",
+			"reason": "past the creating and unknown guard the request always holds its operation"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/runtime_seal.lua",
+			"source": "if not available then native = nil end",
+			"original": "not available",
+			"replacement": "false",
+			"reason": "a failed require leaves an error string, which write() cannot call into and its pcall refuses exactly like nil"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/runtime_seal.lua",
+			"source": "if not available then native = nil end",
+			"original": "native = nil",
+			"replacement": "do end",
+			"reason": "a failed require leaves an error string, which write() cannot call into and its pcall refuses exactly like nil"
 		}
 	]
 }
