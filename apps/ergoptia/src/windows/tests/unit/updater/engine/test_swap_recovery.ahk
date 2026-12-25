@@ -152,9 +152,8 @@ _USTX_RecoveryPublishRetainsStageAcrossTargetLock() {
 		LockHandle := 0
 		AssertEqual("OLD-CURRENT", FileRead(TargetPath, "UTF-8-RAW"),
 			"a failed atomic publish must leave Current byte-for-byte untouched")
-		Assert(_Updater_RepublishRecoveryExecutable(
-			StagePath, TargetPath, ExpectedSize),
-			"the same prebuilt stage must publish once the lock is released")
+		; The same prebuilt stage must publish once the lock is released.
+		_Updater_RepublishRecoveryExecutable(StagePath, TargetPath, ExpectedSize)
 		Assert(!FileExist(StagePath)
 			and FileRead(TargetPath, "UTF-8-RAW") == "KNOWN-GOOD-RECOVERY",
 			"successful publication must atomically consume the stage into Current")

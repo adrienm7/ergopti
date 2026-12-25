@@ -123,10 +123,10 @@ _TRHO_BootReady() {
 	_TRHO_With(Check)
 	Check(Folder) {
 		global _UpdaterInheritedBootReadyName
-		AssertTrue(_Updater_SignalInheritedBootReady(), "no worker waits after an ordinary start")
+		AssertEqual("", UpdaterLog_Of(_Updater_SignalInheritedBootReady), "no worker waits after an ordinary start")
 		Name := _TRIN_EventStem(Identifiers.App.EXE) . Format("{:032}", A_TickCount)
 		_UpdaterInheritedBootReadyName := Name
-		Log := UpdaterLog_Of(() => AssertFalse(_Updater_SignalInheritedBootReady()))
+		Log := UpdaterLog_Of(_Updater_SignalInheritedBootReady)
 		AssertEqual("[ERROR] [Updater] Inherited boot-ready event could not be signaled.`n", Log)
 		AssertEqual(Name, _UpdaterInheritedBootReadyName, "a worker that was not told is still to be told")
 		Event := PLC_CreateNamedManualResetEvent(Name)
@@ -178,6 +178,8 @@ _TRHO_PublishInputs() {
 		AssertContains(Refusal(Stage, Folder . "\absent\App.exe", 3), "failed")
 		AssertEqual("", Refusal(Stage, Target, 3))
 		AssertEqual("old", FileRead(Target))
+		FileAppend("1", Stage)
+		AssertEqual("", Refusal(Stage, Target, 1), "a size is any number of bytes")
 	}
 }
 Test("updater recovery: only a complete copy replaces the executable", _TRHO_PublishInputs)
@@ -200,8 +202,11 @@ _TRHO_PublishRetries() {
 		SetTimer(_Updater_RecoveryRepublishPoll, 0)
 		_TRHO_CopyOfDriver(_UpdaterRecoveryPublishStage)
 		Text := ""
-		Asked := UpdaterExit_Asked(() => Text := UpdaterLog_Of(_Updater_RecoveryRepublishPoll))
+		; The exit asked for ends this thread: its words are kept as they are said.
+		Asked := UpdaterExit_Asked(() => UpdaterDoubles_With([[LoggerInfo, (Module, Words, Values*) => Text := Format(Words, Values*)]],
+			_Updater_RecoveryRepublishPoll))
 		AssertEqual(1, Asked, "the restored executable takes over")
+		AssertEqual("Recovery driver atomically republished canonical executable '" . Target . "'.", Text)
 		AssertTrue(_UpdaterRecoveryHandoffPending)
 		AssertEqual(0, _UpdaterRecoveryPublishAttemptCount)
 		AssertEqual(FileGetSize(A_ScriptFullPath), FileGetSize(Target))

@@ -952,13 +952,11 @@ _Updater_SignalInheritedBootReady() {
 	global _UpdaterInheritedBootReadyName
 	Name := _UpdaterInheritedBootReadyName
 	if (Name == "")
-		return true
-	if PLC_SignalNamedEvent(Name) {
+		return
+	if PLC_SignalNamedEvent(Name)
 		_UpdaterInheritedBootReadyName := ""
-		return true
-	}
-	try LoggerError("Updater", "Inherited boot-ready event could not be signaled.")
-	return false
+	else
+		try LoggerError("Updater", "Inherited boot-ready event could not be signaled.")
 }
 
 _Updater_RecoveryRetryDelay(AttemptCount) {
@@ -983,20 +981,19 @@ _Updater_RepublishRecoveryExecutable(StagePath, TargetPath, ExpectedSize) {
 	; Do not add a fallible post-rename probe here: the stage has been consumed,
 	; so a transient probe failure would make every retry permanently impossible.
 	; The handoff gate validates TargetPath again immediately before launch.
-	return true
 }
 
 _Updater_ArmRecoveryMaintenanceAfterReady() {
-	global _UpdaterRecoveryPublishTarget, _UpdaterRecoveryCleanupPath
+	global _UpdaterRecoveryPublishTarget
 	global UPDATER_RECOVERY_CLEANUP_INITIAL_MS
 	if (_UpdaterRecoveryPublishTarget != "") {
 		TimerArmOneShotMs(_Updater_RecoveryRepublishPoll, 1)
 	} else {
 		_Updater_SignalInheritedBootReady()
 	}
-	if (_UpdaterRecoveryCleanupPath != "")
-		TimerArmOneShotMs(_Updater_RecoveryCleanupPoll,
-			UPDATER_RECOVERY_CLEANUP_INITIAL_MS)
+	; Without a copy to delete, the poll ends at once.
+	TimerArmOneShotMs(_Updater_RecoveryCleanupPoll,
+		UPDATER_RECOVERY_CLEANUP_INITIAL_MS)
 }
 
 ; The recovery process remains a complete, responsive driver while antivirus or
@@ -1037,8 +1034,6 @@ _Updater_RecoveryReadySignalPoll(*) {
 _Updater_RecoveryCleanupPoll(CurrentPath := A_ScriptFullPath, *) {
 	global _UpdaterRecoveryCleanupPath, _UpdaterRecoveryCleanupAttemptCount
 	CandidatePath := _UpdaterRecoveryCleanupPath
-	if (CandidatePath == "")
-		return
 	if (_Updater_RecoveryCleanupPathForCurrent(CurrentPath, CandidatePath) == "") {
 		_UpdaterRecoveryCleanupPath := ""
 		return
@@ -1096,7 +1091,7 @@ _Updater_PrepareRecoverySuspendHandoff() {
 		_UpdaterRecoverySuspendPrepared := false
 		return Cleaned
 	}
-	if (Path == "" or !_SuspendHandoffPrepareMarker(Path)) {
+	if !_SuspendHandoffPrepareMarker(Path) {
 		try LoggerError("Updater", "Recovery handoff refused because suspended state could not be published.")
 		return false
 	}
@@ -1144,8 +1139,7 @@ _Updater_CompleteRecoveryHandoffOnExit() {
 		if (FSSize(TargetPath) != FSSize(A_ScriptFullPath))
 			throw Error("Canonical recovery target changed size before handoff")
 		EnvSet("ERGOPTI_UPDATER_RECOVERY_CLEANUP", A_ScriptFullPath)
-		if (_UpdaterInheritedBootReadyName != "")
-			EnvSet("ERGOPTI_UPDATER_BOOT_READY", _UpdaterInheritedBootReadyName)
+		EnvSet("ERGOPTI_UPDATER_BOOT_READY", _UpdaterInheritedBootReadyName)
 		; The canonical child blocks on this process's driver mutex. Launch it
 		; before publishing pause intent: if the following durable promotion
 		; fails, this callback refuses exit and the child times out without ever
@@ -1157,10 +1151,7 @@ _Updater_CompleteRecoveryHandoffOnExit() {
 				throw Error("Suspended recovery intent could not reach terminal publication")
 			_UpdaterRecoverySuspendPrepared := false
 		}
-		try {
-			if (_UpdaterRecoveryClaimPath != "")
-				FSDelete(_UpdaterRecoveryClaimPath)
-		}
+		try FSDelete(_UpdaterRecoveryClaimPath)
 		try LoggerInfo("Updater", "Recovery handoff launched canonical driver after every shutdown refusal gate.")
 		return true
 	} catch as Err {
@@ -1694,11 +1685,11 @@ _Updater_PublishManagedFailure(Failure, Owner, StagingEpoch, Tag, Observation) {
 		try LoggerWarn("Updater", "Staging reported {1} cleanup refusal(s); its process tree has physically retired.",
 			Failure["cleanup_debt"].Length)
 	if !_Updater_EndDownloadTransaction(StagingEpoch)
-		return false
+		return
 	PreviousCritical := Critical("On")
 	try {
 		if _UpdaterSelfUpdateEpoch != StagingEpoch
-			return false
+			return
 		if Owner is Map {
 			Owner["terminal"] := true
 			Owner["failure"] := Failure
@@ -1709,18 +1700,17 @@ _Updater_PublishManagedFailure(Failure, Owner, StagingEpoch, Tag, Observation) {
 	}
 	if (Owner is Map && !_Updater_ManagedFailureOwnerIsCurrent(Owner))
 		|| !_Updater_InstallObservationCurrent(Observation)
-		return false
+		return
 	Verification := Failure["reason"] == "verify"
 	if _Updater_NotifyInstallPhase("failed", Verification ? "changelog_window.install_error_verify"
 		: "changelog_window.install_error_download", Observation, Failure["receipt"])
-		return true
+		return
 	if !Verification && IsObject(_UpdaterManagedFailurePresenter)
 		try if _UpdaterManagedFailurePresenter.Call(Failure, Owner) == true
-			return true
+			return
 	; The presenter opens a window, which can let another install start.
 	if _Updater_InstallObservationCurrent(Observation)
 		Ui_MsgBox(_Updater_StagingFailureNotice(Failure, Tag), t("updater.window_title"), "Icon!")
-	return true
 }
 
 ; Dispatches the whole staging transaction to a child process. AHK's one
@@ -1732,15 +1722,14 @@ _Updater_TryReserveDownloadTransaction(Request, BoundarySuspended, ExpectedFailu
 	global _UpdaterDownloadInProgress, _UpdaterSelfUpdateEpoch
 	global _UpdaterDownloadRequest, _UpdaterRecoveryPublishTarget
 	global _UpdaterDownloadStartedTick, _UpdaterCurlCaptureDebt, _UpdaterDownloadArtifacts
-	global _UpdaterDownloadRetirement, _UpdaterManagedFailureOwner
+	global _UpdaterDownloadRetirement
 	global UPDATER_REQUEST_POLICY_ALLOW
 	Outcome := {
 		Reserved: false,
 		ShouldDrop: false,
 		RecoveryBusy: false,
 		DuplicateDownload: false,
-		RetryStale: false,
-		Epoch: 0
+		RetryStale: false
 	}
 	PreviousCritical := Critical("On")
 	try {
@@ -1755,7 +1744,7 @@ _Updater_TryReserveDownloadTransaction(Request, BoundarySuspended, ExpectedFailu
 		} else if _UpdaterDownloadInProgress || IsObject(_UpdaterDownloadRetirement) {
 			Outcome.DuplicateDownload := true
 		} else {
-			_Updater_RetireManagedFailure(ExpectedFailureOwner is Map ? ExpectedFailureOwner : _UpdaterManagedFailureOwner)
+			_Updater_RetireManagedFailure()
 			_UpdaterDownloadInProgress := true
 			Outcome.Epoch := ++_UpdaterSelfUpdateEpoch
 			_UpdaterDownloadRequest := Request
@@ -1930,12 +1919,9 @@ Updater_DownloadAndInstall(Release, Request := unset, IsSuspended := unset, Rebu
 		return false
 	}
 	StagingEpoch := Reservation.Epoch
-	if !_Updater_SelfUpdateEpochIsCurrent(StagingEpoch)
+	; Refused when the update was cancelled meanwhile: it has nothing to end.
+	if !_Updater_RegisterDownloadArtifacts(StagingEpoch, NewExe, SwapScriptPath)
 		return false
-	if !_Updater_RegisterDownloadArtifacts(StagingEpoch, NewExe, SwapScriptPath) {
-		_Updater_EndDownloadTransaction(StagingEpoch)
-		return false
-	}
 
 	_Updater_StartStagingWorker(Asset.Url, Asset.Digest, NewExe, SwapScriptPath,
 		CurrentExe, Release.Tag, StagingEpoch, Release, Request, InstallObserver, Asset.Size)
@@ -2076,7 +2062,7 @@ _Updater_StartStagingWorker(AssetUrl, ExpectedSha256, NewExe, SwapScriptPath, Cu
 		Capture := _UpdaterCurlCaptureLedger()
 		PreviousCritical := Critical("On")
 		try {
-			if !_Updater_SelfUpdateEpochIsCurrent(StagingEpoch) || !IsObject(_UpdaterDownloadArtifacts)
+			if !_Updater_SelfUpdateEpochIsCurrent(StagingEpoch)
 				throw Error("Curl capture transaction is no longer current.")
 			_UpdaterDownloadArtifacts.CurlCapture := Capture
 			; The authenticated length is the progress's denominator (UPD-07)
@@ -2159,7 +2145,8 @@ _Updater_MonitorStagingWorker(*) {
 	}
 	if !A_IsSuspended {
 		_Updater_PublishDownloadProgress()
-		return _Updater_EnforceDownloadDeadline()
+		_Updater_EnforceDownloadDeadline()
+		return
 	}
 	_Updater_CancelSelfUpdateForSuspend()
 }
@@ -2341,8 +2328,7 @@ _Updater_CancelSelfUpdateTransaction(LogMessage, RebuildMenu := true, SurfacePau
 		Critical(PreviousCritical)
 	}
 	try {
-		if IsObject(Worker)
-			try Worker.terminate()
+		try Worker.terminate()
 		_Updater_FinishDownloadProgress(CancelledEpoch, false)
 		if (Owner is Map)
 			_Updater_CloseSwapOwner(Owner, true)
@@ -2416,28 +2402,23 @@ _Updater_AcquireStagingArtifacts(StagingEpoch) {
 	global _UpdaterDownloadArtifacts
 	PreviousCritical := Critical("On")
 	try {
-		if !_Updater_SelfUpdateEpochIsCurrent(StagingEpoch) || !IsObject(_UpdaterDownloadArtifacts)
-			return 0
+		if !_Updater_SelfUpdateEpochIsCurrent(StagingEpoch)
+			return
 		if _UpdaterDownloadArtifacts.HasOwnProp("StagingRetirement")
 			throw Error("Staged artifact ownership has already been published.")
 		Owner := _UpdaterStagedArtifactRetirement(_UpdaterDownloadArtifacts)
 		_UpdaterDownloadArtifacts.StagingRetirement := Owner
 	} finally Critical(PreviousCritical)
-	if !Owner.AcquireExclusive() || !_Updater_SelfUpdateEpochIsCurrent(StagingEpoch)
-		return 0
-	return Owner
+	if Owner.AcquireExclusive() && _Updater_SelfUpdateEpochIsCurrent(StagingEpoch)
+		return Owner
 }
 
 _Updater_RetainVerifiedStagingArtifacts(StagingEpoch) {
 	global _UpdaterDownloadArtifacts
 	PreviousCritical := Critical("On")
 	try {
-		if !_Updater_SelfUpdateEpochIsCurrent(StagingEpoch) || !IsObject(_UpdaterDownloadArtifacts)
-			return 0
-		Artifacts := _UpdaterDownloadArtifacts
-		if !Artifacts.HasOwnProp("StagingRetirement")
-			return 0
-		return Artifacts.StagingRetirement
+		if _Updater_SelfUpdateEpochIsCurrent(StagingEpoch) && _UpdaterDownloadArtifacts.HasOwnProp("StagingRetirement")
+			return _UpdaterDownloadArtifacts.StagingRetirement
 	} finally Critical(PreviousCritical)
 }
 
@@ -2447,10 +2428,8 @@ _Updater_ClearNotifiedTagForStaging(StagingEpoch) {
 	global UPDATER_LAST_NOTIFIED_TAG
 	PreviousCritical := Critical("On")
 	try {
-		if !_Updater_SelfUpdateEpochIsCurrent(StagingEpoch)
-			return false
-		UPDATER_LAST_NOTIFIED_TAG := ""
-		return true
+		if _Updater_SelfUpdateEpochIsCurrent(StagingEpoch)
+			UPDATER_LAST_NOTIFIED_TAG := ""
 	} finally Critical(PreviousCritical)
 }
 
@@ -2459,8 +2438,6 @@ _Updater_ClearNotifiedTagForStaging(StagingEpoch) {
 ; UTF-8 PowerShell swap worker.
 _Updater_PollDownloadAsync(ExitCode, Stdout, Stderr, SwapScriptPath, NewExe, CurrentExe, Tag, StagingEpoch, FailureOwner := 0, CompletionTick := A_TickCount, DeadlineNotifyFn := 0) {
 	global _UpdaterDownloadWorker
-	if !_Updater_SelfUpdateEpochIsCurrent(StagingEpoch)
-		return
 	; Completion can arrive after the deadline but before the monitor's tick.
 	; Keep the exact worker/monitor until the original parent budget is admitted.
 	if _Updater_EnforceDownloadDeadline(CompletionTick, true, DeadlineNotifyFn,

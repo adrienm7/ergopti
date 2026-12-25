@@ -811,6 +811,7 @@ InstallSendNoOps()
 #Include unit/updater/ui/test_terminal_failure.ahk
 #Include unit/updater/engine/test_download_failure.ahk
 #Include unit/updater/engine/test_download_completion.ahk
+#Include unit/updater/engine/test_download_watch.ahk
 #Include unit/updater/engine/test_release_install.ahk
 #Include unit/updater/engine/test_release_install_refusals.ahk
 #Include unit/updater/engine/test_release_install_actions.ahk

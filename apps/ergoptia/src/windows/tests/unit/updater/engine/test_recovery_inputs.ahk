@@ -114,7 +114,15 @@ _TRIN_Claims() {
 	AssertFalse(_TRIN_Claimed(Exact, , ""), "the copy to restore is gone")
 	AssertFalse(_TRIN_Claimed(Exact, "empty", "empty"), "two empty files are no driver")
 	AssertFalse(_TRIN_Claimed(Exact, "OLD-GOOD", "OLD-GOOD-"), "the two copies differ")
+	AssertTrue(_TRIN_Claimed(Exact, "1", "1"), "a copy is any number of bytes")
 	AssertEqual("", _Updater_LoadRecoveryDescriptor(A_Temp . "\App.exe"), "an ordinary name has no claim")
+	; A claim laid beside an ordinary file, for an executable without a name.
+	Forged(Folder) {
+		Path := Folder . "\App.exe"
+		FileAppend("text", Path), FileAppend("`n" . Path, Path . ".claim", "UTF-8-RAW")
+		AssertEqual("", _Updater_LoadRecoveryDescriptor(Path), "an ordinary file is no recovery copy, whatever lies beside it")
+	}
+	_TRIN_InFolder(Forged)
 }
 Test("updater recovery: a claim names exactly the executable and its copy", _TRIN_Claims)
 

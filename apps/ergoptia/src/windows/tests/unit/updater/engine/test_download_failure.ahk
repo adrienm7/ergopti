@@ -145,7 +145,7 @@ _TDFA_Publish(Install, Failure, Presented := unset, WithOwner := true) {
 		return Presented is Func ? Presented() : Presented
 	}
 	_UpdaterManagedFailurePresenter := IsSet(Presented) ? Present : 0
-	Install.Log := UpdaterLog_Of(() => Install.Result := _Updater_PublishManagedFailure(Failure, Owner, Reservation.Epoch, "v9.9.9", Observation))
+	Install.Log := UpdaterLog_Of(() => _Updater_PublishManagedFailure(Failure, Owner, Reservation.Epoch, "v9.9.9", Observation))
 	Install.Owner := Owner
 	return Install.Boxes.Length ? Install.Boxes[1] : Install.Phases.Length ? Install.Phases[1] : ""
 }
@@ -204,14 +204,10 @@ _TDFA_Overtaken() {
 		After(Change) => UpdaterDoubles_With([[_Updater_EndDownloadTransaction, (Args*) => (Done := Real(Args*), Change(), Done)]],
 			() => _TDFA_Publish(Install, Download))
 		AssertEqual("", After(() => _UpdaterSelfUpdateEpoch += 1))
-		AssertEqual(false, Install.Result)
 		AssertFalse(Install.Owner["terminal"], "an overtaken install cannot be tried again")
 		AssertEqual("", After(() => _UpdaterPauseGeneration += 1), "a pause ends the consent to retry")
-		AssertEqual(false, Install.Result)
 		AssertEqual("", After(() => _UpdaterInstallObserverEpoch += 1))
-		AssertEqual(false, Install.Result)
 		AssertEqual("", UpdaterDoubles_With([[_Updater_EndDownloadTransaction, (*) => false]], () => _TDFA_Publish(Install, Download)))
-		AssertEqual(false, Install.Result)
 	}
 }
 Test("updater download failure: an overtaken download tells nothing", _TDFA_Overtaken)
