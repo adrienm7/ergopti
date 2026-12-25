@@ -966,6 +966,60 @@
 			"reason": "two files never share a URL"
 		},
 		{
+			"file": "build/check-elf-glibc-ceiling.cjs",
+			"line": 55,
+			"column": 69,
+			"mutator": "StringLiteral",
+			"source": "const GLIBC_GROUP = JSON.parse(fs.readFileSync(RECIPIENT_LIBRARIES, 'utf8')).groups.find(",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "build/check-elf-glibc-ceiling.cjs",
+			"line": 99,
+			"column": 32,
+			"mutator": "Regex",
+			"source": "const fileMatch = line.match(/File: (\\S+)\\s+Cnt: \\d+/);",
+			"replacement": "/File: (\\S+)\\s+Cnt: \\d/",
+			"reason": "only the file name group is read, and both patterns capture it"
+		},
+		{
+			"file": "build/check-elf-glibc-ceiling.cjs",
+			"line": 120,
+			"column": 6,
+			"mutator": "ConditionalExpression",
+			"source": "if (name === 'GLIBC_PRIVATE') return true;",
+			"replacement": "false",
+			"reason": "the name then fails the version pattern and its prefix gives the same answer"
+		},
+		{
+			"file": "build/check-elf-glibc-ceiling.cjs",
+			"line": 120,
+			"column": 15,
+			"mutator": "StringLiteral",
+			"source": "if (name === 'GLIBC_PRIVATE') return true;",
+			"replacement": "\"\"",
+			"reason": "the name then fails the version pattern and its prefix gives the same answer"
+		},
+		{
+			"file": "build/check-elf-glibc-ceiling.cjs",
+			"line": 128,
+			"column": 22,
+			"mutator": "EqualityOperator",
+			"source": "for (let index = 0; index < 3; index++) {",
+			"replacement": "index <= 3",
+			"reason": "a fourth part is undefined on both sides"
+		},
+		{
+			"file": "build/check-elf-glibc-ceiling.cjs",
+			"line": 130,
+			"column": 40,
+			"mutator": "EqualityOperator",
+			"source": "if (version[index] !== bound) return version[index] > bound;",
+			"replacement": "version[index] >= bound",
+			"reason": "the two numbers differ on this line"
+		},
+		{
 			"file": "build/check-elf-needed-closure.cjs",
 			"line": 95,
 			"column": 39,
@@ -1000,6 +1054,60 @@
 			"source": "const data = JSON.parse(fs.readFileSync(RECIPIENT_LIBRARIES, 'utf8'));",
 			"replacement": "\"\"",
 			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "build/copy-tracked-tree.cjs",
+			"line": 17,
+			"column": 20,
+			"mutator": "ArrayDeclaration",
+			"source": "const exclusions = [];",
+			"replacement": "[\"Stryker was here\"]",
+			"reason": "no tracked path equals or starts with the placeholder"
+		},
+		{
+			"file": "build/copy-tracked-tree.cjs",
+			"line": 41,
+			"column": 47,
+			"mutator": "StringLiteral",
+			"source": "JSON.parse(fs.readFileSync(groupsManifest, 'utf8')).exclude",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "build/copy-tracked-tree.cjs",
+			"line": 43,
+			"column": 4,
+			"mutator": "ArrayDeclaration",
+			"source": ": [];",
+			"replacement": "[\"Stryker was here\"]",
+			"reason": "without a manifest the groups are never read"
+		},
+		{
+			"file": "build/copy-tracked-tree.cjs",
+			"line": 76,
+			"column": 6,
+			"mutator": "ConditionalExpression",
+			"source": "if (directories.has(directory)) return;",
+			"replacement": "false",
+			"reason": "a directory verified again gives the same verdict"
+		},
+		{
+			"file": "build/copy-tracked-tree.cjs",
+			"line": 77,
+			"column": 6,
+			"mutator": "ConditionalExpression",
+			"source": "if (directory !== root && directory !== destinationOwner)",
+			"replacement": "true",
+			"reason": "the destination is strictly inside its owner, which the walk up reaches first"
+		},
+		{
+			"file": "build/copy-tracked-tree.cjs",
+			"line": 135,
+			"column": 2,
+			"mutator": "AssignmentOperator",
+			"source": "copied += 1;",
+			"replacement": "copied -= 1",
+			"reason": "the count is only tested for zero, which a countdown also leaves only when nothing was copied"
 		},
 		{
 			"file": "build/gen-keyboard-web-layers.cjs",
@@ -1972,6 +2080,87 @@
 			"source": "'utf8'",
 			"replacement": "\"\"",
 			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "dev/bench-ahk-startup.cjs",
+			"line": 65,
+			"column": 71,
+			"mutator": "StringLiteral",
+			"source": "pathsFile: path.join(fixture, ...AppDirs.segments('config.windows', 'windows', 'paths_file')),",
+			"replacement": "\"\"",
+			"reason": "every system but linux has the same folder name"
+		},
+		{
+			"file": "dev/bench-ahk-startup.cjs",
+			"line": 66,
+			"column": 66,
+			"mutator": "StringLiteral",
+			"source": "logDir: path.join(fixture, ...AppDirs.segments('logs.windows', 'windows'))",
+			"replacement": "\"\"",
+			"reason": "every system but linux has the same folder name"
+		},
+		{
+			"file": "dev/bench-ahk-startup.cjs",
+			"line": 204,
+			"column": 9,
+			"mutator": "ConditionalExpression",
+			"source": "if (graph === 'full') fs.rmSync(variantDir, { recursive: true, force: true });",
+			"replacement": "true",
+			"reason": "the variant folder is written again before the next boot that wants it"
+		},
+		{
+			"file": "dev/bench-ahk-startup.cjs",
+			"line": 223,
+			"column": 20,
+			"mutator": "EqualityOperator",
+			"source": "for (let i = 0; i + 1 < usable.length; i += 2) {",
+			"replacement": "i + 1 <= usable.length",
+			"reason": "the pairs step by two over an even count"
+		},
+		{
+			"file": "dev/bench-ahk-startup.cjs",
+			"line": 247,
+			"column": 7,
+			"mutator": "ConditionalExpression",
+			"source": "if (wrappers.prepare) fs.rmSync(wrappers.prepare, { force: true });",
+			"replacement": "false",
+			"reason": "the copy that holds the wrapper is deleted next"
+		},
+		{
+			"file": "dev/bench-ahk-startup.cjs",
+			"line": 247,
+			"column": 53,
+			"mutator": "ObjectLiteral",
+			"source": "if (wrappers.prepare) fs.rmSync(wrappers.prepare, { force: true });",
+			"replacement": "{}",
+			"reason": "the copy that holds the wrapper is deleted next"
+		},
+		{
+			"file": "dev/bench-ahk-startup.cjs",
+			"line": 247,
+			"column": 62,
+			"mutator": "BooleanLiteral",
+			"source": "if (wrappers.prepare) fs.rmSync(wrappers.prepare, { force: true });",
+			"replacement": "false",
+			"reason": "the copy that holds the wrapper is deleted next"
+		},
+		{
+			"file": "dev/bench-ahk-startup.cjs",
+			"line": 321,
+			"column": 12,
+			"mutator": "ConditionalExpression",
+			"source": "warmup: sample === 'prepare' || sample < warmup,",
+			"replacement": "false",
+			"reason": "the record of the preparation boot is never used"
+		},
+		{
+			"file": "dev/bench-ahk-startup.cjs",
+			"line": 321,
+			"column": 23,
+			"mutator": "StringLiteral",
+			"source": "warmup: sample === 'prepare' || sample < warmup,",
+			"replacement": "\"\"",
+			"reason": "the record of the preparation boot is never used"
 		},
 		{
 			"file": "dev/coordinator/backport-mount-edits.cjs",
