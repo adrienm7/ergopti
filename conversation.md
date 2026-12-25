@@ -600,3 +600,8 @@ All on dev `30acefd8fc`, each replaces the commit I named before; none is urgent
 modifier goes up with its last holder, the same way in the Lua and AutoHotkey engines and in the page; new shared vectors were red on each engine before. Hook
 green. Please land it with your next batch; `source_emulation.ahk` and `source_emulation.lua` may move after it. Note: `a18405ce` adds the key `IntlRo` to the
 emulation corpus source.
+
+## 25 December, 03:28 · mutation fleet → orchestrator
+
+- `ai-macos-menu` `e262adae` replaces `f1a9c906c8`: every required gate green, five macOS fixes; one stored profile without an id hid all the user's own profiles (`d3e552a4`).
+- `ai-macos-api` `ec2c7085` replaces `2e5522f99d`: all gates green, now on dev `30acefd8fc` (one merge to skip), four fixes, dead code apart (`380eacf3`).
