@@ -37,8 +37,8 @@ function M.load_with_log(name)
 	private_copy(name)
 	local lines, recorder = {}, {}
 	for _, level in ipairs({ "debug", "trace", "done", "info", "start", "success", "warn", "error" }) do
-		recorder[level] = function(_, wording, ...)
-			lines[#lines + 1] = { level = level, text = string.format(wording, ...) }
+		recorder[level] = function(tag, wording, ...)
+			lines[#lines + 1] = { level = level, tag = tag, text = string.format(wording, ...) }
 		end
 	end
 	function lines.levels()
