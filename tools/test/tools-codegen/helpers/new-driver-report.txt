@@ -1,0 +1,55 @@
+
+Generating driver scaffold: mine (lang=lua)
+Ports found:  2
+Domain specs: 1
+
+  Created  mine/adapters/
+  Created  mine/infra/
+  Created  mine/modules/
+  Created  mine/platform/
+  Created  mine/ui/
+  Created  mine/data/
+  Created  mine/_generated/
+  Created  mine/tests/
+  Created  mine/core/
+  Created  mine/settings/
+  Created  mine/menu/
+  Created  mine/tray/
+  Created  mine/ai/
+  Created  mine/apps/
+  Created  mine/clipboard/
+  Created  mine/diagnostics/
+  Created  mine/gestures/
+  Created  mine/hotstrings/
+  Created  mine/onboarding/
+  Created  mine/keyboard/
+  Created  mine/layouts/
+  Created  mine/metrics/
+  Created  mine/shortcuts/
+  Created  mine/tap_hold/
+  Created  mine/updater/
+  Created  mine/adapters/clock.lua  (Clock)
+  Created  mine/adapters/keyboard_hook.lua  (KeyboardHook)
+  Created  mine/README.md
+  Created  mine/adapters/README.md
+
+Done. Next steps:
+─────────────────────────────────────────────────────────────────
+  [ ] Implement each adapter stub in apps/ergoptia/src/mine/adapters/
+      (2 files — one per port contract in _shared/core/ports/)
+
+  [ ] Satisfy the domain specs listed in apps/ergoptia/src/_shared/core/text/data/domain/
+      (1 specs: Alpha)
+
+  [ ] Add driver entry-point under apps/ergoptia/src/mine/
+      (e.g. a main .lua file equivalent to linux/ergopti_hotstrings.lua)
+
+  [ ] Add tests under apps/ergoptia/src/mine/tests/
+
+  [ ] Run: npm run test:port-compliance
+      to verify every adapter satisfies its contract
+
+  [ ] Update apps/ergoptia/src/mine/README.md with real documentation
+
+  [ ] Update apps/ergoptia/src/mine/adapters/README.md status column
+─────────────────────────────────────────────────────────────────
