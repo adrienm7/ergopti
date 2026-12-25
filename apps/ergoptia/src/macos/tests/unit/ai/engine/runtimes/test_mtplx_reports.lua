@@ -128,6 +128,21 @@ helpers.describe("MTPLX figures", function()
 			local parse = world.Mtplx.parse_progress
 			helpers.assert_eq((parse('{"event":"progress","size_bytes":1,"total_bytes":1}')), 100)
 			helpers.assert_eq((parse('{"event":"progress","size_bytes":3,"total_bytes":2}')), 100)
+			helpers.assert_eq((parse('{"event":"progress","size_bytes":995,"total_bytes":1000}')), 99)
+		end)
+	end)
+
+	helpers.it("ask nothing of a port one of its own servers holds", function()
+		Fixture.with(function(world)
+			installed(world)
+			world.Mtplx.start(REPO)
+			local before = #world.host.probed
+			world.Mtplx.start(REPO)
+			local port = world.Mtplx.config().port_range.first
+			helpers.assert_true(#world.host.probed > before)
+			for index = before + 1, #world.host.probed do
+				helpers.assert_contains(world.host.probed[index], ":" .. (port + 1) .. "/")
+			end
 		end)
 	end)
 
