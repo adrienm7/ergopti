@@ -33,7 +33,12 @@ class ClockCalls {
 		return !Refused
 	}
 	static GetProcessTimes(Items, Refused) => ClockCalls.Times(Items, Refused)
-	static GetThreadTimes(Items, Refused) => ClockCalls.Times(Items, Refused)
+	; The four times share one buffer, each in its own eight bytes.
+	static GetThreadTimes(Items, Refused) {
+		loop 3
+			FakeWindows.Say("+" . (Items[A_Index + 2] - Items[2].Ptr))
+		return ClockCalls.Times(Items, Refused)
+	}
 	static GetSystemTimePreciseAsFileTime(Items, Refused) => NumPut("Int64", 0x100000003 + 10000 * 20000000 + 9999, Items[1])
 	; PROCESS_MEMORY_COUNTERS_EX: its own size, the faults, then sizes in bytes at 8, 16 and 72.
 	static Memory(Items, Refused) {
