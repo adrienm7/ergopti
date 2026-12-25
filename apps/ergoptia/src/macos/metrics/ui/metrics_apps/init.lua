@@ -877,10 +877,7 @@ end
 --- @return boolean focused False when either window cannot be read yet.
 local function holds_focus(win)
 	if not win then return false end
-	local ok, focused = pcall(function()
-		local front = hs.window.focusedWindow()
-		return front ~= nil and front:id() == win:id()
-	end)
+	local ok, focused = pcall(OwnWindow.is_window_focused, win)
 	return ok and focused == true
 end
 
