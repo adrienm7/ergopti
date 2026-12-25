@@ -190,6 +190,17 @@ final class Bottom {
 		throw new IllegalArgumentException("kind " + kind);
 	}
 
+	static boolean has(String id) {
+		int i = index(id);
+		return i >= 0 && KINDS[i] >= 0;
+	}
+
+	/** The name of a key in the row, or null for those the layout writes. */
+	static String id(int kind) {
+		for (int i = 0; i < KINDS.length; i++) if (KINDS[i] == kind) return IDS[i];
+		return null;
+	}
+
 	static int kind(String id) {
 		return KINDS[index(id)];
 	}

@@ -52,12 +52,13 @@ public final class Reglages
 		STYLE = 7,
 		TYPING = 8,
 		GESTURES = 9,
-		HOTSTRINGS = 10,
-		SUGGESTIONS = 11,
-		CLIPS = 12,
-		VOICE = 13,
-		BACKUP = 14,
-		PRIVACY = 15;
+		LAYERS = 10,
+		HOTSTRINGS = 11,
+		SUGGESTIONS = 12,
+		CLIPS = 13,
+		VOICE = 14,
+		BACKUP = 15,
+		PRIVACY = 16;
 	static final String[] PAGES = {
 		"Disposition",
 		"Format et rangées",
@@ -69,6 +70,7 @@ public final class Reglages
 		"Style des touches",
 		"Frappe",
 		"Gestes",
+		"Touches selon la couche",
 		"Hotstrings",
 		"Suggestions",
 		"Presse-papiers et captures",
@@ -87,6 +89,7 @@ public final class Reglages
 		Icons.TYPE,
 		Icons.SHIFT,
 		Icons.MOVES,
+		Icons.LAYERS,
 		Icons.BOLT,
 		Icons.SPARK,
 		Icons.CLIPS,
@@ -292,6 +295,9 @@ public final class Reglages
 			case GESTURES:
 				gestures();
 				break;
+			case LAYERS:
+				layers();
+				break;
 			case HOTSTRINGS:
 				hotstrings();
 				break;
@@ -402,6 +408,7 @@ public final class Reglages
 		ui.menu("Écriture");
 		entry(TYPING, "Majuscule, appui long, corrections");
 		entry(GESTURES, Gestes.any(prefs) ? "À deux et trois doigts" : "Aucun");
+		entry(LAYERS, "Avec Majuscule ou AltGr");
 		entry(HOTSTRINGS, families + " familles actives, " + own + (own > 1 ? " personnelles" : " personnelle"));
 		entry(SUGGESTIONS, prefs.getInt("tips", 3) == 0 ? "Désactivées" : "Mots et hotstrings");
 		ui.menu("Outils");
@@ -1316,18 +1323,69 @@ public final class Reglages
 		);
 	}
 
-	private void gesture(final int fingers, final int move) {
-		final String now = Gestes.action(prefs, fingers, Gestes.MOVES[move]),
-			key = Gestes.key(fingers, Gestes.MOVES[move]);
+	/** What the keys that write nothing do once Shift or AltGr was pressed. */
+	private void layers() {
+		ui.note(
+			"Avec Majuscule, Effacer devient Supprimer, et la touche montre son nouveau signe. " +
+				"La couche reste ouverte tant que rien n’est écrit : on peut supprimer plusieurs fois de suite."
+		);
+		String[] usual = Gestes.NAMES.clone();
+		usual[0] = "Comme d’habitude";
+		String[][] sets = {
+			{ Layers.SHIFT, "Avec Majuscule" },
+			{ Layers.ALT, "Avec AltGr" },
+		};
+		for (String[] s : sets) {
+			ui.card(s[1]);
+			for (String[] k : Layers.KEYS) {
+				String now = Layers.action(prefs, s[0], k[0]);
+				action(
+					Bottom.name(k[0]),
+					now.equals(Gestes.NONE) ? usual[0] : Gestes.name(now),
+					usual,
+					now,
+					Layers.key(s[0], k[0])
+				);
+			}
+		}
+		ui.card("Quand");
+		ui.toggle(
+			"Aussi quand Majuscule est verrouillée",
+			"Désactivé, Effacer corrige encore une faute de frappe en capitales",
+			Layers.LOCKED,
+			false
+		);
+		ui.note("La majuscule automatique d’un début de phrase ne change aucune touche.");
+		ui.button(
+			"Remettre d’origine",
+			false,
+			new Act() {
+				void run() {
+					SharedPreferences.Editor e = prefs.edit().remove(Layers.LOCKED);
+					for (String[] k : Layers.KEYS) e.remove(Layers.key(Layers.SHIFT, k[0])).remove(Layers.key(Layers.ALT, k[0]));
+					e.apply();
+					show(page);
+				}
+			}
+		);
+	}
+
+	private void gesture(int fingers, int move) {
+		String now = Gestes.action(prefs, fingers, Gestes.MOVES[move]);
+		action(Gestes.MOVE_NAMES[move], Gestes.name(now), Gestes.NAMES, now, Gestes.key(fingers, Gestes.MOVES[move]));
+	}
+
+	/** A line that chooses one of the actions, or a text of the user's own. */
+	private void action(final String title, String shown, final String[] names, final String now, final String key) {
 		ui.link(
-			Gestes.MOVE_NAMES[move],
+			title,
 			"",
-			Gestes.name(now),
+			shown,
 			new Act() {
 				void run() {
 					ui.pick(
-						Gestes.MOVE_NAMES[move],
-						Gestes.NAMES,
+						title,
+						names,
 						now.startsWith(Bottom.TEXT + "=") ? Gestes.IDS.length - 1 : Arrays.asList(Gestes.IDS).indexOf(now),
 						new DialogInterface.OnClickListener() {
 							public void onClick(DialogInterface d, int i) {
@@ -1344,16 +1402,16 @@ public final class Reglages
 		);
 	}
 
-	/** Asks for the text a gesture writes. */
+	/** Asks for the text an action writes. */
 	private void written(final String key, String now) {
 		LinearLayout v = new LinearLayout(this);
 		v.setOrientation(LinearLayout.VERTICAL);
 		v.setPadding(ui.px(20), ui.px(8), ui.px(20), 0);
 		ui.begin(v);
-		final EditText t = ui.field("Texte écrit par le geste", true);
+		final EditText t = ui.field("Texte à écrire", true);
 		if (now.startsWith(Bottom.TEXT + "=")) t.setText(now.substring(Bottom.TEXT.length() + 1));
 		new AlertDialog.Builder(this)
-			.setTitle("Texte du geste")
+			.setTitle("Texte à écrire")
 			.setView(v)
 			.setNegativeButton("Annuler", null)
 			.setPositiveButton(

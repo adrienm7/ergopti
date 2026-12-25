@@ -29,7 +29,7 @@ const ANDROID = repoPaths.abs('ergoptia.android');
 const OUT = path.join(ANDROID, 'out');
 const SOURCES = path.join('src', 'keyboard');
 const PLATFORM = process.env.ANDROID_JAR || '/usr/lib/android-sdk/platforms/android-23/android.jar';
-const VERSION = JSON.parse(fs.readFileSync(path.join(ANDROID, 'version.json'), 'utf8'));
+const VERSION = JSON.parse(fs.readFileSync(path.join(ANDROID, 'data', 'release.json'), 'utf8'));
 
 const LOGO = repoPaths.abs('site_img', 'logo', 'logo_simple_square.svg');
 const ANDROID_XML = 'xmlns:android="http://schemas.android.com/apk/res/android"';

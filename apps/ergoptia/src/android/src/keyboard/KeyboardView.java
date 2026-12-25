@@ -266,6 +266,8 @@ final class KeyboardView extends View {
 					? ", bloquée"
 					: ", active";
 		if (k.kind == Board.TEXT && k.label != null) return k.label.isEmpty() ? k.code : k.label;
+		String other = instead(k);
+		if (other != null) return Gestes.name(other);
 		if (k.kind != Board.CHAR && k.kind != Board.TEXT) return Bottom.named(k.kind) + on;
 		String v = value(k, level()),
 			s = layout.show(v);
@@ -277,7 +279,9 @@ final class KeyboardView extends View {
 
 	/** Presses a key without a finger on it. */
 	private void press(Board.Key k) {
-		if (repeats(k.kind)) again(k.kind);
+		String other = instead(k);
+		if (other != null) layered(other);
+		else if (repeats(k.kind)) again(k.kind);
 		else {
 			Finger f = new Finger();
 			f.key = k;
@@ -323,7 +327,48 @@ final class KeyboardView extends View {
 				a |= f.key.kind == Board.ALT;
 			}
 		if (shift == 1 && !s) shift = 0;
+		byHand &= shift > 0;
 		if (alt == 1 && !a) alt = 0;
+	}
+
+	/** Whether the user asked for the capitals, rather than the start of a sentence. */
+	boolean byHand;
+
+	boolean held() {
+		return byHand && shift == 1;
+	}
+
+	/** What a key does instead of its usual work on the current layer, or null. */
+	private String instead(Board.Key k) {
+		if (still || dead != null || (shift == 0 && alt == 0)) return null;
+		String id = Bottom.id(k.kind);
+		if (id == null) return null;
+		String a = Gestes.NONE;
+		if (alt > 0) a = Layers.action(prefs(), Layers.ALT, id);
+		else if (held() || (shift == 2 && prefs().getBoolean(Layers.LOCKED, false))) a = Layers.action(
+			prefs(),
+			Layers.SHIFT,
+			id
+		);
+		return a.equals(Gestes.NONE) ? null : a;
+	}
+
+	/** Does an action of the layer, which stays open until something is written. */
+	private void layered(String action) {
+		int s = shift,
+			a = alt;
+		boolean by = byHand;
+		for (Finger f : fingers.values()) if (f.inside) f.typed++;
+		if (Layers.ends(action)) {
+			used();
+			host.act(action);
+		} else {
+			host.act(action);
+			shift = s;
+			alt = a;
+			byHand = by;
+		}
+		invalidate();
 	}
 
 	/** Whether a finger is keeping a layer open. */
@@ -496,7 +541,10 @@ final class KeyboardView extends View {
 			box(k, r);
 			boolean hit = false;
 			for (Finger f : fingers.values()) hit |= f.key == k && !f.done;
-			String v = value(k, lv);
+			String v = value(k, lv),
+				other = instead(k);
+			// A key that changes with the layer takes the sign of what it does there.
+			int kind = other == null ? k.kind : Layers.kind(other);
 			boolean isDead = Layout.isDead(v);
 			boolean on =
 				(k.kind == Board.VOICE && listening) ||
@@ -568,8 +616,8 @@ final class KeyboardView extends View {
 				ink,
 				false
 			);
-			else if (k.kind == Board.WORD || k.kind == Board.DELETE_WORD) {
-				boolean left = k.kind == Board.WORD;
+			else if (kind == Board.WORD || kind == Board.DELETE_WORD) {
+				boolean left = kind == Board.WORD;
 				float size = Math.min(w, Math.min(r.height() * .5f, 24 * dp));
 				String sign = wordSign.equals("double")
 					? left
@@ -601,7 +649,7 @@ final class KeyboardView extends View {
 				if (wordSign.equals("letters")) text(c, "ab", x + (left ? 1.5f : -1.5f) * dp, y, 11 * dp, w, ink, true);
 			} else Icons.draw(
 				c,
-				icon(k.kind),
+				kind < 0 ? Layers.icon(other) : icon(kind),
 				x,
 				y,
 				Math.min(w, Math.min(r.height() * (k.h < 1 ? .8f : .5f), 24 * dp)),
@@ -998,13 +1046,29 @@ final class KeyboardView extends View {
 			if (kind == Board.SHIFT) {
 				f.y = shift;
 				shift = 1;
+				byHand = true;
 			} else {
 				f.y = alt;
 				alt = 1;
 			}
 			return;
 		}
-		if (repeats(kind)) {
+		final String other = instead(f.key);
+		if (other != null) {
+			f.done = true;
+			layered(other);
+			if (Layers.repeats(other)) {
+				repeat = new Runnable() {
+					int n;
+
+					public void run() {
+						layered(other);
+						hand.postDelayed(this, ++n > 12 ? 35 : 75);
+					}
+				};
+				hand.postDelayed(repeat, 400);
+			}
+		} else if (repeats(kind)) {
 			f.done = true;
 			again(kind);
 			repeat = new Runnable() {
@@ -1261,6 +1325,7 @@ final class KeyboardView extends View {
 			case Board.SHIFT:
 				shift = shift == 0 ? 1 : shift == 1 && t - shiftAt < 400 ? 2 : 0;
 				shiftAt = t;
+				byHand = shift > 0;
 				break;
 			case Board.ALT:
 				alt = alt == 0 ? 1 : alt == 1 && t - altAt < 400 ? 2 : 0;

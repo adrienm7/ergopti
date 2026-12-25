@@ -45,6 +45,12 @@ final class Gestes {
 		"hands",
 		"settings",
 		"hide",
+		"newline",
+		"backtab",
+		"selectleft",
+		"selectright",
+		"selectup",
+		"selectdown",
 		Bottom.TEXT,
 	};
 	static final String[] NAMES = {
@@ -78,6 +84,12 @@ final class Gestes {
 		"Deux mains ou fusionné",
 		"Réglages du clavier",
 		"Fermer le clavier",
+		"Aller à la ligne",
+		"Champ précédent",
+		"Sélectionner à gauche",
+		"Sélectionner à droite",
+		"Sélectionner vers le haut",
+		"Sélectionner vers le bas",
 		"Écrire un texte…",
 	};
 	static final int FEWEST = 2,

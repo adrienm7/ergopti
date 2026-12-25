@@ -1491,4 +1491,85 @@ public class KeyboardTest {
 		shot(fr, "x");
 		eq("bonjour");
 	}
+
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-notnight-480dpi")
+	public void layers() throws Exception {
+		start(1170);
+		// The capital of a sentence came by itself: Backspace stays Backspace.
+		k.value("a");
+		k.value(".");
+		k.value(" ");
+		Assert.assertEquals(1, v.shift);
+		tap(Board.BACK, null);
+		eq("a.");
+
+		SharedPreferences p = Store.prefs(k);
+		p.edit().putBoolean("caps", false).commit();
+		ShadowLooper.idleMainLooper();
+		lay();
+		k.f.e.replace(0, k.f.e.length(), "un deux trois");
+		Selection.setSelection(k.f.e, 2);
+		v.shift = 0;
+		tap(Board.SHIFT, null);
+		shot(fr, "layer_shift");
+		tap(Board.BACK, null);
+		tap(Board.BACK, null);
+		eq("uneux trois");
+		Assert.assertEquals("the layer waits for a letter", 1, v.shift);
+		tap(Board.WORD, null);
+		eq("un trois");
+		tap(0, "KeyA");
+		Assert.assertEquals(0, v.shift);
+		Assert.assertTrue(Character.isUpperCase(k.f.e.charAt(2)));
+		tap(Board.BACK, null);
+		eq("un trois");
+
+		// Locked, Backspace corrects what is typed in capitals, unless the user wants the layer there too.
+		v.shift = 2;
+		tap(Board.BACK, null);
+		eq("u trois");
+		p.edit().putBoolean(Layers.LOCKED, true).commit();
+		tap(Board.BACK, null);
+		eq("utrois");
+		Assert.assertEquals(2, v.shift);
+
+		// A key of the user's own choice, then none at all.
+		v.shift = 0;
+		p.edit().putString(Layers.key(Layers.SHIFT, "back"), "text=!").commit();
+		tap(Board.SHIFT, null);
+		tap(Board.BACK, null);
+		eq("u!trois");
+		Assert.assertEquals(0, v.shift);
+		p.edit().putString(Layers.key(Layers.SHIFT, "back"), Gestes.NONE).commit();
+		tap(Board.SHIFT, null);
+		tap(Board.BACK, null);
+		eq("utrois");
+	}
+
+	@Test
+	@Config(qualifiers = "w700dp-h780dp-night-420dpi")
+	public void layersOpen() throws Exception {
+		start(1838);
+		SharedPreferences p = Store.prefs(k);
+		p.edit().putBoolean("caps", false).putString("rowOpen", Bottom.WIDE).commit();
+		ShadowLooper.idleMainLooper();
+		v.shift = 0;
+		lay();
+		tap(Board.SHIFT, null);
+		shot(fr, "layer_shift_open");
+		tap(Board.SHIFT, null);
+		v.shift = 0;
+		tap(Board.ALT, null);
+		shot(fr, "layer_alt_open");
+	}
+
+	@Test
+	public void layerActions() {
+		for (String[] q : Layers.KEYS) {
+			Assert.assertTrue(q[0], Bottom.has(q[0]));
+			for (int i = 1; i < q.length; i++) Assert.assertTrue(q[i], java.util.Arrays.asList(Gestes.IDS).contains(q[i]));
+		}
+		Assert.assertEquals(Gestes.IDS.length, Gestes.NAMES.length);
+	}
 }

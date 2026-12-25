@@ -155,6 +155,7 @@ public class Clavier
 		closeList();
 		view.stop();
 		view.shift = view.alt = 0;
+		view.byHand = false;
 		refresh();
 		fond.live(true);
 		captures.start();
@@ -396,7 +397,9 @@ public class Clavier
 		);
 	}
 
-	/** What a gesture of several fingers does. */
+	private static final int SHIFTED = KeyEvent.META_SHIFT_ON | KeyEvent.META_SHIFT_LEFT_ON;
+
+	/** What a gesture of several fingers, or a key on another layer, does. */
 	@Override
 	public void act(String a) {
 		InputConnection c = getCurrentInputConnection();
@@ -431,7 +434,16 @@ public class Clavier
 		else if (a.equals("lineup") || a.equals("linedown")) {
 			last = null;
 			sendDownUpKeyEvents(a.equals("lineup") ? KeyEvent.KEYCODE_DPAD_UP : KeyEvent.KEYCODE_DPAD_DOWN);
-		} else if (a.equals("redo")) {
+		} else if (a.equals("newline")) {
+			last = null;
+			c.commitText("\n", 1);
+			done();
+		} else if (a.equals("backtab")) go(KeyEvent.KEYCODE_TAB, SHIFTED);
+		else if (a.equals("selectleft")) go(KeyEvent.KEYCODE_DPAD_LEFT, SHIFTED);
+		else if (a.equals("selectright")) go(KeyEvent.KEYCODE_DPAD_RIGHT, SHIFTED);
+		else if (a.equals("selectup")) go(KeyEvent.KEYCODE_DPAD_UP, SHIFTED);
+		else if (a.equals("selectdown")) go(KeyEvent.KEYCODE_DPAD_DOWN, SHIFTED);
+		else if (a.equals("redo")) {
 			last = null;
 			c.performContextMenuAction(android.R.id.redo);
 		} else if (a.equals("cut")) {
@@ -795,7 +807,8 @@ public class Clavier
 	}
 
 	private void auto() {
-		if (view.shift == 2 || view.dead != null || view.kept()) return;
+		// A Shift the user pressed waits for its letter, wherever the cursor goes.
+		if (view.shift == 2 || view.held() || view.dead != null || view.kept()) return;
 		InputConnection c = getCurrentInputConnection();
 		EditorInfo a = getCurrentInputEditorInfo();
 		boolean up =
