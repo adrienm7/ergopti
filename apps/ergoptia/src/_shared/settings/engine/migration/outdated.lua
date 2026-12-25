@@ -196,9 +196,8 @@ function M.collect_reports(collect)
 	local scan = {}
 	_scans[#_scans + 1] = scan
 	local ok, err = xpcall(collect, debug.traceback)
-	for index = #_scans, 1, -1 do
-		if _scans[index] == scan then table.remove(_scans, index) end
-	end
+	-- Collections nest and each removes its own before it returns: ours is last.
+	table.remove(_scans)
 	if not ok then error(err, 0) end
 	return scan
 end

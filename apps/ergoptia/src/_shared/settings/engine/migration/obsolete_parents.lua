@@ -5,23 +5,19 @@ local M = {}
 local Codec = require("core.text.engine.toml_codec")
 local KeyPath = require("core.text.engine.toml_codec.key_path")
 local LeafRows = require("core.text.engine.toml_codec.leaf_rows")
+local TableUtil = require("core.text.engine.table_util")
 
 M.SHORTCUT_CONTAINERS = { "keyboard", "tap_keys" }
 
 local function array_length(value, description)
 	assert(type(value) == "table", description .. " must be a dense array")
-	local count = 0
-	for key in next, value do
-		assert(type(key) == "number" and key >= 1 and key % 1 == 0,
-			description .. " must be a dense array")
-		count = count + 1
-	end
+	local count = TableUtil.count(value)
+	-- With every index from 1 to the field count present, no other field can exist.
 	for index = 1, count do assert(rawget(value, index) ~= nil, description .. " must be a dense array") end
 	return count
 end
 
 local function under(path, prefix)
-	if #path < #prefix then return false end
 	for index, segment in ipairs(prefix) do if path[index] ~= segment then return false end end
 	return true
 end
@@ -53,7 +49,7 @@ function M.preserve(content, updates, namespaces)
 	assert(type(content) == "string", "obsolete parent admission requires exact source bytes")
 	local count = array_length(updates, "obsolete parent operations")
 	local document, shapes = Codec.decode_with_shapes(content)
-	assert(type(document) == "table" and type(shapes) == "table", "obsolete parent source is malformed")
+	assert(type(document) == "table", "obsolete parent source is malformed")
 	local obsolete = {}
 	for index = 1, array_length(namespaces, "obsolete parent namespaces") do
 		local path = namespaces[index]

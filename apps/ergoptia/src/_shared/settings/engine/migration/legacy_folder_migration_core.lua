@@ -378,7 +378,6 @@ local function parse_assignment(line)
 		key, after, kind = read_string(line, at)
 		if not key then return nil end
 		key_text = line:sub(at, after - 1)
-		if kind == nil then return nil end
 	end
 	local spacing = line:match("^%s*=%s*", after)
 	if not spacing then return nil end
@@ -421,7 +420,8 @@ function M.rewrite_paths_text(text, rewrites)
 	local changed = false
 	local out = text:gsub("([^\n]*)", function(line)
 		local parts = parse_assignment(line)
-		if not parts then return line end
+		-- Answering nothing keeps the line as it is.
+		if not parts then return end
 		for _, rule in ipairs(rewrites) do
 			if rule.key == parts.key then
 				local new = rebased(parts.value, rule)
@@ -429,10 +429,9 @@ function M.rewrite_paths_text(text, rewrites)
 					changed = true
 					return parts.indent .. parts.key_text .. parts.spacing .. spell_string(new, parts.kind) .. parts.rest
 				end
-				if new then return line end
+				if new then return end
 			end
 		end
-		return line
 	end)
 	return changed and out or nil
 end

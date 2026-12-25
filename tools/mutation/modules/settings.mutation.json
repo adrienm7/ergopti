@@ -375,6 +375,139 @@
 			"original": "\"error\"",
 			"replacement": "\"\"",
 			"reason": "Every consumer of this read tests the status only against ok and absent. Tried: the migration corpus and virtual boots, identical output."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/legacy_folder_migration_core.lua",
+			"source": "if NativePath.basename(folder) == renamed.to then folder = NativePath.dirname(folder) or \"\" end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A folder without a parent is the bare new name; neither text is the old name. Tried: old and mutated module side by side over hand-written paths files, reports and previews; identical output."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/legacy_folder_migration_core.lua",
+			"source": "local close = line:find(\"'\", at + 1, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A quote is not pattern magic. Tried: old and mutated module side by side over hand-written paths files, reports and previews; identical output."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/legacy_folder_migration_core.lua",
+			"source": "if char == '\"' then return table.concat(parts), index + 1, \"basic\" end",
+			"original": "\"basic\"",
+			"replacement": "\"\"",
+			"reason": "The kind is only compared with \"literal\". Tried: old and mutated module side by side over hand-written paths files, reports and previews; identical output."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/legacy_folder_rows.lua",
+			"source": "if holder.from_dir then held = M.same_folder(NativePath.dirname(entry.from) or \"\", holder.from_dir) end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Report entries are absolute paths, which always have a parent. Tried: old and mutated module side by side over hand-written paths files, reports and previews; identical output."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/legacy_folder_rows.lua",
+			"source": "if reopen_folder(report, NativePath.dirname(entry.from) or \"\", ports) then",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Report entries are absolute paths, which always have a parent. Tried: old and mutated module side by side over hand-written paths files, reports and previews; identical output."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/unused_keys.lua",
+			"source": "if not ok or type(decoded) ~= \"table\" or protected_root(receipt.root) then return false end",
+			"original": "not ok or type(decoded) ~= \"table\" or protected_root(receipt.root)",
+			"replacement": "false",
+			"reason": "A receipt is issued only for an unprotected root of a source that decoded, and its source is compared before this runs. Tried: old and mutated module side by side over hand-written paths files, reports and previews; identical output."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/unused_keys.lua",
+			"source": "if not ok or type(decoded) ~= \"table\" or protected_root(receipt.root) then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A receipt is issued only for an unprotected root of a source that decoded, and its source is compared before this runs. Tried: old and mutated module side by side over hand-written paths files, reports and previews; identical output."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/unused_keys.lua",
+			"source": "if not ok or type(decoded) ~= \"table\" or protected_root(receipt.root) then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "A receipt is issued only for an unprotected root of a source that decoded, and its source is compared before this runs. Tried: old and mutated module side by side over hand-written paths files, reports and previews; identical output."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/unused_keys.lua",
+			"source": "local at = text:find(placeholder, cursor, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A placeholder is {n}, and braces around digits are literal at the start of a pattern. Tried: old and mutated module side by side over hand-written paths files, reports and previews; identical output."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/unused_keys.lua",
+			"source": "for index = 1, #path - 1 do",
+			"original": "-",
+			"replacement": "+",
+			"reason": "The extra steps fill entries past the ones read: indexing by a nil segment yields nil. Tried: old and mutated module side by side over hand-written paths files, reports and previews; identical output."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/unused_keys.lua",
+			"source": "if #ordinary > 0 then",
+			"original": "#ordinary > 0",
+			"replacement": "true",
+			"reason": "Removing an empty list cuts nothing and returns the same text. Tried: old and mutated module side by side over hand-written paths files, reports and previews; identical output."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/unused_keys.lua",
+			"source": "if #ordinary > 0 then",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Removing an empty list cuts nothing and returns the same text. Tried: old and mutated module side by side over hand-written paths files, reports and previews; identical output."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/unused_keys.lua",
+			"source": "if #remaining > 0 then",
+			"original": "#remaining > 0",
+			"replacement": "true",
+			"reason": "Removing an empty list cuts nothing and returns the same text. Tried: old and mutated module side by side over hand-written paths files, reports and previews; identical output."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/unused_keys.lua",
+			"source": "if #remaining > 0 then",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Removing an empty list cuts nothing and returns the same text. Tried: old and mutated module side by side over hand-written paths files, reports and previews; identical output."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/unused_keys.lua",
+			"source": "if #others > 0 then",
+			"original": "#others > 0",
+			"replacement": "true",
+			"reason": "Removing an empty list cuts nothing and returns the same text. Tried: old and mutated module side by side over hand-written paths files, reports and previews; identical output."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/unused_keys.lua",
+			"source": "if #others > 0 then",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Removing an empty list cuts nothing and returns the same text. Tried: old and mutated module side by side over hand-written paths files, reports and previews; identical output."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/unused_keys.lua",
+			"source": "if decoded == nil then",
+			"original": "decoded == nil",
+			"replacement": "true",
+			"reason": "The decoded source is a cache; decoding it again gives the same value. Tried: old and mutated module side by side over hand-written paths files, reports and previews; identical output."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/unused_keys.lua",
+			"source": "local lead = text:sub(1, 3) == BOM and BOM or \"\"",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Only a record of the first line could carry the mark, and such a root record is never addressable. Tried: old and mutated module side by side over hand-written paths files, reports and previews; identical output."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/unused_keys.lua",
+			"source": "local lead = text:sub(1, 3) == BOM and BOM or \"\"",
+			"original": "3",
+			"replacement": "4",
+			"reason": "Only a record of the first line could carry the mark, and such a root record is never addressable. Tried: old and mutated module side by side over hand-written paths files, reports and previews; identical output."
 		}
 	]
 }
