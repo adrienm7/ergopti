@@ -1153,7 +1153,6 @@ function M.predict(context, output_context, override, automatic)
 	--- reports the generation, then offers the candidates (or types the first).
 	local function finish_answered()
 		_predicting = false
-		meta.loading = false
 		if _observers.generation then
 			local reported = tokens.prompt ~= nil and {
 				prompt_tokens = tokens.prompt, completion_tokens = tokens.completion,
@@ -1182,7 +1181,6 @@ function M.predict(context, output_context, override, automatic)
 	--- Ends the request after its last call failed: what arrived stays on offer.
 	local function finish_failed()
 		_predicting = false
-		meta.loading = false
 		if #candidates > 0 then publish() else clear_offer() end
 	end
 
@@ -1204,12 +1202,13 @@ function M.predict(context, output_context, override, automatic)
 			variant = request_index + 1,
 		}, now)[1]
 		if verdict.action == "defer" then
+			-- Only a request's first call is ever held (RequestPlan.debounce), so
+			-- giving it up leaves no candidate to keep on offer.
 			local timers_closed = _debounce.drain_retired()
 			if not request_current(false) then return end
 			if not timers_closed then
 				_predicting = false
-				meta.loading = false
-				if #candidates > 0 then publish() else clear_offer() end
+				clear_offer()
 				return
 			end
 			local timer, cancel_timer, fired_early
@@ -1231,10 +1230,8 @@ function M.predict(context, output_context, override, automatic)
 				if _rate_timer then _debounce.retire(_rate_timer) end
 				_rate_timer = nil
 				_predicting = false
-				meta.loading = false
 				Logger.error(LOG, "Prediction could not be paced: timer unavailable.")
-				-- The variants already received stay on offer.
-				if #candidates > 0 then publish() else clear_offer() end
+				clear_offer()
 			end
 			return
 		end
@@ -1379,7 +1376,6 @@ function M.predict(context, output_context, override, automatic)
 					return
 				end
 				_predicting = false
-				meta.loading = false
 				if #candidates > 0 then publish() else clear_offer() end
 				return
 			end
@@ -1425,7 +1421,6 @@ function M.predict(context, output_context, override, automatic)
 		if dispatched == false and not terminal_seen and dispatch_index == request_index and request_current(false) then
 			_inflight_backend = nil
 			_predicting = false
-			meta.loading = false
 			Logger.warn(LOG, "Prediction could not be dispatched: backend unavailable.")
 			if not request_current(false) then return end
 			if #candidates > 0 then publish() else clear_offer() end

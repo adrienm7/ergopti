@@ -35,6 +35,7 @@ return {
 	"tests.unit.ai.engine.prediction.engine_input.test_engine_a_context",
 	"tests.unit.ai.engine.prediction.engine_input.test_engine_a_init",
 	"tests.unit.ai.engine.prediction.engine_input.test_engine_a_inline",
+	"tests.unit.ai.engine.prediction.engine_input.test_engine_a_kept_variants",
 	"tests.unit.ai.engine.prediction.engine_input.test_engine_a_live",
 	"tests.unit.ai.engine.prediction.engine_input.test_engine_a_manual",
 	"tests.unit.ai.engine.prediction.engine_input.test_engine_a_model_offer",
