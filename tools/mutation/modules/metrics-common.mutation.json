@@ -693,6 +693,20 @@
 			"original": "<",
 			"replacement": "<=",
 			"reason": "Counter names are unique keys, so no two compared entries are equal."
+		},
+		{
+			"file": "{metrics}/src/common/perf/hotpath_segments.lua",
+			"source": "withheld[name] = (withheld[name] or 0) + 1",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A withheld occurrence follows an admitted one, which left a count for the segment."
+		},
+		{
+			"file": "{metrics}/src/common/perf/hotpath_segments.lua",
+			"source": "if depth > 0 and starts[depth] == started_ms then child_ms, reports = pop() end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "With no frame open there is no stamp at depth zero, which equals no start stamp."
 		}
 	]
 }

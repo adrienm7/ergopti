@@ -41,6 +41,38 @@ local function gate_cases()
 		helpers.assert_eq({ admit("a", 9999) }, { false, 0 })
 		helpers.assert_eq({ admit("a", 10000) }, { true, 2 })
 		helpers.assert_eq({ admit("a", 20000) }, { true, 0 })
+		helpers.assert_eq({ admit("b", 50000) }, { true, 0 })
+		helpers.assert_eq({ admit("b", 60000) }, { true, 0 })
+	end)
+
+	helpers.it("(metrics-perf) declares each driver\x27s segments", function()
+		local names = {
+			linux = { "hotstring.expand", "hotstring.match", "input.char", "input.dispatch", "keystats.ingest",
+				"output.uinput_write", "taphold.process" },
+			macos = { "hotstring.expand", "hotstring.match", "keydown", "preview.rebuild", "tooltip.show_predictions" },
+		}
+		for driver, expected in pairs(names) do
+			local found = {}
+			for name, segment in pairs(Segments.for_driver(driver)) do
+				helpers.assert_eq(segment.name, name)
+				helpers.assert_true(Segments.is_declared(name), name)
+				found[#found + 1] = name
+			end
+			table.sort(found)
+			helpers.assert_eq(found, expected, driver)
+		end
+		helpers.assert_eq(Segments.is_declared("nope"), false)
+	end)
+
+	helpers.it("(metrics-perf) writes one line per slow segment and window", function()
+		helpers.assert_eq(Segments.SLOW_LINE,
+			"Slow %s: %.2f ms own, %.2f ms total, parent %s (%d similar since the last line).")
+		local lines = {}
+		local report = Segments.new_slow_reporter(function(...) lines[#lines + 1] = { ... } end)
+		local one = { segment = "keydown", own_ms = 6, total_ms = 9, parent = "none" }
+		for _, at in ipairs({ 0, 1, 10001 }) do report(one, at) end
+		helpers.assert_eq(lines, { { Segments.SLOW_LINE, "keydown", 6, 9, "none", 0 },
+			{ Segments.SLOW_LINE, "keydown", 6, 9, "none", 1 } })
 	end)
 
 	helpers.it("(metrics-perf) needs a positive default threshold and its ports", function()
@@ -76,6 +108,15 @@ local function nesting_cases()
 		helpers.assert_eq({ tracker.close("quiet", quiet, 20) }, { 19, 9, false })
 		helpers.assert_eq({ tracker.close("outer", outer, 30) }, { 30, 20, true })
 		helpers.assert_eq(reports, { { "inner", "outer", 10, 10 }, { "outer", "none", 30, 20 } })
+	end)
+
+	helpers.it("(metrics-perf) takes a child from its parent, slow only past its limit", function()
+		local tracker, reports = nesting({ outer = 20, inner = 10 })
+		local outer = tracker.open(0)
+		local inner = tracker.open(5)
+		helpers.assert_eq({ tracker.close("inner", inner, 15) }, { 10, 10, false })
+		helpers.assert_eq({ tracker.close("outer", outer, 30) }, { 30, 20, false })
+		helpers.assert_eq(reports, {})
 	end)
 
 	helpers.it("(metrics-perf) keeps every report waiting under transparent frames", function()
