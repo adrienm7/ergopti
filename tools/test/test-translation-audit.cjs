@@ -143,7 +143,7 @@ try {
 	const extra = Object.fromEntries(dead.map((key) => [key, 'text']));
 	plantCheckout(extra, ['dead.a']);
 	plant(lintFile('locale-identical-to-english-allowlist.json'), '["dead.b"]');
-	plant(repoPaths.abs('tools', 'ci', 'windows-exe-av-sites.json'), '["dead.c"]');
+	plant(repoPaths.abs('tools.ci', 'windows-exe-av-sites.json'), '["dead.c"]');
 	plant(tool('big.json'), `"dead.d"${' '.repeat(3e6)}`);
 	plant(tool('tests/a.py'), '"dead.e"');
 	plant(tool('notes.md'), '"dead.f"');
