@@ -16,5 +16,20 @@
 			"tests": ["{ergoptia.macos}/tests/unit/**/*.lua"]
 		}
 	],
-	"equivalents": []
+	"equivalents": [
+		{
+			"file": "{ai.package}/src/common/engine/api/base_url.lua",
+			"source": "if authority:find(\"@\", 1, true) then return nil, \"base URL must not contain userinfo\" end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "'@' has no special meaning in a Lua pattern, so the plain and pattern searches find the same character."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/entry_names.lua",
+			"source": "return (rest:match(\"^[^/?#]*\") or \"\"):lower()",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The anchored pattern accepts an empty match, so match always returns a string and the fallback is never taken."
+		}
+	]
 }
