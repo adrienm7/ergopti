@@ -42,13 +42,13 @@ global _HSE_LongerIndex := ""
 ; ==================================
 ; ==================================
 
-; Every registered trigger, lower-cased, between line feeds: no trigger holds one.
+; Every registered trigger, lower-cased, each before a line feed: no trigger holds one.
 ; @returns {Object} {Generation, Text, Starts, Specs, Found}
 _HSE_LongerIndexCurrent() {
 	global _HSE_LongerIndex, HSE_RegistryByLastChar, HSE_RegistryGeneration
 	if IsObject(_HSE_LongerIndex) and _HSE_LongerIndex.Generation == HSE_RegistryGeneration
 		return _HSE_LongerIndex
-	Text := "`n", Starts := [], Specs := []
+	Text := "", Starts := [], Specs := []
 	for _, Bucket in HSE_RegistryByLastChar {
 		for _, Spec in Bucket {
 			Starts.Push(StrLen(Text) + 1), Specs.Push(Spec)
@@ -337,7 +337,7 @@ HSE_LongerNote(Spec, Covered, BufferBefore, BoundaryBefore, Effect, Letters := "
 	if !IsObject(Letters) and IsObject(Record) and Record.After == BufferBefore {
 		; Something fired on the shorter one's text: only the screen changed.
 		Left := StrLen(Record.Shown) - Effect.DeleteFromEnd
-		Record.Shown := (Left > 0 ? SubStr(Record.Shown, 1, Left) : "") . Effect.InsertedText
+		Record.Shown := SubStr(Record.Shown, 1, Max(0, Left)) . Effect.InsertedText
 		Record.Stable += Min(Left, 0), Record.After := HSE_Buffer
 		HSE_LongerRecord := Record
 		return

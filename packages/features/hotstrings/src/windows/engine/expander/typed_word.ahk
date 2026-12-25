@@ -114,7 +114,7 @@ class TypedWordMemory {
 
 	; Follows a Backspace the buffer was too short for.
 	Backspace() {
-		if (this.Kept == "" || this.Caret == "elsewhere")
+		if (this.Caret == "elsewhere")
 			return
 		if (this.Caret == "here") {
 			this.Kept := SubStr(this.Kept, 1, StrLen(this.Kept) - _TextTailCodeUnits(this.Kept, 1))
@@ -149,7 +149,7 @@ class TypedWordMemory {
 	; @returns {String} The last word typed, "" when there is none.
 	Find(Text, Cut, TypedMs) {
 		Found := Text != "" && this.IsLive(TypedMs) ? CaretWord_Last(this.Joined(Text, Cut), Cut) : 0
-		if (!Found && this.Kept != "" && this.IsLive(this.TypedMs))
+		if (!Found && this.IsLive(this.TypedMs))
 			Found := CaretWord_Last(this.Kept, false)
 		return Found && Found.Length <= this.MaxChars ? Found.Word : ""
 	}
@@ -185,7 +185,8 @@ TypedWord_Leave(Caret) {
 	global _TypedWordMemory, TypedWordTick, TypedWordField, TypedWordConfirmed, TypedWordWithheld
 	if (TypedWordField == "off")
 		return
-	Text := Caret == "gone" ? "" : _TypedWord_PublicText(&Cut)
+	if (Caret != "gone")
+		Text := _TypedWord_PublicText(&Cut)
 	if (Caret == "gone")
 		_TypedWordMemory.Leave("", true, "unsure", 0)
 	else if (Caret == "word_deleted")

@@ -144,8 +144,7 @@ InsertionPolicyPlan(Rule, Parts, Typable := 0) {
 	Steps := []
 	Pending := ""
 	Flush() {
-		if (Pending != "")
-			_InsertionPolicyAppendRun(Steps, Rule, Pending, Typable)
+		_InsertionPolicyAppendRun(Steps, Rule, Pending, Typable)
 		Pending := ""
 	}
 	for Part in Parts {
@@ -214,7 +213,7 @@ InsertionPolicyPartsOfSend(Payload) {
 	Size := StrLen(Payload)
 	while (Index <= Size) {
 		Char := SubStr(Payload, Index, 1)
-		if InStr("^!+#~", Char, true)
+		if InStr("^!+#~", Char)
 			return 0
 		if (Char != "{") {
 			Text .= Char
@@ -222,7 +221,7 @@ InsertionPolicyPartsOfSend(Payload) {
 			continue
 		}
 		; "{}}" is the one group whose name is the closing brace.
-		Close := InStr(Payload, "}", true, Index + 2)
+		Close := InStr(Payload, "}", , Index + 2)
 		if !Close
 			return 0
 		Group := SubStr(Payload, Index + 1, Close - Index - 1)

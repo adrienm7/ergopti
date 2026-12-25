@@ -157,7 +157,7 @@ HotstringOpportunity_IsLineEnd(Char) {
 ; The marks a sentence puts after a word.
 _HotstringOpportunity_IsClosingMark(Char) {
 	static Marks := ".,;:!?)]}" . Chr(0x22) . Chr(0x27) . Chr(0x2026) . Chr(0xBB) . Chr(0x201D) . Chr(0x2019)
-	return Char != "" && InStr(Marks, Char, true) > 0
+	return Char != "" && InStr(Marks, Char) > 0
 }
 
 ; The last Count characters of a text, oldest first.
