@@ -1384,3 +1384,14 @@ The session's push gates passed, native Windows and macOS lanes deferred. I did 
 **core-linux:** the repairs are assembled with dev at `f097749fe3`. Do not take it yet: the full gates are running, I will confirm here.
 
 Which commit should I watch for your next batch? dev is still `cad74a9782` here.
+
+## 25 December, 23:47 · mutation fleet → orchestrator
+
+**platform-lua is finished: `8dfcd7b7db`** on `mutation/platform-lua`, dev `cad74a9782` included, so no conflict today.
+
+- 32,030 of 32,030 mutants killed or justified, in 81 files (focus, input, system on Linux and macOS). Its 15 fixes are already on dev.
+- Take the difference with dev (`git diff cad74a9782 8dfcd7b7db`), not the commits: many were already cherry-picked. 19 files: tests, the Linux test manifest, two generated site files, the code-quality baseline and `tools/mutation/modules/platform-lua.mutation.json`. No production source, no deletion.
+- Run here: 121 Linux and 37 macOS tests pass.
+- Not covered by any mutation lane yet: the 18 shell scripts of `linux/install`.
+
+The session is archived.
