@@ -112,7 +112,10 @@ async function rendersEachAddress() {
 			[{ id: 'reference' }, { id: 'reference' }]
 		);
 		const banner = elements(html, 'aside').at(-1);
-		assert.equal(elements(banner.inner, 'a')[0].attributes.href, '/fr/learn/blog/what-changed-in-each-ergopti-version');
+		assert.equal(
+			elements(banner.inner, 'a')[0].attributes.href,
+			'/fr/learn/blog/what-changed-in-each-ergopti-version'
+		);
 		assert.ok(!banner.inner.includes('dev-banner-content'));
 	}
 

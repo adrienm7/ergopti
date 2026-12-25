@@ -96,11 +96,7 @@ test('the former feature and installation pages load only their own summaries', 
 test('every page is prerendered and the documents ship no script', async () => {
 	assert.equal((await loadSite('routes/+layout.js')).prerender, true);
 	assert.equal((await loadSite('routes/(site)/+layout.js')).csr, false);
-	for (const page of [
-		'accessibilite',
-		'lab',
-		'ergopti/presentation'
-	])
+	for (const page of ['accessibilite', 'lab', 'ergopti/presentation'])
 		assert.deepEqual({ ...(await loadSite(`routes/${page}/+page.js`)) }, { prerender: true }, page);
 });
 
