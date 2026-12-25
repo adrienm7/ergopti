@@ -160,6 +160,15 @@ local function holds_cases()
 	end)
 end
 
+--- A stage whose row is gone: the check must answer, never raise.
+local function lost_row_cases()
+	helpers.it("(ledger-rewrite-edge) refuses a staged statement that lost its row", function()
+		for _, staged in ipairs({ "COMMIT;", ";", "-- cut;" }) do
+			helpers.assert_eq(Rewrite.holds(row(), staged, cipher()), false, staged)
+		end
+	end)
+end
+
 --- The other conversion: one column of one table.
 local function replace_cases()
 	local head = "INSERT OR IGNORE INTO events_system (device_id, id, metadata_json)"
@@ -288,6 +297,7 @@ function M.register(test_helpers)
 		boundary_cases()
 		conversion_cases()
 		holds_cases()
+		lost_row_cases()
 		replace_cases()
 		step_cases()
 		setup_cases()
