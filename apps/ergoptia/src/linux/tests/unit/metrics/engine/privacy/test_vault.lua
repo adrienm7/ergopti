@@ -165,6 +165,28 @@ helpers.describe("metrics vault and a key store that answers late (Linux ports)"
 		Shell.run("rm -rf -- " .. Shell.quote(folder))
 	end)
 
+	helpers.it("(vault-no-keyring-prompt) makes no keyring unasked, and gives a person time to choose its password", function()
+		local folder, store = temporary_folder(), fake_store(false)
+		store.probe_lock_async = function(_, on_answer) on_answer("none", "this session has no default keyring yet") end
+		local deadlines, put = {}, store.store_async
+		store.store_async = function(id, token, timeout_ms, on_answer)
+			deadlines[#deadlines + 1] = timeout_ms
+			return put(id, token, timeout_ms, on_answer)
+		end
+		local Vault, cipher = fresh(store, folder)
+		helpers.assert_eq(open(Vault, folder, cipher), "absent")
+		local code, reason = create(Vault)
+		helpers.assert_nil(code)
+		helpers.assert_eq(reason, "this session has no default keyring yet")
+		helpers.assert_eq(#deadlines, 0, "storing would open a password window that takes the focus")
+		local ready
+		Vault.provision(function(ok) ready = ok end, true)
+		helpers.assert_eq(ready, true, "a person who asked may make the keyring")
+		helpers.assert_true(deadlines[1] > require("core.timing.engine.timings").ms("keystats", "vault_store_timeout_ms"),
+			"typing a new password takes longer than a silent store")
+		Shell.run("rm -rf -- " .. Shell.quote(folder))
+	end)
+
 	helpers.it("refuses a second open in one process", function()
 		local folder = temporary_folder()
 		local Vault, cipher = fresh(fake_store(false), folder)
