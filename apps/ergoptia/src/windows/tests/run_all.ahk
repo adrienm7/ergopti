@@ -794,6 +794,8 @@ InstallSendNoOps()
 #Include unit/updater/engine/test_asset_signature_refusals.ahk
 #Include unit/updater/engine/test_asset_signature_transport.ahk
 #Include unit/updater/engine/test_managed_failure.ahk
+#Include unit/updater/engine/test_download_failure.ahk
+#Include unit/updater/engine/test_download_completion.ahk
 #Include unit/updater/engine/test_release_install.ahk
 #Include unit/updater/engine/test_config_restore_custody.ahk
 #Include unit/core/lifecycle/engine/shutdown/test_uninstall.ahk
