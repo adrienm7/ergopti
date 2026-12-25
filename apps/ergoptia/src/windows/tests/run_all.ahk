@@ -1137,6 +1137,7 @@ _LLM_Deps_State := "ready"
 #Include unit/ai/navigation/test_accept_claim_dispatch.ahk
 #Include unit/ai/navigation/test_accept_completion.ahk
 #Include unit/ai/navigation/test_pointer_watch_ownership.ahk
+#Include unit/ai/prediction/bridge/test_bridge_edges.ahk
 #Include unit/shortcuts/engine/test_accented_shortcuts.ahk
 #Include unit/layouts/engine/composer/test_keylayout_emulation.ahk
 #Include unit/layouts/engine/registry/test_emulation_hotkeys.ahk
