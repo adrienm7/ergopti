@@ -2,12 +2,12 @@
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
 		"files": 4191,
-		"total": 18444,
-		"complex_function": 3165,
+		"total": 18437,
+		"complex_function": 3162,
 		"dead_export": 861,
 		"long_function": 4941,
-		"duplicate_block": 3365,
-		"long_file": 5794,
+		"duplicate_block": 3363,
+		"long_file": 5792,
 		"import_cycle": 318
 	},
 	"files": {
@@ -5511,8 +5511,8 @@
 			"long_function": 1
 		},
 		"apps/ergoptia/src/macos/core/fs/adapters/file_system.lua": {
-			"complex_function": 19,
-			"long_file": 22,
+			"complex_function": 17,
+			"long_file": 21,
 			"long_function": 5
 		},
 		"apps/ergoptia/src/macos/core/fs/adapters/ledger_append.lua": {
@@ -5544,7 +5544,7 @@
 			"complex_function": 1
 		},
 		"apps/ergoptia/src/macos/core/lifecycle/engine/driver_control.lua": {
-			"duplicate_block": 2
+			"duplicate_block": 1
 		},
 		"apps/ergoptia/src/macos/core/lifecycle/engine/launcher_environment.lua": {
 			"complex_function": 1
@@ -5558,7 +5558,7 @@
 		},
 		"apps/ergoptia/src/macos/core/lifecycle/engine/shutdown/termination_coordinator.lua": {
 			"complex_function": 2,
-			"long_file": 6,
+			"long_file": 5,
 			"long_function": 1
 		},
 		"apps/ergoptia/src/macos/core/logger/adapters/log_transport.lua": {
@@ -5632,7 +5632,7 @@
 			"long_function": 1
 		},
 		"apps/ergoptia/src/macos/core/ui/ui/builder.lua": {
-			"complex_function": 5,
+			"complex_function": 4,
 			"duplicate_block": 2,
 			"long_file": 8,
 			"long_function": 3
@@ -5746,7 +5746,7 @@
 		},
 		"apps/ergoptia/src/macos/diagnostics/engine/field_run/field_run.lua": {
 			"complex_function": 4,
-			"duplicate_block": 3,
+			"duplicate_block": 2,
 			"import_cycle": 1,
 			"long_file": 6,
 			"long_function": 2
