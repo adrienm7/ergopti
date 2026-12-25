@@ -26,7 +26,8 @@ const dataValues = {
 	'a.number': 1234,
 	'a.text': 'plain',
 	'a.share': 12,
-	'os.badge': 'beta',
+	'platforms.os.badge': 'beta',
+	'platforms.done.badge': '',
 	'badge.not': 'word',
 	'a.zero': 0
 };
@@ -66,7 +67,8 @@ const fakes = {
 	'./data.server.js': {
 		dataDigits: () => undefined,
 		dataValue: (key) => dataValues[key],
-		isPercentage: (key) => key === 'a.share'
+		isPercentage: (key) => key === 'a.share',
+		requiredValue: (key) => dataValues[key]
 	}
 };
 
@@ -87,7 +89,7 @@ const BODY = [
 	'See [ours](term:layer), [next](article:second), [news](post:beta), [the lab](page:lab),',
 	'[later](term:planned), [web](http://x.test/a), [safe](https://x.test/b) and [here](#http:x).',
 	'',
-	'Values : {{data:a.number}}, {{data:a.text}}, {{data:a.share}}, {{data:os.badge}},',
+	'Values : {{data:a.number}}, {{data:a.text}}, {{data:a.share}}, {{data:platforms.os.badge}}{{data:platforms.done.badge}},',
 	'{{data:badge.not}}, {{data:a.zero}}, {{data:a.none}}.',
 	'',
 	'Said “un” {en:  first  one}  and “deux” {en: second',
@@ -160,7 +162,7 @@ const HTML = (language, nbsp) => {
 		`, <a href="${at('/lab')}">the lab</a>,\n`,
 		'later, <a href="http://x.test/a" rel="external">web</a>, ',
 		'<a href="https://x.test/b" rel="external">safe</a> and <a href="#http:x">here</a>.</p>\n',
-		`<p>Values${nbsp}: n1234, plain, n12${nbsp}%, ${en ? 'In beta' : 'En bêta'},\n`,
+		`<p>Values${nbsp}: n1234, plain, n12${nbsp}%, (${en ? 'In beta' : 'En bêta'}),\n`,
 		`word, n0, <mark>${language}:learn.pending</mark>.</p>\n`,
 		'<p>Said “un” ',
 		quotes(1, 'first'),

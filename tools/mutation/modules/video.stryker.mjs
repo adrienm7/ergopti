@@ -27,7 +27,7 @@ import { strykerPlugins } from './video-presentation-ignorer.mjs';
 
 const TESTS = ['lib', 'components', 'scenes-story', 'scenes-keys', 'scripts', 'prepare', 'audio'];
 
-const SOURCES = `${repoPaths.rel('video')}/src/common`;
+const SOURCES = `${repoPaths.rel('video')}/src/{common,node}`;
 
 /** @type {import('@stryker-mutator/core').PartialStrykerOptions} */
 const config = {
@@ -38,7 +38,11 @@ const config = {
 		).join(' && ')
 	},
 
-	mutate: [`${SOURCES}/**/*.{ts,tsx,mjs}`, `!${SOURCES}/**/*.d.ts`, `!${SOURCES}/styles.ts`],
+	mutate: [
+		`${SOURCES}/**/*.{ts,tsx,mjs}`,
+		`!${SOURCES}/**/*.d.ts`,
+		`!${repoPaths.rel('video')}/src/common/styles.ts`
+	],
 
 	plugins: [fileURLToPath(new URL('./video-presentation-ignorer.mjs', import.meta.url))],
 	ignorers: strykerPlugins.map((plugin) => plugin.name),

@@ -73,6 +73,7 @@ const EXEMPT = new Map([
 	['js-linux-layout-bom-gate', WHOLE],
 	['js-linux-private-runner-output', COPIES],
 	['accepted-advisories', WHOLE],
+	['convention-lint', SPAWNS],
 	['corpus-replayed', WHOLE],
 	['legacy-folder-names', WHOLE],
 	['shipped-av-surface', WHOLE],

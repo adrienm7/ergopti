@@ -96,7 +96,7 @@ for (const [field, value] of Object.entries(renamed.next.products.app.current))
 assert.equal(renamed.next.products.app.current.env_prefix, NEW.toUpperCase());
 assert.equal(renamed.next.products.app.current.slug, NEW.toLowerCase());
 assert.equal(renamed.next.products.app.target.cask, NEW.toLowerCase(), 'the settled name follows');
-assert.throws(() => plan('--name', 'Two Words'), /one capitalised word/);
+assert.throws(() => plan('--name', 'Two Words'), /one capitalized word/);
 
 // Two fields that share a value are renamed together, to one value: a text
 // cannot tell which of them it spells.

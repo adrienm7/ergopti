@@ -75,7 +75,7 @@ function solved(hue, chroma, ratio, grounds) {
 	// Toward black or toward white, whichever these grounds leave more room to.
 	const end = worst('#000000') >= worst('#ffffff') ? 0 : 1;
 	if (worst(oklchToHex(end, 0, hue)) < target)
-		throw new Error(`no colour of hue ${hue} reaches ${target}:1 on ${grounds.join(', ')}`);
+		throw new Error(`no color of hue ${hue} reaches ${target}:1 on ${grounds.join(', ')}`);
 	let far = end;
 	let near = 1 - end;
 	for (let step = 0; step < SOLVE_STEPS; step++) {
