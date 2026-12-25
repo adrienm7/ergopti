@@ -51,6 +51,7 @@ export const ROUTES = Object.freeze({
 	downloadWindows: '/download/windows',
 	downloadMacos: '/download/macos',
 	downloadLinux: '/download/linux',
+	downloadAndroid: '/download/android',
 	developers: '/developers',
 	docs: '/docs',
 	accessibility: '/accessibility',
@@ -88,7 +89,8 @@ export const COMPARISONS = Object.freeze({
 export const DOWNLOAD_PAGES = Object.freeze({
 	windows: ROUTES.downloadWindows,
 	macos: ROUTES.downloadMacos,
-	linux: ROUTES.downloadLinux
+	linux: ROUTES.downloadLinux,
+	android: ROUTES.downloadAndroid
 });
 
 /** The folders a route's file has and its address does not: the site's frame, then its languages. */

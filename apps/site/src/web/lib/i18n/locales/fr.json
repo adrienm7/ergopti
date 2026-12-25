@@ -155,7 +155,8 @@
 	"platforms": {
 		"windows": "Windows",
 		"macos": "macOS",
-		"linux": "Linux"
+		"linux": "Linux",
+		"android": "Android"
 	},
 	"nav": {
 		"label": "Principal",
@@ -249,8 +250,8 @@
 			"title": "Ce qui n’existe pas.",
 			"items": {
 				"phone": {
-					"title": "Pas de version pour téléphone",
-					"text": "{@app} fonctionne sur Windows, macOS et Linux uniquement."
+					"title": "Pas de version pour iPhone",
+					"text": "{@app} fonctionne sur Windows, macOS, Linux et Android. Il n’existe pas de version pour iPhone ni pour iPad."
 				},
 				"cloud": {
 					"title": "Ni compte, ni nuage",
@@ -356,7 +357,7 @@
 			"link": "Ce que l’application et ce site font des données"
 		},
 		"download": {
-			"title": "Windows, macOS, Linux.",
+			"title": "Windows, macOS, Linux, Android.",
 			"lead": "Aucun droit d’administrateur nécessaire.",
 			"windows": {
 				"detail": "Un seul programme, sans installateur.",
@@ -374,6 +375,14 @@
 				"detail": "Un .deb, un .rpm, une AppImage… : le bon fichier pour chaque distribution.",
 				"action": "Choisir une distribution",
 				"note": "Pour les processeurs Intel et AMD, sur X11 et Wayland."
+			},
+			"android": {
+				"detail": "Un clavier tactile, dans un fichier APK.",
+				"action": "Télécharger pour Android",
+				"missing": "Pas encore d’APK publié",
+				"unknown": "Voir les fichiers publiés",
+				"note": "Pour Android 8 et suivants. L’application n’est pas sur Google Play : Android demande donc d’en autoriser la source.",
+				"steps": "Étape par étape"
 			},
 			"gaps": {
 				"one": "{count} différence avec les autres systèmes",
@@ -1249,7 +1258,7 @@
 	},
 	"download": {
 		"title": "Télécharger {@app} et la disposition {@layout}",
-		"description": "Télécharger {@app} pour Windows, macOS et Linux, ou installer seulement la disposition de clavier {@layout}, étape par étape sur chaque système.",
+		"description": "Télécharger {@app} pour Windows, macOS, Linux et Android, ou installer seulement la disposition de clavier {@layout}, étape par étape.",
 		"heading": "C’est gratuit.",
 		"lead": "{@app} installe la disposition toute seule. La disposition peut aussi se prendre sans l’application.",
 		"app": {
@@ -1260,6 +1269,7 @@
 			"lead": "Étape par étape sur chaque système. Inutile avec {@app}, qui s’en charge."
 		},
 		"release": "{@app} {version}, {date}",
+		"status": "Cette version est en {status} : des défauts sont à prévoir, et des changements d’une version à l’autre.",
 		"steps": {
 			"windows": [
 				"Télécharger l’installateur et l’ouvrir.",
@@ -1285,10 +1295,11 @@
 			"macos": "Télécharger pour macOS",
 			"linux": "Télécharger pour Linux",
 			"arm": "Voir {@app} pour Linux",
+			"android": "Voir {@app} pour Android{stage}",
 			"phone": "Voir {@app} pour ordinateur",
 			"send": "M’envoyer le lien par e-mail"
 		},
-		"phone": "{@app} fonctionne sur les ordinateurs Windows, macOS et Linux, pas sur les téléphones ni les tablettes.",
+		"phone": "{@app} fonctionne sur les ordinateurs Windows, macOS et Linux, et sur Android. Il n’existe pas de version pour iPhone ni pour iPad.",
 		"systems": {
 			"others": "Les autres systèmes",
 			"layout": "Seulement la disposition {@layout}",
@@ -1363,6 +1374,69 @@
 					"remove": {
 						"title": "Le retirer",
 						"text": "La désinstallation se fait depuis son menu, ou avec le gestionnaire de logiciels. Les réglages restent, sauf s’ils sont effacés à la main."
+					}
+				}
+			},
+			"android": {
+				"title": "Télécharger {@app} pour Android",
+				"description": "Un clavier tactile gratuit pour Android : des centaines de dispositions, des abréviations, un clavier en deux parties et aucun accès à Internet.",
+				"heading": "{@app} pour Android.",
+				"lead": "Un clavier tactile avec sa propre disposition et ses abréviations.",
+				"steps": [
+					"Télécharger le fichier APK sur le téléphone, puis l’ouvrir.",
+					"Android demande si le navigateur peut installer des applications : l’autoriser, puis choisir « Installer ».",
+					"Ouvrir {@app} et appuyer sur ses deux boutons, dans l’ordre. Le premier active le clavier, le second le choisit."
+				],
+				"features": {
+					"kicker": "Ce qu’il fait",
+					"title": "Le même clavier, sur un écran tactile.",
+					"items": {
+						"layouts": {
+							"title": "La disposition voulue",
+							"text": "Plus de {count} dispositions au choix, dont {@layout}."
+						},
+						"hotstrings": {
+							"title": "Les abréviations",
+							"text": "Quelques lettres deviennent un mot ou une phrase, comme sur un ordinateur."
+						},
+						"split": {
+							"title": "En deux parties",
+							"text": "Sur un téléphone pliable ou une tablette, chaque pouce a sa moitié du clavier."
+						},
+						"shapes": {
+							"title": "Huit formes",
+							"text": "Huit façons de ranger les touches, selon les mains."
+						},
+						"themes": {
+							"title": "Des thèmes",
+							"text": "Plusieurs apparences au choix."
+						},
+						"copied": {
+							"title": "Les textes copiés",
+							"text": "Les textes copiés restent à portée de main, prêts à être collés de nouveau."
+						},
+						"dictation": {
+							"title": "La dictée",
+							"text": "Parler remplace la frappe quand c’est plus pratique."
+						},
+						"private": {
+							"title": "Aucune permission Internet",
+							"text": "L’application ne demande pas à Android l’accès à Internet : elle ne peut donc pas envoyer le texte tapé."
+						}
+					}
+				},
+				"after": {
+					"first": {
+						"title": "Le premier démarrage",
+						"text": "Les textes de l’application sont en français. L’ancien clavier reste disponible dans la liste des claviers d’Android."
+					},
+					"update": {
+						"title": "Les mises à jour",
+						"text": "Sans accès à Internet, l’application ne peut pas annoncer une nouvelle version : le nouveau fichier se prend ici et s’installe par-dessus l’ancien."
+					},
+					"remove": {
+						"title": "Le retirer",
+						"text": "Une fois un autre clavier choisi, l’application se désinstalle comme les autres."
 					}
 				}
 			}
@@ -1487,6 +1561,18 @@
 				"uninstall": {
 					"question": "Comment retirer la disposition ?",
 					"answer": "Cette commande retrouve ce qu’elle a installé et ne retire que cela. Elle demande le mot de passe d’administrateur."
+				},
+				"source_android": {
+					"question": "Android refuse d’installer le fichier",
+					"answer": "Android n’installe que les fichiers des applications autorisées. Le navigateur utilisé s’autorise dans Paramètres, Applications, Accès spécial, Installer des applis inconnues. Ce droit peut être retiré ensuite."
+				},
+				"warning_android": {
+					"question": "Android prévient que le clavier peut collecter ce que je tape",
+					"answer": "Android affiche ce message pour chaque clavier ajouté. {@app} ne demande pas l’accès à Internet, et son code source est public."
+				},
+				"missing_android": {
+					"question": "Le clavier n’apparaît pas",
+					"answer": "Le plus simple est de rouvrir {@app} et d’appuyer de nouveau sur ses deux boutons, dans l’ordre : activer le clavier ne suffit pas, il faut aussi le choisir."
 				}
 			}
 		},
@@ -2150,7 +2236,7 @@
 			},
 			"systems": {
 				"question": "Sur quels systèmes fonctionne-t-elle ?",
-				"answer": "Windows, macOS et Linux. La plupart des fonctions sont sur les trois. La page de téléchargement liste les différences."
+				"answer": "Windows, macOS et Linux, avec la plupart des fonctions sur les trois, et Android, sous la forme d’un clavier tactile. La page de téléchargement liste les différences."
 			},
 			"price": {
 				"question": "Combien coûte-t-elle ?",

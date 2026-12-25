@@ -14,9 +14,14 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const { stageOf } = require('../../lib/platform-stages.cjs');
+const repoPaths = require('../../lib/repo-paths.cjs');
 const products = require('../../lib/products.cjs');
 
 const APP = products.name('app', 'display');
+const STAGE_WORDS = require(repoPaths.abs('site.learn', 'statuses.json')).en;
+/** The stage of the Android app in the words of the site, empty once stable. */
+const STAGE = STAGE_WORDS[stageOf('android').shown] ?? '';
 const LINUX = 'X11; Linux x86_64; rv:140.0';
 /** The first button of the pages, by what a browser says of its computer. */
 const VISITORS = Object.freeze([
@@ -28,7 +33,12 @@ const VISITORS = Object.freeze([
 	['Macintosh; Intel Mac OS X 10.15; rv:140.0', 'Download for macOS', /download\/macos$/],
 	[LINUX, 'Download for Linux', /download\/linux$/],
 	['X11; Linux aarch64; rv:140.0', `See ${APP} for Linux`, /download\/linux$/],
-	['Android 15; Mobile; rv:140.0', `See ${APP} for computers`, /\/download$/],
+	[
+		'Android 15; Mobile; rv:140.0',
+		`See ${APP} for Android${STAGE && ` (${STAGE})`}`,
+		/download\/android$/
+	],
+	['iPhone; CPU iPhone OS 18_0 like Mac OS X', `See ${APP} for computers`, /\/download$/],
 	['X11; FreeBSD amd64; rv:140.0', `Download ${APP}`, /\/download$/]
 ]);
 const METHODS = '.methods > article';
@@ -111,6 +121,41 @@ async function exerciseDistribution(browser, address) {
 	});
 }
 
+/**
+ * The Android button follows the latest release: its file, or that there is none yet. When
+ * nothing answers it leads to the published files, never to a file that may not exist.
+ */
+async function exerciseAndroid(browser, address, routes) {
+	const name = `${products.name('app', 'asset_stem')}-android.apk`;
+	const href = `https://github.com/adrienm7/ergopti/releases/download/v9.9.9/${name}`;
+	const released = [{ name, size: 2.5e6, browser_download_url: href }];
+	const list = /\/releases\/latest$/;
+	for (const [answer, text, target] of [
+		[{ json: { assets: released } }, 'Download for Android 2.5 MB', href],
+		[
+			{ json: { assets: [{ ...released[0], name: `${name}.sha256` }] } },
+			'No APK published yet',
+			''
+		],
+		[{ status: 403, json: {} }, 'See the published files', list]
+	])
+		await withVisitor(browser, 'Android 15; Mobile; rv:140.0', {}, async (page) => {
+			await page.route('https://api.github.com/**', (route) =>
+				route.fulfill({ ...answer, headers: { 'access-control-allow-origin': '*' } })
+			);
+			for (const route of routes) {
+				await page.goto(address + route, { waitUntil: 'networkidle' });
+				const button = page.locator(`.button[data-files="${name}"]`);
+				assert.equal((await button.textContent()).trim(), text, route);
+				const link = await button.evaluate((element) => element.href);
+				if (target instanceof RegExp) assert.match(link, target);
+				else assert.equal(link, target, `${route}: where « ${text} » leads`);
+				const shown = await page.locator('main').textContent();
+				assert.match(shown, new RegExp(STAGE, 'i'), `${route} states the stage`);
+			}
+		});
+}
+
 /** Without a script the page offers everything, and asks nothing it could not answer. */
 async function exerciseWithoutScript(browser, address) {
 	await withVisitor(browser, LINUX, { javaScriptEnabled: false }, async (page) => {
@@ -134,6 +179,7 @@ async function exerciseSiteDownloads(page, origin, basePath, appRoute) {
 	const address = origin + basePath;
 	await exerciseMainButton(browser, address, ['/', appRoute]);
 	await exerciseDistribution(browser, address);
+	await exerciseAndroid(browser, address, ['/download', '/download/android', appRoute]);
 	await exerciseWithoutScript(browser, address);
 }
 
