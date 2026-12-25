@@ -62,6 +62,7 @@ local function install_services(state)
 	package.loaded["core.fs.engine.paths"] = {
 		shared = function(relative)
 			state.shared_path = relative
+			if state.options.no_shared then return nil end
 			return "/shared/" .. relative
 		end,
 	}
