@@ -13950,7 +13950,7 @@
 			"sections": [
 				{
 					"heading": "Which change needs what",
-					"markdown": "| Change                                         | What it needs                                   |\n| ---------------------------------------------- | ----------------------------------------------- |\n| Add a field a reader may ignore                | Record the shape                                |\n| Remove or rename a field                       | The next version and its migration              |\n| Give a field a new type                        | The next version and its migration              |\n| Change what a value means, its unit or default | The next version and its migration              |\n| Make a field of every record optional          | The next version, unless every reader allows it |\n| Add an entry to a table keyed by data          | Nothing                                         |\n\nThe gate sees fields and types. It cannot see a new meaning, nor a field that\nsome records stopped carrying: those two rows are yours to judge."
+					"markdown": "| Change                                         | What it needs                                   |\n| ---------------------------------------------- | ----------------------------------------------- |\n| Add a field a reader may ignore                | Record the shape                                |\n| Add a field to a `strict` format               | The next version and its migration              |\n| Remove or rename a field                       | The next version and its migration              |\n| Give a field a new type                        | The next version and its migration              |\n| Change what a value means, its unit or default | The next version and its migration              |\n| Make a field of every record optional          | The next version, unless every reader allows it |\n| Add an entry to a table keyed by data          | Nothing                                         |\n\nThe gate sees fields and types. It cannot see a new meaning, nor a field that\nsome records stopped carrying: those two rows are yours to judge."
 				},
 				{
 					"heading": "Steps",
@@ -13959,6 +13959,10 @@
 				{
 					"heading": "Add a format",
 					"markdown": "Add an entry to `manifest/formats.json`, then record it. A file no entry covers\nturns the gate red. Name in `data_keys` the tables whose keys are data (a\nlanguage, an id), so that a new entry is not read as a new field. A file in\nanother tool's format, or only read by the tests, goes under `unversioned` with\nits reason."
+				},
+				{
+					"heading": "The metrics journal",
+					"markdown": "`data.sql` is the journal each device writes and every other one replays. Its\nformat, `metrics-journal`, is the raw tables (`events_*`) of the metrics\npackage's `catalog/common/db/schema.sql`: a row names its columns, and a reader\nrefuses one it does not know. So the format is `strict`, and any new column is a\nnew version. `ledger_version` in `ledger_rows.json` states it for the three\nsystems, and the first line of each ledger carries it.\n\n- A reader asks the header first. It refuses a newer ledger whole, says once in\n  the log to update the app, and reads it from its first byte after the update.\n- The app that owns a ledger does not write in a newer one: after a return to an\n  older app, that device records nothing until the app is updated.\n- A new version keeps the replay of every older one. Before its first row of the\n  new version, the owner writes the new number over the old one in the header.\n  The changed prefix makes every sibling read the ledger again from the start.\n\nThe aggregate tables are computed from the raw ones, so they are no part of the\nformat."
 				},
 				{
 					"heading": "Check",
@@ -52497,9 +52501,9 @@
 		],
 		"tests": {
 			"js_checks": 1111,
-			"windows_ahk_files": 2581,
-			"macos_lua_files": 3875,
-			"linux_lua_files": 2153,
+			"windows_ahk_files": 2582,
+			"macos_lua_files": 3877,
+			"linux_lua_files": 2154,
 			"shared_lua_files": 4
 		}
 	},

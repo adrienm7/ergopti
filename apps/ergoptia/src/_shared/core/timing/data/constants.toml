@@ -2416,6 +2416,12 @@ ledger_rewrite_block_bytes = 65536
 ledger_rewrite_checkpoint_bytes = 4194304
 ledger_rewrite_tail_bytes = 256
 
+# First bytes of a metrics ledger that hold its header line, which states the
+# version a reader asks before anything else.
+# Lua: _shared/metrics/engine/journal/ledger_version.lua.
+# AHK: metrics/engine/journal/ledger_version.ahk.
+ledger_head_bytes = 512
+
 # Longest header a statistics transfer file may have: a few vault lines.
 # Lua: _shared/metrics/engine/transfer/transfer_file.lua.
 transfer_header_bytes = 65536
