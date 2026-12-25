@@ -1,1 +1,58 @@
-[]
+[
+	{
+		"file": "packages/analysis/optimizer/src/common/optimizer_core.js",
+		"source": "if (da === 0 && db === 0) return 0;",
+		"original": "da === 0 && db === 0",
+		"replacement": "false",
+		"reason": "The walk it spares adds up terms that are all multiplied by zero: the change stays 0 either way."
+	},
+	{
+		"file": "packages/analysis/optimizer/src/common/optimizer_core.js",
+		"source": "if (p.options.maxChanges === null) return null;",
+		"original": "p.options.maxChanges === null",
+		"replacement": "false",
+		"reason": "Without a limit no caller asks the tracker: building it costs time and answers nothing."
+	},
+	{
+		"file": "packages/analysis/optimizer/src/common/optimizer_core.js",
+		"source": "if (delta >= 0 || r.next() < Math.exp(delta / r.temperature))",
+		"original": "r.next() < Math.exp(delta / r.temperature)",
+		"replacement": "r.next() <= Math.exp(delta / r.temperature)",
+		"reason": "A draw is a whole number over 2^32 and e^x of a finite loss is no such number: equal only when e^x underflows to 0 and the draw is 0, once in 2^32."
+	},
+	{
+		"file": "packages/analysis/optimizer/src/common/optimizer_core.js",
+		"source": "r.next() < GENETIC_CROSSOVER",
+		"original": "r.next() < GENETIC_CROSSOVER",
+		"replacement": "r.next() <= GENETIC_CROSSOVER",
+		"reason": "A draw is a whole number over 2^32, which 0.7 is not: the two are never equal."
+	},
+	{
+		"file": "packages/analysis/optimizer/src/web/optimizer_page.js",
+		"source": "box.style.maxWidth = `${geometry.keys.reduce((w, key) => Math.max(w, key.x + (key.w || 1)), 0) * KEY_UNIT_MAX}px`;",
+		"original": "key.w || 1",
+		"replacement": "true",
+		"reason": "Only Space is wider than one unit, and its row is never the widest. Tried: the 819 library layouts and QWERTY with one more character on each of 88 keys, on the 11 keyboards."
+	},
+	{
+		"file": "packages/analysis/optimizer/src/web/optimizer_page.js",
+		"source": "else if (text) cells[code] = { base: { kind: 'text', text } };",
+		"original": "'text'",
+		"replacement": "\"\"",
+		"reason": "Keyviz asks a cell whether it is a dead key or a control, and draws any other as text."
+	},
+	{
+		"file": "packages/analysis/optimizer/src/web/optimizer_page.js",
+		"source": "showBest(winner.layout, winner.engineScore, true, true, winner.change);",
+		"original": "true",
+		"replacement": "false",
+		"reason": "« better » only delays the measures of a result that is not final, and this one is. The page gate pins the call as written."
+	},
+	{
+		"file": "packages/analysis/optimizer/src/web/optimizer_page.js",
+		"source": "} catch {",
+		"original": "{ return null; }",
+		"replacement": "{}",
+		"reason": "Both callers only ask whether something was read: nothing and null answer alike."
+	}
+]

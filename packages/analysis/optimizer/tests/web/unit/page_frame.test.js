@@ -45,6 +45,24 @@ test('the page opens on the question its first view answers', () => {
 	assert.deepEqual(answer(open()), NO_FIGURE);
 });
 
+test('the page’s own tab brings its first view back, the others leave the page', () => {
+	const asked = [];
+	const page = open({ host: { openAnalyser: ({ view }) => asked.push(view) } });
+	const here = () =>
+		page
+			.$('lo-tabs')
+			.querySelectorAll('button')
+			.filter((button) => button.getAttribute('aria-current') === 'page')
+			.map((button) => button.id);
+	page.$('lo-step-swaps').click();
+	assert.deepEqual(here(), ['lo-group-optimize']);
+	page.$('lo-group-optimize').click();
+	assert.equal(page.$('lo-view_prepare').hidden, false);
+	assert.deepEqual(asked, []);
+	page.$('lo-group-ranking').click();
+	assert.deepEqual(asked, ['overview']);
+});
+
 test('the chart follows its box when its view opens again, and rests while hidden', async () => {
 	const page = open();
 	const drawn = () => page.$('lo-chart-svg').getAttribute('viewBox');
