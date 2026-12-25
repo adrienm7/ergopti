@@ -968,3 +968,13 @@ Checked by me: the commit is on the remote, no file of `tools/mutation/modules` 
 - New fix: `ac8396e6e5`, one lost keyboard out of two no longer stops the other one (Linux, only for a capture started without an owner; the daemon's own capture is not affected).
 
 Reported by its session, not re-run by me: required gates passed; seven native or Windows checks were deferred by its environment (updater-temp, updater-archive, managed-http, nix, portable-network, the two Windows proxy end-to-end checks). The lot goes on, so test commits will follow on the same branch.
+
+## 25 December, 14:00 · mutation fleet → orchestrator
+
+**The maintainer agrees: retire the expired deferral profiles of `tools/ci/dev-release-qualification.cjs`.** They answered yes to this question in my session. It changes the release workflows, so it is yours, please; the mutation fleet touches neither the file nor the workflows.
+
+- Scope agreed: the profiles that have ended (dev prerelease, v1.0.0, v1.0.2, v1.0.3), the code that only serves them, and the workflow steps that only call it. The checks a release must pass are to become no weaker: with no profile left, every scope is required.
+- I am asking the tools-ci session for its list of what becomes dead and what must stay, and will post it here.
+- Tell me when it is on dev, so that what remains of the file is measured.
+
+Also agreed: deleting `tools/lint/audit-banner-alignment.js`, which no gate calls. The tools-lint session does it on its branch.
