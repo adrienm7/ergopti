@@ -1,0 +1,805 @@
+{
+	"note": "Each was reported by the writer of its line range, then checked against the final survivors. Match on source: line numbers may predate later fixes.",
+	"equivalents": [
+		{
+			"file": "layout_formats.js",
+			"line": 325,
+			"source": "const ortho = { rows: [...letters, [null, null, null, null, null, null]], anchor: [0, 0] };",
+			"original": "[null, null, null, null, null, null]",
+			"replacement": "[]",
+			"reason": "a missing thumb key reads undefined, as falsy as null, and only !code is tested for this board"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 512,
+			"source": "at(15, tab.slice(0, 5), ergodox);",
+			"original": "tab.slice(0, 5)",
+			"replacement": "tab",
+			"reason": "every extra index the longer list writes is overwritten by a later assignment of the same builder"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 518,
+			"source": "at(29, home.slice(0, 10), ergodox);",
+			"original": "home.slice(0, 10)",
+			"replacement": "home",
+			"reason": "every extra index the longer list writes is overwritten by a later assignment of the same builder"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 521,
+			"source": "at(41, bottom.slice(0, 5), ergodox);",
+			"original": "bottom.slice(0, 5)",
+			"replacement": "bottom",
+			"reason": "every extra index the longer list writes is overwritten by a later assignment of the same builder"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 552,
+			"source": "at(25, home.slice(0, 5), matrix);",
+			"original": "home.slice(0, 5)",
+			"replacement": "home",
+			"reason": "every extra index the longer list writes is overwritten by a later assignment of the same builder"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 579,
+			"source": "at(30, home.slice(0, 10), janiso);",
+			"original": "home.slice(0, 10)",
+			"replacement": "home",
+			"reason": "every extra index the longer list writes is overwritten by a later assignment of the same builder"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 639,
+			"source": "matrix: { big: [] },",
+			"original": "[]",
+			"replacement": "[\"Stryker was here\"]",
+			"reason": "big is only asked includes(<number>)"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 640,
+			"source": "ergolinear: { big: [] }",
+			"original": "[]",
+			"replacement": "[\"Stryker was here\"]",
+			"reason": "big is only asked includes(<number>)"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 676,
+			"source": "thumbs: { NonConvert: 67, Convert: 74, KanaMode: 73 },",
+			"original": "{ NonConvert: 67, Convert: 74, KanaMode: 73 }",
+			"replacement": "{}",
+			"reason": "klaErgodoxIndexes already gives these codes the same indexes from KLA_THUMB_BOARDS.ergodox"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 1016,
+			"source": "if (values) error.values = values;",
+			"original": "values",
+			"replacement": "true",
+			"reason": "error.values = undefined reads as absent for every consumer (error.values || {})"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 1055,
+			"source": "return !/end of (JSON|data)|Unterminated/i.test(String(error && error.message));",
+			"original": "error && error.message",
+			"replacement": "error || error.message",
+			"reason": "JSON.parse throws SyntaxError; String(error) only prefixes the name and the regex is unanchored"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 1128,
+			"source": ".replace(/^_+|_+$/g, '');",
+			"original": "/^_+|_+$/g",
+			"replacement": "/^_|_+$/g",
+			"reason": "the previous replace collapses underscore runs into one"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 1128,
+			"source": ".replace(/^_+|_+$/g, '');",
+			"original": "/^_+|_+$/g",
+			"replacement": "/^_+|_$/g",
+			"reason": "the previous replace collapses underscore runs into one"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 1140,
+			"source": "if (!mark) return rules;",
+			"original": "!mark",
+			"replacement": "false",
+			"reason": "without a mark, cell + undefined is never one character, and no such accent is in ACCENT_ALONE"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 1258,
+			"source": "other !== thumb &&",
+			"original": "other !== thumb",
+			"replacement": "true",
+			"reason": "capitalOf(x, x) is false for x not NONE, guaranteed by the earlier return"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 1267,
+			"source": "out.cells.set(thumb.index, [NONE, NONE, NONE, NONE]);",
+			"original": "[NONE, NONE, NONE, NONE]",
+			"replacement": "[]",
+			"reason": "[].every() is true like four NONE, and [] is truthy for the || fallback"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 1274,
+			"source": "if (codes[i]) out.used.add(codes[i]);",
+			"original": "codes[i]",
+			"replacement": "true",
+			"reason": "only adds null to used, which is asked has(<string>)"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 1301,
+			"source": "const legacy = new Set([].concat(...Object.values(KLA_THUMB_CODES)));",
+			"original": "[]",
+			"replacement": "[\"Stryker was here\"]",
+			"reason": "an extra legacy member no key code equals"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 1351,
+			"source": "if (value === undefined || value === null || value === -1 || value === '') return NONE;",
+			"original": "value === undefined || value === null || value === -1",
+			"replacement": "false",
+			"reason": "undefined is neither string nor integer, and -1 and 1 are below 32: cellOf returns NONE through the later branch"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 1351,
+			"source": "if (value === undefined || value === null || value === -1 || value === '') return NONE;",
+			"original": "value === undefined || value === null || value === -1",
+			"replacement": "(value === undefined || value === null) && value === -1",
+			"reason": "undefined is neither string nor integer, and -1 and 1 are below 32: cellOf returns NONE through the later branch"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 1351,
+			"source": "if (value === undefined || value === null || value === -1 || value === '') return NONE;",
+			"original": "value === undefined || value === null",
+			"replacement": "false",
+			"reason": "undefined is neither string nor integer, and -1 and 1 are below 32: cellOf returns NONE through the later branch"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 1351,
+			"source": "if (value === undefined || value === null || value === -1 || value === '') return NONE;",
+			"original": "value === undefined || value === null",
+			"replacement": "value === undefined && value === null",
+			"reason": "undefined is neither string nor integer, and -1 and 1 are below 32: cellOf returns NONE through the later branch"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 1351,
+			"source": "if (value === undefined || value === null || value === -1 || value === '') return NONE;",
+			"original": "value === undefined",
+			"replacement": "false",
+			"reason": "undefined is neither string nor integer, and -1 and 1 are below 32: cellOf returns NONE through the later branch"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 1351,
+			"source": "if (value === undefined || value === null || value === -1 || value === '') return NONE;",
+			"original": "value === null",
+			"replacement": "false",
+			"reason": "undefined is neither string nor integer, and -1 and 1 are below 32: cellOf returns NONE through the later branch"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 1351,
+			"source": "if (value === undefined || value === null || value === -1 || value === '') return NONE;",
+			"original": "value === -1",
+			"replacement": "false",
+			"reason": "undefined is neither string nor integer, and -1 and 1 are below 32: cellOf returns NONE through the later branch"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 1351,
+			"source": "if (value === undefined || value === null || value === -1 || value === '') return NONE;",
+			"original": "-1",
+			"replacement": "+1",
+			"reason": "undefined is neither string nor integer, and -1 and 1 are below 32: cellOf returns NONE through the later branch"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 1380,
+			"source": "board[index] === 'Space' &&",
+			"original": "board[index] === 'Space'",
+			"replacement": "true",
+			"reason": "spaceBar is only read when board[index] is Space"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 1476,
+			"source": "const lines = String(block).replace(/^\\n/, '').split('\\n');",
+			"original": "''",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "only line 0 of the block receives the text and it is never read"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 1517,
+			"source": "if (doc.base !== undefined) read(doc.base, [0, 1], 'odk');",
+			"original": "doc.base !== undefined",
+			"replacement": "true",
+			"reason": "undefined is stringified to one line 0, which the block reader never reads"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 1518,
+			"source": "if (doc.altgr !== undefined) read(doc.altgr, null, [2, 3]);",
+			"original": "doc.altgr !== undefined",
+			"replacement": "true",
+			"reason": "undefined is stringified to one line 0, which the block reader never reads"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 1529,
+			"source": "accents.delete('odk');",
+			"original": "'odk'",
+			"replacement": "\"\"",
+			"reason": "odk kept in accents has no mark and already has a stated space rule: finishAccents changes nothing"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 1577,
+			"source": "if (char === undefined && Array.from(sym).length === 1) char = sym;",
+			"original": "char === undefined",
+			"replacement": "true",
+			"reason": "a one-character keysym matches no KEYSYMS, U or accented form, so char is undefined there"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 1602,
+			"source": "let section = '';",
+			"original": "''",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "before any keyword, section is only compared with keyword names"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 1633,
+			"source": "if (!HEX4.test(words[1] || '')) fail('format_invalid', `DEADKEY ${words[1]}`);",
+			"original": "''",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "both fail HEX4 and the message uses words[1], not the fallback"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 1684,
+			"source": "const one = rows.length === 1 ? Array.from(rows[0].replace(/\\s+/g, '')) : [];",
+			"original": "/\\s+/g",
+			"replacement": "/\\s/g",
+			"reason": "global removal of every whitespace: one-by-one or by runs gives the same string"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 1684,
+			"source": "const one = rows.length === 1 ? Array.from(rows[0].replace(/\\s+/g, '')) : [];",
+			"original": "[]",
+			"replacement": "[\"Stryker was here\"]",
+			"reason": "the array is only compared with length 30; a 1-element array fails it like the empty one"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 1693,
+			"source": "if (!pos || typeof pos !== 'object') fail('format_invalid', `keys ${char}`);",
+			"original": "typeof pos !== 'object'",
+			"replacement": "false",
+			"reason": "on parsed JSON a non-object pos has no integer row/col, so the next line refuses it with the same code and detail"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 1719,
+			"source": "if (char === undefined || char === '' || char === '~' || char === '*') return;",
+			"original": "char === undefined",
+			"replacement": "false",
+			"reason": "char is never undefined: forEach skips holes and the splits yield strings"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 1745,
+			"source": "if (token[0] === '@') return { layer: token.slice(1), token };",
+			"original": "token.slice(1)",
+			"replacement": "token",
+			"reason": "key.layer is only tested against undefined; the report uses token"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 1765,
+			"source": "? row",
+			"original": "row.trim()",
+			"replacement": "row",
+			"reason": "empty words from untrimmed or single-space splits are removed by the /k$/ filter"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 1767,
+			"source": ".split(/\\s+/)",
+			"original": "/\\s+/",
+			"replacement": "/\\s/",
+			"reason": "empty words from untrimmed or single-space splits are removed by the /k$/ filter"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 1769,
+			"source": ": -1",
+			"original": "-1",
+			"replacement": "+1",
+			"reason": "no preset shape holds 1 or -1, so a non-string row never matches either way"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 1836,
+			"source": "if (id === 'main') continue;",
+			"original": "id === 'main'",
+			"replacement": "false",
+			"reason": "replaying main at level 0 puts the same cells and every loss is deduplicated"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 1836,
+			"source": "if (id === 'main') continue;",
+			"original": "'main'",
+			"replacement": "\"\"",
+			"reason": "replaying main at level 0 puts the same cells and every loss is deduplicated"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 1853,
+			"source": "if (json[kind] && typeof json[kind] === 'object')",
+			"original": "typeof json[kind] === 'object'",
+			"replacement": "true",
+			"reason": "a string or number rule table has no object-valued entry, so the inner typeof check reports nothing"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 1868,
+			"source": "line",
+			"original": "line.trim()",
+			"replacement": "line",
+			"reason": "the w !== '' filter removes the empty words this produces"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 1870,
+			"source": ".split(/\\s+/)",
+			"original": "/\\s+/",
+			"replacement": "/\\s/",
+			"reason": "the w !== '' filter removes the empty words this produces"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 1895,
+			"source": "line",
+			"original": "line.trim().split(/\\s+/).filter((w) => w !== '')",
+			"replacement": "line.trim().split(/\\s+/)",
+			"reason": "isGenkey guarantees non-blank lines, so a trimmed split has no empty word (and the filter removes any from an untrimmed one)"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 1895,
+			"source": "line",
+			"original": "line.trim()",
+			"replacement": "line",
+			"reason": "isGenkey guarantees non-blank lines, so a trimmed split has no empty word (and the filter removes any from an untrimmed one)"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 1897,
+			"source": ".split(/\\s+/)",
+			"original": "/\\s+/",
+			"replacement": "/\\s/",
+			"reason": "the w !== '' filter removes the empty words this produces"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 1898,
+			"source": ".filter((w) => w !== '');",
+			"original": "w !== ''",
+			"replacement": "true",
+			"reason": "isGenkey guarantees non-blank lines, so a trimmed split has no empty word (and the filter removes any from an untrimmed one)"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 1898,
+			"source": ".filter((w) => w !== '');",
+			"original": "''",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "isGenkey guarantees non-blank lines, so a trimmed split has no empty word (and the filter removes any from an untrimmed one)"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 2038,
+			"source": "value = decodeURIComponent(value.replace(/\\+/g, ' '));",
+			"original": "' '",
+			"replacement": "\"\"",
+			"reason": "all whitespace is removed right after, so + to space or to nothing is the same"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 2042,
+			"source": "const chars = Array.from(value.replace(/\\s+/g, ''));",
+			"original": "/\\s+/g",
+			"replacement": "/\\s/g",
+			"reason": "global removal of every whitespace: one-by-one or by runs gives the same string"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 2196,
+			"source": "const count = Array.from(lines[0].replace(/\\s+/g, '')).length;",
+			"original": "/\\s+/g",
+			"replacement": "/\\s/g",
+			"reason": "global removal of every whitespace: one-by-one or by runs gives the same string"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 2199,
+			"source": "const words = lines[0].trim().split(/\\s+/).length;",
+			"original": "lines[0].trim()",
+			"replacement": "lines[0]",
+			"reason": "the only non-blank line of an already trimmed text has no outer whitespace"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 2221,
+			"source": "kbe: 'pasted.kbe',",
+			"original": "'pasted.kbe'",
+			"replacement": "\"\"",
+			"reason": "detect already matched the content; read reaches the same reader from the content with an empty name, and that reader ignores the name"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 2223,
+			"source": "klc: 'pasted.klc',",
+			"original": "'pasted.klc'",
+			"replacement": "\"\"",
+			"reason": "detect already matched the content; read reaches the same reader from the content with an empty name, and that reader ignores the name"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 2224,
+			"source": "xkb: 'pasted.xkb',",
+			"original": "'pasted.xkb'",
+			"replacement": "\"\"",
+			"reason": "detect already matched the content; read reaches the same reader from the content with an empty name, and that reader ignores the name"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 2225,
+			"source": "kla: 'pasted.json',",
+			"original": "'pasted.json'",
+			"replacement": "\"\"",
+			"reason": "detect already matched the content; read reaches the same reader from the content with an empty name, and that reader ignores the name"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 2226,
+			"source": "kalamine_json: 'pasted.json',",
+			"original": "'pasted.json'",
+			"replacement": "\"\"",
+			"reason": "detect already matched the content; read reaches the same reader from the content with an empty name, and that reader ignores the name"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 2227,
+			"source": "dof: 'pasted.dof',",
+			"original": "'pasted.dof'",
+			"replacement": "\"\"",
+			"reason": "detect already matched the content; read reaches the same reader from the content with an empty name, and that reader ignores the name"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 2229,
+			"source": "genkey: 'pasted',",
+			"original": "'pasted'",
+			"replacement": "\"\"",
+			"reason": "detect already matched the content; read reaches the same reader from the content with an empty name, and that reader ignores the name"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 2458,
+			"source": "const held = new Set((doc.modifiers || []).filter((m) => m.mode === 'held').map((m) => m.id));",
+			"original": "[]",
+			"replacement": "[\"Stryker was here\"]",
+			"reason": "an added string is not a held modifier"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 2459,
+			"source": "if (held.size === 0) return null;",
+			"original": "held.size === 0",
+			"replacement": "false",
+			"reason": "with no held modifier no custom id passes, so null is returned anyway"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 2478,
+			"source": "const set = hold.slice().sort();",
+			"original": "hold.slice()",
+			"replacement": "hold",
+			"reason": "hold is a fresh array from map"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 2525,
+			"source": "const declared = new Map((doc.modifiers || []).map((m) => [m.id, m]));",
+			"original": "[]",
+			"replacement": "[\"Stryker was here\"]",
+			"reason": "fromSource only goes on when doc.modifiers holds a held modifier"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 2526,
+			"source": "const hand = (code) => String(fingering[code] || '')[0];",
+			"original": "''",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "hand is only compared with r and l; S matches neither"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 2530,
+			"source": "name === ALTGR_MODIFIER && !declared.has(name) ? ['AltRight'] : declared.get(name).keys;",
+			"original": "name === ALTGR_MODIFIER",
+			"replacement": "true",
+			"reason": "every non-AltGr name of a set is a declared held modifier"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 2537,
+			"source": "name === ALTGR_MODIFIER && !declared.has(name)",
+			"original": "name === ALTGR_MODIFIER",
+			"replacement": "true",
+			"reason": "every non-AltGr name of a set is a declared held modifier"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 2574,
+			"source": "const shortcuts = (doc.layers || []).find(",
+			"original": "[]",
+			"replacement": "[\"Stryker was here\"]",
+			"reason": "sourceHoldSets returned non-null, so doc.layers is present"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 2638,
+			"source": "for (const table of doc.magic || [])",
+			"original": "[]",
+			"replacement": "[\"Stryker was here\"]",
+			"reason": "a string entry has no id that the used magic names hold"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 2665,
+			"source": "const entries = (doc.tap_holds || []).filter((entry) => typeof entry.key === 'string');",
+			"original": "[]",
+			"replacement": "[\"Stryker was here\"]",
+			"reason": "the added string has no key and is filtered out"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 2666,
+			"source": "if (entries.length === 0) return layout;",
+			"original": "entries.length === 0",
+			"replacement": "false",
+			"reason": "with no entry tapKeys stays empty and the later check returns the same layout"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 2667,
+			"source": "const hand = (code) => String(fingering[code] || '')[0];",
+			"original": "''",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "hand is only compared with r and l"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 2671,
+			"source": "if (!mapping) return NONE;",
+			"original": "!mapping",
+			"replacement": "false",
+			"reason": "cellOf is never given a falsy value"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 2703,
+			"source": "if (typeof entry.hold_layer === 'string') {",
+			"original": "typeof entry.hold_layer === 'string'",
+			"replacement": "true",
+			"reason": "an entry without hold_layer adds an undefined map key that no layer id looks up"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 2709,
+			"source": "for (const layer of doc.layers || []) {",
+			"original": "[]",
+			"replacement": "[\"Stryker was here\"]",
+			"reason": "the added string has no id any tap-hold holds"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 2720,
+			"source": ".replace(/^_+|_+$/g, '') || 'layer'",
+			"original": "/^_+|_+$/g",
+			"replacement": "/^_|_+$/g",
+			"reason": "the previous replace leaves at most one _ at each end"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 2720,
+			"source": ".replace(/^_+|_+$/g, '') || 'layer'",
+			"original": "/^_+|_+$/g",
+			"replacement": "/^_+|_$/g",
+			"reason": "the previous replace leaves at most one _ at each end"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 2737,
+			"source": "if (typeof entry.hold_modifier !== 'string') continue;",
+			"original": "typeof entry.hold_modifier !== 'string'",
+			"replacement": "false",
+			"reason": "no modifier is named undefined, so the entry is still skipped"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 2763,
+			"source": "typeof tap.text === 'string' ? cellOf(tap) : (layout.rows[tap.key || code] || [NONE])[0];",
+			"original": "[NONE]",
+			"replacement": "[]",
+			"reason": "[][0] is undefined, which the next line turns into NONE"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 2821,
+			"source": "const byCode = { Space: KLA_ERGODOX.space };",
+			"original": "{ Space: KLA_ERGODOX.space }",
+			"replacement": "{}",
+			"reason": "the KLA_KEYS loop meets Space first, at the same index"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 2825,
+			"source": "if (byCode[code] === undefined && code !== 'AltRight') byCode[code] = Number(index);",
+			"original": "byCode[code] === undefined",
+			"replacement": "true",
+			"reason": "the only code both tables share is Space, at the same index"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 2950,
+			"source": "const first = ['', 'tb', 'cps', 'shft', '~'];",
+			"original": "''",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "first[0] is never read: row 0 column 0 is Backquote"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 2951,
+			"source": "const last = ['bsp', 'ret', '', 'shft', '~'];",
+			"original": "''",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "last[2] is never read: the home row's only null is column 0"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 2995,
+			"source": "(label, index) => (layout.levels[index].hold || []).includes(name) && used(index)",
+			"original": "[]",
+			"replacement": "[\"Stryker was here\"]",
+			"reason": "only tested with includes(name); no modifier has that name"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 3044,
+			"source": "const row = layout.rows[code] || [];",
+			"original": "[]",
+			"replacement": "[\"Stryker was here\"]",
+			"reason": "a stand-in string types nothing at any level"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 3048,
+			"source": "for (let level = 2; level < labels.length; level++)",
+			"original": "level < labels.length",
+			"replacement": "level <= labels.length",
+			"reason": "rows have exactly labels.length cells, so the extra cell is undefined"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 3130,
+			"source": "return btoa(binary).replace(/\\+/g, '-').replace(/\\//g, '_').replace(/=+$/, '');",
+			"original": "/=+$/",
+			"replacement": "/=+/",
+			"reason": "base64 = signs are only at the end"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 3138,
+			"source": "binary = atob(padded + '='.repeat((4 - (padded.length % 4)) % 4));",
+			"original": "'='",
+			"replacement": "\"\"",
+			"reason": "atob accepts unpadded base64 and refuses length 1 mod 4 either way"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 3138,
+			"source": "binary = atob(padded + '='.repeat((4 - (padded.length % 4)) % 4));",
+			"original": "padded.length % 4",
+			"replacement": "padded.length * 4",
+			"reason": "adds no padding, which atob accepts; length 1 mod 4 is refused either way"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 3191,
+			"source": "if (layout.levels) {",
+			"original": "layout.levels",
+			"replacement": "true",
+			"reason": "valid layouts have levels and modifiers together or neither, and JSON drops undefined"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 3267,
+			"source": "origin: 'user'",
+			"original": "'user'",
+			"replacement": "\"\"",
+			"reason": "layoutFromRows replaces an empty origin with user"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 3284,
+			"source": "const text = String(hash || '').replace(/^#/, '');",
+			"original": "''",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "the replacement text holds no l= part, so the result is empty either way"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 3285,
+			"source": "const parts = text === '' ? [] : text.split('&');",
+			"original": "text === ''",
+			"replacement": "false",
+			"reason": "splitting an empty text yields no l= part"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 3285,
+			"source": "const parts = text === '' ? [] : text.split('&');",
+			"original": "''",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "neither text yields an l= part"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 3285,
+			"source": "const parts = text === '' ? [] : text.split('&');",
+			"original": "[]",
+			"replacement": "[\"Stryker was here\"]",
+			"reason": "the added string is not an l= part"
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 1620,
+			"source": "const line = raw.replace(/\\/\\/.*$/s, '').trim();",
+			"original": "/\\/\\/.*$/s",
+			"replacement": "/\\/\\/.*/s",
+			"reason": "With the s flag a greedy .* already runs to the end of the string."
+		},
+		{
+			"file": "layout_formats.js",
+			"line": 1721,
+			"source": "const text = Array.isArray(row) ? '' : row.trim();",
+			"original": "''",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "text is only read when the row is not an array."
+		}
+	]
+}

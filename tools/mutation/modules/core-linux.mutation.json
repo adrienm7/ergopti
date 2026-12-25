@@ -1,0 +1,173 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "linux",
+			"mutate": ["{ergoptia.linux}/core/**/*.lua", "!{ergoptia.linux}/core/process/**"],
+			"tests": ["{ergoptia.linux}/tests/unit/core/**/*.lua"]
+		}
+	],
+	"equivalents": [
+		{
+			"file": "{ergoptia.linux}/core/events/loop.lua",
+			"source": "if #_deferred == 0 then return end",
+			"original": "#_deferred == 0",
+			"replacement": "false",
+			"reason": "A shortcut of the idle tick: with an empty queue the rest reads the clock, moves nothing and runs nothing."
+		},
+		{
+			"file": "{ergoptia.linux}/core/fs/adapters/file_manager_folder.lua",
+			"source": "if not path then return nil end",
+			"original": "not path",
+			"replacement": "false",
+			"reason": "A refused string leaves no index, so the next read restarts at the body's first character: that is always the opening brace, never the colon expected there, and the answer is nil all the same."
+		},
+		{
+			"file": "{ergoptia.linux}/core/fs/adapters/file_manager_folder.lua",
+			"source": "if not uri then return nil end",
+			"original": "not uri",
+			"replacement": "false",
+			"reason": "A refused string leaves no index, so the next read restarts at the body's first character: that is always the opening brace, neither a comma nor a closing bracket, and the answer is nil all the same."
+		},
+		{
+			"file": "{ergoptia.linux}/core/fs/adapters/storage.lua",
+			"source": "if digits == \"\" then return sign end",
+			"original": "sign",
+			"replacement": "nil",
+			"reason": "Every zero reads back with the sign it was written with, so both sides of the comparison are the same zero."
+		},
+		{
+			"file": "{ergoptia.linux}/core/fs/adapters/storage.lua",
+			"source": "if type(kept) == \"table\" then return json.decode(json.encode(kept)) end",
+			"original": "type(kept) == \"table\"",
+			"replacement": "true",
+			"reason": "A scalar read from JSON is the same value after another round trip; the test only spares that work at each read of a setting."
+		},
+		{
+			"file": "{ergoptia.linux}/core/fs/adapters/storage.lua",
+			"source": "local bare = bytes:gsub(\"\\\\.\", \"\"):gsub('\"[^\"]*\"', \" \")",
+			"original": "\" \"",
+			"replacement": "\"\"",
+			"reason": "What replaces an escape stays inside its string, and what replaces a string stands between two JSON separators: neither can add, join or cut the digits of a number."
+		},
+		{
+			"file": "{ergoptia.linux}/core/fs/adapters/storage.lua",
+			"source": "local bare = bytes:gsub(\"\\\\.\", \"\"):gsub('\"[^\"]*\"', \" \")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "What replaces an escape stays inside its string, and what replaces a string stands between two JSON separators: neither can add, join or cut the digits of a number."
+		},
+		{
+			"file": "{ergoptia.linux}/core/fs/engine/native_directory.lua",
+			"source": "local READDIR_BATCH = 64",
+			"original": "64",
+			"replacement": "65",
+			"reason": "The kernel is asked again until the directory ends, so the size of one batch changes the number of calls and never the listing."
+		},
+		{
+			"file": "{ergoptia.linux}/core/fs/engine/private_file.lua",
+			"source": "local CREATE_NEW = 193 -- O_WRONLY + O_CREAT + O_EXCL",
+			"original": "193",
+			"replacement": "194",
+			"reason": "The next number is O_RDWR + O_CREAT + O_EXCL: the file is created just as exclusively and the module only writes to it."
+		},
+		{
+			"file": "{ergoptia.linux}/core/fs/engine/regular_file_reader.lua",
+			"source": "local fd, detail, code = uv.fs_open(path, O_NONBLOCK + O_CLOEXEC, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The permission argument is read only when an open creates a file, and this one never does."
+		},
+		{
+			"file": "{ergoptia.linux}/core/fs/engine/sqlite_batch_process.lua",
+			"source": "request.received = \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "After an overflow only a text shorter than one token is kept, and no text that short can end the script or overflow again before it is cancelled."
+		},
+		{
+			"file": "{ergoptia.linux}/core/i18n/engine/i18n.lua",
+			"source": "LocaleScope.publish(locale_mod.set_locale, locale_mod, target.locale, \"native translation backend refused\")",
+			"original": "\"native translation backend refused\"",
+			"replacement": "\"\"",
+			"reason": "The configuration scope turns this raised refusal into its own false answer; the text reaches neither a caller nor the log."
+		},
+		{
+			"file": "{ergoptia.linux}/core/i18n/engine/i18n.lua",
+			"source": "local UNRANKED = 9999",
+			"original": "9999",
+			"replacement": "10000",
+			"reason": "Both sort after every ranked place, which has a leading zero: the shared order holds a few dozen languages."
+		},
+		{
+			"file": "{ergoptia.linux}/core/lifecycle/engine/bytecode_package.lua",
+			"source": "if relative:find(\"/./\", 1, true) or relative:find(\"/../\", 1, true) then return false end",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A relative path is admitted only when it starts with linux/ or _shared/, so none of these characters can stand first."
+		},
+		{
+			"file": "{ergoptia.linux}/core/lifecycle/engine/bytecode_package.lua",
+			"source": "if type(relative) ~= \"string\" or relative:find(\" \", 1, true) or relative:find(\"\\t\", 1, true)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A relative path is admitted only when it starts with linux/ or _shared/, so none of these characters can stand first."
+		},
+		{
+			"file": "{ergoptia.linux}/core/lifecycle/engine/bytecode_package.lua",
+			"source": "if type(relative) ~= \"string\" or relative:find(\" \", 1, true) or relative:find(\"\\t\", 1, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The searched text holds no Lua pattern character, so a pattern search and a plain one agree; the plain one is kept for the boot time of a manifest line."
+		},
+		{
+			"file": "{ergoptia.linux}/core/lifecycle/engine/bytecode_package.lua",
+			"source": "if type(text) ~= \"string\" or text:sub(-1) ~= \"\\n\" or text:find(\"\\r\", 1, true) or text:find(\"\\0\", 1, true) then",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The searched text holds no Lua pattern character, so a pattern search and a plain one agree; the plain one is kept for the boot time of a manifest line."
+		},
+		{
+			"file": "{ergoptia.linux}/core/lifecycle/engine/bytecode_package.lua",
+			"source": "local stop = text:find(\"\\n\", position, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The searched text holds no Lua pattern character, so a pattern search and a plain one agree; the plain one is kept for the boot time of a manifest line."
+		},
+		{
+			"file": "{ergoptia.linux}/core/lifecycle/engine/bytecode_package.lua",
+			"source": "or relative:find(\"\\\\\", 1, true) or relative:find(\"\\0\", 1, true) then",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A relative path is admitted only when it starts with linux/ or _shared/, so none of these characters can stand first."
+		},
+		{
+			"file": "{ergoptia.linux}/core/lifecycle/engine/bytecode_package.lua",
+			"source": "or relative:find(\"\\\\\", 1, true) or relative:find(\"\\0\", 1, true) then",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The searched text is a backslash or a NUL byte alone, neither of which is a Lua pattern on its own: a lone backslash is an ordinary character of Lua patterns, so both searches agree."
+		},
+		{
+			"file": "{ergoptia.linux}/core/network/engine/managed_http_resume.lua",
+			"source": "local descriptor = uv.fs_open(path, \"r+\", 384) -- 0600.",
+			"original": "384",
+			"replacement": "385",
+			"reason": "The file is opened without being created, so its creation mode is never read."
+		},
+		{
+			"file": "{ergoptia.linux}/core/network/engine/openssl_command.lua",
+			"source": "local next_id = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The number only has to differ between two calls of one process; where the count starts reaches no reader."
+		},
+		{
+			"file": "{ergoptia.linux}/core/network/engine/openssl_command.lua",
+			"source": "next_id = next_id + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The number only has to differ between two calls of one process, and steps of two differ as much."
+		}
+	]
+}

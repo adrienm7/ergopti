@@ -1,0 +1,2833 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "linux",
+			"mutate": ["{ergoptia.shared}/layouts/**/*.lua", "{ergoptia.linux}/layouts/**/*.lua"],
+			"tests": [
+				"{ergoptia.linux}/tests/unit/layouts/**/*.lua",
+				"{ergoptia.linux}/tests/unit/keyboard/layers/**/*.lua",
+				"{ergoptia.linux}/tests/unit/menu/structure/**/*.lua",
+				"{ergoptia.linux}/tests/unit/core/ui/editors/**/*.lua",
+				"{ergoptia.linux}/tests/unit/core/lifecycle/test_xkb_rmlvo.lua",
+				"{ergoptia.linux}/tests/unit/hotstrings/engine/expander/test_game_chat_*.lua",
+				"{ergoptia.linux}/tests/unit/settings/scope/test_keyboard_layout_scope.lua"
+			]
+		},
+		{
+			"lane": "macos",
+			"mutate": ["{ergoptia.shared}/layouts/**/*.lua", "{ergoptia.macos}/layouts/**/*.lua"],
+			"tests": [
+				"{ergoptia.macos}/tests/unit/layouts/**/*.lua",
+				"{ergoptia.macos}/tests/unit/keyboard/engine/layout/*.lua",
+				"{ergoptia.macos}/tests/unit/platform/input/keyboard/**/*.lua",
+				"{ergoptia.macos}/tests/unit/menu/ui/keyboard_layout/**/*.lua",
+				"!{ergoptia.macos}/tests/unit/menu/ui/keyboard_layout/test_karabiner_*.lua",
+				"{ergoptia.macos}/tests/unit/menu/ui/about/test_quit_layout.lua",
+				"{ergoptia.macos}/tests/unit/core/ui/editors/**/*.lua"
+			]
+		}
+	],
+	"equivalents": [
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/input_source_switch.lua",
+			"source": "local LOG = \"layouts.adapters.input_source_switch\"",
+			"original": "\"layouts.adapters.input_source_switch\"",
+			"replacement": "\"\"",
+			"reason": "LOG is only the prefix of the log lines; no value returned or stored depends on it and log wording is not a contract."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/keyboard_layout.lua",
+			"source": "math.ceil(Timings.ms(\"adapters\", \"wayland_keymap_dump_timeout_ms\") / 1000))",
+			"original": "1000",
+			"replacement": "1001",
+			"reason": "The declared wait is 3000 ms, which either divisor rounds up to the 3 whole seconds the command takes."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/keyboard_layout.lua",
+			"source": "if not Shell.has_command(\"gdbus\") then return nil, \"gdbus is not installed\" end",
+			"original": "\"gdbus is not installed\"",
+			"replacement": "\"\"",
+			"reason": "The reason is only written in the warning that the active layout is unknown; log wording is not a contract."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/keyboard_layout.lua",
+			"source": "if index == nil then return nil, \"the KDE keyboard daemon did not report its active layout\" end",
+			"original": "\"the KDE keyboard daemon did not report its active layout\"",
+			"replacement": "\"\"",
+			"reason": "The reason is only written in the warning that the active layout is unknown; log wording is not a contract."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/keyboard_layout.lua",
+			"source": "or entry.level == existing.level and entry.keycode < existing.keycode then",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Two entries of one level and one key are the same entry: only their order in the comparison changes."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_capture.lua",
+			"source": "local number_row_receipts = setmetatable({}, { __mode = \"k\" })",
+			"original": "\"k\"",
+			"replacement": "\"\"",
+			"reason": "Weak keys only let the collector free a dropped token; the token is the sole key to its record, so no caller can tell whether the record is still held."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_capture.lua",
+			"source": "local receiving_rows = setmetatable({}, { __mode = \"k\" })",
+			"original": "\"k\"",
+			"replacement": "\"\"",
+			"reason": "Weak keys only let the collector free a dropped token; the token is the sole key to its record, so no caller can tell whether the record is still held."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_capture.lua",
+			"source": "local receiving_native_backends = setmetatable({}, { __mode = \"k\" })",
+			"original": "\"k\"",
+			"replacement": "\"\"",
+			"reason": "Weak keys only let the collector free a dropped token; the token is the sole key to its record, so no caller can tell whether the record is still held."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_capture.lua",
+			"source": "local LOG = \"layouts.adapters.xkb_capture\"",
+			"original": "\"layouts.adapters.xkb_capture\"",
+			"replacement": "\"\"",
+			"reason": "LOG is only the prefix of the log lines; no value returned or stored depends on it and log wording is not a contract."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_capture.lua",
+			"source": "local _source_generation = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The start of an opaque counter: callers and receipts compare its values only for equality or order between themselves, never with a constant."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_capture.lua",
+			"source": "local _physical_probe_epoch = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The start of an opaque counter: callers and receipts compare its values only for equality or order between themselves, never with a constant."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_capture.lua",
+			"source": "local _physical_chord_receipts = setmetatable({}, { __mode = \"k\" })",
+			"original": "\"k\"",
+			"replacement": "\"\"",
+			"reason": "Weak keys only let the collector free a dropped token; the token is the sole key to its record, so no caller can tell whether the record is still held."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_capture.lua",
+			"source": "local _capture_group, _capture_generation = nil, 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The start of an opaque counter: callers and receipts compare its values only for equality or order between themselves, never with a constant."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_capture.lua",
+			"source": "local _inverse_receipts = setmetatable({}, { __mode = \"k\" })",
+			"original": "\"k\"",
+			"replacement": "\"\"",
+			"reason": "Weak keys only let the collector free a dropped token; the token is the sole key to its record, so no caller can tell whether the record is still held."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_capture.lua",
+			"source": "local _inverse_map_owner = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The start of an opaque counter: callers and receipts compare its values only for equality or order between themselves, never with a constant."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_capture.lua",
+			"source": "if type(getter) ~= \"function\" then return nil end",
+			"original": "type(getter) ~= \"function\"",
+			"replacement": "false",
+			"reason": "A getter that is no function makes the pcall below fail, and the next line returns nil for that failure."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_capture.lua",
+			"source": "if _capture_group ~= group then _capture_group, _capture_generation = group, _capture_generation + 1 end",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Opaque counter: only equality and order of its values are read, and a step of 2 keeps every earlier value distinct and lower."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_capture.lua",
+			"source": "_selected_group = nil",
+			"original": "_selected_group = nil",
+			"replacement": "do end",
+			"reason": "_selected_group is read only by reset_state, which needs _keymap_text; that is nil until a load, and load clears _selected_group itself."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_capture.lua",
+			"source": "_locale = nil",
+			"original": "_locale = nil",
+			"replacement": "do end",
+			"reason": "_locale is read only by reset_state after its _keymap_text guard; _keymap_text is cleared beside it and load sets both again."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_capture.lua",
+			"source": "_source_group, _source_native_generation = nil, nil",
+			"original": "_source_group, _source_native_generation = nil, nil",
+			"replacement": "do end",
+			"reason": "Two statements each force a new source number: clearing _source_group makes the next observation differ, and the counter is bumped beside it. Either alone renumbers, and the session object differs too."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_capture.lua",
+			"source": "_capture_group, _capture_generation = nil, _capture_generation + 1",
+			"original": "_capture_group, _capture_generation = nil, _capture_generation + 1",
+			"replacement": "do end",
+			"reason": "The next capture_identity finds another session, and every reader of _capture_generation (inverse and receiving receipts) also compares the session object, which is new."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_capture.lua",
+			"source": "_capture_group, _capture_generation = nil, _capture_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Opaque counter: only equality and order of its values are read, and a step of 2 keeps every earlier value distinct and lower."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_capture.lua",
+			"source": "_inverse_map_owner = _inverse_map_owner + 1",
+			"original": "_inverse_map_owner = _inverse_map_owner + 1",
+			"replacement": "do end",
+			"reason": "The map owner is read only with a live session, so a load always follows and bumps it by itself."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_capture.lua",
+			"source": "_inverse_map_owner = _inverse_map_owner + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Opaque counter: only equality and order of its values are read, and a step of 2 keeps every earlier value distinct and lower."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_capture.lua",
+			"source": "_source_generation = _source_generation + 1",
+			"original": "_source_generation = _source_generation + 1",
+			"replacement": "do end",
+			"reason": "Two statements each force a new source number: clearing _source_group makes the next observation differ, and the counter is bumped beside it. Either alone renumbers, and the session object differs too."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_capture.lua",
+			"source": "_source_generation = _source_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Opaque counter: only equality and order of its values are read, and a step of 2 keeps every earlier value distinct and lower."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_capture.lua",
+			"source": "if not ok_cdef and not tostring(cdef_err):find(\"redefin\", 1, true) then",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The runtime message is 'attempt to redefine ...': the word starts after the second character and holds no pattern character, so start 1 or 2 and plain or pattern find the same match."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_capture.lua",
+			"source": "if not ok_cdef and not tostring(cdef_err):find(\"redefin\", 1, true) then",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The runtime message is 'attempt to redefine ...': the word starts after the second character and holds no pattern character, so start 1 or 2 and plain or pattern find the same match."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_capture.lua",
+			"source": "local XKB_STATE_LAYOUT_EFFECTIVE = 128",
+			"original": "128",
+			"replacement": "129",
+			"reason": "xkb_state_serialize_layout reads only layout components; bit 1 (XKB_STATE_MODS_DEPRESSED) is ignored beside LAYOUT_EFFECTIVE."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_capture.lua",
+			"source": "local required = tonumber(call(small_buffer, 64)) or 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The ffi returns a C integer, for which tonumber never gives nil, so the fallback after 'or' is never evaluated."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_capture.lua",
+			"source": "if required < 64 then return ffi.string(small_buffer, required) end",
+			"original": "required < 64",
+			"replacement": "false",
+			"reason": "The second branch reads the same text into a buffer of the exact size; only one allocation is saved by the first."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_capture.lua",
+			"source": "local buffer = ffi.new(\"char[?]\", required + 1)",
+			"original": "+",
+			"replacement": "-",
+			"reason": "The library writes required bytes and a terminator, and the size passed is at least that; the result length is taken from the return value."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_capture.lua",
+			"source": "local buffer = ffi.new(\"char[?]\", required + 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The library writes required bytes and a terminator, and the size passed is at least that; the result length is taken from the return value."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_capture.lua",
+			"source": "local written = tonumber(call(buffer, required + 1)) or 0",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The library writes required bytes and a terminator, and the size passed is at least that; the result length is taken from the return value."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_capture.lua",
+			"source": "local written = tonumber(call(buffer, required + 1)) or 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The ffi returns a C integer, for which tonumber never gives nil, so the fallback after 'or' is never evaluated."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_capture.lua",
+			"source": "if written <= 0 then return nil end",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The second call returns the same length as the first, which is at least 64 here, so a bound of 0 or 1 separates nothing but the failures 0 and -1."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_capture.lua",
+			"source": "session.compose_state = lib.xkb_compose_state_new(session.compose_table, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "xkb_compose_state_new accepts and ignores its flags in this library: the state behaves the same with 0 and 1."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_capture.lua",
+			"source": "local sym = tonumber(lib.xkb_state_key_get_one_sym(session.state, keycode)) or 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The ffi returns a C integer, for which tonumber never gives nil, so the fallback after 'or' is never evaluated."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_capture.lua",
+			"source": "return sym ~= 0 and sym or nil",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Keysym 0 has no name, so it gives nil with or without the bound, and a keymap never yields keysym 1: '0x1' is read as the digit 1."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_capture.lua",
+			"source": "if not allow_seed then return nil, \"native-group-resynchronized\" end",
+			"original": "not allow_seed",
+			"replacement": "true",
+			"reason": "allow_seed changes only the returned tuple of source_group, and its two seeding callers drop that result; the group is moved before it is read."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_capture.lua",
+			"source": "local sym = tonumber(lib.xkb_state_key_get_one_sym(probe, code + EVDEV_TO_XKB_OFFSET)) or 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The ffi returns a C integer, for which tonumber never gives nil, so the fallback after 'or' is never evaluated."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_capture.lua",
+			"source": "local name_length = tonumber(lib.xkb_keysym_get_name(sym, name_buffer, 128)) or 0",
+			"original": "128",
+			"replacement": "129",
+			"reason": "The longest keysym name of the library is far below 128 bytes, so one more byte of the size argument changes no output."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_capture.lua",
+			"source": "local name_length = tonumber(lib.xkb_keysym_get_name(sym, name_buffer, 128)) or 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The ffi returns a C integer, for which tonumber never gives nil, so the fallback after 'or' is never evaluated."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_capture.lua",
+			"source": "local name = name_length > 0 and ffi.string(name_buffer) or \"\"",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Names have at least one character and every dead_ name more than five, so length 1 never matters; the fallback text is only compared with the prefix dead_."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_capture.lua",
+			"source": "local name = name_length > 0 and ffi.string(name_buffer) or \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Names have at least one character and every dead_ name more than five, so length 1 never matters; the fallback text is only compared with the prefix dead_."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_capture.lua",
+			"source": "if not lock or lock < 0 or lock >= 32 then return nil, \"number-row-lock-modifier-unavailable\" end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "xkb_mod_index_t is unsigned, so the index is never nil nor negative, and index 0 is always the real modifier Shift, never Lock."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_capture.lua",
+			"source": "if not lock or lock < 0 or lock >= 32 then return nil, \"number-row-lock-modifier-unavailable\" end",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "xkb_mod_index_t is unsigned, so the index is never nil nor negative, and index 0 is always the real modifier Shift, never Lock."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_capture.lua",
+			"source": "if not lock or lock < 0 or lock >= 32 then return nil, \"number-row-lock-modifier-unavailable\" end",
+			"original": "0",
+			"replacement": "1",
+			"reason": "xkb_mod_index_t is unsigned, so the index is never nil nor negative, and index 0 is always the real modifier Shift, never Lock."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_capture.lua",
+			"source": "if not shift_index or shift_index < 0 or shift_index >= 32 then return nil, \"number-row-shift-modifier-unavailable\" end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "xkb_mod_index_t is unsigned, so the index is never nil nor negative, and index 0 is always the real modifier Shift, never Lock."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_capture.lua",
+			"source": "assert(probe ~= nil, \"number-row-state-unavailable\")",
+			"original": "\"number-row-state-unavailable\"",
+			"replacement": "\"\"",
+			"reason": "The message is raised inside the pcall of this function, whose failure is always reported as number-row-native-translation-refused."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_capture.lua",
+			"source": "local length = tonumber(lib.xkb_keysym_get_name(sym, name_buffer, 128)) or 0",
+			"original": "128",
+			"replacement": "129",
+			"reason": "The longest keysym name of the library is far below 128 bytes, so one more byte of the size argument changes no output."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_capture.lua",
+			"source": "local length = tonumber(lib.xkb_keysym_get_name(sym, name_buffer, 128)) or 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The ffi returns a C integer, for which tonumber never gives nil, so the fallback after 'or' is never evaluated."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_capture.lua",
+			"source": "local name = length > 0 and ffi.string(name_buffer) or \"\"",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Names have at least one character and every dead_ name more than five, so length 1 never matters; the fallback text is only compared with the prefix dead_."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_capture.lua",
+			"source": "local name = length > 0 and ffi.string(name_buffer) or \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Names have at least one character and every dead_ name more than five, so length 1 never matters; the fallback text is only compared with the prefix dead_."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_capture.lua",
+			"source": "if not session.identity then return nil end",
+			"original": "not session.identity",
+			"replacement": "false",
+			"reason": "The probe asserts a non-empty identity, so a nil one raises inside the caller's pcall and gives the same physical-input-modifiers-unavailable."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_capture.lua",
+			"source": "if type(Probe.read_input_state) ~= \"function\" then return nil, \"physical-input-modifiers-unavailable\" end",
+			"original": "type(Probe.read_input_state) ~= \"function\"",
+			"replacement": "false",
+			"reason": "Its only caller replaces every failure, raised or returned, by its own physical-input-modifiers-unavailable."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_capture.lua",
+			"source": "if type(Probe.read_input_state) ~= \"function\" then return nil, \"physical-input-modifiers-unavailable\" end",
+			"original": "nil, \"physical-input-modifiers-unavailable\"",
+			"replacement": "nil",
+			"reason": "Its only caller replaces every failure, raised or returned, by its own physical-input-modifiers-unavailable."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_capture.lua",
+			"source": "if type(Probe.read_input_state) ~= \"function\" then return nil, \"physical-input-modifiers-unavailable\" end",
+			"original": "\"physical-input-modifiers-unavailable\"",
+			"replacement": "\"\"",
+			"reason": "Its only caller replaces every failure, raised or returned, by its own physical-input-modifiers-unavailable."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_capture.lua",
+			"source": "if not lock or lock < 0 or lock >= 32 then return nil, \"physical-lock-modifier-unavailable\" end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "xkb_mod_index_t is unsigned, so the index is never nil nor negative, and index 0 is always the real modifier Shift, never Lock."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_capture.lua",
+			"source": "if not lock or lock < 0 or lock >= 32 then return nil, \"physical-lock-modifier-unavailable\" end",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "xkb_mod_index_t is unsigned, so the index is never nil nor negative, and index 0 is always the real modifier Shift, never Lock."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_capture.lua",
+			"source": "if not lock or lock < 0 or lock >= 32 then return nil, \"physical-lock-modifier-unavailable\" end",
+			"original": "0",
+			"replacement": "1",
+			"reason": "xkb_mod_index_t is unsigned, so the index is never nil nor negative, and index 0 is always the real modifier Shift, never Lock."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_capture.lua",
+			"source": "if not used[indices[role]] then depressed = depressed + 2 ^ indices[role]; used[indices[role]] = true end",
+			"original": "not used[indices[role]]",
+			"replacement": "true",
+			"reason": "The four roles are looked up by four distinct modifier names, which libxkbcommon gives four distinct indices, so no index is ever used twice."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_capture.lua",
+			"source": "if not used[indices[role]] then depressed = depressed + 2 ^ indices[role]; used[indices[role]] = true end",
+			"original": "used[indices[role]] = true",
+			"replacement": "do end",
+			"reason": "The four roles are looked up by four distinct modifier names, which libxkbcommon gives four distinct indices, so no index is ever used twice."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_capture.lua",
+			"source": "if not used[indices[role]] then depressed = depressed + 2 ^ indices[role]; used[indices[role]] = true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The four roles are looked up by four distinct modifier names, which libxkbcommon gives four distinct indices, so no index is ever used twice."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_capture.lua",
+			"source": "local symbol = tonumber(lib.xkb_state_key_get_one_sym(probe, request.code + EVDEV_TO_XKB_OFFSET)) or 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The ffi returns a C integer, for which tonumber never gives nil, so the fallback after 'or' is never evaluated."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_capture.lua",
+			"source": "local size = tonumber(lib.xkb_keysym_get_name(symbol, name_buffer, 128)) or 0",
+			"original": "128",
+			"replacement": "129",
+			"reason": "The longest keysym name of the library is far below 128 bytes, so one more byte of the size argument changes no output."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_capture.lua",
+			"source": "local size = tonumber(lib.xkb_keysym_get_name(symbol, name_buffer, 128)) or 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The ffi returns a C integer, for which tonumber never gives nil, so the fallback after 'or' is never evaluated."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_capture.lua",
+			"source": "local name = size > 0 and ffi.string(name_buffer) or \"\"",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Names have at least one character and every dead_ name more than five, so length 1 never matters; the fallback text is only compared with the prefix dead_."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_capture.lua",
+			"source": "local name = size > 0 and ffi.string(name_buffer) or \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Names have at least one character and every dead_ name more than five, so length 1 never matters; the fallback text is only compared with the prefix dead_."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_capture.lua",
+			"source": "keysym = symbol > 0 and symbol or nil }",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Keysym 1 is not assigned in keysymdef.h and no key can produce it; 0 (NoSymbol) is told apart in both forms."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_capture.lua",
+			"source": "return tonumber(lib.xkb_compose_state_feed(session.compose_state, sym or 0)) ~= 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The keysym an unknown name falls back to is only looked up in the Compose table, which holds neither 0 nor 1."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_capture.lua",
+			"source": "_physical_probe_epoch = _physical_probe_epoch + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "The epoch is only compared for equality with the value a reading kept: any step that is never zero makes the two differ."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_capture.lua",
+			"source": "_physical_probe_epoch = _physical_probe_epoch + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The epoch is only compared for equality with the value a reading kept: any step that is never zero makes the two differ."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_capture.lua",
+			"source": "local plans = setmetatable({}, { __mode = \"k\" })",
+			"original": "\"k\"",
+			"replacement": "\"\"",
+			"reason": "Weak keys only let an abandoned plan be collected: no plan is ever listed, and a lookup needs the token itself."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_capture.lua",
+			"source": "if type(key) ~= \"number\" or key % 1 ~= 0 or key < 1 or key > 10",
+			"original": "10",
+			"replacement": "11",
+			"reason": "The length was just checked to be 10, which means that nothing is stored at 11: only later positions reach this bound."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_source_probe.lua",
+			"source": "local function u32(bytes, offset) return u16(bytes, offset) + u16(bytes, offset + 2) * 65536 end",
+			"original": "+",
+			"replacement": "-",
+			"reason": "The high half times this and the low half, below 65536, still give a different number for each value, and no value with a high half meets a bound or a code the reply is compared with: such a length, count, type or remainder is refused either way."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_source_probe.lua",
+			"source": "local function u32(bytes, offset) return u16(bytes, offset) + u16(bytes, offset + 2) * 65536 end",
+			"original": "65536",
+			"replacement": "65537",
+			"reason": "The high half times this and the low half, below 65536, still give a different number for each value, and no value with a high half meets a bound or a code the reply is compared with: such a length, count, type or remainder is refused either way."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_source_probe.lua",
+			"source": "if not checked then return false end",
+			"original": "not checked",
+			"replacement": "false",
+			"reason": "Without requests, the first use the association makes of them raises inside the same protected construction, which then ends and gives everything back as this refusal does."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/engine/emulation/number_row_preferences.lua",
+			"source": "return M.resolve(Codec.decode(bytes or \"\")), { status = status, content = bytes }",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A bare word is no TOML assignment: the codec decodes it to the same empty configuration as the empty text."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/engine/emulation/pause_layout_preferences.lua",
+			"source": "return M.resolve(Codec.decode(bytes or \"\")), { status = status, content = bytes }",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A bare word is no TOML assignment: the codec decodes it to the same empty configuration as the empty text."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/engine/emulation/pause_layout_switch.lua",
+			"source": "local _event_applied = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "init() assigns the flag before anything can read it: every reader first refuses an owner that is not initialised."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/engine/emulation/pause_layout_switch.lua",
+			"source": "_event_applied = false",
+			"original": "_event_applied = false",
+			"replacement": "do end",
+			"reason": "init() runs only on a fresh or a reset module, where the flag is already false, and nothing raises it without an owner."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/engine/emulation/pause_layout_switch.lua",
+			"source": "initialised()",
+			"original": "initialised()",
+			"replacement": "do end",
+			"reason": "Without an owner the flag is false, so on_start reaches apply(), whose first statement raises the same error."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/engine/emulation/pause_layout_switch.lua",
+			"source": "_event_applied = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "init() lowers the flag again before the next owner can read it."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/engine/emulation/x11_layout_reapply.lua",
+			"source": "cancel_settle = nil",
+			"original": "cancel_settle = nil",
+			"replacement": "do end",
+			"reason": "cancel_timer is followed by a new assignment, or by the stopped status after which nothing cancels again."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/engine/emulation/x11_layout_reapply.lua",
+			"source": "status, layout_id, pending, busy = \"stopped\", nil, \"\", false",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "After the stopped status nothing reads this value: every entry point refuses that status first."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/engine/emulation/x11_layout_reapply.lua",
+			"source": "status, layout_id, pending, busy = \"stopped\", nil, \"\", false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "After the stopped status nothing reads this value: every entry point refuses that status first."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/engine/emulation/x11_layout_reapply.lua",
+			"source": "reapplied_at = kept",
+			"original": "reapplied_at = kept",
+			"replacement": "do end",
+			"reason": "The kept entries are counted afresh from the whole list on each call, against a clock that never goes back, so old entries only take room."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/engine/emulation/x11_layout_reapply.lua",
+			"source": "if kind ~= \"stdout\" or status == \"stopped\" then return end",
+			"original": "\"stopped\"",
+			"replacement": "\"\"",
+			"reason": "Every line read after the end only leads to stop(), which returns at once on the stopped status."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/engine/emulation/x11_layout_reapply.lua",
+			"source": "local newline = pending:find(\"\\n\", 1, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The searched text is a newline, which has no magic character: a plain and a pattern search find the same position."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/engine/emulation/x11_layout_reapply.lua",
+			"source": "if status == \"stopped\" then return end",
+			"original": "status == \"stopped\"",
+			"replacement": "false",
+			"reason": "Every line read after the end only leads to stop(), which returns at once on the stopped status."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/engine/emulation/x11_layout_reapply.lua",
+			"source": "if status == \"stopped\" then return end",
+			"original": "\"stopped\"",
+			"replacement": "\"\"",
+			"reason": "Every line read after the end only leads to stop(), which returns at once on the stopped status."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/engine/game_keys_focus.lua",
+			"source": "local order = QWERTY_LAYOUTS[layout] * 2 + (spec == layout and 0 or 1)",
+			"original": "2",
+			"replacement": "3",
+			"reason": "A variant adds one to the order of its layout: any factor above one keeps each layout before its variant and both before the next layout."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/engine/hyprland_reload_watch.lua",
+			"source": "if type(signature) ~= \"string\" or signature == \"\" or signature:find(\"/\", 1, true) then",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The searched text is a slash, which has no magic character: a plain and a pattern search answer alike."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/engine/hyprland_reload_watch.lua",
+			"source": "pipe = nil",
+			"original": "pipe = nil",
+			"replacement": "do end",
+			"reason": "close_pipe runs once, from stop(), whose stopped status refuses every later call; nothing reads pipe afterwards."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/engine/hyprland_reload_watch.lua",
+			"source": "elseif was_watching then",
+			"original": "was_watching",
+			"replacement": "true",
+			"reason": "A stop before the watch began never passes a level, so both branches log one error; only the words differ."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/engine/hyprland_reload_watch.lua",
+			"source": "if status ~= \"watching\" then return end",
+			"original": "status ~= \"watching\"",
+			"replacement": "false",
+			"reason": "After the end the reading loop is itself conditioned on the watching status and stop() returns at once, so a late chunk changes nothing visible."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/engine/hyprland_reload_watch.lua",
+			"source": "local newline = pending:find(\"\\n\", 1, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The searched text is a newline, which has no magic character: a plain and a pattern search find the same position."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/engine/hyprland_reload_watch.lua",
+			"source": "local line = pending:sub(1, newline - 1)",
+			"original": "-",
+			"replacement": "+",
+			"reason": "The line then also holds its newline and the next character; the event is read from its start up to >>, which these cannot complete."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/engine/hyprland_reload_watch.lua",
+			"source": "pending, dropping = \"\", true",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The kept text is the head of a line whose dropping flag is set: it is thrown away with that line whatever it holds."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/engine/kde_layout_watch.lua",
+			"source": "child = nil",
+			"original": "child = nil",
+			"replacement": "do end",
+			"reason": "close_child runs once, from stop(), whose stopped status refuses every later call; nothing reads child afterwards."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/engine/kde_layout_watch.lua",
+			"source": "if status ~= \"watching\" then return end",
+			"original": "status ~= \"watching\"",
+			"replacement": "false",
+			"reason": "After the end the reading loop is itself conditioned on the watching status and stop() returns at once, so a late chunk changes nothing visible."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/engine/kde_layout_watch.lua",
+			"source": "local newline = pending:find(\"\\n\", 1, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The searched text is a newline, which has no magic character: a plain and a pattern search find the same position."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/engine/kde_layout_watch.lua",
+			"source": "local line = pending:sub(1, newline - 1)",
+			"original": "-",
+			"replacement": "+",
+			"reason": "The line then also holds its newline and the next character; the signals hold no newline, so a plain search finds them in the same lines."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/engine/kde_layout_watch.lua",
+			"source": "if #pending > MAX_MONITOR_LINE_BYTES then pending, dropping = \"\", true end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The kept text is the head of a line whose dropping flag is set: it is thrown away with that line whatever it holds."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/engine/kde_layout_watch.lua",
+			"source": "if status == \"watching\" or status == \"starting\" then",
+			"original": "status == \"watching\" or status == \"starting\"",
+			"replacement": "true",
+			"reason": "The callback only calls stop(), which returns at once in the one other reachable status, stopped."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/engine/managed_python.lua",
+			"source": "and not name:find(\".staging\", 1, true) then",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The name was just matched against ^cpython%- so .staging cannot start at its first character."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/engine/managed_python.lua",
+			"source": "fail(M.FAILURE_DOWNLOAD, type(result) == \"table\" and tostring(result.error or result.status) or \"no result\")",
+			"original": "\"no result\"",
+			"replacement": "\"\"",
+			"reason": "Unreachable: settled() calls downloaded only with a table result, so the other branch of this expression never runs (dead code)."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/engine/managed_python.lua",
+			"source": "stop_watch = nil",
+			"original": "stop_watch = nil",
+			"replacement": "do end",
+			"reason": "Each path calls unwatch once: the two refusals return at once, and settled() runs past its delivered flag a single time."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/engine/managed_python.lua",
+			"source": "local attaching, delivered, subscribed = true, false, false",
+			"original": "true",
+			"replacement": "false",
+			"reason": "attaching only guards a listener called inline by on_settled, which the subscribed flag, still false at that moment, already refuses."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/engine/managed_python.lua",
+			"source": "local attaching, delivered, subscribed = true, false, false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The third flag, subscribed, is assigned before attaching is lowered and attaching refuses any earlier call, so its first value is never the one that decides."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/engine/registry/emulation.lua",
+			"source": "if next(_virtual) == nil then return mods end",
+			"original": "next(_virtual) == nil",
+			"replacement": "false",
+			"reason": "Without a held modifier the copy made below holds the same names and values, and every reader only reads it: only an allocation per key is saved."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/engine/registry/emulation.lua",
+			"source": "if extras.held_keys[code] ~= nil then perform(select(2, SourceEmulation.release(extras, code, now)), detail.code) end",
+			"original": "extras.held_keys[code] ~= nil",
+			"replacement": "true",
+			"reason": "Releasing a key that is not held changes nothing and answers no action to perform: the check only saves the call."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/engine/registry/emulation_preferences.lua",
+			"source": "return Codec.decode(bytes or \"\"), { status = status, content = bytes }",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A bare word is no TOML assignment: the codec decodes it to the same empty configuration as the empty text."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/engine/registry/registry.lua",
+			"source": "local _epoch = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Only the difference between two epochs matters: every fence compares the epoch it captured with the current one."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/engine/registry/registry.lua",
+			"source": "local _, depth = driver:gsub(\"[^/]+\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "gsub is called for its second result alone, the number of path segments; the replaced text is discarded."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/engine/registry/registry.lua",
+			"source": "else deliver({ exit_code = -1, error = \"process was not admitted\" }) end",
+			"original": "-",
+			"replacement": "",
+			"reason": "Every reader of this result also refuses it for its error field, so any exit code gives the same refusal."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/engine/registry/registry.lua",
+			"source": "else deliver({ exit_code = -1, error = \"process was not admitted\" }) end",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Every reader of this result also refuses it for its error field, so any exit code gives the same refusal."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/engine/registry/registry.lua",
+			"source": "deliver({ exit_code = -1, error = \"process was not admitted\" })",
+			"original": "-",
+			"replacement": "",
+			"reason": "Every reader of this result also refuses it for its error field, so any exit code gives the same refusal."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/engine/registry/registry.lua",
+			"source": "deliver({ exit_code = -1, error = \"process was not admitted\" })",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Every reader of this result also refuses it for its error field, so any exit code gives the same refusal."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/engine/registry/registry.lua",
+			"source": "if not last then return nil end",
+			"original": "not last",
+			"replacement": "false",
+			"reason": "decode(nil) under pcall raises or answers nil, so the next line returns nil as the early return does."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/engine/registry/registry.lua",
+			"source": "RegistryEntries.log_install(Logger, LOG, id, ok, code_or_detail, detail, true, network_kind)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The argument only chooses the words of the success line; the answer and the level do not depend on it."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/engine/registry/registry.lua",
+			"source": "if not current(epoch) then return end",
+			"original": "not current(epoch)",
+			"replacement": "false",
+			"reason": "The callback only runs through the collaborators the registry fences (scoped_deps), which drop a late answer; a stop met inside a disk change makes that change answer false, and finish() then refuses to answer."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/engine/registry/registry.lua",
+			"source": "local problem = outcome.error or { detail = \"no registry index\" }",
+			"original": "\"no registry index\"",
+			"replacement": "\"\"",
+			"reason": "Unreachable: a refresh outcome without an index always carries its error table, so this fallback is never read (dead code)."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/engine/registry/registry.lua",
+			"source": "if _active ~= \"\" and record.layouts[_active] then return _active end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "With no active layout the second half reads the record under an empty id, which is_valid_id never lets in, so both skip the branch."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/engine/registry/registry.lua",
+			"source": "if _stopping then return false end",
+			"original": "_stopping",
+			"replacement": "false",
+			"reason": "Once stopped, install_local meets acquire_slot, which refuses before anything is read, logged, run or written, so it still answers false in silence."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/engine/registry/registry.lua",
+			"source": "if not _stopping then _stopping = true; _epoch = _epoch + 1 end",
+			"original": "not _stopping",
+			"replacement": "true",
+			"reason": "current() refuses every epoch once _stopping is set and _reset refuses a stopped registry, so the epoch counted here is never compared again."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/engine/registry/registry.lua",
+			"source": "if not _stopping then _stopping = true; _epoch = _epoch + 1 end",
+			"original": "_epoch = _epoch + 1",
+			"replacement": "do end",
+			"reason": "current() refuses every epoch once _stopping is set and _reset refuses a stopped registry, so the epoch counted here is never compared again."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/engine/registry/registry.lua",
+			"source": "if not _stopping then _stopping = true; _epoch = _epoch + 1 end",
+			"original": "+",
+			"replacement": "-",
+			"reason": "current() refuses every epoch once _stopping is set and _reset refuses a stopped registry, so the epoch counted here is never compared again."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/engine/registry/registry.lua",
+			"source": "if not _stopping then _stopping = true; _epoch = _epoch + 1 end",
+			"original": "1",
+			"replacement": "2",
+			"reason": "current() refuses every epoch once _stopping is set and _reset refuses a stopped registry, so the epoch counted here is never compared again."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/engine/registry/registry.lua",
+			"source": "_epoch = _epoch + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "Only the difference between two epochs matters: any other value than the captured one drops the answers from before the reset."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/engine/registry/registry.lua",
+			"source": "_epoch = _epoch + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Only the difference between two epochs matters: any other value than the captured one drops the answers from before the reset."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/engine/registry/registry.lua",
+			"source": "for line in tostring(stdout or \"\"):gmatch(\"[^\\n]+\") do",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The fallback of an absent output is only searched for lines that open with a brace, which neither text holds, so no report is read either way."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/engine/registry/registry.lua",
+			"source": "shipped_noun = \"driver\",",
+			"original": "\"driver\"",
+			"replacement": "\"\"",
+			"reason": "The noun is only written in the error that the shipped index is unusable; log wording is not a contract."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/engine/registry/system_install.lua",
+			"source": "local _, depth = driver:gsub(\"[^/]+\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "gsub is called for its second result alone, the number of path segments; the replaced text is discarded."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/engine/registry/system_install.lua",
+			"source": "for line in tostring(stdout or \"\"):gmatch(\"[^\\n]+\") do",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The fallback of an absent output is only searched for a METHOD= line, which neither text holds, so nil is returned either way."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/engine/registry/system_install.lua",
+			"source": "if #text > DETAIL_TAIL then text = text:sub(-DETAIL_TAIL) end",
+			"original": "#text > DETAIL_TAIL",
+			"replacement": "true",
+			"reason": "text:sub(-600) of a text of 600 characters or fewer returns that whole text, so cutting always gives the same result."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/engine/registry/system_install.lua",
+			"source": "if #text > DETAIL_TAIL then text = text:sub(-DETAIL_TAIL) end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "At exactly 600 characters text:sub(-600) returns the whole text, the same as not cutting."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/engine/xkb_keymap.lua",
+			"source": "while i <= #text do",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "The closing quote of a text ending on it is read again by the caller, which then steps past the end: the text is over either way."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/ui/emulation_picker.lua",
+			"source": "local window = SessionWindow.new({ app_id = Session.APP_ID, name = \"emulation picker\", receive = \"receiveEmulationPicker\" })",
+			"original": "\"emulation picker\"",
+			"replacement": "\"\"",
+			"reason": "The window name is only written in log lines."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/ui/ergotype.lua",
+			"source": "local LOG = \"bridge.ergotype\"",
+			"original": "\"bridge.ergotype\"",
+			"replacement": "\"\"",
+			"reason": "The value is only the tag of log lines; no behaviour or returned value reads it."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/ui/ergotype.lua",
+			"source": "if ports.current() then return done(...) end",
+			"original": "ports.current()",
+			"replacement": "true",
+			"reason": "The text only reaches push, which checks again that the exact page still shows."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/ui/ergotype.lua",
+			"source": "Logger.warn(LOG, \"Refused the unknown typing trainer action %s.\", tostring(action or payload))",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Only the wording of a log line reads it."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/ui/layout_manager/bridge.lua",
+			"source": "local LOG = \"bridge.layout_manager\"",
+			"original": "\"bridge.layout_manager\"",
+			"replacement": "\"\"",
+			"reason": "The value is only the tag of log lines; no behaviour or returned value reads it."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/ui/layout_manager/change.lua",
+			"source": "local LOG = \"layouts.ui.layout_manager.change\"",
+			"original": "\"layouts.ui.layout_manager.change\"",
+			"replacement": "\"\"",
+			"reason": "The value is only the tag of log lines; no behaviour or returned value reads it."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/ui/layout_manager/change.lua",
+			"source": "assert(type(state) == \"table\" and type(id) == \"string\" and id ~= \"\", \"a layout change needs the daemon state and an id\")",
+			"original": "\"a layout change needs the daemon state and an id\"",
+			"replacement": "\"\"",
+			"reason": "The text of an assertion only a mistaken caller meets; that it raises is asserted."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/ui/layout_manager/change.lua",
+			"source": "if type(state.reload_layout_extensions) ~= \"function\" then",
+			"original": "type(state.reload_layout_extensions) ~= \"function\"",
+			"replacement": "false",
+			"reason": "The protected call of a missing function fails too, and gives the same refusal and one error line, worded otherwise."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/ui/layout_manager/tray_actions.lua",
+			"source": "local LOG = \"layouts.ui.layout_manager.tray_actions\"",
+			"original": "\"layouts.ui.layout_manager.tray_actions\"",
+			"replacement": "\"\"",
+			"reason": "The value is only the tag of log lines; no behaviour or returned value reads it."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/ui/layout_manager/tray_actions.lua",
+			"source": "local ok, doc = pcall(Json.decode, raw or \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Both the empty string and the word mutated are invalid JSON, so decode fails identically and the same error follows."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/ui/layout_manager/tray_actions.lua",
+			"source": "tostring(info.component or info.detail), state)",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The expression is only an argument of the warning's text; it changes log wording and nothing else."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/ui/layout_manager/tray_actions.lua",
+			"source": "info = type(info) == \"table\" and info or {}",
+			"original": "\"table\"",
+			"replacement": "\"\"",
+			"reason": "Without its details the refusal still offers the same actions: they are only read into a log line."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/ui/menu/active_layout_rows.lua",
+			"source": "local LOG = \"layouts.ui.menu.active_layout_rows\"",
+			"original": "\"layouts.ui.menu.active_layout_rows\"",
+			"replacement": "\"\"",
+			"reason": "The value is only the tag of log lines; no behaviour or returned value reads it."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/ui/menu/layouts.lua",
+			"source": "local LOG = \"layouts.ui.menu.layouts\"",
+			"original": "\"layouts.ui.menu.layouts\"",
+			"replacement": "\"\"",
+			"reason": "The value is only the tag of log lines; no behaviour or returned value reads it."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/ui/menu/pause_layout_rows.lua",
+			"source": "local LOG = \"layouts.ui.menu.pause_layout_rows\"",
+			"original": "\"layouts.ui.menu.pause_layout_rows\"",
+			"replacement": "\"\"",
+			"reason": "The value is only the tag of log lines; no behaviour or returned value reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/adapters/input_source_broker.lua",
+			"source": "local LOG = \"layouts.adapters.input_source_broker\"",
+			"original": "\"layouts.adapters.input_source_broker\"",
+			"replacement": "\"\"",
+			"reason": "The value is only the tag of log lines; no behaviour or returned value reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/adapters/input_source_broker.lua",
+			"source": "local _native_state_uncertain = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The first subscriber installs the dispatcher either way, and its success clears the doubt."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/adapters/input_source_selector.lua",
+			"source": "and not identifier:find(\"\\0\", 1, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A zero byte has no pattern meaning, so a plain and a pattern search find it alike."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/adapters/installed_physical_source.lua",
+			"source": "local LOG = \"layouts.adapters.installed_physical_source\"",
+			"original": "\"layouts.adapters.installed_physical_source\"",
+			"replacement": "\"\"",
+			"reason": "The value is only the tag of log lines; no behaviour or returned value reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/adapters/installed_physical_source.lua",
+			"source": "live_owners[owner] = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the keys of the table are walked, at the final shutdown, never its values."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/adapters/installed_physical_source.lua",
+			"source": "Logger.error(LOG, \"The native clock was unavailable%s.\", failure and (\": \" .. tostring(failure)) or \"\")",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Only the wording of a log line changes: that the line is logged, and at which level, stays the same."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/adapters/installed_physical_source.lua",
+			"source": "Logger.error(LOG, \"The native clock was unavailable%s.\", failure and (\": \" .. tostring(failure)) or \"\")",
+			"original": "and",
+			"replacement": "or",
+			"reason": "Only the wording of a log line changes: that the line is logged, and at which level, stays the same."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/adapters/keyboard_layout_files.lua",
+			"source": "local LOG = \"layouts.adapters.keyboard_layout_files\"",
+			"original": "\"layouts.adapters.keyboard_layout_files\"",
+			"replacement": "\"\"",
+			"reason": "The value is only the tag of log lines; no behaviour or returned value reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/adapters/keyboard_source_probe.lua",
+			"source": "local LOG = \"layouts.adapters.keyboard_source_probe\"",
+			"original": "\"layouts.adapters.keyboard_source_probe\"",
+			"replacement": "\"\"",
+			"reason": "The value is only the tag of log lines; no behaviour or returned value reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/adapters/keyboard_source_probe.lua",
+			"source": "active_operations[operation] = owner",
+			"original": "active_operations[operation] = owner",
+			"replacement": "do end",
+			"reason": "The table is never read: it keeps an operation nobody else holds out of the garbage collector while Hammerspoon runs its task."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/adapters/keyboard_source_probe.lua",
+			"source": "active_operations[operation] = nil",
+			"original": "active_operations[operation] = nil",
+			"replacement": "do end",
+			"reason": "The table is never read: forgetting a finished operation only gives its memory back."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/engine/input_sources.lua",
+			"source": "publish(false, nil, \"construction_failed\", nil)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Every caller also requires the child's printed answer, which is nil here, before it calls the change a success."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/engine/input_sources.lua",
+			"source": "publish(false, nil, \"timeout\", nil)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Every caller also requires the child's printed answer, which is nil here, before it calls the change a success."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/engine/input_sources.lua",
+			"source": "publish(false, nil, \"deadline_unavailable\", nil)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Every caller also requires the child's printed answer, which is nil here, before it calls the change a success."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/engine/input_sources.lua",
+			"source": "publish(false, nil, \"start_failed\", nil)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Every caller also requires the child's printed answer, which is nil here, before it calls the change a success."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/engine/input_sources.lua",
+			"source": "if not lower:find(\"ergopti\", 1, true) then return nil end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "'ergopti' holds no pattern character, so a plain and a pattern search find it alike."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/engine/input_sources.lua",
+			"source": "if type(id) == \"string\" and id:lower():find(\"ergopti\", 1, true) then",
+			"original": "true",
+			"replacement": "false",
+			"reason": "'ergopti' holds no pattern character, so a plain and a pattern search find it alike."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/engine/input_sources.lua",
+			"source": "localised_name or kl_name, tis_id)",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Only the wording of a log line reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/engine/input_sources.lua",
+			"source": "tostring(reason or \"invalid_output\"))",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Only the wording of a log line reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/engine/pending_layout_activation.lua",
+			"source": "_revisions[id] = (_revisions[id] or 0) + 1",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Revisions are only compared for equality with an earlier value of the same id; an absent id reads 0 in both readers. Every change still yields a value never seen before for that id (strictly monotone, first value not 0)."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/engine/pending_layout_activation.lua",
+			"source": "_revisions[id] = (_revisions[id] or 0) + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "Revisions are only compared for equality with an earlier value of the same id; an absent id reads 0 in both readers. Every change still yields a value never seen before for that id (strictly monotone, first value not 0)."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/engine/pending_layout_activation.lua",
+			"source": "_revisions[id] = (_revisions[id] or 0) + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Revisions are only compared for equality with an earlier value of the same id; an absent id reads 0 in both readers. Every change still yields a value never seen before for that id (strictly monotone, first value not 0)."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/engine/pending_layout_activation.lua",
+			"source": "if type(value) ~= \"number\" or value ~= value or value % 1 ~= 0 then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "valid_timestamp only needs to refuse what os.date refuses: with an integer-valued check already covered by os.date (Lua 5.4 raises 'number has no integer representation' for NaN, infinities and fractions), the condition order cannot change the Boolean."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/engine/pending_layout_activation.lua",
+			"source": "local ok, rendered = pcall(os.date, \"!%Y-%m-%dT%H:%M:%SZ\", value)",
+			"original": "\"!%Y-%m-%dT%H:%M:%SZ\"",
+			"replacement": "\"\"",
+			"reason": "The rendered text is discarded; os.date validates its time argument before it reads the format, so any valid format accepts and refuses the same numbers and always returns a string."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/engine/pending_layout_activation.lua",
+			"source": "tonumber(entry.recorded_at) or 0))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "read_entries refuses the whole record unless recorded_at is a valid number, so tonumber() never answers nil and the 0 fallback is never taken."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/engine/pending_layout_activation.lua",
+			"source": "id, os.date(\"!%Y-%m-%dT%H:%M:%SZ\", tonumber(entry.recorded_at) or 0), _deps.reason)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "read_entries refuses the whole record unless recorded_at is a valid number, so tonumber() never answers nil and the 0 fallback is never taken."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/engine/probe_leftovers.lua",
+			"source": "if status == \"absent\" then return nil, nil end",
+			"original": "nil, nil",
+			"replacement": "nil",
+			"reason": "Both callers assign the answer to two locals (kind, kind_err), which Lua fills with nil when a value is missing; no caller counts the results."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/engine/registry/emulation.lua",
+			"source": "if next(_virtual) == nil then return flags end",
+			"original": "next(_virtual) == nil",
+			"replacement": "false",
+			"reason": "Without a held modifier the copy made below holds the same names and values, and every reader only reads it: only an allocation per key is saved."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/engine/registry/install.lua",
+			"source": "if ai ~= bi then return ai > bi end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "The comparison is only reached when the two components differ, where > and >= agree."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/engine/registry/install.lua",
+			"source": "if not p then return out, false end",
+			"original": "out, false",
+			"replacement": "nil",
+			"reason": "The only reader of a listing that failed looks at its second value, which is false or missing alike."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/engine/registry/install.lua",
+			"source": "if completed ~= true then return {}, false end",
+			"original": "{}, false",
+			"replacement": "nil",
+			"reason": "The only reader of a listing that failed looks at its second value, which is false or missing alike."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/engine/registry/install.lua",
+			"source": "if type(dir) ~= \"string\" or dir == \"\" then return out, false end",
+			"original": "out, false",
+			"replacement": "nil",
+			"reason": "Every reader of a refused search looks at its second value only, or walks an empty list."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/engine/registry/install.lua",
+			"source": "if status == \"error\" then error(\"directory classification refused\") end",
+			"original": "\"directory classification refused\"",
+			"replacement": "\"\"",
+			"reason": "The error only ends the read inside its own pcall, which drops the message."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/engine/registry/install.lua",
+			"source": "if not resources_listed then error(\"resource enumeration refused\") end",
+			"original": "\"resource enumeration refused\"",
+			"replacement": "\"\"",
+			"reason": "The error only ends the read inside its own pcall, which drops the message."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/engine/registry/registry.lua",
+			"source": "shipped_noun = \"app\",",
+			"original": "\"app\"",
+			"replacement": "\"\"",
+			"reason": "Only the wording of a log line reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/engine/registry/registry.lua",
+			"source": "and NetworkFailure.report(network_contract, result.failure_receipt, Logger, LOG, \"registry\") or nil)",
+			"original": "\"registry\"",
+			"replacement": "\"\"",
+			"reason": "Only the wording of a log line reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/engine/registry/registry.lua",
+			"source": "RegistryEntries.log_install(Logger, LOG, id, ok, code_or_detail, detail, false, network_kind)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Only the wording of a log line reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/engine/registry/registry.lua",
+			"source": "local problem = outcome.error or { detail = \"no registry index\" }",
+			"original": "\"no registry index\"",
+			"replacement": "\"\"",
+			"reason": "Unreachable: a refresh outcome without an index always carries its error table, so this fallback is never read."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/engine/registry/rows_build.lua",
+			"source": "code_or_result.build and code_or_result.build.name or \"the source layout\")",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Only the name written in the success line changes: that the line is logged, and what on_done receives, stay the same."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/ui/emulation_picker.lua",
+			"source": "local window = SessionWindow.new({ app_id = Session.APP_ID, bridge = Session.BRIDGE_NAME, name = \"emulation picker\",",
+			"original": "\"emulation picker\"",
+			"replacement": "\"\"",
+			"reason": "The window name is only written in log lines."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/ui/ergotype.lua",
+			"source": "local LOG = \"ergotype\"",
+			"original": "\"ergotype\"",
+			"replacement": "\"\"",
+			"reason": "The value is only the tag of log lines; no behaviour or returned value reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/ui/ergotype.lua",
+			"source": "if channel then pcall(function() channel:setCallback(nil) end) end",
+			"original": "channel",
+			"replacement": "true",
+			"reason": "Without a channel the protected call fails at once and its result is dropped."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/ui/layout_manager/init.lua",
+			"source": "local LOG = \"layout_manager\"",
+			"original": "\"layout_manager\"",
+			"replacement": "\"\"",
+			"reason": "The value is only the tag of log lines; no behaviour or returned value reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/ui/layout_manager/init.lua",
+			"source": "label = \"layout manager\",",
+			"original": "\"layout manager\"",
+			"replacement": "\"\"",
+			"reason": "Only the wording of a log line reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/ui/layout_manager/init.lua",
+			"source": "label = \"layout editor window\",",
+			"original": "\"layout editor window\"",
+			"replacement": "\"\"",
+			"reason": "Only the wording of a log line reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/ui/layout_manager/init.lua",
+			"source": "local ok_defaults, defaults = pcall(Json.decode, FileSystem.read(Paths.shared(\"layouts/data/defaults.json\")) or \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither text is JSON, so the defaults are missing alike and the same refusal follows."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/ui/layout_manager/init.lua",
+			"source": "_retiring_window_has_metadata = type(_webview) == \"userdata\" or getmetatable(_webview) ~= nil",
+			"original": "\"userdata\"",
+			"replacement": "\"\"",
+			"reason": "A window that is still open keeps its metatable, which the second half of the condition sees; one the system consumed has none and counts as gone."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/ui/layout_manager/init.lua",
+			"source": "_retiring_window_has_metadata = type(candidate) == \"userdata\" or getmetatable(candidate) ~= nil",
+			"original": "\"userdata\"",
+			"replacement": "\"\"",
+			"reason": "A window that is still open keeps its metatable, which the second half of the condition sees; one the system consumed has none and counts as gone."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/ui/layout_manager/init.lua",
+			"source": "if _extension_applier == nil then",
+			"original": "_extension_applier == nil",
+			"replacement": "false",
+			"reason": "The protected call of a missing applier fails too: one error line, worded otherwise, then the same reload."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/ui/layout_manager/init.lua",
+			"source": "id, ok and \"the applier refused\" or tostring(applied))",
+			"original": "and",
+			"replacement": "or",
+			"reason": "Only the wording of a log line reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/ui/layout_manager/init.lua",
+			"source": "id, ok and \"the applier refused\" or tostring(applied))",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Only the wording of a log line reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/ui/menu/keyboard_layout.lua",
+			"source": "local LOG           = \"menu.keyboard_layout\"",
+			"original": "\"menu.keyboard_layout\"",
+			"replacement": "\"\"",
+			"reason": "The value is only the tag of log lines; no behaviour or returned value reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/ui/menu/keyboard_layout.lua",
+			"source": "redeploy_remapper(\"The Karabiner virtual keyboard\")",
+			"original": "\"The Karabiner virtual keyboard\"",
+			"replacement": "\"\"",
+			"reason": "Only the wording of a log line changes: that the line is logged, and at which level, stays the same."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/ui/menu/keyboard_layout.lua",
+			"source": "redeploy_remapper(\"The tap-holds of the games\")",
+			"original": "\"The tap-holds of the games\"",
+			"replacement": "\"\"",
+			"reason": "Only the wording of a log line changes: that the line is logged, and at which level, stays the same."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/ui/menu/keyboard_layout.lua",
+			"source": "if type(fn) ~= \"function\" then return false end",
+			"original": "type(fn) ~= \"function\"",
+			"replacement": "false",
+			"reason": "Every caller passes a function, and the deferral itself refuses anything else with the same answer, which no caller reads."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/ui/menu/keyboard_layout.lua",
+			"source": "if type(fn) ~= \"function\" then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Every caller passes a function, and the deferral itself refuses anything else with the same answer, which no caller reads."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/ui/menu/keyboard_slots.lua",
+			"source": "local LOG = \"menu.keyboard_slots\"",
+			"original": "\"menu.keyboard_slots\"",
+			"replacement": "\"\"",
+			"reason": "The value is only the tag of log lines; no behaviour or returned value reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/ui/menu/quit_layout.lua",
+			"source": "local LOG = \"menu.quit_layout\"",
+			"original": "\"menu.quit_layout\"",
+			"replacement": "\"\"",
+			"reason": "The value is only the tag of log lines; no behaviour or returned value reads it."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/catalogue.lua",
+			"source": "if key ~= \"schema_version\" and key ~= \"layouts\" then root_members[key] = copy_json_value(value) end",
+			"original": "\"schema_version\"",
+			"replacement": "\"\"",
+			"reason": "root_members would then also carry schema_version, which decode has just checked equals 1; writable_copy writes that same 1 from empty_installed."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/catalogue.lua",
+			"source": "id = true, name = true, family = true, keyboard_name = true,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the entry for 'id' is only read when entry.id is nil, and with_installed indexes copy.layouts[entry.id], so a nil id never reaches the overlay."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/catalogue.lua",
+			"source": "if type(bundled) ~= \"table\" then return nil end",
+			"original": "type(bundled) ~= \"table\"",
+			"replacement": "false",
+			"reason": "a non-table bundled index makes Registry.find_entry return nil, so shipped is nil and the function returns nil just the same."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/composer.lua",
+			"source": "named[composer.keylayout_file] = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The only later reader is the target file, which must end in .json and so never bears the name of a .keylayout."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/composer.lua",
+			"source": "return select(2, text:gsub(\"[^\\128-\\191]\", \"\"))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Only the number of replacements is read, not the replaced text."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/composer.lua",
+			"source": "if not keylayout:match(\"^<%?xml\") or keylayout:find(\"<!ENTITY\", 1, true) then",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The keylayout was just checked to start with '<?xml', so no entity stands on its first character."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/composer.lua",
+			"source": "if not keylayout:match(\"^<%?xml\") or keylayout:find(\"<!ENTITY\", 1, true) then",
+			"original": "true",
+			"replacement": "false",
+			"reason": "'<!ENTITY' holds no pattern character, so it is found alike."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/composer.lua",
+			"source": "env.log(\"warn\", \"The '%s' layout is not offered as a source: %s.\", entry.id, tostring(reason or err))",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Only the wording of a warning reads it: Registry.verify always gives a reason with a refusal."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/composer.lua",
+			"source": "local text = stored(declaration_path(), settings.max_declaration_bytes, \"composition\")",
+			"original": "\"composition\"",
+			"replacement": "\"\"",
+			"reason": "The word is only written in the log line of an unreadable file."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/composer.lua",
+			"source": "local source = stored(source_path(), settings.max_source_bytes, \"layout source\")",
+			"original": "\"layout source\"",
+			"replacement": "\"\"",
+			"reason": "The words are only written in the log line of an unreadable file."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/dead_key_chains.lua",
+			"source": "if when.state ~= \"none\" and (when.next or \"\") ~= \"\" and not is_printable(when.output or \"\") then",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A missing next state then inserts nil in the list of chains, which adds nothing to it."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/export_step.lua",
+			"source": "if layout_defaults then settings, settings_err = M.settings(layout_defaults) end",
+			"original": "layout_defaults",
+			"replacement": "true",
+			"reason": "read_defaults answers nil only together with its error (its documented return), and detail is defaults_err or settings_err: the settings error the mutant adds is never the one reported"
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/keylayout.lua",
+			"source": "local value_end = text:find(quote, value_start, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "quote is a single \" or ', neither of which is magic in a Lua pattern, so plain and pattern search find the same byte."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/keylayout.lua",
+			"source": "local open = body:find(\"<\", position, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "\"<\" is not magic in a Lua pattern, so plain and pattern search find the same byte."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/keylayout.lua",
+			"source": "if #stack > 0 or root_count > 0 then return false, \"xml_declaration_position\" end",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The stack is only non-empty once a root <keyboard> was pushed (any other first element is refused by its parent), and that already made root_count 1: the second operand decides every such case."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/keylayout.lua",
+			"source": "if tag.attrs.next and tag.attrs.next ~= \"\" and tag.attrs.output and tag.attrs.output ~= \"\" then return false, \"simultaneous_output_and_next\" end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "For an action, an empty output or next was refused two lines above (empty_action_transition); for a terminator, any next was refused one line above. Both strings are non-empty here. The mutant differs only for a state literally named by the tool's own replacement text."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/keylayout.lua",
+			"source": "if is_optional then optional[folded] = true else required[folded] = true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The value stored in `optional` is never read: sorted() walks its keys, and only the `required` set is looked up by value."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/keylayout.lua",
+			"source": "local open = body:find(\"<\", pos, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "\"<\" is not magic in a Lua pattern, so plain and pattern search find the same byte."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/keylayout.lua",
+			"source": "local _, newlines = body:sub(1, open):gsub(\"\\n\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The substituted text is discarded: only the count gsub returns is used."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/keylayout_emulation.lua",
+			"source": "if matches then",
+			"original": "matches",
+			"replacement": "true",
+			"reason": "Before this line matches can only have become false; the loop it guards can only set false; the final `if matches` returns the same."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/keylayout_emulation.lua",
+			"source": "if resolved.kind == \"dead\" then",
+			"original": "resolved.kind == \"dead\"",
+			"replacement": "true",
+			"reason": "For a key that types nothing the mutant gives Kind dead with an empty State and Action, which number_row_policy's descriptor test refuses exactly as it refuses Kind none."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/keylayout_emulation.lua",
+			"source": "return { Kind = \"none\", Text = \"\" }",
+			"original": "{ Kind = \"none\", Text = \"\" }",
+			"replacement": "nil",
+			"reason": "number_row_policy accepts only Kind text or dead with non-empty fields; nil and any other Kind are classed the same way (nothing typed), and Text is read only after that test."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/keylayout_emulation.lua",
+			"source": "return { Kind = \"none\", Text = \"\" }",
+			"original": "\"none\"",
+			"replacement": "\"\"",
+			"reason": "number_row_policy accepts only Kind text or dead with non-empty fields; nil and any other Kind are classed the same way (nothing typed), and Text is read only after that test."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/keylayout_emulation.lua",
+			"source": "return { Kind = \"none\", Text = \"\" }",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "number_row_policy accepts only Kind text or dead with non-empty fields; nil and any other Kind are classed the same way (nothing typed), and Text is read only after that test."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/keylayout_emulation.lua",
+			"source": "return resolved.kind == \"none\" and \"\" or resolved.text",
+			"original": "\"none\"",
+			"replacement": "\"\"",
+			"reason": "M.resolve gives text \"\" for every result of kind none, so the fallthrough returns the same empty string."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/keylayout_emulation.lua",
+			"source": "local step = (native ~= nil and native ~= \"\" and transitions) and transitions[native] or nil",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "compositions holds printable, non-empty characters only, so looking up \"\" finds nothing, as skipping the lookup does. The mutant differs only for a native text equal to the tool's own replacement text."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/keylayout_rows.lua",
+			"source": "local function fail(message) error({ keylayout_rows_error = message }, 0) end",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The error value is a table; error() adds a position to string messages only, so its level has no effect."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/keylayout_rows.lua",
+			"source": "for _ = 1, 32 do",
+			"original": "32",
+			"replacement": "33",
+			"reason": "Both operands are below 2^32: a 33rd turn compares two zero bits and adds nothing."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/keylayout_rows.lua",
+			"source": "local cp = len == 1 and b or b % (2 ^ (7 - len))",
+			"original": "7",
+			"replacement": "8",
+			"reason": "The bit above a UTF-8 lead byte's payload is always 0, so keeping one bit more gives the same value."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/keylayout_rows.lua",
+			"source": "if set == nil then fail(\"keyMapSet '\" .. set_id .. \"' is not in the text\") end",
+			"original": "set == nil",
+			"replacement": "false",
+			"reason": "Unreachable: M.parse refused the file unless a <keyMapSet> has this id, and M.positions records a set for exactly the same tags of the same text."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/keylayout_rows.lua",
+			"source": "if set == nil then fail(\"keyMapSet '\" .. set_id .. \"' is not in the text\") end",
+			"original": "fail(\"keyMapSet '\" .. set_id .. \"' is not in the text\")",
+			"replacement": "do end",
+			"reason": "Unreachable: M.parse refused the file unless a <keyMapSet> has this id, and M.positions records a set for exactly the same tags of the same text."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/keylayout_rows.lua",
+			"source": "if set == nil then fail(\"keyMapSet '\" .. set_id .. \"' is not in the text\") end",
+			"original": "\"keyMapSet '\"",
+			"replacement": "\"\"",
+			"reason": "Unreachable: M.parse refused the file unless a <keyMapSet> has this id, and M.positions records a set for exactly the same tags of the same text."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/keylayout_rows.lua",
+			"source": "if set == nil then fail(\"keyMapSet '\" .. set_id .. \"' is not in the text\") end",
+			"original": "\"' is not in the text\"",
+			"replacement": "\"\"",
+			"reason": "Unreachable: M.parse refused the file unless a <keyMapSet> has this id, and M.positions records a set for exactly the same tags of the same text."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/keylayout_rows.lua",
+			"source": "if type(result) == \"table\" and result.keylayout_rows_error then return nil, result.keylayout_rows_error end",
+			"original": "and",
+			"replacement": "or",
+			"reason": "Every error table raised inside the pcall comes from fail() and holds the field; a string error indexes the string library and gives nil under both operators."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/keylayout_rows.lua",
+			"source": "if a == false or b == false then return a == b end",
+			"original": "a == b",
+			"replacement": "nil",
+			"reason": "Only the CapsLock cell can be false: the plain and Shift cells of every moved key passed the policy's descriptor test. One role supplies it, so both sides are never false, a == b is false, and nil is read as false."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/keylayout_rows.lua",
+			"source": "for mask = 0, 31 do",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Mask 0 and mask 32 both give the press with no modifier, a rewritten role that the caller's loop skips."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/keylayout_rows.lua",
+			"source": "for mask = 0, 31 do",
+			"original": "31",
+			"replacement": "32",
+			"reason": "Mask 0 and mask 32 both give the press with no modifier, a rewritten role that the caller's loop skips."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/keylayout_rows.lua",
+			"source": "list[#list + 1] = \"\\n    \" .. original:gsub(\"^([^>]-%sindex%s*=%s*)([\\\"'])[^\\\"']*%2\", '%1\"' .. index .. '\"', 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The pattern is anchored with ^, so gsub replaces at most once whatever its limit."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/keylayout_rows.lua",
+			"source": "if not after then fail(after_err) end",
+			"original": "not after",
+			"replacement": "false",
+			"reason": "Unreachable: M.positions accepted the same text before the rewrite, which adds <key> elements only; its two refusals concern repeated sets and keyMaps."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/keylayout_rows.lua",
+			"source": "if not after then fail(after_err) end",
+			"original": "fail(after_err)",
+			"replacement": "do end",
+			"reason": "Unreachable: M.positions accepted the same text before the rewrite, which adds <key> elements only; its two refusals concern repeated sets and keyMaps."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/keylayout_rows.lua",
+			"source": "local stored = Policy.mode(rows.order) or \"native\"",
+			"original": "\"native\"",
+			"replacement": "\"\"",
+			"reason": "Policy.effective reads any value that is not a known mode as native, and `stored` goes nowhere else."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/keylayout_rows.lua",
+			"source": "local edges_reason = edges_stored and Policy.edges_availability(cells.edges, effective.mode) or \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "edges_reason is reported, and compared with \"\", only when edges_stored is true, where this operand is not taken."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/keylayout_rows.lua",
+			"source": "if type(name) ~= \"string\" or name == \"\" or not is_printable(name) then return nil, \"the keyboard name is empty or not printable\" end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "is_printable(\"\") is false, so the next operand refuses an empty name with the same message. The mutant differs only for a keyboard named by the tool's own replacement text."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/source_emulation.lua",
+			"source": "local function characters(text) return select(2, text:gsub(\"[%z\\1-\\127\\194-\\244][\\128-\\191]*\", \"\")) end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "gsub is called for its second result, the number of matches; the replaced text is discarded by select(2, ...)"
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/source_emulation.lua",
+			"source": "for point in before:sub(-4 * mapping[\"repeat\"]):gmatch(CODE_POINT) do points[#points + 1] = point end",
+			"original": "4",
+			"replacement": "5",
+			"reason": "a longer tail only adds earlier characters at the front of points, which is read from its end (#points - n + 1); four bytes per character already cover the n last ones"
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/source_emulation.lua",
+			"source": "if mapping.text == nil then return nil end",
+			"original": "mapping.text == nil",
+			"replacement": "false",
+			"reason": "without a text, mapping_of keeps no compose either, so identity is nil and dead.inputs[nil] reads nil: the function returns nil on both paths"
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/source_emulation.lua",
+			"source": "session.held_keys[code] = \"tap_hold\"",
+			"original": "\"tap_hold\"",
+			"replacement": "\"\"",
+			"reason": "a held key's role is only compared with nil and with 'modifier'; an empty string is neither, so press, release and reports act the same"
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/source_emulation.lua",
+			"source": "if mapping.dead_key ~= nil then session.held_keys[code] = \"dead\" end",
+			"original": "\"dead\"",
+			"replacement": "\"\"",
+			"reason": "a held key's role is only compared with nil and with 'modifier'; an empty string is neither, so press, release and reports act the same"
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/source_emulation.lua",
+			"source": "if native.dead_key ~= nil then session.held_keys[code] = \"dead\" end",
+			"original": "\"dead\"",
+			"replacement": "\"\"",
+			"reason": "a held key's role is only compared with nil and with 'modifier'; an empty string is neither, so press, release and reports act the same"
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/source_export.lua",
+			"source": "if not placed[key.code] then untouched[key.code] = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the keys of this set are read, by sorted_keys: any value that is not nil lists the code."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/source_store.lua",
+			"source": "local text, status = nil, \"invalid_name\"",
+			"original": "\"invalid_name\"",
+			"replacement": "\"\"",
+			"reason": "The word is only written in the line that logs the unreadable pointer; log wording is not a contract."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/source_store.lua",
+			"source": "status == \"ok\" and \"not UTF-8 text\" or tostring(status))",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "Only the wording of the log line changes: that one error is logged, and what open() answers, stay the same."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/source_store.lua",
+			"source": "status == \"ok\" and \"not UTF-8 text\" or tostring(status))",
+			"original": "and",
+			"replacement": "or",
+			"reason": "Only the wording of the log line changes: that one error is logged, and what open() answers, stay the same."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/source_store.lua",
+			"source": "status == \"ok\" and \"not UTF-8 text\" or tostring(status))",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Only the wording of the log line changes: that one error is logged, and what open() answers, stay the same."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/studio_corpus_text.lua",
+			"source": "if not ext or not EXTENSIONS[ext] or path:find(\"..\", 1, true) or path:find(\"//\", 1, true) then",
+			"original": "1",
+			"replacement": "2",
+			"reason": "the path pattern requires the literal prefix 'corpus/', so neither '..' nor '//' can start at position 1."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/studio_store.lua",
+			"source": "or studio.corpus_folder:find(\"//\", 1, true) then",
+			"original": "1",
+			"replacement": "2",
+			"reason": "'//' holds no pattern magic so a plain or pattern find agree, and the folder pattern forbids a leading '/', so starting at 2 finds the same."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/studio_store.lua",
+			"source": "or studio.corpus_folder:find(\"//\", 1, true) then",
+			"original": "true",
+			"replacement": "false",
+			"reason": "'//' holds no pattern magic so a plain or pattern find agree, and the folder pattern forbids a leading '/', so starting at 2 finds the same."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/studio_store.lua",
+			"source": "or studio.setup_stub_file:find(\"//\", 1, true) or studio.setup_stub_file:find(\"..\", 1, true) then",
+			"original": "1",
+			"replacement": "2",
+			"reason": "the file pattern already forces a first character in [a-z0-9_], so neither '//' nor '..' can start at 1; and '//' has no pattern magic."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/studio_store.lua",
+			"source": "or studio.setup_stub_file:find(\"//\", 1, true) or studio.setup_stub_file:find(\"..\", 1, true) then",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the '//' find's plain flag survives: '//' holds no pattern magic, so plain and pattern search agree on every string."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/xkb_converter.lua",
+			"source": "if b < 0x80 or b >= 0xC0 then count = count + 1 end",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "The sources are refused unless they are UTF-8 text, so a character never opens with the only byte the changed bound treats differently."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/xkb_converter.lua",
+			"source": "if b < 0x80 or b >= 0xC0 then count = count + 1 end",
+			"original": "0xC0",
+			"replacement": "193",
+			"reason": "The sources are refused unless they are UTF-8 text, so a character never opens with the only byte the changed bound treats differently."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/xkb_converter.lua",
+			"source": "if b < 0x80 then return b end",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The sources are refused unless they are UTF-8 text, so a character never opens with the only byte the changed bound treats differently."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/xkb_converter.lua",
+			"source": "if b < 0x80 then return b end",
+			"original": "0x80",
+			"replacement": "129",
+			"reason": "The sources are refused unless they are UTF-8 text, so a character never opens with the only byte the changed bound treats differently."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/xkb_converter.lua",
+			"source": "local cp = b % (2 ^ (7 - len))",
+			"original": "7",
+			"replacement": "8",
+			"reason": "The bit below the length marker of a UTF-8 lead byte is always 0, so keeping one bit more gives the same number."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/xkb_converter.lua",
+			"source": "if #keys == 0 or line:sub(position, position) ~= \":\" then return nil end",
+			"original": "#keys == 0 or line:sub(position, position) ~= \":\"",
+			"replacement": "false",
+			"reason": "Lines are either blank or a full Compose line: a blank one then gives an empty list, which has no prefix, no extension and size 0, as nil does."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/xkb_converter.lua",
+			"source": "if #keys == 0 or line:sub(position, position) ~= \":\" then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Lines are either blank (no key) or a full line (keys then ':'), so both halves are never needed together; a blank line gives an empty list, sorted as nil is."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/xkb_converter.lua",
+			"source": "order[index] = { target, target < index and 0 or 1, keys and #keys or 0, index }",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "A line that does not move shares its target only with moved lines, which are strict prefixes of it: the third field (fewer keys first) orders them the same way."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/xkb_converter.lua",
+			"source": "order[index] = { target, target < index and 0 or 1, keys and #keys or 0, index }",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Moved and unmoved lines of one target then tie on this field, and the third one (fewer keys first) puts the moved strict prefixes first as before."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/xkb_converter.lua",
+			"source": "order[index] = { target, target < index and 0 or 1, keys and #keys or 0, index }",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Only the order of this field matters: 2 sorts after the 0 of moved lines exactly as 1 does."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/xkb_converter.lua",
+			"source": "for field = 1, 4 do",
+			"original": "4",
+			"replacement": "5",
+			"reason": "The entries have four fields: a fifth is nil on both sides, so the loop still ends on 'return false'."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/xkb_converter.lua",
+			"source": "if a[field] ~= b[field] then return a[field] < b[field] end",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The comparison is only reached when the two fields differ, where < and <= agree."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/xkb_converter.lua",
+			"source": "local function fail(message) error({ keylayout_error = message }, 0) end",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The error raised is a table: the level only prefixes a position to string messages."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/xkb_converter.lua",
+			"source": "if x[1] ~= y[1] then return x[1] < y[1] end",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The comparison is only reached when the two values differ, where < and <= agree."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/xkb_converter.lua",
+			"source": "if entry == nil then return { kind = \"none\", text = \"\", state = \"\", action = \"\" } end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A cell of kind none is only read for its kind, by every reader of the grid."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/xkb_converter.lua",
+			"source": "if is_printable(value) then return { kind = \"text\", text = value, state = \"\", action = \"\" } end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The state of a text cell is never read, and its action only when it is one character long, which neither text is."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/xkb_converter.lua",
+			"source": "return { kind = \"none\", text = \"\", state = \"\", action = \"\" }",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A cell of kind none is only read for its kind, by every reader of the grid."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/xkb_converter.lua",
+			"source": "if output ~= nil and output ~= \"\" and is_printable(output) then",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An empty output is also refused by is_printable on the same line, so the comparison to the empty text decides nothing."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/xkb_converter.lua",
+			"source": "return { kind = \"text\", text = output, state = \"\", action = action.id }",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The state of a text cell is never read: only dead cells are read for it."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/xkb_converter.lua",
+			"source": "block = block:gsub('\"' .. TYPE_NAME .. '\"', '\"' .. LEVEL5_TYPE_NAME .. '\"', 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The block holds the type name once, in its first line, so a second replacement finds nothing."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/xkb_converter.lua",
+			"source": "block, modifiers_found = block:gsub(\"(modifiers%s*=%s*[^;]-LevelThree)\", \"%1 + LevelFive\", 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The block of one XKB type has one modifiers statement, so a second replacement finds nothing."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/xkb_converter.lua",
+			"source": "local last_map = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "string.find reads a start of 0 and of 1 alike, and the block never starts with a newline."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/xkb_converter.lua",
+			"source": "local map_end = block:find(\"\\n\", last_map, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The text searched for is a newline, which has no pattern meaning."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/xkb_converter.lua",
+			"source": "local name_end = block:find(\"\\n\", last_name, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The text searched for is a newline, which has no pattern meaning."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/xkb_converter.lua",
+			"source": "local terminator = self.layout.terminators[state] or \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The word is only compared with sign tables and the texts of the hints, which name neither it nor the empty text, and it is longer than one character, so it borrows a keysym as an empty sign does."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/xkb_converter.lua",
+			"source": "return keysym",
+			"original": "keysym",
+			"replacement": "nil",
+			"reason": "convert_once asks for every trigger first and drops the answer; each later call answers from dead_triggers."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/xkb_converter.lua",
+			"source": "if self.action_keysyms == nil then",
+			"original": "self.action_keysyms == nil",
+			"replacement": "true",
+			"reason": "The list is computed again from the same grid and gives the same answer; the condition only saves time."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/xkb_converter.lua",
+			"source": "if cell.kind == \"dead\" then add(cell.state, { self:dead_trigger(cell.state) }) end",
+			"original": "cell.kind == \"dead\"",
+			"replacement": "true",
+			"reason": "A cell that is no dead key then enters the state '', which no action names, so no sequence is written for it; only a hint for the empty text could show it, and no hint names one."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/xkb_converter.lua",
+			"source": "unheld[state] = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the names of the table are read (TableUtil.sorted_keys), never its values."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/xkb_converter.lua",
+			"source": "local shown = cell.kind ~= \"none\" and cell.text or \"\"",
+			"original": "\"none\"",
+			"replacement": "\"\"",
+			"reason": "The text of a cell of kind none is always empty, so it is shown as the empty text either way."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/xkb_converter.lua",
+			"source": "local s, e = text:find(needle, from, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The needle 'key <NAME>' holds no pattern character, since XKB names are letters and digits."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/xkb_converter.lua",
+			"source": "local eol = text:find(\"\\n\", e + 1, true) or (#text + 1)",
+			"original": "+",
+			"replacement": "-",
+			"reason": "Starting one or two characters earlier only rereads the end of 'key <NAME>', which holds no newline."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/xkb_converter.lua",
+			"source": "local eol = text:find(\"\\n\", e + 1, true) or (#text + 1)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The text searched for is a newline, which has no pattern meaning."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/xkb_converter.lua",
+			"source": "local eol = text:find(\"\\n\", e + 1, true) or (#text + 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The loop then also reads the byte after the end of the text, which is nil and no semicolon."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/xkb_converter.lua",
+			"source": "for position = e + 1, eol - 1 do",
+			"original": "+",
+			"replacement": "-",
+			"reason": "It only rereads the last characters of 'key <NAME>', which hold no semicolon."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/xkb_converter.lua",
+			"source": "from = last_semicolon + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "The search restarts on the semicolon itself, which cannot start 'key <NAME>'."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/xkb_converter.lua",
+			"source": "from = last_semicolon + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The skipped character follows the last semicolon of its line: a key named there ends no statement, so it is not a line of the key."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/xkb_converter.lua",
+			"source": "from = e + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "It only rereads the last characters of 'key <NAME>', which cannot start another one."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/xkb_converter.lua",
+			"source": "from = e + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The skipped character is on a line without any later semicolon: a key named there ends no statement either."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/xkb_converter.lua",
+			"source": "for _, state in ipairs(self.dead_trigger_states) do dead_texts[self.layout.terminators[state] or \"\"] = true end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "dead_texts is only read with the borrowed texts, which are never this word, nor empty since no hint names the empty text."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/xkb_converter.lua",
+			"source": "for _, seq in ipairs(seqs) do chain_heads[table.concat(seq, \" \")] = true end",
+			"original": "\" \"",
+			"replacement": "\"\"",
+			"reason": "The table is only read for keysyms explicit_state_keysyms already excludes on the same condition: every chaining action defines the state."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/xkb_converter.lua",
+			"source": "for _, seq in ipairs(seqs) do chain_heads[table.concat(seq, \" \")] = true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The table is only read for keysyms explicit_state_keysyms already excludes on the same condition: every chaining action defines the state."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/xkb_converter.lua",
+			"source": "local prefix_key = table.concat(prefix, \" \")",
+			"original": "\" \"",
+			"replacement": "\"\"",
+			"reason": "chain_heads excludes nothing explicit_state_keysyms does not exclude on the same condition, so its key does not matter."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/xkb_converter.lua",
+			"source": "and not chain_heads[prefix_key .. \" \" .. keysym] then",
+			"original": "\" \"",
+			"replacement": "\"\"",
+			"reason": "chain_heads excludes nothing explicit_state_keysyms does not exclude on the same condition, so its key does not matter."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/xkb_converter.lua",
+			"source": "table.sort(found)",
+			"original": "table.sort(found)",
+			"replacement": "do end",
+			"reason": "The caller only puts the states in a set, so their order is not observable."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/xkb_converter.lua",
+			"source": "if not seen[keysym] then",
+			"original": "not seen[keysym]",
+			"replacement": "true",
+			"reason": "A keysym listed twice meets its own sequence in 'emitted' the second time and is not written again."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/xkb_converter.lua",
+			"source": "seen[keysym] = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A keysym listed twice meets its own sequence in 'emitted' the second time and is not written again."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/xkb_converter.lua",
+			"source": "if when.state ~= \"none\" then",
+			"original": "when.state ~= \"none\"",
+			"replacement": "true",
+			"reason": "The entry of the state 'none' is never read: outputs holds dead states only."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/xkb_converter.lua",
+			"source": "if when.state ~= \"none\" then",
+			"original": "\"none\"",
+			"replacement": "\"\"",
+			"reason": "The entry of the state 'none' is never read: outputs holds dead states only."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/xkb_converter.lua",
+			"source": "if cell.kind == \"dead\" then",
+			"original": "cell.kind == \"dead\"",
+			"replacement": "true",
+			"reason": "An empty cell gives a descriptor whose state and text are empty, which the policy reads as no descriptor."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/xkb_converter.lua",
+			"source": "return { Kind = \"dead\", Action = cell.action ~= \"\" and cell.action or cell.state, State = cell.state,",
+			"original": "~=",
+			"replacement": "==",
+			"reason": "The policy only asks that the action be a non-empty text, and the state always is one."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/xkb_converter.lua",
+			"source": "return { Kind = \"dead\", Action = cell.action ~= \"\" and cell.action or cell.state, State = cell.state,",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The action of a dead cell is never empty, and the policy only asks that it be a non-empty text."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/xkb_converter.lua",
+			"source": "return { Kind = \"dead\", Action = cell.action ~= \"\" and cell.action or cell.state, State = cell.state,",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The policy only asks that the action be a non-empty text, and the state always is one."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/xkb_converter.lua",
+			"source": "local stored = Policy.mode(rows.order) or \"native\"",
+			"original": "\"native\"",
+			"replacement": "\"\"",
+			"reason": "Policy.effective reads any unknown mode as native."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/xkb_converter.lua",
+			"source": "local edges_reason = edges_stored and Policy.edges_availability(levels_of(ROW_EDGE_KEYS), effective.mode) or \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The reason is only read when the edge keys were asked for, where this side of the 'or' is not taken."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/xkb_converter.lua",
+			"source": "seen[cell.state] = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A state listed twice asks for its trigger twice, and the second call answers the first trigger."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/xkb_converter.lua",
+			"source": "return table.concat(tokens, \"+\")",
+			"original": "\"+\"",
+			"replacement": "\"\"",
+			"reason": "The names of the XKB modifiers, sorted, spell a different text for each combination without the separator too."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/xkb_converter.lua",
+			"source": "for mask = 0, 2 ^ #modifiers - 1 do",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Without any modifier both sides read level 1, since the base mapping was just asserted, so it never differs."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/emulation/game_chat.lua",
+			"source": "local LOG = \"layouts.game_chat\"",
+			"original": "\"layouts.game_chat\"",
+			"replacement": "\"\"",
+			"reason": "The value is only the tag of log lines; no behaviour or returned value reads it."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/emulation/game_keys.lua",
+			"source": "local LOG = \"layouts.game_keys\"",
+			"original": "\"layouts.game_keys\"",
+			"replacement": "\"\"",
+			"reason": "The value is only the tag of log lines; no behaviour or returned value reads it."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/emulation/picker_session.lua",
+			"source": "local _serial = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The number only makes each token differ from the ones before it: where it starts is never read."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/emulation/reload.lua",
+			"source": "tostring(settings.base), tostring(settings.alt_gr), tostring(extras ~= nil))",
+			"original": "~=",
+			"replacement": "==",
+			"reason": "The value is only written in the line that logs what the emulation runs; log wording is not a contract."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/layers/control_signals.lua",
+			"source": "assert(readable[tag.flag], \"control signal \" .. signal .. \" uses a flag its decode ignores\")",
+			"original": "\"control signal \"",
+			"replacement": "\"\"",
+			"reason": "A load-time check of two constants of the same file: every tag uses one of the four readable flags, so the assertion never fails and its message is never built into an error."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/layers/control_signals.lua",
+			"source": "assert(readable[tag.flag], \"control signal \" .. signal .. \" uses a flag its decode ignores\")",
+			"original": "\" uses a flag its decode ignores\"",
+			"replacement": "\"\"",
+			"reason": "A load-time check of two constants of the same file: every tag uses one of the four readable flags, so the assertion never fails and its message is never built into an error."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/layers/control_signals.lua",
+			"source": "assert(readable[tag.flag], \"control signal \" .. signal .. \" uses a flag its decode ignores\")",
+			"original": "assert(readable[tag.flag], \"control signal \" .. signal .. \" uses a flag its decode ignores\")",
+			"replacement": "",
+			"reason": "A load-time check of two constants of the same file: every tag uses one of the four readable flags, so the assertion never fails and its message is never built into an error."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/layers/layers.lua",
+			"source": "if s:sub(1, 1) ~= '\"' then return nil end",
+			"original": "s:sub(1, 1) ~= '\"'",
+			"replacement": "false",
+			"reason": "Both callers (value_problem, format_problem) call scan_basic_string only after testing that the first character is a double quote, so the condition is always false."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/layers/layers.lua",
+			"source": "if i == #s then return nil end",
+			"original": "i == #s",
+			"replacement": "false",
+			"reason": "With a backslash as last character the scan would step to #s + 2, leave the while loop and return the same nil from the last line."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/layers/layers.lua",
+			"source": "while i <= #contents do",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "The two forms differ only when i reaches the last character unread; contents come from scan_basic_string, where a backslash always has a character after it, so the last character read at top level is never a backslash and skipping it finds no problem."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/layers/layers.lua",
+			"source": "if nxt ~= \"\" and SIMPLE_ESCAPES:find(nxt, 1, true) then",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "nxt is the character after a backslash inside a string scan_basic_string closed, so it always exists: it is one character, never empty and never the word mutated."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/layers/layers.lua",
+			"source": "i = i + 2 + width",
+			"original": "+",
+			"replacement": "-",
+			"reason": "i - 2 + width lands on i + 2 (width 4) or i + 6 (width 8), inside the hex digits already checked: none is a backslash, so the scan walks over the rest and reaches the same next escape. (The other sign loops and is killed.)"
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/layers/layers.lua",
+			"source": "if digits and ends_line(after) and (digits == \"0\" or (digits:match(\"^[1-9]\") and not digits:find(\"__\", 1, true)",
+			"original": "\"0\"",
+			"replacement": "\"\"",
+			"reason": "A lone 0 then falls through to is_float, whose whole part accepts 0 (only two digits or more refuse a leading 0) with the same end-of-line check: accepted either way."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/layers/layers.lua",
+			"source": "if digits and ends_line(after) and (digits == \"0\" or (digits:match(\"^[1-9]\") and not digits:find(\"__\", 1, true)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The preceding operand requires digits to start with 1-9, so a double underscore can never start at position 1."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/layers/layers.lua",
+			"source": "if digits and ends_line(after) and (digits == \"0\" or (digits:match(\"^[1-9]\") and not digits:find(\"__\", 1, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The searched text __ holds no Lua pattern magic character, so a pattern search and a plain search find the same position."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/layers/layers.lua",
+			"source": "if line:find(CONTROL_CHARACTER) or line:find(NUL, 1, true) then",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A lone NUL is not a magic character: Lua 5.4 patterns hold it, and LuaJIT searches a text without magic characters plainly, so both runtimes find it at the same place."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/layers/layers.lua",
+			"source": "elseif not value and line:sub(1, 1) == \"'\" then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "value is set only for a line starting with a bare-key character, so value set and a leading quote never meet; with value nil the pattern below itself requires the leading quote and gives the same nil without it."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/layers/layers.lua",
+			"source": "local colon = string.find(value, \":\", 1, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A colon is not a Lua pattern magic character, so the plain flag changes nothing."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/layers/layers.lua",
+			"source": "return { type = \"action\", id = value }",
+			"original": "\"action\"",
+			"replacement": "\"\"",
+			"reason": "resolve_binding tests the type only against repeat_count and keystroke and takes everything else as an action; the parsed binding never leaves the module."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/layers/preset.lua",
+			"source": "if type(content) ~= \"string\" or content == \"\" then error(\"layer_preset: \" .. path .. \" is empty\", 0) end",
+			"original": "type(content) ~= \"string\"",
+			"replacement": "false",
+			"reason": "A content that is no string already raised two tests above, so this operand is always false (dead duplicate)."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/layers/preset.lua",
+			"source": "if result.publication_cleanup ~= nil then",
+			"original": "result.publication_cleanup ~= nil",
+			"replacement": "true",
+			"reason": "With no cleanup owed the writer answers true, nil and the recorded effect; that effect is false only after this same function settled the write and already set the status to kept."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/layers/preset.lua",
+			"source": "if type(retry_cleanup) == \"function\" then result.removal_cleanup = retry_cleanup end",
+			"original": "type(retry_cleanup) == \"function\"",
+			"replacement": "true",
+			"reason": "remove_if_unchanged without a policy returns a function or nothing, and removal_cleanup is nil here since retry_undo_cleanup just settled it: assigning nil changes nothing."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/layers/terminators.lua",
+			"source": "if type(s) ~= \"string\" or s == \"\" then return \"\" end",
+			"original": "s == \"\"",
+			"replacement": "false",
+			"reason": "Both callers run only when #chars > 0 and pass the event itself, so s is never the empty string."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/layers/terminators.lua",
+			"source": "if type(s) ~= \"string\" or s == \"\" then return \"\" end",
+			"original": "\"\"",
+			"replacement": "\"mutant\"",
+			"reason": "Both callers run only when #chars > 0 and pass the event itself, so s is never the empty string. For a value that is no text, the returned word is only looked up in the enabled characters (each one UTF-8 character) or compared after a no-break space with a non-string: no match either way."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/layers/terminators.lua",
+			"source": "if type(key) ~= \"string\" or key == \"\" or _enabled[key] == nil then",
+			"original": "type(key) ~= \"string\"",
+			"replacement": "false",
+			"reason": "The state table is keyed only by catalogue keys and validated own keys, all non-empty strings, so a key of another type or an empty one is absent from it and refused by the lookup that follows."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/layers/terminators.lua",
+			"source": "if type(key) ~= \"string\" or key == \"\" or _enabled[key] == nil then",
+			"original": "key == \"\"",
+			"replacement": "false",
+			"reason": "The state table is keyed only by catalogue keys and validated own keys, all non-empty strings, so a key of another type or an empty one is absent from it and refused by the lookup that follows."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/layers/terminators.lua",
+			"source": "if type(key) ~= \"string\" or key == \"\" or _enabled[key] == nil then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The state table is keyed only by catalogue keys and validated own keys, all non-empty strings, so a key of another type or an empty one is absent from it and refused by the lookup that follows. (first or only)"
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/layers/terminators.lua",
+			"source": "if type(key) ~= \"string\" or key == \"\" or _enabled[key] == nil then",
+			"original": "\"\"",
+			"replacement": "\"mutant\"",
+			"reason": "The state table is keyed only by catalogue keys and validated own keys, all non-empty strings, so a key of another type or an empty one is absent from it and refused by the lookup that follows."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/layers/terminators.lua",
+			"source": "if type(key) ~= \"string\" or key == \"\" or _consume[key] == nil or custom[key] then",
+			"original": "type(key) ~= \"string\"",
+			"replacement": "false",
+			"reason": "The state table is keyed only by catalogue keys and validated own keys, all non-empty strings, so a key of another type or an empty one is absent from it and refused by the lookup that follows."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/layers/terminators.lua",
+			"source": "if type(key) ~= \"string\" or key == \"\" or _consume[key] == nil or custom[key] then",
+			"original": "key == \"\"",
+			"replacement": "false",
+			"reason": "The state table is keyed only by catalogue keys and validated own keys, all non-empty strings, so a key of another type or an empty one is absent from it and refused by the lookup that follows."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/layers/terminators.lua",
+			"source": "if type(key) ~= \"string\" or key == \"\" or _consume[key] == nil or custom[key] then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The state table is keyed only by catalogue keys and validated own keys, all non-empty strings, so a key of another type or an empty one is absent from it and refused by the lookup that follows. (first or only)"
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/layers/terminators.lua",
+			"source": "if type(key) ~= \"string\" or key == \"\" or _consume[key] == nil or custom[key] then",
+			"original": "\"\"",
+			"replacement": "\"mutant\"",
+			"reason": "The state table is keyed only by catalogue keys and validated own keys, all non-empty strings, so a key of another type or an empty one is absent from it and refused by the lookup that follows."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/layers/terminators.lua",
+			"source": "if not ok or not len or len < 1 then return s:sub(-1) end",
+			"original": "not ok or not len or len < 1",
+			"replacement": "false",
+			"reason": "s is a non-empty string here: utf8.len never raises on it and gives nil or at least 1; with len nil, utf8.offset(s, nil) raises or gives nil under pcall and the last line returns the same byte."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/layers/terminators.lua",
+			"source": "if not ok or not len or len < 1 then return s:sub(-1) end",
+			"original": "not ok",
+			"replacement": "false",
+			"reason": "s is a non-empty string here: utf8.len never raises on it and gives nil or at least 1; so ok is always true."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/layers/terminators.lua",
+			"source": "if not ok or not len or len < 1 then return s:sub(-1) end",
+			"original": "len < 1",
+			"replacement": "false",
+			"reason": "s is a non-empty string here: utf8.len never raises on it and gives nil or at least 1; so it is always false."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/layers/terminators.lua",
+			"source": "if not ok or not len or len < 1 then return s:sub(-1) end",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "s is a non-empty string here: utf8.len never raises on it and gives nil or at least 1; for one character the byte returned never makes the event equal to a no-break space followed by it, exactly like the whole character."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/layers/terminators.lua",
+			"source": "if not ok or not len or len < 1 then return s:sub(-1) end",
+			"original": "1",
+			"replacement": "2",
+			"reason": "s is a non-empty string here: utf8.len never raises on it and gives nil or at least 1; for one character (len < 2), or for sub(-2) on malformed text, the bytes returned are never an enabled character after a no-break space, since enabled characters are valid UTF-8."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/layers/terminators.lua",
+			"source": "if not ok or not len or len < 1 then return s:sub(-1) end",
+			"original": "-",
+			"replacement": "",
+			"reason": "s is a non-empty string here: utf8.len never raises on it and gives nil or at least 1; sub(1) is the whole malformed event, which never equals a no-break space followed by itself; the byte sub(-1) is no enabled character either."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/layers/terminators.lua",
+			"source": "if ok_off and off then return s:sub(off) end",
+			"original": "ok_off and off",
+			"replacement": "true",
+			"reason": "len is the exact character count of valid text here, so utf8.offset(s, len) always succeeds and gives a position: both operands are always true."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/layers/terminators.lua",
+			"source": "if ok_off and off then return s:sub(off) end",
+			"original": "ok_off",
+			"replacement": "true",
+			"reason": "len is the exact character count of valid text here, so utf8.offset(s, len) always succeeds and gives a position: both operands are always true."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/layers/terminators.lua",
+			"source": "if ok_off and off then return s:sub(off) end",
+			"original": "off",
+			"replacement": "true",
+			"reason": "len is the exact character count of valid text here, so utf8.offset(s, len) always succeeds and gives a position: both operands are always true."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/layers/terminators.lua",
+			"source": "if ok_off and off then return s:sub(off) end",
+			"original": "and",
+			"replacement": "or",
+			"reason": "len is the exact character count of valid text here, so utf8.offset(s, len) always succeeds and gives a position: both operands are always true."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/layers/terminators.lua",
+			"source": "return s:sub(-1)",
+			"original": "s:sub(-1)",
+			"replacement": "nil",
+			"reason": "Unreachable: the offset of the last character of valid text always exists, so the line before always returns."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/layers/terminators.lua",
+			"source": "return s:sub(-1)",
+			"original": "-",
+			"replacement": "",
+			"reason": "Unreachable: the offset of the last character of valid text always exists, so the line before always returns."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/layers/terminators.lua",
+			"source": "return s:sub(-1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Unreachable: the offset of the last character of valid text always exists, so the line before always returns."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/layers/terminators.lua",
+			"source": "if #chars > 0 then",
+			"original": "#chars > 0",
+			"replacement": "true",
+			"reason": "An empty event yields empty first and last characters, never in the lookups; a one-byte event is its own first and last character, already looked up. Entering or skipping the block gives the same false."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/layers/terminators.lua",
+			"source": "if #chars > 0 then",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "An empty event yields empty first and last characters, never in the lookups; a one-byte event is its own first and last character, already looked up. Entering or skipping the block gives the same false."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/layers/terminators.lua",
+			"source": "if #chars > 0 then",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An empty event yields empty first and last characters, never in the lookups; a one-byte event is its own first and last character, already looked up. Entering or skipping the block gives the same false."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/layers/terminators.lua",
+			"source": "if first ~= chars and _chars_set[first] then return true end",
+			"original": "first ~= chars",
+			"replacement": "true",
+			"reason": "When first equals chars the same lookup already failed on the function's first line."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/layers/terminators.lua",
+			"source": "if last ~= chars and known_carrier and _chars_set[last] then return true end",
+			"original": "last ~= chars",
+			"replacement": "true",
+			"reason": "known_carrier means chars is a no-break space followed by last, so it implies last differs from chars."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/layers/terminators.lua",
+			"source": "if last ~= chars and known_carrier and _consume_set[last] then return true end",
+			"original": "last ~= chars",
+			"replacement": "true",
+			"reason": "known_carrier means chars is a no-break space followed by last, so it implies last differs from chars."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/layers/terminators.lua",
+			"source": "if def.key and enabled[def.key] and def.chars then",
+			"original": "def.key",
+			"replacement": "true",
+			"reason": "enabled holds no nil key: reading enabled[nil] gives nil, so a definition without a key is skipped by the next operand."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/layers/terminators.lua",
+			"source": "if def.key and def.custom == true then custom[def.key] = true end",
+			"original": "def.key",
+			"replacement": "true",
+			"reason": "Only add_custom_terminator sets custom, on a definition whose key it validated; the shipped catalogue has no custom entry."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/layers/terminators.lua",
+			"source": "if type(chars) ~= \"string\" or type(magic_key) ~= \"string\" or magic_key == \"\" then",
+			"original": "type(chars) ~= \"string\"",
+			"replacement": "false",
+			"reason": "With one side text and the other not, the equality fails, and either the key is not in the spaced outputs or a non-string never equals a no-break space plus the key: false all the same. Both non-text is still refused by the remaining operand."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/layers/terminators.lua",
+			"source": "if type(chars) ~= \"string\" or type(magic_key) ~= \"string\" or magic_key == \"\" then",
+			"original": "type(magic_key) ~= \"string\"",
+			"replacement": "false",
+			"reason": "With one side text and the other not, the equality fails, and either the key is not in the spaced outputs or a non-string never equals a no-break space plus the key: false all the same. Both non-text is still refused by the remaining operand."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/layers/terminators.lua",
+			"source": "if type(chars) ~= \"string\" or type(magic_key) ~= \"string\" or magic_key == \"\" then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "With one side text and the other not, the equality fails, and either the key is not in the spaced outputs or a non-string never equals a no-break space plus the key: false all the same. Both non-text is still refused by the remaining operand."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/layers/terminators.lua",
+			"source": "if type(char) ~= \"string\" or char == \"\" then return false, \"invalid_character\" end",
+			"original": "char == \"\"",
+			"replacement": "false",
+			"reason": "The length of an empty text is 0, refused by the next test with the same two values."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/layers/terminators.lua",
+			"source": "if type(char) ~= \"string\" or char == \"\" then return false, \"invalid_character\" end",
+			"original": "\"\"",
+			"replacement": "\"mutant\"",
+			"reason": "An empty text falls to the length test (0 is not 1) and the word mutant has six characters: both are refused with the same two values."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/layers/terminators.lua",
+			"source": "if not ok or length ~= 1 then return false, \"invalid_character\" end",
+			"original": "not ok",
+			"replacement": "false",
+			"reason": "A failed call leaves its error message in length, which is never the number 1."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/manager_bridge.lua",
+			"source": "if type(deps.reload_extensions) ~= \"function\" then",
+			"original": "type(deps.reload_extensions) ~= \"function\"",
+			"replacement": "false",
+			"reason": "A missing reload then reaches pcall(nil), which fails and logs one error as the guard does; only the wording differs."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/manager_bridge.lua",
+			"source": "if editor_window then",
+			"original": "editor_window",
+			"replacement": "true",
+			"reason": "show_tab and show_nav return false before any effect when editor_window is false, so calling them from the manager window does nothing."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/manager_bridge.lua",
+			"source": "local CORPUS_TEXT_REFUSAL = \"Refused a built-in corpus text read: only the editor window of a host that downloads them offers it, with a request number.\"",
+			"original": "\"Refused a built-in corpus text read: only the editor window of a host that downloads them offers it, with a request number.\"",
+			"replacement": "\"\"",
+			"reason": "Log wording: the constant is only passed as the format of a warning, and the level is asserted."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/registry/entries.lua",
+			"source": "logger.error(tag, \"The saved layout source cannot be emulated: %s.\", tostring(deps_err or operations_err))",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Only the wording of a log line reads it."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/utils.lua",
+			"source": "if to_type == \"\" then",
+			"original": "to_type == \"\"",
+			"replacement": "false",
+			"reason": "An empty prediction that skips this return overlaps nothing (every suffix tried is non-empty), so the general path returns the same (orig_deletes, \"\") and writes the same trace and done lines."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/utils.lua",
+			"source": "if to_type == \"\" then",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An empty prediction that skips this return overlaps nothing (every suffix tried is non-empty), so the general path returns the same (orig_deletes, \"\") and writes the same trace and done lines. The one text equal to the replacement literal is an artefact of the operator."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/utils.lua",
+			"source": "if not ok_suffix_len or normalized_length > 40 then break end",
+			"original": "not ok_suffix_len or normalized_length > 40",
+			"replacement": "false",
+			"reason": "The loop below reads the map only up to search_limit = min(cb_len, 40), and suffix lengths never shrink as the suffix grows, so entries past 40 are never read; utf8_len never throws, so ok_suffix_len is always true."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/utils.lua",
+			"source": "if not ok_suffix_len or normalized_length > 40 then break end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The loop below reads the map only up to search_limit = min(cb_len, 40), and suffix lengths never shrink as the suffix grows, so entries past 40 are never read; utf8_len never throws, so ok_suffix_len is always true."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/utils.lua",
+			"source": "if not ok_suffix_len or normalized_length > 40 then break end",
+			"original": "40",
+			"replacement": "41",
+			"reason": "The loop below reads the map only up to search_limit = min(cb_len, 40), and suffix lengths never shrink as the suffix grows, so entries past 40 are never read; utf8_len never throws, so ok_suffix_len is always true."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/utils.lua",
+			"source": "local best_physical_overlap = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Read only when best_normalized_overlap > 0, and both are then assigned together in the loop."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/utils.lua",
+			"source": "local search_limit = math.min(cb_len, 40)",
+			"original": "40",
+			"replacement": "41",
+			"reason": "The map holds no entry past a normalized length of 40 (the loop above breaks first), so a 41st step finds raw_count nil."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/utils.lua",
+			"source": "if deletes == 0 and to_type ~= \"\" then",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "With an empty to_type the first character is \"\", which is not spacing, so the block changes nothing either way: the test against \"\" only saves work."
+		}
+	]
+}
