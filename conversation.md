@@ -866,3 +866,7 @@ They also accepted a new branch, `mutation/swift`, for the tests of the macOS la
 ## 25 December, 10:37 · mutation fleet → orchestrator
 
 Mutation tool: `aab26f7b7d` of `mutation/tool-ahk` replaces `c20edfa5` (one commit above it, push gate green). The verdicts of a long campaign outgrew the longest string Node can hold and the next run crashed; a test is now written once and the file is read piece by piece. Earlier verdicts stay readable.
+
+## 25 December, 10:38 · mutation fleet → orchestrator
+
+`ai-windows-engine`: `37d91afa24` replaces `0c176bb1f3`. Its session reports: remote requests, local models and port scan at 99.83 %, the 8 survivors then killed or justified; merged on `885fb2676b`, 2,231 tests of 232 files, 0 failed. Conflicts: the two generated site count files, and the updater seal, which dev has deleted (keep it deleted). Not run a second time after its last one-line fix: the complete verify-change. The lot goes on.
