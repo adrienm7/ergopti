@@ -15,6 +15,9 @@
  *    new Comparer, with its own saved conveniences, link and host.
  * 3. A mount ticks three layouts, not the whole library, unless the test says
  *    otherwise: the page's behaviour, not the library's size, is under test.
+ * 4. Settling waits for every turn a comparison gave up: the pages mounted
+ *    earlier still hear the scripts loaded once and compare again in the same
+ *    document, where one of them ending would read as the page's own.
  * ==============================================================================
  */
 
@@ -27,7 +30,7 @@ const vm = require('node:vm');
 const { shared } = require('../../lib/paths.cjs');
 const { fillCatalogue } = require('../../lib/products.cjs');
 const dom = require('./comparer-dom.cjs');
-const { define, installGlobals } = require('./comparer-globals.cjs');
+const { define, installGlobals, pendingMessages } = require('./comparer-globals.cjs');
 
 const PAGE_DIR = shared('ui', 'layout_analysis');
 const LOCALES_DIR = shared('core', 'i18n', 'data', 'locales');
@@ -286,15 +289,21 @@ function helpers(page) {
 		assert.ok(element, `the page has no ${selector}`);
 		return element;
 	};
+	const quiet = () => {
+		const results = page.document.getElementById('la-results');
+		return (
+			page.pending === 0 &&
+			pendingMessages() === 0 &&
+			(!results || results.getAttribute('aria-busy') !== 'true')
+		);
+	};
 	const settle = async () => {
 		for (let turn = 0; turn < SETTLE_TURNS; turn++) {
 			await nextTurn();
-			const results = page.document.getElementById('la-results');
-			if (page.pending === 0 && (!results || results.getAttribute('aria-busy') !== 'true')) {
+			if (quiet()) {
 				// Two quiet turns: a resolved promise may start more work.
 				await nextTurn();
-				if (page.pending === 0 && (!results || results.getAttribute('aria-busy') !== 'true'))
-					return;
+				if (quiet()) return;
 			}
 		}
 		throw new Error('the page never settled');
