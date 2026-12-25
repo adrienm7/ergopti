@@ -9,39 +9,15 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-
-local MODULE = "core.fs.adapters.toml_cache"
-local SOURCE = os.tmpname() .. ".toml"
+local Cache = require("tests.support.core.fs.toml_cache_files")
 
 --- Stores a value, then reads it through a second instance, as a restart does.
 local function restarted(value)
-	local lfs = require("lfs")
-	local dir = os.tmpname()
-	assert(os.remove(dir))
-	assert(lfs.mkdir(dir))
-	local previous = rawget(_G, "hs")
 	local restored
-	local ok, err = xpcall(function()
-		local file = assert(io.open(SOURCE, "wb"))
-		file:write("[a]\n")
-		file:close()
-		for _, start in ipairs({ "cold", "warm" }) do
-			helpers.with_fresh_modules({ MODULE, "core.logger.engine.logger" }, function()
-				package.loaded["core.logger.engine.logger"] = helpers.make_logger_stub()
-				_G.hs = { fs = { attributes = lfs.attributes, mkdir = lfs.mkdir } }
-				local cache = require(MODULE)
-				cache.init(dir)
-				local token = cache.capture_source(SOURCE)
-				if start == "warm" then restored = cache.load(SOURCE); return end
-				helpers.assert_eq(cache.store(SOURCE, value, token), true)
-			end)
-		end
-	end, debug.traceback)
-	_G.hs = previous
-	for name in lfs.dir(dir) do if name ~= "." and name ~= ".." then os.remove(dir .. "/" .. name) end end
-	lfs.rmdir(dir)
-	os.remove(SOURCE)
-	if not ok then error(err, 0) end
+	Cache.with(function(cache, source, start)
+		if start == 2 then restored = cache.load(source.path); return end
+		helpers.assert_eq(cache.store(source.path, value, cache.capture_source(source.path)), true)
+	end, { restarts = 2 })
 	return restored
 end
 
