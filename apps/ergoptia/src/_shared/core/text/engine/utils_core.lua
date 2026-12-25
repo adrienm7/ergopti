@@ -631,7 +631,8 @@ function M.trig_upper(s)
 	if cached then return cached end
 
 	local results = {""}
-	for c in s:gmatch("[%z\1-\127\194-\244][\128-\191]*") do
+	-- Any byte starts a unit: one that forms no character stays as it is.
+	for c in s:gmatch(".[\128-\191]*") do
 		local map_val = M.UPPER_TRIGGERS[c]
 		local uppers = {}
 
