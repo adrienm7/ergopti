@@ -57,18 +57,10 @@ const KEPT = {
 	}
 };
 
-/** Runs one command over planted answers, and returns everything it did. */
-function command(args, { env = {}, kept = [], names = [], unqualified = [] } = {}) {
-	const work = fs.mkdtempSync(path.join(os.tmpdir(), 'ollama-command-'));
-	try {
-		const log = path.join(work, 'log');
-		const output = path.join(work, 'output');
-		const environment = path.join(work, 'env');
-		const temp = path.join(work, 'temp');
-		for (const file of [log, output, environment]) fs.writeFileSync(file, '');
-		const planted = JSON.stringify({ kept, names, unqualified });
-		const members = JSON.stringify({ [asset]: ARCHIVE, [provenanceName]: PROVENANCE });
-		const fake = `(() => {
+/** The members of the handoff module replaced, each call written to the log. */
+function fakeHandoff(log, planted) {
+	const members = JSON.stringify({ [asset]: ARCHIVE, [provenanceName]: PROVENANCE });
+	return `(() => {
 	const fs = require('node:fs');
 	const path = require('node:path');
 	const planted = ${planted};
@@ -87,15 +79,42 @@ function command(args, { env = {}, kept = [], names = [], unqualified = [] } = {
 			const { contract } = require(${JSON.stringify(HANDOFF)}).contractOf(root);
 			return { files: new Map(files(contract, run.architecture).map((n) => [n, Buffer.from(n)])) };
 		},
+		// The cells of the run: red or not, and what their choice answers.
+		qualifierCell: () =>
+			planted.red ? { status: 'completed', conclusion: 'failure' } : undefined,
+		select: () => ({ state: planted.sealed }),
+		selectQualified: (jobs, artifacts, context, architectures) => {
+			note('qualify', architectures);
+			return { state: 'ready', names: [] };
+		},
 		awaitArtifact: async (run, minutes, choose, what) => {
-			note('await', run, minutes, what, choose([], [], run).state);
+			note('await', run, minutes, what);
+			note('chosen', choose([], [], run).state);
 			return planted;
 		}
 	};
 })()`;
+}
+
+/** Runs one command over planted answers, and returns everything it did. */
+function command(args, { env = {}, kept = [], names = [], unqualified = [], ...more } = {}) {
+	const { red = false, sealed = 'ready', existing } = more;
+	const work = fs.mkdtempSync(path.join(os.tmpdir(), 'ollama-command-'));
+	try {
+		const log = path.join(work, 'log');
+		const output = path.join(work, 'output');
+		const environment = path.join(work, 'env');
+		const temp = path.join(work, 'temp');
+		for (const file of [log, output, environment]) fs.writeFileSync(file, '');
+		const planted = JSON.stringify({ kept, names, unqualified, red, sealed });
 		const stub = path.join(work, 'stub.cjs');
-		const source = preloadPatch([[HANDOFF, fake]]);
+		const source = preloadPatch([[HANDOFF, fakeHandoff(log, planted)]]);
 		fs.writeFileSync(stub, source);
+		const inputs = path.join(temp, 'managed-ollama-package', 'inputs');
+		if (existing) {
+			fs.mkdirSync(inputs, { recursive: true });
+			fs.writeFileSync(path.join(inputs, existing), 'there already');
+		}
 		const done = spawnSync(process.execPath, ['--require', stub, SCRIPT, ...args], {
 			encoding: 'utf8',
 			env: {
@@ -115,7 +134,6 @@ function command(args, { env = {}, kept = [], names = [], unqualified = [] } = {
 				...env
 			}
 		});
-		const inputs = path.join(temp, 'managed-ollama-package', 'inputs');
 		return {
 			...done,
 			calls: fs.readFileSync(log, 'utf8').split('\n').filter(Boolean).map(JSON.parse),
@@ -143,7 +161,9 @@ function theKeptInputsReplaceTheAppleSiliconOnes() {
 	assert.deepEqual(done.calls, [
 		['list', `/repos/o/r/actions/artifacts?name=${NAME}`, 'artifacts'],
 		['fetch', 31, NAME],
-		['await', run, 40, 'qualified inputs', 'wait']
+		['await', run, 40, 'qualified inputs'],
+		['qualify', ['amd64']],
+		['chosen', 'ready']
 	]);
 	assert.deepEqual(done.inputs, { [asset]: ARCHIVE, [provenanceName]: PROVENANCE });
 	assert.equal(done.environment, `ERGOPTI_OLLAMA_REUSED_ARM64_COMMIT=${BUILT}\n`);
@@ -174,10 +194,7 @@ function theRunQualifiesItsOwnWhenNothingIsKept() {
 		env: { ERGOPTI_DEV_RELEASE_RELEASE: 'true', ERGOPTI_DEV_RELEASE_PRERELEASE: 'false' }
 	});
 	assert.equal(stable.status, 0, stable.stderr);
-	assert.deepEqual(
-		stable.calls.map(([kind]) => kind),
-		['await']
-	);
+	assert.deepEqual(stable.calls[1], ['qualify', ['arm64', 'amd64']]);
 	assert.deepEqual([stable.output, stable.stdout, stable.inputs], ['', '', null]);
 }
 
@@ -186,10 +203,13 @@ function anUnqualifiedBuildIsPackagedWithAWarning() {
 	const done = command(['await-qualified'], {
 		names: [],
 		unqualified,
+		red: true,
 		env: { GITHUB_REF_NAME: 'main' }
 	});
 	assert.equal(done.status, 0, done.stderr);
+	// Every cell is red in a run that publishes nothing: nothing is left to qualify.
 	assert.deepEqual(done.calls.slice(1), [
+		['chosen', 'ready'],
 		['fetch', 55, 'managed-ollama-unqualified-amd64'],
 		['verify', 'managed-ollama-unqualified-amd64', 'amd64', SHA, 1]
 	]);
@@ -199,6 +219,40 @@ function anUnqualifiedBuildIsPackagedWithAWarning() {
 		done.stdout,
 		'::warning::The amd64 Ollama of this build was not qualified: its cell failed or found no Mac. ' +
 			'This run publishes nothing.\n'
+	);
+}
+
+function theChoiceWaitsForWhatIsMissing() {
+	const chosen = (options) =>
+		command(['await-qualified'], options).calls.filter(([kind]) => /^(qualify|chosen)$/.test(kind));
+	// A red cell whose build is not sealed yet is waited for.
+	const unsealed = { red: true, sealed: 'wait', env: { GITHUB_REF_NAME: 'main' } };
+	assert.deepEqual(chosen(unsealed), [['chosen', 'wait']]);
+	// A run that may publish never takes an unqualified build.
+	const published = {
+		ERGOPTI_DEV_RELEASE_RELEASE: 'true',
+		ERGOPTI_DEV_RELEASE_PRERELEASE: 'false'
+	};
+	assert.deepEqual(chosen({ red: true, env: published }), [
+		['qualify', ['arm64', 'amd64']],
+		['chosen', 'ready']
+	]);
+}
+
+/** An input another step left is never written over. */
+function anInputAlreadyThereIsNotReplaced() {
+	const kept = command(['await-qualified'], { kept: [KEPT], existing: asset });
+	assert.equal(kept.status, 1);
+	assert.match(kept.stderr, /EEXIST/);
+	const [archive] = Handoff.members(contract, 'amd64');
+	const unqualified = [{ architecture: 'amd64', id: 55, attempt: 1 }];
+	const sealed = command(['await-qualified'], { unqualified, existing: archive });
+	assert.equal(sealed.status, 1);
+	assert.match(sealed.stderr, /EEXIST/);
+	const foreign = { ...KEPT, workflow_run: { ...KEPT.workflow_run, head_sha: 'x' } };
+	assert.throws(
+		() => Reuse.selectReusable([foreign], { repositoryId: 7, branch: 'topic' }),
+		/Invalid commit of kept inputs/
 	);
 }
 
@@ -223,5 +277,7 @@ function theNameAndTheRefusals() {
 theKeptInputsReplaceTheAppleSiliconOnes();
 theRunQualifiesItsOwnWhenNothingIsKept();
 anUnqualifiedBuildIsPackagedWithAWarning();
+theChoiceWaitsForWhatIsMissing();
+anInputAlreadyThereIsNotReplaced();
 theNameAndTheRefusals();
 console.log('PASS managed Ollama inputs command: what it installs, writes and says');
