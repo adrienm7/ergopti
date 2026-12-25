@@ -1,4 +1,4 @@
---- tests/unit/core/lifecycle/engine/test_startup_transaction.lua
+--- tests/unit/core/lifecycle/engine/startup/test_startup_transaction.lua
 
 --- ==============================================================================
 --- MODULE: Ordered Startup Transaction Regression

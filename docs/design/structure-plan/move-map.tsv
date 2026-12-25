@@ -3400,7 +3400,7 @@ static/ergopti_plus/macos/tests/unit/infra/lifecycle/test_launcher_guard.lua	sta
 static/ergopti_plus/macos/tests/unit/infra/lifecycle/test_notifications.lua	static/ergopti_plus/macos/tests/unit/core/lifecycle/engine/test_notifications.lua	S06
 static/ergopti_plus/macos/tests/unit/infra/lifecycle/test_quit_never_blocks.lua	static/ergopti_plus/macos/tests/unit/core/lifecycle/engine/shutdown/test_quit_never_blocks.lua	S06
 static/ergopti_plus/macos/tests/unit/infra/lifecycle/test_root_controlled_reload_shutdown_inert.lua	static/ergopti_plus/macos/tests/unit/core/lifecycle/engine/test_root_controlled_reload_shutdown_inert.lua	S06
-static/ergopti_plus/macos/tests/unit/infra/lifecycle/test_startup_transaction.lua	static/ergopti_plus/macos/tests/unit/core/lifecycle/engine/test_startup_transaction.lua	S06
+static/ergopti_plus/macos/tests/unit/infra/lifecycle/test_startup_transaction.lua	static/ergopti_plus/macos/tests/unit/core/lifecycle/engine/startup/test_startup_transaction.lua	S06
 static/ergopti_plus/macos/tests/unit/infra/lifecycle/test_teardown_transaction.lua	static/ergopti_plus/macos/tests/unit/core/lifecycle/engine/shutdown/test_teardown_transaction.lua	S06
 static/ergopti_plus/macos/tests/unit/infra/lifecycle/test_termination_coordinator.lua	static/ergopti_plus/macos/tests/unit/core/lifecycle/engine/shutdown/test_termination_coordinator.lua	S06
 static/ergopti_plus/macos/tests/unit/infra/lifecycle/test_ui_restore_defer_reentrancy.lua	static/ergopti_plus/macos/tests/unit/core/lifecycle/engine/test_ui_restore_defer_reentrancy.lua	S06

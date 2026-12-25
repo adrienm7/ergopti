@@ -1,4 +1,4 @@
---- tests/unit/core/lifecycle/engine/test_startup_transaction_dense_list.lua
+--- tests/unit/core/lifecycle/engine/startup/test_startup_transaction_dense_list.lua
 
 --- ==============================================================================
 --- MODULE: Startup Transaction Dense List

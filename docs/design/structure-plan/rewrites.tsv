@@ -7991,7 +7991,7 @@ S06	path	tests/unit/infra/lifecycle/test_start_at_login.ahk	static/ergopti_plus/
 S06	path	tests/unit/infra/lifecycle/test_start_at_login_other_source.ahk	static/ergopti_plus/windows/tests/unit/core/lifecycle/engine/test_start_at_login_other_source.ahk	1	driver-test:1
 S06	path	tests/unit/infra/lifecycle/test_startup_inventory_soak.lua	static/ergopti_plus/linux/tests/unit/core/lifecycle/test_startup_inventory_soak.lua	1	driver-test:1
 S06	path	tests/unit/infra/lifecycle/test_startup_smoke_receipt.ahk	static/ergopti_plus/windows/tests/unit/core/lifecycle/engine/test_startup_smoke_receipt.ahk	1	driver-test:1
-S06	path	tests/unit/infra/lifecycle/test_startup_transaction.lua	static/ergopti_plus/macos/tests/unit/core/lifecycle/engine/test_startup_transaction.lua	1	driver-test:1
+S06	path	tests/unit/infra/lifecycle/test_startup_transaction.lua	static/ergopti_plus/macos/tests/unit/core/lifecycle/engine/startup/test_startup_transaction.lua	1	driver-test:1
 S06	path	tests/unit/infra/lifecycle/test_suspend_prefetch_receipt.ahk	static/ergopti_plus/windows/tests/unit/core/lifecycle/engine/reload/test_suspend_prefetch_receipt.ahk	1	driver-test:1
 S06	path	tests/unit/infra/lifecycle/test_teardown_transaction.lua	static/ergopti_plus/macos/tests/unit/core/lifecycle/engine/shutdown/test_teardown_transaction.lua	1	driver-test:1
 S06	path	tests/unit/infra/lifecycle/test_termination_coordinator.lua	static/ergopti_plus/macos/tests/unit/core/lifecycle/engine/shutdown/test_termination_coordinator.lua	1	driver-test:1

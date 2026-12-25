@@ -904,6 +904,13 @@ _LogBootProgress("loading LLM modules")
 #Include unit/ai/api/test_common.ahk
 #Include unit/ai/settings/test_inference_constants.ahk
 #Include unit/ai/settings/test_request_policies.ahk
+#Include unit/ai/settings/test_installed_models.ahk
+#Include unit/ai/settings/test_model_catalogue.ahk
+#Include unit/ai/settings/test_model_names_and_backends.ahk
+#Include unit/ai/settings/test_profile_registry.ahk
+#Include unit/ai/settings/test_scope_reset_rows.ahk
+#Include unit/ai/settings/test_service_data_edges.ahk
+#Include unit/ai/settings/test_shared_defaults_file.ahk
 #Include ../ai/engine/ollama/install_files_port.ahk
 #Include ../ai/engine/ollama/runtime_owner.ahk
 #Include ../ai/engine/ollama/deps_checker.ahk
@@ -1456,6 +1463,11 @@ _LogBootProgress("loading gestures modules")
 #Include unit/ai/actions/test_agent_ai_off.ahk
 #Include unit/ai/actions/test_agent_plan_corpus.ahk
 #Include unit/ai/menu/test_test_prediction.ahk
+#Include unit/ai/menu/test_ai_graph_off.ahk
+#Include unit/ai/menu/test_ai_graph_start.ahk
+#Include unit/ai/menu/test_off_variant_edges.ahk
+#Include unit/ai/menu/test_off_variant_menus.ahk
+#Include unit/ai/menu/test_off_variant_selection.ahk
 #Include unit/ai/actions/test_agent_system_menu.ahk
 #Include unit/ai/actions/test_agent_requester.ahk
 #Include unit/ai/api/test_remote_formats.ahk
@@ -2220,6 +2232,12 @@ _LogBootProgress("keystats modules + tests included")
 #Include ../shortcuts/ui/sequences_editor.ahk
 #Include unit/shortcuts/ui/test_sequences_editor.ahk
 #Include unit/ai/actions/test_trigger_shortcut_retired.ahk
+#Include unit/ai/actions/test_agent_connector_records.ahk
+#Include unit/ai/actions/test_translate_shared_files.ahk
+#Include unit/ai/actions/tone/test_tone_answer_outcomes.ahk
+#Include unit/ai/actions/tone/test_tone_step_edges.ahk
+#Include unit/ai/actions/tone/test_tone_step_outcomes.ahk
+#Include unit/ai/actions/tone/test_tone_steps_and_answers.ahk
 #Include unit/ai/navigation/test_hotkey_identity.ahk
 #Include unit/ai/navigation/test_nav_event_owner.ahk
 #Include unit/ai/nav_event_owner/owner_admission_fixtures.ahk
@@ -2260,6 +2278,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/ai/navigation/test_hotkeys_deferred_by_pause.ahk
 #Include unit/ai/navigation/test_hotkey_cross_owner_collision.ahk
 #Include unit/ai/navigation/test_hotkey_contextual_routes.ahk
+#Include unit/ai/navigation/test_automation_request.ahk
 #Include meta/ai/navigation/test_hotkey_cross_owner_policy.ahk
 #Include meta/settings/test_transition_integration.ahk
 ; Logger behaviour corpus -- severity filtering and the ring buffer, from the
@@ -2976,8 +2995,11 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/metrics/engine/test_today_fh_flush.ahk
 #Include unit/ai/prediction/test_cache_hit_logs_suggested.ahk
 #Include unit/ai/api/test_keep_alive_from_shared_defaults.ahk
+#Include unit/ai/api/test_backboard_owner_release.ahk
+#Include unit/ai/api/test_token_crypto_calls.ahk
 #Include unit/ai/prediction/test_parser_refuses_uninjectable_deletes.ahk
 #Include unit/ai/prediction/parser/test_parser_caret_and_empty_labels.ahk
+#Include unit/ai/prediction/parser/test_parser_ties_and_sizes.ahk
 #Include unit/core/logger/test_preinit_level.ahk
 #Include unit/core/logger/test_boot_profiler_single_owner.ahk
 #Include unit/core/logger/test_set_level_transaction.ahk
@@ -3037,8 +3059,10 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/ai/prediction/test_request_plan.ahk
 #Include unit/ai/prediction/test_request_latency.ahk
 #Include unit/ai/prediction/test_request_plan_boundaries.ahk
+#Include unit/ai/prediction/test_engine_timer_limits.ahk
 #Include unit/ai/servers/test_ollama_managed_model_offer.ahk
 #Include unit/ai/servers/test_ollama_model_offer_ports.ahk
+#Include unit/ai/servers/test_ollama_native_identity.ahk
 #Include unit/shortcuts/engine/test_run_program_actions.ahk
 #Include unit/gestures/engine/test_user_actions.ahk
 #Include unit/gestures/engine/test_sticky_and_navigation_actions.ahk
