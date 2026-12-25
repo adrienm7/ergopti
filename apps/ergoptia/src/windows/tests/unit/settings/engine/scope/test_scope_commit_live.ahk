@@ -34,6 +34,7 @@ _SCL_State(World, Snapshot, Updates) {
 _SCL_Operations() => [{ Section: "layout", Key: "ergopti_base", Delete: true }]
 
 _SCL_Run(Callback) {
+	global ConfigurationFile
 	Fixture := _ScopeOwnerFixture()
 	; The canonical writer's own form of the schema stamp, as a booted driver stores it.
 	Fixture.source := "[_meta]`nschema_version = " . ConfigMigrateCurrentVersion()
@@ -42,8 +43,14 @@ _SCL_Run(Callback) {
 	Fixture.source := FSReadUtf8Exact(Fixture.path)
 	World := { StateCalls: 0, Published: 0, Decoded: 0, Rows: 0, Notices: 0 }
 	Options := Map("path", Fixture.path, "stamp", "live-test", "notify", (*) => World.Notices += 1)
+	; The fixture is the configuration file, so it goes through the writer the driver uses for it.
+	Saved := ConfigurationFile
+	ConfigurationFile := Fixture.path
 	try Callback.Call(Fixture, World, Options)
-	finally _ScopeOwnerCleanup(Fixture)
+	finally {
+		ConfigurationFile := Saved
+		_ScopeOwnerCleanup(Fixture)
+	}
 }
 
 _SCL_Commit(Fixture, World, Options) {
