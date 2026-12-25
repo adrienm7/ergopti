@@ -38,7 +38,7 @@ const PAGE_AREAS = [
 	['pareto', 'paretoName', ['pareto-']],
 	['trace', 'traceInput', ['trace-']],
 	['tabs', 'showTab', ['pareto-', 'trace-']],
-	['duel', 'frameDiffRows', ['duel-']],
+	['duel', 'frameDiffRows', ['duel-', 'bug-store-']],
 	['table', 'renderNgrams', ['table-', 'bug-csv-']],
 	['details', 'renderHands', ['details-']],
 	['heatmap', 'drawBoard', ['heatmap-', 'bug-board-']],
@@ -118,7 +118,7 @@ const config = {
 	concurrency: Number(process.env.JOBS || 4),
 	tempDirName: path.join('.stryker-tmp', name),
 	cleanTempDir: true,
-	ignorePatterns: ['reports', '.stryker-tmp', '.claude', '.git', 'docs']
+	ignorePatterns: ['reports', '.stryker-tmp', '.claude', '.git', 'docs', 'build']
 };
 
 module.exports = config;
