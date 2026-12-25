@@ -32,3 +32,19 @@ check('a triple whose pair the table lacks is still a run of one hand', () => {
 	});
 	assert.equal(metrics.hand_run, 100);
 });
+
+check('triples that a missing pair would split between two keys are still counted', () => {
+	const layout = {
+		id: 'cut',
+		rows: { KeyF: key('a'), KeyK: key('n'), KeyJ: key(null) },
+		context: { KeyJ: key({ repeat: 1 }) }
+	};
+	// « aa » follows « a » in one triple and « n » in the other: its first « a »
+	// repeats what is before it in the first alone. « aaa » is a run of one hand.
+	const { metrics } = engine.measure(layout, {
+		chars: { n: 2 },
+		bigrams: { nn: 1, na: 1 },
+		trigrams: { aaa: 2, naa: 3 }
+	});
+	assert.equal(metrics.hand_run, 100);
+});

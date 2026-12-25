@@ -2096,16 +2096,14 @@ var LAYOUT_ANALYSIS = (function () {
 			if (dist) return dist;
 			const n = bi.get(key) || 0;
 			const before = triBefore.get(key) || [];
-			// Tables cut to their most frequent n-grams may hold more triples than their pair.
-			let known = 0;
-			for (const [, m] of before) known += m;
-			const scale = known > n ? n / known : 1;
 			const parts = new Map();
+			// Tables cut to their most frequent n-grams may hold more triples than their
+			// pair, or no pair at all: the shares are those of the triples then.
 			let rest = n;
 			for (const [x, m] of before) {
 				const tb = tokenOf(b, x, a);
-				for (const [ta, share] of given(x, a)) add(parts, pairKey(ta, tb), m * scale * share);
-				rest -= m * scale;
+				for (const [ta, share] of given(x, a)) add(parts, pairKey(ta, tb), m * share);
+				rest -= m;
 			}
 			addRest(parts, pairKey(tokenOf(a), tokenOf(b, a)), rest, n);
 			pairMemo.set(key, (dist = normal(parts)));
