@@ -1730,6 +1730,14 @@
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-ci-job-ledger.cjs"],
 			"repro": "npm run test:ci-job-ledger"
+		},
+		{
+			"id": "tools-ci-ci-part-decisions",
+			"ordinal": 1123,
+			"name": "each part of a narrowed run is left out only on its own proof and the changes since",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-ci-part-decisions.cjs"],
+			"repro": "npm run test:ci-part-decisions"
 		}
 	]
 }

@@ -5,6 +5,7 @@
 			"lane": "node",
 			"mutate": ["{tools}/ci/*.cjs"],
 			"tests": [
+				"{tools.test}/test-ci-part-decisions.cjs",
 				"{tools.test}/test-ci-job-ledger.cjs",
 				"{tools.test}/test-ci-manual-lanes.cjs",
 				"{tools.test}/test-ci-bounded-readers.cjs",
