@@ -1,0 +1,256 @@
+// tools/test/svelte-site/server/site-routes-heads.test.mjs
+
+/**
+ * ==============================================================================
+ * MODULE: Route Heads and One-Reader Pages
+ * DESCRIPTION:
+ * The pages that only name their address and words, those that add one list, and
+ * the redirect pages that boot no app.
+ * ==============================================================================
+ */
+
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { resolve } from 'node:path';
+import { test } from 'node:test';
+import { headOf, loadRoute, PAGES } from '../support/site-route-doubles.mjs';
+import { loadSite, ROOT, WEB } from '../support/site-routes-loader.mjs';
+
+const PLAIN = [
+	['accessibility', '/accessibility', 'accessibility'],
+	['ergoptia/statistics', '/ergoptia/statistics', 'statistics'],
+	['search', '/search', 'search']
+];
+
+test('a page of words names its address and its words', async () => {
+	for (const [folder, path, section] of PLAIN) {
+		const { load } = await loadRoute(`${PAGES}/${folder}/+page.server.js`);
+		for (const lang of ['fr', undefined])
+			assert.deepEqual(load({ params: { lang } }), { head: headOf(lang, path, section) }, folder);
+	}
+});
+
+test('each Lab page is that of its own tool', async () => {
+	for (const [folder, tool] of [
+		['lab', 'lab'],
+		['lab/comparer', 'labCompare'],
+		['lab/optimiser', 'labOptimize'],
+		['lab/essayer', 'labTry'],
+		['lab/ergotype', 'trainer']
+	]) {
+		const { load } = await loadRoute(`${PAGES}/${folder}/+page.server.js`, {
+			'#lib/server/lab.server.js': { labPage: (name) => `page of ${name}` }
+		});
+		assert.equal(load, `page of ${tool}`, folder);
+	}
+	const { load } = await loadRoute(`${PAGES}/lab/+layout.server.js`);
+	assert.deepEqual(load(), { workspace: true });
+});
+
+test('the comparisons of products list them by category and feature', async () => {
+	for (const [folder, path, section, categories, features] of [
+		[
+			'apps',
+			'/compare/apps',
+			'compare.apps',
+			['remapper', 'text-expander', 'automation', 'layout-editor', 'firmware', 'launcher'],
+			[
+				'key_remapping',
+				'layers',
+				'tap_hold',
+				'combos_chords',
+				'per_application_rules',
+				'text_expansion',
+				'gui_configuration',
+				'keyboard_layout_install',
+				'ai_features'
+			]
+		],
+		[
+			'trainers',
+			'/compare/trainers',
+			'compare.trainers',
+			['typing-trainer'],
+			[
+				'custom_layouts',
+				'french_language',
+				'adaptive_lessons',
+				'ngram_drills',
+				'offline',
+				'statistics_history',
+				'accounts_required',
+				'ads',
+				'multiplayer'
+			]
+		]
+	]) {
+		const { load } = await loadRoute(`${PAGES}/compare/${folder}/+page.server.js`, {
+			'#lib/server/catalogue.server.js': { catalogueEntries: (...args) => args }
+		});
+		assert.deepEqual(load({ params: { lang: 'fr' } }), {
+			head: headOf('fr', path, section),
+			features,
+			entries: ['fr', categories, features]
+		});
+	}
+});
+
+/** A page that compares the tools of one family. */
+const FAMILIES = [
+	{
+		folder: 'editors',
+		module: 'editor',
+		path: '/compare/editors',
+		section: 'compare.editors',
+		features: [
+			'windows_layout',
+			'macos_layout',
+			'linux_layout',
+			'phone_layout',
+			'dead_keys',
+			'gui_configuration'
+		],
+		more: [
+			['/lab', 'compare.editors.ours'],
+			['/compare/analyzers', 'compare.editors.next']
+		]
+	},
+	{
+		folder: 'optimizers',
+		module: 'optimizer',
+		path: '/compare/optimizers',
+		section: 'compare.optimizers',
+		features: [
+			'in_browser',
+			'desktop_app',
+			'french_text',
+			'layers',
+			'pinned_keys',
+			'tunable_weights'
+		],
+		more: [['/compare/analyzers', 'compare.optimizers.next']]
+	},
+	{
+		folder: 'text-expanders',
+		module: 'hotstrings',
+		path: '/compare/text-expanders',
+		section: 'compare.expanders',
+		features: [
+			'palette',
+			'dynamic_variables',
+			'fill_in_forms',
+			'scripts',
+			'case_propagation',
+			'per_application_rules',
+			'sync'
+		],
+		more: [
+			['/ergoptia/text-expansion', 'compare.expanders.ours'],
+			['/compare/apps', 'compare.expanders.next']
+		]
+	},
+	{
+		folder: 'remappers',
+		module: 'app-folder',
+		path: '/compare/remappers',
+		section: 'compare.remappers',
+		features: [
+			'key_remapping',
+			'tap_hold',
+			'home_row_mods',
+			'layers',
+			'combos_chords',
+			'per_application_rules',
+			'gui_configuration'
+		],
+		more: [
+			['/ergoptia', 'compare.remappers.ours'],
+			['/compare/apps', 'compare.remappers.next']
+		]
+	}
+];
+
+test('the comparisons of a family list its tools and where to read on', async () => {
+	for (const { folder, module, path, section, features, more } of FAMILIES) {
+		const { load } = await loadRoute(`${PAGES}/compare/${folder}/+page.server.js`, {
+			'#manifest/products.json': {
+				default: { products: { app: { current: { folder: 'app-folder' } } } }
+			},
+			'#lib/server/catalogue.server.js': { familyTools: (...args) => args }
+		});
+		assert.deepEqual(
+			load({ params: { lang: 'fr' } }),
+			{
+				head: headOf('fr', path, section),
+				features,
+				tools: ['fr', module, features],
+				more: more.map(([href, key]) => ({ href, words: `fr:${key}` }))
+			},
+			folder
+		);
+	}
+});
+
+test('the analyzers page offers our layout in the files of their family', async () => {
+	const { load } = await loadRoute(`${PAGES}/compare/analyzers/+page.server.js`, {
+		'#lib/js/getVersions.js': { getLatestVersion: (name) => `V(${name})` },
+		'#lib/server/catalogue.server.js': { familyTools: (...args) => args }
+	});
+	const page = load({ params: {} });
+	const features = [
+		'in_browser',
+		'own_text',
+		'french_text',
+		'dead_keys',
+		'modifier_cost',
+		'layout_editing',
+		'tunable_weights',
+		'single_score',
+		'share_link'
+	];
+	assert.deepEqual(page, {
+		head: headOf(undefined, '/compare/analyzers', 'compare.analyzers'),
+		features,
+		files: [
+			{ id: 'iso', path: 'layouts/kla_iso/ergopti.vV(kla_iso).fr.iso.json' },
+			{ id: 'iso_plus', path: 'layouts/kla_iso/ergopti.vV(kla_iso_plus).fr.iso+.json' },
+			{ id: 'ergodox', path: 'layouts/kla_ergodox/ergopti.vV(kla_ergodox).fr.ergodox.json' }
+		],
+		tools: [undefined, 'analyzer', features],
+		more: [
+			{ href: '/compare/optimizers', words: 'undefined:compare.analyzers.next' },
+			{
+				href: '/learn/blog/how-ergopti-scores-a-layout',
+				words: 'undefined:compare.layouts.how'
+			}
+		]
+	});
+});
+
+/** Every file of the routes with this name. */
+const routeFiles = (name) =>
+	fs
+		.globSync(`**/${name}`, { cwd: resolve(ROOT, WEB, 'routes') })
+		.map((file) => `routes/${file.replaceAll('\\', '/')}`);
+
+test('a former address forwards without booting an app, written as a folder', async () => {
+	const files = routeFiles('+page.js');
+	assert.ok(files.length >= 30, `${files.length} redirect pages`);
+	for (const file of files) {
+		const page = await loadSite(file);
+		assert.deepEqual({ ...page }, { csr: false, trailingSlash: 'always' }, file);
+	}
+});
+
+test('every page is prerendered, and those of the site boot no app', async () => {
+	assert.deepEqual({ ...(await loadSite('routes/+layout.js')) }, { prerender: true });
+	assert.deepEqual({ ...(await loadSite('routes/(site)/+layout.js')) }, { csr: false });
+});
+
+test('only a translation is a language of an address', async () => {
+	const { params } = await loadSite('params.js', {
+		'@sveltejs/kit/params': { defineParams: (matchers) => matchers }
+	});
+	assert.equal(params.language('fr'), 'fr');
+	for (const value of ['en', 'de', '', 'toString']) assert.equal(params.language(value), undefined);
+});
