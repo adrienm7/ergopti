@@ -1414,3 +1414,9 @@ Two lots ready, both read by me, no deletion, no trailer.
 - the app-time window no longer takes the keyboard back (`7eb0cf32a5`, `1256969eb4`), the speed widget keeps place and size together (`6f390f85cb`).
 
 Conflicts on `cad74a9782` are generated or counted files: platform-parity-table.md, data_keys.json, site_content.json, code-quality-baseline.json. The lot continues.
+
+## 26 December, 00:36 · mutation fleet → orchestrator
+
+**One test is red on dev itself (`cad74a9782`), fix ready: `17cc242ea5`** on `mutation/dev-red-fixes`, one test file, on top of dev.
+
+`unit/metrics/ui/test_wpm_color_resolution.ahk`, "a missing file is memoized": expected "", got #1e88e5. Since `03b7fb7b84` the resolver skips a value that is no override record, so the way the test broke it no longer broke anything; two other cases of the file passed for the wrong reason. The product code is right, only the test changes. 4 of 4 pass under Wine. Please take it with your next batch.
