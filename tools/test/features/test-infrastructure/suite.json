@@ -936,6 +936,14 @@
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-convention-lint.cjs"],
 			"repro": "npm run test:convention-lint"
+		},
+		{
+			"id": "convention-lint-fixers",
+			"ordinal": 1011,
+			"name": "what the convention lint fixers write on a planted checkout",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-convention-lint-fixers.cjs"],
+			"repro": "npm run test:convention-lint-fixers"
 		}
 	]
 }
