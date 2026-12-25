@@ -122,7 +122,7 @@ end
 --- @param fn function Zero-arity callback to invoke.
 --- @return table Opaque cancellation handle.
 function M.after(delaySec, fn)
-	local handle = { fired = false, armed = false }
+	local handle = { fired = false, armed = false, id = {} }
 	if type(fn) ~= "function" then
 		Logger.error(LOG, "after(): callback must be a function — timer rejected.")
 		handle.fired = true
@@ -205,7 +205,7 @@ end
 --- @param fn function Zero-arity callback to invoke.
 --- @return table Opaque cancellation handle.
 function M.every(intervalSec, fn)
-	local handle = { fired = false, armed = false }
+	local handle = { fired = false, armed = false, id = {} }
 	if type(fn) ~= "function" then
 		Logger.error(LOG, "every(): callback must be a function — timer rejected.")
 		handle.fired = true
