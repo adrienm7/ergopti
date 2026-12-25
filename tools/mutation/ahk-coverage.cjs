@@ -11,8 +11,10 @@
  * 1. A mutant can only change a test that enters the function around it. Which
  *    tests do is measured, never guessed from names: many reach a function
  *    through another one.
- * 2. The report asks whether its receiver exists, since the same file is also
- *    loaded by child scripts of the tests.
+ * 2. A child script a test starts loads the same file without the receiver: it
+ *    writes what it enters beside the parent's log. Tests of one file often share
+ *    the answer of one child, so its entries count for all of them, and such a
+ *    file is measured in a process of its own.
  * ==============================================================================
  */
 
@@ -25,10 +27,13 @@ const wine = require('../test/lib/wine-host.cjs');
 const { runTests } = require('./ahk-process.cjs');
 
 const RECEIVER = 'MutationReached';
+const CHILD = 'MutationChild';
+const REACHED = 'ERGOPTI_MUTATION_REACHED';
+const CHILD_LOG = '.child.';
 // Test files of one coverage process, and how long it may take.
 const COVERAGE_FILES = 12;
 const COVERAGE_LIMIT_MS = 600000;
-const COVERAGE_FORMAT = 3;
+const COVERAGE_FORMAT = 4;
 const QUOTED_OUTPUT = 2000;
 
 const digest = (value) => createHash('sha256').update(value).digest('hex').slice(0, 16);
@@ -41,18 +46,43 @@ const digest = (value) => createHash('sha256').update(value).digest('hex').slice
  * @returns {string} The reporting source.
  */
 function instrument(source, functions, ids) {
+	if (functions.length === 0) return source;
+	// A child may load several of these files: each names its own class.
+	const child = `${CHILD}${ids[0]}`;
 	const edits = functions.flatMap(({ body, end, arrow }, index) => {
 		const report = `${RECEIVER}(${ids[index]})`;
-		return arrow
-			? [
-					{ at: body, text: ` (IsSet(${RECEIVER}) ? ${report} : 0,` },
-					{ at: end, text: ')' }
-				]
-			: [{ at: body, text: `\nif IsSet(${RECEIVER})\n${report}\n` }];
+		const outside = `${child}.Reach(${ids[index]})`;
+		if (!arrow) {
+			const other = `else if IsSet(${child})\n${outside}`;
+			return [{ at: body, text: `\nif IsSet(${RECEIVER})\n${report}\n${other}\n` }];
+		}
+		const either = `IsSet(${RECEIVER}) ? ${report} : IsSet(${child}) ? ${outside} : 0`;
+		return [
+			{ at: body, text: ` (${either},` },
+			{ at: end, text: ')' }
+		];
 	});
-	return edits
+	const text = edits
 		.sort((left, right) => right.at - left.at)
-		.reduce((text, { at, text: added }) => text.slice(0, at) + added + text.slice(at), source);
+		.reduce((made, { at, text: added }) => made.slice(0, at) + added + made.slice(at), source);
+	return `${text}\n${childReporter(child)}`;
+}
+
+/** What a script without the recorder reports with: each function once, in a log of its own. */
+function childReporter(name) {
+	return [
+		`class ${name} {`,
+		'\tstatic Seen := Map()',
+		'\tstatic Reach(Id) {',
+		`\t\tif this.Seen.Has(Id) || EnvGet("${REACHED}") == ""`,
+		'\t\t\treturn',
+		'\t\tthis.Seen[Id] := true',
+		`\t\tLog := EnvGet("${REACHED}") . "${CHILD_LOG}" . DllCall("GetCurrentProcessId", "UInt")`,
+		'\t\tFileAppend(Id . "`n", Log, "UTF-8-RAW")',
+		'\t}',
+		'}',
+		''
+	].join('\n');
 }
 
 /**
@@ -128,6 +158,22 @@ function share({ ids }, tests, loading) {
 		reached: reached.filter(([, functions]) => functions.length > 0),
 		loading: own(loading)
 	};
+}
+
+/**
+ * Reads the logs of one run.
+ * @param {string} folder Where the runner and its child scripts wrote.
+ * @param {string} name The runner's own log.
+ * @returns {{reached: object, outside: number[]}} What readReached says of the
+ *   runner's log, and the functions the child scripts entered.
+ */
+function readLogs(folder, name) {
+	const read = (file) => fs.readFileSync(path.join(folder, file), 'utf8');
+	const files = fs.readdirSync(folder);
+	const outside = files
+		.filter((file) => file.startsWith(`${name}${CHILD_LOG}`))
+		.flatMap((file) => read(file).split('\n').filter(Boolean).map(Number));
+	return { reached: readReached(files.includes(name) ? read(name) : ''), outside };
 }
 
 /** Measures which functions each test enters. */
@@ -211,25 +257,42 @@ class Coverage {
 		fs.writeFileSync(runner, recording(this.runner.write(files)));
 		const settled = [];
 		const loading = new Set();
+		const children = new Set();
 		let names = null;
 		do {
-			const { results, reached } = await this.record(worker, runner, files, names);
+			const { results, reached, outside } = await this.record(worker, runner, files, names);
 			// What a helper file enters as it loads can change any test beside it.
 			const helpers = [...reached.files].filter(([file]) => !files.includes(file));
 			for (const id of [reached.loading, ...helpers.map(([, ids]) => ids)].flat()) loading.add(id);
+			outside.forEach((id) => children.add(id));
 			const open = results.findIndex(({ status }) => status === 'unfinished');
 			const ended = open === -1 ? results : results.slice(0, open);
 			settled.push(...this.settle(ended, reached));
 			names = open === -1 ? [] : results.slice(open + 1).map(({ test }) => test);
 		} while (names.length > 0);
 		fs.rmSync(runner);
-		return { tests: settled, loading: [...loading] };
+		if (children.size > 0 && batch.length > 1) return this.runApart(batch, worker);
+		const tests = settled.map((test) => ({
+			...test,
+			reached: [...new Set([...test.reached, ...children])]
+		}));
+		return { tests, loading: [...loading] };
+	}
+
+	/** Runs each file of a batch alone, so that what a child enters names its own file. */
+	async runApart(batch, worker) {
+		const parts = [];
+		for (const file of batch) parts.push(await this.run([file], worker));
+		return {
+			tests: parts.flatMap(({ tests }) => tests),
+			loading: [...new Set(parts.flatMap(({ loading }) => loading))]
+		};
 	}
 
 	/** Runs a recording runner once. */
 	async record(worker, runner, files, names) {
-		const log = path.join(this.session.root, `reached-${worker}.txt`);
-		fs.rmSync(log, { force: true });
+		const folder = fs.mkdtempSync(path.join(this.session.root, 'reached-'));
+		const log = path.join(folder, 'log.txt');
 		const { tests: results, output } = await runTests(
 			this.session,
 			this.session.desktops[worker],
@@ -238,15 +301,14 @@ class Coverage {
 				files,
 				names,
 				limitMs: COVERAGE_LIMIT_MS,
-				env: { ERGOPTI_MUTATION_REACHED: wine.windowsPath(log) }
+				env: { [REACHED]: wine.windowsPath(log) }
 			}
 		);
 		if (results.length === 0)
 			throw new Error(`the coverage of ${files[0]} ran nothing:\n${output.slice(-QUOTED_OUTPUT)}`);
-		return {
-			results,
-			reached: readReached(fs.existsSync(log) ? fs.readFileSync(log, 'utf8') : '')
-		};
+		const written = readLogs(folder, path.basename(log));
+		fs.rmSync(folder, { recursive: true, force: true });
+		return { results, ...written };
 	}
 
 	/** The passed tests with what each entered, its file's loading included. */
@@ -259,4 +321,4 @@ class Coverage {
 	}
 }
 
-module.exports = { Coverage, digest, instrument, readReached, recording, share };
+module.exports = { Coverage, digest, instrument, readLogs, readReached, recording, share };
