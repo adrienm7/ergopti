@@ -3952,6 +3952,10 @@
 					"available": true,
 					"reason": null
 				},
+				"android": {
+					"available": true,
+					"reason": null
+				},
 				"web": {
 					"available": false,
 					"reason": "The site has no typing engine that corrects words; its hotstring pages show the catalog only."
@@ -3981,6 +3985,18 @@
 					"path": "src/windows/engine"
 				},
 				{
+					"task": "Tune how words are ranked from the words before them",
+					"path": "catalog/languages/context.toml"
+				},
+				{
+					"task": "Keep a word from ever being offered",
+					"path": "catalog/languages"
+				},
+				{
+					"task": "Change how words are predicted and corrected in context (Android)",
+					"path": "src/android/engine"
+				},
+				{
 					"task": "Add a case every driver replays",
 					"path": "tests/common/unit/dictionary_vectors.json"
 				}
@@ -3995,15 +4011,15 @@
 					},
 					{
 						"heading": "Public API",
-						"markdown": "The public entry is `src/common/engine/init.lua`, the engine macOS and Linux run:\nit takes a word and the languages in use, and answers a correction or a\ncompletion. `src/windows/engine/dictionary.ahk` is its AutoHotkey port, held to\nthe same vectors. `src/<os>/engine/` also holds each driver's layer, which\ndecides when the engine is asked: after the hotstrings, outside the applications\nwhere the user wants nothing corrected."
+						"markdown": "The public entry is `src/common/engine/init.lua`, the engine macOS and Linux run:\nit takes a word and the languages in use, and answers a correction or a\ncompletion. `src/windows/engine/dictionary.ahk` is its AutoHotkey port, held to\nthe same vectors. `src/<os>/engine/` also holds each driver's layer, which\ndecides when the engine is asked: after the hotstrings, outside the applications\nwhere the user wants nothing corrected.\n\n`src/android/engine/` is the Android engine, in plain Java 8 with no Android call.\n`WordEngine` predicts the next word, completes and corrects from the words before the cursor;\n`UserWords` holds what the user's own typing teaches, on the device only. The caller never gives\nit a password field. It asks from a thread of its own, never from the one that draws the keys."
 					},
 					{
 						"heading": "Data",
-						"markdown": "- `catalog/common/constants.toml`: every threshold and edit cost, read by the\n  build and by the three drivers.\n- `catalog/common/charset.txt`: the letters, their capitals and their base form.\n- `catalog/common/excluded_apps.json`: where the layer stays silent.\n- `catalog/common/dictionaries/`: the word lists with their sources, licenses and\n  notices. `node tools/build/build-dictionaries.cjs` writes `fr.txt`, `en.txt` and\n  `catalog/common/keyboard_neighbours.txt`; never edit those three by hand."
+						"markdown": "- `catalog/common/constants.toml`: every threshold and edit cost, read by the\n  build and by the three drivers.\n- `catalog/common/charset.txt`: the letters, their capitals and their base form.\n- `catalog/common/excluded_apps.json`: where the layer stays silent.\n- `catalog/common/dictionaries/`: the word lists with their sources, licenses and\n  notices. `node tools/build/build-dictionaries.cjs` writes `fr.txt`, `en.txt` and\n  `catalog/common/keyboard_neighbours.txt`; never edit those three by hand.\n\n- `catalog/languages/context.toml`: how words are ranked in context, and the strengths the user\n  chooses from. `context_sources.json` pins the sentences and states their license.\n- `catalog/languages/<language>/context.txt`: the words that follow one or two others, written by\n  `node tools/build/build-word-context.cjs --inputs <folder>`; never edit it.\n  `never_suggested.txt` beside it lists the words that are never offered.\n\nThese are not mounted in the desktop applications."
 					},
 					{
 						"heading": "Tests",
-						"markdown": "Run the module's test from the repository root:\n\n```sh\nnpm run test:dictionaries\n```\n\nIt rebuilds the lists and refuses a changed byte. `tests/common/unit/` holds the\nvectors every driver replays; each driver's own tests still live in its `tests/`\nfolder and run on its own system."
+						"markdown": "Run the module's test from the repository root:\n\n```sh\nnpm run test:dictionaries\n```\n\nIt rebuilds the lists and refuses a changed byte. `npm run test:word-context` (needs a JDK)\ncompiles the Java engine, replays `tests/android/unit/context.cases.json` and measures the quality\non sentences the data never learned from, against the floors of `context_quality.json`. `tests/common/unit/` holds the\nvectors every driver replays; each driver's own tests still live in its `tests/`\nfolder and run on its own system."
 					},
 					{
 						"heading": "How to add…",
@@ -4032,15 +4048,15 @@
 						},
 						{
 							"heading": "API publique",
-							"markdown": "Le point d’entrée public est `src/common/engine/init.lua`, le moteur de macOS et de Linux. Il reçoit un mot et les\nlangues utilisées, et répond par une correction ou une complétion. Sa version AutoHotkey est\n`src/windows/engine/dictionary.ahk`, tenue de donner les mêmes réponses aux mêmes vecteurs. La couche de chaque\npilote se trouve aussi dans `src/<os>/engine/`. Elle décide quand interroger le moteur : après les hotstrings, et jamais dans les\napplications où l’utilisateur ne veut aucune correction."
+							"markdown": "Le point d’entrée public est `src/common/engine/init.lua`, le moteur de macOS et de Linux. Il reçoit un mot et les\nlangues utilisées, et répond par une correction ou une complétion. Sa version AutoHotkey est\n`src/windows/engine/dictionary.ahk`, tenue de donner les mêmes réponses aux mêmes vecteurs. La couche de chaque\npilote se trouve aussi dans `src/<os>/engine/`. Elle décide quand interroger le moteur : après les hotstrings, et jamais dans les\napplications où l’utilisateur ne veut aucune correction.\n\n`src/android/engine/` est le moteur d’Android, en Java 8, sans aucun appel à Android. La classe `WordEngine` prédit le mot\nsuivant, complète et corrige d’après les mots qui précèdent le curseur. La classe `UserWords` garde ce que la frappe de\nl’utilisateur lui apprend, sur l’appareil seulement. L’appelant ne lui donne jamais un champ de mot de passe, et\nl’interroge depuis son propre fil d’exécution, jamais depuis celui qui dessine les touches."
 						},
 						{
 							"heading": "Données",
-							"markdown": "- `catalog/common/constants.toml` : tous les seuils et le coût de chaque correction, lus à la construction et par\n  les trois pilotes.\n- `catalog/common/charset.txt` : les lettres, leurs majuscules et leur forme sans accent.\n- `catalog/common/excluded_apps.json` : les applications où la couche se tait.\n- `catalog/common/dictionaries/` : les listes de mots, avec leurs sources et leurs licences. La\n  commande `node tools/build/build-dictionaries.cjs` écrit `fr.txt`, `en.txt` et\n  `catalog/common/keyboard_neighbours.txt` ; ces trois fichiers ne se modifient jamais à la main."
+							"markdown": "- `catalog/common/constants.toml` : tous les seuils et le coût de chaque correction, lus à la construction et par\n  les trois pilotes.\n- `catalog/common/charset.txt` : les lettres, leurs majuscules et leur forme sans accent.\n- `catalog/common/excluded_apps.json` : les applications où la couche se tait.\n- `catalog/common/dictionaries/` : les listes de mots, avec leurs sources et leurs licences. La\n  commande `node tools/build/build-dictionaries.cjs` écrit `fr.txt`, `en.txt` et\n  `catalog/common/keyboard_neighbours.txt` ; ces trois fichiers ne se modifient jamais à la main.\n- `catalog/languages/context.toml` : la façon de classer les mots selon leur contexte, et les forces proposées à\n  l’utilisateur. `context_sources.json` fixe les phrases utilisées et donne leur licence.\n- `catalog/languages/<langue>/context.txt` : les mots qui en suivent un ou deux autres. La commande\n  `node tools/build/build-word-context.cjs --inputs <dossier>` écrit ce fichier, qui ne se modifie jamais à la main.\n  À côté, `never_suggested.txt` liste les mots qui ne sont jamais proposés.\n\nCes fichiers ne sont pas montés dans les applications d’ordinateur."
 						},
 						{
 							"heading": "Tests",
-							"markdown": "Le test du module se lance depuis la racine du dépôt :\n\n```sh\nnpm run test:dictionaries\n```\n\nIl reconstruit les listes et refuse le moindre octet différent. `tests/common/unit/` contient les vecteurs que\ntous les pilotes rejouent. Les tests propres à chaque pilote se trouvent encore dans son dossier `tests/` et\ns’exécutent sur son propre système."
+							"markdown": "Le test du module se lance depuis la racine du dépôt :\n\n```sh\nnpm run test:dictionaries\n```\n\nIl reconstruit les listes et refuse le moindre octet différent. La commande\n`npm run test:word-context` demande un JDK. Elle compile le moteur Java et rejoue\n`tests/android/unit/context.cases.json`. Elle mesure aussi la qualité sur des phrases jamais apprises, et refuse de\ndescendre sous les seuils de `context_quality.json`. `tests/common/unit/` contient les vecteurs que\ntous les pilotes rejouent. Les tests propres à chaque pilote se trouvent encore dans son dossier `tests/` et\ns’exécutent sur son propre système."
 						},
 						{
 							"heading": "Comment ajouter…",
@@ -4058,6 +4074,7 @@
 					"version": "Unreleased",
 					"date": null,
 					"entries": [
+						"Words in context: the next word, completion and correction ranked from the words before them, with learning on the device, for the Android keyboard.",
 						"Moved out of the application: the shared engine, the word lists and each driver's layer."
 					]
 				}
@@ -52500,7 +52517,7 @@
 			"fr"
 		],
 		"tests": {
-			"js_checks": 1127,
+			"js_checks": 1128,
 			"windows_ahk_files": 2823,
 			"macos_lua_files": 4013,
 			"linux_lua_files": 2187,

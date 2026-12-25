@@ -384,6 +384,11 @@ effort S, M or L).
 
 ### 3. Prediction
 
+The engine of sections 3 to 5 is written in Java and measured
+([figures](packages/features/dictionary/docs/word-context.md)). A line stays open until the Android app uses it and a
+phone has tried it. The engine has: the next word, completion in context, several languages, strengths, a learned word and
+its removal, and every correction below except accents between two real words, the word before, and what is shown.
+
 - [ ] **High.** The next word from the words before it, in French and English, with a switch and a strength. (Gboard,
       SwiftKey, HeliBoard; all; L)
 - [ ] **High.** Complete the word being typed from its context, not from its frequency alone. (Gboard; all; M)

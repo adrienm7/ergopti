@@ -158,7 +158,8 @@ refuses([`${FEATURE}/config.ts`], /zz\/config.ts: unknown file/);
 refuses([`${FEATURE}/data/x.toml`], /zz\/data\/: unknown folder/);
 refuses([`${FEATURE}/notes.txt`], /zz\/notes.txt: unknown file/);
 refuses([`${FEATURE}/src/index.js`], /zz\/src\/index.js: unknown file/);
-refuses([`${FEATURE}/src/android/x.js`], /zz\/src\/android\/: unknown folder/);
+refuses([`${FEATURE}/src/ios/x.js`], /zz\/src\/ios\/: unknown folder/);
+assert.deepEqual(check([`${FEATURE}/src/android/x.java`]), []);
 refuses([`${FEATURE}/tests/node/unit/x.js`], /zz\/tests\/node\/: unknown folder/);
 refuses([`${FEATURE}/tests/cases/x.json`], /zz\/tests\/cases\/: unknown folder/);
 refuses(

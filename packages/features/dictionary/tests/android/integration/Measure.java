@@ -1,0 +1,214 @@
+// packages/features/dictionary/tests/android/integration/Measure.java
+package ergopti.dictionary;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+import java.util.Random;
+
+/**
+ * Measures the word engine on sentences it never learned from: how often the
+ * next word is right, how many keys the suggestions save, how many simulated
+ * typing mistakes are repaired or made worse, and how long a question takes.
+ * Arguments: catalog folder, language, folder of the language, sentences,
+ * and optionally a file to write the mistakes to, for another engine to replay.
+ */
+public final class Measure {
+	private static final String[] AZERTY = { "azertyuiop", "qsdfghjklm", "  wxcvbn" };
+	private static final String[] QWERTY = { "qwertyuiop", "asdfghjkl", " zxcvbnm" };
+	private static final float[] QWERTY_SHIFT = { 0f, 0.5f, 0.5f };
+	private static final float[] AZERTY_SHIFT = { 0f, 0f, 0f };
+	private static final long SEED = 20261225L;
+	private static final double NANOS_PER_MILLI = 1e6;
+
+	private static final class Case {
+		final Context context;
+		final String word;
+		final boolean name;
+
+		Case(Context context, String word, boolean name) {
+			this.context = context;
+			this.word = word;
+			this.name = name;
+		}
+	}
+
+	private static List<KeyNeighbours.Key> keys(String[] rows, float[] shift) {
+		List<KeyNeighbours.Key> keys = new ArrayList<>();
+		for (int row = 0; row < rows.length; row++) {
+			for (int column = 0; column < rows[row].length(); column++) {
+				char letter = rows[row].charAt(column);
+				if (letter != ' ') keys.add(new KeyNeighbours.Key("" + letter, column + shift[row], row, 1, 1));
+			}
+		}
+		keys.add(new KeyNeighbours.Key(" ", 3, rows.length, 4, 1));
+		return keys;
+	}
+
+	private static String read(Path path) throws IOException {
+		return new String(Files.readAllBytes(path), StandardCharsets.UTF_8);
+	}
+
+	/** One typing mistake, most often a key beside. */
+	private static String mistake(String word, String letters, KeyNeighbours near, Random random) {
+		StringBuilder out = new StringBuilder(word);
+		int i = random.nextInt(word.length());
+		char c = word.charAt(i);
+		StringBuilder beside = new StringBuilder();
+		for (char k : letters.toCharArray()) if (near.touching(c, k)) beside.append(k);
+		double kind = random.nextDouble();
+		if (kind < 0.5 && beside.length() > 0) out.setCharAt(i, beside.charAt(random.nextInt(beside.length())));
+		else if (kind < 0.65) out.deleteCharAt(i);
+		else if (kind < 0.77) out.insert(i, c);
+		else if (kind < 0.9 && i + 1 < word.length()) {
+			out.setCharAt(i, word.charAt(i + 1));
+			out.setCharAt(i + 1, c);
+		} else if (beside.length() > 0) out.insert(i, beside.charAt(random.nextInt(beside.length())));
+		return out.toString();
+	}
+
+	private static String percent(double part, double whole) {
+		return String.format("%.1f", 100 * part / whole);
+	}
+
+	private static String times(List<Long> nanos) {
+		Collections.sort(nanos);
+		return String.format("median %.2f ms, 99 %% under %.2f ms", nanos.get(nanos.size() / 2) / NANOS_PER_MILLI,
+			nanos.get(nanos.size() * 99 / 100) / NANOS_PER_MILLI);
+	}
+
+	private static int rank(List<WordEngine.Suggestion> offers, String word, Letters letters) {
+		for (int i = 0; i < offers.size(); i++) if (word.equals(letters.toLower(offers.get(i).text))) return i;
+		return -1;
+	}
+
+	public static void main(String[] arguments) throws IOException {
+		Path catalog = Paths.get(arguments[0]);
+		String language = arguments[1];
+		Path common = catalog.resolve("common");
+		Letters letters = new Letters(read(common.resolve("charset.txt")));
+		Rules rules = new Rules(read(catalog.resolve("languages/context.toml")));
+		long start = System.nanoTime();
+		Vocabulary vocabulary = new Vocabulary(read(common.resolve("dictionaries/" + language + ".txt")),
+			read(catalog.resolve("languages/" + arguments[2] + "/context.txt")), letters);
+		System.out.printf("load %.0f ms%n", (System.nanoTime() - start) / NANOS_PER_MILLI);
+		boolean french = language.equals("fr");
+		KeyNeighbours near = new KeyNeighbours(french ? keys(AZERTY, AZERTY_SHIFT) : keys(QWERTY, QWERTY_SHIFT));
+		List<Vocabulary> all = Collections.singletonList(vocabulary);
+		WordEngine engine = new WordEngine(letters, rules, all, all, near, new UserWords(letters, rules));
+		String[] elisions = rules.elisions(language);
+
+		List<Case> cases = new ArrayList<>();
+		for (String line : read(Paths.get(arguments[3])).split("\n")) {
+			for (int end = 1; end <= line.length(); end++) {
+				boolean inWord = end < line.length() && (Character.isLetter(line.charAt(end)) || "'’".indexOf(line.charAt(end)) >= 0);
+				if (inWord || !Character.isLetter(line.charAt(end - 1))) continue;
+				Context context = Context.of(line.substring(0, end), elisions, letters);
+				String word = letters.toLower(context.typed);
+				if (word == null || word.isEmpty()) continue;
+				boolean name = !context.startsSentence() && letters.shape(context.typed) != Letters.Shape.LOWER;
+				cases.add(new Case(context, word, name));
+			}
+		}
+		measureSuggestions(engine, letters, cases);
+		measureCorrections(engine, letters, near, cases, arguments.length > 4 ? Paths.get(arguments[4]) : null);
+	}
+
+	private static void measureSuggestions(WordEngine engine, Letters letters, List<Case> cases) {
+		for (Rules.Strength strength : Rules.Strength.values()) {
+			int first = 0;
+			int three = 0;
+			int offered = 0;
+			long keys = 0;
+			long one = 0;
+			long bar = 0;
+			List<Long> nanos = new ArrayList<>();
+			for (Case c : cases) {
+				int length = c.word.length() + 1;
+				int withOne = length;
+				int withBar = length;
+				for (int typed = 0; typed < c.word.length() && withOne == length; typed++) {
+					Context at = new Context(c.context.first, c.context.second, c.word.substring(0, typed));
+					long before = System.nanoTime();
+					List<WordEngine.Suggestion> offers = engine.suggest(at, strength);
+					nanos.add(System.nanoTime() - before);
+					int rank = rank(offers, c.word, letters);
+					if (typed == 0 && !offers.isEmpty()) offered++;
+					if (typed == 0 && rank == 0) first++;
+					if (typed == 0 && rank >= 0) three++;
+					if (rank == 0) withOne = Math.min(length, typed + 1);
+					if (rank >= 0) withBar = Math.min(withBar, typed + 1);
+				}
+				keys += length;
+				one += withOne;
+				bar += withBar;
+			}
+			System.out.println("suggest " + strength + ": " + cases.size() + " words; next word offered "
+				+ percent(offered, cases.size()) + " %, first " + percent(first, cases.size()) + " %, in three "
+				+ percent(three, cases.size()) + " %; keys saved, one " + percent(keys - one, keys) + " %, three "
+				+ percent(keys - bar, keys) + " %; " + times(nanos));
+		}
+	}
+
+	private static void measureCorrections(WordEngine engine, Letters letters, KeyNeighbours near, List<Case> cases,
+		Path replay) throws IOException {
+		Random random = new Random(SEED);
+		StringBuilder written = new StringBuilder();
+		List<String> mistakes = new ArrayList<>();
+		for (Case c : cases) {
+			mistakes.add(c.word.length() < 3 || c.name ? null : mistake(letters.fold(c.word).length() == c.word.length()
+				? c.word : c.word, letters.all().substring(0, 26), near, random));
+		}
+		for (Rules.Strength strength : Rules.Strength.values()) {
+			int[] typo = new int[3];
+			int[] accent = new int[3];
+			int[] clean = new int[2];
+			List<Long> nanos = new ArrayList<>();
+			for (int i = 0; i < cases.size(); i++) {
+				Case c = cases.get(i);
+				String mistaken = mistakes.get(i);
+				String plain = letters.fold(c.word);
+				if (mistaken != null && !mistaken.equals(c.word)) {
+					long before = System.nanoTime();
+					tally(engine, letters, c, mistaken, strength, typo);
+					nanos.add(System.nanoTime() - before);
+				}
+				if (c.word.length() >= 3 && !plain.equals(c.word) && plain.length() == c.word.length() && !c.name) {
+					tally(engine, letters, c, plain, strength, accent);
+				}
+				clean[0]++;
+				// As written, capitals included: a name is left alone.
+				WordEngine.Correction changed = engine.correct(c.context, strength);
+				if (changed != null) {
+					clean[1]++;
+					if (strength == Rules.Strength.NORMAL && clean[1] <= 12) {
+						System.out.println("  changed: " + c.context.typed + " -> " + changed.text);
+					}
+				}
+				if (strength == Rules.Strength.NORMAL) {
+					written.append(c.word).append('\t').append(mistaken == null || mistaken.equals(c.word) ? "" : mistaken)
+						.append('\t').append(c.name || c.word.length() < 3 || plain.equals(c.word) || plain.length() != c.word.length() ? "" : plain)
+						.append('\t').append(c.context.typed).append('\n');
+				}
+			}
+			System.out.println("correct " + strength + ": " + typo[0] + " mistakes, repaired " + percent(typo[1], typo[0])
+				+ " %, made another word " + percent(typo[2], typo[0]) + " %; accents left out " + accent[0] + ", restored "
+				+ percent(accent[1], Math.max(1, accent[0])) + " %, wrong " + percent(accent[2], Math.max(1, accent[0]))
+				+ " %; right words changed " + clean[1] + " of " + clean[0] + "; " + times(nanos));
+		}
+		if (replay != null) Files.write(replay, written.toString().getBytes(StandardCharsets.UTF_8));
+	}
+
+	private static void tally(WordEngine engine, Letters letters, Case c, String typed, Rules.Strength strength, int[] counts) {
+		counts[0]++;
+		WordEngine.Correction made = engine.correct(new Context(c.context.first, c.context.second, typed), strength);
+		if (made == null) return;
+		counts[c.word.equals(letters.toLower(made.text.replace(" ", ""))) && made.text.indexOf(' ') < 0 ? 1 : 2]++;
+	}
+}

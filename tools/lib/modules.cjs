@@ -54,8 +54,14 @@ const NPM_SCOPE = '@ergopti';
 /** The public entry the scaffold gives a code module: what all platforms share. */
 const DEFAULT_ENTRY = ['src', 'common', 'index.js'].join('/');
 
-/** The platforms a module declares its parity for, in display order. */
-const PLATFORMS = Object.freeze(['windows', 'macos', 'linux', 'web']);
+/** The platforms every module declares its parity for, in display order. */
+const DECLARED_PLATFORMS = Object.freeze(['windows', 'macos', 'linux', 'web']);
+
+/**
+ * Every platform a module may hold code for. The phone keyboard takes few modules, so only
+ * those that run on Android name it in their module.json.
+ */
+const PLATFORMS = Object.freeze([...DECLARED_PLATFORMS, 'android']);
 
 // ---------------------------------------------------------------------------
 // Schema subset validator
@@ -347,6 +353,7 @@ module.exports = Object.freeze({
 	NESTED_WEB,
 	NPM_SCOPE,
 	DEFAULT_ENTRY,
+	DECLARED_PLATFORMS,
 	PLATFORMS,
 	validateManifest,
 	validateModules,

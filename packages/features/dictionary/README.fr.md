@@ -26,7 +26,7 @@ dans l’application, avec le menu.
 
 ## API publique
 
-<!-- translates: c9e98c920b69 -->
+<!-- translates: 607d47b0953a -->
 
 Le point d’entrée public est `src/common/engine/init.lua`, le moteur de macOS et de Linux. Il reçoit un mot et les
 langues utilisées, et répond par une correction ou une complétion. Sa version AutoHotkey est
@@ -34,9 +34,14 @@ langues utilisées, et répond par une correction ou une complétion. Sa version
 pilote se trouve aussi dans `src/<os>/engine/`. Elle décide quand interroger le moteur : après les hotstrings, et jamais dans les
 applications où l’utilisateur ne veut aucune correction.
 
+`src/android/engine/` est le moteur d’Android, en Java 8, sans aucun appel à Android. La classe `WordEngine` prédit le mot
+suivant, complète et corrige d’après les mots qui précèdent le curseur. La classe `UserWords` garde ce que la frappe de
+l’utilisateur lui apprend, sur l’appareil seulement. L’appelant ne lui donne jamais un champ de mot de passe, et
+l’interroge depuis son propre fil d’exécution, jamais depuis celui qui dessine les touches.
+
 ## Données
 
-<!-- translates: f861b6490bc0 -->
+<!-- translates: f5889d636153 -->
 
 - `catalog/common/constants.toml` : tous les seuils et le coût de chaque correction, lus à la construction et par
   les trois pilotes.
@@ -45,10 +50,17 @@ applications où l’utilisateur ne veut aucune correction.
 - `catalog/common/dictionaries/` : les listes de mots, avec leurs sources et leurs licences. La
   commande `node tools/build/build-dictionaries.cjs` écrit `fr.txt`, `en.txt` et
   `catalog/common/keyboard_neighbours.txt` ; ces trois fichiers ne se modifient jamais à la main.
+- `catalog/languages/context.toml` : la façon de classer les mots selon leur contexte, et les forces proposées à
+  l’utilisateur. `context_sources.json` fixe les phrases utilisées et donne leur licence.
+- `catalog/languages/<langue>/context.txt` : les mots qui en suivent un ou deux autres. La commande
+  `node tools/build/build-word-context.cjs --inputs <dossier>` écrit ce fichier, qui ne se modifie jamais à la main.
+  À côté, `never_suggested.txt` liste les mots qui ne sont jamais proposés.
+
+Ces fichiers ne sont pas montés dans les applications d’ordinateur.
 
 ## Tests
 
-<!-- translates: 19646e2bf01a -->
+<!-- translates: 90065433f0b6 -->
 
 Le test du module se lance depuis la racine du dépôt :
 
@@ -56,7 +68,10 @@ Le test du module se lance depuis la racine du dépôt :
 npm run test:dictionaries
 ```
 
-Il reconstruit les listes et refuse le moindre octet différent. `tests/common/unit/` contient les vecteurs que
+Il reconstruit les listes et refuse le moindre octet différent. La commande
+`npm run test:word-context` demande un JDK. Elle compile le moteur Java et rejoue
+`tests/android/unit/context.cases.json`. Elle mesure aussi la qualité sur des phrases jamais apprises, et refuse de
+descendre sous les seuils de `context_quality.json`. `tests/common/unit/` contient les vecteurs que
 tous les pilotes rejouent. Les tests propres à chaque pilote se trouvent encore dans son dossier `tests/` et
 s’exécutent sur son propre système.
 

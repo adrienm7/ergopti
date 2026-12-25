@@ -17,6 +17,7 @@ const HOST_PREREQUISITES = Object.freeze([
 	'git-long-paths',
 	'go',
 	'llvm',
+	'javac',
 	'lua',
 	'lua5.4',
 	'luajit',

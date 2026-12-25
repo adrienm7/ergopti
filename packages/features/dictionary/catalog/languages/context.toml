@@ -1,0 +1,97 @@
+# packages/features/dictionary/catalog/languages/context.toml
+#
+# How words are ranked from the words before them. Read by
+# tools/build/build-word-context.cjs (the tables that choose what ships) and by
+# every engine (the others). Scores and costs are in zipf10, like
+# catalog/common/constants.toml: 10 is ten times as likely.
+
+[ranking]
+# What a word loses each time the longer context says nothing about it.
+fallback_cost = 4
+
+[suggestion]
+# How many suggestions a bar shows.
+count = 3
+# A word is offered only when a choice scores at least this, by strength:
+# « quiet » interrupts seldom, « eager » nearly always offers something.
+min_score = { quiet = 65, normal = 40, eager = 25 }
+# From this many letters, a mistake among those typed is forgiven.
+min_length_mistake = 3
+
+[correction]
+# A shorter word is never corrected.
+min_word_length = 3
+# A correction is at least this likely in its context.
+min_score = 15
+# How far the best correction must be ahead of the second, by strength.
+margin = { quiet = 10, normal = 6, eager = 3 }
+# What each mistake costs: a letter of a key beside, a letter typed twice or
+# once instead of twice, two letters swapped, a missing letter, another letter.
+cost_neighbour = 4
+cost_doubled = 4
+cost_swapped = 5
+cost_missing = 9
+cost_other = 18
+# An apostrophe left out: « jai », « quil », « dont » in English.
+cost_apostrophe = 2
+# A missing space, or a key beside the space bar typed instead of it. Each part
+# has at least this many letters and this score.
+cost_space = 10
+min_part_length = 2
+min_part_score = 45
+
+[learning]
+# A word or a pair is used once it was typed this many times.
+min_times = 3
+# What a learned word gains over its own frequency, and its score when it is in
+# no dictionary.
+gain = 6
+new_word_score = 55
+# The least a word scores after the word it was learned to follow.
+pair_score = 76
+# The most words and pairs remembered; the least used go first.
+max_entries = 5000
+# Longer than this is no word.
+max_word_length = 30
+
+[vocabulary]
+max_words = 20000
+min_count = 3
+# A word of no dictionary (a contraction, a name) needs this many occurrences.
+min_count_unlisted = 20
+# Written with a capital this often inside a sentence, a word is shown with it.
+capital_share = 0.7
+
+[pairs]
+min_context = 5
+min_count = 3
+max_words = 40
+# What the context must bring over the score without it.
+min_gain = 3
+discount = 0.5
+doubt = 5
+
+[triples]
+min_context = 20
+min_count = 4
+max_words = 6
+min_gain = 3
+discount = 0.5
+doubt = 5
+
+[held_out]
+# One sentence in this many is never learned from; the first ones, in the order
+# of their hash, are committed to measure the quality.
+one_in = 50
+sentences = 2000
+key_word_min_length = 4
+
+[languages.fr]
+elisions = ["c", "d", "j", "jusqu", "l", "lorsqu", "m", "n", "puisqu", "qu", "quoiqu", "s", "t"]
+# First names and places the authors of the sentences use everywhere: « Tom » is
+# in one sentence out of ten.
+stock_names = ["boston", "john", "ken", "marie", "mary", "sami", "tom", "yanni", "ziri"]
+
+[languages.en]
+elisions = []
+stock_names = ["boston", "fadil", "jack", "john", "john’s", "layla", "layla’s", "mary", "mary’s", "rima", "sami", "sami’s", "skura", "tom", "tom’s", "yanni", "yanni’s", "ziri", "ziri’s"]
