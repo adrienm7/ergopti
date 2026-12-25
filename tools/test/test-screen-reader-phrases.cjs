@@ -393,6 +393,15 @@ check(
 	'a key in a heading'
 );
 
+const cutHeading = [{ name: 'Conservation des raccourcis Ctrl + X, C, V et Z', level: 3 }];
+const longSaid =
+	'heading level 3 Conservation des raccourcis level 2 Ctrl level 2 + level 2 X level 2 , level 2 level 2 C level 2 , level 2 level 2 V level 2 2 more items 12 items';
+const longProblems = (phrase) => sr.headingProblems([phrase], cutHeading, 'voiceover').length;
+check(longProblems(longSaid) === 0, 'a heading cut after ten parts');
+check(longProblems(longSaid.replace('level 2 C ', 'level 2 D ')) === 1, 'another key refused');
+check(longProblems(longSaid.replace('2 more items ', '')) === 1, 'a cut nobody says refused');
+check(longProblems(longSaid.replace('heading level 3', 'heading level 4')) === 1, 'its level kept');
+
 // A control named by a glyph alone (the hotstring settings' « ↺ » reset buttons,
 // NVDA run 49051796138) is refused even when the reader says the glyph.
 check(

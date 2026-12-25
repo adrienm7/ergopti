@@ -168,7 +168,9 @@ function headingMismatch(spoken, heading) {
  * Why VoiceOver's phrase does not announce one heading, or null when it does. A heading
  * made of several parts (a number, a key, a link) is said whole, with the depth of the
  * parts, one less than the heading's level, around each: « heading level 3 247 level 2
- * actions to assign. level 2 2 items » is « 247 actions to assign. » at level 3.
+ * actions to assign. level 2 2 items » is « 247 actions to assign. » at level 3. Past
+ * ten parts it stops and counts the others (« level 2 V level 2 2 more items »): what it
+ * said must then be the beginning of the name, word for word.
  * @param {string} spoken
  * @param {{name: string, level: number}} heading
  * @returns {string|null}
@@ -177,7 +179,11 @@ function voiceOverHeadingMismatch(spoken, heading) {
 	const reason = headingMismatch(spoken, heading);
 	if (reason === null) return null;
 	const depth = new RegExp('(?<!heading )\\blevel ' + (heading.level - 1) + '\\b', 'g');
-	return headingMismatch(normalize(spoken).replace(depth, ' '), heading);
+	const phrase = normalize(normalize(spoken).replace(depth, ' '));
+	const cut = /^heading level (\d) (.+) \d+ more items\b/.exec(phrase);
+	if (cut && Number(cut[1]) === heading.level && normalize(heading.name).startsWith(cut[2] + ' '))
+		return null;
+	return headingMismatch(phrase, heading);
 }
 
 /**
