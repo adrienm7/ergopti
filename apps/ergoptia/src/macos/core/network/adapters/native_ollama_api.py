@@ -11,12 +11,10 @@ import math
 import os
 from pathlib import Path
 import re
-import sys
 
 ENGINE_PATH = Path(__file__).with_name("native_http.py")
 specification = importlib.util.spec_from_file_location("ergopti_ollama_native_wire", ENGINE_PATH)
 ENGINE = importlib.util.module_from_spec(specification)
-sys.modules[specification.name] = ENGINE
 specification.loader.exec_module(ENGINE)
 
 LISTENER_FIELDS = {

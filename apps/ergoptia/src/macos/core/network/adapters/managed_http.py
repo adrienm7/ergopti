@@ -184,7 +184,7 @@ class ManagedHTTPTransport(httpx2.BaseTransport):
                 raise httpx2.UnsupportedProtocol(
                     "Managed network request body is unavailable", request=request
                 ) from None
-            body = next(iter(request.stream), b"")
+            body = next(iter(request.stream))
         declared_lengths = request.headers.get_list("content-length")
         if (
             body
@@ -269,8 +269,7 @@ class ManagedHTTPTransport(httpx2.BaseTransport):
         for owned in streams + transports:
             try:
                 owned.close()
-                if any(owned is stream for stream in streams):
-                    self._retired(owned)
+                self._retired(owned)
             except BaseException as error:
                 # Keep uncertain owners reachable and allow a subsequent close
                 # to retry. Retire other children before propagating cancellation.
