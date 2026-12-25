@@ -86,34 +86,51 @@ function OPS.stops(w) W.stops(w, "tail"); W.stops(w, "launcher") end
 function OPS.inactive(w) w.window_active = false end
 function OPS.session(w) w.session = w.session + 1 end
 
+--- Names what a case does at one occurrence of one effect.
+local function fault_at(faults, text, occurrence)
+	for _, f in ipairs(faults) do
+		if f[1] == text and (f[2] == nil or f[2] == occurrence) then return f[3] end
+	end
+end
+
+local ANSWERS = {}
+ANSWERS["raise"] = function() error("injected fault", 0) end
+ANSWERS["false"] = function() return false end
+ANSWERS["nil"] = function() return nil end
+ANSWERS["refuse"] = function(first)
+	if type(first) == "table" and first.observers then
+		first.timer = nil
+		return first, false
+	end
+	return false
+end
+
+--- Whether a fault applies to an effect. A guarded boundary and a log line never
+--- fail by themselves: only an operation delivered at that moment can happen there.
+local function applies(fault, text)
+	if fault == nil then return false end
+	if fault:sub(1, 1) == "@" then return true end
+	return not (text:match("^before ") or text:match("^after ") or text:match("^log "))
+end
+
 --- Replaces the answer of the effects a case names.
 local function inject(world, faults, out)
 	local original, count, busy = world.answer, {}, {}
-	world.answer = function(text, ...)
-		count[text] = (count[text] or 0) + 1
-		local fault
-		for _, f in ipairs(faults) do
-			if f[1] == text and (f[2] == nil or f[2] == count[text]) then fault = f[3]; break end
-		end
-		-- A guarded boundary and a log line never fail by themselves: only an
-		-- operation delivered at that moment can happen there
-		local logger_step = text:match("^before ") or text:match("^after ") or text:match("^log ")
-		if fault == nil or (logger_step and fault:sub(1, 1) ~= "@") then return original(text, ...) end
-		if fault == "raise" then error("injected fault", 0) end
-		if fault == "false" then return false end
-		if fault == "nil" then return nil end
-		if fault == "refuse" then
-			local first = ...
-			if type(first) == "table" and first.observers then first.timer = nil; return first, false end
-			return false
-		end
-		-- An operation delivered from inside itself would never return
-		if busy[fault] then return original(text, ...) end
+	--- Delivers one operation from inside an effect, never from inside itself.
+	local function deliver(fault, text)
+		if busy[fault] then return end
 		busy[fault] = true
 		out[#out + 1] = fault .. " at " .. text
 		local ok, result = pcall(OPS[fault:sub(2)], world)
 		out[#out + 1] = tostring(ok) .. " " .. tostring(ok and result or "")
 		busy[fault] = nil
+	end
+	world.answer = function(text, ...)
+		count[text] = (count[text] or 0) + 1
+		local fault = fault_at(faults, text, count[text])
+		if not applies(fault, text) then return original(text, ...) end
+		if ANSWERS[fault] then return ANSWERS[fault](...) end
+		deliver(fault, text)
 		return original(text, ...)
 	end
 end
