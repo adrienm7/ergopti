@@ -1546,6 +1546,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-menu-native-owner-routes.cjs"],
 			"repro": "node tools/test/test-menu-native-owner-routes.cjs"
+		},
+		{
+			"id": "file-header-lint",
+			"ordinal": 1089,
+			"name": "every driver file opens with its own path, and the header lint refuses an empty walk",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-file-header-lint.cjs"],
+			"repro": "npm run test:file-header-lint"
 		}
 	]
 }

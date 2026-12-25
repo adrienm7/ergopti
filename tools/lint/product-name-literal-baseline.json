@@ -4927,9 +4927,6 @@
 		"tools/lib/shell-identifiers.cjs": {
 			"app": 1
 		},
-		"tools/lint/audit-file-headers.cjs": {
-			"app": 4
-		},
 		"tools/lint/audit-gui-titles.cjs": {
 			"app": 5,
 			"lab": 1

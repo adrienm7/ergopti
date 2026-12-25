@@ -3917,9 +3917,7 @@
 			"slash": 1
 		},
 		"tools/lint/audit-file-headers.cjs": {
-			"hop": 1,
-			"piecewise": 1,
-			"slash": 5
+			"slash": 1
 		},
 		"tools/lint/audit-gui-titles.cjs": {
 			"slash": 4
