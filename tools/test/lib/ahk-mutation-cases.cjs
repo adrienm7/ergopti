@@ -145,7 +145,7 @@ function checkChildren() {
 		assert.ok(woven.woven.length > 0);
 		for (const text of [reporting, woven.text]) {
 			assert.ok(text.includes(`\n${include}\n`));
-			assert.doesNotMatch(text, /EnvGet|ProcessExist/);
+			assert.doesNotMatch(text, /DllCall|EnvGet|ProcessExist/);
 		}
 		assert.match(reporting, /if Append\.IsBuiltIn/, 'a replaced writer is not called');
 		tellChildren(root, 'Z:\\logs\\a`b.txt');
