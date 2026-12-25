@@ -113,6 +113,8 @@ local function add_ffi(native, symbols, types)
 	end
 	function ffi.string(pointer)
 		if type(pointer) == "string" then return pointer end
+		-- The real call reads address zero: no pcall survives it.
+		if pointer == nil then native.crash = "a NULL string was read" end
 		assert(native.allocations[pointer], "string read after its release")
 		return pointer.text
 	end
@@ -187,7 +189,7 @@ function M.with(native, body)
 	package.preload["ffi"] = preload
 	restore()
 	if not ok then error(detail, 0) end
-	if native then native.assert_settled() end
+	if native then assert(not native.crash, native.crash); native.assert_settled() end
 end
 
 return M
