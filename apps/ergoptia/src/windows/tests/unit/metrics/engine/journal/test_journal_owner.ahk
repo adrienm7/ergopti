@@ -21,3 +21,5 @@ Test("Journal owner: an expansion is written after the text before it, once (jou
 	ChildCases_Run.Bind("journal\hotstring_row_body.ahk", 9))
 Test("Journal owner: an accepted suggestion is written only where it was typed (journal-owner-suggestion)",
 	ChildCases_Run.Bind("journal\accepted_text_body.ahk", 7))
+Test("Journal owner: a line cut by a power failure stops neither the next rows nor the day (journal-owner-torn-tail)",
+	ChildCases_Run.Bind("journal\torn_tail_body.ahk", 5))

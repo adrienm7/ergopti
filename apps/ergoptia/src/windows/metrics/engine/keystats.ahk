@@ -1136,6 +1136,7 @@ KL_Init(metrics_dir, DeferIngest := false) {
 		}
 		_KL_JournalLeave(RecoveryScope)
 	}
+	KL_EndTornRecord(Keystats.today_log_path)
 
     ; Harden next_event_id against id reuse: never trust state.json alone. A
     ; Reload mid-burst can leave the persisted counter lagging the true max id

@@ -13,6 +13,15 @@ _KL_TodayFhIsOpen() {
 	return Keystats.HasOwnProp("_today_fh") && IsObject(Keystats._today_fh)
 }
 
+; Opens a journal to add to its end, with no other writer.
+; @throws {ValueError} When it holds another encoding: it is not this driver's.
+_KL_JournalOpenAppend(Path) {
+	Fh := FileOpen(Path, "a-w", "UTF-8-RAW")
+	if Fh.Encoding != "UTF-8"
+		throw ValueError("Journal append requires UTF-8 encoding.")
+	return Fh
+}
+
 KL_OpenTodayFh(Token := 0) {
 	Scope := _KL_JournalEnter(Token)
 	if !IsObject(Scope)
@@ -27,9 +36,7 @@ KL_OpenTodayFh(Token := 0) {
 	        return Keystats._today_fh
 	    KL_CloseTodayFh(Scope.Token)
 	    ; A refusal below releases the handle with this function's variables.
-	    fh := FileOpen(Keystats.today_log_path, "a-w", "UTF-8-RAW")
-		if fh.Encoding != "UTF-8"
-			throw ValueError("Journal append requires UTF-8 encoding.")
+	    fh := _KL_JournalOpenAppend(Keystats.today_log_path)
 		_KL_JournalRequireAppendBoundary(Keystats.today_log_path)
 	    Keystats._today_fh      := fh
 	    Keystats._today_fh_date := today
@@ -50,6 +57,31 @@ _KL_JournalRequireAppendBoundary(Path) {
 	Reader.Pos := Reader.Length - 1
 	if Reader.ReadUChar() != 0x0A
 		throw ValueError("Journal append refused: incomplete final record requires recovery.")
+}
+
+; Ends the last record a power cut left without its line end, before anything reads or
+; writes the journal: every later row would otherwise be refused, and the day never
+; change. No byte is removed. A record that was whole is then read, a cut one skipped.
+; @param Path {String} The journal; a missing one, or one of another encoding, is left.
+KL_EndTornRecord(Path) {
+	if !FileExist(Path)
+		return
+	try {
+		try Fh := _KL_JournalOpenAppend(Path)
+		catch ValueError
+			return
+		try {
+			_KL_JournalRequireAppendBoundary(Path)
+			return
+		} catch ValueError {
+			; The one refusal this function is for; a read error goes to the catch below.
+		}
+		if !_FSWriteUtf8Bytes(Fh, "`n") || !FSFlushFileBuffers(Fh)
+			throw Error("the line end was not written")
+		LoggerWarn("Keystats", "today.log ended on an unfinished record; it was ended so that the next ones are kept.")
+	} catch as Err {
+		LoggerError("Keystats", "The unfinished record of today.log could not be ended: {1}.", Err.Message)
+	}
 }
 
 ; Native writes already have checked byte receipts; flush proves durability.
