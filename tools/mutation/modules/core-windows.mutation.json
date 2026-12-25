@@ -159,6 +159,769 @@
 			"reason": "Windows writes this value before anything reads it."
 		},
 		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "&& (Expected[\"status\"] != FS_STATUS_OK || !(Expected.Get(\"content\", 0) is String)))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither number is a text."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "&Publication := 0, FlushFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "HasMethod and \"is String\" refuse any number: 0 and 1 both mean that nothing is given. (The two defaults compared with 0 itself are killed.)"
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "0x10, 0x1 | 0x2, 2, 0x1, Descriptor)",
+			"original": "0x2",
+			"replacement": "3",
+			"reason": "The flags are put together with 0x1, which is what this change adds."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "Bytes := Buffer(Count + 1, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every byte of this buffer is written, by the next lines or by Windows, before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "Bytes := Buffer(Count + 1, 0)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A buffer longer than what is written and read changes nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "Bytes := Buffer(Size + 1, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every byte of this buffer is written, by the next lines or by Windows, before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "Bytes := Buffer(Size + 1, 0)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A buffer longer than what is written and read changes nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "Bytes := Buffer(Size, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every byte of this buffer is written, by the next lines or by Windows, before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "Canonical := Buffer(CanonicalCount + 1, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every byte of this buffer is written, by the next lines or by Windows, before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "Chunk := Min(ByteCount - Offset, 0x7FFFF000)",
+			"original": "0x7FFFF000",
+			"replacement": "2147479553",
+			"reason": "A longer file is read in two parts with either limit, and the bytes read are the same."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "Closed := false",
+			"original": "Closed := false",
+			"replacement": "",
+			"reason": "The end of the reading always gives this variable its value, or it still holds the one of the start."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "Closed := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The end of the reading always gives this variable its value, or it still holds the one of the start."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "Content := HandleRead.Call(Handle, 0, false)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The limit is only read when the reading is bounded, which false says it is not."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "Content := false",
+			"original": "Content := false",
+			"replacement": "",
+			"reason": "The end of the reading always gives this variable its value, or it still holds the one of the start."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "Data := Buffer(592, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every byte of this buffer is written, by the next lines or by Windows, before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "Delete := Buffer(4, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every byte of this buffer is written, by the next lines or by Windows, before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "Detail := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The publication empties it before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "Detail := \"\"",
+			"original": "Detail := \"\"",
+			"replacement": "",
+			"reason": "The publication empties it before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "DllCall(\"kernel32\\\" . Function, \"Ptr\", Handle, \"Ptr\", 0, \"UInt\", 0, \"UInt*\", &Done := 0,",
+			"original": "\"kernel32\\\"",
+			"replacement": "\"\"",
+			"reason": "AutoHotkey looks for a function without a library name in kernel32 too."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "Encoded := Buffer(Size + 1, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every byte of this buffer is written, by the next lines or by Windows, before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "Encoded := Buffer(Size + 1, 0)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A buffer longer than what is written and read changes nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "ErrorCode := Receipt.Get(\"error\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Only 2 and 3 are looked for in it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "FH := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "It is only asked whether this is an object: neither number is one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "FSAtomicMoveReplace(Source, Destination, &NativeError := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The function replaces it before anything reads it. (A default compared with 0 itself is killed.)"
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "FSConfigAtomicMoveReplace(Source, Destination, &NativeError := 0, AdmissionFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "HasMethod and \"is String\" refuse any number: 0 and 1 both mean that nothing is given. (The two defaults compared with 0 itself are killed.)"
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "FSConfigReadUtf8Exact(Path, &NativeOpenError := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The function replaces it before anything reads it. (A default compared with 0 itself is killed.)"
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "FSCopyReplaceAtomic(Source, RootDir, Relative, &Detail := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The first line of the function replaces it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "FSOpenExclusiveGuard(Path, &Contended := false) {",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The first line of the function replaces it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "FSPortsCheckOwner(FILE_SYSTEM_OWNER)",
+			"original": "FSPortsCheckOwner(FILE_SYSTEM_OWNER)",
+			"replacement": "",
+			"reason": "It checks a table written just above, which is complete: it only raises when somebody changes that table."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "FSReadWithStatus(Path, OnError := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "HasMethod and \"is String\" refuse any number: 0 and 1 both mean that nothing is given. (The two defaults compared with 0 itself are killed.)"
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "FSWrite(Path, Content, OpenFn := 0, DeleteFn := 0, WriteFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "HasMethod and \"is String\" refuse any number: 0 and 1 both mean that nothing is given. (The two defaults compared with 0 itself are killed.)"
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "FSWriteDurable(Path, Content, OpenFn := 0, DeleteFn := 0, FlushFn := 0, WriteFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "HasMethod and \"is String\" refuse any number: 0 and 1 both mean that nothing is given. (The two defaults compared with 0 itself are killed.)"
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "FSWriteIfUnchanged(Path, Content, Expected, OnError := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "HasMethod and \"is String\" refuse any number: 0 and 1 both mean that nothing is given. (The two defaults compared with 0 itself are killed.)"
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "FSWriteReplaceOwned(Path, Content, StageSuffix, &Detail := \"\", StageFn := 0,",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The first line of the function replaces it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "FSWriteReplaceOwned(Path, Content, StageSuffix, &Detail := \"\", StageFn := 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "HasMethod and \"is String\" refuse any number: 0 and 1 both mean that nothing is given. (The two defaults compared with 0 itself are killed.)"
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "FSWriteUtf8ReplaceStrict(Path, Text, StageFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "HasMethod and \"is String\" refuse any number: 0 and 1 both mean that nothing is given. (The two defaults compared with 0 itself are killed.)"
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "Full := Buffer(MAX_UNICODE_PATH_UNITS * 2, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every byte of this buffer is written, by the next lines or by Windows, before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "Info := Buffer(12, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every byte of this buffer is written, by the next lines or by Windows, before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "Info := Buffer(52, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every byte of this buffer is written, by the next lines or by Windows, before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "Info := Buffer(FS_BASIC_INFO_BYTES, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every byte of this buffer is written, by the next lines or by Windows, before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "Io := Buffer(2 * A_PtrSize, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every byte of this buffer is written, by the next lines or by Windows, before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "Name := StrGet(Data.Ptr + 44, 260, \"UTF-16\")",
+			"original": "260",
+			"replacement": "261",
+			"reason": "Windows ends the name with a zero within its 260 characters, where the reading stops."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "NativeError := 0",
+			"original": "NativeError := 0",
+			"replacement": "",
+			"reason": "The number is only written after the move answered: when the move raises it still holds the 0 of the start."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "NativeOpenError := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The reading replaces it before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "NativeOpenError := 0",
+			"original": "NativeOpenError := 0",
+			"replacement": "",
+			"reason": "The reading replaces it before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical turns on with an empty argument as it does with \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "Root := -1, Directory := -1, FileHandle := -1, Committed := false, Failure := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "It is only asked whether this is an object: neither number is one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "Unicode := Buffer(2 * A_PtrSize, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every byte of this buffer is written, by the next lines or by Windows, before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "Unicode := Buffer(2 * A_PtrSize, 0)",
+			"original": "2",
+			"replacement": "3",
+			"reason": "A buffer longer than what is written and read changes nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "User := Buffer(Needed, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every byte of this buffer is written, by the next lines or by Windows, before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "Utf8 := Buffer(ByteCount + 1, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every byte of this buffer is written, by the next lines or by Windows, before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "Utf8 := Buffer(ByteCount + 1, 0)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A buffer longer than what is written and read changes nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "Wide := Buffer(StrLen(Name) * 2 + 2, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every byte of this buffer is written, by the next lines or by Windows, before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "_FSAppendComplete(Path, Content, OpenFn, WriteFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "HasMethod and \"is String\" refuse any number: 0 and 1 both mean that nothing is given. (The two defaults compared with 0 itself are killed.)"
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "_FSWriteComplete(Path, Content, OpenFn, DeleteFn, WriteFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "HasMethod and \"is String\" refuse any number: 0 and 1 both mean that nothing is given. (The two defaults compared with 0 itself are killed.)"
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "_FSWriteDurableComplete(Path, Content, OpenFn, DeleteFn, FlushFn, WriteFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "HasMethod and \"is String\" refuse any number: 0 and 1 both mean that nothing is given. (The two defaults compared with 0 itself are killed.)"
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "_FSWriteUtf8Bytes(FileObject, Content, WriteFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "HasMethod and \"is String\" refuse any number: 0 and 1 both mean that nothing is given. (The two defaults compared with 0 itself are killed.)"
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "global FS_HELD_FOLDER_ACCESS := 0x1 | 0x2 | 0x4 | 0x20 | 0x80",
+			"original": "0x2",
+			"replacement": "3",
+			"reason": "The flags are put together with 0x1, which is what this change adds."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "global FS_HELD_FOLDER_ACCESS := 0x1 | 0x2 | 0x4 | 0x20 | 0x80",
+			"original": "0x20",
+			"replacement": "33",
+			"reason": "The flags are put together with 0x1, which is what this change adds."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "global FS_HELD_FOLDER_ACCESS := 0x1 | 0x2 | 0x4 | 0x20 | 0x80",
+			"original": "0x80",
+			"replacement": "129",
+			"reason": "The flags are put together with 0x1, which is what this change adds."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "global FS_HELD_FOLDER_SHARE := 0x1 | 0x2",
+			"original": "0x2",
+			"replacement": "3",
+			"reason": "The flags are put together with 0x1, which is what this change adds."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "if !(Receipt is Map)",
+			"original": "!(Receipt is Map)",
+			"replacement": "(false)",
+			"reason": "Anything else has no Get method and raises in the same try, whose catch gives the same answer."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "if !After.Get(\"ok\", false)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "A snapshot always says whether it was taken, so the default is never used."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "if !Before.Get(\"ok\", false) || !VerifyFn.Call(Path)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "A snapshot always says whether it was taken, so the default is never used."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "if !HasMethod(AdmissionFn, \"Call\")",
+			"original": "!HasMethod(AdmissionFn, \"Call\")",
+			"replacement": "(false)",
+			"reason": "Calling anything else raises in the try below, whose catch gives the same answer."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "if !IsObject(FH)",
+			"original": "!IsObject(FH)",
+			"replacement": "(false)",
+			"reason": "Windows answers a file object or raises; and what the next line does with anything else raises inside the same try, whose catch gives the same answer."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "if !IsObject(FileObject)",
+			"original": "!IsObject(FileObject)",
+			"replacement": "(false)",
+			"reason": "Windows answers a file object or raises; and what the next line does with anything else raises inside the same try, whose catch gives the same answer."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "if !IsUser && !IsSystem",
+			"original": "!IsUser && !IsSystem",
+			"replacement": "(false)",
+			"reason": "A rule of anybody else leaves the user or the system unseen, and the answer below is then the same refusal."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "if !Written || Written >= Size",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "A path that fits is counted without its end and one that does not with it: the size given is never the answer."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "if (AdmissionFn is Integer) && AdmissionFn == 0",
+			"original": "(AdmissionFn is Integer) && AdmissionFn == 0",
+			"replacement": "(false)",
+			"reason": "The admitted rename takes 0 as a yes and renames in the same way."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "if (ByteCount > 0)",
+			"original": "(ByteCount > 0)",
+			"replacement": "(true)",
+			"reason": "For an empty text the encoding writes its terminator into the one byte of the buffer, and nothing is sent. One byte alone is a text too, which another test writes."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "if (ByteCount > 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "For an empty text the encoding writes its terminator into the one byte of the buffer, and nothing is sent. One byte alone is a text too, which another test writes."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "if (ByteCount > 0)",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "For an empty text the encoding writes its terminator into the one byte of the buffer, and nothing is sent. One byte alone is a text too, which another test writes."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "if Accept != _FSNativeAdmissionAccepted || Rename != _FSHeldRename || !Accept.Call(AdmissionFn)",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "The name of a function is a constant and the static beside it never changes: both sides of every comparison here are the same object, so each of them is false."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "if ByteCount > 0",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "For an empty text the encoding writes its terminator into the one byte of the buffer, and nothing is sent. One byte alone is a text too, which another test writes."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "if ByteCount > 0",
+			"original": "ByteCount > 0",
+			"replacement": "(true)",
+			"reason": "For an empty text the encoding writes its terminator into the one byte of the buffer, and nothing is sent. One byte alone is a text too, which another test writes."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "if Count > 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "For an empty text the encoding writes its terminator into the one byte of the buffer, and nothing is sent. One byte alone is a text too, which another test writes."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "if Count > 0",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "For an empty text the encoding writes its terminator into the one byte of the buffer, and nothing is sent. One byte alone is a text too, which another test writes."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "if Count > 0",
+			"original": "Count > 0",
+			"replacement": "(true)",
+			"reason": "For an empty text the encoding writes its terminator into the one byte of the buffer, and nothing is sent. One byte alone is a text too, which another test writes."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "if Delete != FSDeleteStrict || Receipt != _FSDeleteNativeReceipt",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "The name of a function is a constant and the static beside it never changes: both sides of every comparison here are the same object, so each of them is false."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "if FSWriteReplaceOwned(Path, Content, Suffix, &Detail, 0, 0, FinalAdmission,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The first 0 stands for no stage of its own: HasMethod refuses any number. The second one is killed."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "if Fill == Block.Size",
+			"original": "Fill == Block.Size",
+			"replacement": "(false)",
+			"reason": "Each turn consumes at least one byte of both blocks, so none is full when it is read into."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "if Handle != -1 {",
+			"original": "-",
+			"replacement": "",
+			"reason": "The first call refuses a handle that is not one, and its error gives the same answer: nothing is read either way."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "if Handle != -1 {",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The first call refuses a handle that is not one, and its error gives the same answer: nothing is read either way."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "if Handle != -1 {",
+			"original": "Handle != -1",
+			"replacement": "(true)",
+			"reason": "The first call refuses a handle that is not one, and its error gives the same answer: nothing is read either way."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "if IsObject(FH)",
+			"original": "IsObject(FH)",
+			"replacement": "(true)",
+			"reason": "The close beside it is in a try: closing a number changes nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "if Move != FSAtomicMoveCreate || Accept != _FSNativeAdmissionAccepted || !Accept.Call(AdmissionFn)",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "The name of a function is a constant and the static beside it never changes: both sides of every comparison here are the same object, so each of them is false."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "if Move != FSAtomicMoveReplace || Accept != _FSNativeAdmissionAccepted || !Accept.Call(AdmissionFn)",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "The name of a function is a constant and the static beside it never changes: both sides of every comparison here are the same object, so each of them is false."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "if OriginalRead != FSReadUtf8Exact || HandleRead != _FSReadUtf8ExactHandle",
+			"original": "OriginalRead != FSReadUtf8Exact || HandleRead != _FSReadUtf8ExactHandle\n\t\t\t\t\t|| Enter != FileReadActivityEnter || Bind != FileReadActivityBind || Leave != FileReadActivityLeave",
+			"replacement": "(false)",
+			"reason": "The name of a function is a constant and the static beside it never changes: both sides of every comparison here are the same object, so each of them is false."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "if OriginalRead != FSReadUtf8Exact || HandleRead != _FSReadUtf8ExactHandle",
+			"original": "OriginalRead != FSReadUtf8Exact || HandleRead != _FSReadUtf8ExactHandle\n\t\t\t|| Enter != FileReadActivityEnter || Bind != FileReadActivityBind || Leave != FileReadActivityLeave",
+			"replacement": "(false)",
+			"reason": "The name of a function is a constant and the static beside it never changes: both sides of every comparison here are the same object, so each of them is false."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "if OriginalRead != FSReadUtf8Exact || HandleRead != _FSReadUtf8ExactHandle",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "The name of a function is a constant and the static beside it never changes: both sides of every comparison here are the same object, so each of them is false."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "if Size",
+			"original": "Size",
+			"replacement": "(true)",
+			"reason": "For an empty text the encoding writes its terminator into the one byte of the buffer, and nothing is sent. One byte alone is a text too, which another test writes."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "local Buf := Buffer(Max(Count, 1), 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every byte of this buffer is written, by the next lines or by Windows, before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "local Info := Buffer(INFO_BYTES, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every byte of this buffer is written, by the next lines or by Windows, before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "return _FSReadUtf8ExactImpl(Path, 0, false)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The limit is only read when the reading is bounded, which false says it is not."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "This line follows the comparison of a function name with itself, which is never different. The other lines with this text are killed."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "static Fn := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The gate is asked only when it is an object: neither number is one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "static INFO_BYTES := 52",
+			"original": "52",
+			"replacement": "53",
+			"reason": "A buffer longer than what is written and read changes nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "static MOVEFILE_WRITE_THROUGH := 0x00000008",
+			"original": "0x00000008",
+			"replacement": "9",
+			"reason": "The flags are put together with 0x1, which is what this change adds."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "throw Error(\"flush failed\")",
+			"original": "\"flush failed\"",
+			"replacement": "\"\"",
+			"reason": "The catch below answers false whatever the error says."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "throw OSError(A_LastError, \"published file flush\")",
+			"original": "\"published file flush\"",
+			"replacement": "\"\"",
+			"reason": "The catch below tells the message alone, never the name of the step."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "throw OSError(A_LastError, \"stage flush\")",
+			"original": "\"stage flush\"",
+			"replacement": "\"\"",
+			"reason": "The catch below tells the message alone, never the name of the step."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "|| Accept != _FSNativeAdmissionAccepted || !Accept.Call(AdmissionFn)",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "The name of a function is a constant and the static beside it never changes: both sides of every comparison here are the same object, so each of them is false."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "|| Accept != _FSNativeAdmissionAccepted || Rename != _FSHeldRename",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "The name of a function is a constant and the static beside it never changes: both sides of every comparison here are the same object, so each of them is false."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "|| Delete != FSDeleteStrict || Receipt != _FSDeleteNativeReceipt",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "The name of a function is a constant and the static beside it never changes: both sides of every comparison here are the same object, so each of them is false."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "|| DeleteWith != _FSDeleteWith || Exists != FSStrictExists",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "The name of a function is a constant and the static beside it never changes: both sides of every comparison here are the same object, so each of them is false."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "|| Enter != FileReadActivityEnter || Bind != FileReadActivityBind || Leave != FileReadActivityLeave",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "The name of a function is a constant and the static beside it never changes: both sides of every comparison here are the same object, so each of them is false."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "|| Move != FSAtomicMoveCreate",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "The name of a function is a constant and the static beside it never changes: both sides of every comparison here are the same object, so each of them is false."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "|| Move != FSAtomicMoveReplace {",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "The name of a function is a constant and the static beside it never changes: both sides of every comparison here are the same object, so each of them is false."
+		},
+		{
 			"file": "{ergoptia.windows}/core/i18n/engine/i18n.ahk",
 			"source": "I18nFlagMenuIcon(Code, LoadFn := 0) {",
 			"original": "0",
