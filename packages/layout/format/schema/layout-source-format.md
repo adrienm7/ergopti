@@ -531,7 +531,8 @@ the `.keylayout` holds it (`native`) and the mappings the emulation performs
 (all of an emulated layer's `text`, `key`, `dead_key` and `disabled` mappings;
 a native layer's `key` chords), the shortcuts, the tap-holds and the remaps of
 system keys. A held custom modifier stays on while any of its keys, or a
-tap-hold that holds it, is down, as with the two Shift keys. A custom modifier may be held on Caps Lock and AltGr (`CapsLock`,
+tap-hold that holds it, is down, as with the two Shift keys, and two tap-holds held together each keep their
+own hold until their own release; the layer of the last one started wins. A custom modifier may be held on Caps Lock and AltGr (`CapsLock`,
 `AltRight`): each driver's hook then takes the key as a plain key, so Caps Lock
 does not toggle and AltGr selects no system level (Windows suppresses SC03A
 and SC138 and ignores the LCtrl an AltGr layout adds; Linux keeps the grabbed

@@ -405,7 +405,7 @@ end
 --- @return table session
 function M.new_session(model)
 	if type(model) ~= "table" or type(model.layers) ~= "table" then error("A session needs a compiled table.") end
-	return { model = model, active = {}, held_keys = {}, pending = nil, hold = nil, dead = nil }
+	return { model = model, active = {}, held_keys = {}, pending = nil, holds = {}, dead = nil }
 end
 
 --- Whether the driver reports a built-in modifier held, the AltGr a custom
@@ -479,10 +479,12 @@ local function perform(session, mapping, actions)
 	end
 end
 
---- Whether a held key or the running hold still holds a custom modifier: like
---- the two Shift keys, it stays on until the last one is released.
+--- Whether a held key or a running hold still holds a modifier: like the two
+--- Shift keys, it stays on until the last one is released.
 local function still_held(session, id)
-	if session.hold ~= nil and session.hold.entry.hold_modifier == id then return true end
+	for _, hold in ipairs(session.holds) do
+		if hold.entry.hold_modifier == id then return true end
+	end
 	for code, role in pairs(session.held_keys) do
 		if role == "modifier" then
 			local held = session.model.modifier_keys[code]
@@ -492,31 +494,39 @@ local function still_held(session, id)
 	return false
 end
 
---- Starts the hold of the pending tap-hold.
+--- Starts the pending tap-hold's hold, beside the holds already running.
 local function start_hold(session, actions)
 	local entry = session.pending.entry
-	session.hold = { entry = entry, code = session.pending.code }
+	local id = entry.hold_modifier
+	local down = id ~= nil and not still_held(session, id)
+	session.holds[#session.holds + 1] = { entry = entry, code = session.pending.code }
 	session.pending = nil
-	if entry.hold_modifier ~= nil then
-		if session.model.custom[entry.hold_modifier] ~= nil then
-			session.active[entry.hold_modifier] = true
-		else
-			actions[#actions + 1] = { type = "modifier", id = entry.hold_modifier, down = true }
-		end
+	if id == nil then return end
+	if session.model.custom[id] ~= nil then
+		session.active[id] = true
+	elseif down then
+		actions[#actions + 1] = { type = "modifier", id = id, down = true }
 	end
 end
 
---- Ends a running hold.
-local function end_hold(session, actions)
-	local entry = session.hold.entry
-	session.hold = nil
-	if entry.hold_modifier ~= nil then
-		if session.model.custom[entry.hold_modifier] ~= nil then
-			if not still_held(session, entry.hold_modifier) then session.active[entry.hold_modifier] = nil end
-		else
-			actions[#actions + 1] = { type = "modifier", id = entry.hold_modifier, down = false }
-		end
+--- Ends the running hold at a position of the session's holds.
+local function end_hold(session, index, actions)
+	local id = table.remove(session.holds, index).entry.hold_modifier
+	if id == nil or still_held(session, id) then return end
+	if session.model.custom[id] ~= nil then
+		session.active[id] = nil
+	else
+		actions[#actions + 1] = { type = "modifier", id = id, down = false }
 	end
+end
+
+--- The layer the most recent layer hold still running reaches, or nil.
+local function held_layer(session)
+	for i = #session.holds, 1, -1 do
+		local layer = session.holds[i].entry.hold_layer
+		if layer ~= nil then return layer end
+	end
+	return nil
 end
 
 --- Settles a pending tap-hold before another key: the tap before its threshold,
@@ -534,8 +544,9 @@ end
 
 --- The layer a press types on: a running layer hold, else the first match.
 local function selected_layer(session, pressed)
-	if session.hold ~= nil and session.hold.entry.hold_layer ~= nil then
-		return session.model.layer_by_id[session.hold.entry.hold_layer]
+	local held = held_layer(session)
+	if held ~= nil then
+		return session.model.layer_by_id[held]
 	end
 	for _, layer in ipairs(session.model.layers) do
 		if layer.selectable then
@@ -650,7 +661,7 @@ function M.press(session, code, held, now, before)
 	if not layer.native then return true, actions end
 	-- A hold reaching a native layer: no modifier selects it on the OS, so the
 	-- key goes out with the modifiers of the layer's first selector.
-	if session.hold ~= nil and session.hold.entry.hold_layer == layer.id then
+	if held_layer(session) == layer.id then
 		local sent, modifiers = {}, {}
 		for _, id in ipairs(held_modifiers(session, held)) do sent[id] = true end
 		for _, id in ipairs(layer.selectors[1].required) do sent[id] = true end
@@ -688,7 +699,12 @@ function M.release(session, code, now)
 		if now - pending.at < pending.entry.threshold_ms then perform(session, pending.entry.tap, actions) end
 		return true, actions
 	end
-	if session.hold ~= nil and session.hold.code == code then end_hold(session, actions) end
+	for index, hold in ipairs(session.holds) do
+		if hold.code == code then
+			end_hold(session, index, actions)
+			break
+		end
+	end
 	return true, actions
 end
 
@@ -710,8 +726,8 @@ end
 --- @return table actions As M.press.
 function M.reset(session)
 	local actions = {}
-	if session.hold ~= nil then end_hold(session, actions) end
-	session.pending, session.hold, session.held_keys, session.active, session.dead = nil, nil, {}, {}, nil
+	while #session.holds > 0 do end_hold(session, 1, actions) end
+	session.pending, session.held_keys, session.active, session.dead = nil, {}, {}, nil
 	return actions
 end
 

@@ -358,7 +358,7 @@ var LayoutSourceEmulation = (function () {
 			active: new Set(),
 			heldKeys: new Map(),
 			pending: null,
-			hold: null,
+			holds: [],
 			dead: null
 		};
 	}
@@ -422,11 +422,11 @@ var LayoutSourceEmulation = (function () {
 	}
 
 	/**
-	 * Whether a held key or the running hold still holds a custom modifier: like
-	 * the two Shift keys, it stays on until the last one is released.
+	 * Whether a held key or a running hold still holds a modifier: like the two
+	 * Shift keys, it stays on until the last one is released.
 	 */
 	function stillHeld(session, id) {
-		if (session.hold && session.hold.entry.holdModifier === id) return true;
+		if (session.holds.some((hold) => hold.entry.holdModifier === id)) return true;
 		return [...session.heldKeys].some(([code, role]) => {
 			if (role !== 'modifier') return false;
 			const held = session.model.modifierKeys.get(code);
@@ -434,22 +434,33 @@ var LayoutSourceEmulation = (function () {
 		});
 	}
 
+	/** Start the pending tap-hold's hold, beside the holds already running. */
 	function startHold(session, actions) {
 		const entry = session.pending.entry;
-		session.hold = { entry, code: session.pending.code };
+		const id = entry.holdModifier;
+		const down = id !== undefined && !stillHeld(session, id);
+		session.holds.push({ entry, code: session.pending.code });
 		session.pending = null;
-		if (entry.holdModifier === undefined) return;
-		if (session.model.custom.has(entry.holdModifier)) session.active.add(entry.holdModifier);
-		else actions.push({ type: 'modifier', id: entry.holdModifier, down: true });
+		if (id === undefined) return;
+		if (session.model.custom.has(id)) session.active.add(id);
+		else if (down) actions.push({ type: 'modifier', id, down: true });
 	}
 
-	function endHold(session, actions) {
-		const entry = session.hold.entry;
-		session.hold = null;
-		if (entry.holdModifier === undefined) return;
-		if (session.model.custom.has(entry.holdModifier)) {
-			if (!stillHeld(session, entry.holdModifier)) session.active.delete(entry.holdModifier);
-		} else actions.push({ type: 'modifier', id: entry.holdModifier, down: false });
+	function endHold(session, hold, actions) {
+		session.holds.splice(session.holds.indexOf(hold), 1);
+		const id = hold.entry.holdModifier;
+		if (id === undefined || stillHeld(session, id)) return;
+		if (session.model.custom.has(id)) session.active.delete(id);
+		else actions.push({ type: 'modifier', id, down: false });
+	}
+
+	/** The layer the most recent layer hold still running reaches, if any. */
+	function heldLayer(session) {
+		for (let i = session.holds.length - 1; i >= 0; i--) {
+			const layer = session.holds[i].entry.holdLayer;
+			if (layer !== undefined) return layer;
+		}
+		return undefined;
 	}
 
 	/** Settle a pending tap-hold before another key: the tap, or the hold from its threshold. */
@@ -463,8 +474,8 @@ var LayoutSourceEmulation = (function () {
 	}
 
 	function selectedLayer(session, pressed) {
-		if (session.hold && session.hold.entry.holdLayer !== undefined)
-			return session.model.layerById.get(session.hold.entry.holdLayer);
+		const held = heldLayer(session);
+		if (held !== undefined) return session.model.layerById.get(held);
 		return (
 			session.model.layers.find(
 				(layer) =>
@@ -566,7 +577,7 @@ var LayoutSourceEmulation = (function () {
 		}
 		// A hold reaching a native layer: no modifier selects it on the OS, so the
 		// key goes out with the modifiers of the layer's first selector.
-		if (layer.native && session.hold && session.hold.entry.holdLayer === layer.id) {
+		if (layer.native && heldLayer(session) === layer.id) {
 			const sent = new Set(heldModifiers(session, held).concat(layer.selectors[0].required));
 			const modifiers = REPORTED.filter((id) => sent.has(id)).concat(
 				[...sent].filter((id) => !REPORTED.includes(id))
@@ -599,7 +610,8 @@ var LayoutSourceEmulation = (function () {
 			if (now - pending.at < pending.entry.threshold) perform(session, pending.entry.tap, actions);
 			return { consumed: true, actions };
 		}
-		if (session.hold && session.hold.code === code) endHold(session, actions);
+		const hold = session.holds.find((running) => running.code === code);
+		if (hold) endHold(session, hold, actions);
 		return { consumed: true, actions };
 	}
 
@@ -614,9 +626,8 @@ var LayoutSourceEmulation = (function () {
 	/** Drop every pending and held state, releasing a held built-in modifier. */
 	function reset(session) {
 		const actions = [];
-		if (session.hold) endHold(session, actions);
+		while (session.holds.length) endHold(session, session.holds[0], actions);
 		session.pending = null;
-		session.hold = null;
 		session.heldKeys = new Map();
 		session.active = new Set();
 		session.dead = null;

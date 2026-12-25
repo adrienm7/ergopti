@@ -1242,6 +1242,117 @@
 				{ "press": "KeyA", "held": [], "at": 260, "consumed": false, "actions": [] },
 				{ "release": "KeyA", "at": 260, "consumed": false, "actions": [] }
 			]
+		},
+		{
+			"name": "two tap-holds held together: the first released releases its own modifier",
+			"steps": [
+				{ "press": "Tab", "held": [], "at": 0, "consumed": true, "actions": [] },
+				{
+					"press": "KeyZ",
+					"held": [],
+					"at": 300,
+					"consumed": false,
+					"actions": [{ "type": "modifier", "id": "shift", "down": true }]
+				},
+				{ "release": "KeyZ", "at": 300, "consumed": false, "actions": [] },
+				{ "press": "Backslash", "held": [], "at": 310, "consumed": true, "actions": [] },
+				{
+					"press": "KeyZ",
+					"held": [],
+					"at": 600,
+					"consumed": false,
+					"actions": [{ "type": "modifier", "id": "control", "down": true }]
+				},
+				{ "release": "KeyZ", "at": 600, "consumed": false, "actions": [] },
+				{
+					"release": "Tab",
+					"at": 610,
+					"consumed": true,
+					"actions": [{ "type": "modifier", "id": "shift", "down": false }]
+				},
+				{
+					"release": "Backslash",
+					"at": 620,
+					"consumed": true,
+					"actions": [{ "type": "modifier", "id": "control", "down": false }]
+				}
+			]
+		},
+		{
+			"name": "two tap-holds held together: the second released leaves the first held",
+			"steps": [
+				{ "press": "Tab", "held": [], "at": 0, "consumed": true, "actions": [] },
+				{
+					"press": "KeyZ",
+					"held": [],
+					"at": 300,
+					"consumed": false,
+					"actions": [{ "type": "modifier", "id": "shift", "down": true }]
+				},
+				{ "release": "KeyZ", "at": 300, "consumed": false, "actions": [] },
+				{ "press": "Backslash", "held": [], "at": 310, "consumed": true, "actions": [] },
+				{
+					"press": "KeyZ",
+					"held": [],
+					"at": 600,
+					"consumed": false,
+					"actions": [{ "type": "modifier", "id": "control", "down": true }]
+				},
+				{ "release": "KeyZ", "at": 600, "consumed": false, "actions": [] },
+				{
+					"release": "Backslash",
+					"at": 610,
+					"consumed": true,
+					"actions": [{ "type": "modifier", "id": "control", "down": false }]
+				},
+				{
+					"release": "Tab",
+					"at": 620,
+					"consumed": true,
+					"actions": [{ "type": "modifier", "id": "shift", "down": false }]
+				}
+			]
+		},
+		{
+			"name": "a held layer stays under a second tap-hold that holds a modifier",
+			"steps": [
+				{ "press": "Space", "held": [], "at": 0, "consumed": true, "actions": [] },
+				{
+					"press": "KeyJ",
+					"held": [],
+					"at": 300,
+					"consumed": true,
+					"actions": [{ "type": "key", "key": "ArrowLeft", "modifiers": [] }]
+				},
+				{ "release": "KeyJ", "at": 300, "consumed": false, "actions": [] },
+				{ "press": "Tab", "held": [], "at": 310, "consumed": true, "actions": [] },
+				{
+					"press": "KeyL",
+					"held": [],
+					"at": 600,
+					"consumed": true,
+					"actions": [
+						{ "type": "modifier", "id": "shift", "down": true },
+						{ "type": "key", "key": "ArrowRight", "modifiers": [] }
+					]
+				},
+				{ "release": "KeyL", "at": 600, "consumed": false, "actions": [] },
+				{
+					"release": "Tab",
+					"at": 610,
+					"consumed": true,
+					"actions": [{ "type": "modifier", "id": "shift", "down": false }]
+				},
+				{
+					"press": "KeyJ",
+					"held": [],
+					"at": 620,
+					"consumed": true,
+					"actions": [{ "type": "key", "key": "ArrowLeft", "modifiers": [] }]
+				},
+				{ "release": "KeyJ", "at": 620, "consumed": false, "actions": [] },
+				{ "release": "Space", "at": 630, "consumed": true, "actions": [] }
+			]
 		}
 	]
 }
