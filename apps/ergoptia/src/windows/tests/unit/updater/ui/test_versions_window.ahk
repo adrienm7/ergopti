@@ -262,6 +262,55 @@ _UVW_Test("a browser that cannot start is explained once", _UVW_Refused)
 ; ==============================
 ; ==============================
 
+_UVW_ClosedWhileOpening(State, Browser) {
+	for Step in ["create", "page", "settings", "folder", "seed", "messages", "navigate", "fill", "focus"]
+		_UVW_ClosedAt(State, Browser, Step)
+	AssertEqual(0, State["boxes"].Length)
+	AssertEqual(0, State["http"].Sends)
+}
+_UVW_ClosedAt(State, Browser, Step) {
+	Browser.Asked.Length := 0
+	Browser.Hooks[Step] := _UVW_PressCross
+	Log := UpdaterLog_Of(() => Changelog_Open("main"))
+	_UVW_AssertClosed(Browser, Step)
+	AssertEqual(1, Browser.Count("close"), Step)
+	Steps := ["create", "page", "settings", "folder", "seed", "messages", "navigate", "fill", "focus"]
+	for Name in Steps {
+		Reached := IsSet(Reached) ? Reached : true
+		if !Reached
+			AssertEqual(0, Browser.Count(Name), "closed at " . Step . ", it does not go on to " . Name)
+		if Name == Step
+			Reached := false
+	}
+	AssertEqual(Step == "create", InStr(Log,
+		"[INFO] [Changelog] Changelog opening cancelled after its window was closed or replaced.") > 0, Step)
+	AssertEqual(0, InStr(Log, "[ERROR]"), Step . "`n" . Log)
+}
+_UVW_Test("closing it while it opens ends it silently", _UVW_ClosedWhileOpening)
+
+_UVW_ReplacedWhileOpening(State, Browser) {
+	for Step in ["create", "page", "settings", "folder", "seed", "messages", "navigate", "fill", "focus"]
+		_UVW_ReplacedAt(State, Browser, Step)
+	AssertEqual(0, State["boxes"].Length)
+}
+_UVW_ReplacedAt(State, Browser, Step) {
+	global _CLW_Gui, _CLW_Controller, _CLW_WebView, _CLW_MsgSub
+	Browser.Hooks[Step] := () => (_UVW_PressCross(), Changelog_Open("dev"))
+	Changelog_Open("main")
+	New := Browser.Controller
+	AssertTrue(_CLW_Controller == New && _CLW_WebView == New.Page && _CLW_MsgSub.Page == New.Page
+		&& _CLW_Gui.Hwnd == DllCall("GetParent", "Ptr", New.ParentWindow, "Ptr"), Step . ": the new window holds its own parts")
+	AssertEqual(0, New.Closes, Step)
+	Page := New.Page
+	State["http"].Sends := 0
+	_UVW_Post(Page, "ready")
+	AssertEqual(1, State["http"].Sends, Step . ": and its page is served")
+	AssertContains(Page.Scripts[Page.Scripts.Length], '"dev"')
+	Changelog_Close()
+	_UVW_AssertClosed(Browser, Step)
+}
+_UVW_Test("a window opened while another one opens keeps its own", _UVW_ReplacedWhileOpening)
+
 _UVW_ClosedWhileAppearing(State, Browser) {
 	Show := Gui.Prototype.GetOwnPropDesc("Show")
 	Replace(Then) => Gui.Prototype.DefineProp("Show", {Call: (Window, Options*) => (Show.Call.Call(Window, Options*), Then.Call())})

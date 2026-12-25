@@ -245,22 +245,31 @@ _CLW_BuildWindow(Channel, Request) {
 		return
 	}
 	_CLW_Controller := CreatedController
-	_CLW_WebView := CreatedController.CoreWebView2
+	; Every request to the browser below can pump the click that closes this
+	; window: the opening then stops, and publishes nothing over the closure.
+	WebView := CreatedController.CoreWebView2
+	if WindowEpoch != _CLW_WindowEpoch
+		return
+	_CLW_WebView := WebView
 
 	; Harden the webview — no devtools, no context menu, no status bar.
 	try {
-		s := _CLW_WebView.Settings
+		s := WebView.Settings
 		s.AreDevToolsEnabled               := false
 		s.AreDefaultContextMenusEnabled    := false
 		s.IsStatusBarEnabled               := false
 		s.AreBrowserAcceleratorKeysEnabled := false
 		s.IsSwipeNavigationEnabled         := false
 	}
+	if WindowEpoch != _CLW_WindowEpoch
+		return
 
 	; Map the virtual host BEFORE navigating so the document and every relative
 	; asset and the locale fetch resolve through it instead of an opaque file://
 	; origin.
-	try _CLW_WebView.SetVirtualHostNameToFolderMapping(CHANGELOG_VHOST, _SharedDir, CHANGELOG_HOST_ACCESS_ALLOW)
+	try WebView.SetVirtualHostNameToFolderMapping(CHANGELOG_VHOST, _SharedDir, CHANGELOG_HOST_ACCESS_ALLOW)
+	if WindowEpoch != _CLW_WindowEpoch
+		return
 
 	; Inject i18n base URL and active locale BEFORE the page scripts run,
 	; exactly as ollama_webview.ahk does. Also inject repo config, the channel
@@ -277,29 +286,40 @@ _CLW_BuildWindow(Channel, Request) {
 		. "window.__channel_switch_restarts=true;"
 		. "window.__changelog_session=" . _CLW_JsStr(session) . ";"
 		. _CLW_InstallSeed()
-	ReadingPrefs_Track(_CLW_WebView)
-	try _CLW_WebView.AddScriptToExecuteOnDocumentCreated(seed)
+	ReadingPrefs_Track(WebView)
+	try WebView.AddScriptToExecuteOnDocumentCreated(seed)
+	if WindowEpoch != _CLW_WindowEpoch
+		return
 
 	; Navigate to the shared HTML file.
 	html_url := _CLW_HtmlUrl()
 	; Bind immutable document/session provenance into this subscription. A stale
 	; controller callback cannot adopt the globals of a reopened changelog.
-	_CLW_MsgSub := _CLW_WebView.WebMessageReceived(
+	Subscription := _CLW_WebView.WebMessageReceived(
 		_CLW_OnWebMessage.Bind(WindowEpoch, session, html_url))
+	if WindowEpoch != _CLW_WindowEpoch
+		return
+	_CLW_MsgSub := Subscription
 	LoggerStart("Changelog", "Navigating to {1}…", html_url)
 	; Close the pair on both paths. The START above had no reachable SUCCESS
 	; anywhere in this file, so a Navigate that threw — swallowed by the bare try
 	; it used to sit in — looked exactly like one still in flight, forever.
 	try {
-		_CLW_WebView.Navigate(html_url)
+		WebView.Navigate(html_url)
 		LoggerSuccess("Changelog", "Navigation issued for {1}.", html_url)
 	} catch as e {
 		LoggerError("Changelog", "Navigate failed for {1}: {2}.", html_url, e.Message)
 	}
+	if WindowEpoch != _CLW_WindowEpoch
+		return
 
 	; Fill the WebView2 to cover the entire window client area.
-	try _CLW_Controller.Fill()
-	WebView_TakeFocus(_CLW_Controller)
+	try CreatedController.Fill()
+	if WindowEpoch != _CLW_WindowEpoch
+		return
+	WebView_TakeFocus(CreatedController)
+	if WindowEpoch != _CLW_WindowEpoch
+		return
 
 	; Safety flush in case the "ready" message from JS never fires.
 	SetTimer(_CLW_SafetyFlush.Bind(WindowEpoch), -TimingsGet("ui", "webview_page_safety_flush_ms"))
