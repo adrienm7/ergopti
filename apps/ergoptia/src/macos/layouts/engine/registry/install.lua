@@ -187,7 +187,6 @@ end
 --- @return table|nil { name = string, version = table } or nil if none.
 --- @return boolean listed Whether discovery completed or the directory is absent.
 local function highest_installed(dir)
-	if type(dir) ~= "string" or dir == "" then return nil, false end
 	-- Recheck both names and plists: directory timestamps can stay unchanged
 	-- across a same-second replacement, and plist changes are nested.
 	local entries, listed = find_installed_bundles(dir)
@@ -245,7 +244,6 @@ end
 --- @param dir string Keyboard Layouts directory.
 --- @return table|nil Map { [keylayout basename without extension] = bundle basename }, or nil on failure.
 local function keylayout_index(dir)
-	if type(dir) ~= "string" or dir == "" then return nil end
 	local index = {}
 	if type(FileSystem.classify_no_follow) == "function" then
 		local _, status = FileSystem.classify_no_follow(NativePath.without_trailing_separators(dir))
