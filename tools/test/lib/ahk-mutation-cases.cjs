@@ -26,7 +26,7 @@ const {
 	recording,
 	share
 } = require('../../mutation/ahk-coverage.cjs');
-const { stagesOf } = require('../../mutation/ahk-lane.cjs');
+const { stagesOf, withoutTestList } = require('../../mutation/ahk-lane.cjs');
 const { openRunner } = require('../../mutation/ahk-runner.cjs');
 const { functionAt, listFunctions } = require('../../mutation/ahk-syntax.cjs');
 const { TreeGuard } = require('../../mutation/ahk-tree.cjs');
@@ -130,22 +130,29 @@ function checkKeptCoverage() {
 		{ test: 'a', ms: 1 },
 		{ test: 'b', ms: 2 }
 	];
+	const suite = (...tests) =>
+		['#Include ../code.ahk', ...tests.map((test) => `#Include unit/${test}`), 'RunTests()\n'].join(
+			'\n'
+		);
+	assert.equal(withoutTestList(suite('a.ahk', 'b.ahk')), withoutTestList(suite('a.ahk')));
+	assert.equal(withoutTestList(suite('a.ahk')), '#Include ../code.ahk\nRunTests()\n');
 	assert.ok(isEmpty(['a.ahk'], '1..0'), 'a file can only include the tests of others');
 	assert.ok(
 		!isEmpty(['a.ahk'], 'a.ahk (3) : ==> Missing operand.'),
 		'one that does not load is no such file'
 	);
 	assert.ok(!isEmpty(['a.ahk', 'b.ahk'], '1..0'));
-	const kept = { reached: [[1, [0]]], loading: [], of: listDigest(tests) };
-	assert.ok(
-		isOf(kept, [
-			{ test: 'a', ms: 5 },
-			{ test: 'b', ms: 9 }
-		]),
-		'the time is no matter'
-	);
-	assert.ok(!isOf(kept, tests.slice(0, 1)), 'fewer tests: the numbers name other ones');
-	assert.ok(!isOf(undefined, tests));
+	const kept = { reached: [[1, [0]]], loading: [], of: listDigest(tests), hash: 'h' };
+	const later = [
+		{ test: 'a', ms: 5 },
+		{ test: 'b', ms: 9 }
+	];
+	assert.ok(isOf(kept, later, 'h'), 'the time is no matter');
+	assert.ok(!isOf(kept, tests.slice(0, 1), 'h'), 'fewer tests: the numbers name other ones');
+	assert.ok(!isOf(kept, tests, 'changed'), 'a changed source they enter');
+	assert.ok(isOf({ ...kept, reached: [] }, tests, 'changed'), 'one they never entered');
+	assert.ok(isOf({ ...kept, reached: [], loading: [2] }, tests, 'changed'), 'one entered at load');
+	assert.ok(!isOf(undefined, tests, 'h'));
 }
 
 /** What the runner and the child scripts of its tests wrote is read together. */

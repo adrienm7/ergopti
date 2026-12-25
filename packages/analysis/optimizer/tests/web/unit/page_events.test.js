@@ -251,6 +251,16 @@ test('the chart is drawn again at another width, not for another height', async 
 	assert.equal(resized(), '0 0 1000 240');
 });
 
+test('a page resized before any search draws its boards and no chart', () => {
+	const page = openPage();
+	const [observer] = page.observers;
+	page.document.boxWidth = 700;
+	observer.callback();
+	page.frames.at(-1)();
+	assert.equal(page.$('lo-chart-svg').getAttribute('viewBox'), null);
+	assert.notEqual(page.$('lo-pin-board').children.length, 0);
+});
+
 test('a search stops when asked, and a failed one starts again', async () => {
 	const page = await search();
 	page.$('lo-stop').click();

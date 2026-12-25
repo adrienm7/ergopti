@@ -15,6 +15,8 @@ local M = {}
 -- What the active layout names, and what only the US-ANSI fallback does.
 M.CODES = { a = 0, s = 1, f = 3, z = 6, space = 49, f17 = 64, ["é"] = 10, last = 127, past = 128 }
 local FALLBACK_CODES = { g = 5 }
+-- Whether macOS trusts the driver: a gate of its own for each case.
+local GATE = "keyboard.adapters.event_tap_gate"
 
 --- Builds the native hotkey of one bind.
 local function native_hotkey(native, mods, key, pressed)
@@ -36,12 +38,12 @@ end
 
 --- Runs a case against a fresh registrar.
 --- @param callback function Receives the registrar and the native side:
----   { hotkeys, hooks, press(index, ...), logger }.
+---   { hotkeys, hooks, press(index, ...), logger, gate }.
 function M.with_registrar(callback)
 	local native = { hotkeys = {}, hooks = {} }
 	local map = setmetatable({}, { __index = FALLBACK_CODES })
 	for name, code in pairs(M.CODES) do map[name] = code end
-	World.with_adapter("platform.input.hotkey_registrar", { hs = {
+	World.with_adapter("platform.input.hotkey_registrar", { reload = { GATE }, hs = {
 		keycodes = { map = map },
 		hotkey = { bind = function(mods, key, pressed)
 			if native.hooks.bind then
@@ -53,6 +55,7 @@ function M.with_registrar(callback)
 		end },
 	} }, function(registrar, logger)
 		native.logger = logger
+		native.gate = require(GATE)
 		--- Presses the chord of one hotkey, as macOS would.
 		function native.press(index, ...)
 			local hotkey = native.hotkeys[index]

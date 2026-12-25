@@ -879,7 +879,7 @@ var LAYOUT_OPTIMIZER = (function () {
 				const [na, nb] = after(a, b);
 				const da = na - isAway[a];
 				const db = nb - isAway[b];
-				// Stryker disable next-line ConditionalExpression: spares a walk that would add nothing up
+				// Spares a walk that would add nothing up.
 				if (da === 0 && db === 0) return 0;
 				let delta = 0;
 				stamp += 1;
@@ -977,7 +977,7 @@ var LAYOUT_OPTIMIZER = (function () {
 
 	/** A tracker of the changed units alone (no corpus) under a change limit, else null. */
 	function limitTracker(p, assignment) {
-		// Stryker disable next-line ConditionalExpression: spares a tracker nothing would ask
+		// Spares a tracker nothing would ask.
 		if (p.options.maxChanges === null) return null;
 		return costOf(p, new Map(), {}).tracker(assignment);
 	}
@@ -1242,7 +1242,6 @@ var LAYOUT_OPTIMIZER = (function () {
 					if (!pair) return;
 					const trial = tryPair(r, pair[0], pair[1]);
 					const delta = trial.value - r.current;
-					// Stryker disable next-line EqualityOperator: a draw is no e^x, save 0 once in 2^32
 					if (delta >= 0 || r.next() < Math.exp(delta / r.temperature))
 						keepPair(r, pair[0], pair[1], trial.value, trial.engineScore);
 					else swap(r.assignment, r.slotOf, pair[0], pair[1]);
@@ -1350,7 +1349,6 @@ var LAYOUT_OPTIMIZER = (function () {
 						const first = pick();
 						const second = pick();
 						child =
-							// Stryker disable next-line EqualityOperator: a draw is a whole number over 2^32, never 0.7
 							r.next() < GENETIC_CROSSOVER
 								? cycleCrossover(first.assignment, second.assignment, r.next)
 								: first.assignment.slice();

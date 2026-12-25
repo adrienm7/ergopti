@@ -1166,6 +1166,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-home-row-single-source.cjs"],
 			"repro": "node tools/test/test-home-row-single-source.cjs"
+		},
+		{
+			"id": "linux-desktop-focus-scripts",
+			"ordinal": 1033,
+			"name": "under GNOME and KDE the desktop tells the daemon the focused window, its title and its owner, and nothing once disabled",
+			"cmd": "node",
+			"args": ["tools/test/test-linux-desktop-focus-scripts.cjs"],
+			"repro": "npm run test:linux-desktop-focus-scripts"
 		}
 	]
 }
