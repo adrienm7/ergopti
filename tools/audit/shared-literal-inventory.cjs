@@ -84,11 +84,9 @@ const HOMES = {
 		mechanism: 'shared data file; the call reads a named registry key'
 	},
 	lua_function: {
-		home: '_shared/<feature>/engine/',
 		mechanism: 'one Lua module both Lua drivers require'
 	},
 	lua_table: {
-		home: '_shared/<feature>/data/*.json or _shared/<feature>/engine/',
 		mechanism: 'shared data file (AHK can read it) or one Lua module'
 	}
 };
@@ -170,7 +168,7 @@ function luaFunctions(text) {
 	const re = /^[ \t]*(?:local[ \t]+)?function[ \t]+([A-Za-z_][\w.:]*)[ \t]*\(([^)]*)\)/gm;
 	for (const m of text.matchAll(re)) {
 		const start = m.index;
-		const indent = (text.slice(start).match(/^[ \t]*/) || [''])[0];
+		const indent = text.slice(start).match(/^[ \t]*/)[0];
 		const endRe = new RegExp(`^${indent}end\\b`, 'm');
 		const rest = text.slice(start + m[0].length);
 		const end = rest.search(endRe);
@@ -197,7 +195,8 @@ function luaFunctions(text) {
 function jaccard(a, b) {
 	let inter = 0;
 	for (const x of a) if (b.has(x)) inter++;
-	return inter / (a.size + b.size - inter || 1);
+	// Two bodies with no word at all give NaN, which no threshold admits.
+	return inter / (a.size + b.size - inter);
 }
 
 /** Lua data tables with many string keys, for cross-driver comparison. */
@@ -357,7 +356,7 @@ function proposedName(it) {
 
 function write(root, rel, text) {
 	fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
-	fs.writeFileSync(path.join(root, rel), `${text}\n`, 'utf8');
+	fs.writeFileSync(path.join(root, rel), `${text}\n`);
 	// The repository formats Markdown with Prettier; the appendix is written
 	// in that form so the format gate holds it like any other document.
 	if (rel.endsWith('.md')) require('../lint/format.cjs').prettierWrite([rel], root);

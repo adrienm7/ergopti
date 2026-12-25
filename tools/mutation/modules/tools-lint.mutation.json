@@ -71,7 +71,8 @@
 				"{tools.test}/test-structure-tool-lua-roots.cjs",
 				"{tools.test}/test-structure-widened-join.cjs",
 				"{tools.test}/test-structure-windows-tool-paths.cjs",
-				"{tools.test}/test-literal-inventory-scan.cjs"
+				"{tools.test}/test-literal-inventory-scan.cjs",
+				"{tools.test}/test-literal-inventory-report.cjs"
 			]
 		}
 	],
@@ -229,6 +230,83 @@
 			"original": "-",
 			"replacement": "+",
 			"reason": "Two or more rule lines separate the next title: a later restart of the walk still reaches it."
+		},
+		{
+			"file": "{tools}/audit/shared-literal-inventory.cjs",
+			"source": "for (let i = 0; i < index; i++) if (text.charCodeAt(i) === 10) n++;",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "a declaration never starts on a newline, so counting up to it or one further is the same line"
+		},
+		{
+			"file": "{tools}/audit/shared-literal-inventory.cjs",
+			"source": "if (end < 0) continue;",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "a closing end at offset 0 or 1 leaves an empty body, which is too short to be listed anyway"
+		},
+		{
+			"file": "{tools}/audit/shared-literal-inventory.cjs",
+			"source": "if (end < 0) continue;",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a closing end at offset 0 or 1 leaves an empty body, which is too short to be listed anyway"
+		},
+		{
+			"file": "{tools}/audit/shared-literal-inventory.cjs",
+			"source": "let i = m.index + m[0].length - 1;",
+			"original": "0",
+			"replacement": "1",
+			"reason": "no brace stands between the table name and its opening brace, so the scan starting a little earlier counts the same"
+		},
+		{
+			"file": "{tools}/audit/shared-literal-inventory.cjs",
+			"source": "let i = m.index + m[0].length - 1;",
+			"original": "1",
+			"replacement": "2",
+			"reason": "no brace stands between the table name and its opening brace, so the scan starting a little earlier counts the same"
+		},
+		{
+			"file": "{tools}/audit/shared-literal-inventory.cjs",
+			"source": "for (; i < text.length; i++) {",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "past the last character there is no brace to count"
+		},
+		{
+			"file": "{tools}/audit/shared-literal-inventory.cjs",
+			"source": "logic.sort((a, b) => b.similarity - a.similarity || (b.macos.lines || 0) - (a.macos.lines || 0));",
+			"original": "0",
+			"replacement": "1",
+			"reason": "two pairs without a line count then compare as 1, which keeps their reading order as 0 does"
+		},
+		{
+			"file": "{tools}/audit/shared-literal-inventory.cjs",
+			"source": ".map((f) => fs.readFileSync(f, 'utf8'))",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "the bytes are only searched for substrings or parsed as JSON, which read a buffer as UTF-8"
+		},
+		{
+			"file": "{tools}/audit/shared-literal-inventory.cjs",
+			"source": "const pkg = fs.readFileSync(path.join(root, 'package.json'), 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "the bytes are only searched for substrings or parsed as JSON, which read a buffer as UTF-8"
+		},
+		{
+			"file": "{tools}/audit/shared-literal-inventory.cjs",
+			"source": "const data = JSON.parse(fs.readFileSync(file, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "the bytes are only searched for substrings or parsed as JSON, which read a buffer as UTF-8"
+		},
+		{
+			"file": "{tools}/audit/shared-literal-inventory.cjs",
+			"source": ".join('\\n');",
+			"original": "'\\n'",
+			"replacement": "''",
+			"reason": "a suite file is searched for a whole test path, which cannot straddle two files"
 		}
 	]
 }

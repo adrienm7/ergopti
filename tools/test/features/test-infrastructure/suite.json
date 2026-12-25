@@ -1650,6 +1650,14 @@
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-literal-inventory-scan.cjs"],
 			"repro": "npm run test:literal-inventory-scan"
+		},
+		{
+			"id": "literal-inventory-report",
+			"ordinal": 1113,
+			"name": "the shared literal inventory prints its counts, writes its appendices and lists the gates",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-literal-inventory-report.cjs"],
+			"repro": "npm run test:literal-inventory-report"
 		}
 	]
 }

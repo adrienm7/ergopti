@@ -5,113 +5,26 @@
  * MODULE: Shared Literal Inventory Scan Test
  * DESCRIPTION:
  * Runs the Rule A inventory on three planted drivers: which hand-typed values
- * it lists and under which kind, which Lua logic it pairs across macOS and
- * Linux, what it leaves out, and what each command line prints or writes.
- *
- * FEATURES & RATIONALE:
- * 1. Planted: the drivers, the gates and the appendices live in a scratch
- *    repository, so the real tree never decides a result.
- * 2. Boundaries: each threshold is met by one plant and missed by another.
+ * it lists and under which kind and domain, which Lua logic it pairs across
+ * macOS and Linux, and where each threshold falls.
  * ==============================================================================
  */
 
 'use strict';
 
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
 const Inventory = require('../audit/shared-literal-inventory.cjs');
-const { BASE } = require('../audit/structure/census.cjs');
-const { rel } = require('../lib/repo-paths.cjs');
+const {
+	BASE,
+	lines,
+	fn,
+	table,
+	words,
+	plant,
+	listed,
+	PRODUCT
+} = require('./lib/literal-inventory-fixture.cjs');
 const { withScratchRepository } = require('./lib/scratch-repository.cjs');
-
-const OUT_DIR = Inventory.OUT_DIR;
-const lines = (...list) => `${list.join('\n')}\n`;
-
-/** A Lua function of as many body lines, each naming its own words. */
-const fn = (name, words, indent = '') =>
-	lines(
-		`${indent}local function ${name}(a)`,
-		...words.map((word) => `${indent}\t${word}()`),
-		`${indent}end`
-	);
-
-/** A Lua table with one field per key. */
-const table = (name, keys) =>
-	lines(`local ${name} = {`, ...keys.map((key) => `\t${key} = { 1 },`), '}');
-
-const words = (prefix, count) => Array.from({ length: count }, (_, i) => `${prefix}${i + 1}`);
-
-const WINDOWS = lines(
-	'global RETRY_DELAY_MS := 250',
-	'static MAX_ENTRIES := 64,',
-	'\tACCENT := "#1A2B3C"',
-	'BAR_COLOR := 0x1A2B3C',
-	'SHARED_WAIT := 10',
-	'EVERY_POLL := 3',
-	'LOG_TAG := "tag"',
-	'DEFAULT_TREE := "linux"',
-	'TOTAL_MS := Compute()',
-	'GREETING := "Hello, world"',
-	'PLAIN := 12',
-	'SetTimer(Tick, -500)',
-	'SetTimer(Tick, -1)',
-	'SetTimer(Tick, 0)',
-	'Sleep 20',
-	'Sleep(30)',
-	'; SetTimer(Tick, 900)'
-);
-
-const MACOS = lines(
-	'local SHARED_WAIT = 10',
-	'M.CACHE_SIZE = 5 * 2',
-	"obj.STATE_FILE = 'state.data.json';",
-	'PRODUCT_DIR = "ErgoptiPlus"',
-	'REASON_BUSY = "busy"',
-	'DIVERGENT_MS = 1',
-	'ONLY_MS = 7',
-	'ONLY_MS = 7',
-	'hs.timer.doAfter(2.5, f)',
-	'hs.timer.usleep(1000)',
-	'poll:start(40)',
-	'hs.timer.doEvery(1, f)',
-	'-- hs.timer.new(9, f)'
-);
-
-const LINUX = lines(
-	'local SHARED_WAIT = 10',
-	'DIVERGENT_MS = 2',
-	'ACCENT = "#1a2b3cff"',
-	'CACHE_SIZE = 1e3'
-);
-
-/** Plants the three drivers, the scan's blind spots and the shared tree. */
-function plant(repo, extra = {}) {
-	const files = {
-		'windows/core/a.ahk': WINDOWS,
-		'macos/core/m.lua': MACOS,
-		'linux/core/l.lua': LINUX,
-		...extra
-	};
-	for (const [file, text] of Object.entries(files)) repo.write(`${BASE}/${file}`, text);
-	for (const file of [
-		'windows/tests/t.ahk',
-		'windows/core/test/t.ahk',
-		'macos/vendor/v.lua',
-		'linux/_generated/g.lua',
-		'linux/launcher/g.lua',
-		'macos/apps/g.lua',
-		'windows/core/w.lua',
-		'macos/core/m.ahk',
-		'_shared/core/s.lua'
-	])
-		repo.write(`${BASE}/${file}`, 'SKIPPED_MS = 99\nSKIPPED_MS := 99\n');
-	repo.git('add', '-A');
-	repo.write(`${BASE}/linux/core/untracked.lua`, 'SKIPPED_MS = 99\n');
-}
-
-const listed = (found) =>
-	found.items.map((i) => `${i.tree} ${i.file}:${i.line} ${i.kind} ${i.name}=${i.value}`);
 
 /** Which declarations are listed, their kind and place, and the shared names. */
 function constants(repo) {
@@ -126,7 +39,7 @@ function constants(repo) {
 		'macos macos/core/m.lua:1 duration SHARED_WAIT=10',
 		'macos macos/core/m.lua:2 limit CACHE_SIZE=5 * 2',
 		'macos macos/core/m.lua:3 path_name STATE_FILE=state.data.json',
-		'macos macos/core/m.lua:4 path_name PRODUCT_DIR=ErgoptiPlus',
+		`macos macos/core/m.lua:4 path_name PRODUCT_DIR=${PRODUCT}`,
 		'macos macos/core/m.lua:5 enum_name REASON_BUSY=busy',
 		'macos macos/core/m.lua:6 duration DIVERGENT_MS=1',
 		'macos macos/core/m.lua:7 duration ONLY_MS=7',
@@ -172,12 +85,15 @@ function constants(repo) {
 /** A name on three drivers or declared more often comes first among equals. */
 function order(repo) {
 	plant(repo, {
-		'windows/core/b.ahk': 'B_MS := 1\nA_MS := 1\nC_MS := 1\nC_MS := 1\n',
-		'linux/core/b.lua': 'B_MS = 1\nA_MS = 1\nC_MS = 1\n'
+		'windows/core/b.ahk': 'B_MS := 1\nA_MS := 1\nC_MS := 1\nC_MS := 1\nWORD_MS := "abc"\n',
+		'linux/core/b.lua': 'B_MS = 1\nA_MS = 1\nC_MS = 1\nWORD_MS = 2\n'
 	});
 	const names = Inventory.inventory(repo.root).duplicates.map((d) => d.name);
 	assert.deepEqual(names.slice(1, 4), ['C_MS', 'A_MS', 'ACCENT']);
 	assert.ok(names.indexOf('A_MS') < names.indexOf('B_MS'));
+	// A name declared as two kinds is filed under the first one read.
+	const word = Inventory.inventory(repo.root).duplicates.find((d) => d.name === 'WORD_MS');
+	assert.equal(word.kind, 'duration');
 }
 
 /** The pairs macOS and Linux both carry, and where each threshold falls. */
@@ -252,172 +168,85 @@ function logic(repo) {
 	assert.equal(pairs.length, found.logic.length);
 }
 
-/** A checkout with one copy of each sort, two gates' worth of files and a package. */
-function plantReport(repo) {
-	const data = table('DATA', words('k', 8));
+/** The domain each file lands in under the structure plan. */
+function domains(repo) {
+	const at = [
+		['core/lifecycle/engine', 'core/lifecycle'],
+		['platform/desktop/engine', 'platform/system'],
+		['tray/menu/engine', 'tray/menu'],
+		['ai/engine/ollama', 'ai/engine'],
+		['keyboard/layout/engine', 'keyboard/layout'],
+		['shortcuts/engine/actions', 'shortcuts/engine'],
+		['tap_hold/engine/timers', 'tap_hold/engine'],
+		['hotstrings/engine', 'hotstrings'],
+		['core/zzz', 'core/zzz']
+	];
+	plant(
+		repo,
+		Object.fromEntries(at.map(([folder], i) => [`linux/${folder}/d.lua`, `D${i}_MS = ${i + 2}\n`]))
+	);
+	const found = Inventory.inventory(repo.root).items.filter((item) => /^D\d/.test(item.name));
+	assert.deepEqual(
+		Object.fromEntries(found.map((item) => [item.name, item.domain])),
+		Object.fromEntries(at.map(([, domain], i) => [`D${i}_MS`, domain]))
+	);
+}
+
+/** Where a reader of each source could slip by one. */
+function edges(repo) {
+	const same = words('e', 4).map((word) => `${word}()`);
 	plant(repo, {
-		'macos/core/logic.lua': fn('same', words('s', 4)) + data,
-		'linux/core/logic.lua': fn('same', words('s', 4)) + data,
-		'macos/core/q.lua': 'ODD_FILE = "a|b.json"\n',
-		'linux/core/q.lua': 'ODD_FILE = "c.json"\n'
+		// An empty first line still counts.
+		'linux/core/first.lua': '\nFIRST_MS = 4\n',
+		// A colour by its shape, though no word of its name stands alone.
+		'linux/core/tint.lua': 'HILITECOLOR = 0x00FF00\nWIDE_BG_MS = 0xFFFFFF\n',
+		// A body may start on the signature's line.
+		'macos/core/edge.lua': [
+			`local function inline(a)${same[0]}`,
+			...same.slice(1),
+			'end',
+			// Six fields, with the name seven: the lines after the brace are no keys.
+			// Two functions of one name: each is compared, not only the last.
+			fn('twice', words('p', 5)),
+			table('FIRST', words('r', 8)).trimEnd(),
+			table('SECOND', words('s', 8)).trimEnd(),
+			table('SIX', words('q', 6)).trimEnd(),
+			...words('after', 3).map((name) => `${name} = 1`),
+			''
+		].join('\n'),
+		'linux/core/edge.lua': [
+			fn('plain', words('e', 4)),
+			fn('twice', words('p', 4)),
+			fn('twice', words('z', 4)),
+			table('FIRST', words('r', 8)),
+			table('SECOND', words('s', 8)),
+			table('SIX', words('q', 6)),
+			...words('after', 3).map((name) => `${name} = 1\n`)
+		].join(''),
+		// An AutoHotkey file is never read as Lua.
+		'windows/core/lua-like.ahk': `data = {\n${words('t', 8).join(' = 1,\n')} = 1,\n}\n`
 	});
-	repo.write('package.json', '{}');
-	repo.write(`${rel('tools.test')}/features/x/suite.json`, '{}');
-}
-
-const output = (repo, argv) => {
-	const printed = [];
-	const { log } = console;
-	const { write } = process.stdout;
-	console.log = (line) => printed.push(line);
-	process.stdout.write = (text) => printed.push(text) > 0;
-	try {
-		Inventory.main(argv, { root: repo.root });
-	} finally {
-		console.log = log;
-		process.stdout.write = write;
-	}
-	return printed;
-};
-
-/** What each command line prints, and the appendices `--write` leaves. */
-function report(repo) {
-	plantReport(repo);
-	const folder = `${OUT_DIR}/`;
-	const summary = output(repo, []);
-	assert.deepEqual(summary, [
-		'7 production driver files scanned, 28 item(s)',
-		'  linux: duration 2, color 1, limit 1, path_name 1',
-		'  macos: duration 4, limit 1, path_name 3, enum_name 1, timer_literal 3',
-		'  windows: duration 3, limit 1, color 2, timer_literal 3',
-		'  macos+linux: lua_function 1, lua_table 1',
-		'  names declared on two or more drivers: 5 (4 with different values)'
-	]);
-	assert.equal(repo.has(`${folder}rule-a-inventory.tsv`), false, 'a summary writes nothing');
+	const found = Inventory.inventory(repo.root);
+	const where = (name) => found.items.find((item) => item.name === name);
+	assert.equal(where('FIRST_MS').line, 2);
+	assert.equal(where('HILITECOLOR').kind, 'color');
+	assert.equal(where('WIDE_BG_MS').kind, 'color');
 	assert.deepEqual(
-		JSON.parse(output(repo, ['--json']).join('')),
-		Inventory.counts(Inventory.inventory(repo.root))
-	);
-
-	const written = output(repo, ['--write']);
-	assert.deepEqual(written.slice(summary.length), [
-		`wrote ${folder}rule-a-inventory.tsv`,
-		`wrote ${folder}rule-a-duplicates.md`,
-		`wrote ${folder}rule-a-gates.md`,
-		'0 gates; not in CI: none'
-	]);
-	const rows = repo.read(`${folder}rule-a-inventory.tsv`).split('\n');
-	assert.equal(rows[0], 'file\tline\tkind\tname\tvalue\tproposed_home\tproposed_name\tmechanism');
-	assert.equal(rows.length, 28 + 2, 'a header, a row per item and a final newline');
-	// Sorted by file then line; a driver's file is spelled from the checkout.
-	assert.equal(
-		rows[1],
-		`${BASE}/linux/core/l.lua\t1\tduration\tSHARED_WAIT\t10\t_shared/core/timing/data/constants.toml\t[core] shared_wait\t` +
-			'shared data file every driver reads at boot (Timings.ms/sec, TimingsGet)'
-	);
-	assert.equal(
-		rows.find((row) => row.includes('\tlua_table\t')),
-		'macos/core/logic.lua:7 = linux/core/logic.lua\t7\tlua_table\tDATA\tsimilarity 1.00\t' +
-			'_shared/core/engine/\t[core] data\tshared data file (AHK can read it) or one Lua module'
-	);
-	const markdown = repo.read(`${folder}rule-a-duplicates.md`);
-	assert.match(markdown, /^<!-- [^\n]+rule-a-duplicates\.md -->\n\n# Cross-driver duplicates/);
-	assert.match(markdown, /\| `SHARED_WAIT` +\| duration +\| linux \+ macos \+ windows \| `10` +\|/);
-	// A pipe in a value stays inside its cell.
-	assert.match(markdown, /`c\.json`, `a\\\|b\.json` \*\*\(divergent\)\*\*/);
-	assert.match(
-		markdown,
-		/\| +1\.00 \| `same` `macos\/core\/logic\.lua:1` +\| `linux\/core\/logic\.lua:1` \|/
-	);
-	assert.match(markdown, /\| +1\.00 \| table `DATA` `macos\/core\/logic\.lua:7` \|/);
-	assert.doesNotMatch(markdown, /more pairs/);
-}
-
-/** A table cell shows four values, and the report the 150 surest pairs. */
-function limits(repo) {
-	const pairs = (count) =>
-		words('pair', count)
-			.map((name) => fn(name, words(name, 4)))
-			.join('');
-	const many = Object.fromEntries(
-		['windows/core/v.ahk', 'macos/core/v.lua', 'linux/core/v.lua'].map((file, i) => [
-			file,
-			`MANY_MS ${file.endsWith('ahk') ? ':=' : '='} ${i + 1}\nMANY_MS ${file.endsWith('ahk') ? ':=' : '='} ${i + 4}\n`
-		])
-	);
-	plant(repo, { ...many, 'macos/core/p.lua': pairs(150), 'linux/core/p.lua': pairs(150) });
-	repo.write('package.json', '{}');
-	repo.write(`${rel('tools.test')}/features/x/suite.json`, '{}');
-	const file = `${OUT_DIR}/rule-a-duplicates.md`;
-	output(repo, ['--write']);
-	assert.match(repo.read(file), /\| `3`, `6`, `2`, `5` \*\*\(divergent\)\*\* +\|/);
-	assert.equal(repo.read(file).match(/`pair\d+` `macos/g).length, 150);
-	assert.doesNotMatch(repo.read(file), /more pairs/);
-	repo.write(`${BASE}/macos/core/p.lua`, pairs(151));
-	repo.write(`${BASE}/linux/core/p.lua`, pairs(151));
-	output(repo, ['--write']);
-	assert.equal(repo.read(file).match(/`pair\d+` `macos/g).length, 150);
-	assert.match(repo.read(file), /\n1 more pairs in rule-a-inventory\.tsv\.\n$/);
-}
-
-/** Which test files are listed as gates, how strict each is and what runs it. */
-function gates(repo) {
-	plant(repo);
-	const test = rel('tools.test');
-	const gate = (name, text) => repo.write(`${test}/${name}`, text);
-	gate(
-		'test-a-parity.cjs',
-		"/** MODULE: Parity | held\n */\nread('a-baseline.json'); read(\"b-ledger.json\"); read('a-baseline.json');\n"
-	);
-	repo.write(`${test}/a-baseline.json`, '[1, 2]');
-	repo.write(
-		`${rel('tools.lint')}/b-ledger.json`,
-		'{"_comment": "x", "one": {"entries": [1, 2, 3]}, "two": 7, "three": {}}'
-	);
-	gate('test-b-shared.cjs', 'const BASELINE_ROWS = 4;\n');
-	gate('test-c-tree.cjs', "read('gone-baseline.json');\n");
-	gate('test-d-locale.cjs', "read('e-baseline.json');\n");
-	repo.write(`${test}/e-baseline.json`, '[1]');
-	gate('test-e-vectors.cjs', '');
-	gate('test-unrelated.cjs', '');
-	gate('helper-shared.cjs', '');
-	gate('test-shared.txt', '');
-	repo.write(
-		'package.json',
-		JSON.stringify({
-			scripts: { a: `node ${test}/test-b-shared.cjs`, b: `node ${test}/test-a-parity.cjs` }
-		})
-	);
-	repo.write(`${test}/features/x/suite.json`, `"${test}/test-a-parity.cjs"`);
-	repo.write(`${test}/features/y/suite.json`, `"${test}/test-e-vectors.cjs"`);
-	repo.write(`${test}/features/z/notes.json`, `"${test}/test-c-tree.cjs"`);
-	const rows = Inventory.gateInventory(repo.root);
-	assert.deepEqual(
-		rows.map((r) => [r.name, r.desc, r.strictness, r.in_ci, r.in_package]),
+		found.logic.map((l) => [l.macos.name, l.linux.name]),
 		[
-			['test-a-parity.cjs', 'Parity | held', 'baseline (7 entries)', true, true],
-			['test-b-shared.cjs', '', 'numeric ratchet', false, true],
-			['test-c-tree.cjs', '', 'baseline (0 entries)', false, false],
-			['test-d-locale.cjs', '', 'baseline (1 entry)', false, false],
-			['test-e-vectors.cjs', '', 'strict', true, false]
+			['inline', 'plain'],
+			// Equally alike tables keep the order they were read in.
+			['FIRST', 'FIRST'],
+			['SECOND', 'SECOND'],
+			['twice', 'twice']
 		]
 	);
-	const written = output(repo, ['--write']);
-	assert.equal(
-		written.at(-1),
-		'5 gates; not in CI: test-b-shared.cjs, test-c-tree.cjs, test-d-locale.cjs'
-	);
-	const text = repo.read(`${OUT_DIR}/rule-a-gates.md`);
-	for (const row of [
-		/\| `test-a-parity\.cjs` +\| Parity \/ held \| baseline \(7 entries\) +\| yes +\|/,
-		/\| `test-b-shared\.cjs` +\| +\| numeric ratchet +\| \*\*npm script only\*\* \|/,
-		/\| `test-c-tree\.cjs` +\| +\| baseline \(0 entries\) +\| \*\*no\*\* +\|/
-	])
-		assert.match(text, row);
+	assert.deepEqual(Inventory.valueOf(' 250, '), { type: 'number', literal: '250' });
 }
 
-if (require.main === module) {
-	for (const scenario of [constants, order, logic, report, limits, gates])
-		withScratchRepository(scenario);
-	console.log('literal inventory scan: ok');
-}
+withScratchRepository(constants);
+withScratchRepository(domains);
+withScratchRepository(edges);
+withScratchRepository(order);
+withScratchRepository(logic);
+console.log('literal inventory scan: ok');
