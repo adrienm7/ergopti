@@ -1,4 +1,4 @@
-// apps/video/src/common/scripts/prepare.mjs
+// apps/video/src/node/scripts/prepare.mjs
 //
 // Prepares everything the Remotion compositions read, from the repository's
 // own sources and never from copies:
@@ -13,7 +13,7 @@
 // writes the data file alone: a check of the data step must not hard-link
 // the repository's files into public/, since a second link to a tracked file
 // is what the macOS fixture builder refuses in the same checkout.
-// Usage: node src/common/scripts/prepare.mjs [--data-only]
+// Usage: node src/node/scripts/prepare.mjs [--data-only]
 
 import {
 	existsSync,

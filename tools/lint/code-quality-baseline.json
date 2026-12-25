@@ -10769,10 +10769,10 @@
 		"apps/video/src/common/lib/data.ts": {
 			"dead_export": 3
 		},
-		"apps/video/src/common/scripts/make-audio.mjs": {
+		"apps/video/src/node/scripts/make-audio.mjs": {
 			"long_function": 1
 		},
-		"apps/video/src/common/scripts/prepare.mjs": {
+		"apps/video/src/node/scripts/prepare.mjs": {
 			"long_file": 1
 		},
 		"packages/analysis/analyzer/src/common/analyser_scores.js": {

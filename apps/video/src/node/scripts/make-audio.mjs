@@ -1,4 +1,4 @@
-// apps/video/src/common/scripts/make-audio.mjs
+// apps/video/src/node/scripts/make-audio.mjs
 //
 // Synthesises the film's audio into public/audio/: a soundtrack whose
 // intensity follows the scenes of catalog/common/timeline.json, and the short

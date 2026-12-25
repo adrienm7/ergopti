@@ -1,4 +1,4 @@
-// apps/video/src/common/scripts/check-flicker.mjs
+// apps/video/src/node/scripts/check-flicker.mjs
 //
 // Fails when a rendered video flickers. Remotion captures frames in several
 // browser tabs at once; a scene whose look depends on more than the frame
@@ -7,7 +7,7 @@
 // picture leaves a state for one to three frames and comes back to it
 // identically, which no real animation does.
 //
-// Usage: node src/common/scripts/check-flicker.mjs <video.mp4> [...]
+// Usage: node src/node/scripts/check-flicker.mjs <video.mp4> [...]
 
 import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
@@ -112,7 +112,7 @@ function flickers(list) {
 
 const files = process.argv.slice(2);
 if (files.length === 0)
-	throw new Error('Usage: node src/common/scripts/check-flicker.mjs <video.mp4> [...]');
+	throw new Error('Usage: node src/node/scripts/check-flicker.mjs <video.mp4> [...]');
 let failed = false;
 for (const file of files) {
 	const found = flickers(frames(file));

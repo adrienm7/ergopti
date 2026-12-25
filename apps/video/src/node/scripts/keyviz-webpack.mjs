@@ -1,4 +1,4 @@
-// apps/video/src/common/scripts/keyviz-webpack.mjs
+// apps/video/src/node/scripts/keyviz-webpack.mjs
 //
 // Resolves @ergopti/keyviz for the film's bundle. The video is a project of
 // its own, outside the repository's workspaces, so the package is not in its
