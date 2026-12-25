@@ -420,6 +420,8 @@
 	// Escape closes the window, as it closes the Windows native one. The
 	// WebView holds the keyboard focus, so no host window sees the key.
 	document.addEventListener('keydown', function (event) {
+		// An input method composition keeps its own Escape.
+		if (event.isComposing || event.keyCode === 229) return;
 		if (event.key !== 'Escape' || event.defaultPrevented) return;
 		event.preventDefault();
 		post({ action: 'close' });
