@@ -230,8 +230,7 @@ _HCC_PathsAndVersions() {
 		AssertEqual("D:\logs\", Paths["logs_dir"])
 		AssertEqual(LoggerTodayLogPath(), Paths["log_today"])
 		AssertEqual(LoggerTodayErrorsPath(), Paths["errors_today"])
-		; A doubled separator names the same folder, so it is not pinned
-		AssertEqual("D:\logs\sub", StrReplace(Paths["diagnostics_dir"], "\\", "\"))
+		AssertEqual("D:\logs\sub", Paths["diagnostics_dir"], "one separator between the logs folder and its subfolder")
 		AssertEqual(A_ScriptDir, Paths["app_dir"])
 		AssertEqual(CrashReport_Dir(), Paths["crash_dir"])
 	} finally {
