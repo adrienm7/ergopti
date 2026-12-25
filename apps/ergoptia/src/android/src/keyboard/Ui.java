@@ -205,9 +205,18 @@ final class Ui {
 		return v;
 	}
 
-	Switch toggle(String name, String help, final String key, boolean def, final Act then) {
+	Switch toggle(String name, String help, String key, boolean def, Act then) {
+		return toggle(name, help, prefs.getBoolean(key, def), key, then);
+	}
+
+	/** A switch that keeps nothing itself: `then` does what it says. */
+	Switch toggle(String name, String help, boolean now, Act then) {
+		return toggle(name, help, now, null, then);
+	}
+
+	private Switch toggle(String name, String help, boolean now, final String key, final Act then) {
 		final Switch w = new Switch(a);
-		w.setChecked(prefs.getBoolean(key, def));
+		w.setChecked(now);
 		w.setContentDescription(name);
 		w.setMinHeight(px(48));
 		w.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
@@ -225,7 +234,7 @@ final class Ui {
 		w.setOnCheckedChangeListener(
 			new CompoundButton.OnCheckedChangeListener() {
 				public void onCheckedChanged(CompoundButton b, boolean on) {
-					prefs.edit().putBoolean(key, on).apply();
+					if (key != null) prefs.edit().putBoolean(key, on).apply();
 					if (then != null) then.run();
 				}
 			}

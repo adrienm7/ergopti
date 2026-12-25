@@ -459,7 +459,7 @@ final class Board {
 	/** The one width of the keys of the last row, Space aside; 0 when each keeps its own. */
 	private float same;
 	/** Space is at least this many keys wide, and a key at most this many units, so that Space takes what is left. */
-	private static final float SPACE_LEAST = 1.5f,
+	private static final float SPACE_LEAST = 2,
 		SAME_MOST = 1.3f;
 
 	/** How many keys wide this one is when the row has one width: Space counts for none, it takes what is left. */
@@ -479,28 +479,55 @@ final class Board {
 		return n;
 	}
 
+	/** What stands on each side of the only Space of a whole row, or null when Space is not to be centered. */
+	private static float[] sides(List<Bottom.Cell> l) {
+		if (spaces(l) != 1) return null;
+		float[] n = { 0, 0 };
+		int side = 0;
+		for (Bottom.Cell c : l)
+			if (c.id.equals("space")) side = 1;
+			else n[side] += share(c);
+		return n[0] == 0 || n[1] == 0 ? null : n;
+	}
+
 	/** Finds the width that suits every part of the last row: a list of cells and the units it fills. */
 	private void even(String row, List<List<Bottom.Cell>> parts, float... widths) {
 		if (!row.startsWith(Bottom.EVEN)) return;
 		same = SAME_MOST;
 		for (int i = 0; i < widths.length; i++) {
 			int spaces = spaces(parts.get(i));
-			if (spaces > 0) same = Math.min(same, widths[i] / (shares(parts.get(i)) + SPACE_LEAST * spaces));
+			float[] sides = widths.length == 1 ? sides(parts.get(i)) : null;
+			float shares = sides == null ? shares(parts.get(i)) : 2 * Math.max(sides[0], sides[1]);
+			if (spaces > 0) same = Math.min(same, widths[i] / (shares + SPACE_LEAST * spaces));
 		}
+		centered = widths.length == 1;
 	}
+
+	/** Whether Space stands in the middle: the side with fewer keys then has wider ones. */
+	private boolean centered;
 
 	private void bottom(List<Bottom.Cell> l, float from, float w) {
 		float sum = 0,
 			x = from,
 			shares = shares(l);
-		int spaces = spaces(l);
+		int spaces = spaces(l),
+			side = 0;
+		float[] sides = centered ? sides(l) : null;
+		float most = sides == null ? 0 : Math.max(sides[0], sides[1]) * same;
 		for (Bottom.Cell c : l) if (!c.id.equals("|")) sum += c.w;
 		for (Bottom.Cell c : l) {
 			if (c.id.equals("|")) continue;
+			boolean space = c.id.equals("space");
 			float wide = (c.w * w) / sum;
-			if (same > 0) wide = c.id.equals("space")
-				? (w - shares * same) / spaces
-				: share(c) * (spaces == 0 ? w / shares : same);
+			if (same > 0) wide =
+				sides != null
+					? space
+						? w - 2 * most
+						: (share(c) * most) / sides[side]
+					: space
+						? (w - shares * same) / spaces
+						: share(c) * (spaces == 0 ? w / shares : same);
+			if (space) side = 1;
 			put(Bottom.kind(c.id), c.text, x, wide).label = c.label;
 			x += wide;
 		}

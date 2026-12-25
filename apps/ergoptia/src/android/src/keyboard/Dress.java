@@ -5,7 +5,7 @@ final class Dress {
 
 	static final String[] STYLES = { "glow", "quiet", "gradient", "floating", "plain" };
 	static final String[] STYLE_NAMES = {
-		"Lueur : Entrée en accent, le reste teinté",
+		"Lueur : ★ pâle, Entrée profonde, le reste teinté",
 		"Discret : icônes en couleur, fond des lettres",
 		"Dégradé : l’accent monte vers la droite",
 		"Flottant : icônes sans touche, pastilles rondes",
@@ -44,31 +44,23 @@ final class Dress {
 					? new Dress(p.enter, p.enterInk, false, false)
 					: new Dress(space ? p.key : p.special, p.ink, false, false);
 		if (style.equals("glow")) {
-			if (enter || active) return new Dress(p.accent, p.accentInk, false, false);
-			if (star) return new Dress(
-				Palette.mix(p.key, p.accent, .24f),
-				Palette.readable(p.accent, Palette.mix(p.key, p.accent, .24f), Palette.SIGN),
-				false,
-				false
-			);
+			if (active) return new Dress(p.deep, Palette.WHITE, false, false);
+			if (enter) return on(p, p.vivid, false);
+			if (star) return new Dress(p.pale, p.paleInk, false, false);
 			return space ? new Dress(p.key, p.ink, false, false) : on(p, Palette.mix(p.special, p.accent, .09f), false);
 		}
 		if (style.equals("quiet")) {
-			if (active) return new Dress(p.accent, p.accentInk, false, false);
+			if (active) return new Dress(p.deep, Palette.WHITE, false, false);
 			return new Dress(p.key, space ? p.ink : p.mark, false, false);
 		}
 		if (style.equals("gradient")) {
 			if (active) return new Dress(p.ink, p.back, false, false);
-			if (enter) return new Dress(p.accent, p.accentInk, false, false);
+			if (enter) return on(p, p.vivid, false);
 			return on(p, Palette.mix(p.special, p.accent, .05f + .5f * at * at), false);
 		}
-		if (active || enter) return new Dress(p.accent, p.accentInk, true, false);
-		if (star) return new Dress(
-			Palette.mix(p.key, p.accent, .3f),
-			Palette.readable(p.accent, Palette.mix(p.key, p.accent, .3f), Palette.SIGN),
-			true,
-			false
-		);
+		if (active) return new Dress(p.deep, Palette.WHITE, true, false);
+		if (enter) return on(p, p.vivid, true);
+		if (star) return new Dress(p.pale, p.paleInk, true, false);
 		return space ? new Dress(p.key, p.ink, true, false) : new Dress(p.back, p.contrastOnBack(), true, true);
 	}
 }

@@ -12,16 +12,92 @@ import android.os.Build;
  */
 final class Palette {
 
-	static final int ACCENT = 0xffff7a59,
+	static final int ACCENT = 0xff6cb6ff,
+		ORANGE = 0xffff7a59,
 		NEUTRAL = 0xff14171a,
 		WHITE = 0xffffffff,
 		BLACK = 0xff000000;
 	/** Contrast of WCAG AAA for text, and what a small sign or a shape needs. */
 	static final double TEXT = 7,
 		SIGN = 4.5;
+	/** Accents to try, each with its name; any other color can be chosen too. */
+	static final int[] ACCENTS = {
+		ACCENT,
+		ORANGE,
+		0xffffab91,
+		0xffe8a87c,
+		0xffe5b567,
+		0xff8fbf9f,
+		0xff7fb7be,
+		0xffb9a7f0,
+		0xffe6a0b4,
+	};
+	static final String[] ACCENT_NAMES = {
+		"Bleu",
+		"Orange",
+		"Pêche",
+		"Abricot",
+		"Or",
+		"Sauge",
+		"Bleu-vert",
+		"Lavande",
+		"Rose",
+	};
+	/** The themes, the first one until the user chooses; the last one needs Android 12. */
+	static final String[] THEMES = {
+		"petrol",
+		"blue",
+		"violet",
+		"rose",
+		"red",
+		"amber",
+		"green",
+		"light",
+		"dark",
+		"system",
+		"custom",
+		"dynamic",
+	};
+	static final String[] THEME_NAMES = {
+		"Pétrole",
+		"Bleu nuit",
+		"Violet",
+		"Rose",
+		"Rouge",
+		"Ambre",
+		"Vert",
+		"Clair",
+		"Sombre",
+		"Système",
+		"Les miennes",
+		"Fond d’écran",
+	};
+	/** The themes of one hue: that of the keys, then that of the accent, in degrees. */
+	private static final float[][] HUES = {
+		{ 187, 208 },
+		{ 218, 208 },
+		{ 265, 265 },
+		{ 325, 325 },
+		{ 355, 355 },
+		{ 32, 38 },
+		{ 150, 150 },
+	};
+
+	static String theme(SharedPreferences p) {
+		return p.getString("theme", THEMES[0]);
+	}
+
+	/** The themes this phone can show. */
+	static int themes() {
+		return THEMES.length - (Build.VERSION.SDK_INT >= 31 ? 0 : 1);
+	}
+
+	/** How much of the accent the Enter key takes, in percent. */
+	static final int VIVID = 100,
+		VIVID_LEAST = 20;
 	/** Ready-made sets of the user's own colors: background, keys, accent. */
 	static final int[][] SETS = {
-		{ 0xff0d3338, 0xff1f4d53, ACCENT },
+		{ 0xff0d3338, 0xff1f4d53, ORANGE },
 		{ BLACK, 0xff1c1c1e, 0xff8ab4f8 },
 		{ 0xfff7f3ea, WHITE, 0xffb8451f },
 		{ 0xff2b1b3d, 0xff47305f, 0xffffc857 },
@@ -36,6 +112,10 @@ final class Palette {
 	};
 
 	/** The keyboard: background, keys, special keys, and what is written on each. */
+	int vivid;
+	/** The accent dark enough to hold white, and light enough to hold a dark shade of itself. */
+	int deep, pale, paleInk;
+	private static final double DEEP = 5.5;
 	int back, key, special, ink, dim, pressed, accent, accentInk, enter, enterInk, mark, shadow;
 	/** The settings: page, cards, lines, texts, and the accent as a text and as a tint. */
 	int page, card, line, text, help, strong, strongInk, tint;
@@ -47,18 +127,27 @@ final class Palette {
 	}
 
 	static boolean dynamic(SharedPreferences p) {
-		return Build.VERSION.SDK_INT >= 31 && p.getString("theme", "system").equals("dynamic");
+		return Build.VERSION.SDK_INT >= 31 && theme(p).equals("dynamic");
 	}
 
+	/** How full the accent of a theme of one hue is. */
+	private static final float ACCENT_FULL = .55f;
+
 	static Palette of(Context c) {
+		return of(c, theme(Store.prefs(c)));
+	}
+
+	static Palette of(Context c, String theme) {
 		SharedPreferences s = Store.prefs(c);
-		String theme = s.getString("theme", "system");
+		int hue = Math.max(-1, java.util.Arrays.asList(THEMES).indexOf(theme));
+		boolean tinted = hue >= 0 && hue < HUES.length;
 		boolean system = night(c),
 			night = theme.equals("dark") || (!theme.equals("light") && system),
 			own = theme.equals("custom");
 		int neutral = NEUTRAL,
-			accent = s.getInt("cHot", ACCENT);
-		if (dynamic(s)) {
+			usual = tinted ? Color.HSVToColor(new float[] { HUES[hue][1], ACCENT_FULL, 1 }) : ACCENT,
+			accent = theme.equals(theme(s)) ? s.getInt("cHot", usual) : usual;
+		if (theme.equals("dynamic") && Build.VERSION.SDK_INT >= 31) {
 			neutral = mix(BLACK, c.getColor(android.R.color.system_neutral1_900), .8f);
 			accent = c.getColor(night ? android.R.color.system_accent1_200 : android.R.color.system_accent1_600);
 		}
@@ -69,6 +158,11 @@ final class Palette {
 			p.key = s.getInt("cKey", SETS[0][1]);
 			p.special = s.getInt("cFn", mix(p.key, p.back, .45f));
 			p.ink = s.getInt("cText", ink(p.key));
+		} else if (tinted) {
+			p.back = Color.HSVToColor(new float[] { HUES[hue][0], .77f, .22f });
+			p.key = Color.HSVToColor(new float[] { HUES[hue][0], .62f, .33f });
+			p.special = mix(p.key, p.back, .45f);
+			p.ink = WHITE;
 		} else if (night) {
 			p.back = mix(neutral, WHITE, .04f);
 			p.key = mix(neutral, WHITE, .17f);
@@ -82,6 +176,10 @@ final class Palette {
 		}
 		p.accent = accent;
 		p.accentInk = ink(accent);
+		p.deep = readable(accent, WHITE, DEEP);
+		p.vivid = mix(p.key, p.deep, s.getInt("vivid", VIVID) / 100f);
+		p.pale = mix(WHITE, accent, .16f);
+		p.paleInk = readable(accent, p.pale, TEXT);
 		int enter = mix(p.key, accent, .32f);
 		for (float t = .3f; t > 0 && contrast(readable(p.ink, enter, TEXT), enter) < TEXT; t -= .04f) enter = mix(
 			p.key,

@@ -780,7 +780,7 @@ public class KeyboardTest {
 			idle();
 			v.shift = 0;
 			lay();
-			for (int q : new int[] { Board.SPACE, Board.BACK, Board.SHIFT, Board.ALT, Board.STAR, Board.ENTER }) at(q, null);
+			for (int q : new int[] { Board.SPACE, Board.BACK, Board.SHIFT, Board.STAR, Board.ENTER }) at(q, null);
 			shot(fr, "model_" + m[0].charAt(0));
 		}
 	}
@@ -878,7 +878,7 @@ public class KeyboardTest {
 		Palette q = Palette.of(c);
 		Assert.assertEquals(q.page, c.getColor(R.color.page));
 		Assert.assertEquals(q.strong, c.getColor(R.color.accent));
-		for (String t : new String[] { "system", "light", "dark", "custom", "dynamic" })
+		for (String t : Palette.THEMES)
 			for (int[] s : Palette.SETS) {
 				p.edit().putString("theme", t).putInt("cBack", s[0]).putInt("cKey", s[1]).putInt("cHot", s[2]).commit();
 				q = Palette.of(c);
@@ -904,6 +904,8 @@ public class KeyboardTest {
 					{ q.accentInk, q.accent },
 					{ q.strongInk, q.strong },
 					{ q.ink, q.key },
+					{ Palette.WHITE, q.deep },
+					{ q.paleInk, q.pale },
 				};
 				for (int[] x : sign)
 					Assert.assertTrue(
@@ -1068,22 +1070,29 @@ public class KeyboardTest {
 		Assert.assertEquals("Personnalisé", Center.name("back:3*2"));
 	}
 
-	/** The widths of the last row, Space aside, then Space. */
+	/** One width on each side of Space, and Space wider and in the middle of the keyboard. */
 	void even(String shape) throws Exception {
 		Board b = (Board) g("board");
 		float y = 0,
-			one = 0,
-			space = 1e9f;
+			from = 1e9f,
+			to = 0;
+		int spaces = 0;
 		for (Board.Key q : b.keys) y = Math.max(y, q.y);
-		for (Board.Key q : b.keys) {
-			if (q.y < y - .01f) continue;
-			if (q.kind == Board.SPACE) space = Math.min(space, q.w);
-			else {
-				if (one == 0) one = q.w;
-				else Assert.assertEquals(shape, one, q.w, .01f);
+		for (Board.Key q : b.keys)
+			if (q.y > y - .01f && q.kind == Board.SPACE) {
+				from = Math.min(from, q.x);
+				to = Math.max(to, q.x + q.w);
+				spaces++;
 			}
+		Assert.assertEquals(shape, b.width / 2, (from + to) / 2, .4f);
+		float[] one = { 0, 0 };
+		for (Board.Key q : b.keys) {
+			if (q.y < y - .01f || q.kind == Board.SPACE) continue;
+			int side = q.x < from ? 0 : 1;
+			if (one[side] == 0) one[side] = q.w;
+			Assert.assertEquals(shape, one[side], q.w, .01f);
 		}
-		Assert.assertTrue(shape + " " + space + " " + one, space > one * 1.4f);
+		if (spaces == 1) Assert.assertTrue(shape, to - from > Math.min(one[0], one[1]) * 1.4f);
 	}
 
 	@Test
@@ -1263,8 +1272,14 @@ public class KeyboardTest {
 	void dressed(String when) throws Exception {
 		start(1170);
 		Store.prefs(k).edit().putBoolean("caps", false).commit();
+		for (int i = 0; i < 9; i++) {
+			Store.prefs(k).edit().putString("theme", Palette.THEMES[i]).commit();
+			ShadowLooper.idleMainLooper();
+			lay();
+			shot(fr, "theme_" + when + "_" + i);
+		}
 		for (String style : Dress.STYLES) {
-			Store.prefs(k).edit().putString("style", style).commit();
+			Store.prefs(k).edit().putString("theme", "system").putString("style", style).commit();
 			ShadowLooper.idleMainLooper();
 			v.shift = 0;
 			lay();
@@ -1301,5 +1316,21 @@ public class KeyboardTest {
 	@Config(qualifiers = "w390dp-h860dp-notnight-480dpi")
 	public void dressedDay() throws Exception {
 		dressed("day");
+	}
+
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-notnight-480dpi")
+	public void forward() throws Exception {
+		String on = Bottom.forward(Bottom.COMPACT, true);
+		Assert.assertTrue(Bottom.forward(on) && !Bottom.forward(Bottom.COMPACT));
+		Assert.assertEquals(Bottom.write(Bottom.parse(Bottom.COMPACT)), Bottom.forward(on, false));
+		start(1170);
+		Store.prefs(k).edit().putString("rowFold", on).putBoolean("caps", false).commit();
+		ShadowLooper.idleMainLooper();
+		lay();
+		even("forward");
+		shot(fr, "forward");
+		at(Board.DELETE_WORD, null);
+		at(Board.LEFT, null);
 	}
 }

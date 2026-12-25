@@ -135,8 +135,8 @@ final class KeyboardView extends View {
 		style = Dress.STYLES[0],
 		wordSign = WORD_SIGNS[0];
 	/** How the keys that remove a word differ from those that remove a letter. */
-	static final String[] WORD_SIGNS = { "under", "double", "edge", "letters" },
-		WORD_SIGN_NAMES = { "« mot » sous le symbole", "Deux symboles", "Flèche jusqu’au bord", "Lettres dans le symbole" };
+	static final String[] WORD_SIGNS = { "letters", "under", "double", "edge" },
+		WORD_SIGN_NAMES = { "Lettres dans le symbole", "« mot » sous le symbole", "Deux symboles", "Flèche jusqu’au bord" };
 	private Typeface face, bold;
 	private boolean capitals, bumps, named, geared;
 	private float round, space, lines, scale, below;

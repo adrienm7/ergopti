@@ -372,7 +372,7 @@ public final class Reglages
 		entry(CENTER, set == Mode.WHOLE ? "En mode deux mains" : Center.name(prefs.getString("center" + set.key, "")));
 		entry(BAR, prefs.getBoolean("bar", true) ? "Affichée" : "Masquée");
 		entry(SIZE, "Hauteur, largeur, marges");
-		entry(THEME, THEME_NAMES[Math.max(0, Arrays.asList(THEMES).indexOf(prefs.getString("theme", THEMES[0])))]);
+		entry(THEME, Palette.THEME_NAMES[Math.max(0, Arrays.asList(Palette.THEMES).indexOf(Palette.theme(prefs)))]);
 		entry(
 			STYLE,
 			KeyboardView.LOOK_NAMES[
@@ -629,7 +629,22 @@ public final class Reglages
 			"− et + changent la largeur, les flèches déplacent. Dictée, emojis, copier, réglages ou un texte au choix : tout peut s’ajouter."
 		);
 		final String even = "even" + mode.key;
-		ui.toggle("Même largeur pour toutes", "Espace prend la place qui reste", even, true, again);
+		final Switch[] forward = new Switch[1];
+		forward[0] = ui.toggle(
+			"Suppressions vers la droite",
+			"Une lettre et un mot après le curseur, avec les flèches de l’autre côté pour garder Espace au centre",
+			Bottom.forward(prefs.getString(line, row)),
+			new Act() {
+				void run() {
+					prefs
+						.edit()
+						.putString(line, Bottom.forward(prefs.getString(line, row), forward[0].isChecked()))
+						.apply();
+					show(page);
+				}
+			}
+		);
+		ui.toggle("Même largeur pour toutes", "Espace reste au centre et prend la place libre", even, true, again);
 		LinearLayout l = new LinearLayout(this);
 		l.setOrientation(LinearLayout.VERTICAL);
 		LinearLayout card = ui.column();
@@ -852,17 +867,16 @@ public final class Reglages
 
 	// ----- Theme -----
 
-	/** The last one needs Android 12. */
-	private static final String[] THEMES = { "system", "light", "dark", "custom", "dynamic" },
-		THEME_NAMES = { "Comme le système", "Clair", "Sombre", "Mes couleurs", "Couleurs du fond d’écran" };
-
 	private void theme() {
-		int n = THEMES.length - (android.os.Build.VERSION.SDK_INT >= 31 ? 0 : 1);
-		ui.card("Couleurs");
-		ui.choice("Thème", "", "theme", Arrays.copyOf(THEMES, n), Arrays.copyOf(THEME_NAMES, n), THEMES[0], again);
-		if (!Palette.dynamic(prefs)) color("Couleur d’accent", "cHot", Palette.ACCENT);
-		ui.note("Touche ★, Entrée, touches mortes et réglages en prennent chacun une teinte.");
-		if (prefs.getString("theme", THEMES[0]).equals("custom")) {
+		ui.card("Thème");
+		themes();
+		ui.card("Accent", "Une seule couleur ; ★, Entrée, touches mortes et réglages en prennent des teintes.");
+		if (!Palette.dynamic(prefs)) {
+			accents();
+			color("Autre couleur d’accent", "cHot", picture.colors.accent);
+		}
+		ui.slider("Force de l’accent sur Entrée", " %", "vivid", Palette.VIVID, Palette.VIVID_LEAST, 100, 1);
+		if (Palette.theme(prefs).equals("custom")) {
 			ui.card("Mes couleurs", "Une palette, puis chaque couleur au besoin.");
 			presets();
 			color("Fond", "cBack", picture.colors.back);
@@ -918,6 +932,92 @@ public final class Reglages
 		ui.toggle("Symboles dans les coins", "AltGr en bas à droite, Majuscule en haut à gauche", "second", true);
 		ui.toggle("Grossir la touche appuyée", "", "bubble", true);
 		ui.toggle("Repères sous les index", "Le petit trait des claviers d’ordinateur", "bumps", false);
+	}
+
+	/** Lays views in rows of the same number of places. */
+	private void grid(List<View> all, int across, int height) {
+		LinearLayout rows = new LinearLayout(this);
+		rows.setOrientation(LinearLayout.VERTICAL);
+		rows.setPadding(0, ui.px(10), 0, ui.px(10));
+		LinearLayout r = null;
+		for (int i = 0; i < ((all.size() + across - 1) / across) * across; i++) {
+			if (i % across == 0) rows.addView((r = new LinearLayout(this)));
+			LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, height, 1);
+			p.setMargins(ui.px(4), ui.px(4), ui.px(4), ui.px(4));
+			r.addView(i < all.size() ? all.get(i) : new View(this), p);
+		}
+		ui.put(rows);
+	}
+
+	/** Every theme, drawn with its own colors. */
+	private void themes() {
+		List<View> all = new ArrayList<View>();
+		for (int i = 0; i < Palette.themes(); i++) {
+			final String id = Palette.THEMES[i];
+			Palette p = Palette.of(this, id);
+			boolean now = id.equals(Palette.theme(prefs));
+			LinearLayout tile = new LinearLayout(this);
+			tile.setOrientation(LinearLayout.VERTICAL);
+			tile.setGravity(Gravity.CENTER);
+			GradientDrawable g = Ui.shape(p.back, ui.px(14));
+			g.setStroke(ui.px(now ? 3 : 1), now ? ui.hot : ui.line);
+			tile.setBackground(g);
+			LinearLayout keys = new LinearLayout(this);
+			int[][] looks = {
+				{ p.key, p.ink },
+				{ p.pale, p.paleInk },
+				{ p.deep, Palette.WHITE },
+			};
+			String[] signs = { "a", "★", "↵" };
+			for (int k = 0; k < looks.length; k++) {
+				TextView t = ui.text(signs[k], 13, looks[k][1], false);
+				t.setGravity(Gravity.CENTER);
+				t.setBackground(Ui.shape(looks[k][0], ui.px(5)));
+				LinearLayout.LayoutParams q = new LinearLayout.LayoutParams(ui.px(20), ui.px(26));
+				q.setMargins(ui.px(2), 0, ui.px(2), 0);
+				keys.addView(t, q);
+			}
+			tile.addView(keys, new LinearLayout.LayoutParams(-2, -2));
+			TextView name = ui.text(Palette.THEME_NAMES[i], 13, p.contrastOnBack(), now);
+			name.setPadding(0, ui.px(5), 0, 0);
+			tile.addView(name, new LinearLayout.LayoutParams(-2, -2));
+			tile.setContentDescription("Thème " + Palette.THEME_NAMES[i]);
+			tile.setSelected(now);
+			tile.setOnClickListener(
+				new Act() {
+					void run() {
+						prefs.edit().putString("theme", id).remove("cHot").apply();
+						recreate();
+					}
+				}
+			);
+			all.add(tile);
+		}
+		grid(all, 3, ui.px(76));
+	}
+
+	/** The accents to try. */
+	private void accents() {
+		List<View> all = new ArrayList<View>();
+		int now = picture.colors.accent;
+		for (int i = 0; i < Palette.ACCENTS.length; i++) {
+			final int c = Palette.ACCENTS[i];
+			TextView b = ui.text(c == now ? "✓" : "", 20, Palette.ink(c), true);
+			b.setGravity(Gravity.CENTER);
+			b.setContentDescription("Accent " + Palette.ACCENT_NAMES[i]);
+			b.setSelected(c == now);
+			b.setBackground(Ui.shape(c, ui.px(24)));
+			b.setOnClickListener(
+				new Act() {
+					void run() {
+						prefs.edit().putInt("cHot", c).apply();
+						recreate();
+					}
+				}
+			);
+			all.add(b);
+		}
+		grid(all, 5, ui.px(48));
 	}
 
 	private void presets() {

@@ -6,7 +6,7 @@ import android.content.SharedPreferences;
 enum Mode {
 	NARROW("Fold", "Écran étroit", "compact", 0, 3, Bottom.COMPACT),
 	SPLIT("Open", "Deux mains", "iso", 14, 8, Bottom.ISO),
-	WHOLE("Whole", "Fusionné", "compact", 0, 8, Bottom.COMPACT);
+	WHOLE("Whole", "Fusionné", "compact", 0, 8, Bottom.WIDE);
 
 	/** What ends the names of its settings. */
 	final String key;

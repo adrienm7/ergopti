@@ -6,7 +6,9 @@ import java.util.List;
 /** The last row, as the user arranged it: « key:width » separated by commas, « | » where the open foldable cuts it. */
 final class Bottom {
 
-	static final String ISO = "alt:1.4,shift:1.6,space:3.4,|,space:2,back:1.7,word:1.5,alt:1.3,globe:1.25";
+	static final String ISO = "alt,shift,left,right,space:2,|,space:2,back,word,delete,deleteword";
+	/** One keyboard across a wide screen: what removes after the cursor on the right, the arrows on the left. */
+	static final String WIDE = "alt,shift,left,right,star,space:3,back,word,delete,deleteword,enter";
 	static final String COMPACT = "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4";
 	/** Put before a row, it gives its keys one width, Space aside. */
 	static final String EVEN = "even,";
@@ -25,14 +27,15 @@ final class Bottom {
 		},
 		{
 			"D. Grand Espace",
-			"Moins de touches, plus larges ; sans « effacer un mot »",
-			"alt:1.4,shift:1.6,star:1.2,space:4,back:1.7,enter:1.5",
+			"Deux touches de chaque côté ; sans AltGr ni « effacer un mot »",
+			"shift,star,space:4,back,enter",
 		},
 		{
-			"E. Avec les emojis",
-			"Le modèle A et la touche des emojis",
-			"alt:1.3,emoji:1,shift:1.5,star:1.2,space:2.9,back:1.6,word:1.1,enter:1.4",
+			"E. Emojis et dictée",
+			"Le modèle A, avec une touche de plus de chaque côté",
+			"alt,emoji,shift,star,space:3,back,word,voice,enter",
 		},
+		{ "F. Tout pour corriger", "Curseur à gauche, suppressions à droite ; pour un grand écran", WIDE },
 	};
 	/** A key of the user's own: « text=what it types=its label », both URL encoded. */
 	static final String TEXT = "text";
@@ -196,6 +199,38 @@ final class Bottom {
 			r.add(n);
 		}
 		return r;
+	}
+
+	private static final String[] FORWARD = { "delete", "deleteword" },
+		ARROWS = { "left", "right" };
+
+	static boolean forward(String row) {
+		for (Cell c : parse(row)) if (c.id.startsWith("delete")) return true;
+		return false;
+	}
+
+	/** Shows or hides the keys that remove after the cursor, and the arrows that balance them on the other side of Space. */
+	static String forward(String row, boolean show) {
+		List<Cell> l = parse(row);
+		for (int i = l.size() - 1; i >= 0; i--) {
+			String id = l.get(i).id;
+			if (id.startsWith("delete") || (!show && (id.equals("left") || id.equals("right")))) l.remove(i);
+		}
+		if (!show) return write(l);
+		int right = -1,
+			space = -1;
+		boolean arrows = false;
+		for (int i = 0; i < l.size(); i++) {
+			String id = l.get(i).id;
+			if (id.equals("back") || id.equals("word")) right = i + 1;
+			if (id.equals("space") && space < 0) space = i;
+			arrows |= id.equals("left") || id.equals("right");
+		}
+		if (right < 0) right = l.size();
+		for (int i = 0; i < 2; i++) l.add(right + i, new Cell(FORWARD[i], 1));
+		int left = space > 0 && l.get(space - 1).id.equals("star") ? space - 1 : Math.max(0, space);
+		if (!arrows) for (int i = 0; i < 2; i++) l.add(left + i, new Cell(ARROWS[i], 1));
+		return write(l);
 	}
 
 	/** The row with two of its keys exchanged, or null when it lacks one of them. */
