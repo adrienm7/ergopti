@@ -123,10 +123,17 @@ function load(name, options = {}) {
 		if (request === 'fs' || request === 'node:fs') return stub;
 		return real(request);
 	};
+	require_.resolve = real.resolve;
 	require_.main = options.main ? module_ : null;
 	const fakeProcess = {
 		argv: ['node', filename, ...(options.argv || [])],
 		version: process.version,
+		versions: process.versions,
+		env: process.env,
+		platform: process.platform,
+		cwd: () => ROOT,
+		stdout: { write: (text) => logs.push(String(text)) },
+		stderr: { write: (text) => errors.push(String(text)) },
 		exit: (code) => {
 			throw new ExitSignal(code);
 		}

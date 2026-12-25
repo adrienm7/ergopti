@@ -21,6 +21,7 @@ testCommittedOutputs({
 	'codegen-menu-section-header.cjs': 2,
 	'codegen-native-http-failure-stages.cjs': 3,
 	'codegen-native-theme.cjs': 2,
+	'codegen-onboarding-catalogue.cjs': 2,
 	'codegen-personal-file-descriptors.cjs': 2,
 	'codegen-personal-info-defaults.cjs': 2,
 	'codegen-prompt-builder-ahk.cjs': 1,

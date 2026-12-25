@@ -15,6 +15,7 @@ const { testCommittedOutputs } = require('../helpers/committed-outputs.cjs');
 
 testCommittedOutputs({
 	'codegen-terminators.cjs': 3,
+	'codegen-unicode-case.cjs': 2,
 	'codegen-unicode-names.cjs': 1,
 	'codegen-value-schema.cjs': 3,
 	'codegen-video-captions.cjs': 3,

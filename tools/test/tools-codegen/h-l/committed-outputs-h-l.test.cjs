@@ -24,6 +24,7 @@ testCommittedOutputs({
 	'codegen-key-names.cjs': 3,
 	'codegen-keycode-data-js.cjs': 1,
 	'codegen-keystats-queries.cjs': 2,
+	'codegen-keystats-roi-case.cjs': 2,
 	'codegen-keystats-roi-policy.cjs': 1,
 	'codegen-keystats-tokens.cjs': 3,
 	'codegen-layer-editor-data-js.cjs': 1,
