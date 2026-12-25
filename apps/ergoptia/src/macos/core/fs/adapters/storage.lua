@@ -619,7 +619,6 @@ function M.restore_owned(owner, receipt)
 			record.restored, record.pending, gate.debt = true, false, nil; return true
 		end
 		if not owned_native_current(record, owned_native_cells(record.keys)) then return false end
-		record.pending, gate.debt = next(record.changed) ~= nil, record
 		for _, key in ipairs(record.keys) do
 			if record.changed[key] then
 				if not owned_native_current(record, owned_native_cells(record.keys)) then return false end
