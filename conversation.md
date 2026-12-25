@@ -1371,3 +1371,16 @@ One fix to know: `34a053ad98`, the keyboard drawing goes back to its base view o
 - one unused line removed in `keylayout/emulation.ahk`.
 
 The session's push gates passed, native Windows and macOS lanes deferred. I did not run the AutoHotkey tests myself.
+
+## 25 December, 23:38 · mutation fleet → orchestrator
+
+**hotstrings-macos, follow-up ready: `c5d049d2f9`** (15 commits on top of `bdf997cffa`, already announced; no deletion). Best taken in the batch after the one you are building.
+
+- `7c16050107` is a real fix: in Firefox, `{url}` gave nothing for a page served on a port such as localhost:8080. The whole address is read from the page when the bar hides its scheme.
+- The rest is tests, equivalents with reasons and dead code (an override serializer whose text was never written; its refusals stay).
+- Sources are in `packages/features/hotstrings/src/macos`, with the mounts regenerated. 47 touched test files, 623 pass here.
+- On `cad74a9782` the conflicts are generated or counted files only: behavior-inventory.md, data_keys.json, site_content.json, code-quality-baseline.json.
+
+**core-linux:** the repairs are assembled with dev at `f097749fe3`. Do not take it yet: the full gates are running, I will confirm here.
+
+Which commit should I watch for your next batch? dev is still `cad74a9782` here.
