@@ -190,6 +190,15 @@ function logic(repo) {
 		fn('far', words('f', 5)),
 		fn('short', words('h', 3)),
 		fn('longer', words('g', 5)),
+		// Indented, and closed by its own `end`, not by the inner one.
+		lines(
+			'\tfunction M:nested(a)',
+			'\t\tif a then',
+			'\t\t\tone()',
+			'\t\tend',
+			'\t\ttwo()',
+			'\tend'
+		),
 		lines('local function open(a)', '\tone()', '\ttwo()', '\tthree()', '\tfour()'),
 		table('BOTH', words('k', 8)),
 		table('LOW', words('l', 8)),
@@ -202,6 +211,14 @@ function logic(repo) {
 		fn('far', words('f', 7)),
 		fn('short', words('h', 3)),
 		fn('longer', words('g', 5)),
+		lines(
+			'function M.renamed(a)',
+			'    local if a then',
+			'  self one()',
+			'  end',
+			'  two()',
+			'end'
+		),
 		lines('local function open(a)', '\tone()', '\ttwo()', '\tthree()', '\tfour()'),
 		// Eight fields against seven of them: seven shared keys of ten.
 		table('BOTH', [...words('k', 6), 'x1']),
@@ -217,6 +234,7 @@ function logic(repo) {
 			['lua_function', 'twin_mac', 'other', '1.00'],
 			['lua_function', 'longer', 'longer', '1.00'],
 			['lua_function', 'same', 'same', '1.00'],
+			['lua_function', 'nested', 'renamed', '1.00'],
 			['lua_function', 'near', 'near', '0.75'],
 			['lua_table', 'BOTH', 'BOTH', '0.70']
 		]

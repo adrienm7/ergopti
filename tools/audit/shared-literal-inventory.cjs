@@ -179,8 +179,8 @@ function luaFunctions(text) {
 		const lines = body.split('\n').filter((l) => l.trim()).length;
 		if (lines < 4) continue;
 		const norm = body
-			.replace(/\s+/g, ' ')
 			.replace(/\b(local|self)\b/g, '')
+			.replace(/\s+/g, ' ')
 			.trim();
 		const short = m[1].split(/[.:]/).pop();
 		out.push({
