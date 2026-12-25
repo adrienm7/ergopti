@@ -105,11 +105,10 @@ const ebookText = (id) => `https://www.gutenberg.org/cache/epub/${id}/pg${id}.tx
  * @throws {Error} When a marker is missing or the text is empty.
  */
 function gutenbergText(ebook) {
-	const text = ebook.replace(/^﻿/, '').replace(/\r\n/g, '\n');
+	const text = ebook.replace(/\r\n/g, '\n');
 	const start = text.indexOf(START_MARKER);
 	const end = text.indexOf(END_MARKER);
-	if (start < 0 || end < 0 || end < start)
-		throw new Error('the ebook has no START and END markers');
+	if (start < 0 || end < start) throw new Error('the ebook has no START and END markers');
 	const lines = text.slice(text.indexOf('\n', start) + 1, end).split('\n');
 	while (lines.length > 0 && lines[0].trim() === '') lines.shift();
 	while (
