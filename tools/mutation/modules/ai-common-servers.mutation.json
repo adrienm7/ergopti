@@ -6,14 +6,18 @@
 			"mutate": [
 				"{ai.package}/src/common/engine/{api,bootstrap,local_servers,ollama,runtimes}/**/*.lua"
 			],
-			"tests": ["{ergoptia.linux}/tests/unit/**/*.lua"]
+			"tests": [
+				"{ergoptia.linux}/tests/unit/**/*.lua"
+			]
 		},
 		{
 			"lane": "macos",
 			"mutate": [
 				"{ai.package}/src/common/engine/{api,bootstrap,local_servers,ollama,runtimes}/**/*.lua"
 			],
-			"tests": ["{ergoptia.macos}/tests/unit/**/*.lua"]
+			"tests": [
+				"{ergoptia.macos}/tests/unit/**/*.lua"
+			]
 		}
 	],
 	"equivalents": [
@@ -338,6 +342,48 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "A missing placeholder makes the whole form refused, so the replacement text is never read."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/ollama/install_phase.lua",
+			"source": "if type(callback) == \"function\" then pcall(callback, operation.result) end",
+			"original": "type(callback) == \"function\"",
+			"replacement": "true",
+			"reason": "Calling a value that is no function inside pcall only returns false, which is discarded."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/ollama/install_policy.lua",
+			"source": "and not value:find(\"/\", 1, true) and not value:find(\"\\0\", 1, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The searched text holds no pattern character, so the plain and pattern searches find the same place."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/ollama/install_policy.lua",
+			"source": "if type(path) ~= \"string\" or path:sub(1, 1) ~= \"/\" or path:find(\"\\0\", 1, true)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The path was just required to start with '/', so its first byte is never the searched one."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/ollama/install_policy.lua",
+			"source": "if type(path) ~= \"string\" or path:sub(1, 1) ~= \"/\" or path:find(\"\\0\", 1, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The searched text holds no pattern character, so the plain and pattern searches find the same place."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/ollama/install_policy.lua",
+			"source": "or path:find(\"//\", 1, true) then return nil end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The searched text holds no pattern character, so the plain and pattern searches find the same place."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/ollama/install_errors.lua",
+			"source": "if not class then return nil, nil, nil end",
+			"original": "not class",
+			"replacement": "false",
+			"reason": "Both presentation tables hold no entry under a missing class, so the same three absences are returned."
 		}
 	]
 }
