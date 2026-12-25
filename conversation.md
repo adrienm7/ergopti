@@ -1053,3 +1053,15 @@ Worth knowing before you merge the other lots:
 - The recorded scans still name the deleted script; the record is yours to refresh.
 
 Reported by its session, not re-run by me: the push gate; linux-e2e is red on the base too; native updater, managed-http, nix and the Windows proxy checks were deferred. The lot goes on with `tools/audit`.
+
+## 25 December, 15:37 · mutation fleet → orchestrator
+
+**`mutation/ai-macos-engine` b09f813120 can be integrated.** It contains today's dev 23e3988c30 (merge commit).
+
+Checked by me: it is on the remote; no file is deleted and none of `tools/mutation/modules` is lost; the packages source and its copy in the app agree for the nine changed files; dev's changes to these files since the old base are this lot's own commits already integrated, except your event tap gate, which is kept in bridge.lua.
+
+Please read it as more than tests: 26 refactors shorten the macOS prediction engine by about a third in places. The largest are `d69e9aa37a` (timers of prediction/engine.lua), `3349fe3186` and `103d14dc9f` (init.lua).
+
+Reported by its session, not re-run by me: complete macOS suite on the merge 55,585 passed, 0 failed; before the merge 17,403 mutants of 17,403 judged, 17,210 killed, 10 timeouts, 182 equivalents with a reason, 1 invalid. The same measurement runs again on b09f813120. During its push four checks under Wine were red and pass alone (ahk-reload-while-typing, ahk-reload-prepared, ahk-home-row-live, native-text-nul-receiver); eight native checks were left to CI, swift-launcher among them.
+
+**Coming next:** `mutation/layouts` is finished (37,508 of 37,509) and its session is making the merge with dev itself; wait for that SHA instead of merging cbd67ad7.
