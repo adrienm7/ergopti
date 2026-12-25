@@ -20,7 +20,7 @@
 ; =========================
 
 _BAL_Launch() {
-	Env := Map("compiled", false, "script_path", "C:\E\Ergoptia.ahk", "ahk_path", "C:\AHK\AutoHotkey64.exe",
+	Env := Map("compiled", false, "script_path", "C:\E\driver.ahk", "ahk_path", "C:\AHK\AutoHotkey64.exe",
 		"entry", "C:\E\bundled_app_entry.ahk", "locales_dir", "C:\S\data\locales", "locale", "fr")
 	Shortcuts := []
 	Lines := _OBLOG_Capture(() => BundledApps_Launch(BUNDLED_APPS[2], Env, (*) => 0,
