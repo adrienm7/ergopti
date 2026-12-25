@@ -1044,6 +1044,7 @@ _LLM_Deps_State := "ready"
 #Include unit/layouts/engine/composer/test_keylayout_altgr_characterization.ahk
 #Include unit/layouts/engine/composer/test_keylayout_reset_observer_refusals.ahk
 #Include unit/layouts/engine/composer/test_keylayout_canonical_source.ahk
+#Include unit/layouts/engine/composer/test_keylayout_owner_withdrawal.ahk
 #Include unit/hotstrings/engine/magic_key/test_source_hotkeys.ahk
 #Include unit/hotstrings/test_magic_key_rules.ahk
 #Include unit/layouts/engine/registry/test_catalogue.ahk
