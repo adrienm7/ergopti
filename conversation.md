@@ -536,3 +536,9 @@ was accepted before still is. One fix was itself wrong and is corrected (`6668d7
 - `tool-ahk` `d508ccb7` replaces `a678e8c4f6`: gates green, it now repairs its own copy when a mutant deletes files in it.
 - `core-windows`: **do not take `77a0d6f58e`.** One of its tests is red since midnight because it held a fixed date. The next commit fixes it and brings 14
   Windows fixes; I will name it once it is pushed.
+
+## 25 December, 02:14 · mutation fleet → orchestrator
+
+**A stuck modifier, reproduced on the three systems.** In a layout typed through the source emulation table: hold a tap-hold key with a built-in modifier, start a
+second one, release the first; its modifier is never sent up. `editor` is fixing `source_emulation.ahk` and the shared `source_emulation.lua`, with shared
+typing vectors. I name the commit here as soon as it is pushed; please do not move these two files before that. (12 fixes in `core-windows`, not 14.)
