@@ -244,6 +244,32 @@ function M.install(R, ctx)
 		logger.error(tag, "The Ergopti Studio layout store is unusable: %s.", detail)
 	end)
 
+	--- The layout sources saved from the layout editor, for its « Start from »
+	--- panel: their list, or the text of one.
+	--- @param payload table { filename = the source to read, nil for the list }
+	--- @param on_done function on_done(true, { sources = { { file, name } } } or
+	---   { filename, text }) or on_done(false, code, detail)
+	--- @param deps table|nil
+	--- @return boolean dispatched
+	function R.source_saved(payload, on_done, deps)
+		return with_source(deps, function(operations)
+			if payload.filename ~= nil then
+				local text, detail = operations.saved_text(payload.filename)
+				if text == nil then
+					logger.error(tag, "The saved layout source cannot be opened: %s.", detail)
+					return on_done(false, operations.saved_failure, detail)
+				end
+				return on_done(true, { filename = payload.filename, text = text })
+			end
+			-- An unreadable folder raises, logged by the store.
+			local listed, entries = pcall(operations.saved, nil)
+			if not listed then return on_done(false, operations.saved_failure, tostring(entries)) end
+			local sources = {}
+			for index, entry in ipairs(entries) do sources[index] = { file = entry.file, name = entry.name } end
+			on_done(true, { sources = sources })
+		end, function(detail) on_done(false, R.FAILURE_WRITE, detail) end)
+	end
+
 	--- Reads the text of a built-in corpus for Ergopti Studio, from the cache
 	--- folder or downloaded from this repository on the registry's branch
 	--- (layouts/engine/composer/studio_corpus_text.lua). The driver's deps carry

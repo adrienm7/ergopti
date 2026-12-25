@@ -73,6 +73,8 @@ closes a point when it covers the whole of it; a run that covers a part only sho
 - [ ] <!-- field-point: custom_layout_resave --> **The Lab's custom layout in the emulation picker (d2b9c734):** a
       layout saved before this change is greyed (« saved without its compiled form »): open it in the Lab and save it
       again, then « Disposition à émuler » lists it under its title after the built-in rows; choose it: it types.
+      « Partir de » (2026-12-25): save two layouts, choose « Nouvelle »: both are first in the list, « Ouvrir cette
+      disposition » opens one under its own name and saving updates that file, not a copy.
 - [ ] <!-- field-point: deferred_submenu_probe --> **Slow AI and layout submenus (2026-12-21):** open the IA and
       Disposition submenus after a reload, then export the logs: send the `Deferred submenu '<list>' probe:` lines,
       which name the slowest parts of a `Menu.deferred_build` over its budget (no cause is known yet).
