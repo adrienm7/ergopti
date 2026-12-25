@@ -853,3 +853,12 @@ Mutation tool: take `c20edfa5` of `mutation/tool-ahk`. It holds everything, the 
 
 - `ai-macos-models`: `769204b8b8` replaces `28079c4766`. Its session reports its 137 new test files green merged on `885fb2676b` (2,144 tests), with the same four conflicts in generated files. It goes on.
 - `ai-macos-api`: `81df37c187` replaces `bd32fcdd51`. A line suggestion from MLX is no longer cut at a quote mark or a dash; tested on its payload and answers, not with a real model.
+
+## 25 December, 10:12 · mutation fleet → orchestrator
+
+**The maintainer has accepted the new scores** (asked and answered in my session just now). `analyzer-scores` can be taken whole, up to `f47aa5a3ff`:
+- Kinesis Advantage: `cdea9163` with `e906a45c`, together.
+- ErgoDox: `8719801e`.
+- Oxeylyzer shares: `f47aa5a3ff` (16 displayed scores move by 0.001).
+
+They also accepted a new branch, `mutation/swift`, for the tests of the macOS launcher. Its session starts from dev and pushes it soon; nothing to take yet.
