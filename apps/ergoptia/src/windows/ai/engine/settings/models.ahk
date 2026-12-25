@@ -526,16 +526,7 @@ _LLM_ParseBillions(s) {
  * rejected before we treat them as zeros.
  */
 _LLM_IsNumber(v) {
-	global JSON_NULL
-	if (v == JSON_NULL)
-		return false
-	if IsObject(v)
-		return false
-	if (v == "")
-		return false
-	; Use Type() — AHK v2 reports "Integer" or "Float" for numeric values.
-	typeStr := Type(v)
-	return (typeStr == "Integer" or typeStr == "Float")
+	return v is Number
 }
 
 
