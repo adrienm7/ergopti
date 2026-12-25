@@ -22,6 +22,8 @@
  *
  * 4. --check-changed checks only the files verify-change names in
  *    VERIFY_CHANGE_SCOPE, so a pre-push run does not re-read the whole tree.
+ * 5. Every command takes its checkout and its Ruff command from a context, so
+ *    the tests run it on planted trees.
  * USAGE:  node tools/lint/format.cjs --check | --check-changed | --write | --staged | --ruff-version
  * ==============================================================================
  */
@@ -37,6 +39,11 @@ const ROOT = path.resolve(__dirname, '..', '..');
 
 // Ruff release whose output the repository is formatted with
 const RUFF_VERSION = '0.15.8';
+
+/** The checkout, the Ruff command and the environment of a run. */
+const CONTEXT = Object.freeze({ root: ROOT, ruff: ['ruff'], env: process.env });
+// The tracked paths of the repository do not fit the default 1 MiB.
+const LISTING_BYTES = 64 * 1024 * 1024;
 
 // Extensions Prettier formats in this repository
 const PRETTIER_EXTENSIONS = new Set([
@@ -64,27 +71,23 @@ function prettierBin() {
 	return require.resolve('prettier/bin/prettier.cjs');
 }
 
-function run(command, args, options = {}) {
-	const result = spawnSync(command, args, { cwd: ROOT, stdio: 'inherit', ...options });
+function run(command, args, root) {
+	const result = spawnSync(command, args, { cwd: root, stdio: 'inherit' });
 	if (result.error) throw new Error(`${command} could not run: ${result.error.message}`);
 	return result.status;
 }
 
-function git(args) {
-	const result = spawnSync('git', args, {
-		cwd: ROOT,
-		encoding: 'utf8',
-		maxBuffer: 64 * 1024 * 1024
-	});
-	if (result.error || result.status !== 0) {
-		throw new Error(`git ${args.join(' ')} failed: ${(result.stderr || '').trim()}`);
-	}
-	return result.stdout;
+/** The NUL-terminated paths a Git command lists. */
+function gitList(args, root) {
+	const result = spawnSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: LISTING_BYTES });
+	if (result.status !== 0)
+		throw new Error(`git ${args.join(' ')} failed: ${result.stderr?.trim()}`);
+	return result.stdout.split('\0').slice(0, -1);
 }
 
-/** Fails unless the Ruff on PATH is the pinned release. */
-function requireRuff() {
-	const probe = spawnSync('ruff', ['--version'], { encoding: 'utf8' });
+/** Fails unless the Ruff command is the pinned release. */
+function requireRuff([command, ...before]) {
+	const probe = spawnSync(command, [...before, '--version'], { encoding: 'utf8' });
 	if (probe.error) {
 		throw new Error(
 			`Ruff is not installed. Install the pinned release: pip install ruff==${RUFF_VERSION} (or uv tool install ruff@${RUFF_VERSION}).`
@@ -98,8 +101,8 @@ function requireRuff() {
 	}
 }
 
-function prettier(args) {
-	return run(process.execPath, [prettierBin(), ...args]);
+function prettier(args, root) {
+	return run(process.execPath, [prettierBin(), ...args], root);
 }
 
 /**
@@ -107,8 +110,8 @@ function prettier(args) {
  * Node itself: on Windows the node_modules/.bin shim is a .cmd file, which
  * Node refuses to spawn without a shell. Throws when Prettier fails.
  */
-function prettierWrite(paths) {
-	const status = prettier(['--write', '--log-level', 'warn', '--', ...paths]);
+function prettierWrite(paths, root = ROOT) {
+	const status = prettier(['--write', '--log-level', 'warn', '--', ...paths], root);
 	if (status !== 0)
 		throw new Error(`prettier --write failed (status ${status}) on ${paths.join(', ')}`);
 }
@@ -140,14 +143,13 @@ const PRETTIER_BYTE_COST = {
 const byName = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 
 /** Lists one directory's entries Prettier's expansion of '.' would enter. */
-function prettierEntries(relative) {
+function prettierEntries(root, relative) {
 	return fs
-		.readdirSync(path.join(ROOT, relative), { withFileTypes: true })
+		.readdirSync(path.join(root, relative), { withFileTypes: true })
 		.filter(
+			// A symbolic link is neither: Prettier does not follow one.
 			(entry) =>
-				(entry.isFile() || entry.isDirectory()) &&
-				!entry.isSymbolicLink() &&
-				!PRETTIER_SKIPPED_DIRECTORIES.has(entry.name)
+				(entry.isFile() || entry.isDirectory()) && !PRETTIER_SKIPPED_DIRECTORIES.has(entry.name)
 		)
 		.map((entry) => ({
 			path: relative === '.' ? entry.name : `${relative}/${entry.name}`,
@@ -163,13 +165,13 @@ function prettierEntries(relative) {
  * becomes one worker's whole load. The work is the cost-weighted size of
  * the tracked files Prettier owns; it only balances groups, never selects files.
  */
-function prettierGroups(count) {
+function prettierGroups(count, { root = ROOT } = {}) {
 	const work = new Map();
-	for (const file of git(['ls-files', '-z']).split('\0')) {
-		if (!file || !PRETTIER_EXTENSIONS.has(path.extname(file))) continue;
+	for (const file of gitList(['ls-files', '-z'], root)) {
+		if (!PRETTIER_EXTENSIONS.has(path.extname(file))) continue;
 		// A tracked file deleted in the working tree is no work for Prettier.
 		const size =
-			(fs.statSync(path.join(ROOT, file), { throwIfNoEntry: false })?.size ?? 0) *
+			(fs.statSync(path.join(root, file), { throwIfNoEntry: false })?.size ?? 0) *
 			PRETTIER_BYTE_COST[path.extname(file)];
 		const parts = file.split('/');
 		for (let depth = 1; depth <= parts.length; depth++) {
@@ -182,11 +184,11 @@ function prettierGroups(count) {
 		.reduce((sum, key) => sum + work.get(key), 0);
 	const limit = total / (count * 8);
 	const units = [];
-	const pending = prettierEntries('.');
+	const pending = prettierEntries(root, '.');
 	while (pending.length > 0) {
 		const entry = pending.shift();
 		if (entry.directory && (work.get(entry.path) ?? 0) > limit)
-			pending.push(...prettierEntries(entry.path));
+			pending.push(...prettierEntries(root, entry.path));
 		else units.push(entry.path);
 	}
 	const groups = Array.from({ length: Math.min(count, units.length) }, () => ({
@@ -208,9 +210,9 @@ function prettierGroups(count) {
  * printed group by group in a fixed order, so a failure reads the same on
  * every run; the status is non-zero when any group reports a difference.
  */
-async function prettierTree(mode) {
-	const workers = Math.max(1, Math.min(MAX_PRETTIER_WORKERS, os.availableParallelism()));
-	const groups = prettierGroups(workers);
+async function prettierTree(mode, { root = ROOT } = {}) {
+	const workers = Math.min(MAX_PRETTIER_WORKERS, os.availableParallelism());
+	const groups = prettierGroups(workers, { root });
 	if (groups.length === 0) throw new Error('found no path for Prettier to check');
 	const bin = prettierBin();
 	const results = await Promise.all(
@@ -231,7 +233,7 @@ async function prettierTree(mode) {
 							'--',
 							...units
 						],
-						{ cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe'] }
+						{ cwd: root, stdio: ['ignore', 'pipe', 'pipe'] }
 					);
 					const output = [];
 					child.stdout.on('data', (chunk) => output.push(['stdout', chunk]));
@@ -252,15 +254,16 @@ async function prettierTree(mode) {
 	return failed ? 1 : 0;
 }
 
-function ruff(args) {
-	requireRuff();
-	return run('ruff', args);
+function ruff(args, { root, ruff: command }) {
+	requireRuff(command);
+	const [program, ...before] = command;
+	return run(program, [...before, ...args], root);
 }
 
 /** Formats the whole tree, or only checks it. */
-async function all(check) {
-	const prettierStatus = await prettierTree(check ? '--check' : '--write');
-	const ruffStatus = ruff(check ? ['format', '--check', '.'] : ['format', '.']);
+async function all(check, context) {
+	const prettierStatus = await prettierTree(check ? '--check' : '--write', context);
+	const ruffStatus = ruff(check ? ['format', '--check', '.'] : ['format', '.'], context);
 	if (prettierStatus !== 0 || ruffStatus !== 0) {
 		console.error(
 			check ? 'Formatting differs: run npm run format.' : 'Formatting failed (see above).'
@@ -275,29 +278,34 @@ async function all(check) {
  * (VERIFY_CHANGE_SCOPE, NUL-terminated paths); deleted files are skipped.
  * @returns {number} Exit status.
  */
-function changed() {
-	const scope = process.env.VERIFY_CHANGE_SCOPE;
+function changed(context) {
+	const scope = context.env.VERIFY_CHANGE_SCOPE;
 	if (!scope) throw new Error('--check-changed requires VERIFY_CHANGE_SCOPE, set by verify-change');
 	const listed = fs
 		.readFileSync(scope, 'utf8')
 		.split('\0')
-		.filter((file) => file && fs.existsSync(path.join(ROOT, file)));
+		.filter((file) => file && fs.existsSync(path.join(context.root, file)));
 	const pretty = listed.filter((file) => PRETTIER_EXTENSIONS.has(path.extname(file)));
 	const python = listed.filter((file) => path.extname(file) === '.py');
 	const prettierStatus =
 		pretty.length === 0
 			? 0
-			: prettier([
-					'--check',
-					'--log-level',
-					'warn',
-					'--ignore-unknown',
-					'--no-error-on-unmatched-pattern',
-					'--',
-					...pretty
-				]);
+			: prettier(
+					[
+						'--check',
+						'--log-level',
+						'warn',
+						'--ignore-unknown',
+						'--no-error-on-unmatched-pattern',
+						'--',
+						...pretty
+					],
+					context.root
+				);
 	const ruffStatus =
-		python.length === 0 ? 0 : ruff(['format', '--check', '--force-exclude', '--', ...python]);
+		python.length === 0
+			? 0
+			: ruff(['format', '--check', '--force-exclude', '--', ...python], context);
 	console.log(
 		`[format] checked ${pretty.length} Prettier and ${python.length} Ruff file(s) of this change.`
 	);
@@ -309,20 +317,18 @@ function changed() {
 }
 
 /** Formats the staged files the formatters own and stages the result. */
-function staged() {
-	const listed = git(['diff', '--cached', '--name-only', '-z', '--diff-filter=ACMR', '--'])
-		.split('\0')
-		.filter(Boolean);
+function staged(context) {
+	const { root } = context;
+	const listed = gitList(
+		['diff', '--cached', '--name-only', '-z', '--diff-filter=ACMR', '--'],
+		root
+	);
 	const pretty = listed.filter((file) => PRETTIER_EXTENSIONS.has(path.extname(file)));
 	const python = listed.filter((file) => path.extname(file) === '.py');
 	const owned = [...pretty, ...python];
 	if (owned.length === 0) return 0;
 
-	const unstaged = new Set(
-		git(['diff', '--name-only', '-z', '--', ...owned])
-			.split('\0')
-			.filter(Boolean)
-	);
+	const unstaged = new Set(gitList(['diff', '--name-only', '-z', '--', ...owned], root));
 	const partial = owned.filter((file) => unstaged.has(file));
 	if (partial.length > 0) {
 		console.error(
@@ -335,27 +341,38 @@ function staged() {
 
 	if (
 		pretty.length > 0 &&
-		prettier(['--write', '--log-level', 'warn', '--ignore-unknown', '--', ...pretty]) !== 0
+		prettier(['--write', '--log-level', 'warn', '--ignore-unknown', '--', ...pretty], root) !== 0
 	) {
 		return 1;
 	}
-	if (python.length > 0 && ruff(['format', '--force-exclude', '--quiet', '--', ...python]) !== 0) {
+	if (
+		python.length > 0 &&
+		ruff(['format', '--force-exclude', '--quiet', '--', ...python], context) !== 0
+	) {
 		return 1;
 	}
-	git(['add', '--', ...owned]);
+	gitList(['add', '--', ...owned], root);
 	return 0;
 }
 
-function main(args) {
+/**
+ * Runs one command.
+ * @param {string[]} args The command line.
+ * @param {{root?: string, ruff?: string[], env?: object}} [input] The checkout, the Ruff command
+ *   and the environment; this repository's by default.
+ * @returns {number|Promise<number>} The exit status.
+ */
+function main(args, input = {}) {
+	const context = { ...CONTEXT, ...input };
 	switch (args.join(' ')) {
 		case '--check':
-			return all(true);
+			return all(true, context);
 		case '--write':
-			return all(false);
+			return all(false, context);
 		case '--staged':
-			return staged();
+			return staged(context);
 		case '--check-changed':
-			return changed();
+			return changed(context);
 		case '--ruff-version':
 			process.stdout.write(`${RUFF_VERSION}\n`);
 			return 0;
@@ -381,4 +398,11 @@ if (require.main === module) {
 		);
 }
 
-module.exports = { RUFF_VERSION, PRETTIER_EXTENSIONS, prettierGroups, prettierTree, prettierWrite };
+module.exports = {
+	RUFF_VERSION,
+	PRETTIER_EXTENSIONS,
+	main,
+	prettierGroups,
+	prettierTree,
+	prettierWrite
+};
