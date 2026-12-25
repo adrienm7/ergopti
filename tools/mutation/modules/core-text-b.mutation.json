@@ -22,5 +22,76 @@
 			"tests": ["{ergoptia.linux}/tests/unit/core/text/**/test_*_contracts.lua"]
 		}
 	],
-	"equivalents": []
+	"equivalents": [
+		{
+			"file": "{ergoptia.shared}/core/text/engine/number_policy.lua",
+			"source": "for precision = 15, 16 do",
+			"original": "16",
+			"replacement": "17",
+			"reason": "The extra round formats with 17 digits, which always read back as the same number: it returns the text the last line returns."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/toml_codec/basic_string.lua",
+			"source": "local NEEDS_PASS_SINGLE_LINE = pattern_class(1, \"-\", 8, 10, \"-\", 31, 127, 92, 34)",
+			"original": "8",
+			"replacement": "9",
+			"reason": "The class only decides whether the decoding pass runs. A tab then runs it, and the pass copies a tab as it is."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/toml_codec/basic_string.lua",
+			"source": "local NEEDS_PASS_SINGLE_LINE = pattern_class(1, \"-\", 8, 10, \"-\", 31, 127, 92, 34)",
+			"original": "31",
+			"replacement": "32",
+			"reason": "The class only decides whether the decoding pass runs. A space then runs it, and the pass copies a space as it is."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/toml_codec/basic_string.lua",
+			"source": "local NEEDS_PASS_MULTILINE = pattern_class(1, \"-\", 8, 11, \"-\", 31, 127, 92)",
+			"original": "8",
+			"replacement": "9",
+			"reason": "The class only decides whether the decoding pass runs. A tab then runs it, and the pass copies a tab as it is."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/toml_codec/basic_string.lua",
+			"source": "local NEEDS_PASS_MULTILINE = pattern_class(1, \"-\", 8, 11, \"-\", 31, 127, 92)",
+			"original": "31",
+			"replacement": "32",
+			"reason": "The class only decides whether the decoding pass runs. A space then runs it, and the pass copies a space as it is."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/toml_codec/basic_string.lua",
+			"source": "and not value:find(NUL, 1, true) then",
+			"original": "true",
+			"replacement": "false",
+			"reason": "NUL is no pattern character: as a pattern it matches the same byte, or everything on LuaJIT, where the decoding pass then gives the same text."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/toml_codec/key_path.lua",
+			"source": "index = text:find(\"[^ \\t]\", index) or (#text + 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Every index past the end of the text reads as the empty string and ends each loop, so one or two past the end cannot be told apart."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/toml_codec/key_path.lua",
+			"source": "index = text:find(canonical and \"[^A-Za-z0-9_:%-]\" or \"[^A-Za-z0-9_%-]\", index) or (#text + 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Every index past the end of the text reads as the empty string and ends each loop, so one or two past the end cannot be told apart."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/toml_codec/line_edits.lua",
+			"source": "if record.last < start then held = record.last end",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The start is the line of a header, and no assignment ends on a header line, so the two are never equal."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/unicode_case/init.lua",
+			"source": "for index = #characters, 1, -1 do",
+			"original": "1",
+			"replacement": "2",
+			"reason": "What follows the first character is only read for a sigma that has a cased character before it, which the first character never has."
+		}
+	]
 }
