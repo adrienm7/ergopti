@@ -441,7 +441,7 @@ _TooltipNotifySurfacePresented(Items, SurfaceToken) {
 ; (not the struck-through alternates) and a finished prediction's selected
 ; line (not the streaming partials). A re-render of the same text within
 ; [ui] tooltip_announce_repeat_ms is not said again. Decided by the agent on 2026-11-17, to review by the maintainer: the
-; screen reader's own running flag is the opt-in, with no Ergopti+ setting.
+; screen reader's own running flag is the opt-in, with no Ergoptia setting.
 global _TooltipLastAnnouncement := ""
 global _TooltipLastAnnouncementTick := 0
 

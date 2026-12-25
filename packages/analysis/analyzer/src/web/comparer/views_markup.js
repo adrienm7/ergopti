@@ -14,18 +14,18 @@
 window.LAYOUT_ANALYSIS_VIEWS = (function () {
 	'use strict';
 
-	return `	<section class="page-view subject-blue" id="view_overview" data-tab="ranking" aria-labelledby="answer_title">
-		<section class="page-card la-leaders-box" aria-labelledby="la-leaders-label">
+	return `	<section role="region" class="page-view subject-blue" id="view_overview" data-tab="ranking" aria-labelledby="answer_title">
+		<section role="region" class="page-card la-leaders-box" aria-labelledby="la-leaders-label">
 			<h3 id="la-leaders-label" data-i18n="layout_analysis.leaders.title"></h3>
 			<dl id="la-leaders" class="la-leaders"></dl>
 		</section>
-		<section class="page-card" aria-labelledby="la-chart-label">
+		<section role="region" class="page-card" aria-labelledby="la-chart-label">
 			<h3 id="la-chart-label" data-i18n="layout_analysis.chart.title"></h3>
 			<p class="la-muted" data-i18n="layout_analysis.chart.caption"></p>
 			<table id="la-chart" class="la-chart la-bars" role="table" aria-labelledby="la-chart-label"></table>
 		</section>
 	</section>
-	<section class="page-view subject-blue" id="view_table" data-tab="ranking" aria-labelledby="answer_title" hidden>
+	<section role="region" class="page-view subject-blue" id="view_table" data-tab="ranking" aria-labelledby="answer_title" hidden>
 		<section class="page-card">
 			<h3 id="la-ranking-label" data-i18n="layout_analysis.ranking.title"></h3>
 			<details id="la-table-options" class="la-table-options">
@@ -50,12 +50,12 @@ window.LAYOUT_ANALYSIS_VIEWS = (function () {
 				</button>
 			</div>
 			<p id="la-table-csv-status" class="la-muted" role="status"></p>
-			<section class="la-table-wrap" tabindex="0" aria-labelledby="la-ranking-label">
+			<section role="region" class="la-table-wrap" tabindex="0" aria-labelledby="la-ranking-label">
 				<table id="la-table" class="la-table"></table>
 			</section>
 		</section>
 	</section>
-	<section class="page-view subject-blue" id="view_pareto" data-tab="ranking" aria-labelledby="answer_title" hidden>
+	<section role="region" class="page-view subject-blue" id="view_pareto" data-tab="ranking" aria-labelledby="answer_title" hidden>
 		<p class="la-muted la-tab-intro page-wide" data-i18n="layout_analysis.pareto.intro"></p>
 		<p class="la-heat-controls page-wide">
 			<label class="la-filter-field" data-i18n-text="layout_analysis.pareto.x">
@@ -69,7 +69,7 @@ window.LAYOUT_ANALYSIS_VIEWS = (function () {
 			</label>
 		</p>
 		<p id="la-pareto-summary" class="la-muted page-wide"></p>
-		<section class="page-card" aria-labelledby="la-pareto-chart-label">
+		<section role="region" class="page-card" aria-labelledby="la-pareto-chart-label">
 			<h3 id="la-pareto-chart-label" data-i18n="layout_analysis.pareto.chart"></h3>
 			<ul class="la-legend">
 				<li data-i18n-text="layout_analysis.pareto.legend_front"><span class="la-swatch la-swatch-cat-1" aria-hidden="true"></span></li>
@@ -79,27 +79,27 @@ window.LAYOUT_ANALYSIS_VIEWS = (function () {
 			</ul>
 			<figure id="la-pareto-chart" class="la-pareto-chart"></figure>
 		</section>
-		<section class="page-card" aria-labelledby="la-pareto-spread-label">
+		<section role="region" class="page-card" aria-labelledby="la-pareto-spread-label">
 			<h3 id="la-pareto-spread-label"></h3>
 			<p id="la-pareto-spread-text" class="la-muted"></p>
 			<figure id="la-pareto-spread" class="la-pareto-chart"></figure>
 			<p id="la-pareto-quantiles-note" class="la-muted" data-i18n="layout_analysis.pareto.quantiles_note"></p>
 			<h4 id="la-pareto-quantiles-label"></h4>
-			<section class="la-table-wrap" tabindex="0" aria-labelledby="la-pareto-quantiles-label">
+			<section role="region" class="la-table-wrap" tabindex="0" aria-labelledby="la-pareto-quantiles-label">
 				<table id="la-pareto-quantiles" class="la-table"></table>
 			</section>
 		</section>
 		<section class="page-card">
 			<h3 id="la-pareto-table-label" data-i18n="layout_analysis.pareto.table"></h3>
-			<section class="la-table-wrap" tabindex="0" aria-labelledby="la-pareto-table-label">
+			<section role="region" class="la-table-wrap" tabindex="0" aria-labelledby="la-pareto-table-label">
 				<table id="la-pareto-table" class="la-table" data-words="5"></table>
 			</section>
 		</section>
 	</section>
-	<section class="page-view subject-blue" id="view_analysers" data-tab="ranking" aria-labelledby="answer_title" hidden>
+	<section role="region" class="page-view subject-blue" id="view_analysers" data-tab="ranking" aria-labelledby="answer_title" hidden>
 		<section id="la-analysers" class="page-card" hidden></section>
 	</section>
-	<section class="page-view subject-yellow" id="view_details" data-tab="layout" aria-labelledby="answer_title" hidden>
+	<section role="region" class="page-view subject-yellow" id="view_details" data-tab="layout" aria-labelledby="answer_title" hidden>
 		<header class="page-card la-details">
 			<h3 id="la-details-title"></h3>
 			<p class="la-muted">
@@ -126,7 +126,7 @@ window.LAYOUT_ANALYSIS_VIEWS = (function () {
 			<p id="la-heat-legend" class="la-heat-legend"></p>
 			<details id="la-heat-table-box" class="la-section">
 				<summary id="la-heat-table-name" data-i18n="layout_analysis.heat.table"></summary>
-				<section class="la-table-wrap" tabindex="0" aria-labelledby="la-heat-table-name">
+				<section role="region" class="la-table-wrap" tabindex="0" aria-labelledby="la-heat-table-name">
 					<table id="la-heat-table" class="la-table"></table>
 				</section>
 			</details>
@@ -141,7 +141,7 @@ window.LAYOUT_ANALYSIS_VIEWS = (function () {
 			<table id="la-standing" class="la-bars" aria-labelledby="la-standing-label" role="table"></table>
 		</section>
 	</section>
-	<section class="page-view subject-yellow" id="view_load" data-tab="layout" aria-labelledby="answer_title" hidden>
+	<section role="region" class="page-view subject-yellow" id="view_load" data-tab="layout" aria-labelledby="answer_title" hidden>
 		<section class="page-card is-half la-detail-loads">
 		<h3 id="la-fingers-label" data-i18n="layout_analysis.details.fingers"></h3>
 		<p class="la-muted" data-i18n="layout_analysis.details.fingers_caption"></p>
@@ -159,8 +159,8 @@ window.LAYOUT_ANALYSIS_VIEWS = (function () {
 			<table id="la-travel" class="la-bars" aria-labelledby="la-travel-label" role="table"></table>
 		</section>
 	</section>
-	<section class="page-view subject-yellow" id="view_chains" data-tab="layout" aria-labelledby="answer_title" hidden>
-		<section class="page-card" aria-labelledby="la-ngrams-label">
+	<section role="region" class="page-view subject-yellow" id="view_chains" data-tab="layout" aria-labelledby="answer_title" hidden>
+		<section role="region" class="page-card" aria-labelledby="la-ngrams-label">
 			<h3 id="la-ngrams-label" data-i18n="layout_analysis.ngrams.title"></h3>
 			<p id="la-ngrams-caption" class="la-muted"></p>
 			<div class="la-ngrams-view">
@@ -173,7 +173,7 @@ window.LAYOUT_ANALYSIS_VIEWS = (function () {
 			<p class="la-muted" data-i18n="layout_analysis.worst.caption"></p>
 			<label for="la-worst-event" data-i18n="layout_analysis.worst.event"></label>
 			<select id="la-worst-event"></select>
-			<section class="la-table-wrap" tabindex="0" aria-labelledby="la-worst-name">
+			<section role="region" class="la-table-wrap" tabindex="0" aria-labelledby="la-worst-name">
 				<table id="la-worst" class="la-table"></table>
 			</section>
 		</section>
@@ -192,12 +192,12 @@ window.LAYOUT_ANALYSIS_VIEWS = (function () {
 			</p>
 			<p id="la-movement-rank-note" class="la-muted" data-i18n="layout_analysis.movement.rank_note"></p>
 			<p id="la-movement-rank-status" class="la-muted" role="status"></p>
-			<section class="la-table-wrap" tabindex="0" aria-labelledby="la-movement-name">
+			<section role="region" class="la-table-wrap" tabindex="0" aria-labelledby="la-movement-name">
 				<table id="la-movement" class="la-table"></table>
 			</section>
 			<h4 id="la-rhythm-name" data-i18n="layout_analysis.movement.rhythm_title"></h4>
 			<p class="la-muted" data-i18n="layout_analysis.movement.rhythm_caption"></p>
-			<section class="la-table-wrap" tabindex="0" aria-labelledby="la-rhythm-name">
+			<section role="region" class="la-table-wrap" tabindex="0" aria-labelledby="la-rhythm-name">
 				<table id="la-rhythm" class="la-table"></table>
 			</section>
 		</section>
@@ -207,17 +207,17 @@ window.LAYOUT_ANALYSIS_VIEWS = (function () {
 			<label for="la-matrix-by" data-i18n="layout_analysis.matrix.by"></label>
 			<select id="la-matrix-by"></select>
 			<p id="la-matrix-legend" class="la-heat-legend"></p>
-			<section class="la-matrix-wrap" tabindex="0" aria-labelledby="la-matrix-caption">
+			<section role="region" class="la-matrix-wrap" tabindex="0" aria-labelledby="la-matrix-caption">
 				<table id="la-matrix" class="la-matrix"></table>
 			</section>
 			<h4 id="la-matrix-pairs-name" data-i18n="layout_analysis.matrix.table"></h4>
 			<p id="la-matrix-count" class="la-muted"></p>
-			<section class="la-table-wrap" tabindex="0" aria-labelledby="la-matrix-pairs-name">
+			<section role="region" class="la-table-wrap" tabindex="0" aria-labelledby="la-matrix-pairs-name">
 				<table id="la-matrix-pairs" class="la-table" data-words="2 5"></table>
 			</section>
 		</section>
 	</section>
-	<section class="page-view subject-yellow" id="view_trace" data-tab="layout" aria-labelledby="answer_title" hidden>
+	<section role="region" class="page-view subject-yellow" id="view_trace" data-tab="layout" aria-labelledby="answer_title" hidden>
 		<section class="page-card">
 			<h3 data-i18n="layout_analysis.words.title"></h3>
 			<p class="la-muted" data-i18n="layout_analysis.words.caption"></p>
@@ -227,7 +227,7 @@ window.LAYOUT_ANALYSIS_VIEWS = (function () {
 				<h4 id="la-words-bins-label" data-i18n="layout_analysis.words.distribution"></h4>
 				<table id="la-words-bins" class="la-bars" aria-labelledby="la-words-bins-label" role="table"></table>
 				<h4 id="la-words-name" data-i18n="layout_analysis.words.hardest"></h4>
-				<section class="la-table-wrap" tabindex="0" aria-labelledby="la-words-name">
+				<section role="region" class="la-table-wrap" tabindex="0" aria-labelledby="la-words-name">
 					<table id="la-words" class="la-table" data-words="4"></table>
 				</section>
 			</section>
@@ -242,7 +242,7 @@ window.LAYOUT_ANALYSIS_VIEWS = (function () {
 			<div id="la-trace-out"></div>
 		</section>
 	</section>
-	<section class="page-view subject-yellow" id="view_typing" data-tab="layout" aria-labelledby="answer_title" hidden>
+	<section role="region" class="page-view subject-yellow" id="view_typing" data-tab="layout" aria-labelledby="answer_title" hidden>
 		<section class="page-card is-half">
 			<h3 id="la-layers-label" data-i18n="layout_analysis.layers.title"></h3>
 			<p class="la-muted" data-i18n="layout_analysis.layers.caption"></p>
@@ -255,7 +255,7 @@ window.LAYOUT_ANALYSIS_VIEWS = (function () {
 		<section class="page-card">
 			<h3 id="la-typing-name" data-i18n="layout_analysis.details.typing"></h3>
 			<p id="la-typing-caption" class="la-muted"></p>
-			<section class="la-table-wrap" tabindex="0" aria-labelledby="la-typing-name">
+			<section role="region" class="la-table-wrap" tabindex="0" aria-labelledby="la-typing-name">
 				<table id="la-typing" class="la-table" data-words="2"></table>
 			</section>
 		</section>
@@ -263,29 +263,29 @@ window.LAYOUT_ANALYSIS_VIEWS = (function () {
 			<h3 id="la-tap-holds-name" data-i18n="layout_analysis.tap_hold.title"></h3>
 			<p class="la-muted" data-i18n="layout_analysis.tap_hold.note"></p>
 			<p id="la-tap-holds-summary" class="la-muted"></p>
-			<section class="la-table-wrap" tabindex="0" aria-labelledby="la-tap-holds-name">
+			<section role="region" class="la-table-wrap" tabindex="0" aria-labelledby="la-tap-holds-name">
 				<table id="la-tap-holds" class="la-table"></table>
 			</section>
 		</section>
 	</section>
-	<section class="page-view subject-yellow" id="view_figures" data-tab="layout" aria-labelledby="answer_title" hidden>
+	<section role="region" class="page-view subject-yellow" id="view_figures" data-tab="layout" aria-labelledby="answer_title" hidden>
 		<section class="page-card">
 			<h3 id="la-metrics-name" data-i18n="layout_analysis.details.metrics"></h3>
-			<section class="la-table-wrap" tabindex="0" aria-labelledby="la-metrics-name">
+			<section role="region" class="la-table-wrap" tabindex="0" aria-labelledby="la-metrics-name">
 				<table id="la-metrics" class="la-table"></table>
 			</section>
 		</section>
 	</section>
-	<section class="page-view subject-violet" id="view_duel" data-tab="duel" aria-labelledby="answer_title" hidden>
+	<section role="region" class="page-view subject-violet" id="view_duel" data-tab="duel" aria-labelledby="answer_title" hidden>
 		<section id="la-frame-diff" class="page-card la-frame-diff">
 			<h3 id="la-frame-diff-label"></h3>
 			<p id="la-frame-diff-none" class="la-muted" data-i18n="layout_analysis.frame.diff_none"></p>
-			<section id="la-frame-diff-wrap" class="la-table-wrap" tabindex="0" aria-labelledby="la-frame-diff-label">
+			<section role="region" id="la-frame-diff-wrap" class="la-table-wrap" tabindex="0" aria-labelledby="la-frame-diff-label">
 				<table id="la-frame-diff-table" class="la-table"></table>
 			</section>
 		</section>
 	</section>
-	<section class="page-view subject-violet" id="view_heatmaps" data-tab="duel" aria-labelledby="answer_title" hidden>
+	<section role="region" class="page-view subject-violet" id="view_heatmaps" data-tab="duel" aria-labelledby="answer_title" hidden>
 		<p class="page-wide la-muted la-tab-intro" data-i18n="layout_analysis.tab.intro_heatmaps"></p>
 		<p class="la-heat-controls page-wide">
 			<label class="la-filter-field" data-i18n-text="layout_analysis.heats.metric">
@@ -304,7 +304,7 @@ window.LAYOUT_ANALYSIS_VIEWS = (function () {
 		<p id="la-heats-legend" class="la-heat-legend page-wide"></p>
 		<div id="la-heats" class="la-heat-grid page-wide"></div>
 	</section>
-	<section class="page-view subject-red" id="view_fingers" data-tab="measures" aria-labelledby="answer_title" hidden>
+	<section role="region" class="page-view subject-red" id="view_fingers" data-tab="measures" aria-labelledby="answer_title" hidden>
 		<p class="page-wide la-muted la-tab-intro" data-i18n="layout_analysis.tab.intro_fingers"></p>
 		<section class="page-card">
 			<h3 id="la-finger-table-label" data-i18n="layout_analysis.fingers.title"></h3>
@@ -313,11 +313,11 @@ window.LAYOUT_ANALYSIS_VIEWS = (function () {
 				<li data-i18n-text="layout_analysis.fingers.over"><span class="la-swatch la-swatch-more" aria-hidden="true"></span></li>
 				<li data-i18n-text="layout_analysis.fingers.under"><span class="la-swatch la-swatch-less" aria-hidden="true"></span></li>
 			</ul>
-			<section class="la-table-wrap" tabindex="0" aria-labelledby="la-finger-table-label">
+			<section role="region" class="la-table-wrap" tabindex="0" aria-labelledby="la-finger-table-label">
 				<table id="la-finger-table" class="la-table la-heat-table"></table>
 			</section>
 		</section>
-		<section class="page-card" aria-labelledby="la-hands-label">
+		<section role="region" class="page-card" aria-labelledby="la-hands-label">
 			<h3 id="la-hands-label" data-i18n="layout_analysis.hands.title"></h3>
 			<p class="la-muted" data-i18n="layout_analysis.hands.caption"></p>
 			<ul id="la-hands-legend" class="la-legend"></ul>
@@ -325,22 +325,22 @@ window.LAYOUT_ANALYSIS_VIEWS = (function () {
 		</section>
 		<div id="la-charts-fingers" class="la-chart-grid page-wide"></div>
 	</section>
-	<section class="page-view subject-red" id="view_bigrams" data-tab="measures" aria-labelledby="answer_title" hidden>
+	<section role="region" class="page-view subject-red" id="view_bigrams" data-tab="measures" aria-labelledby="answer_title" hidden>
 		<p class="page-wide la-muted la-tab-intro" data-i18n="layout_analysis.tab.intro_bigrams"></p>
 		<div id="la-charts-bigrams" class="la-chart-grid page-wide"></div>
 	</section>
-	<section class="page-view subject-red" id="view_trigrams" data-tab="measures" aria-labelledby="answer_title" hidden>
+	<section role="region" class="page-view subject-red" id="view_trigrams" data-tab="measures" aria-labelledby="answer_title" hidden>
 		<p class="page-wide la-muted la-tab-intro" data-i18n="layout_analysis.tab.intro_trigrams"></p>
-		<section class="page-card" aria-labelledby="la-trigram-mix-label">
+		<section role="region" class="page-card" aria-labelledby="la-trigram-mix-label">
 			<h3 id="la-trigram-mix-label" data-i18n="layout_analysis.trigram_mix.title"></h3>
 			<p class="la-muted" data-i18n="layout_analysis.trigram_mix.caption"></p>
 			<figure id="la-trigram-mix"></figure>
 		</section>
 		<div id="la-charts-trigrams" class="la-chart-grid page-wide"></div>
 	</section>
-	<section class="page-view subject-red" id="view_rows" data-tab="measures" aria-labelledby="answer_title" hidden>
+	<section role="region" class="page-view subject-red" id="view_rows" data-tab="measures" aria-labelledby="answer_title" hidden>
 		<p class="page-wide la-muted la-tab-intro" data-i18n="layout_analysis.tab.intro_rows"></p>
-		<section class="page-card" aria-labelledby="la-row-mix-label">
+		<section role="region" class="page-card" aria-labelledby="la-row-mix-label">
 			<h3 id="la-row-mix-label" data-i18n="layout_analysis.row_mix.title"></h3>
 			<p class="la-muted" data-i18n="layout_analysis.row_mix.caption"></p>
 			<figure id="la-row-mix"></figure>
@@ -349,17 +349,17 @@ window.LAYOUT_ANALYSIS_VIEWS = (function () {
 			<h3 id="la-travel-table-label" data-i18n="layout_analysis.travel.title"></h3>
 			<p class="la-muted" data-i18n="layout_analysis.travel.caption"></p>
 			<p id="la-travel-legend" class="la-heat-legend"></p>
-			<section class="la-table-wrap" tabindex="0" aria-labelledby="la-travel-table-label">
+			<section role="region" class="la-table-wrap" tabindex="0" aria-labelledby="la-travel-table-label">
 				<table id="la-travel-table" class="la-table la-heat-table"></table>
 			</section>
 		</section>
 		<div id="la-charts-rows" class="la-chart-grid page-wide"></div>
 	</section>
-	<section class="page-view subject-red" id="view_misc" data-tab="measures" aria-labelledby="answer_title" hidden>
+	<section role="region" class="page-view subject-red" id="view_misc" data-tab="measures" aria-labelledby="answer_title" hidden>
 		<p class="page-wide la-muted la-tab-intro" data-i18n="layout_analysis.tab.intro_misc"></p>
 		<div id="la-charts-misc" class="la-chart-grid page-wide"></div>
 	</section>
-	<section class="page-view subject-red" id="view_custom" data-tab="measures" aria-labelledby="answer_title" hidden>
+	<section role="region" class="page-view subject-red" id="view_custom" data-tab="measures" aria-labelledby="answer_title" hidden>
 		<section id="la-user-metrics-box" class="page-card">
 			<h3 id="la-user-metrics-name" data-i18n="layout_analysis.user_metrics.title"></h3>
 			<p class="la-muted" data-i18n="layout_analysis.user_metrics.caption"></p>
@@ -372,7 +372,7 @@ window.LAYOUT_ANALYSIS_VIEWS = (function () {
 				<summary id="la-user-metrics-names-title" data-i18n="layout_analysis.user_metrics.names"></summary>
 				<ul id="la-user-metrics-names" aria-labelledby="la-user-metrics-names-title"></ul>
 			</details>
-			<section class="la-table-wrap" tabindex="0" aria-labelledby="la-user-metrics-name">
+			<section role="region" class="la-table-wrap" tabindex="0" aria-labelledby="la-user-metrics-name">
 				<table id="la-user-metrics" class="la-table" data-words="2"></table>
 			</section>
 			<p class="la-user-metrics-actions">
@@ -380,7 +380,7 @@ window.LAYOUT_ANALYSIS_VIEWS = (function () {
 			</p>
 			<p id="la-user-metrics-status" class="la-muted" role="status"></p>
 			<h4 id="la-user-metrics-all-name" data-i18n="layout_analysis.user_metrics.all_title" hidden></h4>
-			<section id="la-user-metrics-all-wrap" class="la-table-wrap" tabindex="0" aria-labelledby="la-user-metrics-all-name" hidden>
+			<section role="region" id="la-user-metrics-all-wrap" class="la-table-wrap" tabindex="0" aria-labelledby="la-user-metrics-all-name" hidden>
 				<table id="la-user-metrics-ranking" class="la-table"></table>
 			</section>
 		</section>

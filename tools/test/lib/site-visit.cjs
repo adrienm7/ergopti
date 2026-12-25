@@ -20,7 +20,7 @@ const smoke = require('../browser/site-artifact-smoke.playwright.cjs');
 
 // A frame that settles its scripts after load needs a quiet period.
 const FRAME_QUIET_MS = 500;
-const TIMEOUT_MS = 30000;
+const TIMEOUT_MS = 60000;
 // Longest a page may wait without one request starting or ending: a page that
 // still loads on a busy machine is slow, not stuck.
 const STALL_MS = 60000;
@@ -169,6 +169,20 @@ async function settleRequests(
 }
 
 /**
+ * Forgets the navigations of a page that a newer one replaced. A press on a link
+ * may start one just before the page is opened again: the browser then drops it
+ * without always saying so, and it would hold the page until the stall limit.
+ * @param {object} page - The page.
+ * @param {Set} inflight - Its context's requests in flight.
+ * @param {object} shown - The navigation request whose answer the page shows.
+ */
+function dropReplacedNavigations(page, inflight, shown) {
+	for (const request of inflight)
+		if (request !== shown && request.isNavigationRequest() && request.frame() === page.mainFrame())
+			inflight.delete(request);
+}
+
+/**
  * Loads an address in an open page and waits until its frames and requests
  * settle, the lazy frames included.
  * @param {object} page - The page.
@@ -176,8 +190,14 @@ async function settleRequests(
  * @param {string} address - The page's whole address.
  */
 async function loadSitePage(page, inflight, address) {
-	const response = await page.goto(address, { waitUntil: 'networkidle' });
+	const open = () => page.goto(address, { waitUntil: 'networkidle' });
+	const response = await open().catch((error) => {
+		// The press before may still be leaving for another page: that one arrives first.
+		if (!/interrupted by another navigation/.test(error.message)) throw error;
+		return page.waitForLoadState('networkidle').then(open);
+	});
 	assert.ok(response?.ok(), 'Address refused: ' + address);
+	dropReplacedNavigations(page, inflight, response.request());
 	await page.locator('main').first().waitFor({ state: 'visible' });
 	await smoke.settleFrames(page);
 	await settleRequests(page, inflight);
@@ -196,6 +216,7 @@ module.exports = {
 	loadSitePage,
 	openSitePage,
 	settleRequests,
+	dropReplacedNavigations,
 	withSite,
 	withSiteContext
 };

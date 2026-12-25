@@ -1,8 +1,55 @@
 {
 	"name": "@ergopti/updater",
-	"version": "0.0.0",
+	"version": "0.1.0",
 	"private": true,
-	"description": "Finds, checks and installs the app's new releases on each update channel, with the signed assets and the version ordering every driver shares.",
+	"description": "Decides whether a release is newer and when to look for one: exact SemVer ordering and an update-check schedule with retries, for any app that updates itself.",
+	"keywords": [
+		"semver",
+		"version-compare",
+		"auto-update",
+		"updater",
+		"update-checker",
+		"release",
+		"prerelease",
+		"schedule"
+	],
+	"homepage": "https://github.com/adrienm7/ergopti/tree/main/packages/services/updater#readme",
+	"bugs": "https://github.com/adrienm7/ergopti/issues",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/adrienm7/ergopti.git",
+		"directory": "packages/services/updater"
+	},
 	"license": "MIT",
-	"main": "src/common/data/version.js"
+	"type": "module",
+	"exports": {
+		".": "./src/common/data/version.js",
+		"./schedule": "./src/common/data/schedule.js",
+		"./package.json": "./package.json"
+	},
+	"files": [
+		"src/common/data",
+		"types",
+		"README.md",
+		"CHANGELOG.md"
+	],
+	"sideEffects": false,
+	"engines": {
+		"node": ">=20"
+	},
+	"publishConfig": {
+		"access": "public",
+		"provenance": true,
+		"exports": {
+			".": {
+				"types": "./types/src/common/data/version.d.ts",
+				"default": "./src/common/data/version.js"
+			},
+			"./schedule": {
+				"types": "./types/src/common/data/schedule.d.ts",
+				"default": "./src/common/data/schedule.js"
+			},
+			"./package.json": "./package.json"
+		}
+	}
 }

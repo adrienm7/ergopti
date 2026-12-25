@@ -111,8 +111,8 @@ Test("reload: a prepared successor starts beside this driver with an offer (life
 _LCXL_Handover() {
 	Asked := "«PLC_OpenProcessHandle(9,1) | PLC_OpenNamedEvent(E) | PLC_AskReloadClose(8) | PLC_CloseNativeHandle(77) | PLC_CloseNativeHandle(55)"
 	Again := ' | Run("AHK" /force /ErrorStdOut "SCRIPT") | PLC_OpenProcessHandle(4242,7) | ExitApp(0)» '
-	Released := "«KeyboardHookGuard_Stop | HotstringPrefixWatcherStop | HookDispatcher.Stop | KeyboardHookGuard_AnswerNow | "
-		. "LLM_NavEventOwner_Stop(0,1) | KeyboardHookGuard_RemoveHooks | PLC_SetEventHandle(66)»"
+	Released := "«KeyboardHookGuard_Stop | HotstringPrefixWatcherStop | HookDispatcher.Stop | KeyboardHookGuard_RemoveHooks | "
+		. "LLM_NavEventOwner_Stop(0,1) | PLC_SetEventHandle(66)»"
 	AssertLifecycleReport("Handover", [
 		"released: " . Asked . "» reason= after= <I *why* | I *released*>",
 		"ended: " . Asked . "» reason= after= <I *why* | I *ended*>",
@@ -122,11 +122,11 @@ _LCXL_Handover() {
 		"1 " . Released . " <I *true*>",
 		"0 " . Released . " <W *hook* | I *false*>"
 	])
-	; The guard would install the hook again, and the hook's thread is answered before
-	; it is joined. The next driver is told once nothing here holds a key.
+	; The guard would install the hook again, and the removal answers the hook's thread
+	; before it is joined. The next driver is told once nothing here holds a key.
 	for Line in [6, 7] {
-		AssertLifecycleOrder("Handover", Line, "KeyboardHookGuard_Stop", "KeyboardHookGuard_RemoveHooks", "PLC_SetEventHandle")
-		AssertLifecycleOrder("Handover", Line, "KeyboardHookGuard_AnswerNow", "LLM_NavEventOwner_Stop", "KeyboardHookGuard_RemoveHooks")
+		AssertLifecycleOrder("Handover", Line, "KeyboardHookGuard_Stop", "KeyboardHookGuard_RemoveHooks", "LLM_NavEventOwner_Stop",
+			"PLC_SetEventHandle")
 	}
 	AssertLifecycleOrder("Handover", 3, "PLC_AskReloadClose", "Run", "ExitApp")
 }

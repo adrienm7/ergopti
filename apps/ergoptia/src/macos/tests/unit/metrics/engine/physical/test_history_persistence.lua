@@ -112,7 +112,7 @@ local function ports()
 	package.loaded["core.text.engine.utils"] = { shell_quote = function(value)
 		return "'" .. value:gsub("'", "'\\''") .. "'"
 	end }
-	package.loaded["metrics.engine.privacy.text_cipher"] = {}
+	package.loaded["metrics.engine.privacy.text_cipher"] = { is_waiting = function() return false end, is_sealing = function() return false end }
 	package.loaded["core.events.timer_scheduler"] = { after = function(_, callback)
 		local handle = { committed = true, timer = {} }
 		scheduled[#scheduled + 1] = { handle = handle, callback = callback }
@@ -189,7 +189,7 @@ shell.run(function(capture, observed, native)
 	package.loaded["core.logger.engine.logger"]=log
 	package.loaded["settings.engine.paths"]={metrics_dir=function() return metrics end,metrics_cache_dir=function() return temporary.."/ergopti_metrics" end,get_config_dir=function() return temporary end}
 	package.loaded["core.fs.adapters.file_system"]=file_system
-	package.loaded["metrics.engine.privacy.text_cipher"]={is_enabled=function() return false end}
+	package.loaded["metrics.engine.privacy.text_cipher"]={is_enabled=function() return false end, is_waiting=function() return false end, is_sealing=function() return false end}
 	package.loaded["metrics.engine.reader.export"]=nil
 	complete_batch_offset=require("metrics.engine.reader.export")._last_complete_batch_offset
 	package.loaded["metrics.engine.reader.export"]={ cleanup = function() return true end, _last_complete_batch_offset=complete_batch_offset,init=function() end,sync_foreign_data_sql=function() return {} end,get_native_app_category=function() return "other" end}
@@ -483,7 +483,7 @@ local function ports()
 	package.loaded["core.text.engine.utils"] = { shell_quote = function(value)
 		return "'" .. value:gsub("'", "'\\''") .. "'"
 	end }
-	package.loaded["metrics.engine.privacy.text_cipher"] = {}
+	package.loaded["metrics.engine.privacy.text_cipher"] = { is_waiting = function() return false end, is_sealing = function() return false end }
 	package.loaded["core.events.timer_scheduler"] = { after = function()
 		return { committed = true, timer = {} }, true
 	end, cancel = function(handle) handle.timer = nil; return true end, now = os.time }
@@ -546,7 +546,7 @@ shell.run(function(capture, observed, native)
 	package.loaded["core.logger.engine.logger"]=log
 	package.loaded["settings.engine.paths"]={metrics_dir=function() return metrics end,metrics_cache_dir=function() return temporary.."/ergopti_metrics" end,get_config_dir=function() return temporary end}
 	package.loaded["core.fs.adapters.file_system"]=file_system
-	package.loaded["metrics.engine.privacy.text_cipher"]={is_enabled=function() return false end}
+	package.loaded["metrics.engine.privacy.text_cipher"]={is_enabled=function() return false end, is_waiting=function() return false end, is_sealing=function() return false end}
 	package.loaded["metrics.engine.reader.export"]=nil
 	complete_batch_offset=require("metrics.engine.reader.export")._last_complete_batch_offset
 	package.loaded["metrics.engine.reader.export"]={ cleanup = function() return true end, _last_complete_batch_offset=complete_batch_offset,init=function() end,sync_foreign_data_sql=function() return {} end,get_native_app_category=function() return "other" end}

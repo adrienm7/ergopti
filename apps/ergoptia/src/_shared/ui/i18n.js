@@ -3,7 +3,7 @@
 // ==============================================================================
 // MODULE: HTML i18n loader
 // DESCRIPTION:
-// Minimal browser-side i18n system for all Ergopti webviews. Reads the active
+// The strings of every webview, applied in the browser. Reads the active
 // locale from window._i18n_locale (injected by ui_builder before this script
 // runs, or "fr" as fallback), fetches the matching JSON file from the shared
 // _shared/core/i18n/data/locales/ directory, then applies translations to every DOM
@@ -19,27 +19,19 @@
 // 3. Fallback cascade — active → en → fr, consulted lazily. A locale file that
 //    fails to load, or that resolves only part of the page, no longer leaves
 //    labels blank: the next locale in the chain fills exactly the gaps.
-//    This is not hypothetical. The 368 data-i18n elements across the eleven
-//    shared webviews all ship with an EMPTY body — the text exists only in the
-//    locale JSON — so a single failed fetch rendered the entire window blank
-//    with nothing but a console.warn nobody sees. The native menus degrade to
-//    the raw key name, which is ugly but legible; the webviews degraded to
-//    nothing at all.
-//    Cost when the active locale is complete (the normal case, and today the
-//    case for all 21): exactly one fetch, as before. A fallback is requested
-//    only once the page has measured which keys it still needs.
+//    Every data-i18n element ships with an EMPTY body, so one failed fetch
+//    left the whole window blank, with a console.warn nobody sees.
+//    A complete locale costs one fetch: a fallback is requested only once the
+//    page has measured which keys it still needs.
 // 4. Global store — strings are saved in window._i18n_strings so page scripts
 //    can call _t(key) for dynamic content not reachable via DOM attributes.
 // 5. Direct injection — a host can deliver strings two ways: by seeding
 //    window._i18n_strings in the boot script it prepends to the page, or by
 //    calling window.i18n_apply(strings) at any time. A seeded store that
 //    resolves the page skips the fetch entirely.
-// 6. Host strings are never dropped. The store only grows: apply() merges,
-//    and the fetch cascade fills only the keys the store still lacks. An inline
-//    macOS page cannot fetch file:// at all, so its cascade always ends empty;
-//    when that empty result replaced the store after the host's injection, the
-//    diagnostics page and the error window showed every dynamic label as its
-//    raw key, depending only on which of the two landed last.
+// 6. Host strings are never dropped. The store only grows: apply() merges, and
+//    the cascade fills only the keys it lacks. An inline macOS page cannot fetch
+//    file://, so its cascade ends empty: it must not replace what the host gave.
 // 7. Attribute variants:
 //    - data-i18n="key"             → element.textContent
 //    - data-i18n-title="key"       → element.title
@@ -86,6 +78,8 @@
 	// therefore the most complete human translation.
 	var FALLBACK_CHAIN = ['en', 'fr'];
 
+	var TRANSLATED_ATTRIBUTES = ['title', 'placeholder', 'aria-label'];
+
 	// Every locale key this page needs, gathered from the same attributes apply()
 	// consumes. Collected from the DOM rather than from a manifest so the two can
 	// never disagree about what "complete" means for this page.
@@ -94,11 +88,10 @@
 		document.querySelectorAll('[data-i18n]').forEach(function (el) {
 			keys.push(el.getAttribute('data-i18n'));
 		});
-		document.querySelectorAll('[data-i18n-title]').forEach(function (el) {
-			keys.push(el.getAttribute('data-i18n-title'));
-		});
-		document.querySelectorAll('[data-i18n-placeholder]').forEach(function (el) {
-			keys.push(el.getAttribute('data-i18n-placeholder'));
+		TRANSLATED_ATTRIBUTES.forEach(function (name) {
+			document.querySelectorAll('[data-i18n-' + name + ']').forEach(function (el) {
+				keys.push(el.getAttribute('data-i18n-' + name));
+			});
 		});
 		document.querySelectorAll('select[data-i18n-option-prefix]').forEach(function (sel) {
 			var prefix = sel.getAttribute('data-i18n-option-prefix');
@@ -175,8 +168,8 @@
 
 	// A page that builds text from data rather than from data-i18n attributes
 	// (the layer editor's keys and actions) cannot know when the strings have
-	// landed; it redraws on this event. Every host's engine has CustomEvent; the
-	// Node test stubs of this file may not, and then there is no page to tell.
+	// landed; it redraws on this event. Every engine has CustomEvent; a stub of
+	// this file may not: it has no page.
 	function announce_applied() {
 		if (typeof document.dispatchEvent !== 'function' || typeof CustomEvent !== 'function') return;
 		document.dispatchEvent(new CustomEvent('i18n:applied'));
@@ -191,16 +184,14 @@
 				else el.textContent = strings[key];
 			}
 		});
-		// data-i18n-title → title attribute
-		document.querySelectorAll('[data-i18n-title]').forEach(function (el) {
-			var key = el.getAttribute('data-i18n-title');
-			if (strings[key] !== undefined) el.title = strings[key];
+		// data-i18n-<name> → the attribute of that name
+		TRANSLATED_ATTRIBUTES.forEach(function (name) {
+			document.querySelectorAll('[data-i18n-' + name + ']').forEach(function (el) {
+				var key = el.getAttribute('data-i18n-' + name);
+				if (strings[key] !== undefined) el.setAttribute(name, strings[key]);
+			});
 		});
-		// data-i18n-placeholder → placeholder attribute
-		document.querySelectorAll('[data-i18n-placeholder]').forEach(function (el) {
-			var key = el.getAttribute('data-i18n-placeholder');
-			if (strings[key] !== undefined) el.placeholder = strings[key];
-		});
+		window.tellNamedRegions();
 		// data-i18n-option-prefix → each <option> value mapped to key_prefix.value
 		document.querySelectorAll('select[data-i18n-option-prefix]').forEach(function (sel) {
 			var prefix = sel.getAttribute('data-i18n-option-prefix');

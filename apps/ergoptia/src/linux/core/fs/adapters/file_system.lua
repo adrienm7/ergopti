@@ -182,6 +182,9 @@ function M.read_bounded(path, max_bytes)
 		return nil, "error", tostring(read_ok and read_err or content)
 	end
 	if not close_ok or closed ~= true then return nil, "error", tostring(close_ok and close_err or closed) end
+	-- read(n) answers nil alone at the end of an empty file, and nil with a
+	-- reason when the kernel refused the read.
+	if content == nil and read_err ~= nil then return nil, "error", tostring(read_err) end
 	content = content or ""
 	if #content > max_bytes then return nil, "too_large", nil end
 	return content, "ok", nil

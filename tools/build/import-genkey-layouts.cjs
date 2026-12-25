@@ -48,7 +48,9 @@ const SOURCE = {
 	name: 'genkey',
 	url: `https://${identifiers.hosts.github}/semilin/genkey/tree/f1f41733931c2339d4ed161a5ace5f03412b282e/layouts`,
 	commit: 'f1f4173393',
-	licence: 'GPL-3.0 (repository); arrangements re-encoded'
+	licence: 'GPL-3.0 (repository); arrangements re-encoded',
+	licence_id: 'GPL-3.0',
+	reencoded: true
 };
 // genkey reads a file whose name starts with « _ » as its generation template
 // (layout.go, LoadLayoutDir), not as a layout.
@@ -177,4 +179,4 @@ function main(genkeyDir) {
 
 if (require.main === module) main(process.argv[2]);
 
-module.exports = { classify };
+module.exports = { SOURCE, classify };

@@ -37,10 +37,10 @@ _HandoverStory_Previous() {
 		"offer unsettled", " holds 0 | settle(B)" . P.Ordinary . "a configuration save could not be settled.>",
 		"offer half settled", " holds 0 | settle(B)" . P.Ordinary . "a configuration save could not be settled.>",
 		"offer by the setting", "ME|Local\AppKeysReleased-PID-TICK holds 11 | settle(B) event(Local\AppKeysReleased-PID-TICK)",
-		"release", "1 |" . P.Stopped . " signal(11) I<Keys released to the prepared driver (signaled=true).>",
+		"release", "1 | guard-stop watcher-stop dispatcher-stop remove navigation-stop(0,1) signal(11) I<Keys released to the prepared driver (signaled=true).>",
 		"release of nothing", "0 |",
-		"release with a hook left", "1 |" . P.Stopped . " W<The previous driver's keyboard hook could not be removed; the first keys may wait for it.> signal(11) I<Keys released to the prepared driver (signaled=true).>",
-		"release not signaled", "0 |" . P.Stopped . " signal(11) I<Keys released to the prepared driver (signaled=false).>"]
+		"release with a hook left", "1 | guard-stop watcher-stop dispatcher-stop remove navigation-stop(0,1) W<The previous driver's keyboard hook could not be removed; the first keys may wait for it.> signal(11) I<Keys released to the prepared driver (signaled=true).>",
+		"release not signaled", "0 | guard-stop watcher-stop dispatcher-stop remove navigation-stop(0,1) signal(11) I<Keys released to the prepared driver (signaled=false).>"]
 }
 
 ; The driver that boots: the offer it takes and the files it keeps.

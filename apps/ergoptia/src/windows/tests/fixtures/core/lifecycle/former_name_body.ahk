@@ -40,6 +40,7 @@ FileGetShortcut(Path, &Target := "", &Dir := "", &Arguments := "", &Text := "", 
 	Row := Links.All[Links.Shown(Path)], Field(Rank) => Row.Length >= Rank ? Row[Rank] : ""
 	Target := Field(1), Dir := Field(2), Arguments := Field(3), Text := Field(4), Icon := Field(5), Number := Field(6)
 }
+StartupShortcutDescription() => "a startup"
 FileCreateShortcut(Target, Path, Dir := "", Arguments := "", Text := "", Icon := "none", Key := "", Number := "none") {
 	Story.Ask("shortcut", 1, Tidy(Links.Shown(Path) . "=" . Target . "," . Dir . "," . Arguments . "," . Text . "," . Icon . "," . Number))
 	if !Story.Said.Has("lost")

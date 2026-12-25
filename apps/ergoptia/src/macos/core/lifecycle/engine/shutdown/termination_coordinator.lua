@@ -76,7 +76,6 @@ end
 --- @param transaction table The transition.
 --- @param stage string Stage name.
 local function breadcrumb(transaction, stage)
-	if _deps == nil or _deps.record_stage == nil then return end
 	pcall(_deps.record_stage, transaction.kind, stage)
 end
 
@@ -105,9 +104,9 @@ end
 --- @param transaction table The transition.
 local function disarm_reload_deadline(transaction)
 	local timer = transaction.reload_deadline
-	if timer == nil then return end
 	transaction.reload_deadline = nil
-	-- Hammerspoon timers are userdata, while test doubles may be tables.
+	-- Hammerspoon timers are userdata, while test doubles may be tables. Without
+	-- a timer the call fails and nothing is retained.
 	local ok, result = pcall(function() return timer:stop() end)
 	if not stopped_deadline(timer, ok, result) then _deadline_cleanup[#_deadline_cleanup + 1] = timer end
 end
@@ -160,7 +159,7 @@ local function capture_admission(kind)
 	-- A valid capability is retained even if its first guard refuses. Only its
 	-- own exact abort can release the producer admission it may already hold.
 	if admission_current(token) ~= true then
-		_admission_abort = { admission = token, abort_detail = "publication admission refused" }
+		_admission_abort = { admission = token }
 		retry_admission_abort()
 		return false
 	end
@@ -172,12 +171,7 @@ local function abort_transaction(transaction, detail, legacy_notify)
 	disarm_reload_deadline(transaction)
 	breadcrumb(transaction, "aborted")
 	transaction.settled = true
-	transaction.completion_ok = false
-	if _transaction == transaction then _transaction = nil end
-	if transaction.reload_marked then
-		pcall(_deps.clear_reload)
-		transaction.reload_marked = false
-	end
+	if transaction.reload_marked then pcall(_deps.clear_reload) end
 	pcall(Logger.error, LOG, "Controlled %s aborted: %s.", transaction.kind, ErrorDescription.describe(detail))
 	if transaction.admission ~= nil then
 		transaction.abort_detail = detail
@@ -197,73 +191,76 @@ end
 --- @param transaction table Active terminal transaction.
 --- @return boolean Always false if the injected fatal exit itself returns.
 local function force_post_teardown_exit(transaction)
-	if transaction.settled then return false end
-	disarm_reload_deadline(transaction)
-	breadcrumb(transaction, "fatal_exit")
-	transaction.settled = true
-	transaction.completion_ok = false
-	if _transaction == transaction then _transaction = nil end
-	if transaction.reload_marked then
-		pcall(_deps.clear_reload)
-		transaction.reload_marked = false
+	if not transaction.settled then
+		disarm_reload_deadline(transaction)
+		breadcrumb(transaction, "fatal_exit")
+		transaction.settled = true
+		transaction.completion_ok = false
+		if transaction.reload_marked then pcall(_deps.clear_reload) end
+		-- In production this call does not return. Its protected wrapper is only a
+		-- last containment boundary for an injected/native defect; there is no live
+		-- logger or local consumer left to retry safely from here.
+		xpcall(function()
+			return _deps.fatal_exit(_deps.fatal_exit_code)
+		end, debug.traceback)
 	end
-	-- In production this call does not return. Its protected wrapper is only a
-	-- last containment boundary for an injected/native defect; there is no live
-	-- logger or local consumer left to retry safely from here.
-	xpcall(function()
-		return _deps.fatal_exit(_deps.fatal_exit_code)
-	end, debug.traceback)
 	return false
 end
 
---- Records one post-teardown failure without using the logger, then hands the
---- process to the non-zero EOF fallback. Once local owners have stopped there is
---- no rollback state, and the async sink may itself already be finalized.
---- @param transaction table Active terminal transaction.
---- @param detail any Exact causal failure detail retained for inspection.
---- @return boolean Always false if the native fatal exit unexpectedly returns.
 local reload_natively
 
+--- Ends a transition whose local teardown cannot complete. Once local owners have
+--- stopped there is no rollback state left, so the cause is written while the
+--- logger still runs; a line written once its drain started would reopen it.
+--- @param transaction table Active terminal transaction.
+--- @param detail any Exact causal failure detail.
+--- @return boolean Always false if the native fatal exit unexpectedly returns.
 local function fail_after_teardown(transaction, detail)
-	transaction.terminal_failure = ErrorDescription.describe(detail or "post-teardown failure")
+	if transaction.drain_started or transaction.settled then return force_post_teardown_exit(transaction) end
+	local cause = ErrorDescription.describe(detail)
 	-- A reload whose local teardown failed before the log drain replaces the
 	-- whole Lua state anyway: the native reload discards what the partial
 	-- teardown left, exactly as the reload deadline does without any teardown.
 	-- The fatal exit instead lost the app, since Hammerspoon reports status 0 and
 	-- the launcher quits with it (field run 2026-10-31: both reloads lost the app,
 	-- for 57 s and 170 s). A failure after the drain keeps the fatal backstop.
-	if transaction.kind == "reload" and transaction.reload_marked == true
-		and not transaction.drain_started and not transaction.settled then
+	if transaction.kind == "reload" and transaction.reload_marked == true then
 		reload_natively(transaction, "reload_after_failed_teardown", string.format(
 			"Controlled reload could not complete its teardown (%s); reloading natively, the guardian fences the lease on the worker's EOF.",
-			transaction.terminal_failure))
+			cause))
 		return false
 	end
+	pcall(Logger.error, LOG, "Controlled %s could not complete its teardown (%s); forcing the exit.",
+		transaction.kind, cause)
 	return force_post_teardown_exit(transaction)
 end
 
+--- Runs the terminal action after the drain. No log may be emitted from here: the
+--- drain callback proves the native worker has acknowledged the entire queue, so
+--- a failure leaves only its breadcrumb.
+--- @param transaction table Active terminal transaction.
 local function invoke_terminal(transaction)
-	if _transaction ~= transaction or transaction.settled then return false end
+	-- A stage handed to the breadcrumb can settle the transition it names.
+	if transaction.settled then return end
 	if not admission_current(transaction.admission) then
-		return fail_after_teardown(transaction, "hotstring publication admission revoked")
+		force_post_teardown_exit(transaction)
+		return
 	end
-	-- No log may be emitted from this point through the terminal action: the
-	-- drain callback proves the native worker has acknowledged the entire queue.
 	local finalizer_ok, finalizer_result = xpcall(_deps.finalize_teardown, debug.traceback)
 	if not finalizer_ok or finalizer_result ~= true then
-		return fail_after_teardown(transaction,
-			"post-drain finalizer failed: " .. ErrorDescription.describe(finalizer_result))
+		force_post_teardown_exit(transaction)
+		return
 	end
 	breadcrumb(transaction, "finalized")
 	if transaction.kind == "reload" then
 		breadcrumb(transaction, "hs_reload_called")
-		local reload_ok, reload_result = xpcall(function()
+		local reload_ok = xpcall(function()
 			return _deps.reload(table.unpack(transaction.arguments, 1, transaction.arguments.n))
 		end, debug.traceback)
 		if not reload_ok then
 			breadcrumb(transaction, "hs_reload_raised")
-			transaction.terminal_failure = ErrorDescription.describe(reload_result)
-			return force_post_teardown_exit(transaction)
+			force_post_teardown_exit(transaction)
+			return
 		end
 		breadcrumb(transaction, "hs_reload_returned")
 		disarm_reload_deadline(transaction)
@@ -274,19 +271,15 @@ local function invoke_terminal(transaction)
 		-- marked so the shutdown callback can distinguish the ensuing reload.
 		transaction.settled = true
 		transaction.completion_ok = true
-		_transaction = nil
-		return true
+		return
 	end
 
-	local exit_ok, exit_result = xpcall(function()
+	xpcall(function()
 		return _deps.exit(transaction.exit_code)
 	end, debug.traceback)
 	-- os.exit() is truly non-returning. Either a throw or a return breaks its
 	-- terminal ownership contract and requires the non-zero native backstop.
-	transaction.terminal_failure = exit_ok
-		and "native exit returned unexpectedly"
-		or ErrorDescription.describe(exit_result)
-	return force_post_teardown_exit(transaction)
+	force_post_teardown_exit(transaction)
 end
 
 local function begin_drain(transaction)
@@ -294,34 +287,23 @@ local function begin_drain(transaction)
 	transaction.drain_started = true
 	breadcrumb(transaction, "log_drain_started")
 	local callback_fired = false
-	local function on_drained(drained, detail)
+	local function on_drained(drained)
 		if callback_fired then return end
 		callback_fired = true
-		if _transaction ~= transaction or transaction.settled then return end
+		if transaction.settled then return end
 		breadcrumb(transaction, drained == true and "log_drained" or "log_drain_failed")
-		local callback_ok, callback_err = xpcall(function()
-			if drained ~= true then
-				fail_after_teardown(transaction,
-					"native logger ACK drain failed: " .. ErrorDescription.describe(detail))
-				return
-			end
+		if drained == true then
 			invoke_terminal(transaction)
-		end, debug.traceback)
-		if not callback_ok then
-			fail_after_teardown(transaction,
-				"native logger drain callback raised: " .. ErrorDescription.describe(callback_err))
+		else
+			force_post_teardown_exit(transaction)
 		end
 	end
 
-	local begin_ok, accepted_or_err, begin_err = xpcall(function()
+	local begin_ok, accepted = xpcall(function()
 		return _deps.begin_drain(on_drained)
 	end, debug.traceback)
-	if not begin_ok or accepted_or_err ~= true then
-		if not callback_fired then
-			return fail_after_teardown(transaction,
-				"native logger drain was not committed: "
-					.. ErrorDescription.describe(begin_ok and begin_err or accepted_or_err))
-		end
+	if not begin_ok or accepted ~= true then
+		if not callback_fired then return force_post_teardown_exit(transaction) end
 		return transaction.completion_ok == true
 	end
 	if callback_fired then return transaction.completion_ok == true end
@@ -339,7 +321,6 @@ local resume_after_teardown_boundary
 --- @param detail any Exact result or failure detail.
 local function settle_teardown(transaction, completed, detail)
 	breadcrumb(transaction, completed == true and "teardown_completed" or "teardown_failed")
-	transaction.teardown_pending = false
 	transaction.teardown_settled = true
 	transaction.teardown_completed = completed == true
 	transaction.teardown_result = detail
@@ -395,7 +376,7 @@ local function run_teardown_attempt(transaction)
 				return resume_after_teardown_boundary(transaction, settled == true, detail)
 			end, debug.traceback)
 			if resume_ok then return resume_result end
-			if _transaction == transaction and not transaction.settled then
+			if not transaction.settled then
 				settle_teardown(transaction, false, resume_result)
 				Logger.error(LOG, "Local teardown readiness callback raised: %s.",
 					ErrorDescription.describe(resume_result))
@@ -427,8 +408,7 @@ local function run_teardown_attempt(transaction)
 			if result == true and state == "pending" then
 				breadcrumb(transaction, "teardown_pending")
 				transaction.teardown_pending = true
-				transaction.teardown_result = "pending"
-				return nil, "pending", true
+				return nil, nil, true
 			end
 			return result == true, result, false
 		end
@@ -441,7 +421,7 @@ end
 --- @param detail any Boundary detail.
 --- @return boolean continued
 resume_after_teardown_boundary = function(transaction, settled, detail)
-	if _transaction ~= transaction or transaction.settled then return false end
+	if transaction.settled then return false end
 	if transaction.teardown_pending ~= true then
 		if not transaction.drain_started then
 			Logger.warn(LOG, "Late local teardown readiness callback ignored.")
@@ -463,24 +443,14 @@ end
 --- Executes the primary local teardown once, except for retries authorized by
 --- its retained readiness callback. Ordinary callers can observe a pending pass
 --- but cannot invoke the dependency a second time themselves.
---- @param transaction table Active terminal transaction.
---- @return boolean|nil settled Nil while an exact callback is pending.
---- @return any detail
---- @return boolean pending
+--- @param transaction table Active terminal transaction; receives the result.
+--- @return boolean pending Whether an exact callback still owns the pass.
 local function teardown_once(transaction)
-	if transaction.teardown_settled == true then
-		return transaction.teardown_completed == true,
-			transaction.teardown_result, false
-	end
-	if transaction.teardown_pending == true then return nil, "pending", true end
-	if transaction.teardown_attempted == true then
-		return false, "teardown attempt lost its terminal state", false
-	end
+	if transaction.teardown_attempted then return transaction.teardown_pending == true end
 	transaction.teardown_attempted = true
 	local completed, result, pending = run_teardown_attempt(transaction)
-	if pending then return nil, result, true end
-	settle_teardown(transaction, completed == true, result)
-	return transaction.teardown_completed, transaction.teardown_result, false
+	if not pending then settle_teardown(transaction, completed == true, result) end
+	return pending
 end
 
 
@@ -490,14 +460,13 @@ end
 --- @return boolean Always false if fatal_exit unexpectedly returns.
 local function teardown_then_fail_after_fence(transaction, detail)
 	transaction.teardown_failure_detail = ErrorDescription.describe(detail)
-	local _teardown_completed, _teardown_detail, pending = teardown_once(transaction)
-	if pending then return true end
+	if teardown_once(transaction) then return true end
 	return continue_after_teardown(transaction)
 end
 
 
 local function begin_terminal_sequence(transaction)
-	if _transaction ~= transaction or transaction.settled then return false end
+	if transaction.settled then return end
 	if transaction.kind == "reload" and not transaction.reload_marked then
 		local marked_ok, marked_or_err = xpcall(_deps.mark_reload, debug.traceback)
 		if not marked_ok or marked_or_err ~= true then
@@ -508,13 +477,8 @@ local function begin_terminal_sequence(transaction)
 		breadcrumb(transaction, "reload_marked")
 	end
 
-	local teardown_completed, teardown_result, pending = teardown_once(transaction)
-	if pending then return true end
-	if not teardown_completed then
-		return fail_after_teardown(transaction,
-			"local teardown failed: " .. ErrorDescription.describe(teardown_result))
-	end
-	return begin_drain(transaction)
+	if teardown_once(transaction) then return true end
+	return continue_after_teardown(transaction)
 end
 
 
@@ -523,23 +487,15 @@ end
 --- @param transaction table Active terminal transaction.
 --- @return boolean accepted
 local function begin_input_drain(transaction)
-	if transaction.input_drain_started then return true end
-	transaction.input_drain_started = true
 	breadcrumb(transaction, "input_drain_started")
 	local callback_fired = false
 	local function on_input_drained()
 		if callback_fired then return end
 		callback_fired = true
-		if _transaction ~= transaction or transaction.settled then return end
+		if transaction.settled then return end
 		breadcrumb(transaction, "input_drained")
-		local ok, result = xpcall(function()
-			transaction.input_drained = true
-			return begin_terminal_sequence(transaction)
-		end, debug.traceback)
-		if not ok or result ~= true then
-			fail_after_teardown(transaction,
-				"synthetic input drain callback failed: " .. ErrorDescription.describe(result))
-		end
+		transaction.input_drained = true
+		begin_terminal_sequence(transaction)
 	end
 	local begin_ok, accepted_or_err = xpcall(function()
 		return _deps.drain_input(on_input_drained)
@@ -551,17 +507,14 @@ local function begin_input_drain(transaction)
 		end
 		return transaction.completion_ok == true
 	end
-	if callback_fired then
-		-- A synchronous input-drain callback may have committed an asynchronous
-		-- local teardown without completing the terminal action yet. That active
-		-- transaction is accepted; only an already-settled failure is a refusal.
-		return not transaction.settled or transaction.completion_ok == true
-	end
-	return true
+	-- A synchronous input-drain callback may have committed an asynchronous
+	-- local teardown without completing the terminal action yet. That active
+	-- transaction is accepted; only an already-settled failure is a refusal.
+	return not transaction.settled or transaction.completion_ok == true
 end
 
 local function finish_transaction(transaction, fenced, detail)
-	if _transaction ~= transaction or transaction.settled then return end
+	if transaction.settled then return end
 	if fenced ~= true then
 		breadcrumb(transaction, "lease_fence_refused")
 		if transaction.kind == "reload" and type(transaction.on_aborted) ~= "function" then
@@ -602,22 +555,16 @@ reload_natively = function(transaction, stage, message)
 	disarm_reload_deadline(transaction)
 	breadcrumb(transaction, stage)
 	transaction.settled = true
-	transaction.completion_ok = false
-	_transaction = nil
 	-- Once the drain started, a log line would reopen the synchronous sink
 	if not transaction.drain_started then pcall(Logger.error, LOG, "%s", message) end
-	if not transaction.reload_marked then
-		local marked_ok, marked = xpcall(_deps.mark_reload, debug.traceback)
-		transaction.reload_marked = marked_ok and marked == true
-	end
+	if not transaction.reload_marked then xpcall(_deps.mark_reload, debug.traceback) end
 	breadcrumb(transaction, "hs_reload_called")
-	local reload_ok, reload_result = xpcall(function()
+	local reload_ok = xpcall(function()
 		return _deps.reload(table.unpack(transaction.arguments, 1, transaction.arguments.n))
 	end, debug.traceback)
 	transaction.native_reload_scheduled = reload_ok
 	if reload_ok then return end
 	breadcrumb(transaction, "hs_reload_raised")
-	transaction.terminal_failure = ErrorDescription.describe(reload_result)
 	xpcall(function() return _deps.fatal_exit(_deps.fatal_exit_code) end, debug.traceback)
 end
 
@@ -626,7 +573,7 @@ end
 --- @param transaction table The reload.
 local function expire_reload(transaction)
 	transaction.reload_deadline = nil
-	if _transaction ~= transaction or transaction.settled or transaction.kind ~= "reload" then return end
+	if transaction.settled or transaction.kind ~= "reload" then return end
 	reload_natively(transaction, "reload_deadline", string.format(
 		"Controlled reload did not settle within %.1f s (waiting on %s); reloading natively, the guardian fences the lease on the worker's EOF.",
 		_deps.reload_deadline_seconds, M.pending_stage()))
@@ -634,29 +581,21 @@ end
 
 --- Arms the deadline of a newly accepted reload.
 --- @param transaction table The reload.
+--- @return boolean armed
 local function arm_reload_deadline(transaction)
-	local armed, timer = pcall(_deps.schedule, _deps.reload_deadline_seconds, function()
-		local ok, err = xpcall(expire_reload, debug.traceback, transaction)
-		if not ok then pcall(Logger.error, LOG, "Controlled reload deadline raised: %s.", ErrorDescription.describe(err)) end
-	end)
+	local armed, timer = pcall(_deps.schedule, _deps.reload_deadline_seconds, function() expire_reload(transaction) end)
 	local handle_ok, stop = pcall(function() return timer and timer.stop end)
+	local usable = armed and handle_ok and type(stop) == "function"
+	if usable then transaction.reload_deadline = timer end
 	-- A scheduler can deliver the deadline before returning its handle. The
 	-- callback already replaced this transaction; retire the returned timer and
 	-- never proceed to request a lease on behalf of the retired transaction.
 	if transaction.settled then
-		if armed and handle_ok and type(stop) == "function" then
-			transaction.reload_deadline = timer
-			disarm_reload_deadline(transaction)
-		end
-		return true
-	end
-	if armed and handle_ok and type(stop) == "function" then
-		transaction.reload_deadline = timer
-		return true
-	else
+		disarm_reload_deadline(transaction)
+	elseif not usable then
 		pcall(Logger.error, LOG, "Controlled reload deadline could not be armed: %s.", ErrorDescription.describe(timer))
-		return false
 	end
+	return usable
 end
 
 local function request(kind, reason, arguments, exit_code, on_aborted, require_fresh, prepared_admission)
@@ -666,8 +605,6 @@ local function request(kind, reason, arguments, exit_code, on_aborted, require_f
 		Logger.error(LOG, "Controlled %s requires a non-empty reason.", kind)
 		return false
 	end
-	if not retry_admission_abort() then return false end
-
 	if _transaction and not _transaction.settled then
 		if prepared_admission ~= nil and prepared_admission ~= _transaction.admission then return false end
 		if not admission_current(_transaction.admission) then return false end
@@ -680,18 +617,15 @@ local function request(kind, reason, arguments, exit_code, on_aborted, require_f
 			if _transaction.reload_marked then
 				local clear_ok, cleared = xpcall(_deps.clear_reload, debug.traceback)
 				if not clear_ok or cleared ~= true then
-					local detail = "reload-to-exit upgrade could not clear reload sentinel"
-					if _transaction.teardown_completed then
-						return fail_after_teardown(_transaction, detail)
-					end
-					return abort_transaction(_transaction, detail)
+					-- A completed teardown is already draining the logger.
+					if _transaction.teardown_completed then return force_post_teardown_exit(_transaction) end
+					return abort_transaction(_transaction, "reload-to-exit upgrade could not clear reload sentinel")
 				end
 				_transaction.reload_marked = false
 			end
 			_transaction.kind = "exit"
 			_transaction.reason = reason
 			_transaction.exit_code = exit_code
-			_transaction.arguments = table.pack()
 			breadcrumb(_transaction, "upgraded_to_exit")
 			disarm_reload_deadline(_transaction)
 			Logger.info(LOG, "Pending controlled reload upgraded to an exit request.")
@@ -702,8 +636,7 @@ local function request(kind, reason, arguments, exit_code, on_aborted, require_f
 					return _deps.teardown("exit")
 				end, debug.traceback)
 				if not teardown_ok or teardown_result ~= true then
-					return fail_after_teardown(_transaction,
-						"reload-to-exit quit-only teardown failed: " .. ErrorDescription.describe(teardown_result))
+					return force_post_teardown_exit(_transaction)
 				end
 			end
 		end
@@ -721,7 +654,7 @@ local function request(kind, reason, arguments, exit_code, on_aborted, require_f
 		kind = kind,
 		reason = reason,
 		arguments = arguments or table.pack(),
-		exit_code = exit_code or 0,
+		exit_code = exit_code,
 		settled = false,
 		completion_ok = nil,
 		on_aborted = on_aborted,
@@ -759,24 +692,9 @@ local function request(kind, reason, arguments, exit_code, on_aborted, require_f
 			return
 		end
 		callback_fired = true
-		local callback_ok, callback_err = xpcall(function()
-			finish_transaction(transaction, ok == true, detail)
-		end, debug.traceback)
-		if not callback_ok then
-			if ok == true and not transaction.settled then
-				-- Native STOPPED is already an irreversible commit. Even a failure
-				-- before the first local teardown step leaves the remap half disabled,
-				-- so returning this Lua environment as live would violate the same
-				-- post-fence rule as a partially completed teardown. Do not depend on
-				-- the logger here: it may be the callback component that raised.
-				teardown_then_fail_after_fence(transaction,
-					"post-fence lease callback raised: " .. ErrorDescription.describe(callback_err))
-				return
-			end
-			if not transaction.settled then
-				abort_transaction(transaction, "lease callback failed before fencing", false)
-			end
-		end
+		-- Native STOPPED is an irreversible commit: every call below it, the logger
+		-- included, is protected on its own and ends in the local teardown.
+		finish_transaction(transaction, ok == true, detail)
 	end
 
 	breadcrumb(transaction, "lease_fence_requested")
@@ -784,16 +702,14 @@ local function request(kind, reason, arguments, exit_code, on_aborted, require_f
 		return _deps.request_lease(reason, on_fenced)
 	end, debug.traceback)
 	if not call_ok then
-		if callback_fired then
-			if transaction.fenced == true and not transaction.settled then
-				return teardown_then_fail_after_fence(transaction,
-					"lease request raised after exact fence: " .. ErrorDescription.describe(accepted_or_err))
-			end
-			-- A synchronous callback may already have completed a reload, invoked the
-			-- fatal backstop, or rejected the fence. Never log through a possibly
-			-- finalized sink nor orphan an already-owned transition afterwards.
-			if transaction.settled then return transaction.completion_ok == true end
+		if transaction.fenced == true and not transaction.settled then
+			return teardown_then_fail_after_fence(transaction,
+				"lease request raised after exact fence: " .. ErrorDescription.describe(accepted_or_err))
 		end
+		-- A synchronous callback may already have completed a reload, invoked the
+		-- fatal backstop, or rejected the fence. Never log through a possibly
+		-- finalized sink nor orphan an already-owned transition afterwards.
+		if transaction.settled then return transaction.completion_ok == true end
 		return abort_transaction(transaction, "lease request raised: " .. ErrorDescription.describe(accepted_or_err), false)
 	end
 	if accepted_or_err ~= true and not callback_fired then
@@ -923,7 +839,6 @@ end
 --- reload is under way, and the second refusal is expected, not a failure.
 --- @return boolean in_progress False before init and when nothing is pending.
 function M.terminal_in_progress()
-	if _deps == nil then return false end
 	return _admission_abort ~= nil or (_transaction ~= nil and not _transaction.settled)
 end
 

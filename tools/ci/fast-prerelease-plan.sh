@@ -92,6 +92,8 @@ ref="${FAST_REF:-}"
 if [ -z "$ref" ]; then
     fail "ref is empty."
 fi
+# In Turkish, [a-z] leaves the letter i out.
+LC_ALL=C
 if [[ ! "$ref" =~ ^[A-Za-z0-9][A-Za-z0-9._/-]*$ ]]; then
     fail "ref '$ref' is not a branch, tag or commit name."
 fi

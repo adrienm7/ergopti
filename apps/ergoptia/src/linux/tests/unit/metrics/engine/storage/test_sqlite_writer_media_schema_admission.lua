@@ -635,9 +635,6 @@ helpers.describe("linux-sqlite-local-event-days", function()
 				with_local_day_clock(function()
 					with_writer_read_receipts("1", 0, function(writer)
 						local previous_popen = io.popen
-						local cipher = require("metrics.engine.privacy.text_cipher")
-						local enabled = cipher.is_enabled()
-						cipher.set_enabled(false)
 						local commands = {}
 						io.popen = function(command)
 							commands[#commands + 1] = command
@@ -661,7 +658,6 @@ helpers.describe("linux-sqlite-local-event-days", function()
 							helpers.assert_eq(require("core.text.engine.json").encode(event), original)
 						end, debug.traceback)
 						io.popen = previous_popen
-						cipher.set_enabled(enabled)
 						if not ok then error(err, 0) end
 					end)
 				end)
@@ -683,14 +679,12 @@ helpers.describe("linux-sqlite-raw-batch-transactions", function()
 		for _, status in ipairs({ 0, 7 }) do
 			it("linux-sqlite-raw-batch-transactions: " .. fixture.table_name .. " owns one transaction and receipt " .. status, function()
 				local command = require("metrics.engine.journal.sqlite_command")
-				local Cipher = require("metrics.engine.privacy.text_cipher")
-				local previous_build, previous_cipher = command.build, Cipher.is_enabled()
+				local previous_build = command.build
 				local previous_execute, previous_popen = os.execute, io.popen
 				local captured, body, code = {}, "", 0
 				local path = os.tmpname()
 				local seed = assert(io.open(path, "w"))
 				assert(seed:write("owned native fixture") and seed:close())
-				Cipher.set_enabled(false)
 				command.build = function(selected, sql, options)
 					captured[#captured + 1] = sql
 					body, code = "", 0
@@ -719,7 +713,6 @@ helpers.describe("linux-sqlite-raw-batch-transactions", function()
 				command.build = previous_build
 				os.execute, io.popen = previous_execute, previous_popen
 				require("core.process.engine.system_commands")._set_available(nil)
-				Cipher.set_enabled(previous_cipher)
 				if Writer then Writer.close_db() end
 				os.remove(path)
 				if not ok then error(err, 0) end

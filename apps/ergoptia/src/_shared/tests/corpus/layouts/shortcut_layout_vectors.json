@@ -1,0 +1,125 @@
+{
+	"description": "What a Ctrl, Alt or Win chord sends on an emulated layout under each [layout] shortcut_layout choice, read by hand from the layouts' .keylayout and from the QWERTY and AZERTY keyboards. 'picked' is a letter the user chose for an accented key ([shortcuts.<id>] letter). An empty 'sends' leaves the system layout's key. A 'types' vector is a plain press, which no choice changes. Replayed by the Windows emulation and by the macOS and Linux one.",
+	"vectors": [
+		{
+			"id": "ergopti_own_accented_key",
+			"layout": "ergopti",
+			"choice": "own",
+			"press": "ctrl SC010",
+			"sends": "z"
+		},
+		{
+			"id": "ergopti_azerty_accented_key",
+			"layout": "ergopti",
+			"choice": "azerty",
+			"press": "ctrl SC010",
+			"sends": "a"
+		},
+		{
+			"id": "ergopti_qwerty_accented_key",
+			"layout": "ergopti",
+			"choice": "qwerty",
+			"press": "ctrl SC010",
+			"sends": "q"
+		},
+		{
+			"id": "ergopti_qwerty_picked_letter_wins",
+			"layout": "ergopti",
+			"choice": "qwerty",
+			"picked": { "e_grave": "k" },
+			"press": "ctrl SC010",
+			"sends": "k"
+		},
+		{
+			"id": "ergopti_qwerty_letter_key",
+			"layout": "ergopti",
+			"choice": "qwerty",
+			"press": "ctrl SC02F",
+			"sends": "v"
+		},
+		{
+			"id": "ergopti_qwerty_shift",
+			"layout": "ergopti",
+			"choice": "qwerty",
+			"press": "ctrl shift SC02C",
+			"sends": "z"
+		},
+		{
+			"id": "ergopti_azerty_shift",
+			"layout": "ergopti",
+			"choice": "azerty",
+			"press": "ctrl shift SC02C",
+			"sends": "w"
+		},
+		{
+			"id": "ergopti_azerty_alt",
+			"layout": "ergopti",
+			"choice": "azerty",
+			"press": "alt SC027",
+			"sends": "m"
+		},
+		{
+			"id": "ergopti_azerty_win",
+			"layout": "ergopti",
+			"choice": "azerty",
+			"press": "win SC011",
+			"sends": "z"
+		},
+		{
+			"id": "ergopti_azerty_punctuation",
+			"layout": "ergopti",
+			"choice": "azerty",
+			"press": "ctrl SC035",
+			"sends": "!"
+		},
+		{
+			"id": "ergopti_azerty_dead_key",
+			"layout": "ergopti",
+			"choice": "azerty",
+			"press": "ctrl SC01A",
+			"sends": ""
+		},
+		{
+			"id": "ergopti_azerty_number_row",
+			"layout": "ergopti",
+			"choice": "azerty",
+			"press": "ctrl SC002",
+			"sends": "1"
+		},
+		{
+			"id": "ergopti_qwerty_space",
+			"layout": "ergopti",
+			"choice": "qwerty",
+			"press": "ctrl SC039",
+			"sends": ""
+		},
+		{
+			"id": "ergol_own_dead_key",
+			"layout": "ergol",
+			"choice": "own",
+			"press": "ctrl SC018",
+			"sends": ""
+		},
+		{
+			"id": "ergol_qwerty_dead_key",
+			"layout": "ergol",
+			"choice": "qwerty",
+			"press": "ctrl SC018",
+			"sends": "o"
+		},
+		{
+			"id": "ergopti_qwerty_types_the_same",
+			"layout": "ergopti",
+			"choice": "qwerty",
+			"press": "SC010",
+			"types": "è"
+		},
+		{
+			"id": "ergol_azerty_types_the_same",
+			"layout": "ergol",
+			"choice": "azerty",
+			"press": "shift SC010",
+			"types": "Q"
+		}
+	]
+}

@@ -4,6 +4,7 @@
 
 - [Contributing \& developer notes](#contributing--developer-notes)
   - [Table of contents](#table-of-contents)
+  - [👋 Your first contribution](#-your-first-contribution)
   - [🏗️ Project overview](#️-project-overview)
   - [💻 Local development setup](#-local-development-setup)
   - [🧪 Running the tests](#-running-the-tests)
@@ -15,15 +16,34 @@
 
 ---
 
+## 👋 Your first contribution
+
+1. Pick an issue labelled
+   [good first issue](https://github.com/adrienm7/ergopti/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22):
+   its text says where to start and how to know it works. Its `module:` label
+   names the part of the repository; [docs/WHERE.md](docs/WHERE.md) says what
+   each one holds. For work you found yourself, open the
+   « Task for a contributor » form first.
+2. Follow [Local development setup](#-local-development-setup), and the
+   [recipe](docs/howto/README.md) of the task when it has one.
+3. Branch from `dev`, never from `main`, which is the last stable release.
+4. Run `node ./tools/test/verify-change.cjs`: it picks the checks your change
+   needs.
+5. Open the pull request against `dev`. The template asks for the modules, the
+   three operating systems and the test; the module labels are added for you
+   (`.github/workflows/labels.yml`).
+
+---
+
 ## 🏗️ Project overview
 
 This repo contains:
 
-- The **Ergopti website** (SvelteKit, `src/`)
+- The **Ergopti website** (SvelteKit, `apps/site/`)
 - The **driver files** distributed to users, under `apps/ergoptia/`, one
   directory per platform:
   - `apps/ergoptia/src/windows/` — AutoHotkey v2 driver (entrypoint
-    `ErgoptiPlus.ahk`)
+    `Ergoptia.ahk`)
   - `apps/ergoptia/src/macos/` — Hammerspoon / Lua driver (entrypoint
     `init.lua`)
   - `apps/ergoptia/src/linux/` — Lua hotstrings daemon (entrypoint

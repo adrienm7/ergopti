@@ -55,10 +55,10 @@ const {
 } = require('./ahk-reload-report.cjs');
 const { driverScript, typistScript } = require('./ahk-reload-scripts.cjs');
 const {
-	TRACE_SUFFIX,
 	describeLosses,
 	lostPresses,
 	slowKeys,
+	readTrace,
 	traceFunctions,
 	traceKeys
 } = require('./ahk-reload-trace.cjs');
@@ -92,6 +92,12 @@ const COMPILE_TIMEOUT_MS = 300_000;
 const BUNDLE_MODULE = 'core/lifecycle/engine/bundle.ahk';
 // The statement that reveals the driver's tray icon.
 const TRAY_ICON = '\n\t\tA_IconHidden := false';
+// A driver run from its sources may reload by itself to change its AI graph; the
+// executable users run never does. One such reload more made the count meaningless.
+const SELF_RELOAD = [
+	'\n\tif IsSet(AiOffVariant_ScheduleRefresh)\n\t\tAiOffVariant_ScheduleRefresh()',
+	'core/lifecycle/engine/lifecycle.ahk'
+];
 // Wine lacks what these call. Each would end in an error report, and a report
 // still being written refuses the reload.
 const WINE_REFUSES = [
@@ -176,6 +182,7 @@ function createDriver(scratch, { prepared = false, wine }) {
 			fs.mkdirSync(folder, { recursive: true });
 			fs.writeFileSync(path.join(folder, 'paths.toml'), `ConfigDirPath = "${config}"\n`);
 		}
+		removeStart(code.windows, ...SELF_RELOAD);
 		if (wine) for (const start of WINE_REFUSES) removeStart(code.windows, ...start);
 		return { code, fixture };
 	} catch (error) {
@@ -199,7 +206,14 @@ function evidence(log, report, logDir) {
 	);
 	const early = path.join(logDir, AppDirs.data.logs.files.bootstrap_log);
 	if (fs.existsSync(early)) lines.push(...fs.readFileSync(early, 'utf8').split(/\r?\n/));
-	return [...lines.slice(-EVIDENCE_LINES), ...[...dialogs].slice(0, EVIDENCE_LINES)].join('\n');
+	// The last lines whatever their level: a driver that falls silent says where.
+	const last = log.trimEnd().split(/\r?\n/).slice(-EVIDENCE_LINES);
+	return [
+		...lines.slice(-EVIDENCE_LINES),
+		...[...dialogs].slice(0, EVIDENCE_LINES),
+		'The last lines of the log:',
+		...last
+	].join('\n');
 }
 
 /**
@@ -316,8 +330,9 @@ async function runReloads(
 		};
 		// The first driver ends at the first reload; the typist outlives them all.
 		let firstEnd = 'still running';
+		const startedAt = Date.now();
 		start(executable ? { ahk: executable } : { ahk, wrapper: driver }).once('exit', (code) => {
-			firstEnd = `ended with ${code}`;
+			firstEnd = `ended with ${code} after ${Date.now() - startedAt} ms`;
 		});
 		await ended(start({ ahk, wrapper: typist }));
 		const { logDir } = benchmarkFixturePaths(fixture);
@@ -325,7 +340,9 @@ async function runReloads(
 		const typed = fs.readFileSync(report, 'utf8');
 		if (!fs.existsSync(`${ledger}.end`))
 			throw new Error(
-				`The driver did not complete its reloads before the deadline; the first process: ${firstEnd}.\n` +
+				`The driver did not complete its reloads before the deadline: ` +
+					`${fs.existsSync(ledger) ? fs.statSync(ledger).size : 0} of ${reloads} asked for; ` +
+					`the first process: ${firstEnd}.\n` +
 					evidence(log, typed, logDir)
 			);
 		const gaps = readGaps(typed);
@@ -335,9 +352,7 @@ async function runReloads(
 				`${reloads} reloads left ${gaps.length} gaps and ${phases.length} log pairs:\n` +
 					unexpectedReloads(log).join('\n')
 			);
-		const keys = `${ledger}${TRACE_SUFFIX}`;
-		const traced = fs.existsSync(keys) ? fs.readFileSync(keys, 'utf8') : '';
-		return { gaps, phases, log, typed, trace: traced, served: servesAtTheEnd(typed) };
+		return { gaps, phases, log, typed, trace: readTrace(ledger), served: servesAtTheEnd(typed) };
 	} finally {
 		code.close();
 		// Delete only the exact fresh mkdtemp tree owned by this invocation.

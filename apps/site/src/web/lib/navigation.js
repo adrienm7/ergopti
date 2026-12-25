@@ -19,14 +19,21 @@ const APP = `/${products.products.app.current.route}`;
 export const ROUTES = Object.freeze({
 	home: '/',
 	layout: '/ergopti',
+	layoutPlus: '/ergopti/plus',
 	app: APP,
 	expansion: `${APP}/text-expansion`,
 	variables: `${APP}/text-expansion/variables`,
+	keys: `${APP}/keys`,
+	actions: `${APP}/actions`,
 	ai: `${APP}/ai`,
+	statistics: `${APP}/statistics`,
 	settings: `${APP}/settings`,
 	help: `${APP}/help`,
 	playground: '/playground',
 	lab: '/lab',
+	labCompare: '/lab/comparer',
+	labOptimize: '/lab/optimiser',
+	labTry: '/lab/essayer',
 	trainer: '/lab/ergotype',
 	learn: '/learn',
 	glossary: '/learn/glossary',
@@ -45,6 +52,7 @@ export const ROUTES = Object.freeze({
 	downloadMacos: '/download/macos',
 	downloadLinux: '/download/linux',
 	developers: '/developers',
+	docs: '/docs',
 	accessibility: '/accessibility',
 	notice: '/legal/notice',
 	privacy: '/legal/privacy',
@@ -55,6 +63,14 @@ export const ROUTES = Object.freeze({
 	notFor: '/learn/blog/what-ergopti-is-not-built-for',
 	scoring: '/learn/blog/how-ergopti-scores-a-layout'
 });
+
+/** The tools of the Lab, in order; the optimizer is a tab of the analyzer itself. */
+export const LAB_TOOLS = Object.freeze([
+	{ name: 'lab' },
+	{ name: 'labCompare', parts: ['labOptimize'] },
+	{ name: 'labTry' },
+	{ name: 'trainer' }
+]);
 
 /** The comparisons, in order: the layouts first, then each family of tools. */
 export const COMPARISONS = Object.freeze({
@@ -120,6 +136,7 @@ export const FOOTER = Object.freeze([
 	'download',
 	...HEADER.slice(3),
 	'developers',
+	'docs',
 	'changelog'
 ]);
 
@@ -133,7 +150,7 @@ export const LEGAL = Object.freeze([
 ]);
 
 /** The former Lab tab where a layout is tried without installing it. */
-export const TRY_LAYOUT = '/lab/essayer?layout=ergopti';
+export const TRY_LAYOUT = `${ROUTES.labTry}?layout=ergopti`;
 
 /** The repository, and the release page that lists every published file. */
 export const REPOSITORY = 'https://github.com/adrienm7/ergopti';

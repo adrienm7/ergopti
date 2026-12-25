@@ -96,16 +96,8 @@ DeadKey(Mapping) {
 		; and nothing composes later (maintainer decision, dead-key lifecycle).
 		if Capture.Kind == "timeout"
 			return
-		PressedKey := Capture.Text
-		if Mapping.Has(PressedKey) {
-			SendNewResult(Mapping[PressedKey])
-		} else {
-			; Standard OS behaviour: emit the dead-key base char (mapped to " ")
-			; then the untransformed key, so ¨ + q produces ¨q, not just q.
-			if Mapping.Has(" ")
-				SendNewResult(Mapping[" "])
-			SendNewResult(PressedKey)
-		}
+		for Output in DeadKeyOutputs(Mapping, Capture.Text)
+			SendNewResult(Output)
 		; Re-send EndKeys (Enter, BackSpace, Delete) consumed by the InputHook.
 		; Without the "V" option the hook swallows them; the user's newline,
 		; delete or erase would disappear silently after a dead-key sequence.
@@ -937,6 +929,9 @@ LayoutEmulationHotkeysBegin(Features["layout"][ConfigLeaf.ERGOPTI_BASE])
 ; A row switched off types what the OS layout types there: its keys pass
 ; through, through variants created before every built-in layer below.
 RegisterLayoutRowPassthrough(LayoutEmulationHotkey, LayoutEmulationHotIf)
+; The shortcuts of another layout, before the remaps whose chords they take.
+ShortcutLayout_RegisterBuiltin(LayoutEmulationHotkey, LayoutEmulationHotIf, _RemapEmit, _LockWorkstationEmit,
+	StarSlotRecordLayoutFallback)
 ; Script-level loop variables are globals: distinctive names keep them from
 ; shadowing the locals of functions loaded beside this file under #Warn.
 for _BaseRemapScInt, _BaseRemapEntry in ErgoptiBaseMapping() {
@@ -954,6 +949,7 @@ for _BaseRemapScInt, _BaseRemapEntry in ErgoptiBaseMapping() {
 ; positions are also in ErgoptiBaseLabels() so the heatmap can label them.
 for DeadSc, DeadKeyEntry in ErgoptiBaseDeadKeys()
 	LayoutEmulationHotkey(DeadSc, _DeadKeyDispatch.Bind(DeadKeyEntry["chain"], DeadKeyEntry["table"]), "I2")
+ShortcutLayout_BootRemapped(RemappedList)
 LayoutEmulationHotkeysSeal(RemappedList)
 ; Without the emulation, the accented-letter shortcuts follow the user's own
 ; layout (AZERTY, BÉPO, the installed Ergopti driver…) instead of Ergopti's

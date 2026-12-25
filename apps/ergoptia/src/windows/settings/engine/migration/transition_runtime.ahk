@@ -130,10 +130,6 @@ ConfigTransitionPresentTarget(Path, Content, ExpectedOld := 0) {
 	return Spec
 }
 
-ConfigTransitionAbsentTarget(Path) {
-	return Map("path", Path, "new_present", 0, "new_content", "")
-}
-
 ConfigTransitionExpectedOld(Present, Content, Port := 0) {
 	global CONFIG_TRANSITION_HASH_ABSENT
 	if !(Present is Integer) || (Present != 0 && Present != 1)
@@ -147,18 +143,6 @@ ConfigTransitionExpectedOld(Present, Content, Port := 0) {
 	if !_ConfigTransitionPortHash(Port, Content, &Digest, &Detail)
 		return false
 	return Map("present", 1, "hash", Digest)
-}
-
-; Pure reset intention builder shared by the tray action and behavioural tests.
-; config.toml remains present to suppress first-run onboarding; the two sibling
-; stores become absent in the same crash-recoverable transition.
-_ConfigResetTransitionTargets(ConfigPath, TapHoldPath, ApiEntriesPath) {
-	return [
-		ConfigTransitionPresentTarget(ConfigPath,
-			"[_meta]`nschema_version = " . ConfigMigrateCurrentVersion() . "`n"),
-		ConfigTransitionAbsentTarget(TapHoldPath),
-		ConfigTransitionAbsentTarget(ApiEntriesPath)
-	]
 }
 
 ; Validates a user-selected configuration directory through the same absolute

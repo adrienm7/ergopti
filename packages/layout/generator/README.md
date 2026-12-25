@@ -2,8 +2,77 @@
 
 # @ergopti/generator
 
-Turns a keyboard layout into the files each system installs: the Windows KLC
-and keyboard layout DLLs, and the generators of the other formats as they join.
+Builds Windows keyboard layout DLLs on any system, without Microsoft Keyboard Layout Creator or a compiler.
+
+- **From a `.klc`** to the four DLLs Windows wants: x86, WOW64, x64 and ARM64, which MSKLC cannot build.
+- **Back again**: any layout DLL, yours or one shipped with Windows, becomes a layout you can read or change.
+- **Checked**: a key, a ligature or a dead key that a DLL cannot hold is refused by its name, never dropped.
+- **Reproducible**: the same layout gives the same bytes, on Linux, macOS and Windows.
+
+It writes files in memory; installing a layout (the registry entry and the copy to `System32`) stays yours. With
+`@ergopti/format`, the same layout is one TOML file for the three systems.
+
+```sh
+npm install @ergopti/generator
+```
+
+<!-- example -->
+
+```js
+import { buildDlls, readDll, readKlc } from '@ergopti/generator';
+
+const layout = readKlc(`KBD\ttiny\t"Tiny"
+COPYRIGHT\t"(c) 2027 Example"
+COMPANY\t"Example"
+LOCALENAME\t"en-US"
+LOCALEID\t"00000409"
+VERSION\t1.0
+
+SHIFTSTATE
+
+0\t//Column 4
+1\t//Column 5 : Shft
+
+LAYOUT\t\t;
+
+10\tQ\t\t1\ta\tA
+11\tW\t\t1\t00e9\t00c9
+
+KEYNAME
+
+01\tEsc
+
+KEYNAME_EXT
+
+1c\t"Num Enter"
+
+DESCRIPTIONS
+
+0409\tTiny
+
+LANGUAGENAMES
+
+0409\tEnglish (United States)
+
+ENDKBD
+`);
+
+const dlls = buildDlls(layout);
+console.log(Object.keys(dlls).join(' '));
+console.log(String.fromCharCode(...dlls.arm64.slice(0, 2)));
+console.log(JSON.stringify(readDll(dlls.x64)) === JSON.stringify(readDll(dlls.arm64)));
+```
+
+It prints:
+
+```text
+x86 wow64 x64 arm64
+MZ
+true
+```
+
+The 0.x versions may still change their API; the [changelog](CHANGELOG.md) says how. The package comes from
+[Ergopti](https://github.com/adrienm7/ergopti), an ergonomic layout and its apps.
 
 ## Purpose
 
@@ -13,7 +82,7 @@ The generator writes what an operating system installs from a layout:
   sources) and the DLL writer, which builds the x86, x64, ARM64 and WOW64
   images and their installer on any OS (`src/common/`);
 - macOS: the Python generator that turns a KbdEdit export into the corrected
-  ISO, ANSI, Plus and Plus Plus `.keylayout` files and their `.bundle`
+  ISO, ANSI and Plus `.keylayout` files and their `.bundle`
   (`src/macos/`), with its shared Python helpers (`src/common/utilities/`).
 - Linux: the Python converter from a `.keylayout` to the XKB symbols, types
   and XCompose files, with the conversion data the Linux app ships
@@ -35,6 +104,14 @@ file: `kbdDll.source.toSource` and `fromSource` take the physical-key registry
 as `physicalKeys`. In this repository, `tools/lib/generator.cjs` binds them.
 The layout editor page bundles the same files through its codegen, so they
 require only each other.
+
+npm receives `src/node/index.js`: the Windows part, bound to a copy of the
+registry (`readKlc`, `readDll`, `buildDlls`, `checkLayout`, `fromSource`,
+`toSource`).
+
+PyPI receives the Linux converter as `ergopti` (`pip install "ergopti[xkb]"`):
+`pyproject.toml` names its files, `src/linux/xkb_package/` is its entry and
+[docs/pypi.md](docs/pypi.md) its page.
 
 The macOS generator is `src/macos/generate_keylayouts.py`: its `main()` takes
 the KbdEdit export folder and the bundle output folder. In this repository,

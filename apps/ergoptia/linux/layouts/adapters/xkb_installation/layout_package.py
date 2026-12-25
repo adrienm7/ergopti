@@ -104,7 +104,7 @@ def parse_gsettings_sources(text: str) -> list[tuple[str, str]] | None:
     value was not understood and must never be overwritten.
     """
     stripped = (text or "").strip()
-    if not stripped or stripped in ("@a(ss) []", "[]"):
+    if not stripped:
         return []
     if stripped.startswith("@a(ss) "):
         stripped = stripped[len("@a(ss) ") :].strip()
@@ -197,9 +197,9 @@ class LayoutSpec:
         return self.variant
 
 
-def is_ergopti_source(identifier: str) -> bool:
+def is_ergopti_source(identifier: str | None) -> bool:
     """Whether a desktop layout identifier belongs to any Ergopti install."""
-    return "ergopti" in (identifier or "").lower()
+    return identifier is not None and "ergopti" in identifier.lower()
 
 
 def parse_localectl_x11(text: str | None) -> LayoutSpec | None:
@@ -222,9 +222,8 @@ def parse_localectl_x11(text: str | None) -> LayoutSpec | None:
             layout = value
         elif key == "x11 variant":
             variant = value
-    if not layout:
-        return None
     try:
+        # A status without any X11 layout is refused here as well.
         validate_component_identifier(layout)
         if variant:
             validate_component_identifier(variant)
@@ -662,9 +661,11 @@ def keymap_type_preserves(keymap: str, type_name: str, modifier: str) -> bool:
     )
 
 
-def parse_version(text: str) -> tuple[int, ...] | None:
+def parse_version(text: str | None) -> tuple[int, ...] | None:
     """Extract the first ``major.minor[.patch]`` version found in ``text``."""
-    match = re.search(r"(\d+)\.(\d+)(?:\.(\d+))?", text or "")
+    if text is None:
+        return None
+    match = re.search(r"(\d+)\.(\d+)(?:\.(\d+))?", text)
     if not match:
         return None
     return tuple(int(part or 0) for part in match.groups())
@@ -789,19 +790,14 @@ def find_stale_bridge_links(system_root: Path) -> list[Path]:
         if not component_dir.is_dir():
             continue
         for entry in component_dir.iterdir():
-            name_lower = entry.name.lower()
-            if PACKAGE_NAME not in name_lower and "ergopti" not in name_lower:
+            if PACKAGE_NAME not in entry.name.lower():
                 continue
             try:
-                resolved_str = str(entry.resolve()).lower()
+                resolved = str(entry.resolve()).lower()
             except OSError:
-                resolved_str = ""
+                continue
             if entry.is_symlink() or entry.is_file():
-                if (
-                    PACKAGE_NAME in resolved_str
-                    or "ergopti" in resolved_str
-                    or "xkeyboard-config.d" in resolved_str
-                ):
+                if PACKAGE_NAME in resolved or "xkeyboard-config.d" in resolved:
                     stale.append(entry)
     return stale
 
@@ -814,8 +810,6 @@ def strip_legacy_evdev_patch(system_root: Path) -> int:
     is — the extensions-directory mechanism does not depend on this file).
     """
     rules_path = system_root / "rules" / "evdev"
-    if not rules_path.is_file():
-        return 0
     try:
         original = rules_path.read_text(encoding="utf-8")
     except OSError:
@@ -910,9 +904,8 @@ def remove_generation_two_links(system_root: Path) -> int:
     removed = 0
     for entry in find_stale_bridge_links(system_root):
         try:
-            if entry.is_symlink() or entry.is_file():
-                entry.unlink()
-                removed += 1
+            entry.unlink()
+            removed += 1
         except OSError:
             continue
     return removed
@@ -1036,7 +1029,7 @@ IM_AUTOSTART_TEXT = (
 # Process names (as /proc/<pid>/comm spells them) of input methods other than IBus.
 OTHER_INPUT_METHODS = ("fcitx5", "fcitx", "uim-xim", "kime", "nimf", "scim", "hime", "gcin")
 # GTK_IM_MODULE values that are GTK's own built-in method, not an input method.
-GTK_BUILTIN_MODULES = ("", "simple", "gtk-im-context-simple")
+GTK_BUILTIN_MODULES = ("simple", "gtk-im-context-simple")
 
 # The states publish_compose_input_method reports.
 IM_STATE_NONE = "none"
@@ -1065,8 +1058,11 @@ def session_input_method(environ: dict[str, str], running: set[str]) -> str | No
     Another input method wins over IBus: a session showing both is one where
     the user chose the other, and Ergopti must not compete with it.
     """
-    module = environ.get("GTK_IM_MODULE", "").strip().lower()
-    xmodifiers = environ.get("XMODIFIERS", "").strip().lower()
+
+    def value_of(name: str) -> str:
+        return environ.get(name, "").strip().lower()
+
+    module, xmodifiers = value_of("GTK_IM_MODULE"), value_of("XMODIFIERS")
     xim = xmodifiers[len("@im=") :] if xmodifiers.startswith("@im=") else ""
     for name in OTHER_INPUT_METHODS:
         if name in running:
@@ -1074,7 +1070,7 @@ def session_input_method(environ: dict[str, str], running: set[str]) -> str | No
     for value in (module, xim):
         if value and value not in GTK_BUILTIN_MODULES and value not in ("ibus", "none"):
             return value
-    desktops = environ.get("XDG_CURRENT_DESKTOP", "").lower().split(":")
+    desktops = value_of("XDG_CURRENT_DESKTOP").split(":")
     # GNOME Shell runs IBus itself and routes every toolkit's input through it.
     if module == "ibus" or xim == "ibus" or "ibus-daemon" in running or "gnome" in desktops:
         return "ibus"

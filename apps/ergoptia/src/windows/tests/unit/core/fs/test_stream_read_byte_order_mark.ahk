@@ -3,10 +3,9 @@
 ; ==============================================================================
 ; MODULE: Streamed Read Byte Order Mark
 ; DESCRIPTION:
-; FSOpenRead hands over every byte of the file, a leading byte order mark
-; included, so a streamed rewrite is byte exact and a position read from the
-; handle is the byte count of what was read. AutoHotkey opens a marked file after
-; its mark: the at-rest migration dropped it and resumed three bytes too early.
+; FSOpenRead stands after a leading byte order mark, and its position says so: the
+; at-rest migration counts its bytes from there. The writer adds no mark, so a
+; streamed copy holds the content alone, and a plain file is copied byte for byte.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -26,11 +25,10 @@ _TSBM_WithFile(Text, Body) {
 _TSBM_ReadMarked(Path) {
 	Reader := FSOpenRead(Path)
 	try {
-		AssertEqual(0, Reader.Pos, "the stream starts at the first byte")
-		First := Reader.Read(1)
-		AssertEqual(0xFEFF, Ord(First), "the mark is content")
-		AssertEqual(3, Reader.Pos, "a position counts the mark's three bytes")
-		AssertEqual("SELECT 1;", Reader.Read())
+		AssertEqual(3, Reader.Pos, "the position counts the mark's three bytes")
+		AssertEqual("S", Reader.Read(1), "the mark is no content")
+		AssertEqual(4, Reader.Pos)
+		AssertEqual("ELECT 1;", Reader.Read())
 	} finally Reader.Close()
 }
 
@@ -41,8 +39,8 @@ _TSBM_CopyMarked(Path) {
 		try Writer.Write(Reader.Read())
 		finally Reader.Close(), Writer.Close()
 		AssertEqual(12, FileGetSize(Path), "the fixture holds the mark and nine bytes")
-		AssertEqual(12, FileGetSize(Copy), "a streamed copy keeps every byte")
-		AssertEqual(0xEF, NumGet(FileRead(Copy, "RAW"), 0, "UChar"))
+		AssertEqual(9, FileGetSize(Copy), "a streamed copy holds the content alone")
+		AssertEqual(Ord("S"), NumGet(FileRead(Copy, "RAW"), 0, "UChar"))
 	} finally {
 		if FileExist(Copy)
 			FileDelete(Copy)
@@ -57,9 +55,9 @@ _TSBM_ReadPlain(Path) {
 	} finally Reader.Close()
 }
 
-Test("file system: a streamed read starts on the byte order mark (stream-read-bom)",
+Test("file system: a streamed read stands after the byte order mark (stream-read-bom)",
 	() => _TSBM_WithFile(Chr(0xFEFF) . "SELECT 1;", _TSBM_ReadMarked))
-Test("file system: a streamed copy keeps the byte order mark (stream-read-bom)",
+Test("file system: a streamed copy holds the content without the mark (stream-read-bom)",
 	() => _TSBM_WithFile(Chr(0xFEFF) . "SELECT 1;", _TSBM_CopyMarked))
 Test("file system: a streamed read of a plain file is unchanged (stream-read-bom)",
 	() => _TSBM_WithFile("SELECT 1;", _TSBM_ReadPlain))

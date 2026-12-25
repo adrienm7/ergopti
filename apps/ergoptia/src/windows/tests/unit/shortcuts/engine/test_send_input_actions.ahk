@@ -167,7 +167,7 @@ _SNK_ChildSource() {
 	}
 	for Name in ["TextPressKey", "_TextSenderNormalizeModifierKey", "_TextSenderModifierPrefix", "_TextSenderKeystroke",
 		"_TextSenderModifierWords", "_TextSenderSustainedKey", "_TextSenderSendBatch", "_TextSenderAtSendLevel",
-		"_SendVerdictSucceeded", "HSE_WordResetFlagCurrent", "HSE_FeedReset", "_PrefixHasIncompleteFragment",
+		"_SendVerdictSucceeded", "HSE_WordResetFlagCurrent", "HSE_FeedReset", "HSE_LongerForget", "_PrefixHasIncompleteFragment",
 		"_PrefixCommitInputContext", "_PrefixSetBuffer", "_PrefixCaptureTooltipOwner", "_PrefixFinishInputContext",
 		"_PrefixInputCommitStillCurrent", "_PrefixTooltipOwnerStillCurrent", "_ResetPrefixBuffer", "_NotifySuggestionDismissed",
 		"TapHoldOwnsShortcut", "TapHoldTapInDispatch", "_TH_SyntheticKeyList", "_TH_HoldMakesShortcuts"] {

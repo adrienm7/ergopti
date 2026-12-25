@@ -48,7 +48,7 @@ function M.add(chosen, devices, key_node)
 	for _, path in ipairs(chosen) do taken[path] = true end
 	for _, dev in ipairs(devices) do
 		local path = key_node(dev)
-		if path and not taken[path] and not moves_a_pointer(dev) and _keyboards[KeyboardIdentity.of(dev, portable) or ""] then
+		if path and not taken[path] and not moves_a_pointer(dev) and _keyboards[KeyboardIdentity.of(dev, portable)] then
 			_nodes[path], chosen[#chosen + 1] = true, path
 		end
 	end

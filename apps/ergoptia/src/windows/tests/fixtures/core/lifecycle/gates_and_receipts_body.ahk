@@ -246,6 +246,7 @@ for Wait in ["asked", "hooks out", "over"] {
 	Story.One("keys again, last wait " . Wait, ((W) => With(Release(["last_wait", W]), Again)).Bind(Wait))
 	Story.One("keys again after, last wait " . Wait, ((W) => With(Release(["last_wait", W], ["let_through", true]), Again)).Bind(Wait))
 }
+Story.One("keys out", () => (State := Release(), ExitKeysAreOut(State) . (Through(State), ExitKeysAreOut(State)) . (Again(State), ExitKeysAreOut(State)) . ExitKeysAreOut()))
 Story.One("keys again of none", () => With(Release(), Again))
 Story.Each("keys again", () => With(Release(["let_through", true]), Again))
 Story.Each("keys first", () => (State := Release(), Text := "", Turns(4, () => Text .= First(State)), Text . " " . Shown(State)))

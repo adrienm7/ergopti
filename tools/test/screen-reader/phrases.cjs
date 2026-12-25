@@ -165,6 +165,28 @@ function headingMismatch(spoken, heading) {
 }
 
 /**
+ * Why VoiceOver's phrase does not announce one heading, or null when it does. A heading
+ * made of several parts (a number, a key, a link) is said whole, with the depth of the
+ * parts, one less than the heading's level, around each: « heading level 3 247 level 2
+ * actions to assign. level 2 2 items » is « 247 actions to assign. » at level 3. Past
+ * ten parts it stops and counts the others (« level 2 V level 2 2 more items »): what it
+ * said must then be the beginning of the name, word for word.
+ * @param {string} spoken
+ * @param {{name: string, level: number}} heading
+ * @returns {string|null}
+ */
+function voiceOverHeadingMismatch(spoken, heading) {
+	const reason = headingMismatch(spoken, heading);
+	if (reason === null) return null;
+	const depth = new RegExp('(?<!heading )\\blevel ' + (heading.level - 1) + '\\b', 'g');
+	const phrase = normalize(normalize(spoken).replace(depth, ' '));
+	const cut = /^heading level (\d) (.+) \d+ more items\b/.exec(phrase);
+	if (cut && Number(cut[1]) === heading.level && normalize(heading.name).startsWith(cut[2] + ' '))
+		return null;
+	return headingMismatch(phrase, heading);
+}
+
+/**
  * Why one spoken phrase does not announce one landmark, or null when it does.
  * @param {string} spoken
  * @param {{role: string, name: string}} landmark
@@ -179,6 +201,33 @@ function landmarkMismatch(spoken, landmark) {
 	if (!said) return 'no role word for ' + landmark.role;
 	if (!holdsName(phrase, landmark.name)) return 'not its name';
 	return null;
+}
+
+// What Orca says before the content it lands on: what it leaves, and what it enters.
+const ORCA_ENTERING =
+	/^(?:leaving .*|main content|banner|information|article|panel|navigation|search|complementary content)$/i;
+
+/**
+ * Why Orca's phrase does not announce one landmark, or null when it does. When the first
+ * thing in a region has the region's own name (its heading, a group), Orca leaves the
+ * name to that thing and the role with it (generator.py,
+ * _generate_accessible_label_and_name, and speech_generator.py, _generate_region,
+ * Orca 51): « Settings, heading 2 » is its whole announcement of the region « Settings ».
+ * @param {string} spoken
+ * @param {{role: string, name: string}} landmark
+ * @returns {string|null}
+ */
+function orcaLandmarkMismatch(spoken, landmark) {
+	// « main » is also a word of the pages: a region named « … a key's main role » passed
+	// for the main landmark, and its own announcement was then missing.
+	if (landmark.role === 'main' && !/\bmain content\b/i.test(spoken)) return 'no role word for main';
+	const reason = landmarkMismatch(spoken, landmark);
+	const name = normalize(landmark.name);
+	if (reason === null || landmark.role !== 'region' || !name) return reason;
+	const parts = spoken.split(',').map((part) => part.trim());
+	const content = parts.slice(parts.findIndex((part) => part && !ORCA_ENTERING.test(part)));
+	const isItsName = content.some((_, at) => normalize(content.slice(0, at + 1).join(' ')) === name);
+	return isItsName ? null : reason;
 }
 
 /**
@@ -229,35 +278,59 @@ function controlMismatch(spoken, control) {
  * @param {object[]} expected
  * @param {function(string, object): (string|null)} mismatch
  * @param {function(object): string} describe
+ * @param {{nested?: boolean}} [options] - nested: one phrase may announce an item, then
+ *   those that start inside it, each in the words the one before left.
  * @returns {string[]} One problem per expected item no later phrase announced.
  */
-function subsequenceProblems(phrases, expected, mismatch, describe) {
+function subsequenceProblems(phrases, expected, mismatch, describe, { nested = false } = {}) {
 	const problems = [];
+	const left = [...phrases];
 	let next = 0;
 	for (const item of expected) {
 		let found = -1;
-		for (let index = next; index < phrases.length; index++)
-			if (mismatch(phrases[index], item) === null) {
+		for (let index = next; index < left.length; index++)
+			if (mismatch(left[index], item) === null) {
 				found = index;
 				break;
 			}
 		if (found === -1) problems.push('not announced in order: ' + describe(item));
-		else next = found + 1;
+		else if (nested) {
+			left[found] = afterItem(left[found], item, mismatch);
+			next = found;
+		} else next = found + 1;
 	}
 	return problems;
+}
+
+/**
+ * What a phrase still says after the shortest beginning that announces an item.
+ * NVDA says a landmark and the one that starts inside it in one move (« content info
+ * landmark, Site map, navigation landmark »), and its next move is past both.
+ * @param {string} phrase
+ * @param {object} item
+ * @param {function(string, object): (string|null)} mismatch
+ * @returns {string}
+ */
+function afterItem(phrase, item, mismatch) {
+	const parts = phrase.split(',');
+	for (let count = 1; count <= parts.length; count++)
+		if (mismatch(parts.slice(0, count).join(','), item) === null)
+			return parts.slice(count).join(',');
+	return '';
 }
 
 /**
  * The headings a reader's next-heading walk did not announce.
  * @param {string[]} phrases
  * @param {{name: string, level: number}[]} headings
+ * @param {string} [reader] - The reader's name: VoiceOver words a heading's parts its own way.
  * @returns {string[]}
  */
-function headingProblems(phrases, headings) {
+function headingProblems(phrases, headings, reader = '') {
 	return subsequenceProblems(
 		phrases,
 		headings,
-		headingMismatch,
+		reader === 'voiceover' ? voiceOverHeadingMismatch : headingMismatch,
 		(heading) => 'heading level ' + heading.level + ' « ' + heading.name + ' »'
 	);
 }
@@ -266,14 +339,16 @@ function headingProblems(phrases, headings) {
  * The landmarks a reader's next-landmark walk did not announce.
  * @param {string[]} phrases
  * @param {{role: string, name: string}[]} landmarks
+ * @param {string} [reader] - The reader's name: Orca words a region its own way.
  * @returns {string[]}
  */
-function landmarkProblems(phrases, landmarks) {
+function landmarkProblems(phrases, landmarks, reader = '') {
 	return subsequenceProblems(
 		phrases,
 		landmarks.filter((landmark) => LANDMARK_ROLES.includes(landmark.role)),
-		landmarkMismatch,
-		(landmark) => landmark.role + (landmark.name ? ' « ' + landmark.name + ' »' : '')
+		reader === 'orca' ? orcaLandmarkMismatch : landmarkMismatch,
+		(landmark) => landmark.role + (landmark.name ? ' « ' + landmark.name + ' »' : ''),
+		{ nested: true }
 	);
 }
 

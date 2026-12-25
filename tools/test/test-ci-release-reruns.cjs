@@ -719,7 +719,7 @@ check('dev: a line inside prose or any other value is not a silent request', () 
 	git(wrong, 'tag', 'v1.0.10-dev.170', commit(wrong, 'chore: last dev'));
 	refuses(
 		plan(wrong, commit(wrong, 'fix: one\n\nDev-Prerelease: true'), 'refs/heads/dev'),
-		/::error::Dev-Prerelease 'true' is not 'yes'/
+		/::error::Dev-Prerelease 'true' is neither 'yes' nor MAJOR\.MINOR\.PATCH/
 	);
 });
 
@@ -793,6 +793,18 @@ check('dev: a minor stable release restarts the counter on the core after it', (
 		plan(minor, commit(minor, 'fix: second request' + REQUEST), 'refs/heads/dev'),
 		'v1.2.1-dev.2'
 	);
+});
+
+require('./fixtures/dev-version-requests.cjs')({
+	check,
+	repository,
+	commit,
+	git,
+	plan,
+	releases,
+	refuses,
+	mainBump,
+	REQUEST
 });
 
 const main = repository('main', 'main');
@@ -1027,7 +1039,7 @@ check('dev: a Release-As, even a malformed one, is ignored with a notice', () =>
 	assert.equal(result.outputs.prerelease, 'true');
 	assert.match(
 		result.stdout,
-		/::notice::Release-As '1\.2\.4' in commit [0-9a-f]{12} applies to main only: dev keeps v0\.0\.0-dev\.1\./
+		/::notice::Release-As '1\.2\.4' in commit [0-9a-f]{12} applies to main only: dev names its version with Dev-Prerelease\./
 	);
 	git(work, 'tag', 'v0.0.0-dev.1', 'HEAD');
 	const malformed = plan(
@@ -1243,22 +1255,26 @@ function uploadMatrixPaths(listedPath, entry, job, candidate) {
 	assert(
 		producer.includes('      testbuild_matrix: ${{ steps.stage-plan.outputs.testbuild_matrix }}')
 	);
-	const rows = MacRoles.plan('testbuild', {
+	const context = {
 		source_sha: 'a'.repeat(40),
 		run_id: '1',
 		event_name: 'push',
 		release: true,
 		scenarios: ['clean', 'karabiner_config', 'upgraded']
-	}).filter((row) => row.role === 'launch');
+	};
+	// The Apple silicon lots run these very steps, in the job beside the stage.
+	const rows = ['plan', 'applePlan']
+		.flatMap((plan) => MacRoles[plan]('testbuild', context))
+		.filter((row) => row.role === 'launch');
 	// The AppleEvent scenarios stay on the macOS 15 runners their receipts name;
 	// the last Apple silicon lot, which holds neither, runs on macOS 26.
 	assert.deepEqual(
 		rows.map((row) => [row.runner, row.scenario]),
 		[
-			['macos-15', 'clean__karabiner_config'],
-			['macos-latest', 'upgraded'],
 			['macos-15-intel', 'clean__karabiner_config'],
-			['macos-15-intel', 'upgraded']
+			['macos-15-intel', 'upgraded'],
+			['macos-15', 'clean__karabiner_config'],
+			['macos-latest', 'upgraded']
 		]
 	);
 
@@ -2392,10 +2408,10 @@ check('actual AppleEvent upload expands four closed matrix receipt paths', () =>
 	assert.deepEqual(
 		listed.flatMap((path) => uploadMatrixPaths(path, entry, job, candidate)),
 		[
-			'${{ runner.temp }}/stable-macos-launch-appleevents-clean-macos-15.json',
 			'${{ runner.temp }}/stable-macos-launch-appleevents-clean-macos-15-intel.json',
-			'${{ runner.temp }}/stable-macos-launch-appleevents-karabiner_config-macos-15.json',
-			'${{ runner.temp }}/stable-macos-launch-appleevents-karabiner_config-macos-15-intel.json'
+			'${{ runner.temp }}/stable-macos-launch-appleevents-clean-macos-15.json',
+			'${{ runner.temp }}/stable-macos-launch-appleevents-karabiner_config-macos-15-intel.json',
+			'${{ runner.temp }}/stable-macos-launch-appleevents-karabiner_config-macos-15.json'
 		]
 	);
 	for (const [changedPath, changedEntry, changedJob, changedCandidate] of [

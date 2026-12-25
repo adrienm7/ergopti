@@ -107,6 +107,43 @@ _GKT_HoldsUntilRelease() {
 }
 Test("game keys: an emulated key is held from press to release (game-keys-held)", _GKT_HoldsUntilRelease)
 
+; On a hosted Windows, 2026-12-24: « qwer » typed with no time between down and up
+; left the emulated y, o and w down. The next press of each physical key was then
+; swallowed once the emulation was off, and a game would have kept walking.
+_GKT_ReleasedBeforeItsThread() {
+	global _SendHook, Features, _GK_Held
+	SavedHook := _SendHook, SavedFeatures := Features
+	Sent := []
+	Down := false
+	try {
+		Ports := _GKT_Fixture("letters", Sent)
+		Ports["down"] := (Sc) => Down
+		AssertFalse(_GameKeys_HeldCriterion("SC020"), "the release passes: nothing is held yet")
+		AssertTrue(GameKeys_TryHold("SC020", "e", Ports), "the press goes out")
+		AssertEqual("{Blind}{vk45 down}|{Blind}{vk45 up}", Sent.Length == 2 ? Sent[1] . "|" . Sent[2] : "",
+			"and is released at once")
+		AssertEqual(0, _GK_Held.Count, "no key is left held")
+
+		GameKeys_TryHold("SC020", "e", Ports)
+		AssertEqual(3, Sent.Length, "a press whose release was not seen stays held, sent by a program or not")
+		GameKeys_Release("SC020")
+
+		_GameKeys_HeldCriterion("SC020")
+		Down := true
+		GameKeys_TryHold("SC020", "e", Ports)
+		AssertEqual(5, Sent.Length, "an earlier release does not end a key the hand holds")
+		GameKeys_Release("SC020")
+		Down := false
+		GameKeys_TryHold("SC020", "e", Ports)
+		AssertEqual(7, Sent.Length, "nor is it kept for a later press")
+	} finally {
+		_SendHook := SavedHook, Features := SavedFeatures
+		_GameKeys_ResetForTest()
+	}
+}
+Test("game keys: a key let go before its thread runs is not left down (game-keys-early-release)",
+	_GKT_ReleasedBeforeItsThread)
+
 _GKT_PhysicalSplit() {
 	global _SendHook, Features
 	SavedHook := _SendHook, SavedFeatures := Features

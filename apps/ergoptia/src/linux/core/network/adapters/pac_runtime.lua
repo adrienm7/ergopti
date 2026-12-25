@@ -146,7 +146,7 @@ local function resolve(ffi, host, extended, limit)
 		current = current.next
 	end
 	ffi.C.freeaddrinfo(result[0])
-	return #addresses > 0 and table.concat(addresses, ";") or nil
+	return table.concat(addresses, ";")
 end
 
 --- The interface addresses of myIpAddress (first IPv4) or myIpAddressEx.
@@ -160,8 +160,8 @@ local function local_addresses(ffi, extended, limit)
 	local addresses, seen, current = {}, 0, result[0]
 	while current ~= nil and seen < limit do
 		seen = seen + 1
-		local up = current.flags % (2 * IFF_UP) >= IFF_UP
-		local loopback = current.flags % (2 * IFF_LOOPBACK) >= IFF_LOOPBACK
+		local up = bit.band(current.flags, IFF_UP) ~= 0
+		local loopback = bit.band(current.flags, IFF_LOOPBACK) ~= 0
 		if up and not loopback and current.addr ~= nil
 			and (current.addr.family == AF_INET or (extended and current.addr.family == AF_INET6)) then
 			local text = address_text(ffi, current.addr)
@@ -173,7 +173,7 @@ local function local_addresses(ffi, extended, limit)
 		current = current.next
 	end
 	ffi.C.freeifaddrs(result[0])
-	return #addresses > 0 and table.concat(addresses, ";") or nil
+	return table.concat(addresses, ";")
 end
 
 --- sortIpAddressList: IPv6 before IPv4 (RFC 6724 default precedence), each
@@ -187,7 +187,7 @@ local function sort_addresses(ffi, list, limit)
 	local buffer = ffi.new("unsigned char[16]")
 	for entry in (list .. ";"):gmatch("([^;]*);") do
 		count = count + 1
-		if count > limit or entry == "" then return nil end
+		if count > limit then return nil end
 		if ffi.C.inet_pton(AF_INET6, entry, buffer) == 1 then six[#six + 1] = entry
 		elseif ffi.C.inet_pton(AF_INET, entry, buffer) == 1 then four[#four + 1] = entry
 		else return nil end
@@ -205,7 +205,7 @@ function M.host_of(url)
 	if not authority then return nil end
 	authority = authority:gsub("^.*@", "")
 	local host = authority:match("^%[([%x:.]+)%]") or authority:match("^([^:]+)")
-	if not host or host == "" then return nil end
+	if not host then return nil end
 	return host:lower()
 end
 
@@ -220,12 +220,12 @@ local METHODS = {
 --- @param max_selections number Bound of the shared proxy policy.
 --- @return table|nil proxies URIs ("http://host:port") and "direct://".
 function M.parse_answer(answer, max_selections)
-	if type(answer) ~= "string" or answer == "" or answer:find("[%z\r\n]") then return nil end
+	if type(answer) ~= "string" or answer:find("[%z\r\n]") then return nil end
 	local proxies = {}
 	local entries = {}
 	for entry in (answer .. ";"):gmatch("([^;]*);") do entries[#entries + 1] = entry end
 	-- A browser ignores one trailing separator ("PROXY a; DIRECT;").
-	if #entries > 1 and entries[#entries]:match("^%s*$") then entries[#entries] = nil end
+	if entries[#entries]:match("^%s*$") then entries[#entries] = nil end
 	for _, raw in ipairs(entries) do
 		local entry = TextUtils.trim(raw)
 		if entry:upper() == "DIRECT" then
@@ -237,7 +237,7 @@ function M.parse_answer(answer, max_selections)
 			local host, port = endpoint:match("^(%[[%x:.]+%]):(%d+)$")
 			if not host then host, port = endpoint:match("^([%w%.%-_]+):(%d+)$") end
 			port = tonumber(port)
-			if not host or not port or port < 1 or port > 65535 then return nil end
+			if not port or port < 1 or port > 65535 then return nil end
 			proxies[#proxies + 1] = scheme .. "://" .. host .. ":" .. port
 		end
 		if #proxies > max_selections then return nil end
@@ -250,9 +250,8 @@ end
 local function load_engine()
 	if _engine then return _engine end
 	local loaded, ffi = pcall(require, "ffi")
-	if not loaded then return nil end
 	-- The declarations are process-wide: another instance may own them already.
-	if not pcall(ffi.typeof, "struct ergopti_pac_ifaddrs") and not pcall(ffi.cdef, CDEF) then return nil end
+	if not loaded or not pcall(ffi.typeof, "struct ergopti_pac_ifaddrs") and not pcall(ffi.cdef, CDEF) then return nil end
 	if type(Catalogue.network_runtime) ~= "table" or type(Catalogue.network_runtime.pac_engine) ~= "string" then
 		return nil
 	end
@@ -339,7 +338,7 @@ function M.evaluate(script, helpers, url, limits)
 			local called, answer = pcall(body, context)
 			if not called or answer == false then state.failed = true; return RETURN_TYPE_ERROR end
 			state.native = true
-			if answer == nil or #answer == 0 or #answer > limits.max_output_bytes then engine.duk_push_null(context)
+			if answer == nil or answer == "" or #answer > limits.max_output_bytes then engine.duk_push_null(context)
 			else engine.duk_push_lstring(context, answer, #answer) end
 			state.native = false
 			return 1
@@ -352,7 +351,7 @@ function M.evaluate(script, helpers, url, limits)
 	--- @param index number
 	--- @return string|nil
 	local function text_argument(context, index)
-		if engine.duk_get_top(context) <= index or engine.duk_is_string(context, index) == 0 then return nil end
+		-- Duktape answers NULL for a missing argument and for one that is no string.
 		local value = engine.duk_get_lstring(context, index, length)
 		if value == nil or length[0] == 0 or length[0] > limits.max_output_bytes then return nil end
 		local text = ffi.string(value, length[0])
@@ -364,7 +363,7 @@ function M.evaluate(script, helpers, url, limits)
 	--- @param index number
 	--- @return boolean|nil
 	local function boolean_argument(context, index)
-		if engine.duk_get_top(context) <= index or engine.duk_is_boolean(context, index) == 0 then return nil end
+		if engine.duk_is_boolean(context, index) == 0 then return nil end
 		return engine.duk_get_boolean(context, index) ~= 0
 	end
 	local dns = helper(function(context)
@@ -378,9 +377,7 @@ function M.evaluate(script, helpers, url, limits)
 		return local_addresses(ffi, extended, limits.max_native_queries)
 	end)
 	local sorter = helper(function(context)
-		local list = text_argument(context, 0)
-		if not list then return false end
-		return sort_addresses(ffi, list, limits.max_native_queries)
+		return sort_addresses(ffi, assert(text_argument(context, 0)), limits.max_native_queries)
 	end)
 	local callbacks = { allocate, resize, release, fatal, dns, interfaces, sorter }
 
@@ -399,7 +396,7 @@ function M.evaluate(script, helpers, url, limits)
 			engine.duk_push_lstring(context, host, #host)
 			if engine.duk_pcall(context, 2) == 0 and engine.duk_is_string(context, -1) ~= 0 then
 				local value = engine.duk_get_lstring(context, -1, length)
-				if value ~= nil and length[0] > 0 and length[0] <= limits.max_output_bytes then
+				if value ~= nil and length[0] <= limits.max_output_bytes then
 					answer = ffi.string(value, length[0])
 				end
 			end
@@ -417,6 +414,6 @@ function M.evaluate(script, helpers, url, limits)
 end
 
 -- Callbacks run inside engine calls: compiled callers would forbid them.
-if jit then jit.off(M.evaluate, true) end
+jit.off(M.evaluate, true)
 
 return M

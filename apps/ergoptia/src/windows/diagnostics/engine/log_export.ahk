@@ -37,7 +37,7 @@
 ; @param Days {Integer} Whole days, today included.
 ; @returns {Array} "yyyy-MM-dd" strings.
 LogExport_WindowDates(Today, Days) {
-	if !(Today is String) || !RegExMatch(Today, "^(\d{4})-(\d{2})-(\d{2})$", &Parts)
+	if !(Today is String) || !RegExMatch(Today, "D)^(\d{4})-(\d{2})-(\d{2})$", &Parts)
 		throw ValueError("LogExport_WindowDates: today must be yyyy-MM-dd.", -1, Today is String ? Today : Type(Today))
 	if !(Days is Integer) || Days < 1
 		throw ValueError("LogExport_WindowDates: days must be a positive whole number.", -1, String(Days))
@@ -112,7 +112,7 @@ LogExport_Select(Listing) {
 ; @param Stamp {String} YYYYMMDDHH24MISS, the export instant.
 ; @returns {String}
 LogExport_ArchiveName(Stamp) {
-	if !(Stamp is String) || !RegExMatch(Stamp, "^\d{14}$")
+	if !(Stamp is String) || !RegExMatch(Stamp, "D)^\d{14}$")
 		throw ValueError("LogExport_ArchiveName: the stamp must be YYYYMMDDHH24MISS.", -1, String(Stamp))
 	Data := LogExportData()
 	return Data["name_prefix"] . FormatTime(Stamp, "yyyy-MM-dd_HH-mm-ss") . Data["extension"]

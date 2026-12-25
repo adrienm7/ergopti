@@ -49,7 +49,8 @@ window.LAYOUT_ANALYSIS_ANSWERS = (function () {
 		const nameOf = (result) => result.layout.name;
 
 		/** A few words of a table's head, written as a sentence. */
-		const sentence = (words) => `${words.charAt(0).toLocaleUpperCase()}${words.slice(1)}.`;
+		const sentence = (words) =>
+			`${words.charAt(0).toLocaleUpperCase(window._i18n_locale)}${words.slice(1)}.`;
 
 		/** A drawing of named values. */
 		function columns(label, head, points, write, more) {
@@ -158,12 +159,16 @@ window.LAYOUT_ANALYSIS_ANSWERS = (function () {
 		return {
 			title: say('front', { k: format(best.length, 0), n: format(page.shown().length, 0) }),
 			note: `${page.choice.name(x)} · ${page.choice.name(y)}`,
-			draw: perLayout(
-				page.choice.name(x),
-				best,
-				(r) => page.choice.value(r, x),
-				(value) => page.choice.text(x, value)
-			)
+			// No complete layout: nothing is unbeaten, and a chart needs a value.
+			draw:
+				best.length > 0
+					? perLayout(
+							page.choice.name(x),
+							best,
+							(r) => page.choice.value(r, x),
+							(value) => page.choice.text(x, value)
+						)
+					: null
 		};
 	}
 

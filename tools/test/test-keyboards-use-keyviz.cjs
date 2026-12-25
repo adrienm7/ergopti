@@ -168,24 +168,16 @@ const DISPLAYS = Object.freeze([
 		pages: [`${LAB_UI}/keyboard_map/index.html`]
 	},
 	{
+		id: 'app-home-row',
+		file: `${LAB_UI}/home_row/script.js`,
+		mounts: LAB_DRAW,
+		pages: [`${LAB_UI}/home_row/index.html`]
+	},
+	{
 		id: 'app-keyboards-editor',
 		file: `${LAB_UI}/keyboards_editor/script.js`,
 		mounts: LAB_DRAW,
 		pages: [`${LAB_UI}/keyboards_editor/index.html`]
-	},
-	{
-		id: 'site-keyboard',
-		file: `${SITE}/lib/keyboard/SiteKeyboard.svelte`,
-		mounts: /import \{ mountKeyviz \} from '@ergopti\/keyviz';[\s\S]*\bmountKeyviz\(/,
-		pages: [],
-		page: []
-	},
-	{
-		id: 'site-illustration',
-		file: `${SITE}/lib/keyboard/KeyvizIllustration.svelte`,
-		mounts: /import \{[^}]*\bmountKeyviz\b[^}]*\} from '@ergopti\/keyviz';[\s\S]*\bmountKeyviz\(/,
-		pages: [],
-		page: []
 	},
 	{
 		id: 'site-picture',

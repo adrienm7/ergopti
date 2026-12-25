@@ -44,6 +44,7 @@ if _shared then
 end
 
 local engine_mod = require("hotstrings.engine.matcher")
+local DelayRules = require("hotstrings.engine.matcher.delay_rules")
 
 
 
@@ -779,7 +780,7 @@ helpers.describe("shared hotstring engine — expansion delay (last letter to ex
 		helpers.assert_not_nil(result, "the matcher must expose the completed candidate")
 		helpers.assert_eq(result.expander_gap_ms, 1100,
 			"the interval is the last letter to the expander, the magic key here")
-		helpers.assert_true(not engine_mod.within_expansion_delay(result, 0.75, 0),
+		helpers.assert_true(not DelayRules.within_expansion_delay(result, 0.75, 0),
 			"a pause before the expander must expire the trigger")
 	end)
 
@@ -791,7 +792,7 @@ helpers.describe("shared hotstring engine — expansion delay (last letter to ex
 			local result = _timed_abcd(times)
 			helpers.assert_eq(result.expander_gap_ms, 100,
 				"only the last letter to the expander counts (pause after letter " .. pause_after .. ")")
-			helpers.assert_true(engine_mod.within_expansion_delay(result, 0.75, 0),
+			helpers.assert_true(DelayRules.within_expansion_delay(result, 0.75, 0),
 				"a slow start must not expire a trigger whose expander came promptly")
 		end
 	end)
@@ -799,7 +800,7 @@ helpers.describe("shared hotstring engine — expansion delay (last letter to ex
 	helpers.it("accepts the configured boundary", function()
 		local result = _timed_abcd({ 0, 750, 1500, 2250 })
 		helpers.assert_eq(result.expander_gap_ms, 750)
-		helpers.assert_true(engine_mod.within_expansion_delay(result, 0.75, 0),
+		helpers.assert_true(DelayRules.within_expansion_delay(result, 0.75, 0),
 			"the configured boundary is inclusive")
 	end)
 
@@ -817,7 +818,7 @@ helpers.describe("shared hotstring engine — expansion delay (last letter to ex
 		end
 		helpers.assert_eq(result.expander_gap_ms, 100,
 			"a click, control key or focus reset must discard the earlier timestamp")
-		helpers.assert_true(engine_mod.within_expansion_delay(result, 0.75, 0),
+		helpers.assert_true(DelayRules.within_expansion_delay(result, 0.75, 0),
 			"fresh post-reset typing must remain eligible")
 	end)
 
@@ -827,25 +828,25 @@ helpers.describe("shared hotstring engine — expansion delay (last letter to ex
 	helpers.it("a whole-second clock turning over between two keys is no pause", function()
 		local result = _timed_abcd({ 5000, 5000, 5000, 6000 })
 		helpers.assert_eq(result.expander_gap_ms, 1000, "the second boundary reads as a 1000 ms gap")
-		helpers.assert_true(engine_mod.within_expansion_delay(result, 0.75, 1000),
+		helpers.assert_true(DelayRules.within_expansion_delay(result, 0.75, 1000),
 			"a gap no wider than the clock's resolution may be no pause at all")
-		helpers.assert_true(not engine_mod.within_expansion_delay(result, 0.75, 0),
+		helpers.assert_true(not DelayRules.within_expansion_delay(result, 0.75, 0),
 			"on an exact clock the same gap is a real pause")
 	end)
 
 	helpers.it("a whole-second clock still expires a pause it can prove", function()
 		local result = _timed_abcd({ 5000, 5000, 5000, 7000 })
-		helpers.assert_true(not engine_mod.within_expansion_delay(result, 0.75, 1000),
+		helpers.assert_true(not DelayRules.within_expansion_delay(result, 0.75, 1000),
 			"two seconds apart on that clock is more than a second of real pause")
 	end)
 
 	helpers.it("refuses a missing or negative clock resolution", function()
 		local result = _timed_abcd({ 0, 100, 200, 300 })
 		for _, resolution in ipairs({ -1, "0", false }) do
-			helpers.assert_throws(function() engine_mod.within_expansion_delay(result, 0.75, resolution) end,
+			helpers.assert_throws(function() DelayRules.within_expansion_delay(result, 0.75, resolution) end,
 				"a resolution of " .. tostring(resolution) .. " must be refused")
 		end
-		helpers.assert_throws(function() engine_mod.within_expansion_delay(result, 0.75) end,
+		helpers.assert_throws(function() DelayRules.within_expansion_delay(result, 0.75) end,
 			"a caller that names no clock resolution must be refused")
 	end)
 end)

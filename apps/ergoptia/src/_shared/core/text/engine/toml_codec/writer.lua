@@ -56,7 +56,7 @@ local case_twin_shown = nil
 local case_twin_shown_at = 0
 
 local function case_twin_name(section, key)
-	return section == "" and key or section .. "." .. key
+	return section .. "." .. key
 end
 
 --- Checks whether the originating page still admits a notification.
@@ -73,27 +73,26 @@ end
 --- @param setting string Dotted name of the refused setting.
 --- @param admission function|nil Original page admission.
 --- @param legacy_notice boolean Whether to update the historical notice channel.
---- @return boolean shown
+--- @return boolean|nil shown Nil for a repeat on the historical channel.
 local function report_case_twin(setting, admission, legacy_notice)
 	if case_twin_reporter == nil then return false end
 	if not notice_admitted(admission) then return false end
 	local now = os.time()
 	local elapsed = now - case_twin_noticed.at
 	if legacy_notice and case_twin_noticed.setting == setting and elapsed >= 0 and elapsed < CASE_TWIN_NOTICE_GAP_SECONDS then
-		if legacy_notice then case_twin_shown, case_twin_shown_at = setting, now end
-		return true
+		case_twin_shown, case_twin_shown_at = setting, now
+		-- The historical channel acknowledges nothing, so nobody reads an answer.
+		return
 	end
-	-- Literal replacement: a setting name may hold characters gsub would interpret.
 	local message = i18n.get("dialog.config_save.case_twin")
-	local first, last = message:find("{1}", 1, true)
 	-- A notice that cannot name the setting leaves the user no way to find it.
-	if not first then
+	if not message:find("{1}") then
 		Logger.error(LOG, "The case-twin notice has no {1} placeholder for setting '%s'.", setting)
 		return false
 	end
-	message = message:sub(1, first - 1) .. setting .. message:sub(last + 1)
-	first, last = message:find("{2}", 1, true)
-	if first then message = message:sub(1, first - 1) .. i18n.get("menu.global.clean_unused_keys") .. message:sub(last + 1) end
+	-- One pass over the text: a setting name may itself hold "{2}" or "%1", and
+	-- gsub inserts a table's values literally.
+	message = message:gsub("{([12])}", { ["1"] = setting, ["2"] = i18n.get("menu.global.clean_unused_keys") })
 	if not notice_admitted(admission) then return false end
 	local shown, detail = pcall(case_twin_reporter, message, admission)
 	if not shown or detail == false then
@@ -115,6 +114,7 @@ local has_native_writer = (package.loaded["core.lifecycle.engine.literal_module_
 -- The Linux stage namer, bound with the native writer it serves (CFD-1).
 local StageOwner = has_native_writer and require("core.lifecycle.engine.stage_owner") or nil
 local KeyPath = require("core.text.engine.toml_codec.key_path")
+local LineEdits = require("core.text.engine.toml_codec.line_edits")
 local Codec = require("core.text.engine.toml_codec.codec")
 local inline_member_spans = Codec.inline_member_spans
 -- Capture the genuine constructor while this module is being initialized.
@@ -148,7 +148,7 @@ end
 local prepared_sources = setmetatable({}, { __mode = "k" })
 local preparation_lookup
 preparation_lookup = function(path, source, candidate)
-	local record = type(source) == "table" and prepared_sources[source]
+	local record = type(source) == "table" and prepared_sources[source] or nil
 	if record == nil then
 		-- Generic data files keep their historical plain source contract. A
 		-- registered configuration requires its actual producer's receipt.
@@ -213,9 +213,21 @@ end
 --- @return boolean admitted
 local function publication_admitted(admission)
 	if admission == nil then return true end
-	if type(admission) ~= "function" then return false end
+	-- A value that cannot be called is refused like a function that raises.
 	local called, admitted = pcall(admission)
 	return called and admitted == true
+end
+
+--- Whether a source read just now is still the one a caller planned from.
+--- Only a file read in full or proven absent can match: two failed reads are
+--- two unknown contents, never an unchanged file.
+--- @param expected table `{ status, content }` precondition.
+--- @param content string|nil Bytes of the current read.
+--- @param status string Status of the current read.
+--- @return boolean unchanged
+local function source_unchanged(expected, content, status)
+	if status == "ok" then return expected.status == "ok" and expected.content == content end
+	return status == "absent" and expected.status == "absent"
 end
 
 --- Acquires Linux staging exclusively; other drivers keep their stdio owner.
@@ -278,8 +290,7 @@ local function publish(path, content, expected_source, admission)
 	end
 	if type(expected_source) == "table" then
 		local current, current_err, current_status = read_batch_source(path)
-		if current_status ~= expected_source.status
-			or (current_status == "ok" and current ~= expected_source.content) then
+		if not source_unchanged(expected_source, current, current_status) then
 			pcall(discard_staging)
 			return false, "source changed before publication: " .. tostring(current_err or current_status)
 		end
@@ -329,18 +340,18 @@ end
 read_batch_source = function(path)
 	-- Never stdio on the path itself: opening a FIFO waits for a writer.
 	local open_ok, fh, open_err, open_code = pcall(SourceOpen.open, path)
-	if not open_ok then return nil, "source open raised: " .. tostring(fh), "error" end
+	if not open_ok then return nil, "source open raised: " .. tostring(fh) end
 	if not fh then
-		if open_code == ENOENT_ERROR_CODE then return "", nil, "absent" end
-		return nil, "source open failed: " .. tostring(open_err), "error"
+		if open_code == ENOENT_ERROR_CODE then return nil, nil, "absent" end
+		return nil, "source open failed: " .. tostring(open_err)
 	end
 	local read_ok, content, read_err = pcall(fh.read, fh, "*a")
 	local close_ok, closed, close_err = pcall(fh.close, fh)
 	if not read_ok or type(content) ~= "string" then
-		return nil, "source read failed: " .. tostring(read_ok and read_err or content), "error"
+		return nil, "source read failed: " .. tostring(read_ok and read_err or content)
 	end
 	if not close_ok or closed ~= true then
-		return nil, "source close failed: " .. tostring(close_ok and close_err or closed), "error"
+		return nil, "source close failed: " .. tostring(close_ok and close_err or closed)
 	end
 	return content, nil, "ok"
 end
@@ -381,7 +392,7 @@ local TOKEN_CANONICAL = {
 --- @param template boolean|nil The value is a template output: its tokens stay as written.
 --- @return string The escaped and normalized string.
 local function esc(s, template)
-	if type(s) ~= "string" then s = tostring(s or "") end
+	s = tostring(s or "")
 
 	-- A template's braces are its own grammar (packages/features/hotstrings/docs/hotstring-templates.md):
 	-- its tokens are lowercase ({enter}, {tab}, {key:left}), so the command
@@ -497,8 +508,7 @@ local function publish_content(path, content, file_adapter, expected_source, on_
 	if type(file_adapter) == "table" then
 		if type(expected_source) == "table" then
 			local current, current_status, current_detail = read_existing(path, file_adapter, on_error)
-			if current_status ~= expected_source.status
-				or (current_status == "ok" and current ~= expected_source.content) then
+			if not source_unchanged(expected_source, current, current_status) then
 				return false, "source changed before publication: "
 					.. tostring(current_detail or current_status)
 			end
@@ -575,8 +585,12 @@ end
 --- Writes a TOML file from a hotstrings data structure.
 --- @param path string Destination file path.
 --- @param data table  The configuration dictionary.
---- @param expected_source table|nil Optional exact source precondition.
---- @return boolean, string|nil, string|nil Commit, error, and committed payload.
+--- @param file_adapter table|nil Platform file adapter.
+--- @param create_only boolean|nil Create the file, never replace an existing one.
+--- @param expected_source table|nil Optional exact source precondition; unused by a creation.
+--- @param preserve_source boolean|nil Keep the source's own comments and layout.
+--- @return boolean, string|nil, string|nil Commit, error, and committed payload
+---   (nil when a creation kept the existing file).
 function M.write(path, data, file_adapter, create_only, expected_source, preserve_source)
 	if type(path) ~= "string" or path == "" then
 		Logger.error(LOG, "Invalid path provided for TOML write.")
@@ -625,17 +639,13 @@ function M.write(path, data, file_adapter, create_only, expected_source, preserv
 		end
 	end
 
-	if #order > 0 then
-		local parts = {}
-		for _, name in ipairs(order) do
-			if type(name) == "string" then
-				table.insert(parts, "\"" .. esc(name) .. "\"")
-			end
+	local parts = {}
+	for _, name in ipairs(order) do
+		if type(name) == "string" then
+			table.insert(parts, "\"" .. esc(name) .. "\"")
 		end
-		w("sections_order = [" .. table.concat(parts, ", ") .. "]")
-	else
-		w("sections_order = []")
 	end
+	w("sections_order = [" .. table.concat(parts, ", ") .. "]")
 
 	-- [_meta.sections]
 	local has_sections = false
@@ -735,11 +745,12 @@ function M.write(path, data, file_adapter, create_only, expected_source, preserv
 	if create_only == true and create_admission ~= nil then
 		local current, status, detail = read_existing(path, file_adapter)
 		local check = source_admission(path, { status = status, content = current }, status == "ok" and current or payload, "publish", file_adapter)
-		if check == false or not publication_admitted(check) then return false, "configuration schema admission refused" end
+		if not publication_admitted(check) then return false, "configuration schema admission refused" end
 		if status == "ok" then
 			published = publication_admitted(check)
 		elseif status == "absent" then
 			published, publish_err = publish_content(path, payload, file_adapter, { status = "absent" })
+			committed_payload = payload
 		else return false, tostring(detail or status) end
 	elseif create_only == true and type(file_adapter) == "table"
 			and type(file_adapter.create_if_absent) == "function" then
@@ -749,11 +760,16 @@ function M.write(path, data, file_adapter, create_only, expected_source, preserv
 			payload
 		)
 		published = call_ok and (created == true or create_status == "exists")
-		publish_err = create_detail or create_status
+		-- A raise leaves its cause in the first value, with no status or detail.
+		publish_err = create_detail or create_status or created
 		if call_ok and created == true then committed_payload = payload end
 	else
-		published, publish_err = publish_content(path, payload, file_adapter, expected_source)
-		if published then committed_payload = payload end
+		-- Without an exclusive creation, proven absence is the only precondition
+		-- a creation may publish over.
+		local precondition = expected_source
+		if create_only == true then precondition = { status = "absent" } end
+		published, publish_err = publish_content(path, payload, file_adapter, precondition)
+		committed_payload = payload
 	end
 	if not published then
 		Logger.error(LOG, "Failed to publish TOML file: %s.", tostring(publish_err))
@@ -793,10 +809,7 @@ end
 local function numeric_source_matches(document, shapes, path, value)
 	if type(value) ~= "number" then return true end
 	local parent = document
-	for index = 1, #path - 1 do
-		if type(parent) ~= "table" then return false end
-		parent = parent[path[index]]
-	end
+	for index = 1, #path - 1 do parent = parent[path[index]] end
 	local saved = shapes.numbers[parent]
 	saved = saved and saved[path[#path]]
 	if not saved then return false end
@@ -823,10 +836,23 @@ local function row_path(row)
 	return path
 end
 
+--- The decoded value a path names.
+--- @param document table Decoded document.
+--- @param path table Key segments.
+--- @return any value Nil when a segment is missing or a scalar stands in the way.
+local function value_at(document, path)
+	local value = document
+	for _, segment in ipairs(path) do
+		if type(value) ~= "table" then return nil end
+		value = value[segment]
+	end
+	return value
+end
+
 --- Whether prefix is a leading run of segments.
 --- @param segments table
 --- @param prefix table
---- @param fold boolean Compare without regard to letter case, as batch identities do.
+--- @param fold boolean|nil Compare without regard to letter case, as batch identities do.
 --- @return boolean
 local function has_prefix(segments, prefix, fold)
 	if #prefix > #segments then return false end
@@ -877,29 +903,12 @@ local function inline_scalar_state(document, path, row, shapes, allow_absent)
 	return nil
 end
 
---- Whether canonical fragments actually name one selected inline scalar.
-local function inline_has_leaf(raw, path)
-	local spans = inline_member_spans(raw)
-	if not spans then return false end
-	for _, member in ipairs(spans.members) do
-		if has_prefix(path, member.segments, false) then
-			if #path == #member.segments then return true end
-			local remaining = {}
-			for index = #member.segments + 1, #path do remaining[#remaining + 1] = path[index] end
-			return inline_has_leaf(member.value_source, remaining)
-		end
-	end
-	return false
-end
-
 --- Whether existing canonical inline parents own a proven absent final member.
---- Missing intermediate namespaces, dotted aliases and case twins are refused.
+--- The caller proved with inline_scalar_state that only the last member is absent,
+--- without a case twin; a parent spelled by a dotted member is refused here.
 local function inline_can_insert(raw, path)
-	local spans = inline_member_spans(raw)
-	if not spans or #path == 0 then return false end
-	for _, member in ipairs(spans.members) do
-		if has_prefix(path, member.segments, true) or has_prefix(member.segments, path, true) then
-			if not has_prefix(path, member.segments, false) or #path <= #member.segments then return false end
+	for _, member in ipairs(inline_member_spans(raw).members) do
+		if has_prefix(path, member.segments) then
 			local remaining = {}
 			for index = #member.segments + 1, #path do remaining[#remaining + 1] = path[index] end
 			return inline_can_insert(member.value_source, remaining)
@@ -966,9 +975,7 @@ function M.source_inline_scalar_parents(content, updates)
 			node = node.children[segment:lower()]
 			local ends = node.ends
 			if level < depth and #ends > 0 then
-				overlapping[index] = true
-				for _, other in ipairs(ends) do overlapping[other] = true end
-			elseif level == depth and #ends > 1 then
+				-- The longer path stands under every parent the shorter one does.
 				overlapping[index] = true
 			end
 		end
@@ -983,25 +990,22 @@ function M.source_inline_scalar_parents(content, updates)
 	for _, record in ipairs(scanned.records) do
 		if record.addressable and #record.key_segments == 1 and record.first == record.last then
 			local _, _, raw = RecordScanner.split_assignment(Bom.strip_prefix(scanned.lines[record.first].text))
-			if raw and inline_member_spans(raw) then
-				local parent_path = record.path
-				local admitted, intersected = true, false
-				for index, request in ipairs(rows) do
-					local path, row = request.path, request.row
-					if has_prefix(path, parent_path, true) or has_prefix(parent_path, path, true) then
-						intersected = true
-						if overlapping[index] or #path <= #parent_path or not has_prefix(path, parent_path, false) then admitted = false
-						else
-							local state = inline_scalar_state(decoded, path, row, shapes, true)
-							local remaining = {}
-							for index = #parent_path + 1, #path do remaining[#remaining + 1] = path[index] end
-							if not state or state == "scalar" and not inline_has_leaf(raw, remaining)
-								or state == "insert" and not inline_can_insert(raw, remaining) then admitted = false end
-						end
+			local parent_path = record.path
+			local admitted, intersected = true, false
+			for index, request in ipairs(rows) do
+				local path, row = request.path, request.row
+				if has_prefix(path, parent_path, true) then
+					intersected = true
+					if overlapping[index] or #path <= #parent_path or not has_prefix(path, parent_path) then admitted = false
+					else
+						local state = inline_scalar_state(decoded, path, row, shapes, true)
+						local remaining = {}
+						for part = #parent_path + 1, #path do remaining[#remaining + 1] = path[part] end
+						if not state or state == "insert" and not inline_can_insert(raw, remaining) then admitted = false end
 					end
 				end
-				if admitted and intersected then parents[KeyPath.render(parent_path)] = true end
 			end
+			if admitted and intersected then parents[KeyPath.render(parent_path)] = true end
 		end
 	end
 	return parents
@@ -1059,12 +1063,12 @@ local function prepare_batch_checked(path, updates, file_adapter, expected_sourc
 		for key, child in pairs(value) do
 			count = count + 1
 			if type(key) == "number" then
-				if key < 1 or key % 1 ~= 0 then return false end
 				numeric = true
 			elseif type(key) ~= "string" then return false end
 			if not valid_value(child, visiting) then return false end
 		end
 		if numeric then
+			-- As many slots as keys: any other key leaves one of them empty.
 			for index = 1, count do if value[index] == nil then return false end end
 		end
 		visiting[value] = nil
@@ -1115,6 +1119,9 @@ local function prepare_batch_checked(path, updates, file_adapter, expected_sourc
 		intentional = intentional or personal_intent or model_intent
 		if defaults and manifest_path and not u.delete and not intentional and defaults.has_default(manifest_path) then
 			u = defaults.sparse_operation(manifest_path, u.value)
+			-- A dotted key names a deeper table: the operation carries its section.
+			segments = KeyPath.parse(u.section, true)
+			if not segments then return reject_row(index, "section is not a valid table path") end
 		end
 		u = { section = KeyPath.render(segments), segments = segments, key = u.key, value = u.value, delete = u.delete,
 			literal_key = literal_key, source_row = source_row }
@@ -1133,8 +1140,6 @@ local function prepare_batch_checked(path, updates, file_adapter, expected_sourc
 		return row.source_literal or row.precise_literal or Codec.encode_value(row.value)
 	end
 
-	-- Read existing lines (empty table only when absence is proven).
-	local lines = {}
 	local read_admission = schema_read(path, file_adapter)
 	if read_admission == false or read_admission ~= nil and not schema_live() then
 		return false, "configuration preparation reader admission refused"
@@ -1159,7 +1164,6 @@ local function prepare_batch_checked(path, updates, file_adapter, expected_sourc
 		local called, literal = pcall(require("core.text.engine.toml_codec.leaf_rows").publication_literal, row.source_row, source or "")
 		if not called then return false, tostring(literal) end
 		row.source_literal = literal
-		if require("core.text.engine.toml_codec.leaf_rows").publication_capability(row.source_row) then row.literal_key = true end
 	end
 	local model_row
 	local ordinary = {}
@@ -1171,13 +1175,13 @@ local function prepare_batch_checked(path, updates, file_adapter, expected_sourc
 			lookup[row.section:lower()][row.key:lower()] = nil
 		else ordinary[#ordinary + 1] = row end
 	end
+	local model_path = { "llm", "models", ConfigKeys.LEAF.USER_MODELS }
 	if model_row then
-		local target = { "llm", "models", ConfigKeys.LEAF.USER_MODELS }
 		for _, row in ipairs(ordinary) do
 			local path_segments = row_path(row)
 			local collides = true
-			for index = 1, math.min(#target, #path_segments) do
-				if target[index] ~= path_segments[index]:lower() then collides = false; break end
+			for index = 1, math.min(#model_path, #path_segments) do
+				if model_path[index] ~= path_segments[index]:lower() then collides = false; break end
 			end
 			if collides then return false, "another batch row collides with saved model record ownership" end
 		end
@@ -1196,18 +1200,19 @@ local function prepare_batch_checked(path, updates, file_adapter, expected_sourc
 		local row = { section = KeyPath.render(segments), segments = segments, key = seed.key, value = seed.value }
 		local sl, kl = row.section:lower(), row.key:lower()
 		local held = decoded
-		for _, segment in ipairs(segments) do held = type(held) == "table" and held[segment] or nil end
-		local present = read_status ~= "absent" and held ~= nil and (type(held) ~= "table" or held[seed.key] ~= nil)
+		for _, segment in ipairs(segments) do
+			-- A scalar in the way holds the place: a table there would not parse.
+			if type(held) == "table" then held = held[segment] end
+		end
+		local present = held ~= nil and (type(held) ~= "table" or held[seed.key] ~= nil)
 		if not present and not (lookup[sl] and lookup[sl][kl]) then
 			if not lookup[sl] then lookup[sl] = {} end
 			lookup[sl][kl] = row
 			seeds[#seeds + 1] = row
 		end
 	end
-	if #seeds > 0 then
-		for _, u in ipairs(updates) do seeds[#seeds + 1] = u end
-		updates = seeds
-	end
+	for _, u in ipairs(updates) do seeds[#seeds + 1] = u end
+	updates = seeds
 	-- Finite scalar publication must retain the requested native numeric value.
 	-- Reuse the optional codec; authentic source literals retain precedence and
 	-- default encoding of every other value remains unchanged.
@@ -1218,7 +1223,7 @@ local function prepare_batch_checked(path, updates, file_adapter, expected_sourc
 			local called, literal = pcall(require("core.text.engine.toml_codec.leaf_rows").value_literal, value)
 			if not called or type(literal) ~= "string" then return false, "the numeric scalar cannot be encoded exactly" end
 			row.precise_literal = literal
-			finite_owned[#finite_owned + 1] = { path = row_path(row), value = value }
+			finite_owned[#finite_owned + 1] = { row = row, value = value }
 		end
 	end
 	local scanned, scan_error = RecordScanner.scan_records(source, { quoted_headers = true })
@@ -1251,18 +1256,31 @@ local function prepare_batch_checked(path, updates, file_adapter, expected_sourc
 		if key:match(literal and "^[A-Za-z0-9_%-]+$" or "^[A-Za-z0-9_%-%.]+$") then return key end
 		return KeyPath.render({ key })
 	end
+	local eol = RecordScanner.added_break(source)
+	local function key_line(row)
+		return key_text(row.key, row.literal_key) .. " = " .. to_toml_value(row) .. eol
+	end
+	--- Where a number lands in the candidate: under the spelling of the header that
+	--- holds it, and one table deeper for each dot of a key written bare.
+	local function written_path(row)
+		local path = row_path({ segments = row.written_under or row.segments, key = row.key })
+		local text = key_text(row.key, row.literal_key or row.written_whole)
+		path[#path] = nil
+		for _, segment in ipairs(KeyPath.parse(text)) do path[#path + 1] = segment end
+		return path
+	end
 	--- Edits only selected scalar tokens inside one authentic inline value.
 	--- Canonical member spans retain all surviving fragments and delimiters;
 	--- deleting a leaf never prunes or serializes its explicit parent value.
 	local function edit_inline(raw, requests)
+		-- Each request was proven to name one scalar of this value, or a new one of a
+		-- parent it holds, and no two of them overlap.
 		local spans = inline_member_spans(raw)
-		if not spans then return nil, "the inline scalar has no canonical source spans" end
 		local fragments, claimed = {}, {}
 		for _, member in ipairs(spans.members) do
 			local direct, nested = nil, {}
 			for index, request in ipairs(requests) do
-				if has_prefix(request.path, member.segments, false) then
-					if claimed[index] then return nil, "ambiguous inline scalar identity" end
+				if has_prefix(request.path, member.segments) then
 					claimed[index] = true
 					if #request.path == #member.segments then direct = request.row
 					else
@@ -1272,15 +1290,10 @@ local function prepare_batch_checked(path, updates, file_adapter, expected_sourc
 					end
 				end
 			end
-			if direct and #nested > 0 then return nil, "the batch replaces an inline parent and its child" end
 			local fragment = raw:sub(member.first, member.last)
 			local replacement
 			if direct and not direct.delete and not direct.inline_unchanged then replacement = to_toml_value(direct) end
-			if #nested > 0 then
-				local detail
-				replacement, detail = edit_inline(member.value_source, nested)
-				if not replacement then return nil, detail end
-			end
+			if #nested > 0 then replacement = edit_inline(member.value_source, nested) end
 			if replacement then
 				fragment = raw:sub(member.first, member.value_first - 1) .. replacement
 					.. raw:sub(member.value_last + 1, member.last)
@@ -1289,17 +1302,12 @@ local function prepare_batch_checked(path, updates, file_adapter, expected_sourc
 		end
 		local additions = {}
 		for index, request in ipairs(requests) do
-			if not claimed[index] then
-				if request.row.delete or #request.path ~= 1 or not inline_can_insert(raw, request.path) then
-					return nil, "the inline scalar has no exact existing parent"
-				end
-				additions[#additions + 1] = request
-			end
+			if not claimed[index] then additions[#additions + 1] = request end
 		end
 		table.sort(additions, function(left, right) return left.path[1] < right.path[1] end)
 		local interior = #spans.members == 0 and raw:sub(spans.first + 1, spans.last - 1) or ""
 		for _, request in ipairs(additions) do
-			fragments[#fragments + 1] = key_text(request.path[1], true) .. " = " .. to_toml_value(request.row)
+			fragments[#fragments + 1] = key_text(request.path[1]) .. " = " .. to_toml_value(request.row)
 		end
 		return raw:sub(1, spans.first) .. interior .. table.concat(fragments, ",") .. raw:sub(spans.last)
 	end
@@ -1323,10 +1331,10 @@ local function prepare_batch_checked(path, updates, file_adapter, expected_sourc
 				local requests = {}
 				for _, u in ipairs(updates) do
 					local path = row_path(u)
-					if relative_inline and has_prefix(path, inline_path, true) and not has_prefix(path, inline_path, false) then
+					if relative_inline and has_prefix(path, inline_path, true) and not has_prefix(path, inline_path) then
 						return false, "the section inline scalar has no exact case identity"
 					end
-					if #path > #inline_path and has_prefix(path, inline_path, false) and not u.key:find(".", 1, true) then
+					if #path > #inline_path and has_prefix(path, inline_path) and not u.key:find("%.") then
 						local state, existing, state_detail = inline_scalar_state(decoded, path, u, source_shapes, true)
 						if state_detail then return false, state_detail end
 						local kind, desired = type(existing), u.value
@@ -1343,14 +1351,10 @@ local function prepare_batch_checked(path, updates, file_adapter, expected_sourc
 								end
 							end
 							local identity = u.section:lower() .. "\0" .. u.key:lower()
-							if applied[identity] then
-								case_twin_setting = case_twin_name(u.section, u.key)
-								return false, "ambiguous batch key identity"
-							end
 							applied[identity] = true
 							root_owned[#root_owned + 1] = { path = path, row = u }
 							u.inline_unchanged = not u.delete and same_value(existing, desired)
-								and (kind ~= "number" or existing ~= 0 or 1 / existing == 1 / desired)
+								and (kind ~= "number" or 1 / existing == 1 / desired)
 								and (not u.source_literal or require("core.text.engine.toml_codec.leaf_rows").value_literal(existing) == u.source_literal)
 								and numeric_source_matches(decoded, source_shapes, path, desired)
 							requests[#requests + 1] = { path = remaining, row = u }
@@ -1358,9 +1362,8 @@ local function prepare_batch_checked(path, updates, file_adapter, expected_sourc
 					end
 				end
 				if #requests > 0 then
-					local called, patched, detail = pcall(edit_inline, rhs, requests)
+					local called, patched = pcall(edit_inline, rhs, requests)
 					if not called then return false, "the inline scalar cannot be encoded exactly" end
-					if not patched then return false, detail end
 					replacements[record.first] = first_text:sub(1, #first_text - #rhs) .. patched
 						.. scanned.lines[record.first].eol
 				end
@@ -1372,14 +1375,9 @@ local function prepare_batch_checked(path, updates, file_adapter, expected_sourc
 		-- their existing paths rather than inferring a new table or parent.
 		local scalar_path, relative_scalar = root_path, false
 		if record.addressable and #record.key_segments > 1 then
-			local relative = KeyPath.parse(record.key_text)
-			if relative then
-				scalar_path, relative_scalar = {}, true
-				for _, segment in ipairs(record.header.segments) do scalar_path[#scalar_path + 1] = segment end
-				for _, segment in ipairs(relative) do scalar_path[#scalar_path + 1] = segment end
-			end
+			scalar_path, relative_scalar = record.path, true
 		end
-		if scalar_path and #scalar_path > 1 and not scalar_path[#scalar_path]:find(".", 1, true) then
+		if scalar_path and not scalar_path[#scalar_path]:find("%.") then
 			local parents = {}
 			for index = 1, #scalar_path - 1 do parents[index] = scalar_path[index] end
 			local sl, kl = KeyPath.render(parents):lower(), scalar_path[#scalar_path]:lower()
@@ -1389,11 +1387,7 @@ local function prepare_batch_checked(path, updates, file_adapter, expected_sourc
 				if not u or u.segments[index] ~= segment then exact = false end
 			end
 			if relative_scalar and u and not exact then return false, "the section scalar has no exact case identity" end
-			local existing = decoded
-			for _, segment in ipairs(scalar_path) do
-				if type(existing) ~= "table" then existing = nil; break end
-				existing = existing[segment]
-			end
+			local existing = value_at(decoded, scalar_path)
 			local kind = type(existing)
 			local scalar = kind == "string" or kind == "boolean"
 				or (kind == "number" and existing == existing and math.abs(existing) ~= math.huge)
@@ -1417,20 +1411,16 @@ local function prepare_batch_checked(path, updates, file_adapter, expected_sourc
 					end
 				end
 				local identity = sl .. "\0" .. kl
-				if applied[identity] then
-					case_twin_setting = KeyPath.render(scalar_path)
-					return false, "ambiguous batch key identity"
-				end
 				applied[identity] = true
 				root_owned[#root_owned + 1] = { path = scalar_path, row = u }
 				local unchanged = not u.delete and same_value(existing, u.value)
-					and (kind ~= "number" or existing ~= 0 or 1 / existing == 1 / u.value)
+					and (kind ~= "number" or 1 / existing == 1 / u.value)
 					and (not u.source_literal or require("core.text.engine.toml_codec.leaf_rows").value_literal(existing) == u.source_literal)
 					and numeric_source_matches(decoded, source_shapes, scalar_path, u.value)
 				if not unchanged then
 					for _, other in ipairs(updates) do
 						local inner = row_path(other)
-						if other ~= u and #inner > #scalar_path and has_prefix(inner, scalar_path, true) then
+						if other ~= u and has_prefix(inner, scalar_path, true) then
 							return false, "the batch replaces " .. KeyPath.render(scalar_path)
 								.. " and also writes " .. KeyPath.render(inner) .. " inside it"
 						end
@@ -1438,8 +1428,8 @@ local function prepare_batch_checked(path, updates, file_adapter, expected_sourc
 					for index = record.first, record.last do removed[index] = true end
 					local first_text = scanned.lines[record.first].text
 					local prefix = record.first == 1 and first_text:sub(1, #first_text - #Bom.strip_prefix(first_text)) or ""
-					if u.delete and prefix ~= "" then replacements[record.first] = prefix end
-					if not u.delete then
+					if u.delete then replacements[record.first] = prefix
+					else
 						-- This new scalar capability uses the existing optional precise codec;
 						-- default encoding of other value kinds remains unchanged.
 						local literal_ok, literal = pcall(function()
@@ -1463,6 +1453,7 @@ local function prepare_batch_checked(path, updates, file_adapter, expected_sourc
 					return false, "ambiguous batch key identity"
 				end
 				applied[sl .. "\0" .. kl] = true
+				u.written_under = record.header.segments
 				for index = record.first, record.last do removed[index] = true end
 				if not u.delete then
 					replacements[record.first] = key_text(u.key, u.literal_key) .. " = " .. to_toml_value(u)
@@ -1480,17 +1471,14 @@ local function prepare_batch_checked(path, updates, file_adapter, expected_sourc
 	-- assignments go (comments and blank lines stay) and the new value is one
 	-- line. An inline table or a root-level entry cannot be patched by line.
 	local pending = {}   -- section_original → list of update entries
+	-- The sections of `pending` in batch order: pairs() orders differ between runs.
+	local pending_sections = {}
 	for _, u in ipairs(updates) do
 		local sl = u.section:lower()
 		local kl = u.key:lower()
 		local identity = sl .. "\0" .. kl
 		if not applied[identity] then
-			local node = decoded
-			for _, segment in ipairs(u.segments) do
-				node = type(node) == "table" and node[segment] or nil
-			end
-			local existing = nil
-			if type(node) == "table" then existing = node[u.key] end
+			local existing = value_at(decoded, row_path(u))
 			if existing ~= nil and not u.delete and same_value(existing, u.value)
 				and (not u.source_literal or require("core.text.engine.toml_codec.leaf_rows").value_literal(existing) == u.source_literal)
 				and numeric_source_matches(decoded, source_shapes, row_path(u), u.value) then
@@ -1499,7 +1487,7 @@ local function prepare_batch_checked(path, updates, file_adapter, expected_sourc
 				local path = row_path(u)
 				local owned = {}
 				for _, header in ipairs(scanned.headers) do
-					if header.segments and has_prefix(header.segments, path, false) then owned[header] = true end
+					if header.segments and has_prefix(header.segments, path) then owned[header] = true end
 				end
 				if next(owned) == nil then
 					return false, "the batch cannot address " .. KeyPath.render(path)
@@ -1508,7 +1496,7 @@ local function prepare_batch_checked(path, updates, file_adapter, expected_sourc
 				end
 				for _, other in ipairs(updates) do
 					local inner = row_path(other)
-					if other ~= u and #inner > #path and has_prefix(inner, path, true) then
+					if other ~= u and has_prefix(inner, path, true) then
 						return false, "the batch replaces " .. KeyPath.render(path)
 							.. " and also writes " .. KeyPath.render(inner) .. " inside it"
 					end
@@ -1522,17 +1510,26 @@ local function prepare_batch_checked(path, updates, file_adapter, expected_sourc
 			end
 		end
 		if not u.delete and not applied[identity] then
-			if not pending[u.section] then pending[u.section] = {} end
+			if not pending[u.section] then
+				pending[u.section] = {}
+				pending_sections[#pending_sections + 1] = u.section
+			end
 			pending[u.section][#pending[u.section] + 1] = u
 		end
 	end
 
-	local insertions = {}
+	local added = {}
 	for _, header in ipairs(scanned.headers) do
 		if header.section and not header.array and not removed[header.index] then
-			for section, entries in pairs(pending) do
-				if section:lower() == header.section:lower() then
-					insertions[header.index] = entries
+			-- Two spellings of one section share this header, so both keep their keys.
+			for _, section in ipairs(pending_sections) do
+				if pending[section] and section:lower() == header.section:lower() then
+					local rows = added[header.index] or {}
+					for _, u in ipairs(pending[section]) do
+						u.written_under = header.segments
+						rows[#rows + 1] = key_line(u)
+					end
+					added[header.index] = rows
 					pending[section] = nil
 				end
 			end
@@ -1544,61 +1541,46 @@ local function prepare_batch_checked(path, updates, file_adapter, expected_sourc
 	-- longer parse, so the new key joins its siblings as one more dotted line
 	-- after the last of them (field report 2026-12-08: enabling the dictionary
 	-- autocorrection was refused for every such file).
-	local dotted_insertions = {}
-	for section, entries in pairs(pending) do
-		local target = entries[1].segments
+	for _, section in ipairs(pending_sections) do
+		local entries = pending[section]
+		local target = entries and entries[1].segments
 		local owner, base = nil, nil
-		for _, record in ipairs(scanned.records) do
+		for _, record in ipairs(entries and scanned.records or {}) do
 			local record_base = nil
 			if record.addressable and not removed[record.first] then
 				record_base = record.header.segments
 			elseif record.header == nil and record.key_segments then
 				record_base = {}
 			end
-			if record_base and #record_base < #target and #record_base + #record.key_segments > #target then
+			if record_base and #record_base < #target then
 				local full = {}
 				for _, segment in ipairs(record_base) do full[#full + 1] = segment end
 				for _, segment in ipairs(record.key_segments) do full[#full + 1] = segment end
-				if has_prefix(full, target, false) then owner, base = record, record_base end
+				if has_prefix(full, target) then owner, base = record, record_base end
 			end
 		end
 		if owner then
-			local at = dotted_insertions[owner.last] or {}
+			local at = added[owner.last] or {}
 			for _, u in ipairs(entries) do
 				local path = {}
 				for index = #base + 1, #target do path[#path + 1] = target[index] end
 				path[#path + 1] = u.key
-				at[#at + 1] = KeyPath.render(path) .. " = " .. to_toml_value(u) .. "\n"
+				u.written_whole = true
+				at[#at + 1] = KeyPath.render(path) .. " = " .. to_toml_value(u) .. eol
 			end
-			dotted_insertions[owner.last] = at
+			added[owner.last] = at
 			pending[section] = nil
 		end
 	end
-	for index, line in ipairs(scanned.lines) do
-		if replacements[index] then lines[#lines + 1] = replacements[index]
-		elseif not removed[index] then lines[#lines + 1] = line.text .. line.eol end
-		local ended = line.eol ~= ""
-		if dotted_insertions[index] then
-			if not ended then lines[#lines + 1] = "\n"; ended = true end
-			for _, row in ipairs(dotted_insertions[index]) do lines[#lines + 1] = row end
-		end
-		if insertions[index] then
-			if not ended then lines[#lines + 1] = "\n" end
-			for _, u in ipairs(insertions[index]) do
-				lines[#lines + 1] = key_text(u.key, u.literal_key) .. " = " .. to_toml_value(u) .. "\n"
-			end
-		end
-	end
-
+	-- No header, dotted line or inline table holds what is still pending.
+	local tables = {}
 	for _, section in ipairs(TableUtil.sorted_keys(pending)) do
-		local entries = pending[section]
-		lines[#lines + 1] = "\n[" .. section .. "]\n"
-		for _, u in ipairs(entries) do
-			lines[#lines + 1] = key_text(u.key, u.literal_key) .. " = " .. to_toml_value(u) .. "\n"
-		end
+		local rows = {}
+		for index, u in ipairs(pending[section]) do rows[index] = key_line(u) end
+		tables[#tables + 1] = { section = section, rows = rows }
 	end
-
-	local content = table.concat(lines)
+	local content = LineEdits.apply(scanned, { replaced = replacements, removed = removed, added = added, tables = tables, eol = eol,
+		list_path = model_row and model_path or nil })
 	if model_row then
 		local applied, candidate = pcall(require("core.text.engine.toml_codec.record_list").apply, model_row, source, content)
 		if not applied then return false, tostring(candidate) end
@@ -1612,31 +1594,24 @@ local function prepare_batch_checked(path, updates, file_adapter, expected_sourc
 	-- Parsing proves syntax; this capability additionally proves the requested
 	-- owned scalar before a native publisher can acknowledge the candidate.
 	for _, owned in ipairs(root_owned) do
-		local actual = content_value
-		for _, segment in ipairs(owned.path) do
-			if type(actual) ~= "table" then actual = nil; break end
-			actual = actual[segment]
-		end
+		local actual = value_at(content_value, owned.path)
 		local wanted = owned.row.value
 		local exact = owned.row.delete and actual == nil or not owned.row.delete
 			and type(actual) == type(wanted) and actual == wanted
-			and (type(wanted) ~= "number" or wanted ~= 0 or 1 / actual == 1 / wanted)
+			and (type(wanted) ~= "number" or 1 / actual == 1 / wanted)
 		if not exact then return false, "the root scalar candidate differs from the requested value" end
 	end
 	for _, owned in ipairs(finite_owned) do
-		local actual = content_value
-		for _, segment in ipairs(owned.path) do
-			if type(actual) ~= "table" then actual = nil; break end
-			actual = actual[segment]
-		end
-		if type(actual) ~= "number" or actual ~= owned.value
-			or owned.value == 0 and 1 / actual ~= 1 / owned.value
-			or not numeric_source_matches(content_value, candidate_shapes, owned.path, owned.value) then
+		local path = written_path(owned.row)
+		local actual = value_at(content_value, path)
+		if actual ~= owned.value
+			or 1 / actual ~= 1 / owned.value
+			or not numeric_source_matches(content_value, candidate_shapes, path, owned.value) then
 			return false, "the numeric scalar candidate differs from the requested value"
 		end
 	end
 	local candidate_admission = source_admission(path, { status = read_status, content = source }, content, "prepare", file_adapter)
-	if candidate_admission == false or preparation_admission ~= nil and not publication_admitted(preparation_admission)
+	if preparation_admission ~= nil and not publication_admitted(preparation_admission)
 		or candidate_admission ~= nil and not publication_admitted(candidate_admission) then
 		return false, "configuration candidate schema admission refused"
 	end
@@ -1784,7 +1759,10 @@ function M.retry_publication_cleanup(record)
 	if record.publication_cleanup == nil then return true, nil, record.publication_effect end
 	local called, settled, detail, published = pcall(record.publication_cleanup)
 	if not called or settled ~= true or type(published) ~= "boolean" then
-		return false, tostring(called and detail or settled or "publication cleanup remains pending")
+		-- A cleanup that raises answers its error in place of the settlement.
+		local reason = settled
+		if called then reason = detail end
+		return false, tostring(reason or "publication cleanup remains pending")
 	end
 	record.publication_cleanup, record.publication_effect = nil, published
 	return true, nil, published

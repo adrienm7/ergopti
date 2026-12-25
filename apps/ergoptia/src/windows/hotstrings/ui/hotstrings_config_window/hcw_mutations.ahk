@@ -316,7 +316,7 @@ _HCW_PatchTomlMeta(Path, Sec, Field, Value) {
 _HCW_BuildTomlMetaPatch(Sec, Field, Value, FileContent) {
 	if !_HCW_IsPersonalMetaTargetValid(Sec, Field)
 		throw ValueError("Invalid personal TOML section or field identifier.")
-	Lines := StrSplit(FileContent, "`n", "`r")
+	Lines := StrSplit(TOML_LoneReturnsAsLineFeeds(FileContent), "`n", "`r")
 	Field := StrLower(Field)
 	Sec   := StrLower(Sec)
 
@@ -368,10 +368,11 @@ _HCW_BuildTomlMetaPatch(Sec, Field, Value, FileContent) {
 	}
 
 	NewContent := ""
+	Eol := TOML_AddedLineBreak(FileContent)
 	for I, L in Out {
 		NewContent .= L
 		if (I < Out.Length) {
-			NewContent .= "`n"
+			NewContent .= Eol
 		}
 	}
 	return NewContent

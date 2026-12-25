@@ -1,18 +1,15 @@
 # .github/workflows/scorecard.yml
 #
 # The OpenSSF Scorecard of the repository (engineering platform item 9): a
-# weekly read of branch protection, pinned dependencies, token permissions and
+# read of branch protection, pinned dependencies, token permissions and
 # the like, published to scorecard.dev for the README badge and uploaded as
 # code-scanning alerts. Scorecard only scores the default branch, so it runs
-# on main, weekly and on demand. It gates nothing: the CI lanes stay
+# on main, at each push and on demand. It gates nothing: the CI lanes stay
 # network-independent, and this job is the one that talks to GitHub's API.
 
 name: Scorecard
 
 on:
-  schedule:
-    # Mondays 03:23 UTC, 04:23 or 05:23 in Paris.
-    - cron: '23 3 * * 1'
   push:
     branches: [main]
   workflow_dispatch:

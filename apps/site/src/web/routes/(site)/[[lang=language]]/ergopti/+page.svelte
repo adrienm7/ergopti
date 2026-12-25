@@ -1,6 +1,7 @@
 <!-- apps/site/src/web/routes/(site)/[[lang=language]]/ergopti/+page.svelte -->
 
 <script>
+	import Board from '#lib/components/site/Board.svelte';
 	import Community from '#lib/components/site/Community.svelte';
 	import Figures from '#lib/components/site/Figures.svelte';
 	import FingerLoads from '#lib/components/site/FingerLoads.svelte';
@@ -19,6 +20,8 @@
 		unit === '%'
 			? number(value / 100, { style: 'percent', minimumFractionDigits: digits })
 			: `${number(value, { minimumFractionDigits: digits })} ${unit}`;
+	/** The facts that have a page of their own. */
+	const FACT_PAGES = { extended: ROUTES.layoutPlus, emulated: ROUTES.download };
 	const homeRow = data.measures.find(({ id }) => id === 'home_row');
 	const resting = (whose) => measure(homeRow[whose], homeRow);
 	const figure = (row, note) => ({
@@ -70,11 +73,31 @@
 				<Keys keys={data.facts.find((fact) => fact.id === id).keys} />
 			</p>
 		{/snippet}
+		{#snippet after(id)}
+			{#if FACT_PAGES[id]}
+				<a class="more" {...link(FACT_PAGES[id])}>{t(`layout.facts.${id}.link`)}</a>
+			{/if}
+		{/snippet}
 	</Ideas>
 </Section>
 
 <Section
+	id="punctuation"
 	tone="alt"
+	kicker={t('layout.punctuation.kicker')}
+	title={t('layout.punctuation.title')}
+	lead={t('layout.punctuation.lead')}
+>
+	{#each data.punctuation as { id, svg } (id)}
+		<Board
+			{svg}
+			label={t(`layout.punctuation.${id}.board`)}
+			caption={t(`layout.punctuation.${id}.caption`)}
+		/>
+	{/each}
+</Section>
+
+<Section
 	kicker={t('layout.next.kicker')}
 	title={t('layout.next.title')}
 	lead={t('layout.next.text')}

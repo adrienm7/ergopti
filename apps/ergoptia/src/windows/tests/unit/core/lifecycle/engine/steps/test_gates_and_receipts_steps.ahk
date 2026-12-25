@@ -346,6 +346,7 @@ _gates_Keys() {
 		"keys through, last wait over", "1 {last_wait=over let_through=1 released=0 took_suspend=0 waits=0} | hooks out",
 		"keys again, last wait over", "- {last_wait=over let_through=0 released=0 took_suspend=0 waits=0} |",
 		"keys again after, last wait over", "- {last_wait=no let_through=0 released=0 took_suspend=0 waits=0} | hooks in",
+		"keys out", "0100 | hooks out hooks in",
 		"keys again of none", "- {last_wait=no let_through=0 released=0 took_suspend=0 waits=0} |",
 		"keys again", "- {last_wait=no let_through=0 released=0 took_suspend=0 waits=0} | hooks in",
 		"keys again without hooks in1", "- {last_wait=no let_through=0 released=0 took_suspend=0 waits=0} |",

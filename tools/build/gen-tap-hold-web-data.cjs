@@ -55,14 +55,12 @@ const SOURCES = Object.freeze({
 	physicalKeys: shared('layouts', 'data', 'keycodes', 'physical_keys.json'),
 	linuxEngine: repoPaths.abs('ergoptia.linux', 'tap_hold', 'engine', 'engine.lua')
 });
-const OUT = repoPaths.abs(
-	'packages',
-	'features',
-	'tap-hold',
-	'_generated',
-	'web',
-	'tap_hold_data.js'
-);
+const OUT = repoPaths.abs('tap_hold.package', '_generated', 'web', 'tap_hold_data.js');
+/** The engine's module, as the output imports the type of a binding from it. */
+const ENGINE = path
+	.relative(path.dirname(OUT), repoPaths.abs('tap_hold.package', 'src', 'web', 'engine.js'))
+	.split(path.sep)
+	.join('/');
 /** This generator, as the header of its output names it. */
 const SCRIPT = repoPaths.rel('tools.build', path.basename(__filename));
 
@@ -308,7 +306,20 @@ function render(data) {
 		`\n// Run: node ${SCRIPT}\n` +
 		'// ==========================================\n\n' +
 		'// The shared tap-hold data the drivers read, projected for the browser engine.\n' +
-		'/** @type {Readonly<Record<string, any>>} */\n' +
+		'/**\n' +
+		' * @typedef {object} TapHoldData\n' +
+		' * @property {{id: string, hand: string, code: string}[]} catalog\n' +
+		' * @property {Record<string, {role: string, code: string}>} modifier_keys\n' +
+		' * @property {string[]} rollover_keys\n' +
+		' * @property {{modifiers: string[], layers: string[]}} hold_picker\n' +
+		` * @property {Record<string, import('${ENGINE}').Binding>} preset\n` +
+		' * @property {{tap_min_ms: number, default_activation_ms: number, max_activation_ms: number,\n' +
+		' *   one_shot_timeout_ms: number}} timings\n' +
+		' * @property {{default: number, preset_values: number[], min: number, max: number}} lone_modifier_tap_max_ms\n' +
+		' * @property {{min: number, max: number}} one_shot_timeout_bounds\n' +
+		' * @property {{results: Record<string, string>, magic_key_result: string}} one_shot_shift\n' +
+		' */\n\n' +
+		'/** @type {TapHoldData} */\n' +
 		'export const TAP_HOLD_DATA = deepFreeze(' +
 		JSON.stringify(data, null, '\t') +
 		');\n\n' +

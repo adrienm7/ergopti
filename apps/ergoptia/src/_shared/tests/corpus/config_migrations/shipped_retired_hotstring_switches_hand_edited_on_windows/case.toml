@@ -5,4 +5,4 @@ description = "v27 moves retired [hotstrings.<group>.<section>] choices a user t
 drivers = ["ahk"]
 outcome = "migrated"
 from_version = 26
-to_version = 31
+to_version = 32

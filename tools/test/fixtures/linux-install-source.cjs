@@ -27,15 +27,16 @@ function admit(source, plan) {
 	const install = workflow.jobs['install-linux'];
 	assert.equal(build['continue-on-error'], undefined);
 	assert.equal(install['continue-on-error'], undefined);
-	assert.deepEqual(build.needs, ['e2e-linux']);
+	assert.equal(build.needs, undefined, 'the build waits for no test');
 	assert.deepEqual(install.needs, ['package-linux']);
 	assert.equal(build.outputs.install_matrix, '${{ steps.install-plan.outputs.matrix }}');
 	assert.equal(build.outputs.install_metadata, '${{ steps.install-plan.outputs.metadata }}');
 	const producers = build.steps.filter((step) => step.id === 'install-plan');
 	assert.equal(producers.length, 1, 'The install plan producer must be unique');
 	assert.deepEqual(producers[0], {
-		name: 'Plan every authored installation lot',
+		name: 'Plan the authored installation lots of this run',
 		id: 'install-plan',
+		env: { COMPLETE: '${{ inputs.complete }}' },
 		run: 'node tools/ci/linux-install-matrix.cjs'
 	});
 	const writer = pipeline.step(buildBody, producers[0].name);

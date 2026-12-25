@@ -1,0 +1,410 @@
+{
+	"version": 1,
+	"description": "Cross-host conversations of the shortcut sequence editor (_shared/ui/shortcut_sequences_editor): the messages a page sends and what its session does. The Lua session of macOS and Linux (_shared/shortcuts/engine/sequences/editor.lua) and its AutoHotkey port (windows/shortcuts/ui/sequences_editor.ahk) replay every one. \"table\" is [shortcuts.sequences], \"slots\" the assigned keyboard slots, \"picks\" the action each picker returns in turn (null: the picker does not open). Each step sends \"message\" (its session token added unless it names one) and expects \"rows\", the rows written ([section, key, value], a deletion without value), \"notice\" and \"list\", the state's bindings as [trigger, action, ...flags]; \"ignored\" says no answer comes. The one shipped trigger of every case is double-shift, bound to a1.",
+	"cases": [
+		{
+			"id": "a new trigger is bound to the action picked",
+			"table": {},
+			"picks": ["a2"],
+			"steps": [
+				{
+					"message": {
+						"action": "assign",
+						"trigger": "double-primary_c"
+					},
+					"rows": [["shortcuts.sequences", "double-primary_c", "a2"]],
+					"notice": "saved",
+					"list": [
+						["double-primary_c", "a2"],
+						["double-shift", "a1", "shipped"]
+					]
+				}
+			]
+		},
+		{
+			"id": "the shipped trigger is switched off, then on again",
+			"table": {},
+			"steps": [
+				{
+					"message": {
+						"action": "remove",
+						"trigger": "double-shift"
+					},
+					"rows": [["shortcuts.sequences", "double-shift", "none"]],
+					"notice": "saved",
+					"list": [["double-shift", "none", "shipped"]]
+				},
+				{
+					"message": {
+						"action": "restore",
+						"trigger": "double-shift"
+					},
+					"rows": [["shortcuts.sequences", "double-shift"]],
+					"notice": "saved",
+					"list": [["double-shift", "a1", "shipped"]]
+				}
+			]
+		},
+		{
+			"id": "a trigger of the user's is deleted, never written as none",
+			"table": {
+				"tap3-primary_c": "a2"
+			},
+			"steps": [
+				{
+					"message": {
+						"action": "remove",
+						"trigger": "tap3-primary_c"
+					},
+					"rows": [["shortcuts.sequences", "tap3-primary_c"]],
+					"notice": "saved",
+					"list": [["double-shift", "a1", "shipped"]]
+				}
+			]
+		},
+		{
+			"id": "picking the shipped action again stores nothing",
+			"table": {
+				"double-shift": "a2"
+			},
+			"picks": ["a1"],
+			"steps": [
+				{
+					"message": {
+						"action": "assign",
+						"trigger": "double-shift"
+					},
+					"rows": [["shortcuts.sequences", "double-shift"]],
+					"notice": "saved",
+					"list": [["double-shift", "a1", "shipped"]]
+				}
+			]
+		},
+		{
+			"id": "the options of a binding are stored beside its action and kept by a new one",
+			"table": {
+				"double-primary_c": "a2"
+			},
+			"picks": ["a3"],
+			"steps": [
+				{
+					"message": {
+						"action": "options",
+						"trigger": "double-primary_c",
+						"swallow": true,
+						"scope": "only",
+						"apps": ["code"]
+					},
+					"rows": [
+						[
+							"shortcuts.sequences",
+							"double-primary_c",
+							{
+								"action": "a2",
+								"swallow": true,
+								"scope": "only",
+								"apps": ["code"]
+							}
+						]
+					],
+					"notice": "saved"
+				},
+				{
+					"message": {
+						"action": "assign",
+						"trigger": "double-primary_c"
+					},
+					"rows": [
+						[
+							"shortcuts.sequences",
+							"double-primary_c",
+							{
+								"action": "a3",
+								"swallow": true,
+								"scope": "only",
+								"apps": ["code"]
+							}
+						]
+					],
+					"notice": "saved",
+					"list": [
+						["double-primary_c", "a3"],
+						["double-shift", "a1", "shipped"]
+					]
+				},
+				{
+					"message": {
+						"action": "options",
+						"trigger": "double-primary_c",
+						"swallow": false,
+						"scope": "all",
+						"apps": []
+					},
+					"rows": [["shortcuts.sequences", "double-primary_c", "a3"]],
+					"notice": "saved"
+				}
+			]
+		},
+		{
+			"id": "a trigger the driver would refuse opens no picker",
+			"table": {
+				"seq-primary_k-s": "a2"
+			},
+			"slots": ["primary_m"],
+			"picks": ["a3"],
+			"steps": [
+				{
+					"message": {
+						"action": "assign",
+						"trigger": "double-primary_k"
+					},
+					"notice": "refused"
+				},
+				{
+					"message": {
+						"action": "assign",
+						"trigger": "seq-primary_k-s-t"
+					},
+					"notice": "refused"
+				},
+				{
+					"message": {
+						"action": "assign",
+						"trigger": "double-primary_m"
+					},
+					"notice": "refused"
+				},
+				{
+					"message": {
+						"action": "assign",
+						"trigger": "tap6-shift"
+					},
+					"notice": "refused"
+				},
+				{
+					"message": {
+						"action": "assign",
+						"trigger": "double-s"
+					},
+					"notice": "refused"
+				},
+				{
+					"message": {
+						"action": "assign",
+						"trigger": "seq-leader-s"
+					},
+					"notice": "refused"
+				}
+			]
+		},
+		{
+			"id": "the user's trigger may displace the shipped one",
+			"table": {},
+			"picks": ["a2"],
+			"steps": [
+				{
+					"message": {
+						"action": "assign",
+						"trigger": "seq-shift-s"
+					},
+					"rows": [["shortcuts.sequences", "seq-shift-s", "a2"]],
+					"notice": "saved"
+				}
+			]
+		},
+		{
+			"id": "a picker that cannot open is said",
+			"table": {},
+			"picks": [null],
+			"steps": [
+				{
+					"message": {
+						"action": "assign",
+						"trigger": "double-primary_c"
+					},
+					"notice": "picker_refused"
+				}
+			]
+		},
+		{
+			"id": "a setting is stored, and deleted at its default",
+			"table": {},
+			"steps": [
+				{
+					"message": {
+						"action": "setting",
+						"key": "double_tap_window_ms",
+						"value": 500
+					},
+					"rows": [["shortcuts.sequence_settings", "double_tap_window_ms", 500]],
+					"notice": "saved"
+				},
+				{
+					"message": {
+						"action": "setting",
+						"key": "double_tap_window_ms",
+						"value": 300
+					},
+					"rows": [["shortcuts.sequence_settings", "double_tap_window_ms"]],
+					"notice": "saved"
+				},
+				{
+					"message": {
+						"action": "setting",
+						"key": "leader",
+						"value": "alt_space"
+					},
+					"rows": [["shortcuts.sequence_settings", "leader", "alt_space"]],
+					"notice": "saved"
+				},
+				{
+					"message": {
+						"action": "setting",
+						"key": "unknown_continuation",
+						"value": "report"
+					},
+					"rows": [["shortcuts.sequence_settings", "unknown_continuation", "report"]],
+					"notice": "saved"
+				},
+				{
+					"message": {
+						"action": "setting",
+						"key": "show_hints",
+						"value": false
+					},
+					"rows": [["shortcuts.sequence_settings", "show_hints", false]],
+					"notice": "saved"
+				}
+			]
+		},
+		{
+			"id": "a value no setting admits changes nothing",
+			"table": {},
+			"steps": [
+				{
+					"message": {
+						"action": "setting",
+						"key": "double_tap_window_ms",
+						"value": 1
+					},
+					"ignored": true
+				},
+				{
+					"message": {
+						"action": "setting",
+						"key": "double_tap_window_ms",
+						"value": "300"
+					},
+					"ignored": true
+				},
+				{
+					"message": {
+						"action": "setting",
+						"key": "leader",
+						"value": "s"
+					},
+					"ignored": true
+				},
+				{
+					"message": {
+						"action": "setting",
+						"key": "unknown_continuation",
+						"value": "beep"
+					},
+					"ignored": true
+				},
+				{
+					"message": {
+						"action": "setting",
+						"key": "release_poll_ms",
+						"value": 10
+					},
+					"ignored": true
+				}
+			]
+		},
+		{
+			"id": "a group is named, then forgotten",
+			"table": {
+				"seq-primary_k-w-v": "a2"
+			},
+			"steps": [
+				{
+					"message": {
+						"action": "group",
+						"prefix": "seq-primary_k-w",
+						"label": "Windows"
+					},
+					"rows": [["shortcuts.sequence_groups", "seq-primary_k-w", "Windows"]],
+					"notice": "saved"
+				},
+				{
+					"message": {
+						"action": "group",
+						"prefix": "seq-primary_k-w",
+						"label": ""
+					},
+					"rows": [["shortcuts.sequence_groups", "seq-primary_k-w"]],
+					"notice": "saved"
+				},
+				{
+					"message": {
+						"action": "group",
+						"prefix": "double-shift",
+						"label": "x"
+					},
+					"ignored": true
+				}
+			]
+		},
+		{
+			"id": "a scope needs an application, and a message of another window is ignored",
+			"table": {
+				"double-primary_c": "a2"
+			},
+			"steps": [
+				{
+					"message": {
+						"action": "options",
+						"trigger": "double-primary_c",
+						"swallow": false,
+						"scope": "only",
+						"apps": []
+					},
+					"ignored": true
+				},
+				{
+					"message": {
+						"action": "options",
+						"trigger": "double-primary_c",
+						"swallow": false,
+						"scope": "nowhere",
+						"apps": ["code"]
+					},
+					"ignored": true
+				},
+				{
+					"message": {
+						"action": "remove",
+						"trigger": "double-primary_c",
+						"session": "stale"
+					},
+					"ignored": true
+				},
+				{
+					"message": {
+						"action": "remove",
+						"trigger": "double-primary_v"
+					},
+					"ignored": true
+				},
+				{
+					"message": {
+						"action": "open_everything"
+					},
+					"ignored": true
+				}
+			]
+		}
+	]
+}

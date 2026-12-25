@@ -72,7 +72,7 @@ LCW_FailedTeardown() {
 			"WebView_StopWatchingAppearance", "UIASW_ShutdownHandlers", "WPMWidget_ShutdownHandlers", "MenuStartupCommands_Shutdown", "DriverControl_Stop",
 			"FieldRun_Stop", "HealthCheck_StopWindowControl", "WebView_StopBrowserWarmup", "WPMTrayReadout_Shutdown", "RawTouchpadStop",
 			"MenuDispatcher_Shutdown", "Gui_DestroyAll", "KL_BeginShutdown", "ExitKeysLetThrough", "ScreenBrightnessCancel", "GestureScreenshotCancelAll",
-			"HotstringPrefixWatcherStop", "HotstringPrefixWatcherOnShutdown", "UIASW_Stop", "KeyboardHookGuard_AnswerUntilQuiet",
+			"HotstringPrefixWatcherStop", "HotstringPrefixWatcherOnShutdown", "UIASW_Stop",
 			"LLM_NavEventOwner_Stop", "TooltipReleaseRenderResources", "KLWV_CloseAll", "_HC_Close", "OllamaWV_Close",
 			"_Updater_AbortStagingOnExit", "_GestureUnhook", "_TooltipLogRenderAccounting"] {
 		Out .= (Out == "" ? "" : "`n") . Name . ":"

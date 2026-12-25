@@ -1,4 +1,4 @@
-# Ergopti+ — Logger Specification (cross-driver)
+# Ergoptia — Logger Specification (cross-driver)
 
 This document is the **single source of truth** for the logger contract shared by
 **all three** drivers. `windows/core/logger/engine/logger.ahk`,

@@ -15,9 +15,21 @@
 		},
 		{
 			"key": "home-row-mods",
-			"support": "partial",
-			"fact": "On one chosen keyboard, a letter can hold a modifier, on macOS and Linux; there is no opposite-hand rule.",
-			"source": "{ergoptia.shared}/tap_hold/data/SCHEMA.md"
+			"support": "yes",
+			"fact": "Letters of the home row are modifiers while held, in four ready-made orders or one of your own, on Windows, macOS and Linux.",
+			"source": "{ergoptia.shared}/tap_hold/engine/home_row.lua"
+		},
+		{
+			"key": "opposite-hand",
+			"support": "yes",
+			"fact": "A held letter is a modifier only for the keys of the other hand; the hands follow the physical keys and can be changed.",
+			"source": "{ergoptia.shared}/tap_hold/engine/home_row.lua"
+		},
+		{
+			"key": "prior-idle",
+			"support": "yes",
+			"fact": "A letter struck just after another is always a letter, with no wait; the time can be changed.",
+			"source": "{ergoptia.shared}/tap_hold/engine/home_row.lua"
 		},
 		{
 			"key": "layers",
@@ -48,17 +60,18 @@
 		"description": "Tap-holds and a navigation layer inside {@app}, our own app.",
 		"strengths": [
 			"Works with any keyboard, and is set from a menu.",
+			"Letters of the home row can be Ctrl or Shift when held, with a rule for each hand.",
 			"On macOS and Linux, any key of one chosen keyboard can do something else, letters included.",
 			"The same settings on Windows, macOS and Linux, free and open source.",
 			"Text expansion, corrections and typing statistics come in the same app."
 		],
 		"weaknesses": [
-			"On all keyboards at once, only the keys around the letters can change.",
+			"On all keyboards at once, a letter can only hold a modifier.",
 			"On Windows, one keyboard cannot have settings of its own.",
 			"One navigation layer, where other tools allow as many as needed.",
 			"A tap-hold cannot differ from one application to another."
 		],
-		"best_for": "Better use of the thumbs and of Caps Lock, without writing a file."
+		"best_for": "Better use of the thumbs, of Caps Lock and of the home row, without writing a file."
 	},
 	"competitors": [
 		{
@@ -228,9 +241,6 @@
 			],
 			"better": [
 				"Mature tap-hold tuning (Permissive Hold, Chordal Hold) on the keyboard itself.",
-				"Supports home-row mods on letter keys.",
-				"Has an opposite-hand rule (Chordal Hold).",
-				"Has a prior-idle rule (Flow Tap) so a key struck mid-word is always a tap.",
 				"Lets a tap then a hold repeat the tap key.",
 				"Sends the modifier speculatively for mod-click.",
 				"Offers a leader key, tap dance and a one-shot tap toggle.",
@@ -418,9 +428,6 @@
 				}
 			],
 			"better": [
-				"Supports home-row mods on letter keys.",
-				"Has an opposite-hand rule through positional hold-tap.",
-				"Has a prior-idle rule.",
 				"Lets a tap then a hold repeat the tap key.",
 				"Offers tap dance.",
 				"Shows a diagram comparing its flavours against the term.",
@@ -603,8 +610,6 @@
 			],
 			"better": [
 				"One cross-platform config format for layers and tap-hold.",
-				"Supports home-row mods on letter keys.",
-				"Has opposite-hand and prior-idle rules.",
 				"Has an online simulator to test a configuration.",
 				"Reloads its configuration live.",
 				"One plain-text configuration describes firmware-grade behaviour (layers, tap-hold, chords, macros, leader keys) on all three systems.",
@@ -736,7 +741,6 @@
 				}
 			],
 			"better": [
-				"Supports home-row mods on letter keys.",
 				"QMK-style layers and multi-tap buttons from a single config language on every system.",
 				"MIT licence and a long track record."
 			],
@@ -900,8 +904,6 @@
 				}
 			],
 			"better": [
-				"Supports home-row mods on letter keys through lettermod.",
-				"Has a prior-idle rule.",
 				"Works on X11, Wayland and the console with very little overhead.",
 				"A short INI-like file is enough for layers, overloads and chords."
 			],
@@ -1158,9 +1160,9 @@
 				},
 				{
 					"key": "prior-idle",
-					"support": "no",
-					"fact": "There is no prior-idle condition without user-managed variables.",
-					"source": "https://gregorias.github.io/posts/home-row-mods-karabiner-elements"
+					"support": "partial",
+					"fact": "No built-in setting; since expression conditions, a rule can compare the time with a variable that every typing key sets.",
+					"source": "https://karabiner-elements.pqrs.org/docs/json/complex-modifications-manipulator-definition/conditions/expression/"
 				},
 				{
 					"key": "live-reload",

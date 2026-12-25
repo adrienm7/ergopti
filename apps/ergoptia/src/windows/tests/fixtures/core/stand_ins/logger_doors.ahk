@@ -23,6 +23,7 @@ class LogFile {
 }
 FileOpen(Path, Flags, Encoding) => Story.Ask("open", LogFile(Path), Path . "," . Flags . "," . Encoding)
 _FSWriteUtf8Bytes(File, Text, WriteFn) => Story.Ask("write", 1, Told(Text) . "," . (HasMethod(WriteFn) ? "own" : WriteFn))
+FSFlushPath(Path) => Story.Ask("sync path", 1, Path)
 FSFlushFileBuffers(File) => Story.Ask("sync", 1, File.Path)
 DllCall(Name, Parts*) {
 	; The counter is called by its address.
@@ -80,7 +81,7 @@ Left() {
 		. (_LOGGER_FLUSH_ACTIVE ? " flushing" : "") . (_LOGGER_FORCE_FLUSH_PENDING ? " to force" : "") . (_LOGGER_DROPPED_LINES ? " dropped " . _LOGGER_DROPPED_LINES : "") . " last " . _LOGGER_LAST_APPEND_FAILURE . Counts
 }
 Fresh() {
-	global _LOGGER_PENDING := [], _LOGGER_PENDING_ERRORS := [], _LOGGER_APPEND_DEBTS := Map(), _LOGGER_APPEND_DEBT_REPAIRS := Map(), _LOGGER_APPEND_OWNERS := Map(), _LOGGER_FLUSH_ACTIVE := false, _LOGGER_FORCE_FLUSH_PENDING := false, _LOGGER_DROPPED_LINES := 0, _LOGGER_LAST_APPEND_FAILURE := "none"
+	global _LOGGER_PENDING := [], _LOGGER_PENDING_ERRORS := [], _LOGGER_APPEND_DEBTS := Map(), _LOGGER_APPEND_DEBT_REPAIRS := Map(), _LOGGER_APPEND_OWNERS := Map(), _LOGGER_FLUSH_ACTIVE := false, _LOGGER_FORCE_FLUSH_PENDING := false, _LOGGER_DROPPED_LINES := 0, _LOGGER_LAST_APPEND_FAILURE := "none", _LOGGER_STABLE_DEFERRED := false, _LOGGER_UNSTABLE_PATHS := Map()
 	global LOGGER_LOG_PATH := "L:\all_2026-01-02.log", LOGGER_ERRORS_LOG_PATH := "L:\err_2026-01-02.log", _LOGGER_PATH_DATE := "2026-01-02", LOGGER_RETENTION_DAYS := 0, LOGGER_MIN_LEVEL := "DEBUG", LOGGER_PENDING_CAP := 5000, Now := 1000, Today := "2026-01-02", _LogsDir := "L:\logs\"
 	global _LOGGER_DEDUP_KEY := "", _LOGGER_DEDUP_LEVEL := "", _LOGGER_DEDUP_COUNT := 0, _LastErrTime := 0, _LOGGER_CLOCK_FN := () => Now, _LOGGER_STAMP_FN := 0, _LOGGER_TEST_SINK := 0, LOGGER_RING_BUFFER := [], LOGGER_RING_CURSOR := 0, _LOGGER_FLUSH_TIMER_STARTED := False
 	Sizes.Clear(), Folders.Clear(), LoggerResetVolume(), _LoggerRepeatDisable(), _LoggerRefreshFastFlags(), Critical("Off")
