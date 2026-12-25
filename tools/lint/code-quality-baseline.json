@@ -2,13 +2,13 @@
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
 		"files": 4186,
-		"total": 18405,
+		"total": 18395,
 		"complex_function": 3160,
-		"dead_export": 871,
+		"dead_export": 870,
 		"long_function": 4925,
 		"duplicate_block": 3355,
-		"long_file": 5776,
-		"import_cycle": 318
+		"long_file": 5769,
+		"import_cycle": 316
 	},
 	"files": {
 		"apps/ergoptia/src/_shared/core/crypto/engine/rsa_pkcs1.lua": {
@@ -13909,15 +13909,11 @@
 		},
 		"tools/maintainer/windows-live-checks-list.cjs": {
 			"complex_function": 7,
-			"import_cycle": 1,
-			"long_file": 22,
+			"long_file": 18,
 			"long_function": 5
 		},
 		"tools/maintainer/windows-live-checks.cjs": {
 			"complex_function": 1,
-			"dead_export": 1,
-			"import_cycle": 1,
-			"long_file": 3,
 			"long_function": 1
 		},
 		"tools/site-seo/cli.js": {
