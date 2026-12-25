@@ -147,6 +147,15 @@ check(
 const region = [{ role: 'region', name: 'Settings' }];
 const orcaSays = (phrase, reader = 'orca') => sr.landmarkProblems([phrase], region, reader).length;
 check(orcaSays('leaving region., Settings, heading 2') === 0, 'a region said by its heading');
+check(
+	sr.landmarkProblems(['Its main role, region'], [{ role: 'main', name: '' }], 'orca').length === 1,
+	'the word main of a name is no main landmark'
+);
+check(
+	sr.landmarkProblems(['main content, Title, heading 1'], [{ role: 'main', name: '' }], 'orca')
+		.length === 0,
+	'the main landmark as Orca says it'
+);
 check(orcaSays('Settings, heading 2', 'nvda') === 1, 'NVDA always says the region');
 check(orcaSays('Names, heading 2, Settings, button') === 1, 'only its first content names it');
 check(orcaSays('Settings by area, heading 2') === 1, 'a longer name is another one');
