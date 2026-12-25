@@ -1690,6 +1690,14 @@
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-change-impact-command.cjs"],
 			"repro": "npm run test:change-impact-command"
+		},
+		{
+			"id": "tools-ci-repository-labels",
+			"ordinal": 1118,
+			"name": "the Labels workflow command creates, corrects and puts the labels it says, and refuses the rest",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-repository-labels.cjs"],
+			"repro": "npm run test:repository-labels"
 		}
 	]
 }

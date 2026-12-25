@@ -5,6 +5,7 @@
 			"lane": "node",
 			"mutate": ["{tools}/ci/*.cjs"],
 			"tests": [
+				"{tools.test}/test-repository-labels.cjs",
 				"{tools.test}/test-managed-ollama-no-cloud.cjs",
 				"{tools.test}/test-ahk-e2e-manifest.cjs",
 				"{tools.test}/test-native-http-clock-evidence.cjs",
@@ -256,6 +257,41 @@
 			"original": "-",
 			"replacement": "+",
 			"reason": "Differs only once three gibibytes are already read; test-site-github-release holds the growth case with scaled limits, which a served mutant cannot reach."
+		},
+		{
+			"file": "{tools}/ci/repository-labels.cjs",
+			"source": "const lines = (body ?? '').split(/\\r?\\n/).map((line) => line.trim());",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "An absent issue text holds no form heading either way, so it names no module."
+		},
+		{
+			"file": "{tools}/ci/repository-labels.cjs",
+			"source": "input: body ? JSON.stringify(body) : undefined",
+			"original": "body",
+			"replacement": "true",
+			"reason": "JSON.stringify(undefined) is undefined, the same input as the guard gives."
+		},
+		{
+			"file": "{tools}/ci/repository-labels.cjs",
+			"source": "if (!/^[\\w.-]+\\/[\\w.-]+$/.test(repository ?? '')) throw new Error('GITHUB_REPOSITORY is not set');",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "An unset repository or number fails its pattern with either fallback."
+		},
+		{
+			"file": "{tools}/ci/repository-labels.cjs",
+			"source": "if (!/^[1-9]\\d*$/.test(number ?? ''))",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "An unset repository or number fails its pattern with either fallback."
+		},
+		{
+			"file": "{tools}/ci/repository-labels.cjs",
+			"source": "const config = JSON.parse(fs.readFileSync(LABELS_FILE, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "JSON.parse reads a UTF-8 buffer as the same text."
 		}
 	]
 }
