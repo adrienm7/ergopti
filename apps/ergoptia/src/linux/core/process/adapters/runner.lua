@@ -15,8 +15,8 @@ local Logger = require("core.logger.engine.shim")
 local Timings = require("core.timing.engine.timings")
 local ShellRunner = require("core.process.adapters.shell_runner")
 local OwnedProcess = require("core.process.adapters.owned_process")
-local available, Native = pcall(require, "luv")
-if not available then Native = nil end
+-- Without luv, `Native` is the reason why, which is no table.
+local _, Native = pcall(require, "luv")
 
 local LOG = "core.process.adapters.runner"
 local DEFAULT_TIMEOUT_MS = Timings.ms("adapters", "default_timeout_ms")
@@ -24,7 +24,7 @@ local DEFAULT_MAX_OUTPUT_BYTES = require("ai.engine.policy.process_limits").defa
 local claims = {}
 local stopping = false
 
-M.HAS_ASYNC = Native ~= nil
+M.HAS_ASYNC = type(Native) == "table"
 
 
 
@@ -70,12 +70,9 @@ end
 --- Releases a settled claim before any business callback can reenter.
 --- @param claim table Exact retained constructor/operation.
 local function retire(claim)
-	if claim.constructing or claim.uncertain or not claims[claim] then return end
-	local operation = claim.operation
-	if not operation or operation:is_settled() ~= true then return end
+	if not claims[claim] or claim.operation:is_settled() ~= true then return end
 	claims[claim] = nil
-	if stopping or claim.delivered or not claim.result then return end
-	claim.delivered = true
+	if stopping or not claim.result then return end
 	local ok, err = pcall(claim.callback, public_result(claim, claim.result))
 	if not ok then Logger.error(LOG, "Process callback raised: %s.", tostring(err)) end
 end
@@ -107,39 +104,32 @@ function M.run(program, args, options, callback)
 	end
 	local refusal = ShellRunner.validate_spawn_args(program, args)
 	if refusal ~= "" then return reject("argument vector refused: " .. refusal) end
-	if not Native or type(Native.update_time) ~= "function" then return reject("asynchronous processes are unavailable") end
+	if not M.HAS_ASYNC or type(Native.update_time) ~= "function" then return reject("asynchronous processes are unavailable") end
 	options = type(options) == "table" and options or {}
-	local claim = { program = program, callback = callback, constructing = true,
-		timeout_ms = tonumber(options.timeout_ms) or DEFAULT_TIMEOUT_MS }
+	local claim = { program = program, callback = callback, timeout_ms = tonumber(options.timeout_ms) or DEFAULT_TIMEOUT_MS }
 	claims[claim] = true
 	-- Anchor only a new operation's relative deadline. A stalled old uv clock
 	-- must never consume the next installer's budget before its first tick.
 	local refreshed = pcall(Native.update_time)
 	if not refreshed or stopping then
-		claim.constructing = false
 		claims[claim] = nil
-		return stopping and false or reject("process supervision could not start")
+		return not stopping and reject("process supervision could not start")
 	end
 	local called, operation = pcall(OwnedProcess.start, program, args, {
 		owner = "process_runner:" .. tostring(claim), timeout_ms = claim.timeout_ms,
 		max_output_bytes = tonumber(options.max_output_bytes) or DEFAULT_MAX_OUTPUT_BYTES,
-		authorized = function() return not stopping and claims[claim] == true end,
-	}, function(result)
-		claim.result = result
-		retire(claim)
-	end)
-	claim.constructing = false
+		authorized = function() return not stopping end,
+	}, function(result) claim.result = result end)
 	if not called or type(operation) ~= "table" then
 		-- A throwing constructor may already have acquired native resources.
 		-- Keep this uncertain debt; no result can manufacture physical ACK.
-		claim.uncertain = true
 		Logger.error(LOG, "Process constructor did not return its native owner.")
 		return false
 	end
 	claim.operation = operation
+	-- Heard at once when the operation is over already.
 	operation:on_settled(function() retire(claim) end)
 	if stopping then operation:cancel() end
-	retire(claim)
 	return not stopping and operation.started == true and operation.error == nil
 end
 
@@ -154,11 +144,10 @@ function M.shutdown()
 	local captured = {}
 	for claim in pairs(claims) do captured[#captured + 1] = claim end
 	for _, claim in ipairs(captured) do
-		local operation = claim.operation
-		if operation and claims[claim] then
+		local operation = claim.operation -- None while its constructor runs, or after it raised.
+		if operation then
 			local ok = pcall(operation.cancel, operation)
-			if not ok then pcall(Logger.error, LOG, "Process cancellation did not return its native receipt.") end
-			retire(claim)
+			if not ok then Logger.error(LOG, "Process cancellation did not return its native receipt.") end
 		end
 	end
 	return next(claims) == nil
